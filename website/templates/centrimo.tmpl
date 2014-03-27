@@ -93,7 +93,7 @@
     </div>
 
     <div class="pop_content" id="pop_sequences" >
-      <p>Use the menu below to choose how you wish to input your (primary) sequences.</p>
+      <p>Use the menu below to choose how you wish to input your primary sequences.</p>
       <p><b>Note 1:</b> All sequences should be the same length.
         Suggested lengths are 500-bp for ChIP-seq, 100-bp for CLIP-seq and 1000bp for promoter regions.
       <p><b>Note 2:</b> You must convert your RNA sequences to the DNA alphabet (<tt>U</tt> to <tt>T</tt>)
@@ -120,10 +120,11 @@
     </div>
 
     <div class="pop_content" id="pop_background">
-      <p>Specify a file containing a sequence model in
-      <a href="../doc/bfile-format.html">Markov background model format</a> here.</p>
       <p>By default CentriMo will create a 0-order Markov sequence model from 
-      the letter frequencies in the (primary) input sequences.</p>
+      the letter frequencies in the primary input sequences.</p>
+      <p>Alternatively, you can specify a file containing a sequence model in
+      <a href="../doc/bfile-format.html">Markov background model format</a> by 
+      selecting 'Upload background model'.</p>
       <p>The downloadable version of the MEME Suite contains a script named
       "fasta-get-markov" that you can use to create sequence model files in
       the correct format from a FASTA sequence file.</p>
@@ -271,7 +272,7 @@
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
           <!--{description}-->sequences<!--{/description}-->
-          <!--{title}-->Input the sequences<!--{/title}-->
+          <!--{title}-->Input the primary sequences<!--{/title}-->
           <!--{subtitle}-->Enter the nucleotide sequences you want to search for enriched motifs.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
@@ -350,6 +351,10 @@
 
               <!--{bfile}-->
                 <!--{prefix}-->background<!--{/prefix}-->
+                <!--{alphabets}-->DNA<!--{/alphabets}-->
+                <!--{enable_zero_order/}-->
+                <!--{enable_upload/}-->
+                <!--{selected}-->zero<!--{/selected}-->
                 <!--{register}-->register_component<!--{/register}-->
               <!--{/bfile}-->
             </div>

@@ -481,17 +481,17 @@ void rsc_getopt(int argc, char *argv[]) {
    */
  
   if (args.control_filename && args.fix_partition > 0) {
-    die("Error: You may not specify --fix-partition and --control.\n");
+    die("Error: You may not specify '--fix-partition' and '--control'.\n");
   }
   if (args.fix_partition > 0 && args.pvalue_method == SPEARMAN_METHOD) {
-    die("Error: You may not specify --fix-partition and --method spearman.\n");
+    die("Error: You may not specify '--fix-partition' and '--method spearman'.\n");
   }
 
   if (args.control_filename && args.pvalue_method == SPEARMAN_METHOD) {
-    die("Error: You may not specify --control and --method spearman.\n");
+    die("Error: You may not specify '--control' and '--method spearman'.\n");
   }
   if (args.control_filename && args.pvalue_method == LINREG_METHOD) {
-    die("Error: You may not specify --control and --method linreg.\n");
+    die("Error: You may not specify '--control' and '--method linreg'.\n");
   }
 
   if (args.motif_filenames == NULL) {
@@ -515,17 +515,18 @@ void rsc_getopt(int argc, char *argv[]) {
   }
 
   if (args.positive_list == POS_PWM && args.rs_method == BETTER_RS) {
-    fprintf(stderr, "Error: Better RS method cannot be combined with PWM positive list option.\n");
+    fprintf(stderr, "Error: You may not specify '--rsmethod better' with '--poslist pwm'.\n");
     bad_options = TRUE;
   }
 
   if (args.pvalue_method == MULTIHG_METHOD && args.scoring != TOTAL_HITS) {
-    fprintf(stderr, "Error: Must use total hits with multihg-method.\n");
+    fprintf(stderr, "Error: You must use '--scoring totalhits' with '--method mhg'.\n");
     bad_options = TRUE;
   }
 
   if (bad_options) {
-    rsc_usage();
+    //rsc_usage();
+    fprintf(stderr, "Type 'ame --help' to see the complete command usage message.\n");
     rsc_terminate(1);
   }
   // make enough space for all the command line args, with one space between each
@@ -583,8 +584,9 @@ void rsc_getopt(int argc, char *argv[]) {
   jsonwr_bool_prop(args.json_output, "fix_partition", 
     (args.control_filename || args.pvalue_method == SPEARMAN_METHOD || (args.fix_partition > 0)));
   if (args.control_filename) {
+    jsonwr_str_prop(args.json_output, "partition", "number of primary sequences");
   } else if (args.pvalue_method == SPEARMAN_METHOD) {
-    jsonwr_str_prop(args.json_output, "partition", "number of input sequences");
+    jsonwr_str_prop(args.json_output, "partition", "total number of sequences");
   } else if (args.fix_partition > 0) {
     jsonwr_lng_prop(args.json_output, "partition", args.fix_partition);
   }
@@ -882,11 +884,15 @@ void rsc_scan_sequences() {
 
   //Check that fix_partition value is legal.
   if (args.fix_partition > num_seqs) {
-    die("--fix-partition value cannot be larger than the total number of input sequences.\n");
+    die("'--fix-partition' value cannot be larger than the total number of input sequences.\n");
   }
 
   seq_ids = new_string_list();
   seq_fscores = allocate_array(num_seqs);
+
+//FIXME: This is extremely memory inefficient--saving the score of every
+// sequence using every motif in one big array.
+  // Score all the sequences using all the arrays and store in Global results[motif][seq].
 
   //Allocate the required space for results
   results = malloc(sizeof(double*) * motifs.num);
@@ -894,6 +900,7 @@ void rsc_scan_sequences() {
     results[i] = malloc(sizeof(double)*num_seqs);
   }
 
+  // Score each sequence.
   for (j=0;j<num_seqs;j++) {
 
     //copy the pointer in
@@ -904,6 +911,7 @@ void rsc_scan_sequences() {
     set_array_item(j,atof(get_seq_description(sequence)),seq_fscores);
 
     BOOLEAN_T needs_postprocessing; // ama_sequence_scan always sets this to TRUE
+    // Score current sequence with each motif.
     for (i = 0;i<motifs.num;i++) {
       results[i][j] = 0;
       int motifi = 2*i;     // every second motif in the list is a reverse complement
@@ -954,12 +962,31 @@ void rsc_scan_sequences() {
           if (j == 0 && args.verbose >= HIGHER_VERBOSE)
             fprintf(stderr, "\nScaling %s down by 1 / %.4g", 
                 get_motif_st_id(motif_at(motifs.motifs, motifi)), maxscore);
-        }
-      }
-    }
-  }
-}
+        } // linreg normalize
+      } // not totalhits
+    } // motif
+  } // sequence 
 
+  // Write the absolute min, max and mean sequence scores in the HTML.
+  double min_sequence_score = +1e300;
+  double max_sequence_score = -1e300;
+  double mean_sequence_score = 0;
+  int n = 0;
+  for (j=0;j<num_seqs;j++) {
+    for (i = 0;i<motifs.num;i++) {
+      if (results[i][j] < min_sequence_score) min_sequence_score = results[i][j];
+      if (results[i][j] > max_sequence_score) max_sequence_score = results[i][j];
+      mean_sequence_score += results[i][j];
+      n++;
+    } // i
+  } // j
+  mean_sequence_score /= n;
+  jsonwr_dbl_prop(args.json_output, "min_sequence_score", min_sequence_score);
+  jsonwr_dbl_prop(args.json_output, "max_sequence_score", max_sequence_score);
+  jsonwr_dbl_prop(args.json_output, "mean_sequence_score", mean_sequence_score);
+} // rsc_scan_sequences
+
+// Do significance testing using scores in Global results[][]
 void rsc_get_scores(int argc, char *argv[]) {
   int i;
   int j;

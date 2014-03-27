@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.Background;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
@@ -30,6 +31,7 @@ public class Ame extends SubmitJob<Ame.Data> {
   private ComponentHeader header;
   private ComponentSequences sequences;
   private ComponentSequences control;
+  private ComponentBfile background;
   private ComponentMotifs motifs;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions advBtn;
@@ -44,8 +46,11 @@ public class Ame extends SubmitJob<Ame.Data> {
     public String method;
     public String scoring;
     public Double pvalue_threshold;
+    public Double pwm_threshold;
+    public Double pvalue_report_threshold;
     public SequenceDataSource sequences;
     public SequenceDataSource control;
+    public Background background;
     public MotifInfo motifs;
 
     @Override
@@ -53,6 +58,9 @@ public class Ame extends SubmitJob<Ame.Data> {
       out.startObject();
       out.property("sequences", sequences);
       if (control != null) out.property("control", control);
+      if (background.getSource() == Background.Source.FILE) {
+        out.property("background", background.getBfile());
+      }
       out.property("motifs", motifs);
       out.endObject();
     }
@@ -77,7 +85,21 @@ public class Ame extends SubmitJob<Ame.Data> {
       addArgs(args, "-method", method);
       addArgs(args, "-scoring", scoring);
       if (pvalue_threshold != null) {
-        addArgs(args, "-pvalue_threshold", pvalue_threshold);
+        addArgs(args, "-pvalue-threshold", pvalue_threshold);
+      }
+      if (pwm_threshold != null) {
+        addArgs(args, "-pwm-threshold", pwm_threshold);
+      }
+      if (pvalue_report_threshold != null) {
+        addArgs(args, "-pvalue-report-threshold", pvalue_report_threshold);
+      }
+      if (background.getSource() == Background.Source.FILE) {
+        addArgs(args, "-bgformat", 2);
+        addArgs(args, "-bgfile", background.getBfile().getName());
+      } else if (background.getSource() == Background.Source.UNIFORM) {
+        addArgs(args, "-bgformat", 0); // Use uniform background
+      } else if (background.getSource() == Background.Source.MEME) {
+        addArgs(args, "-bgformat", 1); // Use background in motif file
       }
       addArgs(args, sequences.getName());
       if (motifs instanceof MotifDataSource) {
@@ -97,6 +119,9 @@ public class Ame extends SubmitJob<Ame.Data> {
       if (control != null) list.add(control);
       if (motifs instanceof MotifDataSource) {
         list.add((MotifDataSource) motifs);
+      }
+      if (background.getSource() == Background.Source.FILE) {
+        list.add(background.getBfile());
       }
       return list;
     }
@@ -121,6 +146,12 @@ public class Ame extends SubmitJob<Ame.Data> {
               ((MotifDataSource) motifs).getFile());
         }
       }
+      if (background.getSource() == Background.Source.FILE) {
+        if (!background.getBfile().getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              background.getBfile().getFile());
+        }
+      }
     }
   }
 
@@ -131,12 +162,14 @@ public class Ame extends SubmitJob<Ame.Data> {
   @Override
   public void init() throws ServletException {
     super.init();
+    // load the templates
     tmplMain = cache.loadAndCache("/WEB-INF/templates/ame.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/ame_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
+    background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
@@ -147,14 +180,15 @@ public class Ame extends SubmitJob<Ame.Data> {
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
-        sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
+        sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(), background.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("motifs", motifs.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("control", control.getComponent());
+    main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
-    //main.set("advanced_options", advBtn.getComponent());
+    main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
     response.setContentType("text/html");
@@ -169,6 +203,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name controlName = namer.createName("control.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
+    FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("address_file");
     Data data = new Data();
@@ -190,7 +225,15 @@ public class Ame extends SubmitJob<Ame.Data> {
     } else {
       data.pvalue_threshold = null;
     }
+    if (data.method.equals("fisher")) {
+      data.pwm_threshold = WebUtils.paramNumber(feedback, "sequence match threshold", request, "pwm_threshold", -1e100, +1e100, 1.0);
+    } else {
+      data.pwm_threshold = null;
+    }
 
+    // get advanced options
+    data.pvalue_report_threshold = paramNumber(feedback, "p-value report threshold", request, "pvalue_report_threshold", 0.0, 1.0, 0.05);
+    data.background = background.getBfile(backgroundName, request, feedback);
     return data;
   }
 }

@@ -10,7 +10,9 @@ public class Background {
     ORDER_2(2),
     ORDER_3(3),
     ORDER_4(4),
-    FILE(-1);
+    FILE(-1),
+    UNIFORM(-2),
+    MEME(-3);
 
     private int modelOrder;
 

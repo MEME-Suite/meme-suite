@@ -64,8 +64,8 @@
 
     <div class="pop_content" id="pop_background">
       <p>By default MEME-ChIP will determine the background Markov model from 
-      the provided sequences. You may select a markov model order of 0 to 4.
-      Alternately you may select "Upload background" and input a file containing
+      the input sequences. You may select a markov model order of 0 to 4.
+      Alternately you may select "Upload background model" and input a file containing
       a <a href="../doc/bfile-format.html">background model</a>.</p>
       <p>The downloadable version of the MEME Suite contains a program named
       "fasta-get-markov" that you can use to create background model files in
@@ -266,7 +266,10 @@
             <!--{bfile}-->
               <!--{prefix}-->background<!--{/prefix}-->
               <!--{alphabets}-->DNA<!--{/alphabets}-->
+              <!--{enable_zero_order/}-->
               <!--{enable_high_order/}-->
+              <!--{enable_upload/}-->
+              <!--{selected}-->high<!--{/selected}-->
               <!--{register}-->register_component<!--{/register}-->
             <!--{/bfile}-->
 

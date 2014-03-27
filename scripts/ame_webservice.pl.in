@@ -12,6 +12,10 @@ ame_webservice [options] <sequences> <motifs>+
     -method 
     -scoring
     -pvalue_threshold
+    -pwm_threshold
+    -pvalue_report_threshold
+    -bgformat
+    -bgfile
     -help                         Show this brief help message.
 
   Motif databases can be specified by prefixing the file name by "db/".
@@ -67,6 +71,10 @@ my $bgfile = undef;
 my $method = "ranksum";
 my $scoring = "avg";
 my $pvalue_threshold = undef;
+my $pwm_threshold = undef;
+my $pvalue_report_threshold = undef;
+my $bgformat = undef;
+my $bgfile = undef;
 my $help = 0; # FALSE
 
 # derivative parameters
@@ -87,7 +95,10 @@ $opts_ok = GetOptions(
   'control=s' => \$control,
   'method=s' => \$method,
   'scoring=s' => \$scoring,
-  'pvalue_threshold=f' => \$pvalue_threshold,
+  'pvalue-threshold=f' => \$pvalue_threshold,
+  'pwm-threshold=f' => \$pwm_threshold,
+  'pvalue-report-threshold=f' => \$pvalue_report_threshold,
+  'bgformat=f' => \$bgformat,
   'bgfile=s' => \$bgfile,
   'help|?' => \$help
 );
@@ -113,7 +124,15 @@ unless ($scoring eq "avg" || $scoring eq "max" || $scoring eq "sum" || $scoring 
 
 if (defined$pvalue_threshold) {
   unless ($pvalue_threshold > 0 && $pvalue_threshold <= 1) {
-    push(@arg_errors, "Illegal value for parameter --pvalue_threshold.");
+    push(@arg_errors, "Illegal value for parameter --pvalue-threshold.");
+  }
+}
+
+# pwm_threshold: no illegal values?
+
+if (defined$pvalue_report_threshold) {
+  unless ($pvalue_report_threshold > 0 && $pvalue_threshold <= 1) {
+    push(@arg_errors, "Illegal value for parameter --pvalue-report-threshold.");
   }
 }
 
@@ -127,6 +146,12 @@ if (defined($control)) {
   }
 } elsif (defined($sequences)) {
   $shuffled_control = 'shuffled_' . $sequences;
+}
+
+if (defined($bgformat)) {
+  if ($bgformat != 0 && $bgformat != 1 && $bgformat != 2) {
+    push(@arg_errors, "Value \"$bgformat\" invalid for option bgformat");
+  }
 }
 
 if (defined($bgfile)) {
@@ -177,12 +202,13 @@ foreach my $arg_error (@arg_errors) {
 
 # setup error page
 $file_list = [
-    {file => 'ame.html', desc => 'AME html output'},
-    {file => 'ame.txt', desc => 'AME txt output'},
+    {file => 'ame.html', desc => 'AME HTML Output'},
+    {file => 'ame.txt', desc => 'AME TXT Output'},
     {file => $sequences, desc => 'Uploaded Sequences'},
     {file => $control, desc => 'Uploaded Control Sequences'},
     {file => $shuffled_control, desc => 'Shuffled Sequences'},
-    {file => $bgfile, desc => 'Uploaded Background'},
+    {file => $bgformat, desc => 'Background Model Format'},
+    {file => $bgfile, desc => 'Uploaded Background Model'},
     {file => $upmotif, desc => 'Uploaded Motifs'},
 ];
 
@@ -219,10 +245,12 @@ unless (defined($control)) {
 # run AME
 $prog = 'ame';
 @args = ('--verbose', 1, '--oc', '.', '--control', $control);
-push(@args, '--bgformat', 0) unless defined($bgfile);
+push(@args, '--bgformat', $bgformat) unless defined ($bgfile);
 push(@args, '--bgformat', 2, '--bgfile', $bgfile) if defined($bgfile);
 push(@args, '--scoring', $scoring, '--method', $method);
-push(@args, '--pvalue_threshold', $pvalue_threshold) if defined $pvalue_threshold;
+push(@args, '--pvalue-threshold', $pvalue_threshold) if defined $pvalue_threshold;
+push(@args, '--pwm-threshold', $pwm_threshold) if defined $pwm_threshold;
+push(@args, '--pvalue-report-threshold', $pvalue_report_threshold) if defined $pvalue_report_threshold;
 push(@args, $sequences, @motifs);
 run_prog(
   PROG => $prog,

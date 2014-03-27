@@ -44,10 +44,10 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_cpvalue">
-      <p>The corrected (optimal) enrichment <i>p</i>-value of the motif according to the statistical test.
-      This is the (optimal) enrichment <i>p</i>-value adjusted for multiple tests using a Bonferroni
+      <p>The adjusted (optimal) enrichment <i>p</i>-value of the motif according to the statistical test.
+      This is the best <i>p</i>-value for the motif, adjusted for multiple tests using a Bonferroni
 	correction.  The number of multiple tests is given at the start of this section.  If the 
-	<i>p</i>-value is <i>p</i> and the number of multiple tests is <i>n</i>, then the corrected
+	<i>p</i>-value is <i>p</i> and the number of multiple tests is <i>n</i>, then the adjusted
 	<i>p</i>-value is 1 - (1-<i>p</i>)**<i>n</i>.
 	
       </p>
@@ -55,10 +55,10 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_rho">
-      <p>The value of Spearman's correlation coefficient.  It varies between -1 and +1.
-      Low values of Rho indicate high correlation between the ranks of sequences
+      <p>The value of Spearman's rank correlation coefficient (&rho;).  It varies between -1 and +1.
+      Low values of &rho; indicate high correlation between the ranks of sequences
       sorted by motif scores (decreasing) or FASTA scores (increasing).  So,
-      assuming small FASTA scores are "good", a low value of Rho indicates that
+      assuming small FASTA scores are "good", a low value of &rho; indicates that
       a motif is enriched in the "good" sequences.
       </p>
       <div style="float:right; bottom:0px;">[ 
@@ -194,6 +194,11 @@
         }
 
 	// General stuff.
+        if (data['options']['pvalue_method'] == "Fisher's exact test") {
+	  document.write("Minimum sequence score for a sequence to be a 'true positive': " + 
+	    data['options']['fisher_pwm_threshold'] + '<br>');
+          document.write('Observed sequence scores (mininum, maximum, mean): ' + ' ' + data['min_sequence_score'] + ' ' + data['max_sequence_score'] + ' ' + data['mean_sequence_score'] + '</br>');
+        }
         if (data['options']['pvalue_method'] != 'linear regression' && 
           data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
 	  document.write('Threshold <i>p</i>-value for reporting results: ' + 
@@ -224,13 +229,13 @@
             <!-- Used by: RANKSUM_METHOD, FISHER_METHOD, MULTIHG_METHOD, LONG_MULTIHG_METHOD -->
             <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_pvalue')"></div></th>
-            <th class="col_corrected_pvalue">Corrected <i>p</i>-value&nbsp;<div 
+            <th class="col_corrected_pvalue">Adjusted <i>p</i>-value&nbsp;<div 
                 class="help" onclick="help_popup(this, 'pop_cpvalue')"></div></th>
             <!-- Used by: SPEARMAN_METHOD -->
-            <th class="col_spearmans_rho">Spearman's Rho&nbsp;<div class="help" 
+            <th class="col_spearmans_rho">Spearman's Rank CC (&rho;) &nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_rho')"></div></th>
             <!-- Used by: LINREG_METHOD -->
-            <th class="col_mean_square_error">Mean-squared error&nbsp;<div 
+            <th class="col_mean_square_error">Mean squared error&nbsp;<div 
                 class="help" onclick="help_popup(this, 'pop_mse')"></div></th>
             <th class="col_m">m&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_m')"></div></th>

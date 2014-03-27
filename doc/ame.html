@@ -22,8 +22,9 @@
     <h3>Description</h3>
     <div class="indent">
       <p>AME (Analysis of Motif Enrichment) scores a set of DNA sequences
-      given a set of DNA-binding motifs, treating each position in the
-      sequence as a the starting point of a possible binding event.</p>
+      given a set of DNA-binding motifs, treating each subsequence (and its reverse complement)
+      in the sequence as a possible match to the motif.
+     </p>
       <p>AME supports a wide variety of methods for scoring motif enrichment,
       many methods of testing the scored motif enrichment for significance.
       If no control sequence set is given, the primary sequences are assumed
@@ -106,10 +107,10 @@
                 <dt><code>mhg</code> and <code>4dmhg</code> -</dt> <dd><b>two-tailed tests</b>
 	    described in McLeay and Bailey, 
             "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
-            BMC Bioinformatics <b>11</b>:165, 2010.  Note: Motifs enriched in <i>either</i> the primary
+            BMC Bioinformatics <b>11</b>:165, 2010.  <b>Note:</b> Motifs enriched in <i>either</i> the primary
             or control sequences (or at the top or bottom of the primary sequences if only one
             sequence file is given) are considered significant by these tests.</dd>
-                <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (rho) between the motif score 
+                <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (&rho;) between the motif score 
             and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.
             Not valid with <code>--fix-partition</code>; always uses all input sequences.</dd>
                 <dt><code>linreg</code> -</dt> <dd>mean-squared error of the linear regression of the motif score and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.<dd>
@@ -127,7 +128,7 @@
             <td>Method of scoring a single sequence for matches to a motif. The score assigned to a sequence
             is either: 
               <dl>
-                <dt><code>avg</code> -</dt> <dd>the average motif score of the sequence (note: motif scores are odds, not log-odds)</dd>
+                <dt><code>avg</code> -</dt> <dd>the average motif score of the sequence (note: motif scores are odds scores, not log-odds scores)</dd>
                 <dt><code>max</code> -</dt> <dd>the maximum motif score of any position in the sequence</dd>
                 <dt><code>sum</code> -</dt> <dd>the sum of the motif (odds) scores over the sequence</dd>
             <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose motif score p-value is less than the <code>--pvalue-threshold</code> (see below).</dd>
@@ -171,8 +172,16 @@
           </tr>
           <tr>
             <td class="popt">--pwm-threshold</td><td><span class="pdat">score</span></td>
-            <td>Minimum score to call a sequence a 'positive'; only used with the Fisher Exact test.</td>
-            <td>A minimum motif score of 1 is used to call a sequence a 'positive'.</td>
+            <td>For the Fisher's exact test only. This is the <i>minimum</i> motif-based sequence score
+              for a sequence to be a 'true positive'.</td>
+            <td>A minimum motif score of 1 is used to call a sequence a 'true positive'.</td>
+          </tr>
+          <tr>
+            <td class="popt">--fasta-threshold</td><td><span class="pdat">p-value</span></td>
+            <td>For the Fisher's exact test only when <code>--poslist</code> is used.
+            This is the <i>maximum</i> FASTA score to call a sequence a
+            'true positive'.</td>
+            <td>A maximum FASTA score of 0.001 is used to call a sequence a 'true positive'.</td>
           </tr>
           <tr>
             <td class="popt">--fix-partition</td><td><span class="pdat">num</span></td>
@@ -227,14 +236,6 @@
             scores. Only relevant for Spearman and Linear Regression
             tests.</td>
             <td>Keep the original axis.</td>
-          </tr>
-          <tr>
-            <td class="popt">--fasta-threshold</td><td><span class="pdat">p-value</span></td>
-            <td>Only used if <span class="popt">--poslist</span> is in use.
-            <i>Maximum</i> FASTA score to consider as a
-            'positive' when labelling positives. Used for Fisher's exact test with
-            either <code>sum</code>, <code>avg</code> or <code>max</code> scoring only.</td>
-            <td>The maximum FASTA score is 1e-3.</td>
           </tr>
           <tr>
             <td class="popt">--verbose</td><td>1|2|3|4|5</td>

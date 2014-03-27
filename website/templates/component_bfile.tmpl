@@ -34,16 +34,26 @@
     <!--{/help}-->
     <!--{component}-->
             <div class="bfile_input" id="${prefix}">
-              <h3 class="meme">What should be used as a background?</h3>
+              <h3 class="meme">What should be used as the background model?</h3>
               <select class="bfile_source meme" name="${prefix}_source">
-                <option value="0" XXXXselectXXXX>0 order background</option>
+                <!--{uniform_bg}-->
+                <option value="uniform" XXXXselectXXXX>Uniform model</option>
+                <!--{/uniform_bg}-->
+                <!--{meme_bg}-->
+                <option value="meme" XXXXselectXXXX>Model in motif file</option>
+                <!--{/meme_bg}-->
+                <!--{zero_order_bg}-->
+                <option value="0" XXXXselectXXXX>0-order model of sequences </option>
+                <!--{/zero_order_bg}-->
                 <!--{higher_order_bg}-->
-                <option value="1" XXXXselectXXXX>1st order background</option>
-                <option value="2">2nd order background</option>
-                <option value="3">3rd order background</option>
-                <option value="4">4th order background</option>
+                <option value="1" XXXXselectXXXX>1st order model of sequences</option>
+                <option value="2">2nd order of sequences</option>
+                <option value="3">3rd order of sequences</option>
+                <option value="4">4th order of sequences</option>
                 <!--{/higher_order_bg}-->
-                <option value="file">Upload background</option>
+                <!--{upload_bg}-->
+                <option value="file" XXXXselectXXXX>Upload background model</option>
+                <!--{/upload_bg}-->
               </select>
               <span class="bfile_file">
                 <span class="background"></span>

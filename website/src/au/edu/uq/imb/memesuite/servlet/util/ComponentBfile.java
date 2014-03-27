@@ -30,7 +30,12 @@ public class ComponentBfile extends PageComponent {
   private String prefix;
   private String fieldName; // for feedback
   private String registerFn;
+  private boolean allowZeroOrderBackgrounds;
   private boolean allowHighOrderBackgrounds;
+  private boolean allowMemeBackgrounds;
+  private boolean allowUniformBackgrounds;
+  private boolean allowUploadBackgrounds;
+  private String bg_selected;
 
   public ComponentBfile(ServletContext context, HTMLTemplate info) throws ServletException {
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
@@ -39,7 +44,12 @@ public class ComponentBfile extends PageComponent {
     fieldName = getText(info, "description", "background");
     registerFn = getText(info, "register", "nop");
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.of(Alphabet.DNA, Alphabet.PROTEIN));
+    allowZeroOrderBackgrounds = info.containsSubtemplate("enable_zero_order");
     allowHighOrderBackgrounds = info.containsSubtemplate("enable_high_order");
+    allowMemeBackgrounds = info.containsSubtemplate("enable_meme");
+    allowUniformBackgrounds = info.containsSubtemplate("enable_uniform");
+    allowUploadBackgrounds = info.containsSubtemplate("enable_upload");
+    bg_selected = getText(info, "selected", "");
   }
 
   @Override
@@ -47,13 +57,34 @@ public class ComponentBfile extends PageComponent {
     boolean selected = false;
     HTMLSub sub = tmplBgFile.getSubtemplate("component").toSub();
     sub.set("prefix", prefix);
+    if (allowZeroOrderBackgrounds) {
+      if (bg_selected.equals("zero")) sub.getSub("zero_order_bg").set("select", "selected");
+    } else {
+      sub.empty("zero_order_bg");
+    }
     if (allowHighOrderBackgrounds) {
-      sub.getSub("higher_order_bg").set("select", "selected");
-      selected = true;
+      if (bg_selected.equals("high")) sub.getSub("higher_order_bg").set("select", "selected");
     } else {
       sub.empty("higher_order_bg");
     }
-    if (!selected) sub.set("select", "selected");
+    if (allowMemeBackgrounds) {
+      if (bg_selected.equals("meme")) sub.getSub("meme_bg").set("select", "selected");
+    } else {
+      sub.empty("meme_bg");
+    }
+    if (allowUniformBackgrounds) {
+      if (bg_selected.equals("uniform")) sub.getSub("uniform_bg").set("select", "selected");
+    } else {
+      sub.empty("uniform_bg");
+    }
+    if (allowUploadBackgrounds) {
+      if (bg_selected.equals("upload")) sub.getSub("upload_bg").set("select", "selected");
+    } else {
+      sub.empty("upload_bg");
+    }
+
+    //if (bg_selected.equals("")) sub.set("select", "selected");
+
     StringWriter buf = new StringWriter();
     JsonWr jsonWr = new JsonWr(buf, 18);
     try {
@@ -89,6 +120,10 @@ public class ComponentBfile extends PageComponent {
     if (source.equals("file")) {
       bgsrc = Background.Source.FILE;
       file = paramFile(request, prefix + "_file", name);
+    } else if (source.equals("uniform")) {
+      bgsrc = Background.Source.UNIFORM;
+    } else if (source.equals("meme")) {
+      bgsrc = Background.Source.MEME;
     } else {
       try {
         switch (Integer.parseInt(source, 10)) {
@@ -112,7 +147,7 @@ public class ComponentBfile extends PageComponent {
         }
       } catch (NumberFormatException e) {
         throw new ServletException(
-            "Expected source to be 'file', 'nrdb' or a number between 0 and 4", e);
+            "Expected source to be 'file', 'uniform', 'meme', 'nrdb' or a number between 0 and 4", e);
       }
     }
     return new Background(bgsrc, file);

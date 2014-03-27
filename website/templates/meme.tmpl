@@ -124,7 +124,7 @@
     <div class="pop_content" id="pop_background">
       <p>By default MEME will use a the letter frequencies in the primary sequence
       set to create a background model.
-      Alternatively, you may select 'Upload background' and you
+      Alternatively, you may select 'Upload background model' and you
       can then specify here a file containing a <a 
       href="../doc/bfile-format.html">background model</a> in a simple format.</p>
       <p>The downloadable version of the MEME Suite also contains a program named
@@ -270,7 +270,7 @@
           <p style="border: 1px solid black">
           <!--{prefix}-->sequences<!--{/prefix}--><br>
           <!--{description}-->sequences<!--{/description}-->
-          <!--{title}-->Input the sequences<!--{/title}--><br>
+          <!--{title}-->Input the primary sequences<!--{/title}--><br>
           <!--{subtitle}-->Enter sequences in which you want to find motifs.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
           <!--{enable_weights/}-->
@@ -320,6 +320,9 @@
           <div>
             <!--{bfile}-->
               <!--{prefix}-->background<!--{/prefix}-->
+              <!--{enable_zero_order/}-->
+              <!--{enable_upload/}-->
+              <!--{selected}-->zero<!--{/selected}-->
               <!--{register}-->register_component<!--{/register}-->
             <!--{/bfile}-->
 
