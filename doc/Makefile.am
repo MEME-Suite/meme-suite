@@ -75,6 +75,7 @@ NORMAL_FILES = \
   meme-chip.html \
   meme-format.html \
   meme-rename.html \
+  meme2images.html \
   meme2meme.html \
   mhmme.html \
   mhmm.html \
