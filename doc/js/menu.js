@@ -13,7 +13,7 @@ MemeMenu.config = {
   "NOTICES": "",
   "NEWS": "",
   "CONTACT": "",
-  "DEV_CONTACT": "MEME Support<meme@nbcr.net>"
+  "DEV_CONTACT": "meme@sdsc.edu"
 };
 // menu data defaults
 MemeMenu.data = null;

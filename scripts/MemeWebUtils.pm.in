@@ -142,7 +142,7 @@ sub write_invocation_log {
   # the end time (now)
   my $end_time = loggable_date();
   # the email if it is avaliable but use our support address as a default
-  my $email = 'meme@nbcr.net';
+  my $email = 'meme@sdsc.edu';
   if (-e 'address_file') {
     $email = `cat address_file`;
     unlink 'address_file';

@@ -291,7 +291,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         // store the data files needed by the webservice
         for (DataSource source : data.files()) storeSource(resultDir, source);
         if (data.description != null) storeString(resultDir, "description", data.description());
-        storeString(resultDir, "address_file", "meme@nbcr.net");
+        storeString(resultDir, "address_file", "meme@sdsc.edu");
         // run the script
         List<String> tomtom_args = data.args();
         tomtom_args.add(0, new File(msp.getBinDir(), "tomtom_webservice").toString());
