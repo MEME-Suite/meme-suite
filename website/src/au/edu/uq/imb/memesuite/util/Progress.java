@@ -24,6 +24,30 @@ public class Progress {
     updater = statusManager.addStatusSource(this);
   }
 
+  public void setName(String threadName) {
+    synchronized (this) {
+      this.threadName = threadName;
+      taskName = "";
+      taskDone = 0;
+      taskTotal = -1;
+      lastSeenDone = -1;
+      ticker = 0;
+    }
+    updater.update();
+  }
+
+  public void setName(String threadName, String task, long done, long total) {
+    synchronized (this) {
+      this.threadName = threadName;
+      this.taskName = task;
+      this.taskDone = done;
+      this.taskTotal = total;
+      lastSeenDone = -1;
+      ticker = 0;
+    }
+    updater.update();
+  }
+
   public void setTask(String task, long done, long total) {
     synchronized (this) {
       this.taskName = task;
