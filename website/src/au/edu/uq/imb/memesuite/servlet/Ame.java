@@ -41,6 +41,9 @@ public class Ame extends SubmitJob<Ame.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
+    public String method;
+    public String scoring;
+    public Double pvalue_threshold;
     public SequenceDataSource sequences;
     public SequenceDataSource control;
     public MotifInfo motifs;
@@ -70,6 +73,11 @@ public class Ame extends SubmitJob<Ame.Data> {
       StringBuilder args = new StringBuilder();
       if (control != null) {
         addArgs(args, "-control", control.getName());
+      }
+      addArgs(args, "-method", method);
+      addArgs(args, "-scoring", scoring);
+      if (pvalue_threshold != null) {
+        addArgs(args, "-pvalue_threshold", pvalue_threshold);
       }
       addArgs(args, sequences.getName());
       if (motifs instanceof MotifDataSource) {
@@ -175,6 +183,14 @@ public class Ame extends SubmitJob<Ame.Data> {
       data.control = null;
     }
     data.motifs = motifs.getMotifs(motifsName, request, feedback);
+    data.method = WebUtils.paramChoice(request, "method", "ranksum", "fisher");
+    data.scoring = WebUtils.paramChoice(request, "scoring", "avg", "max", "sum", "totalhits");
+    if (data.scoring.equals("totalhits")) {
+      data.pvalue_threshold = WebUtils.paramNumber(feedback, "motif match threshold", request, "pvalue_threshold", 0.0, 1.0, 0.0002);
+    } else {
+      data.pvalue_threshold = null;
+    }
+
     return data;
   }
 }

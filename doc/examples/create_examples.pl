@@ -20,6 +20,7 @@ create_examples [options] [list of examples to generate]
   If no examples are listed then all will be generated and a tar file will be created.
 
   Possible examples to generate are:
+    ame
     centrimo
     dreme
     fimo
@@ -39,6 +40,7 @@ create_examples [options] [list of examples to generate]
 =cut
 
 my @example_dirs = (
+  'ame_example_output_files',
   'centrimo_example_output_files',
   'dreme_example_output_files',
   'fimo_example_output_files',
@@ -76,6 +78,17 @@ exit(0);
 sub create_examples {
   my ($negate_list, $listed_examples) = @_;
   my $data = "http://research.imb.uq.edu.au/~j.johnson/example_datasets/";
+  # ame
+  if ($negate_list xor $listed_examples->{"ame"}) {
+    print "Creating AME example\n";
+    create_example(
+      ["ame", "-oc", "ame_example_output_files", "-fix-partition", "18",
+        "-bgformat", "0", "-scoring", "avg", "-method", "ranksum", "crp0.s+lex0.s", "dpinteract.meme"],
+      "ame_example_output_files",
+      [{method => "wget", url => $data."crp0.s+lex0.s"},
+        {method => "wget", url => $data."dpinteract.meme"}],
+      [\&test_html, "ame.html", \&test_exists, "ame.txt"]);
+  }
   # centrimo
   if ($negate_list xor $listed_examples->{"centrimo"}) {
     print "Creating CentriMo example\n";

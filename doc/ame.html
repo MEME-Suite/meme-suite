@@ -25,21 +25,25 @@
       given a set of DNA-binding motifs, treating each position in the
       sequence as a the starting point of a possible binding event.</p>
       <p>AME supports a wide variety of methods for scoring motif enrichment,
-      many methods of testing the scored motif enrichment for significance. By
-      default, AME counts the number of cases where the <i>p</i>-value of the
-      binding event for each motif is below a given threshold, and performs a
-      Fisher exact test versus the number of binding events in a background
-      sequence set to determine the <i>p</i>-value of the count for each
-      motif.</p>
-      <p>The background set is appended to the main sequence set in the
-      input file, and the offset within the file where the background starts
-      is specified on the command line.</p>
+      many methods of testing the scored motif enrichment for significance.
+      If no control sequence set is given, the primary sequences are assumed
+      to be sorted in decreasing order of "importance" according to some 
+      criterion.  For each motif, AME determines if the sequences at the top of the list
+      are significantly enriched for matches to it.</p>
+      <p> If a set of control sequences is provided, AME determines if each motif 
+      is enriched in the primary set compared to the control set.</p>  
     </div>
     <h3>Input</h3>
     <div class="indent">
       <h4>Sequence File</h4>
-      <p>A collection of sequences in <a href="fasta-format.html">FASTA</a>
-      format.</p>
+      <p>A collection of (primary) sequences in <a href="fasta-format.html">FASTA</a> format.  
+      The sequences may contain a number in the FASTA ID line.
+      This number is called the "FASTA score", and the sequences must be
+      input sorted by <b>increasing</b> value of the FASTA score.  The FASTA
+      score must come immediately after the sequence ID.  For example, if
+      the FASTA ID line is 
+      <ul><code>>seq_1 0.123</code></ul>
+      then <code>0.123</code> is the FASTA score for that sequence.
       <h4>Motif File</h4>
       <p>A file containing motifs in 
       <a href="meme-format.html">MEME format</a>. More than one file can be
@@ -72,6 +76,20 @@
             wropt("all-oc", {"ddash": true, "dir": "ame_out"});
           </script>
           <tr>
+            <td class="popt">--control</td><td><span class="pdat">control file</span></td>
+            <td>A collection of control sequences in <a href="fasta-format.html">FASTA</a> format.  
+	      If a set of control sequences is provided, AME determines if each motif 
+	      is enriched in the primary set compared to the control set.
+	      For some tests (e.g., Wilcoxon rank-sum) the order of the
+	      sequences in the primary and secondary sets can influence AME's significance
+	      score.  For those tests, AME appends the control sequence set to the primary sequence
+	      set and sets <code>--fix-partition</code> to the number of primary sequences.
+            </td>
+            <td>Motif enrichment is based on assuming the sequences you have provided have been sorted
+	      according to a secondary criterion.
+            </td>
+          </tr>
+          <tr>
             <td class="popt">--method</td><td><span
                 class="popt">fisher</span>|<span 
                 class="popt">ranksum</span>|<span 
@@ -81,22 +99,24 @@
                 class="popt">linreg</span>
             </td>
             <td>Select the association function for testing motif enrichment
-            significance. <code>fisher</code> is the one-tailed Fisher Exact test;
-            <code>ranksum</code> is the one-tailed ranksum test;
-            <code>mhg</code> and <code>4dmhg</code> are
-            described in McLeay and Bailey, 
+            significance. 
+              <dl>
+                <dt><code>fisher</code> -</dt> <dd>one-tailed Fisher's Exact test</dd>
+                <dt><code>ranksum</code> -</dt> <dd>one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test</dd>
+                <dt><code>mhg</code> and <code>4dmhg</code> -</dt> <dd><b>two-tailed tests</b>
+	    described in McLeay and Bailey, 
             "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
-            BMC Bioinformatics <b>11</b>:165, 2010;
-            <code>spearman</code> computes Spearman's rank coefficient (rho);
-            <code>linreg</code> computes the mean-squared error of the linear regression of the
-	    PWM score and the input values (in the FASTA IDs of the sequences).
-            All statistical tests use the alternative hypothesis that high motif scores 
-            are enriched at the start of the input list of sequences.  
-            Note that linear regression and Spearman rank
-            correlation tests do not calculate <i>p</i>-values. Please use
-            RAMEN if you desire to use linear regression with
-            <i>p</i>-values.</td>
-            <td>The Fisher exact test (<code>fisher</code>) is used for testing motif enrichment.</td>
+            BMC Bioinformatics <b>11</b>:165, 2010.  Note: Motifs enriched in <i>either</i> the primary
+            or control sequences (or at the top or bottom of the primary sequences if only one
+            sequence file is given) are considered significant by these tests.</dd>
+                <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (rho) between the motif score 
+            and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.
+            Not valid with <code>--fix-partition</code>; always uses all input sequences.</dd>
+                <dt><code>linreg</code> -</dt> <dd>mean-squared error of the linear regression of the motif score and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.<dd>
+              </dl> 
+                All statistical tests except <code>mhg</code> and <code>4dmhg</code> use the alternative hypothesis that high motif scores are enriched in the primary sequences (or among the first sequences if only one set is given).  Note that linear regression and Spearman rank correlation tests do not calculate <i>p</i>-values. Please use RAMEN if you desire to use linear regression with <i>p</i>-values.
+            </td>
+            <td>The Fisher's Exact test (<code>fisher</code>) is used for testing motif enrichment.</td>
           </tr>
           <tr>
             <td class="popt">--scoring</td><td><span
@@ -104,22 +124,24 @@
                 class="popt">max</span>|<span
                 class="popt">sum</span>|<span
                 class="popt">totalhits</span></td>
-            <td>Method of scoring motif enrichment. The score assigned to a sequence
-            is either: <code>avg</code>, 
-            the PWM over the entire sequence (note: PWM scores are odds, log log-odds);
-            <code>max</code>, the maximum PWM score of any position in the sequence;
-            <code>sum</code>, the sum of the PWM (odds) scores over the sequence;
-            or <code>totalhits</code>, the total number of positions in the sequence
-            whose PWM score p-value is less that the <code>--pvalue-threshold</code> (see below).</td>
+            <td>Method of scoring a single sequence for matches to a motif. The score assigned to a sequence
+            is either: 
+              <dl>
+                <dt><code>avg</code> -</dt> <dd>the average motif score of the sequence (note: motif scores are odds, not log-odds)</dd>
+                <dt><code>max</code> -</dt> <dd>the maximum motif score of any position in the sequence</dd>
+                <dt><code>sum</code> -</dt> <dd>the sum of the motif (odds) scores over the sequence</dd>
+            <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose motif score p-value is less than the <code>--pvalue-threshold</code> (see below).</dd>
+              </dl>
+            </td>
             <td>The <code>totalhits</code> scoring method is used.</td>
           </tr>
           <tr>
             <td class="popt">--bgformat</td><td>0|1|2</td>
             <td>Select the background source.
               <dl>
-                <dt>0</dt><dd>uniform background</dd>
-                <dt>1</dt><dd>MEME motif file</dd>
-                <dt>2</dt><dd>Background file</dd>
+                <dt>0 - uniform background</dt>
+                <dt>1 - MEME motif file</dt>
+                <dt>2 - Background file</dt>
               </dl>
             </td>
             <td>The background specified in the MEME motif file is used.</td>
@@ -150,7 +172,7 @@
           <tr>
             <td class="popt">--pwm-threshold</td><td><span class="pdat">score</span></td>
             <td>Minimum score to call a sequence a 'positive'; only used with the Fisher Exact test.</td>
-            <td>A minimum PWM score of 1 is used to call a sequence a 'positive'.</td>
+            <td>A minimum motif score of 1 is used to call a sequence a 'positive'.</td>
           </tr>
           <tr>
             <td class="popt">--fix-partition</td><td><span class="pdat">num</span></td>
@@ -160,21 +182,30 @@
           </tr>
           <tr>
             <td class="popt">--rsmethod</td><td><span class="popt">better</span>|<span class="popt">quick</span></td>
-            <td>Select whether to use a proper ranksum test
-            (<span class="popt">better</span>) or a faster heuristic.</td>
-            <td>Use the proper test.</td>
+            <td>Select how to compute the Wilcoxon rank-sum test:
+              <dl>
+                <dt><code>better</code> -</dt><dd>compute the proper test (slow)</dd>
+                <dt><code>quick</code> -</dt> <dd>use faster heuristic version of test</dd>
+              </dl>
+            </td>
+            <td>Use the heuristic version of the test (<code>quick</code>).</td>
           </tr>
           <tr>
-            <td class="popt">--poslist</td><td><span class="popt">fl</span>|<span class="popt">pwm</span></td>
-            <td>For partition maximization, test thresholds on either X (pwm)
-            or Y (fluorescence score). Only applies for partition maximisation
-            and for the Ranksum test.</td>
-            <td>Use the fluorescence score.</td>
+            <td class="popt">--poslist</td><td><span class="popt">pwm</span>|<span class="popt">fasta</span></td>
+            <td>For partition maximization, test thresholds on either X (motif)
+            or Y (FASTA score). Only applies for partition maximisation
+            and for the Ranksum test.
+              <dl>
+                <dt><code>pwm</code> -</dt><dd>Use motif score (X).<dd>
+                <dt><code>fasta</code> -</dt><dd>Use FASTA score (Y).<dd>
+              </dl>
+            </td>
+            <td>Use the FASTA score.</td>
           </tr>
           <tr>
             <td class="popt">--log-fscores</td><td>&nbsp;</td>
             <td>For linear regression and Spearman tests only: regress using
-            ln(fluorescence score), rather than the score directly.</td>
+            ln(FASTA score), rather than the score directly.</td>
             <td>Use the score directly.</td>
           </tr>
           <tr>
@@ -192,18 +223,18 @@
           </tr>
           <tr>
             <td class="popt">--linreg-switchxy</td><td>&nbsp;</td>
-            <td>Make the x-points fluorescence scores and the y-points PWM
+            <td>Make the x-points FASTA scores and the y-points motif
             scores. Only relevant for Spearman and Linear Regression
             tests.</td>
             <td>Keep the original axis.</td>
           </tr>
           <tr>
-            <td class="popt">--fl-threshold</td><td><span class="pdat">p-value</span></td>
+            <td class="popt">--fasta-threshold</td><td><span class="pdat">p-value</span></td>
             <td>Only used if <span class="popt">--poslist</span> is in use.
-            <i>Maximum</i> fluorescence <i>p</i>-value to consider as a
-            'positive' when labelling positives. Used for Fisher Test with
-            either SUM, AVG or MAX scoring only.</td>
-            <td>The maximum fluorescence <i>p</i>-value is 1e-3.</td>
+            <i>Maximum</i> FASTA score to consider as a
+            'positive' when labelling positives. Used for Fisher's exact test with
+            either <code>sum</code>, <code>avg</code> or <code>max</code> scoring only.</td>
+            <td>The maximum FASTA score is 1e-3.</td>
           </tr>
           <tr>
             <td class="popt">--verbose</td><td>1|2|3|4|5</td>

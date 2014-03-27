@@ -88,8 +88,8 @@ static const char *text_filename = "ame.txt";
 static const char *html_filename = "ame.html";
 static const char *template_filename = "ame_template.html";
 
-const char const *pvalue_method_names[] = {"ranksum", "Fisher Exact", "multihg", 
-  "long_multihg", "linreg", "spearman"};
+const char const *pvalue_method_names[] = {"Wilcoxon rank-sum test", "Fisher's exact test", "multihg", 
+  "long_multihg", "linear regression", "Spearman's correlation coefficient"};
 const char const *scoring_method_names[] = {"avg_odds", "max_odds", "sum_odds", 
   "total_hits"};
 const char const *bg_format_names[] = {"uniform", "motif", "file"};
@@ -119,6 +119,7 @@ void rsc_set_defaults() {
   default_args.motif_filenames = NULL;
   default_args.number_motif_files = 0;
   default_args.sequence_filename = NULL;
+  default_args.control_filename = NULL;
   default_args.commandline = NULL;
   default_args.pseudocount = 0.25;
   default_args.scoring = TOTAL_HITS ; 
@@ -127,7 +128,7 @@ void rsc_set_defaults() {
   default_args.positive_list = POS_FL;
   default_args.pvalue_method = FISHER_METHOD; 
   default_args.fisher_pwm_threshold = 1;
-  default_args.fisher_fl_threshold = 1e-3;
+  default_args.fisher_fasta_threshold = 1e-3;
   default_args.pvalue_threshold = 2e-4;
   default_args.pvalue_report_threshold = 0.05;
   default_args.length_correction = FALSE;
@@ -173,17 +174,20 @@ int main(int argc, char *argv[]) {
     rsc_print_results ("Command line\n%s\n\n", args.commandline);
   }
 
-  if (args.fix_partition > 0) {
-    rsc_print_results("Not in partition maximisation mode. "
+  rsc_load_motifs(); //Load the motifs from the file
+  rsc_scan_sequences(); //Load each sequence, scanning with each motif to determine score
+
+  if(args.control_filename) {
+    rsc_print_results("Not in partition maximization mode. "
+	"Fixing partition at the number of primary sequences (%d).\n\n", args.fix_partition);
+  } else if (args.fix_partition > 0) {
+    rsc_print_results("Not in partition maximization mode. "
         "Fixing partition at %i.\n\n", args.fix_partition);
   } else {
-    rsc_print_results("In partition maximisation mode.\n\n");
+    rsc_print_results("In partition maximization mode.\n\n");
   }
 
   rsc_print_results("Threshold p-value for reporting results: %g\n", args.pvalue_report_threshold);
-
-  rsc_load_motifs(); //Load the motifs from the file
-  rsc_scan_sequences(); //Load each sequence, scanning with each motif to determine score
 
   if (args.pvalue_method != RANKSUM_METHOD) {
     fisher_exact_init(get_num_strings(seq_ids)); // Generate the table of log factorials
@@ -265,14 +269,15 @@ static void final_print_results () {
 
 
 void rsc_getopt(int argc, char *argv[]) {
-  const int num_options = 24; // change this if the number of options changes
+  const int num_options = 25; // change this if the number of options changes
   cmdoption const motif_scan_options[] = {
+    {"control", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"bgformat", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
-    {"fl-threshold", REQUIRED_VALUE},
+    {"fasta-threshold", REQUIRED_VALUE},
     {"pwm-threshold", REQUIRED_VALUE},
     {"pvalue-threshold", REQUIRED_VALUE},
     {"pvalue-report-threshold", REQUIRED_VALUE},
@@ -313,7 +318,9 @@ void rsc_getopt(int argc, char *argv[]) {
     if (args.verbose >= HIGHER_VERBOSE) {
       fprintf(stderr, "ame Option: %s - %s\n",option_name, option_value);
     }
-    if (strcmp(option_name, "bgfile") == 0) {
+    if (strcmp(option_name, "control") == 0) {
+      args.control_filename = option_value;
+    } else if (strcmp(option_name, "bgfile") == 0) {
       args.bg_filename = option_value;
     } else if (strcmp(option_name, "o") == 0) {
       args.outputdir = option_value;
@@ -338,7 +345,8 @@ void rsc_getopt(int argc, char *argv[]) {
         fprintf(stderr, "Using quick ranksum calculation method.\n");
       } else if (strcmp(option_value,"better") == 0) {
         args.rs_method = BETTER_RS;
-        fprintf(stderr, "Using more accurate ranksum calculation method.\n");
+        fprintf(stderr, "More accurate ranksum calculation method not yet supported.\n");
+        exit(EXIT_FAILURE);
       } else {
         rsc_usage();
         rsc_terminate(1);
@@ -347,8 +355,8 @@ void rsc_getopt(int argc, char *argv[]) {
       args.pseudocount = atof(option_value);
     } else if (strcmp(option_name, "pwm-threshold") == 0) {
       args.fisher_pwm_threshold = atof(option_value);
-    } else if (strcmp(option_name, "fl-threshold") == 0) {
-      args.fisher_fl_threshold = atof(option_value);
+    } else if (strcmp(option_name, "fasta-threshold") == 0) {
+      args.fisher_fasta_threshold = atof(option_value);
     } else if (strcmp(option_name, "pvalue-threshold") == 0) {
       args.pvalue_threshold = atof(option_value);
     } else if (strcmp(option_name, "pvalue-report-threshold") == 0) {
@@ -371,9 +379,9 @@ void rsc_getopt(int argc, char *argv[]) {
         rsc_terminate(1);
       }
     } else if (strcmp(option_name, "poslist") == 0) {
-      if (strcmp(option_value,"fl")==0) {
+      if (strcmp(option_value,"fasta")==0) {
         args.positive_list = POS_FL;
-        fprintf(stderr, "Using fluorescence as positive.\n");
+        fprintf(stderr, "Using FASTA scores as positive.\n");
       } else if (strcmp(option_value,"pwm") == 0) {
         args.positive_list = POS_PWM;
         fprintf(stderr, "Using PWM scores as positive.\n");
@@ -440,10 +448,10 @@ void rsc_getopt(int argc, char *argv[]) {
 
   if (args.pvalue_method == LINREG_METHOD || args.pvalue_method == SPEARMAN_METHOD) {
     if (args.linreg_switchxy) {
-      fprintf(stderr, "In LR/Spearman mode, x=PWM, y=fluorescence\n");
+      fprintf(stderr, "In LR/Spearman mode, x=PWM, y=FASTA score\n");
     } else {
       //Standard mode
-      fprintf(stderr, "In LR/Spearman mode, x=fluorescence, y=PWM\n");
+      fprintf(stderr, "In LR/Spearman mode, x=FASTA score, y=PWM\n");
     }
   }
 
@@ -464,11 +472,27 @@ void rsc_getopt(int argc, char *argv[]) {
   /* Now validate the options.
    *
    * Illegal combinations are:
+   *   - (control or spearman) and fix-partition
+   *   - control and (spearman or linreg)
    *   - sequence bg and no sequence
    *   - no motif
    *   - no sequences
    *   - each file exists.
    */
+ 
+  if (args.control_filename && args.fix_partition > 0) {
+    die("Error: You may not specify --fix-partition and --control.\n");
+  }
+  if (args.fix_partition > 0 && args.pvalue_method == SPEARMAN_METHOD) {
+    die("Error: You may not specify --fix-partition and --method spearman.\n");
+  }
+
+  if (args.control_filename && args.pvalue_method == SPEARMAN_METHOD) {
+    die("Error: You may not specify --control and --method spearman.\n");
+  }
+  if (args.control_filename && args.pvalue_method == LINREG_METHOD) {
+    die("Error: You may not specify --control and --method linreg.\n");
+  }
 
   if (args.motif_filenames == NULL) {
     fprintf(stderr, "Error: Motif file not specified.\n");
@@ -544,11 +568,11 @@ void rsc_getopt(int argc, char *argv[]) {
   jsonwr_start_object_value(args.json_output);
   jsonwr_str_prop(args.json_output, "scoring", scoring_method_names[args.scoring]);
   jsonwr_str_prop(args.json_output, "rs_method", (args.rs_method ? "better" : "quick"));
-  jsonwr_str_prop(args.json_output, "positive_list", (args.positive_list ? "pwm" : "input order"));
+  jsonwr_str_prop(args.json_output, "positive_list", (args.positive_list ? "MOTIF" : "FASTA"));
   jsonwr_str_prop(args.json_output, "pvalue_method", pvalue_method_names[args.pvalue_method]);
   jsonwr_dbl_prop(args.json_output, "pseudocount", args.pseudocount);
   jsonwr_dbl_prop(args.json_output, "fisher_pwm_threshold", args.fisher_pwm_threshold);
-  jsonwr_dbl_prop(args.json_output, "fisher_fl_threshold", args.fisher_fl_threshold);
+  jsonwr_dbl_prop(args.json_output, "fisher_fasta_threshold", args.fisher_fasta_threshold);
   jsonwr_dbl_prop(args.json_output, "pvalue_threshold", args.pvalue_threshold);
   jsonwr_dbl_prop(args.json_output, "pvalue_report_threshold", args.pvalue_report_threshold);
   jsonwr_bool_prop(args.json_output, "length_correction", args.length_correction);
@@ -556,9 +580,14 @@ void rsc_getopt(int argc, char *argv[]) {
   jsonwr_bool_prop(args.json_output, "log_pwmscores", args.log_pwmscores);
   jsonwr_bool_prop(args.json_output, "linreg_normalise", args.linreg_normalise);
   jsonwr_bool_prop(args.json_output, "linreg_switchxy", args.linreg_switchxy);
-  jsonwr_bool_prop(args.json_output, "fix_partition", (args.fix_partition > 0));
-  if (args.fix_partition > 0) 
+  jsonwr_bool_prop(args.json_output, "fix_partition", 
+    (args.control_filename || args.pvalue_method == SPEARMAN_METHOD || (args.fix_partition > 0)));
+  if (args.control_filename) {
+  } else if (args.pvalue_method == SPEARMAN_METHOD) {
+    jsonwr_str_prop(args.json_output, "partition", "number of input sequences");
+  } else if (args.fix_partition > 0) {
     jsonwr_lng_prop(args.json_output, "partition", args.fix_partition);
+  }
   jsonwr_end_object_value(args.json_output);
 }
 
@@ -567,9 +596,10 @@ const char* rsc_get_usage() {
   //TODO: sprintf in default values
   return
     "USAGE: ame [options] <sequence file> <motif file>+\n"
-    "	  <sequence file> 	sorted FASTA sequences\n"
+    "	  <sequence file> 	(possibly sorted) sequences in FASTA format\n"
     "	  <motif> 		motifs in MEME format\n"
     "\n"
+    "     --control <control file>	control sequences in FASTA format\n"
     "     --scoring [avg|max|sum|totalhits] (default: totalhits)\n"
     "     --method  [fisher|mhg|4dmhg|ranksum|linreg|spearman] (default: fisher)\n"
     "     --fix-partition <int> (default: unconstrained partition maximization)\n"
@@ -579,47 +609,59 @@ const char* rsc_get_usage() {
     "     --o  <output dir> (default=ame_out)\n"
     "     --oc <output dir> (default=ame_out)\n"
     "\n"
-    "   Fisher test with either avg or max scoring (undefined with totalhits scoring) options:\n"
-    "     --poslist       [fl|pwm] (default: fl)\n"
-    "     --fl-threshold  <flt> (default: 0.001) (Requires --poslist fl)\n"
+    "   Fisher test with either avg or max scoring\n"
+    "   (undefined with 'totalhits' scoring) options:\n"
+    "     --poslist       [fasta|pwm] (default: fasta)\n"
+    "     --fasta-threshold  <ft> (default: 0.001) (Requires --poslist fasta)\n"
     "     --pwm-threshold <pwmt> (default: 1.0) (Requires --poslist pwm)\n"
     "     Hints: Be careful when switching the poslist. It switches between\n"
-    "       using X and Y for determining true positives in the contingency matrix, in addition to switching\n"
+    "       using X and Y for determining true positives in the contingency matrix,\n"
+    " in addition to switching\n"
     "       which of X and Y is used for partition maximization.\n"
     "\n"
-    "   Fisher, MHG, 4D-MHG, Ranksum tests with totalhits scoring options:\n"
-    "     --length-correction (default: don't correct for length bias by subtracting #expected hits)\n"
+    "   Fisher, MHG, 4D-MHG, Ranksum tests with 'totalhits' scoring options:\n"
+    "     --length-correction (default: don't correct for length bias by \n"
+    "       subtracting #expected hits)\n"
     "     --pvalue-threshold <pvt> (default: 0.0002)\n"
     "\n"
     "   Ranksum-specific options:\n"
     "     --rsmethod [better|quick] (default: quick)\n"
     "\n"
     "   Linreg- and spearman-specific options:\n"
-    "     --normalise-affinity (default: don't normalize motif scores so that the motifs are comparable)\n"
-    "     --linreg-switchxy (default: don't switch the x-points (fluorescence scores) and the y-points (motif scores))\n"
-    "     --log-fscores (default: regress on fluorescence scores (linreg) or ranks (spearman))\n"
+    "     --normalise-affinity (default: don't normalize motif scores so \n"
+    "       that the motifs are comparable)\n"
+    "     --linreg-switchxy (default: don't switch the x-points (FASTA scores)\n"
+    "       and the y-points (motif scores))\n"
+    "     --log-fscores (default: regress on FASTA scores (linreg) or ranks (spearman))\n"
     "     --log-pwmscores (default: regress on the motif scores)\n"
     "\n"
     "   Miscellaneous Options:\n"
     "     --pseudocount <float, default = 0.25> Pseudocount for motif affinity scan\n"
-    "     --verbose     <1...5>                 Integer describing verbosity. Best used as first argument in list.\n"
+    "     --verbose     <1...5>                 Integer describing verbosity.\n"
+    "                                            Best used as first argument in list.\n"
     "     --help                                Show this message again\n"
     "     --version                             Print the version and exit.\n"
     "\n"
     "   Notes:\n"
-    "     By default, this tool performs unconstrained partition maximisation. With verbose set to 3, however, it will\n"
-    "     output a constrained partition maximisation score for each sequence in the input set. To generate the fluorescence\n"
-    "     based constrained partition maximisation plots in the paper, a Perl script was used to convert sequence numbers\n"
-    "     into fluorescence thresholds from the verbose output.\n"
+    "     By default, this tool performs unconstrained partition maximization. \n"
+    "     With verbose set to 3, however, it will output a constrained partition\n"
+    "     maximization score for each sequence in the input set. To generate\n"
+    "     the fluorescence-based constrained partition maximization plots in the\n"
+    "     paper, a Perl script was used to convert sequence numbers into\n"
+    "     fluorescence thresholds from the verbose output.\n"
     "\n"
-    "     Additionally, the linreg mode in this tool reports raw values only. For the full approach used in the paper,\n"
-    "     please use the tool RAMEN, which was also included in this download. RAMEN also supports simulation of p-values.\n"
+    "     Additionally, the 'linreg' mode in this tool reports raw values only.\n"
+    "     For the full approach used in the paper, please use the tool RAMEN,\n"
+    "     which is also included in the MEME Suite. RAMEN also supports\n" 
+    "     simulation of p-values.\n"
     "\n"
     "   WARNING:\n"
-    "     This tool will not re-sort input sequences. It assumes the FASTA file is sorted.\n"
-    "     The FASTA ID field may be followed by a floating point value (e.g., a fluorescence score),\n"
-    "     in which case the the file should be sorted in *increasing* order on these values.\n" 
-    "     This value is only used in the 'linreg' mode.\n" 
+    "     This tool will not re-sort input sequences. It assumes the FASTA\n"
+    "     file is sorted according to some criterion.\n"
+    "     The FASTA ID field may be followed by a floating point value\n"
+    "     (e.g., a fluorescence score), in which case the the file should\n"
+    "     be sorted in *increasing* order on these values.\n" 
+    "     The FASTA ID value is only used in the 'linreg' mode.\n" 
     "\n"
     "   Citing AME:\n"
     "     If AME is of use to you in your research, please cite:\n"
@@ -771,6 +813,7 @@ void rsc_load_motifs() {
 
 void rsc_scan_sequences() {
   FILE* seq_file = NULL;
+  FILE* control_file = NULL;
   SEQ_T* sequence = NULL;
   int i;
   int j;
@@ -796,13 +839,21 @@ void rsc_scan_sequences() {
   }
   assert(alph != INVALID_ALPH);
 
-  //Open the file.
+  //Open the (primary) sequence file.
   if (open_file(args.sequence_filename, "r", FALSE, "FASTA", "sequences", &seq_file) == 0) {
-    fprintf(stderr, "Couldn't open the file %s.\n", args.sequence_filename);
+    fprintf(stderr, "Couldn't open the (primary) sequences file %s.\n", args.sequence_filename);
     rsc_terminate(1);
   }
 
-  //Start reading in the sequences
+  //Open the control sequence file.
+  if (args.control_filename &&
+      open_file(args.control_filename, "r", FALSE, "FASTA", "sequences", &control_file) == 0) {
+    fprintf(stderr, "Couldn't open the control sequences file %s.\n", args.control_filename);
+    rsc_terminate(1);
+  }
+
+  //Read in the sequences.
+  num_seqs = 0;
   read_many_fastas(alph, seq_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
 
   // write to html data section
@@ -811,6 +862,28 @@ void rsc_scan_sequences() {
   jsonwr_str_prop(args.json_output, "source", args.sequence_filename);
   jsonwr_lng_prop(args.json_output, "count", num_seqs);
   jsonwr_end_object_value(args.json_output);
+
+  //Read in the control sequences, appending them to the list.
+  if (args.control_filename) {
+    args.fix_partition = num_seqs;
+    read_many_fastas(alph, control_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
+    // write to html data section
+    jsonwr_property(args.json_output, "control_db");
+    jsonwr_start_object_value(args.json_output);
+    jsonwr_str_prop(args.json_output, "source", args.control_filename);
+    jsonwr_lng_prop(args.json_output, "count", num_seqs-args.fix_partition);
+    jsonwr_end_object_value(args.json_output);
+  }
+
+  //Set fix-partition if in Spearman mode
+  if (args.pvalue_method == SPEARMAN_METHOD) {
+    args.fix_partition = num_seqs;
+  }
+
+  //Check that fix_partition value is legal.
+  if (args.fix_partition > num_seqs) {
+    die("--fix-partition value cannot be larger than the total number of input sequences.\n");
+  }
 
   seq_ids = new_string_list();
   seq_fscores = allocate_array(num_seqs);
@@ -896,7 +969,6 @@ void rsc_get_scores(int argc, char *argv[]) {
   rsc_result_t* result;
   rsc_rank_t** rankings;
 
-
   seq_num = get_num_strings(seq_ids); //number of sequences
   //allocate space for final one result per motif array.
   rsr = malloc(sizeof(rsc_result_t*)*motifs.num);
@@ -928,7 +1000,7 @@ void rsc_get_scores(int argc, char *argv[]) {
 
     //Positive FL is the default.
     if (POS_PWM != args.positive_list) {
-      //resort via fluoresence rank
+      //resort via FASTA score rank
       qsort (rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_f_rank);
     }
 
@@ -1100,7 +1172,7 @@ rsc_result_t* rsc_do_spearman_test(rsc_rank_t** rankings, int motif_index) {
 
   init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs, motif_index*2),
       seq_num,
-      -1, -1,  //Not really p-values, but they'll do...
+      rank_score, rank_score,  //Not really p-values, but they'll do...
       rank_score, -1);
 
   return lowest_motif_result;
@@ -1123,7 +1195,7 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
   double b = 0;
 
   //Vars for scoring
-  double lowest_mse = 9999;
+  double lowest_mse = 10000;
   rsc_result_t* lowest_motif_result;
 
   //Allocate memory or set initial values
@@ -1174,15 +1246,12 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
 
   //We start with a minimum of three sequences so that the data
   //is over-described.
-  for (j=3; j < seq_num; j++) {
-
-    /*extern double regress(
-      int n,                        / number of points /
-      double *x,                    / x values /
-      double *y,                    / y values /
-      double *m,                    / slope /
-      double *b                     / y intercept /
-      );*/
+  int min = 3;
+  int max = seq_num;
+  if (args.fix_partition) {min = args.fix_partition-1; max = min+1;}
+  if (min < 3) min = 3;
+  if (max > seq_num) max = seq_num;
+  for (j=min; j < max; j++) {
 
     double mse = 0;
     if (args.linreg_switchxy) {
@@ -1191,9 +1260,15 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
       mse = regress(j+1, x, y, &m, &b);
     }
 
+    // fix NANs
+    if (isnan(mse)) {
+      mse = 9999;	// smaller than initial value to make sure a value is stored in motif name
+      m = b = 0;
+    }
+
     if (args.verbose >= HIGH_VERBOSE) {
       rsc_print_results("LinReg MSE of motif %s top %i seqs: %.4g (m: %.4g b: %.4g)\n",
-          get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, mse, m, b);
+        get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, mse, m, b);
     }
 
     //Add to our motif list if lowest MSE
@@ -1241,7 +1316,7 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
      */
     na++;
     if (POS_PWM == args.positive_list) {
-      ta_obs += rankings[j]->f_rank; //We consider fluorescence to tell us what's positive
+      ta_obs += rankings[j]->f_rank; //We consider FASTA score to tell us what's positive
     } else {
       ta_obs += rankings[j]->pwm_rank; //We consider the pwm to tell us what's positive
     }
@@ -1279,7 +1354,7 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
 /*
  * Using the Fisher exact test that the number of positives is as great as observed (one-tailed).
  *
- * this method returns the lowest scoring subdivision of a set of sequences for a given motif.
+ * This method returns the lowest scoring subdivision of a set of sequences for a given motif.
  * It's not self-contained, as it requires to hook into the global variables results, motifs, seq_ids.
  */
 rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
@@ -1296,7 +1371,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
   lowest_motif_result = malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
 
-  //Used for testing so that we can be sure that we're initialised this variable
+  //Used for testing so that we can be sure that we've initialised this variable
   lowest_motif_result->u = 0;
 
   //fisher_exact_init(seq_num); //initialise our factorial datastructure
@@ -1328,7 +1403,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
         } else {
           //Well, we're sorted by PWM score, so we check the FL score, and if it's under
           //our threshold, then we add one to the tn.
-          (rankings[j]->f_score > args.fisher_fl_threshold) ? tn++ : fp++;
+          (rankings[j]->f_score > args.fisher_fasta_threshold) ? tn++ : fp++;
         }
       }
     }
@@ -1344,7 +1419,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
     }
   } else {
     /*
-     * We do partition maximisation
+     * We do partition maximization
      */
     for (i=0; i < seq_num - 1; i++) {
       //TODO: Make this not n^2
@@ -1370,7 +1445,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
           } else {
             //Well, we're sorted by PWM score, so we check the FL score, and if it's under
             //our threshold, then we add one to the tn.
-            (rankings[j]->f_score > args.fisher_fl_threshold) ? tn++ : fp++;
+            (rankings[j]->f_score > args.fisher_fasta_threshold) ? tn++ : fp++;
           }
         }
       }

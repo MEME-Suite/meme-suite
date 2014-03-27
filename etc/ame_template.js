@@ -126,9 +126,9 @@ function make_results_table() {
   if (data['options']['fix_partition']) {
     tbl.className += " fixed";
   }
-  if (data['options']['pvalue_method'] == "spearman") { 
+  if (data['options']['pvalue_method'] == "Spearman's correlation coefficient") { 
     tbl.className += " spearman";
-  } else if (data['options']['pvalue_method'] == "linreg") { 
+  } else if (data['options']['pvalue_method'] == "linear regression") { 
     tbl.className += " linreg";
   } else {
     tbl.className += " pvalue";

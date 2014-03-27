@@ -51,6 +51,16 @@ function on_ch_generate() {
   $('control').style.display = $('generate_off').checked ? 'block' : 'none';
 }
 
+function on_ch_method() {
+  var method_value = $('method').value;
+  //$('scoring_area').style.display = /(fisher)/.test(method_value) ? 'block' : 'none';
+}
+
+function on_ch_scoring() {
+  var scoring_value = $('scoring').value;
+  $('hits_area').style.display = /(totalhits)/.test(scoring_value) ? 'block' : 'none';
+}
+
 function on_load() {
   // add listeners for the control generation mode
   $("generate_off").addEventListener("click", on_ch_generate, false);
@@ -58,6 +68,10 @@ function on_load() {
   // add listener to the form to check the fields before submit
   $("ame_form").addEventListener("submit", on_form_submit, false);
   $("ame_form").addEventListener("reset", on_form_reset, false);
+  $("method").addEventListener("change", on_ch_method, false);
+  $("scoring").addEventListener("change", on_ch_scoring, false);
+  on_ch_scoring();
+  on_ch_method();
 }
 
 // add a load

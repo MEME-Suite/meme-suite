@@ -416,6 +416,7 @@ void ramen_scan_sequences() {
 		}
 
 		//Start reading in the sequences
+                num_seqs = 0;
 		read_many_fastas(ramen_alph, seq_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
 
 

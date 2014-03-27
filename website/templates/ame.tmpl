@@ -24,7 +24,51 @@
   </head>
   <body>
     <div class="pop_content" id="pop_generate">
-      <p>Generate the control sequences by shuffling the input sequences.</p>
+      <p>Choose whether the control sequences are provided by you or 
+        created by AME by shuffling the input sequences.  Shuffling is
+        done preserving the dinucleotide frequencies of the sequences.</p>
+      <p>The sequences may be of varying lengths.  The control sequences
+        may be different lengths than the input sequences.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_method">
+      <p>
+ 	Select the association function for testing motif enrichment significance.
+      </p>
+      <ul>
+        <li>Ranksum test - one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test</li>
+        <li>Fisher's exact test - one-tailed Fisher's exact test</li>
+      </ul>
+      <p>
+        All statistical tests use the alternative hypothesis that high motif scores are 
+        enriched in the primary sequences relative to the control sequences.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_scoring">
+      <p>
+        Choose how a single sequence is scored for matches to a single motif. 
+	The score assigned to a sequence is either:
+      </p>
+      <ul>
+        <li>Average odds score - the average motif score of the sequence 
+          (note: motif scores are odds scores, not log-odds scores as in some other MEME Suite tools)
+          in the sequence
+        <li>Maximum odds score - the maximum motif score of the sequence
+        <li>Total odds score - the sum of the motif scores of the sequence
+        <li>Total matches - the total number of positions in the sequence 
+          whose motif score <i>p</i>-value is less (more significant) 
+          than the motif match threshold. 
+      </ul>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_pvalue_threshold">
+      <p>Threshold for considering a single motif match significant. This is only used with 
+	<code>Total matches</code> scoring method.
+      </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -35,8 +79,13 @@
       <!--{title}-->AME<!--{/title}--> - <!--{subtitle}-->Analysis of Motif Enrichment<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/ame_icon.png<!--{/logo}-->: <!--{alt}-->AME Logo<!--{/alt}--><br>
       <!--{blurb}-->
-      Use this form to submit nucleotide sequences and motifs to <b>AME</b> to be used in
-      determining motif enrichment.
+      Use this form to submit nucleotide sequences and motifs to <b>AME</b> for
+      <b>standard motif enrichment analysis</b>
+      (<a href="../doc/examples/ame_example_output_files/ame.html">sample output</a>).  
+      <b>AME</b> finds motifs that are comparatively enriched
+      in a set of sequences relative to shuffled sequences or to a control
+      set of sequences, without regard to where the motifs occur within
+      the individual sequences.
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
@@ -44,24 +93,63 @@
       method="POST" action="ame" id="ame_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Find motifs that are enriched in a set of sequences.</p> 
+          <p class="meme">Perform standard motif enrichment analysis.</p>
 
           <!-- mode -->
-          <h2 class="meme">Select the control sequences source</h2>
+          <h2 class="meme">Select the type of control sequences to use</h2>
           <div class="subcontent">
             <input type="radio" name="generate" id="generate_on" value="1" checked>
-            <label for="generate_on">Use shuffled control sequences</label>
+            <label for="generate_on">Shuffled input sequences</label>
             <input type="radio" name="generate" id="generate_off" value="0">
-            <label for="generate_off">Supply control sequences</label>
+            <label for="generate_off">User-provided control sequences</label>
             <div class="help" data-topic="pop_generate"></div>
           </div>
           <!-- /mode -->
+
+          <!-- method -->
+          <h2 class="meme">Select the enrichment method</h2>
+          <div class="subcontent">
+	    <h4 class="meme">Select the how the enrichment of a motif is assessed.</h4>
+	    <select name="method" id="method">
+	      <option value="ranksum" selected>Ranksum test</option>
+	      <option value="fisher">Fisher's exact test</option>
+	    </select>
+            <div class="help" data-topic="pop_method"></div>
+          </div>
+          <!-- /method -->
+
+          <!-- scoring -->
+	  <h2 class="meme">Select the motif scoring method</h2>
+	  <div class="subcontent">
+	    <h4 class="meme">Select how a single sequence is scored for matches to a motif.</h4>
+	    <select name="scoring" id="scoring">
+	      <option value="avg" selected>Average odds score</option>
+	      <option value="max">Maximum odds score</option>
+	      <option value="sum">Total odds score</option>
+	      <option value="totalhits">Total matches</option>
+	    </select>
+	    <div class="help" data-topic="pop_scoring"></div>
+	  </div>
+          <!-- /scoring  -->
+
+          <!-- pvalue_threshold -->
+          <div id="hits_area" style="display:none">
+	    <h2 class="meme">Choose the motif match threshold</h2>
+	    <div class="subcontent">
+	      <h4 class="meme">Choose the <i>p</i>-value threshold for motif matches in a sequence.</h4>
+	      <label for="pvalue_threshold"><i>p</i>-value &le;</label>
+	      <input class="meme numonly" type="number" id="pvalue_threshold"
+		 name="pvalue_threshold" size="5" value="0.0002" step="any">
+	      <div class="help" data-topic="pop_pvalue_threshold"></div>
+            </div>
+          </div>
+          <!-- /pvalue_threshold-->
 
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
           <!--{description}-->sequences<!--{/description}-->
           <!--{title}-->Input the sequences<!--{/title}-->
-          <!--{subtitle}-->Enter nucleotide sequences in which you want to find enriched motifs.<!--{/subtitle}-->
+          <!--{subtitle}-->Enter the nucleotide sequences in which you want to find enriched motifs.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
@@ -72,7 +160,7 @@
           <!--{prefix}-->control_sequences<!--{/prefix}-->
           <!--{description}-->control sequences<!--{/description}-->
           <!--{title}-->Input the control sequences<!--{/title}-->
-          <!--{subtitle}-->Enter control sequences which you want to contrast to your sequences<!--{/subtitle}-->
+          <!--{subtitle}-->Enter the nucleotide control sequences.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->

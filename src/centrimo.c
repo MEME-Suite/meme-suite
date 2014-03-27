@@ -1177,6 +1177,7 @@ static void read_sequences(ALPH_T alph, char *seq_file_name,
   int i, move;
   FILE * seq_fh = fopen(seq_file_name, "r");
   if (!seq_fh) die("failed to open sequence file `%s'", seq_file_name);
+  *seq_num = 0;
   read_many_fastas(alph, seq_fh, max_sequence, seq_num, sequences);
   if (fclose(seq_fh) != 0) die("failed to close sequence file\n");
   if (*seq_len == 0) *seq_len = get_seq_length((*sequences)[0]);

@@ -32,8 +32,8 @@
       <p>For statistical test methods, splitting the sorted input sequences into two partitions at this rank gives the optimal <i>p</i>-value.
       Sequences at and above this rank were treated as "positives", and sequences with larger rank
       were treated as "negatives" when applying the statistical test that gives the optimal <i>p</i>-value.
-      For regression methods (spearman and linreg), the optimal split is the one that yields
-      the maximum value of Spearman's rho (spearman) or the minimum mean squared error (linreg).
+      For <code>linreg</code>), the optimal split is the one that yields
+      the minimum mean squared error.
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -55,8 +55,11 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_rho">
-      <p>The value of Spearman's correlation coefficient.  It varies between +1 and -1.
-      These values occur when the two ranks are perfectly correlated (+1) or anti-correlated (-1).
+      <p>The value of Spearman's correlation coefficient.  It varies between -1 and +1.
+      Low values of Rho indicate high correlation between the ranks of sequences
+      sorted by motif scores (decreasing) or FASTA scores (increasing).  So,
+      assuming small FASTA scores are "good", a low value of Rho indicates that
+      a motif is enriched in the "good" sequences.
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -128,52 +131,56 @@
       <!-- messages -->
       <p>
       <script>
+        // Partition maximization stuff.
         if (!data['options']['fix_partition']) {
-          document.write('In partition maximization mode.<br>');
+          document.write('In partition maximization mode.<br><br>');
         } else {
-          document.write('Fixed partition size: ' + data['options']['partition'] + '<br>');
+          document.write('Fixed partition size: ' + data['options']['partition'] + ' (' + data['sequence_db']['count'] + ')<br><br>');
         }
 
+        // Motif scoring stuff.
         document.write('Sequence motif score: ' + data['options']['scoring'] + '<br>');
-
-        // method-specific defaults
-        if (data['options']['pvalue_method'] != 'linreg' && data['options']['pvalue_method'] != 'spearman') {
-          document.write('Statistical test: ' + data['options']['pvalue_method'] + '<br>');
-          if (!data['options']['fix_partition']) {
-            document.write('Positive list: ' + data['options']['positive_list'] + '<br>');
-          }
-        } else {
-          document.write('Optimization function: ' + data['options']['pvalue_method'] + '<br>');
-        }
-        if (data['options']['pvalue_method'] == 'Fisher Exact' && 
-            !data['options']['fix_partition'] &&
-            (
-	    data['options']['scoring'] == 'total_hits' ||
-	    data['options']['scoring'] == 'avg_odds' ||
-	    data['options']['scoring'] == 'max_odds'
-          )
-        ) {
-          if (data['options']['positive_list'] == 'input order') {
-	    document.write('pwm-threshold: ' + data['options']['fisher_pwm_threshold'] + '<br>');
-          } else {
-            document.write('fl-threshold: ' + data['options']['fisher_fl_threshold'] + '<br>');
-          }
-        }
         if (data['options']['scoring'] == 'total_hits' && (
-	    data['options']['pvalue_method'] == 'Fisher Exact' ||
+	    data['options']['pvalue_method'] == "Fisher's exact test" ||
 	    data['options']['pvalue_method'] == 'mhg' ||
 	    data['options']['pvalue_method'] == '4dmhg' ||
-	    data['options']['pvalue_method'] == 'ranksum'
+	    data['options']['pvalue_method'] == 'Wilcoxon rank-sum test'
             )
           ) {
-          document.write('Motif hit threshold (p-value): ' + data['options']['pvalue_threshold'] + '<br>');
-          document.write('Correct for sequence length bias by subtracting expected number of hits: ' + 
+          document.write('Motif match threshold (p-value): ' + data['options']['pvalue_threshold'] + '<br>');
+          document.write('Correct for sequence length bias by subtracting expected number of matches: ' + 
             data['options']['length_correction'] + '<br>');
         }
-        if (data['options']['pvalue_method'] == 'ranksum') {
-          document.write('rsmethod: ' + data['options']['rs_method'] + '<br>');
+
+        // Statistical test stuff.
+        if (data['options']['pvalue_method'] != 'linear regression' 
+          && data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
+          document.write('<br>Statistical test: ' + data['options']['pvalue_method'] + '<br>');
+          if (!data['options']['fix_partition']) {
+            document.write('Positive order based on: ' + data['options']['positive_list'] + '<br>');
+          }
+        } else {
+          document.write('<br>Optimization function: ' + data['options']['pvalue_method'] + '<br>');
         }
-        if (data['options']['pvalue_method'] == 'linreg' || data['options']['pvalue_method'] == 'spearman') {
+
+        // Special for Fisher's test
+        if (data['options']['pvalue_method'] == "Fisher's exact test" && 
+            !data['options']['fix_partition']
+        ) {
+          if (data['options']['positive_list'] == 'FASTA') {
+	    document.write('Negative threshold: ' + data['options']['fisher_pwm_threshold'] + '<br>');
+          } else {
+            document.write('Negative threshold: ' + data['options']['fisher_fasta_threshold'] + '<br>');
+          }
+        }
+
+        // Special for Wilcoxon rank-sum
+        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
+          document.write('Ranksum method: ' + data['options']['rs_method'] + '<br>');
+        }
+
+        // Special for no-threshold methods
+        if (data['options']['pvalue_method'] == 'linear regression' || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
           document.write('Normalize motif scores to be comparable: ' + data['options']['linreg_normalise'] + '<br>');
           var f = data['options']['log_fscores'] ? 'log(FASTA ID value)' : 'FASTA ID value';
           var m = data['options']['log_pwmscores'] ? 'log(sequence motif score)' : 'sequence motif score';
@@ -185,18 +192,21 @@
             document.write('Y: ' + m + '<br>');
           }
         }
-        if (data['options']['pvalue_method'] != 'linreg' && 
-          data['options']['pvalue_method'] != 'spearman') {
+
+	// General stuff.
+        if (data['options']['pvalue_method'] != 'linear regression' && 
+          data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
 	  document.write('Threshold <i>p</i>-value for reporting results: ' + 
 	    data['options']['pvalue_report_threshold'] + '<br>');
           var t = (data['options']['fix_partition'] ? 1 : data['sequence_db']['count']);
           document.write('Number of multiple tests for Bonferroni correction: #Motifs &times;' + 
             ' #PartitionsTested = ' + data['motif_dbs']['count'] + 
             ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']));
-        } else if (data['pvalue_method'] == 'linreg') {
+        } else if (data['pvalue_method'] == 'linear regression') {
           document.write('Except for very specific cases, RAMEN is highly recommended instead for linear regression.');
         }
       </script>
+
       </p>
       <table class="results" id="results">
         <thead>
@@ -220,7 +230,7 @@
             <th class="col_spearmans_rho">Spearman's Rho&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_rho')"></div></th>
             <!-- Used by: LINREG_METHOD -->
-            <th class="col_mean_square_error">Mean-squared-error&nbsp;<div 
+            <th class="col_mean_square_error">Mean-squared error&nbsp;<div 
                 class="help" onclick="help_popup(this, 'pop_mse')"></div></th>
             <th class="col_m">m&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_m')"></div></th>
@@ -237,14 +247,28 @@
     <div class="box">
       <h4>Sequences</h4>
       <table class="inputs">
-        <tr><th>Database</th><th>Source</th><th>Sequence Count</th></tr>
-        <tr>
+        <tr><th>Primary Sequences</th><th>Number</th>
           <script>
           {
             var db = data['sequence_db'];
-            document.write("<td>"  + db['name'] + "</td>");
+	    if (data['control_db']) {
+              document.write("<th>Control Sequences</th><th>Number</th></tr>");
+            } else {
+              document.write("</tr>");
+            }
+          }
+          </script>
+        <tr>
+          <script>
+          {
+            <!--document.write("<td>"  + db['name'] + "</td>"); -->
             document.write("<td>" + db['source'] + "</td>");
             document.write("<td>" + db['count'] + "</td>");
+	    if (data['control_db']) {
+              var db = data['control_db'];
+	      document.write("<td>" + db['source'] + "</td>");
+	      document.write("<td>" + db['count'] + "</td>");
+	    }
           }
           </script>
         </tr>
