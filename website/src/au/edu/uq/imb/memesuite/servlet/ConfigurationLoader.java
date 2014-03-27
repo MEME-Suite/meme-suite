@@ -37,7 +37,6 @@ public class ConfigurationLoader implements ServletContextListener {
   }
 
   private SequenceDBList getSequenceDB(MemeSuiteProperties config) {
-    logger.log(Level.INFO, "Getting sequence databases");
     SequenceDBList sequenceDB = null;
     File sequencesDir = new File(config.getDbDir(), "fasta_databases");
     File db;
@@ -54,7 +53,8 @@ public class ConfigurationLoader implements ServletContextListener {
         logger.log(Level.SEVERE, "Error loading sequence database", e);
       }
     } else {
-      logger.log(Level.WARNING, "Unable to find sequence database");
+      logger.log(Level.WARNING, "Unable to find sequence database in directories:\n" +
+          sequencesDir + "\n" + config.getDbDir());
     }
     return sequenceDB;
   }

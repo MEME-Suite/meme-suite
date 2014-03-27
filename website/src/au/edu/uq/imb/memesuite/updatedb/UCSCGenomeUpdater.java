@@ -1,7 +1,6 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
-import au.edu.uq.imb.memesuite.data.SequenceInfo;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.net.ftp.*;
 import org.jsoup.Jsoup;
@@ -180,7 +179,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     private UCSCGenome genome;
 
     private UCSCSequenceProcessor(UCSCGenome genome) {
-      super(dataSource, dbLock, binDir, dbDir, multiStatus);
+      super(dataSource, dbLock, binDir, dbDir, status);
       this.genome = genome;
     }
 
