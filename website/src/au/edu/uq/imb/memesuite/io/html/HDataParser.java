@@ -151,7 +151,7 @@ public class HDataParser {
         this.process(buf);
         buf.compact();
       }
-      System.out.println();
+      //System.out.println();
       in.close();
       in = null;
     } finally {
