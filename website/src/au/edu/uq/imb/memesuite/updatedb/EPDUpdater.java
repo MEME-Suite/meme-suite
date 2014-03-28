@@ -51,14 +51,22 @@ public class EPDUpdater extends SequenceUpdater {
       ftp = new FTPClient();
       if (!loginFtp(ftp, HOST)) throw new IOException("Unable to login to remote host: " + HOST);
       // find available seq files
-      FTPFile[] files = ftp.mlistDir(DIR, new EpdSeqFileFilter());
+      progress.setTask("Querying files");
+      FTPFile[] files = ftp.listFiles(DIR, new EpdSeqFileFilter());
+      progress.setTask("Processing files");
+      logger.log(Level.INFO, "Found " + files.length + " EPD versions available for download.");
       Arrays.sort(files, new EpdSeqFileVersionComparator());
       for (int i = 0; i < retain && i < files.length; i++) {
+        progress.setTask("Processing files", i, files.length);
         EpdSource ftpSrc = new EpdSource(HOST, DIR, files[i]);
         if (!sourceExists(ftpSrc)) {
+          logger.log(Level.INFO, "Downloading: " + ftpSrc.getRemoteUrl());
           if (!downloadFtpSource(ftp, ftpSrc, true)) return null;
           enqueueSequences(new EpdSequenceProcessor(ftpSrc));
+        } else {
+          logger.log(Level.INFO, "Skipping already downloaded file: " + ftpSrc.getRemoteUrl());
         }
+
       }
       ftp.logout();
       ftp.disconnect();
@@ -144,6 +152,10 @@ public class EPDUpdater extends SequenceUpdater {
       this.name = ftpFile.getName();
       this.size = ftpFile.getSize();
       this.version = version(ftpFile);
+    }
+
+    public String toString() {
+      return "EPD v" + version;
     }
 
     /*

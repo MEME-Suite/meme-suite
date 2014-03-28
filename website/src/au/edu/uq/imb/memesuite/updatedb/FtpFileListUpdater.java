@@ -92,7 +92,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
         }
       });
       for (File csv : csvFiles) {
-        progress.setName(csv + " Downloader");
+        progress.setName(csv.getName() + " Downloader");
         reader = new BufferedReader(new InputStreamReader(new FileInputStream(csv), "UTF-8"));
         String line = null;
         while ((line = reader.readLine()) != null) {
@@ -186,6 +186,10 @@ public class FtpFileListUpdater extends SequenceUpdater {
       this.timestamp = timestamp;
     }
 
+    public String toString() {
+      return entry.name + " " + getSequenceVersion();
+    }
+
     /*
     ** FtpSource methods
      */
@@ -246,7 +250,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
 
     @Override
     public String getSequenceVersion() {
-      return DateFormat.getDateInstance(DateFormat.MEDIUM).format(timestamp);
+      return DateFormat.getDateInstance(DateFormat.MEDIUM).format(timestamp.getTime());
     }
 
     @Override

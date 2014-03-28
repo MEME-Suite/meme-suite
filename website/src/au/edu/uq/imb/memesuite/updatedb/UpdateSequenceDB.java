@@ -245,7 +245,7 @@ public class UpdateSequenceDB {
               SQLiteDataSource.class, ReentrantReadWriteLock.class, File.class,
               File.class, ExecutorService.class, MultiSourceStatus.class);
           Object updater = updaterConstructor.newInstance(ds, dbLock, bin_dir,
-              db_dir, downloadWorkers, status);
+              db_dir, sequenceWorker, status);
           downloaderTasks.add(downloadWorkers.submit((Callable<?>)updater));
         } catch (Exception e) {
           logger.log(Level.SEVERE, "Failed to start " + className, e);
