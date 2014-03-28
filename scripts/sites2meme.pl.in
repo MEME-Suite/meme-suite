@@ -81,7 +81,7 @@ sub main {
     "bg=s" => \$bg_file,
     "pseudo=f" => \$pseudo_total,
     "url=s" => \$url_pattern,
-    "logodds" => \$print_logodds
+    "logodds" => \$print_logodds,
     "protein" => sub {$is_dna = 0;}
   ) or pod2usage(2);
   pod2usage("A directory containing site motifs must be specified for the conversion.") unless @ARGV;
@@ -97,7 +97,9 @@ sub main {
   # read the specified directory
   my ($motif_dh, $motif_file);
   opendir($motif_dh, $motif_dir) || die("Cannot open directory: $!");
-  while ($motif_file = readdir($motif_dh)) {
+  my @motif_files = sort { $a cmp $b } readdir($motif_dh);
+  closedir($motif_dh);
+  while ($motif_file = shift @motif_files) {
     # check if the file has the required extension
     if (substr($motif_file, -length($sites_ext)) eq $sites_ext) {
       # Read the motif information
@@ -108,7 +110,6 @@ sub main {
       &write_motif($id, $alt, $sites);
     }
   }
-  closedir($motif_dh);
 
   print(STDERR "Converted $count motifs.\n");
   print(STDERR "$num_bad conversion errors.\n");
