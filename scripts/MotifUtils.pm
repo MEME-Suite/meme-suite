@@ -133,10 +133,11 @@ my $LN2 = log(2);
 #  alt                - use value for motif alternate name 
 #  strands            - only relevant to dna; the strands used to create the motif
 #  url                - use value for motif information website
+#  also               - other characters that should be accepted, will be treated as ANY char
 #
 sub seq_to_intern {
   my ($bg, $seq_lines, $sites_per_sample, $pseudo_total, %opt) = @_;
-  my ($id, $alt, $strands, $url) = ($opt{id}, $opt{alt}, $opt{strands}, $opt{url});
+  my ($id, $alt, $strands, $url, $also) = ($opt{id}, $opt{alt}, $opt{strands}, $opt{url}, $opt{also});
   $strands = ($bg->{dna} ? 2 : 1) unless defined $strands;
   $alt = '' unless defined($alt);
   # split the sequence lines into many sequences
@@ -144,6 +145,12 @@ sub seq_to_intern {
 
   #lookups
   my %nums = ($bg->{dna} ? %dna_bits : %protein_bits);
+  if (defined($also)) {
+    my $any_bits = ($bg->{dna} ? $dna_bits{N} : $protein_bits{X});
+    for (my $i = 0; $i < length($also); $i++) {
+      $nums{substr($also, $i, 1)} = $any_bits;
+    }
+  }
   my @residues = ($bg->{dna} ? @dna_alphabet : @protein_alphabet);
   my $alpha = join('', keys(%nums));
 
@@ -844,7 +851,7 @@ sub seq_to_bitfield {
         $inside_bracket = 1;
         $bracket_value = 0;
         $bracket_start = $i;
-      } elsif ($char =~ m/^([$alpha])$/i) { #found a normal character
+      } elsif ($char =~ m/^([\Q$alpha\E])$/i) { #found a normal character
         push(@bitfields, $nums->{uc($1)}); #add it to the bitfields
       } elsif ($char =~ m/^\s$/i) { #found whitespace
          #ignore
@@ -861,7 +868,7 @@ sub seq_to_bitfield {
         } else { #no valid characters within the bracket expression
           push(@nocontent, $bracket_start);
         }
-      } elsif ($char =~ m/^([$alpha])$/i) { #found a normal character
+      } elsif ($char =~ m/^([\Q$alpha\E])$/i) { #found a normal character
         $bracket_value |= $nums->{uc($1)}; #add to the set of options that the bracket expression could equal
       } elsif ($char =~ m/^\s$/i) { #found whitespace
         #ignore

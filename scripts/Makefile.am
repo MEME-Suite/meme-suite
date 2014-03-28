@@ -125,6 +125,7 @@ BUILT_UTILS = \
   psp-gen \
   rna2meme \
   scpd2meme \
+  sites2meme \
   taipale2meme \
   tamo2meme \
   transfac2meme \

@@ -103,6 +103,7 @@ NORMAL_FILES = \
   scpd2meme.html \
   scripting.html \
   shadow.html \
+  sites2meme.html \
   spamo.html \
   taipale2meme.html \
   tamo2meme.html \
