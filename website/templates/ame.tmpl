@@ -172,69 +172,68 @@
           <!--{register}-->register_component<!--{/register}-->
           <!--{/motifs}-->
 
-          <!-- scoring -->
-	  <h2 class="meme">Select the sequence scoring method</h2>
-	  <div class="subcontent">
-	    <h4 class="meme">Select how a single sequence is scored for matches to a motif.</h4>
-	    <select class="meme" name="scoring" id="scoring">
-	      <option value="avg" selected>Average odds score</option>
-	      <option value="max">Maximum odds score</option>
-	      <option value="sum">Total odds score</option>
-	      <option value="totalhits">Total matches</option>
-	    </select>
-	    <div class="help" data-topic="pop_scoring"></div>
-	  </div>
-          <!-- /scoring  -->
-
-          <!-- pvalue_threshold -->
-          <div id="hits_area" style="display:none">
-	    <h2 class="meme">Choose the motif match threshold</h2>
-	    <div class="subcontent">
-	      <h4 class="meme">Choose the <i>p</i>-value threshold for motif matches in a sequence.</h4>
-	      <label for="pvalue_threshold"><i>p</i>-value &le;</label>
-	      <input class="meme numonly" type="number" id="pvalue_threshold"
-		 name="pvalue_threshold" size="5" value="0.0002" step="any">
-	      <div class="help" data-topic="pop_pvalue_threshold"></div>
-            </div>
-          </div>
-          <!-- /pvalue_threshold-->
-
-          <!-- method -->
-          <h2 class="meme">Select the motif enrichment test</h2>
-          <div class="subcontent">
-	    <h4 class="meme">Select the how the enrichment of a motif is assessed.</h4>
-	    <select class="meme" name="method" id="method">
-	      <option value="ranksum" selected>Ranksum test</option>
-	      <option value="fisher">Fisher's exact test</option>
-	    </select>
-            <div class="help" data-topic="pop_method"></div>
-          </div>
-          <!-- /method -->
-
-          <!-- pwm_threshold -->
-          <div id="fisher_pwm_area" style="display:none">
-	    <h2 class="meme">Choose the sequence score threshold</h2>
-	    <div class="subcontent">
-	      <h4 class="meme">Choose the Fisher exact test sequence score threshold.</h4>
-	      <label for="pwm_threshold">sequence score &ge;</label>
-	      <input class="meme numonly" type="number" id="pwm_threshold"
-		 name="pwm_threshold" size="5" value="1" step="any">
-	      <div class="help" data-topic="pop_pwm_threshold"></div>
-            </div>
-          </div>
-          <!-- /pwm_threshold-->
-
           <!--{job_details/}-->
 
           <!-- Advanced Options -->
           <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
           <!--{advanced_options/}-->
           <div>
+
+	    <!-- scoring -->
+	    <h3 class="meme">Select the sequence scoring method</h3>
+	      <h4 class="meme">Select how a single sequence is scored for matches to a motif.</h4>
+	      <select class="meme" name="scoring" id="scoring">
+		<option value="avg" selected>Average odds score</option>
+		<option value="max">Maximum odds score</option>
+		<option value="sum">Total odds score</option>
+		<option value="totalhits">Total matches</option>
+	      </select>
+	      <div class="help" data-topic="pop_scoring"></div>
+	    <!-- /scoring  -->
+
+	    <!-- pvalue_threshold -->
+	    <div id="hits_area" style="display:none">
+	      <h3 class="meme">Choose the motif match threshold</h3>
+	      <div class="subcontent">
+		<h4 class="meme">Choose the <i>p</i>-value threshold for motif matches in a sequence.</h4>
+		<label for="pvalue_threshold"><i>p</i>-value &le;</label>
+		<input class="meme numonly" type="number" id="pvalue_threshold"
+		   name="pvalue_threshold" size="5" value="0.0002" step="any">
+		<div class="help" data-topic="pop_pvalue_threshold"></div>
+	      </div>
+	    </div>
+	    <!-- /pvalue_threshold-->
+
+	    <!-- method -->
+	    <h3 class="meme">Select the motif enrichment test</h3>
+	    <h4 class="meme">Select the how the enrichment of a motif is assessed.</h4>
+	    <select class="meme" name="method" id="method">
+	      <option value="ranksum" selected>Ranksum test</option>
+	      <option value="fisher">Fisher's exact test</option>
+	    </select>
+	    <div class="help" data-topic="pop_method"></div>
+	    <!-- /method -->
+
+	    <!-- pwm_threshold -->
+	    <div id="fisher_pwm_area" style="display:none">
+	      <h3 class="meme">Choose the sequence score threshold</h3>
+	      <div class="subcontent">
+		<h4 class="meme">Choose the Fisher exact test sequence score threshold.</h4>
+		<label for="pwm_threshold">sequence score &ge;</label>
+		<input class="meme numonly" type="number" id="pwm_threshold"
+		   name="pwm_threshold" size="5" value="1" step="any">
+		<div class="help" data-topic="pop_pwm_threshold"></div>
+	      </div>
+	    </div>
+	    <!-- /pwm_threshold-->
+
+	    <!-- reporting threshold-->
 	    <h3 class="meme">Set the <i>p</i>-value threshold for reporting enriched motifs</h3>
 	    <label for="pvalue_report_threshold">adjusted <i>p</i>-value &le;</label>
 	    <input class="meme numonly" type="number" id="pvalue_report_threshold"
 		name="pvalue_report_threshold" size="5" value="0.05" min="0" step="any">
 	    <div class="help" data-topic="pop_pvalue_report_threshold"></div>
+	    <!-- /reporting threshold-->
 
             <!--{bfile}-->
               <!--{prefix}-->background<!--{/prefix}-->

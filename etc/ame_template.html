@@ -140,6 +140,16 @@
 
         // Motif scoring stuff.
         document.write('Sequence motif score: ' + data['options']['scoring'] + '<br>');
+        if (data['background']['source'] == 'file') {
+	  document.write('Background model source: file ' + data['background']['file'] + '<br>');
+        } else if (data['background']['source'] == 'motif') {
+	  document.write('Background model source file: motif input file<br>');
+        } else {
+	  document.write('Background model source: ' + data['background']['source'] + '<br>');
+        }
+	document.write('Background model frequencies: ' + data['background']['frequencies'] + '<br>');
+	document.write('Total pseudocount added to a motif column: ' + data['options']['pseudocount'] + '<br>');
+       
         if (data['options']['scoring'] == 'total_hits' && (
 	    data['options']['pvalue_method'] == "Fisher's exact test" ||
 	    data['options']['pvalue_method'] == 'mhg' ||
@@ -197,7 +207,7 @@
         if (data['options']['pvalue_method'] == "Fisher's exact test") {
 	  document.write("Minimum sequence score for a sequence to be a 'true positive': " + 
 	    data['options']['fisher_pwm_threshold'] + '<br>');
-          document.write('Observed sequence scores (mininum, maximum, mean): ' + ' ' + data['min_sequence_score'] + ' ' + data['max_sequence_score'] + ' ' + data['mean_sequence_score'] + '</br>');
+          document.write('Observed sequence scores (maximum median of all motifs):' + data['max_median_sequence_score'] + '</br>');
         }
         if (data['options']['pvalue_method'] != 'linear regression' && 
           data['options']['pvalue_method'] != "Spearman's correlation coefficient") {

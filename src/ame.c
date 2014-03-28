@@ -967,23 +967,29 @@ void rsc_scan_sequences() {
     } // motif
   } // sequence 
 
-  // Write the absolute min, max and mean sequence scores in the HTML.
+  // Write the absolute min, max and maximum of median over motifs of sequence scores in the HTML.
   double min_sequence_score = +1e300;
   double max_sequence_score = -1e300;
-  double mean_sequence_score = 0;
-  int n = 0;
-  for (j=0;j<num_seqs;j++) {
-    for (i = 0;i<motifs.num;i++) {
+  double max_median_sequence_score = -1e300;
+  double *all_scores = malloc(sizeof(double) * num_seqs); 
+  for (i=0;i<motifs.num;i++) {
+    for (j=0;j<num_seqs;j++) {
       if (results[i][j] < min_sequence_score) min_sequence_score = results[i][j];
       if (results[i][j] > max_sequence_score) max_sequence_score = results[i][j];
-      mean_sequence_score += results[i][j];
-      n++;
+      all_scores[j] = results[i][j]; 
     } // i
+    // compute the median for this motif and save the largest
+    qsort(all_scores, num_seqs, sizeof(double), rsc_compare_doubles);
+    double median = all_scores[num_seqs/2];
+    if (median > max_median_sequence_score) max_median_sequence_score = median;
+    //fprintf(stderr, "motif %d %s median %.2e\n", i, get_motif_id(motif_at(motifs.motifs, 2*i)), median);
   } // j
-  mean_sequence_score /= n;
+  //fprintf(stderr, "maximum median %.2e\n", max_median_sequence_score);
+  free(all_scores);
+
   jsonwr_dbl_prop(args.json_output, "min_sequence_score", min_sequence_score);
   jsonwr_dbl_prop(args.json_output, "max_sequence_score", max_sequence_score);
-  jsonwr_dbl_prop(args.json_output, "mean_sequence_score", mean_sequence_score);
+  jsonwr_dbl_prop(args.json_output, "max_median_sequence_score", max_median_sequence_score);
 } // rsc_scan_sequences
 
 // Do significance testing using scores in Global results[][]
@@ -1897,10 +1903,10 @@ int rsc_compare_mse (const void *a, const void *b)
   //  return (int) (r2.pright - r1.pright);
 }
 
-int rsc_compare_doubles (const double *a, const double *b)
+int rsc_compare_doubles (const void *a, const void *b)
 {
   //This does it in reverse order
-  return (int) (*b - *a);
+  return (int) (*(double *)b - *(double *)a);
 }
 
 int rsc_compare_ranks_f_rank (const void *a, const void *b) {

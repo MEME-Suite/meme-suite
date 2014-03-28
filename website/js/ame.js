@@ -39,17 +39,25 @@ function check() {
 }
 
 function options_changed() {
-  if (background != null && background.changed()) return true;
+  if ($("scoring").value != "avg") return true;
+  if ($("pvalue_threshold").value != 0.0002) return true;
+  if ($("method").value != "ranksum") return true;
+  if ($("pwm_threshold").value != 1) return true;
   if (!/^\s*0.05\s*$/.test($("pvalue_report_threshold").value)) return true;
+  if (background != null && background.changed()) return true;
   return false;
 }
 
 function options_reset(evt) {
   //reset options
-  if (background != null) background.reset();
+  $("scoring").value = "avg";
   $("pvalue_threshold").value = 0.0002;
-  $("pvalue_report_threshold").value = 0.05;
+  $('hits_area').style.display = 'none';
+  $("method").value = "ranksum";
   $("pwm_threshold").value = 1;
+  $('fisher_pwm_area').style.display = 'none';
+  $("pvalue_report_threshold").value = 0.05;
+  if (background != null) background.reset();
 }
 
 function fix_reset() {

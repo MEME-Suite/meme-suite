@@ -131,7 +131,7 @@ void rsc_scan_sequences();
 void rsc_get_scores();
 void rsc_usage();
 void rsc_terminate(int status);
-int rsc_compare_doubles (const double *a, const double *b);
+int rsc_compare_doubles (const void *a, const void *b);
 int rsc_compare_scores (const void *a, const void *b);
 int rsc_compare_mse (const void *a, const void *b);
 int rsc_compare_ranks_f_rank (const void *a, const void *b);
