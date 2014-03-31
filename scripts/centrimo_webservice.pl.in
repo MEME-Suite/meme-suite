@@ -16,7 +16,7 @@ centrimo_webservice [options] <sequences file> <motif databases>
     -ethresh <evalue> minimum E-value to report
     -maxreg <region>  maximum region size to test
     -neg <file>       plot a negative set of sequences against the default set
-                      and test each window with the Fisher Exact Test
+                      and test each window with Fisher's Exact Test
     -upmotifs <file>  uploaded motifs
     -bfile <file>     background file (0-order)
     -norc             don't scan with the reverse complement motif

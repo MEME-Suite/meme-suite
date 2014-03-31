@@ -155,14 +155,14 @@
       </p>
       <p>
         The Fisher <i>E</i>-value is the (one-sided) <i>p</i>-value of 
-	the Fisher exact test that <b>at least</b> as many best matches 
+	the one-sided Fisher's exact test that <b>at least</b> as many best matches 
 	in the region in the positive sequences that contain at least 
 	one match, multiplied by the number of motifs in the input database(s).
-        The Fisher exact test <i>p</i>-value is corrected for the number
+        The Fisher's exact test <i>p</i>-value is corrected for the number
 	of regions and score thresholds tested ("Multiple Tests").
       </p>
       <p>
-        The Fisher exact test assumes that the probability that the best match 
+        Fisher's exact test assumes that the probability that the best match 
 	(if any) falls into a given region is the same for all 
 	positive and negative sequences.
       </p>
@@ -181,7 +181,7 @@
       places a motif can align in the sequence (sequence length minus motif
       width plus 1).</p>
       <p>When CentriMo is run in discriminative mode with a negative set of sequences, the
-      <i>p</i>-value of a region is calculated using the Fisher exact test
+      <i>p</i>-value of a region is calculated using Fisher's exact test
       on the enrichment of best matches in the positive sequences ("Region Matches")
       relative to the negative sequences ("Negative Region Matches"), 
       corrected for the number of regions and score thresholds tested ("Multiple Tests").  
@@ -345,7 +345,7 @@
         <img src="" alt="CentriMo Logo" id="title_icon">
         <script>$("title_icon").src = site_url + "/doc/images/centrimo_icon.png";</script>
         <h1>CentriMo</h1>
-        <h2>Central Motif Enrichment Analysis</h2>
+        <h2>Local Motif Enrichment Analysis</h2>
       </div>
       <p>
         For further information on how to interpret these results or to get a 
@@ -477,12 +477,12 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="data_sec">Enriched motifs (<i>E</i>-value &le; 
-            <span id="ins_ethresh"></span> using the 
+            <span id="ins_ethresh"></span> using 
             <span id="ins_test"></span> test)
           </h4>
           <script>
             $("ins_ethresh").innerHTML = data['options']["ethresh"];
-            $("ins_test").innerHTML = ((data['options']['disc']) ? "Fisher exact" : "Binomial");
+            $("ins_test").innerHTML = ((data['options']['disc']) ? "Fisher's exact" : "the binomial");
           </script>
           <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>

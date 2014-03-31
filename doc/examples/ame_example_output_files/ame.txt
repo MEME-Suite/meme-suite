@@ -1,11 +1,11 @@
-AME (Analysis of Motif Enrichment): Compiled on Mar 20 2014 at 14:56:39
+AME (Analysis of Motif Enrichment): Compiled on Mar 31 2014 at 13:46:24
 ------------------------------
 Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <t.bailey@imb.uq.edu.au>, 2009.
 
 Command line
-ame -oc ame_example_output_files -fix-partition 18 -bgformat 0 -scoring avg -method ranksum crp0.s+lex0.s dpinteract.meme
+ame -oc ame_example_output_files -control lex0.s -bgformat 0 -scoring avg -method ranksum crp0.s dpinteract.meme
 
-Not in partition maximisation mode. Fixing partition at 18.
+Not in partition maximization mode. Fixing partition at the number of primary sequences (18).
 
 Threshold p-value for reporting results: 0.05
 Motif p-values are corrected by #Motifs * #ThresholdsTested - (68 * 1 = 68)

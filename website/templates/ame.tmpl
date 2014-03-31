@@ -31,7 +31,7 @@
         created by AME by shuffling the input sequences.  Shuffling is
         done preserving the dinucleotide frequencies of the sequences.</p>
       <p>The sequences may be of varying lengths.  The control sequences
-        may be different lengths than the input sequences.</p>
+        may be of different lengths than the input sequences.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -114,11 +114,14 @@
       <!--{title}-->AME<!--{/title}--> - <!--{subtitle}-->Analysis of Motif Enrichment<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/ame_icon.png<!--{/logo}-->: <!--{alt}-->AME Logo<!--{/alt}--><br>
       <!--{blurb}-->
-      Use this form to submit nucleotide sequences and motifs to <b>AME</b> for
-      <b>standard motif enrichment analysis</b>
-      (<a href="../doc/examples/ame_example_output_files/ame.html">sample output</a>).  
-      <b>AME</b> finds motifs that are enriched in the primary sequences
-      regardless of where the motifs occur within the individual sequences.
+      <b>AME</b> identifies 
+      <span style="color:red; font-weight:bold;"> known or user-provided</span>
+      motifs that are 
+      <span style="color:red; font-weight:bold;">relatively</span> 
+      enriched in your nucleotide sequences compared with shuffled sequences
+      or your control sequences
+      (<a href="../doc/examples/ame_example_output_files/ame.html">sample output</a>).
+      <b>AME</b> treats motif occurrences the same, regardless of their locations within the sequences.
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
@@ -126,7 +129,7 @@
       method="POST" action="ame" id="ame_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Perform standard motif enrichment analysis.</p>
+          <p class="meme">Perform standard (non-local) motif enrichment analysis.</p>
 
           <!-- mode -->
           <h2 class="meme">Select the type of control sequences to use</h2>
@@ -165,7 +168,7 @@
           <!--{prefix}-->motifs<!--{/prefix}-->
           <!--{description}-->motifs<!--{/description}-->
           <!--{title}-->Input the motifs<!--{/title}-->
-          <!--{subtitle}-->Enter motifs you wish to test for enrichment.<!--{/subtitle}-->
+          <!--{subtitle}-->Select, upload or enter the motifs you wish to test for enrichment.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{enable_db/}-->
@@ -218,7 +221,7 @@
 	    <div id="fisher_pwm_area" style="display:none">
 	      <h3 class="meme">Choose the sequence score threshold</h3>
 	      <div class="subcontent">
-		<h4 class="meme">Choose the Fisher exact test sequence score threshold.</h4>
+		<h4 class="meme">Choose the Fisher's exact test sequence score threshold.</h4>
 		<label for="pwm_threshold">sequence score &ge;</label>
 		<input class="meme numonly" type="number" id="pwm_threshold"
 		   name="pwm_threshold" size="5" value="1" step="any">

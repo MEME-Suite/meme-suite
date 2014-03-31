@@ -82,10 +82,11 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"ame"}) {
     print "Creating AME example\n";
     create_example(
-      ["ame", "-oc", "ame_example_output_files", "-fix-partition", "18",
-        "-bgformat", "0", "-scoring", "avg", "-method", "ranksum", "crp0.s+lex0.s", "dpinteract.meme"],
+      ["ame", "-oc", "ame_example_output_files", "-control", "lex0.s",
+        "-bgformat", "0", "-scoring", "avg", "-method", "ranksum", "crp0.s", "dpinteract.meme"],
       "ame_example_output_files",
-      [{method => "wget", url => $data."crp0.s+lex0.s"},
+      [{method => "wget", url => $data."crp0.s"},
+        {method => "wget", url => $data."lex0.s"},
         {method => "wget", url => $data."dpinteract.meme"}],
       [\&test_html, "ame.html", \&test_exists, "ame.txt"]);
   }
@@ -170,7 +171,7 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"meme-chip"}) {
     print "Creating MEME-ChIP example\n";
     create_example(
-      ["meme-chip", "-oc", "memechip_example_output_files",
+      ["meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
         "-db", "JASPAR_CORE_2009.meme", "sample-dna-Klf1.fa"],
       "memechip_example_output_files",
       [{method => "wget", url => $data."JASPAR_CORE_2009.meme"}, "sample-dna-Klf1.fa"],
@@ -219,7 +220,7 @@ sub create_example {
       die("Input method undefined!\n") unless defined $input->{method};
       if ($input->{method} eq "wget") {
         my $wget_status = system("wget", "-nv", "-P", $work_area, $input->{url});
-        die("Wget failed!") if ($wget_status != 0);
+        die("wget failed!") if ($wget_status != 0);
       } else {
         die("Unknown input method!\n");
       }

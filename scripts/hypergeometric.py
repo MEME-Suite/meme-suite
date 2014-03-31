@@ -36,7 +36,7 @@ def getLogFETPvalue(p, P, n, N, log_pthresh):
     # if p/float(P) > n/float(N):
     # if (p * N > n * P):
     if (p * N > n * P) and log_hyper_323(p,P,n+p,N+P) < log_pthresh:
-        # apply Fisher Exact test (hypergeometric p-value)
+        # apply Fisher's Exact test (hypergeometric p-value)
         log_pvalue = log_getFETprob(N-n, n, P-p, p)[4];
     else:
         log_pvalue = 0          # pvalue = 1

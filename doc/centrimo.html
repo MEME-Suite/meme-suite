@@ -49,7 +49,7 @@
       enrichment of the best region in a second, control set of sequences if
       you specify the <span class="popt">--neg</span>.  CentriMo choses regions
       based on their significance in the primary set of sequences, and then
-      it uses the Fisher exact test to evaluate the significance of the number 
+      it uses Fisher's exact test to evaluate the significance of the number 
       of best matches in the region in the primary set compared with the number 
       of best matches in the same region in the control set of sequences.
       </p>
@@ -111,7 +111,7 @@
             For each enriched region reported, based on enrichment in the the 
             &lt;sequence file&gt; (positive sequences), the signficance of the 
             relative enrichment of that region in the positive sequences 
-            versus these negative sequences is evaluated using the Fisher exact test.</td>
+            versus these negative sequences is evaluated using Fisher's exact test.</td>
             <td>&nbsp;</td>
           </tr>
           <tr>
@@ -192,7 +192,7 @@
           <tr>
             <td class="popt">--disc</td>
             <td>&nbsp;</td>
-            <td>Use the Fisher exact test to compute enrichment discriminatively.
+            <td>Use Fisher's exact test to compute enrichment discriminatively.
             Requires the comparative sequences to be supplied with the 
             <span class="popt">--neg</span> option.
             <td>Use the binomial test to compute enrichment.</td>

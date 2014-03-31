@@ -5,7 +5,7 @@
  * PROJECT: MEME suite
  * COPYRIGHT: 2008, Robert McLeay
  *
- * This is a log space version of the fisher exact test.
+ * This is a log space version of Fisher's exact test.
  * It does not use a gamma table.
  * Algorithmic order is O( max(b-a ; d-c)*n + n)
  ********************************************************************/
@@ -28,7 +28,7 @@ void fisher_exact(int a, //x[0,0]
 
 double* fisher_exact_get_log_factorials();
 void init_FET();
-// Faster Fisher Exact Test
+// Faster Fisher's Exact Test
 double getLogFETPvalue(
   double p,     // positive successes
   double P,     // positives

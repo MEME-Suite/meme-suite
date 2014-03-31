@@ -201,7 +201,7 @@ MemeMenu.data = {
         }, {
           "title": "MEME-ChIP",
           "info": "Learn how to analyze large nucleotide datasets using MEME-ChIP.",
-          "url": "http://npg"
+          "url": "doc/meme-chip-tutorial.html"
           //TODO Add link to Nature Protocols article
         }, {
           "title": "GT-Scan",

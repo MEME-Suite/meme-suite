@@ -28,9 +28,12 @@
       <p>AME supports a wide variety of methods for scoring motif enrichment,
       many methods of testing the scored motif enrichment for significance.
       If no control sequence set is given, the primary sequences are assumed
-      to be sorted in decreasing order of "importance" according to some 
+      to be <b>sorted</b> in decreasing order of "importance" according to some secondary
       criterion.  For each motif, AME determines if the sequences at the top of the list
-      are significantly enriched for matches to it.</p>
+      are significantly enriched for matches to it.  With no control sequences,
+      by default AME performs unconstrained partition maximization, looking for the
+      pair of thresholds (on motif score and the secondary criterion, respectively) that yields
+      the most significant result.</p>
       <p> If a set of control sequences is provided, AME determines if each motif 
       is enriched in the primary set compared to the control set.</p>  
     </div>
@@ -38,11 +41,12 @@
     <div class="indent">
       <h4>Sequence File</h4>
       <p>A collection of (primary) sequences in <a href="fasta-format.html">FASTA</a> format.  
-      The sequences may contain a number in the FASTA ID line.
-      This number is called the "FASTA score", and the sequences must be
-      input sorted by <b>increasing</b> value of the FASTA score.  The FASTA
-      score must come immediately after the sequence ID.  For example, if
-      the FASTA ID line is 
+      The sequences must be sorted by <b>increasing</b> value of some secondary
+      criterion (e.g., expression level, peak height, fluorescence score).  
+      In this documentation, we refer to this secondary criterion as
+      the "FASTA score".  This score can <b>optionally</b> be placed in the FASTA ID line.
+      If present, the FASTA score must come immediately after the sequence ID.  
+      For example, if the FASTA ID line is 
       <ul><code>>seq_1 0.123</code></ul>
       then <code>0.123</code> is the FASTA score for that sequence.
       <h4>Motif File</h4>
@@ -81,13 +85,8 @@
             <td>A collection of control sequences in <a href="fasta-format.html">FASTA</a> format.  
 	      If a set of control sequences is provided, AME determines if each motif 
 	      is enriched in the primary set compared to the control set.
-	      For some tests (e.g., Wilcoxon rank-sum) the order of the
-	      sequences in the primary and secondary sets can influence AME's significance
-	      score.  For those tests, AME appends the control sequence set to the primary sequence
+              AME does this by appending the control sequence set to the primary sequence
 	      set and sets <code>--fix-partition</code> to the number of primary sequences.
-            </td>
-            <td>Motif enrichment is based on assuming the sequences you have provided have been sorted
-	      according to a secondary criterion.
             </td>
           </tr>
           <tr>
@@ -103,19 +102,30 @@
             significance. 
               <dl>
                 <dt><code>fisher</code> -</dt> <dd>one-tailed Fisher's Exact test</dd>
-                <dt><code>ranksum</code> -</dt> <dd>one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test</dd>
+                <dt><code>ranksum</code> -</dt> <dd>one-tailed Wilcoxon rank-sum test, also known as 
+                  the Mann-Whitney U test</dd>
                 <dt><code>mhg</code> and <code>4dmhg</code> -</dt> <dd><b>two-tailed tests</b>
-	    described in McLeay and Bailey, 
-            "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
-            BMC Bioinformatics <b>11</b>:165, 2010.  <b>Note:</b> Motifs enriched in <i>either</i> the primary
-            or control sequences (or at the top or bottom of the primary sequences if only one
-            sequence file is given) are considered significant by these tests.</dd>
+		  described in McLeay and Bailey, 
+		  "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
+		  BMC Bioinformatics <b>11</b>:165, 2010.  <b>Note:</b> Motifs enriched in <i>either</i> 
+                  the primary or control sequences (or at the top or bottom of the primary sequences 
+                  if only one sequence file is given) are considered significant by these tests.</dd>
                 <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (&rho;) between the motif score 
-            and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.
-            Not valid with <code>--fix-partition</code>; always uses all input sequences.</dd>
-                <dt><code>linreg</code> -</dt> <dd>mean-squared error of the linear regression of the motif score and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.<dd>
+		  and the FASTA score (in the FASTA IDs of the sequences).  Not valid with 
+                  <code>--control</code>.
+		  Not valid with <code>--fix-partition</code>; always uses all input sequences.</dd>
+                <dt><code>linreg</code> -</dt> <dd>mean-squared error of the linear regression of the 
+		  motif score and the FASTA score (in the FASTA IDs of the sequences).  
+                  Note that the FASTA ID lines <b>must</b> each contain a FASTA score with this function.
+		  Not valid with <code>--control</code>.  Using this function, AME reports raw values only.  
+		  For the full approach used in the paper, please use the tool RAMEN, which is also 
+		  included in the MEME Suite. RAMEN also supports estimation of p-values.</dd>
               </dl> 
-                All statistical tests except <code>mhg</code> and <code>4dmhg</code> use the alternative hypothesis that high motif scores are enriched in the primary sequences (or among the first sequences if only one set is given).  Note that linear regression and Spearman rank correlation tests do not calculate <i>p</i>-values. Please use RAMEN if you desire to use linear regression with <i>p</i>-values.
+                All statistical tests except <code>mhg</code> and <code>4dmhg</code> use the 
+                alternative hypothesis that high motif scores are enriched in the primary sequences 
+                (or among the first sequences if only one set is given).  Note that linear 
+                regression and Spearman rank correlation tests do not calculate <i>p</i>-values. 
+                Please use RAMEN if you desire to use linear regression with <i>p</i>-values.
             </td>
             <td>The Fisher's Exact test (<code>fisher</code>) is used for testing motif enrichment.</td>
           </tr>
@@ -208,6 +218,9 @@
                 <dt><code>pwm</code> -</dt><dd>Use motif score (X).<dd>
                 <dt><code>fasta</code> -</dt><dd>Use FASTA score (Y).<dd>
               </dl>
+            <b>Hint:</b> Be careful when switching the <code>poslist</code>. It switches between
+            using X and Y for determining true positives in the contingency matrix,
+            in addition to switching which of X and Y is used for partition maximization.</td>
             </td>
             <td>Use the FASTA score.</td>
           </tr>
@@ -234,7 +247,7 @@
             <td class="popt">--linreg-switchxy</td><td>&nbsp;</td>
             <td>Make the x-points FASTA scores and the y-points motif
             scores. Only relevant for Spearman and Linear Regression
-            tests.</td>
+            tests.</td>  
             <td>Keep the original axis.</td>
           </tr>
           <tr>
@@ -243,7 +256,9 @@
             information messages. If set to 1 (quiet) then it will only 
             output error messages whereas the other extreme 5 (dump) 
             outputs lots of mostly useless information. This option is
-            best placed first.</td>
+            best placed first. At verbosity level 3, AME will report
+            the significance of each set of each partition of the sequences
+            that it considers.</td>
             <td>The verbosity level is set to 2 (normal).</td>
           </tr>
           <tr>

@@ -174,7 +174,7 @@ START_TEST(ranksum_test) {
   double* data2 = mm_malloc(sizeof(double)*num2);
   BOOLEAN_T* group2 = mm_malloc(sizeof(BOOLEAN_T)*num2);
 
-  fprintf(stderr,"Fisher exact test generalization\n");
+  fprintf(stderr,"Fisher's exact test generalization\n");
   data2[0] = 1.0; group2[0] = TRUE;
   data2[1] = 1.0; group2[1] = TRUE;
   data2[2] = 1.0; group2[2] = TRUE;

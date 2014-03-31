@@ -5,7 +5,7 @@
  * PROJECT: MEME suite
  * COPYRIGHT: 2008, Robert McLeay
  *
- * This is a log space version of the fisher exact test.
+ * This is a log space version of the fisher's exact test.
  * It does not use a gamma table.
  * Algorithmic order is O( max(b-a ; d-c)*n + n)
  ********************************************************************/
@@ -198,7 +198,7 @@ void init_FET() {
 }
 
 /*
- * One-sided Fisher Exact Test
+ * One-sided Fisher's Exact Test
  * Main function for hypergeomteric computation with:
  *   a1: red balls - red balls drawn
  *   a2: red balls drawn
@@ -305,7 +305,7 @@ double getLogFETPvalue(
     log_pvalue = 0; // pvalue = 1
   }
   else {
-    //  apply Fisher Exact test (hypergeometric p-value)
+    //  apply Fisher's Exact test (hypergeometric p-value)
     log_pvalue = log_getFETprob(N - n, n, P - p, p);
   }
 

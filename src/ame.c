@@ -598,80 +598,32 @@ const char* rsc_get_usage() {
   //TODO: sprintf in default values
   return
     "USAGE: ame [options] <sequence file> <motif file>+\n"
-    "	  <sequence file> 	(possibly sorted) sequences in FASTA format\n"
-    "	  <motif> 		motifs in MEME format\n"
+    "	  <sequence file> sorted sequences in FASTA format\n"
+    "	  <motif> 	  motifs in MEME format\n"
     "\n"
-    "     --control <control file>	control sequences in FASTA format\n"
-    "     --scoring [avg|max|sum|totalhits] (default: totalhits)\n"
-    "     --method  [fisher|mhg|4dmhg|ranksum|linreg|spearman] (default: fisher)\n"
-    "     --fix-partition <int> (default: unconstrained partition maximization)\n"
-    "     --bgformat [0|1|2] (default: 1)\n"
-    "     --bgfile <background> (default: use frequencies in motif file)\n"
-    "     --pvalue-report-threshold <pv> (default: 0.05)\n"
     "     --o  <output dir> (default=ame_out)\n"
     "     --oc <output dir> (default=ame_out)\n"
-    "\n"
-    "   Fisher test with either avg or max scoring\n"
-    "   (undefined with 'totalhits' scoring) options:\n"
-    "     --poslist       [fasta|pwm] (default: fasta)\n"
-    "     --fasta-threshold  <ft> (default: 0.001) (Requires --poslist fasta)\n"
-    "     --pwm-threshold <pwmt> (default: 1.0) (Requires --poslist pwm)\n"
-    "     Hints: Be careful when switching the poslist. It switches between\n"
-    "       using X and Y for determining true positives in the contingency matrix,\n"
-    " in addition to switching\n"
-    "       which of X and Y is used for partition maximization.\n"
-    "\n"
-    "   Fisher, MHG, 4D-MHG, Ranksum tests with 'totalhits' scoring options:\n"
-    "     --length-correction (default: don't correct for length bias by \n"
-    "       subtracting #expected hits)\n"
+    "     --control <control file>	control sequences in FASTA format\n"
+    "     --method  [fisher|mhg|4dmhg|ranksum|linreg|spearman] (default: fisher)\n"
+    "     --scoring [avg|max|sum|totalhits] (default: totalhits)\n"
+    "     --bgformat [0|1|2] (default: 1)\n"
+    "     --bgfile <background> (default: use frequencies in motif file)\n"
+    "     --length-correction (default: don't correct for sequence length\n"
     "     --pvalue-threshold <pvt> (default: 0.0002)\n"
-    "\n"
-    "   Ranksum-specific options:\n"
-    "     --rsmethod [better|quick] (default: quick)\n"
-    "\n"
-    "   Linreg- and spearman-specific options:\n"
-    "     --normalise-affinity (default: don't normalize motif scores so \n"
-    "       that the motifs are comparable)\n"
-    "     --linreg-switchxy (default: don't switch the x-points (FASTA scores)\n"
-    "       and the y-points (motif scores))\n"
+    "     --pvalue-report-threshold <pv> (default: 0.05)\n"
+    "     --pwm-threshold <pwmt> (default: 1.0) (Requires --poslist pwm)\n"
+    "     --fasta-threshold  <ft> (default: 0.001) (Requires --poslist fasta)\n"
+    "     --fix-partition <int> (default: unconstrained partition maximization)\n"
+    "     --poslist       [fasta|pwm] (default: fasta)\n"
+    "     --rsmethod [better|quick] (default: quick) (Requires ranksum)\n"
+    "     --normalise-affinity (default: don't normalize motif scores (linreg or spearman) \n"
+    "     --linreg-switchxy (default: don't switch (X=FASTA scores, Y=motif scores)\n"
     "     --log-fscores (default: regress on FASTA scores (linreg) or ranks (spearman))\n"
     "     --log-pwmscores (default: regress on the motif scores)\n"
-    "\n"
-    "   Miscellaneous Options:\n"
     "     --pseudocount <float, default = 0.25> Pseudocount for motif affinity scan\n"
-    "     --verbose     <1...5>                 Integer describing verbosity.\n"
-    "                                            Best used as first argument in list.\n"
-    "     --help                                Show this message again\n"
-    "     --version                             Print the version and exit.\n"
-    "\n"
-    "   Notes:\n"
-    "     By default, this tool performs unconstrained partition maximization. \n"
-    "     With verbose set to 3, however, it will output a constrained partition\n"
-    "     maximization score for each sequence in the input set. To generate\n"
-    "     the fluorescence-based constrained partition maximization plots in the\n"
-    "     paper, a Perl script was used to convert sequence numbers into\n"
-    "     fluorescence thresholds from the verbose output.\n"
-    "\n"
-    "     Additionally, the 'linreg' mode in this tool reports raw values only.\n"
-    "     For the full approach used in the paper, please use the tool RAMEN,\n"
-    "     which is also included in the MEME Suite. RAMEN also supports\n" 
-    "     simulation of p-values.\n"
-    "\n"
-    "   WARNING:\n"
-    "     This tool will not re-sort input sequences. It assumes the FASTA\n"
-    "     file is sorted according to some criterion.\n"
-    "     The FASTA ID field may be followed by a floating point value\n"
-    "     (e.g., a fluorescence score), in which case the the file should\n"
-    "     be sorted in *increasing* order on these values.\n" 
-    "     The FASTA ID value is only used in the 'linreg' mode.\n" 
-    "\n"
-    "   Citing AME:\n"
-    "     If AME is of use to you in your research, please cite:\n"
-    "\n"
-    "          Robert C. McLeay, Timothy L. Bailey (2009).\n"
-    "          \"Motif Enrichment Analysis: a unified framework and an evaluation\n"
-    "          on ChIP data.\"\n"
-    "          BMC Bioinformatics 2010, 11:165, doi:10.1186/1471-2105-11-165.\n"
+    "     --verbose     <1...5> Integer describing verbosity.\n"
+    "     --help        Print this message and exit.\n"
+    "     --version     Print the version and exit.\n"
     "\n";
 }
 
@@ -1118,7 +1070,7 @@ void rsc_get_scores(int argc, char *argv[]) {
     } else if (FISHER_METHOD == args.pvalue_method) {
       corrected_p_val = rsc_bonferroni_correction(result->pright,number_of_tests);
       if (corrected_p_val <= args.pvalue_report_threshold) {
-        rsc_print_results("%i. Fisher-exact p-value of motif %s %s top %i seqs: %.4g (Corrected p-value: %.4g)\n",
+        rsc_print_results("%i. Fisher's exact test p-value of motif %s %s top %i seqs: %.4g (Corrected p-value: %.4g)\n",
             i+1, get_motif_id(result->motif), get_motif_id2(result->motif), result->split, result->pright, corrected_p_val);
         record_result(result, corrected_p_val);
       }
@@ -1385,7 +1337,7 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
 }
 
 /*
- * Using the Fisher exact test that the number of positives is as great as observed (one-tailed).
+ * Using Fisher's exact test that the number of positives is as great as observed (one-tailed).
  *
  * This method returns the lowest scoring subdivision of a set of sequences for a given motif.
  * It's not self-contained, as it requires to hook into the global variables results, motifs, seq_ids.
@@ -1485,7 +1437,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
 
       pright = exp(getLogFETPvalue(tp, tp+fn, fp, tn+fp, 0));
       if (args.verbose >= HIGH_VERBOSE) {
-        fprintf(stderr, "Fisher-exact p-value of motif %s top %i seqs (tp >= observed): %g\n",
+        fprintf(stderr, "Fisher's exact test p-value of motif %s top %i seqs (tp >= observed): %g\n",
             get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), i+1, pright);
       }
 

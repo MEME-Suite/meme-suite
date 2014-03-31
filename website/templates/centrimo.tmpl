@@ -82,8 +82,8 @@
             <li>CentriMo first determines the regions of localized enrichment in the
             primary set of sequences for a given motif as in <b>Absolute</b> mode, 
             and then it computes the <b>differential</b> enrichment of those regions.
-            <li>For differential enrichment, CentriMo uses the Fisher exact test
-            (FET) to determine if the number of best matches to the motif in the region
+            <li>For differential enrichment, CentriMo uses Fisher's exact test
+            to determine if the number of best matches to the motif in the region
             in the primary sequences is surpringly higher than the number of best matches
             in the same region of the control sequences.  
           </ul>
@@ -94,7 +94,7 @@
 
     <div class="pop_content" id="pop_sequences" >
       <p>Use the menu below to choose how you wish to input your primary sequences.</p>
-      <p><b>Note 1:</b> All sequences should be the same length.
+      <p><b>Note 1:</b> All sequences should be the <b>same length</b>.
         Suggested lengths are 500-bp for ChIP-seq, 100-bp for CLIP-seq and 1000bp for promoter regions.
       <p><b>Note 2:</b> You must convert your RNA sequences to the DNA alphabet (<tt>U</tt> to <tt>T</tt>)
       for use with CentriMo.</p>
@@ -230,14 +230,18 @@
     <div class="content_box">
       <!--{header}-->
       <p>
-      <!--{title}-->CentriMo<!--{/title}--> - <!--{subtitle}-->Central Motif Enrichment Analysis<!--{/subtitle}--><br>
+      <!--{title}-->CentriMo<!--{/title}--> - <!--{subtitle}-->Local Motif Enrichment Analysis<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/centrimo_icon.png<!--{/logo}-->: <!--{alt}-->CentriMo Logo<!--{/alt}--><br>
       <!--{blurb}-->
-        Use this form to input equal-length nucleotide sequences to CentriMo
-        for <b>local motif enrichment analysis</b>
-        (<a href="../doc/examples/centrimo_example_output_files/centrimo.html">sample output</a>).  
-        CentriMo will determine if any motifs in a motif database (or in motifs you provide) show a 
-        significant preference for matching particular locations in your sequences.
+      <b>CentriMo</b> identifies
+      <span style="color:red; font-weight:bold;"> known or user-provided</span>
+      motifs that show a significant preference for particular 
+      <span style="color:red; font-weight:bold;">locations</span>
+      in your nucleotide sequences
+      (<a href="../doc/examples/centrimo_example_output_files/centrimo.html">sample output</a>).  
+      <b>CentriMo</b> can also show if the local enrichment is significant
+      <span style="color:red; font-weight:bold;">relative</span>
+      to control sequences.
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
@@ -248,10 +252,10 @@
           <p class="meme">Perform local motif enrichment analysis.</p> 
 
           <!-- enrichment location -->
-          <h2 class="meme">Select where in the sequences to search for enrichment</h2>
+          <h2 class="meme">Select the kind of local motif enrichment to search for</h2>
           <div class="subcontent">
             <input type="radio" class="meme" name="local" id="local_off" value="0" checked>
-            <label for="local_off">Centrally</label>
+            <label for="local_off">Central</label>
             <input type="radio" class="meme" name="local" id="local_on" value="1">
             <label for="local_on">Anywhere</label>
             <div class="help" data-topic="pop_local"></div>
@@ -259,7 +263,7 @@
           <!-- /enrichment location -->
 
           <!-- enrichment method-->
-          <h2 class="meme">Select the type of enrichment to search for</h2>
+          <h2 class="meme">Select whether to perform differential enrichment analysis</h2>
           <div class="subcontent">
             <input type="radio" class="meme" name="compare" id="compare_off" value="0" checked>
             <label for="compare_off">Absolute (single dataset)</label>
@@ -297,7 +301,7 @@
           <!--{prefix}-->motifs<!--{/prefix}-->
           <!--{description}-->motifs<!--{/description}-->
           <!--{title}-->Input the motifs<!--{/title}-->
-          <!--{subtitle}-->Enter the motifs you wish to test for enrichment.<!--{/subtitle}-->
+          <!--{subtitle}-->Select, upload or enter the motifs you wish to test for enrichment.<!--{/subtitle}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{enable_db/}-->

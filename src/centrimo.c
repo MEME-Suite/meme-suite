@@ -54,7 +54,7 @@ const char* CENTRIMO_USAGE =
   "                                and compare enrichment of the best regions\n"
   "                                in the <sequence file> (positive sequences) with\n"
   "                                the same regions in these sequences\n"
-  "                                (negative sequences) using the Fisher exact test\n"
+  "                                (negative sequences) using Fisher's exact test\n"
   "     --bgfile <background>    background frequency model for PWMs;\n"
   "                                default: base frequencies in input sequences\n"
   "     --local                  compute the enrichment of all regions;\n"
@@ -93,7 +93,7 @@ const char* CENTRIMO_USAGE =
   "                                default: no description\n"
   "     --noseq                  do not store sequence IDs in HTML output;\n"
   "                                default: IDs are stored in the HTML output\n"
-  "     --disc                   use the Fisher exact test instead of the\n"
+  "     --disc                   use Fisher's exact test instead of the\n"
   "                                binomial test to compare the control and\n"
   "                                the treatment (requires --neg <fasta file>)\n"
   "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
@@ -126,7 +126,7 @@ typedef struct options {
   BOOLEAN_T local; // Compute the enrichment of all bins
   BOOLEAN_T noseq; // Do not store sequences in HTML output
   BOOLEAN_T neg_sequences; // Use a set of negative sequences
-  BOOLEAN_T disc; // Use Fisher Exact Test
+  BOOLEAN_T disc; // Use Fisher's Exact Test
   BOOLEAN_T mcc; // Calculate Matthews Corrlelation Coefficent
   BOOLEAN_T optimize_score;
   RBTREE_T *selected_motifs; // IDs of requested motifs.
@@ -190,7 +190,7 @@ typedef struct win_stats {
   // significance of the same window in the negative set if it exists
   double neg_log_pvalue;
   double neg_log_adj_pvalue;
-  // Fisher Exact test p-value comparing positive and negative enrichment
+  // Fisher's Exact test p-value comparing positive and negative enrichment
   double fisher_log_pvalue;
   double fisher_log_adj_pvalue;
   // how different is the negative set?
@@ -706,7 +706,7 @@ static inline double window_binomial(double window_sites, long total_sites,
 /*************************************************************************
  * window_FET
  *
- * Compute the fisher exact test on a window
+ * Compute the fisher's exact test on a window
  *************************************************************************/
 static inline double window_FET(double window_sites, long total_sites, 
     double neg_window_sites, long neg_total_sites) {
@@ -1026,7 +1026,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
     if (negative_sequences) {
       jsonwr_dbl_prop(json, "neg_sites", window->neg_sites);
       jsonwr_dbl_prop(json, "neg_log_adj_pvalue", window->neg_log_adj_pvalue);
-      // Compute Fisher Exact Test for peak
+      // Compute Fisher's Exact Test for peak
       window->fisher_log_pvalue = window_FET(window->sites, counts->total_sites, window->neg_sites,
         neg_counts->total_sites); 
       window->fisher_log_adj_pvalue = LOGEV(log(stats->n_tests), window->fisher_log_pvalue);
@@ -1160,7 +1160,7 @@ static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
     print_log_value(text_file, window->neg_log_adj_pvalue, 1);
     fputs("\t", text_file);
     fprintf(text_file, "%15.2f\t\t", window->neg_log_adj_pvalue);
-    // write adjusted Fisher p-value and its log
+    // write adjusted Fisher's p-value and its log
     print_log_value(text_file, window->fisher_log_adj_pvalue, 1);
     fputs("\t", text_file);
     fprintf(text_file, "%15.2f\t", window->fisher_log_adj_pvalue);
@@ -1480,7 +1480,7 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
   }
   // calculate window significance
   if (options->disc) {
-    // use Fisher Exact Test
+    // use Fisher's Exact Test
     log_pvalue = window_FET(pve_sites, pve_c_counts->total_sites, neg_sites,
         neg_c_counts->total_sites); 
   } else {
@@ -1866,7 +1866,7 @@ int main(int argc, char *argv[]) {
               options.disc, options.mcc, options.scan_separately); // Write values into HTML file
         }
         output_site_counts(sites_file, options.scan_separately, seqlen, db, motif, buffers.pos_counts, buffers.neg_counts);
-        // Note: Fisher stuff is computed in output_motif_json so it better be called!
+        // Note: Fisher's stuff is computed in output_motif_json so it better be called!
         output_centrimo_text(text_out, options.scan_separately, options.neg_sequences,
           motif_stats, motifN, seqlen);
       }

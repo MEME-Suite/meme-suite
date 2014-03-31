@@ -40,9 +40,9 @@
 
     <div class="pop_content" id="pop_primary">
       <p>SpaMo expects a single DNA motif as the primary motif. 
-      If multiple motifs are submitted then only the first will be used.  This
-      motif is typically one you expect to be in many of the input sequences
-      (e.g., the motif of the ChIP-ed transcription factor if the sequences are
+      (If multiple motifs are input, then only the first motif will be used.) 
+      The primary motif is typically one you expect to be in many of the input sequences
+      (e.g., the DNA-binding motif of the ChIP-ed transcription factor if the sequences are
       ChIP-seq peak regions).</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -83,9 +83,14 @@
       <!--{title}-->SpaMo<!--{/title}--> - <!--{subtitle}-->Spaced Motif Analysis Tool<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/spamo_icon.png<!--{/logo}-->: <!--{alt}-->SpaMo Logo<!--{/alt}--><br>
       <!--{blurb}-->
-        Use this form to find enriched spacings between a <b>primary motif</b> 
-        and each motif in database of <b>secondary motifs</b> for a set of
-        sequences. Typically, the sequences will be centered on ChIP-seq peaks.
+        <b>SpaMo</b> identifies significantly enriched 
+        <span style="color:red; font-weight:bold;">spacings</span> 
+	in a set of sequences between a
+        <span style="color:red; font-weight:bold;">primary motif</span> 
+        and each motif in a set of 
+        <span style="color:red; font-weight:bold;">secondary motifs</span> 
+        (<a href="../doc/examples/spamo_example_output_files/spamo.html">sample output</a>).
+        Typically, the input sequences are centered on ChIP-seq peaks.
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
@@ -97,7 +102,7 @@
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
           <!--{title}-->Input the sequences<!--{/title}-->
-          <!--{subtitle}-->Enter repeat-masked DNA sequences in which you want to analyse motif spacings<!--{/subtitle}-->
+          <!--{subtitle}-->Enter repeat-masked DNA sequences in which you want to analyse motif spacings.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{register}-->register_component<!--{/register}-->
@@ -107,7 +112,7 @@
           <!--{prefix}-->primary<!--{/prefix}-->
           <!--{description}-->primary motif<!--{/description}-->
           <!--{title}-->Input the primary motif<!--{/title}-->
-          <!--{subtitle}-->Enter a motif to use as the primary<!--{/subtitle}-->
+          <!--{subtitle}-->Upload or enter a motif to use as the primary.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{register}-->register_component<!--{/register}-->
@@ -116,8 +121,8 @@
           <!--{secondaries}-->
           <!--{prefix}-->secondaries<!--{/prefix}-->
           <!--{description}-->secondary motifs<!--{/description}-->
-          <!--{title}-->Input the secondary motifs<!--{/title}-->
-          <!--{subtitle}-->Enter motifs to find relative to the primary<!--{/subtitle}-->
+          <!--{title}-->Input the secondary motifs.<!--{/title}-->
+          <!--{subtitle}-->Select, upload or enter motifs to check for preferred spacings relative to the primary motif.<!--{/subtitle}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{enable_db/}-->

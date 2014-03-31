@@ -284,9 +284,9 @@
     <div class="pop_content" id="pop_motifs_evalue">
       <p>The E-value is the enrichment p-value times the number of candidate 
         motifs tested.</p>
-      <p>The enrichment p-value is calculated using the Fisher Exact Test for 
+      <p>The enrichment p-value is calculated using Fisher's Exact Test for 
         enrichment of the motif in the positive sequences.</p>
-      <p>Note that the counts used in the Fisher Exact Test are made after 
+      <p>Note that the counts used in Fisher's Exact Test are made after 
         erasing sites that match previously found motifs.</p>
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
@@ -342,9 +342,9 @@
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_pvalue">
-      <p>The p-value of the Fisher Exact Test for enrichment of the motif in 
+      <p>The p-value of Fisher's Exact Test for enrichment of the motif in 
         the positive sequences.</p>
-      <p>Note that the counts used in the Fisher Exact Test are made after 
+      <p>Note that the counts used in Fisher's Exact Test are made after 
         erasing sites that match previously found motifs.</p>
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
@@ -378,9 +378,9 @@
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_match_pval">
-      <p>The p-value of the Fisher Exact Test for enrichment of the word in 
+      <p>The p-value of Fisher's Exact Test for enrichment of the word in 
         the positive sequences.</p>
-      <p>Note that the counts used in the Fisher Exact Test are made after 
+      <p>Note that the counts used in Fisher's Exact Test are made after 
         erasing sites that match previously found motifs.</p>
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
@@ -588,7 +588,7 @@
       <div class="prog_logo big">
         <img src="{$site_url}/doc/images/dreme_icon.png" alt="DREME Logo"/>
         <h1>DREME</h1>
-        <h2>Discriminative DNA Motif Discovery</h2>
+        <h2>Discriminative Regular Expression Motif Elicitation</h2>
       </div>
       <p class="spaced">
         For further information on how to interpret these results or to get a 

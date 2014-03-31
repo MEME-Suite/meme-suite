@@ -122,11 +122,14 @@
       <!--{title}-->DREME<!--{/title}--> - <!--{subtitle}-->Discriminative Regular Expression Motif Elicitation<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/dreme_icon.png<!--{/logo}-->: <!--{alt}-->DREME Logo<!--{/alt}--><br>
       <!--{blurb}-->
-        Use this form to submit nucleotide sequences to DREME. DREME will analyze
-        your sequences for repeated patterns that are enriched relative
-        to a control set of sequences, and it will produce a description 
-        (motif) for each pattern it discovers. For more information about DREME
-        <span style="color:red; font-weight:bold;">see this <a href="../doc/dreme-tutorial.html">Tutorial</a></span> .
+        <b>DREME</b> discovers <span style="color:red; font-weight:bold;">short</span>, 
+        <span style="color:red; font-weight:bold;">ungapped</span>
+        motifs (recurring, fixed-length patterns) that are 
+       <span style="color:red; font-weight:bold;">relatively</span> enriched in your 
+       <span style="color:red; font-weight:bold;">nucleotide</span> sequences compared with 
+        shuffled sequences or your control sequences
+        (<a href="../doc/examples/dreme_example_output_files/dreme.html">sample output</a>).
+        See this <b><a href="../doc/dreme-tutorial.html">Tutorial</a></b> for more information.
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
@@ -136,7 +139,7 @@
           <legend>Data Submission Form</legend>
           <p class="meme">Perform motif discovery on DNA or RNA datasets for short regular expression motifs.</p> 
           <!-- mode -->
-          <h2 class="meme">Select the type of control sequences</h2>
+          <h2 class="meme">Select the type of control sequences to use</h2>
           <div class="subcontent">
             <input type="radio" name="discr" id="discr_off" value="0" checked>
             <label for="discr_off">Shuffled input sequences</label>
