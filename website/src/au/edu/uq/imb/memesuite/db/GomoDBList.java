@@ -137,8 +137,9 @@ public class GomoDBList extends DBList {
         // skip any empty lines or comments
         if (emptyLine.matcher(line).find()) continue;
         if (commentLine.matcher(line).find()) continue;
+        line = line.trim();
         // check we have enough items on the line to do something
-        String[] values = line.split(",");
+        String[] values = line.split("\\s*,\\s*");
         if (values.length < 5) {
           logger.log(Level.WARNING, "CSV line has " + values.length +
               " values but expected at least 5.");
@@ -160,7 +161,7 @@ public class GomoDBList extends DBList {
           if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
           categoryId = rs.getLong(1);
           rs.close();
-          logger.log(Level.INFO, "Loaded GOMo Category: " + name);
+          logger.log(Level.FINE, "Loaded GOMo Category: " + name);
         } else {
           // listing
           if (values.length < 8) {
@@ -220,7 +221,7 @@ public class GomoDBList extends DBList {
             pstmtGomoSecondary.setString(5, secondaryDescription);
             pstmtGomoSecondary.executeUpdate();
           }
-          logger.log(Level.INFO, "Loaded GOMo Listing: " + name);
+          logger.log(Level.FINE, "Loaded GOMo Listing: " + name);
         }
       }
       // close the prepared statements

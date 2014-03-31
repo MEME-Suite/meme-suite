@@ -168,8 +168,9 @@ public class MotifDBList extends DBList {
         // skip any empty lines or comments
         if (emptyLine.matcher(line).find()) continue;
         if (commentLine.matcher(line).find()) continue;
+        line = line.trim();
         // check we have enough items on the line to do something
-        String[] values = line.split(",");
+        String[] values = line.split("\\s*,\\s*");
         if (values.length < 5) {
           logger.log(Level.WARNING,"CSV line has " + values.length + " values but expected at least 5.");
           continue;
@@ -190,7 +191,7 @@ public class MotifDBList extends DBList {
           if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
           categoryId = rs.getLong(1);
           rs.close();
-          logger.log(Level.INFO, "Loaded Motif Category: " + name);
+          logger.log(Level.FINE, "Loaded Motif Category: " + name);
         } else {
           // listing
           // check we have a category to store the listing under
@@ -218,7 +219,7 @@ public class MotifDBList extends DBList {
           long listingId = rs.getLong(1);
           pstmtListingMotif.setLong(1, listingId);
           rs.close();
-          logger.log(Level.INFO, "Loaded Motif Listing: " + name);
+          logger.log(Level.FINE, "Loaded Motif Listing: " + name);
           // get the list of files that match
           File[] motifFiles = motifsDir.listFiles(new GlobFilter(filesPattern));
           // add each file to the database
@@ -256,7 +257,7 @@ public class MotifDBList extends DBList {
               if (!rs.next()) throw new SQLException("Failed to get Motif File Id.\n");
               motifFileId = rs.getLong(1);
               rs.close();
-              logger.log(Level.INFO, "Loaded Motif File: " + motifFile.getName());
+              logger.log(Level.FINE, "Loaded Motif File: " + motifFile.getName());
             }
             // now link the listing to the motif file
             pstmtListingMotif.setLong(2, motifFileId);

@@ -55,6 +55,14 @@ public abstract class SequenceProcessor implements Callable<Void> {
     progress = null; // created in call
   }
 
+  private enum FastaFileType {
+    ZIP,
+    GZIP_TAR,
+    GZIP,
+    PLAIN,
+    UNKNOWN
+  }
+
   public class FastaGetMarkovProgressMonitor extends Thread {
     private InputStream stderr;
 
@@ -154,21 +162,91 @@ public abstract class SequenceProcessor implements Callable<Void> {
 
   }
 
-  private boolean isZip(File file) {
+  private boolean isNameZip(File file) {
     return file.getName().endsWith(".zip");
   }
 
-  private boolean isGzipTar(File file) {
+  private boolean isNameGzipTar(File file) {
     return file.getName().endsWith(".tar.gz");
   }
 
-  private boolean isGzip(File file) {
+  private boolean isNameGzip(File file) {
     return file.getName().endsWith(".gz");
   }
 
-  private boolean isPlainFasta(File file) {
+  private boolean isNamePlainFasta(File file) {
     return file.getName().endsWith(".fa") || file.getName().endsWith(".fna") ||
-        file.getName().endsWith(".faa");
+        file.getName().endsWith(".faa") || file.getName().endsWith(".seq");
+  }
+
+  private boolean checkBytesMatch(RandomAccessFile raf, long fileOffset,
+      int[] magicNumber) throws IOException {
+    raf.seek(fileOffset);
+    for (int magic_val : magicNumber) {
+      int file_val = raf.read();
+      if (file_val == -1) return false;
+      if (magic_val != file_val) return false;
+    }
+    return true;
+  }
+
+  private FastaFileType guessFileTypeFromSignature(File file) {
+    final int[] GZIP_SIG = {0x1F, 0x8B, 0x08};
+    final int[] ZIP_SIG = {0x50, 0x4B, 0x03, 0x04};
+    RandomAccessFile raf = null;
+    FastaFileType type = FastaFileType.UNKNOWN;
+    try {
+      raf = new RandomAccessFile(file, "r");
+      if (checkBytesMatch(raf, 0l, ZIP_SIG)) {
+        type = FastaFileType.ZIP;
+      } else if (checkBytesMatch(raf, 0l, GZIP_SIG)) {
+        type = FastaFileType.GZIP;
+      }
+      raf.close();
+    } catch (IOException e) {
+      return FastaFileType.UNKNOWN;
+    } finally {
+      if (raf != null) {
+        try {
+          raf.close();
+        } catch (IOException e) { /* ignore */ }
+      }
+    }
+    if (type == FastaFileType.UNKNOWN) {
+      // try to determine if it is plain text by scanning for NUL
+      BufferedReader in = null;
+      try {
+        boolean seenNul = false;
+        in = new BufferedReader(new InputStreamReader(new FileInputStream(file), "UTF-8"));
+        for (int i = 0; i < 1000; i++) {
+          int val = in.read();
+          if (val == -1) break;
+          if (val == 0) {
+            seenNul = true;
+            break;
+          }
+        }
+        if (!seenNul) type = FastaFileType.PLAIN;
+        in.close();
+      } catch (IOException e) {
+        return FastaFileType.UNKNOWN;
+      } finally {
+        if (in != null) {
+          try {
+            in.close();
+          } catch (IOException e) { /* ignore */ }
+        }
+      }
+    }
+    return type;
+  }
+
+  private FastaFileType guessFileType(File file) {
+    if (isNameZip(file)) return FastaFileType.ZIP;
+    if (isNameGzipTar(file)) return FastaFileType.GZIP_TAR;
+    if (isNameGzip(file)) return FastaFileType.GZIP;
+    if (isNamePlainFasta(file)) return FastaFileType.PLAIN;
+    return guessFileTypeFromSignature(file);
   }
 
   private String ext(Alphabet alphabet) {
@@ -326,17 +404,24 @@ public abstract class SequenceProcessor implements Callable<Void> {
       for (int i = 0; i < sourceFiles.size(); i++) {
         progress.setTask("Unpacking file " + (i + 1) + " of " + sourceFiles.size() + " for " + genome, 0, -1);
         File sourceFile = sourceFiles.get(i);
-        if (isZip(sourceFile)) {
-          unpackZip(sourceFile, sequenceOut);
-        } else if (isGzipTar(sourceFile)) {
-          unpackTarGzip(sourceFile, sequenceOut);
-        } else if (isGzip(sourceFile)) { // assume a GZIPed FASTA file
-          unpackGzip(sourceFile, sequenceOut);
-        } else if (isPlainFasta(sourceFile)) {
-          appendFasta(sourceFile, sequenceOut);
-        } else {
-          throw new IOException("Unable to identify file type of source \"" +
-              sourceFile + "\" from file extension.");
+        FastaFileType type = guessFileType(sourceFile);
+        switch (type) {
+          case ZIP:
+            unpackZip(sourceFile, sequenceOut);
+            break;
+          case GZIP_TAR:
+            unpackTarGzip(sourceFile, sequenceOut);
+            break;
+          case GZIP:
+            unpackGzip(sourceFile, sequenceOut);
+            break;
+          case PLAIN:
+            appendFasta(sourceFile, sequenceOut);
+            break;
+          case UNKNOWN:
+            throw new IOException("Unable to identify file type of source \"" +
+                sourceFile + "\".");
+
         }
         sequenceOut.flush();
         if (!sourceFile.delete()) {

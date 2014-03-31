@@ -10,7 +10,10 @@ import com.martiansoftware.jsap.stringparsers.FileStringParser;
 import org.sqlite.SQLiteConfig;
 import org.sqlite.SQLiteDataSource;
 
+import javax.naming.ConfigurationException;
 import java.io.*;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -206,9 +209,9 @@ public class UpdateSequenceDB {
     }
   }
 
-  public static void update(MultiSourceStatus status, File bin_dir, File db_dir,
-      boolean ensembl, boolean genbank, boolean rsat, boolean ucsc)
-      throws IOException, ClassNotFoundException, SQLException {
+  public static void update(MultiSourceStatus status, File bin_dir, File db_dir, List<String> updaters)
+      throws IOException, ClassNotFoundException, SQLException, NoSuchMethodException,
+      InstantiationException, IllegalAccessException, InvocationTargetException {
     boolean newDB;
     logger.log(Level.INFO, "Commencing update of sequence databases in " + db_dir);
     File db_file = new File(db_dir, "fasta_db.sqlite");
@@ -231,20 +234,26 @@ public class UpdateSequenceDB {
       dbLock.writeLock().unlock();
     }
     ExecutorService sequenceWorker = Executors.newSingleThreadExecutor();
-    List<Callable<Void>> downloaders = new ArrayList<Callable<Void>>();
-    if (ucsc) downloaders.add(new UCSCGenomeUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, status));
-    if (ensembl) downloaders.add(new EnsemblUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, status));
-    if (genbank) downloaders.add(new GenbankUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, status, Arrays.asList("Bacteria", "Fungi")));
-    if (rsat) downloaders.add(new RsatUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, status, 30, -1000, 200));
-    List<Future<Void>> downloaderTasks = new ArrayList<Future<Void>>();
-    if (downloaders.size() > 0) {
-      ExecutorService downloadWorkers = Executors.newFixedThreadPool(downloaders.size());
-      for (Callable<Void> callable : downloaders) {
-        downloaderTasks.add(downloadWorkers.submit(callable));
+
+    List<Future<?>> downloaderTasks = new ArrayList<Future<?>>();
+    if (updaters.size() > 0) {
+      ExecutorService downloadWorkers = Executors.newFixedThreadPool(updaters.size());
+      for (String className : updaters) {
+        try {
+          Class<?> updaterClass = Class.forName(className);
+          Constructor<?> updaterConstructor = updaterClass.getConstructor(
+              SQLiteDataSource.class, ReentrantReadWriteLock.class, File.class,
+              File.class, ExecutorService.class, MultiSourceStatus.class);
+          Object updater = updaterConstructor.newInstance(ds, dbLock, bin_dir,
+              db_dir, sequenceWorker, status);
+          downloaderTasks.add(downloadWorkers.submit((Callable<?>)updater));
+        } catch (Exception e) {
+          logger.log(Level.SEVERE, "Failed to start " + className, e);
+        }
       }
       downloadWorkers.shutdown();
       status.registerCmdHandler("shutdown", new ShutdownCmd(downloadWorkers));
-      for (Future<Void> future : downloaderTasks) {
+      for (Future<?> future : downloaderTasks) {
         try {
           future.get();
         } catch (InterruptedException e) {
@@ -551,45 +560,7 @@ public class UpdateSequenceDB {
     return new File(db_dir, "update_" + today + "_").getPath() + "%u.log";
   }
 
-  public static void main(String[] args) throws JSAPException, IOException, ClassNotFoundException, SQLException {
-    StringParser FILE_PARSER = FileStringParser.getParser().setMustBeFile(true);
-    StringParser DIR_PARSER = FileStringParser.getParser().setMustBeDirectory(true);
-    SimpleJSAP jsap = new SimpleJSAP(
-      "update-sequence-db",
-      "Update sequence databases; optionally remove old databases.",
-      new Parameter[] {
-        new Switch("disable_ensembl").setLongFlag("no_ensembl").
-            setHelp("Disable downloading genomes from Ensembl."),
-        new Switch("disable_genbank").setLongFlag("no_genbank").
-            setHelp("Disable downloading genomes from GenBank."),
-        new Switch("disable_rsat").setLongFlag("no_rsat").
-            setHelp("Disable downloading upstream sequences from RSAT."),
-        new Switch("disable_ucsc").setLongFlag("no_ucsc").
-            setHelp("Disable downloading genomes from UCSC"),
-        new QualifiedSwitch("csv_dir").setStringParser(FILE_PARSER).
-            setLongFlag("csv").setShortFlag('c').
-            setHelp("Create a csv file and index file that lists all the databases to " +
-                "enable backwards compatibility with older releases."),
-        new FlaggedOption("bin_dir").setStringParser(DIR_PARSER).
-            setLongFlag("bin").setShortFlag('b').
-            setHelp("Specify the path to the bin directory where the " +
-                "fasta-get-markov tool can be located."),
-        new FlaggedOption("log_file").setStringParser(FILE_PARSER)
-            .setLongFlag("log").setShortFlag('l')
-            .setHelp("Specify the file that logging should be written to, " +
-                "otherwise create a log file in db directory."),
-        new FlaggedOption("log_level").setStringParser(JSAP.INTEGER_PARSER)
-            .setLongFlag("verbosity").setShortFlag('v').setDefault("3")
-            .setHelp("Specify the logging level [1-8]."),
-        new UnflaggedOption("db_dir").setStringParser(DIR_PARSER).setRequired(true)
-            .setHelp("Specify the directory containing the databases.")
-      }
-    );
-    JSAPResult config = jsap.parse(args);
-    if (jsap.messagePrinted()) {
-      System.exit(1);
-    }
-    // determine bin dir
+  private static File getBinDir(JSAPResult config) throws IOException {
     File bin_dir = null;
     if (config.contains("bin_dir")) {
       bin_dir = config.getFile("bin_dir");
@@ -618,14 +589,106 @@ public class UpdateSequenceDB {
           break found;
         }
       }
-      System.err.println("Can not find runnable fasta-get-markov program in path.");
-      System.exit(1);
+      throw new FileNotFoundException("Can not find runnable fasta-get-markov program in path.");
     } else {
       File fastaGetMarkov = new File(bin_dir, "fasta-get-markov");
       if (!fastaGetMarkov.exists() || !fastaGetMarkov.canExecute()) {
-        System.err.println("Can not find runnable fasta-get-markov program at location " + bin_dir);
-        System.exit(1);
+        throw new FileNotFoundException("Can not find runnable fasta-get-markov program at location " + bin_dir);
       }
+    }
+    return bin_dir;
+  }
+
+  public static void main(String[] args) throws Exception {
+    Properties setup = new Properties();
+    setup.load(UpdateSequenceDB.class.getResourceAsStream("UpdateSequenceDB.properties"));
+
+    List<String> ids = new ArrayList<String>();
+    // now get a list of the downloader classes from the properties
+    Pattern DL_CLASS_RE = Pattern.compile("^dl\\.([a-z0-9]+)\\.class$");
+    for (String property : setup.stringPropertyNames()) {
+      Matcher m = DL_CLASS_RE.matcher(property);
+      if (m.matches()) ids.add(m.group(1));
+    }
+    Collections.sort(ids);
+
+    List<String> updaters = new ArrayList<String>();
+    List<Parameter> parameters = new ArrayList<Parameter>();
+
+    for (String id : ids) {
+      // add the class to the list of downloaders
+      String qualifiedClass = setup.getProperty("dl." + id + ".class");
+      updaters.add(qualifiedClass);
+      // add an option to disable the downloader
+      Switch aSwitch = new Switch(qualifiedClass).setLongFlag("no_" + id);
+      String description = setup.getProperty("dl." + id + ".description", id);
+      if (description != null) aSwitch.setHelp("Disable downloading " + description + ".");
+      parameters.add(aSwitch);
+    }
+
+    // define some special parsers for files
+    StringParser FILE_PARSER = FileStringParser.getParser().setMustBeFile(true);
+    StringParser DIR_PARSER = FileStringParser.getParser().setMustBeDirectory(true);
+
+    // add the always existing switches
+    parameters.add(
+      new FlaggedOption("updater").setStringParser(new ClassnameStringParser())
+          .setLongFlag("updater").setShortFlag('u')
+          .setAllowMultipleDeclarations(true)
+          .setHelp("Specify the classname of a custom updater [experimental].")
+    );
+    parameters.add(
+      new QualifiedSwitch("csv_dir").setStringParser(FILE_PARSER).
+          setLongFlag("csv").setShortFlag('c').
+          setHelp("Create a csv file and index file that lists all the databases to " +
+              "enable backwards compatibility with older releases.")
+    );
+    parameters.add(
+      new FlaggedOption("bin_dir").setStringParser(DIR_PARSER).
+          setLongFlag("bin").setShortFlag('b').
+          setHelp("Specify the path to the bin directory where the " +
+              "fasta-get-markov tool can be located.")
+    );
+    parameters.add(
+      new FlaggedOption("log_file").setStringParser(FILE_PARSER)
+          .setLongFlag("log").setShortFlag('l')
+          .setHelp("Specify the file that logging should be written to, " +
+              "otherwise create a log file in db directory.")
+    );
+    parameters.add(
+      new FlaggedOption("log_level").setStringParser(JSAP.INTEGER_PARSER)
+          .setLongFlag("verbosity").setShortFlag('v').setDefault("3")
+          .setHelp("Specify the logging level [1-8].")
+    );
+    parameters.add(
+      new UnflaggedOption("db_dir").setStringParser(DIR_PARSER).setRequired(true)
+          .setHelp("Specify the directory containing the databases.")
+    );
+
+    SimpleJSAP jsap = new SimpleJSAP(
+      "update-sequence-db",
+      "Update sequence databases; optionally remove old databases.",
+      parameters.toArray(new Parameter[parameters.size()])
+    );
+    JSAPResult config = jsap.parse(args);
+    if (jsap.messagePrinted()) {
+      System.exit(1);
+    }
+
+    // remove any disabled updaters
+    Iterator<String> iter = updaters.iterator();
+    while (iter.hasNext()) if (config.getBoolean(iter.next())) iter.remove();
+    // add any additional updaters
+    updaters.addAll(Arrays.asList(config.getStringArray("updater")));
+
+    // determine bin dir
+    File bin_dir;
+    try {
+      bin_dir = getBinDir(config);
+    } catch (FileNotFoundException e) {
+      System.err.println(e.getMessage());
+      System.exit(1);
+      return; // make compiler happy
     }
 
     File db_dir = config.getFile("db_dir");
@@ -657,11 +720,7 @@ public class UpdateSequenceDB {
     // setup the interactive status
     MultiSourceStatus status = new MultiSourceStatus(250, 5000, 500);
     try {
-      update(status, bin_dir, db_dir,
-          !config.getBoolean("disable_ensembl"),
-          !config.getBoolean("disable_genbank"),
-          !config.getBoolean("disable_rsat"),
-          !config.getBoolean("disable_ucsc"));
+      update(status, bin_dir, db_dir, updaters);
 
       if (config.getBoolean("csv_dir")) {
         File csv_dir = config.getFile("csv_dir", db_dir);
@@ -672,6 +731,21 @@ public class UpdateSequenceDB {
     } finally {
       status.shutdownAndWait();
       System.out.println();
+    }
+  }
+
+  /**
+   * Parses a class name to ensure that the class exists.
+   */
+  public static class ClassnameStringParser extends StringParser {
+    @Override
+    public Object parse(String s) throws ParseException {
+      try {
+        Class.forName(s);
+      } catch (ClassNotFoundException e) {
+        throw new ParseException("Could not find custom updater class: " + s);
+      }
+      return null;  // generated code
     }
   }
 }

@@ -75,6 +75,7 @@ NORMAL_FILES = \
   meme-chip.html \
   meme-format.html \
   meme-rename.html \
+  meme2images.html \
   meme2meme.html \
   mhmme.html \
   mhmm.html \
@@ -102,6 +103,7 @@ NORMAL_FILES = \
   scpd2meme.html \
   scripting.html \
   shadow.html \
+  sites2meme.html \
   spamo.html \
   taipale2meme.html \
   tamo2meme.html \

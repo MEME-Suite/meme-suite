@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import au.edu.uq.imb.memesuite.util.Progress;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPReply;
@@ -16,10 +17,13 @@ import java.sql.SQLException;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Properties;
 import java.util.concurrent.*;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static au.edu.uq.imb.memesuite.db.SQL.*;
 
@@ -36,7 +40,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
   protected List<Future<Void>> workerTasks;
   protected Progress progress;
   protected Exception workerException;
-  protected MultiSourceStatus multiStatus;
+  protected MultiSourceStatus status;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.updater");
   private static final int CONNECT_TIMEOUT = (int)TimeUnit.SECONDS.toMillis(30);
   private static final int REPLY_TIMEOUT = (int)TimeUnit.SECONDS.toMillis(30);
@@ -45,7 +49,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
 
   public SequenceUpdater(String name, SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
-      ExecutorService worker, MultiSourceStatus multiStatus) {
+      ExecutorService worker, MultiSourceStatus status) {
     if (binDir == null) throw new NullPointerException("binDir is null");
     if (dbDir == null) throw new NullPointerException("dbDir is null");
     this.dataSource = dataSource;
@@ -53,47 +57,10 @@ public abstract class SequenceUpdater implements Callable<Void> {
     this.binDir = binDir;
     this.dbDir = dbDir;
     this.worker = worker;
-    this.multiStatus = multiStatus;
+    this.status = status;
     workerEcs = new ExecutorCompletionService<Void>(this.worker);
     workerTasks = new LinkedList<Future<Void>>();
-    progress = new Progress(multiStatus, name);
-  }
-
-  private class FtpCopier extends Thread {
-    private InputStream in;
-    private OutputStream out;
-    private Throwable throwable;
-    public FtpCopier(InputStream in, OutputStream out) {
-      this.in = in;
-      this.out = out;
-    }
-    @Override
-    public void run() {
-      int read;
-      byte[] buffer = new byte[2048];
-      try {
-        while ((read = in.read(buffer)) != -1) {
-          out.write(buffer, 0, read);
-          progress.addTaskPartDone(read);
-        }
-      } catch (Throwable e) {
-        this.throwable = e;
-      }
-    }
-
-    public void check() throws IOException {
-      if (throwable != null) {
-        if (throwable instanceof IOException) {
-          throw (IOException)throwable;
-        } else if (throwable instanceof RuntimeException) {
-          throw (RuntimeException)throwable;
-        } else if (throwable instanceof Error) {
-          throw (Error)throwable;
-        } else {
-          throw new Error(throwable);
-        }
-      }
-    }
+    progress = new Progress(status, name);
   }
 
   protected boolean sourceExists(Source genome, boolean exact, long delta) throws SQLException {
@@ -149,7 +116,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
     }
     logger.log(Level.INFO, "Logging in (" + host + ").");
     progress.setTask("Logging in", 0, -1);
-    if (!ftp.login("anonymous", "meme@nbcr.net")) {
+    if (!ftp.login("anonymous", "meme@sdsc.edu")) {
       logger.log(Level.SEVERE, "Log in attempt failed (" + host + ").");
       ftp.disconnect();
       return false;
@@ -164,7 +131,6 @@ public abstract class SequenceUpdater implements Callable<Void> {
     ftp.enterLocalPassiveMode();
     return true;
   }
-
 
   protected boolean downloadFtpSource(FTPClient ftp, FtpSource source,
       boolean supportResume)
@@ -313,6 +279,93 @@ public abstract class SequenceUpdater implements Callable<Void> {
         task.get();
       } catch (CancellationException e) {
         // ignore
+      }
+    }
+  }
+
+  protected static Properties loadConf(Class<?> owner, File dbDir, String name) {
+    Properties conf = new Properties();
+    File confFile = new File(dbDir, "conf" + File.separator + name);
+    if (!confFile.exists()) {
+      try {
+        FileUtils.copyInputStreamToFile(owner.getResourceAsStream(name), confFile);
+      } catch (IOException e) {
+        logger.log(Level.SEVERE, "Failed to copy configuration file from defaults", e);
+        return conf;
+      }
+    }
+    try {
+      conf.load(new FileInputStream(confFile));
+    } catch (IOException e) {
+      logger.log(Level.SEVERE, "Failed to load configuration file", e);
+    }
+    return conf;
+  }
+
+  protected static Integer getConfInt(Properties conf, String key, Integer min, Integer max, Integer defVal) {
+    String strVal = conf.getProperty(key);
+    not_valid:
+    if (strVal != null) {
+      Pattern INT_RE = Pattern.compile("^\\s*([+-]\\d+)\\s*$");
+      Matcher m = INT_RE.matcher(strVal);
+      if (!m.matches()) {
+        logger.log(Level.WARNING, "Value for " + key + " was not an integer:\n" + strVal);
+        break not_valid;
+      }
+      int val;
+      try {
+        val = Integer.parseInt(m.group(1), 10);
+      } catch (NumberFormatException e) {
+        logger.log(Level.WARNING, "Value for " + key + " was not parsable as an integer", e);
+        break not_valid;
+      }
+      if (min != null && val < min) {
+        logger.log(Level.WARNING, "Value for " + key + " was too small " + val + " < " + min);
+        break not_valid;
+      }
+      if (max != null && val > max) {
+        logger.log(Level.WARNING, "Value for " + key + " was too large " + val + " > " + max);
+        break not_valid;
+      }
+      return val;
+    }
+    return defVal;
+  }
+
+
+  private class FtpCopier extends Thread {
+    private InputStream in;
+    private OutputStream out;
+    private Throwable throwable;
+    public FtpCopier(InputStream in, OutputStream out) {
+      this.in = in;
+      this.out = out;
+    }
+    @Override
+    public void run() {
+      int read;
+      byte[] buffer = new byte[2048];
+      try {
+        while ((read = in.read(buffer)) != -1) {
+          out.write(buffer, 0, read);
+          progress.addTaskPartDone(read);
+        }
+      } catch (Throwable e) {
+        this.throwable = e;
+      }
+    }
+
+    public void check() throws IOException {
+      if (throwable != null) {
+        if (throwable instanceof IOException) {
+          throw (IOException)throwable;
+        } else if (throwable instanceof RuntimeException) {
+          throw (RuntimeException)throwable;
+        } else if (throwable instanceof Error) {
+          throw (Error)throwable;
+        } else {
+          throw new Error(throwable);
+        }
       }
     }
   }

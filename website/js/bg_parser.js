@@ -296,7 +296,7 @@ BgParser.prototype._process_gap = function (code, type) {
 BgParser.prototype._store_number = function() {
   "use strict";
   var prob;
-  if (!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/.test(this.prob)) {
+  if (!/^(?:0(?:\.[0-9]+)?|[1-9][0-9]*(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/.test(this.prob)) {
     this._error_here(BgErrorType.BAD_PROBABILITY, "Number does not match expected format.", {});
     prob = 0;
   } else {

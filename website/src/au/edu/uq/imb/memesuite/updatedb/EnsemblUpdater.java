@@ -2,7 +2,6 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
-import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.jsoup.Jsoup;
@@ -12,9 +11,7 @@ import org.jsoup.select.Elements;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -30,7 +27,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * This updates teh Ensembl databases
+ * This updates the Ensembl databases
  */
 public class EnsemblUpdater extends SequenceUpdater {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ensembl");
@@ -160,7 +157,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     private EnsemblGenome genome;
 
     public EnsemblSequenceProcessor(EnsemblGenome genome) {
-      super(dataSource, dbLock, binDir, dbDir, multiStatus);
+      super(dataSource, dbLock, binDir, dbDir, status);
       this.genome = genome;
     }
 

@@ -11,10 +11,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -27,7 +24,7 @@ import java.util.regex.Pattern;
  * Downloads genomes from GenBank in the specified groupings.
  */
 public class GenbankUpdater extends SequenceUpdater {
-  private List<String> groups;
+  private String[] groups;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.genbank");
   private static final String HOST = "ftp.ncbi.nih.gov";
   private static final int GENBANK_RETRIEVER_ID = 3;
@@ -35,10 +32,11 @@ public class GenbankUpdater extends SequenceUpdater {
 
   public GenbankUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
-      ExecutorService worker, MultiSourceStatus multiStatus,
-      List<String> groups) {
+      ExecutorService worker, MultiSourceStatus multiStatus) {
     super("GenBank Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, multiStatus);
-    this.groups = groups;
+
+    Properties conf = loadConf(GenbankUpdater.class, dbDir, "GenbankUpdater.properties");
+    this.groups = conf.getProperty("groups", "Bacteria Fungi").trim().split("\\s+");
   }
 
   protected int queryReleaseNumber(FTPClient ftp) throws IOException {
@@ -153,7 +151,7 @@ public class GenbankUpdater extends SequenceUpdater {
     } catch (SQLException e) {
       logger.log(Level.SEVERE, "Abandoning GenBank update! Already downloaded sequences will still be processed", e);
     } catch (IOException e) {
-      logger.log(Level.SEVERE, "Abandoning GenBank update! Already do", e);
+      logger.log(Level.SEVERE, "Abandoning GenBank update! Already downloaded sequences will still be processed", e);
     } catch (InterruptedException e) {
       logger.log(Level.WARNING, "GenBank update interrupted!");
     } catch (RuntimeException e) {
@@ -180,7 +178,7 @@ public class GenbankUpdater extends SequenceUpdater {
     private GenbankGenome source;
 
     private GenbankSequenceProcessor(GenbankGenome source) {
-      super(dataSource, dbLock, binDir, dbDir, multiStatus);
+      super(dataSource, dbLock, binDir, dbDir, status);
       this.source = source;
     }
 

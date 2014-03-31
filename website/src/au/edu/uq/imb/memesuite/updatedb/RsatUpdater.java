@@ -2,7 +2,6 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import RSATWS.*;
 import au.edu.uq.imb.memesuite.data.Alphabet;
-import au.edu.uq.imb.memesuite.data.SequenceInfo;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.sqlite.SQLiteDataSource;
@@ -25,20 +24,23 @@ import java.util.logging.Logger;
  * Retrieve sequences from RSA Tools.
  */
 public class RsatUpdater extends SequenceUpdater {
-  private int updateDelayDays;
+  private int ageMin;
   private int start;
   private int end;
+  private int retain;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.rsat");
   private static final int RSAT_RETRIEVER_ID = 4;
 
   public RsatUpdater(SQLiteDataSource dataSource, ReentrantReadWriteLock dbLock,
-      File binDir, File dbDir, ExecutorService worker, MultiSourceStatus multiStatus,
-      int updateDelayDays, int start, int end) {
+      File binDir, File dbDir, ExecutorService worker, MultiSourceStatus multiStatus) {
     super("RSAT Upstream Downloader", dataSource, dbLock, binDir, dbDir, worker, multiStatus);
-    this.updateDelayDays = updateDelayDays;
-    this.start = start;
-    this.end = end;
+
+    Properties conf = SequenceUpdater.loadConf(RsatUpdater.class, dbDir, "RsatUpdater.properties");
+    this.ageMin = getConfInt(conf, "age.min", 0, null, 30);
+    this.start = getConfInt(conf, "start", null, null, -1000);
+    this.end = getConfInt(conf, "end", null, null, 200);
+    this.retain = getConfInt(conf, "retain", 1, null, 1);
   }
 
   protected List<RsatSource> queryAvailableOrganisms() throws ServiceException, RemoteException {
@@ -126,13 +128,13 @@ public class RsatUpdater extends SequenceUpdater {
       progress.setTask("Excluding Pre-exisiting Genomes", 0, -1);
       // query the database to see which organisms we already have
       // and remove them so we don't download them again
-      long updateDelayMillis = TimeUnit.DAYS.toMillis(updateDelayDays);
+      long updateDelayMillis = TimeUnit.DAYS.toMillis(ageMin);
       Iterator<RsatSource> iterator = genomes.iterator();
       while (iterator.hasNext()) {
         RsatSource genome = iterator.next();
         if (sourceExists(genome, false, updateDelayMillis)) {
           iterator.remove();
-          logger.log(Level.INFO, "Already updated " + genome + " within " + updateDelayDays + " day(s) ago.");
+          logger.log(Level.INFO, "Already updated " + genome + " within " + ageMin + " day(s) ago.");
         }
       }
       if (genomes.isEmpty()) return null;
@@ -173,7 +175,7 @@ public class RsatUpdater extends SequenceUpdater {
     private RsatSource source;
 
     public RsatSequenceProcessor(RsatSource source) {
-      super(dataSource, dbLock, binDir, dbDir, multiStatus);
+      super(dataSource, dbLock, binDir, dbDir, status);
       this.source = source;
     }
 

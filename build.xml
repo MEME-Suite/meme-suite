@@ -34,6 +34,7 @@
       <include name="axis.jar"/> <!-- used by RSATWS -->
       <include name="commons-discovery-0.5.jar"/> <!-- used by commons-logging -->
       <include name="commons-logging-1.1.3.jar"/> <!-- used by axis -->
+      <include name="commons-io-2.4.jar"/> <!-- various file IO functions used -->
       <include name="commons-net-3.3.jar"/> <!-- ftp -->
       <include name="javamail-1.4.3.jar"/> <!-- used by axis (I think) -->
       <include name="jaxrpc.jar"/> <!-- remote procedure calls -->
@@ -99,6 +100,7 @@
         <include name="au/edu/uq/imb/memesuite/data/SequenceInfo$*.class"/>
         <include name="au/edu/uq/imb/memesuite/db/*.class"/>
         <include name="au/edu/uq/imb/memesuite/updatedb/*.class"/>
+        <include name="au/edu/uq/imb/memesuite/updatedb/*.properties"/>
         <include name="au/edu/uq/imb/memesuite/util/JsonWr.class"/>
         <include name="au/edu/uq/imb/memesuite/util/JsonWr$*.class"/>
         <include name="au/edu/uq/imb/memesuite/util/MultiSourceStatus.class"/>
