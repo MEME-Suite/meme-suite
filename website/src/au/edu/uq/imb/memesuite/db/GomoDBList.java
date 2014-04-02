@@ -119,6 +119,7 @@ public class GomoDBList extends DBList {
     Long categoryId = null;
     Pattern emptyLine = Pattern.compile("^\\s*$");
     Pattern commentLine = Pattern.compile("^#");
+    Pattern dashedName = Pattern.compile("^-*([^-](?:.*[^-])?)-*$");
     BufferedReader in = null;
     try {
       // open the csv file for reading
@@ -153,7 +154,12 @@ public class GomoDBList extends DBList {
         // test to see if we have a category or a selectable listing
         if (emptyLine.matcher(values[0]).find()) {
           // category
-          String name = values[4];
+          String name = values[4].trim();
+          // remove dashes from around name
+          Matcher matcher = dashedName.matcher(name);
+          if (matcher.matches()) {
+            name = matcher.group(1);
+          }
           pstmtCategory.setString(1, name);
           pstmtCategory.executeUpdate();
           // now get the category Id

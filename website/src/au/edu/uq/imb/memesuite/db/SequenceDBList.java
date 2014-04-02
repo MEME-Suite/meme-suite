@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.db;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
+import org.sqlite.SQLiteDataSource;
 
 import java.io.File;
 import java.sql.Connection;
@@ -25,9 +26,13 @@ public class SequenceDBList extends DBList {
     super(db, false);
   }
 
+  public SequenceDBList(SQLiteDataSource ds) {
+    super(ds);
+  }
+
   @Override
   protected ResultSet queryCategories(Connection connection) throws SQLException {
-    PreparedStatement ps = connection.prepareStatement(SQL.SELECT_SORTED_CATEGORIES);
+    PreparedStatement ps = connection.prepareStatement(SQL.SELECT_SEQUENCE_CATEGORIES);
     return ps.executeQuery();
   }
 

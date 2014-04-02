@@ -14,8 +14,8 @@ import org.sqlite.*;
 import static au.edu.uq.imb.memesuite.db.SQL.*;
 
 public class DBList {
-  protected File db;
-  protected boolean deleteOnCleanup;
+  private File db;
+  private boolean deleteOnCleanup;
   protected SQLiteDataSource ds;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
@@ -28,6 +28,12 @@ public class DBList {
     this.ds.setUrl("jdbc:sqlite:" + db);
     this.db = db;
     this.deleteOnCleanup = deleteOnCleanup;
+  }
+
+  public DBList(SQLiteDataSource ds) {
+    this.ds = ds;
+    this.db = null;
+    this.deleteOnCleanup = false;
   }
 
   /**
@@ -47,7 +53,8 @@ public class DBList {
    * Return the last modified date of the database.
    * @return the last modified date of the database.
    */
-  public long lastModified() {
+  public long lastModified() throws UnsupportedOperationException {
+    if (db == null) throw new UnsupportedOperationException("DBList was initialised without a reference to the file so a last modified date can not be accessed.");
     return db.lastModified();
   }
 

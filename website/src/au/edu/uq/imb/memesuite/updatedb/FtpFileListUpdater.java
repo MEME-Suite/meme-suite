@@ -1,18 +1,19 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.db.SQL;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.DateFormat;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -29,15 +30,24 @@ public class FtpFileListUpdater extends SequenceUpdater {
   private static Pattern SKIP_LINE_RE = Pattern.compile("^\\s*(#.*)?$");
   private static Pattern SOURCE_RE = Pattern.compile("^(ftp://)?([^/]+)(/.*?)([^/]+)$");
   private static final int FTP_FILE_LIST_RETRIEVER_ID = 6;
+  private int retain;
 
   public FtpFileListUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus status) {
     super("File List Downloader", dataSource, dbLock, binDir, dbDir, worker, status);
+    Properties conf = loadConf(FtpFileListUpdater.class, dbDir, "FtpFileListUpdater.properties");
+    retain = getConfInt(conf, "retain", 1, null, 1);
   }
 
-  private void downloadSource(CsvEntry entry, Alphabet alphabet, String source)
+  private void downloadSource(CsvEntry entry, Alphabet alphabet)
       throws ExecutionException, InterruptedException, SQLException {
+    String source;
+    switch (alphabet) {
+      case DNA: source = entry.dnaUrl; break;
+      case PROTEIN: source = entry.proteinUrl; break;
+      default: throw new IllegalArgumentException("Only DNA or protein sources accepted");
+    }
     if (!source.isEmpty()) {
       Matcher m = SOURCE_RE.matcher(source);
       if (m.matches()) {
@@ -79,11 +89,122 @@ public class FtpFileListUpdater extends SequenceUpdater {
     }
   }
 
+  public void markRemovedSourcesObsolete(File[] csvFiles) throws IOException, SQLException {
+    Connection conn = null;
+    PreparedStatement ps, psCategory, psListing;
+    ResultSet rs;
+    SeqSourceReader reader = null;
+    CsvEntry entry;
+    try {
+      conn = dataSource.getConnection();
+      conn.setAutoCommit(false);
+      // initially flag all non-obsolete sources from this retriever
+      ps = conn.prepareStatement(SQL.MARK_RETRIEVER_FILES_FLAGGED);
+      ps.setInt(1, FTP_FILE_LIST_RETRIEVER_ID);
+      ps.executeUpdate();
+      ps.close();
+      // prepare some SQL statements
+      ps = conn.prepareStatement(SQL.MARK_RETRIEVER_LISTING_OK);
+      psCategory = conn.prepareStatement(SQL.SELECT_CATEGORY_BY_NAME);
+      psListing = conn.prepareStatement(SQL.SELECT_LISTING_BY_NAME);
+      // now unflag sources listed in csv files
+      String currentCategory = null;
+      Long categoryId = null;
+      Long listingId;
+      for (File csv : csvFiles) {
+        progress.setName(csv.getName() + " Downloader");
+        reader = new SeqSourceReader(csv);
+        while ((entry = reader.next()) != null) {
+          // get the category in the db
+          if (!entry.category.equals(currentCategory)) {
+            currentCategory = entry.category;
+            psCategory.setString(1, entry.category);
+            rs = psCategory.executeQuery();
+            if (rs.next()) {
+              categoryId = rs.getLong(1);
+            } else {
+              categoryId = null;
+            }
+            rs.close();
+          }
+          if (categoryId == null) continue;
+          // get the listing
+          psListing.setLong(1, categoryId);
+          psListing.setString(2, entry.name);
+          rs = psListing.executeQuery();
+          if (rs.next()) {
+            listingId = rs.getLong(1);
+          } else {
+            listingId = null;
+          }
+          rs.close();
+          if (listingId == null) continue;
+          // unflag the listing
+          ps.setInt(1, FTP_FILE_LIST_RETRIEVER_ID);
+          ps.setLong(2, listingId);
+          ps.executeUpdate();
+        }
+        reader.close(); reader = null;
+      }
+      ps.close();
+      psCategory.close();
+      psListing.close();
+      // mark anything that is still flagged as obsolete
+      ps = conn.prepareStatement(SQL.MARK_FLAGGED_RETRIEVER_FILES_OBSOLETE);
+      ps.setInt(1, FTP_FILE_LIST_RETRIEVER_ID);
+      ps.executeUpdate();
+      ps.close();
+      // commit the changes
+      conn.commit();
+      conn.close();
+      conn = null;
+    } finally {
+      if (reader != null) {
+        try {
+          reader.close();
+        } catch (IOException e) { /* ignore */ }
+      }
+      if (conn != null) {
+        try {
+          conn.rollback();
+        } catch (SQLException e) {/* ignore */}
+        try {
+          conn.close();
+        } catch (SQLException e) {/* ignore */}
+      }
+    }
+  }
+
+  public void downloadSources(File[] csvFiles)
+      throws IOException, ExecutionException, InterruptedException, SQLException {
+    SeqSourceReader reader = null;
+    CsvEntry entry;
+    try {
+      // download sources listed in csv files
+      for (File csv : csvFiles) {
+        progress.setName(csv.getName() + " Downloader");
+        reader = new SeqSourceReader(csv);
+        while ((entry = reader.next()) != null) {
+          logger.log(Level.INFO, "Downloading entry " + entry.name);
+          downloadSource(entry, Alphabet.DNA);
+          downloadSource(entry, Alphabet.PROTEIN);
+          checkWorkerTasks();
+        }
+        reader.close(); reader = null;
+      }
+    } finally {
+      if (reader != null) {
+        try {
+          reader.close();
+        } catch (IOException e) { /* ignore */ }
+      }
+    }
+  }
+
   @Override
   public Void call() throws Exception {
-    String category = "Uncategorised";
-    BufferedReader reader = null;
     try {
+      // get csv files in conf directory
       File confDir = new File(dbDir, "conf");
       File[] csvFiles = confDir.listFiles(new FileFilter() {
         @Override
@@ -91,52 +212,57 @@ public class FtpFileListUpdater extends SequenceUpdater {
           return file.isFile() && file.getName().endsWith(".csv");
         }
       });
-      for (File csv : csvFiles) {
-        progress.setName(csv.getName() + " Downloader");
-        reader = new BufferedReader(new InputStreamReader(new FileInputStream(csv), "UTF-8"));
-        String line = null;
-        while ((line = reader.readLine()) != null) {
-          if (SKIP_LINE_RE.matcher(line).matches()) continue;
-          String[] parts = line.split(",");
-          if (parts.length < 5) {
-            logger.log(Level.WARNING, "Line does not contain enough values to be a category");
-            continue;
-          }
-          String root = parts[0].trim();
-          String name = parts[4].trim();
-          if (root.length() == 0) {
-            // category
-            category = name;
-          } else {
-            // listing
-            if (parts.length < 7) {
-              logger.log(Level.WARNING, "Line does not contain enough values");
-              continue;
-            }
-            String description = parts[5].trim();
-            String proteinUrl = parts[6].trim();
-            String dnaUrl = parts.length >= 8 ? parts[7].trim() : "";
-            logger.log(Level.INFO, "Processing entry " + name);
-            CsvEntry info = new CsvEntry(category, root, name, description);
-            downloadSource(info, Alphabet.DNA, dnaUrl);
-            downloadSource(info, Alphabet.PROTEIN, proteinUrl);
-          }
-          checkWorkerTasks();
-        }
-        reader.close(); reader = null;
-      }
+      // mark removed sources as obsolete
+      markRemovedSourcesObsolete(csvFiles);
+      // download sources listed in csv files
+      downloadSources(csvFiles);
     } catch (Exception e) {
       logger.log(Level.SEVERE, "Abandoning update", e);
       throw e;
     } finally {
-      if (reader != null) {
-        try {
-          reader.close();
-        } catch (IOException e) { /* ignore */ }
-      }
       progress.complete();
     }
     return null;  // generated code
+  }
+
+  private class SeqSourceReader {
+    private BufferedReader reader;
+    private String category = "Uncategorised";
+
+    public SeqSourceReader(File csv) throws FileNotFoundException, UnsupportedEncodingException {
+      reader =  new BufferedReader(new InputStreamReader(new FileInputStream(csv), "UTF-8"));
+    }
+    public CsvEntry next() throws IOException {
+      String line;
+      while ((line = reader.readLine()) != null) {
+        if (SKIP_LINE_RE.matcher(line).matches()) continue;
+        String[] parts = line.split(",");
+        if (parts.length < 5) {
+          logger.log(Level.WARNING, "Line does not contain enough values to be a category");
+          continue;
+        }
+        String root = parts[0].trim();
+        String name = parts[4].trim();
+        if (root.length() == 0) {
+          // category
+          category = name;
+        } else {
+          // listing
+          if (parts.length < 7) {
+            logger.log(Level.WARNING, "Line does not contain enough values");
+            continue;
+          }
+          String description = parts[5].trim();
+          String proteinUrl = parts[6].trim();
+          String dnaUrl = parts.length >= 8 ? parts[7].trim() : "";
+          return new CsvEntry(category, root, name, description, dnaUrl, proteinUrl);
+        }
+      }
+      return null;
+    }
+    public void close() throws IOException {
+      reader.close();
+    }
   }
 
   private class CsvSequenceProcessor extends SequenceProcessor {
@@ -151,7 +277,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
     public void process() throws IOException, SQLException, InterruptedException {
       if (!unpackSequences(source)) return;
       processSequences(source);
-      recordSequences(source);
+      obsoleteOldEditions(recordSequences(source).listingId, source.guessAlphabet(), retain);
     }
   }
 
@@ -349,12 +475,16 @@ public class FtpFileListUpdater extends SequenceUpdater {
     public final String root;
     public final String name;
     public final String description;
+    public final String dnaUrl;
+    public final String proteinUrl;
     public CsvEntry(String category, String root, String name,
-        String description) {
+        String description, String dnaUrl, String proteinUrl) {
       this.category = category;
       this.root = root;
       this.name = name;
       this.description = description;
+      this.dnaUrl = dnaUrl;
+      this.proteinUrl = proteinUrl;
     }
   }
 }
