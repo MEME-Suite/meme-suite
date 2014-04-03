@@ -28,9 +28,14 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_gomo_sequences">
-      <p>Select the genome to analyze.  GOMo will look for enrichment
-      of each of your motifs in the promoters (-1000, +200bp relative to the TSS)
-      all genes in your selected species.</p>
+      <p>Select the species' whose promoters wll be scanned for matches
+      to each of your motifs.  GOMo will look for enrichment
+      of each motif in the promoters (-1000, +200bp relative to the TSS)
+      of all annotated genes in your selected species.
+      See the GOMo 
+      <a style="color:red" href="../db/gomo">species database documentation</a>
+      for more information on the available promoter databases.</p>
+
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_threshold">
@@ -56,10 +61,16 @@
       <!--{title}-->GOMo<!--{/title}--> - <!--{subtitle}-->Gene Ontology for Motifs<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/gomo_icon.png<!--{/logo}-->: <!--{alt}-->GOMo Logo<!--{/alt}--><br>
       <!--{blurb}-->
-      Use this form to submit motifs to <b>GOMO</b>. GOMO will use the DNA 
-      binding motifs to find putative target genes and analyze their 
-      associated GO terms. A list of significant GO terms that can be 
-      linked to the given motifs will be produced.
+      <b>GOMO</b> scans all 
+      <span style="color:red; font-weight:bold;">promoters</span>
+      using 
+      <span style="color:red; font-weight:bold;">nucleotide motifs</span> 
+      you provide to determine if any motif is significantly associated 
+      with genes linked to one or more Genome Ontology (GO) terms
+      (<a href="../doc/examples/gomo_example_output_files/gomo.html">sample output</a>).
+      The significant GO terms can suggest the
+      <span style="color:red; font-weight:bold;">biological roles</span> 
+      of the motifs.
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
@@ -71,7 +82,7 @@
           <!--{motifs}-->
           <!--{prefix}-->motifs<!--{/prefix}-->
           <!--{title}-->Input the motifs<!--{/title}-->
-          <!--{subtitle}-->Upload or enter motifs you wish to find.<!--{/subtitle}-->
+          <!--{subtitle}-->Upload or enter nucleotide motifs to analyze for association with GO terms.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
@@ -80,7 +91,7 @@
           <!--{gomo_sequences}-->
           <!--{prefix}-->gomo_sequences<!--{/prefix}-->
           <!--{title}-->Select the species<!--{/title}-->
-          <!--{subtitle}-->Choose the species analyze with your motifs.<!--{/subtitle}-->
+          <!--{subtitle}-->Choose which species' promoters to analyze.<!--{/subtitle}-->
           <!--{/gomo_sequences}-->
 
           <!--{job_details/}-->

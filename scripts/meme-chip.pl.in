@@ -1192,7 +1192,7 @@ sub fimo {
 
     my $job_id = 'fimo'.($i+1);
     my $fimo_dir = catdir($opts->{OUT_DIR}, 'fimo_out_'.($i+1));
-    my @args = ('--verbosity', 1, '--oc', $fimo_dir, '--bgfile', $seqs->{BFILE},
+    my @args = ('--parse-genomic-coord', '--verbosity', 1, '--oc', $fimo_dir, '--bgfile', $seqs->{BFILE},
       '--motif', $key_motif->{id}, $key_motif->{file}, $seqs->{ORIGINAL});
 
     &run_job($opts, $registry, $job_id, [], {

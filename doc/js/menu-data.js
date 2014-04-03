@@ -83,22 +83,22 @@ MemeMenu.data = {
       "topics": [
         {
           "title": "FIMO",
-          "info": "Search for motif matches in DNA, RNA or protein sequences.",
+          "info": "Search sequences for individual matches to nucleotide or protein motifs.",
           "url": "tools/fimo",
           "server": true
         }, {
           "title": "MAST",
-          "info": "Search for matches to multiple motifs in DNA, RNA or protein sequences and sort the sequences by the best combined match to all motifs.",
+          "info": "Search sequences for matches to a set of nucleotide or protein motifs, and sort the sequences by the best combined match to all motifs.",
           "url": "tools/mast",
           "server": true
         }, {
           "title": "MCAST",
-          "info": "Search for clusters of matches to multiple motifs in DNA or RNA sequences.",
+          "info": "Search sequences for clusters of matches to one or more nucleotide motifs.",
           "url": "tools/mcast",
           "server": true
         }, {
           "title": "GLAM2Scan",
-          "info": "Search for matches to GLAM2 motifs in DNA or protein sequences.",
+          "info": "Search sequences for matches to gapped DNA or protein (GLAM2) motifs.",
           "url": "tools/glam2scan",
           "server": true
         }
@@ -110,18 +110,18 @@ MemeMenu.data = {
       "topics": [
         {
           "title": "Tomtom",
-          "info": "Compare DNA motifs to known motifs.",
+          "info": "Search for known nucleotide motifs that are similar to query motifs.",
           "url": "tools/tomtom",
           "server": true
         }
       ]
     }, {
-      "title": "Tool Documentation",
-      "info": "Read about using the all the tools in the MEME Suite from the command line when you have downloaded and installed the MEME Suite on your own computer.  This documenation can also be helpful for understanding the features of the web versions of the MEME Suite tools.",
+      "title": "Manual",
+      "info": "Read (command line) help pages for all the tools in the MEME Suite. This documentation can help you understand how the web-based tools work and how to best use them.  Each help page describes the inputs and outputs of a tool when you run it from the command line after installing MEME Suite on your computer.",
       "topics": [ 
         {
-          "title": "Overview",
-          "info": "See an overview listing of all the tools in the MEME Suite.",
+          "title": "All command-line tools",
+          "info": "See help pages for all the tools in the MEME Suite.",
           "url": "doc/overview.html"
         }, {
           "divider": true,
@@ -240,12 +240,11 @@ MemeMenu.data = {
         }, {
           "divider": true,
           "title": "Motif Enrichment"
-        },/* {
+        }, {
           "title": "AME",
           "info": "See sample output from AME.",
           "url": "doc/examples/ame_example_output_files/ame.html"
-          //TODO Generate sample output from AME
-        },*/ {
+        }, {
           "title": "CentriMo Sample",
           "info": "See sample output from CentriMo.",
           "url": "doc/examples/centrimo_example_output_files/centrimo.html"
@@ -318,27 +317,22 @@ MemeMenu.data = {
           "info": "Download a copy of the MEME Suite for local installation, as well as motif databases and GOMO databases which can be used with it.",
           "url": "doc/download.html"
         }, {
+          "title": "Copyright Notice",
+          "info": "Read the copyright notice.",
+          "url": "doc/copyright.html"
+        }, {
           "title": "Installation Guide",
           "info": "Learn how to install the MEME Suite.",
           "url": "doc/install.html"
-        }, {
-          "title": "Command-line Reference",
-          "info": "Access an overview for using the command-line tools.",
-          "server": true,
-          "url": "doc/overview.html"
         }, {
           "title": "Release Notes",
           "info": "Find out what was added to the MEME Suite in this and previous releases.",
           "url": "doc/release-notes.html"
         }, {
           "title": "Release Announcement Group",
-          "info": "Join this google group to be notified of new MEME Suite releases and patches.",
+          "info": "Join this GOOGLE group to be notified of new MEME Suite releases and patches.",
           "url": "https://groups.google.com/forum/#!forum/meme-suite-releases",
           "absolute": true
-        }, {
-          "title": "Copyright Notice",
-          "info": "Read the copyright notice.",
-          "url": "doc/copyright.html"
         }, {
           "title": "Commercial Licensing [PDF]",
           "info": "Acquire a licence for commercial use.",
@@ -348,7 +342,7 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Help",
-      "info": "Ask support questions.",
+      "info": "Get help using the MEME Suite.",
       "topics": [
         /*
         {

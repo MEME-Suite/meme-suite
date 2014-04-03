@@ -27,7 +27,7 @@
       <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
       DNA sequences or paste in actual <a href="../doc/fasta-format.html"
       >FASTA formatted</a> DNA sequences to analyse motif spacings.</p>
-      <p>See the <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
+      <p>See the <a href="../doc/examples/sample-dna-Klf1.fa">sample sequences</a> 
       to get an idea of input that works well for SpaMo.</p>
       <p>It is highly recommended that you mask repeats in your DNA sequences
       by converting them to the letter 'N'.  This can be done using the 
@@ -48,25 +48,25 @@
     </div>
 
     <div class="pop_content" style="display:none" id="pop_secondaries">
-      <p>Input motifs that you might expect to find near the primary motif.</p>
+      <p>Input motifs to analyze for spacing relative to the primary motif.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_dumpseqs">
-      <p>Instruct SpaMo to write out an additional text file containing one line for
+      <p>SpaMo can create an additional text file containing one line for
       each significant primary-secondary motif spacing found in each input sequence. 
-      The text file contains fields that from left to right are:</p>
+      The text file contains fields that from left to right contain:</p>
       <ol>
-        <li>A portion of the sequence in lower case with the motif 
+        <li>A portion of the sequence in lower case, with the motif 
         matches in upper case.</li>
-        <li>The position of the secondary match within the sequence 
+        <li>The position (offset) of the secondary match within the sequence 
         portion.</li>
-        <li>The fragment of the sequence which matched the primary 
+        <li>The fragment of the sequence that matched the primary 
         motif.</li>
-        <li>The strand which matched the primary motif.</li>
-        <li>The fragment of the sequence which matched the secondary
+        <li>The strand of the primary motif match.</li>
+        <li>The fragment of the sequence that matched the secondary
         motif.</li>
-        <li>The strand which matched the secondary motif.</li>
+        <li>The strand of the secondary motif match.</li>
         <li>Secondary site is on the same (s) or opposite (o) strand
         to the primary site.</li>
         <li>Secondary site is upstream (u) or downstream (d) of the 
@@ -135,7 +135,7 @@
             <!--{advanced_options/}-->
             <div>
               <input type="checkbox" class="meme" name="dumpseqs" id="dumpseqs" value="1">
-              <label for="dumpseqs">Dump matches to file.</label>
+              <label for="dumpseqs">Print significant primary-secondary motif matches to a file.</label>
               <div class="help" data-topic="pop_dumpseqs"></div>
             </div>
           </div>

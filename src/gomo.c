@@ -1557,23 +1557,25 @@ void process_cmd_line(
 
   // Define the usage message.
   char usage[] =
-    "USAGE: gomo [options] <go-map file> <scoring file>+\n"
+    "USAGE: gomo [options] <GO-term database> <scoring file>+\n"
     "\n"
     "   Options:\n"
-    "     --o <output dir>\t\t"         "Name of the directory for output. Will not replacing an existing directory.\n"
+    "     --o <output dir>\t\t"         "Name of the directory for output. Will not replace an existing directory.\n"
     "     --oc <output dir>\t\t"        "Name of the directory for output. Will replace an existing directory. (default='gomo_out')\n"
     "     --dag <GO DAG>\t\t"           "Path to the optional Gene Ontology DAG to be used for highlighting the specific terms in the gomo xml output.\n"
     "     --images <images dir>\t"      "Path to the directory containing the motif images from meme or the meme2images tool.\n"
     "     --text\t\t\t"                 "FLAG Output in tab separated values format to standard out. Will not create a output directory or files.\n"
     "     --motif <id>\t\t"             "Limit results to specified motif. Option may be repeated with additional motifs. (default=all)\n"
     "     --shuffle_scores <n>\t"       "Generate empirical nulls by shuffling the sequence = score assignment. Repeat n times. (default=10)\n"
-    "     --score_E_thresh <double>\t"  "The E-value threshold above which all scored sequences obtain the same rank. (default=no threshold)\n"
+    "     --score_E_thresh <double>\t"  "The E-value threshold above that all scored sequences obtain the same rank. (default=no threshold)\n"
     "     --t <double>\t\t"             "The q-value threshold considered significant. (default = 0.05, t >= 1.0 shows all results)\n"
     "     --min_gene_count <n>\t"       "Only load go terms that are annotated with a minimum of n genes. (default = 1).\n"
     "     --gs\t\t\t"                   "FLAG Use gene scores rather than p-values for the calculations.\n"
     "     --nostatus\t\t\t"             "FLAG Prevent reporting of progress updates to stderr.\n"
     "     --verbosity [1|2|3|4]\t"      "1 = Quiet, 2 = Normal, 3 = High, 4 = Very High. (default 2)\n"
     "     --version\t\t\t"              "print the version and exit\n"
+    "\n"
+    "   See doc/gomo.html for information on the formats of <GO-term database> and <scoring file>.\n"
     "\n";
 
   // Parse the command line.

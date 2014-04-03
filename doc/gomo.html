@@ -63,6 +63,14 @@
         can take multiple scoring files where the true sequence identifiers have
         been mapped to their orthologs in the reference species for which the
         go-term database was supplied.</p>
+        <p>
+        Scoring files may easily be created using the <code>AMA</code> utility
+        that is part of the downloadable MEME Suite.  A typical command to
+        create a scoring file using <code>AMA</code> would be:
+        <pre>
+	ama -oc ama_out -pvalues &lt;motif_file&gt; &lt;fasta_sequence_file&gt; &lt;background_file&gt;
+        </pre>
+        </p>
       </div>
     </div>
       

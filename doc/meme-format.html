@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>MEME Motif - MEME Suite</title>
+    <title>MEME Motif Formats - MEME Suite</title>
     <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
@@ -53,41 +53,33 @@
       <h2>Motif-based sequence analysis tools</h2>
     </div>
 
-    <h2>MEME Motif</h2>
+    <h2>MEME Minimal Motif Format</h2>
 
     <h3>Description</h3>
     <div class="indent">
-      <p>This file format is a minimal version of that used by many programs
-      in the MEME Suite to store motifs.</p>
-
-      <p>A motif is a sequence pattern that occurs repeatedly in a group
-      of related protein or DNA sequences. The MEME motif is represented as
-      position-dependent letter-probability matrices which describe the
-      probability of each possible letter at each position in the pattern.</p>
-
-      <p>Individual MEME motifs do not contain gaps. Patterns with
+      <p> A motif is a sequence pattern that occurs repeatedly in a group
+      of related protein or DNA sequences. Motifs in the MEME Suite are represented as
+      position-dependent letter-probability matrices that describe the
+      probability of each possible letter at each position in the pattern.
+      Individual MEME motifs do not contain gaps. Patterns with
       variable-length gaps are split by MEME into two or more separate
       motifs.</p>
+      <p>The MEME minimal motif format is a simple text format for motifs that is accepted
+      by the programs in the MEME Suite.  The format is a <b>plain text</b> (ASCII) format
+      that can easily be created by hand using a text editor (e.g., emacs, vi, TextEdit)
+      or a word processor (e.g., MSWord, but make sure to export as plain text).  
+      However, before hand-crafting any motifs you might want to first check if there is a 
+      <a href="motif_conversion.html">conversion script</a> that 
+      can do the job for you.
 
-      <p style="margin-bottom:0">The MEME and DREME motif discovery tools
-      both output valid MEME motifs though they all use differing formats to
-      do so.</p>
+      <p>A text file in MEME minimal motif format can contain more than one motif, 
+      and also (optionally) specifies the motif alphabet, background frequencies of the letters 
+      in the alphabet, and strand information (for DNA motifs), as illustrated in the 
+      example files below.</p> 
       <ul>
-        <li>the <a href="examples/meme_example_output_files/meme.txt">original MEME text output</a>,</li>
-        <li>the <a href="examples/meme_example_output_files/meme.html">MEME HTML output</a>,</li>
-        <li>the <a href="examples/meme_example_output_files/meme.xml">MEME XML output</a>,</li>
-        <li>the <a href="examples/dreme_example_output_files/dreme.txt">DREME text output</a>,</a>
-        <li>the <a href="examples/dreme_example_output_files/dreme.html">DREME HTML output</a> and
-        <li>the <a href="examples/dreme_example_output_files/dreme.xml">DREME XML output</a>.</li>
-      </ul>
-      <p>However all of these formats are probably far more complex than you
-      want for any custom motifs, so below we describe a minimal form of the
-      MEME and DREME text format.</p>
-
-      <p>Before hand crafting any motifs you should first check if there are
-      any relevent <a href="motif_conversion.html">conversion scripts</a> that 
-      can do all the hard work for you.</p>
-      
+        <li><a href="examples/sample-dna-motif.meme-io">Example DNA minimal motif format file</a></li>
+        <li><a href="examples/sample-protein-motif.meme-io">Example PROTEIN minimal motif format file</a></li>
+      </ul> 
     </div>  
 
     <h3>Format Specification</h3>
@@ -153,7 +145,7 @@
       <h4 class="more_gap" id="min_bg">Background frequencies lines (recommended)</h4>
       <div class="indent compact">
         <p>The background frequencies tell the MEME Suite how prevalent each
-        letter of the motif alphabet was in the source sequences which were used
+        letter of the motif alphabet was in the source sequences that were used
         to create the motifs. If the background frequencies are not supplied then
         the MEME Suite will assume uniform background frequencies. The MEME Suite
         uses this background to automatically create the log-odds matrices for MAST.</p>
@@ -187,8 +179,8 @@
       <h4 class="more_gap" id="min_motif_name">Motif name line (required)</h4>
       <div class="indent compact">
         <p>The motif name line indicates the start of a new motif and designates
-        an identifier for it which much be unique to the file. It also allows for
-        an alternate name which does not have to be unique.</p>
+        an identifier for it that must be unique to the file. It also allows for
+        an alternate name that does not have to be unique.</p>
         <div class="meme_line">MOTIF <span class="meme_var">identifier</span> <span class="meme_var">alternate name</span></div>
         <p>For example:</p>
         <div class="meme_line">MOTIF MA0002.1 RUNX1</div>
@@ -260,28 +252,24 @@
       </div>
     </div>
 
-    <h3 id="conversion_scripts">See Also</h3>
-    <div class="indent">
-      <p>The MEME Suite also contains many scripts for
-      <a href="motif_conversion.html">converting other formats</a> into MEME
-      motifs. The formats that can be converted are listed below:</p>
+    <h2>Other MEME Motif Formats</h2>
+
+      <p style="margin-bottom:0">The motif discovery tools in the MEME Suite
+      output motifs in several more complex formats.  All of these formats
+      are also accepted by programs in the MEME Suite that take motifs as input.
+      The HTML formats are designed for viewing by humans, whereas
+      the text (.txt) and XML (.xml) formats are primarily designed to
+      make it easier for third-party applications to post-process the output
+      of MEME Suite tools.
+      </p>
       <ul>
-        <li><a href="beeml2meme.html">BEEML matrix file</a></li>
-        <li><a href="chen2meme.html">CHEN matrix file</a></li>
-        <li><a href="iupac2meme.html">IUPAC motifs (aka consensus sequences)</a></li>
-        <li><a href="jaspar2meme.html">JASPAR motif files</a></li>
-        <li><a href="meme2meme.html">Multiple MEME files</a></li>
-        <li><a href="nmica2meme.html">Nested MICA (Bio Tiffin/XMS) matrix file</a></li>
-        <li><a href="priority2meme.html">PRIORITY file</a></li>
-        <li><a href="rna2meme.html">RNA FASTA file</a></li>
-        <li><a href="scpd2meme.html">SCPD matrix file</a></li>
-        <li><a href="sites2meme.html">Sites files</a></li>
-        <li><a href="taipale2meme.html">Taipale file</a></li>
-        <li><a href="tamo2meme.html">TAMO file</a></li>
-        <li><a href="transfac2meme.html">TRANSFAC matrix file</a></li>
-        <li><a href="uniprobe2meme.html">UNIPROBE matrix file</a></li>
+        <li>the <a href="examples/meme_example_output_files/meme.txt">Example original MEME text output</a>,</li>
+        <li>the <a href="examples/meme_example_output_files/meme.html">Example MEME HTML output</a>,</li>
+        <li>the <a href="examples/meme_example_output_files/meme.xml">Example MEME XML output</a>,</li>
+        <li>the <a href="examples/dreme_example_output_files/dreme.txt">Example DREME text output</a>,</a>
+        <li>the <a href="examples/dreme_example_output_files/dreme.html">Example DREME HTML output</a> and
+        <li>the <a href="examples/dreme_example_output_files/dreme.xml">Example DREME XML output</a>.</li>
       </ul>
-    </div>
   </body>
 </html>
 

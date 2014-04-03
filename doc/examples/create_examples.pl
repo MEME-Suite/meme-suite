@@ -26,6 +26,7 @@ create_examples [options] [list of examples to generate]
     fimo
     glam2
     glam2scan
+    gomo
     mast
     mcast
     meme
@@ -40,12 +41,14 @@ create_examples [options] [list of examples to generate]
 =cut
 
 my @example_dirs = (
+  'ama_example_output_files',
   'ame_example_output_files',
   'centrimo_example_output_files',
   'dreme_example_output_files',
   'fimo_example_output_files',
   'glam2_example_output_files',
   'glam2scan_example_output_files',
+  'gomo_example_output_files',
   'mast_example_output_files',
   'mcast_example_output_files',
   'meme_example_output_files',
@@ -139,6 +142,36 @@ sub create_examples {
       "glam2scan_example_output_files",
       [{method => "wget", url => $data."At.glam2"}, "At.fa"],
       [\&test_html, "glam2scan.html", \&test_exists, "glam2scan.txt"]);
+  }
+  # gomo
+  if ($negate_list xor $listed_examples->{"gomo"}) {
+    # first need to create AMA example
+    print "Creating GOMo example\n";
+    print "Creating AMA example needed by GOMO example\n";
+    create_example(
+      ["ama", "-oc", "ama_example_output_files", "-pvalues", 
+        #"crp0.meme.html", 
+        "dpinteract.meme", 
+        "bacteria_escherichia_coli_k12_1000_199.na", 
+        "bacteria_escherichia_coli_k12_1000_199.na.bfile"
+      ],
+      "ama_example_output_files", 
+      [
+        #"../../tests/common/crp0.meme.html",
+        {method => "wget", url => $data."dpinteract.meme"},
+        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na"},
+        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.bfile"}
+      ],
+      [\&test_exists, "ama.xml", \&test_exists, "ama.txt"]);
+    create_example(
+      ["gomo", "-oc", "gomo_example_output_files", "-dag", "go.dag", 
+       "bacteria_escherichia_coli_k12_1000_199.na.csv", "ama.xml"],
+      "gomo_example_output_files", 
+      ["ama_example_output_files/ama.xml",
+        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.csv"},
+        {method => "wget", url => $data."go.dag"}
+      ],
+      [\&test_html, "gomo.html", \&test_exists, "gomo.xml"]);
   }
   # mast
   if ($negate_list xor $listed_examples->{"mast"}) {
