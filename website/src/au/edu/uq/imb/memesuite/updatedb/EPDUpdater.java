@@ -124,7 +124,7 @@ public class EPDUpdater extends SequenceUpdater {
     public void process() throws IOException, SQLException, InterruptedException {
       if (!unpackSequences(source)) return;
       processSequences(source);
-      recordSequences(source);
+      obsoleteOldEditions(recordSequences(source).listingId, source.guessAlphabet(), retain);
     }
   }
 

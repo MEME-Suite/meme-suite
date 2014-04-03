@@ -10,7 +10,7 @@ public final class SQL {
   /** max length allowed in short sequence category */
   private static final int SML = 1000;
   /** the version of the database schema */
-  public static final SemanticVersion SCHEMA_VERSION = new SemanticVersion(1, 0, 0);
+  public static final SemanticVersion SCHEMA_VERSION = new SemanticVersion(1, 1, 0);
   /** Set the database version */
   public static final String DECLARE_VERSION =
     "PRAGMA user_version = '" + SCHEMA_VERSION + "'";
@@ -71,6 +71,7 @@ public final class SQL {
     "  maxLen INTEGER NOT NULL,\n" +
     "  avgLen REAL NOT NULL,\n" +
     "  stdDLen REAL NOT NULL,\n" +
+    "  obsolete INTEGER DEFAULT 0,\n" +
     "  UNIQUE (listingId, alphabet, edition)\n" +
     ")";
 
@@ -134,6 +135,24 @@ public final class SQL {
     "  (listingId, rank, fileSeq, fileBg, description)\n" +
     "VALUES (?, ?, ?, ?, ?)";
 
+  // UPDATE things
+
+  public static final String MARK_OLD_LISTING_FILES_OBSOLETE =
+    "UPDATE tblSequenceFile SET obsolete = 1\n" +
+    "WHERE listingId = ? AND alphabet = ? AND id NOT IN (\n" +
+    "  SELECT id FROM tblSequenceFile\n" +
+    "  WHERE listingId = ? AND alphabet = ? ORDER BY edition DESC LIMIT ?\n" +
+    ")";
+
+  public static final String MARK_RETRIEVER_FILES_FLAGGED =
+    "UPDATE tblSequenceFile SET obsolete = 2 WHERE retriever = ? AND obsolete = 0";
+
+  public static final String MARK_RETRIEVER_LISTING_OK =
+    "UPDATE tblSequenceFile SET obsolete = 0 WHERE retriever = ? AND listingId = ? AND obsolete = 2";
+
+  public static final String MARK_FLAGGED_RETRIEVER_FILES_OBSOLETE =
+    "UPDATE tblSequenceFile SET obsolete = 1 WHERE retriever = ? AND obsolete = 2";
+
   // COUNT things
   public static final String COUNT_CATEGORIES =
     "SELECT COUNT(*) FROM tblCategory";
@@ -148,8 +167,13 @@ public final class SQL {
   /** Select all categories */
   public static final String SELECT_UNSORTED_CATEGORIES =
     "SELECT id, name FROM tblCategory";
-  public static final String SELECT_SORTED_CATEGORIES =
-    "SELECT id, name FROM tblCategory ORDER BY name ASC";
+  /* the sequence databases sort the categories by name and filter by obsolete */
+  public static final String SELECT_SEQUENCE_CATEGORIES =
+    "SELECT id, name FROM tblCategory ORDER BY name ASC WHERE id IN (\n" +
+     "  SELECT DISTINCT categoryId FROM tblListing WHERE id IN (\n" +
+     "    SELECT DISTINCT listingId FROM tblSequenceFile WHERE obsolete = 0\n" +
+     "  )\n" +
+     ")";
   public static final String SELECT_CATEGORY_BY_NAME =
      "SELECT id FROM tblCategory WHERE name = ?";
   /** Select listings of a sequence category */
@@ -170,7 +194,7 @@ public final class SQL {
     "    MAX(s.alphabet & 1) + MAX(s.alphabet & 2) + MAX(s.alphabet & 4) AS alphabets\n" +
     "FROM tblListing AS l\n" +
     "  INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
-    "WHERE l.categoryId = ? AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
+    "WHERE l.categoryId = ? AND s.obsolete = 0 AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
     "  GROUP BY l.id";
   public static final String SELECT_LISTING =
     "SELECT name, description\n" +
@@ -178,6 +202,7 @@ public final class SQL {
   public static final String SELECT_LISTING_BY_NAME =
     "SELECT id, name, description\n" +
     "FROM tblListing WHERE categoryId = ? AND name = ?";
+
   /** select motifs of a listing */
   public static final String SELECT_MOTIFS_OF_LISTING =
     "SELECT m.id, m.fileName, m.alphabet, m.motifCount, m.totalCols,\n" +
@@ -192,7 +217,7 @@ public final class SQL {
     "SELECT id, alphabet, edition, version, description, fileSeq, fileBg,\n" +
     "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
     "FROM tblSequenceFile\n" +
-    "WHERE listingId = ? AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
+    "WHERE listingId = ? AND obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
     "  ORDER BY edition DESC, alphabet ASC";
   /* used to return a sequence file result */
   public static final String SELECT_SEQUENCE_FILE_OF_LISTING =
@@ -216,6 +241,13 @@ public final class SQL {
     "  INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
     "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?";
 
+  /** So we can check that the listed files actually exist */
+ public static final String SELECT_ALL_SEQUENCE_FILES =
+     "SELECT id, fileSeq, fileBg FROM tblSequenceFile";
+  /** So we can check that the listed files actually exist */
+ public static final String SELECT_ALL_OBSOLETE_SEQUENCE_FILES =
+     "SELECT fileSeq, fileBg FROM tblSequenceFile WHERE obsolete != 0";
+
   public static final String SELECT_GOMO_PRIMARY_OF_LISTING =
     "SELECT l.name, l.description, g.promoterStart, g.promoterStop,\n" +
     "    g.fileGoMap, g.fileSeq, g.fileBg\n" +
@@ -227,6 +259,29 @@ public final class SQL {
     "SELECT description, fileSeq, fileBg\n" +
     "FROM tblGomoSecondary\n" +
     "WHERE listingId = ? ORDER BY rank ASC";
+
+  /* Delete a sequence file entry */
+  public static final String DELETE_SEQUENCE_FILE =
+    "DELETE FROM tblSequenceFile WHERE id = ?";
+
+
+  /* Delete a sequence file entry */
+  public static final String DELETE_OBSOLETE_SEQUENCE_FILES =
+    "DELETE FROM tblSequenceFile WHERE obsolete != 0";
+
+  /* Delete listings without any Sequences */
+  public static final String DELETE_LISTING_WITHOUT_SEQUENCE_FILE =
+    "DELETE FROM tblListing WHERE id NOT IN (\n" +
+    "  SELECT DISTINCT listingId\n" +
+    "  FROM tblSequenceFile\n" +
+    ")";
+
+  /* Delete categories without any listings */
+  public static final String DELETE_CATEGORY_WITHOUT_LISTING =
+    "DELETE FROM tblCategory WHERE id NOT IN (\n" +
+    "  SELECT DISTINCT categoryId\n" +
+    "  FROM tblListing\n" +
+    ")";
 
   /**
    * Converts a EnumSet into a integer bitmask suitable for storing in a database.

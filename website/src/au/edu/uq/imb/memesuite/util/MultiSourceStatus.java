@@ -66,6 +66,11 @@ public final class MultiSourceStatus extends TimerTask {
     for (StatusSource src : statusQueue) {
       src.done();
     }
+    //force a switch to status mode so we can display the final statuses
+    if (commandMode) {
+      System.out.println("\nStatus:");
+      commandMode = false;
+    }
   }
 
   /**
@@ -159,8 +164,15 @@ public final class MultiSourceStatus extends TimerTask {
             System.out.println(INPUT_CMD_TEXT);
         }
       } else {
-        commandMode = true;
-        System.out.println(INPUT_CMD_TEXT);
+        if (emptyQueueAndStop) {
+          // when shutting down we disallow any commands
+          System.out.println("\nCommands disabled for shutdown, please wait!\n\nStatus:");
+          updated = true;
+        } else {
+          // switch to command mode
+          commandMode = true;
+          System.out.println(INPUT_CMD_TEXT);
+        }
       }
     }
     if (commandMode) return;

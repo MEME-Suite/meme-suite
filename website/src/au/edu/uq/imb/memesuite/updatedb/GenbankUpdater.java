@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
  */
 public class GenbankUpdater extends SequenceUpdater {
   private String[] groups;
+  private int retain;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.genbank");
   private static final String HOST = "ftp.ncbi.nih.gov";
   private static final int GENBANK_RETRIEVER_ID = 3;
@@ -36,7 +37,8 @@ public class GenbankUpdater extends SequenceUpdater {
     super("GenBank Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, multiStatus);
 
     Properties conf = loadConf(GenbankUpdater.class, dbDir, "GenbankUpdater.properties");
-    this.groups = conf.getProperty("groups", "Bacteria Fungi").trim().split("\\s+");
+    groups = conf.getProperty("groups", "Bacteria Fungi").trim().split("\\s+");
+    retain = getConfInt(conf, "retain", 1, null, 1);
   }
 
   protected int queryReleaseNumber(FTPClient ftp) throws IOException {
@@ -186,7 +188,7 @@ public class GenbankUpdater extends SequenceUpdater {
     public void process() throws IOException, SQLException, InterruptedException {
       if (!unpackSequences(source)) return;
       processSequences(source);
-      recordSequences(source);
+      obsoleteOldEditions(recordSequences(source).listingId, source.guessAlphabet(), retain);
     }
   }
 

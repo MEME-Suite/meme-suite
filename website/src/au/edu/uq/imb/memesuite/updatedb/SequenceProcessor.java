@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.db.SQL;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import au.edu.uq.imb.memesuite.util.Progress;
 import org.sqlite.SQLiteDataSource;
@@ -63,10 +64,12 @@ public abstract class SequenceProcessor implements Callable<Void> {
     UNKNOWN
   }
 
-  public class FastaGetMarkovProgressMonitor extends Thread {
+  public static class FastaGetMarkovProgressMonitor extends Thread {
+    private Progress progress;
     private InputStream stderr;
 
-    public FastaGetMarkovProgressMonitor(InputStream stderr) {
+    public FastaGetMarkovProgressMonitor(InputStream stderr, Progress progress) {
+      this.progress = progress;
       this.stderr = stderr;
     }
 
@@ -76,10 +79,10 @@ public abstract class SequenceProcessor implements Callable<Void> {
         in = new BufferedReader(new InputStreamReader(stderr));
         String line;
         while ((line = in.readLine()) != null) {
-          try {
-            progress.setTaskPartDone(Long.parseLong(line));
-          } catch (NumberFormatException e) {
-            // ignore
+          if (progress != null) {
+            try {
+              progress.setTaskPartDone(Long.parseLong(line));
+            } catch (NumberFormatException e) {/* ignore */}
           }
         }
         in.close();
@@ -97,23 +100,29 @@ public abstract class SequenceProcessor implements Callable<Void> {
     }
 
   }
+  
+  public static class FastaGetMarkovSummary {
+    public final long count;
+    public final long minLen;
+    public final long maxLen;
+    public final long totalLen;
+    public final double avgLen;
+    public FastaGetMarkovSummary(long count, long minLen, long maxLen, long totalLen, double avgLen) {
+      this.count = count;
+      this.minLen = minLen;
+      this.maxLen = maxLen;
+      this.totalLen = totalLen;
+      this.avgLen = avgLen;
+    }
+  }
 
-  public class FastaGetMarkovSummaryMonitor extends Thread {
+  public static class FastaGetMarkovSummaryMonitor extends Thread {
     private InputStream stdout;
 
-    private long seqCount = 0l;
-    private long seqMinLen = 0l;
-    private long seqMaxLen = 0l;
-    private long seqTotalLen = 0l;
-    private double seqAvgLen = 0.0;
-    private double seqStdDLen = 0.0;
-    private volatile boolean foundSummary;
+    private FastaGetMarkovSummary summary = null;
 
     public FastaGetMarkovSummaryMonitor(InputStream stdout) {
       this.stdout = stdout;
-      seqCount = 0l; seqMinLen = 0l; seqMaxLen = 0l; seqTotalLen = 0l;
-      seqAvgLen = 0.0; seqStdDLen = 0.0;
-      foundSummary = false;
     }
 
     public void run() {
@@ -125,13 +134,15 @@ public abstract class SequenceProcessor implements Callable<Void> {
           Matcher m = statsPattern.matcher(line);
           if (m.matches()) {
             try {
-              seqCount = Long.parseLong(m.group(1), 10);
-              seqMinLen = Long.parseLong(m.group(2), 10);
-              seqMaxLen = Long.parseLong(m.group(3), 10);
-              seqAvgLen = Double.parseDouble(m.group(4));
-              seqStdDLen = 0.0;//TODO need to modifiy fasta-get-markov to calculate standard deviation
-              seqTotalLen = Long.parseLong(m.group(5), 10);
-              foundSummary = true;
+              synchronized (this) {
+                summary = new FastaGetMarkovSummary(
+                    Long.parseLong(m.group(1), 10), // sequence count
+                    Long.parseLong(m.group(2), 10), // shortest sequence length
+                    Long.parseLong(m.group(3), 10), // longest sequence length
+                    Long.parseLong(m.group(5), 10), // total summed lengths
+                    Double.parseDouble(m.group(4))  // average sequence length
+                );
+              }
             } catch (NumberFormatException e) {
               // ignore
             }
@@ -152,14 +163,24 @@ public abstract class SequenceProcessor implements Callable<Void> {
       }
     }
 
-    public boolean summaryFound() {
-      return foundSummary;
+    public synchronized boolean summaryFound() {
+      return summary != null;
     }
 
-    public void storeSummary(Source genome) {
-      genome.setStats(seqCount, seqMinLen, seqMaxLen, seqAvgLen, seqStdDLen, seqTotalLen);
+    public synchronized FastaGetMarkovSummary getSummary() {
+      return summary;
     }
+  }
 
+  public static class SequenceKeys {
+    public final long categoryId;
+    public final long listingId;
+    public final long fileId;
+    public SequenceKeys(long categoryId, long listingId, long fileId) {
+      this.categoryId = categoryId;
+      this.listingId = listingId;
+      this.fileId = fileId;
+    }
   }
 
   private boolean isNameZip(File file) {
@@ -440,35 +461,28 @@ public abstract class SequenceProcessor implements Callable<Void> {
     genome.setSequenceFile(sequenceFile);
     return true;
   }
-
-  protected void processSequences(Source genome) throws IOException, InterruptedException {
-    logger.log(Level.INFO, "Calculating background and statistics of the " +
-        "sequences in the file \"" + genome.getSequenceFile() + "\"");
-    progress.setTask("Calculating background and statistics for " + genome, 0, genome.getSequenceFile().length());
-    String prog = new File(binDir, "fasta-get-markov").getPath();
-    String seqs = genome.getSequenceFile().getName();
-    String bg = seqs + ".bfile";
-    File bgFile = new File(dbDir, bg);
+  
+  public static FastaGetMarkovSummary generateBackground(File binDir, File sequence, File background, Progress progress) throws IOException, InterruptedException {
+    String exe = new File(binDir, "fasta-get-markov").getPath();
     ProcessBuilder builder;
-    builder = new ProcessBuilder(prog, "-machine", "-m", "1", seqs, bg);
-    builder.directory(dbDir);
-    Process process = builder.start();
+    builder = new ProcessBuilder(exe, "-machine", "-m", "1", sequence.getPath(), background.getPath());
+    Process fastaGetMarkov = builder.start();
     // we don't want to send anything to the process
-    process.getOutputStream().close();
-    // read the progress messages
-    new FastaGetMarkovProgressMonitor(process.getErrorStream()).start();
-    // read the summary message
-    FastaGetMarkovSummaryMonitor summaryMonitor = new FastaGetMarkovSummaryMonitor(process.getInputStream());
+    fastaGetMarkov.getOutputStream().close();
+    // read the progress messages from stderr
+    new FastaGetMarkovProgressMonitor(fastaGetMarkov.getErrorStream(), progress).start();
+    // read the summary message from stdout
+    FastaGetMarkovSummaryMonitor summaryMonitor = new FastaGetMarkovSummaryMonitor(fastaGetMarkov.getInputStream());
     summaryMonitor.start();
     // wait for process to exit
     try {
-      process.waitFor();
+      fastaGetMarkov.waitFor();
     } catch (InterruptedException e) {
       // exit ASAP
-      process.destroy();
+      fastaGetMarkov.destroy();
       while (true) {
         try {
-          process.waitFor();
+          fastaGetMarkov.waitFor();
           break;
         } catch (InterruptedException e2) {
           // ignore
@@ -476,19 +490,33 @@ public abstract class SequenceProcessor implements Callable<Void> {
       }
       throw e;
     }
-    if (process.exitValue() != 0) {
-      throw new IOException("Command (" +
-          builder.toString() + ") failed with exit status " + process.exitValue() );
+    if (fastaGetMarkov.exitValue() != 0) {
+      throw new IOException("Command (" + builder.toString() + 
+          ") failed with exit status " + fastaGetMarkov.exitValue() );
     }
     summaryMonitor.join();
     if (!summaryMonitor.summaryFound()) {
-      throw new IOException("Expected " + prog + " to print summary statistics but none was found!");
+      throw new IOException("Expected " + exe +
+          " to print summary statistics but none was found!");
     }
-    genome.setBgFile(bgFile);
-    summaryMonitor.storeSummary(genome);
+    return summaryMonitor.getSummary();
   }
 
-  protected void recordSequences(Source genome) throws SQLException {
+  protected void processSequences(Source genome) throws IOException, InterruptedException {
+    logger.log(Level.INFO, "Calculating background and statistics of the " +
+        "sequences in the file \"" + genome.getSequenceFile() + "\"");
+    progress.setTask("Calculating background and statistics for " + genome, 0, genome.getSequenceFile().length());
+    String seqs = genome.getSequenceFile().getName();
+    String bg = seqs + ".bfile";
+    File bgFile = new File(dbDir, bg);
+    FastaGetMarkovSummary summary = generateBackground(binDir, genome.getSequenceFile(), bgFile, progress);
+    genome.setBgFile(bgFile);
+    genome.setStats(summary.count, summary.minLen, summary.maxLen, summary.avgLen, 0.0, summary.totalLen);
+  }
+
+  protected SequenceKeys recordSequences(Source genome) throws SQLException {
+    Long categoryId = null, listingId = null;
+    long fileId;
     logger.log(Level.INFO, "Creating database record for " + genome);
     progress.setTask("Creating database record for " + genome, 0, -1);
     Connection connection = null;
@@ -496,7 +524,6 @@ public abstract class SequenceProcessor implements Callable<Void> {
     try {
       PreparedStatement ps;
       ResultSet rs;
-      Long categoryId = null, listingId = null;
       connection = dataSource.getConnection();
       connection.setAutoCommit(false);
       // get or create the category
@@ -557,12 +584,16 @@ public abstract class SequenceProcessor implements Callable<Void> {
       ps.setDouble(13, genome.getAverageLength());
       ps.setDouble(14, genome.getStandardDeviationLength());
       ps.executeUpdate();
+      rs = ps.getGeneratedKeys();
+      if (!rs.next()) throw new SQLException("Failed to get generated keys");
+      fileId = rs.getLong(1);
+      rs.close();
       ps.close();
       connection.commit();
       connection.close();
       connection = null;
     } catch (SQLException e) {
-      logger.throwing("UCSCGenomeUpdater", "create_db_record", e);
+      logger.throwing("SequenceProcessor", "recordSequences", e);
       throw e;
     } finally {
       if (connection != null) {
@@ -570,6 +601,34 @@ public abstract class SequenceProcessor implements Callable<Void> {
         try { connection.close(); } catch (SQLException e) { /* ignore */ }
       }
       dbLock.writeLock().unlock();
+    }
+    return new SequenceKeys(categoryId, listingId, fileId);
+  }
+
+  public void obsoleteOldEditions(long listingId, Alphabet alphabet, int keep) throws SQLException {
+    Connection conn = null;
+    try {
+      conn = dataSource.getConnection();
+      conn.setAutoCommit(false);
+      PreparedStatement ps = conn.prepareStatement(SQL.MARK_OLD_LISTING_FILES_OBSOLETE);
+      ps.setLong(1, listingId);
+      ps.setInt(2, alphabet.toInt());
+      ps.setLong(3, listingId);
+      ps.setInt(4, alphabet.toInt());
+      ps.setInt(5, keep);
+      ps.executeUpdate();
+      ps.close();
+      conn.commit();
+      conn.close();
+      conn = null;
+    } catch (SQLException e) {
+      logger.throwing("SequenceProcessor", "obsoleteOldEditions", e);
+      throw e;
+    } finally {
+      if (conn != null) {
+        try { conn.rollback(); } catch (SQLException e) { /* ignore */ }
+        try { conn.close(); } catch (SQLException e) { /* ignore */ }
+      }
     }
   }
 
