@@ -102,7 +102,7 @@ public class EnsemblUpdater extends SequenceUpdater {
       Iterator<EnsemblGenome> iterator = genomes.iterator();
       while (iterator.hasNext()) {
         EnsemblGenome genome = iterator.next();
-        if (sourceExists(genome)) {
+        if (sourceExists(genome, true)) {
           iterator.remove();
           logger.log(Level.INFO, "Already have " + genome);
         }

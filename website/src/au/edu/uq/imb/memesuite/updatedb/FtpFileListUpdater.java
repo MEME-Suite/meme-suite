@@ -65,7 +65,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
           timestamp.getTimeInMillis();
           CsvSource ftpSrc = new CsvSource(entry, alphabet,
               host, path, name, sourceFile.getSize(), sourceFile.getTimestamp());
-          if (!sourceExists(ftpSrc)) {
+          if (!sourceExists(ftpSrc, true)) {
             if (!downloadFtpSource(ftp, ftpSrc, true)) return;
             enqueueSequences(new CsvSequenceProcessor(ftpSrc));
           }
@@ -95,6 +95,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
     ResultSet rs;
     SeqSourceReader reader = null;
     CsvEntry entry;
+    dbLock.writeLock().lock();
     try {
       conn = dataSource.getConnection();
       conn.setAutoCommit(false);
@@ -172,6 +173,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
           conn.close();
         } catch (SQLException e) {/* ignore */}
       }
+      dbLock.writeLock().unlock();
     }
   }
 

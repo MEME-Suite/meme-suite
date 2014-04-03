@@ -59,7 +59,7 @@ public class EPDUpdater extends SequenceUpdater {
       for (int i = 0; i < retain && i < files.length; i++) {
         progress.setTask("Processing files", i, files.length);
         EpdSource ftpSrc = new EpdSource(HOST, DIR, files[i]);
-        if (!sourceExists(ftpSrc)) {
+        if (!sourceExists(ftpSrc, true)) {
           logger.log(Level.INFO, "Downloading: " + ftpSrc.getRemoteUrl());
           if (!downloadFtpSource(ftp, ftpSrc, true)) return null;
           enqueueSequences(new EpdSequenceProcessor(ftpSrc));

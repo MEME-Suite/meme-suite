@@ -132,7 +132,7 @@ public class RsatUpdater extends SequenceUpdater {
       Iterator<RsatSource> iterator = genomes.iterator();
       while (iterator.hasNext()) {
         RsatSource genome = iterator.next();
-        if (sourceExists(genome, false, updateDelayMillis)) {
+        if (sourceExists(genome, true, false, updateDelayMillis)) {
           iterator.remove();
           logger.log(Level.INFO, "Already updated " + genome + " within " + ageMin + " day(s) ago.");
         }

@@ -153,6 +153,9 @@ public final class SQL {
   public static final String MARK_FLAGGED_RETRIEVER_FILES_OBSOLETE =
     "UPDATE tblSequenceFile SET obsolete = 1 WHERE retriever = ? AND obsolete = 2";
 
+  public static final String MARK_SEQUENCE_FILE =
+    "UPDATE tblSeqenceFile SET obsolete = ? WHERE id = ?";
+
   // COUNT things
   public static final String COUNT_CATEGORIES =
     "SELECT COUNT(*) FROM tblCategory";
@@ -228,18 +231,19 @@ public final class SQL {
 
   /* Only used for an existence check currently */
   public static final String SELECT_SEQUENCE_FILE_BY_INFO =
-    "SELECT c.id, l.id, s.id\n" +
+    "SELECT c.id, l.id, s.id, s.obsolete\n" +
     "FROM tblSequenceFile as s\n" +
     "  INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
     "  INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
     "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
   /* Used when we only want the latest  */
-  public static final String SELECT_SEQUENCE_FILES_BY_INFO_NEWER =
-    "SELECT c.id, l.id, s.id\n" +
+  public static final String SELECT_SEQUENCE_FILE_BY_INFO_NEWER =
+    "SELECT c.id, l.id, s.id, s.obsolete\n" +
     "FROM tblSequenceFile as s\n" +
     "  INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
     "  INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
-    "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?";
+    "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?\n" +
+    "ORDER BY s.edition DESC LIMIT 1";
 
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_SEQUENCE_FILES =
