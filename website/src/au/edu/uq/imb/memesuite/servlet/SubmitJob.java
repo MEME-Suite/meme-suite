@@ -34,6 +34,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   private String programName;
   private HTMLTemplate tmplWhine;
   private HTMLTemplate tmplVerify;
+  private HTMLTemplate tmplEmail;
   private AppServicePortType appServicePort;
   protected MemeSuiteProperties msp;
   protected HTMLTemplateCache cache;
@@ -42,6 +43,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   public abstract class JobData implements JsonWr.JsonValue {
     public abstract String email();
     public abstract String description();
+    public abstract String emailTemplate();
     public abstract List<DataSource> files();
     public abstract String cmd();
     public abstract void cleanUp();
@@ -99,6 +101,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     this.tmplWhine = cache.loadAndCache("/WEB-INF/templates/whine.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/verify.tmpl");
+    this.tmplEmail = cache.loadAndCache("/WEB-INF/templates/email.tmpl");
     appServicePort = WebUtils.getOpal(msp, serviceName);
   }
 
@@ -106,6 +109,10 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       HttpServletResponse response) throws IOException;
   protected abstract E checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws  IOException, ServletException;
+  public abstract String title();
+  public abstract String subtitle();
+  public abstract String logoPath();
+  public abstract String logoAltText();
 
   private static class MessageLayoutReader implements JsonHandler {
     enum State {
@@ -289,7 +296,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       if (sequence.getMinLength() == sequence.getMaxLength()) {
         value.append("all ");
         value.append(sequence.getMinLength());
-        value.append(" in length,");
+        value.append(" in length");
       } else {
         value.append("between ");
         value.append(sequence.getMinLength());
@@ -297,7 +304,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         value.append(sequence.getMaxLength());
         value.append(" in length (average length ");
         value.append(String.format("%.1f", sequence.getAverageLength()));
-        value.append("),");
+        value.append(")");
       }
     } else {
       value.append(" sequence, with a length of ");
@@ -351,7 +358,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       if (motif.getMinCols() == motif.getMaxCols()) {
         value.append("all ");
         value.append(motif.getMinCols());
-        value.append(" in length,");
+        value.append(" in length");
       } else {
         value.append("between ");
         value.append(motif.getMinCols());
@@ -359,7 +366,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         value.append(motif.getMaxCols());
         value.append(" in length (average length ");
         value.append(String.format("%.1f", motif.getAverageCols()));
-        value.append("),");
+        value.append(")");
       }
     } else {
       value.append(" sequence, with a length of ");
@@ -387,8 +394,17 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     return value.toString();
   }
 
-  protected HTMLSub makeVerificationEmail(HTMLTemplate template, String tableJson,
-      E data, Date submitted, Date expires) throws ServletException {
+  protected HTMLSub makeVerificationEmail(HTMLTemplate template, E data,
+      String jobID, Date submitted, Date expires) throws ServletException {
+    HTMLSub email = template.toSub();
+    email.set("id", jobID);
+    email.set("service", this.serviceName);
+    email.set("site_url", this.msp.getSiteURL());
+    email.set("logo", this.logoPath());
+    email.set("alt", this.logoAltText());
+    email.set("title", this.title());
+    email.set("subtitle", this.subtitle());
+
     // create a list of table rows
     List<HTMLSub> detailRows = new ArrayList<HTMLSub>();
     // get the details row template
@@ -411,7 +427,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     MessageLayoutReader handler = new MessageLayoutReader();
     parser.setHandler(handler);
     parser.begin("verify");
-    parser.process(CharBuffer.wrap(tableJson));
+    parser.process(CharBuffer.wrap(data.emailTemplate()));
     if (parser.hasError()) throw new IllegalArgumentException("JSON table contains error");
     if (!parser.isComplete()) throw new IllegalArgumentException("JSON table is not complete");
     List<Map<String,Object>> items = handler.getItems();
@@ -508,8 +524,17 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
             String text = (String) item.get("high");
             value = text.replace("!!HIGH!!", high.toString());
           }
+        } else if (type.equals("flag")) {
+          Boolean val = (Boolean) data.getClass().getDeclaredField((String) item.get("key")).get(data);
+          if (val) {
+            if (!item.containsKey("on")) continue;
+            value = (String)item.get("on");
+          } else {
+            if (!item.containsKey("off")) continue;
+            value = (String)item.get("off");
+          }
         } else {
-          throw new ServletException("Unknown item type!");
+          throw new ServletException("Unknown item type: " + type);
         }
         HTMLSub row = rowTemplate.toSub().set("name", name).set("value", value).
             set("class", (rowEven ? "even" : "odd"));
@@ -523,7 +548,8 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     } catch (ClassCastException e) {
       throw new ServletException(e);
     }
-    return template.toSub().set("details", detailRows);
+    email.set("details", detailRows);
+    return email;
   }
 
   protected void submitOpalJob(E data, HttpServletResponse response)
@@ -586,6 +612,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     verify.set("data", json.toString());
     verify.output(response.getWriter());
     //TODO send verification email!
+    HTMLSub verifyMessage = makeVerificationEmail(this.tmplEmail, data,
+        subOut.getJobID(), now, expiry);
+    WebUtils.sendmail(msp, data.email(), msp.getSiteContact(), "Job verification", verifyMessage.toString());
   }
 
   @Override

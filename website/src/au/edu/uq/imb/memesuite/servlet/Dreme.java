@@ -56,7 +56,12 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   
     @Override
     public String description() {
-      return description;  // generated code
+      return description;
+    }
+
+    @Override
+    public String emailTemplate() {
+      return tmplVerify.getSubtemplate("message").toString();
     }
   
     @Override
@@ -102,6 +107,26 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     advancedOptions = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
     footer = new ComponentFooter(cache, msp);
+  }
+
+  @Override
+  public String title() {
+    return tmplVerify.getSubtemplate("title").toString();
+  }
+
+  @Override
+  public String subtitle() {
+    return tmplVerify.getSubtemplate("subtitle").toString();
+  }
+
+  @Override
+  public String logoPath() {
+    return tmplVerify.getSubtemplate("logo").toString();
+  }
+
+  @Override
+  public String logoAltText() {
+    return tmplVerify.getSubtemplate("alt").toString();
   }
 
   @Override

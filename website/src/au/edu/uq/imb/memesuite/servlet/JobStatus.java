@@ -162,7 +162,7 @@ public class JobStatus extends HttpServlet {
       page.getSub("program_header").
           set("title", serviceInfo.getSubtemplate("title")).
           set("subtitle", serviceInfo.getSubtemplate("subtitle")).
-          set("logo", serviceInfo.getSubtemplate("logo")).
+          set("logo", "../" + serviceInfo.getSubtemplate("logo")).
           set("alt", serviceInfo.getSubtemplate("alt"));
       page.set("service", serviceName);
 

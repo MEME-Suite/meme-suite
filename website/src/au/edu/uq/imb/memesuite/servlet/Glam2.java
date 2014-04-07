@@ -67,49 +67,54 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
       out.endObject();
     }
 
-      @Override
-      public String email() {
-        return email;
-      }
+    @Override
+    public String email() {
+      return email;
+    }
+
+    @Override
+    public String description() {
+      return description;
+    }
+
+    @Override
+    public String emailTemplate() {
+      return tmplVerify.getSubtemplate("message").toString();
+    }
     
-      @Override
-      public String description() {
-        return description;
+    @Override
+    public String cmd() {
+      StringBuilder args = new StringBuilder();
+      addArgs(args, "-alpha", argAlpha(seq.guessAlphabet()),
+          "-min_seqs", minAlignedSeqs,
+          "-min_cols", minAlignedCols,
+          "-max_cols", maxAlignedCols,
+          "-initial_cols", initialAlignedCols,
+          "-runs", replicates,
+          "-run_no_impr", iterations,
+          "-del_pseudo", deletePseudo,
+          "-no_del_pseudo", noDeletePseudo,
+          "-ins_pseudo", insertPseudo,
+          "-no_ins_pseudo", noInsertPseudo);
+      if (!norc && seq.guessAlphabet() != Alphabet.PROTEIN) {
+        addArgs(args, "-rev_comp");
       }
-    
-      @Override
-      public String cmd() {
-        StringBuilder args = new StringBuilder();
-        addArgs(args, "-alpha", argAlpha(seq.guessAlphabet()),
-            "-min_seqs", minAlignedSeqs,
-            "-min_cols", minAlignedCols,
-            "-max_cols", maxAlignedCols,
-            "-initial_cols", initialAlignedCols,
-            "-runs", replicates,
-            "-run_no_impr", iterations,
-            "-del_pseudo", deletePseudo,
-            "-no_del_pseudo", noDeletePseudo,
-            "-ins_pseudo", insertPseudo,
-            "-no_ins_pseudo", noInsertPseudo);
-        if (!norc && seq.guessAlphabet() != Alphabet.PROTEIN) {
-          addArgs(args, "-rev_comp");
-        }
-        if (embed) addArgs(args, "-embed");
-        addArgs(args, seq.getName());
-        return args.toString();
-      }
-    
-      @Override
-      public List<DataSource> files() {
-        List<DataSource> sources = new ArrayList<DataSource>();
-        if (seq != null) sources.add(seq);
-        return sources;
-      }
-    
-      @Override
-      public void cleanUp() {
-        if (seq != null) seq.getFile().delete();
-      }
+      if (embed) addArgs(args, "-embed");
+      addArgs(args, seq.getName());
+      return args.toString();
+    }
+
+    @Override
+    public List<DataSource> files() {
+      List<DataSource> sources = new ArrayList<DataSource>();
+      if (seq != null) sources.add(seq);
+      return sources;
+    }
+
+    @Override
+    public void cleanUp() {
+      if (seq != null) seq.getFile().delete();
+    }
   }
 
   public Glam2() {
@@ -128,6 +133,26 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     advancedOptions = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
     footer = new ComponentFooter(cache, msp);
+  }
+
+  @Override
+  public String title() {
+    return tmplVerify.getSubtemplate("title").toString();
+  }
+
+  @Override
+  public String subtitle() {
+    return tmplVerify.getSubtemplate("subtitle").toString();
+  }
+
+  @Override
+  public String logoPath() {
+    return tmplVerify.getSubtemplate("logo").toString();
+  }
+
+  @Override
+  public String logoAltText() {
+    return tmplVerify.getSubtemplate("alt").toString();
   }
 
   @Override

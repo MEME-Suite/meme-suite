@@ -13,6 +13,7 @@ import java.util.prefs.BackingStoreException;
  */
 public class MemeSuiteProperties {
   private String version;
+  private String websiteUrl;
   private String servicesBase;
   private String serverDN;
   private boolean httpsInUse;
@@ -21,6 +22,7 @@ public class MemeSuiteProperties {
   private File binDir;
   private File etcDir;
   private File dbDir;
+  private String sendmail;
   
   public MemeSuiteProperties() throws BackingStoreException {
     // load the properties file
@@ -45,6 +47,13 @@ public class MemeSuiteProperties {
         "required. It should be listed in the file \"MemeSuite.properties\" " +
         "for the entry \"version\".");
     }
+    // get the site URL property
+    if ((websiteUrl = config.getProperty("site.url")) == null) {
+      throw new BackingStoreException("The MEME Suite website URL is " +
+        "required. It should be listed in the file \"MemeSuite.properties\" " +
+        "for the entry \"site.url\".");
+    }
+
     // get the contact property
     this.siteContact = config.getProperty("site.contact");
     // get the developer contact property
@@ -98,10 +107,15 @@ public class MemeSuiteProperties {
         "should be listed in the file \"MemeSuite.properties\" for the " +
         "entry \"serverDN\".");
     }
+    this.sendmail = config.getProperty("sendmail");
   }
 
   public String getVersion() {
     return version;
+  }
+
+  public String getSiteURL() {
+    return websiteUrl + (!websiteUrl.endsWith("/") ? "/" : "");
   }
 
   public String getSiteContact() {
@@ -153,5 +167,9 @@ public class MemeSuiteProperties {
     } catch (MalformedURLException e) {
       throw new RuntimeException(e);
     }
+  }
+
+  public String getSendmail() {
+    return sendmail;
   }
 }
