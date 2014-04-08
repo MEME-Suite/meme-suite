@@ -1,9 +1,13 @@
 package au.edu.uq.imb.memesuite.data;
 
+import au.edu.uq.imb.memesuite.util.JsonWr;
+
+import java.io.IOException;
+
 /**
  * Stores the results of a background selection
  */
-public class Background {
+public class Background implements JsonWr.JsonValue {
   public enum Source {
     ORDER_0(0),
     ORDER_1(1),
@@ -44,5 +48,14 @@ public class Background {
     if (this.source != Source.FILE) throw new IllegalStateException(
         "Can't get the file of a background that does not have one!");
     return this.bfile;
+  }
+
+  @Override
+  public void outputJson(JsonWr out) throws IOException {
+    out.startObject();
+    out.property("source", source.name());
+    if (source.isGeneratedModel()) out.property("order", source.getGeneratedOrder());
+    if (source == Source.FILE) out.property("file", bfile);
+    out.endObject();
   }
 }

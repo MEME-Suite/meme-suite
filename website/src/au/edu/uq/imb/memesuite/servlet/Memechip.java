@@ -72,11 +72,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       out.property("motifs", motifs);
       out.property("norc", norc);
       out.property("norand", norand);
-      if (background.getSource() == Background.Source.FILE) {
-        out.property("background", background.getBfile());
-      } else {
-        out.property("backgroundOrder", background.getSource().getGeneratedOrder());
-      }
+      out.property("background", background);
       out.property("memeOptMode", memeOptMode);
       out.property("memeOptNMotifs", memeOptNMotifs);
       out.property("memeOptMinW", memeOptMinW);

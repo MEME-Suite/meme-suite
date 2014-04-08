@@ -1,7 +1,5 @@
 package au.edu.uq.imb.memesuite.db;
 
-import au.edu.uq.imb.memesuite.util.SemanticVersion;
-
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -10,10 +8,10 @@ public final class SQL {
   /** max length allowed in short sequence category */
   private static final int SML = 1000;
   /** the version of the database schema */
-  public static final SemanticVersion SCHEMA_VERSION = new SemanticVersion(1, 1, 0);
+  public static final int SCHEMA_VERSION = 2;
   /** Set the database version */
   public static final String DECLARE_VERSION =
-    "PRAGMA user_version = '" + SCHEMA_VERSION + "'";
+    "PRAGMA user_version = " + SCHEMA_VERSION;
   /** Get the database schema version */
   public static final String QUERY_VERSION =
     "PRAGMA user_version";
@@ -172,11 +170,11 @@ public final class SQL {
     "SELECT id, name FROM tblCategory";
   /* the sequence databases sort the categories by name and filter by obsolete */
   public static final String SELECT_SEQUENCE_CATEGORIES =
-    "SELECT id, name FROM tblCategory ORDER BY name ASC WHERE id IN (\n" +
+    "SELECT id, name FROM tblCategory WHERE id IN (\n" +
      "  SELECT DISTINCT categoryId FROM tblListing WHERE id IN (\n" +
      "    SELECT DISTINCT listingId FROM tblSequenceFile WHERE obsolete = 0\n" +
      "  )\n" +
-     ")";
+     ") ORDER BY name ASC";
   public static final String SELECT_CATEGORY_BY_NAME =
      "SELECT id FROM tblCategory WHERE name = ?";
   /** Select listings of a sequence category */

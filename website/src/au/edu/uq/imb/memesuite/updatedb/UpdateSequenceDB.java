@@ -4,7 +4,6 @@ import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import au.edu.uq.imb.memesuite.util.Progress;
-import au.edu.uq.imb.memesuite.util.SemanticVersion;
 import com.martiansoftware.jsap.*;
 import com.martiansoftware.jsap.stringparsers.FileStringParser;
 import org.sqlite.SQLiteConfig;
@@ -149,23 +148,19 @@ public class UpdateSequenceDB {
   /**
    * Reads the version of the database schema.
    * @param connection a connection to a SQLite database (uses SQLite specific query).
-   * @return the version or null if it is missing/invalid format.
-   * @throws SQLException
+   * @return the version or 0 if it is missing.
+   * @throws SQLException if an error occurs.
    */
-  private static SemanticVersion queryDbVersion(Connection connection) throws SQLException {
-    String version = "";
+  private static int queryDbVersion(Connection connection) throws SQLException {
+    int version = 0;
     Statement statement = connection.createStatement();
     ResultSet resultSet = statement.executeQuery(QUERY_VERSION);
     if (resultSet.next()) {
-      version = resultSet.getString(1);
+      version = resultSet.getInt(1);
     }
     resultSet.close();
     statement.close();
-    try {
-      return SemanticVersion.parse(version);
-    } catch (IllegalArgumentException e) {
-      return null;
-    }
+    return version;
   }
 
   private static void upgradeDb_1_0_0_to_1_1_0(SQLiteDataSource ds) throws SQLException {
@@ -225,18 +220,18 @@ public class UpdateSequenceDB {
     Connection connection = null;
     try {
       connection = ds.getConnection();
-      SemanticVersion version = queryDbVersion(connection);
-      if (version == null) {
-        logger.log(Level.SEVERE, "The database schema version is missing or invalid.");
+      int version = queryDbVersion(connection);
+      if (version == 0) {
+        logger.log(Level.SEVERE, "The database schema version is missing.");
         ok = false;
-      } else if (version.compareTo(SCHEMA_VERSION) < 0) {
-        if (version.equals(new SemanticVersion(1,0,0))) {
+      } else if (version < SCHEMA_VERSION) {
+        if (version == 1) {
           upgradeDb_1_0_0_to_1_1_0(ds);
         } else {
           logger.log(Level.SEVERE, "The database schema is older than handled by this program.");
         ok = false;
         }
-      } else if (version.compareTo(SCHEMA_VERSION) > 0) {
+      } else if (version > SCHEMA_VERSION) {
         logger.log(Level.SEVERE, "The database schema is newer than handled by this program.");
         ok = false;
       }

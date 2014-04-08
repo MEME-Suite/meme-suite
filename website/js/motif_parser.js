@@ -1593,7 +1593,7 @@ XmlMotifParser.prototype.process_meme_doc = function (doc) {
   }
   this.rating = 3;
   // make a list of the letter_ids in order of the alphabet
-  letters = AlphUtils.letters(alphabet);
+  letters = AlphUtil.letters(alphabet);
   symbol_ids = [];
   for (i = 0; i < letters.length; i++) {
     // lookup symbol ID

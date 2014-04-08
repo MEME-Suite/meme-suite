@@ -66,8 +66,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       if (maxRegion != null) out.property("maxRegion", maxRegion);
       out.property("evalueThreshold", evalueThreshold);
       out.property("storeIds", storeIds);
-      if (background.getSource() == Background.Source.FILE)
-        out.property("background", background.getBfile());
+      out.property("background", background);
       out.endObject();
     }
 

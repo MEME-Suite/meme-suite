@@ -11,6 +11,7 @@ import javax.servlet.*;
 import javax.servlet.http.*;
 
 import au.edu.uq.imb.memesuite.data.*;
+import au.edu.uq.imb.memesuite.db.GomoDB;
 import au.edu.uq.imb.memesuite.db.MotifDB;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.io.json.JsonHandler;
@@ -394,6 +395,67 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     return value.toString();
   }
 
+  private String describeGomo(GomoDB gomo) {
+    StringBuilder value = new StringBuilder();
+    value.append("The database <span class=\"file\">");
+    value.append(gomo.getName());
+    value.append("</span> described as ");
+    value.append(gomo.getDescription());
+    return value.toString();
+  }
+
+  private String describeBackground(Background background) {
+    switch (background.getSource()) {
+      case UNIFORM:
+        return "A uniform background.";
+      case MEME:
+        return "The background specified in the motif input.";
+      case FILE:
+      {
+        NamedFileDataSource file = background.getBfile();
+        boolean same_name = file.getName().equals(file.getOriginalName());
+        String text = same_name ? "The background from !!SAFE-NAME!!." :
+            "The background from !!ORIG-NAME!! which was renamed to !!SAFE-NAME!!.";
+        return describeFile(file, text);
+      }
+      case ORDER_0:
+      case ORDER_1:
+      case ORDER_2:
+      case ORDER_3:
+      case ORDER_4:
+      {
+        StringBuilder value = new StringBuilder();
+        value.append("A order-");
+        value.append(background.getSource().getGeneratedOrder());
+        value.append(" background generated from the supplied sequences.");
+        return value.toString();
+      }
+      default:
+        return "";
+    }
+  }
+
+  private String describeFile(NamedFileDataSource file, String text) {
+    StringBuilder value = new StringBuilder();
+    String originalFile = "<span class=\"file\">" +
+        WebUtils.escapeHTML(file.getOriginalName()) + "</span>";
+    String safeFile = "<span class=\"file\">" +
+        WebUtils.escapeHTML(file.getName()) + "</span>";
+    int i = 0;
+    while (i < text.length()) {
+      int pos1 = text.indexOf("!!SAFE-NAME!!", i);
+      int pos2 = text.indexOf("!!ORIG-NAME!!", i);
+      if (pos1 == -1 && pos2 == -1) break;
+      boolean isOrig = (pos1 == -1 || (pos2 != -1 && pos2 < pos1));
+      int pos = (isOrig ? pos2 : pos1);
+      if (i < pos) value.append(text.substring(i, pos));
+      value.append(isOrig ? originalFile : safeFile);
+      i = pos + 13;
+    }
+    if (i < text.length()) value.append(text.substring(i));
+    return value.toString();
+  }
+
   protected HTMLSub makeVerificationEmail(HTMLTemplate template, E data,
       String jobID, Date submitted, Date expires) throws ServletException {
     HTMLSub email = template.toSub();
@@ -447,30 +509,22 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
               getDeclaredField((String) item.get("key")).get(data);
           if (motif == null) continue;
           value = describeMotif(motif);
+        } else if (type.equals("gomo")) {
+          GomoDB gomo = (GomoDB) data.getClass().
+              getDeclaredField((String) item.get("key")).get(data);
+          if (gomo == null) continue;
+          value = describeGomo(gomo);
+        } else if (type.equals("background")) {
+          Background background = (Background) data.getClass().
+              getDeclaredField((String) item.get("key")).get(data);
+          value = describeBackground(background);
         } else if (type.equals("file")) {
           NamedFileDataSource file = (NamedFileDataSource) data.getClass().
               getDeclaredField((String) item.get("key")).get(data);
           if (file == null) continue;
-          String text = (String) item.get(
-              file.getName().equals(file.getOriginalName()) ? "normal" : "rename");
-          String originalFile = "<span class=\"file\">" +
-              WebUtils.escapeHTML(file.getOriginalName()) + "</span>";
-          String safeFile = "<span class=\"file\">" +
-              WebUtils.escapeHTML(file.getName()) + "</span>";
-          StringBuilder val = new StringBuilder();
-          int i = 0;
-          while (i < text.length()) {
-            int pos1 = text.indexOf("!!SAFE-NAME!!", i);
-            int pos2 = text.indexOf("!!ORIG-NAME!!", i);
-            if (pos1 == -1 && pos2 == -1) break;
-            boolean isOrig = (pos1 == -1 || (pos2 != -1 && pos2 < pos1));
-            int pos = (isOrig ? pos2 : pos1);
-            if (i < pos) val.append(text.substring(i, pos));
-            val.append(isOrig ? originalFile : safeFile);
-            i = pos + 13;
-          }
-          if (i < text.length()) val.append(text.substring(i));
-          value = val.toString();
+          boolean same_name = file.getName().equals(file.getOriginalName());
+          String text = (String) item.get(same_name ? "normal" : "rename");
+          value = describeFile(file, text);
         } else if (type.equals("choice")) {
           String choice = (String) data.getClass().
               getDeclaredField((String) item.get("key")).get(data);
@@ -498,13 +552,15 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
                         getDeclaredField((String) item.get("key")).get(data);
           if (number == null) continue;
           double numberVal = number.doubleValue();
-          String text;
-          if (numberVal == 0.0) {
+          String text = null;
+          if (numberVal == 0.0 && item.containsKey("zero")) {
             text = (String) item.get("zero");
-          } else if (numberVal == 1.0) {
+          } else if (numberVal == 1.0 && item.containsKey("one")) {
             text = (String) item.get("one");
-          } else {
+          } else if (item.containsKey("any")) {
             text = (String) item.get("any");
+          } else {
+            throw new IllegalArgumentException("Expected template string \"any\" for number " + name);
           }
           value = text.replace("!!VALUE!!", Double.toString(numberVal));
         } else if (type.equals("range")) {

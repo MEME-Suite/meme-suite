@@ -58,10 +58,8 @@ public class Ame extends SubmitJob<Ame.Data> {
       out.startObject();
       out.property("sequences", sequences);
       if (control != null) out.property("control", control);
-      if (background.getSource() == Background.Source.FILE) {
-        out.property("background", background.getBfile());
-      }
       out.property("motifs", motifs);
+      out.property("background", background);
       out.endObject();
     }
 

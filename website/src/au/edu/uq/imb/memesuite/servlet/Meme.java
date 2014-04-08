@@ -52,9 +52,7 @@ public class Meme extends SubmitJob<Meme.Data> {
       out.startObject();
       out.property("posSeq", posSeq);
       if (negSeq != null) out.property("negSeq", negSeq);
-      if (background.getSource() == Background.Source.FILE) {
-        out.property("bfile", background.getBfile());
-      }
+      out.property("background", background);
       out.property("mode", mode);
       out.property("nMotifs", nMotifs);
       out.property("minWidth", minWidth);

@@ -24,7 +24,7 @@ function check() {
     alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
   }
   if (primary_motif != null && !primary_motif.check(alphabet)) return false;
-  if (secondary_motifs != null && secondary_motifs.check(alphabet)) return false;
+  if (secondary_motifs != null && !secondary_motifs.check(alphabet)) return false;
   if (!check_job_details()) return false;
   return true;
 }
