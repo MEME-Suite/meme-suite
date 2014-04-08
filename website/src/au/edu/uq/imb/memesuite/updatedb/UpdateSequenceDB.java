@@ -163,7 +163,7 @@ public class UpdateSequenceDB {
     return version;
   }
 
-  private static void upgradeDb_1_0_0_to_1_1_0(SQLiteDataSource ds) throws SQLException {
+  private static void upgradeV1ToV2(SQLiteDataSource ds) throws SQLException {
     logger.log(Level.INFO, "Updating table schema from version 1.0.0 to version 1.1.0");
      // need to add the obsolete column
     Connection conn = null;
@@ -226,7 +226,7 @@ public class UpdateSequenceDB {
         ok = false;
       } else if (version < SCHEMA_VERSION) {
         if (version == 1) {
-          upgradeDb_1_0_0_to_1_1_0(ds);
+          upgradeV1ToV2(ds);
         } else {
           logger.log(Level.SEVERE, "The database schema is older than handled by this program.");
         ok = false;
