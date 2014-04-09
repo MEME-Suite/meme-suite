@@ -356,13 +356,6 @@ AC_ARG_WITH(
    [  --with-expiry=DAYS  Set the number of days that the website should expect jobs to exist. Default is 4 days.],
    [EXPIRY=$withvar],
    [EXPIRY="4"])
-
-# set BLOCKS server url
-AC_ARG_WITH(
-    blocks_url,
-    [  --with-blocks-url=URL      Set url for the BLOCKMAKER website. Default http://blocks.fhcrc.org/blocks-bin/process_blocks.pl],
-    [BLOCKS_URL=$withval],
-    [BLOCKS_URL="http://blocks.fhcrc.org/blocks-bin/process_blocks.pl"])
     
 # set go server url
 AC_ARG_WITH(
@@ -473,7 +466,6 @@ AC_SUBST(PREV_URL)
 AC_SUBST(NOTICES_URL)
 AC_SUBST(NEWS_URL)
 AC_SUBST(EXPIRY)
-AC_SUBST(BLOCKS_URL)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)
 AC_SUBST(DEV_CONTACT)
@@ -586,7 +578,6 @@ echo \
   PREVIOUS VERSION URL:       ${PREV_URL}
   SERVER CONTACT:             ${CONTACT}
   DEVELOPER CONTACT:          ${DEV_CONTACT}
-  BLOCKMAKER URL:             ${BLOCKS_URL}
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
