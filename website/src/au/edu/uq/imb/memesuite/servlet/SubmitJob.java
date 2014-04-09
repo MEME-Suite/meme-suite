@@ -653,7 +653,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     StringWriter json = new StringWriter();
     JsonWr dataOut = new JsonWr(json, 6);
     Date now = new Date();
-    Date expiry = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    Date expiry = new Date(now.getTime() + msp.getExpiryDelay());
     dataOut.start();
     dataOut.property("service", this.serviceName);
     dataOut.property("id", subOut.getJobID());

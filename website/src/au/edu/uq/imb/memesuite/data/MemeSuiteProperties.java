@@ -6,7 +6,9 @@ import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 import java.util.prefs.BackingStoreException;
+import java.util.regex.Pattern;
 
 /**
  * Stores the configuration values needed to run the MEME Suite.
@@ -23,6 +25,7 @@ public class MemeSuiteProperties {
   private File etcDir;
   private File dbDir;
   private String sendmail;
+  private int jobExpiry;
   
   public MemeSuiteProperties() throws BackingStoreException {
     // load the properties file
@@ -62,6 +65,14 @@ public class MemeSuiteProperties {
           "required. It should be listed in the file " +
           "\"MemeSuite.properties\" for the entry \"developer.contact\".");
     }
+    String expiry = config.getProperty("expiry");
+    if (expiry == null) {
+      throw new BackingStoreException("The MEME Suite job expiry time is " +
+          "required. It should be listed in the file " +
+          "\"MemeSuite.properties\" for the entry \"expiry\".");
+    }
+    jobExpiry = Integer.parseInt(expiry, 10);
+
     // get the bin property
     String bin = config.getProperty("bin.dir");
     if (bin == null) {
@@ -171,5 +182,9 @@ public class MemeSuiteProperties {
 
   public String getSendmail() {
     return sendmail;
+  }
+
+  public long getExpiryDelay() {
+    return TimeUnit.DAYS.toMillis(jobExpiry);
   }
 }

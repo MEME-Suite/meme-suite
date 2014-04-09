@@ -14,6 +14,7 @@ SEDSPEC = \
   -e 's%@site.DN@%$(OPAL_DN)%' \
   -e 's%@site.contact@%$(CONTACT)%' \
   -e 's%@developer.contact@%$(DEV_CONTACT)%' \
+  -e 's%@expiry@%${EXPIRY}%' \
   -e 's%@bin.dir@%$(bindir)%' \
   -e 's%@etc.dir@%$(sysconfdir)%' \
   -e 's%@lib.dir@%$(libdir)%' \

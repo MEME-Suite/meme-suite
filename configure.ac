@@ -350,6 +350,12 @@ AC_ARG_WITH(
     [NEWS_URL=$withval],
     [NEWS_URL="./news.txt"])
 
+# set data lifetime
+AC_ARG_WITH(
+   expiry,
+   [  --with-expiry=DAYS  Set the number of days that the website should expect jobs to exist. Default is 4 days.],
+   [EXPIRY=$withvar],
+   [EXPIRY="4"])
 
 # set BLOCKS server url
 AC_ARG_WITH(
@@ -466,6 +472,7 @@ AC_SUBST(PREV_VER)
 AC_SUBST(PREV_URL)
 AC_SUBST(NOTICES_URL)
 AC_SUBST(NEWS_URL)
+AC_SUBST(EXPIRY)
 AC_SUBST(BLOCKS_URL)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)
