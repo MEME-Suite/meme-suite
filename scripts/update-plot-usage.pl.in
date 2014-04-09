@@ -33,13 +33,16 @@ push(@INC, split(":", $ENV{'PATH'}));	# look in entire path
 
 $usage = <<USAGE;		# usage message
   USAGE:
-	$PGM <rep_dir> [<pgm> <log> <types>]+
+	$PGM <rep_dir> [<pgm> <log> <types>]+ [options]
 
 	<rep_dir>	directory for report
-	<pgm> 		program name
-        <log>           log file name ([host]:dir/name)
+	[<pgm>		program name
+         <log>		log file name ([host]:dir/name)
 			host may be omitted if log file is on this cpu
-	<types>		string containing one letter plot-usage types (rumc)
+	 <types>]	string containing one letter plot-usage types (rumc)
+
+        [-min_date <mon> <year>]        plot only after this
+        [-maxn_date <mon> <year>]       plot only before this
 
 	Move the log files to the current directory, appending
 	them to files named <pgm>-log.<year>.<month>.
@@ -64,11 +67,25 @@ while ($#ARGV >= 0) {
   $_ = shift;
   if ($_ eq "-h") {                             # help
     &print_usage("$usage", 0);
+  } elsif ($_ eq "-min_date") {
+    $min_month = shift;          # month
+    $min_year = shift;           # year
+  } elsif ($_ eq "-max_date") {
+    $max_month = shift;          # month
+    $max_year = shift;           # year
   } else {
     push(@pgms, $_);
     push(@logs, shift);
     push(@types, shift);
   }
+}
+
+$options = "";
+if ((defined $min_year) && (defined $min_month)) {
+  $options .= " -min_date $min_month $min_year";
+}
+if ((defined $max_year) && (defined $max_month)) {
+  $options .= " -max_date $max_month $max_year";
 }
 
 # make file extension using date
@@ -78,7 +95,7 @@ $date = sprintf "%4d", 1900+$year;
 
 # make the plot postscript files
 for ($i=0; $i<=$#pgms; $i++) {
-  make_plots($pgms[$i], $logs[$i], $types[$i], $date);
+  make_plots($pgms[$i], $logs[$i], $types[$i], $date, $options);
 }
 
 # make the final report 
@@ -118,7 +135,7 @@ sub print_usage {
 #
 ################################################################################
 sub make_plots {
-  my($pgm, $log, $types, $date) = @_;
+  my($pgm, $log, $types, $date, $options) = @_;
   my($log_saved, $tmpfile, $type, @files);
 
   $tmpfile = "$PGM.$$.tmp";
@@ -160,7 +177,7 @@ sub make_plots {
   # make the requested types of plots
   foreach $type (split(//, $types)) {
     #print STDERR "plot-usage -name $pgm -$type\n";
-    system("cat @files | plot-usage -name $pgm -$type");
+    system("cat @files | plot-usage -name $pgm -$type $options");
   }
 
 } # make_plots

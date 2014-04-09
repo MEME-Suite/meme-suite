@@ -118,9 +118,12 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"fimo"}) {
     print "Creating FIMO example\n";
     create_example(
-      ["fimo", "--oc", "fimo_example_output_files", "crp0.meme.html", "crp0.fasta"],
+      ["fimo", "--oc", "fimo_example_output_files", "--parse-genomic-coord",
+        "some_vertebrates.meme", "mm9_tss_500bp_sampled_1000.fa"
+      ],
       "fimo_example_output_files",
-      ["../../tests/common/crp0.meme.html", "../../tests/common/crp0.fasta"],
+      [{method => "wget", url => $data."mm9_tss_500bp_sampled_1000.fa"},
+        {method => "wget", url => $data."some_vertebrates.meme"}],
       [\&test_html, "fimo.html", \&test_exists, "fimo.txt",
         \&test_exists, "fimo.gff", \&test_exists, "fimo.xml",
         \&test_exists, "fimo-to-html.xsl", \&test_exists, "cisml.xml",
@@ -149,7 +152,7 @@ sub create_examples {
     print "Creating GOMo example\n";
     print "Creating AMA example needed by GOMO example\n";
     create_example(
-      ["ama", "-oc", "ama_example_output_files", "-pvalues", 
+      ["ama", "-oc", "ama_example_output_files", "-pvalues", "-id", "1",
         #"crp0.meme.html", 
         "dpinteract.meme", 
         "bacteria_escherichia_coli_k12_1000_199.na", 
@@ -163,15 +166,33 @@ sub create_examples {
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.bfile"}
       ],
       [\&test_exists, "ama.xml", \&test_exists, "ama.txt"]);
+    # Then need to create image files for gomo.
+    print "Creating images needed by GOMO example\n";
+    create_example(
+      ["meme2images", "-png", 
+        #"crp0.meme.html",
+        "dpinteract.meme", 
+        "meme2images_files"
+      ],
+      "meme2images_files",
+      [
+        #"../../tests/common/crp0.meme.html"
+        {method => "wget", url => $data."dpinteract.meme"}
+      ], []);
+    # Now run gomo
     create_example(
       ["gomo", "-oc", "gomo_example_output_files", "-dag", "go.dag", 
+       "-images", "meme2images_files",
        "bacteria_escherichia_coli_k12_1000_199.na.csv", "ama.xml"],
       "gomo_example_output_files", 
       ["ama_example_output_files/ama.xml",
+        "meme2images_files",
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.csv"},
         {method => "wget", url => $data."go.dag"}
       ],
       [\&test_html, "gomo.html", \&test_exists, "gomo.xml"]);
+    # Delete images directory
+    rmdir("meme2images_files");
   }
   # mast
   if ($negate_list xor $listed_examples->{"mast"}) {
