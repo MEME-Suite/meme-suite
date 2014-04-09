@@ -244,8 +244,16 @@
        <xsl:value-of select="$max_match_count"/>
        are shown here.
        The full set of motif occurences can be seen in the
-       tab-delimited plain text output file:
-       <a href="fimo.txt">fimo.txt</a>
+       tab-delimited plain text output file
+       <a href="fimo.txt">fimo.txt</a>, 
+       the GFF file 
+       <a href="fimo.gff">fimo.gff</a> 
+       which may be suitable for uploading to the 
+       <a href="http://genome.ucsc.edu/cgi-bin/hgTables">UCSC Genome Table Browser</a>
+       (assuming the FASTA input sequences included genomic coordinates in UCSC or Galaxy format),
+       or the XML file 
+       <a href="fimo.xml">fimo.xml</a>.
+
     </xsl:if>
     </li>
     <li> The p-value of a motif occurrence is defined as the
