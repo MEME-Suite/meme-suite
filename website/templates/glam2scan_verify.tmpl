@@ -20,6 +20,18 @@ var verify =
       "type": "sequences",
       "name": "Sequences",
       "key": "sequences"
+    },
+    {
+      "type": "count",
+      "name": "# Alignments",
+      "key": "alignments",
+      "any": "!!VALUE!!"
+    }, 
+    {
+      "type": "flag",
+      "name": "No RC",
+      "key": "norc",
+      "on": "Only the given strand is scanned."
     }
   ]
 }<!--{/message}-->;
@@ -52,7 +64,7 @@ var data = {
       "total": 1890
     },
     "alignments": 25,
-    "scanBothStrands": true
+    "norc": true
   }
 };
 </script>
@@ -61,7 +73,7 @@ var data = {
 <!--{title}-->GLAM2Scan<!--{/title}--> - <!--{subtitle}-->Scanning with Gapped Motifs<!--{/subtitle}--><br>
 <!--{logo}-->doc/images/glam2scan_icon.png<!--{/logo}-->: <!--{alt}-->GLAM2Scan Logo<!--{/alt}--><br>
 <div id="info"></div>
-<script>display_job_information2($("info"), verify["items"], data);</script>
+<script>display_job_information($("info"), verify["items"], data);</script>
 </body>
 </html>
 

@@ -25,6 +25,49 @@ var verify =
       "type": "motifs",
       "name": "Motifs",
       "key": "motifs"
+    },
+    {
+      "type": "background",
+      "name": "Background",
+      "key": "background"
+    },
+    {
+      "type": "choice",
+      "name": "Motif Enrichment Test",
+      "key": "method",
+      "options": {
+        "ranksum": "Ranksum test",
+        "fisher": "Fisher's exact test"
+      }
+    },
+    {
+      "type": "number",
+      "name": "Fisher exact test threshold",
+      "key": "pwm_threshold",
+      "any": "True positive sequences must have a score score &ge; !!VALUE!!."
+    },
+    {
+      "type": "choice",
+      "name": "Sequence scoring method",
+      "key": "scoring",
+      "options": {
+        "avg": "Average odds score",
+        "max": "Maximum odds score",
+        "sum": "Total odds score",
+        "totalhits": "Total matches"
+      }
+    },
+    {
+      "type": "number",
+      "name": "Match threshold",
+      "key": "pvalue_threshold",
+      "any": "Motif matches must have a <i>p</i>-value &le; !!VALUE!!."
+    },
+    {
+      "type": "number",
+      "name": "Reporting threshold",
+      "key": "pvalue_report_threshold",
+      "any": "Reporting enriched motifs with a adjusted <i>p</i>-value &le; !!VALUE!!."
     }
   ]
 }<!--{/message}-->;

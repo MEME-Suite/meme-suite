@@ -1,7 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.Background;
-import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
@@ -60,6 +59,11 @@ public class Ame extends SubmitJob<Ame.Data> {
       if (control != null) out.property("control", control);
       out.property("motifs", motifs);
       out.property("background", background);
+      out.property("method", method);
+      out.property("scoring", scoring);
+      if (pvalue_threshold != null) out.property("pvalue_threshold", pvalue_threshold);
+      if (pwm_threshold != null) out.property("pwm_threshold", pwm_threshold);
+      if (pvalue_report_threshold != null) out.property("pvalue_report_threshold", pvalue_report_threshold);
       out.endObject();
     }
 

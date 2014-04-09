@@ -33,26 +33,13 @@ var verify =
     },
     {
       "type": "choice",
-      "name": "No RC",
+      "name": "Strand treatment",
       "key": "strands",
       "options": {
-        "given": "Motif sites will only be considered if they are on the given strand."
-      }
-    },
-    {
-      "type": "choice",
-      "name": "Separately",
-      "key": "strands",
-      "options": {
-        "both_separately": "Motif sites found on the reverse strand are treated separately."
-      }
-    },
-    {
-      "type": "choice",
-      "name": "Reflected",
-      "key": "strands",
-      "options": {
-        "both_flip": "Motif sites found on the reverse strand will have their position mirrored around the center of the sequence."
+        "both": "Normal - motif sites on either strand will be considered.",
+        "given": "No RC - motif sites will only be considered if they are on the given strand.",
+        "both_separately": "Separately - motif sites found on the reverse strand are treated separately.",
+        "both_flip": "Reflected - motif sites found on the reverse strand will have their position mirrored around the center of the sequence."
       }
     },
     {
@@ -72,6 +59,12 @@ var verify =
       "name": "Region Width",
       "key": "maxRegion",
       "any": "Regions are only considered if they are \u2264 !!VALUE!! in width."
+    },
+    {
+      "type": "number",
+      "name": "Region <i>E</i>-value",
+      "key": "evalueThreshold",
+      "any": "Regions are only reported if they have a <i>E</i>-value &le; !!VALUE!!."
     },
     {
       "type": "flag",
@@ -118,8 +111,11 @@ var data = {
     "evalueThreshold": 10.0,
     "storeIds": true,
     "background": {
-      "safe-file": "a_file.fa.bg",
-      "orig-file": "a file.fa.bg"
+      "source": "FILE",
+      "file": {
+        "safe-file": "a_file.fa.bg",
+        "orig-file": "a file.fa.bg"
+      }
     }
   }
 };

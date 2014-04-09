@@ -20,6 +20,30 @@ var verify =
       "type": "sequences",
       "name": "Sequences",
       "key": "sequences"
+    },
+    {
+      "type": "number",
+      "name": "Motif pseudocount",
+      "key": "pseudocount",
+      "any": "A pseudocount of !!VALUE!! will be added to motifs."
+    },
+    {
+      "type": "number",
+      "name": "Motif hit threshold",
+      "key": "motifPv",
+      "any": "Hit <i>p</i>-value &lt; !!VALUE!!."
+    },
+    {
+      "type": "count",
+      "name": "Adjacent motif spacing",
+      "key": "maxGap",
+      "any": "Adjacent motifs must be spaced &le; !!VALUE!!."
+    },
+    {
+      "type": "number",
+      "name": "Match threshold",
+      "key": "outputEv",
+      "any": "Match <i>E</i>-value &lt; !!VALUE!!."
     }
   ]
 }<!--{/message}-->;
@@ -63,7 +87,7 @@ var data = {
 <!--{title}-->MCAST<!--{/title}--> - <!--{subtitle}-->Motif Cluster Alignment and Search Tool<!--{/subtitle}--><br>
 <!--{logo}-->doc/images/mcast_icon.png<!--{/logo}-->: <!--{alt}-->MCAST Logo<!--{/alt}--><br>
 <div id="info"></div>
-<script>display_job_information2($("info"), verify["items"], data);</script>
+<script>display_job_information($("info"), verify["items"], data);</script>
 </body>
 </html>
 

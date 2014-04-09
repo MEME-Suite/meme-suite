@@ -23,6 +23,11 @@ var verify =
       "key": "negSeq"
     },
     {
+      "type": "background",
+      "name": "Background",
+      "key": "background"
+    },
+    {
       "type": "choice",
       "name": "Site Distribution",
       "key": "mode",
@@ -113,6 +118,6 @@ var data = {
 <!--{title}-->MEME<!--{/title}--> - <!--{subtitle}-->Multiple Em for Motif Elicitation<!--{/subtitle}--><br>
 <!--{logo}-->doc/images/meme_icon.png<!--{/logo}-->: <!--{alt}-->MEME Logo<!--{/alt}--><br>
 <div id="info"></div>
-<script>display_job_information2($("info"), verify["items"], data);</script>
+<script>display_job_information($("info"), verify["items"], data);</script>
 </body>
 </html>
