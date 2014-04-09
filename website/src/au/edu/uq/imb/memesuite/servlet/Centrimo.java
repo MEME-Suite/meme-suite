@@ -66,8 +66,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       if (maxRegion != null) out.property("maxRegion", maxRegion);
       out.property("evalueThreshold", evalueThreshold);
       out.property("storeIds", storeIds);
-      if (background.getSource() == Background.Source.FILE)
-        out.property("background", background.getBfile());
+      out.property("background", background);
       out.endObject();
     }
 
@@ -79,6 +78,11 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     @Override
     public String description() {
       return description;
+    }
+
+    @Override
+    public String emailTemplate() {
+      return tmplVerify.getSubtemplate("message").toString();
     }
   
     @Override
@@ -199,6 +203,26 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
     footer = new ComponentFooter(cache, msp);
+  }
+
+  @Override
+  public String title() {
+    return tmplVerify.getSubtemplate("title").toString();
+  }
+
+  @Override
+  public String subtitle() {
+    return tmplVerify.getSubtemplate("subtitle").toString();
+  }
+
+  @Override
+  public String logoPath() {
+    return tmplVerify.getSubtemplate("logo").toString();
+  }
+
+  @Override
+  public String logoAltText() {
+    return tmplVerify.getSubtemplate("alt").toString();
   }
 
   @Override

@@ -11,6 +11,7 @@ import javax.servlet.*;
 import javax.servlet.http.*;
 
 import au.edu.uq.imb.memesuite.data.*;
+import au.edu.uq.imb.memesuite.db.GomoDB;
 import au.edu.uq.imb.memesuite.db.MotifDB;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.io.json.JsonHandler;
@@ -34,6 +35,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   private String programName;
   private HTMLTemplate tmplWhine;
   private HTMLTemplate tmplVerify;
+  private HTMLTemplate tmplEmail;
   private AppServicePortType appServicePort;
   protected MemeSuiteProperties msp;
   protected HTMLTemplateCache cache;
@@ -42,6 +44,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   public abstract class JobData implements JsonWr.JsonValue {
     public abstract String email();
     public abstract String description();
+    public abstract String emailTemplate();
     public abstract List<DataSource> files();
     public abstract String cmd();
     public abstract void cleanUp();
@@ -99,6 +102,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     this.tmplWhine = cache.loadAndCache("/WEB-INF/templates/whine.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/verify.tmpl");
+    this.tmplEmail = cache.loadAndCache("/WEB-INF/templates/email.tmpl");
     appServicePort = WebUtils.getOpal(msp, serviceName);
   }
 
@@ -106,6 +110,10 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       HttpServletResponse response) throws IOException;
   protected abstract E checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws  IOException, ServletException;
+  public abstract String title();
+  public abstract String subtitle();
+  public abstract String logoPath();
+  public abstract String logoAltText();
 
   private static class MessageLayoutReader implements JsonHandler {
     enum State {
@@ -289,7 +297,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       if (sequence.getMinLength() == sequence.getMaxLength()) {
         value.append("all ");
         value.append(sequence.getMinLength());
-        value.append(" in length,");
+        value.append(" in length");
       } else {
         value.append("between ");
         value.append(sequence.getMinLength());
@@ -297,7 +305,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         value.append(sequence.getMaxLength());
         value.append(" in length (average length ");
         value.append(String.format("%.1f", sequence.getAverageLength()));
-        value.append("),");
+        value.append(")");
       }
     } else {
       value.append(" sequence, with a length of ");
@@ -351,7 +359,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       if (motif.getMinCols() == motif.getMaxCols()) {
         value.append("all ");
         value.append(motif.getMinCols());
-        value.append(" in length,");
+        value.append(" in length");
       } else {
         value.append("between ");
         value.append(motif.getMinCols());
@@ -359,7 +367,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         value.append(motif.getMaxCols());
         value.append(" in length (average length ");
         value.append(String.format("%.1f", motif.getAverageCols()));
-        value.append("),");
+        value.append(")");
       }
     } else {
       value.append(" sequence, with a length of ");
@@ -387,8 +395,78 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     return value.toString();
   }
 
-  protected HTMLSub makeVerificationEmail(HTMLTemplate template, String tableJson,
-      E data, Date submitted, Date expires) throws ServletException {
+  private String describeGomo(GomoDB gomo) {
+    StringBuilder value = new StringBuilder();
+    value.append("The database <span class=\"file\">");
+    value.append(gomo.getName());
+    value.append("</span> described as ");
+    value.append(gomo.getDescription());
+    return value.toString();
+  }
+
+  private String describeBackground(Background background) {
+    switch (background.getSource()) {
+      case UNIFORM:
+        return "A uniform background.";
+      case MEME:
+        return "The background specified in the motif input.";
+      case FILE:
+      {
+        NamedFileDataSource file = background.getBfile();
+        boolean same_name = file.getName().equals(file.getOriginalName());
+        String text = same_name ? "The background from !!SAFE-NAME!!." :
+            "The background from !!ORIG-NAME!! which was renamed to !!SAFE-NAME!!.";
+        return describeFile(file, text);
+      }
+      case ORDER_0:
+      case ORDER_1:
+      case ORDER_2:
+      case ORDER_3:
+      case ORDER_4:
+      {
+        StringBuilder value = new StringBuilder();
+        value.append("A order-");
+        value.append(background.getSource().getGeneratedOrder());
+        value.append(" background generated from the supplied sequences.");
+        return value.toString();
+      }
+      default:
+        return "";
+    }
+  }
+
+  private String describeFile(NamedFileDataSource file, String text) {
+    StringBuilder value = new StringBuilder();
+    String originalFile = "<span class=\"file\">" +
+        WebUtils.escapeHTML(file.getOriginalName()) + "</span>";
+    String safeFile = "<span class=\"file\">" +
+        WebUtils.escapeHTML(file.getName()) + "</span>";
+    int i = 0;
+    while (i < text.length()) {
+      int pos1 = text.indexOf("!!SAFE-NAME!!", i);
+      int pos2 = text.indexOf("!!ORIG-NAME!!", i);
+      if (pos1 == -1 && pos2 == -1) break;
+      boolean isOrig = (pos1 == -1 || (pos2 != -1 && pos2 < pos1));
+      int pos = (isOrig ? pos2 : pos1);
+      if (i < pos) value.append(text.substring(i, pos));
+      value.append(isOrig ? originalFile : safeFile);
+      i = pos + 13;
+    }
+    if (i < text.length()) value.append(text.substring(i));
+    return value.toString();
+  }
+
+  protected HTMLSub makeVerificationEmail(HTMLTemplate template, E data,
+      String jobID, Date submitted, Date expires) throws ServletException {
+    HTMLSub email = template.toSub();
+    email.set("id", jobID);
+    email.set("service", this.serviceName);
+    email.set("site_url", this.msp.getSiteURL());
+    email.set("logo", this.logoPath());
+    email.set("alt", this.logoAltText());
+    email.set("title", this.title());
+    email.set("subtitle", this.subtitle());
+
     // create a list of table rows
     List<HTMLSub> detailRows = new ArrayList<HTMLSub>();
     // get the details row template
@@ -411,7 +489,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     MessageLayoutReader handler = new MessageLayoutReader();
     parser.setHandler(handler);
     parser.begin("verify");
-    parser.process(CharBuffer.wrap(tableJson));
+    parser.process(CharBuffer.wrap(data.emailTemplate()));
     if (parser.hasError()) throw new IllegalArgumentException("JSON table contains error");
     if (!parser.isComplete()) throw new IllegalArgumentException("JSON table is not complete");
     List<Map<String,Object>> items = handler.getItems();
@@ -431,30 +509,22 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
               getDeclaredField((String) item.get("key")).get(data);
           if (motif == null) continue;
           value = describeMotif(motif);
+        } else if (type.equals("gomo")) {
+          GomoDB gomo = (GomoDB) data.getClass().
+              getDeclaredField((String) item.get("key")).get(data);
+          if (gomo == null) continue;
+          value = describeGomo(gomo);
+        } else if (type.equals("background")) {
+          Background background = (Background) data.getClass().
+              getDeclaredField((String) item.get("key")).get(data);
+          value = describeBackground(background);
         } else if (type.equals("file")) {
           NamedFileDataSource file = (NamedFileDataSource) data.getClass().
               getDeclaredField((String) item.get("key")).get(data);
           if (file == null) continue;
-          String text = (String) item.get(
-              file.getName().equals(file.getOriginalName()) ? "normal" : "rename");
-          String originalFile = "<span class=\"file\">" +
-              WebUtils.escapeHTML(file.getOriginalName()) + "</span>";
-          String safeFile = "<span class=\"file\">" +
-              WebUtils.escapeHTML(file.getName()) + "</span>";
-          StringBuilder val = new StringBuilder();
-          int i = 0;
-          while (i < text.length()) {
-            int pos1 = text.indexOf("!!SAFE-NAME!!", i);
-            int pos2 = text.indexOf("!!ORIG-NAME!!", i);
-            if (pos1 == -1 && pos2 == -1) break;
-            boolean isOrig = (pos1 == -1 || (pos2 != -1 && pos2 < pos1));
-            int pos = (isOrig ? pos2 : pos1);
-            if (i < pos) val.append(text.substring(i, pos));
-            val.append(isOrig ? originalFile : safeFile);
-            i = pos + 13;
-          }
-          if (i < text.length()) val.append(text.substring(i));
-          value = val.toString();
+          boolean same_name = file.getName().equals(file.getOriginalName());
+          String text = (String) item.get(same_name ? "normal" : "rename");
+          value = describeFile(file, text);
         } else if (type.equals("choice")) {
           String choice = (String) data.getClass().
               getDeclaredField((String) item.get("key")).get(data);
@@ -482,13 +552,15 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
                         getDeclaredField((String) item.get("key")).get(data);
           if (number == null) continue;
           double numberVal = number.doubleValue();
-          String text;
-          if (numberVal == 0.0) {
+          String text = null;
+          if (numberVal == 0.0 && item.containsKey("zero")) {
             text = (String) item.get("zero");
-          } else if (numberVal == 1.0) {
+          } else if (numberVal == 1.0 && item.containsKey("one")) {
             text = (String) item.get("one");
-          } else {
+          } else if (item.containsKey("any")) {
             text = (String) item.get("any");
+          } else {
+            throw new IllegalArgumentException("Expected template string \"any\" for number " + name);
           }
           value = text.replace("!!VALUE!!", Double.toString(numberVal));
         } else if (type.equals("range")) {
@@ -508,8 +580,17 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
             String text = (String) item.get("high");
             value = text.replace("!!HIGH!!", high.toString());
           }
+        } else if (type.equals("flag")) {
+          Boolean val = (Boolean) data.getClass().getDeclaredField((String) item.get("key")).get(data);
+          if (val) {
+            if (!item.containsKey("on")) continue;
+            value = (String)item.get("on");
+          } else {
+            if (!item.containsKey("off")) continue;
+            value = (String)item.get("off");
+          }
         } else {
-          throw new ServletException("Unknown item type!");
+          throw new ServletException("Unknown item type: " + type);
         }
         HTMLSub row = rowTemplate.toSub().set("name", name).set("value", value).
             set("class", (rowEven ? "even" : "odd"));
@@ -523,7 +604,8 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     } catch (ClassCastException e) {
       throw new ServletException(e);
     }
-    return template.toSub().set("details", detailRows);
+    email.set("details", detailRows);
+    return email;
   }
 
   protected void submitOpalJob(E data, HttpServletResponse response)
@@ -586,6 +668,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     verify.set("data", json.toString());
     verify.output(response.getWriter());
     //TODO send verification email!
+    HTMLSub verifyMessage = makeVerificationEmail(this.tmplEmail, data,
+        subOut.getJobID(), now, expiry);
+    WebUtils.sendmail(msp, data.email(), msp.getSiteContact(), "Job verification", verifyMessage.toString());
   }
 
   @Override

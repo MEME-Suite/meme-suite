@@ -1,7 +1,5 @@
 package au.edu.uq.imb.memesuite.db;
 
-import au.edu.uq.imb.memesuite.util.SemanticVersion;
-
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -10,10 +8,10 @@ public final class SQL {
   /** max length allowed in short sequence category */
   private static final int SML = 1000;
   /** the version of the database schema */
-  public static final SemanticVersion SCHEMA_VERSION = new SemanticVersion(1, 1, 0);
+  public static final int SCHEMA_VERSION = 2;
   /** Set the database version */
   public static final String DECLARE_VERSION =
-    "PRAGMA user_version = '" + SCHEMA_VERSION + "'";
+    "PRAGMA user_version = " + SCHEMA_VERSION;
   /** Get the database schema version */
   public static final String QUERY_VERSION =
     "PRAGMA user_version";
@@ -153,6 +151,9 @@ public final class SQL {
   public static final String MARK_FLAGGED_RETRIEVER_FILES_OBSOLETE =
     "UPDATE tblSequenceFile SET obsolete = 1 WHERE retriever = ? AND obsolete = 2";
 
+  public static final String MARK_SEQUENCE_FILE =
+    "UPDATE tblSeqenceFile SET obsolete = ? WHERE id = ?";
+
   // COUNT things
   public static final String COUNT_CATEGORIES =
     "SELECT COUNT(*) FROM tblCategory";
@@ -169,11 +170,11 @@ public final class SQL {
     "SELECT id, name FROM tblCategory";
   /* the sequence databases sort the categories by name and filter by obsolete */
   public static final String SELECT_SEQUENCE_CATEGORIES =
-    "SELECT id, name FROM tblCategory ORDER BY name ASC WHERE id IN (\n" +
+    "SELECT id, name FROM tblCategory WHERE id IN (\n" +
      "  SELECT DISTINCT categoryId FROM tblListing WHERE id IN (\n" +
      "    SELECT DISTINCT listingId FROM tblSequenceFile WHERE obsolete = 0\n" +
      "  )\n" +
-     ")";
+     ") ORDER BY name ASC";
   public static final String SELECT_CATEGORY_BY_NAME =
      "SELECT id FROM tblCategory WHERE name = ?";
   /** Select listings of a sequence category */
@@ -228,18 +229,19 @@ public final class SQL {
 
   /* Only used for an existence check currently */
   public static final String SELECT_SEQUENCE_FILE_BY_INFO =
-    "SELECT c.id, l.id, s.id\n" +
+    "SELECT c.id, l.id, s.id, s.obsolete\n" +
     "FROM tblSequenceFile as s\n" +
     "  INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
     "  INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
     "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
   /* Used when we only want the latest  */
-  public static final String SELECT_SEQUENCE_FILES_BY_INFO_NEWER =
-    "SELECT c.id, l.id, s.id\n" +
+  public static final String SELECT_SEQUENCE_FILE_BY_INFO_NEWER =
+    "SELECT c.id, l.id, s.id, s.obsolete\n" +
     "FROM tblSequenceFile as s\n" +
     "  INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
     "  INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
-    "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?";
+    "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?\n" +
+    "ORDER BY s.edition DESC LIMIT 1";
 
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_SEQUENCE_FILES =

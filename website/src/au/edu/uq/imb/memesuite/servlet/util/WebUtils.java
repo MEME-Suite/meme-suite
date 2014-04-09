@@ -8,6 +8,8 @@ import edu.sdsc.nbcr.opal.AppServicePortType;
 import org.apache.axis.SimpleTargetedChain;
 import org.apache.axis.client.AxisClient;
 import org.apache.axis.configuration.SimpleProvider;
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
 import org.globus.axis.gsi.GSIConstants;
 import org.globus.axis.transport.HTTPSSender;
 import org.globus.axis.util.Util;
@@ -612,6 +614,18 @@ public class WebUtils {
     }
   }
 
+  public static void copyToStdOutAsync(final InputStream in) {
+    Thread thread = new Thread() {
+      public void run() {
+        try {
+          copyToStdOut(in);
+        } catch (IOException e) {/* ignore */}
+      }
+    };
+    thread.setDaemon(true);
+    thread.start();
+  }
+
   /**
    * Generate the fine-print text for a logo, given a program name and if small
    * sample correction is enabled.
@@ -764,5 +778,41 @@ public class WebUtils {
       }
     }
     out.println(stars);
+  }
+
+  public static void sendmail(MemeSuiteProperties msp, String address, String from, String subject, String message) throws IOException, ServletException {
+    String sendmailPath = msp.getSendmail();
+    if (sendmailPath == null || sendmailPath.isEmpty()) return; // sendmail is not available
+    ProcessBuilder pb = new ProcessBuilder(msp.getSendmail());
+    pb.redirectErrorStream(true);
+    Process sendmail = pb.start();
+    copyToStdOutAsync(sendmail.getInputStream());
+    Writer out = null;
+    try {
+      out = new BufferedWriter(new OutputStreamWriter(sendmail.getOutputStream(), "UTF-8"));
+      out.write("To: "); out.write(address);
+      out.write("\nFrom: "); out.write(from);
+      out.write("\nReply-to: "); out.write(from);
+      out.write("\nSubject: "); out.write(subject);
+      out.write("\nContent-type: text/html\n\n");
+      out.write(message);
+      out.close();
+      out = null;
+    } finally {
+      if (out != null) {
+        try {
+          out.close();
+        } catch (IOException e) {/* ignore */}
+      }
+    }
+    try {
+      sendmail.waitFor();
+    } catch (InterruptedException e) {
+      throw new ServletException(e);
+    }
+    if (sendmail.exitValue() != 0) {
+      logger.log(Level.SEVERE, "Program " + sendmailPath +
+          " had non-zero exit value " + sendmail.exitValue() + ".");
+    }
   }
 }

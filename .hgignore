@@ -96,10 +96,12 @@ logging.conf
 ^scripts/meme$
 ^scripts/meme-chip$
 ^scripts/meme-get-motif$
+^scripts/meme-rename$
 ^scripts/meme_xml_to_html$
 ^scripts/metatest$
 ^scripts/mhmm2html$
 ^scripts/psp-gen$
+^scripts/texit$
 ^scripts/update-plot-usage$
 ^scripts/update-sequence-db$
 

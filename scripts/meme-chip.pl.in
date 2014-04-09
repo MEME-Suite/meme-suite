@@ -108,7 +108,6 @@ my $logger = undef;
 my $bin_dir = undef;
 my $etc_dir = undef;
 my $temp_dir = undef;
-my $site_url = undef;
 my $version = undef;
 my $revision = undef;
 my $release = undef;
@@ -152,9 +151,6 @@ sub initialise {
   $temp_dir = '@TMP_DIR@';
   # use the perl default if none is supplied or the replace fails
   $temp_dir = &tmpdir() if ($temp_dir eq '' || $temp_dir =~ m/^\@TMP[_]DIR\@$/);
-
-  # setup site URL
-  $site_url = '@SITE_URL@';
 
   # store program info
   $version = '@ARCHIVE_VERSION@';

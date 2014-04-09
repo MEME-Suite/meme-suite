@@ -52,9 +52,7 @@ public class Meme extends SubmitJob<Meme.Data> {
       out.startObject();
       out.property("posSeq", posSeq);
       if (negSeq != null) out.property("negSeq", negSeq);
-      if (background.getSource() == Background.Source.FILE) {
-        out.property("bfile", background.getBfile());
-      }
+      out.property("background", background);
       out.property("mode", mode);
       out.property("nMotifs", nMotifs);
       out.property("minWidth", minWidth);
@@ -73,6 +71,11 @@ public class Meme extends SubmitJob<Meme.Data> {
   
     public String description() {
       return description;
+    }
+
+    @Override
+    public String emailTemplate() {
+      return tmplVerify.getSubtemplate("message").toString();
     }
   
     public String cmd() {
@@ -130,6 +133,26 @@ public class Meme extends SubmitJob<Meme.Data> {
     advancedOptions = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
     footer = new ComponentFooter(cache, msp);
+  }
+
+  @Override
+  public String title() {
+    return tmplVerify.getSubtemplate("title").toString();
+  }
+
+  @Override
+  public String subtitle() {
+    return tmplVerify.getSubtemplate("subtitle").toString();
+  }
+
+  @Override
+  public String logoPath() {
+    return tmplVerify.getSubtemplate("logo").toString();
+  }
+
+  @Override
+  public String logoAltText() {
+    return tmplVerify.getSubtemplate("alt").toString();
   }
 
   @Override

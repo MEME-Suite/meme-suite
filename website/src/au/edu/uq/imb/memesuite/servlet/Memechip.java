@@ -72,11 +72,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       out.property("motifs", motifs);
       out.property("norc", norc);
       out.property("norand", norand);
-      if (background.getSource() == Background.Source.FILE) {
-        out.property("background", background.getBfile());
-      } else {
-        out.property("backgroundOrder", background.getSource().getGeneratedOrder());
-      }
+      out.property("background", background);
       out.property("memeOptMode", memeOptMode);
       out.property("memeOptNMotifs", memeOptNMotifs);
       out.property("memeOptMinW", memeOptMinW);
@@ -103,6 +99,11 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     @Override
     public String description() {
       return description;  // generated code
+    }
+
+    @Override
+    public String emailTemplate() {
+      return tmplVerify.getSubtemplate("message").toString();
     }
   
     @Override
@@ -203,6 +204,26 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     centrimoOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("centrimo_opts"));
     submitReset = new ComponentSubmitReset(cache);
     footer = new ComponentFooter(cache, msp);
+  }
+
+  @Override
+  public String title() {
+    return tmplVerify.getSubtemplate("title").toString();
+  }
+
+  @Override
+  public String subtitle() {
+    return tmplVerify.getSubtemplate("subtitle").toString();
+  }
+
+  @Override
+  public String logoPath() {
+    return tmplVerify.getSubtemplate("logo").toString();
+  }
+
+  @Override
+  public String logoAltText() {
+    return tmplVerify.getSubtemplate("alt").toString();
   }
 
   @Override

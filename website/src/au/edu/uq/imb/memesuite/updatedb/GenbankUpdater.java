@@ -126,7 +126,7 @@ public class GenbankUpdater extends SequenceUpdater {
       Iterator<GenbankGenome> iterator = genomes.iterator();
       while (iterator.hasNext()) {
         GenbankGenome genome = iterator.next();
-        if (sourceExists(genome)) {
+        if (sourceExists(genome, true)) {
           iterator.remove();
           logger.log(Level.INFO, "Already have " + genome);
         }

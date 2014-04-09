@@ -63,30 +63,60 @@ public abstract class SequenceUpdater implements Callable<Void> {
     progress = new Progress(status, name);
   }
 
-  protected boolean sourceExists(Source genome, boolean exact, long delta) throws SQLException {
+  /**
+   * Checks if a entry in the database exists for the combination of
+   * category name, listing name, sequence alphabet and sequence edition. Can also
+   * check for editions that are newer or within delta of the given edition.
+   * In some rare cases a sequence of interest may have been marked obsolete, for
+   * example if the latest edition has been manually deleted, this also allows
+   * removing the obsolete flag.
+   * @param genome contains the information about the genome to be queried.
+   * @param deobsolete should an existing genome matching the criteria be deobsoleted?
+   * @param exact does the match have to be exact or are newer editions allowed?
+   * @param delta the allowance made for editions to be older.
+   * @return true if the database contains a sequence matching the criteria.
+   * @throws SQLException if the database access doesn't work.
+   */
+  protected boolean sourceExists(Source genome, boolean deobsolete, boolean exact, long delta) throws SQLException {
     boolean exists = false;
-    Connection connection = null;
+    Long fileId = null;
+    Boolean obsolete = null;
+    Connection conn = null;
     dbLock.readLock().lock();
     try {
-      connection = dataSource.getConnection();
-      PreparedStatement statement = connection.prepareStatement(
-          exact ? SELECT_SEQUENCE_FILE_BY_INFO : SELECT_SEQUENCE_FILES_BY_INFO_NEWER);
-      statement.setString(1, genome.getCategoryName());
-      statement.setString(2, genome.getListingName());
-      statement.setInt(3, genome.guessAlphabet().toInt());
-      statement.setLong(4, genome.getSequenceEdition() - delta);
-      ResultSet resultSet = statement.executeQuery();
+      conn = dataSource.getConnection();
+      PreparedStatement ps = conn.prepareStatement(
+          exact ? SELECT_SEQUENCE_FILE_BY_INFO : SELECT_SEQUENCE_FILE_BY_INFO_NEWER);
+      ps.setString(1, genome.getCategoryName());
+      ps.setString(2, genome.getListingName());
+      ps.setInt(3, genome.guessAlphabet().toInt());
+      ps.setLong(4, genome.getSequenceEdition() - delta);
+      ResultSet resultSet = ps.executeQuery();
       if (resultSet.next()) {
+        fileId = resultSet.getLong(3);
+        obsolete = resultSet.getInt(4) != 0;
         exists = true;
       }
       resultSet.close();
-      statement.close();
-      connection.close();
-      connection = null;
-    } finally {
-      if (connection != null) {
+      ps.close();
+      if (deobsolete && exists && obsolete) {
+        dbLock.writeLock().lock();
         try {
-          connection.close();
+          ps = conn.prepareStatement(MARK_SEQUENCE_FILE);
+          ps.setInt(1, 0); // set obsolete = 0
+          ps.setLong(2, fileId);
+          ps.executeUpdate();
+          ps.close();
+        } finally {
+           dbLock.writeLock().unlock();
+        }
+      }
+      conn.close();
+      conn = null;
+    } finally {
+      if (conn != null) {
+        try {
+          conn.close();
         } catch (SQLException e) {
           logger.log(Level.SEVERE, "Unable to close database connection after error.");
         }
@@ -96,8 +126,8 @@ public abstract class SequenceUpdater implements Callable<Void> {
     return exists;
   }
 
-  protected boolean sourceExists(Source genome) throws SQLException {
-    return sourceExists(genome, true, 0);
+  protected boolean sourceExists(Source genome, boolean deobsolete) throws SQLException {
+    return sourceExists(genome, deobsolete, true, 0);
   }
 
   protected boolean loginFtp(FTPClient ftp, String host) throws IOException {

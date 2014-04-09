@@ -16,36 +16,21 @@ SEDSPEC = \
   -e 's%@ARCHIVE_REVISION@%$(ARCHIVE_REVISION)%' \
   -e 's%@ARCHIVE_DATE@%$(ARCHIVE_DATE)%' \
   -e 's%@ARCHIVE_VERSION@%$(VERSION)%' \
-  -e 's%@WEB_DIR@%$(WEBDIR)%' \
   -e 's%@TMP_DIR@%$(MEME_TEMP)%' \
   -e 's%@WHICHPERL@%$(PERL)%' \
+  -e 's%@WHICHPYTHON@%$(PYTHON)%' \
+  -e 's%@WHICHJAVA@%$(JAVA)%' \
   -e 's%@WHICHCONVERT@%$(CONVERT)%' \
   -e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
-  -e 's%@WHICHJAVA@%$(JAVA)%' \
-  -e 's%@PERLMODDIR@%$(perlmoddir)%' \
   -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
   -e 's%@PYTHONLIBDIR@%$(libdir)/python%' \
   -e 's%@JAVALIBDIR@%$(libdir)/java%' \
-  -e 's%@WHICHPYTHON@%$(PYTHON)%' \
-  -e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
-  -e 's%@MACH_ID@%$(MACHID)%' \
-  -e 's%@sendmail@%$(SENDMAIL)%' \
-  -e 's%@mail@%$(MAIL)%' \
-  -e 's%\@CONTACT\@%$(CONTACT)%' \
   -e 's%@LAM_BIN@%$(LAMBIN)%' \
-  -e 's%@MPICMD@%$(MPI_CMD)%' \
-  -e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
-  -e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
   -e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
   -e 's%@BINDIR@%$(bindir)%' \
   -e 's%@MEMELOGS@%$(MEME_LOGS)%' \
   -e 's%@MEMEDB@%$(MEME_DB)%' \
-  -e 's%@HOST_NAME@%$(HOSTNAME)%' \
-  -e 's%@MEMEUSER@%$(MEME_USER)%' \
-  -e 's%@MPI_TYPE@%$(MPITYPE)%' \
-  -e 's%@S_VERSION@%$(VERSION)%' \
   -e 's%@SITE_URL@%$(URL)%' \
-  -e 's%@OPAL@%$(OPAL_URL)%' \
   -e 's%@MAX_TIME@%$(MAXTIME)%' \
   -e 's%@DOCDIR@%$(MEME_DOC_DIR)/%'
 
@@ -118,6 +103,7 @@ BUILT_UTILS = \
   matrix2meme \
   meme-chip \
   meme-get-motif \
+  meme-rename \
   meme_xml_to_html \
   meme2meme \
   nmica2meme \
@@ -132,7 +118,6 @@ BUILT_UTILS = \
   uniprobe2meme
 
 UTILS = \
-  meme-rename \
   plotgen \
   sd \
   $(BUILT_UTILS)
@@ -162,12 +147,12 @@ WEBSERVICE_SERVICES = \
 #utilities
 WEBSITE_BUILT_WEBUTILS = \
   lrun \
+  texit \
   update-plot-usage \
   update-sequence-db
 
 WEBSITE_WEBUTILS = \
   plot-usage \
-  texit \
   usage-reports \
   $(WEBSITE_BUILT_WEBUTILS)
 
@@ -248,12 +233,10 @@ EXTRA_DIST = \
   $(OTHER_PERL_MOD) \
   $(NORMAL_PYTHON_LIB) \
   dependencies.pl \
-  meme-rename \
   obo2dag.jar \
   plotgen \
   plot-usage \
   sd \
-  texit \
   usage-reports \
   $(INPUT_FILES)
 

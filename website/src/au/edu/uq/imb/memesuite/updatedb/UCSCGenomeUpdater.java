@@ -126,7 +126,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
       Iterator<UCSCGenome> iterator = genomes.iterator();
       while (iterator.hasNext()) {
         UCSCGenome genome = iterator.next();
-        if (sourceExists(genome)) {
+        if (sourceExists(genome, true)) {
           iterator.remove();
           logger.log(Level.INFO, "Already have " + genome.getNamePrefix());
         }

@@ -215,6 +215,58 @@ function create_job_detail_motif(item, inputs, even) {
   return create_row(even, item["name"], value);
 }
 
+function create_job_detail_gomo(item, inputs, even) {
+  "use strict";
+  var input, value, file, description;
+  if (typeof inputs[item["key"]] === "undefined" || inputs[item["key"]] == null) {
+    return null;
+  }
+  input = inputs[item["key"]];
+  value = document.createElement("span");
+  value.appendChild(document.createTextNode("The database "));
+  file = document.createElement("span");
+  file.className = "file";
+  file.innerHTML = input["db_name"];
+  value.appendChild(file);
+  value.appendChild(document.createTextNode(" described as "));
+  description = document.createElement("span");
+  description.innerHTML = input["db_description"];
+  value.appendChild(description);
+  return create_row(even, item["name"], value);
+}
+
+function create_job_detail_background(item, inputs, even) {
+  "use strict";
+  var input, source, order, file, text, fileOrig, fileSafe, value;
+  if (typeof inputs[item["key"]] === "undefined" ||  inputs[item["key"]] == null) {
+    return null;
+  }
+  input = inputs[item["key"]];
+  source = input["source"];
+  if (source == "UNIFORM") {
+    value = document.createTextNode("A uniform background.");
+  } else if (source == "MEME") {
+    value = document.createTextNode("The background specified in the motif input.");
+  } else if (source == "FILE") {
+    file = input["file"];
+    text = (file["safe-file"] === file["orig-file"] ? 
+        "The background from !!SAFE-NAME!!." : 
+        "The background from !!ORIG-NAME!! which was renamed to !!SAFE-NAME!!.");
+    fileOrig = document.createElement("span");
+    fileOrig.className = "file";
+    fileOrig.appendChild(document.createTextNode(file["orig-file"]));
+    fileSafe = document.createElement("span");
+    fileSafe.className = "file";
+    fileSafe.appendChild(document.createTextNode(file["safe-file"]));
+    value = replace_tokens(text, "!!ORIG-NAME!!", fileOrig, "!!SAFE-NAME!!", fileSafe);
+  } else { // source == "ORDER_X" where X is 0, 1, 2, 3 or 4
+    order = input["order"];
+    value = document.createTextNode("A order-" + order + 
+        " background generated from the supplied sequences.");
+  }
+  return create_row(even, item["name"], value);
+}
+
 function create_job_detail_file(item, inputs, even) {
   var input, text, fileOrig, fileSafe;
   if (typeof inputs[item["key"]] == "undefined" || inputs[item["key"]] == null) {
@@ -228,7 +280,7 @@ function create_job_detail_file(item, inputs, even) {
   fileSafe = document.createElement("span");
   fileSafe.className = "file";
   fileSafe.appendChild(document.createTextNode(input["safe-file"]));
-  return create_row(even, item["name"], replace_tokens(text, "!!ORIG-FILE!!", fileOrig, "!!SAFE-FILE!!", fileSafe));
+  return create_row(even, item["name"], replace_tokens(text, "!!ORIG-NAME!!", fileOrig, "!!SAFE-NAME!!", fileSafe));
 }
 
 function create_job_detail_choice(item, inputs, even) {
@@ -299,8 +351,12 @@ function create_job_row(item, inputs, even) {
   type = item["type"];
   if (type == "sequences") {
     return create_job_detail_sequence(item, inputs, even);
-  } if (type == "motifs") {
+  } else if (type == "motifs") {
     return create_job_detail_motif(item, inputs, even);
+  } else if (type == "gomo") {
+    return create_job_detail_gomo(item, inputs, even);
+  } else if (type == "background") {
+    return create_job_detail_background(item, inputs, even);
   } else if (type == "file") {
     return create_job_detail_file(item, inputs, even);
   } else if (type == "choice") {
@@ -378,6 +434,11 @@ function resize_preview() {
 }
 
 function query_status() {
+  if (typeof service === "undefined" || typeof id === "undefined") {
+    clearInterval(job_status_timer);
+    return;
+  }
+  var url, request;
   url = "../info/status?service=" + service + "&id=" + id + "&xml=1";
   request = new XMLHttpRequest();
   request.addEventListener("load", function(e) {

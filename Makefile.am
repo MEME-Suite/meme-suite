@@ -9,6 +9,7 @@ SUBDIRS = src scripts tests doc etc
 SEDSPEC = \
   -e 's%@catalina.home@%$(CATALINA_HOME)%' \
   -e 's%@version@%$(VERSION)%' \
+  -e 's%@site.url@%${URL}%' \
   -e 's%@site.services@%$(OPAL_URL)%' \
   -e 's%@site.DN@%$(OPAL_DN)%' \
   -e 's%@site.contact@%$(CONTACT)%' \
@@ -16,7 +17,8 @@ SEDSPEC = \
   -e 's%@bin.dir@%$(bindir)%' \
   -e 's%@etc.dir@%$(sysconfdir)%' \
   -e 's%@lib.dir@%$(libdir)%' \
-  -e 's%@db.dir@%$(MEME_DB)%'
+  -e 's%@db.dir@%$(MEME_DB)%' \
+  -e 's%@sendmail@%$(SENDMAIL)%'
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties
 
