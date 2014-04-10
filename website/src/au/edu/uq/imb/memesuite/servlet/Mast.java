@@ -99,6 +99,7 @@ public class Mast extends SubmitJob<Mast.Data> {
       if (strands.equals("ignore")) addArgs(args, "-norc");
       addArgs(args, "-ev", seqEvalue);
       if (motifEvalue != null) addArgs(args, "-mev", motifEvalue);
+      addArgs(args, "-nseqs", sequences.getSequenceCount());
       if (sequences instanceof SequenceDB) {
         addArgs(args, "-df", escapeOpal(((SequenceDB) sequences).getSequenceName()));
       } else {

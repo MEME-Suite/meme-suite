@@ -507,8 +507,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
         "sequences in the file \"" + genome.getSequenceFile() + "\"");
     progress.setTask("Calculating background and statistics for " + genome, 0, genome.getSequenceFile().length());
     String seqs = genome.getSequenceFile().getName();
-    String bg = seqs + ".bfile";
-    File bgFile = new File(dbDir, bg);
+    File bgFile = new File(dbDir, seqs + ".bfile");
     FastaGetMarkovSummary summary = generateBackground(binDir, genome.getSequenceFile(), bgFile, progress);
     genome.setBgFile(bgFile);
     genome.setStats(summary.count, summary.minLen, summary.maxLen, summary.avgLen, 0.0, summary.totalLen);

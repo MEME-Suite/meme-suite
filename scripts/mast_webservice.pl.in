@@ -15,6 +15,7 @@ mast_webservice [options] <motifs file> [<sequence database>]
     -norc             don't process the rc strand; not compatible with -sep
     -ev <thresh>      display sequences with evalue below this threshold
     -mev <thresh>     Ignore motifs with evalue above this threshold
+    -nseqs <count>    Set the minimum sequence count for quick E-value calculation.
     -upload_db <file> uploaded sequence database
     -df <name>        Name to show for sequence database; encoded with modified URL encoding
     -help             brief help message
@@ -97,6 +98,7 @@ $opts_ok = GetOptions(
   'norc' => \$norc,
   'ev=f' => \$ev,
   'mev=f' => \$mev,
+  'nseqs=i' => \$nseqs,
   'upload_db=s' => \$upload_db,
   'df=s' => \$df,
   'help|?' => \$help
@@ -139,11 +141,11 @@ if ($db_pattern) {
     # get the background file if it exists
     $bfile = $db . '.bfile' if (-e ($file . '.bfile'));
     # get the number of sequences if it exists
-    if (-e ($file . '.nseqs')) {
-      my ($nseqs_file, $content);
-      sysopen($nseqs_file, $file . '.nseqs', O_RDONLY);
-      $content = do {local $/; <$nseqs_file>}; #slurp file
-      close($nseqs_file);
+    if (not defined($nseqs) && -e ($file . '.nseqs')) {
+      my ($nseqs_fh, $content);
+      sysopen($nseqs_fh, $file . '.nseqs', O_RDONLY);
+      $content = do {local $/; <$nseqs_fh>}; #slurp file
+      close($nseqs_fh);
       if ($content =~ m/^\s*(\d+)\s*$/) {
         $nseqs = int($1);
       }
@@ -176,7 +178,6 @@ if (defined($upload_db)) {
   } else {
     $db = $upload_db;
     $bfile = undef;
-    $nseqs = undef;
   }
 }
 unless (defined($motifs)) {

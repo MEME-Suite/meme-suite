@@ -13,6 +13,7 @@
         -norc             don't process the rc strand; not compatible with -sep
         -ev <thresh>      display sequences with evalue below this threshold
         -mev <thresh>     Ignore motifs with evalue above this threshold
+        -nseqs <count>    Reduce memory usage by allowing early calculation of E-values
         -upload_db <file> uploaded sequence database
         -df <name>        Name to show for sequence database; underscores are converted to spaces
         -help             brief help message
