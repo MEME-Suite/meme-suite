@@ -252,12 +252,11 @@ MemeMenu.data = {
           "title": "SpaMo Sample",
           "info": "See sample output from SpaMo",
           "url": "doc/examples/spamo_example_output_files/spamo.html"
-        },/* {
+        }, {
           "title": "GOMo",
           "info": "See sample output from GOMo.",
           "url": "doc/examples/gomo_example_output_files/gomo.html"
-          //TODO Generate sample output from GOMo
-        },*/ {
+        }, {
           "divider": true,
           "title": "Motif Scanning"
         }, {
