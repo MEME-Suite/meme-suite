@@ -41,7 +41,6 @@ create_examples [options] [list of examples to generate]
 =cut
 
 my @example_dirs = (
-  'ama_example_output_files',
   'ame_example_output_files',
   'centrimo_example_output_files',
   'dreme_example_output_files',
@@ -148,51 +147,25 @@ sub create_examples {
   }
   # gomo
   if ($negate_list xor $listed_examples->{"gomo"}) {
-    # first need to create AMA example
     print "Creating GOMo example\n";
-    print "Creating AMA example needed by GOMO example\n";
     create_example(
-      ["ama", "-oc", "ama_example_output_files", "-pvalues", "-id", "1",
-        #"crp0.meme.html", 
-        "dpinteract.meme", 
-        "bacteria_escherichia_coli_k12_1000_199.na", 
-        "bacteria_escherichia_coli_k12_1000_199.na.bfile"
+      [\&gomo_runner, 
+      "dpinteract.meme", # motifs for AMA & meme2images
+      "bacteria_escherichia_coli_k12_1000_199.na", # sequences for AMA
+      "bacteria_escherichia_coli_k12_1000_199.na.bfile", # background for AMA
+      "bacteria_escherichia_coli_k12_1000_199.na.csv", # gene map for GOMo
+      "go.dag", # GO DAG for GOMo
+      "ada" # motif IDs for AMA
       ],
-      "ama_example_output_files", 
+      "gomo_example_output_files", 
       [
-        #"../../tests/common/crp0.meme.html",
         {method => "wget", url => $data."dpinteract.meme"},
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na"},
-        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.bfile"}
-      ],
-      [\&test_exists, "ama.xml", \&test_exists, "ama.txt"]);
-    # Then need to create image files for gomo.
-    print "Creating images needed by GOMO example\n";
-    create_example(
-      ["meme2images", "-png", 
-        #"crp0.meme.html",
-        "dpinteract.meme", 
-        "meme2images_files"
-      ],
-      "meme2images_files",
-      [
-        #"../../tests/common/crp0.meme.html"
-        {method => "wget", url => $data."dpinteract.meme"}
-      ], []);
-    # Now run gomo
-    create_example(
-      ["gomo", "-oc", "gomo_example_output_files", "-dag", "go.dag", 
-       "-images", "meme2images_files",
-       "bacteria_escherichia_coli_k12_1000_199.na.csv", "ama.xml"],
-      "gomo_example_output_files", 
-      ["ama_example_output_files/ama.xml",
-        "meme2images_files",
+        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.bfile"},
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.csv"},
         {method => "wget", url => $data."go.dag"}
       ],
       [\&test_html, "gomo.html", \&test_exists, "gomo.xml"]);
-    # Delete images directory
-    rmdir("meme2images_files");
   }
   # mast
   if ($negate_list xor $listed_examples->{"mast"}) {
@@ -350,6 +323,36 @@ sub glam2scan_runner {
   $status = system(join(" ", "glam2scan", @args)." > ".catfile($out, "glam2scan.txt"));
   return $status if $status;
   $status = system("glam2scan2html ".catfile($out, "glam2scan.txt")." > ".catfile($out, "glam2scan.html"));
+  return $status;
+}
+
+sub gomo_runner {
+  my ($out, $motifs, $sequences, $bfile, $map, $dag, @ids) = @_;
+  my $status;
+  my @args = ();
+  # create AMA arguments
+  push(@args, 'ama', '-oc', '.', '-pvalues');
+  foreach my $id (@ids) {
+    push(@args, '-motif', $id);
+  }
+  push(@args, $motifs, $sequences, $bfile);
+  # run AMA
+  print join(" ", @args), "\n";
+  $status = system(@args);
+  return $status if $status;
+  if (!&test_exists('ama.xml')) {
+    warn("Test failed on ama.xml");
+    return 1;
+  }
+  # run meme2images
+  @args = ('meme2images', '-png', $motifs, '.');
+  print join(" ", @args), "\n";
+  $status = system(@args);
+  return $status if $status;
+  # run GOMo
+  @args = ("gomo", '--oc', $out, '--dag', $dag, '--images', '.', $map, 'ama.xml');
+  print join(" ", @args), "\n";
+  $status = system(@args);
   return $status;
 }
 
