@@ -73,7 +73,6 @@ NORMAL_FILES = \
   mcast.html \
   meme.html \
   meme-chip.html \
-  meme-chip-tutorial.html \
   meme-format.html \
   meme-rename.html \
   meme2images.html \
