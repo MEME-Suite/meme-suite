@@ -19,10 +19,12 @@ typedef enum {INVALID_ALPH, PROTEIN_ALPH, DNA_ALPH} ALPH_T;
 
 typedef enum {INVALID_SIZE, ALPH_SIZE, AMBIG_SIZE, ALL_SIZE} ALPH_SIZE_T;
 
+typedef const short* ALPH_INDEX_T;
+
 #define PROTEIN_ASIZE 20
 #define DNA_ASIZE 4
 
-extern short const * const ALPH_INDEX[];
+extern const ALPH_INDEX_T ALPH_INDEX[];
 
 /*
  * Get the name of the alphabet - useful for error messages
@@ -35,27 +37,25 @@ const char* alph_name(ALPH_T alph);
 int alph_size(ALPH_T alph, ALPH_SIZE_T which_size);
 
 /*
- * Get the alphabet index of a letter
+ * Get the alphabet index of a letter. 
  *
- * Declared in the header so it can be inlined
+ * Assumes that the alphabet is valid and that the letter is
+ * represented by one byte and does not exceed 255 (if treated as unsigned)
  */
-static inline int alph_index(ALPH_T alph, char letter) {
-  assert(ALPH_INDEX[alph]);
-  letter = toupper(letter);
-  if (letter < 'A' || letter > 'Z') return -1;
-  return ALPH_INDEX[alph][(int)(letter - 'A')];
-}
+#define alph_index(alph, letter) (ALPH_INDEX[(alph)][(letter) - '\0'])
 
 /*
- * Get the alphabet index of a letter; assumes letter is already uppercase
- *
- * Declared in the header so it can be inlined
+ * Get the ALPH_INDEX_T for this alphabet (it's an array but who knows it might change)
  */
-static inline int alph_index_upper(ALPH_T alph, char letter) {
-  assert(ALPH_INDEX[alph]);
-  if (letter < 'A' || letter > 'Z') return -1;
-  return ALPH_INDEX[alph][(int)(letter - 'A')];
-}
+#define alph_indexer(alph) (ALPH_INDEX[(alph)])
+
+/*
+ * Lookup the index of a letter in the passed ALPH_INDEX_T
+ *
+ * Assumes that the letter is represented by one byte and hence does not exceed
+ * 255 when treated as unsigned.
+ */
+#define alph_index2(index, letter) (index)[(letter) - '\0'];
 
 /*
  * Get the letter at an index of the alphabet
