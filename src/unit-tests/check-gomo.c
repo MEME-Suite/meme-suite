@@ -250,61 +250,6 @@ START_TEST(read_csv_file) {
 }
 END_TEST
 
-/*******************************************************************
- * This functions tests the shuffle sequence functionality
- ********************************************************************/
-START_TEST(shuffle_sequence_test){
-	fprintf(stdout,"check sequence shuffling ...\n");
-	SEQ_T* shuffled_s =  NULL;
-	char* s = "AAAAATTTTCCCGG";
-	SEQ_T* sequence = allocate_seq("Origin","sample from",0,s);
-	shuffle_sequence(sequence,0,&shuffled_s);
-
-	fail_if(get_seq_length(sequence) != get_seq_length(shuffled_s));
-	int i;
-	int* counts1 = (int *)mm_malloc(sizeof(int) * 4);
-	int* counts2 = (int *)mm_malloc(sizeof(int) * 4);
-	for (i=0;i<4;++i){
-		counts1[i] = 0;
-		counts2[i] = 0;
-	}
-	for (i=0;i<get_seq_length(sequence);++i){
-		if (get_seq_char(i,sequence)=='A')
-			++counts1[0];
-		else if (get_seq_char(i,sequence)=='T')
-			++counts1[1];
-		else if (get_seq_char(i,sequence)=='C')
-			++counts1[2];
-		else if (get_seq_char(i,sequence)=='G')
-			++counts1[3];
-
-		if (get_seq_char(i,shuffled_s)=='A')
-			++counts2[0];
-		else if (get_seq_char(i,shuffled_s)=='T')
-			++counts2[1];
-		else if (get_seq_char(i,shuffled_s)=='C')
-			++counts2[2];
-		else if (get_seq_char(i,shuffled_s)=='G')
-			++counts2[3];
-	}
-	fprintf(stdout,"Origin  : %s A:%d T:%d C:%d G:%d\n",get_raw_sequence(sequence),counts1[0],counts1[1],counts1[2],counts1[3]);
-	fprintf(stdout,"Shuffled: %s A:%d T:%d C:%d G:%d\n",get_raw_sequence(shuffled_s),counts2[0],counts2[1],counts2[2],counts2[3]);
-	fail_if(counts1[0] != counts2[0]);
-	fail_if(counts1[1] != counts2[1]);
-	fail_if(counts1[2] != counts2[2]);
-	fail_if(counts1[3] != counts2[3]);
-
-	fail_if(strcmp(get_raw_sequence(sequence),get_raw_sequence(shuffled_s)) == 0);
-
-	myfree(counts1);
-	myfree(counts2);
-	free_seq(sequence);
-	free_seq(shuffled_s);
-	fprintf(stdout,"...successful\n");
-}
-END_TEST
-
-
 static void setup (void) {
 }
 
@@ -317,7 +262,6 @@ Suite *make_gomo_suite (void) {
   suite_add_tcase(s, standard);
   tcase_add_test(standard, read_csv_file);
   tcase_add_test(standard, check_zscore);
-  tcase_add_test(standard, shuffle_sequence_test);
   tcase_add_test(standard, ranksum_test);
   tcase_add_checked_fixture(standard, setup, teardown);
   return s;

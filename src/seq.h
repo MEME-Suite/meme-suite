@@ -19,6 +19,9 @@ typedef struct seq SEQ_T;
 // A background calculation object.
 typedef struct bgcalc BGCALC_T;
 
+#define SEQ_KEEP 1
+#define SEQ_NOAMBIG 2
+
 /****************************************************************************
  * Allocate one sequence object.
  ****************************************************************************/
@@ -59,9 +62,8 @@ int get_seq_gc
    SEQ_T* a_sequence);
 char* get_raw_sequence
   (SEQ_T* a_sequence);
+int8_t* get_isequence(SEQ_T* a_sequence);
 int* get_int_sequence
-  (SEQ_T* a_sequence);
-void allocate_int_sequence
   (SEQ_T* a_sequence);
 int* get_gc_sequence
   (SEQ_T* a_sequence);
@@ -75,6 +77,12 @@ void set_total_gc_sequence
  **************************************************************************/
 SEQ_T* copy_sequence
   (SEQ_T* source_sequence);
+
+/**************************************************************************
+ * Convert a sequence to an indexed version. This is a one-way conversion
+ * but you can choose to keep the source sequence if you need it
+ **************************************************************************/
+void index_sequence(SEQ_T* seq, ALPH_T alpha, int options);
 
 /**************************************************************************
  * Sometimes a sequence object contains only a portion of the actual
@@ -167,17 +175,6 @@ ARRAY_T* calculate_background(
   ALPH_T alph,
   SEQ_T* seq,
   BGCALC_T** bgcalc
-);
-
-/**********************************************************************
-  shuffle_sequence()
-
-  shuffle a given sequences based on their content
-**********************************************************************/
-void shuffle_sequence(
-  SEQ_T* seq,			/* original sequence IN */
-  unsigned int seed,	/* seed IN */
-  SEQ_T** target		/* target sequence OUT */
 );
 
 /****************************************************************************

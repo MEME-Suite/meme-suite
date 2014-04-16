@@ -27,6 +27,7 @@ struct seq {
   int   offset;                 // Offset from the start of complete sequence.
   float weight;                 // Sequence weight.
   char* sequence;               // The actual sequence.
+  int8_t* isequence;           // indexed sequence
   int*  intseq;                 // The sequence in integer format.
   int*  gc;                     // Cumulative GC counts; note: 2Gb size limit.
   double total_gc;              // Total frequency of G and C in sequence; DNA only
@@ -91,6 +92,7 @@ SEQ_T* allocate_seq
   new_sequence->length = strlen(sequence);
   new_sequence->offset = offset;
   new_sequence->weight = 1.0;
+  new_sequence->isequence = NULL;
   new_sequence->intseq = NULL;
   new_sequence->gc = NULL;
   new_sequence->is_complete = TRUE;
@@ -193,6 +195,7 @@ char* get_raw_sequence
   (SEQ_T* a_sequence)
 {
   assert(a_sequence != NULL);
+  assert(a_sequence->sequence != NULL);
   return(a_sequence->sequence);
 }
 
@@ -206,6 +209,13 @@ char* get_raw_subsequence
   strncpy(subsequence, sequence + start, stop - start + 1);
   subsequence[stop - start + 1] = 0;
   return(subsequence);
+}
+
+int8_t* get_isequence(SEQ_T* a_sequence)
+{
+  assert(a_sequence != NULL);
+  assert(a_sequence->isequence != NULL);
+  return(a_sequence->isequence);
 }
 
 int* get_int_sequence
@@ -244,31 +254,93 @@ SEQ_T* copy_sequence
   (SEQ_T* source_sequence)
 {
   // Allocate the sequence object.
-  SEQ_T* new_sequence = allocate_seq(source_sequence->name,
-				     source_sequence->desc,
-				     source_sequence->offset,
-				     source_sequence->sequence);
+  SEQ_T* new_sequence;
 
-  // Copy additional fields.
+  new_sequence = (SEQ_T*)mm_malloc(sizeof(SEQ_T));
+
+  // Store the name
+  // moving from one buffer to another of identical size so no truncation
+  strncpy(new_sequence->name, source_sequence->name, MAX_SEQ_NAME);
+  new_sequence->name[MAX_SEQ_NAME] = '\0';
+
+  // Store the description
+  // moving from one buffer to another of identical size so no truncation
+  strncpy(new_sequence->desc, source_sequence->desc, MAX_SEQ_COMMENT);
+  new_sequence->desc[MAX_SEQ_COMMENT] = '\0';
+
+  // Fill in the always set fields
+  new_sequence->length = source_sequence->length;
+  new_sequence->offset = source_sequence->offset;
   new_sequence->weight = source_sequence->weight;
   new_sequence->is_complete = source_sequence->is_complete;
+
+  // copy over the sequence (note that either this or the isequence will be present)
+  if (source_sequence->sequence != NULL) {
+    new_sequence->sequence = mm_malloc(sizeof(char) * (source_sequence->length + 1));
+    memcpy(new_sequence->sequence, source_sequence->sequence, (sizeof(char) * source_sequence->length));
+    new_sequence->sequence[source_sequence->length] = '\0';
+  } else {
+    new_sequence->sequence = NULL;
+  }
+  // copy over the isequence (note that either this or the sequence will be present)
+  if (source_sequence->isequence != NULL) {
+    new_sequence->isequence = mm_malloc(sizeof(int8_t) * source_sequence->length);
+    memcpy(new_sequence->isequence, source_sequence->isequence, (sizeof(int8_t) * source_sequence->length));
+  } else {
+    new_sequence->isequence = NULL;
+  }
+  // copy over the int sequence (this may be present, used by mhmm code, 
+  // required to be int so that hashing of multiple characters can be done)
   if (source_sequence->intseq != NULL) {
     new_sequence->intseq = (int*)mm_malloc(sizeof(int) * source_sequence->length);
-    int i;
-    for (i = 0; i < source_sequence->length; i++) {
-      new_sequence->intseq[i] = source_sequence->intseq[i];
-    }
+    memcpy(new_sequence->intseq, source_sequence->intseq, (sizeof(int) * source_sequence->length));
+  } else {
+    new_sequence->intseq = NULL;
   }
+  // copy over the gc count (this may be present, used by mhmm code)
   if (source_sequence->gc != NULL) {
     new_sequence->gc = (int*)mm_malloc(sizeof(int) * source_sequence->length);
-    int i;
-    for (i = 0; i < source_sequence->length; i++) {
-      new_sequence->gc[i] = source_sequence->gc[i];
-    }
+    memcpy(new_sequence->gc, source_sequence->gc, (sizeof(int) * source_sequence->length));
+  } else {
+    source_sequence->gc = NULL;
   }
-
   return(new_sequence);
 }
+
+/**************************************************************************
+ * Convert a sequence to an indexed version. This is a one-way conversion
+ * but you can choose to keep the source sequence if you need it
+ **************************************************************************/
+void index_sequence(SEQ_T* seq, ALPH_T alpha, int options) {
+  int asize, index;
+  char *in;
+  int8_t *out;
+  ALPH_INDEX_T indexer;
+  in = seq->sequence;
+  if ((options & SEQ_KEEP) != 0 || sizeof(char) != sizeof(int8_t)) {
+    out = mm_malloc(sizeof(int8_t) * seq->length);
+    seq->isequence = out;
+  } else {
+    // use the same memory and overwrite the sequence with the indexed version
+    out = (int8_t*)seq->sequence;
+    seq->isequence = out;
+    seq->sequence = NULL;
+  }
+  indexer = alph_indexer(alpha);
+  if ((options & SEQ_NOAMBIG) != 0) {
+    asize = alph_size(alpha, ALPH_SIZE);
+    for (; *in != '\0'; in++, out++) {
+      *out = alph_index2(indexer, *in);
+      // mark ambiguous characters as unknown
+      if (*out >= asize) *out = -1;
+    }
+  } else {
+    for (; *in != '\0'; in++, out++) {
+      *out = alph_index2(indexer, *in);
+    }
+  }
+}
+
 
 /**************************************************************************
  * Sometimes a sequence object contains only a portion of the actual
@@ -323,12 +395,6 @@ void remove_flanking_xs
   myfree(sequence->sequence);
   sequence->sequence = new_seq;
   sequence->length -= 2;
-}
-
-void allocate_int_sequence
-  (SEQ_T* sequence)
-{
-  sequence->intseq = (int *)mm_malloc(sizeof(int) * sequence->length);
 }
 
 /**************************************************************************
@@ -666,8 +732,12 @@ ARRAY_T* calculate_background(
   }
   // we have a sequence to add to the background calculation
   for (i = 0; i < seq->length; i++) {
-    c = get_seq_char(i, seq);
-    a_index = alph_index(alph, c);
+    // check if the sequence has been indexed
+    if (seq->isequence) {
+      a_index = seq->isequence[i];
+    } else {
+      a_index = alph_index(alph, seq->sequence[i]);
+    }
     if (a_index == -1 || a_index >= a_size) continue;
     calc->chunk_counts[a_index]++;
     calc->chunk_seen++;
@@ -701,45 +771,6 @@ ARRAY_T* calculate_background(
   return NULL;
 }
 
-/**********************************************************************
-  shuffle_sequence()
-
-  shuffle a given sequences based on their content
-**********************************************************************/
-void shuffle_sequence(
-  SEQ_T* seq,		/* original sequence IN */
-  unsigned int seed,	/* seed IN */
-  SEQ_T** target	/* target sequence OUT */
-){
-	my_srand(seed);
-	assert(*target==NULL);
-	// reset target if not null
-	if (*target != NULL){
-		free_seq(*target);
-	}
-
-	*target = allocate_seq(get_seq_name(seq),"shuffled",get_seq_offset(seq),get_raw_sequence(seq));
-	char *raw = get_raw_sequence(*target);
-
-	/* copy original in temp string */
-	char* tmp = (char*)mm_calloc(get_seq_length(seq)+1,sizeof(char));
-	strcpy(tmp,get_raw_sequence(seq));
-	tmp[get_seq_length(seq)]='\0';
-
-	int i,j;
-	char *ss;
-	char *dd;
-	for(j=0,i=get_seq_length(seq);i>0;i--){
-		// Pick a random number in the range:
-		int pick = rand() % i;
-		raw[j++] = tmp[pick];
-		// "shift" routine here eliminates the "picked" base from the _src string:
-		// dd starts at the picked position: ss is one beyond that:
-		for( dd = tmp+pick , ss = dd + 1 ; *dd ; *dd++=*ss++ );
-	}
-	myfree(tmp);
-}
-
 /****************************************************************************
  * Free one sequence object.
  ****************************************************************************/
@@ -750,6 +781,7 @@ void free_seq
     return;
   }
   myfree(a_sequence->sequence);
+  myfree(a_sequence->isequence);
   myfree(a_sequence->intseq);
   myfree(a_sequence->gc);
   myfree(a_sequence);
