@@ -125,7 +125,6 @@ libcommon_la_SOURCES = \
   eps2png.c \
   empirical-qvalue.c \
   evomodel.c \
-  evomodel_with_loss.c \
   fasta-io.c \
   fitevd.c \
   gendb.c \
@@ -495,7 +494,6 @@ EXTRA_DIST = \
   em.h \
   empirical-qvalue.h \
   evomodel.h \
-  evomodel_with_loss.h \
   fasta-io.h \
   fisher_exact.h \
   fcodon.h \
