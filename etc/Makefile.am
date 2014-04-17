@@ -50,7 +50,7 @@ SOURCE_ETC_FILES = \
   spamo-to-html.js \
   spamo_graph.js \
   tomtom-to-html.css \
-  tomtom.to-html.js \
+  tomtom-to-html.js \
   xsl-wrapper.in
 
 NORMAL_ETC_FILES = \
