@@ -18,8 +18,6 @@
 #define MAX_ALIGNMENT_NAME 40     // Longest alignment ID.
 #define MAX_ALIGNMENT_COMMENT 128 // Longest comment.
 
-extern char alphabet[];
-
 // Instantiate the ALIGNMENT_T type.
 struct alignment {
   char  name[MAX_ALIGNMENT_NAME + 1];     // Alignment program name.

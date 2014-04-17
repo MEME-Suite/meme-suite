@@ -60,9 +60,6 @@ static char *default_output_dirname = DEFAULTDIR;  // default output directory n
 static const char *text_filename = "ama.txt";
 static const char *cisml_filename = "ama.xml";
 
-// Nucleotide alphabet order as in motif.h
-extern char alphabet[];
-
 // As from our ama.h - this is done this way
 // to avoid linking issues
 VERBOSE_T verbosity = NORMAL_VERBOSE;

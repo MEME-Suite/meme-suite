@@ -31,9 +31,6 @@
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-// Nucleotide alphabet order as in motif.h
-extern char alphabet[];
-
 /*******************************************************************
   Print the column frequency distribution.
  ********************************************************************/

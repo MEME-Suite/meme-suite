@@ -25,9 +25,6 @@
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-// Nucleotide alphabet order as in motif.h
-extern char alphabet[];
-
 static void print_col_frequencies(ALPH_T alph, ARRAY_T* alignment_col_freqs);
 
 /*************************************************************************

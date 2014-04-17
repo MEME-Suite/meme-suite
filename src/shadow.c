@@ -23,9 +23,6 @@
 #include "simple-getopt.h"
 #include "tree.h"
 
-// Nucleotide alphabest order as in motif.h
-extern char alphabet[];
-
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 

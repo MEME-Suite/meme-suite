@@ -115,9 +115,6 @@ typedef struct {
 } rsc_rank_t;
 
 
-// Nucleotide alphabet order as in motif.h
-extern char alphabet[];
-
 /*
  *  Function definitions
  */
