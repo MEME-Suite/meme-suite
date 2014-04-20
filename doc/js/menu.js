@@ -97,7 +97,7 @@ MemeMenu.load = function (e) {
   head.appendChild(subin_script);
 
   // give up waiting and continue with the defaults after 2 seconds
-  setTimeout(function() {MemeMenu.configure_loaded = true; MemeMenu.script_loaded();}, 2000);
+  setTimeout(function() {MemeMenu.config_loaded = true; MemeMenu.script_loaded();}, 2000);
 };
 
 MemeMenu.sub_replace = function (val, re) {
