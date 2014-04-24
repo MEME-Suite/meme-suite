@@ -1070,12 +1070,14 @@ ARRAY_T* average_two_pvs(
   for (s1 = min_score; s1 < ncols - 1; s1++) {
     // get probability (pdf) of scaled score in row r1
     double p1 = get_matrix_cell(r1, s1, n_pv_lookup) - get_matrix_cell(r1, s1+1, n_pv_lookup); 
+    if (p1 == 0) continue;
     double ama1 = get_array_item(s1, scaled_to_ama);
     //for (s2=min_score; s2<ncols-1; s2++) {
     // Only do above the diagonal to save time if convolving a row with itself.
     for (s2 = (r1==r2 ? s1 : min_score); s2 < ncols-1; s2++) {
       // get probability (pdf) of scaled score in row r2
       double p2 = get_matrix_cell(r2, s2, n_pv_lookup) - get_matrix_cell(r2, s2+1, n_pv_lookup); 
+      if (p2 == 0) continue;
       // convert scaled log scores to ama scores
       double ama2 = get_array_item(s2, scaled_to_ama);
       // average the two ama scores
