@@ -208,8 +208,7 @@ alphtype_SOURCES = alphtype.c
 ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
 ama_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 ama_SOURCES = \
-  ama.c \
-  ama_scan.c
+  ama.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ame_SOURCES = ame.c ramen_scan.c html-monolith.c json-writer.c fisher_exact.c
@@ -466,7 +465,6 @@ EXTRA_DIST = \
   alignment.h \
   alphabet.h \
   ame.h \
-  ama_scan.h \
   array.h \
   array-list.h \
   background.h \
