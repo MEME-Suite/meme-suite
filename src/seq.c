@@ -599,13 +599,11 @@ void set_sequence_weights
 ARRAY_T* get_sequence_freqs
   (SEQ_T* seq, ALPH_T alph)
 {
-  char c = 0;
-  int a_index = 0;
-  int a_size = 0;
-  int i = 0;
-  int total_bases = 0;
-  int* num_bases = NULL;
-  ARRAY_T* freqs = NULL;
+  int a_size, a_index, i;
+  int total_bases;
+  int *num_bases;
+  int8_t *iseq;
+  ARRAY_T* freqs;
 
   // Initialize counts for each character in the alphabet
   a_size = alph_size(alph, ALPH_SIZE);
@@ -613,11 +611,17 @@ ARRAY_T* get_sequence_freqs
   for (i = 0; i < a_size; i++) {
     num_bases[i] = 0;
   }
+  total_bases = 0;
 
-  for (i = 0; i < seq->length; i++) {
-    c = get_seq_char(i, seq);
-    if (c != '-' && c != '-') {
-      a_index = alph_index(alph, c);
+  if (seq->isequence) {
+    for (i = 0, iseq = seq->isequence; i < seq->length; i++, iseq++) {
+      if (*iseq == -1 || *iseq >= a_size) continue;
+      num_bases[*iseq]++;
+      total_bases++;
+    }
+  } else {
+    for (i = 0; i < seq->length; i++) {
+      a_index = alph_index(alph, seq->sequence[i]);
       if (a_index == -1 || a_index >= a_size) continue;
       num_bases[a_index]++;
       total_bases++;
