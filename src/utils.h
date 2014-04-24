@@ -232,19 +232,34 @@ PROB_T log_prob
 
 #define log_prob2(x)   (log_prob(x) * 1.44269504)
 
-/**************************************************************************
- * Compute the logarithm of x.  Returns LOG_ZERO if x==0.
- **************************************************************************/
-PROB_T my_log
-  (PROB_T x);
-
-#define my_log2(x)   (my_log(x) * 1.44269504)
+#define LOG_VALUE(logx) \
+( ( (logx) < LOG_SMALL ) ? \
+    LOG_ZERO : \
+    (logx) \
+)
 
 #define EXP2(x)                          \
 ( ( (x) < LOG_SMALL) ?                   \
   0.0 :                                  \
   (exp((x) * 0.69314718 ))               \
 )
+
+/**************************************************************************
+ * Compute the logarithm of x.  Returns LOG_ZERO if x==0.
+ **************************************************************************/
+static inline PROB_T my_log(PROB_T x) {
+  double lx;
+  if (x > 0.0) {
+    lx = log(x); // the macro below would copy this so don't calculate in the macro
+    return(LOG_VALUE(lx));
+  } else if (x < 0.0) {
+    die("Tried to take the log of a negative value (%g).", x);
+  } // else if (x == 0.0)
+  return(LOG_ZERO);
+}
+
+#define my_log2(x)   (my_log(x) * 1.44269504)
+
 
 /**************************************************************************
  * Given the logs (in base 2) of two numbers, return the log of their
@@ -255,11 +270,6 @@ PROB_T my_log
  *      log(x+y) = log(x) + log(1 + exp(log(y) - log(x)))
  *
  **************************************************************************/
-#define LOG_VALUE(logx) \
-( ( (logx) < LOG_SMALL ) ? \
-    LOG_ZERO : \
-    (logx) \
-)
 
 #define LOG_SUM1(logx, logy) \
 ( \

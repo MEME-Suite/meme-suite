@@ -478,20 +478,6 @@ double my_drand
 #endif
 }
 
-/**********************************************************************
- * Compute a logarithm.
- **********************************************************************/
-PROB_T my_log
-  (PROB_T x)
-{
-  if (x > 0.0) {
-    return(LOG_VALUE(log(x)));
-  } else if (x < 0.0) {
-    die("Tried to take the log of a negative value (%g).", x);
-  } /* else if (x == 0.0) */
-  return(LOG_ZERO);
-}
-
 /* The lookup table. */
 #define LOG_PRECISION 1.0e5
 static PROB_T log_table[(int) LOG_PRECISION + 2];
