@@ -37,6 +37,7 @@ create_examples [options] [list of examples to generate]
   Options:
     -not              generate examples not in the list
     -tar              generates examples.tgz for uploading
+    -debug            skip various cleanup related functions to help with debugging
     -help             displays this help message.
 =cut
 
@@ -57,10 +58,11 @@ my @example_dirs = (
 );
 my $negate_list = 0; #FALSE
 my $tar = 0; #FALSE
+my $debug = 0; #FALSE
 my $help = 0; #FALSE
 my %listed_examples = ();
 
-GetOptions("not" => \$negate_list, "tar" => \$tar, "help|?" => \$help) or pod2usage(2);
+GetOptions("not" => \$negate_list, "tar" => \$tar, "debug" => \$debug, "help|?" => \$help) or pod2usage(2);
 pod2usage(1) if $help;
 if (@ARGV) {
   for (my $i = 0; $i < scalar(@ARGV); $i++) {
@@ -155,7 +157,7 @@ sub create_examples {
       "bacteria_escherichia_coli_k12_1000_199.na.bfile", # background for AMA
       "bacteria_escherichia_coli_k12_1000_199.na.csv", # gene map for GOMo
       "go.dag", # GO DAG for GOMo
-      "ada" # motif IDs for AMA
+      "galR", "crp", "soxS" # motif IDs for AMA
       ],
       "gomo_example_output_files", 
       [
@@ -294,8 +296,10 @@ sub create_example {
   move(catdir($work_area, $output_directory), catdir($example_area, $output_directory));
 
   cleanup:
-  print "Deleting work area\n";
-  remove_tree($work_area);
+  unless ($debug) {
+    print "Deleting work area\n";
+    remove_tree($work_area);
+  }
 }
 
 sub tar_examples {
@@ -328,15 +332,14 @@ sub glam2scan_runner {
 
 sub gomo_runner {
   my ($out, $motifs, $sequences, $bfile, $map, $dag, @ids) = @_;
+  my @motif_ids = ();
+  foreach my $id (@ids) {
+    push(@motif_ids, '-motif', $id);
+  }
   my $status;
   my @args = ();
-  # create AMA arguments
-  push(@args, 'ama', '-oc', '.', '-pvalues');
-  foreach my $id (@ids) {
-    push(@args, '-motif', $id);
-  }
-  push(@args, $motifs, $sequences, $bfile);
   # run AMA
+  push(@args, 'ama', '-oc', '.', '-pvalues', @motif_ids, $motifs, $sequences, $bfile);
   print join(" ", @args), "\n";
   $status = system(@args);
   return $status if $status;
@@ -345,7 +348,7 @@ sub gomo_runner {
     return 1;
   }
   # run meme2images
-  @args = ('meme2images', '-png', $motifs, '.');
+  @args = ('meme2images', '-png', @motif_ids, $motifs, '.');
   print join(" ", @args), "\n";
   $status = system(@args);
   return $status if $status;
