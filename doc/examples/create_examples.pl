@@ -157,7 +157,7 @@ sub create_examples {
       "bacteria_escherichia_coli_k12_1000_199.na.bfile", # background for AMA
       "bacteria_escherichia_coli_k12_1000_199.na.csv", # gene map for GOMo
       "go.dag", # GO DAG for GOMo
-      "galR", "crp", "soxS" # motif IDs for AMA
+      "crp", "nagC", "narP" # motif IDs for AMA
       ],
       "gomo_example_output_files", 
       [

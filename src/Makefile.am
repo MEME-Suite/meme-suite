@@ -160,6 +160,7 @@ libcommon_la_SOURCES = \
   motif_regexp.c \
   motifs.c \
   motiph-scoring.c \
+  mtwist.h \
   object-list.c \
   order.c \
   data-block.c \
@@ -341,7 +342,8 @@ gomo_SOURCES = \
   gomo_highlight.c \
   merger.c \
   ranksum_test.c \
-  read_csv.c
+  read_csv.c \
+  mtwist.c
 
 gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
 gomo_highlight_LDADD = libcommon.la

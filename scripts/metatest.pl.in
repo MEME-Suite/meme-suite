@@ -614,7 +614,7 @@ sub test_gomo {
   # Test gomo on single species
   $test_results += &smoke_test($update, $continue, $cleanup,
     'gomo', '',
-    ['--nostatus', '--verbosity', 1, '--text', 
+    ['--seed', 1, '--nostatus', '--verbosity', 1, '--text', 
       'gomo/GO2Gene.map.csv', 'gomo/ama.nozscoring.xml'],
     [{output => '-', reference => 'gomo/gomo.smallthreshold.txt', 
         type => 'text'}],
@@ -623,7 +623,7 @@ sub test_gomo {
   # Test gomo on multiple species
   $test_results += &smoke_test($update, $continue, $cleanup,
     'gomo', '',
-    ['--nostatus', '--verbosity', 1, '--text', 'gomo/GO2Gene.map.csv', 
+    ['--seed', 1, '--nostatus', '--verbosity', 1, '--text', 'gomo/GO2Gene.map.csv', 
       'gomo/ama.nozscoring.xml', 'gomo/ama.nozscoring.xml'],
     [{output => '-', reference => 'gomo/gomo.multipeSpecies.txt', type => 'text'}],
     'results/gomo2');

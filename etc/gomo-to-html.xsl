@@ -475,6 +475,8 @@
         <xsl:value-of select="/gomo/program/@cmd"/>
       </textarea><br />
       <br />
+      Seed: <xsl:value-of select="/gomo/program/@seed"/><br/>
+      <br/>
       Significance Threshold: <xsl:value-of select="/gomo/program/@q_threshold"/><br/>        
     </div>
   </xsl:template>
