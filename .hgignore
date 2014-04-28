@@ -3,6 +3,7 @@ Makefile.in
 Makefile
 tags
 .gdb_history
+.DS_Store
 *.swp
 *.log
 *.pyc
