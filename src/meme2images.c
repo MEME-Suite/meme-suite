@@ -6,6 +6,7 @@
 #include "ceqlogo.h"
 #include "io.h"
 #include "motif-in.h"
+#include "red-black-tree.h"
 #include "string-builder.h"
 #include "user.h"
 #include "utils.h"
@@ -22,6 +23,7 @@ typedef struct meme2images_options {
   BOOLEAN_T rc;
   char *dir;
   char *motifs_file;
+  RBTREE_T *ids;
 } OPTIONS_T;
 
 /**************************************************************************
@@ -36,6 +38,7 @@ static void usage(char *format, ...) {
     "Usage:\n" 
     "    meme2images [options] <motifs file> <output directory>\n"
     "Options:\n"
+    "    -motif <ID>      output only a selected motif; repeatable\n"
     "    -eps             output logos in eps format\n"
     "    -png             output logos in png format\n"
     "    -rc              output reverse complement logos\n"
@@ -66,6 +69,7 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
   BOOLEAN_T bad_argument = FALSE;
 
   struct option meme2images_options[] = {
+    {"motif", required_argument, NULL, 'm'},
     {"eps", no_argument, NULL, 'e'},
     {"png", no_argument, NULL, 'p'},
     {"rc", no_argument, NULL, 'r'},
@@ -79,12 +83,16 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
   options->rc = FALSE;
   options->dir = NULL;
   options->motifs_file = NULL;
+  options->ids = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
 
   // parse optional arguments
   while (1) {
     int opt = getopt_long_only(argc, argv, "", meme2images_options, NULL);
     if (opt == -1) break;
     switch (opt) {
+      case 'm':    //-motif <ID>
+        rbtree_make(options->ids, optarg, NULL);
+        break;
       case 'e':    //-eps
         options->eps = TRUE;
         break;
@@ -189,7 +197,9 @@ static void generate_file_logos(OPTIONS_T *options) {
   mread = mread_create(options->motifs_file, OPEN_MFILE);
   while (mread_has_motif(mread)) {
     motif = mread_next_motif(mread);
-    generate_motif_logos(options, path, motif);
+    if (rbtree_size(options->ids) == 0 || rbtree_find(options->ids, get_motif_id(motif)) != NULL) {
+      generate_motif_logos(options, path, motif);
+    }
     destroy_motif(motif);
   }
   mread_destroy(mread);
@@ -203,5 +213,6 @@ int main(int argc, char** argv) {
   OPTIONS_T options;
   process_arguments(argc, argv, &options);
   generate_file_logos(&options);
+  rbtree_destroy(options.ids);
   return EXIT_SUCCESS;
 }
