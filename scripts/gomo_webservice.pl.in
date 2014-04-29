@@ -28,6 +28,7 @@ use File::Spec::Functions qw(catfile tmpdir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
+use Time::HiRes qw(gettimeofday tv_interval);
 
 use lib qw(@PERLLIBDIR@);
 
@@ -35,6 +36,8 @@ use ExecUtils qw(stringify_args invoke);
 use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
 use Globals;
 
+# Globals
+my $t0 = [&gettimeofday()];
 # constants
 my $tmpdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails
@@ -256,6 +259,7 @@ sub run_prog {
 
   my $prog = $options{PROG};
   my @args = @{$options{ARGS}};
+  my ($timeout, $oot);
 
   add_status_msg('Starting '.$prog.'<br><code>' . stringify_args($prog, @args) . '</code>', $msg_list);
 
@@ -263,8 +267,14 @@ sub run_prog {
 
   my ($time, $status_code);
   # run the program
-  $status_code = invoke(@_, TIME => \$time);
+  $timeout = $Globals::MAXTIME - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
+  $status_code = invoke(@_, TIME => \$time, TIMEOUT => $timeout, OOT => \$oot);
   my $status_msg;
+  if ($oot) {
+    $status_msg = "Ran out of time! Stopping ". $prog .".";
+    add_status_msg($status_msg, $msg_list);
+    print STDERR $status_msg;
+  }
   if ($status_code != 0) {
     if ($status_code == -1) {
       $status_msg = $prog . " failed to run";

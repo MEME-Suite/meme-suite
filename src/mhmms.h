@@ -199,6 +199,7 @@ void calc_pq_values (
   MCAST_MATCH_T **matches, // Sorted array storing retained matches
   EVD_SET *evd_set, 	// EVD parameters.
   SCORE_SET *scores, // Score collection
+  double dp_threashold, // Minimum score
   int n, 		// Number of sequences or matches.
   int q,		// Length of query.
   int t		 	// Use as length of targets if non-zero.

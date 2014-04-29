@@ -249,21 +249,24 @@ static void output_errors(MREAD_T *mread, short end) {
  * the complexity and trim it
  */
 #define PSEUDO 0.01
+#define DEFAULT_SITES 100
 static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   ARRAY_T *bg;
+  int site_count;
   if (motif == NULL) return NULL;
   assert(motif->alph != INVALID_ALPH);
   if (motif->freqs) normalize_motif(motif, 0.00001);
+  site_count = (motif->num_sites > 0 ? motif->num_sites : DEFAULT_SITES);
   if (motif->freqs != NULL && motif->scores != NULL) {
     // validate? May not be possible for protein motifs as MEME tweaks the PSSM
   } else if (motif->scores != NULL) {
     // calculate the freqs
     motif->freqs = convert_scores_into_freqs(motif->alph, motif->scores, 
-        mread->motif_bg, motif->num_sites, PSEUDO);
+        mread->motif_bg, site_count, PSEUDO);
   } else if (motif->freqs != NULL) {
     // calculate the scores
     motif->scores = convert_freqs_into_scores(motif->alph, motif->freqs,
-        mread->motif_bg, motif->num_sites, PSEUDO);
+        mread->motif_bg, site_count, PSEUDO);
   } else {
     die("Motif with no PSPM or PSSM should not get here!\n");
   }

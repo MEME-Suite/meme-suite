@@ -697,6 +697,7 @@ void print_array
   for (i_item = 0; i_item < num_items; i_item++) {
     item = get_array_item(i_item, array);
     fprintf(outfile, APRINT, width, precision, item);
+    fputc('\n', outfile);
   }
   if (eol) {
     fprintf(outfile, "\n");

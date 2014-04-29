@@ -24,6 +24,7 @@ use File::Spec::Functions qw(catfile tmpdir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
+use Time::HiRes qw(gettimeofday tv_interval);
 
 use lib qw(@PERLLIBDIR@);
 
@@ -31,6 +32,8 @@ use ExecUtils qw(stringify_args invoke);
 use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
 use Globals;
 
+# Globals
+my $t0 = [&gettimeofday()];
 # constants
 my $tmpdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails
@@ -41,6 +44,8 @@ my $dbdir = '@MEMEDB@/fasta_databases';
 my $log_args = stringify_args(@ARGV);
 my $log_date = loggable_date();
 my $log_file = 'fimo-log';
+my $timeout = $Globals::MAXTIME; # updated just before use
+my $oot = 0; #FALSE
 
 # error files
 my $messages = "messages.txt";
@@ -175,17 +180,25 @@ my ($time, $status_code);
 # create the symlink
 symlink($dbdir, 'db') unless $upseqs;
 # run the program
+$timeout = $Globals::MAXTIME - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
 $status_code = invoke(
   PROG => 'fimo', 
   ARGS => \@fimo_args, 
   BIN => '@BINDIR@', 
   ALL_FILE => $messages, 
-  TIME => \$time);
+  TIME => \$time,
+  TIMEOUT => $timeout,
+  OOT => \$oot);
 # remove the simlink
 unlink('db') unless $upseqs;
 
 my $status_msg;
-if ($status_code != 0) {
+if ($oot) {
+  $status_msg = "Ran out of time! Stopping fasta-get-markov.";
+  add_status_msg($status_msg, $msg_list);
+  print STDERR $status_msg;
+}
+if ($status_code != 0 || $oot) {
   if ($status_code == -1) {
     $status_msg = "fimo failed to run";
   } elsif ($status_code & 127) {
@@ -209,6 +222,6 @@ update_status($page, $program, 0, $file_list, $msg_list,
 
 
 write_invocation_log($log_file, $log_date, $log_args);
-exit(1) if $status_code;
+exit(1) if ($status_code || $oot);
 1;
 

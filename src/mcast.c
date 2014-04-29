@@ -37,7 +37,10 @@
 #include "motif.h"
 #include "motif-in.h"
 #include "object-list.h"
+#include "prior-reader-from-psp.h"
+#include "prior-reader-from-wig.h"
 #include "red-black-tree.h"
+#include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
 #include "transfac.h"
 #include "utils.h"
@@ -48,25 +51,29 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 typedef struct mcast_options {
 
-  BOOLEAN_T allow_clobber;
-  BOOLEAN_T use_synth;
+  BOOLEAN_T allow_clobber; // Allow overwritting of files in output directory.
+  BOOLEAN_T parse_genomic_coord; // Parse genomic coord. from seq. headers.
+  BOOLEAN_T use_synth; // Generate synthetic sequence if needed to calc. E-values.
+  BOOLEAN_T text_only; // Don't generate XML/HTML
 
-  char *bg_filename;
-  char *motif_filename;
-  char *output_dirname;
-  char *seq_filename;
+  char *bg_filename; // Name of file file containg background freq.
+  char *motif_filename; // Name of file containg motifs.
+  char *output_dirname; // Name of the output directory
+  char *seq_filename; // Name of file containg sequences.
   char *pseudo_weight;
   char *eg_cost;
+  char *psp_filename; // Path to file containing position specific priors (PSP)
+  char *prior_distribution_filename; // Path to file containing prior distribution
 
   int max_gap;
   int max_stored_scores;
 
+  double alpha;
   double motif_pthresh;
   double e_thresh;
   double p_thresh;
   double q_thresh;
 
-  ALPH_T alphabet;
   MOTIF_FORMAT_T motif_format;
 
 } MCAST_OPTIONS_T;
@@ -85,39 +92,49 @@ static void process_command_line(
   // Set default values for command line arguments
   options->allow_clobber = TRUE;
   options->motif_format = MEME_FORMAT;
+  options->parse_genomic_coord = FALSE;
+  options->text_only = FALSE;
   options->bg_filename = NULL;
   options->motif_filename = NULL;
   options->output_dirname = "mcast_out";
   options->seq_filename = NULL;
+  options->psp_filename = NULL;
+  options->prior_distribution_filename = NULL;
   options->max_gap = 50;
   options->max_stored_scores = 100000;
   options->pseudo_weight = "4.0";
+  options->alpha = 1.0;
   options->e_thresh = 10.0;
   options->p_thresh = 1.0;
   options->q_thresh = 1.0;
   options->motif_pthresh = 0.0005;
   options->use_synth = FALSE;
 
-  // Define command line options.
-  int option_count = 14;
   int option_index = 0;
-  cmdoption const cmdoptions[] = {
-    {"bgfile", REQUIRED_VALUE},
-    {"bgweight", REQUIRED_VALUE},
-    {"max-gap", REQUIRED_VALUE},
+
+  cmdoption const mcast_options[] = {
+		{"bgfile", REQUIRED_VALUE},
+		{"bgweight", REQUIRED_VALUE},
+		{"max-gap", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
-    {"motif-pthresh", REQUIRED_VALUE},
-    {"o", REQUIRED_VALUE},
-    {"oc", REQUIRED_VALUE},
-    {"output-ethresh", REQUIRED_VALUE},
-    {"output-pthresh", REQUIRED_VALUE},
-    {"output-qthresh", REQUIRED_VALUE},
-    {"synth", NO_VALUE},
-    {"transfac", NO_VALUE},
-    {"verbosity", REQUIRED_VALUE},
+		{"motif-pthresh", REQUIRED_VALUE},
+		{"o", REQUIRED_VALUE},
+		{"oc", REQUIRED_VALUE},
+		{"output-ethresh", REQUIRED_VALUE},
+		{"output-pthresh", REQUIRED_VALUE},
+		{"output-qthresh", REQUIRED_VALUE},
+		{"parse-genomic-coord", NO_VALUE},
+		{"psp", REQUIRED_VALUE},
+		{"prior-dist", REQUIRED_VALUE},
+		{"alpha", REQUIRED_VALUE},
+		{"synth", NO_VALUE},
+		{"text", NO_VALUE},
+		{"transfac", NO_VALUE},
+		{"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE}
   };
-  simple_setopt(argc, argv, option_count, cmdoptions);
+  const int num_options = sizeof(mcast_options) / sizeof(cmdoption);
+  simple_setopt(argc, argv, num_options, mcast_options);
 
   // Define the usage message.
   const char *usage = 
@@ -142,7 +159,13 @@ static void process_command_line(
      "                                (default: not used).\n"
      "  [--output-qthresh <value>]    Print only results with q-values less than <value>\n"
      "                                (default: not used).\n"
+     "  [ --parse-genomic-coord ]     Parse genomic coord. found in sequence headers\n"
+     "  [ --psp <value> ]             File containing position specific priors (default none)\n"
+     "  [ --prior-dist <value> ]      File containing distribution of position specific priors (default none)\n"
+     "  [ --alpha <value> ]           The fraction of all TF binding sites that are binding sites\n"
+     "                                for the TF of interest. Used in the calcultion of PSP. (default 1.0)\n"
      "  [--synth]                     Use synthetic scores for distribution\n"
+     "  [--text]                      Plain text output only\n"
      "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
      "  [--verbosity <value>]         Verbosity of error messagess, with <value> in the range 0-5.\n"
      "                                (default = 3).\n"
@@ -206,6 +229,11 @@ static void process_command_line(
         die("p-value threshold must be between 0.0 and 1.0!");
       }
       options->q_thresh = 1.0;
+    } else if (strcmp(option_name, "alpha") == 0) {
+      options->alpha = atof(option_value);
+      if (options->alpha < 0.0 || options->alpha > 1.0) {
+        die("alpha must be between 0.0 and 1.0!");
+      }
     } else if (strcmp(option_name, "output-qthresh") == 0) {
       options->e_thresh = 1.0;
       options->p_thresh = 1.0;
@@ -213,8 +241,16 @@ static void process_command_line(
       if (options->q_thresh < 0.0 || options->q_thresh > 1.0) {
         die("q-value threshold must be between 0.0 and 1.0!");
       }
+    } else if (strcmp(option_name, "parse-genomic-coord") == 0) {
+      options->parse_genomic_coord = TRUE;
+    } else if (strcmp(option_name, "psp") == 0) {
+      options->psp_filename = option_value;
+    } else if (strcmp(option_name, "prior-dist") == 0) {
+      options->prior_distribution_filename = option_value;
     } else if (strcmp(option_name, "synth") == 0) {
       options->use_synth = TRUE;
+    } else if (strcmp(option_name, "text") == 0) {
+      options->text_only = TRUE;
     } else if (strcmp(option_name, "transfac") == 0) {
       options->motif_format = TRANSFAC_FORMAT;
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -238,6 +274,21 @@ static void process_command_line(
   }
   if (options->seq_filename == NULL) {
     die("No sequence file given.\n%s", usage);
+  }
+
+  // Check that positiion specific priors options are consistent
+  if (options->psp_filename != NULL 
+      && options->prior_distribution_filename == NULL) {
+    die(
+      "Setting the --psp option requires that the"
+      " --prior-dist option be set as well.\n"
+    );
+  }
+  if (options->psp_filename == NULL 
+      && options->prior_distribution_filename != NULL) {
+    die(
+      "Setting the --prior-dist option requires that the"
+      " --psp option be set as well.\n");
   }
 }
 
@@ -304,6 +355,13 @@ static void build_scan_options_from_mcast_options(
     = make_path_to_file(mcast_options->output_dirname, TEXT_STYLESHEET);
   scan_options->text_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.txt");
+  const char* BED_STYLESHEET = "mcast-to-bed.xsl";
+  scan_options->bed_stylesheet_path 
+    = make_path_to_file(etc_dir, BED_STYLESHEET);
+  scan_options->bed_stylesheet_local_path
+    = make_path_to_file(mcast_options->output_dirname, BED_STYLESHEET);
+  scan_options->bed_path
+    = make_path_to_file(mcast_options->output_dirname, "mcast.bed");
   const char* WIGGLE_STYLESHEET = "mcast-to-wiggle.xsl";
   scan_options->wiggle_stylesheet_path 
     = make_path_to_file(etc_dir, WIGGLE_STYLESHEET);
@@ -323,6 +381,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
+  scan_options->text_output = mcast_options->text_only;
   scan_options->use_pvalues = TRUE;
   scan_options->use_synth = mcast_options->use_synth;
 
@@ -493,16 +552,17 @@ static void purge_match_heap(HEAP *match_heap) {
  * CONSIDER merging back into mhmmscan.c when we refactor beadstring.
  **************************************************************************/
 static void mcast_read_and_score(
-  HEAP *mcast_match_heap,   /// Store for mcast matches
-  SCORE_SET *score_set,     // Set of scores.
-  FILE*     seq_file,       // Open stream to read from.
-  SEQ_T     *sequence,      // Used if seq_file is NULL.
+  HEAP *mcast_match_heap, // Store for mcast matches
+  SCORE_SET *score_set, // Set of scores.
+  DATA_BLOCK_READER_T *fasta_reader, // sequence source
+  DATA_BLOCK_READER_T *psp_reader, // priors source
   BOOLEAN_T negatives_only, // Stream contains only negative examples.
   MHMM_T*   log_hmm,    // The HMM, with probs converted to logs.
   MHMMSCAN_OPTIONS_T *options, // MHMMSCAN options
-  BOOLEAN_T got_evd,        // Have distribution?
-  EVD_SET   evd_set,        // EVD data structure.
-  int       *num_seqs       // Number of sequences read.
+  double alpha, // Alpha parmeter for calculation of log ratio priors
+  BOOLEAN_T got_evd, // Have distribution?
+  EVD_SET   evd_set, // EVD data structure.
+  int       *num_seqs // Number of sequences read.
 ) {
 
   int num_segments = 0; // Number of sequence segments processed.
@@ -515,14 +575,15 @@ static void mcast_read_and_score(
 
   *num_seqs = 0;
 
-  while (
-    (seq_file 
-      && read_one_fasta_segment(
-        log_hmm->alph, seq_file, options->max_chars, &sequence
-      )
-    ) 
-    || (sequence != NULL)
-  ) {
+  SEQ_T *sequence = get_next_seq_from_readers(
+    fasta_reader,
+    psp_reader,
+    options->max_chars
+  );
+  while (sequence != NULL) {
+
+    BOOLEAN_T is_complete_seq = is_complete(sequence);
+
     // Number of motifs x sequence length.
     MATRIX_T* motif_score_matrix = NULL;
 
@@ -533,10 +594,10 @@ static void mcast_read_and_score(
     if (verbosity > HIGHER_VERBOSE) {
       fprintf(
         stderr, 
-        "Scoring %s (length=%d) at position %d.\n",
+        "Scoring %s (length=%ld) at position %ld.\n",
         get_seq_name(sequence), 
         get_seq_length(sequence),
-        start_pos
+        get_seq_offset(sequence)
       );
     }
 
@@ -574,6 +635,9 @@ static void mcast_read_and_score(
         options->motif_pthresh,
         get_int_sequence(sequence),
         get_seq_length(sequence),
+        get_seq_priors(sequence),
+        get_seq_num_priors(sequence),
+        alpha,
         log_hmm,
         &motif_score_matrix
       );
@@ -594,7 +658,7 @@ static void mcast_read_and_score(
     // Find all matches in the matrix.
     while (
       find_next_match(
-        is_complete(sequence),
+        is_complete_seq,
         start_pos,
         dp_matrix, 
         log_hmm,
@@ -605,8 +669,7 @@ static void mcast_read_and_score(
 
       // If this match starts in the overlap region, put if off until
       // the next segment.
-      if (!is_complete(sequence) 
-        && (get_start_match(partial_match) 
+      if (!is_complete_seq && (get_start_match(partial_match) 
           > (get_seq_length(sequence) - OVERLAP_SIZE))
       ) {
         break;
@@ -696,7 +759,7 @@ static void mcast_read_and_score(
        * descriptions of low-scoring sequences not to be stored.  The
        * distribution will be recomputed using all scores when all
        * sequences have been read.  */
-      if (score_set->n == EVD_NUM_SEQS && got_evd == FALSE) {
+      if (score_set->n == 2 * MIN_SCORES && got_evd == FALSE) {
         evd_set = calc_distr(
           *score_set,   // Set of scores.  
           options->use_pvalues,  // Use exponential distribution?
@@ -727,6 +790,8 @@ static void mcast_read_and_score(
       int i_match = 0;
       int start_match = get_start_match(partial_match);
       int end_match = get_end_match(partial_match) + 1;
+
+      // Find all the motif hits in the match
       for (i_match = start_match; i_match < end_match; i_match++) {
 
         int i_state = get_trace_item(i_match, partial_match);
@@ -756,16 +821,19 @@ static void mcast_read_and_score(
         }
       }
 
-       
       // Extract the matched sub-sequence
       // from the full sequence.
       int match_length = end_match - start_match + 1;
       char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
       strncpy(match_seq, raw_seq + start_match - 1, match_length);
       match_seq[match_length] = 0;
+
+      // Build the mcast match object
       set_mcast_match_seq_name(seq_name, mcast_match);
       set_mcast_match_sequence(match_seq, mcast_match);
-      set_mcast_match_score(viterbi_score, mcast_match);
+      // Add the minimum score back into the viterbi score
+      set_mcast_match_score(viterbi_score + options->dp_thresh, mcast_match);
+      set_mcast_match_gc(t_or_gc, mcast_match);
       set_mcast_match_start(seq_offset + start_match, mcast_match);
       set_mcast_match_stop(seq_offset + end_match, mcast_match);
       int num_nodes = get_num_nodes(mcast_match_heap);
@@ -788,22 +856,22 @@ static void mcast_read_and_score(
     }
 
     // Does the input file contain more of this sequence?
-    if (!is_complete(sequence)) {
+    if (!is_complete_seq) {
       int size_to_remove;
-
-      // Compute the width of the buffer.
-      size_to_remove = get_seq_length(sequence) - OVERLAP_SIZE;
 
       // Adjust the sequence accordingly.
       // remove_flanking_xs(sequence);
       remove_flanking_xs(sequence);
+
+      // Compute the width of the buffer.
+      size_to_remove = get_seq_length(sequence) - OVERLAP_SIZE;
       shift_sequence(size_to_remove, sequence);
       if (SHIFT_DEBUG) {
         fprintf(stderr, "Retained %d bases.\n", get_seq_length(sequence));
       }
 
       // Remove the left-over portion from the total database size.
-      score_set->total_length -= get_seq_length(sequence);
+      score_set->total_length += get_seq_length(sequence);
 
       // Next time, start looking for a match after the buffer.
       start_pos -= size_to_remove;
@@ -811,10 +879,25 @@ static void mcast_read_and_score(
         start_pos = 0;
       }
 
+      read_one_fasta_segment_from_reader(
+        fasta_reader,
+        options->max_chars, 
+        OVERLAP_SIZE,
+        sequence
+      );
+      if (psp_reader) {
+        read_one_priors_segment_from_reader(
+          psp_reader,
+          options->max_chars, 
+          OVERLAP_SIZE,
+          sequence
+        );
+      }
+
     } else {
 
       free_seq(sequence);
-      sequence = NULL;
+      sequence = get_next_seq_from_readers(fasta_reader, psp_reader, options->max_chars);
       start_pos = 0;
       *num_seqs += 1;
 
@@ -832,9 +915,6 @@ static void mcast_read_and_score(
       options->progress_every
     );
 
-    if (seq_file == NULL) {
-      break;
-    }
   }
 
   //
@@ -854,20 +934,17 @@ static void mcast_read_and_score(
  * and uses that to calculate p-values, q-values, and e-values for the
  * observed scores.
  **************************************************************************/
-static BOOLEAN_T calculate_statistics(
+static EVD_SET calculate_statistics(
   MHMMSCAN_OPTIONS_T *options,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
   SCORE_SET *score_set
 ) {
 
-  BOOLEAN_T stats_available = FALSE;
-  EVD_SET evd_set;
-
   /***********************************************
    * Calculate the E-values and store them as the keys.
    ***********************************************/
-  evd_set = calc_distr(
+   EVD_SET evd_set = calc_distr(
     *score_set, // Set of scores.
     options->use_pvalues,  // Use exponential distribution?
     TRUE // Use match E-values.
@@ -896,12 +973,19 @@ static BOOLEAN_T calculate_statistics(
       t = score_set->total_length/score_set->n;  // average length
     }
 
-    calc_pq_values(num_matches, mcast_matches, &evd_set, score_set, N, q, t);
-    stats_available = TRUE;
+    calc_pq_values(
+      num_matches, 
+      mcast_matches, 
+      &evd_set, 
+      score_set, 
+      options->dp_thresh,
+      N, 
+      q, 
+      t
+    );
   }
 
-  myfree(evd_set.evds);
-  return stats_available;
+  return evd_set;
 }
 
 /******************************************************************************
@@ -912,15 +996,17 @@ static BOOLEAN_T calculate_statistics(
 ******************************************************************************/
 static void write_mcast_results(
   MHMMSCAN_OPTIONS_T *options, 
-  BOOLEAN_T stats_available,
+  SCORE_SET *score_set, 
+  EVD_SET evd_set,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
-  SCORE_SET *score_set, 
   MHMM_T *hmm, 
   int num_motifs, 
   MOTIF_T *motifs,
   int num_seqs
 ) {
+
+  BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
 
   // Create output directory
   if (create_output_directory(
@@ -933,14 +1019,16 @@ static void write_mcast_results(
     die("Couldn't create output directory %s.\n", options->output_dirname);
   }
 
-  // Open the MHMMSCAN XML file for output
-  FILE *mhmmscan_file = fopen(options->mhmmscan_path, "w");
-  if (!mhmmscan_file) {
-    die("Couldn't open file %s for output.\n", options->mhmmscan_path);
+  if (options->text_output == TRUE) {
+    print_mcast_matches_as_text(stats_available, num_matches, mcast_matches, options);
+    return;
   }
+
+  // Open the MHMMSCAN XML file for output
   print_mhmmscan_xml_file(
-    mhmmscan_file,
     options,
+    score_set,
+    evd_set,
     hmm->alph,
     num_motifs,
     motifs,
@@ -949,20 +1037,19 @@ static void write_mcast_results(
     num_seqs,
     score_set->total_length
   );
-  fclose(mhmmscan_file);
-
-  // Open the CisML XML file for output
-  FILE *cisml_file = fopen(options->cisml_path, "w");
-  if (!cisml_file) {
-    die("Couldn't open file %s for output.\n", options->cisml_path);
-  }
 
   // Print the CisML XML
-  print_mcast_matches_as_cisml(cisml_file, stats_available, num_matches, mcast_matches, options);
-  fclose(cisml_file);
+  print_mcast_matches_as_cisml(
+    stats_available,
+    num_matches,
+    mcast_matches,
+    options
+  );
 
   // Copy XML to HTML and CSS stylesheets to output directory
   copy_file(options->html_stylesheet_path, options->html_stylesheet_local_path);
+  copy_file(options->bed_stylesheet_path, options->bed_stylesheet_local_path);
+  copy_file(options->text_stylesheet_path, options->text_stylesheet_local_path);
   copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
   copy_file(options->constants_stylesheet_path, options->constants_stylesheet_local_path);
   copy_file(options->diagram_stylesheet_path, options->diagram_stylesheet_local_path);
@@ -983,6 +1070,16 @@ static void write_mcast_results(
     options->text_stylesheet_local_path,
     options->text_path
   );
+
+  // Copy CisML to text stylesheets to output directory
+  copy_file(options->bed_stylesheet_path, options->bed_stylesheet_local_path);
+
+  // Output BED
+  print_xml_filename_to_filename_using_stylesheet(
+    options->cisml_path,
+    options->bed_stylesheet_local_path,
+    options->bed_path
+  );
 }
 
 /******************************************************************************
@@ -1000,7 +1097,9 @@ static void mcast(
   MHMM_T *hmm, 
   int num_motifs,
   MOTIF_T *motifs,
-  FILE* seq_file
+  DATA_BLOCK_READER_T *fasta_reader,
+  DATA_BLOCK_READER_T *psp_reader,
+  PRIOR_DIST_T *prior_dist
 ) {
 
   MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
@@ -1088,7 +1187,9 @@ static void mcast(
     scan_options.motif_pthresh,
     scan_options.both_strands,
     scan_options.allow_weak_motifs,
-    log_hmm
+    log_hmm,
+    prior_dist,
+    mcast_options->alpha
   );
 
   // Set thow many characters to read in a block.
@@ -1124,21 +1225,19 @@ static void mcast(
   //
   // Read and score the real sequences using the MCAST algorithm.
   //
-  SEQ_T *seq = NULL;
   mcast_read_and_score(
     mcast_match_heap,
     score_set,
-    seq_file,
-    seq,
+    fasta_reader,
+    psp_reader,
     FALSE,      // Positives and negatives.
     log_hmm,
     &scan_options,
+    mcast_options->alpha,
     got_evd,
     evd_set,
     &num_seqs
   );
-
-  free_seq(seq);
 
   // Convert heap into an array of mcast matches, 
   // sorted by score in ascending order
@@ -1152,16 +1251,16 @@ static void mcast(
   }
   destroy_heap(mcast_match_heap);
 
-  BOOLEAN_T stats_available = calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
+  evd_set = calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
 
   end_time = myclock();
 
   write_mcast_results(
     &scan_options, 
-    stats_available,
+    score_set, 
+    evd_set,
     num_matches,
     mcast_matches, 
-    score_set, 
     hmm, 
     num_motifs, 
     motifs, 
@@ -1190,41 +1289,73 @@ static void mcast(
 int main(int argc, char* argv[]) {
 
   // Fill in the MCAST options from the command line.
-  MCAST_OPTIONS_T mcast_options;
-  process_command_line(argc, argv, &mcast_options);
+  MCAST_OPTIONS_T options;
+  process_command_line(argc, argv, &options);
 
   // Read the motifs from the file.
   ARRAY_T *background;
   int num_motifs = 0;
   MOTIF_T *motifs = NULL;
   MHMM_T *hmm = NULL;
-  read_motifs(&mcast_options, &background, &num_motifs, &motifs);
+  read_motifs(&options, &background, &num_motifs, &motifs);
 
   // Build the HMM from the motifs.
-  build_hmm_from_motifs(&mcast_options, background, num_motifs, motifs, &hmm);
+  build_hmm_from_motifs(&options, background, num_motifs, motifs, &hmm);
 
-  // Open the sequence file.
-  FILE *seq_file = NULL;
-  if (open_file(
-        mcast_options.seq_filename,
-        "r",
-        TRUE,
-        "sequence",
-        "sequences",
-        &seq_file
-      ) == 0) {
-    die("Unable to continue without sequence data.\n");
+  // Set up sequence input
+  DATA_BLOCK_READER_T *fasta_reader = new_seq_reader_from_fasta(
+    options.parse_genomic_coord,
+    DNA_ALPH,
+    options.seq_filename
+  );
+
+  // Set up priors input
+  DATA_BLOCK_READER_T *psp_reader = NULL;
+  PRIOR_DIST_T *prior_dist = NULL;
+  if (options.psp_filename && options.prior_distribution_filename) {
+    prior_dist = new_prior_dist(options.prior_distribution_filename);
+    double default_prior = get_prior_dist_median(prior_dist);
+    // If suffix for file is '.wig' assume it's a wiggle file
+    size_t len = strlen(options.psp_filename);
+    if (strcmp(options.psp_filename + len - 4, ".wig") == 0) {
+      psp_reader = new_prior_reader_from_wig(options.psp_filename, default_prior);
+    }
+    else {
+      psp_reader = new_prior_reader_from_psp(
+          options.parse_genomic_coord,
+          options.psp_filename
+        );
+    }
   }
 
   // Read and score the sequences.
-  mcast(argc, argv, &mcast_options, hmm, num_motifs, motifs, seq_file);
+  mcast(
+    argc, 
+    argv, 
+    &options, 
+    hmm, 
+    num_motifs, 
+    motifs, 
+    fasta_reader, 
+    psp_reader, 
+    prior_dist
+  );
 
   // Cleanup
 
   free_motif_array(motifs, num_motifs);
   free_array(background);
   free_mhmm(hmm);
-  fclose(seq_file);
+  fasta_reader->close(fasta_reader);
+  free_data_block_reader(fasta_reader);
+  if (psp_reader) {
+    psp_reader->close(psp_reader);
+    free_data_block_reader(psp_reader);
+  }
+
+  if (prior_dist != NULL) {
+    free_prior_dist(prior_dist);
+  }
 
   return 0;
 

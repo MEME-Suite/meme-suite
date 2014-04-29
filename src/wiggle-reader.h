@@ -13,7 +13,7 @@
 
 #include "utils.h"
 
-typedef enum { FIXED_WIGGLE_FMT, VAR_WIGGLE_FMT, BIGWIG_FMT, INVALID_FMT } INPUT_FMT;
+typedef enum { FIXED_WIGGLE_FMT, VAR_WIGGLE_FMT, BIGWIG_FMT, INVALID_FMT } INPUT_FMT_T;
 
 #define WIGGLE_DEFAULT_SPAN 1
 
@@ -37,12 +37,12 @@ BOOLEAN_T go_to_next_sequence_in_wiggle(WIGGLE_READER_T *reader);
 
 
 /******************************************************************************
- * Reads the next data block from the wiggle file
+ * Reads the next data line from the wiggle file
  * 
- * Returns TRUE if it was able to read the block, FALSE if it reaches
+ * Returns TRUE if it was able to read the line, FALSE if it reaches
  * a new sequence sequence or EOF.  Dies if other errors encountered.
  *****************************************************************************/
-BOOLEAN_T get_next_data_block_from_wiggle(
+BOOLEAN_T get_next_data_line_from_wiggle(
   WIGGLE_READER_T *reader,
   char **chrom,
   size_t *start,
@@ -51,11 +51,20 @@ BOOLEAN_T get_next_data_block_from_wiggle(
   double *value
 );
 
+/******************************************************************************
+ * Sets the state of the reader to the positon before the last data block was
+ * read
+ * 
+ * Returns TRUE if it was able to rewind the reader, FALSE otherwise.
+ * Dies if other errors encountered.
+ *****************************************************************************/
+BOOLEAN_T unget_data_line_from_wiggle(WIGGLE_READER_T *reader);
+
 int get_wiggle_eof(WIGGLE_READER_T *reader);
 
 const char* get_wiggle_filename(WIGGLE_READER_T *reader);
 
-INPUT_FMT get_wiggle_format(WIGGLE_READER_T *reader);
+INPUT_FMT_T get_wiggle_format(WIGGLE_READER_T *reader);
 
 size_t get_wiggle_span(WIGGLE_READER_T *reader);
 size_t get_wiggle_step(WIGGLE_READER_T *reader);

@@ -24,6 +24,7 @@
 #define ATYPENAME "int"
 #define ASCAN "%d"
 #define APRINT "%*.*d "
+#define APRINT "%*.*d "
 #else
 #ifdef SARRAY
 #define ATYPE short

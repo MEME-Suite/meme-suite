@@ -28,6 +28,7 @@ typedef struct psp_data_block_reader {
   size_t sequence_buffer_len;
   size_t sequence_name_len;
   FILE *psp_file;
+  long prev_block_position;
   size_t current_position;
   char* sequence_name;
 } PSP_DATA_BLOCK_READER_T;
@@ -36,6 +37,7 @@ typedef struct psp_data_block_reader {
 
 // "Virtual" functions for DATA_BLOCK_READER
 BOOLEAN_T get_next_data_block_from_psp(DATA_BLOCK_READER_T *reader, DATA_BLOCK_T *data_block);
+BOOLEAN_T unget_data_block_from_psp(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T go_to_next_sequence_in_psp(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T get_seq_name_from_psp(DATA_BLOCK_READER_T *reader, char **name /*OUT*/);
 BOOLEAN_T prior_reader_from_psp_is_eof(DATA_BLOCK_READER_T *reader);
@@ -60,6 +62,7 @@ DATA_BLOCK_READER_T *new_prior_reader_from_psp(BOOLEAN_T parse_genomic_coord, co
   psp_reader->filename = mm_malloc(sizeof(char)* filename_len);
   psp_reader->filename_len = filename_len;
   strncpy(psp_reader->filename, filename, filename_len);
+  psp_reader->prev_block_position = 0;
   psp_reader->current_position = 0;
   psp_reader->sequence_header = NULL;
   psp_reader->sequence_header_len = 0;
@@ -80,6 +83,7 @@ DATA_BLOCK_READER_T *new_prior_reader_from_psp(BOOLEAN_T parse_genomic_coord, co
     reset_prior_reader_from_psp,
     prior_reader_from_psp_is_eof,
     get_next_data_block_from_psp,
+    unget_data_block_from_psp,
     go_to_next_sequence_in_psp,
     get_seq_name_from_psp
   );
@@ -328,6 +332,7 @@ BOOLEAN_T get_next_data_block_from_psp(
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
 
+  long save_pos = ftell(psp_reader->psp_file);
   int c = 0;
 
   // Skip over leading white space
@@ -398,6 +403,7 @@ BOOLEAN_T get_next_data_block_from_psp(
       set_prior_in_data_block(data_block, prior);
       num_read = 1;
       ++psp_reader->current_position;
+      psp_reader->prev_block_position = save_pos;
       result = TRUE;
     }
 
@@ -413,6 +419,40 @@ BOOLEAN_T get_next_data_block_from_psp(
 
   set_start_pos_for_data_block(data_block, psp_reader->current_position);
   set_num_read_into_data_block(data_block, num_read);
+  return result;
+}
+
+/******************************************************************************
+ * Sets the state of the reader to the positon before the last data block was
+ * read. Only the immediately previous get_next_data_block() can be undone.
+ * 
+ * Returns TRUE if it was able to undo the get_next_block(), FALSE otherwise.
+ * Dies if other errors encountered.
+ *****************************************************************************/
+BOOLEAN_T unget_data_block_from_psp(DATA_BLOCK_READER_T *reader) {
+
+  BOOLEAN_T result = FALSE;
+  PSP_DATA_BLOCK_READER_T *psp_reader 
+    = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+
+  if (psp_reader->prev_block_position) {
+    errno = 0;
+    int e = fseek(psp_reader->psp_file, psp_reader->prev_block_position, SEEK_SET);
+    if (e) {
+      die(
+        "Error when trying to unget data block in prior PSP file: "
+        "%s.\nError message: %s.\n", 
+        psp_reader->filename, 
+        strerror(errno)
+      );
+    }
+    else {
+      --psp_reader->current_position;
+      psp_reader->prev_block_position = 0;
+      result = TRUE;
+    }
+  }
+
   return result;
 }
 
@@ -591,3 +631,4 @@ static BOOLEAN_T parse_seq_name(
   #undef ERROR_MESSAGE_SIZE
   #undef BUFFER_SIZE
 }
+

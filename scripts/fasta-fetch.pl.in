@@ -167,7 +167,7 @@ foreach $id (@target) {
       }
     }
     for ($i=0; $i<length($seq); $i+=$line_size) {
-      print substr($seq, $i, $line_size), "\n";
+      print OUTPUT substr($seq, $i, $line_size), "\n";
     }
   } # addr
   close(OUTPUT);

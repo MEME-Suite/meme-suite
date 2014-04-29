@@ -408,6 +408,9 @@ void balance_complementary_dna_freqs
  * Takes a matrix of letter probabilities and converts them into meme
  * score.
  *
+ * The site count must be larger than zero and the pseudo count must be
+ * positive.
+ *
  * Assuming the probability is nonzero the score is just: 
  * s = log2(p / bg) * 100
  *
@@ -427,6 +430,8 @@ MATRIX_T* convert_freqs_into_scores
   assert(alph != INVALID_ALPH);
   assert(freqs != NULL);
   assert(bg != NULL);
+  assert(site_count > 0);
+  assert(pseudo_count >= 0);
 
   length = get_num_rows(freqs);
   asize = alph_size(alph, ALPH_SIZE);
@@ -454,6 +459,9 @@ MATRIX_T* convert_freqs_into_scores
  * Takes a matrix of meme scores and converts them into letter 
  * probabilities.
  *
+ * The site count must be larger than zero and the pseudo count must be
+ * positive.
+ *
  * The probablility can be got by:
  * p = (2 ^ (s / 100)) * bg
  *
@@ -473,6 +481,8 @@ MATRIX_T* convert_scores_into_freqs
   assert(alph != INVALID_ALPH);
   assert(scores != NULL);
   assert(bg != NULL);
+  assert(site_count > 0);
+  assert(pseudo_count >= 0);
 
   length = get_num_rows(scores);
   asize = alph_size(alph, ALPH_SIZE);
