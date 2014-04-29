@@ -304,8 +304,8 @@
     <xsl:variable name="pspm">
       <xsl:text>&newline;</xsl:text>
       <xsl:text>letter-probability matrix: alength= 4 w= </xsl:text><xsl:value-of select="$motif/@length"/>
-      <xsl:text> nsites= </xsl:text><xsl:value-of select="$motif/@nsites"/><xsl:text> E= </xsl:text>
-      <xsl:value-of select="$motif/@evalue"/><xsl:text> &newline;</xsl:text>
+      <xsl:if test="$motif/@nsites &gt; 0"><xsl:text> nsites= </xsl:text><xsl:value-of select="$motif/@nsites"/></xsl:if>
+      <xsl:text> E= </xsl:text><xsl:value-of select="$motif/@evalue"/><xsl:text> &newline;</xsl:text>
       <xsl:for-each select="$motif/pos">
         <xsl:variable name="psum" select="@A + @C + @G + @T"/>
         <xsl:variable name="delta" select="0.01"/>

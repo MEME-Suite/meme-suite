@@ -1441,9 +1441,10 @@ static void print_xml_motif(FILE *file, char *prefix, MOTIF_T *motif,
   fprintf(file, "id=\"%s%s\" name=\"%s\" ", prefix, *buffer, *buffer);
   if (alt && alt[0] != '\0') fprintf(file, "alt=\"%s\" ",
       replace_xml_chars2(alt, buffer, buffer_len, 0,  TRUE));
-  fprintf(file, "length=\"%d\" nsites=\"%g\" evalue=\"%s\" ", len,
-      get_motif_nsites(motif), log10_evalue_to_string2(log_ev, 1, buffer,
-        buffer_len, 0));
+  fprintf(file, "length=\"%d\" evalue=\"%s\" ", len,
+      log10_evalue_to_string2(log_ev, 1, buffer, buffer_len, 0));
+  if (get_motif_nsites(motif) > 0)
+    fprintf(file, "nsites=\"%g\" ", get_motif_nsites(motif));
   if (url && url[0] != '\0') {
     fprintf(file, "url=\"%s\"", 
         replace_xml_chars2(url, buffer, buffer_len, 0,  TRUE));
