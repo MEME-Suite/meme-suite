@@ -594,7 +594,7 @@ static void mcast_read_and_score(
     if (verbosity > HIGHER_VERBOSE) {
       fprintf(
         stderr, 
-        "Scoring %s (length=%ld) at position %ld.\n",
+        "Scoring %s (length=%u) at position %u.\n",
         get_seq_name(sequence), 
         get_seq_length(sequence),
         get_seq_offset(sequence)
