@@ -544,6 +544,9 @@ BOOLEAN_T get_next_data_line_from_wiggle(
     else {
       // We've reached a data line
       parse_wiggle_value_line(reader, line, start, value);
+      if (*chrom) {
+        myfree(*chrom);
+      }
       *chrom = strdup(reader->chrom);
       *step = reader->step;
       *span = reader->span;
@@ -612,6 +615,6 @@ size_t get_wiggle_step(WIGGLE_READER_T *reader) {
 }
 
 char *get_wiggle_seq_name(WIGGLE_READER_T *reader) {
-  return reader->chrom;
+  return strdup(reader->chrom);
 }
 
