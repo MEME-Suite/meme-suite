@@ -1,3 +1,20 @@
+
+MemeMenu.blurbs = {
+  "meme": "<dfn>MEME</dfn> discovers novel, <em>ungapped</em> motifs (recurring, fixed-length patterns) in your <em>nucleotide or protein</em> sequences<nav> (<a href=\"../doc/examples/meme_example_output_files/meme.html\">sample output</a>)</nav>. <dfn>MEME</dfn> splits variable-length patterns into two or more separate motifs.",
+  "dreme": "<dfn>DREME</dfn> discovers <em>short</em>, <em>ungapped</em> motifs (recurring, fixed-length patterns) that are <em>relatively</em> enriched in your <em>nucleotide</em> sequences compared with shuffled sequences or your control sequences<nav> (<a href=\"../doc/examples/dreme_example_output_files/dreme.html\">sample output</a>). See this <a href=\"../doc/dreme-tutorial.html\">Tutorial</a> for more information</nav>.",
+  "memechip": "<dfn>MEME-ChIP</dfn> performs <em>comprehensive motif analysis</em> (including motif discovery) on LARGE (50MB maximum) sets of <em>nucleotide</em> sequences such as those identified by ChIP-seq or CLIP-seq experiments<nav> (<a href=\"../doc/examples/memechip_example_output_files/index.html\">sample output</a>)</nav>.",
+  "glam2": "<dfn>GLAM2</dfn> discovers novel, <em>gapped</em> motifs (recurring, variable-length patterns) in your <em>DNA</em> or <em>protein</em> sequences<nav> (<a href=\"../doc/examples/glam2_example_output_files/glam2.html\">sample output</a>)</nav>.",
+  "ame": "<dfn>AME</dfn> identifies <em>known</em> or <em>user-provided</em> motifs that are <em>relatively</em> enriched in your nucleotide sequences compared with shuffled sequences or your control sequences<nav> (<a href=\"../doc/examples/ame_example_output_files/ame.html\">sample output</a>)</nav>. <dfn>AME</dfn> treats motif occurrences the same, regardless of their locations within the sequences.", 
+  "centrimo": "<dfn>CentriMo</dfn> identifies <em>known</em> or <em>user-provided</em> motifs that show a significant preference for particular <em>locations</em> in your nucleotide sequences<nav> (<a href=\"../doc/examples/centrimo_example_output_files/centrimo.html\">sample output</a>)</nav>. <dfn>CentriMo</dfn> can also show if the local enrichment is significant <em>relative</em> to control sequences.",
+  "spamo": "<dfn>SpaMo</dfn> identifies significantly enriched <em>spacings</em> in a set of sequences between a <em>primary motif</em> and each motif in a set of <em>secondary motifs</em><nav> (<a href=\"../doc/examples/spamo_example_output_files/spamo.html\">sample output</a>)</nav>. Typically, the input sequences are centered on ChIP-seq peaks.",
+  "gomo": "<dfn>GOMO</dfn> scans all <em>promoters</em> using <em>nucleotide motifs</em> you provide to determine if any motif is significantly associated with genes linked to one or more Genome Ontology (GO) terms<nav> (<a href=\"../doc/examples/gomo_example_output_files/gomo.html\">sample output</a>)</nav>. The significant GO terms can suggest the <em>biological roles</em> of the motifs.",
+  "fimo": "<dfn>FIMO</dfn> scan a nucleotide or protein sequence database for <em>individual matches</em> to each of the motifs you provide<nav> (<a href=\"../doc/examples/fimo_example_output_files/fimo.html\">sample output</a>)</nav>.", 
+  "mast": "<dfn>MAST</dfn> searches sequences for matches to a set of <em>nucleotide</em> or <em>protein</em> motifs, and sorts the sequences by the <em>best combined match</em> to all motifs<nav> (<a href=\"../doc/examples/mast_example_output_files/mast.html\">sample output</a>)</nav>.",
+  "mcast": "<dfn>MCAST</dfn> searches sequences for <em>clusters of matches</em> to one or more <em>nucleotide</em> motifs<nav> (<a href=\"../doc/examples/mcast_example_output_files/mcast.html\">sample output</a>)</nav>.",
+  "glam2scan": "<dfn>GLAM2Scan</dfn> searches sequences for matches to gapped <em>DNA</em> or <em>protein</em> GLAM2 motifs<nav> <a href=\"../doc/examples/glam2scan_example_output_files/glam2scan.html\">sample output</a>)</nav>.",
+  "tomtom": "<dfn>Tomtom</dfn> compares one or more <em>DNA</em> motifs against a database of known motifs (e.g., JASPAR). <dfn>Tomtom</dfn> will rank the motifs in the database and produce an alignment for each significant match<nav> (<a href=\"../doc/examples/tomtom_example_output_files/tomtom.html\">sample output</a>)</nav>."
+};
+
 /*
  * Three types of URLS
  * 1) Relative URLs -
@@ -12,8 +29,6 @@
  *      Displayed all the time. These always go to the same site.
  *
  */
-
-
 MemeMenu.data = {
   "header": {
     "title": "MEME Suite @VERSION@",
@@ -28,22 +43,22 @@ MemeMenu.data = {
       "topics": [
         {
           "title": "MEME",
-          "info": "Discover new motifs with MEME. MEME supports unaligned DNA, RNA and protein datasets.",
+          "info": MemeMenu.blurbs["meme"],
           "url": "tools/meme",
           "server": true
         }, {
           "title": "DREME",
-          "info": "Discover new motifs with DREME. DREME supports unaligned DNA and RNA datasets.",
+          "info": MemeMenu.blurbs["dreme"],
           "url": "tools/dreme",
           "server": true
         }, {
           "title": "MEME-ChIP",
-          "info": "Analyze large DNA or RNA datasets (e.g. ChIP-seq peaks or CLIP-seq regions). MEME-ChIP performs de novo motif discovery and motif enrichment analysis. It also compares discovered motifs to known motifs.",
+          "info": MemeMenu.blurbs["memechip"],
           "url": "tools/meme-chip",
           "server": true
         }, {
           "title": "GLAM2",
-          "info": "Discover gapped motifs with GLAM2. GLAM2 supports unaligned DNA and protein datasets.",
+          "info": MemeMenu.blurbs["glam2"],
           "url": "tools/glam2",
           "server": true
         }
@@ -55,23 +70,23 @@ MemeMenu.data = {
       "topics": [
         {
           "title": "AME",
-          "info": "Analyze the enrichment of known nucleotide motifs in the input sequences.",
+          "info": MemeMenu.blurbs["ame"],
           "url": "tools/ame",
           "server": true
         },
         {
           "title": "CentriMo",
-          "info": "Analyze the (relative) local enrichment of known nucleotide motifs in the input sequence set(s). Local enrichment means enrichment in a particular region of the equal-length input sequences.",
+          "info": MemeMenu.blurbs["centrimo"],
           "url": "tools/centrimo",
           "server": true
         }, {
           "title": "SpaMo",
-          "info": "Find known DNA motifs that occur with preferred spacings relative to a primary motif in a set of DNA sequences.",
+          "info": MemeMenu.blurbs["spamo"],
           "url": "tools/spamo",
           "server": true
         }, {
           "title": "GOMo",
-          "info": "Identify possible roles (Gene Ontology terms) for DNA binding motifs by looking for motif enrichment in promoter sequences.",
+          "info": MemeMenu.blurbs["gomo"],
           "url": "tools/gomo",
           "server": true
         }
@@ -83,22 +98,22 @@ MemeMenu.data = {
       "topics": [
         {
           "title": "FIMO",
-          "info": "Search sequences for individual matches to nucleotide or protein motifs.",
+          "info": MemeMenu.blurbs["fimo"],
           "url": "tools/fimo",
           "server": true
         }, {
           "title": "MAST",
-          "info": "Search sequences for matches to a set of nucleotide or protein motifs, and sort the sequences by the best combined match to all motifs.",
+          "info": MemeMenu.blurbs["mast"],
           "url": "tools/mast",
           "server": true
         }, {
           "title": "MCAST",
-          "info": "Search sequences for clusters of matches to one or more nucleotide motifs.",
+          "info": MemeMenu.blurbs["mcast"],
           "url": "tools/mcast",
           "server": true
         }, {
           "title": "GLAM2Scan",
-          "info": "Search sequences for matches to gapped DNA or protein (GLAM2) motifs.",
+          "info": MemeMenu.blurbs["glam2scan"],
           "url": "tools/glam2scan",
           "server": true
         }
@@ -110,7 +125,7 @@ MemeMenu.data = {
       "topics": [
         {
           "title": "Tomtom",
-          "info": "Search for known nucleotide motifs that are similar to query motifs.",
+          "info": MemeMenu.blurbs["tomtom"],
           "url": "tools/tomtom",
           "server": true
         }

@@ -257,7 +257,7 @@ MemeMenu.make_menu = function () {
   var _body, container, header, prev_link, topic, subtopics, measure_box;
   var subtopic, link, popup;
   var closed_arrow, open_arrow;
-  var data_header, data_topics, data_topic, data_sts, data_st;
+  var data_header, data_topics, data_topic, data_sts, data_st, blurb;
   var all_spans;
   var jobs, job_topics, job, job_date;
   if (MemeMenu.created) return;
@@ -280,6 +280,15 @@ MemeMenu.make_menu = function () {
       all_spans[i].appendChild(document.createTextNode(MemeMenu.config["VERSION"]));
     }
   }
+  // substitute in the blurbs
+  all_spans = document.querySelectorAll(".blurb");
+  for (i = 0; i < all_spans.length; i++) {
+    if (all_spans[i].hasAttribute("data-id")) {
+      blurb = MemeMenu.blurbs[all_spans[i].getAttribute("data-id")];
+      all_spans[i].innerHTML = (blurb != null ? blurb : "<em>Error: missing blurb</em>");
+    }
+  }
+
   // check cookies for open topics
   open_topic = MemeMenu.get_open_topics();
   // get the container
@@ -289,7 +298,7 @@ MemeMenu.make_menu = function () {
   _body.insertBefore(container, _body.firstChild);
   // make a popup for displaying the information
   popup = document.createElement("div");
-  popup.className = "menu_info";
+  popup.className = "menu_info blurb";
   popup.id = "menu_info";
   container.appendChild(popup);
   // create title
@@ -437,7 +446,7 @@ MemeMenu.show_info = function (e) {
   if (!popup) return;
   popup.innerHTML = "";
   if (this.hasAttribute("data-info")) {
-    popup.appendChild(document.createTextNode(this.getAttribute("data-info")));
+    popup.innerHTML = this.getAttribute("data-info");
   } else if (this.hasAttribute("data-program") && this.hasAttribute("data-when") && this.hasAttribute("data-expiry")) {
     program = this.getAttribute("data-program"); 
     date_when = new Date(parseInt(this.getAttribute("data-when"), 10));

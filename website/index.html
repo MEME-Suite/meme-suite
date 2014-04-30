@@ -6,6 +6,7 @@
     <link rel="shortcut icon" href="doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="doc/images/memesuite_icon.png">
     <link href="doc/css/style.css" rel="stylesheet" type="text/css">
+    <script src="doc/js/utilities.js"></script>
     <script src="doc/js/menu.js"></script>
     <style>
       img {
@@ -31,7 +32,40 @@
       table.logos td {
         margin: 0 20px;
       }
+      .blurb nav {
+        display: none;
+      }
     </style>
+    <script>
+      function show_blurb(elem, topic) {
+        "use strict";
+        var pop;
+        pop = $(elem.getAttribute("data-blurb"))
+        //must make the popup visible to measure it or it has zero width
+        pop.style.display = 'block';
+        position_popup(elem, pop);
+      }
+
+      function hide_blurb(elem) {
+        "use strict";
+        var pop;
+        pop = $(elem.getAttribute("data-blurb"))
+        pop.style.display = 'none';
+      }
+
+      function setup_blurb(elem) {
+        "use strict";
+        var blurb;
+        if (elem.hasAttribute("data-blurb")) {
+          elem.addEventListener("mouseover", function() {
+            show_blurb(elem);
+          }, false);
+          elem.addEventListener("mouseout", function() {
+            hide_blurb(elem);
+          }, false);
+        }
+      }
+    </script>
   </head>
   <body>
     <noscript>
@@ -44,6 +78,23 @@
         </div>
       </div>
     </noscript>
+    <div id="meme_blurb" class="pop_content blurb" data-id="meme"></div>
+    <div id="mast_blurb" class="pop_content blurb" data-id="mast"></div>
+    <div id="tomtom_blurb" class="pop_content blurb" data-id="tomtom"></div>
+    <div id="gomo_blurb" class="pop_content blurb" data-id="gomo"></div>
+    <div id="glam2_blurb" class="pop_content blurb" data-id="glam2"></div>
+    <div id="glam2scan_blurb" class="pop_content blurb" data-id="glam2scan"></div>
+    <div id="fimo_blurb" class="pop_content blurb" data-id="fimo"></div>
+    <div id="mcast_blurb" class="pop_content blurb" data-id="mcast"></div>
+    <div id="memechip_blurb" class="pop_content blurb" data-id="memechip"></div>
+    <div id="spamo_blurb" class="pop_content blurb" data-id="spamo"></div>
+    <div id="dreme_blurb" class="pop_content blurb" data-id="dreme"></div>
+    <div id="centrimo_blurb" class="pop_content blurb" data-id="centrimo"></div>
+    <div id="ame_blurb" class="pop_content blurb" data-id="ame"></div>
+    <div id="gtscan_blurb" class="pop_content blurb">
+      <dfn>GT-Scan</dfn> finds <em>optimal targets</em> for genome editing or
+      regulatory interference using CRISPR/Cas or zinc-finger nuclease systems. 
+    </div>
     <div class="content_box">
       <div class="memesuitelogo">
         <h1>The MEME Suite</h1>
@@ -55,39 +106,49 @@
         Javascript doesn't seem to be available on your browser.
       </noscript>
       <map name="webserver_schema_map">
-        <area shape="rect" coords="133,72,204,84" href="tools/meme" alt="MEME"/>
-        <area shape="rect" coords="133,85,204,99" href="tools/dreme" alt="DREME"/>
-        <area shape="rect" coords="133,100,204,111" href="tools/meme-chip" alt="MEME-ChIP"/>
-        <area shape="rect" coords="133,112,204,125" href="tools/glam2" alt="GLAM2"/>
-        <area shape="rect" coords="370,51,442,75" href="tools/tomtom" alt="Tomtom"/>
-        <area shape="rect" coords="370,94,442,105" href="tools/centrimo" alt="CentriMo"/>
-        <area shape="rect" coords="370,106,442,119" href="tools/ame" alt="AME"/>
-        <area shape="rect" coords="370,120,442,134" href="tools/spamo" alt="SpaMo"/>
-        <area shape="rect" coords="370,156,442,169" href="tools/fimo" alt="FIMO"/>
-        <area shape="rect" coords="370,170,442,183" href="tools/mast" alt="MAST"/>
-        <area shape="rect" coords="370,184,442,196" href="tools/mcast" alt="MCAST"/>
-        <area shape="rect" coords="370,197,442,210" href="tools/glam2scan" alt="GLAM2Scan"/>
-        <area shape="rect" coords="370,236,442,257" href="tools/gomo" alt="GOMo"/>
+        <area shape="rect" coords="133,72,204,84" href="tools/meme" alt="MEME" data-blurb="meme_blurb"/>
+        <area shape="rect" coords="133,85,204,99" href="tools/dreme" alt="DREME" data-blurb="dreme_blurb"/>
+        <area shape="rect" coords="133,100,204,111" href="tools/meme-chip" alt="MEME-ChIP" data-blurb="memechip_blurb"/>
+        <area shape="rect" coords="133,112,204,125" href="tools/glam2" alt="GLAM2" data-blurb="glam2_blurb"/>
+        <area shape="rect" coords="370,51,442,75" href="tools/tomtom" alt="Tomtom" data-blurb="tomtom_blurb"/>
+        <area shape="rect" coords="370,94,442,105" href="tools/centrimo" alt="CentriMo" data-blurb="centrimo_blurb"/>
+        <area shape="rect" coords="370,106,442,119" href="tools/ame" alt="AME" data-blurb="ame_blurb"/>
+        <area shape="rect" coords="370,120,442,134" href="tools/spamo" alt="SpaMo" data-blurb="spamo_blurb"/>
+        <area shape="rect" coords="370,156,442,169" href="tools/fimo" alt="FIMO" data-blurb="fimo_blurb"/>
+        <area shape="rect" coords="370,170,442,183" href="tools/mast" alt="MAST" data-blurb="mast_blurb"/>
+        <area shape="rect" coords="370,184,442,196" href="tools/mcast" alt="MCAST" data-blurb="mcast_blurb"/>
+        <area shape="rect" coords="370,197,442,210" href="tools/glam2scan" alt="GLAM2Scan" data-blurb="glam2scan_blurb"/>
+        <area shape="rect" coords="370,236,442,257" href="tools/gomo" alt="GOMo" data-blurb="gomo_blurb"/>
         <area shape="rect" coords="297,4,351,48" href="db/motifs" alt="Motif Databases"/>
         <area shape="rect" coords="297,184,350,214" href="db/sequences" alt="Sequence Databases"/>
         <area shape="rect" coords="297,215,350,227" href="db/gomo" alt="GOMO Sequence Databases"/>
         <area shape="rect" coords="297,262,350,307" href="http://www.geneontology.org/" alt="Gene Ontology"/>
-        <area shape="rect" coords="8,152,264,164" href="tools/meme" alt="MEME"/>
-        <area shape="rect" coords="8,165,264,175" href="tools/dreme" alt="DREME"/>
-        <area shape="rect" coords="8,176,264,187" href="tools/meme-chip" alt="MEME-ChIP"/>
-        <area shape="rect" coords="8,188,264,198" href="tools/glam2" alt="GLAM2"/>
-        <area shape="rect" coords="8,199,264,209" href="tools/tomtom" alt="TOMTOM"/>
-        <area shape="rect" coords="8,210,264,221" href="tools/centrimo" alt="CentriMo"/>
-        <area shape="rect" coords="8,222,264,232" href="tools/ame" alt="AME"/>
-        <area shape="rect" coords="8,233,264,244" href="tools/spamo" alt="SpaMo"/>
-        <area shape="rect" coords="8,245,264,255" href="tools/fimo" alt="FIMO"/>
-        <area shape="rect" coords="8,256,264,266" href="tools/mast" alt="MAST"/>
-        <area shape="rect" coords="8,267,264,278" href="tools/mcast" alt="MCAST"/>
-        <area shape="rect" coords="8,279,264,290" href="tools/glam2scan" alt="GLAM2Scan"/>
-        <area shape="rect" coords="8,291,264,302" href="tools/gomo" alt="GOMo"/>
+        <area shape="rect" coords="8,152,264,164" href="tools/meme" alt="MEME" data-blurb="meme_blurb"/>
+        <area shape="rect" coords="8,165,264,175" href="tools/dreme" alt="DREME" data-blurb="dreme_blurb"/>
+        <area shape="rect" coords="8,176,264,187" href="tools/meme-chip" alt="MEME-ChIP" data-blurb="memechip_blurb"/>
+        <area shape="rect" coords="8,188,264,198" href="tools/glam2" alt="GLAM2" data-blurb="glam2_blurb"/>
+        <area shape="rect" coords="8,199,264,209" href="tools/tomtom" alt="TOMTOM" data-blurb="tomtom_blurb"/>
+        <area shape="rect" coords="8,210,264,221" href="tools/centrimo" alt="CentriMo" data-blurb="centrimo_blurb"/>
+        <area shape="rect" coords="8,222,264,232" href="tools/ame" alt="AME" data-blurb="ame_blurb"/>
+        <area shape="rect" coords="8,233,264,244" href="tools/spamo" alt="SpaMo" data-blurb="spamo_blurb"/>
+        <area shape="rect" coords="8,245,264,255" href="tools/fimo" alt="FIMO" data-blurb="fimo_blurb"/>
+        <area shape="rect" coords="8,256,264,266" href="tools/mast" alt="MAST" data-blurb="mast_blurb"/>
+        <area shape="rect" coords="8,267,264,278" href="tools/mcast" alt="MCAST" data-blurb="mcast_blurb"/>
+        <area shape="rect" coords="8,279,264,290" href="tools/glam2scan" alt="GLAM2Scan" data-blurb="glam2scan_blurb"/>
+        <area shape="rect" coords="8,291,264,302" href="tools/gomo" alt="GOMo" data-blurb="gomo_blurb"/>
       </map>
       <img src="doc/images/webserver_schema.png" class="schema" alt="Web Tools Schema"
       usemap="#webserver_schema_map" />
+      <script>
+        // add popup blurbs to the map
+        (function() {
+          var all_area, i;
+          all_area = document.querySelectorAll("area");
+          for (i = 0; i < all_area.length; i++) {
+            setup_blurb(all_area[i]);
+          }
+        })();
+      </script>
       <p style="font-size: larger;">The MEME Suite allows you to:</p>
       <ul>
         <li>
@@ -130,7 +191,7 @@
       <table class="prog">
         <tr>
           <td>
-            <a href="tools/meme">
+            <a href="tools/meme" data-blurb="meme_blurb">
               <div class="prog_logo">
                 <img src="doc/images/meme_icon.png" alt="MEME Logo">
                 <h1>MEME</h1>
@@ -139,7 +200,7 @@
             </a>
           </td>
           <td>
-            <a href="tools/mast">
+            <a href="tools/mast" data-blurb="mast_blurb">
               <div class="prog_logo">
                 <img src="doc/images/mast_icon.png" alt="MAST Logo">
                 <h1>MAST</h1>
@@ -148,7 +209,7 @@
             </a>
           </td>
           <td>
-            <a href="tools/tomtom">
+            <a href="tools/tomtom" data-blurb="tomtom_blurb">
               <div class="prog_logo">
                 <img src="doc/images/tomtom_icon.png" alt="Tomtom Logo">
                 <h1>Tomtom</h1>
@@ -159,7 +220,7 @@
         </tr>
         <tr>
           <td>
-            <a href="tools/gomo">
+            <a href="tools/gomo" data-blurb="gomo_blurb">
               <div class="prog_logo">
                 <img src="doc/images/gomo_icon.png" alt="GOMo Logo">
                 <h1>GOMo</h1>
@@ -168,7 +229,7 @@
             </a>
           </td>
           <td>
-            <a href="tools/glam2">
+            <a href="tools/glam2" data-blurb="glam2_blurb">
               <div class="prog_logo">
                 <img src="doc/images/glam2_icon.png" alt="GLAM2 Logo">
                 <h1>GLAM2</h1>
@@ -177,7 +238,7 @@
             </a>
           </td>
           <td>
-            <a href="tools/glam2scan">
+            <a href="tools/glam2scan" data-blurb="glam2scan_blurb">
               <div class="prog_logo">
                 <img src="doc/images/glam2scan_icon.png" alt="GLAM2Scan Logo">
                 <h1>GLAM2Scan</h1>
@@ -188,7 +249,7 @@
         </tr>
         <tr>
           <td>
-            <a href="tools/fimo">
+            <a href="tools/fimo" data-blurb="fimo_blurb">
               <div class="prog_logo">
                 <img src="doc/images/fimo_icon.png" alt="FIMO Logo">
                 <h1>FIMO</h1>
@@ -197,7 +258,7 @@
             </a>
           </td>
           <td>
-            <a href="tools/mcast">
+            <a href="tools/mcast" data-blurb="mcast_blurb">
               <div class="prog_logo">
                 <img src="doc/images/mcast_icon.png" alt="MCAST Logo">
                 <h1>MCAST</h1>
@@ -206,7 +267,7 @@
             </a>
           </td>
           <td>
-            <a href="tools/meme-chip">
+            <a href="tools/meme-chip" data-blurb="memechip_blurb">
               <div class="prog_logo">
                 <img src="doc/images/memechip_icon.png" alt="MEME-ChIP Logo">
                 <h1>MEME-ChIP</h1>
@@ -217,7 +278,7 @@
         </tr>
         <tr>
           <td>
-            <a href="tools/spamo">
+            <a href="tools/spamo" data-blurb="spamo_blurb">
               <div class="prog_logo">
                 <img src="doc/images/spamo_icon.png" alt="SpaMo Logo">
                 <h1>SpaMo</h1>
@@ -226,7 +287,7 @@
             </a>
           </td>
           <td>
-            <a href="tools/dreme">
+            <a href="tools/dreme" data-blurb="dreme_blurb">
               <div class="prog_logo">
                 <img src="doc/images/dreme_icon.png" alt="DREME Logo">
                 <h1>DREME</h1>
@@ -235,7 +296,7 @@
             </a>
           </td>
           <td>
-            <a href="tools/centrimo">
+            <a href="tools/centrimo" data-blurb="centrimo_blurb">
               <div class="prog_logo">
                 <img src="doc/images/centrimo_icon.png" alt="CentriMo Logo">
                 <h1>CentriMo</h1>
@@ -246,7 +307,7 @@
         </tr>
         <tr>
           <td>
-            <a href="tools/ame">
+            <a href="tools/ame" data-blurb="ame_blurb">
               <div class="prog_logo">
                 <img src="doc/images/ame_icon.png" alt="AME Logo">
                 <h1>AME</h1>
@@ -255,7 +316,7 @@
             </a>
           </td>
           <td>
-            <a href="http://crispr.braembl.org.au/gt-scan">
+            <a href="http://crispr.braembl.org.au/gt-scan" data-blurb="gtscan_blurb">
               <div class="prog_logo gtscan">
                 <img src="doc/images/gtscan_icon.png" alt="GT-Scan Logo">
                 <h1>GT-Scan</h1>
@@ -266,6 +327,15 @@
           <td></td>
         </tr>
       </table>
+      <script>
+        (function() {
+          var all_link, i;
+          all_link = document.querySelectorAll("table.prog a");
+          for (i = 0; i < all_link.length; i++) {
+            setup_blurb(all_link[i]);
+          }
+        })();
+      </script>
       <hr/>
       <p style="font-size: large;">
         Maintenance and development of the MEME Suite is funded by the 

@@ -194,6 +194,10 @@ div.menu_info {
   visibility: hidden;
 }
 
+div.menu_info nav {
+  display: none;
+}
+
 div.menu_info th {
   vertical-align: text-top;
 }

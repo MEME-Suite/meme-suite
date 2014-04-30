@@ -289,10 +289,6 @@ div.header_ver {
 
 p.header_blurb {
   clear:none;
-  font-size: 12px;
-  font-family: Arial;
-  color: #000000;
-  text-align:justify;
 }
 
 div.header_end {
@@ -302,6 +298,28 @@ div.header_end {
 div.meme {
   padding-top:10px;
   clear:both;
+}
+
+.blurb {
+  font-size: 12px;
+  font-family: Arial;
+  color: #000000;
+  text-align:justify;
+}
+
+.blurb dfn {
+  font-style: normal;
+  font-weight: bold;
+}
+
+.blurb em {
+  font-style: normal;
+  font-weight: bold;
+  color: red;
+}
+
+.blurb nav {
+  display: inline;
 }
 
 h2.meme {
