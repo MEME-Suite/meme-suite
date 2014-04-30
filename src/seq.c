@@ -238,7 +238,6 @@ char* get_raw_sequence
   (SEQ_T* a_sequence)
 {
   assert(a_sequence != NULL);
-  assert(a_sequence->sequence != NULL);
   return(a_sequence->sequence);
 }
 
