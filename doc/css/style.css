@@ -289,6 +289,8 @@ div.header_ver {
 
 p.header_blurb {
   clear:none;
+  text-align: justify;
+  line-height: 0.9;
 }
 
 div.header_end {
