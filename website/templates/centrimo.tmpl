@@ -315,7 +315,7 @@
               
               <h3 class="meme">Choose the match score threshold (bits)</h3>
               <label for="min_score">score &ge;</label>
-              <input class="meme" type="number" id="min_score"
+              <input class="meme numonly sz3" type="text" id="min_score"
                   name="min_score" size="3" value="5" step="any">
               <input class="meme" type="checkbox" id="opt_score"
                   name="opt_score" value="1" style="margin-left:20px;">
@@ -327,14 +327,14 @@
               <input class="meme" type="checkbox" id="use_max_region"
               name="use_max_region" value="1">
               <label for="max_region">region width &le;</label>
-              <input class="meme intonly" type="number" id="max_region" 
+              <input class="meme intonly sz5" type="number" id="max_region" 
               name="max_region" value="200" step="1" min="1" size="5">
               </span>
               <div class="help" data-topic="pop_max_region"></div>
               
               <h3 class="meme">Set the <i>E</i>-value threshold for reporting enriched regions</h3>
               <label for="evalue_threshold"><i>E</i>-value &le;</label>
-              <input class="meme numonly" type="number" id="evalue_threshold"
+              <input class="meme numonly sz5" type="text" id="evalue_threshold"
                   name="evalue_threshold" size="5" value="10" min="0" step="any">
               <div class="help" data-topic="pop_evalue_threshold"></div>
               

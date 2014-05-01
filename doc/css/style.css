@@ -461,6 +461,34 @@ input.meme[type="file"] {
   font-size: 11px;
 }
 
+/* firefox decided that it was going to ignore the size field... *sigh* */
+input.sz1 {
+  width: 1.5em;
+}
+
+input.sz2 {
+  width: 2.5em;
+}
+
+input.sz3 {
+  width: 3.5em;
+}
+
+input.sz4 {
+  width: 4.5em;
+}
+
+input.sz5 {
+  width: 5.5em;
+}
+
+input.sz6 {
+  width: 6.5em;
+}
+
+input.sz7 {
+  width: 7.5em;
+}
 
 div.tabs {
   font-size: 80%;

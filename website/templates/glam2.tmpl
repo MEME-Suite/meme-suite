@@ -157,7 +157,7 @@
             <!-- min seqs -->
             <h3 class="meme">How many sequences are needed in each alignment?</h3>
             <label for="min_seqs">minimum sequences:</label>
-            <input class="meme intonly" type="number" id="min_seqs"
+            <input class="meme intonly sz2" type="number" id="min_seqs"
             name="min_seqs" value="${min_seqs}" step="1" min="2" size="4">
             <div class="help" data-topic="pop_min_seqs"></div>
             <!-- /min seqs -->
@@ -166,20 +166,20 @@
             <span class="pad1">
             <!-- initial columns -->
             <label for="initial_cols">initial:</label>
-            <input class="meme intonly" type="number" id="initial_cols"
+            <input class="meme intonly sz2" type="number" id="initial_cols"
             name="initial_cols" value="${initial_cols}" step="1" min="2" max="300" size="3">
             <!-- /initial columns -->
             </span>
             <span class="pad1">
             <!-- minimum columns -->
             <label for="min_cols">minimum:&nbsp;</label>
-            <input class="meme intonly" type="number" id="min_cols"
+            <input class="meme intonly sz2" type="number" id="min_cols"
             name="min_cols" value="${min_cols}" step="1" min="2" max="300" size="3">
             <!-- /minimum columns -->
             </span>
             <!-- maximum columns -->
             <label for="max_cols">maximum:&nbsp;</label>
-            <input class="meme intonly" type="number" id="max_cols"
+            <input class="meme intonly sz3" type="number" id="max_cols"
             name="max_cols" value="${max_cols}" step="1" min="2" max="300" size="3">
             <!-- /maximum columns -->
             <div class="help" data-topic="pop_aligned_cols"></div>
@@ -189,29 +189,29 @@
             <span class="minw11">
             <!-- delete pseudo-->
             <label for="pseudo_del">for delete:&nbsp;</label>
-            <input class="meme numonly" type="number" id="pseudo_del"
+            <input class="meme numonly sz4" type="text" id="pseudo_del"
             name="pseudo_del" value="${pseudo_del}" step="any" min="0" size="4">
             <div class="help" data-topic="pop_pseudo_delete"></div>
             <!-- /delete pseudo-->
             </span>
             <!-- no-delete pseudo -->
             <label for="pseudo_nodel">for no-delete:&nbsp;</label>
-            <input class="meme numonly" type="number" id="pseudo_nodel"
+            <input class="meme numonly sz4" type="text" id="pseudo_nodel"
             name="pseudo_nodel" value="${pseudo_nodel}" step="any" min="0" size="4">
             <div class="help" data-topic="pop_pseudo_nodelete"></div>
             <!-- /no-delete pseudo -->
             <br>
             <span class="minw11">
             <!-- insert pseudo -->
-            <label for="pseudo_ins">for insert:</label>
-            <input class="meme numonly" type="number" id="pseudo_ins"
+            <label for="pseudo_ins">for insert:&nbsp;</label>
+            <input class="meme numonly sz4" type="text" id="pseudo_ins"
             name="pseudo_ins" value="${pseudo_ins}" step="any" min="0" size="4">
             <div class="help" data-topic="pop_pseudo_insert"></div>
             <!-- /insert pseudo -->
             </span>
             <!-- no-insert pseudo -->
-            <label for="pseudo_noins">for no-insert:</label>
-            <input class="meme numonly" type="number" id="pseudo_noins"
+            <label for="pseudo_noins">for no-insert:&nbsp;</label>
+            <input class="meme numonly sz4" type="text" id="pseudo_noins"
             name="pseudo_noins" value="${pseudo_noins}" step="any" min="0" size="4">
             <div class="help" data-topic="pop_pseudo_noinsert"></div>
             <!-- /no-insert pseudo -->
@@ -219,14 +219,14 @@
             <!-- replicates -->
             <h3 class="meme">How many alignment replicates?</h3>
             <label for="replicates">replicates:</label>
-            <input class="meme intonly" type="number" id="replicates" 
+            <input class="meme intonly sz4" type="number" id="replicates" 
             name="replicates" value="${replicates}" step="1" min="0" max="100" size="4">
             <div class="help" data-topic="pop_replicates"></div>
             <!-- /replicates -->
             <!-- min seqs -->
             <h3 class="meme">How many iterations without improvement needed to give up?</h3>
             <label for="max_iter">iterations:</label>
-            <input class="meme intonly" type="number" id="max_iter" 
+            <input class="meme intonly sz7" type="number" id="max_iter" 
             name="max_iter" value="${max_iter}" step="1" min="1" max="1000000" size="7">
             <div class="help" data-topic="pop_max_iter"></div>
             <!-- /min seqs -->

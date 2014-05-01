@@ -296,19 +296,19 @@
 
             <h3 class="meme">How many motifs should MEME find?</h3>
             <label for="meme_nmotifs">Count of motifs:</label>
-            <input class="meme intonly" type="number" name="meme_nmotifs" value="3"
+            <input class="meme intonly sz3" type="number" name="meme_nmotifs" value="3"
             step="1" min="1" size="2" id="meme_nmotifs">
             <div class="help" data-topic="pop_meme_nmotifs"></div>
 
             <h3 class="meme">What width motifs should MEME find?</h3>
             <span class="pad">
             <label for="minw">Minimum width:</label>
-            <input class="meme intonly" type="number" name="meme_minw" value="6"
+            <input class="meme intonly sz2" type="number" name="meme_minw" value="6"
             step="1" min="2" max="300" size="2" id="meme_minw">
             </span>
 
             <label for="maxw">Maximum width:</label>
-            <input class="meme intonly" type="number" name="meme_maxw" value="30"
+            <input class="meme intonly sz2" type="number" name="meme_maxw" value="30"
             step="1" min="2" max="300"  size="2" id="meme_maxw">
             <div class="help" data-topic="pop_meme_width"></div>
 
@@ -317,13 +317,13 @@
               <span class="enabopt pad">
               <input type="checkbox" value="1" name="meme_minsites_enable" id="meme_minsites_enable">
               <label for="meme_minsites">Minimum sites:</label>
-              <input class="meme intonly" type="number" id="meme_minsites" 
+              <input class="meme intonly sz2" type="number" id="meme_minsites" 
               name="meme_minsites" value="2" step="1" min="2" max="600" size="2">
               </span>
               <span class="enabopt">
               <input type="checkbox" value="1" name="meme_maxsites_enable" id="meme_maxsites_enable">
               <label for="meme_maxsites">Maximum sites:</label>
-              <input class="meme intonly" type="number" id="meme_maxsites" 
+              <input class="meme intonly sz3" type="number" id="meme_maxsites" 
               name="meme_maxsites" value="600" step="1" min="2" max="600" size="3">
               </span>
               <div class="help" data-topic="pop_meme_sites"></div>
@@ -344,13 +344,13 @@
             <h3 class="meme top">How should DREME limit its search?</h3>
             <span class="pad">
             <label for="dreme_ethresh"><i>E</i>-value &le;</label>
-            <input class="meme" type="number" name="dreme_ethresh" 
+            <input class="meme numonly sz3" type="text" name="dreme_ethresh" 
             value="0.05" step="any" min="0" size="3" id="dreme_ethresh">
             </span>
             <span class="enabopt">
             <input type="checkbox" value="1" name="dreme_nmotifs_enable" id="dreme_nmotifs_enable">
             <label for="dreme_nmotifs">Count &le;</label>
-            <input class="meme intonly" type="number" id="dreme_nmotifs"
+            <input class="meme intonly sz2" type="number" id="dreme_nmotifs"
             name="dreme_nmotifs" value="10" step="1" min="1" size="2">
             </span>
             <div class="help" data-topic="pop_dreme_limits"></div>
@@ -364,7 +364,7 @@
           <div>
             <h3 class="meme">Set a minimum acceptable match score (bits)</h3>
             <label for="centrimo_score">score &ge;</label>
-            <input class="meme" type="number" id="centrimo_score"
+            <input class="meme numonly sz3" type="text" id="centrimo_score"
             name="centrimo_score" size="3" value="5" step="any">
             <div class="help" data-topic="pop_centrimo_score"></div>
 
@@ -372,14 +372,14 @@
             <span class="enabopt">
             <input type="checkbox" value="1" name="centrimo_maxreg_enable" id="centrimo_maxreg_enable">
             <label for="centrimo_maxreg">region width &le;</label>
-            <input class="meme intonly" type="number" id="centrimo_maxreg"
+            <input class="meme intonly sz5" type="number" id="centrimo_maxreg"
             name="centrimo_maxreg" value="200" step="1" min="1" size="5">
             </span>
             <div class="help" data-topic="pop_centrimo_maxreg"></div>
 
             <h3 class="meme">Set <i>E</i>-value threshold for reporting centrally enriched regions</h3>
             <label for="centrimo_ethresh"><i>E</i>-value &le;</label>
-            <input class="meme" type="number" id="centrimo_ethresh"
+            <input class="meme numonly sz5" type="text" id="centrimo_ethresh"
             name="centrimo_ethresh" value="10" step="any" min="0.00000001" size="5">
             <div class="help" data-topic="pop_centrimo_ethresh"></div>
               
