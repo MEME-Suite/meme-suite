@@ -213,21 +213,21 @@ MemeMenu.data = {
           "info": "Learn how to use DREME to find short nucleotide motifs.",
           "url": "doc/dreme-tutorial.html"
           //TODO write article
-        }, {
+        }/*, {
           "title": "MEME-ChIP",
           "info": "Learn how to analyze large nucleotide datasets using MEME-ChIP.",
           "url": "doc/meme-chip-tutorial.html"
           //TODO Add link to Nature Protocols article
-        }, {
+        }*/, {
           "title": "GT-Scan",
           "info": "Learn how to use GT-Scan to identify good targets for CRISPR/Cas and other genome targeting technologies.  (Note: GT-Scan is not officially part of the MEME Suite.)",
           "url": "http://crispr.braembl.org.au/gt-scan/docs/manual",
           "absolute": true
-        }, {
+        }/*, {
           "title": "Scan a genome",
           "info": "This article will tell you how to scan genome-sized sequence sets."
           //TODO write article
-        }
+        }*/
       ]
     }, {
       "title": "Sample Outputs",
