@@ -21,6 +21,26 @@
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
+            <li>Website
+              <ul>
+                <li>The side-bar menu was completely rewritten to work in all the
+                documentation even when the MEME Suite has not been installed.</li>
+                <li>Many confusing, extraneous and hard to update summary pages
+                that the old side-bar menu required have been removed.</li>
+                <li>All the command-line documentation has been standardised to
+                a common pattern which will hopefully make it easier to understand.</li>
+                <li>The job submission logic has been rewritten using Java
+                Servlets instead of Perl CGI scripts. This should enable better
+                integration with Opal as the Perl interface to Opal had not been
+                updated with the more recent Opal versions.</li>
+                <li>The job submission pages use new techniques to validate
+                files before you click the submit button.</li>
+                <li>All the pages that accept MEME formatted motifs can accept
+                hand typed motifs using IUPAC codes, lists of sites or
+                frequency/count matrices.</li>
+
+              </ul>
+            </li>
             <li>MEME
                <ul>
                  <li>Removed the shell script that used to be needed to execute serial ('meme.bin') or
@@ -45,7 +65,7 @@
                  compared with either (a) shuffled versions of your sequences or (b)
                  control sequences that you supply.</li>
                  <li>Correct Fisher's Exact test to be one-tailed rather than two-tailed so
-		 that under-represented motifs don't get small p-values.
+                 that under-represented motifs don't get small p-values.
                  <li>Disable "better" ranksum test mode (it's broken).
                </ul>
             </li>
