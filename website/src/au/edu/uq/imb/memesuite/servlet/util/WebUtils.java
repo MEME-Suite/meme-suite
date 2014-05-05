@@ -780,39 +780,42 @@ public class WebUtils {
     out.println(stars);
   }
 
-  public static void sendmail(MemeSuiteProperties msp, String address, String from, String subject, String message) throws IOException, ServletException {
+  public static void sendmail(MemeSuiteProperties msp, String address, String from, String subject, String message) {
     String sendmailPath = msp.getSendmail();
     if (sendmailPath == null || sendmailPath.isEmpty()) return; // sendmail is not available
-    ProcessBuilder pb = new ProcessBuilder(msp.getSendmail());
-    pb.redirectErrorStream(true);
-    Process sendmail = pb.start();
-    copyToStdOutAsync(sendmail.getInputStream());
-    Writer out = null;
+    File sendmailExe = new File(sendmailPath);
+    if (!sendmailExe.exists() || !sendmailExe.canExecute()) {
+      logger.log(Level.INFO, "Sending of mail was skipped because the configured sendmail program either does not exist or is not executable");
+    }
     try {
-      out = new BufferedWriter(new OutputStreamWriter(sendmail.getOutputStream(), "UTF-8"));
-      out.write("To: "); out.write(address);
-      out.write("\nFrom: "); out.write(from);
-      out.write("\nReply-to: "); out.write(from);
-      out.write("\nSubject: "); out.write(subject);
-      out.write("\nContent-type: text/html\n\n");
-      out.write(message);
-      out.close();
-      out = null;
-    } finally {
-      if (out != null) {
-        try {
-          out.close();
-        } catch (IOException e) {/* ignore */}
+      ProcessBuilder pb = new ProcessBuilder(msp.getSendmail());
+      pb.redirectErrorStream(true);
+      Process sendmail = pb.start();
+      copyToStdOutAsync(sendmail.getInputStream());
+      Writer out = null;
+      try {
+        out = new BufferedWriter(new OutputStreamWriter(sendmail.getOutputStream(), "UTF-8"));
+        out.write("To: "); out.write(address);
+        out.write("\nFrom: "); out.write(from);
+        out.write("\nReply-to: "); out.write(from);
+        out.write("\nSubject: "); out.write(subject);
+        out.write("\nContent-type: text/html\n\n");
+        out.write(message);
+        out.close();
+        out = null;
+      } finally {
+        if (out != null) {
+          try {
+            out.close();
+          } catch (IOException e) {/* ignore */}
+        }
       }
-    }
-    try {
-      sendmail.waitFor();
-    } catch (InterruptedException e) {
-      throw new ServletException(e);
-    }
-    if (sendmail.exitValue() != 0) {
-      logger.log(Level.SEVERE, "Program " + sendmailPath +
-          " had non-zero exit value " + sendmail.exitValue() + ".");
+      if (sendmail.waitFor() != 0) {
+        logger.log(Level.SEVERE, "Program " + sendmailPath +
+            " had non-zero exit value " + sendmail.exitValue() + ".");
+      }
+    } catch (Exception e) {
+      logger.log(Level.SEVERE, "Sending of mail failed", e);
     }
   }
 }
