@@ -243,6 +243,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
     }
     public CsvEntry next() throws IOException {
       String line;
+      Pattern categoryPattern = Pattern.compile("^-*(.*?)-*$");
       while ((line = reader.readLine()) != null) {
         if (SKIP_LINE_RE.matcher(line).matches()) continue;
         String[] parts = line.split(",");
@@ -254,7 +255,12 @@ public class FtpFileListUpdater extends SequenceUpdater {
         String name = parts[4].trim();
         if (root.length() == 0) {
           // category
-          category = name;
+          Matcher m = categoryPattern.matcher(name);
+          if (m.matches()) {
+            category = m.group(1);
+          } else {
+            category = name;
+          }
         } else {
           // listing
           if (parts.length < 7) {
