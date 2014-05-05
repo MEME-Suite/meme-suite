@@ -336,7 +336,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
     String strVal = conf.getProperty(key);
     not_valid:
     if (strVal != null) {
-      Pattern INT_RE = Pattern.compile("^\\s*([+-]\\d+)\\s*$");
+      Pattern INT_RE = Pattern.compile("^\\s*([+-]?\\d+)\\s*$");
       Matcher m = INT_RE.matcher(strVal);
       if (!m.matches()) {
         logger.log(Level.WARNING, "Value for " + key + " was not an integer:\n" + strVal);
