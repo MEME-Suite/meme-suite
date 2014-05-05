@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
+import au.edu.uq.imb.memesuite.util.GlobFilter;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import au.edu.uq.imb.memesuite.util.Progress;
 import com.martiansoftware.jsap.*;
@@ -871,7 +872,17 @@ public class UpdateSequenceDB {
   private static String getLogPattern(File dbDir) {
     DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
     String today = dateFormat.format(new Date());
-    return new File(dbDir, "update_" + today + "_").getPath() + "%u.log";
+    // try to avoid naming conflicts when the updater is run multiple times in one day
+    int run = 1;
+    while (dbDir.listFiles(new GlobFilter("update_" + today + "_" + run + ".*.log")).length > 0) {
+      run++;
+      // do give up eventually
+      if (run > 100) {
+        run = 0;
+        break;
+      }
+    }
+    return new File(dbDir, "update_" + today + "_" + run).getPath() + ".%g.%u.log";
   }
 
   /**
