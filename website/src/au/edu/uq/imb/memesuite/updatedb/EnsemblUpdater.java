@@ -20,6 +20,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -40,6 +41,8 @@ public class EnsemblUpdater extends SequenceUpdater {
   private static final String GENOMES = "Ensembl Genomes";
   private static final String AB_INITIO = "Ensembl Ab Initio Predicted Proteins";
   private static final int ENSEMBL_RETRIEVER_ID = 2;
+  private static final int RETRY_COUNT = 3;
+  private static final int ERROR_COUNT = 10;
 
   public EnsemblUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
@@ -86,8 +89,32 @@ public class EnsemblUpdater extends SequenceUpdater {
     return true;
   }
 
+  protected boolean determineFtpSource(FTPClient ftp, EnsemblGenome genome, int retryCount) throws IOException, InterruptedException {
+    for (int attempt = 1; attempt <= retryCount; attempt++) {
+      try {
+        // this could happen if we're retrying
+        if (!ftp.isConnected()) {
+          // try to recreate the connection
+          if (!loginFtp(ftp, HOST)) throw new IOException("Unable to log in to " + HOST);
+        }
+        return determineFtpSource(ftp, genome);
+      } catch (IOException e) {
+        logger.log(Level.WARNING, "Failed to determine file for " + genome + " " + attempt + " of " + retryCount, e);
+        if (attempt == retryCount) throw e;
+        if (ftp.isConnected()) {
+          try {
+            ftp.disconnect();
+          } catch (IOException e2) { /* ignore */ }
+        }
+        Thread.sleep(TimeUnit.SECONDS.toMillis(10));
+      }
+    }
+    return false;
+  }
+
   @Override
   public Void call() {
+    int errorCount = 0;
     FTPClient ftp = null;
     try {
       logger.log(Level.INFO, "Starting Ensembl update");
@@ -113,11 +140,17 @@ public class EnsemblUpdater extends SequenceUpdater {
       //ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream("/home/james/ftp_debug.txt")), true));
       if (!loginFtp(ftp, HOST)) return null;
       for (EnsemblGenome genome : genomes) {
-        checkWorkerTasks();
-        if (!determineFtpSource(ftp, genome)) continue;
-        checkWorkerTasks();
-        if (!downloadFtpSource(ftp, genome, true)) continue;
-        enqueueSequences(new EnsemblSequenceProcessor(genome));
+        try {
+          checkWorkerTasks();
+          if (!determineFtpSource(ftp, genome, RETRY_COUNT)) continue;
+          checkWorkerTasks();
+          if (!downloadFtpSource(ftp, genome, true, RETRY_COUNT)) continue;
+          enqueueSequences(new EnsemblSequenceProcessor(genome));
+        } catch (IOException e) {
+          logger.log(Level.WARNING, "Skipped " + genome + " due to ftp errors", e);
+          errorCount++;
+          if (errorCount >= ERROR_COUNT) throw new IOException("Too many IO Exceptions", e);
+        }
       }
       ftp.logout();
       ftp.disconnect();

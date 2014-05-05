@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -30,6 +31,8 @@ public class GenbankUpdater extends SequenceUpdater {
   private static final String HOST = "ftp.ncbi.nih.gov";
   private static final int GENBANK_RETRIEVER_ID = 3;
   private static Pattern releaseNumPattern = Pattern.compile("^\\s*(\\d+)\\s*$");
+  private static final int RETRY_COUNT = 3;
+  private static final int ERROR_COUNT = 10;
 
   public GenbankUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
@@ -80,7 +83,7 @@ public class GenbankUpdater extends SequenceUpdater {
     for (String group : groups) {
       logger.log(Level.INFO, "Looking for class " + group);
       String genomesPath = "/genbank/genomes/" + group;
-      FTPFile[] genomeDirs = ftp.mlistDir(genomesPath);
+      FTPFile[] genomeDirs = ftp.listDirectories(genomesPath);
       for (FTPFile genomeDir : genomeDirs) {
         if (!genomeDir.isDirectory() || genomeDir.getName().equals(".") || genomeDir.getName().equals("..")) continue;
         String id = genomeDir.getName();
@@ -107,8 +110,32 @@ public class GenbankUpdater extends SequenceUpdater {
     return true;
   }
 
+  protected boolean determineFtpSource(FTPClient ftp, GenbankGenome genome, int retryCount) throws IOException, InterruptedException {
+    for (int attempt = 1; attempt <= retryCount; attempt++) {
+      try {
+        // this could happen if we're retrying
+        if (!ftp.isConnected()) {
+          // try to recreate the connection
+          if (!loginFtp(ftp, HOST)) throw new IOException("Unable to login to " + HOST);
+        }
+        return determineFtpSource(ftp, genome);
+      } catch (IOException e) {
+        logger.log(Level.WARNING, "Failed to determine source for " + genome + " attempt " + attempt + " of " + retryCount, e);
+        if (attempt == retryCount) throw e;
+        if (ftp.isConnected()) {
+          try {
+            ftp.disconnect();
+          } catch (IOException e2) { /* ignore */ }
+        }
+        Thread.sleep(TimeUnit.SECONDS.toMillis(10));
+      }
+    }
+    return false;
+  }
+
   @Override
   public Void call() throws Exception {
+    int errorCount = 0;
     FTPClient ftp = null;
     // get release number from file ftp://ftp.ncbi.nih.gov/genbank/GB_Release_Number
     try {
@@ -134,13 +161,19 @@ public class GenbankUpdater extends SequenceUpdater {
       if (genomes.isEmpty()) return null;
       genome_loop:
       for (GenbankGenome genome : genomes) {
-        checkWorkerTasks();
-        if (!determineFtpSource(ftp, genome)) continue;
-        checkWorkerTasks();
-        for (FtpSource source : genome.getRemoteSources()) {
-          if (!downloadFtpSource(ftp, source, true)) continue genome_loop;
+        try {
+          checkWorkerTasks();
+          if (!determineFtpSource(ftp, genome, RETRY_COUNT)) continue;
+          checkWorkerTasks();
+          for (FtpSource source : genome.getRemoteSources()) {
+            if (!downloadFtpSource(ftp, source, true, RETRY_COUNT)) continue genome_loop;
+          }
+          enqueueSequences(new GenbankSequenceProcessor(genome));
+        } catch (IOException e) {
+          logger.log(Level.WARNING, "Skipped " + genome + " due to ftp errors", e);
+          errorCount++;
+          if (errorCount >= ERROR_COUNT) throw new IOException("Too many IO Exceptions", e);
         }
-        enqueueSequences(new GenbankSequenceProcessor(genome));
       }
       ftp.logout();
       ftp.disconnect();

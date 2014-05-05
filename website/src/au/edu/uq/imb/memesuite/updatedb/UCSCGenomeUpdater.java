@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -28,6 +29,8 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
   private static Pattern spacePattern = Pattern.compile("^[\\p{Z}\\s]*$");
   private static final String HOST = "hgdownload.cse.ucsc.edu";
   private static final int UCSC_RETRIEVER_ID = 1;
+  private static final int RETRY_COUNT = 3;
+  private static final int ERROR_COUNT = 10;
 
   public UCSCGenomeUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
@@ -110,9 +113,33 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     return true;
   }
 
+  protected boolean determineFtpSource(FTPClient ftp, UCSCGenome genome, int retryCount) throws IOException, InterruptedException {
+    for (int attempt = 1; attempt <= retryCount; attempt++) {
+      try {
+        // this could happen if we're retrying
+        if (!ftp.isConnected()) {
+          // try to recreate the connection
+          if (!loginFtp(ftp, HOST)) throw new IOException("Unable to login to " + HOST);
+        }
+        return determineFtpSource(ftp, genome);
+      } catch (IOException e) {
+        logger.log(Level.WARNING, "Failed to determine source for " + genome + " attempt " + attempt + " of " + retryCount, e);
+        if (attempt == retryCount) throw e;
+        if (ftp.isConnected()) {
+          try {
+            ftp.disconnect();
+          } catch (IOException e2) { /* ignore */ }
+        }
+        Thread.sleep(TimeUnit.SECONDS.toMillis(10));
+      }
+    }
+    return false;
+  }
+
   @Override
   public Void call() throws Exception {
     FTPClient ftp = null;
+    int errorCount = 0;
     try {
       logger.log(Level.INFO, "Starting UCSC update");
       List<UCSCGenome> genomes = scrapeAvailableGenomes();
@@ -135,11 +162,17 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
       ftp = new FTPClient();
       if (!loginFtp(ftp, HOST)) return null;
       for (UCSCGenome genome : genomes) {
-        checkWorkerTasks();
-        if (!determineFtpSource(ftp, genome)) continue;
-        checkWorkerTasks();
-        if (!downloadFtpSource(ftp, genome, true)) continue;
-        enqueueSequences(new UCSCSequenceProcessor(genome));
+        try {
+          checkWorkerTasks();
+          if (!determineFtpSource(ftp, genome, RETRY_COUNT)) continue;
+          checkWorkerTasks();
+          if (!downloadFtpSource(ftp, genome, true, RETRY_COUNT)) continue;
+          enqueueSequences(new UCSCSequenceProcessor(genome));
+        } catch (IOException e) {
+          logger.log(Level.WARNING, "Skipped " + genome + " due to ftp errors", e);
+          errorCount++;
+          if (errorCount >= ERROR_COUNT) throw new IOException("Too many IO Exceptions", e);
+        }
       }
       ftp.logout();
       ftp.disconnect();

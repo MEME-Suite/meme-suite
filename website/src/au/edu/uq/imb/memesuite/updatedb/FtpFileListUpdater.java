@@ -30,12 +30,13 @@ public class FtpFileListUpdater extends SequenceUpdater {
   private static Pattern SKIP_LINE_RE = Pattern.compile("^\\s*(#.*)?$");
   private static Pattern SOURCE_RE = Pattern.compile("^(ftp://)?([^/]+)(/.*?)([^/]+)$");
   private static final int FTP_FILE_LIST_RETRIEVER_ID = 6;
+  private static final int RETRY_COUNT = 3;
   private int retain;
 
   public FtpFileListUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus status) {
-    super("File List Downloader", dataSource, dbLock, binDir, dbDir, worker, status);
+    super("Miscellaneous Source Downloader", dataSource, dbLock, binDir, dbDir, worker, status);
     Properties conf = loadConf(FtpFileListUpdater.class, dbDir, "FtpFileListUpdater.properties");
     retain = getConfInt(conf, "retain", 1, null, 1);
   }
@@ -66,7 +67,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
           CsvSource ftpSrc = new CsvSource(entry, alphabet,
               host, path, name, sourceFile.getSize(), sourceFile.getTimestamp());
           if (!sourceExists(ftpSrc, true)) {
-            if (!downloadFtpSource(ftp, ftpSrc, true)) return;
+            if (!downloadFtpSource(ftp, ftpSrc, true, RETRY_COUNT)) return;
             enqueueSequences(new CsvSequenceProcessor(ftpSrc));
           }
           ftp.logout();
@@ -218,6 +219,12 @@ public class FtpFileListUpdater extends SequenceUpdater {
       markRemovedSourcesObsolete(csvFiles);
       // download sources listed in csv files
       downloadSources(csvFiles);
+      // check that we actually tried to do something
+      if (csvFiles.length == 0) {
+        logger.log(Level.WARNING, "No csv files for miscellaneous sources in: " + confDir + "\n" +
+            "(you probably want to copy in the default CSV files provided in the distribution's etc folder)");
+        progress.setTask("No CSV's provided");
+      }
     } catch (Exception e) {
       logger.log(Level.SEVERE, "Abandoning update", e);
       throw e;

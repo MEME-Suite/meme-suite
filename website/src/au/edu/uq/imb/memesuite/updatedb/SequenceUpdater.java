@@ -162,6 +162,30 @@ public abstract class SequenceUpdater implements Callable<Void> {
     return true;
   }
 
+  protected boolean downloadFtpSource(FTPClient ftp, FtpSource source, boolean supportResume, int retryCount)
+      throws IOException, ExecutionException, InterruptedException {
+    for (int attempt = 1; attempt <= retryCount; attempt++) {
+      try {
+        // this could happen if we're retrying
+        if (!ftp.isConnected()) {
+          // try to recreate the connection
+          if (!loginFtp(ftp, source.getRemoteHost())) throw new IOException("Unable to login to " + source.getRemoteHost());
+        }
+        return downloadFtpSource(ftp, source, supportResume);
+      } catch (IOException e) {
+        logger.log(Level.WARNING, "Failed to download source " + source + " attempt " + attempt + " of " + retryCount, e);
+        if (attempt == retryCount) throw e;
+        if (ftp.isConnected()) {
+          try {
+            ftp.disconnect();
+          } catch (IOException e2) { /* ignore */ }
+        }
+        Thread.sleep(TimeUnit.SECONDS.toMillis(10));
+      }
+    }
+    return false;
+  }
+
   protected boolean downloadFtpSource(FTPClient ftp, FtpSource source,
       boolean supportResume)
       throws IOException, ExecutionException, InterruptedException {
