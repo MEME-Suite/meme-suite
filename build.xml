@@ -202,6 +202,8 @@
       <include name="lib/*.*"/>
       <include name="src/**/*.java"/>
       <include name="src/**/*.properties"/>
+      <exclude name="src/**/Test*.java"/>
+      <exclude name="src/**/Test*.properties"/>
       <include name="templates/*.*"/>
     </fileset>
     <pathconvert pathsep=" \${line.separator}  " property="web-dist-files" refid="web-dist-set">
