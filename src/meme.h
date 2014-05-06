@@ -520,6 +520,11 @@ extern void init_meme(
   FILE **text_output      /* destination for text output OUT */
 );
 
+extern int exec_parallel(
+  int argc,
+  char *argv[]
+);
+
 extern MODEL *create_model(
   MOTYPE mtype,        /* type of model */
   BOOLEAN invcomp,      /* use inv comp strand  */

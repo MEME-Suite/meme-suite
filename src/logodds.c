@@ -224,7 +224,7 @@ int read_log_odds(
                         /* If non-null, store the psfms for the pssms here */
 )
 {
-  int i, j, k, len, tmp;
+  int i, j, k, len, tmp, pair;
   int nmotifs;				/* number of motifs */
   static FILE *fptr;			/* file pointer */
   LO *lo;				/* log odds structure pointer */
@@ -259,13 +259,18 @@ int read_log_odds(
       read in header line
     */
     if ( (i=fscanf(fptr, "%d %d %le %d",
-      &(lo->w), &(lo->alen), &(lo->ev), &(lo->pair))) != 4 ) {
+      &(lo->w), &(lo->alen), &(lo->ev), &pair)) != 4 ) {
       if (nmotifs == 0) {
 	fprintf(stderr, "Error reading log-odds matrix file `%s'.\n", filename);
 	exit(1);
       } else {
         break;
       }
+    } else {
+      // there's no scanf specifier for bool so we have to read it in as int
+      // and then assign it... it would probably have worked anyway
+      // but I don't like warnings.
+      lo->pair = (pair != 0);
     }
 
     /*

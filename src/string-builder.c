@@ -85,6 +85,7 @@ static void resize(STR_T *strb, int min) {
 static void vreplacef(STR_T *strb, int start, int end, const char *fmt, va_list ap) {
   va_list ap_copy;
   int len, needed;
+  char temp;
   assert(start <= end);
   assert(start >= 0);
   assert(end <= strb->size);
@@ -98,8 +99,11 @@ static void vreplacef(STR_T *strb, int start, int end, const char *fmt, va_list 
     if (end < strb->size) 
       memmove(strb->data+(end + needed), strb->data+end, strb->size - end);
   }
-  // drop in the replacement without null termination
-  vsnprintf(strb->data+start, len, fmt, ap);
+  // drop in the replacement without null termination, this requires storing
+  // the byte that vsnprintf overwrites with the null byte and then restoring it
+  temp = strb->data[start + len];
+  vsnprintf(strb->data+start, len + 1, fmt, ap);
+  strb->data[start + len] = temp;
   // update the size
   strb->size = strb->size + needed;
   // ensure null termination
@@ -120,6 +124,14 @@ void str_append(STR_T *strb, const char *str, int len) {
   }
   strb->size += i;
   strb->data[strb->size] = '\0';
+}
+
+/*
+ * str_append
+ * Appends a string to the string builder.
+ */
+void str_append2(STR_T *strb, const char *str) {
+  str_append(strb, str, strlen(str));
 }
 
 /*
@@ -146,12 +158,32 @@ void str_appendf(STR_T *strb, const char *fmt, ...) {
 }
 
 /*
+ * str_append_code
+ * Appends a Unicode code point in UTF-8 encoding
+ */
+void str_append_code(STR_T *strb, int32_t code_point) {
+  char code_unit[7];
+  int bytes;
+  unicode_to_string(code_point, code_unit, &bytes);
+  str_append(strb, code_unit, bytes);
+}
+
+/*
  * str_insert
  * Inserts a string at the offset to the string builder.
  */
 void str_insert(STR_T *strb, int offset, const char *str, int len) {
   str_replace(strb, offset, offset, str, len);
 }
+
+/*
+ * str_insert2
+ * Inserts a string at the offset to the string builder.
+ */
+void str_insert2(STR_T *strb, int offset, const char *str) {
+  str_replace(strb, offset, offset, str, strlen(str));
+}
+
 
 /*
  * str_insertf
@@ -162,6 +194,17 @@ void str_insertf(STR_T *strb, int offset, const char *fmt, ...) {
   va_start(ap, fmt);
   vreplacef(strb, offset, offset, fmt, ap);
   va_end(ap);
+}
+
+/*
+ * str_insertf
+ * Inserts a UTF-8 code unit at the offset to the string builder.
+ */
+void str_insert_code(STR_T *strb, int offset, int32_t code_point) {
+  char code_unit[7];
+  int bytes;
+  unicode_to_string(code_point, code_unit, &bytes);
+  str_insert(strb, offset, code_unit, bytes);
 }
 
 /*
@@ -192,6 +235,15 @@ void str_replace(STR_T *strb, int start, int end, const char *str, int len) {
 }
 
 /*
+ * str_replace
+ * Replaces a string in the range specified with a passed string in 
+ * the string builder.
+ */
+void str_replace2(STR_T *strb, int start, int end, const char *str) {
+  str_replace(strb, start, end, str, strlen(str));
+}
+
+/*
  * str_replacef
  * Replaces a string in the range specified with a formatted string in 
  * the string builder.
@@ -202,6 +254,28 @@ void str_replacef(STR_T *strb, int start, int end, const char *fmt, ...) {
   vreplacef(strb, start, end, fmt, ap);
   va_end(ap);
 }
+
+/*
+ * str_set
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_set(STR_T *strb, const char *str, int len) {
+  str_replace(strb, 0, strb->size, str, len);
+}
+
+/*
+ * str_setf
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_setf(STR_T *strb, const char *fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  vreplacef(strb, 0, strb->size, fmt, ap);
+  va_end(ap);
+}
+
 
 /*
  * str_delete
@@ -242,7 +316,7 @@ void str_clear(STR_T *strb) {
  * str_len
  * Returns the length of the string under construction.
  */
-int str_len(STR_T *strb) {
+size_t str_len(STR_T *strb) {
   return strb->size;
 }
 
@@ -260,7 +334,7 @@ char* str_internal(STR_T *strb) {
 }
 
 /*
- * str_len
+ * str_char
  * Returns the character at the given position. Negative positions
  * are counted from the end so a pos of -1 returns the character 
  * before the null byte.
@@ -274,6 +348,31 @@ char str_char(STR_T *strb, int pos) {
     assert(pos < strb->size);
     return strb->data[pos];
   }
+}
+
+/*
+ * str_code
+ * Returns the Unicode code point starting at the given position assuming UTF-8.
+ * Negative positions are counted from the end so a pos of -1 returns the
+ * (single byte) codepoint before the null byte. Note that pos is a byte offset,
+ * not a codepoint offset.
+ *
+ * If something is wrong it will return one of these error codes:
+ * -1   If the start byte matches the bit-pattern 10xxxxxx indicating a middle byte,
+ * -2   If the code unit would extend past the end of the string,
+ * -3   If the start byte is the illegal bit-pattern 1111111x
+ * -4   If there are too few middle bytes following the start byte,
+ * -5   If the code unit uses more bytes than needed for the code point.
+ */
+int32_t str_code(STR_T *strb, int pos) {
+  if (pos < 0) {
+    pos = -pos;
+    assert(pos <= strb->size);
+    pos = strb->size - pos;
+  } else {
+    assert(pos < strb->size);
+  }
+  return unicode_from_string(strb->data, strb->size, NULL);
 }
 
 /*
@@ -363,4 +462,34 @@ void str_ensure(STR_T *strb, int new_capacity) {
   strb->min = new_capacity;
 }
 
+/*
+ * str_append_path
+ * Appends multiple path segments together separating them with / when the
+ * segments do not already end with a /. If the last segment ends with a /
+ * then it is removed, unless of course if the path is just /.
+ *
+ * Zero length segments are skipped.
+ */
+void str_append_path(STR_T *strb, int segments, ...) {
+  int i, start_len, seg_len;
+  va_list ap;
+  char *path_seg;
+  start_len = str_len(strb);
+  va_start(ap, segments);
+  for (i = 0; i < segments; i++) {
+    path_seg = va_arg(ap, char*);
+    seg_len = strlen(path_seg);
+    if (seg_len == 0) continue; // skip zero length segment
+    if (i > 0) {
+      if (str_char(strb, -1) != '/') {
+        str_append(strb, "/", 1);
+      }
+    }
+    str_append(strb, path_seg, seg_len);
+  }
+  va_end(ap);
+  if (str_char(strb, -1) == '/' && str_len(strb) > (start_len + 1)) {
+    str_truncate(strb, -1);
+  }
+}
 

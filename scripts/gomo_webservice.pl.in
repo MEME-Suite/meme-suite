@@ -5,12 +5,15 @@ gomo_webservice - Run gomo in a restricted mode and create an index webpage.
 
 =head1 SYNOPSIS
 
-gomo_webservice [options] <motif> <databases>
+gomo_webservice [options] <motif> <GO map> (<sequences> <background>)+
 
   Options:
     -shuffle_scores <times> shuffle scores
     -t <threshold>          q-value threshold
     -help                   brief help message
+
+  Files present in the server gomo databases can be specified by appending 'db/'
+  to the file name.
 
 =cut
 
@@ -60,15 +63,19 @@ my $refresh = 10;
 
 # required parameters
 my $motifs;
-my @dbs;
+my $gomap;
+my @db_file_pairs;
 # option defaults
 my $t = undef;
 my $shuffle_scores = undef;
 my $help = 0; #FALSE
 # derived defaults
-my $gomap = undef;
 my $godag = undef;
 
+# make a symbolic link to the motif databases
+symlink($dbdir, 'db');
+
+# now parse the arguments
 add_status_msg('Parsing arguments', $msg_list);
 
 # redirect stderr so we can get the error message from GetOpts
@@ -82,7 +89,7 @@ $opts_ok = GetOptions(
   'shuffle_scores=i' => \$shuffle_scores,
   'help|?' => \$help
 );
-($motifs, @dbs) = @ARGV;
+($motifs, $gomap, @db_file_pairs) = @ARGV;
 # display help
 pod2usage(1) if $help;
 # reset stderr and get the error message if any
@@ -93,10 +100,6 @@ while ($opts_msg = <$err_tmp>) {
   push(@arg_errors, $opts_msg);
 }
 close($err_tmp);
-
-if (-e catfile($dbdir, 'go.dag')) {
-  $godag = catfile('db', 'go.dag');
-}
 
 # check args
 if (defined($t)) {
@@ -109,37 +112,52 @@ if (defined($shuffle_scores)) {
     push(@arg_errors, "Value \"$shuffle_scores\" invalid for option shuffle_scores (must be positive)")
   }
 }
+# check motif file exists
 unless (defined($motifs)) {
   push(@arg_errors, "No motifs provided");
-} elsif (not is_safe_name($motifs)) {
-  push(@arg_errors, "Motifs file \"$motifs\" does not fit allowed file name pattern.");
-} elsif (not -e $motifs) {
-  push(@arg_errors, "Motifs file \"$motifs\" does not exist");
+} else {
+  $motifs = fileparse($motifs);
+  if (not is_safe_name($motifs)) {
+    push(@arg_errors, "Motifs \"$motifs\" does not fit allowed file name pattern.");
+  } elsif (not -e $motifs) {
+    push(@arg_errors, "Motifs \"$motifs\" does not exist.");
+  } 
 }
-for (my $i = 0; $i < scalar(@dbs); $i++) {
-  $dbs[$i] = fileparse($dbs[$i]);
-  my $db = $dbs[$i];
-  if (not is_safe_name($db)) {
-    push(@arg_errors, "Database \"$db\" does not fit allowed file name pattern.");
+# check GO map file exists
+unless (defined($gomap)) {
+  push(@arg_errors, "No GO mapping provided");
+} else {
+  my ($name, $path) = fileparse($gomap);
+  if ($path eq 'db/') {
+    $gomap = $path . $name;
   } else {
-    my $db_seqs = catfile($dbdir, $db);
-    my $db_bfile = $db_seqs . '.bfile';
-    if (not -e $db_seqs) {
-      push(@arg_errors, "Database sequences file \"$db_seqs\" does not exist.");
-    } 
-    if (not -e $db_bfile) {
-      push(@arg_errors, "Database background file \"$db_bfile\" does not exist.");
-    }
+    $gomap = $name;
+  }
+  if (not is_safe_name($name)) {
+    push(@arg_errors, "GO mapping \"". $gomap . "\" does not fit allowed file name pattern.");
+  } elsif (not -e $gomap) {
+    push(@arg_errors, "GO mapping \"". $gomap . "\" does not exist.");
   }
 }
-unless (@dbs) {
-  push(@arg_errors, "No database provided");
+# check sequence and background pairs
+unless (@db_file_pairs) {
+  push(@arg_errors, "No sequence or background files provided");
+} elsif (scalar(@db_file_pairs) % 2 != 0) {
+  push(@arg_errors, "Odd number of files provided for the pairs of sequence and background files");
 } else {
-  my $db_map = catfile($dbdir, $dbs[0]) . '.csv';
-  if (not -e $db_map) {
-    push(@arg_errors, "The GO mapping file \"$db_map\" does not exist.");
-  } else {
-    $gomap = catfile('db', $dbs[0]) . '.csv';
+  for (my $i = 0; $i < scalar(@db_file_pairs); $i++) {
+    my $type = ($i % 2 ? "Sequences file" : "Background file");
+    my ($name, $path) = fileparse($db_file_pairs[$i]);
+    if ($path eq 'db/') {
+       $db_file_pairs[$i]= $path . $name;
+    } else {
+      $db_file_pairs[$i] = $name;
+    }
+    if (not is_safe_name($name)) {
+      push(@arg_errors, "$type \"" . $db_file_pairs[$i] . "\" does not fit the allowed file name pattern.");
+    } elsif (not -e $db_file_pairs[$i]) {
+      push(@arg_errors, "$type \"". $db_file_pairs[$i] . "\" does not exist.");
+    }
   }
 }
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
@@ -156,30 +174,29 @@ $file_list = [
     {file => $motifs, desc => 'Input Motifs'}
 ];
 
-if ($opts_ok) {
-  add_status_msg('Arguments ok', $msg_list);
-} else {
-  add_status_msg("Error parsing arguments", $msg_list);
-}
-
+add_status_msg(($opts_ok ? 'Arguments ok' : 'Error parsing arguments'), $msg_list);
 update_status($page, $program, ($opts_ok ? $refresh : 0), $file_list, 
     $msg_list, ($opts_ok ? "Starting" : "Error"));
 
 # exit if there was an error reading the arguments
 unless ($opts_ok) {
+  # exit if there was an error reading the arguments
   write_invocation_log($log_file, $log_date, $log_args);
+  unlink('db') if (-e 'db');
   pod2usage(2);
 }
 
-symlink($dbdir, 'db');
+# look for the GO dag
+if (-e catfile('db', 'go.dag')) {
+  $godag = catfile('db', 'go.dag');
+}
 
 # Run AMA
 my @cismls = ();
-for (my $i = 0; $i < scalar(@dbs); $i++) {
-  my $db = $dbs[$i];
-  my $seqs = catfile('db', $db);
-  my $bfile = $seqs . '.bfile';
-  my $cisml = $db . '.cisml';
+for (my $i = 0; $i < scalar(@db_file_pairs); $i += 2) {
+  my $seqs = $db_file_pairs[$i];
+  my $bfile = $db_file_pairs[$i + 1];
+  my $cisml = fileparse($seqs) . '.cisml';
   run_prog(
     PROG => 'ama', 
     ARGS => ['--pvalues', '--verbosity', 1, $motifs, $seqs, $bfile],
@@ -216,7 +233,7 @@ run_prog(
 add_status_msg('Running gzip on CISML files', $msg_list);
 update_status($page, $program, $refresh, $file_list, $msg_list, "Working");
 for (my $i = 0; $i < scalar(@cismls); $i++) {
-  my $db = $dbs[$i];
+  my $seqs = $db_file_pairs[$i * 2];
   if (-s $cismls[$i]) { #note: gzip removes the original file
     invoke(
       PROG => 'gzip',
@@ -224,7 +241,7 @@ for (my $i = 0; $i < scalar(@cismls); $i++) {
       ALL_FILE => $messages
     );
     push(@{$file_list}, {file => $cismls[$i] . '.gz', 
-        desc => "AMA output for $db as XML (gzip compressed)"});
+        desc => "AMA output for $seqs as XML (gzip compressed)"});
   }
 }
 # Finish up

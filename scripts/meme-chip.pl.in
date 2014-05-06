@@ -15,17 +15,30 @@ meme-chip [options] <sequences>
   -db               <path>  : target database for use by TOMTOM and CentriMo, if not present then 
                               TOMTOM and CentriMo are not run
   -bfile            <path>  : background file
+  -order            <ord>   : set the order of the markov background model
+                              which is generated from the sequences when a
+                              background file is not given; default: 1
   -nmeme            <num>   : limit of sequences to pass to MEME
+  -seed             <seed>  : seed for the randomized selection of sequences
+                              for MEME; default 1
+  -norand                   : disable random selection of sequences and
+                              select in file order
   -ccut             <num>   : maximum size of a sequence before it is cut down 
                               to a centered section; a value of 0 indicates the
                               sequences should not be cut down; default: 100
   -group-thresh     <gthr>  : primary threshold for clustering motifs; default: 0.05
   -group-weak       <gwk>   : secondary threshold for clustering motifs; default: 2*gthr
+  -filter-thresh    <fthr>  : E-value threshold for including motifs; default: 0.05
   -time          <minutes>  : maximum time that this program has to run and 
                               create output in; default: no limit
   -desc             <text>  : description of the job
   -fdesc            <file>  : file containing plain text description of the job
   -norc                     : search given strand only
+  -old-clustering           : pick cluster seed motifs based only on significance;
+                              default: preferentially select discovered motifs as
+                              clustering seeds even if there is a library motif
+                              that appears more enriched
+                              a cluster around
   -noecho                   : don't echo the commands run
   -help                     : display this help message
   -version                  : print the version and exit
@@ -95,7 +108,6 @@ my $logger = undef;
 my $bin_dir = undef;
 my $etc_dir = undef;
 my $temp_dir = undef;
-my $site_url = undef;
 my $version = undef;
 my $revision = undef;
 my $release = undef;
@@ -126,6 +138,9 @@ sub initialise {
     $logger->trace("call initialise");
   };
 
+  # disable buffering on stdout (it should be selected by default)
+  $| = 1;
+
   # setup binary directory
   $bin_dir = '@BINDIR@';
 
@@ -136,9 +151,6 @@ sub initialise {
   $temp_dir = '@TMP_DIR@';
   # use the perl default if none is supplied or the replace fails
   $temp_dir = &tmpdir() if ($temp_dir eq '' || $temp_dir =~ m/^\@TMP[_]DIR\@$/);
-
-  # setup site URL
-  $site_url = '@SITE_URL@';
 
   # store program info
   $version = '@ARCHIVE_VERSION@';
@@ -164,32 +176,44 @@ sub time_allocate {
   # calculate how many seconds we have left
   my $r = $o - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
  
-  my $meme_ratio = 34;
-  my $dreme_ratio = 34;
-  my $centrimo_ratio = 17;
+  my $meme_ratio = 30;
+  my $dreme_ratio = 30;
+  my $centrimo_ratio = 20;
   my $tomtom_ratio = 5;
+  my $spamo_ratio = 5;
+  my $fimo_ratio = 5;
 
   my $left;
+  my $want;
 
   if ($stage eq 'meme') {
-    $left = $meme_ratio + $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio);
-    return int($r * ($meme_ratio / $left));
+    $left = $meme_ratio + $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
+    $want = $meme_ratio;
   } elsif ($stage eq 'dreme') {
-    $left = $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio);
-    return int($r * ($dreme_ratio / $left));
+    $left = $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
+    $want = $dreme_ratio;
   } elsif ($stage eq 'centrimo') {
-    $left = $centrimo_ratio + (3 * $tomtom_ratio);
-    return int($r * ($centrimo_ratio / $left));
+    $left = $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
+    $want = $centrimo_ratio;
   } elsif ($stage eq 'meme_tomtom') {
-    $left = 3 * $tomtom_ratio;
-    return int($r * ($tomtom_ratio / $left));
+    $left = 3 * $tomtom_ratio + $spamo_ratio + $fimo_ratio;
+    $want = $tomtom_ratio;
   } elsif ($stage eq 'dreme_tomtom') {
-    $left = 2 * $tomtom_ratio;
-    return int($r * ($tomtom_ratio / $left));
-  }
+    $left = 2 * $tomtom_ratio + $spamo_ratio + $fimo_ratio;
+    $want = $tomtom_ratio;
+  } elsif ($stage eq 'spamo') {
+    $left = $spamo_ratio + $fimo_ratio;
+    $want = $spamo_ratio;
+  } elsif ($stage eq 'fimo') {
+    $left = $spamo_ratio + $fimo_ratio;
+    $want = $spamo_ratio;
+  } else {
   # note all other stages are essential so will be left to run
   # even if it looks like we will completely run out of time
-  return int($r); 
+    $left = 1;
+    $want = 1;
+  }
+  return int($r * ($want / $left));
 }
 
 #
@@ -198,11 +222,12 @@ sub time_allocate {
 sub arguments {
   $logger->trace("call arguments") if $logger;
   # Set Option Defaults
-  my $options = {ECHO => 1, APP_VERBOSITY => 1, 
+  my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
-    DESCRIPTION => undef, NMEME => $MAXMEMESEQS, CCUT => $CMAX, BFILE => undef, 
-    GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, NOREVCOMP => 0, 
-    TIME => undef,
+    DESCRIPTION => undef, NMEME => $MAXMEMESEQS, SEED => undef, NORAND => 0,
+    CCUT => $CMAX, BFILE => undef, ORDER => 1,
+    GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, FILTER_THRESH => 0.05,
+    NOREVCOMP => 0, TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_PALINDROMES => 0, MEME_MAXSIZE => undef,
@@ -227,6 +252,7 @@ sub arguments {
   $options_success = GetOptions(
     'help|?'          => \$help,
     'version'         => \$show_version,
+    'old-clustering'  => \$options->{OLD_CLUSTERING},
     'noecho'          => sub {$options->{ECHO} = 0},
     'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            => \$options->{OUT_DIR},
@@ -240,12 +266,16 @@ sub arguments {
       close($fh);
     },
     'nmeme=i'           => \$options->{NMEME},
+    'seed=i'            => \$options->{SEED},
+    'norand'            => \$options->{NORAND},
     'ccut=i'            => \$options->{CCUT},
     'time=i'            => \$options->{TIME},
     'db=s'              => \@{$options->{DBS}},
     'bfile=s'           => \$options->{BFILE},
+    'order=i'           => \$options->{ORDER},
     'group-thresh=f'    => \$options->{GROUP_THRESH},
     'group-weak=f'      => \$options->{GROUP_WEAK_THRESH},
+    'filter-thresh=f'   => \$options->{FILTER_THRESH},
     'norc'              => \$options->{NOREVCOMP},
     'meme-mod=s'        => \$options->{MEME_MOD},
     'meme-minw=i'       => \$options->{MEME_MINW}, 
@@ -310,6 +340,10 @@ sub arguments {
   # check time
   if (defined($options->{TIME}) && $options->{TIME} < 1) {
     push(@errors, "Value \"$options->{TIME}\" invalid for option time (must be >= 1)");
+  }
+  # check background markov order
+  if ($options->{ORDER} < 0) {
+    push(@errors, "Value \"$options->{ORDER}\" invalid for option order (must be >= 0)");
   }
   # check meme mode
   if ($options->{MEME_MOD} !~ m/^(oops|zoops|anr)$/) {
@@ -477,22 +511,41 @@ sub run_job {
   # echo the command
   $logger->debug("About to invoke: $cmd") if $logger;
   print $progress_log "Invoking:\n  $cmd\n";
-  print $cmd, "\n" if ($opts->{ECHO});
+  print "Starting $job->{PROG}: $cmd\n" if ($opts->{ECHO});
   # run the command
   my $time;
   my $oot; # out of time flag
-  my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir, 
+  my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir,
     TIME => \$time, OOT => \$oot); 
   $logger->debug("Finished invoke of $name with status $status") if $logger;
   print $progress_log "Finished invoke:\n".
       "  name: $name  status: $status  time: $time" . 
       ($oot ? "  (ran out of time!)\n" : "\n");
-  # echo messages
-  if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
-    my $fh;
-    sysopen($fh, $msg_file, O_RDONLY);
-    while (<$fh>) { print $_ };
-    close($fh);
+  if ($opts->{ECHO}) {
+    # echo program messages
+    if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
+      my $fh;
+      sysopen($fh, $msg_file, O_RDONLY);
+      while (<$fh>) { print $_ };
+      close($fh);
+    }
+    # print timeout warnings
+    if ($oot) {
+      print "Ran out of time! Stopping $job->{PROG}\n"
+    }
+    # print sucess or failure to stdout
+    if ($status == 0) {
+      print "$job->{PROG} ran successfully in $time seconds\n"
+    } else {
+      if ($status == -1) {
+        print "$job->{PROG} failed to run\n";
+      } elsif ($status & 127) {
+        print "$job->{PROG} process died with signal " . ($status & 127) . 
+            ", " . (($status & 128) ? 'with' : 'without') . " coredump\n";
+      } else {
+        print "$job->{PROG} exited with error code " . ($status >> 8);
+      }
+    }
   }
   # remove messages file if it's empty
   unlink($msg_file) unless (-s $msg_file);
@@ -566,7 +619,8 @@ sub sequences {
     $bfile = catfile($opts->{OUT_DIR}, 'background');
     # generate a background file
     &run_job($opts, $registry, 'bg', [], {PROG => 'fasta-get-markov', 
-        BIN => $bin_dir, ARGS => ['-nostatus', '-m', 1], OUT_FILE => $bfile, IN_FILE => $seqs}, 1, 
+        BIN => $bin_dir, ARGS => ['-nostatus', '-m', $opts->{ORDER}],
+        OUT_FILE => $bfile, IN_FILE => $seqs}, 1, 
       [{FILE => $bfile, NAME => 'Background'}]);
   }
   # get the background
@@ -613,10 +667,13 @@ sub sequences {
 
   # MEME will take too long if we give it too many sequences
   if ($count > $opts->{NMEME} && $opts->{MEME_NMOTIFS} > 0) {
+    my @subsample_args = ($seqs_centered, $opts->{NMEME}, "-rest", $seqs_discarded);
+    push(@subsample_args, '-seed', $opts->{SEED}) if (defined($opts->{SEED}));
+    push(@subsample_args, '-norand') if ($opts->{NORAND});
     # pick a random subsample of the sequences
     &run_job($opts, $registry, 'sample_seqs', ['center_seqs'], {
         PROG => 'fasta-subsample', BIN => $bin_dir, 
-        ARGS => [$seqs_centered, $opts->{NMEME}, "-rest", $seqs_discarded], 
+        ARGS => \@subsample_args, 
         OUT_FILE => $seqs_sampled}, 0, 
         [{FILE => $seqs_sampled}, {FILE => $seqs_discarded}]);
   } else {
@@ -651,8 +708,8 @@ sub parse_motifs {
   $parser->parse_done();
   my @motifs = $parser->get_motifs();
   my $nmotifs = scalar(@motifs);
-  @motifs = grep {$_->{evalue} <= 1;} @motifs;
   foreach my $motif (@motifs) {
+    $motif->{file} = $file;
     $motif->{bg} = $bg;
     $motif->{db} = $db;
     $motif->{prog} = $prog;
@@ -799,28 +856,33 @@ sub centrimo {
     $db_counts[$db_map[$i]] = $info_dbs->[$i]->{count};
   }
   my $log_tested = log($info->{data}->{tested});
-  my $log_thresh = log(0.05);
+  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
   my $info_motifs = $info->{data}->{motifs};
   for (my $i = 0; $i < scalar(@{$info_motifs}); $i++) {
     my $info_motif = $info_motifs->[$i];
     my $info_peak = $info_motif->{peaks}->[0];
+    my $log10_evalue = ($info_peak->{log_adj_pvalue} + $log_tested) / log(10);
     my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
     if ($motif) {
       $motif->{centrimo_sites} = $info_motif->{sites};
       $motif->{centrimo_total_sites} = $info_motif->{total_sites};
-      $motif->{centrimo_log_pvalue} = $info_peak->{log_adj_pvalue};
-    } elsif (($info_peak->{log_adj_pvalue} + $log_tested) <= $log_thresh) {
+      # check if CentriMo thinks the motif is better than MEME/DREME does
+      if ($motif->{sig} > $log10_evalue) {
+        $motif->{prog} = 'centrimo';
+        $motif->{sig} = $log10_evalue;
+      }
+    } elsif ($log10_evalue <= $log10_thresh) {
       $motif = {
         prog => 'centrimo',
         bg => $seqs->{BG}, strands => 2, db => $db_map[$info_motif->{db}], 
+        file => $opts->{DBS}->[$db_map[$info_motif->{db}]],
         id => $info_motif->{id}, alt => $info_motif->{alt}, 
         url => $info_motif->{url}, width => $info_motif->{len}, 
         sites => $info_motif->{motif_nsites}, 
         pseudo => 0.1, evalue => $info_motif->{motif_evalue},
         pspm => {}, centrimo_sites => $info_motif->{sites},
         centrimo_total_sites => $info_motif->{total_sites},
-        centrimo_log_pvalue => $info_peak->{log_adj_pvalue},
-        sig => ($info_peak->{log_adj_pvalue} + $log_tested) / log(10)
+        sig => $log10_evalue 
       };
       for (my $a = 0; $a < scalar(@alphabet); $a++) {
         my @column = ();
@@ -841,7 +903,7 @@ sub centrimo {
 #
 sub tomtom {
   $logger->trace("call tomtom") if $logger;
-  my ($opts, $registry, $seqs, $motifs, $prog) = @_;
+  my ($opts, $registry, $seqs, $motifs, $prog, $db) = @_;
   return unless @{$opts->{DBS}};
   return unless &nmotifs($registry, $prog) > 0;
 
@@ -897,15 +959,12 @@ sub tomtom {
   # iterate over the motif objects and add the non-self matches
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my $motif = $motifs->[$i];
-    next if ($motif->{prog} ne $prog);
+    next if ($motif->{db} ne $db);
     $motif->{matches} = [];
     my $targets = $motif_targets{$motif->{id}};
     next unless $targets;
     for (my $j = 0; $j < scalar(@{$targets}); $j++) {
       my $match = $tid{$targets->[$j]};
-      if ($prog eq 'centrimo') { # check for self
-        next if ($motif->{db} == $match->{db} && $motif->{id} eq $match->{id});
-      }
       push(@{$motif->{matches}}, $match);
     }
   }
@@ -972,17 +1031,34 @@ sub align {
   }
   close($fh);
 
+  my @seeds;
+  if (!$opts->{OLD_CLUSTERING}) {
+    # sort the seeds so MEME and DREME motifs are first
+    my @buffer = ();
+    for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+      if ($motifs->[$i]->{db} >= 0) {
+        push(@buffer, $i);
+      } else {
+        push(@seeds, $i);
+      }
+    }
+    push(@seeds, @buffer);
+  } else {
+    # keep ordered by evalue
+    my $max_seed = scalar(@{$motifs}) - 1;
+    @seeds = (0..$max_seed);
+  }
   # use a greedy algorithm to group the motifs
   # under their best examples
   my @groups = ();
   my %motif_group = ();
-  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+  foreach my $i (@seeds) {
     next if $used[$i];
     # mark self as used
     $used[$i] = 1;
     $motif_group{$i} = scalar(@groups);
     # add self to the group
-    my @group = ({motif => $i, offset => 0, rc => 0});
+    my @group = ({motif => $i, offset => 0, rc => 0, is_seed => 1});
     # add all aligned motifs to the group
     while (my ($m, $align) = each %{$aligns[$i]}) {
       next if $used[$m];
@@ -1033,8 +1109,8 @@ sub align {
   for (my $g = 0; $g < scalar(@groups); $g++) {
     my $group = $groups[$g];
 
-    # sort the group
-    @{$group} = sort {$a->{motif} <=> $b->{motif}} @{$group};
+    # sort the group, ensure the seed is first but others are in order of significance
+    @{$group} = sort {$a->{is_seed} ? -1 : ($b->{is_seed} ? 1 : ($a->{motif} <=> $b->{motif}))} @{$group};
 
     #calculate leftmost extreme
     my $left_extreme = 0;
@@ -1050,7 +1126,83 @@ sub align {
     }
   }
 
+  # sort the groups so they are in order of seed motif significance
+  # this is only required with the new clustering method
+  @groups = sort {$a->[0]->{motif} <=> $b->[0]->{motif}} @groups;
+
   return \@groups;
+}
+
+sub spamo {
+  $logger->trace("call spamo") if $logger;
+  my ($opts, $registry, $seqs, $motifs, $align) = @_;
+  my $t_spamo_start = [&gettimeofday()];
+  my $full_timeout = &time_allocate($opts, "spamo");
+
+  my @motif_files = ();
+  foreach my $prog ('meme', 'dreme') {
+    next unless &job_ok($registry, $prog);
+    push(@motif_files, catfile($registry->{$prog}->{dir}, $prog.'.xml'));
+  }
+  push(@motif_files, @{$opts->{DBS}});
+
+  for (my $i = 0; $i < @{$align}; $i++) {
+    my $key_motif = $motifs->[$align->[$i]->[0]->{motif}];
+    my $timeout = undef;
+    if (defined($full_timeout)) {
+      $timeout = $full_timeout - int(&tv_interval($t_spamo_start, [&gettimeofday()]) + 0.5);
+      last if $timeout <= 0;
+    }
+
+    my $job_id = 'spamo'.($i+1);
+    my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($i+1));
+    my @args = ('-verbosity', 1, '-oc', $spamo_dir, '-bgfile', $seqs->{BFILE},
+      '-primary', $key_motif->{id}, $seqs->{ORIGINAL},
+      $key_motif->{file}, @motif_files);
+
+    &run_job($opts, $registry, $job_id, [], {
+        PROG => 'spamo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [
+          {FILE => catfile($spamo_dir, 'spamo.html'), NAME => 'SpaMo HTML'},
+          {FILE => catfile($spamo_dir, 'spamo.xml'), NAME => 'SpaMo XML'}
+        ]);
+    
+    next unless &job_ok($registry, $job_id);
+
+    $key_motif->{spamo_html} = catfile($spamo_dir, 'spamo.html');
+  }
+}
+
+sub fimo {
+  $logger->trace("call fimo") if $logger;
+  my ($opts, $registry, $seqs, $motifs, $align) = @_;
+  my $t_fimo_start = [&gettimeofday()];
+  my $full_timeout = &time_allocate($opts, "fimo");
+
+  for (my $i = 0; $i < @{$align}; $i++) {
+    my $key_motif = $motifs->[$align->[$i]->[0]->{motif}];
+    my $timeout = undef;
+    if (defined($full_timeout)) {
+      $timeout = $full_timeout - int(&tv_interval($t_fimo_start, [&gettimeofday()]) + 0.5);
+      last if $timeout <= 0;
+    }
+
+    my $job_id = 'fimo'.($i+1);
+    my $fimo_dir = catdir($opts->{OUT_DIR}, 'fimo_out_'.($i+1));
+    my @args = ('--parse-genomic-coord', '--verbosity', 1, '--oc', $fimo_dir, '--bgfile', $seqs->{BFILE},
+      '--motif', $key_motif->{id}, $key_motif->{file}, $seqs->{ORIGINAL});
+
+    &run_job($opts, $registry, $job_id, [], {
+        PROG => 'fimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [
+          {FILE => catfile($fimo_dir, 'fimo.gff'), NAME => 'FIMO GFF'},
+          {FILE => catfile($fimo_dir, 'fimo.html'), NAME => 'FIMO HTML'},
+          {FILE => catfile($fimo_dir, 'fimo.txt'), NAME => 'FIMO Text'}
+        ]);
+    
+    next unless &job_ok($registry, $job_id);
+
+    $key_motif->{fimo_gff} = catfile($fimo_dir, 'fimo.gff');
+  }
+
 }
 
 sub output {
@@ -1063,6 +1215,7 @@ sub output {
   $htmlwr->set_logger($logger) if $logger;
   my $jsonwr = $htmlwr->output();
   my $out_dir = abs_path($opts->{OUT_DIR});
+  $jsonwr->str_prop('filter_thresh', $opts->{FILTER_THRESH});
   $jsonwr->str_prop('version', $version);
   $jsonwr->str_prop('revision', $revision);
   $jsonwr->str_prop('release', $release);
@@ -1167,6 +1320,8 @@ sub output {
       $jsonwr->num_prop('centrimo_total_sites', $motif->{centrimo_total_sites});
       $jsonwr->num_array_prop('centrimo_sites', @{$motif->{centrimo_sites}});
     }
+    $jsonwr->str_prop('spamo_html', abs2rel(abs_path($motif->{spamo_html}), $out_dir)) if $motif->{spamo_html};
+    $jsonwr->str_prop('fimo_gff', abs2rel(abs_path($motif->{fimo_gff}), $out_dir)) if $motif->{fimo_gff};
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
@@ -1201,9 +1356,14 @@ sub main {
   push(@motifs, &meme($opts, $registry, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
   push(@motifs, &dreme($opts, $registry, $seqs)) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
   my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
-  &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
-  &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');
+  &tomtom($opts, $registry, $seqs, \@motifs, 'meme', -1);
+  &tomtom($opts, $registry, $seqs, \@motifs, 'dreme', -2);
+  # filter motifs by E-value
+  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
+  @motifs = grep {$_->{sig} < $log10_thresh} @motifs;
   my $align = &align($opts, $registry, \@motifs);
+  &spamo($opts, $registry, $seqs, \@motifs, $align);
+  &fimo($opts, $registry, $seqs, \@motifs, $align);
   &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
   print $progress_log "Done\n";
   close($progress_log);

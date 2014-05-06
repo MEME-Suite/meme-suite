@@ -38,9 +38,9 @@ typedef struct matched_element MATCHED_ELEMENT_T;
   Other fields set to 0 or NULL.
 **********************************************************************/
 CISML_T *allocate_cisml(
-  char *program_name,
-  char *pattern_file,
-  char *sequence_file
+  const char *program_name,
+  const char *pattern_file,
+  const char *sequence_file
 );
 
 /**********************************************************************

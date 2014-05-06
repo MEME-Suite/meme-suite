@@ -1,3 +1,4 @@
+
 /*
  * $
  *
@@ -111,6 +112,8 @@ function position_popup(anchor, popup, position) {
  * below an activator.
  */
 function help_popup(activator, popup_id) {
+  "use strict";
+  var _body, pop, info;
   // set default values
   if (typeof help_popup.popup === "undefined") {
     help_popup.popup = null;
@@ -125,7 +128,22 @@ function help_popup(activator, popup_id) {
     }
     return;
   }
-  var pop = $(popup_id);
+  pop = $(popup_id);
+  if (pop == null) {
+    _body = document.getElementsByTagName("body")[0];
+    pop = document.createElement("div");
+    pop.className = "pop_content";
+    pop.id = popup_id;
+    pop.style.backgroundColor = "#FFC";
+    pop.style.borderColor = "black";
+    info = document.createElement("p");
+    info.style.fontWeight = "bold";
+    info.appendChild(document.createTextNode("Error: No popup for topic \"" + popup_id + "\"."));
+    pop.appendChild(info);
+    // this might cause problems with the menu, but as this only happens
+    // when something is already wrong I don't think that's too much of a problem
+    _body.insertBefore(pop, _body.firstChild);
+  }
   if (pop == help_popup.popup) {
     if (activator == help_popup.activator) {
       //hide popup (as we've already shown it for the current help button)
@@ -163,6 +181,28 @@ function update_scroll_pad() {
   pad.style.height = Math.abs(page.clientHeight - 100) + "px";
 }
 
+function substitute_classes(node, remove, add) {
+  "use strict";
+  var list, all, i, cls, classes;
+  list = node.className.split(/\s+/);
+  all = {};
+  for (i = 0; i < list.length; i++) {
+    if (list[i].length > 0) all[list[i]] = true;
+  }
+  for (i = 0; i < remove.length; i++) {
+    if (all.hasOwnProperty(remove[i])) {
+      delete all[remove[i]];
+    }
+  }
+  for (i = 0; i < add.length; i++) {
+    all[add[i]] = true;
+  }
+  classes = "";
+  for (cls in all) {
+    classes += cls + " ";
+  }
+  node.className = classes;
+}
 
 /*
  * toggle_class
@@ -182,7 +222,7 @@ function toggle_class(node, cls, enabled) {
       found = true;
     }
   }
-  if (enabled === undefined) {
+  if (typeof enabled == "undefined") {
     if (!found) list.push(cls);
   } else {
     if (enabled) list.push(cls);
@@ -195,10 +235,11 @@ function toggle_class(node, cls, enabled) {
  *
  * Searches child nodes in depth first order and returns the first it finds
  * with the className specified.
+ * TODO replace with querySelector
  */
 function find_child(node, className) {
   var pattern;
-  if (typeof node !== "object") {
+  if (node == null || typeof node !== "object") {
     return null;
   }
   if (typeof className === "string") {
@@ -238,6 +279,21 @@ function find_parent(node, className) {
 }
 
 /*
+ * find_parent_tag
+ *
+ * Searches parent nodes outwards from the node and returns the first it finds
+ * with the tag name specified. HTML tags should be specified in upper case.
+ */
+function find_parent_tag(node, tag_name) {
+  do {
+    if (node.nodeType == Node.ELEMENT_NODE && node.tagName == tag_name) {
+      return node;
+    }
+  } while (node = node.parentNode);
+  return null;
+}
+
+/*
  * __toggle_help
  *
  * Uses the 'topic' property of the this object to
@@ -255,7 +311,7 @@ function __toggle_help(e) {
     e.preventDefault();
   }
 
-  help_popup(this, this.topic);
+  help_popup(this, this.getAttribute("data-topic"));
 }
 
 /*
@@ -266,7 +322,7 @@ function __toggle_help(e) {
 function help_button(topic) {
   var btn = document.createElement("div");
   btn.className = "help";
-  btn.topic = topic;
+  btn.setAttribute("data-topic", topic);
   btn.tabIndex = "0";
   btn.addEventListener("click", __toggle_help, false);
   btn.addEventListener("keydown", __toggle_help, false);

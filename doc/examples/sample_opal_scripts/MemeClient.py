@@ -1,7 +1,8 @@
 # This script submits a FASTA file to the MEME web service at NBCR
 # and downloads the resulting output to the directory meme_out.
 # Based on the script pdb2pqrclient.pl included in the 2.0.0 Opal-Python
-# toolkit, available at http://www.nbcr.net/software/opal/
+# toolkit, available at http://sourceforge.net/projects/opaltoolkit/ and 
+# documented at http://nbcr.ucsd.edu/data/docs/opal/documentation.html
 
 # Import the Opal libraries
 from AppService_client import \
@@ -10,12 +11,14 @@ from AppService_client import \
      launchJobBlockingRequest, getOutputAsBase64ByNameRequest
 from AppService_types import ns0
 from os import mkdir
+from subprocess import call
 from time import sleep
+from urlparse import urlparse
 from ZSI.TC import String
 
 # Set the location of our service
-# A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
-serviceURL = "http://ws.nbcr.net/opal2/services/MEME_4.4.0"
+# A list of NBCR services can be found at http://nbcr-222.ucsd.edu/opal2/dashboard?command=serviceList
+serviceURL = "http://nbcr-222.ucsd.edu/opal2/services/MEME_4.9.1"
 
 # Instantiate a new service object to interact with.  Pass it the service location
 appLocator = AppServiceLocator()
@@ -25,8 +28,26 @@ appServicePort = appLocator.getAppServicePort(serviceURL)
 req = launchJobRequest()
 
 # Set the command-line arguments for the job.
+#
+#meme_webservice [options] <sequences>
+#
+#  Options: 
+#    -alpha [dna|protein]      The alphabet of the sequences. Default: dna
+#    -mod [oops|zoops|anr]     The expected number of motif repeats per sequence.
+#                              Default: zoops
+#    -nmotifs <count>          The number of motif to find. Default: 3
+#    -minw <width>             The minimum width of the motif. Default: 6
+#    -maxw <width>             The maximum width of the motif. Default: 50
+#    -minsites <num>           The minimum number of sites per motif.
+#    -maxsites <num>           The maximum number of sites per motif.
+#    -bfile <file>             A background file.
+#    -neg <file>               A negative sequences set, for generating PSPs.
+#    -norevcomp                Restrict sites to only given strand.
+#    -pal                      Only find palindromes.
+#    -help                     Show this brief help message.
+#
 # Use DNA alphabet, and find 3 motifs.
-req._argList = "meme crp0.fasta -dna -mod zoops -nmotifs 3"
+req._argList = "-alpha dna -nmotifs 3 -mod zoops crp0.fasta";
 
 # Get contents of local file to be used as input
 fastaFile = open("./crp0.fasta", "r")
@@ -67,48 +88,11 @@ while 1:
   # Query job status
   status = appServicePort.queryStatus(queryStatusRequest(jobID))
 
-# If execution is successful retrieve job outputs. 
 if status._code == 8: # 8 = GramJob.STATUS_DONE
-
-  # Create local directory to hold output files
+  print "\nDownloading Outputs (using wget):\n\n";
   output_dir = 'meme_out'
-  mkdir(output_dir);
+  dir_count = sum(1 for _ in filter(None, urlparse(status._baseURL).path.split("/")))
+  index_url = status._baseURL + '/index.html'
+  call(["wget", "-r", "-nc", "-p", "-np", "-nH", "--cut-dirs=" + str(dir_count), "-P",  output_dir, index_url])
 
-  # Instantiate a collection of outputs
-  outputs = appServicePort.getOutputs(getOutputsRequest(jobID))
-
-  # Instantiate a request object for retrieving output files
-  fileRequest = getOutputAsBase64ByNameRequest()
-
-  # Retreive each output file and save to local directory.
-  # MEME writes stdout and stderr to files that aren't listed
-  # in the response, so we handle those separately.
-  print "\tStandard Output:", outputs._stdOut
-  localOutput = open(output_dir + '/' + "stdout.txt", "w")
-  fileRequest._jobID = jobID
-  fileRequest._fileName = "stdout.txt"
-  content = appServicePort.getOutputAsBase64ByName(fileRequest)
-  print >>localOutput, content
-  localOutput.close()
-  print "\tStandard Error:", outputs._stdErr
-  localOutput = open(output_dir + '/' + "stderr.txt", "w")
-  fileRequest._jobID = jobID
-  fileRequest._fileName = "stderr.txt"
-  content = appServicePort.getOutputAsBase64ByName(fileRequest)
-  print >>localOutput, content
-  localOutput.close()
-  # Loop for all the other output files.
-  for outputFile in outputs._outputFile:
-    # List of output files include 'bin' directory which we should skip.
-    if outputFile._name == "bin":
-      # Bin is a directory, and not of intereest
-      # so skip it
-      continue
-    print "\t" + outputFile._name, ":", outputFile._url
-    localOutput = open(output_dir + '/' + outputFile._name, "w")
-    fileRequest._jobID = jobID
-    fileRequest._fileName = outputFile._name
-    content = appServicePort.getOutputAsBase64ByName(fileRequest)
-    print >>localOutput, content
-    localOutput.close()
-
+print "\nJob Complete\n\n";

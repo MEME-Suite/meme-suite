@@ -47,7 +47,7 @@ ARRAY_T* read_scores_from_column
 
     // Replace the EOL.
     int length = strlen(line);
-    if (length > 0) {
+    if (length > 0 && line[length - 1] == '\n') {
       line[length - 1] = '\0';
     }
 
@@ -66,7 +66,7 @@ ARRAY_T* read_scores_from_column
 
     // Replace the EOL.
     int length = strlen(line);
-    if (length > 0) {
+    if (length > 0 && line[length - 1] == '\n') {
       line[length - 1] = '\0';
     }
 
@@ -663,7 +663,7 @@ int main
     // Store a copy of the raw scores for later reference, best score first.
     raw_scores = allocate_array(num_pvalues);
     copy_array(pvalues, raw_scores);
-    sort_array(good_score_is_low != TRUE, raw_scores);
+    sort_array(!good_score_is_low, raw_scores);
 
     // Read the null scores.
     ARRAY_T* null_scores = read_scores_from_column(null_filename,

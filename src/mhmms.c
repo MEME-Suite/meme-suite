@@ -1491,7 +1491,7 @@ int main (int argc, char *argv[])
     strcat(usage, "     --both-strands\n");
     strcat(usage, "     --ethresh <E-value>\n");
     strcat(usage, "     --fancy\n");
-    strcat(usage, "     --width <int> (default=79)\n");
+    strcat(usage, "     --width <int> (default=132)\n");
     strcat(usage, "     --nosort\n");
     strcat(usage, "     --bg-file <file>\n");
     strcat(usage, "     --allow-weak-motifs\n");

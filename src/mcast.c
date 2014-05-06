@@ -331,6 +331,11 @@ static void build_scan_options_from_mcast_options(
     = make_path_to_file(etc_dir, CSS_STYLESHEET);
   scan_options->css_stylesheet_local_path
     = make_path_to_file(mcast_options->output_dirname, CSS_STYLESHEET);
+  const char* CONSTANTS_STYLESHEET = "constants.xsl";
+  scan_options->constants_stylesheet_path
+    = make_path_to_file(etc_dir, CONSTANTS_STYLESHEET);
+  scan_options->constants_stylesheet_local_path
+    = make_path_to_file(mcast_options->output_dirname, CONSTANTS_STYLESHEET);
   const char* BLOCK_DIAGRAM_STYLESHEET = "block-diagram.xsl";
   scan_options->diagram_stylesheet_path 
     = make_path_to_file(etc_dir, BLOCK_DIAGRAM_STYLESHEET);
@@ -589,7 +594,7 @@ static void mcast_read_and_score(
     if (verbosity > HIGHER_VERBOSE) {
       fprintf(
         stderr, 
-        "Scoring %s (length=%ld) at position %ld.\n",
+        "Scoring %s (length=%u) at position %u.\n",
         get_seq_name(sequence), 
         get_seq_length(sequence),
         get_seq_offset(sequence)
@@ -1046,6 +1051,7 @@ static void write_mcast_results(
   copy_file(options->bed_stylesheet_path, options->bed_stylesheet_local_path);
   copy_file(options->text_stylesheet_path, options->text_stylesheet_local_path);
   copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
+  copy_file(options->constants_stylesheet_path, options->constants_stylesheet_local_path);
   copy_file(options->diagram_stylesheet_path, options->diagram_stylesheet_local_path);
 
   // Output HTML

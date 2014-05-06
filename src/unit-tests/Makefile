@@ -61,16 +61,11 @@ ifeq ( $(LIBXML2), "" )
 LIBXML2 = ../libxml2/libxml2.la
 endif
 
-all: unittests .svnignore.old
+all: unittests
 
 unittests:  $(CHECK_SRC) $(SRC) $(MEME_LIBS)
 	../../libtool --mode=link --tag=CC gcc -I/usr/include/libxml2 -Icheck -I..  $(SRC) $(CHECK_SRC) \
 		$(MEME_LIBS) $(LIBXML2) $(CFLAGS) -o unittests
-
-#Update SVN svn:ignore property
-.svnignore.old:.svnignore
-	svn propset svn:ignore -F .svnignore .
-	cp .svnignore .svnignore.old
 
 .PHONY : check clean
 

@@ -536,7 +536,7 @@ def main():
     -h                      print this usage message
 
     Compute the Hamming distance from <word> to each FASTA sequence
-    in the positive and negative files.  Apply Fisher Exact test to
+    in the positive and negative files.  Apply Fisher's Exact test to
     each distance.
     <word> may contain ambiguous characters, but only 'N' currently
     works with -r though.

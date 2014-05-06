@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.8.1 (Release date: Wed Feb 22 11:51:06 EST 2012)
+MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/james/dist/scripts/../tests/common/farntrans5.s
+DATAFILE= common/farntrans5.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/james/dist/scripts/../tests/common/farntrans5.s -text -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
+command: meme common/farntrans5.s -text -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -70,7 +70,7 @@ W 0.018 Y 0.041
 
 
 ********************************************************************************
-MOTIF  1	width =   30   sites =  24   llr = 854   E-value = 2.2e-094
+MOTIF  1 MEME	width =  30  sites =  24  llr = 854  E-value = 2.2e-094
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 1 Description
@@ -274,13 +274,13 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 
 
 
-Time  7.64 secs.
+Time 12.18 secs.
 
 ********************************************************************************
 
 
 ********************************************************************************
-MOTIF  2	width =   14   sites =  21   llr = 383   E-value = 6.1e-021
+MOTIF  2 MEME	width =  14  sites =  21  llr = 383  E-value = 6.1e-021
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 2 Description
@@ -443,7 +443,7 @@ letter-probability matrix: alength= 20 w= 14 nsites= 21 E= 6.1e-021
 
 
 
-Time 11.39 secs.
+Time 17.66 secs.
 
 ********************************************************************************
 
@@ -480,6 +480,6 @@ CAL1_YEAST                       5.59e-23  35_[2(5.20e-07)]_76_[2(1.06e-08)]_\
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-squirrel
+CPU: tbl-squirrel
 
 ********************************************************************************

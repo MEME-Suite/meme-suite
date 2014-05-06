@@ -40,15 +40,16 @@ To cite individual tools, please check the citation page:
 =============================================================================
                           Installation         
 =============================================================================
-See INSTALL for operating system requirements, prerequisite software, 
-and installation instructions.
+See doc/install.html for operating system requirements, prerequisite
+software, and installation instructions.
 
 =============================================================================
                           Documentation 
 =============================================================================
-Documentation is available online at http://meme.nbcr.net/meme
+Documentation is available online at http://meme.nbcr.net/meme otherwise
+look in the doc/ folder for overview.html as a place to start.
 If you did installation with the --enable-web switch, the html documentation
-will be installed in your <install-path>/web/ directory. 
+will be installed in your <install-path>/web/doc/ directory. 
 
 =============================================================================
                         Using MEME/MAST
@@ -64,20 +65,20 @@ The usage will be printed on stdout.
                       Problems and comments 
 =============================================================================
 Please address any problems or comments to: 
-
-    meme@nbcr.net
+    meme@sdsc.edu
+or
+    https://groups.google.com/forum/#!forum/meme-suite
 
 =============================================================================
                           Release Notes 
 =============================================================================
-See file <install-path>/web/release_notes.html
+See file <distribution-path>/doc/release-notes.html
+or after a basic install see <install-path>/doc/release_notes.html
+or for a website install see <install-path>/web/doc/release-notes.html
 
 =============================================================================
                           Developers Notes
 =============================================================================
-Detailed notes are given in the MEME wiki: 
-  https://nbcr.net/pub/wiki/index.php?title=MEME_Developers%27_Guide
-
 1. Clone from bitbucket (you have to be granted access to this mercurial repository):
     hg clone ssh://hg@bitbucket.org/tlbailey/meme
 

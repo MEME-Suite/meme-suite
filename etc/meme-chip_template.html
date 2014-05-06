@@ -5,6 +5,7 @@
     <title>MEME ChIP</title>
     <script src="meme-chip_data.js"></script>
     <script src="constants.js"></script>
+    <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>
     <script src="centrimo_graph.js"></script>
     <script src="delay_draw.js"></script>
@@ -99,10 +100,20 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_other_prog">
+      <p>This lists links to related content.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     
 
     <!-- End help popups -->
-    <h1><img src="http://meme.nbcr.net/meme/doc/images/memechip_logo.png" alt="MEME ChIP"></h1>
+    <div class="prog_logo big">
+      <img src="" alt="MEME-ChIP Logo" id="title_icon">
+      <script>$("title_icon").src = site_url + "/doc/images/memechip_icon.png";</script>
+      <h1>MEME-ChIP</h1>
+      <h2>Motif Analysis of Large Nucleotide Datasets</h2>
+    </div>
     <p>
       If you use MEME-ChIP in your research, please cite the following paper:<br />
       <span class="citation">
@@ -124,17 +135,21 @@
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
     <h1 id="html5_warning" style="color:red; display:none;">Your browser does not support canvas!</h1>
     <script>if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";</script>
-    <!-- -->
-    <span id="ins_tar"></span>
-    <script>make_tar_link($("ins_tar"));</script>
     <!-- write out the job description -->
     <span id="ins_desc"></span>
     <script>make_description($("ins_desc"), data["description"]);</script>
     <!-- write out clustered motifs -->
     <h2 class="mainh pad2" id="data_sec">Motifs</h2>
     <div class="box">
-      <p>The motifs found by the programs MEME, DREME and CentriMo; 
+      <p>The significant motifs 
+      (E-value &le; <span id="ins_filter_thresh"></span>)
+      found by the programs MEME, DREME and CentriMo; 
       clustered by similarity and ordered by E-value.</p>
+      <script>$("ins_filter_thresh").innerHTML = data["filter_thresh"]; </script>
+      <div class="motifbox">
+        <span class="action" onclick="show_all(true)">Expand All Clusters</span>
+        <span class="action" onclick="show_all(false)">Collapse All Clusters</span>
+      </div>
       <div id="logos"></div>
       <script>make_clustered_motifs($("logos"));</script>
     </div>

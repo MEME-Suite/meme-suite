@@ -214,6 +214,14 @@ void *linklst_pop(LINKLST_T *linklst) {
 }
 
 /*
+ * Returns the item at the front of the linked list
+ */
+void *linklst_peek(LINKLST_T *linklst) {
+  if (linklst->size == 0) return NULL;
+  return linklst->first->item;
+}
+
+/*
  * Removes the passed link from the list and 
  * returns the item.
  * Note that the link must be a part of the

@@ -15,30 +15,9 @@ EXAMPLES = \
   MemeClient.pl \
   MemeClient.py
 
-if WEBSITE
-exdir = $(WEBDIR)/doc/examples/sample_opal_scripts
-else
+if ! WEBSITE
 exdir = $(prefix)/doc/examples/sample_opal_scripts
-endif
-
 ex_DATA = $(EXAMPLES)
-
-
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
+endif
 
 EXTRA_DIST = $(EXAMPLES)

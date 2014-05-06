@@ -74,7 +74,7 @@ GetOptions(
   "pseudo=f" => \$pseudo_total, 
   "logodds" => \$print_logodds, 
   "url=s" => \$url_pattern, 
-  "h" => \$help) or pod2usage(2);
+  "help|?" => \$help) or pod2usage(2);
 
 #check strands
 pod2usage("Option -strands must be either 1 or 2.") unless ($strands == 1 || $strands == 2);

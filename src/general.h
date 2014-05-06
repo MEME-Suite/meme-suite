@@ -66,7 +66,7 @@
       } \
     } \
     else if (X != 2 && (__ACTION__ == 1 || __ACTION__ == 4)) { \
-      (void) fputs("\t[-" #string "]" #desc "\n", stderr); \
+      fprintf(stderr, "\t[-" #string "]" #desc "\n"); \
     } \
   }
 
@@ -80,10 +80,10 @@
       {stmt;} \
       continue; \
     } else if (X != 2 && __ACTION__ == 1) { \
-      (void) fputs("\t-" #char , stderr); \
+      fprintf(stderr,"\t-" #char); \
       __ACTION__ = 3; \
     } else if (X != 2 && __ACTION__ == 3) { \
-      (void) fputs(#char "\n", stderr); \
+      fprintf(stderr, #char "\n"); \
     } else if (__ACTION__ == 5) { \
       __ACTION__ = 4; \
     } \
@@ -102,7 +102,7 @@
       if (__ACTION__ != 1) {stmt;} \
       continue; \
     } else if (X != 2 && (__ACTION__ == 1 || __ACTION__ == 4)) { \
-      (void) fputs("\t[-" #string " " #desc1 "]" #desc2 "\n", stderr); \
+      fprintf(stderr, "\t[-" #string " " #desc1 "]" #desc2 "\n"); \
     } \
   }
 
@@ -113,7 +113,7 @@
       continue; \
     } \
     else if (X != 2 && (__ACTION__ == 1 || __ACTION__ == 4)) \
-      (void) fputs("\t" #desc , stderr); \
+      fprintf(stderr, "\t" #desc); \
   }
 
 #define ANY_OPTION(X,desc,stmt) \
@@ -123,12 +123,12 @@
       continue; \
     } \
     else if (X != 2 && (__ACTION__ == 1 || __ACTION__ == 4)) \
-      (void) fputs(" " #desc "\n", stderr); \
+      fprintf(stderr, " " #desc "\n"); \
   }
 
 #define USAGE(desc) \
   if (__ACTION__ == 1 || __ACTION__ == 4) \
-    (void) fputs(" " #desc "\n", stderr); \
+    fprintf(stderr, " " #desc "\n"); \
 
 #define COMMAND_LINE_ERROR { __ACTION__ = 1; continue; }
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<!DOCTYPE xsl:stylesheet [<!ENTITY nbsp "&#160;">]><!-- define nbsp as it is not defined in xml, only lt, gt and amp are defined by default -->
+<!DOCTYPE xsl:stylesheet [<!ENTITY nbsp "&#160;"> <!ENTITY eacute "&#233;">]>
+<!-- define nbsp & eacute as it is not defined in xml, only lt, gt and amp are defined by default -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:variable name="show_details" select="not (/gomo/motif[goterm][1]/goterm[1]/@name = '')" />
   <xsl:variable name="show_logos" select="/gomo/motif[@logo][1]/@logo" />
@@ -7,7 +8,7 @@
 <!-- 
   This file is automatically built from gomo.xsl.in at MAKE time.
 
-  This stylesheet transforms the XML output of GOMO into HTML.
+  This stylesheet transforms the XML output of GOMo into HTML.
 -->
 
   <xsl:output method="html" indent="yes" 
@@ -16,6 +17,10 @@
   />
   <!-- contains constant site_url and amigo_url -->
   <xsl:include href="constants.xsl"/>
+  <xsl:include href="meme.css.xsl"/>
+  <xsl:include href="utilities.js.xsl"/>
+  <xsl:variable name="amigo_url_before" select="substring-before($amigo_url, 'GO_TERM_ID')"/>
+  <xsl:variable name="amigo_url_after" select="substring-after($amigo_url, 'GO_TERM_ID')"/>
 
   <xsl:strip-space elements="*"/>
 
@@ -25,11 +30,11 @@
       <xsl:call-template name="html-head"/>
       <body bgcolor="#ffffff">
         <!-- Create the various sub-sections of the document -->
+        <xsl:call-template name="help-popups"/>
         <xsl:call-template name="top"/>
         <xsl:call-template name="overview"/>
         <xsl:call-template name="motifs"/>
         <xsl:call-template name="info"/>
-        <xsl:call-template name="explanation"/>
       </body>
     </html>
   </xsl:template>
@@ -37,9 +42,16 @@
   <xsl:template name="html-head">
     <!-- This template prints the HTML head block, including the document level CSS. -->
     <head>
-      <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"/>
-      <title>GOMO Results</title>
-      <style type="text/css">
+      <meta charset="UTF-8"/>
+      <title>GOMo Results</title>
+      <xsl:call-template name="html-css"/>
+      <xsl:call-template name="html-js"/>
+    </head>
+  </xsl:template>
+  
+  <xsl:template name="html-css">
+    <style type="text/css">
+        <xsl:call-template name="meme.css"/>
         body { font-size: 12px; font-family: Verdana, Arial, Helvetica, sans-serif;}
 
         a.jump { margin: 15px 0 0; font-style: normal; font-variant: small-caps;
@@ -99,21 +111,91 @@
 
         .explain p {margin-left: 2em;}
 
-      </style>
-    </head>
+    </style>
+  </xsl:template>
+
+  <xsl:template name="html-js">
+    <script type="text/javascript">
+      <xsl:call-template name="utilities.js" />
+    </script>
+  </xsl:template>
+
+  <xsl:template name="help-popups">
+    <div class="pop_content" id="pop_motif">
+      <p>The name (or number) identifying the motif in the input files.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_logo">
+      <p>The visual representation of the position weight matrix otherwise known as the motif logo.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_predictions">
+      <p>The number of term predictions.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_bestpred">
+      <p>If specificity data is avaliable then this displays the top 5 specific predictions, otherwise it just
+        displays the top 5 predictions.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_goterm">
+      <p>The Gene Ontology Consortium term for a specific role or locality. Used for annotating genes with their purposes.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_gscore">
+      <p>A score generated as the <a href="http://en.wikipedia.org/wiki/Geometric_mean" >geometric mean</a> 
+        of <a href="http://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U" >rank-sum test(s)</a> for the particular Gene Ontology term.
+        The two groups compared by the rank-sum test are scores of genes annotated with the GO term and scores of genes
+        not annotated with the GO term.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_epvalue">
+      <p>An empirically generated <i>p</i>-value. The null hypothesis is that by shuffling the labels on gene scores, 
+        any possible association between the set of genes that a GO term annotates is destroyed. A large number of scores
+        are generated using the null hypothesis and the number of null hypotheis scores that are better than each of the 
+        real scores is summed and then divided by the total null hypothesis scores generated to calculate a <i>p</i>-value.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_eqvalue">
+      <p>An empirically generated <i>q</i>-value. The <i>q</i>-values are calculated from the <i>p</i>-values using the 
+        method proposed by Benjamini &amp; Hochberg (1995).</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_specif">
+      <p>A measure of the relative position in the GO hierarchy showing how specific a term is. A value of 100% implies that
+        the GO term is the most specific form whereas a value of 0% implies that the GO term is one of the three roots of
+        the Gene Ontology with only terms below it. A tilda (~) infront of the percentage implies that the value shown has 
+        been rounded and is not exact.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_goname">
+      <p>The Gene Ontology hierarchy and Gene Ontology name of the term. The hierarchy is specified by the abbreviations 
+        <span class="bp">BP</span> for biological process,
+        <span class="cc">CC</span> for cellular component and
+        <span class="mf">MF</span> for molecular function.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_generank">
+      <p>Gene name and rank of (up to) top 10 genes annotated with the GO term for the primary species.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
   </xsl:template>
   
   <xsl:template name="top">
     <div class="pad1">
-      <h1><img src="{$site_url}/doc/images/gomo_logo.png" alt="GOMO" /></h1>
+      <div class="prog_logo big">
+        <img src="{$site_url}/doc/images/gomo_icon.png" alt="GOMo Logo"/>
+        <h1>GOMo</h1>
+        <h2>Gene Ontology for Motifs</h2>
+      </div>
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access<a href="http://meme.sdsc.edu">
         http://meme.sdsc.edu</a>.<br />
       </p>
-      <p>If you use GOMO in your research, please cite the following paper:<br />
+      <p>If you use GOMo in your research, please cite the following paper:<br />
         <span class="citation">
-          Fabian A. Buske, Mikael Boden, Denis C. Bauer and Timothy L. Bailey,
+          Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
           &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
           <i>Bioinformatics</i>, <b>26</b>(7), 860-866, 2010.
         </span>
@@ -125,8 +207,6 @@
       <a class="jump" href="#overview">Investigated Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#version">Program information</a>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#explanation">Explanation</a>
     </div>
   </xsl:template>
 
@@ -141,11 +221,11 @@
         <table border="0" cellspacing="5" cellpadding="0" bgcolor="#ffffff">
           <thead>
           <tr>
-            <th>Motif <a href="#motif" class="help"><img src="res/help.gif" alt="help"/></a></th>
-            <xsl:if test="$show_logos"><th>Logo <a href="#logo" class="help"><img src="res/help.gif" alt="help"/></a></th></xsl:if>
-            <th>Predictions <a href="#predictions" class="help"><img src="res/help.gif" alt="help"/></a></th>
-            <th>Top <xsl:value-of select="$pred-display" /> 
-              <xsl:if test="$show_details"> specific</xsl:if> predictions <a href="#bestpred" class="help"><img src="res/help.gif" alt="help"/></a></th>
+            <th>Motif&nbsp;<div class="help" onclick="help_popup(this,'pop_motif')"></div></th>
+            <xsl:if test="$show_logos"><th>Logo&nbsp;<div class="help" onclick="help_popup(this,'pop_logo')"></div></th></xsl:if>
+            <th>Predictions&nbsp;<div class="help" onclick="help_popup(this,'pop_predictions')"></div></th>
+            <th>Top&nbsp;<xsl:value-of select="$pred-display" /> 
+              <xsl:if test="$show_details">&nbsp;specific</xsl:if>&nbsp;predictions&nbsp;<div class="help" onclick="help_popup(this,'pop_bestpred')"></div></th>
           </tr>
           </thead>
           <tbody>
@@ -254,16 +334,16 @@
           <col />
           <thead>
             <tr bgcolor="#ffffff" valign="top">
-              <th>GO term <a href="#goterm" class="help"><img src="res/help.gif" alt="help"/></a></th>
-              <th>GOMO score <a href="#gscore" class="help"><img src="res/help.gif" alt="help"/></a></th>
-              <th><i>p</i>-value <a href="#epvalue" class="help"><img src="res/help.gif" alt="help"/></a></th>
-              <th><i>q</i>-value <a href="#eqvalue" class="help"><img src="res/help.gif" alt="help"/></a></th>
+              <th>GO&nbsp;term&nbsp;<div class="help" onclick="help_popup(this,'pop_goterm')"></div></th>
+              <th>score&nbsp;<div class="help" onclick="help_popup(this,'pop_gscore')"></div></th>
+              <th><i>p</i>-value&nbsp;<div class="help" onclick="help_popup(this,'pop_epvalue')"></div></th>
+              <th><i>q</i>-value&nbsp;<div class="help" onclick="help_popup(this,'pop_eqvalue')"></div></th>
               <xsl:if test="$show_details" >
-                <th>Specificity <a href="#specif" class="help"><img src="res/help.gif" alt="help"/></a></th>
-                <th colspan="2" >GO name <a href="#goname" class="help"><img src="res/help.gif" alt="help"/></a></th>
+                <th nowrap="nowrap">Specificity&nbsp;<div class="help" onclick="help_popup(this,'pop_specif')"></div></th>
+                <th colspan="2" >GO&nbsp;name&nbsp;<div class="help" onclick="help_popup(this,'pop_goname')"></div></th>
               </xsl:if>
-              <th>Gene ID / Rank (<xsl:value-of select="@genecount"/> genes in total) 
-                <a href="#generank" class="help"><img src="res/help.gif" alt="help" /></a>
+              <th>Gene&nbsp;ID&nbsp;/&nbsp;Rank (<xsl:value-of select="@genecount"/> genes in total) 
+                <div class="help" onclick="help_popup(this,'pop_generank')"></div>
               </th>
             </tr>
           </thead>
@@ -297,8 +377,7 @@
     <xsl:param name="implied" />
     <tr valign="top" class="{$implied}">
       <td align="left">
-        <xsl:variable name="gotermid" select="@id" />
-        <a href="{$amigo_url}/term-details.cgi?term={$gotermid}" target="go_query"><xsl:value-of select="@id"/></a>
+        <a href="{concat($amigo_url_before, @id, $amigo_url_after)}" target="go_query"><xsl:value-of select="@id"/></a>
       </td>
       <td align="center"><xsl:value-of select="@score"/></td>
       <td align="center"><xsl:value-of select="@pvalue"/></td>
@@ -360,20 +439,20 @@
   <xsl:template name="info">
     <div class="bar">
       <a name="version"/>
-      <b>Gomo version:</b><br />
+      <b>GOMo version:</b><br />
       <xsl:value-of select="/gomo/@version" /> (Release date: <xsl:value-of select="/gomo/@release" />)<br />
       <br />
       <a name="reference"/>
       <b>Reference:</b><br />
       <div class="cite">
-        Mikael Boden and Timothy L. Bailey,
+        Mikael Bod&eacute;n and Timothy L. Bailey,
         &quot;Associating transcription factor binding site motifs with target Go terms and target genes&quot;, 
         <i>Nucleic Acids Research</i>, <b>36</b>, 4108-4117, 2008. 
         <a href="http://nar.oxfordjournals.org/cgi/content/abstract/gkn374v1">[full text]</a> 
       </div>
       <br />
       <div class="cite">
-        Fabian A. Buske, Mikael Boden, Denis C. Bauer and Timothy L. Bailey,
+        Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
         &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
         <i>Bioinformatics</i>, <b>26</b>, 860-866, 2010.
         <a href="http://bioinformatics.oxfordjournals.org/cgi/content/full/26/7/860">[full text]</a>
@@ -389,13 +468,15 @@
       <a name="command"/>
       <b>Command line summary:</b><br />
       This information can also be useful in the event you wish to report
-      a problem with the GOMO software.<br />
+      a problem with the GOMo software.<br />
       <br />
       Command:<br />
       <textarea rows="2" class="cmd" readonly="readonly" >
         <xsl:value-of select="/gomo/program/@cmd"/>
       </textarea><br />
       <br />
+      Seed: <xsl:value-of select="/gomo/program/@seed"/><br/>
+      <br/>
       Significance Threshold: <xsl:value-of select="/gomo/program/@q_threshold"/><br/>        
     </div>
   </xsl:template>
@@ -403,9 +484,9 @@
   <xsl:template name="explanation">
     <span class="explain">
     <a name="explanation"></a>
-    <h2>Explanation of Gomo results</h2>
+    <h2>Explanation of GOMo results</h2>
     <div class="box">
-      <h4>The GOMO results consist of</h4>
+      <h4>The GOMo results consist of</h4>
       <ul style="margin-left: 2em; padding-left: .5em;">
         <li>
           The result of the <a href="#overview"><b>Motifs</b></a> used to search
@@ -413,11 +494,11 @@
         </li>
         <li>
           The <a href="#version"><b>version</b></a>
-           of GOMO.
+           of GOMo.
         </li>
         <li>
           The <a href="#reference"><b>reference</b></a>
-          to cite if you use GOMO in your research.
+          to cite if you use GOMo in your research.
         </li>
         <li>
           The list of <a href="#sequences"><b>input data</b></a> used for the 
@@ -425,7 +506,7 @@
         </li>
         <li>
           The <a href="#command"><b>command line summary</b></a> 
-          detailing the parameters with which you ran GOMO.
+          detailing the parameters with which you ran GOMo.
         </li>
       </ul>
       <h4>Motif Overview Column Descriptions</h4>
@@ -441,7 +522,7 @@
       <h4>Motif Results Column Descriptions</h4>
       <h5><a name="goterm">GO term</a></h5>
       <p>The Gene Ontology Consortium term for a specific role or locality. Used for annotating genes with their purposes.</p>
-      <h5><a name="gscore">GOMO score</a></h5>
+      <h5><a name="gscore">GOMo score</a></h5>
       <p>A score generated as the <a href="http://en.wikipedia.org/wiki/Geometric_mean" >geometric mean</a> 
         of <a href="http://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U" >rank-sum test(s)</a> for the particular Gene Ontology term.
         The two groups compared by the rank-sum test are scores of genes annotated with the GO term and scores of genes

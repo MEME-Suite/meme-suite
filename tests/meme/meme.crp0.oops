@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.8.1 (Release date: Wed Feb 22 11:51:06 EST 2012)
+MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/james/dist/scripts/../tests/common/crp0.s
+DATAFILE= common/crp0.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -49,7 +49,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/james/dist/scripts/../tests/common/crp0.s -text -mod oops -dna -revcomp -nostatus -nmotifs 2 -minw 8 
+command: meme common/crp0.s -text -mod oops -dna -revcomp -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -71,7 +71,7 @@ A 0.304 C 0.196 G 0.196 T 0.304
 
 
 ********************************************************************************
-MOTIF  1	width =   15   sites =  18   llr = 169   E-value = 3.4e-006
+MOTIF  1 MEME	width =  15  sites =  18  llr = 169  E-value = 3.4e-006
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 1 Description
@@ -226,13 +226,13 @@ GTGA[TC][CG][TC][ATG][GT][TC]TCACA
 
 
 
-Time  0.88 secs.
+Time  1.80 secs.
 
 ********************************************************************************
 
 
 ********************************************************************************
-MOTIF  2	width =   11   sites =  18   llr = 126   E-value = 1.3e+007
+MOTIF  2 MEME	width =  11  sites =  18  llr = 126  E-value = 1.3e+007
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 2 Description
@@ -379,7 +379,7 @@ C[GA][CT][AG]TAA[CA]AA[AT]
 
 
 
-Time  1.45 secs.
+Time  3.08 secs.
 
 ********************************************************************************
 
@@ -426,6 +426,6 @@ tdc                              4.97e-03  81_[+1(1.84e-05)]_9
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-squirrel
+CPU: tbl-squirrel
 
 ********************************************************************************

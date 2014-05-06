@@ -156,9 +156,9 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern);
   Other fields set to 0 or NULL.
 **********************************************************************/
 CISML_T *allocate_cisml(
-  char *program_name,
-  char *pattern_file,
-  char *sequence_file
+  const char *program_name,
+  const char *pattern_file,
+  const char *sequence_file
 ) {
 
   assert(program_name != NULL);
@@ -167,9 +167,9 @@ CISML_T *allocate_cisml(
 
   // Allocate memory and initialze fields
   CISML_T* cisml = mm_malloc(sizeof(CISML_T));
-  cisml->program_name = NULL;
-  cisml->pattern_file = NULL;
-  cisml->sequence_file = NULL;
+  cisml->program_name = strdup(program_name);
+  cisml->pattern_file = strdup(pattern_file);
+  cisml->sequence_file = strdup(sequence_file);
   cisml->background_file = NULL;
   cisml->pattern_pvalue_cutoff = NULL;
   cisml->sequence_pvalue_cutoff = NULL;
@@ -182,20 +182,6 @@ CISML_T *allocate_cisml(
   cisml->num_patterns = 0;
   cisml->num_allocated_patterns = 0;
   cisml->patterns = NULL;
-
-  // Set required fields.
-  int length = strlen(program_name) + 1;
-  cisml->program_name = mm_malloc(length * sizeof(char));
-  strncpy(cisml->program_name, program_name, length);
-
-  length = strlen(pattern_file) + 1;
-  cisml->pattern_file = mm_malloc(length * sizeof(char));
-  strncpy(cisml->pattern_file, pattern_file, length);
-
-  length = strlen(sequence_file) + 1;
-  cisml->sequence_file = mm_malloc(length * sizeof(char));
-  strncpy(cisml->sequence_file, sequence_file, length);
-
   return cisml;
 }
 

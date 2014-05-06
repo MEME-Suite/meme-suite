@@ -5,6 +5,7 @@
  * PROJECT: MHMM
  * DESCRIPTION: Convert between a normal HMM and a log HMM.
  **************************************************************************/
+#include <assert.h>
 #include <math.h>
 #include <string.h>
 #include "log-hmm.h"
@@ -222,6 +223,9 @@ void convert_to_from_log_hmm (
   int i_state; /* Index of the current state. */
   MATRIX_T *target_freq = NULL; /* The target frequency matrix */
   ALPH_T alph = source_hmm->alph;
+
+  assert(source_hmm != NULL);
+  assert(target_hmm != NULL);
 
   // Copy the header information.
   target_hmm->type = source_hmm->type;

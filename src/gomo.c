@@ -18,6 +18,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <float.h>
+#include <inttypes.h>
 #include <libxslt/xslt.h>
 #include <libxslt/xsltInternals.h>
 #include <libxslt/transform.h>
@@ -31,6 +32,8 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <time.h>
+
+#include "mtwist.h"
 // matrix.h has some strange requirement that it be defined before arrays.h
 // as one of the .h files below includes arrays.h (I have no idea which) 
 // matrix.h needs to stay at the top...
@@ -67,7 +70,7 @@
 #define GO_BLOCK_SIZE 100
 #define DEFAULT_Q_VALUE_THRESHOLD 0.05  /* Q-value threshold */
 #define BIN_ALLOC_CHUNK 10 /* number of tuples to increment bins by */
-#define DEFAULT_SHUFFLES 10
+#define DEFAULT_SHUFFLES 1000
 #define DEFAULT_MIN_GENE_COUNT 1
 const char *program_name = "gomo"; /* the program name */
 static char *default_out_dir = "gomo_out";  /* default name of output */
@@ -75,7 +78,6 @@ static const char *RES_DIRNAME = "res";
 static const char *XML_FILENAME = "gomo.xml";
 static const char *HTML_STYLESHEET = "gomo-to-html.xsl";
 static const char *HTML_FILENAME = "gomo.html";
-static const char *HELP_IMG = "help.gif";
 static const char *LOGO_PREFIX = "logo";
 static const char *LOGO_SUFFIX = ".png";
 //for get_gomap_path, which is not used. 
@@ -245,8 +247,8 @@ struct seq_list_t {
 typedef struct tuple_t TUPLE_T;
 struct tuple_t {
   int term_load_num; //the index in the go map
-  char *term_id;		// the GO term ID
-  double gomo_score;	// the gomo score of the term 
+  char *term_id;                // the GO term ID
+  double gomo_score;    // the gomo score of the term 
   int counts; // number of counts
 };
 
@@ -557,28 +559,6 @@ void shuffler_identity(SHUFFLER_T *shuffler)
 }
 
 /*
- * bounded_random
- * Returns a random number between 0 (inclusive) and max (non inclusive).
- * Avoids bias by rerolling when the random source generates a number
- * outside of the range that can be evenly divided up amongst the options.
- * This has a non-deterministic run time, but nothing is perfect...
- */
-static inline int bounded_random(int max) 
-{
-  assert(max < RAND_MAX);
-  int bound = RAND_MAX;
-  int extra = RAND_MAX % max;
-  if (extra != max - 1) {
-    bound = RAND_MAX - extra - 1;
-  }
-  int rnd;
-  do {
-    rnd = rand();
-  } while (rnd > bound);
-  return rnd % max;
-}
-
-/*
  * shuffler_shuffle
  * Shuffles the map. Assumes that all map entries
  * are unique from a previous call to shuffler_identity
@@ -589,7 +569,7 @@ void shuffler_shuffle(SHUFFLER_T *shuffler)
   list = shuffler->map;
   length = shuffler->map_length;
   for (i = 0; i < length; ++i) {
-    s = bounded_random(length - i) + i;
+    s = (int)(mt_ldrand() * (length - i)) + i;
     int tmp = list[i];
     list[i] = list[s];
     list[s] = tmp;
@@ -622,6 +602,7 @@ int gomo_result_cmp(const void *v1, const void *v2)
  * initiate the output
  *************************************************************************/
 void start_xml_output(FILE *xml_output,
+    uint32_t seed,
     int argc,
     char *argv[],
     char *go_map_file,
@@ -665,12 +646,13 @@ void start_xml_output(FILE *xml_output,
   command[lc] = '\0';
   // output program state 
   fprintf(xml_output,"\t<program name=\"%s\"\n"
+      "\t\t\t seed=\"%" PRIu32 "\"\n"
       "\t\t\t cmd=\"%s\"\n"
       "\t\t\t gene_url=\"%s\"\n"
       "\t\t\t outdir=\"%s\" clobber=\"%s\" text_only=\"%s\"\n"
       "\t\t\t use_e_values=\"%s\" score_e_thresh=\"%g\"\n"
       "\t\t\t min_gene_count=\"%d\"", 
-      program_name, command, gene_url, outdir, bool2txt(clobber), bool2txt(text_only), 
+      program_name, seed, command, gene_url, outdir, bool2txt(clobber), bool2txt(text_only), 
       bool2txt(use_e_values), score_e_thresh, min_gene_count);
   if (motifs != NULL) {
     fprintf(xml_output, " motifs=\"%s", (char*)arraylst_get(0, motifs));
@@ -1204,7 +1186,7 @@ double *calculate_ranksum_pvalues(
     i = *((int*)rbtree_value(node));
     //initilize the stats we need to do a rank-sum from stats 
     class_a = 0; // number of elements in class a
-    ta_obs = 0.0;	// sum of ranks in class a
+    ta_obs = 0.0;       // sum of ranks in class a
 
     // look up the sequence ids associated with the go id 
     SEQ_LIST_T *seqids = go_map+i;
@@ -1229,7 +1211,7 @@ double *calculate_ranksum_pvalues(
       //no data
       if (null_score) {
         // as we're doing lots of samples a random function should average out
-        go_scores[i] = drand48();
+        go_scores[i] = mt_ldrand();
       } else {
         // only a few samples so can't use rand.
         go_scores[i] = 0.5; 
@@ -1263,7 +1245,7 @@ double *calculate_ranksum_pvalues(
  *   1) Loops over species calling calculate_ranksum_pvalues, which 
  *      returns an array with all the single-species GOMO scores.
  *   2) Computes the multiple-species GOMO score for each GOterm by
- *	    computing the geometric mean over species.
+ *          computing the geometric mean over species.
  *   3) If the data is not from the null model then tuples are added
  *      recording the goid and score, otherwise counts are added to the
  *      tuples 
@@ -1504,6 +1486,7 @@ double parse_double(char *str, char *no_conversion_msg, char *partial_conversion
 void process_cmd_line(
     int argc, 
     char *argv[], 
+    uint32_t *seed,
     char **out_dir, 
     BOOLEAN_T *clobber, 
     BOOLEAN_T *text_only,
@@ -1536,7 +1519,7 @@ void process_cmd_line(
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 14;
+  const int num_options = 15;
   cmdoption const motif_scan_options[] = {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -1549,6 +1532,7 @@ void process_cmd_line(
     {"t", REQUIRED_VALUE},
     {"min_gene_count", REQUIRED_VALUE},
     {"gs", NO_VALUE},
+    {"seed", REQUIRED_VALUE},
     {"nostatus", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE}
@@ -1558,23 +1542,26 @@ void process_cmd_line(
 
   // Define the usage message.
   char usage[] =
-    "USAGE: gomo [options] <go-map file> <scoring file>+\n"
+    "USAGE: gomo [options] <GO-term database> <scoring file>+\n"
     "\n"
     "   Options:\n"
-    "     --o <output dir>\t\t"         "Name of the directory for output. Will not replacing an existing directory.\n"
-    "     --oc <output dir>\t\t"        "Name of the directory for output. Will replace an existing directory. (default='gomo_out')\n"
-    "     --dag <GO DAG>\t\t"           "Path to the optional Gene Ontology DAG to be used for highlighting the specific terms in the gomo xml output.\n"
-    "     --images <images dir>\t"      "Path to the directory containing the motif images from meme or the meme2images tool.\n"
-    "     --text\t\t\t"                 "FLAG Output in tab separated values format to standard out. Will not create a output directory or files.\n"
-    "     --motif <id>\t\t"             "Limit results to specified motif. Option may be repeated with additional motifs. (default=all)\n"
-    "     --shuffle_scores <n>\t"       "Generate empirical nulls by shuffling the sequence = score assignment. Repeat n times. (default=10)\n"
-    "     --score_E_thresh <double>\t"  "The E-value threshold above which all scored sequences obtain the same rank. (default=no threshold)\n"
-    "     --t <double>\t\t"             "The q-value threshold considered significant. (default = 0.05, t >= 1.0 shows all results)\n"
-    "     --min_gene_count <n>\t"       "Only load go terms that are annotated with a minimum of n genes. (default = 1).\n"
-    "     --gs\t\t\t"                   "FLAG Use gene scores rather than p-values for the calculations.\n"
-    "     --nostatus\t\t\t"             "FLAG Prevent reporting of progress updates to stderr.\n"
-    "     --verbosity [1|2|3|4]\t"      "1 = Quiet, 2 = Normal, 3 = High, 4 = Very High. (default 2)\n"
-    "     --version\t\t\t"              "print the version and exit\n"
+    "     --o <output dir>               Name of the directory for output. Will not replace an existing directory.\n"
+    "     --oc <output dir>              Name of the directory for output. Will replace an existing directory. (default='gomo_out')\n"
+    "     --dag <GO DAG>                 Path to the optional Gene Ontology DAG to be used for highlighting the specific terms in the gomo xml output.\n"
+    "     --images <images dir>          Path to the directory containing the motif images from meme or the meme2images tool.\n"
+    "     --text                         FLAG Output in tab separated values format to standard out. Will not create a output directory or files.\n"
+    "     --motif <id>                   Limit results to specified motif. Option may be repeated with additional motifs. (default=all)\n"
+    "     --shuffle_scores <n>           Generate empirical nulls by shuffling the sequence = score assignment. Repeat n times. (default=1000)\n"
+    "     --score_E_thresh <double>      The E-value threshold above that all scored sequences obtain the same rank. (default=no threshold)\n"
+    "     --t <double>                   The q-value threshold considered significant. (default = 0.05, t >= 1.0 shows all results)\n"
+    "     --min_gene_count <n>           Only load go terms that are annotated with a minimum of n genes. (default = 1).\n"
+    "     --gs                           FLAG Use gene scores rather than p-values for the calculations.\n"
+    "     --seed <number>                Seed the random number generator. Different values will give slightly different outputs. (default = random)\n"
+    "     --nostatus                     FLAG Prevent reporting of progress updates to stderr.\n"
+    "     --verbosity [1|2|3|4]          1 = Quiet, 2 = Normal, 3 = High, 4 = Very High. (default 2)\n"
+    "     --version                      print the version and exit\n"
+    "\n"
+    "   See doc/gomo.html for information on the formats of <GO-term database> and <scoring file>.\n"
     "\n";
 
   // Parse the command line.
@@ -1698,6 +1685,11 @@ void process_cmd_line(
     //use gene scores instead of converting p-values into e-values
     else if (strcmp(option_name, "gs") == 0) {
       *use_E_values = FALSE;
+    }
+    else if (strcmp(option_name, "seed") == 0) {
+      if (sscanf(option_value, "%" SCNu32, seed) == 1) {
+        mt_seed32new(*seed);
+      }
     }
     //don't report any status information
     else if (strcmp(option_name, "nostatus") == 0) {
@@ -1901,10 +1893,15 @@ int main(int argc, char *argv[])
   AMA_GROUP_T *m_scores;
   FILE *xml_fp;
   clock_t c0, c1;
+  uint32_t seed;
+
+  //set seeds on pseudo random number generators
+  seed = mt_seed();
 
   process_cmd_line(
       argc, 
       argv,
+      &seed,
       &out_dir,
       &clobber,
       &text_only,
@@ -1920,14 +1917,10 @@ int main(int argc, char *argv[])
       &ama_paths
     );
 
-  DISPLAY_STATUS("Starting %s\n", program_name);
+  DISPLAY_STATUS("Starting %s with random seed %" PRIu32 "\n", program_name, seed);
 
   // measure time
   c0 = clock();
-
-  //set seeds on pseudo random number generators
-  srand(0);
-  srand48(0);
 
   // load all ids for go terms and sequences
   map = load_map(map_path, min_gene_count, &gene_url, &go_ids, &seq_ids); 
@@ -1951,15 +1944,13 @@ int main(int argc, char *argv[])
       // Failed to create resource directory
       exit(1);
     }
-    //copy the question mark image
-    clone_file(get_meme_etc_dir(), HELP_IMG, res_dir, HELP_IMG);
     // Create the name of the text output file
     // "<dir>/XML_FILENAME" and open it for writing
     xml_path = make_path_to_file(out_dir, XML_FILENAME);
     xml_fp = fopen(xml_path, "w");
 
     //start output
-    start_xml_output(xml_fp, argc, argv, map_path, ama_paths, 
+    start_xml_output(xml_fp, seed, argc, argv, map_path, ama_paths, 
         out_dir, clobber, text_only, use_Evalues, score_E_thresh, 
         min_gene_count, filter_motifs, shuffle_scores, q_threshold, 
         gene_url);
@@ -2072,8 +2063,8 @@ int main(int argc, char *argv[])
   // measure time
   c1 = clock();
   if (verbosity >= NORMAL_VERBOSE) { // starting time
- 	  fprintf(stderr,"cycles (CPU);            %ld cycles\n", (long) c1);
- 	  fprintf(stderr,"elapsed CPU time:        %f seconds\n", (float) (c1 - c0)/CLOCKS_PER_SEC);
+    fprintf(stderr,"cycles (CPU);            %ld cycles\n", (long) c1);
+    fprintf(stderr,"elapsed CPU time:        %f seconds\n", (float) (c1 - c0)/CLOCKS_PER_SEC);
   }
 
   return(0);

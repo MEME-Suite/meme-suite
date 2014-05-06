@@ -16,10 +16,12 @@ centrimo_webservice [options] <sequences file> <motif databases>
     -ethresh <evalue> minimum E-value to report
     -maxreg <region>  maximum region size to test
     -neg <file>       plot a negative set of sequences against the default set
-                      and test each window with the Fisher Exact Test
+                      and test each window with Fisher's Exact Test
     -upmotifs <file>  uploaded motifs
     -bfile <file>     background file (0-order)
     -norc             don't scan with the reverse complement motif
+    -sep              scan separately with reverse complement motif;
+                      (requires --norc)
     -flip             allow 'fliping' of sequences causing rc matches to appear
                        'reflected' around center
     -noseq            don't store sequence ids in the output
@@ -91,6 +93,7 @@ my $maxreg;
 my $local = 0; #FALSE
 my $optsc = 0; #FALSE
 my $flip = 0; #FALSE
+my $sep = 0; #FALSE
 my $norc = 0; #FALSE
 my $noseq = 0; #FALSE
 my $help = 0; #FALSE
@@ -116,6 +119,7 @@ $opts_ok = GetOptions(
   'neg=s' => \$neg_sequences,
   'norc' => \$norc,
   'noseq' => \$noseq,
+  'sep' => \$sep,
   'flip' => \$flip,
   'help|?' => \$help
 );
@@ -281,6 +285,8 @@ unless (defined($bfile)) {
 my @centrimo_args = ('--oc', '.', '--verbosity', 1);
 push(@centrimo_args, '--noseq') if ($noseq);
 push(@centrimo_args, '--norc') if ($norc);
+push(@centrimo_args, '--sep') if ($sep);
+push(@centrimo_args, '--flip') if ($flip);
 push(@centrimo_args, '--local') if ($local);
 push(@centrimo_args, '--optimize_score') if ($optsc);
 push(@centrimo_args, '--score', $score) if (defined($score));
@@ -288,7 +294,7 @@ push(@centrimo_args, '--ethresh', $ethresh) if (defined($ethresh));
 push(@centrimo_args, '--maxreg', $maxreg) if (defined($maxreg));
 push(@centrimo_args, '--neg', $neg_sequences) if (defined($neg_sequences));
 push(@centrimo_args, '--bgfile', $bfile) if (defined($bfile));
-push(@centrimo_args, '-dfile', 'description') if (-e 'description');
+push(@centrimo_args, '--dfile', 'description') if (-e 'description');
 push(@centrimo_args, $sequences, @motifs);
 add_status_msg('Starting centrimo<br><code>' . stringify_args('centrimo', @centrimo_args) . '</code>', $msg_list);
 

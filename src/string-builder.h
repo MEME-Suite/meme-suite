@@ -11,6 +11,8 @@
 #ifndef STRING_BUILDER_H
 #define STRING_BUILDER_H
 
+#include <stdint.h>
+
 typedef struct str STR_T;
 
 /*
@@ -35,10 +37,22 @@ char* str_destroy(STR_T *strb, int keep_string);
 void str_append(STR_T *strb, const char *str, int len);
 
 /*
+ * str_append
+ * Appends a string to the string builder.
+ */
+void str_append2(STR_T *strb, const char *str);
+
+/*
  * str_appendf
  * Appends a formatted string to the string builder.
  */
 void str_appendf(STR_T *strb, const char *fmt, ...);
+
+/*
+ * str_append_code
+ * Appends a Unicode code point in UTF-8 encoding
+ */
+void str_append_code(STR_T *strb, int32_t code_point);
 
 /*
  * str_insert
@@ -47,10 +61,22 @@ void str_appendf(STR_T *strb, const char *fmt, ...);
 void str_insert(STR_T *strb, int offset, const char *str, int len);
 
 /*
+ * str_insert2
+ * Inserts a string at the offset to the string builder.
+ */
+void str_insert2(STR_T *strb, int offset, const char *str);
+
+/*
  * str_insertf
  * Inserts a formatted string at the offset to the string builder.
  */
 void str_insertf(STR_T *strb, int offset, const char *fmt, ...);
+
+/*
+ * str_insertf
+ * Inserts a UTF-8 code unit at the offset to the string builder.
+ */
+void str_insert_code(STR_T *strb, int offset, int32_t code_point);
 
 /*
  * str_replace
@@ -60,11 +86,32 @@ void str_insertf(STR_T *strb, int offset, const char *fmt, ...);
 void str_replace(STR_T *strb, int start, int end, const char *str, int len);
 
 /*
+ * str_replace
+ * Replaces a string in the range specified with a passed string in 
+ * the string builder.
+ */
+void str_replace2(STR_T *strb, int start, int end, const char *str);
+
+/*
  * str_replacef
  * Replaces a string in the range specified with a formatted string in 
  * the string builder.
  */
 void str_replacef(STR_T *strb, int start, int end, const char *fmt, ...);
+
+/*
+ * str_set
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_set(STR_T *strb, const char *str, int len);
+
+/*
+ * str_setf
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_setf(STR_T *strb, const char *fmt, ...);
 
 /*
  * str_delete
@@ -90,7 +137,7 @@ void str_clear(STR_T *strb);
  * str_len
  * Returns the length of the string under construction.
  */
-int str_len(STR_T *strb);
+size_t str_len(STR_T *strb);
 
 /*
  * str_internal
@@ -104,7 +151,7 @@ int str_len(STR_T *strb);
 char* str_internal(STR_T *strb);
 
 /*
- * str_len
+ * str_char
  * Returns the character at the given position. Negative positions
  * are counted from the end so a pos of -1 returns the character 
  * before the null byte.
@@ -155,5 +202,15 @@ void str_fit(STR_T *strb);
  * Ensures the requested capacity.
  */
 void str_ensure(STR_T *strb, int new_capacity);
+
+/*
+ * str_append_path
+ * Appends multiple path segments together separating them with / when the
+ * segments do not already end with a /. If the last segment ends with a /
+ * then it is removed, unless of course if the path is just /.
+ *
+ * Zero length segments are skipped.
+ */
+void str_append_path(STR_T *strb, int segments, ...);
 
 #endif

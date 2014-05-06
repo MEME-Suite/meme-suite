@@ -49,39 +49,83 @@ const int const ALPH_ASIZE[] = {0, PROTEIN_ASIZE, DNA_ASIZE};
 /*
  * The ambiguous letters of the alphabets
  */
-char const * const ALPH_AMCODE[] = {"", "BUXZ", "URYKMSWBDHVN"};
+char const * const ALPH_AMCODE[] = {"", "BUXZ", "RYKMSWBDHVN"};
 
 /*
- * The count of ambiguous letters
+ * The count of ambiguous letters (note that U is considered a T for DNA)
  */
-const int const ALPH_AMSIZE[] = {0, 4, 12};
+const int const ALPH_AMSIZE[] = {0, 4, 11};
 
-/*
- * The indexes assigned to letters get weird for the ambiguous characters and 
- * Uracil because this is at the moment designed to return the same results as 
- * the old alphabet.c because I have to change everything over before I can 
- * make it more logical.  
- */
-short const ALPH_INDEX_AA[] = {
+const short ALPH_INDEX_AA[] = {
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1,
+
    0, /* A */ 20, /* B */  1, /* C */  2, /* D */  3, /* E */  4, /* F */ 
    5, /* G */  6, /* H */  7, /* I */ -1, /* J */  8, /* K */  9, /* L */
   10, /* M */ 11, /* N */ -1, /* O */ 12, /* P */ 13, /* Q */ 14, /* R */
   15, /* S */ 16, /* T */ 21, /* U */ 17, /* V */ 18, /* W */ 22, /* X */
   19, /* Y */ 23  /* Z */
+
+  -1, -1, -1, -1, -1, -1,
+
+   0, /* a */ 20, /* b */  1, /* c */  2, /* d */  3, /* e */  4, /* f */ 
+   5, /* g */  6, /* h */  7, /* i */ -1, /* j */  8, /* k */  9, /* l */
+  10, /* m */ 11, /* n */ -1, /* o */ 12, /* p */ 13, /* q */ 14, /* r */
+  15, /* s */ 16, /* t */ 21, /* u */ 17, /* v */ 18, /* w */ 22, /* x */
+  19, /* y */ 23  /* z */
+
+  -1, -1, -1, -1, -1, -1, /* END of ASCII */
+
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1 /* END of BYTE VALUES */
 };
 
-short const ALPH_INDEX_DNA[] = {
-   0, /* A */ 11, /* B */  1, /* C */ 12, /* D */ -1, /* E */ -1, /* F */ 
-   2, /* G */ 13, /* H */ -1, /* I */ -1, /* J */  7, /* K */ -1, /* L */
-   8, /* M */ 15, /* N */ -1, /* O */ -1, /* P */ -1, /* Q */  5, /* R */
-   9, /* S */  3, /* T */  4, /* U */ 14, /* V */ 10, /* W */ -1, /* X */
-   6, /* Y */ -1  /* Z */
+/*
+ * Note that U is treated as a T. This means that:
+ * alph_char(DNA_ALPH, alph_index(DNA_ALPH, 'U')) == 'T'
+ */
+const short ALPH_INDEX_DNA[] = {
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1,
+
+   0, /* A */ 10, /* B */  1, /* C */ 11, /* D */ -1, /* E */ -1, /* F */ 
+   2, /* G */ 12, /* H */ -1, /* I */ -1, /* J */  6, /* K */ -1, /* L */
+   7, /* M */ 14, /* N */ -1, /* O */ -1, /* P */ -1, /* Q */  4, /* R */
+   8, /* S */  3, /* T */  3, /* U */ 13, /* V */  9, /* W */ -1, /* X */
+   5, /* Y */ -1  /* Z */
+
+  -1, -1, -1, -1, -1, -1,
+
+   0, /* a */ 10, /* b */  1, /* c */ 11, /* d */ -1, /* e */ -1, /* f */ 
+   2, /* g */ 12, /* h */ -1, /* i */ -1, /* j */  6, /* k */ -1, /* l */
+   7, /* m */ 14, /* n */ -1, /* o */ -1, /* p */ -1, /* q */  4, /* r */
+   8, /* s */  3, /* t */  3, /* u */ 13, /* v */  9, /* w */ -1, /* x */
+   5, /* y */ -1  /* z */
+
+  -1, -1, -1, -1, -1, -1, /* END of ASCII */
+
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  -1, -1, -1, -1, -1, -1, -1, -1 /* END of BYTE VALUES */
 };
 
 /*
  * Lookup tables for the indexes of letters in the alphabet
  */
-short const * const ALPH_INDEX[] = {NULL, ALPH_INDEX_AA, ALPH_INDEX_DNA};
+const ALPH_INDEX_T ALPH_INDEX[] = {NULL, ALPH_INDEX_AA, ALPH_INDEX_DNA};
 
 /*
  * Non-redundant Database frequencies for AA
@@ -276,7 +320,6 @@ void calc_ambigs(ALPH_T alph, BOOLEAN_T log_space, ARRAY_T* array) {
     calc_ambig(alph, log_space, 'X', "ACDEFGHIKLMNPQRSTVWY", array);
     break;
   case DNA_ALPH:
-    calc_ambig(alph, log_space, 'U', "T", array);
     calc_ambig(alph, log_space, 'R', "GA", array);
     calc_ambig(alph, log_space, 'Y', "TC", array);
     calc_ambig(alph, log_space, 'K', "GT", array);
@@ -541,7 +584,6 @@ void dist_ambigs(ALPH_T alph, ARRAY_T* freqs) {
     dist_ambig(alph, 'X', "ACDEFGHIKLMNPQRSTVWY", freqs);
     break;
   case DNA_ALPH:
-    dist_ambig(alph, 'U', "T", freqs);
     dist_ambig(alph, 'R', "GA", freqs);
     dist_ambig(alph, 'Y', "TC", freqs);
     dist_ambig(alph, 'K', "GT", freqs);

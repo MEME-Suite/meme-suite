@@ -71,17 +71,23 @@ tmp=$tmp/meme_examples_download.$RANDOM.$RANDOM.$RANDOM.$$
 # Download example files
 echo "Downloading sample output files"
 wget -nv -P $tmp http://research.imb.uq.edu.au/~j.johnson/examples.tgz
-# Create a file to track the extracted files
-echo "Creating a Makefile to list all the sample output files"
-echo 'EXAMPLE_OUTPUT_FILES = \' > doc/examples/examples.mk
-tar -tzf $tmp/examples.tgz | sed -e '/\/$/d' -e 's/^/  /;$q;s/$/ \\/' >> doc/examples/examples.mk
-# Extract example files and record a list of files in the tar (needed by the Makefile to install)
-echo "Extracting the sample output files"
-tar -xz -C doc/examples -f $tmp/examples.tgz
+if [ $? != 0 ]; then
+  echo "Failed to download sample output files"
+  echo 'EXAMPLE_OUTPUT_FILES =  ' > doc/examples/examples.mk
+else
+  # Create a file to track the extracted files
+  echo "Creating a Makefile to list all the sample output files"
+  echo 'EXAMPLE_OUTPUT_FILES = \' > doc/examples/examples.mk
+  tar -tzf $tmp/examples.tgz | sed -e '/\/$/d' -e 's/^/  /;$q;s/$/ \\/' >> doc/examples/examples.mk
+  # Extract example files
+  echo "Extracting the sample output files"
+  tar -xz -C doc/examples -f $tmp/examples.tgz
+fi
 # remove temporary directory
 echo "Removing the temporary directory"
 rm -r $tmp
-
+# Create listing of website files
+ant generate-web-file-list
 # create Makefile.in files
 autoheader
 automake -a -c 

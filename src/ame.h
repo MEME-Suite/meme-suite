@@ -42,9 +42,9 @@
 #define POS_PWM 1 //use the PWM sort as positive indicator
 
 #define RANKSUM_METHOD 0        //use the ranksum test
-#define FISHER_METHOD  1        //use the fisher exact test
-#define MULTIHG_METHOD  2       //use the fisher exact test modified to label with 0,1, or 2.
-#define LONG_MULTIHG_METHOD  3  //use the fisher exact test modified to label with 0,1,2, or 3.
+#define FISHER_METHOD  1        //use Fisher's exact test
+#define MULTIHG_METHOD  2       //use Fisher's exact test modified to label with 0,1, or 2.
+#define LONG_MULTIHG_METHOD  3  //use Fisher's exact test modified to label with 0,1,2, or 3.
 #define LINREG_METHOD 4         //use linear regression test to minimise MSE.
 #define SPEARMAN_METHOD 5       //use the spearman rank correlation co-efficient to calculate a score.
 
@@ -58,7 +58,8 @@ typedef struct  {
   int bg_format; //whether it's fasta, meme, etc.
   char** motif_filenames; //filenames of the motif library
   int number_motif_files; //how many files comprise motif library
-  char* sequence_filename; //input sequences in fasta format
+  char* sequence_filename; //(primary) input sequences in fasta format
+  char* control_filename; //control input sequences in fasta format
   char* commandline; // command line with path stripped from program name
   float pseudocount; //add to the motif frequency counts
   int scoring; //AVG_ODDS or MAX_ODDS
@@ -67,7 +68,7 @@ typedef struct  {
   int positive_list; //POS_FL or POS_PWM
   int pvalue_method; //RANKSUM_METHOD or FISHER_METHOD
   double fisher_pwm_threshold;
-  double fisher_fl_threshold;
+  double fisher_fasta_threshold;
   double pvalue_threshold; //threshold for the mhg test with pwms.
   double pvalue_report_threshold; //threshold for reporting a motif in output.
   BOOLEAN_T length_correction;
@@ -114,9 +115,6 @@ typedef struct {
 } rsc_rank_t;
 
 
-// Nucleotide alphabet order as in motif.h
-extern char alphabet[];
-
 /*
  *  Function definitions
  */
@@ -130,7 +128,7 @@ void rsc_scan_sequences();
 void rsc_get_scores();
 void rsc_usage();
 void rsc_terminate(int status);
-int rsc_compare_doubles (const double *a, const double *b);
+int rsc_compare_doubles (const void *a, const void *b);
 int rsc_compare_scores (const void *a, const void *b);
 int rsc_compare_mse (const void *a, const void *b);
 int rsc_compare_ranks_f_rank (const void *a, const void *b);

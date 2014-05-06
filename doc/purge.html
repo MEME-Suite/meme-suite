@@ -1,76 +1,109 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
-    "http://www.w3.org/TR/html4/strict.dtd">
-<html lang=en>
-<head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>Purge Manual</title>
-<link type="text/css" rel="stylesheet" href="glam2.css">
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
-</head>
-<body>
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>purge - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+  </head>
+  <body>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <h2>purge</h2>
+    
+    <div class="usage">
+      <h3>Usage:</h3>
+      <code>purge &lt;sequence file&gt; &lt;score threshold&gt; [options]</code>
+    </div>
 
-<h1>Purge Manual</h1>
+    <h3>Description</h3>
+    <div class="indent">
+      <p>Purge removes redundant sequences from a FASTA file. This is
+      recommended in order to prevent highly similar sequences distorting the
+      search for motifs. Purge was written by Andy Neuwald and is described in
+      more detail in Neuwald <i>et al.</i>, "Gibbs motif sampling: detection
+      of bacterial outer membrane protein repeats", Protein Science,
+      <b>4</b>:1618--1632, 1995.</p>
 
-<p>Purge removes redundant sequences from a FASTA file. This is
-recommended in order to prevent highly similar sequences distorting the
-search for motifs. Purge was written by Andy Neuwald and is described in
-more detail in Neuwald <i>et al.</i>, "Gibbs motif sampling: detection
-of bacterial outer membrane protein repeats", Protein Science, <b>4</b>:1618--1632,
-1995.</p>
+      <p>Purge works with either DNA or protein sequences and creates an
+      output file such that no two sequences have a (gapless) local alignment
+      score greater than a threshold specified by the user. The alignment
+      score is based on the BLOSUM62 matrix for proteins, and on a +5/-1
+      scoring scheme for DNA. Purge can also be used to mask tandem repeats.
+      It uses the XNU program for this purpose.</p>
+    </div>
 
-<p>Purge works with either DNA or protein sequences and creates an
-output file such that no two sequences have a (gapless) local alignment
-score greater than a threshold specified by the user. The alignment
-score is based on the BLOSUM62 matrix for proteins, and on a +5/-1
-scoring scheme for DNA. Purge can also be used to mask tandem repeats.
-It uses the XNU program for this purpose.</p>
+    <h3>Input</h3>
+    <div class="indent">
+      <h4>Sequence File</h4>
+      <div class="indent">
+        <p>A file containing <a href="fasta-format.html">FASTA formatted sequences</a>.
+        This file will be overwritten!</p>
+      </div>
 
-<h2>Using Purge</h2>
+      <h4>Score Threshold</h4>
+      <div class="indent">
+        <p>The minimum local alignment score threshold for discarding similar sequences.</p>
+      </div>
+    </div>
 
-<ul>
+    <h3>Output</h3>
+    <div class="indent">
+      <p>Purge overwrites the original <a href="fasta-format.html">FASTA sequence file</a>
+      with the purged sequences.</p>
+    </div>
 
-	<li>For typical-length protein sequences, a reasonable purge
-	threshold is around 150. To purge a file of sequences named
-	"examples/lipocalin.s", do the following command. The purged sequences
-	will be put in file "examples/lipocalin.s.b150". You should experiment
-	with different purge thresholds depending on your particular needs.
-	Depending on the application values between 60 and 250 may be
-	appropriate. <pre>
-  purge examples/lipocalin.s 150
-</pre></li>
-
-	<li>For DNA sequences of about 100 bp, a reasonable purge
-	threshold is about 175. As the sequences become longer, higher
-	thresholds will be required to avoid removing too many sequences. To
-	purge a file of sequences named "examples/crp0.s", do the following
-	command. The purged sequences will be put in file
-	"examples/crp0.s.b175". <pre>
-  purge examples/crp0.s 175
-</pre></li>
-
-</ul>
-
-<h2>Purge Usage Message</h2>
-
-<ul>
-	<li>If you type "purge" at the command line, you will receive the
-	following usage message.</li>
-</ul>
-
-<pre>
-usage: purge file score <options>
-  options:
-     [-n]    - sequences are DNA (default: protein)
-     [-b]    - use blast heuristic method (default for protein)
-     [-e]    - use an exhaustive method (default for DNA)
-     [-q]    - keep first sequence in the set
-     [-x]    - use xnu to mask protein tandem repeats
-
-  Purge creates an output file from the input file such that
-  no two sequences have local alignment score greater than <score>.
-  The output file is named <file>.<score>.
-  Substitution matrices: BLOSUM62 (protein), +5/-1 (DNA).
-</pre>
-
-</body>
+    <h3>Options</h3>
+    <div class="indent">
+      <table class="options">
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Parameter</th>
+            <th>Description</th>
+            <th>Default Behaviour</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th colspan="4">General Options</th>
+          </tr>
+          <tr>
+            <td class="popt">-n</td><td></td>
+            <td>Sequences are treated as DNA.</td>
+            <td>Sequences are treated as protein.</td>
+          </tr>
+          <tr>
+            <td class="popt">-b</td><td></td>
+            <td>Use BLAST heuristic method. This is not compatible with
+              DNA sequences.</td>
+            <td>Protein sequences use the BLAST heuristic method and DNA
+              sequences use the exhaustive method.</td>
+          </tr>
+          <tr>
+            <td class="popt">-e</td><td></td>
+            <td>Use an exhaustive method.</td>
+            <td>Protein sequences use the BLAST heuristic method and DNA
+              sequences use the exhaustive method.</td>
+          </tr>
+          <tr>
+            <td class="popt">-q</td><td></td>
+            <td>Always keep the first sequence in the set.</td>
+            <td>The first sequence may be removed.</td>
+          </tr>
+          <tr>
+            <td class="popt">-x</td><td></td>
+            <td>Use the XNU program to mask protein tandem repeats. This
+              option is only compatible with protein sequences.</td>
+            <td>Protein tandem repeats are not masked.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
 </html>
+

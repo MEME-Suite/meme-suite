@@ -82,6 +82,16 @@ var CentrimoResult = function(name, sig, colour, motif_length,
   this.neg_site_counts = neg_site_counts;
 };
 
+CentrimoResult.prototype.get_site_count = function (index, mirror, neg) {
+  count = neg ? this.neg_site_counts[index] : this.site_counts[index];
+  if (mirror) {
+    i_mirror = this.site_counts.length - 1 - index;
+    return (count + (neg ? this.neg_site_counts[i_mirror] : this.site_counts[i_mirror]));
+  } else {
+    return count;
+  }
+};
+
 /*
  * CentrimoRSet
  * Construct a centrimo result set.
@@ -311,7 +321,7 @@ var CentrimoGraphMetrics = function(legend_metrics, top_edge, bottom_edge,
  * Takes a results set and a window weight array and produces a graph. 
  * The weights in the window_weights should be non-negative and sum to 1.
  */
-var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
+var CentrimoGraph = function(rset, window_weights, fine_text, start, end, mirror) {
   "use strict";
   var trim_left, trim_right, i, j, k, result, x, y, xpos, ypos, positions;
   var y_neg, ypos_neg, line_thickness;
@@ -319,6 +329,15 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
   line_thickness = (window_weights.length < 10 ? 1 : 3);
   if (typeof fine_text !== "string") {
     fine_text = "";
+  }
+  if (typeof mirror !== "boolean") mirror = false;
+  this.mirror = mirror;
+  if (mirror) {
+    if (typeof start === "number") {
+      start = Math.max(0, start);
+    } else {
+      start = 0;
+    }
   }
   this.fine_text = fine_text;
   this.lines = [];
@@ -341,7 +360,7 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
       // avoid division by zero when no sites are found
       if (result.total_sites > 0) {
         for (k = 0; k < window_weights.length; k++) {
-          ypos += window_weights[k] * result.site_counts[j + k];
+          ypos += window_weights[k] * result.get_site_count(j + k, mirror, 0);
         }
         ypos /= result.total_sites;
       }
@@ -352,7 +371,7 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
         ypos_neg = 0;
         if (result.neg_total_sites > 0) {
           for (k = 0; k < window_weights.length; k++) {
-            ypos_neg += window_weights[k] * result.neg_site_counts[j + k];
+            ypos_neg += window_weights[k] * result.get_site_count(j + k, mirror, 1);
           }
           ypos_neg /= result.neg_total_sites;
         }
@@ -589,7 +608,9 @@ CentrimoGraph.prototype.draw_x_axis_label = function(ctx, w, h) {
   ctx.font = "14pt Helvetica";
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
-  ctx.fillText("Position of Best Site in Sequence", w/2, h);
+  ctx.fillText((this.mirror ? 
+        "Distance of Best Site from Sequence Center" : 
+        "Position of Best Site in Sequence"), w/2, h);
   ctx.restore();
 };
 

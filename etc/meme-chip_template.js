@@ -40,96 +40,6 @@ function pre_load_setup() {
 }
 
 /*
- * $
- *
- * Shorthand function for getElementById
- */
-function $(el) {
-  return document.getElementById(el);
-}
-
-/*
- * coords
- *
- * Calculates the x and y offset of an element.
- * From http://www.quirksmode.org/js/findpos.html
- */
-function coords(elem) {
-  var myX = myY = 0;
-  if (elem.offsetParent) {
-    do {
-      myX += elem.offsetLeft;
-      myY += elem.offsetTop;
-    } while (elem = elem.offsetParent);
-  }
-  return [myX, myY];
-}
-
-/*
- * help_popup
- *
- * Moves around help pop-ups so they appear
- * below an activator.
- */
-function help_popup(activator, popup_id) {
-  if (help_popup.popup === undefined) {
-    help_popup.popup = null;
-  }
-  if (help_popup.activator === undefined) {
-    help_popup.activator = null;
-  }
-
-  if (typeof(activator) == 'undefined') { // no activator so hide
-    help_popup.popup.style.display = 'none';
-    help_popup.popup = null;
-    return;
-  }
-  var pop = $(popup_id);
-  if (pop == help_popup.popup) {
-    if (activator == help_popup.activator) {
-      //hide popup (as we've already shown it for the current help button)
-      help_popup.popup.style.display = 'none';
-      help_popup.popup = null;
-      return; // toggling complete!
-    }
-  } else if (help_popup.popup != null) {
-    //activating different popup so hide current one
-    help_popup.popup.style.display = 'none';
-  }
-  help_popup.popup = pop;
-  help_popup.activator = activator;
-
-  //must make the popup visible to measure it or it has zero width
-  pop.style.display = 'block';
-  var xy = coords(activator);
-  var padding = 10;
-  var edge_padding = 15;
-  var scroll_padding = 15;
-
-  var pop_left = (xy[0] + (activator.offsetWidth / 2)  - (pop.offsetWidth / 2));
-  var pop_top = (xy[1] + activator.offsetHeight + padding);
-
-  // ensure the box is not past the top or left of the page
-  if (pop_left < 0) pop_left = edge_padding;
-  if (pop_top < 0) pop_top = edge_padding;
-  // ensure the box does not cause horizontal scroll bars
-  var page_width = null;
-  if (window.innerWidth) {
-    page_width = window.innerWidth;
-  } else if (document.body) {
-    page_width = document.body.clientWidth;
-  }
-  if (page_width) {
-    if (pop_left + pop.offsetWidth > page_width) {
-      pop_left = page_width - pop.offsetWidth - edge_padding - scroll_padding; //account for scrollbars
-    }
-  }
-
-  pop.style.left = pop_left + "px";
-  pop.style.top = pop_top + "px";
-}
-
-/*
  * page_loaded
  *
  * Called when the page has loaded for the first time.
@@ -153,35 +63,12 @@ function page_shown(e) {
  * Called when a page has been resized
  */
 function page_resize() {
-  update_scrollpad();
+  update_scroll_pad();
 }
 
 function post_load_setup() {
-  update_scrollpad();
+  update_scroll_pad();
   delayed_process_draw_tasks();
-}
-
-function make_tar_link(container) {
-  "use strict";
-  var tar_file, p, link;
-  // This URL is replaced by the webservice after a tar has been created
-  // it is a string 50 characters long so it can be rewritten in-place
-  tar_file = "TAR_FILE                                          "; 
-  tar_file = tar_file.replace(/\s+$/,"");
-  container.innerHTML = "";
-  if (tar_file.substr(0, 4) != "TAR_" || tar_file.substr(4) != "FILE") {
-    p = document.createElement("p");
-    p.className = "tar";
-    p.appendChild(document.createTextNode(
-    "The full MEME-ChIP analysis can be downloaded as a gzipped tar file from "
-    ));
-    link = document.createElement("a");
-    link.href = tar_file;
-    link.appendChild(document.createTextNode("here"));
-    p.appendChild(link);
-    p.appendChild(document.createTextNode("."));
-    container.appendChild(p);
-  }
 }
 
 function make_description(container, description) {
@@ -260,6 +147,7 @@ function make_clustered_motifs(container) {
     add_text_header_cell(rhead, "E-value", "pop_ev");
     add_text_header_cell(rhead, "Known or Similar Motifs", "pop_tomtom", "col_known_motifs");
     add_text_header_cell(rhead, "Distribution", "pop_centrimo", "col_distribution");
+    add_text_header_cell(rhead, "SpaMo & FIMO", "pop_other_prog", "col_other_prog");
 
     // insert motifs in the table
     var centrimo_list = [];
@@ -301,17 +189,20 @@ function make_clustered_motifs(container) {
 }
 
 function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, more) {
+  "use strict";
+  var i, row, motif, pspm, cell, unaligned, aligned, link, links, matches, match, name;
+  var other_prog_list, other_prog;
   // create the row
-  var row = tbody.insertRow(tbody.rows.length);
+  row = tbody.insertRow(tbody.rows.length);
   if (more) row.className = "more_logo";
   // get the motif information
-  var motif = motifs[align["motif"]];
-  var pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, 
+  motif = motifs[align["motif"]];
+  pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, 
       motif["sites"], motif["evalue"]);
   // Motif Logos
-  var cell = document.createElement("td");
+  cell = document.createElement("td");
   if (!more) {// make unaligned logos
-    var unaligned = document.createElement("span");
+    unaligned = document.createElement("span");
     unaligned.className = "unaligned";
     unaligned.appendChild(make_logo(alphabet, pspm, false, 
           0, "normal_logo"));
@@ -319,7 +210,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
         0, "flipped_logo"));
     cell.appendChild(unaligned);
   }
-  var aligned = document.createElement("span");
+  aligned = document.createElement("span");
   aligned.className = "aligned";
   aligned.appendChild(make_logo(alphabet, pspm, align["rc"], 
         align["offset"], "normal_logo"));
@@ -328,8 +219,8 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   cell.appendChild(aligned);
   row.appendChild(cell);
   // Motif Source
-  var link = document.createElement("a");
-  var links = link;
+  link = document.createElement("a");
+  links = link;
   if (motif["prog"] == "meme") {
     link.appendChild(document.createTextNode("MEME"));
     link.title = "Click to view the MEME output";
@@ -367,12 +258,12 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   cell = document.createElement("td");
   cell.className = "col_known_motifs";
   if (motif["db"] < 0) { // meme or dreme motif
-    var matches = motif["tomtom_matches"];
-    for (var i = 0; i < matches.length && i < 3; i++) {
-      var match = matches[i];
-      var name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
+    matches = motif["tomtom_matches"];
+    for (i = 0; i < matches.length && i < 3; i++) {
+      match = matches[i];
+      name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
       if (i != 0) cell.appendChild(document.createElement("br"));
-      var link = document.createElement("a");
+      link = document.createElement("a");
       link.title = "Click to view the Tomtom alignment for this motif.";
       link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
         encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
@@ -381,16 +272,36 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       cell.appendChild(link);
     }
   } else if (typeof motif["url"] === "string") { // database motif
-    var link = document.createElement("a");
+    link = document.createElement("a");
     link.href = motif["url"];
     link.title = "Click to view motif website.";
-    var name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
+    name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
     link.appendChild(document.createTextNode(name));
     cell.appendChild(link);
   }
   row.appendChild(cell);
   // CentriMo Summary
   add_cell(row, make_distribution(seq_len, motif), "col_distribution");
+  // Other program links
+  other_prog_list = document.createElement("ul");
+  if (motif["spamo_html"]) {
+    link = document.createElement("a");
+    link.appendChild(document.createTextNode("Motif Spacing Analysis"));
+    link.href = motif["spamo_html"];
+    other_prog = document.createElement("li");
+    other_prog.appendChild(link);
+    other_prog_list.appendChild(other_prog);
+  }
+  if (motif["fimo_gff"]) {
+    link = document.createElement("a");
+    link.appendChild(document.createTextNode("Motif Sites in GFF"));
+    link.href = motif["fimo_gff"];
+    other_prog = document.createElement("li");
+    other_prog.appendChild(link);
+    other_prog_list.appendChild(other_prog);
+  }
+
+  add_cell(row, other_prog_list, "col_other_prog");
 }
 
 function make_program_listing(container) {
@@ -636,6 +547,20 @@ function flip_logos() {
   toggle_class(this.flip_target, "flipped_logos");
 }
 
+function show_all(show) {
+  "use strict";
+  var buttonList, i, button, target, cbtn;
+  // find all expansion buttons
+  buttonList = document.querySelectorAll("span.more_action");
+  for (i = 0; i < buttonList.length; i++) {
+    button = buttonList[i];
+    target = button.expand_target;
+    toggle_class(target, "more_logos", show);
+    cbtn = target.compact_btn;
+    if (cbtn) cbtn.style.top = "20px";
+  }
+}
+
 function make_expand(target, nmotifs, grow_box, grow_table) {
   var control = document.createElement('span');
   control.className = "action";
@@ -841,92 +766,6 @@ function logos_end_transition(e) {
   }
 }
 
-function toggle_help() {
-  help_popup(this, this.topic);
-}
-
-function help_button(topic) {
-  var btn = document.createElement("div");
-  btn.className = "help";
-  btn.topic = topic;
-  btn.onclick = toggle_help;
-  return btn;
-}
-
-/*
- * add_cell
- *
- * Add a cell to the table row.
- */
-function add_cell(row, node, cls) {
-  var cell = row.insertCell(row.cells.length);
-  if (node) cell.appendChild(node);
-  if (cls) cell.className = cls;
-}
-
-/*
- * add_cell
- *
- * Add a header cell to the table row.
- */
-function add_header_cell(row, node, help_topic, cls) {
-  var th = document.createElement("th");
-  row.appendChild(th);
-  if (node) th.appendChild(node);
-  if (help_topic) th.appendChild(help_button(help_topic));
-  if (cls) th.className = cls;
-}
-
-/*
- * add_text_cell
- *
- * Add a text cell to the table row.
- */
-function add_text_cell(row, text, cls) {
-  var node = null;
-  if (typeof(text) != 'undefined') node = document.createTextNode(text);
-  add_cell(row, node, cls);
-}
-
-/*
- * add_text_header_cell
- *
- * Add a text header cell to the table row.
- */
-function add_text_header_cell(row, text, help_topic, cls) {
-  var node = null;
-  if (typeof(text) != 'undefined') {
-    var nbsp = (help_topic ? "\u00A0" : "");
-    node = document.createTextNode(text + nbsp);
-  }
-  add_header_cell(row, node, help_topic, cls);
-}
-
-/*
- * toggle_class
- *
- * Adds or removes a class from the node. If the parameter 'enabled' is not 
- * passed then the existence of the class will be toggled, otherwise it will be
- * included if enabled is true.
- */
-function toggle_class(node, cls, enabled) {
-  var classes = node.className;
-  var list = classes.replace(/^\s+/, '').replace(/\s+$/, '').split(/\s+/);
-  var found = false;
-  for (var i = 0; i < list.length; i++) {
-    if (list[i] == cls) {
-      list.splice(i, 1);
-      i--;
-      found = true;
-    }
-  }
-  if (enabled === undefined) {
-    if (!found) list.push(cls);
-  } else {
-    if (enabled) list.push(cls);
-  }
-  node.className = list.join(" ");
-}
 
 /*
  * sync_table_columns
@@ -961,14 +800,3 @@ function sync_table_columns(tables) {
   }
 }
 
-/*
- * update_scrollpad
- *
- * Creates padding at the bottom of the page to allow
- * scrolling of anything into view.
- */
-function update_scrollpad() {
-  var elem = (document.compatMode === "CSS1Compat") ? 
-      document.documentElement : document.body;
-  document.getElementById("scrollpad").style.height = Math.abs(elem.clientHeight - 100) + "px";
-}

@@ -15,6 +15,7 @@
 /* 7-12-99 tlb; add DELOG and INT_DELOG */
 /* 7-09-99 tlb; fix documentation for exp10_logx; added LOGZERO check to LOG_SUM
 */
+#include <stdbool.h>
 #include <unistd.h>
 
 #ifndef macros_h
@@ -288,9 +289,9 @@ DEXTERN(char *, __crash_x__, NULL);
 }
 
 /* Useful data types and constants */
-typedef int BOOLEAN;
-#define FALSE 0
-#define TRUE 1
+typedef bool BOOLEAN;
+#define FALSE false
+#define TRUE true
 
 /* macros to create and destroy an r x c array;
    avoids problems with multiply subscripted C array elements
@@ -347,58 +348,73 @@ typedef int BOOLEAN;
 
 /*
   Getline(stream, string, len)
-  Read a newline or EOF-terminated line from stream.
+  Read a newline (\n, \r, \r\n, \n\r) or EOF-terminated line from stream.
+  The newline is removed.
   string is a pointer to the line or NULL if at EOF when called.
-  len is the length of the returned string including newline if present.
+  len is the length of the returned string.
   The string is freed if it initially is non-NULL.
 */
 #define GLBUFSIZ 1000
-#define Getline(stream, string, len) \
-{									\
-  int c; 								\
-  if (string) free(string); 						\
-  string = NULL; 							\
-  for (len=0; (c=getc(stream)) != EOF; len++) {				\
-    if (len % GLBUFSIZ == 0) Resize(string, len+GLBUFSIZ+1, char); 	\
-    string[len] = c;							\
-    if (c == '\n') break;						\
-  }									\
-  if (string) {string[len] = '\0'; Resize(string,len+1,char);}		\
-}									\
+#define Getline(stream, string, len)                                    \
+{                                                                       \
+  int c1, c2;                                                           \
+  if (string) free(string);                                             \
+  string = NULL;                                                        \
+  if (isatty(fileno(stream))) { /* interactive so only handle \n */     \
+    for (len=0; (c1=getc(stream)) != EOF; len++) {                      \
+      if (len % GLBUFSIZ == 0) Resize(string, len+GLBUFSIZ+1, char);    \
+      string[len] = c1;                                                 \
+      if (c1 == '\n') break;                                            \
+    }                                                                   \
+  } else {                                                              \
+    for (len=0; (c1=getc(stream)) != EOF; len++) {                      \
+      if (len % GLBUFSIZ == 0) Resize(string, len+GLBUFSIZ+1, char);    \
+      string[len] = c1;                                                 \
+      if (c1 == '\n' || c1 == '\r') {                                   \
+        c2 = getc(stream); /* this would be a bad idea in interactive */\
+        if (c2 == c1 || (c2 != '\n' && c2 != '\r' && c2 != EOF)) {      \
+          ungetc(c2, stream);                                           \
+        }                                                               \
+        break;                                                          \
+      }                                                                 \
+    }                                                                   \
+  }                                                                     \
+  if (string) {string[len] = '\0'; Resize(string,len+1,char);}          \
+}                                                                       \
 
 /*
   Split(string, array, len)
   Split a null-terminated string on whitespace.
+  Any leading or trailing whitespace is removed.
   Place results into a array of strings.
   len is the length of the array.
   The array is freed if it initially is non-NULL.
   Don't change the values in array or it may cause crashes!
 */
 #define SPBUFSIZ 100
-#define Split(string, array, len) \
-{									\
-  int i, i1, i2;			/* position in string */	\
-  for (i=0; array && array[i]; i++) {					\
-    free(array[i]); 							\
-  }									\
-  if (array) free(array);						\
-  array=NULL; 								\
-  for (len=0, array=NULL, i1=0, i2=0; ; len++, i1=i2) {			\
-    while (string[i1]==' ' || string[i1]=='\t' || string[i1]=='\n') i1++;\
-    if (string[i1]=='\0') break;					\
-    i2 = i1;								\
-    while (string[i2]!=' ' && string[i2]!='\t' && string[i2]!='\n' && 	\
-      string[i2]!='\0') i2++;						\
-    if (len % SPBUFSIZ == 0) Resize(array, len+SPBUFSIZ, char *); 	\
-    array[len] = NULL; Resize(array[len], i2-i1+1, char);		\
-    for (i=0; i1<i2; i++, i1++) array[len][i] = string[i1];		\
-    array[len][i] = '\0';						\
-  }									\
-  if (array) {								\
-    Resize(array, len+1, char *);					\
-    array[len] = NULL;							\
-  }									\
-}									\
+#define Split(string, array, len)                                       \
+{                                                                       \
+  int i, i1, i2;                        /* position in string */        \
+  for (i=0; array && array[i]; i++) {                                   \
+    free(array[i]);                                                     \
+  }                                                                     \
+  if (array) free(array);                                               \
+  array=NULL;                                                           \
+  for (len=0, array=NULL, i1=0, i2=0; ; len++, i1=i2) {                 \
+    while (isspace(string[i1])) i1++;                                   \
+    if (string[i1]=='\0') break;                                        \
+    i2 = i1;                                                            \
+    while (!isspace(string[i2]) && string[i2]!='\0') i2++;              \
+    if (len % SPBUFSIZ == 0) Resize(array, len+SPBUFSIZ, char *);       \
+    array[len] = NULL; Resize(array[len], i2-i1+1, char);               \
+    for (i=0; i1<i2; i++, i1++) array[len][i] = string[i1];             \
+    array[len][i] = '\0';                                               \
+  }                                                                     \
+  if (array) {                                                          \
+    Resize(array, len+1, char *);                                       \
+    array[len] = NULL;                                                  \
+  }                                                                     \
+}                                                                       \
 
 /*
   Die(string)

@@ -1,10 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <head>
     <meta charset="utf-8">
-    <title>Tomtom - motif comparison tool</title>
-    <link href="./meme-suite-docs.css" rel="styleSheet" type="text/css">
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+    <title>Tomtom - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -90,7 +93,7 @@
       match. The <i>q</i>-value is the estimated false discovery rate if the
       occurrence is accepted as significant. See Storey JD, Tibshirani R,
       "Statistical significance for genome-wide studies". 
-      <i>Proc. Natl Acad. Sci. USA (2003) 100:9440–9445</i></p>
+      <i>Proc. Natl Acad. Sci. USA (2003) 100:9440&ndash;9445</i></p>
     </div>
 
       <h3>Options</h3>
@@ -144,23 +147,10 @@
           <tr>
             <th colspan="4">Output</th>
           </tr>
-          <tr>
-            <td class="popt">-o</td><td><span class="pdat">name</span></td>
-            <td>Create a folder called <span class="pdat">name</span> and write
-            output files in it. If the output folder already exists then the
-            program will exit without writing anything. This option is not
-            compatible with -oc as only one output folder is allowed.</td>
-            <td>The program behaves as if <code>-oc tomtom_out</code> had been
-            specified.</td>
-          </tr>
-          <tr>
-            <td class="popt">-oc</td><td><span class="pdat">name</span></td>
-            <td>Create a folder called <span class="pdat">name</span> but if it
-            already exists allow overwriting the contents. This option is not
-            compatible with -o as only one output folder is allowed.</td>
-            <td>The program behaves as if <code>-oc tomtom_out</code> had been
-            specified.</td>
-          </tr>
+          <script>
+            wropt("all-o", {"dir": "tomtom_out"});
+            wropt("all-oc", {"dir": "tomtom_out"});
+          </script>
           <tr>
             <td class="popt">-png</td><td>&nbsp;</td>
             <td>Output motif logo alignment images in portable network graphics
@@ -180,7 +170,7 @@
             file to standard output. The output begins with a header, indicated
             by leading "#" characters. This is followed by a single title line,
             and then the actual values. The columns are
-            <table>
+            <table class="light">
               <thead>
                 <tr><th>Column</th><th>Contents</th></tr>
               </thead>
@@ -237,9 +227,9 @@
           </tr>
           <tr>
             <td class="popt">-dist</td>
-            <td>allr|ed|kullback|pearson|sandelin</td>
+            <td>allr|&#8203;ed|&#8203;kullback|&#8203;pearson|&#8203;sandelin</td>
             <td>
-              <table>
+              <table class="dark">
                 <thead>
                   <tr>
                     <th>Code</th><th>Name</th>
@@ -293,13 +283,7 @@
           <tr>
             <th colspan="4">Miscellaneous</th>
           </tr>
-          <tr>
-            <td class="popt">-verbosity</td><td>1|2|3|4|5</td>
-            <td>This option changes the level of detail of messages printed. 
-            At level 1 only critical errors are reported whereas at level 5
-            everything is printed.</td>
-            <td>The default is 2.</td>
-          </tr>
+          <script>wropt("all-verbosity");</script>
         </tbody>
       </table>
     </div>
@@ -311,3 +295,4 @@
     </p>
   </body>
 </html>
+

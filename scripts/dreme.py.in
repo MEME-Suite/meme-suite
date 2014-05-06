@@ -493,7 +493,7 @@ def print_words(word_pvalues):
 
 
 def apply_fisher_test(pos_sequence_counts, neg_sequence_counts, P, N):
-    """ Apply Fisher test to each word in the positive set
+    """ Apply Fisher's exact test to each word in the positive set
     to test if the number of sequences containing it is
     enriched relative to the negative set.
     Assumes the first two arguments are the outputs of
@@ -540,7 +540,7 @@ def getLogPvalue(p, P, n, N):
     # check that p-value is less than 0.5
     # if p/float(P) > n/float(N):
     if (p * N > n * P):
-        # apply Fisher Exact test (hypergeometric p-value)
+        # apply Fisher's Exact test (hypergeometric p-value)
         log_pvalue = log_getFETprob(N-n, n, P-p, p)[4];
     else:
         log_pvalue = 0          # pvalue = 1
@@ -1272,12 +1272,12 @@ def re_find_cores(pos_seqs, neg_seqs, ngen, minw, maxw, log_add_pthresh, given_o
     neg_seq_counts = count_seqs_with_words(neg_seqs, minw, maxw, given_only)
 
     #
-    # Compute the p-value of the Fisher Exact Test to each word
+    # Compute the p-value of Fisher's Exact Test to each word
     # in the positive set, testing if the word is enriched.
     #
     nwords = len(pos_seq_counts)
     if _verbosity >= NORMAL_VERBOSE:
-        print "Applying Fisher Exact Test to {0:d} words...".format(nwords)
+        print "Applying Fisher's Exact Test to {0:d} words...".format(nwords)
     word_pvalues = apply_fisher_test(pos_seq_counts, neg_seq_counts, 
             len(pos_seqs), len(neg_seqs))
 

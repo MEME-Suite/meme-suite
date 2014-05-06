@@ -20,11 +20,13 @@ create_examples [options] [list of examples to generate]
   If no examples are listed then all will be generated and a tar file will be created.
 
   Possible examples to generate are:
+    ame
     centrimo
     dreme
     fimo
     glam2
     glam2scan
+    gomo
     mast
     mcast
     meme
@@ -35,15 +37,18 @@ create_examples [options] [list of examples to generate]
   Options:
     -not              generate examples not in the list
     -tar              generates examples.tgz for uploading
+    -debug            skip various cleanup related functions to help with debugging
     -help             displays this help message.
 =cut
 
 my @example_dirs = (
+  'ame_example_output_files',
   'centrimo_example_output_files',
   'dreme_example_output_files',
   'fimo_example_output_files',
   'glam2_example_output_files',
   'glam2scan_example_output_files',
+  'gomo_example_output_files',
   'mast_example_output_files',
   'mcast_example_output_files',
   'meme_example_output_files',
@@ -53,10 +58,11 @@ my @example_dirs = (
 );
 my $negate_list = 0; #FALSE
 my $tar = 0; #FALSE
+my $debug = 0; #FALSE
 my $help = 0; #FALSE
 my %listed_examples = ();
 
-GetOptions("not" => \$negate_list, "tar" => \$tar, "help|?" => \$help) or pod2usage(2);
+GetOptions("not" => \$negate_list, "tar" => \$tar, "debug" => \$debug, "help|?" => \$help) or pod2usage(2);
 pod2usage(1) if $help;
 if (@ARGV) {
   for (my $i = 0; $i < scalar(@ARGV); $i++) {
@@ -76,6 +82,18 @@ exit(0);
 sub create_examples {
   my ($negate_list, $listed_examples) = @_;
   my $data = "http://research.imb.uq.edu.au/~j.johnson/example_datasets/";
+  # ame
+  if ($negate_list xor $listed_examples->{"ame"}) {
+    print "Creating AME example\n";
+    create_example(
+      ["ame", "-oc", "ame_example_output_files", "-control", "lex0.s",
+        "-bgformat", "0", "-scoring", "avg", "-method", "ranksum", "crp0.s", "dpinteract.meme"],
+      "ame_example_output_files",
+      [{method => "wget", url => $data."crp0.s"},
+        {method => "wget", url => $data."lex0.s"},
+        {method => "wget", url => $data."dpinteract.meme"}],
+      [\&test_html, "ame.html", \&test_exists, "ame.txt"]);
+  }
   # centrimo
   if ($negate_list xor $listed_examples->{"centrimo"}) {
     print "Creating CentriMo example\n";
@@ -101,9 +119,12 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"fimo"}) {
     print "Creating FIMO example\n";
     create_example(
-      ["fimo", "--oc", "fimo_example_output_files", "crp0.meme.html", "crp0.fasta"],
+      ["fimo", "--oc", "fimo_example_output_files", "--parse-genomic-coord",
+        "some_vertebrates.meme", "mm9_tss_500bp_sampled_1000.fa"
+      ],
       "fimo_example_output_files",
-      ["../../tests/common/crp0.meme.html", "../../tests/common/crp0.fasta"],
+      [{method => "wget", url => $data."mm9_tss_500bp_sampled_1000.fa"},
+        {method => "wget", url => $data."some_vertebrates.meme"}],
       [\&test_html, "fimo.html", \&test_exists, "fimo.txt",
         \&test_exists, "fimo.gff", \&test_exists, "fimo.xml",
         \&test_exists, "fimo-to-html.xsl", \&test_exists, "cisml.xml",
@@ -125,6 +146,28 @@ sub create_examples {
       "glam2scan_example_output_files",
       [{method => "wget", url => $data."At.glam2"}, "At.fa"],
       [\&test_html, "glam2scan.html", \&test_exists, "glam2scan.txt"]);
+  }
+  # gomo
+  if ($negate_list xor $listed_examples->{"gomo"}) {
+    print "Creating GOMo example\n";
+    create_example(
+      [\&gomo_runner, 
+      "dpinteract.meme", # motifs for AMA & meme2images
+      "bacteria_escherichia_coli_k12_1000_199.na", # sequences for AMA
+      "bacteria_escherichia_coli_k12_1000_199.na.bfile", # background for AMA
+      "bacteria_escherichia_coli_k12_1000_199.na.csv", # gene map for GOMo
+      "go.dag", # GO DAG for GOMo
+      "crp", "nagC", "narP" # motif IDs for AMA
+      ],
+      "gomo_example_output_files", 
+      [
+        {method => "wget", url => $data."dpinteract.meme"},
+        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na"},
+        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.bfile"},
+        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.csv"},
+        {method => "wget", url => $data."go.dag"}
+      ],
+      [\&test_html, "gomo.html", \&test_exists, "gomo.xml"]);
   }
   # mast
   if ($negate_list xor $listed_examples->{"mast"}) {
@@ -157,7 +200,7 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"meme-chip"}) {
     print "Creating MEME-ChIP example\n";
     create_example(
-      ["meme-chip", "-oc", "memechip_example_output_files",
+      ["meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
         "-db", "JASPAR_CORE_2009.meme", "sample-dna-Klf1.fa"],
       "memechip_example_output_files",
       [{method => "wget", url => $data."JASPAR_CORE_2009.meme"}, "sample-dna-Klf1.fa"],
@@ -206,7 +249,7 @@ sub create_example {
       die("Input method undefined!\n") unless defined $input->{method};
       if ($input->{method} eq "wget") {
         my $wget_status = system("wget", "-nv", "-P", $work_area, $input->{url});
-        die("Wget failed!") if ($wget_status != 0);
+        die("wget failed!") if ($wget_status != 0);
       } else {
         die("Unknown input method!\n");
       }
@@ -253,8 +296,10 @@ sub create_example {
   move(catdir($work_area, $output_directory), catdir($example_area, $output_directory));
 
   cleanup:
-  print "Deleting work area\n";
-  remove_tree($work_area);
+  unless ($debug) {
+    print "Deleting work area\n";
+    remove_tree($work_area);
+  }
 }
 
 sub tar_examples {
@@ -282,6 +327,35 @@ sub glam2scan_runner {
   $status = system(join(" ", "glam2scan", @args)." > ".catfile($out, "glam2scan.txt"));
   return $status if $status;
   $status = system("glam2scan2html ".catfile($out, "glam2scan.txt")." > ".catfile($out, "glam2scan.html"));
+  return $status;
+}
+
+sub gomo_runner {
+  my ($out, $motifs, $sequences, $bfile, $map, $dag, @ids) = @_;
+  my @motif_ids = ();
+  foreach my $id (@ids) {
+    push(@motif_ids, '-motif', $id);
+  }
+  my $status;
+  my @args = ();
+  # run AMA
+  push(@args, 'ama', '-oc', '.', '-pvalues', @motif_ids, $motifs, $sequences, $bfile);
+  print join(" ", @args), "\n";
+  $status = system(@args);
+  return $status if $status;
+  if (!&test_exists('ama.xml')) {
+    warn("Test failed on ama.xml");
+    return 1;
+  }
+  # run meme2images
+  @args = ('meme2images', '-png', @motif_ids, $motifs, '.');
+  print join(" ", @args), "\n";
+  $status = system(@args);
+  return $status if $status;
+  # run GOMo
+  @args = ("gomo", '--oc', $out, '--dag', $dag, '--images', '.', $map, 'ama.xml');
+  print join(" ", @args), "\n";
+  $status = system(@args);
   return $status;
 }
 

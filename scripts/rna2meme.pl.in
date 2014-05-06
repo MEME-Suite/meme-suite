@@ -19,11 +19,11 @@ use Pod::Usage;
 
 =head1 NAME
 
-rna2meme - takes a fasta file with short RNA sequences and creates MEME motifs. 
+rna2meme - takes a FASTA file with short RNA sequences and creates MEME motifs. 
 
 =head1 SYNOPSIS
 
-rna2meme [options] <fasta>
+rna2meme [options] <filename or '-'>
 
  Options:
   -start <offset>               starting offset in rna sequence (inclusive);
@@ -86,7 +86,11 @@ pod2usage("Only one FASTA file may be specified.") if @ARGV;
 my %bg = &read_background_file(1, $bg_file); #should this be ACGU ?
 
 my $fasta_fp;
-sysopen($fasta_fp, $fasta_file, O_RDONLY);
+if ($fasta_file eq "-") {
+  $fasta_fp = *STDIN;
+} else { 
+  sysopen($fasta_fp, $fasta_file, O_RDONLY);
+}
 
 my $line;
 my $id = '';
@@ -104,7 +108,7 @@ while ($line = <$fasta_fp>) {
 }
 process_seq() if $id;
 
-close($fasta_fp);
+close($fasta_fp) unless ($fasta_file eq "-");
 
 # process the RNA sequence
 sub process_seq {

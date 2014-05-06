@@ -43,6 +43,7 @@
 
   <xsl:template name="html-head">
     <head>
+      <meta charset="UTF-8"/>
       <title>DREME</title>
       <xsl:call-template name="html-css"/>
       <xsl:call-template name="html-js"/>
@@ -283,9 +284,9 @@
     <div class="pop_content" id="pop_motifs_evalue">
       <p>The E-value is the enrichment p-value times the number of candidate 
         motifs tested.</p>
-      <p>The enrichment p-value is calculated using the Fisher Exact Test for 
+      <p>The enrichment p-value is calculated using Fisher's Exact Test for 
         enrichment of the motif in the positive sequences.</p>
-      <p>Note that the counts used in the Fisher Exact Test are made after 
+      <p>Note that the counts used in Fisher's Exact Test are made after 
         erasing sites that match previously found motifs.</p>
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
@@ -341,9 +342,9 @@
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_pvalue">
-      <p>The p-value of the Fisher Exact Test for enrichment of the motif in 
+      <p>The p-value of Fisher's Exact Test for enrichment of the motif in 
         the positive sequences.</p>
-      <p>Note that the counts used in the Fisher Exact Test are made after 
+      <p>Note that the counts used in Fisher's Exact Test are made after 
         erasing sites that match previously found motifs.</p>
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
@@ -377,9 +378,9 @@
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_match_pval">
-      <p>The p-value of the Fisher Exact Test for enrichment of the word in 
+      <p>The p-value of Fisher's Exact Test for enrichment of the word in 
         the positive sequences.</p>
-      <p>Note that the counts used in the Fisher Exact Test are made after 
+      <p>Note that the counts used in Fisher's Exact Test are made after 
         erasing sites that match previously found motifs.</p>
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
@@ -584,8 +585,11 @@
   <xsl:template name="top">
     <a name="top"/>
     <div class="pad1">
-      <h1><img src="{$site_url}/doc/images/dreme_logo.png" 
-          alt="Discriminative Regular Expression Motif Elicitation (DREME)" /></h1>
+      <div class="prog_logo big">
+        <img src="{$site_url}/doc/images/dreme_icon.png" alt="DREME Logo"/>
+        <h1>DREME</h1>
+        <h2>Discriminative Regular Expression Motif Elicitation</h2>
+      </div>
       <p class="spaced">
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
@@ -638,85 +642,92 @@
       <xsl:with-param name="prev" select="$desc"/>
     </xsl:call-template>
     <div class="box">
-      <p> 
-        <b>Click on the &more;</b> under the <b>More</b> column to show more 
-        information about the motif.<br/>
-        <b>Click on the &upload;</b> under the <b>Submit</b> column to send the 
-        motif to another MEME suite program. Eg. Tomtom<br/>
-        <b>Click on the &download;</b> under the <b>Download</b> column to get 
-        the position weight matrix of a motif or to download the logo image with
-        your chosen options.
-      </p>
-      <table id="dreme_motifs" class="dreme_motifs">
-        <thead>
-        <tr class="motif_head">
-          <td>&nbsp;</td>
-          <th>Motif <div class="help2" onclick="help(this,'pop_motifs_name')">?</div></th>
-          <th>Logo <div class="help2" onclick="help(this,'pop_motifs_logo')">?</div></th>
-          <th>RC Logo <div class="help2" onclick="help(this,'pop_motifs_rc_logo')">?</div></th>
-          <th>E-value <div class="help2" onclick="help(this,'pop_motifs_evalue')">?</div></th>
-          <th>Unerased E-value <div class="help2" onclick="help(this,'pop_motifs_uevalue')">?</div></th>
-          <th>More <div class="help2" onclick="help(this,'pop_more')">?</div></th>
-          <th>Submit <div class="help2" onclick="help(this,'pop_submit')">?</div></th>
-          <th>Download <div class="help2" onclick="help(this,'pop_download')">?</div></th>
-        </tr>
-        </thead>
-        <tbody>
-        <xsl:for-each select="/dreme/motifs/motif">
-          <xsl:variable name="rcseq">
-            <xsl:call-template name="util-rc">
-              <xsl:with-param name="input" select="@seq"/>
-            </xsl:call-template>
-          </xsl:variable>
-          <tr class="motif_row" id="motif_row_{position()}">
-            <td><xsl:value-of select="position()"/>.</td>
-            <td><xsl:value-of select="@seq"/></td>
-            <td><img src="{@id}nc_{@seq}.png" id="small_logo_{position()}" 
-                width="{@length*15}" height="50"
-                onerror="add_draw_task(this, 
-                    new FixLogoTask({position()}, false))" />
-            </td>
-            <td><img src="{@id}rc_{$rcseq}.png" id="small_rc_logo_{position()}" 
-                width="{@length*15}" height="50"
-                onerror="add_draw_task(this, 
-                    new FixLogoTask({position()}, true)); true" />
-            </td>
-            <td><xsl:value-of select="@evalue"/></td>
-            <td><xsl:value-of select="@unerased_evalue"/></td>
-            <td class="symaction">
-              <a href="javascript:expand({position()})">&more;</a></td>
-            <td class="symaction">
-              <a href="javascript:send_to_popup({position()})">&upload;</a>
-            </td>
-            <td class="symaction">
-              <a href="javascript:download_popup({position()})">&download;</a>
-            </td>
-          </tr>
-        </xsl:for-each>
-        </tbody>
-        <tfoot>
-          <tr class="rule">
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-          </tr>
-        </tfoot>
-      </table>
-      <div style="float:left">
-        <div onclick="send_to_popup(0);" class="actionbutton"
-          title="Submit all motifs to another program.">
-          <div style="float:left; margin-right:1em;">Submit All</div>
-          <div style="float:right">&upload;</div>
+      <xsl:choose>
+        <xsl:when test="count(/dreme/motifs/motif) = 0">
+          <p><b>No motifs were discovered!</b></p>
+        </xsl:when>
+        <xsl:otherwise>
+          <p> 
+            <b>Click on the &more;</b> under the <b>More</b> column to show more 
+            information about the motif.<br/>
+            <b>Click on the &upload;</b> under the <b>Submit</b> column to send the 
+            motif to another MEME suite program. Eg. Tomtom<br/>
+            <b>Click on the &download;</b> under the <b>Download</b> column to get 
+            the position weight matrix of a motif or to download the logo image with
+            your chosen options.
+          </p>
+          <table id="dreme_motifs" class="dreme_motifs">
+            <thead>
+            <tr class="motif_head">
+              <td>&nbsp;</td>
+              <th>Motif <div class="help" onclick="help(this,'pop_motifs_name')"></div></th>
+              <th>Logo <div class="help" onclick="help(this,'pop_motifs_logo')"></div></th>
+              <th>RC Logo <div class="help" onclick="help(this,'pop_motifs_rc_logo')"></div></th>
+              <th>E-value <div class="help" onclick="help(this,'pop_motifs_evalue')"></div></th>
+              <th>Unerased E-value <div class="help" onclick="help(this,'pop_motifs_uevalue')"></div></th>
+              <th>More <div class="help" onclick="help(this,'pop_more')"></div></th>
+              <th>Submit <div class="help" onclick="help(this,'pop_submit')"></div></th>
+              <th>Download <div class="help" onclick="help(this,'pop_download')"></div></th>
+            </tr>
+            </thead>
+            <tbody>
+            <xsl:for-each select="/dreme/motifs/motif">
+              <xsl:variable name="rcseq">
+                <xsl:call-template name="util-rc">
+                  <xsl:with-param name="input" select="@seq"/>
+                </xsl:call-template>
+              </xsl:variable>
+              <tr class="motif_row" id="motif_row_{position()}">
+                <td><xsl:value-of select="position()"/>.</td>
+                <td><xsl:value-of select="@seq"/></td>
+                <td><img src="{@id}nc_{@seq}.png" id="small_logo_{position()}" 
+                    width="{@length*15}" height="50"
+                    onerror="add_draw_task(this, 
+                        new FixLogoTask({position()}, false))" />
+                </td>
+                <td><img src="{@id}rc_{$rcseq}.png" id="small_rc_logo_{position()}" 
+                    width="{@length*15}" height="50"
+                    onerror="add_draw_task(this, 
+                        new FixLogoTask({position()}, true)); true" />
+                </td>
+                <td><xsl:value-of select="@evalue"/></td>
+                <td><xsl:value-of select="@unerased_evalue"/></td>
+                <td class="symaction">
+                  <a href="javascript:expand({position()})">&more;</a></td>
+                <td class="symaction">
+                  <a href="javascript:send_to_popup({position()})">&upload;</a>
+                </td>
+                <td class="symaction">
+                  <a href="javascript:download_popup({position()})">&download;</a>
+                </td>
+              </tr>
+            </xsl:for-each>
+            </tbody>
+            <tfoot>
+              <tr class="rule">
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+              </tr>
+            </tfoot>
+          </table>
+          <div style="float:left">
+            <div onclick="send_to_popup(0);" class="actionbutton"
+              title="Submit all motifs to another program.">
+              <div style="float:left; margin-right:1em;">Submit All</div>
+              <div style="float:right">&upload;</div>
+              <div style="clear:both;"></div>
+            </div>
+          </div>
           <div style="clear:both;"></div>
-        </div>
-      </div>
-      <div style="clear:both;"></div>
+        </xsl:otherwise>
+      </xsl:choose>
     </div>
   </xsl:template>
 
@@ -758,11 +769,11 @@
         <table class="details">
           <thead>
             <tr>
-              <th>Positives <div class="help2" onclick="help(this,'pop_motif_positives')">?</div></th>
-              <th>Negatives <div class="help2" onclick="help(this,'pop_motif_negatives')">?</div></th>
-              <th>P-value <div class="help2" onclick="help(this,'pop_motif_pvalue')">?</div></th>
-              <th>E-value <div class="help2" onclick="help(this,'pop_motif_evalue')">?</div></th>
-              <th>Unerased E-value <div class="help2" onclick="help(this,'pop_motif_uevalue')">?</div></th>
+              <th>Positives <div class="help" onclick="help(this,'pop_motif_positives')"></div></th>
+              <th>Negatives <div class="help" onclick="help(this,'pop_motif_negatives')"></div></th>
+              <th>P-value <div class="help" onclick="help(this,'pop_motif_pvalue')"></div></th>
+              <th>E-value <div class="help" onclick="help(this,'pop_motif_evalue')"></div></th>
+              <th>Unerased E-value <div class="help" onclick="help(this,'pop_motif_uevalue')"></div></th>
             </tr>
           </thead>
           <tbody>
@@ -791,31 +802,31 @@
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_strings)">
                   <span class="sort_dir"></span>Word</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_word')">?</div>
+                <div class="help" onclick="help(this,'pop_match_word')"></div>
               </th>
               <th>
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_counts)">
                   <span class="sort_dir"></span>Positives</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_pos')">?</div>
+                <div class="help" onclick="help(this,'pop_match_pos')"></div>
               </th>
               <th>
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_counts)">
                   <span class="sort_dir"></span>Negatives</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_neg')">?</div>
+                <div class="help" onclick="help(this,'pop_match_neg')"></div>
               </th>
               <th>
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_numbers)">
                   <span class="sort_dir"></span>P-value</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_pval')">?</div>
+                <div class="help" onclick="help(this,'pop_match_pval')"></div>
               </th>
               <th>
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_numbers)">
                   <span class="sort_dir">&asc;</span>E-value</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_eval')">?</div>
+                <div class="help" onclick="help(this,'pop_match_eval')"></div>
               </th>
             </tr>
           </thead>

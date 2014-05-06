@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.8.1 (Release date: Wed Feb 22 11:51:06 EST 2012)
+MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/james/dist/scripts/../tests/common/lipocalin.s
+DATAFILE= common/lipocalin.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/james/dist/scripts/../tests/common/lipocalin.s -text -mod oops -protein -nostatus -nmotifs 2 -minw 8 
+command: meme common/lipocalin.s -text -mod oops -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -70,7 +70,7 @@ W 0.017 Y 0.050
 
 
 ********************************************************************************
-MOTIF  1	width =   19   sites =   5   llr = 187   E-value = 8.9e-006
+MOTIF  1 MEME	width =  19  sites =   5  llr = 187  E-value = 8.9e-006
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 1 Description
@@ -211,13 +211,13 @@ letter-probability matrix: alength= 20 w= 19 nsites= 5 E= 8.9e-006
 
 
 
-Time  0.53 secs.
+Time  0.80 secs.
 
 ********************************************************************************
 
 
 ********************************************************************************
-MOTIF  2	width =   20   sites =   5   llr = 195   E-value = 1.3e-004
+MOTIF  2 MEME	width =  20  sites =   5  llr = 195  E-value = 1.3e-004
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 2 Description
@@ -360,7 +360,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 1.3e-004
 
 
 
-Time  0.92 secs.
+Time  1.42 secs.
 
 ********************************************************************************
 
@@ -393,6 +393,6 @@ MUP2_MOUSE                       3.21e-21  23_[1(4.32e-14)]_62_[2(5.47e-14)]_\
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-squirrel
+CPU: tbl-squirrel
 
 ********************************************************************************

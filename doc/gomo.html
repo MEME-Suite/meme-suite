@@ -2,15 +2,19 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>GOMO - a Gene Ontology association tool for motifs</title>
-    <link href="./meme-suite-docs.css" rel="stylesheet" type="text/css">
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+    <title>GOMO - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
       <h1>The MEME Suite</h1>
       <h2>Motif-based sequence analysis tools</h2>
     </div>
+
     <h2><img src="./images/gomo_logo.png" alt="GOMO logo" /></h2>
     <div class="usage">
       <h3>Usage:</h3>
@@ -59,6 +63,14 @@
         can take multiple scoring files where the true sequence identifiers have
         been mapped to their orthologs in the reference species for which the
         go-term database was supplied.</p>
+        <p>
+        Scoring files may easily be created using the <code>AMA</code> utility
+        that is part of the downloadable MEME Suite.  A typical command to
+        create a scoring file using <code>AMA</code> would be:
+        <pre>
+	ama -oc ama_out -pvalues &lt;motif_file&gt; &lt;fasta_sequence_file&gt; &lt;background_file&gt;
+        </pre>
+        </p>
       </div>
     </div>
       
@@ -90,6 +102,7 @@
       same happens when any of the genes in the CisML file lacks a score
       attribute and <span class="popt">--gs</span> was activated.</p>
     </div>
+
     <h3>Options:</h3> 
     <div class="indent">
       <table class="options">
@@ -102,21 +115,10 @@
           <tr>
             <th colspan="4">General Options</th>
           </tr>
-          <tr>
-            <td class="popt">--o</td><td><span class="pdat">name</span></td>
-            <td>Create a folder called <span class="pdat">name</span> and write
-            output files in it. This option is not compatible with -oc as only one
-            output folder is allowed.</td>
-            <td>The program behaves as if <code>-oc memechip_out</code> had been specified.</td>
-          </tr>
-          <tr>
-            <td class="popt">--oc</td><td><span class="pdat">name</span></td>
-            <td>Create a folder called <span class="pdat">name</span> but if it
-            already exists allow overwriting the contents. This option is not
-            compatible with -o as only one output folder is allowed.</td>
-            <td>The program behaves as if <code>-oc memechip_out</code> had been
-            specified.</td>
-          </tr>
+          <script>
+            wropt("all-o", {"ddash": true, "dir": "gomo_out"});
+            wropt("all-oc", {"ddash": true, "dir": "gomo_out"});
+          </script>
           <tr>
             <td class="popt">--dag</td><td><span class="pdat">go dag file</span></td>
             <td>Path to the optional <a href="godag-format.html"
@@ -142,7 +144,7 @@
             <td><span class="pdat">n</span></td>
             <td>Number of times to shuffle the sequence = score assignment and
             use the shuffled scores to generate empirical p-values.</td>
-            <td></td>
+            <td>Shuffle 10 times.</td>
           </tr>
           <tr>
             <td class="popt">--score_E_thresh</td>
@@ -180,13 +182,11 @@
             <td>Suppresses the progress information.</td>
             <td></td>
           </tr>
-          <tr>
-            <td class="popt">--verbosity</td><td>1|2|3|4|5</td>
-            <td>Set the verbosity of status reports to standard error.</td>
-            <td>The normal verbosity level of 2 is used.</td>
-          </tr>
+          <script>wropt("all-verbosity");</script>
         </tbody>
       </table>
     </div>
+
   </body>
 </html>
+

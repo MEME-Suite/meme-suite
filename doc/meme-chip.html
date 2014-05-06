@@ -2,15 +2,19 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>MEME ChIP - motif discovery in ChIP-seq datasets</title>
-    <link href="./meme-suite-docs.css" rel="stylesheet" type="text/css">
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+    <title>MEME-ChIP - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
       <h1>The MEME Suite</h1>
       <h2>Motif-based sequence analysis tools</h2>
     </div>
+
     <h2><img src="images/memechip_logo.png" alt="MEME-ChIP" title="MEME-ChIP"></h2>
     <div class="usage">
       <h3>Usage:</h3> 
@@ -37,15 +41,25 @@
 
     <h3>Input</h3>
     <div class="indent">
-      <p>A set of sequences in FASTA format. Ideally the sequences should be all
-      the same length, between 100 and 500 base-pairs long and centrally
-      enriched for motifs. The immediate regions around individual ChIP-seq 
-      "peaks" from a transcription factor (TF) ChIP-seq experiment are ideal.
-      The suggested 100 base-pair minimum size is based on the typical 
-      resolution of ChIP-seq peaks but it is useful to have more of the
-      surrounding sequence to give CentriMo the power to tell if a motif is
-      centrally enriched. We recommend that you "repeat mask" your
-      sequences, replacing repeat regions to the "N" character.</p>
+      <h4>Motif Database (optional but recommended)</h4>
+      <div class="indent">
+        <p>A database of DNA motifs in 
+        <a href="meme-format.html">MEME format</a>. This database will used by
+        Tomtom and CentriMo.</p>
+      </div>
+      <h4>Sequences</h4>
+      <div class="indent">
+        <p>A set of sequences in <a href="fasta-format.html">FASTA format</a>.
+        Ideally the sequences should be all
+        the same length, between 100 and 500 base-pairs long and centrally
+        enriched for motifs. The immediate regions around individual ChIP-seq 
+        "peaks" from a transcription factor (TF) ChIP-seq experiment are ideal.
+        The suggested 100 base-pair minimum size is based on the typical 
+        resolution of ChIP-seq peaks but it is useful to have more of the
+        surrounding sequence to give CentriMo the power to tell if a motif is
+        centrally enriched. We recommend that you "repeat mask" your
+        sequences, replacing repeat regions to the "N" character.</p>
+      </div>
     </div>
     <h3>Output</h3>
     <div class="indent">
@@ -66,21 +80,10 @@
           <tr>
             <th colspan="4">General Options</th>
           </tr>
-          <tr>
-            <td class="popt">-o</td><td><span class="pdat">name</span></td>
-            <td>Create a folder called <span class="pdat">name</span> and write
-            output files in it. This option is not compatible with -oc as only one
-            output folder is allowed.</td>
-            <td>The program behaves as if <code>-oc memechip_out</code> had been specified.</td>
-          </tr>
-          <tr>
-            <td class="popt">-oc</td><td><span class="pdat">name</span></td>
-            <td>Create a folder called <span class="pdat">name</span> but if it
-            already exists allow overwriting the contents. This option is not
-            compatible with -o as only one output folder is allowed.</td>
-            <td>The program behaves as if <code>-oc memechip_out</code> had been
-            specified.</td>
-          </tr>
+          <script>
+            wropt("all-o", {"dir": "memechip_out"});
+            wropt("all-oc", {"dir": "memechip_out"});
+          </script>
           <tr>
             <td class="popt">-index-name</td><td><span class="pdat">name</span></td>
             <td>Set the file name for the output summary to <span class="pdat"
@@ -218,8 +221,11 @@
           </tr>
           <tr>
             <td class="popt">-meme-p</td><td><span class="pdat">np</span></td>
-            <td>Use parallel version of meme with <span class="pdat">np</span> processors</td>
-            <td>&nbsp;</td>
+            <td>Use faster, parallel version of MEME with <span class="pdat">np</span> processors.
+		The parameter <span class="pdat">np</span> may be a number or it
+                may be a quoted string <b>starting</b> with a number and followed by arguments
+                to the particular MPI run command for your installation (e.g., <code>mpirun</code>).</td>
+            <td>Use a single processor.</td>
           </tr>
           <tr>
             <td class="popt">-meme-maxsize</td><td><span class="pdat">size</span></td>
@@ -292,3 +298,4 @@
     </div>
   </body>
 </html>
+

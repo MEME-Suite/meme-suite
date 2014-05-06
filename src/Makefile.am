@@ -19,13 +19,7 @@
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 
-if PARALLEL
-PARALLEL_DIR = parallel
-else
-PARALLEL_DIR =
-endif
-
-SUBDIRS = filters libxml2 libxslt libexslt wiggle . $(PARALLEL_DIR)
+SUBDIRS = filters libxml2 libxslt libexslt wiggle . parallel
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -33,6 +27,7 @@ dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@
 	echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
 	echo '#define BIN_DIR "$(bindir)" ' >> $@
+	echo '#define TEMP_DIR "$(MEME_TEMP)" ' >> $@
 
 projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
 	echo '#define REVISION "$(ARCHIVE_REVISION)"' > $@
@@ -80,8 +75,6 @@ PROGS = \
   mast \
   mast2txt \
   mcast \
-  meme.bin \
-  meme-xml-html \
   meme2images \
   motiph \
   pmp_bf \
@@ -132,7 +125,6 @@ libcommon_la_SOURCES = \
   eps2png.c \
   empirical-qvalue.c \
   evomodel.c \
-  evomodel_with_loss.c \
   fasta-io.c \
   fitevd.c \
   gendb.c \
@@ -141,6 +133,8 @@ libcommon_la_SOURCES = \
   heap.c \
   html-data.c \
   io.c \
+  json-checker.c \
+  json-reader.c \
   karlin.c \
   linked-list.c \
   log-hmm.c \
@@ -159,12 +153,14 @@ libcommon_la_SOURCES = \
   motif-in-common.c \
   motif-in-dreme-xml.c \
   motif-in-meme-html.c \
+  motif-in-meme-json.c \
   motif-in-meme-text.c \
   motif-in-meme-xml.c \
   motif.c \
   motif_regexp.c \
   motifs.c \
   motiph-scoring.c \
+  mtwist.h \
   object-list.c \
   order.c \
   data-block.c \
@@ -213,8 +209,7 @@ alphtype_SOURCES = alphtype.c
 ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
 ama_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 ama_SOURCES = \
-  ama.c \
-  ama_scan.c
+  ama.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ame_SOURCES = ame.c ramen_scan.c html-monolith.c json-writer.c fisher_exact.c
@@ -347,7 +342,8 @@ gomo_SOURCES = \
   gomo_highlight.c \
   merger.c \
   ranksum_test.c \
-  read_csv.c
+  read_csv.c \
+  mtwist.c
 
 gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
 gomo_highlight_LDADD = libcommon.la
@@ -367,56 +363,6 @@ mast2txt_SOURCES = \
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
 mcast_SOURCES = mcast.c
-
-meme_bin_CFLAGS = \
-	$(AM_CFLAGS) \
-	$(LIBXML2_CFLAGS) \
-	$(LIBXSLT_CFLAGS) \
-	$(LIBEXSLT_CFLAGS)
-
-meme_bin_LDADD = \
-	libcommon.la \
-	$(LIBXML2_LIBS) \
-	$(LIBXSLT_LIBS) \
-	$(LIBEXSLT_LIBS)
-
-meme_bin_SOURCES = \
-  banner.c \
-  branching_search.c \
-  calculate_p_y.c \
-  discretize.c \
-  display.c  \
-  dpalign.c  \
-  em.c  \
-  init.c  \
-  justlike.c \
-  likelihood.c \
-  llr.c \
-  logs.c \
-  meme.c \
-  meme-print-html.c \
-  meme_util.c \
-  message.c \
-  mp.c \
-  oops.c \
-  partition.c \
-  prior.c \
-  psp.c \
-  read_seq_file.c \
-  seed.c \
-  seed_diffs.c \
-  seq2theta.c \
-  sp_matrix.c \
-  starts.c \
-  subseq7.c \
-  tcm.c \
-  verbosity.c
-
-meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
-meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS) -lm
-meme_xml_html_SOURCES = \
-  meme-xml-html.c \
-  meme-print-html.c
 
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la
@@ -509,23 +455,6 @@ xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXS
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
 
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
-
 CLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
 DISTCLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
@@ -538,7 +467,6 @@ EXTRA_DIST = \
   alignment.h \
   alphabet.h \
   ame.h \
-  ama_scan.h \
   array.h \
   array-list.h \
   background.h \
@@ -546,7 +474,7 @@ EXTRA_DIST = \
   beadstring.h \
   beadstring-xml.h \
   binary-search.h \
-	binomial.h \
+  binomial.h \
   buffer.h \
   build-hmm.h \
   calculate_p_y.h \
@@ -566,7 +494,6 @@ EXTRA_DIST = \
   em.h \
   empirical-qvalue.h \
   evomodel.h \
-  evomodel_with_loss.h \
   fasta-io.h \
   fisher_exact.h \
   fcodon.h \
@@ -604,10 +531,12 @@ EXTRA_DIST = \
   heap.h \
   histogram.h \
   html-data.h \
-	html-monolith.h \
+  html-monolith.h \
   ic.h \
   io.h \
-	json-writer.h \
+  json-checker.h \
+  json-reader.h \
+  json-writer.h \
   karlin.h \
   linked-list.h \
   llr.h \
@@ -621,7 +550,6 @@ EXTRA_DIST = \
   mcast_match.h \
   meme-dtd.h \
   meme.h \
-  meme-print-html.h \
   meme-sax.h \
   merger.h \
   message.h \
@@ -638,6 +566,7 @@ EXTRA_DIST = \
   motif-in-dreme-xml.h \
   motif-in-flags.h \
   motif-in-meme-html.h \
+  motif-in-meme-json.h \
   motif-in-meme-text.h \
   motif-in-meme-xml.h \
   motif-spec.h \

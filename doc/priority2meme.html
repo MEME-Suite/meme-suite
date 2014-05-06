@@ -1,46 +1,69 @@
-<!--
-FILE: priority2meme.html
-AUTHOR: Timothy Bailey, Philip Machanick
-CREATE DATE: 08/07/2009
-PROJECT: MEME Suite
--->
-<head>
-<title>priority2meme</title>
-<link href="./meme-suite.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
-</head>
-<body>
-<div id="main">
-<script src="./meme-suite-logo.js" type="text/javascript">></script>
-<h1>priority2meme</h1>
-<p><b>Usage:</b> <code>priority2meme [options]
-&lt;matrix file&gt;</code></p>
-<p><b>Description:</b></p>
-<p>
-Convert a PRIORITY file into a MEME version 4 formatted file
-suitable for use with MAST and other MEME Suite programs.
-</p>
-<p><b>Input:</b></p>
-<p>A PRIORITY file describes a motif in terms of a position weight matrix.</p>
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>priority2meme</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
+  </head>
+  <body>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <h2>priority2meme</h2>
+    
+    <div class="usage">
+      <h3>Usage:</h3>
+      <code>priority2meme [options] &lt;matrix file&gt;</code>
+    </div>
 
-<p>A probability matrix and optionally a log-odds matrix are output for the
-motif. The probability matrix is computed using
-pseudo-counts consisting of the background frequency (see -bg, below)
-multiplied by the total pseudocounts (see -pseudo, below). The log-odds
-matrix uses the background frequencies in the denominator and is log
-base 2.</p>
-<p><b>Options:</b></p>
-<dl>
-  <dt>-numbers</dt><dd>use numbers instead of strings as motif names;</dd>
-  <dt>-bg &lt;background file&gt;</dt><dd>file with background frequencies of letters; default: uniform background</dd>
-  <dt>-pseudo &lt;total pseudocounts&gt;</dt><dd>add &lt;total pseudocounts&gt; times letter background to each frequency; default: 0</dd>
-  <dt>-logodds</dt><dd>print log-odds matrix, too; default: print frequency matrix only</dd>
-  <dt>-url &lt;website&gt;</dt><dd>website for the motif; default: no url</dd>
-</dl>
-<p><b>Output:</b></p>
-<p>
-Writes MEME format to standard output.
-</p>
-</div>
-</body>
+    <h3>Description</h3>
+    <div class="indent">
+      <p>Convert an PRIORITY matrix file into a MEME motif file
+      suitable for use with MEME Suite programs.</p>
+    </div>
+
+    <h3>Input</h3>
+    <div class="indent">
+      <h4>Matrix File</h4>
+      <div class="indent">
+        <p>A PRIORITY file describes a motif in terms of a position weight matrix.</p>
+      </div>
+    </div>
+
+    <h3>Output</h3>
+    <div class="indent">
+      <script>wrdoc("2meme-output");</script>
+    </div>
+    <h3>Options</h3>
+    <div class="indent">
+      <table class="options">
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Parameter</th>
+            <th>Description</th>
+            <th>Default Behaviour</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th colspan="4">General Options</th>
+          </tr>
+          <script>
+            wropt("2meme-numbers", {"id_source": "PRIORITY matrix motif name"});
+            wropt("2meme-bg");
+            wropt("2meme-pseudo");
+            wropt("2meme-logodds");
+            wropt("2meme-url", {"type": "motif name", "example": "motif_name"});
+          </script>
+        </tbody>
+      </table>
+    </div>
+  </body>
 </html>
+

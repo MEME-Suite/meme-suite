@@ -611,6 +611,7 @@ static void calculate_trimmed_filtered_sequences(
   // read the entire fasta file into memory...
   if (!open_file(options->sequences_file, "r", FALSE, "FASTA sequences", 
         "sequences", &fasta_fp)) exit(EXIT_FAILURE);
+  count = 0;
   read_many_fastas(DNA_ALPH, fasta_fp, MAX_SEQ, &count, &all_sequences);
   fclose(fasta_fp);
   DEBUG_FMT(NORMAL_VERBOSE, "Loaded %d Sequences\n", count);

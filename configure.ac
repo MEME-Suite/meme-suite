@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ(2.53)
-AC_INIT([meme], [4.9.1])
+AC_INIT([meme], [4.10.0])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -19,8 +19,6 @@ AC_PROG_INSTALL
 AC_PROG_MAKE_SET
 AC_PATH_PROG(LD, ld)
 AC_PATH_PROG(SED, sed)
-AC_PATH_PROG(MPICC, mpicc mpcc)
-AC_PATH_PROG(MAIL, mail)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
 AC_PATH_PROG(PERL, perl)
 AC_PATH_PROG(PYTHON, python)
@@ -29,11 +27,6 @@ AC_PATH_PROG(GHOSTSCRIPT, gs)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
 AC_PATH_PROG(XSLT_CONFIG, xslt-config)
 AC_PATH_PROG(ANT, ant)
-
-AC_CHECK_PROG(HAVE_ELINKS, elinks, yes, no)
-if test "x$HAVE_ELINKS" = "xno"; then
-	AC_MSG_WARN([Developers only: elinks is required to build meme docs.]);
-fi
 
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
 
@@ -67,24 +60,6 @@ AC_FUNC_STAT
 AC_CHECK_FUNCS([floor getcwd gethostbyname isascii memset pow rint socket sqrt strchr strcspn strdup strspn strstr])
 AC_CHECK_FUNCS([strlcpy], [have_strlcpy=yes], [have_strlcpy=no])
 AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
-
-# Check for compiler-specific settings
-LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
-if test "${CC}" = "gcc"; then
-  ac_cc_opt="-O3"
-  ac_cc_warn="-Wall -Wno-unused"
-  ac_cc_debug="-ggdb"
-  # Check for OS X llvm (clang) compiler
-  if `gcc --version |grep llvm >/dev/null`; then
-    ac_cc_debug="-g"
-  fi
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
-else
-  ac_cc_opt="-O"
-  ac_cc_warn=""
-  ac_cc_debug="-g"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
-fi
 
 # Set up default libxml2 settings
 # check for installed copy of libxml2
@@ -188,7 +163,7 @@ AC_ARG_ENABLE(
     [  --enable-debug           Produce an executable with debugging symbols. Default is disabled.],
     [if test "$enableval" = "yes"; then
         DEBUG_FLAGS="$ac_cc_debug";
-	ac_cc_opt="-O0";
+        ac_cc_opt="-O0";
      fi],
     [DEBUG_FLAGS=""])
 
@@ -203,21 +178,21 @@ AC_ARG_ENABLE(
 
 # get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
-    mpicc,
-    [  --with-mpicc=MPICC      Set MPICC to use. Default is found mpicc.],
-    [MPICC="$withval"],
-    [MPICC="$MPICC"])
-    
-AC_ARG_WITH(
     mpidir,
     [  --with-mpidir=MPIDIR    Set MPI installation path. Default is path of found mpicc.],
     [mpidir="$withval";
-     MPICC=$mpidir/bin/mpicc;
+     MPICC="";
+     MPIRUN="";
+     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc, [], [$mpidir/bin])
+     AC_PATH_PROGS(MPIRUN, mpirun openmpirun, [], [$mpidir/bin])
      MPILIBDIR=$mpidir/lib;
      MPIINC="-DMPI -I$mpidir/include";
      AC_CHECK_LIB([mpi], [MPI_Comm_rank])
      parallel="yes";],
-    [if test "$MPICC" = ""; then
+    [
+     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc)
+     AC_PATH_PROGS(MPIRUN, mpirun openmpirun)
+     if test "$MPICC" = ""; then
         MPILIBDIR="";
         MPIINC="";
         parallel="no";
@@ -238,7 +213,28 @@ if test "$serial" = "yes"; then
     parallel="no";
 fi
 
+# Check for compiler-specific settings
+LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
+if test "${CC}" = "gcc"; then
+  ac_cc_opt="-O3"
+  ac_cc_warn="-Wall -Wno-unused"
+  ac_cc_debug="-ggdb"
+  # Check for OS X llvm (clang) compiler
+  if `gcc --version |grep llvm >/dev/null`; then
+    ac_cc_debug="-g"
+  fi
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+else
+  ac_cc_opt="-O"
+  ac_cc_warn=""
+  ac_cc_debug="-g"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+fi
+
+# For potentially parallel programs, the correct version (serial or parallel)
+# is built in the /parallel directory.  That is why MPICC is set to CC below.
 if test "$parallel" = "yes"; then
+   MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
    lammpi=`strings $MPICC | grep liblam`;
    openmpi=`strings $MPICC | grep openmpi`;
    if test -n "$lammpi" ; then
@@ -246,44 +242,52 @@ if test "$parallel" = "yes"; then
       MPITYPE="lam"
       LAMBIN="$mpidir/bin"
    else
-      MPI_CMD="$mpidir/bin/mpirun -np";
+      MPI_CMD="${MPIRUN} -np";
       MPITYPE="mpich"
    fi
+else
+  MPICC=${CC}
+  MPIINC=""
+  MPILIBDIR=""
+  MPIFLAGS=""
 fi
+
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
-AC_ARG_ENABLE(webservice,
-		[  --enable-webservice=/path/to/build.xml		Deploy the MEME service on an existing Opal installation],
-		[	if test "x$enableval" = "xyes"; then
-				AC_MSG_ERROR(Path to build.xml not specified with --enable-webservice option!)
-			else
-				if test "" = "$CATALINA_HOME"; then
-					AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base jakarta-tomcat directory.  Something like /opt/jakarta-tomcat-5.0.30)
-				else
-					OPAL_XML=$enableval
-				fi
-			fi
-    ],OPAL_XML=no)
-AM_CONDITIONAL(WEBSERVICE, test ["$OPAL_XML" != no])
+AC_ARG_ENABLE(
+    webservice,
+    [  --enable-webservice=deploy_dir       Deploy the MEME service on an existing Opal 2.5+ installation],
+    [ if test "" = "$CATALINA_HOME"; then
+        AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base apache-tomcat directory.)
+      else
+        case $enableval in
+          yes       ) OPAL_DEPLOY="$CATALINA_HOME/deploy";;
+          [/]*      ) OPAL_DEPLOY=$enableval;;
+          *         ) OPAL_DEPLOY="$CATALINA_HOME/$enableval";;
+        esac
+      fi
+    ],OPAL_DEPLOY="")
+AM_CONDITIONAL(WEBSERVICE, test ["" != "$OPAL_DEPLOY"])
 
 # enable website installation
 AC_ARG_ENABLE(
     web,
-    [  --enable-web=opal_url          Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
-    [	if test "x$enableval" = "xyes"; then
-				OPAL_URL="http://ws.nbcr.net/opal2/services"
-				AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://ws.nbcr.net/opal2/services)
-			else
-				OPAL_URL=$enableval
-			fi
-		],OPAL_URL=no)
+    [  --enable-web=opal_url      Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
+    [ if test "x$enableval" = "xyes"; then
+        OPAL_URL="http://nbcr-222.ucsd.edu/opal2/services"
+        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://nbcr-222.ucsd.edu/opal2/services)
+      else
+        OPAL_URL=$enableval
+      fi
+    ],OPAL_URL=no)
 AM_CONDITIONAL(WEBSITE, test ["$OPAL_URL" != no])
+AM_CONDITIONAL(WEBEITHER, test ["" != "$OPAL_DEPLOY" || "$OPAL_URL" != no])
 
 # enable building of included libxml2
 AC_ARG_ENABLE(
     build_libxml2,
-    [  --enable-build-libxml2   Build included version of libxml2. Default is to use localy insstalled copy.],
+    [  --enable-build-libxml2     Build included version of libxml2. Default is to use pre-existing locally installed copy.],
     build_libxml2=$enableval; \
     LIBXML2_LIBS="\${top_builddir}/src/libxml2/libxml2.la"; \
     LIBXML2_CFLAGS="-I\${top_srcdir}/src/libxml2/include" , )
@@ -292,7 +296,7 @@ AM_CONDITIONAL(BUILD_LIBXML2, test ["$build_libxml2" = yes])
 # enable building of included libxslt
 AC_ARG_ENABLE(
     build_libxslt,
-    [  --enable-build-libxslt   Build included version of libxslt. Default is to use localy insstalled copy.],
+    [  --enable-build-libxslt     Build included version of libxslt. Default is to use pre-existing locally installed copy.],
     build_libxslt=$enableval; \
     LIBEXSLT_LIBS="\${top_builddir}/src/libexslt/libexslt.la"; \
     LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"; \
@@ -303,37 +307,65 @@ AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 # set website url
 AC_ARG_WITH(
     url,
-    [  --with-url=URL	  Set url for the website. Default http://`hostname`/meme.],
+    [  --with-url=URL             Set url for the website. Default is to have no website.],
     [URL=$withval],
-    [URL="http://$HOSTNAME/meme"])
+    [URL=""])
 
-# set BLOCKS server url
+# set previous url
 AC_ARG_WITH(
-    blocks_url,
-    [  --with-blocks-url=URL	  Set url for the BLOCKMAKER website. Default http://blocks.fhcrc.org/blocks-bin/process_blocks.pl],
-    [BLOCKS_URL=$withval],
-    [BLOCKS_URL="http://blocks.fhcrc.org/blocks-bin/process_blocks.pl"])
+    prev_url,
+    [  --with-prev-url=URL        Set url for the previous version link. Default is to have no link to a previous version.],
+    [PREV_URL=$withval],
+    [PREV_URL=""])
+
+# set previous version
+AC_ARG_WITH(
+    prev_ver,
+    [  --with-prev-ver=VERSION    Set version for the previous version link. Default is to have no link to a previous version.],
+    [PREV_VER=$withval],
+    [PREV_VER=""])
+
+# set notices url
+AC_ARG_WITH(
+    notices,
+    [  --with-notices=URL         Set url for important website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
+    [NOTICES_URL=$withval],
+    [NOTICES_URL="./notices.txt"])
+
+# set news url
+AC_ARG_WITH(
+    news,
+    [  --with-news=URL    Set url for unimportant website news (a relative URL is preferred). Default is to check for news.txt at the website URL.],
+    [NEWS_URL=$withval],
+    [NEWS_URL="./news.txt"])
+
+# set data lifetime
+AC_ARG_WITH(
+   expiry,
+   [  --with-expiry=DAYS  Set the number of days that the website should expect jobs to exist. Default is 4 days.],
+   [EXPIRY=$withvar],
+   [EXPIRY="4"])
     
 # set go server url
 AC_ARG_WITH(
     goserver_url,
-    [  --with-goserver-url=URL Set url for the Gene Ontology website. Default http://amigo.geneontology.org],
+    [  --with-goserver-url=URL Set url for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID],
     [GOSERVER_URL=$withval],
-    [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/"])
+    [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID"])
     
 # set contact for website
 AC_ARG_WITH(
     contact,
-    [  --with-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.],
+    [  --with-contact=EMAIL    Set email of website administrator. Default is to have no site contact.],
     [CONTACT=$withval],
-    [CONTACT="$MEME_USER@$HOSTNAME"])
+    [CONTACT=""])
 
-# set website location
+# set developer contact for website
 AC_ARG_WITH(
-    webdir,
-    [  --with-webdir=DIR       Set path to website part. Default $prefix/web.],
-    [WEBDIR=$withval],
-    [WEBDIR="\${prefix}/web"])
+    dev_contact,
+    [  --with-dev-contact=EMAIL    Set email of developers. Default meme@sdsc.edu.],
+    [DEV_CONTACT=$withval],
+    [DEV_CONTACT="meme@sdsc.edu"])
 
 # set database location
 AC_ARG_WITH(
@@ -398,7 +430,6 @@ AC_ARG_WITH(
 
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
-MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
 MEME_DIRECTORY="\${prefix}"
 
 AC_SUBST(MEME_DIRECTORY)
@@ -409,6 +440,7 @@ AC_SUBST(DEBUG_FLAGS)
 AC_SUBST(OPT_FLAGS)
 AC_SUBST(LIBS)
 AC_SUBST(MPICC)
+AC_SUBST(MPIRUN)
 AC_SUBST(MPIINC)
 AC_SUBST(MPI_CMD)
 AC_SUBST(MPILIBDIR)
@@ -418,14 +450,17 @@ AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
-AC_SUBST(BLOCKS_URL)
+AC_SUBST(PREV_VER)
+AC_SUBST(PREV_URL)
+AC_SUBST(NOTICES_URL)
+AC_SUBST(NEWS_URL)
+AC_SUBST(EXPIRY)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)
-AC_SUBST(MAIL)
+AC_SUBST(DEV_CONTACT)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
 AC_SUBST(WEBSERVICE)
-AC_SUBST(WEBDIR)
 AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
 AC_SUBST(MEME_TEMP)
@@ -438,14 +473,17 @@ AC_SUBST(LIBXSLT_LIBS)
 AC_SUBST(LIBEXSLT_LIBS)
 AC_SUBST(OPAL_URL)
 AC_SUBST(ANT)
-AC_SUBST(OPAL_XML)
+AC_SUBST(OPAL_DEPLOY)
+AC_SUBST(CATALINA_HOME)
 
 AC_CONFIG_FILES([Makefile \
     doc/Makefile \
+    doc/css/Makefile \
     doc/examples/Makefile \
     doc/examples/compute_prior_dist_example_output_files/Makefile \
     doc/examples/sample_opal_scripts/Makefile \
     doc/images/Makefile \
+    doc/js/Makefile \
     etc/Makefile \
     src/filters/Makefile \
     src/filters/purge/Makefile \
@@ -482,12 +520,7 @@ AC_CONFIG_FILES([Makefile \
     tests/scaffold/Makefile \
     tests/spamo/Makefile \
     tests/tomtom/Makefile \
-    tests/web/Makefile \
-    website/Makefile \
-    website/cgi-bin/Makefile \
-    website/html/Makefile \
-    website/scripts/Makefile \
-    website/images/Makefile])
+    tests/web/Makefile])
 AC_OUTPUT
 
 # Raise warning if convert utility can't be found.
@@ -525,14 +558,15 @@ echo \
   Linker:                     ${LD}
   Special Libs:               ${LIBS}
   MPICC                       ${MPICC}
+  MPIRUN                      ${MPIRUN}
+  MPI_CMD                     ${MPI_CMD}
   MPIINC                      ${MPIINC}
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
-  MPIRUN                      ${MPI_CMD}
   MEME URL:                   ${URL}
-  MEME WEB DIRECTORY:         ${WEBDIR}
-  MEME CONTACT:               ${CONTACT}
-  BLOCKMAKER URL:             ${BLOCKS_URL}
+  PREVIOUS VERSION URL:       ${PREV_URL}
+  SERVER CONTACT:             ${CONTACT}
+  DEVELOPER CONTACT:          ${DEV_CONTACT}
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
@@ -548,13 +582,9 @@ echo \
   MEME LOGS:                  ${MEME_LOGS}
   MEME TEMP FILES:            ${MEME_TEMP}
   OPAL URL:                   ${OPAL_URL}
-  OPAL XML:                   ${OPAL_XML}
+  OPAL DEPLOY DIRECTORY:      ${OPAL_DEPLOY}
 
   Run the following commands to compile, test and install meme:
         make   
         make test
         make install"
-
-if test "$OPAL_XML" != no; then
-echo "        make deploy"
-fi

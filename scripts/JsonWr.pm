@@ -139,8 +139,13 @@ sub nstr_value {
 sub num_value {
   my $self = shift;
   $self->{logger}->trace("call JsonWr::num_value( ". Dumper(@_).' )') if $self->{logger};
-  my ($value) = @_;
+  my ($value, %options) = @_;
   die("Value $value is not a number!") unless looks_like_number($value);
+  if ($value =~ m/Inf(inity)?/i) {
+    die("Infinity is not allowed unless specifically requested as it must".
+      " be represented as a string.") unless $options{ALLOW_INF};
+    $value = '"inf"';
+  }
   $self->_write_value($value);
 }
 
@@ -222,9 +227,10 @@ sub nstr_prop {
 sub num_prop {
   my $self = shift;
   $self->{logger}->trace("call JsonWr::num_prop( ". Dumper(@_).' )') if $self->{logger};
-  my ($property, $value) = @_;
+  my ($property, $value, %options) = @_;
+  my $allow_inf = $options{ALLOW_INF} ? 1 : 0;
   $self->property($property);
-  $self->num_value($value);
+  $self->num_value($value, ALLOW_INF => $allow_inf);
 }
 
 sub bool_prop {

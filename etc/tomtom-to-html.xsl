@@ -16,7 +16,10 @@
   <!-- contains variable site_url -->
   <xsl:include href="constants.xsl"/>
   <xsl:include href="meme.css.xsl"/>
+  <xsl:include href="utilities.js.xsl" />
   <xsl:include href="motif_logo.js.xsl"/>
+  <xsl:include href="tomtom-to-html.css.xsl"/>
+  <xsl:include href="tomtom-to-html.js.xsl"/>
 
   <!-- Stylesheet processing starts here -->
   <xsl:template match="/">
@@ -32,6 +35,7 @@
 
   <xsl:template name="html-head">
     <head>
+      <meta charset="UTF-8"/>
       <title>TOMTOM</title>
       <xsl:call-template name="html-css"/>
       <xsl:call-template name="html-script"/>
@@ -41,222 +45,18 @@
   <xsl:template name="html-css">
     <style type="text/css">
       <xsl:call-template name="meme.css"/>
-      span.A {font-size:20px; color:red}
-      span.C {font-size:20px; color:blue}
-      span.G {font-size:20px; color:orange}
-      span.T {font-size:20px; color:green}
-      table.targets td {padding: 0 10px;}
-      table.preview td {padding: 0 10px;}
-      table.preview tbody td {padding-bottom: 10px;}
-      .ac {text-align: center;}
-      .downloadTd {padding-left:20px;}
-      div.logo_container {position:relative; width:99%; height:285px; padding:0px; margin:0px;}
-      img.logo {position:absolute; z-index:2; max-width:100%; max-height:285px;}
-      tr.tspace th, tr.tspace td {padding-top: 20px;}
-      /* motif list link, first style */
-      a.ml1 {
-       background-color: #FFF; 
-      }
-      a.ml2 {
-        background-color: #FFF;
-      }
-      td.ml {
-        line-height: 1.8em;
-      }
+      <xsl:call-template name="tomtom-to-html.css"/>
     </style>
   </xsl:template>
 
   <xsl:template name="html-script">
     <script type="text/javascript">
-      var show_opts_link;
-      var task_queue = new Array();
-      var task_delay = 100;
-      var my_alphabet;
-      var query_pspm;
+      var target_url = "<xsl:value-of select="concat($site_url, '/cgi-bin/tomtom_request.cgi')"/>";
+      var version = "<xsl:value-of select="/tomtom/@version"/>";
+      var background = "<xsl:apply-templates select="/tomtom/model/background"/>";
+      <xsl:call-template name="utilities.js"/>
       <xsl:call-template name="motif_logo.js"/>
-      function LoadQueryTask(target_id, query_name) {
-        this.target_id = target_id;
-        this.query_name = query_name;
-        this.run = LoadQueryTask_run;
-      }
-      function LoadQueryTask_run() {
-        var alpha = new Alphabet("ACGT");
-        var query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
-        replace_logo(logo_1(alpha, "Tomtom", query_pspm), this.target_id, 0.5, "Preview of " + this.query_name, "block");
-      }
-      function FixLogoTask(image_id, query_name, target_db_id, target_name, target_rc, target_offset) {
-        this.image_id = image_id;
-        this.query_name = query_name;
-        this.target_db_id = target_db_id;
-        this.target_name = target_name;
-        this.target_rc = target_rc;
-        this.target_offset = target_offset;
-        this.run = FixLogoTask_run;
-      }
-      function FixLogoTask_run() {
-        var image = document.getElementById(this.image_id);
-        var canvas = create_canvas(image.width, image.height, image.id, image.title, image.style.display);
-        if (canvas == null) return;
-        var alpha = new Alphabet("ACGT");
-        var query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
-        var target_pspm = new Pspm(document.getElementById('t_' + this.target_db_id + '_' + this.target_name).value, this.target_name);
-        if (this.target_rc) target_pspm.reverse_complement(alpha);
-        var logo = logo_2(alpha, "Tomtom", target_pspm, query_pspm, this.target_offset);
-        draw_logo_on_canvas(logo, canvas, true, 1);
-        image.parentNode.replaceChild(canvas, image);
-      }
-      function push_task(task) {
-        task_queue.push(task);
-        if (task_queue.length == 1) {
-          window.setTimeout("process_tasks()", task_delay);
-        }
-      }
-      function process_tasks() {
-        if (task_queue.length == 0) return; //no more tasks
-        //get next task
-        var task = task_queue.shift();
-        task.run();
-        //allow UI updates between tasks
-        window.setTimeout("process_tasks()", task_delay);
-      }
-      function showHidden(prefix) {
-        document.getElementById(prefix + '_activator').style.display = 'none';
-        document.getElementById(prefix + '_deactivator').style.display = 'block';
-        document.getElementById(prefix + '_data').style.display = 'block';
-      }
-      function hideShown(prefix) {
-        document.getElementById(prefix + '_activator').style.display = 'block';
-        document.getElementById(prefix + '_deactivator').style.display = 'none';
-        document.getElementById(prefix + '_data').style.display = 'none';
-      }
-      function show_more(query_index, match_index, query_id, target_id, offset, rc) {
-        var link = document.getElementById("show_" + query_index + "_" + match_index);
-        var match_table = document.getElementById("table_" + query_index);
-        var match_row = document.getElementById("tr_" + query_index + "_" + match_index);
-        var query_pspm = document.getElementById(query_id).value;
-        var query_length = (new Pspm(query_pspm)).get_motif_length();
-        var target_pspm = document.getElementById(target_id).value;
-        var target_length = (new Pspm(target_pspm)).get_motif_length();
-        var total_length = (offset &lt; 0 ? Math.max(query_length, target_length - offset) : Math.max(query_length + offset, target_length));
-        var download_row = document.getElementById("tr_download");
-        if (download_row) {
-          //remove existing
-          match_table.deleteRow(download_row.rowIndex);
-          show_opts_link.style.visibility = "visible";
-        }
-        show_opts_link = link;
-        show_opts_link.style.visibility = "hidden";
-        download_row = match_table.insertRow(match_row.rowIndex + 1);
-        download_row.id = "tr_download";
-        var cell = download_row.insertCell(0);
-        cell.colSpan = 2;
-        cell.style.verticalAlign = "top";
-        //create the download options
-        var box = document.createElement("div");
-        box.appendChild(create_title("Create custom LOGO", "#download_logo_doc"));
-        var form = create_form("<xsl:value-of select="concat($site_url, '/cgi-bin/tomtom_request.cgi')"/>", "post");
-        add_hfield(form, "mode", "logo");
-        add_hfield(form, "version", "<xsl:value-of select="/tomtom/@version"/>");
-        add_hfield(form, "background", "<xsl:apply-templates select="/tomtom/model/background"/>");
-        add_hfield(form, "target_id", target_id);
-        add_hfield(form, "target_length", target_length);
-        add_hfield(form, "target_pspm", target_pspm);
-        add_hfield(form, "target_rc", rc);
-        add_hfield(form, "query_id", query_id);
-        add_hfield(form, "query_length", query_length);
-        add_hfield(form, "query_pspm", query_pspm);
-        add_hfield(form, "query_offset", offset);
-        var tbl = document.createElement("table");
-        var row = tbl.insertRow(tbl.rows.length);
-        add_label(row.insertCell(-1),"Image Type");
-        add_label(row.insertCell(-1), "Error bars");
-        add_label(row.insertCell(-1), "SSC");
-        add_label(row.insertCell(-1), "Flip");
-        add_label(row.insertCell(-1), "Width");
-        add_label(row.insertCell(-1), "Height");
-        row.insertCell(-1).appendChild(document.createTextNode("&nbsp;"));
-        row = tbl.insertRow(tbl.rows.length);
-        add_combo(row.insertCell(-1), "image_type", {"png" : "PNG (for web)", "eps" : "EPS (for publication)"}, "png");
-        add_combo(row.insertCell(-1), "error_bars", {"1" : "yes", "0" : "no"}, "1");
-        add_combo(row.insertCell(-1), "small_sample_correction", {"0" : "no", "1" : "yes"}, "0");
-        add_combo(row.insertCell(-1), "flip", {"0" : "no", "1" : "yes"}, "0");
-        add_tfield(row.insertCell(-1), "image_width", total_length, 2);
-        add_tfield(row.insertCell(-1), "image_height", 10, 2);
-        add_submit(row.insertCell(-1), "Download");
-        form.appendChild(tbl);
-        box.appendChild(form);
-        cell.appendChild(box);
-      }
-      function create_title(title, help_link) {
-        var title_ele = document.createElement("h4");
-        var words = document.createTextNode(title + "&nbsp;");
-        title_ele.appendChild(words);
-        if (help_link) {
-          var link = document.createElement("a");
-          link.className = "help"
-          link.href = help_link;
-          var helpdiv = document.createElement("div");
-          helpdiv.className = "help";
-          link.appendChild(helpdiv);
-          title_ele.appendChild(link);
-        }
-        return title_ele;
-      }
-      function add_hfield(form, name, value) {
-        var hidden = document.createElement("input");
-        hidden.type = "hidden";
-        hidden.name = name;
-        hidden.value = value;
-        form.appendChild(hidden);
-      }
-      function add_label(ele,label) {
-        ele.className = "downloadTd";
-        var label_b = document.createElement("b");
-        label_b.appendChild(document.createTextNode(label));
-        ele.appendChild(label_b);
-      }
-      function add_tfield(ele, name, value, size) {
-        ele.className = "downloadTd";
-        var field = document.createElement("input");
-        field.type = "text";
-        field.style.marginLeft = "5px";
-        field.name = name;
-        field.value = value;
-        field.size = size;
-        ele.appendChild(field);
-      }
-      function add_combo(ele, name, options, selected) {
-        ele.className = "downloadTd";
-        var combo = document.createElement("select");
-        combo.name = name;
-        for (var value in options) {
-          combo.style.marginLeft = "5px";
-          //exclude inherited properties and undefined properties
-          if (!options.hasOwnProperty(value) || options[value] === undefined) continue;
-          var display = options[value];
-          var option = document.createElement("option");
-          option.value = value;
-          if (value == selected) option.selected = true;
-          option.appendChild(document.createTextNode(display));
-          combo.appendChild(option);
-        }
-        ele.appendChild(combo);
-      }
-      function add_submit(ele, value) {
-        ele.className = "downloadTd";
-        var submit = document.createElement("input");
-        submit.type = "submit";
-        submit.value = value;
-        ele.appendChild(submit);
-      }
-      function create_form(path,method) {
-        method = method || "post";
-
-        var form = document.createElement("form");
-        form.method = method;
-        form.action = path;
-        return form;
-      }
+      <xsl:call-template name="tomtom-to-html.js"/>
     </script>
   </xsl:template>
 
@@ -273,14 +73,150 @@
   <xsl:template name="html-body">
     <body>
       <xsl:call-template name="data"/>
+      <xsl:call-template name="help-popups"/>
       <xsl:call-template name="top"/>
       <xsl:call-template name="preview"/>
       <xsl:call-template name="targets"/>
       <xsl:call-template name="queries"/>
       <xsl:call-template name="program"/>
-      <xsl:call-template name="documentation"/>
+      <!-- <xsl:call-template name="documentation"/> -->
       <xsl:call-template name="footer"/>
     </body>
+  </xsl:template>
+
+  <xsl:template name="help-popups">
+    <div class="pop_content" id="pop_query_name">
+      <p>The name of the query motif.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_query_alt">
+      <p>The alternate name of the query motif.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_query_web">
+      <p>A link to more information about the query motif.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_query_preview">
+      <p>The motif preview. On supporting browsers this will display as a motif
+        logo, otherwise the consensus sequence will be displayed.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_query_matches">
+      <p>The number of significant matches of the query motif to a motif in
+        the target database.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_query_list">
+      <p>Links to the first 20 matches of the query motif to a motif in the
+        target database.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_targets_db">
+      <p>The database name.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_targets_count">
+      <p>The number of motifs read from the motif database minus the number that
+        had to be discarded due to conflicting IDs.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_targets_matched">
+      <p>The number of motifs that had a match with at least one of the query
+        motifs.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_summary">
+      <p>The summary gives information about the matched motif. Mouse over each
+        row to show further help buttons for each specific title.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_name">
+      <p>The name of the matched motif.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_alt">
+      <p>The alternative name of the matched motif.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_db">
+      <p>The database containing the matched motif.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_pvalue">
+      <p>The probability that the match occurred by random chance according to the null model.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_evalue">
+      <p>The expected number of false positives in the matches up to this point.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_qvalue">
+      <p>The minimum <b>F</b>alse <b>D</b>iscovery <b>R</b>ate required to include the match.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_overlap">
+      <p>The number of letters that overlaped in the optimal alignment.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_offset">
+      <p>The offset of the query motif to the matched motif in the optimal alignment.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_orientation">
+      <p>The orientation of the matched motif that gave the optimal alignment.
+          A value of "normal" means that the matched motif is as it appears in 
+          the database otherwise the matched motif has been reverse complemented.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_alignment">
+      <p>The image shows the alignment of the two motifs. The matched motif is 
+        shown on the top and the query motif is shown on the bottom.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_match_download">
+      <p>By clicking the link "Create custom LOGO &more;" a form to make custom logos 
+        will be displayed. The download button can then be clicked to generate a motif
+        matching the selected specifications.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_dl_type">
+      <p>Two image formats, png and eps, are avaliable. The pixel based portable
+        network graphic (png) format is commonly used on the Internet and the
+        Encapsulated PostScript (eps) format is more suitable for publications
+        that might require scaling.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_dl_err">
+      <p>Toggle error bars indicating the confidence of a motif based on the
+        number of sites used in its creation.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_dl_ssc">
+      <p>Toggle adding pseudocounts for <b>S</b>mall <b>S</b>ample 
+        <b>C</b>orrection.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_dl_flip">
+      <p>Toggle a full reverse complement of the alignment.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_dl_width">
+      <p>Specify the width of the generated logo.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_dl_height">
+      <p>Specify the height of the generated logo.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_">
+      <p></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_">
+      <p></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
   </xsl:template>
 
   <xsl:template name="data">
@@ -325,8 +261,12 @@
 
   <xsl:template name="top">
     <a name="top"/>
-    <div class="pad1"><!-- TODO find out true acronym for TOMTOM -->
-      <h1><img src="http://meme.nbcr.net/meme/doc/images/tomtom_logo.png" alt="TOol for Motif TO Motif comparison (TOMTOM)" /></h1>
+    <div class="pad1">
+      <div class="prog_logo big">
+        <img src="{$site_url}/doc/images/tomtom_icon.png" alt="Tomtom Logo"/>
+        <h1>Tomtom</h1>
+        <h2>Motif Comparison Tool</h2>
+      </div>
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
@@ -349,8 +289,10 @@
       <a class="jump" href="#query_{/tomtom/queries/query_file[1]/query[1]/motif/@id}">Matches</a>
       <xsl:text>&nbsp;&nbsp;|&nbsp;&nbsp;</xsl:text>
       <a class="jump" href="#program">Program information</a>
+      <!--
       <xsl:text>&nbsp;&nbsp;|&nbsp;&nbsp;</xsl:text>
       <a class="jump" href="#doc">Explanation</a>
+      -->
     </div>
   </xsl:template>
 
@@ -365,28 +307,34 @@
       <table class="preview">
         <thead>
           <tr>
-            <td  style="min-width:5em;"><h4>Name&nbsp;<a href="#qm_name_doc" class="help"><div class="help"/></a></h4></td>
+            <td style="min-width:5em;"><h4>Name&nbsp;<div class="help" 
+                onclick="help_popup(this,'pop_query_name')"/></h4></td>
             <xsl:if test="/tomtom/queries/query_file/query/motif/@alt">
-              <td  style="min-width:8em;"><h4>Alt. Name&nbsp;<a href="#qm_alt_doc" class="help"><div class="help"/></a></h4></td>
+              <td style="min-width:8em;"><h4>Alt. Name&nbsp;<div class="help"
+                  onclick="help_popup(this,'pop_query_alt')"/></h4></td>
             </xsl:if>
             <xsl:if test="/tomtom/queries/query_file/query/motif/@url">
-              <td  style="min-width:8em;"><h4>Website&nbsp;<a href="#qm_website_doc" class="help"><div class="help"/></a></h4></td>
+              <td style="min-width:8em;"><h4>Website&nbsp;<div class="help"
+                  onclick="help_popup(this,'pop_query_web')"/></h4></td>
             </xsl:if>
-            <td  style="min-width:9em;"><h4>Preview&nbsp;<a href="#qm_preview_doc" class="help"><div class="help"/></a></h4></td>
-            <td  style="min-width:9em;"><h4>Matches&nbsp;<a href="#qm_matches_doc" class="help"><div class="help"/></a></h4></td>
-            <td  style="min-width:6em;"><h4>List&nbsp;<a href="#qm_list_doc" class="help"><div class="help"/></a></h4></td>
+            <td style="min-width:9em;"><h4>Preview&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_query_preview')"/></h4></td>
+            <td style="min-width:9em;"><h4>Matches&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_query_matches')"/></h4></td>
+            <td style="min-width:6em;"><h4>List&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_query_list')"/></h4></td>
           </tr>
         </thead>
         <tbody>
           <xsl:for-each select="/tomtom/queries/query_file/query">
             <xsl:variable name="query" select="motif"/>
             <tr>
-              <td ><a href="#query_{motif/@id}"><xsl:value-of select="motif/@name"/></a></td>
+              <td><a href="#query_{motif/@id}"><xsl:value-of select="motif/@name"/></a></td>
               <xsl:if test="/tomtom/queries/query_file/query/motif/@alt">
-                <td ><a href="#query_{motif/@id}"><xsl:value-of select="motif/@alt"/></a></td>
+                <td><a href="#query_{motif/@id}"><xsl:value-of select="motif/@alt"/></a></td>
               </xsl:if>
               <xsl:if test="motif/@url">
-                <td ><a href="{motif/@url}">link</a></td>
+                <td><a href="{motif/@url}">link</a></td>
               </xsl:if>
               <td ><a href="#query_{motif/@id}" style="color: inherit; text-decoration:none;"><span><div id="preview_{position()}">
                     <script type="text/javascript">
@@ -469,9 +417,12 @@
       <table class="targets">
         <thead>
           <tr>
-            <td style="min-width:8em;"><h4>Database&nbsp;<a href="#tdb_database_doc" class="help"><div class="help"/></a></h4></td>
-            <td style="min-width:8em;"><h4>Number of Motifs&nbsp;<a href="#tdb_contains_doc" class="help"><div class="help"/></a></h4></td>
-            <td style="min-width:8em;"><h4>Motifs Matched&nbsp;<a href="#tdb_matched_doc" class="help"><div class="help"/></a></h4></td>
+            <td style="min-width:8em;"><h4>Database&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_targets_db')"/></h4></td>
+            <td style="min-width:8em;"><h4>Number of Motifs&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_targets_count')"/></h4></td>
+            <td style="min-width:8em;"><h4>Motifs Matched&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_targets_matched')"/></h4></td>
           </tr>
         </thead>
         <tbody>
@@ -552,17 +503,17 @@
     <tr>
       <td style="min-width:9em;">
         <a name="match_{$query/@id}_{$target/@id}"/>
-        <h4>Summary&nbsp;<a href="#summary_doc" class="help"><div class="help"/></a></h4>
+        <h4>Summary&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_summary')"/></h4>
       </td>
-      <td style="min-width:11em;"><h4>Alignment&nbsp;<a href="#alignment_doc" class="help"><div class="help"/></a></h4></td>
+      <td style="min-width:11em;"><h4>Alignment&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_alignment')"/></h4></td>
     </tr>
     <tr id="tr_{$query_index}_{$match_index}">
       <td style="vertical-align:top">
-        <table style="width:100%">
+        <table class="match_summary">
           <colgroup/>
           <colgroup align="left" />
           <tr>
-            <th>Name</th>
+            <th>Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_name')"/></th>
             <td>
               <xsl:choose>
                 <xsl:when test="$target/@url"><a href="{$target/@url}"><xsl:value-of select="$target/@name"/></a></xsl:when>
@@ -570,16 +521,43 @@
               </xsl:choose>
             </td>
           </tr>
-          <xsl:if test="$target/@alt"><tr><th>Alt. Name</th><td><xsl:value-of select="$target/@alt"/></td></tr></xsl:if>
-          <tr><th>Database</th><td><xsl:value-of select="$target/../@name"/></td></tr>
-          <tr class="tspace"><th><i>p</i>-value</th><td><xsl:value-of select="@pvalue"/></td></tr>
-          <tr><th><i>E</i>-value</th><td><xsl:value-of select="@evalue"/></td></tr>
-          <tr><th><i>q</i>-value</th><td><xsl:value-of select="@qvalue"/></td></tr>
-          <tr class="tspace"><th>Overlap</th><td><xsl:value-of select="$overlap"/></td></tr>
-          <tr><th>Offset</th><td><xsl:value-of select="@offset"/></td></tr>
-          <tr><th>Orientation</th><td>
-              <xsl:choose><xsl:when test="@orientation = 'forward'">Normal</xsl:when><xsl:otherwise>Reverse Complement</xsl:otherwise></xsl:choose>
-          </td></tr>
+          <xsl:if test="$target/@alt">
+          <tr>
+            <th>Alt. Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_alt')"/></th>
+            <td><xsl:value-of select="$target/@alt"/></td>
+          </tr>
+          </xsl:if>
+          <tr>
+            <th>Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_db')"/></th>
+            <td><xsl:value-of select="$target/../@name"/></td>
+          </tr>
+          <tr class="tspace">
+            <th><i>p</i>-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_pvalue')"/></th>
+            <td><xsl:value-of select="@pvalue"/></td>
+          </tr>
+          <tr>
+            <th><i>E</i>-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_evalue')"/></th>
+            <td><xsl:value-of select="@evalue"/></td>
+          </tr>
+          <tr>
+            <th><i>q</i>-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_qvalue')"/></th>
+            <td><xsl:value-of select="@qvalue"/></td>
+          </tr>
+          <tr class="tspace">
+            <th>Overlap&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_overlap')"/></th>
+            <td><xsl:value-of select="$overlap"/></td>
+          </tr>
+          <tr>
+            <th>Offset&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_offset')"/></th>
+            <td><xsl:value-of select="@offset"/></td>
+          </tr>
+          <tr>
+            <th>Orientation&nbsp;<div class="help" onclick="help_popup(this, 'pop_match_orientation')"/></th>
+            <td>
+              <xsl:choose><xsl:when test="@orientation = 'forward'">Normal</xsl:when>
+                <xsl:otherwise>Reverse Complement</xsl:otherwise></xsl:choose>
+            </td>
+          </tr>
         </table>
       </td>
       <td>
@@ -658,7 +636,7 @@
     <a name="program"/>
     <div class="bar">
       <div style="text-align:right;"><a href="#query_{/tomtom/queries/query_file[1]/query[last()]/motif/@id}">Previous</a><xsl:text> </xsl:text>
-        <a href="#doc">Next</a><xsl:text> </xsl:text><a href="#top">Top</a></div>
+        <a href="#top">Top</a></div>
       <div class="subsection">
         <a name="version"/>
         <h5>TOMTOM version</h5>
@@ -803,7 +781,7 @@
             <dd>The database name.</dd>
             <a name="tdb_contains_doc"/>
             <dt>Number of Motifs</dt>
-            <dd>The number of motifs read from the motif database minus the number that had to be discarded due to conflicting ids.</dd>
+            <dd>The number of motifs read from the motif database minus the number that had to be discarded due to conflicting IDs.</dd>
             <a name="tdb_matched_doc"/>
             <dt>Motifs Matched</dt>
             <dd>The number of motifs that had a match with at least one of the query motifs.</dd>

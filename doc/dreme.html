@@ -1,10 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <head>
     <meta charset="utf-8">
-    <title>DREME - a motif discovery tool</title>
-    <link href="./meme-suite-docs.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+    <title>DREME - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -27,7 +30,7 @@
       background (in the role of the negative set).</p>
 
       <p>The input to DREME is one or two sets of DNA sequences.
-      The program uses a Fisher Exact Test to determine significance of each
+      The program uses Fisher's Exact Test to determine significance of each
       motif found in the postive set as compared with its representation in the
       negative set, using a significance threshold that may be set on the
       command line.</p>
@@ -38,13 +41,13 @@
       statistical significance.</p>
     </div>
 
-    <h3>Inputs</h3>
+    <h3>Input</h3>
     <div class="indent">
       <h4>Sequence file (positives)</h4>
       <p>A collection of sequences in <a href="fasta-format.html">FASTA</a>
       format. The sequences should all be approximately the same length.</p>
     </div>
-    <h3>Optional Inputs</h3>
+    <h3>Optional Input</h3>
     <div class="indent">
       <h4>Background Sequence File (negatives)</h4>
       <p>A collection of sequences in  <a href="fasta-format.html">FASTA</a>
@@ -62,7 +65,7 @@
       are specified.</p>
     </div>
 
-    <h3>Options:</h3> 
+    <h3>Options</h3> 
     <div class="indent">
       <table class="options">
         <thead>
@@ -74,21 +77,10 @@
           <tr>
             <th colspan="4">Output</th>
           </tr>
-          <tr>
-            <td class="popt">-o</td><td><span class="pdat">name</span></td>
-            <td>Create a folder called <span class="pdat">name</span> and write
-            output files in it. This option is not compatible with -oc as only one
-            output folder is allowed.</td>
-            <td>The program behaves as if <code>-oc dreme_out</code> had been specified.</td>
-          </tr>
-          <tr>
-            <td class="popt">-oc</td><td><span class="pdat">name</span></td>
-            <td>Create a folder called <span class="pdat">name</span> but if it
-            already exists allow overwriting the contents. This option is not
-            compatible with -o as only one output folder is allowed.</td>
-            <td>The program behaves as if <code>-oc dreme_out</code> had been
-            specified.</td>
-          </tr>
+          <script>
+            wropt("all-o", {"ddash": true, "dir": "dreme_out"});
+            wropt("all-oc", {"ddash": true, "dir": "dreme_out"});
+          </script>
           <tr>
             <td class="popt">-png</td><td>&nbsp;</td>
             <td>Output motif logo images in portable network graphics (png)
@@ -185,14 +177,7 @@
             <span class="pdat">desc file</span> in the HTML output.</td>
             <td>No description in the HTML output.</td>
           </tr>
-          <tr>
-            <td class="popt">-verbosity</td><td>1|2|3|4|5</td>
-            <td>A number that regulates the verbosity level of the output 
-            information messages. If set to 1 (quiet) then it will only 
-            output error messages whereas the other extreme 5 (dump) 
-            outputs lots of mostly useless information.</td>
-            <td>The verbosity level is set to 2 (normal).</td>
-          </tr>
+          <script>wropt("all-verbosity");</script>
           <tr>
             <td class="popt">-h</td><td>&nbsp;</td>
             <td>Display a usage message and exit.</td>
@@ -210,5 +195,7 @@
         </tbody>
       </table>
     </div>
+
   </body>
 </html>
+

@@ -85,8 +85,12 @@
 
   <xsl:template name="top">
     <a name="top"/>
-    <div class="pad1"><!-- FIXME url currently local for testing -->
-      <h1><img src="{$site_url}/doc/images/spamo_logo.png" alt="Spaced Motif analysis tool (SpaMo)" /></h1>
+    <div class="pad1">
+      <div class="prog_logo big">
+        <img src="{$site_url}/doc/images/spamo_icon.png" alt="SpaMo Logo"/>
+        <h1>SpaMo</h1>
+        <h2>Spaced Motif Analysis Tool</h2>
+      </div>
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 

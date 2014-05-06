@@ -1,29 +1,10 @@
-/*
- * $Id$
- *
- * $Log$
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.2.4.1  2006/01/25 08:06:03  tbailey
- * Print "CPU: " even if UNIX not defined so output file will pass automatic
- * tests.
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 17:19:58  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /************************************************************************
 *								       	*
 *	MEME							       	*
 *	Author: Timothy L. Bailey				       	*
 *									*
 *	Copyright							*
-*	(1994 - 2000) The Regents of the University of California.	*
+*	(1994 - 2013) The Regents of the University of California.	*
 *	All Rights Reserved.						*
 *									*
 *	Permission to use, copy, modify, and distribute any part of 	*
@@ -75,6 +56,10 @@
 
 
 #define DEFINE_GLOBALS
+
+#include <sys/types.h>
+#include <sys/wait.h>
+
 #include "dir.h"
 #include "meme.h"
 #include "calculate_p_y.h"
@@ -83,6 +68,7 @@
 #include "utils.h"
 #include "xml-util.h"
 #include "display_globals.h"
+#include "string-builder.h"
 
 /* FIXME ??? */
 #ifndef PARALLEL
@@ -142,13 +128,12 @@ int main(
 
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
-  char * stylesheet_filename = "meme-to-html.xsl";
-  char * helpimg_filename = "help.gif";
   char * html_filename = "meme.html";
   FILE *text_output = NULL; /* File for text output */
 
 #ifdef PARALLEL
   int start_start, incr;
+  (void) exec_parallel(argc, argv);	// Relaunch using MPI if -p <np> given.
   /* Initialize MPI. */
   mpInit(&argc, &argv);
   /* turn off printing if parallel and not the main processor */
@@ -475,11 +460,7 @@ int main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At make_path_to_file\n", mpMyID()); fflush(stderr);
 #endif
-    char * stylesheet_path = make_path_to_file(get_meme_etc_dir(), stylesheet_filename);
     char * xml_path = make_path_to_file(output_dirname, xml_filename);
-    char * html_path = make_path_to_file(output_dirname, html_filename);
-    char * helpimg_path = make_path_to_file(get_meme_etc_dir(), helpimg_filename);
-    char * helpimg_copy_path = make_path_to_file(output_dirname, helpimg_filename);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print_meme_file_xml\n", mpMyID()); fflush(stderr);
 #endif
@@ -493,35 +474,9 @@ int main(
       xml_path
     );
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At print_meme_file_html\n", mpMyID()); fflush(stderr);
-#endif
-    print_xml_filename_to_filename_using_stylesheet(
-      xml_path,
-      stylesheet_path, 
-      html_path
-    );
-    // Copy XML to HTML stylesheets to output directory
-    copy_file(helpimg_path, helpimg_copy_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free stylesheet_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(stylesheet_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free helpimg_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(helpimg_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free helpimg_copy_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(helpimg_copy_path);
-#ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(xml_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free html_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(html_path);
 
     // Free arrays in motif_summaries
     for (i = 0; i < imotif; i++) {
@@ -535,6 +490,26 @@ int main(
       free(motif_summaries[i].regexp);
     }
     free(motif_summaries);
+
+    // generate HTML
+    STR_T *cmd;
+    int ret;
+    cmd = str_create(0);
+    str_append_path(cmd, 2, get_meme_bin_dir(), "meme_xml_to_html");
+    str_append(cmd, " ", 1);
+    str_append_path(cmd, 2, output_dirname, xml_filename);
+    str_append(cmd, " ", 1);
+    str_append_path(cmd, 2, output_dirname, html_filename);
+
+    ret = system(str_internal(cmd));
+
+    if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+      fprintf(stderr, "Warning: meme_xml_to_html exited abnormally and may "
+          "have failed to create HTML output.\n");
+    }
+
+    str_destroy(cmd, FALSE);
+
   } // !no_print
 
   free_model(model);  

@@ -486,10 +486,13 @@ function popup_logo() {
   var canvas = $("logo_popup_canvas");
   var logo = logo_1(dna_alphabet, "", pspm);
   draw_logo_on_canvas(logo, canvas, false, 0.5);
-  var pspm_rc = pspm.copy().reverse_complement(dna_alphabet);
-  var canvas_rc = $("logo_popup_canvas_rc");
-  var logo_rc = logo_1(dna_alphabet, "", pspm_rc);
-  draw_logo_on_canvas(logo_rc, canvas_rc, false, 0.5);
+  if (!data["options"]["norc"]) {
+    // draw RC motif
+    var canvas_rc = $("logo_popup_canvas_rc");
+    var pspm_rc = pspm.copy().reverse_complement(dna_alphabet);
+    var logo_rc = logo_1(dna_alphabet, "", pspm_rc);
+    draw_logo_on_canvas(logo_rc, canvas_rc, false, 0.5);
+  }
 
   var popup = $("logo_popup");
   popup.style.display = "block";
@@ -801,9 +804,6 @@ function first_load_setup() {
     // per motif score optimisation turned off, so hide column
     $('show_score').checked = false;
   }
-  // rebrand centrimo
-  $('title_img').alt = data['program'];
-  document.title = data['program'];
 }
 
 /*
@@ -814,6 +814,7 @@ function first_load_setup() {
 function post_load_setup() {
   "use strict";
   var tbl, i;
+  if (data["options"]["norc"]) $("logo_popup_canvas_rc").style.display = "none";
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
@@ -1836,7 +1837,7 @@ function download_eps() {
 
 function make_MP_graph2(ctx, width, height) {
   "use strict";
-  var windo, type, legend, plot_negative, motifs, rset, i, motif;
+  var windo, type, legend, plot_negative, plot_distance, motifs, rset, i, motif;
   var name, sig, colour, weights, graph, peak_highlight;
   // get the graph settings
   windo = parseInt($("windo").value);
@@ -1847,6 +1848,7 @@ function make_MP_graph2(ctx, width, height) {
   type = parseInt($("plot_type").value);
   legend = parseInt($("legend").value);
   plot_negative = parseInt($("plot_negative").value);
+  plot_distance = parseInt($("plot_distance").value) != 0;
   // get the selected motifs
   motifs = [];
   for (i = 0; i < s_motifs.length; i++) {
@@ -1881,7 +1883,7 @@ function make_MP_graph2(ctx, width, height) {
     range_right = zoom["right_val"];
   }
   // now make a new graph from the result set and smoothing weights
-  graph = new CentrimoGraph(rset, weights, "CentriMo " + data["version"], range_left, range_right);
+  graph = new CentrimoGraph(rset, weights, "CentriMo " + data["version"], range_left, range_right, plot_distance);
   graph_metrics = graph.draw_graph(ctx, width, height, legend, legend_x, legend_y);
   peak_highlight = $("pop_peak");
   peak_highlight.style.top = graph_metrics.top_edge + "px";

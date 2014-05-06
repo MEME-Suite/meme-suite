@@ -8,14 +8,16 @@
  ********************************************************************/
 #ifndef UTILS_H
 #define UTILS_H
+#include <stdbool.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
 #include "macros.h"
 
-#define FALSE 0
-#define TRUE 1
-typedef short BOOLEAN_T;
+#define FALSE false
+#define TRUE true
+typedef bool BOOLEAN_T;
 
 typedef int VERBOSE_T;
 #define INVALID_VERBOSE 0
@@ -230,19 +232,34 @@ PROB_T log_prob
 
 #define log_prob2(x)   (log_prob(x) * 1.44269504)
 
-/**************************************************************************
- * Compute the logarithm of x.  Returns LOG_ZERO if x==0.
- **************************************************************************/
-PROB_T my_log
-  (PROB_T x);
-
-#define my_log2(x)   (my_log(x) * 1.44269504)
+#define LOG_VALUE(logx) \
+( ( (logx) < LOG_SMALL ) ? \
+    LOG_ZERO : \
+    (logx) \
+)
 
 #define EXP2(x)                          \
 ( ( (x) < LOG_SMALL) ?                   \
   0.0 :                                  \
   (exp((x) * 0.69314718 ))               \
 )
+
+/**************************************************************************
+ * Compute the logarithm of x.  Returns LOG_ZERO if x==0.
+ **************************************************************************/
+static inline PROB_T my_log(PROB_T x) {
+  double lx;
+  if (x > 0.0) {
+    lx = log(x); // the macro below would copy this so don't calculate in the macro
+    return(LOG_VALUE(lx));
+  } else if (x < 0.0) {
+    die("Tried to take the log of a negative value (%g).", x);
+  } // else if (x == 0.0)
+  return(LOG_ZERO);
+}
+
+#define my_log2(x)   (my_log(x) * 1.44269504)
+
 
 /**************************************************************************
  * Given the logs (in base 2) of two numbers, return the log of their
@@ -253,11 +270,6 @@ PROB_T my_log
  *      log(x+y) = log(x) + log(1 + exp(log(y) - log(x)))
  *
  **************************************************************************/
-#define LOG_VALUE(logx) \
-( ( (logx) < LOG_SMALL ) ? \
-    LOG_ZERO : \
-    (logx) \
-)
 
 #define LOG_SUM1(logx, logy) \
 ( \
@@ -304,6 +316,26 @@ BOOLEAN_T almost_equal
 const char*  boolean_to_string(BOOLEAN_T the_boolean);
 
 BOOLEAN_T boolean_from_string(char* true_or_false);
+
+/*************************************************************************
+ * Writes a unicode codepoint in UTF-8 encoding to the start of the buffer
+ * and return it, optionally record the length of the written code unit.
+ * The buffer must be at least 7 bytes long. The output is null terminated.
+ *************************************************************************/
+char* unicode_to_string(uint32_t code, char *buffer, int *code_unit_length);
+
+/*************************************************************************
+ * Returns the Unicode codepoint at the start of the string assuming UTF-8.
+ * This function handles NUL bytes!
+ *
+ * If something is wrong it will return one of these error codes:
+ * -1   If the string begins with a byte 10xxxxxx indicating a middle byte,
+ * -2   If the codepoint would go past the end of the string,
+ * -3   If the start byte is the illegal value 0xFE, or 0xFF
+ * -4   If there are too few middle bytes following the start byte,
+ * -5   If the codepoint uses more bytes than needed.
+ *************************************************************************/
+int32_t unicode_from_string(const char *str, size_t len, int *code_unit_length);
 
 /*************************************************************************
  * MEME and DREME motifs can have very small E-values which are impossible
@@ -455,6 +487,16 @@ const char* get_meme_etc_dir();
  * variable is not found it returns the definition from the configuration.
 ******************************************************************/
 const char* get_meme_bin_dir();
+
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME temporary files should be placed. If the environment
+ * variable is not found it returns the definition from the configuration
+ * and if that is not given then it searches the environment variables
+ * TMPDIR, TMP, TEMP and TEMPDIR. If none of those exist it defaults
+ * to "/tmp"
+******************************************************************/
+const char* get_meme_temp_dir();
 
 /******************************************************************
  *

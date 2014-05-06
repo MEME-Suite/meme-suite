@@ -3,10 +3,12 @@ Makefile.in
 Makefile
 tags
 .gdb_history
+.DS_Store
 *.swp
 *.log
 *.pyc
 *.sed
+*.class
 
 syntax: regexp
 # dir: .
@@ -20,47 +22,27 @@ syntax: regexp
 ^config\.h\.in$
 ^config\.status$
 ^configure$
+^\.idea/.*
 ^libtool$
+^meme_\d+\.\d+\.\d+\.war$
 ^meme_\d+\.\d+\.\d+\.tar\.gz$
+^MemeSuite\.properties$
 ^stamp-h1$
+^updatedb.jar$
+^website\.mk$
+.*\.iml$
 
 # dir: doc
 # generated html
-^doc/alphtype\.html$
-^doc/ama\.html$
-^doc/ame\.html$
-^doc/beadstring\.html$
-^doc/ceqlogo\.html$
-^doc/clustalw2phylip\.html$
-^doc/compute-prior-dist\.html$
-^doc/create-priors\.html$
-^doc/draw-mhmm\.html$
-^doc/dreme\.html$
-^doc/fasta-get-markov\.html$
-^doc/fasta-io\.html$
-^doc/fimo\.html$
-^doc/fitevd\.html$
-^doc/gendb\.html$
-^doc/getsize\.html$
-^doc/gomo\.html$
-^doc/log-hmm\.html$
-^doc/mcast\.html$
-^doc/meme-chip-tutorial\.html$
-^doc/meme-io\.html$
-^doc/mhmm\.html$
-^doc/mhmme\.html$
-^doc/mhmms\.html$
-^doc/miao\.html$
-^doc/modified-template-footer\.js$
-^doc/motiph\.html$
-^doc/pmp_bf\.html$
-^doc/psp-gen\.html$
-^doc/qvalue\.html$
-^doc/readseq\.html$
-^doc/reconcile-tree-alignment\.html$
-^doc/reduce-alignment\.html$
-^doc/remove-alignment-gaps\.html$
-^doc/shadow\.html$
+^doc/copyright\.html$
+
+# dir: doc/examples
+^doc/examples/examples\.mk$
+^doc/examples/(ame|centrimo|dreme|fimo|glam2|glam2scan|gomo|mast|mcast|meme|memechip|spamo|tomtom)_example_output_files/.*$
+^doc/examples/examples\.tgz$
+
+# dir: doc/js
+^doc/js/menu-configure\.js$
 
 # dir: doc/examples
 ^doc/examples/examples\.mk$
@@ -77,7 +59,7 @@ syntax: regexp
 # wrapped XSL files
 ^etc/.*\.(js|css)\.xsl$
 # generated webservice configs
-^etc/[a-z0-9\-]*_config\.xml$
+^etc/[A-Z2]*_\d+\.\d+\.\d+\.xml$
 # generated doc files
 ^etc/meme\.doc$
 # testing data files
@@ -112,16 +94,17 @@ logging.conf
 ^scripts/hart2meme-bkg$
 ^scripts/hartemink2psp$
 ^scripts/lrun$
-^scripts/mailer$
 ^scripts/meme$
 ^scripts/meme-chip$
 ^scripts/meme-get-motif$
+^scripts/meme-rename$
+^scripts/meme_xml_to_html$
 ^scripts/metatest$
 ^scripts/mhmm2html$
 ^scripts/psp-gen$
-^scripts/runcheck_p$
-^scripts/update_db$
+^scripts/texit$
 ^scripts/update-plot-usage$
+^scripts/update-sequence-db$
 
 # dir: src
 # generated headers
@@ -170,7 +153,6 @@ logging.conf
 ^src/mast2txt$
 ^src/mcast$
 ^src/meme-xml-html$
-^src/meme.bin$
 ^src/meme2images$
 ^src/mhmm$
 ^src/mhmm-io$
@@ -178,7 +160,7 @@ logging.conf
 ^src/mhmms$
 ^src/mhmmscan$
 ^src/motiph$
-^src/parallel/meme_p$
+^src/parallel/meme$
 ^src/pmp_bf$
 ^src/qvalue$
 ^src/ramen$
@@ -197,31 +179,4 @@ logging.conf
 ^tests/results$
 
 # dir: website
-^website/cgi-bin/.*\.cgi$
-^website/cgi-bin/OpalServices\.pm$
-^website/cgi-bin/OpalTypes\.pm$
-^website/html/cisml\.pattern\.html\.xsl$
-^website/html/COPYRIGHT\.html$
-^website/html/meme-suite-menu\.js$
-^website/html/metameme-help-format\.html$
-^website/html/metameme-intro\.html$
-^website/html/mhmm-download\.html$
-^website/html/mhmm-faq\.html$
-^website/html/mhmm-links\.html$
-^website/html/mhmm-options\.html$
-^website/html/mhmm-overview\.html$
-^website/html/mhmm-papers\.html$
-^website/html/resources\.html$
-^website/html/search\.html$
-^website/html/submit-verify\.html$
-^website/html/template-footer\.js$
-^website/scripts/changetoweb$
-^website/scripts/Globals\.pm$
-^website/scripts/Log\.pm$
-^website/scripts/MetaGlobals\.pm$
-^website/scripts/metameme$
-^website/scripts/mhmm_globals\.pm$
-^website/scripts/oldmeme2meme$
-^website/scripts/Submit\.pm$
-^website/scripts/UID\.pm$
-
+^website/src/MemeSuite\.properties$
