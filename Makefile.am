@@ -28,7 +28,7 @@ BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties
 # ant generate-web-file-list
 include website.mk
 
-EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE website.mk $(WEBSITE_FILES)
+EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE build.xml MemeSuite.properties.in website.mk $(WEBSITE_FILES)
 
 # Set the archive revision and date to refer to the changeset tagged as
 # the original release or the current changeset if there is no such older tag.

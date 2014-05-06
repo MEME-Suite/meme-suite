@@ -120,4 +120,4 @@ endif
 # force the generation of copyright.html when making a website
 BUILT_SOURCES = copyright.html
 
-EXTRA_DIST = $(NORMAL_FILES)
+EXTRA_DIST = copyright.html.in $(NORMAL_FILES)
