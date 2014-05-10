@@ -1113,6 +1113,16 @@
         copy of the MEME software please access 
         <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
       </p>
+      <p>
+        If you use MCAST in your research please cite the following paper:<br />
+        <span class="citation">
+          Timothy Bailey and William Stafford Noble, 
+          &quot;Searching for statistically significant regulatory modules&quot;, 
+          <i>Bioinformatics (Proceedings of the European Conference on Computational Biology)</i>,
+          19(Suppl. 2):ii16-ii25, 2003.
+          <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">[full text]</a>
+        </span>
+      </p>
     </div>
   </xsl:template>
 
@@ -1423,14 +1433,6 @@
         <xsl:value-of select="/mcast/@version"/> (Release date: <xsl:value-of select="/mcast/@release"/>)
       </div>
       <div class="subsection">
-        <a name="reference"/>
-        <h5>Reference</h5>
-        Timothy Bailey and William Stafford Noble,<br /> 
-        &quot;Searching for statistically significant regulatory modules&quot;, 
-        <i>Bioinformatics (Proceedings of the European Conference on Computational Biology)</i>,
-        19(Suppl. 2):ii16-ii25, 2003.<br/>
-      </div>
-      <div class="subsection">
         <a name="command" />
         <h5>Command line summary</h5>
         <textarea rows="1" style="width:100%;" readonly="readonly">
@@ -1478,7 +1480,6 @@
           <li>The <b>program</b> details including:
             <ol>
               <li>The <b>version</b> of MCAST and the date it was released. [<a href="#version">View</a>]</li>
-              <li>The <b>reference</b> to cite if you use MCAST in your research. [<a href="#reference">View</a>]</li>
               <li>The <b>command line summary</b> detailing the parameters with which you ran MCAST. [<a href="#command">View</a>]</li>
             </ol>
           </li>
