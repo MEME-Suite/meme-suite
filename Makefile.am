@@ -68,7 +68,7 @@ install-data-local:
 
 distdir = $(PACKAGE)_$(VERSION)
 
-CLEANFILES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties
+CLEANFILES = MemeSuite.properties
 
 distclean-local: clean-local
 clean-local: clean-ac
