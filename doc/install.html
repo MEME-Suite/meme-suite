@@ -128,7 +128,7 @@
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=$HOME/meme --with-url=http://meme.nbcr.net/meme
+          ./configure --prefix=$HOME/meme --with-url=http://meme.nbcr.net/meme --enable-build-libxml2 --enable-build-libxslt
           make
           make test
           make install
@@ -166,6 +166,12 @@
     if you do not want this feature.
     </li>
     <li>
+    The <code>--enable-build-libxml2 --enable-build-libxslt</code> flags use the
+    bundled versions of libxml2, libxslt and libexslt. You can omit these flags
+    and use the system installed copies but ensure that they are compatible as
+    otherwise linker errors will occur.
+    </li>
+    <li>
     <b>TROUBLESHOOTING:</b> If you get errors during this install it is probably due to your computer
     not having the <a href="#prerequisite">Prerequisite software</a> installed.
     You will want to read that section of this manual and run the <code>dependencies.pl</code>
@@ -183,6 +189,7 @@
       <ul>
         <li><a href="#prereq_perl">Perl</a></li>
         <li><a href="#prereq_python">Python</a></li>
+        <li><a href="#prereq_zlib">zlib</a></li>
         <li><a href="#prereq_commonutils">Assorted common utilities</a></li>
       </ul>
       <p>Optional software includes:</p>
@@ -190,11 +197,12 @@
         <li><a href="#prereq_mpi">MacPorts</a> - (Apple computers only) for easily installing prerequisite software.</li>
         <li><a href="#prereq_mpi">MPI</a> - for creating the high-speed, parallel version of MEME.</li>
         <li><a href="#prereq_gs">Ghostscript</a> - for creating PNG files.</li>
-        <li><a href="#prereq_libxml">libxml, libxslt &amp; libexslt</a></li>
+        <li><a href="#prereq_libxml">libxml2, libxslt &amp; libexslt</a></li>
       </ul>
       <p>Additionally if you want to install MEME Suite <b>web server</b> you will also need:</p>
       <ul>
-        <li><a href="#prereq_java">Java</a></li>
+        <li><a href="#prereq_java">Java Development Kit</a></li>
+        <li><a href="#prereq_ant">Apache Ant</a></li>
         <li><a href="#prereq_tomcat">Apache Tomcat</a></li>
         <li><a href="#prereq_opal">Opal</a></li>
         <li><a href="#prereq_bs">Batch Scheduler</a></li>
@@ -239,6 +247,11 @@
         Perl you will also need to use sudo.</p>
         <div class="command_list">sudo cpan Math::CDF</div>
 
+        <p><b>TROUBLESHOOTING:</b> On Linux the Perl modules related to XML
+        parsing may also require a system library installed. The Debian package
+        required is called <code>libexpat1-dev</code> so on Ubuntu and related
+        distributions the install command is:</p>
+        <div class="command_list">sudo apt-get install libexpat1-dev</div>
       </div>
 
 
@@ -256,6 +269,16 @@
         running programs like DREME.</p>
 
         <p><b>TROUBLESHOOTING:</b> The MEME Suite will not work with Python version 3.</p>
+      </div>
+
+      <h3 id="prereq_zlib" style="margin-top:10px">zlib</h3>
+      <div class="indent">
+        <p>The zlib library (<a href="http://www.zlib.net/">http://www.zlib.net/</a>)
+        is used to handle compressed files. It should already be installed on
+        OS X but may be required to be installed on some Linux distributions.</p>
+        <p>On Ubuntu and related distributions it can be installed with the command:</p>
+        <div class="command_list"
+         >sudo apt-get install zlib1g-dev</div>
       </div>
       
       <h3 id="prereq_commonutils" style="margin-top:10px">Assorted Common Utilities</h3>
@@ -280,6 +303,8 @@
           <li>autoconf</li>
           <li>automake</li>
           <li>libtool</li>
+          <li>wget</li>
+          <li><a href="#prereq_ant">ant</a></li>
         </ul>
         <p>On Apple computers if <a href="#prereq_macports">MacPorts</a> is
         installed then the developer required tools can be installed
@@ -288,6 +313,11 @@
          >sudo port install autoconf
           sudo port install automake
           sudo port install libtool</div>
+        <p>Ubuntu and related distributions can use the install commands:</p>
+        <div class="command_list"
+         >sudo apt-get install autoconf
+          sudo apt-get install automake
+          sudo apt-get install libtool</div>
       </div>
 
       <h3 id="prereq_applecmdline" style="margin-top:10px">Installing command-line tools on OS X</h3>
@@ -357,13 +387,13 @@
         <a href="http://xmlsoft.org/XSLT/EXSLT/index.html">libexslt</a> however it can detect and
         use these libaries if they are already installed on your computer and this will speed up
         the build process.</p>
-        <p>Be warned that the libxslt library is dependent on features in the libxml
+        <p>Be warned that the libxslt library is dependent on features in the libxml2
         library, so linking errors will occur if you try to use two incompatible versions.
-        If this occurs simply use the configure flags "--enable-build-libxml" and
+        If this occurs simply use the configure flags "--enable-build-libxml2" and
          "--enable-build-libxslt".</p>
       </div>
 
-      <h3 id="prereq_java">Java Development Kit Standard Edition (version 6 or higher) [for web server only]</h3>
+      <h3 id="prereq_java">Java Development Kit Standard Edition (version 6 or higher) [for web server or developer only]</h3>
       <div class="indent">
         <p>Java is used to compile and run the MEME Suite website and the
         sequence database updater.</p>
@@ -371,6 +401,18 @@
         <a href="http://www.oracle.com/technetwork/java/javase/downloads/index.html"
           >Java downloads</a> website. Linux users can alternatively use the 
         <a href="http://openjdk.java.net/">OpenJDK</a>.</p>
+        <p>Ubuntu and related distributions can use the install command:</p>
+        <div class="command_list">sudo apt-get install default-jdk</div>
+      </div>
+
+      <h3 id="prereq_ant">Apache Ant [for web server or developer only]</h3>
+      <div class="indent">
+        <p>Ant is Java's equivalent of a Make and is used to build the Java
+        code used by the website. Additionally Ant is used to create a list
+        of the website files when the developer only <code>bootstrap</code> 
+        script is run.</p>
+        <p>Ubuntu and related distributions can use the install command:</p>
+        <div class="command_list">sudo apt-get install ant</div>
       </div>
 
       <h3 id="prereq_tomcat">Apache Tomcat (version 7 or higher) [for web server only]</h3>
@@ -389,7 +431,7 @@
         <b>Do not get Opal 2.4</b> as it is incompatible.</p>
       </div>
 
-      <h3 id="prereq_mpi">Batch Scheduler [for web server on a compute cluster]</h3>
+      <h3 id="prereq_bs">Batch Scheduler [for web server on a compute cluster]</h3>
       <div class="indent">
           <p>A MEME Suite web server will work without a Batch Scheduler but
           if too many jobs are submitted performance will be very poor.
@@ -755,9 +797,10 @@
       <p>The bootstrap script does a number of tasks like:</p>
       <ul>
         <li>Checks the version of autoconf</li>
-        <li>Downloads the output example files.</li>
+        <li>Downloads the output example files and generates a file list for automake.</li>
+        <li>Uses ant to generate a file list of the website for automake.</li>
         <li>Builds configure script.</li>
-        <li>Builds Makefile.in files.</li>
+        <li>Builds Makefile.in files from Makefile.am files.</li>
         <li>Creates ARCHIVE_DATE and ARCHIVE_RELEASE files.</li>
       </ul>
 
