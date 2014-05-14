@@ -17,7 +17,7 @@ my $spamo_xml_ignore = [
       type => 'xml', ignore => $spamo_xml_ignore
     }
   ],
-  'results/spamo'
+  'results/spamo1'
 );
 # test spamo with a random (but unambiguous test)
 &test('spamo2', 'random distributed unambiguous',
@@ -31,6 +31,6 @@ my $spamo_xml_ignore = [
       type => 'xml', ignore => $spamo_xml_ignore
     }
   ],
-  'results/spamo'
+  'results/spamo2'
 );
 
