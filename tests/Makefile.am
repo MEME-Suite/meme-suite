@@ -7,9 +7,9 @@ AUTOMAKE_OPTIONS = no-dependencies
 ## Call additional Makefiles in child directories
 SUBDIRS = ame clustalw2fasta centrimo common create-priors draw-mhmm dreme fasta-center fimo \
           gomo mast mcast meme mhmm mhmms mhmmscan motiph psp-gen qvalue scaffold spamo \
-          tomtom web
+          tomtom web scripts
 
-DATAFILES = \
+DATA_FILES = \
   adh.s \
   crp0.s \
   farntrans5.s \
@@ -23,4 +23,4 @@ DATAFILES = \
   mini-drosoph.s \
   noq.s
 
-EXTRA_DIST = $(DATAFILES)
+EXTRA_DIST = $(DATA_FILES)

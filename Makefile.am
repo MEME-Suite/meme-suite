@@ -83,7 +83,7 @@ clean-ac:
 	rm -rf autom4te.cache
 
 test:
-	cd scripts; $(MAKE) check
+	cd tests/scripts; $(MAKE) check
 
 # Do not include .hg directories in the distribution
 # Update the archive revision and date to refer to the changeset tagged as

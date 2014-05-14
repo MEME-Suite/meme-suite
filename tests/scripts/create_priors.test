@@ -1,0 +1,25 @@
+&test('create-priors1', '',
+  'create-priors', '',
+  [ '-oc', 'results/create-priors_out', 'create-priors/DNaseHS_gm12878.wig'],
+  [
+    {
+      output => 'results/create-priors_out/priors.wig', 
+      reference => 'create-priors/priors.wig', 
+      type => 'text'
+    }
+  ],
+  'results/create-priors'
+);
+
+&test('create-priors2', '',
+  'create-priors', '',
+  [ '-oc', 'results/create-priors_out', 'create-priors/DNaseHS_gm12878.wig'],
+  [
+    {
+      output => 'results/create-priors_out/priors.dist', 
+      reference => 'create-priors/priors.dist', 
+      type => 'text'
+    }
+  ],
+  'results/create-priors'
+);

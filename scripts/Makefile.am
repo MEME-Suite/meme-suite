@@ -75,8 +75,6 @@ pythonlib_SCRIPTS = \
   $(BUILT_PYTHON_LIB) \
   $(NORMAL_PYTHON_LIB)
 
-MEME_TESTS = metatest
-
 INPUT_FILES = $(wildcard *.in)
 
 BUILT_UTILS = \
@@ -215,8 +213,6 @@ fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
 
 
 # Set automake targets
-TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
-TESTS = $(MEME_TESTS)
 bin_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 
 # Define which files to delete if target is 'make clean'.
@@ -225,8 +221,7 @@ CLEANFILES = \
   $(BUILT_PYTHON_LIB) \
   $(BUILT_UTILS) \
   $(WEBSITE_BUILT_WEBUTILS) \
-  $(MEME_SERVICES) \
-  metatest
+  $(MEME_SERVICES)
 
 EXTRA_DIST = \
   $(NORMAL_PERL_MOD) \
@@ -240,5 +235,3 @@ EXTRA_DIST = \
   usage-reports \
   $(INPUT_FILES)
 
-dist-hook:
-	rm -f $(distdir)/metatest
