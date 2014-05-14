@@ -1,3 +1,4 @@
+#!./test_driver.pl
 &test('ame1', 'basic enrichment test',
   'ame', '',
   ['--oc', 'results/ame1', '--silent', '--verbose', 1, 

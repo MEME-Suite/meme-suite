@@ -1,3 +1,4 @@
+#!./test_driver.pl
 &test('create-priors1', '',
   'create-priors', '',
   [ '-oc', 'results/create-priors1', 'create-priors/DNaseHS_gm12878.wig'],

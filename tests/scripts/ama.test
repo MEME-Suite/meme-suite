@@ -1,3 +1,4 @@
+#!./test_driver.pl
 &test(
   'ama1', 'max-odds, no p-values',
   'ama', '',

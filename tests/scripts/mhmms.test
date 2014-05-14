@@ -1,3 +1,4 @@
+#!./test_driver.pl
 # Test mhmms with --maxseqs option (r1635)
 &test('mhmms1', 'test --maxseqs option',
   'mhmms', '',

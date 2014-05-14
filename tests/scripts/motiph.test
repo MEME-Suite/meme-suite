@@ -1,3 +1,4 @@
+#!./test_driver.pl
 # Test motiph
 &test('motiph1', '',
   'motiph', '',

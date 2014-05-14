@@ -1,3 +1,4 @@
+#!./test_driver.pl
   &test('fasta-dinucleotide-shuffle1', '',
     'fasta-dinucleotide-shuffle', '',
     ['-f', 'Klf1-200-100.s', '-t', '-dinuc'],

@@ -1,3 +1,4 @@
+#!./test_driver.pl
 &test('fasta-center1', '',
   'fasta-center', 'Klf1-200.s',
   ['-len', 100],

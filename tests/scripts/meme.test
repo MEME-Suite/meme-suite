@@ -1,3 +1,4 @@
+#!./test_driver.pl
 my @datasets = ('crp0');
 if (&is_comprehensive()) {
   push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin', 'adh');

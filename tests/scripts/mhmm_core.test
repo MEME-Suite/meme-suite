@@ -1,3 +1,4 @@
+#!./test_driver.pl
 my $counter = 1;
 foreach my $dset ('crp0', 'lipo') {
   # Create input filenames.

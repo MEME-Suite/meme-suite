@@ -1,3 +1,4 @@
+#!./test_driver.pl
 my @datasets = ('crp0', 'lipo');
 my %darg_set = ('crp0' => ['--dna'], 'lipo' => []);
 my $counter = 1;

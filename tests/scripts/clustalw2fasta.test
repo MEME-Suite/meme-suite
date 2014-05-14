@@ -1,3 +1,4 @@
+#!./test_driver.pl
 &test('clustalw2fasta1', '',
   'clustalw2fasta', '',
   ['common/test.aln'],

@@ -1,3 +1,4 @@
+#!./test_driver.pl
 # xml parts to ignore in SpaMo output
 my $spamo_xml_ignore = [
     '^spamo@(release|version)$', '^spamo:model:command_line#value$', 

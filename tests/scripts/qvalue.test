@@ -1,3 +1,4 @@
+#!./test_driver.pl
 # qvalue test is failing on some platforms. Issue with platfrom variation
 # in random number generators? FIXME
 &test('qvalue1', '',
