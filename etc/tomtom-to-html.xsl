@@ -277,6 +277,7 @@
           Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
           &quot;Quantifying similarity between motifs&quot;,
           <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
+          <a href="http://genomebiology.com/2007/8/2/R24">[full text]</a>
         </span>
       </p>
     </div>

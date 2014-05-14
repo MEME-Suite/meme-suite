@@ -256,7 +256,7 @@ MemeMenu.data = {
           "divider": true,
           "title": "Motif Enrichment"
         }, {
-          "title": "AME",
+          "title": "AME Sample",
           "info": "See sample output from AME.",
           "url": "doc/examples/ame_example_output_files/ame.html"
         }, {
@@ -268,7 +268,7 @@ MemeMenu.data = {
           "info": "See sample output from SpaMo",
           "url": "doc/examples/spamo_example_output_files/spamo.html"
         }, {
-          "title": "GOMo",
+          "title": "GOMo Sample",
           "info": "See sample output from GOMo.",
           "url": "doc/examples/gomo_example_output_files/gomo.html"
         }, {

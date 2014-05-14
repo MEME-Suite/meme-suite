@@ -599,6 +599,7 @@
         If you use DREME in your research please cite the following paper:<br />
         <span class="citation">
           Timothy L. Bailey, "DREME: Motif discovery in transcription factor ChIP-seq data", <i>Bioinformatics</i>, <b>27</b>(12):1653-1659, 2011.
+          <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1653">[full text]</a>
         </span>
       </p>
     </div>

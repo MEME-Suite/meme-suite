@@ -198,6 +198,7 @@
           Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
           &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
           <i>Bioinformatics</i>, <b>26</b>(7), 860-866, 2010.
+          <a href="http://bioinformatics.oxfordjournals.org/content/26/7/860.full">[full text]</a>
         </span>
       </p>
     </div>

@@ -258,6 +258,7 @@
           Timothy L. Bailey and Michael Gribskov,
           &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
           <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
+          <a href="http://bioinformatics.oxfordjournals.org/content/14/1/48">[pdf]</a>
         </span>
       </p>
     </div>

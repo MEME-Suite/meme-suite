@@ -80,6 +80,7 @@
       Charles E. Grant, Timothy L. Bailey, and William Stafford Noble,
       &quot;FIMO: Scanning for occurrences of a given motif&quot;,
       <i>Bioinformatics</i>, <b>27</b>(7):1017&#45;1018, 2011.
+      <a href="http://bioinformatics.oxfordjournals.org/content/27/7/1017">[full text]</a>
     </p>
   </xsl:template>
 
