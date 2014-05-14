@@ -15,7 +15,7 @@ OBSOLETE_TEST_FILES = clustalw2fasta.test fasta-io.test mhmm_core.test \
   mhmm-io.test mhmms.test mhmmscan.test shadow.test 
 
 # Broken tests
-XFAIL_TESTS = ame.test
+XFAIL_TESTS = 
 
 TEST_LOG_DRIVER = $(PERL) test_driver.pl
 
