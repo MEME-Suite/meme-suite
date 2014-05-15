@@ -72,26 +72,53 @@ tmp=$tmp/meme_examples_download.$RANDOM.$RANDOM.$RANDOM.$$
 echo "Downloading sample output files"
 wget -nv -P $tmp http://research.imb.uq.edu.au/~j.johnson/examples.tgz
 if [ $? != 0 ]; then
-  echo "Failed to download sample output files"
+  echo "Failed to download sample output files! Skipping." 1>&2
   echo 'EXAMPLE_OUTPUT_FILES =  ' > doc/examples/examples.mk
 else
   # Create a file to track the extracted files
-  echo "Creating a Makefile to list all the sample output files"
+  echo "Creating examples.mk to list all the sample output files"
   echo 'EXAMPLE_OUTPUT_FILES = \' > doc/examples/examples.mk
   tar -tzf $tmp/examples.tgz | sed -e '/\/$/d' -e 's/^/  /;$q;s/$/ \\/' >> doc/examples/examples.mk
+  if [ $? != 0 ]; then
+    echo "Error: unable to generate list of the sample output files! Exiting." 1>&2
+    exit 1
+  fi
   # Extract example files
   echo "Extracting the sample output files"
   tar -xz -C doc/examples -f $tmp/examples.tgz
+  if [ $? != 0 ]; then
+    echo "Error: unable to extract the sample output files! Exiting." 1>&2
+    exit 1
+  fi
 fi
 # remove temporary directory
 echo "Removing the temporary directory"
 rm -r $tmp
 # Create listing of website files
-ant generate-web-file-list
+echo "Creating website.mk to list all the website files"
+# ant is annoyingly verbose - you'd think that -q would shut it up but it doesn't
+ant  generate-web-file-list > /dev/null
+if [ $? != 0 ]; then
+  echo "Error: unable to generate list of the website files! Exiting." 1>&2
+  exit 1
+fi
 # create Makefile.in files
+echo "Running autoheader"
 autoheader
-automake -a -c 
+if [ $? != 0 ]; then
+  echo "Error: autoheader failed! Exiting." 1>&2
+fi
+echo "Running automake"
+# we use a lot of GNU extensions in our Makefiles so there's no point in displaying compatibility warnings
+automake -a -c -W no-portability
+if [ $? != 0 ]; then
+  echo "Error: automake failed! Exiting." 1>&2
+fi
+echo "Running autoconf"
 autoconf
+if [ $? != 0 ]; then
+  echo "Error: autoconf failed! Exiting." 1>&2
+fi
 
 # remove the ARCHIVE_REVISION and ARCHIVE_DATE files so they are regenerated
 if [ -e ARCHIVE_REVISION ]
