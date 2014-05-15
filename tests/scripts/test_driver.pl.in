@@ -18,26 +18,30 @@ test_driver - Custom test driver for MEME Suite
 
 =head1 SYNOPSIS
 
-test_driver [options] <test>+
+test_driver [options] <TEST>+
 
   Options:
     --test-name=NAME
-      The name of the test to report in logging.
+      The name of the test to report in logging. This program does not make use
+      of this option but it is required by the API.
 
     --log-file=PATH.log
-      The name of the log file to create.
+      The name of the log file to create. If this is not specified then a log
+      file will be created based on the filename of the test.
 
     --trs-file=PATH.trs
-      The name of the test result file to create.
+      The name of the test result file to create. If this is not specified then
+      a trs file will be created based on the filename of the test.
 
     --color-tests={yes|no}
-      Should test console output be coloured.
+      Should test console output be coloured (default no).
 
     --expect-failure={yes|no}
-      Should the test be expected to fail.
+      Should the test be expected to fail (default no).
 
     --enable-hard-errors={yes|no}
       Should hard error be treated differently from normal errors (default yes).
+      I have no idea what a "hard error" is so I just ignore this option.
 
     --cores=NUM
       How many cores should multi-threaded programs use.
@@ -64,6 +68,8 @@ test_driver [options] <test>+
 my $test_name = undef;
 my $log_fh = undef;
 my $trs_fh = undef;
+my $test_log_fh = undef;
+my $test_trs_fh = undef;
 my $color_tests = 0; # FALSE
 my $expect_failure = 0; # FALSE
 my $enable_hard_errors = 1; # TRUE
@@ -115,8 +121,6 @@ sub setup {
   # create the log file
   if (defined($log_filename)) {
     sysopen($log_fh, $log_filename, O_WRONLY | O_CREAT | O_TRUNC) or die("Unable to write to log file $log_filename: $!");
-  } else {
-    $log_fh = \*STDERR;
   }
   # create the test result file
   if (defined($trs_filename)) {
@@ -149,18 +153,19 @@ sub teardown {
     close($trs_fh);
     $trs_fh = undef;
   }
-  close($log_fh) unless ($log_fh == \*STDERR);
+  if (defined($log_fh)) {
+    close($log_fh);
+    $log_fh = undef;
+  }
 }
 
 sub process_result {
   my ($result, $name, $description) = @_;
   die("Invalid result") unless ($result =~ m/^(?:X?PASS|X?FAIL|SKIP|ERROR)$/);
   $results{$result}++;
-  if (defined($trs_fh)) {
-    print $trs_fh ':test-result: ' . $result . 
-        (defined($name) ? ' ' . $name : '') . 
-        (defined($description) ? ' ' . $description : '') . "\n";
-  }
+  print $test_trs_fh ':test-result: ' . $result . 
+      (defined($name) ? ' ' . $name : '') . 
+      (defined($description) ? ' ' . $description : '') . "\n";
   my ($start, $end) = ('', '');
   if ($color_tests) {
     my %colours = (PASS => "32", XPASS => "31", FAIL => "31", XFAIL => "32;1", SKIP => "34;1", ERROR => "35");
@@ -172,17 +177,39 @@ sub process_result {
 
 sub run_tests {
   foreach my $test_filename (@tests) {
+    if (defined($trs_fh)) {
+      $test_trs_fh = $trs_fh;
+    } else {
+      my $trs_filename = $test_filename;
+      $trs_filename =~ s/\.[^\.]+$//; # remove extension
+      $trs_filename .= '.trs';
+      sysopen($test_trs_fh, $trs_filename, O_WRONLY | O_CREAT | O_TRUNC) 
+        or die("Unable to write to test result file $trs_filename: $!");
+    }
+    if (defined($log_fh)) {
+      $test_log_fh = $log_fh;
+    } else {
+      my $log_filename = $test_filename;
+      $log_filename =~ s/\.[^\.]+$//; # remove extension
+      $log_filename .= '.log';
+      sysopen($test_log_fh, $log_filename, O_WRONLY | O_CREAT | O_TRUNC) 
+        or die("Unable to write to test log file $log_filename: $!");
+    }
     my $return;
     unless ($return = do $test_filename) {
       if ($@) {
-        print $log_fh "Error parsing test $test_filename: $@\n";
+        print $test_log_fh "Error parsing test $test_filename: $@\n";
       } elsif (not defined $return) {
-        print $log_fh "Can't open test $test_filename: $!\n";
+        print $test_log_fh "Can't open test $test_filename: $!\n";
       } else {
         next;
       }
       &process_result('ERROR', $test_filename)
     }
+    close($test_trs_fh) unless (defined($trs_fh));
+    $test_trs_fh = undef;
+    close($test_log_fh) unless (defined($log_fh));
+    $test_log_fh = undef;
   }
 }
 
@@ -234,31 +261,31 @@ sub test {
       (ALL_VAR => \$messages, ALL_NAME => 'log'))
   );
   # Print out the command
-  print $log_fh '*' x 79 . "\n";
-  print $log_fh "Test $name ...\n";
-  print $log_fh &ExecUtils::stringify_args2(%opts), "\n";
+  print $test_log_fh '*' x 79 . "\n";
+  print $test_log_fh "Test $name ...\n";
+  print $test_log_fh &ExecUtils::stringify_args2(%opts), "\n";
   unless (-e catfile($opts{BIN}, $opts{PROG})) {
-    printf($log_fh "Program %s not found!\n", $program);
+    printf($test_log_fh "Program %s not found!\n", $program);
     $failed = 0;
     $skipped = 1;
     goto CLEANUP;
   }
   # Run the command
   $status = &ExecUtils::invoke(%opts);
-  print $log_fh $messages;
+  print $test_log_fh $messages;
   # close stdout file
   close($stdout_fh) if ($with_stdout);
   # check status
-  print $log_fh $sep if $status;
+  print $test_log_fh $sep if $status;
   if ($status == -1) {
-    printf($log_fh "Failed to run %s: %s\n", $program, $!);
+    printf($test_log_fh "Failed to run %s: %s\n", $program, $!);
   } elsif ($status & 127) {
-    printf($log_fh
+    printf($test_log_fh
       "%s died with signal %d, %s coredump.\n", 
       $program, ($status & 127), ($status & 128) ? 'with' : 'without'
     );
   } elsif ($status != 0) {
-    printf($log_fh "%s exited with value %d indicating failure.\n", $program, $? >> 8);
+    printf($test_log_fh "%s exited with value %d indicating failure.\n", $program, $? >> 8);
   }
   goto CLEANUP if $status;
 
@@ -277,16 +304,16 @@ sub test {
 
     # check that the output we're expecting actually exists
     unless (-e $output) {
-      print $log_fh $sep unless ($failed || $skipped);
-      printf($log_fh "%s did not create the file \"%s\"\n", $program, $output);
+      print $test_log_fh $sep unless ($failed || $skipped);
+      printf($test_log_fh "%s did not create the file \"%s\"\n", $program, $output);
       $updatable = 0; #FALSE (no file to allow update)
       $failed = 1; #TRUE
       next;
     }
     # check that the reference xml exists
     unless (-e $reference) {
-      print $log_fh $sep unless ($failed || $skipped);
-      printf($log_fh "Could not find the reference file \"%s\"\n", $reference);
+      print $test_log_fh $sep unless ($failed || $skipped);
+      printf($test_log_fh "Could not find the reference file \"%s\"\n", $reference);
       $skipped = 1; #TRUE
       next;
     }
@@ -306,14 +333,14 @@ sub test {
     }
     # see if any differences were found
     if ($diff) {
-      print $log_fh $sep unless ($failed || $skipped);
-      print $log_fh $diff;
+      print $test_log_fh $sep unless ($failed || $skipped);
+      print $test_log_fh $diff;
       $failed = 1; #TRUE
     }
   }
   # update
   if (defined($update) && $updatable) {
-    print $log_fh "Updating reference files.\n";
+    print $test_log_fh "Updating reference files.\n";
     for (my $i = 0; $i < $comparison_count; $i++) {
       $comparison = @{$comparisons}[$i];
       my $output = $comparison->{output};
@@ -329,13 +356,13 @@ CLEANUP:
   # test result
   if ($failed) {
     &process_result(($expect_failure ? 'XFAIL' : 'FAIL'), $name, $description);
-    print $log_fh "FAILED!\n";
+    print $test_log_fh "FAILED!\n";
   } elsif ($skipped) {
     &process_result('SKIP', $name, $description);
-    print $log_fh "SKIPPED!\n";
+    print $test_log_fh "SKIPPED!\n";
   } else {
     &process_result(($expect_failure ? 'XPASS' : 'PASS'), $name, $description);
-    print $log_fh "PASSED!\n";
+    print $test_log_fh "PASSED!\n";
   }
   return 1;
 }
