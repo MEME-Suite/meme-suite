@@ -8,7 +8,6 @@ tags
 *.log
 *.pyc
 *.sed
-*.trs
 *.class
 
 syntax: regexp
@@ -100,7 +99,6 @@ logging.conf
 ^scripts/meme-get-motif$
 ^scripts/meme-rename$
 ^scripts/meme_xml_to_html$
-^scripts/metatest$
 ^scripts/mhmm2html$
 ^scripts/psp-gen$
 ^scripts/texit$
@@ -178,6 +176,8 @@ logging.conf
 
 # dir: tests
 ^tests/results$
+^tests/scripts/.*\.trs$
+^tests/scripts/test_driver$
 
 # dir: website
 ^website/src/MemeSuite\.properties$
