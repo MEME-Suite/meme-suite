@@ -1,4 +1,4 @@
-#!./test_driver --status
+#!/usr/bin/perl test_driver --status
   &test('fasta-dinucleotide-shuffle1', '',
     'fasta-dinucleotide-shuffle', '',
     ['-f', 'Klf1-200-100.s', '-t', '-dinuc'],

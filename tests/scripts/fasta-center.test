@@ -1,4 +1,4 @@
-#!./test_driver --status
+#!/usr/bin/perl test_driver --status
 &test('fasta-center1', '',
   'fasta-center', 'Klf1-200.s',
   ['-len', 100],

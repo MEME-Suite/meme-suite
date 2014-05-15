@@ -1,4 +1,4 @@
-#!./test_driver --status
+#!/usr/bin/perl test_driver --status
 my $counter = 1;
 foreach my $dset ('crp0', 'lipo') {
   # Create input filenames.

@@ -1,4 +1,4 @@
-#!./test_driver --status
+#!/usr/bin/perl test_driver --status
 # Test fimo
 &test('fimo1', '',
   'fimo', '',

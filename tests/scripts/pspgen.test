@@ -1,4 +1,4 @@
-#!./test_driver --status
+#!/usr/bin/perl test_driver --status
 # Test psp-gen on DNA
 &test('psp-gen1', 'DNA sequences',
   'psp-gen', '',

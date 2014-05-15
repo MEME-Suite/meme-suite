@@ -1,4 +1,4 @@
-#!./test_driver --status
+#!/usr/bin/perl test_driver --status
 my $ignore = ['Create date', 'microsec', 'millisec', '# version', 
   'Total time', '^CPU:', '^Overhead'];
 &test('mhmmscan1', '',
