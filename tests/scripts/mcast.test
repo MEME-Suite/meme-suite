@@ -1,4 +1,4 @@
-#!./test_driver.pl
+#!./test_driver --status
 # Test mcast (basic)
 &test('mcast1', '',
   'mcast', '',

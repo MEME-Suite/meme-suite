@@ -1,4 +1,4 @@
-#!./test_driver.pl
+#!./test_driver --status
 &test(
   'ama1', 'max-odds, no p-values',
   'ama', '',

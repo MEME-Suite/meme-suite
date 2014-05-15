@@ -1,4 +1,4 @@
-#!./test_driver.pl
+#!./test_driver --status
 my @datasets = ('crp0', 'INO_up800', 'farntrans5', 'lipocalin', 'adh');
 my @models = ('oops', 'zoops', 'tcm');
 my $mast_ignore = [

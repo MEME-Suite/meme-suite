@@ -1,4 +1,4 @@
-#!./test_driver.pl
+#!./test_driver --status
 # Test fimo
 &test('fimo1', '',
   'fimo', '',

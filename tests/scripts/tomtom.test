@@ -1,4 +1,4 @@
-#!./test_driver.pl
+#!./test_driver --status
 my @mode = ("allr", "ed", "kullback",
   #"pearson",
   "sandelin", "blic1", "blic5");

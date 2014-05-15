@@ -1,4 +1,4 @@
-#!./test_driver.pl
+#!./test_driver --status
 &test('centrimo1', 'centrimo with flip',
   'centrimo', '',
   ['-verbosity', 1, '-oc', 'results/centrimo', '-flip',

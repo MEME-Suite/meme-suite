@@ -1,4 +1,4 @@
-#!./test_driver.pl
+#!./test_driver --status
 # xml parts to ignore in DREME output
 my $dreme_xml_ignore = [
     '^dreme@(release|version)$', '^dreme:model:command_line#value$', 

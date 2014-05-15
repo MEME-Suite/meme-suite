@@ -1,4 +1,4 @@
-#!./test_driver.pl
+#!./test_driver --status
 &test('clustalw2fasta1', '',
   'clustalw2fasta', '',
   ['common/test.aln'],
