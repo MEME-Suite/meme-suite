@@ -172,7 +172,7 @@ sub process_result {
     $start = "\033[".$colours{$result}."m";
     $end = "\033[0m";
   }
-  print $start, $result, ' ', $name, $end, "\n";
+  print $start, $result, ': ', $name, $end, "\n";
 }
 
 sub run_tests {
