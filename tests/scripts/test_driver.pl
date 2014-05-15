@@ -51,6 +51,9 @@ test_driver [options] <test>+
     --noclean
       Do not remove test files from passing tests.
 
+    --status
+      Test status will be reported as an exit code: 0 = success, 1 = failure, 77 = skipped, 99 = error
+
     --help|?
       Display this help message
 
@@ -68,6 +71,7 @@ my $cores = 1;
 my $update = undef;
 my $comprehensive = 0; # FALSE
 my $noclean = 0; # FALSE
+my $report_status = 0; # FALSE
 my $noxml = 0; # FALSE
 my @tests = ();
 my %results = (PASS => 0, FAIL => 0, XPASS => 0, XFAIL => 0, SKIP => 0, ERROR => 0);
@@ -98,6 +102,7 @@ sub setup {
     "cores=i" => \$cores,
     "comprehensive" => \$comprehensive,
     "noclean" =>\$noclean,
+    "status" => \$report_status,
     "help|?" => \$help
   ) or pod2usage(2);
   pod2usage(0) if $help;
@@ -346,3 +351,13 @@ sub num_cores {
 &setup();
 &run_tests();
 &teardown();
+if ($report_status) {
+  # some tests are broken
+  exit(99) if ($results{ERROR} > 0);
+  # some tests returned bad results
+  exit(1) if ($results{FAIL} > 0 || $results{XPASS} > 0);
+  # some tests were skipped or no tests were run
+  exit(77) if ($results{SKIP} > 0 || ($results{PASS} == 0 && $results{XFAIL} == 0));
+  # all tests passed
+}
+exit(0);
