@@ -6,7 +6,7 @@ SUBDIRS = include .
 DIST_SUBDIRS = include .
 noinst_LTLIBRARIES = libxml2.la
 
-INCLUDES =  -I@srcdir@ -I@srcdir@/include
+AM_CPPFLAGS =  -I@srcdir@ -I@srcdir@/include
 
 # We don't control this code so turn off warnings.
 libxml2_la_CFLAGS =  $(AM_CFLAGS) $(INCLUDES) -w

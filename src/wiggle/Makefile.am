@@ -2,7 +2,7 @@
 
 noinst_LTLIBRARIES = libwiggle.la
 
-INCLUDES = -I@srcdir@
+AM_CPPFLAGS = -I@srcdir@
 
 # We don't control this code so turn off warnings.
 libwiggle_la_CFLAGS =  $(AM_CFLAGS) -w
