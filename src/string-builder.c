@@ -165,6 +165,7 @@ void str_append_code(STR_T *strb, int32_t code_point) {
   char code_unit[7];
   int bytes;
   unicode_to_string(code_point, code_unit, &bytes);
+  code_unit[bytes] = '\0';
   str_append(strb, code_unit, bytes);
 }
 
@@ -204,6 +205,7 @@ void str_insert_code(STR_T *strb, int offset, int32_t code_point) {
   char code_unit[7];
   int bytes;
   unicode_to_string(code_point, code_unit, &bytes);
+  code_unit[bytes] = '\0';
   str_insert(strb, offset, code_unit, bytes);
 }
 
@@ -372,7 +374,7 @@ int32_t str_code(STR_T *strb, int pos) {
   } else {
     assert(pos < strb->size);
   }
-  return unicode_from_string(strb->data, strb->size, NULL);
+  return unicode_from_string(strb->data+pos, strb->size, NULL);
 }
 
 /*

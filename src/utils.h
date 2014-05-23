@@ -320,7 +320,8 @@ BOOLEAN_T boolean_from_string(char* true_or_false);
 /*************************************************************************
  * Writes a unicode codepoint in UTF-8 encoding to the start of the buffer
  * and return it, optionally record the length of the written code unit.
- * The buffer must be at least 7 bytes long. The output is null terminated.
+ * The buffer must be at least 6 bytes long to hold any valid codepoint
+ * though it will use the minimum possible. The output is NOT null terminated.
  *************************************************************************/
 char* unicode_to_string(uint32_t code, char *buffer, int *code_unit_length);
 

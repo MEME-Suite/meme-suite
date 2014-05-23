@@ -38,10 +38,15 @@ int regexec_or_die(const char *name, const regex_t *preg, const char *string,
 void regex_err(const char *name, regex_t *regex, int match_ret);
 
 /*****************************************************************************
+ * Get the integer (in the specifed base) matched by the regular expression match.
+ ****************************************************************************/
+int regex_int_with_base(regmatch_t *match, const char *str, int base, 
+    int nomatch_default);
+
+/*****************************************************************************
  * Get the integer matched by the regular expression match.
  ****************************************************************************/
-int regex_int(regmatch_t *match, const char *str, 
-    int nomatch_default);
+#define regex_int(m, s, d) regex_int_with_base(m, s, 10, d)
 
 /*****************************************************************************
  * Get the double matched by the regular expression match.

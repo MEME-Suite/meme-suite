@@ -59,7 +59,7 @@ void regex_err(const char *name, regex_t *regex, int match_ret) {
 /*****************************************************************************
  * Get the integer matched by the regular expression match.
  ****************************************************************************/
-int regex_int(regmatch_t *match, const char *str, 
+int regex_int_with_base(regmatch_t *match, const char *str, int base, 
     int nomatch_default) {
   char storage[50];
   char *buffer;
@@ -77,7 +77,7 @@ int regex_int(regmatch_t *match, const char *str,
     }
     for (i = 0, j = match->rm_so; i < len; ++i, ++j) buffer[i] = str[j];
     buffer[i] = '\0';
-    lnum = strtol(buffer, NULL, 10);
+    lnum = strtol(buffer, NULL, base);
     if (buffer != storage) free(buffer);
     if (lnum > INT_MAX) {
       errno = ERANGE;
