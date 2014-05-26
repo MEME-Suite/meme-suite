@@ -49,6 +49,7 @@ USELESS_PROGS = \
   mhmm-io
 
 PROGS = \
+  alph-in \
   alphtype \
   ama \
   ame \
@@ -204,6 +205,10 @@ libcommon_la_SOURCES = \
 alphtype_CFLAGS = $(AM_CFLAGS)
 alphtype_LDADD = libcommon.la
 alphtype_SOURCES = alphtype.c
+
+alph_in_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+alph_in_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+alph_in_SOURCES = alph-in.c
 
 # Describe the source files and build options for each executable
 ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)

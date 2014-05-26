@@ -118,6 +118,7 @@ logging.conf
 ^src/.*\.Po$
 ^src/.*\.Plo$
 # programs
+^src/alph-in$
 ^src/alphtype$
 ^src/ama$
 ^src/ame$
