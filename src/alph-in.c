@@ -1,5 +1,8 @@
 
 #include <assert.h>
+#include <float.h>
+#include <limits.h>
+#include <math.h>
 #include <regex.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -31,19 +34,27 @@ typedef enum {
   STATE_AMBIG
 } STATE_EN;
 
+// Store a CIELAB colour
+typedef struct {
+  double l;
+  double a;
+  double b;
+} LAB_COLOUR_T;
+
 // Stores information on a symbol
 typedef struct {
   char symbol;
   int colour;
   char *name;
   char complement;
-  char *equals;
+  char *comprise;
 } ALPH_SYM_T;
 
 // state of the alphabet parser
 struct alph_reader {
   // parse input into lines
   bool is_done;
+  bool had_error;
   bool in_string;
   bool in_comment;
   bool last_is_nl;
@@ -55,10 +66,11 @@ struct alph_reader {
   struct patterns re;
   // parser
   STATE_EN state;
-  // data
   int version;
   RBTREE_T* core;
   RBTREE_T* ambigs;
+  bool seen_lower_case;
+  bool seen_upper_case;
 };
 
 // REGULAR EXPRESSION FRAGMENTS
@@ -97,6 +109,132 @@ static const char* CORE_PAIR_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"
 // match[7] = core symbols
 static const char* AMBIG_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"+="S"+("SYM"*)"S"*$";
 
+// Convert a colour in the HSV colourspace into the RGB colourspace.
+// It is easy to create colours in the HSV colourspace but then we need it in
+// the RGB colourspace to actually use.
+static int hsv2rgb(double h, double s, double v) {
+  double r, g, b, f, p, q, t;
+  int i;
+  uint8_t red, blue, green;
+  int rgb;
+  if (s == 0) {
+    // achromatic (grey)
+    r = v; g = v; b = v;
+  } else {
+    h /= 60;
+    i = floor(h);
+    f = h - i;
+    p = v * (1.0 - s);
+    q = v * (1.0 - (s * f));
+    t = v * (1.0 - (s * (1.0 - f)));
+    switch (i) {
+      case 0:  r = v; g = t; b = p; break;
+      case 1:  r = q; g = v; b = p; break;
+      case 2:  r = p; g = v; b = t; break;
+      case 3:  r = p; g = q; b = v; break;
+      case 4:  r = t; g = p; b = v; break;
+      default: r = v; g = p; b = q; break;
+    }
+  }
+  red = (uint8_t)round(r * 255.0);
+  green = (uint8_t)round(g * 255.0);
+  blue = (uint8_t)round(b * 255.0);
+  rgb = (red << 16) | (green << 8) || blue;
+  return rgb;
+}
+
+// Convert a colour in the RGB colourspace into the CIELAB colourspace.
+// The CIELAB colourspace will allow us to determine how similar colours are.
+static LAB_COLOUR_T rgb2lab(int rgb) {
+  LAB_COLOUR_T out;
+  double red, green, blue, c1, c2, c3, x, y, z;
+  // Split into RGB components
+  red = ((rgb >> 16) & 0xFF);
+  green = ((rgb >> 8) & 0xFF);
+  blue = (rgb & 0xFF);
+
+  // =========================================================================
+  // Convert RGB into XYZ colourspace
+  // =========================================================================
+
+  // start by changing the range to 0 to 1
+  c1 = red / 255.0;
+  c2 = green / 255.0;
+  c3 = blue / 255.0;
+
+  // adjust values
+  if (c1 > 0.04045) {
+    c1 = (c1 + 0.055) / 1.055;
+    c1 = pow(c1, 2.4);
+  } else {
+    c1 = c1 / 12.92;
+  }
+  if (c2 > 0.04045) {
+    c2 = (c2 + 0.055) / 1.055;
+    c2 = pow(c2, 2.4);
+  } else {
+    c2 = c2 / 12.92;
+  }
+  if (c3 > 0.04045) {
+    c3 = (c3 + 0.055) / 1.055;
+    c3 = pow(c3, 2.4);
+  } else {
+    c3 = c3 / 12.92;
+  }
+  // adjust range again
+  c1 *= 100.0;
+  c2 *= 100.0;
+  c3 *= 100.0;
+  // apply matrix transform
+  x = (c1 * 0.4124) + (c2 * 0.3576) + (c3 * 0.1805);
+  y = (c1 * 0.2126) + (c2 * 0.7152) + (c3 * 0.0722);
+  z = (c1 * 0.0193) + (c2 * 0.1192) + (c3 * 0.9505);
+
+  // =========================================================================
+  // Convert XYZ into Lab colourspace
+  // =========================================================================
+
+  c1 = x / 95.047;
+  c2 = y / 100.0;
+  c3 = z / 108.883;
+
+  if (c1 > 0.008856) {
+    c1 = pow(c1, 1.0 / 3.0);
+  } else {
+    c1 = (7.787 * c1) + (16.0 / 116.0);
+  }
+  if (c2 > 0.008856) {
+    c2 = pow(c2, 1.0 / 3.0);
+  } else {
+    c2 = (7.787 * c2) + (16.0 / 116.0);
+  }
+  if (c3 > 0.008856) {
+    c3 = pow(c3, 1.0 / 3.0);
+  } else {
+    c3 = (7.787 * c3) + (16.0 / 116.0);
+  }
+  out.l = (116.0 * c2) - 16;
+  out.a = 500.0 * (c1 - c2);
+  out.b = 200.0 * (c2 - c3);
+  return out;
+}
+
+// calculate how different two colours look
+static double lab_dist(LAB_COLOUR_T lab1, LAB_COLOUR_T lab2) {
+  double c1, c2, dc, dl, da, db, dh, first, second, third;
+  c1 = sqrt((lab1.l * lab1.l) + (lab1.a * lab1.a));
+  c2 = sqrt((lab2.l * lab2.l) + (lab2.a * lab2.a));
+  dc = c1 - c2;
+  dl = lab1.l - lab2.l;
+  da = lab1.a - lab2.a;
+  db = lab1.b - lab2.b;
+  dh = sqrt((da * da) + (db * db) - (dc * dc));
+  first = dl;
+  second = dc / (1.0 + (0.045 * c1));
+  third = dh / (1.0 + (0.015 * c1));
+  return sqrt((first * first) + (second * second) + (third * third));
+}
+
 // This just compiles the regular expressions used by the parser.
 static void compile_patterns(struct patterns *re) {
   regcomp_or_die("header", &(re->header), HEADER_RE, REG_EXTENDED);
@@ -114,15 +252,15 @@ static void free_patterns(struct patterns *re) {
 }
 
 // This wraps the passed parameters in a ALPH_SYM_T structure
-// it does NOT copy the name and equals fields.
-static ALPH_SYM_T* alph_sym_create(char symbol, char *name, int32_t colour, char complement, char* equals) {
+// it does NOT copy the name and comprise fields.
+static ALPH_SYM_T* alph_sym_create(char symbol, char *name, int32_t colour, char complement, char* comprise) {
   ALPH_SYM_T* sym;
   sym = mm_malloc(sizeof(ALPH_SYM_T));
   sym->symbol = symbol;
   sym->colour = colour;
   sym->name = name;
   sym->complement = complement;
-  sym->equals = equals;
+  sym->comprise = comprise;
   return sym;
 }
 
@@ -141,6 +279,7 @@ ALPH_READER_T* alph_reader_create() {
   memset(reader, 0, sizeof(ALPH_READER_T));
   compile_patterns(&(reader->re));
   reader->is_done = false;
+  reader->had_error = false;
   reader->in_string = false;
   reader->in_comment = false;
   reader->last_is_nl = false;
@@ -149,11 +288,11 @@ ALPH_READER_T* alph_reader_create() {
   reader->line_num = 0;
   reader->line = str_create(100);
   reader->state = STATE_HEADER;
-  // init data
   reader->version = 0;
   reader->core = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
   reader->ambigs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
-
+  reader->seen_lower_case = false;
+  reader->seen_upper_case = false;
   return reader;
 }
 
@@ -179,6 +318,7 @@ static bool is_line_empty(const char *line) {
 
 // Record an error message for reporting to the calling program
 static void error(ALPH_READER_T *reader, const int64_t line_num, char* format, ...) {
+  reader->had_error = true;
   //TODO store errors for reporting
   va_list ap;
   va_start(ap, format);
@@ -295,6 +435,8 @@ static void process_core(ALPH_READER_T *reader, const int64_t line_num,
     alph_sym_destroy(sym);
     error(reader, line_num, "core symbol %c is already defined", symbol);
   }
+  if (symbol >= 'A' && symbol <= 'Z') reader->seen_upper_case = true;
+  else if (symbol >= 'a' && symbol <= 'z') reader->seen_lower_case = true;
 }
 
 // process a single core symbol with no complement
@@ -318,25 +460,27 @@ static void process_core_pair(ALPH_READER_T *reader, const int64_t line_num,
 // check that the ambiguous symbol is completely new. Add the
 // ambiguous symbol to the set of ambiguous symbols.
 static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
-    char symbol, char* name, int colour, char *equals) {
+    char symbol, char* name, int colour, char *comprise) {
   ALPH_SYM_T *sym;
   char *eq_sym, sym_str[2];
   decode_name(reader, line_num, symbol, &name);
   sym_str[1] = '\0';
   // check that the referenced symbols exist in the core set
-  for (eq_sym = equals; *eq_sym != '\0'; eq_sym++) {
+  for (eq_sym = comprise; *eq_sym != '\0'; eq_sym++) {
     sym_str[0] = *eq_sym;
     if (rbtree_find(reader->core, sym_str) == NULL) {
       error(reader, line_num, "required core symbol %c has not been defined", *eq_sym);
     }
   }
   sym_str[0] = symbol;
-  sym = alph_sym_create(symbol, name, colour, '\0', equals);
+  sym = alph_sym_create(symbol, name, colour, '\0', comprise);
   if (!rbtree_make(reader->ambigs, sym_str, sym)) {
     alph_sym_destroy(sym);
     error(reader, line_num, "ambiguous symbol %c is already defined", symbol);
   }
-  printf("%c (%s) = %s\n", symbol, name, equals);
+  if (symbol >= 'A' && symbol <= 'Z') reader->seen_upper_case = true;
+  else if (symbol >= 'a' && symbol <= 'z') reader->seen_lower_case = true;
+  printf("%c (%s) = %s\n", symbol, name, comprise);
 }
 
 // process a line of the file
@@ -386,6 +530,87 @@ static void process_line(ALPH_READER_T *reader, const int64_t line_num, const ch
       break;
     case STATE_ERROR:
       break;
+  }
+}
+
+// this assigns colours to the symbols that don't have them
+static void set_missing_colours(ALPH_READER_T *reader) {
+  RBTREE_T *unique_colours;
+  RBNODE_T *node;
+  ALPH_SYM_T *sym, *sym2;
+  int ncolours, *colours, best, i, j;
+  LAB_COLOUR_T *lab_colours, lab_colour;
+  double hue, sat, light, step, min, value;
+  // 1) Count the number of unique colours already assigned and
+  //    the number of symbols with no assigned colour. If a ambiguous symbol
+  //    does not have an assigned colour then assume the colour is black and
+  //    exclude it from the count. This total will be referred to as X.
+  unique_colours = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, NULL, NULL);
+  ncolours = 0;
+  for (node = rbtree_first(reader->core); node != NULL; node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    if (sym->colour == -1) {
+      ncolours++;
+    } else {
+      if (rbtree_make(unique_colours, &(sym->colour), NULL)) ncolours++;
+    }
+  }
+  for (node = rbtree_first(reader->ambigs); node != NULL; node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    if (sym->colour != -1) {
+      if (rbtree_make(unique_colours, &(sym->colour), NULL)) ncolours++;
+    }
+  }
+  // 2) Generate X evenly distributed colours in the HSV colourspace and convert to RGB and Lab.
+  hue = 0; // red
+  sat = 1.0;
+  light = 0.4;
+  step = 360.0 / ncolours;
+  colours = mm_malloc(sizeof(int) * ncolours);
+  lab_colours = mm_malloc(sizeof(LAB_COLOUR_T) * ncolours);
+  for (i = 0; i < ncolours; i++) {
+    colours[i] = hsv2rgb((hue + (step * i)), sat, light);
+    lab_colours[i] = rgb2lab(colours[i]);
+  }
+  // 3) For each of the unique colours find the closest colour in the X
+  //    generated colours and remove it.
+  for (node = rbtree_first(unique_colours); node != NULL; node = rbtree_next(node)) {
+    lab_colour = rgb2lab(*((int*)rbtree_key(node)));
+    min = DBL_MAX;
+    best = -1;
+    for (i = 0; i < ncolours; i++) {
+      if (colours[i] == -1) continue;
+      value = lab_dist(lab_colour, lab_colours[i]);
+      if (value < min) {
+        min = value;
+        best = i;
+      }
+    }
+    assert(best != -1);
+    colours[best] = -1;
+  }
+  // done with the lab colorspace
+  free(lab_colours);
+  // 4) Assign the remaining colours to the core symbols that don't have a colour
+  for (i = 0, node = rbtree_first(reader->core); node != NULL; node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    if (sym->colour == -1) {
+      while (colours[i] == -1) i++;
+      sym->colour = colours[i];
+      i++;
+    }
+  }
+  // 5) Set any ambiguous symbols without a colour to black unless they alias a core symbol
+  for (node = rbtree_first(reader->ambigs); node != NULL; node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    if (sym->colour == -1) {
+      if (strlen(sym->comprise) == 1) {
+        sym2 = (ALPH_SYM_T*)rbtree_get(reader->core, sym->comprise);
+        sym->colour = sym2->colour;
+      } else {
+        sym->colour = 0; // black in RGB
+      }
+    }
   }
 }
 
@@ -473,13 +698,123 @@ void alph_reader_update(ALPH_READER_T *reader, const char *chunk, size_t size, b
       str_append(reader->line, chunk+offset, (size - offset));
     }
   }
-  if (end) reader->is_done = true;
+  if (end) {
+    reader->is_done = true;
+    set_missing_colours(reader);
+  }
 }
 
 // Get the loaded alphabet.
 // This will return NULL if the parser is not done or there are errors.
 ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
-  return NULL; //TODO stub
+  ALPH_T *alphabet;
+  RBNODE_T *node;
+  ALPH_SYM_T *sym;
+  int i, j;
+  // check that we have all the information to do this
+  if (!reader->is_done || reader->had_error) return NULL;
+  // allocate memory for a new alphabet
+  alphabet = mm_malloc(sizeof(ALPH_T));
+  memset(alphabet, 0, sizeof(ALPH_T));
+  // initially there is one owner
+  alphabet->references = 1;
+  // set the number of core symbols
+  alphabet->ncore = rbtree_size(reader->core);
+  // set the total number of symbols
+  alphabet->nfull = alphabet->ncore + rbtree_size(reader->ambigs);
+  // Now allocate some memory for fields. Note that we always allocate an 
+  // extra position for the error state at index 0.
+  // Allocate symbols (allocate extra for null byte as well as error state)
+  alphabet->symbols = mm_malloc(sizeof(char) * (alphabet->nfull + 2));
+  // Allocate names.
+  alphabet->names = mm_malloc(sizeof(char*) * (alphabet->nfull + 1));
+  // Allocate colours.
+  alphabet->colours = mm_malloc(sizeof(uint32_t) * (alphabet->nfull + 1));
+  // Allocate comprising symbol counts.
+  alphabet->ncomprise = mm_malloc(sizeof(uint8_t) * (alphabet->nfull + 1));
+  // allocate comprising symbol lists
+  alphabet->comprise = mm_malloc(sizeof(uint8_t*) * (alphabet->nfull + 1));
+  // Allocate core complements
+  alphabet->complement = mm_malloc(sizeof(uint8_t) * (alphabet->nfull + 1));
+  // set the values for the ERROR state
+  alphabet->symbols[0] = '?';
+  alphabet->names[0] = strdup("Unknown");
+  alphabet->ncomprise[0] = 0;
+  alphabet->comprise[0] = mm_malloc(sizeof(uint8_t));
+  alphabet->comprise[0][0] = 0;
+  alphabet->complement[0] = 0;
+  // initialize the mapping
+  for (i = 0; i <= UCHAR_MAX; i++) {
+    alphabet->encode[i] = 0;
+    alphabet->encode2core[i] = 0;
+  }
+  // now iterate over the core symbols
+  for (i = 1, node = rbtree_first(reader->core); node != NULL; i++, node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    alphabet->symbols[i] = sym->symbol;
+    // name should have been set
+    assert(sym->name != NULL && sym->name[0] != '\0');
+    alphabet->names[i] = strdup(sym->name);
+    // colour should have been set
+    assert(sym->colour >= 0);
+    alphabet->colours[i] = sym->colour;
+    // assign the mapping of symbol to index
+    alphabet->encode[(uint8_t)sym->symbol] = i;
+    alphabet->encode2core[(uint8_t)sym->symbol] = i;
+    if (reader->seen_lower_case != reader->seen_upper_case) {
+      // Only one case used in alphabet so upper and lower case are equal
+      alphabet->encode[(uint8_t)sym->symbol + (sym->symbol <= 'Z' ? 32 : -32)] = i;
+      alphabet->encode2core[(uint8_t)sym->symbol + (sym->symbol <= 'Z' ? 32 : -32)] = i;
+    }
+    // core symbols comprise themselves only
+    alphabet->ncomprise[i] = 1;
+    alphabet->comprise[i] = mm_malloc(sizeof(uint8_t) * 2);
+    alphabet->comprise[i][0] = i;
+    alphabet->comprise[i][1] = 0; // zero terminate comprising symbols
+    // can't do the complement in this loop because we're still creating the encode array
+  }
+  // set the complements
+  for (i = 1, node = rbtree_first(reader->core); node != NULL; i++, node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    alphabet->complement[i] = alphabet->encode2core[(uint8_t)sym->complement];
+  }
+  // iterate over the ambiguous symbols
+  for (node = rbtree_first(reader->ambigs); node != NULL; i++, node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    alphabet->symbols[i] = sym->symbol;
+    // name should have been set
+    assert(sym->name != NULL && sym->name[0] != '\0');
+    alphabet->names[i] = strdup(sym->name);
+    // colour should have been set
+    assert(sym->colour >= 0);
+    alphabet->colours[i] = sym->colour;
+    // ambiguous symbols don't have complements
+    alphabet->complement[i] = 0;
+    // count the number of comprising symbols
+    alphabet->ncomprise[i] = strlen(sym->comprise);
+    alphabet->comprise[i] = mm_malloc(sizeof(uint8_t) * (alphabet->ncomprise[i] + 1));
+    for (j = 0; j < alphabet->ncomprise[i]; j++) {
+      alphabet->comprise[i][j] = alphabet->encode2core[(uint8_t)sym->comprise[j]];
+    }
+    alphabet->comprise[i][j] = 0; // zero terminate comprising symbols
+    // assign the mapping of symbol to index
+    alphabet->encode[(uint8_t)sym->symbol] = i;
+    // check if alias to core symbol
+    if (alphabet->ncomprise[i] == 1) {
+      alphabet->encode2core[(uint8_t)sym->symbol] = alphabet->comprise[i][0];
+    }
+    if (reader->seen_lower_case != reader->seen_upper_case) {
+      // Only one case used in alphabet so upper and lower case are equal
+      alphabet->encode[(uint8_t)sym->symbol + (sym->symbol <= 'Z' ? 32 : -32)] = i;
+      // check if alias to core symbol
+      if (alphabet->ncomprise[i] == 1) {
+        alphabet->encode2core[(uint8_t)sym->symbol + (sym->symbol <= 'Z' ? 32 : -32)] = alphabet->comprise[i][0];
+      }
+    }
+  }
+  // null terminate symbols
+  alphabet->symbols[i] = '\0';
+  return alphabet;
 }
 
 // load the alphabet from a file.
@@ -507,8 +842,9 @@ ALPH_T* alph_load(const char *filename) {
 
 // try loading an alphabet
 int main(int argc, char **argv) {
+  ALPH_T* alphabet;
   if (argc >= 2) {
-    alph_load(argv[1]);
+    alphabet = alph_load(argv[1]);
   }
   
   return 0;
