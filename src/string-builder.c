@@ -92,6 +92,7 @@ static void vreplacef(STR_T *strb, int start, int end, const char *fmt, va_list 
   va_copy(ap_copy, ap);
   // find the length of the string to insert
   len = vsnprintf(strb->data+(strb->size), 0, fmt, ap_copy);
+  va_end(ap_copy);
   // find how much more space we need (may be negative)
   needed = len - (end - start);
   if (needed != 0) {
@@ -135,26 +136,36 @@ void str_append2(STR_T *strb, const char *str) {
 }
 
 /*
+ * str_vappendf
+ * Appends a formatted string to the string builder.
+ */
+void str_vappendf(STR_T *strb, const char *fmt, va_list ap) {
+  int avaliable, needed;
+  va_list ap_copy;
+
+  avaliable = strb->space - strb->size;
+  va_copy(ap_copy, ap);
+  needed = vsnprintf((strb->data)+(strb->size), avaliable + 1, fmt, ap_copy);
+  va_end(ap_copy);
+  if (needed > avaliable) {
+    resize(strb, strb->size + needed);
+    avaliable = strb->space - strb->size;
+    needed = vsnprintf((strb->data)+(strb->size), avaliable + 1, fmt, ap);
+    assert(needed <= avaliable);
+  }
+  strb->size += needed;
+}
+
+/*
  * str_appendf
  * Appends a formatted string to the string builder.
  */
 void str_appendf(STR_T *strb, const char *fmt, ...) {
-  int avaliable, needed;
   va_list ap;
 
-  avaliable = strb->space - strb->size;
   va_start(ap, fmt);
-  needed = vsnprintf((strb->data)+(strb->size), avaliable + 1, fmt, ap);
+  str_vappendf(strb, fmt, ap);
   va_end(ap);
-  if (needed > avaliable) {
-    resize(strb, strb->size + needed);
-    avaliable = strb->space - strb->size;
-    va_start(ap, fmt);
-    needed = vsnprintf((strb->data)+(strb->size), avaliable + 1, fmt, ap);
-    va_end(ap);
-    assert(needed <= avaliable);
-  }
-  strb->size += needed;
 }
 
 /*
@@ -195,6 +206,14 @@ void str_insertf(STR_T *strb, int offset, const char *fmt, ...) {
   va_start(ap, fmt);
   vreplacef(strb, offset, offset, fmt, ap);
   va_end(ap);
+}
+
+/*
+ * str_vinsertf
+ * Inserts a formatted string at the offset to the string builder.
+ */
+void str_vinsertf(STR_T *strb, int offset, const char *fmt, va_list ap) {
+  vreplacef(strb, offset, offset, fmt, ap);
 }
 
 /*
@@ -258,6 +277,15 @@ void str_replacef(STR_T *strb, int start, int end, const char *fmt, ...) {
 }
 
 /*
+ * str_vreplacef
+ * Replaces a string in the range specified with a formatted string in 
+ * the string builder. 
+ */
+void str_vreplacef(STR_T *strb, int start, int end, const char *fmt, va_list ap) {
+  vreplacef(strb, start, end, fmt, ap);
+}
+
+/*
  * str_set
  * Set the stored string to the passed string in
  * the string builder.
@@ -276,6 +304,15 @@ void str_setf(STR_T *strb, const char *fmt, ...) {
   va_start(ap, fmt);
   vreplacef(strb, 0, strb->size, fmt, ap);
   va_end(ap);
+}
+
+/*
+ * str_vsetf
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_vsetf(STR_T *strb, const char *fmt, va_list ap) {
+  vreplacef(strb, 0, strb->size, fmt, ap);
 }
 
 
