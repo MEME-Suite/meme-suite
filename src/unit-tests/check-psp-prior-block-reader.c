@@ -17,35 +17,28 @@ START_TEST(test_psp_reader) {
     
   char *filename = "../../tests/psp-gen/one-peak-dna-revcomp.psp";
   BOOLEAN_T result = FALSE;
-  DATA_BLOCK_READER_T *reader = new_prior_reader_from_psp(filename);
+  BOOLEAN_T parse_genomic_coord = FALSE;
+  DATA_BLOCK_READER_T *reader = new_prior_reader_from_psp(parse_genomic_coord, filename);
   DATA_BLOCK_T *data_block = new_prior_block(5);
   char *sequence = NULL;
-  fail_if((result = go_to_next_sequence_in_data_block_reader(reader)) != TRUE);
-  fail_if(get_seq_name_from_data_block_reader(reader, &sequence) != TRUE); 
+  fail_if((result = reader->go_to_next_sequence(reader)) != TRUE);
+  fail_if(reader->get_seq_name(reader, &sequence) != TRUE); 
   fail_if(strcmp(sequence, "nopeak") != 0);
-  fail_if((result = get_next_block_from_data_block_reader(reader, data_block)) != TRUE);
+  fail_if((result = reader->get_next_block(reader, data_block)) != TRUE);
   int count = get_num_read_into_data_block(data_block);
   fail_if(count != 1);
-  double *prior = get_prior_from_data_block(data_block);
-  fail_if(prior == NULL);
-  int data_index = 0;
-  for (data_index = 0; data_index < count; ++data_index) {
-    fail_if(!almost_equal(prior[data_index], 0.009433962, 0.001)); 
-  }
+  double prior = get_prior_from_data_block(data_block);
+  fail_if(!almost_equal(prior, 0.009433962, 0.001)); 
   free(sequence);
-  fail_if((result = go_to_next_sequence_in_data_block_reader(reader)) != TRUE);
-  fail_if(get_seq_name_from_data_block_reader(reader, &sequence) != TRUE); 
+  fail_if((result = reader->go_to_next_sequence(reader)) != TRUE);
+  fail_if(reader->get_seq_name(reader, &sequence) != TRUE); 
   fail_if(strcmp(sequence, "peak") != 0);
-  fail_if((result = get_next_block_from_data_block_reader(reader, data_block)) != TRUE);
+  fail_if((result = reader->get_next_block(reader, data_block)) != TRUE);
   count = get_num_read_into_data_block(data_block);
   fail_if(count != 1);
   prior = get_prior_from_data_block(data_block);
-  fail_if(prior == NULL);
-  data_index = 0;
-  for (data_index = 0; data_index < count; ++data_index) {
-    fail_if(!almost_equal(prior[data_index], 0.001458154, 0.001)); 
-  }
-  result = close_data_block_reader(reader);
+  fail_if(!almost_equal(prior, 0.001458154, 0.001)); 
+  result = reader->close(reader);
   free_data_block(data_block);
   free_data_block_reader(reader);
 }

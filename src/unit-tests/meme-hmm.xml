@@ -19,7 +19,7 @@
 
   <!ELEMENT command_line (#PCDATA)*>
 
-  <!ELEMENT alphabet (letter+)>
+  <!ELEMENT alphabet (letter*)>
   <!ATTLIST alphabet 
     id (amino_acid|nucleotide) #REQUIRED
     length CDATA #REQUIRED
@@ -28,7 +28,7 @@
   <!ELEMENT background_frequencies (alphabet_array)>
 
   <!-- State elements -->
-  <!ELEMENT states (state+)>
+  <!ELEMENT states (state*)>
   <!ATTLIST states 
     num_states CDATA #REQUIRED
     num_spacers CDATA #REQUIRED 
@@ -57,7 +57,7 @@
   <!ATTLIST letter id ID #REQUIRED>
   <!ATTLIST letter symbol CDATA #REQUIRED>
 
-  <!ELEMENT alphabet_array (value+)>
+  <!ELEMENT alphabet_array (value*)>
 
   <!ELEMENT value (#PCDATA)>
   <!ATTLIST value letter_id IDREF #REQUIRED>
