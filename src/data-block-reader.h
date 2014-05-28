@@ -87,7 +87,7 @@ void free_data_block_reader(DATA_BLOCK_READER_T *reader);
  * This function gets the data member for the data block reader.
  * The data member contains information specific to the concrete implementation
  * of the reader. The data should not be freed by the caller. It will be freed
- * by when close_data_block_reader() is called.
+ * by when data_block_reader->close() is called.
  *
  * Returns a void pointer to the data. The underlying implementation routines
  * will cast it to the appropriate type.

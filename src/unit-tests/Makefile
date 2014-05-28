@@ -34,7 +34,6 @@ SRC = \
   check-object-list.c \
   check-qvalue.c \
   check-read-mhmm.c \
-  check-transfac.c \
   check-tree.c \
   ../ranksum_test.c \
   ../read_csv.c \
