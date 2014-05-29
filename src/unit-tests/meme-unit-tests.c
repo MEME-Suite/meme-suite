@@ -3,6 +3,7 @@
 #include <check.h>
 #include "../utils.h"
 #include "check-motif.h"
+#include "check-alph-in.h"
 #include "check-array.h"
 #include "check-clustalw-io.h"
 #include "check-empirical-qvalue.h"
@@ -27,6 +28,7 @@ int main (void) {
   int nf;
   SRunner *sr = srunner_create(NULL);
   srunner_add_suite(sr, make_array_suite());
+  srunner_add_suite(sr, make_alph_in_suite());
   srunner_add_suite(sr, make_data_block_reader_from_fasta_suite());
   srunner_add_suite(sr, make_motif_suite());
   srunner_add_suite(sr, make_clustalw_io_suite());

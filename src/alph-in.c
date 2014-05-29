@@ -1214,6 +1214,7 @@ void alph_print(ALPH_T *alphabet, FILE *out) {
   }
 }
 
+#ifdef MAIN
 // try loading an alphabet
 int main(int argc, char **argv) {
   ALPH_T* alphabet;
@@ -1225,3 +1226,4 @@ int main(int argc, char **argv) {
   
   return 0;
 }
+#endif

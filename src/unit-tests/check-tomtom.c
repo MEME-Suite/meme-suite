@@ -127,43 +127,43 @@ void define_motifs(ARRAY_T*  array_pearson,
 		   ARRAY_T* array_fish) {
   
   /* First test motif */
-  set_array_item(0, 1, array_pearson);
+  set_array_item(0, 0, array_pearson);
   set_array_item(0, 1, array_fish);
 
   /* Second test motif */;
-  set_array_item(1, 1, array_pearson);
+  set_array_item(1, 0, array_pearson);
   set_array_item(1, 1, array_fish);
 
   /* Third test motif */
-  set_array_item(2, 1, array_pearson);
+  set_array_item(2, 0, array_pearson);
   set_array_item(2, 1, array_fish);
 
   /* Fourth test motif */
-  set_array_item(3, 0.695, array_pearson);
+  set_array_item(3, -0.238, array_pearson);
   set_array_item(3, 8.3e-5, array_fish);
 
   /* Fifth test motif */
-  set_array_item(4, 0.038, array_pearson);
+  set_array_item(4, -0.772, array_pearson);
   set_array_item(4, 1.7e-6, array_fish);
 
   /* Sixth test motif */
-  set_array_item(5, 0.784, array_pearson);
+  set_array_item(5, 0.40, array_pearson);
   set_array_item(5, 0.007, array_fish);
 
   /* Seventh test motif */
-  set_array_item(6, 0.794, array_pearson);
+  set_array_item(6, 0.956, array_pearson);
   set_array_item(6, 0.0002, array_fish);
 
   /* Eighth test motif */
-  set_array_item(7, 0.066, array_pearson);
+  set_array_item(7, -0.572, array_pearson);
   set_array_item(7, 1.2e-6, array_fish);
 
   /* Ninth test motif */
-  set_array_item(8, 0.007, array_pearson);
+  set_array_item(8, -0.333, array_pearson);
   set_array_item(8, 1.3e-6, array_fish);
 
   /* Tenth test motif */
-  set_array_item(9, 0.468, array_pearson);
+  set_array_item(9, 0.0, array_pearson);
   set_array_item(9, 6.5e-17, array_fish);
 }
 
@@ -221,7 +221,7 @@ START_TEST(test_scores_distance_measures) {
       new_tomtom_motif(a_motif, "test_4a",
 		100, 0, 0.329, 0.151, 0.507, 0.012);
       new_tomtom_motif(b_motif, "test_4b",
-		23, 0, 0.250, 0.410, 0.170, 0.170);
+		23, 0, .250, 0.410, 0.170, 0.170);
     } else if (index == 4) {
       new_tomtom_motif(a_motif, "test_5a",
 		100, 0, 0.002, 0.062, 0.002, 0.933);
@@ -254,8 +254,12 @@ START_TEST(test_scores_distance_measures) {
 		23, 0, 0.250, 0.410, 0.170, 0.170);
     }
 
-    test_pearson(a_motif, b_motif, bg_freqs,
-		 get_array_item(index, array_pearson));
+    test_pearson(
+      a_motif, 
+      b_motif, 
+      bg_freqs,
+		  get_array_item(index, array_pearson)
+    );
     
 
   }
