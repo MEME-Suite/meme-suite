@@ -17,6 +17,7 @@
 # These are the source files containing the MEME Suite unit tests.
 SRC = \
   meme-unit-tests.c \
+	check-alph-in.c \
   check-array.c \
   check-cisml.c \
   check-gomo.c \
@@ -35,6 +36,7 @@ SRC = \
   check-qvalue.c \
   check-read-mhmm.c \
   check-tree.c \
+	../parser-message.c \
   ../ranksum_test.c \
   ../read_csv.c \
   ../tomtom.c \
