@@ -11,6 +11,7 @@
 #ifndef PARSER_MESSAGE_H
 #define PARSER_MESSAGE_H
 
+#include <stdio.h>
 #include <sys/types.h>
 
 /*
@@ -54,6 +55,12 @@ PARMSG_T* parmsg_create(SEVERITY_EN severity, int64_t offset, int64_t line, int6
  * parmsg_destroy
  * Destroys the parser message.
  */
-void parmsg_destroy(PARMSG_T* msg);
+void parmsg_destroy(void* msg);
+
+/*
+ * parmsg_print
+ * Print out the parser message.
+ */
+void parmsg_print(PARMSG_T* msg, FILE* out);
 
 #endif

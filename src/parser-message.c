@@ -1,6 +1,5 @@
 
 #include <stdarg.h>
-#include <stdio.h>
 
 #include "parser-message.h"
 #include "utils.h"
@@ -64,7 +63,23 @@ PARMSG_T* parmsg_create(SEVERITY_EN severity, int64_t offset, int64_t line, int6
  * parmsg_destroy
  * Destroys the parser message.
  */
-void parmsg_destroy(PARMSG_T* msg) {
-  parmsg_free(msg);
-  free(msg);
+void parmsg_destroy(void* msg) {
+  PARMSG_T* msg2;
+  msg2 = (PARMSG_T*)msg;
+  parmsg_free(msg2);
+  free(msg2);
+}
+
+/*
+ * parmsg_print
+ * Print out the parser message.
+ */
+void parmsg_print(PARMSG_T* msg, FILE* out) {
+  //TODO implement better
+  if (msg->severity == SEVERITY_WARNING) {
+    fputs("WARNING: ", out);
+  } else if (msg->severity == SEVERITY_ERROR) {
+    fputs("ERROR: ", out);
+  }
+  fprintf(out, "%s\n", msg->message);
 }

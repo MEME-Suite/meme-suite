@@ -6,10 +6,11 @@
 #include <regex.h>
 #include <stdarg.h>
 #include <stdbool.h>
+#include <string.h>
 #include <sys/types.h>
 
 #include "alph-in.h"
-#include "array-list.h"
+#include "linked-list.h"
 #include "parser-message.h"
 #include "red-black-tree.h"
 #include "regex-utils.h"
@@ -20,6 +21,7 @@ struct patterns {
   regex_t header;
   regex_t core_single;
   regex_t core_pair;
+  regex_t core_oneway;
   regex_t ambig;
 };
 
@@ -57,6 +59,7 @@ struct alph_reader {
   // parse input into lines
   bool is_done;
   bool had_error;
+  bool had_warning;
   bool in_string;
   bool in_comment;
   bool last_is_nl;
@@ -69,11 +72,12 @@ struct alph_reader {
   // parser
   STATE_EN state;
   int version;
+  char* alph_name;
   RBTREE_T* core;
   RBTREE_T* ambigs;
   bool seen_lower_case;
   bool seen_upper_case;
-  ARRAYLST_T *messages;
+  LINKLST_T *messages;
 };
 
 // REGULAR EXPRESSION FRAGMENTS
@@ -91,7 +95,8 @@ struct alph_reader {
 // REGULAR EXPRESSIONS
 // matches the alphabet header
 // match[1] = version number
-static const char* HEADER_RE = "^"S"*ALPHABET"S"+v([1-9][0-9]*)";
+// match[3] = alphabet name (optional)
+static const char* HEADER_RE = "^"S"*ALPHABET"S"+v([1-9][0-9]*)("S"+"NAME")?";
 // matches a core symbol without complement
 // match[1] = symbol
 // match[3] = symbol name (optional)
@@ -105,6 +110,12 @@ static const char* CORE_SINGLE_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"
 // match[9]  = symbol 2 name (optional)
 // match[12] = symbol 2 colour (optional)
 static const char* CORE_PAIR_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"+~"S"+("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"*$";
+// matches a core symbol and its one-way complementary core symbol
+// match[1] = symbol
+// match[3] = symbol name
+// match[6] = symbol colour
+// match[7] = complement symbol
+static const char* CORE_ONEWAY_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"+>"S"+("SYM")"S"*$";
 // matches a ambiguous symbol and its list of core symbols
 // match[1] = ambiguous symbol
 // match[3] = ambiguous symbol name (optional)
@@ -254,6 +265,7 @@ static void compile_patterns(struct patterns *re) {
   regcomp_or_die("header", &(re->header), HEADER_RE, REG_EXTENDED);
   regcomp_or_die("core single", &(re->core_single), CORE_SINGLE_RE, REG_EXTENDED);
   regcomp_or_die("core pair", &(re->core_pair), CORE_PAIR_RE, REG_EXTENDED);
+  regcomp_or_die("core oneway", &(re->core_oneway), CORE_ONEWAY_RE, REG_EXTENDED);
   regcomp_or_die("ambig", &(re->ambig), AMBIG_RE, REG_EXTENDED);
 }
 
@@ -265,6 +277,7 @@ static void free_patterns(struct patterns *re) {
   regfree(&(re->header));
   regfree(&(re->core_single));
   regfree(&(re->core_pair));
+  regfree(&(re->core_oneway));
   regfree(&(re->ambig));
 }
 
@@ -292,6 +305,8 @@ static void alph_sym_destroy(void* a_sym) {
   ALPH_SYM_T* sym;
   sym = (ALPH_SYM_T*)a_sym;
   free(sym->name);
+  free(sym->comprise);
+  memset(sym, 0, sizeof(ALPH_SYM_T));
   free(sym);
 }
 
@@ -315,8 +330,10 @@ static bool is_line_empty(const char *line) {
 static void add_msg(ALPH_READER_T *reader, PARMSG_T *msg) {
   if (msg->severity == SEVERITY_ERROR) {
     reader->had_error = true;
+  } else if (msg->severity == SEVERITY_WARNING) {
+    reader->had_warning = true;
   }
-  arraylst_add(msg, reader->messages);
+  linklst_add(msg, reader->messages);
 }
 
 /*
@@ -451,8 +468,9 @@ static void print_symbol(FILE *out, const char symbol, const char *name, int32_t
  * process_header
  * Store the version
  */
-static void process_header(ALPH_READER_T *reader, const int64_t line_num, int version) {
+static void process_header(ALPH_READER_T *reader, const int64_t line_num, int version, char *name) {
   reader->version = version;
+  reader->alph_name = name;
 }
 
 /*
@@ -484,6 +502,15 @@ static void process_core(ALPH_READER_T *reader, const int64_t line_num,
 static void process_core_single(ALPH_READER_T *reader, const int64_t line_num,
     char symbol, char* name, int colour) {
   process_core(reader, line_num, symbol, name, colour, '\0');
+}
+
+/*
+ * process_core_oneway
+ * process a single core symbol with a one-way complement
+ */
+static void process_core_oneway(ALPH_READER_T *reader, const int64_t line_num,
+    char symbol, char* name, int colour, char complement) {
+  process_core(reader, line_num, symbol, name, colour, complement);
 }
 
 /*
@@ -530,6 +557,26 @@ static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
 }
 
 /*
+ * check_complements
+ * Ensure that all referenced complement symbols actually exist.
+ */
+static void check_complements(ALPH_READER_T *reader) {
+  RBNODE_T *node;
+  ALPH_SYM_T *sym;
+  char sym_str[2];
+  sym_str[1] = '\0';
+  for (node = rbtree_first(reader->core); node != NULL; node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    sym_str[0] = sym->complement;
+    if (rbtree_find(reader->core, sym_str) == NULL) {
+      add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, reader->line_num, -1, 
+            "core symbol %c has complement %c which has not been defined",
+            sym->symbol, sym->complement));
+    }
+  }
+}
+
+/*
  * process_line
  * Process a line of the file.
  */
@@ -539,8 +586,8 @@ static void process_line(ALPH_READER_T *reader, const int64_t line_num, const ch
   if (is_line_empty(line)) return;
   switch (reader->state) {
     case STATE_HEADER:
-      if (regexec_or_die("header", &(reader->re.header), line, 2, matches, 0)) {
-        process_header(reader, line_num, regex_int(matches+1, line, 0));
+      if (regexec_or_die("header", &(reader->re.header), line, 5, matches, 0)) {
+        process_header(reader, line_num, regex_int(matches+1, line, 0), regex_str(matches+3, line));
         reader->state = STATE_CORE;
       } else {
         add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
@@ -564,10 +611,18 @@ static void process_line(ALPH_READER_T *reader, const int64_t line_num, const ch
             regex_str(matches+10, line),
             regex_int_with_base(matches+12, line, 16, -1));
         break;
+      } else if (regexec_or_die("core oneway", &(reader->re.core_oneway), line, 8, matches, 0)) {
+        process_core_oneway(reader, line_num,
+            regex_chr(matches+1, line),
+            regex_str(matches+3, line),
+            regex_int_with_base(matches+6, line, 16, -1),
+            regex_chr(matches+7, line));
+        break;
       }
       // fall through
     case STATE_AMBIG:
       if (regexec_or_die("ambig", &(reader->re.ambig), line, 8, matches, 0)) {
+        if (reader->state == STATE_CORE) check_complements(reader);
         process_ambig(reader, line_num,
             regex_chr(matches+1, line),
             regex_str(matches+3, line),
@@ -645,6 +700,7 @@ static void set_missing_colours(ALPH_READER_T *reader) {
   }
   // done with the lab colorspace
   free(lab_colours);
+  rbtree_destroy(unique_colours);
   // 4) Assign the remaining colours to the core symbols that don't have a colour
   for (i = 0, node = rbtree_first(reader->core); node != NULL; node = rbtree_next(node)) {
     sym = (ALPH_SYM_T*)rbtree_value(node);
@@ -654,6 +710,8 @@ static void set_missing_colours(ALPH_READER_T *reader) {
       i++;
     }
   }
+  // finished with generated colours
+  free(colours);
   // 5) Set any ambiguous symbols without a colour to black unless they alias a core symbol
   for (node = rbtree_first(reader->ambigs); node != NULL; node = rbtree_next(node)) {
     sym = (ALPH_SYM_T*)rbtree_value(node);
@@ -679,6 +737,7 @@ ALPH_READER_T* alph_reader_create() {
   compile_patterns(&(reader->re));
   reader->is_done = false;
   reader->had_error = false;
+  reader->had_warning = false;
   reader->in_string = false;
   reader->in_comment = false;
   reader->last_is_nl = false;
@@ -688,11 +747,12 @@ ALPH_READER_T* alph_reader_create() {
   reader->line = str_create(100);
   reader->state = STATE_HEADER;
   reader->version = 0;
+  reader->alph_name = NULL;
   reader->core = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
   reader->ambigs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
   reader->seen_lower_case = false;
   reader->seen_upper_case = false;
-  reader->messages = arraylst_create();
+  reader->messages = linklst_create();
   return reader;
 }
 
@@ -701,8 +761,10 @@ ALPH_READER_T* alph_reader_create() {
  * Destroy the ALPH_READER_T
  */
 void alph_reader_destroy(ALPH_READER_T *reader) {
+  linklst_destroy_all(reader->messages, parmsg_destroy);
   rbtree_destroy(reader->ambigs);
   rbtree_destroy(reader->core);
+  free(reader->alph_name);
   str_destroy(reader->line, false);
   free_patterns(&(reader->re));
   memset(reader, 0, sizeof(ALPH_READER_T));
@@ -710,10 +772,21 @@ void alph_reader_destroy(ALPH_READER_T *reader) {
 }
 
 /*
+ * alph_reader_header
+ * Adds the header bypassing the text processing.
+ */
+void alph_reader_header(ALPH_READER_T *reader, int version, const char *name) {
+  if (reader->state != STATE_HEADER) die("Alphabet header must be specified first!");
+  process_header(reader, -1, version, (name == NULL ? NULL : strdup(name)));
+  reader->state = STATE_CORE;
+}
+
+/*
  * alph_reader_core
  * Adds a core symbol bypassing the text processing.
  */
-void alph_reader_core(ALPH_READER_T *reader, char symbol, char* name, int colour, char complement) {
+void alph_reader_core(ALPH_READER_T *reader, char symbol, const char* name, int colour, char complement) {
+  if (reader->state != STATE_CORE) die("Alphabet core symbols must be specified before ambiguous symbols!");
   process_core(reader, -1, symbol, strdup(name), colour, complement);
 }
 
@@ -721,8 +794,11 @@ void alph_reader_core(ALPH_READER_T *reader, char symbol, char* name, int colour
  * alph_reader_ambig
  * Adds a ambiguous symbol bypassing the text processing.
  */
-void alph_reader_ambig(ALPH_READER_T *reader, char symbol, char* name, int colour, char *comprise) {
+void alph_reader_ambig(ALPH_READER_T *reader, char symbol, const char* name, int colour, const char *comprise) {
+  if (reader->state != STATE_CORE && reader->state != STATE_AMBIG) die("Alphabet header must be specified first!");
+  if (reader->state == STATE_CORE) check_complements(reader);
   process_ambig(reader, -1, symbol, strdup(name), colour, strdup(comprise));
+  reader->state = STATE_AMBIG;
 }
 
 /*
@@ -731,6 +807,7 @@ void alph_reader_ambig(ALPH_READER_T *reader, char symbol, char* name, int colou
  */
 void alph_reader_done(ALPH_READER_T *reader) {
   if (!reader->is_done) {
+    if (reader->state != STATE_AMBIG) check_complements(reader);
     set_missing_colours(reader);
   }
   reader->is_done = true;
@@ -939,7 +1016,49 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   }
   // null terminate symbols
   alphabet->symbols[i] = '\0';
+  // set alphabet name
+  if (reader->alph_name == NULL || strlen(reader->alph_name) == 0) {
+    // when no name set, copy the core symbols as the alphabet name
+    alphabet->alph_name = mm_malloc(sizeof(char) * (alphabet->ncore + 1));
+    strncpy(alphabet->alph_name, alphabet->symbols+1, alphabet->ncore);
+    alphabet->alph_name[alphabet->ncore] = '\0';
+  } else {
+    alphabet->alph_name = strdup(reader->alph_name);
+  }
   return alphabet;
+}
+
+/*
+ * alph_reader_had_warning
+ * Return true if an input caused a recoverable warning.
+ */
+bool alph_reader_had_warning(ALPH_READER_T *reader) {
+  return reader->had_warning;
+}
+
+/*
+ * alph_reader_had_error
+ * Return true if an input caused an unrecoverable error.
+ */
+bool alph_reader_had_error(ALPH_READER_T *reader) {
+  return reader->had_error;
+}
+
+/*
+ * alph_reader_has_message
+ * Check if there are any pending warning or error mesages.
+ */
+bool alph_reader_has_message(ALPH_READER_T *reader) {
+  return (linklst_size(reader->messages) > 0);
+}
+
+/*
+ * alph_reader_next_message
+ * Return the next pending warning or error message.
+ * The caller is responsible for freeing memory.
+ */
+PARMSG_T* alph_reader_next_message(ALPH_READER_T *reader) {
+  return (PARMSG_T*)linklst_pop(reader->messages);
 }
 
 /*
@@ -952,12 +1071,18 @@ ALPH_T* alph_load(const char *filename) {
   char chunk[100];
   size_t count;
   ALPH_T *alphabet;
+  PARMSG_T *message;
   fp = fopen(filename, "r");
   if (fp == NULL) die("Failed to open alphabet file: %s\n", filename);
   reader = alph_reader_create();
   while (!feof(fp) && !ferror(fp)) {
     count = fread(chunk, sizeof(char), sizeof(chunk)/sizeof(char), fp);
     alph_reader_update(reader, chunk, count, feof(fp));
+    while (alph_reader_has_message(reader)) {
+      message = alph_reader_next_message(reader);
+      parmsg_print(message, stderr);
+      parmsg_destroy(message);
+    }
   }
   if (ferror(fp)) {
     die("IO error reading alphabet file: %s\n", filename);
@@ -969,12 +1094,68 @@ ALPH_T* alph_load(const char *filename) {
 }
 
 /*
+ * alph_destroy
+ * THIS FUNCTION SHOULD NOT BE CALLED DIRECTLY!
+ * Destroys the passed alphabet object. 
+ * Prints a warning if the reference count is not zero.
+ */
+void alph_destroy(ALPH_T *alphabet) {
+  int i;
+  if (alphabet->references != 0) {
+    fputs("WARNING: alphabet destroyed when the reference count was non-zero.\n", stderr);
+  }
+  for (i = 0; i <= alphabet->nfull; i++) {
+    free(alphabet->names[i]);
+    free(alphabet->comprise[i]);
+  }
+  free(alphabet->alph_name);
+  free(alphabet->symbols);
+  free(alphabet->names);
+  free(alphabet->colours);
+  free(alphabet->ncomprise);
+  free(alphabet->comprise);
+  free(alphabet->complement);
+  // guard against accidental use after free
+  memset(alphabet, 0, sizeof(ALPH_T));
+  free(alphabet);
+}
+
+/*
+ * alph_hold
+ * Increment the reference count.
+ * This should be paired with a call to alph_release to enable
+ * freeing of the memory when it is unused.
+ */
+ALPH_T* alph_hold(ALPH_T *alphabet) {
+  assert(alphabet->references > 0);
+  alphabet->references++;
+  return alphabet;
+}
+
+/*
+ * alph_release
+ * Deincrement the reference count. 
+ * If the reference count reaches zero then the alphabet is destroyed.
+ * There should be a call to alph_release to pair the initial creation
+ * of the alphabet and every subsequent call to alph_hold.
+ */
+void alph_release(ALPH_T *alphabet) {
+  assert(alphabet->references > 0);
+  alphabet->references--;
+  if (alphabet->references <= 0) alph_destroy(alphabet);
+}
+
+/*
  * alph_load
  * print the alphabet to a file.
  */
 void alph_print(ALPH_T *alphabet, FILE *out) {
   int i, c;
   uint8_t *co;
+  // Print header
+  fputs("ALPHABET v1 ", out);
+  print_name(out, alphabet->alph_name);
+  fputs("\n", out);
   // Print core symbols with 2 way complements
   for (i = 1; i <= alphabet->ncore; i++) {
     c = alphabet->complement[i];
@@ -1015,6 +1196,7 @@ int main(int argc, char **argv) {
   if (argc >= 2) {
     alphabet = alph_load(argv[1]);
     alph_print(alphabet, stdout);
+    alph_release(alphabet);
   }
   
   return 0;
