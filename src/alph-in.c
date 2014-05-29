@@ -535,9 +535,28 @@ static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
     char symbol, char* name, int colour, char *comprise) {
   ALPH_SYM_T *sym;
   char *eq_sym, sym_str[2];
+  char *a, *b, *c;
+  bool duplicate;
   decode_name(reader, line_num, symbol, &name);
-  sym_str[1] = '\0';
+  // ensure there are no duplicate symbols in comprise
+  duplicate = false;
+  for (a = comprise; *a != '\0'; a++) {
+    for (b = a+1, c = b; *b != '\0'; b++) {
+      if (*a != *b) {
+        *c = *b;
+        c++;
+      } else {
+        duplicate = true;
+      }
+    }
+    *c = '\0';
+  }
+  if (duplicate) {
+    add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, line_num, -1,
+          "ambiguous symbol %c has a duplication in the comprising symbols", symbol));
+  }
   // check that the referenced symbols exist in the core set
+  sym_str[1] = '\0';
   for (eq_sym = comprise; *eq_sym != '\0'; eq_sym++) {
     sym_str[0] = *eq_sym;
     if (rbtree_find(reader->core, sym_str) == NULL) {
@@ -981,6 +1000,7 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
     alphabet->complement[i] = alphabet->encode2core[(uint8_t)sym->complement];
   }
   // iterate over the ambiguous symbols
+  alphabet->wildcard = 0;
   for (node = rbtree_first(reader->ambigs); node != NULL; i++, node = rbtree_next(node)) {
     sym = (ALPH_SYM_T*)rbtree_value(node);
     alphabet->symbols[i] = sym->symbol;
@@ -1012,6 +1032,10 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
       if (alphabet->ncomprise[i] == 1) {
         alphabet->encode2core[(uint8_t)sym->symbol + (sym->symbol <= 'Z' ? 32 : -32)] = alphabet->comprise[i][0];
       }
+    }
+    // set the wildcard
+    if (alphabet->wildcard == 0 && alphabet->ncomprise[i] == alphabet->ncore) {
+      alphabet->wildcard = i;
     }
   }
   // null terminate symbols
