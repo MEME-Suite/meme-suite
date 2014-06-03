@@ -782,7 +782,7 @@ public class WebUtils {
       logger.log(Level.INFO, "Sending of mail was skipped because the configured sendmail program either does not exist or is not executable");
     }
     try {
-      ProcessBuilder pb = new ProcessBuilder(msp.getSendmail());
+      ProcessBuilder pb = new ProcessBuilder(msp.getSendmail(), "-t");
       pb.redirectErrorStream(true);
       Process sendmail = pb.start();
       copyToStdOutAsync(sendmail.getInputStream());
