@@ -780,6 +780,7 @@ public class WebUtils {
     File sendmailExe = new File(sendmailPath);
     if (!sendmailExe.exists() || !sendmailExe.canExecute()) {
       logger.log(Level.INFO, "Sending of mail was skipped because the configured sendmail program either does not exist or is not executable");
+      return;
     }
     try {
       ProcessBuilder pb = new ProcessBuilder(msp.getSendmail(), "-t");
