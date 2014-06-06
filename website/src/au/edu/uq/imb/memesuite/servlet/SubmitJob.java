@@ -26,7 +26,6 @@ import edu.sdsc.nbcr.opal.AppServicePortType;
 import edu.sdsc.nbcr.opal.InputFileType;
 import edu.sdsc.nbcr.opal.JobInputType;
 import edu.sdsc.nbcr.opal.JobSubOutputType;
-import org.apache.commons.io.IOUtils;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
@@ -625,9 +624,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       for (i = 0; i < sources.size(); i++) {
         DataSource src = sources.get(i);
         InputFileType file = new InputFileType();
-        // Opal is buggy %@#&^!
-        //file.setAttachment(new DataHandler(src));
-        file.setContents(IOUtils.toByteArray(src.getInputStream()));
+        file.setAttachment(new DataHandler(src));
         file.setName(src.getName());
         files[i] = file;
       }
