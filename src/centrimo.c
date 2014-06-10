@@ -1013,8 +1013,6 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
         neg_counts->total_sites); 
       window->fisher_log_adj_pvalue = LOGEV(log(stats->n_tests), window->fisher_log_pvalue);
       jsonwr_dbl_prop(json, "fisher_log_adj_pvalue", window->fisher_log_adj_pvalue);
-
-      jsonwr_log10num_prop (json, "fisher_adj_pvalue", window->fisher_log_adj_pvalue / log(10), 1);
       if (mcc) jsonwr_dbl_prop(json, "mcc", window->mcc);
     }
     jsonwr_end_object_value(json);

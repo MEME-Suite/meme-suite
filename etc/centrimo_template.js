@@ -1526,7 +1526,7 @@ function filter_motif(filter, motif) {
 }
 
 function filter_peak(filter, peak) {
-  if (filter["on_fisherpv"] && peak["fisher_adj_pvalue"] > filter["log_fisherpv"]) return true;
+  if (filter["on_fisherpv"] && peak["fisher_log_adj_pvalue"] > filter["log_fisherpv"]) return true;
   if (filter["on_pvalue"] && peak["log_adj_pvalue"] > filter["log_pvalue"]) return true;
   if (filter["on_spread"] && peak["spread"] > filter["spread"]) return true;
   if (filter["on_neg"] && peak["neg_log_adj_pvalue"] < filter["neg_log_pvalue"]) return true;
