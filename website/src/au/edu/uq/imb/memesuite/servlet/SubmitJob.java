@@ -677,7 +677,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     verify.output(response.getWriter());
     HTMLSub verifyMessage = makeVerificationEmail(this.tmplEmail, data,
         subOut.getJobID(), now, expiry);
-    WebUtils.sendmail(msp, data.email(), msp.getSiteContact(), "Job verification", verifyMessage.toString());
+    WebUtils.sendmail(msp, data.email(), msp.getSiteContact(),
+        this.programName + " Submission Information (job " + subOut.getJobID() + ")",
+        verifyMessage.toString());
   }
 
   @Override
