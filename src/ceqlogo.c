@@ -47,7 +47,6 @@
 /** Set of logo line specific parameters */
 typedef struct {
   MATRIX_T* mat;      /* PWM of the logo */
-  ALPH_T    alphabet; /* Alphabet used by the PWM */
   int       snum;     /* Number of samples the PWM is derived from. Can be 0 */
   int       ltrim;    /* Number of positions from the left to display trimmed */
   int       rtrim;   /* Number of positions from the right to display trimmed */
@@ -61,7 +60,7 @@ typedef struct {
   int l_num; // number of logo lines
   int shift; // shift added to the line's own shift to make it non-negative
   // parameters which will be converted to tokens for substitution
-  ALPH_T alphabet; // alphabet of logo
+  ALPH_T* alphabet; // alphabet of logo
   double logo_height;
   double logo_width;
   double error_bar_fraction;
@@ -396,7 +395,7 @@ static LP_PARAMS_T* LP_create() {
   params->l_num = 0;
   params->lines = NULL;
   params->shift = 0;
-  params->alphabet = INVALID_ALPH;
+  params->alphabet = NULL;
   params->logo_height = 0.0;
   params->logo_width = 0.0;
   params->error_bar_fraction = 0.0;
@@ -434,6 +433,7 @@ static void LP_free(LP_PARAMS_T* params) {
   if (params->fineprint != NULL) free(params->fineprint);
   if (params->x_axis_label != NULL) free(params->x_axis_label);
   if (params->y_axis_label != NULL) free(params->y_axis_label);
+  if (params->alphabet != NULL) alph_release(params->alphabet);
   memset(params, 0, sizeof(LP_PARAMS_T));
   myfree(params);
 }
@@ -534,15 +534,16 @@ static LP_LINE_T* LP_get_line(LP_PARAMS_T* params, int line) {
     params      : Some parameters of the set will be modified.
 */
 static void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim,
-        int rtrim, ALPH_T alphabet, int shift, char* label) {
-  if (params->alphabet == INVALID_ALPH) {
+        int rtrim, ALPH_T* alphabet, int shift, char* label) {
+  if (params->alphabet == NULL) {
     // if we don't know the alphabet then set it from the motif alphabet
-    params->alphabet = alphabet;
-  } else if (params->alphabet != alphabet) {
-    E_system("Alphabet and logo type (DNA,RNA,AA) do not match!\n");
+    params->alphabet = alph_hold(alphabet);
+  } else if (!alph_equal(params->alphabet, alphabet)) {
+    E_system("Alphabet and logo alphabet do not match!\n");
   }
-  if(alph_size(alphabet, ALPH_SIZE) > mat->num_cols)
+  if (alph_size_core(params->alphabet) > mat->num_cols) {
     E_system("Alphabet size and matrix dimensions do not match!\n");
+  }
 
   /* add an empty line */
   params->l_num++;
@@ -752,10 +753,10 @@ static int LS_comp(const void *lstack1, const void *lstack2) {
   Return Values :
       lstack    : The content of the letter stack is filled.
 */
-static void LS_calc(ARRAY_T* items, ALPH_T alph, size_t n, bool ssc, LSTACK_T* lstack) {
+static void LS_calc(ARRAY_T* items, ALPH_T* alph, size_t n, bool ssc, LSTACK_T* lstack) {
   int asize, col;
   double sum, stack_height;
-  asize = alph_size(alph, ALPH_SIZE);
+  asize = alph_size_core(alph);
   // sanity check
   if (asize > items->num_items)E_system("Too few columns! Columns=%d, Alphabet=%s\n", 
       items->num_items, alph_name(alph));
@@ -773,109 +774,165 @@ static void LS_calc(ARRAY_T* items, ALPH_T alph, size_t n, bool ssc, LSTACK_T* l
 
 /* ------------------------- EPS Output Functions ------------------------- */
 /*
-  Description   : Getter for as string with color definitions.
+  Description   : Converts a colour in the RGB colourspace into the HSL colourspace.
+                : Adaption of http://stackoverflow.com/a/9493060/66387
+  Parameter     :
+    r           : The red component in range 0 to 1.
+    g           : The green component in range 0 to 1.
+    b           : The blue component in range 0 to 1.
+    h           : The hue component in range 0 to 1. OUT.
+    s           : The saturation component in range 0 to 1. OUT.
+    l           : The lightness component in range 0 to 1. OUT.
 */
-static char* EPS_colordef() {
-  char* colordef =
-    "/black [0 0 0] def\n"
-    "/red [0.8 0 0] def\n"
-    "/green [0 0.5 0] def\n"
-    "/blue [0 0 0.8] def\n"
-    "/yellow [1 1 0] def\n"
-    "/purple [0.8 0 0.8] def\n"
-    "/magenta [1.0 0 1.0] def\n"
-    "/cyan [0 1.0 1.0] def\n"
-    "/pink [1.0 0.8 0.8] def\n"
-    "/turquoise [0.2 0.9 0.8] def\n"
-    "/orange [1 0.7 0] def\n"
-    "/lightred [0.8 0.56 0.56] def\n"
-    "/lightgreen [0.35 0.5 0.35] def\n"
-    "/lightblue [0.56 0.56 0.8] def\n"
-    "/lightyellow [1 1 0.71] def\n"
-    "/lightpurple [0.8 0.56 0.8] def\n"
-    "/lightmagenta [1.0 0.7 1.0] def\n"
-    "/lightcyan [0.7 1.0 1.0] def\n"
-    "/lightpink [1.0 0.9 0.9] def\n"
-    "/lightturquoise [0.81 0.9 0.89] def\n"
-    "/lightorange [1 0.91 0.7] def\n";
-  return(colordef);
+static void rgb2hsl(double r, double g, double b, double *h, double *s, double *l) {
+  double min, max, delta;
+  // convert RGB to HSL
+  // find min and max
+  if (r < g) {
+    if (r < b) {
+      min = r;
+      if (b < g) {
+        // r < b < g
+        max = g;
+      } else {
+        // r < g <= b
+        max = b;
+      }
+    } else {
+      // b <= r < g
+      min = b;
+      max  = g;
+    }
+  } else {
+    if (g < b) {
+      min = g;
+      if (b < r) {
+        // g <= b <= r
+        max = r;
+      } else {
+        // g <= r <= b
+        max = b;
+      }
+    } else {
+      // b <= g <= r
+      min = b;
+      max = r;
+    }
+  }
+  delta = max - min;
+  *l = min + (delta / 2);
+  if (max == min) {
+    *h = 0; // achromatic (grayscale)
+    *s = 0;
+  } else {
+    if (*l > 0.5) {
+      *s = delta / (2 - max - min);
+    } else {
+      *s = delta / (max + min);
+    }
+    if (max == r) {
+      *h = (g - b) / delta;
+      if (g < b) *h += 6;
+    } else if (max == g) {
+      *h = ((b - r) / delta) + 2;
+    } else {
+      *h = ((r - g) / delta) + 4;
+    }
+    *h /= 6;
+  }
+}
+
+// helper function for hsl2rgb
+static double hue_component(double p, double q, double t) {
+  // adjust t into range
+  if (t < 0) t += 1;
+  else if (t > 1) t -= 1.0;
+  // test t
+  if (t < (1.0 / 6.0)) {
+    return p + ((q - p) * 6.0 * t);
+  } else if (t < 0.5) {
+    return q;
+  } else if (t < (2.0 / 3.0)) {
+    return p + ((q - p) * ((2.0/3.0) - t) * 6.0);
+  } else {
+    return p;
+  }
 }
 
 /*
-  Description   : Getter for string with a color dictionary for DNA symbols.
+  Description   : Converts a colour in the HSL colourspace into the RGB colourspace.
+                : Adaption of http://stackoverflow.com/a/9493060/66387
+  Parameter     :
+    h           : The hue component in range 0 to 1.
+    s           : The saturation component in range 0 to 1.
+    l           : The lightness component in range 0 to 1.
+    r           : The red component in range 0 to 1. OUT.
+    g           : The green component in range 0 to 1. OUT.
+    b           : The blue component in range 0 to 1. OUT.
 */
-static char* EPS_DNAcolordict() {
-  char* colordict =
-    "/fullColourDict <<\n"
-    " (G)  orange\n"
-    " (T)  green\n"
-    " (C)  blue\n"
-    " (A)  red\n"
-    " (U)  green\n"
-    ">> def\n"
-    "/mutedColourDict <<\n"
-    " (G)  lightorange\n"
-    " (T)  lightgreen\n"
-    " (C)  lightblue\n"
-    " (A)  lightred\n"
-    " (U)  lightgreen\n"
-    ">> def\n"
-    "/colorDict fullColourDict def\n";
-  return(colordict);
+static void hsl2rgb(double h, double s, double l, double *r, double *g, double *b) {
+  double q, p, t;
+  if (s == 0) {
+    // achromatic (grayscale)
+    *r = l;
+    *g = l;
+    *b = l;
+  } else {
+    if (l < 0.5) {
+      q = l * (1 + s);
+    } else {
+      q = l + s - (l * s);
+    }
+    p = (2 * l) - q;
+    // calculate red
+    *r = hue_component(p, q, h + (1.0 / 3.0));
+    *g = hue_component(p, q, h);
+    *b = hue_component(p, q, h - (1.0 / 3.0));
+  }
 }
 
 /*
-  Description   : Getter for as string with a color dictionary for amino acid
-                  symbols.
+  Description   : Makes a colour lighter.
+  Parameter     :
+    r           : The red component in range 0 to 1.
+    g           : The green component in range 0 to 1.
+    b           : The blue component in range 0 to 1.
 */
-static char* EPS_AAcolordict() {
-  char* colordict =
-    "/fullColourDict <<\n"
-    " (A)  blue\n"
-    " (C)  blue\n"
-    " (F)  blue\n"
-    " (I)  blue\n"
-    " (L)  blue\n"
-    " (V)  blue\n"
-    " (W)  blue\n"
-    " (M)  blue\n"
-    " (N)  green\n"
-    " (Q)  green\n"
-    " (S)  green\n"
-    " (T)  green\n"
-    " (D)  magenta\n"
-    " (E)  magenta\n"
-    " (K)  red\n"
-    " (R)  red\n"
-    " (H)  pink\n"
-    " (G)  orange\n"
-    " (P)  yellow\n"
-    " (Y)  turquoise\n"
-    ">> def\n"
-    "/mutedColourDict <<\n"
-    " (A)  lightblue\n"
-    " (C)  lightblue\n"
-    " (F)  lightblue\n"
-    " (I)  lightblue\n"
-    " (L)  lightblue\n"
-    " (V)  lightblue\n"
-    " (W)  lightblue\n"
-    " (M)  lightblue\n"
-    " (N)  lightgreen\n"
-    " (Q)  lightgreen\n"
-    " (S)  lightgreen\n"
-    " (T)  lightgreen\n"
-    " (D)  lightmagenta\n"
-    " (E)  lightmagenta\n"
-    " (K)  lightred\n"
-    " (R)  lightred\n"
-    " (H)  lightpink\n"
-    " (G)  lightorange\n"
-    " (P)  lightyellow\n"
-    " (Y)  lightturquoise\n"
-    ">> def\n"
-    "/colorDict fullColourDict def\n";
-  return(colordict);
+static void lighten_colour(double *r, double *g, double *b) {
+  double h, s, l;
+  rgb2hsl(*r, *g, *b, &h, &s, &l);
+  l += (1.0 - l) * 2 / 3;
+  hsl2rgb(h, s, l, r, g, b);
+}
+
+/*
+  Description   : Creates the colour dictionary for an alphabet
+  Parameter     :
+    alph        : The alphabet to create a colour dictionary for.
+*/
+static char* EPS_colordict(ALPH_T *alph) {
+  STR_T *builder;
+  int i;
+  double r, g, b;
+  builder = str_create(0);
+  str_append2(builder, "/fullColourDict <<\n");
+  for (i = 0; i < alph_size_core(alph); i++) {
+    r = (double)alph_colour_r(alph, i) / 255.0;
+    g = (double)alph_colour_g(alph, i) / 255.0;
+    b = (double)alph_colour_b(alph, i) / 255.0;
+    str_appendf(builder, " (%c)  [%.4f %.4f %.4f]\n", alph_char(alph, i), r, g, b);
+  }
+  str_append2(builder, ">> def\n");
+  str_append2(builder, "/mutedColourDict <<\n");
+  for (i = 0; i < alph_size_core(alph); i++) {
+    r = (double)alph_colour_r(alph, i) / 255.0;
+    g = (double)alph_colour_g(alph, i) / 255.0;
+    b = (double)alph_colour_b(alph, i) / 255.0;
+    lighten_colour(&r, &g, &b);
+    str_appendf(builder, " (%c)  [%.4f %.4f %.4f]\n", alph_char(alph, i), r, g, b);
+  }
+  str_append2(builder, ">> def\n");
+  return str_destroy(builder, true);
 }
 
 /*
@@ -889,7 +946,7 @@ static char* EPS_data_token(LP_PARAMS_T* params) {
   LSTACK_T *lstack;
   STR_T *data;
   data = str_create(0);
-  asize = alph_size(params->alphabet, ALPH_SIZE);
+  asize = alph_size_core(params->alphabet);
   lstack = LS_create(asize);
   for (lnr = 0; lnr < params->l_num; lnr++) {
     line = LP_get_line(params, lnr);
@@ -949,7 +1006,6 @@ static int EPS_stacks_per_line(LP_PARAMS_T* params) {
     params      : Parameter set.
 */
 static RBTREE_T* EPS_tokens(LP_PARAMS_T* params) {
-  char buffer[50];
   RBTREE_T *tokens;
   double c, width, height;
   int stacks;
@@ -957,6 +1013,8 @@ static RBTREE_T* EPS_tokens(LP_PARAMS_T* params) {
   tokens = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
   // add the data token
   rbtree_put(tokens, "$DATA", EPS_data_token(params));
+  // calculate the colours for the symbols
+  rbtree_put(tokens, "$COLORDICT", EPS_colordict(params->alphabet));
   // enable value copying
   rbtree_alter_value_copy(tokens, rbtree_strcpy);
   rbtree_alter_value_free(tokens, free);
@@ -979,17 +1037,12 @@ static RBTREE_T* EPS_tokens(LP_PARAMS_T* params) {
   rbtree_put(tokens, "$LOGOLINEHEIGHT", STR_dbl(height / params->l_num));
   // Letter stacks per line
   rbtree_put(tokens, "$CHARSPERLINE", STR_int(stacks));
-
   // calculate alphabet specific tokens
-  if (params->alphabet == DNA_ALPH) {
-    rbtree_put(tokens, "$BARBITS", "2.0");
-    rbtree_put(tokens, "$LOGOTYPE", "NA");
-    rbtree_put(tokens, "$COLORDICT", EPS_DNAcolordict());
-  } else if (params->alphabet == PROTEIN_ALPH) {
-    rbtree_put(tokens, "$BARBITS", "4.3");
-    rbtree_put(tokens, "$LOGOTYPE", "AA");
-    rbtree_put(tokens, "$COLORDICT", EPS_AAcolordict());
-  }
+  // calculate the bar height
+  rbtree_put(tokens, "$BARBITS", STR_dbl(log2(alph_size_core(params->alphabet))));
+  // calculate if strandedness is referenced, ie 3' and 5' or N terminus and C terminus
+  // FIXME this may have to be changed to support other alphabets?
+  rbtree_put(tokens, "$LOGOTYPE", (alph_has_complement(params->alphabet) ? "NA" : "AA"));
 
   // Date of creation
   rbtree_put(tokens, "$CREATIONDATE", STR_time("%d.%m.%y %H:%M:%S"));
@@ -1035,8 +1088,6 @@ static RBTREE_T* EPS_tokens(LP_PARAMS_T* params) {
   rbtree_put(tokens, "$TOPMARGIN", "0.9");
   // Bottom margin in cm
   rbtree_put(tokens, "$BOTTOMMARGIN", "0.9");
-  // Colordefintion table (only EPS)
-  rbtree_put(tokens, "$COLORDEF", EPS_colordef());
 
   return tokens;
 }
@@ -1136,7 +1187,8 @@ static void PNG_output(LP_PARAMS_T* params, const char *outpath) {
 */
 static void add_motif(LP_PARAMS_T* params, MOTIF_T *motif,
     bool reverse_complement, int shift, int samples, char* label) {
-  assert(get_motif_alph(motif) == DNA_ALPH || !(reverse_complement));
+  assert(alph_has_complement(get_motif_alph(motif)) || !(reverse_complement));
+  //FIXME I'm worried that this modification of the input motif may cause problems elsewhere.
   if (reverse_complement) reverse_complement_motif(motif);
   LP_add_line(params, get_motif_freqs(motif), 
       samples > 0 ? samples : get_motif_nsites(motif), 
@@ -1524,7 +1576,6 @@ static void load_all_motifs(double pseudocount, int input_num, INPUT_T* inputs) 
   MOTIF_T *motif;
   MREAD_T *mread;
   INPUT_T *input;
-  ALPH_T alphabet;
   bool created;
   int i;
   // first create an index of all the files we need to load

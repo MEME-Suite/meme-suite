@@ -119,7 +119,7 @@ SEQ_T* copy_sequence
  * Convert a sequence to an indexed version. This is a one-way conversion
  * but you can choose to keep the source sequence if you need it
  **************************************************************************/
-void index_sequence(SEQ_T* seq, ALPH_T alpha, int options);
+void index_sequence(SEQ_T* seq, ALPH_T* alpha, int options);
 
 /**************************************************************************
  * Sometimes a sequence object contains only a portion of the actual
@@ -151,7 +151,7 @@ void remove_flanking_xs
  * sequence will be represented by the index 2.
  **************************************************************************/
 void prepare_sequence
-  (SEQ_T* sequence, ALPH_T alph);
+  (SEQ_T* sequence, ALPH_T* alph);
 
 /***************************************************************************
  * Remove the first N bases of a given sequence.
@@ -191,7 +191,7 @@ void set_sequence_weights
  *  counted.
  ****************************************************************************/
 ARRAY_T* get_sequence_freqs
-  (SEQ_T* seq, ALPH_T alph);
+  (SEQ_T* seq, ALPH_T* alph);
 
 /****************************************************************************
  *  Return an array containing the frequencies in the sequences for each
@@ -209,7 +209,7 @@ ARRAY_T* get_sequence_freqs
  *    ARRAY_T *bg = calculate_background(NULL, &bgcalc);
  ****************************************************************************/
 ARRAY_T* calculate_background(
-  ALPH_T alph,
+  ALPH_T* alph,
   SEQ_T* seq,
   BGCALC_T** bgcalc
 );

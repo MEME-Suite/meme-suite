@@ -24,7 +24,7 @@ struct fscope {
   int vmajor;
   int vminor;
   int vpatch;
-  ALPH_T alphabet;
+  ALPH_T* alphabet;
   int strands;
   ARRAY_T *background;
   int nmotifs;
@@ -179,6 +179,9 @@ static void destroy_parser_data(CTX_T *data) {
     data->out->motif = NULL; // don't destroy the motif as it has been returned
     destroy_motif_scope(data->out);
   }
+  if (data->fscope.alphabet) {
+    alph_release(data->fscope.alphabet);
+  }
   if (data->fscope.background) {
     free_array(data->fscope.background);
   }
@@ -248,7 +251,7 @@ static void read_grid(CTX_T *ctx, BOOLEAN_T is_pspm, const char *grid) {
 
   name = (ctx->mscope.has_name ? get_motif_id(ctx->mscope.motif) : "<name not set>");
   type = (is_pspm ? "PSPM" : "PSSM");
-  alph = &(ctx->fscope.alphabet);
+  alph = ctx->fscope.alphabet;
 
   // count the entries per line
   line_count = 0;
@@ -264,11 +267,11 @@ static void read_grid(CTX_T *ctx, BOOLEAN_T is_pspm, const char *grid) {
     read_num = read_number(grid, &offset, &newline, &num);
   } while (read_num && !newline);
 
-  if (*alph != INVALID_ALPH && alph_size(*alph, ALPH_SIZE) != line_count) {
+  if (alph != NULL && alph_size_core(alph) != line_count) {
     html_error(ctx, "The %s of motif %s has %d numbers in the first row "
         "but this does not match the %s alphabet which requires %d "
-        "numbers.\n", type, name, line_count, alph_name(*alph), 
-        alph_size(*alph, ALPH_SIZE));
+        "numbers.\n", type, name, line_count, alph_name(alph), 
+        alph_size_core(alph));
     return;
   }
 
@@ -376,24 +379,24 @@ static void set_alphabet_from_params(CTX_T *parser, RBTREE_T *kv_pairs,
       html_error(parser, "The %s of motif %s has an alphabet length value \"%s\" "
           "which is not an integer.\n", type, name, value);
     } else {
-      if (parser->fscope.alphabet != INVALID_ALPH) {
-        if (alen != alph_size(parser->fscope.alphabet, ALPH_SIZE)) {
+      if (parser->fscope.alphabet != NULL) {
+        if (alen != alph_size_core(parser->fscope.alphabet)) {
           html_error(parser, "The %s of motif %s has an alphabet length value %d "
               "which does not match the %s alphabet length of %d.\n", 
               type, name, alen, alph_name(parser->fscope.alphabet), 
-              alph_size(parser->fscope.alphabet, ALPH_SIZE));
+              alph_size_core(parser->fscope.alphabet));
         }
       } else {
         switch (alen) {
-          case DNA_ASIZE:
-            parser->fscope.alphabet = DNA_ALPH;
+          case 4: // builtin DNA length
+            parser->fscope.alphabet = alph_dna();
             break;
-          case PROTEIN_ASIZE:
-            parser->fscope.alphabet = PROTEIN_ALPH;
+          case 20: // builtin protein length
+            parser->fscope.alphabet = alph_protein();
             break;
           default:
             html_error(parser, "The %s of motif %s has an alphabet length value %d "
-                "which does not match the lengths of any supported alphabets.\n", 
+                "which does not match the lengths of any builtin alphabets.\n", 
                 type, name, alen);
         }
       }
@@ -558,7 +561,7 @@ void meme_version(CTX_T *ctx, const char *version) {
  * Read the alphabet.
  ****************************************************************************/
 void meme_alphabet(CTX_T *ctx, const char *alphabet) {
-  if ((ctx->fscope.alphabet = alph_type(alphabet, 30)) == INVALID_ALPH) {
+  if ((ctx->fscope.alphabet = alph_type(alphabet, 30)) == NULL) {
     html_error(ctx, "Unknown alphabet string %s\n", alphabet);
   }
 }
@@ -586,7 +589,7 @@ void meme_bgfreq(CTX_T *ctx, const char *bgfreqs) {
   const char *substr;
   char letter;
   double prob, sum, delta;
-  ALPH_T *alph;
+  ALPH_T **alph;
   ARRAY_T *bg;
   int i;
 
@@ -616,9 +619,9 @@ void meme_bgfreq(CTX_T *ctx, const char *bgfreqs) {
     }
     sum += prob;
     // expand array if required
-    if (*alph != INVALID_ALPH) {
-      if (bg == NULL || get_array_length(bg) != alph_size(*alph, ALPH_SIZE)) {
-        bg = resize_array(bg, alph_size(*alph, ALPH_SIZE));
+    if (*alph != NULL) {
+      if (bg == NULL || get_array_length(bg) != alph_size_core(*alph)) {
+        bg = resize_array(bg, alph_size_core(*alph));
       }
     } else {
       bg = resize_array(bg, i + 1);
@@ -637,7 +640,7 @@ void meme_bgfreq(CTX_T *ctx, const char *bgfreqs) {
     goto cleanup;
   }
   // test for element count
-  if (i != alph_size(*alph, ALPH_SIZE)) {
+  if (i != alph_size_core(*alph)) {
     html_error(ctx, "The background does not have entries for all the "
         "letters in the %s alphabet.\n", alph_name(*alph));
     goto cleanup;
@@ -848,7 +851,7 @@ void meme_motif_blocks(CTX_T *ctx, const char *blocks) {
 void enqueue_motif(CTX_T *ctx) {
   struct mscope *mdata;
   if (ctx->mscope.motif) {
-    ctx->mscope.motif->alph = ctx->fscope.alphabet;
+    ctx->mscope.motif->alph = alph_hold(ctx->fscope.alphabet);
     ctx->mscope.motif->flags = (ctx->fscope.strands == 2 ? MOTIF_BOTH_STRANDS : 0);
     mdata = mm_malloc(sizeof(struct mscope));
     *mdata = ctx->mscope;
@@ -990,7 +993,11 @@ MOTIF_T* mhtml_next_motif(void *data) {
   return parser->data->out->motif;
 }
 
-ALPH_T mhtml_get_alphabet(void *data) {
+/*
+ * WARNING, does not "hold" alphabet. If users wish to keep the alphabet they
+ * must call alph_hold on it themselves.
+ */
+ALPH_T* mhtml_get_alphabet(void *data) {
   MHTML_T *parser;
   parser = (MHTML_T*)data;
   return parser->data->fscope.alphabet;

@@ -74,7 +74,7 @@ int get_motif_trimmed_length
 /***********************************************************************
  * Get the motif alphabet
  ***********************************************************************/
-int get_motif_alph
+ALPH_T* get_motif_alph
   (MOTIF_T* motif);
 
 /***********************************************************************
@@ -179,24 +179,6 @@ void copy_motif
    MOTIF_T* dest);
 
 /***********************************************************************
- * Compute the reverse complement of one DNA frequency distribution.
- *
- * Assumes DNA alphabet in order ACGT.
- ***********************************************************************/
-void complement_dna_freqs
-  (ARRAY_T* source,
-   ARRAY_T* dest);
-
-
-/***********************************************************************
- * Convert array by compute the average of complementary dna frequencies.
- *
- * Assumes DNA alphabet in order ACGT.
- ***********************************************************************/
-void balance_complementary_dna_freqs
-  (ARRAY_T* source);
-
-/***********************************************************************
  * Takes a matrix of letter probabilities and converts them into meme
  * score. This adds the supplied pseudo count to avoid log of zero.
  *
@@ -205,7 +187,7 @@ void balance_complementary_dna_freqs
  *
  ***********************************************************************/
 MATRIX_T* convert_freqs_into_scores
-  (ALPH_T alph,
+  (ALPH_T *alph,
    MATRIX_T *freqs,
    ARRAY_T *bg,
    int site_count,
@@ -221,7 +203,7 @@ MATRIX_T* convert_freqs_into_scores
  *
  ***********************************************************************/
 MATRIX_T* convert_scores_into_freqs
-  (ALPH_T alph,
+  (ALPH_T *alph,
    MATRIX_T *scores,
    ARRAY_T *bg,
    int site_count,

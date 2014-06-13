@@ -15,7 +15,7 @@ struct meme_data {
   int version[3];
   int strands;
   char *release;
-  ALPH_T alphabet;
+  ALPH_T* alphabet;
   ARRAY_T *background;
   ARRAYLST_T *scanned_sites;
   int format_match;
@@ -94,7 +94,7 @@ bool mhtml2_alph_symbols(void *user_data, void *owner, const char *property, con
   DATA_T* data;
   data = (DATA_T*)owner;
   data->alphabet = alph_type(value, value_len);
-  return data->alphabet != INVALID_ALPH;
+  return data->alphabet != NULL;
 }
 
 bool mhtml2_alph_strands(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
@@ -124,14 +124,11 @@ bool mhtml2_freqs(void *user_data, void *owner, const char *property, void *valu
 void* mhtml2_freqs_create(void *user_data, void *owner, const int *index) {
   DATA_T* data;
   data = (DATA_T*)user_data;
-  switch (data->alphabet) {
-    case DNA_ALPH:
-    case PROTEIN_ALPH:
-      return allocate_array(alph_size(data->alphabet, ALPH_SIZE));
-    default:
-      error(data, "The alphabet should be listed in the file before any frequencies");
-      return NULL;
+  if (data->alphabet != NULL) {
+    return allocate_array(alph_size_core(data->alphabet));
   }
+  error(data, "The alphabet should be listed in the file before any frequencies");
+  return NULL;
 }
 
 void* mhtml2_freqs_finalize(void *user_data, void *owner, void *value) {
@@ -183,7 +180,7 @@ void* mhtml2_motif_create(void *user_data, void *owner, const int *index) {
   // setup motif
   motif = mm_malloc(sizeof(MOTIF_T));
   memset(motif, 0, sizeof(MOTIF_T));
-  motif->alph = data->alphabet;
+  motif->alph = alph_hold(data->alphabet);
   motif->flags = (data->strands == 2 ? MOTIF_BOTH_STRANDS : 0);
   set_motif_strand('+', motif);
   motif->url = strdup("");
@@ -255,7 +252,7 @@ void* mhtml2_matrix_setup(void *user_data, void *owner, const int *index) {
   MOTIF_T *motif;
   data = (DATA_T*)user_data;
   motif = (MOTIF_T*)owner;
-  if (data->alphabet == INVALID_ALPH) {
+  if (data->alphabet == NULL) {
     error(data, "The alphabet should be listed in the file before any motifs.");
     return false;
   }
@@ -265,7 +262,7 @@ void* mhtml2_matrix_setup(void *user_data, void *owner, const int *index) {
     return false;
   }
   return allocate_matrix(motif->length,
-      alph_size(data->alphabet, ALPH_SIZE));
+      alph_size_core(data->alphabet));
 }
 
 void* mhtml2_matrix_finalize(void *user_data, void *owner, void *value) {
@@ -642,8 +639,10 @@ MOTIF_T* mhtml2_next_motif(void *data) {
 
 /*****************************************************************************
  * 
+ * WARNING, does not "hold" alphabet. If users wish to keep the alphabet they
+ * must call alph_hold on it themselves.
  ****************************************************************************/
-ALPH_T mhtml2_get_alphabet(void *data) {
+ALPH_T* mhtml2_get_alphabet(void *data) {
   return ((MHTML2_T*)data)->data->alphabet;
 }
 

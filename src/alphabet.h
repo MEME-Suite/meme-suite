@@ -13,28 +13,149 @@
 #include "utils.h"
 
 #include <assert.h>
-
-/* Define a type and a global variable for the alphabet type. */
-typedef enum {INVALID_ALPH, PROTEIN_ALPH, DNA_ALPH} ALPH_T;
-
-typedef enum {INVALID_SIZE, ALPH_SIZE, AMBIG_SIZE, ALL_SIZE} ALPH_SIZE_T;
-
-typedef const short* ALPH_INDEX_T;
-
-#define PROTEIN_ASIZE 20
-#define DNA_ASIZE 4
-
-extern const ALPH_INDEX_T ALPH_INDEX[];
+#include <limits.h>
 
 /*
- * Get the name of the alphabet - useful for error messages
+ * Defines a alphabet
+ *
+ * IMPORTANT
+ * If you need access to this object then please write your accessor
+ * either as a macro in alphabet.h or a function in alphabet.c
+ * DO NOT just access the structure as while it is exposed here that
+ * is purely so macros have access. You should treat it as a black box
+ * everywhere else.
+ *
+ * The only other place that should access the guts is alph-in.c/h which is
+ * responsible for loading the alphabet from files.
  */
-const char* alph_name(ALPH_T alph);
+typedef struct {
+  // as this structure is shared widely it uses reference counting
+  // to manage the memory rather than making copies.
+  uint64_t references;
+  // I need a quick way to check if it is a built in alphabet for code that depends
+  // very strongly on the alphabet
+  int flags;
+  // the human readable name of the alphabet (ie DNA, Protein or something else)
+  // if not provided then it will be set to the list of core symbols
+  char* alph_name;
+  // the number of core symbols (which start at index 1)
+  int ncore;
+  // the full number of symbols (core + ambiguous which start at index 1)
+  int nfull;
+  // all the symbols where index 0 is a special error placeholder
+  // this is intended to allow the inner loop to avoid branching
+  char* symbols;
+  // the names for all the symbols (starting at index 1, 0 is reserved for error state)
+  char** names;
+  // the colours for all the symbols in the first 24 bits
+  // red = bits 17-24, green = bits 9-16, blue = bits 1-8, unassigned = bits 25-32
+  uint32_t* colours;
+  // the number of comprising symbols, for core symbols this is 1
+  uint8_t* ncomprise;
+  // Zero terminated list of core symbols for each symbol (including core symbols)
+  uint8_t** comprise;
+  // The complements of core symbols only. Ambiguous symbols and core symbols
+  // without complements will return 0.
+  uint8_t* complement;
+  // The index of the wildcard entry or 0 if there is no wildcard.
+  // If there are multiple wildcards then this is the one first in the alphabet.
+  uint8_t wildcard;
+  // Encode a unsigned char to the index in the symbol array where the first index is an error state.
+  // If a character is not a symbol then it will encode to 0.
+  uint8_t encode[UCHAR_MAX + 1];
+  // Encode a unsigned char to the index of the core symbol. Ambiguous symbols
+  // with only one equal value will encode to their equal core symbol.
+  // If a charater is not a core symbol/alias then it will encode to 0.
+  uint8_t encode2core[UCHAR_MAX + 1];
+} ALPH_T;
+
+#define ALPH_FLAG_BUILTIN_DNA 1
+#define ALPH_FLAG_BUILTIN_RNA 2
+#define ALPH_FLAG_BUILTIN_PROTEIN 4
+
+/*
+ * alph_dna
+ * Get the built-in DNA alphabet.
+ */
+ALPH_T* alph_dna();
+
+/*
+ * alph_rna
+ * Get the built-in RNA alphabet.
+ */
+ALPH_T* alph_rna();
+
+/*
+ * alph_protein
+ * Get the built-in protein alphabet.
+ */
+ALPH_T* alph_protein();
+
+/*
+ * alph_load
+ * load the alphabet from a file.
+ */
+ALPH_T* alph_load(const char *filename);
+
+/*
+ * alph_hold
+ * Increment the reference count.
+ * This should be paired with a call to alph_release to enable
+ * freeing of the memory when it is unused.
+ */
+ALPH_T* alph_hold(ALPH_T *alphabet);
+
+/*
+ * alph_release
+ * Deincrement the reference count. 
+ * If the reference count reaches zero then the alphabet is destroyed.
+ * There should be a call to alph_release to pair the initial creation
+ * of the alphabet and every subsequent call to alph_hold.
+ */
+void alph_release(ALPH_T *alphabet);
+
+/*
+ * alph_load
+ * print the alphabet to a file.
+ */
+void alph_print(ALPH_T *alphabet, FILE *out);
+
+/*
+ * alph_equal
+ * test if two alphabets are the same.
+ */
+bool alph_equal(const ALPH_T *a1, const ALPH_T *a2);
+
+/*
+ * alph_is_builtin_x
+ * When the code is written in a dodgy way that requires the alphabet to be known
+ * then you can use these tests. Avoid if possible!
+ */
+#define alph_is_builtin_dna(alph) (((alph)->flags & ALPH_FLAG_BUILTIN_DNA) != 0)
+#define alph_is_builtin_rna(alph) (((alph)->flags & ALPH_FLAG_BUILTIN_RNA) != 0)
+#define alph_is_builtin_protein(alph) (((alph)->flags & ALPH_FLAG_BUILTIN_PROTEIN) != 0)
+
+/*
+ * Get the name of the alphabet - useful for error messages.
+ * Allows NULL alphabets.
+ */
+static inline const char* alph_name(const ALPH_T *alph) {
+  return (alph != NULL ? alph->alph_name : "undefined");
+}
 
 /*
  * Get the size of the alphabet
  */
-int alph_size(ALPH_T alph, ALPH_SIZE_T which_size);
+#define alph_size_core(alph) ((alph)->ncore)
+#define alph_size_ambig(alph) ((alph)->nfull - (alph)->ncore)
+#define alph_size_full(alph) ((alph)->nfull)
+
+/*
+ * Check if the alphabet has a complement
+ * Assume that if the first symbol has a complement then the alphabet
+ * is complementable (need to refine this!).
+ */
+#define alph_has_complement(alph) ((alph)->ncore > 0 && (alph)->complement[1] != 0)
 
 /*
  * Get the alphabet index of a letter. 
@@ -42,100 +163,120 @@ int alph_size(ALPH_T alph, ALPH_SIZE_T which_size);
  * Assumes that the alphabet is valid and that the letter is
  * represented by one byte and does not exceed 255 (if treated as unsigned)
  */
-#define alph_index(alph, letter) (ALPH_INDEX[(alph)][(letter) - '\0'])
+#define alph_index(alph, letter) ((alph)->encode[(uint8_t)(letter)] - 1)
 
 /*
- * Get the ALPH_INDEX_T for this alphabet (it's an array but who knows it might change)
- */
-#define alph_indexer(alph) (ALPH_INDEX[(alph)])
-
-/*
- * Lookup the index of a letter in the passed ALPH_INDEX_T
+ * Get the alphabet index of a letter if it is in the core alphabet. 
  *
- * Assumes that the letter is represented by one byte and hence does not exceed
- * 255 when treated as unsigned.
+ * Assumes that the alphabet is valid and that the letter is
+ * represented by one byte and does not exceed 255 (if treated as unsigned)
  */
-#define alph_index2(index, letter) (index)[(letter) - '\0'];
+#define alph_indexc(alph, letter) ((alph)->encode2core[(uint8_t)(letter)] - 1)
 
 /*
  * Get the letter at an index of the alphabet
  */
-char alph_char(ALPH_T alph, int index);
+#define alph_char(alph, index) ((alph)->symbols[(index) + 1])
+
+/*
+ * Get the number of comprising core symbols at an index of the alphabet
+ */
+#define alph_ncomprise(alph, index) ((alph)->ncomprise[(index) + 1])
+
+/*
+ * Get the index of a comprising core symbol for an index of the alphabet
+ */
+#define alph_comprise(alph, index, cindex) ((alph)->comprise[(index) + 1][cindex])
+
+/*
+ * Get the colour at an index of the alphabet
+ */
+#define alph_colour_r(alph, index) (((alph)->colours[(index) + 1] >> 16) & 0xFF)
+#define alph_colour_g(alph, index) (((alph)->colours[(index) + 1] >> 8) & 0xFF)
+#define alph_colour_b(alph, index) ((alph)->colours[(index) + 1] & 0xFF)
 
 /*
  * Get the alphabet string (no ambiguous characters)
  */
-const char* alph_string(ALPH_T alph);
+//TODO remove this function
+const char* alph_string(ALPH_T *alph);
 
 /*
  * Get the wildcard letter of the alphabet
  */
-char alph_wildcard(ALPH_T alph);
+#define alph_wildcard(alph) ((alph)->symbols[(alph)->wildcard])
 
 /*
  * Determine if a letter is known in this alphabet
  */
-BOOLEAN_T alph_is_known(ALPH_T alph, char letter);
+#define alph_is_known(alph, letter) ((alph)->encode[(uint8_t)(letter)] != 0)
 
 /*
  * Determine if a letter is a concrete representation
  */
-BOOLEAN_T alph_is_concrete(ALPH_T alph, char letter);
+#define alph_is_concrete(alph, letter) ((alph)->encode2core[(uint8_t)(letter)] != 0)
 
 /*
  * Determine if a letter is ambiguous
  */
-BOOLEAN_T alph_is_ambiguous(ALPH_T alph, char letter);
+#define alph_is_ambiguous(alph, letter) ((alph)->encode[(uint8_t)(letter)] > (alph)->ncore)
+
+/*
+ * Determine if a letter is a wildcard for this alphabet
+ */
+#define alph_is_wildcard(alph, letter) ((alph)->encode[(uint8_t)(letter)] == (alph)->wildcard)
 
 /*
  *  Tests the letter against the alphabet. If the alphabet is unknown
- *  it attempts to work it out and set it from the letter.
+ *  it attempts to find a predefined alphabet that matches the letter.
  *  For simplicy this assumes you will pass indexes in asscending order.
  *  Returns false if the letter is unacceptable
  */
-BOOLEAN_T alph_test(ALPH_T *alpha, int index, char letter);
+BOOLEAN_T alph_test(ALPH_T **alpha, int index, char letter);
 
 /*
- *  Tests the alphabet string and attempts to return the ALPH_T.
+ *  Tests the alphabet string and attempts to return the ALPH_T*
+ *  for one of the predefined alphabets.
  *  If the alphabet is from some buffer a max size can be set
  *  however it will still only test until the first null byte.
  *  If the string is null terminated just set a max > 20 
  */
-ALPH_T alph_type(const char *alphabet, int max);
+ALPH_T* alph_type(const char *alphabet, int max);
 
 /*
  * Calculate the values of the ambiguous letters from sums of
  * the normal letter values.
  */
-void calc_ambigs(ALPH_T alph, BOOLEAN_T log_space, ARRAY_T* array);
+void calc_ambigs(ALPH_T *alph, BOOLEAN_T log_space, ARRAY_T* array);
 
 /*
  * Replace the elements an array of frequences with the average
  * over complementary bases.
  */
-void average_freq_with_complement(ALPH_T alph, ARRAY_T *freqs);
+void average_freq_with_complement(ALPH_T *alph, ARRAY_T *freqs);
 
 /*
  * Load the non-redundant database frequencies into the array.
+ * FIXME broken function, currently aliased to get_uniform_frequencies
  */
-ARRAY_T* get_nrdb_frequencies(ALPH_T alph, ARRAY_T* freqs);
+ARRAY_T* get_nrdb_frequencies(ALPH_T *alph, ARRAY_T* freqs);
 
 /*
  * Load uniform frequencies into the array.
  */
-ARRAY_T* get_uniform_frequencies(ALPH_T alph, ARRAY_T* freqs);
+ARRAY_T* get_uniform_frequencies(ALPH_T *alph, ARRAY_T* freqs);
 
 /*
  * Load background file frequencies into the array.
  */
-ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename, ARRAY_T *freqs);
+ARRAY_T* get_file_frequencies(ALPH_T **alph, char *bg_filename, ARRAY_T *freqs);
 
 /*
  * Get a background distribution
  *  - by reading values from a file if filename is given, or
  *  - equal to the NRDB frequencies if filename is NULL.
  */
-ARRAY_T* get_background(ALPH_T alph, char* bg_filename);
+ARRAY_T* get_background(ALPH_T *alph, char* bg_filename);
 
 /*
  * Take the counts from each ambiguous character and evenly distribute
@@ -143,6 +284,14 @@ ARRAY_T* get_background(ALPH_T alph, char* bg_filename);
  *
  * This function operates in log space.
  */
-void dist_ambigs(ALPH_T alph, ARRAY_T* freqs);
+void dist_ambigs(ALPH_T *alph, ARRAY_T* freqs);
+
+/*
+ * complement_swap_freqs
+ * swap complementary positions between arrays and recalulate ambiguous values
+ * when the arrays have extra allocated space.
+ * You may pass the same array twice to just complement it.
+ */
+void complement_swap_freqs(ALPH_T *alph, ARRAY_T* a1, ARRAY_T* a2);
 
 #endif

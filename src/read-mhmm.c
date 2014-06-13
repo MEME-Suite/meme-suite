@@ -28,7 +28,7 @@
  *************************************************************************/
 #define BUF_LENGTH 100
 static void read_mhmm_state(
-   ALPH_T alph,
+   ALPH_T* alph,
    FILE * const   model_file,
    const int      i_state, 
    MHMM_STATE_T * this_state
@@ -66,11 +66,11 @@ static void read_mhmm_state(
   assert(num_scan == 1);
 
   /* Allocate space for the emission distributions. */
-  this_state->emit = allocate_array(alph_size(alph, ALL_SIZE));
-  this_state->emit_odds = allocate_array(alph_size(alph, ALL_SIZE));
+  this_state->emit = allocate_array(alph_size_full(alph));
+  this_state->emit_odds = allocate_array(alph_size_full(alph));
 
   /* Read emission distribution from non-start-or-end states. */
-  asize = alph_size(alph, ALPH_SIZE);
+  asize = alph_size_core(alph);
   if ((this_state->type != START_STATE) && (this_state->type != END_STATE)) {
     if (fscanf(model_file, " %5[emit]: ", buffer) != 1 || strcmp(buffer, "emit") != 0) {
       die("Missing \" emit: \"\n");
@@ -90,7 +90,7 @@ static void read_mhmm_state(
 
   /* Assign 1.0 probabilities to start and end emissions. */
   else {
-    for (i_alph = 0; i_alph < alph_size(alph, ALL_SIZE); i_alph++) {
+    for (i_alph = 0; i_alph < alph_size_full(alph); i_alph++) {
       set_array_item(i_alph, 1.0, this_state->emit);
     }
   }
@@ -187,7 +187,7 @@ static void read_mhmm_trans(
  * emission probabilities.
  ***********************************************************************/
 static void read_state_emission_prob_from_xml(
-  ALPH_T alph,
+  ALPH_T* alph,
   xmlXPathContextPtr xpath_ctxt,
   ARRAY_T* emission_probs,
   int state_index // chosen state
@@ -196,7 +196,7 @@ static void read_state_emission_prob_from_xml(
   const int MAX_XPATH_EXPRESSION = 200;
   char xpath_expression[MAX_XPATH_EXPRESSION];
 
-  int asize = alph_size(alph, ALPH_SIZE);
+  int asize = alph_size_core(alph);
   int i_alph = 0;
 
   // Build the XPATH expression to get emission probabilities for chosen state.
@@ -250,7 +250,7 @@ static void read_state_emission_prob_from_xml(
   }
   else {
     /* Assign 1.0 probabilities to start and end emissions. */
-    for (i_alph = 0; i_alph < alph_size(alph, ALL_SIZE); i_alph++) {
+    for (i_alph = 0; i_alph < alph_size_full(alph); i_alph++) {
       set_array_item(i_alph, 1.0, emission_probs);
     }
   }
@@ -307,7 +307,7 @@ static void read_mhmm_trans_from_xml(
  * Read the states from XML.
  ***********************************************************************/
 static void read_mhmm_states_from_xml(
-  ALPH_T alph,
+  ALPH_T* alph,
   xmlXPathContextPtr xpath_ctxt, 
   MHMM_T* the_mhmm
 ) {
@@ -374,9 +374,9 @@ static void read_mhmm_states_from_xml(
 
     /* Allocate space for the emission distributions. */
     the_mhmm->states[state_index].emit = 
-      allocate_array(alph_size(alph, ALL_SIZE));
+      allocate_array(alph_size_full(alph));
     the_mhmm->states[state_index].emit_odds = 
-      allocate_array(alph_size(alph, ALL_SIZE));
+      allocate_array(alph_size_full(alph));
 
     // Read the emission probabilities for the state.
     read_state_emission_prob_from_xml(
@@ -409,7 +409,7 @@ static void read_mhmm_states_from_xml(
  * OUT: the_hmm
  *************************************************************************/
 static void read_mhmm_from_xml(
-  ALPH_T alph,
+  ALPH_T* alph,
   xmlXPathContextPtr xpath_ctxt, 
   MHMM_T** the_hmm
 ) {
@@ -444,11 +444,6 @@ static void read_mhmm_from_xml(
   (*the_hmm)->spacer_states = atoi((char *) property);
   xmlFree(property);
   xmlXPathFreeObject(xpath_obj);
-
-  // Set the alphabet information
-  (*the_hmm)->alph_size = alph_size(alph, ALPH_SIZE);
-  strcpy((*the_hmm)->alphabet, alph_string(alph));
-  (*the_hmm)->ambigs = alph_size(alph, AMBIG_SIZE);
 
   // Read and set the HMM type
   xpath_obj = xpath_query(xpath_ctxt, "/MEME_HMM");
@@ -503,7 +498,7 @@ static void read_mhmm_from_xml(
   {
     ARRAY_T* background = read_bg_freqs_from_xml(xpath_ctxt, alph);
     int i = 0;
-    for (i = 0; i < alph_size(alph, ALPH_SIZE); i++) {
+    for (i = 0; i < alph_size_core(alph); i++) {
       set_array_item(i, get_array_item(i, background), (*the_hmm)->background);
     }
     free_array(background);
@@ -525,7 +520,7 @@ BOOLEAN_T read_mhmm_xml_file(
   char*    model_filename, /* The name of the file to be read from. */
   MHMM_T** the_hmm         /* The HMM (not pre-allocated). */
 ) {
-  ALPH_T alph;
+  ALPH_T* alph;
   xmlParserCtxtPtr ctxt;         // The parser
   xmlDocPtr mhmm_doc;            // The document tree
   xmlXPathContextPtr xpath_ctxt; // XPath context
@@ -574,6 +569,8 @@ BOOLEAN_T read_mhmm_xml_file(
   // Create an HMM struct from the XML struct.
   read_mhmm_from_xml(alph, xpath_ctxt, the_hmm);
 
+  alph_release(alph);
+
   /* Compute the state-by-state incoming and outgoing transitions. */
   compute_ins_and_outs(*the_hmm, FALSE);
 
@@ -598,7 +595,7 @@ void read_mhmm(
   char*    hmm_filename,  /* The file to be read from. */
   MHMM_T** the_hmm        /* The HMM (not pre-allocated). */
 ) {
-  ALPH_T alph;
+  ALPH_T* alph;
   char buffer[BUF_LENGTH];    /* Buffer for reading from file. */
   char version[BUF_LENGTH];   /* Buffer for reading from file. */
   int  type;          /* Type of model (MHMM or HMMER). */
@@ -649,8 +646,8 @@ void read_mhmm(
   num_scan = fscanf(hmm_file, " alphabet: %s", buffer);
   assert(num_scan == 1);
   alph = alph_type(buffer, BUF_LENGTH);
-  if (alph == INVALID_ALPH) die("The mhmm alphabet was unrecognised.\n");
-  if (asize != alph_size(alph, ALPH_SIZE)) die("The mhmm alphabet %s does not "
+  if (alph == NULL) die("The mhmm alphabet was unrecognised.\n");
+  if (asize != alph_size_core(alph)) die("The mhmm alphabet %s does not "
       "have %d letters\n", alph_name(alph), asize);
   // Allocate the HMM.
   *the_hmm = allocate_mhmm(alph, num_states);
@@ -671,9 +668,9 @@ void read_mhmm(
     int i;
     ARRAY_T* background;
 
-    background = allocate_array(alph_size(alph, ALPH_SIZE));
+    background = allocate_array(alph_size_core(alph));
     read_array(hmm_file, background);
-    for (i = 0; i < alph_size(alph, ALPH_SIZE); i++) {
+    for (i = 0; i < alph_size_core(alph); i++) {
       set_array_item(i, get_array_item(i, background), (*the_hmm)->background);
     }
     free_array(background);
@@ -742,6 +739,9 @@ void read_mhmm(
   /* Compute the state-by-state incoming and outgoing transitions. */
   compute_ins_and_outs(*the_hmm, FALSE);
 
+  // done with alphabet
+  alph_release(alph);
+ 
   fclose(hmm_file);
 
 } // read_mhmm

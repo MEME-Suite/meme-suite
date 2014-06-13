@@ -40,7 +40,7 @@ struct meme_ctx {
   int format_match;
   LINKLST_T *errors;
   LINKLST_T *motif_queue;
-  ALPH_T alph;
+  ALPH_T* alph;
   RBTREE_T *letter_lookup;
   RBTREE_T *sequence_lookup;
   RBTREE_T *motif_lookup;
@@ -201,38 +201,36 @@ void mxml_start_meme(void *ctx, int major, int minor, int patch, char *release) 
  ****************************************************************************/
 void mxml_start_alphabet(void *ctx, int is_nucleotide, int alength) {
   CTX_T *data = (CTX_T*)ctx;
-  data->alph = (is_nucleotide ? DNA_ALPH : PROTEIN_ALPH);
-  switch (data->alph) {
-    case DNA_ALPH:
-      rbtree_put(data->letter_lookup, "letter_A", letter_create(0));
-      rbtree_put(data->letter_lookup, "letter_C", letter_create(1));
-      rbtree_put(data->letter_lookup, "letter_G", letter_create(2));
-      rbtree_put(data->letter_lookup, "letter_T", letter_create(3));
-      break;
-    case PROTEIN_ALPH:
-      rbtree_put(data->letter_lookup, "letter_A", letter_create(0));
-      rbtree_put(data->letter_lookup, "letter_C", letter_create(1));
-      rbtree_put(data->letter_lookup, "letter_D", letter_create(2));
-      rbtree_put(data->letter_lookup, "letter_E", letter_create(3));
-      rbtree_put(data->letter_lookup, "letter_F", letter_create(4));
-      rbtree_put(data->letter_lookup, "letter_G", letter_create(5));
-      rbtree_put(data->letter_lookup, "letter_H", letter_create(6));
-      rbtree_put(data->letter_lookup, "letter_I", letter_create(7));
-      rbtree_put(data->letter_lookup, "letter_K", letter_create(8));
-      rbtree_put(data->letter_lookup, "letter_L", letter_create(9));
-      rbtree_put(data->letter_lookup, "letter_M", letter_create(10));
-      rbtree_put(data->letter_lookup, "letter_N", letter_create(11));
-      rbtree_put(data->letter_lookup, "letter_P", letter_create(12));
-      rbtree_put(data->letter_lookup, "letter_Q", letter_create(13));
-      rbtree_put(data->letter_lookup, "letter_R", letter_create(14));
-      rbtree_put(data->letter_lookup, "letter_S", letter_create(15));
-      rbtree_put(data->letter_lookup, "letter_T", letter_create(16));
-      rbtree_put(data->letter_lookup, "letter_V", letter_create(17));
-      rbtree_put(data->letter_lookup, "letter_W", letter_create(18));
-      rbtree_put(data->letter_lookup, "letter_Y", letter_create(19));
-      break;
-    default:
-      die("Impossible state");
+  //TODO until we do the proper alphabet parsing this just implements the old
+  // two alphabet system
+  if (is_nucleotide) {
+    data->alph = alph_dna();
+    rbtree_put(data->letter_lookup, "letter_A", letter_create(0));
+    rbtree_put(data->letter_lookup, "letter_C", letter_create(1));
+    rbtree_put(data->letter_lookup, "letter_G", letter_create(2));
+    rbtree_put(data->letter_lookup, "letter_T", letter_create(3));
+  } else {
+    data->alph = alph_protein();
+    rbtree_put(data->letter_lookup, "letter_A", letter_create(0));
+    rbtree_put(data->letter_lookup, "letter_C", letter_create(1));
+    rbtree_put(data->letter_lookup, "letter_D", letter_create(2));
+    rbtree_put(data->letter_lookup, "letter_E", letter_create(3));
+    rbtree_put(data->letter_lookup, "letter_F", letter_create(4));
+    rbtree_put(data->letter_lookup, "letter_G", letter_create(5));
+    rbtree_put(data->letter_lookup, "letter_H", letter_create(6));
+    rbtree_put(data->letter_lookup, "letter_I", letter_create(7));
+    rbtree_put(data->letter_lookup, "letter_K", letter_create(8));
+    rbtree_put(data->letter_lookup, "letter_L", letter_create(9));
+    rbtree_put(data->letter_lookup, "letter_M", letter_create(10));
+    rbtree_put(data->letter_lookup, "letter_N", letter_create(11));
+    rbtree_put(data->letter_lookup, "letter_P", letter_create(12));
+    rbtree_put(data->letter_lookup, "letter_Q", letter_create(13));
+    rbtree_put(data->letter_lookup, "letter_R", letter_create(14));
+    rbtree_put(data->letter_lookup, "letter_S", letter_create(15));
+    rbtree_put(data->letter_lookup, "letter_T", letter_create(16));
+    rbtree_put(data->letter_lookup, "letter_V", letter_create(17));
+    rbtree_put(data->letter_lookup, "letter_W", letter_create(18));
+    rbtree_put(data->letter_lookup, "letter_Y", letter_create(19));
   }
 }
 
@@ -363,8 +361,8 @@ void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites,
   motif->alph = data->alph;
   motif->flags = (data->fscope.strands == 2 ? MOTIF_BOTH_STRANDS : 0);
   // allocate matricies
-  motif->freqs = allocate_matrix(motif->length, alph_size(motif->alph, ALPH_SIZE));
-  motif->scores = allocate_matrix(motif->length, alph_size(motif->alph, ALPH_SIZE));
+  motif->freqs = allocate_matrix(motif->length, alph_size_core(motif->alph));
+  motif->scores = allocate_matrix(motif->length, alph_size_core(motif->alph));
   // should be set by a post processing method
   motif->complexity = -1;
   motif->trim_left = 0;
@@ -743,8 +741,10 @@ MOTIF_T* mxml_next_motif(void *data) {
 
 /*****************************************************************************
  * Get the motif alphabet
+ * WARNING, does not "hold" alphabet. If users wish to keep the alphabet they
+ * must call alph_hold on it themselves.
  ****************************************************************************/
-ALPH_T mxml_get_alphabet(void *data) {
+ALPH_T* mxml_get_alphabet(void *data) {
   MXML_T *parser;
   parser = (MXML_T*)data;
   return parser->data->alph;

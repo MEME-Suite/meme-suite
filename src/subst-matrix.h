@@ -16,13 +16,13 @@
 
 MATRIX_T *get_subst_target_matrix(
   char *score_filename,		/* name of score file */
-  ALPH_T alph,                  /* alphabet */
+  ALPH_T* alph,                  /* alphabet */
   int dist,			/* PAM distance (ignored if score_filename != NULL) */
   ARRAY_T *back			/* background frequencies of standard alphabet */
 );
 
 ARRAY_T *get_pseudocount_freqs(
-   ALPH_T alph,
+   ALPH_T* alph,
    ARRAY_T *      f,            /* Foreground distribution. */
    ARRAY_T *      b,            /* Background distribution. */
    MATRIX_T *     target_freq   /* Target frequency matrix. */

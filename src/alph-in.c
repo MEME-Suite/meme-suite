@@ -437,34 +437,6 @@ static void decode_name(ALPH_READER_T *reader, const int64_t line_num, char symb
 }
 
 /*
- * print_name
- * Print out the name of a symbol
- */
-static void print_name(FILE *out, const char *name) {
-  const char *c;
-  fputc('"', out);
-  for (c = name; *c != '\0'; c++) {
-    switch (*c) {
-      case '"': fputs("\\\"", out); break;
-      case '/': fputs("\\/", out); break;
-      case '\\': fputs("\\\\", out); break;
-      default: fputc(*c, out);
-    }
-  }
-  fputc('"', out);
-}
-
-/*
- * print_name
- * Print out the symbol details
- */
-static void print_symbol(FILE *out, const char symbol, const char *name, int32_t colour) {
-  fprintf(out, "%c ", symbol);
-  print_name(out, name);
-  fprintf(out, " %06X", colour);
-}
-
-/*
  * process_header
  * Store the version
  */
@@ -939,6 +911,8 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   memset(alphabet, 0, sizeof(ALPH_T));
   // initially there is one owner
   alphabet->references = 1;
+  // clear flags
+  alphabet->flags = 0;
   // set the number of core symbols
   alphabet->ncore = rbtree_size(reader->core);
   // set the total number of symbols
@@ -1085,134 +1059,6 @@ PARMSG_T* alph_reader_next_message(ALPH_READER_T *reader) {
   return (PARMSG_T*)linklst_pop(reader->messages);
 }
 
-/*
- * alph_load
- * load the alphabet from a file.
- */
-ALPH_T* alph_load(const char *filename) {
-  ALPH_READER_T* reader;
-  FILE *fp;
-  char chunk[100];
-  size_t count;
-  ALPH_T *alphabet;
-  PARMSG_T *message;
-  fp = fopen(filename, "r");
-  if (fp == NULL) die("Failed to open alphabet file: %s\n", filename);
-  reader = alph_reader_create();
-  while (!feof(fp) && !ferror(fp)) {
-    count = fread(chunk, sizeof(char), sizeof(chunk)/sizeof(char), fp);
-    alph_reader_update(reader, chunk, count, feof(fp));
-    while (alph_reader_has_message(reader)) {
-      message = alph_reader_next_message(reader);
-      parmsg_print(message, stderr);
-      parmsg_destroy(message);
-    }
-  }
-  if (ferror(fp)) {
-    die("IO error reading alphabet file: %s\n", filename);
-  }
-  fclose(fp);
-  alphabet = alph_reader_alphabet(reader);
-  alph_reader_destroy(reader);
-  return alphabet;
-}
-
-/*
- * alph_destroy
- * THIS FUNCTION SHOULD NOT BE CALLED DIRECTLY!
- * Destroys the passed alphabet object. 
- * Prints a warning if the reference count is not zero.
- */
-void alph_destroy(ALPH_T *alphabet) {
-  int i;
-  if (alphabet->references != 0) {
-    fputs("WARNING: alphabet destroyed when the reference count was non-zero.\n", stderr);
-  }
-  for (i = 0; i <= alphabet->nfull; i++) {
-    free(alphabet->names[i]);
-    free(alphabet->comprise[i]);
-  }
-  free(alphabet->alph_name);
-  free(alphabet->symbols);
-  free(alphabet->names);
-  free(alphabet->colours);
-  free(alphabet->ncomprise);
-  free(alphabet->comprise);
-  free(alphabet->complement);
-  // guard against accidental use after free
-  memset(alphabet, 0, sizeof(ALPH_T));
-  free(alphabet);
-}
-
-/*
- * alph_hold
- * Increment the reference count.
- * This should be paired with a call to alph_release to enable
- * freeing of the memory when it is unused.
- */
-ALPH_T* alph_hold(ALPH_T *alphabet) {
-  assert(alphabet->references > 0);
-  alphabet->references++;
-  return alphabet;
-}
-
-/*
- * alph_release
- * Deincrement the reference count. 
- * If the reference count reaches zero then the alphabet is destroyed.
- * There should be a call to alph_release to pair the initial creation
- * of the alphabet and every subsequent call to alph_hold.
- */
-void alph_release(ALPH_T *alphabet) {
-  assert(alphabet->references > 0);
-  alphabet->references--;
-  if (alphabet->references <= 0) alph_destroy(alphabet);
-}
-
-/*
- * alph_load
- * print the alphabet to a file.
- */
-void alph_print(ALPH_T *alphabet, FILE *out) {
-  int i, c;
-  uint8_t *co;
-  // Print header
-  fputs("ALPHABET v1 ", out);
-  print_name(out, alphabet->alph_name);
-  fputs("\n", out);
-  // Print core symbols with 2 way complements
-  for (i = 1; i <= alphabet->ncore; i++) {
-    c = alphabet->complement[i];
-    if (alphabet->complement[c] == i && i < c) {
-      print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
-      fputs(" ~ ", out);
-      print_symbol(out, alphabet->symbols[c], alphabet->names[c], alphabet->colours[c]);
-      fputs("\n", out);
-    }
-  }
-  // Print core symbols with 1 way complements (or where they are their own complement)
-  for (i = 1; i <= alphabet->ncore; i++) {
-    c = alphabet->complement[i];
-    if (i == c || (c != 0 && alphabet->complement[c] != i)) {
-      print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
-      fprintf(out, " > %c\n", alphabet->symbols[c]);
-    }
-  }
-  // Print core symbols with no complement
-  for (i = 1; i <= alphabet->ncore; i++) {
-    if (alphabet->complement[i] == 0) {
-      print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
-      fprintf(out, "\n");
-    }
-  }
-  // Print ambiguous symbols
-  for (i = alphabet->ncore + 1; i <= alphabet->nfull; i++) {
-    print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
-    fputs(" = ", out);
-    for (co = alphabet->comprise[i]; *co != 0; co++) fputc(alphabet->symbols[*co], out);
-    fputs("\n", out);
-  }
-}
 
 #ifdef MAIN
 // try loading an alphabet

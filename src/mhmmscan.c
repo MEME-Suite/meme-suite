@@ -144,6 +144,7 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   Free memory allocated in options processing
  ***********************************************************************/
 void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
+  alph_release(options->alphabet);
   myfree(options->command_line);
   myfree(options->mhmmscan_path);
   myfree(options->cisml_path);
@@ -172,7 +173,7 @@ void print_mhmmscan_xml_file(
   MHMMSCAN_OPTIONS_T *options,
   SCORE_SET *score_set,
   EVD_SET evd_set,
-  ALPH_T alph,
+  ALPH_T* alph,
   int num_motifs,
   MOTIF_T *motifs,
   ARRAY_T *bgfreq,
@@ -206,10 +207,11 @@ void print_mhmmscan_xml_file(
     num_seqs,
     num_residues
   );
+  //TODO FIXME make work with other alphabets
   fprintf(
     out,
     "<alphabet>%s</alphabet>\n",
-    options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
+    alph_is_builtin_dna(options->alphabet) ? "nucleotide" : "protein"
   );
   for (i = 0; i < num_motifs; i++) {
     MOTIF_T *motif = motif_at(motifs, i);
@@ -251,7 +253,7 @@ void print_mhmmscan_xml_file(
     "<background source=\"%s\">\n",
     options->bg_filename ? options->bg_filename : "non-redundant database"
   );
-  int alphabet_size = alph_size(alph, ALPH_SIZE);
+  int alphabet_size = alph_size_core(alph);
   for (i = 0; i < alphabet_size; i++) {
     fprintf(
       out,
@@ -351,7 +353,7 @@ void user_update(
  *
  **************************************************************************/
 static SCORE_SET *read_and_score(
-  ALPH_T    alph,           // Alphabet
+  ALPH_T*   alph,           // Alphabet
   SCORE_SET *score_set,     // Set of scores.
   FILE*     seq_file,       // Open stream to read from.
   SEQ_T     *sequence,      // Used if seq_file is NULL.
@@ -663,7 +665,7 @@ SCORE_SET *generate_synth_seq(
   }
 
   // Local variables. 
-  ALPH_T    alph = log_hmm->alph; // Alphabet
+  ALPH_T*   alph = log_hmm->alph; // Alphabet
   double    start_time;  // Time at start of sequence processing. 
   double    end_time;    // Time at end of sequence processing. 
   int       num_seqs;    // Number of sequences processed. 
@@ -683,7 +685,7 @@ SCORE_SET *generate_synth_seq(
     }
     seq = gendb(
       synth_seq_file, // output
-      (alph == DNA_ALPH) ? 3 : 4,  // type
+      alph_is_builtin_dna(alph) ? 3 : 4,  // type
       (gc_stratify) ? NULL : bg_filename,  // Markov model or f?
       -1, // use order in bg_file
       f, // 0-order model.
@@ -776,7 +778,7 @@ void mhmmscan(
   SCORE_SET *score_set = NULL;       // Set of scores for computing distribution.
   SCORE_SET *synth_score_set = NULL; // Synthetic sequence scores.
 
-  ALPH_T    alph = hmm->alph;        // Alphabet
+  ALPH_T*   alph = hmm->alph;        // Alphabet
   double    start_time;  // Time at start of sequence processing. 
   double    end_time;    // Time at end of sequence processing. 
   int       num_seqs;    // Number of sequences processed. 
@@ -795,7 +797,7 @@ void mhmmscan(
   }
 
   alph = hmm->alph;
-  if (!(alph == DNA_ALPH || alph == PROTEIN_ALPH)) 
+  if (!(alph_is_builtin_dna(alph) || alph_is_builtin_protein(alph))) 
     die("%s alphabet is unsupported.\n", alph_name(alph));
 
   //
@@ -832,16 +834,10 @@ void mhmmscan(
   // Prepare the model for recognition.
   //
   if (options->pam_distance == -1) {
-    options->pam_distance 
-      = (alph == PROTEIN_ALPH) 
-        ? DEFAULT_PROTEIN_PAM 
-        : DEFAULT_DNA_PAM;
+    options->pam_distance = alph_is_builtin_protein(alph) ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM;
   }
-  if (!options->beta_set)  {
-    options->beta 
-      = (alph == PROTEIN_ALPH)
-       ? DEFAULT_PROTEIN_BETA 
-       : DEFAULT_DNA_BETA;
+  if (!options->beta_set) {
+    options->beta = alph_is_builtin_dna(alph) ? DEFAULT_PROTEIN_BETA : DEFAULT_DNA_BETA;
   }
   free_array(hmm->background);
   hmm->background = get_background(alph, options->bg_filename);

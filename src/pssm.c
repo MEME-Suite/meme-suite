@@ -35,11 +35,11 @@ static int hash_n = 1;  // The number of characters to hash into 1 for efficienc
 /***********************************************************************
  * allocate memory for a pssm
  ***********************************************************************/
-PSSM_T* allocate_pssm(ALPH_T alph, int w, int alphsize, int num_gc_bins){
+PSSM_T* allocate_pssm(ALPH_T* alph, int w, int alphsize, int num_gc_bins){
   PSSM_T* pssm = mm_malloc(sizeof(PSSM_T));
 
   pssm->matrix = allocate_matrix(w, alphsize);
-  pssm->alph = alph;
+  pssm->alph = alph_hold(alph);
   pssm->w = w;
   pssm->alphsize = alphsize;
   pssm->matrix_is_log = FALSE;
@@ -217,14 +217,14 @@ void hash_pssm(
 *
  *************************************************************************/
 static int* hash_sequence(
-  ALPH_T alph,
+  ALPH_T *alph,
   int *int_sequence,                            // Sequence in integer format.
   int seq_length,                               // Length of sequence.
   int hash_n                                    // Number of letters to compress to 1.
 )
 {
   int i, j;
-  int base = alph_size(alph, ALL_SIZE) + 1;     // Base to hash to.
+  int base = alph_size_full(alph) + 1;     // Base to hash to.
   int* hashed_sequence = NULL;
 
   // Allocate the hashed sequence.
@@ -257,32 +257,23 @@ static int* hash_sequence(
 *
  *************************************************************************/
 static void reverse_complement_pssm (
-  ALPH_T alph,
+  ALPH_T* alph,
   MATRIX_T* pssm_matrix
 )
 {
   int i;
   ARRAY_T* left_scores;
   ARRAY_T* right_scores;
-  ARRAY_T* temp_scores;   // Temporary space during swap.
   int length = get_num_rows(pssm_matrix);
-
-  // Allocate space.
-  temp_scores = allocate_array(alph_size(alph, ALL_SIZE));
 
   // Consider each row (position) in the motif.
   for (i = 0; i < (int)((length+1) / 2); i++) {
     left_scores = get_matrix_row(i, pssm_matrix);
     right_scores = get_matrix_row(length - (i + 1), pssm_matrix);
 
-    // Make a temporary copy of one row.
-    copy_array(left_scores, temp_scores);
-
     // Compute reverse complements in both directions.
-    complement_dna_freqs(right_scores, left_scores);
-    complement_dna_freqs(temp_scores, right_scores);
+    complement_swap_freqs(alph, left_scores, right_scores);
   }
-  free_array(temp_scores);
 } // reverse_complement_pssm_matrix
 
 /**************************************************************************
@@ -445,15 +436,15 @@ static ARRAY_T* get_pdf_table(
   MATRIX_T* matrix = pssm->matrix;// The PSSM matrix.
   int w = pssm->w;// PSSM width.
   int alen = pssm->alphsize;
-  if (alen == alph_size(pssm->alph, ALL_SIZE)) { 
+  if (alen == alph_size_full(pssm->alph)) { 
     // CONSIDER We need to review how ambiguity characters are used 
     // in probability calculation throughout the code.
     // We don't want to include the background probabilities for ambiguity 
     // characters in this calculation, only the primary charcters of the alphabet.
     // However, Motiph the motiph 'alphabet' actually includes all possible
     // columns of the mutiple alignment, so we skip this clause if 
-    // pssm->alphsize > get_alph_size(ALL_SIZE)
-    alen = alph_size(pssm->alph, ALPH_SIZE);
+    // pssm->alphsize > alph_size_full(alph)
+    alen = alph_size_core(pssm->alph);
   }
   int range = pssm->range;// Maximum score in PSSM.
   int size = w * range + 1;
@@ -616,7 +607,7 @@ static void set_up_pssm_and_pvalue(
   int i, len;
   int i_motif = the_hmm->states[i_state].i_motif;       // Name of motif.
   MHMM_STATE_T *start_state = the_hmm->states + i_state;// Starting state of motif.
-  ALPH_T alph = the_hmm->alph;
+  ALPH_T *alph = the_hmm->alph;
   //
   // Create the PSSM for the motif, storing it in the first state.
   //
@@ -624,7 +615,7 @@ static void set_up_pssm_and_pvalue(
   for (i=0; i<the_hmm->num_states; i++) {       // state
     MHMM_STATE_T* state = the_hmm->states + i;  // Current state.
     if (state->type == START_MOTIF_STATE && state->i_motif == i_motif) {
-      pssm_matrix = allocate_matrix(state->w_motif, alph_size(alph, ALL_SIZE));
+      pssm_matrix = allocate_matrix(state->w_motif, alph_size_full(alph));
       set_matrix_row(state->i_position, state->emit_odds, pssm_matrix);
     } else if (state->type == MID_MOTIF_STATE && state->i_motif == i_motif) {
       set_matrix_row(state->i_position, state->emit_odds, pssm_matrix);
@@ -966,8 +957,8 @@ PSSM_T* build_motif_pssm(
   assert(pv_bg_freqs != NULL);
   assert (range > 0);
 
-  ALPH_T alph = get_motif_alph(motif);
-  const int a_size = alph_size(alph, ALPH_SIZE);
+  ALPH_T *alph = get_motif_alph(motif);
+  const int a_size = alph_size_core(alph);
   const int trim_left = get_motif_trim_left(motif);
   const int trim_right = get_motif_trim_right(motif);
   const int w = get_motif_length(motif) - trim_left - trim_right;
@@ -1024,7 +1015,7 @@ PSSM_T* build_motif_pssm(
     assert(pssm->alphsize == 4);
     int i_gc_bin;
     // Allocate the background array big enough to include ambigs.
-    ARRAY_T *bg = allocate_array(alph_size(alph, ALL_SIZE));
+    ARRAY_T *bg = allocate_array(alph_size_full(alph));
     for (i_gc_bin=0; i_gc_bin<num_gc_bins; i_gc_bin++) {        // GC bin
       // Create background model with given GC content
       double gc = get_gc_bin_value(num_gc_bins, i_gc_bin);
@@ -1063,7 +1054,7 @@ PSSM_T* build_motif_pssm(
  *
  ***********************************************************************/
 PSSM_T* build_matrix_pssm(
-  ALPH_T alphabet,          // alphabet (IN)
+  ALPH_T *alphabet,          // alphabet (IN)
   MATRIX_T* matrix,     // pssm matrix (IN)
   ARRAY_T* bg_freqs,    // background frequencies b_a (IN)
   PRIOR_DIST_T *prior_dist, // Prior distribution
@@ -1074,7 +1065,7 @@ PSSM_T* build_matrix_pssm(
   assert(matrix != NULL);
 
   int w = get_num_rows(matrix);
-  int asize = get_num_cols(matrix);// could be hashed so no guarentee that it's the same size as alph_size(alph, ALPH_SIZE)
+  int asize = get_num_cols(matrix);// could be hashed so no guarentee that it's the same size as alph_size_core(alph)
 
   // create the pssm
   PSSM_T* pssm = allocate_pssm(alphabet, w, asize, 0);
@@ -1372,6 +1363,7 @@ void free_pssm(
   int i;
   for (i=0; i<pssm->num_gc_bins; i++) free_array(pssm->gc_pv[i]);
   myfree(pssm->gc_pv);
+  alph_release(pssm->alph);
 
   myfree(pssm);
 } // free_pssm

@@ -43,7 +43,7 @@ struct fscope {
   int vpatch;
   char *release;
   char *datafile;
-  ALPH_T alphabet;
+  ALPH_T* alphabet;
   int strands;
   char *bg_source;
   ARRAY_T *background;
@@ -240,7 +240,7 @@ static void free_patterns(struct patterns *re) {
  * Assumes data is already zeroed.
  */
 static void init_fscope(struct fscope *fscope) {
-  fscope->alphabet = INVALID_ALPH;
+  fscope->alphabet = NULL;
 }
 
 /*
@@ -251,6 +251,9 @@ static void free_fscope(struct fscope *fscope) {
   if (fscope->release) free(fscope->release);
   if (fscope->datafile) free(fscope->datafile);
   if (fscope->bg_source) free(fscope->bg_source);
+  if (fscope->alphabet) {
+    alph_release(fscope->alphabet);
+  }
   if (fscope->background) {
     free_array(fscope->background);
   }
@@ -345,11 +348,11 @@ static void error(MTEXT_T *parser, const char *format, ...) {
  * Allocate an alphabet array. If the alphabet is known then use the exact
  * size required, otherwise expand the array to fit.
  */
-static void size_freqs_array(ARRAY_T **array, ALPH_T alpha, int index) {
+static void size_freqs_array(ARRAY_T **array, ALPH_T* alpha, int index) {
   // reallocate the array to the correct size
-  if (alpha != INVALID_ALPH) {
-    if (*array == NULL || get_array_length(*array) < alph_size(alpha, ALPH_SIZE)) {
-      *array = resize_array(*array, alph_size(alpha, ALPH_SIZE));
+  if (alpha != NULL) {
+    if (*array == NULL || get_array_length(*array) < alph_size_core(alpha)) {
+      *array = resize_array(*array, alph_size_core(alpha));
     }
   } else {
     *array = resize_array(*array, index + 1);
@@ -402,20 +405,20 @@ static void set_alphabet_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs,
       error(parser, "The %s of motif %s has an alphabet length value \"%s\" "
           "which is not an integer.\n", type, name, value);
     } else {
-      if (parser->fscope.alphabet != INVALID_ALPH) {
-        if (alen != alph_size(parser->fscope.alphabet, ALPH_SIZE)) {
+      if (parser->fscope.alphabet != NULL) {
+        if (alen != alph_size_core(parser->fscope.alphabet)) {
           error(parser, "The %s of motif %s has an alphabet length value %d "
               "which does not match the %s alphabet length of %d.\n", 
               type, name, alen, alph_name(parser->fscope.alphabet), 
-              alph_size(parser->fscope.alphabet, ALPH_SIZE));
+              alph_size_core(parser->fscope.alphabet));
         }
       } else {
         switch (alen) {
-          case DNA_ASIZE:
-            parser->fscope.alphabet = DNA_ALPH;
+          case 4:
+            parser->fscope.alphabet = alph_dna();
             break;
-          case PROTEIN_ASIZE:
-            parser->fscope.alphabet = PROTEIN_ALPH;
+          case 20:
+            parser->fscope.alphabet = alph_protein();
             break;
           default:
             error(parser, "The %s of motif %s has an alphabet length value %d "
@@ -575,7 +578,7 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, BOOLEAN_T a
   const char *substr;
   char *name, *type;
   ARRAY_T *array;
-  ALPH_T alpha;
+  ALPH_T* alpha;
   BOOLEAN_T problem;
 
   problem = FALSE;
@@ -583,13 +586,13 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, BOOLEAN_T a
   type = (probabilities ? "PSPM" : "PSSM");
   row = parser->counter;
   alpha = parser->fscope.alphabet;
-  if (alpha != INVALID_ALPH) array = allocate_array(alph_size(alpha, ALPH_SIZE));
+  if (alpha != NULL) array = allocate_array(alph_size_core(alpha));
   else array = NULL;
   substr = line;
   col = 0;
   sum = 0;
   while (regexec_or_die("motif num", &(parser->re.motif_num), substr, 3, matches, 0)) {
-    if (alpha == INVALID_ALPH || col >= alph_size(alpha, ALPH_SIZE)) 
+    if (alpha == NULL || col >= alph_size_core(alpha)) 
       array = resize_array(array, col + 1);
     num = regex_dbl(matches+1, substr);
     if (probabilities) {
@@ -614,13 +617,13 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, BOOLEAN_T a
   }
   if (col == 0) return NULL; // empty row
   // try to guess the alphabet if it is unknown
-  if (alpha == INVALID_ALPH) {
+  if (alpha == NULL) {
     switch(col) {
-      case DNA_ASIZE: // assume DNA (could be RNA but DNA is more likely)
-        parser->fscope.alphabet = DNA_ALPH;
+      case 4: // assume DNA (could be RNA but DNA is more likely)
+        parser->fscope.alphabet = alph_dna();
         break;
-      case PROTEIN_ASIZE: // AA is the only supported alphabet with 20 items
-        parser->fscope.alphabet = PROTEIN_ALPH;
+      case 20: // AA is the only supported alphabet with 20 items
+        parser->fscope.alphabet = alph_protein();
         break;
       default:
         error(parser, "The %s of motif %s has %d numbers in the %d row but "
@@ -628,11 +631,11 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, BOOLEAN_T a
             col, row+1);
         problem = TRUE;
     }
-  } else if (col != alph_size(alpha, ALPH_SIZE)) {
+  } else if (col != alph_size_core(alpha)) {
     error(parser, "The %s of motif %s has %d numbers in the %d row but "
         "this does not match with the %s alphabet which requires %d "
         "numbers.\n", type, name, col+1, row, alph_name(alpha), 
-        alph_size(alpha, ALPH_SIZE));
+        alph_size_core(alpha));
     problem = TRUE;
   }
   if (probabilities) {
@@ -710,7 +713,7 @@ static BOOLEAN_T state_pre_motif(MTEXT_T *parser, const char *line) {
   } else if (regexec_or_die("alphabet", &(parser->re.alphabet), line, 2, matches, 0)) {
     substr = line+(matches[1].rm_so);
     len = matches[1].rm_eo - matches[1].rm_so;
-    if ((parser->fscope.alphabet = alph_type(substr, len)) == INVALID_ALPH) {
+    if ((parser->fscope.alphabet = alph_type(substr, len)) == NULL) {
       temp = regex_str(matches+1, line);
       error(parser, "Unrecognised alphabet %s\n", temp);
       free(temp);
@@ -787,8 +790,8 @@ static BOOLEAN_T state_in_freqs(MTEXT_T *parser, const char *line) {
     parser->counter++;
   }
   // see if we're finished
-  if (parser->fscope.alphabet != INVALID_ALPH && 
-      parser->counter >= alph_size(parser->fscope.alphabet, ALPH_SIZE)) {
+  if (parser->fscope.alphabet != NULL && 
+      parser->counter >= alph_size_core(parser->fscope.alphabet)) {
     // check that the frequencies sum to 1
     delta = parser->sum - 1;
     if (delta < 0) delta = -delta;
@@ -1253,7 +1256,11 @@ MOTIF_T* mtext_next_motif(void *data) {
   return (MOTIF_T*)linklst_pop(((MTEXT_T*)data)->motif_queue);
 }
 
-ALPH_T mtext_get_alphabet(void *data) {
+/*
+ * WARNING, does not "hold" alphabet. If users wish to keep the alphabet they
+ * must call alph_hold on it themselves.
+ */
+ALPH_T* mtext_get_alphabet(void *data) {
   MTEXT_T *parser;
   parser = (MTEXT_T*)data;
   return parser->fscope.alphabet;

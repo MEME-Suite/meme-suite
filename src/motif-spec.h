@@ -16,7 +16,7 @@ struct motif_t {
   char id[MAX_MOTIF_ID_LENGTH+2]; // The motif ID. First character is strand [+-?]
   char id2[MAX_MOTIF_ID_LENGTH+1]; // The motif secondary ID (for Tomtom).
   int length;         // The length of the motif.
-  ALPH_T alph;        // The alphabet of the motif.
+  ALPH_T* alph;       // The alphabet of the motif.
   int flags;          // A bitfield of flags
   double evalue;      // E-value associated with this motif.
   double log_evalue;  // log of E-value associated with this motif.

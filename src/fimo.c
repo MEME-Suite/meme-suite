@@ -87,7 +87,7 @@ typedef struct options {
   double pseudocount; // Pseudocount added to Motif PSFM.
   double output_threshold; // Maximum p-value/q-value to report.
 
-  ALPH_T alphabet;    // Alphabet specified by MEME file.
+  ALPH_T *alphabet;    // Alphabet specified by MEME file.
   THRESHOLD_TYPE threshold_type;  // Type of output threshold.
   STRING_LIST_T* selected_motifs; // Indices of requested motifs.
 
@@ -141,6 +141,7 @@ static void cleanup_options(FIMO_OPTIONS_T *options) {
   myfree(options->css_stylesheet_local_path);
   myfree(options->fimo_path);
   myfree(options->cisml_path);
+  alph_release(options->alphabet);
 }
 
 /***********************************************************************
@@ -417,7 +418,7 @@ static void fimo_read_motifs(
   mread_set_pseudocount(mread, options->pseudocount);
 
   *motifs = mread_load(mread, NULL);
-  options->alphabet = mread_get_alphabet(mread);
+  options->alphabet = alph_hold(mread_get_alphabet(mread));
   *bg_freqs = mread_get_background(mread);
   mread_destroy(mread);
 
@@ -428,18 +429,17 @@ static void fimo_read_motifs(
   }
 
   // If motifs use protein alphabet we will not scan both strands
-  if (options->alphabet == PROTEIN_ALPH) {
+  if (!alph_has_complement(options->alphabet)) {
     options->scan_both_strands = FALSE;
   }
 
   if (options->scan_both_strands == TRUE) {
     // Set up hash tables for computing reverse complement
-    setup_hash_alph(DNAB);
+    setup_hash_alph(DNAB);//TODO FIXME remove all this global stuff
     setalph(0);
     // Correct background by averaging on freq. for both strands.
-    average_freq_with_complement(DNA_ALPH, *bg_freqs);
-    int asize = alph_size(options->alphabet, ALPH_SIZE);
-    normalize_subarray(0, asize, 0.0, *bg_freqs);
+    average_freq_with_complement(options->alphabet, *bg_freqs);
+    normalize_subarray(0, alph_size_core(options->alphabet), 0.0, *bg_freqs);
     // Make reverse complement motifs.
     add_reverse_complements(*motifs);
   }
@@ -502,7 +502,6 @@ static inline BOOLEAN_T score_motif_site(
 
   ARRAY_T* pv_lookup = pssm->pv;
   MATRIX_T* pssm_matrix = pssm->matrix;
-  int asize = alph_size(options->alphabet, ALPH_SIZE);
   BOOLEAN_T scorable_site = TRUE;
   double scaled_log_odds = 0.0;
 
@@ -511,12 +510,12 @@ static inline BOOLEAN_T score_motif_site(
   for (motif_position = 0; motif_position < pssm->w; motif_position++) {
 
     char c = seq[motif_position];
-    int aindex = alph_index(options->alphabet, c);
+    int aindex = alph_indexc(options->alphabet, c);
 
     // Check for gaps and ambiguity codes at this site
-    if(aindex == -1 || aindex >= asize) {
-        scorable_site = FALSE;
-        break;
+    if(aindex == -1) {
+      scorable_site = FALSE;
+      break;
     }
 
     scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
@@ -831,7 +830,7 @@ static void fimo_score_each_motif(
         }
       }
 
-      char strand = (options->alphabet == PROTEIN_ALPH ? '.' : '+');
+      char strand = (!alph_has_complement(options->alphabet) ? '.' : '+');
       *num_scanned_sequences = 0;
 
       // Create cisml pattern for this motif.
@@ -1066,10 +1065,12 @@ static void print_fimo_xml_file(
     num_seqs,
     num_residues
   );
+  //TODO FIXME make this work better with custom alphabets
   fprintf(
     out,
     "<alphabet>%s</alphabet>\n",
-    options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
+    (alph_is_builtin_dna(options->alphabet) ? "nucleotide" : 
+     (alph_is_builtin_protein(options->alphabet) ? "protein" : "custom"))
   );
   int i;
   int num_motifs = arraylst_size(motifs);
@@ -1095,8 +1096,7 @@ static void print_fimo_xml_file(
     "<background source=\"%s\">\n",
     options->bg_filename ? options->bg_filename : "non-redundant database"
   );
-  int asize = alph_size(options->alphabet, ALPH_SIZE);
-  for (i = 0; i < asize; i++) {
+  for (i = 0; i < alph_size_core(options->alphabet); i++) {
     fprintf(
       out,
       "<value letter=\"%c\">%1.3f</value>\n",

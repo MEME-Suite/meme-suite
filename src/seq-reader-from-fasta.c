@@ -34,7 +34,7 @@ typedef struct seq_reader_from_fasta {
   size_t sequence_name_len;
   FILE *fasta_file;
   long prev_block_position; 
-  ALPH_T alphabet;
+  ALPH_T* alphabet;
 } SEQ_READER_FROM_FASTA_T;
 
 // Forward declarations
@@ -67,7 +67,7 @@ BOOLEAN_T unget_data_block_from_seq_reader_from_fasta(
  *****************************************************************************/
 DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
   BOOLEAN_T parse_genomic_coord, 
-  ALPH_T alph, 
+  ALPH_T* alph, 
   const char *filename
 ) {
   SEQ_READER_FROM_FASTA_T *fasta_reader = mm_malloc(sizeof(SEQ_READER_FROM_FASTA_T) * 1);
@@ -83,7 +83,7 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
   fasta_reader->sequence_header_len = 0;
   fasta_reader->sequence_name = NULL;
   fasta_reader->sequence_name_len = 0;
-  fasta_reader->alphabet = alph;
+  fasta_reader->alphabet = alph_hold(alph);
   if (
     open_file(
       filename, 
@@ -124,6 +124,7 @@ void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   fasta_reader->sequence_buffer_len = 0;
   myfree(fasta_reader->sequence_name);
   fasta_reader->sequence_name_len = 0;
+  alph_release(fasta_reader->alphabet);
   myfree(fasta_reader);
 }
 

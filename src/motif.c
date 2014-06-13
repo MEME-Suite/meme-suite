@@ -29,7 +29,7 @@ static inline double position_information_content(
   double H, item;
   ARRAY_T *freqs;
 
-  asize = alph_size(a_motif->alph, ALPH_SIZE);
+  asize = alph_size_core(a_motif->alph);
   H = 0;
   freqs = get_matrix_row(position, a_motif->freqs);
   for (i = 0; i < asize; ++i) {
@@ -51,8 +51,8 @@ char* get_motif_id
 char* get_motif_st_id
   (MOTIF_T* motif) 
 {
-  // skip strand indicator for protein
-  if (motif->alph == PROTEIN_ALPH) return motif->id+1;
+  // skip strand indicator for alphabets that don't have a complement
+  if (!alph_has_complement(motif->alph)) return motif->id+1;
   return motif->id; // with strand indicator
 }
 
@@ -163,7 +163,7 @@ int get_motif_length
 /***********************************************************************
  * Get the motif alphabet
  ***********************************************************************/
-int get_motif_alph
+ALPH_T* get_motif_alph
   (MOTIF_T* motif) 
 {
   return motif->alph;
@@ -194,7 +194,7 @@ int get_motif_trimmed_length
 int get_motif_alph_size
   (MOTIF_T* motif) 
 {
-  return alph_size(motif->alph, ALPH_SIZE);
+  return alph_size_core(motif->alph);
 }
 
 
@@ -204,7 +204,7 @@ int get_motif_alph_size
 int get_motif_ambiguous_size
   (MOTIF_T* motif)
 {
-  return (motif->flags & MOTIF_HAS_AMBIGS ? alph_size(motif->alph, AMBIG_SIZE) : 0);
+  return (motif->flags & MOTIF_HAS_AMBIGS ? alph_size_ambig(motif->alph) : 0);
 }
 
 /***********************************************************************
@@ -227,7 +227,7 @@ ARRAY_T* get_motif_counts
   int i_alph, asize;
   ARRAY_T* return_value;
   
-  asize = alph_size(motif->alph, ALPH_SIZE);
+  asize = alph_size_core(motif->alph);
   return_value = allocate_array(asize);
 
   for (i_alph = 0; i_alph < asize; i_alph++) {
@@ -326,12 +326,12 @@ void copy_motif
   (MOTIF_T* source,
    MOTIF_T* dest)
 {
-  ALPH_SIZE_T size;
+  int size;
   memset(dest, 0, sizeof(MOTIF_T));
   strcpy(dest->id, source->id);
   strcpy(dest->id2, source->id2);
   dest->length = source->length;
-  dest->alph = source->alph;
+  dest->alph = alph_hold(source->alph);
   dest->flags = source->flags;
   dest->evalue = source->evalue;
   dest->log_evalue = source->log_evalue;
@@ -340,9 +340,11 @@ void copy_motif
   dest->trim_left = source->trim_left;
   dest->trim_right = source->trim_right;
   if (source->freqs) {
-    size = (dest->flags & MOTIF_HAS_AMBIGS ? ALL_SIZE : ALPH_SIZE);
+    size = (dest->flags & MOTIF_HAS_AMBIGS ?
+        alph_size_full(dest->alph) : 
+        alph_size_core(dest->alph));
     // Allocate memory for the matrix.
-    dest->freqs = allocate_matrix(dest->length, alph_size(dest->alph, size));
+    dest->freqs = allocate_matrix(dest->length, size);
     // Copy the matrix.
     copy_matrix(source->freqs, dest->freqs);
   } else {
@@ -350,7 +352,7 @@ void copy_motif
   }
   if (source->scores) {
     // Allocate memory for the matrix. Note that scores don't contain ambigs.
-    dest->scores = allocate_matrix(dest->length, alph_size(dest->alph, ALPH_SIZE));
+    dest->scores = allocate_matrix(dest->length, alph_size_core(dest->alph));
     // Copy the matrix.
     copy_matrix(source->scores, dest->scores);
   } else {
@@ -361,47 +363,6 @@ void copy_motif
     dest->url = NULL;
   }
   copy_string(&(dest->url), source->url);
-}
-
-/***********************************************************************
- * Compute the complement of one DNA frequency distribution.
- * 
- * Assumes DNA alphabet in order ACGT.
- ***********************************************************************/
-void complement_dna_freqs
-  (ARRAY_T* source,
-   ARRAY_T* dest)
-{
-  set_array_item(0, get_array_item(3, source), dest); // A -> T
-  set_array_item(1, get_array_item(2, source), dest); // C -> G
-  set_array_item(2, get_array_item(1, source), dest); // G -> C
-  set_array_item(3, get_array_item(0, source), dest); // T -> A
-
-  //check if the frequencies have ambiguous characters
-  //for example meme does not use ambiguous characters
-  if (get_array_length(source) > 4) {
-    calc_ambigs(DNA_ALPH, FALSE, dest);
-  }
-}
-
-/***********************************************************************
- * Convert array by compute the average of complementary dna frequencies.
- *
- * Apparently no-one uses this.
- *
- * Assumes DNA alphabet in order ACGT.
- ***********************************************************************/
-void balance_complementary_dna_freqs
-  (ARRAY_T* source)
-{
-  double at = (get_array_item(0, source)+get_array_item(3, source))/2.0;
-  double cg = (get_array_item(1, source)+get_array_item(2, source))/2.0;
-  set_array_item(0, at, source); // A -> T
-  set_array_item(1, cg, source); // C -> G
-  set_array_item(2, cg, source); // G -> C
-  set_array_item(3, at, source); // T -> A
-
-  calc_ambigs(DNA_ALPH, FALSE, source);
 }
 
 /***********************************************************************
@@ -416,7 +377,7 @@ void balance_complementary_dna_freqs
  *
  ***********************************************************************/
 MATRIX_T* convert_freqs_into_scores
-  (ALPH_T alph,
+  (ALPH_T *alph,
    MATRIX_T *freqs,
    ARRAY_T *bg,
    int site_count,
@@ -427,14 +388,14 @@ MATRIX_T* convert_freqs_into_scores
   MATRIX_T *scores;
   int row, col;
 
-  assert(alph != INVALID_ALPH);
+  assert(alph != NULL);
   assert(freqs != NULL);
   assert(bg != NULL);
   assert(site_count > 0);
   assert(pseudo_count >= 0);
 
   length = get_num_rows(freqs);
-  asize = alph_size(alph, ALPH_SIZE);
+  asize = alph_size_core(alph);
 
   scores = allocate_matrix(length, asize);
   total_count = site_count + pseudo_count;
@@ -467,7 +428,7 @@ MATRIX_T* convert_freqs_into_scores
  *
  ***********************************************************************/
 MATRIX_T* convert_scores_into_freqs
-  (ALPH_T alph,
+  (ALPH_T* alph,
    MATRIX_T *scores,
    ARRAY_T *bg,
    int site_count,
@@ -478,14 +439,14 @@ MATRIX_T* convert_scores_into_freqs
   MATRIX_T *freqs;
   int row, col;
 
-  assert(alph != INVALID_ALPH);
+  assert(alph != NULL);
   assert(scores != NULL);
   assert(bg != NULL);
   assert(site_count > 0);
   assert(pseudo_count >= 0);
 
   length = get_num_rows(scores);
-  asize = alph_size(alph, ALPH_SIZE);
+  asize = alph_size_core(alph);
 
   freqs = allocate_matrix(length, asize);
   total_count = site_count + pseudo_count;
@@ -516,48 +477,26 @@ MATRIX_T* convert_scores_into_freqs
 void reverse_complement_motif
   (MOTIF_T* a_motif)
 {
-  ALPH_SIZE_T size;
   int i, temp_trim;
   ARRAY_T* left_freqs;
   ARRAY_T* right_freqs;
-  ARRAY_T* temp_freqs;   // Temporary space during swap.
 
-  assert(a_motif->alph == DNA_ALPH);
+  assert(alph_has_complement(a_motif->alph));
 
   // Allocate space.
-  size = (a_motif->flags & MOTIF_HAS_AMBIGS ? ALL_SIZE : ALPH_SIZE);
-  temp_freqs = allocate_array(alph_size(a_motif->alph, size));
-
   // Consider each row (position) in the motif.
   for (i = 0; i < (int)((a_motif->length + 1) / 2); i++) {
     left_freqs = get_matrix_row(i, a_motif->freqs);
     right_freqs = get_matrix_row(a_motif->length - (i + 1), a_motif->freqs);
-
-    // Make a temporary copy of one row.
-    copy_array(left_freqs, temp_freqs);
-
-    // Compute reverse complements in both directions.
-    complement_dna_freqs(right_freqs, left_freqs);
-    complement_dna_freqs(temp_freqs, right_freqs);
+    complement_swap_freqs(a_motif->alph, left_freqs, right_freqs);
   }
-  free_array(temp_freqs);
   if (a_motif->scores) {
-    // Allocate space.
-    temp_freqs = allocate_array(alph_size(a_motif->alph, ALPH_SIZE));
-
     // Consider each row (position) in the motif.
     for (i = 0; i < (int)((a_motif->length + 1) / 2); i++) {
       left_freqs = get_matrix_row(i, a_motif->scores);
       right_freqs = get_matrix_row(a_motif->length - (i + 1), a_motif->scores);
-
-      // Make a temporary copy of one row.
-      copy_array(left_freqs, temp_freqs);
-
-      // Compute reverse complements in both directions.
-      complement_dna_freqs(right_freqs, left_freqs);
-      complement_dna_freqs(temp_freqs, right_freqs);
+      complement_swap_freqs(a_motif->alph, left_freqs, right_freqs);
     }
-    free_array(temp_freqs);
   }
   //swap the trimming variables
   temp_trim = a_motif->trim_left;
@@ -586,7 +525,7 @@ void apply_pseudocount_to_motif
   if (pseudocount == 0) return;
   assert(pseudocount > 0);
   // motif dimensions
-  asize = alph_size(motif->alph, ALPH_SIZE);
+  asize = alph_size_core(motif->alph);
   len = motif->length;
   // create a uniform background if none is given
   temp = NULL;
@@ -605,6 +544,10 @@ void apply_pseudocount_to_motif
       prob = count / total;
       set_matrix_cell(pos, letter, prob, motif->freqs);
     }
+    if (motif->flags & MOTIF_HAS_AMBIGS) {
+      // recalculate ambiguous symbol values
+      calc_ambigs(motif->alph, FALSE, get_matrix_row(pos, motif->freqs));
+    }
   }
   if (temp) free_array(temp);
 }
@@ -616,7 +559,7 @@ void calc_motif_ambigs
   (MOTIF_T *motif)
 {
   int i_row;
-  resize_matrix(motif->length, alph_size(motif->alph, ALL_SIZE), 0, motif->freqs);
+  resize_matrix(motif->length, alph_size_full(motif->alph), 0, motif->freqs);
   motif->flags |= MOTIF_HAS_AMBIGS;
   for (i_row = 0; i_row < motif->length; ++i_row) {
     calc_ambigs(motif->alph, FALSE, get_matrix_row(i_row, motif->freqs));
@@ -630,7 +573,7 @@ void normalize_motif
   (MOTIF_T *motif, double tolerance)
 {
   int i_row, asize;
-  asize = alph_size(motif->alph, ALPH_SIZE);
+  asize = alph_size_core(motif->alph);
   for (i_row = 0; i_row < motif->length; ++i_row) {
     normalize_subarray(0, asize, tolerance, get_matrix_row(i_row, motif->freqs));
   }
@@ -687,7 +630,7 @@ double compute_motif_complexity
   int num_cols;
   int i_col;
 
-  num_cols = alph_size(a_motif->alph, ALPH_SIZE);
+  num_cols = alph_size_core(a_motif->alph);
   num_rows = a_motif->length;
 
   // Compute the mean emission distribution.
@@ -704,7 +647,7 @@ double compute_motif_complexity
 
       // Use two logs to avoid handling divide-by-zero as a special case.
       return_value += this_item 
-	* (my_log(this_item) - my_log(background_item));
+        * (my_log(this_item) - my_log(background_item));
     }
   }
 
@@ -732,12 +675,12 @@ int get_info_content_position
   if ((threshold < 0.0) || (threshold > 100.0)) {
     die(
       "Information threshold (%g) must be a percentage between 0 and 100.\n",
-	    threshold
+            threshold
     );
   }
 
   // Get the dimensions of the motif.
-  int num_cols = alph_size(a_motif->alph, ALPH_SIZE);
+  int num_cols = alph_size_core(a_motif->alph);
   int num_rows = a_motif->length;
 
   // Compute and store the information content for each row
@@ -809,15 +752,16 @@ int get_info_content_position
 char *get_best_possible_match(MOTIF_T *motif) {
   int mpos, apos, asize; 
   char *match_string;
-  ALPH_SIZE_T size;
+  int size;
 
-  asize = alph_size(motif->alph, ALPH_SIZE);
+  asize = alph_size_core(motif->alph);
   
   assert(motif != NULL);
   assert(motif->freqs != NULL);
   assert(motif->length == motif->freqs->num_rows);
-  size = (motif->flags & MOTIF_HAS_AMBIGS ? ALL_SIZE : ALPH_SIZE);
-  assert(alph_size(motif->alph, size) == motif->freqs->num_cols); 
+  size = (motif->flags & MOTIF_HAS_AMBIGS ? 
+      alph_size_full(motif->alph) : alph_size_core(motif->alph));
+  assert(size == motif->freqs->num_cols); 
 
   match_string = mm_malloc(sizeof(char) * (motif->length + 1));
 
@@ -881,6 +825,8 @@ void free_motif
   free_matrix(a_motif->freqs);
   free_matrix(a_motif->scores);
   if (a_motif->url) free(a_motif->url);
+  // release the alphabet
+  alph_release(a_motif->alph);
   memset(a_motif, 0, sizeof(MOTIF_T));
 }
 

@@ -39,7 +39,7 @@ typedef struct pssm PSSM_T;
 //
 struct pssm {
   MATRIX_T *matrix;	// The PSSM score matrix.
-  ALPH_T alph;          // The alphabet of the pssm
+  ALPH_T* alph;          // The alphabet of the pssm
   int alphsize;         // The size of the alphabet after hashing
   int w;		// Width of PSSM.
   BOOLEAN_T matrix_is_log;	// True if matrix is log likelihood ratio.
@@ -144,7 +144,7 @@ PSSM_T* build_motif_pssm(
 );
 
 PSSM_T* build_matrix_pssm(
-  ALPH_T alph, // alphabet (IN)
+  ALPH_T* alph, // alphabet (IN)
   MATRIX_T* matrix, // pssm matrix (IN)
   ARRAY_T* bg_freqs, // background frequencies b_a (IN)
   PRIOR_DIST_T *prior_dist, // Prior distribution
@@ -169,7 +169,7 @@ void free_pssm_pair(
 );
 
 PSSM_T* allocate_pssm(
-  ALPH_T alph,
+  ALPH_T* alph,
   int w, 
   int alphsize, // may be different from alph_size(alph, ALPH_SIZE) if PSSM is hashed
   int num_gc_bins

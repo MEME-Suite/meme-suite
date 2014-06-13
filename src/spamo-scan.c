@@ -27,7 +27,7 @@ static inline int best_in_region(
   int aindex, success, hit_count;
   char c;
   double lo, lo_rc, best_lo;
-  ALPH_T alph;
+  ALPH_T *alph;
   MATRIX_T *pssm_matrix, *pssm_rc_matrix;
   //basic checks on parameters
   assert(pssm != NULL);

@@ -10,6 +10,7 @@
  ********************************************************************/
 
 #include "alphabet.h"
+#include "alph-in.h"
 #include "string-builder.h"
 #include "regex-utils.h"
 #include "red-black-tree.h"
@@ -26,314 +27,402 @@
  */
 const char *BGFREQ_RE = "^[[:space:]]*([a-zA-Z])[[:space:]]+"
     "([+]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)[[:space:]]*$";
-/*
- * The names of the alphabets to make printing error messages easier
- */
-char const * const ALPH_NAME[] = {"UNKNOWN", "AA", "DNA"};
 
 /*
- * The non-ambiguous letters of the alphabets
+ * alph_dna
+ * Get the built-in DNA alphabet.
  */
-char const * const ALPH_CODE[] = {"", "ACDEFGHIKLMNPQRSTVWY", "ACGT"};
-
-/*
- * The wildcards of the alphabets
- */
-const char const ALPH_WILD[] = {0, 'X', 'N'};
-
-/*
- * The count of non-ambiguous letters
- */
-const int const ALPH_ASIZE[] = {0, PROTEIN_ASIZE, DNA_ASIZE};
-
-/*
- * The ambiguous letters of the alphabets
- */
-char const * const ALPH_AMCODE[] = {"", "BUXZ", "RYKMSWBDHVN"};
-
-/*
- * The count of ambiguous letters (note that U is considered a T for DNA)
- */
-const int const ALPH_AMSIZE[] = {0, 4, 11};
-
-const short ALPH_INDEX_AA[] = {
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1,
-
-   0, /* A */ 20, /* B */  1, /* C */  2, /* D */  3, /* E */  4, /* F */ 
-   5, /* G */  6, /* H */  7, /* I */ -1, /* J */  8, /* K */  9, /* L */
-  10, /* M */ 11, /* N */ -1, /* O */ 12, /* P */ 13, /* Q */ 14, /* R */
-  15, /* S */ 16, /* T */ 21, /* U */ 17, /* V */ 18, /* W */ 22, /* X */
-  19, /* Y */ 23  /* Z */
-
-  -1, -1, -1, -1, -1, -1,
-
-   0, /* a */ 20, /* b */  1, /* c */  2, /* d */  3, /* e */  4, /* f */ 
-   5, /* g */  6, /* h */  7, /* i */ -1, /* j */  8, /* k */  9, /* l */
-  10, /* m */ 11, /* n */ -1, /* o */ 12, /* p */ 13, /* q */ 14, /* r */
-  15, /* s */ 16, /* t */ 21, /* u */ 17, /* v */ 18, /* w */ 22, /* x */
-  19, /* y */ 23  /* z */
-
-  -1, -1, -1, -1, -1, -1, /* END of ASCII */
-
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1 /* END of BYTE VALUES */
-};
-
-/*
- * Note that U is treated as a T. This means that:
- * alph_char(DNA_ALPH, alph_index(DNA_ALPH, 'U')) == 'T'
- */
-const short ALPH_INDEX_DNA[] = {
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1,
-
-   0, /* A */ 10, /* B */  1, /* C */ 11, /* D */ -1, /* E */ -1, /* F */ 
-   2, /* G */ 12, /* H */ -1, /* I */ -1, /* J */  6, /* K */ -1, /* L */
-   7, /* M */ 14, /* N */ -1, /* O */ -1, /* P */ -1, /* Q */  4, /* R */
-   8, /* S */  3, /* T */  3, /* U */ 13, /* V */  9, /* W */ -1, /* X */
-   5, /* Y */ -1  /* Z */
-
-  -1, -1, -1, -1, -1, -1,
-
-   0, /* a */ 10, /* b */  1, /* c */ 11, /* d */ -1, /* e */ -1, /* f */ 
-   2, /* g */ 12, /* h */ -1, /* i */ -1, /* j */  6, /* k */ -1, /* l */
-   7, /* m */ 14, /* n */ -1, /* o */ -1, /* p */ -1, /* q */  4, /* r */
-   8, /* s */  3, /* t */  3, /* u */ 13, /* v */  9, /* w */ -1, /* x */
-   5, /* y */ -1  /* z */
-
-  -1, -1, -1, -1, -1, -1, /* END of ASCII */
-
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-  -1, -1, -1, -1, -1, -1, -1, -1 /* END of BYTE VALUES */
-};
-
-/*
- * Lookup tables for the indexes of letters in the alphabet
- */
-const ALPH_INDEX_T ALPH_INDEX[] = {NULL, ALPH_INDEX_AA, ALPH_INDEX_DNA};
-
-/*
- * Non-redundant Database frequencies for AA
- */
-PROB_T const ALPH_NRDB_AA[] = {
-  0.073164, /* A */ 0.018163, /* C */ 0.051739, /* D */ 0.062340, /* E */ 
-  0.040283, /* F */ 0.069328, /* G */ 0.022428, /* H */ 0.056282, /* I */
-  0.058493, /* K */ 0.091712, /* L */ 0.023067, /* M */ 0.046077, /* N */ 
-  0.050674, /* P */ 0.040755, /* Q */ 0.051897, /* R */ 0.073802, /* S */ 
-  0.059411, /* T */ 0.064362, /* V */ 0.013341, /* W */ 0.032682  /* Y */
-};
-
-/*
- * Non-redundant Database frequencies for DNA
- */
-PROB_T const ALPH_NRDB_DNA[] = {
-  0.281774, /* A */ 0.222020, /* C */ 0.228876, /* G */ 0.267330 /* T */
-};
-
-/*
- * Non-redundant Database frequencies for the alphabets
- */
-PROB_T const * const ALPH_NRDB[] = {NULL, ALPH_NRDB_AA, ALPH_NRDB_DNA};
-
-/*
- * Get the name of the alphabet - useful for error messages
- */
-const char* alph_name(ALPH_T alph) {
-  return ALPH_NAME[alph];
+ALPH_T* alph_dna() {
+  ALPH_READER_T *factory;
+  ALPH_T *alphabet;
+  factory = alph_reader_create();
+  alph_reader_header(factory, 1, "DNA");
+  alph_reader_core(factory, 'A', "Adenine", 0xCC0000, 'T');
+  alph_reader_core(factory, 'C', "Cytosine", 0x0000CC, 'G');
+  alph_reader_core(factory, 'G', "Guanine", 0xFFB300, 'C');
+  alph_reader_core(factory, 'T', "Thymine", 0x008000, 'A');
+  // Note that -1 signifies no assigned colour which allows the factory to choose.
+  // Generally this means that ambiguous symbols will be black unless they
+  // alias a core symbol like U which will take on the same colour as T.
+  alph_reader_ambig(factory, 'U', "Uracil", -1, "T");
+  alph_reader_ambig(factory, 'W', "Weak", -1, "AT");
+  alph_reader_ambig(factory, 'S', "Strong", -1, "CG");
+  alph_reader_ambig(factory, 'M', "Amino", -1, "AC");
+  alph_reader_ambig(factory, 'K', "Keto", -1, "GT");
+  alph_reader_ambig(factory, 'R', "Purine", -1, "AG");
+  alph_reader_ambig(factory, 'Y', "Pyrimidine", -1, "CT");
+  alph_reader_ambig(factory, 'B', "Not A", -1, "CGT");
+  alph_reader_ambig(factory, 'D', "Not C", -1, "AGT");
+  alph_reader_ambig(factory, 'H', "Not G", -1, "ACT");
+  alph_reader_ambig(factory, 'V', "Not T", -1, "ACG");
+  alph_reader_ambig(factory, 'N', "Any base", -1, "ACGT");
+  alph_reader_ambig(factory, 'X', "Any base", -1, "ACGT");
+  alph_reader_done(factory);
+  alphabet = alph_reader_alphabet(factory);
+  alph_reader_destroy(factory);
+  alphabet->flags |= ALPH_FLAG_BUILTIN_DNA;
+  return alphabet;
 }
 
 /*
- * Get the size of the alphabet
+ * alph_rna
+ * Get the built-in RNA alphabet.
  */
-int alph_size(ALPH_T alph, ALPH_SIZE_T which_size) {
-  switch (which_size) {
-    case ALPH_SIZE:
-      return ALPH_ASIZE[alph];
-    case AMBIG_SIZE:
-      return ALPH_AMSIZE[alph];
-    case ALL_SIZE:
-      return ALPH_ASIZE[alph] + ALPH_AMSIZE[alph];
-    default:
-      return 0;
+ALPH_T* alph_rna() {
+  ALPH_READER_T *factory;
+  ALPH_T *alphabet;
+  factory = alph_reader_create();
+  alph_reader_header(factory, 1, "RNA");
+  alph_reader_core(factory, 'A', "Adenine", 0xCC0000, '\0');
+  alph_reader_core(factory, 'C', "Cytosine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'G', "Guanine", 0xFFB300, '\0');
+  alph_reader_core(factory, 'U', "Uracil", 0x008000, '\0');
+  alph_reader_ambig(factory, 'T', "Thymine", -1, "U");
+  alph_reader_ambig(factory, 'W', "Weak", -1, "AU");
+  alph_reader_ambig(factory, 'S', "Strong", -1, "CG");
+  alph_reader_ambig(factory, 'M', "Amino", -1, "AC");
+  alph_reader_ambig(factory, 'K', "Keto", -1, "GU");
+  alph_reader_ambig(factory, 'R', "Purine", -1, "AG");
+  alph_reader_ambig(factory, 'Y', "Pyrimidine", -1, "CU");
+  alph_reader_ambig(factory, 'B', "Not A", -1, "CGU");
+  alph_reader_ambig(factory, 'D', "Not C", -1, "AGU");
+  alph_reader_ambig(factory, 'H', "Not G", -1, "ACU");
+  alph_reader_ambig(factory, 'V', "Not U", -1, "ACG");
+  alph_reader_ambig(factory, 'N', "Any base", -1, "ACGU");
+  alph_reader_ambig(factory, 'X', "Any base", -1, "ACGU");
+  alph_reader_done(factory);
+  alphabet = alph_reader_alphabet(factory);
+  alph_reader_destroy(factory);
+  alphabet->flags |= ALPH_FLAG_BUILTIN_RNA;
+  return alphabet;
+}
+
+/*
+ * alph_protein
+ * Get the built-in protein alphabet.
+ */
+ALPH_T* alph_protein() {
+  ALPH_READER_T *factory;
+  ALPH_T *alphabet;
+  factory = alph_reader_create();
+  alph_reader_header(factory, 1, "Protein");
+  alph_reader_core(factory, 'A', "Alanine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'R', "Arginine", 0xCC0000, '\0');
+  alph_reader_core(factory, 'N', "Asparagine", 0x008000, '\0');
+  alph_reader_core(factory, 'D', "Aspartic acid", 0xFF00FF, '\0');
+  alph_reader_core(factory, 'C', "Cysteine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'E', "Glutamic acid", 0xFF00FF, '\0');
+  alph_reader_core(factory, 'Q', "Glutamine", 0x008000, '\0');
+  alph_reader_core(factory, 'G', "Glycine", 0xFFB300, '\0');
+  alph_reader_core(factory, 'H', "Histidine", 0xFFCCCC, '\0');
+  alph_reader_core(factory, 'I', "Isoleucine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'L', "Leucine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'K', "Lysine", 0xCC0000, '\0');
+  alph_reader_core(factory, 'M', "Methionine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'F', "Phenylalanine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'P', "Proline", 0xFFFF00, '\0');
+  alph_reader_core(factory, 'S', "Serine", 0x008000, '\0');
+  alph_reader_core(factory, 'T', "Threonine", 0x008000, '\0');
+  alph_reader_core(factory, 'W', "Tryptophan", 0x0000CC, '\0');
+  alph_reader_core(factory, 'Y', "Tyrosine", 0x33E6CC, '\0');
+  alph_reader_core(factory, 'V', "Valine", 0x0000CC, '\0');
+  alph_reader_ambig(factory, 'B', "Asparagine or Aspartic acid", -1, "ND");
+  alph_reader_ambig(factory, 'Z', "Glutamine or Glutamic acid", -1, "QE");
+  alph_reader_ambig(factory, 'J', "Leucine or Isoleucine", -1, "LI");
+  alph_reader_ambig(factory, 'X', "Any amino acid", -1, "ARNDCEQGHILKMFPSTWYV");
+  alph_reader_done(factory);
+  alphabet = alph_reader_alphabet(factory);
+  alph_reader_destroy(factory);
+  alphabet->flags |= ALPH_FLAG_BUILTIN_PROTEIN;
+  return alphabet;
+}
+
+/*
+ * alph_load
+ * load the alphabet from a file.
+ */
+ALPH_T* alph_load(const char *filename) {
+  ALPH_READER_T* reader;
+  FILE *fp;
+  char chunk[100];
+  size_t count;
+  ALPH_T *alphabet;
+  PARMSG_T *message;
+  fp = fopen(filename, "r");
+  if (fp == NULL) die("Failed to open alphabet file: %s\n", filename);
+  reader = alph_reader_create();
+  while (!feof(fp) && !ferror(fp)) {
+    count = fread(chunk, sizeof(char), sizeof(chunk)/sizeof(char), fp);
+    alph_reader_update(reader, chunk, count, feof(fp));
+    while (alph_reader_has_message(reader)) {
+      message = alph_reader_next_message(reader);
+      parmsg_print(message, stderr);
+      parmsg_destroy(message);
+    }
+  }
+  if (ferror(fp)) {
+    die("IO error reading alphabet file: %s\n", filename);
+  }
+  fclose(fp);
+  alphabet = alph_reader_alphabet(reader);
+  alph_reader_destroy(reader);
+  return alphabet;
+}
+
+/*
+ * alph_destroy
+ * THIS FUNCTION SHOULD NOT BE CALLED DIRECTLY!
+ * Destroys the passed alphabet object. 
+ * Prints a warning if the reference count is not zero.
+ */
+void alph_destroy(ALPH_T *alphabet) {
+  int i;
+  if (alphabet->references != 0) {
+    fputs("WARNING: alphabet destroyed when the reference count was non-zero.\n", stderr);
+  }
+  for (i = 0; i <= alphabet->nfull; i++) {
+    free(alphabet->names[i]);
+    free(alphabet->comprise[i]);
+  }
+  free(alphabet->alph_name);
+  free(alphabet->symbols);
+  free(alphabet->names);
+  free(alphabet->colours);
+  free(alphabet->ncomprise);
+  free(alphabet->comprise);
+  free(alphabet->complement);
+  // guard against accidental use after free
+  // the builtin alphabets rely on this line
+  memset(alphabet, 0, sizeof(ALPH_T));
+  free(alphabet);
+}
+
+/*
+ * alph_hold
+ * Increment the reference count.
+ * This should be paired with a call to alph_release to enable
+ * freeing of the memory when it is unused.
+ */
+ALPH_T* alph_hold(ALPH_T *alphabet) {
+  if (alphabet == NULL) return NULL;
+  assert(alphabet->references > 0);
+  alphabet->references++;
+  return alphabet;
+}
+
+/*
+ * alph_release
+ * Deincrement the reference count. 
+ * If the reference count reaches zero then the alphabet is destroyed.
+ * There should be a call to alph_release to pair the initial creation
+ * of the alphabet and every subsequent call to alph_hold.
+ */
+void alph_release(ALPH_T *alphabet) {
+  assert(alphabet->references > 0);
+  alphabet->references--;
+  if (alphabet->references <= 0) alph_destroy(alphabet);
+}
+
+/*
+ * print_name
+ * Print out the name of a symbol
+ */
+static void print_name(FILE *out, const char *name) {
+  const char *c;
+  fputc('"', out);
+  for (c = name; *c != '\0'; c++) {
+    switch (*c) {
+      case '"': fputs("\\\"", out); break;
+      case '/': fputs("\\/", out); break;
+      case '\\': fputs("\\\\", out); break;
+      default: fputc(*c, out);
+    }
+  }
+  fputc('"', out);
+}
+
+/*
+ * print_name
+ * Print out the symbol details
+ */
+static void print_symbol(FILE *out, const char symbol, const char *name, int32_t colour) {
+  fprintf(out, "%c ", symbol);
+  print_name(out, name);
+  fprintf(out, " %06X", colour);
+}
+
+/*
+ * alph_load
+ * print the alphabet to a file.
+ */
+void alph_print(ALPH_T *alphabet, FILE *out) {
+  int i, c;
+  uint8_t *co;
+  // Print header
+  fputs("ALPHABET v1 ", out);
+  print_name(out, alphabet->alph_name);
+  fputs("\n", out);
+  // Print core symbols with 2 way complements
+  for (i = 1; i <= alphabet->ncore; i++) {
+    c = alphabet->complement[i];
+    if (alphabet->complement[c] == i && i < c) {
+      print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
+      fputs(" ~ ", out);
+      print_symbol(out, alphabet->symbols[c], alphabet->names[c], alphabet->colours[c]);
+      fputs("\n", out);
+    }
+  }
+  // Print core symbols with 1 way complements (or where they are their own complement)
+  for (i = 1; i <= alphabet->ncore; i++) {
+    c = alphabet->complement[i];
+    if (i == c || (c != 0 && alphabet->complement[c] != i)) {
+      print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
+      fprintf(out, " > %c\n", alphabet->symbols[c]);
+    }
+  }
+  // Print core symbols with no complement
+  for (i = 1; i <= alphabet->ncore; i++) {
+    if (alphabet->complement[i] == 0) {
+      print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
+      fprintf(out, "\n");
+    }
+  }
+  // Print ambiguous symbols
+  for (i = alphabet->ncore + 1; i <= alphabet->nfull; i++) {
+    print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
+    fputs(" = ", out);
+    for (co = alphabet->comprise[i]; *co != 0; co++) fputc(alphabet->symbols[*co], out);
+    fputs("\n", out);
   }
 }
 
 /*
- * Get the letter at an index of the alphabet
+ * alph_equal
+ * test if two alphabets are the same.
  */
-char alph_char(ALPH_T alph, int index) {
-  assert(index >= 0);
-  if (index < ALPH_ASIZE[alph]) {
-    return ALPH_CODE[alph][index];
+bool alph_equal(const ALPH_T *a1, const ALPH_T *a2) {
+  int i, j;
+  // both must be defined or they can not be considered equal
+  if (a1 == NULL || a2 == NULL) return false;
+  // An alphabet is equal to itself!
+  if (a1 == a2) return true;
+  // now check that all the symbols match exactly, ignore names and colours.
+  if (a1->ncore != a2->ncore) return false;
+  if (a1->nfull != a2->nfull) return false;
+  if (strcmp(a1->symbols, a2->symbols) != 0) return false;
+  for (i = 1; i <= a1->ncore; i++) {
+    if (a1->complement[i] != a2->complement[i]) return false;
   }
-  index -= ALPH_ASIZE[alph];
-  assert(index < ALPH_AMSIZE[alph]);
-  return ALPH_AMCODE[alph][index];
+  for (; i <= a1->nfull; i++) {
+    if (a1->ncomprise[i] != a2->ncomprise[i]) return false;
+    for (j = 0; j < a1->ncomprise[i]; j++) {
+      if (a1->comprise[i][j] != a2->comprise[i][j]) return false;
+    }
+  }
+  // TODO check symbol aliases when I implement them
+  return true;
 }
 
 /*
  * Get the alphabet string
+ * TODO REMOVE THIS FUNCTION
  */
-const char* alph_string(ALPH_T alph) {
-  return ALPH_CODE[alph];
+const char* alph_string(ALPH_T *alph) {
+  // TODO This is unsafe code and is placeholder
+  // until I can remove this function
+  static char *buffer = NULL;
+  buffer = mm_realloc(buffer, sizeof(char) * (alph->ncore + 1));
+  strncpy(buffer, alph->symbols+1, alph->ncore);
+  buffer[alph->ncore] = '\0';
+  return buffer;
 }
 
-/*
- * Get the wildcard letter of the alphabet
- */
-char alph_wildcard(ALPH_T alph) {
-  assert(ALPH_WILD[alph]);
-  return ALPH_WILD[alph];
-}
-
-/*
- * Determine if a letter is known in this alphabet
- */
-BOOLEAN_T alph_is_known(ALPH_T alph, char letter) {
-  int index;
-  index = alph_index(alph, letter);
-  return (index != -1);
-}
-
-/*
- * Determine if a letter is a concrete representation
- */
-BOOLEAN_T alph_is_concrete(ALPH_T alph, char letter) {
-  int index;
-  index = alph_index(alph, letter);
-  return (index != -1 && index < ALPH_ASIZE[alph]);
-}
-
-/*
- * Determine if a letter is ambiguous
- */
-BOOLEAN_T alph_is_ambiguous(ALPH_T alph, char letter) {
-  int index;
-  index = alph_index(alph, letter);
-  return (index >= ALPH_ASIZE[alph]);
-}
 
 /*
  *  Tests the letter against the alphabet. If the alphabet is unknown
  *  it attempts to work it out and set it from the letter.
- *  For simplicy this assumes you will pass indexes in asscending order.
- *  Returns false if the letter is unacceptable
+ *  For simplicy this assumes you will pass positions in asscending order.
+ *  Returns false if the letter is unacceptable.
  */
-BOOLEAN_T alph_test(ALPH_T *alpha, int index, char letter) {
+BOOLEAN_T alph_test(ALPH_T **alpha, int position, char letter) {
   char uc_letter;
-  uc_letter = toupper(letter);
-  if (*alpha == INVALID_ALPH) {
-    switch (index) {
+  if (*alpha == NULL) {
+    uc_letter = toupper(letter);
+    switch (position) {
       case 0:
         return (uc_letter == 'A');
       case 1:
         return (uc_letter == 'C');
       case 2:
         if (uc_letter == 'D') {
-          *alpha = PROTEIN_ALPH;
+          *alpha = alph_protein();
           return TRUE;
         }
         return (uc_letter == 'G'); // DNA or RNA
       case 3:
         if (uc_letter == 'T') {
-          *alpha = DNA_ALPH;
+          *alpha = alph_dna();
         } else if (uc_letter == 'U') {
-          *alpha = DNA_ALPH; //FIXME need RNA but substitute DNA for now
+          *alpha = alph_rna();
         } else {
           return FALSE;
         }
         return TRUE;
       default:// Bad state!
         die("Should not still be attempting to guess by the 5th letter "
-            "(index = %d).", index);
+            "(position = %d).", position);
         return FALSE;
     }
   } else {
-    if (index >= alph_size(*alpha, ALPH_SIZE)) return FALSE; // index too big
-    return (uc_letter == alph_char(*alpha, index));
+    position++; // adjust to alphabet indexes which use 0 as a error
+    if (position > (*alpha)->ncore) return FALSE; // position too big
+    return ((*alpha)->encode2core[(uint8_t)letter] == position);
   }
 }
 
 /*
- *  Tests the alphabet string and attempts to return the ALPH_T.
- *  If the alphabet is from some buffer a max size can be set
+ *  Tests the alphabet string and attempts to return the associated
+ *  built-in alphabet.
+ *  If the alphabet string is from some buffer a max size can be set
  *  however it will still only test until the first null byte.
  *  If the string is null terminated just set a max > 20 
  */
-ALPH_T alph_type(const char *alphabet, int max) {
+ALPH_T* alph_type(const char *alphabet, int max) {
   int i;
-  ALPH_T alph;
-  alph = INVALID_ALPH;
+  ALPH_T *alph;
+  alph = NULL;
   for (i = 0; i < max && alphabet[i] != '\0'; ++i) {
-    if (!alph_test(&alph, i, alphabet[i])) return INVALID_ALPH;
+    if (!alph_test(&alph, i, alphabet[i])) return NULL;
   }
-  if (i != ALPH_ASIZE[alph]) return INVALID_ALPH;
+  if (alph == NULL) return NULL;
+  if (i != alph->ncore) {
+    alph_release(alph);
+    return NULL;
+  }
   return alph;
-}
-
-/*
- * Make one position in an array the sum of a set of other positions.
- */
-static void calc_ambig(ALPH_T alph, BOOLEAN_T log_space, char ambig, 
-    char *sources, ARRAY_T *array) {
-  char *source;
-  PROB_T sum;
-  PROB_T value;
-
-  sum = 0.0;
-  for (source = sources; *source != '\0'; ++source) {
-    value = get_array_item(alph_index(alph, *source), array);
-    if (log_space) {
-      sum = LOG_SUM(sum, value);
-    } else {
-      sum += value;
-    }
-  }
-  set_array_item(alph_index(alph, ambig), sum, array);
 }
 
 /*
  * Calculate the values of the ambiguous letters from sums of
  * the normal letter values.
  */
-void calc_ambigs(ALPH_T alph, BOOLEAN_T log_space, ARRAY_T* array) {
-  switch (alph) {
-  case PROTEIN_ALPH :
-    calc_ambig(alph, log_space, 'B', "DN", array);
-    calc_ambig(alph, log_space, 'Z', "EQ", array);
-    calc_ambig(alph, log_space, 'U', "ACDEFGHIKLMNPQRSTVWY", array);
-    calc_ambig(alph, log_space, 'X', "ACDEFGHIKLMNPQRSTVWY", array);
-    break;
-  case DNA_ALPH:
-    calc_ambig(alph, log_space, 'R', "GA", array);
-    calc_ambig(alph, log_space, 'Y', "TC", array);
-    calc_ambig(alph, log_space, 'K', "GT", array);
-    calc_ambig(alph, log_space, 'M', "AC", array);
-    calc_ambig(alph, log_space, 'S', "GC", array);
-    calc_ambig(alph, log_space, 'W', "AT", array);
-    calc_ambig(alph, log_space, 'B', "GTC", array);
-    calc_ambig(alph, log_space, 'D', "GAT", array);
-    calc_ambig(alph, log_space, 'H', "ACT", array);
-    calc_ambig(alph, log_space, 'V', "GCA", array);
-    calc_ambig(alph, log_space, 'N', "ACGT", array);
-    break;
-  default :
-    die("Alphabet uninitialized.\n");
+void calc_ambigs(ALPH_T* alph, BOOLEAN_T log_space, ARRAY_T* array) {
+  int i;
+  uint8_t *c;
+  PROB_T sum;
+  PROB_T value;
+  if (alph == NULL) die("Alphabet uninitialized.\n");
+  for (i = alph->ncore + 1; i <= alph->nfull; i++) {
+    sum = 0.0;
+    for (c = alph->comprise[i]; *c != 0; c++) {
+      value = get_array_item(*c - 1, array);
+      if (log_space) {
+        sum = LOG_SUM(sum, value);
+      } else {
+        sum += value;
+      }
+    }
+    set_array_item(i - 1, sum, array);
   }
 }
 
@@ -341,60 +430,78 @@ void calc_ambigs(ALPH_T alph, BOOLEAN_T log_space, ARRAY_T* array) {
 /*
  * Replace the elements an array of frequences with the average
  * over complementary bases.
+ * This only handles two-way complementary symbols, ignores one-way.
  */
-void average_freq_with_complement(ALPH_T alph, ARRAY_T *freqs) {
-  int a_index, t_index, g_index, c_index;
-  double at_freq, gc_freq;
-
-  assert(alph == DNA_ALPH);
-
-  a_index = alph_index(alph, 'A');
-  t_index = alph_index(alph, 'T');
-  g_index = alph_index(alph, 'G');
-  c_index = alph_index(alph, 'C');
-
-  at_freq = (get_array_item(a_index, freqs) + 
-      get_array_item(t_index, freqs)) / 2.0;
-  gc_freq = (get_array_item(g_index, freqs) + 
-      get_array_item(c_index, freqs)) / 2.0;
-  set_array_item(a_index, at_freq, freqs);
-  set_array_item(t_index, at_freq, freqs);
-  set_array_item(g_index, gc_freq, freqs);
-  set_array_item(c_index, gc_freq, freqs);
-
+void average_freq_with_complement(ALPH_T *alph, ARRAY_T *freqs) {
+  int i, c;
+  PROB_T avg_freq;
+  for (i = 1; i <= alph->ncore; i++) {
+    c = alph->complement[i];
+    if (alph->complement[c] == i && i < c) { // two-way complementary pair
+      avg_freq = (get_array_item(i - 1, freqs) + get_array_item(c - 1, freqs)) / 2.0;
+      set_array_item(i - 1, avg_freq, freqs);
+      set_array_item(c - 1, avg_freq, freqs);
+    }
+  }
 }
 
 /*
  * Load the non-redundant database frequencies into the array.
  */
-ARRAY_T* get_nrdb_frequencies(ALPH_T alph, ARRAY_T *freqs) {
-  int i, size;
+ARRAY_T* get_nrdb_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
+  // constants
+  PROB_T const NRDB_AA[] = {
+    0.073164, /* A */ 0.018163, /* C */ 0.051739, /* D */ 0.062340, /* E */ 
+    0.040283, /* F */ 0.069328, /* G */ 0.022428, /* H */ 0.056282, /* I */
+    0.058493, /* K */ 0.091712, /* L */ 0.023067, /* M */ 0.046077, /* N */ 
+    0.050674, /* P */ 0.040755, /* Q */ 0.051897, /* R */ 0.073802, /* S */ 
+    0.059411, /* T */ 0.064362, /* V */ 0.013341, /* W */ 0.032682  /* Y */
+  };
+  PROB_T const NRDB_DNA[] = {
+    0.281774, /* A */ 0.222020, /* C */ 0.228876, /* G */ 0.267330 /* T */
+  };
+  // vars
   const PROB_T *nrdb_freqs;
-
-  size = ALPH_ASIZE[alph];
-  if (freqs == NULL) freqs = allocate_array(alph_size(alph, ALL_SIZE));
-  assert(get_array_length(freqs) >= alph_size(alph, ALL_SIZE));
-  nrdb_freqs = ALPH_NRDB[alph];
-  for (i = 0; i < size; ++i) {
+  int i;
+  // FIXME this is not a great implementation but unless we put the frequencies
+  // into the alphabets I'm not sure how to solve it...
+  if (alph_builtin_dna(alph)) {
+    nrdb_freqs = NRDB_DNA;
+  } else if (alph_builtin_protein(alph)) {
+    nrdb_freqs = NRDB_AA;
+  } else {
+    // well we could make a guess at what alphabet it is and try to use
+    // NRDB for dna or protein but I'm not very happy with that option either
+    return get_uniform_frequencies(alph, freqs);
+  }
+  // allocate the array if it is not given
+  if (freqs == NULL) freqs = allocate_array(alph->nfull);
+  assert(get_array_length(freqs) >= alph->nfull);
+  // copy the frequencies into the array 
+  for (i = 0; i < alph->ncore; ++i) {
     set_array_item(i, nrdb_freqs[i], freqs);
   }
-  normalize_subarray(0, size, 0.0, freqs);
-  calc_ambigs(alph, FALSE, freqs);
+  normalize_subarray(0, alph->ncore, 0.0, freqs);
+  calc_ambigs(alph, false, freqs);
   return freqs;
 }
 
 /*
  * Load uniform frequencies into the array.
  */
-ARRAY_T* get_uniform_frequencies(ALPH_T alph, ARRAY_T *freqs) {
-  int i, n;
-
-  n = ALPH_ASIZE[alph];
-  if (freqs == NULL) freqs = allocate_array(alph_size(alph, ALL_SIZE));
-  assert(get_array_length(freqs) >= alph_size(alph, ALL_SIZE));
-  for (i = 0; i < n; i++) { 
-    set_array_item(i, 1.0/n, freqs); 
+ARRAY_T* get_uniform_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
+  int i;
+  PROB_T freq;
+  // calculate the uniform frequency
+  freq = 1.0/alph->ncore;
+  // ensure the array is allocated
+  if (freqs == NULL) freqs = allocate_array(alph->nfull);
+  assert(get_array_length(freqs) >= alph->nfull);
+  // assign core symbols the uniform frequency
+  for (i = 0; i < alph->ncore; i++) { 
+    set_array_item(i, freq, freqs); 
   }
+  // calculate the frequencies for ambiguous symbols
   calc_ambigs(alph, FALSE, freqs);
   return freqs;
 }
@@ -402,10 +509,10 @@ ARRAY_T* get_uniform_frequencies(ALPH_T alph, ARRAY_T *freqs) {
 /*
  * Load background file frequencies into the array.
  */
-ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename, ARRAY_T *freqs) {
+ARRAY_T* get_file_frequencies(ALPH_T **alph, char *bg_filename, ARRAY_T *freqs) {
   regmatch_t matches[4];
   STR_T *line;
-  char chunk[BG_CHUNK_SIZE+1], letter[2], *key;
+  char chunk[BG_CHUNK_SIZE+1], letter[2], *key, *alph_core_syms;
   int size, terminate, offset, i;
   FILE *fp;
   regex_t bgfreq;
@@ -464,7 +571,7 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename, ARRAY_T *freqs) {
           die("The background file lists a probability of zero for the "
             "letter %s\n", letter);
         }
-        if (freq >= 0 && freq <= 1) rbtree_put(letters, letter, &freq);
+        rbtree_put(letters, letter, &freq);
       }
       str_clear(line);
     }
@@ -473,40 +580,35 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename, ARRAY_T *freqs) {
   fclose(fp);
   str_destroy(line, FALSE);
   regfree(&bgfreq);
-  // guess the alphabet
-  if (*alph == INVALID_ALPH) {
-    switch (rbtree_size(letters)) {
-      case PROTEIN_ASIZE:
-        *alph = PROTEIN_ALPH;
-        break;
-      case DNA_ASIZE:
-        *alph = DNA_ALPH;
-        break;
-      default:
-        die("Number of single character entries in background does not match "
-            "an alphabet.\n");
+  if (*alph == NULL) {
+    // guess the alphabet
+    for (i = 0, node = rbtree_first(letters); node != NULL; i++, node = rbtree_next(node)) {
+      if (!alph_test(alph, i, ((char*)rbtree_key(node))[0])) break;
+    }
+    if (*alph == NULL || i != (*alph)->ncore || (*alph)->ncore != rbtree_size(letters)) {
+      die("The symbols in the background do not match a predefined alphabet.\n");
     }
   }
   // make the background
-  if (freqs == NULL) freqs = allocate_array(alph_size(*alph, ALL_SIZE));
-  assert(get_array_length(freqs) >= alph_size(*alph, ALL_SIZE));
+  if (freqs == NULL) freqs = allocate_array((*alph)->nfull);
+  assert(get_array_length(freqs) >= (*alph)->nfull);
   init_array(-1, freqs);
   for (node = rbtree_first(letters); node != NULL; node = rbtree_next(node)) {
     key = (char*)rbtree_key(node);
-    i = alph_index(*alph, key[0]);
+    i = (*alph)->encode2core[(uint8_t)key[0]];
     freq = *((double*)rbtree_value(node));
-    if (i == -1) {
+    if (i == 0) {
       die("Background contains letter %s which is not in the %s alphabet.\n", 
           key, alph_name(*alph));
-    }
-    if (get_array_item(i, freqs) != -1) {
+    } else if (get_array_item(i - 1, freqs) != -1) {
       die("Background contains letter %s which has the same meaning as an "
           "already listed letter.\n", key);
+    } else {
+      set_array_item(i - 1, freq, freqs);
     }
-    set_array_item(i, freq, freqs);
   }
   // check that all items were set
-  for (i = 0; i < alph_size(*alph, ALPH_SIZE); i++) {
+  for (i = 0; i < (*alph)->ncore; i++) {
     if (get_array_item(i, freqs) == -1) {
       die("Background is missing letter %c.\n", alph_char(*alph, i));
     }
@@ -527,7 +629,7 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename, ARRAY_T *freqs) {
  *  - by reading values from a file if filename is given, or
  *  - equal to the NRDB frequencies if filename is NULL.
  */
-ARRAY_T* get_background(ALPH_T alph, char* bg_filename) {
+ARRAY_T* get_background(ALPH_T *alph, char* bg_filename) {
   ARRAY_T* background;
 
   if ((bg_filename == NULL) || (strcmp(bg_filename, "nrdb") == 0)) {
@@ -539,65 +641,62 @@ ARRAY_T* get_background(ALPH_T alph, char* bg_filename) {
   return(background);
 }
 
-
-/*
- * Take the counts from an ambiguous character and evenly distribute
- * them among the corresponding concrete characters.
- *
- * This function operates in log space.
- */
-static void dist_ambig(ALPH_T alph, char ambig, char *concrete_chars, 
-    ARRAY_T* freqs) {
-  PROB_T ambig_count, concrete_count;
-  int ambig_index, num_concretes, i, concrete_index;
-
-  // Get the count to be distributed.
-  ambig_index = alph_index(alph, ambig);
-  ambig_count = get_array_item(ambig_index, freqs);
-  // Divide it by the number of corresponding concrete characters.
-  num_concretes = strlen(concrete_chars);
-  ambig_count -= my_log2((PROB_T)num_concretes);
-  // Distribute it in equal portions to the given concrete characters.
-  for (i = 0; i < num_concretes; i++) {
-    concrete_index = alph_index(alph, concrete_chars[i]);
-    concrete_count = get_array_item(concrete_index, freqs);
-    // Add the ambiguous counts.
-    concrete_count = LOG_SUM(concrete_count, ambig_count);
-    set_array_item(concrete_index, concrete_count, freqs);
-  }
-  // Set the ambiguous count to zero.
-  set_array_item(ambig_index, LOG_ZERO, freqs);
-}
-
 /*
  * Take the counts from each ambiguous character and evenly distribute
  * them among the corresponding concrete characters.
  *
  * This function operates in log space.
  */
-void dist_ambigs(ALPH_T alph, ARRAY_T* freqs) {
-  switch (alph) {
-  case PROTEIN_ALPH:
-    dist_ambig(alph, 'B', "DN", freqs);
-    dist_ambig(alph, 'Z', "EQ", freqs);
-    dist_ambig(alph, 'U', "ACDEFGHIKLMNPQRSTVWY", freqs);
-    dist_ambig(alph, 'X', "ACDEFGHIKLMNPQRSTVWY", freqs);
-    break;
-  case DNA_ALPH:
-    dist_ambig(alph, 'R', "GA", freqs);
-    dist_ambig(alph, 'Y', "TC", freqs);
-    dist_ambig(alph, 'K', "GT", freqs);
-    dist_ambig(alph, 'M', "AC", freqs);
-    dist_ambig(alph, 'S', "GC", freqs);
-    dist_ambig(alph, 'W', "AT", freqs);
-    dist_ambig(alph, 'B', "GTC", freqs);
-    dist_ambig(alph, 'D', "GAT", freqs);
-    dist_ambig(alph, 'H', "ACT", freqs);
-    dist_ambig(alph, 'V', "GCA", freqs);
-    dist_ambig(alph, 'N', "ACGT", freqs);
-    break;
-  default :
-    die("Alphabet uninitialized.\n");
+void dist_ambigs(ALPH_T *alph, ARRAY_T* freqs) {
+  int i;
+  uint8_t *c;
+  PROB_T ambig_count, core_count;
+  if (alph == NULL) die("Alphabet uninitialized.\n");
+  for (i = alph->ncore + 1; i <= alph->nfull; i++) {
+    // Get the count to be distributed
+    ambig_count = get_array_item(i - 1, freqs);
+    // Divide it by the number of comprising core symbols
+    ambig_count -= my_log2((PROB_T)(alph->ncomprise[i]));
+    // Distribute it in equal portions to the given core symbols
+    for (c = alph->comprise[i]; *c != 0; c++) {
+      core_count = get_array_item((*c) - 1, freqs);
+      // Add the ambiguous counts.
+      core_count = LOG_SUM(core_count, ambig_count);
+      set_array_item((*c) - 1, core_count, freqs);
+    }
+    // set the ambiguous count to zero
+    set_array_item(i - 1, LOG_ZERO, freqs);
   }
 }
 
+/*
+ * complement_swap_freqs
+ * swap complementary positions between arrays and recalulate ambiguous values
+ * when the arrays have extra allocated space.
+ * You may pass the same array twice to just complement it.
+ */
+void complement_swap_freqs(ALPH_T *alph, ARRAY_T* a1, ARRAY_T* a2) {
+  int i, c;
+  PROB_T temp;
+  assert(alph_has_complement(alph));
+  assert(get_array_length(a1) >= alph->ncore);
+  assert(get_array_length(a2) >= alph->ncore);
+  for (i = 1; i <= alph->ncore; i++) {
+    c = alph->complement[i];
+    if (alph->complement[c] == i && i < c) { // complement pair
+      // swap with complement
+      temp = get_array_item(i - 1, a1);
+      set_array_item(i - 1, get_array_item(c - 1, a2), a1);
+      set_array_item(c - 1, temp, a2);
+      if (a1 != a2) {
+        // only do this if they are different because
+        // otherwise we'll just swap them back!
+        temp = get_array_item(c - 1, a1);
+        set_array_item(c - 1, get_array_item(i - 1, a2), a1);
+        set_array_item(i - 1, temp, a2);
+      }
+    }
+  }
+  if (get_array_length(a1) >= alph->nfull) calc_ambigs(alph, false, a1);
+  if (a1 != a2 && get_array_length(a2) >= alph->nfull) calc_ambigs(alph, false, a2);
+}

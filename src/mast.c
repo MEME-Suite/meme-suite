@@ -1612,7 +1612,7 @@ int main (int argc, char *argv[])
   char *out_dir = default_out_dir;      /* the output directory */
   BOOLEAN clobber = TRUE;               /* should output directory be overwritten */
   char *xml_path = NULL;                /* the xml output path  */
-  const char *alphabet;                 /* alphabet as loaded from motifs file */
+  char *alphabet;                       /* alphabet as loaded from motifs file */
   char *mo_source = "";                 /* the file path or "-" indicating
                                            stdin. The file will be in a meme
                                            motif format as supported by 
@@ -1825,7 +1825,7 @@ int main (int argc, char *argv[])
     ARRAYLST_T *motif_in_motifs; 
     int num_motifs;
     MREAD_T *mread;
-    ALPH_T alph;
+    ALPH_T *alph;
 
     mo_last_mod = time(NULL);
 #ifdef UNIX
@@ -1839,14 +1839,15 @@ int main (int argc, char *argv[])
 
     mread = mread_create(mo_source, OPEN_MFILE);
     motif_in_motifs = mread_load(mread, NULL);
-    alph = mread_get_alphabet(mread);
+    alph = alph_hold(mread_get_alphabet(mread));
     mread_destroy(mread);
 
     if (arraylst_size(motif_in_motifs) == 0) die("No motifs.\n");
 
     // convert the alphabet into a string
-    if (alph != DNA_ALPH && alph != PROTEIN_ALPH) die("Unsupported alphabet.\n");
-    alphabet = alph_string(alph);
+    if (!alph_is_builtin_dna(alph) && !alph_is_builtin_protein(alph)) die("Unsupported alphabet.\n");
+    alphabet = strdup(alph_string(alph));
+    alph_release(alph); alph = NULL;
     
 
     //limit the number of motifs

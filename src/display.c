@@ -950,8 +950,9 @@ static void print_logo(
 )
 {
   char* logodir = dataset->output_directory;
-  ALPH_T alph = (dataset->alength == 4 ? DNA_ALPH : PROTEIN_ALPH);
-  int both_strands = (alph == DNA_ALPH && model->invcomp);
+  // TODO FIXME this will be replaced when MEME gets the custom alphabet
+  ALPH_T *alph = (dataset->alength == 4 ? alph_dna() : alph_protein());
+  int both_strands = (alph_has_complement(alph) && model->invcomp);
 
   if(logodir != NULL) {
     /* convert theta to motif */
@@ -1002,6 +1003,7 @@ static void print_logo(
     myfree(path);
     free_matrix(motif.freqs);
   }
+  alph_release(alph);
 } // print_logo
 
 /**********************************************************************/

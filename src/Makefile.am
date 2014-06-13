@@ -109,6 +109,7 @@ libcommon_la_LIBADD = \
 
 libcommon_la_SOURCES = \
   alignment.c \
+  alph-in.c \
   alphabet.c \
   array.c \
   array-list.c \
@@ -166,6 +167,7 @@ libcommon_la_SOURCES = \
   order.c \
   data-block.c \
   data-block-reader.c \
+  parser-message.c \
   prior-reader-from-psp.c \
   prior-reader-from-wig.c \
   prior-dist.c \
@@ -595,7 +597,6 @@ EXTRA_DIST = \
   pssm-distr.h \
   pssm.h \
   qvalue.h \
-  ramen.h \
   ramen_scan.h \
   ranksum_test.h \
   reservoir.h \

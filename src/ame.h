@@ -122,7 +122,6 @@ typedef struct {
 void rsc_getopt(int argc, char *argv[]);
 const char* rsc_get_usage();
 ARRAY_T* rsc_load_background();
-ARRAY_T* rsc_get_bg_freqs(SEQ_T* seq);
 void rsc_load_motifs();
 void rsc_scan_sequences();
 void rsc_get_scores();

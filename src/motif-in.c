@@ -46,7 +46,7 @@ struct mformat {
   char* (*next_error)(void *data);
   short (*has_motif)(void *data);
   MOTIF_T* (*next_motif)(void *data);
-  ALPH_T (*get_alphabet)(void *data);
+  ALPH_T* (*get_alphabet)(void *data);
   int (*get_strands)(void *data);
   BOOLEAN_T (*get_bg)(void *data, ARRAY_T **bg);
   void* (*motif_optional)(void *data, int option); // optional component at motif scope
@@ -77,7 +77,7 @@ void add_format(
   char* (*next_error)(void *data),
   short (*has_motif)(void *data),
   MOTIF_T* (*next_motif)(void *data),
-  ALPH_T (*get_alphabet)(void *data),
+  ALPH_T* (*get_alphabet)(void *data),
   int (*get_strands)(void *data),
   BOOLEAN_T (*get_bg)(void *data, ARRAY_T **bg),
   void* (*motif_optional)(void *data, int option), // optional component at motif scope
@@ -111,9 +111,9 @@ void add_format(
  * but requires the alphabet to do it.
  */
 static void set_pseudo_bg(MREAD_T *mread) {
-  ALPH_T alph;
+  ALPH_T* alph;
   alph = mread->formats->get_alphabet(mread->formats->data);
-  assert(alph != INVALID_ALPH);
+  assert(alph != NULL);
   if (!mread->other_bg) {
     // no change to other_bg
     if (mread->other_bg_src == NULL || 
@@ -137,15 +137,15 @@ static void set_pseudo_bg(MREAD_T *mread) {
  * When the parser has been selected do some processing
  */
 static void parser_selected(MREAD_T *mread) {
-  ALPH_T alph;
+  ALPH_T* alph;
   MFORMAT_T* format;
   format = mread->formats;
   // get the alphabet
   alph = format->get_alphabet(mread->formats->data);
   // get the background
   if (format->get_bg(format->data, &(mread->motif_bg))) {
-    normalize_subarray(0, alph_size(alph, ALPH_SIZE), 0.0, mread->motif_bg);
-    resize_array(mread->motif_bg, alph_size(alph, ALL_SIZE));
+    normalize_subarray(0, alph_size_core(alph), 0.0, mread->motif_bg);
+    resize_array(mread->motif_bg, alph_size_full(alph));
     calc_ambigs(alph, FALSE, mread->motif_bg);
   } else {
     mread->motif_bg = get_uniform_frequencies(alph, mread->motif_bg);
@@ -254,7 +254,7 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   ARRAY_T *bg;
   int site_count;
   if (motif == NULL) return NULL;
-  assert(motif->alph != INVALID_ALPH);
+  assert(motif->alph != NULL);
   if (motif->freqs) normalize_motif(motif, 0.00001);
   site_count = (motif->num_sites > 0 ? motif->num_sites : DEFAULT_SITES);
   if (motif->freqs != NULL && motif->scores != NULL) {
@@ -494,16 +494,17 @@ ARRAYLST_T* mread_load(MREAD_T *mread, ARRAYLST_T *motifs) {
 }
 
 /*
- * Get the alphabet. If the alphabet is unknown then returns
- * INVALID_ALPH.
+ * Get the alphabet. If the alphabet is unknown then returns NULL.
+ * WARNING: does not automatically prevent the alphabet from being deallocated.
+ * If users wish to keep the alphabet they must call alph_hold on it themselves.
  */
-ALPH_T mread_get_alphabet(MREAD_T *mread) {
+ALPH_T* mread_get_alphabet(MREAD_T *mread) {
   attempt_read_motif(mread);
   if (mread->valid == 1) {
     MFORMAT_T *format = mread->formats;
     return format->get_alphabet(format->data);
   }
-  return INVALID_ALPH;
+  return NULL;
 }
 
 /*
@@ -526,7 +527,6 @@ int mread_get_strands(MREAD_T *mread) {
  */
 ARRAY_T *mread_get_background(MREAD_T *mread) {
   ARRAY_T *bg;
-  ALPH_T alph;
   attempt_read_motif(mread);
   if (mread->pseudo_bg) {
     bg = allocate_array(get_array_length(mread->pseudo_bg));

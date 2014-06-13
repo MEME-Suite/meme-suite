@@ -117,7 +117,7 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 // Structure for tracking centrimo command line parameters.
 typedef struct options {
-  ALPH_T alphabet; // Alphabet (DNA only for the moment)
+  ALPH_T* alphabet; // Alphabet (DNA only for the moment)
 
   BOOLEAN_T allow_clobber; // Allow overwriting of files in output directory.
   BOOLEAN_T scan_both_strands; // Scan forward and reverse strands.
@@ -307,6 +307,7 @@ static int compare_best_site(const void *a, const void *b) {
  Free memory allocated in options processing
  ***********************************************************************/
 static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
+  alph_release(options->alphabet);
   rbtree_destroy(options->selected_motifs);
   arraylst_destroy(NULL, options->motif_sources);
 }
@@ -347,7 +348,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   int option_index = 0;
 
   /* Make sure various options are set to NULL or defaults. */
-  options->alphabet = DNA_ALPH;
+  options->alphabet = alph_dna();
   options->allow_clobber = TRUE;
   options->scan_both_strands = TRUE;
   options->scan_separately = FALSE;
@@ -947,7 +948,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   RBNODE_T *seq;
   motif = stats->motif;
   freqs = get_motif_freqs(motif);
-  asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
+  asize = alph_size_core(get_motif_alph(motif));
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "db", stats->db->id);
   jsonwr_str_prop(json, "id", scan_separately ? get_motif_st_id(motif) : get_motif_id(motif));
@@ -1153,7 +1154,7 @@ static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
 /*************************************************************************
  * Read all the sequences into an array of SEQ_T
  *************************************************************************/
-static void read_sequences(ALPH_T alph, char *seq_file_name,
+static void read_sequences(ALPH_T *alph, char *seq_file_name,
     SEQ_T ***sequences, int *seq_num, int *seq_skipped, int *seq_len) {
   const int max_sequence = 32768; // unlikely to be this big
   int i, move;
@@ -1191,7 +1192,7 @@ static void read_sequences(ALPH_T alph, char *seq_file_name,
  * Read a motif database
  *************************************************************************/
 static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
-    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph, 
+    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T *alph, 
     BOOLEAN scan_separately) {
   // vars
   int read_motifs, i;
@@ -1244,7 +1245,7 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
   arraylst_fit(motifs);
   if (read_motifs > 0) {
     // check the alphabet
-    if (mread_get_alphabet(mread) != alph) {
+    if (!alph_equal(alph, mread_get_alphabet(mread))) {
       die("Expected %s alphabet motifs\n", alph_name(alph));
     }
     // get the background
@@ -1830,7 +1831,7 @@ int main(int argc, char *argv[]) {
     setalph(0);
     // Correct background by averaging on freq. for both strands.
     average_freq_with_complement(options.alphabet, bg_freqs);
-    normalize_subarray(0, alph_size(options.alphabet, ALPH_SIZE), 0.0, bg_freqs);
+    normalize_subarray(0, alph_size_core(options.alphabet), 0.0, bg_freqs);
     calc_ambigs(options.alphabet, FALSE, bg_freqs);
   }
 

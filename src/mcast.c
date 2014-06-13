@@ -301,11 +301,12 @@ static void build_scan_options_from_mcast_options(
   int argc,
   char *argv[],
   MCAST_OPTIONS_T *mcast_options,
+  ALPH_T *alph,
   MHMMSCAN_OPTIONS_T *scan_options
 ) {
 
   init_mhmmscan_options(scan_options);
-  scan_options->alphabet = DNA_ALPH;
+  scan_options->alphabet = alph_hold(alph);
   scan_options->bg_filename = mcast_options->bg_filename;
   scan_options->command_line = get_command_line(argc, argv);
   scan_options->motif_filename = mcast_options->motif_filename;
@@ -424,7 +425,8 @@ void read_motifs(
   MCAST_OPTIONS_T *options, // IN
   ARRAY_T **background,     // OUT
   int *num_motifs,          // OUT
-  MOTIF_T **motif_array     // OUT
+  MOTIF_T **motif_array,    // OUT
+  ALPH_T **alph             // OUT
 ) {
 
   BOOLEAN_T has_reverse_strand;
@@ -457,16 +459,11 @@ void read_motifs(
     }
   }
   *background = mread_get_background(mread);
+  *alph = alph_hold(mread_get_alphabet(mread));
   mread_destroy(mread);
 
   // Turn tree into simple array
   motif_tree_to_array(motifs, motif_array, num_motifs);
-
-  // Check the alphabet used by the motifs
-  ALPH_T alphabet = get_motif_alph(motif_at(*motif_array, 0));
-  if (alphabet != DNA_ALPH) {
-    die("The provided motifs don't seem to be from DNA.");
-  }
 
   rbtree_destroy(motifs);
 
@@ -740,7 +737,9 @@ static void mcast_read_and_score(
 
           // FIXME:  Bill: do I need to worry about the sequence offset if
           // the match doesn't contain the whole sequence?
-          if (log_hmm->alph == DNA_ALPH) {		// save GC content
+          if (alph_has_complement(log_hmm->alph) && 
+              alph_is_concrete(log_hmm->alph, 'G') && 
+              alph_is_concrete(log_hmm->alph, 'C')) {// save GC content
             // the GC count is (gc[match_end] - gc[match_start-1])
             int start = MAX(0, get_start_match(partial_match)-GC_WIN_SIZE);
             int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);
@@ -1094,6 +1093,7 @@ static void mcast(
   int argc, 
   char* argv[], 
   MCAST_OPTIONS_T *mcast_options, 
+  ALPH_T *alph,
   MHMM_T *hmm, 
   int num_motifs,
   MOTIF_T *motifs,
@@ -1110,7 +1110,7 @@ static void mcast(
 
   // Set the mhmmscan options from the mcast options
   MHMMSCAN_OPTIONS_T scan_options;
-  build_scan_options_from_mcast_options(argc, argv, mcast_options, &scan_options);
+  build_scan_options_from_mcast_options(argc, argv, mcast_options, alph, &scan_options);
 
   double    start_time;  // Time at start of sequence processing. 
   double    end_time;    // Time at end of sequence processing. 
@@ -1156,11 +1156,11 @@ static void mcast(
 
   if (scan_options.pam_distance == -1) {
     scan_options.pam_distance 
-      = (hmm->alph == PROTEIN_ALPH) ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM;
+      = (alph_is_builtin_protein(hmm->alph) ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM);
   }
   if (!scan_options.beta_set)  {
     scan_options.beta 
-      = (hmm->alph == PROTEIN_ALPH) ? DEFAULT_PROTEIN_BETA : DEFAULT_DNA_BETA;
+      = (alph_is_builtin_protein(hmm->alph) ? DEFAULT_PROTEIN_BETA : DEFAULT_DNA_BETA);
   }
 
   free_array(hmm->background);
@@ -1293,11 +1293,18 @@ int main(int argc, char* argv[]) {
   process_command_line(argc, argv, &options);
 
   // Read the motifs from the file.
+  ALPH_T *alph;
   ARRAY_T *background;
   int num_motifs = 0;
   MOTIF_T *motifs = NULL;
   MHMM_T *hmm = NULL;
-  read_motifs(&options, &background, &num_motifs, &motifs);
+  read_motifs(&options, &background, &num_motifs, &motifs, &alph);
+
+  // Check the alphabet
+  // TODO FIXME this may not be required, try to confirm
+  if (!alph_is_builtin_dna(alph)) {
+    die("The provided motifs don't seem to be in the builtin DNA alphabet.");
+  }
 
   // Build the HMM from the motifs.
   build_hmm_from_motifs(&options, background, num_motifs, motifs, &hmm);
@@ -1305,7 +1312,7 @@ int main(int argc, char* argv[]) {
   // Set up sequence input
   DATA_BLOCK_READER_T *fasta_reader = new_seq_reader_from_fasta(
     options.parse_genomic_coord,
-    DNA_ALPH,
+    alph,
     options.seq_filename
   );
 
@@ -1333,6 +1340,7 @@ int main(int argc, char* argv[]) {
     argc, 
     argv, 
     &options, 
+    alph,
     hmm, 
     num_motifs, 
     motifs, 
