@@ -668,6 +668,8 @@ static void process_line(ALPH_READER_T *reader, const int64_t line_num, const ch
             regex_str(matches+3, line),
             regex_int_with_base(matches+6, line, 16, -1),
             regex_chr(matches+7, line));
+        add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
+              "currently one-way complements are not supported"));
         break;
       }
       // fall through
