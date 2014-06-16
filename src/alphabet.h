@@ -45,6 +45,8 @@ typedef struct {
   // all the symbols where index 0 is a special error placeholder
   // this is intended to allow the inner loop to avoid branching
   char* symbols;
+  // the aliases for all the symbols (starting at index 1)
+  char** aliases;
   // the names for all the symbols (starting at index 1, 0 is reserved for error state)
   char** names;
   // the colours for all the symbols in the first 24 bits

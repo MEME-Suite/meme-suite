@@ -9,9 +9,6 @@
 
 typedef struct alph_reader ALPH_READER_T;
 
-// this is a placeholder
-// it will eventually be defined in alphabet.h when we're ready to make the switch
-
 /*
  * alph_reader_create
  * Initialize the ALPH_READER_T
