@@ -20,13 +20,15 @@
 #include "../tomtom.h"
 #include "../fitevd.h"
 
+static ALPH_T* DNA_ALPH = NULL;
+
 int unit_motif(double n, MOTIF_T* a_motif, int dist) {
   int asize;
   asize = 4;
   set_motif_id("test", 4, a_motif);
   set_motif_strand('+', a_motif);
   a_motif->length = 1;
-  a_motif->alph = alph_dna();
+  a_motif->alph = DNA_ALPH;
   if (dist >= asize){
     a_motif->num_sites = n * asize;    
   } else {
@@ -57,7 +59,7 @@ int new_tomtom_motif(MOTIF_T* a_motif, char * id, double num_sites,
     double t_freq) {
   set_motif_id(id, strlen(id), a_motif);
   set_motif_strand('+', a_motif);
-  a_motif->alph = alph_dna();
+  a_motif->alph = DNA_ALPH;
   a_motif->length = 1;
   a_motif->num_sites = num_sites; 
   a_motif->evalue = evalue;
@@ -272,9 +274,12 @@ START_TEST(test_scores_distance_measures) {
 END_TEST
 
 static void setup (void) {
+  DNA_ALPH = alph_dna();
 }
 
 static void teardown (void) {
+  alph_release(DNA_ALPH);
+  DNA_ALPH = NULL;
 }
 
 Suite *make_tomtom_suite (void) {

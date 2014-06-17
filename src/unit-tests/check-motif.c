@@ -23,6 +23,8 @@
 #include "../motif.h"
 #include "../motif-spec.h"
 
+static ALPH_T* DNA_ALPH = NULL;
+
 /*****************************************************************************
  * Allocate a new motif with the given contents.
  *****************************************************************************/
@@ -98,7 +100,7 @@ START_TEST(test_motif_functions) {
   set_array_item(3, 0.25, background);
   
   // Define a new motif of width 3.
-  MOTIF_T* my_motif = new_motif(alph_dna(), pssm);
+  MOTIF_T* my_motif = new_motif(DNA_ALPH, pssm);
 
   // Test a variety of thresholds.
   test_get_info_content_position(TRUE, 10, background, my_motif, 0);
@@ -118,9 +120,12 @@ START_TEST(test_motif_functions) {
 END_TEST
 
 static void setup (void) {
+  DNA_ALPH = alph_dna();
 }
 
 static void teardown (void) {
+  alph_release(DNA_ALPH);
+  DNA_ALPH = NULL;
 }
 
 Suite *make_motif_suite (void) {

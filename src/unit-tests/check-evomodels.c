@@ -672,6 +672,8 @@ static void setup (void) {
 }
 
 static void teardown (void) {
+  alph_release(alph);
+  alph = NULL;
 }
 
 Suite *make_evomodel_suite (void) {
