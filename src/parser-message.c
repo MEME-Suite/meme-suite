@@ -18,7 +18,7 @@ static void parmsg_vset(PARMSG_T* dest, SEVERITY_EN severity, int64_t offset, in
   dest->column = column;
   // measure the message length
   va_copy(ap_copy, ap);
-  length = vsnprintf(temp, 1, message_format, ap);
+  length = vsnprintf(temp, 1, message_format, ap_copy);
   va_end(ap_copy);
   // write the message
   dest->message = mm_malloc(sizeof(char) * (length + 1));
