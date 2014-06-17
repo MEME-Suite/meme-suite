@@ -20,7 +20,7 @@
 
 //VERBOSE_T verbosity = NORMAL_VERBOSE;
 const double epsilon = 0.01;
-static const ALPH_T alph = DNA_ALPH;
+static ALPH_T *alph;
 char* program_name = NULL;
 
 void test_likelihoods(TREE_T* tree, ALIGNMENT_T* alignment,
@@ -77,7 +77,7 @@ void test_likelihoods(TREE_T* tree,
 
   child0 = get_nth_child(0, tree);
   child1 = get_nth_child(1, tree);
-  priors = allocate_array(alph_size(alph, ALL_SIZE));
+  priors = allocate_array(alph_size_full(alph));
   set_array_item(0, 0.25, priors);
   set_array_item(1, 0.25, priors);
   set_array_item(2, 0.25, priors);
@@ -248,6 +248,7 @@ START_TEST(test_site_likelihood) {
 END_TEST
 
 static void setup (void) {
+  alph = alph_dna();
 }
 
 static void teardown (void) {

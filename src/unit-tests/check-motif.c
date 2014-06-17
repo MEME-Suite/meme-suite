@@ -27,7 +27,7 @@
  * Allocate a new motif with the given contents.
  *****************************************************************************/
 MOTIF_T* new_motif
-  (ALPH_T alph, MATRIX_T* frequencies)
+  (ALPH_T *alph, MATRIX_T* frequencies)
 {
   MOTIF_T* a_motif;
   a_motif = mymalloc(sizeof(MOTIF_T));
@@ -98,7 +98,7 @@ START_TEST(test_motif_functions) {
   set_array_item(3, 0.25, background);
   
   // Define a new motif of width 3.
-  MOTIF_T* my_motif = new_motif(DNA_ALPH, pssm);
+  MOTIF_T* my_motif = new_motif(alph_dna(), pssm);
 
   // Test a variety of thresholds.
   test_get_info_content_position(TRUE, 10, background, my_motif, 0);

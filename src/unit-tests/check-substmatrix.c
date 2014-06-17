@@ -15,7 +15,7 @@
 #include "../tree.h"
 
 
-static const ALPH_T alph = DNA_ALPH;
+static ALPH_T *alph;
 
 /****************************************************************************
  * This function peforms basic testinng the build_substmatrix_table
@@ -76,6 +76,7 @@ START_TEST(test_build_substmatrix_table) {
 END_TEST
 
 static void setup (void) {
+  alph = alph_dna();
 }
 
 static void teardown (void) {

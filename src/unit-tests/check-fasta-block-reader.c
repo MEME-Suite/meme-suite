@@ -19,7 +19,7 @@ START_TEST(test_seq_reader) {
   int status = 0;
   BOOLEAN_T result = FALSE;
   BOOLEAN_T parse_genomic_coord = FALSE;
-  ALPH_T alph = DNA_ALPH;
+  ALPH_T *alph = alph_dna();
   DATA_BLOCK_READER_T *reader = new_seq_reader_from_fasta(parse_genomic_coord, alph, filename);
   DATA_BLOCK_T *data_block = new_sequence_block(5);
   char *seq_name = NULL;

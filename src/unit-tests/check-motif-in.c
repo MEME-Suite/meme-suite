@@ -34,7 +34,7 @@ START_TEST(test_read_protein_html_meme_file) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "1") != 0);
-  fail_if(get_motif_alph(motif) != PROTEIN_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_protein()));
   fail_if(get_motif_alph_size(motif) != 20);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 19);
@@ -45,7 +45,7 @@ START_TEST(test_read_protein_html_meme_file) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "2") != 0);
-  fail_if(get_motif_alph(motif) != PROTEIN_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_protein()));
   fail_if(get_motif_alph_size(motif) != 20);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 20);
@@ -56,7 +56,7 @@ START_TEST(test_read_protein_html_meme_file) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "3") != 0);
-  fail_if(get_motif_alph(motif) != PROTEIN_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_protein()));
   fail_if(get_motif_alph_size(motif) != 20);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 18);
@@ -103,7 +103,7 @@ START_TEST(test_read_dna_html_meme_file) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "1") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 24);
@@ -114,7 +114,7 @@ START_TEST(test_read_dna_html_meme_file) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "2") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 11);
@@ -125,7 +125,7 @@ START_TEST(test_read_dna_html_meme_file) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "3") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 8);
@@ -170,7 +170,7 @@ START_TEST(test_read_dna_html_meme_file_using_meme_bg) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "1") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 24);
@@ -181,7 +181,7 @@ START_TEST(test_read_dna_html_meme_file_using_meme_bg) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "2") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 11);
@@ -192,7 +192,7 @@ START_TEST(test_read_dna_html_meme_file_using_meme_bg) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "3") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 8);
@@ -234,7 +234,7 @@ START_TEST(test_read_dna_html_meme_file_using_external_bg) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "1") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 24);
@@ -245,7 +245,7 @@ START_TEST(test_read_dna_html_meme_file_using_external_bg) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "2") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 11);
@@ -256,7 +256,7 @@ START_TEST(test_read_dna_html_meme_file_using_external_bg) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "3") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 8);
@@ -297,7 +297,7 @@ START_TEST(test_read_text_meme_file) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "1") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 24);
@@ -308,7 +308,7 @@ START_TEST(test_read_text_meme_file) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "2") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 11);
@@ -319,7 +319,7 @@ START_TEST(test_read_text_meme_file) {
   motif = mread_next_motif(mread);
   fail_if(motif == NULL);
   fail_if(strcmp(get_motif_id(motif), "3") != 0);
-  fail_if(get_motif_alph(motif) != DNA_ALPH);
+  fail_if(!alph_equal(get_motif_alph(motif), alph_dna()));
   fail_if(get_motif_alph_size(motif) != 4);
   fail_if(get_motif_ambiguous_size(motif) != 0); 
   fail_if(get_motif_length(motif) != 8);

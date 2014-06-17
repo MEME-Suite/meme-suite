@@ -26,7 +26,7 @@ int unit_motif(double n, MOTIF_T* a_motif, int dist) {
   set_motif_id("test", 4, a_motif);
   set_motif_strand('+', a_motif);
   a_motif->length = 1;
-  a_motif->alph = DNA_ALPH;
+  a_motif->alph = alph_dna();
   if (dist >= asize){
     a_motif->num_sites = n * asize;    
   } else {
@@ -57,7 +57,7 @@ int new_tomtom_motif(MOTIF_T* a_motif, char * id, double num_sites,
     double t_freq) {
   set_motif_id(id, strlen(id), a_motif);
   set_motif_strand('+', a_motif);
-  a_motif->alph = DNA_ALPH;
+  a_motif->alph = alph_dna();
   a_motif->length = 1;
   a_motif->num_sites = num_sites; 
   a_motif->evalue = evalue;

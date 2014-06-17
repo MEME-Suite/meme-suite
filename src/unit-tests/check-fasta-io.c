@@ -23,7 +23,7 @@ START_TEST(test_read_one_fasta) {
   FILE *fasta_file = NULL;
   SEQ_T *seq = NULL;
   int max_seq = 2000;
-  ALPH_T alph = DNA_ALPH;
+  ALPH_T *alph = alph_dna();
 
   fasta_file = fopen(fasta_filename, "r");
   fail_if(fasta_file == NULL);

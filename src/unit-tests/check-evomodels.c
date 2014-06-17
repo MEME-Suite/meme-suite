@@ -14,7 +14,7 @@
 #include "../matrix.h"
 
 static const double epsilon = 0.000001;
-static const ALPH_T alph = DNA_ALPH;
+static ALPH_T* alph;
 
 /*******************************************************************
  * This function compares the transition probabilility matrix for two
@@ -668,6 +668,7 @@ START_TEST(test_hbhky_model) {
 END_TEST
 
 static void setup (void) {
+  alph = alph_dna();
 }
 
 static void teardown (void) {
