@@ -9,10 +9,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "utils.h"
-#include "array.h"
 #include "qvalue.h"
 #include "cisml.h"
 #include "scored-sites.h"
+#include "array.h"
 
 // Maximum field width for any string in a scored site.
 #define MAX_ENTRY 100
