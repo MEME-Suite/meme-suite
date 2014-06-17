@@ -10,32 +10,8 @@
 #ifndef MATRIX_H
 #define MATRIX_H
 
-#ifdef ARRAY_H
-#warning "array.h included before matrix.h"
-#warning "Matrix type may be ignored"
-#endif
-
-#ifdef IMATRIX
-#define IARRAY
-#else
-#ifdef SMATRIX
-#define SARRAY
-#else
-#ifdef LMATRIX
-#define LARRAY
-#else
-#define NOT_INT
-#endif
-#endif
-#endif
-
 #include "array.h"
 #include <stdio.h>
-
-/**************************************************************************
- * Uses floats by default.  Defining IMATRIX, SMATRIX, LMATRIX or
- * DMATRIX changes the type.
- **************************************************************************/
 
 #define MTYPE ATYPE
 #define MSCAN ASCAN

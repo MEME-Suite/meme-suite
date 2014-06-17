@@ -10,9 +10,6 @@
 #define QVALUE_H
 
 #include "utils.h"
-// note that matrix.h is not actually used but importing it stops
-// conflicts over the definition of ATYPE
-#include "matrix.h"
 #include "array.h"
 #include "string-list.h"
 

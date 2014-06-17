@@ -13,39 +13,13 @@
 #include "utils.h"
 
 /********************************************************************
- * By default use double arrays.  Defining IARRAY, SARRAY, or LARRAY
- * changes their type.
- *
- * Note that there would be no sense in defining a float array, since
- * all floats get converted to doubles when they are passed.
+ * Use double arrays.
  ********************************************************************/
-#ifdef IARRAY
-#define ATYPE int
-#define ATYPENAME "int"
-#define ASCAN "%d"
-#define APRINT "%*.*d "
-#define APRINT "%*.*d "
-#else
-#ifdef SARRAY
-#define ATYPE short
-#define ATYPENAME "short"
-#define ASCAN "%hd"
-#define APRINT "%*.*d "
-#else
-#ifdef LARRAY
-#define ATYPE long
-#define ATYPENAME "long"
-#define ASCAN "%ld"
-#define APRINT "%*.*d "
-#else
 #define NOT_INT
 #define ATYPE double
 #define ATYPENAME "double"
 #define ASCAN "%lf"
 #define APRINT "%*.*f "
-#endif
-#endif
-#endif
 
 /***********************************************************************
  * Define the array type.  Include internal structure of the type here
