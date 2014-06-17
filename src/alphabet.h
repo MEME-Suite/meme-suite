@@ -9,6 +9,9 @@
 #ifndef ALPHABET_H
 #define ALPHABET_H
 
+// Note that matrix.h is not actually used but it is imported here to
+// stop problems with the definition of ATYPE
+#include "matrix.h"
 #include "array.h"
 #include "utils.h"
 
