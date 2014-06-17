@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "alph-in.h"
 #include "array-list.h"
 #include "linked-list.h"
 #include "motif-in-meme-text.h"
@@ -18,6 +19,7 @@
 enum mtext_state {
   MTEXT_FIND_VERSION, // also look for <html> tag
   MTEXT_PRE_MOTIF,
+  MTEXT_IN_ALPHABET,
   MTEXT_IN_LETTER_FREQ,
   MTEXT_IN_BACKGROUND,
   MTEXT_IN_MOTIF,
@@ -69,10 +71,13 @@ struct mscope {
 
 struct patterns {
   regex_t html;
+  regex_t divider;
   regex_t version;
   regex_t release;
   regex_t datafile;
   regex_t alphabet;
+  regex_t alphabet_start;
+  regex_t alphabet_end;
   regex_t strands;
   regex_t pos_strand;
   regex_t neg_strand;
@@ -104,6 +109,7 @@ struct mtext {
   char *file_name;
   short format_match;
   MTEXT_STATE_EN state;
+  ALPH_READER_T *alph_rdr;
   LINKLST_T *errors;
   LINKLST_T *motif_queue;
   STR_T *line;
@@ -115,6 +121,7 @@ struct mtext {
 };
 
 static const char * HTML_RE = "<html>";
+static const char * DIVIDER_RE = "^\\*{80}$";
 static const char * VERSION_RE = "^[[:space:]]*MEME[[:space:]]+version"
     "[[:space:]]+([0-9]+)(\\.([0-9]+)(\\.([0-9]+))?)?([^0-9].*)?$";
 static const char * RELEASE_RE ="[[:space:]]+\\(Release[[:space:]]+date:"
@@ -123,6 +130,10 @@ static const char * DATAFILE_RE = "^[[:space:]]*DATAFILE[[:space:]]*="
     "[[:space:]]*([^[:space:]].*)$";
 static const char * ALPHABET_RE = "^[[:space:]]*ALPHABET[[:space:]]*="
     "[[:space:]]*([^[:space:]]*)[[:space:]]*$";
+// match: ALPHABET "name"
+static const char * ALPHABET_START_RE = "^[[:space:]]*ALPHABET([[:space:]]+"
+    "\"(([^\\\"]+|\\[\"\\/bfnrt]|\\u[0-9A-Fa-f]{4})*)\")?[[:space:]]*$";
+static const char * ALPHABET_END_RE = "^[[:space:]]*END[[:space:]]+ALPHABET[[:space:]]*$";
 static const char * STRANDS_RE = "^[[:space:]]*strands[[:space:]]*:"
     "([-+[:space:]]*)$";
 static const char * POS_STRAND_RE = "\\+";
@@ -172,10 +183,13 @@ static const char * C_SITES_END_RE = "^\\\\$";
  */
 static void compile_patterns(struct patterns *re) {
   regcomp_or_die("html", &(re->html), HTML_RE, REG_ICASE);
+  regcomp_or_die("divider", &(re->divider), DIVIDER_RE, REG_EXTENDED);
   regcomp_or_die("version", &(re->version), VERSION_RE, REG_EXTENDED | REG_ICASE);
   regcomp_or_die("release date", &(re->release), RELEASE_RE, REG_EXTENDED | REG_ICASE);
   regcomp_or_die("data file", &(re->datafile), DATAFILE_RE, REG_EXTENDED | REG_ICASE);
   regcomp_or_die("alphabet", &(re->alphabet), ALPHABET_RE, REG_EXTENDED | REG_ICASE);
+  regcomp_or_die("alphabet start", &(re->alphabet_start), ALPHABET_START_RE, REG_EXTENDED | REG_ICASE);
+  regcomp_or_die("alphabet end", &(re->alphabet_end), ALPHABET_END_RE, REG_EXTENDED | REG_ICASE);
   regcomp_or_die("strands", &(re->strands), STRANDS_RE, REG_EXTENDED | REG_ICASE);
   regcomp_or_die("positive strand", &(re->pos_strand), POS_STRAND_RE, 0);
   regcomp_or_die("negative strand", &(re->neg_strand), NEG_STRAND_RE, 0);
@@ -206,10 +220,13 @@ static void compile_patterns(struct patterns *re) {
  */
 static void free_patterns(struct patterns *re) {
   regfree(&(re->html));
+  regfree(&(re->divider));
   regfree(&(re->version));
   regfree(&(re->release));
   regfree(&(re->datafile));
   regfree(&(re->alphabet));
+  regfree(&(re->alphabet_start));
+  regfree(&(re->alphabet_end));
   regfree(&(re->strands));
   regfree(&(re->pos_strand));
   regfree(&(re->neg_strand));
@@ -271,7 +288,7 @@ static void enqueue_motif(MTEXT_T *parser) {
   struct minfo **lookup_ref, *item;
   if (parser->mscope.motif) {
     // set the alphabet
-    parser->mscope.motif->alph = parser->fscope.alphabet;
+    parser->mscope.motif->alph = alph_hold(parser->fscope.alphabet);
     // set the flags
     parser->mscope.motif->flags = (parser->fscope.strands == 2 ? MOTIF_BOTH_STRANDS : 0);
     // give the url a default value of empty string if it is not present
@@ -323,6 +340,7 @@ void mtext_destroy(void *data) {
   str_destroy(parser->line, FALSE);
   free_patterns(&(parser->re));
   free_fscope(&(parser->fscope));
+  if (parser->alph_rdr != NULL) alph_reader_destroy(parser->alph_rdr);
   memset(parser, 0, sizeof(MTEXT_T));
   free(parser);
 }
@@ -703,21 +721,40 @@ static BOOLEAN_T state_find_version(MTEXT_T *parser, const char *line) {
  * so the motif parsing code can read it in full.
  */
 static BOOLEAN_T state_pre_motif(MTEXT_T *parser, const char *line) {
-  regmatch_t matches[2];
+  regmatch_t matches[4];
   BOOLEAN_T pos, neg;
   const char *substr;
   char *temp;
   int len;
+  ALPH_T *temp_alph;
   if (regexec_or_die("data file", &(parser->re.datafile), line, 2, matches, 0)) {
     parser->fscope.datafile = regex_str(matches+1, line);
   } else if (regexec_or_die("alphabet", &(parser->re.alphabet), line, 2, matches, 0)) {
     substr = line+(matches[1].rm_so);
     len = matches[1].rm_eo - matches[1].rm_so;
-    if ((parser->fscope.alphabet = alph_type(substr, len)) == NULL) {
+    if ((temp_alph = alph_type(substr, len)) == NULL) {
       temp = regex_str(matches+1, line);
       error(parser, "Unrecognised alphabet %s\n", temp);
       free(temp);
+    } else {
+      if (parser->fscope.alphabet == NULL) {
+        parser->fscope.alphabet = temp_alph;
+      } else if (alph_equal(parser->fscope.alphabet, temp_alph)) {
+        // it's a bit weird but the same alphabet is used so ignore it.
+        alph_release(temp_alph);
+      } else {
+        // it's a different alphabet
+        error(parser, "Alphabet %s does not match previously declared %s\n",
+            alph_name(temp_alph), alph_name(parser->fscope.alphabet));
+      }
     }
+  } else if (regexec_or_die("alphabet start", &(parser->re.alphabet_start), line, 4, matches, 0)) {
+    parser->alph_rdr = alph_reader_create();
+    temp =  regex_str(matches+2, line);
+    alph_reader_header(parser->alph_rdr, 1, temp);
+    free(temp);
+    parser->state = MTEXT_IN_ALPHABET;
+    parser->counter = 0;
   } else if (regexec_or_die("strands", &(parser->re.strands), line, 2, matches, 0)) {
     substr = line+(matches[1].rm_so);
     pos = regexec_or_die("positive strand", &(parser->re.pos_strand), substr, 0, matches, 0);
@@ -748,6 +785,56 @@ static BOOLEAN_T state_pre_motif(MTEXT_T *parser, const char *line) {
     return FALSE;
   }
   return TRUE;
+}
+
+static BOOLEAN_T state_in_alphabet(MTEXT_T *parser, const char *line) {
+  regmatch_t matches[4];
+  bool done;
+  PARMSG_T *message;
+  ALPH_T *temp_alph;
+  done = false;
+  // look for the end of the alphabet, either "END ALPHABET" or a line of "*****"
+  // note that there may also be a line of "******" at the begining so we check
+  // that it is not the first line
+  if (regexec_or_die("alphabet end", &(parser->re.alphabet_end), line, 0, matches, 0)) {
+    // seen "END ALPHABET"
+    done = true;
+  } else if (regexec_or_die("divider", &(parser->re.divider), line, 4, matches, 0)) {
+    // seen line of "****"
+    if (parser->counter > 0) done = true;
+  } else {
+    // try to parse line as part of the alphabet
+    alph_reader_line(parser->alph_rdr, line);
+  }
+  if (done) alph_reader_done(parser->alph_rdr);
+  // report any errors that the alphabet reader finds
+  while (alph_reader_has_message(parser->alph_rdr)) {
+    message = alph_reader_next_message(parser->alph_rdr);
+    if (message->severity == SEVERITY_ERROR) {
+      error(parser, "The alphabet parser reported: %s.\n", message->message);
+    }
+    parmsg_destroy(message);
+  }
+  if (done) {
+    // when we finish then get the parsed alphabet and go back to pre motif parsing
+    temp_alph = alph_reader_alphabet(parser->alph_rdr);
+    if (parser->fscope.alphabet == NULL) {
+      parser->fscope.alphabet = temp_alph;
+    } else if (alph_equal(parser->fscope.alphabet, temp_alph)) {
+      // it shouldn't really be decared twice but as long as it's the same I'll allow it
+      alph_release(temp_alph);
+    } else {
+      // it's a different alphabet
+      error(parser, "Alphabet %s does not match previously declared %s\n",
+          alph_name(temp_alph), alph_name(parser->fscope.alphabet));
+    }
+    alph_reader_destroy(parser->alph_rdr);
+    parser->alph_rdr = NULL;
+    parser->state = MTEXT_PRE_MOTIF;
+  }
+  // this is used to see if a "***" divider isn't on the first line
+  parser->counter++;
+  return true;
 }
 
 static BOOLEAN_T state_in_freqs(MTEXT_T *parser, const char *line) {
@@ -1125,6 +1212,9 @@ static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEA
         break;
       case MTEXT_PRE_MOTIF:
         consumed = state_pre_motif(parser, line);
+        break;
+      case MTEXT_IN_ALPHABET:
+        consumed = state_in_alphabet(parser, line);
         break;
       case MTEXT_IN_LETTER_FREQ:
         consumed = state_in_freqs(parser, line);
