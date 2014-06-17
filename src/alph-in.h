@@ -46,6 +46,12 @@ void alph_reader_ambig(ALPH_READER_T *reader, char symbol, const char* name, int
 void alph_reader_done(ALPH_READER_T *reader);
 
 /*
+ * alph_reader_line
+ * Process a line of the file.
+ */
+void alph_reader_line(ALPH_READER_T *reader, const char *line);
+
+/*
  * alph_reader_update
  * Update the reader with a chunk of text.
  */

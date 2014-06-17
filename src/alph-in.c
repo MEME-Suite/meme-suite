@@ -628,71 +628,6 @@ static void check_complements(ALPH_READER_T *reader) {
 }
 
 /*
- * process_line
- * Process a line of the file.
- */
-static void process_line(ALPH_READER_T *reader, const int64_t line_num, const char *line) {
-  regmatch_t matches[13];
-  // check the line isn't just empty
-  if (is_line_empty(line)) return;
-  switch (reader->state) {
-    case STATE_HEADER:
-      if (regexec_or_die("header", &(reader->re.header), line, 5, matches, 0)) {
-        process_header(reader, line_num, regex_int(matches+1, line, 0), regex_str(matches+3, line));
-        reader->state = STATE_CORE;
-      } else {
-        add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
-              "no header line"));
-        reader->state = STATE_ERROR;
-      }
-      break;
-    case STATE_CORE:
-      if (regexec_or_die("core single", &(reader->re.core_single), line, 7, matches, 0)) {
-        process_core_single(reader, line_num,
-            regex_chr(matches+1, line),
-            regex_str(matches+3, line),
-            regex_int_with_base(matches+6, line, 16, -1));
-        break;
-      } else if (regexec_or_die("core pair", &(reader->re.core_pair), line, 13, matches, 0)) {
-        process_core_pair(reader, line_num,
-            regex_chr(matches+1, line),
-            regex_str(matches+3, line),
-            regex_int_with_base(matches+6, line, 16, -1),
-            regex_chr(matches+7, line),
-            regex_str(matches+10, line),
-            regex_int_with_base(matches+12, line, 16, -1));
-        break;
-      } else if (regexec_or_die("core oneway", &(reader->re.core_oneway), line, 8, matches, 0)) {
-        process_core_oneway(reader, line_num,
-            regex_chr(matches+1, line),
-            regex_str(matches+3, line),
-            regex_int_with_base(matches+6, line, 16, -1),
-            regex_chr(matches+7, line));
-        add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
-              "currently one-way complements are not supported"));
-        break;
-      }
-      // fall through
-    case STATE_AMBIG:
-      if (regexec_or_die("ambig", &(reader->re.ambig), line, 8, matches, 0)) {
-        if (reader->state == STATE_CORE) check_complements(reader);
-        process_ambig(reader, line_num,
-            regex_chr(matches+1, line),
-            regex_str(matches+3, line),
-            regex_int_with_base(matches+6, line, 16, -1),
-            regex_str(matches+7, line));
-        reader->state = STATE_AMBIG; // don't allow further core entries
-      } else {
-        add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
-              "line did not match any expected patterns"));
-      }
-      break;
-    case STATE_ERROR:
-      break;
-  }
-}
-
-/*
  * set_missing_colours
  * This assigns colours to the symbols that don't have them.
  */
@@ -894,6 +829,75 @@ void alph_reader_done(ALPH_READER_T *reader) {
 }
 
 /*
+ * alph_reader_line
+ * Process a line of the file.
+ */
+void alph_reader_line(ALPH_READER_T *reader, const char *line) {
+  regmatch_t matches[13];
+  // check the line isn't just empty
+  if (is_line_empty(line)) {
+    reader->line_num++;
+    return;
+  }
+  switch (reader->state) {
+    case STATE_HEADER:
+      if (regexec_or_die("header", &(reader->re.header), line, 5, matches, 0)) {
+        process_header(reader, reader->line_num, regex_int(matches+1, line, 0), regex_str(matches+3, line));
+        reader->state = STATE_CORE;
+      } else {
+        add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, reader->line_num, -1,
+              "no header line"));
+        reader->state = STATE_ERROR;
+      }
+      break;
+    case STATE_CORE:
+      if (regexec_or_die("core single", &(reader->re.core_single), line, 7, matches, 0)) {
+        process_core_single(reader, reader->line_num,
+            regex_chr(matches+1, line),
+            regex_str(matches+3, line),
+            regex_int_with_base(matches+6, line, 16, -1));
+        break;
+      } else if (regexec_or_die("core pair", &(reader->re.core_pair), line, 13, matches, 0)) {
+        process_core_pair(reader, reader->line_num,
+            regex_chr(matches+1, line),
+            regex_str(matches+3, line),
+            regex_int_with_base(matches+6, line, 16, -1),
+            regex_chr(matches+7, line),
+            regex_str(matches+10, line),
+            regex_int_with_base(matches+12, line, 16, -1));
+        break;
+      } else if (regexec_or_die("core oneway", &(reader->re.core_oneway), line, 8, matches, 0)) {
+        process_core_oneway(reader, reader->line_num,
+            regex_chr(matches+1, line),
+            regex_str(matches+3, line),
+            regex_int_with_base(matches+6, line, 16, -1),
+            regex_chr(matches+7, line));
+        add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, reader->line_num, -1,
+              "currently one-way complements are not supported"));
+        break;
+      }
+      // fall through
+    case STATE_AMBIG:
+      if (regexec_or_die("ambig", &(reader->re.ambig), line, 8, matches, 0)) {
+        if (reader->state == STATE_CORE) check_complements(reader);
+        process_ambig(reader, reader->line_num,
+            regex_chr(matches+1, line),
+            regex_str(matches+3, line),
+            regex_int_with_base(matches+6, line, 16, -1),
+            regex_str(matches+7, line));
+        reader->state = STATE_AMBIG; // don't allow further core entries
+      } else {
+        add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, reader->line_num, -1,
+              "line \"%s\" did not match any expected patterns", line));
+      }
+      break;
+    case STATE_ERROR:
+      break;
+  }
+  reader->line_num++;
+}
+
+/*
  * alph_reader_update
  * Update the reader with a chunk of text.
  * This will dispatch the text as lines caching any incomplete lines.
@@ -916,7 +920,6 @@ void alph_reader_update(ALPH_READER_T *reader, const char *chunk, size_t size, b
       // see what the current char is
       if (!is_nl) {
         // not a newline, so line is incremented by previous newline
-        reader->line_num++;
         reader->in_comment = false;
         reader->in_string = false; // strings are not multi-line
       } else {
@@ -924,7 +927,6 @@ void alph_reader_update(ALPH_READER_T *reader, const char *chunk, size_t size, b
         // the previous is identical char or it is not a newline beginning
         if (reader->last_value == value || !reader->last_is_nl_start) {
           // previous char was a differnt newline so increment line and reset
-          reader->line_num++;
           reader->in_comment = false;
           reader->in_string = false; // strings are not multi-line
           // so by deduction the current char is a newline beginning
@@ -962,7 +964,7 @@ void alph_reader_update(ALPH_READER_T *reader, const char *chunk, size_t size, b
     // now process the lines (with comments removed)
     if ((is_nl_start && !reader->in_comment) || is_comment_start) {
       str_append(reader->line, chunk+offset, (i - offset));
-      process_line(reader, reader->line_num, str_internal(reader->line));
+      alph_reader_line(reader, str_internal(reader->line));
       str_clear(reader->line);
     }
     // handle multiple lines in one chunk
@@ -974,7 +976,7 @@ void alph_reader_update(ALPH_READER_T *reader, const char *chunk, size_t size, b
   if (!reader->in_comment) {
     if (end) {
       str_append(reader->line, chunk+offset, (size - offset));
-      process_line(reader, reader->line_num, str_internal(reader->line));
+      alph_reader_line(reader, str_internal(reader->line));
       str_clear(reader->line);
     } else {
       str_append(reader->line, chunk+offset, (size - offset));
