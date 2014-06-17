@@ -182,11 +182,13 @@ void alph_destroy(ALPH_T *alphabet) {
   }
   for (i = 0; i <= alphabet->nfull; i++) {
     free(alphabet->names[i]);
+    free(alphabet->aliases[i]);
     free(alphabet->comprise[i]);
   }
   free(alphabet->alph_name);
   free(alphabet->symbols);
   free(alphabet->names);
+  free(alphabet->aliases);
   free(alphabet->colours);
   free(alphabet->ncomprise);
   free(alphabet->comprise);
