@@ -363,7 +363,7 @@ static void decode_name(ALPH_READER_T *reader, const int64_t line_num, char symb
   char hexnum[5];
   warn_disallowed = false;
   warn_length = false;
-  if (name[0] != '\0') {
+  if (*name != NULL && (*name)[0] != '\0') {
     // need to parse as UTF-8 with backslash escapes to get correct string
     // length and remove disallowed characters
     name_bytes = strlen(*name);
@@ -432,7 +432,7 @@ static void decode_name(ALPH_READER_T *reader, const int64_t line_num, char symb
     }
   }
   // when the name is not set use the symbol
-  if ((*name)[0] == '\0') {
+  if (*name == NULL || (*name)[0] == '\0') {
     *name = mm_realloc(*name, sizeof(char) * 2);
     (*name)[0] = symbol;
     (*name)[1] = '\0';
@@ -560,11 +560,11 @@ static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
   decode_name(reader, line_num, symbol, &name);
   // ensure comprise is sorted and there are no duplicates
   ncomprise = strlen(comprise);
-  // sort
-  qsort(comprise, ncomprise, sizeof(char), cmp_char);
-  // scan to remove duplicates
-  duplicate = false;
-  if (*comprise != '\0') {
+  if (ncomprise > 1) {
+    // sort
+    qsort(comprise, ncomprise, sizeof(char), cmp_char);
+    // scan to remove duplicates
+    duplicate = false;
     a = comprise;
     b = comprise+1;
     while (*b != '\0') {
@@ -579,10 +579,13 @@ static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
     }
     a++;
     *a = '\0';
-  }
-  if (duplicate) {
-    add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, line_num, -1,
-          "ambiguous symbol %c has a duplication in the comprising symbols", symbol));
+    if (duplicate) {
+      add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, line_num, -1,
+            "ambiguous symbol %c has a duplication in the comprising symbols", symbol));
+    }
+  } else if (ncomprise == 0) {
+    add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
+          "ambiguous symbol %c does not specify any comprising symbols", symbol));
   }
   // check that the referenced symbols exist in the core set
   sym_str[1] = '\0';
@@ -801,7 +804,7 @@ void alph_reader_header(ALPH_READER_T *reader, int version, const char *name) {
  */
 void alph_reader_core(ALPH_READER_T *reader, char symbol, const char* name, int colour, char complement) {
   if (reader->state != STATE_CORE) die("Alphabet core symbols must be specified before ambiguous symbols!");
-  process_core(reader, -1, symbol, strdup(name), colour, complement);
+  process_core(reader, -1, symbol, (name == NULL ? NULL : strdup(name)), colour, complement);
 }
 
 /*
@@ -811,7 +814,7 @@ void alph_reader_core(ALPH_READER_T *reader, char symbol, const char* name, int 
 void alph_reader_ambig(ALPH_READER_T *reader, char symbol, const char* name, int colour, const char *comprise) {
   if (reader->state != STATE_CORE && reader->state != STATE_AMBIG) die("Alphabet header must be specified first!");
   if (reader->state == STATE_CORE) check_complements(reader);
-  process_ambig(reader, -1, symbol, strdup(name), colour, strdup(comprise));
+  process_ambig(reader, -1, symbol, (name == NULL ? NULL : strdup(name)), colour, strdup(comprise));
   reader->state = STATE_AMBIG;
 }
 
