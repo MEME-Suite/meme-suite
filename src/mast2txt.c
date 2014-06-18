@@ -1239,12 +1239,12 @@ int compare_scores(const void *v1, const void *v2) {
   return 0;
 }
 
-int ld_str(char *value, void *data) {
+static int ld_str(char *value, void *data) {
   copy_string((char**)data, value);
   return 0;
 }
 
-int ld_char(char *value, void *data) {
+static int ld_char(char *value, void *data) {
   int i;
   char c;
   for (i = 0; value[i] != '\0'; ++i) {
@@ -1264,7 +1264,7 @@ int ld_char(char *value, void *data) {
   return 0;
 }
 
-int ld_int(char *value, void *data) {
+static int ld_int(char *value, void *data) {
   long parsed_value;
   char *end_ptr;
   errno = 0;
@@ -1278,7 +1278,7 @@ int ld_int(char *value, void *data) {
 
 
 
-int ld_llong(char *value, void *data) {
+static int ld_llong(char *value, void *data) {
   long long parsed_value;
   char *end_ptr;
   errno = 0;
@@ -1289,7 +1289,7 @@ int ld_llong(char *value, void *data) {
   return 0;
 }
 
-int ld_double(char *value, void *data) {
+static int ld_double(char *value, void *data) {
   double parsed_value;
   char *end_ptr;
   errno = 0;
@@ -1300,7 +1300,7 @@ int ld_double(char *value, void *data) {
   return 0;
 }
 
-int ld_multi(char *value, void *data) {
+static int ld_multi(char *value, void *data) {
   int found;
   MULTI_T *attr;
   attr = (MULTI_T*)data;
