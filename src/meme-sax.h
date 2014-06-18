@@ -8,6 +8,12 @@
 
 typedef struct meme_io_xml_callbacks MEME_IO_XML_CALLBACKS_T;
 
+typedef enum {
+  MEME_IO_XML_ALPH_DNA,
+  MEME_IO_XML_ALPH_PROTEIN,
+  MEME_IO_XML_ALPH_CUSTOM
+} MEME_IO_XML_ALPH_T;
+
 struct meme_io_xml_callbacks {
   void (*error)(void *, char *, va_list);
   void (*start_meme)(void *, int, int, int, char *); //major version, minor version, patch version, release date
@@ -16,15 +22,15 @@ struct meme_io_xml_callbacks {
   void (*start_training_set)(void *, char *, int); // datafile, length
   void (*end_training_set)(void *);
   //start training_set
-  void (*start_alphabet)(void *, int, int); // is nucleotide, length
+  void (*start_alphabet)(void *, MEME_IO_XML_ALPH_T, char *); // alphabet type, name
   void (*end_alphabet)(void *);
   //start alphabet
-  void (*handle_alphabet_letter)(void *, char *, char); // id, symbol
+  void (*handle_alphabet_letter)(void *, char *, char, char, char*, int); // id, symbol, complement, name, colour
   //end alphabet
   void (*start_ambigs)(void *);
   void (*end_ambigs)(void *);
   //start ambigs
-  void (*handle_ambigs_letter)(void *, char *, char); // id, symbol
+  void (*handle_ambigs_letter)(void *, char *, char, char*, char*, int); // id, symbol, equals, name, colour
   //end ambigs
   void (*handle_sequence)(void *, char *, char *, int, double); // id, name, length, weight
   void (*start_letter_frequencies)(void *);

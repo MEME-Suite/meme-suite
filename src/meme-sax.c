@@ -437,35 +437,48 @@ static void end_ele_scanned_sites_summary(PS_T *ps) {
  * MEME > training_set > alphabet
  ****************************************************************************/
 static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
-  int is_dna, length;
+  int length, type;
+  char *name;
 
   char* type_options[2] = {"amino-acid", "nucleotide"};
-  int type_values[2] = {FALSE, TRUE};
-  MULTI_T type_multi = {.count = 2, .options = type_options, .outputs = type_values, .target = &(is_dna)};
+  int type_values[2] = {MEME_IO_XML_ALPH_PROTEIN, MEME_IO_XML_ALPH_DNA};
+  MULTI_T type_multi = {.count = 2, .options = type_options, .outputs = type_values, .target = &(type)};
 
-  char* names[2] = {"id", "length"};
-  int (*parsers[2])(char*, void*) = {ld_multi, ld_int};
-  void *data[2] = {&type_multi, &length};
-  BOOLEAN_T required[2] = {TRUE, TRUE};
-  BOOLEAN_T done[2];
+  char* names[3] = {"id", "length", "name"};
+  int (*parsers[3])(char*, void*) = {ld_multi, ld_int, ld_str};
+  void *data[3] = {&type_multi, &length, &name};
+  BOOLEAN_T required[3] = {FALSE, FALSE, FALSE};
+  BOOLEAN_T done[3];
 
-  parse_attributes(meme_attr_parse_error, ps, "alphabet", attrs, 2, names, parsers, data, required, done);
-  ps->reported_alen = length;
+  // defaults
+  type = MEME_IO_XML_ALPH_CUSTOM;
+  name = NULL;
+  parse_attributes(meme_attr_parse_error, ps, "alphabet", attrs, 3, names, parsers, data, required, done);
+  ps->reported_alen = (done[1] ? length : -1);
 
   if (ps->state != PS_ERROR) {
-    if (is_dna) {
-      if (length != 4) 
-        error(ps, "DNA or RNA has an alphabet length of 4 but "
-            "the file reported a length of %d.\n", length);
-    } else {
-      if (length != 20)
-        error(ps, "Amino acid has an alphabet length of 20 but "
-            "the file reported a  length of %d.\n", length);
+    if (done[0] && done[1]) {
+      switch ((MEME_IO_XML_ALPH_T)type) {
+        case MEME_IO_XML_ALPH_DNA:
+          if (length != 4) 
+            error(ps, "DNA or RNA has an alphabet length of 4 but "
+                "the file reported a length of %d.\n", length);
+          break;
+        case MEME_IO_XML_ALPH_PROTEIN:
+          if (length != 20)
+            error(ps, "Amino acid has an alphabet length of 20 but "
+                "the file reported a  length of %d.\n", length);
+          break;
+        case MEME_IO_XML_ALPH_CUSTOM:
+          if (length < 2)
+            error(ps, "The alphabet length of %d does not make sense.\n", length);
+          break; 
+      }
     }
   }
 
   if (ps->callbacks->start_alphabet && ps->state != PS_ERROR) {
-    ps->callbacks->start_alphabet(ps->user_data, is_dna, length);
+    ps->callbacks->start_alphabet(ps->user_data, (MEME_IO_XML_ALPH_T)type, name);
   }
   meme_push_es(ps, PS_IN_ALPHABET_LETTER, ES_ONE_OR_MORE);
 }
@@ -474,7 +487,7 @@ static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
  * MEME > training_set > /alphabet
  ****************************************************************************/
 static void end_ele_alphabet(PS_T *ps) {
-  if (ps->reported_alen != ps->seen_alen) {
+  if (ps->reported_alen != -1 && ps->reported_alen != ps->seen_alen) {
     error(ps, "Alphabet did not contain the number of letters reported. "
         "Reported %d but saw %d.\n", ps->reported_alen, ps->seen_alen);
   }
@@ -1023,20 +1036,24 @@ static void end_ele_scanned_sites(PS_T *ps) {
  * MEME > training_set > alphabet > letter
  ****************************************************************************/
 static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
-  char *id, symbol;
+  char *id, *name, symbol, complement;
+  int colour;
 
-  char* names[2] = {"id", "symbol"};
-  int (*parsers[2])(char*, void*) = {ld_str, ld_char};
-  void *data[2] = {&id, &symbol};
-  BOOLEAN_T required[2] = {TRUE, TRUE};
-  BOOLEAN_T done[2];
+  char* names[5] = {"colour", "complement", "id", "name", "symbol"};
+  int (*parsers[5])(char*, void*) = {ld_hex, ld_char, ld_str, ld_str, ld_char};
+  void *data[5] = {&colour, &complement, &id, &name, &symbol};
+  BOOLEAN_T required[5] = {FALSE, FALSE, TRUE, FALSE, TRUE};
+  BOOLEAN_T done[5];
 
-  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 2, names, parsers, data, required, done);
+  name = NULL;
+  complement = '\0';
+  colour = -1;
+  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 5, names, parsers, data, required, done);
 
   ps->seen_alen++;
 
   if (ps->callbacks->handle_alphabet_letter && ps->state != PS_ERROR) {
-    ps->callbacks->handle_alphabet_letter(ps->user_data, id, symbol);
+    ps->callbacks->handle_alphabet_letter(ps->user_data, id, symbol, complement, name, colour);
   }
 }
 
@@ -1044,18 +1061,21 @@ static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
  * MEME > training_set > ambigs > letter
  ****************************************************************************/
 static void start_ele_ambigs_letter(PS_T *ps, const xmlChar **attrs) {
-  char *id, symbol;
+  char *id, *name, *equals, symbol;
+  int colour;
 
-  char* names[2] = {"id", "symbol"};
-  int (*parsers[2])(char*, void*) = {ld_str, ld_char};
-  void *data[2] = {&id, &symbol};
-  BOOLEAN_T required[2] = {TRUE, TRUE};
-  BOOLEAN_T done[2];
+  char* names[5] = {"colour", "equals", "id", "name", "symbol"};
+  int (*parsers[5])(char*, void*) = {ld_hex, ld_str, ld_str, ld_str, ld_char};
+  void *data[5] = {&colour, &equals, &id, &name, &symbol};
+  BOOLEAN_T required[5] = {FALSE, TRUE, TRUE, FALSE, TRUE};
+  BOOLEAN_T done[5];
 
-  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 2, names, parsers, data, required, done);
+  name = NULL;
+  colour = -1;
+  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 5, names, parsers, data, required, done);
 
   if (ps->callbacks->handle_ambigs_letter && ps->state != PS_ERROR) {
-    ps->callbacks->handle_ambigs_letter(ps->user_data, id, symbol);
+    ps->callbacks->handle_ambigs_letter(ps->user_data, id, symbol, equals, name, colour);
   }
 }
 
