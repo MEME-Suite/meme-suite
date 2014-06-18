@@ -64,6 +64,12 @@ int ld_str(char *value, void *data);
 int ld_char(char *value, void *data);
 
 /*****************************************************************************
+ * Use with parse attributes to load a hexadecimal integer attribute.
+ * Expects that the data attribute should be a pointer to an integer.
+ ****************************************************************************/
+int ld_hex(char *value, void *data);
+
+/*****************************************************************************
  * Use with parse attributes to load a integer attribute.
  * Expects that the data attribute should be a pointer to an integer.
  ****************************************************************************/
