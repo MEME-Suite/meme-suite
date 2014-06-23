@@ -86,7 +86,7 @@ struct alph_reader {
 // match a space (POSIX regular expressions require this monstrosity)
 #define S "[[:space:]]"
 // match a symbol (only alphabetic)
-#define SYM "[A-Za-z]"
+#define SYM "[A-Za-z1-9\\.\\*\\-]"
 // match a 6 digit hexadecimal number
 #define COLOUR "[0-9A-Fa-f]{6}"
 // match quoted text with backslash escapes (should match a JSON string)
@@ -989,6 +989,23 @@ void alph_reader_update(ALPH_READER_T *reader, const char *chunk, size_t size, b
 }
 
 /*
+ * add_encoding
+ * Adds a letter to an encoding array. If the alphabet is is specified in
+ * all upper case or all lower case then we accept the opposite case letters,
+ * this does not effect numbers or punctuation symbols.
+ */
+static inline void add_encoding(uint8_t* encode, bool both_case, char symbol, uint8_t index) {
+  encode[(uint8_t)symbol] = index;
+  if (both_case) {
+    if (symbol >= 'A' && symbol <= 'Z') { // convert to lower case
+      encode[(uint8_t)symbol + 32] = index;
+    } else if (symbol >= 'a' && symbol <= 'z') { // convert to upper case
+      encode[(uint8_t)symbol - 32] = index;
+    } // else not alphabetic and hence no other case option
+  }
+}
+
+/*
  * alph_reader_alphabet
  * Get the loaded alphabet.
  * This will return NULL if the parser is not done or there are errors.
@@ -1000,8 +1017,11 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   char symbol[2], alias;
   ARRAYLST_T *alias_list;
   int i, j;
+  bool both_case;
   // check that we have all the information to do this
   if (!reader->is_done || reader->had_error) return NULL;
+  // see if we should treat uppercase and lowercase the same
+  both_case = reader->seen_lower_case != reader->seen_upper_case;
   // allocate memory for a new alphabet
   alphabet = mm_malloc(sizeof(ALPH_T));
   memset(alphabet, 0, sizeof(ALPH_T));
@@ -1054,13 +1074,8 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
     assert(sym->colour >= 0);
     alphabet->colours[i] = sym->colour;
     // assign the mapping of symbol to index
-    alphabet->encode[(uint8_t)sym->symbol] = i;
-    alphabet->encode2core[(uint8_t)sym->symbol] = i;
-    if (reader->seen_lower_case != reader->seen_upper_case) {
-      // Only one case used in alphabet so upper and lower case are equal
-      alphabet->encode[(uint8_t)sym->symbol + (sym->symbol <= 'Z' ? 32 : -32)] = i;
-      alphabet->encode2core[(uint8_t)sym->symbol + (sym->symbol <= 'Z' ? 32 : -32)] = i;
-    }
+    add_encoding(alphabet->encode, both_case, sym->symbol, i);
+    add_encoding(alphabet->encode2core, both_case, sym->symbol, i);
     // core symbols comprise themselves only
     alphabet->ncomprise[i] = 1;
     alphabet->comprise[i] = mm_malloc(sizeof(uint8_t) * 2);
@@ -1077,13 +1092,8 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
       alias = ((ALPH_SYM_T*)arraylst_get(j, alias_list))->symbol;
       alphabet->aliases[i][j-1] = alias;
       // assign the mapping of symbol to index
-      alphabet->encode[(uint8_t)alias] = i;
-      alphabet->encode2core[(uint8_t)alias] = i;
-      if (reader->seen_lower_case != reader->seen_upper_case) {
-        // Only one case used in alphabet so upper and lower case are equal
-        alphabet->encode[(uint8_t)alias + (alias <= 'Z' ? 32 : -32)] = i;
-        alphabet->encode2core[(uint8_t)alias + (alias <= 'Z' ? 32 : -32)] = i;
-      }
+      add_encoding(alphabet->encode, both_case, alias, i);
+      add_encoding(alphabet->encode2core, both_case, alias, i);
     }
     alphabet->aliases[i][arraylst_size(alias_list) - 1] = '\0';
   }
@@ -1117,19 +1127,7 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
     }
     alphabet->comprise[i][j] = 0; // zero terminate comprising symbols
     // assign the mapping of symbol to index
-    alphabet->encode[(uint8_t)sym->symbol] = i;
-    // check if alias to core symbol
-    if (alphabet->ncomprise[i] == 1) {
-      alphabet->encode2core[(uint8_t)sym->symbol] = alphabet->comprise[i][0];
-    }
-    if (reader->seen_lower_case != reader->seen_upper_case) {
-      // Only one case used in alphabet so upper and lower case are equal
-      alphabet->encode[(uint8_t)sym->symbol + (sym->symbol <= 'Z' ? 32 : -32)] = i;
-      // check if alias to core symbol
-      if (alphabet->ncomprise[i] == 1) {
-        alphabet->encode2core[(uint8_t)sym->symbol + (sym->symbol <= 'Z' ? 32 : -32)] = alphabet->comprise[i][0];
-      }
-    }
+    add_encoding(alphabet->encode, both_case, sym->symbol, i);
     // set the wildcard
     if (alphabet->wildcard == 0 && alphabet->ncomprise[i] == alphabet->ncore) {
       alphabet->wildcard = i;
@@ -1141,13 +1139,7 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
       alias = ((ALPH_SYM_T*)arraylst_get(j, alias_list))->symbol;
       alphabet->aliases[i][j-1] = alias;
       // assign the mapping of symbol to index
-      alphabet->encode[(uint8_t)alias] = i;
-      alphabet->encode2core[(uint8_t)alias] = i;
-      if (reader->seen_lower_case != reader->seen_upper_case) {
-        // Only one case used in alphabet so upper and lower case are equal
-        alphabet->encode[(uint8_t)alias + (alias <= 'Z' ? 32 : -32)] = i;
-        alphabet->encode2core[(uint8_t)alias + (alias <= 'Z' ? 32 : -32)] = i;
-      }
+      add_encoding(alphabet->encode, both_case, alias, i);
     }
     alphabet->aliases[i][arraylst_size(alias_list) - 1] = '\0';
     i++;
