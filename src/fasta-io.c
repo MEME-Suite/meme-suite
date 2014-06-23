@@ -132,15 +132,13 @@ static BOOLEAN_T read_raw_sequence
     }
 
     // Skip non-alphabetic characters.
-    if (!isalpha(a_char)) {
+    if (!isalnum(a_char) && a_char != '-' && a_char != '*' && a_char != '.') {
       if ((a_char != ' ') && (a_char != '\t') && (a_char != '\n') && (a_char != '\r')) {
         fprintf(stderr, "Warning: Skipping character %c in sequence %s.\n",
                 a_char, name);
       }
     } else {
-      // Convert invalid characters to any_char.
-      a_char = toupper(a_char);
-      // skip check if invalid alph
+      // skip check if unknown alph
       if (alph != NULL && !alph_is_known(alph, a_char)) {
         fprintf(stderr, "Warning: Converting illegal character %c to %c ",
                 a_char, alph_wildcard(alph));
@@ -192,15 +190,13 @@ static BOOLEAN_T read_raw_sequence_from_reader(
   for (i = 0; i < seq_buffer_size; ++i) {
     a_char = seq_buffer[i];
     // Skip non-alphabetic characters.
-    if (!isalpha(a_char)) {
+    if (!isalnum(a_char) && a_char != '-' && a_char != '*' && a_char != '.') {
       if ((a_char != ' ') && (a_char != '\t') && (a_char != '\n') && (a_char != '\r')) {
         fprintf(stderr, "Warning: Skipping character %c in sequence %s.\n",
                 a_char, name);
       }
     } else {
-      // Convert invalid characters to any_char.
-      a_char = toupper(a_char);
-      // skip check if invalid alph
+      // skip check if unknown alph
       if (alph != NULL && !alph_is_known(alph, a_char)) {
         fprintf(stderr, "Warning: Converting illegal character %c to %c ",
                 a_char, alph_wildcard(alph));
