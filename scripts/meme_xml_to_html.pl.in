@@ -122,43 +122,141 @@ sub end_training_set {
 }
 # start_alphabet
 sub start_alphabet {
-  my ($info, $is_nucleotide, $length) = @_;
+  my ($info, $type, $name) = @_;
+  $info->{alph_type} = $type;
   $info->{background} = {};
-  # store the symbols and id translations...
+  # store the id translations...
   $info->{id_to_symbol} = {};
-  $info->{letters} = [];
-}
-# end_alphabet
-sub end_alphabet {
-  my ($info) = @_;
-  @{$info->{letters}} = sort @{$info->{letters}};
+  if ($type eq 'dna') {
+    # older MEME XML does not contain the required information so we set it manually
+    $info->{alph_name} = 'DNA';
+    $info->{symbols} = {
+      'A' => {symbol => 'A', complement => 'T', name => 'Adenine', colour => 0xCC0000, ambig => 0},
+      'C' => {symbol => 'C', complement => 'G', name => 'Cytosine', colour => 0x0000CC, ambig => 0},
+      'G' => {symbol => 'G', complement => 'C', name => 'Guanine', colour => 0xFFB300, ambig => 0},
+      'T' => {symbol => 'T', complement => 'A', name => 'Thymine', colour => 0x008000, ambig => 0},
+      'U' => {symbol => 'U', equals => 'T', name => 'Uracil', ambig => 1},
+      'W' => {symbol => 'W', equals => 'AT', name => 'Weak', ambig => 1},
+      'S' => {symbol => 'S', equals => 'CG', name => 'Strong', ambig => 1},
+      'M' => {symbol => 'M', equals => 'AC', name => 'Amino', ambig => 1},
+      'K' => {symbol => 'K', equals => 'GT', name => 'Keto', ambig => 1},
+      'R' => {symbol => 'R', equals => 'AG', name => 'Purine', ambig => 1},
+      'Y' => {symbol => 'Y', equals => 'CT', name => 'Pyrimidine', ambig => 1},
+      'B' => {symbol => 'B', equals => 'CGT', name => 'Not A', ambig => 1},
+      'D' => {symbol => 'D', equals => 'AGT', name => 'Not C', ambig => 1},
+      'H' => {symbol => 'H', equals => 'ACT', name => 'Not G', ambig => 1},
+      'V' => {symbol => 'V', equals => 'ACG', name => 'Not T', ambig => 1},
+      'N' => {symbol => 'N', equals => 'ACGT', name => 'Any base', ambig => 1},
+      'X' => {symbol => 'X', equals => 'ACGT', name => 'Any base', ambig => 1}
+    };
+    $info->{core_symbols} = ['A', 'C', 'G', 'T'];
+    $info->{ambig_symbols} = ['U', 'W', 'S', 'M', 'K', 'R', 'Y', 'B', 'D', 'H', 'V', 'N', 'X'];
+  } elsif ($type eq 'protein') {
+    # older MEME XML does not contain the required information so we set it manually
+    $info->{symbols} = {
+      'A' => {symbol => 'A', name => 'Alanine', colour => 0x0000CC, ambig => 0},
+      'R' => {symbol => 'R', name => 'Arginine', colour => 0xCC0000, ambig => 0},
+      'N' => {symbol => 'N', name => 'Asparagine', colour => 0x008000, ambig => 0},
+      'D' => {symbol => 'D', name => 'Aspartic acid', colour => 0xFF00FF, ambig => 0},
+      'C' => {symbol => 'C', name => 'Cysteine', colour => 0x0000CC, ambig => 0},
+      'E' => {symbol => 'E', name => 'Glutamic acid', colour => 0xFF00FF, ambig => 0},
+      'Q' => {symbol => 'Q', name => 'Glutamine', colour => 0x008000, ambig => 0},
+      'G' => {symbol => 'G', name => 'Glycine', colour => 0xFFB300, ambig => 0},
+      'H' => {symbol => 'H', name => 'Histidine', colour => 0xFFCCCC, ambig => 0},
+      'I' => {symbol => 'I', name => 'Isoleucine', colour => 0x0000CC, ambig => 0},
+      'L' => {symbol => 'L', name => 'Leucine', colour => 0x0000CC, ambig => 0},
+      'K' => {symbol => 'K', name => 'Lysine', colour => 0xCC0000, ambig => 0},
+      'M' => {symbol => 'M', name => 'Methionine', colour => 0x0000CC, ambig => 0},
+      'F' => {symbol => 'F', name => 'Phenylalanine', colour => 0x0000CC, ambig => 0},
+      'P' => {symbol => 'P', name => 'Proline', colour => 0xFFFF00, ambig => 0},
+      'S' => {symbol => 'S', name => 'Serine', colour => 0x008000, ambig => 0},
+      'T' => {symbol => 'T', name => 'Threonine', colour => 0x008000, ambig => 0},
+      'W' => {symbol => 'W', name => 'Tryptophan', colour => 0x0000CC, ambig => 0},
+      'Y' => {symbol => 'Y', name => 'Tyrosine', colour => 0x33E6CC, ambig => 0},
+      'V' => {symbol => 'V', name => 'Valine', colour => 0x0000CC, ambig => 0},
+      'B' => {symbol => 'B', equals => 'ND', name => 'Asparagine or Aspartic acid', ambig => 1},
+      'Z' => {symbol => 'Z', equals => 'QE', name => 'Glutamine or Glutamic acid', ambig => 1},
+      'J' => {symbol => 'J', equals => 'LI', name => 'Leucine or Isoleucine', ambig => 1},
+      'X' => {symbol => 'X', equals => 'ARNDCEQGHILKMFPSTWYV', name => 'Any amino acid', ambig => 1}
+    };
+    $info->{core_symbols} = ['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'Y'];
+    $info->{ambig_symbols} = ['B', 'Z', 'J', 'X'];
+  } else {
+    # MEME XML should define the alphabet so use the defined values
+    $info->{alph_name} = $name;
+    # these fields will be filled in
+    $info->{symbols} = {};
+    $info->{core_symbols} = [];
+    $info->{ambig_symbols} = [];
+  }
 }
 # handle_alphabet_letter
 sub handle_alphabet_letter {
-  my ($info, $id, $symbol) = @_;
-  $info->{id_to_symbol}->{$id} = {id => $id, symbol => $symbol, ambig => 0};
-  push(@{$info->{letters}}, $symbol);
+  my ($info, $id, $symbol, $complement, $name, $colour) = @_;
+  my $sym;
+  if ($info->{alph_type} eq 'custom') {
+    $sym = {symbol => $symbol, ambig => 0};
+    $sym->{complement} = $complement if (defined($complement));
+    $sym->{name} = $name if (defined($name));
+    $sym->{colour} = $colour if (defined($colour));
+    $info->{symbols}->{$symbol} = $sym;
+    push(@{$info->{core_symbols}}, $symbol);
+  } else {
+    $sym = $info->{symbols}->{$symbol};
+    die("Unknown symbol $symbol for built in alphabet.\n") unless (defined($sym));
+    die("Ambiguous symbol $symbol specified in core section for built in alphabet.\n") if ($sym->{ambig});
+  }
+  $info->{id_to_symbol}->{$id} = $sym;
 }
-# start_ambigs
-sub start_ambigs {
-  my ($info) = @_;
+# handle_ambigs_letter
+sub handle_ambigs_letter {
+  my ($info, $id, $symbol, $equals, $name, $colour) = @_;
+  my $sym;
+  if ($info->{alph_type} eq 'custom') {
+    $sym = {symbol => $symbol, equals => $equals, ambig => 1};
+    $sym->{name} = $name if (defined($name));
+    $sym->{colour} = $colour if (defined($colour));
+    $info->{symbols}->{$symbol} = $sym;
+    push(@{$info->{ambig_symbols}}, $symbol);
+  } else {
+    $sym = $info->{symbols}->{$symbol};
+    # ignore things that we don't have in the built-in like '*'
+    # maybe when we add support for '*' we can be more rigorous here
+    return unless defined $sym;
+  }
+  $info->{id_to_symbol}->{$id} = $sym;
 }
 # end_ambigs
 sub end_ambigs {
   my ($info) = @_;
-  my $wr = $info->{wr};
+  my %aliases = ();
+  # iterate over the sorted core symbols
+  @{$info->{core_symbols}} = sort @{$info->{core_symbols}};
+  for my $symbol (@{$info->{core_symbols}}) {
+    $aliases{$symbol} = [$symbol];
+    $info->{symbols}->{$symbol}->{aliases} = $aliases{$symbol};
+  }
+  # iterate over the sorted ambiguous symbols
+  @{$info->{ambig_symbols}} = sort @{$info->{ambig_symbols}};
+  for my $symbol (@{$info->{ambig_symbols}}) {
+    my $sym = $info->{symbols}->{$symbol};
+    my $equals = $sym->{equals};
+    my $alias_list;
+    if (defined($aliases{$equals})) {
+      $alias_list = $aliases{$equals};
+      push(@{$alias_list}, $symbol);
+    } else {
+      $alias_list = [$symbol];
+      $aliases{$equals} = $alias_list;
+    }
+    $sym->{aliases} = $alias_list;
+  }
   # prepare for reading sequences
   $info->{counter} = 0;
-}
-# handle_ambigs_letter
-sub handle_ambigs_letter {
-  my ($info, $id, $symbol) = @_;
-  $info->{id_to_symbol}->{$id} = {id => $id, symbol => $symbol, ambig => 1};
 }
 # handle_sequence
 sub handle_sequence {
   my ($info, $id, $name, $length, $weight) = @_;
-  my $wr = $info->{wr};
   # double check that the id follows the expected pattern of
   # sequence_x where x is from 0 to the number of sequences -1
   # and where x increments with each sequence
@@ -209,6 +307,7 @@ sub end_model {
   $wr->start_object_value();
   my %dtype = ('zoops' => 'zoops', 'oops' => 'oops', 'anr' => 'anr', 'tcm' => 'anr');
   $wr->str_prop("distribution", $dtype{$info->{model}->{type}});
+  $wr->str_prop("strands", $info->{model}->{strands});
   $wr->property("stop_conditions");
   $wr->start_object_value();
   $wr->num_prop("count", $info->{model}->{nmotifs});
@@ -220,21 +319,47 @@ sub end_model {
   $wr->end_object_value();
   $wr->property("alphabet");
   $wr->start_object_value();
-  $wr->str_prop("symbols", join('', @{$info->{letters}}));
-  $wr->str_prop("strands", $info->{model}->{strands});
-  $wr->property("freqs");
+  $wr->str_prop("name", $info->{alph_name});
+  $wr->num_prop("ncore", scalar(@{$info->{core_symbols}}));
+  $wr->property("symbols");
   $wr->start_array_value();
-  foreach my $sym (@{$info->{letters}}) {
-    $wr->num_value($info->{background}->{$sym});
+  foreach my $symbol (@{$info->{core_symbols}}) {
+    my $sym = $info->{symbols}->{$symbol};
+    $wr->start_object_value();
+    $wr->str_prop("symbol", $sym->{symbol});
+    $wr->str_prop("name", $sym->{name}) if (defined($sym->{name}));
+    $wr->str_prop("colour", sprintf("%06x", $sym->{colour})) if (defined($sym->{colour}));
+    $wr->str_prop("complement", $sym->{complement}) if (defined($sym->{complement}));
+    my @aliases = @{$sym->{aliases}}; shift @aliases;
+    $wr->str_prop("aliases", join('',@aliases)) if (@aliases);
+    $wr->end_object_value();
+  }
+  foreach my $symbol (@{$info->{ambig_symbols}}) {
+    my $sym = $info->{symbols}->{$symbol};
+    next unless ($sym->{aliases}->[0] eq $sym->{symbol});
+    $wr->start_object_value();
+    $wr->str_prop("symbol", $sym->{symbol});
+    $wr->str_prop("name", $sym->{name}) if (defined($sym->{name}));
+    $wr->str_prop("colour", sprintf("%06X", $sym->{colour})) if (defined($sym->{colour}));
+    $wr->str_prop("equals", $sym->{equals});
+    my @aliases = @{$sym->{aliases}}; shift @aliases;
+    $wr->str_prop("aliases", join('', @aliases)) if (@aliases);
+    $wr->end_object_value();
   }
   $wr->end_array_value();
   $wr->end_object_value();
+  $wr->property("background");
+  $wr->start_array_value();
+  foreach my $sym (@{$info->{core_symbols}}) {
+    $wr->num_value($info->{background}->{$sym});
+  }
+  $wr->end_array_value();
   $wr->property("sequence_db");
   $wr->start_object_value();
   $wr->str_prop("source", $info->{sequence_db}->{source});
   $wr->property("freqs");
   $wr->start_array_value();
-  foreach my $sym (@{$info->{letters}}) {
+  foreach my $sym (@{$info->{core_symbols}}) {
     $wr->num_value($info->{sequence_db}->{freqs}->{$sym});
   }
   $wr->end_array_value();
@@ -504,8 +629,8 @@ sub end_alphabet_array {
   my ($info) = @_;
   my $wr = $info->{wr};
   $wr->start_array_value();
-  for (my $i = 0; $i < scalar(@{$info->{letters}}); $i++) {
-    $wr->num_value($info->{alph_array}->{$info->{letters}->[$i]});
+  for (my $i = 0; $i < scalar(@{$info->{core_symbols}}); $i++) {
+    $wr->num_value($info->{alph_array}->{$info->{core_symbols}->[$i]});
   }
   $wr->end_array_value();
 }
@@ -645,9 +770,7 @@ sub transform_data {
     start_training_set => \&start_training_set,
     end_training_set => \&end_training_set,
     start_alphabet => \&start_alphabet,
-    end_alphabet => \&end_alphabet,
     handle_alphabet_letter => \&handle_alphabet_letter,
-    start_ambigs => \&start_ambigs,
     end_ambigs => \&end_ambigs,
     handle_ambigs_letter => \&handle_ambigs_letter,
     handle_sequence => \&handle_sequence,

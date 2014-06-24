@@ -1,4 +1,13 @@
       var expansion_lookup = [];
+      var alphabet = null;
+
+      function dreme_alphabet() {
+        if (alphabet == null) {
+          // TODO FIXME need to get alphabet from the data so custom alphabets can be supported
+          alphabet = DNA_ALPHABET;
+        }
+        return alphabet;
+      }
 
       /*
        * show_hidden
@@ -228,10 +237,8 @@
           // get some motif details
           var pspm_text = document.getElementById("pspm"+ pos).value;
           var pspm = new Pspm(pspm_text);
-          var alpha = new Alphabet(document.getElementById("alphabet").value, 
-              document.getElementById("bgfreq").value);
           document.getElementById('download_pspm').value = pspm.as_pspm();
-          document.getElementById('download_pssm').value = pspm.as_pssm(alpha);
+          document.getElementById('download_pssm').value = pspm.as_pssm(dreme_alphabet());
           // set the width and height defaults
           document.getElementById('logo_width').value = pspm.get_motif_length();
           document.getElementById('logo_height').value = 7.5;
@@ -331,9 +338,8 @@
 
       function FixLogoTask_run() {
         var pspm_text = document.getElementById("pspm" + this.num).value;
-        var alpha = new Alphabet("ACGT");
         var pspm = new Pspm(pspm_text);
-        if (this.rc) pspm = pspm.reverse_complement(alpha);
+        if (this.rc) pspm = pspm.reverse_complement(dreme_alphabet());
         var imgid = "small_" + (this.rc ? "rc_" : "") + "logo_" + this.num;
 
         var image = document.getElementById(imgid);
@@ -342,7 +348,7 @@
             image.title, image.style.display);
         if (canvas == null) return;
 
-        var logo = logo_1(alpha, "DREME", pspm);
+        var logo = logo_1(dreme_alphabet(), "DREME", pspm);
         draw_logo_on_canvas(logo, canvas);
         image.parentNode.replaceChild(canvas, image);
       }
@@ -350,9 +356,8 @@
       function fix_popup_logo(image, canvasid, rc) {
         var motif_num = parseInt(document.getElementById('submit_motif').value, 10);
         var pspm_text = document.getElementById("pspm" + motif_num).value;
-        var alpha = new Alphabet("ACGT");
         var pspm = new Pspm(pspm_text);
-        if (rc) pspm = pspm.reverse_complement(alpha);
+        if (rc) pspm = pspm.reverse_complement(dreme_alphabet());
         image.style.display = "none";
         //check for canvas support before attempting anything
         var canvas = document.getElementById(canvasid);
@@ -361,23 +366,22 @@
         canvas.height = 90;
         canvas.width = 170;
         canvas.style.display = "inline";
-        var logo = logo_1(alpha, "DREME", pspm);
+        var logo = logo_1(dreme_alphabet(), "DREME", pspm);
         draw_logo_on_canvas(logo, canvas, false);
       }
 
       function fix_expanded_logo(image, rc) {
         var motif_num = expanded_num(image);
         var pspm_text = document.getElementById("pspm" + motif_num).value;
-        var alpha = new Alphabet("ACGT");
         var pspm = new Pspm(pspm_text);
-        if (rc) pspm = pspm.reverse_complement(alpha);
+        if (rc) pspm = pspm.reverse_complement(dreme_alphabet());
         //check for canvas support before attempting anything
         var canvas = document.createElement('canvas');
         if (!canvas.getContext) return;
         if (!supports_text(canvas.getContext('2d'))) return;
         canvas.height = 150;
         canvas.width = 0;
-        draw_logo_on_canvas(logo_1(alpha, "DREME", pspm), canvas, false);
+        draw_logo_on_canvas(logo_1(dreme_alphabet(), "DREME", pspm), canvas, false);
         image.parentNode.replaceChild(canvas, image);
       }
 

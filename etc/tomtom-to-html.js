@@ -12,7 +12,7 @@ function LoadQueryTask(target_id, query_name) {
 function LoadQueryTask_run() {
   "use strict";
   var alpha, query_pspm;
-  alpha = new Alphabet("ACGT");
+  alpha = DNA_ALPHABET; //TODO FIXME alphabet should be stored in passed data
   query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
   replace_logo(logo_1(alpha, "Tomtom", query_pspm), this.target_id, 0.5, "Preview of " + this.query_name, "block");
 }
@@ -33,7 +33,7 @@ function FixLogoTask_run() {
   image = document.getElementById(this.image_id);
   canvas = create_canvas(image.width, image.height, image.id, image.title, image.style.display);
   if (canvas == null) return;
-  alpha = new Alphabet("ACGT");
+  alpha = DNA_ALPHABET; //TODO FIXME alphabet should be stored in passed data
   query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
   target_pspm = new Pspm(document.getElementById('t_' + this.target_db_id + '_' + this.target_name).value, this.target_name);
   if (this.target_rc) target_pspm.reverse_complement(alpha);

@@ -7,7 +7,7 @@ var s_swatches = [];
 var s_logos = []
 var s_count = 0;
 var swap = null;
-var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
+var alphabet = DNA_ALPHABET; //TODO FIXME the alphabet needs to be put into the data so custom alphabets can be supported.
 var logo_timer = null; // timer to draw motif when the mouse pauses on a row
 var logo_motif = null; // motif to draw when timer expires
 var logo_row = null; // the row (or tbody) that the mouse is over
@@ -484,13 +484,13 @@ function popup_logo() {
   var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
       motif['motif_nsites'], motif['motif_evalue']);
   var canvas = $("logo_popup_canvas");
-  var logo = logo_1(dna_alphabet, "", pspm);
+  var logo = logo_1(alphabet, "", pspm);
   draw_logo_on_canvas(logo, canvas, false, 0.5);
   if (!data["options"]["norc"]) {
     // draw RC motif
     var canvas_rc = $("logo_popup_canvas_rc");
-    var pspm_rc = pspm.copy().reverse_complement(dna_alphabet);
-    var logo_rc = logo_1(dna_alphabet, "", pspm_rc);
+    var pspm_rc = pspm.copy().reverse_complement(alphabet);
+    var logo_rc = logo_1(alphabet, "", pspm_rc);
     draw_logo_on_canvas(logo_rc, canvas_rc, false, 0.5);
   }
 
@@ -1660,7 +1660,7 @@ function make_PM_table() {
       s_logos[colouri-1] = document.createElement("canvas");
       var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
           motif['motif_nsites'], motif['motif_evalue']);
-      var logo = logo_1(dna_alphabet, "", pspm);
+      var logo = logo_1(alphabet, "", pspm);
       draw_logo_on_canvas(logo, s_logos[colouri-1], false, 0.3);
     }
     add_cell(row, s_logos[colouri-1]);

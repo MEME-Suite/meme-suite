@@ -1,257 +1,175 @@
-var _alph_red = "rgb(204,0,0)";
-var _alph_blue = "rgb(0,0,204)";
-var _alph_orange = "rgb(255,179,0)";
-var _alph_green = "rgb(0,128,0)";
-var _alph_yellow = "rgb(255,255,0)";
-var _alph_purple = "rgb(204,0,204)";
-var _alph_magenta = "rgb(255,0,255)";
-var _alph_pink = "rgb(255,204,204)";
-var _alph_turquoise = "rgb(51,230,204)";
-var DNA_colours = [_alph_red, _alph_blue, _alph_orange, _alph_green];
-var AA_colours = [_alph_blue, _alph_blue, _alph_magenta, _alph_magenta, 
-    _alph_blue, _alph_orange, _alph_pink, _alph_blue, _alph_red, _alph_blue, 
-    _alph_blue, _alph_green, _alph_yellow, _alph_green, _alph_red, _alph_green,
-    _alph_green, _alph_blue, _alph_blue, _alph_turquoise];
 //======================================================================
 // start Alphabet object
 //======================================================================
-var Alphabet = function (alphabet, freqs, colours) {
+var Alphabet = function(alphabet, background) {
   "use strict";
-  function has_letters(letters, lookup) {
-    "use strict";
-    var i;
-    for (i = 0; i < letters.length; i++) {
-      if (!lookup[letters.charAt(i)]) return false;
-    }
-    return true;
+  var i, j, aliases;
+  if (typeof background === "undefined") {
+    background = [];
+    for (i = 0; i < alphabet.ncore; i++) background[i] = 1.0 / alphabet.ncore;
+  } else if (alphabet.ncore != background.length) {
+    throw new Error("The background length does not match the alphabet length.");
   }
-  function map_colours(letters, colours, lookup) {
-    "use strict";
-    var i, map;
-    map = [];
-    for (i = 0; i < letters.length; i++) {
-      map.push(colours[lookup[letters.charAt(i)]-1]);
+  this.name = alphabet.name;
+  this.ncore = alphabet.ncore;
+  this.symbols = alphabet.symbols;
+  this.background = background;
+  this.encode = {};
+  this.encode2core = {};
+  // map core symbols to index
+  for (i = 0; i < this.ncore; i++) {
+    this.encode2core[this.symbols[i].symbol] = i;
+    aliases = this.symbols[i].aliases;
+    if (typeof aliases === "string") {
+      for (j = 0; j < aliases.length; j++) {
+        this.encode2core[aliases.charAt(j)] = i;
+      }
     }
-    return map;
   }
-  var is_alphabet, parts, ll, i, letter; 
-  var is_letter, is_prob, freq, freq_lookup;
-  var len, order, order_len, prob_sum, delta;
-  var hue, sat, light, step;
-  // variable prototype
-  this.alphabet = [];
-  this.freqs = [];
-  this.colours = [];
-  this.alphabet_to_index = {};
-  this.ic = 1;
-  this.is_dna_alph = false;
-  this.is_rna_alph = false;
-  this.is_aa_alph = false;
-  //construct
-  delta = 0.1;
-  // parse the alphabet string
-  if (typeof alphabet === "string") {
-    // check for acceptable letters
-    is_alphabet = /^[a-zA-Z]+$/;
-    if (!is_alphabet.test(alphabet)) {
-      throw new Error("Unacceptable letters in alphabet.");
-    }
-    // check for repeated letters
-    parts = alphabet.split("");
-    ll = {};
-    for (i = 0; i < parts.length; i++) {
-      letter = parts[i].toUpperCase();
-      if (ll[letter]) {
-        throw new Error("Repeated letter in alphabet.");
-      }
-      ll[letter] = i+1;
-    }
-    // alphabet is ok
-    this.alphabet = parts;
-    // calculate information content per letter
-    this.ic = Math.log(this.alphabet.length) / Math.LN2;
-    // try to determine if DNA, RNA, AA or other
-    if (this.alphabet.length == 4) {
-      this.is_dna_alph = has_letters("ACGT", ll);
-      this.is_rna_alph = has_letters("ACGU", ll);
-    } else if (this.alphabet.length == 20) {
-      this.is_aa_alph = has_letters("ACDEFGHIKLMNPQRSTVWY",ll);
-    }
-    for (i = 0; i < this.alphabet.length; i++) {
-      this.alphabet_to_index[this.alphabet[i].toUpperCase()] = i;
-    }
-  } else {
-    throw new Error("Expected Alphabet to be a string");
-  }
-  // parse the frequencies, may be string or array
-  if (typeof freqs === "string") {
-    is_letter = /^[a-zA-Z]$/;
-    is_prob = /^((1(\.0+)?)|(0(\.\d+)?))$/;
-    parts = trim(freqs).split(/\s+/);
-    freq_lookup = {};
-    if (parts.length % 2 !== 0) {
-      throw new Error("Expected pairs in Alphabet freqs string");
-    }
-    if (parts.length / 2 !== this.alphabet.length) {
-      throw new Error("Expected a pair for each letter in Alphabet freqs string");
-    }
-    prob_sum = 0;
-    for (i = 0; i < parts.length; i += 2) {
-      letter = parts[i].toUpperCase();
-      freq = parts[i+1];
-      if (!is_letter.test(letter)) {
-        throw new Error("Expected a letter at position " + i + 
-            " in Alphabet freqs string");
-      } 
-      if (!is_prob.test(freq)) {
-        throw new Error("Expected a probability at position " + (i + 1) +
-            " in Alphabet freqs string");
-      }
-      freq = parseFloat(freq);
-      freq_lookup[letter] = freq;
-      prob_sum += freq;
-    }
-    for (i = 0; i < this.alphabet.length; i++) {
-      letter = this.alphabet[i];
-      freq = freq_lookup[letter];
-      if (typeof freq === "undefined") {
-        throw new Error("No frequency given for letter " + letter);
-      }
-      this.freqs.push(freq);
-    }
-    if (Math.abs(prob_sum - 1.0) > delta) {
-      throw new Error("Sum of probabilities for order-" + order + 
-          " background did not equal 1.");
-    }
-  } else if (typeof freqs === "object" && freqs instanceof Array) {
-    // allow higher order backgrounds then we use (we use order-0)
-    prob_sum = 0;
-    order = 0;
-    len = this.alphabet.length;
-    order_len = this.alphabet.length;
-    for (i = 0; i < freqs.length; i++) {
-      if (i == len) {
-        if (Math.abs(prob_sum - 1.0) > delta) {
-          throw new Error("Sum of probabilities for order-" + order + " background did not equal 1.");
-        }
-        prob_sum = 0;
-        order_len *= this.alphabet.length;
-        order++;
-        len += order_len;
-      }
-      prob_sum += freqs[i];
-      if (order == 0) {
-        this.freqs.push(freqs[i]);
-      }
-    }
-    if (i !== len) {
-      throw new Error("Length of background frequencies did not match " +
-          "a complete order-" + order + " background");
-    }
-    if (Math.abs(prob_sum - 1.0) > delta) {
-      throw new Error("Sum of probabilities for order-" + order + 
-          " background did not equal 1.");
-    }
-  } else if (typeof freqs === "undefined") {
-    freq = 1.0 / this.alphabet.length;
-    for (i = 0; i < this.alphabet.length; i++) {
-      this.freqs.push(freq);
-    }
-  } else {
-    throw new Error("Expected freqs to be a string or an array");
-  }
-  if (typeof colours === "object" && colours instanceof Array) {
-    if (colours.length != this.alphabet.length) {
-      throw new Error("Length of colours array does not match letters in alphabet");
-    }
-    for (i = 0; i < colours.length; i++) {
-      this.colours.push(colours[i]);
-    }
-  } else if (typeof colours === "undefined") {
-    if (this.is_dna_alph) {
-      this.colours = map_colours("ACGT", DNA_colours, ll);
-    } else if (this.is_rna_alph) {
-      this.colours = map_colours("ACGU", DNA_colours, ll);
-    } else if (this.is_aa_alph) {
-      this.colours = map_colours("ACDEFGHIKLMNPQRSTVWY", AA_colours, ll);
-    } else {
-      // use hsl colours
-      hue = 0; //red
-      sat = 100;
-      light = 40;
-      step = 360.0 / this.alphabet.length;
-      for (i = 0; i < this.alphabet.length; i++) {
-        this.colours.push("hsl(" + ((hue + step * i) % 360) + ", " + sat + "%, " + light + "%)");
+  // map all symbols to index
+  for (i = 0; i < this.symbols.length; i++) {
+    this.encode[this.symbols[i].symbol] = i;
+    aliases = this.symbols[i].aliases;
+    if (typeof aliases === "string") {
+      for (j = 0; j < aliases.length; j++) {
+        this.encode[aliases.charAt(j)] = i;
       }
     }
   }
 };
-
 Alphabet.prototype.get_ic = function() {
-  "use strict";
-  return this.ic;
+  return Math.log(this.ncore) / Math.LN2;
 };
-
 Alphabet.prototype.get_size = function() {
-  "use strict";
-  return this.alphabet.length;
+  return this.ncore;
 };
-
 Alphabet.prototype.get_letter = function(alph_index) {
   "use strict";
-  if (alph_index < 0 || alph_index >= this.alphabet.length) {
+  if (alph_index < 0 || alph_index >= this.symbols.length) {
     throw new Error("BAD_ALPHABET_INDEX");
   }
-  return this.alphabet[alph_index];
+  return this.symbols[alph_index].symbol;
 };
-
-Alphabet.prototype.get_letters = function() {
-  "use strict";
-  return this.alphabet.join("");
-};
-
-Alphabet.prototype.get_bg_freq = function(alph_index) {
-  "use strict";
-  if (alph_index < 0 || alph_index >= this.alphabet.length) {
-    throw new Error("BAD_ALPHABET_INDEX");
-  }
-  return this.freqs[alph_index];
-};
-
-Alphabet.prototype.get_colour = function(alph_index) {
-  "use strict";
-  if (alph_index == -1) {
-    return "black";
-  }
-  if (alph_index < 0 || alph_index >= this.alphabet.length) {
-    throw new Error("BAD_ALPHABET_INDEX");
-  }
-  return this.colours[alph_index];
-};
-
-Alphabet.prototype.get_index = function(letter) {
-  "use strict";
-  var i;
-  i = this.alphabet_to_index[letter.toUpperCase()];
-  if (typeof i === "undefined") {
+Alphabet.prototype.get_complement = function(alph_index) {
+  var symbol = this.symbols[alph_index].complement;
+  if (typeof symbol === "string") {
+    return this.encode[symbol];
+  } else {
     return -1;
   }
-  return i;
 };
-
-Alphabet.prototype.is_dna = function() {
+Alphabet.prototype.get_letters = function() {
   "use strict";
-  return this.is_dna_alph;
+  var i, core_symbols;
+  core_symbols = "";
+  for (i = 0; i < this.ncore; i++) {
+    core_symbols += this.symbols[i].symbol;
+  }
+  return core_symbols;
 };
-
+Alphabet.prototype.get_bg_freq = function(alph_index) {
+  "use strict";
+  var freq, i, symbols;
+  if (alph_index >= 0) {
+    if (alph_index < this.ncore) {
+      return this.background[alph_index];
+    } else if (alph_index < this.symbols.length) {
+      freq = 0;
+      symbols = this.symbols[alph_index].equals;
+      for (i = 0; i < symbols.length; i++) {
+        freq += this.background[this.encode2core[symbols.charAt(i)]];
+      }
+      return freq;
+    } 
+  }
+  throw new Error("The alphabet index is out of range.");
+};
+Alphabet.prototype.get_colour = function(alph_index) {
+  "use strict";
+  if (alph_index < 0 || alph_index >= this.symbols.length) {
+    throw new Error("BAD_ALPHABET_INDEX");
+  }
+  if (typeof this.symbols[alph_index].colour != "string") {
+    return "black";
+  }
+  return "#" + this.symbols[alph_index].colour;
+};
+Alphabet.prototype.get_index = function(letter) {
+  "use strict";
+  var alph_index;
+  alph_index = this.encode[letter];
+  if (typeof alph_index === "undefined") {
+    return -1;
+  }
+  return alph_index;
+};
+Alphabet.prototype.is_dna = function() {
+  throw new Error("Unsupported function");
+};
+Alphabet.prototype.has_complement = function() {
+  return (typeof this.symbols[0].complement === "string");
+};
 Alphabet.prototype.toString = function() {
   "use strict";
-  return  "Alphabet " + (this.alphabet.join(""));
+  return this.name;
 };
-
 //======================================================================
 // end Alphabet object
 //======================================================================
+
+var DNA_ALPHABET = new Alphabet(
+  {
+    "name": "DNA",
+    "ncore": 4,
+    "symbols": [
+      {"symbol": "A","name": "Adenine","colour": "cc0000","complement": "T"},
+      {"symbol": "C","name": "Cytosine","colour": "0000cc","complement": "G"},
+      {"symbol": "G","name": "Guanine","colour": "ffb300","complement": "C"},
+      {"symbol": "T","name": "Thymine","colour": "008000","complement": "A",
+        "aliases": "U"},
+      {"symbol": "B","equals": "CGT"}, {"symbol": "D","equals": "GAT"},
+      {"symbol": "H","equals": "ACT"}, {"symbol": "K","equals": "GT"},
+      {"symbol": "M","equals": "AC"},
+      {"symbol": "N","equals": "ACGT","aliases": "X"},
+      {"symbol": "R","equals": "AG"}, {"symbol": "S","equals": "CG"},
+      {"symbol": "V","equals": "ACG"}, {"symbol": "W","equals": "AT"}, 
+      {"symbol": "Y","equals": "CT"}
+    ]
+  }
+);
+
+var PROTEIN_ALPHABET = new Alphabet(
+  {
+    "name": "Protein",
+    "ncore": 20,
+    "symbols": [
+      {"symbol": "A", "name": "Alanine", "colour": "0000CC"},
+      {"symbol": "C", "name": "Cysteine", "colour": "0000CC"},
+      {"symbol": "D", "name": "Aspartic acid", "colour": "FF00FF"},
+      {"symbol": "E", "name": "Glutamic acid", "colour": "FF00FF"},
+      {"symbol": "F", "name": "Phenylalanine", "colour": "0000CC"},
+      {"symbol": "G", "name": "Glycine", "colour": "FFB300"},
+      {"symbol": "H", "name": "Histidine", "colour": "FFCCCC"},
+      {"symbol": "I", "name": "Isoleucine", "colour": "0000CC"},
+      {"symbol": "K", "name": "Lysine", "colour": "CC0000"},
+      {"symbol": "L", "name": "Leucine", "colour": "0000CC"},
+      {"symbol": "M", "name": "Methionine", "colour": "0000CC"},
+      {"symbol": "N", "name": "Asparagine", "colour": "008000"},
+      {"symbol": "P", "name": "Proline", "colour": "FFFF00"},
+      {"symbol": "Q", "name": "Glutamine", "colour": "008000"},
+      {"symbol": "R", "name": "Arginine", "colour": "CC0000"},
+      {"symbol": "S", "name": "Serine", "colour": "008000"},
+      {"symbol": "T", "name": "Threonine", "colour": "008000"},
+      {"symbol": "V", "name": "Valine", "colour": "0000CC"},
+      {"symbol": "W", "name": "Tryptophan", "colour": "0000CC"},
+      {"symbol": "Y", "name": "Tyrosine", "colour": "33E6CC"},
+      {"symbol": "B", "equals": "DN"}, 
+      {"symbol": "Z", "equals": "EQ"}, 
+      {"symbol": "J", "equals": "IL"}, 
+      {"symbol": "X", "equals": "ACDEFGHIKLMNPQRSTVWY"}
+    ]
+  }
+);
 
 //======================================================================
 // start Symbol object
@@ -421,12 +339,12 @@ Pspm.prototype.copy = function() {
 
 Pspm.prototype.reverse_complement = function(alphabet) {
   "use strict";
-  var x, y, temp, a_index, c_index, g_index, t_index, i, row, temp_trim;
+  var x, y, temp, i, row, c, temp_trim;
   if (this.alph_length != alphabet.get_size()) {
-    throw new Error("ALPHABET_MISMATCH");
+    throw new Error("The alphabet size does not match the size of the pspm.");
   }
-  if (!alphabet.is_dna()) {
-    throw new Error("Only DNA motifs may be reverse complemented");
+  if (!alphabet.has_complement()) {
+    throw new Error("The specified alphabet can not be complemented.");
   }
   //reverse
   x = 0;
@@ -439,20 +357,15 @@ Pspm.prototype.reverse_complement = function(alphabet) {
     y--;
   }
   //complement
-  a_index = alphabet.get_index("A");
-  c_index = alphabet.get_index("C");
-  g_index = alphabet.get_index("G");
-  t_index = alphabet.get_index("T");
-  for (i = 0; i < this.motif_length; i++) {
-    row = this.pspm[i];
-    //swap A and T
-    temp = row[a_index];
-    row[a_index] = row[t_index];
-    row[t_index] = temp;
-    //swap C and G
-    temp = row[c_index];
-    row[c_index] = row[g_index];
-    row[g_index] = temp;
+  for (x = 0; x < this.motif_length; x++) {
+    row = this.pspm[x];
+    for (i = 0; i < row.length; i++) {
+      c = alphabet.get_complement(i);
+      if (c < i) continue;
+      temp = row[i];
+      row[i] = row[c];
+      row[c] = temp;
+    }
   }
   //swap triming
   temp_trim = this.ltrim;
@@ -466,7 +379,7 @@ Pspm.prototype.get_stack = function(position, alphabet) {
   "use strict";
   var row, stack_ic, alphabet_ic, stack, i, sym;
   if (this.alph_length != alphabet.get_size()) {
-    throw new Error("ALPHABET_MISMATCH");
+    throw new Error("The alphabet size does not match the size of the pspm.");
   }
   row = this.pspm[position];
   stack_ic = this.get_stack_ic(position, alphabet);
@@ -487,7 +400,7 @@ Pspm.prototype.get_stack_ic = function(position, alphabet) {
   "use strict";
   var row, H, i;
   if (this.alph_length != alphabet.get_size()) {
-    throw new Error("ALPHABET_MISMATCH");
+    throw new Error("The alphabet size does not match the size fo the pspm.");
   }
   row = this.pspm[position];
   H = 0;
@@ -657,9 +570,7 @@ Pspm.prototype.as_meme = function(options) {
         && options["alphabet"] instanceof Alphabet) {
       alphabet = options["alphabet"];
     } else {
-      alphabet = (this.get_alph_length() == 4 ? 
-          new Alphabet("ACGT") : new Alphabet("ACDEFGHIKLMNPQRSTVWY"));
-      bg_source = "uniform distribution";
+      throw new Error("The alphabet is required to generate the header or pssm.");
     }
   }
   if (with_pssm) {
@@ -673,8 +584,9 @@ Pspm.prototype.as_meme = function(options) {
   out = "";
   if (with_header) {
     out = "MEME version " + version + "\n\n";
+    // TODO FIXME write out alphabet properly
     out += "ALPHABET= " + alphabet.get_letters().toUpperCase() + "\n\n";
-    if (alphabet.is_dna()) { // assume DNA has both strands unless otherwise specified
+    if (alphabet.has_complement()) { // assume DNA has both strands unless otherwise specified
       out += "strands: " + (strands === 1 ? "+" : "+ -") + "\n\n";
     }
     out += "Background letter frequencies (from " + bg_source + "):\n";
@@ -729,8 +641,9 @@ Pspm.prototype.as_minimal_meme = function(version, alphabet, options) {
   }
   var out, alen, i;
   out = "MEME version " + version + "\n\n";
+  // TODO FIXME write out alphabet properly
   out += "ALPHABET= " + alphabet.get_letters().toUpperCase() + "\n\n";
-  if (alphabet.is_dna()) { // assume DNA has both strands unless otherwise specified
+  if (alphabet.has_complement()) { // assume DNA has both strands unless otherwise specified
     out += "strands: " + (options["strands"] === 1 ? "+" : "+ -") + "\n\n";
   }
   out += "Background letter frequencies (from " + (options["bg_source"] || "unknown source") + "):\n";
