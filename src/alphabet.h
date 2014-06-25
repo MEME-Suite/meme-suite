@@ -296,4 +296,10 @@ void dist_ambigs(ALPH_T *alph, ARRAY_T* freqs);
  */
 void complement_swap_freqs(ALPH_T *alph, ARRAY_T* a1, ARRAY_T* a2);
 
+/*
+ * invcomp_seq
+ * Converts a sequence in place to its reverse complement.
+ */
+void invcomp_seq(ALPH_T *alph, char *sequence, long length);
+
 #endif

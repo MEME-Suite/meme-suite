@@ -735,3 +735,22 @@ void complement_swap_freqs(ALPH_T *alph, ARRAY_T* a1, ARRAY_T* a2) {
   if (get_array_length(a1) >= alph->nfull) calc_ambigs(alph, false, a1);
   if (a1 != a2 && get_array_length(a2) >= alph->nfull) calc_ambigs(alph, false, a2);
 }
+
+// Get the complementary letter for a letter
+// TODO We might have to add another lookup table to the ALPH_T to make this faster
+#define complement(alph, letter) ((alph)->symbols[(alph->complement[(alph)->encode[(uint8_t)(letter)]])])
+
+/*
+ * invcomp_seq
+ * Converts a sequence in place to its reverse complement.
+ */
+void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
+  char *sl, *sr, tmp;
+  sl = sequence; 
+  sr = sequence+(length - 1);
+  for(; sl <= sr; sl++, sr--) {
+    tmp = complement(alph, *sl);
+    *sl = complement(alph, *sr);
+    *sr = tmp;
+  }
+}
