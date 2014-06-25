@@ -243,7 +243,7 @@ void mxml_end_alphabet(void *ctx) {
   if (data->alph != NULL) {
     exists = mm_malloc(sizeof(bool) * alph_size_core(data->alph));
     // set list to false
-    for (i = 0; i < alph_size_core(data->alph); i++) exists[0] = false;
+    for (i = 0; i < alph_size_core(data->alph); i++) exists[i] = false;
     // check that id's were defined for all the alphabet symbols
     for (node = rbtree_first(data->letter_lookup); node != NULL; node = rbtree_next(node)) {
       id = (char*)rbtree_key(node);
@@ -273,7 +273,12 @@ void mxml_ambigs_letter(void *ctx, char *id, char symbol, char *equals, char *na
   char sym[2];
   data = (CTX_T*)ctx;
   if (data->alph == NULL) {
-    alph_reader_ambig(data->alph_rdr, symbol, name, colour, equals);
+    if (equals != NULL) {
+      alph_reader_ambig(data->alph_rdr, symbol, name, colour, equals);
+    } else {
+      local_error(data, "The attribute letter::equals is missing for symbol %c "
+          " and a valid alphabet id has not been supplied.\n");
+    }
   }
   // create a mapping from the id to the symbol
   sym[0] = symbol;

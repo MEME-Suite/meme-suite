@@ -1067,9 +1067,10 @@ static void start_ele_ambigs_letter(PS_T *ps, const xmlChar **attrs) {
   char* names[5] = {"colour", "equals", "id", "name", "symbol"};
   int (*parsers[5])(char*, void*) = {ld_hex, ld_str, ld_str, ld_str, ld_char};
   void *data[5] = {&colour, &equals, &id, &name, &symbol};
-  BOOLEAN_T required[5] = {FALSE, TRUE, TRUE, FALSE, TRUE};
+  BOOLEAN_T required[5] = {FALSE, FALSE, TRUE, FALSE, TRUE};
   BOOLEAN_T done[5];
 
+  equals = NULL;
   name = NULL;
   colour = -1;
   parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 5, names, parsers, data, required, done);
