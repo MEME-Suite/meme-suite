@@ -1,15 +1,6 @@
-/*
- * $Id: background.h 776 2006-05-10 17:27:13Z cegrant $
- * 
- * $Log$
- * Revision 1.1  2005/07/29 18:34:37  nadya
- * Initial revision
- *
- */
-
 /**********************************************************************/
 /*
-	MEME background models
+        MEME background models
 */
 /**********************************************************************/
 
@@ -22,41 +13,32 @@
 */
 #define Log_back(lcb, i, w) (lcb[(i)+w] - lcb[i])
 
-extern double *read_markov_model(
-  char *pfile,					/* name of probability file */
-  double *freq,					/* letter frequencies */
-  char *alpha,					/* alphabet expected */
-  BOOLEAN add_x,				/* add x-tuples if TRUE */
-  BOOLEAN rc,					/* average reverse complements*/
-  int *order					/* order of model read */
+double *read_markov_model(
+  char *pfile, // name of probability file
+  double *freq, // letter frequencies
+  char *alpha, // alphabet expected
+  BOOLEAN add_x, // add x-tuples if TRUE
+  BOOLEAN rc, // average reverse complements
+  int *order // order of model read
 );
 
-extern char *i2s(
-  int index
+int s2i(
+  char *string // the string to index
 );
 
-extern int s2i(
-  char *string                                  /* the string to index */
+double *get_markov_from_sequence(
+  char *seq, // the raw ASCII sequence (call may modify)
+  const char *alpha, // alphabet expected; should contain "X"
+  BOOLEAN rc, // average reverse complements if TRUE
+  int order, // order of Markov model to create
+  double pseudocount // the pseudocount
 );
 
-extern int p2i(
-  char *string,                                 /* the string to index */
-  int w                                         // length of prefix
-);
-
-extern double *get_markov_from_sequence(
-  char *seq,                    // the raw ASCII sequence (call may modify)
-  const char *alpha,            // alphabet expected; should contain "X"
-  BOOLEAN rc,                   // average reverse complements if TRUE
-  int order,                    // order of Markov model to create
-  double pseudocount            // the pseudocount
-);
-
-extern double log_cum_back(
-  char *seq,					/* the sequence */
-  double *a_cp,					/* the conditional probs */
-  int order,					/* the order of the model */
-  double *logcumback				/* the result */
+double log_cum_back(
+  char *seq, // the sequence
+  double *a_cp, // the conditional probs
+  int order, // the order of the model
+  double *logcumback // the result
 );
 
 #endif
