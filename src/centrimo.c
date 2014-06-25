@@ -28,7 +28,6 @@
 #include "simple-getopt.h"
 #include "string-list.h"
 #include "utils.h"
-#include "background.h"
 #include "seq.h"
 #include "fisher_exact.h"
 
