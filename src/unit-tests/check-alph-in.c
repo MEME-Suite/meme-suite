@@ -14,16 +14,32 @@
 #define SLOP 1e-12
 
 /*******************************************************************
- * Check invcomp_dna function for converting a sequence string
- * to its reverse complement in place.
+ * Check that we correctly read an alphabet from a file.
  ********************************************************************/
 START_TEST(test_read_alphabet_from_file) {
 
   ALPH_T* alphabet = alph_load("data/my_alph.txt");
   fail_if(alphabet == NULL);
   alph_print(alphabet, stdout);
+  alph_release(alphabet);
 
 }
+END_TEST
+
+/*******************************************************************
+ * Check that we can read the equivalent of the built in DNA_ALPH
+ * from a file
+ ********************************************************************/
+START_TEST(test_read_dna_alphabet_from_file) {
+
+  ALPH_T* alphabet = alph_load("data/my_alph.txt");
+  fail_if(alphabet == NULL);
+  ALPH_T* dna_alph = alph_dna();
+  fail_if(!alph_equal(dna_alph, alphabet));
+  alph_release(alphabet);
+
+}
+
 END_TEST
 
 static void setup (void) {
@@ -37,6 +53,7 @@ Suite *make_alph_in_suite (void) {
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_read_alphabet_from_file);
+  tcase_add_test(standard, test_read_dna_alphabet_from_file);
   tcase_add_checked_fixture(standard, setup, teardown);
   return s;
 }
