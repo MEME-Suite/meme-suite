@@ -19,7 +19,6 @@
 #include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
-#include "hash_alph.h"
 #include "html-monolith.h"
 #include "io.h"
 #include "motif-in.h"
@@ -1826,9 +1825,6 @@ int main(int argc, char *argv[]) {
 
   // Setup some things for double strand scanning
   if (options.scan_both_strands == TRUE) {
-    // Set up hash tables for computing reverse complement
-    setup_hash_alph(DNAB);
-    setalph(0);
     // Correct background by averaging on freq. for both strands.
     average_freq_with_complement(options.alphabet, bg_freqs);
     normalize_subarray(0, alph_size_core(options.alphabet), 0.0, bg_freqs);
