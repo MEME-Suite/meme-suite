@@ -12,13 +12,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-#include "matrix.h"
 #include "alphabet.h"
 #include "cisml.h"
+#include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
-#include "hash_alph.h"
 #include "io.h"
+#include "matrix.h"
 #include "motif-in.h"
 #include "projrel.h"
 #include "pssm.h"
@@ -434,9 +434,6 @@ static void fimo_read_motifs(
   }
 
   if (options->scan_both_strands == TRUE) {
-    // Set up hash tables for computing reverse complement
-    setup_hash_alph(DNAB);//TODO FIXME remove all this global stuff
-    setalph(0);
     // Correct background by averaging on freq. for both strands.
     average_freq_with_complement(options->alphabet, *bg_freqs);
     normalize_subarray(0, alph_size_core(options->alphabet), 0.0, *bg_freqs);
@@ -647,15 +644,15 @@ static long fimo_score_sequence(
 
     // Get sequence data
     char *raw_seq = get_sequence_from_data_block(seq_block);
-    char *invcomp_seq = NULL;
+    char *rc_seq = NULL;
     if (rev_pssm != NULL) {
       // Since we're using the reverse complemment motif
       // convert sequence to reverse complment for output.
-      invcomp_seq = strdup(raw_seq);
-      if (invcomp_seq == NULL) {
+      rc_seq = strdup(raw_seq);
+      if (rc_seq == NULL) {
         die("Unable to allocate memory for RC sequence string while printing\n");
       }
-      invcomp_dna(invcomp_seq, get_motif_length(motif));
+      invcomp_seq(options->alphabet, rc_seq, get_motif_length(motif));
     }
 
     fwd_match.start = get_start_pos_for_data_block(seq_block);
@@ -667,7 +664,7 @@ static long fimo_score_sequence(
     fwd_match.seq_name = fasta_seq_name;
     rev_match.seq_name = fasta_seq_name;
     fwd_match.raw_seq = raw_seq;
-    rev_match.raw_seq = invcomp_seq;
+    rev_match.raw_seq = rc_seq;
     fwd_match.strand = '+';
     rev_match.strand = '-';
     fwd_match.score = NaN();
@@ -715,7 +712,7 @@ static long fimo_score_sequence(
     }
 
     if (rev_pssm != NULL) {
-      myfree(invcomp_seq);
+      myfree(rc_seq);
     }
   }
 
