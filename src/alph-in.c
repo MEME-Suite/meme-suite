@@ -540,7 +540,7 @@ static int cmp_char(const void *v1, const void *v2) {
   char *c1, *c2;
   c1 = (char*)v1;
   c2 = (char*)v2;
-  return c1 - c2;
+  return *c1 - *c2;
 }
 
 /*
@@ -1195,13 +1195,29 @@ PARMSG_T* alph_reader_next_message(ALPH_READER_T *reader) {
 #ifdef MAIN
 // try loading an alphabet
 int main(int argc, char **argv) {
-  ALPH_T* alphabet;
+  ALPH_T *alphabet, *dna, *rna, *protein;
   if (argc >= 2) {
+    dna = alph_dna();
+    rna = alph_rna();
+    protein = alph_protein();
     alphabet = alph_load(argv[1]);
-    alph_print(alphabet, stdout);
-    alph_release(alphabet);
+    if (alphabet != NULL) {
+      alph_print(alphabet, stdout);
+      if (alph_equal(dna, alphabet)) {
+        fprintf(stdout, "Alphabet equals builtin DNA!\n");
+      }
+      if (alph_equal(rna, alphabet)) {
+        fprintf(stdout, "Alphabet equals builtin RNA!\n");
+      }
+      if (alph_equal(protein, alphabet)) {
+        fprintf(stdout, "Alphabet equals builtin Protein!\n");
+      }
+      alph_release(alphabet);
+    }
+    alph_release(dna);
+    alph_release(rna);
+    alph_release(protein);
   }
-  
   return 0;
 }
 #endif
