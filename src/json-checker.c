@@ -1,19 +1,13 @@
 
 
 #include <assert.h>
+#include <stdarg.h>
 
 #include "json-checker.h"
 #include "json-reader.h"
 #include "red-black-tree.h"
 #include "string-builder.h"
 #include "utils.h"
-
-#define ALLOW_NULL 1
-#define ALLOW_BOOL 2
-#define ALLOW_NUMBER 4
-#define ALLOW_STRING 8
-#define ALLOW_OBJECT 16
-#define ALLOW_LIST 32
 
 typedef enum node_type NT_EN;
 enum node_type {
@@ -233,6 +227,60 @@ JSON_OBJ_DEF_T* jd_obj(JsonSetupFn setup, JsonFinalizeFn finalize,
 }
 
 //****************************************************************************
+// Create a JSON custom property definition
+// Depending on the bitset specified to allowed different arguments are
+// required but they must always be specified in the following order:
+// JSON_NULL: 
+//    JsonPropNullFn prop_null
+// JSON_BOOL:
+//    JsonPropBoolFn prop_bool
+// JSON_NUMBER:
+//    JsonPropNumberFn prop_number
+// JSON_STRING:
+//    JsonPropStringFn prop_string
+// JSON_LIST:
+//    JsonPropListFn prop_list, JSON_LST_DEF_T *lst_def
+// JSON_OBJECT:
+//    JsonPropObjectFn prop_object, JSON_OBJ_DEF_T *obj_def
+//****************************************************************************
+JSON_PROP_DEF_T* jd_pcust(char *name, bool required, int allowed, ...) {
+  va_list ap;
+  JSON_PROP_DEF_T *prop;
+  va_start(ap, allowed);
+  prop = mm_malloc(sizeof(JSON_PROP_DEF_T));
+  memset(prop, 0, sizeof(JSON_PROP_DEF_T));
+  prop->name = name;
+  prop->required = required;
+  prop->allowed_types = allowed;
+  if ((allowed & JSON_NULL) != 0) {
+    prop->prop_null = va_arg(ap, JsonPropNullFn);
+  }
+  if ((allowed & JSON_BOOL) != 0) {
+    prop->prop_bool = va_arg(ap, JsonPropBoolFn);
+  }
+  if ((allowed & JSON_NUMBER) != 0) {
+    prop->prop_number = va_arg(ap, JsonPropNumberFn);
+  }
+  if ((allowed & JSON_STRING) != 0) {
+    prop->prop_string = va_arg(ap, JsonPropStringFn);
+  }
+  if ((allowed & JSON_LIST) != 0) {
+    prop->prop_list = va_arg(ap, JsonPropListFn);
+    prop->child_lst = va_arg(ap, JSON_LST_DEF_T*);
+    prop->child_lst->parent_node = prop;
+    prop->child_lst->parent_type = NT_PROP;
+  }
+  if ((allowed & JSON_OBJECT) != 0) {
+    prop->prop_object = va_arg(ap, JsonPropObjectFn);
+    prop->child_obj = va_arg(ap, JSON_OBJ_DEF_T*);
+    prop->child_obj->parent_node = prop;
+    prop->child_obj->parent_type = NT_PROP;
+  }
+  va_end(ap);
+  return prop;
+}
+
+//****************************************************************************
 // Create a JSON boolean property definition
 //****************************************************************************
 JSON_PROP_DEF_T* jd_pbool(char *name, bool required, JsonPropBoolFn prop_bool) {
@@ -241,7 +289,7 @@ JSON_PROP_DEF_T* jd_pbool(char *name, bool required, JsonPropBoolFn prop_bool) {
   memset(prop, 0, sizeof(JSON_PROP_DEF_T));
   prop->name = name;
   prop->required = required;
-  prop->allowed_types = ALLOW_BOOL;
+  prop->allowed_types = JSON_BOOL;
   prop->prop_bool = prop_bool;
   return prop;
 }
@@ -255,7 +303,7 @@ JSON_PROP_DEF_T* jd_pnum(char *name, bool required, JsonPropNumberFn prop_number
   memset(prop, 0, sizeof(JSON_PROP_DEF_T));
   prop->name = name;
   prop->required = required;
-  prop->allowed_types = ALLOW_NUMBER;
+  prop->allowed_types = JSON_NUMBER;
   prop->prop_number = prop_number;
   return prop;
 }
@@ -269,7 +317,7 @@ JSON_PROP_DEF_T* jd_pstr(char *name, bool required, JsonPropStringFn prop_string
   memset(prop, 0, sizeof(JSON_PROP_DEF_T));
   prop->name = name;
   prop->required = required;
-  prop->allowed_types = ALLOW_STRING;
+  prop->allowed_types = JSON_STRING;
   prop->prop_string = prop_string;
   return prop;
 }
@@ -284,7 +332,7 @@ JSON_PROP_DEF_T* jd_plst(char *name, bool required, JsonPropListFn prop_list,
   memset(prop, 0, sizeof(JSON_PROP_DEF_T));
   prop->name = name;
   prop->required = required;
-  prop->allowed_types = ALLOW_LIST;
+  prop->allowed_types = JSON_LIST;
   prop->prop_list = prop_list;
   prop->child_lst = lst_def;
   lst_def->parent_node = prop;
@@ -302,7 +350,7 @@ JSON_PROP_DEF_T* jd_pobj(char *name, bool required,
   memset(prop, 0, sizeof(JSON_PROP_DEF_T));
   prop->name = name;
   prop->required = required;
-  prop->allowed_types = ALLOW_OBJECT;
+  prop->allowed_types = JSON_OBJECT;
   prop->prop_object = prop_object;
   prop->child_obj = obj_def;
   obj_def->parent_node = prop;
@@ -323,7 +371,7 @@ JSON_LST_DEF_T* jd_lnum(int dimensions, JsonSetupFn setup,
   lst->setup = setup;
   lst->finalize = finalize;
   lst->abort = abort;
-  lst->allowed_types = ALLOW_NUMBER;
+  lst->allowed_types = JSON_NUMBER;
   lst->item_number = item_number;
   lst->index = mm_malloc(sizeof(int) * dimensions);
   return lst;
@@ -342,7 +390,7 @@ JSON_LST_DEF_T* jd_lstr(int dimensions, JsonSetupFn setup,
   lst->setup = setup;
   lst->finalize = finalize;
   lst->abort = abort;
-  lst->allowed_types = ALLOW_STRING;
+  lst->allowed_types = JSON_STRING;
   lst->item_string = item_string;
   lst->index = mm_malloc(sizeof(int) * dimensions);
   return lst;
@@ -362,7 +410,7 @@ JSON_LST_DEF_T* jd_llst(int dimensions, JsonSetupFn setup,
   lst->setup = setup;
   lst->finalize = finalize;
   lst->abort = abort;
-  lst->allowed_types = ALLOW_LIST;
+  lst->allowed_types = JSON_LIST;
   lst->item_list = item_list;
   lst->child_lst = lst_def;
   lst->index = mm_malloc(sizeof(int) * dimensions);
@@ -385,7 +433,7 @@ JSON_LST_DEF_T* jd_lobj(int dimensions, JsonSetupFn setup,
   lst->setup = setup;
   lst->finalize = finalize;
   lst->abort = abort;
-  lst->allowed_types = ALLOW_OBJECT;
+  lst->allowed_types = JSON_OBJECT;
   lst->item_object = item_object;
   lst->child_obj = obj_def;
   lst->index = mm_malloc(sizeof(int) * dimensions);
@@ -497,7 +545,7 @@ void jsonchk_start_object(void *user_data) {
     case NT_LST:
       lst_def = (JSON_LST_DEF_T*)reader->current_node;
       if (lst_def->dimension != lst_def->dimensions || 
-          (lst_def->allowed_types & ALLOW_OBJECT) == 0) {
+          (lst_def->allowed_types & JSON_OBJECT) == 0) {
         error(reader, "List item %s should not be a object", path(reader));
         reader->udepth = 1;
         return;
@@ -508,7 +556,7 @@ void jsonchk_start_object(void *user_data) {
       break;
     case NT_PROP:
       prop_def = (JSON_PROP_DEF_T*)reader->current_node;
-      if ((prop_def->allowed_types & ALLOW_OBJECT) == 0) {
+      if ((prop_def->allowed_types & JSON_OBJECT) == 0) {
         error(reader, "Property %s should not be a object", path(reader));
         reader->udepth = 1;
         return;
@@ -637,7 +685,7 @@ void jsonchk_start_list(void *user_data) {
       if (lst_def->dimension < lst_def->dimensions) {
         lst_def->index[lst_def->dimension] = 0;
         lst_def->dimension++;
-      } else if ((lst_def->allowed_types & ALLOW_LIST) != 0) {
+      } else if ((lst_def->allowed_types & JSON_LIST) != 0) {
         child_def = lst_def->child_lst;
         child_def->index[0] = 0;
         child_def->dimension = 1;
@@ -659,7 +707,7 @@ void jsonchk_start_list(void *user_data) {
       break;
     case NT_PROP:
       prop_def = (JSON_PROP_DEF_T*)reader->current_node;
-      if ((prop_def->allowed_types & ALLOW_LIST) != 0) {
+      if ((prop_def->allowed_types & JSON_LIST) != 0) {
         child_def = prop_def->child_lst;
         child_def->index[0] = 0;
         child_def->dimension = 1;
@@ -765,7 +813,7 @@ void jsonchk_null(void *user_data) {
   if (reader->current_type == NT_LST) {
     lst_def = (JSON_LST_DEF_T*)reader->current_node;
     if (lst_def->dimension == lst_def->dimensions && 
-        (lst_def->allowed_types & ALLOW_NULL) != 0) {
+        (lst_def->allowed_types & JSON_NULL) != 0) {
       if (lst_def->item_null != NULL) {
         if (!(lst_def->item_null(reader->user_data, lst_def->data, lst_def->index))) {
           reader->has_error = true;
@@ -779,7 +827,7 @@ void jsonchk_null(void *user_data) {
   } else {
     assert(reader->current_type == NT_PROP);
     prop_def = (JSON_PROP_DEF_T*)reader->current_node;
-    if ((prop_def->allowed_types & ALLOW_NULL) != 0) {
+    if ((prop_def->allowed_types & JSON_NULL) != 0) {
       if (prop_def->prop_null != NULL) {
         if (!(prop_def->prop_null(reader->user_data, prop_def->parent_node->data, prop_def->name))) {
           reader->has_error = true;
@@ -804,7 +852,7 @@ void jsonchk_bool(void *user_data, bool value) {
   if (reader->current_type == NT_LST) {
     lst_def = (JSON_LST_DEF_T*)reader->current_node;
     if (lst_def->dimension == lst_def->dimensions && 
-        (lst_def->allowed_types & ALLOW_BOOL) != 0) {
+        (lst_def->allowed_types & JSON_BOOL) != 0) {
       if (lst_def->item_bool != NULL) {
         if (!(lst_def->item_bool(reader->user_data, lst_def->data, lst_def->index, value))) {
           reader->has_error = true;
@@ -818,7 +866,7 @@ void jsonchk_bool(void *user_data, bool value) {
   } else {
     assert(reader->current_type == NT_PROP);
     prop_def = (JSON_PROP_DEF_T*)reader->current_node;
-    if ((prop_def->allowed_types & ALLOW_BOOL) != 0) {
+    if ((prop_def->allowed_types & JSON_BOOL) != 0) {
       if (prop_def->prop_bool != NULL) {
         if (!(prop_def->prop_bool(reader->user_data, prop_def->parent_node->data, prop_def->name, value))) {
           reader->has_error = true;
@@ -843,7 +891,7 @@ void jsonchk_number(void *user_data, long double value) {
   if (reader->current_type == NT_LST) {
     lst_def = (JSON_LST_DEF_T*)reader->current_node;
     if (lst_def->dimension == lst_def->dimensions && 
-        (lst_def->allowed_types & ALLOW_NUMBER) != 0) {
+        (lst_def->allowed_types & JSON_NUMBER) != 0) {
       if (lst_def->item_number != NULL) {
         if (!(lst_def->item_number(reader->user_data, lst_def->data, lst_def->index, value))) {
           reader->has_error = true;
@@ -857,7 +905,7 @@ void jsonchk_number(void *user_data, long double value) {
   } else {
     assert(reader->current_type == NT_PROP);
     prop_def = (JSON_PROP_DEF_T*)reader->current_node;
-    if ((prop_def->allowed_types & ALLOW_NUMBER) != 0) {
+    if ((prop_def->allowed_types & JSON_NUMBER) != 0) {
       if (prop_def->prop_number != NULL) {
         if (!(prop_def->prop_number(reader->user_data, prop_def->parent_node->data, prop_def->name, value))) {
           reader->has_error = true;
@@ -882,7 +930,7 @@ void jsonchk_string(void *user_data, char *value, size_t value_len) {
   if (reader->current_type == NT_LST) {
     lst_def = (JSON_LST_DEF_T*)reader->current_node;
     if (lst_def->dimension == lst_def->dimensions &&
-        (lst_def->allowed_types & ALLOW_STRING) != 0) {
+        (lst_def->allowed_types & JSON_STRING) != 0) {
       if (lst_def->item_string != NULL) {
         if (!(lst_def->item_string(reader->user_data, lst_def->data, lst_def->index, value, value_len))) {
           reader->has_error = true;
@@ -896,7 +944,7 @@ void jsonchk_string(void *user_data, char *value, size_t value_len) {
   } else {
     assert(reader->current_type == NT_PROP);
     prop_def = (JSON_PROP_DEF_T*)reader->current_node;
-    if ((prop_def->allowed_types & ALLOW_STRING) != 0) {
+    if ((prop_def->allowed_types & JSON_STRING) != 0) {
       if (prop_def->prop_string != NULL) {
         if (!(prop_def->prop_string(reader->user_data, prop_def->parent_node->data, prop_def->name, value, value_len))) {
           reader->has_error = true;

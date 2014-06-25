@@ -16,6 +16,13 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#define JSON_NULL 1
+#define JSON_BOOL 2
+#define JSON_NUMBER 4
+#define JSON_STRING 8
+#define JSON_LIST 16
+#define JSON_OBJECT 32
+
 typedef struct jsonchk JSONCHK_T;
 
 /*****************************************************************************
@@ -90,6 +97,24 @@ void jsonchk_update(JSONCHK_T *reader, const char *chunk, size_t size, bool end)
 // Create a JSON object definition
 JSON_OBJ_DEF_T* jd_obj(JsonSetupFn setup, JsonFinalizeFn finalize,
     JsonAbortFn abort, bool ignore_unknown, int property_count, ...);
+//****************************************************************************
+// Create a JSON custom property definition
+// Depending on the bitset specified (allowed) different arguments are required
+// but they must always be specified in the following order:
+// JSON_NULL: 
+//    JsonPropNullFn prop_null
+// JSON_BOOL:
+//    JsonPropBoolFn prop_bool
+// JSON_NUMBER:
+//    JsonPropNumberFn prop_number
+// JSON_STRING:
+//    JsonPropStringFn prop_string
+// JSON_LIST:
+//    JsonPropListFn prop_list, JSON_LST_DEF_T *lst_def
+// JSON_OBJECT:
+//    JsonPropObjectFn prop_object, JSON_OBJ_DEF_T *obj_def
+//****************************************************************************
+JSON_PROP_DEF_T* jd_pcust(char *name, bool required, int allowed, ...);
 // Create a JSON boolean property definition
 JSON_PROP_DEF_T* jd_pbool(char *name, bool required, JsonPropBoolFn prop_bool);
 // Create a JSON numeric property definition
