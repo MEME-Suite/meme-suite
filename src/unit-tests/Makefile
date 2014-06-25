@@ -57,16 +57,20 @@ CHECK_SRC = \
 MEME_LIBS = \
   ../libcommon.la
 
-LIBXML2 := $(shell xml2-config --libs)
-ifeq ( $(LIBXML2), "" )
-LIBXML2 = ../libxml2/libxml2.la
+LOCAL_XML2 := $(wildcard ../libxml2/libxml2.la)
+ifeq ($(strip $(LOCAL_XML2)), )
+XML2_LIB := $(shell xml2-config --libs)
+XML2_CFLAGS := $(shell xml2-config --cflags)
+else
+XML2_LIB := $(LOCAL_XML2)
+XML2_CFLAGS := -I../libxml2/include
 endif
 
 all: unittests
 
 unittests:  $(CHECK_SRC) $(SRC) $(MEME_LIBS)
-	../../libtool --mode=link --tag=CC gcc -I/usr/include/libxml2 -Icheck -I..  $(SRC) $(CHECK_SRC) \
-		$(MEME_LIBS) $(LIBXML2) $(CFLAGS) -o unittests
+	../../libtool --mode=link --tag=CC gcc -Icheck -I.. $(SRC) $(CHECK_SRC) \
+		$(MEME_LIBS) $(XML2_CFLAGS) $(XML2_LIB) -o unittests
 
 .PHONY : check clean
 
