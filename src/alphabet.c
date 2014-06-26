@@ -754,3 +754,109 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
     *sr = tmp;
   }
 }
+
+typedef struct bgcalc BGCALC_T;
+struct bgcalc {
+  ARRAY_T *tuples;
+  double *totals;
+  int *history;
+};
+
+/*
+ * Averages background probability tuples with their reverse complement.
+ */
+static void average_rc(ALPH_T *alph, int n, int tuple, int tuplerc, ARRAY_T *bg) {
+  int i, ti, rci;
+  double avg;
+  for (i = 1; i <= alph->ncore; i++) {
+    ti = (alph->ncore * tuple) + i;
+    rci = (alph->ncore * tuplerc) + alph->complement[i];
+    avg = (get_array_item(ti - 1, bg) + get_array_item(rci - 1, bg)) / 2.0;
+    set_array_item(ti - 1, avg, bg);
+    set_array_item(rci - 1, avg, bg);
+    // recursively average larger tuples
+    if (n > 1) average_rc(alph, n - 1, ti, rci, bg);
+  }
+}
+
+/*
+ * alph_markov
+ * Combines the features of get_markov_from_sequence and calculate_background.
+ *
+ * When *bgcalc_p is NULL then it will be initialised.
+ *
+ * When seq is specified then the counts for the contained chains will be added
+ * to the calculation.
+ *
+ * If join_seq is true then there will be considered to be no gap between the last
+ * passed sequence and this one.
+ *
+ * When seq is not specified then the result of the background calculation will
+ * be returned in the array and the bgcalc_p object will be deallocated.
+ *
+ */
+ARRAY_T* alph_markov(ALPH_T *alph, int order, bool rc, double epsilon, bool join_seq, const char *seq, BGCALC_T** bgcalc_p) {
+  BGCALC_T *calc;
+  ARRAY_T *result;
+  int ntuples, i, j, ncore_pow_w, index;
+  const char *s;
+  result = NULL;
+  if (*bgcalc_p == NULL) {
+    // allocate background calculator
+    for (i = 0, ntuples = 0; i <= order; i++) ntuples += pow(alph->ncore, i+1);
+    calc = mm_malloc(sizeof(BGCALC_T));
+    calc->tuples = allocate_array(ntuples);
+    init_array(epsilon, calc->tuples);
+    calc->totals = mm_malloc(sizeof(double) * (order + 1));
+    for (i = 0; i <= order; i++) calc->totals[i] = epsilon * pow(alph->ncore, i+1);
+    calc->history = mm_malloc(sizeof(int) * (order + 1));
+    *bgcalc_p = calc;
+  } else {
+    calc = *bgcalc_p;
+  }
+  if (seq != NULL) {
+    if (!join_seq) {
+      // gap! clear history
+      for (i = 0; i <= order; i++) calc->history[i] = 0;
+    }
+    // iterate over sequence
+    for (s = seq; *s; s++) {
+      index = alph->encode2core[(uint8_t)*s];
+      if (index) {
+        // update history
+        for (i = order; i; i--) {
+          if (!calc->history[i - 1]) continue;
+          calc->history[i] = (alph->ncore * calc->history[i-1]) + index;
+          incr_array_item(calc->history[i] - 1, 1, calc->tuples);
+          calc->totals[i] += 1;
+        }
+        calc->history[0] = index;
+        incr_array_item(index - 1, 1, calc->tuples);
+        calc->totals[0] += 1;
+      } else {
+        // ambiguous or unknown! clear history
+        for (i = 0; i <= order; i++) calc->history[i] = 0;
+      }
+    }
+  } else {
+    // convert counts to probabilities
+    index = 0;
+    for (i = 0; i <= order; i++) {
+      ncore_pow_w = pow(alph->ncore, i + 1);
+      for (j = 0; j < ncore_pow_w; j++, index++) {
+        set_array_item(index, get_array_item(index, calc->tuples) / calc->totals[i], calc->tuples);
+      }
+    }
+    // average reverse complement probabilites together if requested
+    if (rc) {
+      average_rc(alph, order + 1, 0, 0, calc->tuples);
+    }
+    result = calc->tuples;
+    // free background calculator
+    free(calc->totals);
+    free(calc->history);
+    memset(calc, 0, sizeof(BGCALC_T));
+    free(calc);
+  }
+  return result;
+}
