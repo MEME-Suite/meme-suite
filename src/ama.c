@@ -43,7 +43,6 @@
 #include "macros.h"
 #include "motif.h"
 #include "matrix.h"
-#include "gendb.h"
 #include "pssm.h"
 #include "background.h"
 #include "hash_alph.h"
