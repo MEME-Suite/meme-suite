@@ -139,7 +139,7 @@ void set_array_item_defcheck
   array->items[index] = value;
 }
 
-void incr_array_item
+void incr_array_item_defcheck
   (int      index,
    ATYPE    value,
    ARRAY_T* array)

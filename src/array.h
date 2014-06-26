@@ -53,10 +53,11 @@ int get_array_length
 #ifdef BOUNDS_CHECK
 #define get_array_item(index,array) get_array_item_defcheck(index,array)
 #define set_array_item(index,value,array) set_array_item_defcheck(index,value,array)
+#define incr_array_item(index,value,array) incr_array_item_defcheck(index,value,array)
 #else
 #define get_array_item(index,array) ((ARRAY_T*)array)->items[index]
-#define set_array_item(index,value,array) ((ARRAY_T *)array)->items[index] \
-                                         = value
+#define set_array_item(index,value,array) ((ARRAY_T *)array)->items[index] = value
+#define incr_array_item(index,value,array) ((ARRAY_T *)array)->items[index] += value
 #endif 
 
 /* The following two functions are only used when array bounds
@@ -71,7 +72,7 @@ void set_array_item_defcheck
    ATYPE    value,
    ARRAY_T* array);
 
-void incr_array_item
+void incr_array_item_defcheck
   (int      index,
    ATYPE    value,
    ARRAY_T* array);
