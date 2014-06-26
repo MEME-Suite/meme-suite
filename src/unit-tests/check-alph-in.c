@@ -8,17 +8,21 @@
  ****************************************************************************/
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 #include "check-alph-in.h"
 #include "../alph-in.c"
 
 #define SLOP 1e-12
+
+//const char *ALPHABET_SPEC = "data/my_alph.txt";
+const char *ALPHABET_SPEC = "data/mod_spec.txt";
 
 /*******************************************************************
  * Check that we correctly read an alphabet from a file.
  ********************************************************************/
 START_TEST(test_read_alphabet_from_file) {
 
-  ALPH_T* alphabet = alph_load("data/my_alph.txt");
+  ALPH_T* alphabet = alph_load(ALPHABET_SPEC);
   fail_if(alphabet == NULL);
   alph_print(alphabet, stdout);
   alph_release(alphabet);
@@ -32,7 +36,7 @@ END_TEST
  ********************************************************************/
 START_TEST(test_read_dna_alphabet_from_file) {
 
-  ALPH_T* alphabet = alph_load("data/my_alph.txt");
+  ALPH_T* alphabet = alph_load(ALPHABET_SPEC);
   fail_if(alphabet == NULL);
   ALPH_T* dna_alph = alph_dna();
   fail_if(!alph_equal(dna_alph, alphabet));
