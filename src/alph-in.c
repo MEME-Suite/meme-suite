@@ -718,6 +718,56 @@ static void set_missing_colours(ALPH_READER_T *reader) {
 }
 
 /*
+ * Tries to find a complement for every ambiguous character
+ */
+static void set_missing_complements(ALPH_READER_T *reader) {
+  RBNODE_T *node;
+  ALPH_SYM_T *sym, *core;
+  ARRAYLST_T *list;
+  int ncore, i;
+  char *a, *b, *opposite, s[2];
+  s[1] = '\0';
+  // allocate enough space for opposite to fit all core letters
+  ncore = rbtree_size(reader->core);
+  opposite = mm_malloc(sizeof(char) * (ncore + 1));
+  opposite[rbtree_size(reader->core)] = '\0';
+  for (node = rbtree_first(reader->ambigs); node != NULL; node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    if (sym->complement == '\0') {
+      // complement the comprising symbols
+      for (i = 0; sym->comprise[i]; i++) {
+        s[0] = sym->comprise[i];
+        core = (ALPH_SYM_T*)rbtree_get(reader->core, s);
+        if (!core->complement) goto next_ambig;
+        opposite[i] = core->complement;
+      }
+      opposite[i] = '\0';
+      if (i > 1) {
+        // sort
+        qsort(opposite, i, sizeof(char), cmp_char);
+        // for DNA there should be no duplicates but this is future proofing
+        // for oneway complementing (which may or may not be ever implemented)
+        a = opposite; b = opposite+1;
+        while (*b != '\0') {
+          if (*a != *b) {
+            a++; *a = *b; b++;
+          } else {
+            b++;
+          }
+        }
+        a++;
+        *a = '\0';
+      }
+      // lookup the complement
+      list = (ARRAYLST_T*)rbtree_get(reader->aliases, opposite);
+      if (!list) goto next_ambig;
+      sym->complement = ((ALPH_SYM_T*)arraylst_get(0, list))->symbol;
+    }
+next_ambig: ;
+  }
+}
+
+/*
  * sort_aliases
  * Sorts each of the lists of alias so the primary symbol is first.
  */
@@ -827,6 +877,7 @@ void alph_reader_done(ALPH_READER_T *reader) {
     if (reader->state != STATE_AMBIG) check_complements(reader);
     set_missing_colours(reader);
     sort_aliases(reader);
+    set_missing_complements(reader);
   }
   reader->is_done = true;
 }
@@ -1015,13 +1066,18 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   RBNODE_T *node;
   ALPH_SYM_T *sym;
   char symbol[2], alias;
+  char *temp_complements;
   ARRAYLST_T *alias_list;
-  int i, j;
+  int i, j, nfull;
   bool both_case;
   // check that we have all the information to do this
   if (!reader->is_done || reader->had_error) return NULL;
   // see if we should treat uppercase and lowercase the same
   both_case = reader->seen_lower_case != reader->seen_upper_case;
+  // count the total number of symbols in the alphabet
+  nfull = rbtree_size(reader->aliases);
+  // initilise tempory storage for complement symbols
+  temp_complements = mm_malloc(sizeof(char) * (nfull + 1));
   // allocate memory for a new alphabet
   alphabet = mm_malloc(sizeof(ALPH_T));
   memset(alphabet, 0, sizeof(ALPH_T));
@@ -1032,23 +1088,23 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   // set the number of core symbols
   alphabet->ncore = rbtree_size(reader->core);
   // set the total number of symbols
-  alphabet->nfull = rbtree_size(reader->aliases);
+  alphabet->nfull = nfull;
   // Now allocate some memory for fields. Note that we always allocate an 
   // extra position for the error state at index 0.
   // Allocate symbols (allocate extra for null byte as well as error state)
-  alphabet->symbols = mm_malloc(sizeof(char) * (alphabet->nfull + 2));
+  alphabet->symbols = mm_malloc(sizeof(char) * (nfull + 2));
   // Allocate aliases
-  alphabet->aliases = mm_malloc(sizeof(char*) * (alphabet->nfull + 1));
+  alphabet->aliases = mm_malloc(sizeof(char*) * (nfull + 1));
   // Allocate names.
-  alphabet->names = mm_malloc(sizeof(char*) * (alphabet->nfull + 1));
+  alphabet->names = mm_malloc(sizeof(char*) * (nfull + 1));
   // Allocate colours.
-  alphabet->colours = mm_malloc(sizeof(uint32_t) * (alphabet->nfull + 1));
+  alphabet->colours = mm_malloc(sizeof(uint32_t) * (nfull + 1));
   // Allocate comprising symbol counts.
-  alphabet->ncomprise = mm_malloc(sizeof(uint8_t) * (alphabet->nfull + 1));
+  alphabet->ncomprise = mm_malloc(sizeof(uint8_t) * (nfull + 1));
   // allocate comprising symbol lists
-  alphabet->comprise = mm_malloc(sizeof(uint8_t*) * (alphabet->nfull + 1));
-  // Allocate core complements
-  alphabet->complement = mm_malloc(sizeof(uint8_t) * (alphabet->nfull + 1));
+  alphabet->comprise = mm_malloc(sizeof(uint8_t*) * (nfull + 1));
+  // Allocate complements
+  alphabet->complement = mm_malloc(sizeof(uint8_t) * (nfull + 1));
   // set the values for the ERROR state
   alphabet->symbols[0] = '?';
   alphabet->aliases[0] = strdup("");
@@ -1082,6 +1138,7 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
     alphabet->comprise[i][0] = i;
     alphabet->comprise[i][1] = 0; // zero terminate comprising symbols
     // can't do the complement in this loop because we're still creating the encode array
+    temp_complements[i] = sym->complement;
     // now count the aliases
     symbol[0] = sym->symbol;
     alias_list = (ARRAYLST_T*)rbtree_get(reader->aliases, symbol);
@@ -1096,11 +1153,6 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
       add_encoding(alphabet->encode2core, both_case, alias, i);
     }
     alphabet->aliases[i][arraylst_size(alias_list) - 1] = '\0';
-  }
-  // set the complements
-  for (i = 1, node = rbtree_first(reader->core); node != NULL; i++, node = rbtree_next(node)) {
-    sym = (ALPH_SYM_T*)rbtree_value(node);
-    alphabet->complement[i] = alphabet->encode2core[(uint8_t)sym->complement];
   }
   // iterate over the ambiguous symbols
   alphabet->wildcard = 0;
@@ -1117,8 +1169,8 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
     // colour should have been set
     assert(sym->colour >= 0);
     alphabet->colours[i] = sym->colour;
-    // ambiguous symbols don't have complements
-    alphabet->complement[i] = 0;
+    // can't set the complement in the loop as the encode array has not been finished
+    temp_complements[i] = sym->complement;
     // count the number of comprising symbols
     alphabet->ncomprise[i] = strlen(sym->comprise);
     alphabet->comprise[i] = mm_malloc(sizeof(uint8_t) * (alphabet->ncomprise[i] + 1));
@@ -1146,6 +1198,11 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   }
   // null terminate symbols
   alphabet->symbols[i] = '\0';
+  // set the complements
+  for (i = 1; i <= nfull; i++) {
+    alphabet->complement[i] = alphabet->encode[(uint8_t)temp_complements[i]];
+  }
+  free(temp_complements);
   // set alphabet name
   if (reader->alph_name == NULL || strlen(reader->alph_name) == 0) {
     // when no name set, copy the core symbols as the alphabet name
