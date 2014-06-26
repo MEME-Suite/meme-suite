@@ -14,10 +14,10 @@
 
 // index from ASCII to integer and back 
 static int a2i_index[MAXASCII];
-static int i2a_index[MAXASCII];
 static int index_alen; // length of alphabet 
 #define a2i(a) a2i_index[(int)(a)]
-#define i2a(i) i2a_index[(int)(i)]
+
+
 
 //*************************************************************************
 // Setup the index from alphabet to integer and back.
@@ -38,7 +38,6 @@ static int setup_index(
   for (i = 0; (a = alpha[i]); i++) {
     a = islower(a) ? toupper(a) : a; // convert to uppercase 
     a2i(a) = i; // position in alphabet 
-    i2a(i) = a;
     if (isupper(a)) a2i(tolower(a)) = i; // set lowercase as well 
   }
   index_alen = i; // set global 
@@ -110,7 +109,7 @@ static void add_x_tuples(
 static char *check_prob(
   BOOLEAN add_x, // add x-tuples if TRUE 
   double *a_p, // tuple->prob assoc. array 
-  int n, // widest tuple 
+  int n, // number of symbols still to add; when this is 0 tuplew is maximum 
   char *tuple, // call with "" 
   int tuplew, // tuple width; call with 0 
   char *alpha // alphabet 
