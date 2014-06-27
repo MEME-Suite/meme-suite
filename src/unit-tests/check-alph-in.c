@@ -14,11 +14,11 @@
 
 #define SLOP 1e-12
 
-//const char *ALPHABET_SPEC = "data/my_alph.txt";
+const char *ALPHABET_DNA_SPEC = "data/my_alph.txt";
 const char *ALPHABET_SPEC = "data/mod_spec.txt";
 
 /*******************************************************************
- * Check that we correctly read an alphabet from a file.
+ * Check that we correctly read a unusual custom alphabet from a file.
  ********************************************************************/
 START_TEST(test_read_alphabet_from_file) {
 
@@ -36,7 +36,7 @@ END_TEST
  ********************************************************************/
 START_TEST(test_read_dna_alphabet_from_file) {
 
-  ALPH_T* alphabet = alph_load(ALPHABET_SPEC);
+  ALPH_T* alphabet = alph_load(ALPHABET_DNA_SPEC);
   fail_if(alphabet == NULL);
   ALPH_T* dna_alph = alph_dna();
   fail_if(!alph_equal(dna_alph, alphabet));
