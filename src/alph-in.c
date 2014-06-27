@@ -1,5 +1,6 @@
 
 #include <assert.h>
+#include <fenv.h>
 #include <float.h>
 #include <limits.h>
 #include <math.h>
@@ -245,14 +246,16 @@ static LAB_COLOUR_T rgb2lab(int rgb) {
  * Calculate how different two colours look.
  */
 static double lab_dist(LAB_COLOUR_T lab1, LAB_COLOUR_T lab2) {
-  double c1, c2, dc, dl, da, db, dh, first, second, third;
+  double c1, c2, dc, dl, da, db, dh, dh_squared, first, second, third;
   c1 = sqrt((lab1.l * lab1.l) + (lab1.a * lab1.a));
   c2 = sqrt((lab2.l * lab2.l) + (lab2.a * lab2.a));
   dc = c1 - c2;
   dl = lab1.l - lab2.l;
   da = lab1.a - lab2.a;
   db = lab1.b - lab2.b;
-  dh = sqrt((da * da) + (db * db) - (dc * dc));
+  // we don't want NaN due to rounding errors so fudge things a bit...
+  dh_squared = (da * da) + (db * db) - (dc * dc);
+  dh = (dh_squared > 0 ? sqrt(dh_squared) : 0);
   first = dl;
   second = dc / (1.0 + (0.045 * c1));
   third = dh / (1.0 + (0.015 * c1));
@@ -1253,6 +1256,7 @@ PARMSG_T* alph_reader_next_message(ALPH_READER_T *reader) {
 // try loading an alphabet
 int main(int argc, char **argv) {
   ALPH_T *alphabet, *dna, *rna, *protein;
+  feenableexcept(FE_INVALID | FE_OVERFLOW);
   if (argc >= 2) {
     dna = alph_dna();
     rna = alph_rna();
