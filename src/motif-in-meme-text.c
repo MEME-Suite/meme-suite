@@ -734,7 +734,9 @@ static BOOLEAN_T state_pre_motif(MTEXT_T *parser, const char *line) {
     len = matches[1].rm_eo - matches[1].rm_so;
     if ((temp_alph = alph_type(substr, len)) == NULL) {
       temp = regex_str(matches+1, line);
-      error(parser, "Unrecognised alphabet %s\n", temp);
+      error(parser, "Unrecognised alphabet %s. Only the built-in alphabets "
+          "are supported by this syntax. Please refer to the documentation "
+          "for the syntax to use a custom alphabet.\n", temp);
       free(temp);
     } else {
       if (parser->fscope.alphabet == NULL) {
