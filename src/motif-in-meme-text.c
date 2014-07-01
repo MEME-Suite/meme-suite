@@ -143,7 +143,7 @@ static const char * BACKGROUND_RE = "^[[:space:]]*Background[[:space:]]+"
     "letter[[:space:]]+frequencies([[:space:]].*)?$";
 static const char * BG_SOURCE_RE = "^[[:space:]]+\\(from[[:space:]]+"
     "(.*)\\):.*$";
-static const char * FREQ_PAIR_RE = "^[[:space:]]*([A-Za-z])[[:space:]]+"
+static const char * FREQ_PAIR_RE = "^[[:space:]]*([A-Za-z0-9\\.\\*\\-])[[:space:]]+"
     POS_NUM_RE "([[:space:]].*)?$";
 static const char * WHITESPACE_RE = "^[[:space:]]*$";
 // Can't ignore case on this one as normal meme format repeatedly
