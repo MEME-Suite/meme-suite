@@ -1,6 +1,5 @@
 
 #include <assert.h>
-#include <fenv.h>
 #include <float.h>
 #include <limits.h>
 #include <math.h>
@@ -1256,7 +1255,6 @@ PARMSG_T* alph_reader_next_message(ALPH_READER_T *reader) {
 // try loading an alphabet
 int main(int argc, char **argv) {
   ALPH_T *alphabet, *dna, *rna, *protein;
-  feenableexcept(FE_INVALID | FE_OVERFLOW);
   if (argc >= 2) {
     dna = alph_dna();
     rna = alph_rna();
