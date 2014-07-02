@@ -676,10 +676,10 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
     }
     else {
       // Fill in another character in the block
-      raw_seq[num_read] = toupper(c);
+      raw_seq[num_read] = c;
       // Check that character is legal in alphabet. 
       // If not, replace with wild card character.
-      if (!alph_is_known(fasta_reader->alphabet, raw_seq[num_read])) {
+      if (!alph_is_known(fasta_reader->alphabet, c)) {
         raw_seq[num_read] = alph_wildcard(fasta_reader->alphabet);
         fprintf(
           stderr, 
