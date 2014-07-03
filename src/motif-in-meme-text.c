@@ -633,7 +633,10 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, BOOLEAN_T a
         "line as the numbers.\n", type, name, substr, row+1);
     problem = TRUE;
   }
-  if (col == 0) return NULL; // empty row
+  if (col == 0) {
+    if (array) free_array(array);  
+    return NULL; // empty row
+  }
   // try to guess the alphabet if it is unknown
   if (alpha == NULL) {
     switch(col) {
