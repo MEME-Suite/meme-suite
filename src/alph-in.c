@@ -767,6 +767,7 @@ static void set_missing_complements(ALPH_READER_T *reader) {
     }
 next_ambig: ;
   }
+  free(opposite);
 }
 
 /*
