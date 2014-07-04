@@ -506,7 +506,7 @@ static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options, ALPH_T *a
   int i;
   //calculate the background from the sequences
   if (options->bg_filename) {
-    bg = get_file_frequencies(&alph, options->bg_filename, NULL);
+    bg = get_file_frequencies(alph, options->bg_filename);
     source = "supplied";
   } else {
     bg = calc_bg_from_file(alph, options->sequences_file, FALSE);

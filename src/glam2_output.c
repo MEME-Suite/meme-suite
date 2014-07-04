@@ -6,7 +6,6 @@
 #include "motif-spec.h"
 #include "user.h"               // for LOGOS
 #include "ceqlogo.h"
-#include "hash_alph.h"          // for DNA0
 
 static const int name_width = 12;
 

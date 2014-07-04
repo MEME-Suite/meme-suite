@@ -11,7 +11,6 @@
 #  define LOGODDS_H
 
 #include "user.h"
-#include "hash_alph.h"
 #include "motif.h"
 #include "array-list.h"
 

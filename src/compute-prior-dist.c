@@ -11,7 +11,6 @@
 #include "pssm.h"
 #include "prior-reader-from-psp.h"
 
-
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 /********************************************************************

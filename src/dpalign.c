@@ -50,6 +50,7 @@
 #define DEFINE_GLOBALS
 #endif
 #include "meme.h"
+#include "hash_alph.h"
 #include "general.h"
 
 /*

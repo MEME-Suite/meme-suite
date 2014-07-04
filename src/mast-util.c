@@ -54,6 +54,8 @@
 *       TRADEMARK OR OTHER RIGHTS.                                      *
 ************************************************************************/
 #include "mast.h"
+#include "background.h"
+#include "hash_alph.h"
 
 #define BCHUNK 100              /* maximum size of a block diagram entry */
 #define BLIMIT 100              /* min. remainder before adding to block array */

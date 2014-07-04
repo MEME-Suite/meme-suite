@@ -77,6 +77,7 @@
 
 #define DEFINE_GLOBALS
 #include "mast.h"
+#include "hash_alph.h"
 
 #include "array-list.h"
 #include "buffer.h"

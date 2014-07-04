@@ -27,31 +27,25 @@
 #include <time.h>
 #include <sys/stat.h>
 #include <libgen.h>
-#include "matrix.h"
 #include "alphabet.h"
-#include "cisml.h"
-#include "fasta-io.h"
-#include "io.h"
-#include "motif-in.h"
-#include "string-list.h"
-#include "simple-getopt.h"
-#include "ranksum_test.h"
-#include "motif.h"
-#include "array.h"
-#include "macros.h"
-#include "hash_alph.h"
-#include "background.h"
-#include "motif_regexp.h"
-#include "regress.h"
-#include "spearman-rank-correlation.h"
-#include "projrel.h"
-#include "pssm.h"
-#include "html-monolith.h"
 #include "ame.h"
-#include "ramen_scan.h"
-
+#include "array.h"
+#include "cisml.h"
+#include "config.h"
+#include "fasta-io.h"
 #include "fisher_exact.h"
-
+#include "io.h"
+#include "macros.h"
+#include "matrix.h"
+#include "motif-in.h"
+#include "motif_regexp.h"
+#include "projrel.h"
+#include "ramen_scan.h"
+#include "ranksum_test.h"
+#include "regress.h"
+#include "simple-getopt.h"
+#include "spearman-rank-correlation.h"
+#include "string-list.h"
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 

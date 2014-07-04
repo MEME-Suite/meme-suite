@@ -481,6 +481,23 @@ void average_freq_with_complement(ALPH_T *alph, ARRAY_T *freqs) {
 }
 
 /*
+ * Averages background probability tuples with their reverse complement.
+ */
+static void average_rc(ALPH_T *alph, int n, int tuple, int tuplerc, ARRAY_T *bg) {
+  int i, ti, rci;
+  double avg;
+  for (i = 1; i <= alph->ncore; i++) {
+    ti = (alph->ncore * tuple) + i;
+    rci = (alph->ncore * tuplerc) + alph->complement[i];
+    avg = (get_array_item(ti - 1, bg) + get_array_item(rci - 1, bg)) / 2.0;
+    set_array_item(ti - 1, avg, bg);
+    set_array_item(rci - 1, avg, bg);
+    // recursively average larger tuples
+    if (n > 1) average_rc(alph, n - 1, ti, rci, bg);
+  }
+}
+
+/*
  * Load the non-redundant database frequencies into the array.
  */
 ARRAY_T* get_nrdb_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
@@ -542,119 +559,14 @@ ARRAY_T* get_uniform_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
 }
 
 /*
- * Load background file frequencies into the array.
+ * Load file frequencies into the array.
  */
-ARRAY_T* get_file_frequencies(ALPH_T **alph, char *bg_filename, ARRAY_T *freqs) {
-  regmatch_t matches[4];
-  STR_T *line;
-  char chunk[BG_CHUNK_SIZE+1], letter[2], *key, *alph_core_syms;
-  int size, terminate, offset, i;
-  FILE *fp;
-  regex_t bgfreq;
-  double freq;
-  RBTREE_T *letters;
-  RBNODE_T *node;
-  
-  regcomp_or_die("bg freq", &bgfreq, BGFREQ_RE, REG_EXTENDED);
-  letters = rbtree_create(rbtree_strcasecmp, rbtree_strcpy, free, rbtree_dblcpy, free);
-  line = str_create(100);
-  if (!(fp = fopen(bg_filename, "r"))) {
-    die("Unable to open background file \"%s\" for reading.\n", bg_filename);
-  }
-  
-  terminate = feof(fp);
-  while (!terminate) {
-    size = fread(chunk, sizeof(char), BG_CHUNK_SIZE, fp);
-    chunk[size] = '\0';
-    terminate = feof(fp);
-    offset = 0;
-    while (offset < size) {
-      // skip mac newline
-      if (str_len(line) == 0 && chunk[offset] == '\r') {
-        offset++;
-        continue;
-      }
-      // find next new line
-      for (i = offset; i < size; ++i) {
-        if (chunk[i] == '\n') break;
-      }
-      // append portion up to the new line or end of chunk
-      str_append(line, chunk+offset, i - offset);
-      // read more if we didn't find a new line
-      if (i == size && !terminate) break;
-      // move the offset past the new line
-      offset = i + 1;
-      // handle windows new line
-      if (str_char(line, -1) == '\r') str_truncate(line, -1);
-      // remove everything to the right of a comment character
-      for (i = 0; i < str_len(line); ++i) {
-        if (str_char(line, i) == '#') {
-          str_truncate(line, i);
-          break;
-        }
-      }
-      // check the line for a single letter followed by a number
-      if (regexec_or_die("bg freq", &bgfreq, str_internal(line), 4, matches, 0)) {
-        // parse the letter and frequency value
-        regex_strncpy(matches+1, str_internal(line), letter, 2);
-        freq = regex_dbl(matches+2, str_internal(line));
-        // check the frequency is acceptable
-        if (freq < 0 || freq > 1) {
-          die("The background file lists the illegal probability %g for "
-            "the letter %s.\n", freq, letter);
-        } else if (freq == 0) {
-          die("The background file lists a probability of zero for the "
-            "letter %s\n", letter);
-        }
-        rbtree_put(letters, letter, &freq);
-      }
-      str_clear(line);
-    }
-  }
-  // finished with the file so clean up file parsing stuff
-  fclose(fp);
-  str_destroy(line, FALSE);
-  regfree(&bgfreq);
-  if (*alph == NULL) {
-    // guess the alphabet
-    for (i = 0, node = rbtree_first(letters); node != NULL; i++, node = rbtree_next(node)) {
-      if (!alph_test(alph, i, ((char*)rbtree_key(node))[0])) break;
-    }
-    if (*alph == NULL || i != (*alph)->ncore || (*alph)->ncore != rbtree_size(letters)) {
-      die("The symbols in the background do not match a predefined alphabet.\n");
-    }
-  }
-  // make the background
-  if (freqs == NULL) freqs = allocate_array((*alph)->nfull);
-  assert(get_array_length(freqs) >= (*alph)->nfull);
-  init_array(-1, freqs);
-  for (node = rbtree_first(letters); node != NULL; node = rbtree_next(node)) {
-    key = (char*)rbtree_key(node);
-    i = (*alph)->encode2core[(uint8_t)key[0]];
-    freq = *((double*)rbtree_value(node));
-    if (i == 0) {
-      die("Background contains letter %s which is not in the %s alphabet.\n", 
-          key, alph_name(*alph));
-    } else if (get_array_item(i - 1, freqs) != -1) {
-      die("Background contains letter %s which has the same meaning as an "
-          "already listed letter.\n", key);
-    } else {
-      set_array_item(i - 1, freq, freqs);
-    }
-  }
-  // check that all items were set
-  for (i = 0; i < (*alph)->ncore; i++) {
-    if (get_array_item(i, freqs) == -1) {
-      die("Background is missing letter %c.\n", alph_char(*alph, i));
-    }
-  }
-  // disabled for backwards compatability (AMA test was failing)
-  //normalize_subarray(0, ALPH_ASIZE[*alph], 0.0, freqs);
-  // calculate the values of the ambiguous letters from the concrete ones
-  calc_ambigs(*alph, FALSE, freqs);
-  // cleanup
-  rbtree_destroy(letters);
-  // return result
+ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename) {
+  ARRAY_T *freqs;
+  freqs = load_markov_model(alph, 0, false, bg_filename);
+  // calculate the frequencies for ambiguous symbols
+  resize_array(freqs, alph->nfull);
+  calc_ambigs(alph, FALSE, freqs);
   return freqs;
 }
 
@@ -670,10 +582,257 @@ ARRAY_T* get_background(ALPH_T *alph, char* bg_filename) {
   if ((bg_filename == NULL) || (strcmp(bg_filename, "nrdb") == 0)) {
     background = get_nrdb_frequencies(alph, NULL);
   } else {
-    background = get_file_frequencies(&alph, bg_filename, NULL);
+    background = get_file_frequencies(alph, bg_filename);
   }
 
   return(background);
+}
+
+/*
+ * Parse a line of the background file
+ */
+static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, STR_T *line, ARRAY_T *tuples) {
+  char *symbols, *symbol;
+  double frequency;
+  int matches, index, symbol_index, i;
+  // remove everything after a comment
+  for (i = 0; i < str_len(line); i++) {
+    if (str_char(line, i) == '#') {
+      str_truncate(line, i);
+      break;
+    }
+  }
+  matches = sscanf(str_internal(line), " %ms %lf ", &symbols, &frequency);
+  if (matches == 2) {
+    // convert the symbols into an index
+    index = 0;
+    for (symbol = symbols; *symbol; symbol++) {
+      symbol_index = alph->encode2core[(uint8_t)*symbol];
+      if (symbol_index == 0) {
+        die("The background file lists the symbol %c which is not "
+            "a core symbol of the %s alphabet.", *symbol, alph->alph_name);
+      }
+      index = (alph->ncore * index) + symbol_index;
+    }
+    index -= 1;
+    if (frequency < 0 || frequency > 1) {
+      die("The background file lists the impossible probability %g for "
+        "the symbols %s.\n", frequency, symbols);
+    } else if (frequency == 0) {
+      die("The background file contains the symbols %s with a "
+          "probability of zero which is not supported. Regenerate your "
+          "background using pseudocounts to avoid this problem.", symbols);
+    }
+    if (index >= get_array_length(tuples)) {
+      if (get_array_item(index, tuples) != -1) {
+        die("The background file lists multiple entries for the same "
+            "sequence of core symbols %s.", symbols);
+      }
+      set_array_item(index, frequency, tuples);
+    }
+  }
+  if (matches >= 1) free(symbols);
+}
+
+/*
+ * Create a list of symbols from an index.
+ */
+static inline __attribute__((always_inline)) char* bgfile_symbols(ALPH_T *alph, int index) {
+  static char *symbols = NULL;
+  int i, len, sym_index;
+  char *sym;
+  // count the length
+  len = 0;
+  for (i = index + 1; i > 0; i = (i - 1) / alph->ncore) len++;
+  // allocate space for the symbols
+  symbols = mm_realloc(symbols, sizeof(char) * (len + 1));
+  // fill in the symbols
+  for (i = index + 1, sym = symbols+(len - 1); i > 0; i = ((i - 1) / alph->ncore), sym--) {
+    sym_index = (i - 1) % alph->ncore;
+    *sym = alph_char(alph, sym_index);
+  }
+  symbols[len] = '\0';
+  return symbols;
+}
+
+/*
+ * Load background file frequencies into the array.
+ */
+ARRAY_T* load_markov_model(ALPH_T *alph, int order, bool rc, char *bg_filename) {
+  ARRAY_T *tuples;
+  int ntuples, i, offset;
+  size_t size;
+  FILE *fp;
+  char buffer[100];
+  STR_T *line;
+  // calculate how many different counts we need for this order model
+  for (i = 0, ntuples = 0; i <= order; i++) ntuples += pow(alph->ncore, i+1);
+  // allocate the storage for the tuples
+  tuples = allocate_array(ntuples);
+  // initialise the counts to -1 so we know if any are missing
+  init_array(-1, tuples);
+  // read lines from the file
+  if (!(fp = fopen(bg_filename, "r"))) {
+    die("Unable to open background file \"%s\" for reading.\n", bg_filename);
+  }
+  // allocate a line buffer
+  line = str_create(100);
+  while (!feof(fp)) {
+    size = fread(buffer, sizeof(char), sizeof(buffer) / sizeof(char), fp);
+    offset = 0;
+    while (offset < size) {
+      for (i = offset; i < size; i++) {
+        if (buffer[i] == '\n' || buffer[i] == '\r') break;
+      }
+      // append portion up to the new line or end of buffer 
+      str_append(line, buffer+offset, i - offset);
+      offset = i;
+      // read more if we haven't seen a newline
+      if (offset == size) break;
+      // skip over newline characters
+      for (; i < size; i++) {
+        if (buffer[i] != '\n' && buffer[i] != '\r') break;  
+      }
+      offset = i;
+      // process the line
+      bgfile_line(alph, line, tuples);
+      str_clear(line);
+    }
+  }
+  // process the final line
+  if (str_len(line) > 0) bgfile_line(alph, line, tuples);
+  str_clear(line);
+  // check that all tuples were set
+  for (i = 0; i < ntuples; i++) {
+    if (get_array_item(i, tuples) == -1) {
+      die("The background file does not contain an entry for the"
+          " symbol sequence %s.", bgfile_symbols(alph, i));
+    }
+  }
+  // average reverse complement probabilites together if requested
+  if (rc) average_rc(alph, order + 1, 0, 0, tuples);
+  return tuples;
+}
+
+/*
+ * Structure that holds information for calculating a markov model from sequence data.
+ */
+struct bgcalc {
+  ARRAY_T *tuples;
+  double *totals;
+  int *history;
+};
+
+/*
+ * Setup the structure used to store the ongoing background calculation.
+ */
+static inline BGCALC_T* bgcalc_setup(ALPH_T *alph, int order, double epsilon) {
+  BGCALC_T *calc;
+  int ntuples, i;
+  // calculate how many different counts we need for this order model
+  for (i = 0, ntuples = 0; i <= order; i++) ntuples += pow(alph->ncore, i+1);
+  // allocate the structure
+  calc = mm_malloc(sizeof(BGCALC_T));
+  calc->tuples = allocate_array(ntuples);
+  // initialise the counts to the pseudocount epsilon
+  init_array(epsilon, calc->tuples);
+  calc->totals = mm_malloc(sizeof(double) * (order + 1));
+  for (i = 0; i <= order; i++) calc->totals[i] = epsilon * pow(alph->ncore, i+1);
+  calc->history = mm_malloc(sizeof(int) * (order + 1));
+  return calc;
+}
+
+/*
+ * Finish the calculation of the background probabilities.
+ */
+static inline ARRAY_T* bgcalc_finish(ALPH_T *alph, int order, bool rc, BGCALC_T *calc) {
+  ARRAY_T *result;
+  int index, ncore_pow_w, i, j;
+  // convert counts to probabilities
+  index = 0;
+  for (i = 0; i <= order; i++) {
+    ncore_pow_w = pow(alph->ncore, i + 1);
+    for (j = 0; j < ncore_pow_w; j++, index++) {
+      set_array_item(index, get_array_item(index, calc->tuples) / calc->totals[i], calc->tuples);
+    }
+  }
+  // average reverse complement probabilites together if requested
+  if (rc) average_rc(alph, order + 1, 0, 0, calc->tuples);
+  result = calc->tuples;
+  // free background calculator
+  free(calc->totals);
+  free(calc->history);
+  memset(calc, 0, sizeof(BGCALC_T));
+  free(calc);
+  return result;
+}
+
+/*
+ * Clear the history of the bgcalc object.
+ *
+ * According to GCC's manual this should be equalivent to a macro in speed and
+ * the always_inline attribute should make it inline even when not optimising.
+ */
+static inline __attribute__((always_inline)) void bgcalc_clear(int order, BGCALC_T *calc) {
+  int i;
+  for (i = 0; i <= order; i++) calc->history[i] = 0;
+}
+
+/*
+ * Update the history of the bgcalc object.
+ *
+ * According to GCC's manual this should be equalivent to a macro in speed and
+ * the always_inline attribute should make it inline even when not optimising.
+ */
+static inline __attribute__((always_inline)) void bgcalc_update(ALPH_T *alph, int order, BGCALC_T *calc, int index) {
+  int i;
+  if (index) {
+    // update history
+    for (i = order; i; i--) {
+      if (!calc->history[i - 1]) continue;
+      calc->history[i] = (alph->ncore * calc->history[i-1]) + index;
+      incr_array_item(calc->history[i] - 1, 1, calc->tuples);
+      calc->totals[i] += 1;
+    }
+    calc->history[0] = index;
+    incr_array_item(index - 1, 1, calc->tuples);
+    calc->totals[0] += 1;
+  } else {
+    // ambiguous or unknown! clear history
+    bgcalc_clear(order, calc);
+  }
+}
+
+/*
+ * Combines the features of get_markov_from_sequence and calculate_background.
+ *
+ * When *save is NULL then it will be initialised.
+ *
+ * When seq is specified then the counts for the contained chains will be added
+ * to the calculation.
+ *
+ * If join_seq is true then there will be considered to be no gap between the last
+ * passed sequence and this one.
+ *
+ * When seq is not specified then the result of the background calculation will
+ * be returned in the array and the save object will be deallocated.
+ *
+ */
+ARRAY_T* calculate_markov_model(ALPH_T *alph, int order, bool rc,
+    double epsilon, bool join_seq, const char *seq, BGCALC_T** save) {
+  BGCALC_T *calc;
+  const char *s;
+  if (*save == NULL) *save = bgcalc_setup(alph, order, epsilon);
+  calc = *save;
+  if (seq != NULL) {
+    if (!join_seq) bgcalc_clear(order, calc);
+    for (s = seq; *s; s++) bgcalc_update(alph, order, calc,
+        alph->encode2core[(uint8_t)*s]);
+    return NULL;
+  } else {
+    *save = NULL;
+    return bgcalc_finish(alph, order, rc, calc);
+  }
 }
 
 /*
@@ -755,108 +914,49 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
   }
 }
 
-typedef struct bgcalc BGCALC_T;
-struct bgcalc {
-  ARRAY_T *tuples;
-  double *totals;
-  int *history;
-};
-
-/*
- * Averages background probability tuples with their reverse complement.
- */
-static void average_rc(ALPH_T *alph, int n, int tuple, int tuplerc, ARRAY_T *bg) {
-  int i, ti, rci;
-  double avg;
-  for (i = 1; i <= alph->ncore; i++) {
-    ti = (alph->ncore * tuple) + i;
-    rci = (alph->ncore * tuplerc) + alph->complement[i];
-    avg = (get_array_item(ti - 1, bg) + get_array_item(rci - 1, bg)) / 2.0;
-    set_array_item(ti - 1, avg, bg);
-    set_array_item(rci - 1, avg, bg);
-    // recursively average larger tuples
-    if (n > 1) average_rc(alph, n - 1, ti, rci, bg);
-  }
-}
-
-/*
- * alph_markov
- * Combines the features of get_markov_from_sequence and calculate_background.
- *
- * When *bgcalc_p is NULL then it will be initialised.
- *
- * When seq is specified then the counts for the contained chains will be added
- * to the calculation.
- *
- * If join_seq is true then there will be considered to be no gap between the last
- * passed sequence and this one.
- *
- * When seq is not specified then the result of the background calculation will
- * be returned in the array and the bgcalc_p object will be deallocated.
- *
- */
-ARRAY_T* alph_markov(ALPH_T *alph, int order, bool rc, double epsilon, bool join_seq, const char *seq, BGCALC_T** bgcalc_p) {
-  BGCALC_T *calc;
-  ARRAY_T *result;
-  int ntuples, i, j, ncore_pow_w, index;
-  const char *s;
-  result = NULL;
-  if (*bgcalc_p == NULL) {
-    // allocate background calculator
-    for (i = 0, ntuples = 0; i <= order; i++) ntuples += pow(alph->ncore, i+1);
-    calc = mm_malloc(sizeof(BGCALC_T));
-    calc->tuples = allocate_array(ntuples);
-    init_array(epsilon, calc->tuples);
-    calc->totals = mm_malloc(sizeof(double) * (order + 1));
-    for (i = 0; i <= order; i++) calc->totals[i] = epsilon * pow(alph->ncore, i+1);
-    calc->history = mm_malloc(sizeof(int) * (order + 1));
-    *bgcalc_p = calc;
-  } else {
-    calc = *bgcalc_p;
-  }
-  if (seq != NULL) {
-    if (!join_seq) {
-      // gap! clear history
-      for (i = 0; i <= order; i++) calc->history[i] = 0;
-    }
-    // iterate over sequence
-    for (s = seq; *s; s++) {
-      index = alph->encode2core[(uint8_t)*s];
-      if (index) {
-        // update history
-        for (i = order; i; i--) {
-          if (!calc->history[i - 1]) continue;
-          calc->history[i] = (alph->ncore * calc->history[i-1]) + index;
-          incr_array_item(calc->history[i] - 1, 1, calc->tuples);
-          calc->totals[i] += 1;
+//*************************************************************************
+// Get log of the probability of each position in a string given a 
+// Markov background model.
+// 
+// Returns the cumulative background as an array:
+//    logcumback_i = 0, i=0
+//        = log Pr(s_{0,i-1} | H_0), otherwise.
+// and the total (log) cumulative background probability.
+// 
+// The probability of any length-w substring starting at position i in the
+// string (in the context of the string) can then be computed as:
+//    last_p = i+w-1;
+//    log_p = logcumback[last_p+1] - logcumback[i];
+// 
+// The background model, H_0, is a Markov model defined by the
+// order, n, and the conditional probabilities, a_cp, where
+//    a_cp[s2i(wa)] = Pr(a | w).
+//*************************************************************************
+double calculate_log_cumulative_background(ALPH_T *alph, int order, ARRAY_T *a_cp, const char *seq, double *logcumback) {
+  int i, j, index, *history;
+  double log_pwa;
+  history = mm_malloc(sizeof(int) * (order + 1));
+  for (i = 0; i <= order; i++) history[i] = 0;
+  logcumback[0] = 0.0;
+  for (i = 0; seq[i] != '\0'; i++) {
+    index = alph->encode2core[(uint8_t)(seq[i])];
+    log_pwa = 0;
+    if (index) {
+      for (j = order; j; j--) {
+        if (!history[j - 1]) continue;
+        history[j] = (alph->ncore * history[j-1]) + index;
+      }
+      history[0] = index;
+      for (j = order; j >= 0; j--) {
+        if (history[j]) {
+          log_pwa = log(get_array_item(history[j] - 1, a_cp));
+          break;
         }
-        calc->history[0] = index;
-        incr_array_item(index - 1, 1, calc->tuples);
-        calc->totals[0] += 1;
-      } else {
-        // ambiguous or unknown! clear history
-        for (i = 0; i <= order; i++) calc->history[i] = 0;
       }
+    } else {
+      for (j = 0; j <= order; j++) history[j] = 0;
     }
-  } else {
-    // convert counts to probabilities
-    index = 0;
-    for (i = 0; i <= order; i++) {
-      ncore_pow_w = pow(alph->ncore, i + 1);
-      for (j = 0; j < ncore_pow_w; j++, index++) {
-        set_array_item(index, get_array_item(index, calc->tuples) / calc->totals[i], calc->tuples);
-      }
-    }
-    // average reverse complement probabilites together if requested
-    if (rc) {
-      average_rc(alph, order + 1, 0, 0, calc->tuples);
-    }
-    result = calc->tuples;
-    // free background calculator
-    free(calc->totals);
-    free(calc->history);
-    memset(calc, 0, sizeof(BGCALC_T));
-    free(calc);
+    logcumback[i+1] = logcumback[i] + log_pwa;
   }
-  return result;
+  return logcumback[i]; // total cumulative prob. 
 }

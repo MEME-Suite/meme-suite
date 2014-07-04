@@ -414,7 +414,7 @@ ARRAY_T* ramen_load_background(ALPH_T *alph) {
     case MOTIF_BG:
       return NULL;
     case FILE_BG:
-      return get_file_frequencies(&alph, args.bg_filename, NULL);
+      return get_file_frequencies(alph, args.bg_filename);
       break;
     default:
       die("Illegal background option");

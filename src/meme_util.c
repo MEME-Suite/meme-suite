@@ -25,7 +25,6 @@
 #include <assert.h>
 #include <string.h>
 #include "seed.h"
-#include "meme.h"
 #include "psp.h"
 
 static int get_n_diffs_helper(

@@ -23,6 +23,7 @@
 
 #include "macros.h"
 #include "logodds.h"
+#include "hash_alph.h"
 
 /**********************************************************************/
 /*

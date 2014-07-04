@@ -17,7 +17,6 @@
 #include "cisml.h"
 #include "cisml-sax.h"
 #include "dir.h"
-#include "hash_alph.h"
 #include "fasta-io.h"
 #include "heap.h"
 #include "io.h"

@@ -18,6 +18,7 @@
 */
 
 #include "meme.h"
+#include "hash_alph.h"
 #include "seed.h"
 #include "sp_matrix.h"
 #include <assert.h>

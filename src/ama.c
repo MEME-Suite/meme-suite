@@ -31,22 +31,20 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-#include "matrix.h"
 #include "alphabet.h"
+#include "array.h"
 #include "cisml.h"
+#include "config.h"
 #include "fasta-io.h"
-#include "motif-in.h"
 #include "io.h"
+#include "macros.h"
+#include "matrix.h"
+#include "motif.h"
+#include "motif-in.h"
+#include "pssm.h"
+#include "red-black-tree.h"
 #include "string-list.h"
 #include "simple-getopt.h"
-#include "array.h"
-#include "macros.h"
-#include "motif.h"
-#include "matrix.h"
-#include "pssm.h"
-#include "background.h"
-#include "hash_alph.h"
-#include "red-black-tree.h"
 
 typedef enum {GFF_FORMAT, CISML_FORMAT, DIRECTORY_FORMAT} OUT_FORMAT_EN;
 typedef enum {AVG_ODDS, MAX_ODDS, SUM_ODDS} SCORING_EN;
@@ -108,10 +106,7 @@ const char * AMA_USAGE =
 
 const char* PROGRAM_NAME = "ama";
 
-#define DEFAULTDIR "ama_out"
-#define sqrt2 sqrt(2.0)
-
-static char *default_output_dirname = DEFAULTDIR;  // default output directory name
+static char *default_output_dirname = "ama_out";  // default output directory name
 static const char *text_filename = "ama.txt";
 static const char *cisml_filename = "ama.xml";
 
@@ -790,15 +785,18 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
 }
 
 static double * log_cumulative_background(ALPH_T *alph, const int sdbg_order, SEQ_T *sequence) {
-  double *logcumback, *a_cp;
-  char *raw_seq;
+  BGCALC_T *calc;
+  ARRAY_T *cp;
+  double *logcumback;
+  const char *raw_seq;
   if (sdbg_order < 0) die("No such thing as a negative background order");
-
   logcumback = mm_malloc(sizeof(double) * (get_seq_length(sequence)+1));
   raw_seq = get_raw_sequence(sequence);
-  a_cp = get_markov_from_sequence(raw_seq, alph_string(alph), false, sdbg_order, 0);
-  log_cum_back(raw_seq, a_cp, sdbg_order, logcumback);
-  myfree(a_cp);
+  calc = NULL;
+  calculate_markov_model(alph, sdbg_order, false, 1.0, false, raw_seq, &calc);
+  cp = calculate_markov_model(alph, sdbg_order, false, 1.0, false, NULL, &calc);
+  calculate_log_cumulative_background(alph, sdbg_order, cp, raw_seq, logcumback);
+  free_array(cp);
   return logcumback;
 }
 
@@ -840,9 +838,6 @@ int main(int argc, char **argv) {
 
   // record starting time
   c0 = clock();
-
-  // Set up DNA hash tables for computing reverse complement if doing --sdbg
-  if (options.sdbg_order >= 0) setup_hash_alph(DNAB);
 
   // Create cisml data structure for recording results
   cisml = allocate_cisml(PROGRAM_NAME, options.motif_filename, options.fasta_filename);

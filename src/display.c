@@ -52,6 +52,7 @@
 #include "display_globals.h"		// isolate the global variables
 #include "meme-dtd.h"
 #include "mast.h"
+#include "hash_alph.h"
 #include "projrel.h"
 #include "motif.h"
 #include "motif-spec.h"

@@ -472,20 +472,6 @@ void new_read_many_fastas
   }
 }
 
-
-/****************************************************************************
- *  Create a zero order background from the passed sequences
- ****************************************************************************/
-ARRAY_T* calc_bg_from_fastas(ALPH_T* alph, int num_seqs, SEQ_T** sequences)
-{
-    int i;
-    BGCALC_T *calc = NULL;
-    for (i = 0; i < num_seqs; i++) 
-      calculate_background(alph, sequences[i], &calc);
-    return calculate_background(alph, NULL, &calc);
-}
-
-
 /****************************************************************************
  * Print a single sequence in FASTA format.
  ****************************************************************************/
@@ -550,25 +536,32 @@ ARRAY_T* calc_bg_from_file(ALPH_T* alph, char* filename, BOOLEAN_T allow_stdin)
     SEQ_T *seq;
     BGCALC_T *calc;
     FILE *fasta_fp;
-    int status;
+    int status, order;
+    bool join;
+    double eplison;
 
+    order = 0;
+    eplison = 1.0;
     status = open_file(filename, "r", allow_stdin, "FASTA sequences", 
         "sequences", &fasta_fp);
     if (!status) exit(EXIT_FAILURE);
 
     seq = NULL;
     calc = NULL;
+    join = true;
     while (read_one_fasta_segment(alph, fasta_fp, MAX_SEQ, &seq)) {
-      calculate_background(alph, seq, &calc);
+      calculate_markov_model(alph, order, false, eplison, join, get_raw_sequence(seq), &calc);
       if (!is_complete(seq)) {
         shift_sequence(get_seq_length(seq), seq);
+        join = true;
       } else {
         free_seq(seq);
         seq = NULL;
+        join = false;
       }
     }
     fclose(fasta_fp);
-    return calculate_background(alph, NULL, &calc);
+    return calculate_markov_model(alph, order, false, eplison, join, NULL, &calc);
 }
 
 #ifdef MAIN

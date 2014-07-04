@@ -22,6 +22,7 @@
 #include "calculate_p_y.h"
 #include "heap.h"
 #include "meme.h"
+#include "hash_alph.h"
 #include "psp.h"
 #include "seed.h"
 #include "sp_matrix.h"

@@ -17,7 +17,6 @@
 #include "dir.h"
 #include "evomodel.h"
 #include "fasta-io.h"
-#include "hash_alph.h"
 #include "mhmm-state.h"
 #include "motif.h"
 #include "motif-in.h"
@@ -419,9 +418,6 @@ int main(int argc, char *argv[]) {
   assert(bg_freqs != NULL);
 
   if (scan_both_strands == TRUE ) {
-    // Set up hash tables for computing reverse complement
-    setup_hash_alph(DNAB);
-    setalph(0);
     // Correct background by averaging on freq. for both strands.
     average_freq_with_complement(alph, bg_freqs);
     normalize_subarray(0, alph_size_core(alph), 0.0, bg_freqs);

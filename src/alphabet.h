@@ -71,6 +71,8 @@ typedef struct {
   uint8_t encode2core[UCHAR_MAX + 1];
 } ALPH_T;
 
+typedef struct bgcalc BGCALC_T;
+
 #define ALPH_FLAG_BUILTIN_DNA 1
 #define ALPH_FLAG_BUILTIN_RNA 2
 #define ALPH_FLAG_BUILTIN_PROTEIN 4
@@ -271,7 +273,51 @@ ARRAY_T* get_uniform_frequencies(ALPH_T *alph, ARRAY_T* freqs);
 /*
  * Load background file frequencies into the array.
  */
-ARRAY_T* get_file_frequencies(ALPH_T **alph, char *bg_filename, ARRAY_T *freqs);
+ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename);
+
+/*
+ * Loads a markov model from a background file.
+ */
+ARRAY_T* load_markov_model(ALPH_T *alph, int order, bool rc, char *bg_filename);
+
+/*
+ * Calculates a markov model from sequence data.
+ *
+ * When *save is NULL then it will be initialised.
+ *
+ * When seq is specified then the counts for the contained chains will be added
+ * to the calculation and the function will return NULL.
+ *
+ * If join_seq is true then there will be considered to be no gap between the last
+ * passed sequence and this one.
+ *
+ * When seq is not specified then the result of the background calculation will
+ * be returned in the array and the save object will be deallocated.
+ *
+ */
+ARRAY_T* calculate_markov_model(ALPH_T *alph, int order, bool rc,
+    double epsilon, bool join_seq, const char *seq, BGCALC_T** save);
+
+/*
+ * Get log of the probability of each position in a sequence given a 
+ * Markov background model.
+ * 
+ * Returns the cumulative background as an array:
+ *    logcumback_i = 0, i=0
+ *        = log Pr(s_{0,i-1} | H_0), otherwise.
+ * and the total (log) cumulative background probability.
+ * 
+ * The probability of any length-w substring starting at position i in the
+ * sequence (in the context of the string) can then be computed as:
+ *    last_p = i+w-1;
+ *    log_p = logcumback[last_p+1] - logcumback[i];
+ * 
+ * The background model, H_0, is a Markov model defined by the
+ * order, n, and the conditional probabilities, a_cp, where
+ *    a_cp[s2i(wa)] = Pr(a | w).
+ */
+double calculate_log_cumulative_background(ALPH_T *alph, int order,
+    ARRAY_T *a_cp, const char *seq, double *logcumback);
 
 /*
  * Get a background distribution

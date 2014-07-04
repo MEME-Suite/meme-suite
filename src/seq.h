@@ -194,27 +194,6 @@ ARRAY_T* get_sequence_freqs
   (SEQ_T* seq, ALPH_T* alph);
 
 /****************************************************************************
- *  Return an array containing the frequencies in the sequences for each
- *  character of the alphabet. Characters not in the alphabet are not
- *  counted.
- *
- *  When seq is provided it returns null, otherwise it converts the accumulated 
- *  result in bgcalc into a background.
- *
- *  Pseudocode example:
- *    ALPH_T alph = ...
- *    BGCALC_T *bgcalc = NULL;
- *    for each seq:
- *      calculate_background(seq, &bgcalc);
- *    ARRAY_T *bg = calculate_background(NULL, &bgcalc);
- ****************************************************************************/
-ARRAY_T* calculate_background(
-  ALPH_T* alph,
-  SEQ_T* seq,
-  BGCALC_T** bgcalc
-);
-
-/****************************************************************************
  * Extract a subsequence string from a seq object.
  ****************************************************************************/
 char* get_raw_subsequence(int start, int stop, SEQ_T* a_sequence);

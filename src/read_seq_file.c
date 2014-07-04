@@ -75,6 +75,7 @@ SWISSPROT Format
 */
 
 #include "meme.h"
+#include "hash_alph.h"
 
 static SAMPLE *create_sample(
   char *alpha,		/* the alphabet */

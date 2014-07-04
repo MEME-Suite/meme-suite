@@ -125,7 +125,7 @@ static void set_pseudo_bg(MREAD_T *mread) {
         strcmp(mread->other_bg_src, "motif-file") == 0) {
       // motif_bg is loaded elsewhere
     } else {
-      mread->other_bg = get_file_frequencies(&(alph), mread->other_bg_src, NULL);
+      mread->other_bg = get_file_frequencies(alph, mread->other_bg_src);
     }
   }
   if (mread->other_bg) mread->pseudo_bg = mread->other_bg;

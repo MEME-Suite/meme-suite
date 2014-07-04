@@ -21,6 +21,7 @@
 */
 	
 #include "meme.h"
+#include "background.h" // Log_back
 
 static double smooth(
   int w,				/* width to smooth over */

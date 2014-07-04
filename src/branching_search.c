@@ -13,6 +13,8 @@
 #include "macros.h"
 #include "matrix.h"
 #include "meme.h"
+#include "background.h"
+#include "hash_alph.h"
 #include "seed.h"
 #include "seed_diffs.h"
 #include "sp_matrix.h"

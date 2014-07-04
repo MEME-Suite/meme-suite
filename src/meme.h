@@ -14,9 +14,7 @@
 #include "mtype.h"
 #include "logs.h"
 #include "prior.h"
-#include "hash_table.h"
 #include "logodds.h"
-#include "background.h"
 
 /* conventions:
   ALL_CAPS  user defined type
@@ -652,7 +650,6 @@ extern void renormalize (
 #include "star.h"
 #include "llr.h"
 #include "em.h"
-#include "hash_alph.h"
 #include "read_seq_file.h"
 #include "display.h"
 #include "dpalign.h"
