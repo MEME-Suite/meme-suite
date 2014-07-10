@@ -178,6 +178,7 @@ logging.conf
 ^src/spamo$
 ^src/tomtom$
 ^src/tree$
+^src/xlate-in$
 ^src/xsltproc_lite$
 
 # dir: tests

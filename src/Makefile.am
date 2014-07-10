@@ -88,6 +88,7 @@ PROGS = \
   reconcile-tree-alignment \
   reduce-alignment \
   remove-alignment-gaps \
+  xlate-in \
   xsltproc_lite
 
 bin_PROGRAMS = $(PROGS)
@@ -201,6 +202,7 @@ libcommon_la_SOURCES = \
   utils.c \
   wiggle-reader.c \
   write-mhmm.c \
+  xlate-in.c \
   xml-out.c \
   xml-util.c
 
@@ -457,6 +459,10 @@ reduce_alignment_SOURCES = reduce-alignment.c
 remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
 remove_alignment_gaps_LDADD = libcommon.la -lm
 remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
+
+xlate_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+xlate_in_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+xlate_in_SOURCES = xlate-in.c parser-message.c
 
 xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXSLT_CFLAGS)
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm

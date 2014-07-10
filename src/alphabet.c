@@ -14,6 +14,7 @@
 #include "string-builder.h"
 #include "regex-utils.h"
 #include "red-black-tree.h"
+#include "xlate-in.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -959,4 +960,159 @@ double calculate_log_cumulative_background(ALPH_T *alph, int order, ARRAY_T *a_c
     logcumback[i+1] = logcumback[i] + log_pwa;
   }
   return logcumback[i]; // total cumulative prob. 
+}
+
+/*
+ * xdna2protein
+ * Get a translation of DNA to protein.
+ */
+XLATE_T* xlate_dna2protein() {
+  ALPH_T *dna_alph, *protein_alph;
+  XLATE_READER_T *reader;
+  XLATE_T *translator;
+  dna_alph = alph_dna();
+  protein_alph = alph_protein();
+  reader = xlate_reader_create(dna_alph, protein_alph);
+  // Phenylalanine
+  xlate_reader_add(reader, "TTT", "F");
+  xlate_reader_add(reader, "TTC", "F");
+  // Leucine
+  xlate_reader_add(reader, "TTA", "L");
+  xlate_reader_add(reader, "TTG", "L");
+  xlate_reader_add(reader, "CTT", "L");
+  xlate_reader_add(reader, "CTC", "L");
+  xlate_reader_add(reader, "CTA", "L");
+  xlate_reader_add(reader, "CTG", "L");
+  // Isoleucine
+  xlate_reader_add(reader, "ATT", "I");
+  xlate_reader_add(reader, "ATC", "I");
+  xlate_reader_add(reader, "ATA", "I");
+  // Methionine
+  xlate_reader_add(reader, "ATG", "M");
+  // Valine
+  xlate_reader_add(reader, "GTT", "V");
+  xlate_reader_add(reader, "GTC", "V");
+  xlate_reader_add(reader, "GTA", "V");
+  xlate_reader_add(reader, "GTG", "V");
+  // Serine
+  xlate_reader_add(reader, "TCT", "S");
+  xlate_reader_add(reader, "TCC", "S");
+  xlate_reader_add(reader, "TCA", "S");
+  xlate_reader_add(reader, "TCG", "S");
+  // Proline
+  xlate_reader_add(reader, "CCT", "P");
+  xlate_reader_add(reader, "CCC", "P");
+  xlate_reader_add(reader, "CCA", "P");
+  xlate_reader_add(reader, "CCG", "P");
+  // Threonine
+  xlate_reader_add(reader, "ACT", "T");
+  xlate_reader_add(reader, "ACC", "T");
+  xlate_reader_add(reader, "ACA", "T");
+  xlate_reader_add(reader, "ACG", "T");
+  // Alanine
+  xlate_reader_add(reader, "GCT", "A");
+  xlate_reader_add(reader, "GCC", "A");
+  xlate_reader_add(reader, "GCA", "A");
+  xlate_reader_add(reader, "GCG", "A");
+  // Tyrosine
+  xlate_reader_add(reader, "TAT", "Y");
+  xlate_reader_add(reader, "TAC", "Y");
+  // Stop codon (Ochre) "TAA"
+  // Stop codon (Amber) "TAG"
+  // Histidine
+  xlate_reader_add(reader, "CAT", "H");
+  xlate_reader_add(reader, "CAC", "H");
+  // Glutamine
+  xlate_reader_add(reader, "CAA", "Q");
+  xlate_reader_add(reader, "CAG", "Q");
+  // Asparagine
+  xlate_reader_add(reader, "AAT", "N");
+  xlate_reader_add(reader, "AAC", "N");
+  // Lysine
+  xlate_reader_add(reader, "AAA", "K");
+  xlate_reader_add(reader, "AAG", "K");
+  // Aspartic acid
+  xlate_reader_add(reader, "GAT", "D");
+  xlate_reader_add(reader, "GAC", "D");
+  // Glutamic acid
+  xlate_reader_add(reader, "GAA", "E");
+  xlate_reader_add(reader, "GAG", "E");
+  // Cysteine
+  xlate_reader_add(reader, "TGT", "C");
+  xlate_reader_add(reader, "TGC", "C");
+  // Stop codon (Opal) "TGA"
+  // Tryptophan
+  xlate_reader_add(reader, "TGG", "W");
+  // Arginine
+  xlate_reader_add(reader, "CGT", "R");
+  xlate_reader_add(reader, "CGC", "R");
+  xlate_reader_add(reader, "CGA", "R");
+  xlate_reader_add(reader, "CGG", "R");
+  // Serine
+  xlate_reader_add(reader, "AGT", "S");
+  xlate_reader_add(reader, "AGC", "S");
+  // Arginine (continued)
+  xlate_reader_add(reader, "AGA", "R");
+  xlate_reader_add(reader, "AGG", "R");
+  // Glycine
+  xlate_reader_add(reader, "GGT", "G");
+  xlate_reader_add(reader, "GGC", "G");
+  xlate_reader_add(reader, "GGA", "G");
+  xlate_reader_add(reader, "GGG", "G");
+  // do final calcualtions
+  xlate_reader_done(reader);
+  // get the translator
+  translator = xlate_reader_translator(reader);
+  xlate_reader_destroy(reader);
+  alph_release(dna_alph);
+  alph_release(protein_alph);
+  return translator;
+}
+
+/*
+ * xlate_destroy
+ * Destroys the passed alphabet translator object.
+ */
+void xlate_destroy(XLATE_T *translator) {
+  alph_release(translator->src_alph);
+  alph_release(translator->dest_alph);
+  free(translator->xlate);
+  memset(translator, 0, sizeof(XLATE_T));
+  free(translator);
+}
+
+/*
+ * xlate_print
+ * Print out all translations that don't equal the wildcard.
+ */
+void xlate_print(XLATE_T *translator, FILE *out) {
+  int *symi;
+  int i, j, index, wild;
+  wild = alph_wild(translator->dest_alph) + 1;
+  symi = mm_malloc(sizeof(int) * translator->src_nsym);
+  // init loop
+  for (i = 0; i < translator->src_nsym; i++) symi[i] = 0;
+  i = translator->src_nsym - 1;
+  index = 0;
+  // test loop
+  while (i >= 0) {
+    // print if the resulting symbol is not the wildcard
+    if (translator->xlate[index] != 0 && translator->xlate[index] != wild) {
+      for (j = 0; j < translator->src_nsym; j++) {
+        fprintf(out, "%c", alph_char(translator->src_alph, symi[j]));
+      }
+      fprintf(out, " = %c\n", alph_char(translator->dest_alph, translator->xlate[index] - 1));
+    }
+    // increment loop
+    for (i = translator->src_nsym - 1; i >= 0; i--) {
+      symi[i]++;
+      if (symi[i] < alph_size_full(translator->src_alph)) {
+        break;
+      } else {
+        symi[i] = 0;
+      }
+    }
+    index++;
+  }
+  free(symi);
 }

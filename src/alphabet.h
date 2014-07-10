@@ -71,6 +71,21 @@ typedef struct {
   uint8_t encode2core[UCHAR_MAX + 1];
 } ALPH_T;
 
+// structure for translating sequence in one alphabet to another
+typedef struct {
+  // the source alphabet
+  ALPH_T *src_alph;
+  // the destination alphabet
+  ALPH_T *dest_alph;
+  // the number of symbols in the source alphabet to group for a translation
+  uint8_t src_nsym;
+  // the number of symbols in the destination alphabet output by a translation
+  uint8_t dest_nsym;
+  // Translate src_nsym symbols in the src_alph into
+  // dest_nsym symbols in the dest_alph.
+  uint32_t *xlate;
+} XLATE_T;
+
 typedef struct bgcalc BGCALC_T;
 
 #define ALPH_FLAG_BUILTIN_DNA 1
@@ -178,6 +193,11 @@ static inline const char* alph_name(const ALPH_T *alph) {
 #define alph_indexc(alph, letter) ((alph)->encode2core[(uint8_t)(letter)] - 1)
 
 /*
+ * Get the alphabet index of the wildcard if one exists or -1 if there is no wildcard
+ */
+#define alph_wild(alph) ((alph)->wildcard - 1)
+
+/*
  * Get the letter at an index of the alphabet
  */
 #define alph_char(alph, index) ((alph)->symbols[(index) + 1])
@@ -190,7 +210,7 @@ static inline const char* alph_name(const ALPH_T *alph) {
 /*
  * Get the index of a comprising core symbol for an index of the alphabet
  */
-#define alph_comprise(alph, index, cindex) ((alph)->comprise[(index) + 1][cindex])
+#define alph_comprise(alph, index, cindex) ((alph)->comprise[(index) + 1][cindex] - 1)
 
 /*
  * Get the colour at an index of the alphabet
@@ -347,5 +367,23 @@ void complement_swap_freqs(ALPH_T *alph, ARRAY_T* a1, ARRAY_T* a2);
  * Converts a sequence in place to its reverse complement.
  */
 void invcomp_seq(ALPH_T *alph, char *sequence, long length);
+
+/*
+ * xlate_dna2protein
+ * Get a translation of DNA to protein.
+ */
+XLATE_T* xlate_dna2protein();
+
+/*
+ * xlate_destroy
+ * Destroys the passed alphabet translator object.
+ */
+void xlate_destroy(XLATE_T *translator);
+
+/*
+ * xlate_print
+ * Print out all translations that don't equal the wildcard.
+ */
+void xlate_print(XLATE_T *translator, FILE *out);
 
 #endif
