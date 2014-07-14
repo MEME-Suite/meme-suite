@@ -510,8 +510,10 @@ static void build_hmm_from_motifs(
  * order of increasing score. It may purge more than half
  * of the items in order to make sure that all reamining items
  * have scores greater than the highest score removed.
+ *
+ * It returns the highest score purged.
  **************************************************************************/
-static void purge_match_heap(HEAP *match_heap) {
+static double purge_match_heap(HEAP *match_heap) {
 
   // How many matches do we need to delete?
   int num_matches_to_delete = get_num_nodes(match_heap) / 2;
@@ -533,6 +535,25 @@ static void purge_match_heap(HEAP *match_heap) {
     max_score_discarded = get_mcast_match_score(victim);
     free_mcast_match(victim);
   }
+
+  if (get_num_nodes(match_heap) > 0) {
+    // Peek at lowest score in heap
+    victim = (MCAST_MATCH_T *) get_node(match_heap, 1);
+    double lowest_score = get_mcast_match_score(victim);
+    // Keep deleting matches until we find a match that 
+    // scores better then the ones we've already deleted.
+    while (lowest_score <= max_score_discarded) {
+      victim = pop_heap_root(match_heap);
+      free_mcast_match(victim);
+      if (get_num_nodes(match_heap) == 0) {
+        // All the matches have been deleted!
+        break;
+      }
+      victim = get_node(match_heap, 1);
+      lowest_score = get_mcast_match_score(victim);
+    }
+  }
+
   if (verbosity > NORMAL_VERBOSE) {
     fprintf(
       stderr,
@@ -541,6 +562,8 @@ static void purge_match_heap(HEAP *match_heap) {
       get_num_nodes(match_heap)
     );
   }
+
+  return max_score_discarded;
 }
 
 /**************************************************************************
@@ -568,6 +591,7 @@ static void mcast_read_and_score(
   int num_segments = 0; // Number of sequence segments processed.
   int num_matches = 0;  // Number of matches found.
   int start_pos = 0;    // Search from here.
+  double max_score_discarded = 0.0; // Threshold of scores to retain.
 
   // Allocate memory.
   complete_match = allocate_match();
@@ -698,7 +722,7 @@ static void mcast_read_and_score(
       // and smallest score.
       //
       #define GC_WIN_SIZE 500	    // Size of GC window left and right of match.
-      if (viterbi_score > LOG_SMALL) {		/* don't save tiny scores */
+      if (viterbi_score > LOG_SMALL && viterbi_score) {		/* don't save tiny scores */
 
         // Save unscaled score and sequence length for calculating EVD. 
         // For this application we're going to use reservoir sampling
@@ -821,30 +845,35 @@ static void mcast_read_and_score(
         }
       }
 
-      // Extract the matched sub-sequence
-      // from the full sequence.
-      int match_length = end_match - start_match + 1;
-      char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
-      strncpy(match_seq, raw_seq + start_match - 1, match_length);
-      match_seq[match_length] = 0;
+      if (viterbi_score > max_score_discarded) {
 
-      // Build the mcast match object
-      set_mcast_match_seq_name(seq_name, mcast_match);
-      set_mcast_match_sequence(match_seq, mcast_match);
-      // Add the minimum score back into the viterbi score
-      set_mcast_match_score(viterbi_score + options->dp_thresh, mcast_match);
-      set_mcast_match_gc(t_or_gc, mcast_match);
-      set_mcast_match_start(seq_offset + start_match, mcast_match);
-      set_mcast_match_stop(seq_offset + end_match, mcast_match);
-      int num_nodes = get_num_nodes(mcast_match_heap);
-      int max_nodes = get_max_size(mcast_match_heap);
-      if (num_nodes == max_nodes) {
-        purge_match_heap(mcast_match_heap);
+        // Extract the matched sub-sequence
+        // from the full sequence.
+        int match_length = end_match - start_match + 1;
+        char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
+        strncpy(match_seq, raw_seq + start_match - 1, match_length);
+        match_seq[match_length] = 0;
+
+        // Build the mcast match object
+        set_mcast_match_seq_name(seq_name, mcast_match);
+        set_mcast_match_sequence(match_seq, mcast_match);
+        // Add the minimum score back into the viterbi score
+        set_mcast_match_score(viterbi_score + options->dp_thresh, mcast_match);
+        set_mcast_match_gc(t_or_gc, mcast_match);
+        set_mcast_match_start(seq_offset + start_match, mcast_match);
+        set_mcast_match_stop(seq_offset + end_match, mcast_match);
+        add_node_heap(mcast_match_heap, mcast_match);
+        myfree(match_seq);
+
+        int num_nodes = get_num_nodes(mcast_match_heap);
+        int max_nodes = get_max_size(mcast_match_heap);
+        if (num_nodes == max_nodes) {
+          max_score_discarded = purge_match_heap(mcast_match_heap);
+        }
       }
-      add_node_heap(mcast_match_heap, mcast_match);
-      myfree(match_seq);
 
       num_matches++;
+
       user_update(
         num_matches, 
         *num_seqs, 
