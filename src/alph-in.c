@@ -111,19 +111,19 @@ static const char* CORE_SINGLE_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"
 // match[7]  = symbol 2
 // match[9]  = symbol 2 name (optional)
 // match[12] = symbol 2 colour (optional)
-static const char* CORE_PAIR_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"+~"S"+("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"*$";
+static const char* CORE_PAIR_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"*~"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"*$";
 // matches a core symbol and its one-way complementary core symbol
 // match[1] = symbol
 // match[3] = symbol name
 // match[6] = symbol colour
 // match[7] = complement symbol
-static const char* CORE_ONEWAY_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"+>"S"+("SYM")"S"*$";
+static const char* CORE_ONEWAY_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"*>"S"*("SYM")"S"*$";
 // matches a ambiguous symbol and its list of core symbols
 // match[1] = ambiguous symbol
 // match[3] = ambiguous symbol name (optional)
 // match[6] = ambiguous symbol colour (optional)
 // match[7] = core symbols
-static const char* AMBIG_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"+="S"+("SYM"*)"S"*$";
+static const char* AMBIG_RE = "^"S"*("SYM")("S"+"NAME")?("S"+("COLOUR"))?"S"*="S"*("SYM"*)"S"*$";
 
 /*
  * Convert a colour in the HSV colourspace into the RGB colourspace.
@@ -315,6 +315,43 @@ static void alph_sym_destroy(void* a_sym) {
 }
 
 /*
+ * Compare 2 pointers to symbols (char*).
+ * Order: letters < numbers < symbols
+ */
+static int symbol_cmp(const void *v1, const void *v2) {
+  char c1, c2;
+  bool is_letter_1, is_letter_2, is_num_1, is_num_2;
+  c1 = *((const char*)v1);
+  c2 = *((const char*)v2);
+  // Are they letters? We want letters listed first!
+  is_letter_1 = ((c1 >= 'A' && c1 <= 'Z') || (c1 >= 'a' && c1 <= 'z'));
+  is_letter_2 = ((c2 >= 'A' && c2 <= 'Z') || (c2 >= 'a' && c2 <= 'z'));
+  if (is_letter_1) {
+    if (is_letter_2) {
+      return c1 - c2; // both are letters
+    } else {
+      return -1; // v1 is a letter (v2 is not)
+    }
+  } else if (is_letter_2) {
+    return 1; // v2 is a letter (v1 is not)
+  }
+  // Neither are letters, are they numbers? We want numbers listed before symbols!
+  is_num_1 = (c1 >= '0' && c1 <= '9');
+  is_num_2 = (c2 >= '0' && c2 <= '9');
+  if (is_num_1) {
+    if (is_num_2) {
+      return c1 - c2; // both are numbers
+    } else {
+      return -1; // v1 is a number (v2 must be a symbol)
+    }
+  } else if (is_num_2) {
+    return 1; // v2 is a number (v1 must be a symbol)
+  }
+  // both must be a symbol
+  return c1 - c2;
+}
+
+/*
  * alph_sym_p_compare
  * This compares 2 pointers to symbols.
  */
@@ -322,7 +359,7 @@ static int alph_sym_p_compare(const void *sym1_p, const void *sym2_p) {
   const ALPH_SYM_T *sym1, *sym2;
   sym1 = *((ALPH_SYM_T**)sym1_p);
   sym2 = *((ALPH_SYM_T**)sym2_p);
-  return sym1->symbol - sym2->symbol;
+  return symbol_cmp(&(sym1->symbol), &(sym2->symbol));
 }
 
 /*
@@ -538,13 +575,6 @@ static void process_core_pair(ALPH_READER_T *reader, const int64_t line_num,
   process_core(reader, line_num, symbol2, name2, colour2, symbol1);
 }
 
-static int cmp_char(const void *v1, const void *v2) {
-  char *c1, *c2;
-  c1 = (char*)v1;
-  c2 = (char*)v2;
-  return *c1 - *c2;
-}
-
 /*
  * process_ambig
  * process a ambiguous symbol and the list of equal core symbols
@@ -560,11 +590,13 @@ static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
   bool duplicate;
   int ncomprise;
   decode_name(reader, line_num, symbol, &name);
-  // ensure comprise is sorted and there are no duplicates
+  // Ensure comprise is sorted and there are no duplicates.
+  // Note that we allow comprise to be empty!
+  // This is to allow specifing symbols that should be treated like a gap.
   ncomprise = strlen(comprise);
   if (ncomprise > 1) {
     // sort
-    qsort(comprise, ncomprise, sizeof(char), cmp_char);
+    qsort(comprise, ncomprise, sizeof(char), symbol_cmp);
     // scan to remove duplicates
     duplicate = false;
     a = comprise;
@@ -585,9 +617,6 @@ static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
       add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, line_num, -1,
             "ambiguous symbol %c has a duplication in the comprising symbols", symbol));
     }
-  } else if (ncomprise == 0) {
-    add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
-          "ambiguous symbol %c does not specify any comprising symbols", symbol));
   }
   // check that the referenced symbols exist in the core set
   sym_str[1] = '\0';
@@ -746,7 +775,7 @@ static void set_missing_complements(ALPH_READER_T *reader) {
       opposite[i] = '\0';
       if (i > 1) {
         // sort
-        qsort(opposite, i, sizeof(char), cmp_char);
+        qsort(opposite, i, sizeof(char), symbol_cmp);
         // for DNA there should be no duplicates but this is future proofing
         // for oneway complementing (which may or may not be ever implemented)
         a = opposite; b = opposite+1;
@@ -768,6 +797,19 @@ static void set_missing_complements(ALPH_READER_T *reader) {
 next_ambig: ;
   }
   free(opposite);
+}
+
+/*
+ * Ensures that a key consisting of comprising characters
+ * will be sorted longest to shortest thus ensuring that
+ * the wildcard is listed first.
+ */
+static int comprise_key_cmp(const void *p1, const void *p2) {
+  int l1, l2;
+  l1 = strlen((const char*)p1);
+  l2 = strlen((const char*)p2);
+  if (l1 != l2) return l2 - l1;
+  return strcmp((const char*)p1, (const char*)p2);
 }
 
 /*
@@ -818,7 +860,7 @@ ALPH_READER_T* alph_reader_create() {
   reader->alph_name = NULL;
   reader->core = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
   reader->ambigs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
-  reader->aliases = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, cleanup_alias_list);
+  reader->aliases = rbtree_create(comprise_key_cmp, rbtree_strcpy, free, NULL, cleanup_alias_list);
   reader->seen_lower_case = false;
   reader->seen_upper_case = false;
   reader->messages = linklst_create();
@@ -1071,7 +1113,7 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   char symbol[2], alias;
   char *temp_complements;
   ARRAYLST_T *alias_list;
-  int i, j, nfull;
+  int i, j, nfull, ncomprise;
   bool both_case;
   // check that we have all the information to do this
   if (!reader->is_done || reader->had_error) return NULL;
@@ -1157,13 +1199,14 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
     }
     alphabet->aliases[i][arraylst_size(alias_list) - 1] = '\0';
   }
+  // set the wildcard to be the symbol that equals the most core symbols
+  alphabet->wildcard = (nfull > alphabet->ncore ? i : 0);
   // iterate over the ambiguous symbols
-  alphabet->wildcard = 0;
-  for (node = rbtree_first(reader->ambigs); node != NULL; node = rbtree_next(node)) {
-    sym = (ALPH_SYM_T*)rbtree_value(node);
-    // skip aliases
-    alias_list = (ARRAYLST_T*)rbtree_get(reader->aliases, sym->comprise);
-    if (((ALPH_SYM_T*)arraylst_get(0, alias_list)) != sym) continue;
+  for (node = rbtree_first(reader->aliases); node != NULL; node = rbtree_next(node)) {
+    alias_list = (ARRAYLST_T*)rbtree_value(node);
+    sym = (ALPH_SYM_T*)arraylst_get(0, alias_list);
+    // skip core symbols
+    if (sym->comprise == NULL) continue;
     // set the symbol
     alphabet->symbols[i] = sym->symbol;
     // name should have been set
@@ -1175,18 +1218,15 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
     // can't set the complement in the loop as the encode array has not been finished
     temp_complements[i] = sym->complement;
     // count the number of comprising symbols
-    alphabet->ncomprise[i] = strlen(sym->comprise);
-    alphabet->comprise[i] = mm_malloc(sizeof(uint8_t) * (alphabet->ncomprise[i] + 1));
-    for (j = 0; j < alphabet->ncomprise[i]; j++) {
+    ncomprise = strlen(sym->comprise);
+    alphabet->ncomprise[i] = ncomprise;
+    alphabet->comprise[i] = mm_malloc(sizeof(uint8_t) * (ncomprise + 1));
+    for (j = 0; j < ncomprise; j++) {
       alphabet->comprise[i][j] = alphabet->encode2core[(uint8_t)sym->comprise[j]];
     }
     alphabet->comprise[i][j] = 0; // zero terminate comprising symbols
     // assign the mapping of symbol to index
     add_encoding(alphabet->encode, both_case, sym->symbol, i);
-    // set the wildcard
-    if (alphabet->wildcard == 0 && alphabet->ncomprise[i] == alphabet->ncore) {
-      alphabet->wildcard = i;
-    }
     // the first item in the list is this symbol so don't store it
     // however we need to allocate space for the null byte so don't subtract 1.
     alphabet->aliases[i] = mm_malloc(sizeof(char) * arraylst_size(alias_list));
