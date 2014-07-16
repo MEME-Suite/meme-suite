@@ -24,7 +24,7 @@
 
 VERBOSE_T verbosity;
 
-int main (void) {
+int main (int argc, char **argv) {
   int nf;
   SRunner *sr = srunner_create(NULL);
   srunner_add_suite(sr, make_array_suite());
@@ -47,7 +47,11 @@ int main (void) {
   srunner_add_suite(sr, make_qvalue_suite());
   srunner_add_suite(sr, make_object_list_suite());
   srunner_add_suite(sr, make_data_block_reader_from_psp_suite());
-  srunner_run_all(sr, CK_NORMAL);
+  if (argc == 3) {
+    srunner_run(sr, argv[1], argv[2], CK_NORMAL);
+  } else {
+    srunner_run_all(sr, CK_NORMAL);
+  }
   nf = srunner_ntests_failed(sr);
   srunner_free(sr);
   return (nf == 0) ? EXIT_SUCCESS : EXIT_FAILURE;

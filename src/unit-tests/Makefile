@@ -17,7 +17,7 @@
 # These are the source files containing the MEME Suite unit tests.
 SRC = \
   meme-unit-tests.c \
-	check-alph-in.c \
+  check-alph-in.c \
   check-array.c \
   check-cisml.c \
   check-gomo.c \
@@ -36,23 +36,11 @@ SRC = \
   check-qvalue.c \
   check-read-mhmm.c \
   check-tree.c \
-	../parser-message.c \
+  ../parser-message.c \
   ../ranksum_test.c \
   ../read_csv.c \
   ../tomtom.c \
   ../zscore.c
-
-# This is the source for the actual 'check' library.
-CHECK_SRC = \
-  check/check.c \
-  check/check_error.c \
-  check/check_list.c \
-  check/check_log.c \
-  check/check_msg.c \
-  check/check_pack.c \
-  check/check_print.c \
-  check/check_run.c \
-  check/check_str.c
 
 MEME_LIBS = \
   ../libcommon.la
@@ -66,11 +54,15 @@ XML2_LIB := $(LOCAL_XML2)
 XML2_CFLAGS := -I../libxml2/include
 endif
 
+# we might need a better way of doing this
+CHECK_LIB := -lcheck -lpthread -lrt
+CHECK_CFLAGS :=
+
 all: unittests
 
-unittests:  $(CHECK_SRC) $(SRC) $(MEME_LIBS)
-	../../libtool --mode=link --tag=CC gcc -Icheck -I.. $(SRC) $(CHECK_SRC) \
-		$(MEME_LIBS) $(XML2_CFLAGS) $(XML2_LIB) -o unittests
+unittests:  $(SRC) $(MEME_LIBS)
+	../../libtool --mode=link --tag=CC gcc -I.. -I../.. $(SRC) \
+		$(MEME_LIBS) $(XML2_CFLAGS) $(XML2_LIB) $(CHECK_CFLAGS) $(CHECK_LIB) -o unittests
 
 .PHONY : check clean
 
