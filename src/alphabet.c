@@ -58,6 +58,7 @@ ALPH_T* alph_dna() {
   alph_reader_ambig(factory, 'V', "Not T", -1, "ACG");
   alph_reader_ambig(factory, 'N', "Any base", -1, "ACGT");
   alph_reader_ambig(factory, 'X', "Any base", -1, "ACGT");
+  alph_reader_ambig(factory, '.', "", -1, ""); // gap
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
@@ -91,6 +92,7 @@ ALPH_T* alph_rna() {
   alph_reader_ambig(factory, 'V', "Not U", -1, "ACG");
   alph_reader_ambig(factory, 'N', "Any base", -1, "ACGU");
   alph_reader_ambig(factory, 'X', "Any base", -1, "ACGU");
+  alph_reader_ambig(factory, '.', "", -1, ""); // gap
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
@@ -131,10 +133,31 @@ ALPH_T* alph_protein() {
   alph_reader_ambig(factory, 'Z', "Glutamine or Glutamic acid", -1, "QE");
   alph_reader_ambig(factory, 'J', "Leucine or Isoleucine", -1, "LI");
   alph_reader_ambig(factory, 'X', "Any amino acid", -1, "ARNDCEQGHILKMFPSTWYV");
+  alph_reader_ambig(factory, '*', "", -1, ""); // stop codon
+  alph_reader_ambig(factory, '.', "", -1, ""); // gap
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
   alphabet->flags |= ALPH_FLAG_BUILTIN_PROTEIN;
+  return alphabet;
+}
+
+/*
+ * alph_generic
+ * Get a alphabet with all the passed characters as core symbols.
+ */
+ALPH_T* alph_generic(const char *core_symbols) {
+  const char *s;
+  ALPH_READER_T *factory;
+  ALPH_T *alphabet;
+  factory = alph_reader_create();
+  alph_reader_header(factory, 1, "");
+  for (s = core_symbols; *s; s++) {
+    alph_reader_core(factory, *s, "", 0x000000, '\0');
+  }
+  alph_reader_done(factory);
+  alphabet = alph_reader_alphabet(factory);
+  alph_reader_destroy(factory);
   return alphabet;
 }
 
@@ -439,8 +462,152 @@ ALPH_T* alph_type(const char *alphabet, int max) {
 }
 
 /*
+ * resize_markov_model
+ * Allow extending a markov model to allow for a larger alphabet - for example
+ * to add ambiguous symbols which can be derived from the exising ones.
+ */
+static void resize_markov_model(int asize0, int asize1, ARRAY_T *tuples, int *order_p) {
+  int i, j, ntuples, order, *indexes, len, index0, index1, last;
+  assert(asize0 > 0 && asize0 < asize1);
+  // given that we know the alphabet size intially we can work out the order of the model
+  i = 0;
+  ntuples = 0;
+  while (ntuples < get_array_length(tuples)) {
+    ntuples += pow(asize0, ++i);
+  }
+  if (ntuples != get_array_length(tuples)) die("Markov model resize failed due to incorrect specified initial alphabet size");
+  order = i - 1;
+  // calculate the new tuple count needed to fit the new alphabet size
+  for (i = 0, ntuples = 0; i <= order; i++) ntuples += pow(asize1, i + 1);
+  // resize the array
+  resize_array(tuples, ntuples);
+  // now start moving entries working in reverse order so collisions don't occur
+  indexes = mm_malloc(sizeof(int) * (order + 1));
+  last = get_array_length(tuples);
+  for (len = order + 1; len > 0; len--) { // length
+    // set indexes to last value in alphabet
+    for (i = 0; i < len; i++) indexes[i] = asize0;
+    i = order;
+    while (i >= 0) {
+      // convert indexes into positions in the old and new background
+      index0 = indexes[0];
+      index1 = indexes[0];
+      for (j = 1; j <= order; j++) {
+        index0 = (index0 * asize0) + indexes[j];
+        index1 = (index1 * asize1) + indexes[j];
+      }
+      index0 -= 1;
+      index1 -= 1;
+      // zero any missed tuples
+      for (j = last - 1; j > index1; j--) {
+        set_array_item(j, 0.0, tuples);
+      }
+      // set the moved item
+      set_array_item(index1, get_array_item(index0, tuples), tuples);
+      // update the last set index
+      last = index1;
+      // deincrement
+      for (i = len - 1; i >= 0; i--) {
+        indexes[i]--;
+        if (indexes[i] > 0) {
+          break;
+        } else {
+          indexes[i] = asize0;
+        }
+      }
+    }
+  }
+  free(indexes);
+  if (order_p != NULL) *order_p = order;
+}
+
+/*
+ * Given a markov model with frequencies for the core letters, calculate the
+ * values of the ambiguous letters from sums of the core letter values.
+ * As an alterntive to having all the ambiguous values it can be limited
+ * to the wildcard only which is assumed to be the first symbol after the core
+ * symbols.
+ */
+void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY_T* tuples) {
+  int order, asize, index, index2, i, j, k;
+  int *indexes, *pos;
+  double value, sum;
+  bool first;
+  asize = (wildcard_only ? alph_size_core(alph) + 2 : alph_size_full(alph));
+  // resize the array to fit the new tuples
+  resize_markov_model(alph_size_core(alph), asize, tuples, &order);
+  // now iterate over all 
+  indexes = mm_malloc(sizeof(int) * (order + 1));
+  pos = mm_malloc(sizeof(int) * (order + 1));
+  for (len = order + 1; len > 0; len--) { // length
+    // set indexes to last value in alphabet
+    for (i = 0; i < len; i++) indexes[i] = asize;
+    i = len;
+    while (i >= 0) {
+      // skip any index that doesn't include ambiguous characters
+      for (j = 0; j < len; j++) {
+        if (indexes[j] > alph_size_core(alph)) break;
+      }
+      if (j == len) goto next_index;
+      // convert index into position
+      index = indexes[0];
+      for (j = 1; j < len; j++) {
+        index = (index1 * asize) + indexes[j];
+      }
+      index -= 1;
+      first = true;
+      // determine indexes of all comprising
+      for (j = 0; j < len; j++) pos[j] = 0;
+      j = len - 1;
+      while (j >= 0) {
+        // calculate the index substituting comprising characters
+        index2 = alph_comprise(alph, indexes[0], pos[0]) + 1;
+        for (k = 1; k < len; k++) {
+          index2 = (index2 * asize) + alph_comprise(alph, indexes[k], pos[k]) + 1;
+        }
+        index2 -= 1;
+        value = get_array_item(index2, tuples);
+        // now sum values
+        if (first) {
+          sum = value;
+          first = false;
+        } else {
+          if (log_space) {
+            sum = LOG_SUM(sum, value);
+          } else {
+            sum += value;
+          }
+        }
+        // increment
+        for (j = len - 1; j >= 0; j--) {
+          pos[j]++;
+          if (pos[j] < alph_ncomprise(alph, indexes[j])) {
+            break;
+          } else {
+            pos[j] = 0;
+          }
+        }
+      }
+      // set value
+      set_array_item(index, sum, tuples);
+next_index:
+      // deincrement
+      for (i = len - 1; i >= 0; i--) {
+        indexes[i]--;
+        if (indexes[i] > 0) {
+          break;
+        } else {
+          indexes[i] = asize0;
+        }
+      }
+    }
+  }
+}
+
+/*
  * Calculate the values of the ambiguous letters from sums of
- * the normal letter values.
+ * the normal letter values (0-order only).
+ * Assumes the array is already large enough for the ambigous values.
  */
 void calc_ambigs(ALPH_T* alph, BOOLEAN_T log_space, ARRAY_T* array) {
   int i;
@@ -592,10 +759,10 @@ ARRAY_T* get_background(ALPH_T *alph, char* bg_filename) {
 /*
  * Parse a line of the background file
  */
-static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, STR_T *line, ARRAY_T *tuples) {
+static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, int order, STR_T *line, ARRAY_T *tuples) {
   char *symbols, *symbol;
   double frequency;
-  int matches, index, symbol_index, i;
+  int matches, index, symbol_index, i, ntuples;
   // remove everything after a comment
   for (i = 0; i < str_len(line); i++) {
     if (str_char(line, i) == '#') {
@@ -624,11 +791,20 @@ static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, STR_
           "probability of zero which is not supported. Regenerate your "
           "background using pseudocounts to avoid this problem.", symbols);
     }
-    if (index >= get_array_length(tuples)) {
+    if (index < get_array_length(tuples)) {
+      // check that we haven't already got a result for this sequence
       if (get_array_item(index, tuples) != -1) {
         die("The background file lists multiple entries for the same "
             "sequence of core symbols %s.", symbols);
       }
+      set_array_item(index, frequency, tuples);
+    } else if (order < 0) {
+      // expand the tuples array to fit
+      for (ntuples = 0, i = 1; index >= ntuples; i++) {
+        ntuples += pow(alph->ncore, i);
+      }
+      resize_array(tuples, ntuples);
+      // store the frequency
       set_array_item(index, frequency, tuples);
     }
   }
@@ -667,7 +843,11 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int order, bool rc, char *bg_filename) 
   char buffer[100];
   STR_T *line;
   // calculate how many different counts we need for this order model
-  for (i = 0, ntuples = 0; i <= order; i++) ntuples += pow(alph->ncore, i+1);
+  if (order >= 0) {
+    for (i = 0, ntuples = 0; i <= order; i++) ntuples += pow(alph->ncore, i+1);
+  } else {
+    ntuples = alph->ncore;
+  }
   // allocate the storage for the tuples
   tuples = allocate_array(ntuples);
   // initialise the counts to -1 so we know if any are missing
@@ -696,21 +876,25 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int order, bool rc, char *bg_filename) 
       }
       offset = i;
       // process the line
-      bgfile_line(alph, line, tuples);
+      bgfile_line(alph, order, line, tuples);
       str_clear(line);
     }
   }
   // process the final line
-  if (str_len(line) > 0) bgfile_line(alph, line, tuples);
+  if (str_len(line) > 0) bgfile_line(alph, order, line, tuples);
   str_clear(line);
   // check that all tuples were set
-  for (i = 0; i < ntuples; i++) {
+  for (i = 0; i < get_array_length(tuples); i++) {
     if (get_array_item(i, tuples) == -1) {
       die("The background file does not contain an entry for the"
           " symbol sequence %s.", bgfile_symbols(alph, i));
     }
   }
   // average reverse complement probabilites together if requested
+  if (order < 0) {
+    // determine from the array size what order we actually used
+    for (i = get_array_length(tuples), order = -1; i > 0; i = (i - 1) / alph->ncore) order++;
+  }
   if (rc) average_rc(alph, order + 1, 0, 0, tuples);
   return tuples;
 }
@@ -1099,14 +1283,14 @@ void xlate_print(XLATE_T *translator, FILE *out) {
     // print if the resulting symbol is not the wildcard
     if (translator->xlate[index] != 0 && translator->xlate[index] != wild) {
       for (j = 0; j < translator->src_nsym; j++) {
-        fprintf(out, "%c", alph_char(translator->src_alph, symi[j]));
+        fprintf(out, "%c", alph_char(translator->src_alph, symi[j] - 1));
       }
       fprintf(out, " = %c\n", alph_char(translator->dest_alph, translator->xlate[index] - 1));
     }
     // increment loop
     for (i = translator->src_nsym - 1; i >= 0; i--) {
       symi[i]++;
-      if (symi[i] < alph_size_full(translator->src_alph)) {
+      if (symi[i] <= alph_size_full(translator->src_alph)) {
         break;
       } else {
         symi[i] = 0;

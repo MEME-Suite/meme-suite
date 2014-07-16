@@ -111,6 +111,12 @@ ALPH_T* alph_rna();
 ALPH_T* alph_protein();
 
 /*
+ * alph_generic
+ * Get a alphabet with all the passed characters as core symbols.
+ */
+ALPH_T* alph_generic(const char *core_symbols);
+
+/*
  * alph_load
  * load the alphabet from a file.
  */
@@ -196,6 +202,11 @@ static inline const char* alph_name(const ALPH_T *alph) {
  * Get the alphabet index of the wildcard if one exists or -1 if there is no wildcard
  */
 #define alph_wild(alph) ((alph)->wildcard - 1)
+
+/*
+ * Get the complement index of a index. 
+ */
+#define alph_complement(alph, index) ((alph)->complement[index] - 1)
 
 /*
  * Get the letter at an index of the alphabet
@@ -385,5 +396,42 @@ void xlate_destroy(XLATE_T *translator);
  * Print out all translations that don't equal the wildcard.
  */
 void xlate_print(XLATE_T *translator, FILE *out);
+
+/*
+ * xlate_src_alph
+ * Get the source alphabet of the translator.
+ */
+#define xlate_src_alph(translator) ((translator)->src_alph)
+
+/*
+ * xlate_src_nsyms
+ * Get the number of symbols that will be translated.
+ */
+#define xlate_src_nsyms(translator) ((translator)->src_nsym)
+
+/*
+ * xlate_dest_alph
+ * Get the destination alphabet of the translator.
+ */
+#define xlate_dest_alph(translator) ((translator)->dest_alph)
+
+/*
+ * xlate_index
+ * Convert a subsequence into a index for translating
+ */
+static inline __attribute__((always_inline)) int xlate_index(XLATE_T *xlate, const char *sequence) {
+  int i, index;
+  index = xlate->src_alph->encode[(uint8_t)sequence[0]];
+  for (i = 1; i < xlate->src_nsym; i++) {
+    index = (index * (xlate->src_alph->nfull + 1)) + xlate->src_alph->encode[(uint8_t)sequence[i]];
+  }
+  return index;
+}
+
+/*
+ * xlate_transform
+ * Transforms an index generated from a sequence into a
+ */
+#define xlate_transform(translator, index) ((translator)->xlate[index] - 1)
 
 #endif

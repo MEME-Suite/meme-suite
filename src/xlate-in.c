@@ -31,9 +31,9 @@ static void add_msg(XLATE_READER_T *reader, PARMSG_T *msg) {
 static inline __attribute__((always_inline)) uint32_t s2i(ALPH_T *alph, const char *sym) {
   const char *s;
   uint32_t index;
-  index = alph_index(alph, *sym);
+  index = alph_index(alph, *sym) + 1;
   for (s = sym+1; *s; s++) {
-    index = (index * alph_size_full(alph)) + alph_index(alph, *s);
+    index = (index * alph_size_full(alph)) + (alph_index(alph, *s) + 1);
   }
   return index;
 }
@@ -106,7 +106,7 @@ void xlate_reader_add(XLATE_READER_T* reader, const char *src_sym, const char *d
   if (!check_symbols(reader, "source", t->src_alph, src_sym, &(t->src_nsym))) return;
   if (!check_symbols(reader, "destination", t->dest_alph, dest_sym, &(t->dest_nsym))) return;
   if (t->xlate == NULL) {
-    count = pow(alph_size_full(t->src_alph), t->src_nsym);
+    count = pow(alph_size_full(t->src_alph) + 1, t->src_nsym);
     t->xlate = mm_malloc(sizeof(uint32_t) * count);
     memset(t->xlate, 0, sizeof(uint32_t) * count);
   }
@@ -140,6 +140,15 @@ void xlate_reader_done(XLATE_READER_T* reader) {
     // check to see if this is set already
     if (t->xlate[index]) goto next_index;
     // Not set! 
+    // First check that it's not a error state.
+    for (j = 0; j < t->src_nsym; j++) {
+      if (symi[j] == 0) {
+        // this is an error state because one of the input symbols was unknown
+        // so we translate it to the wildcard
+        t->xlate[index] = alph_wild(t->dest_alph) + 1;
+        goto next_index;
+      }
+    }
     // This might be because it contains ambiguous symbols in which case we
     // iterate over all matching core symbols and make a list of matching
     // target symbols.
@@ -153,7 +162,7 @@ void xlate_reader_done(XLATE_READER_T* reader) {
       // convert into a index for the matching string of only core symbols
       index2 = 0;
       for (k = 0; k < t->src_nsym; k++) {
-        index2 = (index2 * alph_size_full(t->src_alph)) + alph_comprise(t->src_alph, symi[k], cmpi[k]);
+        index2 = (index2 * (alph_size_full(t->src_alph) + 1)) + (alph_comprise(t->src_alph, symi[k], cmpi[k]) + 1);
       }
       // lookup the core symbol
       if (t->xlate[index2]) {
@@ -222,7 +231,7 @@ void xlate_reader_done(XLATE_READER_T* reader) {
 next_index:
     for (i = t->src_nsym - 1; i >= 0; i--) {
       symi[i]++;
-      if (symi[i] < alph_size_full(t->src_alph)) {
+      if (symi[i] <= alph_size_full(t->src_alph)) {
         break;
       } else {
         symi[i] = 0;
@@ -249,7 +258,7 @@ XLATE_T* xlate_reader_translator(XLATE_READER_T* reader) {
   result->src_nsym = t->src_nsym;
   result->dest_alph = alph_hold(t->dest_alph);
   result->dest_nsym = t->dest_nsym;
-  count = pow(alph_size_full(t->src_alph), t->src_nsym);
+  count = pow(alph_size_full(t->src_alph) + 1, t->src_nsym);
   result->xlate = mm_malloc(sizeof(uint32_t) * count);
   memcpy(result->xlate, t->xlate, sizeof(uint32_t) * count);
   return result;
