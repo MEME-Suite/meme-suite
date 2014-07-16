@@ -44,6 +44,7 @@ SRC = \
 
 MEME_LIBS = \
   ../libcommon.la
+MEME_CFLAGS := -ggdb -Og
 
 LOCAL_XML2 := $(wildcard ../libxml2/libxml2.la)
 ifeq ($(strip $(LOCAL_XML2)), )
@@ -62,7 +63,8 @@ all: unittests
 
 unittests:  $(SRC) $(MEME_LIBS)
 	../../libtool --mode=link --tag=CC gcc -I.. -I../.. $(SRC) \
-		$(MEME_LIBS) $(XML2_CFLAGS) $(XML2_LIB) $(CHECK_CFLAGS) $(CHECK_LIB) -o unittests
+		 $(MEME_CFLAGS) $(MEME_LIBS) $(XML2_CFLAGS) $(XML2_LIB) \
+		 $(CHECK_CFLAGS) $(CHECK_LIB) -o unittests
 
 .PHONY : check clean
 
