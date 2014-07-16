@@ -18,6 +18,7 @@
 SRC = \
   meme-unit-tests.c \
   check-alph-in.c \
+  check-alphabet.c \
   check-array.c \
   check-cisml.c \
   check-gomo.c \
@@ -44,7 +45,7 @@ SRC = \
 
 MEME_LIBS = \
   ../libcommon.la
-MEME_CFLAGS := -ggdb -Og
+MEME_CFLAGS := -ggdb -O0
 
 LOCAL_XML2 := $(wildcard ../libxml2/libxml2.la)
 ifeq ($(strip $(LOCAL_XML2)), )

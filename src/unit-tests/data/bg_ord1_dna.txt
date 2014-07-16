@@ -1,0 +1,24 @@
+# 1-order Markov frequencies from file ../../../doc/examples/sample-dna-Klf1.fa
+# seqs: 904    min: 500    max: 500    avg: 500.0    sum: 452000
+# order 0
+A 2.548e-01
+C 2.446e-01
+G 2.433e-01
+T 2.572e-01
+# order 1
+AA 6.871e-02
+AC 5.377e-02
+AG 8.067e-02
+AT 5.167e-02
+CA 7.538e-02
+CC 7.034e-02
+CG 1.667e-02
+CT 8.227e-02
+GA 6.285e-02
+GC 5.698e-02
+GG 6.961e-02
+GT 5.383e-02
+TA 4.786e-02
+TC 6.356e-02
+TG 7.636e-02
+TT 6.946e-02
