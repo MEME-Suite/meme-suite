@@ -13,3 +13,4 @@ H = ACT
 V = ACG
 N = ACGT
 X = ACGT
+. =

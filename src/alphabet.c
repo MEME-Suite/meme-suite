@@ -529,7 +529,7 @@ static void resize_markov_model(int asize0, int asize1, ARRAY_T *tuples, int *or
  * symbols.
  */
 void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY_T* tuples) {
-  int order, asize, index, index2, i, j, k;
+  int order, asize, index1, index2, i, j, k, len;
   int *indexes, *pos;
   double value, sum;
   bool first;
@@ -550,11 +550,11 @@ void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY
       }
       if (j == len) goto next_index;
       // convert index into position
-      index = indexes[0];
+      index1 = indexes[0];
       for (j = 1; j < len; j++) {
-        index = (index1 * asize) + indexes[j];
+        index1 = (index1 * asize) + indexes[j];
       }
-      index -= 1;
+      index1 -= 1;
       first = true;
       // determine indexes of all comprising
       for (j = 0; j < len; j++) pos[j] = 0;
@@ -589,7 +589,7 @@ void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY
         }
       }
       // set value
-      set_array_item(index, sum, tuples);
+      set_array_item(index1, sum, tuples);
 next_index:
       // deincrement
       for (i = len - 1; i >= 0; i--) {
@@ -597,7 +597,7 @@ next_index:
         if (indexes[i] > 0) {
           break;
         } else {
-          indexes[i] = asize0;
+          indexes[i] = asize;
         }
       }
     }
