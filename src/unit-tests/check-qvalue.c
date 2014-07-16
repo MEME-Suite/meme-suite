@@ -230,7 +230,7 @@ static void teardown (void) {
 }
 
 Suite *make_qvalue_suite (void) {
-  Suite *s = suite_create("\nUnit tests for qvalue\n");
+  Suite *s = suite_create("qvalue");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_qvalue);

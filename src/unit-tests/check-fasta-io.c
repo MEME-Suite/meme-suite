@@ -71,7 +71,7 @@ static void teardown (void) {
 }
 
 Suite *make_fasta_io_suite (void) {
-  Suite *s = suite_create("\nUnit tests for fasta-io\n");
+  Suite *s = suite_create("fasta-io");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_read_one_fasta);

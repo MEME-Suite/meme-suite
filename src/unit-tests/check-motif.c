@@ -129,7 +129,7 @@ static void teardown (void) {
 }
 
 Suite *make_motif_suite (void) {
-  Suite *s = suite_create("\nUnit tests for motif\n");
+  Suite *s = suite_create("motif");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_motif_functions);

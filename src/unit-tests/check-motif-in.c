@@ -358,7 +358,7 @@ static void teardown (void) {
 }
 
 Suite *make_meme_io_suite (void) {
-  Suite *s = suite_create("\nUnit tests for meme-io\n");
+  Suite *s = suite_create("meme-io");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_read_dna_html_meme_file);

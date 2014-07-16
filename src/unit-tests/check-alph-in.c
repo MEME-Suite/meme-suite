@@ -53,7 +53,7 @@ static void teardown (void) {
 }
 
 Suite *make_alph_in_suite (void) {
-  Suite *s = suite_create("\nUnit tests for custom alphabet support\n");
+  Suite *s = suite_create("alph-in");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_read_alphabet_from_file);

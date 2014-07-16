@@ -74,7 +74,7 @@ static void teardown (void) {
 }
 
 Suite *make_data_block_reader_from_fasta_suite (void) {
-  Suite *s = suite_create("\nUnit tests for data-block-reader-from-fasta\n");
+  Suite *s = suite_create("data-block-reader-from-fasta");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_seq_reader);

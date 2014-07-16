@@ -283,7 +283,7 @@ static void teardown (void) {
 }
 
 Suite *make_tomtom_suite (void) {
-  Suite *s = suite_create("\nUnit tests for tomtom\n");
+  Suite *s = suite_create("tomtom");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_scores_distance_measures);

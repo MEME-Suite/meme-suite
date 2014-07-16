@@ -85,7 +85,7 @@ static void teardown (void) {
 }
 
 Suite *make_substmatrix_suite (void) {
-  Suite *s = suite_create("\nUnit tests for substitution matrix\n");
+  Suite *s = suite_create("substmatrix");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_build_substmatrix_table);

@@ -728,7 +728,7 @@ static void teardown (void) {
 }
 
 Suite *make_cisml_suite (void) {
-  Suite *s = suite_create("\nUnit tests for cisml\n");
+  Suite *s = suite_create("cisml");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_pattern);
