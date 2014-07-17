@@ -16,9 +16,6 @@
 // A sequence object.
 typedef struct seq SEQ_T;
 
-// A background calculation object.
-typedef struct bgcalc BGCALC_T;
-
 #define SEQ_KEEP 1
 #define SEQ_NOAMBIG 2
 
