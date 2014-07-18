@@ -80,7 +80,6 @@ typedef struct options {
   char* seq_filename;           // Name of file containg sequences.
   char* seq_name;               // Use this sequence name in the output.
 
-  int max_seq_length;    // Maximum allowed sequence length.
   int max_stored_scores; // Maximum number of matches to store per pattern.
 
   double alpha;       // Non-motif specific scale factor.
@@ -156,7 +155,6 @@ static void process_command_line(
   cmdoption const fimo_options[] = {
     {"alpha", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
-    {"max-seq-length", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
     {"max-strand", NO_VALUE},
     {"motif", REQUIRED_VALUE},
@@ -184,7 +182,6 @@ static void process_command_line(
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
     "     --bgfile <background> (default from NR sequence database)\n"
-    "     --max-seq-length <int> (default=2.5e8)\n"
     "     --max-stored-scores <int> (default=100000)\n"
     "     --max-strand\n"
     "     --motif <id> (default=all)\n"
@@ -225,7 +222,6 @@ static void process_command_line(
   options->prior_distribution_filename = NULL;
   options->seq_filename = NULL;
 
-  options->max_seq_length = MAX_SEQ;
   options->max_stored_scores = 100000;
 
 
@@ -267,10 +263,6 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "alpha") == 0) {
       options->alpha = atof(option_value);
-    }
-    else if (strcmp(option_name, "max-seq-length") == 0) {
-      // Use atof and cast to be able to read things like 1e8.
-      options->max_seq_length = (int)atof(option_value);
     }
     else if (strcmp(option_name, "max-stored-scores") == 0) {
       // Use atof and cast to be able to read things like 1e8.
@@ -985,12 +977,6 @@ static  void print_settings_xml(
     "<setting name=\"%s\">%s</setting>\n",
     "scan both strands",
     boolean_to_string(options->scan_both_strands)
-  );
-  fprintf(
-    out,
-    "<setting name=\"%s\">%d</setting>\n",
-    "max sequence length",
-    options->max_seq_length
   );
   fprintf(
     out,
