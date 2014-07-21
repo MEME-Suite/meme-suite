@@ -33,7 +33,8 @@ static inline __attribute__((always_inline)) uint32_t s2i(ALPH_T *alph, const ch
   uint32_t index;
   index = alph_index(alph, *sym) + 1;
   for (s = sym+1; *s; s++) {
-    index = (index * alph_size_full(alph)) + (alph_index(alph, *s) + 1);
+    // alphabet size plus 1 for unknown symbols
+    index = (index * (alph_size_full(alph) + 1)) + (alph_index(alph, *s) + 1);
   }
   return index;
 }
@@ -110,7 +111,7 @@ void xlate_reader_add(XLATE_READER_T* reader, const char *src_sym, const char *d
     t->xlate = mm_malloc(sizeof(uint32_t) * count);
     memset(t->xlate, 0, sizeof(uint32_t) * count);
   }
-  t->xlate[s2i(t->src_alph, src_sym)] = s2i(t->dest_alph, dest_sym) + 1;
+  t->xlate[s2i(t->src_alph, src_sym)] = alph_index(t->dest_alph, dest_sym[0]) + 1;
 }
 
 /*
@@ -162,7 +163,8 @@ void xlate_reader_done(XLATE_READER_T* reader) {
       // convert into a index for the matching string of only core symbols
       index2 = 0;
       for (k = 0; k < t->src_nsym; k++) {
-        index2 = (index2 * (alph_size_full(t->src_alph) + 1)) + (alph_comprise(t->src_alph, symi[k], cmpi[k]) + 1);
+        index2 = (index2 * (alph_size_full(t->src_alph) + 1)) +
+          (alph_comprise(t->src_alph, symi[k] - 1, cmpi[k]) + 1);
       }
       // lookup the core symbol
       if (t->xlate[index2]) {
@@ -183,7 +185,7 @@ void xlate_reader_done(XLATE_READER_T* reader) {
       // increment comprising symbols loop
       for (j = t->src_nsym - 1; j >= 0; j--) {
         cmpi[j]++;
-        if (cmpi[j] < alph_ncomprise(t->src_alph, symi[j])) {
+        if (cmpi[j] < alph_ncomprise(t->src_alph, symi[j] - 1)) {
           break;
         } else {
           cmpi[j] = 0;

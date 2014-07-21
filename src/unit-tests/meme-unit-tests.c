@@ -23,6 +23,7 @@
 #include "check-gomo.h"
 #include "check-qvalue.h"
 #include "check-object-list.h"
+#include "check-xlate-in.h"
 
 VERBOSE_T verbosity;
 
@@ -58,6 +59,7 @@ int main (int argc, char **argv) {
   srunner_add_suite(sr, make_qvalue_suite());
   srunner_add_suite(sr, make_object_list_suite());
   srunner_add_suite(sr, make_data_block_reader_from_psp_suite());
+  srunner_add_suite(sr, make_xlate_in_suite());
   suite = NULL;
   no_fork = false;
   while (1) {

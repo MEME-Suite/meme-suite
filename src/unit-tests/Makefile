@@ -37,6 +37,7 @@ SRC = \
   check-qvalue.c \
   check-read-mhmm.c \
   check-tree.c \
+  check-xlate-in.c \
   ../parser-message.c \
   ../ranksum_test.c \
   ../read_csv.c \
