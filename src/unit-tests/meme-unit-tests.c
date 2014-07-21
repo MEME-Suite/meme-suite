@@ -1,6 +1,7 @@
 #include <stdlib.h>
 
 #include <check.h>
+#include <getopt.h>
 #include "../utils.h"
 #include "check-motif.h"
 #include "check-alph-in.h"
@@ -26,10 +27,16 @@
 VERBOSE_T verbosity;
 
 int main (int argc, char **argv) {
+  bool no_fork;
+  SRunner *sr;
+  int nf;
   const char *suite;
   const char *tcase;
-  int nf;
-  SRunner *sr = srunner_create(NULL);
+  struct option args[] = {
+    {"no_fork", no_argument, NULL, 'f'},
+    {NULL, 0, NULL, 0} // boundary indicator
+  };
+  sr = srunner_create(NULL);
   srunner_add_suite(sr, make_array_suite());
   srunner_add_suite(sr, make_alph_in_suite());
   srunner_add_suite(sr, make_alphabet_suite());
@@ -52,15 +59,26 @@ int main (int argc, char **argv) {
   srunner_add_suite(sr, make_object_list_suite());
   srunner_add_suite(sr, make_data_block_reader_from_psp_suite());
   suite = NULL;
+  no_fork = false;
+  while (1) {
+    int opt = getopt_long_only(argc, argv, "", args, NULL);
+    if (opt == -1) break;    
+    switch (opt) {
+      case 'f':
+        no_fork = true;
+        break;
+    }
+  }
   tcase = NULL;
-  if (argc >= 2) {
-    suite = argv[1];
+  if (argc > optind) {
+    suite = argv[optind];
     if (suite[0] == '-' && suite[1] == '\0') suite = NULL;
   }
-  if (argc >= 3) {
-    tcase = argv[2];
+  if (argc > (optind + 1)) {
+    tcase = argv[optind + 1];
     if (tcase[0] == '-' && tcase[1] == '\0') tcase = NULL;
   }
+  srunner_set_fork_status(sr, (no_fork ? CK_NOFORK : CK_FORK));
   srunner_run(sr, suite, tcase, CK_NORMAL);
   nf = srunner_ntests_failed(sr);
   srunner_free(sr);
