@@ -1,4 +1,4 @@
-#!/usr/bin/perl test_driver --status
+#!/usr/bin/perl test_driver
 &test(
   'ama1', 'max-odds, no p-values',
   'ama', '',

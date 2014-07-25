@@ -55,8 +55,9 @@ test_driver [options] <TEST>+
     --noclean
       Do not remove test files from passing tests.
 
-    --status
-      Test status will be reported as an exit code: 0 = success, 1 = failure, 77 = skipped, 99 = error
+    --nostatus
+      By default status will be reported as an exit code: 0 = success, 1 = failure, 77 = skipped, 99 = error
+      This option turns off status reporting.
 
     --help|?
       Display this help message
@@ -77,7 +78,7 @@ my $cores = 1;
 my $update = undef;
 my $comprehensive = 0; # FALSE
 my $noclean = 0; # FALSE
-my $report_status = 0; # FALSE
+my $report_status = 1; # TRUE
 my $noxml = 0; # FALSE
 my @tests = ();
 my %results = (PASS => 0, FAIL => 0, XPASS => 0, XFAIL => 0, SKIP => 0, ERROR => 0);
@@ -108,7 +109,7 @@ sub setup {
     "cores=i" => \$cores,
     "comprehensive" => \$comprehensive,
     "noclean" =>\$noclean,
-    "status" => \$report_status,
+    "nostatus" => sub { $report_status = 0; },
     "help|?" => \$help
   ) or pod2usage(2);
   pod2usage(0) if $help;
