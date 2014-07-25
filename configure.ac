@@ -9,7 +9,20 @@ AC_INIT([meme], [4.10.0])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE([1.9 tar-pax])
+AM_INIT_AUTOMAKE(
+  m4_esyscmd(
+    [
+      echo 1.9
+      echo tar-pax
+      case `automake --version | head -n 1` in 
+        *1.9*);; 
+        *1.10*);; 
+        *1.11*);; 
+        *) echo subdir-objects;; 
+      esac
+    ]
+  )
+)
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})
 
