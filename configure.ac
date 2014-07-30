@@ -9,12 +9,26 @@ AC_INIT([meme], [4.10.0])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE([1.9 tar-pax])
+AM_INIT_AUTOMAKE(
+  m4_esyscmd(
+    [
+      echo 1.9
+      echo tar-pax
+      case `automake --version | head -n 1` in 
+        *1.9*);; 
+        *1.10*);; 
+        *1.11*);; 
+        *) echo subdir-objects;; 
+      esac
+    ]
+  )
+)
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
-AM_PROG_CC_C_O
+AC_PROG_CC
+AC_PROG_CC_C_O
 AC_PROG_LIBTOOL
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
@@ -154,6 +168,50 @@ case $host in
       ;;
 esac
 
+# Check for compiler-specific settings
+LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
+if test "${GCC}" = "yes"; then
+  ac_cc_opt="-O3"
+  ac_cc_debug_opt="-O0"
+  ac_cc_warn="-Wall -Wno-unused"
+  ac_cc_debug="-ggdb"
+  # Check for OS X llvm (clang) compiler
+  if `gcc --version |grep llvm >/dev/null`; then
+    ac_cc_debug="-g"
+  fi
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+else
+  ac_cc_opt="-O"
+  ac_cc_debug_opt=""
+  ac_cc_warn=""
+  ac_cc_debug="-g"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+fi
+
+# For potentially parallel programs, the correct version (serial or parallel)
+# is built in the /parallel directory.  That is why MPICC is set to CC below.
+if test "$parallel" = "yes"; then
+   MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
+   lammpi=`strings $MPICC | grep liblam`;
+   openmpi=`strings $MPICC | grep openmpi`;
+   if test -n "$lammpi" ; then
+      MPI_CMD="\${prefix}/bin/lrun -n";
+      MPITYPE="lam"
+      LAMBIN="$mpidir/bin"
+   else
+      MPI_CMD="${MPIRUN} -np";
+      MPITYPE="mpich"
+   fi
+else
+  MPICC=${CC}
+  MPIINC=""
+  MPILIBDIR=""
+  MPIFLAGS=""
+fi
+
+AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
+AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
+
 ####################################
 # Check for configuration switches
 ####################################
@@ -164,7 +222,7 @@ AC_ARG_ENABLE(
     [  --enable-debug           Produce an executable with debugging symbols. Default is disabled.],
     [if test "$enableval" = "yes"; then
         DEBUG_FLAGS="$ac_cc_debug";
-        ac_cc_opt="-O0";
+        OPT_FLAGS="$ac_cc_debug_opt";
      fi],
     [DEBUG_FLAGS=""])
 
@@ -175,7 +233,7 @@ AC_ARG_ENABLE(
     [if test "$enableval" = "yes"; then
        OPT_FLAGS="$ac_cc_opt";
      fi],
-    [OPT_FLAGS="$ac_cc_opt"])
+    [])
 
 # get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
@@ -213,48 +271,6 @@ AC_ARG_ENABLE(
 if test "$serial" = "yes"; then
     parallel="no";
 fi
-
-# Check for compiler-specific settings
-LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
-if test "${CC}" = "gcc"; then
-  ac_cc_opt="-O3"
-  ac_cc_warn="-Wall -Wno-unused"
-  ac_cc_debug="-ggdb"
-  # Check for OS X llvm (clang) compiler
-  if `gcc --version |grep llvm >/dev/null`; then
-    ac_cc_debug="-g"
-  fi
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
-else
-  ac_cc_opt="-O"
-  ac_cc_warn=""
-  ac_cc_debug="-g"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
-fi
-
-# For potentially parallel programs, the correct version (serial or parallel)
-# is built in the /parallel directory.  That is why MPICC is set to CC below.
-if test "$parallel" = "yes"; then
-   MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
-   lammpi=`strings $MPICC | grep liblam`;
-   openmpi=`strings $MPICC | grep openmpi`;
-   if test -n "$lammpi" ; then
-      MPI_CMD="\${prefix}/bin/lrun -n";
-      MPITYPE="lam"
-      LAMBIN="$mpidir/bin"
-   else
-      MPI_CMD="${MPIRUN} -np";
-      MPITYPE="mpich"
-   fi
-else
-  MPICC=${CC}
-  MPIINC=""
-  MPILIBDIR=""
-  MPIFLAGS=""
-fi
-
-AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
-AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
 AC_ARG_ENABLE(
     webservice,
