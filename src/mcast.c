@@ -738,7 +738,7 @@ static void mcast_read_and_score(
         ++score_set->num_scores_seen;
 
         if (score_set->n < score_set->max_scores_saved) {
-          // The first samples go directory into the reservoir
+          // The first samples go directly into the reservoir
           // until it is filled.
           sample_score = TRUE;
           score_index = score_set->n;
