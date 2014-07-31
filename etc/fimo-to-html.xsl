@@ -27,7 +27,7 @@
               <a href='#database_and_motifs'><b>Database and Motifs</b></a>
             </td>
             <td bgcolor="#DDFFDD">
-              <a href="#sec_i"><b>High-scoring Motif Occurences</b></a>
+              <a href="#sec_i"><b>High-scoring Motif Occurrences</b></a>
             </td>
             <td bgcolor="#DDDDFF">
               <a href="#debugging_information"><b>Debugging Information</b></a>
@@ -187,7 +187,7 @@
     <!-- This template prints the matches to the pattern. -->
     <hr/>
     <center>
-      <big><b><a name="sec_i">SECTION I: HIGH-SCORING MOTIF OCCURENCES</a></b></big>
+      <big><b><a name="sec_i">SECTION I: HIGH-SCORING MOTIF OCCURRENCES</a></b></big>
     </center>
     <hr/>
     <ul>
@@ -195,13 +195,13 @@
       <li>
       FIMO was configured to keep at most
       <xsl:value-of select="/fimo/settings/setting[@name='max stored scores']"/> 
-      occurences for each motif in memory.
+      occurrences for each motif in memory.
       The following motifs each had more 
       than 
       <xsl:value-of select="/fimo/settings/setting[@name='max stored scores']"/> 
-      occurences with p-value less than
+      occurrences with p-value less than
       <xsl:value-of select="/fimo/settings/setting[@name='output threshold']"/>.
-      The less significant occurences were dropped.
+      The less significant occurrences were dropped.
       <div style="padding-left: 0.75in; line-height: 1em; font-family: monospace;">
       <table>
         <thead>
@@ -220,7 +220,7 @@
         </tbody>
       </table>
       </div>
-      The maximum number of occurences to be kept in memory can be set using the
+      The maximum number of occurrences to be kept in memory can be set using the
       <code>--max-stored-scores</code> option.
     </li>
     </xsl:if>
@@ -230,7 +230,7 @@
     </xsl:variable>
     There were
     <xsl:value-of select="$match_count"/>
-    motif occurences with a
+    motif occurrences with a
     <xsl:choose>
       <xsl:when test="/fimo/settings/setting[@name='threshold type'] = 'q-value'">
         q-value less than
@@ -244,7 +244,7 @@
        <b>Only the most significant 
        <xsl:value-of select="$max_match_count"/>
        are shown here.</b>
-       The full set of motif occurences can be seen in the
+       The full set of motif occurrences can be seen in the
        tab-delimited plain text output file
        <a href="fimo.txt">fimo.txt</a>, 
        the GFF file 
