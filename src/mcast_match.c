@@ -150,11 +150,11 @@ void print_mcast_match(FILE *output, void *m) {
  * compare_mcast_matches
  *
  * This function compares two mcast match objects.
- * mcast match objects are ordered by score from lower to higher.
+ * mcast match objects are ordered by pvalue from lower to higher.
  * This function returns 
- *   1 if m1->score > m2->score,
- *   0 if m1->score = m2->score,
- *  -1 if m1->score < m2->score,
+ *    1 if m1->pvalue > m2->pvalue,
+ *    0 if m1->pvalue = m2->pvalue,
+ *    -1 if m1->pvalue < m2->pvalue,
  *
  ***********************************************************************/
 int compare_mcast_matches(void *m1, void *m2) {
@@ -162,14 +162,14 @@ int compare_mcast_matches(void *m1, void *m2) {
   MCAST_MATCH_T *match1 = m1;
   MCAST_MATCH_T *match2 = m2;
 
-  if (match1->score > match2->score) {
-    return 1;
+  if (match1->pvalue > match2->pvalue) {
+    return -1;
   }
-  else if (match1->score == match2->score) {
+  else if (match1->pvalue == match2->pvalue) {
     return 0;
   }
   else {
-    return -1;
+    return 1;
   }
 }
 
@@ -316,10 +316,35 @@ double get_mcast_match_pvalue(MCAST_MATCH_T *match) {
 }
 
 /***********************************************************************
- * rev_compare_mcast_match_pvalues
+ * compare_mcast_match_pvalues
  *
  * This function compares the p-values of two MCAST matches
  * and returns -1, 0, or 1 as the p-value of the 1st argument is
+ * less than, equal to, or greater than the p-value of the 2nd argument.
+ *
+ ***********************************************************************/
+int compare_mcast_match_pvalues(const void *param1, const void *param2) {
+
+  MCAST_MATCH_T *match1 = *((MCAST_MATCH_T **) param1);
+  MCAST_MATCH_T *match2 = *((MCAST_MATCH_T **) param2);
+
+  if (match1->pvalue > match2->pvalue) {
+    return 1;
+  }
+  else if (match1->pvalue < match2->pvalue) {
+    return -1;
+  }
+  else {
+    return 0;
+  }
+
+}
+
+/***********************************************************************
+ * rev_compare_mcast_match_pvalues
+ *
+ * This function compares the p-values of two MCAST matches
+ * and returns 1, 0, or -1 as the p-value of the 1st argument is
  * less than, equal to, or greater than the p-value of the 2nd argument.
  *
  ***********************************************************************/
@@ -328,10 +353,10 @@ int rev_compare_mcast_match_pvalues(const void *param1, const void *param2) {
   MCAST_MATCH_T *match1 = *((MCAST_MATCH_T **) param1);
   MCAST_MATCH_T *match2 = *((MCAST_MATCH_T **) param2);
 
-  if (match1->pvalue < match2->pvalue) {
+  if (match1->pvalue > match2->pvalue) {
     return -1;
   }
-  else if (match1->pvalue > match2->pvalue) {
+  else if (match1->pvalue < match2->pvalue) {
     return 1;
   }
   else {
@@ -729,9 +754,6 @@ void print_mcast_matches_as_text(
       char *seq_name = get_mcast_match_seq_name(match);
       char *seq = get_mcast_match_sequence(match);
       double score = get_mcast_match_score(match);
-      double evalue = get_mcast_match_evalue(match);
-      double pvalue = get_mcast_match_pvalue(match);
-      double qvalue = get_mcast_match_qvalue(match);
       size_t start = get_mcast_match_start(match);
       size_t stop = get_mcast_match_stop(match);
       fprintf(

@@ -695,7 +695,7 @@ static EVD_SET fitexp(
           fprintf(stderr, "%s\n", evd_set.msg);
           evd_set.n = 0;      // Failure.
           myfree(scores);
-         return(evd_set);
+          return(evd_set);
         }
         // Save this distribution.
         evds[g] = evd;

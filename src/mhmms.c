@@ -1307,11 +1307,8 @@ void calc_pq_values (
     }
   }
 
-
-  // The matches came sorted by score, but because we're stratifying scores
-  // by GC content we may not be in p-value order so we have to explicitly
-  // sort by p-values.
-  qsort(matches, num_matches, sizeof(MCAST_MATCH_T*), rev_compare_mcast_match_pvalues);
+  // The match pvalues may have changed, so we need to resort them
+  qsort(matches, num_matches, sizeof(MCAST_MATCH_T*), compare_mcast_match_pvalues);
 
   // Create a simple array of pvalues in the same order as the matches.
   ARRAY_T *pvalues = allocate_array(num_matches);
@@ -1323,7 +1320,6 @@ void calc_pq_values (
   }
 
   // Calculate q-values.
-  /* FIXME CEG turn q-values back on when done debugging pvalues! */
   compute_qvalues(
     FALSE, // Don't stop with FDR
     TRUE, // Try to esimate pi0
