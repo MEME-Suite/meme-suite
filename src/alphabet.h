@@ -234,7 +234,7 @@ static inline const char* alph_name(const ALPH_T *alph) {
 /*
  * Get the complement index of a index. 
  */
-#define alph_complement(alph, index) ((alph)->complement[index] - 1)
+#define alph_complement(alph, index) ((alph)->complement[(index) + 1] - 1)
 
 /*
  * Get the letter at an index of the alphabet
