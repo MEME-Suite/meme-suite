@@ -70,7 +70,8 @@ END_TEST
 
 START_TEST(test_load_markov_model_1) {
   ARRAY_T *result;
-  result = load_markov_model(DNA_ALPH, 1, false, "data/bg_ord1_dna.txt");
+  int order = 1;
+  result = load_markov_model(DNA_ALPH, &order, "data/bg_ord1_dna.txt");
   ck_assert_int_eq(get_array_length(result), 20);
   ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'A'), result), 2.548e-01, SLOP);
   ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'C'), result), 2.446e-01, SLOP);
