@@ -114,7 +114,6 @@ libcommon_la_SOURCES = \
   alphabet.c \
   array.c \
   array-list.c \
-  background.c \
   binary-search.c \
   binomial.c \
   build-hmm.c \
@@ -130,8 +129,6 @@ libcommon_la_SOURCES = \
   evomodel.c \
   fasta-io.c \
   fitevd.c \
-  gendb.c \
-  hash_alph.c \
   hash_table.c \
   heap.c \
   html-data.c \
@@ -288,7 +285,7 @@ fitevd_SOURCES = fitevd.c
 
 gendb_CFLAGS = -DMAIN $(AM_CFLAGS)
 gendb_LDADD = libcommon.la
-gendb_SOURCES = gendb.c
+gendb_SOURCES = gendb.c background.c hash_alph.c
 
 getsisze_CFLAGS = $(AM_CFLAGS)
 getsize_LDADD = libcommon.la

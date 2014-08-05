@@ -29,8 +29,6 @@
 #include "fasta-io.h"    // Read FASTA format sequences. 
 #include "fcodon.h"
 #include "fitevd.h"      // Extreme value distribution routines. 
-#include "gendb.h"       // Synthetic sequence generation.
-#include "hash_alph.h"
 #include "io.h"
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
 #include "mhmmscan.h"
@@ -683,6 +681,8 @@ SCORE_SET *generate_synth_seq(
       f[1] = f[2] = gc/2;
       fprintf(stderr, "gc = %f\r", gc);
     }
+    // TODO FIXME
+    /*
     seq = gendb(
       synth_seq_file, // output
       alph_is_builtin_dna(alph) ? 3 : 4,  // type
@@ -694,6 +694,8 @@ SCORE_SET *generate_synth_seq(
       len, // max length
       0 // no seed
     );
+    */
+
     nseqs++;          // seed
     db_size += len;        // Size of db so far.
     if (synth_seq_file) {
@@ -909,6 +911,7 @@ void mhmmscan(
   );
 
   if (options->use_synth == TRUE && score_set->n>0 && score_set->n<MIN_MATCHES) {  
+    die("Sorry, feature is broken currently.."); //TODO FIXME make gendb work without hash_alph
     synth_score_set = generate_synth_seq(
         score_set,
         log_hmm,

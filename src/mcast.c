@@ -25,7 +25,6 @@
 #include "fasta-io.h"
 #include "fcodon.h"
 #include "fitevd.h"
-#include "hash_alph.h"
 #include "heap.h"
 #include "io.h"
 #include "log-hmm.h"
