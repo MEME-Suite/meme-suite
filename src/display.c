@@ -163,9 +163,9 @@ static double get_q(
   char *str_space // space for printing strand direction 
 );
 static LO *create_lo(
+  ALPH_T *alph, // alphabet
   int imotif, // load number of motif 
   int w, // width of motif 
-  int alen, // length of alphabet 
   double **logodds, // single-letter logodds matrix 
   bool pair,
   double threshold // Bayes optimal threshold 
@@ -475,7 +475,7 @@ void print_results(
   fprintf(outfile, "\n\n");
 
  // create an LO structure and store it in the local array 
-  los[imotif] = create_lo(model->imotif, w, alength, logodds, false, thresh);
+  los[imotif] = create_lo(dataset->alph, model->imotif, w, logodds, false, thresh);
 
   // round background so p-values are same as for MAST
   for (i = 0; i < alength; i++) {
@@ -575,9 +575,9 @@ void print_results(
 */
 /**********************************************************************/
 static LO *create_lo(
+  ALPH_T *alph, // alphabet
   int imotif, // index of motif 
   int w, // width of motif 
-  int alen, // length of alphabet 
   double **logodds, // single-letter logodds matrix 
   bool pair,
   double threshold // Bayes optimal threshold 
@@ -585,30 +585,33 @@ static LO *create_lo(
 {
   int i, j, len, tmp;
   LO *lo = NULL; // the LO structure 
+  lo = mm_malloc(sizeof(LO));
+  memset(lo, 0, sizeof(LO));
 
- // create a logodds structure 
-  Resize(lo, 1, LO);
-
- // initialize it 
-  lo->alen = alen+1; // add 'X' column 
+  // initialize it 
+  lo->alph = alph_hold(alph);
+  lo->alen = alph_size_wild(alph); // add 'X' column 
   lo->w = lo->ws = w;
   lo->pair = pair;
   lo->imotif = imotif;
+  lo->thresh = threshold;
   //convert the index into a string
   len = 1, tmp = imotif;
   while (tmp >= 1) { 
     tmp /= 10;
     ++len;
   }
-  lo->meme_name = mymalloc(len*sizeof(char));
+  lo->meme_name = mm_malloc(sizeof(char) * len);
   snprintf(lo->meme_name, len, "%d", imotif);
-  lo->thresh = threshold;
 
  // make a copy of the logodds matrix and scale it to [0..range] 
   create_2array(lo->logodds, double, w, lo->alen);
   // make like when we print it out!
-  for (i=0; i<w; i++) for(j=0; j<lo->alen; j++) lo->logodds(i,j) = NINT(100*logodds(i,j));
-  //for (i=0; i<w; i++) for(j=0; j<lo->alen; j++) lo->logodds(i,j) = logodds(i,j);
+  for (i = 0; i < w; i++) {
+    for(j = 0; j < lo->alen; j++) {
+      lo->logodds(i,j) = NINT(100 * logodds(i,j));
+    }
+  }
   scale_lo(&lo, 1, PVAL_RANGE); // scale 
   make_double_lo(&lo, 1); // make a double-letter logodds matrix 
 
@@ -1900,7 +1903,7 @@ static char* sym_equals(ALPH_T *alph, int index, STR_T *buffer) {
   int i;
   str_clear(buffer);
   for (i = 0; i < alph_ncomprise(alph, index); i++) {
-    str_appendf(buffer, "%c", alph_comprise(alph, index, i));
+    str_appendf(buffer, "%c", alph_char(alph, alph_comprise(alph, index, i)));
   }
   return str_internal(buffer);
 }
