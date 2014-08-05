@@ -363,4 +363,3 @@ int *dhash_it(
 
   return hash_seq;
 } /* dhash_it */
-

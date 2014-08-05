@@ -13,6 +13,7 @@
 #define MOTIF_SPEC_H
 
 struct motif_t {
+  int idx; // The motif loading index.
   char id[MAX_MOTIF_ID_LENGTH+2]; // The motif ID. First character is strand [+-?]
   char id2[MAX_MOTIF_ID_LENGTH+1]; // The motif secondary ID (for Tomtom).
   int length;         // The length of the motif.

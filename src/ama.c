@@ -793,8 +793,8 @@ static double * log_cumulative_background(ALPH_T *alph, const int sdbg_order, SE
   logcumback = mm_malloc(sizeof(double) * (get_seq_length(sequence)+1));
   raw_seq = get_raw_sequence(sequence);
   calc = NULL;
-  calculate_markov_model(alph, sdbg_order, false, 1.0, false, raw_seq, &calc);
-  cp = calculate_markov_model(alph, sdbg_order, false, 1.0, false, NULL, &calc);
+  calculate_markov_model(alph, sdbg_order, 1.0, false, raw_seq, &calc);
+  cp = calculate_markov_model(alph, sdbg_order, 1.0, false, NULL, &calc);
   calculate_log_cumulative_background(alph, sdbg_order, cp, raw_seq, logcumback);
   free_array(cp);
   return logcumback;

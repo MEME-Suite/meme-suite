@@ -272,9 +272,12 @@ static void print_name(FILE *out, const char *name) {
  * Print out the symbol details
  */
 static void print_symbol(FILE *out, const char symbol, const char *name, int32_t colour) {
-  fprintf(out, "%c ", symbol);
-  print_name(out, name);
-  fprintf(out, " %06X", colour);
+  fprintf(out, "%c", symbol);
+  if (name[0] != symbol || name[1] != '\0') {
+    fputc(' ', out);
+    print_name(out, name);
+  }
+  if (colour != 0) fprintf(out, " %06X", colour);
 }
 
 /*
@@ -293,15 +296,17 @@ static int comprise_cmp(const void *s1, const void *s2) {
  * alph_load
  * print the alphabet to a file.
  */
-void alph_print(ALPH_T *alphabet, FILE *out) {
+void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
   int i, j, c;
   char *comprise;
   RBTREE_T *ambig_order;
   RBNODE_T *node;
   // Print header
-  fputs("ALPHABET v1 ", out);
-  print_name(out, alphabet->alph_name);
-  fputs("\n", out);
+  if (header) {
+    fputs("ALPHABET v1 ", out);
+    print_name(out, alphabet->alph_name);
+    fputs("\n", out);
+  }
   // Print core symbols with 2 way complements
   for (i = 1; i <= alphabet->ncore; i++) {
     c = alphabet->complement[i];
@@ -666,6 +671,14 @@ static void average_rc(ALPH_T *alph, int n, int tuple, int tuplerc, ARRAY_T *bg)
 }
 
 /*
+ * Averages background probability tuples with their reverse complement.
+ * Expects only the core alphabet - this must be applied before extending.
+ */
+void average_rc_markov_model(ALPH_T *alph, int order, ARRAY_T *bg) {
+  average_rc(alph, order + 1, 0, 0, bg);
+}
+
+/*
  * Load the non-redundant database frequencies into the array.
  */
 ARRAY_T* get_nrdb_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
@@ -731,7 +744,8 @@ ARRAY_T* get_uniform_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
  */
 ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename) {
   ARRAY_T *freqs;
-  freqs = load_markov_model(alph, 0, false, bg_filename);
+  int order = 0;
+  freqs = load_markov_model(alph, &order, bg_filename);
   // calculate the frequencies for ambiguous symbols
   resize_array(freqs, alph->nfull);
   calc_ambigs(alph, FALSE, freqs);
@@ -835,16 +849,17 @@ static inline __attribute__((always_inline)) char* bgfile_symbols(ALPH_T *alph, 
 /*
  * Load background file frequencies into the array.
  */
-ARRAY_T* load_markov_model(ALPH_T *alph, int order, bool rc, char *bg_filename) {
+ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename) {
   ARRAY_T *tuples;
-  int ntuples, i, offset;
+  int ntuples, i, offset, order_val;
   size_t size;
   FILE *fp;
   char buffer[100];
   STR_T *line;
   // calculate how many different counts we need for this order model
-  if (order >= 0) {
-    for (i = 0, ntuples = 0; i <= order; i++) ntuples += pow(alph->ncore, i+1);
+  order_val = (order != NULL ? *order : -1);
+  if (order_val >= 0) {
+    for (i = 0, ntuples = 0; i <= order_val; i++) ntuples += pow(alph->ncore, i+1);
   } else {
     ntuples = alph->ncore;
   }
@@ -876,12 +891,12 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int order, bool rc, char *bg_filename) 
       }
       offset = i;
       // process the line
-      bgfile_line(alph, order, line, tuples);
+      bgfile_line(alph, order_val, line, tuples);
       str_clear(line);
     }
   }
   // process the final line
-  if (str_len(line) > 0) bgfile_line(alph, order, line, tuples);
+  if (str_len(line) > 0) bgfile_line(alph, order_val, line, tuples);
   str_clear(line);
   // check that all tuples were set
   for (i = 0; i < get_array_length(tuples); i++) {
@@ -891,11 +906,11 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int order, bool rc, char *bg_filename) 
     }
   }
   // average reverse complement probabilites together if requested
-  if (order < 0) {
+  if (order_val < 0) {
     // determine from the array size what order we actually used
-    for (i = get_array_length(tuples), order = -1; i > 0; i = (i - 1) / alph->ncore) order++;
+    for (i = get_array_length(tuples), order_val = -1; i > 0; i = (i - 1) / alph->ncore) order_val++;
   }
-  if (rc) average_rc(alph, order + 1, 0, 0, tuples);
+  if (order != NULL) *order = order_val;
   return tuples;
 }
 
@@ -930,7 +945,7 @@ static inline BGCALC_T* bgcalc_setup(ALPH_T *alph, int order, double epsilon) {
 /*
  * Finish the calculation of the background probabilities.
  */
-static inline ARRAY_T* bgcalc_finish(ALPH_T *alph, int order, bool rc, BGCALC_T *calc) {
+static inline ARRAY_T* bgcalc_finish(ALPH_T *alph, int order, BGCALC_T *calc) {
   ARRAY_T *result;
   int index, ncore_pow_w, i, j;
   // convert counts to probabilities
@@ -941,8 +956,6 @@ static inline ARRAY_T* bgcalc_finish(ALPH_T *alph, int order, bool rc, BGCALC_T 
       set_array_item(index, get_array_item(index, calc->tuples) / calc->totals[i], calc->tuples);
     }
   }
-  // average reverse complement probabilites together if requested
-  if (rc) average_rc(alph, order + 1, 0, 0, calc->tuples);
   result = calc->tuples;
   // free background calculator
   free(calc->totals);
@@ -1003,7 +1016,7 @@ static inline __attribute__((always_inline)) void bgcalc_update(ALPH_T *alph, in
  * be returned in the array and the save object will be deallocated.
  *
  */
-ARRAY_T* calculate_markov_model(ALPH_T *alph, int order, bool rc,
+ARRAY_T* calculate_markov_model(ALPH_T *alph, int order,
     double epsilon, bool join_seq, const char *seq, BGCALC_T** save) {
   BGCALC_T *calc;
   const char *s;
@@ -1016,7 +1029,7 @@ ARRAY_T* calculate_markov_model(ALPH_T *alph, int order, bool rc,
     return NULL;
   } else {
     *save = NULL;
-    return bgcalc_finish(alph, order, rc, calc);
+    return bgcalc_finish(alph, order, calc);
   }
 }
 
@@ -1080,10 +1093,6 @@ void complement_swap_freqs(ALPH_T *alph, ARRAY_T* a1, ARRAY_T* a2) {
   if (a1 != a2 && get_array_length(a2) >= alph->nfull) calc_ambigs(alph, false, a2);
 }
 
-// Get the complementary letter for a letter
-// TODO We might have to add another lookup table to the ALPH_T to make this faster
-#define complement(alph, letter) ((alph)->symbols[(alph->complement[(alph)->encode[(uint8_t)(letter)]])])
-
 /*
  * invcomp_seq
  * Converts a sequence in place to its reverse complement.
@@ -1093,8 +1102,8 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
   sl = sequence; 
   sr = sequence+(length - 1);
   for(; sl <= sr; sl++, sr--) {
-    tmp = complement(alph, *sl);
-    *sl = complement(alph, *sr);
+    tmp = comp_sym(alph, *sl);
+    *sl = comp_sym(alph, *sr);
     *sr = tmp;
   }
 }
@@ -1299,4 +1308,73 @@ void xlate_print(XLATE_T *translator, FILE *out) {
     index++;
   }
   free(symi);
+}
+
+/*
+ * alph_dhash
+ * Hash sequence to index in two-letter hashed alphabet.
+ */
+static inline int *alph_dhash(ALPH_T *alph, char *sequence, long length) {
+  long i, len, full_len;
+  int *hash_seq, *h;
+  char *s;
+
+  // Hash sequence from letters to positions in alphabet.
+  // Pad the hash sequence with wildcards so even the last real position can
+  // be double hashed.
+  len = length; // last full letter or codon
+  hash_seq = mm_malloc(sizeof(int) * (len + 1));
+  for (i = 0, s = sequence, h = hash_seq; i < len; i++, s++, h++) {
+    *h = alph_index(alph, *s);
+  }
+  for ( ; i < len + 1; i++, h++) *h = alph_wild(alph); // pad with wildcard
+
+  //Hash sequence to "double letter" logodds alphabet.
+  for (i = 0, h = hash_seq; i < len; i++, h++) {
+    *h = (alph_size_wild(alph) * (*h)) + (*(h+1));
+  }
+
+  return hash_seq;
+}
+
+/*
+ * xlate_dhash
+ * Hash sequence to index in two-letter hashed alphabet.
+ * If translating, hash two translated letters (eg codons) to two-letter index.
+ */
+static inline int *xlate_dhash(XLATE_T *translator, char *sequence, long length) {
+  long i, len, full_len;
+  int *hash_seq, *h, inc;
+  char *s;
+  ALPH_T *alph;
+
+  alph = xlate_dest_alph(translator);
+  // Hash sequence from letters to positions in alphabet.
+  // Pad the hash sequence with wildcards so even the last real position can
+  // be double hashed.
+  inc = xlate_src_nsyms(translator); // distance to next letter
+  len = length - (inc - 1); // last full letter or codon
+  hash_seq = mm_malloc(sizeof(int) * (len + inc));
+  for (i = 0, s = sequence, h = hash_seq; i < len; i++, s++, h++) {
+    *h = xlate_index(translator, false, s);
+  }
+  for ( ; i < len + inc; i++, h++) *h = alph_wild(alph); // pad with wildcard
+
+  //Hash sequence to "double letter" logodds alphabet.
+  for (i = 0, h = hash_seq; i < len; i++, h++) {
+    *h = (alph_size_wild(alph) * (*h)) + (*(h+inc));
+  }
+
+  return hash_seq;
+}
+
+/*
+ * dhash_seq
+ * Hash sequence to index in two-letter hashed alphabet.
+ * If translating, hash two translated letters (eg codons) to two-letter index.
+ *
+ */
+int* dhash_seq(ALPH_T *alph, XLATE_T *trans, char *sequence, long length) {
+  if (trans) return xlate_dhash(trans, sequence, length);
+  return alph_dhash(alph, sequence, length);
 }

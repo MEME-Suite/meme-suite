@@ -126,11 +126,10 @@ void branching_search (
   MTYPE mtype = model->mtype;
   int ic = model->invcomp;
   THETA map = dataset->map;     // letter by frequency mapping matrix
-  int alength = dataset->alength;
 
   // Get the consensus letter vs. log frequency matrix:
   int lmap[MAXALPH][MAXALPH];
-  convert_to_lmap(map, lmap, alength);
+  convert_to_lmap(map, lmap, dataset->alph);
 
   int branch_iter;
   // Branch from each heap in the matrix once for each iteration:
@@ -317,7 +316,7 @@ static void eval_mutant_seeds (
   // Declare the log motif corresponding to the current seed
   int *lmotif[MAXSITE];
   int mot_width;
-  create_lmotif(init_str, lmap, lmotif, &mot_width);
+  create_lmotif(dataset->alph, init_str, lmap, lmotif, &mot_width);
   
   // Set the pY arrays under the initial, unmutated seed:
   if (!ic) {
@@ -396,7 +395,7 @@ static void consider_seed (
     /* Compare this candidate seed against the seed for which pY is set.
        Generate an object representing the differences between the candidate
        seed and the previous seed: */
-    SEED_DIFFS *s_diffs = get_seed_diffs(pY_str, candidate_seed, lmap);
+    SEED_DIFFS *s_diffs = get_seed_diffs(dataset->alph, pY_str, candidate_seed, lmap);
     
     /* Evaluate the candidate seed using DP, given that we know which columns
        differ with respect to the current "pY" seed. This function updates
@@ -468,7 +467,7 @@ static void evaluate_ACGTX_mutants (
      sequentially "mutating" each column to the alternative characters. */
 
   // First and last letters to try mutating to...
-  int nrows = dataset->alength;
+  int nrows = alph_size_wild(dataset->alph); // TODO FIXME should this include the wildcard?
   int lett_start=nrows;
   if (dataset->branch_params->point_branch == X_ONLY) {
     // X only branching:
@@ -512,13 +511,13 @@ static void evaluate_ACGTX_mutants (
   // they were at the start of the function. HOWEVER I only need to do this if
   // pY_str is not the same as modified_seed:
   if (strcmp(init_str, pY_str) != 0) {
-    SEED_DIFFS *s_diffs = get_seed_diffs(pY_str, init_str, lmap);
+    SEED_DIFFS *s_diffs = get_seed_diffs(dataset->alph, pY_str, init_str, lmap);
 
     // Update the pY arrays to correspond to the init_str (as they did at the
     // start of this function):
     int *lmotif[MAXSITE];
     int mot_width;
-    create_lmotif(init_str, lmap, lmotif, &mot_width);
+    create_lmotif(dataset->alph, init_str, lmap, lmotif, &mot_width);
     assert(mot_width == strlen(init_str));
     if (!ic) {
       next_pY_branching(lmotif, s_diffs, dataset, 0);
@@ -567,7 +566,7 @@ static void evaluate_width_mutants (
      series of mutants... */
 
   // Determine letters to consider when appending at either end of the seed:
-  int nrows = dataset->alength;
+  int nrows = alph_size_wild(dataset->alph); // TODO FIXME should this include the wildcard?
   int lett_start = 0;
   int lett_end = nrows - 1;
 

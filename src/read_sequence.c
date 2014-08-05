@@ -1,8 +1,8 @@
 #include "read_sequence.h"
-#include "hash_alph.h"
 
 /* local functions */
 static long read_sequence_data(
+  ALPH_T *alph,
   FILE *data_file,                /* data file of sequences */
   char **sequence,                 /* sequence data */
   char *name                        /* name of sequence */
@@ -26,6 +26,7 @@ static int read_sequence_de(
 */
 /**********************************************************************/
 BOOLEAN read_sequence(
+  ALPH_T *alph,
   FILE *data_file,                /* file containing sequences */
   char **sample_name,                /* unique identifier of sequence */
   char **sample_de,                /* descriptor of sequence */
@@ -100,7 +101,7 @@ BOOLEAN read_sequence(
   } /* format */
 
   /* read in the actual sequence data */
-  *length = read_sequence_data(data_file, sequence, name);
+  *length = read_sequence_data(alph, data_file, sequence, name);
 
   /* sequence had bad data */
   if (*length < 0) {
@@ -117,7 +118,7 @@ BOOLEAN read_sequence(
   }
 
   return TRUE;
-} /* read_sequence */
+}
 
 /**********************************************************************/
 /*
@@ -131,6 +132,7 @@ BOOLEAN read_sequence(
 */
 /**********************************************************************/
 static long read_sequence_data(
+  ALPH_T *alph,
   FILE *data_file,                /* data file of sequences */
   char **sequence,                 /* sequence data */
   char *name                        /* name of sequence */
@@ -157,9 +159,7 @@ static long read_sequence_data(
       break;
     } else {
       if (isspace(c)) continue;                        /* remove whitespace from seq */
-      if(islower(c)) c = toupper(c);                /* convert to uppercase */
-      if (hash(c) == -1) {                        /* illegal character? */
-        if (c=='*' || c=='.') continue;                /* remove *'s and .'s for MEME*/
+      if (!alph_is_known(alph, c)) {                        /* illegal character? */
         fprintf(stderr, "\nIllegal character `%c' in sequence %s.\n", c, name);
         fprintf(stderr, "Change alphabet or fix data file.\n");
         if (seq != NULL) myfree(seq);
@@ -179,7 +179,7 @@ static long read_sequence_data(
   *sequence = seq;
 
   return length;
-} /* read_sequence_data */
+}
 
 /**********************************************************************/
 /*

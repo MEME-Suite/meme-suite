@@ -24,7 +24,7 @@ START_TEST(test_read_alphabet_from_file) {
 
   ALPH_T* alphabet = alph_load(ALPHABET_SPEC);
   fail_if(alphabet == NULL);
-  alph_print(alphabet, stdout);
+  alph_print(alphabet, true, stdout);
   alph_release(alphabet);
 
 }

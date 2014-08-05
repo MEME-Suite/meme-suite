@@ -62,13 +62,16 @@ typedef struct {
   // The index of the wildcard entry or 0 if there is no wildcard.
   // If there are multiple wildcards then this is the one first in the alphabet.
   uint8_t wildcard;
-  // Encode a unsigned char to the index in the symbol array where the first index is an error state.
-  // If a character is not a symbol then it will encode to 0.
+  // Encode a unsigned char to the index in the symbol array for all symbols and their aliases.
+  // If a character is not a symbol/alias then it will encode to 0 (error state).
   uint8_t encode[UCHAR_MAX + 1];
-  // Encode a unsigned char to the index of the core symbol. Ambiguous symbols
-  // with only one equal value will encode to their equal core symbol.
-  // If a charater is not a core symbol/alias then it will encode to 0.
+  // Encode a unsigned char to the index in the symbol array for core symbols and their aliases.
+  // If a charater is not a core symbol/alias then it will encode to 0 (error state).
   uint8_t encode2core[UCHAR_MAX + 1];
+  // Same as (encode[sym] - 1) but errors are encoded as wildcards.
+  uint8_t encodesafe[UCHAR_MAX + 1];
+  // Same as (encode2core[sym] - 1) but errors are encoded as wildcards.
+  uint8_t encodesafe2core[UCHAR_MAX + 1];
 } ALPH_T;
 
 // structure for translating sequence in one alphabet to another
@@ -143,7 +146,7 @@ void alph_release(ALPH_T *alphabet);
  * alph_load
  * print the alphabet to a file.
  */
-void alph_print(ALPH_T *alphabet, FILE *out);
+void alph_print(ALPH_T *alphabet, bool header, FILE *out);
 
 /*
  * alph_equal
@@ -170,8 +173,13 @@ static inline const char* alph_name(const ALPH_T *alph) {
 
 /*
  * Get the size of the alphabet
+ * core = just the core letters
+ * wild = core letters + wildcard
+ * ambig = ambiguous letters
+ * full = core letters + ambigous letters
  */
 #define alph_size_core(alph) ((alph)->ncore)
+#define alph_size_wild(alph) ((alph)->ncore + 1)
 #define alph_size_ambig(alph) ((alph)->nfull - (alph)->ncore)
 #define alph_size_full(alph) ((alph)->nfull)
 
@@ -199,6 +207,25 @@ static inline const char* alph_name(const ALPH_T *alph) {
 #define alph_indexc(alph, letter) ((alph)->encode2core[(uint8_t)(letter)] - 1)
 
 /*
+ * Get the alphabet index of a letter or the index of the wildcard when
+ * the letter is unknown.
+ *
+ * Assumes that the alphabet is valid and that the letter is
+ * represented by one byte and does not exceed 255 (if treated as unsigned)
+ */
+#define alph_encode(alph, letter) ((alph)->encodesafe[(uint8_t)(letter)])
+
+/*
+ * Get the alphabet index of a letter if it is in the core alphabet or the
+ * index of the wildcard when the letter is not core. 
+ *
+ * Assumes that the alphabet is valid and that the letter is
+ * represented by one byte and does not exceed 255 (if treated as unsigned)
+ */
+#define alph_encodec(alph, letter) ((alph)->encodesafe2core[(uint8_t)(letter)])
+
+
+/*
  * Get the alphabet index of the wildcard if one exists or -1 if there is no wildcard
  */
 #define alph_wild(alph) ((alph)->wildcard - 1)
@@ -214,6 +241,21 @@ static inline const char* alph_name(const ALPH_T *alph) {
 #define alph_char(alph, index) ((alph)->symbols[(index) + 1])
 
 /*
+ * Checks to see if the symbol name is actually interesting or
+ * just a stringified version of the symbol.
+ */
+static inline bool alph_has_sym_name(ALPH_T *alph, int index) {
+  char *name;
+  name = alph->names[index + 1];
+  return !(name[0] == alph->symbols[index + 1] && name[1] == '\0');
+}
+
+/*
+ * Get the symbol name at an index of the alphabet
+ */
+#define alph_sym_name(alph, index) ((alph)->names[(index) + 1])
+
+/*
  * Get the number of comprising core symbols at an index of the alphabet
  */
 #define alph_ncomprise(alph, index) ((alph)->ncomprise[(index) + 1])
@@ -226,9 +268,15 @@ static inline const char* alph_name(const ALPH_T *alph) {
 /*
  * Get the colour at an index of the alphabet
  */
+#define alph_colour(alph, index) ((alph)->colours[(index) + 1])
 #define alph_colour_r(alph, index) (((alph)->colours[(index) + 1] >> 16) & 0xFF)
 #define alph_colour_g(alph, index) (((alph)->colours[(index) + 1] >> 8) & 0xFF)
 #define alph_colour_b(alph, index) ((alph)->colours[(index) + 1] & 0xFF)
+
+/*
+ * Get the aliases for a symbol index.
+ */
+#define alph_aliases(alph, index) ((alph)->aliases[(index) + 1])
 
 /*
  * Get the alphabet string (no ambiguous characters)
@@ -309,7 +357,7 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename);
 /*
  * Loads a markov model from a background file.
  */
-ARRAY_T* load_markov_model(ALPH_T *alph, int order, bool rc, char *bg_filename);
+ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename);
 
 /*
  * Calculates a markov model from sequence data.
@@ -326,8 +374,23 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int order, bool rc, char *bg_filename);
  * be returned in the array and the save object will be deallocated.
  *
  */
-ARRAY_T* calculate_markov_model(ALPH_T *alph, int order, bool rc,
+ARRAY_T* calculate_markov_model(ALPH_T *alph, int order,
     double epsilon, bool join_seq, const char *seq, BGCALC_T** save);
+
+/*
+ * Averages background probability tuples with their reverse complement.
+ * Expects only the core alphabet - this must be applied before extending.
+ */
+void average_rc_markov_model(ALPH_T *alph, int order, ARRAY_T *bg);
+
+/*
+ * Given a markov model with frequencies for the core letters, calculate the
+ * values of the ambiguous letters from sums of the core letter values.
+ * As an alterntive to having all the ambiguous values it can be limited
+ * to the wildcard only which is assumed to be the first symbol after the core
+ * symbols.
+ */
+void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY_T* tuples);
 
 /*
  * Get log of the probability of each position in a sequence given a 
@@ -380,6 +443,21 @@ void complement_swap_freqs(ALPH_T *alph, ARRAY_T* a1, ARRAY_T* a2);
 void invcomp_seq(ALPH_T *alph, char *sequence, long length);
 
 /*
+ * comp_sym
+ * Converts a symbol to its reverse complement.
+ */
+// TODO We might have to add another lookup table to the ALPH_T to make this faster
+#define comp_sym(alph, sym) ((alph)->symbols[(alph->complement[(alph)->encode[(uint8_t)(sym)]])])
+
+/*
+ * dhash_seq
+ * Hash sequence to index in two-letter hashed alphabet.
+ * If translating, hash two translated letters (eg codons) to two-letter index.
+ *
+ */
+int* dhash_seq(ALPH_T *alph, XLATE_T *trans, char *sequence, long length);
+
+/*
  * xlate_dna2protein
  * Get a translation of DNA to protein.
  */
@@ -416,22 +494,34 @@ void xlate_print(XLATE_T *translator, FILE *out);
 #define xlate_dest_alph(translator) ((translator)->dest_alph)
 
 /*
- * xlate_index
- * Convert a subsequence into a index for translating
+ * xlate_pos
+ * Convert a subsequence into a position for translating
  */
-static inline __attribute__((always_inline)) int xlate_index(XLATE_T *xlate, const char *sequence) {
+static inline __attribute__((always_inline)) int xlate_pos(XLATE_T *xlate, bool invcomp, const char *sequence) {
   int i, index;
-  index = xlate->src_alph->encode[(uint8_t)sequence[0]];
-  for (i = 1; i < xlate->src_nsym; i++) {
-    index = (index * (xlate->src_alph->nfull + 1)) + xlate->src_alph->encode[(uint8_t)sequence[i]];
+  ALPH_T *a;
+  a = xlate->src_alph;
+  if (!invcomp) {
+    index = a->encode[(uint8_t)sequence[0]];
+    for (i = 1; i < xlate->src_nsym; i++) {
+      index = (index * (a->nfull + 1)) + a->encode[(uint8_t)sequence[i]];
+    }
+  } else {
+    index = a->complement[a->encode[(uint8_t)sequence[xlate->src_nsym - 1]]];
+    for (i = xlate->src_nsym - 2; i >= 0; i--) {
+      index = (index * (a->nfull + 1)) + a->complement[a->encode[(uint8_t)sequence[i]]];
+    }
   }
   return index;
 }
 
 /*
- * xlate_transform
- * Transforms an index generated from a sequence into a
+ * xlate_index
+ * Get the index in the destination alphabet for some letters in the source alphabet.
+ * The xlate_index2 allows you to pass in the translation postion separately.
  */
-#define xlate_transform(translator, index) ((translator)->xlate[index] - 1)
+#define xlate_index(translator, invcomp, sequence) ((translator)->xlate[xlate_pos(translator, invcomp, sequence)] - 1)
+#define xlate_index2(translator, position) ((translator)->xlate[position] - 1)
+
 
 #endif

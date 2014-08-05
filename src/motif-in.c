@@ -30,6 +30,7 @@ struct mread {
   FILE *fp;                   // Optional file to read from
   double trim_bits;           // Trim the motifs from the edges
   BOOLEAN_T trim;             // Should the motif be trimmed
+  int count;                  // The current count of processed motifs
 };
 
 /*
@@ -273,6 +274,7 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
 
   apply_pseudocount_to_motif(motif, mread->pseudo_bg, mread->pseudo_total);
   motif->complexity = compute_motif_complexity(motif);
+  motif->idx = ++(mread->count);
   if (mread->options & CALC_AMBIGS) calc_motif_ambigs(motif);
   if (mread->trim) trim_motif_by_bit_threshold(motif, mread->trim_bits);
   return motif;
@@ -298,6 +300,7 @@ MREAD_T* mread_create(const char *filename, int options) {
   mread->options = options;
   mread->valid = 0;
   mread->total = 0;
+  mread->count = 0;
   mread->pseudo_total = 0;
   mread->other_bg_src = strdup("--motif--");
   //TODO create readers of each format

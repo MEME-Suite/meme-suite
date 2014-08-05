@@ -1255,6 +1255,11 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   } else {
     alphabet->alph_name = strdup(reader->alph_name);
   }
+  // create safe encoding arrays
+  for (i = 0; i <= UCHAR_MAX; i++) {
+    alphabet->encodesafe[i] = (alphabet->encode[i] ? alphabet->encode[i] : alphabet->wildcard) - 1;
+    alphabet->encodesafe2core[i] = (alphabet->encode2core[i] ? alphabet->encode2core[i] : alphabet->wildcard) - 1;
+  }
   return alphabet;
 }
 
@@ -1302,7 +1307,7 @@ int main(int argc, char **argv) {
     protein = alph_protein();
     alphabet = alph_load(argv[1]);
     if (alphabet != NULL) {
-      alph_print(alphabet, stdout);
+      alph_print(alphabet, true, stdout);
       if (alph_equal(dna, alphabet)) {
         fprintf(stdout, "Alphabet equals builtin DNA!\n");
       }

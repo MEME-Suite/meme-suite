@@ -40,6 +40,15 @@ static inline double position_information_content(
 }
 
 /***********************************************************************
+ * Get the index of the motif in the file. The first motif is indexed 1.
+ ***********************************************************************/
+int get_motif_idx
+  (MOTIF_T* motif)
+{
+  return motif->idx;
+}
+
+/***********************************************************************
  * Get or set the identifier of a motif.
  ***********************************************************************/
 char* get_motif_id

@@ -550,7 +550,7 @@ ARRAY_T* calc_bg_from_file(ALPH_T* alph, char* filename, BOOLEAN_T allow_stdin)
     calc = NULL;
     join = true;
     while (read_one_fasta_segment(alph, fasta_fp, MAX_SEQ, &seq)) {
-      calculate_markov_model(alph, order, false, eplison, join, get_raw_sequence(seq), &calc);
+      calculate_markov_model(alph, order, eplison, join, get_raw_sequence(seq), &calc);
       if (!is_complete(seq)) {
         shift_sequence(get_seq_length(seq), seq);
         join = true;
@@ -561,7 +561,7 @@ ARRAY_T* calc_bg_from_file(ALPH_T* alph, char* filename, BOOLEAN_T allow_stdin)
       }
     }
     fclose(fasta_fp);
-    return calculate_markov_model(alph, order, false, eplison, join, NULL, &calc);
+    return calculate_markov_model(alph, order, eplison, join, NULL, &calc);
 }
 
 #ifdef MAIN
