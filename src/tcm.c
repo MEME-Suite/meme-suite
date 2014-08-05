@@ -1,8 +1,3 @@
-/*
- * $Id$
- * 
- */
-
 /***********************************************************************
 *                                                                      *
 *       MEME++                                                         *
@@ -21,7 +16,7 @@
 */
         
 #include "meme.h"
-#include "background.h" // Log_back
+#define Log_back(lcb, i, w) (lcb[(i)+w] - lcb[i])
 
 static double smooth(
   int w,                                /* width to smooth over */
