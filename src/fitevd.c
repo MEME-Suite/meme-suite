@@ -700,11 +700,11 @@ static EVD_SET fitexp(
         // Save this distribution.
         evds[g] = evd;
         i_low = i+1;
-        //fprintf(
-        //  stderr, 
-        //  "g %d min_t %.2f mid_t %.2f max_t %.2f n %d mu1 %.2f\n", 
-        //  g, evd.min_t, evd.mid_t, evd.max_t, evd.n, evd.mu1
-        //);
+        fprintf(
+          stderr, 
+          "gc-bin %d min_t %.2f mid_t %.2f max_t %.2f n %d mu1 %.2f\n", 
+          g, evd.min_t, evd.mid_t, evd.max_t, evd.n, evd.mu1
+        );
         break;
       } // Set up range.
     } // Scores.
