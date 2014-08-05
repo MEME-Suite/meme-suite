@@ -299,8 +299,6 @@ static int comprise_cmp(const void *s1, const void *s2) {
 void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
   int i, j, c;
   char *comprise;
-  RBTREE_T *ambig_order;
-  RBNODE_T *node;
   // Print header
   if (header) {
     fputs("ALPHABET v1 ", out);
@@ -332,32 +330,33 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
       fprintf(out, "\n");
     }
   }
-  // Print aliases of core symbols
-  for (i = 1; i <= alphabet->ncore; i++) {
-    for (j = 0; alphabet->aliases[i][j] != '\0'; j++) {
-      fprintf(out, "%c = %c\n", alphabet->aliases[i][j], alphabet->symbols[i]);
-    }
-  }
-  // Sort the ambiguous symbols
+  // print ambiguous symbols that have comprising characters
   comprise = mm_malloc(sizeof(char) * alphabet->ncore);
-  ambig_order = rbtree_create(comprise_cmp, rbtree_strcpy, free, rbtree_intcpy, free);
-  for (i = alphabet->ncore + 1; i <= alphabet->nfull; i++) {
+  for (; i <= alphabet->nfull; i++) {
+    if (alphabet->ncomprise[i] == 0) break;
     for (j = 0; alphabet->comprise[i][j] != 0; j++) comprise[j] = alphabet->symbols[alphabet->comprise[i][j]];
     comprise[j] = '\0';
-    rbtree_put(ambig_order, comprise, &i);
-  }
-  free(comprise);
-  // Print ambiguous symbols
-  for (node = rbtree_first(ambig_order); node != NULL; node = rbtree_next(node)) {
-    comprise = (char*)rbtree_key(node);
-    i = *((int*)rbtree_value(node));
     print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
     fprintf(out, " = %s\n", comprise);
     for (j = 0; alphabet->aliases[i][j] != '\0'; j++) {
       fprintf(out, "%c = %s\n", alphabet->aliases[i][j], comprise);
     }
   }
-  rbtree_destroy(ambig_order);
+  // Print aliases of core symbols
+  for (i = 1; i <= alphabet->ncore; i++) {
+    for (j = 0; alphabet->aliases[i][j] != '\0'; j++) {
+      fprintf(out, "%c = %c\n", alphabet->aliases[i][j], alphabet->symbols[i]);
+    }
+  }
+  // Print gap symbols
+  i = alphabet->nfull;
+  if (alphabet->ncomprise[i] == 0) {
+    print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
+    fprintf(out, " =\n");
+    for (j = 0; alphabet->aliases[i][j] != '\0'; j++) {
+      fprintf(out, "%c =\n", alphabet->aliases[i][j]);
+    }
+  }
 }
 
 /*
