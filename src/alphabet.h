@@ -89,6 +89,7 @@ typedef struct {
   uint32_t *xlate;
 } XLATE_T;
 
+// a background calculation object
 typedef struct bgcalc BGCALC_T;
 
 #define ALPH_FLAG_BUILTIN_DNA 1

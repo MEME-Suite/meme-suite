@@ -122,7 +122,6 @@
    <!-- attribute sequence -->
    <xsl:text>sequence=</xsl:text>
    <xsl:value-of select="./cis:sequence"/>
-   <xsl:text>;</xsl:text>
    <xsl:text>&#10;</xsl:text>
   </xsl:template>
 
