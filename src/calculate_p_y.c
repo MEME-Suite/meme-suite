@@ -247,7 +247,7 @@ void evaluate_seed_DP (
      array... */
   int iseq = -1;     // Dummy
   int ioff = -1;     // Dummy
-  char *eseq = NULL; // Dummy
+  uint8_t *eseq = NULL; // Dummy
   char *name = NULL; // Dummy
   double col_scores[MAXSITE]; // Dummy
   // Force align_top_subsequences to set the score of every s_point:

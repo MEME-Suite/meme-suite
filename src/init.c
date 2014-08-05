@@ -18,8 +18,6 @@
 #define ABS_MIN_W 2
 
 #include "meme.h"
-#include "background.h"
-#include "hash_alph.h"
 #include "general.h"
 #include "banner.h"
 #include <string.h>

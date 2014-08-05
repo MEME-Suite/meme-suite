@@ -13,8 +13,6 @@
 #include "macros.h"
 #include "matrix.h"
 #include "meme.h"
-#include "background.h"
-#include "hash_alph.h"
 #include "seed.h"
 #include "seed_diffs.h"
 #include "sp_matrix.h"
@@ -499,7 +497,7 @@ static void evaluate_ACGTX_mutants (
       strcpy(modified_seed, init_str);
 
       // Set the letter at column "col_idx" to "lett":
-      modified_seed[col_idx] = unhash(lett);
+      modified_seed[col_idx] = alph_char(dataset->alph, lett);
 
       // Consider the new candidate current seed; evaluate IFF novel:
       consider_seed(modified_seed, init_str, evaluated_seed_ht, pY_str, lmap,
@@ -578,7 +576,7 @@ static void evaluate_width_mutants (
   for (lett = lett_start; lett <= lett_end; lett++) {
     // Set the letter at the end of the seed (and terminate string with '\0'):
     int curr_end_idx = strlen(init_str);
-    modified_seed[curr_end_idx] = unhash(lett);
+    modified_seed[curr_end_idx] = alph_char(dataset->alph, lett);
     modified_seed[curr_end_idx + 1] = '\0';
 
     // Consider the new candidate current seed; evaluate IFF novel:
@@ -609,7 +607,7 @@ static void evaluate_width_mutants (
   strcpy((modified_seed+1), init_str);
   for (lett = lett_start; lett <= lett_end; lett++) {
     // Place the extra letter at the start of the new seed:
-    modified_seed[0] = unhash(lett);
+    modified_seed[0] = alph_char(dataset->alph, lett);
 
     // Consider the new candidate current seed; evaluate IFF novel:
     consider_seed(modified_seed, init_str, evaluated_seed_ht, pY_str, lmap,

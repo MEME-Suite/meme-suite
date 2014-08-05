@@ -23,7 +23,6 @@
 
 #include "macros.h"
 #include "logodds.h"
-#include "hash_alph.h"
 
 static inline LO* convert_motif(ARRAY_T *bgfreqs, int alen, int nsyms, MOTIF_T *mo) {
   int i, j, k;

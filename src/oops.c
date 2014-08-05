@@ -29,10 +29,9 @@
 /**********************************************************************/
 
 #include "meme.h"
-#include "background.h"
-#include "hash_alph.h"
 #include "psp.h"
 
+#define Log_back(lcb, i, w) (lcb[(i)+w] - lcb[i])
 /**********************************************************************/
 /*
   m_step 
@@ -323,13 +322,13 @@ void convert_theta_to_log(
     for (j = 0; j < alen_core; j++) { // letter 
       logtheta(i, j) = LOGL(theta(i,j));
       if (model->invcomp) {
-        int ic = dnahash(comp_dna(unhash(j)));
+        int ic = alph_complement(dataset->alph, j);
         logtheta1_rc(w-i-1, ic) = logtheta(i,j);
       }
     }
     logtheta(i, j) = LOGL(get_array_item(j, back)); // Pr(X) 
     if (model->invcomp) {
-      int ic = dnahash(comp_dna(unhash(j)));
+      int ic = alph_complement(dataset->alph, j);
       logtheta1_rc(w-i-1, ic) = logtheta(i,j);
     }
   }

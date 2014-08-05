@@ -62,7 +62,6 @@
 
 #include "dir.h"
 #include "meme.h"
-#include "hash_alph.h"
 #include "calculate_p_y.h"
 #include "seed_diffs.h"
 #include "sp_matrix.h"

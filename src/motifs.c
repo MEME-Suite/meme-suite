@@ -51,8 +51,6 @@
 
 #include "alphabet.h"
 #include "meme.h"
-#include "background.h"
-#include "hash_alph.h"
 #include "read_sequence.h"
 // these were both 100,000 but I change them to 100,003 to make them prime
 // as prime numbers provide better resistance to hash collisions

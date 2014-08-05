@@ -10,8 +10,6 @@
 #define DEFINE_GLOBALS
 #endif
 #include "meme.h"
-#include "background.h"
-#include "hash_alph.h"
 
 // constants
 static int *len = NULL;

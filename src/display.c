@@ -2716,7 +2716,7 @@ static void calc_pllr (
   // Use align_top_subsequences to calculate the LLR of that sequence alignment:
   int iseq = -1;     // Dummy
   int ioff = -1;     // Dummy
-  char *eseq = NULL; // Dummy
+  uint8_t *eseq = NULL; // Dummy
   char *name = NULL; // Dummy
   int n_nsites0 = 1; // The s_points array will be of length 1.
   double col_scores[MAXSITE]; // Dummy

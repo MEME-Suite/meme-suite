@@ -13,9 +13,6 @@
  *
  ********************************************************************/
 
-// we need this plus hash_alph.h to get globals allocated memory when building a backgroun
-#define DEFINE_GLOBALS
-
 #include <assert.h>
 #include <stdarg.h>
 #include <stdlib.h>
