@@ -7,6 +7,7 @@
  * DESCRIPTION: Utility functions for writing XML files.
  **************************************************************************/
 #include <assert.h>
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -78,7 +79,7 @@ static inline int read_utf8_codepoint(char *str, uint32_t *codepoint_out) {
     // the number with one less byte
     if (bytes > 1 && codepoint < (1 << (bytes == 2 ? 7 : (6 * (bytes - 2) + (8 - bytes))))) {
       fprintf(stderr, "The UTF-8 multibyte uses too many bytes (%d) for the "
-          "codepoint (%zu) it represents.\n", bytes, codepoint);
+          "codepoint (%" PRIu32 ") it represents.\n", bytes, codepoint);
       for (i = 0; i < bytes; i++) {
         fprintf(stderr, BYTETOBINARYPATTERN " ", BYTETOBINARY((unsigned char)str[i]));
       }
