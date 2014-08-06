@@ -168,50 +168,6 @@ case $host in
       ;;
 esac
 
-# Check for compiler-specific settings
-LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
-if test "${GCC}" = "yes"; then
-  ac_cc_opt="-O3"
-  ac_cc_debug_opt="-O0"
-  ac_cc_warn="-Wall -Wno-unused"
-  ac_cc_debug="-ggdb"
-  # Check for OS X llvm (clang) compiler
-  if `gcc --version |grep llvm >/dev/null`; then
-    ac_cc_debug="-g"
-  fi
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
-else
-  ac_cc_opt="-O"
-  ac_cc_debug_opt=""
-  ac_cc_warn=""
-  ac_cc_debug="-g"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
-fi
-
-# For potentially parallel programs, the correct version (serial or parallel)
-# is built in the /parallel directory.  That is why MPICC is set to CC below.
-if test "$parallel" = "yes"; then
-   MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
-   lammpi=`strings $MPICC | grep liblam`;
-   openmpi=`strings $MPICC | grep openmpi`;
-   if test -n "$lammpi" ; then
-      MPI_CMD="\${prefix}/bin/lrun -n";
-      MPITYPE="lam"
-      LAMBIN="$mpidir/bin"
-   else
-      MPI_CMD="${MPIRUN} -np";
-      MPITYPE="mpich"
-   fi
-else
-  MPICC=${CC}
-  MPIINC=""
-  MPILIBDIR=""
-  MPIFLAGS=""
-fi
-
-AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
-AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
-
 ####################################
 # Check for configuration switches
 ####################################
@@ -271,6 +227,50 @@ AC_ARG_ENABLE(
 if test "$serial" = "yes"; then
     parallel="no";
 fi
+
+# Check for compiler-specific settings
+LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
+if test "${GCC}" = "yes"; then
+  ac_cc_opt="-O3"
+  ac_cc_debug_opt="-O0"
+  ac_cc_warn="-Wall -Wno-unused"
+  ac_cc_debug="-ggdb"
+  # Check for OS X llvm (clang) compiler
+  if `gcc --version |grep llvm >/dev/null`; then
+    ac_cc_debug="-g"
+  fi
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+else
+  ac_cc_opt="-O"
+  ac_cc_debug_opt=""
+  ac_cc_warn=""
+  ac_cc_debug="-g"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+fi
+
+# For potentially parallel programs, the correct version (serial or parallel)
+# is built in the /parallel directory.  That is why MPICC is set to CC below.
+if test "$parallel" = "yes"; then
+   MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
+   lammpi=`strings $MPICC | grep liblam`;
+   openmpi=`strings $MPICC | grep openmpi`;
+   if test -n "$lammpi" ; then
+      MPI_CMD="\${prefix}/bin/lrun -n";
+      MPITYPE="lam"
+      LAMBIN="$mpidir/bin"
+   else
+      MPI_CMD="${MPIRUN} -np";
+      MPITYPE="mpich"
+   fi
+else
+  MPICC=${CC}
+  MPIINC=""
+  MPILIBDIR=""
+  MPIFLAGS=""
+fi
+
+AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
+AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
 AC_ARG_ENABLE(
     webservice,
