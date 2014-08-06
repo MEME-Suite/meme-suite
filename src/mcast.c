@@ -770,7 +770,7 @@ static double mcast_read_and_score(
         }
       }
 
-      /* Calculate the initial E-value distribution if the required
+      /* Calculate the initial p-value distribution if the required
        * number sequences has been saved.  This will allow the
        * descriptions of low-scoring sequences not to be stored.  The
        * distribution will be recomputed using all scores when all
@@ -1259,7 +1259,10 @@ static void mcast(
     evd_set,
     &num_seqs
   );
-  // CEG FIXME scan_options.p_thresh = min_pvalue_discarded;
+  if (scan_options.p_thresh > min_pvalue_discarded) {
+    scan_options.p_thresh = min_pvalue_discarded;
+  }
+  fprintf(stderr, "Smallest p-value discarded: %0.3g\n", scan_options.p_thresh);
 
   // Convert heap into an array of mcast matches, 
   int num_matches = get_num_nodes(mcast_match_heap);
@@ -1296,7 +1299,8 @@ static void mcast(
   cleanup_mhmmscan_options(&scan_options);
 
   end_time = myclock();
-  double duration = end_time - start_time;
+  double duration = (end_time - start_time) / 1E6;
+  fprintf(stderr, "Elapsed time: %g seconds\n", duration);
 
 }
 

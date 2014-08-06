@@ -22,6 +22,10 @@
 
   <!-- useful variables -->
 
+  <xsl:variable name="match_count">
+    <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan)"/>
+  </xsl:variable>
+
   <xsl:variable name="max_seq_len">
     <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan/mem:match" >
       <xsl:sort select="@stop - @start" data-type="number" order="descending"/>
@@ -65,6 +69,9 @@
   </xsl:variable>
 
   <!-- Stylesheet processing starts here -->
+
+  <xsl:param name="max_match_count" select="200"/>
+
   <xsl:template match="/">
     <!-- Possible way to output a html 5 doctype -->
     <!--
@@ -1259,6 +1266,21 @@
     <div class="box">
       <h4>Top Scoring Matches <a href="#sequences_doc" class="help"><div class="help"/></a></h4>
       <div class="pad">
+      <xsl:if test="$match_count &gt; $max_match_count">
+         <b>Only the most significant 
+         <xsl:value-of select="$max_match_count"/>
+         matches are shown here.</b>
+         The full set of matches can be seen in the
+         tab-delimited plain text output file
+         <a href="mcast.txt">mcast.txt</a>, 
+         the GFF file 
+         <a href="mcast.gff">mcast.gff</a> 
+         which may be suitable for uploading to the 
+         <a href="http://genome.ucsc.edu/cgi-bin/hgTables">UCSC Genome Table Browser</a>
+         (assuming the FASTA input sequences included genomic coordinates in UCSC or Galaxy format),
+         or the XML file 
+         <a href="mcast.xml">mcast.xml</a>.
+      </xsl:if>
         <p>
           Each of the following
           <xsl:value-of 
@@ -1289,7 +1311,7 @@
             </tr>
           </thead>
           <tbody>
-            <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan">
+            <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan[position() &lt;= $max_match_count] ">
               <xsl:variable name="seq_fract" select="((mem:match/@stop - mem:match/@start + 1) div $max_seq_len) * 100" />
               <xsl:variable name="match_start" select="mem:match/@start" />
               <xsl:variable name="cluster_id" select="mem:match/@cluster-id" />
@@ -1392,7 +1414,7 @@
                         <xsl:with-param name="pvalue" select="@pvalue"/>
                         <xsl:with-param name="name" select="$motif"/>
                       </xsl:call-template>
-                    </xsl:for-each>
+                  </xsl:for-each>
                   </div>
                 </td>
               </tr>

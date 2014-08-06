@@ -243,7 +243,7 @@
     <xsl:if test="$match_count &gt; $max_match_count">
        <b>Only the most significant 
        <xsl:value-of select="$max_match_count"/>
-       are shown here.</b>
+       matches are shown here.</b>
        The full set of motif occurrences can be seen in the
        tab-delimited plain text output file
        <a href="fimo.txt">fimo.txt</a>, 
@@ -288,74 +288,72 @@
         </tr>
       </thead>
       <tbody>
-        <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
+        <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element[position() &lt;= $max_match_count]">
           <xsl:sort select="@pvalue" data-type="number" order="ascending"/>
           <xsl:variable name="seq_name" select="../@name"/>
-          <xsl:if test="position() &lt;= $max_match_count">
-            <tr>
-              <td align="left">
-               <a name="occurrences_{$seq_name}"><xsl:value-of select="../../@name"/></a>
-              </td>
-              <td align="left">
-               <xsl:value-of select="../@name"/>
-              </td>
-              <!-- strand, start  and stop positions -->
-              <!-- CISML uses start > stop to indicate - strand -->
-              <!-- For HTML we want start < stop, indicate strand in strand column -->
-              <xsl:choose>
+          <tr>
+            <td align="left">
+             <a name="occurrences_{$seq_name}"><xsl:value-of select="../../@name"/></a>
+            </td>
+            <td align="left">
+             <xsl:value-of select="../@name"/>
+            </td>
+            <!-- strand, start  and stop positions -->
+            <!-- CISML uses start > stop to indicate - strand -->
+            <!-- For HTML we want start < stop, indicate strand in strand column -->
+            <xsl:choose>
 
-                <xsl:when test="@start &gt; @stop">
-                  <!-- start > stop so - strand -->
-                  <td align="center"><xsl:text>&#8722;</xsl:text></td>
-                </xsl:when>
+              <xsl:when test="@start &gt; @stop">
+                <!-- start > stop so - strand -->
+                <td align="center"><xsl:text>&#8722;</xsl:text></td>
+              </xsl:when>
 
-                <xsl:otherwise>
+              <xsl:otherwise>
 
-                  <xsl:choose>
-                    <xsl:when test="$alphabet='nucleotide'">
-                     <td align="center"><xsl:text>+</xsl:text></td>
-                    </xsl:when>
+                <xsl:choose>
+                  <xsl:when test="$alphabet='nucleotide'">
+                   <td align="center"><xsl:text>+</xsl:text></td>
+                  </xsl:when>
 
-                    <xsl:otherwise>
-                     <td align="center"><xsl:text>.</xsl:text></td>
-                    </xsl:otherwise>
-                  </xsl:choose>
+                  <xsl:otherwise>
+                   <td align="center"><xsl:text>.</xsl:text></td>
+                  </xsl:otherwise>
+                </xsl:choose>
 
-                </xsl:otherwise>
+              </xsl:otherwise>
 
-              </xsl:choose>
-              <xsl:choose>
-                <xsl:when test="@start &gt; @stop">
-                  <!-- start > stop so - strand -->
-                  <td align="left">
-                    <xsl:value-of select="@stop"/>
-                  </td>
-                  <td align="left">
-                    <xsl:value-of select="@start"/>
-                  </td>
-                </xsl:when>
-                <xsl:otherwise>
-                  <td align="left">
-                    <xsl:value-of select="@start"/>
-                  </td>
-                  <td align="left">
-                    <xsl:value-of select="@stop"/>
-                  </td>
-                </xsl:otherwise>
-              </xsl:choose>
-              <td align="left">
-               <xsl:value-of select="@pvalue"/>
-              </td>
-              <xsl:if test="$num_qvalues > 0">
+            </xsl:choose>
+            <xsl:choose>
+              <xsl:when test="@start &gt; @stop">
+                <!-- start > stop so - strand -->
                 <td align="left">
-                 <xsl:value-of select="./mem:qvalue"/>
+                  <xsl:value-of select="@stop"/>
                 </td>
-              </xsl:if>
+                <td align="left">
+                  <xsl:value-of select="@start"/>
+                </td>
+              </xsl:when>
+              <xsl:otherwise>
+                <td align="left">
+                  <xsl:value-of select="@start"/>
+                </td>
+                <td align="left">
+                  <xsl:value-of select="@stop"/>
+                </td>
+              </xsl:otherwise>
+            </xsl:choose>
+            <td align="left">
+             <xsl:value-of select="@pvalue"/>
+            </td>
+            <xsl:if test="$num_qvalues > 0">
               <td align="left">
-               <code style="font-size: x-large;"><xsl:value-of select="./cis:sequence"/></code>
+               <xsl:value-of select="./mem:qvalue"/>
               </td>
-            </tr>
-          </xsl:if>
+            </xsl:if>
+            <td align="left">
+             <code style="font-size: x-large;"><xsl:value-of select="./cis:sequence"/></code>
+            </td>
+          </tr>
         </xsl:for-each>
       </tbody>
     </table>
