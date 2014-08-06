@@ -157,6 +157,7 @@ BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   SEQ_READER_FROM_FASTA_T *fasta_reader 
     = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
   if (fasta_reader->fasta_file == stdin) {
+    // TODO it would be nice if this could be made to work using temporary files
     die("Unable to rewind when reading sequence from standard input\n");
   }
   else {

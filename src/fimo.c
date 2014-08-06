@@ -199,7 +199,8 @@ static void process_command_line(
     "     --verbosity [1|2|3|4] (default 2)\n"
     "     --version (print the version and exit)\n"
     "\n"
-    "   Use \'-\' for <sequence file> to read the database from standard input.\n"
+    "   When scanning with a single motif use \'-\' for <sequence file> to\n"
+    "     read the database from standard input.\n"
     "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
     "\n";
 
@@ -750,6 +751,7 @@ static void fimo_score_each_motif(
   // Count of all motifs including rev. comp. motifs
   int num_motifs = arraylst_size(motifs);
   int motif_index = 0;
+  bool need_reset = false;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
@@ -766,6 +768,20 @@ static void fimo_score_each_motif(
           motif_id,
           get_motif_length(motif)
         );
+      }
+
+      // Only do this if we have more than one motif so users can
+      // actually use "-" for sequences with one motif
+      if (need_reset) {
+        // Reset to start of sequence data. 
+        fasta_reader->reset(fasta_reader);
+        if (psp_reader) {
+           psp_reader->reset(psp_reader);
+        }
+
+        if (!options->text_only) {
+          clear_reservoir(reservoir);
+        }
       }
 
       // Build PSSM for motif and tables for p-value calculation.
@@ -889,20 +905,11 @@ static void fimo_score_each_motif(
         free_pattern(pattern);
       }
 
-      // Reset to start of sequence data.
-      fasta_reader->reset(fasta_reader);
-      if (psp_reader) {
-         psp_reader->reset(psp_reader);
-      }
-
-      if (!options->text_only) {
-        clear_reservoir(reservoir);
-      }
-
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);
 
+      need_reset = true;
     }
     else {
       if (verbosity >= NORMAL_VERBOSE) {
