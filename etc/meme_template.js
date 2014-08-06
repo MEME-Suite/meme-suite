@@ -573,6 +573,7 @@ function make_block(block_container, max_pvalue, max_block_height, max_seq_len,
   // calculate the height of the block
   block_height = (site["pvalue"] < max_pvalue ? max_block_height : 
       (Math.log(site["pvalue"]) / Math.log(max_pvalue)) * max_block_height);
+  if (block_height < 1) block_height = 1;
   // create a block to represent the motif
   block = document.createElement("div");
   block.className = "block_motif" + (is_scanned_site ? " scanned_site" : "");
