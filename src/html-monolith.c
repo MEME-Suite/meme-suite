@@ -31,7 +31,7 @@ struct monolith_writer {
   const char* variable;
   JSONWR_T* json_writer;
   BUF_T* buffer;
-  BMSTR_T* landmarks[2];
+  BMSTR_T* landmarks[3];
   regex_t source_re;
 };
 
@@ -41,6 +41,8 @@ const char *SCRIPT_START = "<script src=\"";
 const char *SCRIPT_END = "\"></script>";
 const char *LINK_START = "<link rel=\"stylesheet\" type=\"text/css\" href=\"";
 const char *LINK_END = "\">";
+const char *IMG_START = "<img src=\"";
+const char *IMG_END = "\"";
 
 const char *JSON_VAR = "//@JSON_VAR";
 const char *SCRIPT_OPEN = "<script type=\"text/javascript\">";
@@ -48,7 +50,18 @@ const char *SCRIPT_CLOSE = "</script>";
 const char *STYLE_OPEN = "<style type=\"text/css\">";
 const char *STYLE_CLOSE = "</style>";
 
-const char *SOURCE_PAT = "^[a-zA-Z_-]+\\.(js|css)$";
+const char *SOURCE_PAT = "[a-zA-Z_-]+\\.(js|css|png)$";
+
+static char b64_enc[] = {
+  'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
+  'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
+  'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X',
+  'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f',
+  'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n',
+  'o', 'p', 'q', 'r', 's', 't', 'u', 'v',
+  'w', 'x', 'y', 'z', '0', '1', '2', '3',
+  '4', '5', '6', '7', '8', '9', '+', '/'
+};
 
 /*
  * Return true if the letter is a double quote
@@ -82,6 +95,61 @@ static void echo_file(HTMLWR_T* htmlwr, BOOLEAN_T is_style, char *secondary_sour
 }
 
 /*
+ * Echo the file to the dest in base64 with the specified mime type.
+ */
+static void base64enc_file(HTMLWR_T* htmlwr, char *mimetype, char *binary_source) {
+  char *src_path;
+  FILE *src_file;
+  int32_t bits24;
+  int i, c, pad;
+  src_path = make_path_to_file(htmlwr->search_dir, binary_source);
+  src_file = fopen(src_path, "r");
+  if (src_file) {
+    fprintf(htmlwr->dest, "data:%s;base64,", mimetype);
+    while (!feof(src_file) && !ferror(src_file)) {
+      // create a number containing 3 bytes
+      bits24 = 0;
+      pad = 0;
+      for (i = 0; i < 3; i++) {
+        c = fgetc(src_file);
+        if (c == EOF) {
+          pad = 3 - i;
+          bits24 = bits24 << (8 * pad);
+          break;
+        }
+        bits24 = (bits24 << 8) | c;
+      }
+      switch (pad) {
+        case 0:
+          fputc(b64_enc[(bits24 >> 18) & 0x3F], htmlwr->dest);
+          fputc(b64_enc[(bits24 >> 12) & 0x3F], htmlwr->dest);
+          fputc(b64_enc[(bits24 >> 6) & 0x3F], htmlwr->dest);
+          fputc(b64_enc[bits24 & 0x3F], htmlwr->dest);
+          break;
+        case 1:
+          fputc(b64_enc[(bits24 >> 18) & 0x3F], htmlwr->dest);
+          fputc(b64_enc[(bits24 >> 12) & 0x3F], htmlwr->dest);
+          fputc(b64_enc[(bits24 >> 6) & 0x3F], htmlwr->dest);
+          fputc('=', htmlwr->dest);
+        case 2:
+          fputc(b64_enc[(bits24 >> 18) & 0x3F], htmlwr->dest);
+          fputc(b64_enc[(bits24 >> 12) & 0x3F], htmlwr->dest);
+          fputc('=', htmlwr->dest);
+          fputc('=', htmlwr->dest);
+      }
+    }
+    if (ferror(src_file)) {
+      fprintf(stderr, "Error reading included file \"%s\".\n", src_path);
+    }
+    fclose(src_file);
+  } else {
+    // can't find it, issue a warning
+    fprintf(stderr, "Can not open included file \"%s\".\n", src_path);
+  }
+  free(src_path);
+}
+
+/*
  * htmlwr_create
  * Creates a html monolith writer.
  * Takes the directory to search for sources, the name of the primary source.
@@ -104,6 +172,7 @@ HTMLWR_T* htmlwr_create(const char* search_dir, const char* primary_source) {
   buf_flip(htmlwr->buffer); // prepare for read
   htmlwr->landmarks[0] = bmstr_create(SCRIPT_START);
   htmlwr->landmarks[1] = bmstr_create(LINK_START);
+  htmlwr->landmarks[2] = bmstr_create(IMG_START);
   regcomp_or_die("source name", &(htmlwr->source_re), SOURCE_PAT, REG_EXTENDED | REG_NOSUB);
   return htmlwr;
 }
@@ -119,6 +188,7 @@ void htmlwr_destroy(HTMLWR_T* htmlwr) {
   buf_destroy(htmlwr->buffer);
   bmstr_destroy(htmlwr->landmarks[0]);
   bmstr_destroy(htmlwr->landmarks[1]);
+  bmstr_destroy(htmlwr->landmarks[2]);
   regfree(&(htmlwr->source_re));
   if (htmlwr->json_writer) jsonwr_close(htmlwr->json_writer);
   if (htmlwr->autoclose && htmlwr->dest) fclose(htmlwr->dest);
@@ -198,14 +268,23 @@ JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
     fprintf(htmlwr->dest, ";\n    %s", SCRIPT_CLOSE);
   }
   
-  while ((which = buf_fread_until(htmlwr->buffer, htmlwr->src, htmlwr->dest, 2, htmlwr->landmarks))) {
+  while ((which = buf_fread_until(htmlwr->buffer, htmlwr->src, htmlwr->dest, 3, htmlwr->landmarks))) {
     if (which == -1) die("Error reading source\n");
     if (which == 1) {
+      fprintf(stderr, "Found script\n");
       before = SCRIPT_START;
       after = SCRIPT_END;
-    } else {
+    } else if (which == 2) {
+      fprintf(stderr, "Found css\n");
       before = LINK_START;
       after = LINK_END;
+    } else if (which == 3) {
+      fprintf(stderr, "Found image\n");
+      before = IMG_START;
+      after = IMG_END;
+    } else {
+      die("Impossible state");
+      return NULL; // stop compiler complaining
     }
     assert(!buf_unexpected(htmlwr->buffer, before, FALSE));
     name = buf_fread_token(htmlwr->buffer, htmlwr->src, is_quote, NULL, FALSE, NULL, 500, NULL);
@@ -218,6 +297,11 @@ JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
     buf_flip(htmlwr->buffer);
     // check everything matches
     if (bad_name || buf_unexpected(htmlwr->buffer, after, FALSE)) {
+      if (bad_name) {
+        fprintf(stderr, "Bad file name.\n");
+      } else {
+        fprintf(stderr, "Could not find trailing letters.\n");
+      }
       fputs(before, htmlwr->dest);
       fputs(name, htmlwr->dest);
       free(name);
@@ -229,6 +313,11 @@ JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
       htmlwr->json_writer = jsonwr_open(htmlwr->dest, 6, 2, 80);
       free(name);
       return htmlwr->json_writer;
+    } else if (which == 3) {
+      fputs(IMG_START, htmlwr->dest);
+      base64enc_file(htmlwr, "image/png", name);
+      fputs(IMG_END, htmlwr->dest);
+      free(name);
     } else {
       echo_file(htmlwr, which-1, name);
       free(name);

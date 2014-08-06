@@ -8,8 +8,8 @@ our @ISA = qw(Exporter);
 our @EXPORT_OK = qw();
 
 use Fcntl qw(O_RDONLY O_WRONLY O_CREAT O_TRUNC);
-
 use File::Spec::Functions qw(catfile);
+use MIME::Base64;
 
 use JsonWr;
 
@@ -40,14 +40,17 @@ sub output {
 
   while (<$src>) {
     my $line = $_;
-    my ($preceeding, $file, $following, $is_script, $replace, $before, $after);
+    my ($preceeding, $file, $following, $replace, $before, $after, $mime);
     if ($line =~ m%^(.*)<script src="(.+)"></script>(.*)$%) {
-      $preceeding = $1; $file = $2; $following = $3; $is_script = 1;
+      $preceeding = $1; $file = $2; $following = $3;
       $replace = $self->{scripts}->{$file};
       $before = "<script>\n"; $after = "</script>\n";
     } elsif ($line =~ m%^(.*)<link rel="stylesheet" type="text/css" href="(.+)">(.*)$%) {
-      $preceeding = $1; $file = $2; $following = $3; $is_script = 0;
+      $preceeding = $1; $file = $2; $following = $3;
       $before = "<style>\n"; $after = "</style>\n";
+    } elsif ($line =~ m%^(.*)<img src="([^"]+)"(.*)$%) {
+      $preceeding = $1; $file = $2; $following = $3 . "\n"; $mime = "image/png";
+      $before = "<img src=\""; $after = "\"";
     }
     if ($replace) {
       print $dest $preceeding;
@@ -65,8 +68,15 @@ sub output {
       die("Required file $path does not exist!\n") unless (-e $path);
       sysopen($fh, $path, O_RDONLY);
       print $dest $before;
-      while(<$fh>) {
-        print $dest $_;
+      if ($mime) {
+        print $dest "data:$mime;base64,";
+        my $raw = do{ local $/ = undef; <$fh>; };
+        my $encoded = encode_base64($raw, "");
+        print $dest $encoded;
+      } else {
+        while(<$fh>) {
+          print $dest $_;
+        }
       }
       close($fh);
       print $dest $after;

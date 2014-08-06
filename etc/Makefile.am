@@ -105,6 +105,7 @@ BUILT_ETC_FILES = \
   delay_draw.js.xsl \
   dreme-to-html.css.xsl \
   dreme-to-html.js.xsl \
+  icons.xsl \
   logging.conf \
   mast-to-html.css.xsl \
   mast-to-html.js.xsl \
@@ -130,6 +131,9 @@ constants.js: constants.js.in
 
 constants.xsl: constants.xsl.in
 	$(SED) $(SED_URLS) $? > $@
+
+icons.xsl: ../doc/images/*_icon.png
+	$(PERL) generate_xsl_icons.pl $? > $@
 
 logging.conf: logging.conf.in 
 	$(SED) $(SED_URLS) $? > $@

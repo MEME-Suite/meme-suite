@@ -619,6 +619,13 @@ void calc_ambigs(ALPH_T* alph, BOOLEAN_T log_space, ARRAY_T* array) {
   PROB_T sum;
   PROB_T value;
   if (alph == NULL) die("Alphabet uninitialized.\n");
+  if (array == NULL) die("Array unitialized.\n");
+  if (get_array_length(array) < alph->nfull) {
+    die("Array must fit ambiguous characters! "
+        "Alphabet size (with ambiguous symbols) "
+        "is %d and array length is %d.\n",
+        alph->nfull, get_array_length(array));
+  }
   for (i = alph->ncore + 1; i <= alph->nfull; i++) {
     sum = 0.0;
     for (c = alph->comprise[i]; *c != 0; c++) {

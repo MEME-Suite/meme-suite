@@ -1827,7 +1827,6 @@ int main(int argc, char *argv[]) {
     // Correct background by averaging on freq. for both strands.
     average_freq_with_complement(options.alphabet, bg_freqs);
     normalize_subarray(0, alph_size_core(options.alphabet), 0.0, bg_freqs);
-    calc_ambigs(options.alphabet, FALSE, bg_freqs);
   }
 
   // Create output directory

@@ -56,6 +56,7 @@ syntax: regexp
 ^etc/constants\.js$
 # generated XSL files
 ^etc/constants\.xsl$
+^etc/icons\.xsl$
 # wrapped XSL files
 ^etc/.*\.(js|css)\.xsl$
 # generated webservice configs

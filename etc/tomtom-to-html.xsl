@@ -15,6 +15,7 @@
     />
   <!-- contains variable site_url -->
   <xsl:include href="constants.xsl"/>
+  <xsl:include href="icons.xsl"/>
   <xsl:include href="meme.css.xsl"/>
   <xsl:include href="utilities.js.xsl" />
   <xsl:include href="motif_logo.js.xsl"/>
@@ -263,7 +264,7 @@
     <a name="top"/>
     <div class="pad1">
       <div class="prog_logo big">
-        <img src="{$site_url}/doc/images/tomtom_icon.png" alt="Tomtom Logo"/>
+        <img src="{$tomtom_icon.png}" alt="Tomtom Logo"/>
         <h1>Tomtom</h1>
         <h2>Motif Comparison Tool</h2>
       </div>
