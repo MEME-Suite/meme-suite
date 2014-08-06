@@ -192,10 +192,11 @@ sub start_alphabet {
 }
 # handle_alphabet_letter
 sub handle_alphabet_letter {
-  my ($info, $id, $symbol, $complement, $name, $colour) = @_;
+  my ($info, $id, $aliases, $symbol, $complement, $name, $colour) = @_;
   my $sym;
   if ($info->{alph_type} eq 'custom') {
     $sym = {symbol => $symbol, ambig => 0};
+    $sym->{aliases} = $aliases if (defined($aliases));
     $sym->{complement} = $complement if (defined($complement));
     $sym->{name} = $name if (defined($name));
     $sym->{colour} = $colour if (defined($colour));
@@ -210,10 +211,11 @@ sub handle_alphabet_letter {
 }
 # handle_ambigs_letter
 sub handle_ambigs_letter {
-  my ($info, $id, $symbol, $equals, $name, $colour) = @_;
+  my ($info, $id, $aliases, $symbol, $equals, $name, $colour) = @_;
   my $sym;
   if ($info->{alph_type} eq 'custom') {
     $sym = {symbol => $symbol, equals => $equals, ambig => 1};
+    $sym->{aliases} = $aliases if (defined($aliases));
     $sym->{name} = $name if (defined($name));
     $sym->{colour} = $colour if (defined($colour));
     $info->{symbols}->{$symbol} = $sym;
@@ -229,29 +231,6 @@ sub handle_ambigs_letter {
 # end_ambigs
 sub end_ambigs {
   my ($info) = @_;
-  my %aliases = ();
-  # iterate over the sorted core symbols
-  @{$info->{core_symbols}} = sort @{$info->{core_symbols}};
-  for my $symbol (@{$info->{core_symbols}}) {
-    $aliases{$symbol} = [$symbol];
-    $info->{symbols}->{$symbol}->{aliases} = $aliases{$symbol};
-  }
-  # iterate over the sorted ambiguous symbols
-  @{$info->{ambig_symbols}} = sort @{$info->{ambig_symbols}};
-  for my $symbol (@{$info->{ambig_symbols}}) {
-    my $sym = $info->{symbols}->{$symbol};
-    my $equals = $sym->{equals};
-    my $alias_list;
-    if (defined($aliases{$equals})) {
-      $alias_list = $aliases{$equals};
-      push(@{$alias_list}, $symbol);
-    } else {
-      $alias_list = [$symbol];
-      $aliases{$equals} = $alias_list;
-    }
-    $sym->{aliases} = $alias_list;
-  }
-  # prepare for reading sequences
   $info->{counter} = 0;
 }
 # handle_sequence
@@ -327,23 +306,20 @@ sub end_model {
     my $sym = $info->{symbols}->{$symbol};
     $wr->start_object_value();
     $wr->str_prop("symbol", $sym->{symbol});
+    $wr->str_prop("aliases", $sym->{aliases}) if (defined($sym->{aliases}));
     $wr->str_prop("name", $sym->{name}) if (defined($sym->{name}));
     $wr->str_prop("colour", sprintf("%06x", $sym->{colour})) if (defined($sym->{colour}));
     $wr->str_prop("complement", $sym->{complement}) if (defined($sym->{complement}));
-    my @aliases = @{$sym->{aliases}}; shift @aliases;
-    $wr->str_prop("aliases", join('',@aliases)) if (@aliases);
     $wr->end_object_value();
   }
   foreach my $symbol (@{$info->{ambig_symbols}}) {
     my $sym = $info->{symbols}->{$symbol};
-    next unless ($sym->{aliases}->[0] eq $sym->{symbol});
     $wr->start_object_value();
     $wr->str_prop("symbol", $sym->{symbol});
+    $wr->str_prop("aliases", $sym->{aliases}) if (defined($sym->{aliases}));
     $wr->str_prop("name", $sym->{name}) if (defined($sym->{name}));
     $wr->str_prop("colour", sprintf("%06X", $sym->{colour})) if (defined($sym->{colour}));
     $wr->str_prop("equals", $sym->{equals});
-    my @aliases = @{$sym->{aliases}}; shift @aliases;
-    $wr->str_prop("aliases", join('', @aliases)) if (@aliases);
     $wr->end_object_value();
   }
   $wr->end_array_value();
@@ -853,6 +829,10 @@ sub transform_data {
     $sax->parse_more($_);
   }
   $sax->parse_done();
+  my @errors = $sax->get_errors();
+  foreach my $error (@errors) {
+    print $error, "\n";
+  }
 }
 
 sub main {

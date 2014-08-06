@@ -364,7 +364,6 @@ sub _valid {
 sub _call {
   my $self = shift;
   my ($call, @args) = @_;
-
   if (defined($self->{handlers}->{$call}) &&  !$self->has_errors()) {
     $self->{handlers}->{$call}($self->{userdata}, @args);
   }
@@ -435,11 +434,12 @@ sub _start_ele_alphabet_letter {
   my ($state, %attrs) = @_;
   my $id = $state->_valid(\%attrs, 'letter', 'id');
   my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^([A-Za-z0-9\.\*\-])$/);
+  my $aliases = $state->_valid(\%attrs, 'letter', 'aliases', qr/^([A-Za-z0-9\.\*\-]+)$/, 1);
   my $complement = $state->_valid(\%attrs, 'letter', 'complement', qr/^([A-Za-z0-9\.\*\-])$/, 1);
   my $name = $attrs{'name'};
   my $colour =  $state->_valid(\%attrs, 'letter', 'colour', qr/^([0-9A-Fa-f]{6})$/, 1);
   $colour = hex($colour) if (defined($colour));
-  $state->_call('handle_alphabet_letter', $id, $symbol, $complement, $name, $colour);
+  $state->_call('handle_alphabet_letter', $id, $aliases, $symbol, $complement, $name, $colour);
 }
 
 sub _start_ele_ambigs {
@@ -455,12 +455,13 @@ sub _end_ele_ambigs {
 sub _start_ele_ambigs_letter {
   my ($state, %attrs) = @_;
   my $id = $state->_valid(\%attrs, 'letter', 'id');
+  my $aliases = $state->_valid(\%attrs, 'letter', 'aliases', qr/^([A-Za-z0-9\.\*\-]+)$/, 1);
   my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^([A-Za-z0-9\.\*\-])$/);
-  my $equals = $state->_valid(\%attrs, 'letter', 'equals', qr/^([A-Za-z0-9\.\*\-]+)$/, 1);
+  my $equals = $state->_valid(\%attrs, 'letter', 'equals', qr/^([A-Za-z0-9\.\*\-]*)$/, 1);
   my $name = $attrs{'name'};
   my $colour =  $state->_valid(\%attrs, 'letter', 'colour', qr/^([0-9A-Fa-f]{6})$/, 1);
   $colour = hex($colour) if (defined($colour));
-  $state->_call('handle_ambigs_letter', $id, $symbol, $equals, $name, $colour);
+  $state->_call('handle_ambigs_letter', $id, $aliases, $symbol, $equals, $name, $colour);
 }
 
 sub _start_ele_sequence {
