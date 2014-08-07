@@ -1759,6 +1759,36 @@ void destroy_buffers(CENTRIMO_BUFFER_T* buffers) {
 }
 
 /*************************************************************************
+ * Writes documentation at end of text output file.
+ *************************************************************************/
+void end_centrimo_text(FILE *text_file, BOOLEAN neg_sequences) {
+	fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
+		"# db:\tThe name of the database (file name) that contains the motif.\n"
+		"# id:\tA name for the motif that is unique in the motif database file.\n"
+		"# alt:\tAn alternate name of the motif that may be provided \n#\tin the motif database file.\n"
+		"# E-value:\tThe expected number motifs that would have least one \n#\tregion as enriched for best matches to the motif as the reported region.\n#\tThe E-value is the p-value multiplied by the number of motifs in the\n#\tinput database(s).\n"
+		"# adj_p-value:\tThe probability that any tested region would be as enriched for\n#\tbest matches to this motif as the reported region is.\n#\tBy default the p-value is calculated by using the one-tailed binomial\n#\ttest on the number of sequences with a match to the motif \n#\tthat have their best match in the reported region, corrected for\n#\tthe number of regions and score thresholds tested.\n#\tThe test assumes that the probability that the best match in a sequence\n#\tfalls in the region is the region width divided by the\n#\tnumber of places a motif\n#\tcan align in the sequence (sequence length minus motif width plus 1).\n#\tWhen CentriMo is run in discriminative mode with a negative\n#\tset of sequences, the p-value of a region is calculated\n#\tusing the Fisher exact test on the \n#\tenrichment of best matches in the positive sequences relative\n#\tto the negative sequences, corrected\n#\tfor the number of regions and score thresholds tested.\n#\tThe test assumes that the probability that the best match (if any)\n#\tfalls into a given region\n#\tis the same for all positive and negative sequences.\n"
+		"# log_adj_p-value:\tLog of adjusted p-value.\n"
+		"# bin_location:\tLocation of the center of the most enriched region.\n"
+		"# bin_width:\tThe width (in sequence positions) of the most enriched region.\n#\tA best match to the motif is counted as being in the region if the\n#\tcenter of the motif falls in the region.\n"
+		"# total_width:\tThe window maximal size which can be reached for this motif:\n#\t\trounded(sequence length - motif length +1)/2\n"
+		"# sites_in_bin:\tThe number of (positive) sequences whose best match to the motif\n#\tfalls in the reported region.\n#\tNote: This number may be less than the number of\n#\t(positive) sequences that have a best match in the region.\n#\tThe reason for this is that a sequence may have many matches that score\n#\tequally best.\n#\tIf n matches have the best score in a sequence, 1/n is added to the\n#\tappropriate bin for each match.\n"
+		"# total_sites:\tThe number of sequences containing a match to the motif\n#\tabove the score threshold.\n"
+		"# p_success:\tThe probability of falling in the enriched window:\n#\t\tbin width / total width\n"
+		"# p-value:\tThe uncorrected p-value before it gets adjusted to the\n#\tnumber of multiple tests to give the adjusted p-value.\n"
+		"# mult_tests:\tThis is the number of multiple tests (n) done for this motif.\n#\tIt was used to correct the original p-value of a region for\n#\tmultiple tests using the formula:\n#\t\tp' = 1 - (1-p)^n where p is the uncorrected p-value.\n#\tThe number of multiple tests is the number of regions\n#\tconsidered times the number of score thresholds considered.\n#\tIt depends on the motif length, sequence length, and the type of\n#\toptimizations being done (central enrichment, local enrichemnt,\n#\tscore optimization).",
+		text_file);
+		if (neg_sequences) {
+			fputs("\n# neg_sites_in_bin:\tThe number of negative sequences where the best\n#\tmatch to the motif falls in the reported region.\n#\tThis value is rounded but the underlying value may contain\n#\tfractional counts.\n#\tNote: This number may be less than the number of negative have a\n#\tbest match in the region.\n#\tThe reason for this is that a sequence may have many matches that\n#\tscore equally best.\n#\tIf n matches have the best score in a sequence, 1/n is added to the\n#\tappropriate bin for each match.\n"
+			"# neg_sites:\tThe number of negative sequences containing a match to the\n#\tmotif above the minimum score threshold.\n#\tWhen score optimization is enabled the score threshold may be raised\n#\thigher than the minimum.\n"
+			"# neg_adj_pvalue:\tThe probability that any tested region in the negative\n#\tsequences would be as enriched for best matches to this motif\n#\taccording to the Binomial test.\n"
+			"# log_neg_adj_pvalue:\tLog of negative adjusted p-value.\n"
+			"# fisher_adj_pvalue:\tFisher adjusted p-value before it gets adjusted to the\n#\tnumber of motifs in the input database(s).\n#\tRefers to the E-value definition using the discriminative mode.\n"
+			"# log_fisher_adj_pvalue:\tLog of Fisher adjusted p-value.",text_file);
+		}
+}  // end_centrimo_text
+
+/*************************************************************************
  * Entry point for centrimo
  *************************************************************************/
 int main(int argc, char *argv[]) {
@@ -1901,6 +1931,7 @@ int main(int argc, char *argv[]) {
   } // looping over motif databases
 
   end_json(html, json);
+  end_centrimo_text(text_out, options.neg_sequences);
   // finish writing files
   fclose(sites_file);
   fclose(text_out);
