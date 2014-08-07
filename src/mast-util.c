@@ -64,6 +64,7 @@ SCORE **score_it(
 {
   int imotif;
   long i, j, k;
+  bool full_alph;
   SCORE **scores = NULL; // scores[i][j].score motif i at offset j 
   int *hash_seq = NULL; // hashed sequence 
 
@@ -84,7 +85,8 @@ SCORE **score_it(
   /* 
     Hash sequence to index in alphabet.
   */
-  hash_seq = dhash_seq(alph, xlate, sequence, length);
+  full_alph = (nmotifs > 0 ? (los[0]->alen == alph_size_full(alph)) : false);
+  hash_seq = dhash_seq(alph, xlate, full_alph, sequence, length);
 
   /* 
     Create scores array. 

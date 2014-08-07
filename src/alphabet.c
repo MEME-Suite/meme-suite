@@ -1320,24 +1320,29 @@ void xlate_print(XLATE_T *translator, FILE *out) {
  * alph_dhash
  * Hash sequence to index in two-letter hashed alphabet.
  */
-static inline int *alph_dhash(ALPH_T *alph, char *sequence, long length) {
-  long i, len, full_len;
+static inline int *alph_dhash(ALPH_T *alph, bool full_alph, char *sequence, long length) {
+  long i, alen;
   int *hash_seq, *h;
   char *s;
 
+  alen = (full_alph ? alph_size_full(alph) : alph_size_wild(alph));
   // Hash sequence from letters to positions in alphabet.
   // Pad the hash sequence with wildcards so even the last real position can
   // be double hashed.
-  len = length; // last full letter or codon
-  hash_seq = mm_malloc(sizeof(int) * (len + 1));
-  for (i = 0, s = sequence, h = hash_seq; i < len; i++, s++, h++) {
-    *h = alph_index(alph, *s);
+  hash_seq = mm_malloc(sizeof(int) * (length + 1));
+  if (full_alph) {
+    for (i = 0, s = sequence, h = hash_seq; i < length; i++, s++, h++)
+      *h = alph_encode(alph, *s);
+  } else {
+    for (i = 0, s = sequence, h = hash_seq; i < length; i++, s++, h++)
+      *h = alph_encodec(alph, *s);
   }
-  for ( ; i < len + 1; i++, h++) *h = alph_wild(alph); // pad with wildcard
+  *h = alen; // pad with special "blank" character
 
   //Hash sequence to "double letter" logodds alphabet.
-  for (i = 0, h = hash_seq; i < len; i++, h++) {
-    *h = (alph_size_wild(alph) * (*h)) + (*(h+1));
+  for (i = 0, h = hash_seq; i < length; i++, h++) {
+    // alen + 1 is used to give space for the "blank" character
+    *h = ((alen + 1) * (*h)) + (*(h+1));
   }
 
   return hash_seq;
@@ -1348,13 +1353,14 @@ static inline int *alph_dhash(ALPH_T *alph, char *sequence, long length) {
  * Hash sequence to index in two-letter hashed alphabet.
  * If translating, hash two translated letters (eg codons) to two-letter index.
  */
-static inline int *xlate_dhash(XLATE_T *translator, char *sequence, long length) {
-  long i, len, full_len;
+static inline int *xlate_dhash(XLATE_T *translator, bool full_alph, char *sequence, long length) {
+  long i, len, alen;
   int *hash_seq, *h, inc;
   char *s;
   ALPH_T *alph;
 
   alph = xlate_dest_alph(translator);
+  alen = (full_alph ? alph_size_full(alph) : alph_size_wild(alph));
   // Hash sequence from letters to positions in alphabet.
   // Pad the hash sequence with wildcards so even the last real position can
   // be double hashed.
@@ -1363,12 +1369,14 @@ static inline int *xlate_dhash(XLATE_T *translator, char *sequence, long length)
   hash_seq = mm_malloc(sizeof(int) * (len + inc));
   for (i = 0, s = sequence, h = hash_seq; i < len; i++, s++, h++) {
     *h = xlate_index(translator, false, s);
+    if (*h >= alen) *h = alph_wild(alph);
   }
-  for ( ; i < len + inc; i++, h++) *h = alph_wild(alph); // pad with wildcard
+  for ( ; i < len + inc; i++, h++) *h = alen; // pad with special "blank" character
 
   //Hash sequence to "double letter" logodds alphabet.
   for (i = 0, h = hash_seq; i < len; i++, h++) {
-    *h = (alph_size_wild(alph) * (*h)) + (*(h+inc));
+    // alen + 1 is used to give space for the "blank" character
+    *h = ((alen + 1) * (*h)) + (*(h+inc));
   }
 
   return hash_seq;
@@ -1380,7 +1388,7 @@ static inline int *xlate_dhash(XLATE_T *translator, char *sequence, long length)
  * If translating, hash two translated letters (eg codons) to two-letter index.
  *
  */
-int* dhash_seq(ALPH_T *alph, XLATE_T *trans, char *sequence, long length) {
-  if (trans) return xlate_dhash(trans, sequence, length);
-  return alph_dhash(alph, sequence, length);
+int* dhash_seq(ALPH_T *alph, XLATE_T *trans, bool full_alph, char *sequence, long length) {
+  if (trans) return xlate_dhash(trans, full_alph, sequence, length);
+  return alph_dhash(alph, full_alph, sequence, length);
 }

@@ -376,12 +376,11 @@ void print_results(
   double lambda = model->lambda;
   double **logodds;
   char *cons = model->cons;
-  int alength = alph_size_wild(dataset->alph); // core + wildcard TODO FIXME check the wildcard should be included
   ARRAY_T *back = dataset->back;
   int imotif = model->imotif-1; // index of motif 
   double thresh; // Bayes optimal threshold 
   ARRAY_T *rounded_back;
-  rounded_back = allocate_array(alength);
+  rounded_back = allocate_array(alph_size_core(dataset->alph));
 
   // get entropy and E-value of motif 
   calc_entropy(model, dataset);
@@ -462,7 +461,7 @@ void print_results(
 
  // make the log-odds matrices 
  // calculate the optimal threshold (min classification error or Bayes' 
-  logodds = make_log_odds(theta, NULL, back, 0, w, alength);
+  logodds = make_log_odds(theta, NULL, back, 0, w, alph_size_core(dataset->alph));
   thresh = LOG2((1-lambda)/lambda); // Bayes' threshold 
   print_theta(
     0, 2, model->nsites_dis, obs, w, model->logev,
@@ -478,7 +477,7 @@ void print_results(
   los[imotif] = create_lo(dataset->alph, model->imotif, w, logodds, false, thresh);
 
   // round background so p-values are same as for MAST
-  for (i = 0; i < alength; i++) {
+  for (i = 0; i < alph_size_core(dataset->alph); i++) {
     double value, rounded_value;
     value = get_array_item(i, back);
     RND(value, 3, rounded_value);

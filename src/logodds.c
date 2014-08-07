@@ -60,7 +60,8 @@ static inline LO* convert_motif(ARRAY_T *bgfreqs, int alen, int nsyms, MOTIF_T *
         best_index = j;
       }
     }
-    // calculate weighted averages for the ambiguous letters (if any)
+    // calculate weighted averages for the ambiguous letters
+    // note that there should be at minimum a wildcard
     for (; j < alen; j++) {
       int index;
       double sum_weighted_score, sum_weights;
@@ -136,8 +137,7 @@ LO** convert_2_log_odds(
   XLATE_T *xlate, // the translator of the sequence alphabet to the motif alphabet
   ARRAY_T *bgfreqs, // 0-order bg frequencies for alphabet (pointer) 
   ARRAYLST_T *motifs_in, // MOTIF_T motifs
-  bool use_core_and_wildcard, // should the resulting logodds have a wildcard
-  bool use_full_alphabet, // should the resulting logodds have the full alphabet
+  bool use_full_alphabet, // should the resulting logodds have the full alphabet or just the core + wildcard
   int range, // scale entries in logodds matrices to [0..range] 
   int *nmotifs // number of motifs returned (ignored if NULL)
 ) {
@@ -150,13 +150,7 @@ LO** convert_2_log_odds(
   los = mm_malloc(sizeof(LO*) * arraylst_size(motifs_in));
 
   // calculate alphabet length
-  alen = (use_full_alphabet ? 
-      alph_size_full(alph) : 
-      (use_core_and_wildcard ? 
-          alph_size_wild(alph) :
-          alph_size_core(alph)
-      )
-  );
+  alen = (use_full_alphabet ? alph_size_full(alph) : alph_size_wild(alph));
 
   // calculate number of symbols per translated symbol
   nsyms = (xlate != NULL ? xlate_src_nsyms(xlate) : 1);
@@ -542,7 +536,7 @@ void make_double_lo(
   for (imotif = 0; imotif < nmotifs; imotif++) { // each motif 
     lo = los[imotif]; // motif 
     w = lo->w; // width of motif 
-    alen = lo->alen; // length of motif alphabet 
+    alen = lo->alen; // length of motif alphabet (this is the entire alphabet that exists after hashing, so including wildcards)
     ncols = (alen+1)*(alen+1)+1; // columns (letters) in double matrix 
     nrows = (w+1)/2; // rows in hashed matrix 
     logodds = lo->logodds; // single-letter matrix 
@@ -556,6 +550,7 @@ void make_double_lo(
     for (i = 0; i < w; i += 2) { // motif position 
       for (j = 0; j < alen; j++) { // letter in position+0 
         for (k = 0; k <= alen; k++) { // letter in position+1 
+          // Note when k = alen it is the special "blank" character NOT THE WILDCARD!
           isym = (j * (alen + 1)) + k;
           logodds2[i/2][isym] = ((i == (w-1) || k == alen) ? logodds[i][j] : logodds[i][j] + logodds[i+1][k]);
           if (lo->pair) {

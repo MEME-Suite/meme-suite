@@ -886,7 +886,7 @@ skip_motif:
   bgfreqs = load_markov_model(alph, &bgorder, bg_source);
 
   // convert to log-odds matrices 
-  los = convert_2_log_odds(alph, xlate, bgfreqs, motifs, true, true, range, NULL);
+  los = convert_2_log_odds(alph, xlate, bgfreqs, motifs, true, range, NULL);
 
   // destroy the motif-in motifs
   arraylst_destroy(destroy_motif, motifs);

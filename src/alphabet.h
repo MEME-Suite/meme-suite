@@ -456,7 +456,7 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length);
  * If translating, hash two translated letters (eg codons) to two-letter index.
  *
  */
-int* dhash_seq(ALPH_T *alph, XLATE_T *trans, char *sequence, long length);
+int* dhash_seq(ALPH_T *alph, XLATE_T *trans,  bool full_alph, char *sequence, long length);
 
 /*
  * xlate_dna2protein
