@@ -3,7 +3,7 @@
 //======================================================================
 var Alphabet = function(alphabet, background) {
   "use strict";
-  var i, j, aliases;
+  var i, j, aliases, complement, comp_e_sym, ambigs;
   if (typeof background === "undefined") {
     background = [];
     for (i = 0; i < alphabet.ncore; i++) background[i] = 1.0 / alphabet.ncore;
@@ -16,9 +16,11 @@ var Alphabet = function(alphabet, background) {
   this.background = background;
   this.encode = {};
   this.encode2core = {};
+  this.complement = {};
   // map core symbols to index
   for (i = 0; i < this.ncore; i++) {
     this.encode2core[this.symbols[i].symbol] = i;
+    this.encode[this.symbols[i].symbol] = i;
     aliases = this.symbols[i].aliases;
     if (typeof aliases === "string") {
       for (j = 0; j < aliases.length; j++) {
@@ -26,14 +28,35 @@ var Alphabet = function(alphabet, background) {
       }
     }
   }
-  // map all symbols to index
-  for (i = 0; i < this.symbols.length; i++) {
+  // map ambigous symbols to index
+  ambigs = {};
+  for (i = this.ncore; i < this.symbols.length; i++) {
     this.encode[this.symbols[i].symbol] = i;
     aliases = this.symbols[i].aliases;
     if (typeof aliases === "string") {
       for (j = 0; j < aliases.length; j++) {
         this.encode[aliases.charAt(j)] = i;
       }
+    }
+    ambigs[this.symbols[i].equals] = i;
+  }
+  // determine complements
+  for (i = 0; i < this.ncore; i++) {
+    complement = this.symbols[i].complement;
+    if (typeof complement === "string") {
+      this.complement[i] = this.encode2core[complement];
+    }
+  }
+  for (i = this.ncore; i < this.symbols.length; i++) {
+    complement = "";
+    for (j = 0; j < this.symbols[i].equals.length; j++) {
+      comp_e_sym = this.complement[this.encode2core[this.symbols[i].equals.charAt(j)]];
+      if (typeof comp_e_sym !== "number") continue;
+      complement += this.symbols[comp_e_sym].symbol;
+    }
+    complement = complement.split("").sort().join("");
+    if (typeof ambigs[complement] === "number") {
+      this.complement[i] = ambigs[complement];
     }
   }
 };
@@ -51,9 +74,9 @@ Alphabet.prototype.get_letter = function(alph_index) {
   return this.symbols[alph_index].symbol;
 };
 Alphabet.prototype.get_complement = function(alph_index) {
-  var symbol = this.symbols[alph_index].complement;
-  if (typeof symbol === "string") {
-    return this.encode[symbol];
+  var comp_e_sym = this.complement[alph_index];
+  if (typeof comp_e_sym === "number") {
+    return comp_e_sym;
   } else {
     return -1;
   }
@@ -109,6 +132,24 @@ Alphabet.prototype.is_dna = function() {
 Alphabet.prototype.has_complement = function() {
   return (typeof this.symbols[0].complement === "string");
 };
+Alphabet.prototype.invcomp_seq = function(seq) {
+  "use strict";
+  var syms, i, e_sym, comp_e_sym;
+  if (!this.has_complement()) throw new Error("Alphabet must be complementable");
+  syms = seq.split("");
+  for (i = 0; i < syms.length; i++) {
+    e_sym = this.encode[syms[i]];
+    if (typeof e_sym === "undefined") {
+      e_sym = this.ncore; // wildcard
+    }
+    comp_e_sym = this.complement[e_sym];
+    if (typeof comp_e_sym === "undefined") {
+      comp_e_sym = e_sym; // not complementable
+    }
+    syms[i] = this.symbols[comp_e_sym].symbol;
+  }
+  return syms.reverse().join("");
+};
 Alphabet.prototype.toString = function() {
   "use strict";
   return this.name;
@@ -127,13 +168,17 @@ var DNA_ALPHABET = new Alphabet(
       {"symbol": "G","name": "Guanine","colour": "ffb300","complement": "C"},
       {"symbol": "T","name": "Thymine","colour": "008000","complement": "A",
         "aliases": "U"},
-      {"symbol": "B","equals": "CGT"}, {"symbol": "D","equals": "GAT"},
-      {"symbol": "H","equals": "ACT"}, {"symbol": "K","equals": "GT"},
-      {"symbol": "M","equals": "AC"},
       {"symbol": "N","equals": "ACGT","aliases": "X"},
-      {"symbol": "R","equals": "AG"}, {"symbol": "S","equals": "CG"},
-      {"symbol": "V","equals": "ACG"}, {"symbol": "W","equals": "AT"}, 
-      {"symbol": "Y","equals": "CT"}
+      {"symbol": "V","equals": "ACG"},
+      {"symbol": "H","equals": "ACT"},
+      {"symbol": "B","equals": "CGT"},
+      {"symbol": "D","equals": "GAT"},
+      {"symbol": "M","equals": "AC"},
+      {"symbol": "R","equals": "AG"},
+      {"symbol": "W","equals": "AT"}, 
+      {"symbol": "S","equals": "CG"},
+      {"symbol": "Y","equals": "CT"},
+      {"symbol": "K","equals": "GT"}
     ]
   }
 );
@@ -163,10 +208,10 @@ var PROTEIN_ALPHABET = new Alphabet(
       {"symbol": "V", "name": "Valine", "colour": "0000CC"},
       {"symbol": "W", "name": "Tryptophan", "colour": "0000CC"},
       {"symbol": "Y", "name": "Tyrosine", "colour": "33E6CC"},
+      {"symbol": "X", "equals": "ACDEFGHIKLMNPQRSTVWY"},
       {"symbol": "B", "equals": "DN"}, 
       {"symbol": "Z", "equals": "EQ"}, 
-      {"symbol": "J", "equals": "IL"}, 
-      {"symbol": "X", "equals": "ACDEFGHIKLMNPQRSTVWY"}
+      {"symbol": "J", "equals": "IL"} 
     ]
   }
 );

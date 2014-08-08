@@ -10,24 +10,6 @@ DelayLogoTask.prototype.run = function () {
   draw_logo_on_canvas(this.logo, this.canvas, false);
 };
 
-function rc_seq(seq) { //TODO FIXME this needs to work with custom alphabets
-  var i, letters, mapping, comp;
-  // ACGT MKRY BDHV becomes TGCA KMYR VHDB;
-  mapping = {
-    "A":"T", "C":"G", "G":"C", "T":"A",
-    "M":"K", "K":"M", "R":"Y", "Y":"R",
-    "B":"V", "D":"H", "H":"D", "V":"B"
-  };
-  letters = seq.toUpperCase().split("");
-  for (i = 0; i < letters.length; i++) {
-    comp = mapping[letters[i]];
-    if (comp) {
-      letters[i] = comp;
-    }
-  }
-  return letters.reverse().join("");
-}
-
 function motif_pspm(index) {
   var motif, pwm, name, ltrim, rtrim, nsites, evalue;
   // get motif
@@ -835,9 +817,9 @@ function block_popup(e) {
     pspm = new Pspm(this.data_motif["pwm"]);
     if (this.data_site["rc"]) { // must be dna
       pspm.reverse_complement(this.data_alphabet);
-      lflank = rc_seq(this.data_site["rflank"]);
-      match = rc_seq(this.data_site["match"]);
-      rflank = rc_seq(this.data_site["lflank"]);
+      lflank = this.data_alphabet.invcomp_seq(this.data_site["rflank"]);
+      match = this.data_alphabet.invcomp_seq(this.data_site["match"]);
+      rflank = this.data_alphabet.invcomp_seq(this.data_site["lflank"]);
     } else {
       lflank = this.data_site["lflank"];
       match = this.data_site["match"];
