@@ -118,6 +118,7 @@ MODEL *create_model(
 
   model->mtype = mtype;
   model->invcomp = invcomp;
+  model->alength = alength;
 
  // add one extra column in case model is a palindrome 
   create_2array(model->theta, double, max_w+1, alength+1);

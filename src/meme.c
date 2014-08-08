@@ -286,7 +286,7 @@ int main(
     store_consensus(model, candidates);
 
     // Do the reduction. 
-    reduce_across_models(model, dataset->alength);
+    reduce_across_models(model, model->alength);
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past reduction\n", mpMyID()); fflush(stderr);
 #endif 

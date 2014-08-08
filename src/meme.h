@@ -180,6 +180,7 @@ typedef struct Model {
   int iseq; // start sequence 
   int ioff; // start sequence offset 
   double pc; // Performance coefficient
+  int alength; // length of the alphabet
 } MODEL;
 
 // user-input starting points 
