@@ -468,7 +468,7 @@ THETA init_map(
   //  Uni - add n prior (n)
   //  Pam - pam distance
   double scale,     
-  int alength, // length of alphabet 
+  ALPH_T *alph, // length of alphabet 
   ARRAY_T *back, // background frequencies 
   bool lo // create logodds matrix 
 );

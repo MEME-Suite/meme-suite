@@ -35,7 +35,6 @@
 
  // priors 
 #define PROTEIN_PLIB "prior30.plib"
-#define DNA_PLIB "dna.plib"
 
 #define ROUNDERROR (1E-12)
 
@@ -54,6 +53,7 @@ static char *default_output_dirname = "meme_out";  /* default name of output
 static BOOLEAN clobber = FALSE; // default is not to overwrite existing files 
 static char *mod = "zoops"; // model type input string; default ZOOPS 
 static char *alpha = "PROTEIN"; // default alphabet IUPAC protein 1-letter 
+static char *alph_file = NULL; // default use built-in alphabet
 static BOOLEAN revcomp = FALSE; // don't use reverse complement strand of DNA 
 static int pal = 0;   /* = 0, no palindromes
            = 1, force DNA palindromes,
@@ -107,21 +107,115 @@ static int seed = 0; // random number seed
 static double seqfrac = 1; // fraction of input dataset sequences to use 
 static double max_time = 0; // maximum allowed CPU time; ignore if 0 
 
+/***************************************************************************/
 /*
-  subroutines
+        init_meme_background
+
+        Read in the background Markov model or use the residue
+        frequencies adjusted by add-one prior.
+
+        Precalculate the log cumulative background probabilities.
+
+        The log probability of any substring of any sequence will then
+        be accessible via:
+                Log_back(sample[i]->logcumback, j, w)
+        where j is the start of the length-w substring of sequence i.
 */
+/***************************************************************************/
 static void init_meme_background (
   char *bfile, // background model file 
   BOOLEAN rc, // average reverse comps 
   DATASET *dataset // the dataset 
-);
+)
+{
+  int i, j;
+  SAMPLE **samples = dataset->samples; // the sequences 
+  int n_samples = dataset->n_samples; // # of sequences in dataset 
+  ARRAY_T *back; // freq. of tuples 
+  int order; // order of background model 
+
+  // read in background Markov model or use dataset frequencies (0-order) 
+  if (bfile) {
+    // read in background model
+    back = load_markov_model(dataset->alph, &order, bfile);
+  } else {
+    // use dataset frequencies + 1 as background model
+    double *res_freq, wtr;
+    int alen_core;
+    res_freq = dataset->res_freq; // weighted residue freq 
+    wtr = dataset->wgt_total_res; // weighted residue count 
+    alen_core = alph_size_core(dataset->alph);
+    order = 0;
+    back = allocate_array(alen_core);
+    for (i = 0; i < alen_core; i++) {
+      // adjust residue frequencies with add-one prior to avoid 0s
+      set_array_item(i, (((res_freq[i] * wtr) + 1) / (wtr + alen_core)), back);
+    }
+  }
+  if (rc) average_rc_markov_model(dataset->alph, order, back);
+  // add x-tuples to model
+  extend_markov_model(dataset->alph, true, false, back);
+  // store background model
+  dataset->back = back;
+  dataset->back_order = order;
+ // precalculate the log cumulative background probabilities for each seq 
+  dataset->log_total_prob = 0;
+  for (i = 0; i < n_samples; i++) { // sequence 
+    SAMPLE *s = samples[i]; // sequence 
+    // compute probabilites 
+    dataset->log_total_prob += calculate_log_cumulative_background(
+        dataset->alph, dataset->back_order, dataset->back, s->seq,
+        s->logcumback);
+  } // sequence 
+} // init_meme_background 
+
+/**********************************************************************/
+/*
+  create_priors
+*/
+/**********************************************************************/
 static PRIORS *create_priors(
   PTYPE ptype, // type of prior to use 
-  double beta,        /* beta for dirichlet priors;
-             < 0 only returns alphabet */
+  // beta for dirichlet priors;
+  // < 0 only returns alphabet
+  double beta, 
   DATASET *dataset, // the dataset 
   char *plib_name // name of prior library 
-);
+)
+{
+  int i;
+  PRIORS *priors;
+  priors = (PRIORS *) mm_malloc(sizeof(PRIORS));
+  memset(priors, 0, sizeof(PRIORS));
+  priors->ptype = ptype;
+
+  // set up the prior counts 
+  switch (ptype) {
+    case Addone: // add one prior 
+      for (i = 0; i < alph_size_core(dataset->alph); i++) {
+        priors->prior_count[i] = 1.0;
+      }
+      break;
+    case Dirichlet: // simple dirichlet prior 
+      for (i = 0; i < alph_size_core(dataset->alph); i++) {
+        priors->prior_count[i] = beta * get_array_item(i, dataset->back);
+      }
+      break;
+    case Dmix: // mixture of dirichlet's 
+    case Mega: // megaprior heuristic 
+    case MegaP: // mod. megaprior heuristic 
+    {
+      priors->plib = read_PriorLib(plib_name, beta, dataset->alph);
+      // get b=0 prior for modified mega prior heuristic 
+      if (ptype == MegaP || ptype == Mega) { // used adj freq with Mega 
+        double b = 0;
+        priors->plib0 = read_PriorLib(plib_name, b, dataset->alph);
+      }
+      break;
+    }
+  }
+  return priors;
+} // create_priors 
 
 /**********************************************************************/
 /*
@@ -196,6 +290,8 @@ void init_meme(
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alpha = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alpha = "PROTEIN");
+     DATA_OPTN(1, alph, <alph file>, \tsequences use custom alphabet,
+       alph_file = _OPTION_; alpha = "CUSTOM");
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
      DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find,
        nmotifs = atoi(_OPTION_));
@@ -391,34 +487,45 @@ void init_meme(
     exit(1);
   }
 
- // check the alphabet and set up default mappings and priors 
-  if (!strcmp(alpha, "DNA")) { // DNA 
-    alph = alph_dna();
+  // check the alphabet and set up default mappings and priors 
+  if (strcmp(alpha, "DNA") == 0) {
+    alph = alph_dna(); // builtin DNA alphabet
     if (!mapname) mapname = "uni"; // uniform prior mapping 
     if (!prior) prior = "dirichlet"; // simple dirichlet prior 
-  } else { // PROTEIN 
-    alph = alph_protein();
+  } else if (strcmp(alpha, "PROTEIN") == 0) {
+    alph = alph_protein(); // builtin Protein alphabet
     if (!mapname) mapname = "pam"; // PAM mapping 
     if (!prior) {
       switch (mtype) {
-        case Oops:
-          prior = "dmix";
-                break;
+        case Oops: prior = "dmix"; break;
         case Zoops:
-        case Tcm:
-          prior = "megap";
-                break;
-        default:
-          prior = "dirichlet"; break;
+        case Tcm: prior = "megap"; break;
+        default: prior = "dirichlet"; break;
       }
     }
+  } else if (strcmp(alpha, "CUSTOM") == 0) {
+    alph = alph_load(alph_file); // load custom alphabet
+    if (!mapname) mapname = "uni";// uniform prior mapping
+    if (!prior) prior = "dirichlet"; // simple dirichlet prior
+  } else {
+    fprintf(stderr, "Unknown alphabet type.\n");
+    exit(1);
+  }
+
+  // check that the alphabet can perform requested features
+  if (!alph_has_complement(alph)) {
     if (revcomp) {
-      fprintf(stderr, "You cannot use -revcomp with -protein.\n");
+      fprintf(stderr,
+        "You must use a complementable alphabet if using -revcomp !\n");
       exit(1);
     }
-  } // set alphabet and priors defaults 
+    if (pal) {
+      fprintf(stderr, "You must use a complementable alphabet if using -pal !\n");
+      exit(1);
+    }
+  }
 
- // find out type of prior 
+  // find out type of prior 
   if (!strcmp(prior, "dirichlet")) {
     ptype = Dirichlet;
     if (beta < 0) beta = 0.01; // default b = 0.01 
@@ -437,7 +544,7 @@ void init_meme(
     exit(1);
   }
 
- // read the samples and set up globals 
+  // read the samples and set up globals 
   dataset = read_seq_file(datafile, alph, revcomp, seqfrac);
   if (!dataset) exit(1);
 
@@ -455,23 +562,23 @@ void init_meme(
     dataset->psp_w = min_w;
   }
 
- // set the dataset objfun 
+  // set the dataset objfun 
   dataset->objfun = objfun;
 
- // initialize the background model 
+  // initialize the background model 
   init_meme_background(bfile, revcomp, dataset);
 
- // prevent too long jobs 
+  // prevent too long jobs 
   if (dataset->total_res > maxsize) {
     fprintf(stderr, "Dataset too large (> %d).  Rerun with larger -maxsize.\n",
       maxsize);
     exit(1);
   }
 
- // Calculate optimal split points for this dataset; no-op if non-parallel 
+  // Calculate optimal split points for this dataset; no-op if non-parallel 
   balance_loop(dataset->samples, dataset->n_samples);
 
- // read in known motifs file 
+  // read in known motifs file 
   if (mfile) {
     FILE  *fdata = fopen(datafile, "r"); //FIXME CEG check for errors
     dataset->nkmotifs = read_motifs(alph, fdata, mfile, dataset->motifs, FALSE, NULL);
@@ -482,35 +589,28 @@ void init_meme(
     dataset->nkmotifs = 0;
   }
 
- // create the priors 
+  // create the priors 
   if (ptype == Dmix || ptype == Mega || ptype == MegaP) {
- // make the name of the prior library 
+    // make the name of the prior library 
     if (!plib_name) {
-      if (alph_is_builtin_protein(alph)) { // default mixture prior for proteins 
+      if (alph_is_builtin_protein(alph)) { // default mixture prior for proteins
         plib_name = make_path_to_file(get_meme_etc_dir(), PROTEIN_PLIB);
-      } else { // default mixture prior for DNA 
-        plib_name = make_path_to_file(get_meme_etc_dir(), DNA_PLIB);
+      } else {
+        fprintf(stderr, "The prior library must be specified for DNA or custom "
+            "alphabets when specifiying a prior type of 'dmix', 'mega' "
+            "or 'megap'.");
+        exit(1);
       }
     }
   }
   if ((ptype == Mega || ptype == MegaP) && beta == -1) {
- // tlb 5-9-97; wgt_total_res 
-    /*beta = 10.0 * dataset->wgt_total_res;*/ // size of mega prior 
+    // tlb 5-9-97; wgt_total_res 
+    //beta = 10.0 * dataset->wgt_total_res; // size of mega prior 
     beta = 5.0 * dataset->wgt_total_res; // size of mega prior 
   }
   priors = create_priors(ptype, beta, dataset, plib_name);
 
- // check that alphabet in mixture prior matches alphabet 
-  if (ptype == Dmix || ptype == Mega || ptype == MegaP) {
-    if (!alph_equal(alph,  priors->plib->alph)) {
-      fprintf(stderr, "The alphabet in the mixture prior file (%s) doesn't match the sequence alphabet.\n", plib_name);
-      fprintf(stderr, "prior alphabet   : %s\n", alph_name(priors->plib->alph));
-      fprintf(stderr, "sequence alphabet: %s\n", alph_name(alph));
-      exit(1);
-    }
-  }
-
- // set number of occurrences of sites 
+  // set number of occurrences of sites 
   if (nsites != 0) {
     if (mtype == Oops) {
       fprintf(stderr, "You may not specify -sites with -mod oops\n");
@@ -519,7 +619,7 @@ void init_meme(
     min_nsites = max_nsites = nsites;
   }
 
- // set search range for nsites 
+  // set search range for nsites 
   if (mtype == Oops) {
     min_nsites = max_nsites = dataset->n_samples;
   } else if (mtype == Zoops) {
@@ -539,7 +639,7 @@ void init_meme(
     if (!max_nsites) max_nsites = MIN(5*dataset->n_samples, 50);
   }
 
- // check that max number of sites >= min number of sites 
+  // check that max number of sites >= min number of sites 
   if (min_nsites > max_nsites) {
     fprintf(
       stderr, 
@@ -550,7 +650,7 @@ void init_meme(
     );
     exit(1);
   }
- // check that there are enough possible sites 
+  // check that there are enough possible sites 
   if (min_nsites < 2) {
     fprintf(stderr, "You must specify a minimum of 2 or more sites.\n");
     exit(1);
@@ -560,12 +660,12 @@ void init_meme(
     exit(1);
   }
 
- // check weight on prior on nsites 
+  // check weight on prior on nsites 
   if (wnsites >= 1 || wnsites < 0) {
     fprintf(stderr, "<wnsites> must be in range [0..1).\n"); exit(1);
   }
 
- // check that no sequence too short 
+  // check that no sequence too short 
   if (dataset->min_slength < MIN_W) {
     fprintf(stderr,
      "All sequences must be at least %d characters long.  Remove ",
@@ -574,20 +674,20 @@ void init_meme(
     exit(1);
   }
 
- // set up globals 
+  // set up globals 
   if (w != 0) { // w specified; set min_w and max_w 
     max_w = min_w = w;
     fprintf(stderr,"w set, setting max and min to %d#######\n",w);
   }
 
- // oops model: limit max_w to shortest seq 
+  // oops model: limit max_w to shortest seq 
   if (mtype == Oops && max_w > dataset->min_slength) {
     max_w = dataset->min_slength;
     fprintf(stderr,
       "maxw > length of shortest sequence (%ld).", dataset->min_slength);
     fprintf(stderr, "  Setting maxw to %d.\n", max_w);
   }
- // all models: limit max_w to longest seq 
+  // all models: limit max_w to longest seq 
   if (max_w > dataset->max_slength) {
     max_w = dataset->max_slength;
     fprintf(stderr,
@@ -603,7 +703,7 @@ void init_meme(
     max_w = MIN(MAXSITE, dataset->min_slength); // maximum W0 
   }
 
- // check that min_w <= max_w 
+  // check that min_w <= max_w 
   if (min_w > max_w) {
     if (pspfile) {
       fprintf(stderr, "PSP file w = %d > maxw = %d. Respecify larger -maxw.\n",
@@ -614,7 +714,7 @@ void init_meme(
      min_w = max_w;
   }
 
- // check that min_w and max_w are at least ABS_MIN_W 
+  // check that min_w and max_w are at least ABS_MIN_W 
   if (min_w < ABS_MIN_W) {
     fprintf(stderr,
       "Minimum width must be >= %d.  Respecify larger -w or -minw.\n",
@@ -627,38 +727,34 @@ void init_meme(
     exit(1);
   }
 
- // must use TCM if only one sequence 
+  // must use TCM if only one sequence 
   if (mtype != Tcm && dataset->n_samples==1) {
     fprintf(stderr,
-"You must specify '-mod anr' since your dataset contains only one sequence.\n"
+      "You must specify '-mod anr' since your dataset contains only one sequence.\n"
     );
     fprintf(stderr,
-"Alternatively, you might wish to break your sequence into several sequences.\n"
+      "Alternatively, you might wish to break your sequence into several sequences.\n"
     );
     exit(1);
   }
 
- // check that using right alphabet if model type requires it 
-  if (strcmp(alpha, "DNA")) {
-    if (revcomp) {
-      fprintf(stderr,
-        "You must use default DNA alphabet if using complementary strand!\n");
-      exit(1);
-    }
-    if (pal) {
-      fprintf(stderr, "You must use default DNA alphabet if using -pal !\n");
-      exit(1);
-    }
-  }
-
- // flag search for palindromes 
+  // flag search for palindromes 
   dataset->pal = pal;
 
- // get the type of mapping between sequences and thetas 
-  if (!strcmp(mapname, "uni")) {
+  // check that IUPAC alphabet if using PAM mapping 
+  // mapname == "pam" && alphabet != PROTEIN0
+  if (strcmp(mapname, "pam") == 0 && !(alph_is_builtin_protein(alph) || alph_is_builtin_dna(alph))) {
+    fprintf(stderr,
+     "Setting sequence to theta mapping type to `uni' since the alphabet is "
+     "not built-in and 'pam' is only supported for the built-in alphabets.\n");
+    mapname = "uni";
+  }
+
+  // get the type of mapping between sequences and thetas 
+  if (strcmp(mapname, "uni") == 0) {
     map_type = Uni;
     if (map_scale == -1) map_scale = .5; // default add .5 
-  } else if (!strcmp(mapname, "pam")) {
+  } else if (strcmp(mapname, "pam") == 0) {
     map_type = Pam;
     if (map_scale == -1) map_scale = 120; // default PAM 120 
   } else {
@@ -666,22 +762,14 @@ void init_meme(
     exit(1);
   }
 
- // check that IUPAC alphabet if using PAM mapping 
-  // mapname == "pam" && alphabet != PROTEIN0
-  if (!strcmp(mapname,"pam") && !alph_is_builtin_protein(alph)) {
-    fprintf(stderr,
-     "Setting sequence to theta mapping type to `Uni' since alphabet not IUPAC.\n");
-    mapname = "uni";
-  }
+  // set up the sequence to theta mapping matrix for starts 
+  dataset->map = init_map(map_type, map_scale, alph, dataset->back, FALSE);
+  dataset->lomap = init_map(map_type, map_scale, alph, dataset->back, TRUE);
 
- // set up the sequence to theta mapping matrix for starts 
-  dataset->map = init_map(map_type, map_scale, alph_size_core(alph), dataset->back, FALSE);
-  dataset->lomap = init_map(map_type, map_scale, alph_size_core(alph), dataset->back, TRUE);
-
- // set up p_point: previously learned components start points 
+  // set up p_point: previously learned components start points 
   p_point = (P_POINT *) mymalloc(sizeof(P_POINT));
   p_point->c = n_spcons; // number of specified starts 
- // the default starting points 
+  // the default starting points 
   for (i=0; i<MAXG; i++) {
     p_point->e_cons0[i] = NULL;
     p_point->w[i] = max_w;
@@ -797,17 +885,17 @@ void init_meme(
   }
   dataset->print_pllr = print_pllr;
 
- // make sure nmotifs is as large as the number of starting points 
+  // make sure nmotifs is as large as the number of starting points 
   if (nmotifs < n_spcons) {
     nmotifs = n_spcons;
     fprintf(stderr, "Setting nmotifs to %d\n", nmotifs);
   }
 
- // create the model 
+  // create the model 
   model = create_model(mtype, revcomp, max_w, alph_size_core(alph));
   best_model = create_model(mtype, revcomp, max_w, alph_size_core(alph));
 
- // create the negative dataset and negative model if negative file given 
+  // create the negative dataset and negative model if negative file given 
   if (negfile) {
     neg_dataset = read_seq_file(negfile, dataset->alph, revcomp, seqfrac);
     if (!strcmp(ntype, "pair")) {
@@ -831,7 +919,7 @@ void init_meme(
   // Get for 2 and up because weighting may cause < min_nsites sites 
   init_llr_pv_tables(2, max_nsites, alph_size_core(alph), dataset->back, dataset->pal);
 
- // set up scratch models 
+  // set up scratch models 
   model->pal = pal; //FIXME jj - this was uninitialised
   model->min_w = min_w;
   model->max_w = max_w;
@@ -840,7 +928,7 @@ void init_meme(
   model->max_nsites = max_nsites;
   copy_model(model, best_model, alph);
 
- // put meme parameters in dataset 
+  // put meme parameters in dataset 
   dataset->use_llr = 0; // FIXME jj: this wasn't defined
   dataset->priors = priors;
   dataset->p_point = p_point;
@@ -861,7 +949,7 @@ void init_meme(
   dataset->beta = beta;
   dataset->seed = seed;
   dataset->seqfrac = seqfrac;
- // save name of prior library 
+  // save name of prior library 
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name
     for (tmp = base = plib_name; *tmp; tmp++) if (*tmp == '/') base = tmp + 1;
@@ -875,11 +963,11 @@ void init_meme(
   dataset->min_ic = min_ic;
   dataset->max_time = max_time;
 
- // save command line 
+  // save command line 
   dataset->command = NULL;
   argv[0] = "meme";
   /*for (i=pos=len=0; i<argc-2; i++) {*/ // don't save last arguments 
- // save all arguments; used to not save last 2; why??? 
+  // save all arguments; used to not save last 2; why??? 
   for (i=pos=len=0; i<argc; i++) {
     len += strlen(argv[i])+1; // +1 for space following 
     Resize(dataset->command, len+2, char); // +1 for null 
@@ -895,124 +983,18 @@ void init_meme(
     dataset->output_directory = *output_dirname;
   }
 
- // set up return values 
+  // set up return values 
   *model_p = model;
   *best_model_p = best_model;
   *neg_model_p = neg_model;
   *dataset_p = dataset;
   *neg_dataset_p = neg_dataset;
 
- // announce meme 
+  // announce meme 
   banner("MEME", *text_output);
   fprintf(*text_output, "\n\n");
 
- // cleanup 
+  // cleanup 
   free(plib_name);
 
 } // init_meme 
-
-/***************************************************************************/
-/*
-        init_meme_background
-
-        Read in the background Markov model or use the residue
-        frequencies adjusted by add-one prior.
-
-        Precalculate the log cumulative background probabilities.
-
-        The log probability of any substring of any sequence will then
-        be accessible via:
-                Log_back(sample[i]->logcumback, j, w)
-        where j is the start of the length-w substring of sequence i.
-*/
-/***************************************************************************/
-static void init_meme_background (
-  char *bfile, // background model file 
-  BOOLEAN rc, // average reverse comps 
-  DATASET *dataset // the dataset 
-)
-{
-  int i, j;
-  SAMPLE **samples = dataset->samples; // the sequences 
-  int n_samples = dataset->n_samples; // # of sequences in dataset 
-  ARRAY_T *back; // freq. of tuples 
-  int order; // order of background model 
-
-  // read in background Markov model or use dataset frequencies (0-order) 
-  if (bfile) {
-    // read in background model
-    back = load_markov_model(dataset->alph, &order, bfile);
-  } else {
-    // use dataset frequencies + 1 as background model
-    double *res_freq, wtr;
-    int alen_core;
-    res_freq = dataset->res_freq; // weighted residue freq 
-    wtr = dataset->wgt_total_res; // weighted residue count 
-    alen_core = alph_size_core(dataset->alph);
-    order = 0;
-    back = allocate_array(alen_core);
-    for (i = 0; i < alen_core; i++) {
-      // adjust residue frequencies with add-one prior to avoid 0s
-      set_array_item(i, (((res_freq[i] * wtr) + 1) / (wtr + alen_core)), back);
-    }
-  }
-  if (rc) average_rc_markov_model(dataset->alph, order, back);
-  // add x-tuples to model
-  extend_markov_model(dataset->alph, true, false, back);
-  // store background model
-  dataset->back = back;
-  dataset->back_order = order;
- // precalculate the log cumulative background probabilities for each seq 
-  dataset->log_total_prob = 0;
-  for (i = 0; i < n_samples; i++) { // sequence 
-    SAMPLE *s = samples[i]; // sequence 
-    // compute probabilites 
-    dataset->log_total_prob += calculate_log_cumulative_background(
-        dataset->alph, dataset->back_order, dataset->back, s->seq,
-        s->logcumback);
-  } // sequence 
-} // init_meme_background 
-
-/**********************************************************************/
-/*
-  create_priors
-*/
-/**********************************************************************/
-static PRIORS *create_priors(
-  PTYPE ptype, // type of prior to use 
-  double beta,        /* beta for dirichlet priors;
-             < 0 only returns alphabet */
-  DATASET *dataset, // the dataset 
-  char *plib_name // name of prior library 
-)
-{
-  int i;
-  int alen_core = (dataset ? alph_size_core(dataset->alph) : 0);
-  ARRAY_T *back = (dataset ? dataset->back : NULL);
-  PRIORS *priors = (PRIORS *) mymalloc(sizeof(PRIORS));
-  memset(priors, 0, sizeof(PRIORS));
-  priors->ptype = ptype;
-
- // set up the prior counts 
-  switch (ptype) {
-    case Addone: // add one prior 
-      for (i=0; i < alen_core; i++) priors->prior_count[i] = 1.0;
-      break;
-    case Dirichlet: // simple dirichlet prior 
-      for (i=0; i < alen_core; i++) priors->prior_count[i] = beta * get_array_item(i, back);
-      break;
-    case Dmix: // mixture of dirichlet's 
-    case Mega: // megaprior heuristic 
-    case MegaP: // mod. megaprior heuristic 
-    {
-      priors->plib = read_PriorLib(plib_name, beta, NULL);
-      // get b=0 prior for modified mega prior heuristic 
-      if (ptype == MegaP || ptype == Mega) { // used adj freq with Mega 
-        double b = 0;
-        priors->plib0 = read_PriorLib(plib_name, b, NULL);
-      }
-      break;
-    }
-  }
-  return priors;
-} // create_priors 

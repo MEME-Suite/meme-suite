@@ -41,11 +41,11 @@ THETA init_map(
     //  Uni - pseudo count n to add
     //  Pam - pam distance
     double scale,                 
-    int alength, // length of alphabet 
-    ARRAY_T *back, // background frequencies for 'X' 
+    ALPH_T *alph, // alphabet
+    ARRAY_T *back, // background frequencies for wildcard
     bool lo // setup a logodds mapping if true 
     ) {
-  int i, j, p;
+  int i, j, p, alen_core;
   THETA map; // the map 
 
   // dayhoff PAM 1 matrix; order of alphabet: ACDEFGHIKLMNPQRSTVWY 
@@ -81,7 +81,7 @@ THETA init_map(
     { 20, 60, 20, 9900}
   };
 
-  // special PAM mutation frequencies for proteins 
+  // special PAM mutation frequencies for DNA
   double pam_dna_freq[] = { 
     0.25 /* A */,
     0.25 /* C */,
@@ -114,45 +114,51 @@ THETA init_map(
     0.0 // X 
   };
 
+  alen_core = alph_size_core(alph);
+
   // create the array for the sequence to theta map 
-  create_2array(map, double, alength+1, alength+1);
+  create_2array(map, double, alen_core+1, alen_core+1);
 
   switch (type) {
     case Uni: {
       double main_letter; // probability of main letter 
       double other; // probability of each other letter 
-      main_letter = (1.0 + scale)/(1.0 + alength * scale);
-      other = scale/(1.0 + alength * scale);
+      main_letter = (1.0 + scale)/(1.0 + alen_core * scale);
+      other = scale/(1.0 + alen_core * scale);
       if (VERBOSE) {printf("main= %g\n\n", main_letter);}
       // create a matrix of columns; each column gives mapping for a letter 
-      for (i=0; i<alength; i++) 
-        for (j=0; j<alength; j++)  
+      for (i = 0; i < alen_core; i++) 
+        for (j = 0; j < alen_core; j++)  
           map[i][j] = (i == j) ? main_letter : other;
     } break;
     case Pam: {
       double mul[20][20]; 
+      if (!alph_is_builtin_dna(alph) && !alph_is_builtin_protein(alph)) {
+        fprintf(stderr, "PAM mode only works with builtin alphabets.\n");
+        exit(1);
+      }
       // convert initial matrix to probabilities 
-      for (i=0; i<alength; i++)
-        for (j=0; j<alength; j++)
-          map[i][j] = ((alength == 4) ? trans[i][j] : dayhoff[i][j]) / 10000;
+      for (i = 0; i < alen_core; i++)
+        for (j = 0; j < alen_core; j++)
+          map[i][j] = (alph_is_builtin_dna(alph) ? trans[i][j] : dayhoff[i][j]) / 10000;
       // take pam matrix to desired power 
       // copy: 
-      for (i = 0; i < alength; i++)
-        for (j = 0; j < alength; j++)
+      for (i = 0; i < alen_core; i++)
+        for (j = 0; j < alen_core; j++)
           mul[i][j] = map[i][j];
       // multiply: 
       while (--scale) {
         double result[20][20], sum;
-        for (i = 0; i < alength; i++) {
-          for (j = 0; j < alength; j++) {
-            for (sum = p = 0; p < alength; p++) {
+        for (i = 0; i < alen_core; i++) {
+          for (j = 0; j < alen_core; j++) {
+            for (sum = p = 0; p < alen_core; p++) {
               sum += mul[i][p] * map[p][j];
             }
             result[i][j] = sum;
           }
         }
-        for (j = 0; j < alength; j++) {
-          for (i = 0; i < alength; i++) {
+        for (j = 0; j < alen_core; j++) {
+          for (i = 0; i < alen_core; i++) {
             // map[i][j] = result[i][j];
             RND(result[i][j], 8, map[i][j]);
           }
@@ -161,32 +167,45 @@ THETA init_map(
     }
   }
 
-  // add last row and column for mapping from the wildcard 'X' 
-  for (i=0; i<alength; i++) map[alength][i] = map[i][alength] = get_array_item(i, back);
+  // add last row and column for mapping from the wildcard
+  for (i = 0; i < alen_core; i++) {
+    map[alen_core][i] = map[i][alen_core] = get_array_item(i, back);
+  }
 
   // convert to logodds matrix if requested 
   if (lo) {
-    double *pfreq = alength==4 ? pam_dna_freq : pam_prot_freq;
-    double avg, x_avg;
-    for (i=0; i<alength; i++) {
-      for (j=0; j<=i; j++) {
-        map[i][j] = map[j][i] = NINT(2*LOG2(map[i][j]/pfreq[i]));
+    double *pfreq;
+    double ufreq, avg, x_avg;
+    if (alph_is_builtin_dna(alph)) {
+      pfreq = pam_dna_freq;
+    } else if (alph_is_builtin_protein(alph)) {
+      pfreq = pam_prot_freq;
+    } else { 
+      // custom alphabets get uniform "special PAM mutation frequencies"
+      // since Tim couldn't remember how these fields were calculated
+      // and we don't know if this would be better than the dataset background
+      ufreq = 1.0 / alen_core;
+      pfreq = NULL;
+    }
+    for (i = 0; i < alen_core; i++) {
+      for (j = 0; j <= i; j++) {
+        map[i][j] = map[j][i] = NINT(2 * LOG2(map[i][j] / (pfreq ? pfreq[i] : ufreq)));
       }
     }
     // do the last row and column for "X" matches: average of match to all chars 
     x_avg = 0; // average for X row 
-    for (i=0; i<alength; i++) {
+    for (i = 0; i < alen_core; i++) {
       avg = 0; // average for row 
-      for (j=0; j<alength; j++) {
+      for (j = 0; j < alen_core; j++) {
         avg += map[i][j];
       }
-      x_avg += avg/alength;
-      map[i][alength] = map[alength][i] = NINT(avg/alength);
+      x_avg += avg / alen_core;
+      map[i][alen_core] = map[alen_core][i] = NINT(avg / alen_core);
     }
-    map[alength][alength] = NINT(x_avg/alength);
+    map[alen_core][alen_core] = NINT(x_avg/alen_core);
 #ifdef DEBUG
-    for (i=0; i<=alength; i++) {
-      for (j=0; j<=alength; j++) {
+    for (i=0; i<=alen_core; i++) {
+      for (j=0; j<=alen_core; j++) {
         printf("%3g ", map[i][j]);
       }
       printf("\n");
