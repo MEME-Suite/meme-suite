@@ -207,12 +207,14 @@ double *llr_distr(
   logNfact = 0;
   for (i=2; i<=N; i++) logNfact += log(i); 
 
-  /* get estimates of minimum and miximum values of llr */
+  /* get estimates of minimum and maximum values of llr */
   for (i=0, min_dd=1; i<A; i++) min_dd = MIN(min_dd, dd[i]);
+  //for (i=min=0; i<A; i++) min += dd[i]*N*(log(dd[i]) - log(dd[i]));
+  // min = NINT(min);
+  // Not sure what was intended with above line-- should always yield 0 though
+  min = 0;
   max = NINT(-N * log(min_dd));
-  for (i=min=0; i<A; i++) min += dd[i]*N*(log(dd[i]) - log(dd[i]));
-  min = NINT(min);
-  /*printf("min = %f max = %f\n", min, max);*/
+  printf("min = %f max = %f\n", min, max);
 
   /* set alpha to achieve the desired range */
   *alpha = desired_range/((max-min));
