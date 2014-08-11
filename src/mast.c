@@ -1714,7 +1714,7 @@ int main (int argc, char *argv[])
     DATA_OPTN(1, c, <count>,
       \tonly use the first <count> motifs or all motifs when <count> is zero (default: 0),
       first_motifs = atoi(_OPTION_));
-    DATA_OPTN(1, mev, <mev>,+\tuse only motifs with E-values less than <mev>, 
+    DATA_OPTN(1, mev, <mev>,\tuse only motifs with E-values less than <mev>, 
       min_ev = atof(_OPTION_));
     // Note: diagram is set to global in diagram.h
     DATA_OPTN(1, diag, <diag>, \tnominal order and spacing of motifs,
