@@ -47,11 +47,12 @@ var Alphabet = function(alphabet, background) {
       this.complement[i] = this.encode2core[complement];
     }
   }
+  next_symbol:
   for (i = this.ncore; i < this.symbols.length; i++) {
     complement = "";
     for (j = 0; j < this.symbols[i].equals.length; j++) {
       comp_e_sym = this.complement[this.encode2core[this.symbols[i].equals.charAt(j)]];
-      if (typeof comp_e_sym !== "number") continue;
+      if (typeof comp_e_sym !== "number") continue next_symbol;
       complement += this.symbols[comp_e_sym].symbol;
     }
     complement = complement.split("").sort().join("");
@@ -59,6 +60,9 @@ var Alphabet = function(alphabet, background) {
       this.complement[i] = ambigs[complement];
     }
   }
+};
+Alphabet.prototype.get_name = function() {
+  return this.name;
 };
 Alphabet.prototype.get_ic = function() {
   return Math.log(this.ncore) / Math.LN2;
@@ -149,6 +153,82 @@ Alphabet.prototype.invcomp_seq = function(seq) {
     syms[i] = this.symbols[comp_e_sym].symbol;
   }
   return syms.reverse().join("");
+};
+Alphabet.prototype.as_text = function() {
+  "use strict";
+  function name_as_text(name) {
+    var i, c, out;
+    out = "\"";
+    for (i = 0; i < name.length; i++) {
+      c = name.charAt(i);
+      if (c == "\"") {
+        out += "\\\"";
+      } else if (c == "/") {
+        out += "\\/";
+      } else if (c == "\\") {
+        out += "\\\\";
+      } else {
+        out += c;
+      }
+    }
+    out += "\"";
+    return out;
+  }
+  function symbol_as_text(sym) {
+    var out;
+    out = sym.symbol;
+    if (typeof sym.name === "string" && sym.name != sym.symbol) {
+      out += " " + name_as_text(sym.name);
+    }
+    if (typeof sym.colour === "string") {
+      out += " " + sym.colour;
+    }
+    return out;
+  }
+  var out, i, j, c;
+  out = "";
+  // output core symbols with 2 way complements
+  for (i = 0; i < this.ncore; i++) {
+    c = this.complement[i];
+    if (typeof c === "number" && this.complement[c] === i) {
+      out += symbol_as_text(this.symbols[i]) + " ~ " + symbol_as_text(this.symbols[c]) + "\n";  
+    }
+  }
+  // output core symbols with no complement
+  for (i = 0; i < this.ncore; i++) {
+    if (typeof this.complement[i] === "undefined") {
+      out += symbol_as_text(this.symbols[i]) + "\n";
+    }
+  }
+  // output ambiguous symbols that have comprising characters
+  for (i = this.ncore; i < this.symbols.length; i++) {
+    if (this.symbols[i].equals.length == 0) break;
+    out += symbol_as_text(this.symbols[i]) + " = " + this.symbols[i].equals + "\n";
+    if (typeof this.symbols[i].aliases === "string") {
+      for (j = 0; j < this.symbols[i].aliases.length; j++) {
+        out += this.symbols[i].aliases.charAt(j) + " = " + this.symbols[i].equals + "\n";
+      }
+    }
+  }
+  // output aliases of core symbols
+  for (i = 0; i < this.ncore; i++) {
+    if (typeof this.symbols[i].aliases === "string") {
+      for (j = 0; j < this.symbols[i].aliases.length; j++) {
+        out += this.symbols[i].aliases.charAt(j) + " = " + this.symbols[i].symbol + "\n";
+      }
+    }
+  }
+  // output gap symbols
+  i = this.symbols.length - 1;
+  if (this.symbols[i].equals.length == 0) {
+    out += symbol_as_text(this.symbols[i]) + " =\n";
+    if (typeof this.symbols[i].aliases === "string") {
+      for (j = 0; j < this.symbols[i].aliases.length; j++) {
+        out += this.symbols[i].aliases.charAt(j) + " =\n";
+      }
+    }
+  }
+  return out;
 };
 Alphabet.prototype.toString = function() {
   "use strict";
@@ -629,8 +709,7 @@ Pspm.prototype.as_meme = function(options) {
   out = "";
   if (with_header) {
     out = "MEME version " + version + "\n\n";
-    // TODO FIXME write out alphabet properly
-    out += "ALPHABET= " + alphabet.get_letters().toUpperCase() + "\n\n";
+    out += "ALPHABET \"" + alphabet.get_name() +"\"\n" + alphabet.as_text() + "END ALPHABET\n\n";
     if (alphabet.has_complement()) { // assume DNA has both strands unless otherwise specified
       out += "strands: " + (strands === 1 ? "+" : "+ -") + "\n\n";
     }
@@ -686,8 +765,7 @@ Pspm.prototype.as_minimal_meme = function(version, alphabet, options) {
   }
   var out, alen, i;
   out = "MEME version " + version + "\n\n";
-  // TODO FIXME write out alphabet properly
-  out += "ALPHABET= " + alphabet.get_letters().toUpperCase() + "\n\n";
+  out += "ALPHABET \"" + alphabet.get_name() +"\"\n" + alphabet.as_text() + "END ALPHABET\n\n";
   if (alphabet.has_complement()) { // assume DNA has both strands unless otherwise specified
     out += "strands: " + (options["strands"] === 1 ? "+" : "+ -") + "\n\n";
   }

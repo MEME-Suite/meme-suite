@@ -315,14 +315,6 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
       fputs("\n", out);
     }
   }
-  // Print core symbols with 1 way complements (or where they are their own complement)
-  for (i = 1; i <= alphabet->ncore; i++) {
-    c = alphabet->complement[i];
-    if (i == c || (c != 0 && alphabet->complement[c] != i)) {
-      print_symbol(out, alphabet->symbols[i], alphabet->names[i], alphabet->colours[i]);
-      fprintf(out, " > %c\n", alphabet->symbols[c]);
-    }
-  }
   // Print core symbols with no complement
   for (i = 1; i <= alphabet->ncore; i++) {
     if (alphabet->complement[i] == 0) {
