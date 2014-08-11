@@ -852,7 +852,7 @@ sub _end_ele_pr_am_aa_value {
 
 sub _end_ele_regular_expression {
   my ($state) = @_;
-  my $re = $state->_valid(undef, 'regular_expression', 'value', qr/^\s*([A-Z\[\]]+)\s*$/);
+  my $re = $state->_valid(undef, 'regular_expression', 'value', qr/^\s*([A-Za-z0-9\.\*\-\[\]]+)\s*$/);
   $state->_call('handle_regular_expression', $re);
 }
 
