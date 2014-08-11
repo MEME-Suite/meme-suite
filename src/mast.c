@@ -866,8 +866,9 @@ static LO** get_motifs(
       if (!rbtree_find(ids, get_motif_id(motif)) && !rbtree_find(idxs, &i)) {
         goto skip_motif;
       }
+    } else if (get_motif_evalue(motif) >= min_ev) {
+      goto skip_motif;
     }
-    if (get_motif_evalue(motif) >= min_ev) goto skip_motif;
     arraylst_add(motif, motifs);
     umotifs++;
     continue;
