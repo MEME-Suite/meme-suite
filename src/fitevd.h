@@ -253,6 +253,20 @@ extern EVD_SET fit_score_distribution(
 
 /**********************************************************************/
 /* 
+
+	evd_set_gbin
+
+	Find EVD_SET the bin number of length/gc content
+
+*/
+/**********************************************************************/
+extern int evd_set_bin(
+  double t,					/* target length or GC-content */
+  EVD_SET evd_set   /* set of EVDs */
+);
+
+/**********************************************************************/
+/* 
 	evd_set_pvalue
 
 	Compute the p-value of (score, length) pair 

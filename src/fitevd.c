@@ -946,6 +946,29 @@ static EVD_SET ml_evd(
   return(evd_set);
 } /* ml_evd */
 
+/**********************************************************************/
+/* 
+	evd_set_bin
+
+	Find the EVD_SET bin number for length/gc content
+*/
+/**********************************************************************/
+extern int evd_set_bin(
+  double t,					/* target length or GC-content */
+  EVD_SET evd_set   /* set of EVDs */
+) {
+  int nranges = evd_set.n; /* number of length/gc bins */
+  int g;
+  for (g = 0; g < nranges; g++) {      /* find bin */
+    if (t >= evd_set.evds[g].min_t && t <= evd_set.evds[g].max_t) {
+      break;  /* found bin */
+    }
+  }
+  if (g==nranges) g--;        /* put in last bin */
+
+  return g;
+}
+
 /******************************************************************************/
 /*
   evd_set_pvalue

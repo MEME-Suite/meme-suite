@@ -70,7 +70,7 @@
 
   <!-- Stylesheet processing starts here -->
 
-  <xsl:param name="max_match_count" select="200"/>
+  <xsl:param name="max_match_count" select="1000"/>
 
   <xsl:template match="/">
     <!-- Possible way to output a html 5 doctype -->
@@ -1283,11 +1283,18 @@
       </xsl:if>
         <p>
           Each of the following
-          <xsl:value-of 
-           select="count(document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan)"/> matches 
-          has a <i>q</i>-value less than 
+          <xsl:choose>
+            <xsl:when test="$match_count &lt; $max_match_count">
+              <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan)"/>
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:value-of select="$max_match_count"/>
+            </xsl:otherwise>
+          </xsl:choose>
+          matches has a <i>p</i>-value less than 
           <xsl:value-of
-          select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:sequence-pvalue-cutoff/text()"/>.
+           select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:sequence-pvalue-cutoff/text()"
+          />.
           <br />
           The motif matches shown have a position p-value less than 
           <xsl:value-of
@@ -1620,7 +1627,7 @@
       <xsl:variable name="type">
         <xsl:value-of select="/mcast/alphabet/text()"/>
       </xsl:variable>
-      <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan/mem:match">
+      <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan[position() &lt;= $max_match_count]/mem:match">
         <xsl:variable name="segs">
           <xsl:text>&newline;</xsl:text>
           <xsl:value-of select="@start"/>
