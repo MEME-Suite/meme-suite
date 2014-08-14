@@ -27,7 +27,7 @@
   long double _ck_y = (Y); \
   long double _ck_d = (D); \
   long double _ck_g = (_ck_x > _ck_y ? _ck_x - _ck_y : _ck_y - _ck_x); \
-  ck_assert_msg(_ck_g <= _ck_d, "Assertion '%s==%s' failed: %s==%jd, %s==%jd", #X, #Y, #X, _ck_x, #Y, _ck_y); \
+  ck_assert_msg(_ck_g <= _ck_d, "Assertion '%s==%s' failed: %s==%Lg, %s==%Lg", #X, #Y, #X, _ck_x, #Y, _ck_y); \
 } while (0)
 
 #endif
