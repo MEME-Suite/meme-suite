@@ -460,7 +460,7 @@ ALPH_T* alph_type(const char *alphabet, int max) {
 /*
  * resize_markov_model
  * Allow extending a markov model to allow for a larger alphabet - for example
- * to add ambiguous symbols which can be derived from the exising ones.
+ * to add ambiguous symbols which can be derived from the existing ones.
  */
 static void resize_markov_model(int asize0, int asize1, ARRAY_T *tuples, int *order_p) {
   int i, j, ntuples, order, *indexes, len, index0, index1, last;
@@ -483,12 +483,12 @@ static void resize_markov_model(int asize0, int asize1, ARRAY_T *tuples, int *or
   for (len = order + 1; len > 0; len--) { // length
     // set indexes to last value in alphabet
     for (i = 0; i < len; i++) indexes[i] = asize0;
-    i = order;
+    i = len - 1;
     while (i >= 0) {
       // convert indexes into positions in the old and new background
       index0 = indexes[0];
       index1 = indexes[0];
-      for (j = 1; j <= order; j++) {
+      for (j = 1; j < len; j++) {
         index0 = (index0 * asize0) + indexes[j];
         index1 = (index1 * asize1) + indexes[j];
       }
@@ -520,7 +520,7 @@ static void resize_markov_model(int asize0, int asize1, ARRAY_T *tuples, int *or
 /*
  * Given a markov model with frequencies for the core letters, calculate the
  * values of the ambiguous letters from sums of the core letter values.
- * As an alterntive to having all the ambiguous values it can be limited
+ * As an alternative to having all the ambiguous values it can be limited
  * to the wildcard only which is assumed to be the first symbol after the core
  * symbols.
  */
@@ -529,7 +529,7 @@ void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY
   int *indexes, *pos;
   double value, sum;
   bool first;
-  asize = (wildcard_only ? alph_size_core(alph) + 2 : alph_size_full(alph));
+  asize = (wildcard_only ? alph_size_wild(alph) : alph_size_full(alph));
   // resize the array to fit the new tuples
   resize_markov_model(alph_size_core(alph), asize, tuples, &order);
   // now iterate over all 
@@ -548,6 +548,8 @@ void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY
       // convert index into position
       index1 = indexes[0];
       for (j = 1; j < len; j++) {
+        // Note that indexes is effectively alph_index(alph, sym) + 1
+        // hence why we aren't adding one here. It is never zero!
         index1 = (index1 * asize) + indexes[j];
       }
       index1 -= 1;
@@ -557,9 +559,9 @@ void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY
       j = len - 1;
       while (j >= 0) {
         // calculate the index substituting comprising characters
-        index2 = alph_comprise(alph, indexes[0], pos[0]) + 1;
+        index2 = alph_comprise(alph, indexes[0] - 1, pos[0]) + 1;
         for (k = 1; k < len; k++) {
-          index2 = (index2 * asize) + alph_comprise(alph, indexes[k], pos[k]) + 1;
+          index2 = (index2 * asize) + alph_comprise(alph, indexes[k] - 1, pos[k]) + 1;
         }
         index2 -= 1;
         value = get_array_item(index2, tuples);
@@ -577,7 +579,7 @@ void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY
         // increment
         for (j = len - 1; j >= 0; j--) {
           pos[j]++;
-          if (pos[j] < alph_ncomprise(alph, indexes[j])) {
+          if (pos[j] < alph_ncomprise(alph, indexes[j] - 1)) {
             break;
           } else {
             pos[j] = 0;
