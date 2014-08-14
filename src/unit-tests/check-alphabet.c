@@ -16,6 +16,13 @@ ALPH_T *PROTEIN_ALPH;
 START_TEST(test_dna_uniform_1) {
   ARRAY_T *result;
   result = get_uniform_frequencies(DNA_ALPH, NULL);
+  ck_assert_int_eq(get_array_length(result), alph_size_core(DNA_ALPH));
+  ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'A'), result), 0.25, SLOP);
+  ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'C'), result), 0.25, SLOP);
+  ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'G'), result), 0.25, SLOP);
+  ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'T'), result), 0.25, SLOP);
+
+  calc_ambigs(DNA_ALPH, false, result);
   ck_assert_int_eq(get_array_length(result), alph_size_full(DNA_ALPH));
   ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'A'), result), 0.25, SLOP);
   ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'C'), result), 0.25, SLOP);
@@ -39,7 +46,7 @@ END_TEST
 START_TEST(test_protein_uniform_1) {
   ARRAY_T *result;
   result = get_uniform_frequencies(PROTEIN_ALPH, NULL);
-  ck_assert_int_eq(get_array_length(result), alph_size_full(PROTEIN_ALPH));
+  ck_assert_int_eq(get_array_length(result), alph_size_core(PROTEIN_ALPH));
   ckext_assert_dbl_eq(get_array_item(alph_index(PROTEIN_ALPH, 'A'), result), 0.05, SLOP);
   ckext_assert_dbl_eq(get_array_item(alph_index(PROTEIN_ALPH, 'R'), result), 0.05, SLOP);
   ckext_assert_dbl_eq(get_array_item(alph_index(PROTEIN_ALPH, 'N'), result), 0.05, SLOP);
@@ -60,6 +67,9 @@ START_TEST(test_protein_uniform_1) {
   ckext_assert_dbl_eq(get_array_item(alph_index(PROTEIN_ALPH, 'W'), result), 0.05, SLOP);
   ckext_assert_dbl_eq(get_array_item(alph_index(PROTEIN_ALPH, 'Y'), result), 0.05, SLOP);
   ckext_assert_dbl_eq(get_array_item(alph_index(PROTEIN_ALPH, 'V'), result), 0.05, SLOP);
+
+  calc_ambigs(PROTEIN_ALPH, false, result);
+  ck_assert_int_eq(get_array_length(result), alph_size_full(PROTEIN_ALPH));
   ckext_assert_dbl_eq(get_array_item(alph_index(PROTEIN_ALPH, 'B'), result), 0.1, SLOP);
   ckext_assert_dbl_eq(get_array_item(alph_index(PROTEIN_ALPH, 'Z'), result), 0.1, SLOP);
   ckext_assert_dbl_eq(get_array_item(alph_index(PROTEIN_ALPH, 'J'), result), 0.1, SLOP);

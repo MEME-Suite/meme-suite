@@ -603,7 +603,7 @@ next_index:
 /*
  * Calculate the values of the ambiguous letters from sums of
  * the normal letter values (0-order only).
- * Assumes the array is already large enough for the ambigous values.
+ * Assumes the array is already large enough for the ambiguous values.
  */
 void calc_ambigs(ALPH_T* alph, BOOLEAN_T log_space, ARRAY_T* array) {
   int i;
@@ -612,12 +612,7 @@ void calc_ambigs(ALPH_T* alph, BOOLEAN_T log_space, ARRAY_T* array) {
   PROB_T value;
   if (alph == NULL) die("Alphabet uninitialized.\n");
   if (array == NULL) die("Array unitialized.\n");
-  if (get_array_length(array) < alph->nfull) {
-    die("Array must fit ambiguous characters! "
-        "Alphabet size (with ambiguous symbols) "
-        "is %d and array length is %d.\n",
-        alph->nfull, get_array_length(array));
-  }
+  if (get_array_length(array) < alph->nfull) resize_array(array, alph->nfull);
   for (i = alph->ncore + 1; i <= alph->nfull; i++) {
     sum = 0.0;
     for (c = alph->comprise[i]; *c != 0; c++) {
@@ -706,14 +701,13 @@ ARRAY_T* get_nrdb_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
     return get_uniform_frequencies(alph, freqs);
   }
   // allocate the array if it is not given
-  if (freqs == NULL) freqs = allocate_array(alph->nfull);
-  assert(get_array_length(freqs) >= alph->nfull);
+  if (freqs == NULL) freqs = allocate_array(alph->ncore);
+  else if (get_array_length(freqs) < alph->ncore) resize_array(freqs, alph->ncore);
   // copy the frequencies into the array 
   for (i = 0; i < alph->ncore; ++i) {
     set_array_item(i, nrdb_freqs[i], freqs);
   }
   normalize_subarray(0, alph->ncore, 0.0, freqs);
-  calc_ambigs(alph, false, freqs);
   return freqs;
 }
 
@@ -726,14 +720,12 @@ ARRAY_T* get_uniform_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
   // calculate the uniform frequency
   freq = 1.0/alph->ncore;
   // ensure the array is allocated
-  if (freqs == NULL) freqs = allocate_array(alph->nfull);
-  assert(get_array_length(freqs) >= alph->nfull);
+  if (freqs == NULL) freqs = allocate_array(alph->ncore);
+  else if (get_array_length(freqs) < alph->ncore) resize_array(freqs, alph->ncore);
   // assign core symbols the uniform frequency
   for (i = 0; i < alph->ncore; i++) { 
     set_array_item(i, freq, freqs); 
   }
-  // calculate the frequencies for ambiguous symbols
-  calc_ambigs(alph, FALSE, freqs);
   return freqs;
 }
 
@@ -744,9 +736,6 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename) {
   ARRAY_T *freqs;
   int order = 0;
   freqs = load_markov_model(alph, &order, bg_filename);
-  // calculate the frequencies for ambiguous symbols
-  resize_array(freqs, alph->nfull);
-  calc_ambigs(alph, FALSE, freqs);
   return freqs;
 }
 
@@ -764,6 +753,7 @@ ARRAY_T* get_background(ALPH_T *alph, char* bg_filename) {
   } else {
     background = get_file_frequencies(alph, bg_filename);
   }
+  calc_ambigs(alph, false, background);
 
   return(background);
 }

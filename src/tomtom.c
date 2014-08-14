@@ -2368,7 +2368,10 @@ int main(int argc, char *argv[]) {
             "loadable motifs!\n", db->name);
       }
     }//for each target db
-    if (!bg_freqs_target) bg_freqs_target = get_uniform_frequencies(alph, NULL);
+    if (!bg_freqs_target) {
+      bg_freqs_target = get_uniform_frequencies(alph, NULL);
+      calc_ambigs(alph, false, bg_freqs_target);
+    }
     // check we got something
     if (arraylst_size(target_motifs) == 0) {
       fprintf(stderr, "Warning: No target motifs loaded!\n");

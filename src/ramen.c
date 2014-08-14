@@ -408,18 +408,23 @@ void ramen_getopt(int argc, char *argv[]) {
 }
 
 ARRAY_T* ramen_load_background(ALPH_T *alph) {
+  ARRAY_T *bg;
+  bg = NULL;
   switch (args.bg_format) {
     case UNIFORM_BG:
-      return get_uniform_frequencies(alph, NULL);
+      bg =  get_uniform_frequencies(alph, NULL);
+      calc_ambigs(alph, false, bg);
+      break;
     case MOTIF_BG:
-      return NULL;
+      break;
     case FILE_BG:
-      return get_file_frequencies(alph, args.bg_filename);
+      bg =  get_file_frequencies(alph, args.bg_filename);
+      calc_ambigs(alph, false, bg);
       break;
     default:
       die("Illegal background option");
   }
-  return NULL;
+  return bg;
 }
 
 ramen_motifs_t* ramen_load_motifs(ALPH_T *alph, ARRAY_T *bg_freqs) {

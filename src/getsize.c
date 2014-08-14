@@ -342,6 +342,7 @@ int main(
       if (xlate != NULL) {
         nframes = xlate_src_nsyms(xlate) * (alph_has_complement(src_alph) ? 2 : 1);
         freqs = get_nrdb_frequencies(dest_alph, NULL);
+        calc_ambigs(dest_alph, false, freqs);
       } else {
         dest_alph = alph;
         nframes = 1;

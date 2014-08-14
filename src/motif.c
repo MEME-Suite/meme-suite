@@ -539,8 +539,7 @@ void apply_pseudocount_to_motif
   // create a uniform background if none is given
   temp = NULL;
   if (background == NULL) {
-    temp = allocate_array(asize);
-    get_uniform_frequencies(motif->alph, temp);
+    temp = get_uniform_frequencies(motif->alph, NULL);
     background = temp;
   }
   // calculate the counts
