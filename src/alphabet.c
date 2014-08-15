@@ -399,7 +399,7 @@ const char* alph_string(ALPH_T *alph) {
  *  For simplicy this assumes you will pass positions in asscending order.
  *  Returns false if the letter is unacceptable.
  */
-BOOLEAN_T alph_test(ALPH_T **alpha, int position, char letter) {
+bool alph_test(ALPH_T **alpha, int position, char letter) {
   char uc_letter;
   if (*alpha == NULL) {
     uc_letter = toupper(letter);
@@ -411,7 +411,7 @@ BOOLEAN_T alph_test(ALPH_T **alpha, int position, char letter) {
       case 2:
         if (uc_letter == 'D') {
           *alpha = alph_protein();
-          return TRUE;
+          return true;
         }
         return (uc_letter == 'G'); // DNA or RNA
       case 3:
@@ -420,17 +420,17 @@ BOOLEAN_T alph_test(ALPH_T **alpha, int position, char letter) {
         } else if (uc_letter == 'U') {
           *alpha = alph_rna();
         } else {
-          return FALSE;
+          return false;
         }
-        return TRUE;
+        return true;
       default:// Bad state!
         die("Should not still be attempting to guess by the 5th letter "
             "(position = %d).", position);
-        return FALSE;
+        return false;
     }
   } else {
     position++; // adjust to alphabet indexes which use 0 as a error
-    if (position > (*alpha)->ncore) return FALSE; // position too big
+    if (position > (*alpha)->ncore) return false; // position too big
     return ((*alpha)->encode2core[(uint8_t)letter] == position);
   }
 }
@@ -607,7 +607,7 @@ next_index:
  * the normal letter values (0-order only).
  * Assumes the array is already large enough for the ambiguous values.
  */
-void calc_ambigs(ALPH_T* alph, BOOLEAN_T log_space, ARRAY_T* array) {
+void calc_ambigs(ALPH_T* alph, bool log_space, ARRAY_T* array) {
   int i;
   uint8_t *c;
   PROB_T sum;

@@ -316,7 +316,7 @@ const char* alph_string(ALPH_T *alph);
  *  For simplicy this assumes you will pass indexes in asscending order.
  *  Returns false if the letter is unacceptable
  */
-BOOLEAN_T alph_test(ALPH_T **alpha, int index, char letter);
+bool alph_test(ALPH_T **alpha, int index, char letter);
 
 /*
  *  Tests the alphabet string and attempts to return the ALPH_T*
@@ -331,7 +331,7 @@ ALPH_T* alph_type(const char *alphabet, int max);
  * Calculate the values of the ambiguous letters from sums of
  * the normal letter values.
  */
-void calc_ambigs(ALPH_T *alph, BOOLEAN_T log_space, ARRAY_T* array);
+void calc_ambigs(ALPH_T *alph, bool log_space, ARRAY_T* array);
 
 /*
  * Replace the elements an array of frequences with the average
