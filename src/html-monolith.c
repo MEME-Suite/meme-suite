@@ -271,15 +271,12 @@ JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
   while ((which = buf_fread_until(htmlwr->buffer, htmlwr->src, htmlwr->dest, 3, htmlwr->landmarks))) {
     if (which == -1) die("Error reading source\n");
     if (which == 1) {
-      fprintf(stderr, "Found script\n");
       before = SCRIPT_START;
       after = SCRIPT_END;
     } else if (which == 2) {
-      fprintf(stderr, "Found css\n");
       before = LINK_START;
       after = LINK_END;
     } else if (which == 3) {
-      fprintf(stderr, "Found image\n");
       before = IMG_START;
       after = IMG_END;
     } else {
