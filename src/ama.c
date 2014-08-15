@@ -703,8 +703,8 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
 
   // sanity check, since the rest of the code relies on the motifs being complementable
   alph = alph_hold(mread_get_alphabet(mread));
-  if (alph != NULL && alph_has_complement(alph))
-    die("Expected motifs to use a complementable alphabet");
+  if (alph == NULL) die("Unable to determine alphabet from motifs");
+  if (!alph_has_complement(alph)) die("Expected motifs to use a complementable alphabet");
 
   pos_bg_freqs = mread_get_background(mread);
   rev_bg_freqs = NULL;
@@ -831,7 +831,8 @@ int main(int argc, char **argv) {
 
   // get the alphabet
   if (arraylst_size(motifs) > 0) {
-    alph = alph_hold(get_motif_alph((MOTIF_T*)arraylst_get(0, motifs)));
+    combo = (MOTIF_AND_PSSM_T*)arraylst_get(0, motifs);
+    alph = alph_hold(get_motif_alph(combo->motif));
   } else {
     alph = alph_dna();
   }
