@@ -34,6 +34,7 @@ static inline LO* convert_motif(ARRAY_T *bgfreqs, int alen, int nsyms, MOTIF_T *
   memset(lo, 0, sizeof(LO));
 
   lo->alph = alph_hold(get_motif_alph(mo));
+  lo->alen = alen;
   lo->imotif = get_motif_idx(mo);
   lo->meme_name = strdup(get_motif_id(mo));
   lo->w = get_motif_length(mo);
@@ -72,7 +73,8 @@ static inline LO* convert_motif(ARRAY_T *bgfreqs, int alen, int nsyms, MOTIF_T *
         sum_weighted_score += lo->logodds[i][index] * get_array_item(index, bgfreqs);
         sum_weights += get_array_item(index, bgfreqs);
       }
-      lo->logodds[i][j] = sum_weighted_score / sum_weights;
+      lo->logodds[i][j] = (sum_weights > 0 ? sum_weighted_score / sum_weights : 0);
+
     }
     // build best matching seq 
     lo->best_seq[i] = alph_char(lo->alph, best_index);

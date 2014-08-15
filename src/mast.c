@@ -48,6 +48,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <time.h>
+//#include <fenv.h>
 
 #define DEFINE_GLOBALS
 #include "mast.h"
@@ -883,8 +884,13 @@ skip_motif:
   }
 
   // initialize the background frequencies and alphabets 
-  bgorder = -1;
-  bgfreqs = load_markov_model(alph, &bgorder, bg_source);
+  if (bg_source != NULL) {
+    bgorder = -1;
+    bgfreqs = load_markov_model(alph, &bgorder, bg_source);
+  } else {
+    bgorder = 0;
+    bgfreqs = get_nrdb_frequencies(alph, NULL);
+  }
 
   // convert to log-odds matrices 
   los = convert_2_log_odds(alph, xlate, bgfreqs, motifs, true, range, NULL);
@@ -1596,6 +1602,7 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
 /**********************************************************************/
 int main (int argc, char *argv[])
 {
+  //feenableexcept(FE_DIVBYZERO | FE_INVALID);// FE_INEXACT | FE_UNDERFLOW | FE_OVERFLOW
  // declarations 
  // {{{
  // defaults 
