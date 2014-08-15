@@ -570,7 +570,7 @@ void print_mcast_match_as_cisml(
 
   fprintf(out, "<multi-pattern-scan");
   fprintf(out, " score=\"%g\"", match_score);
-  fprintf(out, " pvalue=\"%.3g\"", match_pvalue);
+  fprintf(out, " pvalue=\"%.5g\"", match_pvalue);
   fprintf(out, ">\n");
   MOTIF_HIT_T *motif_hit = retrieve_next_object(mcast_match->motif_hits);
   while(motif_hit != NULL) {
@@ -600,7 +600,7 @@ void print_mcast_match_as_cisml(
     );
     fprintf(
       out,
-      "<matched-element start=\"%zd\" stop=\"%zd\" pvalue=\"%.3g\">\n",
+      "<matched-element start=\"%zd\" stop=\"%zd\" pvalue=\"%.5g\">\n",
       hit_start,
       hit_stop,
       hit_pvalue
@@ -615,7 +615,7 @@ void print_mcast_match_as_cisml(
     out, 
     "<mem:match cluster-id=\"cluster-%d\" "
     "seq-name=\"%s\" start=\"%zd\" stop=\"%zd\" "
-    "evalue=\"%.3g\" qvalue=\"%.3g\""
+    "evalue=\"%.5g\" qvalue=\"%.5g\""
     ">",
     cluster_id,
     seq_name,
@@ -681,37 +681,21 @@ void print_mcast_matches_as_cisml(
     "<sequence-pvalue-cutoff>%g</sequence-pvalue-cutoff>\n",
     options->p_thresh
   );
-  /*
-   char *filter = get_cisml_sequence_filter(cisml);
-  if (filter != NULL) {
-    fprintf(
-      out,
-      "<sequence-filtering on-off=\"on\" type=\"%s\" />\n",
-      filter
-    );
-  }
-  else {
-    fprintf(
-      out,
-      "<sequence-filtering on-off=\"off\"/>\n"
-    );
-  }
-  */
-
-
   fprintf(out, "</parameters>\n" );
+
   int i = 0;
   for (i = 0; i < num_matches; ++i) {
-    double evalue = get_mcast_match_evalue(mcast_matches[i]);
-    double pvalue = get_mcast_match_pvalue(mcast_matches[i]);
-    double qvalue = get_mcast_match_qvalue(mcast_matches[i]);
+    MCAST_MATCH_T *match = mcast_matches[i];
+    double evalue = get_mcast_match_evalue(match);
+    double pvalue = get_mcast_match_pvalue(match);
+    double qvalue = get_mcast_match_qvalue(match);
     if (!stats_available
        || (
-         evalue < options->e_thresh 
-         && pvalue < options->p_thresh 
-         && qvalue < options->q_thresh)
+         evalue <= options->e_thresh 
+         && pvalue <= options->p_thresh 
+         && qvalue <= options->q_thresh)
      ) {
-      print_mcast_match_as_cisml(out, mcast_matches[i]);
+      print_mcast_match_as_cisml(out, match);
     }
   }
 
@@ -748,6 +732,7 @@ void print_mcast_matches_as_text(
     "q-value\t"
     "matched sequence\n"
   );
+
   int i = 0;
   for (i = 0; i < num_matches; ++i) {
     MCAST_MATCH_T *match = mcast_matches[i];
@@ -756,11 +741,10 @@ void print_mcast_matches_as_text(
     double qvalue = get_mcast_match_qvalue(match);
     if (!stats_available
        || (
-         evalue < options->e_thresh 
-         && pvalue < options->p_thresh 
-         && qvalue < options->q_thresh)
+         evalue <= options->e_thresh 
+         && pvalue <= options->p_thresh 
+         && qvalue <= options->q_thresh)
      ) {
-      // print_mcast_match_as_cisml(out, mcast_matches[i]);
       int id = get_mcast_match_cluster_id(match);
       char *seq_name = get_mcast_match_seq_name(match);
       char *seq = get_mcast_match_sequence(match);
@@ -769,7 +753,7 @@ void print_mcast_matches_as_text(
       size_t stop = get_mcast_match_stop(match);
       fprintf(
         stdout,
-        "cluster-%d\t%s\t%zd\t%zd\t%g\t%.3g\t%.3g\t%.3g\t%s\n",
+        "cluster-%d\t%s\t%zd\t%zd\t%g\t%.5g\t%.5g\t%.5g\t%s\n",
         id,
         seq_name,
         start,
@@ -782,6 +766,5 @@ void print_mcast_matches_as_text(
       );
     }
   }
-
 }
 

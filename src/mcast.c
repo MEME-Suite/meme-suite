@@ -381,7 +381,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
-  scan_options->text_output = mcast_options->text_only;
+  scan_options->text_only = mcast_options->text_only;
   scan_options->use_pvalues = TRUE;
   scan_options->use_synth = mcast_options->use_synth;
 
@@ -624,9 +624,9 @@ BOOLEAN_T calc_init_distr(
  * algorithm at the core of MCAST algorithm. Modified from 
  * mhmmscan.c:read_and_score() for use in MCAST.
  *
- * Returns a flag indicating whether or not matches have beeen purged.
+ * Returns a double indicating the minimum p-value discarded
  **************************************************************************/
-static BOOLEAN_T mcast_read_and_score(
+static double mcast_read_and_score(
   HEAP *mcast_match_heap, // Store for mcast matches
   SCORE_SET *score_set, // Set of scores.
   DATA_BLOCK_READER_T *fasta_reader, // sequence source
@@ -644,7 +644,6 @@ static BOOLEAN_T mcast_read_and_score(
   int num_matches = 0;  // Number of matches found.
   int start_pos = 0;    // Search from here.
   double min_pvalue_discarded = 1.0; // Threshold of scores to retain.
-  BOOLEAN_T matches_purged = FALSE;
 
   // Allocate memory.
   complete_match = allocate_match();
@@ -901,7 +900,6 @@ static BOOLEAN_T mcast_read_and_score(
         if (num_nodes == max_nodes) {
           min_pvalue_discarded = purge_match_heap(mcast_match_heap);
           fprintf(stderr, "Smallest p-value discarded is %0.3g\n", min_pvalue_discarded);
-          matches_purged = TRUE;
         }
 
         num_matches++;
@@ -978,7 +976,7 @@ static BOOLEAN_T mcast_read_and_score(
   free_match(complete_match);
   free_match(partial_match);
 
-  return matches_purged;
+  return min_pvalue_discarded;
 } // mcast_read_and_score
 
 /**************************************************************************
@@ -1088,7 +1086,7 @@ static void write_mcast_results(
 
   BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
 
-  if (options->text_output == TRUE) {
+  if (options->text_only == TRUE) {
     print_mcast_matches_as_text(stats_available, num_matches, mcast_matches, options);
     return;
   }
@@ -1303,7 +1301,7 @@ static void mcast(
   //
   // Read and score the real sequences using the MCAST algorithm.
   //
-  BOOLEAN_T matches_purged = mcast_read_and_score(
+  double min_pvalue_discarded = mcast_read_and_score(
     mcast_match_heap,
     score_set,
     fasta_reader,
@@ -1330,15 +1328,17 @@ static void mcast(
 
   // If we've discarded any matches, we need to set the pvalue threshold
   // to the minimum of the maximum pvalue remaining for each GC bin.
-  double min_pvalue_discarded = 1.0;
-  if (matches_purged == TRUE) {
-    min_pvalue_discarded = get_min_max_pvalue(evd_set, num_matches, mcast_matches);
+  if (min_pvalue_discarded < 1.0) {
+    double min_max_pvalue = get_min_max_pvalue(evd_set, num_matches, mcast_matches);
+    if (min_max_pvalue < min_pvalue_discarded) {
+      min_pvalue_discarded = min_max_pvalue;
+    }
   }
   if (min_pvalue_discarded < scan_options.p_thresh) {
     scan_options.p_thresh = min_pvalue_discarded;
   }
   if (scan_options.p_thresh < 1.0) {
-    fprintf(stderr, "Smallest p-value discarded: %0.3g\n", scan_options.p_thresh);
+    fprintf(stderr, "Smallest p-value discarded: %.3g\n", scan_options.p_thresh);
   }
 
   write_mcast_results(
@@ -1381,6 +1381,8 @@ int main(int argc, char* argv[]) {
   // Fill in the MCAST options from the command line.
   MCAST_OPTIONS_T options;
   process_command_line(argc, argv, &options);
+
+  my_srand(100);
 
   // Read the motifs from the file.
   ARRAY_T *background;
