@@ -600,6 +600,9 @@ next_index:
       }
     }
   }
+  // cleanup
+  free(indexes);
+  free(pos);
 }
 
 /*

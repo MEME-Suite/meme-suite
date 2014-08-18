@@ -20,11 +20,12 @@ static double *calc_pssm_pdf(
   // scaled, integer PSSM: pssm[i][j] is score for j_th letter in i_th column
   // of motif; entries in PSSM are in range [0..range]
   double **pssm,
-  ARRAY_T *prob // 0-order Markov background model 
+  ARRAY_T *prob // at least a 0-order Markov background model with alen entries
 )
 {
   // Check validity of prob/psfm combination:
   assert(prob != NULL);
+  assert(get_array_length(prob) >= alen);
 
   int i, j, k;
   int size = (w * range) + 1; // size of pdf array 

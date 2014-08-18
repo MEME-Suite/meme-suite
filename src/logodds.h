@@ -106,6 +106,8 @@ void free_log_odds(
   LO *lo // log-odds matrix
 );
 
+void destroy_log_odds(LO *lo);
+
 void min_max(
   double **logodds, // log-odds matrix 
   int w, // width of motif 

@@ -48,7 +48,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <time.h>
-//#include <fenv.h>
+#include <fenv.h>
 
 #define DEFINE_GLOBALS
 #include "mast.h"
@@ -852,12 +852,16 @@ static LO** get_motifs(
   MREAD_T *mread;
   ALPH_T *alph;
   ARRAY_T *bgfreqs;
+  bool wildcard_only;
 
+  wildcard_only = true;
   mread = mread_create(mo_source, OPEN_MFILE);
   alph = alph_hold(mread_get_alphabet(mread));
   if (xlate != NULL && !alph_equal(alph, xlate_dest_alph(xlate))) {
     die("Motif alphabet does not match the output alphabet of the sequence translator.\n");
   }
+  nmotifs = 0;
+  umotifs = 0;
   motifs = arraylst_create();
   while ((motif = mread_next_motif(mread)) != NULL) {
     nmotifs++;
@@ -884,16 +888,16 @@ skip_motif:
   }
 
   // initialize the background frequencies and alphabets 
+  bgorder = 0;
   if (bg_source != NULL) {
-    bgorder = -1;
     bgfreqs = load_markov_model(alph, &bgorder, bg_source);
   } else {
-    bgorder = 0;
     bgfreqs = get_nrdb_frequencies(alph, NULL);
   }
+  extend_markov_model(alph, wildcard_only, false, bgfreqs);
 
   // convert to log-odds matrices 
-  los = convert_2_log_odds(alph, xlate, bgfreqs, motifs, true, range, NULL);
+  los = convert_2_log_odds(alph, xlate, bgfreqs, motifs, wildcard_only, range, NULL);
 
   // destroy the motif-in motifs
   arraylst_destroy(destroy_motif, motifs);
@@ -905,7 +909,7 @@ skip_motif:
       los[pos++] = los[i];
     } else {
       // free LO matrix
-      free_log_odds(los[i]);
+      destroy_log_odds(los[i]);
       los[i] = NULL;
     }
   }
@@ -1602,7 +1606,7 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
 /**********************************************************************/
 int main (int argc, char *argv[])
 {
-  //feenableexcept(FE_DIVBYZERO | FE_INVALID);// FE_INEXACT | FE_UNDERFLOW | FE_OVERFLOW
+  feenableexcept(FE_DIVBYZERO | FE_INVALID);// FE_INEXACT | FE_UNDERFLOW | FE_OVERFLOW
  // declarations 
  // {{{
  // defaults 
@@ -1838,7 +1842,7 @@ int main (int argc, char *argv[])
   nbad = mark_correlated_motifs(MAXCORR, used_count, los);
 
   // make a copy of all motifs in file order, used for printing 
-  all_los = (LO**)mymalloc(sizeof(LO*) * used_count);
+  all_los = mm_malloc(sizeof(LO*) * used_count);
   for (i = 0; i < used_count; i++) all_los[i] = los[i];
 
   // remove highly correlated motifs from query 
@@ -1863,7 +1867,7 @@ int main (int argc, char *argv[])
   } // database type 
 
   // calculate p-values of all integer score values in range [0...w*MAST_RANGE]
-  Resize(pv, used_count, double *);
+  pv = mm_malloc(sizeof(double*) * used_count);
   for (i = 0; i < used_count; i++) {
     pv[i] = calc_pssm_cdf(los[i]->w, los[i]->alen,
         MAST_RANGE, los[i]->logodds, bgfreqs);
@@ -1943,6 +1947,7 @@ int main (int argc, char *argv[])
   arraylst_destroy(NULL, sequences);
   for (i = 0; i < arraylst_size(databases); ++i) {
     DATABASE_T *db = (DATABASE_T*)arraylst_get(i, databases);
+    alph_release(db->alph);
     myfree(db->source);
     myfree(db->name);
     myfree(db->link);
@@ -1951,6 +1956,19 @@ int main (int argc, char *argv[])
     myfree(db);
   }
   arraylst_destroy(NULL, databases);
+  for (i = 0; i < (used_count + nbad); i++) {
+    destroy_log_odds(all_los[i]);
+  }
+  free(all_los);
+  free(los); // subset of all_los so no need to free contents
+  rbtree_destroy(ids);
+  rbtree_destroy(idxs);
+  arraylst_destroy(NULL, hits);
+  free_array(bgfreqs);
+  if (xlate) xlate_destroy(xlate);
+  for (i = 0; i < used_count; i++) free(pv[i]);
+  free(pv);
+  alph_release(alph);
 
   //output alternate formats
   if (xml_path && html) {

@@ -139,7 +139,7 @@ LO** convert_2_log_odds(
   XLATE_T *xlate, // the translator of the sequence alphabet to the motif alphabet
   ARRAY_T *bgfreqs, // 0-order bg frequencies for alphabet (pointer) 
   ARRAYLST_T *motifs_in, // MOTIF_T motifs
-  bool use_full_alphabet, // should the resulting logodds have the full alphabet or just the core + wildcard
+  bool wildcard_only, // should the resulting logodds have the full alphabet or just the core + wildcard
   int range, // scale entries in logodds matrices to [0..range] 
   int *nmotifs // number of motifs returned (ignored if NULL)
 ) {
@@ -152,7 +152,7 @@ LO** convert_2_log_odds(
   los = mm_malloc(sizeof(LO*) * arraylst_size(motifs_in));
 
   // calculate alphabet length
-  alen = (use_full_alphabet ? alph_size_full(alph) : alph_size_wild(alph));
+  alen = (wildcard_only ? alph_size_wild(alph) : alph_size_full(alph));
 
   // calculate number of symbols per translated symbol
   nsyms = (xlate != NULL ? xlate_src_nsyms(xlate) : 1);
@@ -179,19 +179,15 @@ LO** convert_2_log_odds(
 */
 /**********************************************************************/
 void free_log_odds(LO *lo) {
-  int i, nrows;
+  int nrows;
   // free the table of correlations
   free(lo->corr);
   // free the score matrices
-  nrows = lo->w;
-  for (i = 0; i < nrows; i++) {
-    free(lo->logodds[i]);
-  }
+  free_2array(lo->logodds, lo->w);
   if (lo->logodds2 != NULL) {
     nrows = (lo->w + 1) / 2;
-    for (i = 0; i < nrows; i++) {
-      free(lo->logodds2[i]);
-    }
+    if (lo->pair) nrows *= 2;
+    free_2array(lo->logodds2, nrows);
   }
   // free the best sequence snippits
   free(lo->best_seq);
@@ -200,6 +196,17 @@ void free_log_odds(LO *lo) {
   free(lo->meme_name);
   // dereference the alphabet
   alph_release(lo->alph);
+}
+
+/**********************************************************************/
+/*
+   Frees the memory allocated for a log odds object.
+*/
+/**********************************************************************/
+void destroy_log_odds(LO *lo) {
+  free_log_odds(lo);
+  memset(lo, 0, sizeof(LO));
+  free(lo);
 }
 
 
