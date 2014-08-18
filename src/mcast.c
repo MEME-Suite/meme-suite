@@ -336,6 +336,11 @@ static void build_scan_options_from_mcast_options(
     = make_path_to_file(etc_dir, CONSTANTS_STYLESHEET);
   scan_options->constants_stylesheet_local_path
     = make_path_to_file(mcast_options->output_dirname, CONSTANTS_STYLESHEET);
+  const char* ICONS_STYLESHEET = "icons.xsl";
+  scan_options->icons_stylesheet_path
+    = make_path_to_file(etc_dir, ICONS_STYLESHEET);
+  scan_options->icons_stylesheet_local_path
+    = make_path_to_file(mcast_options->output_dirname, ICONS_STYLESHEET);
   const char* BLOCK_DIAGRAM_STYLESHEET = "block-diagram.xsl";
   scan_options->diagram_stylesheet_path 
     = make_path_to_file(etc_dir, BLOCK_DIAGRAM_STYLESHEET);
@@ -1050,6 +1055,7 @@ static void write_mcast_results(
   copy_file(options->text_stylesheet_path, options->text_stylesheet_local_path);
   copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
   copy_file(options->constants_stylesheet_path, options->constants_stylesheet_local_path);
+  copy_file(options->icons_stylesheet_path, options->icons_stylesheet_local_path);
   copy_file(options->diagram_stylesheet_path, options->diagram_stylesheet_local_path);
 
   // Output HTML

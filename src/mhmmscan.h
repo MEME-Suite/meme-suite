@@ -72,6 +72,8 @@ typedef struct mhmmscan_options {
   char *css_stylesheet_local_path; // Path to working copy of CSS stylesheet for CisML
   char *constants_stylesheet_path; // Path to master copy of constants style sheet for CisML
   char *constants_stylesheet_local_path; // Path to working copy of constants style sheet for CisML
+  char *icons_stylesheet_path; // Path to master copy of icons style sheet for HTML
+  char *icons_stylesheet_local_path; // Path to working copy of icons style sheet for HTML
   char *diagram_stylesheet_path; // Path to master copy of CSS style sheet for CisML
   char *diagram_stylesheet_local_path; // Path to working copy of CSS stylesheet for CisML
   char *text_stylesheet_path; // Path to master copy of plain-text stylesheet for CisML

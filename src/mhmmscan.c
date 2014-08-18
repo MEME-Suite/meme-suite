@@ -122,10 +122,15 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   options->mhmmscan_filename = "mhmmscan.xml";
   options->CISML_FILENAME = "cisml.xml";
 
+  options->constants_stylesheet_path = NULL;
+  options->constants_stylesheet_local_path = NULL;
+  options->icons_stylesheet_path = NULL;
+  options->icons_stylesheet_local_path = NULL;
   options->css_stylesheet_path = NULL;
   options->css_stylesheet_local_path = NULL;
   options->diagram_stylesheet_path = NULL;
   options->diagram_stylesheet_local_path = NULL;
+  options->gff_path = NULL;
   options->gff_stylesheet_path = NULL;
   options->gff_stylesheet_local_path = NULL;
   options->bed_stylesheet_path = NULL;
@@ -146,6 +151,10 @@ void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   myfree(options->command_line);
   myfree(options->mhmmscan_path);
   myfree(options->cisml_path);
+  myfree(options->constants_stylesheet_path);
+  myfree(options->constants_stylesheet_local_path);
+  myfree(options->icons_stylesheet_path);
+  myfree(options->icons_stylesheet_local_path);
   myfree(options->css_stylesheet_path);
   myfree(options->css_stylesheet_local_path);
   myfree(options->diagram_stylesheet_path);
@@ -162,6 +171,9 @@ void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   myfree(options->wiggle_path);
   myfree(options->wiggle_stylesheet_path);
   myfree(options->wiggle_stylesheet_local_path);
+  myfree(options->gff_path);
+  myfree(options->gff_stylesheet_path);
+  myfree(options->gff_stylesheet_local_path);
 }
 
 /***********************************************************************
