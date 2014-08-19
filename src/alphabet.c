@@ -165,7 +165,7 @@ ALPH_T* alph_generic(const char *core_symbols) {
  * alph_load
  * load the alphabet from a file.
  */
-ALPH_T* alph_load(const char *filename) {
+ALPH_T* alph_load(const char *filename, bool verbose) {
   ALPH_READER_T* reader;
   FILE *fp;
   char chunk[100];
@@ -173,19 +173,27 @@ ALPH_T* alph_load(const char *filename) {
   ALPH_T *alphabet;
   PARMSG_T *message;
   fp = fopen(filename, "r");
-  if (fp == NULL) die("Failed to open alphabet file: %s\n", filename);
+  if (fp == NULL) {
+    if (verbose) fprintf(stderr, "Failed to open alphabet file: %s\n", filename);
+    return NULL;
+  }
   reader = alph_reader_create();
   while (!feof(fp) && !ferror(fp)) {
     count = fread(chunk, sizeof(char), sizeof(chunk)/sizeof(char), fp);
     alph_reader_update(reader, chunk, count, feof(fp));
-    while (alph_reader_has_message(reader)) {
-      message = alph_reader_next_message(reader);
-      parmsg_print(message, stderr);
-      parmsg_destroy(message);
+    if (verbose) {
+      while (alph_reader_has_message(reader)) {
+        message = alph_reader_next_message(reader);
+        parmsg_print(message, stderr);
+        parmsg_destroy(message);
+      }
     }
   }
   if (ferror(fp)) {
-    die("IO error reading alphabet file: %s\n", filename);
+    if (verbose) fprintf(stderr, "IO error reading alphabet file: %s\n", filename);
+    fclose(fp);
+    alph_reader_destroy(reader);
+    return NULL;
   }
   fclose(fp);
   alphabet = alph_reader_alphabet(reader);
@@ -293,7 +301,7 @@ static int comprise_cmp(const void *s1, const void *s2) {
 }
 
 /*
- * alph_load
+ * alph_print
  * print the alphabet to a file.
  */
 void alph_print(ALPH_T *alphabet, bool header, FILE *out) {

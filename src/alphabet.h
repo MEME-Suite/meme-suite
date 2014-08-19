@@ -124,7 +124,7 @@ ALPH_T* alph_generic(const char *core_symbols);
  * alph_load
  * load the alphabet from a file.
  */
-ALPH_T* alph_load(const char *filename);
+ALPH_T* alph_load(const char *filename, bool verbose);
 
 /*
  * alph_hold
@@ -144,7 +144,7 @@ ALPH_T* alph_hold(ALPH_T *alphabet);
 void alph_release(ALPH_T *alphabet);
 
 /*
- * alph_load
+ * alph_print
  * print the alphabet to a file.
  */
 void alph_print(ALPH_T *alphabet, bool header, FILE *out);

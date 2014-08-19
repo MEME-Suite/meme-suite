@@ -1305,7 +1305,7 @@ int main(int argc, char **argv) {
     dna = alph_dna();
     rna = alph_rna();
     protein = alph_protein();
-    alphabet = alph_load(argv[1]);
+    alphabet = alph_load(argv[1], true);
     if (alphabet != NULL) {
       alph_print(alphabet, true, stdout);
       if (alph_equal(dna, alphabet)) {
