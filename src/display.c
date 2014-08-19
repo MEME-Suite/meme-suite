@@ -1303,7 +1303,7 @@ void print_dataset_summary (
 
   // print the alphabet
   fprintf(outfile, "%s\nALPHABET \"%s\"\n%s\n", stars, alph_name(alph), stars);
-  alph_print(alph, false, outfile);
+  if (mpMyID() == 0) alph_print(alph, false, outfile);
   fprintf(outfile, "%s\n\n", stars);
 
   // announce the training set 

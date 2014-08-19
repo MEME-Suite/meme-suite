@@ -107,7 +107,6 @@ static inline void ignore_ptr (void* p) { (void) p; }
         main
 */
 /**********************************************************************/
-
 int main(
   int argc,
   char *argv[]
