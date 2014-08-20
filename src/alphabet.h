@@ -385,13 +385,21 @@ ARRAY_T* calculate_markov_model(ALPH_T *alph, int order,
 void average_rc_markov_model(ALPH_T *alph, int order, ARRAY_T *bg);
 
 /*
+ * Method used to extend the markov model to includ the ambigous characters
+ */
+typedef enum ambig_calc {
+  SUM_FREQS,
+  SUM_LOGS,
+  AVG_FREQS
+} AMBIG_CALC_EN;
+/*
  * Given a markov model with frequencies for the core letters, calculate the
  * values of the ambiguous letters from sums of the core letter values.
  * As an alterntive to having all the ambiguous values it can be limited
  * to the wildcard only which is assumed to be the first symbol after the core
  * symbols.
  */
-void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY_T* tuples);
+void extend_markov_model(ALPH_T* alph, bool wildcard_only, AMBIG_CALC_EN method, ARRAY_T* tuples);
 
 /*
  * Get log of the probability of each position in a sequence given a 

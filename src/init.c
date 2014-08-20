@@ -154,7 +154,7 @@ static void init_meme_background (
   }
   if (rc) average_rc_markov_model(dataset->alph, order, back);
   // add x-tuples to model
-  extend_markov_model(dataset->alph, true, false, back);
+  extend_markov_model(dataset->alph, true, SUM_FREQS, back);
   // store background model
   dataset->back = back;
   dataset->back_order = order;

@@ -194,7 +194,7 @@ START_TEST(test_extend_markov_model_1) {
   set_array_item(18, 0.145, target); // TG
   set_array_item(19, 0.025, target); // TT
   // expand the array to add N's
-  extend_markov_model(DNA_ALPH, true, false, target);
+  extend_markov_model(DNA_ALPH, true, SUM_FREQS, target);
   ck_assert_int_eq(get_array_length(target), 30);
   ckext_assert_dbl_eq(get_array_item(0, target), 0.1, SLOP); // A
   ckext_assert_dbl_eq(get_array_item(1, target), 0.2, SLOP); // C

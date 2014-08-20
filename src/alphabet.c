@@ -532,20 +532,23 @@ static void resize_markov_model(int asize0, int asize1, ARRAY_T *tuples, int *or
  * to the wildcard only which is assumed to be the first symbol after the core
  * symbols.
  */
-void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY_T* tuples) {
-  int order, asize, index1, index2, i, j, k, len;
+void extend_markov_model(ALPH_T* alph, bool wildcard_only, AMBIG_CALC_EN method, ARRAY_T* tuples) {
+  int order, asize, asize_gapless, index1, index2, i, j, k, len, parts;
   int *indexes, *pos;
   double value, sum;
-  bool first;
+  bool first, has_gap_sym;
   asize = (wildcard_only ? alph_size_wild(alph) : alph_size_full(alph));
   // resize the array to fit the new tuples
   resize_markov_model(alph_size_core(alph), asize, tuples, &order);
+  // test to see if need to skip gap symbols
+  has_gap_sym = (alph_ncomprise(alph, asize - 1) == 0);
+  asize_gapless = (has_gap_sym ? asize - 1 : asize);
   // now iterate over all 
   indexes = mm_malloc(sizeof(int) * (order + 1));
   pos = mm_malloc(sizeof(int) * (order + 1));
-  for (len = order + 1; len > 0; len--) { // length
-    // set indexes to last value in alphabet
-    for (i = 0; i < len; i++) indexes[i] = asize;
+  for (len = 1; len <= (order + 1); len++) { // length
+    // set indexes to last value in alphabet, that is not a gap
+    for (i = 0; i < len; i++) indexes[i] = asize_gapless;
     i = len;
     while (i >= 0) {
       // skip any index that doesn't include ambiguous characters
@@ -561,7 +564,10 @@ void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY
         index1 = (index1 * asize) + indexes[j];
       }
       index1 -= 1;
+      // init value calcuation
       first = true;
+      sum = 0.0;
+      parts = 1; // don't want to divide by zero!
       // determine indexes of all comprising
       for (j = 0; j < len; j++) pos[j] = 0;
       j = len - 1;
@@ -578,11 +584,16 @@ void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY
           sum = value;
           first = false;
         } else {
-          if (log_space) {
-            sum = LOG_SUM(sum, value);
-          } else {
-            sum += value;
+          switch(method) {
+            case SUM_LOGS:
+              sum = LOG_SUM(sum, value);
+              break;
+            case AVG_FREQS:
+            case SUM_FREQS:
+              sum += value;
+              break;
           }
+          parts++;
         }
         // increment
         for (j = len - 1; j >= 0; j--) {
@@ -595,7 +606,11 @@ void extend_markov_model(ALPH_T* alph, bool wildcard_only, bool log_space, ARRAY
         }
       }
       // set value
-      set_array_item(index1, sum, tuples);
+      if (method == AVG_FREQS) {
+        set_array_item(index1, sum / parts, tuples);
+      } else {
+        set_array_item(index1, sum, tuples);
+      }
 next_index:
       // deincrement
       for (i = len - 1; i >= 0; i--) {
@@ -603,7 +618,7 @@ next_index:
         if (indexes[i] > 0) {
           break;
         } else {
-          indexes[i] = asize;
+          indexes[i] = asize_gapless;
         }
       }
     }

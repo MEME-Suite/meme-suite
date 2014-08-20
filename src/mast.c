@@ -894,7 +894,7 @@ skip_motif:
   } else {
     bgfreqs = get_nrdb_frequencies(alph, NULL);
   }
-  extend_markov_model(alph, wildcard_only, false, bgfreqs);
+  extend_markov_model(alph, wildcard_only, SUM_FREQS, bgfreqs);
 
   // convert to log-odds matrices 
   los = convert_2_log_odds(alph, xlate, bgfreqs, motifs, wildcard_only, range, NULL);
