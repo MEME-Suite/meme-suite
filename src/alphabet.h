@@ -402,6 +402,23 @@ typedef enum ambig_calc {
 void extend_markov_model(ALPH_T* alph, bool wildcard_only, AMBIG_CALC_EN method, ARRAY_T* tuples);
 
 /*
+ * Given a frequency of seeing any ambiguous symbol, excluding gaps which are
+ * considered impossible, calculate frequencies for all entries in the
+ * markov model.
+ *
+ * Zero order ambigous entries are filled in as:
+ * Pr(ambig) = Pr(any_ambig) / ambig_count
+ * where "ambig_count" does not include the gap ambig if it is even defined for
+ * this alphabet. Hence:
+ * Pr(gap_ambig) = 0
+ *
+ * Higher order entries are calculated based on the previous order frequencies and zero order frequencies as:
+ * Pr(word | symbol) = Pr(word) . Pr(symbol)
+ * where "word" is a list of symbols.
+ */
+void extrapolate_markov_model(ALPH_T *alph, bool wildcard_only, double ambig_fraction, ARRAY_T* tuples);
+
+/*
  * Get log of the probability of each position in a sequence given a 
  * Markov background model.
  * 

@@ -7,6 +7,7 @@
  * COPYRIGHT: 2014, UQ
  ****************************************************************************/
 #include "check-alphabet.h"
+#include "check-ext.h"
 #include "../alphabet.c"
 
 ALPH_T *DNA_ALPH;
@@ -78,7 +79,7 @@ START_TEST(test_protein_uniform_1) {
 }
 END_TEST
 
-START_TEST(test_load_markov_model_1) {
+START_TEST(test_load_mm_1) {
   ARRAY_T *result;
   int order = 1;
   result = load_markov_model(DNA_ALPH, &order, "data/bg_ord1_dna.txt");
@@ -107,7 +108,7 @@ START_TEST(test_load_markov_model_1) {
 }
 END_TEST
 
-START_TEST(test_resize_markov_model_1) {
+START_TEST(test_resize_mm_1) {
   ARRAY_T *target;
   int order;
   target = allocate_array(20);
@@ -169,7 +170,7 @@ START_TEST(test_resize_markov_model_1) {
 }
 END_TEST
 
-START_TEST(test_extend_markov_model_1) {
+START_TEST(test_extend_mm_1) {
   ARRAY_T *target;
   int order;
   target = allocate_array(20);
@@ -230,6 +231,74 @@ START_TEST(test_extend_markov_model_1) {
 }
 END_TEST
 
+START_TEST(test_extrapolate_mm_1) {
+  ARRAY_T *target;
+  int order;
+  target = allocate_array(20);
+  set_array_item(0, 2.548e-01, target); // A
+  set_array_item(1, 2.446e-01, target); // C
+  set_array_item(2, 2.433e-01, target); // G
+  set_array_item(3, 2.572e-01, target); // T
+  set_array_item(4, 6.871e-02, target); // AA
+  set_array_item(5, 5.377e-02, target); // AC
+  set_array_item(6, 8.067e-02, target); // AG
+  set_array_item(7, 5.167e-02, target); // AT
+  set_array_item(8, 7.538e-02, target); // CA
+  set_array_item(9, 7.034e-02, target); // CC
+  set_array_item(10, 1.667e-02, target); // CG
+  set_array_item(11, 8.227e-02, target); // CT
+  set_array_item(12, 6.285e-02, target); // GA
+  set_array_item(13, 5.698e-02, target); // GC
+  set_array_item(14, 6.961e-02, target); // GG
+  set_array_item(15, 5.383e-02, target); // GT
+  set_array_item(16, 4.786e-02, target); // TA
+  set_array_item(17, 6.356e-02, target); // TC
+  set_array_item(18, 7.636e-02, target); // TG
+  set_array_item(19, 6.946e-02, target); // TT
+  // extrapolate the array to add Ns
+  extrapolate_markov_model(DNA_ALPH, true, 0.01, target);
+  ck_assert_int_eq(get_array_length(target), 30);
+  ckext_assert_dbl_eq(total_subarray(0, 5, target), 1.0, SLOP);
+  ckext_assert_dbl_eq(total_subarray(5, 25, target), 1.0, SLOP);
+
+  free_array(target);
+}
+END_TEST
+
+START_TEST(test_extrapolate_mm_2) {
+  ARRAY_T *target;
+  int order;
+  target = allocate_array(20);
+  set_array_item(0, 2.548e-01, target); // A
+  set_array_item(1, 2.446e-01, target); // C
+  set_array_item(2, 2.433e-01, target); // G
+  set_array_item(3, 2.572e-01, target); // T
+  set_array_item(4, 6.871e-02, target); // AA
+  set_array_item(5, 5.377e-02, target); // AC
+  set_array_item(6, 8.067e-02, target); // AG
+  set_array_item(7, 5.167e-02, target); // AT
+  set_array_item(8, 7.538e-02, target); // CA
+  set_array_item(9, 7.034e-02, target); // CC
+  set_array_item(10, 1.667e-02, target); // CG
+  set_array_item(11, 8.227e-02, target); // CT
+  set_array_item(12, 6.285e-02, target); // GA
+  set_array_item(13, 5.698e-02, target); // GC
+  set_array_item(14, 6.961e-02, target); // GG
+  set_array_item(15, 5.383e-02, target); // GT
+  set_array_item(16, 4.786e-02, target); // TA
+  set_array_item(17, 6.356e-02, target); // TC
+  set_array_item(18, 7.636e-02, target); // TG
+  set_array_item(19, 6.946e-02, target); // TT
+  // extrapolate the array to add all ambiguous symbols
+  extrapolate_markov_model(DNA_ALPH, false, 0.01, target);
+  ck_assert_int_eq(get_array_length(target), alph_size_full(DNA_ALPH) + alph_size_full(DNA_ALPH) * alph_size_full(DNA_ALPH));
+  ckext_assert_dbl_eq(total_subarray(0, alph_size_full(DNA_ALPH), target), 1.0, SLOP);
+  ckext_assert_dbl_eq(total_subarray(alph_size_full(DNA_ALPH), alph_size_full(DNA_ALPH) * alph_size_full(DNA_ALPH), target), 1.0, SLOP);
+
+  free_array(target);
+}
+END_TEST
+
 static void setup (void) {
   DNA_ALPH = alph_dna();
   PROTEIN_ALPH = alph_protein();
@@ -242,7 +311,7 @@ static void teardown (void) {
 
 Suite *make_alphabet_suite (void) {
   Suite *s;
-  TCase *uniform_freqs, *load_markov, *resize_markov, *extend_markov;
+  TCase *uniform_freqs, *load_mm, *resize_mm, *extend_mm, *extrapolate_mm_1, *extrapolate_mm_2;
   s = suite_create("alphabet");
   
   uniform_freqs = tcase_create("uniform_freqs");
@@ -251,20 +320,31 @@ Suite *make_alphabet_suite (void) {
   tcase_add_test(uniform_freqs, test_protein_uniform_1);
   tcase_add_checked_fixture(uniform_freqs, setup, teardown);
 
-  load_markov = tcase_create("load_markov");
-  suite_add_tcase(s, load_markov);
-  tcase_add_test(load_markov, test_load_markov_model_1);
-  tcase_add_checked_fixture(load_markov, setup, teardown);
+  load_mm = tcase_create("load_mm");
+  suite_add_tcase(s, load_mm);
+  tcase_add_test(load_mm, test_load_mm_1);
+  tcase_add_checked_fixture(load_mm, setup, teardown);
 
-  resize_markov = tcase_create("resize_markov");
-  suite_add_tcase(s, resize_markov);
-  tcase_add_test(resize_markov, test_resize_markov_model_1);
-  tcase_add_checked_fixture(resize_markov, setup, teardown);
+  resize_mm = tcase_create("resize_mm");
+  suite_add_tcase(s, resize_mm);
+  tcase_add_test(resize_mm, test_resize_mm_1);
+  tcase_add_checked_fixture(resize_mm, setup, teardown);
 
-  extend_markov = tcase_create("extend_markov");
-  suite_add_tcase(s, extend_markov);
-  tcase_add_test(extend_markov, test_extend_markov_model_1);
-  tcase_add_checked_fixture(extend_markov, setup, teardown);
+  extend_mm = tcase_create("extend_mm");
+  suite_add_tcase(s, extend_mm);
+  tcase_add_test(extend_mm, test_extend_mm_1);
+  tcase_add_checked_fixture(extend_mm, setup, teardown);
+
+  extrapolate_mm_1 = tcase_create("extrapolate_mm_wild");
+  suite_add_tcase(s, extrapolate_mm_1);
+  tcase_add_test(extrapolate_mm_1, test_extrapolate_mm_1);
+  tcase_add_checked_fixture(extrapolate_mm_1, setup, teardown);
+
+  extrapolate_mm_2 = tcase_create("extrapolate_mm_all");
+  suite_add_tcase(s, extrapolate_mm_2);
+  tcase_add_test(extrapolate_mm_2, test_extrapolate_mm_2);
+  tcase_add_checked_fixture(extrapolate_mm_2, setup, teardown);
+
   return s;
 }
 

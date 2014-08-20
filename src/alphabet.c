@@ -629,6 +629,90 @@ next_index:
 }
 
 /*
+ * Given a frequency of seeing any ambiguous symbol, excluding gaps which are
+ * considered impossible, calculate frequencies for all entries in the
+ * markov model.
+ *
+ * Zero order ambigous entries are filled in as:
+ * Pr(ambig) = Pr(any_ambig) / ambig_count
+ * where "ambig_count" does not include the gap ambig if it is even defined for
+ * this alphabet. Hence:
+ * Pr(gap_ambig) = 0
+ *
+ * Higher order entries are calculated based on the previous order frequencies and zero order frequencies as:
+ * Pr(word | symbol) = Pr(word) . Pr(symbol)
+ * where "word" is a list of symbols.
+ */
+void extrapolate_markov_model(ALPH_T *alph, bool wildcard_only, double ambig_fraction, ARRAY_T* tuples) {
+  int order, asize, asize_gapless, index, index_word, i, j, len, range_start, range_length;
+  int *indexes;
+  double value;
+  bool has_gap_sym;
+  // 1) resize the model
+  asize = (wildcard_only ? alph_size_wild(alph) : alph_size_full(alph));
+  // resize the array to fit the new tuples
+  resize_markov_model(alph_size_core(alph), asize, tuples, &order);
+  // test to see if need to skip gap symbols
+  has_gap_sym = (alph_ncomprise(alph, asize - 1) == 0);
+  asize_gapless = (has_gap_sym ? asize - 1 : asize);
+
+  // 2) generate ambigous 0-order frequencies as (ambig_fraction / (ambig_count - gap)  )
+  value = ambig_fraction / (asize_gapless - alph_size_core(alph));
+  for (i = alph_size_core(alph); i < asize_gapless; i++) {
+    set_array_item(i, value, tuples);
+  }
+  // normalise
+  range_start = 0;
+  range_length = asize;
+  normalize_subarray(range_start, range_length, 0.0, tuples);
+
+  // 3) generate n-order ambig frequencies Pr(word . ambig) = Pr(word) * Pr(ambig)
+  // now iterate over all 
+  indexes = mm_malloc(sizeof(int) * (order + 1));
+  for (len = 2; len <= (order + 1); len++) { // length
+    range_start += range_length;
+    range_length *= asize;
+    // set indexes to last value in alphabet, that is not a gap
+    for (i = 0; i < len; i++) indexes[i] = asize_gapless;
+    i = len;
+    while (i >= 0) {
+      // skip any index that doesn't include ambiguous characters
+      for (j = 0; j < len; j++) {
+        if (indexes[j] > alph_size_core(alph)) break;
+      }
+      if (j == len) goto next_index;
+      // convert index into position
+      index = indexes[0];
+      for (j = 1; j < len; j++) {
+        index_word = index;
+        // Note that indexes is effectively alph_index(alph, sym) + 1
+        // hence why we aren't adding one here. It is never zero!
+        index = (index * asize) + indexes[j];
+      }
+      index -= 1;
+      index_word -= 1;
+      // calculate value
+      value = get_array_item(index_word, tuples) * get_array_item(indexes[len-1] - 1, tuples);
+      set_array_item(index, value, tuples);
+next_index:
+      // deincrement
+      for (i = len - 1; i >= 0; i--) {
+        indexes[i]--;
+        if (indexes[i] > 0) {
+          break;
+        } else {
+          indexes[i] = asize_gapless;
+        }
+      }
+    }
+    // normalise
+    normalize_subarray(range_start, range_length, 0.0, tuples);
+  }
+  // cleanup
+  free(indexes);
+}
+
+/*
  * Calculate the values of the ambiguous letters from sums of
  * the normal letter values (0-order only).
  * Assumes the array is already large enough for the ambiguous values.

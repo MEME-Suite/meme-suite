@@ -1,3 +1,3 @@
-#include "check-ext.h"
+#include <check.h>
 Suite *make_alphabet_suite(void);
 
