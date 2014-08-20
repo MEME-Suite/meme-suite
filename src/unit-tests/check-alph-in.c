@@ -22,7 +22,7 @@ const char *ALPHABET_SPEC = "data/mod_spec.txt";
  ********************************************************************/
 START_TEST(test_read_alphabet_from_file) {
 
-  ALPH_T* alphabet = alph_load(ALPHABET_SPEC);
+  ALPH_T* alphabet = alph_load(ALPHABET_SPEC, true);
   fail_if(alphabet == NULL);
   alph_print(alphabet, true, stdout);
   alph_release(alphabet);
@@ -36,7 +36,7 @@ END_TEST
  ********************************************************************/
 START_TEST(test_read_dna_alphabet_from_file) {
 
-  ALPH_T* alphabet = alph_load(ALPHABET_DNA_SPEC);
+  ALPH_T* alphabet = alph_load(ALPHABET_DNA_SPEC, true);
   fail_if(alphabet == NULL);
   ALPH_T* dna_alph = alph_dna();
   fail_if(!alph_equal(dna_alph, alphabet));
