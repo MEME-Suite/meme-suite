@@ -428,6 +428,21 @@ ATYPE array_total
   return(total);
 }
 
+/***********************************************************************
+ * Compute the sum of the elements in a subarray
+ ***********************************************************************/
+ATYPE total_subarray(int start_index, int length, ARRAY_T* array) {
+  ATYPE total;
+  int i;
+
+  /* Compute the total. */
+  total = 0.0;
+  for (i = start_index; i < start_index + length; i++) {
+    total += get_array_item(i, array);
+  }
+  return(total);
+}
+
 /*************************************************************************
  * Test whether a given array is already sorted.
  *************************************************************************/

@@ -179,6 +179,11 @@ void scalar_mult
 ATYPE array_total
   (ARRAY_T* array);
 
+/***********************************************************************
+ * Compute the sum of the elements in a subarray
+ ***********************************************************************/
+ATYPE total_subarray(int start_index, int length, ARRAY_T* array);
+
 /*************************************************************************
  * Test whether a given array is already sorted.
  *************************************************************************/
