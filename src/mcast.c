@@ -23,7 +23,6 @@
 #include "dir.h"
 #include "dp.h"
 #include "fasta-io.h"
-#include "fcodon.h"
 #include "fitevd.h"
 #include "heap.h"
 #include "io.h"

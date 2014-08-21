@@ -176,11 +176,13 @@ static inline const char* alph_name(const ALPH_T *alph) {
  * Get the size of the alphabet
  * core = just the core letters
  * wild = core letters + wildcard
+ * all = core letter + ambiguous letter (without gap)
  * ambig = ambiguous letters
- * full = core letters + ambigous letters
+ * full = core letters + ambigous letters (including gap)
  */
 #define alph_size_core(alph) ((alph)->ncore)
 #define alph_size_wild(alph) ((alph)->ncore + 1)
+#define alph_size_all(alph) ((alph)->nfull - ((alph)->ncomprise[(alph)->nfull] ? 0 : 1))
 #define alph_size_ambig(alph) ((alph)->nfull - (alph)->ncore)
 #define alph_size_full(alph) ((alph)->nfull)
 
@@ -299,6 +301,7 @@ const char* alph_string(ALPH_T *alph);
  * Determine if a letter is a concrete representation
  */
 #define alph_is_concrete(alph, letter) ((alph)->encode2core[(uint8_t)(letter)] != 0)
+#define alph_is_core(alph, letter) ((alph)->encode2core[(uint8_t)(letter)] != 0)
 
 /*
  * Determine if a letter is ambiguous
@@ -392,6 +395,7 @@ typedef enum ambig_calc {
   SUM_LOGS,
   AVG_FREQS
 } AMBIG_CALC_EN;
+
 /*
  * Given a markov model with frequencies for the core letters, calculate the
  * values of the ambiguous letters from sums of the core letter values.
@@ -402,21 +406,19 @@ typedef enum ambig_calc {
 void extend_markov_model(ALPH_T* alph, bool wildcard_only, AMBIG_CALC_EN method, ARRAY_T* tuples);
 
 /*
- * Given a frequency of seeing any ambiguous symbol, excluding gaps which are
- * considered impossible, calculate frequencies for all entries in the
- * markov model.
+ * Given a frequency of seeing any ambiguous symbol calculate frequencies for
+ * all entries in the markov model.
  *
  * Zero order ambigous entries are filled in as:
- * Pr(ambig) = Pr(any_ambig) / ambig_count
- * where "ambig_count" does not include the gap ambig if it is even defined for
- * this alphabet. Hence:
- * Pr(gap_ambig) = 0
+ *    Pr(ambig) = ambig_fraction / (asize1 - asize0)
+ * then they are normalized.
  *
  * Higher order entries are calculated based on the previous order frequencies and zero order frequencies as:
  * Pr(word | symbol) = Pr(word) . Pr(symbol)
  * where "word" is a list of symbols.
+ * After entries for a order have been filled in they are normalized.
  */
-void extrapolate_markov_model(ALPH_T *alph, bool wildcard_only, double ambig_fraction, ARRAY_T* tuples);
+void extrapolate_markov_model(int asize0, int asize1, double ambig_fraction, ARRAY_T* tuples);
 
 /*
  * Get log of the probability of each position in a sequence given a 

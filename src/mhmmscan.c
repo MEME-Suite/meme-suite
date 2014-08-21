@@ -27,8 +27,8 @@
 #include "dir.h"         // Paths to MEME directories
 #include "dp.h"          // Dynamic programming routines.
 #include "fasta-io.h"    // Read FASTA format sequences. 
-#include "fcodon.h"
 #include "fitevd.h"      // Extreme value distribution routines. 
+#include "gendb.h"
 #include "io.h"
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
 #include "mhmmscan.h"
@@ -657,9 +657,19 @@ SCORE_SET *generate_synth_seq(
   int db_size = 0;  // Number of bp generated. 
   int len = 1e5;  // Desired sequence length.
   int nseqs = 0;  // Number of sequences generated.
-  SEQ_T *seq;    // Save time by not using tmpfile.
   double min_gc, max_gc;   // Min and Max observed GC-contents.
-  double f[4];  // 0-order Markov model
+  BOOLEAN_T gc_stratify = (MAX_RATIO < 100);
+  ALPH_T*   alph = log_hmm->alph; // Alphabet
+
+  if (bg_filename != NULL) gc_stratify = false;
+
+  if (!(alph_size_core(alph) == 4 && alph_is_core(alph, 'A') 
+      && alph_is_core(alph, 'C') && alph_is_core(alph, 'G') 
+      && alph_is_core(alph, 'T'))) {
+    // not basic DNA so can't do GC stratify
+    // FIXME I need a better method!
+    gc_stratify = false;
+  }
 
   // Get the minimum and maximum GC-contents of match regions.
   min_gc = 1;
@@ -675,41 +685,56 @@ SCORE_SET *generate_synth_seq(
   }
 
   // Local variables. 
-  ALPH_T*   alph = log_hmm->alph; // Alphabet
   double    start_time;  // Time at start of sequence processing. 
   double    end_time;    // Time at end of sequence processing. 
   int       num_seqs;    // Number of sequences processed. 
   int       dummy;       // Throw away variable.
   BOOLEAN_T use_synth;   // Distribution based on synthetic scores.
   FILE*     out_stream;  // Output stream (possibly running mhmm2html).
+  ARRAY_T *bg;
+  mt_state prng;
+
+  // set PRNG to constant seed
+  mts_seed32new(&prng, 1234);
+
+  // get a background
+  if (!gc_stratify) {
+    // load bg from file
+    bg = load_markov_model(alph, NULL, bg_filename);
+  } else {
+    // get NRDB or uniform freqs
+    bg = allocate_array(alph_size_core(alph));
+  }
 
   // Loop until enough matches found or we get tired.
   while (found < want && db_size < maxbp) {  
     FILE* synth_seq_file = tmpfile();    // Use file not seq variable.
-    BOOLEAN_T gc_stratify = (MAX_RATIO < 100);
-    if (gc_stratify) {   // Select a GC content randomly and set f[].
-      double gc = min_gc + (drand48() * (max_gc-min_gc));
-      f[0] = f[3] = (1 - gc)/2;
-      f[1] = f[2] = gc/2;
+    if (gc_stratify) {
+      double gc, a_or_t, g_or_c;
+      // Select a GC content randomly and set bg
+      // FIXME relies on DNA
+      gc = min_gc + (mts_ldrand(&prng) * (max_gc - min_gc));
+      a_or_t = (1 - gc)/2;
+      g_or_c = gc/2;
+      set_array_item(alph_index(alph, 'A'), a_or_t, bg); 
+      set_array_item(alph_index(alph, 'C'), g_or_c, bg); 
+      set_array_item(alph_index(alph, 'G'), g_or_c, bg); 
+      set_array_item(alph_index(alph, 'T'), a_or_t, bg); 
       fprintf(stderr, "gc = %f\r", gc);
     }
-    // TODO FIXME
-    /*
-    seq = gendb(
+    gendb(
       synth_seq_file, // output
-      alph_is_builtin_dna(alph) ? 3 : 4,  // type
-      (gc_stratify) ? NULL : bg_filename,  // Markov model or f?
-      -1, // use order in bg_file
-      f, // 0-order model.
+      &prng, // random number generator
+      alph, // alphabet
+      bg, // background
+      0.0, // no ambiguous symbols
       1, // # of sequences
       len, // min length
-      len, // max length
-      0 // no seed
+      len // max length
     );
-    */
 
-    nseqs++;          // seed
-    db_size += len;        // Size of db so far.
+    nseqs++; // seed
+    db_size += len; // Size of db so far.
     if (synth_seq_file) {
       rewind(synth_seq_file);
     }
@@ -725,7 +750,7 @@ SCORE_SET *generate_synth_seq(
       alph,
       synth_score_set,
       synth_seq_file,
-      seq,
+      NULL,
       TRUE, // Negatives only.
       max_chars,
       max_gap,
@@ -923,7 +948,6 @@ void mhmmscan(
   );
 
   if (options->use_synth == TRUE && score_set->n>0 && score_set->n<MIN_MATCHES) {  
-    die("Sorry, feature is broken currently.."); //TODO FIXME make gendb work without hash_alph
     synth_score_set = generate_synth_seq(
         score_set,
         log_hmm,

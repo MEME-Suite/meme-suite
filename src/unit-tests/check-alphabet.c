@@ -256,7 +256,7 @@ START_TEST(test_extrapolate_mm_1) {
   set_array_item(18, 7.636e-02, target); // TG
   set_array_item(19, 6.946e-02, target); // TT
   // extrapolate the array to add Ns
-  extrapolate_markov_model(DNA_ALPH, true, 0.01, target);
+  extrapolate_markov_model(DNA_ALPH, 5, 0.01, target);
   ck_assert_int_eq(get_array_length(target), 30);
   ckext_assert_dbl_eq(total_subarray(0, 5, target), 1.0, SLOP);
   ckext_assert_dbl_eq(total_subarray(5, 25, target), 1.0, SLOP);
@@ -267,7 +267,7 @@ END_TEST
 
 START_TEST(test_extrapolate_mm_2) {
   ARRAY_T *target;
-  int order;
+  int order, asize;
   target = allocate_array(20);
   set_array_item(0, 2.548e-01, target); // A
   set_array_item(1, 2.446e-01, target); // C
@@ -290,10 +290,11 @@ START_TEST(test_extrapolate_mm_2) {
   set_array_item(18, 7.636e-02, target); // TG
   set_array_item(19, 6.946e-02, target); // TT
   // extrapolate the array to add all ambiguous symbols
-  extrapolate_markov_model(DNA_ALPH, false, 0.01, target);
-  ck_assert_int_eq(get_array_length(target), alph_size_full(DNA_ALPH) + alph_size_full(DNA_ALPH) * alph_size_full(DNA_ALPH));
-  ckext_assert_dbl_eq(total_subarray(0, alph_size_full(DNA_ALPH), target), 1.0, SLOP);
-  ckext_assert_dbl_eq(total_subarray(alph_size_full(DNA_ALPH), alph_size_full(DNA_ALPH) * alph_size_full(DNA_ALPH), target), 1.0, SLOP);
+  asize = alph_size_all(DNA_ALPH);
+  extrapolate_markov_model(DNA_ALPH, asize, 0.01, target);
+  ck_assert_int_eq(get_array_length(target), asize + (asize * asize));
+  ckext_assert_dbl_eq(total_subarray(0, asize, target), 1.0, SLOP);
+  ckext_assert_dbl_eq(total_subarray(asize, asize * asize, target), 1.0, SLOP);
 
   free_array(target);
 }

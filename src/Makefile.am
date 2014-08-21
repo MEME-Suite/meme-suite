@@ -129,6 +129,7 @@ libcommon_la_SOURCES = \
   evomodel.c \
   fasta-io.c \
   fitevd.c \
+  gendb.c \
   hash_table.c \
   heap.c \
   html-data.c \
@@ -160,7 +161,7 @@ libcommon_la_SOURCES = \
   motif_regexp.c \
   motifs.c \
   motiph-scoring.c \
-  mtwist.h \
+  mtwist.c \
   object-list.c \
   order.c \
   data-block.c \
@@ -285,7 +286,7 @@ fitevd_SOURCES = fitevd.c
 
 gendb_CFLAGS = -DMAIN $(AM_CFLAGS)
 gendb_LDADD = libcommon.la
-gendb_SOURCES = gendb.c background.c hash_alph.c
+gendb_SOURCES = gendb.c mtwist.c
 
 getsisze_CFLAGS = $(AM_CFLAGS)
 getsize_LDADD = libcommon.la
@@ -506,7 +507,6 @@ EXTRA_DIST = \
   evomodel.h \
   fasta-io.h \
   fisher_exact.h \
-  fcodon.h \
   fitevd.h \
   gendb.h \
   general.h \
