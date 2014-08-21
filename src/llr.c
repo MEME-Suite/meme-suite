@@ -214,7 +214,7 @@ double *llr_distr(
   // Not sure what was intended with above line-- should always yield 0 though
   min = 0;
   max = NINT(-N * log(min_dd));
-  printf("min = %f max = %f\n", min, max);
+  //printf("min = %f max = %f\n", min, max);
 
   /* set alpha to achieve the desired range */
   *alpha = desired_range/((max-min));
