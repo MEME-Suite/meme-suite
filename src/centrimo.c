@@ -1127,9 +1127,11 @@ static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
   fprintf(text_file, "%15.2f\t", window->log_adj_pvalue);
   // write the best window stats as follows:
   // center, included bins, total bins, included sites, total sites, probability
+  // need to use round function on window sites because fprintf does bankers rounding
+  // which is different to the javascript.
   fprintf(text_file, "%12.1f\t%9d\t%11d\t%12.0f\t%11ld\t%9.5f\t",
       actual_center, window->n_bins, stats->n_bins, 
-      window->sites, stats->sites, window_prob);
+      round(window->sites), stats->sites, window_prob);
   // write the best window log raw p-value
   print_log_value(text_file, window->log_pvalue, 1);
   fputs("\t", text_file);
