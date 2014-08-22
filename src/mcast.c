@@ -381,7 +381,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
-  scan_options->text_output = mcast_options->text_only;
+  scan_options->text_only = mcast_options->text_only;
   scan_options->use_pvalues = TRUE;
   scan_options->use_synth = mcast_options->use_synth;
 
@@ -567,13 +567,64 @@ static double purge_match_heap(HEAP *match_heap) {
 }
 
 /**************************************************************************
+ * calc_init_distr
+ *
+ * Calculate the initial fit of the scores to an exponential dist.
+ * This will be called after the minimum number of matches have been 
+ * computed, and will continue to be called until a complete set
+ * of EVD has been created.
+ *
+ * Returns a flag indicating whether or distributions have been computed.
+ **************************************************************************/
+BOOLEAN_T calc_init_distr(
+    SCORE_SET* score_set,
+    EVD_SET* evd_set,
+    HEAP* mcast_match_heap,
+    double dp_threshold
+  ) {
+  BOOLEAN_T got_evd = FALSE;
+  *evd_set = calc_distr(
+    *score_set, // Set of scores.  
+    TRUE,  // Use exponential distribution?
+    TRUE   // Use match E-values.
+  );
+
+  if (evd_set->n > 0) {
+    got_evd = TRUE;
+
+    // Assign provisional p-values to all the matches we've alredy seen
+    // First, convert heap into an array of mcast matches, 
+    int num_matches = get_num_nodes(mcast_match_heap);
+    MCAST_MATCH_T **mcast_matches = mm_malloc(num_matches * sizeof(MCAST_MATCH_T *));
+    int i = 0;
+    const int IGNORE_QUERY_LENGTH = 1;
+    for (i= 0; i < num_matches; ++i) {
+      mcast_matches[i] = pop_heap_root(mcast_match_heap);
+      double score = get_mcast_match_score(mcast_matches[i]) - dp_threshold;
+      double gc = get_mcast_match_gc(mcast_matches[i]);
+      int gc_bin = evd_set_bin(gc, *evd_set);
+      set_mcast_match_gc_bin(mcast_matches[i], gc_bin);
+      double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, *evd_set);
+      set_mcast_match_pvalue(mcast_matches[i], pvalue);
+    }
+
+    // Put the matches back on the heap
+    for (i= 0; i < num_matches; ++i) {
+      add_node_heap(mcast_match_heap, mcast_matches[i]);
+    }
+    myfree(mcast_matches);
+  }
+  return got_evd;
+}
+
+/**************************************************************************
  * mcast_read_and_score
  *
  * This function provides the outer wrapper for the dynamic programming 
  * algorithm at the core of MCAST algorithm. Modified from 
  * mhmmscan.c:read_and_score() for use in MCAST.
  *
- * Returns minimum p-value discareded
+ * Returns a double indicating the minimum p-value discarded
  **************************************************************************/
 static double mcast_read_and_score(
   HEAP *mcast_match_heap, // Store for mcast matches
@@ -609,9 +660,6 @@ static double mcast_read_and_score(
 
     BOOLEAN_T is_complete_seq = is_complete(sequence);
 
-    // Number of motifs x sequence length.
-    MATRIX_T* motif_score_matrix = NULL;
-
     // Keep track of total database size for E-value calculation.
     score_set->total_length += get_seq_length(sequence);
 
@@ -628,6 +676,26 @@ static double mcast_read_and_score(
 
     // Convert the sequence to alphabet-specific indices. 
     prepare_sequence(sequence, log_hmm->alph);
+
+    // Compute the motif scoring matrix.
+    MATRIX_T* motif_score_matrix = NULL;
+    if (options->motif_scoring) {
+      motif_score_matrix = allocate_matrix(
+        log_hmm->num_motifs,
+        get_seq_length(sequence)
+      );
+      compute_motif_score_matrix(
+        options->use_pvalues,
+        options->motif_pthresh,
+        get_int_sequence(sequence),
+        get_seq_length(sequence),
+        get_seq_priors(sequence),
+        get_seq_num_priors(sequence),
+        alpha,
+        log_hmm,
+        &motif_score_matrix
+      );
+    }
 
     /* Allocate the dynamic programming matrix. Rows correspond to
        states in the model, columns to positions in the sequence. */
@@ -646,28 +714,6 @@ static double mcast_read_and_score(
       dp_matrix = allocate_matrix(dp_rows, dp_cols + 1);
       trace_matrix = allocate_matrix(dp_rows, dp_cols + 1);
     }
-
-    // Compute the motif scoring matrix.
-    if (options->motif_scoring) {
-
-      motif_score_matrix = allocate_matrix(
-        log_hmm->num_motifs,
-        get_seq_length(sequence)
-      );
-
-      compute_motif_score_matrix(
-        options->use_pvalues,
-        options->motif_pthresh,
-        get_int_sequence(sequence),
-        get_seq_length(sequence),
-        get_seq_priors(sequence),
-        get_seq_num_priors(sequence),
-        alpha,
-        log_hmm,
-        &motif_score_matrix
-      );
-    }
-
     // Fill in the DP matrix.
     repeated_match_algorithm(
       options->dp_thresh,
@@ -776,36 +822,18 @@ static double mcast_read_and_score(
        * distribution will be recomputed using all scores when all
        * sequences have been read.  */
       if (score_set->n == 2 * MIN_SCORES && got_evd == FALSE) {
-        evd_set = calc_distr(
-          *score_set,   // Set of scores.  
-          options->use_pvalues,  // Use exponential distribution?
-          TRUE          // Use match E-values.
+        got_evd = calc_init_distr(
+          score_set,
+          &evd_set,
+          mcast_match_heap,
+          options->dp_thresh
         );
-        if (evd_set.n > 0) {
-          got_evd = TRUE;
-          // Assign provisional p-values to all the matches we've alredy seen
-          // Convert heap into an array of mcast matches, 
-          int num_matches = get_num_nodes(mcast_match_heap);
-          MCAST_MATCH_T **mcast_matches = mm_malloc(num_matches * sizeof(MCAST_MATCH_T *));
-          int i = 0;
-          const int IGNORE_QUERY_LENGTH = 1;
-          for (i= 0; i < num_matches; ++i) {
-            mcast_matches[i] = pop_heap_root(mcast_match_heap);
-            double score = get_mcast_match_score(mcast_matches[i]) - options->dp_thresh;
-            double gc = get_mcast_match_gc(mcast_matches[i]);
-            double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, evd_set);
-            set_mcast_match_pvalue(pvalue, mcast_matches[i]);
-          }
-          for (i= 0; i < num_matches; ++i) {
-            // Put the match back on the heap with the new p-value
-            add_node_heap(mcast_match_heap, mcast_matches[i]);
-          }
-          myfree(mcast_matches);
-        }
       }
 
       double pvalue = NaN();
-      if (got_evd) {
+      int gc_bin = -1;
+      if (got_evd == TRUE) {
+        gc_bin = evd_set_bin(gc, evd_set);
         pvalue = evd_set_pvalue(viterbi_score, gc, 1, evd_set);
       }
 
@@ -843,7 +871,7 @@ static double mcast_read_and_score(
               pvalue
             );
             myfree(hit_seq);
-            add_mcast_match_motif_hit(motif_hit, mcast_match);
+            add_mcast_match_motif_hit(mcast_match, motif_hit);
           }
         }
 
@@ -855,14 +883,15 @@ static double mcast_read_and_score(
         match_seq[match_length] = 0;
 
         // Build the mcast match object
-        set_mcast_match_seq_name(seq_name, mcast_match);
-        set_mcast_match_sequence(match_seq, mcast_match);
+        set_mcast_match_seq_name(mcast_match, seq_name);
+        set_mcast_match_sequence(mcast_match, match_seq);
         // Add the minimum score back into the viterbi score
-        set_mcast_match_score(viterbi_score + options->dp_thresh, mcast_match);
-        set_mcast_match_pvalue(pvalue, mcast_match);
-        set_mcast_match_gc(gc, mcast_match);
-        set_mcast_match_start(seq_offset + start_match, mcast_match);
-        set_mcast_match_stop(seq_offset + end_match, mcast_match);
+        set_mcast_match_score(mcast_match, viterbi_score + options->dp_thresh);
+        set_mcast_match_pvalue(mcast_match, pvalue);
+        set_mcast_match_gc(mcast_match, gc);
+        set_mcast_match_gc_bin(mcast_match, gc_bin);
+        set_mcast_match_start(mcast_match, seq_offset + start_match);
+        set_mcast_match_stop(mcast_match, seq_offset + end_match);
         add_node_heap(mcast_match_heap, mcast_match);
         myfree(match_seq);
 
@@ -976,8 +1005,7 @@ static EVD_SET calculate_statistics(
   // Distribution based on synthetic scores?
   evd_set.negatives_only = options->use_synth; 
   if (evd_set.n >= 1) {      // Found a valid score distribution.
-    int q, t, N;
-    q = 1; // Ignore query length.
+    int N;
     // Get p-value multiplier.
     if (options->use_synth) {
       N = evd_set.non_outliers = get_n(*score_set, evd_set);
@@ -989,26 +1017,53 @@ static EVD_SET calculate_statistics(
     // Record number of real scores in evd_set.
     evd_set.nscores = score_set->n;  
 
-    // Get sequence length.
-    if (options->use_pvalues) { // Exponential.
-      t = 0; // Ignore sequence length.
-    } else { // EVD
-      t = score_set->total_length/score_set->n;  // average length
-    }
-
     calc_pq_values(
       num_matches, 
       mcast_matches, 
       &evd_set, 
       score_set, 
       options->dp_thresh,
-      N, 
-      q, 
-      t
+      N 
     );
   }
 
   return evd_set;
+}
+
+/******************************************************************************
+ * get_min_max_pvalue
+ *
+ * This function scans the pvalues for all the matches
+ * and finds the minimum of the maximum p-value for each GC bin
+******************************************************************************/
+double get_min_max_pvalue(
+    EVD_SET evd_set,
+    int num_matches,
+    MCAST_MATCH_T** mcast_matches
+) {
+
+  // Create an array of max pvalues (one for each GC bin)
+  int num_gc_bins = evd_set.n;
+  double* max_pvalues = malloc(num_gc_bins * sizeof(double));
+  int i;
+  for (i = 0; i < num_gc_bins; ++i) {
+    max_pvalues[i] = 0.0;
+  }
+
+  // Find the maximum p-value for each bin.
+  for (i = 0; i < num_matches; ++i) {
+    int gc_bin = get_mcast_match_gc_bin(mcast_matches[i]);
+    double pvalue = get_mcast_match_pvalue(mcast_matches[i]);
+    max_pvalues[gc_bin] = MAX(pvalue, max_pvalues[gc_bin]);
+  }
+
+  // Find the minimum of the maximum p-values.
+  double min_max_pvalue = 1.0;
+  for (i = 0; i < num_gc_bins; ++i) {
+    min_max_pvalue = MIN(max_pvalues[i], min_max_pvalue);
+  }
+
+  return min_max_pvalue;
 }
 
 /******************************************************************************
@@ -1031,7 +1086,7 @@ static void write_mcast_results(
 
   BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
 
-  if (options->text_output == TRUE) {
+  if (options->text_only == TRUE) {
     print_mcast_matches_as_text(stats_available, num_matches, mcast_matches, options);
     return;
   }
@@ -1259,10 +1314,6 @@ static void mcast(
     evd_set,
     &num_seqs
   );
-  if (scan_options.p_thresh > min_pvalue_discarded) {
-    scan_options.p_thresh = min_pvalue_discarded;
-  }
-  fprintf(stderr, "Smallest p-value discarded: %0.3g\n", scan_options.p_thresh);
 
   // Convert heap into an array of mcast matches, 
   int num_matches = get_num_nodes(mcast_match_heap);
@@ -1274,6 +1325,21 @@ static void mcast(
   destroy_heap(mcast_match_heap);
 
   evd_set = calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
+
+  // If we've discarded any matches, we need to set the pvalue threshold
+  // to the minimum of the maximum pvalue remaining for each GC bin.
+  if (min_pvalue_discarded < 1.0) {
+    double min_max_pvalue = get_min_max_pvalue(evd_set, num_matches, mcast_matches);
+    if (min_max_pvalue < min_pvalue_discarded) {
+      min_pvalue_discarded = min_max_pvalue;
+    }
+  }
+  if (min_pvalue_discarded < scan_options.p_thresh) {
+    scan_options.p_thresh = min_pvalue_discarded;
+  }
+  if (scan_options.p_thresh < 1.0) {
+    fprintf(stderr, "Smallest p-value discarded: %.3g\n", scan_options.p_thresh);
+  }
 
   write_mcast_results(
     &scan_options, 
@@ -1315,6 +1381,8 @@ int main(int argc, char* argv[]) {
   // Fill in the MCAST options from the command line.
   MCAST_OPTIONS_T options;
   process_command_line(argc, argv, &options);
+
+  my_srand(100);
 
   // Read the motifs from the file.
   ARRAY_T *background;

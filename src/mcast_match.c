@@ -18,6 +18,7 @@ struct mcast_match_t {
   OBJECT_LIST_T *motif_hits;
   char *seq_name;
   char *sequence;
+  int gc_bin;
   double score;
   double gc;
   double evalue;
@@ -33,7 +34,6 @@ struct mcast_match_t {
  * This function generates a new mcast match object.
  ***********************************************************************/
 MCAST_MATCH_T *allocate_mcast_match() {
-
   static int cluster_id = 0;
   MCAST_MATCH_T *mcast_match = mm_malloc(sizeof(MCAST_MATCH_T));
   ++cluster_id;
@@ -43,6 +43,7 @@ MCAST_MATCH_T *allocate_mcast_match() {
     = new_object_list(NULL, NULL, NULL, free_motif_hit);
   mcast_match->seq_name = NULL;
   mcast_match->sequence = NULL;
+  mcast_match->gc_bin = -1;
   mcast_match->score = -1.0;
   mcast_match->gc = NaN();
   mcast_match->evalue = NaN();
@@ -61,7 +62,6 @@ MCAST_MATCH_T *allocate_mcast_match() {
  *
  ***********************************************************************/
 void *copy_mcast_match(void *m) {
-
   MCAST_MATCH_T *mcast_match = m;
   MCAST_MATCH_T *new_mcast_match = mm_malloc(sizeof(MCAST_MATCH_T));
 
@@ -75,7 +75,9 @@ void *copy_mcast_match(void *m) {
 
   new_mcast_match->seq_name = strdup(mcast_match->seq_name);
   new_mcast_match->sequence = strdup(mcast_match->sequence);
+  new_mcast_match->gc_bin = mcast_match->gc_bin;
   new_mcast_match->score = mcast_match->score;
+  new_mcast_match->gc = mcast_match->gc;
   new_mcast_match->evalue = mcast_match->evalue;
   new_mcast_match->pvalue = mcast_match->pvalue;
   new_mcast_match->qvalue = mcast_match->qvalue;
@@ -99,54 +101,6 @@ void free_mcast_match(void* m) {
 }
 
 /***********************************************************************
- * add_mcast_match_motif_hit
- *
- * This function adds a motif_hit to an mcast_match.
- * Freeing the mcast_match will free the motif_hits that have been added.
- ***********************************************************************/
-void add_mcast_match_motif_hit(
-    MOTIF_HIT_T *motif_hit, 
-    MCAST_MATCH_T* mcast_match
-) {
-  store_object(motif_hit, NULL, 0.0, mcast_match->motif_hits);
-}
-
-/***********************************************************************
- * print_mcast_match
- *
- * This function prints the data from mcast_match object
- *
- ***********************************************************************/
-void print_mcast_match(FILE *output, void *m) {
-
-  MCAST_MATCH_T *mcast_match = m;
-  fprintf(
-    output,
-    "%s\t%5.1g\t%3.1g\t%3.1g\t%zd\t%zd\n",
-    mcast_match->seq_name,
-    mcast_match->score,
-    mcast_match->pvalue,
-    mcast_match->evalue,
-    mcast_match->start,
-    mcast_match->stop
-  );
-  MOTIF_HIT_T *motif_hit = retrieve_next_object(mcast_match->motif_hits);
-  while(motif_hit != NULL) {
-    fprintf(
-      output,
-      "\t%s\t%3.1g\t%c\t%zd\t%zd\n",
-      motif_hit->motif_id,
-      motif_hit->pvalue,
-      motif_hit->strand,
-      motif_hit->start,
-      motif_hit->stop
-    );
-    motif_hit = retrieve_next_object(mcast_match->motif_hits);
-  }
-
-}
-
-/***********************************************************************
  * compare_mcast_matches
  *
  * This function compares two mcast match objects.
@@ -158,7 +112,6 @@ void print_mcast_match(FILE *output, void *m) {
  *
  ***********************************************************************/
 int compare_mcast_matches(void *m1, void *m2) {
-
   MCAST_MATCH_T *match1 = m1;
   MCAST_MATCH_T *match2 = m2;
 
@@ -170,6 +123,52 @@ int compare_mcast_matches(void *m1, void *m2) {
   }
   else {
     return 1;
+  }
+}
+
+/***********************************************************************
+ * compare_mcast_match_pvalues
+ *
+ * This function compares the p-values of two MCAST matches
+ * and returns -1, 0, or 1 as the p-value of the 1st argument is
+ * less than, equal to, or greater than the p-value of the 2nd argument.
+ *
+ ***********************************************************************/
+int compare_mcast_match_pvalues(const void *param1, const void *param2) {
+  MCAST_MATCH_T *match1 = *((MCAST_MATCH_T **) param1);
+  MCAST_MATCH_T *match2 = *((MCAST_MATCH_T **) param2);
+
+  if (match1->pvalue > match2->pvalue) {
+    return 1;
+  }
+  else if (match1->pvalue < match2->pvalue) {
+    return -1;
+  }
+  else {
+    return 0;
+  }
+}
+
+/***********************************************************************
+ * rev_compare_mcast_match_pvalues
+ *
+ * This function compares the p-values of two MCAST matches
+ * and returns 1, 0, or -1 as the p-value of the 1st argument is
+ * less than, equal to, or greater than the p-value of the 2nd argument.
+ *
+ ***********************************************************************/
+int rev_compare_mcast_match_pvalues(const void *param1, const void *param2) {
+  MCAST_MATCH_T *match1 = *((MCAST_MATCH_T **) param1);
+  MCAST_MATCH_T *match2 = *((MCAST_MATCH_T **) param2);
+
+  if (match1->pvalue > match2->pvalue) {
+    return -1;
+  }
+  else if (match1->pvalue < match2->pvalue) {
+    return 1;
+  }
+  else {
+    return 0;
   }
 }
 
@@ -192,7 +191,7 @@ int get_mcast_match_cluster_id(MCAST_MATCH_T *match) {
  * is destroyed.
  *
  ***********************************************************************/
-void set_mcast_match_seq_name(char *name, MCAST_MATCH_T *match) {
+void set_mcast_match_seq_name(MCAST_MATCH_T *match, char *name) {
   match->seq_name = strdup(name);
 }
 
@@ -218,7 +217,7 @@ char *get_mcast_match_seq_name(MCAST_MATCH_T *match) {
  * is destroyed.
  *
  ***********************************************************************/
-void set_mcast_match_sequence(char *sequence, MCAST_MATCH_T *match) {
+void set_mcast_match_sequence(MCAST_MATCH_T *match, char *sequence) {
   match->sequence = strdup(sequence);
 }
 
@@ -236,12 +235,32 @@ char *get_mcast_match_sequence(MCAST_MATCH_T *match) {
 }
 
 /***********************************************************************
+ * set_mcast_match_gc_bin
+ *
+ * This function sets the gc_bin for an MCAST match object.
+ *
+ ***********************************************************************/
+void set_mcast_match_gc_bin(MCAST_MATCH_T *match, int gc_bin) {
+  match->gc_bin = gc_bin;
+}
+
+/***********************************************************************
+ * get_mcast_match_gc_bin
+ *
+ * This function gets the gc_bin for an MCAST match object.
+ *
+ ***********************************************************************/
+int get_mcast_match_gc_bin(MCAST_MATCH_T *match) {
+  return match->gc_bin;
+}
+
+/***********************************************************************
  * set_mcast_match_score
  *
  * This function sets the score for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_score(double score, MCAST_MATCH_T *match) {
+void set_mcast_match_score(MCAST_MATCH_T *match, double score) {
   match->score = score;
 }
 
@@ -261,7 +280,7 @@ double get_mcast_match_score(MCAST_MATCH_T *match) {
  * This function sets the gc value for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_gc(double gc, MCAST_MATCH_T *match) {
+void set_mcast_match_gc(MCAST_MATCH_T *match, double gc) {
   match->gc = gc;
 }
 
@@ -281,7 +300,7 @@ double get_mcast_match_gc(MCAST_MATCH_T *match) {
  * This function sets the evalue for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_evalue(double evalue, MCAST_MATCH_T *match) {
+void set_mcast_match_evalue(MCAST_MATCH_T *match, double evalue) {
   match->evalue = evalue;
 }
 
@@ -301,7 +320,7 @@ double get_mcast_match_evalue(MCAST_MATCH_T *match) {
  * This function sets the pvalue for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_pvalue(double pvalue, MCAST_MATCH_T *match) {
+void set_mcast_match_pvalue(MCAST_MATCH_T *match, double pvalue) {
   match->pvalue = pvalue;
 }
 
@@ -316,62 +335,12 @@ double get_mcast_match_pvalue(MCAST_MATCH_T *match) {
 }
 
 /***********************************************************************
- * compare_mcast_match_pvalues
- *
- * This function compares the p-values of two MCAST matches
- * and returns -1, 0, or 1 as the p-value of the 1st argument is
- * less than, equal to, or greater than the p-value of the 2nd argument.
- *
- ***********************************************************************/
-int compare_mcast_match_pvalues(const void *param1, const void *param2) {
-
-  MCAST_MATCH_T *match1 = *((MCAST_MATCH_T **) param1);
-  MCAST_MATCH_T *match2 = *((MCAST_MATCH_T **) param2);
-
-  if (match1->pvalue > match2->pvalue) {
-    return 1;
-  }
-  else if (match1->pvalue < match2->pvalue) {
-    return -1;
-  }
-  else {
-    return 0;
-  }
-
-}
-
-/***********************************************************************
- * rev_compare_mcast_match_pvalues
- *
- * This function compares the p-values of two MCAST matches
- * and returns 1, 0, or -1 as the p-value of the 1st argument is
- * less than, equal to, or greater than the p-value of the 2nd argument.
- *
- ***********************************************************************/
-int rev_compare_mcast_match_pvalues(const void *param1, const void *param2) {
-
-  MCAST_MATCH_T *match1 = *((MCAST_MATCH_T **) param1);
-  MCAST_MATCH_T *match2 = *((MCAST_MATCH_T **) param2);
-
-  if (match1->pvalue > match2->pvalue) {
-    return -1;
-  }
-  else if (match1->pvalue < match2->pvalue) {
-    return 1;
-  }
-  else {
-    return 0;
-  }
-
-}
-
-/***********************************************************************
  * set_mcast_match_qvalue
  *
  * This function sets the qvalue for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_qvalue(double qvalue, MCAST_MATCH_T *match) {
+void set_mcast_match_qvalue(MCAST_MATCH_T *match, double qvalue) {
   match->qvalue = qvalue;
 }
 
@@ -391,7 +360,7 @@ double get_mcast_match_qvalue(MCAST_MATCH_T *match) {
  * This function sets the match start position for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_start(size_t start, MCAST_MATCH_T *match) {
+void set_mcast_match_start(MCAST_MATCH_T *match, size_t start) {
   match->start = start;
 }
 
@@ -411,7 +380,7 @@ size_t get_mcast_match_start(MCAST_MATCH_T *match) {
  * This function sets the match stop position for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_stop(size_t stop, MCAST_MATCH_T *match) {
+void set_mcast_match_stop(MCAST_MATCH_T *match, size_t stop) {
   match->stop = stop;
 }
 
@@ -438,9 +407,6 @@ MOTIF_HIT_T *allocate_motif_hit(
   size_t stop, 
   double pvalue
 ) {
-
-  assert(motif_id != NULL);
-
   MOTIF_HIT_T *motif_hit = mm_malloc(sizeof(MOTIF_HIT_T));
 
   motif_hit->motif_id = strdup(motif_id);
@@ -534,6 +500,51 @@ double get_motif_hit_pvalue(MOTIF_HIT_T* motif_hit) {
   return motif_hit->pvalue;
 }
 
+/***********************************************************************
+ * add_mcast_match_motif_hit
+ *
+ * This function adds a motif_hit to an mcast_match.
+ * Freeing the mcast_match will free the motif_hits that have been added.
+ ***********************************************************************/
+void add_mcast_match_motif_hit(
+    MCAST_MATCH_T* mcast_match,
+    MOTIF_HIT_T *motif_hit
+) {
+  store_object(motif_hit, NULL, 0.0, mcast_match->motif_hits);
+}
+
+/***********************************************************************
+ * print_mcast_match
+ *
+ * This function prints the data from mcast_match object
+ *
+ ***********************************************************************/
+void print_mcast_match(FILE *output, void *m) {
+  MCAST_MATCH_T *mcast_match = m;
+  fprintf(
+    output,
+    "%s\t%5.1g\t%3.1g\t%3.1g\t%zd\t%zd\n",
+    mcast_match->seq_name,
+    mcast_match->score,
+    mcast_match->pvalue,
+    mcast_match->evalue,
+    mcast_match->start,
+    mcast_match->stop
+  );
+  MOTIF_HIT_T *motif_hit = retrieve_next_object(mcast_match->motif_hits);
+  while(motif_hit != NULL) {
+    fprintf(
+      output,
+      "\t%s\t%3.1g\t%c\t%zd\t%zd\n",
+      motif_hit->motif_id,
+      motif_hit->pvalue,
+      motif_hit->strand,
+      motif_hit->start,
+      motif_hit->stop
+    );
+    motif_hit = retrieve_next_object(mcast_match->motif_hits);
+  }
+}
 /**********************************************************************
   print_mcast_match_as_cisml
 
@@ -559,7 +570,7 @@ void print_mcast_match_as_cisml(
 
   fprintf(out, "<multi-pattern-scan");
   fprintf(out, " score=\"%g\"", match_score);
-  fprintf(out, " pvalue=\"%.3g\"", match_pvalue);
+  fprintf(out, " pvalue=\"%.5g\"", match_pvalue);
   fprintf(out, ">\n");
   MOTIF_HIT_T *motif_hit = retrieve_next_object(mcast_match->motif_hits);
   while(motif_hit != NULL) {
@@ -589,7 +600,7 @@ void print_mcast_match_as_cisml(
     );
     fprintf(
       out,
-      "<matched-element start=\"%zd\" stop=\"%zd\" pvalue=\"%.3g\">\n",
+      "<matched-element start=\"%zd\" stop=\"%zd\" pvalue=\"%.5g\">\n",
       hit_start,
       hit_stop,
       hit_pvalue
@@ -604,7 +615,7 @@ void print_mcast_match_as_cisml(
     out, 
     "<mem:match cluster-id=\"cluster-%d\" "
     "seq-name=\"%s\" start=\"%zd\" stop=\"%zd\" "
-    "evalue=\"%.3g\" qvalue=\"%.3g\""
+    "evalue=\"%.5g\" qvalue=\"%.5g\""
     ">",
     cluster_id,
     seq_name,
@@ -670,37 +681,21 @@ void print_mcast_matches_as_cisml(
     "<sequence-pvalue-cutoff>%g</sequence-pvalue-cutoff>\n",
     options->p_thresh
   );
-  /*
-   char *filter = get_cisml_sequence_filter(cisml);
-  if (filter != NULL) {
-    fprintf(
-      out,
-      "<sequence-filtering on-off=\"on\" type=\"%s\" />\n",
-      filter
-    );
-  }
-  else {
-    fprintf(
-      out,
-      "<sequence-filtering on-off=\"off\"/>\n"
-    );
-  }
-  */
-
-
   fprintf(out, "</parameters>\n" );
+
   int i = 0;
   for (i = 0; i < num_matches; ++i) {
-    double evalue = get_mcast_match_evalue(mcast_matches[i]);
-    double pvalue = get_mcast_match_pvalue(mcast_matches[i]);
-    double qvalue = get_mcast_match_qvalue(mcast_matches[i]);
+    MCAST_MATCH_T *match = mcast_matches[i];
+    double evalue = get_mcast_match_evalue(match);
+    double pvalue = get_mcast_match_pvalue(match);
+    double qvalue = get_mcast_match_qvalue(match);
     if (!stats_available
        || (
          evalue <= options->e_thresh 
          && pvalue <= options->p_thresh 
          && qvalue <= options->q_thresh)
      ) {
-      print_mcast_match_as_cisml(out, mcast_matches[i]);
+      print_mcast_match_as_cisml(out, match);
     }
   }
 
@@ -737,6 +732,7 @@ void print_mcast_matches_as_text(
     "q-value\t"
     "matched sequence\n"
   );
+
   int i = 0;
   for (i = 0; i < num_matches; ++i) {
     MCAST_MATCH_T *match = mcast_matches[i];
@@ -749,7 +745,6 @@ void print_mcast_matches_as_text(
          && pvalue <= options->p_thresh 
          && qvalue <= options->q_thresh)
      ) {
-      // print_mcast_match_as_cisml(out, mcast_matches[i]);
       int id = get_mcast_match_cluster_id(match);
       char *seq_name = get_mcast_match_seq_name(match);
       char *seq = get_mcast_match_sequence(match);
@@ -758,7 +753,7 @@ void print_mcast_matches_as_text(
       size_t stop = get_mcast_match_stop(match);
       fprintf(
         stdout,
-        "cluster-%d\t%s\t%zd\t%zd\t%g\t%.3g\t%.3g\t%.3g\t%s\n",
+        "cluster-%d\t%s\t%zd\t%zd\t%g\t%.5g\t%.5g\t%.5g\t%s\n",
         id,
         seq_name,
         start,
@@ -771,6 +766,5 @@ void print_mcast_matches_as_text(
       );
     }
   }
-
 }
 

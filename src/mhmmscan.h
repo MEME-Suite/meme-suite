@@ -50,7 +50,7 @@ typedef struct mhmmscan_options {
   BOOLEAN_T print_params;        // Print program parameters? 
   BOOLEAN_T print_time;          // Print timing info? 
   BOOLEAN_T sort_output;         // Sort output scores? 
-  BOOLEAN_T text_output;         // Produce text output?
+  BOOLEAN_T text_only;           // Produce text output?
   BOOLEAN_T use_pvalues;         // Use p-value scoring?
   BOOLEAN_T use_synth;           // Use synthetic scores for distribution.
   BOOLEAN_T zero_spacer_emit_lo; // Set spacer emission log-odds = 0?

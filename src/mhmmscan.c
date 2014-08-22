@@ -77,7 +77,7 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   options->print_params = TRUE;
   options->print_time = TRUE;
   options->sort_output = TRUE;
-  options->text_output = FALSE;
+  options->text_only = FALSE;
   options->use_pvalues = FALSE;
   options->zero_spacer_emit_lo = FALSE;
 
@@ -974,7 +974,7 @@ void mhmmscan(
   /***********************************************
    * Start the mhmm2html process, if requested.
    ***********************************************/
-  if (options->text_output) {
+  if (options->text_only) {
     out_stream = stdout;
   } else {
     out_stream = open_command_pipe(
@@ -1244,7 +1244,7 @@ void process_command_line(
       } else if (strcmp(option_name, "synth") == 0) {
         options->use_synth = TRUE;
       } else if (strcmp(option_name, "text") == 0) {
-        options->text_output = TRUE;
+        options->text_only = TRUE;
       } else if (strcmp(option_name, "verbosity") == 0) {
         verbosity = (VERBOSE_T)atoi(option_value);
       } else if (strcmp(option_name, "width") == 0) {

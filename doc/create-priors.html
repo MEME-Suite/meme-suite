@@ -17,7 +17,7 @@
     <h2>create-priors</h2>
     <div class="usage">
       <h3>Usage:</h3>
-      <code>create-priors &lt;wiggle file&gt;</code>
+      <code>create-priors [options] --seq-size &lt;int&gt; &lt;wiggle file&gt;</code>
     </div>
     <h3>Description</h3>
     <div class="indent">
@@ -41,9 +41,18 @@
 
     <h3>Input</h3>
     <div class="indent">
+      <h4><code>--seq-size &lt;int&gt;</code></h4>
+      <p>Estimated length of the full sequence represented by the
+      wiggle input file. The wiggle file may not contain scores for
+      every position in the underlying sequence. The sequence size is
+      used to esimate the amount of missing data.
       <h4>Wiggle File</h4>
-      <p>A file in <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle</a> or 
+      <p>A file in <a
+      href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
+      <!-- 
+      or 
       <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>.</p>
+      -->
     </div>
 
     <h3>Output</h3>
@@ -53,13 +62,14 @@
       overwritten. The directory will contain:</p>
       <ul>
         <li>A <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle</a>
-        file named <code>create-priors.wig</code>. This file will contain the
+        file named <code>priors.wig</code>. This file will contain the
         position specific priors computed from the input tag counts.</li>
         
-        <li>A text file named <code>priordist.txt</code>. This file will
+        <li>A text file named <code>priors.dist</code>. This file will
         contain a probability distribution for the priors 
-        (<a href="examples/compute_prior_dist_example_output_files/prior.dist.txt">sample file</a>).
-        The first two lines are the minimum and maximum priors. Each
+        (<a
+        href="examples/compute_prior_dist_example_output_files/create-priors.dist.txt">sample file</a>).
+        The first three lines are the minimum, maximum, and median priors. Each
         succeeding line contains the probability that a prior is in the
         corresponding bin. The value of the prior is calculated from the bin
         number using the formula
@@ -104,6 +114,7 @@
             must be greater than 0.</td>
             <td>The default value is 10000.</td>
           </tr>
+          <!--
           <tr>
             <td class="popt">--bigwig</td><td>&nbsp;</td>
             <td>Directs <code>create-priors</code> to output the priors in
@@ -112,17 +123,7 @@
             This format is more efficent when the size of the input file is large.</td>
             <td></td>
           </tr>
-          <tr>
-            <td class="popt">--est-seq-size</td><td><span class="pdat">n</span></td>
-            <td>Estimated length of the full sequence represented by the
-            wiggle input file. The wiggle file may not contain scores for
-            every position in the underlying sequence. The sequence size is
-            used to esimate the amount of missing data. A rough guess is all
-            that is required.</td>
-            <td>The default behavior is to estimate the sequence size by
-            summing the maximum coordinate of each sequence in the input
-            wiggle file.</td>
-          </tr>
+          -->
           <tr>
             <td class="popt">--numbins</td><td><span class="pdat">n</span></td>
             <td>Number of bins to use in prior distribution file.</td>
