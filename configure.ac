@@ -76,6 +76,26 @@ AC_CHECK_FUNCS([floor getcwd gethostbyname isascii memset pow rint socket sqrt s
 AC_CHECK_FUNCS([strlcpy], [have_strlcpy=yes], [have_strlcpy=no])
 AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
 
+# Check for compiler-specific settings
+LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
+if test "${GCC}" = "yes"; then
+  ac_cc_opt="-O3"
+  ac_cc_debug_opt="-O0"
+  ac_cc_warn="-Wall -Wno-unused"
+  ac_cc_debug="-ggdb"
+  # Check for OS X llvm (clang) compiler
+  if `gcc --version |grep llvm >/dev/null`; then
+    ac_cc_debug="-g"
+  fi
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+else
+  ac_cc_opt="-O"
+  ac_cc_debug_opt=""
+  ac_cc_warn=""
+  ac_cc_debug="-g"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+fi
+
 # Set up default libxml2 settings
 # check for installed copy of libxml2
 build_libxml2="yes"
@@ -172,7 +192,11 @@ esac
 # Check for configuration switches
 ####################################
 
+# Enable optimization by default
+OPT_FLAGS="$ac_cc_opt"
+
 # debugging
+# if specified then change optimisation to a level approprate to debugging (may be overriden by --enable-opt)
 AC_ARG_ENABLE(
     debug,
     [  --enable-debug           Produce an executable with debugging symbols. Default is disabled.],
@@ -183,11 +207,15 @@ AC_ARG_ENABLE(
     [DEBUG_FLAGS=""])
 
 # optimization
+# if specified we want to override the debugging optimisation flags
+# if set to "no" then we don't specifify and let the compiler do its default
 AC_ARG_ENABLE(
     opt,
-    [  --enable-opt             Produce an executable with optimization. Default compiler dependent.],
+    [  --enable-opt             Produce an executable with optimization. Default enabled. Must specify no to disable.],
     [if test "$enableval" = "yes"; then
        OPT_FLAGS="$ac_cc_opt";
+     elif test "$enableval" = "no"; then
+       OPT_FLAGS="";
      fi],
     [])
 
@@ -226,26 +254,6 @@ AC_ARG_ENABLE(
     serial=$enableval, serial=no)
 if test "$serial" = "yes"; then
     parallel="no";
-fi
-
-# Check for compiler-specific settings
-LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
-if test "${GCC}" = "yes"; then
-  ac_cc_opt="-O3"
-  ac_cc_debug_opt="-O0"
-  ac_cc_warn="-Wall -Wno-unused"
-  ac_cc_debug="-ggdb"
-  # Check for OS X llvm (clang) compiler
-  if `gcc --version |grep llvm >/dev/null`; then
-    ac_cc_debug="-g"
-  fi
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
-else
-  ac_cc_opt="-O"
-  ac_cc_debug_opt=""
-  ac_cc_warn=""
-  ac_cc_debug="-g"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
 fi
 
 # For potentially parallel programs, the correct version (serial or parallel)
@@ -295,11 +303,11 @@ AC_ARG_ENABLE(
         OPAL_URL="http://nbcr-222.ucsd.edu/opal2/services"
         AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://nbcr-222.ucsd.edu/opal2/services)
       else
-        OPAL_URL=$enableval
+        OPAL_URL="$enableval"
       fi
-    ],OPAL_URL=no)
-AM_CONDITIONAL(WEBSITE, test ["$OPAL_URL" != no])
-AM_CONDITIONAL(WEBEITHER, test ["" != "$OPAL_DEPLOY" || "$OPAL_URL" != no])
+    ],OPAL_URL="no")
+AM_CONDITIONAL(WEBSITE, test ["x$OPAL_URL" != "xno"])
+AM_CONDITIONAL(WEBEITHER, test ["x$OPAL_DEPLOY" != "x" -o "x$OPAL_URL" != "xno"])
 
 # enable building of included libxml2
 AC_ARG_ENABLE(
@@ -541,17 +549,17 @@ AC_CONFIG_FILES([Makefile \
     tests/web/Makefile])
 AC_OUTPUT
 
-# Raise warning if convert utility can't be found.
-if test -z "$CONVERT" -o ! -e "$CONVERT"
+# Raise warning if a EPS to PNG conversion utility can't be found.
+if test "(" -z "$GHOSTSCRIPT" -o ! -e "$GHOSTSCRIPT" ")" -a "(" -z "$CONVERT" -o ! -e "$CONVERT" ")"
 then
   AC_MSG_WARN( \
-    [The 'convert' utility can''t be found.] \
+    [Neither Ghostscript or convert utilities were found. Png images won''t be generated from encapsulated postscript.] \
   )
 fi
 
 # Check for required Perl Modules
 MISSING_PERL_MODULES="`$PERL $srcdir/scripts/dependencies.pl`"
-if test "`echo "$MISSING_PERL_MODULES" | wc -l`" -ne 2
+if test "`echo "$MISSING_PERL_MODULES" | wc -l`" -ne 4
 then
   AC_MSG_WARN( \
     [$MISSING_PERL_MODULES] \
