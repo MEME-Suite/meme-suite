@@ -8,6 +8,7 @@
  * functions used to store and manipulate the distribution of priors.
  ********************************************************************/
 
+#include <errno.h>
 #include "array.h"
 #include "utils.h"
 
@@ -22,21 +23,79 @@ typedef struct psp_dist {
 } PRIOR_DIST_T;
 
 /***********************************************************************
+ * Read an array of unknown length from a file.
+ * Caller is resposbile for freeing array.
+ ***********************************************************************/
+ARRAY_T *read_priors_from_file(
+  const char* filename, 
+  double *min,
+  double *max,
+  double *median
+) {
+
+  FILE *array_file = fopen(filename, "r");
+  if (array_file == NULL) {
+    die(
+      "Unable to open file: %s.\nError message: %s.\n", 
+      filename, 
+      strerror(errno)
+    );
+  }
+
+  // Prior dist files being with min, max, and median
+  int num_read = 0;
+  num_read = fscanf(array_file, "#min %lf\n", min);
+  if (num_read != 1) {
+    die("Minimum prior not found in file %s\n", filename);
+  }
+  num_read = fscanf(array_file, "#max %lf\n", max);
+  if (num_read != 1) {
+    die("Maximum prior not found in file %s\n", filename);
+  }
+  num_read = fscanf(array_file, "#median %lf\n", median);
+  if (num_read != 1) {
+    die("Median prior not found in file %s\n", filename);
+  }
+
+  // The remaining values are the frequencies for each bin.
+  ATYPE value;
+  int array_size = 100;
+  ARRAY_T *array = allocate_array(array_size);
+  int i_item = 0;
+  while ((num_read = fscanf(array_file, ASCAN, &value)) == 1) {
+    set_array_item(i_item, value, array);
+    ++i_item;
+    if (i_item >= array_size) {
+      resize_array(array, 2 * array_size);
+      array_size = 2 *array_size;
+    }
+  }
+
+  if (num_read == 0) {
+    die("Error reading array at position %d.\n", i_item);
+  }
+  fclose(array_file);
+
+  resize_array(array, i_item);
+
+  return array;
+}
+
+/***********************************************************************
  * Create a new PRIOR_DIST_T object by reading the distribution 
  * from a file.
  ***********************************************************************/
 PRIOR_DIST_T *new_prior_dist(const char *filename) {
     
   PRIOR_DIST_T *prior_dist = mm_malloc(sizeof(PRIOR_DIST_T));
-  prior_dist->dist = read_array_from_file(filename);
+  prior_dist->dist = read_priors_from_file(
+    filename,
+    &(prior_dist->min),
+    &(prior_dist->max),
+    &(prior_dist->median)
+  );
   // The first two items in the array contain
   // the minimum and maximium priors.
-  prior_dist->min = get_array_item(0, prior_dist->dist);
-  remove_array_item(0, prior_dist->dist);
-  prior_dist->max = get_array_item(0, prior_dist->dist);
-  remove_array_item(0, prior_dist->dist);
-  prior_dist->median = get_array_item(0, prior_dist->dist);
-  remove_array_item(0, prior_dist->dist);
   prior_dist->range = get_array_length(prior_dist->dist);
   prior_dist->offset = prior_dist->min;
   prior_dist->scale = (prior_dist->range - 1) / (prior_dist->max - prior_dist->min);

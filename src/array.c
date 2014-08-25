@@ -46,6 +46,47 @@ ARRAY_T* resize_array
   return(new_array);
 }
 
+/***********************************************************************
+ * extract_subarray
+ * Extract a sub-array.
+ * Uses half-open, 0 based coordinates [0,num_items)
+ ***********************************************************************/
+ARRAY_T* extract_subarray(ARRAY_T* array, const int start, const int end) {
+  if (start >= array->num_items) {
+    die(
+      "Error in extract_array. The staring position (%d)\n"
+      "must be less than the current length of the array (%d).\n",
+      start,
+      array->num_items
+    );
+  }
+  if (end > array->num_items) {
+    die(
+      "Error in extract_array. The end position (%d)\n"
+      "must be less than or equal to the current length of the array (%d).\n",
+      end,
+      array->num_items
+    );
+  }
+  if (end <= start) {
+    die(
+      "Error in extract_array. The end position (%d)\n"
+      "must be greater than the start position (%d).\n",
+      end,
+      array->num_items
+    );
+  }
+
+  ARRAY_T* new_array = allocate_array(end - start);
+  int i;
+  int j;
+  for (i = start; i < end; ++i) {
+    set_array_item(j, get_array_item(i, array), new_array);
+    ++j;
+  }
+
+  return(new_array);
+}
 
 
 /**************************************************************************
