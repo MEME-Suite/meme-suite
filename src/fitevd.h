@@ -295,6 +295,10 @@ extern SCORE_SET *set_up_score_set(
   MHMM_T* the_hmm               // The HMM itself.
 );
 
+#ifdef DEBUG_SCORE
+//FIXME CEG
+void print_score_set(SCORE_SET score_set, EVD evd);
+#endif
 
 #define FITEVD_H
 #endif
