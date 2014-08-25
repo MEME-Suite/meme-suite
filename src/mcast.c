@@ -60,7 +60,6 @@ typedef struct mcast_options {
   char *motif_filename; // Name of file containg motifs.
   char *output_dirname; // Name of the output directory
   char *seq_filename; // Name of file containg sequences.
-  char *pseudo_weight;
   char *eg_cost;
   char *psp_filename; // Path to file containing position specific priors (PSP)
   char *prior_distribution_filename; // Path to file containing prior distribution
@@ -102,7 +101,6 @@ static void process_command_line(
   options->prior_distribution_filename = NULL;
   options->max_gap = 50;
   options->max_stored_scores = 100000;
-  options->pseudo_weight = "4.0";
   options->alpha = 1.0;
   options->e_thresh = 10.0;
   options->p_thresh = 1.0;
@@ -140,9 +138,9 @@ static void process_command_line(
   const char *usage = 
     "USAGE: mcast [options] <query> <database>\n"
      "\n"
+     "  [ --alpha <value> ]           The fraction of all TF binding sites that are binding sites\n"
+     "                                for the TF of interest. Used in the calcultion of PSP. (default 1.0)\n"
      "  [--bgfile <file>]             File containing n-order Markov background model\n"
-     "  [--bgweight <b>]              Add b * background frequency to each count in query\n" 
-     "                                (default: 4.0 )\n"
      "  [--max-gap <value>]           Maximum allowed distance between adjacent hits\n"
      "                                (default = 50)\n"
      "  [--max-stored-scores <value>] Maximum number of matches that will be stored in memory\n"
@@ -162,8 +160,6 @@ static void process_command_line(
      "  [ --parse-genomic-coord ]     Parse genomic coord. found in sequence headers\n"
      "  [ --psp <value> ]             File containing position specific priors (default none)\n"
      "  [ --prior-dist <value> ]      File containing distribution of position specific priors (default none)\n"
-     "  [ --alpha <value> ]           The fraction of all TF binding sites that are binding sites\n"
-     "                                for the TF of interest. Used in the calcultion of PSP. (default 1.0)\n"
      "  [--synth]                     Use synthetic scores for distribution\n"
      "  [--text]                      Plain text output only\n"
      "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
@@ -190,8 +186,6 @@ static void process_command_line(
     // Assign the parsed value to the appropriate variable
     if (strcmp(option_name, "bgfile") == 0) {
       options->bg_filename = option_value;
-    } else if (strcmp(option_name, "bgweight") == 0) {
-      options->pseudo_weight = option_value;
     } else if (strcmp(option_name, "max-gap") == 0) {
       options->max_gap = atoi(option_value);
       if (options->max_gap < 0) {
