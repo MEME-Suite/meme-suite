@@ -23,7 +23,7 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>The name FIMO stands for "Find Individual Motif Occurences."  The
+      <p>The name FIMO stands for "Find Individual Motif Occurrences."  The
       program searches a database of DNA or protein sequences for
       occurrences of known motifs, treating each motif independently.</p>
       
@@ -33,7 +33,7 @@
       than <code>1e-4</code>. The threshold can be set using the
       <span class="popt">--thresh</span> option.</p>
       
-      <p>The <i>p</i>-values for each motif occurence are converted to
+      <p>The <i>p</i>-values for each motif occurrence are converted to
       <i>q</i>-values following the method of Benjamini and Hochberg
       ("<i>q</i>-value" is defined as the minimal false discovery rate at
       which a given motif occurrence is deemed significant). The
@@ -41,7 +41,7 @@
       <i>q</i>-values rather than <i>p</i>-values for the threshold.</p>
 
       <p>If a motif has the <code>strand</code> feature set  to
-      <code>+/-</code> (rather than <code>+</code>), then fimo will search
+      <code>+/-</code> (rather than <code>+</code>), then FIMO will search
       both strands for occurrences.</p>
 
       <p>The parameter <span class="popt">--max-stored-scores</span> sets the
@@ -55,10 +55,30 @@
       <p>FIMO can make use of position specific priors (PSP) to improve its
       identification of true motif occurrences. To take advantage of PSP in
       FIMO you use must provide two command line options. The
-      <span class="popt">--psp</span> option is  used to set the name of a
-      <a href="meme.html#MEME-PSP">MEME PSP file</a>, and the
+      <span class="popt">--psp</span> option is used to set the name of a
+      file containing the PSP,
+      and the
       <span class="popt">--prior-dist</span> option is used to set the name of
-      a file containing the binned distribution of priors.</p>
+      a file containing the binned distribution of the PSP.</p>
+      The PSP can be provided in
+      <a href="psp-format.html">MEME PSP file format</a>,
+      or in 
+      <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>.
+      The <a href="psp-format.html">MEME PSP file format</a> requires that a
+      PSP be included for every position in the sequence to be scanned.
+      This format is usually only practical for relatively small sequence
+      databases.
+      The
+      <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
+      accomodates sequence segments with missing PSP.
+      When no PSP is available, FIMO will use the median PSP from the PSP
+      distribution file.
+      The
+      <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
+      will work with large sequence databases, including full genomes.
+      <p/>
+      The PSP and PSP distribution files can be generated from raw scores using the 
+      <a href="create-priors.html"><code>create-priors</code></a> utility.
 
     </div>
 
@@ -129,22 +149,22 @@
         strand, '<code>-</code>' the reverse strand, and '<code>.</code>'
         indicates strand is not applicable (as for amino acid sequences).</li>
 
-        <li>The start position of the motif occurence (closed, 1-based
+        <li>The start position of the motif occurrence (closed, 1-based
         coordinates, unless genomic coordinates are provided)</li>
 
-        <li>The end position of the motif occurence (closed, 1-based
+        <li>The end position of the motif occurrence (closed, 1-based
         coordinates, unless genomic coordinates are provided).</li>
 
-        <li>The score for the motif occurence. The score is computed by by
+        <li>The score for the motif occurrence. The score is computed by by
         summing the appropriate entries from each column of the
         position-dependent scoring matrix that represents the motif.</li>
 
-        <li>The <i>p</i>-value of the motif occurence. The <i>p</i>-value is
+        <li>The <i>p</i>-value of the motif occurrence. The <i>p</i>-value is
         the probability of a random sequence of the same length as the motif
         matching that position of the sequence with a score at least as
         good.</li>
 
-        <li>The <i>q</i>-value of the motif occurence. The <i>q</i>-value is
+        <li>The <i>q</i>-value of the motif occurrence. The <i>q</i>-value is
         the estimated false discovery rate if the occurrence is accepted as
         significant. See Storey JD, Tibshirani R. Statistical significance for
         genome-wide studies. <i>Proc. Natl Acad. Sci. USA (2003) 100:9440&ndash;9445</i></li>
@@ -258,14 +278,19 @@
           <tr>
             <td class="popt">--psp</td><td><span class="popt">file</span></td>
             <td>File containing position specific priors (PSP) in
-            <a href="meme.html#MEME-PSP">MEME PSP format</a>.</td>
+            <a href="meme.html#MEME-PSP">MEME PSP format</a>
+            or 
+            <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>.
+            This file can be generated 
+            using the <a href="create-priors.html">create-priors</a> utility.</td>
+            </td>
             <td></td>
           </tr>
           <tr>
             <td class="popt">--prior-dist</td><td><span class="popt">file</span></td>
-            <td>File containing binned distribution of priors. This file can
-            be generated from a <a href="meme.html#MEME-PSP">MEME PSP format file</a>.
-            using the <a href="compute-prior-dist.html">compute-prior-dist</a> utility.</td>
+            <td>File containing binned distribution of priors.
+            This file can be generated 
+            using the <a href="create-priors.html">create-priors</a> utility.</td>
             <td></td>
           </tr>
           <tr>
