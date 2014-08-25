@@ -135,6 +135,7 @@ int main(
   }
 
   // initialize counts of letters and codons used
+  codons = NULL;
   if (xlate != NULL) {
     // work out how many frames
     count = xlate_src_nsyms(xlate) * (alph_has_complement(src_alph) ? 2 : 1);

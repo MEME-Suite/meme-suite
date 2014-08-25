@@ -634,7 +634,7 @@ ramen_result_t* ramen_do_linreg_test(ramen_motifs_t *motifs, ARRAY_T *seq_fscore
   }
 
   // TODO: Tidy and/or remove this for production
-  if(args.linreg_dump_dir > 0) {
+  if(args.linreg_dump_dir != NULL) {
     FILE *fh;
     char* filename;
     filename = malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
@@ -753,8 +753,8 @@ void ramen_print_results(ramen_motifs_t *motifs, ramen_result_t **rsr) {
   printf("Sampling Repetitions for p-values: %d\n", args.repeats);
   printf("Pseudocount: %g\n", args.pseudocount);
 
-  if (args.linreg_dump_dir > 0) {
-    printf("R-Format Regression Dump Directory: %s\n", args.linreg_dump_dir > 0 ? args.linreg_dump_dir : "Disabled.");
+  if (args.linreg_dump_dir != NULL) {
+    printf("R-Format Regression Dump Directory: %s\n", args.linreg_dump_dir != NULL ? args.linreg_dump_dir : "Disabled.");
   }
 
   printf("\nMotif File: %s\n", args.motif_filenames[0]);
@@ -834,7 +834,7 @@ void ramen_set_defaults() {
   default_args.log_pwmscores = FALSE;
   default_args.log_fscores = TRUE;
   default_args.linreg_normalise = TRUE;
-  default_args.linreg_dump_dir = 0;
+  default_args.linreg_dump_dir = NULL;
   default_args.linreg_switchxy = FALSE;
   //Now copy the defaults into the real args
   memcpy(&args, &default_args, sizeof(ramen_arg_t));

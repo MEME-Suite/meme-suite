@@ -48,7 +48,8 @@
 #include <stdarg.h>
 #include <string.h>
 #include <time.h>
-#include <fenv.h>
+// for floating point exceptions
+//#include <fenv.h>
 
 #define DEFINE_GLOBALS
 #include "mast.h"
@@ -1606,7 +1607,7 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
 /**********************************************************************/
 int main (int argc, char *argv[])
 {
-  feenableexcept(FE_DIVBYZERO | FE_INVALID);// FE_INEXACT | FE_UNDERFLOW | FE_OVERFLOW
+  //feenableexcept(FE_DIVBYZERO | FE_INVALID);// FE_INEXACT | FE_UNDERFLOW | FE_OVERFLOW
  // declarations 
  // {{{
  // defaults 
@@ -1797,6 +1798,8 @@ int main (int argc, char *argv[])
     struct stat stbuf;
     stat(mo_source, &stbuf);
     mo_last_mod = stbuf.st_mtime;
+  } else {
+    mo_last_mod = time(NULL);
   }
 #else
   mo_last_mod = time(NULL);

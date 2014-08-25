@@ -453,7 +453,7 @@ static void decode_name(ALPH_READER_T *reader, const int64_t line_num, char symb
         keep_letter = false;
       }
       if (keep_letter) {
-        if (name_length < 30) {
+        if (name_length < 40) {
           unicode_to_string(codepoint, (*name)+dest_offset, &code_unit_length);
           dest_offset += code_unit_length;
           name_length++;

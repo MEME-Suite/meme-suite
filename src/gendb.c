@@ -4176,6 +4176,9 @@ static SEQ_T** gen_symbols(FILE *out, mt_state* prng,
     id = str_create(30);
     // create string buffer to hold description
     desc = str_create(30);
+    // we will set these later - this stops the compiler complaining
+    buffer_len = 0;
+    buffer = NULL;
   }
   // now generate sequences
   history = mm_malloc(sizeof(int) * (order + 1));
@@ -4342,7 +4345,7 @@ SEQ_T** gendb(
     asize = alph_size_core(alph);
   }
   // convert into a cumulative background for each possible prefix
-  for (i = 0; i < get_array_length(cbg); i++) {
+  for (i = 0, sum = 0; i < get_array_length(cbg); i++) {
     if (i % asize == 0) {
       // scale probabilities for this prefix up to 1.0
       normalize_subarray(i, asize, 0.0, cbg);

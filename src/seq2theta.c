@@ -175,7 +175,7 @@ THETA init_map(
   // convert to logodds matrix if requested 
   if (lo) {
     double *pfreq;
-    double ufreq, avg, x_avg;
+    double ufreq = 0, avg, x_avg;
     if (alph_is_builtin_dna(alph)) {
       pfreq = pam_dna_freq;
     } else if (alph_is_builtin_protein(alph)) {

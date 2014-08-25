@@ -126,7 +126,7 @@ void rsc_set_defaults() {
   default_args.log_pwmscores = FALSE;
   default_args.log_fscores = FALSE;
   default_args.linreg_normalise = FALSE;
-  default_args.linreg_dump_dir = 0;
+  default_args.linreg_dump_dir = NULL;
   default_args.linreg_switchxy = TRUE;
   default_args.clobber = TRUE;
   default_args.silent = FALSE;
@@ -1200,7 +1200,7 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
   }
 
   // TODO: Remove this for production
-  if(args.linreg_dump_dir > 0) {
+  if(args.linreg_dump_dir != NULL) {
     FILE *fh;
     char* filename;
     filename = malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));

@@ -1294,7 +1294,6 @@ static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEA
 #define MAX_LINE_LEN 1000
 void mtext_update(void *data, const char *chunk, size_t size, short end) {
   assert(data != NULL);
-  assert(size >= 0);
 
   MTEXT_T *parser;
   int offset, i;
