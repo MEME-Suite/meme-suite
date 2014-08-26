@@ -155,6 +155,9 @@ ALPH_T* alph_generic(const char *core_symbols) {
   for (s = core_symbols; *s; s++) {
     alph_reader_core(factory, *s, "", 0x000000, '\0');
   }
+  // we must have a wildcard even if we don't intend to use it,
+  // space is fairly safe because it can never appear in sequence
+  alph_reader_ambig(factory, ' ', "wildcard", -1, core_symbols);
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
