@@ -457,6 +457,7 @@ static void process_fasta2(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats, FILE *fast
       stats->fasta_proc += consumed;
       if (update_status) display_status_update(opts, stats);
     }
+    if (feof(fasta_fh) || ferror(fasta_fh)) break;
   }
   if (state.routine == routine_seq_name) {
     stats->total_seqs++;
