@@ -940,16 +940,18 @@ void compute_motif_score_matrix(
  *  Caller is responsible for freeing the PSSM.
  *************************************************************************/
 PSSM_T* build_motif_pssm(
-  MOTIF_T* motif,             // motif frequencies p_ia (IN)
-  ARRAY_T* bg_freqs,      // background frequencies b_a for pssm (IN)
+  MOTIF_T* motif, // motif frequencies p_ia (IN)
+  ARRAY_T* bg_freqs, // background frequencies b_a for pssm (IN)
   ARRAY_T* pv_bg_freqs, // background frequencies b_a for p-values (IN)
-  PRIOR_DIST_T* prior_dist,  // Distribution of priors. May be NULL (IN)
-  double alpha,         // Scale factor for non-specific priors. 
-                        // Unused if prior_dist is NULL.
-  int range,                    // range of scaled scores is [0..w*range]
-  int num_gc_bins,          // create pv tables for this number of GC bins
-                                          // instead of using the pv_bg_freqs
-  BOOLEAN_T no_log        // make likelihood ratio pssm
+  PRIOR_DIST_T* prior_dist, // Distribution of priors. May be NULL (IN)
+  // Scale factor for non-specific priors. 
+  // Unused if prior_dist is NULL.
+  double alpha, 
+  int range, // range of scaled scores is [0..w*range]
+  // create pv tables for this number of GC bins
+  // instead of using the pv_bg_freqs
+  int num_gc_bins, 
+  BOOLEAN_T no_log // make likelihood ratio pssm
 )
 {
   assert(motif != NULL);
