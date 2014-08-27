@@ -11,7 +11,7 @@
 #include "gblast.h"
 
 Boolean	RmHomologs(long cutoff, char method, long minimum, Boolean query, 
-	ss_type P);
+	ss_type P, Boolean out_stdout);
 
         /********* N   A   C   T   G *******/
 #define DNA_MTRX "-4  -4  -4  -4  -4 \
@@ -27,6 +27,7 @@ Boolean	RmHomologs(long cutoff, char method, long minimum, Boolean query,
      [-e]    - use an exhaustive method (default for DNA)\n\
      [-q]    - keep first sequence in the set\n\
      [-x]    - use xnu to mask protein tandem repeats\n\
+     [-o]    - output to standard output not file\n\
 \n\
   Purge creates an output file from the input file such that\n\
   no two sequences have local alignment score greater than <score>.\n\

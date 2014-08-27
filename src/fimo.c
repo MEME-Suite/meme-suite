@@ -690,13 +690,13 @@ static long fimo_score_sequence(
 
     if (scoreable_site == TRUE) {
       if (rev_pssm != NULL && options->max_strand == TRUE) {
-        // Report the larger of the two scores for this site.
-        if (fwd_match.score < rev_match.score) {
-          fimo_record_score(options, pattern, scanned_seq, reservoir, &rev_match);
+        // Report the larger of the two scores for this site or choose 
+        // randomly if tied..
+        FIMO_MATCH_T *match_p = &fwd_match;
+        if (rev_match.score > fwd_match.score || (rev_match.score == fwd_match.score && my_drand()>0.5)) {
+          match_p = &rev_match; 
         }
-        else {
-          fimo_record_score(options, pattern, scanned_seq, reservoir, &fwd_match);
-        }
+        fimo_record_score(options, pattern, scanned_seq, reservoir, match_p);
       }
       else {
         // Certainly record the forward score

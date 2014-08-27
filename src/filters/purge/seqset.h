@@ -61,7 +61,7 @@ ss_type	ShuffleSeqSet(ss_type P); 		/* shuffle seqset */
 ss_type  ShuffleSeqSet2(ss_type P);
 double  LogL0SeqSet(ss_type P);
 /************************** sequence set defines ***************************/
-#define MAX_NUMBER_SEQS	15000
+#define MAX_NUMBER_SEQS	150000
 #define SeqSetA(P)		(P->A)
 #define nLetSeqSet(P)	(nAlpha(P->A))
 #define CountsSeqSet(r,P)	((P)->counts[(r)])

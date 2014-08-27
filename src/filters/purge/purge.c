@@ -2,7 +2,7 @@
 #include "purge.h"
 
 Boolean	RmHomologs(long cutoff, char method, long minimum, Boolean query, 
-	ss_type P)
+	ss_type P, Boolean out_stdout)
 /** Use block bit array for edges to save space **/
 {
 	long maxleng,i,k,entry,*lengs,*list;
@@ -108,13 +108,17 @@ Boolean	RmHomologs(long cutoff, char method, long minimum, Boolean query,
   }
 	if(ItemsInHeap(H) < N+1){		/* TLB; allow all seqs thru */
 	 if(ItemsInHeap(H) >= minimum){
-	  sprintf(str,"%s.%c%ld",NameSeqSet(P),method,cutoff);
-	  fptr = open_file(str,"","w");
+          if (out_stdout) {
+            fptr = stdout;
+          } else {
+	    sprintf(str,"%s.%c%ld",NameSeqSet(P),method,cutoff);
+	    fptr = open_file(str,"","w");
+          }
 	  for(entry=1,k=0; entry <= N; entry++){
 	    E=SeqSetE(entry,P); 
 	    if(memHeap(entry,H)) { PutSeqSetE(fptr,entry,P); k++; }
 	  }
-	  fclose(fptr);
+	  if (! out_stdout) fclose(fptr);
 #ifdef VERBOSE
 	  fprintf(stderr,"%ld sequences put into file: '%s'\n",k,str);
 #endif
