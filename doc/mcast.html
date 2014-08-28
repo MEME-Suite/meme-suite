@@ -24,7 +24,7 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>MCAST searches a sequence database for statistically significant
+      <p>MCAST searches a DNA sequence database for statistically significant
       clusters of non-overlapping occurrences of a given set of motifs.</p>
 
       <p>A motif "hit" is a sequence position that is sufficiently similar to
@@ -87,14 +87,16 @@
       missing from the MCAST output, even though they would have satisfied
       the user-specified <i>p</i>-value or <i>q</i>-value threshold.</p>
 
-      <p>MCAST can make use of position specific priors (PSP) to improve its
-      identification of true motif occurrences. To take advantage of PSP in
+      <p>MCAST can make use of position specific priors (PSPs) to improve its
+      identification of true motif occurrences. To take advantage of PSPs in
       MCAST you use must provide two command line options. The
       <span class="popt">--psp</span> option is used to set the name of a
       file containing the PSP,
       and the
       <span class="popt">--prior-dist</span> option is used to set the name of
       a file containing the binned distribution of the PSP.</p>
+
+      <p>
       The PSP can be provided in
       <a href="psp-format.html">MEME PSP file format</a>,
       or in 
@@ -106,12 +108,13 @@
       The
       <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
       accommodates sequence segments with missing PSP.
-      When no PSP is available, MCAST will use the median PSP from the PSP
+      When no PSP is available for a given position, MCAST will use the median PSP from the PSP
       distribution file.
       The
       <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
-      will work with large sequence databases, including full genomes.
-      <p/>
+      will work with large sequence databases, including full genomes.</p>
+
+      <p>
       The PSP and PSP distribution files can be generated from raw scores using the 
       <a href="create-priors.html"><code>create-priors</code></a> utility.
 

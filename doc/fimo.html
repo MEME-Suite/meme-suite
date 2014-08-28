@@ -28,7 +28,7 @@
       occurrences of known motifs, treating each motif independently.</p>
       
       <p>The program uses a dynamic programming algorithm to convert log-odds
-      scores (in bits) into p-values, assuming a zero-order background model.
+      scores into p-values, assuming a zero-order background model.
       By default the program reports all motif occurrences with a p-value less
       than <code>1e-4</code>. The threshold can be set using the
       <span class="popt">--thresh</span> option.</p>
@@ -52,16 +52,18 @@
       matches will also be discarded.</p>
 
       
-      <p>FIMO can make use of position specific priors (PSP) to improve its
-      identification of true motif occurrences. To take advantage of PSP in
+      <p>FIMO can make use of position specific priors (PSPs) to improve its
+      identification of true motif occurrences. To take advantage of PSPs in
       FIMO you use must provide two command line options. The
       <span class="popt">--psp</span> option is used to set the name of a
       file containing the PSP,
       and the
       <span class="popt">--prior-dist</span> option is used to set the name of
       a file containing the binned distribution of the PSP.</p>
+
+      <p>
       The PSP can be provided in
-      <a href="psp-format.html">MEME PSP file format</a>,
+      <a href="psp-format.html">MEME PSP file format</a>
       or in 
       <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>.
       The <a href="psp-format.html">MEME PSP file format</a> requires that a
@@ -70,15 +72,17 @@
       databases.
       The
       <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
-      accomodates sequence segments with missing PSP.
-      When no PSP is available, FIMO will use the median PSP from the PSP
+      accommodates sequence segments with missing PSP values.
+      When no PSP is available for a given position, FIMO will use the median PSP from the PSP
       distribution file.
       The
       <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
       will work with large sequence databases, including full genomes.
-      <p/>
+      </p>
+
+      <p>
       The PSP and PSP distribution files can be generated from raw scores using the 
-      <a href="create-priors.html"><code>create-priors</code></a> utility.
+      <a href="create-priors.html"><code>create-priors</code></a> utility.</p>
 
     </div>
 
@@ -93,14 +97,14 @@
       <p>A file containing a collection of sequences in
       <a href="fasta-format.html">FASTA format</a>.</p>
       
-      <p>If only one motif is supplied to FIMO then a dash ('<code>-</code>')
+      <p>If only one motif is supplied to FIMO then a hyphen ('<code>-</code>')
       can be used to indicate that the sequence data should be read from
       standard input.</p>
       
       <p>The FASTA header lines are used as the source of sequence names. The
       sequence name is the string following the initial '&gt;' up to the first
-      white space character. If the sequence name is of the form:
-      <code>text:number-number</code>, the text portion will be used as the
+      white space character. If the sequence name is of the form
+      <code>text:number-number</code>, then the text portion will be used as the
       sequence name. The numbers will be used as genomic coordinates, and the
       first number will be used as the coordinate of the first position of
       the sequence. In all other cases the coordinate of the first postion of
@@ -258,7 +262,7 @@
           </script>
           <tr>
             <td class="popt">--parse-genomic-coord</td><td>&nbsp;</td>
-            <td>When this options is specified each sequence header will be
+            <td>When this option is specified each sequence header will be
             checked for UCSC style genomic coordinates. These are of the form:
             <div style="margin: 5px 0">
               &gt;<span class="pdat">sequence name</span>:<span class="pdat"
