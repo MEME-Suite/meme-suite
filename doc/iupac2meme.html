@@ -35,8 +35,10 @@
         <p>An IUPAC motif represents frequencies by using either an exact letter
         meaning that letter occurs in all sites, or ambiguous letters, representing
         an equal frequency of all the letters representing by that letter. This
-        program additionally supports regular expression bracket expressions where
-        multiple letters can be grouped in one with the use of square brackets.</p>
+        program additionally supports regular expression bracket expressions (character classes)
+        where multiple letters can be grouped in one with the use of square brackets.
+        Negated character classes are also supported and are by indicated using
+        a caret ('^') immediately following the opening bracket.</p>
 
         <p>A background frequency file modifies the assumption of equal
         probability of all alternative letters.</p>
@@ -48,11 +50,11 @@
         matrix uses the background frequencies in the denominator and is log
         base 2.</p>
 
-        <h5>Example</h5>
+        <h5>Examples</h5>
         <p>DNA IUPAC motif:<br>
         <code>ACGGWN[ACGT]YCGT</code></p>
         <p>protein IUPAC motif:<br>
-        <code>IKLVBZYXXHG</code></p>
+        <code>IKLVB[^ILVM]ZYXXHG</code></p>
       </div>
     </div>
 

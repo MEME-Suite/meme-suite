@@ -145,8 +145,8 @@ sub seq_to_intern {
 
   #lookups
   my %nums = ($bg->{dna} ? %dna_bits : %protein_bits);
+  my $any_bits = ($bg->{dna} ? $dna_bits{N} : $protein_bits{X});
   if (defined($also)) {
-    my $any_bits = ($bg->{dna} ? $dna_bits{N} : $protein_bits{X});
     for (my $i = 0; $i < length($also); $i++) {
       $nums{substr($also, $i, 1)} = $any_bits;
     }
@@ -167,7 +167,7 @@ sub seq_to_intern {
 
   my $sample_count = 0;
   for (my $line = 0; $line < scalar(@seqs); $line++) {
-    my ($bitfields, $convert_errors) = seq_to_bitfield($seqs[$line], $alpha, \%nums, $line + 1);
+    my ($bitfields, $convert_errors) = seq_to_bitfield($seqs[$line], $alpha, \%nums, $any_bits, $line + 1);
     next if (scalar(@{$bitfields}) == 0 && !@{$convert_errors}); #skip empty lines
     push(@errors, @{$convert_errors});
     if ($width == 0) {
@@ -829,7 +829,7 @@ sub transpose_matrix {
 # returns an array of bitfields representing the sequence.
 #
 sub seq_to_bitfield {
-  my ($seq, $alpha, $nums, $lineno) = @_;
+  my ($seq, $alpha, $nums, $any_bits, $lineno) = @_;
 
   #error positions for making error msg
   my @unrecognised = ();
@@ -844,6 +844,7 @@ sub seq_to_bitfield {
   my $inside_bracket = 0;
   my $bracket_value;
   my $bracket_start;
+  my $bracket_negate;
   for (my $i = 0; $i < scalar(@chars); $i++) {
     my $char = $chars[$i];
     if (!$inside_bracket) { #not inside a bracket expression
@@ -851,6 +852,7 @@ sub seq_to_bitfield {
         $inside_bracket = 1;
         $bracket_value = 0;
         $bracket_start = $i;
+        $bracket_negate = 0;
       } elsif ($char =~ m/^([\Q$alpha\E])$/i) { #found a normal character
         push(@bitfields, $nums->{uc($1)}); #add it to the bitfields
       } elsif ($char =~ m/^\s$/i) { #found whitespace
@@ -864,10 +866,13 @@ sub seq_to_bitfield {
       if ($char eq ']') { #found the end of a bracket expression
         $inside_bracket = 0;
         if ($bracket_value > 0) { #bracket had content so add it to the bitfields
+          $bracket_value = ~$bracket_value & $any_bits if ($bracket_negate); #negated class
           push(@bitfields, $bracket_value);
         } else { #no valid characters within the bracket expression
           push(@nocontent, $bracket_start);
         }
+      } elsif ($char eq '^' and $i==$bracket_start+1) { #negated character class
+        $bracket_negate = 1;
       } elsif ($char =~ m/^([\Q$alpha\E])$/i) { #found a normal character
         $bracket_value |= $nums->{uc($1)}; #add to the set of options that the bracket expression could equal
       } elsif ($char =~ m/^\s$/i) { #found whitespace
