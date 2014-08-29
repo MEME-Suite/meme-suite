@@ -18,47 +18,21 @@
 
 /bin/rm -rf config.cache autom4te.cache
 
-# require autoconf v 2.53 or later
+# require autoconf v 2.69 or later
 acver=`autoconf --version | sed -e '1s/[^0-9]*//' -e q`
 case $acver in
-    2.[01234]*|2.5[012])
+    2.[012345]*|2.5[012])
         autoconf_version="none" ;;
-    2.53)
-        autoconf_version="add" ;;
-    2.6*|2.5[456789])
+    2.69)
         autoconf_version="ok" ;;
     *)
         autoconf_version="none" ;;
 esac
 
 if test "x${autoconf_version}" = "xnone"; then
-    echo "You need autoconf version 2.53 or later"
+    echo "You need autoconf version 2.69 or later"
     exit 1
 fi
-
-if test "x${autoconf_version}" = "xadd"; then
-    echo "using m4"
-    aclocal -I aclocal.m4
-else
-    aclocal
-fi
-
-AUTOMAKE_PATH=`which automake`
-echo "Using automake in $AUTOMAKE_PATH"
-AUTOMAKE_DIR=`dirname $AUTOMAKE_PATH`
-if [ -e $AUTOMAKE_DIR/../share/libtool/ltmain.sh ]
-then
-  LTMAIN_PATH="$AUTOMAKE_DIR/../share/libtool/ltmain.sh"
-  cp  $LTMAIN_PATH config
-elif [ -e $AUTOMAKE_DIR/../share/libtool/config/ltmain.sh ]
-then
-  LTMAIN_PATH="$AUTOMAKE_DIR/../share/libtool/config/ltmain.sh"
-  cp $LTMAIN_PATH config
-else
-   echo "Error: Couldn't find ltmain.sh."
-   exit 1
-fi
-echo "ltmain.sh was copied from $LTMAIN_PATH"
 
 # Create a unique temporary directory
 echo "Creating a temporary directory"
@@ -102,14 +76,29 @@ if [ $? != 0 ]; then
   echo "Error: unable to generate list of the website files! Exiting." 1>&2
   exit 1
 fi
+
+ACLOCAL_PATH=`which aclocal`
+echo "Using aclocal in $ACLOCAL_PATH"
+echo "Running aclocal"
+aclocal
+if [ $? != 0 ]; then
+  echo "Error: aclocal failed! Exiting." 1>&2
+fi
+
 # create Makefile.in files
+AUTOHEADER_PATH=`which autoheader`
+echo "Using autoheader in $AUTOHEADER_PATH"
 echo "Running autoheader"
 autoheader
 if [ $? != 0 ]; then
   echo "Error: autoheader failed! Exiting." 1>&2
 fi
+
+AUTOMAKE_PATH=`which automake`
+echo "Using automake in $AUTOMAKE_PATH"
 echo "Running automake"
-# we use a lot of GNU extensions in our Makefiles so there's no point in displaying compatibility warnings
+# We use a lot of GNU extensions in our Makefiles so there's 
+# no point in displaying compatibility warnings
 automake -a -c -W no-portability
 if [ $? != 0 ]; then
   echo "Error: automake failed! Exiting." 1>&2
