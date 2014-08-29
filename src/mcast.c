@@ -111,24 +111,24 @@ static void process_command_line(
   int option_index = 0;
 
   cmdoption const mcast_options[] = {
-		{"bgfile", REQUIRED_VALUE},
-		{"bgweight", REQUIRED_VALUE},
-		{"max-gap", REQUIRED_VALUE},
+    {"bgfile", REQUIRED_VALUE},
+    {"bgweight", REQUIRED_VALUE},
+    {"max-gap", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
-		{"motif-pthresh", REQUIRED_VALUE},
-		{"o", REQUIRED_VALUE},
-		{"oc", REQUIRED_VALUE},
-		{"output-ethresh", REQUIRED_VALUE},
-		{"output-pthresh", REQUIRED_VALUE},
-		{"output-qthresh", REQUIRED_VALUE},
-		{"parse-genomic-coord", NO_VALUE},
-		{"psp", REQUIRED_VALUE},
-		{"prior-dist", REQUIRED_VALUE},
-		{"alpha", REQUIRED_VALUE},
-		{"synth", NO_VALUE},
-		{"text", NO_VALUE},
-		{"transfac", NO_VALUE},
-		{"verbosity", REQUIRED_VALUE},
+    {"motif-pthresh", REQUIRED_VALUE},
+    {"o", REQUIRED_VALUE},
+    {"oc", REQUIRED_VALUE},
+    {"output-ethresh", REQUIRED_VALUE},
+    {"output-pthresh", REQUIRED_VALUE},
+    {"output-qthresh", REQUIRED_VALUE},
+    {"parse-genomic-coord", NO_VALUE},
+    {"psp", REQUIRED_VALUE},
+    {"prior-dist", REQUIRED_VALUE},
+    {"alpha", REQUIRED_VALUE},
+    {"synth", NO_VALUE},
+    {"text", NO_VALUE},
+    {"transfac", NO_VALUE},
+    {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE}
   };
   const int num_options = sizeof(mcast_options) / sizeof(cmdoption);
@@ -516,7 +516,7 @@ static void purge_match_heap(HEAP *match_heap) {
   // How many matches do we need to delete?
   int num_matches_to_delete = get_num_nodes(match_heap) / 2;
   if (verbosity >= NORMAL_VERBOSE) {
-	  fprintf(
+          fprintf(
       stderr,
       "%d matches stored. Need to delete at least %d matches.\n",
       get_num_nodes(match_heap),
@@ -697,8 +697,8 @@ static void mcast_read_and_score(
       // Save the score and sequence length.  Keep track of maximum length
       // and smallest score.
       //
-      #define GC_WIN_SIZE 500	    // Size of GC window left and right of match.
-      if (viterbi_score > LOG_SMALL) {		/* don't save tiny scores */
+      #define GC_WIN_SIZE 500       // Size of GC window left and right of match.
+      if (viterbi_score > LOG_SMALL) {          /* don't save tiny scores */
 
         // Save unscaled score and sequence length for calculating EVD. 
         // For this application we're going to use reservoir sampling
@@ -730,7 +730,7 @@ static void mcast_read_and_score(
 
         if (sample_score) {
 
-          score_set->scores[score_index].s = viterbi_score;	/* unscaled score */
+          score_set->scores[score_index].s = viterbi_score;     /* unscaled score */
           score_set->scores[score_index].t = length;
           score_set->scores[score_index].nhits = nhits;
           score_set->scores[score_index].span = span;
