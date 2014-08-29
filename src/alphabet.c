@@ -363,6 +363,18 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
 }
 
 /*
+ * return the count of complementary pairs
+ */
+int alph_size_pairs(const ALPH_T *a) {
+  int i, c, pairs;
+  for (i = 1, pairs = 0; i <= a->ncore; i++) {
+    c = a->complement[i];
+    if (i < c && a->complement[c] == i) pairs++;
+  }
+  return pairs;
+}
+
+/*
  * alph_equal
  * test if two alphabets are the same.
  */

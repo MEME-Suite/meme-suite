@@ -174,12 +174,14 @@ static inline const char* alph_name(const ALPH_T *alph) {
 
 /*
  * Get the size of the alphabet
+ * pairs = the count of complementary pairs
  * core = just the core letters
  * wild = core letters + wildcard
  * all = core letter + ambiguous letter (without gap)
  * ambig = ambiguous letters
  * full = core letters + ambigous letters (including gap)
  */
+int alph_size_pairs(const ALPH_T *a);
 #define alph_size_core(alph) ((alph)->ncore)
 #define alph_size_wild(alph) ((alph)->ncore + 1)
 #define alph_size_all(alph) ((alph)->nfull - ((alph)->ncomprise[(alph)->nfull] ? 0 : 1))

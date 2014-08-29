@@ -740,9 +740,7 @@ static void mcast_read_and_score(
 
           // FIXME:  Bill: do I need to worry about the sequence offset if
           // the match doesn't contain the whole sequence?
-          if (alph_has_complement(log_hmm->alph) && 
-              alph_is_concrete(log_hmm->alph, 'G') && 
-              alph_is_concrete(log_hmm->alph, 'C')) {// save GC content
+          if (has_seq_gc(sequence)) {// save GC content
             // the GC count is (gc[match_end] - gc[match_start-1])
             int start = MAX(0, get_start_match(partial_match)-GC_WIN_SIZE);
             int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);

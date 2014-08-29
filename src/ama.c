@@ -66,7 +66,9 @@ const char * AMA_USAGE =
   "                                letter when creating the likelihood \n"
   "                                ratio matrix (default: %g).\n"
   "     --norc                   Disables the scanning of the reverse\n"
-  "                                complement strand.\n"
+  "                                complement strand for complementable\n"
+  "                                alphabets. The switch is set automatically\n"
+  "                                for alphabets without complements.\n"
   "     --scoring [avg-odds|max-odds]\n"
   "                              Indicates whether the average or \n"
   "                                the maximum odds should be calculated\n"
@@ -79,11 +81,15 @@ const char * AMA_USAGE =
   "     --pvalues                Print p-value of avg-odds score in cisml\n"
   "                                output. Ignored for max-odds scoring.\n"
   "                                (default: p-values are not printed)\n"
-  "     --gcbins <bins>          Compensate p-values for GC content of\n"
+  "     --gcbins <bins>          Compensate p-values for GC* content of\n"
   "                                each sequence using given number of \n"
   "                                GC range bins. Recommended bins: 41.\n"
+  "                                This option only works with complementable\n"
+  "                                alphabets with exactly 2 complement pairs.\n"
   "                                (default: p-values are based on\n"
   "                                frequencies in background file)\n"
+  "                               * GC refers to any complement pair, not\n"
+  "                                actually G and C except for the case of DNA.\n"
   "     --cs                     Enable combining sequences with same\n"
   "                                identifier by taking the average score\n"
   "                                and the Sidac corrected p-value.\n"
@@ -680,10 +686,7 @@ void motif_and_pssm_destroy(void *value) {
   free(motif_combo);
 }
 
-ARRAYLST_T* load_motifs(const char* motif_filename,
-    const char* bg_filename, const double pseudocount, 
-    RBTREE_T *selected_motifs,
-    const int num_gc_bins, const bool scan_both_strands) {
+ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
   ARRAYLST_T *motifs;
   ARRAY_T *pos_bg_freqs, *rev_bg_freqs;
   MREAD_T *mread;
@@ -697,18 +700,24 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
   // Read the motifs and background model.
   //
   //this reads any meme file, xml, txt and html
-  mread = mread_create(motif_filename, OPEN_MFILE);
-  mread_set_bg_source(mread, bg_filename);
-  mread_set_pseudocount(mread, pseudocount);
+  mread = mread_create(opts->motif_filename, OPEN_MFILE);
+  mread_set_bg_source(mread, opts->bg_filename);
+  mread_set_pseudocount(mread, opts->pseudocount);
 
   // sanity check, since the rest of the code relies on the motifs being complementable
   alph = alph_hold(mread_get_alphabet(mread));
   if (alph == NULL) die("Unable to determine alphabet from motifs");
-  if (!alph_has_complement(alph)) die("Expected motifs to use a complementable alphabet");
+  if (opts->scan_both_strands && !alph_has_complement(alph)) {
+    opts->scan_both_strands = false;
+  }
+  if (opts->num_gc_bins > 1 && alph_size_pairs(alph) != 2) {
+    fprintf(stderr, "Warning: The motif alphabet can does not have exactly 2 complementary pairs so \"GC binning\" will be disabled.\n");
+    opts->num_gc_bins = 1;
+  }
 
   pos_bg_freqs = mread_get_background(mread);
   rev_bg_freqs = NULL;
-  if (scan_both_strands == true) {
+  if (opts->scan_both_strands) {
     rev_bg_freqs = allocate_array(get_array_length(pos_bg_freqs));
     copy_array(pos_bg_freqs, rev_bg_freqs);
     complement_swap_freqs(alph, rev_bg_freqs, rev_bg_freqs);
@@ -727,7 +736,7 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
   while (mread_has_motif(mread)) {
     motif = mread_next_motif(mread);
     total_motifs++;
-    if (rbtree_size(selected_motifs) == 0 || rbtree_find(selected_motifs, get_motif_id(motif)) != NULL) {
+    if (rbtree_size(opts->selected_motifs) == 0 || rbtree_find(opts->selected_motifs, get_motif_id(motif)) != NULL) {
       if (verbosity >= HIGH_VERBOSE) {
         fprintf(stderr, "Using motif %s of width %d.\n", get_motif_id(motif), get_motif_length(motif));
       }
@@ -739,7 +748,7 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
           NULL, // Priors not used
           0.0L, // alpha not used
           range, 
-          num_gc_bins, 
+          opts->num_gc_bins, 
           true 
         );
       //
@@ -751,7 +760,7 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
       //  the motif fixed, we would need to use the complemented frequencies
       //  in computing the p-values.  Is that any clearer?)
       //
-      if (scan_both_strands) {
+      if (opts->scan_both_strands) {
         motif_rc = dup_rc_motif(motif);
         neg_pssm =
           build_motif_pssm(
@@ -761,7 +770,7 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
             NULL, // Priors not used
             0.0L, // alpha not used
             range, 
-            num_gc_bins, 
+            opts->num_gc_bins, 
             true
           );
         destroy_motif(motif_rc);
@@ -779,7 +788,7 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
   alph_release(alph);
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Loaded %d/%d motifs from %s.\n", 
-        arraylst_size(motifs), total_motifs, motif_filename);
+        arraylst_size(motifs), total_motifs, opts->motif_filename);
   }
   return motifs;
 }
@@ -825,9 +834,7 @@ int main(int argc, char **argv) {
   process_command_line(argc, argv, &options);
 
   // load DNA motifs
-  motifs = load_motifs(options.motif_filename, options.bg_filename, 
-      options.pseudocount, options.selected_motifs,
-      options.num_gc_bins, options.scan_both_strands);
+  motifs = load_motifs(&options);
 
   // get the alphabet
   if (arraylst_size(motifs) > 0) {

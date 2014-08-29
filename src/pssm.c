@@ -27,10 +27,10 @@
 // 2 gives the best speed.
 static int hash_n = 1;  // The number of characters to hash into 1 for efficiency.
 
-#define get_gc_bin_value(n, i) (((double) (i)) / ((n) - 1))
-#define get_gc_bin(n, gc) (((n)-1) * (gc))
-#define get_gc_bin_lower(n, gc) floor(((n)-1) * (gc))
-#define get_gc_bin_delta(n) (1.0/((n) - 1))
+#define get_pair_bin_value(n, i) (((double) (i)) / ((n) - 1))
+#define get_pair_bin(n, gc) (((n)-1) * (gc))
+#define get_pair_bin_lower(n, gc) floor(((n)-1) * (gc))
+#define get_pair_bin_delta(n) (1.0/((n) - 1))
 
 /***********************************************************************
  * allocate memory for a pssm
@@ -1012,19 +1012,24 @@ PSSM_T* build_motif_pssm(
   // Get the p-value lookup table for the scaled, log version of the PSSM. 
   if (num_gc_bins <= 1) {                       // not using GC binning
     get_pv_lookup(pssm, pv_bg_freqs, scaled_lo_prior_dist);
-  } else {                                      // using GC binning
-    // create pv tables for different GC backgrounds
-    assert(pssm->alphsize == 4);
-    int i_gc_bin;
+  } else { // using complementary pair binning (aka "GC binning")
+    // create pv tables for different complementary pair backgrounds
+    assert(alph_size_pairs(alph) == 2);
+    int i, i_gc_bin, x1, x2, y1, y2;
+    // determine complementary pairs
+    x1 = 0;
+    x2 = alph_complement(alph, x1);
+    y1 = (x2 == 1 ? 2 : 1);
+    y2 = alph_complement(alph, y1);
     // Allocate the background array big enough to include ambigs.
     ARRAY_T *bg = allocate_array(alph_size_full(alph));
-    for (i_gc_bin=0; i_gc_bin<num_gc_bins; i_gc_bin++) {        // GC bin
+    for (i_gc_bin=0; i_gc_bin < num_gc_bins; i_gc_bin++) { // GC bin
       // Create background model with given GC content
-      double gc = get_gc_bin_value(num_gc_bins, i_gc_bin);
-      set_array_item(0, (1-gc)/2.0, bg);        // f(A)  
-      set_array_item(1, gc/2.0, bg);            // f(C)  
-      set_array_item(2, gc/2.0, bg);            // f(G)  
-      set_array_item(3, (1-gc)/2.0, bg);        // f(T)  
+      double pair_prob = get_pair_bin_value(num_gc_bins, i_gc_bin);
+      set_array_item(x1, (1-pair_prob)/2.0, bg);
+      set_array_item(x2, (1-pair_prob)/2.0, bg);
+      set_array_item(y1, pair_prob/2.0, bg);
+      set_array_item(y2, pair_prob/2.0, bg);
       // Extend the distribution to account for ambiguous characters.
       calc_ambigs(alph, FALSE, bg);
       int min_score = i_gc_bin==0 ? 0 : pssm->min_score;
@@ -1045,7 +1050,7 @@ PSSM_T* build_motif_pssm(
   }
 
   return pssm;
-} // build_motif_pssm
+}
 
 /***********************************************************************
  * create pssm from a scoring matrix
@@ -1227,8 +1232,8 @@ double get_ama_pv(
     seq_gc_bin = 0;
     gc_1 = gc_2 = 0;
   } else {                              // using GC binning
-    seq_gc_bin = get_gc_bin(num_gc_bins, seq_gc);
-    gc_1 = get_gc_bin_lower(num_gc_bins, seq_gc);
+    seq_gc_bin = get_pair_bin(num_gc_bins, seq_gc);
+    gc_1 = get_pair_bin_lower(num_gc_bins, seq_gc);
     gc_2 = gc_1 == seq_gc_bin ? gc_1 : gc_1 + 1;        // avoid bin for gc > 1.0
   }
 

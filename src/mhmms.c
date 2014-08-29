@@ -755,11 +755,9 @@ void store_sequence
     score_set->scores[score_set->n].nhits = nhits;
     score_set->scores[score_set->n].span = span;
     if (length > score_set->max_t) score_set->max_t = length;
-// FIXME:  Bill: do I need to worry about the sequence offset if
-// the match doesn't contain the whole sequence?
-    // FIXME this test replaces alph == DNA_ ALPH
-    // I could enforce alph_is_builtin_dna but I think that's probably too strict
-    if (alph_has_complement(alph) && alph_is_concrete(alph, 'G') && alph_is_concrete(alph, 'C')) {              // save GC content
+    // FIXME:  Bill: do I need to worry about the sequence offset if
+    // the match doesn't contain the whole sequence?
+    if (has_seq_gc(sequence)) { // save GC content
       // the GC count is (gc[match_end] - gc[match_start-1])
       int start = MAX(0, get_start_match(this_match)-GC_WIN_SIZE);
       int end = MIN(get_seq_length(sequence)-1, get_end_match(this_match)+GC_WIN_SIZE);

@@ -32,8 +32,8 @@ struct seq {
   int*  intseq;                 // The sequence in integer format.
   unsigned int num_priors;      // Number of priors
   double* priors;               // The priors corresponding to the sequence.
-  int*  gc;                     // Cumulative GC counts; note: 2Gb size limit.
-  double total_gc;              // Total frequency of G and C in sequence; DNA only
+  int*  gc;                     // Cumulative counts of the second complementary pair (G & C in DNA); note: 2Gb size limit.
+  double total_gc;              // Total frequency of the second complementary pair (G & C in DNA) in sequence; Complementary alphabet with exactly 2 pairs only
   BOOLEAN_T is_complete;        // Is this the end of the sequence?
 };
 
@@ -194,6 +194,10 @@ int get_seq_int
   assert(index >= 0);
   assert(index < a_sequence->length);
   return(a_sequence->intseq[index]);
+}
+
+bool has_seq_gc(SEQ_T* a_sequence) {
+  return (a_sequence != NULL);
 }
 
 int get_seq_gc
@@ -466,16 +470,13 @@ void remove_flanking_xs
 
 /**************************************************************************
  * Prepare a sequence for recognition by
- *  - making sure it is uppercase,
  *  - making sure it doesn't contain illegal characters,
  *  - adding flanking Xs to match START/END states, and
  *  - converting it to an integer format
- *  - computing cumulative GC counts
+ *  - computing cumulative GC counts for alphabets with 2 complementary pairs
  *
  * In the integer form, each character in the sequence is replaced by
- * the index of that character in the alphabet array.  Thus, if the
- * alphabet is 'ACGT', every occurence of the letter 'G' in the
- * sequence will be represented by the index 2.
+ * the index of that character in the alphabet. 
  **************************************************************************/
 void prepare_sequence
   (SEQ_T* sequence, ALPH_T* alph)
@@ -488,13 +489,8 @@ void prepare_sequence
   badchar = 0;
 
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
-    // Make sure the sequence is uppercase.
-    if (islower((int)(sequence->sequence)[i_seq])) {
-      (sequence->sequence)[i_seq] = toupper((int)(sequence->sequence)[i_seq]);
-    }
-
     // Convert non-alphabetic characters to ambiguous.
-    if (alph_index(alph, (sequence->sequence)[i_seq]) == -1) {
+    if (!alph_is_known(alph, (sequence->sequence)[i_seq])) {
       fprintf(stderr, "%c -> %c\n", (sequence->sequence)[i_seq], wildcard);
       (sequence->sequence)[i_seq] = wildcard;
       badchar++;
@@ -515,27 +511,38 @@ void prepare_sequence
   sequence->intseq = (int *)mm_malloc(sizeof(int) * get_seq_length(sequence));
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
     (sequence->intseq)[i_seq]
-      = alph_index(alph, (sequence->sequence)[i_seq]);
+      = alph_encode(alph, (sequence->sequence)[i_seq]);
   }
 
   //
   // Get cumulative GC counts.
+  // Since this needs to be generic we don't use G and C but the second
+  // complementary pair in the alphabet. The alphabet must only have 2
+  // pairs so the problem space can be divided up on one dimension.
   //
-  // FIXME this is broken as it relies on knowing an alphabet is DNA which is now really hard to do...
-  // it should ideally be rewritten in a non-DNA-centric way but I don't know how
-  if (alph_has_complement(alph) && alph_is_concrete(alph, 'G') && alph_is_concrete(alph, 'C')) { 
-    int len = get_seq_length(sequence);
-    char c = (sequence->sequence)[0];		// first character
+  if (alph_size_pairs(alph) == 2) { 
+    int len, x1, x2, y1, y2, a, *gc;
+    char *seq;
 
+    // first complementary pair
+    x1 = 0;
+    x2 = alph_complement(alph, x1);
+    // second complementary pair (aka the GC pair for DNA)
+    y1 = (x2 == 1 ? 2 : 1);
+    y2 = alph_complement(alph, y1);
+
+    len = get_seq_length(sequence);
+    seq = sequence->sequence;
     sequence->gc = (int *)mm_malloc(sizeof(int) * get_seq_length(sequence));
+    gc = sequence->gc;
 
     // set count at first position
-    (sequence->gc)[0] = (c == 'G' || c == 'C') ? 1 : 0;
+    a = alph_indexc(alph, seq[0]);
+    gc[0] = ((a == y1 || a == y2) ? 1 : 0);
     // set cumulative counts at rest of postitions
     for (i_seq = 1; i_seq < len; i_seq++) {
-      c = (sequence->sequence)[i_seq];
-      (sequence->gc)[i_seq] = (c == 'G' || c == 'C') ?
-        (sequence->gc)[i_seq-1] + 1 : (sequence->gc)[i_seq-1];
+      a = alph_indexc(alph, seq[i_seq]);
+      gc[i_seq] = gc[i_seq-1] + ((a == y1 || a == y2) ? 1 : 0);
     }
   }
 }

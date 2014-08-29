@@ -62,6 +62,8 @@ void set_seq_char
 int get_seq_int
   (int index,
    SEQ_T* a_sequence);
+bool has_seq_gc
+  (SEQ_T* a_sequence);
 int get_seq_gc
   (int index,
    SEQ_T* a_sequence);

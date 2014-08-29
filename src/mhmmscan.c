@@ -658,26 +658,27 @@ SCORE_SET *generate_synth_seq(
   int len = 1e5;  // Desired sequence length.
   int nseqs = 0;  // Number of sequences generated.
   double min_gc, max_gc;   // Min and Max observed GC-contents.
-  BOOLEAN_T gc_stratify = (MAX_RATIO < 100);
-  ALPH_T*   alph = log_hmm->alph; // Alphabet
+  int x1, x2, y1, y2; // the indexes of the complementary pairs
+  BOOLEAN_T gc_stratify;
+  ALPH_T *alph = log_hmm->alph; // Alphabet
 
-  if (bg_filename != NULL) gc_stratify = false;
-
-  if (!(alph_size_core(alph) == 4 && alph_is_core(alph, 'A') 
-      && alph_is_core(alph, 'C') && alph_is_core(alph, 'G') 
-      && alph_is_core(alph, 'T'))) {
-    // not basic DNA so can't do GC stratify
-    // FIXME I need a better method!
-    gc_stratify = false;
-  }
+  // can only stratify under some conditions
+  gc_stratify = (MAX_RATIO < 100 && bg_filename == NULL && alph_size_pairs(alph) == 2);
 
   // Get the minimum and maximum GC-contents of match regions.
   min_gc = 1;
   max_gc = 0;
-  for (i=0; i<score_set->n; i++) {
-    double gc = score_set->scores[i].gc;
-    if (gc < min_gc) min_gc = gc;
-    if (gc > max_gc) max_gc = gc;
+  if (gc_stratify) {
+    for (i=0; i<score_set->n; i++) {
+      double gc = score_set->scores[i].gc;
+      if (gc < min_gc) min_gc = gc;
+      if (gc > max_gc) max_gc = gc;
+    }
+    // determine alphabet indexes for the complementary pairs
+    x1 = 0;
+    x2 = alph_complement(alph, x1);
+    y1 = (x2 == 1 ? 2 : 1);
+    y2 = alph_complement(alph, y1);
   }
 
   if (verbosity >= NORMAL_VERBOSE) {
@@ -698,7 +699,7 @@ SCORE_SET *generate_synth_seq(
   mts_seed32new(&prng, 1234);
 
   // get a background
-  if (!gc_stratify) {
+  if (bg_filename != NULL) {
     // load bg from file
     bg = load_markov_model(alph, NULL, bg_filename);
   } else {
@@ -712,14 +713,13 @@ SCORE_SET *generate_synth_seq(
     if (gc_stratify) {
       double gc, a_or_t, g_or_c;
       // Select a GC content randomly and set bg
-      // FIXME relies on DNA
       gc = min_gc + (mts_ldrand(&prng) * (max_gc - min_gc));
       a_or_t = (1 - gc)/2;
       g_or_c = gc/2;
-      set_array_item(alph_index(alph, 'A'), a_or_t, bg); 
-      set_array_item(alph_index(alph, 'C'), g_or_c, bg); 
-      set_array_item(alph_index(alph, 'G'), g_or_c, bg); 
-      set_array_item(alph_index(alph, 'T'), a_or_t, bg); 
+      set_array_item(x1, a_or_t, bg); 
+      set_array_item(x2, a_or_t, bg); 
+      set_array_item(y1, g_or_c, bg); 
+      set_array_item(y2, g_or_c, bg); 
       fprintf(stderr, "gc = %f\r", gc);
     }
     gendb(
