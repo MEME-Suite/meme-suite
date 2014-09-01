@@ -984,6 +984,7 @@ void reduce_across_heaps(
       // set the seed
       char *seed_str = get_str_seed(curr_seed);
       strcpy(packets[i_packet].seed, seed_str); 
+      free_seed(curr_seed);
     }
 
 /*
@@ -1152,6 +1153,7 @@ HEAP *create_heap_from_sp_matrix (
       for (i=1; i<= num_nodes; i++){
         root = pop_heap_root(seed_heap);
         temp = mega_heap->copy(root);
+        free_seed(root);
         temp = add_node_heap(mega_heap, temp);
       }
     }

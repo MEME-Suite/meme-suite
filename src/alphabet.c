@@ -334,7 +334,7 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
     }
   }
   // print ambiguous symbols that have comprising characters
-  comprise = mm_malloc(sizeof(char) * alphabet->ncore);
+  comprise = mm_malloc(sizeof(char) * (alphabet->ncore + 1));
   for (; i <= alphabet->nfull; i++) {
     if (alphabet->ncomprise[i] == 0) break;
     for (j = 0; alphabet->comprise[i][j] != 0; j++) comprise[j] = alphabet->symbols[alphabet->comprise[i][j]];
@@ -345,6 +345,7 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
       fprintf(out, "%c = %s\n", alphabet->aliases[i][j], comprise);
     }
   }
+  free(comprise);
   // Print aliases of core symbols
   for (i = 1; i <= alphabet->ncore; i++) {
     for (j = 0; alphabet->aliases[i][j] != '\0'; j++) {
@@ -1263,6 +1264,7 @@ double calculate_log_cumulative_background(ALPH_T *alph, int order, ARRAY_T *a_c
     }
     logcumback[i+1] = logcumback[i] + log_pwa;
   }
+  free(history);
   return logcumback[i]; // total cumulative prob. 
 }
 

@@ -297,10 +297,10 @@ void record_results(
   THETA obs = model->obs;
   double lambda = model->lambda;
   double **logodds;
-  int alength = alph_size_wild(dataset->alph); // core + wildcard
   ARRAY_T *back = dataset->back;
   int imotif = model->imotif-1; // index of motif 
   double thresh; // Bayes optimal threshold 
+  ALPH_T *alph = dataset->alph;
 
   // get p-value and E-value of motif 
   exp10_logx(model->logpv/log(10.0), m1, e1, 1);
@@ -320,15 +320,15 @@ void record_results(
 
   // Negative sample sets are not supported 
   // make the log-odds matrices 
-  logodds = make_log_odds(theta, NULL, back, 0, w, alength);
+  logodds = make_log_odds(theta, NULL, back, 0, w, alph_size_core(alph));
   // calculate the optimal threshold (min classification error or Bayes' 
   thresh = LOG2((1-lambda)/lambda); // Bayes' threshold 
   motif_summaries[imotif].bayes = thresh;
-  create_2array(motif_summaries[imotif].pssm, double, w + 1, alength + 1);
+  create_2array(motif_summaries[imotif].pssm, double, w + 1, alph_size_wild(alph));
   int i;
   int j;
   for (i = 0; i < w; i++) {
-    for (j = 0; j < alength; j++) {
+    for (j = 0; j < alph_size_core(alph); j++) {
       motif_summaries[imotif].pssm[i][j] = logodds(i, j);
     }
   }
@@ -336,9 +336,9 @@ void record_results(
   for (i = 0; i < w; i++) free(logodds[i]);
   free(logodds);
 
-  create_2array(motif_summaries[imotif].psfm, double, w + 1, alength + 1);
+  create_2array(motif_summaries[imotif].psfm, double, w + 1, alph_size_wild(alph));
   for (i = 0; i < w; i++) {
-    for (j = 0; j < alength; j++) {
+    for (j = 0; j < alph_size_core(alph); j++) {
       motif_summaries[imotif].psfm[i][j] = obs(i, j);
     }
   }
@@ -559,7 +559,7 @@ void print_results(
  // flush 
   fflush(outfile);
 
-  myfree(rounded_back);
+  free_array(rounded_back);
 
 } // print_results 
 

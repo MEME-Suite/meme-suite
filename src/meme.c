@@ -522,9 +522,10 @@ int main(
   free(dataset->p_point);
   free_PriorLib(dataset->priors->plib);
   free(dataset->priors);
-  free(dataset->back);
+  free_array(dataset->back);
   free(dataset->branch_params);
   free(dataset->res_freq);
+  for (i = 0; i < dataset->n_samples; i++) destroy_sample(dataset->samples[i]);
   free(dataset->samples);
   free(dataset);
 

@@ -111,20 +111,20 @@ MODEL *create_model(
   MOTYPE mtype, // type of model 
   bool invcomp, // use inv comp strand  
   int max_w, // maximum width of motif 
-  int alength // length of alphabet 
+  ALPH_T *alph // length of alphabet 
 )
 {
   MODEL *model = (MODEL *) mymalloc(sizeof(MODEL));
 
   model->mtype = mtype;
   model->invcomp = invcomp;
-  model->alength = alength;
+  model->alength = alph_size_core(alph);
 
  // add one extra column in case model is a palindrome 
-  create_2array(model->theta, double, max_w+1, alength+1);
-  create_2array(model->logtheta, double, max_w+1, alength+1);
-  create_2array(model->logtheta_rc, double, max_w+1, alength+1);
-  create_2array(model->obs, double, max_w+1, alength);
+  create_2array(model->theta, double, max_w+1, alph_size_wild(alph));
+  create_2array(model->logtheta, double, max_w+1, alph_size_wild(alph));
+  create_2array(model->logtheta_rc, double, max_w+1, alph_size_wild(alph));
+  create_2array(model->obs, double, max_w+1, alph_size_core(alph));
   model->maxima = NULL;
   model->w = 0;
   model->max_w = max_w;

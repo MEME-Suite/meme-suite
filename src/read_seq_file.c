@@ -339,11 +339,15 @@ static SAMPLE *create_sample(
   new1->psp_original = NULL;
   if (revcomp) {
     // Offset pointer -lseq so that z[j], j in [-lseq...+lseq]
-    new1->z = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
-    new1->log_psp = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
+    new1->z_buf = mm_malloc(sizeof(double) * (2*length+1));
+    new1->z = (new1->z_buf)+length;
+    new1->log_psp_buf = mm_malloc(sizeof(double) * (2*length+1));
+    new1->log_psp = (new1->log_psp_buf)+length;
   } else {
-    new1->z = (double *) mymalloc((length+1) * (int) sizeof(double));
-    new1->log_psp = (double *) mymalloc((length+1) * (int) sizeof(double));
+    new1->z_buf = mm_malloc(sizeof(double) * (length+1));
+    new1->z = new1->z_buf;
+    new1->log_psp_buf = mm_malloc(sizeof(double) * (length+1));
+    new1->log_psp = new1->log_psp_buf;
   }
   for (i = 0; i < length; i++) {
     // ignore anything that's not a core alphabet symbol
@@ -375,4 +379,25 @@ static SAMPLE *create_sample(
   new1->length = length;
 
   return new1;
+}
+
+void destroy_sample(SAMPLE *sample) {
+  free(sample->sample_name);
+  free(sample->seq);
+  free(sample->descript);
+  free(sample->res);
+  free(sample->resic);
+  free(sample->pYic);
+  free(sample->weights);
+  free(sample->not_o);
+  free(sample->log_not_o);
+  free(sample->logcumback);
+  free(sample->sites);
+  free(sample->psp_original);
+  free_2array(sample->pY, 3);
+  free(sample->counts);
+  free(sample->z_buf);
+  free(sample->log_psp_buf);
+  memset(sample, 0, sizeof(SAMPLE));
+  free(sample);
 }

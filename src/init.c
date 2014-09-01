@@ -892,8 +892,8 @@ void init_meme(
   }
 
   // create the model 
-  model = create_model(mtype, revcomp, max_w, alph_size_core(alph));
-  best_model = create_model(mtype, revcomp, max_w, alph_size_core(alph));
+  model = create_model(mtype, revcomp, max_w, alph);
+  best_model = create_model(mtype, revcomp, max_w, alph);
 
   // create the negative dataset and negative model if negative file given 
   if (negfile) {
@@ -908,7 +908,7 @@ void init_meme(
     }
     neg_dataset->pal = dataset->pal;
     neg_dataset->back = dataset->back;
-    neg_model = create_model(mtype, revcomp, max_w, alph_size_core(alph));
+    neg_model = create_model(mtype, revcomp, max_w, alph);
   }
 
   // initialize log and exp lookup tables 

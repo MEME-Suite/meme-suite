@@ -104,6 +104,7 @@ typedef struct sample {
   int *log_not_o; // log (not_o) 
   int **pY; // p(Y_j | theta_g) scratch spaces 
   char *pYic; // pY2 > pY1 (site on ic strand if != 0) 
+  double *z_buf; // memory allocated for z (as z can be offset)
   double *z; // tlb 6-21-99; E[z_ij] 
   double *counts; // counts of each character (X causes frac.) 
   double *logcumback; // log cumulative background probabilities
@@ -113,6 +114,7 @@ typedef struct sample {
   double *psp_original; // PSP for this sample; only used to set log_psp;
  // derived for motif width: dataset->psp_w;
  // NULL if using uniform priors in this sequence
+  double *log_psp_buf; // memory allocated for log_psp (as log_psp can be offset)
   double *log_psp; // P_ij: log PSP for this sequence, 1 <= i <= length;
  // P_i0: probability of not site in this sequence;
  // normalized to width dataset->psp_current_w
@@ -520,7 +522,7 @@ MODEL *create_model(
   MOTYPE mtype, // type of model 
   bool invcomp, // use inv comp strand  
   int max_w, // maximum width of motif 
-  int alength // length of alphabet 
+  ALPH_T *alph// alphabet 
 );
 double min_sites(
   double nu, // degrees of freedom 

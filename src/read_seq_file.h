@@ -16,8 +16,11 @@ extern DATASET *read_seq_file(
   BOOLEAN use_comp,             /* use complementary strands, too */
   double seqfrac                /* fraction of input sequences to use */
 );
+
 extern SAMPLE *get_sample_by_name(
   char *sample_name
 );
+
+void destroy_sample(SAMPLE *sample);
 
 #endif
