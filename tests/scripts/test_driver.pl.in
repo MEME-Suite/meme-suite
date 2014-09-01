@@ -160,7 +160,7 @@ sub teardown {
 }
 
 sub process_result {
-  my ($result, $name, $description) = @_;
+  my ($result, $name, $description, $reason) = @_;
   die("Invalid result") unless ($result =~ m/^(?:X?PASS|X?FAIL|SKIP|ERROR)$/);
   $results{$result}++;
   print $test_trs_fh ':test-result: ' . $result . 
@@ -172,7 +172,11 @@ sub process_result {
     $start = "\033[".$colours{$result}."m";
     $end = "\033[0m";
   }
-  print $start, $result, ': ', $name, $end, "\n";
+  my $info = '';
+  if (defined $reason) {
+    $info = ' (' . $reason . ')';
+  }
+  print $start, $result, ': ', $name, $end, $info, "\n";
 }
 
 sub run_tests {
@@ -204,7 +208,7 @@ sub run_tests {
       } else {
         next;
       }
-      &process_result('ERROR', $test_filename)
+      &process_result('ERROR', $test_filename, undef, 'FAULT IN TEST!')
     }
     close($test_trs_fh) unless (defined($trs_fh));
     $test_trs_fh = undef;
@@ -230,6 +234,7 @@ sub test {
   my $sep = '-' x 79 . "\n";
   my $comparison_count = scalar(@{$comparisons});
   my $comparison;
+  my $fail_reason = undef;
   my %opts;
   my %signals = (
     1 => "SIGHUP", 2 => "SIGINT", 3 => "SIGQUIT", 4 => "SIGILL",
@@ -309,15 +314,17 @@ sub test {
     if (defined($sig_name)) {
       $sig_desc = $sigdesc{$sig_name};
     } else {
-      $sig_name = "" . $sig_no;
+      $sig_name = "SIGNAL_" . $sig_no;
       $sig_desc = "unknown signal";
     }
     printf($test_log_fh
       "%s died with signal %s (%s), %s coredump.\n", 
       $program, $sig_name, $sig_desc, ($status & 128) ? 'with' : 'without'
     );
+    $fail_reason = 'CRASH! ' . $sig_name;
   } elsif ($status != 0) {
     printf($test_log_fh "%s exited with value %d indicating failure.\n", $program, $? >> 8);
+    $fail_reason = 'CRASH!'
   }
   goto CLEANUP if $status;
 
@@ -340,6 +347,7 @@ sub test {
       printf($test_log_fh "%s did not create the file \"%s\"\n", $program, $output);
       $updatable = 0; #FALSE (no file to allow update)
       $failed = 1; #TRUE
+      $fail_reason = 'missing ' . fileparse($output);
       next;
     }
     # check that the reference xml exists
@@ -368,6 +376,7 @@ sub test {
       print $test_log_fh $sep unless ($failed || $skipped);
       print $test_log_fh $diff;
       $failed = 1; #TRUE
+      $fail_reason = 'differences in ' . ($comparison->{output} eq '-' ? 'stdout' : fileparse($output));
     }
   }
   # update
@@ -387,7 +396,7 @@ CLEANUP:
   }
   # test result
   if ($failed) {
-    &process_result(($expect_failure ? 'XFAIL' : 'FAIL'), $name, $description);
+    &process_result(($expect_failure ? 'XFAIL' : 'FAIL'), $name, $description, $fail_reason);
     print $test_log_fh "FAILED!\n";
   } elsif ($skipped) {
     &process_result('SKIP', $name, $description);
