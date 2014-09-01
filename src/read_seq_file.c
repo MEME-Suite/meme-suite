@@ -393,7 +393,7 @@ void destroy_sample(SAMPLE *sample) {
   free(sample->log_not_o);
   free(sample->logcumback);
   free(sample->sites);
-  free(sample->psp_original);
+  //free(sample->psp_original); // seems to be freed elsewhere
   free_2array(sample->pY, 3);
   free(sample->counts);
   free(sample->z_buf);
