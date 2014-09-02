@@ -37,6 +37,7 @@
 #include "motif-in.h"
 #include "matrix.h"
 #include "regress.h"
+#include "utils.h"
 
 #include "ramen.h"
 #include "ramen_scan.h"
@@ -778,24 +779,6 @@ int ramen_compare_ranks_pwm_score (const void *a, const void *b) {
     return 0;
   }
   //This compares it largest first
-}
-
-/* Arrange the N elements of ARRAY in random order.
-   Only effective if N is much smaller than RAND_MAX;
-   if this may not be the case, use a better random
-   number generator. */
-void shuffle(double* array, size_t n)
-{
-  double t;
-  if (n > 1) {
-    size_t i;
-    for (i = 0; i < n - 1; i++) {
-      size_t j = i + rand() / (RAND_MAX / (n - i) + 1);
-      t = array[j];
-      array[j] = array[i];
-      array[i] = t;
-    }
-  }
 }
 
 double ramen_bonferroni_correction(double p, double numtests) {

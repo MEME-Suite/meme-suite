@@ -643,6 +643,12 @@ static void calculate_trimmed_filtered_sequences(
   // Create reverse complement of sequence for similarity check.
   char *revcomp = (char*)mm_malloc(sizeof(char) * (trim_len+1));
 
+  // Create a permutation of the integers [0..trim_len-1] for similarity check.
+  int *perm = (int *)mm_malloc(sizeof(int) * trim_len); 
+  for (i=0; i<trim_len; i++) perm[i] = i;
+  shuffle_int(perm, trim_len);
+  //for (i=0; i<trim_len; i++) fprintf(stdout, "%d %d\n", i, perm[i]);
+
   DEBUG_MSG(NORMAL_VERBOSE, "Loading All Sequences\n");
   // read the entire fasta file into memory...
   if (!open_file(options->sequences_file, "r", FALSE, "FASTA sequences", 
@@ -708,6 +714,10 @@ static void calculate_trimmed_filtered_sequences(
   }
   DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
   (*sequence_db)->excluded_nomatch = nomatch_count;
+
+  int sample_r = options->sample_r;
+  int threshold = options->sample_t;	// fewer matches will cause short-circuit
+  double seq_similarity = options->sequence_similarity;
   if (options->sequence_similarity > 0 && options->sequence_similarity <= 1 ) {
     DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
     duplicate_count = 0;
@@ -734,94 +744,54 @@ static void calculate_trimmed_filtered_sequences(
 	sequence2 = (SEQUENCE_T*)rbtree_value(node2);
 	match2 = sequence2->primary_match;
 	if (match2 < 0) match2 = -match2;
+
         // TLB; ignore Ns in counting matches since no secondary can be there.
         // Check similarity with reverse complement of second sequence, too.
-	pos_similarity = neg_similarity = 0;
-        int num_pos_ns = 0;
-        int num_neg_ns = 0;
+        int num_pos = 0;
+        int num_neg = 0;
 	p1 = sequence->data+(match - options->margin - 1);
 	p2 = sequence2->data+(match2 - options->margin - 1);
         n1 = revcomp;
-        // TLB; Sample some positions to see if it is very unlikely to
-        // be a similarity between the sequences.
-        int incr = options->sample_r ? trim_len / options->sample_r : 1;
-        int threshold = options->sample_t;	// fewer matches will cause short-circuit
-        BOOLEAN_T short_circuit = 1;
-        if (incr < 5 || threshold < 1) short_circuit = 0;	// no point unless we can save time
-	for (i = 0; short_circuit && i < trim_len; i+=incr, p1+=incr, p2+=incr, n1+=incr) {
-          if (alph_is_ambiguous(alph, *p1) ||
-            (alph_is_ambiguous(alph, *p2)) ||
-            (alph_is_ambiguous(alph, *n1))) {	// need to check whole sequence
-            short_circuit = 0;
-	  } else {
-	    if (*p1 == *p2) {
-              ++pos_similarity; 
-              if (pos_similarity >= threshold) {
-                short_circuit = 0;
-                break;
-              }
-            }
-            if (*n1 == *p2) {
-              ++neg_similarity;
-              if (neg_similarity >= threshold) {
-                short_circuit = 0;
-                break;
-              }
-	    }
-	  } // not 'N' in first sequence
-        } // compare sequences
-
 	pos_similarity = neg_similarity = 0;
-        if (short_circuit) {
-          n_short++;
-        } else {
-	  p1 = sequence->data+(match - options->margin - 1);
-	  p2 = sequence2->data+(match2 - options->margin - 1);
-	  n1 = revcomp;
-	  for (i = 0; i < trim_len; ++i, ++p1, ++p2, ++n1) {
-	    if (alph_is_ambiguous(alph, *p1)) {
-	      num_pos_ns++;
-	      num_neg_ns++;
-	    } else {
-	      if (alph_is_ambiguous(alph, *p2)) {
-		num_pos_ns++;
-	      } else if (*p1 == *p2) {
-		++pos_similarity;
+        BOOLEAN_T pos_short_circuit=FALSE, neg_short_circuit=FALSE;
+	int j;
+	for (j = 0; j < trim_len; j++) {
+	  i = perm[j];
+	  if (!alph_is_ambiguous(alph, p2[i])) {	// comparing to both strands of p1
+	    if (!alph_is_ambiguous(alph, p1[i])) {
+	      num_pos++;
+	      if (p1[i] == p2[i]) {
+	        ++pos_similarity;
 	      } 
-	      if (alph_is_ambiguous(alph, *n1)) {
-		num_neg_ns++;
-	      } else if (*n1 == *p2) {
-		++neg_similarity;
-	      }
-	      if (
-		  (trim_len - i) < (max_similarity - num_pos_ns - pos_similarity)
-		  && (trim_len - i) < (max_similarity - num_neg_ns - neg_similarity)
-		) {
-		// even if the rest of the sequence (or its reverse complement)
-		// is identical it will not be similar enough
-		break;
-	      }
-	    } // not 'N' in first sequence
-	  } // compare sequences
-        } // short_circuit
+            }
+	    if (!alph_is_ambiguous(alph, n1[i])) {
+	      num_neg++;
+	      if (n1[i] == p2[i]) {
+	        ++neg_similarity;
+	      } 
+            }
+	  } // not 'N' in second sequence
+	} // compare sequences
 
-	if (pos_similarity > max_similarity || neg_similarity > max_similarity) {
-          int similarity, num_ns;
-          char *seq2 = sequence2->data+(match2 - options->margin - 1);
+	//if (pos_similarity > max_similarity || neg_similarity > max_similarity) {
+	if ((double)pos_similarity/num_pos > seq_similarity || (double) neg_similarity/num_neg > seq_similarity) {
+          int similarity, num_comp;
           if (neg_similarity > max_similarity) {	// create reverse complement string
-	    int ii;
-            for (ii=0; ii<trim_len; ii++) revcomp[trim_len - ii - 1] = compl_sym[alph_index(alph,seq2[ii])];
-            revcomp[trim_len] = '\0';
+            char *seq2 = sequence2->data+(match2 - options->margin - 1);
+            if (verbosity == DUMP_VERBOSE) {
+	      int ii;
+              for (ii=0; ii<trim_len; ii++) revcomp[trim_len - ii - 1] = compl_sym[alph_index(alph,seq2[ii])];
+              revcomp[trim_len] = '\0';
+            }
             similarity = neg_similarity;
-            num_ns = num_neg_ns;
-            seq2 = revcomp;
+            num_comp = num_neg;
           } else {
             similarity = pos_similarity;
-            num_ns = num_pos_ns;
+            num_comp = num_pos;
           }
 	  DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s %s\".\n%*.*s\n%*.*s\n", 
 	      sequence2->name, 
-	      (int)(((double)similarity / (trim_len-num_ns)) * 100 + 0.5), 
+	      (int)(((double)similarity / (num_comp)) * 100 + 0.5), 
               neg_similarity > max_similarity ? "(rc)" : "",
               sequence->name, 
               trim_len, trim_len, sequence->data+(match - options->margin - 1),
