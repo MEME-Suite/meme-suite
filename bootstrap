@@ -19,19 +19,27 @@
 /bin/rm -rf config.cache autom4te.cache
 
 # require autoconf v 2.69 or later
-acver=`autoconf --version | sed -e '1s/[^0-9]*//' -e q`
-case $acver in
-    2.[012345]*|2.5[012])
-        autoconf_version="none" ;;
-    2.69)
-        autoconf_version="ok" ;;
-    *)
-        autoconf_version="none" ;;
-esac
+acver=$(autoconf --version|head -1)
+acver=${acver##*[^0-9.]}
+IFS=. read major minor build <<<"${acver}"
+if [ $major -ge 2 -a $minor -ge 69 ]
+then
+  autoconf_version="ok"
+else
+  echo "You need autoconf version 2.69 or later"
+  exit 1
+fi
 
-if test "x${autoconf_version}" = "xnone"; then
-    echo "You need autoconf version 2.69 or later"
-    exit 1
+# require automake v 1.13 or later
+amver=`automake --version | sed -e '1s/[^0-9]*//' -e q`
+amver=${amver##*[^0-9.]}
+IFS=. read major minor build <<<"${amver}"
+if [ $major -ge 1 -a $minor -ge 13 ]
+then
+  automake_version="ok"
+else
+  echo "You need automake version 1.13 or later"
+  exit 1
 fi
 
 # Create a unique temporary directory
