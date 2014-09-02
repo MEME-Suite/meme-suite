@@ -124,6 +124,9 @@ typedef struct SPAMO_OPTIONS {
   //DEVELOPER ONLY OPTIONS
   BOOLEAN_T output_peak_sets;
   BOOLEAN_T xslt;
+  // Control sampling for speedup of sequence similarity check.
+  int sample_r;
+  int sample_t;
 } SPAMO_OPTIONS_T;
 
 /**************************************************************************
@@ -252,6 +255,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define MINSCORE 508
 #define DEV_NOXSLT 509
 #define SHOW_VERSION 510
+#define SAMPLE_RATE 511
+#define SAMPLE_THRESH 512
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -293,6 +298,8 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"znoxslt", no_argument, NULL, DEV_NOXSLT},
     {"zpeaks", no_argument, NULL, DEV_PEAKS},
     {"version", no_argument, NULL, SHOW_VERSION},
+    {"sample_r", required_argument, NULL, SAMPLE_RATE},
+    {"sample_t", required_argument, NULL, SAMPLE_THRESH},
     {NULL, 0, NULL, 0} //boundary indicator
   };
 
@@ -327,9 +334,12 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->secondary_files = arraylst_create();
   options->primary_cisml = NULL;
   options->secondary_cismls = arraylst_create();
+  options->sample_r = 0;
+  options->sample_t = 0;
   //meme file loading defaults (same as FIMO)
   options->pseudocount = 0.1;
   options->bg_filename = NULL;
+
   
   // developer options
   options->xslt = TRUE;
@@ -444,6 +454,18 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       case SHOW_VERSION:
         fprintf(stdout, VERSION "\n");
         exit(EXIT_SUCCESS);
+        break;
+      case SAMPLE_RATE:
+        options->sample_r = strtod(optarg, NULL);
+        if (options->pseudocount < 0) {
+          usage(options, "Sample rate must be positive but got \"%s\".", optarg);
+        }
+        break;
+      case SAMPLE_THRESH:
+        options->sample_t = strtod(optarg, NULL);
+        if (options->pseudocount < 0) {
+          usage(options, "Sample threshold must be positive but got \"%s\".", optarg);
+        }
         break;
       case '?':           //unrecognised or ambiguous argument
         bad_argument = TRUE;
@@ -595,17 +617,31 @@ static void calculate_trimmed_filtered_sequences(
   RBNODE_T *node, *node2, *next;
   SEQUENCE_T *sequence, *sequence2;
   SEQ_T **all_sequences, *current;
-  int count, i, trim_len, match, match2, similarity, max_similarity, name_len, 
+  int count, i, trim_len, match, match2, pos_similarity, neg_similarity, max_similarity, name_len, 
       tooshort_count, nomatch_count, duplicate_count;
-  char *seq_dest, *p1, *p2, *name;
+  char *seq_dest, *p1, *p2, *n1, *name;
   FILE *fasta_fp;
   BOOLEAN_T created;
-  
+
+  //FIXME: TLB Remove this stuff when new alphabet stuff is merged.
+  ALPH_T alph = DNA_ALPH;
+  assert(alph == DNA_ALPH);
+  char compl_sym[20];
+ // fprintf(stderr, "%d %d %d %d %d\n", alph_index(alph, 'A'), alph_index(alph, 'C'), alph_index(alph, 'G'),  alph_index(alph, 'T'), alph_index(alph, 'N'));
+  compl_sym[alph_index(alph, 'A')] = 'T';
+  compl_sym[alph_index(alph, 'C')] = 'G';
+  compl_sym[alph_index(alph, 'G')] = 'C';
+  compl_sym[alph_index(alph, 'T')] = 'A';
+  compl_sym[alph_index(alph, 'N')] = 'N';
+
   *sequence_db = create_sequence_db(options->sequences_file);
 
   // calculate the trimmed length
   trim_len = 2 * options->margin + get_motif_trimmed_length(primary_motif);
   max_similarity = trim_len * options->sequence_similarity;
+
+  // Create reverse complement of sequence for similarity check.
+  char *revcomp = (char*)mm_malloc(sizeof(char) * (trim_len+1));
 
   DEBUG_MSG(NORMAL_VERBOSE, "Loading All Sequences\n");
   // read the entire fasta file into memory...
@@ -672,41 +708,133 @@ static void calculate_trimmed_filtered_sequences(
   }
   DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
   (*sequence_db)->excluded_nomatch = nomatch_count;
-
   if (options->sequence_similarity > 0 && options->sequence_similarity <= 1 ) {
     DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
     duplicate_count = 0;
     //remove sequences that are too similar to each other in the margin around the match
+    int i_0=0;
+    int i_1=0;
+    int n_short = 0;
     for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
+      i_1++;
       sequence = (SEQUENCE_T*)rbtree_value(node);
       match = sequence->primary_match;
       if (match < 0) match = -match;
-      node2 = rbtree_next(node);
-      while (node2 != NULL) {
+
+      // Create reverse complement of sequence for similarity check.
+     p1 = sequence->data+(match - options->margin - 1);
+     n1 = revcomp + trim_len - 1;
+     for (i = 0; i < trim_len; ++i, ++p1, --n1) *n1 = compl_sym[alph_index(alph,*p1)];
+     revcomp[trim_len] = '\0';
+
+      // Compare with second sequence on both strands.
+      for (node2=rbtree_next(node); node2 != NULL; node2=rbtree_next(node2)) {
+        i_0++;
 	next = rbtree_next(node2);
 	sequence2 = (SEQUENCE_T*)rbtree_value(node2);
-	match2 = sequence->primary_match;
+	match2 = sequence2->primary_match;
 	if (match2 < 0) match2 = -match2;
+        // TLB; ignore Ns in counting matches since no secondary can be there.
+        // Check similarity with reverse complement of second sequence, too.
+	pos_similarity = neg_similarity = 0;
+        int num_pos_ns = 0;
+        int num_neg_ns = 0;
 	p1 = sequence->data+(match - options->margin - 1);
 	p2 = sequence2->data+(match2 - options->margin - 1);
-	similarity = 0;
-	for (i = 0; i < trim_len; ++i, ++p1, ++p2) {
-	  if (*p1 == *p2) {
-	    ++similarity;
-	  } else if ((trim_len - i) < (max_similarity - similarity)) {
-	    // even if the rest of the sequence is identical it will not be similar enough
-	    break;
-	  }
-	}
-	if (similarity > max_similarity) {
-	  DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s\".\n", sequence2->name, 
-	      (int)(((double)similarity / trim_len) * 100 + 0.5), sequence->name);
+        n1 = revcomp;
+        // TLB; Sample some positions to see if it is very unlikely to
+        // be a similarity between the sequences.
+        int incr = options->sample_r ? trim_len / options->sample_r : 1;
+        int threshold = options->sample_t;	// fewer matches will cause short-circuit
+        BOOLEAN_T short_circuit = 1;
+        if (incr < 5 || threshold < 1) short_circuit = 0;	// no point unless we can save time
+	for (i = 0; short_circuit && i < trim_len; i+=incr, p1+=incr, p2+=incr, n1+=incr) {
+          if (alph_is_ambiguous(alph, *p1) ||
+            (alph_is_ambiguous(alph, *p2)) ||
+            (alph_is_ambiguous(alph, *n1))) {	// need to check whole sequence
+            short_circuit = 0;
+	  } else {
+	    if (*p1 == *p2) {
+              ++pos_similarity; 
+              if (pos_similarity >= threshold) {
+                short_circuit = 0;
+                break;
+              }
+            }
+            if (*n1 == *p2) {
+              ++neg_similarity;
+              if (neg_similarity >= threshold) {
+                short_circuit = 0;
+                break;
+              }
+	    }
+	  } // not 'N' in first sequence
+        } // compare sequences
+
+	pos_similarity = neg_similarity = 0;
+        if (short_circuit) {
+          n_short++;
+        } else {
+	  p1 = sequence->data+(match - options->margin - 1);
+	  p2 = sequence2->data+(match2 - options->margin - 1);
+	  n1 = revcomp;
+	  for (i = 0; i < trim_len; ++i, ++p1, ++p2, ++n1) {
+	    if (alph_is_ambiguous(alph, *p1)) {
+	      num_pos_ns++;
+	      num_neg_ns++;
+	    } else {
+	      if (alph_is_ambiguous(alph, *p2)) {
+		num_pos_ns++;
+	      } else if (*p1 == *p2) {
+		++pos_similarity;
+	      } 
+	      if (alph_is_ambiguous(alph, *n1)) {
+		num_neg_ns++;
+	      } else if (*n1 == *p2) {
+		++neg_similarity;
+	      }
+	      if (
+		  (trim_len - i) < (max_similarity - num_pos_ns - pos_similarity)
+		  && (trim_len - i) < (max_similarity - num_neg_ns - neg_similarity)
+		) {
+		// even if the rest of the sequence (or its reverse complement)
+		// is identical it will not be similar enough
+		break;
+	      }
+	    } // not 'N' in first sequence
+	  } // compare sequences
+        } // short_circuit
+
+	if (pos_similarity > max_similarity || neg_similarity > max_similarity) {
+          int similarity, num_ns;
+          char *seq2 = sequence2->data+(match2 - options->margin - 1);
+          if (neg_similarity > max_similarity) {	// create reverse complement string
+	    int ii;
+            for (ii=0; ii<trim_len; ii++) revcomp[trim_len - ii - 1] = compl_sym[alph_index(alph,seq2[ii])];
+            revcomp[trim_len] = '\0';
+            similarity = neg_similarity;
+            num_ns = num_neg_ns;
+            seq2 = revcomp;
+          } else {
+            similarity = pos_similarity;
+            num_ns = num_pos_ns;
+          }
+	  DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s %s\".\n%*.*s\n%*.*s\n", 
+	      sequence2->name, 
+	      (int)(((double)similarity / (trim_len-num_ns)) * 100 + 0.5), 
+              neg_similarity > max_similarity ? "(rc)" : "",
+              sequence->name, 
+              trim_len, trim_len, sequence->data+(match - options->margin - 1),
+              trim_len, trim_len, neg_similarity > max_similarity ? revcomp : sequence2->data+(match2 - options->margin - 1)
+          );
 	  rbtree_delete(seqs, node2, NULL, NULL);
 	  duplicate_count++;
+//FIXME
+          //fprintf(stderr, "          n_short %10.3f seq1 %8d pairs %12d duplicates %10d\r", (n_short)/(i_0+0.0001), i_1, i_0, duplicate_count);
+          fprintf(stderr, "          seq1 %8d pairs %12d duplicates %10d\r", i_1, i_0, duplicate_count);
 	}
-	node2 = next;
-      }
-    }
+      } // node2
+    } // node1
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
     (*sequence_db)->excluded_similar = duplicate_count;
   } // eliminate similar sequences
@@ -719,12 +847,15 @@ static void calculate_trimmed_filtered_sequences(
   seq_dest = *trimmed_sequence_data;
   for (node = rbtree_first(seqs), i = 0; node != NULL; node = rbtree_next(node), ++i) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
+//FIXME
+    if (verbosity == DUMP_VERBOSE) fprintf(stdout, ">%s\n%s\n", sequence->name, sequence->data);
     //allocate an index
     sequence->index = i;
     //copy the sequence to trim
     match = sequence->primary_match;
     if (match < 0) match = -match;
     memcpy(seq_dest, sequence->data+(match - options->margin - 1), sizeof(char) * trim_len);
+
     sequence->data = seq_dest;
     sequence->length = trim_len;
     seq_dest+=trim_len;
@@ -736,6 +867,7 @@ static void calculate_trimmed_filtered_sequences(
     sequence->name = mm_malloc(sizeof(char) * (name_len + 1));
     memcpy(sequence->name, name, sizeof(char) * name_len);
     sequence->name[name_len] = '\0';
+
   }
   //now we have the name attribute allocated we must change the free function
   rbtree_alter_value_free(seqs, destroy_sequence);
