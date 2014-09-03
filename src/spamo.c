@@ -617,8 +617,8 @@ static void calculate_trimmed_filtered_sequences(
   RBNODE_T *node, *node2, *next;
   SEQUENCE_T *sequence, *sequence2;
   SEQ_T **all_sequences, *current;
-  int count, i, trim_len, match, match2, pos_similarity, neg_similarity, max_similarity, name_len, 
-      tooshort_count, nomatch_count, duplicate_count;
+  int count, i, trim_len, comp_len, match, match2, similarity, pos_similarity, neg_similarity, name_len, 
+      tooshort_count, nomatch_count, duplicate_count, width, margin;
   char *seq_dest, *p1, *p2, *n1, *name;
   FILE *fasta_fp;
   BOOLEAN_T created;
@@ -637,20 +637,29 @@ static void calculate_trimmed_filtered_sequences(
   *sequence_db = create_sequence_db(options->sequences_file);
 
   // calculate the trimmed length
-  trim_len = 2 * options->margin + get_motif_trimmed_length(primary_motif);
-  max_similarity = trim_len * options->sequence_similarity;
+  width = get_motif_trimmed_length(primary_motif);
+  margin = options->margin;
+  comp_len = 2 * margin;
+  trim_len = 2 * margin + width;
 
   // Create reverse complement of sequence for similarity check.
-  char *revcomp = (char*)mm_malloc(sizeof(char) * (trim_len+1));
+  char *revcomp1 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
+  char *revcomp2 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
 
   // Create a permutation of the integers [0..trim_len-1] for similarity check.
-  int *perm = (int *)mm_malloc(sizeof(int) * trim_len); 
-  for (i=0; i<trim_len; i++) perm[i] = i;
-  shuffle_int(perm, trim_len);
-  //for (i=0; i<trim_len; i++) fprintf(stdout, "%d %d\n", i, perm[i]);
+  // Note: the primary motif positions are not included for speed.
+  int *perm = (int *)mm_malloc(sizeof(int) * comp_len); 
+  for (i=0; i<comp_len; i++) perm[i] = (i < margin) ? i : i+width;
+  shuffle_int(perm, comp_len);
+  //for (i=0; i<comp_len; i++) fprintf(stdout, "%d %d\n", i, perm[i]);
 
-  DEBUG_MSG(NORMAL_VERBOSE, "Loading All Sequences\n");
+  // Calculate the maximum number of matches to achieve a given
+  // odds-ratio for each number of comparisons given:
+  //  1) the maximum desired similarity
+  //  2) the background frequencies of the letters
+
   // read the entire fasta file into memory...
+  DEBUG_MSG(NORMAL_VERBOSE, "Loading All Sequences\n");
   if (!open_file(options->sequences_file, "r", FALSE, "FASTA sequences", 
         "sequences", &fasta_fp)) exit(EXIT_FAILURE);
   count = 0;
@@ -665,6 +674,7 @@ static void calculate_trimmed_filtered_sequences(
   seqs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
   for (i = 0; i < count; ++i) {
     current = all_sequences[i];
+
     // check that the sequence is long enough to have at minimum a single site for the primary
     if (get_seq_length(current) < trim_len) {
       tooshort_count++;
@@ -681,25 +691,27 @@ static void calculate_trimmed_filtered_sequences(
     sequence->primary_match = 0;
     rbtree_set(seqs, node, sequence);
   }
+
   if (tooshort_count > 0) {
     DEBUG_FMT(QUIET_VERBOSE, "Warning: Eliminated %d sequences that were too "
         "short to be scanned with the current margin (%d) and primary motif "
         "length (%d). Sequences must be at minimum %d long.\n", tooshort_count, 
-        options->margin, get_motif_trimmed_length(primary_motif), trim_len);
+        margin, get_motif_trimmed_length(primary_motif), trim_len);
   }
   (*sequence_db)->excluded_tooshort = tooshort_count;
 
-  DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
   // if the primary has already been scanned then use the CISML input, otherwise we scan it ourselves
+  DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
   if (options->load_cismls) {
-    load_spamo_primary(options->margin, options->score_threshold, background, 
+    load_spamo_primary(margin, options->score_threshold, background, 
         primary_motif, seqs, options->primary_cisml);
   } else {
-    scan_spamo_primary(options->margin, options->score_threshold, background, 
+    scan_spamo_primary(margin, options->score_threshold, background, 
         primary_motif, seqs);
   }
-  DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
+
   //remove sequences that don't have a match
+  DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
   nomatch_count = 0;
   node = rbtree_first(seqs);
   while (node != NULL) {
@@ -712,102 +724,101 @@ static void calculate_trimmed_filtered_sequences(
     }
     node = next;
   }
-  DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
+  DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences Without Primary Match\n", nomatch_count);
   (*sequence_db)->excluded_nomatch = nomatch_count;
 
-  int sample_r = options->sample_r;
-  int threshold = options->sample_t;	// fewer matches will cause short-circuit
-  double seq_similarity = options->sequence_similarity;
+  //remove sequences that have ambigs in margins
+  DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences With Ambiguous Characters in Margins\n");
+  nomatch_count = 0;
+  node = rbtree_first(seqs);
+  while (node != NULL) {
+    next = rbtree_next(node);
+    sequence = (SEQUENCE_T*)rbtree_value(node);
+    int match = sequence->primary_match;
+    if (match < 0) match = -match;
+    char *p1 = sequence->data+(match - margin - 1);
+    for (i=0; i<trim_len; i++) {
+      if (alph_is_ambiguous(alph, p1[i])) {
+        DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": ambiguous characters in margins.\n", sequence->name);
+        rbtree_delete(seqs, node, NULL, NULL);
+        nomatch_count++;
+        break;
+      }
+    }
+    node = next;
+  }
+  DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences With Ambiguous Characters in Margins\n", nomatch_count);
+  (*sequence_db)->excluded_ambigs = nomatch_count;
+
+  //remove sequences that are too similar to each other in the margin around the match
   if (options->sequence_similarity > 0 && options->sequence_similarity <= 1 ) {
     DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
+    int sample_r = options->sample_r;
+    int threshold = options->sample_t;	// fewer matches will cause short-circuit
+    double seq_similarity = options->sequence_similarity;
     duplicate_count = 0;
-    //remove sequences that are too similar to each other in the margin around the match
-    int i_0=0;
-    int i_1=0;
-    int n_short = 0;
     for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
-      i_1++;
       sequence = (SEQUENCE_T*)rbtree_value(node);
       match = sequence->primary_match;
       if (match < 0) match = -match;
 
       // Create reverse complement of sequence for similarity check.
-     p1 = sequence->data+(match - options->margin - 1);
-     n1 = revcomp + trim_len - 1;
+     p1 = sequence->data+(match - margin - 1);
+     n1 = revcomp1 + trim_len - 1;
      for (i = 0; i < trim_len; ++i, ++p1, --n1) *n1 = compl_sym[alph_index(alph,*p1)];
-     revcomp[trim_len] = '\0';
+     revcomp1[trim_len] = '\0';
 
       // Compare with second sequence on both strands.
       for (node2=rbtree_next(node); node2 != NULL; node2=rbtree_next(node2)) {
-        i_0++;
 	next = rbtree_next(node2);
 	sequence2 = (SEQUENCE_T*)rbtree_value(node2);
 	match2 = sequence2->primary_match;
 	if (match2 < 0) match2 = -match2;
 
-        // TLB; ignore Ns in counting matches since no secondary can be there.
-        // Check similarity with reverse complement of second sequence, too.
-        int num_pos = 0;
-        int num_neg = 0;
-	p1 = sequence->data+(match - options->margin - 1);
-	p2 = sequence2->data+(match2 - options->margin - 1);
-        n1 = revcomp;
+        // TLB: Check similarity with reverse complement of second sequence, too.
+	p1 = sequence->data+(match - margin - 1);
+	p2 = sequence2->data+(match2 - margin - 1);
+        n1 = revcomp1;
 	pos_similarity = neg_similarity = 0;
-        BOOLEAN_T pos_short_circuit=FALSE, neg_short_circuit=FALSE;
 	int j;
-	for (j = 0; j < trim_len; j++) {
-	  i = perm[j];
-	  if (!alph_is_ambiguous(alph, p2[i])) {	// comparing to both strands of p1
-	    if (!alph_is_ambiguous(alph, p1[i])) {
-	      num_pos++;
-	      if (p1[i] == p2[i]) {
-	        ++pos_similarity;
-	      } 
-            }
-	    if (!alph_is_ambiguous(alph, n1[i])) {
-	      num_neg++;
-	      if (n1[i] == p2[i]) {
-	        ++neg_similarity;
-	      } 
-            }
-	  } // not 'N' in second sequence
+	for (j = 0; j < comp_len; j++) {
+	  i = perm[j];			// Compare positions in random order.
+	  if (p1[i] == p2[i]) {
+	    ++pos_similarity;
+	  } 
+	  if (n1[i] == p2[i]) {
+	    ++neg_similarity;
+	  } 
+          if (j >= sample_r && pos_similarity < threshold && neg_similarity < threshold) break;
 	} // compare sequences
+        similarity = pos_similarity > neg_similarity ? pos_similarity : neg_similarity;
 
-	//if (pos_similarity > max_similarity || neg_similarity > max_similarity) {
-	if ((double)pos_similarity/num_pos > seq_similarity || (double) neg_similarity/num_neg > seq_similarity) {
-          int similarity, num_comp;
-          if (neg_similarity > max_similarity) {	// create reverse complement string
-            char *seq2 = sequence2->data+(match2 - options->margin - 1);
-            if (verbosity == DUMP_VERBOSE) {
-	      int ii;
-              for (ii=0; ii<trim_len; ii++) revcomp[trim_len - ii - 1] = compl_sym[alph_index(alph,seq2[ii])];
-              revcomp[trim_len] = '\0';
-            }
-            similarity = neg_similarity;
-            num_comp = num_neg;
-          } else {
-            similarity = pos_similarity;
-            num_comp = num_pos;
+        // Remove second sequence if too similar to either strand of first sequence.
+	if (j == comp_len && (double)similarity/comp_len > seq_similarity) {
+          if (verbosity == DUMP_VERBOSE && neg_similarity > pos_similarity) {	// create reverse complement string
+            char *seq2 = sequence2->data+(match2 - margin - 1);
+	    int ii;
+            for (ii=0; ii<trim_len; ii++) revcomp2[trim_len - ii - 1] = compl_sym[alph_index(alph,seq2[ii])];
+            revcomp2[trim_len] = '\0';
           }
 	  DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s %s\".\n%*.*s\n%*.*s\n", 
 	      sequence2->name, 
-	      (int)(((double)similarity / (num_comp)) * 100 + 0.5), 
-              neg_similarity > max_similarity ? "(rc)" : "",
+	      (int)(((double)similarity / comp_len) * 100 + 0.5), 
+              neg_similarity > pos_similarity ? "(rc)" : "",
               sequence->name, 
-              trim_len, trim_len, sequence->data+(match - options->margin - 1),
-              trim_len, trim_len, neg_similarity > max_similarity ? revcomp : sequence2->data+(match2 - options->margin - 1)
+              trim_len, trim_len, sequence->data+(match - margin - 1),
+              trim_len, trim_len, neg_similarity > pos_similarity ? revcomp2 : sequence2->data+(match2 - margin - 1)
           );
 	  rbtree_delete(seqs, node2, NULL, NULL);
 	  duplicate_count++;
-//FIXME
-          //fprintf(stderr, "          n_short %10.3f seq1 %8d pairs %12d duplicates %10d\r", (n_short)/(i_0+0.0001), i_1, i_0, duplicate_count);
-          fprintf(stderr, "          seq1 %8d pairs %12d duplicates %10d\r", i_1, i_0, duplicate_count);
 	}
       } // node2
     } // node1
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
     (*sequence_db)->excluded_similar = duplicate_count;
   } // eliminate similar sequences
+//FIXME
+fprintf(stderr, "duplicates %d  ", duplicate_count);
   
 
   DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
@@ -824,7 +835,7 @@ static void calculate_trimmed_filtered_sequences(
     //copy the sequence to trim
     match = sequence->primary_match;
     if (match < 0) match = -match;
-    memcpy(seq_dest, sequence->data+(match - options->margin - 1), sizeof(char) * trim_len);
+    memcpy(seq_dest, sequence->data+(match - margin - 1), sizeof(char) * trim_len);
 
     sequence->data = seq_dest;
     sequence->length = trim_len;
@@ -1437,6 +1448,8 @@ int main(int argc, char **argv) {
   int bin_max;
   time_t start_time;
   clock_t start_clock;
+  time_t end_time;
+  clock_t end_clock;
 
   time(&start_time);
   start_clock = clock();
@@ -1493,6 +1506,11 @@ int main(int argc, char **argv) {
 
   //free the command line options information
   cleanup_options(&options);
+
+  // print time to screen
+  time(&end_time);
+  end_clock = clock();
+  fprintf(stderr, "run_time cpu= %5.2f real= %5.2f\n", ((double)(end_clock - start_clock)) / CLOCKS_PER_SEC, difftime(end_time, start_time));
 
   return EXIT_SUCCESS;
 }

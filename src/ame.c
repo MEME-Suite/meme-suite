@@ -973,7 +973,7 @@ void rsc_get_scores(int argc, char *argv[]) {
     }
 
     //Try shuffling here.
-    shuffle((void**)rankings, seq_num);
+    ame_shuffle((void**)rankings, seq_num);
 
     //Sort it
     qsort (rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_pwm_score);
@@ -1959,7 +1959,7 @@ long double logchoose(unsigned n, unsigned k) {
    Only effective if N is much smaller than RAND_MAX;
    if this may not be the case, use a better random
    number generator. */
-void shuffle(void** array, size_t n)
+void ame_shuffle(void** array, size_t n)
 {
   void *t;
   if (n > 1) {

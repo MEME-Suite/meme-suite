@@ -107,7 +107,11 @@ static inline int best_in_region(
     }
   }
   if (best_lo >= score_threshold) {
-    return hits[(int)(hit_count * ((double)rand()/RAND_MAX))];
+    if (hit_count == 1) {
+      return hits[0];
+    } else {
+      return(hits[(int)(hit_count * ((double)rand()/RAND_MAX))]);
+    }
   }
   return 0;
 }
