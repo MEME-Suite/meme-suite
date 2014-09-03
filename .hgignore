@@ -33,6 +33,10 @@ syntax: regexp
 ^website\.mk$
 .*\.iml$
 
+#dir: m4
+# Libtool macro files
+^m4/*.m4$
+
 # dir: doc
 # generated html
 ^doc/copyright\.html$
