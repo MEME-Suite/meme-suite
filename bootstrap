@@ -85,6 +85,25 @@ if [ $? != 0 ]; then
   exit 1
 fi
 
+PLATFORM=`uname`
+if [ $PLATFORM == "Darwin" ]
+then
+  LIBTOOL_PATH=`which glibtool`
+else
+  LIBTOOL_PATH=`which libtool`
+fi
+echo "Using libtool in $LIBTOOL_PATH"
+LIBTOOL_DIR=`dirname $LIBTOOL_PATH`
+if [ $PLATFORM == "Darwin" ]
+then
+  # On Applex OS X 'libtoolize' is renamed
+  echo "Running glibtoolize"
+  glibtoolize -i -f
+else
+  echo "Running libtoolize"
+  libtoolize -i -f
+fi
+
 ACLOCAL_PATH=`which aclocal`
 echo "Using aclocal in $ACLOCAL_PATH"
 echo "Running aclocal"
@@ -105,26 +124,6 @@ fi
 AUTOMAKE_PATH=`which automake`
 echo "Using automake in $AUTOMAKE_PATH"
 AUTOMAKE_DIR=`dirname $AUTOMAKE_PATH`
-
-PLATFORM=`uname`
-if [ $PLATFORM == "Darwin" ]
-then
-  LIBTOOL_PATH=`which glibtool`
-else
-  LIBTOOL_PATH=`which libtool`
-fi
-echo "Using libtool in $LIBTOOL_PATH"
-LIBTOOL_DIR=`dirname $LIBTOOL_PATH`
-if [ $PLATFORM == "Darwin" ]
-then
-  # On Applex OS X 'libtoolize' is renamed
-  echo "Running glibtoolize"
-  glibtoolize -i -f
-else
-  echo "Running libtoolize"
-  libtoolize -i -f
-fi
-
 echo "Running automake"
 # We use a lot of GNU extensions in our Makefiles so there's 
 # no point in displaying compatibility warnings
