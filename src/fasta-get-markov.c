@@ -325,7 +325,7 @@ static size_t routine_seq_data(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
           if (state->history[j]->letters == NULL) {
             if ((state->history[j]->letters = malloc(sizeof(FMKV_COUNT_T) * opts->alen)) == NULL) {
               fprintf(stderr, "Failed to allocate memory for letter counts"
-                  " at chain depth %d: ", chain);
+                  " at chain depth %d: ", (int)chain);
               perror(NULL);
               exit(EXIT_FAILURE);
             }
@@ -342,7 +342,7 @@ static size_t routine_seq_data(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
           if (state->history[j]->letters == NULL) {
             if ((state->history[j]->letters = malloc(sizeof(FMKV_COUNT_T) * opts->alen)) == NULL) {
               fprintf(stderr, "Failed to allocate memory for letter counts"
-                  " at chain depth %d: ", chain);
+                  " at chain depth %d: ", (int)chain);
               perror(NULL);
               exit(EXIT_FAILURE);
             }

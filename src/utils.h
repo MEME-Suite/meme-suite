@@ -30,6 +30,8 @@ typedef int VERBOSE_T;
 #define BIG HUGE_VAL
 #define LITTLE -BIG
 
+#define SHUFFLE(base, n) shuffle(base, n, sizeof *(base))
+
 extern VERBOSE_T verbosity;
 
 /*
@@ -524,13 +526,9 @@ char *get_command_line(int argc, char* argv[]);
 char *get_job_description(const char* desc_file, const char* desc_message);
 
 /******************************************************************
- * Arrange the N elements of ARRAY in random order.
- * Only effective if N is much smaller than RAND_MAX;
- * if this may not be the case, use a better random
- * number generator.
+ * Randomly shuffle the elements of an array.
 ******************************************************************/
-void shuffle(double* array, size_t n);
-void shuffle_int(int* array, size_t n);
+void shuffle(void *base, size_t n, size_t size);
 
 #endif
 

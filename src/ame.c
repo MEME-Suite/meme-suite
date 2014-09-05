@@ -973,7 +973,8 @@ void rsc_get_scores(int argc, char *argv[]) {
     }
 
     //Try shuffling here.
-    ame_shuffle((void**)rankings, seq_num);
+    //ame_shuffle((void**)rankings, seq_num);
+    SHUFFLE(rankings, seq_num);
 
     //Sort it
     qsort (rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_pwm_score);

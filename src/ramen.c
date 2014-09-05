@@ -697,7 +697,8 @@ ramen_result_t* ramen_do_linreg_test(int motif_num) {
         int repeat_wins = 0;
         for (j=0;j<args.repeats;j++) {
             double repeat_mse = 0;
-            shuffle(x,seq_num); //Shuffle and break the associations between x and y
+            //shuffle(x,seq_num); //Shuffle and break the associations between x and y
+            SHUFFLE(x,seq_num); //Shuffle and break the associations between x and y
             repeat_mse = regress(seq_num, x, y, &m, &b);
             //fprintf(stderr, "Motif %d Repeat %d RMSE: %g MSE: %g\n",motif_index,j,repeat_mse,mse);
             if (repeat_mse <= mse) {

@@ -107,7 +107,7 @@ void ramen_dump_motif(MOTIF_T* m);
 ramen_result_t* ramen_do_linreg_test(int motif_num);
 unsigned long long choose(unsigned n, unsigned k);
 long double logchoose(unsigned n, unsigned k);
-void shuffle(double* array, size_t n);
+//void shuffle(double* array, size_t n);
 double ramen_bonferroni_correction(double, double);
 
 #else

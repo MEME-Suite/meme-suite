@@ -1309,38 +1309,43 @@ char *get_job_description(const char* desc_file, const char* desc_message) {
 }
 
 /********************************************************************************
- * Arrange the N elements of ARRAY in random order.
- * Only effective if N is much smaller than RAND_MAX;
- * if this may not be the case, use a better random
- * number generator.
+Generate random integer in range 0..n-1
 ********************************************************************************/
-void shuffle(double* array, size_t n)
-{
-  double t;
-  if (n > 1) {
-    size_t i;
-    for (i = 0; i < n - 1; i++) {
-      size_t j = i + rand() / (RAND_MAX / (n - i) + 1);
-      t = array[j];
-      array[j] = array[i];
-      array[i] = t;
-    }
-  }
+int rand_int(const unsigned n) {  /* from C FAQ */
+  unsigned d, threshold, r;
+  assert(n > 0);
+  assert(n <= RAND_MAX + 1u);
+  d = (RAND_MAX + 1u) / n;
+  threshold = d * n;
+  do {
+    r = rand();
+  } while(r >= threshold);
+  return r / d;
 }
-void shuffle_int(int* array, size_t n)
-{
-  double t;
-  if (n > 1) {
-    size_t i;
-    for (i = 0; i < n - 1; i++) {
-      size_t j = i + rand() / (RAND_MAX / (n - i) + 1);
-      t = array[j];
-      array[j] = array[i];
-      array[i] = t;
-    }
+
+/********************************************************************************
+Swap to memory regions.
+********************************************************************************/
+void memswap(void *s, void *t, size_t n) {
+  char *a = s;
+  char *b = t;
+
+  while (n--) {  /* if n > 0, do-while might be faster? */
+    const char tmp = *a;
+    *a++ = *b;
+    *b++ = tmp;
   }
 }
 
+/********************************************************************************
+ * Arrange the N elements of ARRAY in random order.
+********************************************************************************/
+void shuffle(void *base, size_t n, size_t size) {
+  for (; n > 1; --n) {
+    const int r = rand_int(n);
+    memswap((char *)base + (n-1) * size, (char *)base + r * size, size);
+  }
+}
 
 /*
  * Local Variables:

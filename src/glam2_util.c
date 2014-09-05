@@ -33,17 +33,6 @@ int can_mul_int(const int x, const int y) {
     return 1;
 }
 
-void memswap(void *s, void *t, size_t n) {
-  char *a = s;
-  char *b = t;
-
-  while (n--) {  /* if n > 0, do-while might be faster? */
-    const char tmp = *a;
-    *a++ = *b;
-    *b++ = tmp;
-  }
-}
-
 /* Return the greatest common divisor of a and b: Euclidean algorithm */
 static size_t gcd(size_t a, size_t b) {
   while (b) {
@@ -235,18 +224,6 @@ double log_sum(const double *ptr, const size_t size) {
   }
 }
 
-int rand_int(const unsigned n) {  /* from C FAQ */
-  unsigned d, threshold, r;
-  assert(n > 0);
-  assert(n <= RAND_MAX + 1u);
-  d = (RAND_MAX + 1u) / n;
-  threshold = d * n;
-  do {
-    r = rand();
-  } while(r >= threshold);
-  return r / d;
-}
-
 double rand_dbl(const double n) {
   double r;
   assert(n == n);  /* check for NaN */
@@ -270,7 +247,7 @@ double *pick_dbl(const double *ptr, const size_t size) {
   return (double *)ptr;  /* strange that this cast is needed */
 }
 
-void shuffle(void *base, size_t n, size_t size) {
+void glam2_shuffle(void *base, size_t n, size_t size) {
   for (; n > 1; --n) {
     const int r = rand_int(n);
     memswap((char *)base + (n-1) * size, (char *)base + r * size, size);

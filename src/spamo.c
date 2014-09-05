@@ -125,8 +125,7 @@ typedef struct SPAMO_OPTIONS {
   BOOLEAN_T output_peak_sets;
   BOOLEAN_T xslt;
   // Control sampling for speedup of sequence similarity check.
-  int sample_r;
-  int sample_t;
+  double odds;
 } SPAMO_OPTIONS_T;
 
 /**************************************************************************
@@ -187,6 +186,11 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     is required to exclude the sequence as redundant;\n"
     "                     set <fract> to 0 to skip sequence redundancy check;\n"
     "                     default: 0.5\n"
+    "    -odds <odds>     odds ratio used for speedup of the redundant\n"
+    "                     sequence check; low values may cause some \n"
+    "                     redundant sequences to be missed; set <odds>\n"
+    "                     to 0 to do full-length check;\n"
+    "                     default: 20\n"
     "    -cutoff <pvalue> cutoff for spacings to be considered significant;\n"
     "                     default: 0.05\n"
     "    -evalue <evalue> minimum E-value for printing secondary motifs;\n"
@@ -255,8 +259,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define MINSCORE 508
 #define DEV_NOXSLT 509
 #define SHOW_VERSION 510
-#define SAMPLE_RATE 511
-#define SAMPLE_THRESH 512
+#define ODDS_RATIO 511
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -298,8 +301,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"znoxslt", no_argument, NULL, DEV_NOXSLT},
     {"zpeaks", no_argument, NULL, DEV_PEAKS},
     {"version", no_argument, NULL, SHOW_VERSION},
-    {"sample_r", required_argument, NULL, SAMPLE_RATE},
-    {"sample_t", required_argument, NULL, SAMPLE_THRESH},
+    {"odds", required_argument, NULL, ODDS_RATIO},
     {NULL, 0, NULL, 0} //boundary indicator
   };
 
@@ -334,8 +336,8 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->secondary_files = arraylst_create();
   options->primary_cisml = NULL;
   options->secondary_cismls = arraylst_create();
-  options->sample_r = 0;
-  options->sample_t = 0;
+  options->odds = 20;
+
   //meme file loading defaults (same as FIMO)
   options->pseudocount = 0.1;
   options->bg_filename = NULL;
@@ -455,17 +457,12 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         fprintf(stdout, VERSION "\n");
         exit(EXIT_SUCCESS);
         break;
-      case SAMPLE_RATE:
-        options->sample_r = strtod(optarg, NULL);
+      case ODDS_RATIO:
+        options->odds = strtof(optarg, NULL);
         if (options->pseudocount < 0) {
-          usage(options, "Sample rate must be positive but got \"%s\".", optarg);
+          usage(options, "Odds ratio must be positive but got \"%s\".", optarg);
         }
         break;
-      case SAMPLE_THRESH:
-        options->sample_t = strtod(optarg, NULL);
-        if (options->pseudocount < 0) {
-          usage(options, "Sample threshold must be positive but got \"%s\".", optarg);
-        }
         break;
       case '?':           //unrecognised or ambiguous argument
         bad_argument = TRUE;
@@ -623,11 +620,10 @@ static void calculate_trimmed_filtered_sequences(
   FILE *fasta_fp;
   BOOLEAN_T created;
 
-  //FIXME: TLB Remove this stuff when new alphabet stuff is merged.
+  //FIXME: TLB Fix this stuff when new alphabet stuff is merged.
   ALPH_T alph = DNA_ALPH;
   assert(alph == DNA_ALPH);
   char compl_sym[20];
- // fprintf(stderr, "%d %d %d %d %d\n", alph_index(alph, 'A'), alph_index(alph, 'C'), alph_index(alph, 'G'),  alph_index(alph, 'T'), alph_index(alph, 'N'));
   compl_sym[alph_index(alph, 'A')] = 'T';
   compl_sym[alph_index(alph, 'C')] = 'G';
   compl_sym[alph_index(alph, 'G')] = 'C';
@@ -650,13 +646,39 @@ static void calculate_trimmed_filtered_sequences(
   // Note: the primary motif positions are not included for speed.
   int *perm = (int *)mm_malloc(sizeof(int) * comp_len); 
   for (i=0; i<comp_len; i++) perm[i] = (i < margin) ? i : i+width;
-  shuffle_int(perm, comp_len);
+  //shuffle_int(perm, comp_len);
+  SHUFFLE(perm, comp_len);
   //for (i=0; i<comp_len; i++) fprintf(stdout, "%d %d\n", i, perm[i]);
 
   // Calculate the maximum number of matches to achieve a given
   // odds-ratio for each number of comparisons given:
   //  1) the maximum desired similarity
   //  2) the background frequencies of the letters
+  int *min_similarity = (int*) mm_malloc((comp_len+1) * sizeof(int));
+  {
+    double a_prob = get_array_item(alph_index(alph, 'A'), background);
+    double c_prob = get_array_item(alph_index(alph, 'C'), background);
+    double g_prob = get_array_item(alph_index(alph, 'G'), background);
+    double t_prob = get_array_item(alph_index(alph, 'T'), background);
+    double bg_match_prob = (a_prob*a_prob) + (c_prob*c_prob) + (g_prob*g_prob) + (t_prob*t_prob);
+    //printf("bg_match_prob %f sequence_similarity %f\n", bg_match_prob, options->sequence_similarity);
+    if (bg_match_prob >= options->sequence_similarity) 
+      die("Value of -shared (%.2f) must be greater than expected similarity (%.2f).\n", options->sequence_similarity, bg_match_prob);
+    // Lookup-table for the mininum number of matches required at each length to be too similar.
+    // Value is the number of minimum number matching positions for the desired odds ratio.
+    double p1 = bg_match_prob;
+    double q1 = 1 - p1;
+    double p2 = options->sequence_similarity;
+    double q2 = 1 - p2;
+    int r;
+    double odds = options->odds;		// Desired odds ratio.
+    for (r=1; r<=comp_len; r++) {
+      int t = (log(odds) - (r * log(q1/q2))) / log( (p1*q2)/(p2*q1) );
+      double odds = pow(p1/p2, t) * pow(q1/q2, r-t);
+      min_similarity[r] = (odds == 0 || (t == 0 && odds < odds)) ? -1 : t;
+      //printf("r %d t %d %d odds_ratio %.3g\n", r, t, min_similarity[r], odds);
+    }
+  }
 
   // read the entire fasta file into memory...
   DEBUG_MSG(NORMAL_VERBOSE, "Loading All Sequences\n");
@@ -736,7 +758,7 @@ static void calculate_trimmed_filtered_sequences(
     sequence = (SEQUENCE_T*)rbtree_value(node);
     int match = sequence->primary_match;
     if (match < 0) match = -match;
-    char *p1 = sequence->data+(match - margin - 1);
+    p1 = sequence->data+(match - margin - 1);
     for (i=0; i<trim_len; i++) {
       if (alph_is_ambiguous(alph, p1[i])) {
         DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": ambiguous characters in margins.\n", sequence->name);
@@ -753,8 +775,6 @@ static void calculate_trimmed_filtered_sequences(
   //remove sequences that are too similar to each other in the margin around the match
   if (options->sequence_similarity > 0 && options->sequence_similarity <= 1 ) {
     DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
-    int sample_r = options->sample_r;
-    int threshold = options->sample_t;	// fewer matches will cause short-circuit
     double seq_similarity = options->sequence_similarity;
     duplicate_count = 0;
     for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
@@ -789,7 +809,7 @@ static void calculate_trimmed_filtered_sequences(
 	  if (n1[i] == p2[i]) {
 	    ++neg_similarity;
 	  } 
-          if (j >= sample_r && pos_similarity < threshold && neg_similarity < threshold) break;
+          if (pos_similarity <= min_similarity[j+1] && neg_similarity < min_similarity[j+1]) break;
 	} // compare sequences
         similarity = pos_similarity > neg_similarity ? pos_similarity : neg_similarity;
 
@@ -818,7 +838,7 @@ static void calculate_trimmed_filtered_sequences(
     (*sequence_db)->excluded_similar = duplicate_count;
   } // eliminate similar sequences
 //FIXME
-fprintf(stderr, "duplicates %d  ", duplicate_count);
+  //fprintf(stderr, "duplicates %d  ", duplicate_count);
   
 
   DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
@@ -828,7 +848,6 @@ fprintf(stderr, "duplicates %d  ", duplicate_count);
   seq_dest = *trimmed_sequence_data;
   for (node = rbtree_first(seqs), i = 0; node != NULL; node = rbtree_next(node), ++i) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
-//FIXME
     if (verbosity == DUMP_VERBOSE) fprintf(stdout, ">%s\n%s\n", sequence->name, sequence->data);
     //allocate an index
     sequence->index = i;
@@ -1315,6 +1334,8 @@ void output_model(FILE *xml_output, int argc, char **argv, SPAMO_OPTIONS_T *opti
   output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<seq_max_shared_fract>%g</seq_max_shared_fract>\n", options->sequence_similarity);
   output_indent(xml_output, tab, indent + 1);
+  fprintf(xml_output, "<seq_odds_ratio>%g</seq_odds_ratio>\n", options->odds);
+  output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<seq_min_hit_score>%g</seq_min_hit_score>\n", options->score_threshold);
   output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<redundant_overlap>%d</redundant_overlap>\n", options->overlap);
@@ -1466,7 +1487,6 @@ int main(int argc, char **argv) {
 
   calculate_trimmed_filtered_sequences(&options, primary_motif, background, 
       &trimmed_sequence_data, &sequence_db, &sequences);
-
   load_secondary_motifs(&options, background, &secondary_dbs, &secondary_motifs);
 
   load_secondary_matches(&options, sequences, primary_motif, secondary_dbs, secondary_motifs, background);
