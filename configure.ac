@@ -4,32 +4,20 @@
 ##
 ##
 
-AC_PREREQ(2.53)
-AC_INIT([meme], [4.10.0])
+AC_PREREQ([2.69])
+AC_INIT([meme],[4.10.0])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE(
-  m4_esyscmd(
-    [
-      echo 1.9
-      echo tar-pax
-      case `automake --version | head -n 1` in 
-        *1.9*);; 
-        *1.10*);; 
-        *1.11*);; 
-        *) echo subdir-objects;; 
-      esac
-    ]
-  )
-)
+AC_CONFIG_MACRO_DIR([m4])
+AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
 AC_PROG_CC
 AC_PROG_CC_C_O
-AC_PROG_LIBTOOL
+LT_INIT
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
 AC_PATH_PROG(LD, ld)
@@ -70,7 +58,18 @@ AC_TYPE_SIZE_T
 AC_FUNC_FORK
 AC_FUNC_MALLOC
 AC_FUNC_REALLOC
-AC_TYPE_SIGNAL
+AC_DIAGNOSE([obsolete],[your code may safely assume C89 semantics that RETSIGTYPE is void.
+Remove this warning and the `AC_CACHE_CHECK' when you adjust the code.])dnl
+AC_CACHE_CHECK([return type of signal handlers],[ac_cv_type_signal],[AC_COMPILE_IFELSE(
+[AC_LANG_PROGRAM([#include <sys/types.h>
+#include <signal.h>
+],
+		 [return *(signal (0, 0)) (0) == 1;])],
+		   [ac_cv_type_signal=int],
+		   [ac_cv_type_signal=void])])
+AC_DEFINE_UNQUOTED([RETSIGTYPE],[$ac_cv_type_signal],[Define as the return type of signal handlers
+		    (`int' or `void').])
+
 AC_FUNC_STAT
 AC_CHECK_FUNCS([floor getcwd gethostbyname isascii memset pow rint socket sqrt strchr strcspn strdup strspn strstr])
 AC_CHECK_FUNCS([strlcpy], [have_strlcpy=yes], [have_strlcpy=no])

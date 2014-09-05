@@ -23,6 +23,8 @@ XFAIL_TESTS =
 
 check_SCRIPTS = test_driver
 
+TEST_LOG_DRIVER = $(PERL) test_driver
+
 TESTS = $(TEST_FILES)
 
 EXTRA_DIST = $(DATA_FILES) $(TEST_FILES) $(OBSOLETE_TEST_FILES) test_driver.pl.in
