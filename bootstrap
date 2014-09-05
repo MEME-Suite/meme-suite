@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 ##
 ## Purpose: to generate GNU configure script. 
 ## execute this file IFF:
