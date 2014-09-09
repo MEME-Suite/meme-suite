@@ -244,7 +244,7 @@ END {
     if (year==min_year) { min = min_month; } else { min = 1; }
     if (year==max_year) { max = max_month; } else { max = 12; }
     for (imonth=min; imonth<=max; imonth++) {
-      printf("\'%s\' %d", smonth[imonth], x) > com;
+      printf("'%s' %d", smonth[imonth], x) > com;
       if (! (year==max_year && imonth==max) ) printf(", ") > com;
       if (t == 1) {
         y = nusers[year,imonth];
