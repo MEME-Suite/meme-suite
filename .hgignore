@@ -167,6 +167,7 @@ logging.conf
 ^src/mhmme$
 ^src/mhmms$
 ^src/mhmmscan$
+^src/motif-shuffle-columns$
 ^src/motiph$
 ^src/parallel/meme$
 ^src/pmp_bf$

@@ -77,6 +77,7 @@ PROGS = \
   mast2txt \
   mcast \
   meme2images \
+  motif-shuffle-columns \
   motiph \
   pmp_bf \
   ramen \
@@ -394,6 +395,10 @@ mhmms_SOURCES = mhmms.c
 mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mhmmscan_LDADD = libcommon.la
 mhmmscan_SOURCES = mhmmscan.c
+
+motif_shuffle_columns_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+motif_shuffle_columns_LDADD = libcommon.la 
+motif_shuffle_columns_SOURCES = motif-shuffle-columns.c
 
 motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motiph_LDADD = libcommon.la 
