@@ -204,7 +204,7 @@ void mxml_start_alphabet(void *ctx, MEME_IO_XML_ALPH_T type, char *name) {
  * MEME > training_set > alphabet > letter
  * Read in a identifier and symbol pair for a letter.
  ****************************************************************************/
-void mxml_alphabet_letter(void *ctx, char *id, char symbol, char complement, char *name, int colour) {
+void mxml_alphabet_letter(void *ctx, char *id, char symbol, char complement, char *equals, char *name, int colour) {
   CTX_T *data;
   char sym[2];
   data = (CTX_T*)ctx;
@@ -217,7 +217,11 @@ void mxml_alphabet_letter(void *ctx, char *id, char symbol, char complement, cha
     }
     // Note: don't bother checking complement value as it will not be set
   } else {
-    alph_reader_core(data->alph_rdr, symbol, name, colour, complement);
+    if (equals == NULL) {
+      alph_reader_core(data->alph_rdr, symbol, name, colour, complement);
+    } else {
+      alph_reader_ambig(data->alph_rdr, symbol, name, colour, equals);
+    }
   }
   // create a mapping from the id to the symbol
   sym[0] = symbol;
@@ -233,6 +237,7 @@ void mxml_alphabet_letter(void *ctx, char *id, char symbol, char complement, cha
  * amino-acid (RNA is apparently classed as nucleotide).
  ****************************************************************************/
 void mxml_end_alphabet(void *ctx) {
+  PARMSG_T *message;
   CTX_T *data;
   RBNODE_T *node;
   char *id, symbol;
@@ -240,11 +245,25 @@ void mxml_end_alphabet(void *ctx) {
   int i;
 
   data = (CTX_T*)ctx;
-  if (data->alph != NULL) {
+  if (data->alph == NULL) { // Custom alphabet
+    alph_reader_done(data->alph_rdr);
+    // report any errors that the alphabet reader found
+    while (alph_reader_has_message(data->alph_rdr)) {
+      message = alph_reader_next_message(data->alph_rdr);
+      if (message->severity == SEVERITY_ERROR) {
+        local_error(data, "The alphabet parser reported: %s.\n", message->message);
+      }
+      parmsg_destroy(message);
+    }
+    // try to get an alphabet
+    data->alph = alph_reader_alphabet(data->alph_rdr);
+    alph_reader_destroy(data->alph_rdr);
+    data->alph_rdr = NULL;
+  } else { // legacy alphabet
     exists = mm_malloc(sizeof(bool) * alph_size_core(data->alph));
     // set list to false
     for (i = 0; i < alph_size_core(data->alph); i++) exists[i] = false;
-    // check that id's were defined for all the alphabet symbols
+    // check that id's were defined for all the core alphabet symbols
     for (node = rbtree_first(data->letter_lookup); node != NULL; node = rbtree_next(node)) {
       id = (char*)rbtree_key(node);
       symbol = ((char*)rbtree_value(node))[0];
@@ -267,48 +286,17 @@ void mxml_end_alphabet(void *ctx) {
 
 /*****************************************************************************
  * MEME > training_set > ambigs > letter
+ * not used in modern meme outputs
  ****************************************************************************/
-void mxml_ambigs_letter(void *ctx, char *id, char symbol, char *equals, char *name, int colour) {
+void mxml_ambigs_letter(void *ctx, char *id, char symbol) {
   CTX_T *data;
   char sym[2];
   data = (CTX_T*)ctx;
-  if (data->alph == NULL) {
-    if (equals != NULL) {
-      alph_reader_ambig(data->alph_rdr, symbol, name, colour, equals);
-    } else {
-      local_error(data, "The attribute letter::equals is missing for symbol %c "
-          " and a valid alphabet id has not been supplied.\n");
-    }
-  }
   // create a mapping from the id to the symbol
   sym[0] = symbol;
   sym[1] = '\0';
   if (!rbtree_make(data->letter_lookup, id, sym)) {
     local_error(data, "The letter identifier %s has been used before.\n", id);
-  }
-}
-
-/*****************************************************************************
- * MEME > training_set > /ambigs
- ****************************************************************************/
-void mxml_end_ambigs(void *ctx) {
-  CTX_T *data;
-  PARMSG_T *message;
-  data = (CTX_T*)ctx;
-  if (data->alph == NULL) {
-    alph_reader_done(data->alph_rdr);
-    // report any errors that the alphabet reader found
-    while (alph_reader_has_message(data->alph_rdr)) {
-      message = alph_reader_next_message(data->alph_rdr);
-      if (message->severity == SEVERITY_ERROR) {
-        local_error(data, "The alphabet parser reported: %s.\n", message->message);
-      }
-      parmsg_destroy(message);
-    }
-    // try to get an alphabet
-    data->alph = alph_reader_alphabet(data->alph_rdr);
-    alph_reader_destroy(data->alph_rdr);
-    data->alph_rdr = NULL;
   }
 }
 
@@ -645,7 +633,6 @@ void* mxml_create(const char *optional_filename, int options) {
   parser->callbacks->handle_alphabet_letter = mxml_alphabet_letter;
   parser->callbacks->end_alphabet = mxml_end_alphabet;
   parser->callbacks->handle_ambigs_letter = mxml_ambigs_letter;
-  parser->callbacks->end_ambigs = mxml_end_ambigs;
   parser->callbacks->handle_strands = mxml_handle_strands;
   parser->callbacks->handle_bf_aa_value = mxml_background_value;
   parser->callbacks->end_background_frequencies = mxml_end_background;

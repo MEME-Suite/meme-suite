@@ -244,6 +244,8 @@
       <xsl:if test="$motif/@nsites &gt; 0"><xsl:text> nsites= </xsl:text><xsl:value-of select="$motif/@nsites"/></xsl:if>
       <xsl:text> E= </xsl:text><xsl:value-of select="$motif/@evalue"/><xsl:text> &newline;</xsl:text>
       <xsl:for-each select="$motif/pos">
+        <xsl:variable name="pos" select="."/>
+        <!--
         <xsl:variable name="psum" select="@A + @C + @G + @T"/>
         <xsl:variable name="delta" select="0.01"/>
         <xsl:if test="($psum &gt; 1 and $psum - 1 &gt; $delta) or ($psum &lt; 1 and 1 - $psum &gt; $delta)">
@@ -252,6 +254,11 @@
             (delta <xsl:value-of select="$delta"/>).
           </xsl:message>
         </xsl:if>
+        -->
+        <xsl:for-each select="/tomtom/model/alphabet/letter[not(@equals)]">
+          <xsl:value-of select="$pos/@*[local-name()=@id]"/>
+          <xsl:if test="position() != last()"><xsl:text> </xsl:text></xsl:if>
+        </xsl:for-each>
         <xsl:value-of select="@A"/><xsl:text> </xsl:text><xsl:value-of select="@C"/><xsl:text> </xsl:text>
         <xsl:value-of select="@G"/><xsl:text> </xsl:text><xsl:value-of select="@T"/>
         <xsl:text>&newline;</xsl:text>

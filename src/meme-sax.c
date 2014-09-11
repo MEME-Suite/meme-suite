@@ -324,7 +324,7 @@ static void start_ele_training_set(PS_T *ps, const xmlChar **attrs) {
   }
   meme_push_es(ps, PS_IN_LETTER_FREQUENCIES, ES_ONCE);
   meme_push_es(ps, PS_IN_SEQUENCE, ES_ONE_OR_MORE);
-  meme_push_es(ps, PS_IN_AMBIGS, ES_ONCE);
+  meme_push_es(ps, PS_IN_AMBIGS, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_ALPHABET, ES_ONCE);
 }
 
@@ -1036,24 +1036,25 @@ static void end_ele_scanned_sites(PS_T *ps) {
  * MEME > training_set > alphabet > letter
  ****************************************************************************/
 static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
-  char *id, *name, symbol, complement;
+  char *id, *name, *equals, symbol, complement;
   int colour;
 
-  char* names[5] = {"colour", "complement", "id", "name", "symbol"};
-  int (*parsers[5])(char*, void*) = {ld_hex, ld_char, ld_str, ld_str, ld_char};
-  void *data[5] = {&colour, &complement, &id, &name, &symbol};
-  BOOLEAN_T required[5] = {FALSE, FALSE, TRUE, FALSE, TRUE};
-  BOOLEAN_T done[5];
+  char* names[6] = {"colour", "complement", "equals", "id", "name", "symbol"};
+  int (*parsers[6])(char*, void*) = {ld_hex, ld_char, ld_str, ld_str, ld_str, ld_char};
+  void *data[6] = {&colour, &complement, &equals, &id, &name, &symbol};
+  BOOLEAN_T required[6] = {FALSE, FALSE, FALSE, TRUE, FALSE, TRUE};
+  BOOLEAN_T done[6];
 
   name = NULL;
+  equals = NULL;
   complement = '\0';
   colour = -1;
-  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 5, names, parsers, data, required, done);
+  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 6, names, parsers, data, required, done);
 
-  ps->seen_alen++;
+  if (equals == NULL) ps->seen_alen++;
 
   if (ps->callbacks->handle_alphabet_letter && ps->state != PS_ERROR) {
-    ps->callbacks->handle_alphabet_letter(ps->user_data, id, symbol, complement, name, colour);
+    ps->callbacks->handle_alphabet_letter(ps->user_data, id, symbol, complement, equals, name, colour);
   }
 }
 
@@ -1061,22 +1062,18 @@ static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
  * MEME > training_set > ambigs > letter
  ****************************************************************************/
 static void start_ele_ambigs_letter(PS_T *ps, const xmlChar **attrs) {
-  char *id, *name, *equals, symbol;
-  int colour;
+  char *id, symbol;
 
-  char* names[5] = {"colour", "equals", "id", "name", "symbol"};
-  int (*parsers[5])(char*, void*) = {ld_hex, ld_str, ld_str, ld_str, ld_char};
-  void *data[5] = {&colour, &equals, &id, &name, &symbol};
-  BOOLEAN_T required[5] = {FALSE, FALSE, TRUE, FALSE, TRUE};
-  BOOLEAN_T done[5];
+  char* names[2] = {"id", "symbol"};
+  int (*parsers[2])(char*, void*) = {ld_str, ld_char};
+  void *data[2] = {&id, &symbol};
+  BOOLEAN_T required[2] = {TRUE, TRUE};
+  BOOLEAN_T done[2];
 
-  equals = NULL;
-  name = NULL;
-  colour = -1;
-  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 5, names, parsers, data, required, done);
+  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 2, names, parsers, data, required, done);
 
   if (ps->callbacks->handle_ambigs_letter && ps->state != PS_ERROR) {
-    ps->callbacks->handle_ambigs_letter(ps->user_data, id, symbol, equals, name, colour);
+    ps->callbacks->handle_ambigs_letter(ps->user_data, id, symbol);
   }
 }
 

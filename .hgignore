@@ -104,6 +104,7 @@ logging.conf
 ^scripts/mhmm2html$
 ^scripts/psp-gen$
 ^scripts/texit$
+^scripts/tomtom_xml_to_html$
 ^scripts/update-plot-usage$
 ^scripts/update-sequence-db$
 

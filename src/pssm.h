@@ -94,11 +94,21 @@ void compute_motif_score_matrix(
   MATRIX_T** motif_score_matrix
 );
 
+void scale_score_matrix(
+  MATRIX_T *matrix, // The matrix (IN/OUT)
+  int rows, int cols, // Rows and columns to access in matrix (IN)
+  PRIOR_DIST_T *prior_dist, // Distribution of priors (OPTIONAL IN)
+  double alpha, // Fraction of all TFBS that are in the TFBS of interest (IN)
+  int range, // The desired range (IN)
+  double *offset_p, // Set to calculated range (OPTIONAL OUT)
+  double *scale_p // Set to calculated scale (OPTIONAL OUT)
+);
+
 void scale_pssm(
-  PSSM_T *pssm,		          // The PSSM. (IN/OUT)
+  PSSM_T *pssm, // The PSSM. (IN/OUT)
   PRIOR_DIST_T *prior_dist, // Distribution of priors (IN)
-  double alpha,             // Fraction of all TFBS that are the TFBS of interest
-  int range 			          // The desired range. (IN) 
+  double alpha, // Fraction of all TFBS that are the TFBS of interest (IN)
+  int range // The desired range. (IN) 
 );
 
 ARRAY_T *scale_prior_dist(

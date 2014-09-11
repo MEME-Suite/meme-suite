@@ -50,7 +50,8 @@ NORMAL_PERL_MOD = \
   MotifInMemeXML.pm \
   MotifUtils.pm \
   PriorUtils.pm \
-  ReadFastaFile.pm 
+  ReadFastaFile.pm \
+  TomtomSAX.pm
 
 OTHER_PERL_MOD = \
   CombDynProg.pm \
@@ -112,6 +113,7 @@ BUILT_UTILS = \
   sites2meme \
   taipale2meme \
   tamo2meme \
+  tomtom_xml_to_html \
   transfac2meme \
   uniprobe2meme
 

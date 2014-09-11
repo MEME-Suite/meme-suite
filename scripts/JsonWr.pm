@@ -71,7 +71,7 @@ sub end_object_value {
   }
   print $dest '}';
   $self->{column} += 1;
-  die("Empty state stack") unless @{$self->{stack}};
+  confess("Empty state stack") unless @{$self->{stack}};
   $self->{state} = pop(@{$self->{stack}});
 }
 
@@ -104,7 +104,7 @@ sub end_array_value {
   }
   print $dest ']';
   $self->{column} += 1;
-  die("Empty state stack") unless @{$self->{stack}};
+  confess("Empty state stack") unless @{$self->{stack}};
   $self->{state} = pop(@{$self->{stack}});
 }
 
@@ -140,9 +140,9 @@ sub num_value {
   my $self = shift;
   $self->{logger}->trace("call JsonWr::num_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value, %options) = @_;
-  die("Value $value is not a number!") unless looks_like_number($value);
+  confess("Value $value is not a number!") unless looks_like_number($value);
   if ($value =~ m/Inf(inity)?/i) {
-    die("Infinity is not allowed unless specifically requested as it must".
+    confess("Infinity is not allowed unless specifically requested as it must".
       " be represented as a string.") unless $options{ALLOW_INF};
     $value = '"inf"';
   }
@@ -295,7 +295,7 @@ sub _enforce_state {
   for (my $i = 0; $i < scalar(@states); $i++) {
     return if ($self->{state} == $states[$i]);
   }
-  die("Illegal state");
+  confess("Illegal state");
 }
 
 sub _unwind_stack {
@@ -311,7 +311,7 @@ sub _unwind_stack {
     } elsif ($self->{state} == $STATE_PROPERTY) {
       $self->null_value();
     } else {
-      die("Illegal state");
+      confess("Illegal state");
     }
   }
 }
@@ -439,7 +439,7 @@ sub _write_value {
   print $dest $value;
   $self->{column} += length($value);
   if ($self->{state} == $STATE_PROPERTY) {
-    die("Empty state stack") unless @{$self->{stack}};
+    confess("Empty state stack") unless @{$self->{stack}};
     $self->{state} = pop(@{$self->{stack}});
   } else { # ARRAY
     $self->{state} = $STATE_ML_ARRAY;

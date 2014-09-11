@@ -390,3 +390,35 @@ function add_text_header_cell(row, text, help_topic, cls) {
   }
   add_header_cell(row, node, help_topic, cls);
 }
+
+function setup_help() {
+  "use strict";
+  function _helper(button) {
+    "use strict";
+    var topic;
+    if (button.hasAttribute("data-topic")) {
+      topic = button.getAttribute("data-topic");
+      if (document.getElementById(topic) != null) {
+        button.addEventListener("click", function() {
+          help_popup(button, topic);
+        }, false);
+      } else {
+        button.style.visibility = "hidden";
+      }
+    }
+  }
+  var help_buttons, i;
+  help_buttons = document.querySelectorAll(".help");
+  for (i = 0; i < help_buttons.length; i++) {
+    _helper(help_buttons[i]);
+  }
+}
+
+// anon function to avoid polluting global scope
+(function() {
+  "use strict";
+  window.addEventListener("load", function load(evt) {
+    window.removeEventListener("load", load, false);
+    setup_help();
+  }, false);
+})();

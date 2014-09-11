@@ -532,3 +532,33 @@ void str_append_path(STR_T *strb, int segments, ...) {
   }
 }
 
+/*
+ * str_append_evalue
+ * Appends a log10 evalue.
+ */
+void str_append_evalue(STR_T *strb, double log10_ev, int prec) {
+  char *buf;
+  int size, written, needed;
+  buf = strb->data+(strb->size);
+  size = strb->space - strb->size;
+  written = log10_evalue_to_string(log10_ev, prec, buf, size);
+  if (written >= size) {
+    resize(strb, strb->space + (written - size) + 1);
+    buf = strb->data+(strb->size);
+    size = strb->space - strb->size;
+    written = log10_evalue_to_string(log10_ev, prec, buf, size);
+    assert(written < size);
+  }
+  strb->size += written;
+  strb->data[strb->size] = '\0';
+}
+
+/*
+ * str_evalue
+ * sets the string to the log10 evalue and returns the string.
+ */
+char* str_evalue(STR_T *strb, double log10_ev, int prec) {
+  str_clear(strb);
+  str_append_evalue(strb, log10_ev, prec);
+  return strb->data;
+}

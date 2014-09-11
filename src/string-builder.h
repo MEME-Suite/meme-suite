@@ -240,4 +240,16 @@ void str_ensure(STR_T *strb, int new_capacity);
  */
 void str_append_path(STR_T *strb, int segments, ...);
 
+/*
+ * str_append_evalue
+ * Appends a log10 evalue.
+ */
+void str_append_evalue(STR_T *strb, double log10_ev, int prec);
+
+/*
+ * str_evalue
+ * sets the string to the log10 evalue and returns the string.
+ */
+char* str_evalue(STR_T *strb, double log10_ev, int prec);
+
 #endif

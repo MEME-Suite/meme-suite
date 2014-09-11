@@ -364,6 +364,46 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
 }
 
 /*
+ * alph_xml_print
+ * print the alphabet to a file.
+ */
+void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out) {
+  int i, j;
+  STR_T *b;
+  b = str_create(10);
+  fprintf(out, "%s<alphabet name=\"%s\">\n", pad, alph_name(alphabet));
+  // Print alphabet
+  for (i = 0; i < alph_size_full(alphabet); i++) {
+    fprintf(out, "%s%s<letter id=\"%s\" symbol=\"%c\"", pad, indent,
+        alph_xml_id(alphabet, i, b), alph_char(alphabet, i));
+    if (alph_aliases(alphabet, i)[0] != '\0') {
+      fprintf(out, " aliases=\"%s\"", alph_aliases(alphabet, i));
+    }
+    if (alph_ncomprise(alphabet, i) == 1) { // core symbol
+      if (alph_has_complement(alphabet)) {
+        fprintf(out, " complement=\"%c\"", 
+            alph_char(alphabet, alph_complement(alphabet, i)));
+      }
+    } else { // ambiguous symbol
+      str_clear(b);
+      for (j = 0; j < alph_ncomprise(alphabet, i); j++) {
+        str_appendf(b, "%c", alph_char(alphabet, alph_comprise(alphabet, i, j)));
+      }
+      fprintf(out, " equals=\"%s\"", str_internal(b));
+    }
+    if (alph_has_sym_name(alphabet, i)) {
+      fprintf(out, " name=\"%s\"", alph_sym_name(alphabet, i));
+    }
+    if (alph_colour(alphabet, i)) {
+      fprintf(out, " colour=\"%06X\"", alph_colour(alphabet, i));
+    }
+    fprintf(out, "/>\n");
+  }
+  fprintf(out, "%s</alphabet>\n", pad);
+  str_destroy(b, false);
+}
+
+/*
  * return the count of complementary pairs
  */
 int alph_size_pairs(const ALPH_T *a) {

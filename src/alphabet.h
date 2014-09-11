@@ -10,6 +10,7 @@
 #define ALPHABET_H
 
 #include "array.h"
+#include "string-builder.h"
 #include "utils.h"
 
 #include <assert.h>
@@ -150,6 +151,12 @@ void alph_release(ALPH_T *alphabet);
 void alph_print(ALPH_T *alphabet, bool header, FILE *out);
 
 /*
+ * alph_xml_print
+ * print the alphabet to a file.
+ */
+void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out);
+
+/*
  * alph_equal
  * test if two alphabets are the same.
  */
@@ -259,6 +266,25 @@ static inline bool alph_has_sym_name(ALPH_T *alph, int index) {
  * Get the symbol name at an index of the alphabet
  */
 #define alph_sym_name(alph, index) ((alph)->names[(index) + 1])
+
+/*
+ * Get an ID that can represent the symbol in XML as an ID field
+ * or even as an attribute.
+ */
+static inline char* alph_xml_id(ALPH_T *alph, int index, STR_T* buffer) {
+  char s;
+  s = alph->symbols[index + 1];
+  str_clear(buffer);
+  if ((s >= 'A' && s <= 'Z') || (s >= 'a' && s <= 'z')) {
+    str_appendf(buffer, "%c", s);
+  } else if (s >= '0' && s <= '9') {
+    str_appendf(buffer, "n%c", s);
+  } else {
+    // any other symbols get encoded as hexadecimal
+    str_appendf(buffer, "x%2X", (uint8_t)s);
+  }
+  return str_internal(buffer);
+}
 
 /*
  * Get the number of comprising core symbols at an index of the alphabet

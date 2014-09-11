@@ -1929,15 +1929,15 @@ static void print_meme_training_set_xml(
     dataset->datafile,
     dataset->n_samples
   );
+  /*
   fprintf(outfile,
     "<alphabet name=\"%s\">\n",
     alph_name(dataset->alph)
   );
   // Print alphabet
-  char sym;
   for (i = 0; i < alph_size_core(dataset->alph); i++) {
-    sym = alph_char(dataset->alph, i);
-    fprintf(outfile, "<letter id=\"%s\" symbol=\"%c\"", sym_2_id(sym, b), sym);
+    fprintf(outfile, "<letter id=\"%s\" symbol=\"%c\"", 
+        alph_xml_id(dataset->alph, i, b), alph_char(dataset->alph, i));
     if (alph_aliases(dataset->alph, i)[0] != '\0') {
       fprintf(outfile, " aliases=\"%s\"", alph_aliases(dataset->alph, i));
     }
@@ -1957,8 +1957,8 @@ static void print_meme_training_set_xml(
   // Print ambiguous characters
   fprintf(outfile, "<ambigs>\n");
   for (; i < alph_size_full(dataset->alph); i++) {
-    sym = alph_char(dataset->alph, i);
-    fprintf(outfile, "<letter id=\"%s\" symbol=\"%c\"", sym_2_id(sym, b), sym);
+    fprintf(outfile, "<letter id=\"%s\" symbol=\"%c\"",
+        alph_xml_id(datset->alph, i, b), alph_char(dataset->alph, i));
     if (alph_aliases(dataset->alph, i)[0] != '\0') {
       fprintf(outfile, " aliases=\"%s\"", alph_aliases(dataset->alph, i));
     }
@@ -1972,6 +1972,8 @@ static void print_meme_training_set_xml(
     fprintf(outfile, "/>\n");
   }
   fprintf(outfile, "</ambigs>\n");
+  */
+  alph_print_xml(dataset->alph, "", "", outfile);
   // Print sequences in training set
   for(i = 0; i < dataset->n_samples; i++) {
     SAMPLE *s = dataset->samples[i];
@@ -1996,7 +1998,7 @@ static void print_meme_training_set_xml(
     fprintf(
       outfile,
       "<value letter_id=\"%s\">%4.3f</value>\n",
-      sym_2_id(alph_char(dataset->alph, i), b),
+      alph_xml_id(dataset->alph, i, b),
       dataset->res_freq[i]
     );
   }
@@ -2114,7 +2116,7 @@ static void print_meme_model_xml(
     fprintf(
       outfile,
       "<value letter_id=\"%s\">%4.3f</value>\n",
-      sym_2_id(alph_char(dataset->alph, i), b),
+      alph_xml_id(dataset->alph, i, b),
       get_array_item(i, dataset->back)
     );
   }
@@ -2207,7 +2209,7 @@ static void print_meme_pssm_xml(
     for (j = 0; j < alph_size_core(alph); j++) { // letter 
       fprintf(outfile,
         "<value letter_id=\"%s\">%d</value>\n",
-        sym_2_id(alph_char(alph, j), b),
+        alph_xml_id(alph, j, b),
         NINT(100*logodds(i,j))
       );
     }
@@ -2240,7 +2242,7 @@ static void print_meme_psfm_xml(
       fprintf(
         outfile,
         "<value letter_id=\"%s\">%f</value>\n",
-        sym_2_id(alph_char(alph, j), b),
+        alph_xml_id(alph, j, b),
         theta(i, j)
       );
     }
@@ -2316,7 +2318,7 @@ static void print_meme_contributing_sites_xml(
     fprintf(outfile, "<left_flank>%s</left_flank>\n<site>\n", pre);
     for (j = 0; j < motif_summary->width; j++) {
       fprintf(outfile, "<letter_ref letter_id=\"%s\"/>\n",
-          sym_2_id(alph_char(alph, alph_index(alph, site[j])), b));
+          alph_xml_id(alph, alph_index(alph, site[j]), b));
     }
     fprintf(
       outfile,

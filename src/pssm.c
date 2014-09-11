@@ -277,6 +277,64 @@ static void reverse_complement_pssm (
 } // reverse_complement_pssm_matrix
 
 /**************************************************************************
+*       scale_score_matrix
+*
+*       Scale and round the scores in a matrix so that the score of a word
+*       is in the range [0..w*range].
+*
+**************************************************************************/
+void scale_score_matrix(MATRIX_T *matrix, int rows, int cols,
+    PRIOR_DIST_T *prior_dist, double alpha, int range,
+    double *offset_p, double *scale_p) {
+  int i, j;
+  double small, large, scale, offset;
+
+  // Get the largest and smallest scores in the PSSM.
+  small = BIG;
+  large = -BIG;
+  for (i = 0; i < rows; i++) {
+    for (j = 0; j < cols; j++) {
+      double x;
+      x = get_matrix_cell(i, j, matrix);
+      small = MIN(small, x);
+      large = MAX(large, x);
+    }
+  }
+
+  // Get the smallest and largest prior log-odds from the prior distribution
+  // and use them to adjust small and large.
+  if (prior_dist != NULL) {
+    double min_lo_prior, max_lo_prior;
+    min_lo_prior = get_min_lo_prior(prior_dist, alpha);
+    max_lo_prior = get_max_lo_prior(prior_dist, alpha);
+    small = MIN(small, min_lo_prior);
+    large = MAX(large, max_lo_prior);
+  }
+  
+  // Find offset and scale factors so that PSSM scores for words is in the 
+  // range: [0..w*range]
+  // To make LO=0 map back to 0, need offset*scale to be an integer.
+  // So we make offset and scale integers. (TLB 31 May 2013)
+  if (large == small) { small = large - 1; }    // In case all motif entries are the same.
+  offset = small = floor(small);                // Make offset an integer.
+  scale = floor(range/(large-small));           // Ensure scaled scores are <= range.
+
+  // Scale and round the PSSM entries.
+  for (i = 0; i < rows; i++) {
+    for (j = 0; j < cols; j++) {
+      double raw_score, scaled_score;
+      raw_score = get_matrix_cell(i, j, matrix);
+      scaled_score = raw_to_scaled(raw_score, 1, scale, offset);
+      set_matrix_cell(i, j, scaled_score, matrix);
+    }
+  }
+
+  // Record scale and offset of scores
+  if (scale_p) *scale_p = scale;
+  if (offset_p) *offset_p = offset;
+}
+
+/**************************************************************************
 *       scale_pssm
 *
 *       Scale and round the scores in a PSSM so that the score of a word
@@ -292,52 +350,8 @@ void scale_pssm(
   int range                               // The desired range. (IN) 
 )
 {
-  int i, j;
-  MATRIX_T* matrix = pssm->matrix;
-  int r = pssm->w;
-  int c = pssm->alphsize;
-  double small = BIG;
-  double large = -BIG;
-  double scale, offset;
-
-  // Get the largest and smallest scores in the PSSM.
-  for (i=0; i<r; i++) {
-    for (j=0; j<c; j++) {
-      double x = get_matrix_cell(i, j, matrix);
-      small = MIN(small, x);
-      large = MAX(large, x);
-    }
-  }
-
-  // Get the smallest and largest prior log-odds from the prior distribution
-  // and use them to adjust small and large.
-  if (prior_dist != NULL) {
-    double min_lo_prior = get_min_lo_prior(prior_dist, alpha);
-    double max_lo_prior = get_max_lo_prior(prior_dist, alpha);
-    small = MIN(small, min_lo_prior);
-    large = MAX(large, max_lo_prior);
-  }
-  
-  // Find offset and scale factors so that PSSM scores for words is in the 
-  // range: [0..w*range]
-  // To make LO=0 map back to 0, need offset*scale to be an integer.
-  // So we make offset and scale integers. (TLB 31 May 2013)
-  if (large == small) { small = large - 1; }    // In case all motif entries are the same.
-  offset = small = floor(small);                // Make offset an integer.
-  scale = floor(range/(large-small));           // Ensure scaled scores are <= range.
-
-  // Scale and round the PSSM entries.
-  for (i=0; i<r; i++) {
-    for (j=0; j<c; j++) {
-      double raw_score = get_matrix_cell(i, j, matrix);
-      double scaled_score = raw_to_scaled(raw_score, 1, scale, offset);
-      set_matrix_cell(i, j, scaled_score, matrix);
-    }
-  }
-
-  // Record scale and offset of scores
-  pssm->scale = scale;
-  pssm->offset = offset;
+  scale_score_matrix(pssm->matrix, pssm->w, pssm->alphsize,
+      prior_dist, alpha, range, &(pssm->offset), &(pssm->scale));
   pssm->range = range;
   pssm->matrix_is_scaled = TRUE;
 

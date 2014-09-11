@@ -115,6 +115,7 @@ sub start_training_set {
   $info->{sequence_db}->{source} = $datafile;
   $info->{sequence_db}->{temp} = tempfile("seq_db_info_XXXXXX", 
     SUFFIX => '.tsv', DIR => $temp_dir, UNLINK => 1);
+  $info->{counter} = 0;
 }
 # end_training_set
 sub end_training_set {
@@ -192,16 +193,23 @@ sub start_alphabet {
 }
 # handle_alphabet_letter
 sub handle_alphabet_letter {
-  my ($info, $id, $aliases, $symbol, $complement, $name, $colour) = @_;
+  my ($info, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
   my $sym;
+  die("Can't have both a complement and an equals attribute") if (defined($complement) && defined($equals));
   if ($info->{alph_type} eq 'custom') {
-    $sym = {symbol => $symbol, ambig => 0};
+    my $is_ambig = defined($equals);
+    $sym = {symbol => $symbol, ambig => $is_ambig};
     $sym->{aliases} = $aliases if (defined($aliases));
     $sym->{complement} = $complement if (defined($complement));
+    $sym->{equals} = $equals if (defined($equals));
     $sym->{name} = $name if (defined($name));
     $sym->{colour} = $colour if (defined($colour));
     $info->{symbols}->{$symbol} = $sym;
-    push(@{$info->{core_symbols}}, $symbol);
+    if ($is_ambig) {
+      push(@{$info->{ambig_symbols}}, $symbol);
+    } else {
+      push(@{$info->{core_symbols}}, $symbol);
+    }
   } else {
     $sym = $info->{symbols}->{$symbol};
     die("Unknown symbol $symbol for built in alphabet.\n") unless (defined($sym));
@@ -211,15 +219,10 @@ sub handle_alphabet_letter {
 }
 # handle_ambigs_letter
 sub handle_ambigs_letter {
-  my ($info, $id, $aliases, $symbol, $equals, $name, $colour) = @_;
+  my ($info, $id, $symbol) = @_;
   my $sym;
   if ($info->{alph_type} eq 'custom') {
-    $sym = {symbol => $symbol, equals => $equals, ambig => 1};
-    $sym->{aliases} = $aliases if (defined($aliases));
-    $sym->{name} = $name if (defined($name));
-    $sym->{colour} = $colour if (defined($colour));
-    $info->{symbols}->{$symbol} = $sym;
-    push(@{$info->{ambig_symbols}}, $symbol);
+    die("Ambiguous symbols should be defined within the alphabet tag for custom alphabets.\n");
   } else {
     $sym = $info->{symbols}->{$symbol};
     # ignore things that we don't have in the built-in like '*'
@@ -227,11 +230,6 @@ sub handle_ambigs_letter {
     return unless defined $sym;
   }
   $info->{id_to_symbol}->{$id} = $sym;
-}
-# end_ambigs
-sub end_ambigs {
-  my ($info) = @_;
-  $info->{counter} = 0;
 }
 # handle_sequence
 sub handle_sequence {
@@ -747,7 +745,6 @@ sub transform_data {
     end_training_set => \&end_training_set,
     start_alphabet => \&start_alphabet,
     handle_alphabet_letter => \&handle_alphabet_letter,
-    end_ambigs => \&end_ambigs,
     handle_ambigs_letter => \&handle_ambigs_letter,
     handle_sequence => \&handle_sequence,
     start_letter_frequencies => \&start_letter_frequencies,

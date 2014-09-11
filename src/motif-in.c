@@ -120,16 +120,13 @@ static void set_pseudo_bg(MREAD_T *mread) {
     if (mread->other_bg_src == NULL || 
         strcmp(mread->other_bg_src, "--nrdb--") == 0) {
       mread->other_bg = get_nrdb_frequencies(alph, NULL);
-      calc_ambigs(alph, false, mread->other_bg);
     } else if (strcmp(mread->other_bg_src, "--uniform--") == 0) {
       mread->other_bg = get_uniform_frequencies(alph, NULL);
-      calc_ambigs(alph, false, mread->other_bg);
     } else if (strcmp(mread->other_bg_src, "--motif--") == 0 || 
         strcmp(mread->other_bg_src, "motif-file") == 0) {
       // motif_bg is loaded elsewhere
     } else {
       mread->other_bg = get_file_frequencies(alph, mread->other_bg_src);
-      calc_ambigs(alph, false, mread->other_bg);
     }
   }
   if (mread->other_bg) mread->pseudo_bg = mread->other_bg;
@@ -152,7 +149,6 @@ static void parser_selected(MREAD_T *mread) {
   } else {
     mread->motif_bg = get_uniform_frequencies(alph, mread->motif_bg);
   }
-  calc_ambigs(alph, FALSE, mread->motif_bg);
   set_pseudo_bg(mread);
 }
 
@@ -532,10 +528,12 @@ int mread_get_strands(MREAD_T *mread) {
  */
 ARRAY_T *mread_get_background(MREAD_T *mread) {
   ARRAY_T *bg;
-  attempt_read_motif(mread);
+  ALPH_T *alph;
+  alph = mread_get_alphabet(mread);
   if (mread->pseudo_bg) {
     bg = allocate_array(get_array_length(mread->pseudo_bg));
     copy_array(mread->pseudo_bg, bg);
+    if (mread->options & CALC_AMBIGS) calc_ambigs(alph, FALSE, bg);
     return bg;
   }
   return NULL;

@@ -99,7 +99,7 @@ my $ST_IN_MODEL = [
 ];
 my $ST_IN_TRSET = [ # training set
   {ELE => 'alphabet', TO => $ST_IN_ALPHABET, START => \&_start_ele_alphabet, END => \&_end_ele_alphabet},
-  {ELE => 'ambigs', TO => $ST_IN_AMBIGS, START => \&_start_ele_ambigs, END => \&_end_ele_ambigs},
+  {ELE => 'ambigs', RPT => $RPT_OPT, TO => $ST_IN_AMBIGS, START => \&_start_ele_ambigs, END => \&_end_ele_ambigs},
   {ELE => 'sequence', RPT => $RPT_ALO, START => \&_start_ele_sequence},
   {ELE => 'letter_frequencies', TO => $ST_IN_LFREQS, 
     START => \&_start_ele_letter_frequencies, END => \&_end_ele_letter_frequencies}
@@ -436,32 +436,31 @@ sub _start_ele_alphabet_letter {
   my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^([A-Za-z0-9\.\*\-])$/);
   my $aliases = $state->_valid(\%attrs, 'letter', 'aliases', qr/^([A-Za-z0-9\.\*\-]+)$/, 1);
   my $complement = $state->_valid(\%attrs, 'letter', 'complement', qr/^([A-Za-z0-9\.\*\-])$/, 1);
+  my $equals = $state->_valid(\%attrs, 'letter', 'equals', qr/^([A-Za-z0-9\.\*\-]*)$/, 1);
   my $name = $attrs{'name'};
   my $colour =  $state->_valid(\%attrs, 'letter', 'colour', qr/^([0-9A-Fa-f]{6})$/, 1);
   $colour = hex($colour) if (defined($colour));
-  $state->_call('handle_alphabet_letter', $id, $aliases, $symbol, $complement, $name, $colour);
+  $state->_call('handle_alphabet_letter', $id, $symbol, $aliases, $complement, $equals, $name, $colour);
 }
 
 sub _start_ele_ambigs {
+  # note that there is no <ambigs><letter.../>...</ambigs> section in current MEME outputs
   my ($state, %attrs) = @_;
   $state->_call('start_ambigs');
 }
 
 sub _end_ele_ambigs {
+  # note that there is no <ambigs><letter.../>...</ambigs> section in current MEME outputs
   my ($state) = @_;
   $state->_call('end_ambigs');
 }
 
 sub _start_ele_ambigs_letter {
+  # note that there is no <ambigs><letter.../>...</ambigs> section in current MEME outputs
   my ($state, %attrs) = @_;
   my $id = $state->_valid(\%attrs, 'letter', 'id');
-  my $aliases = $state->_valid(\%attrs, 'letter', 'aliases', qr/^([A-Za-z0-9\.\*\-]+)$/, 1);
   my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^([A-Za-z0-9\.\*\-])$/);
-  my $equals = $state->_valid(\%attrs, 'letter', 'equals', qr/^([A-Za-z0-9\.\*\-]*)$/, 1);
-  my $name = $attrs{'name'};
-  my $colour =  $state->_valid(\%attrs, 'letter', 'colour', qr/^([0-9A-Fa-f]{6})$/, 1);
-  $colour = hex($colour) if (defined($colour));
-  $state->_call('handle_ambigs_letter', $id, $aliases, $symbol, $equals, $name, $colour);
+  $state->_call('handle_ambigs_letter', $id, $symbol);
 }
 
 sub _start_ele_sequence {
