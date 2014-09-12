@@ -45,7 +45,8 @@ struct SEQUENCE {
   int length;
   char *data;
   char *name;
-  int primary_match;
+  //int primary_match;
+  ARRAY_T *primary_matches;
 };
 
 struct MOTIF_DB {
@@ -73,7 +74,8 @@ struct SECONDARY_MOTIF {
   MOTIF_DB_T *db;
   MOTIF_T *motif;
   BOOLEAN_T loaded;
-  SPACING_T spacings[4];
+  //SPACING_T spacings[4];
+  SPACING_T spacings[9];
   int total_spacings;
   int max_in_one_bin;
   SIGSPACE_T *sigs; //significant spacings
@@ -191,7 +193,8 @@ void process_matches(
   RBTREE_T *sequences,
   SECONDARY_MOTIF_T *secondary_motif,
   int n_secondary_motifs,
-  int *secondary_matches
+  //int *secondary_matches
+  ARRAY_T **secondary_matches
 );
 
 #endif

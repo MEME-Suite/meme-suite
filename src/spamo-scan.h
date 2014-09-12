@@ -25,10 +25,12 @@ void scan_spamo_primary(
 void scan_spamo_secondary(
   int margin, 
   double score_threshold,
+  BOOLEAN_T use_best_secondary,
   ARRAY_T *background, 
   MOTIF_T *motif,
   RBTREE_T *sequences, 
-  int *matches,
+  //int *matches,
+  ARRAY_T **matches,
   int *hits,
   int hits_size
 );

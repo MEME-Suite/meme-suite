@@ -117,7 +117,7 @@ void sequence_primary(void *ctx, char *accession, char *name, char *db, char *ls
     RBNODE_T *node = rbtree_lookup(loader->sequences, name, FALSE, NULL);
     if (node) {
       loader->current_sequence = rbtree_value(node);
-      if (loader->current_sequence->primary_match) die("Already seen this sequence! We can't process this information "
+      if (loader->current_sequence->primary_matches) die("Already seen this sequence! We can't process this information "
           "because the scoring information from the previous sighting has already been discarded.\n");
       loader->current_score = 0; // reset the current score
       loader->hit_count = 0; //reset the hit count
@@ -209,7 +209,7 @@ void sequence_end_primary(void *ctx) {
     //we had multiple matches at the best score so pick one at random
     match = loader->hits[(int)(loader->hit_count * ((double)rand()/RAND_MAX))];
   }
-  loader->current_sequence->primary_match = match;
+  loader->current_sequence->primary_matches[0] = match;
 }
 
 /**************************************************************************
@@ -294,7 +294,7 @@ void sequence_secondary(void *ctx, char *accession, char *name, char *db, char *
   node = rbtree_lookup(loader->sequences, accession, FALSE, NULL);
   if (node != NULL) {
     loader->current_sequence = (SEQUENCE_T*)rbtree_value(node);
-    pmatch = loader->current_sequence->primary_match;
+    pmatch = loader->current_sequence->primary_matches[0];
     loader->primary_lpos = (pmatch < 0 ? -pmatch : pmatch);
     loader->primary_rpos = loader->primary_lpos + get_motif_length(loader->primary_motif) - 1;
     if (loader->secondary_matches[loader->current_sequence->index] != 0) {

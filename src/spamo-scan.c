@@ -14,16 +14,18 @@
  * scores above the specified score threshold. If there were multiple 
  * equally good matches then one is picked at random.
  **************************************************************************/
-static inline int best_in_region(
+//static inline int best_in_region(
+static inline ARRAY_T* best_in_region(
   PSSM_T *pssm,             // the motif score matrix
   PSSM_T *pssm_rc,          // the revese complement motif score matrix
   char *seq,                // the sequence to score
   int *regions,             // the regions to scan
   double score_threshold,   // the minimum score considered a hit
   int *hits,                // the pre-allocated hits cache should be large enough to store a hit for every position
-  int hits_size             // the size of the pre-allocatted hits cache.
+  int hits_size,            // the size of the pre-allocatted hits cache.
+  BOOLEAN_T best_hit_only   // old SpaMo: used best hit only
 ) {
-  int region_index, position_index, motif_offset, motif_length, region_end;
+  int i, region_index, position_index, motif_offset, motif_length, region_end;
   int aindex, success, hit_count;
   char c;
   double lo, lo_rc, best_lo;
@@ -106,14 +108,21 @@ static inline int best_in_region(
       }
     }
   }
+  // Return an array of all hits or just the best hit.
   if (best_lo >= score_threshold) {
-    if (hit_count == 1) {
-      return hits[0];
+    ARRAY_T* hits_array;
+    if (best_hit_only) {
+      hits_array = allocate_array(1);
+      int best_hit = (hit_count == 1) ? hits[0] : hits[(int)(hit_count * ((double)rand()/RAND_MAX))];
+      set_array_item(0, best_hit, hits_array); 
     } else {
-      return(hits[(int)(hit_count * ((double)rand()/RAND_MAX))]);
+      hits_array = allocate_array(hit_count);
+      for (i=0; i<hit_count; i++) set_array_item(i, (double)(hits[i]), hits_array); 
     }
+    return hits_array;
   }
-  return 0;
+  //return 0;
+  return NULL;
 }
 
 /**************************************************************************
@@ -157,7 +166,7 @@ void scan_spamo_primary(
       hits = mm_realloc(hits, sizeof(int) * hits_size);
     }
     regions[1] = sequence->length - margin - 1; // last valid index to include in scan
-    sequence->primary_match = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size);
+    sequence->primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, TRUE);
   }
   //clean up the PSSMs
   free_pssm(pssm);
@@ -176,10 +185,12 @@ void scan_spamo_primary(
 void scan_spamo_secondary(
   int margin, 
   double score_threshold,
+  BOOLEAN_T use_best_secondary,
   ARRAY_T *background, 
   MOTIF_T *motif,
   RBTREE_T *sequences, 
-  int *matches,
+  //int *matches,
+  ARRAY_T **matches,
   int *hits,
   int hits_size
 ) {
@@ -208,7 +219,7 @@ void scan_spamo_secondary(
   // scan all the sequences
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
-    matches[sequence->index] = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size);
+    matches[sequence->index] = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, use_best_secondary);
   }
   //clean up the PSSMs
   free_pssm(pssm);
