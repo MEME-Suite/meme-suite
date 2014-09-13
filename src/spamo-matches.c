@@ -261,7 +261,6 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
   // for each sequence
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
-    //secondary = matches[sequence->index];
     secondary_array = matches[sequence->index];
     if (! secondary_array) continue;
     // process each secondary match
@@ -356,15 +355,13 @@ static void compute_spacing_pvalues(double threshold,
     if (counts[8] > smotif->max_in_one_bin) {
       smotif->max_in_one_bin = counts[8];
     }
-//FIXME
-    // Compute the (unadusted p-value for each quadrant combination.
-    //pvalue = one_minus_binomial_cdf(prob, counts, total_spacings);
+    // Compute the (unadusted) p-value for each quadrant combination.
     for (quad=0; quad<9; quad++) {
 //FIXME
-      if (quad==8)printf("quad: %d bin %d counts %d total_spacings %d p %.4f", quad, bin, counts[quad], total_spacings, probs[quad]);
+      if (quad<=8)printf("quad: %d bin %d counts %d total_spacings %d p %.4f", quad, bin, counts[quad], total_spacings, probs[quad]);
       pvalue = one_minus_binomial_cdf(probs[quad], counts[quad], total_spacings);
       smotif->spacings[quad].pvalues[bin] = pvalue;
-      if (quad==8) printf(" pvalue %.2g\n", pvalue);
+      if (quad<=8) printf(" pvalue %.2g\n", pvalue);
     }
 
     // adjust p-value for multiple tests
@@ -388,9 +385,9 @@ if (0) {
 }
 
   } else {
-    //don't test this bin, set pvalue to special value to indicate it is untested
+    //don't test this bin, set pvalue in quad 0 to special value to indicate it is untested
     pvalue = 2;
-    smotif->spacings[quad].pvalues[bin] = pvalue;
+    smotif->spacings[0].pvalues[bin] = pvalue;
   }
 
 } // compute_spacing_pvalues

@@ -181,7 +181,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     default: 7\n"
     "                     Note: if <valu> is between 0 and -1, then the\n"
     "                     minimum score is set to: -<valu>*pwm_maximum_score\n"
-    "    -usebestsec	  use only the best match of the secondary motif;\n"
+    "    -usebestsec      use only the best match of the secondary motif;\n"
     "                     default: count all secondary matches above the\n"
     "                     score match threshold in the margins around the\n"
     "                     primary motif match\n"
@@ -793,7 +793,7 @@ static void calculate_trimmed_filtered_sequences(
   (*sequence_db)->excluded_ambigs = nomatch_count;
 
   //remove sequences that are too similar to each other in the margin around the match
-  if (options->sequence_similarity > 0 && options->sequence_similarity <= 1 ) {
+  if (options->sequence_similarity > 0 && options->sequence_similarity < 1 ) {
     DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
     double seq_similarity = options->sequence_similarity;
     duplicate_count = 0;
@@ -857,9 +857,6 @@ static void calculate_trimmed_filtered_sequences(
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
     (*sequence_db)->excluded_similar = duplicate_count;
   } // eliminate similar sequences
-//FIXME
-  //fprintf(stderr, "duplicates %d  ", duplicate_count);
-  
 
   DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
   //allocate space for the trimmed sequences (in sequential memory)
