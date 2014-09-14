@@ -8,6 +8,7 @@
 #include "spamo-matches.h"
 
 #define min(a,b)      ((a)<(b))?(a):(b)
+#define NQUADS 9 	// 9 combinations of 4 quadrants
 
 /**************************************************************************
  * Compares two keys of a secondary motif for equality.
@@ -186,7 +187,7 @@ SECONDARY_MOTIF_T* create_secondary_motif(int margin, int bin,
   bin_count = (int)((margin - get_motif_trimmed_length(motif) + 1) / bin) + 1;
   //allocate spacings
   //for (i = 0; i < 4; ++i) init_spacings((smotif->spacings)+i, bin_count);
-  for (i = 0; i < 9; ++i) init_spacings((smotif->spacings)+i, bin_count);
+  for (i = 0; i < NQUADS; ++i) init_spacings((smotif->spacings)+i, bin_count);
   smotif->total_spacings = 0;
   smotif->max_in_one_bin = 0;
   //these will be allocated after we've filled the spacings tables
@@ -209,7 +210,7 @@ void destroy_secondary_motif(void *p) {
   free_motif(smotif->motif);
   free(smotif->motif);
   //for (i = 0; i < 4; ++i) destroy_spacings((smotif->spacings)+i);
-  for (i = 0; i < 9; ++i) destroy_spacings((smotif->spacings)+i);
+  for (i = 0; i < NQUADS; ++i) destroy_spacings((smotif->spacings)+i);
   if (smotif->sigs) free(smotif->sigs);
   if (smotif->seqs) free(smotif->seqs);
   free(smotif);
@@ -241,7 +242,6 @@ void destroy_grouped_motif(void *p) {
 /**************************************************************************
  * Puts counts into the spacing bins.
  **************************************************************************/
-//void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
 void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, ARRAY_T **matches) {
   int i, primary_len, secondary_len, secondary, secondary_pos, primary_rc, secondary_rc, quad, distance, max_distance;
   RBNODE_T *node;
@@ -254,6 +254,13 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
 
   smotif = secondary_motif;
   secondary_len = get_motif_trimmed_length(smotif->motif);
+//FIXME
+fprintf(stderr, "primary motif: %s left_trim = %d right_trim = %d\n", 
+  get_motif_id(primary_motif), get_motif_trim_left(primary_motif),
+  get_motif_trim_right(primary_motif));
+fprintf(stderr, "secondary motif: %s left_trim = %d right_trim = %d\n", 
+  get_motif_id(smotif->motif), get_motif_trim_left(smotif->motif),
+  get_motif_trim_right(smotif->motif));
 
   // Note that distance counts from zero
   max_distance = margin - secondary_len;
@@ -319,17 +326,18 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
  * quadrant: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
  * Store the all the p-values.
  **************************************************************************/
-static void compute_spacing_pvalues(double threshold, 
+static void compute_spacing_pvalue(int tests, double threshold, 
    int bin, int test_max, double prob, SECONDARY_MOTIF_T *smotif) {
   double pvalue;
-  int counts[9];
-  double probs[9];
+  int counts[NQUADS];
+  double probs[NQUADS];
   int quad, i, total_spacings;
+  double log_tests = log(tests);
  
   if (bin < test_max) {
 
     // Initialize the counts to 0.
-    for(i=0; i<9;i++) counts[i] = 0;
+    for(i=0; i<NQUADS;i++) counts[i] = 0;
 
     total_spacings = smotif->total_spacings;
 
@@ -346,43 +354,37 @@ static void compute_spacing_pvalues(double threshold,
     counts[7] = counts[2] + counts[3];
     probs[4] = probs[5] = probs[6] = probs[7] = 2 * prob;
 
-    // All quandrant counts and priors
+    // "All" quandrant counts and priors
     counts[8] = counts[4] + counts[7];
     probs[8] = 4 * prob;
 
     //keep track of the maximum count for the histogram.
 //FIXME: do one for each number of quadrants
-    if (counts[8] > smotif->max_in_one_bin) {
-      smotif->max_in_one_bin = counts[8];
+    if (counts[NQUADS-1] > smotif->max_in_one_bin) {
+      smotif->max_in_one_bin = counts[NQUADS-1];
     }
     // Compute the (unadusted) p-value for each quadrant combination.
-    for (quad=0; quad<9; quad++) {
+    for (quad=0; quad<NQUADS; quad++) {
 //FIXME
-      if (quad<=8)printf("quad: %d bin %d counts %d total_spacings %d p %.4f", quad, bin, counts[quad], total_spacings, probs[quad]);
+      if (quad<=8)printf("quad: %d bin %d counts %d spacings %d p %.4f", quad, bin, counts[quad], total_spacings, probs[quad]);
       pvalue = one_minus_binomial_cdf(probs[quad], counts[quad], total_spacings);
-      smotif->spacings[quad].pvalues[bin] = pvalue;
-      if (quad<=8) printf(" pvalue %.2g\n", pvalue);
+      // adjust p-value for multiple tests
+      double adj_pvalue = exp(LOGEV(log_tests, log(pvalue)));
+      smotif->spacings[quad].pvalues[bin] = adj_pvalue;
+//FIXME
+      if (quad<=8) printf(" pv %.2g adj_pv %.2g\n", pvalue, adj_pvalue);
+      // record minimum pvalue over all possible spacings of secondary motif
+      if (adj_pvalue < smotif->min_pvalue) smotif->min_pvalue = adj_pvalue;
+      if (pvalue <= threshold) {
+	SIGSPACE_T *sig;
+	smotif->sig_count += 1;
+	smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
+	sig = smotif->sigs+(smotif->sig_count - 1);
+	sig->pvalue = adj_pvalue;
+	sig->bin = bin;
+	sig->quad = quad;
+      }
     }
-
-    // adjust p-value for multiple tests
-    //pvalue = exp(LOGEV(log(tests), log(pvalue)));
-
-
-//FIXME: move this up to next subroutine level where we compute q-values
-if (0) {
-    // record minimum pvalue over all possible spacings of secondary motif
-    if (pvalue < smotif->min_pvalue) smotif->min_pvalue = pvalue;
-
-    if (pvalue <= threshold) {
-      SIGSPACE_T *sig;
-      smotif->sig_count += 1;
-      smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
-      sig = smotif->sigs+(smotif->sig_count - 1);
-      sig->pvalue = pvalue;
-      sig->bin = bin;
-      sig->quad = quad;
-    }
-}
 
   } else {
     //don't test this bin, set pvalue in quad 0 to special value to indicate it is untested
@@ -390,7 +392,7 @@ if (0) {
     smotif->spacings[0].pvalues[bin] = pvalue;
   }
 
-} // compute_spacing_pvalues
+} // compute_spacing_pvalue
 
 /**************************************************************************
  * compare the pvalues for two significant spacings
@@ -422,7 +424,7 @@ int compare_sigs(const void *p1, const void *p2) {
 /**************************************************************************
  * compute the pvalues for the frequencies of each spacing
  **************************************************************************/
-void compute_spacing_qvalues(int margin, int bin_size, int n_secondary_motifs, int test_max, 
+void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int test_max, 
   double threshold, double motif_evalue_cutoff, SECONDARY_MOTIF_T *smotif) {
   int quad_opt_count, quad_bin_count, quad_leftover, total_opt_count, i, j;
   double general_prob, leftover_prob;
@@ -438,21 +440,17 @@ void compute_spacing_qvalues(int margin, int bin_size, int n_secondary_motifs, i
   general_prob = (double)bin_size / total_opt_count;
   //prior probability of the final bin that has less than bin_size possible spacings that could go into it
   leftover_prob = (double)quad_leftover / total_opt_count;
-  //calculate the number of independent tests
-  int independent_tests = 4 * (min(quad_bin_count,test_max) + (quad_leftover == 0 ? 0 : 1));
+  //calculate the number of independent tests for 9 combinations of 4 quadrants
+  int tests = NQUADS * (min(quad_bin_count,test_max) + (quad_leftover == 0 ? 0 : 1));
   //calculate the significance of each bin
-  //for (i = 0; i < 4; ++i) {
-    for (j = 0; j < quad_bin_count; ++j) {
-      //compute_spacing_pvalues(threshold, i, j, test_max, general_prob, smotif);
-      compute_spacing_pvalues(threshold, j, test_max, general_prob, smotif);
-    }
-    if (quad_leftover) { //bin only exists if quad_leftover is non-zero
-      //compute_spacing_pvalues(threshold, i, j, test_max, leftover_prob, smotif);
-      compute_spacing_pvalues(threshold, j, test_max, leftover_prob, smotif);
-    }
-  //}
+  for (j = 0; j < quad_bin_count; ++j) {
+    compute_spacing_pvalue(tests, threshold, j, test_max, general_prob, smotif);
+  }
+  if (quad_leftover) { // bin only exists if quad_leftover is non-zero
+    compute_spacing_pvalue(tests, threshold, j, test_max, leftover_prob, smotif);
+  }
 //FIXME
-  fprintf(stderr, "total_spacings: %d\n", smotif->total_spacings);
+  fprintf(stderr, "total_spacings: %d independent tests: %d\n", smotif->total_spacings, tests);
 
   //sort the significant finds
   qsort(smotif->sigs, smotif->sig_count, sizeof(SIGSPACE_T), compare_sigs);
@@ -462,7 +460,6 @@ void compute_spacing_qvalues(int margin, int bin_size, int n_secondary_motifs, i
 /**************************************************************************
  * compute the list of ids for the most significant spacing
  **************************************************************************/
-//void compute_idset(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
 void compute_idset(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, ARRAY_T **matches) {
   int i, primary_len, secondary_len, secondary, secondary_pos, primary_rc, secondary_rc, quad, distance;
   RBNODE_T *node;
@@ -531,7 +528,7 @@ int calculate_test_count(int margin, int bin, int test_max, RBTREE_T *secondary_
     //the number of bins in one quadrant (excluding a possible leftover bin)
     quad_bin_count = (int)(quad_opt_count / bin) + (quad_opt_count % bin ? 1 : 0);
     //add the number of tested bins
-    total_tests += (test_max < quad_bin_count ? test_max : quad_bin_count) * 4;
+    total_tests += (test_max < quad_bin_count ? test_max : quad_bin_count) * NQUADS;
   }
   return total_tests;
 }
@@ -560,7 +557,7 @@ void process_matches(
   ARRAY_T **secondary_matches
 ) {
   bin_matches(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
-  compute_spacing_qvalues(margin, bin, n_secondary_motifs, test_max, significance_threshold,
+  compute_spacing_stats(margin, bin, n_secondary_motifs, test_max, significance_threshold,
     motif_evalue_cutoff, secondary_motif);
   compute_idset(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   secondary_motif->loaded = TRUE; 
