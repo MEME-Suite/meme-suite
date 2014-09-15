@@ -88,7 +88,7 @@ void destroy_sequence_db(SEQUENCE_DB_T *db) {
  * Creates a structure to hold the motif database information.
  * All strings are copied.
  **************************************************************************/
-MOTIF_DB_T* create_motif_db(int id, char *file, char *cisml) {
+MOTIF_DB_T* create_motif_db(int id, char *file) {
   MOTIF_DB_T* db;
   struct stat stbuf;
   char *c;
@@ -99,8 +99,6 @@ MOTIF_DB_T* create_motif_db(int id, char *file, char *cisml) {
   db->id = id;
   //copy the source
   copy_string(&(db->source), file);
-  //copy the cisml
-  copy_string(&(db->cisml), cisml);
   //copy the name, assumes unix style file separator
   copy_string(&(db->name), ((c = strrchr(file, '/')) ? c+1 : file));
   //clean up the name
@@ -130,7 +128,6 @@ void destroy_motif_db(void *secondary_db) {
   db = (MOTIF_DB_T*)secondary_db;
   free(db->source);
   free(db->name);
-  free(db->cisml);
   free(db);
 }
 
@@ -348,21 +345,23 @@ static void compute_spacing_pvalue(int tests, double threshold,
     }
 
     // Double quadrant counts and priors
-    counts[4] = counts[0] + counts[1];
-    counts[5] = counts[0] + counts[3];
-    counts[6] = counts[2] + counts[1];
-    counts[7] = counts[2] + counts[3];
+    smotif->spacings[4].bins[bin] = counts[4] = counts[0] + counts[1];
+    smotif->spacings[5].bins[bin] = counts[5] = counts[0] + counts[3];
+    smotif->spacings[6].bins[bin] = counts[6] = counts[2] + counts[1];
+    smotif->spacings[7].bins[bin] = counts[7] = counts[2] + counts[3];
     probs[4] = probs[5] = probs[6] = probs[7] = 2 * prob;
 
     // "All" quandrant counts and priors
-    counts[8] = counts[4] + counts[7];
+    smotif->spacings[8].bins[bin] = counts[8] = counts[4] + counts[7];
     probs[8] = 4 * prob;
 
-    //keep track of the maximum count for the histogram.
-//FIXME: do one for each number of quadrants
-    if (counts[NQUADS-1] > smotif->max_in_one_bin) {
-      smotif->max_in_one_bin = counts[NQUADS-1];
+    //keep track of the maximum count for the old-style 4-quadrant histogram.
+    for (quad=0; quad<4; quad++) { 
+      if (counts[quad] > smotif->max_in_one_bin) {
+	smotif->max_in_one_bin = counts[quad];
+      }
     }
+
     // Compute the (unadusted) p-value for each quadrant combination.
     for (quad=0; quad<NQUADS; quad++) {
 //FIXME
@@ -375,7 +374,7 @@ static void compute_spacing_pvalue(int tests, double threshold,
       if (quad<=8) printf(" pv %.2g adj_pv %.2g\n", pvalue, adj_pvalue);
       // record minimum pvalue over all possible spacings of secondary motif
       if (adj_pvalue < smotif->min_pvalue) smotif->min_pvalue = adj_pvalue;
-      if (pvalue <= threshold) {
+      if (adj_pvalue <= threshold) {
 	SIGSPACE_T *sig;
 	smotif->sig_count += 1;
 	smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
@@ -422,7 +421,7 @@ int compare_sigs(const void *p1, const void *p2) {
 }
 
 /**************************************************************************
- * compute the pvalues for the frequencies of each spacing
+ * compute the pvalues for the frequencies of each spacing in each orientation
  **************************************************************************/
 void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int test_max, 
   double threshold, double motif_evalue_cutoff, SECONDARY_MOTIF_T *smotif) {
@@ -535,7 +534,7 @@ int calculate_test_count(int margin, int bin, int test_max, RBTREE_T *secondary_
 
 /**************************************************************************
  * This does most of the calculation steps after the matching
- * positions of the motifs have been derived from either a scan or a cisml
+ * positions of the motifs have been derived from a scan
  * file. The steps undertaken are:
  * 1) bin the matches
  * 2) compute the pvalues of the tested region around the primary

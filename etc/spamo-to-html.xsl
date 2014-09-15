@@ -742,6 +742,7 @@ consensus.
             <th>P-value</th>
             <th>Gap</th>
             <th>#</th>
+            <th>Q</th>
             <th style="width:15px;">&nbsp;</th>
           </tr>
         </thead>
@@ -775,6 +776,7 @@ consensus.
         </xsl:choose>
       </td>
       <td class="sp_count"><xsl:value-of select="@num"/></td>
+      <td class="sp_orient"><xsl:value-of select="@orient"/></td>
       <td>&nbsp;</td>
     </tr>
   </xsl:template>

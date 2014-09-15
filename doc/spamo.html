@@ -252,15 +252,6 @@
           wropt("all-oc", {"dir": "spamo_out"});
         </script>
         <tr>
-          <td class='popt'>-loadcismls</td>
-          <td>&nbsp;</td>
-          <td>Load CISML files to get motif position scores instead of scanning.
-            If this flag is specified then each motif file must have a CISML
-            file specified after it. This is not compatible with <span class='popt'>-trim</span> as that
-            option must modify the motifs before scanning.</td>
-          <td>Scan sequences to determine the position scores.</td>
-        </tr>
-        <tr>
           <td class='popt'>-eps</td>
           <td>&nbsp;</td>
           <td>Output histograms in Encapsulated PostScript format which can be
@@ -492,9 +483,8 @@
           <td class='popt'>-trim</td><td><span class="pdat">bits</span></td>
           <td>Trim the edges of motifs based on the information content. The
           positions on the edges of the motifs with information content less
-          than bits will not be used in scanning. This is incompatible with the
-          <span class='popt'>-loadcismls</span> option as the motifs must be trimmed before scoring can
-          take place.</td>
+          than bits will not be used in scanning. 
+          </td>
           <td>Positions on the edges of the motifs with information content
           less than or equal to 0.25 will be trimmed.</td>
         </tr>

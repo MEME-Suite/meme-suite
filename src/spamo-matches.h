@@ -53,7 +53,6 @@ struct MOTIF_DB {
   int id; //an id assigned to the database based on the order it was listed
   char *source;
   char *name;
-  char *cisml;
   time_t last_mod;
   int loaded;
   int excluded;
@@ -122,7 +121,7 @@ void destroy_sequence_db(SEQUENCE_DB_T *db);
 /**************************************************************************
  * Creates a structure to hold the secondary database information.
  **************************************************************************/
-MOTIF_DB_T* create_motif_db(int id, char *file, char *cisml);
+MOTIF_DB_T* create_motif_db(int id, char *file);
 
 /**************************************************************************
  * Destroy the secondary db
@@ -175,7 +174,7 @@ int calculate_test_count(
 
 /**************************************************************************
  * This does most of the calculation steps after the matching
- * positions of the motifs have been derived from either a scan or a cisml
+ * positions of the motifs have been derived from a scan
  * file. The steps undertaken are:
  * 1) bin the matches
  * 2) compute the pvalues of the tested region around the primary

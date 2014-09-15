@@ -22,7 +22,6 @@
 #include "motif-in.h"
 #include "motif.h"
 #include "projrel.h"
-#include "spamo-cisml.h"
 #include "spamo-matches.h"
 #include "spamo-output.h"
 #include "spamo-scan.h"
@@ -72,8 +71,6 @@ typedef struct SPAMO_OPTIONS {
   // if the same file is specified for the primary motif and the secondary 
   // motif should the primary be included?
   BOOLEAN_T keep_primary;
-  // should the hits be loaded from CISML files?
-  BOOLEAN_T load_cismls;
   // pseudocount added to motifs loaded
   double pseudocount;
   // motif background for distributing pseudocounts and creating pssms
@@ -115,12 +112,6 @@ typedef struct SPAMO_OPTIONS {
   char *primary_file;
   // the files for the secondary motifs
   ARRAYLST_T *secondary_files;
-  // a CISML file containing the results of pre-scanning the sequences
-  // with the primary motif
-  char *primary_cisml;
-  // CISML files containing the results of pre-scanning the sequences
-  // with the secondary meme files
-  ARRAYLST_T *secondary_cismls;
   // Only dump sequences significant matches.
   BOOLEAN_T dump_sig_only;
   //DEVELOPER ONLY OPTIONS
@@ -137,7 +128,6 @@ static void cleanup_options(SPAMO_OPTIONS_T *options) {
   arraylst_destroy(NULL, options->include_patterns);
   arraylst_destroy(NULL, options->exclude_patterns);
   arraylst_destroy(NULL, options->secondary_files);
-  arraylst_destroy(NULL, options->secondary_cismls);
 }
 
 /**************************************************************************
@@ -156,10 +146,6 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     not compatible with -oc\n"
     "    -oc <directory>  create the directory but if it already exists allow\n"
     "                     overwriting the contents; default: spamo_out\n"
-    "    -loadcismls      load CISML files instead of scanning; if this flag\n"
-    "                     is specified then each motif must have a CISML file\n"
-    "                     specified after it; not compatible with -trim;\n"
-    "                     default: scan sequences\n"
     "    -eps             output histograms in eps format; usable with -png\n"
     "    -png             output histograms in png format; usable with -eps\n"
     "    -dumpseqs        dump matching trimmed sequences to output files;\n"
@@ -216,7 +202,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -trim <bits>     trim the edges of motifs based on the information\n"
     "                     content; positions on the edges with information\n"
     "                     content less than bits will not be used in\n"
-    "                     scanning; ignored when loading CISML files;\n"
+    "                     scanning\n"
     "                     default: 0.25\n"
     "    -primary <name>  name of motif to select as the primary motif;\n"
     "                     overrides -primaryi\n"
@@ -279,7 +265,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   struct option spamo_options[] = {
     {"o", required_argument, NULL, OUTPUT},
     {"oc", required_argument, NULL, CLOBBER},
-    {"loadcismls", no_argument, NULL, 'l'},
     {"eps", no_argument, NULL, CREATE_EPS},
     {"png", no_argument, NULL, CREATE_PNG},
     {"dumpseqs", no_argument, NULL, 'd'},
@@ -317,7 +302,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->prng_seed = 1;
   options->clobber = TRUE;
   options->outdir = "spamo_out";
-  options->load_cismls = FALSE;
   options->use_best_secondary = FALSE;
   options->create_eps = FALSE;
   options->create_png = FALSE;
@@ -342,8 +326,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->sequences_file = NULL;
   options->primary_file = NULL;
   options->secondary_files = arraylst_create();
-  options->primary_cisml = NULL;
-  options->secondary_cismls = arraylst_create();
   options->odds = 20;
 
   //meme file loading defaults (same as FIMO)
@@ -364,9 +346,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         options->clobber = FALSE;
       case CLOBBER:       //-oc <dir>
         options->outdir = optarg;
-        break;
-      case 'l':           //-loadcismls
-        options->load_cismls = TRUE;
         break;
       case CREATE_EPS:    //-eps
         options->create_eps = TRUE;
@@ -483,12 +462,10 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   option_index = optind;
   // parse required arguments
   // get sequences file
-  if (!options->load_cismls) {
-    if (option_index >= argc) usage(options, "No sequences file!");
-    options->sequences_file = argv[option_index++];
-    if (!file_exists(options->sequences_file))
-      usage(options, "Sequences file \"%s\" does not exist!", options->sequences_file);
-  }
+  if (option_index >= argc) usage(options, "No sequences file!");
+  options->sequences_file = argv[option_index++];
+  if (!file_exists(options->sequences_file))
+    usage(options, "Sequences file \"%s\" does not exist!", options->sequences_file);
 
   // get primary motif file
   if (option_index >= argc) usage(options, "No primary motif file!");
@@ -496,29 +473,13 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   if (!file_exists(options->primary_file))
     usage(options, "Primary motif file \"%s\" does not exist!", options->primary_file);
 
-  // get primary motif CISML file
-  if (options->load_cismls) {
-    if (option_index >= argc) usage(options, "Expected CISML file to be paired with primary motif file \"%s\".", argv[option_index-1]);
-    options->primary_cisml = argv[option_index++];
-    if (!file_exists(options->primary_cisml))
-      usage(options, "Primary motif CISML file \"%s\" does not exist!", options->primary_cisml);
-  }
-
-  // get secondary motifs and CISML files
+  // get secondary motifs
   if (option_index >= argc) usage(options, "No secondary motif files!");
   while (option_index < argc) {
     // get secondary motif file
     if (!file_exists(argv[option_index]))
       usage(options, "Secondary motif file \"%s\" does not exist!", argv[option_index]);
     arraylst_add(argv[option_index++], options->secondary_files);
-    // get secondary motif CISML file
-    if (options->load_cismls) {
-      if (option_index >= argc) 
-        usage(options, "Expected CISML file to be paired with secondary motif file \"%s\".", argv[option_index-1]);
-      if (!file_exists(argv[option_index]))
-        usage(options, "Secondary motif CISML file \"%s\" does not exist!", argv[option_index]);
-      arraylst_add(argv[option_index++], options->secondary_cismls);
-    }
   }
 }
 
@@ -568,13 +529,13 @@ static void load_primary_motif(SPAMO_OPTIONS_T *options, ARRAY_T *background,
 
   DEBUG_MSG(NORMAL_VERBOSE, "Loading Primary Motif\n");
 
-  *primary_db = create_motif_db(0, options->primary_file, options->primary_cisml);
+  *primary_db = create_motif_db(0, options->primary_file);
 
   //load the motifs
   mread = mread_create(options->primary_file, OPEN_MFILE);
   mread_set_background(mread, background);
   mread_set_pseudocount(mread, options->pseudocount);
-  if (!options->load_cismls) mread_set_trim(mread, options->trim_bit_threshold);
+  mread_set_trim(mread, options->trim_bit_threshold);
 
   *primary_motif = NULL;
   i = 0;
@@ -635,8 +596,6 @@ static void calculate_trimmed_filtered_sequences(
   char *seq_dest, *p1, *p2, *n1, *name;
   FILE *fasta_fp;
   BOOLEAN_T created;
-
-  if (options->load_cismls) return;
 
   //FIXME: TLB Fix this stuff when new alphabet stuff is merged.
   ALPH_T alph = DNA_ALPH;
@@ -741,16 +700,9 @@ static void calculate_trimmed_filtered_sequences(
   }
   (*sequence_db)->excluded_tooshort = tooshort_count;
 
-  // if the primary has already been scanned then use the CISML input, otherwise we scan it ourselves
+  // scan the primary motif
   DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
-  if (options->load_cismls) {
-    //FIXME: remove
-    //load_spamo_primary(margin, options->score_threshold, background, 
-    //    primary_motif, seqs, options->primary_cisml);
-  } else {
-    scan_spamo_primary(margin, options->score_threshold, background, 
-        primary_motif, seqs);
-  }
+  scan_spamo_primary(margin, options->score_threshold, background, primary_motif, seqs);
 
   //remove sequences that don't have a match
   DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
@@ -932,10 +884,9 @@ static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAY_T *background,
   SECONDARY_KEY_T key;
   MOTIF_DB_T *db;
   MOTIF_T *motif;
-  char *file, *cisml, *name_pattern;
+  char *file, *name_pattern;
   
   DEBUG_MSG(NORMAL_VERBOSE, "Loading Secondary Motifs\n");
-  cisml = NULL;
   //load all the motifs
   *secondary_dbs = arraylst_create_sized(arraylst_size(options->secondary_files));
   *secondary_motifs = rbtree_create(secondary_key_compare, secondary_key_copy, 
@@ -943,13 +894,10 @@ static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAY_T *background,
   for (i = 0; i < arraylst_size(options->secondary_files); ++i) {//loop over the motif db files
     //reset the warning type for the warning clumping
     warn_type = NO_WARNING;
-    //get the file name of the next motif db (and CISML if specified)
+    //get the file name of the next motif db
     file = (char*)arraylst_get(i, options->secondary_files);
-    if (options->load_cismls) { 
-      cisml = (char*)arraylst_get(i, options->secondary_cismls);
-    }
     //create a store of information about this motif database
-    db = create_motif_db(i+1, file, cisml);//start the id at 1 because we use 0 for the primary
+    db = create_motif_db(i+1, file);//start the id at 1 because we use 0 for the primary
     arraylst_add(db, *secondary_dbs);
     //update the key to use this database
     key.db_id = db->id;
@@ -959,9 +907,7 @@ static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAY_T *background,
     mread = mread_create(file, OPEN_MFILE);
     mread_set_background(mread, background);
     mread_set_pseudocount(mread, options->pseudocount);
-    if (!options->load_cismls) {
-      mread_set_trim(mread, options->trim_bit_threshold);
-    }
+    mread_set_trim(mread, options->trim_bit_threshold);
     //scan the arraylist
     for (index = 0; mread_has_motif(mread); ++index) {//loop over the motifs
       db->loaded += 1;
@@ -1028,11 +974,8 @@ destroy_motif:
 
 
 /**************************************************************************
- * Loads the matches to the secondary motifs from either CISML files or by
+ * Loads the matches to the secondary motifs by
  * directly interfacing with FIMO to scan the sequences.
- * Note that as the sequences stored in memory have been trimmed this
- * adjusts the positions in the CISML to be relative to the primary minus
- * the margin so as to match up with the trimmed variant.
  **************************************************************************/
 static void load_secondary_matches(
   SPAMO_OPTIONS_T *options, 
@@ -1056,58 +999,37 @@ static void load_secondary_matches(
   int n_secondary_motifs = rbtree_size(secondary_motifs);
   //fprintf(stderr, "n_sec %d\n",  n_secondary_motifs);
 
-  if (options->load_cismls) {
-    DEBUG_MSG(NORMAL_VERBOSE, "Loading Secondary Matches\n");
-    //parse each cisml file
-    for (i = 0; i < arraylst_size(secondary_dbs); ++i) {
-      db = (MOTIF_DB_T*)arraylst_get(i, secondary_dbs);
-      DEBUG_FMT(HIGH_VERBOSE, "Loading CISML \"%s\"\n", db->cisml);
-      //FIXME: remove
-      //load_spamo_secondary(db->cisml, options->margin, 
-      //  options->score_threshold, options->motif_evalue_cutoff, 
-      //  options->pvalue_cutoff, options->bin, options->dump_sig_only,
-      //  test_max, n_secondary_motifs, options->dump_seqs, options->outdir,
-      //  sequences, primary_motif, secondary_motifs, background, db->id);
-    }
-    //check everything loaded
-    for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {
-      smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
-      if (!(smotif->loaded)) {
-        die("Missing CISML match data for \"%s\"\n", get_motif_id(smotif->motif));
+  DEBUG_MSG(NORMAL_VERBOSE, "Scanning For Secondary Matches\n");
+  //any motifs without data are scanned with FIMO
+  //matches = (int*)mm_malloc(sizeof(int) * rbtree_size(sequences));
+  matches = (ARRAY_T**)mm_malloc(sizeof(ARRAY_T*) * rbtree_size(sequences));
+  hits_size = 4 * options->margin;
+  hits = (int*)mm_malloc(sizeof(int) * hits_size);
+  total = rbtree_size(secondary_motifs);
+  report_step = (int)(((double)total / 100) + 0.5);
+  if (report_step == 0) report_step = 1; // mod 0 causes Arithmetic exception
+  for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {
+    smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
+    if (!(smotif->loaded)) {
+      //scan
+      scan_spamo_secondary(options->margin, options->score_threshold, options->use_best_secondary, background,
+	  smotif->motif, sequences, matches, hits, hits_size);
+      //process
+      process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
+	  test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
+      //dump sequences (if requested)
+      if (options->dump_seqs && smotif->sig_count > 0 && smotif->passes_evalue_cutoff) {
+	output_sequence_matches(options->outdir, options->margin, 
+	options->bin, options->pvalue_cutoff, options->dump_sig_only,
+	sequences, primary_motif, smotif, matches);
       }
     }
-  } else {
-    DEBUG_MSG(NORMAL_VERBOSE, "Scanning For Secondary Matches\n");
-    //any motifs without data are scanned with FIMO
-    //matches = (int*)mm_malloc(sizeof(int) * rbtree_size(sequences));
-    matches = (ARRAY_T**)mm_malloc(sizeof(ARRAY_T*) * rbtree_size(sequences));
-    hits_size = 4 * options->margin;
-    hits = (int*)mm_malloc(sizeof(int) * hits_size);
-    total = rbtree_size(secondary_motifs);
-    report_step = (int)(((double)total / 100) + 0.5);
-    if (report_step == 0) report_step = 1; // mod 0 causes Arithmetic exception
-    for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {
-      smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
-      if (!(smotif->loaded)) {
-        //scan
-        scan_spamo_secondary(options->margin, options->score_threshold, options->use_best_secondary, background,
-            smotif->motif, sequences, matches, hits, hits_size);
-        //process
-        process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
-            test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
-        //dump sequences (if requested)
-        if (options->dump_seqs && smotif->sig_count > 0 && smotif->passes_evalue_cutoff) {
-          output_sequence_matches(options->outdir, options->margin, 
-          options->bin, options->pvalue_cutoff, options->dump_sig_only,
-	  sequences, primary_motif, smotif, matches);
-        }
-      }
-      if (count % report_step == 0) {
-        DEBUG_FMT(HIGH_VERBOSE, "Scanned %d%% ", (int)(((double)(count + 1) / total) * 100 + 0.5));
-      } else {
-        DEBUG_MSG(HIGH_VERBOSE, ".");
-      }
+    if (count % report_step == 0) {
+      DEBUG_FMT(HIGH_VERBOSE, "Scanned %d%% ", (int)(((double)(count + 1) / total) * 100 + 0.5));
+    } else {
+      DEBUG_MSG(HIGH_VERBOSE, ".");
     }
+
     DEBUG_MSG(HIGH_VERBOSE, "\n");
     for (i=0; matches && i<rbtree_size(sequences); i++) free_array(matches[i]);
     free(matches);

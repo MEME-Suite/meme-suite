@@ -50,14 +50,17 @@ const char* spamo_dtd =
 "<!ELEMENT motif_db EMPTY>\n"
 "<!ATTLIST motif_db id ID #REQUIRED name CDATA #REQUIRED\n"
 "  loaded CDATA #REQUIRED excluded CDATA #REQUIRED\n"
-"  last_modified CDATA #REQUIRED source CDATA #REQUIRED\n"
-"  cisml CDATA #IMPLIED>\n"
+"  last_modified CDATA #REQUIRED source CDATA #REQUIRED>\n"
 "<!ELEMENT primary_motif (motif, secondary_motif*)>\n"
 "<!ELEMENT secondary_motif (spacing*, motif, histogram, redundant?)>\n"
 "<!ATTLIST secondary_motif evalue CDATA #REQUIRED>\n"
 "<!ELEMENT spacing EMPTY>\n"
-"<!ATTLIST spacing strand (same|opposite) #REQUIRED\n"
-"  side (left|right) #REQUIRED bin CDATA #REQUIRED num CDATA #REQUIRED\n"
+"<!ATTLIST spacing\n"
+"  orient CDATA #REQUIRED\n"
+"  strand (same|opposite) #REQUIRED\n"
+"  side (left|right) #REQUIRED\n" 
+"  bin CDATA #REQUIRED num\n"
+"  CDATA #REQUIRED\n"
 "  pvalue CDATA #REQUIRED>\n"
 "<!ELEMENT histogram (same_strand, opposite_strand)>\n"
 "<!ATTLIST histogram total CDATA #REQUIRED max CDATA #REQUIRED>\n"
@@ -131,11 +134,6 @@ void output_motif_database(FILE *xml_output, MOTIF_DB_T *db, char *tab, int inde
 
   output_indent(xml_output, tab, indent+2);
   fprintf(xml_output, "source=\"%s\"", replace_xml_chars2(db->source, buffer, buffer_len, 0, TRUE));
-  if (db->cisml) {
-    fputs("\n", xml_output);
-    output_indent(xml_output, tab, indent+2);
-    fprintf(xml_output, "cisml=\"%s\"", replace_xml_chars2(db->cisml, buffer, buffer_len, 0, TRUE));
-  }
   fputs("/>\n", xml_output);
 }
 
@@ -251,7 +249,8 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     output_indent(xml_output, tab, indent + 1);
-    fprintf(xml_output, "<spacing strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\"/>\n", 
+    fprintf(xml_output, "<spacing orient=\"%d\" strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\"/>\n", 
+        sig.quad,
         (STRAND(sig.quad) == SAME ? "same" : "opposite" ),
         (SIDE(sig.quad) == LEFT ? "left" : "right" ), 
         sig.bin + 1, smotif->spacings[sig.quad].bins[sig.bin], sig.pvalue);

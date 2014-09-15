@@ -40,7 +40,7 @@
       div.ck_scroll {width: 99%; height: 120px; overflow: auto; margin: 0 auto; margin:1px;}
       div.ck_fixed {width: 99%; margin: 0 auto; margin:1px;}
       /* set column alignment */
-      td.sp_gap, td.sp_count {text-align:right;}
+      td.sp_gap, td.sp_count, td.sp_orient {text-align:right;}
       td.sp_gap {padding-right: 0.5em;}
       td.sp_pvalue {text-align:left;}
       table.details>tbody th {text-align:right;}
