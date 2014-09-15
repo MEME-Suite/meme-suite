@@ -39,6 +39,9 @@
       /* check box scrolling */
       div.ck_scroll {width: 99%; height: 120px; overflow: auto; margin: 0 auto; margin:1px;}
       div.ck_fixed {width: 99%; margin: 0 auto; margin:1px;}
+      /* id scrolling */
+      div.id_scroll {width: 99%; height: 120px; overflow: auto; margin: 0 auto; margin:1px;}
+      div.id_fixed {width: 99%; margin: 0 auto; margin:1px;}
       /* set column alignment */
       td.sp_gap, td.sp_count, td.sp_orient {text-align:right;}
       td.sp_gap {padding-right: 0.5em;}
@@ -74,6 +77,19 @@
         margin-bottom: 0px;
       }
       .sm_group label{
+        display: block;
+      }
+      .sm_seq_ids{
+        margin: 0px;
+        padding: 0px;
+        border: 0px;
+      }
+      .sm_seq_ids p{
+        font-weight: bold;
+        padding-bottom: 0px;
+        margin-bottom: 0px;
+      }
+      .sm_seq_ids label{
         display: block;
       }
 

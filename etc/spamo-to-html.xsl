@@ -387,6 +387,26 @@
           </fieldset>
           </xsl:if>
           </td>
+          <td>
+	    <fieldset class="sm_seq_ids">
+	      <xsl:for-each select="spacing">
+		<h4>Identifiers of sequences with selected spacing&nbsp;<div class="help" onclick="help_popup(this, 'pop_seq_ids')"/></h4>
+		<xsl:variable name="id_scroll">
+		  <xsl:choose>
+		    <xsl:when test="count(spacing/id) &gt; 6">id_scroll</xsl:when>
+		    <xsl:otherwise>id_fixed</xsl:otherwise>
+		  </xsl:choose>
+		</xsl:variable>
+		<div class="{$id_scroll}">
+		  <xsl:for-each select="spacing/seq_idx">
+		     <label>
+		       <xsl:value-of select="seq_idx"/>
+		     </label>
+		  </xsl:for-each>
+		</div>
+              </xsl:for-each>
+	    </fieldset>
+          </td>
         </tr>
       </table>
       <xsl:for-each select="redundant/secondary_motif">
@@ -472,6 +492,14 @@
         <xsl:call-template name="motif-name"><xsl:with-param name="motif" select="$motif"/></xsl:call-template>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="sequence-id">
+    <xsl:param name="motif" select="motif"/>
+    <xsl:value-of select="translate($motif/@name, '_', ' ')"/>
+    <xsl:if test="$motif/@alt">
+      <xsl:value-of select="concat(' (', translate($motif/@alt, '_', ' '), ')')"/>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template name="strand-titles">

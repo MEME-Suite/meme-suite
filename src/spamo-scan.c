@@ -14,7 +14,6 @@
  * scores above the specified score threshold. If there were multiple 
  * equally good matches then one is picked at random.
  **************************************************************************/
-//static inline int best_in_region(
 static inline ARRAY_T* best_in_region(
   PSSM_T *pssm,             // the motif score matrix
   PSSM_T *pssm_rc,          // the revese complement motif score matrix
@@ -189,7 +188,6 @@ void scan_spamo_secondary(
   ARRAY_T *background, 
   MOTIF_T *motif,
   RBTREE_T *sequences, 
-  //int *matches,
   ARRAY_T **matches,
   int *hits,
   int hits_size

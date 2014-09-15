@@ -22,6 +22,9 @@ typedef struct GROUPED_MOTIF GROUPED_MOTIF_T;
 #define STRAND(quad) ((quad) & OPPO)
 #define SIDE(quad) ((quad) & RIGHT)
 
+#define NQUADS 9        // combinations of 4 quadrants we consider interesting
+#define BLOCKSIZE 100   // for allocating chunks of space for sequence indexes
+
 /*
  * To conserve space the different values have the following meanings:
  * 0            : there is no match
@@ -59,8 +62,10 @@ struct MOTIF_DB {
 };
 
 struct SPACING {
-  int *bins;
-  double *pvalues;
+  int bin_count;
+  int *count;
+  double *pvalue;
+  LINKLST_T **sequences;
 };
 
 struct SIGSPACE {
@@ -73,8 +78,7 @@ struct SECONDARY_MOTIF {
   MOTIF_DB_T *db;
   MOTIF_T *motif;
   BOOLEAN_T loaded;
-  //SPACING_T spacings[4];
-  SPACING_T spacings[9];
+  SPACING_T spacings[NQUADS];
   int total_spacings;
   int max_in_one_bin;
   SIGSPACE_T *sigs; //significant spacings

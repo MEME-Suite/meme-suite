@@ -54,7 +54,7 @@ const char* spamo_dtd =
 "<!ELEMENT primary_motif (motif, secondary_motif*)>\n"
 "<!ELEMENT secondary_motif (spacing*, motif, histogram, redundant?)>\n"
 "<!ATTLIST secondary_motif evalue CDATA #REQUIRED>\n"
-"<!ELEMENT spacing EMPTY>\n"
+"<!ELEMENT spacing (seq_idx*)>\n"
 "<!ATTLIST spacing\n"
 "  orient CDATA #REQUIRED\n"
 "  strand (same|opposite) #REQUIRED\n"
@@ -62,6 +62,8 @@ const char* spamo_dtd =
 "  bin CDATA #REQUIRED num\n"
 "  CDATA #REQUIRED\n"
 "  pvalue CDATA #REQUIRED>\n"
+"<!ELEMENT seq_idx EMPTY>\n"
+"<!ATTLIST seq_idx seq_idx CDATA #REQUIRED>\n"
 "<!ELEMENT histogram (same_strand, opposite_strand)>\n"
 "<!ATTLIST histogram total CDATA #REQUIRED max CDATA #REQUIRED>\n"
 "<!ELEMENT same_strand (left_side, right_side)>\n"
@@ -184,10 +186,10 @@ static void output_bins(FILE *xml_output, SPACING_T *spacings, int bin_count, ch
   int i;
   for (i = 0; i < bin_count; ++i) {
     output_indent(xml_output, tab, indent);
-    if (spacings->pvalues[i] <= 1 && spacings->bins[i] > 0) { 
-      fprintf(xml_output, "<bin i=\"%d\" n=\"%d\" p=\"%.2g\"/>\n", i+1, spacings->bins[i], spacings->pvalues[i]);
+    if (spacings->pvalue[i] <= 1 && spacings->count[i] > 0) { 
+      fprintf(xml_output, "<bin i=\"%d\" n=\"%d\" p=\"%.2g\"/>\n", i+1, spacings->count[i], spacings->pvalue[i]);
     } else {
-      fprintf(xml_output, "<bin i=\"%d\" n=\"%d\"/>\n", i+1, spacings->bins[i]);
+      fprintf(xml_output, "<bin i=\"%d\" n=\"%d\"/>\n", i+1, spacings->count[i]);
     }
   }
 }
@@ -253,7 +255,7 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
         sig.quad,
         (STRAND(sig.quad) == SAME ? "same" : "opposite" ),
         (SIDE(sig.quad) == LEFT ? "left" : "right" ), 
-        sig.bin + 1, smotif->spacings[sig.quad].bins[sig.bin], sig.pvalue);
+        sig.bin + 1, smotif->spacings[sig.quad].count[sig.bin], sig.pvalue);
   }
   output_motif(xml_output, smotif->db->id, smotif->motif, tab, indent + 1, buffer, buffer_len);
   output_histogram(xml_output, smotif, margin, bin, tab, indent + 1);
@@ -311,22 +313,22 @@ static BOOLEAN_T output_eps(FILE *file, int margin, int binsize, int binmax, dou
   spacing = &(smotif->spacings[SAME | LEFT]);
   if (fputs("\n\n% Same Left\n", file) == EOF) return FALSE;
   for (i = 0; i < count; ++i) {
-    if (fprintf(file, "%d %g\n", spacing->bins[i], spacing->pvalues[i]) < 0) return FALSE;
+    if (fprintf(file, "%d %g\n", spacing->count[i], spacing->pvalue[i]) < 0) return FALSE;
   }
   spacing = &(smotif->spacings[SAME | RIGHT]);
   if (fputs("\n\n% Same Right\n", file) == EOF) return FALSE;
   for (i = 0; i < count; ++i) {
-    if (fprintf(file, "%d %g\n", spacing->bins[i], spacing->pvalues[i]) < 0) return FALSE;
+    if (fprintf(file, "%d %g\n", spacing->count[i], spacing->pvalue[i]) < 0) return FALSE;
   }
   spacing = &(smotif->spacings[OPPO | LEFT]);
   if (fputs("\n\n% Opposite Left\n", file) == EOF) return FALSE;
   for (i = 0; i < count; ++i) {
-    if (fprintf(file, "%d %g\n", spacing->bins[i], spacing->pvalues[i]) < 0) return FALSE;
+    if (fprintf(file, "%d %g\n", spacing->count[i], spacing->pvalue[i]) < 0) return FALSE;
   }
   spacing = &(smotif->spacings[OPPO | RIGHT]);
   if (fputs("\n\n% Opposite Right\n", file) == EOF) return FALSE;
   for (i = 0; i < count; ++i) {
-    if (fprintf(file, "%d %g\n", spacing->bins[i], spacing->pvalues[i]) < 0) return FALSE;
+    if (fprintf(file, "%d %g\n", spacing->count[i], spacing->pvalue[i]) < 0) return FALSE;
   }
   if (fputs("\n\ngraph\nshowpage", file) == EOF) return FALSE;
   return TRUE;
@@ -544,7 +546,7 @@ void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOO
       } else {
 	spacings = downstream ? secondary_motif->spacings+(OPPO+RIGHT) : secondary_motif->spacings+(OPPO+LEFT); 
       }
-      double p_value = spacings->pvalues[distance/bin];
+      double p_value = spacings->pvalue[distance/bin];
 
       // skip match if not significant and only reporting significant matches
       if (sig_only && (p_value > sigthresh)) continue;

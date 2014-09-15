@@ -988,7 +988,6 @@ static void load_secondary_matches(
   RBNODE_T *node;
   MOTIF_DB_T *db;
   SECONDARY_MOTIF_T *smotif;
-  //int i, count, total, report_step, *matches, *hits, hits_size, test_max;
   int i, count, total, report_step, *hits, hits_size, test_max;
   ARRAY_T **matches = NULL;
 
@@ -997,17 +996,16 @@ static void load_secondary_matches(
   //int total_tests = calculate_test_count(options->margin, options->bin, test_max, secondary_motifs);
   int total_tests = 0;
   int n_secondary_motifs = rbtree_size(secondary_motifs);
-  //fprintf(stderr, "n_sec %d\n",  n_secondary_motifs);
 
   DEBUG_MSG(NORMAL_VERBOSE, "Scanning For Secondary Matches\n");
   //any motifs without data are scanned with FIMO
-  //matches = (int*)mm_malloc(sizeof(int) * rbtree_size(sequences));
   matches = (ARRAY_T**)mm_malloc(sizeof(ARRAY_T*) * rbtree_size(sequences));
   hits_size = 4 * options->margin;
   hits = (int*)mm_malloc(sizeof(int) * hits_size);
   total = rbtree_size(secondary_motifs);
   report_step = (int)(((double)total / 100) + 0.5);
   if (report_step == 0) report_step = 1; // mod 0 causes Arithmetic exception
+
   for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {
     smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
     if (!(smotif->loaded)) {
@@ -1029,12 +1027,11 @@ static void load_secondary_matches(
     } else {
       DEBUG_MSG(HIGH_VERBOSE, ".");
     }
-
     DEBUG_MSG(HIGH_VERBOSE, "\n");
-    for (i=0; matches && i<rbtree_size(sequences); i++) free_array(matches[i]);
-    free(matches);
-    free(hits);
   }
+  for (i=0; matches && i<rbtree_size(sequences); i++) free_array(matches[i]);
+  free(matches);
+  free(hits);
 }
 
 /**************************************************************************
@@ -1067,7 +1064,6 @@ LINKLST_T* sort_secondary_motifs(RBTREE_T *secondary_motifs) {
   list = linklst_create();
   for (node = rbtree_first(secondary_motifs); node != NULL; node = rbtree_next(node)) {
     smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
-    //if (smotif->sig_count) linklst_add(smotif, list);
     if (smotif->passes_evalue_cutoff) linklst_add(smotif, list);
   }
   //sort by pvalue
