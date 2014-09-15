@@ -350,6 +350,7 @@
           <th>&nbsp;</th>
           <th style="width:130px">Upstream</th><th style="width:130px">Downstream</th>
           <th>Other Details</th>
+	  <th>Identifiers of sequences with selected spacing&nbsp;<div class="help" onclick="help_popup(this, 'pop_seq_ids')"/></th>
         </tr>
         <tr>
           <td colspan="2">
@@ -387,23 +388,23 @@
           </fieldset>
           </xsl:if>
           </td>
-          <td>
+          <td style="vertical-align-top">
 	    <fieldset class="sm_seq_ids">
-	      <xsl:for-each select="spacing">
-		<h4>Identifiers of sequences with selected spacing&nbsp;<div class="help" onclick="help_popup(this, 'pop_seq_ids')"/></h4>
+	      <xsl:for-each select="spacing[position()&lt;2]">
+                <xsl:sort select="pvalue" data-type="number" order="ascending"/>
+                <p># bin= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> p-value= <xsl:value-of select="@pvalue"/></p>
 		<xsl:variable name="id_scroll">
 		  <xsl:choose>
-		    <xsl:when test="count(spacing/id) &gt; 6">id_scroll</xsl:when>
+		    <xsl:when test="count(seq_idx) &gt; 6">id_scroll</xsl:when>
 		    <xsl:otherwise>id_fixed</xsl:otherwise>
 		  </xsl:choose>
 		</xsl:variable>
-		<div class="{$id_scroll}">
-		  <xsl:for-each select="spacing/seq_idx">
-		     <label>
-		       <xsl:value-of select="seq_idx"/>
-		     </label>
+		<textarea rows="15" class="{$id_scroll}">
+		  <xsl:for-each select="seq_idx">
+		    <xsl:value-of select="@name"/>
+                    <xsl:text>&newline;</xsl:text>
 		  </xsl:for-each>
-		</div>
+		</textarea>
               </xsl:for-each>
 	    </fieldset>
           </td>

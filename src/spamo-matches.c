@@ -161,8 +161,8 @@ static void init_spacings(SPACING_T *frequencies, int bin_count) {
 }
 
 /**************************************************************************
- * Used by destroy_secondary_motif to deallocate memory for the spacings
- * array of the NQUAD spacing types.
+ * Used by destroy_secondary_motif to deallocate memory for the count,
+ * pvalue and sequences fields of the spacing type.
  **************************************************************************/
 static void destroy_spacings(SPACING_T *frequencies) {
   int bin;
@@ -390,7 +390,12 @@ static void compute_spacing_pvalue(int tests, double threshold,
 	sig->bin = bin;
 	sig->quad = quad;
 //FIXME
-//LINK_T* link = smotif->spacings[8].sequences[bin]
+//LINK_T* link = linklst_first(smotif->spacings[quad].sequences[bin]);
+//while (link) {
+//  SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
+//  printf("bin %d quad %d seq %s\n", bin, quad, sequence->name);
+//  link = linklst_next(link);
+//}
       }
     }
 
@@ -459,7 +464,7 @@ void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int
     compute_spacing_pvalue(tests, threshold, j, test_max, leftover_prob, smotif);
   }
 //FIXME
-  fprintf(stderr, "total_spacings: %d independent tests: %d\n", smotif->total_spacings, tests);
+  //fprintf(stderr, "total_spacings: %d independent tests: %d\n", smotif->total_spacings, tests);
 
   //sort the significant finds
   qsort(smotif->sigs, smotif->sig_count, sizeof(SIGSPACE_T), compare_sigs);

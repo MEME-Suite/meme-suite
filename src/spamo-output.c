@@ -63,7 +63,7 @@ const char* spamo_dtd =
 "  CDATA #REQUIRED\n"
 "  pvalue CDATA #REQUIRED>\n"
 "<!ELEMENT seq_idx EMPTY>\n"
-"<!ATTLIST seq_idx seq_idx CDATA #REQUIRED>\n"
+"<!ATTLIST seq_idx name CDATA #REQUIRED>\n"
 "<!ELEMENT histogram (same_strand, opposite_strand)>\n"
 "<!ATTLIST histogram total CDATA #REQUIRED max CDATA #REQUIRED>\n"
 "<!ELEMENT same_strand (left_side, right_side)>\n"
@@ -247,15 +247,25 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
   int i;
   output_indent(xml_output, tab, indent);
   fprintf(xml_output, "<secondary_motif evalue=\"%.2g\">\n", smotif->min_pvalue * n_secondary_motifs);
-  output_indent(xml_output, tab, indent + 1);
+  //output_indent(xml_output, tab, indent + 1);
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     output_indent(xml_output, tab, indent + 1);
-    fprintf(xml_output, "<spacing orient=\"%d\" strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\"/>\n", 
+    fprintf(xml_output, "<spacing orient=\"%d\" strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\">\n", 
         sig.quad,
         (STRAND(sig.quad) == SAME ? "same" : "opposite" ),
         (SIDE(sig.quad) == LEFT ? "left" : "right" ), 
         sig.bin + 1, smotif->spacings[sig.quad].count[sig.bin], sig.pvalue);
+    // output the sequences with significant spacing
+    LINK_T* link = linklst_first(smotif->spacings[sig.quad].sequences[sig.bin]);
+    while (link) {
+      SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
+      output_indent(xml_output, tab, indent + 2);
+      fprintf(xml_output, "<seq_idx name=\"%s\"/>\n", sequence->name); 
+      link = linklst_next(link);
+    }
+    output_indent(xml_output, tab, indent + 1);
+    fprintf(xml_output, "</spacing>\n");
   }
   output_motif(xml_output, smotif->db->id, smotif->motif, tab, indent + 1, buffer, buffer_len);
   output_histogram(xml_output, smotif, margin, bin, tab, indent + 1);
