@@ -194,15 +194,21 @@
             </td>
             <td><xsl:value-of select="count(secondary_motif)"/></td>
             <td class="summarylist">
-              <xsl:for-each select="secondary_motif[position() &lt;= $top-list]">
-                <xsl:variable name="link" select="concat('s_', $primary_pos, '_', position())"/>
-                <a href="#{$link}">
-                  <xsl:call-template name="motif-name"/>
-                </a>
-                <xsl:if test="position() != last() and position() &lt; $top-list">
-                  <xsl:text>,&emsp; </xsl:text>
-                </xsl:if>
-              </xsl:for-each>
+	      <div class="id_scroll">
+		<xsl:for-each select="secondary_motif">
+		  <xsl:value-of select="position()"/>
+		  <xsl:text>)&emsp;</xsl:text>
+		  <xsl:variable name="link" select="concat('s_', $primary_pos, '_', position())"/>
+		  <a href="#{$link}">
+		    <xsl:call-template name="motif-name"/>
+		  </a>
+                  <xsl:choose>
+		    <xsl:when test="position() &lt; last()">
+		      <xsl:text>,&emsp; </xsl:text>
+		    </xsl:when>
+                  </xsl:choose>
+		</xsl:for-each>
+              </div>
             </td>
           </tr>
         </xsl:for-each>
@@ -393,13 +399,7 @@
 	      <xsl:for-each select="spacing[position()&lt;2]">
                 <xsl:sort select="pvalue" data-type="number" order="ascending"/>
                 <p># bin= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> p-value= <xsl:value-of select="@pvalue"/></p>
-		<xsl:variable name="id_scroll">
-		  <xsl:choose>
-		    <xsl:when test="count(seq_idx) &gt; 6">id_scroll</xsl:when>
-		    <xsl:otherwise>id_fixed</xsl:otherwise>
-		  </xsl:choose>
-		</xsl:variable>
-		<textarea rows="15" class="{$id_scroll}">
+		<textarea rows="15" style="width:100%;" readonly="readonly">
 		  <xsl:for-each select="seq_idx">
 		    <xsl:value-of select="@name"/>
                     <xsl:text>&newline;</xsl:text>
