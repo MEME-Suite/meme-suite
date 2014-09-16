@@ -12,7 +12,13 @@
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="tomtom_template.css">
   </head>
-  <body>
+  <body data-scrollpad="true">
+    <!-- {{{ help topics -->
+    <div class="pop_content" id="pop_query_db">
+      <p>The database containing the query motif. Refer to the query databases
+      table for details.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
 
     <div class="pop_content" id="pop_query_name">
       <p>The name of the query motif.</p>
@@ -47,18 +53,18 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_targets_db">
+    <div class="pop_content" id="pop_db_name">
     <p>The database name.</p>
     <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
-    <div class="pop_content" id="pop_targets_count">
+    <div class="pop_content" id="pop_db_used">
       <p>The number of motifs read from the motif database minus the number that
       had to be discarded due to conflicting IDs.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
-    <div class="pop_content" id="pop_targets_matched">
+    <div class="pop_content" id="pop_db_matched">
       <p>The number of motifs that had a match with at least one of the query
       motifs.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
@@ -128,7 +134,7 @@
     </div>
     
     <div class="pop_content" id="pop_match_download">
-      <p>By clicking the link "Create custom LOGO ↧" a form to make custom logos 
+      <p>By clicking the link "Create custom LOGO &#8615;" a form to make custom logos 
       will be displayed. The download button can then be clicked to generate a motif
       matching the selected specifications.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
@@ -168,8 +174,9 @@
       <p>Specify the height of the generated logo.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <!-- }}} -->
 
-    <a name="top"></a><div class="pad1">
+    <div id="top" class="pad1">
     <div class="prog_logo big">
     <img src="../doc/images/tomtom_icon.png" alt="Tomtom Logo">
     <h1>Tomtom</h1>
@@ -195,128 +202,129 @@
         class="jump" href="#program">Program information</a>
     </div>
 
-    <table id="query_motifs" width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#FFFFFF">
-      <tr>
-        <td><h2 class="mainh">Query Motifs</h2></td>
-        <td align="right" valign="bottom">
-          <a href="#target_dbs">Next</a> <a href="#top">Top</a>
-        </td>
-      </tr>
-    </table>
-
+    <div id="query_motifs" class="header">
+      <h2>Query Motifs</h2>
+      <span><a href="#target_dbs">Next</a>&nbsp;<a href="#top">Top</a></span>
+    </div>
     <div class="box">
-      <table class="preview">
+      <table id="preview" class="preview th_ul">
         <thead>
           <tr>
-          <th>Name <div class="help" data-topic="pop_query_name"></div></th>
-          <th>Alt. Name <div class="help" data-topic="pop_query_alt"></div></th>
-          <th>Preview <div class="help" data-topic="pop_query_preview"></div></th>
-          <th>Matches <div class="help" data-topic="pop_query_matches"></div></th>
-          <th>List <div class="help" data-topic="pop_query_list"></div></th>
+          <th><span>Database <div class="help" data-topic="pop_query_db"></div></span></th>
+          <th><span>Name <div class="help" data-topic="pop_query_name"></div></span></th>
+          <th><span>Alt. Name <div class="help" data-topic="pop_query_alt"></div></span></th>
+          <th><span>Preview <div class="help" data-topic="pop_query_preview"></div></span></th>
+          <th><span>Matches <div class="help" data-topic="pop_query_matches"></div></span></th>
+          <th><span>List <div class="help" data-topic="pop_query_list"></div></span></th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td class="pview_name"></td>
-            <td class="pview_alt"></td>
-            <td class="pview_logo"></td>
-            <td class="pview_matches"></td>
-            <td class="pview_list"></td>
+          <tr class="pview_row">
+          <td class="pview_db"></td>
+          <td class="pview_name"></td>
+          <td class="pview_alt"></td>
+          <td class="pview_logo"></td>
+          <td class="pview_matches"></td>
+          <td class="pview_list ml"></td>
           </tr>
         </tbody>
       </table>
+      <script>make_preview();</script>
     </div>
 
-    <table id="target_dbs" width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#FFFFFF">
-      <tr>
-        <td><h2 class="mainh">Target Databases</h2></td>
-        <td align="right" valign="bottom"><a href="#query_motifs">Previous</a> <a href="#query">Next</a> <a href="#top">Top</a></td>
-      </tr>
-    </table>
-
+    <div id="target_dbs" class="header">
+      <h2>Target Databases</h2>
+      <span><a href="#query_motifs">Previous</a>&nbsp;<a id="link_after_target_db" href="#">Next</a>&nbsp;<a href="#top">Top</a></span>
+    </div>
     <div class="box">
-      <table class="targets">
+      <table id="tdbs" class="targets th_ul">
       <thead>
         <tr>
-          <td><h4>Database <div class="help" data-topic="pop_targets_db"></div></h4></td>
-          <td><h4>Number of Motifs <div class="help" data-topic="pop_targets_count"></div></h4></td>
-          <td><h4>Motifs Matched <div class="help" data-topic="pop_targets_matched"></div></h4></td>
+          <th><span>Database <div class="help" data-topic="pop_db_name"></div></span></th>
+          <th><span>Used <div class="help" data-topic="pop_db_used"></div></span></th>
+          <th><span>Matched <div class="help" data-topic="pop_db_matched"></div></span></th>
         </tr>
       </thead>
       <tbody>
-        <tr>
+        <tr class="db_row">
           <td class="db_name"></td>
-          <td class="db_count" class="ac"></td>
+          <td class="db_used ac"></td>
           <td class="db_matched ac"></td>
         </tr>
       </tbody>
       </table>
+      <script>make_target_dbs();</script>
     </div>
 
-    <table id="query_q_2" width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#FFFFFF">
-      <tr>
-        <td><h2 class="mainh">Matches to Query: <span class="query_name">Name</span> (<span class="query_alt">alt_name<span>)</h2></td>
-        <td align="right" valign="bottom"><a href="#query_q_1">Previous</a> <a href="#program">Next</a> <a href="#top">Top</a></td>
-      </tr>
-    </table>
-    <div class="box">
-      <table id="table_2" style="width:100%">
-        <col style="width:20%;">
-        <col>
-        <tr id="match_q_t_">
-          <th>Summary <div class="help" data-topic="pop_match_summary"></div></th>
-          <th>Alignment <div class="help" data-topic="pop_match_alignment"></div></th>
-        </tr>
-        <tr id="tr_2_1">
-          <td style="vertical-align:top">
-            <table class="match_summary">
-              <colgroup></colgroup>
-              <colgroup align="left"></colgroup>
+    <div id="matches">
+      <div class="match_box">
+        <div class="header">
+          <h2>Matches to <span class="query_name"></span></h2>
+          <span class="links"><a class="prev" href="#">Previous</a>&nbsp;<a class="next" href="#">Next</a>&nbsp;<a href="#top">Top</a></span>
+        </div>
+        <div class="box">
+          <table class="th_ul" style="width:100%">
+            <col style="width: 5em;">
+            <col>
+            <tbody class="match_entry">
               <tr>
-                <th>Name <div class="help" data-topic="pop_match_name"></div></th>
-                <td></td>
+                <th style="text-align:left;"><span>Summary <div class="help" data-topic="pop_match_summary"></div></span></th>
+                <th style="text-align:left;"><span>Alignment <div class="help" data-topic="pop_match_alignment"></div></span></th>
               </tr>
               <tr>
-                <th>Database <div class="help" data-topic="pop_match_db"></div></th>
-                <td></td>
+                <td style="vertical-align:top">
+                  <table class="match_summary">
+                    <tbody>
+                      <tr>
+                        <th>Name <div class="help" data-topic="pop_match_name"></div></th>
+                        <td class="match_name"></td>
+                      </tr>
+                      <tr>
+                        <th>Database <div class="help" data-topic="pop_match_db"></div></th>
+                        <td class="match_db"></td>
+                      </tr>
+                    </tbody>
+                    <tbody>
+                      <tr>
+                        <th><i>p</i>-value <div class="help" data-topic="pop_match_pvalue"></div></th>
+                        <td class="match_pvalue"></td>
+                      </tr>
+                      <tr>
+                        <th><i>E</i>-value <div class="help" data-topic="pop_match_evalue"></div></th>
+                        <td class="match_evalue"></td>
+                      </tr>
+                      <tr>
+                        <th><i>q</i>-value <div class="help" data-topic="pop_match_qvalue"></div></th>
+                        <td class="match_qvalue"></td>
+                      </tr>
+                    </tbody>
+                    <tbody>
+                      <tr>
+                        <th>Overlap <div class="help" data-topic="pop_match_overlap"></div></th>
+                        <td class="match_overlap"></td>
+                      </tr>
+                      <tr>
+                        <th>Offset&nbsp;<div class="help" data-topic="pop_match_offset"></div></th>
+                        <td class="match_offset"></td>
+                      </tr>
+                      <tr>
+                        <th>Orientation&nbsp;<div class="help" data-topic="pop_match_orientation"></div></th>
+                        <td class="match_orientation"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+                <td><div class="logo_container"></div></td>
               </tr>
-              <tr class="tspace">
-                <th><i>p</i>-value <div class="help" data-topic="pop_match_pvalue"></div></th>
-                <td></td>
-              </tr>
-              <tr>
-                <th><i>E</i>-value <div class="help" data-topic="pop_match_evalue"></div></th>
-                <td></td>
-              </tr>
-              <tr>
-                <th><i>q</i>-value <div class="help" data-topic="pop_match_qvalue"></div></th>
-                <td></td>
-              </tr>
-              <tr class="tspace">
-                <th>Overlap <div class="help" data-topic="pop_match_overlap"></div></th>
-                <td></td>
-              </tr>
-              <tr>
-                <th>Offset <div class="help" data-topic="pop_match_offset"></div></th>
-                <td></td>
-              </tr>
-              <tr>
-                <th>Orientation <div class="help" data-topic="pop_match_orientation"></div></th>
-                <td></td>
-              </tr>
-            </table>
-          </td>
-          <td><div class="logo_container"></div></td>
-        </tr>
-        <tr>
-          <td style="text-align:center;"><a id="show_2_1" href="javascript:alert('TODO')">Create custom LOGO ↧</a></td>
-          <td style="text-align:right"> [<a href="#match_q_2_t_1_MA0338.1">Next Match</a>] [<a href="#query_q_2">Query Top</a>]</td>
-        </tr>
-      </table>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
+    <script>make_matches();</script>
 
     <div id="program" class="bar">
-      <div style="text-align:right;"><a href="#query_q_2">Previous</a> <a href="#top">Top</a></div>
+      <div style="text-align:right;"><a id="link_before_program" href="#">Previous</a> <a href="#top">Top</a></div>
       <div id="version" class="subsection">
         <h5>TOMTOM version</h5>
         4.10.0 (Release date: Wed May 21 10:35:36 2014 +1000)
@@ -331,9 +339,10 @@
       </div>
       <div id="command" class="subsection">
         <h5>Command line summary</h5>
-        <textarea rows="1" style="width:100%;" readonly></textarea><br>
+        <textarea id="cmd" rows="1" style="width:100%;" readonly></textarea><br>
+        
         Background letter frequencies (from first motif database):<br>
-        <div style="margin-left:25px;">A: 0.250   C: 0.250   G: 0.250   T: 0.250</div>
+        <div style="margin-left:25px;">A:&nbsp;0.250&nbsp;&nbsp; C:&nbsp;0.250&nbsp;&nbsp; G:&nbsp;0.250&nbsp;&nbsp; T:&nbsp;0.250</div>
         <br>Result calculation took 6.022 seconds<br>
       </div>
       <a href="javascript:alert('TODO')" id="model_activator">show model parameters...</a>
@@ -344,5 +353,6 @@
       </div>
       <a href="javascript:alert('TODO')" style="display:none;" id="model_deactivator">hide model parameters...</a>
     </div>
+    <script>make_program();</script>
   </body>
 </html>

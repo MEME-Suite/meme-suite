@@ -414,11 +414,20 @@ function setup_help() {
   }
 }
 
+function setup_scrollpad() {
+  "use strict";
+  if (document.getElementsByTagName('body')[0].hasAttribute("data-scrollpad") != null && document.getElementById("scrollpad") == null) {
+    window.addEventListener("resize", update_scroll_pad, false);
+    update_scroll_pad();
+  }
+}
+
 // anon function to avoid polluting global scope
 (function() {
   "use strict";
   window.addEventListener("load", function load(evt) {
     window.removeEventListener("load", load, false);
     setup_help();
+    setup_scrollpad();
   }, false);
 })();

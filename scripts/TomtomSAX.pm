@@ -314,7 +314,7 @@ sub _valid {
 sub _call {
   my $self = shift;
   my ($call, @args) = @_;
-  print $call, ' ', join(' ', map {defined($_) ? $_ : "undef" } @args), "\n";
+  #print $call, ' ', join(' ', map {defined($_) ? $_ : "undef" } @args), "\n";
   if (defined($self->{handlers}->{$call}) &&  !$self->has_errors()) {
     $self->{handlers}->{$call}($self->{userdata}, @args);
   } else {

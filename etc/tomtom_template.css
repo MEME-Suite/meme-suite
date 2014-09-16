@@ -1,15 +1,38 @@
-span.A {
-  font-size:20px; color:red
+div.header {
+  position: relative;
+  overflow: hidden;
+  margin-top: 15px;
+  margin-bottom: 5px;
+  margin-right: 3px;
+  margin-left: 3px;
 }
-span.C {
-  font-size:20px; color:blue
+div.header > h2 {
+  font-size: 1.5em;
+  font-style: normal;
+  margin: 0;
+  font-variant: small-caps; 
+  font-family: Georgia, "Times New Roman", Times, serif;
 }
-span.G {
-  font-size:20px; color:orange
+div.header > span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
 }
-span.T {
-  font-size:20px; color:green
+
+table.th_ul th {
+  white-space: nowrap;
+  font-size: 1.2em;
+  font-style: normal;
+  font-family: Georgia, "Times New Roman", Times, serif;
 }
+
+table.th_ul th > span {
+  display: block;
+  border-bottom: 1px solid #CCCCCC;
+  margin-right: 3px;
+  padding-bottom: 1px; 
+}
+
 table.targets td {
   padding: 0 10px;
 }
@@ -26,27 +49,15 @@ table.preview tbody td {
   padding-left:20px;
 }
 div.logo_container {
-  position:relative;
-  width:99%; 
-  height:285px; 
-  padding:0px;
-  margin:0px;
 }
-img.logo {
-  position:absolute; 
-  z-index:2;
-  max-width:100%;
-  max-height:285px;
-}
-tr.tspace th, tr.tspace td {
+table.match_summary tbody tr:first-child td, table.match_summary tbody tr:first-child th {
   padding-top: 20px;
 }
+
 /* motif list link, first style */
 a.ml1 {
- background-color: #FFF; 
 }
 a.ml2 {
-  background-color: #FFF;
 }
 td.ml {
   line-height: 1.8em;
@@ -71,4 +82,3 @@ table.match_summary div.help {
 table.match_summary tr:hover div.help {
   opacity: 1.0;
 }
-

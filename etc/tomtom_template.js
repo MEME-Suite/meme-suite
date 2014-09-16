@@ -1,3 +1,4 @@
+/*
 var show_opts_link;
 var task_queue = new Array();
 var task_delay = 100;
@@ -215,5 +216,161 @@ function create_form(path,method) {
   form.action = path;
   return form;
 }
+*/
+var tomtom_alphabet = new Alphabet(data.alphabet, data.background);
 
+var DelayLogoTask = function(logo, canvas) {
+  this.logo = logo;
+  this.canvas = canvas;
+};
 
+DelayLogoTask.prototype.run = function () {
+  draw_logo_on_canvas(this.logo, this.canvas);
+};
+
+function make_logo(alphabet, pspm, rc, offset, className) {
+  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
+  var logo = new Logo(alphabet, "");
+  logo.add_pspm(pspm, offset);
+  var canvas = document.createElement('canvas');
+  canvas.height = 50;
+  canvas.width = 0;
+  canvas.className = className;
+  size_logo_on_canvas(logo, canvas);
+  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
+  return canvas;
+}
+
+function make_name(motif) {
+  return motif.id + (typeof motif.alt === "string" ? " (" + motif.alt + ")" : "");
+}
+
+function make_alignment(query, target, rc, offset) {
+  var logo, query_pspm, target_pspm;
+  logo = new Logo(tomtom_alphabet, "Tomtom");
+  query_pspm = new Pspm(query.pwm, make_name(query), 0, 0, query.nsites);
+  target_pspm = new Pspm(target.pwm, make_name(target), 0, 0, target.nsites);
+  if (rc) target_pspm.reverse_complement(tomtom_alphabet);
+  logo.add_pspm(target_pspm, (offset < 0 ? -offset : 0));
+  logo.add_pspm(query_pspm, (offset < 0 ? 0 : offset));
+  var canvas = document.createElement('canvas');
+  canvas.height = 300;
+  canvas.width = 0;
+  size_logo_on_canvas(logo, canvas);
+  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
+  return canvas;
+}
+
+function make_preview() {
+  var i, j, qidx, tidx, query, target, match, matches, pview_table, pview_tbody, pview_row;
+  var row, row_mlist, mlink;
+  pview_table = $("preview");
+  pview_row = pview_table.querySelector(".pview_row");
+  pview_tbody = pview_row.parentNode;
+  pview_tbody.removeChild(pview_row);
+  for (i = 0; i < data.all_matches.length; i++) {
+    qidx = data.all_matches[i].idx;
+    query = data.queries[qidx];
+    matches = data.all_matches[i].matches;
+    row = pview_row.cloneNode(true);
+    row.querySelector(".pview_db").appendChild(document.createTextNode(data.query_dbs[query.db].name));
+    row.querySelector(".pview_name").appendChild(document.createTextNode(query.id));
+    if (typeof query.alt === "string") row.querySelector(".pview_alt").appendChild(document.createTextNode(query.alt));
+    row.querySelector(".pview_logo").appendChild(make_logo(tomtom_alphabet, new Pspm(query.pwm)));
+    row.querySelector(".pview_matches").appendChild(document.createTextNode(matches.length));
+    row_mlist = row.querySelector(".pview_list");
+    for (j = 0; j < Math.min(10, matches.length); j++) {
+      if (j > 0) row_mlist.appendChild(document.createTextNode(",\u2003 "));// EM Space
+      match = matches[j];
+      tidx = match.idx;
+      target = data.targets[tidx];
+      mlink = document.createElement("a");
+      mlink.className = (i % 2 == 0 ? "ml1" : "ml2");
+      mlink.appendChild(document.createTextNode(target.id));
+      if (typeof target.alt === "string") mlink.appendChild(document.createTextNode("\u00A0(" + target.alt + ")"));
+      mlink.href = "#match_" + qidx + "_" + tidx;
+      row_mlist.appendChild(mlink);
+    }
+    pview_tbody.appendChild(row);
+  }
+}
+
+function make_target_dbs() {
+  var i, tdb_table, tdb_row, tdb_tbody, db;
+  var row, match_count;
+  tdb_table = $("tdbs");
+  tdb_row = tdb_table.querySelector(".db_row");
+  tdb_tbody = tdb_row.parentNode;
+  tdb_tbody.removeChild(tdb_row);
+  match_count = [];
+  for (i = 0; i < data.target_dbs.length; i++) match_count[i] = 0;
+  for (i = 0; i < data.targets.length; i++) {
+    match_count[data.targets[i].db]++;
+  }
+  for (i = 0; i < data.target_dbs.length; i++) {
+    db = data.target_dbs[i];
+    row = tdb_row.cloneNode(true);
+    row.querySelector(".db_name").appendChild(document.createTextNode(db.name));
+    row.querySelector(".db_used").appendChild(document.createTextNode(db.loaded - db.excluded));
+    row.querySelector(".db_matched").appendChild(document.createTextNode(match_count[i]));
+    tdb_tbody.appendChild(row);
+  }
+  $("link_after_target_db").href = (data.all_matches.length > 0 ? "#query_" + data.all_matches[0].idx : "#program");
+}
+
+function make_matches() {
+  var i, j, matches_box, match_box, match_entry, box, name, links, entries, entry, match_name;
+  var qidx, query, tidx, target, matches, overlap, rc;
+  matches_box = $("matches");
+  match_box = matches_box.querySelector(".match_box");
+  matches_box.removeChild(match_box);
+  for (i = 0; i < data.all_matches.length; i++) {
+    matches = data.all_matches[i].matches;
+    qidx = data.all_matches[i].idx;
+    query = data.queries[qidx];
+    box = match_box.cloneNode(true);
+    box.id = "query_" + qidx;
+    name = box.querySelector(".query_name");
+    name.appendChild(document.createTextNode(query.id));
+    if (typeof query.alt === "string") name.appendChild(document.createTextNode(" (" + query.alt + ")"));
+    links = box.querySelector(".links");
+    links.querySelector(".prev").href = (i == 0 ? "#target_dbs" : "#query_" + data.all_matches[i-1].idx);
+    links.querySelector(".next").href = ((i + 1) >= data.all_matches.length ? "#program" : "#query_" + data.all_matches[i+1].idx);
+    match_entry = box.querySelector(".match_entry");
+    entries = match_entry.parentNode;
+    entries.removeChild(match_entry);
+    for (j = 0; j < matches.length; j++) {
+      tidx = matches[j].idx;
+      target = data.targets[tidx];
+      entry = match_entry.cloneNode(true);
+      entry.id = "match_" + qidx + "_" + tidx;
+      match_name = entry.querySelector(".match_name");
+      match_name.appendChild(document.createTextNode(target.id));
+      if (typeof target.alt === "string") match_name.appendChild(document.createTextNode(" (" + target.alt + ")"));
+      entry.querySelector(".match_db").appendChild(document.createTextNode(data.target_dbs[target.db].name));
+      entry.querySelector(".match_pvalue").appendChild(document.createTextNode(matches[j].pv));
+      entry.querySelector(".match_evalue").appendChild(document.createTextNode(matches[j].ev));
+      entry.querySelector(".match_qvalue").appendChild(document.createTextNode(matches[j].qv));
+      if (matches[j].off < 0) {
+        overlap = Math.min(query.pwm.length + matches[j].off, target.pwm.length);
+      } else if (matches[j].off == 0) {
+        overlap = Math.min(query.pwm.length, target.pwm.length);
+      } else {
+        overlap = Math.min(query.pwm.length, target.pwm.length - matches[j].off);
+      }
+      entry.querySelector(".match_overlap").appendChild(document.createTextNode(overlap));
+      entry.querySelector(".match_offset").appendChild(document.createTextNode(matches[j].off));
+      rc = (typeof matches[j].rc === "boolean" && matches[j].rc);
+      entry.querySelector(".match_orientation").appendChild(document.createTextNode(rc ? "Reverse Complement" : "Normal"));
+      entry.querySelector(".logo_container").appendChild(make_alignment(query, target, rc, matches[j].off));
+      entries.appendChild(entry);
+    }
+
+    matches_box.appendChild(box);
+  }
+
+}
+
+function make_program() {
+  $("link_before_program").href = (data.all_matches.length > 0 ? "#query_" + data.all_matches[data.all_matches.length - 1].idx : "#target_dbs");
+}

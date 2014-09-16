@@ -262,12 +262,28 @@ void destroy_motif_db(void *ptr) {
  * a '/' in a file name but I expect it will work most of the time.
  *****************************************************************************/
 static char* file_name_from_path(char *path) {
-  char *where, *result;
-  result = path;
+  char *where, *start, *end, *name, *c;
+  int i, len;
+  // scan forwards and find the last '/'
+  start = path;
   for (where = path; *where != '\0'; where++) {
-    if (*where == '/') result = where+1;
+    if (*where == '/') start = where+1;
   }
-  return result;
+  // now work backwards and find the last '.' after the last '/'
+  end = where;
+  for (; where > start; where--) {
+    if (*where == '.') {
+      end = where;
+      break;
+    }
+  }
+  len = end - start;
+  name = mm_malloc(sizeof(char) * (len + 1));
+  for (i = 0, c = start; c < end; c++, i++) {
+    name[i] = (*c == '_' ? ' ' : *c);
+  }
+  name[len] = '\0';
+  return name;
 }
 
 /**************************************************************************
@@ -289,7 +305,7 @@ static ARRAYLST_T* create_motif_dbs(ARRAYLST_T *files, char *type, time_t now, b
             "already in use for another file.\n", type, i+1);
       }
       *stdin_used = true;
-      name = "standard input";
+      name = strdup("standard input");
       last_mod = now;
     } else {
       // check if the path exists and determine last modified time
@@ -308,6 +324,7 @@ static ARRAYLST_T* create_motif_dbs(ARRAYLST_T *files, char *type, time_t now, b
       name = file_name_from_path(path);
     }
     arraylst_add(create_motif_db(i, path, name, last_mod), dbs);
+    free(name);
   }
   return dbs;
 }
@@ -1484,7 +1501,7 @@ static void print_xml_results(FILE *xml_output,
       t_index = *((int*)rbtree_get(target_index, &id));
       // write out the match
       fprintf(xml_output, "      <target idx=\"%d\"", t_index);
-      if (rc) fprintf(xml_output, " rc=\"%s\"", (orient == '-' ? "n" : "y"));
+      if (rc) fprintf(xml_output, " rc=\"%s\"", (orient == '-' ? "y" : "n"));
       fprintf(xml_output, " off=\"%d\" pv=\"%g\" ev=\"%g\" qv=\"%g\"/>\n",
           offset, pvalue, evalue, qvalue);
     }
@@ -1804,7 +1821,7 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 static void usage(char *format, ...) {
   va_list argp;
   char *usage = 
-    "\n";
+    "\n"
     "Usage:\n"
     "  tomtom [options] <query file> <target file>+\n"
     "Options:\n"
@@ -1833,10 +1850,6 @@ static void usage(char *format, ...) {
     "  -incomplete-scores\n"
     "                   Ignore unaligned columns in computing scores\n"
     "                    default: use complete set of columns\n\n"
-//    "  -query-pseudo <float>\n"
-//    "                   Pseudocount added to query motifs; default: 0\n\n"
-//    "  -target-pseudo <float>\n"
-//    "                   Pseudocount added to target motifs; default: 0\n\n"
     "  -text            Output in text format (default is HTML)\n\n"
     "  -png             Create PNG logos; default: don't create PNG logos\n\n"
     "  -eps             Create EPS logos; default: don't create EPS logos\n\n"
@@ -1845,7 +1858,6 @@ static void usage(char *format, ...) {
     "  -verbosity [1|2|3|4]\n"
     "                   Set the verbosity of the program; default: 2 (normal)\n\n"
     "  -version         Print the version and exit\n"
-    // The "--column-scores <file>" option is undocumented -- developers only.
     ;
   if (format) {
     va_start(argp, format);
@@ -2404,28 +2416,26 @@ int main(int argc, char *argv[]) {
     fclose(match_tmp);
     // close xml output
     fclose(xml_output);
-    /*
     //generate html from xml
     if (opts.html) {
-      char *stylesheet_path, *html_path;
-      stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
-      html_path = make_path_to_file(opts.outdir, HTML_FILENAME);
-      if (file_exists(stylesheet_path)) {
-        print_xml_filename_to_filename_using_stylesheet(
-            xml_path,         // path to XML input file IN
-            stylesheet_path,  // path to MAST XSL stylesheet IN
-            html_path       // path to HTML output file IN
-            );
-      } else {
-        if (verbosity >= NORMAL_VERBOSE) 
-          fprintf(stderr, 
-              "Warning: could not find the stylesheet \"%s\" required for transformation of xml to html. Have you installed Tomtom correctly?\n", 
-              stylesheet_path);
+      STR_T *cmd;
+      int ret;
+      cmd = str_create(0);
+      str_append_path(cmd, 2, get_meme_bin_dir(), "tomtom_xml_to_html");
+      str_append(cmd, " ", 1);
+      str_append2(cmd, xml_path);
+      str_append(cmd, " ", 1);
+      str_append_path(cmd, 2, opts.outdir, HTML_FILENAME);
+
+      ret = system(str_internal(cmd));
+
+      if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+        fprintf(stderr, "Warning: tomtom_xml_to_html exited abnormally and may "
+            "have failed to create HTML output.\n");
       }
-      myfree(stylesheet_path);
-      myfree(html_path);
+
+      str_destroy(cmd, false);
     }
-    */
     myfree(xml_path);
   }
   // cleanup

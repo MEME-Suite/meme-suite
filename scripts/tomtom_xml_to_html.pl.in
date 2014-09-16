@@ -235,68 +235,148 @@ sub handle_when {
   $info->{model}->{when} = $when;
 }
 
-
-sub handle_runtime {
-  my ($info, $cycles, $seconds) = @_;
-  my $wr = $info->{wr};
-
-}
 sub start_query_dbs {
   my ($info) = @_;
   my $wr = $info->{wr};
+  $wr->property("query_dbs");
+  $wr->start_array_value();
 }
 
 sub end_query_dbs {
   my ($info) = @_;
   my $wr = $info->{wr};
+  $wr->end_array_value();
 }
 
 sub start_target_dbs {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->property("target_dbs");
+  $wr->start_array_value();
 }
 
 sub end_target_dbs {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->end_array_value();
 }
 
 sub handle_db {
+  my ($info, $source, $name, $loaded, $excluded, $last_mod) = @_;
+  my $wr = $info->{wr};
+  $wr->start_object_value();
+  $wr->str_prop("source", $source);
+  $wr->str_prop("name", $name);
+  $wr->num_prop("loaded", $loaded);
+  $wr->num_prop("excluded", $excluded);
+  $wr->str_prop("last_modified", $last_mod);
+  $wr->end_object_value();
 }
 
 sub start_queries {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->property("queries");
+  $wr->start_array_value();
 }
 
 sub end_queries {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->end_array_value();
 }
 
 sub start_targets {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->property("targets");
+  $wr->start_array_value();
 }
 
 sub end_targets {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->end_array_value();
 }
 
 sub start_motif {
+  my ($info, $db, $id, $alt, $len, $nsites, $evalue, $url) = @_;
+  my $wr = $info->{wr};
+  $wr->start_object_value();
+  $wr->num_prop("db", $db);
+  $wr->str_prop("id", $id);
+  $wr->str_prop("alt", $alt) if (defined($alt));
+  $wr->num_prop("len", $len);
+  $wr->num_prop("nsites", $nsites) if (defined($nsites));
+  $wr->str_prop("evalue", $evalue) if (defined($evalue));
+  $wr->str_prop("url", $url) if $url;
+  $wr->property("pwm");
+  $wr->start_array_value();
 }
 
 sub end_motif {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->end_array_value();
+  $wr->end_object_value();
 }
 
 sub handle_pos {
+  my ($info, @probs) = @_;
+  my $wr = $info->{wr};
+  $wr->num_array_value(@probs);
 }
 
 sub start_matches {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->property("all_matches");
+  $wr->start_array_value();
 }
 
 sub end_matches {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->end_array_value();
 }
 
 sub start_query {
+  my ($info, $idx) = @_;
+  my $wr = $info->{wr};
+  $wr->start_object_value();
+  $wr->num_prop("idx", $idx);
+  $wr->property("matches");
+  $wr->start_array_value();
 }
 
 sub end_query {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  $wr->end_array_value();
+  $wr->end_object_value();
 }
 
 sub handle_target {
+  my ($info, $idx, $rc, $off, $pvalue, $evalue, $qvalue) = @_;
+  my $wr = $info->{wr};
+  $wr->start_object_value();
+  $wr->num_prop("idx", $idx);
+  $wr->bool_prop("rc", $rc eq 'y') if (defined($rc));
+  $wr->num_prop("off", $off);
+  $wr->str_prop("pv", $pvalue);
+  $wr->str_prop("ev", $evalue);
+  $wr->str_prop("qv", $qvalue);
+  $wr->end_object_value();
 }
 
 sub handle_runtime {
+  my ($info, $cycles, $seconds) = @_;
+  my $wr = $info->{wr};
+  $wr->property("runtime");
+  $wr->start_object_value();
+  $wr->num_prop("cycles", $cycles);
+  $wr->num_prop("seconds", $seconds);
+  $wr->end_object_value();
 }
 
 

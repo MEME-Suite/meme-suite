@@ -49,8 +49,6 @@ SOURCE_ETC_FILES = \
   spamo-to-html.css \
   spamo-to-html.js \
   spamo_graph.js \
-  tomtom-to-html.css \
-  tomtom-to-html.js \
   xsl-wrapper.in
 
 NORMAL_ETC_FILES = \
@@ -99,7 +97,6 @@ NORMAL_ETC_FILES = \
   tomtom_template.html \
   tomtom_template.css \
   tomtom_template.js \
-  tomtom-to-html.xsl \
   utilities.js
 
 BUILT_ETC_FILES = \
@@ -117,8 +114,6 @@ BUILT_ETC_FILES = \
   spamo-to-html.css.xsl \
   spamo-to-html.js.xsl \
   spamo_graph.js.xsl \
-  tomtom-to-html.css.xsl \
-  tomtom-to-html.js.xsl \
   utilities.js.xsl
 
 %.xsl: %
