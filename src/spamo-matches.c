@@ -390,6 +390,8 @@ static void compute_spacing_pvalue(int tests, double threshold,
 	sig->bin = bin;
 	sig->quad = quad;
 //FIXME
+// Remove duplicates from the lists of sequences for significant spacings.
+//FIXME
 //LINK_T* link = linklst_first(smotif->spacings[quad].sequences[bin]);
 //while (link) {
 //  SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);

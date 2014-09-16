@@ -1009,6 +1009,7 @@ static void load_secondary_matches(
   for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {
     smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
     if (!(smotif->loaded)) {
+      if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "%s\n", get_motif_id(smotif->motif));
       //scan
       scan_spamo_secondary(options->margin, options->score_threshold, options->use_best_secondary, background,
 	  smotif->motif, sequences, matches, hits, hits_size);
