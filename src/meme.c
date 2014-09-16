@@ -97,6 +97,25 @@ static bool init_model(
   int imotif // motif number 
 );
 
+/*
+ * Utility function for multi-process debugging.
+ * When called it prints out the process ID and host and then waits for you to
+ * attach the debugger. Once you have attached the debugger change the frame
+ * to this function and run "set var i = 1" (or any number other than 0), then
+ * "continue" to allow the program to run.
+ */
+static void await_debugger() {
+  int i = 0;
+  char hostname[256];
+  char message[500];
+  gethostname(hostname, sizeof(hostname));
+  // work around the shadowing of printf and fprintf by macros
+  snprintf(message, sizeof(message), "PID %d on %s ready for attach\n", getpid(), hostname);
+  fputs(message, stdout);
+  fflush(stdout);
+  while (0 == i) sleep(5);
+}
+
 bool no_print = false; // turn off printing if parallel and not main 
 
 // for getting rid of gcc's annoying warn_unused_result
@@ -138,6 +157,7 @@ int main(
   // turn off printing if parallel and not the main processor 
   no_print = (mpMyID() != 0);
   incr = mpNodes();
+  //await_debugger();
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "Running on %d nodes...\n", incr);
 #endif 
