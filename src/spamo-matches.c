@@ -516,7 +516,7 @@ void compute_idset(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *prima
 	quad |= OPPO;
       }
       // add the sequence id to the set if the bin matches    
-      if (quad == secondary_motif->sigs->quad && (distance / bin_size) == secondary_motif->sigs->bin) {
+      if (quad == secondary_motif->sigs[0].quad && (distance / bin_size) == secondary_motif->sigs[0].bin) {
 	secondary_motif->seq_count += 1;
 	secondary_motif->seqs = (int*)mm_realloc(secondary_motif->seqs, sizeof(int) * secondary_motif->seq_count);
 	secondary_motif->seqs[secondary_motif->seq_count-1] = sequence->index;
@@ -573,6 +573,8 @@ void process_matches(
   bin_matches(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   compute_spacing_stats(margin, bin, n_secondary_motifs, test_max, significance_threshold,
     motif_evalue_cutoff, secondary_motif);
+//FIXME
+//if (secondary_motif->sigs) fprintf(stderr, "sigs->quad %d sigs->bin %d\n",  secondary_motif->sigs->quad, secondary_motif->sigs->bin);
   compute_idset(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   secondary_motif->loaded = TRUE; 
 }
