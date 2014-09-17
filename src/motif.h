@@ -26,6 +26,13 @@
 typedef struct motif_t MOTIF_T;
 
 /***********************************************************************
+ * Allocate memory for a MEME motif and initialize from score and
+ * frequency matrices.
+ ***********************************************************************/
+MOTIF_T* allocate_motif
+  (char *id, ALPH_T alph, MATRIX_T* scores, MATRIX_T* freqs);
+
+/***********************************************************************
  * Get the motif id.
  ***********************************************************************/
 char* get_motif_id
@@ -350,6 +357,13 @@ void free_motifs(ARRAYLST_T *motif_list);
  * The reverse complement is always listed directly after the original.
  ***********************************************************************/
 void add_reverse_complements(ARRAYLST_T* motifs);
+
+/***********************************************************************
+*
+* Dump the frequencies of the motif to the output.
+*
+ ***********************************************************************/
+void dump_motif_freqs(FILE *out, MOTIF_T* m);
 
 #endif
 

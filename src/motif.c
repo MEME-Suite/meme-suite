@@ -19,6 +19,50 @@
 #define DEFAULT_SITE_COUNT 20
 
 /***********************************************************************
+ * Allocate memory for a MEME motif and initialize from score and
+ * frequency matrices.
+ ***********************************************************************/
+MOTIF_T* allocate_motif(
+  char *id,
+  ALPH_T alph,
+  MATRIX_T* scores,
+  MATRIX_T* freqs
+){
+  MOTIF_T* motif = mm_malloc(sizeof(MOTIF_T));
+  assert(id != NULL);
+  if (freqs == NULL && scores == NULL) {
+    die(
+      "A matrix of scores, or frequencies, or both, "
+      "must be provided when allocating a motif.\n"
+    );
+  }
+
+  motif->length = get_num_rows(motif->freqs);
+  motif->alph = alph;
+  motif->flags = 0;
+  motif->evalue = 0.0;
+  motif->log_evalue = -HUGE_VAL;
+  motif->num_sites = 0.0;
+  motif->complexity = 0.0;
+
+  int length = strlen(id) + 1;
+  strncpy(motif->id, id, MIN(length, MAX_MOTIF_ID_LENGTH));
+
+  if (scores != NULL) {
+    motif->scores = duplicate_matrix(scores);
+  }
+  if (scores != NULL) {
+    motif->freqs = duplicate_matrix(freqs);
+  }
+
+  motif->url = NULL;
+  motif->trim_left = 0;
+  motif->trim_right = 0;
+
+  return motif;
+}
+
+/***********************************************************************
  * Calculates the information content of a position of the motif.
  ***********************************************************************/
 static inline double position_information_content(
@@ -989,4 +1033,24 @@ void add_reverse_complements
     arraylst_set(2*i + 1, rc, motifs);
   }
   assert(arraylst_size(motifs) == (2 * count));
+}
+
+
+/***********************************************************************
+*
+* Dump the frequencies of the motif to the output.
+*
+ ***********************************************************************/
+void dump_motif_freqs(FILE *out, MOTIF_T* m){
+  int i;
+  assert(get_motif_alph(m) == DNA_ALPH);
+  MATRIX_T* freqs =  get_motif_freqs(m);
+  fprintf(out, "%s\tA\tC\tG\tT\n", get_motif_st_id(m));
+  for (i = 0; i < get_num_rows(freqs); i++) {
+    fprintf(out, "%s\t%.4f\t%.4f\t%.4f\t%.4f\n", get_motif_st_id(m),
+      get_matrix_cell(i, alph_index(DNA_ALPH, 'A'),freqs),
+      get_matrix_cell(i, alph_index(DNA_ALPH, 'C'),freqs),
+      get_matrix_cell(i, alph_index(DNA_ALPH, 'G'),freqs),
+      get_matrix_cell(i, alph_index(DNA_ALPH, 'T'),freqs));
+  }
 }

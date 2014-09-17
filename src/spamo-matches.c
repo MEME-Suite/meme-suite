@@ -7,6 +7,9 @@
 #include "binomial.h"
 #include "spamo-matches.h"
 #include "linked-list.h"
+#include "seq.h"
+#include "alignment.h"
+#include "motif.h"
 
 #define min(a,b)      ((a)<(b))?(a):(b)
 
@@ -375,17 +378,13 @@ static void compute_spacing_pvalue(int tests, double threshold,
       }
     }
 
-    // Compute the (unadusted) p-value for each quadrant combination.
+    // Compute the (unadusted) p-value for each orientation.
     for (orient=0; orient<NORIENTS; orient++) {
-//FIXME
-      //if (orient<=8)printf("orient: %d bin %d counts %d spacings %d p %.4f", orient, bin, counts[orient], total_spacings, probs[orient]);
       pvalue = one_minus_binomial_cdf(probs[orient], counts[orient], total_spacings);
       // adjust p-value for multiple tests
       double adj_pvalue = exp(LOGEV(log_tests, log(pvalue)));
       smotif->spacings[orient].pvalue[bin] = adj_pvalue;
-//FIXME
-      //if (orient<=8) printf(" pv %.2g adj_pv %.2g\n", pvalue, adj_pvalue);
-      // record minimum pvalue over all possible spacings of secondary motif
+      // record minimum pvalue over all possible spacings/orientations of secondary motif
       if (adj_pvalue < smotif->min_pvalue) smotif->min_pvalue = adj_pvalue;
       if (adj_pvalue <= threshold) {
 	SIGSPACE_T *sig;
@@ -397,13 +396,25 @@ static void compute_spacing_pvalue(int tests, double threshold,
 	sig->orient = orient;
 //FIXME
 // Remove duplicates from the lists of sequences for significant spacings.
-//FIXME
-//LINK_T* link = linklst_first(smotif->spacings[orient].sequences[bin]);
-//while (link) {
-//  SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
-//  printf("bin %d orient %d seq %s\n", bin, orient, sequence->name);
-//  link = linklst_next(link);
-//}
+        // Create an alignment of the contributing sequences.
+        LINKLST_T *contr_seq_list = smotif->spacings[orient].sequences[bin];
+        int num_seqs = linklst_size(contr_seq_list);
+        SEQ_T** contr_seqs = mm_malloc(num_seqs * sizeof(SEQ_T*));
+        LINK_T* link = linklst_first(contr_seq_list);
+        int i = 0;
+        while (link) {
+          SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
+          contr_seqs[i++] = allocate_seq(sequence->name, "", 0, sequence->data);
+          //printf("bin %d orient %d seq %s\n", bin, orient, sequence->name);
+          link = linklst_next(link);
+        }
+        ALIGNMENT_T *alignment = allocate_alignment("fred", "doofus", num_seqs, contr_seqs, "");
+        // Convert alignment to frequency matrix.
+        int alph = get_motif_alph(smotif->motif);
+        MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
+        // Convert frequency matrix to motif.
+        MOTIF_T *motif = allocate_motif("spacing_motif", alph, NULL, freqs);
+        dump_motif_freqs(stderr, motif);
       }
     }
 
@@ -471,8 +482,6 @@ void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int
   if (quad_leftover) { // bin only exists if quad_leftover is non-zero
     compute_spacing_pvalue(tests, threshold, j, test_max, leftover_prob, smotif);
   }
-//FIXME
-  //fprintf(stderr, "total_spacings: %d independent tests: %d\n", smotif->total_spacings, tests);
 
   //sort the significant finds
   qsort(smotif->sigs, smotif->sig_count, sizeof(SIGSPACE_T), compare_sigs);
@@ -590,8 +599,6 @@ void process_matches(
   bin_matches(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   compute_spacing_stats(margin, bin, n_secondary_motifs, test_max, significance_threshold,
     motif_evalue_cutoff, secondary_motif);
-//FIXME
-//if (secondary_motif->sigs) fprintf(stderr, "sigs->orient %d sigs->bin %d\n",  secondary_motif->sigs->orient, secondary_motif->sigs->bin);
   compute_idset(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   secondary_motif->loaded = TRUE; 
 }

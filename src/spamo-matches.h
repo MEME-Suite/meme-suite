@@ -62,10 +62,10 @@ struct MOTIF_DB {
 };
 
 struct SPACING {
-  int bin_count;
-  int *count;
-  double *pvalue;
-  LINKLST_T **sequences;
+  int bin_count;	// number of possible bins
+  int *count;		// count[i] is number of occurences in bin i
+  double *pvalue;	// pvalue[i] is (adjusted) p-value for bin i
+  LINKLST_T **sequences;// sequences[i] is the list of sequences contributing to count[i]
 };
 
 struct SIGSPACE {

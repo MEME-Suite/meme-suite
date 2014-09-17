@@ -423,7 +423,10 @@
       <div id="{$sid}">
         <table>
           <tr>
-            <th colspan="6"><xsl:text>Similar Secondary: </xsl:text><xsl:call-template name="linked-motif-name"/></th>
+            <th colspan="6"><xsl:text>Similar Secondary: 
+              </xsl:text><xsl:call-template name="linked-motif-name"/> 
+	      (E= <xsl:value-of select="@evalue"/>)
+            </th>
           </tr>
           <tr>
             <td colspan="2" style="width:350px;">
@@ -485,9 +488,11 @@
 
   <xsl:template name="motif-name">
     <xsl:param name="motif" select="motif"/>
-    <xsl:value-of select="translate($motif/@name, '_', ' ')"/>
+    <!--<xsl:value-of select="translate($motif/@name, '_', ' ')"/>-->
+    <xsl:value-of select="$motif/@name"/>
     <xsl:if test="$motif/@alt">
-      <xsl:value-of select="concat(' (', translate($motif/@alt, '_', ' '), ')')"/>
+      <!--<xsl:value-of select="concat(' (', translate($motif/@alt, '_', ' '), ')')"/>-->
+      <xsl:value-of select="concat(' (', $motif/@alt, ')')"/>
     </xsl:if>
   </xsl:template>
 
@@ -505,9 +510,11 @@
 
   <xsl:template name="sequence-id">
     <xsl:param name="motif" select="motif"/>
-    <xsl:value-of select="translate($motif/@name, '_', ' ')"/>
+    <!--<xsl:value-of select="translate($motif/@name, '_', ' ')"/>-->
+    <xsl:value-of select="$motif/@name"/>
     <xsl:if test="$motif/@alt">
-      <xsl:value-of select="concat(' (', translate($motif/@alt, '_', ' '), ')')"/>
+      <!--<xsl:value-of select="concat(' (', translate($motif/@alt, '_', ' '), ')')"/>-->
+      <xsl:value-of select="concat(' (', $motif/@alt, ')')"/>
     </xsl:if>
   </xsl:template>
 

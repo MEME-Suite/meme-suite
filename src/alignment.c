@@ -600,6 +600,41 @@ ARRAY_T* get_alignment_freqs(ALPH_T alph, ALIGNMENT_T* alignment) {
 }
 
 /****************************************************************************
+*  Return a frequency matrix for an alignment.
+*  Gaps and ambiguity characters other then
+*  ANY_BASE are not counted.
+****************************************************************************/
+MATRIX_T* get_freq_matrix_from_alignment(ALPH_T alph, ALIGNMENT_T* alignment) {
+  int i, s;
+  
+  // Allocate the matrix and initialize to zero.
+  // Extra position in columns is for total counts to
+  // handle ambiguous letters and will be removed below.
+  int asize = alph_size(alph, ALPH_SIZE);
+  MATRIX_T *freqs = allocate_matrix(alignment->length, asize+1);
+  init_matrix(0, freqs);
+
+  // Fill the matrix.
+  for (s = 0; s < alignment->num_sequences; s++) {
+    for (i = 0; i < alignment->length; i++) {
+      char c = get_seq_char(i, alignment->sequences[s]);
+      int aindex = alph_index(alph, c);
+      // c might be an ambiguity code. We don't count ambiguity codes.
+      if (aindex != -1 && aindex < asize) {
+        incr_matrix_cell(i, aindex, 1, freqs);
+      }
+    }
+  }
+
+  // Convert counts to frequencies;
+  double scale = 1.0/alignment->num_sequences;
+  scalar_mult_matrix(scale, freqs);
+  resize_matrix(alignment->length, asize, 0, freqs);
+
+  return freqs;
+}
+
+/****************************************************************************
  *  Get a cumulative count of gaps within one sequence of the alignment
  ****************************************************************************/
 int* get_cumulative_gap_count(int seqIndex, ALIGNMENT_T* alignment) {
