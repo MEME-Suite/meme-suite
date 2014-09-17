@@ -69,9 +69,10 @@ struct SPACING {
 };
 
 struct SIGSPACE {
-  double pvalue;
-  int bin;
-  int orient;
+  double pvalue;	// adjusted p-value of significant spacing
+  int bin;		// bin of spacing
+  int orient;		// orientation of motifs
+  MOTIF_T *alignment_motif;	// motif of alignment of contributing sequences
 };
 
 struct SECONDARY_MOTIF {

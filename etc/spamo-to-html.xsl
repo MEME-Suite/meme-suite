@@ -352,6 +352,17 @@
           <td style="vertical-align:middle; text-align:right;font-weight: bold">
             <xsl:value-of select="@evalue"/>
           </td>
+	    <xsl:for-each select="spacing[position()=1]">
+              <xsl:sort select="pvalue" data-type="number" order="ascending"/>
+              <td>p-value=<xsl:value-of select="@pvalue"></xsl:value-of></td>
+              <td>
+	      <xsl:call-template name="motif-logo">
+		<xsl:with-param name="motif_id" select="alignment_motif"/>
+		<xsl:with-param name="replace_id" select="concat($id, '_am')"/>
+		<xsl:with-param name="title_text" select="concat('Alignment of contributing sequences', '')"/>
+	      </xsl:call-template>
+              </td>
+            </xsl:for-each>
         </tr>
       </table>
       <table>
@@ -364,7 +375,7 @@
           <th>&nbsp;</th>
           <th style="width:130px">Upstream</th><th style="width:130px">Downstream</th>
           <th>Other Details</th>
-	  <th>Identifiers of sequences with selected spacing&nbsp;<div class="help" onclick="help_popup(this, 'pop_seq_ids')"/></th>
+	  <th>Sequences with most significant spacing&nbsp;<div class="help" onclick="help_popup(this, 'pop_seq_ids')"/></th>
         </tr>
         <tr>
           <td colspan="2">
@@ -404,7 +415,7 @@
           </td>
           <td style="vertical-align-top">
 	    <fieldset class="sm_seq_ids">
-	      <xsl:for-each select="spacing[position()&lt;2]">
+	      <xsl:for-each select="spacing[position()=1]">
                 <xsl:sort select="pvalue" data-type="number" order="ascending"/>
                 <p># bin= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> count= <xsl:value-of select="count(seq_idx)"/>  p-value= <xsl:value-of select="@pvalue"/></p>
 		<textarea rows="15" style="width:100%;" readonly="readonly">

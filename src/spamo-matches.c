@@ -396,28 +396,27 @@ static void compute_spacing_pvalue(int tests, double threshold,
 	sig->orient = orient;
 //FIXME
 // Remove duplicates from the lists of sequences for significant spacings.
+
         // Create an alignment of the contributing sequences.
         LINKLST_T *contr_seq_list = smotif->spacings[orient].sequences[bin];
         int num_seqs = linklst_size(contr_seq_list);
         SEQ_T** contr_seqs = mm_malloc(num_seqs * sizeof(SEQ_T*));
-        LINK_T* link = linklst_first(contr_seq_list);
+        LINK_T* link;
         int i = 0;
-        while (link) {
+        for (link=linklst_first(contr_seq_list); link != NULL; link=linklst_next(link)) {
           SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
           contr_seqs[i++] = allocate_seq(sequence->name, "", 0, sequence->data);
           //printf("bin %d orient %d seq %s\n", bin, orient, sequence->name);
-          link = linklst_next(link);
         }
-        ALIGNMENT_T *alignment = allocate_alignment("fred", "doofus", num_seqs, contr_seqs, "");
+        ALIGNMENT_T *alignment = allocate_alignment("", "", num_seqs, contr_seqs, "");
         // Convert alignment to frequency matrix.
         int alph = get_motif_alph(smotif->motif);
         MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
         // Convert frequency matrix to motif.
-        MOTIF_T *motif = allocate_motif("spacing_motif", alph, NULL, freqs);
-        dump_motif_freqs(stderr, motif);
+        sig->alignment_motif = allocate_motif(" alignment_motif", alph, freqs, NULL);
+        // dump_motif_freqs(stderr, sig->alignment_motif);
       }
     }
-
 
   } else {
     //don't test this bin, set pvalue in orient 0 to special value to indicate it is untested

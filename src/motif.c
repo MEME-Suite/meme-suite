@@ -25,36 +25,29 @@
 MOTIF_T* allocate_motif(
   char *id,
   ALPH_T alph,
-  MATRIX_T* scores,
-  MATRIX_T* freqs
+  MATRIX_T* freqs,
+  MATRIX_T* scores
 ){
   MOTIF_T* motif = mm_malloc(sizeof(MOTIF_T));
+
   assert(id != NULL);
+  int length = strlen(id) + 1;
+  strncpy(motif->id, id, MIN(length, MAX_MOTIF_ID_LENGTH));
+  motif->length = freqs ? get_num_rows(freqs) : get_num_rows(scores);
+  motif->alph = alph;
+  motif->flags = 0;
+  motif->evalue = HUGE_VAL;
+  motif->log_evalue = -HUGE_VAL;
+  motif->num_sites = 0.0;
+  motif->complexity = 0.0;
   if (freqs == NULL && scores == NULL) {
     die(
       "A matrix of scores, or frequencies, or both, "
       "must be provided when allocating a motif.\n"
     );
   }
-
-  motif->length = get_num_rows(motif->freqs);
-  motif->alph = alph;
-  motif->flags = 0;
-  motif->evalue = 0.0;
-  motif->log_evalue = -HUGE_VAL;
-  motif->num_sites = 0.0;
-  motif->complexity = 0.0;
-
-  int length = strlen(id) + 1;
-  strncpy(motif->id, id, MIN(length, MAX_MOTIF_ID_LENGTH));
-
-  if (scores != NULL) {
-    motif->scores = duplicate_matrix(scores);
-  }
-  if (scores != NULL) {
-    motif->freqs = duplicate_matrix(freqs);
-  }
-
+  motif->freqs = freqs ? duplicate_matrix(freqs) : NULL;
+  motif->scores = scores ? duplicate_matrix(scores) : NULL;
   motif->url = NULL;
   motif->trim_left = 0;
   motif->trim_right = 0;
