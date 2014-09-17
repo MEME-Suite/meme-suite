@@ -41,18 +41,11 @@
 #include "xml-out.h"
 #include "xml-util.h"
 
-#define DEFAULT_QUERY_PSEUDO   0.0
-#define DEFAULT_TARGET_PSEUDO   0.0
 #define BINS 100
-#define LOGOHEIGHT 10                // height of an alignment of logos in cm.
+#define LOGOHEIGHT 10 // height of an alignment of logos in cm.
 #define MIN_TARGET_DATABASE_SIZE 50
 #define SHIFT_QUANTILE 0.5  // UK: quantile for shifting scores 
-// (this could more to an input variable)
-
-/* Define some string limits (these include the EOL).*/
-// FIXME: these are brittle and will cause bugs if motifs are too long
-#define MAX_MOTIF_LENGTH 100
-#define MAX_LINE_LENGTH 100
+// (this could move to an input variable)
 
 static const char *XML_FILENAME = "tomtom.xml";
 static const char *HTML_STYLESHEET = "tomtom-to-html.xsl";
@@ -556,12 +549,28 @@ static void compare_motifs (
     if (complete_scores) {
       // UK: undo the offset when (quantile-) shifted scores are used, 
       // also pvalue is not really probability in this case
+      // JIJ: I assume the negative is to make it so the smaller scores are the
+      // better ones. This seems to be the case as it is reversed upon return...
+      // I had originally assumed that the
+      // "temp_score + overlap * scores_offset * scores_scale" was meant to
+      // reverse the effect of scaling the matrix to go between 0 and bins but
+      // the formula doesn't seem right for that. I would have expected:
+      // scores_scale * temp_score + overlap * scores_offset
+      // I wonder if it was a mistake?
+      // Another posibility is that this is part of the method used to take into
+      // account non-overlapping columns, as before calculating p-values
+      // in calc_shifted_scores_pvalues_per_query it does:
+      // "temp_score - query_len * scores_offset * scores_scale"
+      // as query_len is always going to be larger than overlap this results
+      // in subracting away "scores_offset * scores_scale" for every
+      // non-overlapping query column. However the odd thing about that theory
+      // is that the full correction isn't applied here.
       pvalue = - rint(temp_score  + overlap * scores_offset * scores_scale);
     } else {
       pv_index = (int)get_matrix_cell(i_start, i_stop, reference_matrix);
       pvalue = get_matrix_cell(pv_index, (int)temp_score, pv_lookup_matrix);
     }
-    // Keep the configuration with the lowest pvalue.
+    // Keep the configuration with the lowest pvalue (or -score).
     // If pvalue is the same, keep the largest overlap 
     if (pvalue == *optimal_pvalue) {
       if (*optimal_overlap < overlap) {
@@ -577,6 +586,8 @@ static void compare_motifs (
       }
     }
   }
+  // undo the negation trick used to make the best scores the smallest
+  if (complete_scores) *optimal_pvalue = -(*optimal_pvalue);
 }
 
 /**************************************************************************
@@ -1224,9 +1235,38 @@ static int score_compare(const double *score1, const double *score2) {
 /**************************************************************************
  * UK: Scores are shifted by shift quantile
  *
+ * JIJ:
+ * This method shifts the scores by the -median score so the median score
+ * becomes zero.
  * The idea here is that we don't want Tomtom to align on uninformative
- * columns. This penalizes alignments including columns where the "best" match
- * is very close to the "worst" (hence uninformative).
+ * columns when there are better options.
+ * To do that we want to give a score to unaligned columns so that failing
+ * to align an uninformative column gets a higher score than failing to align
+ * an informative one.
+ * The suggestion from the paper is that the median of the set of scores from
+ * aligning a particular query column to every possible target column will
+ * forfill this critera.
+ * Paraphrased from the paper...
+ * Assuming a target column 'T' from the set 'T_all' of all possible target
+ * columns in a database, a query column 'A' which represents strong preference
+ * for a single letter, a query column 'U' which represents a uniform
+ * preference and a query column 'X' which represents a preference for
+ * the letters not preferred by 'A'.
+ * Also assuming a scoring function S(C_1,C_2) which compares a
+ * column C_1 with a column C_2.
+ * Then:
+ *  max{S(U, T) : T in T_all} = max{S(A, T) : T in T_all}
+ * And:
+ *  S(A, X) < S(U, X)
+ * So it follows that:
+ *  min{S(U, T) : T in T_all} > min{S(A, T) : T in T_all}
+ * This explains why the median of the set
+ *  {S(Q, T) : T in T_all}
+ * will be higher when Q = U (or a uninformative column) then when Q = A (or an
+ * informative column).
+ * To make things even simple the paper proposes that we can get around having
+ * to add scores for each unaligned column by making the score to be added
+ * (aka the median score for the column) equal to zero.
  **************************************************************************/
 static void shift_all_pairwise_scores(MATRIX_T* scores,
     int query_len, int targets_len, double shift_quant) {
@@ -1236,7 +1276,8 @@ static void shift_all_pairwise_scores(MATRIX_T* scores,
   one_col = malloc(targets_len * sizeof(double));
   // determine the indexes we'll use for calculating the quantile
   // Note that by default shift_quant is set to 0.5 so we're selecting
-  // the median here.
+  // the median here (well not quite - it's actually off by 1 position,
+  // but close enough that I don't want to change the behaviour).
   index_1 = (int) floor(shift_quant * targets_len) - 1;
   index_2 = (int) ceil(shift_quant * targets_len) - 1;
   // handle edge case of very small target length
@@ -1256,7 +1297,6 @@ static void shift_all_pairwise_scores(MATRIX_T* scores,
     for (t = 0; t < targets_len; ++t) {
       incr_matrix_cell(q, t, -quantile, scores);
     }
-    // printf("q=%d ; quantile=%f\n", q, quantile);
   }
   // cleanup
   free(one_col);
@@ -1502,7 +1542,7 @@ static void print_xml_results(FILE *xml_output,
       // write out the match
       fprintf(xml_output, "      <target idx=\"%d\"", t_index);
       if (rc) fprintf(xml_output, " rc=\"%s\"", (orient == '-' ? "y" : "n"));
-      fprintf(xml_output, " off=\"%d\" pv=\"%g\" ev=\"%g\" qv=\"%g\"/>\n",
+      fprintf(xml_output, " off=\"%d\" pv=\"%.2e\" ev=\"%.2e\" qv=\"%.2e\"/>\n",
           offset, pvalue, evalue, qvalue);
     }
     if (read >= 4) free(t_id);
@@ -1512,6 +1552,7 @@ static void print_xml_results(FILE *xml_output,
   fprintf(xml_output, "  </matches>\n");
 
   cycles = myclock(); //measures number of cycles since first call to myclock (unfortunately prone to overflow for large run times).
+
   fprintf(xml_output, "  <runtime cycles=\"%.0f\" seconds=\"%.3f\"/>\n", cycles, cycles / CLOCKS_PER_SEC);
   fprintf(xml_output, "</tomtom>\n");
   // cleanup
@@ -1543,14 +1584,16 @@ void pmf_to_pv (ARRAY_T* pmf, ARRAY_T* pv) {
  * Calculates the p-values of the shifted scores by finding the distribution of
  * the maximal shifted alignments score for each possible target motif length UK
  *****************************************************************************/
-void calc_shifted_scores_pvalues_per_query(int query_len, MLEN_T *tlen,
+void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
     int target_count, MATRIX_T* reference_matrix, MATRIX_T* pmf_matrix,
     double scores_offset, double scores_scale,
     TOMTOM_MATCH_T **match_list) {
-  int len, start_col, end_col, j, i, k, pmf_index, offset_correction, iorient;
+  int len, start_col, end_col, j, i, k, pmf_index, offset_correction, iorient, norient;
   int pmf_len, ext_pmf_len, num_pv_lookup_array;
   MATRIX_T *pv_of_max_algn_matrix, *extended_pmf_matrix;
   ARRAY_T *pmf_new, *pmf_old, *pmf_current, *cdf_old, *cdf_current;
+
+  norient = (rc ? 2 : 1);
 
   pmf_len = get_num_cols(pmf_matrix);
   // pmf size if offsets are peeled off, note that for an positive quantile 
@@ -1611,7 +1654,7 @@ void calc_shifted_scores_pvalues_per_query(int query_len, MLEN_T *tlen,
       pmf_current = get_matrix_row(pmf_index, extended_pmf_matrix);
       pmf_to_cdf(pmf_current, cdf_current);
 
-      for (iorient = 0; iorient < 2; iorient++) {
+      for (iorient = 0; iorient < norient; iorient++) {
         // remember that the target is tested in both orientations
         SWAP(ARRAY_T*, pmf_new, pmf_old)
           pmf_to_cdf(pmf_old, cdf_old);
@@ -1644,7 +1687,7 @@ void calc_shifted_scores_pvalues_per_query(int query_len, MLEN_T *tlen,
     score = rint(match->pvalue - query_len * scores_offset * scores_scale);
     len = get_motif_length(match->target);
     match->pvalue =  get_matrix_cell(tlen->lookup[len], score, pv_of_max_algn_matrix);
-    match->evalue = match->pvalue * target_count / 2.0;
+    match->evalue = match->pvalue * target_count / norient;
   }
 
   free_matrix(pv_of_max_algn_matrix);
@@ -1924,8 +1967,8 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
   config->html = true;
   config->sig_thresh = 0.5;
   config->sig_type_q = true;
-  config->dist_name = "pearson";
-  config->dist_func = pearson_scores;
+  config->dist_name = "ed";
+  config->dist_func = ed_scores;
   config->dist_dna_only = false;
   config->internal = false;
   config->min_overlap = 1;
@@ -2303,7 +2346,7 @@ int main(int argc, char *argv[]) {
           &optimal_offset, &optimal_pvalue, &optimal_overlap);
 
       if (opts.complete_scores) {
-        motif_pvalue = -optimal_pvalue; // UK: this is in fact the best shifted score
+        motif_pvalue = optimal_pvalue; // UK: this is in fact the best shifted score
         motif_evalue = 0.0;
       } else {
         // Calculates p-values and e-values of unshfited scores.
@@ -2322,7 +2365,7 @@ int main(int argc, char *argv[]) {
     // p-values (in complete scoring mode) and q-values
     // ********************************************
     if (opts.complete_scores && target_count > 0) {
-      calc_shifted_scores_pvalues_per_query(query_len, t_mlen, 
+      calc_shifted_scores_pvalues_per_query(opts.rc, query_len, t_mlen, 
           target_count, reference_matrix, pmf_matrix, pssm_offset, 
           pssm_scale, match_list);
     }
