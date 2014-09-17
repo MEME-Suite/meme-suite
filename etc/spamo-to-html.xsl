@@ -202,11 +202,19 @@
 		  <a href="#{$link}">
 		    <xsl:call-template name="motif-name"/>
 		  </a>
-                  <xsl:choose>
-		    <xsl:when test="position() &lt; last()">
-		      <xsl:text>,&emsp; </xsl:text>
-		    </xsl:when>
-                  </xsl:choose>
+                  <xsl:if test="redundant">
+		    <xsl:text>&emsp;[</xsl:text>
+		    <xsl:for-each select="redundant/secondary_motif">
+                      <xsl:if test="position() &gt; 1">
+		        <xsl:text>,&emsp; </xsl:text>
+                      </xsl:if>
+		      <xsl:call-template name="motif-name"/>
+                    </xsl:for-each>
+		    <xsl:text>]</xsl:text>
+                  </xsl:if>
+                  <xsl:if test="position() &lt; last()">
+		    <xsl:text>,&emsp; </xsl:text>
+                  </xsl:if>
 		</xsl:for-each>
               </div>
             </td>
@@ -376,29 +384,29 @@
             <h4>Motif Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_motifdb')"/></h4>
             <xsl:value-of select="id(motif/@db)/@name"/><br/>
           <xsl:if test="redundant">
-          <fieldset class="sm_group">
-            <h4>Secondary motifs with similar spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_redundant')"/></h4>
-            <xsl:variable name="ck_scroll">
-              <xsl:choose>
-                <xsl:when test="count(redundant/secondary_motif) &gt; 6">ck_scroll</xsl:when>
-                <xsl:otherwise>ck_fixed</xsl:otherwise>
-              </xsl:choose>
-            </xsl:variable>
-            <div class="{$ck_scroll}">
-            <xsl:for-each select="redundant/secondary_motif">
-            <label><input type="checkbox" autocomplete="off" onclick="toggle_group(&quot;{concat($id, '_', position())}&quot;)"/>
-              <xsl:call-template name="motif-name"/>
-            </label>
-            </xsl:for-each>
-            </div>
-          </fieldset>
+	    <fieldset class="sm_group">
+	      <h4>Secondary motifs with similar spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_redundant')"/></h4>
+	      <xsl:variable name="ck_scroll">
+		<xsl:choose>
+		  <xsl:when test="count(redundant/secondary_motif) &gt; 6">ck_scroll</xsl:when>
+		  <xsl:otherwise>ck_fixed</xsl:otherwise>
+		</xsl:choose>
+	      </xsl:variable>
+	      <div class="{$ck_scroll}">
+	      <xsl:for-each select="redundant/secondary_motif">
+	      <label><input type="checkbox" autocomplete="off" onclick="toggle_group(&quot;{concat($id, '_', position())}&quot;)"/>
+		<xsl:call-template name="motif-name"/>
+	      </label>
+	      </xsl:for-each>
+	      </div>
+	    </fieldset>
           </xsl:if>
           </td>
           <td style="vertical-align-top">
 	    <fieldset class="sm_seq_ids">
 	      <xsl:for-each select="spacing[position()&lt;2]">
                 <xsl:sort select="pvalue" data-type="number" order="ascending"/>
-                <p># bin= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> p-value= <xsl:value-of select="@pvalue"/></p>
+                <p># bin= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> count= <xsl:value-of select="count(seq_idx)"/>  p-value= <xsl:value-of select="@pvalue"/></p>
 		<textarea rows="15" style="width:100%;" readonly="readonly">
 		  <xsl:for-each select="seq_idx">
 		    <xsl:value-of select="@name"/>

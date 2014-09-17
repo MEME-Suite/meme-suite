@@ -1101,7 +1101,6 @@ static inline int peak_overlap(int bin_size, SECONDARY_MOTIF_T *smot1, SECONDARY
   mot1_furthest = (smot1->sigs->bin + 1) * bin_size + get_motif_trimmed_length(smot1->motif) - 1;
   mot2_closest = smot2->sigs->bin * bin_size + 1;
   mot2_furthest = (smot2->sigs->bin + 1) * bin_size + get_motif_trimmed_length(smot2->motif) - 1;
-//FIXME
 
   //check for overlap
   if (mot1_furthest < mot2_closest) return FALSE; //no overlap
@@ -1112,6 +1111,7 @@ static inline int peak_overlap(int bin_size, SECONDARY_MOTIF_T *smot1, SECONDARY
   } else {
     overlap = mot2_furthest - mot1_closest + 1;
   }
+//FIXME
 fprintf(stderr, "mot1 %d %d mot2 %d %d overlap %d\n", mot1_closest, mot1_furthest, mot2_closest, mot2_furthest, overlap);
   return overlap;
 }
@@ -1147,7 +1147,10 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
   int same, overlap, i;
   double joint;
 
-  // Retrun if either motif has no significant spacing
+//FIXME
+fprintf(stderr, "mot1 %s %d mot2 %s %d\n", get_motif_id(best->motif), best->seq_count, get_motif_id(other->motif),  other->seq_count);
+
+  // Return if either motif has no significant spacing
   if (best->sigs == NULL || other->sigs == NULL) return FALSE;
 
   // Return if either has seq_count set to zero.
@@ -1156,13 +1159,11 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
   //calculate the overlap
   //check that they're on the same side
 //FIXME: how do we do this with the other 5 orientations/
-  int quad_best = best->sigs->quad;
-  int quad_other = other->sigs->quad;
-  if (quad_best < 4 && quad_other < 4 && (SIDE(quad_best) != SIDE(quad_other))) return FALSE;//different side
+  int orient_best = best->sigs->orient;
+  int orient_other = other->sigs->orient;
+  if (orient_best < 4 && orient_other < 4 && (SIDE(orient_best) != SIDE(orient_other))) return FALSE;//different side
 
   //check that the overlap is large enough
-//FIXME
-fprintf(stderr, "mot1 %s mot2 %s\n", get_motif_id(best->motif), get_motif_id(other->motif));
   overlap = peak_overlap(options->bin, best, other);
   if (overlap < options->overlap) return FALSE;
 
@@ -1226,7 +1227,7 @@ void output_similarity_grid(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondar
       node1 != NULL; j++, node1 = linklst_next(node1)) {
     smot1 = (SECONDARY_MOTIF_T*)linklst_get(node1);
     fprintf(sim_output, "%3d %50s len=%2d side=%s bin=%3d set:", j, get_motif_id(smot1->motif), get_motif_length(smot1->motif), 
-        (SIDE(smot1->sigs->quad) ? "d" : "u"), smot1->sigs->bin);
+        (SIDE(smot1->sigs->orient) ? "d" : "u"), smot1->sigs->bin);
     for (i = 0; i < smot1->seq_count; i++) {
       fprintf(sim_output, " %6d", smot1->seqs[i]); 
     }

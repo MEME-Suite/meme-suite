@@ -22,7 +22,7 @@ typedef struct GROUPED_MOTIF GROUPED_MOTIF_T;
 #define STRAND(quad) ((quad) & OPPO)
 #define SIDE(quad) ((quad) & RIGHT)
 
-#define NQUADS 9        // combinations of 4 quadrants we consider interesting
+#define NORIENTS 9        // #orientations = combinations of 4 quadrants we consider interesting
 #define BLOCKSIZE 100   // for allocating chunks of space for sequence indexes
 
 /*
@@ -71,14 +71,14 @@ struct SPACING {
 struct SIGSPACE {
   double pvalue;
   int bin;
-  int quad;
+  int orient;
 };
 
 struct SECONDARY_MOTIF {
   MOTIF_DB_T *db;
   MOTIF_T *motif;
   BOOLEAN_T loaded;
-  SPACING_T spacings[NQUADS];
+  SPACING_T spacings[NORIENTS];
   int total_spacings;
   int max_in_one_bin;
   SIGSPACE_T *sigs; //significant spacings

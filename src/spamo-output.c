@@ -252,12 +252,12 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
     sig = smotif->sigs[i];
     output_indent(xml_output, tab, indent + 1);
     fprintf(xml_output, "<spacing orient=\"%d\" strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\">\n", 
-        sig.quad,
-        (STRAND(sig.quad) == SAME ? "same" : "opposite" ),
-        (SIDE(sig.quad) == LEFT ? "left" : "right" ), 
-        sig.bin + 1, smotif->spacings[sig.quad].count[sig.bin], sig.pvalue);
+        sig.orient,
+        (STRAND(sig.orient) == SAME ? "same" : "opposite" ),
+        (SIDE(sig.orient) == LEFT ? "left" : "right" ), 
+        sig.bin + 1, smotif->spacings[sig.orient].count[sig.bin], sig.pvalue);
     // output the sequences with significant spacing
-    LINK_T* link = linklst_first(smotif->spacings[sig.quad].sequences[sig.bin]);
+    LINK_T* link = linklst_first(smotif->spacings[sig.orient].sequences[sig.bin]);
     while (link) {
       SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
       output_indent(xml_output, tab, indent + 2);
