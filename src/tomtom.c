@@ -1921,7 +1921,7 @@ static void usage(char *format, ...) {
 enum Opts {OPT_O, OPT_OC, OPT_BFILE, OPT_M, OPT_MI, OPT_TEXT, OPT_THRESH, 
   OPT_QTHRESH, OPT_EVALUE, OPT_DIST, OPT_INTERNAL, OPT_OVERLAP, OPT_Q_PSEUDO,
   OPT_T_PSEUDO, OPT_COLSCORES, OPT_PNG, OPT_EPS, OPT_NO_SSC, OPT_SEED,
-  OPT_IC_SCORES, OPT_VERBOSITY, OPT_VERSION};
+  OPT_IC_SCORES, OPT_NO_RC, OPT_VERBOSITY, OPT_VERSION};
 
 /*****************************************************************************
  * process command line arguments and store the results in config.
@@ -1950,6 +1950,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
     {"no-ssc", no_argument, NULL, OPT_NO_SSC},
     {"seed", required_argument, NULL, OPT_SEED}, //does nothing
     {"incomplete-scores", no_argument, NULL, OPT_IC_SCORES},
+    {"norc", no_argument, NULL, OPT_NO_RC},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY}, //does nothing
     {"version", no_argument, NULL, OPT_VERSION},
     {NULL, 0, NULL, 0} //boundary indicator
@@ -2098,6 +2099,9 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         break;
       case OPT_IC_SCORES:
         config->complete_scores = false;
+        break;
+      case OPT_NO_RC:
+        config->rc = false;
         break;
       case OPT_VERBOSITY:
         num = strtol(optarg, &endptr, 10);
