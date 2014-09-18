@@ -277,8 +277,12 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
     output_indent(xml_output, tab, indent + 1);
     fputs("<redundant>\n", xml_output);
     for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
-      output_secondary_motif(xml_output, (SECONDARY_MOTIF_T*)linklst_get(node), n_secondary_motifs,
+      SECONDARY_MOTIF_T *rmotif = linklst_get(node);
+      output_secondary_motif(xml_output, rmotif, n_secondary_motifs,
         NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
+      sig = rmotif->sigs[0];
+      // output the motif of the alignment of contributing sequences
+      output_motif(xml_output, -1, sig.alignment_motif, tab, indent + 2, buffer, buffer_len);
     }
     output_indent(xml_output, tab, indent + 1);
     fputs("</redundant>\n", xml_output);

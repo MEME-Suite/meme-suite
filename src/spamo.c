@@ -1148,7 +1148,7 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
   double joint;
 
 //FIXME
-fprintf(stderr, "mot1 %s %d mot2 %s %d\n", get_motif_id(best->motif), best->seq_count, get_motif_id(other->motif),  other->seq_count);
+//fprintf(stderr, "mot1 %s %d mot2 %s %d\n", get_motif_id(best->motif), best->seq_count, get_motif_id(other->motif),  other->seq_count);
 
   // Return if either motif has no significant spacing
   if (best->sigs == NULL || other->sigs == NULL) return FALSE;
@@ -1175,7 +1175,7 @@ fprintf(stderr, "mot1 %s %d mot2 %s %d\n", get_motif_id(best->motif), best->seq_
     joint = (double)same / other->seq_count;
   }
 //FIXME
-fprintf(stderr, "intersection %d best %d other %d joint %f\n", same, best->seq_count, other->seq_count, joint);
+//fprintf(stderr, "intersection %d best %d other %d joint %f\n", same, best->seq_count, other->seq_count, joint);
   return joint > options->joint;
 }
 

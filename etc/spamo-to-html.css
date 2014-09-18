@@ -39,9 +39,13 @@
       /* check box scrolling */
       div.ck_scroll {width: 99%; height: 120px; overflow: auto; margin: 0 auto; margin:1px;}
       div.ck_fixed {width: 99%; margin: 0 auto; margin:1px;}
-      /* id scrolling */
+      /* sequence id scrolling */
+      div.seq_scroll {direction: ltr; width: 99%; height: 100%; overflow: auto; margin: 0 auto; margin:1px; color: blue}
+      /* motif ID scrolling */
       div.id_left_scroll {direction: rtl; width: 99%; height: 70px; overflow: auto; margin: 0 auto; margin:1px;}
       div.id_scroll {direction: ltr; width: 99%; height: 70px; overflow: auto; margin: 0 auto; margin:1px; color: blue}
+      /* logo scrolling */
+      div.logo_scroll {width: 100%; overflow: auto; margin: 0 auto; margin:1px;}
       /* set column alignment */
       td.sp_gap, td.sp_count, td.sp_orient {text-align:right;}
       td.sp_gap {padding-right: 0.5em;}

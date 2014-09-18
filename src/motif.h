@@ -30,7 +30,9 @@ typedef struct motif_t MOTIF_T;
  * frequency matrices.
  ***********************************************************************/
 MOTIF_T* allocate_motif
-  (char *id, ALPH_T alph, MATRIX_T* freqs, MATRIX_T* scores);
+  (char *id, char *id2, ALPH_T alph, MATRIX_T* freqs, MATRIX_T* scores);
+
+double set_motif_nsites(MOTIF_T* motif, int num_sites);
 
 /***********************************************************************
  * Get the motif id.

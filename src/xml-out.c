@@ -51,6 +51,7 @@ static inline int read_utf8_codepoint(char *str, uint32_t *codepoint_out) {
       if ((byte & 0xC0) == 0x80) {
         fprintf(stderr, "The bit pattern 10xxxxxx is illegal for the first "
             "byte of a UTF-8 multibyte.\n");
+        myassert(1, 0, "Die");
       } else if (byte == 0xFE) {
         fprintf(stderr, "The byte 0xFE is illegal for UTF-8.\n");
       } else {

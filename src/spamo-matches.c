@@ -12,6 +12,7 @@
 #include "motif.h"
 
 #define min(a,b)      ((a)<(b))?(a):(b)
+#define max(a,b)      ((a)>(b))?(a):(b)
 
 /**************************************************************************
  * Compares two keys of a secondary motif for equality.
@@ -331,12 +332,14 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
  * Store the all the p-values.
  **************************************************************************/
 static void compute_spacing_pvalue(int tests, double threshold, 
-   int bin, int test_max, double prob, SECONDARY_MOTIF_T *smotif) {
+   int bin, int test_max, double prob, MOTIF_T *pmotif, SECONDARY_MOTIF_T *smotif) {
   double pvalue;
   int counts[NORIENTS];
   double probs[NORIENTS];
   int quad, orient, i, total_spacings;
   double log_tests = log(tests);
+  int plength = get_motif_length(pmotif);
+  int slength = get_motif_length(smotif->motif);
  
   if (bin < test_max) {
 
@@ -405,16 +408,37 @@ static void compute_spacing_pvalue(int tests, double threshold,
         int i = 0;
         for (link=linklst_first(contr_seq_list); link != NULL; link=linklst_next(link)) {
           SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
-          contr_seqs[i++] = allocate_seq(sequence->name, "", 0, sequence->data);
-          //printf("bin %d orient %d seq %s\n", bin, orient, sequence->name);
+          int length = sequence->length;
+          int center = length/2.0;
+          int first = max(center - (plength/2) - bin - slength, 0);
+          //FIXME
+          myassert(TRUE, first < length, "Error computing center of sequence\n");
+          contr_seqs[i++] = allocate_seq(sequence->name, "", 0, &(sequence->data[first]));
+          if (i==1) fprintf(stderr, "len %d center %d first %d new_length %d \n", sequence->length, center, first, get_seq_length(contr_seqs[0]));
+          //printf("bin %d orient %d seq %s\n", bin, orient, sequence->name);//
         }
+        myassert(TRUE, i == num_seqs, "The number of sequences (%d) should be (%d).\n", i, num_seqs);
         ALIGNMENT_T *alignment = allocate_alignment("", "", num_seqs, contr_seqs, "");
         // Convert alignment to frequency matrix.
         int alph = get_motif_alph(smotif->motif);
         MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
+        
         // Convert frequency matrix to motif.
-        sig->alignment_motif = allocate_motif(" alignment_motif", alph, freqs, NULL);
-        // dump_motif_freqs(stderr, sig->alignment_motif);
+        sig->alignment_motif = allocate_motif(" alignment_motif", "", alph, freqs, NULL);
+        set_motif_nsites(sig->alignment_motif, num_seqs);
+
+        // Free the space.
+if (0){
+        for (i=0; i<num_seqs; i++) {
+          free_seq(contr_seqs[i]);
+        } 
+        myfree(contr_seqs);
+        free_alignment(alignment);
+}
+//FIXME
+	//printf("num_seqs %d\n", num_seqs);
+        //dump_motif_freqs(stderr, sig->alignment_motif);
+        
       }
     }
 
@@ -457,7 +481,7 @@ int compare_sigs(const void *p1, const void *p2) {
  * compute the pvalues for the frequencies of each spacing in each quadrant
  **************************************************************************/
 void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int test_max, 
-  double threshold, double motif_evalue_cutoff, SECONDARY_MOTIF_T *smotif) {
+  double threshold, double motif_evalue_cutoff, MOTIF_T *pmotif, SECONDARY_MOTIF_T *smotif) {
   int quad_opt_count, quad_bin_count, quad_leftover, total_opt_count, i, j;
   double general_prob, leftover_prob;
   //the number of possible values for spacings in one quadrant
@@ -476,10 +500,10 @@ void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int
   int tests = NORIENTS * (min(quad_bin_count,test_max) + (quad_leftover == 0 ? 0 : 1));
   //calculate the significance of each bin
   for (j = 0; j < quad_bin_count; ++j) {
-    compute_spacing_pvalue(tests, threshold, j, test_max, general_prob, smotif);
+    compute_spacing_pvalue(tests, threshold, j, test_max, general_prob, pmotif, smotif);
   }
   if (quad_leftover) { // bin only exists if quad_leftover is non-zero
-    compute_spacing_pvalue(tests, threshold, j, test_max, leftover_prob, smotif);
+    compute_spacing_pvalue(tests, threshold, j, test_max, leftover_prob, pmotif, smotif);
   }
 
   //sort the significant finds
@@ -597,7 +621,7 @@ void process_matches(
 ) {
   bin_matches(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   compute_spacing_stats(margin, bin, n_secondary_motifs, test_max, significance_threshold,
-    motif_evalue_cutoff, secondary_motif);
+    motif_evalue_cutoff, primary_motif, secondary_motif);
   compute_idset(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   secondary_motif->loaded = TRUE; 
 }

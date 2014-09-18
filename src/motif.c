@@ -24,6 +24,7 @@
  ***********************************************************************/
 MOTIF_T* allocate_motif(
   char *id,
+  char *id2,
   ALPH_T alph,
   MATRIX_T* freqs,
   MATRIX_T* scores
@@ -33,6 +34,8 @@ MOTIF_T* allocate_motif(
   assert(id != NULL);
   int length = strlen(id) + 1;
   strncpy(motif->id, id, MIN(length, MAX_MOTIF_ID_LENGTH));
+  length = strlen(id2) + 1;
+  strncpy(motif->id2, id, MIN(length, MAX_MOTIF_ID_LENGTH));
   motif->length = freqs ? get_num_rows(freqs) : get_num_rows(scores);
   motif->alph = alph;
   motif->flags = 0;
@@ -139,6 +142,15 @@ char get_motif_strand
 }
 
 /***********************************************************************
+ * Set the number of sites of a motif.
+ ***********************************************************************/
+double set_motif_nsites
+  (MOTIF_T* motif, int num_sites)
+{
+  motif->num_sites = num_sites;
+}
+
+/***********************************************************************
  * Get the frequencies
  ***********************************************************************/
 MATRIX_T* get_motif_freqs(MOTIF_T* motif){
@@ -180,7 +192,7 @@ double get_motif_complexity
 }
 
 /***********************************************************************
- * Get the E-value of a motif.
+ * Get the number of sites of a motif.
  ***********************************************************************/
 double get_motif_nsites
   (MOTIF_T* motif)
