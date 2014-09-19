@@ -464,8 +464,8 @@ static void compute_spacing_pvalue(int tests, double threshold,
 	  MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
 	  
 	  // Convert frequency matrix to motif.
-	  sig->alignment_motif[nquads++] = allocate_motif("+alignment_motif", "", alph, freqs, NULL);
-	  set_motif_nsites(sig->alignment_motif, num_seqs);
+	  sig->alignment_motif[nquads] = allocate_motif("+alignment_motif", "", alph, freqs, NULL);
+	  set_motif_nsites(sig->alignment_motif[nquads++], num_seqs);
 
 	  // Free the space for the alignment motif.
 	  for (i=0; i<num_seqs; i++) {

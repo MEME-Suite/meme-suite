@@ -93,7 +93,7 @@ static inline ARRAY_T* best_in_region(
           }
           // Save all hits or only best one(s).
           if (! best_hit_only) {
-           hits[hit_count++] = position; // saving all hits
+            hits[hit_count++] = position; // saving all hits
           } else {
             // Save best hits only
 	    if (hit_lo > best_lo) {
