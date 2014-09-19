@@ -86,10 +86,10 @@ static inline ARRAY_T* best_in_region(
           // Determine score and the strand; break ties randomly; negative means reverse strand.
           if (lo_rc > lo || (lo_rc == lo && ( ((double)rand()/RAND_MAX) > 0.5) ))  {
             hit_lo = lo_rc;
-            position *= -(position_index + 1);	// negative strand
+            position = -(position_index + 1);	// negative strand
           } else {
             hit_lo = lo;
-            position *= position_index + 1;	// positive strand
+            position = position_index + 1;	// positive strand
           }
           // Save all hits or only best one(s).
           if (! best_hit_only) {

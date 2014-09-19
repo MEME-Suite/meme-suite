@@ -8,6 +8,7 @@
 #include "dir.h"
 #include "eps2png.h"
 #include "spamo-output.h"
+#include "spamo-matches.h"
 #include "string-builder.h"
 #include "utils.h"
 #include "xml-out.h"
@@ -54,7 +55,7 @@ const char* spamo_dtd =
 "<!ELEMENT primary_motif (motif, secondary_motif*)>\n"
 "<!ELEMENT secondary_motif (spacing*, motif, histogram, redundant?)>\n"
 "<!ATTLIST secondary_motif evalue CDATA #REQUIRED>\n"
-"<!ELEMENT spacing (motif, seq_idx*)>\n"
+"<!ELEMENT spacing (motif*, seq_idx*)>\n"
 "<!ATTLIST spacing\n"
 "  orient CDATA #REQUIRED\n"
 "  strand (same|opposite) #REQUIRED\n"
@@ -246,7 +247,7 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
     int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len) {
   LINK_T *node;
   SIGSPACE_T sig;
-  int i;
+  int i, quad;
   output_indent(xml_output, tab, indent);
   fprintf(xml_output, "<secondary_motif evalue=\"%.2g\">\n", smotif->min_pvalue * n_secondary_motifs);
   //output_indent(xml_output, tab, indent + 1);
@@ -258,8 +259,12 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
         (STRAND(sig.orient) == SAME ? "same" : "opposite" ),
         (SIDE(sig.orient) == LEFT ? "left" : "right" ), 
         sig.bin + 1, smotif->spacings[sig.orient].count[sig.bin], sig.pvalue);
-    // output the motif of the alignment of contributing sequences
-    output_motif(xml_output, -1, sig.alignment_motif, tab, indent + 2, buffer, buffer_len);
+    // output the motifs of the alignment of contributing sequences in each quadrant
+    for (quad=0; quad<NQUADS; quad++) {
+      if (sig.alignment_motif[quad]) {
+        output_motif(xml_output, -1, sig.alignment_motif[quad], tab, indent + 2, buffer, buffer_len);
+      }
+    }
     // output the sequences with significant spacing
     LINK_T* link = linklst_first(smotif->spacings[sig.orient].sequences[sig.bin]);
     while (link) {

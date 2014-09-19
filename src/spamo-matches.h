@@ -22,7 +22,8 @@ typedef struct GROUPED_MOTIF GROUPED_MOTIF_T;
 #define STRAND(quad) ((quad) & OPPO)
 #define SIDE(quad) ((quad) & RIGHT)
 
-#define NORIENTS 9        // #orientations = combinations of 4 quadrants we consider interesting
+#define NQUADS 4	// four basic orientations
+#define NORIENTS 9      // 9 biologically interesting combinations of 4 quadrants
 #define BLOCKSIZE 100   // for allocating chunks of space for sequence indexes
 
 /*
@@ -72,7 +73,7 @@ struct SIGSPACE {
   double pvalue;	// adjusted p-value of significant spacing
   int bin;		// bin of spacing
   int orient;		// orientation of motifs
-  MOTIF_T *alignment_motif;	// motif of alignment of contributing sequences
+  MOTIF_T *alignment_motif[NQUADS];	// alignment motif of contributing sequences in each quadrant
 };
 
 struct SECONDARY_MOTIF {
