@@ -45,7 +45,7 @@
       div.id_left_scroll {direction: rtl; width: 99%; height: 70px; overflow: auto; margin: 0 auto; margin:1px;}
       div.id_scroll {direction: ltr; width: 99%; height: 70px; overflow: auto; margin: 0 auto; margin:1px; color: blue}
       /* logo scrolling */
-      div.logo_scroll {width: 100%; overflow: auto; margin: 0 auto; margin:1px;}
+      div.logo_scroll {width: 100%; overflow: auto; margin: 0 auto; margin:1px; border: 1px solid black;}
       /* set column alignment */
       td.sp_gap, td.sp_count, td.sp_orient {text-align:right;}
       td.sp_gap {padding-right: 0.5em;}

@@ -10,9 +10,11 @@
 
 /**************************************************************************
  * Scans specified regions of a sequence with a PSSM and its reverse 
- * complement and returns a single best match if it found a position that
- * scores above the specified score threshold. If there were multiple 
- * equally good matches then one is picked at random.
+ * complement and returns a list of matches (positions) that score above
+ * the specified threshold.  If best_hit_only is TRUE,
+ * it returns the  single best match or randomly selects among ties.
+ * The strand of each match is encoded in its position: negative
+ * means opposite strand.
  **************************************************************************/
 static inline ARRAY_T* best_in_region(
   PSSM_T *pssm,             // the motif score matrix

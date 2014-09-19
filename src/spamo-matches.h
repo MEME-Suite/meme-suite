@@ -49,7 +49,7 @@ struct SEQUENCE {
   char *data;
   char *name;
   //int primary_match;
-  ARRAY_T *primary_matches;
+  ARRAY_T *primary_matches;	// Only [0] is used; contains location of primary match
 };
 
 struct MOTIF_DB {

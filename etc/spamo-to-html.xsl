@@ -326,8 +326,9 @@
       <table>
         <tr>
           <th>Primary: <xsl:call-template name="linked-motif-name">
-              <xsl:with-param name="motif" select="../motif"/>
-            </xsl:call-template>&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary')"/>
+            <xsl:with-param name="motif" select="../motif"/>
+            </xsl:call-template>&nbsp;
+            <div class="help" onclick="help_popup(this, 'pop_primary')"/>
           </th>
           <th>Secondary: <xsl:call-template name="linked-motif-name"/>&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/></th>
 	  <th><i>E</i>-value <div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
@@ -371,7 +372,7 @@
           <th>&nbsp;</th>
           <th style="width:130px">Upstream</th><th style="width:130px">Downstream</th>
           <th>Other Details</th>
-	  <th>Sequences with most significant spacing&nbsp;<div class="help" onclick="help_popup(this, 'pop_seq_ids')"/></th>
+	  <th>Sequences with the significant motif spacing&nbsp;<div class="help" onclick="help_popup(this, 'pop_seq_ids')"/></th>
         </tr>
 
         <!-- Main row -->
@@ -425,9 +426,21 @@
       </table>
 
       <!-- Make logo from alignment of sequences with best spacing -->
-      <xsl:call-template name="alignment_logo">
-         <xsl:with-param name="id" select="$id"/>
-      </xsl:call-template>
+      <table>
+        <tr>
+	  <th>
+            <xsl:text>Logo of alignment of sequences with spacing&nbsp;</xsl:text>
+            <div class="help" onclick="help_popup(this, 'pop_alignment_logo')"/>
+          </th>
+        </tr>
+        <tr>
+          <td>
+             <xsl:call-template name="alignment_logo">
+               <xsl:with-param name="id" select="concat($id, '_am')"/>
+             </xsl:call-template>
+          </td>
+        </tr>
+      </table>
 
       <xsl:for-each select="redundant/secondary_motif">
 	<xsl:variable name="sid" select="concat($id, '_', position())"/>
@@ -494,9 +507,22 @@
 	    </tr>
 	  </table>
 	  <!-- logo from alignment of sequences with spacing -->
-	  <xsl:call-template name="alignment_logo">
-	     <xsl:with-param name="id" select="$sid"/>
-	  </xsl:call-template>
+	  <table>
+	    <tr>
+              <th>
+                <xsl:text>Logo of alignment of sequences with spacing&nbsp;</xsl:text>
+		<div class="help" onclick="help_popup(this, 'pop_alignment_logo')"/>
+	      </th>
+	    </tr>
+	    <tr>
+	      <td>
+		 <xsl:call-template name="alignment_logo">
+		   <xsl:with-param name="id" select="concat($sid, '_am')"/>
+		 </xsl:call-template>
+	      </td>
+	    </tr>
+	  </table>
+
 	</div>
 	<script>
           document.getElementById(&quot;<xsl:value-of select="$sid"/>&quot;).style.display = "none";
@@ -507,10 +533,8 @@
 
   <xsl:template name="motif-name">
     <xsl:param name="motif" select="motif"/>
-    <!--<xsl:value-of select="translate($motif/@name, '_', ' ')"/>-->
     <xsl:value-of select="$motif/@name"/>
     <xsl:if test="$motif/@alt">
-      <!--<xsl:value-of select="concat(' (', translate($motif/@alt, '_', ' '), ')')"/>-->
       <xsl:value-of select="concat(' (', $motif/@alt, ')')"/>
     </xsl:if>
   </xsl:template>
@@ -1117,6 +1141,35 @@ consensus.
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_seq_ids">
+      <p>This lists the FASTA sequence identifiers of the subset of sequences
+	that contain the significant motif spacing.</p>
+      <p>These identifiers can be cut-and-pasted into other 
+	programs for further analysis (e.g., Genome Ontology
+	analysis or location analysis in the case ChIP-seq peak regions).</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_alignment_logo">
+      <p>This is the sequence logo created by aligning all of the
+	sequences with the significant motif spacing, centered on the
+	match to the primary motif.  The logo extends in both
+        directions (up to) 10 positions past the maximum region 
+        considered in the significance tests.</p>
+      <p>This logo is useful for detecting cases where highly
+	similar regions (such as DNA repeats) are present 
+	among the sequences with the significant motif spacing.
+        Such cases may indicate that the spacing is due
+	to recent duplication events rather than to
+	a functional biological relationship between
+	the primary and secondary motifs.  Ideally, the 
+        regions around the primary and secondary motifs should
+	have low information content and their logos in the
+        alignment should closely match their motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
 
   </xsl:template>
 
@@ -1543,7 +1596,7 @@ consensus.
   <xsl:template name="seq_id_table">
     <xsl:for-each select="spacing[position()=1]">
       <xsl:sort select="pvalue" data-type="number" order="ascending"/>
-      <p><b>bin= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> count= <xsl:value-of select="count(seq_idx)"/>  p-value= <xsl:value-of select="@pvalue"/></b></p>
+      <p><b>gap= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> count= <xsl:value-of select="count(seq_idx)"/>  p-value= <xsl:value-of select="@pvalue"/></b></p>
       <div class="seq_scroll">
 	<textarea rows="15" style="width:100%;" readonly="readonly">
 	  <xsl:for-each select="seq_idx">
@@ -1561,9 +1614,9 @@ consensus.
       <xsl:for-each select="spacing[position()=1]">
 	<xsl:sort select="pvalue" data-type="number" order="ascending"/>
 	<xsl:call-template name="motif-logo">
-	  <xsl:with-param name="motif_id" select="alignment_motif"/>
-	  <xsl:with-param name="replace_id" select="concat($id, '_am')"/>
-	  <xsl:with-param name="title_text" select="concat('Alignment of sequences with spacing', '')"/>
+	  <xsl:with-param name="motif_id" select="$id"/>
+	  <xsl:with-param name="replace_id" select="$id"/>
+	  <xsl:with-param name="title_text" select="''"/>
 	</xsl:call-template>
       </xsl:for-each>
     </div>

@@ -259,7 +259,7 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
         (SIDE(sig.orient) == LEFT ? "left" : "right" ), 
         sig.bin + 1, smotif->spacings[sig.orient].count[sig.bin], sig.pvalue);
     // output the motif of the alignment of contributing sequences
-    output_motif(xml_output, -1, sig.alignment_motif, tab, indent + 1, buffer, buffer_len);
+    output_motif(xml_output, -1, sig.alignment_motif, tab, indent + 2, buffer, buffer_len);
     // output the sequences with significant spacing
     LINK_T* link = linklst_first(smotif->spacings[sig.orient].sequences[sig.bin]);
     while (link) {
@@ -282,7 +282,7 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
         NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
       sig = rmotif->sigs[0];
       // output the motif of the alignment of contributing sequences
-      output_motif(xml_output, -1, sig.alignment_motif, tab, indent + 2, buffer, buffer_len);
+      output_motif(xml_output, -1, sig.alignment_motif, tab, indent + 3, buffer, buffer_len);
     }
     output_indent(xml_output, tab, indent + 1);
     fputs("</redundant>\n", xml_output);
