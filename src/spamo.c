@@ -755,10 +755,10 @@ static void calculate_trimmed_filtered_sequences(
       if (match < 0) match = -match;
 
       // Create reverse complement of sequence for similarity check.
-     p1 = sequence->data+(match - margin - 1);
-     n1 = revcomp1 + trim_len - 1;
-     for (i = 0; i < trim_len; ++i, ++p1, --n1) *n1 = compl_sym[alph_index(alph,*p1)];
-     revcomp1[trim_len] = '\0';
+      p1 = sequence->data+(match - margin - 1);
+      n1 = revcomp1 + trim_len - 1;
+      for (i = 0; i < trim_len; ++i, ++p1, --n1) *n1 = compl_sym[alph_index(alph,*p1)];
+      revcomp1[trim_len] = '\0';
 
       // Compare with second sequence on both strands.
       for (node2=rbtree_next(node); node2 != NULL; node2=rbtree_next(node2)) {

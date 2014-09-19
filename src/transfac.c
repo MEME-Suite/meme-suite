@@ -406,7 +406,7 @@ MOTIF_T *convert_transfac_motif_to_meme_motif(
     }
   }
 
-  MOTIF_T *meme_motif = allocate_motif(id, "", DNA_ALPH, NULL, freqs);
+  MOTIF_T *meme_motif = allocate_motif(id, "", DNA_ALPH, freqs, NULL);
   meme_motif->scores = log_odds;
   return meme_motif;
 }

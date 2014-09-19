@@ -10,6 +10,7 @@
 #include "seq.h"
 #include "alignment.h"
 #include "motif.h"
+#include "hash_alph.h"
 
 #define min(a,b)      ((a)<(b))?(a):(b)
 #define max(a,b)      ((a)>(b))?(a):(b)
@@ -338,10 +339,18 @@ static void compute_spacing_pvalue(int tests, double threshold,
   double probs[NORIENTS];
   int quad, orient, i, total_spacings;
   double log_tests = log(tests);
-  int plength = get_motif_length(pmotif);
-  int slength = get_motif_length(smotif->motif);
  
   if (bin < test_max) {
+
+    //FIXME: TLB Fix this stuff when new alphabet stuff is merged.
+    ALPH_T alph = DNA_ALPH;
+    assert(alph == DNA_ALPH);
+    char compl_sym[20];
+    compl_sym[alph_index(alph, 'A')] = 'T';
+    compl_sym[alph_index(alph, 'C')] = 'G';
+    compl_sym[alph_index(alph, 'G')] = 'C';
+    compl_sym[alph_index(alph, 'T')] = 'A';
+    compl_sym[alph_index(alph, 'N')] = 'N';
 
     // Initialize the counts to 0.
     for(i=0; i<NORIENTS;i++) counts[i] = 0;
@@ -389,6 +398,7 @@ static void compute_spacing_pvalue(int tests, double threshold,
       smotif->spacings[orient].pvalue[bin] = adj_pvalue;
       // record minimum pvalue over all possible spacings/orientations of secondary motif
       if (adj_pvalue < smotif->min_pvalue) smotif->min_pvalue = adj_pvalue;
+      // Save the spacing if significant.
       if (adj_pvalue <= threshold) {
 	SIGSPACE_T *sig;
 	smotif->sig_count += 1;
@@ -403,20 +413,46 @@ static void compute_spacing_pvalue(int tests, double threshold,
         // Create an alignment of the contributing sequences.
         LINKLST_T *contr_seq_list = smotif->spacings[orient].sequences[bin];
         int num_seqs = linklst_size(contr_seq_list);
-        SEQ_T** contr_seqs = mm_malloc(num_seqs * sizeof(SEQ_T*));
-        LINK_T* link;
+        SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
+        LINK_T* link = linklst_first(contr_seq_list);
+        SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
+        char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
+	int plength = get_motif_length(pmotif);
+	int slength = get_motif_length(smotif->motif);
         int i = 0;
-        for (link=linklst_first(contr_seq_list); link != NULL; link=linklst_next(link)) {
-          SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
+        for ( ; link != NULL; link=linklst_next(link)) {
+          sequence = (SEQUENCE_T*) linklst_get(link);
           int length = sequence->length;
           int center = length/2.0;
-          int first = max(center - (plength/2) - bin - slength, 0);
-          //FIXME
-          myassert(TRUE, first < length, "Error computing center of sequence\n");
-          contr_seqs[i++] = allocate_seq(sequence->name, "", 0, &(sequence->data[first]));
-          if (i==1) fprintf(stderr, "len %d center %d first %d new_length %d \n", sequence->length, center, first, get_seq_length(contr_seqs[0]));
+          int primary_start = center - (plength/2);
+          int primary_end = primary_start + plength - 1;
+          int first = primary_start - bin - slength;
+          int last = primary_end + bin + slength;
+          int pad = min(10, min(first, length-last-1));
+          first -= pad;
+          last += pad;
+          int new_len = last - first + 1;
+//FIXME
+//fprintf(stderr, "last %d first %d \n", last, first);
+          // copy sequence segment, reverse-complementing if necessary
+          int primary_match = (int) get_array_item(0, sequence->primary_matches);
+          if (primary_match < 0) {
+            int j, k;
+            char *p = &(sequence->data[last]);
+            for (j=0; j<new_len; j++, p--) tmp_seq[j] = compl_sym[alph_index(alph,*p)];
+          } else {
+            strncpy(tmp_seq, &(sequence->data[first]), new_len);
+          }
+          tmp_seq[new_len] = '\0';
+//FIXME
+         //fprintf(stderr, "tmp_seq: %s\n", tmp_seq);
+         //fprintf(stderr, "match %d len %d center %d first %d last %d new_len %d ", primary_match, sequence->length, center, first, last, new_len);
+          contr_seqs[i++] = allocate_seq(NULL, NULL, 0, tmp_seq);
+         //fprintf(stderr, "stored new_len %d\n", get_seq_length(contr_seqs[i-1]));
           //printf("bin %d orient %d seq %s\n", bin, orient, sequence->name);//
         }
+        // Free space for temorary sequence
+        myfree(tmp_seq);
         myassert(TRUE, i == num_seqs, "The number of sequences (%d) should be (%d).\n", i, num_seqs);
         ALIGNMENT_T *alignment = allocate_alignment("", "", num_seqs, contr_seqs, "");
         // Convert alignment to frequency matrix.
@@ -424,17 +460,15 @@ static void compute_spacing_pvalue(int tests, double threshold,
         MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
         
         // Convert frequency matrix to motif.
-        sig->alignment_motif = allocate_motif(" alignment_motif", "", alph, freqs, NULL);
+        sig->alignment_motif = allocate_motif("+alignment_motif", "", alph, freqs, NULL);
         set_motif_nsites(sig->alignment_motif, num_seqs);
 
-        // Free the space.
-if (0){
+        // Free the space for the alignment motif.
         for (i=0; i<num_seqs; i++) {
           free_seq(contr_seqs[i]);
         } 
         myfree(contr_seqs);
         free_alignment(alignment);
-}
 //FIXME
 	//printf("num_seqs %d\n", num_seqs);
         //dump_motif_freqs(stderr, sig->alignment_motif);

@@ -32,10 +32,11 @@ MOTIF_T* allocate_motif(
   MOTIF_T* motif = mm_malloc(sizeof(MOTIF_T));
 
   assert(id != NULL);
+  assert(id2 != NULL);
   int length = strlen(id) + 1;
   strncpy(motif->id, id, MIN(length, MAX_MOTIF_ID_LENGTH));
   length = strlen(id2) + 1;
-  strncpy(motif->id2, id, MIN(length, MAX_MOTIF_ID_LENGTH));
+  strncpy(motif->id2, id2, MIN(length, MAX_MOTIF_ID_LENGTH));
   motif->length = freqs ? get_num_rows(freqs) : get_num_rows(scores);
   motif->alph = alph;
   motif->flags = 0;
