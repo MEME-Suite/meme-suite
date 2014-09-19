@@ -79,36 +79,39 @@ static inline ARRAY_T* best_in_region(
         lo = get_unscaled_pssm_score(lo, pssm);
         lo_rc = get_unscaled_pssm_score(lo_rc, pssm);
 
-        if (lo > lo_rc) {
-          if (lo > best_lo) {
-            best_lo = lo;
-            hit_count = 1;
-            hits[0] = position_index + 1;
-          } else if (lo == best_lo) {
-            hits[hit_count++] = position_index + 1;
+        // Save hit if it meets threshold.
+        double hit_lo;
+        int position;
+        if (lo >= score_threshold || lo_rc >= score_threshold) {
+          // Determine score and the strand; break ties randomly; negative means reverse strand.
+          if (lo_rc > lo || (lo_rc == lo && ( ((double)rand()/RAND_MAX) > 0.5) ))  {
+            hit_lo = lo_rc;
+            position *= -(position_index + 1);	// negative strand
+          } else {
+            hit_lo = lo;
+            position *= position_index + 1;	// positive strand
           }
-        } else if (lo == lo_rc) {
-          if (lo > best_lo) {
-            best_lo = lo;
-            hit_count = 0;
-            hits[hit_count++] = position_index + 1;
-            hits[hit_count++] = -(position_index + 1);
-          } else if (lo == best_lo) {
-            hits[hit_count++] = position_index + 1;
-            hits[hit_count++] = -(position_index + 1);
+          // Save all hits or only best one(s).
+          if (! best_hit_only) {
+           hits[hit_count++] = position; // saving all hits
+          } else {
+            // Save best hits only
+	    if (hit_lo > best_lo) {
+	      hit_count = 1;		// new best
+	      hits[0] = position;
+            } else {
+              hits[hit_count++] = position;  // saving ties for best
+            }
           }
-        } else {
-          if (lo_rc > best_lo) {
-            best_lo = lo_rc;
-            hit_count = 1;
-            hits[0] = -(position_index + 1);
-          } else if (lo_rc == best_lo) {
-            hits[hit_count++] = -(position_index + 1);
+          // Set new best score
+	  if (hit_lo > best_lo) {
+	    best_lo = hit_lo;
           }
-        }
-      }
-    }
-  }
+	} // score above threshold
+      } // found hit (no ambigs)
+    } // position
+  } // region
+
   // Return an array of all hits or just the best hit.
   if (best_lo >= score_threshold) {
     ARRAY_T* hits_array;
@@ -122,7 +125,6 @@ static inline ARRAY_T* best_in_region(
     }
     return hits_array;
   }
-  //return 0;
   return NULL;
 }
 
