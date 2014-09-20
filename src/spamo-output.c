@@ -286,8 +286,12 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
       output_secondary_motif(xml_output, rmotif, n_secondary_motifs,
         NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
       sig = rmotif->sigs[0];
-      // output the motif of the alignment of contributing sequences
-      output_motif(xml_output, -1, sig.alignment_motif, tab, indent + 3, buffer, buffer_len);
+      // output the motifs of the alignment of contributing sequences in each quadrant
+      for (quad=0; quad<NQUADS; quad++) {
+	if (sig.alignment_motif[quad]) {
+	  output_motif(xml_output, -1, sig.alignment_motif[quad], tab, indent + 2, buffer, buffer_len);
+	}
+      }
     }
     output_indent(xml_output, tab, indent + 1);
     fputs("</redundant>\n", xml_output);
