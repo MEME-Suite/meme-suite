@@ -426,10 +426,13 @@ static void compute_spacing_pvalue(int tests, double threshold,
         for (quad=0; quad<NQUADS; quad++) { 
           // Skip non-contributing quadrants.
           if (quad != orient && orient != 8) {
-             if (quad == 0 && (orient != 4 && orient != 5)) continue;
-             if (quad == 1 && (orient != 4 && orient != 6)) continue;
-             if (quad == 2 && (orient != 6 && orient != 7)) continue;
-             if (quad == 3 && (orient != 5 && orient != 7)) continue;
+             if ( (quad == 0 && (orient != 4 && orient != 5))
+               || (quad == 1 && (orient != 4 && orient != 6))
+               || (quad == 2 && (orient != 6 && orient != 7))
+               || (quad == 3 && (orient != 5 && orient != 7)) ) {
+	       sig->alignment_motif[nquads++] = NULL;
+               continue;
+             }
           }
 	  LINKLST_T *contr_seq_list = smotif->spacings[quad].sequences[bin];
 	  int num_seqs = linklst_size(contr_seq_list);
