@@ -62,6 +62,7 @@
       <xsl:for-each select="/spamo/primary_motif">
         <xsl:call-template name="store-motif">
           <xsl:with-param name="id" select="position()"/>
+          <xsl:with-param name="motif" select="motif"/>
           <xsl:with-param name="tabbing" select="'      '"/>
         </xsl:call-template>
       </xsl:for-each>
@@ -425,21 +426,21 @@
 
       </table>
 
-      <!-- Make logo from alignment of sequences with best spacing -->
+      <!-- Make logos from alignment of sequences with best spacing -->
       <table>
         <tr>
 	  <th>
-            <xsl:text>Logo of alignment of sequences with spacing&nbsp;</xsl:text>
-            <div class="help" onclick="help_popup(this, 'pop_alignment_logo')"/>
+            <xsl:text>Logos of alignment of sequences with spacing&nbsp;</xsl:text>
+            <div class="help" onclick="help_popup(this, 'pop_alignment_logos')"/>
           </th>
         </tr>
-        <tr>
-          <td>
-             <xsl:call-template name="alignment_logo">
-               <xsl:with-param name="id" select="concat($id, '_am')"/>
-             </xsl:call-template>
-          </td>
-        </tr>
+	<tr>
+	  <td>
+	    <xsl:call-template name="alignment_logos">
+	      <xsl:with-param name="id" select="$id"/>
+	    </xsl:call-template>
+	  </td>
+	</tr>
       </table>
 
       <xsl:for-each select="redundant/secondary_motif">
@@ -506,19 +507,19 @@
 	      </td>
 	    </tr>
 	  </table>
-	  <!-- logo from alignment of sequences with spacing -->
+	  <!-- Make logos from alignment of sequences with spacing -->
 	  <table>
 	    <tr>
               <th>
                 <xsl:text>Logo of alignment of sequences with spacing&nbsp;</xsl:text>
-		<div class="help" onclick="help_popup(this, 'pop_alignment_logo')"/>
+		<div class="help" onclick="help_popup(this, 'pop_alignment_logos')"/>
 	      </th>
 	    </tr>
 	    <tr>
 	      <td>
-		 <xsl:call-template name="alignment_logo">
-		   <xsl:with-param name="id" select="concat($sid, '_am')"/>
-		 </xsl:call-template>
+		<xsl:call-template name="alignment_logos">
+		  <xsl:with-param name="id" select="$sid"/>
+		</xsl:call-template>
 	      </td>
 	    </tr>
 	  </table>
@@ -590,9 +591,11 @@ is replaced by a canvas based logo when possible.
       <xsl:if test="$already_stored = 'false'">
         <xsl:call-template name="store-motif">
           <xsl:with-param name="id" select="$motif_id"/>
+          <xsl:with-param name="motif" select="$motif"/>
         </xsl:call-template>
       </xsl:if>
       <xsl:call-template name="ready-motif">
+        <xsl:with-param name="motif" select="$motif"/>
         <xsl:with-param name="replace_id" select="$replace_id"/> 
         <xsl:with-param name="motif_id" select="$motif_id"/>
         <xsl:with-param name="title_text" select="$title_text"/>
@@ -729,6 +732,7 @@ consensus.
     <script>
       <xsl:call-template name="store-motif">
         <xsl:with-param name="id" select="$s2_id"/>
+        <xsl:with-param name="motif" select="motif"/>
       </xsl:call-template>
       
       <xsl:call-template name="ready-motif">
@@ -1151,10 +1155,12 @@ consensus.
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_alignment_logo">
-      <p>This is the sequence logo created by aligning all of the
-	sequences with the significant motif spacing, centered on the
-	match to the primary motif.  The logo extends in both
+    <div class="pop_content" id="pop_alignment_logos">
+      <p>These are the sequence logo created by aligning all of the
+	sequences with the significant motif spacing. Alignments
+        are centered on the match to the primary motif and done
+        separately for each of the quadrants that contribute to the
+        significant spacing.  The logo extends in both
         directions (up to) 10 positions past the maximum region 
         considered in the significance tests.</p>
       <p>This logo is useful for detecting cases where highly
@@ -1330,7 +1336,8 @@ consensus.
 
   <xsl:template name="store-motif">
     <xsl:param name="id"/>
-    <xsl:param name="motif" select="motif"/>
+    <!--<xsl:param name="motif" select="motif"/>-->
+    <xsl:param name="motif"/>
     <xsl:param name="tabbing" select="''"/>
 
     <xsl:variable name="dtabbing" select="concat($tabbing, '  ')"/>
@@ -1340,14 +1347,14 @@ consensus.
     <xsl:value-of select="$dtabbing"/>
     <xsl:text>&quot;</xsl:text><xsl:value-of select="$id"/><xsl:text>&quot;,&newline;</xsl:text>
     <xsl:value-of select="$dtabbing"/>
-    <xsl:text>&quot;</xsl:text><xsl:value-of select="motif/@name"/><xsl:text>&quot;,&newline;</xsl:text>
+    <xsl:text>&quot;</xsl:text><xsl:value-of select="$motif/@name"/><xsl:text>&quot;,&newline;</xsl:text>
     <xsl:value-of select="$dtabbing"/>
-    <xsl:value-of select="motif/@ltrim"/><xsl:text>,&newline;</xsl:text>
+    <xsl:value-of select="$motif/@ltrim"/><xsl:text>,&newline;</xsl:text>
     <xsl:value-of select="$dtabbing"/>
-    <xsl:value-of select="motif/@rtrim"/><xsl:text>,&newline;</xsl:text>
+    <xsl:value-of select="$motif/@rtrim"/><xsl:text>,&newline;</xsl:text>
     <xsl:value-of select="$dtabbing"/>
     <xsl:call-template name="motif-pspm">
-      <xsl:with-param name="motif" select="motif"/>
+      <xsl:with-param name="motif" select="$motif"/>
       <xsl:with-param name="indent" select="$dtabbing"/>
     </xsl:call-template>
     <xsl:text>&newline;</xsl:text>
@@ -1358,6 +1365,7 @@ consensus.
   <xsl:template name="ready-motif">
     <xsl:param name="replace_id"/>
     <xsl:param name="motif_id"/>
+    <xsl:param name="motif" select="motif"/>
     <xsl:param name="cache" select="'false'"/>
     <xsl:param name="indent" select="0"/>
     <xsl:param name="rc" select="'false'"/>
@@ -1397,7 +1405,6 @@ consensus.
   <xsl:template name="motif-pspm">
     <xsl:param name="motif"/>
     <xsl:param name="indent" select="''"/>
-
     <xsl:text>&quot;letter-probability matrix: alength= 4 w= </xsl:text><xsl:value-of select="$motif/@length"/>
     <xsl:text> nsites= </xsl:text><xsl:value-of select="$motif/@nsites"/><xsl:text> E= </xsl:text>
     <xsl:value-of select="$motif/@evalue"/><xsl:text>\n&quot;</xsl:text>
@@ -1608,16 +1615,22 @@ consensus.
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template name="alignment_logo">
+  <xsl:template name="alignment_logos">
     <xsl:param name="id"/>
     <div class="logo_scroll">
       <xsl:for-each select="spacing[position()=1]">
 	<xsl:sort select="pvalue" data-type="number" order="ascending"/>
-	<xsl:call-template name="motif-logo">
-	  <xsl:with-param name="motif_id" select="$id"/>
-	  <xsl:with-param name="replace_id" select="$id"/>
-	  <xsl:with-param name="title_text" select="''"/>
-	</xsl:call-template>
+	<xsl:for-each select="motif">
+          <b><xsl:value-of select="@name"/><xsl:text>;</xsl:text></b>
+          <b> Number of occurrences=<xsl:value-of select="@nsites"/></b>
+          <xsl:text select=' '/>
+	  <xsl:call-template name="motif-logo">
+            <xsl:with-param name="motif" select="."/>
+	    <xsl:with-param name="motif_id" select="concat($id, '_', position(), '_am')"/>
+	    <xsl:with-param name="replace_id" select="concat($id, '_', position(), '_am')"/>
+	    <xsl:with-param name="title_text" select="''"/>
+	  </xsl:call-template>
+        </xsl:for-each>
       </xsl:for-each>
     </div>
    </xsl:template>

@@ -15,6 +15,14 @@
 #define min(a,b)      ((a)<(b))?(a):(b)
 #define max(a,b)      ((a)>(b))?(a):(b)
 
+// Initialize logo motif names.
+static char* LOGO_NAME[NQUADS] = {
+  " Upstream, Same Strand",
+  " Upstream, Opposite Strand",
+  " Downstream, Same Strand",
+  " Downstream, Opposite Strand",
+};
+
 /**************************************************************************
  * Compares two keys of a secondary motif for equality.
  * First compares based on the motif database and second compares
@@ -412,9 +420,17 @@ static void compute_spacing_pvalue(int tests, double threshold,
 
         // Create alignments of the contributing sequences in each
 	// contributing quadrant in the orientation.
+ // i:	  	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
+ // quadrant: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
         int nquads = 0;
         for (quad=0; quad<NQUADS; quad++) { 
-	  //LINKLST_T *contr_seq_list = smotif->spacings[orient].sequences[bin];
+          // Skip non-contributing quadrants.
+          if (quad != orient && orient != 8) {
+             if (quad == 0 && (orient != 4 && orient != 5)) continue;
+             if (quad == 1 && (orient != 4 && orient != 6)) continue;
+             if (quad == 2 && (orient != 6 && orient != 7)) continue;
+             if (quad == 3 && (orient != 5 && orient != 7)) continue;
+          }
 	  LINKLST_T *contr_seq_list = smotif->spacings[quad].sequences[bin];
 	  int num_seqs = linklst_size(contr_seq_list);
 	  SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
@@ -464,7 +480,7 @@ static void compute_spacing_pvalue(int tests, double threshold,
 	  MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
 	  
 	  // Convert frequency matrix to motif.
-	  sig->alignment_motif[nquads] = allocate_motif("+alignment_motif", "", alph, freqs, NULL);
+	  sig->alignment_motif[nquads] = allocate_motif(LOGO_NAME[nquads], "", alph, freqs, NULL);
 	  set_motif_nsites(sig->alignment_motif[nquads++], num_seqs);
 
 	  // Free the space for the alignment motif.
