@@ -420,8 +420,8 @@ static void compute_spacing_pvalue(int tests, double threshold,
 
         // Create alignments of the contributing sequences in each
 	// contributing quadrant in the orientation.
- // i:	  	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
- // quadrant: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
+        // i:	  	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
+        // quadrant: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
         int nquads = 0;
         for (quad=0; quad<NQUADS; quad++) { 
           // Skip non-contributing quadrants.
@@ -455,8 +455,6 @@ static void compute_spacing_pvalue(int tests, double threshold,
 	    first -= pad;
 	    last += pad;
 	    int new_len = last - first + 1;
-//FIXME
-//fprintf(stderr, "last %d first %d \n", last, first);
 	    // copy sequence segment, reverse-complementing if necessary
 	    int primary_match = (int) get_array_item(0, sequence->primary_matches);
 	    if (primary_match < 0) {
@@ -467,12 +465,7 @@ static void compute_spacing_pvalue(int tests, double threshold,
 	      strncpy(tmp_seq, &(sequence->data[first]), new_len);
 	    }
 	    tmp_seq[new_len] = '\0';
-  //FIXME
-	   //fprintf(stderr, "tmp_seq: %s\n", tmp_seq);
-	   //fprintf(stderr, "match %d len %d center %d first %d last %d new_len %d ", primary_match, sequence->length, center, first, last, new_len);
 	    contr_seqs[i++] = allocate_seq(NULL, NULL, 0, tmp_seq);
-	   //fprintf(stderr, "stored new_len %d\n", get_seq_length(contr_seqs[i-1]));
-	    //printf("bin %d quad %d seq %s\n", bin, quad, sequence->name);//
 	  }
 	  // Free space for temorary sequence
 	  myfree(tmp_seq);
