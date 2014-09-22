@@ -255,6 +255,42 @@ void destroy_grouped_motif(void *p) {
 }
 
 /**************************************************************************
+ * Copy a (segment of a) string, optionally with reverse complementation.
+ *
+ * The destination string must be allocated and freed by the caller
+ * and must be at least size "length+1".
+ * Copying begins at the address "from_str" and the segment of 
+ * length bytes is copied to "to_str", with reverse complementation
+ * if requested.  Then a null is added.
+ **************************************************************************/
+void copy_string_with_rc(
+  char *from_str,	// Start of segment to copy.
+  char *to_str, 	// Destination for copy.
+  int length, 		// The number of characters to copy.
+  BOOLEAN_T rc		// Copy the reverse complement of the segment.	
+) 
+{
+
+  // copy sequence segment, reverse-complementing if necessary
+  if (rc) {
+    //FIXME: TLB Fix this stuff when new alphabet stuff is merged.
+    int i;
+    ALPH_T alph = DNA_ALPH;
+    char compl_sym[20];
+    compl_sym[alph_index(alph, 'A')] = 'T';
+    compl_sym[alph_index(alph, 'C')] = 'G';
+    compl_sym[alph_index(alph, 'G')] = 'C';
+    compl_sym[alph_index(alph, 'T')] = 'A';
+    compl_sym[alph_index(alph, 'N')] = 'N';
+    char *p = from_str+length-1;
+    for (i=0; i<length; i++, p--) to_str[i] = compl_sym[alph_index(alph,*p)];
+  } else {
+    strncpy(to_str, from_str, length);
+  }
+  to_str[length] = '\0';
+} // copy_string_with_rc
+
+/**************************************************************************
  * Puts counts into the spacing bins.
  **************************************************************************/
 void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, ARRAY_T **matches) {
@@ -322,10 +358,190 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
   } // primary match
 } // bin_matches
 
+
 /**************************************************************************
- * Compute a pvalue for a bin for the NORIENTS combinations of 
- * 1, 2, or 4 quadrants that we condider biologically interesting.
- *   |-------------|
+* Create alignments of the contributing sequences in each
+* contributing quadrant in the orientation.
+i: 	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
+quad: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
+ *************************************************************************/
+void create_alignment_motifs(
+  int bin,
+  int orient,
+  MOTIF_T *pmotif,
+  SECONDARY_MOTIF_T *smotif, 
+  MOTIF_T **alignment_motif
+)
+{
+  int quad, nquads = 0;
+
+  // Make an alignment for each contributing quadrant.
+  for (quad=0; quad<NQUADS; quad++) { 
+
+    // Skip non-contributing quadrants.
+    if (quad != orient && orient != 8) {
+       if ( (quad == 0 && (orient != 4 && orient != 5))
+	 || (quad == 1 && (orient != 4 && orient != 6))
+	 || (quad == 2 && (orient != 6 && orient != 7))
+	 || (quad == 3 && (orient != 5 && orient != 7)) ) {
+	 alignment_motif[nquads++] = NULL;
+	 continue;
+       }
+    }
+
+    // Make an alignment for the current quadrant.
+    LINKLST_T *contr_seq_list = smotif->spacings[quad].sequences[bin];
+    int num_seqs = linklst_size(contr_seq_list);
+    SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
+    LINK_T* link = linklst_first(contr_seq_list);
+    SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
+    char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
+    int plength = get_motif_length(pmotif);
+    int slength = get_motif_length(smotif->motif);
+    int i = 0;
+    // Add each contributing sequence to the alignment.
+    for ( ; link != NULL; link=linklst_next(link)) {
+      sequence = (SEQUENCE_T*) linklst_get(link);
+      int length = sequence->length;
+      int center = length/2.0;
+      int primary_start = center - (plength/2);
+      int primary_end = primary_start + plength - 1;
+      int first = primary_start - bin - slength;
+      int last = primary_end + bin + slength;
+      int pad = min(10, min(first, length-last-1));
+      first -= pad;
+      last += pad;
+      int new_len = last - first + 1;
+      // copy sequence segment, reverse-complementing if necessary
+      int primary_match = (int) get_array_item(0, sequence->primary_matches);
+      copy_string_with_rc(&(sequence->data[first]), tmp_seq, new_len, (primary_match < 0));
+      contr_seqs[i++] = allocate_seq(NULL, NULL, 0, tmp_seq);
+    } // contributing sequence
+
+    // Free space for temporary sequence.
+    myfree(tmp_seq);
+    myassert(TRUE, i == num_seqs, "The number of sequences (%d) should be (%d).\n", i, num_seqs);
+
+    // Create the alignment.
+    ALIGNMENT_T *alignment = allocate_alignment("", "", num_seqs, contr_seqs, "");
+
+    // Convert alignment to frequency matrix.
+    int alph = get_motif_alph(smotif->motif);
+    MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
+    
+    // Convert frequency matrix to motif.
+    alignment_motif[nquads] = allocate_motif(LOGO_NAME[nquads], "", alph, freqs, NULL);
+    set_motif_nsites(alignment_motif[nquads++], num_seqs);
+
+    // Free the space for the alignment.
+    for (i=0; i<num_seqs; i++) {
+      free_seq(contr_seqs[i]);
+    } 
+    myfree(contr_seqs);
+    free_alignment(alignment);
+
+  } // quad
+
+} //create_alignment_motifs
+
+/**************************************************************************
+* Create an alignment of the "inferred" secondary motif by aligning
+* the contributing regions from the sequences with the given spacing.
+* Returns the inferred motif.
+i: 	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
+quad: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
+ *************************************************************************/
+MOTIF_T *create_inferred_secondary_motif(
+  int bin,
+  int orient,
+  MOTIF_T *pmotif,
+  SECONDARY_MOTIF_T *smotif
+)
+{
+  int quad;
+
+  // Get the total number of contributing sequences for the spacing.
+  LINKLST_T *contr_seq_list = smotif->spacings[orient].sequences[bin];
+  int num_seqs = linklst_size(contr_seq_list);
+  SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
+
+  // Include segments from all contribution quadrants.
+  int nseqs = 0;
+  for (quad=0; quad<NQUADS; quad++) { 
+
+    // Skip non-contributing quadrants.
+    if (quad != orient && orient != 8) {
+       if ( (quad == 0 && (orient != 4 && orient != 5))
+	 || (quad == 1 && (orient != 4 && orient != 6))
+	 || (quad == 2 && (orient != 6 && orient != 7))
+	 || (quad == 3 && (orient != 5 && orient != 7)) ) {
+	 continue;
+       }
+    }
+
+    // Add the contributing sequence segments.
+    contr_seq_list = smotif->spacings[quad].sequences[bin];
+    LINK_T* link = linklst_first(contr_seq_list);
+    SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
+    char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
+    int plength = get_motif_length(pmotif);
+    int slength = get_motif_length(smotif->motif);
+
+    // Add each contributing sequence segment to the alignment.
+    for ( ; link != NULL; link=linklst_next(link)) {
+      sequence = (SEQUENCE_T*) linklst_get(link);
+      int length = sequence->length;
+      int center = length/2.0;
+      int primary_start = center - (plength/2);
+      int primary_end = primary_start + plength - 1;
+      int primary_match = (int) get_array_item(0, sequence->primary_matches);
+      int first;
+      BOOLEAN_T rc;
+      if (primary_match > 0) {	// primary plus strand
+        first = (SIDE(quad)==RIGHT) ? primary_end + bin + 1 : primary_start - bin - slength;
+        rc = STRAND(quad)==OPPO;
+      } else {			// primary rc strand
+        first = (SIDE(quad)==LEFT) ? primary_end + bin + 1 : primary_start - bin - slength;
+        rc = STRAND(quad)==SAME;
+      }
+      // copy sequence segment, reverse-complementing if necessary
+      copy_string_with_rc(&(sequence->data[first]), tmp_seq, slength, rc);
+      contr_seqs[nseqs++] = allocate_seq(NULL, NULL, 0, tmp_seq);
+     
+    } // contributing sequence
+
+    // Free space for temporary sequence.
+    myfree(tmp_seq);
+
+  } // quad
+
+  // Create the alignment.
+  myassert(TRUE, num_seqs == nseqs, "The total number of sequences (%d) should be (%d).\n", nseqs, num_seqs);
+  ALIGNMENT_T *alignment = allocate_alignment("", "", nseqs, contr_seqs, "");
+
+  // Convert alignment to frequency matrix.
+  int alph = get_motif_alph(smotif->motif);
+  MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
+  
+  // Convert frequency matrix to motif.
+  MOTIF_T *inferred_motif = allocate_motif(" inferrred secondary motif", "", alph, freqs, NULL);
+  set_motif_nsites(inferred_motif, nseqs);
+
+  // Free the space for the alignment.
+  int i;
+  for (i=0; i<nseqs; i++) {
+    free_seq(contr_seqs[i]);
+  } 
+  myfree(contr_seqs);
+  free_alignment(alignment);
+
+  return(inferred_motif);
+} // create_inferred_secondary_motif
+
+/**************************************************************************
+* Compute a pvalue for a bin for the NORIENTS combinations of 
+* 1, 2, or 4 quadrants that we condider biologically interesting.
+*   |-------------|
  *   | IV   |   I  |
  *   | ------------|
  *   | III  |   II |
@@ -349,16 +565,6 @@ static void compute_spacing_pvalue(int tests, double threshold,
   double log_tests = log(tests);
  
   if (bin < test_max) {
-
-    //FIXME: TLB Fix this stuff when new alphabet stuff is merged.
-    ALPH_T alph = DNA_ALPH;
-    assert(alph == DNA_ALPH);
-    char compl_sym[20];
-    compl_sym[alph_index(alph, 'A')] = 'T';
-    compl_sym[alph_index(alph, 'C')] = 'G';
-    compl_sym[alph_index(alph, 'G')] = 'C';
-    compl_sym[alph_index(alph, 'T')] = 'A';
-    compl_sym[alph_index(alph, 'N')] = 'N';
 
     // Initialize the counts to 0.
     for(i=0; i<NORIENTS;i++) counts[i] = 0;
@@ -415,87 +621,8 @@ static void compute_spacing_pvalue(int tests, double threshold,
 	sig->pvalue = adj_pvalue;
 	sig->bin = bin;
 	sig->orient = orient;
-//FIXME
-// Remove duplicates from the lists of sequences for significant spacings.
-
-        // Create alignments of the contributing sequences in each
-	// contributing quadrant in the orientation.
- // i:	  	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
- // quadrant: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
-        int nquads = 0;
-        for (quad=0; quad<NQUADS; quad++) { 
-          // Skip non-contributing quadrants.
-          if (quad != orient && orient != 8) {
-             if ( (quad == 0 && (orient != 4 && orient != 5))
-               || (quad == 1 && (orient != 4 && orient != 6))
-               || (quad == 2 && (orient != 6 && orient != 7))
-               || (quad == 3 && (orient != 5 && orient != 7)) ) {
-	       sig->alignment_motif[nquads++] = NULL;
-               continue;
-             }
-          }
-	  LINKLST_T *contr_seq_list = smotif->spacings[quad].sequences[bin];
-	  int num_seqs = linklst_size(contr_seq_list);
-	  SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
-	  LINK_T* link = linklst_first(contr_seq_list);
-	  SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
-	  char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
-	  int plength = get_motif_length(pmotif);
-	  int slength = get_motif_length(smotif->motif);
-	  int i = 0;
-	  for ( ; link != NULL; link=linklst_next(link)) {
-	    sequence = (SEQUENCE_T*) linklst_get(link);
-	    int length = sequence->length;
-	    int center = length/2.0;
-	    int primary_start = center - (plength/2);
-	    int primary_end = primary_start + plength - 1;
-	    int first = primary_start - bin - slength;
-	    int last = primary_end + bin + slength;
-	    int pad = min(10, min(first, length-last-1));
-	    first -= pad;
-	    last += pad;
-	    int new_len = last - first + 1;
-//FIXME
-//fprintf(stderr, "last %d first %d \n", last, first);
-	    // copy sequence segment, reverse-complementing if necessary
-	    int primary_match = (int) get_array_item(0, sequence->primary_matches);
-	    if (primary_match < 0) {
-	      int j, k;
-	      char *p = &(sequence->data[last]);
-	      for (j=0; j<new_len; j++, p--) tmp_seq[j] = compl_sym[alph_index(alph,*p)];
-	    } else {
-	      strncpy(tmp_seq, &(sequence->data[first]), new_len);
-	    }
-	    tmp_seq[new_len] = '\0';
-  //FIXME
-	   //fprintf(stderr, "tmp_seq: %s\n", tmp_seq);
-	   //fprintf(stderr, "match %d len %d center %d first %d last %d new_len %d ", primary_match, sequence->length, center, first, last, new_len);
-	    contr_seqs[i++] = allocate_seq(NULL, NULL, 0, tmp_seq);
-	   //fprintf(stderr, "stored new_len %d\n", get_seq_length(contr_seqs[i-1]));
-	    //printf("bin %d quad %d seq %s\n", bin, quad, sequence->name);//
-	  }
-	  // Free space for temorary sequence
-	  myfree(tmp_seq);
-	  myassert(TRUE, i == num_seqs, "The number of sequences (%d) should be (%d).\n", i, num_seqs);
-	  ALIGNMENT_T *alignment = allocate_alignment("", "", num_seqs, contr_seqs, "");
-	  // Convert alignment to frequency matrix.
-	  int alph = get_motif_alph(smotif->motif);
-	  MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
-	  
-	  // Convert frequency matrix to motif.
-	  sig->alignment_motif[nquads] = allocate_motif(LOGO_NAME[nquads], "", alph, freqs, NULL);
-	  set_motif_nsites(sig->alignment_motif[nquads++], num_seqs);
-
-	  // Free the space for the alignment motif.
-	  for (i=0; i<num_seqs; i++) {
-	    free_seq(contr_seqs[i]);
-	  } 
-	  myfree(contr_seqs);
-	  free_alignment(alignment);
-  //FIXME
-	  //printf("num_seqs %d\n", num_seqs);
-	  //dump_motif_freqs(stderr, sig->alignment_motif);
-        } // contributing sequence
+        create_alignment_motifs(bin, orient, pmotif, smotif, sig->alignment_motif);
+        sig->inferred_motif = create_inferred_secondary_motif(bin, orient, pmotif, smotif);
       } // quad alignment motif
     } // orientation
 

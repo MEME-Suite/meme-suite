@@ -55,7 +55,7 @@ const char* spamo_dtd =
 "<!ELEMENT primary_motif (motif, secondary_motif*)>\n"
 "<!ELEMENT secondary_motif (spacing*, motif, histogram, redundant?)>\n"
 "<!ATTLIST secondary_motif evalue CDATA #REQUIRED>\n"
-"<!ELEMENT spacing (motif*, seq_idx*)>\n"
+"<!ELEMENT spacing (inferred_motif, motif*, seq_idx*)>\n"
 "<!ATTLIST spacing\n"
 "  orient CDATA #REQUIRED\n"
 "  strand (same|opposite) #REQUIRED\n"
@@ -63,6 +63,7 @@ const char* spamo_dtd =
 "  bin CDATA #REQUIRED num\n"
 "  CDATA #REQUIRED\n"
 "  pvalue CDATA #REQUIRED>\n"
+"<!ELEMENT inferred_motif (motif)>\n"
 "<!ELEMENT seq_idx EMPTY>\n"
 "<!ATTLIST seq_idx name CDATA #REQUIRED>\n"
 "<!ELEMENT histogram (same_strand, opposite_strand)>\n"
@@ -265,6 +266,12 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
         output_motif(xml_output, -1, sig.alignment_motif[quad], tab, indent + 2, buffer, buffer_len);
       }
     }
+    // output the inferred secondary motif
+    output_indent(xml_output, tab, indent + 2);
+    fprintf(xml_output, "<inferred_motif>\n");
+    output_motif(xml_output, -1, sig.inferred_motif, tab, indent + 3, buffer, buffer_len);
+    output_indent(xml_output, tab, indent + 2);
+    fprintf(xml_output, "</inferred_motif>\n");
     // output the sequences with significant spacing
     LINK_T* link = linklst_first(smotif->spacings[sig.orient].sequences[sig.bin]);
     while (link) {

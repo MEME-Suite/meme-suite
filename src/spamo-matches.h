@@ -74,6 +74,7 @@ struct SIGSPACE {
   int bin;		// bin of spacing
   int orient;		// orientation of motifs
   MOTIF_T *alignment_motif[NQUADS];	// alignment motif of contributing sequences in each quadrant
+  MOTIF_T *inferred_motif;	// inferred secondary motif based on alignment
 };
 
 struct SECONDARY_MOTIF {
@@ -200,6 +201,22 @@ void process_matches(
   int n_secondary_motifs,
   //int *secondary_matches
   ARRAY_T **secondary_matches
+);
+
+/**************************************************************************
+ * Copy a (segment of a) string, optionally with reverse complementation.
+ *
+ * The destination string must be allocated and freed by the caller
+ * and must be at least size "length+1".
+ * Copying begins at the address "from_str" and the segment of
+ * length bytes is copied to "to_str", with reverse complementation
+ * if requested.  Then a null is added.
+ **************************************************************************/
+void copy_string_with_rc(
+  char *from_str,       // Start of segment to copy.
+  char *to_str,         // Destination for copy.
+  int length,           // The number of characters to copy.
+  BOOLEAN_T rc          // Copy the reverse complement of the segment.
 );
 
 #endif

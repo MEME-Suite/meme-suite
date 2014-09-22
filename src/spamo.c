@@ -597,15 +597,8 @@ static void calculate_trimmed_filtered_sequences(
   FILE *fasta_fp;
   BOOLEAN_T created;
 
-  //FIXME: TLB Fix this stuff when new alphabet stuff is merged.
+  //FIXME for alphabet project
   ALPH_T alph = DNA_ALPH;
-  assert(alph == DNA_ALPH);
-  char compl_sym[20];
-  compl_sym[alph_index(alph, 'A')] = 'T';
-  compl_sym[alph_index(alph, 'C')] = 'G';
-  compl_sym[alph_index(alph, 'G')] = 'C';
-  compl_sym[alph_index(alph, 'T')] = 'A';
-  compl_sym[alph_index(alph, 'N')] = 'N';
 
   *sequence_db = create_sequence_db(options->sequences_file);
 
@@ -633,6 +626,7 @@ static void calculate_trimmed_filtered_sequences(
   //  2) the background frequencies of the letters
   int *min_similarity = (int*) mm_malloc((comp_len+1) * sizeof(int));
   {
+  //FIXME for alphabet project
     double a_prob = get_array_item(alph_index(alph, 'A'), background);
     double c_prob = get_array_item(alph_index(alph, 'C'), background);
     double g_prob = get_array_item(alph_index(alph, 'G'), background);
@@ -756,9 +750,7 @@ static void calculate_trimmed_filtered_sequences(
 
       // Create reverse complement of sequence for similarity check.
       p1 = sequence->data+(match - margin - 1);
-      n1 = revcomp1 + trim_len - 1;
-      for (i = 0; i < trim_len; ++i, ++p1, --n1) *n1 = compl_sym[alph_index(alph,*p1)];
-      revcomp1[trim_len] = '\0';
+      copy_string_with_rc(p1, revcomp1, trim_len, TRUE);
 
       // Compare with second sequence on both strands.
       for (node2=rbtree_next(node); node2 != NULL; node2=rbtree_next(node2)) {
@@ -790,8 +782,7 @@ static void calculate_trimmed_filtered_sequences(
           if (verbosity == DUMP_VERBOSE && neg_similarity > pos_similarity) {	// create reverse complement string
             char *seq2 = sequence2->data+(match2 - margin - 1);
 	    int ii;
-            for (ii=0; ii<trim_len; ii++) revcomp2[trim_len - ii - 1] = compl_sym[alph_index(alph,seq2[ii])];
-            revcomp2[trim_len] = '\0';
+            copy_string_with_rc(seq2, revcomp2, trim_len, TRUE);
           }
 	  DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s %s\".\n%*.*s\n%*.*s\n", 
 	      sequence2->name, 

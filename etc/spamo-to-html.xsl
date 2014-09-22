@@ -426,6 +426,47 @@
 
       </table>
 
+      <!-- Display inferred secondary motif logo -->
+      <xsl:for-each select="spacing[position()=1]">
+	<xsl:sort select="pvalue" data-type="number" order="ascending"/>
+	<table>
+	  <tr>
+	    <th colspan="2">
+	      <xsl:text>Inferred secondary motif from alignment of sequences with spacing &nbsp;</xsl:text>
+	      <div class="help" onclick="help_popup(this, 'pop_inferred_secondary')"/>
+	    </th>
+	  </tr>
+	  <tr>
+            <td>Secondary: 
+               <xsl:call-template name="linked-motif-name">
+		 <xsl:with-param name="motif" select="../motif"/> 
+              </xsl:call-template>
+            </td>
+	    <td>
+	      <xsl:call-template name="motif-logo">
+		<xsl:with-param name="motif" select="../motif"/>
+		<xsl:with-param name="motif_id" select="$id"/>
+		<xsl:with-param name="replace_id" select="concat($id, '_sm_0')"/>
+		<xsl:with-param name="title_text" select="concat('Secondary: ', motif/@name)"/>
+	      </xsl:call-template>
+	    </td>
+	  </tr>
+	  <tr>
+	    <td>Inferred Secondary Motif:
+	      <div class="help" onclick="help_popup(this, 'pop_inferred_secondary')"/>
+            </td>
+	    <td>
+	      <xsl:call-template name="motif-logo">
+		<xsl:with-param name="motif" select="inferred_motif/motif"/>
+		<xsl:with-param name="motif_id" select="concat($id, '_', position(), '_im')"/>
+		<xsl:with-param name="replace_id" select="concat($id, '_', position(), '_im')"/>
+		<xsl:with-param name="title_text" select="concat('Inferred Secondary for: ', inferred_motif/motif/@name)"/>
+	      </xsl:call-template>
+	    </td>
+	  </tr>
+	</table>
+      </xsl:for-each>
+
       <!-- Make logos from alignment of sequences with best spacing -->
       <table>
         <tr>
@@ -507,6 +548,48 @@
 	      </td>
 	    </tr>
 	  </table>
+
+	  <!-- Display inferred secondary motif logo -->
+	  <xsl:for-each select="spacing[position()=1]">
+	    <xsl:sort select="pvalue" data-type="number" order="ascending"/>
+	    <table>
+              <tr>
+		<th colspan="2">
+		  <xsl:text>Inferred secondary motif from alignment of sequences with spacing &nbsp;</xsl:text>
+		  <div class="help" onclick="help_popup(this, 'pop_inferred_secondary')"/>
+		</th>
+              </tr>
+	      <tr>
+		<td>Secondary: 
+		   <xsl:call-template name="linked-motif-name">
+		     <xsl:with-param name="motif" select="../motif"/> 
+		  </xsl:call-template>
+		</td>
+		<td>
+		  <xsl:call-template name="motif-logo">
+		    <xsl:with-param name="motif" select="../motif"/>
+		    <xsl:with-param name="motif_id" select="$sid"/>
+		    <xsl:with-param name="replace_id" select="concat($id, '_sm_1')"/>
+		    <xsl:with-param name="title_text" select="concat('Secondary: ', motif/@name)"/>
+		  </xsl:call-template>
+		</td>
+	      </tr>
+	      <tr>
+		<td>Inferred Secondary Motif:
+		  <div class="help" onclick="help_popup(this, 'pop_inferred_secondary')"/>
+		</td>
+		<td>
+		  <xsl:call-template name="motif-logo">
+		    <xsl:with-param name="motif" select="inferred_motif/motif"/>
+		    <xsl:with-param name="motif_id" select="concat($sid, '_', position(), '_im')"/>
+		    <xsl:with-param name="replace_id" select="concat($sid, '_', position(), '_im')"/>
+		    <xsl:with-param name="title_text" select="concat('Inferred Secondary for: ', inferred_motif/motif/@name)"/>
+		  </xsl:call-template>
+		</td>
+	      </tr>
+	    </table>
+	  </xsl:for-each>
+
 	  <!-- Make logos from alignment of sequences with spacing -->
 	  <table>
 	    <tr>
@@ -1176,6 +1259,20 @@ consensus.
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_inferred_secondary">
+      <p>The regions matching the secondary motif in the sequences with
+	the given spacing are used to construct a motif.  The logo
+	for this "inferred" motif is shown aligned with that of the actual
+	secondary motif.</p>
+      <p>The inferred secondary motif logo should closely resemble that
+	of the secondary motif.  If it does not, this may suggest that
+	the observed spacing may actually be due to the enrichment of a motif
+	that differs from the secondary motif.</p>
+  
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
 
   </xsl:template>
 
