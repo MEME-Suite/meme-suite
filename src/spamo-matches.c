@@ -506,21 +506,12 @@ MOTIF_T *create_inferred_secondary_motif(
       int primary_start = center - (plength/2);
       int primary_end = primary_start + plength - 1;
       int primary_match = (int) get_array_item(0, sequence->primary_matches);
-      int first;
-      BOOLEAN_T rc;
-      if (primary_match > 0) {	// primary plus strand
-        rc = STRAND(quad)==OPPO;
-        if (SIDE(quad)==RIGHT) {
-         first =  primary_end + bin + 1 - (rc ? trim_left : trim_right);
-         continue;
-        } else {
-         first = primary_start - bin - slength + (rc ? trim_left : trim_right);
-        }
-      } else {			// primary rc strand
-        //first = (SIDE(quad)==LEFT) ? primary_end + bin - trim_right + 1 : primary_start - bin + trim_left - slength;
-        //rc = STRAND(quad)==SAME;
-        continue;
-      }
+      BOOLEAN_T rc = ( (primary_match>0 && STRAND(quad)==OPPO) || 
+        (primary_match<0 && STRAND(quad)==SAME) );
+      BOOLEAN_T up = ( (primary_match>0 && SIDE(quad)==LEFT) ||
+        (primary_match<0 && SIDE(quad)==RIGHT) );
+      int trim = ((up && rc) || (!up && !rc)) ? trim_left : trim_right;
+      int first = up ? primary_start-bin-slength+trim : primary_end+bin+1-trim;
       // copy sequence segment, reverse-complementing if necessary
       copy_string_with_rc(&(sequence->data[first]), tmp_seq, slength, rc);
       contr_seqs[nseqs++] = allocate_seq(NULL, NULL, 0, tmp_seq);
