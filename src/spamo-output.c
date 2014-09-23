@@ -54,7 +54,7 @@ const char* spamo_dtd =
 "  last_modified CDATA #REQUIRED source CDATA #REQUIRED>\n"
 "<!ELEMENT primary_motif (motif, secondary_motif*)>\n"
 "<!ELEMENT secondary_motif (spacing*, motif, histogram, redundant?)>\n"
-"<!ATTLIST secondary_motif evalue CDATA #REQUIRED>\n"
+"<!ATTLIST secondary_motif evalue CDATA #REQUIRED max_in_one_bin CDATA #REQUIRED>\n"
 "<!ELEMENT spacing (inferred_motif, motif*, seq_idx*)>\n"
 "<!ATTLIST spacing\n"
 "  orient CDATA #REQUIRED\n"
@@ -177,7 +177,7 @@ void output_motif(FILE *xml_output, int db_id, MOTIF_T *motif, char *tab, int in
     G = get_matrix_cell(i, 2, freqs);
     T = get_matrix_cell(i, 3, freqs);
     output_indent(xml_output, tab, indent + 1);
-    fprintf(xml_output, "<pos i=\"%d\" A=\"%g\" C=\"%g\" G=\"%g\" T=\"%g\"/>\n", (i+1), A, C, G, T);
+    fprintf(xml_output, "<pos i=\"%d\" A=\"%8.6f\" C=\"%8.6f\" G=\"%8.6f\" T=\"%8.6f\"/>\n", (i+1), A, C, G, T);
   }
   output_indent(xml_output, tab, indent);
   fprintf(xml_output, "</motif>\n");
@@ -250,7 +250,7 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
   SIGSPACE_T sig;
   int i, quad;
   output_indent(xml_output, tab, indent);
-  fprintf(xml_output, "<secondary_motif evalue=\"%.2g\">\n", smotif->min_pvalue * n_secondary_motifs);
+  fprintf(xml_output, "<secondary_motif evalue=\"%.2g\" max_in_one_bin=\"%d\">\n", smotif->min_pvalue * n_secondary_motifs, smotif->max_in_one_bin);
   //output_indent(xml_output, tab, indent + 1);
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
