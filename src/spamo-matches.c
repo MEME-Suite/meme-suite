@@ -389,11 +389,17 @@ void create_alignment_motifs(
        }
     }
 
-    // Make an alignment for the current quadrant.
+    // Skip quadrant if it has no contributing sequences.
     LINKLST_T *contr_seq_list = smotif->spacings[quad].sequences[bin];
+    LINK_T* link = linklst_first(contr_seq_list);
+    if (link == NULL) {
+      alignment_motif[nquads++] = NULL;
+      continue;
+    }
+
+    // Make an alignment for the current quadrant.
     int num_seqs = linklst_size(contr_seq_list);
     SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
-    LINK_T* link = linklst_first(contr_seq_list);
     SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
     char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
     int plength = get_motif_length(pmotif);
@@ -459,6 +465,8 @@ MOTIF_T *create_inferred_secondary_motif(
 )
 {
   int quad;
+  int trim_left = get_motif_trim_left(smotif->motif);
+  int trim_right = get_motif_trim_right(smotif->motif);
 
   // Get the total number of contributing sequences for the spacing.
   LINKLST_T *contr_seq_list = smotif->spacings[orient].sequences[bin];
@@ -479,9 +487,12 @@ MOTIF_T *create_inferred_secondary_motif(
        }
     }
 
-    // Add the contributing sequence segments.
+    // Skip quadrant if it has no sequences.
     contr_seq_list = smotif->spacings[quad].sequences[bin];
     LINK_T* link = linklst_first(contr_seq_list);
+    if (link == NULL) continue;
+
+    // Add the contributing sequence segments.
     SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
     char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
     int plength = get_motif_length(pmotif);
@@ -498,11 +509,17 @@ MOTIF_T *create_inferred_secondary_motif(
       int first;
       BOOLEAN_T rc;
       if (primary_match > 0) {	// primary plus strand
-        first = (SIDE(quad)==RIGHT) ? primary_end + bin + 1 : primary_start - bin - slength;
         rc = STRAND(quad)==OPPO;
+        if (SIDE(quad)==RIGHT) {
+         first =  primary_end + bin + 1 - (rc ? trim_left : trim_right);
+         continue;
+        } else {
+         first = primary_start - bin - slength + (rc ? trim_left : trim_right);
+        }
       } else {			// primary rc strand
-        first = (SIDE(quad)==LEFT) ? primary_end + bin + 1 : primary_start - bin - slength;
-        rc = STRAND(quad)==SAME;
+        //first = (SIDE(quad)==LEFT) ? primary_end + bin - trim_right + 1 : primary_start - bin + trim_left - slength;
+        //rc = STRAND(quad)==SAME;
+        continue;
       }
       // copy sequence segment, reverse-complementing if necessary
       copy_string_with_rc(&(sequence->data[first]), tmp_seq, slength, rc);
@@ -516,7 +533,7 @@ MOTIF_T *create_inferred_secondary_motif(
   } // quad
 
   // Create the alignment.
-  myassert(TRUE, num_seqs == nseqs, "The total number of sequences (%d) should be (%d).\n", nseqs, num_seqs);
+  //myassert(TRUE, num_seqs == nseqs, "The total number of sequences (%d) should be (%d).\n", nseqs, num_seqs);
   ALIGNMENT_T *alignment = allocate_alignment("", "", nseqs, contr_seqs, "");
 
   // Convert alignment to frequency matrix.
