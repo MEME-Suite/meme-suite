@@ -42,6 +42,7 @@ struct SEQUENCE_DB {
   int excluded_nomatch;
   int excluded_ambigs;
   int excluded_similar;
+  int erased_primary_matches;
 };
 
 struct SEQUENCE {
@@ -49,8 +50,7 @@ struct SEQUENCE {
   int length;
   char *data;
   char *name;
-  //int primary_match;
-  ARRAY_T *primary_matches;	// Only [0] is used; contains location of primary match
+  ARRAY_T *primary_matches;	// Position [0] contains location of primary match.
 };
 
 struct MOTIF_DB {

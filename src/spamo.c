@@ -591,7 +591,7 @@ static void calculate_trimmed_filtered_sequences(
   RBNODE_T *node, *node2, *next;
   SEQUENCE_T *sequence, *sequence2;
   SEQ_T **all_sequences, *current;
-  int count, i, trim_len, comp_len, match, match2, similarity, pos_similarity, neg_similarity, name_len, 
+  int count, i, j, trim_len, comp_len, match, match2, similarity, pos_similarity, neg_similarity, name_len, 
       tooshort_count, nomatch_count, duplicate_count, width, margin;
   char *seq_dest, *p1, *p2, *n1, *name;
   FILE *fasta_fp;
@@ -616,9 +616,7 @@ static void calculate_trimmed_filtered_sequences(
   // Note: the primary motif positions are not included for speed.
   int *perm = (int *)mm_malloc(sizeof(int) * comp_len); 
   for (i=0; i<comp_len; i++) perm[i] = (i < margin) ? i : i+width;
-  //shuffle_int(perm, comp_len);
   SHUFFLE(perm, comp_len);
-  //for (i=0; i<comp_len; i++) fprintf(stdout, "%d %d\n", i, perm[i]);
 
   // Calculate the maximum number of matches to achieve a given
   // odds-ratio for each number of comparisons given:
@@ -698,7 +696,7 @@ static void calculate_trimmed_filtered_sequences(
   DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
   scan_spamo_primary(margin, options->score_threshold, background, primary_motif, seqs);
 
-  //remove sequences that don't have a match
+  // remove sequences that don't have a match
   DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
   nomatch_count = 0;
   node = rbtree_first(seqs);
@@ -715,7 +713,7 @@ static void calculate_trimmed_filtered_sequences(
   DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences Without Primary Match\n", nomatch_count);
   (*sequence_db)->excluded_nomatch = nomatch_count;
 
-  //remove sequences that have ambigs in margins
+  // remove sequences that have ambigs in margins
   DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences With Ambiguous Characters in Margins\n");
   nomatch_count = 0;
   node = rbtree_first(seqs);
@@ -801,6 +799,32 @@ static void calculate_trimmed_filtered_sequences(
     (*sequence_db)->excluded_similar = duplicate_count;
   } // eliminate similar sequences
 
+  // Erase any extra primary matches.
+  DEBUG_MSG(NORMAL_VERBOSE, "Erasing Extra Primary Matches\n");
+  int erased_count = 0;
+  node = rbtree_first(seqs);
+  while (node != NULL) {
+    next = rbtree_next(node);
+    sequence = (SEQUENCE_T*)rbtree_value(node);
+    int n_primary_matches = get_array_length(sequence->primary_matches);
+    if (n_primary_matches > 1) {
+      DEBUG_FMT(DUMP_VERBOSE, "Erasing %d extra matches in sequence \"%s\".\n", n_primary_matches, sequence->name);
+      for (i=1; i<n_primary_matches; i++) {
+        int position = get_array_item(i, sequence->primary_matches);
+        position = (position < 0) ? -(position+1) : position-1;		// positions are 1-relative
+        //FIXME: use different "don't care" character for other alphabets
+//FIXME
+fprintf(stdout, "Erasing: %*.*s\n", width, width, &(sequence->data[position]));
+        for (j=0; j<width; j++, position++) sequence->data[position] = 'N';
+      }
+      erased_count += n_primary_matches - 1;
+    }
+    node = next;
+  }
+  DEBUG_FMT(NORMAL_VERBOSE, "Erased %d Extra Primary Matches\n", erased_count);
+  (*sequence_db)->erased_primary_matches = erased_count;
+
+
   DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
   //allocate space for the trimmed sequences (in sequential memory)
   *trimmed_sequence_data = mm_malloc(sizeof(char) * rbtree_size(seqs) * (trim_len + 1));
@@ -827,10 +851,11 @@ static void calculate_trimmed_filtered_sequences(
     sequence->name = mm_malloc(sizeof(char) * (name_len + 1));
     memcpy(sequence->name, name, sizeof(char) * name_len);
     sequence->name[name_len] = '\0';
-
   }
+
   //now we have the name attribute allocated we must change the free function
   rbtree_alter_value_free(seqs, destroy_sequence);
+
   //deallocate the SEQ_T sequences
   DEBUG_MSG(NORMAL_VERBOSE, "Freeing Unneeded Sequences\n");
   for (i = 0; i < count; ++i) {

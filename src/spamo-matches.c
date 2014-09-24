@@ -362,8 +362,8 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
 /**************************************************************************
 * Create alignments of the contributing sequences in each
 * contributing quadrant in the orientation.
-i: 	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
-quad: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
+quad: 	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
+orient:	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
  *************************************************************************/
 void create_alignment_motifs(
   int bin,
@@ -454,8 +454,8 @@ void create_alignment_motifs(
 * Create an alignment of the "inferred" secondary motif by aligning
 * the contributing regions from the sequences with the given spacing.
 * Returns the inferred motif.
-i: 	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
-quad: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
+quad: 	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
+orient:	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
  *************************************************************************/
 MOTIF_T *create_inferred_secondary_motif(
   int bin,
@@ -554,8 +554,8 @@ MOTIF_T *create_inferred_secondary_motif(
  *   | ------------|
  *   | III  |   II |
  *   |-------------|
- * i:	  	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
- * quadrant: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
+ * quad:	  	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
+ * orientation: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
  * combined quadrant names:
  *	                                        4 up-secondary-pal
  *							5 up-primary-pal
@@ -564,23 +564,39 @@ MOTIF_T *create_inferred_secondary_motif(
  *										8 primary-secondary-pal
  * Store the all the p-values.
  **************************************************************************/
-static void compute_spacing_pvalue(int tests, double threshold, 
-   int bin, int test_max, double prob, MOTIF_T *pmotif, SECONDARY_MOTIF_T *smotif) {
+static void compute_spacing_pvalue(
+    int tests, 		// number of distances times number of combinations of quadrants
+    double threshold, 	// unadjusted p-value significance threshold
+    int bin, 		// the gap (or range of gaps) between primary and secondary
+    int test_max, 	// number of gaps (or range of gaps) being tested
+    double prob, 	// prior probability of the gap (or range of gaps) in a single quadrant
+    MOTIF_T *pmotif, 	// primary motif
+    SECONDARY_MOTIF_T *smotif	// secondary motif
+  ) {
   double pvalue;
   int counts[NORIENTS];
   double probs[NORIENTS];
   int quad, orient, i, total_spacings;
   double log_tests = log(tests);
  
+  // Update the maximum counts in one bin
+    for(quad=0; quad<NQUADS; quad++) {
+      if (smotif->spacings[quad].count[bin] > smotif->max_in_one_bin) {
+        smotif->max_in_one_bin = smotif->spacings[quad].count[bin];
+      }
+  }
+
+  // Skip this bin (range of gaps) if beyond the requested range
   if (bin < test_max) {
 
     // Initialize the counts to 0.
     for(i=0; i<NORIENTS;i++) counts[i] = 0;
 
+    // Number of observed occurrences of the given gap or range of gaps
     total_spacings = smotif->total_spacings;
 
     // Single quadrant counts and priors.
-    for(quad=0; quad<4; quad++) {
+    for(quad=0; quad<NQUADS; quad++) {
       counts[quad] = smotif->spacings[quad].count[bin];
       probs[quad] = prob;
     }
@@ -600,25 +616,20 @@ static void compute_spacing_pvalue(int tests, double threshold,
 
     probs[4] = probs[5] = probs[6] = probs[7] = 2 * prob;
 
-    // "All" quandrant counts and priors
+    // "All" quadrant counts and priors
     smotif->spacings[8].count[bin] = counts[8] = counts[4] + counts[7];
     smotif->spacings[8].sequences[bin] = linklst_plus(smotif->spacings[4].sequences[bin], smotif->spacings[7].sequences[bin]);
     probs[8] = 4 * prob;
 
-    //keep track of the maximum count for the old-style 4-quadrant histogram.
-    for (quad=0; quad<4; quad++) { 
-      if (counts[quad] > smotif->max_in_one_bin) {
-	smotif->max_in_one_bin = counts[quad];
-      }
-    }
-
-    // Compute the (unadusted) p-value for each orientation.
+    // Compute the unadjusted and adusted p-value for each orientation.
     for (orient=0; orient<NORIENTS; orient++) {
+      // unadjusted p-value for a given gap and orientation
       pvalue = one_minus_binomial_cdf(probs[orient], counts[orient], total_spacings);
-      // adjust p-value for multiple tests
+      // adjust p-value for the number of distances (gaps) being tested 
+      // times the number of combinations of quadrants 
       double adj_pvalue = exp(LOGEV(log_tests, log(pvalue)));
       smotif->spacings[orient].pvalue[bin] = adj_pvalue;
-      // record minimum pvalue over all possible spacings/orientations of secondary motif
+      // Save the best adjusted p-value over all possible spacings/orientations of secondary motif
       if (adj_pvalue < smotif->min_pvalue) smotif->min_pvalue = adj_pvalue;
       // Save the spacing if significant.
       if (adj_pvalue <= threshold) {
@@ -688,7 +699,7 @@ void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int
   general_prob = (double)bin_size / total_opt_count;
   //prior probability of the final bin that has less than bin_size possible spacings that could go into it
   leftover_prob = (double)quad_leftover / total_opt_count;
-  //calculate the number of independent tests for NQUAD combinations of 4 quadrants
+  //calculate the number of independent tests for NORIENTS combinations of 4 quadrants
   int tests = NORIENTS * (min(quad_bin_count,test_max) + (quad_leftover == 0 ? 0 : 1));
   //calculate the significance of each bin
   for (j = 0; j < quad_bin_count; ++j) {

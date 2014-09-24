@@ -548,7 +548,7 @@ static int local_max(
         pY_compare
 
         Compare the pY of two start sequences.  Return <0 0 >0
-        if the first pY is <, =, > the first pY.
+        if the first pY is <, =, > the second pY.
 */
 /**********************************************************************/
 int pY_compare(

@@ -409,7 +409,7 @@
           </td>
           <!-- Display Other Details -->
           <td class="details" style="vertical-align:top">
-            <h4>Number of occurrences of the secondary motif near the primary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
+            <h4>Number of occurrences of the secondary motif in the margins around the primary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
             <xsl:value-of select="histogram/@total"/><br/>
             <h4>Motif Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_motifdb')"/></h4>
             <xsl:value-of select="id(motif/@db)/@name"/><br/>
@@ -539,7 +539,7 @@
 		<xsl:call-template name="secondary-motif-spacings"/>
 	      </td>
 	      <td class="details" style="vertical-align:top">
-                <h4>Number of occurrences of the secondary motif near the primary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
+                <h4>Number of occurrences of the secondary motif in the margins around primary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
 		<xsl:value-of select="histogram/@total"/>
 		<xsl:choose>
 		  <xsl:when test="/spamo/model/bin_size = 1">
@@ -1235,13 +1235,31 @@ consensus.
       <dd>is the probability of the observed number (or more) sequences
           having the observed spacing between the primary and secondary motif,
           adjusted for multiple tests.  The number of multiple tests is the 
-	  number of spacing bins (the number of bars in the histogram)
+	  number of spacing bins (the number of bars in one quadrant of the histogram)
+          times the number of combinations of quadrants (nine)	  
 	  tested for significance.</dd> 
       <dt><b>Gap</b></dt> 
       <dd>is the space between the primary and secondary motifs where a value 
         of zero means there is no space between them.</dd> 
       <dt><b>#</b></dt> 
       <dd>is the number of sequences where that spacing was observed.</dd>
+      <dt><b>Q</b></dt> 
+      <dd>is shorthand for the combination of quadrants whose counts
+	are being combined.  We combine the quadrants in ways that make sense 
+	when either the primary or secondary motif (or both) is
+	palindromic: 
+        <ul>
+	  <li>0=upstream/same strand</li>
+	  <li>1=upstream/opposite strand</li>
+	  <li>2=downstream/same strand</li>
+	  <li>3=downstream/opposite strand</li>
+	  <li>4=(0,1)-->upstream/secondary palindromic</li>
+	  <li>5=(0,3)-->upstream/primary palindromic</li>
+	  <li>6=(1,2)-->downstream/primary palindromic</li>
+	  <li>7=(2,3)-->downstream/secondary palindromic</li>
+	  <li>8=(0,1,2,3)-->downstream/both palindromic</li>
+        </ul>
+      </dd>
       </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -1360,7 +1378,8 @@ the given bit threshold are considered when constructing the graph.</p>
         </ul>
         <a name="doc_spacing_analysis"/>
         <h4>Spacing Analysis</h4>
-        <p>All secondary motifs which were found to have a significant spacing relative to the primary motif are listed in order of increasing p-value.</p>
+        <p>All secondary motifs which were found to have a significant spacing relative to the primary motif are listed in order of increasing 
+          <i>p</i>-value.</p>
         <a name="doc_primary"/>
         <h5>Primary Motif</h5>
         <div class="doc">
@@ -1768,7 +1787,7 @@ the given bit threshold are considered when constructing the graph.</p>
   <xsl:template name="seq_id_table">
     <xsl:for-each select="spacing[position()=1]">
       <xsl:sort select="pvalue" data-type="number" order="ascending"/>
-      <p><b>gap= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> count= <xsl:value-of select="count(seq_idx)"/>  p-value= <xsl:value-of select="@pvalue"/></b></p>
+      <p><b>gap= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> count= <xsl:value-of select="count(seq_idx)"/>  <i> p</i>-value= <xsl:value-of select="@pvalue"/></b></p>
       <div class="seq_scroll">
 	<textarea rows="15" style="width:100%;" readonly="readonly">
 	  <xsl:for-each select="seq_idx">
