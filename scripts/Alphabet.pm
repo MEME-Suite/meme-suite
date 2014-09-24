@@ -1,0 +1,570 @@
+package Alphabet;
+
+use strict;
+use warnings;
+use feature 'unicode_strings';
+
+use Fcntl qw(O_RDONLY);
+
+require Exporter;
+our @ISA = qw(Exporter);
+our @EXPORT_OK = qw(dna protein);
+
+my $SYM_RE = qr/[A-Za-z0-9\.\*\-]/;
+my $COLOUR_RE = qr/[0-9A-Fa-f]{6}/;
+my $NAME_RE = qr/"((?:[^\\"]+|\\["\/bfnrt]|\\u[0-9A-Fa-f]{4})*)"/;
+my $CORE_RE = qr/($SYM_RE)(?:\s+$NAME_RE)?(?:\s+($COLOUR_RE))?/;
+my $COMMENT_RE = qr/^(\s*(?:[^#](?:[^"#]*|"(?:\\.|[^"\\]*)*")*)?)#.*$/;
+my $HEADER_RE = qr/^\s*ALPHABET\s+v1(?:\s+$NAME_RE)?\s*$/;
+my $CORE_SINGLE_RE = qr/^\s*$CORE_RE\s*$/;
+my $CORE_PAIR_RE = qr/^\s*$CORE_RE\s*~\s*$CORE_RE$/;
+my $AMBIG_RE = qr/^\s*$CORE_RE\s*=\s*($SYM_RE*)\s*$/;
+
+sub new {
+  my $classname = shift;
+  my $self = {};
+  bless($self, $classname);
+  $self->_init(@_);
+  return $self;
+}
+
+sub _init {
+  my $self = shift;
+  my ($file) = @_;
+  $self->{errors} = [];
+  $self->{file_name} = undef;
+  $self->{line_no} = 0;
+  $self->{seen_header} = 0; #FALSE
+  $self->{seen_symbol} = 0; #FALSE
+  $self->{seen_ambig} = 0; #FALSE
+  $self->{seen_lc} = 0; #FALSE
+  $self->{seen_uc} = 0; #FALSE
+  $self->{name} = undef;
+  $self->{sym_lookup} = {};
+  $self->{core_syms} = [];
+  $self->{ambig_syms} = [];
+  $self->{parsed} = 0; #FALSE
+  if (defined($file)) {
+    $self->parse_file($file);
+    if (@{$self->{errors}}) {
+      foreach my $error ( @{$self->{errors}} ) {
+        warn($error);
+      }
+      die("Invalid alphabet file \"$file\"\n");
+    }
+  }
+}
+
+sub _error {
+  my $self = shift;
+  my ($reason) = @_;
+  my $line_info = '';
+  my $file_info = '';
+  $line_info = 'on line ' . $self->{line_no} . ' ' if ($self->{line_no});
+  $file_info = '"' . $self->{file_name} . '"' if ($self->{file_name});
+  push(@{$self->{errors}}, "Invalid alphabet file $file_info- $line_info$reason\n");
+}
+
+sub parse_header {
+  my $self = shift;
+  my ($name) = @_;
+  die("Already finished parsing") if $self->{parsed};
+  $self->_error('repeated header') if ($self->{seen_header});
+  $self->_error('header after symbol') if ($self->{seen_symbol});
+  $self->{name} = $name;
+  $self->{seen_header} = 1; #TRUE
+}
+
+sub parse_symbol {
+  my $self = shift;
+  my ($sym, $name, $colour, $complement, $comprise) = @_;
+  die("Already finished parsing") if $self->{parsed};
+  $self->_error('expected header but found symbol') unless ($self->{seen_header} || $self->{seen_symbol});
+  if (defined($self->{sym_lookup}->{$sym})) {
+    $self->_error("symbol $sym is already used");
+    return; # can't really proceed with a duplicate
+  }
+  $self->{seen_lc} = 1 if ($sym ge 'a' && $sym le 'z');
+  $self->{seen_uc} = 1 if ($sym ge 'A' && $sym le 'Z');
+  my $symbol = {sym => $sym, aliases => [], name => $name, colour => $colour};
+  if (defined($comprise)) { # ambiguous symbol
+    my @equals = split //, $comprise;
+    @equals = sort _symbol_cmp @equals;
+    for (my $i = 0; $i < scalar(@equals); $i++) {
+      my $csym = $self->{sym_lookup}->{$equals[$i]};
+      if (!defined($csym)) {
+        $self->_error('referenced symbol ' . $equals[$i] . ' is unknown');
+      } elsif (defined($csym->{comprise})) {
+        $self->_error('referenced symbol ' . $equals[$i] . ' is ambiguous');
+      }
+    }
+    $symbol->{comprise} = join('', @equals);
+    push(@{$self->{ambig_syms}}, $symbol);
+    $self->{seen_ambig} = 1;
+  } else { # core symbol
+    $self->_error('unexpected core symbol (as ambiguous symbols seen)') if ($self->{seen_ambig});
+    $symbol->{complement} = $complement;
+    push(@{$self->{core_syms}}, $symbol);
+  }
+  $self->{sym_lookup}->{$sym} = $symbol;
+  $self->{seen_symbol} = 1;
+}
+
+sub parse_line {
+  my $self = shift;
+  die("Already finished parsing") if $self->{parsed};
+  my ($line) = @_;
+  $self->{line_no} += 1;
+  $line =~ s/$COMMENT_RE/$1/;
+  return unless ($line =~ m/\S/); # skip empty lines
+  if ($line =~ m/$HEADER_RE/) {
+    $self->parse_header($1);
+  } elsif ($line =~ m/$CORE_PAIR_RE/) {
+    $self->parse_symbol($1, &_decode_JSON_string($2), &_decode_colour($3), $4);
+    $self->parse_symbol($4, &_decode_JSON_string($5), &_decode_colour($6), $1);
+  } elsif ($line =~ m/$CORE_SINGLE_RE/) {
+    $self->parse_symbol($1, &_decode_JSON_string($2), &_decode_colour($3));
+  } elsif ($line =~ m/$AMBIG_RE/) {
+    $self->parse_symbol($1, &_decode_JSON_string($2), &_decode_colour($3), undef, $4);
+  } else {
+    $self->_error('unrecognised pattern');
+  }
+}
+
+sub _add_lookup {
+  my ($lookup, $target, $character, $both_case) = @_;
+  $lookup->{$character} = $target;
+  if ($both_case) {
+    if ($character ge 'A' && $character le 'Z') {
+      $lookup->{chr(ord($character) + 32)} = $target;
+    } elsif ($character ge 'a' && $character le 'z') {
+      $lookup->{chr(ord($character) - 32)} = $target;
+    }
+  }
+}
+
+sub parse_done {
+  my $self = shift;
+  die("Already finished parsing") if $self->{parsed};
+  # now sort the symbols
+  @{$self->{core_syms}} = sort { &_symbol_cmp($a->{sym}, $b->{sym}) } @{$self->{core_syms}};
+  @{$self->{ambig_syms}} = sort { &_symbol_cmp($a->{comprise}, $b->{comprise}) } @{$self->{ambig_syms}};
+  # create the final list of symbols and determine aliases
+  my %comprise_lookup = ();
+  $self->{ncore} = scalar(@{$self->{core_syms}});
+  $self->{syms} = [];
+  for (my $i = 0; $i < $self->{ncore}; $i++) {
+    my $sym = $self->{core_syms}->[$i];
+    $comprise_lookup{$sym->{sym}} = $sym;
+    $sym->{index} = scalar(@{$self->{syms}});
+    push(@{$self->{syms}}, $sym);
+  }
+  for (my $i = 0; $i < scalar(@{$self->{ambig_syms}}); $i++) {
+    my $sym = $self->{ambig_syms}->[$i];
+    my $real = $comprise_lookup{$sym->{comprise}};
+    if (defined($real)) {
+      push(@{$real->{aliases}}, $sym->{sym});
+    } else {
+      $comprise_lookup{$sym->{comprise}} = $sym;
+      $sym->{index} = scalar(@{$self->{syms}});
+      push(@{$self->{syms}}, $sym);
+    }
+  }
+  # cleanup some entries we don't need
+  delete $self->{sym_lookup};
+  delete $self->{core_syms};
+  delete $self->{ambig_syms};
+  # map comprising characters to objects
+  for (my $i = $self->{ncore}; $i < scalar(@{$self->{syms}}); $i++) {
+    my $sym = $self->{syms}->[$i];
+    my @list = map { $comprise_lookup{$_} } split(//, $sym->{comprise});
+    $sym->{comprise} = \@list;
+  }
+  #determine complements
+  my $fully_complementable = 1;
+  for (my $i = 0; $i < $self->{ncore}; $i++) {
+    my $sym = $self->{syms}->[$i];
+    unless (defined($sym->{complement})) {
+      $fully_complementable = 0;
+      next;
+    }
+    $sym->{complement} = $comprise_lookup{$sym->{complement}};
+  }
+  AMBIG: for (my $i = $self->{ncore}; $i < scalar(@{$self->{syms}}); $i++) {
+    my $sym = $self->{syms}->[$i];
+    my @complements = ();
+    for (my $j = 0; $j < scalar(@{$sym->{comprise}}); $j++) {
+      my $target = $sym->{comprise}->[$j]->{complement};
+      next AMBIG unless defined $target;
+      push(@complements, $target->{sym});
+    }
+    @complements = sort _symbol_cmp @complements;
+    my $complement = $comprise_lookup{join('', @complements)};
+    next AMBIG unless defined $complement;
+    $sym->{complement} = $complement;
+  }
+  # create lookup
+  my $both_case = ($self->{seen_lc} != $self->{seen_uc});
+  $self->{lookup} = {};
+  for (my $i = 0; $i < scalar(@{$self->{syms}}); $i++) {
+    my $sym = $self->{syms}->[$i];
+    &_add_lookup($self->{lookup}, $sym, $sym->{sym}, $both_case);
+    for (my $j = 0; $j < scalar(@{$sym->{aliases}}); $j++) {
+      &_add_lookup($self->{lookup}, $sym, $sym->{aliases}->[$j], $both_case);
+    }
+  }
+  $self->{comprise_lookup} = \%comprise_lookup;
+  $self->{fully_complementable} = $fully_complementable;
+  $self->{parsed} = 1; # TRUE
+}
+
+sub parse_file {
+  my $self = shift;
+  die("Already finished parsing") if $self->{parsed};
+  my ($file) = @_;
+  $self->{file_name} = $file;
+  my ($fh, $line);
+  sysopen($fh, $file, O_RDONLY);
+  while($line = <$fh>) {
+    chomp($line);
+    $self->parse_line($line);
+  }
+  close($fh);
+  $self->parse_done();
+}
+
+sub _sym_to_text {
+  my ($sym) = @_;
+  my $name_info = '';
+  if (defined($sym->{name})) {
+    $name_info = ' "' . &_encode_JSON_string($sym->{name}) . '"';
+  }
+  my $colour_info = '';
+  if (defined($sym->{colour})) {
+    $colour_info = sprintf(" %.06X", $sym->{colour});
+  }
+  return $sym->{sym} . $name_info . $colour_info;
+}
+
+sub to_text {
+  my $self = shift;
+  my $out = '';
+  my $gap = undef;
+  # output all paired core symbols
+  for (my $i = 0; $i < $self->{ncore}; $i++) {
+    my $sym = $self->{syms}->[$i];
+    my $csym = $sym->{complement};
+    if (defined($csym) && $sym->{index} < $csym->{index}) {
+      $out .= &_sym_to_text($sym) . ' ~ ' . &_sym_to_text($csym) . "\n";
+    }
+  }
+  # output all unpared core symbols
+  for (my $i = 0; $i < $self->{ncore}; $i++) {
+    my $sym = $self->{syms}->[$i];
+    if (!defined($sym->{complement})) {
+      $out .=  &_sym_to_text($sym) . "\n";
+    }
+  }
+  # output ambiguous symbols
+  for (my $i = $self->{ncore}; $i < scalar(@{$self->{syms}}); $i++) {
+    my $sym = $self->{syms}->[$i];
+    if (scalar(@{$sym->{comprise}}) == 0) {
+      $gap = $sym;
+      next;
+    }
+    my $comprise = '';
+    for (my $j = 0; $j < scalar(@{$sym->{comprise}}); $j++) {
+      $comprise .= $sym->{comprise}->[$j]->{sym};
+    }
+    $out .= &_sym_to_text($sym) . ' = ' . $comprise . "\n";
+    for (my $j = 0; $j < scalar(@{$sym->{aliases}}); $j++) {
+      $out .= $sym->{aliases}->[$j] . ' = ' . $comprise . "\n";
+    }
+  }
+  # output core symbol aliases
+  for (my $i = 0; $i < $self->{ncore}; $i++) {
+    my $sym = $self->{syms}->[$i];
+    for (my $j = 0; $j < scalar(@{$sym->{aliases}}); $j++) {
+      $out .= $sym->{aliases}->[$j] . ' = ' . $sym->{sym} . "\n";
+    }
+  }
+  # output gap symbol and aliases
+  if ($gap) {
+    $out .= &_sym_to_text($gap) . " =\n"; 
+    for (my $j = 0; $j < scalar(@{$gap->{aliases}}); $j++) {
+      $out .= $gap->{aliases}->[$j] . " =\n";
+    }
+  }
+  return $out;
+}
+
+sub has_errors {
+  my $self = shift;
+  return scalar(@{$self->{errors}});
+}
+
+sub get_errors {
+  my $self = shift;
+  return @{$self->{errors}};
+}
+
+sub name {
+  my $self = shift;
+  my ($should_encode) = @_;
+  if ($should_encode) {
+    return '"' . &_encode_JSON_string($self->{name}) . '"';
+  } else {
+    return $self->{name};
+  }
+}
+
+sub has_complement {
+  my $self = shift;
+  die("Not finished parsing") unless $self->{parsed};
+  return $self->{fully_complementable};
+}
+
+sub size_core {
+  my $self = shift;
+  return $self->{ncore};
+}
+
+sub size_full {
+  my $self = shift;
+  return scalar(@{$self->{syms}});
+}
+
+sub is_core {
+  my $self = shift;
+  my ($letter) = @_;
+  my $sym = $self->{lookup}->{$letter};
+  return defined($sym) && $sym->{index} < $self->{ncore};
+}
+
+sub is_known {
+  my $self = shift;
+  my ($letter) = @_;
+  my $sym = $self->{lookup}->{$letter};
+  return defined($sym);
+}
+
+sub char {
+  my $self = shift;
+  my ($index) = @_;
+  return undef if ($index < 0 || $index > scalar(@{$self->{syms}}));
+  return $self->{syms}->[$index]->{sym};
+}
+
+sub index {
+  my $self = shift;
+  my ($letter) = @_;
+  my $sym = $self->{lookup}->{$letter};
+  return undef unless defined $sym;
+  return $sym->{index};
+}
+
+sub encode {
+  my $self = shift;
+  my ($letter) = @_;
+  my $sym = $self->{lookup}->{$letter};
+  return undef unless defined $sym;
+  return $sym->{sym};
+}
+
+sub comprise {
+  my $self = shift;
+  my ($letter) = @_;
+  my $sym = $self->{lookup}->{$letter};
+  my %set = ();
+  if (defined($sym->{comprise})) {
+    for (my $i = 0; $i < scalar(@{$sym->{comprise}}); $i++) {
+      $set{$sym->{comprise}->[$i]->{sym}} = 1;
+    }
+  } else {
+    $set{$sym->{sym}} = 1;
+  }
+  return \%set;
+}
+
+sub regex {
+  my $self = shift;
+  my ($set) = @_;
+  my $key = join('', sort _symbol_cmp (keys %{$set}));
+  my $sym = $self->{comprise_lookup}->{$key};
+  if (defined($sym)) {
+    return $sym->{sym};
+  } else {
+    return '['.$key.']';
+  }
+}
+
+sub negate_set {
+  my $self = shift;
+  my ($set) = @_;
+  my %negated_set = ();
+  for (my $i = 0; $i < $self->{ncore}; $i++) {
+    my $a = $self->{syms}->[$i]->{sym};
+    if (!($set->{$a})) {
+      $negated_set{$a} = 1;
+    }
+  }
+  return \%negated_set;
+}
+
+sub _decode_JSON_string {
+  my ($text) = @_;
+  return undef unless defined $text;
+  $text =~ s/\\(["\\\/])/$1/g;
+  $text =~ s/\\b/\x{8}/g;
+  $text =~ s/\\f/\x{C}/g;
+  $text =~ s/\\n/\x{A}/g;
+  $text =~ s/\\r/\x{D}/g;
+  $text =~ s/\\t/\x{9}/g;
+  $text =~ s/\\u([0-9A-Fa-f]{4})/chr(hex($1))/ge;
+  return $text;
+}
+
+sub _encode_JSON_string {
+  my ($text) = @_;
+  $text =~ s/(["\\\/])/\\$1/g;
+  $text =~ s/\x{8}/\\b/g;
+  $text =~ s/\x{C}/\\f/g;
+  $text =~ s/\x{A}/\\n/g;
+  $text =~ s/\x{D}/\\r/g;
+  $text =~ s/\x{9}/\\t/g;
+  $text =~ s/([\x{0}-\x{1F}\x{7F}-\x{9F}\x{2028}\x{2029}])/sprintf("\\u%.04X",ord($1))/ge;
+  return $text;
+}
+
+sub _decode_colour {
+  my ($text) = @_;
+  return undef unless defined $text;
+  return hex($text);
+}
+
+# _symbol_cmp
+# Sorts so letters are before numbers which are before symbols.
+# Otherwise sorts using normal string comparison.
+sub _symbol_cmp($$) {
+  my ($a, $b) = @_;
+  if (length($a) == length($b)) {
+    for (my $i = 0; $i < length($a); $i++) {
+      my ($sym_a, $sym_b);
+      $sym_a = ord(substr($a, $i, 1));
+      $sym_b = ord(substr($b, $i, 1));
+      # check to see if either is a letter
+      my ($is_letter_a, $is_letter_b);
+      $is_letter_a = (($sym_a >= ord('A') && $sym_a <= ord('Z')) || ($sym_a >= ord('a') && $sym_a <= ord('z')));
+      $is_letter_b = (($sym_b >= ord('A') && $sym_b <= ord('Z')) || ($sym_b >= ord('a') && $sym_b <= ord('z')));
+      if ($is_letter_a) {
+        if ($is_letter_b) {
+          if ($sym_a < $sym_b) {
+            return -1;
+          } elsif ($sym_b < $sym_a) {
+            return 1;
+          }
+          next;
+        } else {
+          return -1;
+        }
+      } elsif ($is_letter_b) {
+        return 1;
+      }
+      # check to see if either is a number
+      my ($is_num_a, $is_num_b);
+      $is_num_a = ($sym_a ge '0' && $sym_a le '9');
+      $is_num_b = ($sym_b ge '0' && $sym_b le '9');
+      if ($is_num_a) {
+        if ($is_num_b) {
+          if ($sym_a < $sym_b) {
+            return -1;
+          } elsif ($sym_b < $sym_a) {
+            return 1;
+          }
+          next;
+        } else {
+          return -1;
+        }
+      } elsif ($is_num_b) {
+        return 1;
+      }
+      # both must be symbols
+      if ($sym_a < $sym_b) {
+        return -1;
+      } elsif ($sym_b < $sym_a) {
+        return 1;
+      }
+    }
+    return 0;
+  } elsif (length($a) > length($b)) {
+    return -1;
+  } else {
+    return 1;
+  }
+}
+
+sub dna {
+  my $alph = new Alphabet();
+  $alph->parse_header('DNA');
+  # core symbols
+  $alph->parse_symbol('A', 'Adenine', 0xCC0000, 'T');
+  $alph->parse_symbol('C', 'Cytosine', 0x0000CC, 'G');
+  $alph->parse_symbol('G', 'Guanine', 0xFFB300, 'C');
+  $alph->parse_symbol('T', 'Thymine', 0x008000, 'A');
+  # ambiguous symbols
+  $alph->parse_symbol('U', undef, undef, undef, 'T');
+  $alph->parse_symbol('W', 'Weak', undef, undef, 'AT');
+  $alph->parse_symbol('S', 'Strong', undef, undef, 'CG');
+  $alph->parse_symbol('M', 'Amino', undef, undef, 'AC');
+  $alph->parse_symbol('K', 'Keto', undef, undef, 'GT');
+  $alph->parse_symbol('R', 'Purine', undef, undef, 'AG');
+  $alph->parse_symbol('Y', 'Pyrimidine', undef, undef, 'CT');
+  $alph->parse_symbol('B', 'Not A', undef, undef, 'CGT');
+  $alph->parse_symbol('D', 'Not C', undef, undef, 'AGT');
+  $alph->parse_symbol('H', 'Not G', undef, undef, 'ACT');
+  $alph->parse_symbol('V', 'Not T', undef, undef, 'ACG');
+  $alph->parse_symbol('N', 'Any base', undef, undef, 'ACGT');
+  $alph->parse_symbol('X', undef, undef, undef, 'ACGT');
+  $alph->parse_symbol('.', undef, undef, undef, '');
+  # process
+  $alph->parse_done();
+  # return
+  return $alph;
+}
+
+sub protein {
+  my $alph = new Alphabet();
+  $alph->parse_header('Protein');
+  # core symbols
+  $alph->parse_symbol('A', 'Alanine', 0x0000CC);
+  $alph->parse_symbol('R', 'Arginine', 0xCC0000);
+  $alph->parse_symbol('N', 'Asparagine', 0x008000);
+  $alph->parse_symbol('D', 'Aspartic acid', 0xFF00FF);
+  $alph->parse_symbol('C', 'Cysteine', 0x0000CC);
+  $alph->parse_symbol('E', 'Glutamic acid', 0xFF00FF);
+  $alph->parse_symbol('Q', 'Glutamine', 0x008000);
+  $alph->parse_symbol('G', 'Glycine', 0xFFB300);
+  $alph->parse_symbol('H', 'Histidine', 0xFFCCCC);
+  $alph->parse_symbol('I', 'Isoleucine', 0x0000CC);
+  $alph->parse_symbol('L', 'Leucine', 0x0000CC);
+  $alph->parse_symbol('K', 'Lysine', 0xCC0000);
+  $alph->parse_symbol('M', 'Methionine', 0x0000CC);
+  $alph->parse_symbol('F', 'Phenylalanine', 0x0000CC);
+  $alph->parse_symbol('P', 'Proline', 0xFFFF00);
+  $alph->parse_symbol('S', 'Serine', 0x008000);
+  $alph->parse_symbol('T', 'Threonine', 0x008000);
+  $alph->parse_symbol('W', 'Tryptophan', 0x0000CC);
+  $alph->parse_symbol('Y', 'Tyrosine', 0x33E6CC);
+  $alph->parse_symbol('V', 'Valine', 0x0000CC);
+  # ambiguous symbols
+  $alph->parse_symbol('B', 'Asparagine or Aspartic acid', undef, undef, 'ND');
+  $alph->parse_symbol('Z', 'Glutamine or Glutamic acid', undef, undef, 'QE');
+  $alph->parse_symbol('J', 'Leucine or Isoleucine', undef, undef, 'LI');
+  $alph->parse_symbol('X', 'Any amino acid', undef, undef, 'ARNDCEQGHILKMFPSTWYV');
+  $alph->parse_symbol('*', undef, undef, undef, '');
+  $alph->parse_symbol('.', undef, undef, undef, '');
+  # process
+  $alph->parse_done();
+  # return
+  return $alph;
+}

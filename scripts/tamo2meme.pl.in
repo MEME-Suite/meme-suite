@@ -14,6 +14,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
+use Alphabet qw(dna);
 use MotifUtils qw(intern_to_meme read_background_file);
 
 use Fcntl qw(O_RDONLY);
@@ -59,7 +60,7 @@ pod2usage("Only one tamo file may be specified for the conversion.") if @ARGV;
 pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 
 # read the background file
-my %bg = &read_background_file(1, $bg_file);
+my %bg = &read_background_file(&dna(), $bg_file);
 
 # Open the tamo file for reading.
 my $tamo_fp;
@@ -117,7 +118,6 @@ unless ($bg_file) {
   $bg{C} = 0.5 - $bg{A};
   $bg{G} = $bg{C};
   $bg{T} = $bg{A};
-  $bg{dna} = 1;
   $bg{source} = "multiple tamo log-odds matricies";
 }
 # set the background
@@ -257,7 +257,7 @@ sub read_tamo_matrix {
       C => $bgGC,
       G => $bgGC,
       T => $bgAT,
-      dna => 1,
+      alph => &dna(),
       source => "tamo log-odds matrix"
     },
     strands => 2,

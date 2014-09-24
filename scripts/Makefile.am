@@ -39,6 +39,7 @@ BUILT_PERL_MOD = \
   MemeWebUtils.pm
 
 NORMAL_PERL_MOD = \
+  Alphabet.pm \
   CatList.pm \
   DremeSAX.pm \
   ExecUtils.pm \
@@ -82,6 +83,7 @@ BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
   dreme \
+  elm2meme \
   fasta-center \
   fasta-dinucleotide-shuffle \
   fasta-fetch \
