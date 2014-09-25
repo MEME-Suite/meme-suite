@@ -50,7 +50,8 @@ struct SEQUENCE {
   int length;
   char *data;
   char *name;
-  ARRAY_T *primary_matches;	// Position [0] contains location of primary match.
+  ARRAY_T *primary_matches; // Position [0] contains location of primary match.
+  ARRAY_T *trimmed_primary_matches;  // Re-scan of trimmed sequences for erasing extra primary sites.
 };
 
 struct MOTIF_DB {

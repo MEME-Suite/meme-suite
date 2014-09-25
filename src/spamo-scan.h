@@ -15,7 +15,8 @@ void scan_spamo_primary(
   double score_threshold, 
   ARRAY_T *background, 
   MOTIF_T *motif, 
-  RBTREE_T *sequences
+  RBTREE_T *sequences,
+  BOOLEAN_T trimmed
 );
 
 /**************************************************************************

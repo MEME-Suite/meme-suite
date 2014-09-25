@@ -608,10 +608,8 @@ MATRIX_T* get_freq_matrix_from_alignment(ALPH_T alph, ALIGNMENT_T* alignment) {
   int i, s;
   
   // Allocate the matrix and initialize to zero.
-  // Extra position in columns is for total counts to
-  // handle ambiguous letters and will be removed below.
   int asize = alph_size(alph, ALPH_SIZE);
-  MATRIX_T *freqs = allocate_matrix(alignment->length, asize+1);
+  MATRIX_T *freqs = allocate_matrix(alignment->length, asize);
   init_matrix(0, freqs);
 
   // Fill the matrix.
@@ -627,9 +625,7 @@ MATRIX_T* get_freq_matrix_from_alignment(ALPH_T alph, ALIGNMENT_T* alignment) {
   }
 
   // Convert counts to frequencies;
-  double scale = 1.0/alignment->num_sequences;
-  scalar_mult_matrix(scale, freqs);
-  resize_matrix(alignment->length, asize, 0, freqs);
+  normalize_rows(0.0, freqs);
 
   return freqs;
 }

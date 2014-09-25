@@ -153,6 +153,8 @@ void destroy_sequence(void *sequence) {
 
   seq = (SEQUENCE_T*)sequence;
   free(seq->name);
+  free(seq->primary_matches);
+  if (seq->trimmed_primary_matches) free(seq->trimmed_primary_matches);
   free(seq);
 }
 

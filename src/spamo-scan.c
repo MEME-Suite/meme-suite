@@ -167,24 +167,22 @@ void scan_spamo_primary(
   double score_threshold, 
   ARRAY_T *background, 
   MOTIF_T *motif, 
-  RBTREE_T *sequences
+  RBTREE_T *sequences,
+  BOOLEAN_T trimmed
 ) {
   MOTIF_T *motif_rc;
   PSSM_T *pssm, *pssm_rc;
   RBNODE_T *node;
   SEQUENCE_T *sequence;
-  int regions[3], full_regions[3];
+  int regions[3];
   int *hits, hits_size;
   if ((node = rbtree_first(sequences)) == NULL) return;
   sequence = (SEQUENCE_T*)rbtree_value(node);
-  //hits_size = (sequence->length - 2 * margin) * 2;
-  hits_size = sequence->length;
+  hits_size = (sequence->length - 2 * margin) * 2;
   hits = mm_malloc(sizeof(int) * hits_size);
 
   regions[0] = margin; // first valid index to scan
   regions[2] = -1; //terminate list with negative 1
-  full_regions[0] = 0;
-  full_regions[2] = -1;
   //prepare a reverse complement of the motif
   motif_rc = dup_rc_motif(motif);
   //convert the motif and the reverse complement into PSSMs
@@ -197,41 +195,16 @@ void scan_spamo_primary(
   //scan each sequence
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
-    //if (((sequence->length - 2 * margin) * 2) > hits_size) {
-    if (sequence->length > hits_size) {
-      //hits_size = (sequence->length - 2 * margin) * 2;
-      hits_size = sequence->length;
+    if (((sequence->length - 2 * margin) * 2) > hits_size) {
+      hits_size = (sequence->length - 2 * margin) * 2;
       hits = mm_realloc(hits, sizeof(int) * hits_size);
     }
     // Scan only the margins to find the best hit there.
     regions[1] = sequence->length - margin - 1; // last valid index to include in scan
-    //sequence->primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, TRUE);
-    ARRAY_T *in_margin_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, TRUE);
-    // Check that there was a match
-    if (in_margin_matches) {
-      // Scan the entire sequence to find all the hits anywhere in the sequence for erasing. 
-      full_regions[1] = sequence->length - 1;	// scan full sequences
-      ARRAY_T *full_matches = best_in_region(pssm, pssm_rc, sequence->data, full_regions, score_threshold, hits, hits_size, FALSE);
-      // Put the best hit at the head of the list of hits.
-      ATYPE best_match = get_array_item(0, in_margin_matches);	// Get best match.
-      // Find the index of the best hit in the full_matches array by binary search (assumes full_matches is sorted).
-//FIXME get binary search working
-      //int best_index = binary_search(&best_match, raw_array(full_matches), get_array_length(full_matches), sizeof(ATYPE), atype_compare);
-      ATYPE *matches = raw_array(full_matches);
-      int array_length = get_array_length(full_matches);
-      int i;
-      for (i=0; i<array_length; i++) { if (matches[i] == best_match) break; }
-      int best_index = i;
-      // Swap the the best match with the one at the head of the full_matches array.
-      ATYPE first_match = get_array_item(0, full_matches);
-      set_array_item(0, best_match, full_matches);
-      set_array_item(best_index, first_match, full_matches);
-      // Free the in_margin_matches.
-      free_array(in_margin_matches);
-      // Return the full set of matches with the best match now at the head.
-      sequence->primary_matches = full_matches;
+    if (trimmed) {
+      sequence->trimmed_primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, FALSE);
     } else {
-      sequence->primary_matches = NULL;
+      sequence->primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, TRUE);
     }
   }
   //clean up the PSSMs

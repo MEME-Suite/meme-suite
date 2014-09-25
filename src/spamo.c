@@ -208,8 +208,14 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     overrides -primaryi\n"
     "    -primaryi <num>  index of motif to select as the primary motif\n"
     "                     counting from 1; default: 1\n"
-    "    -keepprimary     if the same file is specified for the primary and\n"
-    "                     secondary motifs then by default the primary motif\n"
+    "    -keepprimary     by default all occurrences of the primary othe\n"
+    "			  than the chosen one are erased to reduce the\n"
+    "			  number of motifs whose apparent enrichment is due\n"
+    "			  to multiple occurrences of the primary moiff. Ifi\n"
+    "			  the same file is specified for the primary and\n"
+    "                     secondary motifs, then this option will override\n"
+    "		          erasing and primary-primary spacings will be\n"
+    "			  analyzed.\n"
     "                     is excluded but specifying this option keeps it\n"
     "    -inc <pattern>   name pattern to select as secondary motif; may be\n"
     "                     repeated; default: all motifs are used\n"
@@ -681,6 +687,7 @@ static void calculate_trimmed_filtered_sequences(
     sequence->name = get_seq_name(current);
     //sequence->primary_match = 0;
     sequence->primary_matches = NULL;
+    sequence->trimmed_primary_matches = NULL;
     rbtree_set(seqs, node, sequence);
   }
 
@@ -694,7 +701,7 @@ static void calculate_trimmed_filtered_sequences(
 
   // scan the primary motif
   DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
-  scan_spamo_primary(margin, options->score_threshold, background, primary_motif, seqs);
+  scan_spamo_primary(margin, options->score_threshold, background, primary_motif, seqs, FALSE);
 
   // remove sequences that don't have a match
   DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
@@ -799,32 +806,6 @@ static void calculate_trimmed_filtered_sequences(
     (*sequence_db)->excluded_similar = duplicate_count;
   } // eliminate similar sequences
 
-  // Erase any extra primary matches.
-  DEBUG_MSG(NORMAL_VERBOSE, "Erasing Extra Primary Matches\n");
-  int erased_count = 0;
-  node = rbtree_first(seqs);
-  while (node != NULL) {
-    next = rbtree_next(node);
-    sequence = (SEQUENCE_T*)rbtree_value(node);
-    int n_primary_matches = get_array_length(sequence->primary_matches);
-    if (n_primary_matches > 1) {
-      DEBUG_FMT(DUMP_VERBOSE, "Erasing %d extra matches in sequence \"%s\".\n", n_primary_matches, sequence->name);
-      for (i=1; i<n_primary_matches; i++) {
-        int position = get_array_item(i, sequence->primary_matches);
-        position = (position < 0) ? -(position+1) : position-1;		// positions are 1-relative
-        //FIXME: use different "don't care" character for other alphabets
-//FIXME
-fprintf(stdout, "Erasing: %*.*s\n", width, width, &(sequence->data[position]));
-        for (j=0; j<width; j++, position++) sequence->data[position] = 'N';
-      }
-      erased_count += n_primary_matches - 1;
-    }
-    node = next;
-  }
-  DEBUG_FMT(NORMAL_VERBOSE, "Erased %d Extra Primary Matches\n", erased_count);
-  (*sequence_db)->erased_primary_matches = erased_count;
-
-
   DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
   //allocate space for the trimmed sequences (in sequential memory)
   *trimmed_sequence_data = mm_malloc(sizeof(char) * rbtree_size(seqs) * (trim_len + 1));
@@ -839,7 +820,6 @@ fprintf(stdout, "Erasing: %*.*s\n", width, width, &(sequence->data[position]));
     match = get_array_item(0, sequence->primary_matches);
     if (match < 0) match = -match;
     memcpy(seq_dest, sequence->data+(match - margin - 1), sizeof(char) * trim_len);
-
     sequence->data = seq_dest;
     sequence->length = trim_len;
     seq_dest+=trim_len;
@@ -855,6 +835,35 @@ fprintf(stdout, "Erasing: %*.*s\n", width, width, &(sequence->data[position]));
 
   //now we have the name attribute allocated we must change the free function
   rbtree_alter_value_free(seqs, destroy_sequence);
+
+  // Erase any extra primary matches.
+  if (! options->keep_primary) {
+    DEBUG_MSG(NORMAL_VERBOSE, "Erasing Extra Primary Matches\n");
+    // scan the trimmed sequences with the primary motif 
+    scan_spamo_primary(0, options->score_threshold, background, primary_motif, seqs, TRUE);
+    int erased_count = 0;
+    node = rbtree_first(seqs);
+    while (node != NULL) {
+      next = rbtree_next(node);
+      sequence = (SEQUENCE_T*)rbtree_value(node);
+      int n_primary_matches = get_array_length(sequence->trimmed_primary_matches);
+      if (n_primary_matches > 1) {
+	DEBUG_FMT(DUMP_VERBOSE, "Erasing %d extra matches in sequence \"%s\".\n", n_primary_matches, sequence->name);
+	for (i=0; i<n_primary_matches; i++) {
+	  int position = get_array_item(i, sequence->trimmed_primary_matches);
+	  position = (position < 0) ? -(position+1) : position-1; // positions are 1-relative 
+          if (position == margin) continue; // Don't erase main primary match.
+//FIXME: use different "don't care" character for other alphabets
+          // Erase extra primary match
+          for (j=0; j<width; j++, position++) sequence->data[position] = 'N';
+	}
+	erased_count += n_primary_matches - 1;
+      }
+      node = next;
+    }
+    DEBUG_FMT(NORMAL_VERBOSE, "Erased %d Extra Primary Matches\n", erased_count);
+    (*sequence_db)->erased_primary_matches = erased_count;
+  }
 
   //deallocate the SEQ_T sequences
   DEBUG_MSG(NORMAL_VERBOSE, "Freeing Unneeded Sequences\n");
