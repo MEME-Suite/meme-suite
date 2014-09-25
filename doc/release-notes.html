@@ -38,6 +38,12 @@
                  <li>Sensitivity is improved by using all secondary motif sites scoring above the score threshold 
 			in the analysis rather than just the best-scoring site.  The old SpaMo approach
 			can still be used by specifying the new "-usebestsec" switch.
+		 <li>False positives are reduced because, by default, all occurrences
+			of the primary motif are "erased" (other than the central one).
+			This reduces the tendency of motifs similar to the primary
+			motif to appear enriched.  The -keepprimay switch can be used
+			to override this behavior so that spacings between multiple
+			occurrences of the primary motif can be observed.
                  <li>The sequence identifiers for the sequences with the significant spacing
 			are now displayed to allow further downstream analysis (e.g., GO or pathway analysis).
                  <li>The actual secondary sites are combined into an "inferred motif" and displayed
@@ -58,6 +64,12 @@
 			heuristic optimization.  A bug was also eliminated that caused the
 			comparison to involve only the given strands of DNA sequences rather
 			than both strands.
+		 <li>By default, all sequences containing ambiguous characters in the margins
+			around the primary motif are now removed. This is necessary for the 
+			new heuristic similarity search.  It also helps insure that the 
+			uniformity assumption of random motif occurrences since sites with
+			ambiguous characters are not scored.  This check is turned off when
+			the similarity search is disabled using the "-shared" switch.
                </ul>
             </li>
           </ul>
