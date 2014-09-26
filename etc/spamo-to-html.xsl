@@ -203,16 +203,18 @@
 		  <a href="#{$link}">
 		    <xsl:call-template name="motif-name"/>
 		  </a>
-                  <xsl:if test="redundant">
+                  <!-- I'm not sure I like including the redundants here.
+		  <xsl:if test="redundant">
 		    <xsl:text>&emsp;[</xsl:text>
 		    <xsl:for-each select="redundant/secondary_motif">
-                      <xsl:if test="position() &gt; 1">
-		        <xsl:text>,&emsp; </xsl:text>
-                      </xsl:if>
+		      <xsl:if test="position() &gt; 1">
+			<xsl:text>,&emsp; </xsl:text>
+		      </xsl:if>
 		      <xsl:call-template name="motif-name"/>
-                    </xsl:for-each>
+		    </xsl:for-each>
 		    <xsl:text>]</xsl:text>
-                  </xsl:if>
+		  </xsl:if>
+                  -->
                   <xsl:if test="position() &lt; last()">
 		    <xsl:text>,&emsp; </xsl:text>
                   </xsl:if>
@@ -1099,13 +1101,15 @@ consensus.
     </div>
     <div class="pop_content" id="pop_primary_motif_sig_motifs">
       <p>The number of secondary motifs found that had significant spacings in 
-        the tested region.</p>
+        the tested region.  <b>Note:</b>This does not include the number of
+        significant redundant motifs.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_primary_motif_sig_list">
       <p>The list of secondary motifs found that had significant spacings in 
-        the tested region.</p>
+        the tested region.  <b>Note:</b>This list does not include any 
+	significant redundant motifs.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -1417,9 +1421,7 @@ the given bit threshold are considered when constructing the graph.</p>
           </dl>
         </div>
         <a name="doc_seqtotal"/>
-        <h5>Total sequences with primary and secondary motif</h5>
-        <h5>Number of occurrences of the secondary motif near the 
-primary motif</h5>
+        <h5>Number of occurrences of the secondary motif in the margins around the primary motif</h5>
         <div class="doc">
           <p>The number of occurrences of the secondary motif shown on the 
 graph. The graph shows <b>all</b> occurrences of the secondary motif within

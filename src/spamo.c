@@ -34,6 +34,7 @@
 #define SPAMO_XML_FILE "spamo.xml"
 #define SPAMO_XSL_FILE "spamo-to-html.xsl"
 #define SPAMO_HTML_FILE "spamo.html"
+#define SPAMO_TXT_FILE "spamo.txt"
 
 // default verbosity
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -685,7 +686,6 @@ static void calculate_trimmed_filtered_sequences(
     sequence->length = get_seq_length(current);
     sequence->data = get_raw_sequence(current);
     sequence->name = get_seq_name(current);
-    //sequence->primary_match = 0;
     sequence->primary_matches = NULL;
     sequence->trimmed_primary_matches = NULL;
     rbtree_set(seqs, node, sequence);
@@ -720,36 +720,44 @@ static void calculate_trimmed_filtered_sequences(
   DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences Without Primary Match\n", nomatch_count);
   (*sequence_db)->excluded_nomatch = nomatch_count;
 
-  // remove sequences that have ambigs in margins
-  DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences With Ambiguous Characters in Margins\n");
-  nomatch_count = 0;
-  node = rbtree_first(seqs);
-  while (node != NULL) {
-    next = rbtree_next(node);
-    sequence = (SEQUENCE_T*)rbtree_value(node);
-    int match = get_array_item(0, sequence->primary_matches);
-    if (match < 0) match = -match;
-    p1 = sequence->data+(match - margin - 1);
-    for (i=0; i<trim_len; i++) {
-      if (alph_is_ambiguous(alph, p1[i])) {
-        DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": ambiguous characters in margins.\n", sequence->name);
-        rbtree_delete(seqs, node, NULL, NULL);
-        nomatch_count++;
-        break;
+  // Remove sequences that have ambigs in margins if we are removing
+  // overly-similar sequences.  This is necessary since sequences
+  // for the ambiguity heuristic to work correctly.
+  if (options->sequence_similarity > 0 && options->sequence_similarity < 1 ) {
+    DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences With Ambiguous Characters in Margins\n");
+    nomatch_count = 0;
+    node = rbtree_first(seqs);
+    while (node != NULL) {
+      next = rbtree_next(node);
+      sequence = (SEQUENCE_T*)rbtree_value(node);
+      int match = get_array_item(0, sequence->primary_matches);
+      if (match < 0) match = -match;
+      p1 = sequence->data+(match - margin - 1);
+      for (i=0; i<trim_len; i++) {
+	if (alph_is_ambiguous(alph, p1[i])) {
+	  DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": ambiguous characters in margins.\n", sequence->name);
+	  rbtree_delete(seqs, node, NULL, NULL);
+	  nomatch_count++;
+	  break;
+	}
       }
+      node = next;
     }
-    node = next;
+    DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences With Ambiguous Characters in Margins\n", nomatch_count);
+    (*sequence_db)->excluded_ambigs = nomatch_count;
   }
-  DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences With Ambiguous Characters in Margins\n", nomatch_count);
-  (*sequence_db)->excluded_ambigs = nomatch_count;
 
-  //remove sequences that are too similar to each other in the margin around the match
+  // Remove sequences that are too similar to each other in the margin around the match.
   if (options->sequence_similarity > 0 && options->sequence_similarity < 1 ) {
     DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
+
     double seq_similarity = options->sequence_similarity;
     duplicate_count = 0;
+
     for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
       sequence = (SEQUENCE_T*)rbtree_value(node);
+
+      // Get position of best match
       match = get_array_item(0, sequence->primary_matches);
       if (match < 0) match = -match;
 
@@ -774,10 +782,11 @@ static void calculate_trimmed_filtered_sequences(
 	  i = perm[j];			// Compare positions in random order.
 	  if (p1[i] == p2[i]) {
 	    ++pos_similarity;
-	  } 
+	  }
 	  if (n1[i] == p2[i]) {
 	    ++neg_similarity;
-	  } 
+	  }
+	   
           if (pos_similarity <= min_similarity[j+1] && neg_similarity < min_similarity[j+1]) break;
 	} // compare sequences
         similarity = pos_similarity > neg_similarity ? pos_similarity : neg_similarity;
@@ -802,7 +811,7 @@ static void calculate_trimmed_filtered_sequences(
 	}
       } // node2
     } // node1
-    DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
+    DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Similar Sequences\n", duplicate_count);
     (*sequence_db)->excluded_similar = duplicate_count;
   } // eliminate similar sequences
 
@@ -1204,6 +1213,56 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
   return joint > options->joint;
 }
 
+
+/**************************************************************************
+ * Create SpaMo text file
+ **************************************************************************/
+static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
+  char *file_path;
+  FILE *text_file;
+// open centrimo text file
+  file_path = make_path_to_file(options->outdir, SPAMO_TXT_FILE);
+  text_file = fopen(file_path, "w");
+  free(file_path);
+  fputs( //"# WARNING: this file is not sorted!\n"
+    "# prim_id\tprim_alt\t"
+    "sec_db\tsec_id\tsec_alt\t"
+    "red_db\tred_id\tred_alt\t"
+    "E-value\t"
+    "gap\t"
+    "orient\t"
+    "count\t"
+    "total\t"
+    "p-value\t",
+    text_file
+  );
+  fputs("\n", text_file);
+  return text_file;
+}
+
+/**************************************************************************
+ * Finish SpaMo text file by writing documentation to the end.
+ **************************************************************************/
+void end_spamo_text(FILE *text_file) {
+  fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
+    "# prim_id:\tA name for the primary motif that is unique in the motif database file.\n"
+    "# prim_alt:\tAn alternate name of the primary motif that may be provided\n#\t\tin the motif database file.\n"
+    "# sec_db:\tThe name of the database (file name) that contains the secondary motif.\n"
+    "# sec_id:\tA name for the motif that is unique in the motif database file.\n"
+    "# sec_alt:\tAn alternate name of the secondary motif that may be provided\n#\t\tin the motif database file.\n"
+    "# red_db:\tThe name of the database (file name) that contains the redundant motif.\n"
+    "# red_id:\tA name for the redundant motif that is unique in the motif database file.\n"
+    "# red_alt:\tAn alternate name of the redundant motif that may be provided\n#\t\tin the motif database file.\n"
+    "# E-value:\tThe expected number motifs that would have least one\n#\t\tspacing as enriched as the best spacing for this secondary.\n#\t\tThe E-value is the best spacing p-value multiplied by the number of motifs in the\n#\t\tinput database(s).\n"
+    "# gap:\t\tThe distance between the edge of the primary and the (trimmed) secondary motif.\n"
+    "# orient:\tThe (combination) of quadrants for which occurrences\n#\t\tof this spacing are combined\n"
+    "# count:\tThe number of occurrences of the secondary motif with the\n#\t\tgiven spacing and orientation to the primary motif.\n"
+    "# total:\tThe total number of occurrences of the secondary motif within the\n#\t\tmargins around the best primary motif occurrence.\n"
+    "# p-value:\tThe p-value of the gap and orientation, adjusted for\n#\t\tnine combinations of quadrants times the number of gaps tested\n#\t\t(as controlled by the -range switch).\n",
+    text_file);
+  fclose(text_file);
+}
+
 /**************************************************************************
  * Groups secondary motifs
  **************************************************************************/
@@ -1338,7 +1397,7 @@ void output_model(FILE *xml_output, int argc, char **argv, SPAMO_OPTIONS_T *opti
 
 
 /**************************************************************************
- * Outputs xml for the results
+ * Outputs xml and txt for the results
  **************************************************************************/
 void output_results(
   int argc, 
@@ -1354,7 +1413,7 @@ void output_results(
   time_t start_time, 
   clock_t start_clock
 ) {
-  FILE *xml_output;
+  FILE *xml_output, *txt_output;
   char *xml_file, *buffer, *tab;
   int buffer_len;
   LINK_T *node;
@@ -1376,6 +1435,9 @@ void output_results(
     die("Could not open output file \"%s\" for writing.\n", xml_file);
   }
 
+  //make txt output file  
+  txt_output = start_spamo_text(options); 
+
   fputs(xml_indicator, xml_output);
   fputs(spamo_dtd, xml_output);
   fputs("<spamo version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", xml_output);
@@ -1391,7 +1453,7 @@ void output_results(
   output_motif(xml_output, 0, primary_motif, tab, 2, &buffer, &buffer_len);
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
-    output_secondary_motif(xml_output, gmotif->best, n_secondary_motifs,
+    output_secondary_motif(xml_output, txt_output, primary_motif, NULL, gmotif->best, n_secondary_motifs,
       gmotif->others, options->margin, options->bin, tab, 2, &buffer, &buffer_len);
   }
   fprintf(xml_output, "%s</primary_motif>\n", tab);
@@ -1403,6 +1465,9 @@ void output_results(
   if (buffer != NULL) free(buffer);
   buffer = NULL;
   free(xml_file);
+
+  //end txt output file
+  end_spamo_text(txt_output);
   
 }
 

@@ -73,8 +73,8 @@ SEQUENCE_DB_T* create_sequence_db(char *file) {
   //if it ends with .fasta or .fa then truncate the string
   if (len > 6 && strcmp(db->name+(len - 6), ".fasta") == 0) db->name[len-6] = '\0';
   else if (len > 3 && strcmp(db->name+(len - 3), ".fa") == 0) db->name[len-3] = '\0';
-  //replace underscores
-  for (c = db->name; *c != '\0'; c++) if (*c == '_') *c = ' ';
+  //replace underscores; removed by TLB
+  //for (c = db->name; *c != '\0'; c++) if (*c == '_') *c = ' ';
   //stat the file and get the last modified date
   if (stat(file, &stbuf) < 0) {
     //an error occured
@@ -118,8 +118,8 @@ MOTIF_DB_T* create_motif_db(int id, char *file) {
   len = strlen(db->name);
   //if it ends with .meme then truncate the string
   if (len > 5 && strcmp(db->name+(len - 5), ".meme") == 0) db->name[len-5] = '\0';
-  //replace underscores
-  for (c = db->name; *c != '\0'; c++) if (*c == '_') *c = ' ';
+  //replace underscores; Removed by TLB.
+  //for (c = db->name; *c != '\0'; c++) if (*c == '_') *c = ' ';
   //stat the file and get the last modified date
   if (stat(file, &stbuf) < 0) {
     //an error occured

@@ -88,6 +88,11 @@ BOOLEAN_T alph_is_concrete(ALPH_T alph, char letter);
 BOOLEAN_T alph_is_ambiguous(ALPH_T alph, char letter);
 
 /*
+ * Get the number of ambiguous letters in a string.
+*/
+int get_num_ambiguous_letters(ALPH_T alph, char *string, int length);
+
+/*
  *  Tests the letter against the alphabet. If the alphabet is unknown
  *  it attempts to work it out and set it from the letter.
  *  For simplicy this assumes you will pass indexes in asscending order.
