@@ -241,27 +241,16 @@ static void output_histogram(FILE *xml_output, SECONDARY_MOTIF_T *smotif, int ma
 }
 
 /**************************************************************************
- * Outputs xml for the histogram of the spacings
+ * Outputs txt for the spacings
  **************************************************************************/
-void output_secondary_motif(FILE *xml_output, FILE *txt_output,
+void output_secondary_motif_txt(FILE *txt_output, 
     MOTIF_T *primary_motif, SECONDARY_MOTIF_T *parent, SECONDARY_MOTIF_T *smotif, 
-    int n_secondary_motifs, LINKLST_T *rmotifs, 
-    int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len) {
+    int n_secondary_motifs, LINKLST_T *rmotifs) {
   LINK_T *node;
   SIGSPACE_T sig;
   int i, quad;
-  output_indent(xml_output, tab, indent);
-  fprintf(xml_output, "<secondary_motif evalue=\"%.2g\" max_in_one_bin=\"%d\">\n", smotif->min_pvalue * n_secondary_motifs, smotif->max_in_one_bin);
-  //output_indent(xml_output, tab, indent + 1);
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
-    output_indent(xml_output, tab, indent + 1);
-    fprintf(xml_output, "<spacing orient=\"%d\" strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\">\n", 
-      sig.orient,
-      (STRAND(sig.orient) == SAME ? "same" : "opposite" ),
-      (SIDE(sig.orient) == LEFT ? "left" : "right" ), 
-      sig.bin + 1, smotif->spacings[sig.orient].count[sig.bin], sig.pvalue);
-
     // Output txt line.
     fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%.2e\t%d\t%d\t%d\t%d\t%.2e\n",
       get_motif_id(primary_motif),
@@ -279,6 +268,36 @@ void output_secondary_motif(FILE *xml_output, FILE *txt_output,
       smotif->total_spacings, // total occurrences of secondary in margins
       sig.pvalue
     );
+  }
+
+  if (rmotifs != NULL && linklst_size(rmotifs) > 0) {
+    for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
+      SECONDARY_MOTIF_T *rmotif = linklst_get(node);
+      output_secondary_motif_txt(txt_output, primary_motif, smotif, rmotif, n_secondary_motifs, NULL);
+    }
+  }
+}
+
+/**************************************************************************
+ * Outputs xml for the histogram of the spacings
+ **************************************************************************/
+void output_secondary_motif_xml(FILE *xml_output, SECONDARY_MOTIF_T *smotif, 
+    int n_secondary_motifs, LINKLST_T *rmotifs, 
+    int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len) {
+  LINK_T *node;
+  SIGSPACE_T sig;
+  int i, quad;
+  output_indent(xml_output, tab, indent);
+  fprintf(xml_output, "<secondary_motif evalue=\"%.2g\" max_in_one_bin=\"%d\">\n", smotif->min_pvalue * n_secondary_motifs, smotif->max_in_one_bin);
+  //output_indent(xml_output, tab, indent + 1);
+  for (i = 0; i < smotif->sig_count; ++i) {
+    sig = smotif->sigs[i];
+    output_indent(xml_output, tab, indent + 1);
+    fprintf(xml_output, "<spacing orient=\"%d\" strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\">\n", 
+      sig.orient,
+      (STRAND(sig.orient) == SAME ? "same" : "opposite" ),
+      (SIDE(sig.orient) == LEFT ? "left" : "right" ), 
+      sig.bin + 1, smotif->spacings[sig.orient].count[sig.bin], sig.pvalue);
 
     // output the motifs of the alignment of contributing sequences in each quadrant
     for (quad=0; quad<NQUADS; quad++) {
@@ -287,11 +306,13 @@ void output_secondary_motif(FILE *xml_output, FILE *txt_output,
       }
     }
     // output the inferred secondary motif
-    output_indent(xml_output, tab, indent + 2);
-    fprintf(xml_output, "<inferred_motif>\n");
-    output_motif(xml_output, -1, sig.inferred_motif, tab, indent + 3, buffer, buffer_len);
-    output_indent(xml_output, tab, indent + 2);
-    fprintf(xml_output, "</inferred_motif>\n");
+    if (sig.inferred_motif) {
+      output_indent(xml_output, tab, indent + 2);
+      fprintf(xml_output, "<inferred_motif>\n");
+      output_motif(xml_output, -1, sig.inferred_motif, tab, indent + 3, buffer, buffer_len);
+      output_indent(xml_output, tab, indent + 2);
+      fprintf(xml_output, "</inferred_motif>\n");
+    }
     // output the sequences with significant spacing
     LINK_T* link = linklst_first(smotif->spacings[sig.orient].sequences[sig.bin]);
     while (link) {
@@ -305,13 +326,14 @@ void output_secondary_motif(FILE *xml_output, FILE *txt_output,
   }
   output_motif(xml_output, smotif->db->id, smotif->motif, tab, indent + 1, buffer, buffer_len);
   output_histogram(xml_output, smotif, margin, bin, tab, indent + 1);
+
   if (rmotifs != NULL && linklst_size(rmotifs) > 0) {
     output_indent(xml_output, tab, indent + 1);
     fputs("<redundant>\n", xml_output);
     for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
       SECONDARY_MOTIF_T *rmotif = linklst_get(node);
-      output_secondary_motif(xml_output, txt_output, primary_motif, smotif, rmotif, n_secondary_motifs,
-        NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
+      output_secondary_motif_xml(xml_output, smotif, n_secondary_motifs, NULL, 
+        margin, bin, tab, indent + 2, buffer, buffer_len);
       sig = rmotif->sigs[0];
       // output the motifs of the alignment of contributing sequences in each quadrant
       for (quad=0; quad<NQUADS; quad++) {

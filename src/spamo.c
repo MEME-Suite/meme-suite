@@ -113,6 +113,8 @@ typedef struct SPAMO_OPTIONS {
   char *primary_file;
   // the files for the secondary motifs
   ARRAYLST_T *secondary_files;
+  // only output the spamo.txt file not .html or .xml
+  BOOLEAN_T text_only;
   // Only dump sequences significant matches.
   BOOLEAN_T dump_sig_only;
   //DEVELOPER ONLY OPTIONS
@@ -222,6 +224,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     repeated; default: all motifs are used\n"
     "    -exc <pattern>   name pattern to exclude as secondary motif; may be\n"
     "                     repeated; default: all motifs are used\n"
+    "    -text            output text file only (no HTML or XML)\n"
     "    -help            print this usage message\n"
     "    -verbosity <v>   set the verbosity of the output: 1 (quiet) - 5 (dump);\n"
     "                     default: 2 (normal)\n"
@@ -259,6 +262,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define DEV_NOXSLT 509
 #define SHOW_VERSION 510
 #define ODDS_RATIO 511
+#define TEXT_ONLY 512
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -301,6 +305,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"zpeaks", no_argument, NULL, DEV_PEAKS},
     {"version", no_argument, NULL, SHOW_VERSION},
     {"odds", required_argument, NULL, ODDS_RATIO},
+    {"text", no_argument, NULL, TEXT_ONLY},
     {NULL, 0, NULL, 0} //boundary indicator
   };
 
@@ -334,11 +339,11 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->primary_file = NULL;
   options->secondary_files = arraylst_create();
   options->odds = 20;
+  options->text_only = FALSE;
 
   //meme file loading defaults (same as FIMO)
   options->pseudocount = 0.1;
   options->bg_filename = NULL;
-
   
   // developer options
   options->xslt = TRUE;
@@ -435,6 +440,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       case 'x':           //-exclude <pattern>
         arraylst_add(optarg, options->exclude_patterns);
         break;
+      case TEXT_ONLY:           //-text
+        options->text_only = TRUE;
+        break;
       case 'h':           //-help
         usage(options, NULL);
         break;
@@ -501,7 +509,7 @@ static void create_spamo_output_directory(SPAMO_OPTIONS_T *options) {
 }
 
 /**************************************************************************
- * Create the output directory.
+ * Get the background distribution.
  **************************************************************************/
 static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options) {
   ARRAY_T *bg;
@@ -522,7 +530,6 @@ static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options) {
   }
   return bg;
 }
-
 
 /**************************************************************************
  * Loads the primary motif using the information specified in the options
@@ -1393,13 +1400,43 @@ void output_model(FILE *xml_output, int argc, char **argv, SPAMO_OPTIONS_T *opti
   fprintf(xml_output, "</model>\n");
 }
 
+/**************************************************************************
+ * Outputs txt for the results
+ **************************************************************************/
+void output_txt(
+  int argc, 
+  char **argv, 
+  SPAMO_OPTIONS_T *options, 
+  int bin_max, 
+  SEQUENCE_DB_T *sequence_db,
+  MOTIF_DB_T *primary_db,
+  MOTIF_T *primary_motif, 
+  ARRAYLST_T *secondary_dbs,
+  LINKLST_T *secondary_motifs, 
+  int n_secondary_motifs
+) {
+  LINK_T *node;
+  GROUPED_MOTIF_T *gmotif;
 
+  DEBUG_MSG(NORMAL_VERBOSE, "Outputting TXT\n");
 
+  //make txt output file  
+  FILE *txt_output = start_spamo_text(options); 
+
+  for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
+    gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
+    output_secondary_motif_txt(txt_output, primary_motif, NULL, gmotif->best, n_secondary_motifs, gmotif->others);
+  }
+
+  //end txt output file
+  end_spamo_text(txt_output);
+  
+}
 
 /**************************************************************************
- * Outputs xml and txt for the results
+ * Outputs xml for the results
  **************************************************************************/
-void output_results(
+void output_xml(
   int argc, 
   char **argv, 
   SPAMO_OPTIONS_T *options, 
@@ -1413,7 +1450,7 @@ void output_results(
   time_t start_time, 
   clock_t start_clock
 ) {
-  FILE *xml_output, *txt_output;
+  FILE *xml_output;
   char *xml_file, *buffer, *tab;
   int buffer_len;
   LINK_T *node;
@@ -1425,7 +1462,7 @@ void output_results(
   buffer = NULL;
   buffer_len = 0;
 
-  DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results\n");
+  DEBUG_MSG(NORMAL_VERBOSE, "Outputting XML\n");
   //create histograms
   create_histograms(options->margin, options->bin, bin_max, options->pvalue_cutoff, options->outdir, 
       primary_motif, secondary_motifs, options->create_eps, options->create_png, options->create_for_redundant);
@@ -1434,9 +1471,6 @@ void output_results(
   if ((xml_output = fopen(xml_file, "w")) == NULL) {
     die("Could not open output file \"%s\" for writing.\n", xml_file);
   }
-
-  //make txt output file  
-  txt_output = start_spamo_text(options); 
 
   fputs(xml_indicator, xml_output);
   fputs(spamo_dtd, xml_output);
@@ -1453,7 +1487,7 @@ void output_results(
   output_motif(xml_output, 0, primary_motif, tab, 2, &buffer, &buffer_len);
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
-    output_secondary_motif(xml_output, txt_output, primary_motif, NULL, gmotif->best, n_secondary_motifs,
+    output_secondary_motif_xml(xml_output, gmotif->best, n_secondary_motifs,
       gmotif->others, options->margin, options->bin, tab, 2, &buffer, &buffer_len);
   }
   fprintf(xml_output, "%s</primary_motif>\n", tab);
@@ -1466,9 +1500,6 @@ void output_results(
   buffer = NULL;
   free(xml_file);
 
-  //end txt output file
-  end_spamo_text(txt_output);
-  
 }
 
 /**************************************************************************
@@ -1547,8 +1578,10 @@ int main(int argc, char **argv) {
 
   group_secondary_motifs(&options, sorted_secondary_motifs);
 
-  output_results(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs), start_time, start_clock);
+  output_txt(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs));
   
+  if (! options.text_only) output_xml(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs), start_time, start_clock);
+
   //cleanup
   //free the groupings of secondary motifs (but not the secondary motifs)
   linklst_destroy_all(sorted_secondary_motifs, destroy_grouped_motif);

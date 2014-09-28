@@ -394,7 +394,7 @@ void create_alignment_motifs(
     // Skip quadrant if it has no contributing sequences.
     LINKLST_T *contr_seq_list = smotif->spacings[quad].sequences[bin];
     LINK_T* link = linklst_first(contr_seq_list);
-    if (link == NULL) {
+    if (link == NULL || linklst_size(contr_seq_list) == 0) {
       alignment_motif[nquads++] = NULL;
       continue;
     }
@@ -473,6 +473,10 @@ MOTIF_T *create_inferred_secondary_motif(
   // Get the total number of contributing sequences for the spacing.
   LINKLST_T *contr_seq_list = smotif->spacings[orient].sequences[bin];
   int num_seqs = linklst_size(contr_seq_list);
+
+  // No sequences?
+  if (num_seqs == 0) return NULL;
+
   SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
 
   // Include segments from all contribution quadrants.
