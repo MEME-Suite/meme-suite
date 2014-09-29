@@ -252,12 +252,14 @@ void output_secondary_motif_txt(FILE *txt_output,
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     // Output txt line.
-    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%.2e\t%d\t%d\t%d\t%d\t%.2e\n",
+    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%d\t%d\t%d\t%.2e\n",
       get_motif_id(primary_motif),
       strcmp(get_motif_id2(primary_motif), "") ? get_motif_id2(primary_motif) : ".",
       smotif->db->name,
       get_motif_id(smotif->motif),
       strcmp(get_motif_id2(smotif->motif), "") ? get_motif_id2(smotif->motif) : ".",
+      get_motif_trim_left(smotif->motif),
+      get_motif_trim_right(smotif->motif),
       parent ? smotif->db->name : ".",
       parent ? get_motif_id(parent->motif) : ".",
       parent && strcmp(get_motif_id2(parent->motif), "") ? get_motif_id2(parent->motif) : ".",

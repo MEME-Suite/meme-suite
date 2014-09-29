@@ -1234,6 +1234,7 @@ static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
   fputs( //"# WARNING: this file is not sorted!\n"
     "# prim_id\tprim_alt\t"
     "sec_db\tsec_id\tsec_alt\t"
+    "l_trim\tr_trim\t"
     "red_db\tred_id\tred_alt\t"
     "E-value\t"
     "gap\t"
@@ -1257,6 +1258,8 @@ void end_spamo_text(FILE *text_file) {
     "# sec_db:\tThe name of the database (file name) that contains the secondary motif.\n"
     "# sec_id:\tA name for the motif that is unique in the motif database file.\n"
     "# sec_alt:\tAn alternate name of the secondary motif that may be provided\n#\t\tin the motif database file.\n"
+    "# l_trim:\tThe number of positions trimmed from the left side of\n#\t\tthe secondary motif.\n"
+    "# r_trim:\tThe number of positions trimmed from the right side of\n#\t\tthe secondary motif.\n"
     "# red_db:\tThe name of the database (file name) that contains the redundant motif.\n"
     "# red_id:\tA name for the redundant motif that is unique in the motif database file.\n"
     "# red_alt:\tAn alternate name of the redundant motif that may be provided\n#\t\tin the motif database file.\n"
@@ -1600,7 +1603,7 @@ int main(int argc, char **argv) {
   destroy_motif_db(primary_db);
 
   //create the html
-  output_html(&options);
+  if (! options.text_only) output_html(&options);
 
   //free the command line options information
   cleanup_options(&options);
