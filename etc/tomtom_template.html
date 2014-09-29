@@ -13,6 +13,7 @@
     <link rel="stylesheet" type="text/css" href="tomtom_template.css">
   </head>
   <body data-scrollpad="true">
+    <div id="grey_out_page" class="grey_background" style="display:none;"></div>
     <!-- {{{ help topics -->
     <div class="pop_content" id="pop_query_db">
       <p>The database containing the query motif. Refer to the query databases
@@ -175,8 +176,73 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!-- }}} -->
+    <div id="download" class="hidden">
+      <form id="logo_form" method="post" action="">
+        <input type="hidden" name="program" value="Tomtom"/>
+        <input type="hidden" name="motifs" id="dl_motifs" value=""/>
+        <input type="hidden" name="id1" value="1"/>
+        <input type="hidden" name="rc1" id="dl_rc1" value="0"/>
+        <input type="hidden" name="label1" id="dl_label1" value=""/>
+        <input type="hidden" name="id2" value="2"/>
+        <input type="hidden" name="rc2" id="dl_rc2" value="0"/>
+        <input type="hidden" name="label2" id="dl_label2" value=""/>
+        <input type="hidden" name="shift" id="dl_shift" value="0"/>
+        <table class="dl_opts">
+          <tr>
+            <th>Image Type <div class="help" data-topic="pop_dl_type"></div></th>
+            <td>
+              <select name="png">
+                <option value="1" selected>PNG</option>
+                <option value="0">EPS</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <th>Error bars <div class="help" data-topic="pop_dl_err"></div></th>
+            <td>
+              <select name="errbars">
+                <option value="1" selected>yes</option>
+                <option value="0">no</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <th>SSC <div class="help" data-topic="pop_dl_ssc"></div></th>
+            <td>
+              <select name="ssc">
+                <option value="1">yes</option>
+                <option value="0" selected>no</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <th>Flip <div class="help" data-topic="pop_dl_flip"></div></th>
+            <td>
+              <select id="dl_flip">
+                <option value="1">yes</option>
+                <option value="0" selected>no</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <th>Width <div class="help" data-topic="pop_dl_width"></div></th>
+            <td>
+              <input name="width" id="dl_width" type="text" size="3" placeholder="auto"/>
+            </td>
+          </tr>
+          <tr>
+            <th>Height <div class="help" data-topic="pop_dl_height"></div></th>
+            <td>
+              <input name="height" id="dl_height" type="text" size="3" placeholder="auto"/>
+            </td>
+          </tr>
+        </table>
+        <input type="submit" id="download_submit" value="download"/><input type="button" id="download_cancel" value="cancel"/>
+      </form>
+      <script>make_logo_form()</script>
+    </div>
 
-    <div id="top" class="pad1">
+    <div class="pad1">
     <div class="prog_logo big">
     <img src="../doc/images/tomtom_icon.png" alt="Tomtom Logo">
     <h1>Tomtom</h1>
@@ -198,13 +264,13 @@
     <div class="pad2">
       <a class="jump" href="#query_motifs">Query Motifs</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#target_dbs">Target Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
-        class="jump" href="#query">Matches</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="#matches">Matches</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#program">Program information</a>
     </div>
 
     <div id="query_motifs" class="header">
       <h2>Query Motifs</h2>
-      <span><a href="#target_dbs">Next</a>&nbsp;<a href="#top">Top</a></span>
+      <span><a href="#target_dbs">Next</a>&nbsp;<a href="#">Top</a></span>
     </div>
     <div class="box">
       <table id="preview" class="preview th_ul">
@@ -225,7 +291,7 @@
           <td class="pview_alt"></td>
           <td class="pview_logo"></td>
           <td class="pview_matches"></td>
-          <td class="pview_list ml"></td>
+          <td><div class="ml pview_list"></div></td>
           </tr>
         </tbody>
       </table>
@@ -234,7 +300,7 @@
 
     <div id="target_dbs" class="header">
       <h2>Target Databases</h2>
-      <span><a href="#query_motifs">Previous</a>&nbsp;<a id="link_after_target_db" href="#">Next</a>&nbsp;<a href="#top">Top</a></span>
+      <span><a href="#query_motifs">Previous</a>&nbsp;<a id="link_after_target_db" href="#">Next</a>&nbsp;<a href="#">Top</a></span>
     </div>
     <div class="box">
       <table id="tdbs" class="targets th_ul">
@@ -260,7 +326,7 @@
       <div class="match_box">
         <div class="header">
           <h2>Matches to <span class="query_name"></span></h2>
-          <span class="links"><a class="prev" href="#">Previous</a>&nbsp;<a class="next" href="#">Next</a>&nbsp;<a href="#top">Top</a></span>
+          <span class="links"><a class="prev" href="#">Previous</a>&nbsp;<a class="next" href="#">Next</a>&nbsp;<a href="#">Top</a></span>
         </div>
         <div class="box">
           <table class="th_ul" style="width:100%">
@@ -304,17 +370,25 @@
                         <td class="match_overlap"></td>
                       </tr>
                       <tr>
-                        <th>Offset&nbsp;<div class="help" data-topic="pop_match_offset"></div></th>
+                        <th>Offset <div class="help" data-topic="pop_match_offset"></div></th>
                         <td class="match_offset"></td>
                       </tr>
                       <tr>
-                        <th>Orientation&nbsp;<div class="help" data-topic="pop_match_orientation"></div></th>
+                        <th>Orientation <div class="help" data-topic="pop_match_orientation"></div></th>
                         <td class="match_orientation"></td>
                       </tr>
                     </tbody>
                   </table>
                 </td>
-                <td><div class="logo_container"></div></td>
+                <td>
+                  <div class="logo_container">
+                    <div class="message">Click to download a custom logo &gt;&gt;</div>
+                    <a title="Top of query" class="prev_query">&#x2912;</a>
+                    <a title="Previous match" class="prev_target">&#x21A5;</a>
+                    <a title="Next match" class="next_target">&#x21A7;</a>
+                    <a title="Next query" class="next_query">&#x2913;</a>
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -324,12 +398,12 @@
     <script>make_matches();</script>
 
     <div id="program" class="bar">
-      <div style="text-align:right;"><a id="link_before_program" href="#">Previous</a> <a href="#top">Top</a></div>
-      <div id="version" class="subsection">
+      <div style="text-align:right;"><a id="link_before_program" href="#">Previous</a> <a href="#">Top</a></div>
+      <div class="subsection">
         <h5>TOMTOM version</h5>
-        4.10.0 (Release date: Wed May 21 10:35:36 2014 +1000)
+        <span id="version"></span> (Release date: <span id="release"></span>)
       </div>
-      <div id="reference" class="subsection">
+      <div class="subsection">
         <h5>Reference</h5>
         <span class="citation">
           Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
@@ -337,21 +411,11 @@
           <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
         </span>
       </div>
-      <div id="command" class="subsection">
-        <h5>Command line summary</h5>
+      <div class="subsection">
+        <h5>Command line</h5>
         <textarea id="cmd" rows="1" style="width:100%;" readonly></textarea><br>
-        
-        Background letter frequencies (from first motif database):<br>
-        <div style="margin-left:25px;">A:&nbsp;0.250&nbsp;&nbsp; C:&nbsp;0.250&nbsp;&nbsp; G:&nbsp;0.250&nbsp;&nbsp; T:&nbsp;0.250</div>
-        <br>Result calculation took 6.022 seconds<br>
+        <br>Result calculation took <span id="runtime"></span> seconds<br>
       </div>
-      <a href="javascript:alert('TODO')" id="model_activator">show model parameters...</a>
-      <div class="subsection" id="model_data" style="display:none;">
-        <h5>Model parameters</h5>
-        <textarea style="width:100%;" rows="6" readonly>
-        </textarea>
-      </div>
-      <a href="javascript:alert('TODO')" style="display:none;" id="model_deactivator">hide model parameters...</a>
     </div>
     <script>make_program();</script>
   </body>

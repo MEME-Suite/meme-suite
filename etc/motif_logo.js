@@ -136,6 +136,35 @@ Alphabet.prototype.is_dna = function() {
 Alphabet.prototype.has_complement = function() {
   return (typeof this.symbols[0].complement === "string");
 };
+Alphabet.prototype.equals = function(other) {
+  "use strict";
+  var i, sym1, sym2;
+  // first check that it's actually an alphabet object
+  if (!(typeof other === "object" && other != null && other instanceof Alphabet)) {
+    return false;
+  }
+  // second shortcircuit if it's the same object
+  if (this === other) return true;
+  // compare
+  if (this.name !== other.name) return false;
+  if (this.ncore !== other.ncore) return false;
+  if (this.symbols.length !== other.symbols.length) return false;
+  for (i = 0; i < this.symbols.length; i++) {
+    sym1 = this.symbols[i];
+    sym2 = other.symbols[i];
+    if (sym1.symbol !== sym2.symbol) return false;
+    if (sym1.aliases !== sym2.aliases) return false;
+    if (sym1.name !== sym2.name) return false;
+    if (typeof sym1.colour !== typeof sym2.colour || 
+        (typeof sym1.colour === "string" && typeof sym2.colour === "string" &&
+         parseInt(sym1.colour, 16) != parseInt(sym2.colour, 16))) {
+      return false;
+    }
+    if (sym1.complement !== sym2.complement) return false;
+    if (sym1.equals !== sym2.equals) return false;
+  }
+  return true;
+};
 Alphabet.prototype.invcomp_seq = function(seq) {
   "use strict";
   var syms, i, e_sym, comp_e_sym;
@@ -190,7 +219,7 @@ Alphabet.prototype.as_text = function() {
   // output core symbols with 2 way complements
   for (i = 0; i < this.ncore; i++) {
     c = this.complement[i];
-    if (typeof c === "number" && this.complement[c] === i) {
+    if (typeof c === "number" && i < c && this.complement[c] === i) {
       out += symbol_as_text(this.symbols[i]) + " ~ " + symbol_as_text(this.symbols[c]) + "\n";  
     }
   }
@@ -230,6 +259,34 @@ Alphabet.prototype.as_text = function() {
   }
   return out;
 };
+Alphabet.prototype.as_meme = function() {
+  "use strict";
+  function name_as_text(name) {
+    var i, c, out;
+    out = "\"";
+    for (i = 0; i < name.length; i++) {
+      c = name.charAt(i);
+      if (c == "\"") {
+        out += "\\\"";
+      } else if (c == "/") {
+        out += "\\/";
+      } else if (c == "\\") {
+        out += "\\\\";
+      } else {
+        out += c;
+      }
+    }
+    out += "\"";
+    return out;
+  }
+  if (this.equals(DNA_ALPHABET)) {
+    return "ALPHABET= ACGT\n";
+  } else if (this.equals(PROTEIN_ALPHABET)) {
+    return "ALPHABET= ACDEFGHIKLMNPQRSTVWY\n";
+  } else {
+    return "ALPHABET " + name_as_text(this.name) + "\n" + this.as_text() + "END ALPHABET\n";
+  }
+};
 Alphabet.prototype.toString = function() {
   "use strict";
   return this.name;
@@ -243,22 +300,23 @@ var DNA_ALPHABET = new Alphabet(
     "name": "DNA",
     "ncore": 4,
     "symbols": [
-      {"symbol": "A","name": "Adenine","colour": "cc0000","complement": "T"},
-      {"symbol": "C","name": "Cytosine","colour": "0000cc","complement": "G"},
-      {"symbol": "G","name": "Guanine","colour": "ffb300","complement": "C"},
-      {"symbol": "T","name": "Thymine","colour": "008000","complement": "A",
+      {"symbol": "A", "name": "Adenine", "colour": "CC0000", "complement": "T"},
+      {"symbol": "C", "name": "Cytosine", "colour": "0000CC", "complement": "G"},
+      {"symbol": "G", "name": "Guanine", "colour": "FFB300", "complement": "C"},
+      {"symbol": "T", "name": "Thymine", "colour": "008000", "complement": "A",
         "aliases": "U"},
-      {"symbol": "N","equals": "ACGT","aliases": "X"},
-      {"symbol": "V","equals": "ACG"},
-      {"symbol": "H","equals": "ACT"},
-      {"symbol": "B","equals": "CGT"},
-      {"symbol": "D","equals": "GAT"},
-      {"symbol": "M","equals": "AC"},
-      {"symbol": "R","equals": "AG"},
-      {"symbol": "W","equals": "AT"}, 
-      {"symbol": "S","equals": "CG"},
-      {"symbol": "Y","equals": "CT"},
-      {"symbol": "K","equals": "GT"}
+      {"symbol": "N", "name": "Any base", "equals": "ACGT", "aliases": "X"},
+      {"symbol": "V", "name": "Not T", "equals": "ACG"},
+      {"symbol": "H", "name": "Not G", "equals": "ACT"},
+      {"symbol": "D", "name": "Not C", "equals": "AGT"},
+      {"symbol": "B", "name": "Not A", "equals": "CGT"},
+      {"symbol": "M", "name": "Amino", "equals": "AC"},
+      {"symbol": "R", "name": "Purine", "equals": "AG"},
+      {"symbol": "W", "name": "Weak", "equals": "AT"}, 
+      {"symbol": "S", "name": "Strong", "equals": "CG"},
+      {"symbol": "Y", "name": "Pyrimidine", "equals": "CT"},
+      {"symbol": "K", "name": "Keto", "equals": "GT"},
+      {"symbol": ".", "equals": ""}
     ]
   }
 );
@@ -288,10 +346,11 @@ var PROTEIN_ALPHABET = new Alphabet(
       {"symbol": "V", "name": "Valine", "colour": "0000CC"},
       {"symbol": "W", "name": "Tryptophan", "colour": "0000CC"},
       {"symbol": "Y", "name": "Tyrosine", "colour": "33E6CC"},
-      {"symbol": "X", "equals": "ACDEFGHIKLMNPQRSTVWY"},
-      {"symbol": "B", "equals": "DN"}, 
-      {"symbol": "Z", "equals": "EQ"}, 
-      {"symbol": "J", "equals": "IL"} 
+      {"symbol": "X", "name": "Any amino acid", "equals": "ACDEFGHIKLMNPQRSTVWY"},
+      {"symbol": "B", "name": "Asparagine or Aspartic acid", "equals": "DN"}, 
+      {"symbol": "Z", "name": "Glutamine or Glutamic acid", "equals": "EQ"}, 
+      {"symbol": "J", "name": "Leucine or Isoleucine", "equals": "IL"},
+      {"symbol": "*", "aliases": ".", "equals": ""},
     ]
   }
 );
@@ -344,7 +403,7 @@ function compare_symbol(sym1, sym2) {
 //======================================================================
 // start Pspm object
 //======================================================================
-var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue) {
+var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
   "use strict";
   var row, col, data, row_sum, delta, evalue_re;
   if (typeof name !== "string") {
@@ -366,6 +425,15 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue) {
       this.pspm[row] = [];
       for (col = 0; col < matrix.alph_length; col++) {
         this.pspm[row][col] = matrix.pspm[row][col];
+      }
+    }
+    if (typeof matrix.pssm !== "undefined") {
+      this.pssm = [];
+      for (row = 0; row < matrix.motif_length; row++) {
+        this.pspm[row] = [];
+        for (col = 0; col < matrix.alph_length; col++) {
+          this.pssm[row][col] = matrix.pssm[row][col];
+        }
       }
     }
   } else {
@@ -453,6 +521,16 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue) {
           throw new Error("INVALID_SUM");
         }
       }
+      // copy pssm
+      if (typeof pssm !== "undefined") {
+        this.pssm = [];
+        for (row = 0; row < this.motif_length; row++) {
+          this.pssm[row] = [];
+          for (col = 0; col < this.alph_length; col++) {
+            this.pssm[row][col] = pssm[row][col];
+          }
+        }
+      }
     }
   }
 };
@@ -490,6 +568,30 @@ Pspm.prototype.reverse_complement = function(alphabet) {
       temp = row[i];
       row[i] = row[c];
       row[c] = temp;
+    }
+  }
+  // rc pssm (if defined)
+  if (typeof this.pssm !== "undefined") {
+    //reverse
+    x = 0;
+    y = this.motif_length-1;
+    while (x < y) {
+      temp = this.pssm[x];
+      this.pspm[x] = this.pssm[y];
+      this.pssm[y] = temp;
+      x++;
+      y--;
+    }
+    //complement
+    for (x = 0; x < this.motif_length; x++) {
+      row = this.pssm[x];
+      for (i = 0; i < row.length; i++) {
+        c = alphabet.get_complement(i);
+        if (c < i) continue;
+        temp = row[i];
+        row[i] = row[c];
+        row[c] = temp;
+      }
     }
   }
   //swap triming
@@ -611,6 +713,52 @@ Pspm.prototype.as_probability_matrix = function() {
   return text; 
 };
 
+Pspm.prototype.as_score_matrix = function(alphabet, pseudo) {
+  "use strict";
+  var me, score, out, row, col, score_text;
+  me = this;
+  if (typeof this.pssm === "undefined") {
+    if (!(typeof alphabet === "object" && alphabet != null && alphabet instanceof Alphabet)) {
+      throw new Error("The alphabet is required to generate the pssm.");
+    }
+    if (typeof pseudo === "undefined") {
+      pseudo = 0.01;
+    } else if (typeof pseudo !== "number" || pseudo < 0) {
+      throw new Error("Expected positive number for pseudocount");
+    }
+    score = function(row, col) {
+      "use strict";
+      var p, bg, p2;
+      p = me.pspm[row][col];
+      bg = alphabet.get_bg_freq(col);
+      p2 = (p * me.nsites + bg * pseudo) / (me.nsites + pseudo);
+      return (p2 > 0 ? Math.round((Math.log(p2 / bg) / Math.LN2) * 100) : -10000);
+    };
+  } else {
+    score = function(row, col) {
+      "use strict";
+      return me.pssm[row][col];
+    };
+  }
+  out = "";
+  for (row = 0; row < this.motif_length; row++) {
+    for (col = 0; col < this.alph_length; col++) {
+      if (col !== 0) {
+        out += " ";
+      }
+      score_text = "" + score(row, col);
+      // pad out to 6 characters
+      if (score_text.length < 6) {
+        out += (new Array(7 - score_text.length)).join(" ") + score_text;
+      } else {
+        out += score_text;
+      }
+    }
+    out += "\n";
+  }
+  return out;
+}
+
 Pspm.prototype.as_pspm = function() {
   "use strict";
   return "letter-probability matrix: alength= " + this.alph_length + 
@@ -622,42 +770,11 @@ Pspm.prototype.as_pspm = function() {
 
 Pspm.prototype.as_pssm = function(alphabet, pseudo) {
   "use strict";
-  var out, total, row, col, p, bg, p2, score, score_text;
-  if (typeof pseudo === "undefined") {
-    pseudo = 0.1;
-  } else if (typeof pseudo !== "number") {
-    throw new Error("Expected number for pseudocount");
-  }
-  out = "log-odds matrix: alength= " + this.alph_length + 
+  return "log-odds matrix: alength= " + this.alph_length + 
       " w= " + this.motif_length + 
-      " E= " + (typeof this.evalue == "number" ? 
-          this.evalue.toExponential() : this.evalue) + "\n";
-  total = this.nsites + pseudo;
-  for (row = 0; row < this.motif_length; row++) {
-    for (col = 0; col < this.alph_length; col++) {
-      if (col !== 0) {
-        out += " ";
-      }
-      p = this.pspm[row][col];
-      // to avoid log of zero we add a pseudo count
-      bg = alphabet.get_bg_freq(col);
-      p2 = (p * this.nsites + bg * pseudo) / total;
-      // now calculate the score
-      score = -10000;
-      if (p2 > 0) {
-        score = Math.round((Math.log(p2 / bg) / Math.LN2) * 100);
-      }
-      score_text = "" + score;
-      // pad out to 6 characters
-      if (score_text.length < 6) {
-        out += (new Array(7 - score_text.length)).join(" ") + score_text;
-      } else {
-        out += score_text;
-      }
-    }
-    out += "\n";
-  }
-  return out;
+      " E= " + (typeof this.evalue == "number" ?
+          this.evalue.toExponential() : this.evalue) + "\n" +
+      this.as_score_matrix(alphabet, pseudo);
 };
 
 Pspm.prototype.as_meme = function(options) {
@@ -689,27 +806,18 @@ Pspm.prototype.as_meme = function(options) {
     } else {
       bg_source = "unknown source";
     }
-  }
-  if (with_header || with_pssm) {
     if (typeof options["alphabet"] === "object" && options["alphabet"] != null
         && options["alphabet"] instanceof Alphabet) {
       alphabet = options["alphabet"];
     } else {
-      throw new Error("The alphabet is required to generate the header or pssm.");
-    }
-  }
-  if (with_pssm) {
-    if (typeof options["pseudocount"] === "number") {
-      pseudocount = options["pseudocount"];
-    } else {
-      pseudocount = 0.01; // used by MEME to generate PSSMs from PSPMs
+      throw new Error("The alphabet is required to generate the header.");
     }
   }
   // now create the output
   out = "";
   if (with_header) {
     out = "MEME version " + version + "\n\n";
-    out += "ALPHABET \"" + alphabet.get_name() +"\"\n" + alphabet.as_text() + "END ALPHABET\n\n";
+    out += alphabet.as_meme() + "\n";
     if (alphabet.has_complement()) { // assume DNA has both strands unless otherwise specified
       out += "strands: " + (strands === 1 ? "+" : "+ -") + "\n\n";
     }
@@ -728,65 +836,13 @@ Pspm.prototype.as_meme = function(options) {
   }
   out += "\n\n";
   out += "MOTIF " + this.name;
+  if (with_pssm) {
+    out += "\n\n";
+    out += this.as_pssm(options["alphabet"], options["pseudocount"]);
+  }
   if (with_pspm) {
     out += "\n\n";
     out += this.as_pspm();
-  }
-  if (with_pssm) {
-    out += "\n\n";
-    out += this.as_pssm(alphabet, pseudocount);
-  }
-  return out;
-}
-
-Pspm.prototype.as_minimal_meme = function(version, alphabet, options) {
-  "use strict";
-  function format_matrix(matrix, pad) {
-    "use strict";
-    var row, col, col_text, out;
-    out = "";
-    for (row = 0; row < matrix.length; row++) {
-      if (row !== 0) {
-        out += "\n";
-      }
-      for (col = 0; col < matrix[row].length; col++) {
-        if (col !== 0) {
-          out += " ";
-        }
-        col_text = "" + matrix[row][col];
-        if (col_text.length < pad) {
-          out += (new Array(pad + 1 - col_text.length)).join(" ") + col_text;
-        } else {
-          out += col_text;
-        }
-      }
-    }
-    return out;
-  }
-  var out, alen, i;
-  out = "MEME version " + version + "\n\n";
-  out += "ALPHABET \"" + alphabet.get_name() +"\"\n" + alphabet.as_text() + "END ALPHABET\n\n";
-  if (alphabet.has_complement()) { // assume DNA has both strands unless otherwise specified
-    out += "strands: " + (options["strands"] === 1 ? "+" : "+ -") + "\n\n";
-  }
-  out += "Background letter frequencies (from " + (options["bg_source"] || "unknown source") + "):\n";
-  alen = alphabet.get_size();
-  for (i = 0; i < alen; i++) {
-    if (i !== 0) {
-      if (i % 9 === 0) { // maximum of nine entries per line
-        out += "\n";
-      } else {
-        out += " ";
-      }
-    }
-    out += alphabet.get_letter(i) + " " + alphabet.get_bg_freq(i).toFixed(3);
-  }
-  out += "\n\n";
-  out += "MOTIF " + this.name + "\n\n";
-  out += this.as_pspm();
-  if (typeof options["scores"] === "object") {
-    out += "\n\nlog-odds matrix: alength= " + alen + " w= " + this.pspm.length + " E= " + this.evalue + "\n";
-    out += format_matrix(options["scores"], 6);
   }
   return out;
 }

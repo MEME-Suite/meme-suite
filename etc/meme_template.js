@@ -11,14 +11,16 @@ DelayLogoTask.prototype.run = function () {
 };
 
 function motif_pspm(index) {
-  var motif, pwm, name, ltrim, rtrim, nsites, evalue;
+  var motif, pwm, psm, name, ltrim, rtrim, nsites, evalue;
   // get motif
   motif = data["motifs"][index];
   // get motif paramters
-  pwm = motif["pwm"]; name = "" + (index + 1); ltrim = 0; rtrim = 0; 
+  pwm = motif["pwm"]; 
+  psm = motif["psm"];
+  name = "" + (index + 1); ltrim = 0; rtrim = 0; 
   nsites = motif["nsites"]; evalue = motif["evalue"];
   // make pspm
-  return new Pspm(pwm, name, ltrim, rtrim, nsites, evalue);
+  return new Pspm(pwm, name, ltrim, rtrim, nsites, evalue, psm);
 }
 
 function motif_count_matrix(index) {
@@ -30,10 +32,14 @@ function motif_prob_matrix(index) {
 }
 
 function motif_minimal_meme(index) {
-  var version, options;
-  version = data["version"];
-  options = {"scores": data["motifs"][index]["psm"]};
-  return motif_pspm(index).as_minimal_meme(version, meme_alphabet, options);
+  return motif_pspm(index).as_meme({
+    "with_header": true, 
+    "with_pspm": true,
+    "with_pssm": true,
+    "version": data["version"],
+    "alphabet": meme_alphabet,
+    "strands": (data["options"]["strands"] == "both" ? 2 : 1)
+  });
 }
 
 function motif_fasta(index) {

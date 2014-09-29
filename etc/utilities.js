@@ -80,11 +80,15 @@ function position_popup(anchor, popup, position) {
     page_w = document.body.clientWidth;
   }
   // check the position type is defined
-  if (typeof position !== "undefined") {
+  if (typeof position !== "number") {
     position = 0;
   }
   // calculate the popup position
   switch (position) {
+    case 1:
+      p_x = a_x + a_w + spacer;
+      p_y = a_y + (a_h / 2) - (p_h / 2);
+      break;
     case 0:
     default:
       p_x = a_x + (a_w / 2) - (p_w / 2);

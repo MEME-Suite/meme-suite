@@ -1,222 +1,3 @@
-/*
-var show_opts_link;
-var task_queue = new Array();
-var task_delay = 100;
-var my_alphabet;
-var query_pspm;
-function LoadQueryTask(target_id, query_name) {
-  "use strict";
-  this.target_id = target_id;
-  this.query_name = query_name;
-  this.run = LoadQueryTask_run;
-}
-function LoadQueryTask_run() {
-  "use strict";
-  var alpha, query_pspm;
-  alpha = DNA_ALPHABET; //TODO FIXME alphabet should be stored in passed data
-  query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
-  replace_logo(logo_1(alpha, "Tomtom", query_pspm), this.target_id, 0.5, "Preview of " + this.query_name, "block");
-}
-function FixLogoTask(image_id, query_name, target_db_id, target_name, target_rc, target_offset) {
-  "use strict";
-  this.image_id = image_id;
-  this.query_name = query_name;
-  this.target_db_id = target_db_id;
-  this.target_name = target_name;
-  this.target_rc = target_rc;
-  this.target_offset = target_offset;
-  this.run = FixLogoTask_run;
-}
-function FixLogoTask_run() {
-  "use strict";
-  var image, canvas, alpha, query_pspm, target_pspm, logo;
-  // create a logo
-  image = document.getElementById(this.image_id);
-  canvas = create_canvas(image.width, image.height, image.id, image.title, image.style.display);
-  if (canvas == null) return;
-  alpha = DNA_ALPHABET; //TODO FIXME alphabet should be stored in passed data
-  query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
-  target_pspm = new Pspm(document.getElementById('t_' + this.target_db_id + '_' + this.target_name).value, this.target_name);
-  if (this.target_rc) target_pspm.reverse_complement(alpha);
-  logo = logo_2(alpha, "Tomtom", target_pspm, query_pspm, this.target_offset);
-  draw_logo_on_canvas(logo, canvas, true, 1);
-  image.parentNode.replaceChild(canvas, image);
-}
-function push_task(task) {
-  "use strict";
-  task_queue.push(task);
-  if (task_queue.length == 1) {
-    window.setTimeout("process_tasks()", task_delay);
-  }
-}
-function process_tasks() {
-  "use strict";
-  var task;
-  if (task_queue.length == 0) return; //no more tasks
-  //get next task
-  task = task_queue.shift();
-  task.run();
-  //allow UI updates between tasks
-  window.setTimeout("process_tasks()", task_delay);
-}
-function showHidden(prefix) {
-  "use strict";
-  document.getElementById(prefix + '_activator').style.display = 'none';
-  document.getElementById(prefix + '_deactivator').style.display = 'block';
-  document.getElementById(prefix + '_data').style.display = 'block';
-}
-function hideShown(prefix) {
-  "use strict";
-  document.getElementById(prefix + '_activator').style.display = 'block';
-  document.getElementById(prefix + '_deactivator').style.display = 'none';
-  document.getElementById(prefix + '_data').style.display = 'none';
-}
-function show_more(query_index, match_index, query_id, target_id, offset, rc) {
-  "use strict";
-  var link, match_table, match_row, query_pspm, query_length, target_pspm;
-  var target_length, total_length, download_row, cell, box, form, tbl, row;
-  // create the download logo buttons
-  link = document.getElementById("show_" + query_index + "_" + match_index);
-  match_table = document.getElementById("table_" + query_index);
-  match_row = document.getElementById("tr_" + query_index + "_" + match_index);
-  query_pspm = document.getElementById(query_id).value;
-  query_length = (new Pspm(query_pspm)).get_motif_length();
-  target_pspm = document.getElementById(target_id).value;
-  target_length = (new Pspm(target_pspm)).get_motif_length();
-  total_length = (offset < 0 ? 
-      Math.max(query_length, target_length - offset) : 
-      Math.max(query_length + offset, target_length));
-  download_row = document.getElementById("tr_download");
-  if (download_row) {
-    //remove existing
-    match_table.deleteRow(download_row.rowIndex);
-    show_opts_link.style.visibility = "visible";
-  }
-  show_opts_link = link;
-  show_opts_link.style.visibility = "hidden";
-  download_row = match_table.insertRow(match_row.rowIndex + 1);
-  download_row.id = "tr_download";
-  cell = download_row.insertCell(0);
-  cell.colSpan = 2;
-  cell.style.verticalAlign = "top";
-  //create the download options
-  box = document.createElement("div");
-  box.appendChild(create_title("Create custom LOGO", "pop_match_download"));
-  form = create_form(target_url, "post");
-  add_hfield(form, "mode", "logo");
-  add_hfield(form, "version", version);
-  add_hfield(form, "background", background);
-  add_hfield(form, "target_id", target_id);
-  add_hfield(form, "target_length", target_length);
-  add_hfield(form, "target_pspm", target_pspm);
-  add_hfield(form, "target_rc", rc);
-  add_hfield(form, "query_id", query_id);
-  add_hfield(form, "query_length", query_length);
-  add_hfield(form, "query_pspm", query_pspm);
-  add_hfield(form, "query_offset", offset);
-  tbl = document.createElement("table");
-  row = tbl.insertRow(tbl.rows.length);
-  add_label(row.insertCell(-1),"Image Type", "pop_dl_type");
-  add_label(row.insertCell(-1), "Error bars", "pop_dl_err");
-  add_label(row.insertCell(-1), "SSC", "pop_dl_ssc");
-  add_label(row.insertCell(-1), "Flip", "pop_dl_flip");
-  add_label(row.insertCell(-1), "Width", "pop_dl_width");
-  add_label(row.insertCell(-1), "Height", "pop_dl_height");
-  row.insertCell(-1).appendChild(document.createTextNode("\u00A0"));
-  row = tbl.insertRow(tbl.rows.length);
-  add_combo(row.insertCell(-1), "image_type", {"png" : "PNG (for web)", "eps" : "EPS (for publication)"}, "png");
-  add_combo(row.insertCell(-1), "error_bars", {"1" : "yes", "0" : "no"}, "1");
-  add_combo(row.insertCell(-1), "small_sample_correction", {"0" : "no", "1" : "yes"}, "0");
-  add_combo(row.insertCell(-1), "flip", {"0" : "no", "1" : "yes"}, "0");
-  add_tfield(row.insertCell(-1), "image_width", total_length, 2);
-  add_tfield(row.insertCell(-1), "image_height", 10, 2);
-  add_submit(row.insertCell(-1), "Download");
-  form.appendChild(tbl);
-  box.appendChild(form);
-  cell.appendChild(box);
-}
-function create_title(title, help_topic) {
-  "use strict";
-  var title_ele, words, link, helpdiv;
-  title_ele = document.createElement("h4");
-  words = document.createTextNode(title + "\u00A0"); // non-breaking space
-  title_ele.appendChild(words);
-  if (help_topic) {
-    title_ele.appendChild(help_button(help_topic));
-  }
-  return title_ele;
-}
-function add_hfield(form, name, value) {
-  "use strict";
-  var hidden;
-  hidden = document.createElement("input");
-  hidden.type = "hidden";
-  hidden.name = name;
-  hidden.value = value;
-  form.appendChild(hidden);
-}
-function add_label(ele, label, help_topic) {
-  "use strict";
-  var label_b;
-  ele.className = "downloadTd";
-  label_b = document.createElement("b");
-  label_b.appendChild(document.createTextNode(label));
-  ele.appendChild(label_b);
-  if (help_topic) {
-    ele.appendChild(document.createTextNode("\u00A0"));
-    ele.appendChild(help_button(help_topic));
-  }
-}
-function add_tfield(ele, name, value, size) {
-  "use strict";
-  var field;
-  ele.className = "downloadTd";
-  field = document.createElement("input");
-  field.type = "text";
-  field.style.marginLeft = "5px";
-  field.name = name;
-  field.value = value;
-  field.size = size;
-  ele.appendChild(field);
-}
-function add_combo(ele, name, options, selected) {
-  "use strict";
-  var combo, value, display, option;
-  ele.className = "downloadTd";
-  combo = document.createElement("select");
-  combo.name = name;
-  combo.style.marginLeft = "5px";
-  for (value in options) {
-    //exclude inherited properties and undefined properties
-    if (!options.hasOwnProperty(value) || options[value] === undefined) continue;
-    display = options[value];
-    option = document.createElement("option");
-    option.value = value;
-    if (value == selected) option.selected = true;
-    option.appendChild(document.createTextNode(display));
-    combo.appendChild(option);
-  }
-  ele.appendChild(combo);
-}
-function add_submit(ele, value) {
-  "use strict";
-  var submit;
-  ele.className = "downloadTd";
-  submit = document.createElement("input");
-  submit.type = "submit";
-  submit.value = value;
-  ele.appendChild(submit);
-}
-function create_form(path,method) {
-  "use strict";
-  var form;
-  method = method || "post";
-  form = document.createElement("form");
-  form.method = method;
-  form.action = path;
-  return form;
-}
-*/
 var tomtom_alphabet = new Alphabet(data.alphabet, data.background);
 
 var DelayLogoTask = function(logo, canvas) {
@@ -241,15 +22,40 @@ function make_logo(alphabet, pspm, rc, offset, className) {
   return canvas;
 }
 
-function make_name(motif) {
-  return motif.id + (typeof motif.alt === "string" ? " (" + motif.alt + ")" : "");
+function make_name(motif, should_link) {
+  var name, link;
+  name = motif.id + (typeof motif.alt === "string" ? " (" + motif.alt + ")" : "");
+  if (should_link && typeof motif.url === "string") {
+    link = document.createElement("a");
+    link.href = motif.url;
+    link.appendChild(document.createTextNode(name));
+    return link;
+  } else {
+    return document.createTextNode(name);
+  }
+}
+
+function make_logo_form() {
+  $("logo_form").action = site_url + "/utilities/generate_logo";
+  $("download_submit").addEventListener("click", function() {
+    toggle_class(document.getElementById("download"), "hidden", true);
+    if (typeof custom_logo.previous !== "undefined") {
+      toggle_class(custom_logo.previous, "hide_message", false);
+    }
+  }, false);
+  $("download_cancel").addEventListener("click", function() {
+    toggle_class(document.getElementById("download"), "hidden", true);
+    if (typeof custom_logo.previous !== "undefined") {
+      toggle_class(custom_logo.previous, "hide_message", false);
+    }
+  }, false);
 }
 
 function make_alignment(query, target, rc, offset) {
   var logo, query_pspm, target_pspm;
-  logo = new Logo(tomtom_alphabet, "Tomtom");
-  query_pspm = new Pspm(query.pwm, make_name(query), 0, 0, query.nsites);
-  target_pspm = new Pspm(target.pwm, make_name(target), 0, 0, target.nsites);
+  logo = new Logo(tomtom_alphabet, "");
+  query_pspm = new Pspm(query.pwm, query.id, 0, 0, query.nsites);
+  target_pspm = new Pspm(target.pwm, target.id, 0, 0, target.nsites);
   if (rc) target_pspm.reverse_complement(tomtom_alphabet);
   logo.add_pspm(target_pspm, (offset < 0 ? -offset : 0));
   logo.add_pspm(query_pspm, (offset < 0 ? 0 : offset));
@@ -279,7 +85,7 @@ function make_preview() {
     row.querySelector(".pview_logo").appendChild(make_logo(tomtom_alphabet, new Pspm(query.pwm)));
     row.querySelector(".pview_matches").appendChild(document.createTextNode(matches.length));
     row_mlist = row.querySelector(".pview_list");
-    for (j = 0; j < Math.min(10, matches.length); j++) {
+    for (j = 0; j < matches.length; j++) {
       if (j > 0) row_mlist.appendChild(document.createTextNode(",\u2003 "));// EM Space
       match = matches[j];
       tidx = match.idx;
@@ -318,9 +124,73 @@ function make_target_dbs() {
   $("link_after_target_db").href = (data.all_matches.length > 0 ? "#query_" + data.all_matches[0].idx : "#program");
 }
 
+function custom_logo(evt) {
+  "use strict";
+  function helper(qidx, tidx, rc, offset) {
+    "use strict";
+    return function() {
+      if ($("dl_flip").value == "1") {
+        $("dl_rc1").value = (rc ? "0" : "1");
+        $("dl_rc2").value = "1";
+        $("dl_shift").value = -(data.targets[tidx].len - (data.queries[qidx].len + offset));
+      } else {
+        $("dl_rc1").value = (rc ? "1" : "0");
+        $("dl_rc2").value = "0";
+        $("dl_shift").value = -offset;
+      }
+    };
+  }
+  var download_prompt, qidx, tidx, rc, offset, query, target, qmotif, tmotif;
+  var flip_handler, targ;
+  // determine if we clicked on a link (because we want to ignore that click)
+  if (evt.target) targ = evt.target;
+  else if (evt.srcElement) targ = evt.srcElement;
+  if (targ.nodeType == 3) targ = targ.parentNode; // defeat Safari bug
+  if (targ.tagName == "A") {
+    evt.stopPropagation();
+    return;
+  }
+  // get the download prompt
+  download_prompt = document.getElementById("download");
+  // hide previous showing of the download prompt
+  toggle_class(download_prompt, "hidden", true);
+  if (typeof custom_logo.previous !== "undefined") {
+    toggle_class(custom_logo.previous, "hide_message", false);
+  }
+  if (typeof custom_logo.flip_handler !== "undefined") {
+    $("dl_flip").removeEventListener("change", custom_logo.flip_handler, false);
+  }
+  // reset defaults on prompt
+  $("dl_flip").value = "0";
+  $("dl_width").value = "";
+  $("dl_height").value = "";
+  // configure download prompt to the selected logo
+  qidx = parseInt(this.getAttribute("data-qidx"), 10);
+  query = data.queries[qidx];
+  tidx = parseInt(this.getAttribute("data-tidx"), 10);
+  target = data.targets[tidx];
+  rc = (this.getAttribute("data-rc") == "true");
+  offset = parseInt(this.getAttribute("data-offset"), 10);
+  tmotif = new Pspm(target.pwm, "1", 0, 0, target.nsites, target.evalue);
+  qmotif = new Pspm(query.pwm, "2", 0, 0, query.nsites, query.evalue);
+  $("dl_motifs").value = tmotif.as_meme({"with_header": true, "alphabet": tomtom_alphabet}) + qmotif.as_meme();
+  $("dl_label1").value = target.id;
+  $("dl_label2").value = query.id;
+  flip_handler = helper(qidx, tidx, rc, offset);
+  $("dl_flip").addEventListener("change", flip_handler, false);
+  custom_logo.flip_handler = flip_handler;
+  flip_handler();
+  // position and display the download prompt
+  position_popup(this.querySelector("canvas"), download_prompt, 1);
+  toggle_class(download_prompt, "hidden", false);
+  toggle_class(this, "hide_message", true);
+  custom_logo.previous = this;
+}
+
 function make_matches() {
-  var i, j, matches_box, match_box, match_entry, box, name, links, entries, entry, match_name;
-  var qidx, query, tidx, target, matches, overlap, rc;
+  var i, j, matches_box, match_box, match_entry, box, links, entries, entry;
+  var qidx, query, tidx, target, matches, overlap, rc, logo_container;
+  var prev_query_link, next_query_link;
   matches_box = $("matches");
   match_box = matches_box.querySelector(".match_box");
   matches_box.removeChild(match_box);
@@ -330,12 +200,12 @@ function make_matches() {
     query = data.queries[qidx];
     box = match_box.cloneNode(true);
     box.id = "query_" + qidx;
-    name = box.querySelector(".query_name");
-    name.appendChild(document.createTextNode(query.id));
-    if (typeof query.alt === "string") name.appendChild(document.createTextNode(" (" + query.alt + ")"));
+    box.querySelector(".query_name").appendChild(make_name(query, false));
     links = box.querySelector(".links");
-    links.querySelector(".prev").href = (i == 0 ? "#target_dbs" : "#query_" + data.all_matches[i-1].idx);
-    links.querySelector(".next").href = ((i + 1) >= data.all_matches.length ? "#program" : "#query_" + data.all_matches[i+1].idx);
+    prev_query_link = (i == 0 ? "#target_dbs" : "#query_" + data.all_matches[i-1].idx);
+    next_query_link = ((i + 1) >= data.all_matches.length ? "#program" : "#query_" + data.all_matches[i+1].idx);
+    links.querySelector(".prev").href = prev_query_link;
+    links.querySelector(".next").href = next_query_link;
     match_entry = box.querySelector(".match_entry");
     entries = match_entry.parentNode;
     entries.removeChild(match_entry);
@@ -344,9 +214,7 @@ function make_matches() {
       target = data.targets[tidx];
       entry = match_entry.cloneNode(true);
       entry.id = "match_" + qidx + "_" + tidx;
-      match_name = entry.querySelector(".match_name");
-      match_name.appendChild(document.createTextNode(target.id));
-      if (typeof target.alt === "string") match_name.appendChild(document.createTextNode(" (" + target.alt + ")"));
+      entry.querySelector(".match_name").appendChild(make_name(target, true));
       entry.querySelector(".match_db").appendChild(document.createTextNode(data.target_dbs[target.db].name));
       entry.querySelector(".match_pvalue").appendChild(document.createTextNode(matches[j].pv));
       entry.querySelector(".match_evalue").appendChild(document.createTextNode(matches[j].ev));
@@ -362,8 +230,18 @@ function make_matches() {
       entry.querySelector(".match_offset").appendChild(document.createTextNode(matches[j].off));
       rc = (typeof matches[j].rc === "boolean" && matches[j].rc);
       entry.querySelector(".match_orientation").appendChild(document.createTextNode(rc ? "Reverse Complement" : "Normal"));
-      entry.querySelector(".logo_container").appendChild(make_alignment(query, target, rc, matches[j].off));
+      logo_container = entry.querySelector(".logo_container");
+      logo_container.appendChild(make_alignment(query, target, rc, matches[j].off));
+      logo_container.setAttribute("data-qidx", qidx);
+      logo_container.setAttribute("data-tidx", tidx);
+      logo_container.setAttribute("data-rc", rc);
+      logo_container.setAttribute("data-offset", matches[j].off);
+      logo_container.addEventListener("click", custom_logo, false);
       entries.appendChild(entry);
+      entry.querySelector(".prev_query").href = "#query_" + qidx;
+      if ((i + 1) < data.all_matches.length) entry.querySelector(".next_query").href = next_query_link;
+      if (j != 0) entry.querySelector(".prev_target").href = "#match_" + qidx + "_" + matches[j-1].idx;
+      if ((j + 1) < matches.length) entry.querySelector(".next_target").href = "#match_" + qidx + "_" + matches[j+1].idx;
     }
 
     matches_box.appendChild(box);
@@ -373,4 +251,8 @@ function make_matches() {
 
 function make_program() {
   $("link_before_program").href = (data.all_matches.length > 0 ? "#query_" + data.all_matches[data.all_matches.length - 1].idx : "#target_dbs");
+  $("version").appendChild(document.createTextNode(data.version));
+  $("release").appendChild(document.createTextNode(data.release));
+  $("cmd").value = data.cmd.join(" ");
+  $("runtime").appendChild(document.createTextNode(data.runtime.seconds));
 }
