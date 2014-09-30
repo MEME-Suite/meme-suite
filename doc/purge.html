@@ -35,6 +35,10 @@
       score is based on the BLOSUM62 matrix for proteins, and on a +5/-1
       scoring scheme for DNA. Purge can also be used to mask tandem repeats.
       It uses the XNU program for this purpose.</p>
+
+      <p><b>Warning:</b> Purge's running time is quadratic in the size of its input.
+      So purging a file <b>twice</b> as large takes <b>four</b> times as long.
+      </p>
     </div>
 
     <h3>Input</h3>
@@ -79,8 +83,7 @@
           </tr>
           <tr>
             <td class="popt">-b</td><td></td>
-            <td>Use BLAST heuristic method. This is not compatible with
-              DNA sequences.</td>
+            <td>Use BLAST heuristic method.</td>
             <td>Protein sequences use the BLAST heuristic method and DNA
               sequences use the exhaustive method.</td>
           </tr>
@@ -100,6 +103,12 @@
             <td>Use the XNU program to mask protein tandem repeats. This
               option is only compatible with protein sequences.</td>
             <td>Protein tandem repeats are not masked.</td>
+          </tr>
+          <tr>
+            <td class="popt">-o</td><td></td>
+            <td>Write output to standard output.</td>
+            <td>Output is to a file with the same name
+	    as the input file with ".&lt;method ('b' or 'e')&gt;&lt;score threshold&gt;" appended.</td>
           </tr>
         </tbody>
       </table>

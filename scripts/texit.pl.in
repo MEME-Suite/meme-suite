@@ -47,18 +47,22 @@ sub main {
   }
   pod2usage("Error: could not find tex file $file.tex") unless (-e "$file.tex");
 
+  # run latex to create PDF
+  #system('pdflatex', '-shell-escape', $file.'.tex');
   # run latex to create dvi
   system('latex', $file.'.tex');
   check('latex');
 
   # not sure why, but the original program echos the name so I do the same
-  print $file, "\n"
+  #print $file, "\n"
 
   # convert dvi to ps
   system('dvips', '-o', $file.'.ps', $file);
   check('dvips');
 
-  chmod(644, $file.'.ps');
+  #chmod(644, $file.'.ps');
+  system('chmod', '644', $file.'.ps');
+  check('chmod');
 
   # clean up
   unlink($file.'.dvi', $file.'.log');

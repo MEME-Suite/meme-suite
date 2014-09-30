@@ -37,6 +37,7 @@
 #include "motif-in.h"
 #include "matrix.h"
 #include "regress.h"
+#include "utils.h"
 
 #include "ramen_scan.h"
 
@@ -564,25 +565,6 @@ double** ramen_scan_sequences(ramen_motifs_t *motifs, ARRAY_T **seq_fscores_p) {
   return results;
 }
 
-
-/* Arrange the N elements of ARRAY in random order.
-   Only effective if N is much smaller than RAND_MAX;
-   if this may not be the case, use a better random
-   number generator. */
-void shuffle(double* array, size_t n)
-{
-  double t;
-  if (n > 1) {
-    size_t i;
-    for (i = 0; i < n - 1; i++) {
-      size_t j = i + rand() / (RAND_MAX / (n - i) + 1);
-      t = array[j];
-      array[j] = array[i];
-      array[i] = t;
-    }
-  }
-}
-
 /*
  * Using the linreg test,
  *
@@ -676,7 +658,7 @@ ramen_result_t* ramen_do_linreg_test(ramen_motifs_t *motifs, ARRAY_T *seq_fscore
     int repeat_wins = 0;
     for (j=0;j<args.repeats;j++) {
       double repeat_mse = 0;
-      shuffle(x,seq_num); //Shuffle and break the associations between x and y
+      SHUFFLE(x,seq_num); //Shuffle and break the associations between x and y
       repeat_mse = regress(seq_num, x, y, &m, &b);
       //fprintf(stderr, "Motif %d Repeat %d RMSE: %g MSE: %g\n",motif_index,j,repeat_mse,mse);
       if (repeat_mse <= mse) {

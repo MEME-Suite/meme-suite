@@ -212,10 +212,10 @@ EOF
     $types = $rest[$i+$npgms];
 
     # set up the types of figures available
-    $runs = ($types =~ /r/) ? "\\includegraphics[width=\\widtha]{plot-usage.runs.$pgm.ps}" : "";
-    $users = ($types =~ /u/) ? "\\includegraphics[width=\\widtha]{plot-usage.users.$pgm.ps}" : "";
-    $max = ($types =~ /m/) ? "\\includegraphics[width=\\widtha]{plot-usage.max.$pgm.ps}" : "";
-    $cpu = ($types =~ /c/) ? "\\includegraphics[width=\\widtha]{plot-usage.cpu.$pgm.ps}" : "";
+    $runs = ($types =~ /r/) ? "\\includegraphics[width=\\widtha]{plot-usage_runs_$pgm.ps}" : "";
+    $users = ($types =~ /u/) ? "\\includegraphics[width=\\widtha]{plot-usage_users_$pgm.ps}" : "";
+    $max = ($types =~ /m/) ? "\\includegraphics[width=\\widtha]{plot-usage_max_$pgm.ps}" : "";
+    $cpu = ($types =~ /c/) ? "\\includegraphics[width=\\widtha]{plot-usage_cpu_$pgm.ps}" : "";
 
     $text .= << 'EOF';
 \begin{figure}
@@ -271,7 +271,7 @@ EOF
   print "@BINDIR@/texit $report ; cp $report.ps $rep_dir\n";
   system("@BINDIR@/texit $report; cp $report.ps $rep_dir");
   system("ps2pdf $report.ps; cp $report.pdf $rep_dir");
-  system("cp plot-usage.*.ps $rep_dir");
+  system("cp plot-usage*.ps $rep_dir");
 } # make_report
  
 ################################################################################

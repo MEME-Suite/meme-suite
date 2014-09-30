@@ -119,6 +119,38 @@ static void init_score_set(SCORE_SET *score_set) {
   score_set->avg_min_pvalue = 0.0; // Geometric mean of min p-values for all motifs.
 }
 
+#ifdef DEBUG_SCORE
+// FIXME CEG
+void print_score_set(SCORE_SET score_set, EVD evd) {
+  int num_scores = score_set.n;
+  int g = evd.g;
+  double min_gc = evd.min_t;
+  double max_gc = evd.max_t;
+  double mu1 = evd.mu1;
+  double mu2 = evd.mu2;
+  double sigma2 = evd.sigma2;
+  double c = evd.c;
+
+  char filename[] = "score-set-x.txt";
+  filename[10] = '0' + g;
+  FILE *out = fopen(filename, "w+");
+  fprintf(out, "%d\n", num_scores);
+  fprintf(out, "%G\n", min_gc);
+  fprintf(out, "%G\n", max_gc);
+  fprintf(out, "%G\n", mu1);
+  fprintf(out, "%G\n", mu2);
+  fprintf(out, "%G\n", sigma2);
+  fprintf(out, "%G\n", c);
+
+  SCORE *scores = score_set.scores;
+  int i;
+  for (i = 0; i < num_scores; ++i) {
+    fprintf(out, "%g\n", scores[i].s);
+  }
+  fclose(out);
+}
+#endif
+
 static int p_compare(
   const void *v1,
   const void *v2
@@ -684,6 +716,10 @@ static EVD_SET fitexp(
         evd.mid_t = gc_sum/count;  // Mean GC.
         gc_mid = evd.mid_t;    // Save new mean GC.
         gc_hi = evd.max_t;    // Save new hi GC.
+#ifdef DEBUG_SCORE
+        // FIXME CEG
+        print_score_set(score_set, evd);
+#endif
         // Flag problem if exponential mean greater than Gaussian: fitting wrong tail.
         if (evd.mu1 > evd.mu2) {
           (void) sprintf(
@@ -695,16 +731,19 @@ static EVD_SET fitexp(
           fprintf(stderr, "%s\n", evd_set.msg);
           evd_set.n = 0;      // Failure.
           myfree(scores);
-         return(evd_set);
+          return(evd_set);
         }
         // Save this distribution.
         evds[g] = evd;
         i_low = i+1;
-        //fprintf(
-        //  stderr, 
-        //  "g %d min_t %.2f mid_t %.2f max_t %.2f n %d mu1 %.2f\n", 
-        //  g, evd.min_t, evd.mid_t, evd.max_t, evd.n, evd.mu1
-        //);
+#ifdef DEBUG_SCORE
+        // FIXME CEG
+        fprintf(
+          stderr, 
+          "gc-bin %d min_t %g mid_t %g max_t %g n %d mu1 %g mu2 %g sigma2 %g c %g\n", 
+          g, evd.min_t, evd.mid_t, evd.max_t, evd.n, evd.mu1, evd.mu2, evd.sigma2, evd.c
+        );
+#endif
         break;
       } // Set up range.
     } // Scores.
@@ -945,6 +984,29 @@ static EVD_SET ml_evd(
 
   return(evd_set);
 } /* ml_evd */
+
+/**********************************************************************/
+/* 
+	evd_set_bin
+
+	Find the EVD_SET bin number for length/gc content
+*/
+/**********************************************************************/
+extern int evd_set_bin(
+  double t,					/* target length or GC-content */
+  EVD_SET evd_set   /* set of EVDs */
+) {
+  int nranges = evd_set.n; /* number of length/gc bins */
+  int g;
+  for (g = 0; g < nranges; g++) {      /* find bin */
+    if (t >= evd_set.evds[g].min_t && t <= evd_set.evds[g].max_t) {
+      break;  /* found bin */
+    }
+  }
+  if (g==nranges) g--;        /* put in last bin */
+
+  return g;
+}
 
 /******************************************************************************/
 /*

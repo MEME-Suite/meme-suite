@@ -66,6 +66,8 @@ DATA_BLOCK_READER_T *new_prior_reader_from_psp(BOOLEAN_T parse_genomic_coord, co
   psp_reader->current_position = 0;
   psp_reader->sequence_header = NULL;
   psp_reader->sequence_header_len = 0;
+  psp_reader->sequence_name = NULL;
+  psp_reader->sequence_name_len = 0;
   psp_reader->psp_file = fopen(psp_reader->filename, "r");
   if (psp_reader->psp_file == NULL) {
     die(
@@ -562,7 +564,7 @@ static BOOLEAN_T parse_seq_name(
   #define BUFFER_SIZE 512
 
   static BOOLEAN_T first_time = TRUE;
-  static regex_t fasta_header_regex;
+  static regex_t ucsc_header_regex;
   static regmatch_t matches[NUM_SUBMATCHES];
 
   char error_message[ERROR_MESSAGE_SIZE];
@@ -570,15 +572,18 @@ static BOOLEAN_T parse_seq_name(
 
   if (first_time == TRUE) {
     // Initialize regular express for extracting chromsome coordinates;
-    // Expected format is name:start-stop
+    // Expected format is based on fastaFromBed name:start-stop[(+|-)][_id]
+    // e.g., ">chr1:1000-1010(-)_xyz"
+    char *regexp_str = psp_reader->parse_genomic_coord ?
+      "([^[:space:]:]+)[[:space:]]*" : "([^[:space:]]+)[[:space:]]*";
     status = regcomp(
-      &fasta_header_regex, 
-      "([^[:space:]:]+)[[:space:]]*", 
+      &ucsc_header_regex,
+      regexp_str,
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 
     if (status != 0) {
-      regerror(status, &fasta_header_regex, error_message, ERROR_MESSAGE_SIZE);
+      regerror(status, &ucsc_header_regex, error_message, ERROR_MESSAGE_SIZE);
       die(
         "Error while intitializing regular expression\n"
         "for parsing sequence name from FASTA header: %s\n", 
@@ -592,7 +597,7 @@ static BOOLEAN_T parse_seq_name(
   BOOLEAN_T found_name = FALSE;
   char* header = psp_reader->sequence_header;
   status = regexec(
-    &fasta_header_regex, 
+    &ucsc_header_regex, 
     header,
     NUM_SUBMATCHES, 
     matches, 
@@ -607,6 +612,10 @@ static BOOLEAN_T parse_seq_name(
     int name_len = matches[1].rm_eo - matches[1].rm_so;
     strncpy(buffer, header + matches[1].rm_so, name_len);
     buffer[name_len] = 0;
+    if (psp_reader->sequence_name) {
+      myfree(psp_reader->sequence_name);
+      psp_reader->sequence_name = NULL;
+    }
     psp_reader->sequence_name = strdup(buffer);
     if (psp_reader->sequence_name == NULL) {
       die("Unable to allocate memory while parsing sequence header.\n");
@@ -614,7 +623,7 @@ static BOOLEAN_T parse_seq_name(
     psp_reader->sequence_name_len = name_len;
   }
   else if(status != REG_NOMATCH ){
-    regerror(status, &fasta_header_regex, error_message, 100);
+    regerror(status, &ucsc_header_regex, error_message, 100);
     die("Error trying to parse name from sequence header: %s\n"
         "error message is %s\n",
         header, 

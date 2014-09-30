@@ -36,6 +36,7 @@ struct SEQUENCE_DB {
   int loaded;
   int excluded_tooshort;
   int excluded_nomatch;
+  int excluded_ambigs;
   int excluded_similar;
 };
 

@@ -20,7 +20,7 @@
 				   problems with EPS2 */
 #define MIN_SCORES 200		// Minimum number of scores for estimation.
 // Setting MAX_RATIO > 100 turns off stratification by GC content.
-#define MAX_RATIO 1.10		// Maximum ratio of adjacent GC ranges.
+#define MAX_RATIO 1.025		// Maximum ratio of adjacent GC ranges.
 //#define MAX_RATIO 10000		// Maximum ratio of adjacent GC ranges.
 //#define MAX_WIMP 0.9		// Maximimum allowed probability of a false "hit".
 #define MAX_WIMP 1.0		// Maximimum allowed probability of a false "hit".
@@ -253,6 +253,20 @@ extern EVD_SET fit_score_distribution(
 
 /**********************************************************************/
 /* 
+
+	evd_set_gbin
+
+	Find EVD_SET the bin number of length/gc content
+
+*/
+/**********************************************************************/
+extern int evd_set_bin(
+  double t,					/* target length or GC-content */
+  EVD_SET evd_set   /* set of EVDs */
+);
+
+/**********************************************************************/
+/* 
 	evd_set_pvalue
 
 	Compute the p-value of (score, length) pair 
@@ -281,6 +295,10 @@ extern SCORE_SET *set_up_score_set(
   MHMM_T* the_hmm               // The HMM itself.
 );
 
+#ifdef DEBUG_SCORE
+//FIXME CEG
+void print_score_set(SCORE_SET score_set, EVD evd);
+#endif
 
 #define FITEVD_H
 #endif

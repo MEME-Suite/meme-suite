@@ -1,4 +1,4 @@
-#!/usr/bin/perl test_driver --status
+#!/usr/bin/perl test_driver
 # Test gomo on single species
 &test('gomo1', '',
   'gomo', '',

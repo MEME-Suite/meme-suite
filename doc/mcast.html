@@ -24,7 +24,7 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>MCAST searches a sequence database for statistically significant
+      <p>MCAST searches a DNA sequence database for statistically significant
       clusters of non-overlapping occurrences of a given set of motifs.</p>
 
       <p>A motif "hit" is a sequence position that is sufficiently similar to
@@ -84,8 +84,39 @@
       <span class="popt">--max-stored-scores</span> option. If the maximum
       number of stored matches is reached, then MCAST will drop the least
       significant half of the matches. This behavior may result in matches
-      missing from the MCAST output, even though they would have satisified
+      missing from the MCAST output, even though they would have satisfied
       the user-specified <i>p</i>-value or <i>q</i>-value threshold.</p>
+
+      <p>MCAST can make use of position specific priors (PSPs) to improve its
+      identification of true motif occurrences. To take advantage of PSPs in
+      MCAST you use must provide two command line options. The
+      <span class="popt">--psp</span> option is used to set the name of a
+      file containing the PSP,
+      and the
+      <span class="popt">--prior-dist</span> option is used to set the name of
+      a file containing the binned distribution of the PSP.</p>
+
+      <p>
+      The PSP can be provided in
+      <a href="psp-format.html">MEME PSP file format</a>,
+      or in 
+      <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>.
+      The <a href="psp-format.html">MEME PSP file format</a> requires that a
+      PSP be included for every position in the sequence to be scanned.
+      This format is usually only practical for relatively small sequence
+      databases.
+      The
+      <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
+      accommodates sequence segments with missing PSP.
+      When no PSP is available for a given position, MCAST will use the median PSP from the PSP
+      distribution file.
+      The
+      <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
+      will work with large sequence databases, including full genomes.</p>
+
+      <p>
+      The PSP and PSP distribution files can be generated from raw scores using the 
+      <a href="create-priors.html"><code>create-priors</code></a> utility.
 
       <p style="margin-bottom:0">A full description of the algorithm may be found in:</p>
       <div class="citation">
@@ -130,11 +161,8 @@
         reporting the matches in HTML format</li>
         <li>A file named <a href="#txt_out"><code>mcast.txt</code></a>
         reporting the matches in tab-delimited format</li>
-        <li>A file named <code>mcast.gff</code> reporting the matches in
-        <a href="http://www.sanger.ac.uk/resources/software/gff/">GFF format</a></li>
-        <li>A file named <a href="#wig_out"><code>mcast.wig</code></a>
-        reporting the matches in
-        <a href="https://cgwb.nci.nih.gov/goldenPath/help/wiggle.html">wiggle track format</a></li>
+        <li>A file named <code>mcast.bed</code> reporting the matches in
+        <a href="http://genome.ucsc.edu/FAQ/FAQformat.html#format1">BED format</a></li>
       </ul>
     </div>
     <h3>Options</h3>
@@ -153,6 +181,14 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
+            <td class="popt">--alpha</td><td></td>
+            <td>
+              The fraction of all TF binding sites that are binding sites
+              for the TF of interest.
+            </td>
+            <td>1.0</td>
+          </tr>
+          <tr>
             <td class="popt">-bgfile</td><td><span class="pdat">background file</span></td>
             <td>A file with background frequencies of letters. This expects a
             <a href="bfile-format.html">markov background model</a>.
@@ -162,13 +198,6 @@
             specified in the motif file.</td>
             <td>Uses frequencies embedded in the application from the
             non-redundant database.</td>
-          </tr>
-          <tr>
-            <td class="popt">--bgweight</td><td><span class="pdat">weight</span></td>
-            <td>Add <span class="pdat">weight</span> times the background
-            frequency to the corresponding letter counts in each motif when 
-            converting them to postion specific scoring matrices.</td>
-            <td>A weight of 4.0 is used.</td>
           </tr>
           <tr>
             <td class="popt">--max-gap</td><td><span class="pdat">max gap</span></td>
@@ -199,7 +228,7 @@
               S = -log<sub>2</sub>(<span class="pdat">p</span>/<span class="pdat">pthresh</span>),
             </div>
             </td>
-            <td>The motif scaling pvalue is set to 0.0005.</td>
+            <td>The motif scaling pvalue defaults to 0.0005.</td>
           </tr>
           <script>
             wropt("all-o", {"ddash": true, "dir": "mcast_out"});
@@ -244,8 +273,53 @@
             <span class="popt">--output-ethresh</span> option.</td>
           </tr>
           <tr>
+            <td class="popt">--parse-genomic-coord</td><td>&nbsp;</td>
+            <td>When this options is specified each sequence header will be
+            checked for UCSC style genomic coordinates. These are of the form:
+            <div style="margin: 5px 0">
+              &gt;<span class="pdat">sequence name</span>:<span class="pdat"
+              >starting position</span>-<span class="pdat">ending position</span>
+            </div>
+            Where
+            <ul style="margin-top: 0; margin-bottom: 5px">
+              <li><span class="pdat">sequence name</span> is the name of the sequence,</li>
+              <li><span class="pdat">starting position</span> is the index of the first base and</li>
+              <li><span class="pdat">ending position</span> is the index of the final base.</li>
+            </ul>
+            The <span class="pdat">sequence name</span> may not contain any white space.
+            If genomic coordinates are found they will be used as the
+            coordinates in the output. When no coordinates are found the default
+            behaviour is used.</td>
+            <td>The first position in the sequence will be assumed to be 1.</td>
+          </tr>
+          <tr>
+            <td class="popt">--psp</td><td><span class="popt">file</span></td>
+            <td>File containing position specific priors (PSP) in
+            <a href="meme.html#MEME-PSP">MEME PSP format</a>
+            or 
+            <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>.
+            This file can be generated 
+            using the <a href="create-priors.html">create-priors</a> utility.</td>
+            </td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="popt">--prior-dist</td><td><span class="popt">file</span></td>
+            <td>File containing binned distribution of priors.
+            This file can be generated 
+            using the <a href="create-priors.html">create-priors</a> utility.</td>
+            <td></td>
+          </tr>
+          <!--
+          <tr>
             <td class="popt">--synth</td><td></td>
             <td>Use synthetic scores for distribution.</td>
+            <td></td>
+          </tr>
+          -->
+          <tr>
+            <td class="popt">--text</td><td><span class="popt"></span></td>
+            <td>Limits output to plain text sent to standard out.</td>
             <td></td>
           </tr>
           <script>wropt("all-verbosity");</script>
@@ -298,29 +372,6 @@
       order.</p>
     </div>
 
-    <h3 id="wig_out">Wiggle output</h3>
-    <div class="indent">
-      <p style="margin-bottom:0">The wiggle track output contains the
-      following entries:</p>
-      <ul style="margin-bottom:5px">
-        <li>A track line containing:
-        <ul>
-          <li>The track type</li>
-          <li>The source of the track (MCAST)</li>
-        </ul></li>
-        <li>A step size line containing:
-        <ul>
-          <li>The sequence name</li>
-          <li>The width of the match</li>
-        </ul></li>
-        <li>A data line containing:
-        <ul>
-          <li>The start position of the match (closed, 1-based coordinates)</li>
-          <li>A score based on the p-value of the match: -log(<i>p</i>-value) where</li>
-        </ul></li>
-      </ul>
-    <p style="margin-top:0">The wiggle track output is sorted by sequence name and position.</p>
-    </div>
     <h3>Citing</h3>
     <div class="indent">
       <p>

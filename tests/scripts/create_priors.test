@@ -1,4 +1,4 @@
-#!/usr/bin/perl test_driver --status
+#!/usr/bin/perl test_driver
 &test('create-priors1', '',
   'create-priors', '',
   [ '-oc', 'results/create-priors1', 'create-priors/DNaseHS_gm12878.wig'],

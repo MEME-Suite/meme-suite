@@ -14,7 +14,7 @@
 #define SORT(base, n, cmp) qsort(base, n, sizeof *(base), cmp)
 #define ROL(s, n, k) memrol(s, (n) * sizeof *(s), (k) * sizeof *(s))
 #define ROR(s, n, k) memror(s, (n) * sizeof *(s), (k) * sizeof *(s))
-#define SHUFFLE(base, n) shuffle(base, n, sizeof *(base))
+//#define SHUFFLE(base, n) glam2_shuffle(base, n, sizeof *(base))
 #define XREALLOC(p, n) xrealloc(p, (n) * sizeof *(p))
 #define XMALLOC(p, n) ((p) = xmalloc((n) * sizeof *(p)))
 #define COUNTOF(a) (sizeof (a) / sizeof *(a))
@@ -105,7 +105,7 @@ double rand_dbl(const double n);
 double *pick_dbl(const double *ptr, const size_t size);
 
 /* Randomly shuffle an array */
-void shuffle(void *base, size_t n, size_t size);
+//void glam2_shuffle(void *base, size_t n, size_t size);
 
 /* Get the number of digits in an integer (must be >= 0) */
 int digits(int n);

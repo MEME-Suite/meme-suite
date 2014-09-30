@@ -1,4 +1,4 @@
-#!/usr/bin/perl test_driver --status
+#!/usr/bin/perl test_driver
 my @datasets = ('crp0');
 if (&is_comprehensive()) {
   push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin', 'adh');

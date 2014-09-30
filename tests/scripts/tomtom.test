@@ -1,4 +1,4 @@
-#!/usr/bin/perl test_driver --status
+#!/usr/bin/perl test_driver
 my @mode = ("allr", "ed", "kullback",
   #"pearson",
   "sandelin", "blic1", "blic5");

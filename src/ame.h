@@ -147,7 +147,6 @@ rsc_result_t* rsc_do_spearman_test(rsc_rank_t** rankings, int motif_index);
 unsigned long long choose(unsigned n, unsigned k);
 long double logchoose(unsigned n, unsigned k);
 double* rsc_init_fisher_factorials(int len);
-void shuffle(void** array, size_t n);
 double rsc_bonferroni_correction(double, double);
 
 double rsc_score_sequence(MOTIF_T* motif, SEQ_T* seq, int scoring);

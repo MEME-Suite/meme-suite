@@ -30,6 +30,8 @@ typedef int VERBOSE_T;
 #define BIG HUGE_VAL
 #define LITTLE -BIG
 
+#define SHUFFLE(base, n) shuffle(base, n, sizeof *(base))
+
 extern VERBOSE_T verbosity;
 
 /*
@@ -522,6 +524,11 @@ char *get_command_line(int argc, char* argv[]);
  * The caller is responsible for freeing the returned string.
 ******************************************************************/
 char *get_job_description(const char* desc_file, const char* desc_message);
+
+/******************************************************************
+ * Randomly shuffle the elements of an array.
+******************************************************************/
+void shuffle(void *base, size_t n, size_t size);
 
 #endif
 

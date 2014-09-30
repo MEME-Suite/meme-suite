@@ -5,11 +5,13 @@
  * PROJECT: MEME suite
  * COPYRIGHT: 2010 UW
  ********************************************************************/
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "pssm.h"
 #include "prior-reader-from-psp.h"
+#include "array.h"
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -38,27 +40,41 @@ int main(int argc, char *argv[]) {
   DATA_BLOCK_READER_T *psp_reader = NULL;
   psp_reader = new_prior_reader_from_psp(FALSE /* Don't try to parse genomic coord.*/, filename);
   DATA_BLOCK_T *psp_block = new_prior_block();
-  double min_prior = 1.0;
-  double max_prior = 0.0;
 
+  int prior_array_size = 100;
+  ARRAY_T *raw_priors = allocate_array(prior_array_size);
+  int num_priors = 0;
   while (psp_reader->go_to_next_sequence(psp_reader) != FALSE) {
     while (psp_reader->get_next_block(psp_reader, psp_block) != FALSE) {
       double prior = get_prior_from_data_block(psp_block);
-      if (prior == 0.0L) {
-        // Skip priors that are exactly 0.0L
+      if (prior == 0.0) {
+        // Skip priors that are exactly 0.0
         continue;
       }
-      if (prior > max_prior) {
-        max_prior = prior;
+      if (num_priors == INT_MAX) {
+        die("Number of priors exceeded maximum allowed value of %d", INT_MAX);
       }
-      if (prior < min_prior) {
-        min_prior = prior;
+      set_array_item(num_priors, prior, raw_priors);
+      ++num_priors;
+      if (num_priors >= prior_array_size) {
+        resize_array(raw_priors, 2 * prior_array_size);
+        prior_array_size = 2 * prior_array_size;
       }
     }
   }
-  // Print min and max
-  printf("%6.5f\n", min_prior);
-  printf("%6.5f\n", max_prior);
+  free_data_block(psp_block);
+  free_data_block_reader(psp_reader);
+
+  ARRAY_T *priors = extract_subarray(raw_priors, 0, num_priors);
+  free_array(raw_priors);
+  double median_prior = compute_median(priors);
+  double min_prior = get_array_item(0, priors);
+  double max_prior = get_array_item(num_priors - 1, priors);
+
+  // Print min, max, and median
+  printf("#min %6.5f\n", min_prior);
+  printf("#max %6.5f\n", max_prior);
+  printf("#median %6.5f\n", median_prior);
 
   // Special case if priors are exactly uniform.
   if (min_prior == max_prior) {
@@ -66,28 +82,17 @@ int main(int argc, char *argv[]) {
     return 0;
   }
 
-  // With min and max in hand we reset the prior reader
-  // and re-read all the priors assigning them to bins.
-
   // Create the array of bins, intialized to 0.
   double *prior_dist = mm_calloc(num_bins, sizeof(double));
-
-  psp_reader->reset(psp_reader);
-
-  // Since we've reset the reader we need a new data block.
-  free_data_block(psp_block);
-  psp_block = new_prior_block();
   double scale = (num_bins - 1) / (max_prior - min_prior);
   double offset = min_prior;
-  size_t num_priors = 0;
-  size_t dist_index = 0;
-  while (psp_reader->go_to_next_sequence(psp_reader) != FALSE) {
-    while (psp_reader->get_next_block(psp_reader, psp_block) != FALSE) {
-      double prior = get_prior_from_data_block(psp_block);
+  int dist_index = 0;
+
+  int i;
+  for (i = 0; i < num_priors; ++i) {
+      double prior = get_array_item(i, priors);
       dist_index = raw_to_scaled(prior, 1, scale, offset);
       ++prior_dist[dist_index];
-      ++num_priors;
-    }
   }
 
   for (dist_index = 0; dist_index < num_bins; ++dist_index) {

@@ -403,6 +403,13 @@ void normalize_subarray(
   ARRAY_T* array
 );
 
+/***********************************************************************
+ * extract_subarray
+ * Extract a sub-array.
+ * Uses half-open, 0 based coordinates [0,num_items)
+ ***********************************************************************/
+ARRAY_T* extract_subarray (ARRAY_T* array, const int start, const int end);
+
 #endif
 #endif
 

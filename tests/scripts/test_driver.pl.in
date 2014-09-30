@@ -108,7 +108,7 @@ sub setup {
     "cores=i" => \$cores,
     "comprehensive" => \$comprehensive,
     "noclean" =>\$noclean,
-    "status" => \$report_status,
+    "status" => sub { $report_status = 0; },
     "help|?" => \$help
   ) or pod2usage(2);
   pod2usage(0) if $help;

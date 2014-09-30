@@ -80,7 +80,6 @@ typedef struct options {
   char* seq_filename;           // Name of file containg sequences.
   char* seq_name;               // Use this sequence name in the output.
 
-  int max_seq_length;    // Maximum allowed sequence length.
   int max_stored_scores; // Maximum number of matches to store per pattern.
 
   double alpha;       // Non-motif specific scale factor.
@@ -157,7 +156,6 @@ static void process_command_line(
   cmdoption const fimo_options[] = {
     {"alpha", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
-    {"max-seq-length", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
     {"max-strand", NO_VALUE},
     {"motif", REQUIRED_VALUE},
@@ -185,7 +183,6 @@ static void process_command_line(
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
     "     --bgfile <background> (default from NR sequence database)\n"
-    "     --max-seq-length <int> (default=2.5e8)\n"
     "     --max-stored-scores <int> (default=100000)\n"
     "     --max-strand\n"
     "     --motif <id> (default=all)\n"
@@ -203,7 +200,8 @@ static void process_command_line(
     "     --verbosity [1|2|3|4] (default 2)\n"
     "     --version (print the version and exit)\n"
     "\n"
-    "   Use \'-\' for <sequence file> to read the database from standard input.\n"
+    "   When scanning with a single motif use \'-\' for <sequence file> to\n"
+    "     read the database from standard input.\n"
     "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
     "\n";
 
@@ -226,7 +224,6 @@ static void process_command_line(
   options->prior_distribution_filename = NULL;
   options->seq_filename = NULL;
 
-  options->max_seq_length = MAX_SEQ;
   options->max_stored_scores = 100000;
 
 
@@ -268,10 +265,6 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "alpha") == 0) {
       options->alpha = atof(option_value);
-    }
-    else if (strcmp(option_name, "max-seq-length") == 0) {
-      // Use atof and cast to be able to read things like 1e8.
-      options->max_seq_length = (int)atof(option_value);
     }
     else if (strcmp(option_name, "max-stored-scores") == 0) {
       // Use atof and cast to be able to read things like 1e8.
@@ -693,13 +686,13 @@ static long fimo_score_sequence(
 
     if (scoreable_site == TRUE) {
       if (rev_pssm != NULL && options->max_strand == TRUE) {
-        // Report the larger of the two scores for this site.
-        if (fwd_match.score < rev_match.score) {
-          fimo_record_score(options, pattern, scanned_seq, reservoir, &rev_match);
+        // Report the larger of the two scores for this site or choose 
+        // randomly if tied..
+        FIMO_MATCH_T *match_p = &fwd_match;
+        if (rev_match.score > fwd_match.score || (rev_match.score == fwd_match.score && my_drand()>0.5)) {
+          match_p = &rev_match; 
         }
-        else {
-          fimo_record_score(options, pattern, scanned_seq, reservoir, &fwd_match);
-        }
+        fimo_record_score(options, pattern, scanned_seq, reservoir, match_p);
       }
       else {
         // Certainly record the forward score
@@ -754,6 +747,7 @@ static void fimo_score_each_motif(
   // Count of all motifs including rev. comp. motifs
   int num_motifs = arraylst_size(motifs);
   int motif_index = 0;
+  bool need_reset = false;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
@@ -770,6 +764,20 @@ static void fimo_score_each_motif(
           motif_id,
           get_motif_length(motif)
         );
+      }
+
+      // Only do this if we have more than one motif so users can
+      // actually use "-" for sequences with one motif
+      if (need_reset) {
+        // Reset to start of sequence data. 
+        fasta_reader->reset(fasta_reader);
+        if (psp_reader) {
+           psp_reader->reset(psp_reader);
+        }
+
+        if (!options->text_only) {
+          clear_reservoir(reservoir);
+        }
       }
 
       // Build PSSM for motif and tables for p-value calculation.
@@ -893,20 +901,11 @@ static void fimo_score_each_motif(
         free_pattern(pattern);
       }
 
-      // Reset to start of sequence data.
-      fasta_reader->reset(fasta_reader);
-      if (psp_reader) {
-         psp_reader->reset(psp_reader);
-      }
-
-      if (!options->text_only) {
-        clear_reservoir(reservoir);
-      }
-
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);
 
+      need_reset = true;
     }
     else {
       if (verbosity >= NORMAL_VERBOSE) {
@@ -981,12 +980,6 @@ static  void print_settings_xml(
     "<setting name=\"%s\">%s</setting>\n",
     "scan both strands",
     boolean_to_string(options->scan_both_strands)
-  );
-  fprintf(
-    out,
-    "<setting name=\"%s\">%d</setting>\n",
-    "max sequence length",
-    options->max_seq_length
   );
   fprintf(
     out,

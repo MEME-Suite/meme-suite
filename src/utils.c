@@ -351,9 +351,6 @@ void myassert
   }
 }
 
-
-
-
 /********************************************************************
  * void mm_malloc, mm_calloc, mm_realloc
  *
@@ -1308,6 +1305,45 @@ char *get_job_description(const char* desc_file, const char* desc_message) {
   desc = mm_realloc(desc, sizeof(char) * (i + 1));
   // return description
   return desc;
+}
+
+/********************************************************************************
+Generate random integer in range 0..n-1
+********************************************************************************/
+int rand_int(const unsigned n) {  /* from C FAQ */
+  unsigned d, threshold, r;
+  assert(n > 0);
+  assert(n <= RAND_MAX + 1u);
+  d = (RAND_MAX + 1u) / n;
+  threshold = d * n;
+  do {
+    r = rand();
+  } while(r >= threshold);
+  return r / d;
+}
+
+/********************************************************************************
+Swap to memory regions.
+********************************************************************************/
+void memswap(void *s, void *t, size_t n) {
+  char *a = s;
+  char *b = t;
+
+  while (n--) {  /* if n > 0, do-while might be faster? */
+    const char tmp = *a;
+    *a++ = *b;
+    *b++ = tmp;
+  }
+}
+
+/********************************************************************************
+ * Arrange the N elements of ARRAY in random order.
+********************************************************************************/
+void shuffle(void *base, size_t n, size_t size) {
+  for (; n > 1; --n) {
+    const int r = rand_int(n);
+    memswap((char *)base + (n-1) * size, (char *)base + r * size, size);
+  }
 }
 
 /*

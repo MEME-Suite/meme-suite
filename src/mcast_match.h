@@ -46,40 +46,8 @@ void free_mcast_match(void* m);
  * Freeing the mcast_match will free the motif_hits that have been added.
  ***********************************************************************/
 void add_mcast_match_motif_hit(
-    MOTIF_HIT_T *motif_hit, 
-    MCAST_MATCH_T* mcast_match
-);
-
-/***********************************************************************
- * print_mcast_match
- *
- * This function prints the data from mcast_match object
- *
- ***********************************************************************/
-void print_mcast_match(FILE *output, void *m);
-
-/**********************************************************************
-  print_cisml_from_mcast_matches
-
-  Print a heap of mcast_matches asCisML XML
-**********************************************************************/
-void print_mcast_matches_as_cisml(
-  BOOLEAN_T stats_available,
-  int num_matches,
-  MCAST_MATCH_T **mcast_matches,
-  MHMMSCAN_OPTIONS_T *options
-);
-
-/**********************************************************************
-  print_mcast_matches_as_text
-
-  Print a heap of mcast_matches as plain text.
-**********************************************************************/
-void print_mcast_matches_as_text(
-  BOOLEAN_T stats_available,
-  int num_matches,
-  MCAST_MATCH_T **mcast_matches,
-  MHMMSCAN_OPTIONS_T *options
+  MCAST_MATCH_T* mcast_match,
+  MOTIF_HIT_T *motif_hit
 );
 
 /***********************************************************************
@@ -96,12 +64,40 @@ void print_mcast_matches_as_text(
 int compare_mcast_matches(void *m1, void *m2);
 
 /***********************************************************************
+ * compare_mcast_match_pvalues
+ *
+ * This function compares the p-values of two MCAST matches
+ * and returns -1, 0, or 1 as the p-value of the 1st argument is
+ * less than, equal to, or greater than the p-value of the 2nd argument.
+ *
+ ***********************************************************************/
+int compare_mcast_match_pvalues(const void *param1, const void *param2);
+
+/***********************************************************************
+ * rev_compare_mcast_match_pvalues
+ *
+ * This function compares the p-values of two MCAST matches
+ * and returns 1, 0, or -1 as the p-value of the 1st argument is
+ * less than, equal to, or greater than the p-value of the 2nd argument.
+ *
+ ***********************************************************************/
+int rev_compare_mcast_match_pvalues(const void *param1, const void *param2);
+
+/***********************************************************************
+ * get_mcast_match_cluster_id
+ *
+ * This function returns the cluster id from an MCAST match object.
+ *
+ ***********************************************************************/
+int get_mcast_match_cluster_id(MCAST_MATCH_T *match);
+
+/***********************************************************************
  * set_mcast_match_seq_name
  *
  * This function sets the seq_name for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_seq_name(char *name, MCAST_MATCH_T *match);
+void set_mcast_match_seq_name(MCAST_MATCH_T *match, char *name);
 
 /***********************************************************************
  * get_mcast_match_seq_name
@@ -120,7 +116,7 @@ char *get_mcast_match_seq_name(MCAST_MATCH_T *match);
  * is destroyed.
  *
  ***********************************************************************/
-void set_mcast_match_sequence(char *sequence, MCAST_MATCH_T *match);
+void set_mcast_match_sequence(MCAST_MATCH_T *match, char *sequence);
 
 /***********************************************************************
  * get_mcast_match_sequence
@@ -134,12 +130,28 @@ void set_mcast_match_sequence(char *sequence, MCAST_MATCH_T *match);
 char *get_mcast_match_sequence(MCAST_MATCH_T *match);
 
 /***********************************************************************
+ * set_mcast_match_gc_bin
+ *
+ * This function sets the gc_bin for an MCAST match object.
+ *
+ ***********************************************************************/
+void set_mcast_match_gc_bin(MCAST_MATCH_T *match, int gc_bin);
+
+/***********************************************************************
+ * get_mcast_match_gc_bin
+ *
+ * This function gets the gc_bin for an MCAST match object.
+ *
+ ***********************************************************************/
+int get_mcast_match_gc_bin(MCAST_MATCH_T *match);
+
+/***********************************************************************
  * set_mcast_match_score
  *
  * This function sets the score for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_score(double score, MCAST_MATCH_T *match);
+void set_mcast_match_score(MCAST_MATCH_T *match, double score);
 
 /***********************************************************************
  * get_mcast_match_score
@@ -155,7 +167,7 @@ double get_mcast_match_score(MCAST_MATCH_T *match);
  * This function sets the gc value for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_gc(double gc, MCAST_MATCH_T *match);
+void set_mcast_match_gc(MCAST_MATCH_T *match, double gc);
 
 /***********************************************************************
  * get_mcast_match_gc
@@ -171,7 +183,7 @@ double get_mcast_match_gc(MCAST_MATCH_T *match);
  * This function sets the evalue for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_evalue(double evalue, MCAST_MATCH_T *match);
+void set_mcast_match_evalue(MCAST_MATCH_T *match, double evalue);
 
 /***********************************************************************
  * get_mcast_match_evalue
@@ -187,7 +199,7 @@ double get_mcast_match_evalue(MCAST_MATCH_T *match);
  * This function sets the pvalue for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_pvalue(double pvalue, MCAST_MATCH_T *match);
+void set_mcast_match_pvalue(MCAST_MATCH_T *match, double pvalue);
 
 /***********************************************************************
  * get_mcast_match_pvalue
@@ -198,22 +210,12 @@ void set_mcast_match_pvalue(double pvalue, MCAST_MATCH_T *match);
 double get_mcast_match_pvalue(MCAST_MATCH_T *match);
 
 /***********************************************************************
- * rev_compare_mcast_match_pvalues
- *
- * This function compares the p-values of two MCAST matches
- * and returns 1, 0, or -1 as the p-value of the 1st argument is
- * less than, equal to, or greater than the p-value of the 2nd argument.
- *
- ***********************************************************************/
-int rev_compare_mcast_match_pvalues(const void *param1, const void *param2);
-
-/***********************************************************************
  * set_mcast_match_qvalue
  *
  * This function sets the qvalue for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_qvalue(double qvalue, MCAST_MATCH_T *match);
+void set_mcast_match_qvalue(MCAST_MATCH_T *match, double qvalue);
 
 /***********************************************************************
  * get_mcast_match_qvalue
@@ -229,7 +231,7 @@ double get_mcast_match_qvalue(MCAST_MATCH_T *match);
  * This function sets the match start position for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_start(size_t start, MCAST_MATCH_T *match);
+void set_mcast_match_start(MCAST_MATCH_T *match, size_t start);
 
 /***********************************************************************
  * get_mcast_match_start
@@ -245,7 +247,7 @@ size_t get_mcast_match_start(MCAST_MATCH_T *match);
  * This function sets the match stop position for an MCAST match object.
  *
  ***********************************************************************/
-void set_mcast_match_stop(size_t stop, MCAST_MATCH_T *match);
+void set_mcast_match_stop(MCAST_MATCH_T *match, size_t stop);
 
 /***********************************************************************
  * get_mcast_match_stop
@@ -333,5 +335,37 @@ size_t get_motif_hit_stop(MOTIF_HIT_T* motif_hit);
  *
  ***********************************************************************/
 double get_motif_hit_pvalue(MOTIF_HIT_T* motif_hit);
+
+/***********************************************************************
+ * print_mcast_match
+ *
+ * This function prints the data from mcast_match object
+ *
+ ***********************************************************************/
+void print_mcast_match(FILE *output, void *m);
+
+/**********************************************************************
+  print_cisml_from_mcast_matches
+
+  Print a heap of mcast_matches asCisML XML
+**********************************************************************/
+void print_mcast_matches_as_cisml(
+  BOOLEAN_T stats_available,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
+  MHMMSCAN_OPTIONS_T *options
+);
+
+/**********************************************************************
+  print_mcast_matches_as_text
+
+  Print a heap of mcast_matches as plain text.
+**********************************************************************/
+void print_mcast_matches_as_text(
+  BOOLEAN_T stats_available,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
+  MHMMSCAN_OPTIONS_T *options
+);
 
 #endif
