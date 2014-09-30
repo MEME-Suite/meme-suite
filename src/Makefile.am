@@ -287,7 +287,7 @@ fitevd_SOURCES = fitevd.c
 
 gendb_CFLAGS = -DMAIN $(AM_CFLAGS)
 gendb_LDADD = libcommon.la
-gendb_SOURCES = gendb.c mtwist.c
+gendb_SOURCES = gendb.c
 
 getsisze_CFLAGS = $(AM_CFLAGS)
 getsize_LDADD = libcommon.la
@@ -350,8 +350,7 @@ gomo_SOURCES = \
   gomo_highlight.c \
   merger.c \
   ranksum_test.c \
-  read_csv.c \
-  mtwist.c
+  read_csv.c
 
 gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
 gomo_highlight_LDADD = libcommon.la

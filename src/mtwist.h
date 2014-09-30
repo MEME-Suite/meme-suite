@@ -280,6 +280,11 @@ extern int		mt_loadstate(FILE* statefile);
 #ifdef __cplusplus
 #endif /* __cplusplus */
 
+/*
+  Compile on Mac OSX 10.7.5 fails unless we comment out the following
+  prototypes using the ifdef.
+*/
+#ifdef comment_out_for_osx
 extern uint32_t		mts_lrand(mt_state* state);
 					/* Generate 32-bit value, any gen. */
 #ifdef UINT64_MAX
@@ -304,6 +309,7 @@ extern double		mt_drand(void);
 extern double		mt_ldrand(void);
 					/* Generate floating value */
 					/* Slower, with 64-bit precision */
+#endif
 
 /*
  * Tempering parameters.  These are perhaps the most magic of all the magic
@@ -375,7 +381,8 @@ extern double		mt_64_to_double;
 #ifdef __cplusplus
 #define MT_EXTERN			/* C++ doesn't need static */
 #else /* __cplusplus */
-#define MT_EXTERN	extern		/* C (at least gcc) needs extern */
+//#define MT_EXTERN	extern		/* C (at least gcc) needs extern */
+#define MT_EXTERN	static 		/* C (at least gcc) needs extern */
 #endif /* __cplusplus */
 #endif /* MT_EXTERN */
 

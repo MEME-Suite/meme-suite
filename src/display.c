@@ -2493,7 +2493,6 @@ static void print_site_diagrams(
   best_motifs = false; // use all sites 
   m_thresh = 1; // show all sites as strong 
   stype = (alph_has_complement(dataset->alph) ? (model->invcomp ? Combine : Norc) : Unstranded);
-  nseqs_with_sites; // number of sequences with sites 
   seqlist = NULL; // ordered list of sequences w/sites 
   hits = NULL; // store hits 
   pvalues = NULL; // store pvalues 
