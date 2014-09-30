@@ -1241,6 +1241,7 @@ static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
     "orient\t"
     "count\t"
     "total\t"
+    "unadj-pv\t"
     "p-value\t",
     text_file
   );
@@ -1268,6 +1269,7 @@ void end_spamo_text(FILE *text_file) {
     "# orient:\tThe (combination) of quadrants for which occurrences\n#\t\tof this spacing are combined\n"
     "# count:\tThe number of occurrences of the secondary motif with the\n#\t\tgiven spacing and orientation to the primary motif.\n"
     "# total:\tThe total number of occurrences of the secondary motif within the\n#\t\tmargins around the best primary motif occurrence.\n"
+    "# unadj-pv:\tThe p-value of the gap, adjusted only for\n#\t\tthe number of gaps tested (as controlled by the -range switch).\n"
     "# p-value:\tThe p-value of the gap and orientation, adjusted for\n#\t\tnine combinations of quadrants times the number of gaps tested\n#\t\t(as controlled by the -range switch).\n",
     text_file);
   fclose(text_file);

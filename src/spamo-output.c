@@ -252,7 +252,7 @@ void output_secondary_motif_txt(FILE *txt_output,
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     // Output txt line.
-    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%d\t%d\t%d\t%.2e\n",
+    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%d\t%d\t%d\t%.2e\t%.2e\n",
       get_motif_id(primary_motif),
       strcmp(get_motif_id2(primary_motif), "") ? get_motif_id2(primary_motif) : ".",
       smotif->db->name,
@@ -268,6 +268,7 @@ void output_secondary_motif_txt(FILE *txt_output,
       sig.orient, // orientation
       smotif->spacings[sig.orient].count[sig.bin], // count
       smotif->total_spacings, // total occurrences of secondary in margins
+      sig.pvalue < 1e-10 ? sig.pvalue/NORIENTS : 1-pow((1-sig.pvalue),1.0/NORIENTS),
       sig.pvalue
     );
   }
