@@ -936,7 +936,8 @@ ARRAY_T* get_background(ALPH_T *alph, char* bg_filename) {
  * Parse a line of the background file
  */
 static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, int order, STR_T *line, ARRAY_T *tuples) {
-  char *symbols, *symbol;
+  char *symbol;
+  char symbols[101];
   double frequency;
   int matches, index, symbol_index, i, ntuples;
   // remove everything after a comment
@@ -946,7 +947,8 @@ static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, int 
       break;
     }
   }
-  matches = sscanf(str_internal(line), " %ms %lf ", &symbols, &frequency);
+  // I did want to use %ms here but Mac OS doesn't support it
+  matches = sscanf(str_internal(line), " %100s %lf ", symbols, &frequency);
   if (matches == 2) {
     // convert the symbols into an index
     index = 0;
@@ -984,7 +986,6 @@ static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, int 
       set_array_item(index, frequency, tuples);
     }
   }
-  if (matches >= 1) free(symbols);
 }
 
 /*
