@@ -430,10 +430,10 @@ spamo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 spamo_SOURCES = \
   cisml-sax.c \
   spamo.c \
-  spamo-cisml.c \
   spamo-matches.c \
   spamo-output.c \
   spamo-scan.c
+  #spamo-cisml.c
 
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 tomtom_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)

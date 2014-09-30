@@ -342,6 +342,11 @@ const char* alph_string(ALPH_T *alph);
 #define alph_is_wildcard(alph, letter) ((alph)->encode[(uint8_t)(letter)] == (alph)->wildcard)
 
 /*
+ * Get the number of ambiguous letters in a string.
+*/
+int get_num_ambiguous_letters(ALPH_T *alph, char *string, int length);
+
+/*
  *  Tests the letter against the alphabet. If the alphabet is unknown
  *  it attempts to find a predefined alphabet that matches the letter.
  *  For simplicy this assumes you will pass indexes in asscending order.

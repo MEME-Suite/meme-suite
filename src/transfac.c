@@ -26,51 +26,6 @@ struct transfac_motif {
 };
 
 /***********************************************************************
- * Allocate memory for a MEME motif
- ***********************************************************************/
-MOTIF_T* allocate_motif(
-  char *id, 
-  ALPH_T* alph, 
-  MATRIX_T* scores,
-  MATRIX_T* freqs
-){
-  MOTIF_T* motif = mm_malloc(sizeof(MOTIF_T));
-
-  assert(id != NULL);
-
-  if (freqs != NULL || scores != NULL) {
-    die(
-      "A matrix of scores, or frequencies, or both, "
-      "must be provided when allocating a motif\n"
-    );
-  }
-
-  motif->length = get_num_rows(motif->freqs);
-  motif->alph = alph_hold(alph);
-  motif->flags = 0;
-  motif->evalue = 0.0;
-  motif->log_evalue = -HUGE_VAL;
-  motif->num_sites = 0.0;
-  motif->complexity = 0.0;
-
-  int length = strlen(id) + 1;
-  strncpy(motif->id, id, MIN(length, MAX_MOTIF_ID_LENGTH));
-
-  if (scores != NULL) {
-    motif->scores = duplicate_matrix(scores);
-  }
-  if (scores != NULL) {
-    motif->freqs = duplicate_matrix(freqs);
-  }
-
-  motif->url = NULL;
-  motif->trim_left = 0;
-  motif->trim_right = 0;
-
-  return motif;
-}
-
-/***********************************************************************
  * Allocate memory for a transfac motif
  ***********************************************************************/
 TRANSFAC_MOTIF_T *new_transfac_motif(
@@ -460,7 +415,7 @@ MOTIF_T *convert_transfac_motif_to_meme_motif(
     }
   }
 
-  MOTIF_T *meme_motif = allocate_motif(id, motif->alph, NULL, freqs);
+  MOTIF_T *meme_motif = allocate_motif(id, "", motif->alph, freqs, NULL);
   meme_motif->scores = log_odds;
   return meme_motif;
 }

@@ -167,6 +167,48 @@ LINK_T *linklst_add(void *item, LINKLST_T *linklst) {
 }
 
 /*
+ * Return a copy of a linked list.
+ */
+LINKLST_T *linklst_copy(LINKLST_T *linklst) {
+  LINKLST_T *new_list = linklst_create();
+  LINK_T *link = linklst->first;
+  while (link) {
+    linklst_add(link->item, new_list);
+    link = link->after;
+  }
+  return new_list;
+}
+
+/*
+ * Add the elements in the second list to the end of the
+ * first list and return the last link.
+ */
+LINK_T *linklst_plus_equals(LINKLST_T *linklst, LINKLST_T *linklst2) {
+  LINK_T *link, *before, *after;
+  LINK_T *add_link = linklst2->first;
+  while (add_link) {
+    before = linklst->last;
+    after = NULL;
+    link = link_create(before, after, add_link->item);
+    if (before == NULL) linklst->first = link;
+    linklst->last = link;
+    linklst->size += 1;
+    add_link = add_link->after;
+  }
+  return link;
+}
+
+/*
+ * Return a new list consisting of the elements 
+ * of the first list followed by those of the second list.
+ */
+LINKLST_T *linklst_plus(LINKLST_T *linklst, LINKLST_T *linklst2) {
+  LINKLST_T *new_list = linklst_copy(linklst);
+  (void*)linklst_plus_equals(new_list, linklst2);
+  return(new_list);
+}
+
+/*
  * Takes a link from the end of the linked list
  * and returns the item
  */
@@ -319,5 +361,4 @@ void *linklst_get(LINK_T *link) {
 void linklst_set(void *item, LINK_T *link) {
   link->item = item;
 }
-
 

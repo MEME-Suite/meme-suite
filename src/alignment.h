@@ -14,6 +14,7 @@
 #include "string-list.h"
 #include "seq.h"
 #include "object-list.h"
+#include "matrix.h"
 
 // An alignment object.
 typedef struct alignment ALIGNMENT_T;
@@ -94,6 +95,13 @@ void unhash_alignment_col(
  *  character of the alphabet. Gaps not counted. 
  ****************************************************************************/
 ARRAY_T* get_alignment_freqs(ALPH_T* alph, ALIGNMENT_T* an_alignment);
+
+/****************************************************************************
+*  Return a frequency matrix for an alignment.
+*  Gaps and ambiguity characters other then
+*  ANY_BASE are not counted.
+****************************************************************************/
+MATRIX_T* get_freq_matrix_from_alignment(ALPH_T* alph, ALIGNMENT_T* alignment);
 
 /****************************************************************************
  *  Return an list containing the empirical column frequency distributions

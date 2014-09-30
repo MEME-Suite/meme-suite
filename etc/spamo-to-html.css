@@ -39,8 +39,15 @@
       /* check box scrolling */
       div.ck_scroll {width: 99%; height: 120px; overflow: auto; margin: 0 auto; margin:1px;}
       div.ck_fixed {width: 99%; margin: 0 auto; margin:1px;}
+      /* sequence id scrolling */
+      div.seq_scroll {direction: ltr; width: 99%; height: 100%; overflow: auto; margin: 0 auto; margin:1px; color: blue}
+      /* motif ID scrolling */
+      div.id_left_scroll {direction: rtl; width: 99%; height: 70px; overflow: auto; margin: 0 auto; margin:1px;}
+      div.id_scroll {direction: ltr; width: 99%; height: 70px; overflow: auto; margin: 0 auto; margin:1px; color: blue}
+      /* logo scrolling */
+      div.logo_scroll {width: 100%; overflow: auto; margin: 0 auto; margin:1px; border: 1px solid black;}
       /* set column alignment */
-      td.sp_gap, td.sp_count {text-align:right;}
+      td.sp_gap, td.sp_count, td.sp_orient {text-align:right;}
       td.sp_gap {padding-right: 0.5em;}
       td.sp_pvalue {text-align:left;}
       table.details>tbody th {text-align:right;}
@@ -76,6 +83,19 @@
       .sm_group label{
         display: block;
       }
+      .sm_seq_ids{
+        margin: 0px;
+        padding: 0px;
+        border: 0px;
+      }
+      .sm_seq_ids p{
+        font-weight: bold;
+        padding-bottom: 0px;
+        margin-bottom: 0px;
+      }
+      .sm_seq_ids label{
+        display: block;
+      }
 
       .details h4 {
         border: 0px;
@@ -109,6 +129,11 @@
 
       table.preview tr td.summarylist {
         line-height: 1.8em;
+      }
+
+      /* unvisited link */
+      a:link {
+	  color: BLUE;
       }
 
       /* ++++++++++++++++++++++++++++++ end spamo.css ++++++++++++++++++++++++++++++++++++ */

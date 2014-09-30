@@ -32,10 +32,18 @@ void output_motif_database(FILE *xml_output, MOTIF_DB_T *db, char *tab, int inde
 void output_motif(FILE *xml_output, int db_id, MOTIF_T *motif, char *tab, int indent, char **buffer, int *buffer_len);
 
 /**************************************************************************
+ * Outputs txt for the histogram of the spacings
+ **************************************************************************/
+void output_secondary_motif_txt(FILE *txt_output, MOTIF_T *primary_motif, 
+    SECONDARY_MOTIF_T *parent, SECONDARY_MOTIF_T *smotif,
+    int n_secondary_motifs, LINKLST_T *rmotifs);
+
+/**************************************************************************
  * Outputs xml for the histogram of the spacings
  **************************************************************************/
-void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, int n_secondary_motifs,
-    LINKLST_T *rmotifs, int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len);
+void output_secondary_motif_xml(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
+    int n_secondary_motifs, LINKLST_T *rmotifs,
+    int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len);
 
 /**************************************************************************
  * Creates histograms
@@ -50,6 +58,7 @@ void create_histograms
  **************************************************************************/
 void output_sequence_matches(char *dir, int margin, int bin, double sigthresh,
     BOOLEAN_T sig_only, RBTREE_T *sequences, 
-    MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches);
+    //MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches);
+    MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, ARRAY_T **matches);
 
 #endif

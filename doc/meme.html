@@ -49,10 +49,10 @@
 
     <h3>Input</h3>
     <div class="indent">
-      <h4>Sequence File</h4>
+      <span class='popt'><b>&lt;sequence file&gt;</b></span>
       <div class="indent">
-        <p>A file containing <a href="fasta-format.html">FASTA sequences</a>
-        or the word 'stdin' to indicate that the sequences should be read from
+        <p>The name of a file containing <a href="fasta-format.html">FASTA sequences</a>
+        or the word <span class='pdat'>stdin</span> to indicate that the sequences should be read from
         standard input. Note that MEME does not attempt to detect the alphabet
         from the sequences so you should specify it with the
         <span class="popt">-dna</span> or <span class="popt">-protein</span>
@@ -135,15 +135,15 @@
             <th colspan="4">Contributing Site Distribution</th>
           </tr>
           <tr>
-            <td class="popt">-mod</td><td><span class="popt">oops</span>|&#8203;<span
-                class="popt">zoops</span>|&#8203;<span class="popt">anr</span></td>
+            <td><span class="popt">-mod</span></td><td><span class="pdat">oops</span>|&#8203;<span
+                class="pdat">zoops</span>|&#8203;<span class="pdat">anr</span></td>
             <td>This option is used to describe the distribution of motif sites.
               <table class="dark">
                 <tr>
                   <th>Value</th><th>Name</th><th>Description</th>
                 </tr>
                 <tr>
-                  <td class="popt">oops</td><td>One Occurrence Per Sequence</td>
+                  <td><span class="pdat">oops</span></td><td>One Occurrence Per Sequence</td>
                   <td>MEME assumes that each sequence in the dataset contains
                     exactly one occurrence of each motif. This option is the
                     fastest and most sensitive but the motifs returned by MEME
@@ -151,7 +151,7 @@
                     them.</td>
                 </tr>
                 <tr>
-                  <td class="popt">zoops</td><td>Zero or One Occurrence Per Sequence</td>
+                  <td><span class="pdat">zoops</span></td><td>Zero or One Occurrence Per Sequence</td>
                   <td>MEME assumes that each sequence may contain at most one
                     occurrence of each motif. This option is useful when you
                     suspect that some motifs may be missing from some of the
@@ -162,7 +162,7 @@
                     present in all of the sequences.</td>
                 </tr>
                 <tr>
-                  <td class="popt">anr</td><td>Any Number of Repetitions</td>
+                  <td><span class="pdat">anr</span></td><td>Any Number of Repetitions</td>
                   <td>MEME assumes each sequence may contain any number of
                     non-overlapping occurrences of each motif. This option is
                     useful when you suspect that motifs repeat multiple times
@@ -392,44 +392,44 @@
             <td>The distance used for measuring convergence is 0.001.</td>
           </tr>
           <tr>
-            <td class="popt">-prior</td><td><span class="popt">dirichlet</span>|&#8203;<span 
-                class="popt">dmix</span>|&#8203;<span class="popt">mega</span>|&#8203;<span 
-                class="popt">megap</span>|&#8203;<span class="popt">addone</span></td>
+            <td class="popt">-prior</td><td><span class="pdat">dirichlet</span>|&#8203;<span 
+                class="pdat">dmix</span>|&#8203;<span class="pdat">mega</span>|&#8203;<span 
+                class="pdat">megap</span>|&#8203;<span class="pdat">addone</span></td>
             <td>The type of prior to use.
               <table class="light">
                 <tr>
                   <th>Value</th><th>Name</th><th>Description</th>
                 </tr>
                 <tr>
-                  <td class="popt">dirichlet</td><td>Simple Dirichlet</td>
+                  <td><span class="pdat">dirichlet</span></td><td>Simple Dirichlet</td>
                   <td>This is the default for DNA sequences.
-                    It is a simple dirichlet prior based on the background
+                    It is a simple Dirichlet prior based on the background
                     model as set by the <span class="popt">-bfile</span>
                     option.</td>
                 </tr>
                 <tr>
-                  <td class="popt">dmix</td><td>Dirichlets Mix</td>
+                  <td><span class="popt">dmix</span></td><td>Dirichlets Mix</td>
                   <td>This is the default for protein sequences when using the
                     OOPS distribution model. It is a mixture of Dirichlets
                     prior. The source of the Dirichlets is specified by the
                     <span class="popt">-plib</span> option.</td>
                 </tr>
                 <tr>
-                  <td class="popt">mega</td><td>Mega-weight Dirichlets Mix</td>
+                  <td><span class="pdat">mega</span></td><td>Mega-weight Dirichlets Mix</td>
                   <td>This is an extremely low variance version of
                     <span class="popt">dmix</span>. The variance is scaled
                     inversely with the size of the dataset.</td>
                 </tr>
                 <tr>
-                  <td class="popt">megap</td><td>Mega-weight Dirichlets Mix Plus</td>
+                  <td><span class="pdat">megap</span></td><td>Mega-weight Dirichlets Mix Plus</td>
                   <td>This is the default for protein sequences when using the
                     ZOOPS or ANR models. This behaves like
-                    <span class="popt">mega</span> until the last iteration of
+                    <span class="pdat">mega</span> until the last iteration of
                     EM when it reverts to <span class="popt">dmix</span>
                     behaviour.</td>
                 </tr>
                 <tr>
-                  <td class="popt">addone</td><td>Add One</td>
+                  <td><span class="pdat">addone</span></td><td>Add One</td>
                   <td>Add +1 to each observed count.</td>
                 </tr>
               </table>
@@ -442,18 +442,18 @@
                 </tr>
                 <tr>
                   <td>One Occurrence Per Sequence</td>
-                  <td class="popt">dirichlet</td>
-                  <td class="popt">dmix</td>
+                  <td><span class="pdat">dirichlet</span></td>
+                  <td><span class="pdat">dmix</span></td>
                 </tr>
                 <tr>
                   <td>Zero or One Occurrence Per Sequence</td>
-                  <td class="popt">dirichlet</td>
-                  <td class="popt">megap</td>
+                  <td><span class="pdat">dirichlet</span></td>
+                  <td><span class="pdat">megap></span></td>
                 </tr>
                 <tr>
                   <td>Any Number of Repetitions</td>
-                  <td class="popt">dirichlet</td>
-                  <td class="popt">megap</td>
+                  <td><span class="pdat">dirichlet</span></td>
+                  <td><span class="pdat">megap</span></td>
                 </tr>
               </table>
             </td>
@@ -462,14 +462,14 @@
             <td class="popt">-b</td><td><span class="pdat">b</span></td>
             <td>The strength of the prior on model parameters: 
               <span class="pdat">b</span> = 0 means use intrinsic strength of
-              prior for prior = <span class="popt">dmix</span>.</td>
+              prior for prior = <span class="pdat">dmix</span>.</td>
             <td>
               <table class="light" style="width:100%">
                 <tr>
                   <th>Prior</th><th><span class="pdat">b</span></th>
                 </tr>
-                <tr><td class="popt">dirichlet</td><td>0.01</td></tr>
-                <tr><td class="popt">dmix</td><td>0</td></tr>
+                <tr><td><span class="pdat">dirichlet</span></td><td>0.01</td></tr>
+                <tr><td><span class="pdat">dmix</span></td><td>0</td></tr>
               </table>
             </td>
           </tr>
@@ -517,19 +517,19 @@
             </td>
           </tr>
           <tr>
-            <td class="popt">-spmap</td><td><span class="popt">uni</span>|<span class="popt">pam</span></td>
+            <td class="popt">-spmap</td><td><span class="pdat">uni</span>|<span class="pdat">pam</span></td>
             <td>The mapping function to use for estimating theta.
               <table class="dark">
                 <tr>
                   <th>Value</th><th>Name</th><th>Description</th>
                 </tr>
                 <tr>
-                  <td class="popt">uni</td><td>Uniform</td>
+                  <td><span class="pdat">uni</span></td><td>Uniform</td>
                   <td>Add a uniform prior of <span class="pdat">fuzz</span>
                   when converting a substring to an estimate of theta.</td>
                 </tr>
                 <tr>
-                  <td class="popt">pam</td><td>Point Accepted Mutation</td>
+                  <td><span class="pdat">pam</span></td><td>Point Accepted Mutation</td>
                   <td>Use <a href="http://en.wikipedia.org/wiki/Point_accepted_mutation">PAM</a>
                     matrices, with the number of mutation events set by
                     <span class="pdat">fuzz</span>, to estimate theta.</td>
@@ -697,7 +697,9 @@
         <li>the number of occurrences,</li>
         <li>the 0-order portion of the background model,</li>
         <li>the size of the training set, and</li>
-        <li>the type of model (oops, zoops, or anr, which determines the
+        <li>the type of model (<span class='pdat'>oops</span>, 
+        <span class='pdat'>zoops</span>, or 
+        <span class='pdat'>anr</span>, which determines the
         number of possible different motifs of the given width and number of
         occurrences).</li>
       </ol>

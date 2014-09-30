@@ -63,6 +63,7 @@
       <xsl:for-each select="/spamo/primary_motif">
         <xsl:call-template name="store-motif">
           <xsl:with-param name="id" select="position()"/>
+          <xsl:with-param name="motif" select="motif"/>
           <xsl:with-param name="tabbing" select="'      '"/>
         </xsl:call-template>
       </xsl:for-each>
@@ -195,15 +196,31 @@
             </td>
             <td><xsl:value-of select="count(secondary_motif)"/></td>
             <td class="summarylist">
-              <xsl:for-each select="secondary_motif[position() &lt;= $top-list]">
-                <xsl:variable name="link" select="concat('s_', $primary_pos, '_', position())"/>
-                <a href="#{$link}">
-                  <xsl:call-template name="motif-name"/>
-                </a>
-                <xsl:if test="position() != last() and position() &lt; $top-list">
-                  <xsl:text>,&emsp; </xsl:text>
-                </xsl:if>
-              </xsl:for-each>
+	      <div class="id_scroll">
+		<xsl:for-each select="secondary_motif">
+		  <xsl:value-of select="position()"/>
+		  <xsl:text>)&emsp;</xsl:text>
+		  <xsl:variable name="link" select="concat('s_', $primary_pos, '_', position())"/>
+		  <a href="#{$link}">
+		    <xsl:call-template name="motif-name"/>
+		  </a>
+                  <!-- I'm not sure I like including the redundants here.
+		  <xsl:if test="redundant">
+		    <xsl:text>&emsp;[</xsl:text>
+		    <xsl:for-each select="redundant/secondary_motif">
+		      <xsl:if test="position() &gt; 1">
+			<xsl:text>,&emsp; </xsl:text>
+		      </xsl:if>
+		      <xsl:call-template name="motif-name"/>
+		    </xsl:for-each>
+		    <xsl:text>]</xsl:text>
+		  </xsl:if>
+                  -->
+                  <xsl:if test="position() &lt; last()">
+		    <xsl:text>,&emsp; </xsl:text>
+                  </xsl:if>
+		</xsl:for-each>
+              </div>
             </td>
           </tr>
         </xsl:for-each>
@@ -293,7 +310,6 @@
     <xsl:param name="prev"/>
     <xsl:param name="next"/>
 
-
     <xsl:variable name="title">
       <xsl:text>Spacings of &quot;</xsl:text>
       <xsl:call-template name="motif-name"/>
@@ -308,18 +324,24 @@
       <xsl:with-param name="prev" select="$prev"/>
       <xsl:with-param name="next" select="$next"/>
     </xsl:call-template>
+
     <div class="box" >
-      <!-- table showing primary and secondary motifs -->
+      <!-- table showing primary and secondary motifs and E-value -->
       <table>
         <tr>
           <th>Primary: <xsl:call-template name="linked-motif-name">
-              <xsl:with-param name="motif" select="../motif"/>
-            </xsl:call-template>&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary')"/>
+            <xsl:with-param name="motif" select="../motif"/>
+            </xsl:call-template>&nbsp;
+            <div class="help" onclick="help_popup(this, 'pop_primary')"/>
           </th>
           <th>Secondary: <xsl:call-template name="linked-motif-name"/>&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/></th>
 	  <th><i>E</i>-value <div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
+	  <th>Inferred Secondary Motif:
+	    <div class="help" onclick="help_popup(this, 'pop_best_inferred_secondary')"/>
+	  </th>
         </tr>
         <tr>
+          <!-- Primary Logo -->
           <td>
             <xsl:call-template name="motif-logo">
               <xsl:with-param name="motif_id" select="$primary_index"/>
@@ -329,6 +351,7 @@
               <xsl:with-param name="already_stored" select="'true'"/>
             </xsl:call-template>
           </td>
+          <!-- Secondary Logo -->
           <td>
             <xsl:call-template name="motif-logo">
               <xsl:with-param name="motif_id" select="$id"/>
@@ -336,12 +359,29 @@
               <xsl:with-param name="title_text" select="concat('Secondary: ', motif/@name)"/>
             </xsl:call-template>
           </td>
+          <!-- E-value -->
           <td style="vertical-align:middle; text-align:right;font-weight: bold">
             <xsl:value-of select="@evalue"/>
           </td>
+          <!-- Best inferred secondary motif -->
+	  <td>
+	    <xsl:for-each select="spacing[position()=1]">
+	      <xsl:sort select="pvalue" data-type="number" order="ascending"/>
+	      <xsl:call-template name="motif-logo">
+		<xsl:with-param name="motif" select="inferred_motif/motif"/>
+		<xsl:with-param name="motif_id" select="concat($id, '_', position(), '_bism')"/>
+		<xsl:with-param name="replace_id" select="concat($id, '_', position(), '_bism')"/>
+		<xsl:with-param name="title_text" select="concat('Best Inferred Secondary for: ', inferred_motif/motif/@name)"/>
+	      </xsl:call-template>
+            </xsl:for-each>
+	  </td>
         </tr>
       </table>
+
+      <!-- Table with Histogram, Significant Spacings Table, Other Details and Sequence Id Table -->
       <table>
+
+        <!-- Heading row -->
         <tr>
           <th colspan="2">Motif Spacing Histogram&nbsp;<div class="help" onclick="help_popup(this, 'pop_histogram')"/></th>
           <th>&nbsp;</th><th colspan="2">Significant Motif Spacings (<i>p</i>&lt;<xsl:value-of select="/spamo/model/bin_pvalue_cutoff"/>)&nbsp;<div class="help" onclick="help_popup(this, 'pop_spacings')"/></th><th>&nbsp;</th>
@@ -351,115 +391,281 @@
           <th>&nbsp;</th>
           <th style="width:130px">Upstream</th><th style="width:130px">Downstream</th>
           <th>Other Details</th>
+	  <th>Sequences with the selected motif spacing&nbsp;<div class="help" onclick="help_popup(this, 'pop_seq_ids')"/></th>
         </tr>
+
+        <!-- Main row -->
         <tr>
+          <!-- Make histogram -->
           <td colspan="2">
             <xsl:call-template name="secondary-motif-histogram">
               <xsl:with-param name="graph_id" select="concat($id, '_hist')"/>
+              <xsl:with-param name="bin_max" select="@max_in_one_bin"/>
             </xsl:call-template>
           </td>
+          <!-- Make spacings table-->
           <th>
             <xsl:call-template name="strand-titles"/>
           </th>
           <td colspan="2">
             <xsl:call-template name="secondary-motif-spacings"/>
           </td>
+          <!-- Display Other Details -->
           <td class="details" style="vertical-align:top">
-            <h4>Total sequences with primary and secondary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
+            <h4>Number of occurrences of the secondary motif in the margins around the primary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
             <xsl:value-of select="histogram/@total"/><br/>
             <h4>Motif Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_motifdb')"/></h4>
             <xsl:value-of select="id(motif/@db)/@name"/><br/>
-          <xsl:if test="redundant">
-          <fieldset class="sm_group">
-            <h4>Secondary motifs with similar spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_redundant')"/></h4>
-            <xsl:variable name="ck_scroll">
-              <xsl:choose>
-                <xsl:when test="count(redundant/secondary_motif) &gt; 6">ck_scroll</xsl:when>
-                <xsl:otherwise>ck_fixed</xsl:otherwise>
-              </xsl:choose>
-            </xsl:variable>
-            <div class="{$ck_scroll}">
-            <xsl:for-each select="redundant/secondary_motif">
-            <label><input type="checkbox" autocomplete="off" onclick="toggle_group(&quot;{concat($id, '_', position())}&quot;)"/>
-              <xsl:call-template name="motif-name"/>
-            </label>
-            </xsl:for-each>
-            </div>
-          </fieldset>
-          </xsl:if>
+            <!-- Display redundant motif check list -->
+	    <xsl:if test="redundant">
+	      <fieldset class="sm_group">
+		<h4>Secondary motifs with similar spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_redundant')"/></h4>
+		<xsl:variable name="ck_scroll">
+		  <xsl:choose>
+		    <xsl:when test="count(redundant/secondary_motif) &gt; 6">ck_scroll</xsl:when>
+		    <xsl:otherwise>ck_fixed</xsl:otherwise>
+		  </xsl:choose>
+		</xsl:variable>
+		<div class="{$ck_scroll}">
+		  <xsl:for-each select="redundant/secondary_motif">
+		    <label><input type="checkbox" autocomplete="off" onclick="toggle_group(&quot;{concat($id, '_', position())}&quot;)"/>
+		      <xsl:call-template name="motif-name"/>
+		    </label>
+		  </xsl:for-each>
+		</div>
+	      </fieldset>
+	    </xsl:if>
           </td>
+          <!-- Make sequence ID table -->
+          <td>
+	    <xsl:call-template name="seq_id_table"/>
+          </td>
+
         </tr>
+
       </table>
-      <xsl:for-each select="redundant/secondary_motif">
-      <xsl:variable name="sid" select="concat($id, '_', position())"/>
-      <div id="{$sid}">
-        <table>
-          <tr>
-            <th colspan="6"><xsl:text>Similar Secondary: </xsl:text><xsl:call-template name="linked-motif-name"/></th>
-          </tr>
-          <tr>
-            <td colspan="2" style="width:350px;">
-              <xsl:call-template name="secondary-motif-histogram">
-                <xsl:with-param name="graph_id" select="concat($sid, '_hist')"/>
-                <xsl:with-param name="img" select="concat('hist_', ../../../motif/@name, '_', motif/@db, '_', motif/@name, '.png')"/>
-                <xsl:with-param name="group_id" select="$sid"/>
+
+      <!-- Display inferred secondary motif logo -->
+      <xsl:for-each select="spacing[position()=1]">
+	<xsl:sort select="pvalue" data-type="number" order="ascending"/>
+	<table>
+	  <tr>
+	    <th colspan="3">
+	      <xsl:text>Inferred secondary motif from alignment of sequences with selected spacing &nbsp;</xsl:text>
+	      <div class="help" onclick="help_popup(this, 'pop_inferred_secondary')"/>
+	    </th>
+	  </tr>
+	  <tr>
+            <td>
+            </td>
+            <td align="center">
+              <b>Aligned Logos</b>
+            </td>
+            <td align="center">
+              <b>Inferred Motif</b>
+            </td>
+	  </tr>
+	  <tr>
+            <td>Secondary Motif: 
+               <xsl:call-template name="linked-motif-name">
+		 <xsl:with-param name="motif" select="../motif"/> 
               </xsl:call-template>
             </td>
-            <th>
-              <xsl:call-template name="strand-titles"/>
-            </th>
-            <td colspan="2">
-              <xsl:call-template name="secondary-motif-spacings"/>
+	    <td>
+	      <xsl:call-template name="motif-logo">
+		<xsl:with-param name="motif" select="../motif"/>
+		<xsl:with-param name="motif_id" select="$id"/>
+		<xsl:with-param name="replace_id" select="concat($id, '_sm_0')"/>
+		<xsl:with-param name="title_text" select="concat('Secondary: ', motif/@name)"/>
+	      </xsl:call-template>
+	    </td>
+	    <td rowspan="2">
+	      <xsl:call-template name="inferred_motif_table"/> 
+	    </td>
+	  </tr>
+	  <tr>
+	    <td>Inferred Secondary Motif:
+	      <div class="help" onclick="help_popup(this, 'pop_inferred_secondary')"/>
             </td>
-            <td class="details" style="vertical-align:top">
-              <h4>Total sequences with primary and secondary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
-            <xsl:value-of select="histogram/@total"/>
-            <xsl:choose>
-              <xsl:when test="/spamo/model/bin_size = 1">
-                <h4>Alignment by most significant spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_alignment')"/></h4>
-                  <xsl:call-template name="secondary-motif-alignment">
-                    <xsl:with-param name="s1_id" select="$id"/>
-                    <xsl:with-param name="s2_id" select="$sid"/>
-                  </xsl:call-template>
-              </xsl:when>
-              <xsl:otherwise>
-                <table>
-		  <tr>
-		    <th>Secondary Motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/></th>
-		    <th><i>E</i>-value <div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
-		  </tr>
-		  <tr>
-		    <td>
-		      <xsl:call-template name="motif-logo">
-			<xsl:with-param name="motif_id" select="$sid"/>
-			<xsl:with-param name="replace_id" select="concat($sid, '_ssm')"/>
-			<xsl:with-param name="group_id" select="$sid"/>
-			<xsl:with-param name="title_text" select="concat('Similar Secondary: ', motif/@name)"/>
-		      </xsl:call-template>
-		    </td>
-		    <td style="vertical-align:middle; text-align:right; font-weight: bold">
-		      <xsl:value-of select="@evalue"/>
-		    </td>
-		  </tr>
-		</table>
-              </xsl:otherwise>
-            </xsl:choose>
-            </td>
-          </tr>
-        </table>
-      </div>
-      <script>
-        document.getElementById(&quot;<xsl:value-of select="$sid"/>&quot;).style.display = "none";
-      </script>
+	    <td>
+	      <xsl:call-template name="motif-logo">
+		<xsl:with-param name="motif" select="inferred_motif/motif"/>
+		<xsl:with-param name="motif_id" select="concat($id, '_', position(), '_ism')"/>
+		<xsl:with-param name="replace_id" select="concat($id, '_', position(), '_ism')"/>
+		<xsl:with-param name="title_text" select="concat('Inferred Secondary for: ', inferred_motif/motif/@name)"/>
+	      </xsl:call-template>
+	    </td>
+	  </tr>
+	</table>
+      </xsl:for-each>
+
+      <!-- Make logos from alignment of sequences with best spacing -->
+      <table>
+        <tr>
+	  <th>
+            <xsl:text>Logos of alignment of sequences with selected spacing&nbsp;</xsl:text>
+            <div class="help" onclick="help_popup(this, 'pop_alignment_logos')"/>
+          </th>
+        </tr>
+	<tr>
+	  <td>
+	    <xsl:call-template name="alignment_logos">
+	      <xsl:with-param name="id" select="$id"/>
+	    </xsl:call-template>
+	  </td>
+	</tr>
+      </table>
+
+      <xsl:for-each select="redundant/secondary_motif">
+	<xsl:variable name="sid" select="concat($id, '_', position())"/>
+	<div id="{$sid}">
+	  <table>
+	    <tr>
+	      <th colspan="6"><xsl:text>Similar Secondary: 
+		</xsl:text><xsl:call-template name="linked-motif-name"/> 
+		(E= <xsl:value-of select="@evalue"/>)
+	      </th>
+	    </tr>
+	    <tr>
+	      <td colspan="2" style="width:350px;">
+		<xsl:call-template name="secondary-motif-histogram">
+		  <xsl:with-param name="graph_id" select="concat($sid, '_hist')"/>
+		  <xsl:with-param name="img" select="concat('hist_', ../../../motif/@name, '_', motif/@db, '_', motif/@name, '.png')"/>
+		  <xsl:with-param name="group_id" select="$sid"/>
+                  <xsl:with-param name="bin_max" select="@max_in_one_bin"/>
+		</xsl:call-template>
+	      </td>
+	      <th>
+		<xsl:call-template name="strand-titles"/>
+	      </th>
+	      <td colspan="2">
+		<xsl:call-template name="secondary-motif-spacings"/>
+	      </td>
+	      <td class="details" style="vertical-align:top">
+                <h4>Number of occurrences of the secondary motif in the margins around primary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
+		<xsl:value-of select="histogram/@total"/>
+		<xsl:choose>
+		  <xsl:when test="/spamo/model/bin_size = 1">
+		    <h4>Alignment by most significant spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_alignment')"/></h4>
+		    <xsl:call-template name="secondary-motif-alignment">
+		      <xsl:with-param name="s1_id" select="$id"/>
+		      <xsl:with-param name="s2_id" select="$sid"/>
+		    </xsl:call-template>
+		  </xsl:when>
+		  <xsl:otherwise>
+		    <table>
+		      <tr>
+			<th>Secondary Motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/></th>
+			<th><i>E</i>-value <div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
+		      </tr>
+		      <tr>
+			<td>
+			  <xsl:call-template name="motif-logo">
+			    <xsl:with-param name="motif_id" select="$sid"/>
+			    <xsl:with-param name="replace_id" select="concat($sid, '_ssm')"/>
+			    <xsl:with-param name="group_id" select="$sid"/>
+			    <xsl:with-param name="title_text" select="concat('Similar Secondary: ', motif/@name)"/>
+			  </xsl:call-template>
+			</td>
+			<td style="vertical-align:middle; text-align:right; font-weight: bold">
+			  <xsl:value-of select="@evalue"/>
+			</td>
+		      </tr>
+		    </table>
+		  </xsl:otherwise>
+		</xsl:choose>
+	      </td>
+	      <!-- Make sequence ID table -->
+	      <td>
+	         <xsl:call-template name="seq_id_table"/>
+	      </td>
+	    </tr>
+	  </table>
+
+	  <!-- Display inferred secondary motif logo -->
+	  <xsl:for-each select="spacing[position()=1]">
+	    <xsl:sort select="pvalue" data-type="number" order="ascending"/>
+	    <table>
+              <tr>
+		<th colspan="3">
+		  <xsl:text>Inferred redundant secondary motif from alignment of sequences with selected spacing &nbsp;</xsl:text>
+		  <div class="help" onclick="help_popup(this, 'pop_inferred_secondary')"/>
+		</th>
+              </tr>
+              <tr>
+                <td>
+                </td>
+		<td align="center">
+		  <b>Aligned Logos</b>
+		</td>
+		<td align="center">
+		  <b>Inferred Redundant Motif</b>
+		</td>
+              </tr>
+	      <tr>
+		<td>Redundant Secondary Motif: 
+		   <xsl:call-template name="linked-motif-name">
+		     <xsl:with-param name="motif" select="../motif"/> 
+		  </xsl:call-template>
+		</td>
+		<td>
+		  <xsl:call-template name="motif-logo">
+		    <xsl:with-param name="motif" select="../motif"/>
+		    <xsl:with-param name="motif_id" select="concat($sid, '_', position(), '_rsm')"/>
+		    <xsl:with-param name="replace_id" select="concat($sid, '_', position(), '_rsm')"/>
+		    <xsl:with-param name="title_text" select="concat('Redundant Secondary for: ', motif/@name)"/>
+		  </xsl:call-template>
+		</td>
+	      <td rowspan="2">
+		<xsl:call-template name="inferred_motif_table"/> 
+	      </td>
+	      </tr>
+	      <tr>
+		<td>Inferred Redundant Secondary Motif:
+		  <div class="help" onclick="help_popup(this, 'pop_inferred_secondary')"/>
+		</td>
+		<td>
+		  <xsl:call-template name="motif-logo">
+		    <xsl:with-param name="motif" select="inferred_motif/motif"/>
+		    <xsl:with-param name="motif_id" select="concat($sid, '_', position(), '_irsm')"/>
+		    <xsl:with-param name="replace_id" select="concat($sid, '_', position(), '_irsm')"/>
+		    <xsl:with-param name="title_text" select="concat('Inferred Redundant Secondary for: ', inferred_motif/motif/@name)"/>
+		  </xsl:call-template>
+		</td>
+	      </tr>
+	    </table>
+	  </xsl:for-each>
+
+	  <!-- Make logos from alignment of sequences with spacing -->
+	  <table>
+	    <tr>
+              <th>
+                <xsl:text>Logos of alignment of sequences with selected spacing&nbsp;</xsl:text>
+		<div class="help" onclick="help_popup(this, 'pop_alignment_logos')"/>
+	      </th>
+	    </tr>
+	    <tr>
+	      <td>
+		<xsl:call-template name="alignment_logos">
+		  <xsl:with-param name="id" select="$sid"/>
+		</xsl:call-template>
+	      </td>
+	    </tr>
+	  </table>
+
+	</div>
+	<script>
+          document.getElementById(&quot;<xsl:value-of select="$sid"/>&quot;).style.display = "none";
+        </script>
       </xsl:for-each>
     </div>
   </xsl:template>
 
   <xsl:template name="motif-name">
     <xsl:param name="motif" select="motif"/>
-    <xsl:value-of select="translate($motif/@name, '_', ' ')"/>
+    <xsl:value-of select="$motif/@name"/>
     <xsl:if test="$motif/@alt">
-      <xsl:value-of select="concat(' (', translate($motif/@alt, '_', ' '), ')')"/>
+      <xsl:value-of select="concat(' (', $motif/@alt, ')')"/>
     </xsl:if>
   </xsl:template>
 
@@ -473,6 +679,16 @@
         <xsl:call-template name="motif-name"><xsl:with-param name="motif" select="$motif"/></xsl:call-template>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="sequence-id">
+    <xsl:param name="motif" select="motif"/>
+    <!--<xsl:value-of select="translate($motif/@name, '_', ' ')"/>-->
+    <xsl:value-of select="$motif/@name"/>
+    <xsl:if test="$motif/@alt">
+      <!--<xsl:value-of select="concat(' (', translate($motif/@alt, '_', ' '), ')')"/>-->
+      <xsl:value-of select="concat(' (', $motif/@alt, ')')"/>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template name="strand-titles">
@@ -504,9 +720,11 @@ is replaced by a canvas based logo when possible.
       <xsl:if test="$already_stored = 'false'">
         <xsl:call-template name="store-motif">
           <xsl:with-param name="id" select="$motif_id"/>
+          <xsl:with-param name="motif" select="$motif"/>
         </xsl:call-template>
       </xsl:if>
       <xsl:call-template name="ready-motif">
+        <xsl:with-param name="motif" select="$motif"/>
         <xsl:with-param name="replace_id" select="$replace_id"/> 
         <xsl:with-param name="motif_id" select="$motif_id"/>
         <xsl:with-param name="title_text" select="$title_text"/>
@@ -643,6 +861,7 @@ consensus.
     <script>
       <xsl:call-template name="store-motif">
         <xsl:with-param name="id" select="$s2_id"/>
+        <xsl:with-param name="motif" select="motif"/>
       </xsl:call-template>
       
       <xsl:call-template name="ready-motif">
@@ -670,6 +889,7 @@ consensus.
     <xsl:param name="replace_id" select="$graph_id"/>
     <xsl:param name="img" select="concat('hist_', ../motif/@name, '_', motif/@db, '_', motif/@name, '.png')"/>
     <xsl:param name="group_id" select="''"/>
+    <xsl:param name="bin_max" select="/spamo/model/bin_max"/>
 
     <noscript><img src="{$img}"/></noscript>
     <span id="{$replace_id}"></span>
@@ -679,6 +899,7 @@ consensus.
         <xsl:call-template name="spamo-graph">
           <xsl:with-param name="smotif" select="."/>
           <xsl:with-param name="indent" select="'        '"/>
+          <xsl:with-param name="bin_max" select="$bin_max"/>
         </xsl:call-template>
       );
       ready_graph(
@@ -743,6 +964,7 @@ consensus.
             <th>P-value</th>
             <th>Gap</th>
             <th>#</th>
+            <th>Q</th>
             <th style="width:15px;">&nbsp;</th>
           </tr>
         </thead>
@@ -776,6 +998,7 @@ consensus.
         </xsl:choose>
       </td>
       <td class="sp_count"><xsl:value-of select="@num"/></td>
+      <td class="sp_orient"><xsl:value-of select="@orient"/></td>
       <td>&nbsp;</td>
     </tr>
   </xsl:template>
@@ -879,13 +1102,15 @@ consensus.
     </div>
     <div class="pop_content" id="pop_primary_motif_sig_motifs">
       <p>The number of secondary motifs found that had significant spacings in 
-        the tested region.</p>
+        the tested region.  <b>Note:</b>This does not include the number of
+        significant redundant motifs.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_primary_motif_sig_list">
       <p>The list of secondary motifs found that had significant spacings in 
-        the tested region.</p>
+        the tested region.  <b>Note:</b>This list does not include any 
+	significant redundant motifs.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -1015,20 +1240,41 @@ consensus.
       <dd>is the probability of the observed number (or more) sequences
           having the observed spacing between the primary and secondary motif,
           adjusted for multiple tests.  The number of multiple tests is the 
-	  number of spacing bins (the number of bars in the histogram)
+	  number of spacing bins (the number of bars in one quadrant of the histogram)
+          times the number of combinations of quadrants (nine)	  
 	  tested for significance.</dd> 
       <dt><b>Gap</b></dt> 
       <dd>is the space between the primary and secondary motifs where a value 
         of zero means there is no space between them.</dd> 
       <dt><b>#</b></dt> 
       <dd>is the number of sequences where that spacing was observed.</dd>
+      <dt><b>Q</b></dt> 
+      <dd>is shorthand for the combination of quadrants whose counts
+	are being combined.  We combine the quadrants in ways that make sense 
+	when either the primary or secondary motif (or both) is
+	palindromic: 
+        <ul>
+	  <li>0=upstream/same strand</li>
+	  <li>1=upstream/opposite strand</li>
+	  <li>2=downstream/same strand</li>
+	  <li>3=downstream/opposite strand</li>
+	  <li>4=(0,1)-->upstream/secondary palindromic</li>
+	  <li>5=(0,3)-->upstream/primary palindromic</li>
+	  <li>6=(1,2)-->downstream/primary palindromic</li>
+	  <li>7=(2,3)-->downstream/secondary palindromic</li>
+	  <li>8=(0,1,2,3)-->downstream/both palindromic</li>
+        </ul>
+      </dd>
       </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seqtotal">
-      <p>The total number of sequences that have a match for both the primary 
-        motif and this secondary motif.</p>
+          <p>The number of occurrences of the secondary motif shown on the 
+graph. The graph shows <b>all</b> occurrences of the secondary motif within
+the given margins around the <b>single best</b> occurrence of the 
+primary motif.  Only sequences containing a primary motif match exceeding 
+the given bit threshold are considered when constructing the graph.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -1053,6 +1299,64 @@ consensus.
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_seq_ids">
+      <p>This lists the FASTA sequence identifiers of the subset of sequences
+	that contain the significant motif spacing.</p>
+      <p>These identifiers can be cut-and-pasted into other 
+	programs for further analysis (e.g., Genome Ontology
+	analysis or location analysis in the case ChIP-seq peak regions).</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_alignment_logos">
+      <p>These are the sequence logo created by aligning all of the
+	sequences with the significant motif spacing. Alignments
+        are centered on the match to the primary motif and done
+        separately for each of the quadrants that contribute to the
+        significant spacing.  The logo extends in both
+        directions (up to) 10 positions past the maximum region 
+        considered in the significance tests.</p>
+      <p>This logo is useful for detecting cases where highly
+	similar regions (such as DNA repeats) are present 
+	among the sequences with the significant motif spacing.
+        Such cases may indicate that the spacing is due
+	to recent duplication events rather than to
+	a functional biological relationship between
+	the primary and secondary motifs.  Ideally, the 
+        regions around the primary and secondary motifs should
+	have low information content and their logos in the
+        alignment should closely match their motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_inferred_secondary">
+      <p>The regions matching the secondary motif in the sequences with
+	the given spacing are used to construct a motif.  The logo
+	for this "inferred" motif is shown aligned with that of the actual
+	secondary motif.  The letter frequencies (in the order ACGT for
+	DNA/RNA motifs or  ACDEFGHIKLMNPQRSTVWY for protein motifs)
+        are shown in the "Inferred Motif" window.</p>
+      <p>The inferred secondary motif logo should closely resemble that
+	of the secondary motif.  If it does not, this may suggest that
+	the observed spacing may actually be due to the enrichment of a motif
+	that differs from the secondary motif.  You can cut-and-paste
+	the letter frequences from the "Inferred Motif" window into
+	Tomtom to see what other known motifs it may resemble.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_best_inferred_secondary">
+      <p>The regions matching the secondary motif in the sequences with
+	the <b>most significant spacing</b> are used to construct a motif.</p>
+      <p>The inferred secondary motif logo should closely resemble that
+	of the secondary motif.  If it does not, this may suggest that
+	the observed spacing may actually be due to the enrichment of a motif
+	that differs from the secondary motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
 
   </xsl:template>
 
@@ -1079,7 +1383,8 @@ consensus.
         </ul>
         <a name="doc_spacing_analysis"/>
         <h4>Spacing Analysis</h4>
-        <p>All secondary motifs which were found to have a significant spacing relative to the primary motif are listed in order of increasing p-value.</p>
+        <p>All secondary motifs which were found to have a significant spacing relative to the primary motif are listed in order of increasing 
+          <i>p</i>-value.</p>
         <a name="doc_primary"/>
         <h5>Primary Motif</h5>
         <div class="doc">
@@ -1117,13 +1422,16 @@ consensus.
           </dl>
         </div>
         <a name="doc_seqtotal"/>
-        <h5>Total sequences with primary and secondary motif</h5>
+        <h5>Number of occurrences of the secondary motif in the margins around the primary motif</h5>
         <div class="doc">
-          <p>The number of sequences shown on the graph. The graph shows only the sequences which had 
-            binding sites for both the primary and secondary motifs.</p>
+          <p>The number of occurrences of the secondary motif shown on the 
+graph. The graph shows <b>all</b> occurrences of the secondary motif within
+the given margins around the <b>single best</b> occurrence of the 
+primary motif.  Only sequences containing a primary motif match exceeding 
+the given bit threshold are considered when constructing the graph.</p>
         </div>
         <h4>Secondary motifs with similar spacings</h4>
-        <p>These are motifs which have overlapping best primary peaks.</p>
+        <p>These are motifs which have overlapping best primary motif regions.</p>
 <!--
         <a name="anchor_goes_here"/>
         <h5>Subtitle</h5>
@@ -1213,7 +1521,8 @@ consensus.
 
   <xsl:template name="store-motif">
     <xsl:param name="id"/>
-    <xsl:param name="motif" select="motif"/>
+    <!--<xsl:param name="motif" select="motif"/>-->
+    <xsl:param name="motif"/>
     <xsl:param name="tabbing" select="''"/>
 
     <xsl:variable name="dtabbing" select="concat($tabbing, '  ')"/>
@@ -1223,14 +1532,14 @@ consensus.
     <xsl:value-of select="$dtabbing"/>
     <xsl:text>&quot;</xsl:text><xsl:value-of select="$id"/><xsl:text>&quot;,&newline;</xsl:text>
     <xsl:value-of select="$dtabbing"/>
-    <xsl:text>&quot;</xsl:text><xsl:value-of select="motif/@name"/><xsl:text>&quot;,&newline;</xsl:text>
+    <xsl:text>&quot;</xsl:text><xsl:value-of select="$motif/@name"/><xsl:text>&quot;,&newline;</xsl:text>
     <xsl:value-of select="$dtabbing"/>
-    <xsl:value-of select="motif/@ltrim"/><xsl:text>,&newline;</xsl:text>
+    <xsl:value-of select="$motif/@ltrim"/><xsl:text>,&newline;</xsl:text>
     <xsl:value-of select="$dtabbing"/>
-    <xsl:value-of select="motif/@rtrim"/><xsl:text>,&newline;</xsl:text>
+    <xsl:value-of select="$motif/@rtrim"/><xsl:text>,&newline;</xsl:text>
     <xsl:value-of select="$dtabbing"/>
     <xsl:call-template name="motif-pspm">
-      <xsl:with-param name="motif" select="motif"/>
+      <xsl:with-param name="motif" select="$motif"/>
       <xsl:with-param name="indent" select="$dtabbing"/>
     </xsl:call-template>
     <xsl:text>&newline;</xsl:text>
@@ -1241,6 +1550,7 @@ consensus.
   <xsl:template name="ready-motif">
     <xsl:param name="replace_id"/>
     <xsl:param name="motif_id"/>
+    <xsl:param name="motif" select="motif"/>
     <xsl:param name="cache" select="'false'"/>
     <xsl:param name="indent" select="0"/>
     <xsl:param name="rc" select="'false'"/>
@@ -1280,7 +1590,6 @@ consensus.
   <xsl:template name="motif-pspm">
     <xsl:param name="motif"/>
     <xsl:param name="indent" select="''"/>
-
     <xsl:text>&quot;letter-probability matrix: alength= 4 w= </xsl:text><xsl:value-of select="$motif/@length"/>
     <xsl:text> nsites= </xsl:text><xsl:value-of select="$motif/@nsites"/><xsl:text> E= </xsl:text>
     <xsl:value-of select="$motif/@evalue"/><xsl:text>\n&quot;</xsl:text>
@@ -1335,6 +1644,7 @@ consensus.
   <xsl:template name="spamo-graph">
     <xsl:param name="smotif"/>
     <xsl:param name="indent" select="''"/>
+    <xsl:param name="bin_max" select="/spamo/model/bin_max"/>
     
     <xsl:text>&quot;% Input Data\n&quot; + &newline;</xsl:text>
     <xsl:value-of select="$indent"/>
@@ -1342,7 +1652,8 @@ consensus.
     <xsl:value-of select="/spamo/model/margin"/><xsl:text> margin </xsl:text>
     <xsl:value-of select="$smotif/motif/@length - $smotif/motif/@ltrim - $smotif/motif/@rtrim"/><xsl:text> motif-length </xsl:text>
     <xsl:value-of select="/spamo/model/bin_size"/><xsl:text> bin-size </xsl:text>
-    <xsl:value-of select="/spamo/model/bin_max" /><xsl:text> bin-max </xsl:text>
+    <!--<xsl:value-of select="/spamo/model/bin_max" /><xsl:text> bin-max </xsl:text>-->
+    <xsl:value-of select="$bin_max" /><xsl:text> bin-max </xsl:text>
     <xsl:value-of select="histogram/@total" /><xsl:text> sequences </xsl:text>
     <xsl:value-of select="/spamo/model/bin_pvalue_cutoff" /><xsl:text> threshold\n\n&quot; + &newline;</xsl:text>
     <xsl:value-of select="$indent"/>
@@ -1475,5 +1786,54 @@ consensus.
       </tr>
     </table>
   </xsl:template>
+
+  <xsl:template name="seq_id_table">
+    <xsl:for-each select="spacing[position()=1]">
+      <xsl:sort select="pvalue" data-type="number" order="ascending"/>
+      <p><b>gap= <xsl:value-of select="@bin - 1"/> orient= <xsl:value-of select="@orient"/> count= <xsl:value-of select="count(seq_idx)"/>  <i> p</i>-value= <xsl:value-of select="@pvalue"/></b></p>
+      <div class="seq_scroll">
+	<textarea rows="15" style="width:100%;" readonly="readonly">
+	  <xsl:for-each select="seq_idx">
+	    <xsl:value-of select="@name"/>
+	    <xsl:text>&newline;</xsl:text>
+	  </xsl:for-each>
+	</textarea>
+      </div>
+    </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template name="inferred_motif_table">
+    <div class="seq_scroll">
+      <textarea rows="7" style="width:300px;" readonly="readonly">
+	<xsl:for-each select="inferred_motif/motif/pos">
+	  <xsl:value-of select="@A"/><xsl:text>&nbsp;</xsl:text>
+	  <xsl:value-of select="@C"/><xsl:text>&nbsp;</xsl:text>
+	  <xsl:value-of select="@G"/><xsl:text>&nbsp;</xsl:text>
+	  <xsl:value-of select="@T"/>
+	  <xsl:text>&newline;</xsl:text>
+	</xsl:for-each>
+      </textarea>
+    </div>
+  </xsl:template>
+
+  <xsl:template name="alignment_logos">
+    <xsl:param name="id"/>
+    <div class="logo_scroll">
+      <xsl:for-each select="spacing[position()=1]">
+	<xsl:sort select="pvalue" data-type="number" order="ascending"/>
+	<xsl:for-each select="motif">
+          <b><xsl:value-of select="@name"/><xsl:text>;</xsl:text></b>
+          <b> Number of occurrences=<xsl:value-of select="@nsites"/></b>
+          <xsl:text select=' '/>
+	  <xsl:call-template name="motif-logo">
+            <xsl:with-param name="motif" select="."/>
+	    <xsl:with-param name="motif_id" select="concat($id, '_', position(), '_am')"/>
+	    <xsl:with-param name="replace_id" select="concat($id, '_', position(), '_am')"/>
+	    <xsl:with-param name="title_text" select="''"/>
+	  </xsl:call-template>
+        </xsl:for-each>
+      </xsl:for-each>
+    </div>
+   </xsl:template>
 
 </xsl:stylesheet>

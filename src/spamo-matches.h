@@ -22,6 +22,10 @@ typedef struct GROUPED_MOTIF GROUPED_MOTIF_T;
 #define STRAND(quad) ((quad) & OPPO)
 #define SIDE(quad) ((quad) & RIGHT)
 
+#define NQUADS 4	// four basic orientations
+#define NORIENTS 9      // 9 biologically interesting combinations of 4 quadrants
+#define BLOCKSIZE 100   // for allocating chunks of space for sequence indexes
+
 /*
  * To conserve space the different values have the following meanings:
  * 0            : there is no match
@@ -38,6 +42,7 @@ struct SEQUENCE_DB {
   int excluded_nomatch;
   int excluded_ambigs;
   int excluded_similar;
+  int erased_primary_matches;
 };
 
 struct SEQUENCE {
@@ -45,35 +50,39 @@ struct SEQUENCE {
   int length;
   char *data;
   char *name;
-  int primary_match;
+  ARRAY_T *primary_matches; // Position [0] contains location of primary match.
+  ARRAY_T *trimmed_primary_matches;  // Re-scan of trimmed sequences for erasing extra primary sites.
 };
 
 struct MOTIF_DB {
   int id; //an id assigned to the database based on the order it was listed
   char *source;
   char *name;
-  char *cisml;
   time_t last_mod;
   int loaded;
   int excluded;
 };
 
 struct SPACING {
-  int *bins;
-  double *pvalues;
+  int bin_count;	// number of possible bins
+  int *count;		// count[i] is number of occurences in bin i
+  double *pvalue;	// pvalue[i] is (adjusted) p-value for bin i
+  LINKLST_T **sequences;// sequences[i] is the list of sequences contributing to count[i]
 };
 
 struct SIGSPACE {
-  double pvalue;
-  int bin;
-  int quad;
+  double pvalue;	// adjusted p-value of significant spacing
+  int bin;		// bin of spacing
+  int orient;		// orientation of motifs
+  MOTIF_T *alignment_motif[NQUADS];	// alignment motif of contributing sequences in each quadrant
+  MOTIF_T *inferred_motif;	// inferred secondary motif based on alignment
 };
 
 struct SECONDARY_MOTIF {
   MOTIF_DB_T *db;
   MOTIF_T *motif;
   BOOLEAN_T loaded;
-  SPACING_T spacings[4];
+  SPACING_T spacings[NORIENTS];
   int total_spacings;
   int max_in_one_bin;
   SIGSPACE_T *sigs; //significant spacings
@@ -120,7 +129,7 @@ void destroy_sequence_db(SEQUENCE_DB_T *db);
 /**************************************************************************
  * Creates a structure to hold the secondary database information.
  **************************************************************************/
-MOTIF_DB_T* create_motif_db(int id, char *file, char *cisml);
+MOTIF_DB_T* create_motif_db(int id, char *file);
 
 /**************************************************************************
  * Destroy the secondary db
@@ -173,7 +182,7 @@ int calculate_test_count(
 
 /**************************************************************************
  * This does most of the calculation steps after the matching
- * positions of the motifs have been derived from either a scan or a cisml
+ * positions of the motifs have been derived from a scan
  * file. The steps undertaken are:
  * 1) bin the matches
  * 2) compute the pvalues of the tested region around the primary
@@ -191,7 +200,25 @@ void process_matches(
   RBTREE_T *sequences,
   SECONDARY_MOTIF_T *secondary_motif,
   int n_secondary_motifs,
-  int *secondary_matches
+  //int *secondary_matches
+  ARRAY_T **secondary_matches
+);
+
+/**************************************************************************
+ * Copy a (segment of a) string, optionally with reverse complementation.
+ *
+ * The destination string must be allocated and freed by the caller
+ * and must be at least size "length+1".
+ * Copying begins at the address "from_str" and the segment of
+ * length bytes is copied to "to_str", with reverse complementation
+ * if requested.  Then a null is added.
+ **************************************************************************/
+void copy_string_with_rc(
+  ALPH_T *alph,         // Alphabet
+  char *from_str,       // Start of segment to copy.
+  char *to_str,         // Destination for copy.
+  int length,           // The number of characters to copy.
+  BOOLEAN_T rc          // Copy the reverse complement of the segment.
 );
 
 #endif
