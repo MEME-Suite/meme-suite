@@ -726,6 +726,8 @@ void print_mcast_matches_as_text(
     "sequence name\t"
     "start\t"
     "stop\t"
+    "gc\t"
+    "gc-bin\t"
     "score\t"
     "p-value\t"
     "E-value\t"
@@ -751,13 +753,17 @@ void print_mcast_matches_as_text(
       double score = get_mcast_match_score(match);
       size_t start = get_mcast_match_start(match);
       size_t stop = get_mcast_match_stop(match);
+      double gc = get_mcast_match_gc(match);
+      int bin = get_mcast_match_gc_bin(match);
       fprintf(
         stdout,
-        "cluster-%d\t%s\t%zd\t%zd\t%g\t%.5g\t%.5g\t%.5g\t%s\n",
+        "cluster-%d\t%s\t%zd\t%zd\t%.5g\t%d\t%g\t%.5g\t%.5g\t%.5g\t%s\n",
         id,
         seq_name,
         start,
         stop,
+        gc,
+        bin,
         score,
         pvalue,
         evalue,

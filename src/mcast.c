@@ -45,6 +45,7 @@
 #include "transfac.h"
 #include "utils.h"
 
+extern double MAX_RATIO;
 typedef enum { MEME_FORMAT, TRANSFAC_FORMAT } MOTIF_FORMAT_T;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -114,6 +115,7 @@ static void process_command_line(
 		{"bgfile", REQUIRED_VALUE},
 		{"bgweight", REQUIRED_VALUE},
 		{"max-gap", REQUIRED_VALUE},
+		{"max-ratio", REQUIRED_VALUE}, // FIXME CEG
     {"max-stored-scores", REQUIRED_VALUE},
 		{"motif-pthresh", REQUIRED_VALUE},
 		{"o", REQUIRED_VALUE},
@@ -191,6 +193,8 @@ static void process_command_line(
       if (options->max_gap < 0) {
         die("max_gap must be positve!");
       }
+    } else if (strcmp(option_name, "max-ratio") == 0) {
+      MAX_RATIO = atof(option_value);
     } else if (strcmp(option_name, "max-stored-scores") == 0) {
       options->max_stored_scores = atoi(option_value);
       if (options->max_gap < 0) {

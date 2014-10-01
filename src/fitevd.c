@@ -73,6 +73,9 @@ static int TRACE = 0;        /* turn off debug trace */
 
 #define PI 3.141569
 
+// FIXME CEG
+double MAX_RATIO = 100.0;
+
 /******************************************************************************/
 /*
   local prototypes 
@@ -145,7 +148,8 @@ void print_score_set(SCORE_SET score_set, EVD evd) {
   SCORE *scores = score_set.scores;
   int i;
   for (i = 0; i < num_scores; ++i) {
-    fprintf(out, "%g\n", scores[i].s);
+    double pvalue = Exp_pvalue(evd, scores[i].s);
+    fprintf(out, "%g\t%g\n", scores[i].s);
   }
   fclose(out);
 }
@@ -680,9 +684,9 @@ static EVD_SET fitexp(
   }
 
   // Sort scores by GC-content in ascending order.
-  if (nranges > 1) {
+  // if (nranges > 1) {
     qsort((char *)score_set.scores, valid_n, (int)sizeof(SCORE), gc_compare);
-  }
+  // }
 
   // Setup distribution for different GC-content ranges.
   scores = score_set.scores;    // Don't need original list anymore.
@@ -1042,7 +1046,7 @@ double evd_set_pvalue(
   evd = evds[g];
 
   if (evd_set.exponential) {
-    EVD evd;
+    // EVD evd;
     // Get two midpoints t is between.  g is the lower, g1 is the upper.
     if (t > evds[g].mid_t) {      // above midpoint 
       g1 = (g<nranges-1) ? g+1 : g;
