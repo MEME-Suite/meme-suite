@@ -284,7 +284,7 @@ extern int		mt_loadstate(FILE* statefile);
   Compile on Mac OSX 10.7.5 fails unless we comment out the following
   prototypes using the ifdef.
 */
-#ifdef comment_out_for_osx
+#ifndef __APPLE__
 extern uint32_t		mts_lrand(mt_state* state);
 					/* Generate 32-bit value, any gen. */
 #ifdef UINT64_MAX
