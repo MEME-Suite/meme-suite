@@ -18,6 +18,13 @@ DATAFILES = \
   tomtom.out.ed \
   tomtom.out.kullback \
   tomtom.out.pearson \
-  tomtom.out.sandelin
+  tomtom.out.sandelin \
+  tomtom.complete.out.allr \
+  tomtom.complete.out.blic1 \
+  tomtom.complete.out.blic5 \
+  tomtom.complete.out.ed \
+  tomtom.complete.out.kullback \
+  tomtom.complete.out.pearson \
+  tomtom.complete.out.sandelin
 
 EXTRA_DIST = $(DATAFILES)

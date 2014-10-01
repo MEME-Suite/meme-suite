@@ -12,7 +12,7 @@
 #include "matrix.h"		// avoid complaint when including array.h
 #include "alphabet.h"
 #include "evomodel.h"
-#include "meme-io.h"
+#include "motif-in.h"
 #include "mhmm-state.h"
 #include "motif.h"
 #include "motiph-scoring.h"
@@ -25,10 +25,7 @@
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-// Nucleotide alphabet order as in motif.h
-extern char alphabet[];
-
-static void print_col_frequencies(ARRAY_T* alignment_col_freqs);
+static void print_col_frequencies(ALPH_T alph, ARRAY_T* alignment_col_freqs);
 
 /*************************************************************************
  * Entry point for pmp_bf
@@ -36,7 +33,6 @@ static void print_col_frequencies(ARRAY_T* alignment_col_freqs);
 int main(int argc, char *argv[]) {
 
   char* bg_filename = NULL;
-  char* motif_name = "motif"; // Use this motif name in the output.
   STRING_LIST_T* selected_motifs = NULL;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
@@ -93,14 +89,14 @@ int main(int argc, char *argv[]) {
 
   // Motif parameters.
   strcat(usage, "     --motif <id> (default=all)\n");
-  strcat(usage, "     --motif-name <string> (default from motif file)\n");
 
   // Miscellaneous parameters
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
-  strcat(usage, "\n");
+  strcat(usage, "\n    Prints the FP and FN rate at each of 10000 score values.\n");
+  strcat(usage, "\n    Output format: [<motif_id> score <score> FPR <fpr> TPR <tpr>]+\n");
 
   // Parse the command line.
   if (simple_setopt(argc, argv, n_options, pmp_options) != NO_ERROR) {
@@ -160,7 +156,6 @@ int main(int argc, char *argv[]) {
         }
        add_string(option_value, selected_motifs);
     } else if (strcmp(option_name, "motif-name") == 0){
-        motif_name = option_value;
     } else if (strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     } else if (strcmp(option_name, "pseudocount") == 0){
@@ -212,39 +207,37 @@ int main(int argc, char *argv[]) {
   char* meme_filename = argv[option_index];
   option_index++;
   int num_motifs = 0; 
-  MOTIF_T motifs[2 * MAX_MOTIFS];
-  STRING_LIST_T* motif_occurrences = NULL;
-  BOOLEAN_T has_reverse_strand = FALSE;
-  ARRAY_T* bg_freqs = NULL;
 
-  read_meme_file(
-		 meme_filename, 
-		 bg_filename,
-		 pseudocount,
-     REQUIRE_PSPM,
-		 &num_motifs, 
-		 motifs, 
-		 &motif_occurrences,
-		 &has_reverse_strand, 
-		 &bg_freqs
-		 );
+  MREAD_T *mread;
+  ALPH_T alph;
+  ARRAYLST_T *motifs;
+  ARRAY_T *bg_freqs;
 
-  // We don't make use of the motif occurence data
-  free_string_list(motif_occurrences);
+  mread = mread_create(meme_filename, OPEN_MFILE);
+  mread_set_bg_source(mread, bg_filename);
+  mread_set_pseudocount(mread, pseudocount);
+  // read motifs
+  motifs = mread_load(mread, NULL);
+  alph = mread_get_alphabet(mread);
+  bg_freqs = mread_get_background(mread);
+  // check
+  if (arraylst_size(motifs) == 0) die("No motifs in %s.", meme_filename);
+
+  
 
   // TLB; need to resize bg_freqs array to ALPH_SIZE items
   // or copy array breaks in HB mode.  This throws away
   // the freqs for the ambiguous characters;
-  int alph_size = get_alph_size(ALPH_SIZE);
-  resize_array(bg_freqs, alph_size);
+  int asize = alph_size(alph, ALPH_SIZE);
+  resize_array(bg_freqs, asize);
 
   /**************************************************************
   * Compute probability distributions for each of the selected motifs.
   **************************************************************/
   int motif_index;
-  for (motif_index = 0; motif_index < num_motifs; motif_index++) {
+  for (motif_index = 0; motif_index < arraylst_size(motifs); motif_index++) {
 
-    MOTIF_T* motif = &(motifs[motif_index]);
+    MOTIF_T* motif = (MOTIF_T*)arraylst_get(motif_index, motifs);
     char* motif_id = get_motif_id(motif);
     char* bare_motif_id = motif_id;
 
@@ -264,7 +257,7 @@ int main(int argc, char *argv[]) {
       fprintf(
         stderr, 
         "Using motif %s of width %d.\n",
-        motif_id, motif->length
+        motif_id, get_motif_length(motif)
       );
     }
 
@@ -284,8 +277,9 @@ int main(int argc, char *argv[]) {
     // and position-dependent scores (rows 1..w)
     // for each possible alignment column.
     MATRIX_T* pssm_matrix = build_alignment_pssm_matrix(
+      alph,
       alignment_species,
-      motif->length + 1, 
+      get_motif_length(motif) + 1, 
       models, 
       tree, 
       gap_support
@@ -293,12 +287,12 @@ int main(int argc, char *argv[]) {
     ARRAY_T* alignment_col_freqs = allocate_array(get_num_cols(pssm_matrix)); 
     copy_array(get_matrix_row(0, pssm_matrix), alignment_col_freqs);
     remove_matrix_row(0, pssm_matrix);		// throw away first row
-    //print_col_frequencies(alignment_col_freqs);
+    //print_col_frequencies(alph, alignment_col_freqs);
 
     //
     // Get the position-dependent null model alignment column frequencies
     //
-    int w = motif->length;
+    int w = get_motif_length(motif);
     int ncols = get_num_cols(pssm_matrix); 
     MATRIX_T* pos_dep_bkg = allocate_matrix(w, ncols);
     for (i=0; i<w; i++) {
@@ -306,10 +300,10 @@ int main(int argc, char *argv[]) {
       // and store it as the first evolutionary model.
       myfree(models[0]);
       // Use motif PSFM for equilibrium freqs. for model.
-      ARRAY_T* site_specific_freqs = allocate_array(alph_size);
+      ARRAY_T* site_specific_freqs = allocate_array(asize);
       int j = 0;
-      for(j = 0; j < alph_size; j++) {
-	double value = get_matrix_cell(i, j, motif->freqs);
+      for(j = 0; j < asize; j++) {
+	double value = get_matrix_cell(i, j, get_motif_freqs(motif));
 	set_array_item(j, value, site_specific_freqs);
       }
       if (use_halpern_bruno == FALSE) {
@@ -333,6 +327,7 @@ int main(int argc, char *argv[]) {
       }
       // get the alignment column frequencies using this model
       MATRIX_T* tmp_pssm_matrix = build_alignment_pssm_matrix(
+        alph,
 	alignment_species,
 	2,				// only interested in freqs under bkg
 	models, 
@@ -352,11 +347,29 @@ int main(int argc, char *argv[]) {
     int range = 10000;	// 10^4 gives same result as 10^5, but 10^3 differs
 
     // under background model
-    PSSM_T* pssm = build_matrix_pssm(pssm_matrix, alignment_col_freqs, range);
+    PSSM_T* pssm = build_matrix_pssm(
+      alph, 
+      pssm_matrix, 
+      alignment_col_freqs, 
+      NULL, // No priors
+      1.0, // PSP alpha parameter not used
+      range
+    );
 
     // under position-dependent background (motif) model
-    PSSM_T* pssm_pos_dep = build_matrix_pssm(pssm_matrix, alignment_col_freqs, range);
-    get_pv_lookup_pos_dep(pssm_pos_dep, pos_dep_bkg);
+    PSSM_T* pssm_pos_dep = build_matrix_pssm(
+      alph,
+      pssm_matrix,
+      alignment_col_freqs,
+      NULL, // No priors
+      1.0, // PSP alpha parameter not used
+      range
+    );
+    get_pv_lookup_pos_dep(
+      pssm_pos_dep, 
+      pos_dep_bkg, 
+      NULL // no priors used
+    );
 
     // print FP and FN distributions
     int num_items = get_pssm_pv_length(pssm_pos_dep);
@@ -374,7 +387,7 @@ int main(int argc, char *argv[]) {
     free_pssm(pssm_pos_dep);
     if (models != NULL) {
       int model_index;
-      int num_models = motif->length + 1;
+      int num_models = get_motif_length(motif) + 1;
       for (model_index = 0; model_index < num_models; model_index++) {
         free_model(models[model_index]);
       }
@@ -383,9 +396,7 @@ int main(int argc, char *argv[]) {
 
   } // motif
 
-  for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-    free_matrix(motifs[motif_index].freqs);
-  }
+  arraylst_destroy(destroy_motif, motifs);
 
   /**********************************************
    * Clean up.
@@ -403,16 +414,18 @@ int main(int argc, char *argv[]) {
   Print the column frequency distribution.
  ********************************************************************/
 static void print_col_frequencies(
+  ALPH_T alph,
   ARRAY_T* alignment_column_freqs
 )
 {
   int i;
   int num_freqs = get_array_length(alignment_column_freqs);
-  int alph_size = get_alph_size(ALPH_SIZE);
-  int num_leaves = NINT(log(num_freqs)/log(alph_size));
+  int asize = alph_size(alph, ALPH_SIZE);
+  int num_leaves = NINT(log(num_freqs)/log(asize));
   char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
   for (i=0; i<num_freqs; i++) {
     unhash_alignment_col(
+      alph,
       i,                              //col_index
       alignment_col,
       num_leaves

@@ -16,6 +16,8 @@
 #include "background.h"
 #include "hash_alph.h"
 
+#include <assert.h>
+
 /* index from ASCII to integer and back */
 static int a2i_index[MAXASCII];
 static int i2a_index[MAXASCII];
@@ -24,7 +26,7 @@ static int index_alen;				/* length of alphabet */
 #define i2a(i) i2a_index[(int)(i)]
 
 static int setup_index(
-  char *alpha					/* the alphabet */
+  const char *alpha					/* the alphabet */
 );
 
 static char *check_prob(
@@ -42,7 +44,7 @@ static void average_rc(
   int n,					/* widest tuple */
   char *tuple,					/* call with "" */
   int tuplew,					/* tuple width; call with 0 */
-  char *alpha 					/* alphabet */
+  const char *alpha 					/* alphabet */
 );
 
 static void add_x_tuples(
@@ -65,55 +67,54 @@ static void print_prob(
  
 static double *get_cond_prob (
   double *a_p, 					/* tuple->prob array */
-  int n						/* length of array */
+  int n,					/* length of array */
+  BOOLEAN add_x					/* alphabet contains X */
 );
 
 /***************************************************************************/
 /*
-	read_markov_model
+        read_markov_model
 
-	Read a file of tuple probabilities defining a Markov model.  
-	Check that all required tuples are present.  
+        Read a file of tuple probabilities defining a Markov model.  
+        Check that all required tuples are present.  
 
-	File must have format:
-		[<tuple> <p>]+
-	and may have comment lines beginning with "#" in column 1.
+        File must have format:
+                [<tuple> <p>]+
+        and may have comment lines beginning with "#" in column 1.
 
-	If the freq is not NULL, uses the 0-order
-	frequencies in freq as the model, after adding X if requested.
+        If the freq is not NULL, uses the 0-order
+        frequencies in freq as the model, after adding X if requested.
 
-	Sets the order of the model.
+        Sets the order of the model.
 
-	Returns array: 
-		cp[s2i(wa)] = Pr(a | w)
-	where "a" is a character and "w" is a string.
-	The 0-order probabilities are in positions 0..alength-1 of the
-	array.
+        Returns array: 
+                cp[s2i(wa)] = Pr(a | w)
+        where "a" is a character and "w" is a string.
+        The 0-order probabilities are in positions 0..alength-1 of the
+        array.
 
 */
 /***************************************************************************/
-extern double *read_markov_model( 
-  char *pfile, 					/* name of probability file */
-  double *freq,					/* letter frequencies */
-  char *alpha,					/* alphabet expected */
-  BOOLEAN add_x,				/* add x-tuples if TRUE */
-  BOOLEAN rc,					/* average reverse complements*/
-  int *order					/* order of model read */
+double *read_markov_model( 
+  char *pfile,                                         /* name of probability file */
+  double *freq,                                        /* letter frequencies */
+  char *alpha,                                        /* alphabet expected */
+  BOOLEAN add_x,                                /* add x-tuples if TRUE */
+  BOOLEAN rc,                                        /* average reverse complements*/
+  int *order                                        /* order of model read */
 ) 
 {
-  int i;					/* index into array */
-  double a_p[MAX_BACK_SIZE];			/* tuple-prob array */
-  double *a_cp=NULL; 				/* conditional prob. array */
-  FILE *pfilep;					/* file pointer to file */
-  char *line=NULL;				/* line buffer */
-  char **fields=NULL;				/* fields of line */
-  int nfields;					/* number of fields in line */
-  int line_no=0;				/* line number */
-  char *tuple;					/* the tuple */
-  double p;					/* the probability */
-  int maxw=0;					/* maximum tuple width */
-  int alen=strlen(alpha);			/* length of alphabet */
-  int ntuples;					/* number of tuples */
+  int i, nfields, line_no, maxw, alen, ntuples;
+  double *a_p, *a_cp, p;
+  FILE *pfilep;
+  char *line, **fields, *tuple;
+
+  line_no = 0;
+  maxw = 0;
+  alen = strlen(alpha);
+  a_cp = NULL;
+  line = NULL;
+  fields = NULL;
 
   /* check input */
   if (!pfile && !freq) {
@@ -135,17 +136,20 @@ extern double *read_markov_model(
   setup_index(alpha);
 
   /* use the frequencies if given */
-  if (freq) {					/* frequencies given */
+  if (freq) {                                        /* frequencies given */
     Resize(a_cp, alen, double);
     for (i=0; i<alen-add_x; i++) RND(freq[i], 8, a_cp[i]);
-    if (add_x) a_cp[i] = 1.0;			/* Pr(X) */
+    if (add_x) a_cp[i] = 1.0;                        /* Pr(X) */
     /* average reverse complement probabilities together if requested */
     if (rc) average_rc(add_x, a_cp, 1, "", 0, alpha); 
+    // cleanup before return
+    if (add_x) free(alpha);
     return(a_cp);
   }
 
   /* initialize probability array */
-  for (i=0; i<MAX_BACK_SIZE; i++) a_p[i] = -1;
+  a_p = NULL;
+  ntuples = 0;
 
   /* read in the probabilities and save indexed by uppercase tuple name */
   if (!(pfilep = fopen(pfile, "r"))) {
@@ -153,14 +157,19 @@ extern double *read_markov_model(
     exit(1);
   }
 
-  /*fprintf(stderr, "Reading background probabilities...\n");*/
-  while (1) {					/* read file */
+  while (1) {                             /* read file */
     int len, index;
     line_no++;
-    Getline(pfilep, line, len);			/* read next line */
-    if (!line) break;				/* at EOF */
-    if (line[0] == '#') continue;		/* skip comments */
-    Split(line, fields, nfields);		/* get tuple and prob */
+    Getline(pfilep, line, len);           /* read next line */
+    if (!line) break;                     /* at EOF */
+    for (i = 0; line[i] != '\0'; i++) {   /* remove comments */
+      if (line[i] == '#') {
+        line[i] =  '\0';
+        break;
+      }
+    }
+    Split(line, fields, nfields);         /* get tuple and prob */
+    if (nfields == 0) continue;           /* whitespace only */
     if (nfields != 2) {
       fprintf(stderr, 
         "Formatting error in file %s line %d: %s\n", pfile, line_no, line);
@@ -171,28 +180,37 @@ extern double *read_markov_model(
     if (p<0 || p>1) {
       fprintf(stderr, "Illegal probability in file %s line %d: %s\n", 
         pfile, line_no, line);
+      exit(1);
+    } else if (p == 0) {
+      fprintf(stderr, "Zero probability state %s in Markov model file \"%s\" "
+          "on line %d.\n", tuple, pfile, line_no);
+      exit(1);
     }
-    len = strlen(tuple);
-    maxw = MAX(len, maxw);
     index = s2i(tuple);
     if (index < 0) {
       fprintf(stderr, "Illegal character in word `%s' in file %s line %d: %s\n",
         tuple, pfile, line_no, line);
       exit(1);
     }
-    if (index >= MAX_BACK_SIZE) {
-      for (i=1, ntuples=0; i<=maxw; i++) ntuples+= pow(alen, i);
-      fprintf(stderr, "Background model too large.  Use smaller model or increase \nMAX_BACK_SIZE to at least %d in background.h and recompile.\n", ntuples);
-      exit(1);
+    // check if we need to expand the storage allocated
+    len = strlen(tuple);
+    if (len > maxw) {
+      int new_ntuples;
+      // calculate the new size needed
+      for (i = maxw+1, new_ntuples = ntuples; i <= len; i++) new_ntuples += pow(alen, i);
+      // resize and initilize new section to -1
+      Resize(a_p, new_ntuples, double);
+      for (i = ntuples; i < new_ntuples; i++) a_p[i] = -1;
+      // record the new sizes
+      maxw = len;
+      ntuples = new_ntuples;
     }
-    a_p[index] = p;				/* store probability */
+    assert(index < ntuples);
+    a_p[index] = p; // store probability
   }
   fclose(pfilep);
 
   /* check that all necessary probabilities are defined */
-  /*fprintf(stderr, 
-    "Checking that all necessary probabilities are defined...\n");
-  */
   tuple = check_prob(add_x, a_p, maxw, "", 0, alpha); 
   if (tuple) { 
     fprintf(stderr, "File %s gives no probability for %s.\n", pfile, 
@@ -200,22 +218,117 @@ extern double *read_markov_model(
     exit(1);
   }
 
+  *order = maxw - 1; /* order of Markov model */
+
   /* average reverse complement probabilities together if requested */
   if (rc) average_rc(add_x, a_p, maxw, "", 0, alpha); 
 
-  *order = maxw - 1;				/* order of Markov model */
-
   /* get conditional probabilities */
   for (i=1, ntuples=0; i<=maxw; i++) ntuples+= pow(alen, i);
-  a_cp = get_cond_prob(a_p, ntuples);
+#ifdef DEBUG
+  printf("tuple probs:\n");
+  print_prob(a_p, maxw, "", 0, alpha);
+#endif
+  a_cp = get_cond_prob(a_p, ntuples, add_x);
 
   /* print the probabilities */
 #ifdef DEBUG
+  printf("conditional probs:\n");
   print_prob(a_cp, maxw, "", 0, alpha);
 #endif
 
-  return(a_cp);					/* return conditionals */
+  // cleanup before return
+  if (add_x) free(alpha);
+  free(a_p);
+
+  return(a_cp);                                        /* return conditionals */
 } /* read_markov_model */
+
+/***************************************************************************/
+/*
+	get_markov_from_sequence
+
+	Compute a Markov model from the letters in a sequence.
+
+        Returns array: 
+                cp[s2i(wa)] = Pr(a | w)
+        where "a" is a character and "w" is a string.
+        The 0-order probabilities are in positions 0..alength-1 of the
+        array.
+
+        Warning this function modifies the seq parameter.
+*/
+/***************************************************************************/
+double *get_markov_from_sequence(
+  char *seq,            // the raw ASCII sequence
+  const char *alpha,    // alphabet expected
+  BOOLEAN rc,           // average reverse complements if TRUE
+  int order,            // order of Markov model to create
+  double epsilon        // pseudocount
+)
+{
+  int i, w;
+  
+  /* setup the mapping from ascii to integer and back */
+  setup_index(alpha);
+
+  /* initialize probability array */
+  int alen=strlen(alpha);                       /* length of alphabet */
+  int ntuples = 0;				// size of array
+  int maxw = order + 1;
+  for (i=1, ntuples=0; i<=maxw; i++) ntuples+= pow(alen, i);
+  double *a_p = NULL;
+  Resize(a_p, ntuples, double);			/* tuple-prob array */
+  for (i=0; i<ntuples; i++) a_p[i] = epsilon;	// set counts to epsilon
+
+  // initialize the total_counts array
+  int *total_count = NULL;
+  Resize(total_count, maxw+1, int);
+  for (w=1; w<=maxw; w++) total_count[w] = 0;
+
+  //
+  // Scan the sequence and count tuples of sizes 1 to order+1.
+  //
+  int seqlen = strlen(seq);
+  for (w=1; w<=maxw; w++) {
+    char *tuple;
+    for (i=0, tuple=seq; i<=seqlen-w; i++, tuple++) {
+      char save = tuple[w];			// create the tuple in-line
+      tuple[w] = '\0';				// by putting a null after tuple
+      int index = s2i(tuple);			// hash the tuple
+      // skip tuples containing ambiguous characters
+      if (index >= 0) {
+        a_p[index]++;				// update count of tuple
+        total_count[w]++;			// update count for width w
+      }
+      tuple[w] = save;				// remove null
+    } // sequence position
+  } // w
+
+  //
+  // Convert counts to probabilities
+  //
+  int index = 0;				// array index
+  for (w=1; w<=maxw; w++) {
+    int j;					// tuple index
+    for (j=0; j<pow(alen, w); j++, index++) {
+      a_p[index] /= (total_count[w] + ((seqlen-w+1)*epsilon));
+    } // j
+  } // w
+
+  /* average reverse complement probabilities together if requested */
+  if (rc) average_rc(1, a_p, maxw, "", 0, alpha); 
+
+  //print_prob(a_p, maxw, "", 0, alpha);
+
+  /* get conditional probabilities */
+  double *a_cp = get_cond_prob(a_p, ntuples, FALSE);
+
+  //print_prob(a_cp, maxw, "", 0, alpha);
+
+  return(a_cp);
+
+} // get_markov_from_sequence
 
 /***************************************************************************/
 /* 
@@ -279,7 +392,7 @@ static void average_rc(
   int n,					/* widest tuple */
   char *tuple,					/* call with "" */
   int tuplew,					/* tuple width; call with 0 */
-  char *alpha 					/* alphabet */
+  const char *alpha 					/* alphabet */
 )
 {
   int i, j;
@@ -340,7 +453,7 @@ static void print_prob(
     /* append letter to tuple */
     strcpy(t, tuple); t[tuplew] = alpha[i]; t[tuplew+1] = '\0';
     /* print tuple and probability */
-    printf("%10s %8.4f\n", t, a_p[s2i(t)]);
+    if (a_p[s2i(t)]) printf("%10s %8.4f\n", t, a_p[s2i(t)]);
     /* recur */
     print_prob(a_p, n-1, t, tuplew+1, alpha);
   } /* letter */
@@ -397,20 +510,31 @@ static void add_x_tuples(
 /***************************************************************************/
 static double *get_cond_prob (
   double *a_p, 					/* tuple->prob array */
-  int n						/* length of array */
+  int n,					/* length of array */
+  BOOLEAN add_x					/* alphabet contains X */
 )
 {
-  int wa, w;
   double *a_cp=NULL;
+  // ignore last letter (X) if present
+  int index_alen_m1 = add_x ? index_alen-1 : index_alen;
 
   Resize(a_cp, n, double);			/* create array */
   
+  double total_w_prob = 0;
+  int wa;
   for (wa=0; wa<n; wa++) {			/* tuple "wa" */
     if (wa < index_alen) {			/* w = "" */
       a_cp[wa] = a_p[wa];			/* Pr(a) */
     } else {
-      w = (wa/index_alen)-1;			/* get prefix w */
-      a_cp[wa] = MIN(a_p[wa]/a_p[w], 1.0);	/* Pr(a | w) = Pr(wa)/Pr(w) */
+      // get the total probability of this prefix summed over all suffixes
+      if (wa % index_alen == 0) {		
+        int j;
+        // ignore last letter (X) if present
+        for (j=0, total_w_prob=0; j<index_alen_m1; j++) {	
+          total_w_prob += a_p[wa+j];
+        }
+      }
+      a_cp[wa] = total_w_prob==0 ? 0 : MIN(a_p[wa]/total_w_prob, 1.0);
     }
   }
 
@@ -440,7 +564,7 @@ static double *get_cond_prob (
 
 */
 /***************************************************************************/
-extern double log_cum_back(
+double log_cum_back(
   char *seq,					/* the sequence */
   double *a_cp,					/* the conditional probs */
   int order,					/* the order of the model */
@@ -451,24 +575,25 @@ extern double log_cum_back(
   int len = strlen(seq);			/* length of sequence */
 
   /* compute probability for each position in string */
-  for (i=0, logcumback[0]=0; i<len; i++) {	/* position of "a" */
-    int lp = MIN(i+1, order+1);			/* substring length */
-    char *wa;
-    char *wa_end = &seq[i+1];
-    char save;
-    double log_pwa;				/* log Pr(a | w) */
-#ifdef dumb
-    Substr(wa, seq, i-lp+1, lp);		/* get wa */
-#endif
-    wa = &seq[i-lp+1];				/* next wa */
-    save = *wa_end;				/* save character after wa */
+  int ipos;					// gets reset by ambig
+  for (i=ipos=0, logcumback[0]=0; i<len; i++) {	/* position of "a" */
+    int lp = MIN(ipos+1, order+1);		/* substring length */
+    char *wa = &seq[i-lp+1];			/* next wa */
+    char *wa_end = &seq[i+1];			/* position after wa */
+    char save = *wa_end;			/* save character after wa */
     *wa_end = '\0';				/* make wa a string */
-    log_pwa = log(a_cp[s2i(wa)]);		/* log Pr(a | w) */
+    int index = s2i(wa);			/* index into conditional probs */
+    double log_pwa;				/* log Pr(a | w) */
+    if (index < 0) {				// set prob to 1 and reset ipos
+      log_pwa = 0;
+      ipos = 0;
+    } else { 
+      log_pwa = log(a_cp[index]);		/* log Pr(a | w) */
+      ipos++;
+    }
     logcumback[i+1] = logcumback[i] + log_pwa;
+    //printf("wa:: %s log_pwa %g\n", wa, log_pwa);
     *wa_end = save;				/* restore seq */
-/*
-    myfree(wa);
-*/
   }
   return(logcumback[i]);			/* total cumulative prob. */
 } /* log_cum_back */
@@ -485,7 +610,7 @@ extern double log_cum_back(
 */
 /***************************************************************************/
 static int setup_index(
-  char *alpha					/* the alphabet */
+  const char *alpha					/* the alphabet */
 )
 {
   int i, a;
@@ -523,7 +648,7 @@ int s2i(
   int index=0;					/* array index */
 
   /* complete the computation */
-  while ((a = *(string++))) {
+  while ((a = *(string++)) && a!='\0') {
     i = a2i(a);					/* first charcter */
     if (i < 0) return(-1);
     index = index_alen*index + (i+1);
@@ -531,6 +656,34 @@ int s2i(
 
   return(index-1);
 } /* s2i */
+
+/***************************************************************************/
+/*
+	p2i
+
+	Convert a prefix of a string to an array index.
+
+	Return -1 if prefix to long or if it contains illegal characters.
+*/
+/***************************************************************************/
+int p2i(
+  char *string,					/* the string to index */
+  int w						// length of prefix
+)
+{
+
+  int i, index;
+  for (i=index=0; i<w; i++) {
+    char a = string[i];
+    if (a == '\0') return(-1);
+    int j = a2i(a);				/* first charcter */
+    if (j < 0) return(-1);
+    index = index_alen*index + (j+1);
+  }
+
+  return(index-1);
+} /* p2i */
+
 
 /***************************************************************************/
 /*
@@ -555,7 +708,6 @@ char *i2s(
     q = (index)/index_alen;
     r = (index) - q*index_alen;
     c = r;
-//printf("index %d, q %d r %d c %d char %c\n", index,q,r,c,i2a(c));
     Resize(string, l + 1, char)
     string[l++] = i2a(c);
     index = q-1;
@@ -569,25 +721,34 @@ char *i2s(
 
 /*
 	To compile:
-	gcc background.c -o background -I INCLUDE -lm -DSO
+	gcc background.c libcommon_la-hash_alph.o -DHAVE_CONFIG_H -I. -I.. -Wall -o background -I INCLUDE -lm -DSO -DDEFINE_GLOBALS
 */
 #ifdef SO
-main(
+int main(
   int argc,
   char **argv
 ) 
 {
   int i;
-  char *pfile = argv[1];
+  int order = atoi(argv[1]);
   double logcumback[1000];
-  char *string = "TTTTTTTTTTAAAAAAAAA";
-  int order;
+  //char *string = "ACGTT";
+  char *string = "ATTTTTTTT";
   int len = strlen(string);
-  double *a_cp = read_markov_model(pfile, "ACGT", TRUE, &order);
+  char *seq = NULL;
+  Resize(seq, len+1, char);
+  strcpy(seq, string);
+  printf("order = %d len = %d string = %s\n", order, len, string);
+  setup_hash_alph(DNAB);
+  char *alpha = "ACGTX";
+  BOOLEAN rc = TRUE;
+  double *a_cp = get_markov_from_sequence(seq, alpha, rc, order);
 
-  printf("order = %d\n", order);
-  log_cum_back(string, a_cp, order, logcumback);
-  for (i=0; i<len; i++) printf("%c %f %f\n", string[i], exp(logcumback[i]), 
+  printf("# conditional probabilities\n");
+  print_prob(a_cp, order+1, "", 0, alpha);
+
+  log_cum_back(seq, a_cp, order, logcumback);
+  for (i=0; i<len; i++) printf("%c %f %f\n", seq[i], exp(logcumback[i]), 
     exp(Log_back(logcumback,i,6)) ); 
   printf("All done\n");
 

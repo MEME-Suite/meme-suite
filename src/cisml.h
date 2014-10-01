@@ -25,6 +25,7 @@
 
 typedef struct cisml CISML_T;
 typedef struct multi_pattern MULTI_PATTERN_T;
+typedef struct multi_pattern_match MULTI_PATTERN_MATCH_T;
 typedef struct pattern PATTERN_T;
 typedef struct scanned_sequence SCANNED_SEQUENCE_T;
 typedef struct matched_element MATCHED_ELEMENT_T;
@@ -37,9 +38,9 @@ typedef struct matched_element MATCHED_ELEMENT_T;
   Other fields set to 0 or NULL.
 **********************************************************************/
 CISML_T *allocate_cisml(
-  char *program_name,
-  char *pattern_file,
-  char *sequence_file
+  const char *program_name,
+  const char *pattern_file,
+  const char *sequence_file
 );
 
 /**********************************************************************
@@ -344,6 +345,25 @@ double get_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern);
 int get_multi_pattern_num_patterns(MULTI_PATTERN_T *multi_pattern);
 
 /**********************************************************************
+  get_multi_pattern_match
+
+  Sets the match member in a cisml multi-pattern object.
+**********************************************************************/
+MULTI_PATTERN_MATCH_T *get_multi_pattern_match(
+  MULTI_PATTERN_T *multi_pattern
+);
+
+/**********************************************************************
+  set_multi_pattern_match
+
+  Sets the pvalue member in a cisml pattern object.
+**********************************************************************/
+void set_multi_pattern_match(
+  MULTI_PATTERN_T *multi_pattern, 
+  MULTI_PATTERN_MATCH_T *match
+);
+
+/**********************************************************************
   get_multi_pattern_patterns
 
   Gets the array of pointers to patterns from a cisml object.
@@ -360,6 +380,63 @@ void add_multi_pattern_pattern(
   MULTI_PATTERN_T *multi_pattern,
   PATTERN_T* pattern
 );
+
+/*************************************************************************
+ * Calculate the q-values from the p-values of the multi-patterns
+ *************************************************************************/
+void multi_pattern_calculate_qvalues(
+  int num_multi_pattern,
+  MULTI_PATTERN_T **multi_patterns, 
+  ARRAY_T *sampled_pvalues
+);
+
+/**********************************************************************
+  allocate_multi_pattern_match
+
+  Constructor for the cisml multi_pattern_match data structure.
+**********************************************************************/
+MULTI_PATTERN_MATCH_T *allocate_multi_pattern_match(
+    char *seq_name,
+    char *seq,
+    int start,
+    int stop,
+    double pvalue
+);
+
+/**********************************************************************
+  free_multi_pattern_match
+
+  Destructor for the cisml multi_pattern_match data structure.
+**********************************************************************/
+void free_multi_pattern_match(MULTI_PATTERN_MATCH_T *match);
+
+/**********************************************************************
+  set_multi_pattern_match_evalue
+
+  Sets the evalue member in a cisml multi_pattern_match object.
+**********************************************************************/
+void set_multi_pattern_match_evalue(MULTI_PATTERN_MATCH_T *match, double evalue);
+
+/**********************************************************************
+  get_multi_pattern_match_pvalue
+
+  Gets the pvalue member from a cisml multi_pattern_match object.
+**********************************************************************/
+double get_multi_pattern_match_pvalue(MULTI_PATTERN_MATCH_T* match);
+
+/**********************************************************************
+  set_multi_pattern_match_qvalue
+
+  Sets the qvalue member in a cisml multi_pattern_match object.
+**********************************************************************/
+void set_multi_pattern_match_qvalue(MULTI_PATTERN_MATCH_T *match, double qvalue);
+
+/**********************************************************************
+  get_multi_pattern_match_qvalue
+
+  Gets the qvalue member from a cisml multi_pattern_match object.
+**********************************************************************/
+double get_multi_pattern_match_qvalue(MULTI_PATTERN_MATCH_T* match);
 
 /**********************************************************************
   allocate_pattern
@@ -413,11 +490,19 @@ BOOLEAN_T add_pattern_matched_element(
   maximum number of elements, copying the elements from the existing heap,
   freeing the existing heap, and pointing the pattern to the new heap.
 
-  It fails if the new max is smaller then the current max_stored_matches.
+  It fails if the new max is smaller than the current max_stored_matches.
 
   Returns TRUE if successful, FALSE otherwise.
 **********************************************************************/
 BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max);
+
+/**********************************************************************
+  set_pattern_max_pvalue_retained
+
+  Sets the maximum p-value of the matched elements retained by
+  the pattern.
+**********************************************************************/
+void set_pattern_max_pvalue_retained(PATTERN_T *pattern, double max_pvalue);
 
 /**********************************************************************
   get_pattern_max_stored_matches
@@ -434,22 +519,6 @@ int get_pattern_max_stored_matches(PATTERN_T *pattern);
   pattern object.
 **********************************************************************/
 int get_pattern_num_stored_matches(PATTERN_T *pattern); 
-
-/**********************************************************************
-  get_pattern_has_all_pvalues
-
-  Returns the flag indicating whether or not all matched elements have 
-  been retained, or only those with the smallest p-values.
-**********************************************************************/
-BOOLEAN_T get_pattern_has_all_pvalues(PATTERN_T *pattern);
-
-/**********************************************************************
-  set_pattern_has_all_pvalues
-
-  Sets the flag indicating whether or not all matched elements have 
-  been retained, or only those with the smallest p-values.
-**********************************************************************/
-void set_pattern_has_all_pvalues(PATTERN_T *pattern, BOOLEAN_T has_all_pvalues);
 
 /**********************************************************************
   get_pattern_is_complete
@@ -595,11 +664,11 @@ char *get_pattern_lsid(PATTERN_T* pattern);
 int get_pattern_num_scanned_sequences(PATTERN_T *pattern);
 
 /**********************************************************************
-  get_pattern_num_scanned_elements
+  get_pattern_num_scanned_positions
 
   Gets the number of sites scanned with a cisml pattern object.
 **********************************************************************/
-int get_pattern_num_scanned_elements(PATTERN_T *pattern);
+long get_pattern_num_scanned_positions(PATTERN_T *pattern);
 
 /**********************************************************************
   get_pattern_num_matched_elements
@@ -608,6 +677,15 @@ int get_pattern_num_scanned_elements(PATTERN_T *pattern);
   pattern object.
 **********************************************************************/
 int get_pattern_num_matched_elements(PATTERN_T *pattern);
+
+/*************************************************************************
+ * Calculate the q-values for each matched-element in this pattern
+ * from the p-values.
+ *************************************************************************/
+void pattern_calculate_qvalues(
+  PATTERN_T *pattern,
+  ARRAY_T *sampled_pvalues
+);
 
 /**********************************************************************
   get_pattern_scanned_sequences
@@ -699,37 +777,6 @@ BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence);
   Gets the pvalue member from a cisml scanned_sequence object.
 **********************************************************************/
 double get_scanned_sequence_pvalue(SCANNED_SEQUENCE_T* scanned_sequence);
-
-/**********************************************************************
-  clear_scanned_sequence_raw_seq
-
-  Sets the raw_seq member in a cisml scanned_sequence object to null.
-**********************************************************************/
-void clear_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence);
-
-/**********************************************************************
-  has_scanned_sequence_raw_seq
-
-  Does a scanned_sequence object have a raw seq?
-**********************************************************************/
-BOOLEAN_T has_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence);
-
-/**********************************************************************
-  get_scanned_sequence_raw_ seq
-
-  Retruns a copy of the raw_seq member in a cisml scanned_sequence object.
-**********************************************************************/
-char* get_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence);
-
-/**********************************************************************
-  set_scanned_sequence_raw_ seq
-
-  Sets the raw_seq member in a cisml scanned_sequence object.
-**********************************************************************/
-void set_scanned_sequence_raw_seq(
-  SCANNED_SEQUENCE_T *scanned_sequence,
-  char *seq 
-);
 
 /**********************************************************************
   set_scanned_sequence_score
@@ -837,11 +884,11 @@ void add_scanned_sequence_matched_element(
 );
 
 /**********************************************************************
-  add_scanned_sequence_scanned_element
+  add_scanned_sequence_scanned_position
 
   Increments the count of scanned elements in a scanned_sequence.
 **********************************************************************/
-void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence);
+void add_scanned_sequence_scanned_position(SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
   get_scanned_sequence_num_matched_elements
@@ -852,12 +899,12 @@ void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence);
 int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
-  get_scanned_sequence_num_scanned_elements
+  get_scanned_sequence_num_scanned_positions
 
   Gets the number of positions in the scanned_sequence where we
   have scanned for a matched_element.
 **********************************************************************/
-int get_scanned_sequence_num_scanned_elements(SCANNED_SEQUENCE_T *sequence);
+long get_scanned_sequence_num_scanned_positions(SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
   get_scanned_sequence_num_matched_elements
@@ -866,6 +913,14 @@ int get_scanned_sequence_num_scanned_elements(SCANNED_SEQUENCE_T *sequence);
   scanned_sequence object.
 **********************************************************************/
 int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence);
+
+/**********************************************************************
+  get_scanned_sequence_num_scanned_positions
+
+  Gets the number of positions in the scanned_sequence where we
+  have scanned for a matched_element.
+**********************************************************************/
+long get_scanned_sequence_num_scanned_positions(SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
   get_scanned_sequences_elements
@@ -916,7 +971,7 @@ MATCHED_ELEMENT_T *allocate_matched_element(
 MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
   int start, 
   int stop, 
-  char *seq,
+  const char *seq,
   SCANNED_SEQUENCE_T *parent
 );
 
@@ -978,13 +1033,6 @@ void set_matched_element_score(
 );
 
 /**********************************************************************
-  clear_matched_element_score
-
-  Sets the score member in a cisml matched_element object to null.
-**********************************************************************/
-void clear_matched_element_score(MATCHED_ELEMENT_T *element);
-
-/**********************************************************************
   has_matched_element_score
 
   Does a matched_element object have a score?
@@ -1007,13 +1055,6 @@ void set_matched_element_pvalue(
   MATCHED_ELEMENT_T *element,
   double pvalue
 );
-
-/**********************************************************************
-  clear_matched_element_pvalue
-
-  Sets the pvalue member in a cisml matched_element object to null.
-**********************************************************************/
-void clear_matched_element_pvalue(MATCHED_ELEMENT_T *element);
 
 /**********************************************************************
   has_matched_element_pvalue
@@ -1051,10 +1092,31 @@ char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element);
   get_matched_element_sequence
 
   Gets the sequence member from a cisml matched_element object.
+  Caller should not free the string.
   May return NULL.
 **********************************************************************/
-char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
+const char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
 
+/**********************************************************************
+  set_matched_element_strand
+
+  Sets the strand member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_strand(MATCHED_ELEMENT_T* element, char strand);
+
+/**********************************************************************
+  get_matched_element_strand
+
+  Gets the strand member in a cisml matched_element object.
+**********************************************************************/
+char get_matched_element_strand(MATCHED_ELEMENT_T* element, char strand);
+
+/**********************************************************************
+  set_matched_element_sequence
+
+  Sets the sequence member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_sequence(MATCHED_ELEMENT_T* element, char *seq);
 
 /*************************************************************************
  * sort_matched_elements
@@ -1065,19 +1127,11 @@ char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
  * JH - I opened this up to make it accessible outside of the CISML code
  * because I needed the matched elements sorted for the BLS implementation
  *************************************************************************/
-
 void sort_matched_elements(
   BOOLEAN_T sort_by_pvalue,
   int num_elements,
   MATCHED_ELEMENT_T **elements
 );
-
-/**********************************************************************
-  set_matched_element_sequence
-
-  Sets the sequence member in a cisml matched_element object.
-**********************************************************************/
-void set_matched_element_sequence(MATCHED_ELEMENT_T* element, char *seq);
 
 /**********************************************************************
   print_cisml_start
@@ -1086,7 +1140,7 @@ void set_matched_element_sequence(MATCHED_ELEMENT_T* element, char *seq);
 **********************************************************************/
 void print_cisml_start(
   FILE* out, 
-  CISML_T *cisml, 
+  char *program_name, 
   BOOLEAN_T print_header,
   const char *stylesheet, 
   BOOLEAN_T print_namespace
@@ -1118,12 +1172,6 @@ void print_cisml(
 		const char *stylesheet,   /* the stylesheet file IN */
 		BOOLEAN_T print_namespace /* FLAG indicates if the namespace should be printed IN */
 );
-
-/*************************************************************************
- * Calculate the q-values for each matched-element in this pattern
- * from the p-value.
- *************************************************************************/
-void pattern_calculate_qvalues(PATTERN_T *pattern);
 
 /**********************************************************************
   print_cisml_start_pattern
@@ -1212,59 +1260,6 @@ void print_cisml_as_text(CISML_T *cisml);
 
   Reads in a CisML XML file and create the cisml_t data structure
 **********************************************************************/
-CISML_T* read_cisml(
-	char* 		cisml_filename // name of the cisml file
-);
-
-/**********************************************************************
-  read_multiple_patterns_from_cisml
-
-  reads a multi-pattern-scan from a CisML xml file
-**********************************************************************/
-void read_multiple_patterns_from_cisml(
-		xmlXPathContextPtr 	xpath_ctxt,    	// cisml XPath context.
-		int* 				num_patterns,	// cisml number of pattern in the file
-		CISML_T* 			cisml			// the retrieved cisml struct
-);
-
-/**********************************************************************
-  read_patterns_from_cisml
-
-  reads the patterns from a CisML xml file
-**********************************************************************/
-void read_patterns_from_cisml(
-		xmlXPathContextPtr 	xpath_ctxt,    	// cisml XPath context.
-		int* 				num_patterns,	// cisml number of pattern in the file
-		CISML_T* 			cisml			// the retrieved cisml struct
-);
-
-/**********************************************************************
-  get_pattern_from_xmlnode
-
-  returns a pattern from a specified xml Node
-**********************************************************************/
-PATTERN_T* get_pattern_from_xmlnode(xmlNodePtr currPatternNode);
-
-/**********************************************************************
-  read_scanned_sequences_from_cisml
-
-  Reads in the sequences for a pattern
-**********************************************************************/
-void read_scanned_sequences_from_cisml(
-  CISML_T* 				cisml,			// the retrieved cisml struct
-  PATTERN_T*			pattern, 		// the pattern of interest
-  xmlNode*				first_sequence	// first child of the pattern node
-);
-
-/**********************************************************************
-  read_matched_elements_from_cisml
-
-  Reads in sequences matches from a cisml file
-**********************************************************************/
-void  read_matched_elements_from_cisml(
-  CISML_T* 				cisml,			// the retrieved cisml struct
-  SCANNED_SEQUENCE_T*	scanned_seq,	// the pattern of interest
-  xmlNode*				firstmatch		// first child of the pattern node
-);
+CISML_T* read_cisml(const char* cisml_filename);
 
 #endif

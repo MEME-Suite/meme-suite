@@ -32,7 +32,9 @@ struct tree_t {
 };
 
 static void convert_to_uniform_star_tree_helper(TREE_T* the_tree, TREE_T* new_tree, double length);
-
+// for getting rid of gcc's annoying warn_unused_result
+static inline void ignore_value (int i) { (void) i; }
+static inline void ignore_ptr (void* p) { (void) p; } 
 /*************************************************************************
  * Allocate memory for a new tree.
  *************************************************************************/
@@ -506,7 +508,7 @@ static void read_node
 
 	  // Skip line breaks.
 	  if (is_eoln(tree_file)) {
-	    fscanf(tree_file, "%*[^\n]");
+	    ignore_value(fscanf(tree_file, "%*[^\n]"));
 	    getc(tree_file);
 	  }
 	  *one_char = getc(tree_file);
@@ -537,7 +539,7 @@ static void read_node
 
       // Skip line breaks.
       if (is_eoln(tree_file)) {
-        fscanf(tree_file, "%*[^\n]");
+        ignore_value(fscanf(tree_file, "%*[^\n]"));
         getc(tree_file);
       }
       *one_char = getc(tree_file);
@@ -568,7 +570,7 @@ void read_tree
 
   get_non_blank(tree_file, &one_char);
   read_node(&one_char, tree_file, a_tree);
-  fscanf(tree_file, "%*[^\n]");
+  ignore_value(fscanf(tree_file, "%*[^\n]"));
   getc(tree_file);
 }
 

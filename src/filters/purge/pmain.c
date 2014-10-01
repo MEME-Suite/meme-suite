@@ -6,7 +6,7 @@ int	main(int argc,char *argv[])
 	char	score[100],*DBS_NAME,c=' ';
 	ss_type	P = NULL;
 	a_type	A;
-	Boolean	success=FALSE,DNA=FALSE,xnu=FALSE,query=FALSE;
+	Boolean	success=FALSE,DNA=FALSE,xnu=FALSE,query=FALSE,out_stdout=FALSE;
 
 	if(argc < 3) print_error(PURGE_USAGE);
 	DBS_NAME = argv[1];
@@ -22,11 +22,12 @@ int	main(int argc,char *argv[])
                 case 'q': query=TRUE; break;
                 case 'x': xnu=TRUE; break;
                 case 'n': DNA=TRUE; xnu=FALSE; break;
+                case 'o': out_stdout=TRUE; break;
                 default: print_error(PURGE_USAGE);
             }
         }
-	if(c=='b' && DNA == TRUE)
-		print_error("-b option is not allowed with -n option");
+	//if(c=='b' && DNA == TRUE)
+	//	print_error("-b option is not allowed with -n option");
 	if(xnu==TRUE && DNA == TRUE)
 		print_error("-x option is not allowed with -n option");
 	if(DNA) A = MkAlpha("NACGT",DNA_MTRX);
@@ -34,7 +35,7 @@ int	main(int argc,char *argv[])
 	if(xnu) P = MkXnuSeqSet(DBS_NAME,A);
 	else P = SeqSet(DBS_NAME,A);
         if (c==' ') { if (DNA) c = 'e'; else c = 'b'; }
-	success = RmHomologs(cutoff_score, c, minimum, query, P);
+	success = RmHomologs(cutoff_score, c, minimum, query, P, out_stdout);
 	NilAlpha(A); NilSeqSet(P);
 	if(success) return 0;
 	else return 1;

@@ -2,8 +2,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>  /* non-ANSI */
+#include <getopt.h>
 #include "glam2_util.h"
 #include "glam2_scan_args.h"
+#include "config.h"
 
 /* default values: */
 static const int n_def = 25;
@@ -21,6 +23,7 @@ Main options (default settings):\n\
 -o: output file (stdout)\n\
 -n: number of alignments to report (%d)\n\
 -2: examine both strands - forward and reverse complement\n\
+-v: print version and exit (also accepts --version)\n\
 ", n_def);
 }
 
@@ -38,6 +41,7 @@ Options (default settings):\n\
 -I: insertion pseudocount (%g)\n\
 -J: no-insertion pseudocount (%.1f)\n\
 -d: Dirichlet mixture file\n\
+-v: print version and exit (also accepts --version)\n\
 ", n_def, D_def, E_def, I_def, J_def);
 }
 
@@ -53,8 +57,12 @@ void getargs(args *a, int argc, char **argv) {
   a->no_insert_pseudo = J_def;
   a->dirichlet_file = NULL;
 
+  static struct option long_options[] = {
+    {"version", no_argument,  0, 'v'},
+    {0,         0,            0,  0 }
+  };
   /* non-ANSI: */
-  while ((c = getopt(argc, argv, "ho:n:2D:E:I:J:d:")) != -1) {
+  while ((c = getopt_long(argc, argv, "ho:n:2D:E:I:J:d:v", long_options, NULL)) != -1) {
     switch (c) {
     case 'h':
       help();
@@ -91,6 +99,10 @@ void getargs(args *a, int argc, char **argv) {
       break;
     case 'd':
       a->dirichlet_file = optarg;
+      break;
+    case 'v':
+      fprintf(stderr, VERSION "\n");
+      exit(EXIT_SUCCESS);
       break;
     case '?':
       usage();

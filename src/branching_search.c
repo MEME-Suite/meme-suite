@@ -110,7 +110,7 @@ static void consider_seed (
  *    with the novel seeds
  *
  */
-extern void branching_search (
+void branching_search (
   BRANCH_PARAMS *branch_params, ///< The parameters controlling branching search
   MODEL *model,      ///< The motif model (nascent)
   DATASET *dataset,  ///< The dataset of sequences

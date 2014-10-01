@@ -12,127 +12,137 @@
 #include "array.h"
 #include "utils.h"
 
+#include <assert.h>
+
 /* Define a type and a global variable for the alphabet type. */
-typedef enum {INVALID_ALPH, PROTEIN_ALPH, DNA_ALPH, DNA_ALPH_WITH_GAP } ALPH_T;
+typedef enum {INVALID_ALPH, PROTEIN_ALPH, DNA_ALPH} ALPH_T;
 
-/********************************************************************
-  The nucleic acid codes supported are:
-
-        A --> adenosine           M --> A C (amino)
-        C --> cytidine            S --> G C (strong)
-        G --> guanine             W --> A T (weak)
-        T --> thymidine           B --> G T C
-        U --> uridine             D --> G A T
-        R --> G A (purine)        H --> A C T
-        Y --> T C (pyrimidine)    V --> G C A
-        K --> G T (keto)          N --> A G C T (any)
-
- ********************************************************************/
-#define NUM_BASES 4
-#define NUM_BASE_AMBIGS 11
-#define BASE_AMBIGS "RYKMSWBDHVN"
-#define ANY_BASE 'N'
-
-
-/********************************************************************
-  The accepted amino acid codes are:
-
-    A  alanine                         P  proline
-    B  aspartate or asparagine         Q  glutamine
-    C  cystine                         R  arginine
-    D  aspartate                       S  serine
-    E  glutamate                       T  threonine
-    F  phenylalanine                   U  any
-    G  glycine                         V  valine
-    H  histidine                       W  tryptophan
-    I  isoleucine                      Y  tyrosine
-    K  lysine                          Z  glutamate or glutamine
-    L  leucine                         X  any
-    M  methionine
-    N  asparagine
- ********************************************************************/
-#define NUM_AMINOS 20
-#define NUM_AMINO_AMBIGS 4
-#define AMINO_AMBIGS "BUXZ"
-#define ANY_AMINO 'X'
-
-/* Set the alphabet according to the size. */
-void set_alphabet
-  (VERBOSE_T verbose,
-   char*     given_alphabet);
-
-/* Find out which alphabet is in use. */
-ALPH_T which_alphabet
-  (void);
-
-/* Get the size of the alphabet. */
 typedef enum {INVALID_SIZE, ALPH_SIZE, AMBIG_SIZE, ALL_SIZE} ALPH_SIZE_T;
-int get_alph_size
-  (const ALPH_SIZE_T which_size);
 
-/* Get the actual alphabet, including ambiguous characters. */
-char * get_alphabet
-  (BOOLEAN_T include_ambigs);
+typedef const short* ALPH_INDEX_T;
 
-/* Get the nth character from the alphabet. */
-char get_alph_char
-  (const int char_index);
+#define PROTEIN_ASIZE 20
+#define DNA_ASIZE 4
 
-/* Get the character that represents complete ambiguity for this alphabet. */
-char get_any_char
-  (void);
+extern const ALPH_INDEX_T ALPH_INDEX[];
 
-/* Test whether a given character is one of the ambiguity codes. */
-BOOLEAN_T is_ambiguous
-  (const char my_char);
+/*
+ * Get the name of the alphabet - useful for error messages
+ */
+const char* alph_name(ALPH_T alph);
 
-/********************************************************************
- * int alphabet_index
+/*
+ * Get the size of the alphabet
+ */
+int alph_size(ALPH_T alph, ALPH_SIZE_T which_size);
+
+/*
+ * Get the alphabet index of a letter. 
  *
- * Given a character, returns the index of that character in the given
- * alphabet.  Assumes that the character is an uppercase alphabetic
- * character.  If the character does not appear in the alphabet, die.
- * 
- * This function assumes that the alphabet does not change from one
- * call to the next.
+ * Assumes that the alphabet is valid and that the letter is
+ * represented by one byte and does not exceed 255 (if treated as unsigned)
+ */
+#define alph_index(alph, letter) (ALPH_INDEX[(alph)][(letter) - '\0'])
+
+/*
+ * Get the ALPH_INDEX_T for this alphabet (it's an array but who knows it might change)
+ */
+#define alph_indexer(alph) (ALPH_INDEX[(alph)])
+
+/*
+ * Lookup the index of a letter in the passed ALPH_INDEX_T
  *
- * RETURN: The index of the given letter in the given alphabet. 
- ********************************************************************/
-int alphabet_index
-  (const char   letter,    /* The letter we want to find an index for. */
-   const char * alphabet); /* Alphabet in which we're looking for an index. */ 
+ * Assumes that the letter is represented by one byte and hence does not exceed
+ * 255 when treated as unsigned.
+ */
+#define alph_index2(index, letter) (index)[(letter) - '\0'];
 
-/********************************************************************
- * Fill a given array with frequencies from the non-redundant database
- * 9/22/96.  These were lifted from MEME 2.0 (init.c).
+/*
+ * Get the letter at an index of the alphabet
+ */
+char alph_char(ALPH_T alph, int index);
+
+/*
+ * Get the alphabet string (no ambiguous characters)
+ */
+const char* alph_string(ALPH_T alph);
+
+/*
+ * Get the wildcard letter of the alphabet
+ */
+char alph_wildcard(ALPH_T alph);
+
+/*
+ * Determine if a letter is known in this alphabet
+ */
+BOOLEAN_T alph_is_known(ALPH_T alph, char letter);
+
+/*
+ * Determine if a letter is a concrete representation
+ */
+BOOLEAN_T alph_is_concrete(ALPH_T alph, char letter);
+
+/*
+ * Determine if a letter is ambiguous
+ */
+BOOLEAN_T alph_is_ambiguous(ALPH_T alph, char letter);
+
+/*
+ *  Tests the letter against the alphabet. If the alphabet is unknown
+ *  it attempts to work it out and set it from the letter.
+ *  For simplicy this assumes you will pass indexes in asscending order.
+ *  Returns false if the letter is unacceptable
+ */
+BOOLEAN_T alph_test(ALPH_T *alpha, int index, char letter);
+
+/*
+ *  Tests the alphabet string and attempts to return the ALPH_T.
+ *  If the alphabet is from some buffer a max size can be set
+ *  however it will still only test until the first null byte.
+ *  If the string is null terminated just set a max > 20 
+ */
+ALPH_T alph_type(const char *alphabet, int max);
+
+/*
+ * Calculate the values of the ambiguous letters from sums of
+ * the normal letter values.
+ */
+void calc_ambigs(ALPH_T alph, BOOLEAN_T log_space, ARRAY_T* array);
+
+/*
+ * Replace the elements an array of frequences with the average
+ * over complementary bases.
+ */
+void average_freq_with_complement(ALPH_T alph, ARRAY_T *freqs);
+
+/*
+ * Load the non-redundant database frequencies into the array.
+ */
+ARRAY_T* get_nrdb_frequencies(ALPH_T alph, ARRAY_T* freqs);
+
+/*
+ * Load uniform frequencies into the array.
+ */
+ARRAY_T* get_uniform_frequencies(ALPH_T alph, ARRAY_T* freqs);
+
+/*
+ * Load background file frequencies into the array.
+ */
+ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename, ARRAY_T *freqs);
+
+/*
+ * Get a background distribution
+ *  - by reading values from a file if filename is given, or
+ *  - equal to the NRDB frequencies if filename is NULL.
+ */
+ARRAY_T* get_background(ALPH_T alph, char* bg_filename);
+
+/*
+ * Take the counts from each ambiguous character and evenly distribute
+ * them among the corresponding concrete characters.
  *
- * 2/3/98: I noticed that they don't sum to 1.0, so I normalized them.
- ********************************************************************/
-void get_nrdb_frequencies
-  (ARRAY_T* freqs);
-
-/********************************************************************
- * Given an emission distribution, append additional frequencies to
- * the end to account for ambiguous characters in the alphabet.
- ********************************************************************/
-void fill_in_ambiguous_chars
-  (BOOLEAN_T log_space,
-   ARRAY_T*  freqs); /* The emission distribution to be extended. 
-		       (Must be pre-mallocked large enough to accept
-		       ambiguous characters). */
-
-/********************************************************************
- * Given an emission distribution containing log counts, distribute the
- * counts for ambiguous character evenly among the corresponding
- * concrete characters, leaving zeroes in the ambiguous slots.
- ********************************************************************/
-void distribute_ambiguous_counts
-  (ARRAY_T* freqs);
-
-/********************************************************************
- * Set all the ambiguous characters to zero.
- ********************************************************************/
-void zero_ambigs
-  (ARRAY_T* freqs);
+ * This function operates in log space.
+ */
+void dist_ambigs(ALPH_T alph, ARRAY_T* freqs);
 
 #endif

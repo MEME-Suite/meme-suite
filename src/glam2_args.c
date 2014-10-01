@@ -1,9 +1,11 @@
 #include <limits.h>
 #include <stdlib.h>
 #include <unistd.h>  /* non-ANSI */
+#include <getopt.h>
 #include <strings.h>
 #include "glam2_util.h"
 #include "glam2_args.h"
+#include "config.h"
 
 /* default values: */
 static const char* default_output_dirname = "glam2_out";
@@ -42,6 +44,7 @@ Main options (default settings):\n\
 -b: maximum number of aligned columns (%d)\n\
 -w: initial number of aligned columns (%d)\n\
 -Q: run quietly\n\
+-v: print version and exit (also accepts --version)\n\
 ", default_output_dirname, r_def, n_def, z_def, a_def, b_def, w_def);
 }
 
@@ -74,6 +77,7 @@ Options (default settings):\n\
 -x: site sampling algorithm: 0=FAST 1=SLOW 2=FFT (%d)\n\
 -s: seed for pseudo-random numbers (%u)\n\
 -Q: run quietly\n\
+-v: print version and exit (also accepts --version)\n\
 === Arguments used only by web the GLAM2 web server ===\n\
 -M:  embed sequence file contents as hidden field in HTML\n\
 -A <address>:  make email address a hidden field in HTML \n\
@@ -113,8 +117,12 @@ void getargs(args *a, int argc, char **argv) {
   a->address = "";		// "-A <email address>"
   a->description = "";		// "-X <description line>"
 
+  static struct option long_options[] = {
+    {"version", no_argument,  0, 'v'},
+    {0,         0,            0,  0 }
+  };
   /* non-ANSI: */
-  while ((c = getopt(argc, argv, "hn:r:o:O:2a:b:z:w:D:E:I:J:pm:x:t:c:u:d:q:s:QMA:X:"))
+  while ((c = getopt_long(argc, argv, "hn:r:o:O:2a:b:z:w:D:E:I:J:pm:x:t:c:u:d:q:s:QMA:X:v", long_options, NULL))
 	 != -1) {
     switch (c) {
     case 'h':
@@ -239,6 +247,10 @@ void getargs(args *a, int argc, char **argv) {
       for (; *dptr != '\0'; dptr++) { 
         if (*dptr == ' ' || *dptr == '\t' || *dptr == '\n') *dptr = '&'; 
       }
+      break;
+    case 'v':
+      fprintf(stderr, VERSION "\n");
+      exit(EXIT_SUCCESS);
       break;
     case '?':
       usage();

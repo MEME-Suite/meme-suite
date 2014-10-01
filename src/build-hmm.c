@@ -29,6 +29,74 @@
 #define SPACER_NUMSITES 10          /* Number of sites associated with
 				       spacer emission distributions. */
 
+static inline char* get_full_motif_id
+  (MOTIF_T *motif)
+{
+  if (get_motif_strands(motif)) {
+    return get_motif_st_id(motif);
+  }
+  return get_motif_id(motif);
+}
+
+/***********************************************************************
+ * Say that the motif ID is printed centered above a given motif.
+ * If the motif ID string is longer than the motif, we truncate
+ * it on the right and align the first character over the start of
+ * the motif.
+ * This function returns the character that appears in the nth
+ * position of that motif ID string.
+ * If the motif was created from a double stranded source then
+ * include the strand.
+ ***********************************************************************/
+static char get_motif_id_char
+  (int      position,
+   MOTIF_T* a_motif)
+{
+  char* motif_id_string, *id;
+  int   id_width, m_width, id_start;
+  char  return_char;
+
+  assert(position < get_motif_length(a_motif));
+
+  id = get_full_motif_id(a_motif);
+  id_width = strlen(id);
+  m_width = get_motif_length(a_motif);
+
+  // Allocate the string.
+  motif_id_string = mm_calloc(sizeof(char), m_width + 1);
+
+  // Get position where ID starts relative to start of motif.
+  id_start = id_width <= m_width ? ((m_width - id_width) / 2) : 0;
+  // FIXME: (tlb) The following if() was put in to make the smoke tests of mhmm
+  // pass.  It should be removed and the smoke test comparison files changed.
+  if (m_width % 2 == 0 && id_width % 2 == 0) {
+    id_start++; 
+  } else {
+   id_start+=2;
+  }
+
+  // Create the centered ID string.
+  sprintf(motif_id_string, "%*.*s%-*.*s", id_start, id_start, "",
+          m_width-id_start, m_width-id_start, id);
+  assert((int)(strlen(motif_id_string)) == m_width);
+
+  // Get the nth character.
+  return_char = motif_id_string[position];
+
+  if (return_char == ' ') {
+    if ((position == 0) || (position == (m_width - 1))) {
+      return_char = '*';
+    } else {
+      return_char = '_';
+    }
+  }
+
+  // Free up memory and return.
+  myfree(motif_id_string);
+  return(return_char);
+}
+
+
 /*************************************************************************
  * Given the expected length of a state with a self-loop, calculate
  * the associated transition probability.
@@ -73,6 +141,15 @@ static PROB_T self_trans
   }
 
   return (PROB_T)(length / (length + 1.0));
+}
+
+void check_sq_matrix(MATRIX_T *sq, int expected_size) {
+  int i;
+  assert(get_num_rows(sq) == expected_size);
+  assert(get_num_cols(sq) == expected_size);
+  for (i = 0; i < expected_size; ++i) {
+    assert(get_array_length(get_matrix_row(i, sq)) == expected_size);
+  }
 }
 
 /*************************************************************************
@@ -144,6 +221,7 @@ static void build_transition_matrix
   int            num_out;    /* No. of trans out of the current state. */
   int            i_out;      /* Index of outgoing transition. */
 
+  check_sq_matrix(the_hmm->trans, the_hmm->num_states);
   /* First make sure the matrix is zeroed. */
   for (i_state = 0; i_state < the_hmm->num_states; i_state++) {
     for (j_state = 0; j_state < the_hmm->num_states; j_state++) {
@@ -202,20 +280,16 @@ static void convert_to_fims
  * Set up one state in a linear HMM, given the appropriate data.
  *************************************************************************/
 static void build_linear_state
-  (STATE_T  state_type,      /* Type of state (START, SPACER,...) */
-   int      i_state,         /* The state index. */
-   int      expected_length, /* For spacers, expected length of
-				output. */
-   ARRAY_T* freqs,           /* Emission probability distrib. */
-   double   num_sites,       // Number of sites for this emission.
-   int      alph_size,       /* Size of emission distribution. */
-   int      i_motif,         /* Index of motif this state is in. */
-   char*    motif_id,        // MEME ID of this motif.
-   int      i_position,      /* Position of this state within a
-				motif or spacer. */
-   int	    w_motif,	     // Width of motif.
-   MOTIF_T*  motifs,         // Motifs.
-   MHMM_STATE_T * a_state)   /* State to be filled in (pre-allocated). */
+  (ALPH_T   alph,           // alphabet
+   STATE_T  state_type,     // Type of state (START, SPACER,...)
+   int      i_state,        // The state index.
+   int      expected_length,// For spacers, expected length of output.
+   ARRAY_T* freqs,          // Emission probability distrib.
+   double   num_sites,      // Number of sites for this emission.
+   int      i_motif,        // Index of motif this state is in.
+   int      i_position,     // Position of this state within a motif or spacer.
+   MOTIF_T*  motif,         // Motif.
+   MHMM_STATE_T * a_state)  // State to be filled in (pre-allocated).
 {
   if (verbosity >= NORMAL_VERBOSE) {
     switch (state_type) {
@@ -245,18 +319,18 @@ static void build_linear_state
   if (state_type == START_MOTIF_STATE ||
       state_type == MID_MOTIF_STATE ||
       state_type == END_MOTIF_STATE) {
-    a_state->w_motif = w_motif;
+    a_state->w_motif = get_motif_length(motif);
   } else {
     a_state->w_motif = 1;
   }
   
   /* Set up the emission distribution and a few other tidbits. */
-  a_state->emit = allocate_array(alph_size);
-  a_state->emit_odds = allocate_array(alph_size);
+  a_state->emit = allocate_array(alph_size(alph, ALL_SIZE));
+  a_state->emit_odds = allocate_array(alph_size(alph, ALL_SIZE));
   if (state_type == START_STATE || state_type == END_STATE) { 
     /* Start and end don't have emissions. */
     int i_alph;
-    for (i_alph = 0; i_alph < get_alph_size(ALL_SIZE); i_alph++) {
+    for (i_alph = 0; i_alph < alph_size(alph, ALL_SIZE); i_alph++) {
       set_array_item(i_alph, 1.0, a_state->emit);
     }
   }
@@ -267,13 +341,14 @@ static void build_linear_state
 
   /* Record the motif index and ID. */
   a_state->i_motif = i_motif;
-  strcpy(a_state->motif_id, motif_id);
   if ((state_type == START_STATE) ||
       (state_type == END_STATE) ||
       (state_type == SPACER_STATE)) {
+    strcpy(a_state->motif_id, NON_MOTIF_ID);
     a_state->id_char = NON_MOTIF_ID_CHAR;
-  } else {
-    a_state->id_char = get_motif_id_char(i_position, &(motifs[i_motif]));
+  } else { // a motif state
+    strcpy(a_state->motif_id, get_full_motif_id(motif));
+    a_state->id_char = get_motif_id_char(i_position, motif);
   }
   a_state->i_position = i_position;
 
@@ -361,163 +436,155 @@ void build_linear_hmm
   (ARRAY_T*  background,
    ORDER_T*  order_spacing,
    int       spacer_states, 
-   MOTIF_T*  motifs,
-   int       nmotifs,
+   RBTREE_T* motifs, // motifs with key as in order_spacing
    BOOLEAN_T fim,
    MHMM_T**  the_hmm)
 {
-  int       model_length; /* Total number of states in the model. */
-  int       i_state;      /* Index of the current state. */
-  int       i_motif;      /* Index of the current motif. */
-  int       i_position;   /* Index within the current motif. */
+  ALPH_T    alph;
+  int       model_length; // Total number of states in the model.
+  int       i_state;      // Index of the current state.
+  int       i_order;      // Index within the order and spacing.
+  int       i_position;   // Index within the current motif or spacer.
+  int       motif_i;      // motif key in order spacing
+  MOTIF_T  *motif;        // motif
+  RBNODE_T *node;
 
-  /* Calculate the total length of the model. */
-  i_motif = 0;
-  for (model_length = 2, i_motif = 0; i_motif < nmotifs; i_motif++)
-    model_length += (motifs[i_motif]).length;
-  model_length += (nmotifs + 1) * spacer_states;
+  alph = get_motif_alph((MOTIF_T*)rbtree_value(rbtree_first(motifs)));
 
-  /* Allocate the model. */
-  allocate_mhmm(model_length, the_hmm);
+  // Calculate the total length of the model.
+  model_length = 2; // start and end state
+  for (i_order = 0; i_order < get_order_occurs(order_spacing); i_order++) {
+    motif_i = get_order_motif(order_spacing, i_order);
+    motif = (MOTIF_T*)rbtree_get(motifs, &motif_i);
+    model_length += get_motif_length(motif);
+  }
+  model_length += (get_order_occurs(order_spacing) + 1) * spacer_states;
 
-  /* Record that this is a linear model. */
+
+  // Allocate the model.
+  *the_hmm = allocate_mhmm(alph, model_length);
+  check_sq_matrix((*the_hmm)->trans, model_length);
+
+  // Record that this is a linear model.
   (*the_hmm)->type = LINEAR_HMM;
 
-  /* Record the number of motifs in the model. */
-  (*the_hmm)->num_motifs = nmotifs;
+  // Record the number of motifs in the model. 
+  // It doesn't want the distinct count
+  (*the_hmm)->num_motifs = get_order_occurs(order_spacing);
 
-  /* Record the number of states in the model. */
+  // Record the number of states in the model.
   (*the_hmm)->num_states = model_length;
-  (*the_hmm)->num_spacers = nmotifs + 1;
+  (*the_hmm)->num_spacers = get_order_occurs(order_spacing) + 1;
   (*the_hmm)->spacer_states = spacer_states;
-
-  /* Put the alphabet into the model. */
-  (*the_hmm)->alph_size = get_alph_size(ALPH_SIZE);
-  (*the_hmm)->ambigs = get_alph_size(AMBIG_SIZE);
-  strcpy((*the_hmm)->alphabet, get_alphabet(FALSE));
 
   // Put the background distribution into the model.
   copy_array(background, (*the_hmm)->background);
 
-  /* Begin the model with a non-emitting state. */
+  // Begin the model with a non-emitting state.
   i_state = 0;
-  build_linear_state(START_STATE,
-		     i_state,
-		     get_spacer_length(order_spacing, 0),
-		     NULL, // Emissions.
-		     0, // Number of sites.
-		     get_alph_size(ALL_SIZE),
-		     NON_MOTIF_INDEX,
-		     NON_MOTIF_ID,
-		     NON_MOTIF_POSITION,
-		     0,
-		     motifs,
-		     &((*the_hmm)->states[i_state]));
-  i_state++;
+  check_sq_matrix((*the_hmm)->trans, (*the_hmm)->num_states);
+  build_linear_state(
+      alph,
+      START_STATE,
+      i_state,
+      get_spacer_length(order_spacing, 0),
+      NULL, // Emissions.
+      0, // Number of sites.
+      NON_MOTIF_INDEX,
+      NON_MOTIF_POSITION, // position within state (not relevant to start state)
+      NULL, // no motif
+      &((*the_hmm)->states[i_state]));
+  ++i_state;
 
-  /* Build the first spacer. */
-  for (i_position = 0; i_position < spacer_states; i_position++) {
-    build_linear_state(SPACER_STATE,
-		       i_state, 
-		       get_spacer_length(order_spacing, 0),
-		       background, 
-		       SPACER_NUMSITES,
-		       get_alph_size(ALL_SIZE),
-		       NON_MOTIF_INDEX,
-		       NON_MOTIF_ID,
-		       i_position,
-		       0,
-		       motifs,
-		       &((*the_hmm)->states[i_state]));
-    i_state++;
+  // Build the first spacer.
+  for (i_position = 0; i_position < spacer_states; i_position++, i_state++) {
+    check_sq_matrix((*the_hmm)->trans, (*the_hmm)->num_states);
+    build_linear_state(
+        alph,
+        SPACER_STATE,
+        i_state, 
+        get_spacer_length(order_spacing, 0),
+        background, 
+        SPACER_NUMSITES,
+        NON_MOTIF_INDEX,
+        i_position, // position within spacer
+        NULL, // no motif
+        &((*the_hmm)->states[i_state]));
   }
 
-  /* Build each motif and subsequent spacer. */
-  for (i_motif = 0; i_motif < nmotifs; i_motif++) {
-    MOTIF_T *this_motif = &(motifs[i_motif]);
+  // Build each motif and subsequent spacer.
+  for (i_order = 0; i_order < get_order_occurs(order_spacing); i_order++) {
+    STATE_T state;
+    int spacer_len;
+    motif_i = get_order_motif(order_spacing, i_order);
+    motif = (MOTIF_T*)rbtree_get(motifs, &motif_i);
 
-    /* Build the motif. */
-    build_linear_state(START_MOTIF_STATE,
-		       i_state,
-		       get_spacer_length(order_spacing, i_motif),
-		       get_matrix_row(0, this_motif->freqs),
-		       this_motif->num_sites,
-		       get_alph_size(ALL_SIZE), 
-		       i_motif,
-		       get_motif_id(this_motif),
-                       0, // First position in the motif.
-		       this_motif->length,
-		       motifs,
-		       &((*the_hmm)->states[i_state]));
-    i_state++;
-    for (i_position = 1; i_position < this_motif->length - 1; i_position++) {
-      build_linear_state(MID_MOTIF_STATE, 
-			 i_state, 
-			 0, // Expected spacer length.
-			 get_matrix_row(i_position, this_motif->freqs),
-			 this_motif->num_sites,
-			 get_alph_size(ALL_SIZE),
-			 i_motif,
-			 get_motif_id(this_motif),
-			 i_position,
-		         this_motif->length,
-			 motifs,
-			 &((*the_hmm)->states[i_state]));
-      i_state++;
+    // Build the motif.
+    for (i_position = 0; i_position < get_motif_length(motif); i_position++, i_state++) {
+      if (i_position == 0) {
+        state = START_MOTIF_STATE;
+        spacer_len = get_spacer_length(order_spacing, i_order);
+      } else if (i_position == (get_motif_length(motif) - 1)) {
+        state = END_MOTIF_STATE;
+        spacer_len = get_spacer_length(order_spacing, i_order+1);
+      } else {
+        state = MID_MOTIF_STATE;
+        spacer_len = 0;
+      }
+      check_sq_matrix((*the_hmm)->trans, (*the_hmm)->num_states);
+      build_linear_state(
+          alph, 
+          state, 
+          i_state, 
+          spacer_len, // Expected spacer length.
+          get_matrix_row(i_position, get_motif_freqs(motif)),
+          get_motif_nsites(motif),
+          i_order,
+          i_position, // position within motif (middle)
+          motif,
+          &((*the_hmm)->states[i_state]));
     }
-    build_linear_state(END_MOTIF_STATE, 
-		       i_state, 
-		       get_spacer_length(order_spacing, i_motif+1),
-		       get_matrix_row(i_position, this_motif->freqs),
-		       this_motif->num_sites,
-		       get_alph_size(ALL_SIZE), 
-		       i_motif,
-		       this_motif->id,
-		       this_motif->length - 1,
-		       this_motif->length,
-		       motifs,
-		       &((*the_hmm)->states[i_state]));
-    i_state++;
 
-    /* Build the following spacer. */
-    for (i_position = 0; i_position < spacer_states; i_position++) {
-      build_linear_state(SPACER_STATE, 
-			 i_state, 
-			 get_spacer_length(order_spacing, i_motif+1),
-			 background,
-			 SPACER_NUMSITES,
-			 get_alph_size(ALL_SIZE), 
-			 NON_MOTIF_INDEX, 
-			 NON_MOTIF_ID,
-			 i_position,
-			 0,
-			 motifs,
-			 &((*the_hmm)->states[i_state]));
-      i_state++;
+    // Build the following spacer.
+    for (i_position = 0; i_position < spacer_states; i_position++, i_state++) {
+      check_sq_matrix((*the_hmm)->trans, (*the_hmm)->num_states);
+      build_linear_state(
+          alph, 
+          SPACER_STATE, 
+          i_state, 
+          get_spacer_length(order_spacing, i_order+1),
+          background,
+          SPACER_NUMSITES,
+          NON_MOTIF_INDEX, 
+          i_position, // position within spacer
+          NULL, // no motif
+          &((*the_hmm)->states[i_state]));
     }
   }
 
-  /* Finish up the model with a non-emitting end state. */
-  build_linear_state(END_STATE, 
-		     i_state, 
-		     get_spacer_length(order_spacing, i_motif),
-		     NULL, // Emissions.
-		     0, // Number of sites.
-			   get_alph_size(ALL_SIZE), // Size of emissions.
-		     NON_MOTIF_INDEX,
-		     NON_MOTIF_ID,
-		     NON_MOTIF_POSITION,
-		     0,
-		     motifs,
-		     &((*the_hmm)->states[i_state]));
-  i_state++;
+  check_sq_matrix((*the_hmm)->trans, (*the_hmm)->num_states);
+  // Finish up the model with a non-emitting end state.
+  build_linear_state(
+      alph, 
+      END_STATE, 
+      i_state, 
+      get_spacer_length(order_spacing, i_order),
+      NULL, // Emissions.
+      0, // Number of sites.
+      NON_MOTIF_INDEX,
+      NON_MOTIF_POSITION, // position within state (not relevant to end state)
+      NULL, // no motif
+      &((*the_hmm)->states[i_state]));
+  ++i_state;
+  assert(i_state == model_length);
 
-  /* Convert spacers to FIMs if requested. */
+  check_sq_matrix((*the_hmm)->trans, (*the_hmm)->num_states);
+  // Convert spacers to FIMs if requested.
   if (fim) {
     convert_to_fims(*the_hmm);
   }
 
-  /* Fill in the transition matrix. */
+  // Fill in the transition matrix.
   build_transition_matrix(*the_hmm);
 }
 
@@ -596,6 +663,8 @@ static int spacer_index
   } else if (from_motif == nmotifs + 1) {
     die("Requested spacer leading from the end state.\n");
   }
+  assert(to_motif > 0 && to_motif <= (nmotifs + 1));
+  assert(from_motif >= 0 && from_motif <= nmotifs);
 
   /* The spacer indices start at 1. */
   return_value = 1;
@@ -617,35 +686,43 @@ static int spacer_index
   return(return_value);
 }
 
+
 /*************************************************************************
  * Find the index of the starting or ending state of a given motif in
  * a given HMM.
+ * 0 = START_STATE and nmotifs+1 = END_STATE
  *************************************************************************/
 static int motif_index
   (const int       motif_num,
    const BOOLEAN_T start_or_end,
    const int       num_spacers,
    const int       spacer_states,
-   const MOTIF_T*  motifs)
+   const MOTIF_T*  motifs,
+   const int       nmotifs)
 {
-  int i_motif;   
+  int i_motif;
   int return_value;
 
-  /* Skip the spacer states. */
+  assert(motif_num >= 0 && motif_num <= (nmotifs + 1));
+
+  if (motif_num == 0) return START_INDEX;
+
+  // Skip the spacer states.
   return_value = (num_spacers * spacer_states) + 1;
 
-  /* Add the lengths of the preceding motifs. */
+  // Add the lengths of the preceding motifs.
   for (i_motif = 0; i_motif < motif_num - 1; i_motif++)
-    return_value += motifs[i_motif].length;
+    return_value += get_motif_length(motif_at((MOTIF_T*)motifs, i_motif));
   
-  /* If we're looking for the end of this motif, add its length as well. */
-  if (start_or_end)
-    return_value += motifs[i_motif].length - 1;
+  // If we're looking for the end of this motif, add its length as well. 
+  // unless it is the end state we're after which has only one state
+  if (start_or_end && motif_num != (nmotifs + 1))
+    return_value += get_motif_length(motif_at((MOTIF_T*)motifs, i_motif)) - 1;
 
-  /* fprintf(stderr, "Motif %d -> %d\n", motif_num, return_value); */
+  // fprintf(stderr, "Motif %d -> %d\n", motif_num, return_value);
 
   return(return_value);
-}	    
+}    
 
 
 
@@ -653,29 +730,30 @@ static int motif_index
  * Set up one state in a complete HMM, given the appropriate data.
  *************************************************************************/
 static void build_complete_state
-  (int       state_type,      /* Type of state (START, SPACER,..) */
-   STATE_T   i_state,         /* State index. */
-   int       expected_length, /* For spacers, the expected length
-				 of output. */
-   ARRAY_T*  freqs,           /* Emission probability distrib. */
-   double    num_sites,       // Number of sites for this emission.
-   int       alph_size,       /* Size of emission distribution. */
-   int       i_motif,         /* Index of motif this state is in. */
-   char*     motif_id,        // MEME-assigned ID of the motif.
-   int       i_position,      /* Position of this state within motif */
-   int	     w_motif,	      // Width of motif.
-   int       nmotifs,         /* Total number of motifs. */
-   int       prev_motif,      /* Index of previous motif. */
-   int       next_motif,      /* Index of next motif. */
-   MATRIX_T* transp_freq,     /* Transition freq matrix. */
-   int       spacer_states,   /* Number of HMM states per spacer. */
-   int       num_spacers,     /* Total number of spacers in HMM. */
-   MOTIF_T*  motifs,          /* Motifs. */
-   MHMM_STATE_T* a_state)     /* State to be filled in (pre-allocated). */
+  (STATE_T state_type,    // Type of state (START, SPACER,..)
+   int i_state,           // State index.
+   ALPH_T alph,           // alphabet
+   int expected_length,   // For spacers, the expected length of output.
+   ARRAY_T *freqs,        // Emission probability distrib.
+   double num_sites,      // Number of sites for this emission.
+   int i_motif,           // Index of motif this state is in.
+   int i_position,        // Position of this state within motif
+   int nmotifs,           // Total number of motifs.
+   int prev_motif,        // Index of previous motif.
+   int next_motif,        // Index of next motif.
+   MATRIX_T *transp_freq, // Transition freq matrix.
+   int spacer_states,     // Number of HMM states per spacer.
+   int num_spacers,       // Total number of spacers in HMM.
+   MOTIF_T *motifs,       // Motifs.
+   MHMM_STATE_T *a_state) // State to be filled in (pre-allocated).
 {
-  int j_motif;    /* Index of the current motif. */
+  MOTIF_T *motif; // The motif (for motif state)
+  int j_motif;    // Index of the current motif.
 
-  /* Tell the user what's up. */
+  if (i_motif != NON_MOTIF_INDEX) motif = motif_at(motifs, i_motif);
+  else motif = NULL;
+
+  // Tell the user what's up.
   if (verbosity >= NORMAL_VERBOSE) {
     switch (state_type) {
     case START_STATE :
@@ -694,30 +772,31 @@ static void build_complete_state
     case END_STATE :
       fprintf(stderr, "(%d)\n", i_state);
       break;
+    default:
+      die("Invalid state!");
     }
   }
 
-  /* Record what type of state this is. */
+  // Record what type of state this is.
   a_state->type = state_type;
 
   // Record the motif width if this is a motif.
   if (state_type == START_MOTIF_STATE ||
       state_type == MID_MOTIF_STATE ||
       state_type == END_MOTIF_STATE) {
-    a_state->w_motif = w_motif;
+    a_state->w_motif = get_motif_length(motif);
   } else {
-    a_state->w_motif = 0;
+    a_state->w_motif = 1;
   }
   
 
-  /* Set up the emission distribution and a few other tidbits. */
-  if (freqs != NULL) { /* Start and end states have no emissions. */
-    a_state->emit = allocate_array(alph_size);
+  // Set up the emission distribution and a few other tidbits.
+  if (freqs != NULL) { // Start and end states have no emissions.
+    a_state->emit = allocate_array(alph_size(alph, ALL_SIZE));
     copy_array(freqs, a_state->emit);
   }
   a_state->num_sites = num_sites;
   a_state->i_motif = i_motif;
-  strcpy(a_state->motif_id, motif_id);
   a_state->i_position = i_position;
 
   // Record the motif ID character at this position.
@@ -725,12 +804,13 @@ static void build_complete_state
       (state_type == END_STATE) ||
       (state_type == SPACER_STATE)) {
     a_state->id_char = NON_MOTIF_ID_CHAR;
-  } else {
-    a_state->id_char = get_motif_id_char(i_position, &(motifs[i_motif]));
+  } else { // motif state
+    strncpy(a_state->motif_id, get_full_motif_id(motif), MAX_MOTIF_ID_LENGTH + 2);
+    a_state->id_char = get_motif_id_char(i_position, motif);
   }
   assert(a_state->id_char != '\0');
 
-  /* First set up the transitions into this state. */
+  // First set up the transitions into this state.
   switch (state_type) {
   case START_STATE :
     a_state->ntrans_in = 0;
@@ -738,30 +818,30 @@ static void build_complete_state
     a_state->trans_in = NULL;
     break;
   case START_MOTIF_STATE :
-    /* Transitions come from any motif or from the start state. */
+    // Transitions come from any motif or from the start state.
     a_state->ntrans_in = nmotifs + 1;
     a_state->itrans_in = (int *)mm_malloc(sizeof(int) * (nmotifs + 1));
     a_state->trans_in = allocate_array(nmotifs + 1);
     for (j_motif = 0; j_motif < nmotifs + 1; j_motif++) {
       a_state->itrans_in[j_motif]
-	= spacer_index(j_motif, i_motif + 1, TRUE, nmotifs, spacer_states);
+        = spacer_index(j_motif, i_motif + 1, TRUE, nmotifs, spacer_states);
       set_array_item(j_motif, 
-		     get_matrix_cell(j_motif, i_motif + 1, transp_freq), 
-		     a_state->trans_in);
+                     get_matrix_cell(j_motif, i_motif + 1, transp_freq), 
+                     a_state->trans_in);
     }
     break;
   case END_STATE :
-    /* Transitions come from any motif. */
+    // Transitions come from any motif.
     a_state->ntrans_in = nmotifs;
     a_state->itrans_in = (int *)mm_malloc(sizeof(int) * nmotifs);
     a_state->trans_in = allocate_array(nmotifs);
     for (j_motif = 0; j_motif < nmotifs; j_motif++) {
       a_state->itrans_in[j_motif] = spacer_index(j_motif + 1,
-						 nmotifs + 1, TRUE,
-						 nmotifs, spacer_states);
+                                                 nmotifs + 1, TRUE,
+                                                 nmotifs, spacer_states);
       set_array_item(j_motif, 
-		     get_matrix_cell(j_motif + 1, nmotifs + 1, transp_freq), 
-		     a_state->trans_in);
+                     get_matrix_cell(j_motif + 1, nmotifs + 1, transp_freq), 
+                     a_state->trans_in);
     }
     break;
   case MID_MOTIF_STATE :
@@ -776,48 +856,50 @@ static void build_complete_state
     a_state->ntrans_in = 2;
     a_state->itrans_in = (int *)mm_malloc(sizeof(int) * 2);
     a_state->trans_in = allocate_array(2);
-    /* For multi-state spacers, incoming transition from previous state. */
+    // For multi-state spacers, incoming transition from previous state.
     if (i_position != 0)
       a_state->itrans_in[0] = i_state - 1;
     else 
       a_state->itrans_in[0] = motif_index(prev_motif, TRUE, num_spacers,
-					  spacer_states, motifs);
-    /* The other transition is a self-transition. */
+                                          spacer_states, motifs, nmotifs);
+    // The other transition is a self-transition.
     a_state->itrans_in[1] = i_state;
     set_array_item(0, 1.0 - self_trans(expected_length / spacer_states),
-		   a_state->trans_in);
+                   a_state->trans_in);
     set_array_item(1, self_trans(expected_length / spacer_states),
-		   a_state->trans_in);
+                   a_state->trans_in);
     break;
+  default:
+    die("Illegal state!");
   }
 
-  /* Then set up the transitions out of this state. */
+  // Then set up the transitions out of this state.
   switch (state_type) {
   case START_STATE :
-    /* Transitions go to each motif. */
+    // Transitions go to each motif.
     a_state->ntrans_out = nmotifs;
     a_state->itrans_out = (int *)mm_malloc(sizeof(int) * nmotifs);
     a_state->trans_out = allocate_array(nmotifs);
     for (j_motif = 0; j_motif < nmotifs; j_motif++) {
       a_state->itrans_out[j_motif] = spacer_index(0, j_motif + 1, FALSE,
-						  nmotifs, spacer_states);
+                                                  nmotifs, spacer_states);
       set_array_item(j_motif,
-		     get_matrix_cell(0, j_motif + 1, transp_freq),
-		     a_state->trans_out);
+                     get_matrix_cell(0, j_motif + 1, transp_freq),
+                     a_state->trans_out);
     }
     break;
   case END_MOTIF_STATE :
-    /* Can go to any other motif or to the end state. */
+    // Can go to any other motif or to the end state.
     a_state->ntrans_out = nmotifs + 1;
     a_state->itrans_out = (int *)mm_malloc(sizeof(int) * (nmotifs + 1));
     a_state->trans_out = allocate_array(nmotifs + 1);
     for (j_motif = 0; j_motif < nmotifs + 1; j_motif++) {
       a_state->itrans_out[j_motif] = spacer_index(i_motif + 1,
-						  j_motif + 1, FALSE,
-						  nmotifs, spacer_states);
+                                                  j_motif + 1, FALSE,
+                                                  nmotifs, spacer_states);
       set_array_item(j_motif,
-		     get_matrix_cell(i_motif + 1, j_motif + 1, transp_freq),
-		     a_state->trans_out);
+                     get_matrix_cell(i_motif + 1, j_motif + 1, transp_freq),
+                     a_state->trans_out);
     }
     break;
   case START_MOTIF_STATE :
@@ -832,14 +914,14 @@ static void build_complete_state
     a_state->ntrans_out = 2;
     a_state->itrans_out = (int *)mm_malloc(sizeof(int) * 2);
     a_state->trans_out = allocate_array(2);
-    /* The first transition is a self-transition. */
+    // The first transition is a self-transition.
     a_state->itrans_out[0] = i_state;
-    /* For multi-state spacers, outgoing transition to next state. */
+    // For multi-state spacers, outgoing transition to next state.
     if (i_position < spacer_states - 1)
       a_state->itrans_out[1] = i_state + 1;
     else 
       a_state->itrans_out[1] = motif_index(next_motif, FALSE, num_spacers,
-					   spacer_states, motifs);
+                                           spacer_states, motifs, nmotifs);
     set_array_item(0, self_trans(expected_length), a_state->trans_out);
     set_array_item(1, 1.0 - self_trans(expected_length), a_state->trans_out);
     break;
@@ -848,6 +930,8 @@ static void build_complete_state
     a_state->itrans_out = NULL;
     a_state->trans_out = NULL;
     break;
+  default:
+    die("Illegal state!");
   }
 }
 
@@ -856,228 +940,195 @@ static void build_complete_state
  * Build a completely connected HMM.
  *************************************************************************/
 void build_complete_hmm
-  (ARRAY_T*  background,
-   int       spacer_states, 
-   MOTIF_T*  motifs,
-   int       nmotifs,
-   MATRIX_T* transp_freq,
-   MATRIX_T* spacer_ave,
+  (ARRAY_T* background,
+   int spacer_states, 
+   MOTIF_T *motifs,
+   int nmotifs,
+   MATRIX_T *transp_freq,
+   MATRIX_T *spacer_ave,
    BOOLEAN_T fim,
-   MHMM_T**  the_hmm)
+   MHMM_T **the_hmm)
 {
-  int       motif_states; /* Total length of the motifs. */
-  int       num_spacers;  /* Total number of spacer states. */
-  int       num_states;   /* Total number of states in the model. */
-  int       i_motif;      /* Index of the current "from" motif. */
-  int       j_motif;      /* Index of the current "to" motif. */
-  int       i_position;   /* Index within the current motif or spacer. */
-  int       i_state = 0;  /* Index of the current state. */
+  ALPH_T    alph;
+  int motif_states; // Total length of the motifs.
+  int num_spacers;  // Total number of spacer states.
+  int num_states;   // Total number of states in the model.
+  int i_motif;      // Index of the current "from" motif.
+  int j_motif;      // Index of the current "to" motif.
+  int i_position;   // Index within the current motif or spacer.
+  int i_state = 0;  // Index of the current state.
 
-  /* Count the width of the motifs. */
+  assert(nmotifs > 0);
+  alph = get_motif_alph(motifs);// get the alphabet from the first motif
+
+  // Count the width of the motifs.
   for (motif_states = 0, i_motif = 0; i_motif < nmotifs; i_motif++)
-    motif_states += (motifs[i_motif]).length;
-  /* Count the spacer states adjacent to begin and end. */
+    motif_states += get_motif_length(motif_at(motifs, i_motif));
+  // Count the spacer states adjacent to begin and end.
   num_spacers = nmotifs * 2;
-  /* Add the spacer states between motifs. */
+  // Add the spacer states between motifs.
   num_spacers += nmotifs * nmotifs;
-  /* Total states = motifs + spacer_states + begin/end */
+  // Total states = motifs + spacer_states + begin/end
   num_states = motif_states + (num_spacers * spacer_states) + 2;
-  /* fprintf(stderr, "motif_states=%d num_spacers=%d num_states=%d\n",
-	  motif_states, num_spacers, num_states); */
 
-  /* Allocate the model. */
-  allocate_mhmm(num_states, the_hmm);
+  // Allocate the model.
+  *the_hmm = allocate_mhmm(alph, num_states);
 
-  /* Record that this is a completely connected model. */
+  // Record that this is a completely connected model.
   (*the_hmm)->type = COMPLETE_HMM;
 
-  /* Record the number of motifs in the model. */
+  // Record the number of motifs in the model.
   (*the_hmm)->num_motifs = nmotifs;
 
-  /* Record the number of states in the model. */
+  // Record the number of states in the model.
   (*the_hmm)->num_states = num_states;
   (*the_hmm)->num_spacers = ((nmotifs + 1) * (nmotifs + 1)) - 1;
   (*the_hmm)->spacer_states = spacer_states;
 
-  /* Put the alphabet into the model. */
-  (*the_hmm)->alph_size = get_alph_size(ALPH_SIZE);
-  (*the_hmm)->ambigs = get_alph_size(AMBIG_SIZE);
-  strcpy((*the_hmm)->alphabet, get_alphabet(FALSE));
-
   // Put the background distribution into the model.
   copy_array(background, (*the_hmm)->background);
 
-  /* Build the begin state. */
-  build_complete_state(START_STATE,
-		       i_state,
-		       0, // expected length
-		       NULL, // Emissions.
-		       0, // Number of sites.
-		       0, // alphabet size
-		       NON_MOTIF_INDEX,
-		       NON_MOTIF_ID,
-		       NON_MOTIF_POSITION,
-		       0,
-		       nmotifs,
-		       0, // previous motif
-		       0, // next motif
-		       transp_freq,
-		       spacer_states,
-		       num_spacers,
-		       motifs,
-		       &((*the_hmm)->states[i_state]));
+  // Build the begin state.
+  build_complete_state(
+      START_STATE, 
+      i_state,
+      alph,
+      0, // expected length
+      NULL, // Emissions.
+      0, // Number of sites.
+      NON_MOTIF_INDEX,
+      NON_MOTIF_POSITION,
+      nmotifs,
+      0, // previous motif
+      0, // next motif
+      transp_freq,
+      spacer_states,
+      num_spacers,
+      motifs,
+      &((*the_hmm)->states[i_state]));
   i_state++;
 
-  /* Build the spacer states. No transitions from the end state. */
+  int from_motif_state, to_motif_state;
+  // Build the spacer states. No transitions from the end state.
   for (i_motif = 0; i_motif <= nmotifs; i_motif++) {
-    /* No transitions to the start state. */
+    // No transitions to the start state.
     for (j_motif = 1; j_motif <= nmotifs+1; j_motif++) {
-      /* No transitions from start to end. */
+      // No transitions from start to end.
       if ((i_motif == 0) && (j_motif == nmotifs+1))
-	continue;
-      /* Allow multi-state spacers. */
-      for (i_position = 0; i_position < spacer_states; i_position++) {
-	build_complete_state(SPACER_STATE, 
-			     i_state, 
-			     get_matrix_cell(i_motif, j_motif, spacer_ave),
-			     background,
-			     SPACER_NUMSITES,
-			     get_alph_size(ALL_SIZE),
-			     NON_MOTIF_INDEX,
-			     NON_MOTIF_ID,
-			     i_position,
-			     0, 
-			     nmotifs,
-			     i_motif,
-			     j_motif,
-			     transp_freq,
-			     spacer_states,
-			     num_spacers,
-			     motifs,
-			     &((*the_hmm)->states[i_state]));
-	i_state++;
+        continue;
+      // Allow multi-state spacers.
+      for (i_position = 0; i_position < spacer_states; i_position++, i_state++) {
+        build_complete_state(
+            SPACER_STATE, 
+            i_state, 
+            alph,
+            get_matrix_cell(i_motif, j_motif, spacer_ave),
+            background,
+            SPACER_NUMSITES,
+            NON_MOTIF_INDEX,
+            i_position,
+            nmotifs,
+            i_motif,
+            j_motif,
+            transp_freq,
+            spacer_states,
+            num_spacers,
+            motifs,
+            &((*the_hmm)->states[i_state]));
       }
     }
   }
 
-  /* Build the motif states. */
+  // Build the motif states.
   for (i_motif = 0; i_motif < nmotifs; i_motif++) {
-    MOTIF_T *this_motif = &(motifs[i_motif]);
-    i_position = 0;
-    build_complete_state(START_MOTIF_STATE, 
-			 i_state,
-			 0, // Expected spacer length.
-			 get_matrix_row(i_position, this_motif->freqs),
-			 this_motif->num_sites,
-			 get_alph_size(ALL_SIZE),
-			 i_motif,
-			 get_motif_id(this_motif),
-			 i_position,
-                         this_motif->length,
-			 nmotifs,
-			 0, // Previous motif index.
-			 0, // Next motif index.
-			 transp_freq,
-			 spacer_states,
-			 num_spacers,
-			 motifs,
-			 &((*the_hmm)->states[i_state]));
-    i_state++;
-    for (i_position = 1; i_position < this_motif->length - 1; i_position++) {
-      build_complete_state(MID_MOTIF_STATE, 
-			   i_state,
-			   0, // Expected spacer length. 
-			   get_matrix_row(i_position, this_motif->freqs),
-			   this_motif->num_sites,
-			   get_alph_size(ALL_SIZE),
-			   i_motif,
-			   get_motif_id(this_motif),
-			   i_position, 
-		           this_motif->length,
-			   nmotifs,
-			   0, // Previous motif index.
-			   0, // Next motif index.
-			   transp_freq,
-			   spacer_states,
-			   num_spacers,
-			   motifs,
-			   &((*the_hmm)->states[i_state]));
-      i_state++;
+    MOTIF_T *this_motif = motif_at(motifs, i_motif);
+    STATE_T state;
+    for (i_position = 0; i_position < get_motif_length(this_motif); i_position++, i_state++) {
+      if (i_position == 0) {
+        state = START_MOTIF_STATE;
+      } else if (i_position == (get_motif_length(this_motif) - 1)) {
+        state = END_MOTIF_STATE;
+      } else {
+        state = MID_MOTIF_STATE;
+      }
+      build_complete_state(
+          MID_MOTIF_STATE, 
+          i_state,
+          alph,
+          0, // Expected spacer length. 
+          get_matrix_row(i_position, get_motif_freqs(this_motif)),
+          get_motif_nsites(this_motif),
+          i_motif,
+          i_position, 
+          nmotifs,
+          0, // Previous motif index.
+          0, // Next motif index.
+          transp_freq,
+          spacer_states,
+          num_spacers,
+          motifs,
+          &((*the_hmm)->states[i_state]));
     }
-    build_complete_state(END_MOTIF_STATE, 
-			 i_state,
-			 0, // Expected spacer length.
-			 get_matrix_row(i_position, this_motif->freqs),
-			 this_motif->num_sites,
-			 get_alph_size(ALL_SIZE),
-			 i_motif,
-			 get_motif_id(this_motif),
-			 i_position,
-		         this_motif->length,
-			 nmotifs,
-			 0, // Previous motif index.
-			 0, // Next motif index.
-			 transp_freq,
-			 spacer_states,
-			 num_spacers,
-			 motifs,
-			 &((*the_hmm)->states[i_state]));
-    i_state++;
   }
 
-  /* Build the end state. */
-  build_complete_state(END_STATE, 
-		       i_state,
-		       0, // Expected spacer length.
-		       NULL, // Emissions
-		       0, // Number of sites.
-		       0, // Size of emissions.
-		       NON_MOTIF_INDEX,
-		       NON_MOTIF_ID,
-		       NON_MOTIF_POSITION,
-		       0,
-		       nmotifs,
-		       0, // Previous motif index.
-		       0, // Next motif index.
-		       transp_freq,
-		       spacer_states,
-		       num_spacers,
-		       motifs,
-		       &((*the_hmm)->states[i_state]));
+  // Build the end state.
+  build_complete_state(
+      END_STATE, 
+      i_state,
+      alph,
+      0, // Expected spacer length.
+      NULL, // Emissions
+      0, // Number of sites.
+      NON_MOTIF_INDEX,
+      NON_MOTIF_POSITION,
+      nmotifs,
+      0, // Previous motif index.
+      0, // Next motif index.
+      transp_freq,
+      spacer_states,
+      num_spacers,
+      motifs,
+      &((*the_hmm)->states[i_state]));
   i_state++;
 
-  /* Convert spacers to FIMs if requested. */
+  // Convert spacers to FIMs if requested.
   if (fim) {
     convert_to_fims(*the_hmm);
   }
 
-  /* Fill in the transition matrix. */
+  // Fill in the transition matrix.
   build_transition_matrix(*the_hmm);
 }
 
 /*************************************************************************
  * Set up one state in a star HMM, given the appropriate data.
  *************************************************************************/
-static void build_star_state
-  (int       state_type,      // Type of state (START, SPACER,..)
+static void build_star_state (
+   ALPH_T    alph,            // Type of alphabet
+   int       state_type,      // Type of state (START, SPACER,..)
    STATE_T   i_state,         // State index.
-   int       expected_length, /* For spacers, the expected length
-				 of output. */
+   int       expected_length, /* For spacers, the expected length of output. */
    ARRAY_T*  freqs,           // Emission probability distrib.
    double    num_sites,       // Number of sites for this emission.
-   int       alph_size,       // Size of emission distribution.
    int       i_motif,         // Index of motif this state is in.
-   char*     motif_id,        // MEME-assigned ID of the motif.
    int       i_position,      // Position of this state within motif
-   int	     w_motif,	      // Width of motif.
    int       nmotifs,         // Total number of motifs.
    int       spacer_states,   // Number of HMM states per spacer.
    MOTIF_T*  motifs,          // Motifs.
-   MHMM_STATE_T* a_state)     // State to be filled in (pre-allocated).
+   MHMM_STATE_T* a_state
+)     // State to be filled in (pre-allocated).
 {
-  int j_motif;    		// Index of the current motif.
-  int num_spacers = 1;     	// Total number of spacers in HMM.
-  double in_p;			// Probability of transition into a state 
+  int j_motif;    		  // Index of the current motif.
+  int num_spacers = 1;  // Total number of spacers in HMM.
+  double in_p;			    // Probability of transition into a state 
+
+  // Size of the alphabet, including ambiguity codes.
+  int full_alph_size = alph_size(alph, ALL_SIZE);
+
+  MOTIF_T *motif = NULL;
+  if (i_motif != NON_MOTIF_INDEX) {
+    motif = motif_at(motifs, i_motif);
+  }
 
   // Tell the user what's up.
   if (verbosity >= NORMAL_VERBOSE) {
@@ -1108,19 +1159,22 @@ static void build_star_state
   if (state_type == START_MOTIF_STATE ||
       state_type == MID_MOTIF_STATE ||
       state_type == END_MOTIF_STATE) {
-    a_state->w_motif = w_motif;
+    a_state->w_motif = get_motif_length(motif);
   } else {
-    a_state->w_motif = 0;
+    a_state->w_motif = 1;
   }
 
   // Set up the emission distribution and a few other tidbits.
+  a_state->emit = allocate_array(full_alph_size);
+  a_state->emit_odds = allocate_array(full_alph_size);
   if (freqs != NULL) { // Start and end states have no emissions.
-    a_state->emit = allocate_array(alph_size);
     copy_array(freqs, a_state->emit);
   }
+
   a_state->num_sites = num_sites;
   a_state->i_motif = i_motif;
-  strcpy(a_state->motif_id, motif_id);
+  if (motif != NULL) {
+  }
   a_state->i_position = i_position;
 
   // Record the motif ID character at this position.
@@ -1128,8 +1182,10 @@ static void build_star_state
       (state_type == END_STATE) ||
       (state_type == SPACER_STATE)) {
     a_state->id_char = NON_MOTIF_ID_CHAR;
+    strcpy(a_state->motif_id, NON_MOTIF_ID);
   } else {
-    a_state->id_char = get_motif_id_char(i_position, &(motifs[i_motif]));
+    strcpy(a_state->motif_id, get_full_motif_id(motif));
+    a_state->id_char = get_motif_id_char(i_position, motif);
   }
   assert(a_state->id_char != '\0');
 
@@ -1169,8 +1225,11 @@ static void build_star_state
 
     // First transition is a self-transition. 
     a_state->itrans_in[0] = i_state;
-    set_array_item(0, self_trans(expected_length / spacer_states), 
-		   a_state->trans_in);
+    set_array_item(
+      0, 
+      self_trans(expected_length / spacer_states), 
+		  a_state->trans_in
+    );
 
     // Next the transitions from all the motifs (or the previous spacer).
     if (i_position != 0) {
@@ -1182,8 +1241,15 @@ static void build_star_state
       // From each motif.
       for (j_motif = 0; j_motif < nmotifs; j_motif++) {	
         a_state->itrans_in[j_motif+2] = 
-          motif_index(j_motif+1, TRUE, num_spacers, spacer_states, motifs);
-	set_array_item(j_motif+2, 1.0, a_state->trans_in);
+          motif_index(
+            j_motif+1, 
+            TRUE, 
+            num_spacers, 
+            spacer_states, 
+            motifs, 
+            nmotifs
+          );
+	      set_array_item(j_motif+2, 1.0, a_state->trans_in);
       }
     }
     break;
@@ -1228,12 +1294,19 @@ static void build_star_state
       // Out to each motif start.
       for (j_motif = 0; j_motif < nmotifs; j_motif++) {	
         a_state->itrans_out[j_motif+1] = 
-          motif_index(j_motif+1, FALSE, num_spacers, spacer_states, motifs);
-	set_array_item(j_motif+1, out_p, a_state->trans_out);
+          motif_index(
+            j_motif+1,
+            FALSE,
+            num_spacers,
+            spacer_states,
+            motifs,
+            nmotifs
+          );
+	      set_array_item(j_motif+1, out_p, a_state->trans_out);
       }
       // Out to end state.
       a_state->itrans_out[j_motif+1] = 
-        motif_index(nmotifs, TRUE, num_spacers, spacer_states, motifs) + 1;
+        motif_index(nmotifs, TRUE, num_spacers, spacer_states, motifs, nmotifs) + 1;
       set_array_item(j_motif+1, out_p, a_state->trans_out);
     }
     break;
@@ -1256,6 +1329,7 @@ void build_star_hmm
    BOOLEAN_T fim,
    MHMM_T**  the_hmm)
 {
+  ALPH_T alph;
   int       motif_states; /* Total length of the motifs. */
   int       num_spacers;  /* Total number of spacer states. */
   int       num_states;   /* Total number of states in the model. */
@@ -1263,9 +1337,11 @@ void build_star_hmm
   int       i_position;   /* Index within the current motif or spacer. */
   int       i_state = 0;  /* Index of the current state. */
 
+  alph = get_motif_alph(motif_at(motifs, 0));
+
   /* Count the width of the motifs. */
   for (motif_states = 0, i_motif = 0; i_motif < nmotifs; i_motif++)
-    motif_states += (motifs[i_motif]).length;
+    motif_states += get_motif_length(motif_at(motifs, i_motif));
   // Only 1 spacer.
   num_spacers = 1;
   /* Total states = motifs + spacer_states + begin/end */
@@ -1274,9 +1350,9 @@ void build_star_hmm
 	  motif_states, num_spacers, num_states); */
 
   /* Allocate the model. */
-  allocate_mhmm(num_states, the_hmm);
+  *the_hmm = allocate_mhmm(alph, num_states);
 
-  /* Record that this is a completely connected model. */
+  /* Record that this is a star model. */
   (*the_hmm)->type = STAR_HMM;
 
   /* Record the number of motifs in the model. */
@@ -1287,119 +1363,114 @@ void build_star_hmm
   (*the_hmm)->num_spacers = 1;
   (*the_hmm)->spacer_states = spacer_states;
 
-  /* Put the alphabet into the model. */
-  (*the_hmm)->alph_size = get_alph_size(ALPH_SIZE);
-  (*the_hmm)->ambigs = get_alph_size(AMBIG_SIZE);
-  strcpy((*the_hmm)->alphabet, get_alphabet(FALSE));
-
   // Put the background distribution into the model.
   copy_array(background, (*the_hmm)->background);
 
   /* Build the begin state. */
-  build_star_state(START_STATE,
-		   i_state,
-		   0, // expected length
-		   NULL,
-		   0, // Number of sites.
-		   0, // alphabet size
-		   NON_MOTIF_INDEX,
-		   NON_MOTIF_ID,
-		   NON_MOTIF_POSITION,
-		   0,
-		   nmotifs,
-		   spacer_states,
-		   motifs,
-		   &((*the_hmm)->states[i_state]));
+  build_star_state(
+    alph,
+    START_STATE,
+		i_state,
+		0, // expected length
+		NULL,
+		0, // Number of sites.
+		NON_MOTIF_INDEX,
+		NON_MOTIF_POSITION,
+		nmotifs,
+		spacer_states,
+		motifs,
+		&((*the_hmm)->states[i_state])
+  );
   i_state++;
 
   // Build the spacer state (state 0).  Allow multi-state spacers.
   for (i_position = 0; i_position < spacer_states; i_position++) {
-    build_star_state(SPACER_STATE, 
-		     i_state, 
-		     DEFAULT_SPACER_LENGTH,
-		     background,
-		     SPACER_NUMSITES,
-		     get_alph_size(ALL_SIZE),
-		     NON_MOTIF_INDEX,
-		     NON_MOTIF_ID,
-		     i_position,
-		     0, 
-		     nmotifs,
-		     spacer_states,
-		     motifs,
-		     &((*the_hmm)->states[i_state]));
+    build_star_state(
+      alph,
+      SPACER_STATE, 
+		  i_state, 
+		  DEFAULT_SPACER_LENGTH,
+		  background,
+		  SPACER_NUMSITES,
+		  NON_MOTIF_INDEX,
+		  i_position,
+		  nmotifs,
+		  spacer_states,
+		  motifs,
+		  &((*the_hmm)->states[i_state])
+    );
     i_state++;
   }
 
   /* Build the motif states. */
   for (i_motif = 0; i_motif < nmotifs; i_motif++) {
-    MOTIF_T *this_motif = &(motifs[i_motif]);
-    assert(this_motif->length != 0);
+    MOTIF_T *this_motif = motif_at(motifs, i_motif);
+    assert(get_motif_length(this_motif) > 1);
     i_position = 0;
-    build_star_state(START_MOTIF_STATE, 
-		     i_state,
-		     0, // Expected spacer length.
-		     get_matrix_row(i_position, this_motif->freqs),
-		     this_motif->num_sites,
-		     get_alph_size(ALL_SIZE),
-		     i_motif,
-		     get_motif_id(this_motif),
-		     i_position,
-		     this_motif->length,
-		     nmotifs,
-		     spacer_states,
-		     motifs,
-		     &((*the_hmm)->states[i_state]));
+    build_star_state(
+      alph,
+      START_MOTIF_STATE, 
+		  i_state,
+		  0, // Expected spacer length.
+		  get_matrix_row(i_position, get_motif_freqs(this_motif)),
+		  get_motif_nsites(this_motif),
+		  i_motif,
+		  i_position,
+		  nmotifs,
+		  spacer_states,
+		  motifs,
+		  &((*the_hmm)->states[i_state])
+    );
     i_state++;
-    for (i_position = 1; i_position < this_motif->length - 1; i_position++) {
-      build_star_state(MID_MOTIF_STATE, 
-		       i_state,
-		       0, // Expected spacer length. 
-		       get_matrix_row(i_position, this_motif->freqs),
-		       this_motif->num_sites,
-		       get_alph_size(ALL_SIZE),
-		       i_motif,
-		       get_motif_id(this_motif),
-		       i_position, 
-		       this_motif->length,
-		       nmotifs,
-		       spacer_states,
-		       motifs,
-		       &((*the_hmm)->states[i_state]));
+    for (i_position = 1; i_position < get_motif_length(this_motif) - 1; i_position++) {
+      build_star_state(
+        alph,
+        MID_MOTIF_STATE, 
+		    i_state,
+		    0, // Expected spacer length. 
+		    get_matrix_row(i_position, get_motif_freqs(this_motif)),
+		    get_motif_nsites(this_motif),
+		    i_motif,
+		    i_position, 
+		    nmotifs,
+		    spacer_states,
+		    motifs,
+		    &((*the_hmm)->states[i_state])
+      );
       i_state++;
     }
-    build_star_state(END_MOTIF_STATE, 
-		     i_state,
-		     0, // Expected spacer length.
-		     get_matrix_row(i_position, this_motif->freqs),
-		     this_motif->num_sites,
-		     get_alph_size(ALL_SIZE),
-		     i_motif,
-		     get_motif_id(this_motif),
-		     i_position,
-		     this_motif->length,
-		     nmotifs,
-		     spacer_states,
-		     motifs,
-		     &((*the_hmm)->states[i_state]));
+    build_star_state(
+      alph,
+      END_MOTIF_STATE, 
+		  i_state,
+		  0, // Expected spacer length.
+		  get_matrix_row(i_position, get_motif_freqs(this_motif)),
+		  get_motif_nsites(this_motif),
+		  i_motif,
+		  i_position,
+		  nmotifs,
+		  spacer_states,
+		  motifs,
+		  &((*the_hmm)->states[i_state])
+    );
     i_state++;
   }
 
   /* Build the end state. */
-  build_star_state(END_STATE, 
-		   i_state,
-		   0, // Expected spacer length.
-		   NULL, // Emissions
-		   0, // Number of sites.
-		   0, // Size of emissions.
-		   nmotifs,
-		   NON_MOTIF_ID,
-		   NON_MOTIF_POSITION,
-		   0,
-		   nmotifs,
-		   spacer_states,
-		   motifs,
-		   &((*the_hmm)->states[i_state]));
+  build_star_state(
+    alph,
+    END_STATE, 
+		i_state,
+		0, // Expected spacer length.
+		NULL, // Emissions
+		0, // Number of sites.
+		NON_MOTIF_INDEX,
+		NON_MOTIF_POSITION,
+		nmotifs,
+		spacer_states,
+		motifs,
+		&((*the_hmm)->states[i_state])
+  );
   i_state++;
 
   /* Convert spacers to FIMs if requested. */

@@ -18,8 +18,6 @@
 #define MAX_ALIGNMENT_NAME 40     // Longest alignment ID.
 #define MAX_ALIGNMENT_COMMENT 128 // Longest comment.
 
-extern char alphabet[];
-
 // Instantiate the ALIGNMENT_T type.
 struct alignment {
   char  name[MAX_ALIGNMENT_NAME + 1];     // Alignment program name.
@@ -62,12 +60,16 @@ ALIGNMENT_T* allocate_alignment(
       fprintf(stderr, "Warning: truncating alignment program name %s to %s.\n",
 	      name, new_alignment->name);
     }
+  } else {
+    new_alignment->name[0] = '\0';
   }
 
   // Store the description, truncating if necessary.
   if (description != NULL) {
     strncpy(new_alignment->desc, description, MAX_ALIGNMENT_COMMENT);
     new_alignment->desc[MAX_ALIGNMENT_COMMENT] = '\0';
+  } else {
+    new_alignment->desc[0] = '\0';
   }
 
   // Store the sequences.
@@ -329,31 +331,25 @@ void get_alignment_col(int col, char* alignment_col, ALIGNMENT_T* alignment) {
  * consecutive n-digit base m numerals: 
  *   AAAA = 0000, AAAC = 0001, ..., TTTG = 3332, TTTT = 3333.
  *************************************************************************/
-int hash_alignment_col(char* alignment_col, int alignment_col_size) {
+int hash_alignment_col(ALPH_T alph, char* alignment_col, int alignment_col_size) {
 
   // The alignment column must have at least
   // one character aside from the terminating null.
   assert(alignment_col_size >= 1);
   assert(alignment_col != NULL);
 
-  char* alphabet = get_alphabet(FALSE);
-  int alph_size = get_alph_size(ALPH_SIZE);
+  int asize = alph_size(alph, ALPH_SIZE);
   int hash = 0;
   int place = 1;
-  int i;
+  int i, j;
   for (i = alignment_col_size - 1; i >= 0; i--) {
     // Find alignment column character in alphabet
-    int j;
-    for (j = 0; j < alph_size; j++) {
-      if (alignment_col[i] == alphabet[j]) {
-        break;
-      }
-    }
-    if (j == alph_size)  {
+    j = alph_index(alph, alignment_col[i]);
+    if (j == -1 || j >= asize)  {
       die("Alignment character %c not found in alphabet\n", alignment_col[i]);
     }
     hash += j * place;
-    place *= alph_size;
+    place *= asize;
   }
 
   return hash;
@@ -371,17 +367,17 @@ int hash_alignment_col(char* alignment_col, int alignment_col_size) {
  * for the terminating null.
  *************************************************************************/
 void unhash_alignment_col(
+  ALPH_T alph,
   int alignment_col_index, 
   char *alignment_col, 
   int alignment_col_size
 ) {
-  char* alphabet = get_alphabet(FALSE);
-  int alph_size = get_alph_size(ALPH_SIZE);
+  int asize = alph_size(alph, ALPH_SIZE);
 
   assert(alignment_col_index >= 0);
   assert(
     alignment_col_index < pow(
-      (double) alph_size, 
+      (double) asize, 
       (double) alignment_col_index
     )
   );
@@ -391,10 +387,10 @@ void unhash_alignment_col(
   alignment_col[alignment_col_size] = '\0';
   int i, j;
   for (i = alignment_col_size - 1; i >= 0; i--) {
-    j = alignment_col_index % alph_size;
+    j = alignment_col_index % asize;
     alignment_col_index -= j;
-    alignment_col[i] = alphabet[j];
-    alignment_col_index /= alph_size;
+    alignment_col[i] = alph_char(alph, j);
+    alignment_col_index /= asize;
   }
 } // unhash_alignment_col
 
@@ -407,6 +403,7 @@ void unhash_alignment_col(
  *    [.-nNxX]
  *************************************************************************/
 static ARRAY_T* build_alignment_column_counts(
+  ALPH_T alph,
   ALIGNMENT_T* alignment,
   ARRAY_T* counts 
 ) 
@@ -414,12 +411,12 @@ static ARRAY_T* build_alignment_column_counts(
 
   assert(alignment != NULL);
 
-  int alph_size = get_alph_size(ALPH_SIZE);
+  int asize = alph_size(alph, ALPH_SIZE);
 
   // Calculate number of possible alignment columns
   // and create storage for counting occurences.
   int num_seqs = get_num_aligned_sequences(alignment);
-  int num_alignment_cols = (int) pow((double) alph_size, (double) num_seqs);
+  int num_alignment_cols = (int) pow((double) asize, (double) num_seqs);
   if (counts == NULL) {
     counts = allocate_array(num_alignment_cols);
   }
@@ -438,7 +435,7 @@ static ARRAY_T* build_alignment_column_counts(
     if (strchr(alignment_col, 'n') != NULL) { continue; }
     if (strchr(alignment_col, 'X') != NULL) { continue; }
     if (strchr(alignment_col, 'x') != NULL) { continue; }
-    h = hash_alignment_col(alignment_col, num_seqs);
+    h = hash_alignment_col(alph, alignment_col, num_seqs);
     incr_array_item(h, 1, counts);
   }
 
@@ -457,7 +454,8 @@ static ARRAY_T* build_alignment_column_counts(
  *  occurs in some alignment.
  ****************************************************************************/
 OBJECT_LIST_T* get_alignment_column_freqs_list
-  (STRING_LIST_T* filenames,
+  (ALPH_T alph, 
+   STRING_LIST_T* filenames,
   BOOLEAN_T remove_allgap_seqs) 
 {
   int file_index;
@@ -497,13 +495,13 @@ OBJECT_LIST_T* get_alignment_column_freqs_list
     // Found counts for current species list?
     if (alignment_column_freqs) {
       // Add counts from current alignment.
-      (void) build_alignment_column_counts(alignment, alignment_column_freqs);
+      (void) build_alignment_column_counts(alph, alignment, alignment_column_freqs);
       // Note: objects in lists are references, so no need to re-store
       // after modification.
     } 
     // Didn't find counts for this species list, so create new array of counts.
     else {
-      alignment_column_freqs = build_alignment_column_counts(alignment, NULL);
+      alignment_column_freqs = build_alignment_column_counts(alph, alignment, NULL);
       store_object(
 	(void*)alignment_column_freqs,
 	(void*)alignment_species,
@@ -537,10 +535,11 @@ OBJECT_LIST_T* get_alignment_column_freqs_list
       set_array_item(i, f/total_counts, alignment_column_freqs);
 
 #ifdef DEBUG
-      int alph_size = get_alph_size(ALPH_SIZE);
-      int num_leaves = NINT(log(num_freqs)/log(alph_size));
+      int asize = alph_size(alph, ALPH_SIZE);
+      int num_leaves = NINT(log(num_freqs)/log(asize));
       char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
       unhash_alignment_col(
+        alph,
         i, 				//col_index
 	alignment_col,
 	num_leaves
@@ -560,10 +559,10 @@ OBJECT_LIST_T* get_alignment_column_freqs_list
 *  ANY_BASE are not counted. The freq. of ANY_BASE characters is stored
 *  in the last element of the array.
 ****************************************************************************/
-ARRAY_T* get_alignment_freqs(ALIGNMENT_T* alignment) {
+ARRAY_T* get_alignment_freqs(ALPH_T alph, ALIGNMENT_T* alignment) {
   char c = 0;
-  int alph_index = 0;
-  int alph_size = 0;
+  int aindex = 0;
+  int asize = 0;
   int i = 0;
   int s = 0;
   int total_bases = 0;
@@ -571,28 +570,26 @@ ARRAY_T* get_alignment_freqs(ALIGNMENT_T* alignment) {
   ARRAY_T* freqs = NULL;
   
   // Initialize counts for each character in the alphabet
-  alph_size = get_alph_size(ALPH_SIZE);
-  num_bases = mm_malloc(alph_size * sizeof(int));
-  for (i = 0; i < alph_size; i++) {
+  asize = alph_size(alph, ALPH_SIZE);
+  num_bases = mm_malloc(asize * sizeof(int));
+  for (i = 0; i < asize; i++) {
     num_bases[i] = 0;
   }
 
   for (s = 0; s < alignment->num_sequences; s++) {
     for (i = 0; i < alignment->length; i++) {
       c = get_seq_char(i, alignment->sequences[s]);
-      if (c != '-' && c != '.') {
-        alph_index = alphabet_index(c, alphabet);
-        // c might be an ambiguity code. We don't count ambiguity codes.
-        if (alph_index < alph_size) {
-          num_bases[alph_index]++;
-          total_bases++;
-        } 
+      aindex = alph_index(alph, c);
+      // c might be an ambiguity code. We don't count ambiguity codes.
+      if (aindex != -1 && aindex < asize) {
+        num_bases[aindex]++;
+        total_bases++;
       }
     }
   }
 
-  freqs = allocate_array(alph_size);
-  for (i = 0; i < alph_size; i++) {
+  freqs = allocate_array(asize);
+  for (i = 0; i < asize; i++) {
     set_array_item(i, (double) num_bases[i] / (double) total_bases, freqs);
   }
 
@@ -647,14 +644,12 @@ BOOLEAN_T alignment_site_has_gaps(int index, ALIGNMENT_T* alignment) {
 /****************************************************************************
  *  Does a column of an alignment contain any ambiguity codes?
  ****************************************************************************/
-BOOLEAN_T alignment_site_ambiguous(int index, ALIGNMENT_T* alignment) {
+BOOLEAN_T alignment_site_ambiguous(ALPH_T alph, int index, ALIGNMENT_T* alignment) {
 
-  int i = 0;
+  int i;
   for (i = 0; i < alignment->num_sequences; i++) {
     char c = get_seq_char(index, alignment->sequences[i]);
-    if (is_ambiguous(c)) {
-      return(TRUE);
-    }
+    if (!alph_is_concrete(alph, c)) return(TRUE);
   }
   return(FALSE);
 }

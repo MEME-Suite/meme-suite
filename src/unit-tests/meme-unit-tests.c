@@ -1,0 +1,52 @@
+#include <stdlib.h>
+
+#include <check.h>
+#include "../utils.h"
+#include "check-motif.h"
+#include "check-array.h"
+#include "check-clustalw-io.h"
+#include "check-empirical-qvalue.h"
+#include "check-evomodels.h"
+#include "check-fasta-io.h"
+#include "check-motif-in.h"
+#include "check-motiph-scoring.h"
+#include "check-psp-prior-block-reader.h"
+#include "check-fasta-block-reader.h"
+#include "check-substmatrix.h"
+#include "check-tomtom.h"
+#include "check-tree.h"
+#include "check-read-mhmm.h"
+#include "check-cisml.h"
+#include "check-gomo.h"
+#include "check-qvalue.h"
+#include "check-object-list.h"
+
+VERBOSE_T verbosity;
+
+int main (void) {
+  int nf;
+  SRunner *sr = srunner_create(NULL);
+  srunner_add_suite(sr, make_array_suite());
+  srunner_add_suite(sr, make_data_block_reader_from_fasta_suite());
+  srunner_add_suite(sr, make_motif_suite());
+  srunner_add_suite(sr, make_clustalw_io_suite());
+  srunner_add_suite(sr, make_evomodel_suite());
+  srunner_add_suite(sr, make_empirical_qvalue_suite());
+  srunner_add_suite(sr, make_motiph_scoring_suite());
+  srunner_add_suite(sr, make_tomtom_suite());
+  srunner_add_suite(sr, make_meme_io_suite());
+  srunner_add_suite(sr, make_fasta_io_suite());
+  srunner_add_suite(sr, make_read_mhmm_suite());
+  srunner_add_suite(sr, make_motiph_scoring_suite());
+  srunner_add_suite(sr, make_substmatrix_suite());
+  srunner_add_suite(sr, make_tree_suite());
+  srunner_add_suite(sr, make_cisml_suite());
+  srunner_add_suite(sr, make_gomo_suite());
+  srunner_add_suite(sr, make_qvalue_suite());
+  srunner_add_suite(sr, make_object_list_suite());
+  srunner_add_suite(sr, make_data_block_reader_from_psp_suite());
+  srunner_run_all(sr, CK_NORMAL);
+  nf = srunner_ntests_failed(sr);
+  srunner_free(sr);
+  return (nf == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
+}

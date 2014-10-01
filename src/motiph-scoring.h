@@ -37,6 +37,7 @@
  *  in an alignment.
  ****************************************************************************/
 double site_likelihood(
+  ALPH_T alph,
   char* alignment_col,
   STRING_LIST_T* seq_names,
   TREE_T* tree,
@@ -52,6 +53,7 @@ double site_likelihood(
  * Returns number of sites scored (not skipped).
  *************************************************************************/
 int score_sequence_in_alignment(
+  ALPH_T          alph,
   int             ref_seq_index,
   ALIGNMENT_T*    alignment,
   char*           motif_id,
@@ -74,6 +76,7 @@ int score_sequence_in_alignment(
  *************************************************************************/
 
 int bls_score_sequence_in_alignment(
+  ALPH_T          alph,
   int             ref_seq_index,
   ALIGNMENT_T*    alignment,
   char*           motif_id,
@@ -104,23 +107,12 @@ int bls_score_sequence_in_alignment(
  *  Caller is responsible for freeing the matrix.
  *************************************************************************/
 MATRIX_T* build_alignment_pssm_matrix(
+  ALPH_T alph,
   STRING_LIST_T* seq_names,
   int num_models,
   EVOMODEL_T** models,
   TREE_T* tree,
   GAP_SUPPORT_T gap_support
-);
-
-/*************************************************************************
- * Get the (index of) the base in the sequence in the alignment column
- * corresponding to the given tree node.
- *************************************************************************/
-int get_base_from_node(
-  TREE_T* node,
-  STRING_LIST_T* seq_names,
-  char* alignment_col,
-  char* alphabet,
-  int alph_size
 );
 
 #endif

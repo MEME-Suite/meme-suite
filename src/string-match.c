@@ -11,6 +11,7 @@
  **************************************************************************/
 
 #include "string-match.h"
+#include "utils.h"
 
 #include <ctype.h>
 #include <stdlib.h>
@@ -33,13 +34,13 @@ struct bm_string {
  * Create a compiled string for a Boyer-Moore exact string match
  * allowing for case to be ignored if required
  */
-BMSTR_T* bmstr_create2(char *string, int ignore_case) {
+BMSTR_T* bmstr_create2(const char *string, int ignore_case) {
   BMSTR_T *bmstr;
   char *str;
   int len, i, j, suffix_len, suffix_first, shift, offset;
 
   len = strlen(string);
-  str = (char*)malloc(sizeof(char)*(len+1));
+  str = (char*)mm_malloc(sizeof(char)*(len+1));
   if (ignore_case) {
     for (i = 0; i < len; ++i) {
       str[i] = tolower(string[i]);
@@ -49,7 +50,7 @@ BMSTR_T* bmstr_create2(char *string, int ignore_case) {
     strncpy(str, string, len+1);
   }
 
-  bmstr = (BMSTR_T*)malloc(sizeof(BMSTR_T));
+  bmstr = (BMSTR_T*)mm_malloc(sizeof(BMSTR_T));
   bmstr->string = str;
   bmstr->length = len;
   bmstr->ignore_case = ignore_case;
@@ -57,7 +58,7 @@ BMSTR_T* bmstr_create2(char *string, int ignore_case) {
   //calculate the letter shift table
   if (len > 1) {
     bmstr->lstart = str[len-2];
-    bmstr->lshift = (int*)malloc(sizeof(int));
+    bmstr->lshift = (int*)mm_malloc(sizeof(int));
     bmstr->lshift[0] = 1;
     bmstr->lshift_len = 1;
 
@@ -65,7 +66,7 @@ BMSTR_T* bmstr_create2(char *string, int ignore_case) {
       if (str[i] < bmstr->lstart) {
         int diff;
         diff = bmstr->lstart - str[i];
-        bmstr->lshift = realloc(bmstr->lshift, sizeof(int)*(bmstr->lshift_len + diff));
+        bmstr->lshift = mm_realloc(bmstr->lshift, sizeof(int)*(bmstr->lshift_len + diff));
         memmove((bmstr->lshift)+diff, bmstr->lshift, sizeof(int)*(bmstr->lshift_len));
         bmstr->lshift[0] = len - i - 1;
         for (j = 1; j < diff; ++j) bmstr->lshift[j] = 0;
@@ -75,7 +76,7 @@ BMSTR_T* bmstr_create2(char *string, int ignore_case) {
         int extra, new_len;
         extra = str[i] - bmstr->lstart - bmstr->lshift_len + 1;
         new_len = bmstr->lshift_len + extra;
-        bmstr->lshift = realloc(bmstr->lshift, sizeof(int)*(new_len));
+        bmstr->lshift = mm_realloc(bmstr->lshift, sizeof(int)*(new_len));
         for (j = bmstr->lshift_len; j < new_len; ++j) bmstr->lshift[j] = 0;
         bmstr->lshift[new_len-1] = len - i - 1;
         bmstr->lshift_len = new_len;
@@ -90,7 +91,7 @@ BMSTR_T* bmstr_create2(char *string, int ignore_case) {
   }
   
   //calculate the suffix shifts
-  bmstr->sshift = malloc(sizeof(int)*len);
+  bmstr->sshift = mm_malloc(sizeof(int)*len);
 
   //calculate the suffix shift table for each good suffix length proceeded by a bad prefix
   for (suffix_len = 0; suffix_len < len; ++suffix_len) {
@@ -119,7 +120,7 @@ BMSTR_T* bmstr_create2(char *string, int ignore_case) {
  * Create a compiled string for a Boyer-Moore exact string match.
  * The case is required to match.
  */
-BMSTR_T* bmstr_create(char *str) {
+BMSTR_T* bmstr_create(const char *str) {
   return bmstr_create2(str, 0);
 }
 
@@ -152,7 +153,7 @@ char* bmstr_text(BMSTR_T *bmstr) {
  * Returns the offset that the string is at.
  * Return the -(offset+1) for a possible cut-off match
  */
-int bmstr_substring(BMSTR_T *bmstr, char *string, int len) {
+int bmstr_substring(BMSTR_T *bmstr, const char *string, int len) {
   int i, last, matched;
   last = bmstr->length-1;
   if (last < 0) return 0;//find empty string anywhere!
@@ -290,4 +291,37 @@ int bmstr_substring(BMSTR_T *bmstr, char *string, int len) {
       }
     }
   }
+}
+
+/*
+ * Finds the first match or partial match to one of the compiled strings in another string. 
+ * Returns the offset that the string is at.
+ * Return the -(offset+1) for a possible cut-off match
+ * sets the which variable (if not null) to the index + 1 of the compiled string
+ * or sets it to zero if nothing is found
+ */
+int bmstr_multi_substring(int num, BMSTR_T **bmstrs, const char *string, int len, int *which) {
+  int i, pos, left_p, left_i;
+  BOOLEAN_T matched, left_m;
+
+  left_p = len;
+  left_m = FALSE;
+  left_i = 0;
+
+  for (i = 0; i < num; ++i) {
+    pos = bmstr_substring(bmstrs[i], string, len);
+    if (pos < 0) {
+      pos = -(pos + 1);
+      matched = FALSE;
+    } else {
+      matched = TRUE;
+    }
+    if (pos < left_p) {
+      left_p = pos;
+      left_i = i + 1;
+      left_m = matched;
+    }
+  }
+  if (which) *which = left_i;
+  return (left_m ? left_p : -(left_p + 1));
 }

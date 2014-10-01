@@ -13,7 +13,6 @@
 
 #include <math.h>
 /*#include "stdinc.h"*/
-#include "alphabet.h"
 #include "array.h"
 
 #define NEW(x,n,t)      (( (x = calloc(n,sizeof(t))) == NULL) ? \

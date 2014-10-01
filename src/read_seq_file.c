@@ -34,7 +34,7 @@ All formats:
 			   than weights, the remainder are given weight one.
 			   Weights must be greater than zero and less than
 			   or equal to one.  Weights may be specified by
-			   more than one "WEIGHT" entry which may appear
+			   more than one "WEIGHTS" entry which may appear
 			   anywhere in the file.
 
 	<description>	:= <alpha>+
@@ -86,7 +86,9 @@ static SAMPLE *create_sample(
 );
 
 /* local variables */
-#define DATA_HASH_SIZE 100000
+// JIJ: this was 100 000 but I changed it to 100 003 to make it prime because
+// apparently prime numbers are better for avoiding hash collisions.
+#define DATA_HASH_SIZE 100003
 /* 
    The hash table will be appended to if read_seq_file is called more
    than once.  This is so that positive sequences the negative sequence file
@@ -101,7 +103,7 @@ static HASH_TABLE ht_seq_names = NULL;	/* hash of dataset seq names */
         Check if sample name is defined in ht_seq_names hash table
 */
 /**********************************************************************/
-extern SAMPLE *get_sample_by_name(
+SAMPLE *get_sample_by_name(
   char *sample_name
 )
 {
@@ -119,7 +121,7 @@ extern SAMPLE *get_sample_by_name(
 	setup_hash_alphabet must have been called prior to first call to this.
 */
 /**********************************************************************/
-extern DATASET *read_seq_file(
+DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
   char *alpha,			/* alphabet used in sequences */
   BOOLEAN use_comp,		/* use complementary strands, too */
@@ -200,7 +202,7 @@ extern DATASET *read_seq_file(
 
     /* ignore duplicate (same sample name) sequences */ 
     if (hash_lookup_str(sample_name, ht_seq_names) != NULL) {
-      fprintf(stderr, "Skipping sequence '%s'.\n", sample_name);
+      fprintf(stderr, "Duplicate sequence name. Skipping '%s'.\n", sample_name);
       myfree(sample_name);
       myfree(sample_de);
       myfree(sequence);
@@ -236,6 +238,8 @@ extern DATASET *read_seq_file(
       }
       hash_set_entry_value(sample, hash_entry);
     }
+    /* cleanup sequence (create_sample copies it) */
+    myfree(sequence);
     
   } /* sequences */
   if (length < 0) error = TRUE;			/* read_sequence error */

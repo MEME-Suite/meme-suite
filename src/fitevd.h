@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 //#include <malloc.h>
+#include <ctype.h>
 #include <math.h>
 #include <stdlib.h>
 #include "mhmm-state.h"
@@ -19,8 +20,8 @@
 				   problems with EPS2 */
 #define MIN_SCORES 200		// Minimum number of scores for estimation.
 // Setting MAX_RATIO > 100 turns off stratification by GC content.
-//#define MAX_RATIO 1.10		// Maximum ratio of adjacent GC ranges.
-#define MAX_RATIO 10000		// Maximum ratio of adjacent GC ranges.
+#define MAX_RATIO 1.025		// Maximum ratio of adjacent GC ranges.
+//#define MAX_RATIO 10000		// Maximum ratio of adjacent GC ranges.
 //#define MAX_WIMP 0.9		// Maximimum allowed probability of a false "hit".
 #define MAX_WIMP 1.0		// Maximimum allowed probability of a false "hit".
 /* compute the p-value of value of n samples of an extreme value whose
@@ -49,8 +50,10 @@ typedef struct score {
 
 /* set of score and length from a similarity search */
 typedef struct score_set {
-  int n;                                /* number of scores in set */
-  SCORE *scores;			/* array containing X = {(s_i,t_i)} */
+  int n;                /* number of scores in set */
+  int max_scores_saved;       /* Counter for reservoir sampling */
+  int num_scores_seen;  /* Counter for reservoir sampling */
+  SCORE *scores;			  /* array containing X = {(s_i,t_i)} */
   int max_t;                            /* maximum target length (t_i) */
   int q;                                /* length of query */
   BOOLEAN_T negatives_only;		// All negatives?
@@ -209,52 +212,6 @@ typedef struct deriv {
 
 /******************************************************************************/
 /*
-  	Split(string, array, len)
-
-  	Split a null-terminated string on whitespace.
-  	Place results into a array of strings.
-  	len is the length of the array.
-  	The array (and its contents) is freed if it initially is non-NULL.
-  	Don't change the values in array or it may cause crashes!
-
-	Example:
-	      char *s=NULL, **words=NULL;	
-	      int len, nwords;		
-	      Getline(filep, s, len);
-	      if (s == NULL) break;
-	      Split(s, words, nwords);
-*/
-/******************************************************************************/
-
-#define SPBUFSIZ 100
-#define Split(string, array, len) 					\
-{                                                                       \
-  int i, i1, i2;                        /* position in string */        \
-  for (i=0; array && array[i]; i++) {                                   \
-    free(array[i]);                                                     \
-  }                                                                     \
-  if (array) free(array);                                               \
-  array=NULL;                                                           \
-  for (len=0, array=NULL, i1=0, i2=0; ; len++, i1=i2) {                 \
-    while (string[i1]==' ' || string[i1]=='\t' || string[i1]=='\n') i1++;\
-    if (string[i1]=='\0') break;                                        \
-    i2 = i1;                                                            \
-    while (string[i2]!=' ' && string[i2]!='\t' && string[i2]!='\n' &&   \
-      string[i2]!='\0') i2++;                                           \
-    if (len % SPBUFSIZ == 0) Resize(array, len+SPBUFSIZ, char *);       \
-    array[len] = NULL; Resize(array[len], i2-i1+1, char);               \
-    for (i=0; i1<i2; i++, i1++) array[len][i] = string[i1];             \
-    array[len][i] = '\0';                                               \
-  }                                                                     \
-  if (array) {                                                          \
-    Resize(array, len+1, char *);                                       \
-    array[len] = NULL;                                                  \
-  }                                                                     \
-} /* Split */
-
-
-/******************************************************************************/
-/*
   	external prototypes
 */
 /******************************************************************************/
@@ -296,6 +253,20 @@ extern EVD_SET fit_score_distribution(
 
 /**********************************************************************/
 /* 
+
+	evd_set_gbin
+
+	Find EVD_SET the bin number of length/gc content
+
+*/
+/**********************************************************************/
+extern int evd_set_bin(
+  double t,					/* target length or GC-content */
+  EVD_SET evd_set   /* set of EVDs */
+);
+
+/**********************************************************************/
+/* 
 	evd_set_pvalue
 
 	Compute the p-value of (score, length) pair 
@@ -324,6 +295,10 @@ extern SCORE_SET *set_up_score_set(
   MHMM_T* the_hmm               // The HMM itself.
 );
 
+#ifdef DEBUG_SCORE
+//FIXME CEG
+void print_score_set(SCORE_SET score_set, EVD evd);
+#endif
 
 #define FITEVD_H
 #endif

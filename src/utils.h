@@ -8,14 +8,16 @@
  ********************************************************************/
 #ifndef UTILS_H
 #define UTILS_H
+#include <stdbool.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
 #include "macros.h"
 
-#define FALSE 0
-#define TRUE 1
-typedef short BOOLEAN_T;
+#define FALSE false
+#define TRUE true
+typedef bool BOOLEAN_T;
 
 typedef int VERBOSE_T;
 #define INVALID_VERBOSE 0
@@ -28,7 +30,16 @@ typedef int VERBOSE_T;
 #define BIG HUGE_VAL
 #define LITTLE -BIG
 
+#define SHUFFLE(base, n) shuffle(base, n, sizeof *(base))
+
 extern VERBOSE_T verbosity;
+
+/*
+ * Support LLVM as a compiler.
+ */
+#ifdef __llvm__
+#define inline
+#endif
 
 /***********************************************************************
  * Return a not-a-number.
@@ -223,19 +234,34 @@ PROB_T log_prob
 
 #define log_prob2(x)   (log_prob(x) * 1.44269504)
 
-/**************************************************************************
- * Compute the logarithm of x.  Returns LOG_ZERO if x==0.
- **************************************************************************/
-PROB_T my_log
-  (PROB_T x);
-
-#define my_log2(x)   (my_log(x) * 1.44269504)
+#define LOG_VALUE(logx) \
+( ( (logx) < LOG_SMALL ) ? \
+    LOG_ZERO : \
+    (logx) \
+)
 
 #define EXP2(x)                          \
 ( ( (x) < LOG_SMALL) ?                   \
   0.0 :                                  \
   (exp((x) * 0.69314718 ))               \
 )
+
+/**************************************************************************
+ * Compute the logarithm of x.  Returns LOG_ZERO if x==0.
+ **************************************************************************/
+static inline PROB_T my_log(PROB_T x) {
+  double lx;
+  if (x > 0.0) {
+    lx = log(x); // the macro below would copy this so don't calculate in the macro
+    return(LOG_VALUE(lx));
+  } else if (x < 0.0) {
+    die("Tried to take the log of a negative value (%g).", x);
+  } // else if (x == 0.0)
+  return(LOG_ZERO);
+}
+
+#define my_log2(x)   (my_log(x) * 1.44269504)
+
 
 /**************************************************************************
  * Given the logs (in base 2) of two numbers, return the log of their
@@ -246,11 +272,6 @@ PROB_T my_log
  *      log(x+y) = log(x) + log(1 + exp(log(y) - log(x)))
  *
  **************************************************************************/
-#define LOG_VALUE(logx) \
-( ( (logx) < LOG_SMALL ) ? \
-    LOG_ZERO : \
-    (logx) \
-)
 
 #define LOG_SUM1(logx, logy) \
 ( \
@@ -265,6 +286,16 @@ PROB_T my_log
     LOG_SUM1( (logx), (logy) ) : \
     LOG_SUM1( (logy), (logx) ) \
 )
+
+/**************************************************************************
+ * Return the nearest double smaller than the given double
+ **************************************************************************/
+double get_next_smaller_double(double x);
+
+/**************************************************************************
+ * Return the nearest double larger than the given double
+ **************************************************************************/
+double get_next_larger_double(double x);
 
 /**************************************************************************
  * Test for zero on a value that may be either a log or a raw float.
@@ -284,11 +315,68 @@ BOOLEAN_T almost_equal
 /*************************************************************************
  * Convert a boolean to and from a "true" or "false" string.
  *************************************************************************/
-char*  boolean_to_string
- (BOOLEAN_T the_boolean);
+const char*  boolean_to_string(BOOLEAN_T the_boolean);
 
-BOOLEAN_T boolean_from_string
-  (char* true_or_false);
+BOOLEAN_T boolean_from_string(char* true_or_false);
+
+/*************************************************************************
+ * Writes a unicode codepoint in UTF-8 encoding to the start of the buffer
+ * and return it, optionally record the length of the written code unit.
+ * The buffer must be at least 6 bytes long to hold any valid codepoint
+ * though it will use the minimum possible. The output is NOT null terminated.
+ *************************************************************************/
+char* unicode_to_string(uint32_t code, char *buffer, int *code_unit_length);
+
+/*************************************************************************
+ * Returns the Unicode codepoint at the start of the string assuming UTF-8.
+ * This function handles NUL bytes!
+ *
+ * If something is wrong it will return one of these error codes:
+ * -1   If the string begins with a byte 10xxxxxx indicating a middle byte,
+ * -2   If the codepoint would go past the end of the string,
+ * -3   If the start byte is the illegal value 0xFE, or 0xFF
+ * -4   If there are too few middle bytes following the start byte,
+ * -5   If the codepoint uses more bytes than needed.
+ *************************************************************************/
+int32_t unicode_from_string(const char *str, size_t len, int *code_unit_length);
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. By converting to log values we lose 
+ * precision but the range possible becomes much greater.
+ *************************************************************************/
+double log10_evalue_from_string(const char *str);
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to a string buffer in scientific
+ * notation.
+ *
+ * When the number fits in the buffer it returns the buffer, otherwise
+ * it returns NULL and sets extra to the extra space required.
+ *************************************************************************/
+char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
+    int buffer_size, int *extra);
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to an expandable string buffer in scientific
+ * notation. The buffer, expanded to fit the number if required, is returned.
+ *************************************************************************/
+char* log10_evalue_to_string2(double log10_ev, int prec,
+    char **expandable_buffer, int *buffer_size, int offset);
 
 /**************************************************************************
  * Does a given character appear in a given string?
@@ -340,7 +428,7 @@ char *get_last_modified_time(char *filename, char *date_buffer);
  **************************************************************************/
 void copy_string
  (char**  target,
-  char*   source);
+  const char*   source);
 
 /************************************************************************
  * Test whether a string is empty or contains only white space
@@ -376,6 +464,11 @@ BOOLEAN_T is_eoln
  ************************************************************************/
 BOOLEAN_T file_exists(char* file_path);
 
+/************************************************************************
+ *  Is a file executable?
+ ************************************************************************/
+BOOLEAN_T file_executable(char* file_path);
+
 /******************************************************************
  * This function copies the contents of the file named by the first
  * argument into the file named by the second argument.
@@ -386,10 +479,27 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename);
 
 /******************************************************************
  * This function checks the environment for a variable pointing
- * to where the MEME files are installed.
- *
+ * to where the MEME etc files are installed. If the environment
+ * variable is not found, it returns the definitions from the configuration.
 ******************************************************************/
 const char* get_meme_etc_dir();
+
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME executable files are installed. If the environment
+ * variable is not found it returns the definition from the configuration.
+******************************************************************/
+const char* get_meme_bin_dir();
+
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME temporary files should be placed. If the environment
+ * variable is not found it returns the definition from the configuration
+ * and if that is not given then it searches the environment variables
+ * TMPDIR, TMP, TEMP and TEMPDIR. If none of those exist it defaults
+ * to "/tmp"
+******************************************************************/
+const char* get_meme_temp_dir();
 
 /******************************************************************
  *
@@ -398,6 +508,27 @@ const char* get_meme_etc_dir();
  *
 ******************************************************************/
 char *get_command_line(int argc, char* argv[]);
+
+/******************************************************************
+ * Get a description from a file or a string.
+ *
+ * If there is a file containing the description then read up to
+ * 500 characters from the file.
+ * If there is a string, then copy it.
+ * If neither a file or string is avaliable then return null.
+ * Convert windows new lines (CRLF) into into line feed. Convert old mac
+ * new lines (CR) into line feed, note that LFCR is not supported. 
+ * Merge 3 or more contiguous line feeds into two line feeds.
+ * Remove leading and trailing space.
+ *
+ * The caller is responsible for freeing the returned string.
+******************************************************************/
+char *get_job_description(const char* desc_file, const char* desc_message);
+
+/******************************************************************
+ * Randomly shuffle the elements of an array.
+******************************************************************/
+void shuffle(void *base, size_t n, size_t size);
 
 #endif
 

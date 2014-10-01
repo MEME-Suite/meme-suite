@@ -10,6 +10,7 @@
 #define ORDER_H
 
 #include "motif.h"
+#include "red-black-tree.h"
 
 /*
  * The motifs are indexed from 1 to n.  In motif_spacers, the value at
@@ -18,12 +19,6 @@
  * motif.
  * */
 typedef struct order ORDER_T;
-
-/***********************************************************************
- * Does this order object have any space left in it?
- ***********************************************************************/
-BOOLEAN_T is_full
-  (ORDER_T* order);
 
 /***********************************************************************
  * Create an order-and-spacing object from a user-specified string.
@@ -38,7 +33,16 @@ BOOLEAN_T is_full
  * Returns the ORDER_T object, or NULL if the null string was given.
  ***********************************************************************/
 ORDER_T* create_order
-  (char* order_string);
+  (const char* order_string);
+
+/***********************************************************************
+ * Create an order-and-spacing object from a user-specified string.
+ * <spacer>=<strand><motif ID>=<spacer>=<strand><motif ID>=<spacer>
+ * eg
+ * 5=+m1=12=-m1=15
+ ***********************************************************************/
+ORDER_T* create_order_from_ids
+  (const char* order_string, RBTREE_T *ids2nums);
 
 /***********************************************************************
  * Create an empty order-and-spacing object.
@@ -48,16 +52,10 @@ ORDER_T* create_empty_order
    double sequence_p);
 
 /***********************************************************************
- * Reduce the number of occurrences in an order object.
- ***********************************************************************/
-void reduce_num_occurs
-  (ORDER_T* order);
-
-/***********************************************************************
  * Add one spacer and the following motif to an order object.
  ***********************************************************************/
 void add_occurrence
-  (char*    motif_id,
+  (int    motif_i,
    int      spacer_length,
    ORDER_T* order);
 
@@ -66,8 +64,14 @@ void add_occurrence
  * given motif index.
  ***********************************************************************/
 BOOLEAN_T order_contains
-  (char*    motif_id,
+  (int    motif_i,
    ORDER_T* order);
+
+/***********************************************************************
+ * Get the number of motif occurences 
+ ***********************************************************************/
+int get_order_occurs
+  (ORDER_T* order);
 
 /***********************************************************************
  * Get the length of the spacer after a given motif.  Motifs are
@@ -75,7 +79,14 @@ BOOLEAN_T order_contains
  ***********************************************************************/
 int get_spacer_length
   (ORDER_T* order,
-   int      motif_index);
+   int      index);
+
+/***********************************************************************
+ * Get the motif number at a position.
+ ***********************************************************************/
+int get_order_motif
+  (ORDER_T* order,
+   int      index);
 
 /***********************************************************************
  * Get and set the pvalue of a given order object.
@@ -106,10 +117,12 @@ int get_num_distinct
  * motifs (input/output) - The motifs themselves, re-ordered according
  *        to order_string.
  ***********************************************************************/
+/*
 void reorder_motifs
   (ORDER_T* order_string,
    int*     num_motifs,
    MOTIF_T* motifs);
+*/
 
 /***********************************************************************
  * Print the order and spacing with hyphens between.

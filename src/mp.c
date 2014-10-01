@@ -27,7 +27,7 @@
 	Wrapper on MPI_Init
 */
 /***********************************************************************/
-extern void mpInit(
+void mpInit(
   int *argc,
   char **argv[]
 )
@@ -60,7 +60,7 @@ extern void mpInit(
 	Wrapper on MPI_Finalize
 */
 /***********************************************************************/
-extern void mpFinalize()
+void mpFinalize()
 {
   MPI_Finalize();
 }

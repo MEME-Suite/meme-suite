@@ -79,7 +79,7 @@ static void use_input_cons(
  *
  * Returns number of starting points in list.
  */
-extern S_POINT *get_starts(
+S_POINT *get_starts(
   DATASET *dataset,  ///< the dataset
   MODEL *model,      ///< the model
   char *e_cons,      ///< encoded consensus sequence
@@ -127,6 +127,8 @@ extern S_POINT *get_starts(
 
   // Free memory associated with the sp_matrix, as we no longer need it:
   free_sp_matrix(sp_matrix);
+  free(central_ns);
+  free(central_ws);
 
   return s_points;
 } // get_starts
@@ -156,7 +158,7 @@ static int *make_width_prog (
 ) {
   assert (max_width >= min_width); // Precondition
 
-  int curr_width;
+  int curr_width, inc_width;
   int *progression = NULL;
   *n_vals = 0;
 
@@ -252,6 +254,9 @@ static void global_search (
   int max_novel =
     (dataset->total_res*n_central_w) +
     3*dataset->main_hs*bfactor*n_central_w*n_nsites*seeds_per_branch;
+  // make the number odd, in the hope of landing on a prime number
+  // because prime numbers apparently cause less hash collisions
+  if (max_novel % 2 == 0) max_novel += 1;
   /* Placing an upper limit on the amount of memory used by the hashtable bins.
    * Note that a dynamically-resized hashtable could also be used to deal with
    * memory usage concerns. This did not appear necessary in our studies. */
@@ -331,8 +336,9 @@ static void use_input_cons(
       int curr_ns = central_ns[n_idx];
       // get the spoint with width=curr_w nsites=curr_ns
       S_POINT *curr_sp = get_s_point(sp_matrix, curr_w, curr_ns);
-      // set the spoint encoded consensus
-      curr_sp->e_cons0 = e_cons;
+      // copy the spoint encoded consensus
+      curr_sp->e_cons0 =  mymalloc(MAXSITE);
+      memcpy(curr_sp->e_cons0, e_cons, MAXSITE);
       // set the score to an abitrary value
       curr_sp->score = 1.0;
       // set up human readable consensus sequence cons0

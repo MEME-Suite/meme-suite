@@ -20,15 +20,16 @@
 #include "metameme.h"    // Global metameme functions. 
 #include "alphabet.h"    // The amino acid / nucleotide alphabet. 
 #include "fasta-io.h"    // Read FASTA format sequences. 
-#include "meme-io.h"     // Read background freq. file.
 #include "mhmm-state.h"  // HMM data structure. 
 #include "read-mhmm.h"   // HMM input/output. 
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
 #include "fitevd.h"	     // Extreme value distribution routines. 
+#include "mcast_match.h" // MCAST sequence/motif-cluster matches
 #include "rdb-matrix.h"  // For reading background files 
 #include "match.h"       // Find sequence-to-model match from traceback matrix.
 #include "dp.h"          // Dynamic programming routines.
 #include "pssm.h"	       // Motif-scoring routines.
+#include "qvalue.h"      // q-value routines
 #include "seq.h"         // Sequence manipulation routines
 #include "mhmms.h"
 
@@ -48,6 +49,7 @@
 #define LENGTH_WIDTH 10     // Number of digits to print sequence length.
 #define MAX_SEQ_ID_LENGTH 40    // Maximum allowed ID length.
 #define GC_WIN_SIZE 500	    // Size of GC window left and right of match.
+#define IGNORE_QUERY_LENGTH 1  // Don't use query length in computing p-values
 
 /* scaling and unscaling of scores for non-local EVDs */
 #define ALPHA 2.6	    // Kludge factor for non-local EVDs.
@@ -145,6 +147,7 @@ void print_parameters(
   char* const argv[],				// command line
   int argc,				// number of fields in command line
   char* name,				// program name
+  ALPH_T alph,                          // alphabet
   char* hmm_filename,			// hmm input file name
   char* seq_filename,			// sequence file name
   BOOLEAN_T viterbi,			// Viterbi search?
@@ -205,7 +208,7 @@ void print_parameters(
   if (use_pvalues)
     fprintf(out_stream, "  P-value threshold for motif hits: %g\n",
 	    p_threshold);
-  if (which_alphabet() == DNA_ALPH) {
+  if (alph == DNA_ALPH) {
     // FIXME: Add this if we ever implement scoring both strands.
     //fprintf(out_stream, "  Matches can be on: %s\n", 
     //	   both_strands ? "either strand" : "given strand only");
@@ -369,7 +372,7 @@ void generate_match_sequence
 	assert(the_state->id_char != '\0');
 
 	// Find the consensus letter at this position.
-	model_sequence[i_trace] = choose_consensus(TRUE, the_state);
+	model_sequence[i_trace] = choose_consensus(the_log_hmm->alph, TRUE, the_state);
 
 	// Label exact matches with letters.
 	if (model_sequence[i_trace] == get_seq_char(i_trace, sequence)) {
@@ -705,7 +708,8 @@ static void print_gff_entry
  * Also stores the score and length in score_set.
  *************************************************************************/
 void store_sequence
-  (BOOLEAN_T motif_scoring,  // Motif-scoring being used.
+  (ALPH_T    alph,           // Alphabet
+   BOOLEAN_T motif_scoring,  // Motif-scoring being used.
    BOOLEAN_T mhmmscan,       // Print mhmmscan output (else mhmms output)?
    int       output_width,   // Width in chars of the output.
    SEQ_T*    sequence,       // Info about the sequence. 
@@ -735,6 +739,7 @@ void store_sequence
   length = get_match_seq_length(this_match);
   span = get_end_match(this_match) - get_start_match(this_match) + 1;
   nhits = get_nhits(this_match);
+  char *seq_name = get_seq_name(sequence);
 
   //
   // Save the score and sequence length.  Keep track of maximum length
@@ -747,14 +752,13 @@ void store_sequence
       //fprintf(stderr, "Resized score_set to %d \n", score_set->n + ALLOCATE_BLOCK);
     }
     score_set->scores[score_set->n].s = viterbi_score;	/* unscaled score */
-			 get_alph_size(ALL_SIZE), 
     score_set->scores[score_set->n].t = length;
     score_set->scores[score_set->n].nhits = nhits;
     score_set->scores[score_set->n].span = span;
     if (length > score_set->max_t) score_set->max_t = length;
 // FIXME:  Bill: do I need to worry about the sequence offset if
 // the match doesn't contain the whole sequence?
-    if (which_alphabet() == DNA_ALPH) {		// save GC content
+    if (alph == DNA_ALPH) {		// save GC content
       // the GC count is (gc[match_end] - gc[match_start-1])
       int start = MAX(0, get_start_match(this_match)-GC_WIN_SIZE);
       int end = MIN(get_seq_length(sequence)-1, get_end_match(this_match)+GC_WIN_SIZE);
@@ -1237,11 +1241,14 @@ void calc_evalues (
     stored_scores[i] = stored_keys[i];
     // E-value is new key.
     t_or_gc = evd_set->exponential ? stored_gcs[i] : (t ? t : stored_lengths[i]); 
-    evalue = stored_keys[i] = Evd_set_evalue(n, 
-				    stored_keys[i], 
-      				    t_or_gc,
-      				    q, 
-				    *evd_set);
+    evalue = stored_keys[i] 
+      = Evd_set_evalue(
+			n, 
+			stored_keys[i], 
+			t_or_gc,
+			q, 
+			*evd_set
+          );
     if (evalue < evd_set->min_e) evd_set->min_e = evalue;
     if (evalue < 1) {
       evd_set->outliers++;
@@ -1249,6 +1256,97 @@ void calc_evalues (
     }
   }
 } // calc_evalues 
+
+/*************************************************************************
+* Calculate the e,p, and q-values of sequence scores and store them in the
+* matches.
+*************************************************************************/
+void calc_pq_values (
+  int num_matches,   
+  MCAST_MATCH_T **matches, // Sorted array storing retained matches
+  EVD_SET *evd_set, 	  // EVD parameters.
+  SCORE_SET *score_set, // Score collection
+  double dp_thresh, // Mininum allowed score
+  int n  // Number of sequences or matches.
+)    
+{
+  int i;
+  double gc;
+
+  if (evd_set->n <= 0) return;			// no EVD available 
+
+  // Get min(E-value) and sum of log(E).
+  evd_set->outliers = 0;			// Number with E < 1.
+  evd_set->min_e = BIG;				// Smallest E-value.
+  evd_set->sum_log_e = 0;			// Sum of log(E < 1).
+
+  // Calculate p-values for the sampled scores.
+  // This array does not come to us sorted.
+  ARRAY_T *sampled_pvalues = allocate_array(score_set->n);
+  for (i = 0; i < score_set->n; ++i) {
+    double score = score_set->scores[i].s;
+    gc = score_set->scores[i].gc;
+    double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, *evd_set);
+    set_array_item(i, pvalue, sampled_pvalues);
+  }
+  sort_array(FALSE, sampled_pvalues);
+
+  // Calculate p-values for the stored scores.
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      // We fit the score distribution using (score - dp_thresh)
+      // but the scores reported in the match are not adusted,
+      // so when evaluating p-values and E-values we have
+      // subtract the dp_thresh (minimum allowed score).
+      double score = get_mcast_match_score(matches[i]) - dp_thresh;
+      double gc = get_mcast_match_gc(matches[i]);
+      int gc_bin = evd_set_bin(gc, *evd_set);
+      set_mcast_match_gc_bin(matches[i], gc_bin);
+      double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, *evd_set);
+      set_mcast_match_pvalue(matches[i], pvalue);
+      set_mcast_match_evalue(matches[i], n * pvalue);
+    }
+  }
+
+  // The match pvalues may have changed, so we need to resort them
+  qsort(matches, num_matches, sizeof(MCAST_MATCH_T*), compare_mcast_match_pvalues);
+
+  // Create a simple array of pvalues in the same order as the matches.
+  ARRAY_T *pvalues = allocate_array(num_matches);
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      double pvalue = get_mcast_match_pvalue(matches[i]);
+      set_array_item(i, pvalue, pvalues);
+    }
+  }
+
+  // Calculate q-values.
+  compute_qvalues(
+    FALSE, // Don't stop with FDR
+    TRUE, // Try to esimate pi0
+    NULL, // Don't store pi-zero in a file.
+    NUM_BOOTSTRAPS,
+    NUM_BOOTSTRAP_SAMPLES,
+    NUM_LAMBDA,
+    MAX_LAMBDA,
+    score_set->num_scores_seen,
+    pvalues,
+    sampled_pvalues
+  );
+
+  // The pvalues array now contains the qvalues
+  // Transfer them to the matches.
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      double qvalue = get_array_item(i, pvalues);
+      set_mcast_match_qvalue(matches[i], qvalue);
+    }
+  }
+
+  free_array(sampled_pvalues);
+  free_array(pvalues);
+
+} // calc_pq_values
 
 #ifdef MAIN
 #include "simple-getopt.h"
@@ -1305,6 +1403,7 @@ int main (int argc, char *argv[])
   SCORE_SET *score_set = NULL;// Set of scores/lengths for computing EVD.
 
   // Local variables. 
+  ALPH_T    alph;
   double    start_time;    // Time at start of sequence processing. 
   double    end_time;      // Time at end of sequence processing. 
   int       num_seqs;      // Number of sequences processed. 
@@ -1389,7 +1488,7 @@ int main (int argc, char *argv[])
     strcat(usage, "     --both-strands\n");
     strcat(usage, "     --ethresh <E-value>\n");
     strcat(usage, "     --fancy\n");
-    strcat(usage, "     --width <int> (default=79)\n");
+    strcat(usage, "     --width <int> (default=132)\n");
     strcat(usage, "     --nosort\n");
     strcat(usage, "     --bg-file <file>\n");
     strcat(usage, "     --allow-weak-motifs\n");
@@ -1535,27 +1634,35 @@ int main (int argc, char *argv[])
   // Read the model. 
   read_mhmm(hmm_filename, &the_hmm);
 
+  alph = the_hmm->alph;
+
+  if (!(alph == DNA_ALPH || alph == PROTEIN_ALPH)) 
+    die("%s alphabet not allowed.\n", alph_name(alph));
+
   // Set the PAM distance.
   if (pam_distance == -1) {
-    pam_distance = (which_alphabet() == PROTEIN_ALPH) ? DEFAULT_PROTEIN_PAM
-      : DEFAULT_DNA_PAM;
+    pam_distance = (alph == DNA_ALPH ? DEFAULT_DNA_PAM : DEFAULT_PROTEIN_PAM);
   }
-  if (beta < 0) beta = (which_alphabet() == PROTEIN_ALPH) ? 10 : 1;
+  if (beta < 0) beta = (alph == PROTEIN_ALPH) ? 10 : 1;
 
   // Read the background distribution.
   free_array(the_hmm->background);
-  the_hmm->background = get_background(bg_filename);
+  the_hmm->background = get_background(alph, bg_filename);
 
   // Convert the model to log space.
-  convert_to_from_log_hmm(TRUE, // Convert to logs.
-			  zero_spacer_emit_lo,
-			  gap_open,
-			  gap_extend,
-			  the_hmm->background,
-			  sc_filename,
-			  pam_distance,
-			  beta,
-			  the_hmm, &the_log_hmm);
+  the_log_hmm = allocate_mhmm(the_hmm->alph, the_hmm->num_states);
+  convert_to_from_log_hmm(
+    TRUE, // Convert to logs.
+	  zero_spacer_emit_lo,
+	  gap_open,
+	  gap_extend,
+	  the_hmm->background,
+	  sc_filename,
+	  pam_distance,
+	  beta,
+	  the_hmm, 
+    the_log_hmm
+  );
 
   // Set up PSSM matrices if doing motif_scoring
   // and pre-compute motif p-values if using p-values.
@@ -1588,7 +1695,7 @@ int main (int argc, char *argv[])
   start_time = myclock();
 
   num_seqs = 0;
-  while (read_one_fasta(seq_file, MAX_SEQ, &sequence)) {
+  while (read_one_fasta(alph, seq_file, MAX_SEQ, &sequence)) {
 
     num_seqs++;
 
@@ -1602,7 +1709,7 @@ int main (int argc, char *argv[])
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence);
+    prepare_sequence(sequence, alph);
     assert(get_seq_char(get_seq_length(sequence), sequence) == '\0');
 
     /* Allocate the dynamic programming matrix. Rows correspond to
@@ -1663,7 +1770,8 @@ int main (int argc, char *argv[])
     // Store the score, ID, length and comment for later printing. 
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
-    store_sequence(motif_scoring,
+    store_sequence(alph,
+                   motif_scoring,
 		   FALSE, // Don't print in mhmmscan format.
 		   output_width, 
 		   sequence, 
@@ -1769,6 +1877,7 @@ int main (int argc, char *argv[])
      argv,
      argc,
      "mhmms",
+     alph,
      hmm_filename,
      seq_filename,
      viterbi,

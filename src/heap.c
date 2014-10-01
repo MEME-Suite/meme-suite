@@ -39,7 +39,7 @@ HEAP *create_heap(
    * string freed.
    */
   char *(*get_key)(void *p),     	// function to get an object string key
-  void *(*print)(FILE *f, void *p)       // function to print nodes
+  void (*print)(FILE *f, void *p)       // function to print nodes
 )
 {
   int n;
@@ -56,7 +56,9 @@ HEAP *create_heap(
   heap->destroy = destroy; 	// function to destroy ojects
   heap->get_key = get_key;
   heap->print = print;          // function to print nodes
-#define HASH_SIZE 100
+  // HASH_SIZE was 100 but I changed to 101 to make it prime
+  // as prime numbers have better resistance to hash collisions
+#define HASH_SIZE 101
   if (heap->get_key != NULL) {
     heap->ht = hash_create(HASH_SIZE);
   }
@@ -397,7 +399,7 @@ int get_best_node(
  * Print the contents of the heap to the specified file.
  *
  */
-extern void print_heap(
+void print_heap(
   FILE *outfile,     ///< The file to print to
   HEAP *heap         ///< The heap being printed
 )

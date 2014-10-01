@@ -1,2 +1,0 @@
-#define REVISION "4330M"
-#define ARCHIVE_DATE "Thu Jan 14 15:59:52 PST 2010"

@@ -4,28 +4,29 @@
 ##
 ##
 
-AC_PREREQ(2.53)
-AC_INIT([meme], [4.3.2])
-AM_CONFIG_HEADER([config.h])
+AC_PREREQ([2.69])
+AC_INIT([meme],[4.10.0])
+AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE()
+AC_CONFIG_MACRO_DIR([m4])
+AM_INIT_AUTOMAKE([1.13 subdir-objects])
+m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
-AM_PROG_CC_C_O
-AC_PROG_LIBTOOL
+AC_PROG_CC
+AC_PROG_CC_C_O
+LT_INIT
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
 AC_PATH_PROG(LD, ld)
 AC_PATH_PROG(SED, sed)
-AC_PATH_PROG(MPICC, mpicc mpcc)
-AC_PATH_PROG(MAIL, mail)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
 AC_PATH_PROG(PERL, perl)
 AC_PATH_PROG(PYTHON, python)
 AC_PATH_PROG(CONVERT, convert)
-AC_PATH_PROG(DOT, dot)
+AC_PATH_PROG(GHOSTSCRIPT, gs)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
 AC_PATH_PROG(XSLT_CONFIG, xslt-config)
 AC_PATH_PROG(ANT, ant)
@@ -35,6 +36,10 @@ AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
 # Checks for libraries.
 AC_CHECK_LIB([m], 
              [isnan, sqrt, log, exp, fabs, pow, floor, ceil], 
+             [], 
+             [AC_MSG_WARN([Math library not found])])
+AC_CHECK_LIB([z], 
+             [compress], 
              [], 
              [AC_MSG_WARN([Math library not found])])
 
@@ -53,23 +58,41 @@ AC_TYPE_SIZE_T
 AC_FUNC_FORK
 AC_FUNC_MALLOC
 AC_FUNC_REALLOC
-AC_TYPE_SIGNAL
+AC_DIAGNOSE([obsolete],[your code may safely assume C89 semantics that RETSIGTYPE is void.
+Remove this warning and the `AC_CACHE_CHECK' when you adjust the code.])dnl
+AC_CACHE_CHECK([return type of signal handlers],[ac_cv_type_signal],[AC_COMPILE_IFELSE(
+[AC_LANG_PROGRAM([#include <sys/types.h>
+#include <signal.h>
+],
+		 [return *(signal (0, 0)) (0) == 1;])],
+		   [ac_cv_type_signal=int],
+		   [ac_cv_type_signal=void])])
+AC_DEFINE_UNQUOTED([RETSIGTYPE],[$ac_cv_type_signal],[Define as the return type of signal handlers
+		    (`int' or `void').])
+
 AC_FUNC_STAT
 AC_CHECK_FUNCS([floor getcwd gethostbyname isascii memset pow rint socket sqrt strchr strcspn strdup strspn strstr])
 AC_CHECK_FUNCS([strlcpy], [have_strlcpy=yes], [have_strlcpy=no])
 AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
 
 # Check for compiler-specific settings
-if test "${CC}" = "gcc"; then
+LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
+if test "${GCC}" = "yes"; then
   ac_cc_opt="-O3"
+  ac_cc_debug_opt="-O0"
   ac_cc_warn="-Wall -Wno-unused"
   ac_cc_debug="-ggdb"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
+  # Check for OS X llvm (clang) compiler
+  if `gcc --version |grep llvm >/dev/null`; then
+    ac_cc_debug="-g"
+  fi
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
 else
   ac_cc_opt="-O"
+  ac_cc_debug_opt=""
   ac_cc_warn=""
   ac_cc_debug="-g"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
 fi
 
 # Set up default libxml2 settings
@@ -98,12 +121,14 @@ fi
 build_libxslt="yes"
 if test -n "$XSLT_CONFIG"; then
   build_libxslt="no"
-  LIBXSLT_LIBS="`$XSLT_CONFIG --libs`"
+  LIBXSLT_LIBS="`$XSLT_CONFIG --libs` -lexslt"
   LIBXSLT_CFLAGS="`$XSLT_CONFIG --cflags`"
 fi
 if test -z "$LIBXSLT_LIBS"; then
   AC_MSG_WARN([libxslt library not found])
+  LIBEXSLT_LIBS="\${top_builddir}/src/libexslt/libexslt.la"
   LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"
+  LIBEXSLT_CFLAGS="-I\${top_srcdir}/src/libexslt"
   LIBXSLT_CFLAGS="-I\${top_srcdir}/src/"
 fi
 
@@ -115,6 +140,10 @@ case $host in
    *cygwin*)
       AC_DEFINE(Cygwin, [], [Using cygwin])
       MACHID="cygwin"
+      # Increase the stack size on cygwin
+      # The default stack on cygwin is only 2MB
+      # which is not enough.
+      CFLAGS="$CFLAGS -Wl,--stack,9000000 "
       ;;
    *darwin*)
       AC_DEFINE(MACOSX, [], [Using MacOS X])
@@ -162,41 +191,50 @@ esac
 # Check for configuration switches
 ####################################
 
+# Enable optimization by default
+OPT_FLAGS="$ac_cc_opt"
+
 # debugging
+# if specified then change optimisation to a level approprate to debugging (may be overriden by --enable-opt)
 AC_ARG_ENABLE(
     debug,
     [  --enable-debug           Produce an executable with debugging symbols. Default is disabled.],
     [if test "$enableval" = "yes"; then
         DEBUG_FLAGS="$ac_cc_debug";
+        OPT_FLAGS="$ac_cc_debug_opt";
      fi],
     [DEBUG_FLAGS=""])
 
 # optimization
+# if specified we want to override the debugging optimisation flags
+# if set to "no" then we don't specifify and let the compiler do its default
 AC_ARG_ENABLE(
     opt,
-    [  --enable-opt             Produce an executable with optimization. Default compiler dependent.],
+    [  --enable-opt             Produce an executable with optimization. Default enabled. Must specify no to disable.],
     [if test "$enableval" = "yes"; then
        OPT_FLAGS="$ac_cc_opt";
+     elif test "$enableval" = "no"; then
+       OPT_FLAGS="";
      fi],
-    [OPT_FLAGS="$ac_cc_opt"])
+    [])
 
 # get mpi info, and check if parallel version can be compiled
-AC_ARG_WITH(
-    mpicc,
-    [  --with-mpicc=MPICC      Set MPICC to use. Default is found mpicc.],
-    [MPICC="$withval"],
-    [MPICC="$MPICC"])
-    
 AC_ARG_WITH(
     mpidir,
     [  --with-mpidir=MPIDIR    Set MPI installation path. Default is path of found mpicc.],
     [mpidir="$withval";
-     MPICC=$mpidir/bin/mpicc;
+     MPICC="";
+     MPIRUN="";
+     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc, [], [$mpidir/bin])
+     AC_PATH_PROGS(MPIRUN, mpirun openmpirun, [], [$mpidir/bin])
      MPILIBDIR=$mpidir/lib;
      MPIINC="-DMPI -I$mpidir/include";
      AC_CHECK_LIB([mpi], [MPI_Comm_rank])
      parallel="yes";],
-    [if test "$MPICC" = ""; then
+    [
+     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc)
+     AC_PATH_PROGS(MPIRUN, mpirun openmpirun)
+     if test "$MPICC" = ""; then
         MPILIBDIR="";
         MPIINC="";
         parallel="no";
@@ -217,61 +255,63 @@ if test "$serial" = "yes"; then
     parallel="no";
 fi
 
+# For potentially parallel programs, the correct version (serial or parallel)
+# is built in the /parallel directory.  That is why MPICC is set to CC below.
 if test "$parallel" = "yes"; then
+   MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
    lammpi=`strings $MPICC | grep liblam`;
+   openmpi=`strings $MPICC | grep openmpi`;
    if test -n "$lammpi" ; then
       MPI_CMD="\${prefix}/bin/lrun -n";
       MPITYPE="lam"
       LAMBIN="$mpidir/bin"
    else
-      MPI_CMD="$mpidir/bin/mpirun -np";
+      MPI_CMD="${MPIRUN} -np";
       MPITYPE="mpich"
    fi
+else
+  MPICC=${CC}
+  MPIINC=""
+  MPILIBDIR=""
+  MPIFLAGS=""
 fi
+
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
-# OpenMP support
-AC_MSG_CHECKING(whether to enable OpenMP multithreading support)
-AC_ARG_ENABLE(openmp, [  --enable-openmp          Enable on OpenMP multithreading support (default disabled)], enable_openmp=$enableval, enable_openmp=no)
-if test "x$enable_openmp" = "xyes"; then
-	AC_MSG_RESULT(yes)
-	OPENMP_CFLAGS="$CFLAGS -fopenmp"
-else
-	AC_MSG_RESULT(no)
-fi
-
-AC_ARG_ENABLE(webservice,
-		[  --enable-webservice=/path/to/build.xml		Deploy the MEME service on an existing Opal installation],
-		[	if test "x$enableval" = "xyes"; then
-				AC_MSG_ERROR(Path to build.xml not specified with --enable-webservice option!)
-			else
-				if test "" = "$CATALINA_HOME"; then
-					AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base jakarta-tomcat directory.  Something like /opt/jakarta-tomcat-5.0.30)
-				else
-					OPAL_XML=$enableval
-				fi
-			fi
-    ],OPAL_XML=no)
-AM_CONDITIONAL(WEBSERVICE, test ["$OPAL_XML" != no])
+AC_ARG_ENABLE(
+    webservice,
+    [  --enable-webservice=deploy_dir       Deploy the MEME service on an existing Opal 2.5+ installation],
+    [ if test "" = "$CATALINA_HOME"; then
+        AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base apache-tomcat directory.)
+      else
+        case $enableval in
+          yes       ) OPAL_DEPLOY="$CATALINA_HOME/deploy";;
+          [/]*      ) OPAL_DEPLOY=$enableval;;
+          *         ) OPAL_DEPLOY="$CATALINA_HOME/$enableval";;
+        esac
+      fi
+    ],OPAL_DEPLOY="")
+AM_CONDITIONAL(WEBSERVICE, test ["" != "$OPAL_DEPLOY"])
 
 # enable website installation
 AC_ARG_ENABLE(
     web,
-    [  --enable-web=opal_url          Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
-    [	if test "x$enableval" = "xyes"; then
-				OPAL_URL="http://ws.nbcr.net/opal2/services"
-				AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://ws.nbcr.net/opal2/services)
-			else
-				OPAL_URL=$enableval
-			fi
-		],OPAL_URL=no)
-AM_CONDITIONAL(WEBSITE, test ["$OPAL_URL" != no])
+    [  --enable-web=opal_url      Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
+    [ if test "x$enableval" = "xyes"; then
+        OPAL_URL="http://nbcr-222.ucsd.edu/opal2/services"
+        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://nbcr-222.ucsd.edu/opal2/services)
+      else
+        OPAL_URL="$enableval"
+      fi
+    ],OPAL_URL="no")
+AM_CONDITIONAL(WEBSITE, test ["x$OPAL_URL" != "xno"])
+AM_CONDITIONAL(WEBEITHER, test ["x$OPAL_DEPLOY" != "x" -o "x$OPAL_URL" != "xno"])
 
 # enable building of included libxml2
 AC_ARG_ENABLE(
     build_libxml2,
-    [  --enable-build-libxml2   Build included version of libxml2. Default is to use localy insstalled copy.],
+    [  --enable-build-libxml2     Build included version of libxml2. Default is to use pre-existing locally installed copy.],
     build_libxml2=$enableval; \
     LIBXML2_LIBS="\${top_builddir}/src/libxml2/libxml2.la"; \
     LIBXML2_CFLAGS="-I\${top_srcdir}/src/libxml2/include" , )
@@ -280,46 +320,76 @@ AM_CONDITIONAL(BUILD_LIBXML2, test ["$build_libxml2" = yes])
 # enable building of included libxslt
 AC_ARG_ENABLE(
     build_libxslt,
-    [  --enable-build-libxslt   Build included version of libxslt. Default is to use localy insstalled copy.],
+    [  --enable-build-libxslt     Build included version of libxslt. Default is to use pre-existing locally installed copy.],
     build_libxslt=$enableval; \
+    LIBEXSLT_LIBS="\${top_builddir}/src/libexslt/libexslt.la"; \
     LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"; \
+    LIBEXSLT_CFLAGS="-I\${top_srcdir}/src/libexslt"; \
     LIBXSLT_CFLAGS="-I\${top_srcdir}/src/" , )
 AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 
 # set website url
 AC_ARG_WITH(
     url,
-    [  --with-url=URL	  Set url for the website. Default http://`hostname`/meme.],
+    [  --with-url=URL             Set url for the website. Default is to have no website.],
     [URL=$withval],
-    [URL="http://$HOSTNAME/meme"])
+    [URL=""])
 
-# set BLOCKS server url
+# set previous url
 AC_ARG_WITH(
-    blocks_url,
-    [  --with-blocks-url=URL	  Set url for the BLOCKMAKER website. Default http://blocks.fhcrc.org/blocks-bin/process_blocks.pl],
-    [BLOCKS_URL=$withval],
-    [BLOCKS_URL="http://blocks.fhcrc.org/blocks-bin/process_blocks.pl"])
+    prev_url,
+    [  --with-prev-url=URL        Set url for the previous version link. Default is to have no link to a previous version.],
+    [PREV_URL=$withval],
+    [PREV_URL=""])
+
+# set previous version
+AC_ARG_WITH(
+    prev_ver,
+    [  --with-prev-ver=VERSION    Set version for the previous version link. Default is to have no link to a previous version.],
+    [PREV_VER=$withval],
+    [PREV_VER=""])
+
+# set notices url
+AC_ARG_WITH(
+    notices,
+    [  --with-notices=URL         Set url for important website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
+    [NOTICES_URL=$withval],
+    [NOTICES_URL="./notices.txt"])
+
+# set news url
+AC_ARG_WITH(
+    news,
+    [  --with-news=URL    Set url for unimportant website news (a relative URL is preferred). Default is to check for news.txt at the website URL.],
+    [NEWS_URL=$withval],
+    [NEWS_URL="./news.txt"])
+
+# set data lifetime
+AC_ARG_WITH(
+   expiry,
+   [  --with-expiry=DAYS  Set the number of days that the website should expect jobs to exist. Default is 4 days.],
+   [EXPIRY=$withvar],
+   [EXPIRY="4"])
     
 # set go server url
 AC_ARG_WITH(
     goserver_url,
-    [  --with-goserver-url=URL Set url for the Gene Ontology website. Default http://amigo.geneontology.org],
+    [  --with-goserver-url=URL Set url for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID],
     [GOSERVER_URL=$withval],
-    [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/"])
+    [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID"])
     
 # set contact for website
 AC_ARG_WITH(
     contact,
-    [  --with-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.],
+    [  --with-contact=EMAIL    Set email of website administrator. Default is to have no site contact.],
     [CONTACT=$withval],
-    [CONTACT="$MEME_USER@$HOSTNAME"])
+    [CONTACT=""])
 
-# set website location
+# set developer contact for website
 AC_ARG_WITH(
-    webdir,
-    [  --with-webdir=DIR       Set path to website part. Default $prefix/web.],
-    [WEBDIR=$withval],
-    [WEBDIR="\${prefix}/web"])
+    dev_contact,
+    [  --with-dev-contact=EMAIL    Set email of developers. Default meme@sdsc.edu.],
+    [DEV_CONTACT=$withval],
+    [DEV_CONTACT="meme@sdsc.edu"])
 
 # set database location
 AC_ARG_WITH(
@@ -335,6 +405,29 @@ AC_ARG_WITH(
     [MEME_LOGS=$withval],
     [MEME_LOGS="\${prefix}/LOGS"])
 
+# set tempfile location
+AC_ARG_WITH(
+    temp,
+    [  --with-temp=TEMPDIR     Set path to create temporary files.],
+    [MEME_TEMP=$withval],
+    [MEME_TEMP=""])
+
+# set path to Perl
+AC_ARG_WITH(
+    perl,
+    [  --with-perl=NAME     Set path to Perl. Default is to take from user's PATH.],
+    [PERL=$withval],
+    [AC_PATH_PROG(PERL, perl)])
+AC_DEFINE_UNQUOTED(PERL, "$PERL", [Path to Perl] )
+
+# set path to Python
+AC_ARG_WITH(
+    python,
+    [  --with-python=NAME     Set path to Python. Default is to take from user's PATH.],
+    [PYTHON=$withval],
+    [AC_PATH_PROG(PYTHON, python)])
+AC_DEFINE_UNQUOTED(PYTHON, "$PYTHON", [Path to Python] )
+
 # set path to convert utility
 AC_ARG_WITH(
     convert,
@@ -343,24 +436,24 @@ AC_ARG_WITH(
     [AC_PATH_PROG(CONVERT, convert)])
 AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
 
-# set path to dot utility
+
+# set path to ghostscript utility (to replace convert)
 AC_ARG_WITH(
-    dot,
-    [  --with-dot=NAME	  Set path to dot utility. Default is to take from user's PATH.],
-    [DOT=$withval],
-    [AC_PATH_PROG(DOT, dot)])
-AC_DEFINE_UNQUOTED(DOT_PATH, "$dot", [Path to dot utility] )
+    gs,
+    [  --with-gs=NAME     Set path to ghostscript utility. Default is to take from user's PATH.],
+    [GHOSTSCRIPT=$withval],
+    [AC_PATH_PROG(GHOSTSCRIPT, gs)])
+AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utility] )
 
 # set wall time limit 
 AC_ARG_WITH(
     maxtime,
-    [  --with-maxtime=TIME     Set wall time limit (sec) a web-submitted job may use. Default 7200.],
+    [  --with-maxtime=TIME     Set wall time limit (sec) a web-submitted job may use. Default 18000.],
     [MAXTIME=$withval],
-    [MAXTIME="7200"])
+    [MAXTIME="18000"])
 
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
-MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
 MEME_DIRECTORY="\${prefix}"
 
 AC_SUBST(MEME_DIRECTORY)
@@ -371,6 +464,7 @@ AC_SUBST(DEBUG_FLAGS)
 AC_SUBST(OPT_FLAGS)
 AC_SUBST(LIBS)
 AC_SUBST(MPICC)
+AC_SUBST(MPIRUN)
 AC_SUBST(MPIINC)
 AC_SUBST(MPI_CMD)
 AC_SUBST(MPILIBDIR)
@@ -380,35 +474,40 @@ AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
-AC_SUBST(BLOCKS_URL)
+AC_SUBST(PREV_VER)
+AC_SUBST(PREV_URL)
+AC_SUBST(NOTICES_URL)
+AC_SUBST(NEWS_URL)
+AC_SUBST(EXPIRY)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)
-AC_SUBST(MAIL)
+AC_SUBST(DEV_CONTACT)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
 AC_SUBST(WEBSERVICE)
-AC_SUBST(WEBDIR)
 AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
+AC_SUBST(MEME_TEMP)
 AC_SUBST(MAXTIME)
 AC_SUBST(LIBXML2_CFLAGS)
 AC_SUBST(LIBXML2_LIBS)
 AC_SUBST(LIBXSLT_CFLAGS)
+AC_SUBST(LIBEXSLT_CFLAGS)
 AC_SUBST(LIBXSLT_LIBS)
+AC_SUBST(LIBEXSLT_LIBS)
 AC_SUBST(OPAL_URL)
 AC_SUBST(ANT)
-AC_SUBST(OPAL_XML)
+AC_SUBST(OPAL_DEPLOY)
+AC_SUBST(CATALINA_HOME)
 
 AC_CONFIG_FILES([Makefile \
     doc/Makefile \
+    doc/css/Makefile \
     doc/examples/Makefile \
-    doc/examples/fimo_example_output_files/Makefile \
-    doc/examples/glam2_example_output_files/Makefile \
-    doc/examples/glam2scan_example_output_files/Makefile \
-    doc/examples/mast_example_output_files/Makefile \
-    doc/examples/meme_example_output_files/Makefile \
-    doc/examples/tomtom_example_output_files/Makefile \
+    doc/examples/compute_prior_dist_example_output_files/Makefile \
+    doc/examples/sample_opal_scripts/Makefile \
     doc/images/Makefile \
+    doc/js/Makefile \
     etc/Makefile \
     src/filters/Makefile \
     src/filters/purge/Makefile \
@@ -419,42 +518,54 @@ AC_CONFIG_FILES([Makefile \
     src/libxml2/include/Makefile \
     src/libxml2/include/libxml/Makefile \
     src/libxslt/Makefile \
+    src/libexslt/Makefile \
     src/parallel/Makefile \
+    src/wiggle/Makefile \
     tests/Makefile \
-    tests/common/Makefile \
-    tests/mast/Makefile \
-    tests/meme/Makefile \
+    tests/ame/Makefile \
+    tests/centrimo/Makefile \
     tests/clustalw2fasta/Makefile \
+    tests/common/Makefile \
+    tests/create-priors/Makefile \
     tests/draw-mhmm/Makefile \
+    tests/dreme/Makefile \
+    tests/fasta-center/Makefile \
+    tests/fimo/Makefile \
+    tests/gomo/Makefile \
+    tests/mast/Makefile \
+    tests/mcast/Makefile \
+    tests/meme/Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \
+    tests/mhmmscan/Makefile \
     tests/motiph/Makefile \
     tests/psp-gen/Makefile \
-    tests/gomo/Makefile \
-    tests/tomtom/Makefile \
-    tests/scaffold/Makefile \
     tests/qvalue/Makefile \
-    tests/web/Makefile \
-    website/Makefile \
-    website/cgi-bin/Makefile \
-    website/html/Makefile \
-    website/scripts/Makefile \
-    website/images/Makefile])
+    tests/scaffold/Makefile \
+    tests/spamo/Makefile \
+    tests/scripts/Makefile \
+    tests/tomtom/Makefile \
+    tests/web/Makefile])
 AC_OUTPUT
 
-# Raise warning if convert utility can't be found.
-if test -z "$CONVERT" -o ! -e "$CONVERT"
+# Raise warning if a EPS to PNG conversion utility can't be found.
+if test "(" -z "$GHOSTSCRIPT" -o ! -e "$GHOSTSCRIPT" ")" -a "(" -z "$CONVERT" -o ! -e "$CONVERT" ")"
 then
   AC_MSG_WARN( \
-    [The 'convert' utility can't be found.] \
+    [Neither Ghostscript or convert utilities were found. Png images won''t be generated from encapsulated postscript.] \
   )
 fi
 
-# Raise warning if dot utility can't be found.
-if test "$DOT" = ""
+# Check for required Perl Modules
+MISSING_PERL_MODULES="`$PERL $srcdir/scripts/dependencies.pl`"
+if test "`echo "$MISSING_PERL_MODULES" | wc -l`" -ne 4
 then
   AC_MSG_WARN( \
-    [The 'dot' utility can't be found.] \
+    [$MISSING_PERL_MODULES] \
+  )
+else
+  AC_MSG_NOTICE( \
+    [All required and optional Perl modules were found.] \
   )
 fi
 
@@ -472,34 +583,33 @@ echo \
   Linker:                     ${LD}
   Special Libs:               ${LIBS}
   MPICC                       ${MPICC}
+  MPIRUN                      ${MPIRUN}
+  MPI_CMD                     ${MPI_CMD}
   MPIINC                      ${MPIINC}
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
-  MPIRUN                      ${MPI_CMD}
-  OpenMP Support:             ${enable_openmp}
   MEME URL:                   ${URL}
-  MEME WEB DIRECTORY:         ${WEBDIR}
-  MEME CONTACT:               ${CONTACT}
-  MEME_LOGS:                  ${MEME_LOGS}
-  BLOCKMAKER URL:             ${BLOCKS_URL}
+  PREVIOUS VERSION URL:       ${PREV_URL}
+  SERVER CONTACT:             ${CONTACT}
+  DEVELOPER CONTACT:          ${DEV_CONTACT}
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}
+  PYTHON:                     ${PYTHON}
   CONVERT:                    ${CONVERT}
-  DOT:                        ${DOT}
+  GHOSTSCRIPT:                ${GHOSTSCRIPT}
   BUILD LIBXML2:              ${build_libxml2}
   LIBXML2 compiler flags:     ${LIBXML2_CFLAGS}
   LIBXML2 libs:               ${LIBXML2_LIBS}
   BUILD LIBXSLT:              ${build_libxslt}
   LIBXSLT compiler flags:     ${LIBXSLT_CFLAGS}
   LIBXSLT libs:               ${LIBXSLT_LIBS}
-  MEME_DB:                    ${MEME_DB}
-  MEME_LOGS:                  ${MEME_LOGS}
+  MEME DB:                    ${MEME_DB}
+  MEME LOGS:                  ${MEME_LOGS}
+  MEME TEMP FILES:            ${MEME_TEMP}
   OPAL URL:                   ${OPAL_URL}
-  OPAL XML:                   ${OPAL_XML}
+  OPAL DEPLOY DIRECTORY:      ${OPAL_DEPLOY}
 
   Run the following commands to compile, test and install meme:
         make   
         make test
-        make install
-"
-
+        make install"

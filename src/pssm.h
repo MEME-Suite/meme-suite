@@ -5,11 +5,13 @@
 typedef struct pssm PSSM_T;
 
 #include "mhmm-state.h"
+#include "prior-dist.h"
 
 //
 // Range of integral score values for a PSSM column.
 //
-#define PSSM_RANGE 100
+// Increased from 100 for more accuracy in descaled log-odds scores. (TLB 31 May 2013)
+#define PSSM_RANGE 1000
 
 //
 // Macros to convert between scaled score and raw score.
@@ -18,6 +20,7 @@ typedef struct pssm PSSM_T;
 #define raw_to_scaled(x,w,scale,offset) (nint(((x) - ((w)*offset)) * (scale)))
 
 #define get_pssm_w(pssm) ((pssm)->w)
+#define get_pssm_alph(pssm) ((pssm)->alph)
 #define get_pssm_alphsize(pssm) ((pssm)->alphsize)
 #define get_pssm_scale(pssm) ((pssm)->scale)
 #define get_pssm_offset(pssm) ((pssm)->offset)
@@ -36,8 +39,9 @@ typedef struct pssm PSSM_T;
 //
 struct pssm {
   MATRIX_T *matrix;	// The PSSM score matrix.
+  ALPH_T alph;          // The alphabet of the pssm
+  int alphsize;         // The size of the alphabet after hashing
   int w;		// Width of PSSM.
-  int alphsize;		// Size of PSSM alphabet.
   BOOLEAN_T matrix_is_log;	// True if matrix is log likelihood ratio.
   BOOLEAN_T matrix_is_scaled;	// True if matrix is scaled.
   double scale;		// Scale factor for scores.
@@ -48,6 +52,7 @@ struct pssm {
   ARRAY_T **gc_pv;	// P-value tables for different GC contents: [gc_bin, score].
   int min_score;	// Smallest index with non-zero pdf.
   int max_score;	// Largest index with non-zero pdf.
+  MOTIF_T * motif;      // may be NULL but can be useful e.g. for id
 };
 
 //
@@ -64,37 +69,55 @@ typedef struct pssm_pair {
   int num_gc_bins;		// this is the number of n_pv_lookup tables
   MATRIX_T** gc_n_pv_lookup;	// pv[gcbin, log_2(n), score] lookup table
   ARRAY_T* scaled_to_ama;	// for speed
+  MOTIF_T* motif;               // use with care in case motif deallocated
 } PSSM_PAIR_T;
 
 void set_up_pssms_and_pvalues (
-  BOOLEAN_T motif_scoring,		// Motif scoring?
-  double p_threshold,			// Scale/offset PSSM and create table if > 0
-  BOOLEAN_T use_both_strands,           // Compute PSSM for negative strand, too?
-  BOOLEAN_T allow_weak_motifs,		// Allow motifs with min p-value < p_threshold?
-  MHMM_T*  the_hmm                      // The HMM.
+  BOOLEAN_T motif_scoring, // Motif scoring?
+  double p_threshold, // Scale/offset PSSM and create table if > 0
+  BOOLEAN_T use_both_strands, // Compute PSSM for negative strand, too?
+  BOOLEAN_T allow_weak_motifs, // Allow motifs with min p-value < p_threshold?
+  MHMM_T *the_hmm, // The Hidden Markov Model
+  PRIOR_DIST_T *prior_dist, // Distribution of priors
+  double alpha // PSP alpha parameter
 );
 
-void compute_motif_score_matrix
-  (BOOLEAN_T  use_pvalues,	// Returns scores as p-values, not log-odds.
-   double     p_threshold,	// Divide p-values by this.
-   int*       int_sequence,
-   int        seq_length,
-   MHMM_T*    the_hmm,
-   MATRIX_T** motif_score_matrix);
+void compute_motif_score_matrix(
+  BOOLEAN_T use_pvalues, // Returns scores as p-values, not log-odds.
+  double p_threshold,	// Divide p-values by this.
+  int* int_sequence,	// Sequence as integer indices into alphabet.
+  size_t seq_length,	// Length of sequence.
+  double *priors, // Priors for sequence
+  size_t num_priors, // Number of priors
+  double alpha, // Alpha parameter for calculating prior log odds
+  MHMM_T*    the_hmm,		// The hmm.
+  MATRIX_T** motif_score_matrix
+);
 
 void scale_pssm(
-  PSSM_T *pssm,			// The PSSM. (IN/OUT)
-  int range			// The desired range. (IN)   
+  PSSM_T *pssm,		          // The PSSM. (IN/OUT)
+  PRIOR_DIST_T *prior_dist, // Distribution of priors (IN)
+  double alpha,             // Fraction of all TFBS that are the TFBS of interest
+  int range 			          // The desired range. (IN) 
+);
+
+ARRAY_T *scale_prior_dist(
+  ARRAY_T *priors, // Distribution of priors (IN/OUT)
+  int range,			 // The desired range. (IN) 
+  double scale,    // The desired scale. (IN)
+  double offset    // The desired offset. (IN)
 );
 
 void get_pv_lookup_pos_dep(
-  PSSM_T* pssm,			// The PSSM.
-  MATRIX_T* background_matrix 	// The background model PSSM matrix.
+  PSSM_T* pssm,			           // The PSSM.
+  MATRIX_T* background_matrix, // The background model PSSM matrix.
+  ARRAY_T* scaled_prior_dist    // Scaled distribution of priors.
 );
 
 void get_pv_lookup(
-  PSSM_T* pssm,			// The PSSM.
-  ARRAY_T* background		// The background model.
+  PSSM_T* pssm,			         // The PSSM.
+  ARRAY_T* background,       // The background model.
+  ARRAY_T* scaled_prior_dist // Scaled distribution of priors.
 );
 
 double get_unscaled_pssm_score(
@@ -108,19 +131,25 @@ double get_scaled_pssm_score(
 );
 
 PSSM_T* build_motif_pssm(
-  MOTIF_T* motif,       // motif frequencies p_ia (IN)
-  ARRAY_T* bg_freqs,    // background frequencies b_a for motif (IN)
-  ARRAY_T* pv_bg_freqs, // background frequencies b_a for p-values (IN)
-  int range,            // range of scaled scores is [0..w*range]
-  int num_gc_bins,      // create pv tables for this number of GC bins
-                        // instead of using the pv_bg_freqs
-  BOOLEAN_T no_log      // make likelihood ratio pssm
+  MOTIF_T* motif,	           // motif frequencies p_ia (IN)
+  ARRAY_T* bg_freqs,	       // background frequencies b_a for pssm (IN)
+  ARRAY_T* pv_bg_freqs,	     // background frequencies b_a for p-values (IN)
+  PRIOR_DIST_T* prior_dist,  // Distribution of priors. May be NULL (IN)
+  double alpha,              // Scale factor for non-specific priors. 
+                             // Unused if prior_dist is NULL.
+  int range,		             // range of scaled scores is [0..w*range]
+  int num_gc_bins,	         // create pv tables for this number of GC bins
+			                       // instead of using the pv_bg_freqs
+  BOOLEAN_T no_log  	       // make likelihood ratio pssm
 );
 
 PSSM_T* build_matrix_pssm(
-  MATRIX_T* matrix,     // pssm matrix (IN)
-  ARRAY_T* bg_freqs,    // background frequencies b_a (IN)
-  int range             // range of scaled scores is [0..w*range] (IN)
+  ALPH_T alph, // alphabet (IN)
+  MATRIX_T* matrix, // pssm matrix (IN)
+  ARRAY_T* bg_freqs, // background frequencies b_a (IN)
+  PRIOR_DIST_T *prior_dist, // Prior distribution
+  double alpha, // PSP alpha parameter
+  int range // range of scaled scores is [0..w*range] (IN)
 );
 
 double get_ama_pv(
@@ -140,12 +169,22 @@ void free_pssm_pair(
 );
 
 PSSM_T* allocate_pssm(
+  ALPH_T alph,
   int w, 
-  int alphsize,
+  int alphsize, // may be different from alph_size(alph, ALPH_SIZE) if PSSM is hashed
   int num_gc_bins
 );
 
 void free_pssm(
   PSSM_T* pssm
 );
+
+/**************************************************************************
+ * sum up the largest values for each position in the pssm to generate 
+ * the best possible score for a match. Output is unscaled. 
+ **************************************************************************/
+double pssm_best_match_score(
+  PSSM_T* pssm
+);
+
 #endif

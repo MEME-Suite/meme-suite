@@ -6,11 +6,12 @@
  * VERSION: $Revision: 1.1.1.1 $
  * DESCRIPTION: Some simple array-handling routines.
  ********************************************************************/
+#include <assert.h>
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <string.h>
-#include <assert.h>
 #include "array.h"
 
 
@@ -45,6 +46,47 @@ ARRAY_T* resize_array
   return(new_array);
 }
 
+/***********************************************************************
+ * extract_subarray
+ * Extract a sub-array.
+ * Uses half-open, 0 based coordinates [0,num_items)
+ ***********************************************************************/
+ARRAY_T* extract_subarray(ARRAY_T* array, const int start, const int end) {
+  if (start >= array->num_items) {
+    die(
+      "Error in extract_array. The staring position (%d)\n"
+      "must be less than the current length of the array (%d).\n",
+      start,
+      array->num_items
+    );
+  }
+  if (end > array->num_items) {
+    die(
+      "Error in extract_array. The end position (%d)\n"
+      "must be less than or equal to the current length of the array (%d).\n",
+      end,
+      array->num_items
+    );
+  }
+  if (end <= start) {
+    die(
+      "Error in extract_array. The end position (%d)\n"
+      "must be greater than the start position (%d).\n",
+      end,
+      array->num_items
+    );
+  }
+
+  ARRAY_T* new_array = allocate_array(end - start);
+  int i;
+  int j;
+  for (i = start; i < end; ++i) {
+    set_array_item(j, get_array_item(i, array), new_array);
+    ++j;
+  }
+
+  return(new_array);
+}
 
 
 /**************************************************************************
@@ -52,7 +94,7 @@ ARRAY_T* resize_array
  * dump when attempting to access a null pointer.
  **************************************************************************/
 static void check_null_array
-  (ARRAY_T* array)
+  (const ARRAY_T* array)
 {
 #ifdef BOUNDS_CHECK
   if (array == NULL) {
@@ -91,8 +133,8 @@ static void array_bounds_check
  ***********************************************************************/
 static BOOLEAN_T check_array_dimensions
   (BOOLEAN_T die_on_mismatch,
-   ARRAY_T*  array1,
-   ARRAY_T*  array2)
+   const ARRAY_T*  array1,
+   const ARRAY_T*  array2)
 {
   /* Check to see that the two arrays are of the same length. */
   if (get_array_length(array1) != get_array_length(array2)) {
@@ -110,7 +152,7 @@ static BOOLEAN_T check_array_dimensions
  * Basic access routines.
  ***********************************************************************/
 int get_array_length
-  (ARRAY_T* array)
+  (const ARRAY_T* array)
 {
   check_null_array(array);
   return(array->num_items);
@@ -265,7 +307,7 @@ void fill_array
  * Copy an array into another array of the same length.
  ***********************************************************************/
 void copy_array
-  (ARRAY_T* source,
+  (const ARRAY_T* source,
    ARRAY_T* dest)
 {
   int num_items;
@@ -425,6 +467,32 @@ ATYPE array_total
     total += get_array_item(i_item, array);
   }
   return(total);
+}
+
+/*************************************************************************
+ * Test whether a given array is already sorted.
+ *************************************************************************/
+BOOLEAN_T is_sorted
+  (BOOLEAN_T good_score_is_low,
+   ARRAY_T*  my_array)
+{
+  ATYPE prev_value = get_array_item(0, my_array);
+  int index = 0;
+  int length = get_array_length(my_array);
+  for (index = 1; index < length; index++) {
+    ATYPE this_value = get_array_item(index, my_array);
+    if (good_score_is_low) {
+      if (this_value < prev_value) {
+	return(FALSE);
+      }
+    } else {
+      if (this_value > prev_value) {
+	return(FALSE);
+      }
+    }      
+    prev_value = this_value;
+  }
+  return(TRUE);
 }
 
 /***********************************************************************
@@ -611,6 +679,46 @@ void read_array
 }
 
 /***********************************************************************
+ * Read an array of unknown length from a file.
+ * Caller is resposbile for freeing array.
+ ***********************************************************************/
+ARRAY_T *read_array_from_file(const char* filename) {
+
+  int array_size = 100;
+  int i_item = 0;
+  int num_read = 0;
+  ATYPE value;
+  
+  FILE *array_file = fopen(filename, "r");
+  if (array_file == NULL) {
+    die(
+      "Unable to open file: %s.\nError message: %s.\n", 
+      filename, 
+      strerror(errno)
+    );
+  }
+
+  ARRAY_T *array = allocate_array(array_size);
+  while ((num_read = fscanf(array_file, ASCAN, &value)) == 1) {
+    set_array_item(i_item, value, array);
+    ++i_item;
+    if (i_item >= array_size) {
+      resize_array(array, 2 * array_size);
+      array_size = 2 *array_size;
+    }
+  }
+
+  if (num_read == 0) {
+    die("Error reading array at position %d.\n", i_item);
+  }
+  fclose(array_file);
+
+  resize_array(array, i_item);
+
+  return array;
+}
+
+/***********************************************************************
  * Write an array to a file.
  ***********************************************************************/
 void print_array
@@ -630,6 +738,7 @@ void print_array
   for (i_item = 0; i_item < num_items; i_item++) {
     item = get_array_item(i_item, array);
     fprintf(outfile, APRINT, width, precision, item);
+    fputc('\n', outfile);
   }
   if (eol) {
     fprintf(outfile, "\n");

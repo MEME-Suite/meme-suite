@@ -38,7 +38,7 @@ void to_str_seed_tests();
 /**
  * A program which does black box module testing on the SEED object.
  */
-extern int main(
+int main(
   int argc,     ///< Not used.
   char *argv[]  ///< Not used.
 )

@@ -59,7 +59,7 @@ static void create_diff_cols (
  * \return A SEED_DIFFS object representing the differences between the two
  * seeds under the implicit alignment determined by this function.
  */
-extern SEED_DIFFS *get_seed_diffs (
+SEED_DIFFS *get_seed_diffs (
   char *old_seed,    ///< String representation of the old seed
   char *new_seed,    ///< String representation of the new seed
   int lmap[MAXALPH][MAXALPH] ///< Log freq x letter map (used for generating
@@ -140,9 +140,9 @@ extern SEED_DIFFS *get_seed_diffs (
      achieved above by "get_n_diffs", but we do it separately instead here,
      because I want to avoid performing unnecessary dynamic memory allocation,
      which is computationally intensive. */
-  int **diff_cols;
-  int *diff_idxs;
-  int n_diffs;
+  int **diff_cols = NULL;
+  int *diff_idxs = NULL;
+  int n_diffs = 0;
   create_diff_cols(new_seed, old_seed, new_seed_best_off, lmap,
                    diff_cols, diff_idxs, &diff_cols, &diff_idxs, &n_diffs);
 
@@ -167,7 +167,7 @@ extern SEED_DIFFS *get_seed_diffs (
  *
  * "Destructor" method: Free the memory associated with this seed diffs object.
  */
-extern void free_seed_diffs (
+void free_seed_diffs (
   SEED_DIFFS *s_diffs ///< "This" seed_diffs object
 ) {
   // Destroy the diff_columns:
@@ -201,7 +201,7 @@ extern void free_seed_diffs (
  *
  * \return The offset
  */
-extern int get_seed_shift(
+int get_seed_shift(
   SEED_DIFFS *diffs  ///< The seed_diffs object
 ) {
   return diffs->old_new_shift;
@@ -219,7 +219,7 @@ extern int get_seed_shift(
  *
  * \return The array of lmotif difference columns
  */
-extern int **get_diff_cols(
+int **get_diff_cols(
   SEED_DIFFS *diffs  ///< The seed_diffs object
 ) {
   return diffs->diff_cols;
@@ -236,7 +236,7 @@ extern int **get_diff_cols(
  *
  * \return An array of indices.
  */
-extern int *get_diff_idxs (
+int *get_diff_idxs (
   SEED_DIFFS *diffs  ///< The seed_diffs object
 ) {
   return diffs->diff_idxs;
@@ -250,7 +250,7 @@ extern int *get_diff_idxs (
  *
  * \return Number of differing characters in the implicit alignment.
  */
-extern int get_n_diffs (
+int get_n_diffs (
   SEED_DIFFS *diffs  ///< The seed_diffs object
 ) {
   return diffs->n_diffs;
@@ -263,7 +263,7 @@ extern int get_n_diffs (
  * Get the lengths of each of the seeds
  *
  */
-extern void get_seed_lengths (
+void get_seed_lengths (
   SEED_DIFFS *diffs, ///< The seed_diffs object
   int *length_old,   ///< The length of the old seed - OUT
   int *length_new    ///< The length of the new seed - OUT
@@ -463,7 +463,7 @@ static void create_diff_cols (
  *
  * Print a representation of this seed_diffs object to the specified file.
  */
-extern void print_seed_diffs (
+void print_seed_diffs (
   SEED_DIFFS *diffs, ///< Seed diffs object
   FILE *out
 ) {

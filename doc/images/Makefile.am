@@ -1,46 +1,45 @@
+##
+## Automake uses this file to generate a Makefile
+##
+
 AUTOMAKE_OPTIONS = no-dependencies
 
 %.png: %.fig
 	fig2dev -L png -S 4 $< > $@
 
-MEME_IMAGES = \
+PROGRAM_ICONS = \
+  ame_icon.png \
+  centrimo_icon.png \
+  dreme_icon.png \
+  fimo_icon.png \
+  glam2_icon.png \
+  glam2scan_icon.png \
+  gomo_icon.png \
+  gtscan_icon.png \
+  mast_icon.png \
+  mcast_icon.png \
+  meme_icon.png \
+  memechip_icon.png \
+  spamo_icon.png \
+  tomtom_icon.png
+
+OTHER_IMAGES = \
   cbrc_logo.png \
-  fimo_logo.png \
-  glam2_logo.png \
-  glam2scan_logo.png \
-  mcast-logo.png \
+  memesuite_icon.ico \
+  memesuite_icon.png \
   nbcr_logo_trans.gif \
   ncrr_logo.gif \
-  schematic.fig \
-  schematic.png \
   sdsc_logo.png \
-	tomtom_logo.png \
   uq_logo.png \
   ucsd_logo.png \
   UWlogo150p.gif \
   webserver_schema.png
 
+MEME_IMAGES = $(PROGRAM_ICONS) $(OTHER_IMAGES)
 
-if WEBSITE
-memeimgdir = $(WEBDIR)/doc/images
-else
+if ! WEBSITE
 memeimgdir = $(prefix)/doc/images
-endif
-
 memeimg_DATA = $(MEME_IMAGES)
-
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	touch .svnignore
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -s .svnignore ] ; \
-  then \
-    svn propset svn:ignore -F .svnignore .  ; \
-    cp .svnignore .svnignore.old; \
-  fi
+endif
 
 EXTRA_DIST = $(MEME_IMAGES)

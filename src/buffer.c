@@ -445,7 +445,7 @@ int buf_getstr(BUF_T *buf, char *dest, int n) {
  *
  */
 char* buf_get_token(BUF_T *buf, int (*is_delim)(void*, int), void* config, BOOLEAN_T negate_is_delim, 
-    BOOLEAN_T done, char *target, int size, int* strlen) {
+    BOOLEAN_T done, char *target, int size, int* slen) {
   int index;
   int needed_size;
   index = buf_find_next(buf, is_delim, config, negate_is_delim);
@@ -456,7 +456,7 @@ char* buf_get_token(BUF_T *buf, int (*is_delim)(void*, int), void* config, BOOLE
   
   if (index > buf->position) {
     needed_size = index - buf->position;
-    if (strlen) *strlen = needed_size;
+    if (slen) *slen = needed_size;
     if (target == NULL) {
       if (size == 0 || size > needed_size) {
         target = (char*)mm_malloc(needed_size+1);
@@ -473,7 +473,7 @@ char* buf_get_token(BUF_T *buf, int (*is_delim)(void*, int), void* config, BOOLE
     target[needed_size] = '\0';
     buf->position = index;
   } else { //token not found
-    if (strlen) *strlen = -1;
+    if (slen) *slen = -1;
     target = NULL;
   }
   return target;
@@ -586,7 +586,7 @@ int buf_printf(BUF_T *buf, const char *fmt, ...) {
  * The expected string must be smaller than the buffer or this will 
  * cause a fatal error.
  */
-int buf_unexpected(BUF_T *buf, char *expected, BOOLEAN_T ignorecase) {
+int buf_unexpected(BUF_T *buf, const char *expected, BOOLEAN_T ignorecase) {
   int i;
   i = buf->position;
   while (*expected != '\0') {

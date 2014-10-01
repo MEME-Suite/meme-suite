@@ -1,213 +1,151 @@
-## $Id$
 ##
 ## Process this file with automake to produce Makefile.in
 ##
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-MEME_BINARY_DIR = $(prefix)/bin
-FIMO_BINARY = $(sysconfdir)/fimo.sh
-GLAM2_BINARY = $(sysconfdir)/glam2.sh
-GLAM2SCAN_BINARY = $(sysconfdir)/glam2scan.sh
-GOMO_BINARY = $(sysconfdir)/gomo.sh
-MAST_BINARY = $(sysconfdir)/mast.sh
-MCAST_BINARY = $(sysconfdir)/mcast.sh
-MEME_BINARY = $(sysconfdir)/meme-mast.sh
-
-SEDSPEC = \
-	-e 's%@MEMEDIR@%$(prefix)%' \
-	-e 's%@MEMEDB@%$(MEME_DB)%' \
-	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
-	-e 's%@SITE_URL@%$(URL)%' \
-	-e 's%@METAMEME_URL@%$(URL)%' \
-	-e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
-	
-SEDBIN = \
-	-e 's%@MEMEDIR@%$(prefix)%' \
-	-e 's%@MEMEDB@%$(MEME_DB)%' \
-	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
-	-e 's%@BINARYDIR@%$(bindir)%' \
-	-e 's%@APPCONFIGDIR@%$(sysconfdir)%'
-
-SED_FIMO_OPAL = -e 's%@BINARYLOCATION@%$(FIMO_BINARY)%'
-SED_GLAM2_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2_BINARY)%'
-SED_GLAM2SCAN_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2SCAN_BINARY)%'
-SED_GOMO_OPAL = -e 's%@BINARYLOCATION@%$(GOMO_BINARY)%'
-SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
-SED_MCAST_OPAL = -e 's%@BINARYLOCATION@%$(MCAST_BINARY)%'
-SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
-
-
-SHELLFILES_IN = \
-  fimo.sh.in \
-  glam2.sh.in \
-  glam2scan.sh.in \
-  gomo.sh.in \
-  mast.sh.in \
-  mcast.sh.in \
-  meme-mast.sh.in \
-	timer.sh
-
-ETCFILES = \
-    beadstring.xsl \
-    bkg.jpg \
-    cisml.css \
-    fasta_db.csv \
-    fimo.xsl \
-    gomo_db.csv \
-    hmm-text.xsl \
-    mast.doc \
-    meme.doc \
-    motif_db.csv \
-    prior1.plib \
-    prior30.plib \
-    template.eps \
-    template.svg
-
-meme.doc: ../doc/meme.html
-	elinks -dump ../doc/meme.html > meme.doc
-
-mast.doc: ../doc/mast.html
-	elinks -dump ../doc/mast.html > mast.doc
-
-etcdir=$(sysconfdir)
-install-data-hook:
-if WEBSERVICE
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GOMO_${VERSION} -DappConfig=${sysconfdir}/gomo_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MEME_${VERSION} -DappConfig=${sysconfdir}/meme_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MCAST_${VERSION} -DappConfig=${sysconfdir}/mcast_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
-endif
-
-uninstall-hook:
-if WEBSERVICE
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GOMO_${VERSION} -DappConfig=${sysconfdir}/gomo_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MEME_${VERSION} -DappConfig=${sysconfdir}/meme_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MCAST_${VERSION} -DappConfig=${sysconfdir}/mcast_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
-endif
-
-etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh meme-mast.sh timer.sh
-
-etc_DATA = \
-  $(ETCFILES) \
-  cisml-to-gff.xsl \
-  cisml-to-html.xsl \
-  cisml-to-text.xsl \
-  fimo-to-gff.xsl \
-  fimo-to-html.xsl \
-  fimo-to-text.xsl \
-  fimo_config.xml \
-  glam2_config.xml \
-  glam2scan_config.xml \
-  gomo_config.xml \
-  gomo.xsl \
-	help.gif \
-  mast_config.xml \
-  mcast_config.xml \
-  meme_config.xml \
-  meme.xsl
-
-fimo.sh: fimo.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
-fimo_config.xml: fimo_config.xml.in
-	$(SED) $(SED_FIMO_OPAL) $? > $@
-
-glam2.sh: glam2.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
-glam2_config.xml: glam2_config.xml.in
-	$(SED) $(SED_GLAM2_OPAL) $? > $@
-
-glam2scan_config.xml: glam2scan_config.xml.in
-	$(SED) $(SED_GLAM2SCAN_OPAL) $? > $@
-
-glam2scan.sh: glam2scan.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
-gomo.sh: gomo.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
-gomo_config.xml: gomo_config.xml.in
-	$(SED) $(SED_GOMO_OPAL) $? > $@
-	
-gomo.xsl: gomo.xsl.in
-	$(SED) $(SEDSPEC) $? > $@
-	
-mast.sh: mast.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
-mast_config.xml: mast_config.xml.in
-	$(SED) $(SED_MAST_OPAL) $? > $@
-
-mcast.sh: mcast.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
-mcast_config.xml: mcast_config.xml.in
-	$(SED) $(SED_MCAST_OPAL) $? > $@
-
-meme.xsl: meme.xsl.in
-	$(SED) $(SEDSPEC) $? > $@
-
-meme_config.xml: meme_config.xml.in
-	$(SED) $(SED_MEME_OPAL) $? > $@
-
-meme-mast.sh: meme-mast.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
 DATABASE_FILES = \
   db_general.csv \
-  db_other_genomes.csv \
-  fasta_db.csv \
-  gomo_db.csv \
-  motif_db.csv
+  db_other_genomes.csv
 
-# if fasta_db.csv does not exist, create an empty one.
-fasta_db.csv:
-	touch fasta_db.csv
+SOURCE_CONFIG_FILES = \
+  AME_config.xml.in \
+  CENTRIMO_config.xml.in \
+  DREME_config.xml.in \
+  FIMO_config.xml.in \
+  GLAM2_config.xml.in \
+  GLAM2SCAN_config.xml.in \
+  GOMO_config.xml.in \
+  MAST_config.xml.in \
+  MCAST_config.xml.in \
+  MEMECHIP_config.xml.in \
+  MEME_config.xml.in \
+  SPAMO_config.xml.in \
+  TOMTOM_config.xml.in
 
-# if gomo_db.csv does not exist, create an empty one.
-gomo_db.csv:
-	touch gomo_db.csv
+BUILT_CONFIG_FILES = \
+  AME_$(VERSION).xml \
+  CENTRIMO_$(VERSION).xml \
+  DREME_$(VERSION).xml \
+  FIMO_$(VERSION).xml \
+  GLAM2_$(VERSION).xml \
+  GLAM2SCAN_$(VERSION).xml \
+  GOMO_$(VERSION).xml \
+  MAST_$(VERSION).xml \
+  MCAST_$(VERSION).xml \
+  MEMECHIP_$(VERSION).xml \
+  MEME_$(VERSION).xml \
+  SPAMO_$(VERSION).xml \
+  TOMTOM_$(VERSION).xml
 
-# if motif_db.csv does not exist, create an empty one.
-motif_db.csv:
-	touch motif_db.csv
+SOURCE_ETC_FILES = \
+  constants.js.in \
+  constants.xsl.in \
+  dreme-to-html.css \
+  dreme-to-html.js \
+  logging.conf.in \
+  mast-to-html.css \
+  mast-to-html.js \
+  spamo-to-html.css \
+  spamo-to-html.js \
+  spamo_graph.js \
+  tomtom-to-html.css \
+  tomtom-to-html.js \
+  xsl-wrapper.in
 
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
+NORMAL_ETC_FILES = \
+  ame_template.html \
+  ame_template.css \
+  ame_template.js \
+  beadstring.xsl \
+  block-diagram.xsl \
+  centrimo_graph.js \
+  centrimo_template.html \
+  centrimo_template.css \
+  centrimo_template.js \
+  cisml.css \
+  cisml-to-gff3.xsl \
+  cisml-to-html.xsl \
+  cisml-to-text.xsl \
+  delay_draw.js \
+  dreme-to-html.xsl \
+  dreme-to-text.xsl \
+  eps_context.js \
+  fimo-to-gff3.xsl \
+  fimo-to-html.xsl \
+  fimo-to-text.xsl \
+  gomo-to-html.xsl \
+  hmm-text.xsl \
+  job_status.tmpl \
+  mast-to-html.xsl \
+  mcast-to-gff3.xsl \
+  mcast-to-html.xsl \
+  mcast-to-text.xsl \
+  mcast-to-bed.xsl \
+  mcast-to-wiggle.xsl \
+  meme.css \
+  meme_template.html \
+  meme_template.css \
+  meme_template.js \
+  meme-chip_template.html \
+  meme-chip_template.css \
+  meme-chip_template.js \
+  motif_logo.js \
+  prior1.plib \
+  prior30.plib \
+  spamo_template.eps \
+  spamo-to-html.xsl \
+  template.eps \
+  tomtom-to-html.xsl \
+  utilities.js
 
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
+BUILT_ETC_FILES = \
+  constants.js \
+  constants.xsl \
+  delay_draw.js.xsl \
+  dreme-to-html.css.xsl \
+  dreme-to-html.js.xsl \
+  logging.conf \
+  mast-to-html.css.xsl \
+  mast-to-html.js.xsl \
+  meme.css.xsl \
+  motif_logo.js.xsl \
+  spamo-to-html.css.xsl \
+  spamo-to-html.js.xsl \
+  spamo_graph.js.xsl \
+  tomtom-to-html.css.xsl \
+  tomtom-to-html.js.xsl \
+  utilities.js.xsl
 
-CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
-             glam2scan.sh glam2scan_config.xml gomo.xsl gomo.sh gomo_config.xml \
-             mast.sh mast_config.xml mcast.sh mcast_config.xml \
-             meme.xsl meme_config.xml meme-mast.sh 
+%.xsl: %
+	$(SED) 's/tname/$?/' xsl-wrapper.in | $(SED) '5r $?' > $@
 
-EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(DATABASE_FILES) \
-             fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             gomo_config.xml.in gomo.xsl.in help.gif \
-             mast_config.xml.in mcast_config.xml.in meme_config.xml.in meme.xsl.in \
-             fimo-to-html.xsl fimo-to-text.xsl fimo-to-gff.xsl \
-             cisml-to-html.xsl cisml-to-text.xsl cisml-to-gff.xsl
+%_$(VERSION).xml: %_config.xml.in
+	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(bindir)%' $? > $@
+
+SED_URLS = -e 's%@SITE_URL@%$(URL)%' -e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
+
+constants.js: constants.js.in
+	$(SED) $(SED_URLS) $? > $@
+
+constants.xsl: constants.xsl.in
+	$(SED) $(SED_URLS) $? > $@
+
+logging.conf: logging.conf.in 
+	$(SED) $(SED_URLS) $? > $@
+
+etcdir=$(sysconfdir)
+
+etc_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
+
+if WEBSERVICE
+deploydir=$(OPAL_DEPLOY)
+
+deploy_DATA = $(BUILT_CONFIG_FILES)
+endif
+ 
+CLEANFILES = $(BUILT_CONFIG_FILES) $(BUILT_ETC_FILES)
+
+EXTRA_DIST = $(DATABASE_FILES) $(SOURCE_ETC_FILES) $(NORMAL_ETC_FILES) $(SOURCE_CONFIG_FILES)
 
 

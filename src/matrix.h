@@ -92,6 +92,13 @@ void remove_matrix_col
    MATRIX_T*  matrix);
 
 /**************************************************************************
+ * Resize the matrix filling in all new positions with the passed
+ * value.
+ **************************************************************************/
+void resize_matrix
+  (int row_count, int col_count, MTYPE value, MATRIX_T *matrix);
+
+/**************************************************************************
  * Basic access routines.
  **************************************************************************/
 int get_num_rows

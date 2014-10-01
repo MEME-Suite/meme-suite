@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>update-sequence-db - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
+  </head>
+  <body>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <h2>update-sequence-db</h2>
+    
+    <div class="usage">
+      <h3>Usage:</h3>
+      <code>update-sequence-db [options] &lt;sequence database directory&gt;</code>
+    </div>
+
+    <h3>Description</h3>
+    <div class="indent">
+      <p>Download sequence databases.</p>
+      <p>Creates a SQLite database called <code>fasta_db.sqlite</code> and
+      downloads sequences from multiple sources while storing information
+      about the sequences in the database.</p>
+      <p>The program will start in status display mode where it will give
+      regular updates on what it is doing. You can switch it
+      to command mode by pressing Enter. In command mode you can type the two
+      basic commands "help" which will show the available commands and "status"
+      which will switch it back to status mode. While sequences are downloading
+      you may use the command "exit" to stop any further downloading.</p>
+    </div>
+
+    <h3>Input</h3>
+    <div class="indent">
+      <h4>Sequence Database Directory</h4>
+      <div class="indent">
+        <p>The folder to store downloaded database files. The MEME Suite expects
+        to find sequence databases in a folder called <code>fasta_databases</code>
+        either inside in the folder <code><span class="pdat">MEME Install Folder</span>/db</code> or in
+        the folder specified to the configure script
+        <code>--with-db <span class="pdat">DB Install Folder</span></code> . Depending on how
+        you configured the MEME Suite you should either specify 
+        <code><span class="pdat">MEME Install Folder</span>/db/fasta_databases</code> or
+        <code><span class="pdat">DB Install Folder</span>/fasta_databases</code> .</p>
+      </div>
+    </div>
+
+    <h3>Output</h3>
+    <div class="indent">
+      <p>The program creates a folder called <code>downloads</code> and a folder
+      called <code>logs</code>. It also creates a SQLite database called
+      <code>fasta_db.sqlite</code>. Every sequence database that is downloaded
+      is initially put in the folder <code>downloads</code> until it has been
+      completely downloaded. When the sequence has been downloaded it will be
+      decompressed or merged from multiple sources as required and put into
+      a sequence file with either a <code>.faa</code> or <code>.fna</code>
+      extension for protein or DNA sequences. Once the sequence has been 
+      expanded it will be processed by <code>fasta-get-markov</code> to
+      calculate a 1st order background model in a file with the extension
+      <code>.bfile</code>. Additionally <code>fasta-get-markov</code> will
+      calculate the number of sequences, the shortest, longest and average size
+      and all this information will be stored in the SQLite database.</p>
+    </div>
+
+    <h3>Configuration</h3>
+    <div class="indent">
+      <p>Configuration files that tweak the behaviours of the sequence database
+      downloaders will be automatically generated in the <code>conf</code>
+      directory within the specified <b>sequence database directory</b>.</p>
+      <p>Additionally the miscellaneous source downloader will check the
+      <code>conf</code> directory for any files ending with the extension
+      <code>.csv</code> which it reads to determine sequence sources. The MEME
+      Suite includes two files <code>db_general.csv</code> and
+      <code>db_other_genomes.csv</code> in the distribution's <code>etc</code>
+      folder which may be moved into the <code>conf</code> folder, though
+      this is not done automatically during install.</p>
+    </div>
+
+    <h3>Options</h3>
+    <div class="indent">
+      <table class="options">
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Parameter</th>
+            <th>Description</th>
+            <th>Default Behaviour</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th colspan="4">Help</th>
+          </tr>
+          <tr>
+            <td class="popt">--help</td><td></td>
+            <td>Display a help message and exit.</td>
+            <td>Run like normal.</td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th colspan="4">Disable Database Sources</th>
+          </tr>
+          <tr>
+            <td class="popt">--no_ensembl</td><td></td>
+            <td>Disable downloading genmoes from Ensembl.</td>
+            <td>Download genomes from Ensembl.</td>
+          </tr>
+          <tr>
+            <td class="popt">--no_epd</td><td></td>
+            <td>Disable downloading Eukaryotic Promoter Database.</td>
+            <td>Download Eukaryotic Promoter Database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--no_genbank</td><td></td>
+            <td>Disable downloading genomes from GenBank.</td>
+            <td>Download genomes from GenBank.</td>
+          </tr>
+          <tr>
+            <td class="popt">--no_misc</td><td></td>
+            <td>Disable downloading miscellaneous sequence databases listed in
+              csv files.</td>
+            <td>Download miscellaneous sequence databases listed in csv files.</td>
+          </tr>
+          <tr>
+            <td class="popt">--no_rsat</td><td></td>
+            <td>Disable downloading upstream sequences from RSAT.</td>
+            <td>Download upstream sequences from RSAT.</td>
+          </tr>
+          <tr>
+            <td class="popt">--no_ucsc</td><td></td>
+            <td>Disable downloading genomes from UCSC</td>
+            <td>Download genomes from UCSC</td>
+          </tr>
+          <tr>
+            <td class="popt">--updater</td><td><span class="pdat">classname</span></td>
+            <td><span class="experimental">Experimental</span> Specify the classname of a custom updater.</td>
+            <td></td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th colspan="4">Backwards compatibility</th>
+          </tr>
+          <tr>
+            <td class="popt">--csv<span class="poptional">:<span class="pdat">directory</span></span></td><td></td>
+            <td>Create a csv file and index file that lists all the databases to
+              enable backwards compatibility with older releases. The directory
+              to create the csv and index file can be specified if desired but
+              if it is not specified then the csv and index file will be placed
+              in the sequence database directory.</td>
+            <td>Don't create a csv or index file.</td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th colspan="4">Miscellaneous</th>
+          </tr>
+          <tr>
+            <td class="popt">--bin</td><td><span class="pdat">directory</span></td>
+            <td>Specify the location to find the fasta-get-markov tool.</td>
+            <td>The program will search the configured bin directory and if
+              fasta-get-markov is not present it will search the path.</td>
+          </tr>
+          <tr>
+            <td class="popt">--log</td><td><span class="pdat">log file</span></td>
+            <td>Specify the file to write logs.</td>
+            <td>A log will be written the <code>logs</code> directory below the
+              sequence database directory.</td>
+          </tr>
+          <tr>
+            <td class="popt">-v</td><td><span class="pdat">log level</span></td>
+            <td>Specify the logging level [1-8].</td>
+            <td>A default logging level of 3 is used which outputs errors,
+              warnings and summary information.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </body>
+</html>
+
+

@@ -1,0 +1,60 @@
+/****************************************************************************
+ * FILE: check-psp-prior-block-reader.c
+ * AUTHOR: William Stafford Noble, Charles E. Grant
+ * CREATE DATE: 09/21/2010
+ * PROJECT: MEME Suite
+ * DESCRIPTION: Test prior block reader for PSP files.
+ * COPYRIGHT: 2010, UW
+ ****************************************************************************/
+#include <stdio.h>
+#include "check-psp-prior-block-reader.h"
+#include "../prior-reader-from-psp.h"
+
+/*******************************************************************
+ * This function tests reading of prior blocks from PSP files
+ ********************************************************************/
+START_TEST(test_psp_reader) {
+    
+  char *filename = "../../tests/psp-gen/one-peak-dna-revcomp.psp";
+  BOOLEAN_T result = FALSE;
+  BOOLEAN_T parse_genomic_coord = FALSE;
+  DATA_BLOCK_READER_T *reader = new_prior_reader_from_psp(parse_genomic_coord, filename);
+  DATA_BLOCK_T *data_block = new_prior_block(5);
+  char *sequence = NULL;
+  fail_if((result = reader->go_to_next_sequence(reader)) != TRUE);
+  fail_if(reader->get_seq_name(reader, &sequence) != TRUE); 
+  fail_if(strcmp(sequence, "nopeak") != 0);
+  fail_if((result = reader->get_next_block(reader, data_block)) != TRUE);
+  int count = get_num_read_into_data_block(data_block);
+  fail_if(count != 1);
+  double prior = get_prior_from_data_block(data_block);
+  fail_if(!almost_equal(prior, 0.009433962, 0.001)); 
+  free(sequence);
+  fail_if((result = reader->go_to_next_sequence(reader)) != TRUE);
+  fail_if(reader->get_seq_name(reader, &sequence) != TRUE); 
+  fail_if(strcmp(sequence, "peak") != 0);
+  fail_if((result = reader->get_next_block(reader, data_block)) != TRUE);
+  count = get_num_read_into_data_block(data_block);
+  fail_if(count != 1);
+  prior = get_prior_from_data_block(data_block);
+  fail_if(!almost_equal(prior, 0.001458154, 0.001)); 
+  result = reader->close(reader);
+  free_data_block(data_block);
+  free_data_block_reader(reader);
+}
+END_TEST
+
+static void setup (void) {
+}
+
+static void teardown (void) {
+}
+
+Suite *make_data_block_reader_from_psp_suite (void) {
+  Suite *s = suite_create("\nUnit tests for prior-block-reader-from-psp\n");
+  TCase *standard = tcase_create("standard");
+  suite_add_tcase(s, standard);
+  tcase_add_test(standard, test_psp_reader);
+  tcase_add_checked_fixture(standard, setup, teardown);
+  return s;
+}

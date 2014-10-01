@@ -28,7 +28,6 @@
 #include "log-hmm.h"        // Convert an HMM to or from log form.
 #include "match.h"          // Find sequence to model match from traceback
 #include "metameme.h"       // Global Meta-MEME functions.
-#include "meme-io.h"        // Read motifs from MEME output.
 #include "mhmm.h"           // Scan a sequence db with HMM.
 #include "mhmm-state.h"     // Data structure for HMMs.
 #include "mhmms.h"          // Scan a sequence db with HMM.
@@ -41,6 +40,7 @@
 #include "string-list.h"    // List of strings (for motif IDs).
 #include "utils.h"          // Generic utilities.
 #include "write-mhmm.h"     // Functions for producing MHMM output.
+#include "motif-in.h"
 
 #define SLOP 1E-5
 
@@ -87,79 +87,49 @@ void fix_trans_in(MHMM_T* the_hmm) {
 MHMM_T* build_linear_model(struct options* options) {
 
   int num_motifs = 0;              // The number of motifs in the model.
-  MOTIF_T  motifs[2 * MAX_MOTIFS]; // The motifs.
+  RBTREE_T  *motifs; // The motifs.
   BOOLEAN_T has_reverse_strand = FALSE; // MEME file contained both strands
   ARRAY_T* background = NULL;      // Background probs for alphabet.
   ORDER_T* order_spacing = NULL;   // Linear HMM order and spacing.
   MATRIX_T* transp_freq = NULL;    // Matrix of inter-motif transitions freqs.
   MATRIX_T* spacer_ave = NULL;     // Matrix of average spacer lengths.
   MHMM_T* the_hmm = NULL;          // The HMM being constructed.
-  STRING_LIST_T* motif_occurrences = NULL; /* Strings describing occurrences
-                                             of motifs */
 
   // Gotta have positive number of spacer states.
   if (options->spacer_states <= 0) {
     die("Negative spacer length (%d).\n", options->spacer_states);
   }
 
-  // Make sure motifs weren't selected redundantly.
-  if ((get_num_strings(options->requested_motifs) != 0)
-      && (options->order_string != NULL)) {
-    die("Can't combine --motif and --order options.");
-  }
-
-  // Parse the order string.
-  order_spacing = create_order(options->order_string);
-
   /**********************************************
    * READING THE MOTIFS
    **********************************************/
-  read_meme_file(
-		 options->meme_filename,
-		 options->bg_filename,
-		 options->motif_pseudo,
-     REQUIRE_PSPM, //use pspm
-		 &num_motifs,
-		 motifs,
-		 &motif_occurrences,
-		 &has_reverse_strand,
-		 &background
-		 );
-
-  // If motifs use protein alphabet we will not scan both strands
-  ALPH_T alphabet_type = which_alphabet();
-  if (alphabet_type == PROTEIN_ALPH) {
-    options->alphabet = PROTEIN_ALPH;
-  }
-  else {
-    options->alphabet = DNA_ALPH;
-  }
-
-  process_raw_motifs_for_model(
-       &num_motifs,
-       motifs,
-       motif_occurrences,
-       options->requested_motifs,
-       has_reverse_strand,
-       FALSE, // keep unused motifs
-       options->motif_p_threshold,
-       options->motif_e_threshold,
-       0.0, // complexity threshold
-       &order_spacing,
-       &transp_freq,
-       &spacer_ave,
-       options->trans_pseudo,
-       options->spacer_pseudo
-  );
+  load_filter_process_motifs_for_hmm(
+      0, // no top n motifs
+      options->request_nums,
+      options->request_ids,
+      options->motif_e_threshold,
+      0.0, // no complexity threshold
+      options->order_string,
+      options->motif_p_threshold, // for filtering occurrence list
+      options->meme_filename,
+      options->bg_filename,
+      options->motif_pseudo,
+      options->trans_pseudo,
+      options->spacer_pseudo,
+      FALSE, // keep unused motifs
+      &(options->alphabet),
+      &motifs,
+      &background,
+      &order_spacing,
+      &transp_freq,
+      &spacer_ave
+      );
 
   /**********************************************
    * BUILDING THE HMM
    **********************************************/
 
-  if (order_spacing != NULL) {
-    reorder_motifs(order_spacing, &num_motifs, motifs);
-  }
-  else {
+  if (order_spacing == NULL) {
     die("No order specified for the motifs.\n"
         "For the linear model the motif file must contain motif occurence\n"
         "data or the motif order must be specified using the --order option.");
@@ -170,21 +140,16 @@ MHMM_T* build_linear_model(struct options* options) {
     order_spacing,
     options->spacer_states,
     motifs,
-    num_motifs,
     options->fim,
     &the_hmm
   );
   fix_trans_in(the_hmm);
 
-  free_string_list(motif_occurrences);
   free_array(background);
   free_order(order_spacing);
   free_matrix(transp_freq);
   free_matrix(spacer_ave);
-  int i_motif = 0;
-  for (i_motif = 0; i_motif < num_motifs; i_motif++) {
-    free_motif(&(motifs[i_motif]));
-  }
+  rbtree_destroy(motifs);
 
   // Add some global information.
   copy_string(&(the_hmm->motif_file), options->meme_filename);
@@ -230,13 +195,13 @@ void search_with_model(
 
   // Set the PAM distance.
   if (options->pam_distance == -1) {
-    options->pam_distance = (which_alphabet() == PROTEIN_ALPH)
+    options->pam_distance = (options->alphabet == PROTEIN_ALPH)
       ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM;
   }
-  int beta = (which_alphabet() == PROTEIN_ALPH) ? 10 : 1;
+  int beta = (options->alphabet == PROTEIN_ALPH) ? 10 : 1;
 
   // Convert the model to log space.
-  MHMM_T*   the_log_hmm;      // The HMM, with probs converted to logs.
+  MHMM_T* the_log_hmm = allocate_mhmm(the_mhmm->alph, the_mhmm->num_states);
   convert_to_from_log_hmm(
     TRUE, // Convert to logs.
     options->zselo,
@@ -247,7 +212,7 @@ void search_with_model(
     options->pam_distance,
     beta,
     the_mhmm,
-    &the_log_hmm
+    the_log_hmm
   );
 
   // Set up PSSM matrices if doing motif_scoring
@@ -303,7 +268,7 @@ void search_with_model(
   int num_seqs = 0;
 
   this_match = allocate_match(); // This sequence-to-model match.
-  while (read_one_fasta(seq_file, MAX_SEQ, &sequence)) {
+  while (read_one_fasta(options->alphabet, seq_file, MAX_SEQ, &sequence)) {
 
     num_seqs++;
 
@@ -327,7 +292,7 @@ void search_with_model(
     }
 
     // Convert the sequence to alphabet-specific indices.
-    prepare_sequence(sequence);
+    prepare_sequence(sequence, options->alphabet);
     // Sequeence length may have changed
     seq_length = get_seq_length(sequence);
     assert(get_seq_char(seq_length, sequence) == '\0');
@@ -394,6 +359,7 @@ void search_with_model(
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     store_sequence(
+      options->alphabet,
       options->motif_scoring,
       FALSE, // Don't print in mhmmscan format.
       DEFAULT_OUTPUT_WIDTH,
@@ -560,14 +526,18 @@ static  void print_settings_xml(
   fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "spacer pseudocount", options->spacer_pseudo);
   fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "transition pseudocount", options->trans_pseudo);
   fprintf(out, "<setting name=\"%s\">%d</setting>\n", "verbosity", verbosity);
-  int i = 0;
-  int num_strings = get_num_strings(options->requested_motifs);
-  for(i = 0; i < num_strings; i++) {
-    fprintf(
-      out,
-      "<setting name=\"%s\">%s</setting>\n", "requested motif",
-      get_nth_string(i, options->requested_motifs)
-    );
+  RBNODE_T *node;
+  for(node = rbtree_first(options->request_nums); node != NULL; node = rbtree_next(node)) {
+    int motif_num;
+    int strands;
+    motif_num = *((int*)rbtree_key(node));
+    strands = *((int*)rbtree_value(node));
+    if (strands & MOTIF_PLUS) {
+      fprintf(out, "<setting name=\"%s\">+%d</setting>\n", "requested motif", motif_num);
+    }
+    if (strands & MOTIF_MINUS) {
+      fprintf(out, "<setting name=\"%s\">-%d</setting>\n", "requested motif", motif_num);
+    }
   }
 
   fputs("</settings>\n",  out);
@@ -583,6 +553,7 @@ static void print_beadstring_xml_file(
   ARRAY_T *background,
   char  *stylesheet
 ) {
+  int i;
 
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
   if (stylesheet != NULL) {
@@ -590,14 +561,7 @@ static void print_beadstring_xml_file(
   }
   fputs("<!-- Begin document body -->\n", out);
 
-  const char *archive_date = ARCHIVE_DATE;
-  int i = strlen(archive_date);
-  fprintf(out,
-    "<beadstring version=\"%s\" release=\"%.*s\">\n",
-    VERSION,
-    i,
-    archive_date
-  );
+  fputs("<beadstring version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", out);
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
   fputs("\n", out);
   fputs("  xsi:schemaLocation=", out);
@@ -616,12 +580,12 @@ static void print_beadstring_xml_file(
     "<background source=\"%s\">\n",
     options->bg_filename ? options->bg_filename : "non-redundant database"
   );
-  int alph_size = get_alph_size(ALPH_SIZE);
-  for (i = 0; i < alph_size; i++) {
+  int asize = alph_size(options->alphabet, ALPH_SIZE);
+  for (i = 0; i < asize; i++) {
     fprintf(
       out,
       "<value letter=\"%c\">%1.3f</value>\n",
-      get_alph_char(i),
+      alph_char(options->alphabet, i),
       get_array_item(i, background)
     );
   }
@@ -635,7 +599,7 @@ static void print_beadstring_xml_file(
 
 /**********************************************************************
  * This function saves the sequences containing a hit to a motif
- * which is greater then the output p/q-value threshold. If the sequence
+ * which is greater than the output p/q-value threshold. If the sequence
  * is less then 10k in length, a copy of the complete sequence will be
  * saved.
  *********************************************************************/
@@ -654,7 +618,7 @@ void print_sequences(FILE *out, OPTIONS_T *options, CISML_T *cisml) {
   }
 
   // Read the FASTA file one sequence at a time.
-  while (read_one_fasta(fasta_file, MAX_SEQ, &sequence)) {
+  while (read_one_fasta(options->alphabet, fasta_file, MAX_SEQ, &sequence)) {
     char *seq_name = get_seq_name(sequence);
     int seq_length = get_seq_length(sequence);
     // FIXME Only print those sequences that contain a matched element
@@ -773,10 +737,10 @@ void print_beadstring_results(
     const char *GFF_FILENAME = "beadstring.gff";
     char *sequence_path = make_path_to_file(options->output_dirname, SEQUENCE_FILENAME);
     char *cisml_path = make_path_to_file(options->output_dirname, CISML_FILENAME);
-    char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
-    char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
-    char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
-    char *gff_stylesheet_path = make_path_to_file(ETC_DIR, GFF_STYLESHEET);
+    char *html_stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
+    char *css_stylesheet_path = make_path_to_file(get_meme_etc_dir(), CSS_STYLESHEET);
+    char *text_stylesheet_path = make_path_to_file(get_meme_etc_dir(), TEXT_STYLESHEET);
+    char *gff_stylesheet_path = make_path_to_file(get_meme_etc_dir(), GFF_STYLESHEET);
     char *html_path = make_path_to_file(options->output_dirname, HTML_FILENAME);
     char *text_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
     char *gff_path = make_path_to_file(options->output_dirname, GFF_FILENAME);
@@ -996,7 +960,8 @@ static void process_command_line(
   options->p_threshold = 0.0;
   options->perform_search = TRUE;
   options->progress = 0.0;
-  options->requested_motifs = new_string_list();
+  options->request_nums = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, rbtree_intcpy, free);
+  options->request_ids = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_intcpy, free);
   options->motif_e_threshold = 0.0;
   options->motif_p_threshold = 0.0;
   options->motif_pseudo = DEFAULT_MOTIF_PSEUDO;
@@ -1047,7 +1012,19 @@ static void process_command_line(
       verbosity = (VERBOSE_T)atoi(option_value);
 
     } else if (strcmp(option_name, "motif") == 0) {
-      add_string(option_value, options->requested_motifs);
+      if (!store_requested_num(options->request_nums, option_value)) {
+        die("Error processing \"-motif %s\". "
+            "Option value should be a (non-zero) motif position. "
+            "For example the first motif in the file has the "
+            "position 1 and it's reverse complement has the position -1.\n", 
+            option_value);
+      }
+    } else if (strcmp(option_name, "motif-id") == 0) {
+      if (!store_requested_id(options->request_ids, option_value)) {
+        die("Error processing \"-motif-id %s\"."
+            "Option value should be a motif identifer and hence "
+            "not just be a + or a -.\n", option_value);
+      }
     } else if (strcmp(option_name, "moitf-e-thresh") == 0) {
       options->motif_e_threshold = atof(option_value);
     } else if (strcmp(option_name, "motif-p-thresh") == 0) {
@@ -1132,6 +1109,7 @@ static void process_command_line(
 int main(int argc, char *argv[]) {
 
   OPTIONS_T options;
+  RBNODE_T *node;
   MHMM_T *the_hmm = NULL;
 
   process_command_line(argc, argv, &options);
@@ -1181,9 +1159,29 @@ int main(int argc, char *argv[]) {
   // Print the program parameters.
   printf("Program parameters for beadstring\n");
   printf("  MEME file: %s\n", options.meme_filename);
-  printf("  Motifs:");
-  write_string_list(" ", options.requested_motifs, stdout);
+  printf("  Motif nums:");
+  for (node = rbtree_first(options.request_nums); node != NULL; node = rbtree_next(node)) {
+    int motif_num = *((int*)rbtree_key(node));
+    int strands = *((int*)rbtree_value(node));
+    if (strands & MOTIF_PLUS) {
+      printf(" +%d", motif_num);
+    }
+    if (strands & MOTIF_MINUS) {
+      printf(" -%d", motif_num);
+    }
+  }
   printf("\n");
+  printf("  Motif IDs:");
+  for (node = rbtree_first(options.request_ids); node != NULL; node = rbtree_next(node)) {
+    char *motif_id = (char*)rbtree_key(node);
+    int strands = *((int*)rbtree_value(node));
+    if (strands & MOTIF_PLUS) {
+      printf(" +%s", motif_id);
+    }
+    if (strands & MOTIF_MINUS) {
+      printf(" -%s", motif_id);
+    }
+  }
   printf("  Model topology: linear\n");
   printf("  States per spacer: %d\n", options.spacer_states);
   printf(
@@ -1193,8 +1191,9 @@ int main(int argc, char *argv[]) {
   printf("\n");
 
   free_mhmm(the_hmm);
-  free_string_list(options.requested_motifs);
   myfree(options.command_line);
+  rbtree_destroy(options.request_nums);
+  rbtree_destroy(options.request_ids);
 
   return(0);
 }

@@ -16,21 +16,29 @@
 
 # These are the source files containing the MEME Suite unit tests.
 SRC = \
-  metameme-unit-tests.c \
+  meme-unit-tests.c \
+  check-array.c \
   check-cisml.c \
   check-gomo.c \
   check-clustalw-io.c \
+  check-empirical-qvalue.c \
   check-evomodels.c \
+  check-fasta-io.c \
+  check-psp-prior-block-reader.c \
+  check-fasta-block-reader.c \
   check-motiph-scoring.c \
   check-substmatrix.c \
   check-tomtom.c \
-  check-meme-io.c \
+  check-motif-in.c \
   check-motif.c \
   check-object-list.c \
   check-qvalue.c \
   check-read-mhmm.c \
   check-tree.c \
-  ../tomtom.c
+  ../ranksum_test.c \
+  ../read_csv.c \
+  ../tomtom.c \
+  ../zscore.c
 
 # This is the source for the actual 'check' library.
 CHECK_SRC = \
@@ -45,25 +53,18 @@ CHECK_SRC = \
   check/check_str.c
 
 MEME_LIBS = \
-  ../libcommon.la \
-  ../liblogo.la \
-  ../libmetameme.la
+  ../libcommon.la
 
 LIBXML2 := $(shell xml2-config --libs)
 ifeq ( $(LIBXML2), "" )
 LIBXML2 = ../libxml2/libxml2.la
 endif
 
-all: unittests .svnignore.old
+all: unittests
 
 unittests:  $(CHECK_SRC) $(SRC) $(MEME_LIBS)
-	../../libtool --mode=link --tag CXX gcc -I/usr/include/libxml2 -Icheck -I..  $(SRC) $(CHECK_SRC) \
-		$(MEME_LIBS) $(LIBXML2) -o unittests
-
-#Update SVN svn:ignore property
-.svnignore.old:.svnignore
-	svn propset svn:ignore -F .svnignore .
-	cp .svnignore .svnignore.old
+	../../libtool --mode=link --tag=CC gcc -I/usr/include/libxml2 -Icheck -I..  $(SRC) $(CHECK_SRC) \
+		$(MEME_LIBS) $(LIBXML2) $(CFLAGS) -o unittests
 
 .PHONY : check clean
 

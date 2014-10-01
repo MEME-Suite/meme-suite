@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
+MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/crp0.s
+DATAFILE= common/crp0.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -49,7 +49,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/crp0.s -text -mod zoops -dna -revcomp -nostatus -nmotifs 2 -minw 8 
+command: meme common/crp0.s -text -mod zoops -dna -revcomp -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -71,7 +71,7 @@ A 0.304 C 0.196 G 0.196 T 0.304
 
 
 ********************************************************************************
-MOTIF  1	width =   18   sites =  18   llr = 180   E-value = 1.1e-006
+MOTIF  1 MEME	width =  18  sites =  18  llr = 180  E-value = 1.1e-006
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 1 Description
@@ -226,19 +226,19 @@ letter-probability matrix: alength= 4 w= 18 nsites= 18 E= 1.1e-006
 --------------------------------------------------------------------------------
 	Motif 1 regular expression
 --------------------------------------------------------------------------------
-[AT][AT][TAG]TGTGA[CGT][GA][TC][ATCGC]G[AT]TC[AG][CA]
+[AT][AT][TAG]TGTGA[CGT][GA][TC][ATCG]G[AT]TC[AG][CA]
 --------------------------------------------------------------------------------
 
 
 
 
-Time  3.66 secs.
+Time  4.47 secs.
 
 ********************************************************************************
 
 
 ********************************************************************************
-MOTIF  2	width =    8   sites =   2   llr = 24   E-value = 1.5e+004
+MOTIF  2 MEME	width =   8  sites =   2  llr = 24  E-value = 1.5e+004
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 2 Description
@@ -331,7 +331,7 @@ CGG[CT]GGGG
 
 
 
-Time  6.04 secs.
+Time  7.32 secs.
 
 ********************************************************************************
 
@@ -352,9 +352,11 @@ crp                              1.11e-02  66_[-1(9.89e-06)]_21
 cya                              1.86e-02  49_[+1(1.81e-05)]_38
 deop2                            2.60e-03  59_[+1(2.85e-06)]_28
 gale                             1.73e-02  45_[-1(1.41e-05)]_42
-ilv                              2.14e-06  4_[+2(2.18e-06)]_30_[-1(1.69e-06)]_45
+ilv                              2.14e-06  4_[+2(2.18e-06)]_30_[-1(1.69e-06)]_\
+    45
 lac                              5.79e-04  8_[+1(5.35e-07)]_79
-male                             3.43e-05  13_[+1(1.29e-05)]_9_[+2(5.56e-06)]_57
+male                             3.43e-05  13_[+1(1.29e-05)]_9_[+2(5.56e-06)]_\
+    57
 malk                             4.82e-03  60_[+1(1.67e-05)]_27
 malt                             1.28e-03  40_[+1(8.61e-07)]_47
 ompa                             1.02e-02  47_[+1(9.04e-06)]_40
@@ -372,6 +374,6 @@ tdc                              1.86e-02  81_[-1(1.53e-05)]_6
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-sayonara.imb.uq.edu.au
+CPU: tbl-squirrel
 
 ********************************************************************************

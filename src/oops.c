@@ -315,7 +315,7 @@ double e_step(
 	Create a reverse-complement version, too.
 */
 /**********************************************************************/
-extern void convert_theta_to_log(
+void convert_theta_to_log(
   MODEL *model,				/* the model */
   DATASET *dataset			/* the dataset */
 )

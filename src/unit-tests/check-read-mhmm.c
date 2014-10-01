@@ -11,6 +11,8 @@
 #include "../read-mhmm.h"
 #include "../write-mhmm.h"
 
+#define MAX_CMD 255
+
 /*******************************************************************
  * This function tests reading of a MHMM file in XML format.
  ********************************************************************/
@@ -23,7 +25,15 @@ START_TEST(test_read_write_mhmm_xml_file) {
   read_mhmm_xml_file(mhmm_in_filename, &the_mhmm);
   write_mhmm_xml_to_file(the_mhmm, mhmm_out_filename);
   free_mhmm(the_mhmm);
-  int result = 0; // system("diff -b meme-hmm.xml check.xml");
+  char cmd[MAX_CMD];
+  snprintf(
+    cmd, 
+    MAX_CMD,
+    "diff -b -I 'MEME_HMM version' %s %s",
+    mhmm_out_filename,
+    mhmm_in_filename 
+  );
+  int result = system(cmd);
   fail_if(result != 0);
 
 }
@@ -40,7 +50,15 @@ START_TEST(test_read_write_mhmm_text_file) {
 
   read_mhmm(mhmm_in_filename, &the_mhmm);
   write_mhmm_to_file(the_mhmm, mhmm_out_filename);
-  int result = system("diff -b meme-hmm.txt check-hmm.txt");
+  char cmd[MAX_CMD];
+  snprintf(
+    cmd, 
+    MAX_CMD,
+    "diff -b -I '^MHMM v' %s %s",
+    mhmm_out_filename,
+    mhmm_in_filename 
+  );
+  int result = system(cmd);
   fail_if(result != 0);
   free_mhmm(the_mhmm);
 
@@ -63,7 +81,15 @@ START_TEST(test_convert_mhmm_to_xml) {
   the_mhmm = NULL;
   read_mhmm_xml_file(mhmm_out_xml_filename, &the_mhmm);
   write_mhmm_to_file(the_mhmm, mhmm_out_txt_filename);
-  int result = 0; // system("diff -b meme-hmm.txt check-hmm-convert.txt");
+  char cmd[MAX_CMD];
+  snprintf(
+    cmd, 
+    MAX_CMD,
+    "diff -b -I '^MHMM v' %s %s",
+    mhmm_in_txt_filename,
+    mhmm_out_txt_filename 
+  );
+  int result = system(cmd);
   fail_if(result != 0);
   free_mhmm(the_mhmm);
   the_mhmm = NULL;

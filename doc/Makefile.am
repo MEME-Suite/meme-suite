@@ -11,182 +11,113 @@
 #####################################################################
 #  This is the Makefile for the documentation directory.
 #####################################################################
+SUBDIRS = examples images css js
 
-SUBDIRS = examples images .
+copyright.html: copyright.html.in ../COPYING Makefile
+	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" copyright.html.in > copyright.html
 
-SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
-          -e 's%\@CONTACT\@%$(CONTACT)%g' \
-          -e 's%\@METAMEME_CONTACT\@%$(METAMEME_CONTACT)%g' \
-          -e 's%\@URL\@%$(URL)%g'
-
-# Rule for creating HTML output from XML input.
-# Uses XSLT to expand common option descriptions.
-# Can also be used to add other common elements.
-%.html: %.xml options.xsl
-	../src/xsltproc_lite $(srcdir)/options.xsl $< $@
-
-modified-template-footer.js: modified-template-footer.in Makefile
-	$(SED) $(SEDSPEC) $< > $@
-
-# XML source files
-# Included in distribution, but not installed.
-COMMON_XML = \
-  alphtype.xml \
-  ama.xml \
-  beadstring.xml \
-  ceqlogo.xml \
-  clustalw2phylip.xml \
-  draw-mhmm.xml \
-  fasta-get-markov.xml \
-  fasta-io.xml \
-  fimo.xml \
-  fitevd.xml \
-  gendb.xml \
-  getsize.xml \
-  gomo.xml \
-  log-hmm.xml \
-  mcast.xml \
-  meme-io.xml \
-  mhmm.xml \
-  mhmme.xml \
-  mhmms.xml \
-  miao.xml \
-  motiph.xml \
-  options.xsl \
-  pmp_bf.xml \
-  psp-gen.xml \
-  qvalue.xml \
-  readseq.xml \
-  reconcile-tree-alignment.xml \
-  reduce-alignment.xml \
-  remove-alignment-gaps.xml \
-  shadow.xml
-
-# Included in distribution, but not installed.
-COMMON_IN_FILES = \
-  modified-template-footer.in
-
-# Files generated from XML source
-# Not included in distribution, but installed.
-COMMON_BUILT_DOC = \
-  alphtype.html \
-  ama.html \
-  beadstring.html \
-  ceqlogo.html \
-  clustalw2phylip.html \
-  draw-mhmm.html \
-  fasta-get-markov.html \
-  fasta-io.html \
-  fimo.html \
-  fitevd.html \
-  gendb.html \
-  getsize.html \
-  gomo.html \
-  log-hmm.html \
-  mcast.html \
-  meme-io.html \
-  mhmm.html \
-  mhmme.html \
-  mhmms.html \
-  miao.html \
-  modified-template-footer.js \
-  motiph.html \
-  pmp_bf.html \
-  psp-gen.html \
-  qvalue.html \
-  readseq.html \
-  reconcile-tree-alignment.html \
-  reduce-alignment.html \
-  remove-alignment-gaps.html \
-  shadow.html
 
 # Files Included in distribution and installed.
-COMMON_DOC = \
+NORMAL_FILES = \
   alphabets.html \
+  alphtype.html \
+  ama.html \
+  ama-qvalues.html \
+  ame.html \
   authors.html \
+  beadstring.html \
+  beeml2meme.html \
   bfile-format.html \
+  centrimo.html \
+  ceqlogo.html \
   chen2meme.html \
   cite.html \
   clustalw2fasta.html \
+  clustalw2phylip.html \
   clustalw-format.html \
+  compute-prior-dist.html \
   copyright.html \
+  create-priors.html \
+  dmix-format.html \
+  download.html \
+  draw-mhmm.html \
+  dreme.html \
+  dreme-tutorial.html \
   fasta-format.html \
-  glam2.css \
-  glam2format_man.html \
-  glam2mask_man.html \
-  glam2scan_man.html \
+  fasta-get-markov.html \
+  fasta-io.html \
+  fasta-subsample.html \
+  fimo.html \
+  fitevd.html \
+  gendb.html \
+  general-faq.html \
+  getsize.html \
+  glam2.html \
+  glam2format.html \
+  glam2mask.html \
+  glam2scan.html \
   glam2_alphabet.html \
-  glam2_dirichlet.html \
-  glam2_install.html \
-  glam2_man.html \
-  glam2-template-header.js \
-  GLAM2_method.pdf \
-  glam2_ref.html \
   glam2_tut.html \
+  GLAM2_method.pdf \
   godag-format.html \
+  gomo.html \
   gomo-format.html \
   gomo_highlight.html \
   install.html \
   iupac.html \
   iupac2meme.html \
   jaspar2meme.html \
-  lipo.fasta \
-  lipo.linear.all.mhmms \
-  lipo.linear.mhmm \
-  lipo.meme.html \
-  lipo.meme.stripped.txt \
+  log-hmm.html \
   mast.html \
-  meme.dtd \
+  mast2txt.html \
+  mcast.html \
   meme.html \
+  meme-chip.html \
   meme-format.html \
-  meme-install.html \
-  meme-suite-logo.js \
-  meme-suite.css \
-  metameme.css \
-  meta-meme.gif \
-  mhmm-output.html \
+  meme-rename.html \
+  meme2images.html \
+  meme2meme.html \
+  mhmme.html \
+  mhmm.html \
+  mhmm2html.html \
+  mhmm-format.html \
   mhmmscan.html \
+  mhmmscan-format.html \
+  mhmms.html \
+  motif_conversion.html \
+  motiph.html \
+  nmica2meme.html \
   overview.html \
+  pmp_bf.html \
   priority2meme.html \
+  psp-format.html \
+  psp-gen.html \
   purge.html \
+  qvalue.html \
+  readseq.html \
+  reconcile-tree-alignment.html \
+  reduce-alignment.html \
   release-notes.html \
+  remove-alignment-gaps.html \
+  rna2meme.html \
   scpd2meme.html \
-  sdsc.gif \
-  select-star-species.html \
-  standards.html \
+  scripting.html \
+  shadow.html \
+  sites2meme.html \
+  spamo.html \
+  taipale2meme.html \
   tamo2meme.html \
   tomtom.html \
   transfac2meme.html \
   transfac-format.html \
   uniprobe2meme.html
 
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
-
-
-# Set installation location for doc files.
-if WEBSITE
-MEME_DOC_DIR = $(WEBDIR)/doc
-else
-MEME_DOC_DIR = $(prefix)/doc
+if ! WEBSITE
+memedocdir = $(prefix)/doc
+memedoc_DATA =  $(NORMAL_FILES)
 endif
 
-memedocdir = $(MEME_DOC_DIR)
-memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(MEME_DOC) $(MEME_BUILT_DOC)
+# force the generation of copyright.html when making a website
+BUILT_SOURCES = copyright.html
 
-CLEANFILES = $(COMMON_BUILT_DOC) 
-EXTRA_DIST = $(COMMON_XML) $(COMMON_IN_FILES) $(COMMON_DOC)
+EXTRA_DIST = copyright.html.in $(NORMAL_FILES)

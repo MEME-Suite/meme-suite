@@ -4,43 +4,52 @@
 =============================================================================
                            Introduction             
 =============================================================================
-The  MEME system provides online tools for discovering  and using protein and 
+The  MEME suite provides online tools for discovering and using protein and 
 DNA sequence motifs.  A motif is a pattern of nucleotides or amino acids that 
 appears repeatedly in a group of related  DNA or protein sequences.  The MEME 
-system represents motifs as position-dependent scoring matrices. 
+suite represents motifs as position-dependent scoring matrices. 
 
-The MEME system consists of two programs which allow you to: 
-  meme - for discovery of motifs shared by a group of sequences and, 
-  mast - for search of databases for sequences containing these motifs. 
+The MEME suite consists of programs which allow you to: 
+  meme      - for discovery of motifs shared by a group of sequences, 
+  mast      - for search of databases for sequences containing these motifs,
+  tomtom    - for searching databases of motifs for similar motifs,
+  gomo      - for finding Gene Ontology terms linked to the motifs,
+  glam2     - for discovery of gapped motifs,
+  glam2scan - for scanning sequences with gapped motifs,
+  fimo      - for scanning sequences with motifs,
+  mcast     - for finding motif clusters,
+  meme-chip - for analysis of large DNA datasets like ChIPseq output,
+  spamo     - for finding motif complexes by analysing motif spacing,
+  dreme     - for discovery of short regular expression motifs,
+and that's just the web enabled tools.
 
-You can download the ANSI C source code for MEME system from
+You can download the C source code for MEME suite from
 http://meme.nbcr.net/meme/meme-download.html
 
-You can also use the MEME system via its website at http://meme.nbcr.net
+You can also use the MEME suite via its website at http://meme.nbcr.net
 
-If you use MEME in your research, please cite: 
-    Timothy  L. Bailey  and Charles Elkan,  "Fitting a mixture model
-    by expectation  maximization to discover  motifs in biopolymers",
-    Proceedings of the Second International Conference on Intelligent
-    Systems for Molecular Biology, (28-36), AAAI Press, 1994. 
+To cite the full MEME suite, please cite:
+    Timothy L. Bailey, Mikael Bodén, Fabian A. Buske, Martin Frith, 
+    Charles E. Grant, Luca Clementi, Jingyuan Ren, Wilfred W. Li, 
+    William S. Noble, "MEME SUITE: tools for motif discovery and searching", 
+    Nucleic Acids Research, 37:W202-W208, 2009.
 
-If you use MAST in your research, please cite: 
-    Timothy L. Bailey and Michael Gribskov, "Combining evidence using 
-    p-values: application to sequence homology searches", Bioinformatics, 
-    14(48-54), 1998.
+To cite individual tools, please check the citation page:
+    http://meme.nbcr.net/meme/doc/cite.html
 
 =============================================================================
                           Installation         
 =============================================================================
-See INSTALL for operating system requirements, prerequisite software, 
-and installation instructions.
+See doc/install.html for operating system requirements, prerequisite
+software, and installation instructions.
 
 =============================================================================
                           Documentation 
 =============================================================================
-Documentation is available online at http://meme.nbcr.net/meme
+Documentation is available online at http://meme.nbcr.net/meme otherwise
+look in the doc/ folder for overview.html as a place to start.
 If you did installation with the --enable-web switch, the html documentation
-will be installed in your <install-path>/web/ directory. 
+will be installed in your <install-path>/web/doc/ directory. 
 
 =============================================================================
                         Using MEME/MAST
@@ -56,28 +65,28 @@ The usage will be printed on stdout.
                       Problems and comments 
 =============================================================================
 Please address any problems or comments to: 
-
-    meme@nbcr.net
+    meme@sdsc.edu
+or
+    https://groups.google.com/forum/#!forum/meme-suite
 
 =============================================================================
                           Release Notes 
 =============================================================================
-See file <install-path>/web/release_notes.html
+See file <distribution-path>/doc/release-notes.html
+or after a basic install see <install-path>/doc/release_notes.html
+or for a website install see <install-path>/web/doc/release-notes.html
 
 =============================================================================
                           Developers Notes
 =============================================================================
-Detailed notes are given in the MEME wiki: 
-  https://nbcr.net/pub/wiki/index.php?title=MEME_Developers%27_Guide
-
-1. Check out from svn (you have to have read/write access to this svn):
-    svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk
+1. Clone from bitbucket (you have to be granted access to this mercurial repository):
+    hg clone ssh://hg@bitbucket.org/tlbailey/meme
 
 2. To create a distribution tar ball meme_VERSION.tar.gz.  (Note: the
-	version number is set in configure.ac using variable
-	AM_INIT_AUTOMAKE.)
+        version number is set in configure.ac using variable
+        AM_INIT_AUTOMAKE.)
     cd trunk
     ./bootstrap
-    ./configure
+    ./configure --enable-web --enable-opt --enable-build-libxml2 --enable-build-libxslt
     make dist
 

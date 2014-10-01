@@ -1,239 +1,185 @@
-********************************************************************************
-MAST - Motif Alignment and Search Tool
-********************************************************************************
-	MAST version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
-
-	For further information on how to interpret these results or to get
-	a copy of the MAST software please access http://meme.nbcr.net.
-********************************************************************************
-
-
-********************************************************************************
-REFERENCE
-********************************************************************************
-	If you use this program in your research, please cite:
-
-	Timothy L. Bailey and Michael Gribskov,
-	"Combining evidence using p-values: application to sequence homology
-	searches", Bioinformatics, 14(48-54), 1998.
-********************************************************************************
-
-
-********************************************************************************
-DATABASE AND MOTIFS
-********************************************************************************
-	DATABASE /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/lipocalin.s (peptide)
-	Last updated on Wed Mar  7 12:47:56 2007
-	Database contains 5 sequences, 903 residues
-
-	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme.lipocalin.oops (peptide)
-	MOTIF WIDTH BEST POSSIBLE MATCH
-	----- ----- -------------------
-	  1    19   PMRNFDIQKFAGTWHEIAK
-	  2    20   NNVFWILDTDYKNYLIQYMC
-
-	PAIRWISE MOTIF CORRELATIONS:
-	MOTIF     1
-	----- -----
-	   2   0.24
-	No overly similar pairs (correlation > 0.60) found.
-
-	Random model letter frequencies (from non-redundant database):
-	A 0.073 C 0.018 D 0.052 E 0.062 F 0.040 G 0.069 H 0.022 I 0.056 K 0.058 
-	L 0.092 M 0.023 N 0.046 P 0.051 Q 0.041 R 0.052 S 0.074 T 0.059 V 0.064 
-	W 0.013 Y 0.033 
-********************************************************************************
-
-
-********************************************************************************
-SECTION I: HIGH-SCORING SEQUENCES
-********************************************************************************
-	- Each of the following 5 sequences has E-value less than 10.
-	- The E-value of a sequence is the expected number of sequences
-	  in a random database of the same size that would match the motifs as
-	  well as the sequence does and is equal to the combined p-value of the
-	  sequence times the number of sequences in the database.
-	- The combined p-value of a sequence measures the strength of the
-	  match of the sequence to all the motifs and is calculated by
-	    o finding the score of the single best match of each motif
-	      to the sequence (best matches may overlap),
-	    o calculating the sequence p-value of each score,
-	    o forming the product of the p-values,
-	    o taking the p-value of the product.
-	- The sequence p-value of a score is defined as the
-	  probability of a random sequence of the same length containing
-	  some match with as good or better a score.
-	- The score for the match of a position in a sequence to a motif
-	  is computed by by summing the appropriate entry from each column of
-	  the position-dependent scoring matrix that represents the motif.
-	- Sequences shorter than one or more of the motifs are skipped.
-	- The table is sorted by increasing E-value.
-********************************************************************************
-
-SEQUENCE NAME                      DESCRIPTION                   E-VALUE  LENGTH
--------------                      -----------                   -------- ------
-ICYA_MANSE                                                        5.1e-31    189
-BBP_PIEBR                                                           1e-29    173
-RETB_BOVIN                                                        4.8e-26    183
-MUP2_MOUSE                                                        2.4e-21    180
-LACB_BOVIN                                                        5.8e-21    178
-
-********************************************************************************
-
-
-
-********************************************************************************
-SECTION II: MOTIF DIAGRAMS
-********************************************************************************
-	- The ordering and spacing of all non-overlapping motif occurrences
-	  are shown for each high-scoring sequence listed in Section I.
-	- A motif occurrence is defined as a position in the sequence whose
-	  match to the motif has POSITION p-value less than 0.0001.
-	- The POSITION p-value of a match is the probability of
-	  a single random subsequence of the length of the motif
-	  scoring at least as well as the observed match.
-	- For each sequence, all motif occurrences are shown unless there
-	  are overlaps.  In that case, a motif occurrence is shown only if its
-	  p-value is less than the product of the p-values of the other
-	  (lower-numbered) motif occurrences that it overlaps.
-	- The table also shows the E-value of each sequence.
-	- Spacers and motif occurences are indicated by
-	   o -d-    `d' residues separate the end of the preceding motif 
-		    occurrence and the start of the following motif occurrence
-	   o [n]  occurrence of motif `n' with p-value less than 0.0001.
-********************************************************************************
-
-SEQUENCE NAME                      E-VALUE   MOTIF DIAGRAM
--------------                      --------  -------------
-ICYA_MANSE                          5.1e-31  13_[1]_67_[2]_70
-BBP_PIEBR                             1e-29  12_[1]_64_[2]_58
-RETB_BOVIN                          4.8e-26  10_[1]_71_[2]_63
-MUP2_MOUSE                          2.4e-21  23_[1]_62_[2]_56
-LACB_BOVIN                          5.8e-21  21_[1]_64_[2]_54
-
-********************************************************************************
-
-
-
-********************************************************************************
-SECTION III: ANNOTATED SEQUENCES
-********************************************************************************
-	- The positions and p-values of the non-overlapping motif occurrences
-	  are shown above the actual sequence for each of the high-scoring
-	  sequences from Section I.
-	- A motif occurrence is defined as a position in the sequence whose
-	  match to the motif has POSITION p-value less than 0.0001 as 
-	  defined in Section II.
-	- For each sequence, the first line specifies the name of the sequence.
-	- The second (and possibly more) lines give a description of the 
-	  sequence.
-	- Following the description line(s) is a line giving the length, 
-	  combined p-value, and E-value of the sequence as defined in Section I.
-	- The next line reproduces the motif diagram from Section II.
-	- The entire sequence is printed on the following lines.
-	- Motif occurrences are indicated directly above their positions in the
-	  sequence on lines showing
-	   o the motif number of the occurrence,
-	   o the position p-value of the occurrence,
-	   o the best possible match to the motif, and
-	   o columns whose match to the motif has a positive score (indicated 
-	     by a plus sign).
-********************************************************************************
-
-
-ICYA_MANSE
-  
-  LENGTH = 189  COMBINED P-VALUE = 1.02e-31  E-VALUE =  5.1e-31
-  DIAGRAM: 13_[1]_67_[2]_70
-
-                  [1]
-                  9.8e-19
-                  PMRNFDIQKFAGTWHEIAK
-                  +++++++++++++++++++
-1    GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAKLPLENENQGKCTIAEYKYDGKKASVYNSFVSNGVKEYMEGDLE
-
-                             [2]
-                             4.7e-20
-                             NNVFWILDTDYKNYLIQYMC
-                             + ++++++++++++++++++
-76   IAPDAKYTKQGKYVMTFKFGQRVVNLVPWVLATDYKNYAINYNCDYHPDKKAHSIHAWILSKSKVLEGNTKEVVD
-
-
-BBP_PIEBR
-  
-  LENGTH = 173  COMBINED P-VALUE = 2.02e-30  E-VALUE =    1e-29
-  DIAGRAM: 12_[1]_64_[2]_58
-
-                 [1]
-                 9.2e-18
-                 PMRNFDIQKFAGTWHEIAK
-                 +++++++++++++++++++
-1    NVYHDGACPEVKPVDNFDWSNYHGKWWEVAKYPNSVEKYGKCGWAEYTPEGKSVKVSNYHVIHGKEYFIEGTAYP
-
-                         [2]
-                         1.2e-19
-                         NNVFWILDTDYKNYLIQYMC
-                         ++++++++++++++++++++
-76   VGDSKIGKIYHKLTYGGVTKENVFNVLSTDNKNYIIGYYCKYDEDKKGHQDFVWVLSRSKVLTGEAKTAVENYLI
-
-
-RETB_BOVIN
-  
-  LENGTH = 183  COMBINED P-VALUE = 9.62e-27  E-VALUE =  4.8e-26
-  DIAGRAM: 10_[1]_71_[2]_63
-
-               [1]
-               1.5e-16
-               PMRNFDIQKFAGTWHEIAK
-               ++++++ ++++++++++++
-1    ERDCRVSSFRVKENFDKARFAGTWYAMAKKDPEGLFLQDNIVAEFSVDENGHMSATAKGRVRLLNNWDVCADMVG
-
-                              [2]
-                              3.7e-17
-                              NNVFWILDTDYKNYLIQYMC
-                              + ++++++++++++++++++
-76   TFTDTEDPAKFKMKYWGVASFLQKGNDDHWIIDTDYETFAVQYSCRLLNLDGTCADSYSFVFARDPSGFSPEVQK
-
-
-MUP2_MOUSE
-  
-  LENGTH = 180  COMBINED P-VALUE = 4.84e-22  E-VALUE =  2.4e-21
-  DIAGRAM: 23_[1]_62_[2]_56
-
-                            [1]
-                            3.2e-14
-                            PMRNFDIQKFAGTWHEIAK
-                            +++++ +++++++++++++
-1    MKMLLLLCLGLTLVCVHAEEASSTGRNFNVEKINGEWHTIILASDKREKIEDNGNFRLFLEQIHVLEKSLVLKFH
-
-                                  [2]
-                                  1.1e-14
-                                  NNVFWILDTDYKNYLIQYMC
-                                  +++++++++++++++++++
-76   TVRDEECSELSMVADKTEKAGEYSVTYDGFNTFTIPKTDYDNFLMAHLINEKDGETFQLMGLYGREPDLSSDIKE
-
-
-LACB_BOVIN
-  
-  LENGTH = 178  COMBINED P-VALUE = 1.15e-21  E-VALUE =  5.8e-21
-  DIAGRAM: 21_[1]_64_[2]_54
-
-                          [1]
-                          6.0e-15
-                          PMRNFDIQKFAGTWHEIAK
-                          ++++ ++++++++++++++
-1    MKCLLLALALTCGAQALIVTQTMKGLDIQKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQ
-
-                                  [2]
-                                  1.4e-13
-                                  NNVFWILDTDYKNYLIQYMC
-                                  ++++ +++++++ ++++++
-76   KWENGECAQKKIIAEKTKIPAVFKIDALNENKVLVLDTDYKKYLLFCMENSAEPEQSLACQCLVRTPEVDDEALE
-
-********************************************************************************
-
-
-CPU: tlb-sayonara.imb.uq.edu.au
-Time 0.008999 secs.
-
-mast meme/meme.lipocalin.oops
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<!DOCTYPE mast[
+<!ELEMENT mast (model, alphabet, motifs, sequences, runtime)>
+<!ATTLIST mast version CDATA #REQUIRED release CDATA #REQUIRED>
+<!ELEMENT model (command_line, max_correlation, remove_correlated, strand_handling, translate_dna, max_seq_evalue,
+    adj_hit_pvalue, max_hit_pvalue, max_weak_pvalue, host, when)>
+<!ELEMENT command_line (#PCDATA)>
+<!ELEMENT max_correlation (#PCDATA)>
+<!ELEMENT remove_correlated EMPTY>
+<!ATTLIST remove_correlated value (y|n) #REQUIRED>
+<!ELEMENT strand_handling EMPTY>
+<!ATTLIST strand_handling value (combine|separate|norc|protein) #REQUIRED>
+<!ELEMENT translate_dna EMPTY>
+<!ATTLIST translate_dna value (y|n) #REQUIRED>
+<!ELEMENT max_seq_evalue (#PCDATA)>
+<!ELEMENT adj_hit_pvalue EMPTY>
+<!ATTLIST adj_hit_pvalue value (y|n) #REQUIRED>
+<!ELEMENT max_hit_pvalue (#PCDATA)>
+<!ELEMENT max_weak_pvalue (#PCDATA)>
+<!ELEMENT host (#PCDATA)>
+<!ELEMENT when (#PCDATA)>
+<!ELEMENT alphabet (letter*)>
+<!ATTLIST alphabet type (amino-acid|nucleotide) #REQUIRED bg_source (preset|file|sequence_composition) #REQUIRED bg_file CDATA #IMPLIED>
+<!ELEMENT letter EMPTY>
+<!ATTLIST letter symbol CDATA #REQUIRED ambig (y|n) "n" bg_value CDATA #IMPLIED>
+<!ELEMENT motifs (motif*,correlation*,nos*)>
+<!ATTLIST motifs source CDATA #REQUIRED name CDATA #REQUIRED last_mod_date CDATA #REQUIRED>
+<!ELEMENT motif EMPTY>
+<!-- num is simply the loading order of the motif, it's superfluous but makes things easier for XSLT -->
+<!ATTLIST motif id ID #REQUIRED num CDATA #REQUIRED name CDATA #REQUIRED width CDATA #REQUIRED
+   best_f CDATA #REQUIRED best_r CDATA #IMPLIED bad (y|n) "n">
+<!-- for n > 1 motifs there should be (n * (n - 1)) / 2 correlations, obviously there are none for only 1 motif -->
+<!ELEMENT correlation EMPTY>
+<!ATTLIST correlation motif_a IDREF #REQUIRED motif_b IDREF #REQUIRED value CDATA #REQUIRED>
+<!-- nos: Nominal Order and Spacing diagram, a rarely used feature where mast can adjust pvalues for an expected motif spacing -->
+<!ELEMENT nos (expect*)>
+<!-- length is in the same unit as the motifs, which is not always the same unit as the sequence -->
+<!ATTLIST nos length CDATA #REQUIRED>
+<!-- the expect tags are expected to be ordered by pos ascending -->
+<!ELEMENT expect EMPTY>
+<!ATTLIST expect pos CDATA #REQUIRED gap CDATA #REQUIRED motif IDREF #REQUIRED>
+<!ELEMENT sequences (database*, sequence*)>
+<!-- the database tags are expected to be ordered in file specification order -->
+<!ELEMENT database EMPTY>
+<!ATTLIST database id ID #REQUIRED num CDATA #REQUIRED source CDATA #REQUIRED name CDATA #REQUIRED last_mod_date CDATA #REQUIRED 
+    seq_count CDATA #REQUIRED residue_count CDATA #REQUIRED type (amino-acid|nucleotide) #REQUIRED link CDATA #IMPLIED>
+<!-- the sequence tags are expected to be ordered by best combined p-value (of contained score tags) ascending -->
+<!ELEMENT sequence (score*,seg*)>
+<!ATTLIST sequence id ID #REQUIRED db IDREF #REQUIRED num CDATA #REQUIRED name CDATA #REQUIRED comment CDATA "" length CDATA #REQUIRED>
+<!ELEMENT score EMPTY>
+<!-- frame is the starting offset for translation of dna sequences which gives the lowest pvalues for the provided protein motifs -->
+<!ATTLIST score strand (both|forward|reverse) #REQUIRED frame (a|b|c) #IMPLIED combined_pvalue CDATA #REQUIRED evalue CDATA #REQUIRED>
+<!-- within each sequence the seg tags are expected to be ordered by start ascending -->
+<!ELEMENT seg (data,hit*)>
+<!ATTLIST seg start CDATA #REQUIRED>
+<!ELEMENT data (#PCDATA)>
+<!-- within each seg the hit tags are expected to be ordered by pos ascending and then forward strand first -->
+<!ELEMENT hit EMPTY>
+<!-- gap, while superfluous, makes creating motif diagrams for the text version much easier when using XSLT -->
+<!ATTLIST hit pos CDATA #REQUIRED gap CDATA #REQUIRED motif IDREF #REQUIRED pvalue CDATA #REQUIRED strand (forward|reverse) "forward" 
+    match CDATA #REQUIRED translation CDATA #IMPLIED>
+<!ELEMENT runtime EMPTY>
+<!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
+]>
+<mast version="4.8.1" release="Mon Jun 25 12:20:25 EST 2012">
+	<model>
+		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.lipocalin.oops /home/james/meme/scripts/../tests/common/lipocalin.s -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus</command_line>
+		<max_correlation>0.60</max_correlation>
+		<remove_correlated value="n"/>
+		<strand_handling value="protein"/>
+		<translate_dna value="n"/>
+		<max_seq_evalue>10</max_seq_evalue>
+		<adj_hit_pvalue value="n"/>
+		<max_hit_pvalue>0.0001</max_hit_pvalue>
+		<max_weak_pvalue>0.0001</max_weak_pvalue>
+		<host>tbl-squirrel</host>
+		<when>Mon Jun 25 12:50:41 2012</when>
+	</model>
+	<alphabet type="amino-acid" bg_source="preset">
+		<letter symbol="A" bg_value="0.073"/>
+		<letter symbol="C" bg_value="0.018"/>
+		<letter symbol="D" bg_value="0.052"/>
+		<letter symbol="E" bg_value="0.062"/>
+		<letter symbol="F" bg_value="0.040"/>
+		<letter symbol="G" bg_value="0.069"/>
+		<letter symbol="H" bg_value="0.022"/>
+		<letter symbol="I" bg_value="0.056"/>
+		<letter symbol="K" bg_value="0.058"/>
+		<letter symbol="L" bg_value="0.092"/>
+		<letter symbol="M" bg_value="0.023"/>
+		<letter symbol="N" bg_value="0.046"/>
+		<letter symbol="P" bg_value="0.051"/>
+		<letter symbol="Q" bg_value="0.041"/>
+		<letter symbol="R" bg_value="0.052"/>
+		<letter symbol="S" bg_value="0.074"/>
+		<letter symbol="T" bg_value="0.059"/>
+		<letter symbol="V" bg_value="0.064"/>
+		<letter symbol="W" bg_value="0.013"/>
+		<letter symbol="Y" bg_value="0.033"/>
+	</alphabet>
+	<motifs source="/home/james/meme/scripts/../tests/meme/meme.lipocalin.oops" name="/home/james/meme/scripts/../tests/meme/meme.lipocalin.oops" last_mod_date="Fri Jun 22 17:44:15 2012">
+		<motif id="motif_1" num="1" name="1" width="19" best_f="PMRNFDIQKFAGTWHEIAK"/>
+		<motif id="motif_2" num="2" name="2" width="20" best_f="NNVFWILDTDYKNYLIQYMC"/>
+		<correlation motif_a="motif_1" motif_b="motif_2" value="0.23"/>
+	</motifs>
+	<sequences>
+		<database id="db_1" num="1" source="/home/james/meme/scripts/../tests/common/lipocalin.s" name="/home/james/meme/scripts/../tests/common/lipocalin.s" last_mod_date="Wed Nov  9 18:52:42 2011" seq_count="5" residue_count="903" type="amino-acid"/>
+		<sequence id="seq_1_1" db="db_1" num="1" name="ICYA_MANSE" comment="" length="189">
+			<score strand="both" combined_pvalue="1.02e-31" evalue="5.1e-31"/>
+			<seg start="1">
+				<data>
+GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAKLPLENENQGKCTIAEYKYDGKKASVYNSFVSNGVKEYMEGDLE
+				</data>
+				<hit pos="14" gap="13" motif="motif_1" pvalue="9.8e-19" match="+++++++++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+IAPDAKYTKQGKYVMTFKFGQRVVNLVPWVLATDYKNYAINYNCDYHPDKKAHSIHAWILSKSKVLEGNTKEVVD
+				</data>
+				<hit pos="100" gap="67" motif="motif_2" pvalue="4.7e-20" match="+ ++++++++++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_3" db="db_1" num="3" name="BBP_PIEBR" comment="" length="173">
+			<score strand="both" combined_pvalue="2.02e-30" evalue="1e-29"/>
+			<seg start="1">
+				<data>
+NVYHDGACPEVKPVDNFDWSNYHGKWWEVAKYPNSVEKYGKCGWAEYTPEGKSVKVSNYHVIHGKEYFIEGTAYP
+				</data>
+				<hit pos="13" gap="12" motif="motif_1" pvalue="9.2e-18" match="+++++++++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+VGDSKIGKIYHKLTYGGVTKENVFNVLSTDNKNYIIGYYCKYDEDKKGHQDFVWVLSRSKVLTGEAKTAVENYLI
+				</data>
+				<hit pos="96" gap="64" motif="motif_2" pvalue="1.2e-19" match="++++++++++++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_4" db="db_1" num="4" name="RETB_BOVIN" comment="" length="183">
+			<score strand="both" combined_pvalue="9.62e-27" evalue="4.8e-26"/>
+			<seg start="1">
+				<data>
+ERDCRVSSFRVKENFDKARFAGTWYAMAKKDPEGLFLQDNIVAEFSVDENGHMSATAKGRVRLLNNWDVCADMVG
+				</data>
+				<hit pos="11" gap="10" motif="motif_1" pvalue="1.5e-16" match="++++++ ++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+TFTDTEDPAKFKMKYWGVASFLQKGNDDHWIIDTDYETFAVQYSCRLLNLDGTCADSYSFVFARDPSGFSPEVQK
+				</data>
+				<hit pos="101" gap="71" motif="motif_2" pvalue="3.7e-17" match="+ ++++++++++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_5" db="db_1" num="5" name="MUP2_MOUSE" comment="" length="180">
+			<score strand="both" combined_pvalue="4.84e-22" evalue="2.4e-21"/>
+			<seg start="1">
+				<data>
+MKMLLLLCLGLTLVCVHAEEASSTGRNFNVEKINGEWHTIILASDKREKIEDNGNFRLFLEQIHVLEKSLVLKFH
+				</data>
+				<hit pos="24" gap="23" motif="motif_1" pvalue="3.2e-14" match="+++++ +++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+TVRDEECSELSMVADKTEKAGEYSVTYDGFNTFTIPKTDYDNFLMAHLINEKDGETFQLMGLYGREPDLSSDIKE
+				</data>
+				<hit pos="105" gap="62" motif="motif_2" pvalue="1.1e-14" match="+++++++++++++++++++ "/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_2" db="db_1" num="2" name="LACB_BOVIN" comment="" length="178">
+			<score strand="both" combined_pvalue="1.15e-21" evalue="5.8e-21"/>
+			<seg start="1">
+				<data>
+MKCLLLALALTCGAQALIVTQTMKGLDIQKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQ
+				</data>
+				<hit pos="22" gap="21" motif="motif_1" pvalue="6.0e-15" match="++++ ++++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+KWENGECAQKKIIAEKTKIPAVFKIDALNENKVLVLDTDYKKYLLFCMENSAEPEQSLACQCLVRTPEVDDEALE
+				</data>
+				<hit pos="105" gap="64" motif="motif_2" pvalue="1.4e-13" match="++++ +++++++ ++++++ "/>
+			</seg>
+		</sequence>
+	</sequences>
+	<runtime cycles="96006" seconds="0.096"/>
+</mast>

@@ -186,10 +186,7 @@ double *get_cum_distr(
       cum[i] += cum[i-1];			// Not first letter.
     }
     if (0) {
-      char *string;
-      string = i2s(i);
-      fprintf(stderr, "i %d word %s cum %f\n", i, string, cum[i]);
-      free(string);
+      fprintf(stderr, "i %d cum %f\n", i, cum[i]);
     }
   }
 
@@ -249,9 +246,9 @@ SEQ_T *print_random_seqs (
 
     /*
       Generate letters by
-		1) random x ~ [0,1)
+	1) random x ~ [0,1)
         2) binary search of cum for cum[i-1]<x<=cum[i]
-		3) letter/codon is letters[i-1]
+	3) letter/codon is letters[i-1]
     */
     for (j=0; j<n; j++) {			/* generate letters/codons */
       double x = drand48();			/* random number */
@@ -274,7 +271,7 @@ SEQ_T *print_random_seqs (
         int mid = (lo+hi)/2;			/* midpoint */
         if (x > cum[mid+offset]) { lo = mid; } else { hi = mid; }
       }
-      //fprintf(stderr, "%11.8f %s\n", x, letters[x<cum[lo+offset] ? lo : lo+1]);
+      //fprintf(stderr, "%11.8f %s r %d\n", x, letters[x<cum[lo+offset] ? lo : lo+1], r);
       //fprintf(stderr, "%s", letters[x<cum[lo+offset] ? lo : lo+1]);
       buffer[j] = letters[x<cum[lo+offset] ? lo : lo+1][0];
     } /* generate letters/codons */
@@ -314,7 +311,7 @@ SEQ_T *gendb(
 				// 4: protein w/o ambigs
   char *bfile,      		// Name of Markov model file.
   int use_order,		// Order of Markov model to use.
-  double *f,			// 0-order model; used if bfile==NULL.
+  double *f,			// model; 0-order model used if bfile==NULL.
   int nseqs,			// Number of sequences.
   int min,			// Shortest sequence.
   int max,			// Longest sequence.
@@ -351,7 +348,7 @@ int main(int argc, char **argv) {
   int min         = LOWEST;             // Minimum sequence length.
   int max         = HIGHEST;            // Maximum sequence length.
   int use_order   = -1;			// Use order defined in bfile.
-  BOOLEAN_T type  = 0;			// (See usage statement.)
+  int type        = 0;			// (See usage statement.)
   BOOLEAN_T dummy = FALSE;		// Don't print dummy sequence.
 
   // Define command line options.

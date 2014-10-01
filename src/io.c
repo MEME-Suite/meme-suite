@@ -29,7 +29,7 @@
 	Returns a pointer to the line or NULL if at EOF when called.
 */
 /******************************************************************************/
-extern char *getline2(
+char *getline2(
   FILE *stream 				/* input stream */
 ) {
   char *s = NULL;			/* string to return */

@@ -21,7 +21,8 @@
 #define DNA0 "ACGT"                             /* minimal DNA alphabet */
 #define DNAB "ABCDGHKMNRSTUVWY*-"               /* BLAST DNA alphabet */
 #define PROTEIN0 "ACDEFGHIKLMNPQRSTVWY"         /* minimal protein alphabet */
-#define PROTEINB "ABCDEFGHIKLMNPQRSTUVWXYZ*-"   /* BLAST PROTEIN alphabet */
+//#define PROTEINB "ABCDEFGHIKLMNPQRSTUVWXYZ*-"   /* BLAST PROTEIN alphabet */
+#define PROTEINB "ABCDEFGHIJKLMNOPQRSTUVWXYZ*-"   /* BLAST PROTEIN alphabet */
 
 /*
   alphabet substitutions 
@@ -60,16 +61,18 @@
     "G",        /* G */
     "H",        /* H */
     "I",        /* I */
+    "IL",       /* J */
     "K",        /* K */
     "L",        /* L */
     "M",        /* M */
     "N",        /* N */
+    PROTEIN0,   /* O pyrrolysine */
     "P",        /* P */
     "Q",        /* Q */
     "R",        /* R */
     "S",        /* S */
     "T",        /* T */
-    PROTEIN0,   /* U */
+    PROTEIN0,   /* U selenocysteine */
     "V",        /* V */
     "W",        /* W */
     PROTEIN0,   /* X */
@@ -149,10 +152,12 @@ EXTERN int dnablen;
     0.069259642 /* G */,
     0.022405456 /* H */,
     0.056227000 /* I */,
+    0.0         /* J; added manually */,
     0.058435042 /* K */,
     0.091621836 /* L */,
     0.023044274 /* M */,
     0.046032137 /* N */,
+    0.0         /* O; added manually */,
     0.050623807 /* P */,
     0.040715284 /* Q */,
     0.051846246 /* R */,
@@ -182,10 +187,12 @@ EXTERN int dnablen;
    0.07363406 /* G */,
    0.02911862 /* H */,
    0.04092760 /* I */,
+   0.0        /* J; added manually */,
    0.05187635 /* K */,
    0.09566732 /* L */,
    0.01747826 /* M */,
    0.03216447 /* N */,
+   0.0        /* O; added manually */,
    0.06506016 /* P */,
    0.04180057 /* Q */,
    0.06748940 /* R */,
@@ -211,10 +218,12 @@ EXTERN int dnablen;
    0.05 /* G */,
    0.05 /* H */,
    0.05 /* I */,
+   0.0  /* J (ambiguity character for I or L) */,
    0.05 /* K */,
    0.05 /* L */,
    0.05 /* M */,
    0.05 /* N */,
+   0.0  /* O (ambiguity character for anything) */,
    0.05 /* P */,
    0.05 /* Q */,
    0.05 /* R */,

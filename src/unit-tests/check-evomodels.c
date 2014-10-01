@@ -14,6 +14,7 @@
 #include "../matrix.h"
 
 static const double epsilon = 0.000001;
+static const ALPH_T alph = DNA_ALPH;
 
 /*******************************************************************
  * This function compares the transition probabilility matrix for two
@@ -25,8 +26,8 @@ void compare_prob_matrices_for_models( EVOMODEL_T* model1, EVOMODEL_T* model2) {
   const char* name2 = get_model_name(model2);
   double t;
   for (t = 0.0; t < 2.0; t += 0.2) {
-    MATRIX_T* m1 = get_model_prob_matrix(t, model1);
-    MATRIX_T* m2 = get_model_prob_matrix(t, model2);
+    MATRIX_T* m1 = get_model_prob_matrix(alph, t, model1);
+    MATRIX_T* m2 = get_model_prob_matrix(alph, t, model2);
     fail_unless(
       fabs(get_matrix_cell(0, 0, m1) - get_matrix_cell(0, 0, m2)) < epsilon,
       "%s and %s Model A -> A transition prob. disagree at time %3.1f", 
@@ -181,7 +182,7 @@ START_TEST(test_jc_model) {
     // From "Biological Sequence Analysis, page 195"
     double st = 0.25 * (1.0 - exp(-4.0 * rate * t / 3.0));
     double rt = 1 - 3.0 * st;
-    MATRIX_T* m = get_model_prob_matrix(t, jc_model);
+    MATRIX_T* m = get_model_prob_matrix(alph, t, jc_model);
     fail_unless(fabs(get_matrix_cell(0, 0, m) - rt) < epsilon,
       "JC Model A -> A transition prob. incorrect at time %3.1f", t);
     fail_unless(fabs(get_matrix_cell(0, 1, m) - st) < epsilon,
@@ -235,7 +236,7 @@ START_TEST(test_k2_model) {
       - 2.0 * exp(-(rate * t * (2.0 * transition_transversion + 1.0)
       / (transition_transversion + 1.0))));
     double rt = 1.0 - 2.0 * st - ut;
-    MATRIX_T* m = get_model_prob_matrix(t, k2_model);
+    MATRIX_T* m = get_model_prob_matrix(alph, t, k2_model);
     fail_unless(fabs(get_matrix_cell(0, 0, m) - rt) < epsilon,
       "K2 Model A -> A transition prob. incorrect at time %3.1f", t);
     fail_unless(fabs(get_matrix_cell(0, 1, m) - st) < epsilon,
@@ -282,7 +283,7 @@ START_TEST(test_jc_rate_matrix) {
   for (t = 0.0; t < 2.0; t += 0.2) {
     MATRIX_T* m = get_model_rate_matrix(jc_model);
     MATRIX_T* r = matrix_exponential(t, m);
-    MATRIX_T* p = get_model_prob_matrix(t, jc_model);
+    MATRIX_T* p = get_model_prob_matrix(alph, t, jc_model);
     check_matrix_row_sums(p, "JC");
     check_matrix_equality(r, p, t, "JC");
     free_matrix(m);
@@ -318,7 +319,7 @@ START_TEST(test_k2_rate_matrix) {
   for (t = 0.0; t < 2.0; t += 0.1) {
     MATRIX_T* m = get_model_rate_matrix(k2_model);
     MATRIX_T* r = matrix_exponential(t, m);
-    MATRIX_T* p = get_model_prob_matrix(t, k2_model);
+    MATRIX_T* p = get_model_prob_matrix(alph, t, k2_model);
     check_matrix_row_sums(p, "K2");
     check_matrix_equality(r, p, t, "K2");
     free_matrix(m);
@@ -352,7 +353,7 @@ START_TEST(test_f81_rate_matrix) {
   for (t = 0.0; t < 2.0; t += 0.1) {
     MATRIX_T* m = get_model_rate_matrix(f81_model);
     MATRIX_T* r = matrix_exponential(t, m);
-    MATRIX_T* p = get_model_prob_matrix(t, f81_model);
+    MATRIX_T* p = get_model_prob_matrix(alph, t, f81_model);
     check_matrix_row_sums(p, "F81");
     check_matrix_equality(r, p, t, "F81");
     free_matrix(m);
@@ -388,7 +389,7 @@ START_TEST(test_hky_rate_matrix) {
   for (t = 0.0; t < 2.0; t += 0.1) {
     MATRIX_T* m = get_model_rate_matrix(hky_model);
     MATRIX_T* r = matrix_exponential(t, m);
-    MATRIX_T* p = get_model_prob_matrix(t, hky_model);
+    MATRIX_T* p = get_model_prob_matrix(alph, t, hky_model);
     check_matrix_row_sums(p, "HKY");
     check_matrix_equality(r, p, t, "HKY");
     free_matrix(m);
@@ -424,7 +425,7 @@ START_TEST(test_f84_rate_matrix) {
   for (t = 0.0; t < 2.0; t += 0.1) {
     MATRIX_T* m = get_model_rate_matrix(f84_model);
     MATRIX_T* r = matrix_exponential(t, m);
-    MATRIX_T* p = get_model_prob_matrix(t, f84_model);
+    MATRIX_T* p = get_model_prob_matrix(alph, t, f84_model);
     check_matrix_row_sums(p, "F84");
     check_matrix_equality(r, p, t, "F84");
     free_matrix(m);
@@ -565,8 +566,8 @@ START_TEST(test_hbf81_model) {
   // Check the rate matrix
   MATRIX_T* f81_rate_matrix = get_model_rate_matrix(f81_model);
   MATRIX_T* hbf81_rate_matrix = get_model_rate_matrix(hbf81_model);
-  MATRIX_T* f81_prob_matrix = get_model_prob_matrix(1.0, f81_model);
-  MATRIX_T* hbf81_prob_matrix = get_model_prob_matrix(1.0, hbf81_model);
+  MATRIX_T* f81_prob_matrix = get_model_prob_matrix(alph, 1.0, f81_model);
+  MATRIX_T* hbf81_prob_matrix = get_model_prob_matrix(alph, 1.0, hbf81_model);
   int i, j;
   for(i = 0; i < 4; i++) {
     double hbf81_rate_sum = 0.0;
@@ -636,7 +637,7 @@ START_TEST(test_hbhky_model) {
   make_halpern_bruno_model(hky_model, site_specific_freqs);
   // Check the rate matrix
   MATRIX_T* rate_matrix = get_model_rate_matrix(hky_model);
-  MATRIX_T* prob_matrix = get_model_prob_matrix(1.0, hky_model);
+  MATRIX_T* prob_matrix = get_model_prob_matrix(alph, 1.0, hky_model);
   int i, j;
   for(i = 0; i < 4; i++) {
     double rate_sum = 0.0;
@@ -667,7 +668,6 @@ START_TEST(test_hbhky_model) {
 END_TEST
 
 static void setup (void) {
-  set_alphabet(2, "ACGT");
 }
 
 static void teardown (void) {

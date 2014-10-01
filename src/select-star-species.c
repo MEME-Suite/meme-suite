@@ -24,7 +24,7 @@ static double binomial(double n, double m) {
   if (n < 0 || m < 0) {
     die(
       "Arguments to binomial were %f, and %f. "
-      "They must be greater then or equal to 0.",
+      "They must be greater than or equal to 0.",
       n,
       m
     );

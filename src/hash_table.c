@@ -43,24 +43,41 @@ HASH_TABLE_ENTRY *hash_lookup_internal(char *key1, int key2, HASH_TABLE ht, int 
 
 /**********************************************************************/
 /*
-	hash
+        hash
 
-	Hashing function for <string, int> items.
+        Hashing function for <string, int> items.
+
+        Adapted from a string hashing function djb2 at http://www.cse.yorku.ca/~oz/hash.html
+        and a int hashing function at http://stackoverflow.com/a/12996028/66387
+
+        For best results the hash table size should be a prime number
 */
 /**********************************************************************/
 static int hash_keys(
-  char *key1, 				/* character key */
-  int key2,				/* integer key */
-  int n					/* modulo */
+  char *key1,                        /* character key */
+  unsigned long key2,                /* integer key */
+  int n                              /* modulo */
 )
 {
-  int i, p, d;
+  // djb2, see http://www.cse.yorku.ca/~oz/hash.html
+  unsigned long hash = 5381;
+  int c;
 
-  for (i=0, d=1, p=key2; key1[i] != 0; i++, d *= 256) {
-    if (d >= two24) d = 1;		/* d<2**23 insures d*key1<2**31 */
-    p += (d * key1[i]) % n;
-  }
-  return p % n;
+  while ((c = *key1++))
+      hash = ((hash << 5) + hash) ^ c; /* (hash * 33) ^ c */
+
+  // combine second key, I made this bit up so it may have problems
+  hash ^= key2;
+
+  // See http://stackoverflow.com/a/12996028/66387
+  // the description seems to imply it makes use of the
+  // Avalanche Effect ( http://en.wikipedia.org/wiki/Avalanche_effect )
+  hash = ((hash >> 16) ^ hash) * 0x45d9f3b;
+  hash = ((hash >> 16) ^ hash) * 0x45d9f3b;
+  hash = ((hash >> 16) ^ hash);
+
+  // finally constrain to the hash table size
+  return hash % n;
 }
 
 
@@ -71,7 +88,7 @@ static int hash_keys(
 	Get the number of entries in the hash table.
 */
 /**********************************************************************/
-extern int get_num_entries(
+int get_num_entries(
   HASH_TABLE ht
 )
 {

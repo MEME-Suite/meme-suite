@@ -14,6 +14,9 @@
 #include "../substmatrix-table.h"
 #include "../tree.h"
 
+
+static const ALPH_T alph = DNA_ALPH;
+
 /****************************************************************************
  * This function peforms basic testinng the build_substmatrix_table
  ****************************************************************************/
@@ -42,7 +45,7 @@ START_TEST(test_build_substmatrix_table) {
   models[0] = make_model(JC_MODEL, 2.0, 0.5, 0.0, freqs, FALSE);
   models[1] = make_model(JC_MODEL, 1.0, 0.5, 0.0, freqs, FALSE);
   SUBSTMATRIX_TABLE_T* table;
-  table =  make_substmatrix_table(tree, 2, models);
+  table =  make_substmatrix_table(alph, tree, 2, models);
   int table_length = get_substmatrix_table_length(table);
   fail_unless(table_length == 2);
 
@@ -57,7 +60,7 @@ START_TEST(test_build_substmatrix_table) {
     for (j = 0; j < array_length; j++) {
       double t = get_substmatrix_time(a, j);
       MATRIX_T* m = get_substmatrix_for_time(a, t);
-      MATRIX_T* n = get_model_prob_matrix(t, models[i]);
+      MATRIX_T* n = get_model_prob_matrix(alph, t, models[i]);
       fail_unless(equal_matrices(0.001, m, n));
       free_matrix(m);
       free_matrix(n);
@@ -73,7 +76,6 @@ START_TEST(test_build_substmatrix_table) {
 END_TEST
 
 static void setup (void) {
-  set_alphabet(2, "ACGT");
 }
 
 static void teardown (void) {

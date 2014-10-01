@@ -8,6 +8,7 @@
  **************************************************************************/
 
 #include <assert.h>
+#include <libexslt/exslt.h>
 #include "alphabet.h"
 #include "utils.h"
 #include "xml-util.h"
@@ -34,19 +35,16 @@ xmlXPathObjectPtr xpath_query(
 
 /***********************************************************************
  * Check if property from an XML node exists.
- * Caller is responsible for freeing the xmlChar string.
  ***********************************************************************/
 BOOLEAN_T check_xml_node_property(
   xmlNodePtr node, 
   char* property_name
 ) {
-
+  BOOLEAN_T exists;
   xmlChar* property = xmlGetProp(node, BAD_CAST property_name);
-  if (property == NULL) {
-    return FALSE;
-  } else {
-	return TRUE;
-  }
+  exists = (property != NULL);
+  free(property);
+  return exists;
 }
 
 /***********************************************************************
@@ -74,7 +72,8 @@ xmlChar* read_xml_node_property(
 /***********************************************************************
  * Read and set the alphabet from a parsed XML document.
  ***********************************************************************/
-void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
+ALPH_T read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
+  ALPH_T alph;
 
   xmlXPathObjectPtr xpathObj = NULL;
   xmlChar* property = NULL;
@@ -106,24 +105,25 @@ void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
     xmlFree(property);
   }
   buffer[i] = 0;
-  set_alphabet(verbosity, buffer);
+  alph = alph_type(buffer, alph_size+1);
 
   myfree(buffer);
   xmlXPathFreeObject(xpathObj);
 
+  return alph;
 }
 
 /***********************************************************************
  * Read the background letter frequencies from XML.
  * Caller is responsible for freeing the returned array.
  ***********************************************************************/
-ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
+ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt, ALPH_T alph) {
 
   xmlXPathObjectPtr xpathObj = NULL;
   ATYPE    value;
   ARRAY_T* bg_freqs;
 
-  int alph_size = get_alph_size(ALPH_SIZE);
+  int a_size = alph_size(alph, ALPH_SIZE);
 
   // Use XPATH to get the background frequencies from XML
   xpathObj = xpath_query(
@@ -134,10 +134,10 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
   xmlXPathFreeObject(xpathObj);
 
   // The number of background frequences should match the alphabet size.
-  assert(num_values == alph_size);
+  assert(num_values == a_size);
 
   // Allocate the array.
-  bg_freqs= allocate_array(get_alph_size(ALL_SIZE));
+  bg_freqs= allocate_array(alph_size(alph, ALL_SIZE));
 
   // XML doesn't enforce any order on the emission probability values,
   // so force reading bg frequency values in alphabet order.
@@ -145,14 +145,14 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
   char xpath_expression[MAX_XPATH_EXPRESSION];
   xmlNodePtr currValueNode = NULL;
   int i_node = 0;
-  for (i_node = 0; i_node < alph_size; i_node++) {
+  for (i_node = 0; i_node < a_size; i_node++) {
     // Build the XPATH expression to get bg freq for a character.
     snprintf(
       xpath_expression,
       MAX_XPATH_EXPRESSION,
       "//*/background_frequencies/"
       "alphabet_array/value[@letter_id='letter_%c']",
-      get_alph_char(i_node)
+      alph_char(alph, i_node)
     );
     // Read the selected bg frequency.
     xpathObj = xpath_query(xpath_ctxt, xpath_expression);
@@ -164,6 +164,12 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
     value = xmlXPathCastNodeToNumber(currValueNode);
     set_array_item(i_node, value, bg_freqs);
   }
+
+  // Make sure the frequencies add up to 1.0. 
+  normalize_subarray(0, a_size, 0.0, bg_freqs);
+
+  // Fill in ambiguous characters. 
+  calc_ambigs(alph, FALSE, bg_freqs);
 
   return bg_freqs;
 
@@ -192,6 +198,7 @@ BOOLEAN_T print_xml_filename_to_file_using_stylesheet(
     fprintf(stderr, "Unable to parse input file %s.\n", input_file_path);
     return FALSE;
   }
+  exsltRegisterAll();
   stylesheet = xsltParseStylesheetFile((const xmlChar *) stylesheet_file_path);
   if (!stylesheet) {
     fprintf(stderr, "Unable to parse stylesheet %s.\n", stylesheet_file_path);
@@ -240,6 +247,7 @@ BOOLEAN_T print_xml_filename_to_filename_using_stylesheet(
 
   xmlSubstituteEntitiesDefault(PERFORM_ENTITY_SUBST);
   xmlLoadExtDtdDefaultValue = 0;
+  exsltRegisterAll();
 
   stylesheet = xsltParseStylesheetFile((const xmlChar *) stylesheet_file_path);
   if (!stylesheet) {
@@ -271,11 +279,12 @@ BOOLEAN_T print_xml_filename_to_filename_using_stylesheet(
     );
   }
 
+  xsltFreeStylesheet(stylesheet);
   xmlFreeDoc(output_doc);
   xmlFreeDoc(input_doc);
-  xsltFreeStylesheet(stylesheet);
+  xsltCleanupGlobals();
+  xmlCleanupParser();
 
   return TRUE;
 
 } /* print_xml_file_html */
-

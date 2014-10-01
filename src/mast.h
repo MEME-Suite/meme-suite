@@ -49,8 +49,18 @@ typedef struct score {
 	Procedures
 */
 
+SCORE **score_it(
+  BOOLEAN xlate_dna,    /* database is DNA and motifs protein */
+  BOOLEAN reverse_comp, /* same effect as reverse complementing the motifs */
+  LO *los[],            /* array of pointers to log-odds matrices */
+  int nmotifs,          /* number of motifs */
+  char *sequence,       /* sequence */
+  long length           /* length of the sequence */
+);
+
 extern SCORE **score_sequence(
   STYPE stype,		/* handling of different DNA strands */
+  BOOLEAN neg_strand, /* strand to score, makes no difference to combine mode */
   BOOLEAN xlate_dna,	/* database is DNA and motifs protein */
   char *sequence,	/* the sequence to score */
   long length,		/* length of the sequence */
@@ -59,21 +69,23 @@ extern SCORE **score_sequence(
 );
 
 extern TILING score_tile_diagram(
-  char *sequence,			/* sequence to score and tile */
-  long length,				/* length of sequence */
-  LO *los[],				/* array of pointers to lo matrices */
-  int nmotifs,				/* number motifs read */
-  BOOLEAN dna,                          /* database is DNA */
-  STYPE stype,				/* handling of different strands */
-  BOOLEAN xlate_dna,			/* database is DNA and motifs protein */
-  BOOLEAN best_motifs,                  /* show only best motifs in diagrams */
-  BOOLEAN print_p,			/* print p-value in block if TRUE */
-  double **pv,				/* p-value tables for each motif */
-  double m_thresh,			/* maximum motif p-value to print */
-  double w_thresh,			/* maximum motif p-value-- weak hits */
-  BOOLEAN use_seq_p, 			/* use sequence not position p-values */
-  BOOLEAN hit_list,                     /* create hit list instead of diagram */
-  char *name                            /* name of sequence; only used if hit_list=TRUE */
+  FILE *mast_out,       /* output */
+  char *sequence,       /* sequence to score and tile */
+  long length,          /* length of sequence */
+  LO *los[],            /* array of pointers to lo matrices */
+  int nmotifs,          /* number motifs read */
+  BOOLEAN dna,          /* database is DNA */
+  STYPE stype,          /* handling of different strands */
+  BOOLEAN neg_strand,   /* for dna sequences, score the negative strand */
+  BOOLEAN xlate_dna,    /* database is DNA and motifs protein */
+  BOOLEAN best_motifs,  /* show only best motifs in diagrams */
+  BOOLEAN print_p,      /* print p-value in block diagram */
+  double **pv,          /* p-value tables for each motif */
+  double m_thresh,      /* maximum motif p-value to print */
+  double w_thresh,      /* maximum motif p-value-- weak hits */
+  BOOLEAN use_seq_p,    /* use sequence not position p-values */
+  BOOLEAN hit_list,     /* create hit list instead of diagram */
+  char *name            /* name of sequence; only used if hit_list=TRUE */
 );
 
 extern void print_diagram(
@@ -99,7 +111,7 @@ extern double qfast(
 
 extern double *init_mast_background(
   char *bfile,				/* name of background file */
-  char *alphabet,			/* motif alphabet */
+  const char *alphabet,			/* motif alphabet */
   STYPE stype,				/* handling of DNA strands */
   BOOLEAN translate_dna,		/* DNA sequences and protein motifs */
   char **blast_alphabet,		/* corresponding BLAST alphabet */

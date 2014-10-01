@@ -63,12 +63,14 @@ ARRAYLST_T *arraylst_create() {
 
 /*
  * arraylst_destroy
- * Destroys the array list. User must deallocate contained
- * items themselves.
+ * Destroys the array list. Will optionally destroy the contained items if
+ * passed a destructor function. For simple things passing free will surfice.
  */
-void arraylst_destroy(ARRAYLST_T *arraylst) {
+void arraylst_destroy(void (*optional_item_destructor)(void*), ARRAYLST_T *arraylst) {
   //test parameters
   if (arraylst == NULL) die("arraylst_destroy: arraylst is null!\n");
+
+  if (optional_item_destructor != NULL) arraylst_apply(optional_item_destructor, arraylst);
 
   if (arraylst->cur_alloc > 0) free(arraylst->array);
   free(arraylst);
@@ -159,9 +161,10 @@ int arraylst_size(ARRAYLST_T *arraylst) {
  */
 void arraylst_put_n(int times, int index, void *item, ARRAYLST_T *arraylst) {
   //test parameters
-  if (arraylst == NULL)                     die("arraylst_put_n: arraylst is null!\n");
-  if (index < 0 || index > arraylst->size)  die("arraylst_put_n: index must be between zero and size inclusive.\n");
-  if (times <= 0)                           die("arraylst_put_n: times must be larger than zero.\n");
+  if (arraylst == NULL) { die("arraylst_put_n: arraylst is null!\n"); }
+  if (index < 0 || index > arraylst->size) { die("arraylst_put_n: index must be between zero and size inclusive.\n"); }
+  if (times < 0) { die("arraylst_put_n: times must be larger or equal to zero.\n"); }
+  else if (times == 0) { return; }
   //ensure we have enough space
   int new_size = arraylst->size + times;
   if (new_size > arraylst->cur_alloc) {
@@ -216,6 +219,32 @@ void arraylst_add(void *item, ARRAYLST_T *arraylst) {
 }
 
 /*
+ * arraylst_set
+ * The passed item is set to be at the passed index.
+ */
+void arraylst_set(int index, void *item, ARRAYLST_T *arraylst) {
+  // test parameters
+  if (arraylst == NULL)                     die("arraylst_set: arraylst is NULL!\n");
+  if (index < 0 || index >= arraylst->size) die("arraylst_set: index must be within bounds.\n");
+  arraylst->array[index] = item;
+}
+
+/*
+ * arraylst_swap
+ * The items at the passed indexes are swapped
+ */
+void arraylst_swap(int index1, int index2, ARRAYLST_T *arraylst) {
+  void *temp;
+  // test parameters
+  if (arraylst == NULL)                       die("arraylst_set: arraylst is NULL!\n");
+  if (index1 < 0 || index1 >= arraylst->size) die("arraylst_set: index1 must be within bounds.\n");
+  if (index2 < 0 || index2 >= arraylst->size) die("arraylst_set: index2 must be within bounds.\n");
+  temp = arraylst->array[index1];
+  arraylst->array[index1] = arraylst->array[index2];
+  arraylst->array[index2] = temp;
+}
+
+/*
  * arraylst_get
  * Gets the item at the passed index. Dies if the index is
  * out of bounds.
@@ -229,17 +258,25 @@ void *arraylst_get(int index, ARRAYLST_T *arraylst) {
 
 /*
  * arraylst_remove_range
- * The items in the range are removed from the list
- * and the item that was at index is returned.
+ * The items in the range are removed from the list and if a destructor is specified they are destroyed.
+ * If a destructor is not specified the item that was at index is returned otherwise NULL is returned.
  */
-void *arraylst_remove_range(int index, int count, ARRAYLST_T *arraylst) {
+void *arraylst_remove_range(int index, int count, void (*optional_item_destructor)(void*), ARRAYLST_T *arraylst) {
+  void *item; 
   // test parameters
   if (arraylst == NULL)                       die("arraylst_remove_range: arraylst is NULL!\n"); 
   if (count < 1)                              die("arraylst_remove_range: count must be one or more elements.\n"); 
   if (index < 0 || index >= arraylst->size)   die("arraylst_remove_range: index must be within bounds.\n");
   if(index + count > arraylst->size)          die("arraylst_remove_range: index + count is larger than size!\n");
-  // get the item to return
-  void* item = arraylst->array[index];
+  
+  // destroy the items if we can
+  if (optional_item_destructor != NULL) {
+    item = NULL;
+    arraylst_apply_range(optional_item_destructor, index, count, arraylst);
+  } else {
+    // get the item to return
+    item = arraylst->array[index];
+  }
   // move the pointers after the removed range in to fill the deleted spot
   if (index + count < arraylst->size) {
     memmove(arraylst->array+(index), arraylst->array+(index + count), sizeof(void*)*(arraylst->size - index - count));
@@ -264,10 +301,10 @@ void *arraylst_remove_range(int index, int count, ARRAYLST_T *arraylst) {
  * arraylst_clear
  * Clear the array list of any items.
  */
-void arraylst_clear(ARRAYLST_T *arraylst) {
+void arraylst_clear(void (*optional_item_destructor)(void*), ARRAYLST_T *arraylst) {
   // test parameters
   if (arraylst == NULL) die("arraylst_clear: arraylst is NULL!\n"); 
-  if (arraylst->size > 0) arraylst_remove_range(0, arraylst->size, arraylst);
+  if (arraylst->size > 0) arraylst_remove_range(0, arraylst->size, optional_item_destructor, arraylst);
 }
 
 /*
@@ -276,7 +313,7 @@ void arraylst_clear(ARRAYLST_T *arraylst) {
  * and returned. Dies if the index is out of bounds.
  */
 void *arraylst_remove(int index, ARRAYLST_T *arraylst) {
-  return arraylst_remove_range(index, 1, arraylst);
+  return arraylst_remove_range(index, 1, NULL, arraylst);
 }
 
 /*
@@ -286,7 +323,104 @@ void *arraylst_remove(int index, ARRAYLST_T *arraylst) {
  */
 void *arraylst_take(ARRAYLST_T *arraylst) {
   if (arraylst->size == 0) die("arraylst_take: No more items to take from arraylst!\n");
-  return arraylst_remove_range(arraylst->size-1, 1, arraylst);
+  return arraylst_remove_range(arraylst->size-1, 1, NULL, arraylst);
+}
+
+/*
+ * arraylst_map_range
+ * Applies a function to each item in a range of the array list and updates 
+ * the item to what was returned from the function.
+ */
+void arraylst_map_range(void* (*map_fun)(void*), int index, int count, ARRAYLST_T *arraylst) {
+  int i;
+  if (arraylst == NULL)                       die("arraylst_map_range: arraylst is NULL!\n"); 
+  if (map_fun == NULL)                        die("arraylst_map_range: map_fun is NULL!\n");
+  if (count < 0)                              die("arraylst_map_range: count must be zero or more elements.\n"); 
+  if (index < 0 || index > arraylst->size)    die("arraylst_map_range: index must be within bounds.\n");
+  if(index + count > arraylst->size)          die("arraylst_map_range: index + count is larger than size!\n");
+  for (i = index; i < count; ++i) {
+    arraylst->array[i] = map_fun(arraylst->array[i]);
+  }
+}
+
+/*
+ * arraylst_map
+ * Applies a function to each item of the array list and updates it to what 
+ * was returned.
+ */
+void arraylst_map(void* (*map_fun)(void*), ARRAYLST_T *arraylst) {
+  int i;
+  if (arraylst == NULL)                       die("arraylst_map: arraylst is NULL!\n"); 
+  if (map_fun == NULL)                        die("arraylst_map: map_fun is NULL!\n");
+  for (i = 0; i < arraylst->size; ++i) {
+    arraylst->array[i] = map_fun(arraylst->array[i]);
+  }
+}
+
+/*
+ * arraylst_apply_range
+ * Applies a function to each item in a range of the array list.
+ */
+void arraylst_apply_range(void (*fun)(void*), int index, int count, ARRAYLST_T *arraylst) {
+  int i;
+  if (arraylst == NULL)                       die("arraylst_map_range: arraylst is NULL!\n"); 
+  if (fun == NULL)                            die("arraylst_map_range: fun is NULL!\n");
+  if (count < 0)                              die("arraylst_map_range: count must be zero or more elements.\n"); 
+  if (index < 0 || index > arraylst->size)    die("arraylst_map_range: index must be within bounds.\n");
+  if(index + count > arraylst->size)          die("arraylst_map_range: index + count is larger than size!\n");
+  for (i = index; i < count; ++i) {
+    fun(arraylst->array[i]);
+  }
+}
+
+/*
+ * arraylst_apply
+ * Applies a function to each item of the array list.
+ */
+void arraylst_apply(void (*fun)(void*), ARRAYLST_T *arraylst) {
+  int i;
+  if (arraylst == NULL)                       die("arraylst_apply: arraylst is NULL!\n"); 
+  if (fun == NULL)                            die("arraylst_apply: fun is NULL!\n");
+  for (i = 0; i < arraylst->size; ++i) {
+    fun(arraylst->array[i]);
+  }
+}
+
+/*
+ * arraylst_accumulate_range
+ * Applies a function to each item in a range of the array list combining it 
+ * with an accumulated value. The accumulated value is returned.
+ */
+void* arraylst_accumulate_range(void (*accumulator_fun)(void*, void*), void *initval, int index, int count, ARRAYLST_T *arraylst) {
+  int i;
+  void *val;
+  if (arraylst == NULL)                       die("arraylst_accumulate_range: arraylst is NULL!\n"); 
+  if (accumulator_fun == NULL)                die("arraylst_accumulate_range: accumulator_fun is NULL!\n");
+  if (count < 0)                              die("arraylst_accumulate_range: count must be zero or more elements.\n"); 
+  if (index < 0 || index > arraylst->size)    die("arraylst_accumulate_range: index must be within bounds.\n");
+  if(index + count > arraylst->size)          die("arraylst_accumulate_range: index + count is larger than size!\n");
+  val = initval;
+  for (i = index; i < count; ++i) {
+    accumulator_fun(arraylst->array[i], val);
+  }
+  return val;
+}
+
+/*
+ * arraylst_accumulate
+ * Applies a function to each item of the array list combining it with an 
+ * accumulated value. The accumulated value is returned.
+ */
+void* arraylst_accumulate(void (*accumulator_fun)(void*, void*), void *initval, ARRAYLST_T *arraylst) {
+  int i;
+  void *val;
+  if (arraylst == NULL)                       die("arraylst_accumulate: arraylst is NULL!\n"); 
+  if (accumulator_fun == NULL)                die("arraylst_accumulate: accumulator_fun is NULL!\n");
+  val = initval;
+  for (i = 0; i < arraylst->size; ++i) {
+    accumulator_fun(arraylst->array[i], val);
+  }
+  return val;
 }
 
 /*
@@ -321,3 +455,5 @@ int arraylst_compar_txt(const void *v1, const void *v2) {
   char* s2 = *((char**)v2);
   return strcmp(s1, s2);
 }
+
+

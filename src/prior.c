@@ -17,6 +17,10 @@
 #include "meme.h"
 #define MAXS	200
 static BOOLEAN first_time = TRUE;
+// for getting rid of gcc's annoying warn_unused_result
+static inline void ignore_value (int i) { (void) i; }
+static inline void ignore_ptr (void* p) { (void) p; } 
+static inline void test_value (int test) { if (!test) die("IO function failed\n"); }
 
 #define LogAddLog(x, y) ((x) > (y) ? LogAddLog1((x),(y)) : LogAddLog1((y),(x)))
 #define LogAddLog1(x,y) ((x)-(y) > BITS ? (x) : (x) + log(1+exp((y)-(x))))
@@ -53,6 +57,35 @@ PriorLib *alloc_PriorLib(int l, int Alpha)
 }
 
 /* ---------------------------------------------------------------------- */
+void free_PriorLib(PriorLib *plib) 
+/*
+ *    plib    PriorLib struct to deallocate
+ */
+{
+  int i;
+  if (plib == NULL) return;
+  free(plib->Mix);
+  free(plib->B);
+  free(plib->FullUpdate);
+  free(plib->QUpdate);
+  for (i = 0; i < plib->L; i++) {
+    free(plib->Distr[i]);
+    free(plib->StructID[i]);
+    free(plib->Comment[i]);
+  }
+  // set pointers to null
+  memset(plib->Distr, 0, sizeof(Real *) * plib->L);
+  memset(plib->StructID, 0, sizeof(char *) * plib->L);
+  memset(plib->Comment, 0, sizeof(char *) * plib->L);
+  free(plib->Distr);
+  free(plib->StructID);
+  free(plib->Comment);
+  // set pointers to null
+  memset(plib, 0, sizeof(PriorLib));
+  free(plib);
+}
+
+/* ---------------------------------------------------------------------- */
 PriorLib *read_PriorLib(char *plib_name, double desired_beta)
 /*
 	plib_name	name of prior library file
@@ -79,7 +112,7 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta)
 	}
 
 	token = "Alphabet="; line++;
-        fscanf(fp,"%s %s\n", checkstr, alphabet);
+        test_value(fscanf(fp,"%s %s\n", checkstr, alphabet) == 2);
         if (strcmp(checkstr, token)) {
 	  fprintf(stderr, "Line %d of prior library file \n %s \n"
 	    "should start with \"%s\" "
@@ -89,7 +122,7 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta)
 	Alpha = strlen(alphabet);
 
 	token = "NumDistr="; line++;
-        fscanf(fp,"%s %d\n", checkstr, &l);
+        test_value(fscanf(fp,"%s %d\n", checkstr, &l) == 2);
         if (strcmp(checkstr, token)) {
 	  fprintf(stderr, "Line %d of prior library file \n %s \n"
 	    "should start with \"%s\" "
@@ -118,43 +151,43 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta)
         {
 
         /* Get rid of number= */
-        fscanf(fp,"%*s %*s\n");
+        ignore_value(fscanf(fp,"%*s %*s\n"));
 
         /* Mixture */
-        fscanf(fp,"%*s");
-        fscanf(fp,"%lf\n", &x);
+        ignore_value(fscanf(fp,"%*s"));
+        test_value(fscanf(fp,"%lf\n", &x) == 1);
         temp->Mix[i] = x;
 
         /* B (strength) */
-        fscanf(fp,"%*s");
-        fscanf(fp,"%lf\n", &x);
+        ignore_value(fscanf(fp,"%*s"));
+        test_value(fscanf(fp,"%lf\n", &x) == 1);
         temp->B[i] = x;
 
         /* Alpha */
         temp->Distr[i][0] = temp->B[i];
-        fscanf(fp,"%*s");
+        ignore_value(fscanf(fp,"%*s"));
         for (j=1; j <= temp->AlphaChar; j++) {
-                fscanf(fp,"%lg", &x);
+                test_value(fscanf(fp,"%lg", &x) == 1);
                 temp->Distr[i][j] = x * temp->B[i];
         }
 
         /* FullUpdate */
-        fscanf(fp,"%*s");
-        fscanf(fp,"%d\n", &(temp->FullUpdate[i]));
+        ignore_value(fscanf(fp,"%*s"));
+        test_value(fscanf(fp,"%d\n", &(temp->FullUpdate[i])) == 1);
 
         /* QUpdate */
-        fscanf(fp,"%*s");
-        fscanf(fp,"%d\n", &(temp->QUpdate[i]));
+        ignore_value(fscanf(fp,"%*s"));
+        test_value(fscanf(fp,"%d\n", &(temp->QUpdate[i])) == 1);
 
         /* StructID */
-        fgets(input, MAXS, fp);
-        sscanf(input,"%s",foo);
+        test_value(fgets(input, MAXS, fp) != NULL);
+        test_value(sscanf(input,"%s",foo) == 1);
 	input[strlen(input)-1] = '\0';
         strcpy( (temp->StructID[i]), (input + strlen(foo)) );
 
         /* Comments */
-        fgets(input, MAXS, fp);
-        sscanf(input,"%s",foo);
+        test_value(fgets(input, MAXS, fp) != NULL);
+        test_value(sscanf(input,"%s",foo) == 1);
         strcpy( (temp->Comment[i]), (input + strlen(foo)) );
         }
 
@@ -180,7 +213,7 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta)
 }
 
 /* ---------------------------------------------------------------------- */
-extern void mixture_regularizer(
+void mixture_regularizer(
   double *freq, 		/* obs freq */
   PriorLib *Lib,		/* priors */ 
   double *reg			/* pseudo-counts */
@@ -271,15 +304,9 @@ Real	logpajgy(
 #define MAXX2 100000
 #define DELTA2 1.0
 
-#ifdef SunOS
-/* some SUN compilers can't reduce expression, hence this modification.
-   Change if MAXX/DELTA constants change */
-   #define SIZE1 100000
-   #define SIZE2 100000
-#else
-   #define SIZE1 (int)(MAXX1/DELTA1)
-   #define SIZE2 (int)(MAXX2/DELTA2)
-#endif
+// Change if MAXX or DELTA constants change */
+#define SIZE1 100000 // MAXX1 / DELTA1
+#define SIZE2 100000 // MAXX2 / DELTA2
 
 static double lgam_array1[SIZE1 + 2];
 static double lgam_array2[SIZE2 + 2];

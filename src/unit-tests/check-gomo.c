@@ -9,10 +9,10 @@
 #include <math.h>
 #include <stdio.h>
 #include "check-gomo.h"
+#include "../matrix.h"
 #include "../zscore.h"
 #include "../seq.h"
 #include "../read_csv.h"
-#include "../read_tamo.h"
 #include "../string-list.h"
 #include "../ranksum_test.h"
 
@@ -174,7 +174,7 @@ START_TEST(ranksum_test) {
   double* data2 = mm_malloc(sizeof(double)*num2);
   BOOLEAN_T* group2 = mm_malloc(sizeof(BOOLEAN_T)*num2);
 
-  fprintf(stderr,"Fisher exact test generalization\n");
+  fprintf(stderr,"Fisher's exact test generalization\n");
   data2[0] = 1.0; group2[0] = TRUE;
   data2[1] = 1.0; group2[1] = TRUE;
   data2[2] = 1.0; group2[2] = TRUE;
@@ -250,102 +250,6 @@ START_TEST(read_csv_file) {
 }
 END_TEST
 
-/*******************************************************************
- * This functions tests the shuffle sequence functionality
- ********************************************************************/
-START_TEST(shuffle_sequence_test){
-	fprintf(stdout,"check sequence shuffling ...\n");
-	SEQ_T* shuffled_s =  NULL;
-	char* s = "AAAAATTTTCCCGG";
-	SEQ_T* sequence = allocate_seq("Origin","sample from",0,s);
-	shuffle_sequence(sequence,0,&shuffled_s);
-
-	fail_if(get_seq_length(sequence) != get_seq_length(shuffled_s));
-	int i;
-	int* counts1 = (int *)mm_malloc(sizeof(int) * 4);
-	int* counts2 = (int *)mm_malloc(sizeof(int) * 4);
-	for (i=0;i<4;++i){
-		counts1[i] = 0;
-		counts2[i] = 0;
-	}
-	for (i=0;i<get_seq_length(sequence);++i){
-		if (get_seq_char(i,sequence)=='A')
-			++counts1[0];
-		else if (get_seq_char(i,sequence)=='T')
-			++counts1[1];
-		else if (get_seq_char(i,sequence)=='C')
-			++counts1[2];
-		else if (get_seq_char(i,sequence)=='G')
-			++counts1[3];
-
-		if (get_seq_char(i,shuffled_s)=='A')
-			++counts2[0];
-		else if (get_seq_char(i,shuffled_s)=='T')
-			++counts2[1];
-		else if (get_seq_char(i,shuffled_s)=='C')
-			++counts2[2];
-		else if (get_seq_char(i,shuffled_s)=='G')
-			++counts2[3];
-	}
-	fprintf(stdout,"Origin  : %s A:%d T:%d C:%d G:%d\n",get_raw_sequence(sequence),counts1[0],counts1[1],counts1[2],counts1[3]);
-	fprintf(stdout,"Shuffled: %s A:%d T:%d C:%d G:%d\n",get_raw_sequence(shuffled_s),counts2[0],counts2[1],counts2[2],counts2[3]);
-	fail_if(counts1[0] != counts2[0]);
-	fail_if(counts1[1] != counts2[1]);
-	fail_if(counts1[2] != counts2[2]);
-	fail_if(counts1[3] != counts2[3]);
-
-	fail_if(strcmp(get_raw_sequence(sequence),get_raw_sequence(shuffled_s)) == 0);
-
-	myfree(counts1);
-	myfree(counts2);
-	free_seq(sequence);
-	free_seq(shuffled_s);
-	fprintf(stdout,"...successful\n");
-}
-END_TEST
-
-/*******************************************************************
- * Reads in a tamo file
- ********************************************************************/
-START_TEST(read_tamo_test) {
-  fprintf(stdout,"check tamo file reader...\n");
-  STRING_LIST_T **content = NULL;
-  int lines = 0;
-  double pseudocount = 0.01;
-  int num_motifs;
-  MOTIF_T *motif = NULL;
-  BOOLEAN_T b = read_tamo("./HSF1.tamo",pseudocount,&num_motifs,&motif);
-  fail_if(!b);
-  fail_if(num_motifs != 1);
-  fail_if(motif->length != 14);
-  fail_if(motif->freqs->num_cols != 15);
-  fail_if(motif->freqs->num_rows != 14);
-
-  double epsilon = 0.001;
-  // first column
-  fail_unless(fabs(get_matrix_cell(0, 0, motif->freqs) - 0.3997) < epsilon,
-  	      "Failure in A");
-  fail_unless(fabs(get_matrix_cell(0, 1, motif->freqs) - 0.1003) < epsilon,
-  	      "Failure in C");
-  fail_unless(fabs(get_matrix_cell(0, 2, motif->freqs) - 0.4997) < epsilon,
-  	      "Failure in G");
-  fail_unless(fabs(get_matrix_cell(0, 3, motif->freqs) - 0.0005) < epsilon,
-  	      "Failure in T");
-  // last column
-  fail_unless(fabs(get_matrix_cell(motif->freqs->num_rows-1, 0, motif->freqs) - 0.9486) < epsilon,
-		  "Failure in A");
-  fail_unless(fabs(get_matrix_cell(motif->freqs->num_rows-1, 1, motif->freqs) - 0.0504) < epsilon,
-		  "Failure in C");
-  fail_unless(fabs(get_matrix_cell(motif->freqs->num_rows-1, 2, motif->freqs) - 0.0005) < epsilon,
-		  "Failure in G");
-  fail_unless(fabs(get_matrix_cell(motif->freqs->num_rows-1, 3, motif->freqs) - 0.0005) < epsilon,
-		  "Failure in T");
-
-
-  fprintf(stdout,"...successful\n");
-}
-END_TEST
-
 static void setup (void) {
 }
 
@@ -358,8 +262,6 @@ Suite *make_gomo_suite (void) {
   suite_add_tcase(s, standard);
   tcase_add_test(standard, read_csv_file);
   tcase_add_test(standard, check_zscore);
-  tcase_add_test(standard, shuffle_sequence_test);
-  tcase_add_test(standard, read_tamo_test);
   tcase_add_test(standard, ranksum_test);
   tcase_add_checked_fixture(standard, setup, teardown);
   return s;

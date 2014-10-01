@@ -33,7 +33,9 @@ START_TEST(test_qvalue) {
 		  NUM_LAMBDA,
 		  MAX_LAMBDA,
 		  3, // total_values
-		  pvalues);
+		  pvalues,
+      NULL // No sampled pvalues
+    );
   // 0.01 * 3 / 1 = 0.03
   fail_if(!(almost_equal(get_array_item(0, pvalues), 0.03, SLOP)));
   // 0.10 * 3 / 2 = 0.15
@@ -46,14 +48,16 @@ START_TEST(test_qvalue) {
   set_array_item(1, 0.03, pvalues);
   set_array_item(2, 0.04, pvalues);
   compute_qvalues(FALSE, // Don't stop after FDR.
-		  FALSE, // use_pi_zero
-		  FALSE, // Don't store pi-zero in a file.
-		  NUM_BOOTSTRAPS,
-		  NUM_BOOTSTRAP_SAMPLES,
-		  NUM_LAMBDA,
-		  MAX_LAMBDA,
-		  3, // total_values
-		  pvalues);
+		FALSE, // use_pi_zero
+		FALSE, // Don't store pi-zero in a file.
+		NUM_BOOTSTRAPS,
+		NUM_BOOTSTRAP_SAMPLES,
+		NUM_LAMBDA,
+		MAX_LAMBDA,
+		3, // total_values
+		pvalues,
+    NULL // No sampled pvalues
+  );
   fail_if(get_array_item(0, pvalues) != 0.04); // 0.02 * 3 / 1 = 0.06  -> 0.04
   fail_if(get_array_item(1, pvalues) != 0.04); // 0.03 * 3 / 2 = 0.045 -> 0.04
   fail_if(get_array_item(2, pvalues) != 0.04); // 0.04 * 3 / 3 = 0.04  -> 0.04
@@ -162,14 +166,16 @@ START_TEST(test_qvalue) {
   set_array_item(98, 0.0327, pvalues);
   set_array_item(99, 0.624, pvalues);
 
-  double pi_zero = estimate_pi_zero(100,
+  double pi_zero = estimate_pi_zero(
+            NULL,
+            100,
 				    NUM_BOOTSTRAP_SAMPLES,
 				    NUM_LAMBDA,
 				    MAX_LAMBDA,
 				    pvalues);
 
   fprintf(stderr, "pi_zero=%g\n", pi_zero);
-  fail_if(!almost_equal(pi_zero, 0.830105, 0.00001));
+  fail_if(!almost_equal(pi_zero, 0.821918, 0.00001));
   free_array(pvalues);
 
   ARRAY_T* observed_scores = allocate_array(5);
@@ -191,24 +197,25 @@ START_TEST(test_qvalue) {
   set_array_item(8,  0.8, null_scores);
   set_array_item(9,  0.9, null_scores);
 
-  convert_scores_to_pvalues(observed_scores, null_scores);
+  convert_scores_to_pvalues(FALSE /* good score is high */, 
+			    observed_scores, null_scores);
   fprintf(stderr, "p-values: ");
   print_array(observed_scores, 6, 3, TRUE, stderr);
 
   fail_if(!almost_equal(get_array_item(0, observed_scores),
-			10.0 / 11.0,
+			1.0 / 11.0,
 			0.000001));
   fail_if(!almost_equal(get_array_item(1, observed_scores),
-			6.0 / 11.0,
+			3.0 / 11.0,
 			0.000001));
   fail_if(!almost_equal(get_array_item(2, observed_scores),
 			6.0 / 11.0,
 			0.000001));
   fail_if(!almost_equal(get_array_item(3, observed_scores),
-			3.0 / 11.0,
+			6.0 / 11.0,
 			0.000001));
   fail_if(!almost_equal(get_array_item(4, observed_scores),
-			1.0 / 11.0,
+			10.0 / 11.0,
 			0.000001));
 
   free_array(observed_scores);

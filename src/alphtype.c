@@ -29,7 +29,7 @@
 #include "macros.h"
 #include "hash_alph.h"
 
-extern int main(
+int main(
   int argc,
   char **argv
 )

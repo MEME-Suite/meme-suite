@@ -30,10 +30,10 @@ ARRAYLST_T *arraylst_create();
 
 /*
  * arraylst_destroy
- * Destroys the array list. User must deallocate contained
- * items themselves.
+ * Destroys the array list. Will optionally destroy the contained items if
+ * passed a destructor function. For simple things passing free will surfice.
  */
-void arraylst_destroy(ARRAYLST_T *arraylst);
+void arraylst_destroy(void (*optional_item_destructor)(void*), ARRAYLST_T *arraylst);
 
 /*
  * arraylst_preallocate
@@ -95,6 +95,18 @@ void arraylst_put(int index, void *item, ARRAYLST_T *arraylst);
 void arraylst_add(void *item, ARRAYLST_T *arraylst);
 
 /*
+ * arraylst_set
+ * The passed item is set to be at the passed index.
+ */
+void arraylst_set(int index, void *item, ARRAYLST_T *arraylst);
+
+/*
+ * arraylst_swap
+ * The items at the passed indexes are swapped
+ */
+void arraylst_swap(int index1, int index2, ARRAYLST_T *arraylst);
+
+/*
  * arraylst_get
  * Gets the item at the passed index. Dies if the index is
  * out of bounds.
@@ -106,13 +118,13 @@ void *arraylst_get(int index, ARRAYLST_T *arraylst);
  * The items in the range are removed from the list
  * and the item in the smallest index is returned.
  */
-void *arraylst_remove_range(int index1, int index2, ARRAYLST_T *arraylst);
+void *arraylst_remove_range(int index1, int index2, void (*optional_item_destructor)(void*), ARRAYLST_T *arraylst);
 
 /*
  * arraylst_clear
  * Clear the array list of any items.
  */
-void arraylst_clear(ARRAYLST_T *arraylst);
+void arraylst_clear(void (*optional_item_destructor)(void*), ARRAYLST_T *arraylst);
 
 /*
  * arraylst_remove
@@ -127,6 +139,46 @@ void *arraylst_remove(int index, ARRAYLST_T *arraylst);
  * Dies if there are no more items.
  */
 void *arraylst_take(ARRAYLST_T *arraylst);
+
+/*
+ * arraylst_map_range
+ * Applies a function to each item in a range of the array list and updates 
+ * the item to what was returned from the function.
+ */
+void arraylst_map_range(void* (*map_fun)(void*), int index, int count, ARRAYLST_T *arraylst);
+
+/*
+ * arraylst_map
+ * Applies a function to each item of the array list and updates it to what 
+ * was returned.
+ */
+void arraylst_map(void* (*map_fun)(void*), ARRAYLST_T *arraylst);
+
+/*
+ * arraylst_apply_range
+ * Applies a function to each item in a range of the array list.
+ */
+void arraylst_apply_range(void (*fun)(void*), int index, int count, ARRAYLST_T *arraylst);
+
+/*
+ * arraylst_apply
+ * Applies a function to each item of the array list.
+ */
+void arraylst_apply(void (*fun)(void*), ARRAYLST_T *arraylst);
+
+/*
+ * arraylst_accumulate_range
+ * Applies a function to each item in a range of the array list combining it 
+ * with an accumulated value. The accumulated value is returned.
+ */
+void* arraylst_accumulate_range(void (*accumulator_fun)(void*, void*), void *initval, int index, int count, ARRAYLST_T *arraylst);
+
+/*
+ * arraylst_accumulate
+ * Applies a function to each item of the array list combining it with an 
+ * accumulated value. The accumulated value is returned.
+ */
+void* arraylst_accumulate(void (*accumulator_fun)(void*, void*), void *initval, ARRAYLST_T *arraylst);
 
 /*
  * arraylst_qsort

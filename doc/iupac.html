@@ -1,105 +1,134 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" 
-                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html>
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title>MAST IUPAC Ambiguous Characters</title>
-    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+    <meta charset="utf-8">
+    <title>MAST IUPAC Ambiguous Characters - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <style>
+      td.letter {
+        text-align: center;
+      }
+      td.letter.big {
+        font-size: larger;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      table, th, td {
+        border: 1px solid black;
+      }
+      th, td {
+        padding: 1px 5px;
+      }
+    </style>
   </head>
   <body>
-  <div id="main">
-  <script src="./meme-suite-logo.js" type="text/javascript">></script>
-<h1>MAST IUPAC Ambiguous Characters</h1>
-          <table border="1">
-            <tr>
-              <th rowspan="2">optional<br />
-              letter</th>
-              <th colspan="2">matches</th>
-            </tr>
-            <tr>
-              <th>DNA</th>
-              <th>protein</th>
-            </tr>
-            <tr>
-              <td align="center">B</td>
-              <td>CGT</td>
-              <td style="width:19em;">DN</td>
-            </tr>
-            <tr>
-              <td align="center">D</td>
-              <td>AGT</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">H</td>
-              <td>ACT</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">K</td>
-              <td>GT</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">M</td>
-              <td>AC</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">N</td>
-              <td>ACGT</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">R</td>
-              <td>AG</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">S</td>
-              <td>CG</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">U</td>
-              <td>T</td>
-              <td style="width:19em;">ACDEFGHIKLMNPQRSTVWY</td>
-            </tr>
-            <tr>
-              <td align="center">V</td>
-              <td>CAG</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">W</td>
-              <td>AT</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">X</td>
-              <td></td>
-              <td>ACDEFGHIKLMNPQRSTVWY</td>
-            </tr>
-            <tr>
-              <td align="center">Y</td>
-              <td>CT</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td align="center">Z</td>
-              <td></td>
-              <td>EQ</td>
-            </tr>
-            <tr>
-              <td align="center"><font size="+1">*</font></td>
-              <td>ACGT</td>
-              <td>ACDEFGHIKLMNPQRSTVWY</td>
-            </tr>
-            <tr>
-              <td align="center"><font size="+1">-</font></td>
-              <td>ACGT</td>
-              <td>ACDEFGHIKLMNPQRSTVWY</td>
-            </tr>
-          </table>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+
+    <h2>MAST IUPAC Ambiguous Characters</h2>
+    <div class="indent">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2">optional<br />
+            letter</th>
+            <th colspan="2">matches</th>
+          </tr>
+          <tr>
+            <th>DNA</th>
+            <th>protein</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="letter">B</td>
+            <td>CGT</td>
+            <td style="width:19em;">DN</td>
+          </tr>
+          <tr>
+            <td class="letter">D</td>
+            <td>AGT</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">H</td>
+            <td>ACT</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">K</td>
+            <td>GT</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">M</td>
+            <td>AC</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">N</td>
+            <td>ACGT</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">R</td>
+            <td>AG</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">S</td>
+            <td>CG</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">U</td>
+            <td>T</td>
+            <td style="width:19em;">ACDEFGHIKLMNPQRSTVWY</td>
+          </tr>
+          <tr>
+            <td class="letter">V</td>
+            <td>CAG</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">W</td>
+            <td>AT</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">X</td>
+            <td></td>
+            <td>ACDEFGHIKLMNPQRSTVWY</td>
+          </tr>
+          <tr>
+            <td class="letter">Y</td>
+            <td>CT</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="letter">Z</td>
+            <td></td>
+            <td>EQ</td>
+          </tr>
+          <tr>
+            <td class="letter big">*</td>
+            <td>ACGT</td>
+            <td>ACDEFGHIKLMNPQRSTVWY</td>
+          </tr>
+          <tr>
+            <td class="letter big">-</td>
+            <td>ACGT</td>
+            <td>ACDEFGHIKLMNPQRSTVWY</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
+

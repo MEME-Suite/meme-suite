@@ -36,7 +36,7 @@
 
 */
 /**********************************************************************/
-extern double like_e_step(
+double like_e_step(
   MODEL *model,					/* the model */
   DATASET *dataset 				/* the dataset */
 )

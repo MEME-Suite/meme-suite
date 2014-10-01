@@ -16,9 +16,6 @@
 #ifndef BACKGROUND_H
 #define BACKGROUND_H
 
-/* maximum size of background model */
-#define MAX_BACK_SIZE  19530
-
 /* compute the log probability of a substring of a sequence given the log
    cumulative probability in lcb:
    log Pr(S_{i,...,i+w-1} | H_0) 
@@ -34,12 +31,25 @@ extern double *read_markov_model(
   int *order					/* order of model read */
 );
 
-char *i2s(
+extern char *i2s(
   int index
 );
 
-int s2i(
+extern int s2i(
   char *string                                  /* the string to index */
+);
+
+extern int p2i(
+  char *string,                                 /* the string to index */
+  int w                                         // length of prefix
+);
+
+extern double *get_markov_from_sequence(
+  char *seq,                    // the raw ASCII sequence (call may modify)
+  const char *alpha,            // alphabet expected; should contain "X"
+  BOOLEAN rc,                   // average reverse complements if TRUE
+  int order,                    // order of Markov model to create
+  double pseudocount            // the pseudocount
 );
 
 extern double log_cum_back(

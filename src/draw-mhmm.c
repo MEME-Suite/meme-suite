@@ -77,7 +77,7 @@ static void get_motif_consensus
   
   for (i_motif = 0; ; i_motif++) {
     this_state = &(the_hmm->states[start_of_motif + i_motif]);
-    consensus[i_motif] = choose_consensus(FALSE, this_state);
+    consensus[i_motif] = choose_consensus(the_hmm->alph, FALSE, this_state);
 
     if (this_state->type == END_MOTIF_STATE) {
       break;

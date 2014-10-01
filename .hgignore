@@ -1,0 +1,187 @@
+syntax: glob
+Makefile.in
+Makefile
+tags
+.dirstamp
+.gdb_history
+.DS_Store
+*.swp
+*.log
+*.pyc
+*.sed
+*.class
+
+syntax: regexp
+# dir: .
+^ARCHIVE_DATE$
+^ARCHIVE_REVISION$
+^aclocal\.m4$
+^autom4te\.cache$
+^BUILD$
+^config$
+^config\.h$
+^config\.h\.in$
+^config\.status$
+^configure$
+^\.idea/.*
+^libtool$
+^meme_\d+\.\d+\.\d+\.war$
+^meme_\d+\.\d+\.\d+\.tar\.gz$
+^MemeSuite\.properties$
+^stamp-h1$
+^updatedb.jar$
+^website\.mk$
+.*\.iml$
+
+# dir: m4
+^m4/.*\.m4$
+
+# dir: doc
+# generated html
+^doc/copyright\.html$
+
+# dir: doc/examples
+^doc/examples/examples\.mk$
+^doc/examples/(ame|centrimo|dreme|fimo|glam2|glam2scan|gomo|mast|mcast|meme|memechip|spamo|tomtom)_example_output_files/.*$
+^doc/examples/examples\.tgz$
+
+# dir: doc/js
+^doc/js/menu-configure\.js$
+
+# dir: doc/examples
+^doc/examples/examples\.mk$
+^doc/examples/(centrimo|dreme|fimo|glam2|glam2scan|mast|mcast|meme|memechip|spamo|tomtom)_example_output_files/.*$
+^doc/examples/examples\.tgz$
+
+# dir: etc
+# generated databases
+^etc/(fasta|gomo|motif)_db\.(csv|index)$
+# generated Javascript files
+^etc/constants\.js$
+# generated XSL files
+^etc/constants\.xsl$
+# wrapped XSL files
+^etc/.*\.(js|css)\.xsl$
+# generated webservice configs
+^etc/[A-Z2]*_\d+\.\d+\.\d+\.xml$
+# generated doc files
+^etc/meme\.doc$
+# testing data files
+^etc/.*_data.js$
+# logging configuration
+logging.conf
+
+# dir scripts
+^scripts/.*_webservice$
+^scripts/.*2meme$
+^scripts/MemeWebUtils\.pm$
+^scripts/Globals\.pm$
+^scripts/ama-qvalues$
+^scripts/cat_max$
+^scripts/centrimo-plots$
+^scripts/compare_dates$
+^scripts/convert2html\.pl$
+^scripts/dreme$
+^scripts/fasta-center$
+^scripts/fasta-dinucleotide-shuffle(\.py)?$
+^scripts/fasta-fetch$
+^scripts/fasta-hamming-enrich(\.py)?$
+^scripts/fasta-make-index$
+^scripts/fasta-most$
+^scripts/fasta-shuffle-letters$
+^scripts/fasta-subsample$
+^scripts/fasta-unique-names$
+^scripts/get_db_csv$
+^scripts/glam2html$
+^scripts/glam2psfm$
+^scripts/glam2scan2html$
+^scripts/hart2meme-bkg$
+^scripts/hartemink2psp$
+^scripts/lrun$
+^scripts/meme$
+^scripts/meme-chip$
+^scripts/meme-get-motif$
+^scripts/meme-rename$
+^scripts/meme_xml_to_html$
+^scripts/mhmm2html$
+^scripts/psp-gen$
+^scripts/texit$
+^scripts/update-plot-usage$
+^scripts/update-sequence-db$
+
+# dir: src
+# generated headers
+^src/dir.h$
+^src/projrel.h$
+# build files
+^src/\.libs$
+^src/.*\.a$
+^src/.*\.la$
+^src/.*\.lo$
+^src/.*\.o$
+^src/.*\.Po$
+^src/.*\.Plo$
+# programs
+^src/alphtype$
+^src/ama$
+^src/ame$
+^src/beadstring$
+^src/centrimo$
+^src/ceqlogo$
+^src/clustalw-io$
+^src/clustalw2fasta$
+^src/clustalw2phylip$
+^src/compute-prior-dist$
+^src/compute-uniform-priors$
+^src/create-priors$
+^src/draw-mhmm$
+^src/fasta-get-markov$
+^src/fasta-io$
+^src/filters/dust/dust$
+^src/filters/purge/purge$
+^src/fimo$
+^src/fisher_exact$
+^src/fitevd$
+^src/gendb$
+^src/getsize$
+^src/glam2$
+^src/glam2format$
+^src/glam2mask$
+^src/glam2scan$
+^src/gomo$
+^src/gomo_highlight$
+^src/llr$
+^src/log-hmm$
+^src/mast$
+^src/mast2txt$
+^src/mcast$
+^src/meme-xml-html$
+^src/meme2images$
+^src/mhmm$
+^src/mhmm-io$
+^src/mhmme$
+^src/mhmms$
+^src/mhmmscan$
+^src/motiph$
+^src/parallel/meme$
+^src/pmp_bf$
+^src/qvalue$
+^src/ramen$
+^src/ranksum_test$
+^src/readseq$
+^src/reconcile-tree-alignment$
+^src/reduce-alignment$
+^src/remove-alignment-gaps$
+^src/shadow$
+^src/spamo$
+^src/tomtom$
+^src/tree$
+^src/xsltproc_lite$
+
+# dir: tests
+^tests/results$
+^tests/scripts/.*\.trs$
+^tests/scripts/test_driver$
+
+# dir: website
+^website/src/MemeSuite\.properties$

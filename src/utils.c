@@ -3,9 +3,10 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 9-8-97
  * PROJECT: shared
- * COPYRIGHT: 1997-2008 WSN
+ * COPYRIGHT: 1997-2013 WSN, TLB
  * DESCRIPTION: Various useful generic utilities.
  ********************************************************************/
+#include <regex.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -18,7 +19,6 @@
 #include <unistd.h>
 #include <math.h>
 #include <assert.h>
-#include <err.h>
 #include <errno.h>
 #include <ctype.h>
 #include "dir.h"
@@ -351,9 +351,6 @@ void myassert
   }
 }
 
-
-
-
 /********************************************************************
  * void mm_malloc, mm_calloc, mm_realloc
  *
@@ -478,20 +475,6 @@ double my_drand
 #endif
 }
 
-/**********************************************************************
- * Compute a logarithm.
- **********************************************************************/
-PROB_T my_log
-  (PROB_T x)
-{
-  if (x > 0.0) {
-    return(LOG_VALUE(log(x)));
-  } else if (x < 0.0) {
-    die("Tried to take the log of a negative value (%g).", x);
-  } /* else if (x == 0.0) */
-  return(LOG_ZERO);
-}
-
 /* The lookup table. */
 #define LOG_PRECISION 1.0e5
 static PROB_T log_table[(int) LOG_PRECISION + 2];
@@ -532,6 +515,30 @@ PROB_T log_prob
   return(lower_value + interpolation);
 }
 
+/**************************************************************************
+ * Return the nearest double smaller than the given double
+ **************************************************************************/
+double get_next_smaller_double(double x) {
+  // IEEE doubles run in lexigraphical order
+  // so if we want the next smaller double
+  // we just need to cast to integer type and
+  // decrement.
+  *(long long *) &x = *(long long *) &x - 1;
+  return x;
+}
+
+/**************************************************************************
+ * Return the nearest double larger than the given double
+ **************************************************************************/
+double get_next_larger_double(double x) {
+  // IEEE doubles run in lexigraphical order
+  // so if we want the next larger double
+  // we just need to cast to integer type and
+  // increment.
+  *(long long *) &x = *(long long *) &x + 1;
+  return x;
+}
+
 
 /**************************************************************************
  * See .h file for description.
@@ -567,23 +574,9 @@ BOOLEAN_T almost_equal
 /*************************************************************************
  * Convert a boolean to and from a "true" or "false" string.
  *************************************************************************/
-char* boolean_to_string
- (BOOLEAN_T the_boolean)
-{
-  static char * true_or_false;
-  static BOOLEAN_T first_time = TRUE;
-
-  if (first_time) {
-    true_or_false = (char *)mm_malloc(sizeof(char) * 6);
-    first_time = FALSE;
-  }
-
-  if (the_boolean) {
-    strcpy(true_or_false, "true");
-  } else {
-    strcpy(true_or_false, "false");
-  }
-  return(true_or_false);
+const char* boolean_to_string
+ (BOOLEAN_T the_boolean) {
+  return the_boolean == TRUE ? "true" : "false";
 }
 
 BOOLEAN_T boolean_from_string
@@ -599,6 +592,221 @@ BOOLEAN_T boolean_from_string
   return(FALSE); /* Unreachable. */
 }
 
+/*************************************************************************
+ * Writes a unicode codepoint in UTF-8 encoding to the start of the buffer
+ * and return it, optionally record the length of the written code unit.
+ * The buffer must be at least 6 bytes long to hold any valid codepoint
+ * though it will use the minimum possible. The output is NOT null terminated.
+ *************************************************************************/
+char* unicode_to_string(uint32_t code, char *buffer, int *code_unit_length) {
+  int bytes, i;
+  if (code <= 0x7F) { // 1 byte, max 7 bits
+    buffer[0] = code;
+    if (code_unit_length != NULL) *code_unit_length = 1;
+    return buffer;
+  } else if (code <= 0x7FF) { // 2 bytes, max 11 bits
+    bytes = 2;
+  } else if (code <= 0xFFFF) { // 3 bytes, max 16 bits
+    bytes = 3;
+  } else if (code <= 0x1FFFFF) { // 4 bytes, max 21 bits
+    bytes = 4;
+  } else if (code <= 0x3FFFFFF) { // 5 bytes, max 26 bits
+    bytes = 5;
+  } else if (code <= 0x7FFFFFFF) { // 6 bytes, max 31 bits
+    bytes = 6;
+  } else {
+    die("a unicode codepoint can be at maximum 31 bits.");
+    return NULL;
+  }
+  for (i = bytes-1; i > 0; i--) {
+    buffer[i] = 0x80 | (code & 0x3F);
+    code = code >> 6;
+  }
+  buffer[0] = ((0xFF << (8 - bytes)) & 0xFF) | code;
+  if (code_unit_length != NULL) *code_unit_length = code;
+  return buffer;
+}
+
+/*************************************************************************
+ * Returns the Unicode codepoint at the start of the string assuming UTF-8.
+ * This function handles NUL bytes!
+ *
+ * If something is wrong it will return one of these error codes:
+ * -1   If the string begins with a byte 10xxxxxx indicating a middle byte,
+ * -2   If the codepoint would go past the end of the string,
+ * -3   If the start byte is the illegal value 0xFE, or 0xFF
+ * -4   If there are too few middle bytes following the start byte,
+ * -5   If the codepoint uses more bytes than needed.
+ *************************************************************************/
+int32_t unicode_from_string(const char *str, size_t len, int *code_unit_length) {
+  int bytes, bytes_after, i;
+  int32_t codepoint, min;
+  if (code_unit_length != NULL) *code_unit_length = 1;
+  if ((str[0] & 0x80) == 0x00) {
+    codepoint = str[0];
+    return codepoint;
+  } else if ((str[0] & 0xC0) == 0x80) {
+    return -1;
+  } else if ((str[0] & 0xE0) == 0xC0) {
+    bytes = 2;
+    codepoint = (str[0] & 0x1F) << 6;
+  } else if ((str[0] & 0xF0) == 0xE0) {
+    bytes = 3;
+    codepoint = (str[0] & 0x0F) << 12;
+  } else if ((str[0] & 0xF8) == 0xF0) {
+    bytes = 4;
+    codepoint = (str[0] & 0x07) << 18;
+  } else if ((str[0] & 0xFC) == 0xF8) {
+    bytes = 5;
+    codepoint = (str[0] & 0x03) << 24;
+  } else if ((str[0] & 0xFE) == 0xFC) {
+    bytes = 6;
+    codepoint = (str[0] & 0x01) << 30;
+  } else if (str[0] == 0xFE || str[0] == 0xFF) {
+    return -3;
+  } else {
+    die("Impossible state!");
+    return -6; 
+  }
+  if (code_unit_length != NULL) *code_unit_length = bytes;
+  if (bytes > len) return -2;
+  for (i = 1, bytes_after = bytes - 2; bytes_after >= 0; i++, bytes_after--) {
+    if ((str[i] & 0xC0) != 0x80) return -4;
+    codepoint |= ((str[i] & 0x3F) << (6 * bytes_after));
+  }
+  if (bytes > 2) {
+    min = 1 << ((6 * (bytes - 2)) + (8 - bytes));
+  } else {
+    min = 0x80;
+  }
+  if (codepoint < min) return -5;
+  return codepoint;
+}
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. By converting to log values we lose
+ * precision but the range possible becomes much greater.
+ *************************************************************************/
+double log10_evalue_from_string(const char *str) {
+  const char * EVALUE_RE = "^[+]?([0-9]*\\.?[0-9]+)([eE]([-+]?[0-9]+))?$";
+  const char * INF_RE = "^[+]?inf(inity)?$";
+  regex_t re_evalue, re_inf;
+  regmatch_t matches[4];
+  char *buffer;
+  int len_m, len_e, i, j, myerrno;
+  double m, e, log_ev;
+
+  myerrno = 0;
+  regcomp(&re_evalue, EVALUE_RE, REG_EXTENDED);
+  regcomp(&re_inf, INF_RE, REG_EXTENDED | REG_ICASE);
+  if (regexec(&re_evalue, str, 4, matches, 0) == 0) {
+    len_m = matches[1].rm_eo - matches[1].rm_so;
+    len_e = matches[3].rm_eo - matches[3].rm_so;
+    buffer = mm_malloc(sizeof(char) * (MAX(len_m, len_e) + 1));
+    for (i = 0, j = matches[1].rm_so; i < len_m; ++i, ++j) buffer[i] = str[j];
+    buffer[i] = '\0';
+    errno = 0; m = strtod(buffer, NULL); if (errno) myerrno = errno;
+    e = 0;
+    if (len_e) {
+      for (i = 0, j = matches[3].rm_so; i < len_e; ++i, ++j) buffer[i] = str[j];
+      buffer[i] = '\0';
+      errno = 0; e = strtod(buffer, NULL); if (errno) myerrno = errno;
+    }
+    free(buffer);
+    log_ev = log10(m) + e;
+  } else if (regexec(&re_inf, str, 0, matches, 0) == 0) {
+    log_ev = HUGE_VAL;
+  } else {
+    log_ev = 0; // seems safest
+    myerrno = EINVAL;
+  }
+  regfree(&re_evalue);
+  regfree(&re_inf);
+  errno = myerrno;
+  return log_ev;
+}
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to a string buffer in scientific
+ * notation.
+ *
+ * When the number fits in the buffer it returns the buffer, otherwise
+ * it returns NULL and sets extra to the extra space required.
+ *************************************************************************/
+char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
+    int buffer_size, int *extra) {
+  int size_req;
+  double m, e;
+  if (log10_ev > -HUGE_VAL && log10_ev < HUGE_VAL) { // normal value
+    e = floor(log10_ev);
+    m = exp10(log10_ev - e);
+    // check that rounding up won't cause a 9.9999 to go to a 10
+    if (m + (.5 * pow(10,-prec)) >= 10) {
+      m = 1;
+      e += 1;
+    }
+    size_req = snprintf(buffer, buffer_size, "%.*fe%+04.0f", prec, m, e);
+  } else if (log10_ev >= HUGE_VAL) { // infinity
+    strncpy(buffer, "inf", buffer_size);
+    size_req = 3;
+  } else { // negative infinity
+    size_req = snprintf(buffer, buffer_size, "%.*fe+000", prec, 0.0);
+  }
+  if (size_req < buffer_size) {
+    if (extra) *extra = 0;
+    return buffer;
+  } else {
+    if (extra) *extra = (size_req + 1) - buffer_size;
+    return NULL;
+  }
+}
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to an expandable string buffer in scientific
+ * notation. The buffer, expanded to fit the number if required, is returned.
+ *************************************************************************/
+char* log10_evalue_to_string2(double log10_ev, int prec,
+    char **expandable_buffer, int *buffer_size, int offset) {
+  char *expanded_buffer, *out;
+  int extra;
+  assert(*buffer_size >= 0);
+  assert(offset >= 0);
+  extra = 0;
+  out = log10_evalue_to_string(log10_ev, prec, (*expandable_buffer)+offset,
+      *buffer_size - offset, &extra);
+  if (extra) {
+    expanded_buffer = realloc(*expandable_buffer,
+        sizeof(char) * (*buffer_size + extra));
+    if (expanded_buffer) {
+      *expandable_buffer = expanded_buffer;
+      *buffer_size += extra;
+    } else {
+      //memory allocation failure
+      fprintf(stderr, "FATAL: log10_evalue_to_string2 - realloc failed to "
+          "expand buffer by %d bytes.\n", extra);
+      exit(1);
+    }
+    out = log10_evalue_to_string(log10_ev, prec, (*expandable_buffer)+offset, 
+        *buffer_size - offset, &extra);
+  }
+  assert(extra == 0);
+  return out;
+}
 
 /**************************************************************************
  * Does a given character appear in a given string?
@@ -699,14 +907,18 @@ const char* date_and_time
   static BOOLEAN_T first_time = TRUE;
 
   if (first_time) {
+    char *date_str;
     date_stream = (FILE *)popen("date", "r"); /* SGI needs cast. */
-    fgets(the_date, HOST_LENGTH, date_stream);
+    if (date_stream == NULL) die("Running date failed\n");
+    date_str = fgets(the_date, HOST_LENGTH, date_stream);
+    if (date_str == NULL) die("Read from date via pipe failed\n");
     pclose(date_stream);
+    /* Remove the EOL. */
+    assert(date_str[strlen(date_str)-1] == '\n');
+    date_str[strlen(date_str)-1] = '\0';
+    /* Use cached value next time */
+    first_time = FALSE;
   }
-
-  /* Remove the EOL. */
-  assert(the_date[strlen(the_date)-1] == '\n');
-  the_date[strlen(the_date)-1] = '\0';
 
   return(the_date);
 }
@@ -737,7 +949,7 @@ char *get_last_modified_time(char *filename, char *date_buffer) {
  ****************************************************************************/
 void copy_string
  (char** target,
-  char*  source)
+  const char*  source)
 {
   if (source == NULL) {
     *target = NULL;
@@ -848,6 +1060,39 @@ BOOLEAN_T file_exists(char* file_path) {
   return result;
 }
 
+/************************************************************************
+ *  Is a file executable?
+ ************************************************************************/
+BOOLEAN_T file_executable(char* file_path) {
+
+  struct stat file_status;
+
+  // Is there a path at all?
+  if (file_path == NULL) {
+    return FALSE;
+  }
+  
+  // Does the file exist?
+  if (stat(file_path, &file_status)) {
+    if (errno == ENOENT) {
+      // stat failed because the path doesn't exist.
+      return FALSE;
+    } else {
+      // stat failed for some other reason
+      die(
+        "Unable to check for status of file '%s'.\n"
+        "Error: %s.\n",
+        file_path,
+        strerror(errno)
+      );
+    }
+  }
+  //stat worked, now check if it's a regular executable
+  if (!(S_ISREG(file_status.st_mode) && access(file_path, X_OK) == 0)) return FALSE;
+  return TRUE;
+}
+
+
 /******************************************************************
  * This function copies the contents of the file named by the first
  * argument into the file named by the second argument.
@@ -906,25 +1151,51 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
 
 }
 
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME etc files are installed. If the environment
+ * variable is not found, it returns the definitions from the configuration.
+******************************************************************/
+const char* get_meme_etc_dir() {
+  const char *etc_dir;
+  etc_dir = getenv("MEME_ETC_DIR");
+  return etc_dir != NULL ? etc_dir : ETC_DIR;
+}
 
 /******************************************************************
  * This function checks the environment for a variable pointing
- * to where the MEME files are installed.
- *
+ * to where the MEME executable files are installed. If the environment
+ * variable is not found it returns the definition from the configuration.
 ******************************************************************/
-const char* get_meme_etc_dir() {
-  extern char **environ;
-  char **var = environ;
-  const char *var_name = "MEME_ETC_DIR=";
-  const size_t var_name_length = strlen(var_name);
-  while(*var != NULL) {
-    // Look for MEME_DIR variable
-    if (strncmp(*var, var_name, var_name_length) == 0) {
-      return *var + var_name_length;
-    }
-    var++;
-  }
-  return ETC_DIR;
+const char* get_meme_bin_dir() {
+  const char *bin_dir;
+  bin_dir = getenv("MEME_BIN_DIR");
+  return bin_dir != NULL ? bin_dir : BIN_DIR;
+}
+
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME temporary files should be placed. If the environment
+ * variable is not found it returns the definition from the configuration
+ * and if that is not given then it searches the environment variables
+ * TMPDIR, TMP, TEMP and TEMPDIR. If none of those exist it defaults
+ * to "/tmp"
+******************************************************************/
+const char* get_meme_temp_dir() {
+  const char *temp_dir;
+  // first check the MEME_TEMP_DIR environment variable
+  temp_dir = getenv("MEME_TEMP_DIR");
+  if (temp_dir != NULL) return temp_dir;
+  // second check if a temporary directory was configured
+  if (TEMP_DIR[0] != '\0') return TEMP_DIR;
+  // finally search other environment variable options, 
+  // apparently this is the order checked by the C++ boost::filesystem library
+  if ((temp_dir = getenv("TMPDIR")) != NULL) return temp_dir;
+  if ((temp_dir = getenv("TMP")) != NULL) return temp_dir;
+  if ((temp_dir = getenv("TEMP")) != NULL) return temp_dir;
+  if ((temp_dir = getenv("TEMPDIR")) != NULL) return temp_dir;
+  // when all else fails default to "/tmp"
+  return "/tmp";
 }
 
 /******************************************************************
@@ -959,6 +1230,121 @@ char *get_command_line(int argc, char* argv[]) {
   }
 
   return command_line;
+}
+
+/******************************************************************
+ * Get a description from a file or a string.
+ *
+ * If there is a file containing the description then read up to
+ * DESC_LIMIT characters from the file.
+ * If there is a string, then copy it.
+ * If neither a file or string is avaliable then return null.
+ * Convert windows new lines (CRLF) into into line feed. Convert old mac
+ * new lines (CR) into line feed, note that LFCR is not supported. 
+ * Merge 3 or more contiguous line feeds into two line feeds.
+ * Remove leading and trailing space.
+ *
+ * The caller is responsible for freeing the returned string.
+******************************************************************/
+static const size_t DESC_LIMIT = 500;
+char *get_job_description(const char* desc_file, const char* desc_message) {
+  char *desc;
+  int i, shift, found;
+  if (desc_file) {
+    FILE *fp;
+    size_t loaded;
+    desc = mm_malloc(sizeof(char) * (DESC_LIMIT + 1));
+    fp = fopen(desc_file, "r");
+    if (fp == NULL) {
+      fprintf(stderr, "Warning: Could not read job description file (%s).\n",
+          desc_file);
+      return NULL;
+    }
+    loaded = fread(desc, sizeof(char), DESC_LIMIT, fp);
+    fclose(fp);
+    desc[loaded] = '\0'; // null terminate
+  } else if (desc_message) {
+    // duplicate the command-line option so we can edit it
+    desc = strdup(desc_message);
+  } else {
+    return NULL;
+  }
+  // convert different new-line styles into line-feed
+  shift = 0;
+  for (i = 0; desc[i] != '\0'; i++) {
+    if (desc[i] == '\r') {
+      desc[i - shift] = '\n';
+      if (desc[i + 1] == '\n') {
+        i++;
+        shift++;
+      }
+    } else if (shift > 0) {
+      desc[i - shift] = desc[i];
+    }
+  }
+  desc[i - shift] = '\0';
+  // remove leading whitespace
+  shift = 0;
+  for (i = 0; desc[i] != '\0' && isspace(desc[i]); i++) {
+    shift++;
+  }
+  // merge 3 or more new lines into two
+  found = 0;
+  for (; desc[i] != '\0'; i++) {
+    if (desc[i] != '\n') found = 0;
+    else found++;
+    if (found > 2) {
+      shift++;
+      continue;
+    }
+    desc[i - shift] = desc[i];
+  }
+  desc[i - shift] = '\0';
+  // remove trailing whitespace
+  for (i = i - shift - 1; i >= 0 && isspace(desc[i]); i--) desc[i] = '\0';
+  // resize memory allocation
+  desc = mm_realloc(desc, sizeof(char) * (i + 1));
+  // return description
+  return desc;
+}
+
+/********************************************************************************
+Generate random integer in range 0..n-1
+********************************************************************************/
+int rand_int(const unsigned n) {  /* from C FAQ */
+  unsigned d, threshold, r;
+  assert(n > 0);
+  assert(n <= RAND_MAX + 1u);
+  d = (RAND_MAX + 1u) / n;
+  threshold = d * n;
+  do {
+    r = rand();
+  } while(r >= threshold);
+  return r / d;
+}
+
+/********************************************************************************
+Swap to memory regions.
+********************************************************************************/
+void memswap(void *s, void *t, size_t n) {
+  char *a = s;
+  char *b = t;
+
+  while (n--) {  /* if n > 0, do-while might be faster? */
+    const char tmp = *a;
+    *a++ = *b;
+    *b++ = tmp;
+  }
+}
+
+/********************************************************************************
+ * Arrange the N elements of ARRAY in random order.
+********************************************************************************/
+void shuffle(void *base, size_t n, size_t size) {
+  for (; n > 1; --n) {
+    const int r = rand_int(n);
+    memswap((char *)base + (n-1) * size, (char *)base + r * size, size);
+  }
 }
 
 /*

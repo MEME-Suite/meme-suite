@@ -20,6 +20,7 @@
 
 //VERBOSE_T verbosity = NORMAL_VERBOSE;
 const double epsilon = 0.01;
+static const ALPH_T alph = DNA_ALPH;
 char* program_name = NULL;
 
 void test_likelihoods(TREE_T* tree, ALIGNMENT_T* alignment,
@@ -76,7 +77,7 @@ void test_likelihoods(TREE_T* tree,
 
   child0 = get_nth_child(0, tree);
   child1 = get_nth_child(1, tree);
-  priors = allocate_array(get_alph_size(ALL_SIZE));
+  priors = allocate_array(alph_size(alph, ALL_SIZE));
   set_array_item(0, 0.25, priors);
   set_array_item(1, 0.25, priors);
   set_array_item(2, 0.25, priors);
@@ -95,7 +96,7 @@ void test_likelihoods(TREE_T* tree,
       bg_likelihood = 1.0;
       set_length(t2, child1);
       struct substmatrix_table* substmatrix_table =
-        make_substmatrix_table(tree, 2, models);
+        make_substmatrix_table(alph, tree, 2, models);
       struct substmatrix_array* bg_substmatrix_array =
         get_substmatrix_array_from_table(substmatrix_table, 0);
       struct substmatrix_array* fg_substmatrix_array =
@@ -105,6 +106,7 @@ void test_likelihoods(TREE_T* tree,
       for (site_index = 0; site_index < length; site_index++) {
         get_alignment_col(site_index, &(alignment_col[0]), alignment);
         fg_likelihood *= site_likelihood(
+          alph,
           &(alignment_col[0]), 
           species_names, 
           tree, 
@@ -114,6 +116,7 @@ void test_likelihoods(TREE_T* tree,
           SKIP_GAPS
         );
         bg_likelihood *= site_likelihood(
+          alph,
           &(alignment_col[0]), 
           species_names, 
           tree, 
@@ -245,7 +248,6 @@ START_TEST(test_site_likelihood) {
 END_TEST
 
 static void setup (void) {
-  set_alphabet(2, "ACGT");
 }
 
 static void teardown (void) {

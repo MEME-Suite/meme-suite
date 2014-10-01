@@ -130,16 +130,19 @@ extern "C" {
 extern short seqFileFormat(const char *filename, long *skiplines, short *error );
 extern short seqFileFormatFp(FILE *fseq, long  *skiplines, short *error );
 
+/* changed nseq from short to long - James J (UQ) */
 extern char *listSeqs(const char *filename, const long skiplines,
-                       const short format, short *nseq, short *error );
+                       const short format, long *nseq, short *error );
 
-extern char *readSeq(const short whichEntry, const char *filename,
+/* changed whichEntry and nseq from short to long - James J (UQ) */
+extern char *readSeq(const long whichEntry, const char *filename,
                       const long skiplines, const short format,
-                      long *seqlen, short *nseq, short *error, char *seqid );
+                      long *seqlen, long *nseq, short *error, char *seqid );
 
-extern char *readSeqFp(const short whichEntry_, FILE  *fp_,
+/* changed whichEntry_ and nseq_ from short to long - James J (UQ) */
+extern char *readSeqFp(const long whichEntry_, FILE  *fp_,
   const long  skiplines_, const short format_,
-        long  *seqlen_,  short *nseq_, short *error_, char *seqid_ );
+        long  *seqlen_,  long *nseq_, short *error_, char *seqid_ );
 
 extern short writeSeq(FILE *outf, const char *seq, const long seqlen,
                        const short outform, const char *seqid );
@@ -156,13 +159,14 @@ extern short getseqtype(const char *seq, const long seqlen );
 extern char *compressSeq( const char gapc, const char *seq, const long seqlen, long *newlen);
 
 #ifdef NCBI
-
+/* changed nseq from short to long - James J (UQ) */
 extern char *listASNSeqs(const char *filename, const long skiplines,
-                  const short format, short *nseq, short *error );
+                  const short format, long *nseq, short *error ); 
 
-extern char *readASNSeq(const short whichEntry, const char *filename,
+/* changed whichEntry and nseq from short to long - James J (UQ) */
+extern char *readASNSeq(const long whichEntry, const char *filename,
                 const long skiplines, const short format,
-                long *seqlen, short *nseq, short *error, char **seqid );
+                long *seqlen, long *nseq, short *error, char **seqid );
 #endif
 
 

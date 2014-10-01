@@ -28,34 +28,36 @@ int NUM_HMM_T = 4;
 /************************************************************************
  * See .h file for description.
  ************************************************************************/
-void allocate_mhmm
-  (int      num_states,
-   MHMM_T** an_mhmm)
-{
+MHMM_T* allocate_mhmm(ALPH_T alph, int num_states) {
+
   /* First allocate the struct itself. */
-  *an_mhmm = (MHMM_T*)mm_malloc(sizeof(MHMM_T));
+  MHMM_T* an_mhmm = (MHMM_T*) mm_calloc(1, sizeof(MHMM_T));
 
   /* Then allocate the states. */
-  (*an_mhmm)->states
-    = (MHMM_STATE_T *)mm_calloc(num_states, sizeof(MHMM_STATE_T));
+  an_mhmm->states
+    = (MHMM_STATE_T *) mm_calloc(num_states, sizeof(MHMM_STATE_T));
+  an_mhmm->num_states = num_states;
 
   /* ... and the transition matrix. */
-  (*an_mhmm)->trans = allocate_matrix(num_states, num_states);
+  an_mhmm->trans = allocate_matrix(num_states, num_states);
 
   /* Allocate the alphabet. */
-  (*an_mhmm)->alphabet
-    = (char *)mm_calloc(sizeof(char), get_alph_size(ALPH_SIZE) + 1);
-  (*an_mhmm)->alph_size = get_alph_size(ALPH_SIZE);
+  an_mhmm->alph = alph;
+  an_mhmm->alph_size = alph_size(alph, ALPH_SIZE);
+  an_mhmm->ambigs = alph_size(alph, AMBIG_SIZE);
+  an_mhmm->alphabet = strdup(alph_string(alph));
 
   // Allocate the background distribution.
-  (*an_mhmm)->background = allocate_array(get_alph_size(ALL_SIZE));
+  an_mhmm->background = allocate_array(alph_size(alph, ALL_SIZE));
 
   // Set other stuff to NULL.
-  (*an_mhmm)->description = NULL;
-  (*an_mhmm)->motif_file = NULL;
-  (*an_mhmm)->sequence_file = NULL;
-  (*an_mhmm)->hot_states = NULL;
-  (*an_mhmm)->num_hot_states = 0;
+  an_mhmm->description = NULL;
+  an_mhmm->motif_file = NULL;
+  an_mhmm->sequence_file = NULL;
+  an_mhmm->hot_states = NULL;
+  an_mhmm->num_hot_states = 0;
+
+  return an_mhmm;
 }
 
 /************************************************************************
@@ -112,8 +114,8 @@ static void copy_state
   new_state->trans_out = allocate_array(a_state->ntrans_out);
   new_state->itrans_in = (int *)mm_malloc(a_state->ntrans_in * sizeof(int));
   new_state->trans_in = allocate_array(a_state->ntrans_in);
-  new_state->emit = allocate_array(get_alph_size(ALL_SIZE));
-  new_state->emit_odds = allocate_array(get_alph_size(ALL_SIZE));
+  new_state->emit = allocate_array(get_array_length(a_state->emit));
+  new_state->emit_odds = allocate_array(get_array_length(a_state->emit_odds));
 
   /* Outgoing transitions. */
   new_state->ntrans_out = a_state->ntrans_out;
@@ -182,8 +184,9 @@ void copy_mhmm
   new_mhmm->spacer_states = an_mhmm->spacer_states;
   new_mhmm->alph_size = an_mhmm->alph_size;
   new_mhmm->ambigs = an_mhmm->ambigs;
+  new_mhmm->alph = an_mhmm->alph;
   copy_string(&(new_mhmm->alphabet), an_mhmm->alphabet);
-  new_mhmm->background = allocate_array(get_alph_size(ALL_SIZE));
+  new_mhmm->background = allocate_array(alph_size(an_mhmm->alph, ALL_SIZE));
   copy_array(an_mhmm->background, new_mhmm->background);
   copy_string(&(new_mhmm->description), an_mhmm->description);
   copy_string(&(new_mhmm->motif_file), an_mhmm->motif_file);
@@ -245,7 +248,6 @@ static void free_state
   free_array(a_state->emit_odds);
   free_pssm(a_state->pssm);
   free_pssm(a_state->npssm);
-  //free_array(a_state->pvalues);
 }
 
 /************************************************************************
@@ -357,12 +359,14 @@ void compute_ins_and_outs
  *         emission distribution.
  *************************************************************************/
 char choose_consensus
-  (BOOLEAN_T      log_space, /* Choose based on log-odds probs. */
+  (ALPH_T         alph,
+   BOOLEAN_T      log_space, /* Choose based on log-odds probs. */
    MHMM_STATE_T * a_state)   /* State to be analyzed. */
 {
   PROB_T maximum;
   int    i_max;
-  int    i_freq; 
+  int    i_freq;
+  int    len;
 
   /* Don't bother with start, end and spacer states. */
   if ((a_state->type == SPACER_STATE) || (a_state->type == START_STATE)
@@ -377,7 +381,7 @@ char choose_consensus
     maximum = 0.0;
   }
   i_max = 0;
-  for (i_freq = 0; i_freq < get_alph_size(ALPH_SIZE); i_freq++) {
+  for (i_freq = 0; i_freq < alph_size(alph, ALPH_SIZE); i_freq++) {
     if (log_space) {
       if (get_array_item(i_freq, a_state->emit_odds) > maximum) {
 	i_max = i_freq;
@@ -392,7 +396,7 @@ char choose_consensus
   }
 
   /* Convert the index to a character. */
-  return(get_alph_char(i_max));
+  return(alph_char(alph, i_max));
 }
 
 /*************************************************************************

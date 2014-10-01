@@ -58,7 +58,7 @@
 */
 /***********************************************************************/
 
-#ifdef SO
+#ifdef MAIN
 #define DEFINE_GLOBALS
 #endif
 #include "llr.h"
@@ -93,7 +93,7 @@ static DISTR *distrs = NULL;	/* array of distributions for N = [1..ndistrs]*/
 
 */
 /************************************************************************/
-extern void init_llr_pv_tables(
+void init_llr_pv_tables(
   int min,				/* minimum number of sites */
   int max,				/* maximum number of sites */
   int alength,				/* alphabet length */
@@ -207,12 +207,14 @@ double *llr_distr(
   logNfact = 0;
   for (i=2; i<=N; i++) logNfact += log(i); 
 
-  /* get estimates of minimum and miximum values of llr */
+  /* get estimates of minimum and maximum values of llr */
   for (i=0, min_dd=1; i<A; i++) min_dd = MIN(min_dd, dd[i]);
+  //for (i=min=0; i<A; i++) min += dd[i]*N*(log(dd[i]) - log(dd[i]));
+  // min = NINT(min);
+  // Not sure what was intended with above line-- should always yield 0 though
+  min = 0;
   max = NINT(-N * log(min_dd));
-  for (i=min=0; i<A; i++) min += dd[i]*N*(log(dd[i]) - log(dd[i]));
-  min = NINT(min);
-  /*printf("min = %f max = %f\n", min, max);*/
+  //printf("min = %f max = %f\n", min, max);
 
   /* set alpha to achieve the desired range */
   *alpha = desired_range/((max-min));
@@ -490,7 +492,7 @@ double *brute(
 	Returns the p-value.
 */
 /******************************************************************************/
-extern double get_llr_pv(
+double get_llr_pv(
   double llr,				/* log likelihood ratio */
   double n,				/* wgtd number sequences in alignment */
   int w,				/* width of alignment */
@@ -598,7 +600,7 @@ extern double get_llr_pv(
 	Assumes get_llr_pv has already been called.
 */
 /******************************************************************************/
-extern double get_llr_mean(
+double get_llr_mean(
   double n 				/* wgt. number sequences in alignment */
 )
 {
@@ -606,7 +608,7 @@ extern double get_llr_mean(
 } /* get_llr_mean */
 
 
-#ifdef SO
+#ifdef MAIN
 /************************************************************************/
 /*
 	llr <alength> <freq_file> <N>
@@ -616,7 +618,7 @@ extern double get_llr_mean(
 	are used to speed the calculation.
 */
 /************************************************************************/
-extern int main(
+int main(
   int argc,
   char** argv
 )
@@ -713,7 +715,8 @@ extern int main(
     printf("# desired range %d\n", range);
 
     /* get the distribution set */
-    get_llr_pv(0, (double) n, w, range, frac, A, d);
+    get_llr_pv(0, (double) n, w, range, frac, A, dd);
+    double alpha = distrs[n].alpha;
     printf("# alpha %f\n", alpha);
 
     /* get the check distribution */
@@ -723,7 +726,7 @@ extern int main(
     }
 
     /* print results */
-    printf("# N    I    llr         p     1-cdf\n");
+    printf("# N    I    llr         p     1-cdf      log(1-cdf)\n");
     for (I=0; I<=distrs[n].range[w]; I++) {		/* LLR */
       double m1, e1, m2, e2;
       if (distrs[n].d[w][I] == LOGZERO) {
@@ -736,11 +739,11 @@ extern int main(
       } else {
         exp10_logx(distrs[n].cdf[w][I]/log(10.0), m2, e2, 1);
       }
-      printf("%3d %3d %5.1f %3.1fe%+05.0f %3.1fe%+05.0f\n",
-        n, I, (distrs[n].offset[w]+I)/distrs[n].alpha, m1, e1, m2, e2);
+      printf("%3d %3d %5.1f %3.1fe%+05.0f %3.1fe%+05.0f %16.2f\n",
+        n, I, (distrs[n].offset[w]+I)/distrs[n].alpha, m1, e1, m2, e2, distrs[n].cdf[w][I]);
     } /* LLR */
   } /* n */
 
   return 0;
 }
-#endif /* SO */
+#endif /* MAIN */

@@ -4,6 +4,9 @@
 #include "glam2_util.h"
 #include "glam2_alphabet.h"
 
+// for getting rid of gcc's annoying warn_unused_result
+static inline void ignore_value (int i) { (void) i; }
+static inline void ignore_ptr (void* p) { (void) p; } 
 /* almost general-purpose enough to go into util? */
 static void counts2probs(double *probs, const int *counts, const size_t size) {
   const double tot = sum_int(counts, size);
@@ -63,7 +66,7 @@ void alphabet_read(alphabet *a, FILE *fp) {
 
   while((c = getc(fp)) != EOF) {
     if (c == '#') {  /* start of comment */
-      fscanf(fp, "%*[^\n]");  /* skip line */
+      ignore_value(fscanf(fp, "%*[^\n]"));  /* skip line */
     } else if (c == '\n') {
       state = 0;
     } else if (isspace(c)) {
@@ -74,7 +77,7 @@ void alphabet_read(alphabet *a, FILE *fp) {
           die("%s: error reading alphabet file: abundance %g should be > 0\n",
               prog_name, p);
         a->prob[a->size - 1] = p;
-        fscanf(fp, "%*[^\n]");  /* skip line */
+        ignore_value(fscanf(fp, "%*[^\n]"));  /* skip line */
       }
     } else {
       if (state == 0) {

@@ -52,11 +52,11 @@
 	See (install-path>/bin/make_logodds for format of logodds file.
 */
 /**********************************************************************/
-extern int convert_2_log_odds(
+int convert_2_log_odds(
   BOOLEAN translate_dna,// DNA sequences and protein motifs 
-  MOTIF_T *meme_io_motifs, // meme-io motifs 
+  ARRAYLST_T *meme_io_motifs, // meme-io motifs 
   int meme_io_num_motifs, // meme-io num motifs 
-  char *alphabet,	// alphabet of log-odds matrices 
+  const char *alphabet,	// alphabet of log-odds matrices 
   char *blast_alphabet,	// corresponding BLAST alphabet 
   int *p[MAXASCII],	// alphabet permutation/substitution matrix 
   int range, 		// scale entries in logodds matrices to [0..range] 
@@ -84,7 +84,7 @@ extern int convert_2_log_odds(
   //read in all the log-odds matrices
   
   for (nmotifs=0; nmotifs < meme_io_num_motifs; nmotifs++) {	// number of logodds matrix 
-    mo = meme_io_motifs+nmotifs;
+    mo = (MOTIF_T*)arraylst_get(nmotifs, meme_io_motifs);
 
     lo = NULL; Resize(lo, 1, LO);	// create a log odds structure 
     los[nmotifs] = lo;			// put pointer to it in the array 
@@ -92,6 +92,7 @@ extern int convert_2_log_odds(
     lo->w = get_motif_length(mo);
     lo->alen = get_motif_alph_size(mo);
     lo->ev = get_motif_evalue(mo);
+    lo->is_bad = FALSE;
     lo->pair = FALSE;//according to Tim this isn't used anymore, I haven't investigated...
 
     //create the score matrix and best matching sequence
@@ -143,7 +144,8 @@ extern int convert_2_log_odds(
     lo->best_seq[i] = '\0';	// terminate best matching sequence 
     lo->alen = alen; 		// set length of alphabet to new alphabet's 
     lo->dna = !strcmp(blast_alphabet, DNAB);	// TRUE if DNA motif 
-    lo->name = nmotifs+1;	// name of motif 
+    lo->imotif = nmotifs+1;	// loading order of motif 
+    copy_string(&(lo->meme_name), get_motif_id(mo));
     if (lo->pair) lo->w /= 2;	// double matrix-- divide width in half 
     lo->ws = lo->w * (translate_dna ? 3 : 1);	// motif width in sequence 
 
@@ -209,7 +211,7 @@ extern int convert_2_log_odds(
 	See (install-path>/bin/make_logodds for format of logodds file.
 */
 /**********************************************************************/
-extern int read_log_odds(
+int read_log_odds(
   BOOLEAN translate_dna,/* DNA sequences and protein motifs */
   char *filename,	/* file name (output of make_logodds) */
   char *alphabet,	/* alphabet of log-odds matrices */
@@ -222,7 +224,7 @@ extern int read_log_odds(
                         /* If non-null, store the psfms for the pssms here */
 )
 {
-  int i, j, k;
+  int i, j, k, len, tmp, pair;
   int nmotifs;				/* number of motifs */
   static FILE *fptr;			/* file pointer */
   LO *lo;				/* log odds structure pointer */
@@ -257,13 +259,18 @@ extern int read_log_odds(
       read in header line
     */
     if ( (i=fscanf(fptr, "%d %d %le %d",
-      &(lo->w), &(lo->alen), &(lo->ev), &(lo->pair))) != 4 ) {
+      &(lo->w), &(lo->alen), &(lo->ev), &pair)) != 4 ) {
       if (nmotifs == 0) {
 	fprintf(stderr, "Error reading log-odds matrix file `%s'.\n", filename);
 	exit(1);
       } else {
         break;
       }
+    } else {
+      // there's no scanf specifier for bool so we have to read it in as int
+      // and then assign it... it would probably have worked anyway
+      // but I don't like warnings.
+      lo->pair = (pair != 0);
     }
 
     /*
@@ -325,7 +332,18 @@ extern int read_log_odds(
     lo->best_seq[i] = '\0';	/* terminate best matching sequence */
     lo->alen = alen; 		/* set length of alphabet to new alphabet's */
     lo->dna = !strcmp(blast_alphabet, DNAB);	/* TRUE if DNA motif */
-    lo->name = nmotifs+1;	/* name of motif */
+    lo->is_bad = FALSE;
+    /* measure the length of the string from nmotifs */
+    len = 1, tmp = nmotifs+1;
+    while (tmp >= 1) { 
+      tmp /= 10;
+      ++len;
+    }
+    /* set the name of the motif to be the order in which it was loaded */
+    lo->meme_name = mymalloc(len*sizeof(char));
+    snprintf(lo->meme_name, len, "%d", nmotifs+1);
+    lo->imotif = nmotifs+1;	// loading order of motif 
+
     if (lo->pair) lo->w /= 2;	/* double matrix-- divide width in half */
     lo->ws = lo->w * (translate_dna ? 3 : 1);	/* motif width in sequence */
 
@@ -414,22 +432,27 @@ EXTERN void min_max(
 	and lower-numbered motifs.
 */
 /***********************************************************************/
-extern void motif_corr(
+void motif_corr(
   int nmotifs,			/* number of motifs */
   LO *los[]			/* array of logodds structures */
 )
 {
-  int i, j, k, l, m, n, o;
+  int i, j, k, l, m, n, o, alen;
   double *means[MAXLO];			/* means of motif columns */
+  char *alphabet;
+  /* only use non-ambiguous chars in correlation */
+  alphabet = (nmotifs > 0 && los[0]->dna ? DNA0 : PROTEIN0);
+  alen = strlen(alphabet);
 
   /* compute the motif column means */
   for (i=0; i<nmotifs; i++) {
     int w = los[i]->w;			/* width of motif i */
-    int alen = los[i]->alen;		/* alphabet length */
     means[i] = NULL; Resize(means[i], w, double);
     for (j=0; j<w; j++) {		/* motif column */
       means[i][j] = 0;
-      for (k=0; k<alen; k++) means[i][j] += los[i]->logodds(j,k);
+      for (k=0; k<alen; k++) {
+        means[i][j] += los[i]->logodds(j, hash(alphabet[k]));
+      }
       means[i][j] /= alen;
     }
   }
@@ -438,7 +461,6 @@ extern void motif_corr(
      motif pairs
   */
   for (i=0; i<nmotifs; i++) {			/* "from" motif */
-    int alen = los[i]->alen;		 	/* alphabet length */
     los[i]->corr = NULL;
     Resize(los[i]->corr, nmotifs, double);	/* create correlation array */
     for (j=0; j<i; j++) {			/* "to" motif */
@@ -468,8 +490,9 @@ extern void motif_corr(
 	    double sum1=0, sum2=0, sum3=0;
 	    double r, denom;
 	    for (n=0; n<alen; n++) { 		/* letter */
-	      double a = lo1->logodds(l,n) - mu1[l];
-	      double b = lo2->logodds(m,n) - mu2[m];
+	      int pos = hash(alphabet[n]);
+	      double a = lo1->logodds(l,pos) - mu1[l];
+	      double b = lo2->logodds(m,pos) - mu2[m];
 	      sum1 += a * b;
 	      sum2 += a * a;
 	      sum3 += b * b;
@@ -493,7 +516,7 @@ extern void motif_corr(
 	Create a double-letter logodds matrix for efficiency.
 */
 /**********************************************************************/
-extern void make_double_lo(
+void make_double_lo(
   LO *los[],		/* array of pointers to log-odds matrices */
   int nmotifs 		/* number of log-odds matrices in los */
 )
@@ -550,7 +573,7 @@ extern void make_double_lo(
 		score_bit = (score/scale) + (w*offset)
 */
 /**********************************************************************/
-extern void scale_lo(
+void scale_lo(
   LO *los[],		/* array of pointers to log-odds matrices */
   int nmotifs,		/* number of log-odds matrices in los */
   int range  		/* set entries in matrices to [0..range] */
@@ -635,7 +658,7 @@ extern void scale_lo(
 	Shuffle the columns of each motif.
 */
 /**********************************************************************/
-extern void shuffle_cols(
+void shuffle_cols(
   LO *los[],		/* array of pointers to log-odds matrices */
   int nmotifs 		/* number of log-odds matrices in los */
 )
@@ -692,7 +715,7 @@ extern void shuffle_cols(
  * frequencies. The psfm parameter for storing the output must point to
  * a matrix that has had memory allocated prior to the call to this function.
  */
-extern void convert_to_psfm(
+void convert_to_psfm(
   LO *lo,            ///< Matrix of residue log-odds
   double *back,      ///< Background frequencies for determining freqs from los
   double psfm[MAXSITE][MAXALPH]  ///< Matrix in which to store the position

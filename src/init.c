@@ -20,10 +20,10 @@
 #include "meme.h"
 #include "general.h"
 #include "banner.h"
-#include "dir.h"
+#include <string.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <err.h>
+#include "utils.h"
 #include "io.h"
 #include "psp.h"
 
@@ -52,7 +52,6 @@ static BOOLEAN psp2 = FALSE;  /* true if 2-stranded positional priors */
 static char *default_output_dirname = "meme_out";  /* default name of output
                                                    directory */
 static BOOLEAN clobber = FALSE; /* default is not to overwrite existing files */
-static char *plib_name = NULL;  /* use default library */
 static char *mod = "zoops"; /* model type input string; default ZOOPS */
 static char *alph = "PROTEIN";  /* default alphabet IUPAC protein 1-letter */
 static BOOLEAN revcomp = FALSE; /* don't use reverse complement strand of DNA */
@@ -106,7 +105,6 @@ static int bfactor = BFACTOR;   /* branching factor for branching search */
 static int maxsize= 100000;   /* dataset size limit */
 static int seed = 0;    /* random number seed */
 static double seqfrac = 1;  /* fraction of input dataset sequences to use */
-static char *meme_directory = NULL; /* meme source directory */
 static double max_time = 0; /* maximum allowed CPU time; ignore if 0 */
 
 /*
@@ -132,12 +130,11 @@ static PRIORS *create_priors(
         Set up all the stuff for meme.
 */
 /**********************************************************************/
-extern void init_meme(
+void init_meme(
   int argc,                /* number of input arguments */
   char **argv,             /* input arguments */
   MODEL **model_p,         /* the model */
   MODEL **best_model_p,    /* the best model */
-  MODEL **scratch_model_p, /* the best model */
   MODEL **neg_model_p,     /* model of negative examples */
   DATASET **dataset_p,     /* the dataset */
   DATASET **neg_dataset_p, /* dataset of negative examples */
@@ -154,10 +151,13 @@ extern void init_meme(
   P_POINT *p_point;   /* previously learned starting points */
   char *alphabet;   /* alphabet for dataset */
   int alength;      /* length of alphabet */
-  MODEL *model=NULL, *best_model=NULL, *scratch_model=NULL, *neg_model=NULL;
+  MODEL *model=NULL, *best_model=NULL, *neg_model=NULL;
   DATASET *dataset=NULL, *neg_dataset=NULL;
   double evt = BIG;   /* no E-value cutoff */
   BOOLEAN no_print = FALSE;     /* turn off printing if parallel and not main */
+  char *plib_name = NULL;  /* use default library */
+  BOOLEAN show_version = FALSE;
+  char *np = NULL;
 
 #ifdef PARALLEL
   /* turn off printing if parallel and not the main processor */
@@ -244,7 +244,7 @@ extern void init_meme(
        prior = _OPTION_);
      DATA_OPTN(1, b, <b>, \t\tstrength of the prior, beta = atof(_OPTION_));
      DATA_OPTN(1, plib, <plib>, \t\tname of Dirichlet prior file,
-       plib_name = _OPTION_);
+       plib_name = strdup(_OPTION_));
      DATA_OPTN(1, spfuzz, <spfuzz>, \tfuzziness of sequence to theta mapping,
   map_scale = atof(_OPTION_));
      DATA_OPTN(1, spmap, uni|pam, \tstarting point seq to theta mapping type,
@@ -272,13 +272,14 @@ extern void init_meme(
        maxsize = atoi(_OPTION_));
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
        NO_STATUS = TRUE);
-     DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, i=i);
+     DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, np = _OPTION_);
      DATA_OPTN(1, time, <t>, \t\tquit before <t> CPU seconds consumed,
        max_time = atof(_OPTION_));
      DATA_OPTN(1, sf, <sf>, \t\tprint <sf> as name of sequence file, sf = _OPTION_);
      FLAG_OPTN(2, check_syntax, \t\tcheck input syntax and exit,
        check_syntax = TRUE);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
+     FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = TRUE);
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
      DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers in sampling,
        seed = atoi(_OPTION_));
@@ -297,8 +298,21 @@ extern void init_meme(
   )
 #endif
 
+#ifndef PARALLEL
+  /* check input arguments */
+  if (np != NULL) {
+    fprintf(stderr, "-p <np> given but Parallel MEME not configured. Refer to doc/install.html.\n");
+    exit(1);
+  }
+#endif
+
   /* exit if check_syntax is on */
   if (check_syntax) exit(0);
+
+  if (show_version) {
+    fprintf(stdout, VERSION "\n");
+    exit(EXIT_SUCCESS);
+  }
 
   /* set random number generator */
   srand48(seed);
@@ -342,11 +356,6 @@ extern void init_meme(
   if (nmotifs >= MAXG) {
     fprintf(stderr, "-nmotifs larger than MAXG-1.  Use smaller -nmotifs or recompile with larger MAXG.\n");
    exit(1);
-  }
-
-  /* get the name of the directory where MEME is installed */
-  if (!meme_directory) {      /* not given on command line */
-    meme_directory = MEME_DIR;
   }
 
   /* get the objective function type */
@@ -490,16 +499,11 @@ extern void init_meme(
   if (ptype == Dmix || ptype == Mega || ptype == MegaP) {
     /* make the name of the prior library */
     if (!plib_name) {
-      char *tmp1, *tmp2;
-      if (!strcmp(alphabet, PROTEIN0)) {
-        plib_name = PROTEIN_PLIB; /* default mixture prior for proteins */
-      } else {
-        plib_name = DNA_PLIB;   /* default mixture prior for DNA */
+      if (!strcmp(alphabet, PROTEIN0)) {/* default mixture prior for proteins */
+        plib_name = make_path_to_file(get_meme_etc_dir(), PROTEIN_PLIB);
+      } else {/* default mixture prior for DNA */
+        plib_name = make_path_to_file(get_meme_etc_dir(), DNA_PLIB);
       }
-      /* prepend meme_directory to file name */
-      Strcat(tmp1, meme_directory, "/etc/");
-      Strcat(tmp2, tmp1, plib_name);
-      plib_name = tmp2;
     }
   }
   if ((ptype == Mega || ptype == MegaP) && beta == -1) {
@@ -548,6 +552,17 @@ extern void init_meme(
     if (!max_nsites) max_nsites = MIN(5*dataset->n_samples, 50);
   }
 
+  /* check that max number of sites >= min number of sites */
+  if (min_nsites > max_nsites) {
+    fprintf(
+      stderr, 
+      "The minimum number of sites is set to %d. "
+      "It should be less than the max number of sites (%d).\n",
+      min_nsites,
+      max_nsites
+    );
+    exit(1);
+  }
   /* check that there are enough possible sites */
   if (min_nsites < 2) {
     fprintf(stderr, "You must specify a minimum of 2 or more sites.\n");
@@ -803,7 +818,6 @@ extern void init_meme(
   /* create the model */
   model = create_model(mtype, revcomp, max_w, alength);
   best_model = create_model(mtype, revcomp, max_w, alength);
-  scratch_model = create_model(mtype, revcomp, max_w, alength);
 
   /* create the negative dataset and negative model if negative file given */
   if (negfile) {
@@ -830,15 +844,16 @@ extern void init_meme(
   init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
 
   /* set up scratch models */
+  model->pal = pal; //FIXME jj - this was uninitialised
   model->min_w = min_w;
   model->max_w = max_w;
   model->all_widths = all_widths;
   model->min_nsites = min_nsites;
   model->max_nsites = max_nsites;
   copy_model(model, best_model, alength);
-  copy_model(model, scratch_model, alength);
 
   /* put meme parameters in dataset */
+  dataset->use_llr = 0; // FIXME jj: this wasn't defined
   dataset->priors = priors;
   dataset->p_point = p_point;
   dataset->wg = wg;
@@ -860,9 +875,9 @@ extern void init_meme(
   dataset->seqfrac = seqfrac;
   /* save name of prior library */
   if (plib_name) {
-    dataset->plib_name = plib_name + strlen(plib_name);
-    while (*dataset->plib_name != '/') dataset->plib_name--;
-    dataset->plib_name++; /* strip off directory */
+    char *tmp, *base; // remove the directory, leaving just the file name
+    for (tmp = base = plib_name; *tmp; tmp++) if (*tmp == '/') base = tmp + 1;
+    dataset->plib_name = strdup(base); // copy the name
   } else {
     dataset->plib_name = NULL;
   }
@@ -894,7 +909,6 @@ extern void init_meme(
 
   /* set up return values */
   *model_p = model;
-  *scratch_model_p = scratch_model;
   *best_model_p = best_model;
   *neg_model_p = neg_model;
   *dataset_p = dataset;
@@ -903,6 +917,9 @@ extern void init_meme(
   /* announce meme */
   banner("MEME", *text_output);
   fprintf(*text_output, "\n\n");
+
+  /* cleanup */
+  free(plib_name);
 
 } /* init_meme */
 
@@ -990,7 +1007,7 @@ static PRIORS *create_priors(
   int alength = (dataset ? dataset->alength : 0);
   double *back = (dataset ? dataset->back : (double *)NULL);
   PRIORS *priors = (PRIORS *) mymalloc(sizeof(PRIORS));
-
+  memset(priors, 0, sizeof(PRIORS));
   priors->ptype = ptype;
 
   /* set up the prior counts */

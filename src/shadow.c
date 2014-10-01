@@ -15,7 +15,6 @@
 #include "clustalw-io.h"
 #include "evomodel.h"
 #include "fasta-io.h"
-#include "meme-io.h"
 #include "mhmm-state.h"
 #include "motif.h"
 #include "motiph-scoring.h"
@@ -23,9 +22,6 @@
 #include "seq.h"
 #include "simple-getopt.h"
 #include "tree.h"
-
-// Nucleotide alphabest order as in motif.h
-extern char alphabet[];
 
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -257,8 +253,6 @@ int main(int argc, char *argv[]) {
     exit(EXIT_FAILURE);
   }
 
-  set_alphabet(verbosity, "ACGT");
-
   /****************************************************
    * Read the names of the alignment files.
    ****************************************************/
@@ -416,6 +410,7 @@ int main(int argc, char *argv[]) {
     if (compute_pvalues) {
       // Build PSSM for motiph
       MATRIX_T* pssm_matrix = build_alignment_pssm_matrix(
+        DNA_ALPH,
         alignment_species,
         window_size + 1,
         models,
@@ -434,6 +429,7 @@ int main(int argc, char *argv[]) {
 
       // Build tables to translate log-odds scores to p-values
       PSSM_T* pssm = build_matrix_pssm(
+        DNA_ALPH,
 	pssm_matrix,
 	alignment_col_probs,
 	PSSM_RANGE 
@@ -443,6 +439,7 @@ int main(int argc, char *argv[]) {
       }
 
       score_sequence_in_alignment(
+        DNA_ALPH,
         current_ref_seq_index,
         trimmed_alignment,
         "shadow", // motif_id
@@ -464,6 +461,7 @@ int main(int argc, char *argv[]) {
     // No pvalues; don't precompute and store scores.  Much slower.
     else {
       score_sequence_in_alignment(
+                                DNA_ALPH,
 				ref_seq_index,
 				trimmed_alignment,
 				"shadow", // motif ID (FIXME?)
@@ -496,7 +494,7 @@ int main(int argc, char *argv[]) {
 
   // Compute q-values, if requested.
   if (compute_pvalues && compute_qvalues) {
-    pattern_calculate_qvalues(pattern);
+    pattern_calculate_qvalues(pattern, NULL);
   }
 
   // Write out results
@@ -580,17 +578,12 @@ ARRAY_T* read_bg_from_file(char* bg_filename) {
     die("Can't read background frequences from file %s.\n", bg_filename);
   }
 
-  int alph_size = get_alph_size(ALPH_SIZE);
-  ARRAY_T* bg_freqs = allocate_array(alph_size);
+  ARRAY_T* bg_freqs = allocate_array(alph_size(DNA_ALPH, ALPH_SIZE));
   int index = 0;
-  index = alphabet_index('A', alphabet);
-  set_array_item(index, a_freq, bg_freqs);
-  index = alphabet_index('C', alphabet);
-  set_array_item(index, c_freq, bg_freqs);
-  index = alphabet_index('G', alphabet);
-  set_array_item(index, g_freq, bg_freqs);
-  index = alphabet_index('T', alphabet);
-  set_array_item(index, t_freq, bg_freqs);
+  set_array_item(alph_index(DNA_ALPH, 'A'), a_freq, bg_freqs);
+  set_array_item(alph_index(DNA_ALPH, 'C'), c_freq, bg_freqs);
+  set_array_item(alph_index(DNA_ALPH, 'G'), g_freq, bg_freqs);
+  set_array_item(alph_index(DNA_ALPH, 'T'), t_freq, bg_freqs);
 
   return bg_freqs;
 }
@@ -607,14 +600,14 @@ static ARRAY_T* read_bg_from_alignment(
   ARRAY_T* bg_freqs;
   if (model_type == SINGLE_MODEL) {
     SEQ_T* seq = get_alignment_sequence(0, alignment);
-    bg_freqs = get_sequence_freqs(seq);
+    bg_freqs = get_sequence_freqs(seq, DNA_ALPH);
     free_seq(seq);
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, "Computing background frequencies from %s.\n",
               get_seq_name(seq));
     }
   } else {
-    bg_freqs = get_alignment_freqs(alignment);
+    bg_freqs = get_alignment_freqs(DNA_ALPH, alignment);
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, "Computing background frequencies from alignment.\n");
     }

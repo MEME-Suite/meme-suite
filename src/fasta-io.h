@@ -9,6 +9,7 @@
 #ifndef FASTA_IO_H
 #define FASTA_IO_H
 #include "seq.h"
+#include "seq-reader-from-fasta.h"
 
 #define MAX_SEQ 250000000   // Default maximum sequence length
 
@@ -18,7 +19,8 @@
  * Return: Was a sequence successfully read?
  ****************************************************************************/
 BOOLEAN_T read_one_fasta
-  (FILE*     fasta_file,
+  (ALPH_T    alph,
+   FILE*     fasta_file,
    int       max_seq,
    SEQ_T**   sequence);
 
@@ -33,20 +35,43 @@ BOOLEAN_T read_one_fasta
  *
  * Return: Was a sequence segment successfully read?
  ****************************************************************************/
-BOOLEAN_T read_one_fasta_segment
-  (FILE*     fasta_file,
-   int       max_chars,
-   SEQ_T**   sequence);
+BOOLEAN_T read_one_fasta_segment(
+   ALPH_T alph,
+   FILE* fasta_file,
+   int max_chars,
+   SEQ_T** sequence
+);
+
+/****************************************************************************
+ * Read up to max_chars letters of one sequence from a DATA_BLOCK_T readder
+ * and copy them in to the raw sequence in the SEQ_T object starting at the
+ * given buffer offset. 
+ ****************************************************************************/
+void read_one_fasta_segment_from_reader(
+  DATA_BLOCK_READER_T *fasta_reader,
+  size_t max_size,
+  size_t buffer_offset,
+  SEQ_T* sequence
+);
 
 
 /****************************************************************************
  * Read all the sequences from a file in Fasta format.
  ****************************************************************************/
 void read_many_fastas
-  (FILE*      fasta_file,
+  (ALPH_T     alph,
+   FILE*      fasta_file,
    int        max_seq, // Maximum sequence length.
    int*       num_seqs,
    SEQ_T***   sequences);
+
+/****************************************************************************
+ *  Create a zero order background from the passed sequences
+ ****************************************************************************/
+ARRAY_T* calc_bg_from_fastas
+  (ALPH_T alph, 
+   int num_seqs, 
+   SEQ_T** sequences);
 
 /****************************************************************************
  * Print a single sequence in FASTA format.
@@ -59,6 +84,15 @@ void print_fasta
  *  Create a sequence object from the first sequence in a FASTA file.
  ****************************************************************************/
 SEQ_T* read_sequence_from_file
-(char* filename);
+(ALPH_T alph,
+ char* filename);
+
+/****************************************************************************
+ *  Create a zero order background from the sequences in a FASTA file.
+ ****************************************************************************/
+ARRAY_T* calc_bg_from_file
+  (ALPH_T alph, 
+   char* filename, 
+   BOOLEAN_T allow_stdin);
 
 #endif

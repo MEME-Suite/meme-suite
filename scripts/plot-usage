@@ -17,7 +17,7 @@ set max_year = 0;
 set max_month = 0;
 set format = "meme" 
 set t = 0
-set ts = "runs"
+set ts = "_runs"
 set pgm = $0; set pgm = $pgm:t
 set args = ($*)
 if ($#argv < 0) then
@@ -39,7 +39,7 @@ if ($#argv < 0) then
         Plot the statistics from a meme-formatted log file.
 
 	Creates files:
-		$pgm.<type>[.<logfile>].[ps tex]
+		$pgm_<type>[_<logfile>].[ps tex]
 	where <type> is "runs", "max", "users" or "cpu".
 USAGE
   exit 1
@@ -63,15 +63,15 @@ while ("$1" != "")
     breaksw
   case -u:
     set t = 1
-    set ts = "users"
+    set ts = "_users"
     breaksw
   case -m:
     set t = 2
-    set ts = "max"
+    set ts = "_max"
     breaksw
   case -c: 
     set t = 3
-    set ts = "cpu"
+    set ts = "_cpu"
     breaksw
   case -s: 
     set s = 1
@@ -86,14 +86,14 @@ while ("$1" != "")
     breaksw
   default:
     set logfile = $1
-    set name = ".$1"
+    set name = "_$1"
   endsw
   shift
 end
 
 # set name to meme/mast/metameme if input is standard input
 if ($logfile == "") then
-  set name = ".$format"
+  set name = "_$format"
 endif
 # new format: all meme
 set format = "meme"
@@ -244,7 +244,7 @@ END {
     if (year==min_year) { min = min_month; } else { min = 1; }
     if (year==max_year) { max = max_month; } else { max = 12; }
     for (imonth=min; imonth<=max; imonth++) {
-      printf("\'%s\' %d", smonth[imonth], x) > com;
+      printf("'%s' %d", smonth[imonth], x) > com;
       if (! (year==max_year && imonth==max) ) printf(", ") > com;
       if (t == 1) {
         y = nusers[year,imonth];
@@ -261,19 +261,19 @@ END {
     }
   }
   printf(")\n") > com;
-  print "set xlabel '", min_year, "-", max_year, "' 0,-2 font '1,40'" > com
+  print "set xlabel '", min_year, "-", max_year, "' offset 0,-2 font '1,40'" > com
   if (t == 1) {
-    print "set ylabel 'USERS PER MONTH' 1,0 font '1,40'" > com
+    print "set ylabel 'USERS PER MONTH' offset 1,0 font '1,40'" > com
   } else if (t == 2) {  
-    print "set ylabel 'MAX RUNS PER MONTH' 1,0 font '1,40'" > com
+    print "set ylabel 'MAX RUNS PER MONTH' offset 1,0 font '1,40'" > com
   } else if (t == 3) {  
-    print "set ylabel 'CPU HOURS PER MONTH' 1,0 font '1,40'" > com
+    print "set ylabel 'CPU HOURS PER MONTH' offset 1,0 font '1,40'" > com
   } else {
-    print "set ylabel 'RUNS PER MONTH' 1,0 font '1,40'" > com
+    print "set ylabel 'RUNS PER MONTH' offset 1,0 font '1,40'" > com
   }
   print "set xrange [0:", x, "]" > com
   print "set yrange [0:", ymax, "]" > com
-  print "set data style boxes" > com
+  print "set style data boxes" > com
   print "plot '" plotdata "' notitle" > com
   # print pointsize
   point = int(784/(x-1));
@@ -300,17 +300,13 @@ set point = `gawk -v format=$format -v plotdata=$plotdata -v com=$com -v months=
 if ($?s) then
   set ps = "-ps _screen_" 
 else
-  set ps = "-ps $pgm.$ts$name"
+  set ps = "-ps $pgm$ts$name"
 endif
 
 plotgen -f -nocat -color \
   -point $point \
   -file $com \
   $ps
-
-if (!($?s)) then
-  /bin/rm $pgm.$ts$name.tex
-endif
 
 cleanup:
 /bin/rm $pgm.$$.*.tmp

@@ -7,6 +7,8 @@
 *                                                                      *
 ***********************************************************************/
 
+#include <assert.h>
+
 #include "matrix.h"
 #include "karlin.h"
 #include "rdb-matrix.h"
@@ -23,7 +25,6 @@
 /* dayhoff PAM 1 (matrix; order of alphabet: ACDEFGHIKLMNPQRSTVWY */
 /* dayhoff_ij = Pr(amino acid j --> amino acid i | time=1)
               = Pr(i | j, t=1) */
-char *pam_prot_alphabet = "ACDEFGHIKLMNPQRSTVWY";
 double dayhoff[20][20] = {
   { 9867, 3, 10, 17, 2, 21, 2, 6, 2, 4, 6, 9, 22, 8, 2, 35, 32, 18, 0, 2},
   { 1, 9973, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 5, 1, 2, 0, 3},
@@ -48,7 +49,6 @@ double dayhoff[20][20] = {
 };
 
 /* transition/transversion PAM 1 matrix; alphabet order "ACGT" */
-char *pam_dna_alphabet = "ACGT";
 double trans[4][4] = {
   { 9900, 20, 60, 20}, 
   { 20, 9900, 20, 60},
@@ -101,8 +101,8 @@ double pam_prot_freq[] = {
 */
 /**********************************************************************/
 MATRIX_T *reorder_matrix(
-  char *alpha1,				/* current alphabet */
-  char *alpha2,				/* new alphabet; must be subset */
+  const char *alpha1,				/* current alphabet */
+  const char *alpha2,				/* new alphabet; must be subset */
   MATRIX_T *in_matrix			/* matrix to reorder */
 )
 {
@@ -156,20 +156,21 @@ MATRIX_T *reorder_matrix(
 */
 /**********************************************************************/
 
-extern MATRIX_T* gen_pam_matrix(
-  BOOLEAN_T dna,		/* DNA alphabet if true; default: protein */
+MATRIX_T* gen_pam_matrix(
+  ALPH_T alph,                  /* alphabet */
   int dist,			/* PAM distance */
   BOOLEAN_T logodds		/* true: generate log-odds matrix 
 				   false: generate target frequency matrix 
 				*/
 )
 {
+  assert(alph == DNA_ALPH || alph == PROTEIN_ALPH);
   int i, j;
   MATRIX_T *matrix, *mul;
-  double *pfreq = dna ? pam_dna_freq : pam_prot_freq;	/* standard frequencies */
-  char *alpha = dna ? pam_dna_alphabet : pam_prot_alphabet;	/* standard alphabet */
-  int alen = strlen(alpha);				/* length of standard alphabet */
-  double factor = dist < 170 ? 2/log(2) : 3/log(2);	/* same as in "pam" Version 1.0.6 */
+  BOOLEAN_T dna = (alph == DNA_ALPH);
+  double *pfreq = dna ? pam_dna_freq : pam_prot_freq;	// standard frequencies
+  int alen = alph_size(alph, ALPH_SIZE);  // length of standard alphabet
+  double factor = dist < 170 ? 2/log(2) : 3/log(2);	// same as in "pam" Version 1.0.6
 
   /* create the array for the joint probability matrix */
   matrix = allocate_matrix(alen, alen);
@@ -270,25 +271,26 @@ MATRIX_T *read_score_matrix(
 /**********************************************************************/
 MATRIX_T *get_score_matrix(
   char *score_filename,		/* name of score file */
-  BOOLEAN_T dna,		/* DNA alphabet if true; default: protein */
-  int dist,			/* PAM distance (ignored if filename != NULL) */
-  char *alpha			/* standard alphabet for final matrix */
+  ALPH_T alph,                  /* alphabet */
+  int dist			/* PAM distance (ignored if filename != NULL) */
 )
 {
   char *alpha1;			/* initial alphabet */
   MATRIX_T *tmp;		/* temporary score matrix */
   MATRIX_T *matrix;		/* score matrix */
 
+  assert(alph == DNA_ALPH || alph == PROTEIN_ALPH);
+
   if (score_filename) {		/* read matrix from file */
     tmp = read_score_matrix(score_filename, &alpha1);
+    /* reorder the matrix to standard alphabet */
+    matrix = reorder_matrix(alpha1, alph_string(alph), tmp);
+    free_matrix(tmp);
+    free(alpha1);
   } else {			/* generate PAM matrix */
-    tmp = gen_pam_matrix(dna, dist, TRUE);
-    alpha1 = dna ? pam_dna_alphabet : pam_prot_alphabet;
+    matrix = gen_pam_matrix(alph, dist, TRUE);
   }
 
-  /* reorder the matrix to standard alphabet */
-  matrix = reorder_matrix(alpha1, alpha, tmp);
-  free_matrix(tmp);
  
   return(matrix); 
 } /* get_score_matrix */
@@ -411,21 +413,20 @@ MATRIX_T *convert_score_to_target(
 /**********************************************************************/
 MATRIX_T *get_subst_target_matrix(
   char *score_filename,		/* name of score file */
-  BOOLEAN_T dna,		/* DNA alphabet if true; default: protein */
+  ALPH_T alph,                  /* alphabet */
   int dist,			/* PAM distance (ignored if score_filename != NULL) */
-  char *alpha,			/* standard alphabet for final matrix */
   ARRAY_T *back			/* background frequencies of standard alphabet */
 )
 {
   MATRIX_T *score;		/* score matrix */
   MATRIX_T *target;		/* target frequency matrix */
 
-  score = get_score_matrix(score_filename, dna, dist, alpha);
+  score = get_score_matrix(score_filename, alph, dist);
   target = convert_score_to_target(score, back);
 
   if (SUBST_MATRIX_DEBUG)
   {
-    int i, j, alength=strlen(alpha);
+    int i, j, alength=alph_size(alph, ALPH_SIZE);
     double sum;
 
       if (score_filename) {
@@ -435,12 +436,12 @@ MATRIX_T *get_subst_target_matrix(
       }
       printf("%6c ", ' ');
       for (i=0; i<alength; i++) {
-	printf("%6c ", alpha[i]);
+	printf("%6c ", alph_char(alph, i));
       }
       printf("\n");
     sum = 0;
     for (i=0; i<alength; i++) {
-      printf("%6c ", alpha[i]);
+      printf("%6c ", alph_char(alph, i));
       for (j=0; j<alength; j++) {
 	double x = get_matrix_cell(i,j,score);
 	sum += x;
@@ -465,15 +466,15 @@ MATRIX_T *get_subst_target_matrix(
  * the average of pseudocounts for letters matching the ambiguous ones.
  **************************************************************************/
 ARRAY_T *get_pseudocount_freqs(
+   ALPH_T alph,
    ARRAY_T *	  f,		/* Foreground distribution. */
    ARRAY_T *      b,		/* Background distribution. */
    MATRIX_T *     target_freq	/* Target frequency matrix. */
 )
 {
   int i, j;
-  int alph_size = get_alph_size(ALL_SIZE);	// includes ambigs
-  int asize = get_alph_size(ALPH_SIZE);		// excludes ambigs
-  ARRAY_T *g = allocate_array(alph_size);
+  int asize = alph_size(alph, ALPH_SIZE);		// excludes ambigs
+  ARRAY_T *g = allocate_array(alph_size(alph, ALL_SIZE));// includes ambigs
 
   /*
     Create pseudocount frequencies.
@@ -489,7 +490,7 @@ ARRAY_T *get_pseudocount_freqs(
     set_array_item(i, gi, g);
     if (SUBST_MATRIX_DEBUG) printf("%g %g, ", get_array_item(i, f), gi);
   } /* i */
-  fill_in_ambiguous_chars(FALSE, g);			/* takes the average pseudocount */
+  calc_ambigs(alph, FALSE, g);			/* takes the average pseudocount */
   if (SUBST_MATRIX_DEBUG) printf("\n");
 
   return(g);						/* return the pseudocounts */
@@ -510,7 +511,7 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 main(int argc, char **argv) {
   int i, j, alength;
   int dist = 0;
-  BOOLEAN_T dna = FALSE; 
+  ALPH_T alph = PROTEIN_ALPH;
   char *score_filename = NULL;
   char *alpha;
   MATRIX_T *matrix;
@@ -552,7 +553,7 @@ main(int argc, char **argv) {
     // Get the option name (we only use long options).
     option_name = long_options[option_index].name;
     if (strcmp(option_name, "dna") == 0) {
-      dna = TRUE;
+      alph = DNA_ALPH;
     } else if (strcmp(option_name, "dist") == 0) {
       dist = atoi(optarg);
     } else {
@@ -569,25 +570,24 @@ main(int argc, char **argv) {
 
 
 
-  alpha = dna ? "ACGT" : "ACDEFGHIKLMNPQRSTVWY";
-  alength = strlen(alpha);
+  alength = alph_size(alph, ALPH_SIZE);
 
   /* background frequencies */
   probs = allocate_array(alength);
-  freqs = dna ? pam_dna_freq : pam_prot_freq;
+  freqs = alph == DNA_ALPH ? pam_dna_freq : pam_prot_freq;
   fill_array(freqs, probs);			/* copy freqs into ARRAY_T */
 
   if (dist > 1) {
     printf("From gen_pam_matrix:\n");
-    matrix = gen_pam_matrix(dna, dist, FALSE);
+    matrix = gen_pam_matrix(alph, dist, FALSE);
     printf("%6c ", ' ');
     for (i=0; i<alength; i++) {
-      printf("%6c ", alpha[i]);
+      printf("%6c ", alph_char(alph, i));
     }
     printf("\n");
     sum = 0;
     for (i=0; i<alength; i++) {
-      printf("%6c ", alpha[i]);
+      printf("%6c ", alph_char(alph, i));
       for (j=0; j<alength; j++) {
 	double x = get_matrix_cell(i,j,matrix);
 	sum += x;
@@ -599,6 +599,6 @@ main(int argc, char **argv) {
   }
 
   printf("From get_subst_target_matrix:\n");
-  matrix = get_subst_target_matrix(score_filename, dna, dist, alpha, probs);
+  matrix = get_subst_target_matrix(score_filename, alph, dist, probs);
 } /* main */
 #endif

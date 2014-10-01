@@ -24,6 +24,7 @@
 #define ATYPENAME "int"
 #define ASCAN "%d"
 #define APRINT "%*.*d "
+#define APRINT "%*.*d "
 #else
 #ifdef SARRAY
 #define ATYPE short
@@ -73,7 +74,7 @@ ARRAY_T* resize_array
  * Basic access routines.
  ***********************************************************************/
 int get_array_length
-  (ARRAY_T* array);
+  (const ARRAY_T* array);
 
 #ifdef BOUNDS_CHECK
 #define get_array_item(index,array) get_array_item_defcheck(index,array)
@@ -142,7 +143,7 @@ void fill_array
  * Copy an array into another array of the same length.
  ***********************************************************************/
 void copy_array
-  (ARRAY_T* source_array,
+  (const ARRAY_T* source_array,
    ARRAY_T* target_array);
 
 /***********************************************************************
@@ -203,6 +204,13 @@ void scalar_mult
 ATYPE array_total
   (ARRAY_T* array);
 
+/*************************************************************************
+ * Test whether a given array is already sorted.
+ *************************************************************************/
+BOOLEAN_T is_sorted
+  (BOOLEAN_T good_score_is_low,
+   ARRAY_T*  my_array);
+
 /***********************************************************************
  * Sort the elements in an array. 
  ***********************************************************************/
@@ -247,6 +255,12 @@ ATYPE compute_median
 void read_array
   (FILE *   infile,
    ARRAY_T* array);
+
+/***********************************************************************
+ * Read an array of unknown length from a file.
+ * Caller is resposbile for freeing array.
+ ***********************************************************************/
+ARRAY_T *read_array_from_file(const char* filename);
 
 /***********************************************************************
  * Write an array to a file.
@@ -408,6 +422,13 @@ void normalize_subarray(
   double tolerance,
   ARRAY_T* array
 );
+
+/***********************************************************************
+ * extract_subarray
+ * Extract a sub-array.
+ * Uses half-open, 0 based coordinates [0,num_items)
+ ***********************************************************************/
+ARRAY_T* extract_subarray (ARRAY_T* array, const int start, const int end);
 
 #endif
 #endif

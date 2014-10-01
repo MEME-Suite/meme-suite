@@ -104,7 +104,7 @@ Boolean	karlin(long low,long high,double *pr,double *lambda,double *K,double *H)
 	}
 	if (sum<0.99995 || sum>1.00005)
 	   fprintf(stderr,"Probabilities sum to %.4f.  Normalizing.\n",sum);
-	NEW(p,range+1,double);
+	(void)NEW(p,range+1,double);
 	for (Sum=low,i=0;i<=range;++i) Sum+=i*(p[i]=pr[i]/sum);
 	if (Sum>=0) {
 	   fprintf(stderr,"Invalid (non-negative) expected score:  %.3f\n",Sum);
@@ -140,7 +140,7 @@ Boolean	karlin(long low,long high,double *pr,double *lambda,double *K,double *H)
 	for (av=0,i=low;i<=high;++i) av+= *ptr1++ *i*(ftemp*=beta);
         *H= *lambda*av/log(2.0);
 	Sum=lo=hi=0;
-	NEW(P,KARLINMAXIT*range+1,double);
+	(void)NEW(P,KARLINMAXIT*range+1,double);
 	for (*P=sum=oldsum=j=1;j<=KARLINMAXIT && sum>0.001;Sum+=sum/=j++) {
 		first=last=range;
 		for (ptrP=P+(hi+=high)-(lo+=low);ptrP>=P;*ptrP-- =sum) {

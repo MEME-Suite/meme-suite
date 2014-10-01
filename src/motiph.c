@@ -10,6 +10,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include "alignment.h"
 #include "alphabet.h"
 #include "cisml.h"
@@ -17,9 +18,9 @@
 #include "evomodel.h"
 #include "fasta-io.h"
 #include "hash_alph.h"
-#include "meme-io.h"
 #include "mhmm-state.h"
 #include "motif.h"
+#include "motif-in.h"
 #include "motiph-scoring.h"
 #include "pssm.h"
 #include "seq.h"
@@ -30,9 +31,6 @@
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-// Nucleotide alphabet order as in motif.h
-extern char alphabet[];
-
 /*******************************************************************
   Print the column frequency distribution.
  ********************************************************************/
@@ -42,11 +40,12 @@ static void print_col_frequencies(
 {
   int i;
   int num_freqs = get_array_length(alignment_column_freqs);
-  int alph_size = get_alph_size(ALPH_SIZE);
-  int num_leaves = NINT(log(num_freqs)/log(alph_size));
+  int asize = alph_size(DNA_ALPH, ALPH_SIZE);
+  int num_leaves = NINT(log(num_freqs)/log(asize));
   char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
   for (i=0; i<num_freqs; i++) {
     unhash_alignment_col(
+      DNA_ALPH,
       i,                              //col_index
       alignment_col,
       num_leaves
@@ -102,7 +101,7 @@ int main(int argc, char *argv[]) {
   // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 27;
+  int n_options = 28;
   cmdoption const motiph_options[] = {
     {"bg", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
@@ -127,6 +126,7 @@ int main(int argc, char *argv[]) {
     {"print-trimmed-tree", NO_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"pur-pyr", REQUIRED_VALUE},
+    {"seed", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"transition-transversion", REQUIRED_VALUE},
     {"ustar", REQUIRED_VALUE},
@@ -173,6 +173,7 @@ int main(int argc, char *argv[]) {
   "     --pseudocount <float> (default=0.1)\n"
   "     --output-pthresh <float> (default 1e-4)\n"
   "     --output-qthresh <float> (default 1.0)\n"
+  "     --seed <long> (default from time())\n"
   "     --text (default false)\n"
   "     --verbosity [1|2|3|4] (default 2)\n"
   "\n";
@@ -182,6 +183,9 @@ int main(int argc, char *argv[]) {
   if (simple_setopt(argc, argv, n_options, motiph_options) != NO_ERROR) {
     die("Error processing command line options: option name too long.\n");
   }
+
+  // Default seed the random number generator.
+  long seed = time(0);
 
   while (TRUE) {
     int c = 0;
@@ -325,6 +329,9 @@ int main(int argc, char *argv[]) {
     else if (strcmp(option_name, "pur-pyr") == 0){
         purine_pyrimidine = atof(option_value);
     }
+    else if (strcmp(option_name, "seed") == 0){
+        seed = atol(option_value);
+    }
     else if (strcmp(option_name, "text") == 0){
       text_only = TRUE;
     }
@@ -338,6 +345,9 @@ int main(int argc, char *argv[]) {
       verbosity = atoi(option_value);
     }
   }
+
+  // Initialize random number generator
+  my_srand(seed);
 
   // Check that the qvalue options are consistent
   if (compute_qvalues == FALSE && output_qthresh_set == TRUE) {
@@ -384,42 +394,38 @@ int main(int argc, char *argv[]) {
    * Read the motifs.
    **********************************************/
   char* meme_filename = argv[option_index];
-  int num_motifs = 0;
-  MOTIF_T motifs[2 * MAX_MOTIFS];
-  STRING_LIST_T* motif_occurrences = NULL;
-  BOOLEAN_T has_reverse_strand = FALSE;
+  ARRAYLST_T *motifs;
   ARRAY_T* bg_freqs = NULL;
   option_index++;
 
-  read_meme_file(
-		 meme_filename,
-		 bg_filename,
-		 pseudocount,
-     REQUIRE_PSPM,
-		 &num_motifs,
-		 motifs,
-		 &motif_occurrences,
-		 &has_reverse_strand,
-		 &bg_freqs
-		 );
+  MREAD_T *mread;
+  ALPH_T alph;
 
-  // We don't make use of the motif occurence data
-  free_string_list(motif_occurrences);
+  // create motif parser
+  mread = mread_create(meme_filename, OPEN_MFILE);
+  mread_set_bg_source(mread, bg_filename);
+  mread_set_pseudocount(mread, pseudocount);
+  // read motifs
+  motifs = mread_load(mread, NULL);
+  alph = mread_get_alphabet(mread);
+  bg_freqs = mread_get_background(mread);
+  // destroy motif parser
+  mread_destroy(mread);
+  // check motifs
+  if (arraylst_size(motifs) == 0) die("No motifs in motif file.");
+  if (alph != DNA_ALPH) die("Expected DNA motifs");
+  assert(bg_freqs != NULL);
 
   if (scan_both_strands == TRUE ) {
     // Set up hash tables for computing reverse complement
     setup_hash_alph(DNAB);
     setalph(0);
     // Correct background by averaging on freq. for both strands.
-    average_freq_with_complement(bg_freqs);
-    int alph_size = get_alph_size(ALPH_SIZE);
-    normalize_subarray(0, alph_size, 0.0, bg_freqs);
-    fill_in_ambiguous_chars(FALSE, bg_freqs);
+    average_freq_with_complement(DNA_ALPH, bg_freqs);
+    normalize_subarray(0, alph_size(DNA_ALPH, ALPH_SIZE), 0.0, bg_freqs);
+    calc_ambigs(DNA_ALPH, FALSE, bg_freqs);
     // Make reverse complement motifs.
-    int num_motifs_after_rc = num_motifs;
-    add_reverse_complements(&num_motifs_after_rc, motifs);
-    assert(num_motifs_after_rc == (2 * num_motifs));
-    num_motifs = num_motifs_after_rc;
+    add_reverse_complements(motifs);
   }
 
   // OK If we use the BLS Scan method we need to set up the inverse
@@ -450,7 +456,7 @@ int main(int argc, char *argv[]) {
        "Computing column frequencies from multiple alignment file(s).\n"
       );
     }
-    alignment_col_freqs_list = get_alignment_column_freqs_list(filenames, TRUE);
+    alignment_col_freqs_list = get_alignment_column_freqs_list(DNA_ALPH, filenames, TRUE);
   } else if (column_freqs_type == PRECOMPUTED_COL_FREQS) {
     // FIXME: add switch --column-freqs-file <file> and read that
     // file of column frequency distributions for different sets of species.
@@ -473,10 +479,10 @@ int main(int argc, char *argv[]) {
   **************************************************************/
   int n_scored = 0;    // number of positions that were scored
   int motif_index;
-  for (motif_index = 0; motif_index < num_motifs; motif_index++) {
+  for (motif_index = 0; motif_index < arraylst_size(motifs); motif_index++) {
 
-    MOTIF_T* motif = &(motifs[motif_index]);
-    char* motif_id = get_motif_id(motif);
+    MOTIF_T* motif = (MOTIF_T*)arraylst_get(motif_index, motifs);
+    char* motif_id = (scan_both_strands ? get_motif_st_id(motif) : get_motif_id(motif));
     char* bare_motif_id = motif_id;
 
     // Create cisml pattern and add to cisml record
@@ -496,12 +502,12 @@ int main(int argc, char *argv[]) {
       }
     }
 
-    int window_size = motif->length;
+    int window_size = get_motif_length(motif);
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
         stderr,
         "Using motif %s of width %d.\n",
-        motif_id, motif->length
+        motif_id, get_motif_length(motif)
       );
     }
 
@@ -544,7 +550,7 @@ int main(int argc, char *argv[]) {
 	if( (motif_index % 2) > 0)
 		inverse_index = motif_index - 1;
 
-	inverse_motif = &(motifs[inverse_index]);
+	inverse_motif = (MOTIF_T*)arraylst_get(inverse_index, motifs);
 	inverse_models = make_motif_models(
       		inverse_motif, 
       		bg_freqs,
@@ -656,6 +662,7 @@ int main(int argc, char *argv[]) {
 
         // Build PSSM *matrix* for motiph
         MATRIX_T* pssm_matrix = build_alignment_pssm_matrix(
+          DNA_ALPH,
           alignment_species,
           window_size + 1,
           models,
@@ -697,8 +704,11 @@ int main(int argc, char *argv[]) {
 
         // Create a PSSM object. Build tables to translate log-odds scores to p-values.
 	pssm = build_matrix_pssm(
+          DNA_ALPH,
 	  pssm_matrix, 
 	  alignment_col_freqs,
+    NULL, // No prior dist
+    1.0, // PSP paramater alpha not used
 	  PSSM_RANGE 
 	);
 	free_matrix(pssm_matrix);
@@ -733,6 +743,7 @@ int main(int argc, char *argv[]) {
 
         	// Build PSSM for Inverse Motif
                 MATRIX_T* inverse_pssm_matrix = build_alignment_pssm_matrix(
+                        DNA_ALPH,
           		alignment_species,
           		window_size + 1, 
           		inverse_models, 
@@ -773,12 +784,15 @@ int main(int argc, char *argv[]) {
         	remove_matrix_row(0, inverse_pssm_matrix);
 
         	// Build tables to translate log-odds scores to p-values
-                inverse_pssm = build_matrix_pssm(
-                  inverse_pssm_matrix, 
-                  inverse_alignment_col_freqs,
-		  PSSM_RANGE 
-                );
-		free_matrix(inverse_pssm_matrix);
+          inverse_pssm = build_matrix_pssm(
+            DNA_ALPH,
+            inverse_pssm_matrix, 
+            inverse_alignment_col_freqs,
+            NULL, // No priors
+            1.0, // PSP parameter alpha not used
+		        PSSM_RANGE 
+          );
+          free_matrix(inverse_pssm_matrix);
 
         	// Store them for later use.
         	store_object((void*)inverse_pssm, (void*)alignment_species, 0, inverse_pssm_list);
@@ -815,15 +829,16 @@ int main(int argc, char *argv[]) {
       if (use_BLS) {
 
          n_scored += bls_score_sequence_in_alignment(
+           DNA_ALPH,
            current_ref_seq_index,
            trimmed_alignment, 
-           motif->id,
+           (scan_both_strands ? get_motif_st_id(motif) : get_motif_id(motif)),
            tree, // tree
            window_size,
            NULL, // background frequencies
            models, 
            pssm,
-           inverse_motif->id,
+           (scan_both_strands ? get_motif_st_id(inverse_motif) : get_motif_id(motif)),
 	   inverse_models,
            inverse_pssm,
            coord_conv_table,
@@ -837,9 +852,10 @@ int main(int argc, char *argv[]) {
       } else {
 
          n_scored += score_sequence_in_alignment(
+           DNA_ALPH,
            current_ref_seq_index,
            trimmed_alignment, 
-           motif->id,
+           (scan_both_strands ? get_motif_st_id(motif) : get_motif_id(motif)),
            NULL, // tree
            window_size,
            models, 
@@ -860,12 +876,12 @@ int main(int argc, char *argv[]) {
     // Doesn't work for the BLS scores
     set_pattern_is_complete(pattern);
     if (compute_qvalues && !use_BLS) {
-      pattern_calculate_qvalues(pattern);
+      pattern_calculate_qvalues(pattern, NULL);
     }
 
     if (models != NULL) {
       int model_index;
-      int num_models = motif->length + 1;
+      int num_models = get_motif_length(motif) + 1;
       for (model_index = 0; model_index < num_models; model_index++) {
         free_model(models[model_index]);
       }
@@ -897,9 +913,7 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Clean up.
    **********************************************/
-  for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-    free_matrix(motifs[motif_index].freqs);
-  }
+  free_motifs(motifs);
   free_object_list(alignment_col_freqs_list);
   free_array(bg_freqs);
   free_tree(TRUE, tree);

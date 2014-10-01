@@ -10,7 +10,9 @@
 #define MHMMS_H
 
 #include "cisml.h"
+#include "heap.h"
 #include "match.h"
+#include "mcast_match.h"
 #include "seq.h"
 
 #define DEFAULT_OUTPUT_WIDTH 132  // Number of chars in output lines.
@@ -35,6 +37,7 @@ void print_parameters(
   char* const argv[],                   // command line
   int argc,                             // number of fields in command line
   char* name,                           // program name
+  ALPH_T alph,                          // alphabet
   char* hmm_filename,                   // hmm input file name
   char* seq_filename,                   // sequence file name
   BOOLEAN_T viterbi,                    // Viterbi search?
@@ -117,7 +120,8 @@ void generate_match_sequence
  * Store a sequence's scores, ID and description for later printing.
  *************************************************************************/
 void store_sequence
-  (BOOLEAN_T motif_scoring,  // Motif-scoring being used.
+  (ALPH_T    alph,           // Alphabet
+   BOOLEAN_T motif_scoring,  // Motif-scoring being used.
    BOOLEAN_T mhmmscan,       // Print mhmmscan output (else mhmms output)?
    int       output_width,   // Width in chars of the output.
    SEQ_T*    sequence,       // Info about the sequence. 
@@ -186,5 +190,17 @@ void calc_evalues (
   int q,                // Length of query.
   int t                 // Use as length of targets if non-zero.
 );
+
+/*************************************************************************
+* Calculate the p-values of sequence scores and store them in the CISML
+*************************************************************************/
+void calc_pq_values (
+  int num_matches,   
+  MCAST_MATCH_T **matches, // Sorted array storing retained matches
+  EVD_SET *evd_set, 	// EVD parameters.
+  SCORE_SET *scores, // Score collection
+  double dp_threashold, // Minimum score
+  int n 		// Number of sequences or matches.
+);    
 
 #endif

@@ -1,301 +1,177 @@
-********************************************************************************
-MAST - Motif Alignment and Search Tool
-********************************************************************************
-	MAST version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
-
-	For further information on how to interpret these results or to get
-	a copy of the MAST software please access http://meme.nbcr.net.
-********************************************************************************
-
-
-********************************************************************************
-REFERENCE
-********************************************************************************
-	If you use this program in your research, please cite:
-
-	Timothy L. Bailey and Michael Gribskov,
-	"Combining evidence using p-values: application to sequence homology
-	searches", Bioinformatics, 14(48-54), 1998.
-********************************************************************************
-
-
-********************************************************************************
-DATABASE AND MOTIFS
-********************************************************************************
-	DATABASE -stdin (nucleotide)
-	Database contains 4 sequences, 499297 residues
-
-	Scores for positive and reverse complement strands are combined.
-
-	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme/meme.adh.tcm (peptide)
-	MOTIF WIDTH BEST POSSIBLE MATCH
-	----- ----- -------------------
-	  1    21   LITGCSSGIGKAIAKHFHKEG
-	  2    22   YCASKFAVRGFTRSMAMEYAPY
-
-	PAIRWISE MOTIF CORRELATIONS:
-	MOTIF     1
-	----- -----
-	   2   0.35
-	No overly similar pairs (correlation > 0.60) found.
-
-	Random model letter frequencies (from non-redundant database):
-	A 0.070 C 0.024 D 0.040 E 0.052 F 0.040 G 0.074 H 0.029 I 0.041 K 0.052 
-	L 0.096 M 0.017 N 0.032 P 0.065 Q 0.042 R 0.067 S 0.084 T 0.052 V 0.059 
-	W 0.016 Y 0.022 
-********************************************************************************
-
-
-********************************************************************************
-SECTION I: HIGH-SCORING SEQUENCES
-********************************************************************************
-	- Each of the following 4 sequences has E-value less than 10.
-	- The E-value of a sequence is the expected number of sequences
-	  in a random database of the same size that would match the motifs as
-	  well as the sequence does and is equal to the combined p-value of the
-	  sequence times the number of sequences in the database.
-	- The combined p-value of a sequence measures the strength of the
-	  match of the sequence to all the motifs and is calculated by
-	    o finding the score of the single best match of each motif
-	      to the sequence (best matches may overlap),
-	    o calculating the sequence p-value of each score,
-	    o forming the product of the p-values,
-	    o taking the p-value of the product.
-	- The sequence p-value of a score is defined as the
-	  probability of a random sequence of the same length containing
-	  some match with as good or better a score.
-	- The score for the match of a position in a sequence to a motif
-	  is computed by by summing the appropriate entry from each column of
-	  the position-dependent scoring matrix that represents the motif.
-	- Sequences shorter than one or more of the motifs are skipped.
-	- The frame of the (best) motif match(es) is shown.
-	  Frames 1, 2, and 3 are labeled a, b c, respectively.
-	- The table is sorted by increasing E-value.
-********************************************************************************
-
-SEQUENCE NAME                      DESCRIPTION           FRAME   E-VALUE  LENGTH
--------------                      -----------           -----   -------- ------
-gi|7296683|gb|AE003602.1|AE003602  Drosophila melanogaster... b    6.3e-16 297266
-gi|7295475|gb|AE003567.1|AE003567  Drosophila melanogaster... c    9.3e-07 104808
-gi|7289065|gb|AE002569.1|AE002569  Drosophila melanogaster... a       0.41  12850
-gi|7289301|gb|AE002567.1|AE002567  Drosophila melanogaster... a        1.5  84373
-
-********************************************************************************
-
-
-
-********************************************************************************
-SECTION II: MOTIF DIAGRAMS
-********************************************************************************
-	- The ordering and spacing of all non-overlapping motif occurrences
-	  are shown for each high-scoring sequence listed in Section I.
-	- A motif occurrence is defined as a position in the sequence whose
-	  match to the motif has SEQUENCE p-value less than 0.0001.
-	- The SEQUENCE p-value of a match is the probability of
-	  some random subsequence in a set of n,
- where n is the sequence length minus the motif width plus 1,
-	  scoring at least as well as the observed match.
-	- For each sequence, all motif occurrences are shown unless there
-	  are overlaps.  In that case, a motif occurrence is shown only if its
-	  p-value is less than the product of the p-values of the other
-	  (lower-numbered) motif occurrences that it overlaps.
-	- The table also shows the E-value of each sequence.
-	- Spacers and motif occurences are indicated by
-	   o -d-    `d' residues separate the end of the preceding motif 
-		    occurrence and the start of the following motif occurrence
-	   o [snf]  occurrence of motif `n' with p-value less than 0.0001
-		    in frame f.  Frames 1, 2, and 3 are labeled a, b c.
-		    A minus sign indicates that the occurrence is on the
-		    reverse complement strand.
-********************************************************************************
-
-SEQUENCE NAME                      E-VALUE   MOTIF DIAGRAM
--------------                      --------  -------------
-gi|7296683|gb|AE003602.1|AE003602   6.3e-16  101674_[+1b]_1204_[+1c]_372_[+2c]_
-                                             794_[-2b]_372_[-1b]_795_[-2b]_
-                                             372_[-1b]_191233
-gi|7295475|gb|AE003567.1|AE003567   9.3e-07  87179_[-2c]_17563
-gi|7289065|gb|AE002569.1|AE002569      0.41  12850
-gi|7289301|gb|AE002567.1|AE002567       1.5  84373
-
-********************************************************************************
-
-
-
-********************************************************************************
-SECTION III: ANNOTATED SEQUENCES
-********************************************************************************
-	- The positions and p-values of the non-overlapping motif occurrences
-	  are shown above the actual sequence for each of the high-scoring
-	  sequences from Section I.
-	- A motif occurrence is defined as a position in the sequence whose
-	  match to the motif has SEQUENCE p-value less than 0.0001 as 
-	  defined in Section II.
-	- For each sequence, the first line specifies the name of the sequence.
-	- The second (and possibly more) lines give a description of the 
-	  sequence.
-	- Following the description line(s) is a line giving the length, 
-	  combined p-value, and E-value of the sequence as defined in Section I.
-	- The next line reproduces the motif diagram from Section II.
-	- The entire sequence is printed on the following lines.
-	- Motif occurrences are indicated directly above their positions in the
-	  sequence on lines showing
-	   o the motif number/frame of the occurrence (a minus sign indicates that
-	  the occurrence is on the reverse complement strand),
-	   o the position p-value of the occurrence,
-	   o the best possible match to the motif (or its reverse),
-	   o columns whose match to the motif has a positive score (indicated 
-	     by a plus sign), and
-	   o the protein translation of the match (or its reverse).
-********************************************************************************
-
-
-gi|7296683|gb|AE003602.1|AE003602
-  Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, 
-  complete sequence
-  LENGTH = 297266  COMBINED P-VALUE = 1.57e-16  E-VALUE =  6.3e-16
-  DIAGRAM: 101674_[+1b]_1204_[+1c]_372_[+2c]_794_[-2b]_372_[-1b]_795_[-2b]_
-           372_[-1b]_191233
-
-
-                                                                 [+1b]
-                                                                 3.4e-11
-                                                                 L..I..T..G..C..
-                                                                 +  +  +  +  +
-                                                                 L..I..T..G..A..
-101617 CTTGAGATCCCCTTACATAATTCTGGATCGGATCATGAATTTCGCGGGCAAAGTGGTCCTTATTACGGGAGCA
-
-       
-       
-       S..S..G..I..G..K..A..I..A..K..H..F..H..K..E..G..
-       +  +  +  +  +     +  +  +  +     +  +  +  +  +
-       S..S..G..I..G..A..A..T..A..I..K..F..A..K..Y..G..
-101690 AGCTCCGGAATCGGAGCTGCAACCGCCATTAAGTTTGCCAAGTACGGCGCCTGTCTGGCTCTCAATGGACGCA
-
-                  [+1c]
-                  1.8e-08
-                  L..I..T..G..C..S..S..G..I..G..K..A..I..A..K..H..F..H..K..E..G.
-                  +  +  +  +  +  +  +  +  +  +     +     +  +     +     +     +
-                  L..I..T..G..A..A..S..G..I..G..A..A..A..A..E..M..F..S..K..L..G.
-102931 GCAAAGTGGTGCTTATCACGGGCGCAGCCTCCGGGATCGGGGCCGCCGCGGCGGAGATGTTCTCGAAGCTGGG
-
-       
-       
-       .
-       
-       .
-103004 TGCCTGCCTGGCCCTGGTGGATCGGGAGGAGGAGGGCCTCATATGTGTGATGAAACGCTGCATGAAGATGGGC
-
-               [+2c]
-               2.8e-08
-               Y..C..A..S..K..F..A..V..R..G..F..T..R..S..M..A..M..E..Y..A..P..Y.
-               +     +  +  +  +  +  +  +     +  +  +  +  +  +  +  +  +  +  +  +
-               Y..N..M..S..K..A..A..V..D..Q..F..T..R..S..L..A..L..D..L..G..P..Q.
-103369 TGGTGGCCTACAACATGTCCAAGGCGGCGGTGGACCAGTTTACCCGCTCCCTTGCCCTGGATCTGGGTCCCCA
-
-       
-       
-       .
-       
-       .
-103442 GGGTGTTCGGGTGAATGCGGTCAATCCGGGTGTGATTCGCACCAATCTGCAAAAGGCGGGGGGCATGGACGAG
-
-                                                                        [-2b]
-                                                                        2.7e-07
-                                                                        ..Y..P..
-                                                                          +  +
-                                                                        ..K..P..
-104172 AGTCCACCACGACGCTGCAGCTCGGTGATGATTACGCCGGGATTCACGGAGTTCACACGCACACCCTTGGGAG
-
-       
-       
-       A..Y..E..M..A..M..S..R..T..F..G..R..V..A..F..K..S..A..C..Y
-       +  +  +  +  +     +  +  +  +     +  +  +  +  +  +        +
-       A..L..E..L..A..V..C..R..T..F..Q..D..V..A..A..K..S..V..N..Y
-104245 CTAGCTCCAGAGCCACGCACCTGGTGAACTGATCCACGGCAGCCTTGGAAACATTGTATGCTAAGACTCCGGG
-
-                                                                        [-1b]
-                                                                        4.5e-08
-                                                                        ..G..E..
-                                                                          +
-                                                                        ..G..L..
-104610 GCCACTATCTGCTCCGCGGTCTCGTTGAGCTTATCCAAATTCCTGCCCACGATGGTGAGCAGGCCTCCCAGTT
-
-       
-       
-       K..H..F..H..K..A..I..A..K..G..I..G..S..S..C..G..T..I..L
-       +  +  +        +  +        +  +  +  +  +  +  +  +  +  +
-       K..A..L..L..V..S..T..G..A..G..I..G..S..S..A..G..T..V..I
-104683 TAGCCAAGAGCACCGAAGTACCCGCTCCAATTCCCGAACTGGCTCCGGTCACGATTATAACTTTATCCTTGAA
-
-                                                      [-2b]
-                                                      6.2e-06
-                                                      ..Y..P..A..Y..E..M..A..M..
-                                                        +  +  +  +  +  +  +
-                                                      ..K..P..A..L..E..L..A..I..
-105486 ATGTCAGTCACAATCACGCCGGGATTCACGGCGTTTACGCGGACTCCTTTGGGGGCCAGTTCCAGGGCTATGC
-
-       
-       
-       S..R..T..F..G..R..V..A..F..K..S..A..C..Y
-       +     +  +     +  +  +  +  +  +        +
-       C..A..T..F..Q..D..V..A..A..K..S..V..N..Y
-105559 AGGCCGTGAACTGGTCCACCGCTGCCTTAGACACATTGTAGGCCAGGACACCAGGAAAGGCACGCAGTCCACA
-
-                                                      [-1b]
-                                                      1.8e-09
-                                                      ..G..E..K..H..F..H..K..A..
-                                                        +     +  +  +  +     +
-                                                      ..G..L..K..A..L..H..V..A..
-105924 GTCTCCTTCAGCTTCTCCTCGTTGCGACCCACGATGACCAGGAGCCCTCCGAGTTTCGCCAAATGGACGGCGG
-
-       
-       
-       I..A..K..G..I..G..S..S..C..G..T..I..L
-          +     +  +  +  +  +  +  +  +  +  +
-       A..S..A..G..I..G..S..S..A..G..T..V..I
-105997 CACTTGCTCCGATGCCGGAGCTGGCGCCGGTAACAATAATCACTTTGTCCTTGAAGGATGACATCGTGGGGTG
-
-
-gi|7295475|gb|AE003567.1|AE003567
-  Drosophila melanogaster genomic scaffold 142000013386050 section 54 of 54, 
-  complete sequence
-  LENGTH = 104808  COMBINED P-VALUE = 2.33e-07  E-VALUE =  9.3e-07
-  DIAGRAM: 87179_[-2c]_17563
-
-
-                        [-2c]
-                        3.0e-08
-                        ..Y..P..A..Y..E..M..A..M..S..R..T..F..G..R..V..A..F..K..
-                          +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +     +
-                        ..E..P..A..L..D..K..A..A..A..K..T..L..G..I..L..A..T..K..
-87163  CAGTTGACGCGAATGCCCTCGGGCGCCAGATCCTTGGCGGCTGCCTTGGTCAAGCCAATCAGCGCGGTCTTGC
-
-       
-       
-       S..A..C..Y
-       +     +  +
-       S..V..S..Y
-87236  TGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAACCGCAGATA
-
-
-gi|7289065|gb|AE002569.1|AE002569
-  Drosophila melanogaster genomic scaffold 142000013385354, complete sequence
-  LENGTH = 12850  COMBINED P-VALUE = 1.01e-01  E-VALUE =     0.41
-  DIAGRAM: 12850
-
-
-
-gi|7289301|gb|AE002567.1|AE002567
-  Drosophila melanogaster genomic scaffold 142000013385554, complete sequence
-  LENGTH = 84373  COMBINED P-VALUE = 3.71e-01  E-VALUE =      1.5
-  DIAGRAM: 84373
-
-
-********************************************************************************
-
-
-CPU: tlb-sayonara.imb.uq.edu.au
-Time 1.453779 secs.
-
-mast meme/meme.adh.tcm -stdin -dna -seqp
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<!DOCTYPE mast[
+<!ELEMENT mast (model, alphabet, motifs, sequences, runtime)>
+<!ATTLIST mast version CDATA #REQUIRED release CDATA #REQUIRED>
+<!ELEMENT model (command_line, max_correlation, remove_correlated, strand_handling, translate_dna, max_seq_evalue,
+    adj_hit_pvalue, max_hit_pvalue, max_weak_pvalue, host, when)>
+<!ELEMENT command_line (#PCDATA)>
+<!ELEMENT max_correlation (#PCDATA)>
+<!ELEMENT remove_correlated EMPTY>
+<!ATTLIST remove_correlated value (y|n) #REQUIRED>
+<!ELEMENT strand_handling EMPTY>
+<!ATTLIST strand_handling value (combine|separate|norc|protein) #REQUIRED>
+<!ELEMENT translate_dna EMPTY>
+<!ATTLIST translate_dna value (y|n) #REQUIRED>
+<!ELEMENT max_seq_evalue (#PCDATA)>
+<!ELEMENT adj_hit_pvalue EMPTY>
+<!ATTLIST adj_hit_pvalue value (y|n) #REQUIRED>
+<!ELEMENT max_hit_pvalue (#PCDATA)>
+<!ELEMENT max_weak_pvalue (#PCDATA)>
+<!ELEMENT host (#PCDATA)>
+<!ELEMENT when (#PCDATA)>
+<!ELEMENT alphabet (letter*)>
+<!ATTLIST alphabet type (amino-acid|nucleotide) #REQUIRED bg_source (preset|file|sequence_composition) #REQUIRED bg_file CDATA #IMPLIED>
+<!ELEMENT letter EMPTY>
+<!ATTLIST letter symbol CDATA #REQUIRED ambig (y|n) "n" bg_value CDATA #IMPLIED>
+<!ELEMENT motifs (motif*,correlation*,nos*)>
+<!ATTLIST motifs source CDATA #REQUIRED name CDATA #REQUIRED last_mod_date CDATA #REQUIRED>
+<!ELEMENT motif EMPTY>
+<!-- num is simply the loading order of the motif, it's superfluous but makes things easier for XSLT -->
+<!ATTLIST motif id ID #REQUIRED num CDATA #REQUIRED name CDATA #REQUIRED width CDATA #REQUIRED
+   best_f CDATA #REQUIRED best_r CDATA #IMPLIED bad (y|n) "n">
+<!-- for n > 1 motifs there should be (n * (n - 1)) / 2 correlations, obviously there are none for only 1 motif -->
+<!ELEMENT correlation EMPTY>
+<!ATTLIST correlation motif_a IDREF #REQUIRED motif_b IDREF #REQUIRED value CDATA #REQUIRED>
+<!-- nos: Nominal Order and Spacing diagram, a rarely used feature where mast can adjust pvalues for an expected motif spacing -->
+<!ELEMENT nos (expect*)>
+<!-- length is in the same unit as the motifs, which is not always the same unit as the sequence -->
+<!ATTLIST nos length CDATA #REQUIRED>
+<!-- the expect tags are expected to be ordered by pos ascending -->
+<!ELEMENT expect EMPTY>
+<!ATTLIST expect pos CDATA #REQUIRED gap CDATA #REQUIRED motif IDREF #REQUIRED>
+<!ELEMENT sequences (database*, sequence*)>
+<!-- the database tags are expected to be ordered in file specification order -->
+<!ELEMENT database EMPTY>
+<!ATTLIST database id ID #REQUIRED num CDATA #REQUIRED source CDATA #REQUIRED name CDATA #REQUIRED last_mod_date CDATA #REQUIRED 
+    seq_count CDATA #REQUIRED residue_count CDATA #REQUIRED type (amino-acid|nucleotide) #REQUIRED link CDATA #IMPLIED>
+<!-- the sequence tags are expected to be ordered by best combined p-value (of contained score tags) ascending -->
+<!ELEMENT sequence (score*,seg*)>
+<!ATTLIST sequence id ID #REQUIRED db IDREF #REQUIRED num CDATA #REQUIRED name CDATA #REQUIRED comment CDATA "" length CDATA #REQUIRED>
+<!ELEMENT score EMPTY>
+<!-- frame is the starting offset for translation of dna sequences which gives the lowest pvalues for the provided protein motifs -->
+<!ATTLIST score strand (both|forward|reverse) #REQUIRED frame (a|b|c) #IMPLIED combined_pvalue CDATA #REQUIRED evalue CDATA #REQUIRED>
+<!-- within each sequence the seg tags are expected to be ordered by start ascending -->
+<!ELEMENT seg (data,hit*)>
+<!ATTLIST seg start CDATA #REQUIRED>
+<!ELEMENT data (#PCDATA)>
+<!-- within each seg the hit tags are expected to be ordered by pos ascending and then forward strand first -->
+<!ELEMENT hit EMPTY>
+<!-- gap, while superfluous, makes creating motif diagrams for the text version much easier when using XSLT -->
+<!ATTLIST hit pos CDATA #REQUIRED gap CDATA #REQUIRED motif IDREF #REQUIRED pvalue CDATA #REQUIRED strand (forward|reverse) "forward" 
+    match CDATA #REQUIRED translation CDATA #IMPLIED>
+<!ELEMENT runtime EMPTY>
+<!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
+]>
+<mast version="4.8.1" release="Mon Jun 25 12:20:25 EST 2012">
+	<model>
+		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.adh.tcm - -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus -df stdin -dna -seqp</command_line>
+		<max_correlation>0.60</max_correlation>
+		<remove_correlated value="n"/>
+		<strand_handling value="combine"/>
+		<translate_dna value="y"/>
+		<max_seq_evalue>10</max_seq_evalue>
+		<adj_hit_pvalue value="y"/>
+		<max_hit_pvalue>0.0001</max_hit_pvalue>
+		<max_weak_pvalue>0.0001</max_weak_pvalue>
+		<host>tbl-squirrel</host>
+		<when>Mon Jun 25 12:50:46 2012</when>
+	</model>
+	<alphabet type="amino-acid" bg_source="preset">
+		<letter symbol="A" bg_value="0.070"/>
+		<letter symbol="C" bg_value="0.024"/>
+		<letter symbol="D" bg_value="0.040"/>
+		<letter symbol="E" bg_value="0.052"/>
+		<letter symbol="F" bg_value="0.040"/>
+		<letter symbol="G" bg_value="0.074"/>
+		<letter symbol="H" bg_value="0.029"/>
+		<letter symbol="I" bg_value="0.041"/>
+		<letter symbol="K" bg_value="0.052"/>
+		<letter symbol="L" bg_value="0.096"/>
+		<letter symbol="M" bg_value="0.017"/>
+		<letter symbol="N" bg_value="0.032"/>
+		<letter symbol="P" bg_value="0.065"/>
+		<letter symbol="Q" bg_value="0.042"/>
+		<letter symbol="R" bg_value="0.067"/>
+		<letter symbol="S" bg_value="0.084"/>
+		<letter symbol="T" bg_value="0.052"/>
+		<letter symbol="V" bg_value="0.059"/>
+		<letter symbol="W" bg_value="0.016"/>
+		<letter symbol="Y" bg_value="0.022"/>
+	</alphabet>
+	<motifs source="/home/james/meme/scripts/../tests/meme/meme.adh.tcm" name="/home/james/meme/scripts/../tests/meme/meme.adh.tcm" last_mod_date="Fri Jun 22 17:44:15 2012">
+		<motif id="motif_1" num="1" name="1" width="21" best_f="LITGCSSGIGKAIAKHFHKEG"/>
+		<motif id="motif_2" num="2" name="2" width="22" best_f="YCASKFAVRGFTRSMAMEYAPY"/>
+		<correlation motif_a="motif_1" motif_b="motif_2" value="0.34"/>
+	</motifs>
+	<sequences>
+		<database id="db_1" num="1" source="-" name="stdin" last_mod_date="Mon Jun 25 12:50:46 2012" seq_count="4" residue_count="499297" type="nucleotide"/>
+		<sequence id="seq_1_3" db="db_1" num="3" name="gi|7296683|gb|AE003602.1|AE003602" comment="Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, complete sequence" length="297266">
+			<score strand="both" combined_pvalue="1.57e-16" evalue="6.3e-16" frame="b"/>
+			<seg start="101626">
+				<data>
+CCCTTACATAATTCTGGATCGGATCATGAATTTCGCGGGCAAAGTGGTCCTTATTACGGGAGCAAGCTCCGGAAT
+CGGAGCTGCAACCGCCATTAAGTTTGCCAAGTACGGCGCCTGTCTGGCTCTCAATGGACGCAATGTGGAGAACCT
+				</data>
+				<hit pos="101675" gap="101674" motif="motif_1" pvalue="3.4e-11" strand="forward" match="++++++++++ ++++ +++++" translation="LITGASSGIGAATAIKFAKYG"/>
+			</seg>
+			<seg start="102901">
+				<data>
+GCAAGGGCAAGGCTGGTCTGGACTTCTCCGGCAAAGTGGTGCTTATCACGGGCGCAGCCTCCGGGATCGGGGCCG
+CCGCGGCGGAGATGTTCTCGAAGCTGGGTGCCTGCCTGGCCCTGGTGGATCGGGAGGAGGAGGGCCTCATATGTG
+				</data>
+				<hit pos="102942" gap="1204" motif="motif_1" pvalue="1.8e-08" strand="forward" match="++++++++++ + ++ + + +" translation="LITGAASGIGAAAAEMFSKLG"/>
+			</seg>
+			<seg start="103351">
+				<data>
+TTCGCGCTTTTCCCAATCTGGTGGCCTACAACATGTCCAAGGCGGCGGTGGACCAGTTTACCCGCTCCCTTGCCC
+TGGATCTGGGTCCCCAGGGTGTTCGGGTGAATGCGGTCAATCCGGGTGTGATTCGCACCAATCTGCAAAAGGCGG
+				</data>
+				<hit pos="103377" gap="372" motif="motif_2" pvalue="2.8e-08" strand="forward" match="+ +++++++ ++++++++++++" translation="YNMSKAAVDQFTRSLALDLGPQ"/>
+			</seg>
+			<seg start="104176">
+				<data>
+CACCACGACGCTGCAGCTCGGTGATGATTACGCCGGGATTCACGGAGTTCACACGCACACCCTTGGGAGCTAGCT
+CCAGAGCCACGCACCTGGTGAACTGATCCACGGCAGCCTTGGAAACATTGTATGCTAAGACTCCGGGAAAGGAAC
+				</data>
+				<hit pos="104237" gap="794" motif="motif_2" pvalue="2.7e-07" strand="reverse" match="+++++++ ++++ ++++++  +" translation="KPALELAVCRTFQDVAAKSVNY"/>
+			</seg>
+			<seg start="104626">
+				<data>
+CGGTCTCGTTGAGCTTATCCAAATTCCTGCCCACGATGGTGAGCAGGCCTCCCAGTTTAGCCAAGAGCACCGAAG
+TACCCGCTCCAATTCCCGAACTGGCTCCGGTCACGATTATAACTTTATCCTTGAAACTGGGCATGTTGAAGTGAT
+				</data>
+				<hit pos="104675" gap="372" motif="motif_1" pvalue="4.5e-08" strand="reverse" match="+ +++  ++  ++++++++++" translation="GLKALLVSTGAGIGSSAGTVI"/>
+			</seg>
+			<seg start="105526">
+				<data>
+GGACTCCTTTGGGGGCCAGTTCCAGGGCTATGCAGGCCGTGAACTGGTCCACCGCTGCCTTAGACACATTGTAGG
+				</data>
+				<hit pos="105533" gap="795" motif="motif_2" pvalue="6.2e-06" strand="reverse" match="+++++++ + ++ ++++++  +" translation="KPALELAICATFQDVAAKSVNY"/>
+			</seg>
+			<seg start="105901">
+				<data>
+CGGCCGCCACAATGTTGTCGGCCGTCTCCTTCAGCTTCTCCTCGTTGCGACCCACGATGACCAGGAGCCCTCCGA
+GTTTCGCCAAATGGACGGCGGCACTTGCTCCGATGCCGGAGCTGGCGCCGGTAACAATAATCACTTTGTCCTTGA
+				</data>
+				<hit pos="105971" gap="372" motif="motif_1" pvalue="1.8e-09" strand="reverse" match="+ ++++ + + ++++++++++" translation="GLKALHVAASAGIGSSAGTVI"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_4" db="db_1" num="4" name="gi|7295475|gb|AE003567.1|AE003567" comment="Drosophila melanogaster genomic scaffold 142000013386050 section 54 of 54, complete sequence" length="104808">
+			<score strand="both" combined_pvalue="2.33e-07" evalue="9.3e-07" frame="c"/>
+			<seg start="87151">
+				<data>
+CCTGGAGCCAGGCAGTTGACGCGAATGCCCTCGGGCGCCAGATCCTTGGCGGCTGCCTTGGTCAAGCCAATCAGC
+GCGGTCTTGCTGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAAC
+				</data>
+				<hit pos="87180" gap="87179" motif="motif_2" pvalue="3.0e-08" strand="reverse" match="++++++++++++++++ ++ ++" translation="EPALDKAAAKTLGILATKSVSY"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_2" db="db_1" num="2" name="gi|7289065|gb|AE002569.1|AE002569" comment="Drosophila melanogaster genomic scaffold 142000013385354, complete sequence" length="12850">
+			<score strand="both" combined_pvalue="1.01e-01" evalue="0.41" frame="a"/>
+		</sequence>
+		<sequence id="seq_1_1" db="db_1" num="1" name="gi|7289301|gb|AE002567.1|AE002567" comment="Drosophila melanogaster genomic scaffold 142000013385554, complete sequence" length="84373">
+			<score strand="both" combined_pvalue="3.71e-01" evalue="1.5" frame="a"/>
+		</sequence>
+	</sequences>
+	<runtime cycles="1448090" seconds="1.448"/>
+</mast>

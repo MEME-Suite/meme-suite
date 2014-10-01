@@ -94,7 +94,7 @@ void linklst_destroy_all(LINKLST_T *linklst, void(*free_item)(void *)) {
  * Literally do nothing. Used by the linklst_destroy function as an argument
  * to linklst_destroy_all
  */
-inline void do_nothing(void *ptr) {}
+static void do_nothing(void *ptr) {}
 
 /*
  * Destroys a linked list but does not free the items
@@ -205,11 +205,20 @@ void *linklst_pop(LINKLST_T *linklst) {
   LINK_T *link = linklst->first;
   LINK_T *new_first = link->after;
   if (new_first != NULL) new_first->before = NULL;
+  else linklst->last = NULL;
   linklst->first = new_first;
   linklst->size -= 1;
   void *item = link->item;
   link_destroy(link);
   return item;
+}
+
+/*
+ * Returns the item at the front of the linked list
+ */
+void *linklst_peek(LINKLST_T *linklst) {
+  if (linklst->size == 0) return NULL;
+  return linklst->first->item;
 }
 
 /*
@@ -231,24 +240,84 @@ void *linklst_remove(LINK_T *link, LINKLST_T *linklst) {
   return item;
 }
 
+/*
+ * Does a merge sort on the list
+ *
+ */
+void linklst_sort(int (*comparator)(void*, void*), LINKLST_T *linklst) {
+  LINK_T *p, *q, *temp;
+  int k, i, psize, qsize;
+  if (linklst->size <= 1) return;
+  k = 1;
+  p = linklst->first;
+  while (TRUE) {
+    q = p;
+    for (i = 0; q != NULL && i < k; ++i) q = q->after; 
+    psize = i;
+    qsize = k;
+    //merge list p of size psize and list q of maximum size qsize
+    while (psize > 0 && qsize > 0 && q != NULL) {
+      if (comparator(q->item, p->item) < 0) {
+        //move q to be infront of p
+        //save the item after q so we can move to it
+        temp = q->after;
+        //there is guaranteed to be something after p and something before q
+        q->before->after = q->after;
+        if (q->after) q->after->before = q->before;
+        else linklst->last = q->before;
+        q->after = p;
+        q->before = p->before;
+        if (p->before) p->before->after = q;
+        else linklst->first = q;
+        p->before = q;
+        // move the pointer along the q list
+        q = temp;
+        qsize--;
+      } else {
+        //leave the item at p
+        p = p->after;
+        psize--;
+      }
+    }
+    //skip over any already sorted stuff on the end of the q list
+    for (; qsize > 0 && q != NULL; --qsize) q = q->after;
+    //check if we've done a full pass
+    if (q == NULL) {
+      if (k >= linklst->size) return;
+      k *= 2;
+      p = linklst->first;
+    } else {
+      p = q;
+    }
+  }
+}
 
 /*
  * Gets the next link
  */
-LINK_T *link_next(LINK_T *link) {
+LINK_T *linklst_next(LINK_T *link) {
   return link->after;
 }
 
 /*
  * Gets the previous link
  */
-LINK_T *link_prev(LINK_T *link) {
+LINK_T *linklst_prev(LINK_T *link) {
   return link->before;
 }
 
 /*
  * Gets the item
  */
-void *link_item(LINK_T *link) {
+void *linklst_get(LINK_T *link) {
   return link->item;
 }
+
+/*
+ * Sets the item
+ */
+void linklst_set(void *item, LINK_T *link) {
+  link->item = item;
+}
+
+

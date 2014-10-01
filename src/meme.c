@@ -1,29 +1,10 @@
-/*
- * $Id$
- *
- * $Log$
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.2.4.1  2006/01/25 08:06:03  tbailey
- * Print "CPU: " even if UNIX not defined so output file will pass automatic
- * tests.
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 17:19:58  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /************************************************************************
 *								       	*
 *	MEME							       	*
 *	Author: Timothy L. Bailey				       	*
 *									*
 *	Copyright							*
-*	(1994 - 2000) The Regents of the University of California.	*
+*	(1994 - 2013) The Regents of the University of California.	*
 *	All Rights Reserved.						*
 *									*
 *	Permission to use, copy, modify, and distribute any part of 	*
@@ -75,6 +56,10 @@
 
 
 #define DEFINE_GLOBALS
+
+#include <sys/types.h>
+#include <sys/wait.h>
+
 #include "dir.h"
 #include "meme.h"
 #include "calculate_p_y.h"
@@ -83,6 +68,7 @@
 #include "utils.h"
 #include "xml-util.h"
 #include "display_globals.h"
+#include "string-builder.h"
 
 /* FIXME ??? */
 #ifndef PARALLEL
@@ -113,13 +99,16 @@ static BOOLEAN init_model(
 
 BOOLEAN no_print = FALSE;	/* turn off printing if parallel and not main */
 
+// for getting rid of gcc's annoying warn_unused_result
+static inline void ignore_value (int i) { (void) i; }
+static inline void ignore_ptr (void* p) { (void) p; } 
 /**********************************************************************/
 /*
 	main
 */
 /**********************************************************************/
 
-extern int main(
+int main(
   int argc,
   char *argv[]
 )
@@ -130,7 +119,6 @@ extern int main(
   MODEL *model;			/* the model */
   MODEL *neg_model;		/* the model of negatives */
   MODEL *best_model;		/* the best model found (so far) */
-  MODEL *scratch_model;		/* a scratch model */
   CANDIDATE *candidates = NULL;	/* list of candidate models */
   MOTIF_SUMMARY *motif_summaries = NULL; /* properties of final motifs */
   int n_starts = 0;		/* number of starting points */
@@ -140,13 +128,12 @@ extern int main(
 
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
-  char * stylesheet_filename = "meme.xsl";
-  char * helpimg_filename = "help.gif";
   char * html_filename = "meme.html";
   FILE *text_output = NULL; /* File for text output */
 
 #ifdef PARALLEL
   int start_start, incr;
+  (void) exec_parallel(argc, argv);	// Relaunch using MPI if -p <np> given.
   /* Initialize MPI. */
   mpInit(&argc, &argv);
   /* turn off printing if parallel and not the main processor */
@@ -165,9 +152,9 @@ extern int main(
 
   /* initialize everything from the command line */
   char *output_dirname = NULL;
-  BOOLEAN all_widths;
+  //BOOLEAN all_widths;
   init_meme(
-    argc, argv, &model, &best_model, &scratch_model, &neg_model,
+    argc, argv, &model, &best_model, &neg_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output
   );
   if (model->all_widths)
@@ -177,7 +164,7 @@ extern int main(
   Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
 
 #ifdef UNIX
-  if (!no_print && VERBOSE) system("echo ''; echo CPU: `hostname`; echo '' ");
+  if (!no_print && VERBOSE) ignore_value(system("echo ''; echo CPU: `hostname`; echo '' "));
 #else
   if (!no_print && VERBOSE) fprintf(text_output, "\nCPU: unknown\n\n");
 #endif /* UNIX */
@@ -275,7 +262,7 @@ extern int main(
         P_PROB pred_sites = model->maxima;
         int n_psites = model->nsites_dis;
         fprintf(stdout,
-                "PREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
+                "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
                 " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
         print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
         double sig = dataset->objfun==Pv ? model->logpv : model->logev;
@@ -385,6 +372,7 @@ extern int main(
     for (sp_idx = 0; sp_idx < n_starts; sp_idx++) {
       free_s_point(&(s_points[sp_idx]));
     }
+    free(s_points);
     
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past check time\n", mpMyID()); fflush(stderr);
@@ -472,12 +460,7 @@ extern int main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At make_path_to_file\n", mpMyID()); fflush(stderr);
 #endif
-    char * stylesheet_path = make_path_to_file(ETC_DIR, stylesheet_filename);
-    char * stylesheet_copy_path = make_path_to_file(output_dirname, stylesheet_filename);
     char * xml_path = make_path_to_file(output_dirname, xml_filename);
-    char * html_path = make_path_to_file(output_dirname, html_filename);
-    char * helpimg_path = make_path_to_file(ETC_DIR, helpimg_filename);
-    char * helpimg_copy_path = make_path_to_file(output_dirname, helpimg_filename);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print_meme_file_xml\n", mpMyID()); fflush(stderr);
 #endif
@@ -491,41 +474,60 @@ extern int main(
       xml_path
     );
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At print_meme_file_html\n", mpMyID()); fflush(stderr);
-#endif
-    print_xml_filename_to_filename_using_stylesheet(
-      xml_path,
-      stylesheet_path, 
-      html_path
-    );
-    // Copy XML to HTML stylesheets to output directory
-    copy_file(stylesheet_path, stylesheet_copy_path);
-    copy_file(helpimg_path, helpimg_copy_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free stylesheet_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(stylesheet_path);
-    myfree(helpimg_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free stylesheet_copy_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(stylesheet_copy_path);
-    myfree(helpimg_copy_path);
-#ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(xml_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free html_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(html_path);
 
     // Free arrays in motif_summaries
     for (i = 0; i < imotif; i++) {
-      free_2array(motif_summaries[i].pssm, motif_summaries[i].width);
-      free_2array(motif_summaries[i].psfm, motif_summaries[i].width);
+      // FIXME jj:
+      // it is width + 1 on the call to create_2array in display.c:record_results
+      // I don't think the +1 is used but I've choosen to leave it in case
+      // I've missed something
+      free_2array(motif_summaries[i].pssm, motif_summaries[i].width + 1);
+      free_2array(motif_summaries[i].psfm, motif_summaries[i].width + 1);
+      free(motif_summaries[i].sites);
+      free(motif_summaries[i].regexp);
     }
+    free(motif_summaries);
+
+    // generate HTML
+    STR_T *cmd;
+    int ret;
+    cmd = str_create(0);
+    str_append_path(cmd, 2, get_meme_bin_dir(), "meme_xml_to_html");
+    str_append(cmd, " ", 1);
+    str_append_path(cmd, 2, output_dirname, xml_filename);
+    str_append(cmd, " ", 1);
+    str_append_path(cmd, 2, output_dirname, html_filename);
+
+    ret = system(str_internal(cmd));
+
+    if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+      fprintf(stderr, "Warning: meme_xml_to_html exited abnormally and may "
+          "have failed to create HTML output.\n");
+    }
+
+    str_destroy(cmd, FALSE);
+
   } // !no_print
+
+  free_model(model);  
+  free_model(neg_model);
+  free_model(best_model);
+  free(candidates);
+  free_2array(dataset->map, dataset->alength + 1);
+  free_2array(dataset->lomap, dataset->alength + 1);
+  free(dataset->command);
+  for (i = 0; i < dataset->p_point->c; i++) myfree(dataset->p_point->e_cons0[i]);
+  free(dataset->p_point);
+  free_PriorLib(dataset->priors->plib);
+  free(dataset->priors);
+  free(dataset->back);
+  free(dataset->branch_params);
+  free(dataset->res_freq);
+  free(dataset->samples);
+  free(dataset);
 
 #ifdef PARALLEL
 #ifdef DEBUG_PARALLEL
@@ -617,6 +619,7 @@ static BOOLEAN init_model(
 
   /* initialize the new motif */
   strcpy(model->cons0, s_point->cons0);
+  if (VERBOSE) { fprintf(stderr, "\nStarting point: %s\n", model->cons0); }
   w0 = model->w = model->pw = s_point->w0;
   init_theta(model->theta, s_point->e_cons0, w0, dataset->map,dataset->alength);
 
