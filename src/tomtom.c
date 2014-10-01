@@ -47,6 +47,9 @@
 #define SHIFT_QUANTILE 0.5  // UK: quantile for shifting scores 
 // (this could move to an input variable)
 
+#define STRINGIZER(arg) #arg
+#define STR_VALUE(arg) STRINGIZER(arg)
+
 static const char *XML_FILENAME = "tomtom.xml";
 static const char *HTML_STYLESHEET = "tomtom-to-html.xsl";
 static const char *HTML_FILENAME = "tomtom.html";
@@ -1518,11 +1521,14 @@ static void print_xml_results(FILE *xml_output,
   if (fseek(matches, 0L, SEEK_SET) == -1) die("Failed to seek on matches temporary file");
   while (!feof(matches) && !ferror(matches)) {
     int q_db_id, t_db_id, offset, read;
-    char *q_id, *t_id, orient;
+    char q_id[MAX_MOTIF_ID_LENGTH+1];
+    char t_id[MAX_MOTIF_ID_LENGTH+1];
+    char orient;
     double pvalue, evalue, qvalue;
-    q_id = NULL; t_id = NULL;
-    read = fscanf(matches, "%d %ms %d %ms %c %d %lf %lf %lf\n", &q_db_id, &q_id,
-        &t_db_id, &t_id, &orient, &offset, &pvalue, &evalue, &qvalue);
+    read = fscanf(matches, "%d %" STR_VALUE(MAX_MOTIF_ID_LENGTH) "s "
+        "%d %" STR_VALUE(MAX_MOTIF_ID_LENGTH) "s %c %d %lf %lf %lf\n",
+        &q_db_id, q_id, &t_db_id, t_id, &orient, &offset, &pvalue,
+        &evalue, &qvalue);
     if (read == 9) {
       TOMTOM_ID_T id;
       int q_index, t_index;
@@ -1545,8 +1551,6 @@ static void print_xml_results(FILE *xml_output,
       fprintf(xml_output, " off=\"%d\" pv=\"%.2e\" ev=\"%.2e\" qv=\"%.2e\"/>\n",
           offset, pvalue, evalue, qvalue);
     }
-    if (read >= 4) free(t_id);
-    if (read >= 2) free(q_id);
   }
   if (last_query != -1) fprintf(xml_output, "    </query>\n");
   fprintf(xml_output, "  </matches>\n");

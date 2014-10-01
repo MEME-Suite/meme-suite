@@ -34,6 +34,13 @@ struct motif_t {
 #define MOTIF_BOTH_STRANDS 2
 
 /***********************************************************************
+ * Allocate memory for a MEME motif and initialize from score and
+ * frequency matrices.
+ ***********************************************************************/
+MOTIF_T* allocate_motif
+  (char *id, char *id2, ALPH_T *alph, MATRIX_T* freqs, MATRIX_T* scores);
+
+/***********************************************************************
  * Set the motif id.
  ***********************************************************************/
 
@@ -53,6 +60,11 @@ void set_motif_id2
 void set_motif_strand
   (char strand,
    MOTIF_T *motif);
+
+/***********************************************************************
+ * Set the site count of a motif
+ ***********************************************************************/
+void set_motif_nsites(MOTIF_T* motif, int num_sites);
 
 /***********************************************************************
  * Set the url of a motif

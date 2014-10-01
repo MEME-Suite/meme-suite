@@ -339,5 +339,12 @@ void free_motifs(ARRAYLST_T *motif_list);
  ***********************************************************************/
 void add_reverse_complements(ARRAYLST_T* motifs);
 
+/***********************************************************************
+*
+* Dump the frequencies of the motif to the output.
+*
+ ***********************************************************************/
+void dump_motif_freqs(FILE *out, MOTIF_T* m);
+
 #endif
 

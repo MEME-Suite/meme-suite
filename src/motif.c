@@ -19,6 +19,46 @@
 #define DEFAULT_SITE_COUNT 20
 
 /***********************************************************************
+ * Allocate memory for a MEME motif and initialize from score and
+ * frequency matrices.
+ ***********************************************************************/
+MOTIF_T* allocate_motif(
+  char *id,
+  char *id2,
+  ALPH_T *alph,
+  MATRIX_T* freqs,
+  MATRIX_T* scores
+){
+  MOTIF_T* motif = mm_malloc(sizeof(MOTIF_T));
+
+  assert(id != NULL);
+  assert(id2 != NULL);
+  if (freqs == NULL && scores == NULL) {
+    die(
+      "A matrix of scores, or frequencies, or both, "
+      "must be provided when allocating a motif.\n"
+    );
+  }
+  set_motif_strand('+', motif);
+  set_motif_id(id, strlen(id), motif);
+  set_motif_id2(id2, strlen(id2), motif);
+  motif->length = freqs ? get_num_rows(freqs) : get_num_rows(scores);
+  motif->alph = alph_hold(alph);
+  motif->flags = 0;
+  motif->evalue = 0.0;
+  motif->log_evalue = -HUGE_VAL;
+  motif->num_sites = 0.0;
+  motif->complexity = 0.0;
+  motif->freqs = freqs ? duplicate_matrix(freqs) : NULL;
+  motif->scores = scores ? duplicate_matrix(scores) : NULL;
+  motif->url = NULL;
+  motif->trim_left = 0;
+  motif->trim_right = 0;
+
+  return motif;
+}
+
+/***********************************************************************
  * Calculates the information content of a position of the motif.
  ***********************************************************************/
 static inline double position_information_content(
@@ -111,6 +151,15 @@ char get_motif_strand
 }
 
 /***********************************************************************
+ * Set the number of sites of a motif.
+ ***********************************************************************/
+void set_motif_nsites
+  (MOTIF_T* motif, int num_sites)
+{
+  motif->num_sites = num_sites;
+}
+
+/***********************************************************************
  * Get the frequencies
  ***********************************************************************/
 MATRIX_T* get_motif_freqs(MOTIF_T* motif){
@@ -152,7 +201,7 @@ double get_motif_complexity
 }
 
 /***********************************************************************
- * Get the E-value of a motif.
+ * Get the number of sites of a motif.
  ***********************************************************************/
 double get_motif_nsites
   (MOTIF_T* motif)
@@ -943,4 +992,30 @@ void add_reverse_complements
     arraylst_set(2*i + 1, rc, motifs);
   }
   assert(arraylst_size(motifs) == (2 * count));
+}
+
+
+/***********************************************************************
+*
+* Dump the frequencies of the motif to the output.
+*
+ ***********************************************************************/
+void dump_motif_freqs(FILE *out, MOTIF_T* m){
+  int i, j;
+  ALPH_T *alph;
+  MATRIX_T *freqs;
+  alph = get_motif_alph(m);
+  freqs = get_motif_freqs(m);
+  fprintf(out, "%s", get_motif_st_id(m));
+  for (i = 0; i < alph_size_core(alph); i++) {
+    fprintf(out, "\t%c", alph_char(alph, i));
+  }
+  fprintf(out, "\n");
+  for (i = 0; i < get_num_rows(freqs); i++) {
+    fprintf(out, "%s", get_motif_st_id(m));
+    for (j = 0; j < alph_size_core(alph); j++) {
+      fprintf(out, "\t%.4f", get_matrix_cell(i, j, freqs));
+    }
+    fprintf(out, "\n");
+  }
 }

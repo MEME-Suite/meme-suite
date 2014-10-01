@@ -8,6 +8,7 @@
 #include "dir.h"
 #include "eps2png.h"
 #include "spamo-output.h"
+#include "spamo-matches.h"
 #include "string-builder.h"
 #include "utils.h"
 #include "xml-out.h"
@@ -50,15 +51,21 @@ const char* spamo_dtd =
 "<!ELEMENT motif_db EMPTY>\n"
 "<!ATTLIST motif_db id ID #REQUIRED name CDATA #REQUIRED\n"
 "  loaded CDATA #REQUIRED excluded CDATA #REQUIRED\n"
-"  last_modified CDATA #REQUIRED source CDATA #REQUIRED\n"
-"  cisml CDATA #IMPLIED>\n"
+"  last_modified CDATA #REQUIRED source CDATA #REQUIRED>\n"
 "<!ELEMENT primary_motif (motif, secondary_motif*)>\n"
 "<!ELEMENT secondary_motif (spacing*, motif, histogram, redundant?)>\n"
-"<!ATTLIST secondary_motif evalue CDATA #REQUIRED>\n"
-"<!ELEMENT spacing EMPTY>\n"
-"<!ATTLIST spacing strand (same|opposite) #REQUIRED\n"
-"  side (left|right) #REQUIRED bin CDATA #REQUIRED num CDATA #REQUIRED\n"
+"<!ATTLIST secondary_motif evalue CDATA #REQUIRED max_in_one_bin CDATA #REQUIRED>\n"
+"<!ELEMENT spacing (inferred_motif, motif*, seq_idx*)>\n"
+"<!ATTLIST spacing\n"
+"  orient CDATA #REQUIRED\n"
+"  strand (same|opposite) #REQUIRED\n"
+"  side (left|right) #REQUIRED\n" 
+"  bin CDATA #REQUIRED num\n"
+"  CDATA #REQUIRED\n"
 "  pvalue CDATA #REQUIRED>\n"
+"<!ELEMENT inferred_motif (motif)>\n"
+"<!ELEMENT seq_idx EMPTY>\n"
+"<!ATTLIST seq_idx name CDATA #REQUIRED>\n"
 "<!ELEMENT histogram (same_strand, opposite_strand)>\n"
 "<!ATTLIST histogram total CDATA #REQUIRED max CDATA #REQUIRED>\n"
 "<!ELEMENT same_strand (left_side, right_side)>\n"
@@ -131,11 +138,6 @@ void output_motif_database(FILE *xml_output, MOTIF_DB_T *db, char *tab, int inde
 
   output_indent(xml_output, tab, indent+2);
   fprintf(xml_output, "source=\"%s\"", replace_xml_chars2(db->source, buffer, buffer_len, 0, TRUE));
-  if (db->cisml) {
-    fputs("\n", xml_output);
-    output_indent(xml_output, tab, indent+2);
-    fprintf(xml_output, "cisml=\"%s\"", replace_xml_chars2(db->cisml, buffer, buffer_len, 0, TRUE));
-  }
   fputs("/>\n", xml_output);
 }
 
@@ -143,11 +145,14 @@ void output_motif_database(FILE *xml_output, MOTIF_DB_T *db, char *tab, int inde
  * Outputs xml for a motif
  **************************************************************************/
 void output_motif(FILE *xml_output, int db_id, MOTIF_T *motif, char *tab, int indent, char **buffer, int *buffer_len) {
-  int i, len;
+  int i, j, len;
   char *name, *alt, *url;
+  ALPH_T *alph;
   MATRIX_T *freqs;
-  double A, C, G, T;
+  STR_T *b;
 
+  b = str_create(10);
+  alph = get_motif_alph(motif);
   name = get_motif_id(motif);
   alt = get_motif_id2(motif);
   len = get_motif_length(motif);
@@ -156,7 +161,9 @@ void output_motif(FILE *xml_output, int db_id, MOTIF_T *motif, char *tab, int in
 
   output_indent(xml_output, tab, indent);
   fputs("<motif ", xml_output);
-  if (db_id == 0) {
+  if (db_id < 0) {
+    fprintf(xml_output, "db=\"sequences with motif spacing\"");
+  } else if (db_id == 0) {
     fputs("db=\"primary_file\"", xml_output);
   } else {
     fprintf(xml_output, "db=\"db%d\"", db_id);
@@ -168,15 +175,17 @@ void output_motif(FILE *xml_output, int db_id, MOTIF_T *motif, char *tab, int in
   if (url && url[0] != '\0') fprintf(xml_output, "url=\"%s\"", replace_xml_chars2(url, buffer, buffer_len, 0,  TRUE));
   fprintf(xml_output, ">\n");
   for (i = 0; i < len; ++i) {
-    A = get_matrix_cell(i, 0, freqs);
-    C = get_matrix_cell(i, 1, freqs);
-    G = get_matrix_cell(i, 2, freqs);
-    T = get_matrix_cell(i, 3, freqs);
     output_indent(xml_output, tab, indent + 1);
-    fprintf(xml_output, "<pos i=\"%d\" A=\"%g\" C=\"%g\" G=\"%g\" T=\"%g\"/>\n", (i+1), A, C, G, T);
+    fprintf(xml_output, "<pos i=\"%d\" ", (i+1));
+    for (j = 0; j < alph_size_core(alph); j++) {
+      fprintf(xml_output, " %s=\"%8.6f\"", alph_xml_id(alph, j, b),
+          get_matrix_cell(i, j, freqs));
+    }
+    fprintf(xml_output, "/>\n");
   }
   output_indent(xml_output, tab, indent);
   fprintf(xml_output, "</motif>\n");
+  str_destroy(b, false);
 }
 
 /**************************************************************************
@@ -186,10 +195,10 @@ static void output_bins(FILE *xml_output, SPACING_T *spacings, int bin_count, ch
   int i;
   for (i = 0; i < bin_count; ++i) {
     output_indent(xml_output, tab, indent);
-    if (spacings->pvalues[i] <= 1 && spacings->bins[i] > 0) { 
-      fprintf(xml_output, "<bin i=\"%d\" n=\"%d\" p=\"%.2g\"/>\n", i+1, spacings->bins[i], spacings->pvalues[i]);
+    if (spacings->pvalue[i] <= 1 && spacings->count[i] > 0) { 
+      fprintf(xml_output, "<bin i=\"%d\" n=\"%d\" p=\"%.2g\"/>\n", i+1, spacings->count[i], spacings->pvalue[i]);
     } else {
-      fprintf(xml_output, "<bin i=\"%d\" n=\"%d\"/>\n", i+1, spacings->bins[i]);
+      fprintf(xml_output, "<bin i=\"%d\" n=\"%d\"/>\n", i+1, spacings->count[i]);
     }
   }
 }
@@ -237,33 +246,109 @@ static void output_histogram(FILE *xml_output, SECONDARY_MOTIF_T *smotif, int ma
 }
 
 /**************************************************************************
+ * Outputs txt for the spacings
+ **************************************************************************/
+void output_secondary_motif_txt(FILE *txt_output, 
+    MOTIF_T *primary_motif, SECONDARY_MOTIF_T *parent, SECONDARY_MOTIF_T *smotif, 
+    int n_secondary_motifs, LINKLST_T *rmotifs) {
+  LINK_T *node;
+  SIGSPACE_T sig;
+  int i, quad;
+  for (i = 0; i < smotif->sig_count; ++i) {
+    sig = smotif->sigs[i];
+    // Output txt line.
+    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%d\t%d\t%d\t%.2e\t%.2e\n",
+      get_motif_id(primary_motif),
+      strcmp(get_motif_id2(primary_motif), "") ? get_motif_id2(primary_motif) : ".",
+      smotif->db->name,
+      get_motif_id(smotif->motif),
+      strcmp(get_motif_id2(smotif->motif), "") ? get_motif_id2(smotif->motif) : ".",
+      get_motif_trim_left(smotif->motif),
+      get_motif_trim_right(smotif->motif),
+      parent ? smotif->db->name : ".",
+      parent ? get_motif_id(parent->motif) : ".",
+      parent && strcmp(get_motif_id2(parent->motif), "") ? get_motif_id2(parent->motif) : ".",
+      smotif->min_pvalue * n_secondary_motifs, // E-value
+      sig.bin, // gap
+      sig.orient, // orientation
+      smotif->spacings[sig.orient].count[sig.bin], // count
+      smotif->total_spacings, // total occurrences of secondary in margins
+      sig.pvalue < 1e-10 ? sig.pvalue/NORIENTS : 1-pow((1-sig.pvalue),1.0/NORIENTS),
+      sig.pvalue
+    );
+  }
+
+  if (rmotifs != NULL && linklst_size(rmotifs) > 0) {
+    for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
+      SECONDARY_MOTIF_T *rmotif = linklst_get(node);
+      output_secondary_motif_txt(txt_output, primary_motif, smotif, rmotif, n_secondary_motifs, NULL);
+    }
+  }
+}
+
+/**************************************************************************
  * Outputs xml for the histogram of the spacings
  **************************************************************************/
-void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, 
+void output_secondary_motif_xml(FILE *xml_output, SECONDARY_MOTIF_T *smotif, 
     int n_secondary_motifs, LINKLST_T *rmotifs, 
     int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len) {
   LINK_T *node;
   SIGSPACE_T sig;
-  int i;
+  int i, quad;
   output_indent(xml_output, tab, indent);
-  fprintf(xml_output, "<secondary_motif evalue=\"%.2g\">\n", smotif->min_pvalue * n_secondary_motifs);
-  output_indent(xml_output, tab, indent + 1);
+  fprintf(xml_output, "<secondary_motif evalue=\"%.2g\" max_in_one_bin=\"%d\">\n", smotif->min_pvalue * n_secondary_motifs, smotif->max_in_one_bin);
+  //output_indent(xml_output, tab, indent + 1);
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     output_indent(xml_output, tab, indent + 1);
-    fprintf(xml_output, "<spacing strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\"/>\n", 
-        (STRAND(sig.quad) == SAME ? "same" : "opposite" ),
-        (SIDE(sig.quad) == LEFT ? "left" : "right" ), 
-        sig.bin + 1, smotif->spacings[sig.quad].bins[sig.bin], sig.pvalue);
+    fprintf(xml_output, "<spacing orient=\"%d\" strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\">\n", 
+      sig.orient,
+      (STRAND(sig.orient) == SAME ? "same" : "opposite" ),
+      (SIDE(sig.orient) == LEFT ? "left" : "right" ), 
+      sig.bin + 1, smotif->spacings[sig.orient].count[sig.bin], sig.pvalue);
+
+    // output the motifs of the alignment of contributing sequences in each quadrant
+    for (quad=0; quad<NQUADS; quad++) {
+      if (sig.alignment_motif[quad]) {
+        output_motif(xml_output, -1, sig.alignment_motif[quad], tab, indent + 2, buffer, buffer_len);
+      }
+    }
+    // output the inferred secondary motif
+    if (sig.inferred_motif) {
+      output_indent(xml_output, tab, indent + 2);
+      fprintf(xml_output, "<inferred_motif>\n");
+      output_motif(xml_output, -1, sig.inferred_motif, tab, indent + 3, buffer, buffer_len);
+      output_indent(xml_output, tab, indent + 2);
+      fprintf(xml_output, "</inferred_motif>\n");
+    }
+    // output the sequences with significant spacing
+    LINK_T* link = linklst_first(smotif->spacings[sig.orient].sequences[sig.bin]);
+    while (link) {
+      SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
+      output_indent(xml_output, tab, indent + 2);
+      fprintf(xml_output, "<seq_idx name=\"%s\"/>\n", sequence->name); 
+      link = linklst_next(link);
+    }
+    output_indent(xml_output, tab, indent + 1);
+    fprintf(xml_output, "</spacing>\n");
   }
   output_motif(xml_output, smotif->db->id, smotif->motif, tab, indent + 1, buffer, buffer_len);
   output_histogram(xml_output, smotif, margin, bin, tab, indent + 1);
+
   if (rmotifs != NULL && linklst_size(rmotifs) > 0) {
     output_indent(xml_output, tab, indent + 1);
     fputs("<redundant>\n", xml_output);
     for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
-      output_secondary_motif(xml_output, (SECONDARY_MOTIF_T*)linklst_get(node), n_secondary_motifs,
-        NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
+      SECONDARY_MOTIF_T *rmotif = linklst_get(node);
+      output_secondary_motif_xml(xml_output, smotif, n_secondary_motifs, NULL, 
+        margin, bin, tab, indent + 2, buffer, buffer_len);
+      sig = rmotif->sigs[0];
+      // output the motifs of the alignment of contributing sequences in each quadrant
+      for (quad=0; quad<NQUADS; quad++) {
+        if (sig.alignment_motif[quad]) {
+          output_motif(xml_output, -1, sig.alignment_motif[quad], tab, indent + 2, buffer, buffer_len);
+        }
+      }
     }
     output_indent(xml_output, tab, indent + 1);
     fputs("</redundant>\n", xml_output);
@@ -312,22 +397,22 @@ static BOOLEAN_T output_eps(FILE *file, int margin, int binsize, int binmax, dou
   spacing = &(smotif->spacings[SAME | LEFT]);
   if (fputs("\n\n% Same Left\n", file) == EOF) return FALSE;
   for (i = 0; i < count; ++i) {
-    if (fprintf(file, "%d %g\n", spacing->bins[i], spacing->pvalues[i]) < 0) return FALSE;
+    if (fprintf(file, "%d %g\n", spacing->count[i], spacing->pvalue[i]) < 0) return FALSE;
   }
   spacing = &(smotif->spacings[SAME | RIGHT]);
   if (fputs("\n\n% Same Right\n", file) == EOF) return FALSE;
   for (i = 0; i < count; ++i) {
-    if (fprintf(file, "%d %g\n", spacing->bins[i], spacing->pvalues[i]) < 0) return FALSE;
+    if (fprintf(file, "%d %g\n", spacing->count[i], spacing->pvalue[i]) < 0) return FALSE;
   }
   spacing = &(smotif->spacings[OPPO | LEFT]);
   if (fputs("\n\n% Opposite Left\n", file) == EOF) return FALSE;
   for (i = 0; i < count; ++i) {
-    if (fprintf(file, "%d %g\n", spacing->bins[i], spacing->pvalues[i]) < 0) return FALSE;
+    if (fprintf(file, "%d %g\n", spacing->count[i], spacing->pvalue[i]) < 0) return FALSE;
   }
   spacing = &(smotif->spacings[OPPO | RIGHT]);
   if (fputs("\n\n% Opposite Right\n", file) == EOF) return FALSE;
   for (i = 0; i < count; ++i) {
-    if (fprintf(file, "%d %g\n", spacing->bins[i], spacing->pvalues[i]) < 0) return FALSE;
+    if (fprintf(file, "%d %g\n", spacing->count[i], spacing->pvalue[i]) < 0) return FALSE;
   }
   if (fputs("\n\ngraph\nshowpage", file) == EOF) return FALSE;
   return TRUE;
@@ -470,12 +555,14 @@ void create_histograms
  *   awk '$7=="o" && $8=="u" && $9==118 {print $12"\t"$13"\t"$14;}' seqs_primary_secondary.txt 
  *
  **************************************************************************/
-void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOOLEAN_T sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
+//void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOOLEAN_T sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
+void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOOLEAN_T sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, ARRAY_T **matches) {
   RBNODE_T *node;
   SEQUENCE_T *sequence;
-  int seqlen, i, j, start, end, secondary, secondary_pos, primary_len, secondary_len, distance;
+  int idx, seqlen, i, j, start, end, secondary, secondary_pos, primary_len, secondary_len, distance;
   BOOLEAN_T primary_rc, secondary_rc, downstream; 
   char *buffer, *seq, *primary_match, *secondary_match;
+  ARRAY_T *secondary_array;
   // allocate a buffer for copying the trimmed sequence into and modify it
   seqlen = margin * 2 + get_motif_trimmed_length(primary_motif);
   buffer = (char*)mm_malloc(sizeof(char) * (seqlen + 1));
@@ -492,107 +579,114 @@ void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOO
   // iterate over all the sequences
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
-    primary_rc = sequence->primary_match < 0;
-    secondary = matches[sequence->index];
-    if (secondary == 0) continue;
-    secondary_rc = secondary < 0;
-    secondary_pos = abs(secondary);
+    primary_rc = get_array_item(0, sequence->primary_matches) < 0;
 
-    // calculate the distance
-    if (secondary_pos <= margin) {
-      distance = margin - secondary_pos - secondary_len + 1;
-      downstream = primary_rc;
-    } else {
-      distance = secondary_pos - margin - primary_len - 1;
-      downstream = !primary_rc;
-    }
+    //secondary = matches[sequence->index];
+    secondary_array = matches[sequence->index];
+    if (! secondary_array) continue;
+    int n_secondary_matches = get_array_length(secondary_array);
+    for (idx=0; idx<n_secondary_matches; idx++) {
+      secondary = get_array_item(idx, secondary_array);
+      secondary_rc = secondary < 0;
+      secondary_pos = abs(secondary);
 
-    // copy the trimmed sequence
-    seq = sequence->data;
-    for (i = 0; i < seqlen; ++i) {
-      buffer[i] = tolower(seq[i]);
-    }
-    buffer[seqlen] = '\0';
+      // calculate the distance
+      if (secondary_pos <= margin) {
+        distance = margin - secondary_pos - secondary_len + 1;
+        downstream = primary_rc;
+      } else {
+        distance = secondary_pos - margin - primary_len - 1;
+        downstream = !primary_rc;
+      }
 
-    // uppercase primary
-    start = margin;
-    end = margin + primary_len;
-    for (i = start, j = 0; i < end; ++i, ++j) {
-      buffer[i] = toupper(buffer[i]);
-      primary_match[j] = buffer[i];
-    }
+      // copy the trimmed sequence
+      seq = sequence->data;
+      for (i = 0; i < seqlen; ++i) {
+        buffer[i] = tolower(seq[i]);
+      }
+      buffer[seqlen] = '\0';
 
-    // uppercase secondary
-    // note orign was one, subtract 1 to make origin zero as required for arrays
-    start = secondary_pos -1;
-    end = start + secondary_len;
-    for (i = start, j = 0; i < end; ++i, ++j) {
-      buffer[i] = toupper(buffer[i]);
-      secondary_match[j] = buffer[i];
-    }
+      // uppercase primary
+      start = margin;
+      end = margin + primary_len;
+      for (i = start, j = 0; i < end; ++i, ++j) {
+        buffer[i] = toupper(buffer[i]);
+        primary_match[j] = buffer[i];
+      }
 
-    // get the p-value of the seconndary match
-    SPACING_T *spacings;
-    if (secondary_rc == primary_rc) {
-      spacings = downstream ? secondary_motif->spacings+(SAME+RIGHT) : secondary_motif->spacings+(SAME+LEFT); 
-    } else {
-      spacings = downstream ? secondary_motif->spacings+(OPPO+RIGHT) : secondary_motif->spacings+(OPPO+LEFT); 
-    }
-    double p_value = spacings->pvalues[distance/bin];
+      // uppercase secondary
+      // note orign was one, subtract 1 to make origin zero as required for arrays
+      start = secondary_pos -1;
+      end = start + secondary_len;
+      for (i = start, j = 0; i < end; ++i, ++j) {
+        buffer[i] = toupper(buffer[i]);
+        secondary_match[j] = buffer[i];
+      }
 
-    // skip match if not significant and only reporting significant matches
-    if (sig_only && (p_value > sigthresh)) continue;
+      // get the p-value of the seconndary match
+      SPACING_T *spacings;
+      if (secondary_rc == primary_rc) {
+        spacings = downstream ? secondary_motif->spacings+(SAME+RIGHT) : secondary_motif->spacings+(SAME+LEFT); 
+      } else {
+        spacings = downstream ? secondary_motif->spacings+(OPPO+RIGHT) : secondary_motif->spacings+(OPPO+LEFT); 
+      }
+      double p_value = spacings->pvalue[distance/bin];
 
-    // output line to file
-    fprintf(out, "%s    %3d    %s    %s    %s    %s    %s    %s    %3d    %s    %.1e", 
-        buffer, 
-        secondary_pos, 
-        primary_match, 
-        (primary_rc ? "-" : "+"), 
-        secondary_match, 
-        (secondary_rc ? "-" : "+"), 
-        (secondary_rc == primary_rc ? "s" : "o"),
-        (downstream ? "d" : "u"), 
-        distance, 
-        sequence->name,
-        p_value
-    );
+      // skip match if not significant and only reporting significant matches
+      if (sig_only && (p_value > sigthresh)) continue;
 
-    // Parse the sequence name to see if we can get genomic coordinates
-    // and print additional columns with primary and secondary matches
-    // in both BED and Genome Browser coordinates.
-    char *chr_name;
-    size_t chr_name_len;
-    int start_pos, end_pos;
-    if (parse_genomic_coordinates_helper(
-        sequence->name,
-        &chr_name,
-	&chr_name_len,
-	&start_pos,
-        &end_pos))
-     {
-       // Get the start and end of the primary match in 
-       // 0-relative, half-open genomic coordinates.
-       int p_start = start_pos + abs(sequence->primary_match) - 1;
-       int p_end = p_start + primary_len;
-       // Get the start and end of the secondary match in 
-       // 0-relative, half-open genomic coordinates.
-       int s_start, s_end;
-       if ( (!primary_rc && downstream) || (primary_rc && !downstream) ) {
-         s_start = p_end + distance;
-         s_end = s_start + secondary_len;
-       } else {
-         s_end = p_start - distance;
-         s_start = s_end - secondary_len;
-       }
-       fprintf(out, "    %s    %d    %d    %s:%d-%d", 
-         chr_name, p_start, p_end, chr_name, p_start+1, p_end);
-       fprintf(out, "    %s    %d    %d    %s:%d-%d\n", 
-         chr_name, s_start, s_end, chr_name, s_start+1, s_end);
-     } else {
-       fprintf(out, "\n");
-     }
-  }
+      // output line to file
+      fprintf(out, "%s    %3d    %s    %s    %s    %s    %s    %s    %3d    %s    %.1e", 
+          buffer, 
+          secondary_pos, 
+          primary_match, 
+          (primary_rc ? "-" : "+"), 
+          secondary_match, 
+          (secondary_rc ? "-" : "+"), 
+          (secondary_rc == primary_rc ? "s" : "o"),
+          (downstream ? "d" : "u"), 
+          distance, 
+          sequence->name,
+          p_value
+      );
+
+      // Parse the sequence name to see if we can get genomic coordinates
+      // and print additional columns with primary and secondary matches
+      // in both BED and Genome Browser coordinates.
+      char *chr_name;
+      size_t chr_name_len;
+      int start_pos, end_pos;
+      if (parse_genomic_coordinates_helper(
+          sequence->name,
+          &chr_name,
+          &chr_name_len,
+          &start_pos,
+          &end_pos))
+      {
+        // Get the start and end of the primary match in 
+        // 0-relative, half-open genomic coordinates.
+        int p_start = start_pos + abs(get_array_item(0, sequence->primary_matches)) - 1;
+        int p_end = p_start + primary_len;
+        // Get the start and end of the secondary match in 
+        // 0-relative, half-open genomic coordinates.
+        int s_start, s_end;
+        if ( (!primary_rc && downstream) || (primary_rc && !downstream) ) {
+          s_start = p_end + distance;
+          s_end = s_start + secondary_len;
+        } else {
+          s_end = p_start - distance;
+          s_start = s_end - secondary_len;
+        }
+        fprintf(out, "    %s    %d    %d    %s:%d-%d", 
+          chr_name, p_start, p_end, chr_name, p_start+1, p_end);
+        fprintf(out, "    %s    %d    %d    %s:%d-%d\n", 
+          chr_name, s_start, s_end, chr_name, s_start+1, s_end);
+      } else {
+        fprintf(out, "\n");
+      }
+
+    } // secondary match
+  } // primary match
 
   free(buffer);
   free(primary_match);
@@ -602,7 +696,8 @@ void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOO
 /**************************************************************************
  * Create an output file and dump the sequence matches to file.
  **************************************************************************/
-void output_sequence_matches(char *dir, int margin, int bin, double sigthresh, BOOLEAN_T sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
+//void output_sequence_matches(char *dir, int margin, int bin, double sigthresh, BOOLEAN_T sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
+void output_sequence_matches(char *dir, int margin, int bin, double sigthresh, BOOLEAN_T sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, ARRAY_T **matches) {
   FILE *out;
   int file_name_len;
   char *file_path, *file_name;
