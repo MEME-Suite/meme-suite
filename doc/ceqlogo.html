@@ -16,7 +16,7 @@
     <h2>Ceqlogo</h2>
     <div class="usage">
       <h3>Usage:</h3>
-      <code>ceqlogo -i &lt;motif file&gt; [options]</code>
+      <code>ceqlogo [ -i &lt;motif file&gt; -m &lt;id&gt; | -i&lt;id&gt; &lt;motif file&gt; ]+  [options]</code>
     </div>
     <h3>Examples</h3>
     <div class="indent">
@@ -32,11 +32,11 @@
     <div class="indent">
 
       <p>The ceqlogo program generates one or multiple, aligned logos in EPS
-      or SVG format, based on a set of nucleotide or amino acid frequency
+      or PNG format, based on a set of nucleotide or amino acid frequency
       matrices provided in the <a href="meme-format.html">MEME file format</a>.
       The code of <code>ceqlogo</code> is based on the Perl code of
       <a href="http://weblogo.berkeley.edu/">weblogo</a> but is written in C
-      and supports SVG output. Note that the program strives to use command
+      and supports PNG output. Note that the program strives to use command
       line options similar to those of <code>weblogo</code>.</p>
       
       <p>The letter stacks are calculated by the following equations found in
@@ -107,9 +107,19 @@
             <td></td>
           </tr>
           <tr>
+            <td><span class="popt">-m</span>
+            <td><span class="pdat">id</span></td>
+            <td>Load the <span class="pdat">id</span>th motif or the
+		motif whose ID is <span class="pdat">id</span> within the
+            <span class="pdat">motif file</span> specified by the previous
+            <span class="popt">-i</span> option.</td>
+            <td></td>
+          </tr>
+          <tr>
             <td><span class="popt">-i</span><span class="pdat">n</span></td>
             <td><span class="pdat">motif file</span></td>
-            <td>Load the <span class="pdat">n</span>th motif within the
+            <td>Load the <span class="pdat">id</span>th motif or the
+		motif whose ID is <span class="pdat">id</span> within the
             <span class="pdat">motif file</span>.</td>
             <td></td>
           </tr>
@@ -135,20 +145,13 @@
             <td></td>
           </tr>
           <tr>
-            <td class="popt">-f</td><td><span class="popt">EPS</span>|<span class="popt">SVG</span></td>
+            <td class="popt">-f</td><td><span class="popt">EPS</span>|<span class="popt">PNG</span></td>
             <td>Set the format of the output.</td>
             <td>The output is created in EPS.</td>
           </tr>
           <tr>
             <td class="popt">-h</td><td><span class="pdat">logo height</span></td>
             <td>Height of output logo in cm (real # &gt; 0).</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="popt">-k</td><td><span class="popt">AA</span>|<span class="popt">NA</span></td>
-            <td>Set Ceqlogo to handle the correct kind of data.
-            Set the value to <span class="popt">AA</span> for protein
-            motifs and <span class="popt">NA</span> for DNA motifs.</td>
             <td></td>
           </tr>
           <tr>
