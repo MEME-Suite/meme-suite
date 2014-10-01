@@ -14,7 +14,7 @@
 #include "../matrix.h"
 
 static const double epsilon = 0.000001;
-static const ALPH_T alph = DNA_ALPH;
+static ALPH_T* alph;
 
 /*******************************************************************
  * This function compares the transition probabilility matrix for two
@@ -668,13 +668,16 @@ START_TEST(test_hbhky_model) {
 END_TEST
 
 static void setup (void) {
+  alph = alph_dna();
 }
 
 static void teardown (void) {
+  alph_release(alph);
+  alph = NULL;
 }
 
 Suite *make_evomodel_suite (void) {
-  Suite *s = suite_create("\nUnits tests for Evolutionary models\n");
+  Suite *s = suite_create("evomodels");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_jc_model);

@@ -1,42 +1,33 @@
-/*
- * $Id$
- * 
- * $Log$
- *
- */
-
 /***********************************************************************
-*								       *
-*	MEME
-*	Copyright 1994--2009, The Regents of the University of California    *
-*	Author: Timothy L. Bailey				       *
-*								       *
+*                                                                      *
+*       MEME
+*       Copyright 1994--2009, The Regents of the University of California    *
+*       Author: Timothy L. Bailey                                      *
+*                                                                      *
 ***********************************************************************/
 /* getsize.c */
-/*	
-	getsize <datafile> [options]
+/*      
+        getsize <datafile> [options]
 
-	Reads in a sequence file (Pearson/FASTA format).
-	Prints the number of sequences, min L, max L, mean L, total residues
-	and letters in alphabet used.
+        Reads in a sequence file (Pearson/FASTA format).
+        Prints the number of sequences, min L, max L, mean L, total residues
+        and letters in alphabet used.
 
-	Type "getsize" to see options.
+        Type "getsize" to see options.
 */
-	
-#define DEFINE_GLOBALS 
+        
+#include "alphabet.h"
 #include "read_sequence.h"
 #include "general.h"
 #include "hash_table.h"
-#include "hash_alph.h"
 
 // JIJ: the hash size was 100000 but I changed it to 100003 to make it prime
 // as that should reduce hash collisions
 #define DATA_HASH_SIZE 100003
-#define LDNAB 30
 
 /**********************************************************************/
 /*
-	main 
+        main 
 */
 /**********************************************************************/
 
@@ -45,24 +36,28 @@ int main(
   char *argv[]
 )
 {
-  long i, j, k;
+  long i, j, k, count;
   char *datafile = NULL;
   FILE *data_file;
   int n_samples; 
   long max_slength, min_slength, length;
   char *sample_name, *id, *seq;
-  int bfile = 0;			/* do not print bfile format */
-  BOOLEAN l_only = FALSE;		/* do not print lengths only */
-  BOOLEAN print_duplicates = TRUE;	/* print names of duplicates */
-  BOOLEAN print_frequencies = FALSE;	/* do not print letter frequencies */
-  BOOLEAN print_table = FALSE;		/* do not print frequencies table */
-  BOOLEAN xlate_dna = FALSE;		/* do not translate DNA */
-  BOOLEAN print_codons = FALSE;		/* do not print codon usage */
-  HASH_TABLE ht_seq_names;		/* hash of dataset seq names */
-  double codons[LDNAB][LDNAB][LDNAB];	/* counts of used codons */
-  double alphabet[6][MAXASCII];		/* counts of used letters (per frame) */
-  double total_res[6];			/* total letters per frame */
-  char *letters = NULL;			/* string of used letters */
+  int bfile = 0;                        // do not print bfile format
+  BOOLEAN l_only = FALSE;               // do not print lengths only
+  BOOLEAN print_duplicates = TRUE;      // print names of duplicates
+  BOOLEAN print_frequencies = FALSE;    // do not print letter frequencies
+  BOOLEAN print_table = FALSE;          // do not print frequencies table
+  BOOLEAN xlate_dna = FALSE;            // do not translate DNA
+  BOOLEAN print_codons = FALSE;         // do not print codon usage
+  HASH_TABLE ht_seq_names;              // hash of dataset seq names
+  double *codons;                       // counts of used codons
+  double **alphabet;                    // counts of used letters (per frame)
+  double *total_res;                    // total letters per frame
+  char *letters = NULL;                 // string of used letters
+  ALPH_T *alph = NULL;
+  XLATE_T *xlate = NULL;
+  ALPH_T *src_alph, *dest_alph;
+  bool is_generic;
 
   /* set name of command */
   argv[0] = "getsize";
@@ -97,16 +92,27 @@ int main(
     If translating from DNA to protein, input alphabet must be DNAB;
     otherwise it may be all 26 letters plus asterisk.
   */
+  alph = NULL;
+  src_alph = NULL;
+  dest_alph = NULL;
+  is_generic = false;
   if (xlate_dna) {
-    setup_hash_alph(DNAB);			/* DNAB to position hashing */
-    setup_hash_alph(PROTEINB);			/* PROTEINB to position hash */
-    setup_hash_dnab2protb();			/* DNAB to PROTEINB hashing */
-  } else if (bfile == 1) {			/* get DNA frequencies */
-    setup_hash_alph(DNAB);			/* DNAB to position hashing */
-  } else if (bfile == 2) {			/* get PROT frequencies */
-    setup_hash_alph(PROTEINB);			/* PROTEINB to position hash */
+    xlate = xlate_dna2protein();
+    src_alph = xlate_src_alph(xlate);
+    dest_alph = xlate_dest_alph(xlate);
+  } else if (bfile == 1) {                      /* get DNA frequencies */
+    alph = alph_dna();
+    src_alph = alph;
+    dest_alph = alph;
+  } else if (bfile == 2) {                      /* get PROT frequencies */
+    alph = alph_protein();
+    src_alph = alph;
+    dest_alph = alph;
   } else {
-    setup_hash_alph("ABCDEFGHIJKLMNOPQRSTUVWXYZ*-");	/* full alphabet */
+    alph = alph_generic("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789*-.");
+    src_alph = alph;
+    dest_alph = alph;
+    is_generic = true;
   }
   Resize(letters, MAXASCII, char);
 
@@ -118,7 +124,7 @@ int main(
     fprintf(stderr, "You must specify a data file or 'stdin'\n");
     exit(1);
   } else if ((strcmp(datafile, "stdin") == 0) || 
-	     (strcmp(datafile, "-") == 0)) {
+             (strcmp(datafile, "-") == 0)) {
     data_file = stdin;
   } else {
     data_file = fopen(datafile, "r");
@@ -128,33 +134,56 @@ int main(
     }
   }
 
-  /* initialize counts of letters and codons used */
-  for (i=0; i<6; i++) for (j=0; j<MAXASCII; j++) alphabet[i][j] = 0;
-  for (i=0; i<LDNAB; i++) for (j=0; j<LDNAB; j++) for (k=0; k<LDNAB; k++)
-    codons[i][j][k] = 0;
+  // initialize counts of letters and codons used
+  codons = NULL;
+  if (xlate != NULL) {
+    // work out how many frames
+    count = xlate_src_nsyms(xlate) * (alph_has_complement(src_alph) ? 2 : 1);
+    // initilize counts for each translated residue at each frame
+    alphabet = mm_malloc(sizeof(double*) * count);
+    for (i = 0; i < count; i++) {
+      alphabet[i] = mm_malloc(sizeof(double) * (alph_size_full(dest_alph) + 1));
+      for (j = 0; j <= alph_size_full(dest_alph); j++) alphabet[i][j] = 0;
+    }
+    // initilize counts for the total count of translated residues for each frame
+    total_res = mm_malloc(sizeof(double) * count);
+    for (i = 0; i < count; i++) total_res[i] = 0;
+    // initilize counts for the frame 0 residue sets
+    count = pow(alph_size_full(src_alph) + 1, xlate_src_nsyms(xlate));
+    codons = mm_malloc(sizeof(double) * count);
+    for (i = 0; i < count; i++) codons[i] = 0;
+  } else {
+    // when not translating there is only one frame
+    // initilize counts for each residue
+    alphabet = mm_malloc(sizeof(double*));
+    alphabet[0] = mm_malloc(sizeof(double) * (alph_size_full(alph) + 1));
+    for (j = 0; j <= alph_size_full(alph); j++) alphabet[0][j] = 0;
+    // initilize counts for the total count of residue
+    total_res = mm_malloc(sizeof(double));
+    total_res[0] = 0;
+  }
 
   /* initialize maximum length of sequences */
   max_slength = 0;
   min_slength = 10000000;
 
-  n_samples = 0;			/* no samples yet */
-  for (i=0; i<6; i++) total_res[i] = 0;	/* total residues (per frame) */
+  n_samples = 0;                        /* no samples yet */
 
-  while (read_sequence(data_file, &sample_name, &id, &seq, &length)) {
+  while (read_sequence(src_alph, data_file, &sample_name, &id, &seq, &length)) {
     /* Skip weights */
     if (strcmp(sample_name, "WEIGHTS")==0) continue;
 
     if (print_duplicates) { /* ignore duplicate (same sample name) sequences */
       if (hash_lookup_str(sample_name, ht_seq_names) != NULL) {
-	fprintf(stderr, "Duplicate sequence: %s.\n", 
+        fprintf(stderr, "Duplicate sequence: %s.\n", 
           sample_name);
-	/* free up unneeded space */
-	myfree(sample_name);
-	myfree(id);
-	myfree(seq);
-	continue;
+        /* free up unneeded space */
+        myfree(sample_name);
+        myfree(id);
+        myfree(seq);
+        continue;
       }
-      hash_insert_str(sample_name, ht_seq_names);	/* put name in table */
+      hash_insert_str(sample_name, ht_seq_names);       /* put name in table */
     } else {
       myfree(sample_name);
     }
@@ -163,30 +192,29 @@ int main(
        Count letters used in sequence.
     */
     if (!l_only) { 
-      if (xlate_dna) {			/* translate DNA in six frames */
-	for (i=0; i<2; i++) {		/* positive then negative strands */
-	  if (i) invcomp_dna(seq, length);	/* negative strand */
-	  for (j=0; j<3; j++) {		/* frame */
-	    int f = j + 3 * i;
-	    for (k=j; k<length-2; k+=3) {
-	      /* hash DNAB codon to PROTEINB*/
-	      int index = chash(TRUE, FALSE, seq+k);
-	      alphabet[f][index]++;
-	      total_res[f]++;
-	      if (print_codons && f == 0) {		/* frame 0 */
-		int i1 = dnabhash(seq[k]); 
-		int i2 = dnabhash(seq[k+1]); 
-		int i3 = dnabhash(seq[k+2]); 
-		codons[i1][i2][i3]++;
-	      }
-	    }
-	  } /* frame */
-	} /* strand */
-      } else {					/* don't translate */
-	for (i=0; i<length; i++) alphabet[0][hash(seq[i])]++;
-	total_res[0] += length;
-      } /* xlate_dna */
-    } /* !l_only */
+      if (xlate != NULL) { // translate 
+        int end = length - (xlate_src_nsyms(xlate) - 1);
+        int strands = (alph_has_complement(xlate_src_alph(xlate)) ? 2 : 1);
+        for (i = 0; i < strands; i++) { // positive then negative strands
+          if (i) invcomp_seq(xlate_src_alph(xlate), seq, length); // negative strand
+          for (j = 0; j < xlate_src_nsyms(xlate); j++) { // frame
+            int f = j + (xlate_src_nsyms(xlate) * i);
+            for (k = j; k < end; k += xlate_src_nsyms(xlate)) {
+              // convert the sequence into index for translation
+              int codon_pos = xlate_pos(xlate, false, seq+k);
+              alphabet[f][xlate_index2(xlate, codon_pos) + 1]++;
+              total_res[f]++;
+              if (print_codons && f == 0) { // frame 0
+                codons[codon_pos]++;
+              }
+            }
+          } // frame
+        } // strand
+      } else { // don't translate
+        for (i = 0; i < length; i++) alphabet[0][alph_index(alph, seq[i]) + 1]++;
+        total_res[0] += length;
+      } // xlate_dna
+    } // !l_only
 
     /* free up unneeded space */
     myfree(id);
@@ -198,7 +226,7 @@ int main(
 
     if (l_only) printf("%ld\n", length);
 
-    n_samples++;				/* number of non-duplicate sequences */
+    n_samples++;                                /* number of non-duplicate sequences */
     if (print_frequencies && n_samples%1000 == 0) fprintf(stderr, "%d\r", n_samples);
   } /* read_sequence */
 
@@ -206,10 +234,26 @@ int main(
   if (!l_only) {
 
     /* make string of letters used */
-    for (i=0, j=0; i<MAXASCII; i++) 
-      if (alphabet[0][i] || alphabet[1][i] || alphabet[2][i] || alphabet[3][i] 
-        || alphabet[4][i] || alphabet[5][i]) letters[j++] = unhash(i);
-    letters[j] = '\0';
+    if (xlate != NULL) {
+      // calculate frame count
+      count = xlate_src_nsyms(xlate) * (alph_has_complement(src_alph) ? 2 : 1);
+      for (i = 1, j = 0; i <= alph_size_full(dest_alph); i++) {
+        for (k = 0; k < count; k++) {
+          if (alphabet[k][i]) {
+            letters[j++] = alph_char(dest_alph, i - 1);
+            break;
+          }
+        }
+      }
+      letters[j] = '\0';
+    } else {
+      for (i = 1, j = 0; i <= alph_size_full(alph); i++) {
+        if (alphabet[0][i]) {
+          letters[j++] = alph_char(alph, i - 1);
+        }
+      }
+      letters[j] = '\0';
+    }
 
     if (!bfile) {
       printf("%d %ld %ld %10.1f %.0f %s\n", n_samples, min_slength, max_slength,
@@ -220,49 +264,72 @@ int main(
       Print frequencies in bfile format
     */
     if (bfile) {
-      char *alph_0 = bfile==1 ? DNA0 : PROTEIN0;	/* short alphabet */
-      double tot = 0;					/* total legal let. */
+      double tot; // total for core letters
       printf("# 0-order Markov frequencies from file %s\n", datafile);
-      for (i=0; alph_0[i]; i++) tot += alphabet[0][hash(alph_0[i])];
-      for (i=0; alph_0[i]; i++) {			/* letter */
-        int k = hash(alph_0[i]);
-        double freq = tot ? alphabet[0][k]/tot : 0;
-	//printf("%c  %11.8f\n", alph_0[i], freq);
-	printf("%c %.3e\n", alph_0[i], freq);
-      } /* letters used */
-    } /* bfile */
+      for (i = 0, tot = 0; i < alph_size_core(dest_alph); i++) {
+        tot += alphabet[0][i + 1];
+      }
+      for (i = 0; i < alph_size_core(dest_alph); i++) {                       /* letter */
+        double freq;
+        freq = tot ? alphabet[0][i + 1] / tot : 0;
+        printf("%c %.3e\n", alph_char(dest_alph, i), freq);
+      }
+    }
 
     /*
       Print letter frequencies as C arrays.
     */
     if (print_frequencies) {
-      int nframes = xlate_dna ? 6 : 1;			/* number of frames */
-      for (i=0; i<nframes; i++) {			/* frame */
+      int nframes;
+      if (xlate != NULL) {
+        nframes = xlate_src_nsyms(xlate) * (alph_has_complement(src_alph) ? 2 : 1);
+      } else {
+        nframes = 1;
+      }
+      for (i = 0; i < nframes; i++) {                       /* frame */
         if (nframes) {
           printf("  double frame%ld[] = {\n", i);
         } else {
           printf("  double freq[] = {\n");
         }
-	for (j=0; letters[j]; j++) {			/* letters used */
-	  char c = letters[j];				/* letter */
-	  int k = hash(c);				/* index */
-	  printf("  %11.8f /* %c */,\n",alphabet[i][k]/total_res[i], c);
-	} /* letters used */
+        if (is_generic) {
+          for (j = 0; letters[j]; j++) { // letters used
+            char c = letters[j]; // letter
+            int k = alph_index(dest_alph, c); // index
+            printf("  %11.8f /* %c */,\n", alphabet[i][k + 1] / total_res[i], c);
+          }
+        } else {
+          for (j = 0; j < alph_size_core(dest_alph); j++) {
+            printf("  %11.8f /* %c */,\n", alphabet[i][j + 1] / total_res[i], alph_char(dest_alph, j));
+          }
+        }
         printf("  };\n");
       } /* frame */
       if (print_codons) {
-        int alen = strlen(DNAB);			/* use DNAB alphabet */
-        letters = DNAB;
-        printf("  double fcodon[] = {\n");		/* start C array */
-        for (i=0; i<alen; i++) {			/* pos 0 */
-          for (j=0; j<alen; j++) { 			/* pos 1 */
-            for (k=0; k<alen; k++) {			/* pos 2 */
-              char c1 = letters[i]; char c2 = letters[j]; char c3 = letters[k]; 
-              printf("  %11.8f /* %c%c%c */,\n", 
-                codons[i][j][k]/total_res[0], c1, c2, c3);
-            } /* pos 2 */
-          } /* pos 1 */
-        } /* pos 0 */
+        int *indexes;
+        char *codon;
+        indexes = mm_malloc(sizeof(int) * xlate_src_nsyms(xlate));
+        codon = mm_malloc(sizeof(int) * (xlate_src_nsyms(xlate) + 1));
+        for (i = 0; i < xlate_src_nsyms(xlate); i++) {
+          indexes[i] = 0;
+          codon[i] = alph_char(src_alph, 0);
+        }
+        codon[xlate_src_nsyms(xlate)] = '\0';
+        printf("  double fcodon[] = {\n");              /* start C array */
+        while (i >= 0) {
+          printf("  %11.8f /* %s */,\n", 
+              codons[xlate_pos(xlate, false, codon)]/total_res[0], codon);
+          // increment
+          for (i = xlate_src_nsyms(xlate) - 1; i >= 0; i--) {
+            indexes[i]++;
+            if (indexes[i] < alph_size_core(src_alph)) {
+              codon[i] = alph_char(src_alph, indexes[i]);
+              break;
+            }
+            indexes[i] = 0;
+            codon[i] = alph_char(src_alph, 0);
+          }
+        }
         printf("  };\n");
       } /* print_codons */
     } /* print_frequencies */
@@ -271,20 +338,33 @@ int main(
       Print letter frequencies as latex table.
     */
     if (print_table) {
-      int nframes = xlate_dna ? 6 : 1;			/* number of frames */
-      for (j=0; letters[j]; j++) {			/* letters used */
-	char c = letters[j];				/* letter */
-        int k = hash(c);				/* index */
+      ARRAY_T *freqs;
+      int nframes; // number of frames
+      if (xlate != NULL) {
+        nframes = xlate_src_nsyms(xlate) * (alph_has_complement(src_alph) ? 2 : 1);
+        freqs = get_nrdb_frequencies(dest_alph, NULL);
+        calc_ambigs(dest_alph, false, freqs);
+      } else {
+        dest_alph = alph;
+        nframes = 1;
+        freqs = NULL;
+      }
+      for (j = 0; letters[j]; j++) { // letters used
+        char c;
+        int k;
+        c = letters[j]; // letter
+        k = alph_index(dest_alph, c); // index
         if (xlate_dna) {
-          printf("%c & %7.4f", c, nrfreq[k]);
+          printf("%c & %7.4f", c, get_array_item(k, freqs));
         } else {
           printf("%c", c);
         }
-        for (i=0; i<nframes; i++) { 			/* frame */
-	  printf(" & %7.4f", alphabet[i][k]/total_res[i]);
+        for (i = 0; i < nframes; i++) {                     /* frame */
+          printf(" & %7.4f", alphabet[i][k + 1] / total_res[i]);
         } /* frame */
         printf(" \\\\\n");
       } /* letters used */
+      free_array(freqs);
     } /* print_table */
   }
 

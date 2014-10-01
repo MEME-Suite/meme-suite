@@ -11,6 +11,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
+use Alphabet qw(dna);
 use MotifUtils qw(matrix_to_intern intern_to_meme read_background_file);
 
 use Getopt::Long;
@@ -45,7 +46,6 @@ chen2meme [options]
 
 # constants
 my $sites = 10;
-my $is_dna = 1;
 
 # Set option defaults
 my %skips;
@@ -68,7 +68,7 @@ pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 pod2usage(1) if $help;
 
 # Get the background model.
-my %bg = &read_background_file($is_dna, $bg_file);
+my %bg = &read_background_file(&dna(), $bg_file);
 
 # Read the input file.
 my $num_skipped = 0;

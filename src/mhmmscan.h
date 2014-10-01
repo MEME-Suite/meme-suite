@@ -55,7 +55,7 @@ typedef struct mhmmscan_options {
   BOOLEAN_T use_synth;           // Use synthetic scores for distribution.
   BOOLEAN_T zero_spacer_emit_lo; // Set spacer emission log-odds = 0?
 
-  ALPH_T    alphabet;            // Alpahbet specified by MEME file
+  ALPH_T*   alphabet;            // Alpahbet specified by MEME file
   char*     bg_filename;         // File containing background frequencies. 
   char*     command_line;        // Full text of command line
   char*     gff_filename;        // GFF output file.
@@ -72,6 +72,8 @@ typedef struct mhmmscan_options {
   char *css_stylesheet_local_path; // Path to working copy of CSS stylesheet for CisML
   char *constants_stylesheet_path; // Path to master copy of constants style sheet for CisML
   char *constants_stylesheet_local_path; // Path to working copy of constants style sheet for CisML
+  char *icons_stylesheet_path; // Path to master copy of icons style sheet for HTML
+  char *icons_stylesheet_local_path; // Path to working copy of icons style sheet for HTML
   char *diagram_stylesheet_path; // Path to master copy of CSS style sheet for CisML
   char *diagram_stylesheet_local_path; // Path to working copy of CSS stylesheet for CisML
   char *text_stylesheet_path; // Path to master copy of plain-text stylesheet for CisML
@@ -141,7 +143,7 @@ void print_mhmmscan_xml_file(
   MHMMSCAN_OPTIONS_T *options,
   SCORE_SET *score_set,
   EVD_SET evd_set,
-  ALPH_T alph,
+  ALPH_T* alph,
   int num_motifs,
   MOTIF_T *motifs,
   ARRAY_T *bgfreq,

@@ -99,7 +99,7 @@ my $ST_IN_MODEL = [
 ];
 my $ST_IN_TRSET = [ # training set
   {ELE => 'alphabet', TO => $ST_IN_ALPHABET, START => \&_start_ele_alphabet, END => \&_end_ele_alphabet},
-  {ELE => 'ambigs', TO => $ST_IN_AMBIGS, START => \&_start_ele_ambigs, END => \&_end_ele_ambigs},
+  {ELE => 'ambigs', RPT => $RPT_OPT, TO => $ST_IN_AMBIGS, START => \&_start_ele_ambigs, END => \&_end_ele_ambigs},
   {ELE => 'sequence', RPT => $RPT_ALO, START => \&_start_ele_sequence},
   {ELE => 'letter_frequencies', TO => $ST_IN_LFREQS, 
     START => \&_start_ele_letter_frequencies, END => \&_end_ele_letter_frequencies}
@@ -335,7 +335,7 @@ sub _error {
 
 sub _valid {
   my $self = shift;
-  my ($attrs, $elem, $attr, $pattern) = @_;
+  my ($attrs, $elem, $attr, $pattern, $allow_missing) = @_;
   my $value;
   if (defined($attrs)) {
     $value = $attrs->{$attr};
@@ -343,7 +343,7 @@ sub _valid {
     $value = $self->{text};
   }
   unless (defined($value)) {
-    $self->_error("$elem/\@$attr missing");
+    $self->_error("$elem/\@$attr missing") unless $allow_missing;
     return undef;
   }
   if (defined($pattern)) {
@@ -364,7 +364,6 @@ sub _valid {
 sub _call {
   my $self = shift;
   my ($call, @args) = @_;
-
   if (defined($self->{handlers}->{$call}) &&  !$self->has_errors()) {
     $self->{handlers}->{$call}($self->{userdata}, @args);
   }
@@ -401,10 +400,29 @@ sub _end_ele_training_set {
 
 sub _start_ele_alphabet {
   my ($state, %attrs) = @_;
-  my $id = $state->_valid(\%attrs, 'alphabet', 'id', qr/^(nucleotide|amino-acid)$/);
-  my $is_nucleotide = ($id eq 'nucleotide');
-  my $length = $state->_valid(\%attrs, 'alphabet', 'length', qr/^(\d+)$/);
-  $state->_call('start_alphabet', $is_nucleotide, $length);
+  my $id = $state->_valid(\%attrs, 'alphabet', 'id', qr/^(nucleotide|amino-acid)$/, 1);
+  my $length = $state->_valid(\%attrs, 'alphabet', 'length', qr/^(\d+)$/, 1);
+  my $name = $attrs{'name'};
+  my $type;
+  if (defined($id)) {
+    if ($id eq 'nucleotide') {
+      $type = 'dna';
+      if (defined($length)) {
+        $state->_error("Expected length of builtin DNA alphabet to be 4.") unless ($length == 4);
+      }
+    } else {
+      $type = 'protein';
+      if (defined($length)) {
+        $state->_error("Expected length of builtin protein alphabet to be 20.") unless ($length == 20);
+      }
+    }
+  } else {
+    $type = 'custom';
+    if (defined($length)) {
+      $state->_error("Expected length of alphabet to larger than 1.") unless ($length > 1);
+    }
+  }
+  $state->_call('start_alphabet', $type, $name);
 }
 
 sub _end_ele_alphabet {
@@ -415,24 +433,33 @@ sub _end_ele_alphabet {
 sub _start_ele_alphabet_letter {
   my ($state, %attrs) = @_;
   my $id = $state->_valid(\%attrs, 'letter', 'id');
-  my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^([A-Z*-])$/);
-  $state->_call('handle_alphabet_letter', $id, $symbol);
+  my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^([A-Za-z0-9\.\*\-])$/);
+  my $aliases = $state->_valid(\%attrs, 'letter', 'aliases', qr/^([A-Za-z0-9\.\*\-]+)$/, 1);
+  my $complement = $state->_valid(\%attrs, 'letter', 'complement', qr/^([A-Za-z0-9\.\*\-])$/, 1);
+  my $equals = $state->_valid(\%attrs, 'letter', 'equals', qr/^([A-Za-z0-9\.\*\-]*)$/, 1);
+  my $name = $attrs{'name'};
+  my $colour =  $state->_valid(\%attrs, 'letter', 'colour', qr/^([0-9A-Fa-f]{6})$/, 1);
+  $colour = hex($colour) if (defined($colour));
+  $state->_call('handle_alphabet_letter', $id, $symbol, $aliases, $complement, $equals, $name, $colour);
 }
 
 sub _start_ele_ambigs {
+  # note that there is no <ambigs><letter.../>...</ambigs> section in current MEME outputs
   my ($state, %attrs) = @_;
   $state->_call('start_ambigs');
 }
 
 sub _end_ele_ambigs {
+  # note that there is no <ambigs><letter.../>...</ambigs> section in current MEME outputs
   my ($state) = @_;
   $state->_call('end_ambigs');
 }
 
 sub _start_ele_ambigs_letter {
+  # note that there is no <ambigs><letter.../>...</ambigs> section in current MEME outputs
   my ($state, %attrs) = @_;
   my $id = $state->_valid(\%attrs, 'letter', 'id');
-  my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^([A-Z*-])$/);
+  my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^([A-Za-z0-9\.\*\-])$/);
   $state->_call('handle_ambigs_letter', $id, $symbol);
 }
 
@@ -824,7 +851,7 @@ sub _end_ele_pr_am_aa_value {
 
 sub _end_ele_regular_expression {
   my ($state) = @_;
-  my $re = $state->_valid(undef, 'regular_expression', 'value', qr/^\s*([A-Z\[\]]+)\s*$/);
+  my $re = $state->_valid(undef, 'regular_expression', 'value', qr/^\s*([A-Za-z0-9\.\*\-\[\]]+)\s*$/);
   $state->_call('handle_regular_expression', $re);
 }
 

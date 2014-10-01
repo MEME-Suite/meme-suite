@@ -98,7 +98,7 @@ static void teardown (void) {
 }
 
 Suite *make_empirical_qvalue_suite (void) {
-  Suite *s = suite_create("\nUnit tests for empirical-qvalue\n");
+  Suite *s = suite_create("empirical-qvalue");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_empirical_qvalue);

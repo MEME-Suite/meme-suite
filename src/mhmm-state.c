@@ -19,7 +19,7 @@
 
 /* Initialize global variables associated with enumerated types. */
 char * STATE_STRS[] = {"invalid", "start", "start_motif", "mid_motif",
-		       "end_motif", "spacer", "end"};
+                       "end_motif", "spacer", "end"};
 int NUM_STATE_T = 7;
 
 char * HMM_STRS[] = {"invalid", "linear", "complete", "star"};
@@ -28,7 +28,7 @@ int NUM_HMM_T = 4;
 /************************************************************************
  * See .h file for description.
  ************************************************************************/
-MHMM_T* allocate_mhmm(ALPH_T alph, int num_states) {
+MHMM_T* allocate_mhmm(ALPH_T* alph, int num_states) {
 
   /* First allocate the struct itself. */
   MHMM_T* an_mhmm = (MHMM_T*) mm_calloc(1, sizeof(MHMM_T));
@@ -42,13 +42,10 @@ MHMM_T* allocate_mhmm(ALPH_T alph, int num_states) {
   an_mhmm->trans = allocate_matrix(num_states, num_states);
 
   /* Allocate the alphabet. */
-  an_mhmm->alph = alph;
-  an_mhmm->alph_size = alph_size(alph, ALPH_SIZE);
-  an_mhmm->ambigs = alph_size(alph, AMBIG_SIZE);
-  an_mhmm->alphabet = strdup(alph_string(alph));
+  an_mhmm->alph = alph_hold(alph);
 
   // Allocate the background distribution.
-  an_mhmm->background = allocate_array(alph_size(alph, ALL_SIZE));
+  an_mhmm->background = allocate_array(alph_size_full(an_mhmm->alph));
 
   // Set other stuff to NULL.
   an_mhmm->description = NULL;
@@ -120,15 +117,15 @@ static void copy_state
   /* Outgoing transitions. */
   new_state->ntrans_out = a_state->ntrans_out;
   copy_int_array(a_state->ntrans_out, 
-		 a_state->itrans_out, 
-		 new_state->itrans_out);
+                 a_state->itrans_out, 
+                 new_state->itrans_out);
   copy_array(a_state->trans_out, new_state->trans_out);
 
   /* Incoming transitions. */
   new_state->ntrans_in = a_state->ntrans_in;
   copy_int_array(a_state->ntrans_in,
-		 a_state->itrans_in,
-		 new_state->itrans_in);
+                 a_state->itrans_in,
+                 new_state->itrans_in);
   copy_array(a_state->trans_in, new_state->trans_in);
 
   /* Emissions. */
@@ -182,11 +179,8 @@ void copy_mhmm
   new_mhmm->num_states = an_mhmm->num_states;
   new_mhmm->num_spacers = an_mhmm->num_spacers;
   new_mhmm->spacer_states = an_mhmm->spacer_states;
-  new_mhmm->alph_size = an_mhmm->alph_size;
-  new_mhmm->ambigs = an_mhmm->ambigs;
-  new_mhmm->alph = an_mhmm->alph;
-  copy_string(&(new_mhmm->alphabet), an_mhmm->alphabet);
-  new_mhmm->background = allocate_array(alph_size(an_mhmm->alph, ALL_SIZE));
+  new_mhmm->alph = alph_hold(an_mhmm->alph);
+  new_mhmm->background = allocate_array(alph_size_full(an_mhmm->alph));
   copy_array(an_mhmm->background, new_mhmm->background);
   copy_string(&(new_mhmm->description), an_mhmm->description);
   copy_string(&(new_mhmm->motif_file), an_mhmm->motif_file);
@@ -197,7 +191,7 @@ void copy_mhmm
   /* Copy each state. */
   for (i_state = 0; i_state < an_mhmm->num_states; i_state++) {
     copy_state(&(an_mhmm->states[i_state]),
-	       &(new_mhmm->states[i_state]));
+               &(new_mhmm->states[i_state]));
   }
 
   /* Copy the transition matrix. */
@@ -218,7 +212,7 @@ void mix_mhmm
   /* Mix the emission distributions at each state. */
   for (i_state = 0; i_state < old_mhmm->num_states; i_state++) {
     mix_states(mixing, &(new_mhmm->states[i_state]), 
-	       &(old_mhmm->states[i_state]));
+               &(old_mhmm->states[i_state]));
   }
 
   /* Mix the transition matrices. */
@@ -262,7 +256,7 @@ void free_mhmm
   if (an_mhmm == NULL)
     return;
 
-  myfree(an_mhmm->alphabet);
+  alph_release(an_mhmm->alph);
   free_array(an_mhmm->background);
   myfree(an_mhmm->description);
   myfree(an_mhmm->motif_file);
@@ -298,10 +292,10 @@ static int count_trans
   for (i_row = 0; i_row < num_states; i_row++) {
     for (i_col = 0; i_col < num_states; i_col++) {
       if (!is_zero(get_matrix_cell(i_row, i_col, trans), log_form)) {
-	if ((in_or_out == TRANS_IN) && (i_col == state_num))
-	  ntrans++;
-	else if ((in_or_out == TRANS_OUT) && (i_row == state_num))
-	  ntrans++;
+        if ((in_or_out == TRANS_IN) && (i_col == state_num))
+          ntrans++;
+        else if ((in_or_out == TRANS_OUT) && (i_row == state_num))
+          ntrans++;
       }
     }
   }
@@ -327,8 +321,8 @@ void compute_ins_and_outs
   //
   for (i_row = 0; i_row < n; i_row++) {
     for (i_col = 0; i_col < n; i_col++) {
-      double p;				// The transition probability.
-      int old_n, new_n;			// Number of transitions.
+      double p;                         // The transition probability.
+      int old_n, new_n;                 // Number of transitions.
       if (!is_zero((p = get_matrix_cell(i_row, i_col, trans)), log_form)) {
         MHMM_STATE_T * out_state = &(the_hmm->states[i_row]);
         MHMM_STATE_T * in_state = &(the_hmm->states[i_col]);
@@ -359,7 +353,7 @@ void compute_ins_and_outs
  *         emission distribution.
  *************************************************************************/
 char choose_consensus
-  (ALPH_T         alph,
+  (ALPH_T*        alph,
    BOOLEAN_T      log_space, /* Choose based on log-odds probs. */
    MHMM_STATE_T * a_state)   /* State to be analyzed. */
 {
@@ -381,16 +375,16 @@ char choose_consensus
     maximum = 0.0;
   }
   i_max = 0;
-  for (i_freq = 0; i_freq < alph_size(alph, ALPH_SIZE); i_freq++) {
+  for (i_freq = 0; i_freq < alph_size_core(alph); i_freq++) {
     if (log_space) {
       if (get_array_item(i_freq, a_state->emit_odds) > maximum) {
-	i_max = i_freq;
-	maximum = get_array_item(i_max, a_state->emit_odds);
+        i_max = i_freq;
+        maximum = get_array_item(i_max, a_state->emit_odds);
       }
     } else {
       if (get_array_item(i_freq, a_state->emit) > maximum) {
-	i_max = i_freq;
-	maximum = get_array_item(i_max, a_state->emit);
+        i_max = i_freq;
+        maximum = get_array_item(i_max, a_state->emit);
       }
     }
   }

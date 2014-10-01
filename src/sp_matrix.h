@@ -60,6 +60,7 @@ extern int get_hs(
 
 
 extern void transfer_final_scores (
+  ALPH_T *alph, // alphabet
   SP_MATRIX *sp_matrix ///< This object
 );
 

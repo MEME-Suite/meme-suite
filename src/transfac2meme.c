@@ -197,14 +197,6 @@ int main(int argc, char* argv[]) {
     id_list = read_string_list_from_file(options.ids_filename);
   }
 
-  // Read the background file
-  // TODO check default behavior
-  ARRAY_T *background = NULL;
-  if (options.bg_filename != NULL) {
-    ALPH_T alph = INVALID_ALPH;
-    background = get_file_frequencies(&alph, options.bg_filename, NULL);
-  }
-
   // Open the matrix file for reading.
   FILE *matrix_file = NULL;
   if (open_file(

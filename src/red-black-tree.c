@@ -818,6 +818,24 @@ int rbtree_intcmp(const void *p1, const void *p2) {
 }
 
 /*
+ * rbtree_longcmp
+ * Utility function for using the red-black tree with pointers to integers.
+ * Returns -1, 0 or 1 respectively if ints p1 < p2, p1 == p2 or p1 > p2.
+ */
+int rbtree_longcmp(const void *p1, const void *p2) {
+  long i1, i2;
+  i1 = *((int*)p1);
+  i2 = *((int*)p2);
+  if (i1 < i2) {
+    return -1;
+  } else if (i1 == i2) {
+    return 0;
+  } else {
+    return 1;
+  }
+}
+
+/*
  * rbtree_intcpy
  * Utility function for using the red-black tree with pointers to integers.
  * Note that the free function can be used as the counterpart.
@@ -826,6 +844,18 @@ int rbtree_intcmp(const void *p1, const void *p2) {
 void* rbtree_intcpy(void *p) {
   int *copy = (int*)mm_malloc(sizeof(int));
   *copy = *((int*)p);
+  return copy;
+}
+
+/*
+ * rbtree_longcpy
+ * Utility function for using the red-black tree with pointers to integers.
+ * Note that the free function can be used as the counterpart.
+ * Returns a malloc'ed copy of the passed int.
+ */
+void* rbtree_longcpy(void *p) {
+  long *copy = (long*)mm_malloc(sizeof(long));
+  *copy = *((long*)p);
   return copy;
 }
 

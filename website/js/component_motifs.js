@@ -8,7 +8,7 @@ var MotifInput = function(container, options) {
   this.options = options;
   // other settings
   this.is_dna = true;
-  this.alphabet = new Alphabet("ACGT");
+  this.alphabet = DNA_ALPHABET;
   this.text_motif_bounds = [];
   this.text_motifs = [];
   this.last_update = Date.now() - 500;
@@ -421,9 +421,9 @@ MotifInput.prototype._text_alphabet_update = function() {
   "use strict";
   this.is_dna = (this.text_alphabet.value == "DNA" || this.text_alphabet.value == "RNA");
   if (this.is_dna) {
-    this.alphabet = new Alphabet("ACGT");
+    this.alphabet = DNA_ALPHABET;
   } else {
-    this.alphabet = new Alphabet("ACDEFGHIKLMNPQRSTVWY");
+    this.alphabet = PROTEIN_ALPHABET;
   }
   this._text_update();
 };

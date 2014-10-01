@@ -95,6 +95,7 @@ use XML::Simple;
 
 use lib qw(@PERLLIBDIR@);
 use Globals;
+use Alphabet qw(dna);
 use ExecUtils qw(invoke stringify_args2);
 use MotifUtils qw(intern_to_meme read_background_file);
 use MotifInMemeXML;
@@ -624,7 +625,7 @@ sub sequences {
       [{FILE => $bfile, NAME => 'Background'}]);
   }
   # get the background
-  my %bg = read_background_file($bfile);
+  my %bg = read_background_file(dna(), $bfile);
 
   # count the number of sequences
   my $metrics;

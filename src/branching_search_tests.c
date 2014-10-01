@@ -17,6 +17,8 @@
 
 #include "calculate_p_y.h"
 #include "meme.h"
+#include "background.h"
+#include "hash_alph.h"
 #include "branching_search_tests.h"
 #include "read_seq_file.h"
 #include "hash_alph.h"

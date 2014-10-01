@@ -214,6 +214,7 @@ void process_matches(
  * if requested.  Then a null is added.
  **************************************************************************/
 void copy_string_with_rc(
+  ALPH_T *alph,         // Alphabet
   char *from_str,       // Start of segment to copy.
   char *to_str,         // Destination for copy.
   int length,           // The number of characters to copy.

@@ -145,11 +145,14 @@ void output_motif_database(FILE *xml_output, MOTIF_DB_T *db, char *tab, int inde
  * Outputs xml for a motif
  **************************************************************************/
 void output_motif(FILE *xml_output, int db_id, MOTIF_T *motif, char *tab, int indent, char **buffer, int *buffer_len) {
-  int i, len;
+  int i, j, len;
   char *name, *alt, *url;
+  ALPH_T *alph;
   MATRIX_T *freqs;
-  double A, C, G, T;
+  STR_T *b;
 
+  b = str_create(10);
+  alph = get_motif_alph(motif);
   name = get_motif_id(motif);
   alt = get_motif_id2(motif);
   len = get_motif_length(motif);
@@ -172,15 +175,17 @@ void output_motif(FILE *xml_output, int db_id, MOTIF_T *motif, char *tab, int in
   if (url && url[0] != '\0') fprintf(xml_output, "url=\"%s\"", replace_xml_chars2(url, buffer, buffer_len, 0,  TRUE));
   fprintf(xml_output, ">\n");
   for (i = 0; i < len; ++i) {
-    A = get_matrix_cell(i, 0, freqs);
-    C = get_matrix_cell(i, 1, freqs);
-    G = get_matrix_cell(i, 2, freqs);
-    T = get_matrix_cell(i, 3, freqs);
     output_indent(xml_output, tab, indent + 1);
-    fprintf(xml_output, "<pos i=\"%d\" A=\"%8.6f\" C=\"%8.6f\" G=\"%8.6f\" T=\"%8.6f\"/>\n", (i+1), A, C, G, T);
+    fprintf(xml_output, "<pos i=\"%d\" ", (i+1));
+    for (j = 0; j < alph_size_core(alph); j++) {
+      fprintf(xml_output, " %s=\"%8.6f\"", alph_xml_id(alph, j, b),
+          get_matrix_cell(i, j, freqs));
+    }
+    fprintf(xml_output, "/>\n");
   }
   output_indent(xml_output, tab, indent);
   fprintf(xml_output, "</motif>\n");
+  str_destroy(b, false);
 }
 
 /**************************************************************************
@@ -340,9 +345,9 @@ void output_secondary_motif_xml(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
       sig = rmotif->sigs[0];
       // output the motifs of the alignment of contributing sequences in each quadrant
       for (quad=0; quad<NQUADS; quad++) {
-	if (sig.alignment_motif[quad]) {
-	  output_motif(xml_output, -1, sig.alignment_motif[quad], tab, indent + 2, buffer, buffer_len);
-	}
+        if (sig.alignment_motif[quad]) {
+          output_motif(xml_output, -1, sig.alignment_motif[quad], tab, indent + 2, buffer, buffer_len);
+        }
       }
     }
     output_indent(xml_output, tab, indent + 1);
@@ -587,17 +592,17 @@ void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOO
 
       // calculate the distance
       if (secondary_pos <= margin) {
-	distance = margin - secondary_pos - secondary_len + 1;
-	downstream = primary_rc;
+        distance = margin - secondary_pos - secondary_len + 1;
+        downstream = primary_rc;
       } else {
-	distance = secondary_pos - margin - primary_len - 1;
-	downstream = !primary_rc;
+        distance = secondary_pos - margin - primary_len - 1;
+        downstream = !primary_rc;
       }
 
       // copy the trimmed sequence
       seq = sequence->data;
       for (i = 0; i < seqlen; ++i) {
-	buffer[i] = tolower(seq[i]);
+        buffer[i] = tolower(seq[i]);
       }
       buffer[seqlen] = '\0';
 
@@ -605,8 +610,8 @@ void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOO
       start = margin;
       end = margin + primary_len;
       for (i = start, j = 0; i < end; ++i, ++j) {
-	buffer[i] = toupper(buffer[i]);
-	primary_match[j] = buffer[i];
+        buffer[i] = toupper(buffer[i]);
+        primary_match[j] = buffer[i];
       }
 
       // uppercase secondary
@@ -614,16 +619,16 @@ void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOO
       start = secondary_pos -1;
       end = start + secondary_len;
       for (i = start, j = 0; i < end; ++i, ++j) {
-	buffer[i] = toupper(buffer[i]);
-	secondary_match[j] = buffer[i];
+        buffer[i] = toupper(buffer[i]);
+        secondary_match[j] = buffer[i];
       }
 
       // get the p-value of the seconndary match
       SPACING_T *spacings;
       if (secondary_rc == primary_rc) {
-	spacings = downstream ? secondary_motif->spacings+(SAME+RIGHT) : secondary_motif->spacings+(SAME+LEFT); 
+        spacings = downstream ? secondary_motif->spacings+(SAME+RIGHT) : secondary_motif->spacings+(SAME+LEFT); 
       } else {
-	spacings = downstream ? secondary_motif->spacings+(OPPO+RIGHT) : secondary_motif->spacings+(OPPO+LEFT); 
+        spacings = downstream ? secondary_motif->spacings+(OPPO+RIGHT) : secondary_motif->spacings+(OPPO+LEFT); 
       }
       double p_value = spacings->pvalue[distance/bin];
 
@@ -632,17 +637,17 @@ void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOO
 
       // output line to file
       fprintf(out, "%s    %3d    %s    %s    %s    %s    %s    %s    %3d    %s    %.1e", 
-	  buffer, 
-	  secondary_pos, 
-	  primary_match, 
-	  (primary_rc ? "-" : "+"), 
-	  secondary_match, 
-	  (secondary_rc ? "-" : "+"), 
-	  (secondary_rc == primary_rc ? "s" : "o"),
-	  (downstream ? "d" : "u"), 
-	  distance, 
-	  sequence->name,
-	  p_value
+          buffer, 
+          secondary_pos, 
+          primary_match, 
+          (primary_rc ? "-" : "+"), 
+          secondary_match, 
+          (secondary_rc ? "-" : "+"), 
+          (secondary_rc == primary_rc ? "s" : "o"),
+          (downstream ? "d" : "u"), 
+          distance, 
+          sequence->name,
+          p_value
       );
 
       // Parse the sequence name to see if we can get genomic coordinates
@@ -652,32 +657,32 @@ void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOO
       size_t chr_name_len;
       int start_pos, end_pos;
       if (parse_genomic_coordinates_helper(
-	  sequence->name,
-	  &chr_name,
-	  &chr_name_len,
-	  &start_pos,
-	  &end_pos))
+          sequence->name,
+          &chr_name,
+          &chr_name_len,
+          &start_pos,
+          &end_pos))
       {
-	// Get the start and end of the primary match in 
-	// 0-relative, half-open genomic coordinates.
-	int p_start = start_pos + abs(get_array_item(0, sequence->primary_matches)) - 1;
-	int p_end = p_start + primary_len;
-	// Get the start and end of the secondary match in 
-	// 0-relative, half-open genomic coordinates.
-	int s_start, s_end;
-	if ( (!primary_rc && downstream) || (primary_rc && !downstream) ) {
-	  s_start = p_end + distance;
-	  s_end = s_start + secondary_len;
-	} else {
-	  s_end = p_start - distance;
-	  s_start = s_end - secondary_len;
-	}
-	fprintf(out, "    %s    %d    %d    %s:%d-%d", 
-	  chr_name, p_start, p_end, chr_name, p_start+1, p_end);
-	fprintf(out, "    %s    %d    %d    %s:%d-%d\n", 
-	  chr_name, s_start, s_end, chr_name, s_start+1, s_end);
+        // Get the start and end of the primary match in 
+        // 0-relative, half-open genomic coordinates.
+        int p_start = start_pos + abs(get_array_item(0, sequence->primary_matches)) - 1;
+        int p_end = p_start + primary_len;
+        // Get the start and end of the secondary match in 
+        // 0-relative, half-open genomic coordinates.
+        int s_start, s_end;
+        if ( (!primary_rc && downstream) || (primary_rc && !downstream) ) {
+          s_start = p_end + distance;
+          s_end = s_start + secondary_len;
+        } else {
+          s_end = p_start - distance;
+          s_start = s_end - secondary_len;
+        }
+        fprintf(out, "    %s    %d    %d    %s:%d-%d", 
+          chr_name, p_start, p_end, chr_name, p_start+1, p_end);
+        fprintf(out, "    %s    %d    %d    %s:%d-%d\n", 
+          chr_name, s_start, s_end, chr_name, s_start+1, s_end);
       } else {
-	fprintf(out, "\n");
+        fprintf(out, "\n");
       }
 
     } // secondary match

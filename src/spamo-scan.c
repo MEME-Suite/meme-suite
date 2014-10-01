@@ -31,9 +31,9 @@ static inline ARRAY_T* best_in_region(
   int aindex, success, hit_count;
   char c;
   double lo, lo_rc; 
-  double *hits_lo = best_hit_only ? (double *)mm_malloc(hits_size * sizeof(double)) : NULL;
+  double *hits_lo;
   ATYPE best_lo;
-  ALPH_T alph;
+  ALPH_T *alph;
   MATRIX_T *pssm_matrix, *pssm_rc_matrix;
   //basic checks on parameters
   assert(pssm != NULL);
@@ -41,6 +41,8 @@ static inline ARRAY_T* best_in_region(
   assert(get_pssm_w(pssm) == get_pssm_w(pssm_rc));
   assert(seq != NULL);
   assert(regions != NULL);
+  // init hits list
+  hits_lo = best_hit_only ? (double *)mm_malloc(hits_size * sizeof(double)) : NULL;
   //get the alphabet
   alph = pssm->alph;
   //initilize the best position: 0 means no match; +ve is match on 5` strand; -ve is match on 3` strand
@@ -89,18 +91,18 @@ static inline ARRAY_T* best_in_region(
           // Determine score and the strand; break ties randomly; negative means reverse strand.
           if (lo_rc > lo || (lo_rc == lo && ( ((double)rand()/RAND_MAX) > 0.5) ))  {
             hit_lo = lo_rc;
-            position = -(position_index + 1);	// negative strand
+            position = -(position_index + 1);   // negative strand
           } else {
             hit_lo = lo;
-            position = position_index + 1;	// positive strand
+            position = position_index + 1;      // positive strand
           }
           // Save all hits, keeping track of index of best one.
-          hits[hit_count++] = position;		// Save hit.
-          if (best_hit_only) hits_lo[hit_count-1] = hit_lo;	// Save hit logodds if necessary.
-	  if (hit_lo > best_lo) {
-	    best_lo = hit_lo;
+          hits[hit_count++] = position;         // Save hit.
+          if (best_hit_only) hits_lo[hit_count-1] = hit_lo;     // Save hit logodds if necessary.
+          if (hit_lo > best_lo) {
+            best_lo = hit_lo;
           }
-	} // score above threshold
+        } // score above threshold
       } // found hit (no ambigs)
     } // position
   } // region
@@ -110,7 +112,7 @@ static inline ARRAY_T* best_in_region(
     ARRAY_T* hits_array = allocate_array(hit_count);
     for (i=0; i<hit_count; i++) set_array_item(i, (ATYPE)(hits[i]), hits_array); 
     // If best_hit_only, randomly choose among ties for best hit.
-    if (best_hit_only) {	// put best hits first
+    if (best_hit_only) {        // put best hits first
       int nbest = 0;
       int tail = hit_count-1;
       // Put ties in front of hits_array
@@ -120,13 +122,13 @@ static inline ARRAY_T* best_in_region(
       }
       // Now randomly choose a best hit and move to front of hits_array if there is more than one.
       if (nbest > 1) {
-	int best_index = nbest * ((double)rand()/RAND_MAX);
-	ATYPE tmp_best_hit = get_array_item(best_index, hits_array);
-	ATYPE tmp_first_hit = get_array_item(0, hits_array);
-	set_array_item(0, tmp_best_hit, hits_array);
-	set_array_item(best_index, tmp_first_hit, hits_array);
+        int best_index = nbest * ((double)rand()/RAND_MAX);
+        ATYPE tmp_best_hit = get_array_item(best_index, hits_array);
+        ATYPE tmp_first_hit = get_array_item(0, hits_array);
+        set_array_item(0, tmp_best_hit, hits_array);
+        set_array_item(best_index, tmp_first_hit, hits_array);
       }
-    } else {	// otherwise, order of hits doesn't matter
+    } else {    // otherwise, order of hits doesn't matter
       for (i=0; i<hit_count; i++) set_array_item(i, (ATYPE)(hits[i]), hits_array); 
     }
     myfree(hits_lo);

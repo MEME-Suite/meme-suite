@@ -1,5 +1,5 @@
 
-      var alphabet = new Alphabet("ACGT");
+      var alphabet = DNA_ALPHABET; //TODO FIXME alphabet should be included in supplied data so we can support custom alphabets
       var motif_lookup = [];
       var graph_lookup = [];
       var group_lookup = [];

@@ -25,6 +25,7 @@
 
   <!-- contains constant site_url -->
   <xsl:include href="constants.xsl"/>
+  <xsl:include href="icons.xsl"/>
   <!-- css includes -->
   <xsl:include href="meme.css.xsl"/>
   <xsl:include href="dreme-to-html.css.xsl"/>
@@ -586,7 +587,7 @@
     <a name="top"/>
     <div class="pad1">
       <div class="prog_logo big">
-        <img src="{$site_url}/doc/images/dreme_icon.png" alt="DREME Logo"/>
+        <img src="{$dreme_icon.png}" alt="DREME Logo"/>
         <h1>DREME</h1>
         <h2>Discriminative Regular Expression Motif Elicitation</h2>
       </div>

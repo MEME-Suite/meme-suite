@@ -11,7 +11,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
-use MotifUtils qw(seq_to_intern intern_to_meme read_background_file);
+use MotifUtils qw(seq_to_intern intern_to_meme load_alphabet read_background_file);
 
 use Fcntl qw(O_RDONLY);
 use File::Spec::Functions qw(catfile);
@@ -57,11 +57,10 @@ sites2meme [options] <directory>
 =cut
 
 # globals
-my ($is_dna, $bg, $pseudo_total, $url_pattern, $print_logodds, $count, $num_bad);
+my ($bg, $pseudo_total, $url_pattern, $print_logodds, $count, $num_bad);
 
 sub main {
   # set global defaults
-  $is_dna = 1; # TRUE
   $bg = undef; # loaded below
   $pseudo_total = 0;
   $url_pattern = "";
@@ -73,6 +72,8 @@ sub main {
   my $sites_ext = ".txt";
   my $map_file = undef;
   my $bg_file = undef;
+  my $is_dna = 1; # TRUE
+  my $alph_file = undef;
 
   # process the arguments list
   GetOptions(
@@ -82,13 +83,14 @@ sub main {
     "pseudo=f" => \$pseudo_total,
     "url=s" => \$url_pattern,
     "logodds" => \$print_logodds,
+    "alph=s" => \$alph_file,
     "protein" => sub {$is_dna = 0;}
   ) or pod2usage(2);
   pod2usage("A directory containing site motifs must be specified for the conversion.") unless @ARGV;
   my ($motif_dir) = @ARGV;
 
   # read the background file
-  my %bg_val = &read_background_file($is_dna, $bg_file);
+  my %bg_val = &read_background_file(&load_alphabet($is_dna, $alph_file), $bg_file);
   $bg = \%bg_val;
 
   # read the identifier mappings

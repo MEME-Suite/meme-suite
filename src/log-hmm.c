@@ -14,7 +14,7 @@
 #include "array.h"
 #include "matrix.h"
 #include "write-mhmm.h"
-#include "subst-matrix.h"	/* substitution matrix routines */
+#include "subst-matrix.h"       /* substitution matrix routines */
 #include "alphabet.h"
 
 #ifndef LOG_DEBUG
@@ -25,12 +25,12 @@
  * See .h file for description.
  **************************************************************************/
 static void convert_to_from_log_state(
-  ALPH_T alph,
+  ALPH_T* alph,
   BOOLEAN_T to_log, 
   BOOLEAN_T zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
   ARRAY_T*  background,          // Background emission distribution.
   MATRIX_T* target_freq,         // Target frequency matrix.
-  double beta,	                 // Weight on pseudocounts.
+  double beta,                   // Weight on pseudocounts.
   MHMM_STATE_T* source_state,    // The state to be converted.
   MHMM_STATE_T* target_state     // The converted form of the given state.
 ) {
@@ -51,7 +51,7 @@ static void convert_to_from_log_state(
 
     ARRAY_T *g = NULL;      // Pseudocount frequencies.
 
-    for (i_emit = 0; i_emit < alph_size(alph, ALPH_SIZE); i_emit++) {
+    for (i_emit = 0; i_emit < alph_size_core(alph); i_emit++) {
 
       // Start and end states have unity odds; spacers, too, if requested.
       if ((source_state->type == START_STATE) ||
@@ -77,8 +77,8 @@ static void convert_to_from_log_state(
 
   // Allocate dynamic space in the new state.
   if (to_log) {
-    target_state->emit = allocate_array(alph_size(alph, ALL_SIZE));
-    target_state->emit_odds = allocate_array(alph_size(alph, ALL_SIZE));
+    target_state->emit = allocate_array(alph_size_full(alph));
+    target_state->emit_odds = allocate_array(alph_size_full(alph));
     target_state->itrans_out = 
       (int *)mm_malloc(sizeof(int) * source_state->ntrans_out);
     target_state->trans_out = allocate_array(source_state->ntrans_out);
@@ -141,7 +141,7 @@ static void convert_to_from_log_state(
   target_state->id_char = source_state->id_char;
 
   if (LOG_DEBUG) {
-    for (i_emit = 0; i_emit < alph_size(alph, ALL_SIZE); i_emit++) {
+    for (i_emit = 0; i_emit < alph_size_full(alph); i_emit++) {
       printf("%5.3f ", get_array_item(i_emit, target_state->emit_odds));
     }
     printf("\n");
@@ -150,13 +150,13 @@ static void convert_to_from_log_state(
 
 /**************************************************************************
 
-	Set the gap opening and extension costs in the adjacency
-	lists and transition matrix.
+        Set the gap opening and extension costs in the adjacency
+        lists and transition matrix.
 
               extend
               --->
       open/2 |   |  open/2 
-	----->spacer----->
+        ----->spacer----->
 
 **************************************************************************/
 static void set_gap_costs(
@@ -173,32 +173,32 @@ static void set_gap_costs(
     // Set spacer incoming transitions to -gap_open/2 if it is >= 0
     // and -gap_extend if it is a self-loop.
     for (i=0; i<state->ntrans_in && (gap_open >= 0 || gap_extend >= 0); i++) {
-      int j_state = state->itrans_in[i];			// from state
-      if (i_state != j_state && gap_open < 0) continue;		// only do self-loop?
-      if (state->type == SPACER_STATE) {			// to state is spacer
-        cost = (i_state==j_state) ? -gap_extend : -gap_open/2;	// self-loop?
-      } else if (hmm->states[j_state].type == SPACER_STATE) {	// from state is spacer
+      int j_state = state->itrans_in[i];                        // from state
+      if (i_state != j_state && gap_open < 0) continue;         // only do self-loop?
+      if (state->type == SPACER_STATE) {                        // to state is spacer
+        cost = (i_state==j_state) ? -gap_extend : -gap_open/2;  // self-loop?
+      } else if (hmm->states[j_state].type == SPACER_STATE) {   // from state is spacer
         cost = -gap_open/2;
-      } else {							// neither is spacer
+      } else {                                                  // neither is spacer
         continue;
       }
-      set_array_item(i, cost, state->trans_in);			// set adj list
-      set_matrix_cell(j_state, i_state, cost, hmm->trans);	// set xition matrix
+      set_array_item(i, cost, state->trans_in);                 // set adj list
+      set_matrix_cell(j_state, i_state, cost, hmm->trans);      // set xition matrix
     } // incoming state
 
     // Set self-loop transitions to -gap_extend if gap_extend >= 0
     // and set rest of outgoing spacer transitions to -gap_open/2.
     for (i=0; i<state->ntrans_out && (gap_open >= 0 || gap_extend >= 0); i++) {
-      int j_state = state->itrans_out[i];			// to state
-      if (state->type == SPACER_STATE) {			// from state is spacer
-        cost = (i_state==j_state) ? -gap_extend : -gap_open/2;	// self-loop?
-      } else if (hmm->states[j_state].type == SPACER_STATE) {	// to state is spacer
-        cost = -gap_open/2;					// rest of open cost
-      } else {							// neither is spacer
+      int j_state = state->itrans_out[i];                       // to state
+      if (state->type == SPACER_STATE) {                        // from state is spacer
+        cost = (i_state==j_state) ? -gap_extend : -gap_open/2;  // self-loop?
+      } else if (hmm->states[j_state].type == SPACER_STATE) {   // to state is spacer
+        cost = -gap_open/2;                                     // rest of open cost
+      } else {                                                  // neither is spacer
         continue;
       }
-      set_array_item(i, cost, state->trans_out);		// set adj list
-      set_matrix_cell(i_state, j_state, cost, hmm->trans);	// set xition matrix
+      set_array_item(i, cost, state->trans_out);                // set adj list
+      set_matrix_cell(i_state, j_state, cost, hmm->trans);      // set xition matrix
     } // incoming state
 
   } // i_state
@@ -222,32 +222,25 @@ void convert_to_from_log_hmm (
  ) {
   int i_state; /* Index of the current state. */
   MATRIX_T *target_freq = NULL; /* The target frequency matrix */
-  ALPH_T alph = source_hmm->alph;
+  ALPH_T* alph = source_hmm->alph;
 
   assert(source_hmm != NULL);
   assert(target_hmm != NULL);
 
   // Copy the header information.
+  if (target_hmm->alph != NULL) alph_release(target_hmm->alph);
+  target_hmm->alph = alph_hold(source_hmm->alph);
   target_hmm->type = source_hmm->type;
   target_hmm->log_odds = to_log;
   target_hmm->num_motifs = source_hmm->num_motifs;
   target_hmm->num_states = source_hmm->num_states;
   target_hmm->num_spacers = source_hmm->num_spacers;
   target_hmm->spacer_states = source_hmm->spacer_states;
-  target_hmm->alph_size = source_hmm->alph_size;
-  target_hmm->ambigs = source_hmm->ambigs;
-  myfree(target_hmm->alphabet);
-  target_hmm->alphabet = strdup(source_hmm->alphabet);
 
   // Create the substitution target frequency matrix if background given.
   if (background != NULL) {
-    int asize = source_hmm->alph_size;
-    char *alphabet = source_hmm->alphabet;
-    char save_char = alphabet[asize];
-    alphabet[asize] = '\0';			// remove ambigs 
     target_freq = get_subst_target_matrix(sc_filename, alph, pam_dist, 
         background);
-    alphabet[asize] = save_char;		// replace ambigs
   } // target frequency matrix 
 
 
@@ -258,33 +251,33 @@ void convert_to_from_log_hmm (
       printf(
         "i_motif: %d i_position: %d\n", 
         (source_hmm)->states[i_state].i_motif,
-	      (source_hmm)->states[i_state].i_position
+              (source_hmm)->states[i_state].i_position
       );
     }
     convert_to_from_log_state(
       alph, 
       to_log, 
       zero_spacer_emit_lo,
-		  background, 
+      background, 
       target_freq, 
       beta,
-		  &(source_hmm->states[i_state]),
-		  &(target_hmm)->states[i_state]
+      &(source_hmm->states[i_state]),
+      &(target_hmm)->states[i_state]
     );
   }
 
   // Copy the background distribution, and convert to logs.
   convert_to_from_log_array(
     to_log,
-		source_hmm->background,
-		target_hmm->background
+    source_hmm->background,
+    target_hmm->background
   );
 
   // Copy the transition matrix, converting to logs along the way.
   convert_to_from_log_matrix(
     to_log,
-		source_hmm->trans,
-		target_hmm->trans
+    source_hmm->trans,
+    target_hmm->trans
   );
 
   // Set the transition costs to -gap_open and -gap_extend if

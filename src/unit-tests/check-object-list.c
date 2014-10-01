@@ -89,7 +89,7 @@ static void teardown (void) {
 }
 
 Suite *make_object_list_suite (void) {
-  Suite *s = suite_create("\nUnit tests for object-list\n");
+  Suite *s = suite_create("object-list");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_object_list);

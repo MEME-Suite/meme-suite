@@ -13,9 +13,6 @@
  *
  ********************************************************************/
 
-// we need this plus hash_alph.h to get globals allocated memory when building a backgroun
-#define DEFINE_GLOBALS
-
 #include <assert.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -27,31 +24,25 @@
 #include <time.h>
 #include <sys/stat.h>
 #include <libgen.h>
-#include "matrix.h"
 #include "alphabet.h"
-#include "cisml.h"
-#include "fasta-io.h"
-#include "io.h"
-#include "motif-in.h"
-#include "string-list.h"
-#include "simple-getopt.h"
-#include "ranksum_test.h"
-#include "motif.h"
-#include "array.h"
-#include "macros.h"
-#include "hash_alph.h"
-#include "background.h"
-#include "motif_regexp.h"
-#include "regress.h"
-#include "spearman-rank-correlation.h"
-#include "projrel.h"
-#include "pssm.h"
-#include "html-monolith.h"
 #include "ame.h"
-#include "ramen_scan.h"
-
+#include "array.h"
+#include "cisml.h"
+#include "config.h"
+#include "fasta-io.h"
 #include "fisher_exact.h"
-
+#include "io.h"
+#include "macros.h"
+#include "matrix.h"
+#include "motif-in.h"
+#include "motif_regexp.h"
+#include "projrel.h"
+#include "ramen_scan.h"
+#include "ranksum_test.h"
+#include "regress.h"
+#include "simple-getopt.h"
+#include "spearman-rank-correlation.h"
+#include "string-list.h"
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -135,7 +126,7 @@ void rsc_set_defaults() {
   default_args.log_pwmscores = FALSE;
   default_args.log_fscores = FALSE;
   default_args.linreg_normalise = FALSE;
-  default_args.linreg_dump_dir = 0;
+  default_args.linreg_dump_dir = NULL;
   default_args.linreg_switchxy = TRUE;
   default_args.clobber = TRUE;
   default_args.silent = FALSE;
@@ -225,7 +216,7 @@ static void record_result(rsc_result_t* result, double corrected_pvalue) {
   jsonwr_dbl_prop(args.json_output, "motif_nsites", get_motif_nsites(result->motif));
   if (has_motif_url(result->motif)) 
     jsonwr_str_prop(args.json_output, "url", get_motif_url(result->motif));
-  alen = alph_size(get_motif_alph(result->motif), ALPH_SIZE);
+  alen = alph_size_core(get_motif_alph(result->motif));
   len = get_motif_length(result->motif);
   freqs = get_motif_freqs(result->motif);
   jsonwr_property(args.json_output, "pwm");
@@ -641,7 +632,7 @@ void rsc_load_motifs() {
   int i, j, before_count, db_size;
   int *db_sizes;
   char *bg_src;
-  ALPH_T alph;
+  ALPH_T *alph;
 
   db_sizes = malloc(sizeof(int) * args.number_motif_files);
   before_count = 0;
@@ -692,7 +683,7 @@ void rsc_load_motifs() {
   // write background to json data
   alph = (arraylst_size(read_motifs) > 0 ? 
       get_motif_alph((MOTIF_T*)arraylst_get(0, read_motifs)) : 
-      INVALID_ALPH);
+      NULL);
   jsonwr_property(args.json_output, "background");
   jsonwr_start_object_value(args.json_output);
   jsonwr_str_prop(args.json_output, "alphabet", alph_name(alph));
@@ -701,7 +692,7 @@ void rsc_load_motifs() {
     jsonwr_str_prop(args.json_output, "file", args.bg_filename);
   jsonwr_property(args.json_output, "frequencies");
   jsonwr_start_array_value(args.json_output);
-  for (i = 0; i < alph_size(alph, ALPH_SIZE); i++) {
+  for (i = 0; i < alph_size_core(alph); i++) {
     jsonwr_dbl_value(args.json_output, get_array_item(i, motifs.bg_freqs));
   }
   jsonwr_end_array_value(args.json_output);
@@ -784,14 +775,14 @@ void rsc_scan_sequences() {
   char keydata[16];
   double scaled_pvalue_threshold = args.pvalue_threshold;
   double avg_seq_length = 0;
-  ALPH_T alph;
+  ALPH_T *alph;
 
   // get the alphabet from the global motifs
-  alph = INVALID_ALPH;
+  alph = NULL;
   if (motifs.num > 0) {
     alph = get_motif_alph(motif_at(motifs.motifs, 0));
   }
-  assert(alph != INVALID_ALPH);
+  assert(alph != NULL);
 
   //Open the (primary) sequence file.
   if (open_file(args.sequence_filename, "r", FALSE, "FASTA", "sequences", &seq_file) == 0) {
@@ -842,8 +833,8 @@ void rsc_scan_sequences() {
   seq_ids = new_string_list();
   seq_fscores = allocate_array(num_seqs);
 
-//FIXME: This is extremely memory inefficient--saving the score of every
-// sequence using every motif in one big array.
+  //FIXME: This is extremely memory inefficient--saving the score of every
+  // sequence using every motif in one big array.
   // Score all the sequences using all the arrays and store in Global results[motif][seq].
 
   //Allocate the required space for results
@@ -892,22 +883,19 @@ void rsc_scan_sequences() {
             0, motifs.bg_freqs);
 
         if (TRUE == args.linreg_normalise) {
-          int k, len, A, C, G, T;
+          int k, sym, len;
           double maxscore;
           MATRIX_T *odds;
 
-          A = alph_index(alph, 'A');
-          C = alph_index(alph, 'C');
-          G = alph_index(alph, 'G');
-          T = alph_index(alph, 'T');
           odds = motifs.odds[motifi];
           len = get_num_rows(odds);
           for (k = 0, maxscore = 1; k < len; k++) {
             double maxp = 0;
-            if (maxp < get_matrix_cell(k, A, odds)) maxp = get_matrix_cell(k, A, odds);
-            if (maxp < get_matrix_cell(k, C, odds)) maxp = get_matrix_cell(k, C, odds);
-            if (maxp < get_matrix_cell(k, G, odds)) maxp = get_matrix_cell(k, G, odds);
-            if (maxp < get_matrix_cell(k, T, odds)) maxp = get_matrix_cell(k, T, odds);
+            for (sym = 0; sym < alph_size_core(alph); sym++) {
+              if (maxp < get_matrix_cell(k, sym, odds)) {
+                maxp = get_matrix_cell(k, sym, odds);
+              }
+            }
             maxscore *= maxp;
           }
           results[i][j] /= maxscore;
@@ -1213,7 +1201,7 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
   }
 
   // TODO: Remove this for production
-  if(args.linreg_dump_dir > 0) {
+  if(args.linreg_dump_dir != NULL) {
     FILE *fh;
     char* filename;
     filename = malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
@@ -1785,44 +1773,6 @@ void rsc_terminate(int status) {
 }
 
 /*
- *
- * This method does NOT contrain A=T and G=C.
- *
- */
-ARRAY_T* rsc_get_bg_freqs(SEQ_T* seq) {
-  double a_freq=0.0;
-  double c_freq=0.0;
-  double g_freq=0.0;
-  double t_freq=0.0;
-  int c = 0;
-  int index,j = 0;
-  int seq_len = get_seq_length(seq);
-  ARRAY_T* bg_freqs = allocate_array(alph_size(DNA_ALPH, ALL_SIZE));
-
-  for (j=0;j<seq_len;j++) {
-    if (toupper(get_seq_char(j,seq))=='A')
-      ++a_freq;
-    else if (toupper(get_seq_char(j,seq))=='C')
-      ++c_freq;
-    else if (toupper(get_seq_char(j,seq))=='G')
-      ++g_freq;
-    else if (toupper(get_seq_char(j,seq))=='T')
-      ++t_freq;
-    ++c;
-  }
-
-  set_array_item(alph_index(DNA_ALPH, 'A'), a_freq/c, bg_freqs);
-  set_array_item(alph_index(DNA_ALPH, 'C'), c_freq/c, bg_freqs);
-  set_array_item(alph_index(DNA_ALPH, 'G'), g_freq/c, bg_freqs);
-  set_array_item(alph_index(DNA_ALPH, 'T'), t_freq/c, bg_freqs);
-  /* Compute values for ambiguous characters. */
-  calc_ambigs(DNA_ALPH, FALSE, bg_freqs);
-  return bg_freqs;
-}
-
-
-
-/*
  * COMPARISON METHODS FOLLOW
  */
 
@@ -1900,18 +1850,24 @@ int rsc_compare_ranks_pwm_score (const void *a, const void *b) {
  */
 
 void rsc_dump_motif_freqs(MOTIF_T* m, MATRIX_T* freqs) {
-  int i;
+  int i, j;
+  ALPH_T *alph;
 
-  assert(get_motif_alph(m) == DNA_ALPH);
-  //Let's do some debugging output
-  //MATRIX_T* freqs =  get_motif_freqs(m);
-  rsc_print_results("%s\tA\tC\tG\tT\n",get_motif_st_id(m));
+  alph = get_motif_alph(m);
+  if (freqs == NULL) freqs = get_motif_freqs(m);
+  // print alphabet headers
+  rsc_print_results("%s", get_motif_st_id(m));
+  for (j = 0; j < alph_size_core(alph); j++) {
+    rsc_print_results("\t%c", alph_char(alph, j));
+  }
+  rsc_print_results("\n");
+  // print matrix freqs
   for (i = 0; i < get_num_rows(freqs); i++) {
-    rsc_print_results("%s\t%.4f\t%.4f\t%.4f\t%.4f\n", get_motif_st_id(m),
-        get_matrix_cell(i, alph_index(DNA_ALPH, 'A'),freqs),
-        get_matrix_cell(i, alph_index(DNA_ALPH, 'C'),freqs),
-        get_matrix_cell(i, alph_index(DNA_ALPH, 'G'),freqs),
-        get_matrix_cell(i, alph_index(DNA_ALPH, 'T'),freqs));
+    rsc_print_results("%s", get_motif_st_id(m));
+    for (j = 0; j < alph_size_core(alph); j++) {
+      rsc_print_results("\t%.4f", get_matrix_cell(i, j,freqs));
+    }
+    rsc_print_results("\n");
   }
 }
 
@@ -1987,7 +1943,7 @@ double rsc_bonferroni_correction(double p, double numtests) {
 double rsc_get_motif_evalue(MOTIF_T* m, ARRAY_T* bg_freqs) {
   int i;
   double eval = 1;
-  ALPH_T alph;
+  ALPH_T *alph;
 
   alph = get_motif_alph(m);
 

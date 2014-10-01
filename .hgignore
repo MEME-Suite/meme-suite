@@ -60,6 +60,7 @@ syntax: regexp
 ^etc/constants\.js$
 # generated XSL files
 ^etc/constants\.xsl$
+^etc/icons\.xsl$
 # wrapped XSL files
 ^etc/.*\.(js|css)\.xsl$
 # generated webservice configs
@@ -106,6 +107,7 @@ logging.conf
 ^scripts/mhmm2html$
 ^scripts/psp-gen$
 ^scripts/texit$
+^scripts/tomtom_xml_to_html$
 ^scripts/update-plot-usage$
 ^scripts/update-sequence-db$
 
@@ -121,7 +123,13 @@ logging.conf
 ^src/.*\.o$
 ^src/.*\.Po$
 ^src/.*\.Plo$
+# tests
+^src/unit-tests/check-hmm-convert\.txt$
+^src/unit-tests/check-hmm\.txt$
+^src/unit-tests/check-hmm\.xml$
+^src/unit-tests/unittests
 # programs
+^src/alph-in$
 ^src/alphtype$
 ^src/ama$
 ^src/ame$
@@ -162,6 +170,7 @@ logging.conf
 ^src/mhmme$
 ^src/mhmms$
 ^src/mhmmscan$
+^src/motif-shuffle-columns$
 ^src/motiph$
 ^src/parallel/meme$
 ^src/pmp_bf$
@@ -176,6 +185,7 @@ logging.conf
 ^src/spamo$
 ^src/tomtom$
 ^src/tree$
+^src/xlate-in$
 ^src/xsltproc_lite$
 
 # dir: tests

@@ -56,6 +56,22 @@ int ld_char(char *value, void *data) {
 }
 
 /*****************************************************************************
+ * Use with parse attributes to load a hexadecimal integer attribute.
+ * Expects that the data attribute should be a pointer to an integer.
+ ****************************************************************************/
+int ld_hex(char *value, void *data) {
+  long parsed_value;
+  char *end_ptr;
+  errno = 0;
+  parsed_value = strtol(value, &end_ptr, 16);
+  if (end_ptr == value) return -1;
+  if (errno) return errno;
+  if (parsed_value > INT_MAX || parsed_value < INT_MIN) return ERANGE;
+  *((int*)data) = (int)parsed_value;
+  return 0;
+}
+
+/*****************************************************************************
  * Use with parse attributes to load a integer attribute.
  * Expects that the data attribute should be a pointer to an integer.
  ****************************************************************************/

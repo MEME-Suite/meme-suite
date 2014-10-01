@@ -12,6 +12,8 @@
 #include "../fasta-io.h"
 #include "../seq.h"
 
+static ALPH_T* DNA_ALPH = NULL;
+
 /*******************************************************************
  * This function tests reading of a MEME file using protein alphabet
  * in HTML format.
@@ -23,12 +25,11 @@ START_TEST(test_read_one_fasta) {
   FILE *fasta_file = NULL;
   SEQ_T *seq = NULL;
   int max_seq = 2000;
-  ALPH_T alph = DNA_ALPH;
 
   fasta_file = fopen(fasta_filename, "r");
   fail_if(fasta_file == NULL);
   // Read first sequence, valid name and description
-  result = read_one_fasta(alph, fasta_file, max_seq, &seq);
+  result = read_one_fasta(DNA_ALPH, fasta_file, max_seq, &seq);
   fail_if(result != TRUE);
   char *name = get_seq_name(seq);
   char *description = get_seq_description(seq);
@@ -37,7 +38,7 @@ START_TEST(test_read_one_fasta) {
   free_seq(seq);
   seq = NULL;
   // Read second sequence - valid name and description, long description
-  result = read_one_fasta(alph, fasta_file, max_seq, &seq);
+  result = read_one_fasta(DNA_ALPH, fasta_file, max_seq, &seq);
   fail_if(result != TRUE);
   name = get_seq_name(seq);
   description = get_seq_description(seq);
@@ -46,7 +47,7 @@ START_TEST(test_read_one_fasta) {
   free_seq(seq);
   seq = NULL;
   // Read third sequence - no description
-  result = read_one_fasta(alph, fasta_file, max_seq, &seq);
+  result = read_one_fasta(DNA_ALPH, fasta_file, max_seq, &seq);
   fail_if(result != TRUE);
   name = get_seq_name(seq);
   description = get_seq_description(seq);
@@ -61,13 +62,16 @@ START_TEST(test_read_one_fasta) {
 END_TEST
 
 static void setup (void) {
+  DNA_ALPH = alph_dna();
 }
 
 static void teardown (void) {
+  alph_release(DNA_ALPH);
+  DNA_ALPH = NULL;
 }
 
 Suite *make_fasta_io_suite (void) {
-  Suite *s = suite_create("\nUnit tests for fasta-io\n");
+  Suite *s = suite_create("fasta-io");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_read_one_fasta);

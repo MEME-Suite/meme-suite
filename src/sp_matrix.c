@@ -294,8 +294,8 @@ void copy_s_point (
   sp_copy->wgt_nsites = s_point->wgt_nsites;
   sp_copy->evaluate = s_point->evaluate;
   sp_copy->sig = s_point->sig;
-  char *e_cons_copy = NULL;
-  Resize(e_cons_copy, s_point->w0, char);
+  uint8_t *e_cons_copy = NULL;
+  Resize(e_cons_copy, s_point->w0, uint8_t);
   int char_idx;
   for(char_idx = 0; char_idx < s_point->w0; char_idx++) {
     e_cons_copy[char_idx] = (s_point->e_cons0)[char_idx];
@@ -342,6 +342,7 @@ void print_s_point (
  * S_POINTs themselves.
  */
 void transfer_final_scores (
+  ALPH_T *alph,
   SP_MATRIX *sp_matrix ///< This object
 ) {
   // Proceed through the entire matrix, transfering the details for each
@@ -359,7 +360,7 @@ void transfer_final_scores (
         curr_sp->score = get_seed_score(best_seed);
         curr_sp->iseq = -1; // Seed does not correspond to a location in the dataset.
         curr_sp->ioff = -1; // Seed does not correspond to a location in the dataset.
-        curr_sp->e_cons0 = get_e_seed(best_seed);
+        curr_sp->e_cons0 = get_e_seed(alph, best_seed);
         free(curr_sp->cons0);
         curr_sp->cons0 = strdup(get_str_seed(best_seed));
       }
@@ -983,6 +984,7 @@ void reduce_across_heaps(
       // set the seed
       char *seed_str = get_str_seed(curr_seed);
       strcpy(packets[i_packet].seed, seed_str); 
+      free_seed(curr_seed);
     }
 
 /*
@@ -1151,6 +1153,7 @@ HEAP *create_heap_from_sp_matrix (
       for (i=1; i<= num_nodes; i++){
         root = pop_heap_root(seed_heap);
         temp = mega_heap->copy(root);
+        free_seed(root);
         temp = add_node_heap(mega_heap, temp);
       }
     }

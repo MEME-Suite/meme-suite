@@ -87,9 +87,9 @@ void mread_set_file(MREAD_T *mread, FILE *file);
 
 /*
  * Get the alphabet. If the alphabet is unknown then returns
- * INVALID_ALPH.
+ * NULL.
  */
-ALPH_T mread_get_alphabet(MREAD_T *mread);
+ALPH_T* mread_get_alphabet(MREAD_T *mread);
 
 /*
  * Get the strands. 

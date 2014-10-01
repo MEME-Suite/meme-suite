@@ -1,76 +1,55 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.2.4.1  2006/01/24 20:44:08  nadya
- * update copyright
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 17:26:42  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
-/*#define DEBUG*/
 /***********************************************************************
-*                                                                      *
-*       MEME++                                                         *
-*       Copyright 1994-2006, The Regents of the University of California *
-*       Author: Timothy L. Bailey                                      *
-*                                                                      *
-***********************************************************************/
+ *                                                                      *
+ *       MEME++                                                         *
+ *       Copyright 1994-2006, The Regents of the University of California *
+ *       Author: Timothy L. Bailey                                      *
+ *                                                                      *
+ ***********************************************************************/
 
 /*
-	Routines to map a sequence to a theta matrix.
+   Routines to map a sequence to a theta matrix.
 */
 
 #include "meme.h"
 
 /**********************************************************************/
 /*
-       	init_map
+   init_map
 
-	Set up an |A| x |A| sequence_letter_to_frequency_vector
-        or sequence_letter_to_logodds_vector
-	matrix where each column is the 
-	mapping from a given letter to a frequency/logodds vector.
-	An extra row and column is added for the wildcard character 'X', and
-	set to the background frequencies (or 0 if, logodds).
+   Set up an |A| x |A| sequence_letter_to_frequency_vector
+   or sequence_letter_to_logodds_vector
+   matrix where each column is the 
+   mapping from a given letter to a frequency/logodds vector.
+   An extra row and column is added for the wildcard character 'X', and
+   set to the background frequencies (or 0 if, logodds).
 
-	Two types of mapping are possible:
-		Uni -	add n prior
-		Pam -	Dayhoff PAM for proteins, transversion/transition
-			PAM for DNA
+   Two types of mapping are possible:
+   Uni -   add n prior
+   Pam -   Dayhoff PAM for proteins, transversion/transition
+   PAM for DNA
 
-	Returns the map.
+   Returns the map.
 
 */
 /**********************************************************************/
-
 THETA init_map(
-  MAP_TYPE type,		/* type of mapping:
-					Uni	- add n prior
-					Pam	- pam matrix
-				*/
-  double scale,			/* degree of crispness, depends on type,
-					Uni	- pseudo count n to add
-					Pam	- pam distance
-				*/
-  int alength,			/* length of alphabet */
-  double *back,			/* background frequencies for 'X' */
-  BOOLEAN lo			/* setup a logodds mapping if true */
-)
-{
-  int i, j, p;
-  THETA map;			/* the map */
+    // type of mapping:
+    //  Uni - add n prior
+    //  Pam - pam matrix
+    MAP_TYPE type,                
+    // degree of crispness, depends on type,
+    //  Uni - pseudo count n to add
+    //  Pam - pam distance
+    double scale,                 
+    ALPH_T *alph, // alphabet
+    ARRAY_T *back, // background frequencies for wildcard
+    bool lo // setup a logodds mapping if true 
+    ) {
+  int i, j, p, alen_core;
+  THETA map; // the map 
 
-  /* dayhoff PAM 1 matrix; order of alphabet: ACDEFGHIKLMNPQRSTVWY */
-  /* dayhoff_ij = Pr(amino acid j --> amino acid i | time=1) */
+  // dayhoff PAM 1 matrix; order of alphabet: ACDEFGHIKLMNPQRSTVWY 
+  // dayhoff_ij = Pr(amino acid j --> amino acid i | time=1) 
   double dayhoff[20][20] = {
     { 9867, 3, 10, 17, 2, 21, 2, 6, 2, 4, 6, 9, 22, 8, 2, 35, 32, 18, 0, 2},
     { 1, 9973, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 5, 1, 2, 0, 3},
@@ -94,7 +73,7 @@ THETA init_map(
     { 1, 3, 0, 1, 21, 0, 4, 1, 0, 1, 0, 3, 0, 0, 0, 1, 1, 1, 2, 9945}
   };
 
-  /* transition/transversion PAM 1 matrix; alphabet order "ACGT" */
+  // transition/transversion PAM 1 matrix; alphabet order "ACGT" 
   double trans[4][4] = {
     { 9900, 20, 60, 20}, 
     { 20, 9900, 20, 60},
@@ -102,85 +81,85 @@ THETA init_map(
     { 20, 60, 20, 9900}
   };
 
-  /* special PAM mutation frequencies for proteins */
+  // special PAM mutation frequencies for DNA
   double pam_dna_freq[] = { 
-      0.25 /* A */,
-      0.25 /* C */,
-      0.25 /* G */,
-      0.25 /* T */
+    0.25 /* A */,
+    0.25 /* C */,
+    0.25 /* G */,
+    0.25 // T 
   };
 
-  /* special PAM mutation frequencies for proteins */
+  // special PAM mutation frequencies for proteins 
   double pam_prot_freq[] = { 
-      0.096 /* A */,
-      0.025 /* C */,
-      0.053 /* D */,
-      0.053 /* E */,
-      0.045 /* F */,
-      0.090 /* G */,
-      0.034 /* H */,
-      0.035 /* I */,
-      0.085 /* K */,
-      0.085 /* L */,
-      0.012 /* M */,
-      0.042 /* N */,
-      0.041 /* P */,
-      0.032 /* Q */,
-      0.034 /* R */,
-      0.057 /* S */,
-      0.062 /* T */,
-      0.078 /* V */,
-      0.012 /* W */,
-      0.030 /* Y */,
-      0.0   /* X */
+    0.096 /* A */,
+    0.025 /* C */,
+    0.053 /* D */,
+    0.053 /* E */,
+    0.045 /* F */,
+    0.090 /* G */,
+    0.034 /* H */,
+    0.035 /* I */,
+    0.085 /* K */,
+    0.085 /* L */,
+    0.012 /* M */,
+    0.042 /* N */,
+    0.041 /* P */,
+    0.032 /* Q */,
+    0.034 /* R */,
+    0.057 /* S */,
+    0.062 /* T */,
+    0.078 /* V */,
+    0.012 /* W */,
+    0.030 /* Y */,
+    0.0 // X 
   };
 
-  /* create the array for the sequence to theta map */
-  create_2array(map, double, alength+1, alength+1);
+  alen_core = alph_size_core(alph);
+
+  // create the array for the sequence to theta map 
+  create_2array(map, double, alen_core+1, alen_core+1);
 
   switch (type) {
     case Uni: {
-      double main_letter;	/* probability of main letter */
-      double other;		/* probability of each other letter */
-
-      main_letter = (1.0 + scale)/(1.0 + alength * scale);
-      other = scale/(1.0 + alength * scale);
+      double main_letter; // probability of main letter 
+      double other; // probability of each other letter 
+      main_letter = (1.0 + scale)/(1.0 + alen_core * scale);
+      other = scale/(1.0 + alen_core * scale);
       if (VERBOSE) {printf("main= %g\n\n", main_letter);}
-      /* create a matrix of columns; each column gives mapping for a letter */
-      for (i=0; i<alength; i++) 
-	for (j=0; j<alength; j++)  
-	  map[i][j] = (i == j) ? main_letter : other;
+      // create a matrix of columns; each column gives mapping for a letter 
+      for (i = 0; i < alen_core; i++) 
+        for (j = 0; j < alen_core; j++)  
+          map[i][j] = (i == j) ? main_letter : other;
     } break;
     case Pam: {
       double mul[20][20]; 
-
-      /* convert initial matrix to probabilities */ 
-      for (i=0; i<alength; i++)
-	for (j=0; j<alength; j++)
-          map[i][j] = ((alength == 4) ? trans[i][j] : dayhoff[i][j]) / 10000;
-
-      /* take pam matrix to desired power */ 
-
-      /* copy: */
-      for (i = 0; i < alength; i++)
-	for (j = 0; j < alength; j++)
-	  mul[i][j] = map[i][j];
-
-      /* multiply: */
+      if (!alph_is_builtin_dna(alph) && !alph_is_builtin_protein(alph)) {
+        fprintf(stderr, "PAM mode only works with builtin alphabets.\n");
+        exit(1);
+      }
+      // convert initial matrix to probabilities 
+      for (i = 0; i < alen_core; i++)
+        for (j = 0; j < alen_core; j++)
+          map[i][j] = (alph_is_builtin_dna(alph) ? trans[i][j] : dayhoff[i][j]) / 10000;
+      // take pam matrix to desired power 
+      // copy: 
+      for (i = 0; i < alen_core; i++)
+        for (j = 0; j < alen_core; j++)
+          mul[i][j] = map[i][j];
+      // multiply: 
       while (--scale) {
         double result[20][20], sum;
-	for (i = 0; i < alength; i++) {
-	  for (j = 0; j < alength; j++) {
-            for (sum = p = 0; p < alength; p++) {
+        for (i = 0; i < alen_core; i++) {
+          for (j = 0; j < alen_core; j++) {
+            for (sum = p = 0; p < alen_core; p++) {
               sum += mul[i][p] * map[p][j];
             }
             result[i][j] = sum;
           }
         }
-
-        for (j = 0; j < alength; j++) {
-          for (i = 0; i < alength; i++) {
-            /*map[i][j] = result[i][j];*/
+        for (j = 0; j < alen_core; j++) {
+          for (i = 0; i < alen_core; i++) {
+            // map[i][j] = result[i][j];
             RND(result[i][j], 8, map[i][j]);
           }
         }
@@ -188,43 +167,54 @@ THETA init_map(
     }
   }
 
-  /* add last row and column for mapping from the wildcard 'X' */
-  for (i=0; i<alength; i++) map[alength][i] = map[i][alength] = back[i];
+  // add last row and column for mapping from the wildcard
+  for (i = 0; i < alen_core; i++) {
+    map[alen_core][i] = map[i][alen_core] = get_array_item(i, back);
+  }
 
-  /* convert to logodds matrix if requested */
+  // convert to logodds matrix if requested 
   if (lo) {
-    double *pfreq = alength==4 ? pam_dna_freq : pam_prot_freq;
-    double avg, x_avg;
-
-    for (i=0; i<alength; i++) {
-      for (j=0; j<=i; j++) {
-        map[i][j] = map[j][i] = NINT(2*LOG2(map[i][j]/pfreq[i]));
+    double *pfreq;
+    double ufreq = 0, avg, x_avg;
+    if (alph_is_builtin_dna(alph)) {
+      pfreq = pam_dna_freq;
+    } else if (alph_is_builtin_protein(alph)) {
+      pfreq = pam_prot_freq;
+    } else { 
+      // custom alphabets get uniform "special PAM mutation frequencies"
+      // since Tim couldn't remember how these fields were calculated
+      // and we don't know if this would be better than the dataset background
+      ufreq = 1.0 / alen_core;
+      pfreq = NULL;
+    }
+    for (i = 0; i < alen_core; i++) {
+      for (j = 0; j <= i; j++) {
+        map[i][j] = map[j][i] = NINT(2 * LOG2(map[i][j] / (pfreq ? pfreq[i] : ufreq)));
       }
     }
-
-    /* do the last row and column for "X" matches: average of match to all chars */
-    x_avg = 0;						/* average for X row */
-    for (i=0; i<alength; i++) {
-      avg = 0;						/* average for row */
-      for (j=0; j<alength; j++) {
+    // do the last row and column for "X" matches: average of match to all chars 
+    x_avg = 0; // average for X row 
+    for (i = 0; i < alen_core; i++) {
+      avg = 0; // average for row 
+      for (j = 0; j < alen_core; j++) {
         avg += map[i][j];
       }
-      x_avg += avg/alength;
-      map[i][alength] = map[alength][i] = NINT(avg/alength);
+      x_avg += avg / alen_core;
+      map[i][alen_core] = map[alen_core][i] = NINT(avg / alen_core);
     }
-    map[alength][alength] = NINT(x_avg/alength);
+    map[alen_core][alen_core] = NINT(x_avg/alen_core);
 #ifdef DEBUG
-    for (i=0; i<=alength; i++) {
-      for (j=0; j<=alength; j++) {
+    for (i=0; i<=alen_core; i++) {
+      for (j=0; j<=alen_core; j++) {
         printf("%3g ", map[i][j]);
       }
       printf("\n");
     }
 #endif
-  } /* lo */
+  } // lo 
 
   return map;
-} /* init_map */
+} // init_map 
 
 
 /**
@@ -236,58 +226,58 @@ THETA init_map(
  * Those probabilities are uniform across all letters.
  */
 void convert_to_lmap (
-  THETA map,
-  int lmap[MAXALPH][MAXALPH],
-  int alength
-)
+    THETA map,
+    int lmap[MAXALPH][MAXALPH],
+    ALPH_T *alph
+    )
 {  
   /* 
-    Set up the matrix of frequency vectors for each letter in the alphabet.
-    Column and row for the "match-anything" character X are set to 1.0/alength 
-    so that such matches are neither favored nor disfavored, and where 
-    they match is irrelevant:
-  */
+     Set up the matrix of frequency vectors for each letter in the alphabet.
+     Column and row for the "match-anything" character X are set to 1.0/alength 
+     so that such matches are neither favored nor disfavored, and where 
+     they match is irrelevant:
+     */
   int i,j;
-  for (i=0; i<alength+1; i++) {
-    for (j=0; j<alength; j++) {
-      lmap[i][j] = (i<alength) ? INT_LOG(map[j][i]) : INT_LOG(1.0/alength);
+  for (i = 0; i < alph_size_wild(alph); i++) {
+    for (j = 0; j < alph_size_core(alph); j++) {
+      lmap[i][j] = (i < alph_size_core(alph)) ? INT_LOG(map[j][i]) : INT_LOG(1.0 / alph_size_core(alph));
     }
-    lmap[i][j] = INT_LOG(1.0/alength);			/* X */
+    lmap[i][j] = INT_LOG(1.0 / alph_size_core(alph)); // X 
   }
 }
 
 
 /**********************************************************************/
 /*
-	  init_theta
+   init_theta
 
-	  Set theta to represent a consensus sequence by copying
-	  columns of the letter_to_theta_column_array map to theta.
+   Set theta to represent a consensus sequence by copying
+   columns of the letter_to_theta_column_array map to theta.
 
-	  For columns in sequence containing 'X' or if the sequence
-	  is null, theta is set to the values in the extra (alength)
-	  column in the map.  Each column is length alength+1, because
-	  there is a row for 'X'.
-*/
+   For columns in sequence containing 'X' or if the sequence
+   is null, theta is set to the values in the extra (alength)
+   column in the map.  Each column is length alength+1, because
+   there is a row for 'X'.
+   */
 /**********************************************************************/
 void init_theta(
-  THETA theta,			/* theta */
-  char *start,			/* integer encoded starting sequence */
-  int w,			/* width of motif */
-  THETA map,			/* frequency vectors for each letter */ 
-  int alength			/* alphabet length */
-)
+    THETA theta, // theta 
+    uint8_t *start, // integer encoded starting sequence 
+    int w, // width of motif 
+    THETA map, // frequency vectors for each letter 
+    ALPH_T *alph
+    )
 {
   int i, j, c;
 
-  /* initialize the insite frequencies */
-  for (i=0; i < w; i++) {		/* column in theta */
-    for (j=0; j <= alength; j++) {	/* row in theta */
-      c = start ? start[i] : alength;	/* alength is index of 'X' */
+  // initialize the insite frequencies 
+  for (i=0; i < w; i++) { // column in theta 
+    c = (start != NULL ? start[i] : alph_wild(alph));
+    for (j = 0; j < alph_size_wild(alph); j++) { // row in theta 
       theta(i, j) = map[c][j];
     }
   }
-} /* init_theta */
+} // init_theta 
 
 
 /**
@@ -297,11 +287,11 @@ void init_theta(
  * LOG values.
  */
 void convert_to_ltheta (
-  double matrix_ds[MAXSITE][MAXALPH], ///< The input matrix of doubles
-  int matrix_il[MAXSITE][MAXALPH], ///< The output matrix of int logs
-  int nrows,
-  int ncols
-)
+    double matrix_ds[MAXSITE][MAXALPH], ///< The input matrix of doubles
+    int matrix_il[MAXSITE][MAXALPH], ///< The output matrix of int logs
+    int nrows,
+    int ncols
+    )
 {
   int row_idx;
   for (row_idx = 0; row_idx < nrows; row_idx++) {

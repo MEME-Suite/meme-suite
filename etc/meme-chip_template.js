@@ -98,7 +98,6 @@ function make_description(container, description) {
 }
 
 function make_clustered_motifs(container) {
-  var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
   var groups = data['groups'];
   var motifs = data['motifs'];
   var seq_len = data["sequence_db"]["centrimo_seqlen"];
@@ -154,7 +153,8 @@ function make_clustered_motifs(container) {
     var tbody = document.createElement('tbody');
     tbl.appendChild(tbody);
     for (j = 0; j < alignment.length; j++) {
-      make_alignment_row(dna_alphabet, seq_len, motifs, tbody, align_len, alignment[j], j != 0);
+      // TODO FIXME alphabet should be stored in data
+      make_alignment_row(DNA_ALPHABET, seq_len, motifs, tbody, align_len, alignment[j], j != 0);
       var motif = motifs[alignment[j]["motif"]];
       if (motif["centrimo_sites"]) centrimo_list.push(motif);
     }

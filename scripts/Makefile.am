@@ -39,6 +39,7 @@ BUILT_PERL_MOD = \
   MemeWebUtils.pm
 
 NORMAL_PERL_MOD = \
+  Alphabet.pm \
   CatList.pm \
   DremeSAX.pm \
   ExecUtils.pm \
@@ -50,7 +51,8 @@ NORMAL_PERL_MOD = \
   MotifInMemeXML.pm \
   MotifUtils.pm \
   PriorUtils.pm \
-  ReadFastaFile.pm 
+  ReadFastaFile.pm \
+  TomtomSAX.pm
 
 OTHER_PERL_MOD = \
   CombDynProg.pm \
@@ -81,6 +83,7 @@ BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
   dreme \
+  elm2meme \
   fasta-center \
   fasta-dinucleotide-shuffle \
   fasta-fetch \
@@ -112,6 +115,7 @@ BUILT_UTILS = \
   sites2meme \
   taipale2meme \
   tamo2meme \
+  tomtom_xml_to_html \
   transfac2meme \
   uniprobe2meme
 

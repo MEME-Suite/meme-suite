@@ -49,6 +49,7 @@ USELESS_PROGS = \
   mhmm-io
 
 PROGS = \
+  alph-in \
   alphtype \
   ama \
   ame \
@@ -76,6 +77,7 @@ PROGS = \
   mast2txt \
   mcast \
   meme2images \
+  motif-shuffle-columns \
   motiph \
   pmp_bf \
   ramen \
@@ -87,6 +89,7 @@ PROGS = \
   reconcile-tree-alignment \
   reduce-alignment \
   remove-alignment-gaps \
+  xlate-in \
   xsltproc_lite
 
 bin_PROGRAMS = $(PROGS)
@@ -108,10 +111,10 @@ libcommon_la_LIBADD = \
 
 libcommon_la_SOURCES = \
   alignment.c \
+  alph-in.c \
   alphabet.c \
   array.c \
   array-list.c \
-  background.c \
   binary-search.c \
   binomial.c \
   build-hmm.c \
@@ -128,7 +131,6 @@ libcommon_la_SOURCES = \
   fasta-io.c \
   fitevd.c \
   gendb.c \
-  hash_alph.c \
   hash_table.c \
   heap.c \
   html-data.c \
@@ -160,11 +162,12 @@ libcommon_la_SOURCES = \
   motif_regexp.c \
   motifs.c \
   motiph-scoring.c \
-  mtwist.h \
+  mtwist.c \
   object-list.c \
   order.c \
   data-block.c \
   data-block-reader.c \
+  parser-message.c \
   prior-reader-from-psp.c \
   prior-reader-from-wig.c \
   prior-dist.c \
@@ -198,12 +201,17 @@ libcommon_la_SOURCES = \
   utils.c \
   wiggle-reader.c \
   write-mhmm.c \
+  xlate-in.c \
   xml-out.c \
   xml-util.c
 
 alphtype_CFLAGS = $(AM_CFLAGS)
 alphtype_LDADD = libcommon.la
 alphtype_SOURCES = alphtype.c
+
+alph_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+alph_in_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+alph_in_SOURCES = alph-in.c parser-message.c
 
 # Describe the source files and build options for each executable
 ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
@@ -258,7 +266,7 @@ draw_mhmm_SOURCES = \
   read-mhmm.c
 
 fasta_get_markov_CFLAGS = $(AM_CFLAGS)
-fasta_get_markov_LDADD = 
+fasta_get_markov_LDADD = libcommon.la
 fasta_get_markov_SOURCES = fasta-get-markov.c
 
 fasta_io_CFLAGS = -DMAIN $(AM_CFLAGS)
@@ -342,8 +350,7 @@ gomo_SOURCES = \
   gomo_highlight.c \
   merger.c \
   ranksum_test.c \
-  read_csv.c \
-  mtwist.c
+  read_csv.c
 
 gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
 gomo_highlight_LDADD = libcommon.la
@@ -387,6 +394,10 @@ mhmms_SOURCES = mhmms.c
 mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mhmmscan_LDADD = libcommon.la
 mhmmscan_SOURCES = mhmmscan.c
+
+motif_shuffle_columns_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+motif_shuffle_columns_LDADD = libcommon.la 
+motif_shuffle_columns_SOURCES = motif-shuffle-columns.c
 
 motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motiph_LDADD = libcommon.la 
@@ -451,6 +462,10 @@ remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
 remove_alignment_gaps_LDADD = libcommon.la -lm
 remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
 
+xlate_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+xlate_in_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+xlate_in_SOURCES = xlate-in.c parser-message.c
+
 xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXSLT_CFLAGS)
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
@@ -496,7 +511,6 @@ EXTRA_DIST = \
   evomodel.h \
   fasta-io.h \
   fisher_exact.h \
-  fcodon.h \
   fitevd.h \
   gendb.h \
   general.h \
@@ -590,7 +604,6 @@ EXTRA_DIST = \
   pssm-distr.h \
   pssm.h \
   qvalue.h \
-  ramen.h \
   ramen_scan.h \
   ranksum_test.h \
   reservoir.h \

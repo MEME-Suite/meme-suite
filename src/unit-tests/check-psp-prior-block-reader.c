@@ -51,7 +51,7 @@ static void teardown (void) {
 }
 
 Suite *make_data_block_reader_from_psp_suite (void) {
-  Suite *s = suite_create("\nUnit tests for prior-block-reader-from-psp\n");
+  Suite *s = suite_create("psp-prior-block-reader");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_psp_reader);

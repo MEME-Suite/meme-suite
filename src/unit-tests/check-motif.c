@@ -23,11 +23,13 @@
 #include "../motif.h"
 #include "../motif-spec.h"
 
+static ALPH_T* DNA_ALPH = NULL;
+
 /*****************************************************************************
  * Allocate a new motif with the given contents.
  *****************************************************************************/
 MOTIF_T* new_motif
-  (ALPH_T alph, MATRIX_T* frequencies)
+  (ALPH_T *alph, MATRIX_T* frequencies)
 {
   MOTIF_T* a_motif;
   a_motif = mymalloc(sizeof(MOTIF_T));
@@ -118,13 +120,16 @@ START_TEST(test_motif_functions) {
 END_TEST
 
 static void setup (void) {
+  DNA_ALPH = alph_dna();
 }
 
 static void teardown (void) {
+  alph_release(DNA_ALPH);
+  DNA_ALPH = NULL;
 }
 
 Suite *make_motif_suite (void) {
-  Suite *s = suite_create("\nUnit tests for motif\n");
+  Suite *s = suite_create("motif");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_motif_functions);

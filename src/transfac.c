@@ -15,6 +15,7 @@
  * Data structure describing a transfac motif
  ***********************************************************************/
 struct transfac_motif {
+  ALPH_T *alph;
   char *accession;
   char *id;
   char *name;
@@ -28,6 +29,7 @@ struct transfac_motif {
  * Allocate memory for a transfac motif
  ***********************************************************************/
 TRANSFAC_MOTIF_T *new_transfac_motif(
+  ALPH_T *alph,
   const char *accession,
   const char *id,
   const char *name,
@@ -38,6 +40,7 @@ TRANSFAC_MOTIF_T *new_transfac_motif(
 ) {
 
   TRANSFAC_MOTIF_T *motif = mm_malloc(sizeof(TRANSFAC_MOTIF_T));
+  motif->alph = alph_hold(alph);
   motif->accession = NULL;
   motif->id = NULL;
   motif->name = NULL;
@@ -75,6 +78,7 @@ void free_transfac_motif(TRANSFAC_MOTIF_T *motif) {
   myfree(motif->consensus);
   free_string_list(motif->species_list);
   free_matrix(motif->counts);
+  alph_release(motif->alph);
   myfree(motif);
 }
 
@@ -215,6 +219,9 @@ void trim(char *s) {
 ARRAYLST_T *read_motifs_from_transfac_file (
   const char* transfac_filename  // Name of TRANSFAC file or '-' for stdin IN
 ) {
+  ALPH_T *alph;
+  // create a DNA alphabet
+  alph = alph_dna();
 
   // Create dynamic storage for motifs
   ARRAYLST_T *motif_list = arraylst_create();
@@ -331,6 +338,7 @@ ARRAYLST_T *read_motifs_from_transfac_file (
 
       this_consensus[motif_position] = 0;
       TRANSFAC_MOTIF_T *motif = new_transfac_motif(
+        alph,
         this_accession,
         this_id,
         this_name,
@@ -345,6 +353,7 @@ ARRAYLST_T *read_motifs_from_transfac_file (
   }
 
   fclose(transfac_file);
+  alph_release(alph);
   return motif_list;
 
 }
@@ -406,7 +415,7 @@ MOTIF_T *convert_transfac_motif_to_meme_motif(
     }
   }
 
-  MOTIF_T *meme_motif = allocate_motif(id, "", DNA_ALPH, freqs, NULL);
+  MOTIF_T *meme_motif = allocate_motif(id, "", motif->alph, freqs, NULL);
   meme_motif->scores = log_odds;
   return meme_motif;
 }

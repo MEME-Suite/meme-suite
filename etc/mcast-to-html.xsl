@@ -17,6 +17,7 @@
     doctype-system="http://www.w3.org/TR/html4/loose.dtd"
     />
   <xsl:include href="constants.xsl"/>
+  <xsl:include href="icons.xsl"/>
   <xsl:include href="meme.css.xsl"/>
   <xsl:include href="block-diagram.xsl"/>
 
@@ -1111,7 +1112,7 @@
     <a name="top"/>
     <div class="pad1">
       <div class="prog_logo big">
-        <img src="{$site_url}/doc/images/mcast_icon.png" alt="MCAST Logo"/>
+        <img src="{$mcast_icon.png}" alt="MCAST Logo"/>
         <h1>MCAST</h1>
         <h2>Motif Cluster Alignment and Search Tool</h2>
       </div>

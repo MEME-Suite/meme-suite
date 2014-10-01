@@ -8,10 +8,10 @@
  *************************************************************************/
 #include <stdlib.h>
 #include <stdio.h>
-#include "utils.h"
 #include "array.h"
-#include "qvalue.h"
 #include "cisml.h"
+#include "qvalue.h"
+#include "utils.h"
 #include "scored-sites.h"
 
 // Maximum field width for any string in a scored site.

@@ -10,6 +10,7 @@
 #include "seq.h"
 #include "alignment.h"
 #include "motif.h"
+#include "motif-spec.h"
 #include "hash_alph.h"
 
 #define min(a,b)      ((a)<(b))?(a):(b)
@@ -63,7 +64,7 @@ SEQUENCE_DB_T* create_sequence_db(char *file) {
   char *c;
   int len, i, stat_result;
   //allocate memory
-  db = (SEQUENCE_DB_T*)mm_malloc(sizeof(MOTIF_DB_T));
+  db = (SEQUENCE_DB_T*)mm_malloc(sizeof(SEQUENCE_DB_T));
   //copy the source
   copy_string(&(db->source), file);
   //copy the name, assumes unix style file separator
@@ -266,26 +267,19 @@ void destroy_grouped_motif(void *p) {
  * if requested.  Then a null is added.
  **************************************************************************/
 void copy_string_with_rc(
-  char *from_str,	// Start of segment to copy.
-  char *to_str, 	// Destination for copy.
-  int length, 		// The number of characters to copy.
-  BOOLEAN_T rc		// Copy the reverse complement of the segment.	
+  ALPH_T *alph,
+  char *from_str, // Start of segment to copy.
+  char *to_str, // Destination for copy.
+  int length, // The number of characters to copy.
+  bool rc // Copy the reverse complement of the segment.  
 ) 
 {
-
   // copy sequence segment, reverse-complementing if necessary
   if (rc) {
-    //FIXME: TLB Fix this stuff when new alphabet stuff is merged.
     int i;
-    ALPH_T alph = DNA_ALPH;
-    char compl_sym[20];
-    compl_sym[alph_index(alph, 'A')] = 'T';
-    compl_sym[alph_index(alph, 'C')] = 'G';
-    compl_sym[alph_index(alph, 'G')] = 'C';
-    compl_sym[alph_index(alph, 'T')] = 'A';
-    compl_sym[alph_index(alph, 'N')] = 'N';
-    char *p = from_str+length-1;
-    for (i=0; i<length; i++, p--) to_str[i] = compl_sym[alph_index(alph,*p)];
+    char *p;
+    p = from_str+(length - 1);
+    for (i = 0; i < length; i++, p--) to_str[i] = comp_sym(alph, *p);
   } else {
     strncpy(to_str, from_str, length);
   }
@@ -326,29 +320,29 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
       secondary_pos = (secondary_rc ? -secondary : secondary);
       // calculate the distance (counts from zero) and side
       if (secondary_pos <= margin) {
-	distance = margin - secondary_pos - secondary_len + 1;
-	if (primary_rc) {//rotate reference direction
-	  quad = RIGHT;
-	} else {
-	  quad = LEFT;
-	}
+        distance = margin - secondary_pos - secondary_len + 1;
+        if (primary_rc) {//rotate reference direction
+          quad = RIGHT;
+        } else {
+          quad = LEFT;
+        }
       } else {
-	distance = secondary_pos - margin - primary_len - 1;
-	if (primary_rc) {//rotate reference direction
-	  quad = LEFT;
-	} else {
-	  quad = RIGHT;
-	}
+        distance = secondary_pos - margin - primary_len - 1;
+        if (primary_rc) {//rotate reference direction
+          quad = LEFT;
+        } else {
+          quad = RIGHT;
+        }
       }
       // check that we're within the acceptable range
       if (distance < 0 || distance > max_distance) {
-	die("Secondary motif match not within margin as it should be due to prior checks!");
+        die("Secondary motif match not within margin as it should be due to prior checks!");
       }
       // calculate the strand
       if (secondary_rc == primary_rc) {
-	quad |= SAME;
+        quad |= SAME;
       } else {
-	quad |= OPPO;
+        quad |= OPPO;
       }
       // add a count to the frequencies
       spacing = smotif->spacings+(quad);
@@ -364,8 +358,8 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
 /**************************************************************************
 * Create alignments of the contributing sequences in each
 * contributing quadrant in the orientation.
-quad: 	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
-orient:	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
+quad:   0       1       2       3       4 (0,1) 5 (0,3) 6 (1,2) 7 (2,3) 8 (all)
+orient: IV      III     I       II      III-IV  II-IV   I-III   I-II    all
  *************************************************************************/
 void create_alignment_motifs(
   int bin,
@@ -376,6 +370,8 @@ void create_alignment_motifs(
 )
 {
   int quad, nquads = 0;
+  ALPH_T *alph;
+  alph = get_motif_alph(pmotif);
 
   // Make an alignment for each contributing quadrant.
   for (quad=0; quad<NQUADS; quad++) { 
@@ -383,11 +379,11 @@ void create_alignment_motifs(
     // Skip non-contributing quadrants.
     if (quad != orient && orient != 8) {
        if ( (quad == 0 && (orient != 4 && orient != 5))
-	 || (quad == 1 && (orient != 4 && orient != 6))
-	 || (quad == 2 && (orient != 6 && orient != 7))
-	 || (quad == 3 && (orient != 5 && orient != 7)) ) {
-	 alignment_motif[nquads++] = NULL;
-	 continue;
+         || (quad == 1 && (orient != 4 && orient != 6))
+         || (quad == 2 && (orient != 6 && orient != 7))
+         || (quad == 3 && (orient != 5 && orient != 7)) ) {
+         alignment_motif[nquads++] = NULL;
+         continue;
        }
     }
 
@@ -422,7 +418,7 @@ void create_alignment_motifs(
       int new_len = last - first + 1;
       // copy sequence segment, reverse-complementing if necessary
       int primary_match = (int) get_array_item(0, sequence->primary_matches);
-      copy_string_with_rc(&(sequence->data[first]), tmp_seq, new_len, (primary_match < 0));
+      copy_string_with_rc(alph, &(sequence->data[first]), tmp_seq, new_len, (primary_match < 0));
       contr_seqs[i++] = allocate_seq(NULL, NULL, 0, tmp_seq);
     } // contributing sequence
 
@@ -434,7 +430,6 @@ void create_alignment_motifs(
     ALIGNMENT_T *alignment = allocate_alignment("", "", num_seqs, contr_seqs, "");
 
     // Convert alignment to frequency matrix.
-    int alph = get_motif_alph(smotif->motif);
     MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
     
     // Convert frequency matrix to motif.
@@ -456,8 +451,8 @@ void create_alignment_motifs(
 * Create an alignment of the "inferred" secondary motif by aligning
 * the contributing regions from the sequences with the given spacing.
 * Returns the inferred motif.
-quad: 	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
-orient:	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
+quad:   0       1       2       3       4 (0,1) 5 (0,3) 6 (1,2) 7 (2,3) 8 (all)
+orient: IV      III     I       II      III-IV  II-IV   I-III   I-II    all
  *************************************************************************/
 MOTIF_T *create_inferred_secondary_motif(
   int bin,
@@ -469,6 +464,9 @@ MOTIF_T *create_inferred_secondary_motif(
   int quad;
   int trim_left = get_motif_trim_left(smotif->motif);
   int trim_right = get_motif_trim_right(smotif->motif);
+  ALPH_T* alph;
+  
+  alph = get_motif_alph(pmotif);
 
   // Get the total number of contributing sequences for the spacing.
   LINKLST_T *contr_seq_list = smotif->spacings[orient].sequences[bin];
@@ -486,10 +484,10 @@ MOTIF_T *create_inferred_secondary_motif(
     // Skip non-contributing quadrants.
     if (quad != orient && orient != 8) {
        if ( (quad == 0 && (orient != 4 && orient != 5))
-	 || (quad == 1 && (orient != 4 && orient != 6))
-	 || (quad == 2 && (orient != 6 && orient != 7))
-	 || (quad == 3 && (orient != 5 && orient != 7)) ) {
-	 continue;
+         || (quad == 1 && (orient != 4 && orient != 6))
+         || (quad == 2 && (orient != 6 && orient != 7))
+         || (quad == 3 && (orient != 5 && orient != 7)) ) {
+         continue;
        }
     }
 
@@ -519,7 +517,7 @@ MOTIF_T *create_inferred_secondary_motif(
       int trim = ((up && rc) || (!up && !rc)) ? trim_left : trim_right;
       int first = up ? primary_start-bin-slength+trim : primary_end+bin+1-trim;
       // copy sequence segment, reverse-complementing if necessary
-      copy_string_with_rc(&(sequence->data[first]), tmp_seq, slength, rc);
+      copy_string_with_rc(alph, &(sequence->data[first]), tmp_seq, slength, rc);
       contr_seqs[nseqs++] = allocate_seq(NULL, NULL, 0, tmp_seq);
      
     } // contributing sequence
@@ -534,7 +532,6 @@ MOTIF_T *create_inferred_secondary_motif(
   ALIGNMENT_T *alignment = allocate_alignment("", "", nseqs, contr_seqs, "");
 
   // Convert alignment to frequency matrix.
-  int alph = get_motif_alph(smotif->motif);
   MATRIX_T *freqs = get_freq_matrix_from_alignment(alph, alignment);
   
   // Convert frequency matrix to motif.
@@ -560,24 +557,24 @@ MOTIF_T *create_inferred_secondary_motif(
  *   | ------------|
  *   | III  |   II |
  *   |-------------|
- * quad:	  	0	1 	2 	3	4 (0,1)	5 (0,3)	6 (1,2)	7 (2,3)	8 (all)
- * orientation: 	IV	III	I	II	III-IV	II-IV	I-III	I-II	all
+ * quad:                0       1       2       3       4 (0,1) 5 (0,3) 6 (1,2) 7 (2,3) 8 (all)
+ * orientation:         IV      III     I       II      III-IV  II-IV   I-III   I-II    all
  * combined quadrant names:
- *	                                        4 up-secondary-pal
- *							5 up-primary-pal
- *								6 down-primary-pal
- *									7 down-secondary-pal
- *										8 primary-secondary-pal
+ *                                              4 up-secondary-pal
+ *                                                      5 up-primary-pal
+ *                                                              6 down-primary-pal
+ *                                                                      7 down-secondary-pal
+ *                                                                              8 primary-secondary-pal
  * Store the all the p-values.
  **************************************************************************/
 static void compute_spacing_pvalue(
-    int tests, 		// number of distances times number of combinations of quadrants
-    double threshold, 	// unadjusted p-value significance threshold
-    int bin, 		// the gap (or range of gaps) between primary and secondary
-    int test_max, 	// number of gaps (or range of gaps) being tested
-    double prob, 	// prior probability of the gap (or range of gaps) in a single quadrant
-    MOTIF_T *pmotif, 	// primary motif
-    SECONDARY_MOTIF_T *smotif	// secondary motif
+    int tests,          // number of distances times number of combinations of quadrants
+    double threshold,   // unadjusted p-value significance threshold
+    int bin,            // the gap (or range of gaps) between primary and secondary
+    int test_max,       // number of gaps (or range of gaps) being tested
+    double prob,        // prior probability of the gap (or range of gaps) in a single quadrant
+    MOTIF_T *pmotif,    // primary motif
+    SECONDARY_MOTIF_T *smotif   // secondary motif
   ) {
   double pvalue;
   int counts[NORIENTS];
@@ -639,13 +636,13 @@ static void compute_spacing_pvalue(
       if (adj_pvalue < smotif->min_pvalue) smotif->min_pvalue = adj_pvalue;
       // Save the spacing if significant.
       if (adj_pvalue <= threshold) {
-	SIGSPACE_T *sig;
-	smotif->sig_count += 1;
-	smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
-	sig = smotif->sigs+(smotif->sig_count - 1);
-	sig->pvalue = adj_pvalue;
-	sig->bin = bin;
-	sig->orient = orient;
+        SIGSPACE_T *sig;
+        smotif->sig_count += 1;
+        smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
+        sig = smotif->sigs+(smotif->sig_count - 1);
+        sig->pvalue = adj_pvalue;
+        sig->bin = bin;
+        sig->orient = orient;
         create_alignment_motifs(bin, orient, pmotif, smotif, sig->alignment_motif);
         sig->inferred_motif = create_inferred_secondary_motif(bin, orient, pmotif, smotif);
       } // quad alignment motif
@@ -750,17 +747,17 @@ void compute_idset(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *prima
       // calculate the distance and side
       // note that distance can be zero meaning the primary is next to the secondary
       if (secondary_pos <= margin) {
-	distance = margin - secondary_pos - secondary_len + 1;
-	quad = LEFT;
+        distance = margin - secondary_pos - secondary_len + 1;
+        quad = LEFT;
       } else {
-	distance = secondary_pos - margin - primary_len;
-	quad = RIGHT;
+        distance = secondary_pos - margin - primary_len;
+        quad = RIGHT;
       }
       // calculate the strand
       if (secondary_rc == primary_rc) {
-	quad |= SAME;
+        quad |= SAME;
       } else {
-	quad |= OPPO;
+        quad |= OPPO;
       }
       // add the sequence id to the set if the bin and quadrant matches    
       // the most significant bin and orientation
@@ -768,16 +765,16 @@ void compute_idset(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *prima
       int orient = secondary_motif->sigs[0].orient;
       if ( ((distance / bin_size) == bin) &&
            ( (orient<3 && quad == orient) ||
-	    (orient==8) ||
-	    (orient==4 && (quad == 0 || quad == 1)) ||
-	    (orient==5 && (quad == 0 || quad == 3)) ||
-	    (orient==6 && (quad == 1 || quad == 2)) ||
-	    (orient==7 && (quad == 2 || quad == 3))
-	   )
+            (orient==8) ||
+            (orient==4 && (quad == 0 || quad == 1)) ||
+            (orient==5 && (quad == 0 || quad == 3)) ||
+            (orient==6 && (quad == 1 || quad == 2)) ||
+            (orient==7 && (quad == 2 || quad == 3))
+           )
         ) {
-	secondary_motif->seq_count += 1;
-	secondary_motif->seqs = (int*)mm_realloc(secondary_motif->seqs, sizeof(int) * secondary_motif->seq_count);
-	secondary_motif->seqs[secondary_motif->seq_count-1] = sequence->index;
+        secondary_motif->seq_count += 1;
+        secondary_motif->seqs = (int*)mm_realloc(secondary_motif->seqs, sizeof(int) * secondary_motif->seq_count);
+        secondary_motif->seqs[secondary_motif->seq_count-1] = sequence->index;
       }
     } // secondary match
   } // primary match

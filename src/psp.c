@@ -2,6 +2,8 @@
 #include <assert.h>
 #include <math.h>
 
+#define RCHUNK 100
+
 /* local functions */
 static BOOLEAN read_psp(
   FILE *data_file,              /* file containing PSP data */

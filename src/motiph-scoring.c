@@ -30,7 +30,7 @@ static int get_base_from_node(
   TREE_T* node,
   STRING_LIST_T* seq_names,
   char* alignment_col, 
-  ALPH_T alph
+  ALPH_T* alph
 )
 {
   char* name = get_label(node);
@@ -42,7 +42,7 @@ static int get_base_from_node(
   }
   char new_char = alignment_col[i];
   int base = alph_index(alph, new_char);
-  assert(base != -1 && base < alph_size(alph, ALPH_SIZE));
+  assert(base != -1 && base < alph_size_core(alph));
 
   return(base);
 } // get_sequence_index_from_node
@@ -60,7 +60,7 @@ static int get_base_from_node(
  *  The caller is responsible for freeing the returned PSSM.
  *************************************************************************/
 MATRIX_T* build_alignment_pssm_matrix(
-  ALPH_T alph,
+  ALPH_T* alph,
   STRING_LIST_T* seq_names, 
   int num_models,
   EVOMODEL_T** models, 
@@ -79,13 +79,13 @@ MATRIX_T* build_alignment_pssm_matrix(
 
   // The number of possible alignment columns is (asize^column_height)
   // The column height is given by the number of labels in the tree.
-  int asize = alph_size(alph, ALPH_SIZE);
+  int asize = alph_size_core(alph);
   // Use the first column, not the background column (0) because
   // AVERAGE_MODEL has JC_MODEL in background column.
   MODEL_TYPE_T model_type = get_model_type(models[1]);
   //int num_leaves;
-  int num_labels;		// TLB; Count labels, not leaves to get size
-				// of multiple alignment.
+  int num_labels;               // TLB; Count labels, not leaves to get size
+                                // of multiple alignment.
   if (model_type == SINGLE_MODEL) {
     num_labels = 1;
   }
@@ -146,13 +146,13 @@ MATRIX_T* build_alignment_pssm_matrix(
     if (model_type == AVERAGE_MODEL) {
       bg_likelihood = site_likelihood(
         alph,
-	alignment_col, 
-	seq_names, 
-	tree,
-	model_type,
-	get_model_equil_freqs(bg_model),
-	bg_substmatrices,
-	gap_support
+        alignment_col, 
+        seq_names, 
+        tree,
+        model_type,
+        get_model_equil_freqs(bg_model),
+        bg_substmatrices,
+        gap_support
       );
     }
 
@@ -205,7 +205,7 @@ MATRIX_T* build_alignment_pssm_matrix(
  *  assigned to the root of t.
  ****************************************************************************/
 static double pruning_algorithm(
-  ALPH_T alph,
+  ALPH_T* alph,
   char* alignment_col,
   STRING_LIST_T* seq_names,
   int root_base,                        // base at "root" of current subtree
@@ -219,7 +219,7 @@ static double pruning_algorithm(
   assert(tree != NULL);
   assert(substmatrix_array != NULL);
 
-  int asize = alph_size(alph, ALPH_SIZE);
+  int asize = alph_size_core(alph);
   assert(root_base < asize);
 
   int new_root_base = 0;
@@ -329,7 +329,7 @@ static double pruning_algorithm(
  *  base doesn't match the appropriate sequence site are "pruned" 
  *  by returning a value of 0.0.
  ****************************************************************************/
-static double old_pruning_algorithm(ALPH_T alph, 
+static double old_pruning_algorithm(ALPH_T* alph, 
                                 char* alignment_col,
                                 STRING_LIST_T* seq_names,
                                 char old_base,
@@ -372,7 +372,7 @@ static double old_pruning_algorithm(ALPH_T alph,
   else {
     result = 1.0;
     num_children = get_num_children(tree);
-    asize = alph_size(alph, ALPH_SIZE);
+    asize = alph_size_core(alph);
     for (c = 0; c < num_children; c++) {
 
       min = HUGE_VAL;
@@ -418,7 +418,7 @@ static double old_pruning_algorithm(ALPH_T alph,
  *  at one site in the alignment.
  ****************************************************************************/
 double site_likelihood(
-  ALPH_T alph,
+  ALPH_T* alph,
   char* alignment_col,
   STRING_LIST_T* seq_names,
   TREE_T* tree,
@@ -431,7 +431,7 @@ double site_likelihood(
   assert(seq_names != NULL);
   assert(tree != NULL);
 
-  int alpha_size = alph_size(alph, ALPH_SIZE);
+  int alpha_size = alph_size_core(alph);
   int i = 0;
   double likelihood = 0.0;
 
@@ -495,7 +495,7 @@ double site_likelihood(
  *  at one site in the alignment.
  ****************************************************************************/
 static double old_site_likelihood(
-  ALPH_T alph, 
+  ALPH_T* alph, 
   char* alignment_col,
   STRING_LIST_T* seq_names,
   TREE_T* tree,
@@ -530,7 +530,7 @@ static double old_site_likelihood(
     likelihood = likelihood / num_seq;
   } else {
     // Calculate likelihood using Felsenstein pruning algorithm
-    alpha_size = alph_size(alph, ALPH_SIZE);
+    alpha_size = alph_size_core(alph);
     for (i = 0; i < alpha_size; i++) {
       prob = old_pruning_algorithm(alph, alignment_col, seq_names, alph_char(alph, i), 
                                tree, model, gap_support);
@@ -546,7 +546,7 @@ static double old_site_likelihood(
  * Calculate the log odds score score at a single position.
  *************************************************************************/
 static double slowly_compute_logodds(
-  ALPH_T         alph,
+  ALPH_T*        alph,
   int            i,
   char*          alignment_col,
   ALIGNMENT_T*   alignment,
@@ -561,9 +561,9 @@ static double slowly_compute_logodds(
   // Compute the foreground and background scores.
   get_alignment_col(i, alignment_col, alignment);
   double fg_result = old_site_likelihood(alph, alignment_col, seq_names, tree,
-					 bg_freqs, fg_model, gap_support);
+                                         bg_freqs, fg_model, gap_support);
   double bg_result = old_site_likelihood(alph, alignment_col, seq_names, tree,
-					 bg_freqs, bg_model, gap_support);
+                                         bg_freqs, bg_model, gap_support);
 
   // Compute the log-odds score.
   double log_odds = my_log2(fg_result / bg_result);
@@ -578,7 +578,7 @@ static double slowly_compute_logodds(
  * Returns number of sites scored (not skipped).
  *************************************************************************/
 int score_sequence_in_alignment(
-  ALPH_T          alph,
+  ALPH_T*         alph,
   int             ref_seq_index,
   ALIGNMENT_T*    alignment,
   char*           motif_id,
@@ -622,19 +622,19 @@ int score_sequence_in_alignment(
 
   if (get_model_type(models[0]) == SINGLE_MODEL) {
 
-	// We need a new alignment file that has just the reference sequence
-	char* seqname = get_seq_name(get_alignment_sequence(ref_seq_index, alignment));
-	new_alignment = remove_alignment_gaps(seqname, alignment);
-	// now remove all other seqs
-	STRING_LIST_T* list = new_string_list();
-	add_string(seqname, list);
-	new_alignment = remove_alignment_seqs(list, new_alignment);
-	ref_seq_index = 0;
+        // We need a new alignment file that has just the reference sequence
+        char* seqname = get_seq_name(get_alignment_sequence(ref_seq_index, alignment));
+        new_alignment = remove_alignment_gaps(seqname, alignment);
+        // now remove all other seqs
+        STRING_LIST_T* list = new_string_list();
+        add_string(seqname, list);
+        new_alignment = remove_alignment_seqs(list, new_alignment);
+        ref_seq_index = 0;
 
-	// and we need a dummy table for converting coordinates
-	coord_conv_table = make_alignment_to_seq_table(ref_seq_index, new_alignment);
-	//ALIGNMENT_T* temp = alignment;
-	alignment = new_alignment;
+        // and we need a dummy table for converting coordinates
+        coord_conv_table = make_alignment_to_seq_table(ref_seq_index, new_alignment);
+        //ALIGNMENT_T* temp = alignment;
+        alignment = new_alignment;
 
   }
 
@@ -721,34 +721,34 @@ int score_sequence_in_alignment(
     double log_odds = 0.0;
     for (j = 0; j < window_size; j++) {
 
-	//fprintf(stderr, "HERE 2.1\n");
+        //fprintf(stderr, "HERE 2.1\n");
       // Check for gaps at this site
       if ((alignment_site_has_gaps(i + j, alignment) == TRUE) && 
          (gap_support == FIXED_GAP_COST)) {
          log_odds -= gap_cost;
       }
-	
+        
       // Use the lookup table to compute log-odds.
       else if (pssm != NULL) {
-	//fprintf(stderr, "HERE 2.2\n");
-	//fprintf(stderr, "Model is : %s \n", get_model_type(models[0]));
+        //fprintf(stderr, "HERE 2.2\n");
+        //fprintf(stderr, "Model is : %s \n", get_model_type(models[0]));
         int alignment_col_index;
         if (get_model_type(models[0]) == SINGLE_MODEL) {
-	  //fprintf(stderr, "HERE 2.2.1\n");
+          //fprintf(stderr, "HERE 2.2.1\n");
           alignment_col_index = alph_index(alph, window_seq[j]);
         } else {
-	  
-	  //fprintf(stderr, "HERE 2.2.2\n");
+          
+          //fprintf(stderr, "HERE 2.2.2\n");
           get_alignment_col(i + j, alignment_col, alignment);
           alignment_col_index = hash_alignment_col(alph, alignment_col, num_sequences);
         }
         //log_odds += get_matrix_cell(j, alignment_col_index, pssm);
         log_odds += get_pssm_score(j, alignment_col_index, pssm);
       }
-	
+        
       // If no lookup table is provided, compute log-odds the slow way.
       else {
-	//fprintf(stderr, "HERE 2.3\n");
+        //fprintf(stderr, "HERE 2.3\n");
         log_odds += slowly_compute_logodds(
           alph,
           i, alignment_col, alignment,
@@ -828,7 +828,7 @@ int score_sequence_in_alignment(
  * Returns number of sites scored (not skipped).
  *************************************************************************/
 int bls_score_sequence_in_alignment(
-  ALPH_T          alph,
+  ALPH_T*         alph,
   int             ref_seq_index,
   ALIGNMENT_T*    alignment,
   char*           motif_id,
@@ -844,7 +844,7 @@ int bls_score_sequence_in_alignment(
   GAP_SUPPORT_T   gap_support,
   double          gap_cost,
   double          pthresh,
-  int          	  distThreshold,
+  int             distThreshold,
   SCANNED_SEQUENCE_T* scanned_seq
 ) 
 {
@@ -872,11 +872,11 @@ int bls_score_sequence_in_alignment(
   PATTERN_T *inverse_pat = NULL;
   CISML_T *inverse_cisml = NULL;
   if(inverse_models != NULL) { 
-  	inverse_single_seq_scans = (SCANNED_SEQUENCE_T **) mm_malloc(numSeqs * sizeof(SCANNED_SEQUENCE_T *));
-  	inverse_pat = allocate_pattern(inverse_motif_id, inverse_motif_id);
-  	inverse_cisml = allocate_cisml("BLS", inverse_motif_id, "clustal-w alignment");
-  	set_cisml_site_pvalue_cutoff(inverse_cisml, pthresh);
-	//fprintf(stderr, "Inverse Data Structures Created: \n");
+        inverse_single_seq_scans = (SCANNED_SEQUENCE_T **) mm_malloc(numSeqs * sizeof(SCANNED_SEQUENCE_T *));
+        inverse_pat = allocate_pattern(inverse_motif_id, inverse_motif_id);
+        inverse_cisml = allocate_cisml("BLS", inverse_motif_id, "clustal-w alignment");
+        set_cisml_site_pvalue_cutoff(inverse_cisml, pthresh);
+        //fprintf(stderr, "Inverse Data Structures Created: \n");
   }
 
   MATCHED_ELEMENT_T *** posElements = (MATCHED_ELEMENT_T ***) mm_malloc(numSeqs * sizeof(MATCHED_ELEMENT_T **));
@@ -885,110 +885,110 @@ int bls_score_sequence_in_alignment(
   int *numHits = malloc( sizeof(int) * numSeqs); //int[numSeqs];
 
   for(i=0;i<numSeqs; i++) {
-	single_seq_scans[i] = allocate_scanned_sequence("TEMP", "TEMP", pat);
-	set_scanned_sequence_length(single_seq_scans[i], get_alignment_length(alignment));
+        single_seq_scans[i] = allocate_scanned_sequence("TEMP", "TEMP", pat);
+        set_scanned_sequence_length(single_seq_scans[i], get_alignment_length(alignment));
 
-	// Call the standard score_sequence_in_alignment function 
-	// using a different reference sequence.
-	// This returns the single sequence scans
-	//double new_threshold = 0.001;
-	double new_threshold = pthresh;
-	if(i == ref_seq_index)
-		new_threshold = pthresh;
+        // Call the standard score_sequence_in_alignment function 
+        // using a different reference sequence.
+        // This returns the single sequence scans
+        //double new_threshold = 0.001;
+        double new_threshold = pthresh;
+        if(i == ref_seq_index)
+                new_threshold = pthresh;
 
-	temp_scored = score_sequence_in_alignment( 
+        temp_scored = score_sequence_in_alignment( 
                 alph,
-		i, 
-		alignment, 
-		motif_id, 
-		NULL, 
-		window_size, 
-		models, 
-		bg_freqs, 
-		pssm, 
-		coord_conv_table, 
-		gap_support, 
-		gap_cost, 
-		new_threshold, 
-		single_seq_scans[i] );
+                i, 
+                alignment, 
+                motif_id, 
+                NULL, 
+                window_size, 
+                models, 
+                bg_freqs, 
+                pssm, 
+                coord_conv_table, 
+                gap_support, 
+                gap_cost, 
+                new_threshold, 
+                single_seq_scans[i] );
 
-	posElements[i] = get_scanned_sequence_matched_elements(single_seq_scans[i]);
-	numHits[i] = get_scanned_sequence_num_matched_elements(single_seq_scans[i]);
+        posElements[i] = get_scanned_sequence_matched_elements(single_seq_scans[i]);
+        numHits[i] = get_scanned_sequence_num_matched_elements(single_seq_scans[i]);
 
-	//fprintf(stderr, "Positive motif scored ... %d \n", numHits[i]);
+        //fprintf(stderr, "Positive motif scored ... %d \n", numHits[i]);
 
-	// We don't run the inverse models on the reference sequence
-	// The whole routine will be run a second time for this.
-	// I know it is stupidlly inefficient, but the notation of whether something
-	// is on the + or - strand is locked away higher in the CISML data structure
-	// and I can't change it for individual matches.
-	// If this ever changes then we can improve efficiency here
+        // We don't run the inverse models on the reference sequence
+        // The whole routine will be run a second time for this.
+        // I know it is stupidlly inefficient, but the notation of whether something
+        // is on the + or - strand is locked away higher in the CISML data structure
+        // and I can't change it for individual matches.
+        // If this ever changes then we can improve efficiency here
 
-	if(inverse_models != NULL && i != ref_seq_index) {
-		int numPos = numHits[i];
-		// SCAN WITH INVERSE MODEL
-		inverse_single_seq_scans[i] = allocate_scanned_sequence("TEMP", "TEMP", inverse_pat);
-		set_scanned_sequence_length(inverse_single_seq_scans[i], get_alignment_length(alignment));
-		
-		//fprintf(stderr, "About to run Negative motif...\n");
-		temp_scored = score_sequence_in_alignment( 
+        if(inverse_models != NULL && i != ref_seq_index) {
+                int numPos = numHits[i];
+                // SCAN WITH INVERSE MODEL
+                inverse_single_seq_scans[i] = allocate_scanned_sequence("TEMP", "TEMP", inverse_pat);
+                set_scanned_sequence_length(inverse_single_seq_scans[i], get_alignment_length(alignment));
+                
+                //fprintf(stderr, "About to run Negative motif...\n");
+                temp_scored = score_sequence_in_alignment( 
                         alph,
-			i, 
-			alignment, 
-			inverse_motif_id, 
-			NULL, 
-			window_size, 
-			inverse_models, 
-			bg_freqs, 
-			inverse_pssm, 
-			coord_conv_table, 
-			gap_support, 
-			gap_cost, 
-			new_threshold, 
-			inverse_single_seq_scans[i] );
+                        i, 
+                        alignment, 
+                        inverse_motif_id, 
+                        NULL, 
+                        window_size, 
+                        inverse_models, 
+                        bg_freqs, 
+                        inverse_pssm, 
+                        coord_conv_table, 
+                        gap_support, 
+                        gap_cost, 
+                        new_threshold, 
+                        inverse_single_seq_scans[i] );
 
 
-		negElements[i] = get_scanned_sequence_matched_elements(inverse_single_seq_scans[i]);
-		numHits[i] += get_scanned_sequence_num_matched_elements(inverse_single_seq_scans[i]);
+                negElements[i] = get_scanned_sequence_matched_elements(inverse_single_seq_scans[i]);
+                numHits[i] += get_scanned_sequence_num_matched_elements(inverse_single_seq_scans[i]);
 
-		//fprintf(stderr, "Negative motif scored ...%d \n", temp_scored);
-		//fprintf(stderr, "Total motif scored ...%d \n", numHits[i]);
-		// Now Copy pos and neg into all
-		
-		//fprintf(stderr, "Allocate space for %d  elements in total \n", numHits[i]);
-		allElements[i] = (MATCHED_ELEMENT_T **) mm_malloc(numHits[i] * sizeof(MATCHED_ELEMENT_T *));
+                //fprintf(stderr, "Negative motif scored ...%d \n", temp_scored);
+                //fprintf(stderr, "Total motif scored ...%d \n", numHits[i]);
+                // Now Copy pos and neg into all
+                
+                //fprintf(stderr, "Allocate space for %d  elements in total \n", numHits[i]);
+                allElements[i] = (MATCHED_ELEMENT_T **) mm_malloc(numHits[i] * sizeof(MATCHED_ELEMENT_T *));
 
-		for(e=0; e<numHits[i]; e++) {
-			if(e<numPos) {
-				allElements[i][e] = posElements[i][e];
-			} else {
-				allElements[i][e] = negElements[i][e-numPos];
-			}
-		}
+                for(e=0; e<numHits[i]; e++) {
+                        if(e<numPos) {
+                                allElements[i][e] = posElements[i][e];
+                        } else {
+                                allElements[i][e] = negElements[i][e-numPos];
+                        }
+                }
 
-	} else {
-		allElements[i] = posElements[i];
-	}
+        } else {
+                allElements[i] = posElements[i];
+        }
 
 
-	if(numHits[i] > 0)
-	   sort_matched_elements(TRUE, numHits[i], allElements[i]);
+        if(numHits[i] > 0)
+           sort_matched_elements(TRUE, numHits[i], allElements[i]);
 
-	// fprintf(stderr, "Scored %d positions in sequence %d with %d matches \n", temp_scored, i, numHits[i]);
+        // fprintf(stderr, "Scored %d positions in sequence %d with %d matches \n", temp_scored, i, numHits[i]);
   }
   
 
   // Ave a geezer
   /*
   for(i=0;i<numSeqs; i++) {
-	fprintf(stderr, "In sequence %d \n",  i);
+        fprintf(stderr, "In sequence %d \n",  i);
 
-	MATCHED_ELEMENT_T ** elements = get_scanned_sequence_matched_elements(single_seq_scans[i]);
-	for(j=0;j<numHits[i]; j++) {
-		int start = get_matched_element_start(elements[j]);
-		int stop = get_matched_element_stop(elements[j]);
-		fprintf(stderr, "   %d - %d \n",  start, stop);
-	}
+        MATCHED_ELEMENT_T ** elements = get_scanned_sequence_matched_elements(single_seq_scans[i]);
+        for(j=0;j<numHits[i]; j++) {
+                int start = get_matched_element_start(elements[j]);
+                int stop = get_matched_element_stop(elements[j]);
+                fprintf(stderr, "   %d - %d \n",  start, stop);
+        }
   }
   */
 
@@ -1020,119 +1020,119 @@ int bls_score_sequence_in_alignment(
 
   for( t=0; t<numHits[ref_seq_index]; t++) {
 
-	// Get the coordinates of this hit
-	int targStartSeq = get_matched_element_start(targetElements[t]);
-	int targStopSeq = get_matched_element_stop(targetElements[t]);
+        // Get the coordinates of this hit
+        int targStartSeq = get_matched_element_start(targetElements[t]);
+        int targStopSeq = get_matched_element_stop(targetElements[t]);
 
-	// Translate them to positions in the alignment
-	int targStart = seq_to_aln_tables[ref_seq_index][targStartSeq];
-	int targStop = seq_to_aln_tables[ref_seq_index][targStopSeq];
+        // Translate them to positions in the alignment
+        int targStart = seq_to_aln_tables[ref_seq_index][targStartSeq];
+        int targStop = seq_to_aln_tables[ref_seq_index][targStopSeq];
 
-	// We store matching seq labels here
-	list_of_matching_seqs = new_string_list();
-	numOfMatches = 0;
+        // We store matching seq labels here
+        list_of_matching_seqs = new_string_list();
+        numOfMatches = 0;
 
-	// Iterate over all the other sequences and look for 
-	// hits within the threshold
+        // Iterate over all the other sequences and look for 
+        // hits within the threshold
 
-	for(i=0;i<numSeqs; i++) {
-		if(i != ref_seq_index) {
-			//MATCHED_ELEMENT_T ** elements = get_scanned_sequence_matched_elements(single_seq_scans[i]);
-			MATCHED_ELEMENT_T ** elements = allElements[i];
+        for(i=0;i<numSeqs; i++) {
+                if(i != ref_seq_index) {
+                        //MATCHED_ELEMENT_T ** elements = get_scanned_sequence_matched_elements(single_seq_scans[i]);
+                        MATCHED_ELEMENT_T ** elements = allElements[i];
 
-			for(j=0;j<numHits[i]; j++) {
+                        for(j=0;j<numHits[i]; j++) {
 
-				// Use the start position as a flag
-				int daStartSeq = get_matched_element_start(elements[j]);
+                                // Use the start position as a flag
+                                int daStartSeq = get_matched_element_start(elements[j]);
 
-				if(daStartSeq > 0) {
-				   // Now we need to find the shortest distance
-				   int daStopSeq = get_matched_element_stop(elements[j]);
+                                if(daStartSeq > 0) {
+                                   // Now we need to find the shortest distance
+                                   int daStopSeq = get_matched_element_stop(elements[j]);
 
-				   // Translate these into positions in the alignment
-				   int daStart = seq_to_aln_tables[i][daStartSeq];
-				   int daStop = seq_to_aln_tables[i][daStopSeq];
+                                   // Translate these into positions in the alignment
+                                   int daStart = seq_to_aln_tables[i][daStartSeq];
+                                   int daStop = seq_to_aln_tables[i][daStopSeq];
 
-				   int numGaps1 = abs( cumulativeGapCounts[targStart] - cumulativeGapCounts[daStart] );
-				   int diff1 = abs(targStart - daStart) - numGaps1;
-				   int smallest = diff1;
-				   int numGaps2 = abs( cumulativeGapCounts[targStop] - cumulativeGapCounts[daStop] );
-				   int diff2 = abs(targStop - daStop) - numGaps2;
-				   if(diff2 < smallest)
-					smallest = diff2;
-				   int numGaps3 = abs( cumulativeGapCounts[targStart] - cumulativeGapCounts[daStop] );
-				   int diff3 = abs(targStart - daStop) - numGaps3;
-				   if(diff3 < smallest)
-					smallest = diff3;
-				   int numGaps4 = abs( cumulativeGapCounts[targStop] - cumulativeGapCounts[daStart] );
-				   int diff4 = abs(targStop - daStart) - numGaps4;
-				   if(diff4 < smallest)
-					smallest = diff4;
+                                   int numGaps1 = abs( cumulativeGapCounts[targStart] - cumulativeGapCounts[daStart] );
+                                   int diff1 = abs(targStart - daStart) - numGaps1;
+                                   int smallest = diff1;
+                                   int numGaps2 = abs( cumulativeGapCounts[targStop] - cumulativeGapCounts[daStop] );
+                                   int diff2 = abs(targStop - daStop) - numGaps2;
+                                   if(diff2 < smallest)
+                                        smallest = diff2;
+                                   int numGaps3 = abs( cumulativeGapCounts[targStart] - cumulativeGapCounts[daStop] );
+                                   int diff3 = abs(targStart - daStop) - numGaps3;
+                                   if(diff3 < smallest)
+                                        smallest = diff3;
+                                   int numGaps4 = abs( cumulativeGapCounts[targStop] - cumulativeGapCounts[daStart] );
+                                   int diff4 = abs(targStop - daStart) - numGaps4;
+                                   if(diff4 < smallest)
+                                        smallest = diff4;
 
-				   if(smallest < distThreshold) {
-					char* label = get_nth_string(i, speciesLabels);
-					//fprintf(stderr, " Match in seq [%d] %s : %d - %d \n", i, label, start, targStart);
-					add_string(label, list_of_matching_seqs);
-					numOfMatches++;
-					// Remove that match from further consideration
-					// we set the start to -1.0 as a flag
-					set_matched_element_start(elements[j], -1);
-					
-					break;
-				   }
-				}
-			}
-		} 
-	}
+                                   if(smallest < distThreshold) {
+                                        char* label = get_nth_string(i, speciesLabels);
+                                        //fprintf(stderr, " Match in seq [%d] %s : %d - %d \n", i, label, start, targStart);
+                                        add_string(label, list_of_matching_seqs);
+                                        numOfMatches++;
+                                        // Remove that match from further consideration
+                                        // we set the start to -1.0 as a flag
+                                        set_matched_element_start(elements[j], -1);
+                                        
+                                        break;
+                                   }
+                                }
+                        }
+                } 
+        }
 
-	// If the number of matches in comparative species is greater than 0
-	// Then we add in the target genome to the list of labels
-	if(numOfMatches > 0) {
-		char* label = get_nth_string(ref_seq_index, speciesLabels);
-		add_string(label, list_of_matching_seqs);
-	}
+        // If the number of matches in comparative species is greater than 0
+        // Then we add in the target genome to the list of labels
+        if(numOfMatches > 0) {
+                char* label = get_nth_string(ref_seq_index, speciesLabels);
+                add_string(label, list_of_matching_seqs);
+        }
 
-	// Now we have a list of leaf labels for seqs that have the motif
-	// We retrieve the branch length of the sub-tree they define
+        // Now we have a list of leaf labels for seqs that have the motif
+        // We retrieve the branch length of the sub-tree they define
 
-	float subtreeLength = get_subtree_length(tree, list_of_matching_seqs);
-	
-	//fprintf(stderr, " Subtree length %f  and total tree length %f \n", subtreeLength, totalLength);
-	float score = (float) subtreeLength / totalLength;
-	//fprintf(stderr, " Final Score %f \n", score);
-	
+        float subtreeLength = get_subtree_length(tree, list_of_matching_seqs);
+        
+        //fprintf(stderr, " Subtree length %f  and total tree length %f \n", subtreeLength, totalLength);
+        float score = (float) subtreeLength / totalLength;
+        //fprintf(stderr, " Final Score %f \n", score);
+        
 
-	// Store information about this site.
-	
-	MATCHED_ELEMENT_T *element = allocate_matched_element_without_inversion(
-		targStartSeq, 
-		targStopSeq, 
-		get_matched_element_sequence(targetElements[t]), 
-		scanned_seq
+        // Store information about this site.
+        
+        MATCHED_ELEMENT_T *element = allocate_matched_element_without_inversion(
+                targStartSeq, 
+                targStopSeq, 
+                get_matched_element_sequence(targetElements[t]), 
+                scanned_seq
   );
   set_matched_element_score(element, score);
-	set_matched_element_pvalue(element, 1-score);
+        set_matched_element_pvalue(element, 1-score);
   add_scanned_sequence_matched_element(scanned_seq, element);
 
-	/*
-	float p_val_sub = get_matched_element_pvalue(targetElements[t]);
-	
-	if(score > 0)
-		p_val_sub = (1/score) * get_matched_element_pvalue(targetElements[t]);
-	else
-		p_val_sub = (2*numSeqs) * get_matched_element_pvalue(targetElements[t]);
-	
-	if(p_val_sub > 1)
-		p_val_sub = 1; 
-	
-	set_matched_element_pvalue(element,  p_val_sub );
-	*/
-	
-     	n_scored++;
+        /*
+        float p_val_sub = get_matched_element_pvalue(targetElements[t]);
+        
+        if(score > 0)
+                p_val_sub = (1/score) * get_matched_element_pvalue(targetElements[t]);
+        else
+                p_val_sub = (2*numSeqs) * get_matched_element_pvalue(targetElements[t]);
+        
+        if(p_val_sub > 1)
+                p_val_sub = 1; 
+        
+        set_matched_element_pvalue(element,  p_val_sub );
+        */
+        
+        n_scored++;
 
-	// Free up some memory 
-	free_string_list(list_of_matching_seqs);
-	
+        // Free up some memory 
+        free_string_list(list_of_matching_seqs);
+        
   }
 
 

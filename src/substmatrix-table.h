@@ -64,7 +64,7 @@ void free_substmatrix_table(SUBSTMATRIX_TABLE_T *table);
   the index of the evolutionary model in the array of models.
  *************************************************************************/
 SUBSTMATRIX_TABLE_T* make_substmatrix_table(
-  ALPH_T alph,
+  ALPH_T* alph,
   TREE_T* tree, 
   int num_models, 
   EVOMODEL_T** models

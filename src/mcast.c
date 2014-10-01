@@ -23,9 +23,7 @@
 #include "dir.h"
 #include "dp.h"
 #include "fasta-io.h"
-#include "fcodon.h"
 #include "fitevd.h"
-#include "hash_alph.h"
 #include "heap.h"
 #include "io.h"
 #include "log-hmm.h"
@@ -111,24 +109,24 @@ static void process_command_line(
   int option_index = 0;
 
   cmdoption const mcast_options[] = {
-		{"bgfile", REQUIRED_VALUE},
-		{"bgweight", REQUIRED_VALUE},
-		{"max-gap", REQUIRED_VALUE},
+    {"bgfile", REQUIRED_VALUE},
+    {"bgweight", REQUIRED_VALUE},
+    {"max-gap", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
-		{"motif-pthresh", REQUIRED_VALUE},
-		{"o", REQUIRED_VALUE},
-		{"oc", REQUIRED_VALUE},
-		{"output-ethresh", REQUIRED_VALUE},
-		{"output-pthresh", REQUIRED_VALUE},
-		{"output-qthresh", REQUIRED_VALUE},
-		{"parse-genomic-coord", NO_VALUE},
-		{"psp", REQUIRED_VALUE},
-		{"prior-dist", REQUIRED_VALUE},
-		{"alpha", REQUIRED_VALUE},
-		{"synth", NO_VALUE},
-		{"text", NO_VALUE},
-		{"transfac", NO_VALUE},
-		{"verbosity", REQUIRED_VALUE},
+    {"motif-pthresh", REQUIRED_VALUE},
+    {"o", REQUIRED_VALUE},
+    {"oc", REQUIRED_VALUE},
+    {"output-ethresh", REQUIRED_VALUE},
+    {"output-pthresh", REQUIRED_VALUE},
+    {"output-qthresh", REQUIRED_VALUE},
+    {"parse-genomic-coord", NO_VALUE},
+    {"psp", REQUIRED_VALUE},
+    {"prior-dist", REQUIRED_VALUE},
+    {"alpha", REQUIRED_VALUE},
+    {"synth", NO_VALUE},
+    {"text", NO_VALUE},
+    {"transfac", NO_VALUE},
+    {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE}
   };
   const int num_options = sizeof(mcast_options) / sizeof(cmdoption);
@@ -139,7 +137,7 @@ static void process_command_line(
     "USAGE: mcast [options] <query> <database>\n"
      "\n"
      "  [ --alpha <value> ]           The fraction of all TF binding sites that are binding sites\n"
-     "                                for the TF of interest. Used in the calcultion of PSP. (default 1.0)\n"
+     "                                for the TF of interest. Used in the calculation of PSP. (default 1.0)\n"
      "  [--bgfile <file>]             File containing n-order Markov background model\n"
      "  [--max-gap <value>]           Maximum allowed distance between adjacent hits\n"
      "                                (default = 50)\n"
@@ -295,11 +293,12 @@ static void build_scan_options_from_mcast_options(
   int argc,
   char *argv[],
   MCAST_OPTIONS_T *mcast_options,
+  ALPH_T *alph,
   MHMMSCAN_OPTIONS_T *scan_options
 ) {
 
   init_mhmmscan_options(scan_options);
-  scan_options->alphabet = DNA_ALPH;
+  scan_options->alphabet = alph_hold(alph);
   scan_options->bg_filename = mcast_options->bg_filename;
   scan_options->command_line = get_command_line(argc, argv);
   scan_options->motif_filename = mcast_options->motif_filename;
@@ -330,6 +329,11 @@ static void build_scan_options_from_mcast_options(
     = make_path_to_file(etc_dir, CONSTANTS_STYLESHEET);
   scan_options->constants_stylesheet_local_path
     = make_path_to_file(mcast_options->output_dirname, CONSTANTS_STYLESHEET);
+  const char* ICONS_STYLESHEET = "icons.xsl";
+  scan_options->icons_stylesheet_path
+    = make_path_to_file(etc_dir, ICONS_STYLESHEET);
+  scan_options->icons_stylesheet_local_path
+    = make_path_to_file(mcast_options->output_dirname, ICONS_STYLESHEET);
   const char* BLOCK_DIAGRAM_STYLESHEET = "block-diagram.xsl";
   scan_options->diagram_stylesheet_path 
     = make_path_to_file(etc_dir, BLOCK_DIAGRAM_STYLESHEET);
@@ -418,7 +422,8 @@ void read_motifs(
   MCAST_OPTIONS_T *options, // IN
   ARRAY_T **background,     // OUT
   int *num_motifs,          // OUT
-  MOTIF_T **motif_array     // OUT
+  MOTIF_T **motif_array,    // OUT
+  ALPH_T **alph             // OUT
 ) {
 
   BOOLEAN_T has_reverse_strand;
@@ -451,16 +456,11 @@ void read_motifs(
     }
   }
   *background = mread_get_background(mread);
+  *alph = alph_hold(mread_get_alphabet(mread));
   mread_destroy(mread);
 
   // Turn tree into simple array
   motif_tree_to_array(motifs, motif_array, num_motifs);
-
-  // Check the alphabet used by the motifs
-  ALPH_T alphabet = get_motif_alph(motif_at(*motif_array, 0));
-  if (alphabet != DNA_ALPH) {
-    die("The provided motifs don't seem to be from DNA.");
-  }
 
   rbtree_destroy(motifs);
 
@@ -502,7 +502,7 @@ static void build_hmm_from_motifs(
  *
  * This function purges half of the items in the heap in
  * order of increasing pvalue. It may purge more than half
- * of the items in order to make sure that all reamining items
+ * of the items in order to make sure that all remaining items
  * have p-values less than the minimum pvalue of the matches discarded.
  *
  * It returns the minimum pvalue discarded.
@@ -512,7 +512,7 @@ static double purge_match_heap(HEAP *match_heap) {
   // How many matches do we need to delete?
   int num_matches_to_delete = get_num_nodes(match_heap) / 2;
   if (verbosity >= NORMAL_VERBOSE) {
-	  fprintf(
+          fprintf(
       stderr,
       "%d matches stored. Need to delete at least %d matches.\n",
       get_num_nodes(match_heap),
@@ -708,6 +708,7 @@ static double mcast_read_and_score(
       dp_matrix = allocate_matrix(dp_rows, dp_cols + 1);
       trace_matrix = allocate_matrix(dp_rows, dp_cols + 1);
     }
+
     // Fill in the DP matrix.
     repeated_match_algorithm(
       options->dp_thresh,
@@ -762,7 +763,7 @@ static double mcast_read_and_score(
       // Save the score and sequence length.  Keep track of maximum length
       // and smallest score.
       //
-      if (viterbi_score > LOG_SMALL) {		/* don't save tiny scores */
+      if (viterbi_score > LOG_SMALL) {          /* don't save tiny scores */
 
         // Save unscaled score and sequence length for calculating EVD. 
         // For this application we're going to use reservoir sampling
@@ -799,11 +800,11 @@ static double mcast_read_and_score(
         gc = (get_seq_gc(end, sequence) - get_seq_gc(start, sequence)) / n;
 
         if (sample_score) {
-          score_set->scores[score_index].s = viterbi_score;	/* unscaled score */
+          score_set->scores[score_index].s = viterbi_score;     /* unscaled score */
           score_set->scores[score_index].t = length;
           score_set->scores[score_index].nhits = nhits;
           score_set->scores[score_index].span = span;
-          score_set->scores[score_index].gc = gc; 
+          score_set->scores[score_index].gc = gc;          
           if (length > score_set->max_t) {
             score_set->max_t = length;
           }
@@ -821,7 +822,7 @@ static double mcast_read_and_score(
           &evd_set,
           mcast_match_heap,
           options->dp_thresh
-        );
+        );        
       }
 
       double pvalue = NaN();
@@ -888,7 +889,7 @@ static double mcast_read_and_score(
         set_mcast_match_stop(mcast_match, seq_offset + end_match);
         add_node_heap(mcast_match_heap, mcast_match);
         myfree(match_seq);
-
+        
         int num_nodes = get_num_nodes(mcast_match_heap);
         int max_nodes = get_max_size(mcast_match_heap);
         if (num_nodes == max_nodes) {
@@ -1124,6 +1125,7 @@ static void write_mcast_results(
   copy_file(options->text_stylesheet_path, options->text_stylesheet_local_path);
   copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
   copy_file(options->constants_stylesheet_path, options->constants_stylesheet_local_path);
+  copy_file(options->icons_stylesheet_path, options->icons_stylesheet_local_path);
   copy_file(options->diagram_stylesheet_path, options->diagram_stylesheet_local_path);
 
   // Output HTML
@@ -1166,6 +1168,7 @@ static void mcast(
   int argc, 
   char* argv[], 
   MCAST_OPTIONS_T *mcast_options, 
+  ALPH_T *alph,
   MHMM_T *hmm, 
   int num_motifs,
   MOTIF_T *motifs,
@@ -1182,7 +1185,7 @@ static void mcast(
 
   // Set the mhmmscan options from the mcast options
   MHMMSCAN_OPTIONS_T scan_options;
-  build_scan_options_from_mcast_options(argc, argv, mcast_options, &scan_options);
+  build_scan_options_from_mcast_options(argc, argv, mcast_options, alph, &scan_options);
 
   double    start_time;  // Time at start of sequence processing. 
   double    end_time;    // Time at end of sequence processing. 
@@ -1228,11 +1231,11 @@ static void mcast(
 
   if (scan_options.pam_distance == -1) {
     scan_options.pam_distance 
-      = (hmm->alph == PROTEIN_ALPH) ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM;
+      = (alph_is_builtin_protein(hmm->alph) ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM);
   }
   if (!scan_options.beta_set)  {
     scan_options.beta 
-      = (hmm->alph == PROTEIN_ALPH) ? DEFAULT_PROTEIN_BETA : DEFAULT_DNA_BETA;
+      = (alph_is_builtin_protein(hmm->alph) ? DEFAULT_PROTEIN_BETA : DEFAULT_DNA_BETA);
   }
 
   free_array(hmm->background);
@@ -1361,7 +1364,7 @@ static void mcast(
   end_time = myclock();
   double duration = (end_time - start_time) / 1E6;
   fprintf(stderr, "Elapsed time: %g seconds\n", duration);
-
+  
 }
 
 
@@ -1379,11 +1382,22 @@ int main(int argc, char* argv[]) {
   my_srand(100);
 
   // Read the motifs from the file.
+  ALPH_T *alph, *dna_alph;
   ARRAY_T *background;
   int num_motifs = 0;
   MOTIF_T *motifs = NULL;
   MHMM_T *hmm = NULL;
-  read_motifs(&options, &background, &num_motifs, &motifs);
+  read_motifs(&options, &background, &num_motifs, &motifs, &alph);
+
+  // Check the alphabet
+  // Note that we may be able to relax this constraint to any alphabet that has
+  // 2 complementary pairs.
+  dna_alph = alph_dna();
+  if (!alph_equal(dna_alph, alph)) {
+    die("The provided motifs don't seem to be in the builtin DNA alphabet.");
+  }
+  alph_release(dna_alph);
+  dna_alph = NULL;
 
   // Build the HMM from the motifs.
   build_hmm_from_motifs(&options, background, num_motifs, motifs, &hmm);
@@ -1391,7 +1405,7 @@ int main(int argc, char* argv[]) {
   // Set up sequence input
   DATA_BLOCK_READER_T *fasta_reader = new_seq_reader_from_fasta(
     options.parse_genomic_coord,
-    DNA_ALPH,
+    alph,
     options.seq_filename
   );
 
@@ -1419,6 +1433,7 @@ int main(int argc, char* argv[]) {
     argc, 
     argv, 
     &options, 
+    alph,
     hmm, 
     num_motifs, 
     motifs, 

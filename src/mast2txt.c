@@ -85,7 +85,7 @@ time_t status_delay = 5; //minimum time between status messages
 /*}}}*/
 
 /* structs and enums {{{*/
-typedef enum {Combine, Separate, Norc, Protein} STYPE;
+typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 typedef enum {PRESET, BGFILE, SEQCOMP} ATYPE;
 
 typedef struct alphsym ALPHSYM_T;
@@ -1239,12 +1239,12 @@ int compare_scores(const void *v1, const void *v2) {
   return 0;
 }
 
-int ld_str(char *value, void *data) {
+static int ld_str(char *value, void *data) {
   copy_string((char**)data, value);
   return 0;
 }
 
-int ld_char(char *value, void *data) {
+static int ld_char(char *value, void *data) {
   int i;
   char c;
   for (i = 0; value[i] != '\0'; ++i) {
@@ -1264,7 +1264,7 @@ int ld_char(char *value, void *data) {
   return 0;
 }
 
-int ld_int(char *value, void *data) {
+static int ld_int(char *value, void *data) {
   long parsed_value;
   char *end_ptr;
   errno = 0;
@@ -1278,7 +1278,7 @@ int ld_int(char *value, void *data) {
 
 
 
-int ld_llong(char *value, void *data) {
+static int ld_llong(char *value, void *data) {
   long long parsed_value;
   char *end_ptr;
   errno = 0;
@@ -1289,7 +1289,7 @@ int ld_llong(char *value, void *data) {
   return 0;
 }
 
-int ld_double(char *value, void *data) {
+static int ld_double(char *value, void *data) {
   double parsed_value;
   char *end_ptr;
   errno = 0;
@@ -1300,7 +1300,7 @@ int ld_double(char *value, void *data) {
   return 0;
 }
 
-int ld_multi(char *value, void *data) {
+static int ld_multi(char *value, void *data) {
   int found;
   MULTI_T *attr;
   attr = (MULTI_T*)data;
@@ -1381,9 +1381,9 @@ void start_ele_remove_correlated(PARSER_STATE_T *ps, const xmlChar **attrs) {
 }
 
 void start_ele_strand_handling(PARSER_STATE_T *ps, const xmlChar **attrs) {
-  char* opts_value[4] = {"combine", "norc", "protein", "separate"};
-  int outs_value[4] = {Combine, Norc, Protein, Separate};
-  MULTI_T multi_value = {.count = 4, .options = opts_value, .outputs = outs_value, .target = &(ps->strand_handling)};
+  char* opts_value[5] = {"combine", "norc", "protein", "separate", "unstranded"};
+  int outs_value[5] = {Combine, Norc, Unstranded, Separate, Unstranded};
+  MULTI_T multi_value = {.count = 5, .options = opts_value, .outputs = outs_value, .target = &(ps->strand_handling)};
   char* names[1] = {"value"};
   int (*parsers[1])(char*, void*) = {ld_multi};
   void *data[1] = {&multi_value};

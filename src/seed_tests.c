@@ -43,7 +43,7 @@ int main(
   char *argv[]  ///< Not used.
 )
 {
-  // hashing is used => need to initialise hashalph:
+  // hashing is used in seed.c => need to initialise hashalph:
   int alength = setup_hash_alph(DNA0);
 
   new_seed_tests();

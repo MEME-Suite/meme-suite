@@ -212,13 +212,13 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -primaryi <num>  index of motif to select as the primary motif\n"
     "                     counting from 1; default: 1\n"
     "    -keepprimary     by default all occurrences of the primary othe\n"
-    "			  than the chosen one are erased to reduce the\n"
-    "			  number of motifs whose apparent enrichment is due\n"
-    "			  to multiple occurrences of the primary moiff. Ifi\n"
-    "			  the same file is specified for the primary and\n"
+    "                     than the chosen one are erased to reduce the\n"
+    "                     number of motifs whose apparent enrichment is due\n"
+    "                     to multiple occurrences of the primary moiff. Ifi\n"
+    "                     the same file is specified for the primary and\n"
     "                     secondary motifs, then this option will override\n"
-    "		          erasing and primary-primary spacings will be\n"
-    "			  analyzed.\n"
+    "                     erasing and primary-primary spacings will be\n"
+    "                     analyzed.\n"
     "                     is excluded but specifying this option keeps it\n"
     "    -inc <pattern>   name pattern to select as secondary motif; may be\n"
     "                     repeated; default: all motifs are used\n"
@@ -468,7 +468,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
           usage(options, "Odds ratio must be positive but got \"%s\".", optarg);
         }
         break;
-        break;
       case '?':           //unrecognised or ambiguous argument
         bad_argument = TRUE;
     }
@@ -511,32 +510,36 @@ static void create_spamo_output_directory(SPAMO_OPTIONS_T *options) {
 /**************************************************************************
  * Get the background distribution.
  **************************************************************************/
-static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options) {
+static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options, ALPH_T *alph) {
   ARRAY_T *bg;
-  ALPH_T alph;
-  // SpaMo is DNA only
-  alph = DNA_ALPH;
+  int i;
+  char *source;
   //calculate the background from the sequences
   if (options->bg_filename) {
-    bg = get_file_frequencies(&alph, options->bg_filename, NULL);
-    DEBUG_FMT(NORMAL_VERBOSE, "Using supplied background: "
-        "A %.5f C %.5f G %.5f T %.5f\n", get_array_item(0, bg),
-        get_array_item(1, bg), get_array_item(2, bg), get_array_item(3, bg));
+    bg = get_file_frequencies(alph, options->bg_filename);
+    source = "supplied";
   } else {
     bg = calc_bg_from_file(alph, options->sequences_file, FALSE);
-    DEBUG_FMT(NORMAL_VERBOSE, "Using calculated background: "
-        "A %.5f C %.5f G %.5f T %.5f\n", get_array_item(0, bg),
-        get_array_item(1, bg), get_array_item(2, bg), get_array_item(3, bg));
+    source = "calculated";
+  }
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Using %s background: ", source);
+    for (i = 0; i < alph_size_core(alph); i++) {
+      if (i != 0) fputs(" ", stderr);
+      fprintf(stderr, "%c %.5f", alph_char(alph, i), get_array_item(i, bg));
+    }
+    fputs("\n", stderr);
   }
   return bg;
 }
+
 
 /**************************************************************************
  * Loads the primary motif using the information specified in the options
  * and the pre-calculated background.
  **************************************************************************/
-static void load_primary_motif(SPAMO_OPTIONS_T *options, ARRAY_T *background, 
-    MOTIF_DB_T **primary_db, MOTIF_T **primary_motif) {
+static void load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
+    ARRAY_T *background, MOTIF_DB_T **primary_db, MOTIF_T **primary_motif) {
   int i;
   MREAD_T *mread;
   MOTIF_T *motif;
@@ -583,9 +586,12 @@ static void load_primary_motif(SPAMO_OPTIONS_T *options, ARRAY_T *background,
   }
   mread_destroy(mread);
   (*primary_db)->loaded = i;
-  if (*primary_motif == NULL) die("No acceptable primary motif found.\n");
-  if (get_motif_alph(*primary_motif) != DNA_ALPH) die("Primary motif is not a DNA motif.\n");
   (*primary_db)->excluded = (*primary_db)->loaded - 1;
+  if (*primary_motif == NULL) die("No acceptable primary motif found.\n");
+  if (!alph_equal(alph, get_motif_alph(*primary_motif))) {
+    die("Primary motif uses a %s alphabet when a %s alphabet was expected.\n",
+        alph_name(get_motif_alph(*primary_motif)), alph_name(alph));
+  }
 }
 
 /**************************************************************************
@@ -595,6 +601,7 @@ static void load_primary_motif(SPAMO_OPTIONS_T *options, ARRAY_T *background,
  **************************************************************************/
 static void calculate_trimmed_filtered_sequences(
   SPAMO_OPTIONS_T *options, 
+  ALPH_T *alph,
   MOTIF_T *primary_motif, 
   ARRAY_T *background, 
   char **trimmed_sequence_data, 
@@ -610,9 +617,6 @@ static void calculate_trimmed_filtered_sequences(
   char *seq_dest, *p1, *p2, *n1, *name;
   FILE *fasta_fp;
   BOOLEAN_T created;
-
-  //FIXME for alphabet project
-  ALPH_T alph = DNA_ALPH;
 
   *sequence_db = create_sequence_db(options->sequences_file);
 
@@ -638,13 +642,14 @@ static void calculate_trimmed_filtered_sequences(
   //  2) the background frequencies of the letters
   int *min_similarity = (int*) mm_malloc((comp_len+1) * sizeof(int));
   {
-  //FIXME for alphabet project
-    double a_prob = get_array_item(alph_index(alph, 'A'), background);
-    double c_prob = get_array_item(alph_index(alph, 'C'), background);
-    double g_prob = get_array_item(alph_index(alph, 'G'), background);
-    double t_prob = get_array_item(alph_index(alph, 'T'), background);
-    double bg_match_prob = (a_prob*a_prob) + (c_prob*c_prob) + (g_prob*g_prob) + (t_prob*t_prob);
-    //printf("bg_match_prob %f sequence_similarity %f\n", bg_match_prob, options->sequence_similarity);
+    // TODO check that this makes sense
+    double bg_match_prob = 0;
+    for (i = 0; i < alph_size_core(alph); i++) {
+      double bgfreq = get_array_item(i, background);
+      bg_match_prob += (bgfreq * bgfreq);
+    }
+
+    printf("bg_match_prob %f sequence_similarity %f\n", bg_match_prob, options->sequence_similarity);
     if (bg_match_prob >= options->sequence_similarity) 
       die("Value of -shared (%.2f) must be greater than expected similarity (%.2f).\n", options->sequence_similarity, bg_match_prob);
     // Lookup-table for the mininum number of matches required at each length to be too similar.
@@ -654,7 +659,7 @@ static void calculate_trimmed_filtered_sequences(
     double p2 = options->sequence_similarity;
     double q2 = 1 - p2;
     int r;
-    double odds = options->odds;		// Desired odds ratio.
+    double odds = options->odds; // Desired odds ratio.
     for (r=1; r<=comp_len; r++) {
       int t = (log(odds) - (r * log(q1/q2))) / log( (p1*q2)/(p2*q1) );
       double odds = pow(p1/p2, t) * pow(q1/q2, r-t);
@@ -668,7 +673,7 @@ static void calculate_trimmed_filtered_sequences(
   if (!open_file(options->sequences_file, "r", FALSE, "FASTA sequences", 
         "sequences", &fasta_fp)) exit(EXIT_FAILURE);
   count = 0;
-  read_many_fastas(DNA_ALPH, fasta_fp, MAX_SEQ, &count, &all_sequences);
+  read_many_fastas(alph, fasta_fp, MAX_SEQ, &count, &all_sequences);
   fclose(fasta_fp);
   DEBUG_FMT(NORMAL_VERBOSE, "Loaded %d Sequences\n", count);
   (*sequence_db)->loaded = count;
@@ -741,12 +746,12 @@ static void calculate_trimmed_filtered_sequences(
       if (match < 0) match = -match;
       p1 = sequence->data+(match - margin - 1);
       for (i=0; i<trim_len; i++) {
-	if (alph_is_ambiguous(alph, p1[i])) {
-	  DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": ambiguous characters in margins.\n", sequence->name);
-	  rbtree_delete(seqs, node, NULL, NULL);
-	  nomatch_count++;
-	  break;
-	}
+        if (alph_is_ambiguous(alph, p1[i])) {
+          DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": ambiguous characters in margins.\n", sequence->name);
+          rbtree_delete(seqs, node, NULL, NULL);
+          nomatch_count++;
+          break;
+        }
       }
       node = next;
     }
@@ -754,7 +759,7 @@ static void calculate_trimmed_filtered_sequences(
     (*sequence_db)->excluded_ambigs = nomatch_count;
   }
 
-  // Remove sequences that are too similar to each other in the margin around the match.
+  // Remove sequences that are too similar to each other in the margin around the match
   if (options->sequence_similarity > 0 && options->sequence_similarity < 1 ) {
     DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
 
@@ -770,52 +775,51 @@ static void calculate_trimmed_filtered_sequences(
 
       // Create reverse complement of sequence for similarity check.
       p1 = sequence->data+(match - margin - 1);
-      copy_string_with_rc(p1, revcomp1, trim_len, TRUE);
+      copy_string_with_rc(alph, p1, revcomp1, trim_len, TRUE);
 
       // Compare with second sequence on both strands.
       for (node2=rbtree_next(node); node2 != NULL; node2=rbtree_next(node2)) {
-	next = rbtree_next(node2);
-	sequence2 = (SEQUENCE_T*)rbtree_value(node2);
+        next = rbtree_next(node2);
+        sequence2 = (SEQUENCE_T*)rbtree_value(node2);
         match2 = get_array_item(0, sequence2->primary_matches);
-	if (match2 < 0) match2 = -match2;
+        if (match2 < 0) match2 = -match2;
 
         // TLB: Check similarity with reverse complement of second sequence, too.
-	p1 = sequence->data+(match - margin - 1);
-	p2 = sequence2->data+(match2 - margin - 1);
+        p1 = sequence->data+(match - margin - 1);
+        p2 = sequence2->data+(match2 - margin - 1);
         n1 = revcomp1;
-	pos_similarity = neg_similarity = 0;
-	int j;
-	for (j = 0; j < comp_len; j++) {
-	  i = perm[j];			// Compare positions in random order.
-	  if (p1[i] == p2[i]) {
-	    ++pos_similarity;
-	  }
-	  if (n1[i] == p2[i]) {
-	    ++neg_similarity;
-	  }
-	   
+        pos_similarity = neg_similarity = 0;
+        int j;
+        for (j = 0; j < comp_len; j++) {
+          i = perm[j];                  // Compare positions in random order.
+          if (p1[i] == p2[i]) {
+            ++pos_similarity;
+          } 
+          if (n1[i] == p2[i]) {
+            ++neg_similarity;
+          } 
+
           if (pos_similarity <= min_similarity[j+1] && neg_similarity < min_similarity[j+1]) break;
-	} // compare sequences
+        } // compare sequences
         similarity = pos_similarity > neg_similarity ? pos_similarity : neg_similarity;
 
         // Remove second sequence if too similar to either strand of first sequence.
-	if (j == comp_len && (double)similarity/comp_len > seq_similarity) {
-          if (verbosity == DUMP_VERBOSE && neg_similarity > pos_similarity) {	// create reverse complement string
+        if (j == comp_len && (double)similarity/comp_len > seq_similarity) {
+          if (verbosity == DUMP_VERBOSE && neg_similarity > pos_similarity) {   // create reverse complement string
             char *seq2 = sequence2->data+(match2 - margin - 1);
-	    int ii;
-            copy_string_with_rc(seq2, revcomp2, trim_len, TRUE);
+            copy_string_with_rc(alph, seq2, revcomp2, trim_len, TRUE);
           }
-	  DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s %s\".\n%*.*s\n%*.*s\n", 
-	      sequence2->name, 
-	      (int)(((double)similarity / comp_len) * 100 + 0.5), 
+          DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s %s\".\n%*.*s\n%*.*s\n", 
+              sequence2->name, 
+              (int)(((double)similarity / comp_len) * 100 + 0.5), 
               neg_similarity > pos_similarity ? "(rc)" : "",
               sequence->name, 
               trim_len, trim_len, sequence->data+(match - margin - 1),
               trim_len, trim_len, neg_similarity > pos_similarity ? revcomp2 : sequence2->data+(match2 - margin - 1)
           );
-	  rbtree_delete(seqs, node2, NULL, NULL);
-	  duplicate_count++;
-	}
+          rbtree_delete(seqs, node2, NULL, NULL);
+          duplicate_count++;
+        }
       } // node2
     } // node1
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Similar Sequences\n", duplicate_count);
@@ -864,16 +868,15 @@ static void calculate_trimmed_filtered_sequences(
       sequence = (SEQUENCE_T*)rbtree_value(node);
       int n_primary_matches = get_array_length(sequence->trimmed_primary_matches);
       if (n_primary_matches > 1) {
-	DEBUG_FMT(DUMP_VERBOSE, "Erasing %d extra matches in sequence \"%s\".\n", n_primary_matches, sequence->name);
-	for (i=0; i<n_primary_matches; i++) {
-	  int position = get_array_item(i, sequence->trimmed_primary_matches);
-	  position = (position < 0) ? -(position+1) : position-1; // positions are 1-relative 
+        DEBUG_FMT(DUMP_VERBOSE, "Erasing %d extra matches in sequence \"%s\".\n", n_primary_matches, sequence->name);
+        for (i = 0; i < n_primary_matches; i++) {
+          int position = get_array_item(i, sequence->trimmed_primary_matches);
+          position = (position < 0) ? -(position+1) : position-1; // positions are 1-relative 
           if (position == margin) continue; // Don't erase main primary match.
-//FIXME: use different "don't care" character for other alphabets
           // Erase extra primary match
-          for (j=0; j<width; j++, position++) sequence->data[position] = 'N';
-	}
-	erased_count += n_primary_matches - 1;
+          for (j = 0; j < width; j++, position++) sequence->data[position] = alph_wildcard(alph);
+        }
+        erased_count += n_primary_matches - 1;
       }
       node = next;
     }
@@ -916,8 +919,8 @@ static inline void clump_warning(int *current, int type, char *msg, char *file, 
 #define NO_WARNING 0
 #define DUPLICATE_WARNING 1
 #define MARGIN_WARNING 2
-static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAY_T *background,
-    ARRAYLST_T **secondary_dbs, RBTREE_T **secondary_motifs) {
+static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ALPH_T *alph,
+    ARRAY_T *background, ARRAYLST_T **secondary_dbs, RBTREE_T **secondary_motifs) {
   BOOLEAN_T check_primary, keep, created;
   RBNODE_T *node;
   MREAD_T *mread;
@@ -949,6 +952,11 @@ static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAY_T *background,
     mread_set_background(mread, background);
     mread_set_pseudocount(mread, options->pseudocount);
     mread_set_trim(mread, options->trim_bit_threshold);
+    // check the alphabet
+    if (!alph_equal(alph, mread_get_alphabet(mread))) {
+      die("Secondary motif database uses a %s alphabet when a %s alphabet was expected.\n",
+        alph_name(mread_get_alphabet(mread)), alph_name(alph));
+    }
     //scan the arraylist
     for (index = 0; mread_has_motif(mread); ++index) {//loop over the motifs
       db->loaded += 1;
@@ -1053,15 +1061,15 @@ static void load_secondary_matches(
       if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "%s\n", get_motif_id(smotif->motif));
       //scan
       scan_spamo_secondary(options->margin, options->score_threshold, options->use_best_secondary, background,
-	  smotif->motif, sequences, matches, hits, hits_size);
+          smotif->motif, sequences, matches, hits, hits_size);
       //process
       process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
-	  test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
+          test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
       //dump sequences (if requested)
       if (options->dump_seqs && smotif->sig_count > 0 && smotif->passes_evalue_cutoff) {
-	output_sequence_matches(options->outdir, options->margin, 
-	options->bin, options->pvalue_cutoff, options->dump_sig_only,
-	sequences, primary_motif, smotif, matches);
+        output_sequence_matches(options->outdir, options->margin, 
+        options->bin, options->pvalue_cutoff, options->dump_sig_only,
+        sequences, primary_motif, smotif, matches);
       }
     }
     if (count % report_step == 0) {
@@ -1234,14 +1242,12 @@ static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
   fputs( //"# WARNING: this file is not sorted!\n"
     "# prim_id\tprim_alt\t"
     "sec_db\tsec_id\tsec_alt\t"
-    "l_trim\tr_trim\t"
     "red_db\tred_id\tred_alt\t"
     "E-value\t"
     "gap\t"
     "orient\t"
     "count\t"
     "total\t"
-    "unadj-pv\t"
     "p-value\t",
     text_file
   );
@@ -1259,8 +1265,6 @@ void end_spamo_text(FILE *text_file) {
     "# sec_db:\tThe name of the database (file name) that contains the secondary motif.\n"
     "# sec_id:\tA name for the motif that is unique in the motif database file.\n"
     "# sec_alt:\tAn alternate name of the secondary motif that may be provided\n#\t\tin the motif database file.\n"
-    "# l_trim:\tThe number of positions trimmed from the left side of\n#\t\tthe secondary motif.\n"
-    "# r_trim:\tThe number of positions trimmed from the right side of\n#\t\tthe secondary motif.\n"
     "# red_db:\tThe name of the database (file name) that contains the redundant motif.\n"
     "# red_id:\tA name for the redundant motif that is unique in the motif database file.\n"
     "# red_alt:\tAn alternate name of the redundant motif that may be provided\n#\t\tin the motif database file.\n"
@@ -1269,7 +1273,6 @@ void end_spamo_text(FILE *text_file) {
     "# orient:\tThe (combination) of quadrants for which occurrences\n#\t\tof this spacing are combined\n"
     "# count:\tThe number of occurrences of the secondary motif with the\n#\t\tgiven spacing and orientation to the primary motif.\n"
     "# total:\tThe total number of occurrences of the secondary motif within the\n#\t\tmargins around the best primary motif occurrence.\n"
-    "# unadj-pv:\tThe p-value of the gap, adjusted only for\n#\t\tthe number of gaps tested (as controlled by the -range switch).\n"
     "# p-value:\tThe p-value of the gap and orientation, adjusted for\n#\t\tnine combinations of quadrants times the number of gaps tested\n#\t\t(as controlled by the -range switch).\n",
     text_file);
   fclose(text_file);
@@ -1504,7 +1507,6 @@ void output_xml(
   if (buffer != NULL) free(buffer);
   buffer = NULL;
   free(xml_file);
-
 }
 
 /**************************************************************************
@@ -1537,6 +1539,7 @@ cleanup:
  **************************************************************************/
 int main(int argc, char **argv) {
   SPAMO_OPTIONS_T options;
+  ALPH_T *alph;
   char *trimmed_sequence_data;
   SEQUENCE_DB_T *sequence_db;
   RBTREE_T *sequences;
@@ -1556,19 +1559,23 @@ int main(int argc, char **argv) {
   start_clock = clock();
 
   process_arguments(argc, argv, &options);
+  // TODO ideally I should get this from the primary motif but there is a 
+  // chicken and egg problem with calculating a background from sequences
+  // which will have to be resolved by changing how motif reader works
+  alph = alph_dna();
   
   srand(options.prng_seed);
 
   create_spamo_output_directory(&options);
 
-  background = load_or_calculate_background(&options);
+  background = load_or_calculate_background(&options, alph);
 
-  load_primary_motif(&options, background, &primary_db, &primary_motif);
+  load_primary_motif(&options, alph, background, &primary_db, &primary_motif);
 
-  calculate_trimmed_filtered_sequences(&options, primary_motif, background, 
+  calculate_trimmed_filtered_sequences(&options, alph, primary_motif, background, 
       &trimmed_sequence_data, &sequence_db, &sequences);
 
-  load_secondary_motifs(&options, background, &secondary_dbs, &secondary_motifs);
+  load_secondary_motifs(&options, alph, background, &secondary_dbs, &secondary_motifs);
 
   load_secondary_matches(&options, sequences, primary_motif, secondary_dbs, secondary_motifs, background);
 
@@ -1607,6 +1614,7 @@ int main(int argc, char **argv) {
   //create the html
   if (! options.text_only) output_html(&options);
 
+  alph_release(alph);
   //free the command line options information
   cleanup_options(&options);
 

@@ -16,7 +16,7 @@
 struct fscope {
   int options_found;
   int options_returned;
-  ALPH_T alphabet;
+  ALPH_T* alphabet;
   ARRAY_T *background;
 };
 
@@ -53,6 +53,9 @@ static CTX_T* create_parser_data(int options, const char *optional_filename) {
 static void destroy_parser_data(CTX_T *data) {
   linklst_destroy_all(data->motif_queue, destroy_motif);
   linklst_destroy_all(data->errors, free);
+  if (data->fscope.alphabet) {
+    alph_release(data->fscope.alphabet);
+  }
   if (data->fscope.background) {
     free_array(data->fscope.background);
   }
@@ -90,7 +93,7 @@ void dxml_handle_background(void *ctx, DREME_ALPH_EN alpha, double A, double C,
 
   data = (CTX_T*)ctx;
   data->file_type_match = 4; // it must be a dreme xml file!
-  data->fscope.alphabet = DNA_ALPH;
+  data->fscope.alphabet = alph_dna();
   data->fscope.background = allocate_array(4);
   bg = data->fscope.background;
   set_array_item(0, A, bg);
@@ -117,10 +120,10 @@ void dxml_start_motif(void *ctx, char *id, char *seq, int length,
   motif->log_evalue = log10evalue;
   motif->evalue = exp10(log10evalue);
   // both DNA and RNA have 4 letters
-  motif->alph = data->fscope.alphabet;
+  motif->alph = alph_hold(data->fscope.alphabet);
   motif->flags = MOTIF_BOTH_STRANDS; // DREME does not support the concept of single strand scanning (yet)
   // allocate the matrix
-  motif->freqs = allocate_matrix(motif->length, alph_size(motif->alph, ALPH_SIZE));
+  motif->freqs = allocate_matrix(motif->length, alph_size_core(motif->alph));
   motif->scores = NULL; // no scores in DREME xml
   // no url in DREME
   motif->url = strdup("");
@@ -243,7 +246,11 @@ MOTIF_T* dxml_next_motif(void *data) {
   return linklst_pop(parser->data->motif_queue);
 }
 
-ALPH_T dxml_get_alphabet(void *data) {
+/*
+ * WARNING, does not "hold" alphabet. If users wish to keep the alphabet they
+ * must call alph_hold on it themselves.
+ */
+ALPH_T* dxml_get_alphabet(void *data) {
   DXML_T *parser;
   parser = (DXML_T*)data;
   return parser->data->fscope.alphabet;

@@ -15,6 +15,7 @@
     />
   <!-- contains variable site_url -->
   <xsl:include href="constants.xsl"/>
+  <xsl:include href="icons.xsl"/>
   <!-- css includes -->
   <xsl:include href="meme.css.xsl"/>
   <xsl:include href="spamo-to-html.css.xsl"/>
@@ -88,7 +89,7 @@
     <a name="top"/>
     <div class="pad1">
       <div class="prog_logo big">
-        <img src="{$site_url}/doc/images/spamo_icon.png" alt="SpaMo Logo"/>
+        <img src="{$spamo_icon.png}" alt="SpaMo Logo"/>
         <h1>SpaMo</h1>
         <h2>Spaced Motif Analysis Tool</h2>
       </div>

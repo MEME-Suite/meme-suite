@@ -257,7 +257,7 @@ static void teardown (void) {
 }
 
 Suite *make_gomo_suite (void) {
-  Suite *s = suite_create("\nUnit tests for gomo\n");
+  Suite *s = suite_create("gomo");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, read_csv_file);

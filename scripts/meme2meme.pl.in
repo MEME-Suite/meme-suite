@@ -11,7 +11,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
-use MotifUtils qw(intern_to_iupac intern_to_meme read_background_file parse_double round);
+use MotifUtils qw(intern_to_iupac intern_to_meme load_alphabet read_background_file parse_double round);
 
 use Data::Dumper;
 use Fcntl qw(O_RDONLY);
@@ -137,7 +137,7 @@ sub parse_meme_xml {
   # make a background (unless we already have one)
   unless (%bg) {
     if ($bg_file) {
-      %bg = &read_background_file($is_dna, $bg_file);
+      %bg = &read_background_file(&load_alphabet($is_dna), $bg_file);
     } else {
       my $bg_data = $doc->{MEME}->[0]->{model}->[0]->{background_frequencies}->[0];
       my $bg_array = $bg_data->{alphabet_array}->[0]->{value};
@@ -283,7 +283,7 @@ sub parse_meme_html {
       } elsif ($name eq "bgfreq") { # background frequency
         unless (%bg) {
           if ($bg_file) {
-            %bg = &read_background_file($is_dna, $bg_file);
+            %bg = &read_background_file(&load_alphabet($is_dna), $bg_file);
           } else {
             my @freqs = split(/\s+/, $value);
             for (my $i = 0; $i < scalar(@alphabet); $i++) {
@@ -485,7 +485,7 @@ sub parse_meme_text {
   # setup the background unless it has already been done
   unless (%bg) {
     if ($bg_file) {
-      %bg = &read_background_file($is_dna, $bg_file);
+      %bg = &read_background_file(&load_alphabet($is_dna), $bg_file);
     } else {
       while ($line = <$fp>) {
         if ($line =~ m/Background letter frequencies \(from(\s+[^\)]*)?/) {

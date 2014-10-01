@@ -80,11 +80,15 @@ function position_popup(anchor, popup, position) {
     page_w = document.body.clientWidth;
   }
   // check the position type is defined
-  if (typeof position !== "undefined") {
+  if (typeof position !== "number") {
     position = 0;
   }
   // calculate the popup position
   switch (position) {
+    case 1:
+      p_x = a_x + a_w + spacer;
+      p_y = a_y + (a_h / 2) - (p_h / 2);
+      break;
     case 0:
     default:
       p_x = a_x + (a_w / 2) - (p_w / 2);
@@ -390,3 +394,44 @@ function add_text_header_cell(row, text, help_topic, cls) {
   }
   add_header_cell(row, node, help_topic, cls);
 }
+
+function setup_help() {
+  "use strict";
+  function _helper(button) {
+    "use strict";
+    var topic;
+    if (button.hasAttribute("data-topic")) {
+      topic = button.getAttribute("data-topic");
+      if (document.getElementById(topic) != null) {
+        button.addEventListener("click", function() {
+          help_popup(button, topic);
+        }, false);
+      } else {
+        button.style.visibility = "hidden";
+      }
+    }
+  }
+  var help_buttons, i;
+  help_buttons = document.querySelectorAll(".help");
+  for (i = 0; i < help_buttons.length; i++) {
+    _helper(help_buttons[i]);
+  }
+}
+
+function setup_scrollpad() {
+  "use strict";
+  if (document.getElementsByTagName('body')[0].hasAttribute("data-scrollpad") != null && document.getElementById("scrollpad") == null) {
+    window.addEventListener("resize", update_scroll_pad, false);
+    update_scroll_pad();
+  }
+}
+
+// anon function to avoid polluting global scope
+(function() {
+  "use strict";
+  window.addEventListener("load", function load(evt) {
+    window.removeEventListener("load", load, false);
+    setup_help();
+    setup_scrollpad();
+  }, false);
+})();

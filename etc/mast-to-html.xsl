@@ -13,6 +13,7 @@
     doctype-system="http://www.w3.org/TR/html4/loose.dtd"
     />
   <xsl:include href="constants.xsl"/>
+  <xsl:include href="icons.xsl"/>
   <xsl:include href="meme.css.xsl"/>
   <xsl:include href="mast-to-html.css.xsl"/>
   <xsl:include href="utilities.js.xsl"/>
@@ -244,7 +245,7 @@
   <xsl:template name="top">
     <div id="top" class="pad1">
       <div class="prog_logo big">
-        <img src="{$site_url}/doc/images/mast_icon.png" alt="MAST Logo"/>
+        <img src="{$mast_icon.png}" alt="MAST Logo"/>
         <h1>MAST</h1>
         <h2>Motif Alignment &amp; Search Tool</h2>
       </div>

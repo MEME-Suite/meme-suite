@@ -34,7 +34,7 @@ static void write_mhmm_state(
   fprintf(
     model_file, 
     "    type: %s\n", 
-	  convert_enum_type(the_state->type, STATE_STRS, NUM_STATE_T)
+          convert_enum_type(the_state->type, STATE_STRS, NUM_STATE_T)
   );
   fprintf(model_file, "    i_motif: %d\n", the_state->i_motif);
   fprintf(model_file, "    motif_id: %s\n", the_state->motif_id);
@@ -78,7 +78,7 @@ static void write_mhmm_transp(
   fprintf(
     model_file, 
     "Transition probability matrix (%d x %d):\n",
-	  the_hmm->num_states, 
+          the_hmm->num_states, 
     the_hmm->num_states
   );
   for (i_state = 0; i_state < the_hmm->num_states; i_state++) {
@@ -87,11 +87,11 @@ static void write_mhmm_transp(
       value = get_matrix_cell(i_state, j_state, the_hmm->trans);
 
       if (almost_equal(value, 0.0, 0.000001)) {
-	      fprintf(model_file, "0 ");
+              fprintf(model_file, "0 ");
       } else if (almost_equal(value, 1.0, 0.000001)) {
-	      fprintf(model_file, "1 ");
+              fprintf(model_file, "1 ");
       } else {
-	      fprintf(model_file, "%8.6g ", value);
+              fprintf(model_file, "%8.6g ", value);
       }
     }
     fprintf(model_file, "\n");
@@ -119,23 +119,23 @@ void write_mhmm(
   /* Print the header. */
   fprintf(model_file, "MHMM v%s\n", VERSION);
   fprintf(model_file, "type: %s\n", 
-	  convert_enum_type(the_hmm->type, HMM_STRS, NUM_HMM_T));
+          convert_enum_type(the_hmm->type, HMM_STRS, NUM_HMM_T));
   fprintf(model_file, "num_states: %d\n", the_hmm->num_states);
   fprintf(model_file, "num_spacers: %d\n", the_hmm->num_spacers);
   fprintf(model_file, "spacer_length: %d\n", the_hmm->spacer_states);
-  fprintf(model_file, "alph_size: %d\n", the_hmm->alph_size);
+  fprintf(model_file, "alph_size: %d\n", alph_size_core(the_hmm->alph));
     
 
   /* Print the alphabet, minus ambiguous characters. */
   fprintf(model_file, "alphabet: ");
-  for (i_alph = 0; i_alph < the_hmm->alph_size; i_alph++)
-    fprintf(model_file, "%c", the_hmm->alphabet[i_alph]);
+  for (i_alph = 0; i_alph < alph_size_core(the_hmm->alph); i_alph++)
+    fprintf(model_file, "%c", alph_char(the_hmm->alph, i_alph));
   fprintf(model_file, "\n");
 
   // Print the background distribution.
   fprintf(model_file, "background: ");
-  print_sub_array(0, the_hmm->alph_size, the_hmm->background, 8, 7, TRUE,
-		  model_file);
+  print_sub_array(0, alph_size_core(the_hmm->alph), the_hmm->background, 8, 7,
+      TRUE, model_file);
 
   // Print the optional fields.
   if (the_hmm->description != NULL) {
@@ -156,7 +156,7 @@ void write_mhmm(
     write_mhmm_state(
       i_state, 
       &(the_hmm->states[i_state]),
-		  the_hmm->alph_size, 
+      alph_size_core(the_hmm->alph), 
       model_file
     );
   }
@@ -253,11 +253,11 @@ static void write_states_xml(
     if ((the_state.type != START_STATE) && (the_state.type != END_STATE)) {
       fprintf(model_file, "<emission_probabilities>\n");
       fprintf(model_file, "<alphabet_array>\n");
-      for (i_alph = 0; i_alph < the_hmm->alph_size; i_alph++) {
+      for (i_alph = 0; i_alph < alph_size_core(the_hmm->alph); i_alph++) {
         fprintf(
           model_file, 
           "<value letter_id='letter_%c'>%9.7f</value>\n", 
-          the_hmm->alphabet[i_alph],
+          alph_char(the_hmm->alph, i_alph),
           get_array_item(i_alph, the_state.emit)
         );
       }
@@ -272,13 +272,13 @@ static void write_states_xml(
         // Don't print elements for zero transtions.
       }
       else if (almost_equal(value, 1.0, 0.000001)) {
-	      fprintf(
+        fprintf(
           model_file, 
           "<transition to_state_index='%d'>1</transition>\n",
           j_state
         );
       } else {
-	      fprintf(
+        fprintf(
           model_file, 
           "<transition to_state_index='%d'>%8.6g</transition>\n",
           j_state,
@@ -339,19 +339,22 @@ void write_mhmm_xml(
   fprintf(model_file, "</command_line>\n");
 
   // Start the alphabet element
+  // TODO FIXME make output support custom alphabets
   fprintf(model_file, "<alphabet");
   fprintf(
     model_file, 
     " id='%s' length='%d'>\n", 
-    the_hmm->alph_size == 4 ? "nucleotide" : "amino_acid",
-    the_hmm->alph_size
+    (alph_is_builtin_dna(the_hmm->alph) ? "nucleotide" : 
+     (alph_is_builtin_protein(the_hmm->alph) ? "amino_acid" :
+      "custom")),
+    alph_size_core(the_hmm->alph)
   );
-  for (i_alph = 0; i_alph < the_hmm->alph_size; i_alph++) {
+  for (i_alph = 0; i_alph < alph_size_core(the_hmm->alph); i_alph++) {
     fprintf(
       model_file, 
       "<letter id='letter_%c' symbol='%c' />\n", 
-      the_hmm->alphabet[i_alph],
-      the_hmm->alphabet[i_alph]
+      alph_char(the_hmm->alph, i_alph),
+      alph_char(the_hmm->alph, i_alph)
     );
   }
   // Close the alphabet element
@@ -360,11 +363,11 @@ void write_mhmm_xml(
   // Start the background frequencies element
   fprintf(model_file, "<background_frequencies>\n");
   fprintf(model_file, "<alphabet_array>\n");
-  for (i_alph = 0; i_alph < the_hmm->alph_size; i_alph++) {
+  for (i_alph = 0; i_alph < alph_size_core(the_hmm->alph); i_alph++) {
     fprintf(
       model_file, 
       "<value letter_id='letter_%c'>", 
-      the_hmm->alphabet[i_alph]
+      alph_char(the_hmm->alph, i_alph)
     );
     ATYPE item = get_array_item(i_alph, the_hmm->background);
     fprintf(model_file, "%9.7f", item);

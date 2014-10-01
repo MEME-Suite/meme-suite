@@ -13,7 +13,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
-use MotifUtils qw(seq_to_intern intern_to_meme read_background_file);
+use MotifUtils qw(seq_to_intern intern_to_meme load_alphabet read_background_file);
 
 use Getopt::Long;
 use Pod::Usage;
@@ -27,7 +27,10 @@ iupac2meme - Converts IUPAC motifs into MEME motifs.
 iupac2meme [options] <iupac motif>+
 
  Options: 
-  -alpha DNA|PROTEIN            IUPAC alphabet; default: DNA
+  -dna                          use DNA IUPAC alphabet
+  -protein                      use protein IUPAC alphabet
+  -alph <alphabet file>         file with alphabet definition;
+                                default: use DNA IUPAC alphabet
   -numseqs <numseqs>            assume frequencies based on this many 
                                 sequences; default: 20
   -bg <background file>         file with background frequencies of letters; 
@@ -52,7 +55,8 @@ iupac2meme [options] <iupac motif>+
 =cut
 
 # Set option defaults
-my $alph_type = 'DNA';
+my $is_dna = 1;
+my $alph_file = undef;
 my $num_seqs = 20;
 my $bg_file;
 my $pseudo_total = 0;
@@ -62,14 +66,13 @@ my $no_sort = 0;
 my $named = 0;
 my @motif_strings = ();
 
-GetOptions("alpha=s" => \$alph_type, "numseqs=i" => \$num_seqs, 
+GetOptions(
+  "dna" => \$is_dna, "protein" => sub {$is_dna = 0},
+  "alph=s" => \$alph_file, "numseqs=i" => \$num_seqs, 
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds,
   "url=s" => \$url_pattern, "nosort" => \$no_sort, "named" => \$named) or pod2usage(2);
 @motif_strings = @ARGV;
 
-#check alpha type
-$alph_type = uc($alph_type);
-pod2usage("Option -alpha must be either DNA or PROTEIN.") if ($alph_type !~ m/(DNA|PROTEIN)/);
 #check num seqs
 pod2usage("Option -numseqs must have a positive value.") if ($num_seqs < 0);
 #check pseudo total
@@ -80,7 +83,7 @@ pod2usage("At least one IUPAC motif must be specified.") if (!@motif_strings);
 # pair up with names
 my @motif_pairs = ();
 while (@motif_strings) {
-  my $motif_iupac = uc(shift @motif_strings);
+  my $motif_iupac = shift @motif_strings;
   my $motif_name = $named ? shift @motif_strings : $motif_iupac;
   push(@motif_pairs, {iupac => $motif_iupac, name => $motif_name});
 }
@@ -89,7 +92,7 @@ while (@motif_strings) {
 @motif_pairs = sort {$a->{iupac} cmp $b->{iupac}} @motif_pairs unless $no_sort;
 
 # get the background model
-my %bg = &read_background_file($alph_type eq 'DNA', $bg_file);
+my %bg = &read_background_file(&load_alphabet($is_dna, $alph_file), $bg_file);
 
 #
 # convert the IUPAC motifs to MEME format
