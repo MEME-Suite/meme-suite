@@ -381,8 +381,11 @@ extern double		mt_64_to_double;
 #ifdef __cplusplus
 #define MT_EXTERN			/* C++ doesn't need static */
 #else /* __cplusplus */
-//#define MT_EXTERN	extern		/* C (at least gcc) needs extern */
-#define MT_EXTERN	static 		/* C (at least gcc) needs extern */
+#ifndef __APPLE__
+#define MT_EXTERN	extern		/* C (at least gcc) needs extern */
+#else
+#define MT_EXTERN	static 		/* The apple compiler freaks out if the definitions are not static */
+#endif /* __APPLE__ */
 #endif /* __cplusplus */
 #endif /* MT_EXTERN */
 
