@@ -134,8 +134,8 @@ void print_score_set(SCORE_SET score_set, EVD evd) {
   double sigma2 = evd.sigma2;
   double c = evd.c;
 
-  char filename[] = "score-set-x.txt";
-  filename[10] = '0' + g;
+  char filename[100];
+  sprintf(filename, "score-set-%d.txt", g);
   FILE *out = fopen(filename, "w+");
   fprintf(out, "%d\n", num_scores);
   fprintf(out, "%G\n", min_gc);
