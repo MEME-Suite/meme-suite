@@ -544,7 +544,6 @@ AC_CONFIG_FILES([Makefile \
     tests/qvalue/Makefile \
     tests/scaffold/Makefile \
     tests/spamo/Makefile \
-    tests/scripts/Makefile \
     tests/tomtom/Makefile \
     tests/web/Makefile])
 AC_OUTPUT
