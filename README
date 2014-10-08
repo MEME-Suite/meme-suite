@@ -1,9 +1,7 @@
+README
 
-                               README
+***Introduction***           
 
-=============================================================================
-                           Introduction             
-=============================================================================
 The  MEME suite provides online tools for discovering and using protein and 
 DNA sequence motifs.  A motif is a pattern of nucleotides or amino acids that 
 appears repeatedly in a group of related  DNA or protein sequences.  The MEME 
@@ -37,23 +35,21 @@ To cite the full MEME suite, please cite:
 To cite individual tools, please check the citation page:
     http://meme.nbcr.net/meme/doc/cite.html
 
-=============================================================================
-                          Installation         
-=============================================================================
+
+***Installation***       
+
 See doc/install.html for operating system requirements, prerequisite
 software, and installation instructions.
 
-=============================================================================
-                          Documentation 
-=============================================================================
+***Documentation***
+
 Documentation is available online at http://meme.nbcr.net/meme otherwise
 look in the doc/ folder for overview.html as a place to start.
 If you did installation with the --enable-web switch, the html documentation
 will be installed in your <install-path>/web/doc/ directory. 
 
-=============================================================================
-                        Using MEME/MAST
-=============================================================================
+***Using MEME/MAST***
+
 To find out how to use MEME or MAST execute:
     meme
 or
@@ -61,24 +57,21 @@ or
 
 The usage will be printed on stdout.
 
-=============================================================================
-                      Problems and comments 
-=============================================================================
+***Problems and comments*** 
+
 Please address any problems or comments to: 
     meme@sdsc.edu
 or
     https://groups.google.com/forum/#!forum/meme-suite
 
-=============================================================================
-                          Release Notes 
-=============================================================================
+***Release Notes***
+
 See file <distribution-path>/doc/release-notes.html
 or after a basic install see <install-path>/doc/release_notes.html
 or for a website install see <install-path>/web/doc/release-notes.html
 
-=============================================================================
-                          Developers Notes
-=============================================================================
+***Developers Notes***
+
 1. Clone from bitbucket (you have to be granted access to this mercurial repository):
     hg clone ssh://hg@bitbucket.org/tlbailey/meme
 
@@ -89,4 +82,3 @@ or for a website install see <install-path>/web/doc/release-notes.html
     ./bootstrap
     ./configure --enable-web --enable-opt --enable-build-libxml2 --enable-build-libxslt
     make dist
-
