@@ -24,7 +24,7 @@ and that's just the web enabled tools.
 You can download the C source code for MEME suite from
 http://meme.nbcr.net/meme/meme-download.html
 
-You can also use the MEME suite via its website at http://meme.nbcr.net
+You can also use the MEME suite via its website at http://meme.ebi.edu.au.
 
 To cite the full MEME suite, please cite:
     Timothy L. Bailey, Mikael Bodén, Fabian A. Buske, Martin Frith, 
@@ -33,7 +33,7 @@ To cite the full MEME suite, please cite:
     Nucleic Acids Research, 37:W202-W208, 2009.
 
 To cite individual tools, please check the citation page:
-    http://meme.nbcr.net/meme/doc/cite.html
+    http://meme.ebi.edu.au/meme/doc/cite.html
 
 
 ***Installation***       
