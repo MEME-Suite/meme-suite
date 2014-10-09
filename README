@@ -1,5 +1,3 @@
-README
-
 ***Introduction***           
 
 The  MEME suite provides online tools for discovering and using protein and 
@@ -8,6 +6,7 @@ appears repeatedly in a group of related  DNA or protein sequences.  The MEME
 suite represents motifs as position-dependent scoring matrices. 
 
 The MEME suite consists of programs which allow you to: 
+
 * meme      - for discovery of motifs shared by a group of sequences, 
 * mast      - for search of databases for sequences containing these motifs,
 * tomtom    - for searching databases of motifs for similar motifs,
@@ -19,6 +18,7 @@ The MEME suite consists of programs which allow you to:
 * meme-chip - for analysis of large DNA datasets like ChIPseq output,
 * spamo     - for finding motif complexes by analysing motif spacing,
 * dreme     - for discovery of short regular expression motifs,
+
 and that's just the web enabled tools.
 
 You can download the C source code for MEME suite from
@@ -27,35 +27,26 @@ http://meme.ebi.edu.au/meme/doc/download.html
 You can also use the MEME suite via its website at http://meme.ebi.edu.au.
 
 To cite the full MEME suite, please cite:
-    Timothy L. Bailey, Mikael Bodén, Fabian A. Buske, Martin Frith, 
-    Charles E. Grant, Luca Clementi, Jingyuan Ren, Wilfred W. Li, 
-    William S. Noble, "MEME SUITE: tools for motif discovery and searching", 
-    Nucleic Acids Research, 37:W202-W208, 2009.
+> Timothy L. Bailey, Mikael Bodén, Fabian A. Buske, Martin Frith,   
+  Charles E. Grant, Luca Clementi, Jingyuan Ren, Wilfred W. Li,   
+  William S. Noble, "MEME SUITE: tools for motif discovery and searching",   
+  Nucleic Acids Research, 37:W202-W208, 2009.  
 
-To cite individual tools, please check the citation page:
+To cite individual tools, please check the citation page:  
     http://meme.ebi.edu.au/meme/doc/cite.html
 
 
 ***Installation***       
 
-See doc/install.html for operating system requirements, prerequisite
+See `doc/install.html` for operating system requirements, prerequisite
 software, and installation instructions.
 
 ***Documentation***
 
 Documentation is available online at http://meme.ebi.edu.au/meme/doc/overview.html
-otherwise look in the doc/ folder for overview.html as a place to start.
-If you did installation with the --enable-web switch, the html documentation
-will be installed with the website at <website>/meme_<version>/doc/overview.html . 
-
-***Using MEME/MAST***
-
-To find out how to use MEME or MAST execute:
-    meme
-or
-    mast
-
-The usage will be printed on stdout.
+otherwise look in the `doc/` folder for `overview.html` as a place to start.  
+If you did installation with the `--enable-web` switch, the html documentation
+will be installed with the website at `<website>/meme_<version>/doc/overview.html`. 
 
 ***Problems and comments*** 
 
@@ -66,19 +57,18 @@ or
 
 ***Release Notes***
 
-See file <distribution-path>/doc/release-notes.html
-or after a basic install see <install-path>/doc/release_notes.html
-or for a website install see <website>/meme_<version>/doc/release-notes.html
+See file `<distribution-path>/doc/release-notes.html`  
+or after a basic install see `<install-path>/doc/release_notes.html`  
+or for a website install see `<website>/meme_<version>/doc/release-notes.html`  
 
 ***Developers Notes***
 
-1. Clone from bitbucket (you have to be granted access to this mercurial repository):
-    hg clone ssh://hg@bitbucket.org/tlbailey/meme
+1. Clone from bitbucket (you have to be granted access to this mercurial repository):  
+> hg clone ssh://hg@bitbucket.org/tlbailey/meme
 
-2. To create a distribution tar ball meme_VERSION.tar.gz.  (Note: the
-        version number is set in configure.ac using variable
-        AM_INIT_AUTOMAKE.)
-    cd meme
-    ./bootstrap
-    ./configure --enable-web --enable-opt --enable-build-libxml2 --enable-build-libxslt
-    make dist
+2. To create a distribution tar ball meme_VERSION.tar.gz.  (Note: the version number 
+is set in configure.ac using variable AM_INIT_AUTOMAKE.)
+> cd meme  
+  ./bootstrap  
+  ./configure --enable-web --enable-opt --enable-build-libxml2 --enable-build-libxslt  
+  make dist  
