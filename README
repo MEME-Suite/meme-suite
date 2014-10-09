@@ -26,14 +26,16 @@ http://meme.ebi.edu.au/meme/doc/download.html
 
 You can also use the MEME suite via its website at http://meme.ebi.edu.au.
 
-To cite the full MEME suite, please cite:
+***Citing***
+
+To cite the full MEME suite, please cite:  
 > Timothy L. Bailey, Mikael Bodén, Fabian A. Buske, Martin Frith,   
   Charles E. Grant, Luca Clementi, Jingyuan Ren, Wilfred W. Li,   
   William S. Noble, "MEME SUITE: tools for motif discovery and searching",   
   Nucleic Acids Research, 37:W202-W208, 2009.  
 
 To cite individual tools, please check the citation page:  
-    http://meme.ebi.edu.au/meme/doc/cite.html
+    http://meme.ebi.edu.au/meme/doc/cite.html  
 
 
 ***Installation***       
@@ -50,10 +52,10 @@ will be installed with the website at `<website>/meme_<version>/doc/overview.htm
 
 ***Problems and comments*** 
 
-Please address any problems or comments to: 
-    meme@sdsc.edu
-or
-    https://groups.google.com/forum/#!forum/meme-suite
+Please address any problems or comments to:  
+    meme@sdsc.edu  
+or  
+    https://groups.google.com/forum/#!forum/meme-suite  
 
 ***Release Notes***
 
