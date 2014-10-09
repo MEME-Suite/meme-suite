@@ -78,8 +78,8 @@ ARRAY_T* extract_subarray(ARRAY_T* array, const int start, const int end) {
   }
 
   ARRAY_T* new_array = allocate_array(end - start);
-  int i;
-  int j;
+  int i = 0;
+  int j = 0;
   for (i = start; i < end; ++i) {
     set_array_item(j, get_array_item(i, array), new_array);
     ++j;

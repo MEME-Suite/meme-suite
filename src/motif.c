@@ -101,48 +101,6 @@ char get_motif_strand
   return motif->id[0];
 }
 
-/*******************************************************************************
- * This function builds a motif object from the backround and an matrix
- * of the observed counts.
- ******************************************************************************/
-MOTIF_T * build_motif_from_counts(
-  MATRIX_T * motif_counts, 
-  ARRAY_T *background, 
-  char *matrix_name,
-  double pseudocounts
-) {
-
-  const double *bg = raw_array(background);
-
-  // Calcualte the motif frequencies and log-odds scores.
-  int motif_width = get_num_rows(motif_counts);
-  int num_bases = get_num_cols(motif_counts);
-  int motif_position;
-  int num_seqs;
-  MATRIX_T *motif_freqs = allocate_matrix(motif_width, num_bases);
-  MATRIX_T *motif_scores = allocate_matrix(motif_width, num_bases);
-  for (motif_position = 0; motif_position < motif_width; ++motif_position) {
-    // motif columns may have different counts
-    num_seqs = 0;
-    int i_base = 0;
-    for (i_base = 0; i_base < num_bases; i_base++) {
-      num_seqs += get_matrix_cell(motif_position, i_base, motif_counts);
-    }
-    for (i_base = 0; i_base < num_bases; i_base++) {
-        double freq = 
-          (get_matrix_cell(motif_position, i_base, motif_counts) 
-          + (pseudocounts * bg[i_base])) / (num_seqs + pseudocounts);
-        set_matrix_cell(motif_position, i_base, freq, motif_freqs); 
-        double lo = freq > 0 ?  my_log2(freq/bg[i_base]) : -100;
-        set_matrix_cell(motif_position, i_base, lo, motif_scores); 
-    }
-  }
-  MOTIF_T *motif = allocate_motif(matrix_name, motif_freqs);
-  motif->scores = motif_scores;
-  motif->num_sites = num_seqs;
-  return motif;
-}
-
 /***********************************************************************
  * Get the frequencies
  ***********************************************************************/
