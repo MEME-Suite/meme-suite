@@ -2027,21 +2027,11 @@ static void print_meme_model_xml(
     sprintf(evt_string, "%8g", dataset->evt);
   }
 
-  #define MAX_HOST_NAME 100
-  char hostname[MAX_HOST_NAME];
-#ifdef UNIX
-  int result = gethostname(hostname, MAX_HOST_NAME);
-  if (result != 0) {
-    // In most cases this just means that the hostname
-    // has been truncated to fit in the buffer,
-    // but may also be a complete failure.
-    // We assume complete failure.
-    snprintf(hostname, MAX_HOST_NAME, "CPU: unknown");
+  char *hostname;
+  hostname = HOSTNAME;
+  if (hostname[0] == '\0') {
+    hostname = "unknown";
   }
-#else
-  // gethostname may be unavailable on non-unix systems
-  snprintf(hostname, MAX_HOST_NAME, "CPU: unknown");
-#endif /* UNIX */
 
   fprintf(
     outfile,
