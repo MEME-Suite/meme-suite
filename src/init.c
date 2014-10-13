@@ -137,6 +137,7 @@ static void init_meme_background (
   // read in background Markov model or use dataset frequencies (0-order) 
   if (bfile) {
     // read in background model
+    order = -1; // get the highest order available
     back = load_markov_model(dataset->alph, &order, bfile);
   } else {
     // use dataset frequencies + 1 as background model

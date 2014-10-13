@@ -981,7 +981,7 @@ static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, int 
       for (ntuples = 0, i = 1; index >= ntuples; i++) {
         ntuples += pow(alph->ncore, i);
       }
-      resize_array(tuples, ntuples);
+      resize_init_array(tuples, ntuples, -1);
       // store the frequency
       set_array_item(index, frequency, tuples);
     }

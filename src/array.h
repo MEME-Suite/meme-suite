@@ -45,6 +45,14 @@ ARRAY_T* resize_array
    const int num_items);
 
 /***********************************************************************
+ * Resize an array.  Allocates the array if it is null. Initilizes values.
+ ***********************************************************************/
+ARRAY_T* resize_init_array
+  (ARRAY_T* array,
+   const int num_items,
+   const ATYPE default_value);
+
+/***********************************************************************
  * Basic access routines.
  ***********************************************************************/
 int get_array_length
