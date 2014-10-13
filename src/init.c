@@ -156,6 +156,11 @@ static void init_meme_background (
   if (rc) average_rc_markov_model(dataset->alph, order, back);
   // add x-tuples to model
   extend_markov_model(dataset->alph, true, SUM_FREQS, back);
+  // normalize for each prefix
+  for (i = 0; i < get_array_length(back); i += alph_size_wild(dataset->alph)) {
+    normalize_subarray(i, alph_size_core(dataset->alph), 0, back); 
+    set_array_item(i + alph_wild(dataset->alph), 1.0, back);
+  }
   // store background model
   dataset->back = back;
   dataset->back_order = order;
@@ -165,7 +170,7 @@ static void init_meme_background (
     SAMPLE *s = samples[i]; // sequence 
     // compute probabilites 
     dataset->log_total_prob += calculate_log_cumulative_background(
-        dataset->alph, dataset->back_order, dataset->back, s->seq,
+        dataset->alph, true, dataset->back_order, dataset->back, s->seq,
         s->logcumback);
   } // sequence 
 } // init_meme_background 

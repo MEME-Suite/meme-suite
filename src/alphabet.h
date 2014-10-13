@@ -456,6 +456,8 @@ void extrapolate_markov_model(int asize0, int asize1, double ambig_fraction, ARR
 /*
  * Get log of the probability of each position in a sequence given a 
  * Markov background model.
+ *
+ * Note that the Markov model must be normalized for each prefix.
  * 
  * Returns the cumulative background as an array:
  *    logcumback_i = 0, i=0
@@ -471,8 +473,8 @@ void extrapolate_markov_model(int asize0, int asize1, double ambig_fraction, ARR
  * order, n, and the conditional probabilities, a_cp, where
  *    a_cp[s2i(wa)] = Pr(a | w).
  */
-double calculate_log_cumulative_background(ALPH_T *alph, int order,
-    ARRAY_T *a_cp, const char *seq, double *logcumback);
+double calculate_log_cumulative_background(ALPH_T *alph, bool wildcard_only,
+    int order, ARRAY_T *a_cp, const char *seq, double *logcumback);
 
 /*
  * Get a background distribution

@@ -1068,7 +1068,6 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename) {
           " symbol sequence %s.", bgfile_symbols(alph, i));
     }
   }
-  // average reverse complement probabilites together if requested
   if (order_val < 0) {
     // determine from the array size what order we actually used
     for (i = get_array_length(tuples), order_val = -1; i > 0; i = (i - 1) / alph->ncore) order_val++;
@@ -1272,8 +1271,10 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
 }
 
 //*************************************************************************
-// Get log of the probability of each position in a string given a 
-// Markov background model.
+// Get log of the probability of each position in a string given the
+// conditional probabilities (esentially a background model that is normalized
+// for each prefix). The background must also contain an entry for the wildcard
+// at minimum though it can contain entries for all the alphabet.
 // 
 // Returns the cumulative background as an array:
 //    logcumback_i = 0, i=0
@@ -1289,19 +1290,22 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
 // order, n, and the conditional probabilities, a_cp, where
 //    a_cp[s2i(wa)] = Pr(a | w).
 //*************************************************************************
-double calculate_log_cumulative_background(ALPH_T *alph, int order, ARRAY_T *a_cp, const char *seq, double *logcumback) {
-  int i, j, index, *history;
+double calculate_log_cumulative_background(ALPH_T *alph, bool wildcard_only, int order, ARRAY_T *a_cp, const char *seq, double *logcumback) {
+  int i, j, index, asize, *history;
   double log_pwa;
+  uint8_t *encode;
+  asize = (wildcard_only ? alph_size_wild(alph) : alph_size_full(alph));
+  encode = (wildcard_only ? alph->encode2core : alph->encode);
   history = mm_malloc(sizeof(int) * (order + 1));
   for (i = 0; i <= order; i++) history[i] = 0;
   logcumback[0] = 0.0;
   for (i = 0; seq[i] != '\0'; i++) {
-    index = alph->encode2core[(uint8_t)(seq[i])];
+    index = encode[(uint8_t)(seq[i])];
     log_pwa = 0;
     if (index) {
       for (j = order; j; j--) {
         if (!history[j - 1]) continue;
-        history[j] = (alph->ncore * history[j-1]) + index;
+        history[j] = (asize * history[j-1]) + index;
       }
       history[0] = index;
       for (j = order; j >= 0; j--) {
