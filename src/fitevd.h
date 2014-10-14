@@ -20,8 +20,9 @@
 				   problems with EPS2 */
 #define MIN_SCORES 200		// Minimum number of scores for estimation.
 // Setting MAX_RATIO > 100 turns off stratification by GC content.
+//FIXME
 #define MAX_RATIO 1.025		// Maximum ratio of adjacent GC ranges.
-//#define MAX_RATIO 10000		// Maximum ratio of adjacent GC ranges.
+//#define MAX_RATIO 10000	// Maximum ratio of adjacent GC ranges.
 //#define MAX_WIMP 0.9		// Maximimum allowed probability of a false "hit".
 #define MAX_WIMP 1.0		// Maximimum allowed probability of a false "hit".
 /* compute the p-value of value of n samples of an extreme value whose

@@ -798,13 +798,22 @@ static double * log_cumulative_background(ALPH_T *alph, const int sdbg_order, SE
   ARRAY_T *cp;
   double *logcumback;
   const char *raw_seq;
+  int i;
   if (sdbg_order < 0) die("No such thing as a negative background order");
   logcumback = mm_malloc(sizeof(double) * (get_seq_length(sequence)+1));
   raw_seq = get_raw_sequence(sequence);
   calc = NULL;
+  // calculate background model
   calculate_markov_model(alph, sdbg_order, 1.0, false, raw_seq, &calc);
   cp = calculate_markov_model(alph, sdbg_order, 1.0, false, NULL, &calc);
-  calculate_log_cumulative_background(alph, sdbg_order, cp, raw_seq, logcumback);
+  // add x-tuples to model
+  extend_markov_model(alph, true, SUM_FREQS, cp);
+  // normalize for each prefix (convert to conditional probability)
+  for (i = 0; i < get_array_length(cp); i += alph_size_wild(alph)) {
+    normalize_subarray(i, alph_size_core(alph), 0, cp); 
+    set_array_item(i + alph_wild(alph), 1.0, cp);
+  }
+  calculate_log_cumulative_background(alph, true, sdbg_order, cp, raw_seq, logcumback);
   free_array(cp);
   return logcumback;
 }

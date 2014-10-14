@@ -51,15 +51,12 @@ void print_beadstring_xml_model(FILE *out, OPTIONS_T* options, MHMM_T* hmm) {
   fprintf(out, "%s\n", options->command_line);
   fputs("</command-line>\n", out);
   // Look up host name
-  const int MAX_HOST_NAME = 100;
-  char hostname[MAX_HOST_NAME];
-  int result = gethostname(hostname, MAX_HOST_NAME);
-  if (result != 0) {
-    snprintf(hostname, MAX_HOST_NAME, "CPU: unknown");
+  char *hostname = HOSTNAME;
+  if (hostname[0] == '\0') {
+    hostname = "unknown";
   }
   // Successful gethostname doesn't guarrantee null-termination.
   // Force null termination be safe.
-  hostname[MAX_HOST_NAME  - 1] = 0;
   fputs("<host>", out);
   fprintf(out, "%s", hostname);
   fputs("</host>\n", out);

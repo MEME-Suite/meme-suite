@@ -47,6 +47,28 @@ ARRAY_T* resize_array
 }
 
 /***********************************************************************
+ * Resize an array.  Allocates the array if it is null. Initilizes values.
+ ***********************************************************************/
+ARRAY_T* resize_init_array
+  (ARRAY_T* array,
+   const int num_items,
+   const ATYPE default_value)
+{
+  ARRAY_T* new_array;
+  int i;
+
+  if (array == NULL) {
+    new_array = allocate_array(num_items);
+  } else {
+    mm_resize(array->items, num_items, ATYPE);
+    for (i = array->num_items; i < num_items; i++) array->items[i] = default_value;
+    array->num_items = num_items;
+    new_array = array;
+  }
+  return(new_array);
+}
+
+/***********************************************************************
  * extract_subarray
  * Extract a sub-array.
  * Uses half-open, 0 based coordinates [0,num_items)
