@@ -823,17 +823,24 @@ void average_freq_with_complement(ALPH_T *alph, ARRAY_T *freqs) {
 /*
  * Averages background probability tuples with their reverse complement.
  */
-static void average_rc(ALPH_T *alph, int n, int tuple, int tuplerc, ARRAY_T *bg) {
-  int i, ti, rci;
+static void average_rc(ALPH_T *alph, int order, int len, int *tuple, ARRAY_T *bg) {
+  int i, j, ti, rci;
   double avg;
   for (i = 1; i <= alph->ncore; i++) {
-    ti = (alph->ncore * tuple) + i;
-    rci = (alph->ncore * tuplerc) + alph->complement[i];
-    avg = (get_array_item(ti - 1, bg) + get_array_item(rci - 1, bg)) / 2.0;
-    set_array_item(ti - 1, avg, bg);
-    set_array_item(rci - 1, avg, bg);
+    tuple[len] = i;
+    // calculate tuple and reverse complement tuple index
+    for (ti = 0, rci = 0, j = 0; j <= len; j++) {
+      ti = (alph->ncore * ti) + tuple[j];
+      rci = (alph->ncore * rci) + alph->complement[tuple[len - j]];
+    }
+    // average pair if it is the first time we've seen it
+    if (ti < rci) {
+      avg = (get_array_item(ti - 1, bg) + get_array_item(rci - 1, bg)) / 2.0;
+      set_array_item(ti - 1, avg, bg);
+      set_array_item(rci - 1, avg, bg);
+    }
     // recursively average larger tuples
-    if (n > 1) average_rc(alph, n - 1, ti, rci, bg);
+    if (len < order) average_rc(alph, order, len + 1, tuple, bg);
   }
 }
 
@@ -842,7 +849,10 @@ static void average_rc(ALPH_T *alph, int n, int tuple, int tuplerc, ARRAY_T *bg)
  * Expects only the core alphabet - this must be applied before extending.
  */
 void average_rc_markov_model(ALPH_T *alph, int order, ARRAY_T *bg) {
-  average_rc(alph, order + 1, 0, 0, bg);
+  int *tuple;
+  tuple = mm_malloc(sizeof(int) * (order + 1));
+  average_rc(alph, order, 0, tuple, bg);
+  free(tuple);
 }
 
 /*
