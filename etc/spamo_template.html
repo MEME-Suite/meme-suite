@@ -1,0 +1,584 @@
+<!DOCTYPE HTML>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>SpaMo - Spaced Motif Analysis</title>
+    <script src="spamo_data.js"></script>
+    <script src="constants.js"></script>
+    <script src="utilities.js"></script>
+    <script src="delay_draw.js"></script>
+    <script src="motif_logo.js"></script>
+    <script src="spamo_template.js"></script>
+    <link rel="stylesheet" type="text/css" href="meme.css">
+    <link rel="stylesheet" type="text/css" href="spamo_template.css">
+  </head>
+  <body data-scrollpad="true">
+    <!-- {{{ help topics -->
+    <div class="pop_content" id="pop_primary_db">
+      <p>The database of the primary motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_primary_name">
+      <p>The name of the primary motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_primary_preview">
+      <p>The logo of the primary motif.</p>
+      <p>Sections of the motif with a gray background have been trimmed and 
+        were not used for scanning.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_primary_nsig">
+      <p>The number of secondary motifs found that had significant spacings in 
+        the tested region.  <b>Note:</b>This does not include the number of
+        significant redundant motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_primary_sigs">
+      <p>The list of secondary motifs found that had significant spacings in 
+        the tested region.  <b>Note:</b>This list does not include any 
+        significant redundant motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_name">
+      <p>The name of the sequence database.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_last_modified">
+      <p>The last modified date of the sequence database.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_loaded">
+      <p>The number of sequences in the sequence database.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_too_short">
+      <p>The number of sequences in the sequence database which were excluded 
+        because they were shorter than twice the margin plus the primary motif 
+        length.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_ambiguous">
+      <p>The number of sequences in the sequence database which were excluded 
+        because they contained large runs of ambiguous symbols (normally
+        wildcard masking) that could bias the results.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_no_primary">
+      <p>The number of sequences in the sequence database which were excluded 
+        because no match to the primary motif could be found at a distance to 
+        the edges larger than the margin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_too_similar">
+      <p>The number of sequences in the sequence database which were excluded 
+        because they were largly identical to other sequences when aligned on
+        the primary motif site.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_used">
+      <p>The number of sequences which were scanned with the secondary 
+        motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sdb_name">
+      <p>The name of the motif database derived from the file name.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sdb_last_modified">
+      <p>The date that the motif database was last modified.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sdb_num_motifs">
+      <p>The number of motifs loaded from the motif database. Some motifs may 
+        have been excluded.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sdb_sig_motifs">
+      <p>The number of motifs with significant <i>E</i>-values whose
+        significant spacings were not considered too similar to those of another motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sdb_redundant_motifs">
+      <p>The number of motifs that while having significant spacings were less 
+        signficant than another motif that matched
+      most of the same sites.</p>
+    <div style="float:right; bottom:0px;">[ 
+      <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_primary">
+      <p>The primary motif is used as the reference point for all spacing 
+        calculation.</p>
+      <p>Sections of the motif with a gray background have been trimmed and 
+        were not used for scanning.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_secondary">
+      <p>The secondary motif occurs at the spacings relative to the primary 
+        shown in the histogram below.</p>
+      <p>Sections of the motif with a gray background have been trimmed and 
+        were not used for scanning.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_sa_name">
+      <p>The ID and alternate name of the secondary motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sa_evalue">
+      <p>The <i>E</i>-value is the lowest <i>p</i>-value of any spacing of the
+        secondary motif times the number of secondary motifs.
+        It estimates the expected number of <i>random</i> secondary motifs that
+        would have the observed minimum <i>p</i>-value or less.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sa_spacings">
+      <p>A quick view of all the significant spacings that the secondary motif
+      was found relative to the primary motif.</p>
+      <p>From left to right is the gap between the primary and the secondary
+      motif. The leftmost column is a gap of zero.</p>
+      <p>From top to bottom is the orientation of the secondary motif to the
+      primary motif.</p>
+      <ol>
+        <li>Same strand, upstream</li>
+        <li>Opposite strand, upstream</li>
+        <li>Same strand, downstream</li>
+        <li>Opposite strand, downstream</li>
+        <li>Same strand, upstream + Opposite strand, upstream</li>
+        <li>Same strand, upstream + Opposite strand, downstream</li>
+        <li>Opposite strand, upstream + Same strand, downstream</li>
+        <li>Same strand, downstream + Opposite strand, downstream</li>
+        <li>All</li>
+      </ol>
+      <p>The colouring indicates the p-value with a darker value more significant.
+      The spacing coloured red is the best for the motif pairing.</li>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_histogram">
+      <p>The histogram below shows the frequency of spacings from the primary 
+        motif to the secondary motif. Red bars
+        indicate that a spacing has occured a statistically significant number 
+        of times.</p>
+      <dl>
+      <dt><b>Upstream</b></dt>
+      <dd>These are sequences where the secondary motif occurs before the 
+        primary motif.</dd>
+      <dt><b>Downstream</b></dt>
+      <dd>These are sequences where the secondary motif occurs after the 
+        primary motif.</dd>
+      <dt><b>Same Strand</b></dt>
+      <dd>These are sequences where the secondary motif is on the same strand 
+        as the primary motif.</dd>
+      <dt><b>Opposite Strand</b></dt>
+      <dd>These are sequences where the secondary motif is on the opposite 
+        strand to the primary motif.</dd>
+      </dl>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_spacings">
+      <p>The details of the significant spacings are shown in the four 
+        quadrants as they relate to the quadrants of the graph.</p>
+      <dl>
+      <dt><b>P-value</b></dt> 
+      <dd>is the probability of the observed number (or more) sequences
+          having the observed spacing between the primary and secondary motif,
+          adjusted for multiple tests.  The number of multiple tests is the 
+          number of spacing bins (the number of bars in one quadrant of the histogram)
+          times the number of combinations of quadrants (nine)    
+          tested for significance.</dd> 
+      <dt><b>Gap</b></dt> 
+      <dd>is the space between the primary and secondary motifs where a value 
+        of zero means there is no space between them.</dd> 
+      <dt><b>#</b></dt> 
+      <dd>is the number of sequences where that spacing was observed.</dd>
+      <dt><b>Q</b></dt> 
+      <dd>is shorthand for the combination of quadrants whose counts
+        are being combined.  We combine the quadrants in ways that make sense 
+        when either the primary or secondary motif (or both) is
+        palindromic: 
+        <ul>
+          <li>0=upstream/same strand</li>
+          <li>1=upstream/opposite strand</li>
+          <li>2=downstream/same strand</li>
+          <li>3=downstream/opposite strand</li>
+          <li>4=(0,1)&#45;&#45;&gt;upstream/secondary palindromic</li>
+          <li>5=(0,3)&#45;&#45;&gt;upstream/primary palindromic</li>
+          <li>6=(1,2)&#45;&#45;&gt;downstream/primary palindromic</li>
+          <li>7=(2,3)&#45;&#45;&gt;downstream/secondary palindromic</li>
+          <li>8=(0,1,2,3)&#45;&#45;&gt;downstream/both palindromic</li>
+        </ul>
+      </dd>
+      </dl>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqtotal">
+          <p>The number of occurrences of the secondary motif shown on the 
+          graph. The graph shows <b>all</b> occurrences of the secondary motif within
+          the given margins around the <b>single best</b> occurrence of the 
+          primary motif.  Only sequences containing a primary motif match exceeding 
+          the given bit threshold are considered when constructing the graph.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_motifdb">
+      <p>The motif database which this secondary motif came from.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_redundant">
+      <p>The list of secondary motifs which have been identified as possibly 
+        similar to this motif because their most significant spacings 
+        overlaped with the most significant spacing of this motif. Check the 
+        boxes to show the possibly similar secondary motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+      <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_alignment">
+      <p>This shows the first secondary motif aligned with the current 
+        secondary motif by the most significant spacing.</p>
+      <p>Sections of the motif with a gray background have been trimmed and 
+        were not used for scanning.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seq_ids">
+      <p>This lists the FASTA sequence identifiers of the subset of sequences
+        that contain the significant motif spacing.</p>
+      <p>These identifiers can be cut-and-pasted into other 
+        programs for further analysis (e.g., Genome Ontology
+        analysis or location analysis in the case ChIP-seq peak regions).</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_alignment_logos">
+      <p>These are the sequence logo created by aligning all of the
+        sequences with the significant motif spacing. Alignments
+        are centered on the match to the primary motif and done
+        separately for each of the quadrants that contribute to the
+        significant spacing.  The logo extends in both
+        directions (up to) 10 positions past the maximum region 
+        considered in the significance tests.</p>
+      <p>This logo is useful for detecting cases where highly
+        similar regions (such as DNA repeats) are present 
+        among the sequences with the significant motif spacing.
+        Such cases may indicate that the spacing is due
+        to recent duplication events rather than to
+        a functional biological relationship between
+        the primary and secondary motifs.  Ideally, the 
+        regions around the primary and secondary motifs should
+        have low information content and their logos in the
+        alignment should closely match their motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_inferred_secondary">
+      <p>The regions matching the secondary motif in the sequences with
+        the given spacing are used to construct a motif.  The logo
+        for this "inferred" motif is shown aligned with that of the actual
+        secondary motif.  The letter frequencies (in the order ACGT for
+        DNA/RNA motifs or  ACDEFGHIKLMNPQRSTVWY for protein motifs)
+        are shown in the "Inferred Motif" window.</p>
+      <p>The inferred secondary motif logo should closely resemble that
+        of the secondary motif.  If it does not, this may suggest that
+        the observed spacing may actually be due to the enrichment of a motif
+        that differs from the secondary motif.  You can cut-and-paste
+        the letter frequences from the "Inferred Motif" window into
+        Tomtom to see what other known motifs it may resemble.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_best_inferred_secondary">
+      <p>The regions matching the secondary motif in the sequences with
+        the <b>most significant spacing</b> are used to construct a motif.</p>
+      <p>The inferred secondary motif logo should closely resemble that
+        of the secondary motif.  If it does not, this may suggest that
+        the observed spacing may actually be due to the enrichment of a motif
+        that differs from the secondary motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!-- }}} -->
+
+    <div class="pad1">
+      <div class="prog_logo big">
+        <img src="../doc/images/spamo_icon.png" alt="SpaMo Logo"/>
+        <h1>SpaMo</h1>
+        <h2>Spaced Motif Analysis Tool</h2>
+      </div>
+      <p>
+        For further information on how to interpret these results or to get a 
+        copy of the MEME software please access 
+        <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+      </p>
+      <p>
+        If you use SpaMo in your research please cite the following paper:<br />
+        <span class="citation">
+          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,
+          "Inferring transcription factor complexes from ChIP-seq data",
+          <i>Nucleic Acids Research</i>, <b>39</b>(15):e98, 2011.
+          <a href="http://nar.oxfordjournals.org/content/39/15/e98">[full text]</a>
+        </span>
+      </p>
+    </div>
+    <!-- navigation -->
+    <div class="pad2">
+      <a class="jump" href="#primary_motifs">Primary Motif</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="#sequence_dbs">Sequence Database</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="#secondary_dbs">Secondary Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="#spacings">Spacing Analysis</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="#program">Program information</a>
+    </div>
+
+    <div id="primary_motifs" class="header">
+      <h2>Primary Motifs</h2>
+      <span><a href="#sequence_dbs">Next</a> <a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <table id="pri_tbl" class="th_ul">
+        <thead>
+          <tr>
+            <th><span>Database <div class="help" data-topic="pop_primary_db"></div></span></th>
+            <th><span>Name <div class="help" data-topic="pop_primary_name"></div></span></th>
+            <th><span>Preview <div class="help" data-topic="pop_primary_preview"></div></span></th>
+            <th><span>Significant Secondaries <div class="help" data-topic="pop_primary_nsig"></div></span></th>
+            <th><span>List <div class="help" data-topic="pop_primary_sigs"></div></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="pri_row">
+            <td class="pri_db"></td>
+            <td class="pri_name"></td>
+            <td><canvas class="pri_logo" height="50"></canvas></td>
+            <td class="pri_nlist"></td>
+            <td><div class="ml pri_list"></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <script>make_pri_table();</script>
+
+    <div id="sequence_dbs" class="header">
+      <h2>Sequence Databases</h2>
+      <span><a href="#secondary_dbs">Next</a> <a href="#primary_motifs">Previous</a> <a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <table id="seq_tbl" class="th_ul">
+        <thead>
+          <tr>
+            <th><span>Name <div class="help" data-topic="pop_seqs_name"></div></span></th>
+            <th><span>Last Modified <div class="help" data-topic="pop_seqs_last_modified"></div></span></th>
+            <th><span>Contained <div class="help" data-topic="pop_seqs_loaded"></div></span></th>
+            <th><span>Too Short <div class="help" data-topic="pop_seqs_too_short"></div></span></th>
+            <th><span>Too Masked <div class="help" data-topic="pop_seqs_ambiguous"></div></span></th>
+            <th><span>No Primary <div class="help" data-topic="pop_seqs_no_primary"></div></span></th>
+            <th><span>Too Similar <div class="help" data-topic="pop_seqs_too_similar"></div></span></th>
+            <th><span>Used <div class="help" data-topic="pop_seqs_used"></div></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="seq_row">
+            <td class="seq_name"></td>
+            <td class="seq_last_modified"></td>
+            <td class="seq_loaded"></td>
+            <td class="seq_too_short"></td>
+            <td class="seq_ambiguous"></td>
+            <td class="seq_no_primary"></td>
+            <td class="seq_too_similar"></td>
+            <td class="seq_used"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <script>make_seq_table();</script>
+
+    <div id="secondary_dbs" class="header">
+      <h2>Secondary Motif Databases</h2>
+      <span><a href="#spacings">Next</a> <a href="#sequence_dbs">Previous</a> <a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <table id="sdb_tbl" class="th_ul">
+        <thead>
+          <tr>
+            <th><span>Name <div class="help" data-topic="pop_sdb_name"></div></span></th>
+            <th><span>Last Modified <div class="help" data-topic="pop_sdb_last_modified"></div></span></th>
+            <th><span>Number of Motifs <div class="help" data-topic="pop_sdb_num_motifs"></div></span></th>
+            <th><span>Motifs Significant <div class="help" data-topic="pop_sdb_sig_motifs"></div></span></th>
+            <th><span>Motifs Redundant <div class="help" data-topic="pop_sdb_redundant_motifs"></div></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="sdb_row">
+            <td class="sdb_name"></td>
+            <td class="sdb_last_modified"></td>
+            <td class="sdb_loaded"></td>
+            <td class="sdb_sig_motifs"></td>
+            <td class="sdb_redundant_motifs"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <script>make_sdb_table();</script>
+
+    <div id="spacings">
+      <div id="tmpl_primary">
+        <div class="header">
+          <h2>Spacing Analysis for <span class="sa_primary_name"></span></h2>
+          <span><a href="#program">Next</a> <a href="#secondary_dbs">Previous</a> <a href="#">Top</a></span>
+        </div>
+        <div class="box">
+          <div class="sp_info">
+            <h3>Primary Logo</h3>
+            <div><canvas class="sa_plogo_in" height="100" width="0"></canvas></div>
+            <!--<div><canvas class="sa_plogo_out" height="100"></canvas></div>-->
+          </div>
+          <div class="sp_info">
+            <h3>Secondary Logo</h3>
+            <div><canvas class="sa_slogo_in" height="100" width="0"></canvas></div>
+            <div><canvas class="sa_slogo_out" height="100" width="0"></canvas></div>
+          </div>
+          <div class="sp_info">
+            <table class="th_ul">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th><span>Alignment</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Up+</th><td><canvas class="sa_align_up_pos" height="50" width="600"></canvas></td>
+                </tr>
+                <tr>
+                  <th>Up-</th><td><canvas class="sa_align_up_neg" height="50" width="600"></canvas></td>
+                </tr>
+                <tr>
+                  <th>Dn+</th><td><canvas class="sa_align_dn_pos" height="50" width="600"></canvas></td>
+                </tr>
+                <tr>
+                  <th>Dn-</th><td><canvas class="sa_align_dn_neg" height="50" width="600"></canvas></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <br>
+          <div class="sp_info">
+            <h3>Spacings</h3>
+            <div class="sa_spacings_anchor">
+              <div class="sa_spacings_scroll">
+                <table class="sa_spacings th_ul nowrap">
+                  <thead>
+                    <tr class="fixed_header">
+                      <th>
+                        Gap
+                        <div class="fill_back"></div>
+                        <div>Gap</div>
+                      </th>
+                      <th>
+                        Orientation
+                        <div>Orientation</div>
+                      </th>
+                      <th>
+                        <i>p</i>-value
+                        <div><i>p</i>-value</div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="sa_sp_row">
+                      <td class="sa_sp_gap"></td>
+                      <td class="sa_sp_orient"></td>
+                      <td class="sa_sp_pvalue"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="sp_info">
+            <h3>Overview Graph</h3>
+            <canvas class="sa_overview_graph" width="400" height="300"></canvas>
+            <br>
+            <input type="checkbox" class="oview_orient_0" checked><label class="oview_orient_0">Up+</label>
+            <input type="checkbox" class="oview_orient_1" checked><label class="oview_orient_1">Up-</label>
+            <input type="checkbox" class="oview_orient_2" checked><label class="oview_orient_2">Dn+</label>
+            <input type="checkbox" class="oview_orient_3" checked><label class="oview_orient_3">Dn-</label>
+            <br>
+            <input type="checkbox" class="oview_orient_4" checked><label class="oview_orient_4">Up+/Up-</label>
+            <input type="checkbox" class="oview_orient_5" checked><label class="oview_orient_5">Up+/Dn-</label>
+            <input type="checkbox" class="oview_orient_6" checked><label class="oview_orient_6">Up-/Dn+</label>
+            <input type="checkbox" class="oview_orient_7" checked><label class="oview_orient_7">Dn+/Dn-</label>
+            <input type="checkbox" class="oview_orient_8" checked><label class="oview_orient_8">All</label>
+          </div>
+          <div class="sp_info">
+            <h3>Selected Graph</h3>
+            <canvas class="sa_selected_graph" width="400" height="300"></canvas>
+          </div>
+          <div class="sp_info">
+            <h3>Contributing Sequences</h3>
+            <textarea class="sa_contr_seqs" cols="30" readonly></textarea>
+          </div>
+          <h3>Secondaries</h3>
+          <table class="sa_table th_ul">
+            <thead>
+              <tr>
+                <th><span>Name <div class="help" data-topic="pop_sa_name"></div></span></th>
+                <th><span>E-value <div class="help" data-topic="pop_sa_evalue"></div></span></th>
+                <th><span>Spacings <div class="help" data-topic="pop_sa_spacings"></div></span></th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+      </div>
+    </div>
+    <script>make_spacing_analysis();</script>
+
+    <div id="program" class="bar">
+      <div style="text-align:right;"><a href="#spacings">Previous</a> <a href="#">Top</a></div>
+      <div class="subsection">
+        <h5>SpaMo version</h5>
+        <span id="version"></span> (Release date: <span id="release"></span>)
+      </div>
+      <div class="subsection">
+        <h5>Reference</h5>
+        <span class="citation">
+          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,
+          "Inferring transcription factor complexes from ChIP-seq data",
+          <i>Nucleic Acids Research</i>, <b>39</b>(15):e98, 2011.
+        </span>
+      </div>
+      <div class="subsection">
+        <h5>Command line</h5>
+        <textarea id="cmd" rows="1" style="width:100%;" readonly>asdf</textarea><br>
+        <br>Result calculation took <span id="runtime"></span> seconds<br>
+      </div>
+    </div>
+    <script>make_program_summary();</script>
+  </body>
+</html>

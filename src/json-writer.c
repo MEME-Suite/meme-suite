@@ -12,6 +12,7 @@
 #include <stdarg.h>
 #include <stdint.h>
 #include <string.h> // for strdup
+#include <time.h> // for ctime_r
 
 #include "json-writer.h"
 #include "linked-list.h"
@@ -678,7 +679,7 @@ void jsonwr_bool_array_prop(JSONWR_T* jsonwr, const char* property, int* values,
  */
 
 /*
- * jsonwr_arg_prop
+ * jsonwr_args_prop
  *
  * Outputs an argv array while removing the path from the program name
  */
@@ -697,7 +698,7 @@ void jsonwr_args_prop(JSONWR_T* jsonwr, const char* property, int argc, char** a
 }
 
 /*
- * jsonwr_arg_prop
+ * jsonwr_desc_prop
  *
  * Outputs a job description.
  */
@@ -709,4 +710,25 @@ void jsonwr_desc_prop(JSONWR_T* jsonwr, const char* property,
     jsonwr_str_prop(jsonwr, property, desc);
     free(desc);
   }
+}
+
+/*
+ * jsonwr_time_prop
+ *
+ * Outputs a date and time.
+ */
+void jsonwr_time_prop(JSONWR_T* jsonwr, const char* property, time_t* when) {
+  char time_str[50]; // ctime needs 26 bytes so this should be plenty
+  char *p;
+  // convert to string
+  ctime_r(when, time_str);
+  // remove the newline on the end
+  for (p = time_str; *p != '\0'; p++) {
+    if (*p == '\n') {
+      *p = '\0';
+      break;
+    }
+  }
+  // output
+  jsonwr_str_prop(jsonwr, property, time_str);
 }

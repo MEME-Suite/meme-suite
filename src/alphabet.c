@@ -364,8 +364,8 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
 }
 
 /*
- * alph_xml_print
- * print the alphabet to a file.
+ * alph_print_xml
+ * print the alphabet to a xml file.
  */
 void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out) {
   int i, j;
@@ -401,6 +401,52 @@ void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out) {
   }
   fprintf(out, "%s</alphabet>\n", pad);
   str_destroy(b, false);
+}
+
+/*
+ * alph_print_json
+ * print the alphabet to a json writer.
+ */
+void alph_print_json(ALPH_T *alph, JSONWR_T* jsonwr) {
+  int i, j;
+  char symbol[2], colour[7];
+  char *comprise, *aliases;
+  symbol[1] = '\0';
+  comprise = mm_malloc(sizeof(char) * (alph_size_core(alph) + 1));
+  comprise[alph_size_core(alph)] = '\0';
+  jsonwr_start_object_value(jsonwr);
+  jsonwr_str_prop(jsonwr, "name", alph_name(alph));
+  jsonwr_lng_prop(jsonwr, "ncore", alph_size_core(alph));
+  jsonwr_property(jsonwr, "symbols");
+  jsonwr_start_array_value(jsonwr);
+  for (i = 0; i < alph_size_full(alph); i++) {
+    jsonwr_start_object_value(jsonwr);
+    symbol[0] = alph_char(alph, i);
+    jsonwr_str_prop(jsonwr, "symbol", symbol);
+    aliases = alph_aliases(alph, i);
+    if (aliases[0] != '\0') jsonwr_str_prop(jsonwr, "aliases", aliases);
+    if (alph_has_sym_name(alph, i)) jsonwr_str_prop(jsonwr, "name", alph_sym_name(alph, i));
+    if (alph_colour(alph, i) != 0) {
+      snprintf(colour, 7, "%06X", alph_colour(alph, i));
+      jsonwr_str_prop(jsonwr, "colour", colour);
+    }
+    if (i < alph_size_core(alph)) {
+      if (alph_complement(alph, i) != -1) {
+        symbol[0] = alph_char(alph, alph_complement(alph, i));
+        jsonwr_str_prop(jsonwr, "complement", symbol);
+      }
+    } else {
+      for (j = 0; j < alph_ncomprise(alph, i); j++) {
+        comprise[j] = alph_char(alph, alph_comprise(alph, i, j));
+      }
+      comprise[j] = '\0';
+      jsonwr_str_prop(jsonwr, "equals", comprise);
+    }
+    jsonwr_end_object_value(jsonwr);
+  }
+  jsonwr_end_array_value(jsonwr);
+  jsonwr_end_object_value(jsonwr);
+  free(comprise);
 }
 
 /*

@@ -92,6 +92,9 @@ NORMAL_ETC_FILES = \
   prior1.plib \
   prior30.plib \
   spamo_template.eps \
+  spamo_template.html \
+  spamo_template.css \
+  spamo_template.js \
   spamo-to-html.xsl \
   template.eps \
   tomtom_template.html \

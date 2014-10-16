@@ -5,15 +5,6 @@
 #include "linked-list.h"
 #include "motif.h"
 
-typedef struct SEQUENCE_DB SEQUENCE_DB_T;
-typedef struct SEQUENCE SEQUENCE_T;
-typedef struct MOTIF_DB MOTIF_DB_T;
-typedef struct SPACING SPACING_T;
-typedef struct SIGSPACE SIGSPACE_T;
-typedef struct SECONDARY_MOTIF SECONDARY_MOTIF_T;
-typedef struct SECONDARY_KEY SECONDARY_KEY_T;
-typedef struct GROUPED_MOTIF GROUPED_MOTIF_T;
-
 #define SAME 0
 #define OPPO 1
 #define LEFT 0
@@ -22,7 +13,7 @@ typedef struct GROUPED_MOTIF GROUPED_MOTIF_T;
 #define STRAND(quad) ((quad) & OPPO)
 #define SIDE(quad) ((quad) & RIGHT)
 
-#define NQUADS 4	// four basic orientations
+#define NQUADS 4        // four basic orientations
 #define NORIENTS 9      // 9 biologically interesting combinations of 4 quadrants
 #define BLOCKSIZE 100   // for allocating chunks of space for sequence indexes
 
@@ -33,7 +24,7 @@ typedef struct GROUPED_MOTIF GROUPED_MOTIF_T;
  * value < 0    : there is a match on the negative strand at abs(value)
  */
 
-struct SEQUENCE_DB {
+typedef struct {
   char *source;
   char *name;
   time_t last_mod;
@@ -43,65 +34,67 @@ struct SEQUENCE_DB {
   int excluded_ambigs;
   int excluded_similar;
   int erased_primary_matches;
-};
+} SEQUENCE_DB_T;
 
-struct SEQUENCE {
-  int index;
+typedef struct {
+  int idx; // output index (only given if contributes to a significant spacing)
+  int index; // internal index
   int length;
   char *data;
   char *name;
   ARRAY_T *primary_matches; // Position [0] contains location of primary match.
   ARRAY_T *trimmed_primary_matches;  // Re-scan of trimmed sequences for erasing extra primary sites.
-};
+  bool contributes; // contributes to a significant spacing
+} SEQUENCE_T;
 
-struct MOTIF_DB {
+typedef struct {
   int id; //an id assigned to the database based on the order it was listed
   char *source;
   char *name;
   time_t last_mod;
   int loaded;
   int excluded;
-};
+} MOTIF_DB_T;
 
-struct SPACING {
-  int bin_count;	// number of possible bins
-  int *count;		// count[i] is number of occurences in bin i
-  double *pvalue;	// pvalue[i] is (adjusted) p-value for bin i
+typedef struct {
+  int bin_count;        // number of possible bins
+  int *count;           // count[i] is number of occurences in bin i
+  double *pvalue;       // pvalue[i] is (adjusted) p-value for bin i
   LINKLST_T **sequences;// sequences[i] is the list of sequences contributing to count[i]
-};
+} SPACING_T;
 
-struct SIGSPACE {
-  double pvalue;	// adjusted p-value of significant spacing
-  int bin;		// bin of spacing
-  int orient;		// orientation of motifs
-  MOTIF_T *alignment_motif[NQUADS];	// alignment motif of contributing sequences in each quadrant
-  MOTIF_T *inferred_motif;	// inferred secondary motif based on alignment
-};
+typedef struct {
+  double pvalue;        // adjusted p-value of significant spacing
+  int bin;              // bin of spacing
+  int orient;           // orientation of motifs
+  MOTIF_T *alignment_motif[NQUADS];     // alignment motif of contributing sequences in each quadrant
+  MOTIF_T *inferred_motif;      // inferred secondary motif based on alignment
+} SIGSPACE_T;
 
-struct SECONDARY_MOTIF {
+typedef struct {
+  int idx; // an index assigned based on the order the motifs were written out to file
   MOTIF_DB_T *db;
   MOTIF_T *motif;
-  BOOLEAN_T loaded;
   SPACING_T spacings[NORIENTS];
   int total_spacings;
   int max_in_one_bin;
   SIGSPACE_T *sigs; //significant spacings
   int sig_count;
-  double min_pvalue; 	//minimum p-value of spacings
+  double min_pvalue;    //minimum p-value of spacings
   BOOLEAN passes_evalue_cutoff;
   int *seqs;       // the ids of the best sequences
   int seq_count;
-};
+} SECONDARY_MOTIF_T;
 
-struct SECONDARY_KEY {
+typedef struct {
   int db_id;
   char *motif_id;
-};
+} SECONDARY_KEY_T;
 
-struct GROUPED_MOTIF {
+typedef struct GROUPED_MOTIF {
   SECONDARY_MOTIF_T *best;
   LINKLST_T *others;
-};
+} GROUPED_MOTIF_T;
 
 /**************************************************************************
  * Compares two keys of a secondary motif for equality.
