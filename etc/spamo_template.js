@@ -1,4 +1,8 @@
+"use strict";
+
 var alphabet = new Alphabet(data.alphabet, data.background);
+var orient_list = [[0],[1],[2],[3],[0, 1], [0, 3], [1, 2], [2, 3], [0, 1, 2, 3]];
+var MAX_INT = 9007199254740992;
 
 var DelayLogoTask = function(logo, canvas) {
   "use strict";
@@ -8,8 +12,19 @@ var DelayLogoTask = function(logo, canvas) {
 
 DelayLogoTask.prototype.run = function () {
   "use strict";
+  this.canvas.width = this.canvas.width; // clear canvas
   draw_logo_on_canvas(this.logo, this.canvas);
 };
+
+function make_download(link, content, mimetype, filename) {
+  var blob = new Blob([content], {type: mimetype});
+  var reader = new FileReader();
+  reader.onloadend = function() {
+    link.setAttribute("download", filename);
+    link.href = reader.result;
+  }
+  reader.readAsDataURL(blob);
+}
 
 function make_logo(canvas, motif, rc) {
   var pspm;
@@ -17,7 +32,6 @@ function make_logo(canvas, motif, rc) {
   if (rc) pspm.reverse_complement(alphabet);
   var logo = new Logo(alphabet, "");
   logo.add_pspm(pspm, 0);
-  canvas.width = canvas.width; // clear canvas
   size_logo_on_canvas(logo, canvas);
   add_draw_task(canvas, new DelayLogoTask(logo, canvas));
   return canvas;
@@ -72,100 +86,91 @@ function make_minimal_spacing_diagram(spacing) {
   return canvas;
 }
 
-function draw_spacing_graph2(ctx, width, height, min_count, max_count, counts, base_colour, highlights) {
-  var i, gap, point_width, point_height, point_left, point_top;
-  gap = 1;
-  point_width = 2;
-  point_left = -(point_width / 2);
-  for (i = 0; i < counts.length; i++) {
-    point_top = Math.round((height - ((counts[i] - min_count) / (max_count - min_count)) * height) - (point_width / 2));
-    if (highlights[i]) {
-      ctx.fillStyle = highlights[i];
-    } else {
-      ctx.fillStyle = base_colour;
-    }
-    ctx.fillRect(point_left, point_top, point_width, point_width);
-    point_left += point_width + gap;
-  }
-}
-
-function draw_overview_graph(canvas, primaryi, secondaryi, secondaryj) {
+function draw_overview_graph(canvas, primaryi, secondaryi, secondaryj, spacingi) {
   "use strict";
-  function add_counts(target, source) {
-    var i;
-    for (i = target.length; i < source.length; i++) target[i] = 0;
-    for (i = 0; i < source.length; i++) target[i] += source[i];
-  }
-  var secondary, ctx, counts, count, highlights, min_count, max_count, i, j, orient;
+  var i, j, showing, nums, sa, sp, m, max_count, hl, spamo_graph, spacing, orients;
   if (typeof primaryi !== "number" || typeof secondaryi !== "number" || typeof secondaryj !== "number") {
-    var showing = canvas.getAttribute("data-showing");
+    showing = canvas.getAttribute("data-showing");
     if (typeof showing !== "string" || !/^\d+,\d+,\d+$/.test(showing)) return;
-    var nums = canvas.getAttribute("data-showing").split(",").map(Number);
+    nums = canvas.getAttribute("data-showing").split(",").map(Number);
     primaryi = nums[0];
     secondaryi = nums[1];
     secondaryj = nums[2];
   } else {
     canvas.setAttribute("data-showing", "" + primaryi + "," + secondaryi + "," + secondaryj);
   }
-  secondary = data.primaries[primaryi].secondaries[secondaryi][secondaryj];
-  // get a maximum count
-  max_count = 0;
-  min_count = 9007199254740992; // Max int
-  for (i = 0; i < secondary.counts[0].length; i++) {
-    for (j = 0; j < 4; j++) {
-      count = secondary.counts[j][i];
-      if (count > max_count) max_count = count;
-      if (count < min_count) min_count = count;
+  sa = data.primaries[primaryi].secondaries[secondaryi][secondaryj];
+  sp = sa.spacings[spacingi];
+  m = data.secondary_motifs[sa.idx];
+  hl = [{},{},{},{}];
+  // set blue highlights for all bins involved in a significant spacing
+  for (i = 0; i < sa.spacings.length; i++) {
+    spacing = sa.spacings[i];
+    orients = orient_list[spacing.orient];
+    for (j = 0; j < orients.length; j++) {
+      hl[orients[j]][spacing.bin] = "pink";
     }
   }
-  //max_count *= 4;
-  // clear the canvas
-  canvas.width = secondary.counts[0].length * 3 + 10;
-  // draw
-  ctx = canvas.getContext('2d');
-  ctx.translate(5, 5);
-  for (orient = 0; orient <= 8; orient++) {
-    if (!canvas.parentNode.querySelector("input.oview_orient_" + orient).checked) continue;
-    // prepare the counts
-    counts = [];
-    if (orient == 0 || orient == 4 || orient == 5 || orient == 8) add_counts(counts, secondary.counts[0]);
-    if (orient == 1 || orient == 4 || orient == 6 || orient == 8) add_counts(counts, secondary.counts[1]);
-    if (orient == 2 || orient == 6 || orient == 7 || orient == 8) add_counts(counts, secondary.counts[2]);
-    if (orient == 3 || orient == 5 || orient == 7 || orient == 8) add_counts(counts, secondary.counts[3]);
-    // scale the counts
-    if (orient == 8) {
-      for (i = 0; i < counts.length; i++) {
-        counts[i] /= 4;
-      }
-    } else if (orient >= 4) {
-      for (i = 0; i < counts.length; i++) {
-        counts[i] /= 2;
-      }
-    }
-    var base_colour, highlight_colour;
-    base_colour = "#000";
-    highlight_colour = "#F00";
+  // set red highlight for all bins involved in the selected spacing
+  orients = orient_list[sp.orient];
+  for (j = 0; j < orients.length; j++) {
+    hl[orients[j]][sp.bin] = "red";
+  }
 
-    // create a list of highlights
-    highlights = {};
-    for (i = 0; i < secondary.spacings.length; i++) {
-      if (secondary.spacings[i].orient == orient) {
-        highlights[secondary.spacings[i].bin] = highlight_colour;
-      }
-    }
-    draw_spacing_graph2(ctx, canvas.width - 10, canvas.height - 10, min_count, max_count, counts, base_colour, highlights);
-  }
+  max_count = Math.max.apply(null, sa.counts.map( function (list) { return Math.max.apply(null, list);} ));
+  spamo_graph = new SpamoHistogram(data.options.margin, data.options.bin_size, max_count, m.len, sa.counts, hl);
+  canvas.width = canvas.width;
+  draw_spamo_on_canvas(spamo_graph, canvas);
 }
 
 
-function draw_selected_graph(canvas, primaryi, secondaryi, secondaryj, spacingi) {
-  "use strict";
-  function add_counts(target, source) {
-    var i;
-    for (i = target.length; i < source.length; i++) target[i] = 0;
-    for (i = 0; i < source.length; i++) target[i] += source[i];
+function draw_sg_bars(ctx, metrics, counts, hl) {
+  var i, bar_height;
+  ctx.save();
+  for (i = 0; i < counts.length; i++) {
+    bar_height = Math.round(((counts[i] - metrics.y_min) / (metrics.y_max - metrics.y_min)) * metrics.bar_height);
+    ctx.fillStyle = (typeof hl[i] === "string" ? hl[i] : "rgb(205, 205, 205)");
+    ctx.fillRect(0, 0, metrics.bar_width, -bar_height);
+    ctx.translate(metrics.bar_width + metrics.bar_gap, 0);
   }
+  ctx.restore();
+}
+
+function draw_sg_x_nums(ctx, metrics, length) {
+  var i;
+  ctx.save();
+  ctx.font = metrics.x_axis_font;
+  ctx.fillStyle = "black";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  for (i = 0; i < length; i++) {
+    ctx.fillText("" + i, metrics.bar_width / 2, 0); 
+    ctx.translate(metrics.bar_width + metrics.bar_gap, 0);
+  }
+  ctx.restore();
+}
+
+function draw_sg_y_nums(ctx, metrics) {
+  var i, num, inc;
+  ctx.save();
+  ctx.font = metrics.y_axis_font;
+  ctx.fillStyle = "black";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  num = metrics.y_min;
+  inc = Math.ceil((metrics.y_axis_fontsize / (metrics.bar_height / (metrics.y_max - metrics.y_min))) / 5) * 5;
+  for (num = metrics.y_min; num <= metrics.y_max; num += inc) {
+    ctx.fillText("" + num, 0, 0);
+    ctx.translate(0, -(metrics.bar_height * (inc / (metrics.y_max - metrics.y_min))));
+  }
+
+  ctx.restore();
+}
+
+function draw_sg(canvas, primaryi, secondaryi, secondaryj, spacingi) {
+  "use strict";
   var secondary, spacing, i, j;
+  var min_count, max_count;
   if (typeof primaryi !== "number" || typeof secondaryi !== "number" || typeof secondaryj !== "number" || typeof spacingi !== "number") {
     var showing = canvas.getAttribute("data-showing");
     if (typeof showing !== "string" || !/^\d+,\d+,\d+,\d+$/.test(showing)) return;
@@ -179,40 +184,60 @@ function draw_selected_graph(canvas, primaryi, secondaryi, secondaryj, spacingi)
   }
   secondary = data.primaries[primaryi].secondaries[secondaryi][secondaryj];
   spacing = secondary.spacings[spacingi];
-  // get a maximum count
-  var max_count = 0;
-  var min_count = 9007199254740992; // Max int
-  for (i = 0; i < secondary.counts[0].length; i++) {
-    for (j = 0; j < 4; j++) {
-      var count = secondary.counts[j][i];
-      if (count > max_count) max_count = count;
-      if (count < min_count) min_count = count;
+  // create the summed counts list
+  var orients = orient_list[spacing.orient];
+  var counts = [];
+  for (i = 0; i < data.options.bin_pvalue_calc_range; i++) counts[i] = 0;
+  for (i = 0; i < orients.length; i++) {
+    for (j = 0; j < data.options.bin_pvalue_calc_range; j++) {
+      counts[j] += secondary.counts[orients[i]][j];
     }
   }
-  max_count *= 4;
-  var orient = spacing.orient;
-  var counts = [];
-  if (orient == 0 || orient == 4 || orient == 5 || orient == 8) add_counts(counts, secondary.counts[0]);
-  if (orient == 1 || orient == 4 || orient == 6 || orient == 8) add_counts(counts, secondary.counts[1]);
-  if (orient == 2 || orient == 6 || orient == 7 || orient == 8) add_counts(counts, secondary.counts[2]);
-  if (orient == 3 || orient == 5 || orient == 7 || orient == 8) add_counts(counts, secondary.counts[3]);
+  // set some default values
+  var metrics = {};
+  metrics.width = canvas.width;
+  metrics.height = canvas.height;
+  metrics.margin = 20;
+  metrics.x_axis_gap = 2;
+  metrics.x_axis_fontsize = 12;
+  metrics.x_axis_font = "normal 12px Times, sans-serif";
+  metrics.y_axis_fontsize = 12;
+  metrics.y_axis_font = "normal 12px Times, sans-serif";
+  metrics.graph_max_width = metrics.width - (metrics.margin * 2);
+  metrics.graph_max_height = metrics.height - (metrics.margin * 2) - metrics.x_axis_gap - metrics.x_axis_fontsize;
+  metrics.bar_gap = 1;
+  metrics.bar_width = Math.floor((metrics.graph_max_width / data.options.bin_pvalue_calc_range) - metrics.bar_gap);
+  metrics.bar_height = metrics.graph_max_height;
 
-  var width = canvas.width;
-  var height = canvas.height;
-  var gap, bar_width, bar_height, bar_left, bar_top;
-  gap = 1;
-  bar_width = Math.floor((width / data.options.bin_pvalue_calc_range) - gap);
-  bar_left = 0;
-  canvas.width = canvas.width;
-  var ctx = canvas.getContext('2d');
-  for (i = 0; i < data.options.bin_pvalue_calc_range; i++) {
-    bar_height = Math.round(((counts[i] - min_count) / (max_count - min_count)) * height)
-    bar_top = height - bar_height;
-    ctx.fillStyle = "black";
-    if (i == spacing.bin) ctx.fillStyle = "red";
-    ctx.fillRect(bar_left, bar_top, bar_width, bar_height);
-    bar_left += bar_width + gap;
+  // calculate some metrics
+  max_count = 0;
+  min_count = MAX_INT;
+  for (i = 0; i < counts.length; i++) {
+    if (counts[i] > max_count) max_count = counts[i];
+    if (counts[i] < min_count) min_count = counts[i];
   }
+  metrics.y_min = Math.floor(Math.max(min_count - 1, 0) / 5) * 5;
+  metrics.y_max = Math.ceil((max_count + 1) / 5) * 5;
+ 
+  var hl = {};
+  for (i = 0; i < secondary.spacings.length; i++) {
+    if (secondary.spacings[i].orient == spacing.orient) {
+      hl[secondary.spacings[i].bin] = "pink";
+    }
+  }
+  hl[secondary.spacings[spacingi].bin] = "red";
+  canvas.width = canvas.width; // clear the canvas
+  var ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.translate(metrics.margin, metrics.margin + metrics.bar_height);
+  draw_sg_bars(ctx, metrics, counts, hl);
+  ctx.translate(0, metrics.x_axis_gap);
+  draw_sg_x_nums(ctx, metrics, counts.length);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(metrics.margin, metrics.margin + metrics.bar_height);
+  draw_sg_y_nums(ctx, metrics);
+  ctx.restore();
 }
 
 function make_name(motif, nbsp, should_link) {
@@ -348,19 +373,47 @@ function update_logos(primaryi, secondaryi, secondaryj, spacingi) {
   make_pwm_logo(block.querySelector(".sa_align_dn_neg"), spacing.alignment_pwm[3], false);
 }
 
+function set_sequence_list(textarea, primaryi, secondaryi, secondaryj, spacingi) {
+  "use strict";
+  var seqs, format, mimetype, filename;
+  format = textarea.parentNode.querySelector(".sa_contr_seqs_format").value;
+  if (typeof primaryi !== "number" || typeof secondaryi !== "number" || typeof secondaryj !== "number" || typeof spacingi !== "number") {
+    var showing = textarea.getAttribute("data-showing");
+    if (typeof showing !== "string" || !/^\d+,\d+,\d+,\d+$/.test(showing)) return;
+    var nums = textarea.getAttribute("data-showing").split(",").map(Number);
+    primaryi = nums[0];
+    secondaryi = nums[1];
+    secondaryj = nums[2];
+    spacingi = nums[3];
+  } else {
+    textarea.setAttribute("data-showing", "" + primaryi + "," + secondaryi + "," + secondaryj + "," + spacingi);
+  }
+
+  seqs = data.primaries[primaryi].secondaries[secondaryi][secondaryj].spacings[spacingi].seqs;
+  seqs = seqs.map( function (seqidx) { return data.sequence_names[seqidx]; } );
+  mimetype = "text/plain";
+  filename = "contributing_sequences.txt";
+  if (format == 1) {
+    seqs = seqs.map( function (seqid) { return seqid.replace(/^([^:]+):(\d+)-(\d+)$/, "$1\t$2\t$3"); } );
+    mimetype = "text/x-bed";
+    filename = "contributing_sequences.bed";
+  }
+  textarea.value = seqs.join("\n");
+  make_download(textarea.parentNode.querySelector(".sa_contr_seqs_dl"), textarea.value, mimetype, filename);
+}
+
 function update_sequence_list(primaryi, secondaryi, secondaryj, spacingi) {
   "use strict";
-  var block, textarea, seqs;
+  var block;
   block = document.getElementById("primary_" + primaryi);
-  textarea = block.querySelector(".sa_contr_seqs");
-  seqs = data.primaries[primaryi].secondaries[secondaryi][secondaryj].spacings[spacingi].seqs;
-  textarea.value = seqs.map( function (seqidx) { return data.sequence_names[seqidx]; } ).join("\n");
+  set_sequence_list(block.querySelector(".sa_contr_seqs"), primaryi, secondaryi, secondaryj, spacingi);
 }
 
 function update_selected_graph(primaryi, secondaryi, secondaryj, spacingi) {
   var block, graph;
   block = document.getElementById("primary_" + primaryi);
-  draw_selected_graph(block.querySelector(".sa_selected_graph"), primaryi, secondaryi, secondaryj, spacingi);
+  draw_overview_graph(block.querySelector(".sa_overview_graph"), primaryi, secondaryi, secondaryj, spacingi);
+  draw_sg(block.querySelector(".sa_selected_graph"), primaryi, secondaryi, secondaryj, spacingi);
 }
 
 function update_selected_spacing(primaryi, secondaryi, secondaryj, spacingi) {
@@ -388,7 +441,7 @@ function make_spacing_handler(manager, row, spacingi) {
 }
 
 function update_selected_secondary(primaryi, secondaryi, secondaryj) {
-  var block, graph, table, tbody, tr, td, manager;
+  var block, graph, table, tbody, tr, td, manager, i;
   var secondary, secondary_motif, spacings, spacingi, spacing;
   var orient_names = ["up+", "up-", "dn+", "dn-", "up+/up-", "up+/dn-", "up-/dn+", "dn+/dn-", "all"];
   // create an object to track the selected row
@@ -405,8 +458,6 @@ function update_selected_secondary(primaryi, secondaryi, secondaryj) {
   block = document.getElementById("primary_" + primaryi);
   // fill in the secondary logo
   make_logo(block.querySelector(".sa_slogo_in"), secondary_motif, false);
-  // fill in the overview graph
-  draw_overview_graph(block.querySelector(".sa_overview_graph"), primaryi, secondaryi, secondaryj);
   // get the spacings table
   table = block.querySelector(".sa_spacings");
   // clear the table
@@ -462,8 +513,14 @@ function make_secondary_handler(manager, row, secondaryi, secondaryj) {
 }
 
 function update_secondaries_list(primaryi) {
-  var block, table, tbody, tr, td, i, nmotifs, evalue, manager;
-  var secondaries, secondary, secondary_motif, secondaryi, secondaryj;
+  var block, table, tbody, tr, td, i, manager;
+  var secondaries, secondary, secondary_motif, secondaryi, secondaryj, best_sp;
+  var nmotifs, evalue, gap;
+  var orient_desc = ["upstream / same strand", "upstream / opposite strand", 
+      "downstream / same strand", "downstream / opposite strand", 
+      "upstream / secondary palindromic", "upstream / primary palindromic", 
+      "downstream / primary palindromic", "downstream / secondary palindromic", 
+      "all / both palindromic"];
   // count total motifs so we can do E-value conversions
   nmotifs = 0;
   for (i = 0; i < data.secondary_dbs.length; i++) {
@@ -484,41 +541,37 @@ function update_secondaries_list(primaryi) {
   }
   // now add all secondaries (maybe we will filter and sort?)
   secondaries = data.primaries[primaryi].secondaries;
+  tbody = document.createElement("tbody");
   for (secondaryi = 0; secondaryi < secondaries.length; secondaryi++) {
-    tbody = document.createElement("tbody");
+    var cluster_name = data.secondary_motifs[secondaries[secondaryi][0].idx].id;
     for (secondaryj = 0; secondaryj < secondaries[secondaryi].length; secondaryj++) {
       secondary = secondaries[secondaryi][secondaryj];
       secondary_motif = data.secondary_motifs[secondary.idx];
+      best_sp = secondary.spacings[0];
       tr = document.createElement("tr");
       tr.className = "sa_row";
-      // secondary motif name
-      td = document.createElement("td");
-      td.className = "sa_name";
-      td.appendChild(make_name(secondary_motif));
-      tr.appendChild(td);
-      // secondary best spacing E-value
-      evalue = (secondary.spacings[0].pvalue * nmotifs);
-      td = document.createElement("td");
-      td.className = "sa_evalue";
-      td.appendChild(document.createTextNode(evalue.toExponential(2)));
-      tr.appendChild(td);
-      // spacing diagram
-      td = document.createElement("td");
-      td.className = "sa_spacings";
-      td.appendChild(make_minimal_spacing_diagram(secondary.spacings));
-      tr.appendChild(td);
+      add_text_cell(tr, secondary_motif.id, "sa_id"); // secondary motif id
+      add_text_cell(tr, secondary_motif.alt, "sa_id"); // secondary motif alt
+      add_text_cell(tr, cluster_name, "sa_cluster"); // cluster
+      evalue = (best_sp.pvalue * nmotifs);
+      add_text_cell(tr, evalue.toExponential(2), "sa_evalue");// secondary best spacing E-value
+      gap = (best_sp.bin * data.options.bin_size);
+      if (data.options.bin_size > 1) gap = "" + gap + "-" + (gap + data.options.bin_size - 1);
+      add_text_cell(tr, gap, "sa_gap");
+      add_text_cell(tr, orient_desc[best_sp.orient]);
+      add_cell(tr, make_minimal_spacing_diagram(secondary.spacings), "sa_spacings"); // spacing diagram
       // check for clicks
       tr.addEventListener("click", make_secondary_handler(manager, tr, secondaryi, secondaryj), false);
       tbody.appendChild(tr);
     }
-    table.appendChild(tbody);
   }
+  table.appendChild(tbody);
 }
 
-function make_orient_handler(canvas) {
+function make_contr_seqs_format_handler(textarea) {
   return function(e) {
-    draw_overview_graph(canvas);
-  }
+    set_sequence_list(textarea);
+  };
 }
 
 function make_spacing_analysis() {
@@ -545,14 +598,8 @@ function make_spacing_analysis() {
     block.querySelector(".sa_primary_name").appendChild(make_name(primary_motif));
     // make the logo
     make_logo(block.querySelector(".sa_plogo_in"), primary_motif, false);
-    // set ids for the checkboxes
-    for (orient = 0; orient <= 8; orient++) {
-      checkbox = block.querySelector("input.oview_orient_" + orient);
-      label = block.querySelector("label.oview_orient_" + orient);
-      checkbox.id = "oview_" + primaryi + "_" + orient;
-      label.htmlFor = checkbox.id;
-      checkbox.addEventListener("click", make_orient_handler(block.querySelector(".sa_overview_graph")), false);
-    }
+    // add event listener to format selector
+    block.querySelector(".sa_contr_seqs_format").addEventListener("click", make_contr_seqs_format_handler(block.querySelector(".sa_contr_seqs")), false);
     container.appendChild(block);
     // populate the list of secondaries
     update_secondaries_list(primaryi);
@@ -565,4 +612,53 @@ function make_program_summary() {
   $("release").appendChild(document.createTextNode(data.release));
   $("cmd").value = data.cmd.join(" ");
   $("runtime").appendChild(document.createTextNode(data.run_time.real));
+}
+
+/*
+ * hover_logo
+ *
+ * Activated when the user hovers their cursor over a row in the centrally 
+ * enriched motifs table. After a fifth of a second delay, displays a box with 
+ * the logo and reverse complement logo.
+ */
+var logo_row = null;
+var logo_timer = null;
+function hover_logo(e) {
+  var popup;
+  if (this === logo_row) return;
+  logo_row = this;
+  if (logo_timer) clearTimeout(logo_timer);
+  logo_row.addEventListener('mousemove', move_logo, false);
+  popup = $("logo_popup");
+  if (popup["data_motif"] != logo_row["data_motif"]) {
+    logo_timer = setTimeout(popup_logo, 200);
+  } else {
+    popup.style.display = "block";
+  }
+}
+
+/*
+ * dehover_logo
+ *
+ * Activated when the user moves their cursor off a row in the centrally 
+ * enriched motifs table. Hides the logo box (or stops it from being displayed).
+ */
+function dehover_logo(e) {
+  var popup = $("logo_popup");
+  popup.style.display = "none";
+  if (logo_timer) clearTimeout(logo_timer);
+  if (logo_row) logo_row.removeEventListener('mousemove', move_logo, false);
+  logo_row = null;
+  logo_timer = null;
+}
+
+/*
+ * move_logo
+ * 
+ * keeps the motif logo at a set distance from the cursor.
+ */
+function move_logo(e) {
+  var popup = $("logo_popup");
+  popup.style.left = (e.pageX + 20) + "px";
+  popup.style.top = (e.pageY + 20) + "px";
 }

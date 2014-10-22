@@ -8,6 +8,7 @@
     <script src="utilities.js"></script>
     <script src="delay_draw.js"></script>
     <script src="motif_logo.js"></script>
+    <script src="spamo_graph.js"></script>
     <script src="spamo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="spamo_template.css">
@@ -140,8 +141,23 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_sa_name">
-      <p>The ID and alternate name of the secondary motif.</p>
+    <div class="pop_content" id="pop_sa_id">
+      <p>The ID of the secondary motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sa_alt">
+      <p>The alternate name of the secondary motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sa_alt">
+      <p>The alternate name of the secondary motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sa_cluster">
+      <p>The ID of the secondary motif that spamo has determined acts similarly.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -151,6 +167,16 @@
         It estimates the expected number of <i>random</i> secondary motifs that
         would have the observed minimum <i>p</i>-value or less.
       </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sa_gap">
+      <p>The gap between the primary and secondary motifs for the most significant spacing.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sa_orient">
+      <p>The strand and position of the secondary motif relative to the primary motif for the most significant spacing.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -326,6 +352,13 @@
     </div>
     <!-- }}} -->
 
+    <!-- logo popup -->
+    <div id="logo_popup" class="pop_logo">
+      <canvas id="logo_popup_canvas" width="200" height="50"></canvas>
+      <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
+    </div>
+
+    <!-- page start -->
     <div class="pad1">
       <div class="prog_logo big">
         <img src="../doc/images/spamo_icon.png" alt="SpaMo Logo"/>
@@ -523,33 +556,32 @@
           </div>
           <div class="sp_info">
             <h3>Overview Graph</h3>
-            <canvas class="sa_overview_graph" width="400" height="300"></canvas>
-            <br>
-            <input type="checkbox" class="oview_orient_0" checked><label class="oview_orient_0">Up+</label>
-            <input type="checkbox" class="oview_orient_1" checked><label class="oview_orient_1">Up-</label>
-            <input type="checkbox" class="oview_orient_2" checked><label class="oview_orient_2">Dn+</label>
-            <input type="checkbox" class="oview_orient_3" checked><label class="oview_orient_3">Dn-</label>
-            <br>
-            <input type="checkbox" class="oview_orient_4" checked><label class="oview_orient_4">Up+/Up-</label>
-            <input type="checkbox" class="oview_orient_5" checked><label class="oview_orient_5">Up+/Dn-</label>
-            <input type="checkbox" class="oview_orient_6" checked><label class="oview_orient_6">Up-/Dn+</label>
-            <input type="checkbox" class="oview_orient_7" checked><label class="oview_orient_7">Dn+/Dn-</label>
-            <input type="checkbox" class="oview_orient_8" checked><label class="oview_orient_8">All</label>
+            <canvas class="sa_overview_graph" width="350" height="300"></canvas>
           </div>
           <div class="sp_info">
-            <h3>Selected Graph</h3>
+            <h3>Selected Orientation Graph</h3>
             <canvas class="sa_selected_graph" width="400" height="300"></canvas>
           </div>
           <div class="sp_info">
             <h3>Contributing Sequences</h3>
-            <textarea class="sa_contr_seqs" cols="30" readonly></textarea>
+            <textarea class="sa_contr_seqs" cols="30" wrap="off" readonly></textarea>
+            <br>
+            <select class="sa_contr_seqs_format">
+              <option value="0">Plain Format</option>
+              <option value="1">BED Format</option>
+            </select>
+            <a href="#" class="sa_contr_seqs_dl">Download</a>
           </div>
           <h3>Secondaries</h3>
           <table class="sa_table th_ul">
             <thead>
               <tr>
-                <th><span>Name <div class="help" data-topic="pop_sa_name"></div></span></th>
+                <th><span>ID <div class="help" data-topic="pop_sa_id"></div></span></th>
+                <th><span>Alt <div class="help" data-topic="pop_sa_alt"></div></span></th>
+                <th><span>Cluster <div class="help" data-topic="pop_sa_cluster"></div></span></th>
                 <th><span>E-value <div class="help" data-topic="pop_sa_evalue"></div></span></th>
+                <th><span>Best Gap <div class="help" data-topic="pop_sa_gap"></div></span></th>
+                <th><span>Best Orientation <div class="help" data-topic="pop_sa_orient"></div></span></th>
                 <th><span>Spacings <div class="help" data-topic="pop_sa_spacings"></div></span></th>
               </tr>
             </thead>
