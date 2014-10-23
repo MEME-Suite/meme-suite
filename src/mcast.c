@@ -814,12 +814,12 @@ static double mcast_read_and_score(
         }
       }
 
-      /* Calculate the initial p-value distribution if the required
-       * number sequences has been saved.  This will allow the
+      /* Calculate the initial p-value distribution once the
+       * needed number of sequences has been saved.  This will allow the
        * descriptions of low-scoring sequences not to be stored.  The
        * distribution will be recomputed using all scores when all
        * sequences have been read.  */
-      if (score_set->n == 2 * MIN_SCORES && got_evd == FALSE) {
+      if (score_set->n >= score_set->max_scores_saved && got_evd == FALSE) {
         got_evd = calc_init_distr(
           score_set,
           &evd_set,
