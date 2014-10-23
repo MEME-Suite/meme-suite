@@ -46,9 +46,6 @@ SOURCE_ETC_FILES = \
   logging.conf.in \
   mast-to-html.css \
   mast-to-html.js \
-  spamo-to-html.css \
-  spamo-to-html.js \
-  spamo_graph.js \
   xsl-wrapper.in
 
 NORMAL_ETC_FILES = \
@@ -91,11 +88,11 @@ NORMAL_ETC_FILES = \
   motif_logo.js \
   prior1.plib \
   prior30.plib \
+  spamo_graph.js \
   spamo_template.eps \
   spamo_template.html \
   spamo_template.css \
   spamo_template.js \
-  spamo-to-html.xsl \
   template.eps \
   tomtom_template.html \
   tomtom_template.css \
@@ -114,9 +111,6 @@ BUILT_ETC_FILES = \
   mast-to-html.js.xsl \
   meme.css.xsl \
   motif_logo.js.xsl \
-  spamo-to-html.css.xsl \
-  spamo-to-html.js.xsl \
-  spamo_graph.js.xsl \
   utilities.js.xsl
 
 %.xsl: %
