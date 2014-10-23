@@ -131,11 +131,13 @@ static void base64enc_file(HTMLWR_T* htmlwr, char *mimetype, char *binary_source
           fputc(b64_enc[(bits24 >> 12) & 0x3F], htmlwr->dest);
           fputc(b64_enc[(bits24 >> 6) & 0x3F], htmlwr->dest);
           fputc('=', htmlwr->dest);
+          break;
         case 2:
           fputc(b64_enc[(bits24 >> 18) & 0x3F], htmlwr->dest);
           fputc(b64_enc[(bits24 >> 12) & 0x3F], htmlwr->dest);
           fputc('=', htmlwr->dest);
           fputc('=', htmlwr->dest);
+          break;
       }
     }
     if (ferror(src_file)) {
