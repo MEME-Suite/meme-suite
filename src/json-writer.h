@@ -7,6 +7,7 @@
  * VERSION: $Revision: 1.0 $
  * DESCRIPTION: Writes Javascript Object Notation.
  */
+#include <stdbool.h>
 #include <stdio.h>
 
 typedef struct json_writer JSONWR_T;
@@ -16,8 +17,9 @@ typedef struct json_writer JSONWR_T;
  * Opens a JSON writer which aims to make human readable JSON
  * indented min_cols with each sub-section indented another tab_cols
  * aiming for a maximum line length of line_cols.
+ * If you specifiy minimize it will remove all space.
  */
-JSONWR_T* jsonwr_open(FILE *dest, int min_cols, int tab_cols, int line_cols);
+JSONWR_T* jsonwr_open(FILE *dest, bool minimize, int min_cols, int tab_cols, int line_cols);
 
 /*
  * jsonwr_close

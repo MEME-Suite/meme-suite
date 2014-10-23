@@ -1656,7 +1656,7 @@ void output_html(
   clock_t end_clock;
   // setup html monolith writer
   json = NULL;
-  if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME))) {
+  if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME, true))) {
     htmlwr_set_dest_name(html, options->outdir, HTML_FILENAME);
     htmlwr_replace(html, DATA_FILENAME, "data");
     json = htmlwr_output(html);
