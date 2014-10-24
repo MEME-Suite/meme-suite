@@ -90,13 +90,15 @@ while (<STDIN>) {
       print if (/^BL /);				# print block line
       if (/^log-odds/ || /^letter-probability/) {	# motif matrix
         print;
+        $is_lprob = /^letter-probability/;
         @words = split;
         my $w = $words[5];				# motif width
         for (my $i=0; $i<$w; $i++) {			# print the motif matrix
           $_ = <STDIN>;
           print;
         }
-        last if ($no_ll || $n_reps++ >= 1);		# done after letter-probability printed
+        print "\n" unless $is_lprob;
+        last if (($no_ll && $is_lprob) || $n_reps++ >= 1);      # done after letter-probability printed
       }
     }
     exit(1) if (!$get_all && $n_left<=0);			# all done
