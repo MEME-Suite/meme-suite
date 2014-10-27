@@ -1,11 +1,19 @@
 "use strict";
 
+var MAX_INT = 9007199254740992;
 var alphabet = new Alphabet(data.alphabet, data.background);
 var orient_list = [[0],[1],[2],[3],[0, 1], [0, 3], [1, 2], [2, 3], [0, 1, 2, 3]];
-var MAX_INT = 9007199254740992;
+var orient_names = ["up+", "up-", "dn+", "dn-", 
+    "up+/up-", "up+/dn-", "up-/dn+", "dn+/dn-", "all"];
+var orient_desc = ["upstream / same strand", "upstream / opposite strand", 
+    "downstream / same strand", "downstream / opposite strand", 
+    "upstream / secondary palindromic", "upstream / primary palindromic", 
+    "downstream / primary palindromic", "downstream / secondary palindromic", 
+    "all / both palindromic"];
 
 var DelayLogoTask = function(logo, canvas) {
   "use strict";
+  canvas.width = canvas.width; // clear canvas
   this.logo = logo;
   this.canvas = canvas;
 };
@@ -86,39 +94,29 @@ function make_minimal_spacing_diagram(spacing) {
   return canvas;
 }
 
-function draw_overview_graph(canvas, primaryi, secondaryi, secondaryj, spacingi) {
+function draw_overview_graph(manager) {
   "use strict";
-  var i, j, showing, nums, sa, sp, m, max_count, hl, spamo_graph, spacing, orients;
-  if (typeof primaryi !== "number" || typeof secondaryi !== "number" || typeof secondaryj !== "number") {
-    showing = canvas.getAttribute("data-showing");
-    if (typeof showing !== "string" || !/^\d+,\d+,\d+$/.test(showing)) return;
-    nums = canvas.getAttribute("data-showing").split(",").map(Number);
-    primaryi = nums[0];
-    secondaryi = nums[1];
-    secondaryj = nums[2];
-  } else {
-    canvas.setAttribute("data-showing", "" + primaryi + "," + secondaryi + "," + secondaryj);
-  }
-  sa = data.primaries[primaryi].secondaries[secondaryi][secondaryj];
-  sp = sa.spacings[spacingi];
-  m = data.secondary_motifs[sa.idx];
+  var canvas, hl, spacings, spacing, orients, i, j, counts, max_count, spamo_graph;
+  canvas = manager.block.querySelector(".sa_overview_graph")
   hl = [{},{},{},{}];
   // set blue highlights for all bins involved in a significant spacing
-  for (i = 0; i < sa.spacings.length; i++) {
-    spacing = sa.spacings[i];
+  spacings = manager.secondary.spacings;
+  for (i = 0; i < spacings.length; i++) {
+    spacing = spacings[i];
     orients = orient_list[spacing.orient];
     for (j = 0; j < orients.length; j++) {
       hl[orients[j]][spacing.bin] = "pink";
     }
   }
   // set red highlight for all bins involved in the selected spacing
-  orients = orient_list[sp.orient];
+  orients = orient_list[manager.spacing.orient];
   for (j = 0; j < orients.length; j++) {
-    hl[orients[j]][sp.bin] = "red";
+    hl[orients[j]][manager.spacing.bin] = "red";
   }
 
-  max_count = Math.max.apply(null, sa.counts.map( function (list) { return Math.max.apply(null, list);} ));
-  spamo_graph = new SpamoHistogram(data.options.margin, data.options.bin_size, max_count, m.len, sa.counts, hl);
+  counts = manager.secondary.counts;
+  max_count = Math.max.apply(null, counts.map( function (list) { return Math.max.apply(null, list);} ));
+  spamo_graph = new SpamoHistogram(data.options.margin, data.options.bin_size, max_count, manager.secondary.motif.len, counts, hl);
   canvas.width = canvas.width;
   draw_spamo_on_canvas(spamo_graph, canvas);
 }
@@ -167,34 +165,23 @@ function draw_sg_y_nums(ctx, metrics) {
   ctx.restore();
 }
 
-function draw_sg(canvas, primaryi, secondaryi, secondaryj, spacingi) {
+function draw_sg(manager) {
   "use strict";
-  var secondary, spacing, i, j;
-  var min_count, max_count;
-  if (typeof primaryi !== "number" || typeof secondaryi !== "number" || typeof secondaryj !== "number" || typeof spacingi !== "number") {
-    var showing = canvas.getAttribute("data-showing");
-    if (typeof showing !== "string" || !/^\d+,\d+,\d+,\d+$/.test(showing)) return;
-    var nums = canvas.getAttribute("data-showing").split(",").map(Number);
-    primaryi = nums[0];
-    secondaryi = nums[1];
-    secondaryj = nums[2];
-    spacingi = nums[3];
-  } else {
-    canvas.setAttribute("data-showing", "" + primaryi + "," + secondaryi + "," + secondaryj + "," + spacingi);
-  }
-  secondary = data.primaries[primaryi].secondaries[secondaryi][secondaryj];
-  spacing = secondary.spacings[spacingi];
+  var canvas, ctx;
+  var i, j, orients, counts, hl;
+  var min_count, max_count, metrics;
+  canvas = manager.block.querySelector(".sa_selected_graph");
   // create the summed counts list
-  var orients = orient_list[spacing.orient];
-  var counts = [];
+  orients = orient_list[manager.spacing.orient];
+  counts = [];
   for (i = 0; i < data.options.bin_pvalue_calc_range; i++) counts[i] = 0;
   for (i = 0; i < orients.length; i++) {
     for (j = 0; j < data.options.bin_pvalue_calc_range; j++) {
-      counts[j] += secondary.counts[orients[i]][j];
+      counts[j] += manager.secondary.counts[orients[i]][j];
     }
   }
   // set some default values
-  var metrics = {};
+  metrics = {};
   metrics.width = canvas.width;
   metrics.height = canvas.height;
   metrics.margin = 20;
@@ -219,15 +206,15 @@ function draw_sg(canvas, primaryi, secondaryi, secondaryj, spacingi) {
   metrics.y_min = Math.floor(Math.max(min_count - 1, 0) / 5) * 5;
   metrics.y_max = Math.ceil((max_count + 1) / 5) * 5;
  
-  var hl = {};
-  for (i = 0; i < secondary.spacings.length; i++) {
-    if (secondary.spacings[i].orient == spacing.orient) {
-      hl[secondary.spacings[i].bin] = "pink";
+  hl = {};
+  for (i = 0; i < manager.secondary.spacings.length; i++) {
+    if (manager.secondary.spacings[i].orient == manager.spacing.orient) {
+      hl[manager.secondary.spacings[i].bin] = "pink";
     }
   }
-  hl[secondary.spacings[spacingi].bin] = "red";
+  hl[manager.spacing.bin] = "red";
   canvas.width = canvas.width; // clear the canvas
-  var ctx = canvas.getContext('2d');
+  ctx = canvas.getContext('2d');
   ctx.save();
   ctx.translate(metrics.margin, metrics.margin + metrics.bar_height);
   draw_sg_bars(ctx, metrics, counts, hl);
@@ -256,7 +243,7 @@ function make_name(motif, nbsp, should_link) {
 function make_pri_table() {
   "use strict";
   var pri_table, pri_row, pri_tbody;
-  var primary, secondaries, secondary, smotif;
+  var primary, secondaries, secondary;
   var row, row_mlist, mlink;
   var i, j;
 
@@ -275,12 +262,11 @@ function make_pri_table() {
     row_mlist = row.querySelector(".pri_list");
     for (j = 0; j < secondaries.length; j++) {
       if (j > 0) row_mlist.appendChild(document.createTextNode(",\u2003 "));// EM Space
-      secondary = secondaries[j][0];
-      smotif = data.secondary_motifs[secondary.idx];
-      mlink = document.createElement("a");
+      secondary = secondaries[j];
+      mlink = document.createElement("span");
       mlink.className = (i % 2 == 0 ? "ml1" : "ml2");
-      mlink.appendChild(make_name(smotif, true, false));
-      mlink.href = "#match_" + i + "_" + secondary.idx;
+      mlink.appendChild(make_name(secondary.motif, true, false));
+      //mlink.href = "#match_" + i + "_" + secondary.idx;
       row_mlist.appendChild(mlink);
     }
     pri_tbody.appendChild(row);
@@ -318,18 +304,11 @@ function make_seq_table() {
 function make_sdb_table() {
   "use strict";
   var sdb_table, sdb_row, sdb_tbody;
-  var sdb_db, primary, cluster, smotif, pm_count, rm_count;
+  var sdb_db, smotif, pm_count, rm_count;
   var row;
   var i, j;
 
   // count how many motifs
-  for (i = 0; i < data.primaries.length; i++) {
-    primary = data.primaries[i];
-    for (j = 0; j < primary.secondaries.length; j++) {
-      cluster = primary.secondaries[j];
-      data.secondary_motifs[cluster[0].idx]["hit"] = true;
-    }
-  }
   pm_count = [];
   rm_count = [];
   for (i = 0; i < data.sequence_dbs.length; i++) {
@@ -338,7 +317,7 @@ function make_sdb_table() {
   }
   for (i = 0; i < data.secondary_motifs.length; i++) {
     smotif = data.secondary_motifs[i];
-    if (smotif.hit) {
+    if (smotif.nonredundant) {
       pm_count[smotif.db]++;
     } else {
       rm_count[smotif.db]++;
@@ -361,35 +340,12 @@ function make_sdb_table() {
   }
 }
 
-function update_logos(primaryi, secondaryi, secondaryj, spacingi) {
-  var block, spacing;
-  spacing = data.primaries[primaryi].secondaries[secondaryi][secondaryj].spacings[spacingi];
-  block = document.getElementById("primary_" + primaryi);
-  make_pwm_logo(block.querySelector(".sa_slogo_out"), spacing.inferred_pwm, false);
-
-  make_pwm_logo(block.querySelector(".sa_align_up_pos"), spacing.alignment_pwm[0], false);
-  make_pwm_logo(block.querySelector(".sa_align_up_neg"), spacing.alignment_pwm[1], false);
-  make_pwm_logo(block.querySelector(".sa_align_dn_pos"), spacing.alignment_pwm[2], false);
-  make_pwm_logo(block.querySelector(".sa_align_dn_neg"), spacing.alignment_pwm[3], false);
-}
-
-function set_sequence_list(textarea, primaryi, secondaryi, secondaryj, spacingi) {
+function update_sequence_list(manager) {
   "use strict";
-  var seqs, format, mimetype, filename;
-  format = textarea.parentNode.querySelector(".sa_contr_seqs_format").value;
-  if (typeof primaryi !== "number" || typeof secondaryi !== "number" || typeof secondaryj !== "number" || typeof spacingi !== "number") {
-    var showing = textarea.getAttribute("data-showing");
-    if (typeof showing !== "string" || !/^\d+,\d+,\d+,\d+$/.test(showing)) return;
-    var nums = textarea.getAttribute("data-showing").split(",").map(Number);
-    primaryi = nums[0];
-    secondaryi = nums[1];
-    secondaryj = nums[2];
-    spacingi = nums[3];
-  } else {
-    textarea.setAttribute("data-showing", "" + primaryi + "," + secondaryi + "," + secondaryj + "," + spacingi);
-  }
-
-  seqs = data.primaries[primaryi].secondaries[secondaryi][secondaryj].spacings[spacingi].seqs;
+  var textarea, format, seqs, mimetype, filename;
+  textarea = manager.block.querySelector(".sa_contr_seqs");
+  format = manager.block.querySelector(".sa_contr_seqs_format").value;
+  seqs = manager.spacing.seqs;
   seqs = seqs.map( function (seqidx) { return data.sequence_names[seqidx]; } );
   mimetype = "text/plain";
   filename = "contributing_sequences.txt";
@@ -399,75 +355,55 @@ function set_sequence_list(textarea, primaryi, secondaryi, secondaryj, spacingi)
     filename = "contributing_sequences.bed";
   }
   textarea.value = seqs.join("\n");
-  make_download(textarea.parentNode.querySelector(".sa_contr_seqs_dl"), textarea.value, mimetype, filename);
+  make_download(manager.block.querySelector(".sa_contr_seqs_dl"), textarea.value, mimetype, filename);
 }
 
-function update_sequence_list(primaryi, secondaryi, secondaryj, spacingi) {
-  "use strict";
-  var block;
-  block = document.getElementById("primary_" + primaryi);
-  set_sequence_list(block.querySelector(".sa_contr_seqs"), primaryi, secondaryi, secondaryj, spacingi);
+function update_selected_spacing(manager) {
+  make_pwm_logo(manager.block.querySelector(".sa_slogo_out"), manager.spacing.inferred_pwm, false);
+  make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"), manager.spacing.alignment_pwm[0], false);
+  make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"), manager.spacing.alignment_pwm[1], false);
+  make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"), manager.spacing.alignment_pwm[2], false);
+  make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"), manager.spacing.alignment_pwm[3], false);
+  update_sequence_list(manager);
+  draw_overview_graph(manager);
+  draw_sg(manager);
 }
 
-function update_selected_graph(primaryi, secondaryi, secondaryj, spacingi) {
-  var block, graph;
-  block = document.getElementById("primary_" + primaryi);
-  draw_overview_graph(block.querySelector(".sa_overview_graph"), primaryi, secondaryi, secondaryj, spacingi);
-  draw_sg(block.querySelector(".sa_selected_graph"), primaryi, secondaryi, secondaryj, spacingi);
-}
-
-function update_selected_spacing(primaryi, secondaryi, secondaryj, spacingi) {
-  update_logos(primaryi, secondaryi, secondaryj, spacingi);
-  update_sequence_list(primaryi, secondaryi, secondaryj, spacingi);
-  update_selected_graph(primaryi, secondaryi, secondaryj, spacingi);
-}
-
-function make_spacing_handler(manager, row, spacingi) {
-  if (manager.spacingi == spacingi) {
+function make_spacing_handler(manager, spacing, row) {
+  if (manager.spacing == spacing) {
     manager.spacing_row = row;
     toggle_class(row, "active", true);
-    update_selected_spacing(manager.primaryi, manager.secondaryi, manager.secondaryj, spacingi);
+    update_selected_spacing(manager);
   }
   return function(e) {
     // check if already selected
-    if (manager.spacingi === spacingi) return; // ignore multiple clicks
+    if (manager.spacing === spacing) return; // ignore multiple clicks
     // update selection
     if (typeof manager.spacing_row !== "undefined") toggle_class(manager.spacing_row, "active", false);
     toggle_class(row, "active", true);
-    manager.spacingi = spacingi;
+    manager.spacing = spacing;
     manager.spacing_row = row;
-    update_selected_spacing(manager.primaryi, manager.secondaryi, manager.secondaryj, spacingi);
+    update_selected_spacing(manager);
   };
 }
 
-function update_selected_secondary(primaryi, secondaryi, secondaryj) {
-  var block, graph, table, tbody, tr, td, manager, i;
-  var secondary, secondary_motif, spacings, spacingi, spacing;
-  var orient_names = ["up+", "up-", "dn+", "dn-", "up+/up-", "up+/dn-", "up-/dn+", "dn+/dn-", "all"];
-  // create an object to track the selected row
-  manager = {};
-  manager.primaryi = primaryi;
-  manager.secondaryi = secondaryi;
-  manager.secondaryj = secondaryj;
-  manager.spacingi = 0;
+function update_selected_secondary(manager) {
+  var table, tbody, tr, td, i;
+  var spacings, spacing;
   // get the data
-  secondary = data.primaries[primaryi].secondaries[secondaryi][secondaryj];
-  secondary_motif = data.secondary_motifs[secondary.idx];
-  spacings = secondary.spacings;
-  // now get the elements we're manipulating
-  block = document.getElementById("primary_" + primaryi);
   // fill in the secondary logo
-  make_logo(block.querySelector(".sa_slogo_in"), secondary_motif, false);
+  make_logo(manager.block.querySelector(".sa_slogo_in"), manager.secondary.motif, false);
   // get the spacings table
-  table = block.querySelector(".sa_spacings");
+  table = manager.block.querySelector(".sa_spacings");
   // clear the table
   for (i = table.tBodies.length - 1; i >= 0; i--) {
     table.removeChild(table.tBodies[i]);
   }
   // now add all spacings
   tbody = document.createElement("tbody");
-  for (spacingi = 0; spacingi < spacings.length; spacingi++) {
-    spacing = spacings[spacingi];
+  spacings = manager.secondary.spacings;
+  for (i = 0; i < spacings.length; i++) {
+    spacing = spacings[i];
     tr = document.createElement("tr");
     tr.className = "sa_sp_row";
     // spacing gap
@@ -486,170 +422,74 @@ function update_selected_secondary(primaryi, secondaryi, secondaryj) {
     td.appendChild(document.createTextNode(spacing.pvalue.toExponential(2)));
     tr.appendChild(td);
     // check for clicks
-    tr.addEventListener("click", make_spacing_handler(manager, tr, spacingi), false);
+    tr.addEventListener("click", make_spacing_handler(manager, spacing, tr), false);
     tbody.appendChild(tr);
   }
   table.appendChild(tbody);
-  
 }
 
-function make_secondary_handler(manager, row, secondaryi, secondaryj) {
-  if (manager.secondaryi === secondaryi && manager.secondaryj === secondaryj) {
+function make_secondary_handler(manager, secondary, row) {
+  if (manager.secondary === secondary) {
     manager.secondary_row = row;
     toggle_class(row, "active", true);
-    update_selected_secondary(manager.primaryi, secondaryi, secondaryj);
   }
   return function(e) {
     // check if already selected
-    if (manager.secondaryi === secondaryi && manager.secondaryj === secondaryj) return; // ignore multiple clicks
+    if (manager.secondary === secondary) return; // ignore multiple clicks
     // update selection
     if (typeof manager.secondary_row !== "undefined") toggle_class(manager.secondary_row, "active", false);
+    if (typeof manager.spacing_row !== "undefined") toggle_class(manager.spacing_row, "active", false);
     toggle_class(row, "active", true);
-    manager.secondaryi = secondaryi;
-    manager.secondaryj = secondaryj;
+    manager.secondary = secondary;
     manager.secondary_row = row;
-    update_selected_secondary(manager.primaryi, secondaryi, secondaryj);
+    manager.spacing = secondary.spacings[0];
+    delete manager.spacing_row;
+    update_selected_secondary(manager);
   };
 }
 
-function update_secondaries_list(primaryi) {
-  var block, table, tbody, tr, td, i, manager;
-  var secondaries, secondary, secondary_motif, secondaryi, secondaryj, best_sp;
-  var nmotifs, evalue, gap;
-  var orient_desc = ["upstream / same strand", "upstream / opposite strand", 
-      "downstream / same strand", "downstream / opposite strand", 
-      "upstream / secondary palindromic", "upstream / primary palindromic", 
-      "downstream / primary palindromic", "downstream / secondary palindromic", 
-      "all / both palindromic"];
-  // count total motifs so we can do E-value conversions
-  nmotifs = 0;
-  for (i = 0; i < data.secondary_dbs.length; i++) {
-    nmotifs += (data.secondary_dbs[i].loaded - data.secondary_dbs[i].excluded);
-  }
-  // create an object to track the selected row
-  manager = {};
-  manager.primaryi = primaryi;
-  manager.secondaryi = 0;
-  manager.secondaryj = 0;
-
-  // now get the elements we're manipulating
-  block = document.getElementById("primary_" + primaryi);
-  table = block.querySelector(".sa_table");
-  // clear the table
-  for (i = table.tBodies.length - 1; i >= 0; i--) {
-    table.removeChild(table.tBodies[i]);
-  }
-  // now add all secondaries (maybe we will filter and sort?)
-  secondaries = data.primaries[primaryi].secondaries;
-  tbody = document.createElement("tbody");
-  for (secondaryi = 0; secondaryi < secondaries.length; secondaryi++) {
-    var cluster_name = data.secondary_motifs[secondaries[secondaryi][0].idx].id;
-    for (secondaryj = 0; secondaryj < secondaries[secondaryi].length; secondaryj++) {
-      secondary = secondaries[secondaryi][secondaryj];
-      secondary_motif = data.secondary_motifs[secondary.idx];
-      best_sp = secondary.spacings[0];
-      tr = document.createElement("tr");
-      tr.className = "sa_row";
-      add_text_cell(tr, secondary_motif.id, "sa_id"); // secondary motif id
-      add_text_cell(tr, secondary_motif.alt, "sa_id"); // secondary motif alt
-      add_text_cell(tr, cluster_name, "sa_cluster"); // cluster
-      evalue = (best_sp.pvalue * nmotifs);
-      add_text_cell(tr, evalue.toExponential(2), "sa_evalue");// secondary best spacing E-value
-      gap = (best_sp.bin * data.options.bin_size);
-      if (data.options.bin_size > 1) gap = "" + gap + "-" + (gap + data.options.bin_size - 1);
-      add_text_cell(tr, gap, "sa_gap");
-      add_text_cell(tr, orient_desc[best_sp.orient]);
-      add_cell(tr, make_minimal_spacing_diagram(secondary.spacings), "sa_spacings"); // spacing diagram
-      // check for clicks
-      tr.addEventListener("click", make_secondary_handler(manager, tr, secondaryi, secondaryj), false);
-      tbody.appendChild(tr);
-    }
-  }
-  table.appendChild(tbody);
-}
-
-function make_contr_seqs_format_handler(textarea) {
+function make_hover_handler(secondary) {
+  if (typeof make_hover_handler.timer === "undefined") make_hover_handler.timer = null;
   return function(e) {
-    set_sequence_list(textarea);
+    move_logo(e);
+    this.addEventListener('mousemove', move_logo, false);
+    if (make_hover_handler.motif_idx === secondary.idx) { 
+      $("logo_popup").style.display = "block";
+    } else {
+      if (make_hover_handler.timer) clearTimeout(make_hover_handler.timer);
+      make_hover_handler.timer = setTimeout(function() {
+        var motif, pspm, logo, canvas;
+        // create the motif pspm
+        motif = secondary.motif;
+        pspm = new Pspm(motif.pwm, motif.id, motif.ltrim, motif.rtrim, motif.nsites);
+        // draw given motif
+        canvas = $("logo_popup_canvas");
+        logo = logo_1(alphabet, "", pspm);
+        draw_logo_on_canvas(logo, canvas, false, 0.5);
+        // draw RC motif
+        pspm.reverse_complement(alphabet);
+        canvas = $("logo_popup_canvas_rc");
+        logo = logo_1(alphabet, "", pspm);
+        draw_logo_on_canvas(logo, canvas, false, 0.5);
+        // record the displayed motif
+        make_hover_handler.motif_idx = secondary.idx;
+        make_hover_handler.timer = null;
+        // show the popup
+        $("logo_popup").style.display = "block";
+      }, 200);
+    }
   };
 }
 
-function make_spacing_analysis() {
-  "use strict";
-  var template, container, block, checkbox, label;
-  var primaryi, primary_motif, orient;
-  // get the template and hide it
-  template = document.getElementById("tmpl_primary");
-  // get the container
-  container = template.parentNode;
-  // empty the container of everything but the primary template
-  // note that the primary template is hidden by css based on its ID
-  container.removeChild(template);
-  container.innerHTML = "";
-  container.appendChild(template);
-  // loop over primary motifs
-  for (primaryi = 0; primaryi < data.primaries.length; primaryi++) {
-    primary_motif = data.primaries[primaryi].motif;
-    // make a copy of the template
-    block = template.cloneNode(true);
-    // set the id
-    block.id = "primary_" + primaryi;
-    // set the name
-    block.querySelector(".sa_primary_name").appendChild(make_name(primary_motif));
-    // make the logo
-    make_logo(block.querySelector(".sa_plogo_in"), primary_motif, false);
-    // add event listener to format selector
-    block.querySelector(".sa_contr_seqs_format").addEventListener("click", make_contr_seqs_format_handler(block.querySelector(".sa_contr_seqs")), false);
-    container.appendChild(block);
-    // populate the list of secondaries
-    update_secondaries_list(primaryi);
-  }
-}
-
-function make_program_summary() {
-  "use strict";
-  $("version").appendChild(document.createTextNode(data.version));
-  $("release").appendChild(document.createTextNode(data.release));
-  $("cmd").value = data.cmd.join(" ");
-  $("runtime").appendChild(document.createTextNode(data.run_time.real));
-}
-
-/*
- * hover_logo
- *
- * Activated when the user hovers their cursor over a row in the centrally 
- * enriched motifs table. After a fifth of a second delay, displays a box with 
- * the logo and reverse complement logo.
- */
-var logo_row = null;
-var logo_timer = null;
-function hover_logo(e) {
+function dehover_handler() {
   var popup;
-  if (this === logo_row) return;
-  logo_row = this;
-  if (logo_timer) clearTimeout(logo_timer);
-  logo_row.addEventListener('mousemove', move_logo, false);
-  popup = $("logo_popup");
-  if (popup["data_motif"] != logo_row["data_motif"]) {
-    logo_timer = setTimeout(popup_logo, 200);
-  } else {
-    popup.style.display = "block";
+  if (make_hover_handler.timer) {
+    clearTimeout(make_hover_handler.timer);
+    make_hover_handler.timer = null;
   }
-}
-
-/*
- * dehover_logo
- *
- * Activated when the user moves their cursor off a row in the centrally 
- * enriched motifs table. Hides the logo box (or stops it from being displayed).
- */
-function dehover_logo(e) {
-  var popup = $("logo_popup");
+  popup = $("logo_popup");
   popup.style.display = "none";
-  if (logo_timer) clearTimeout(logo_timer);
-  if (logo_row) logo_row.removeEventListener('mousemove', move_logo, false);
-  logo_row = null;
-  logo_timer = null;
+  this.removeEventListener('mousemove', move_logo, false);
 }
 
 /*
@@ -662,3 +502,399 @@ function move_logo(e) {
   popup.style.left = (e.pageX + 20) + "px";
   popup.style.top = (e.pageY + 20) + "px";
 }
+
+function make_lock_handler(secondary) {
+  return function(e) {
+    secondary.locked = this.checked;
+    e.stopPropagation();
+  };
+}
+
+function create_secondary_row(manager, secondary) {
+  var secondary_motif;
+  var best_sp, evalue, gap;
+  var tr, chk_lock;
+  best_sp = secondary.spacings[0];
+  evalue = (best_sp.pvalue * manager.nmotifs);
+  gap = (best_sp.bin * data.options.bin_size);
+  if (data.options.bin_size > 1) gap = "" + gap + "-" + (gap + data.options.bin_size - 1);
+  // create the row
+  tr = document.createElement("tr");
+  tr.className = "sa_row";
+  chk_lock = document.createElement("input");
+  chk_lock.type = "checkbox";
+  chk_lock.checked = secondary.locked;
+  chk_lock.addEventListener("click", make_lock_handler(secondary), false);
+  add_cell(tr, chk_lock, "sa_lock");
+  add_text_cell(tr, secondary.motif.id, "sa_id"); // secondary motif id
+  add_text_cell(tr, secondary.motif.alt, "sa_id"); // secondary motif alt
+  add_text_cell(tr, secondary.cluster.motif.id, "sa_cluster"); // cluster
+  add_text_cell(tr, evalue.toExponential(2), "sa_evalue");// secondary best spacing E-value
+  add_text_cell(tr, gap, "sa_gap");
+  add_text_cell(tr, orient_desc[best_sp.orient]);
+  add_cell(tr, make_minimal_spacing_diagram(secondary.spacings), "sa_spacings"); // spacing diagram
+  tr.addEventListener("click", make_secondary_handler(manager, secondary, tr), false);
+  tr.addEventListener("mouseover", make_hover_handler(secondary), false);
+  tr.addEventListener("mouseout", dehover_handler, false);
+  return tr;
+}
+
+function update_secondaries_list(manager) {
+  var table, tbody, tr, i, last;
+  var secondaries;
+  // now get the elements we're manipulating
+  table = manager.block.querySelector(".sa_table");
+  // clear the table
+  for (i = table.tBodies.length - 1; i >= 0; i--) {
+    table.removeChild(table.tBodies[i]);
+  }
+  // now make a filtered copy of the secondaries
+  secondaries = manager.primary.secondaries.filter(function (elem) {
+    if (elem === manager.secondary) return true;
+    if (elem.locked) return true;
+    if (manager.filter_id != null && !manager.filter_id.test(elem.motif.id)) return false;
+    if (manager.filter_name != null && !manager.filter_name.test(typeof elem.motif.alt === "string" ? elem.motif.alt : "")) return false;
+    if (manager.filter_pvalue != null && elem.spacings[0].pvalue > manager.filter_pvalue) return false;
+    return true;
+  });
+  // sort
+  secondaries.sort(manager.sort);
+  // limit to top N secondaries keeping any locked items that would otherwise be excluded
+  if (manager.filter_top != null && secondaries.length > manager.filter_top) {
+    last = secondaries.length;
+    for (i = secondaries.length - 1; i >= manager.filter_top; i--) {
+      if (secondaries[i].locked || secondaries[i] === manager.secondary) {
+        if ((i+1) < last) secondaries.splice(i+1, last - (i+1));
+        last = i;
+      }
+    }
+    if ((i+1) < last) secondaries.splice(i+1, last - (i+1));
+  }
+  tbody = document.createElement("tbody");
+  for (i = 0; i < secondaries.length; i++) {
+    tbody.appendChild(create_secondary_row(manager, secondaries[i]));
+  }
+  table.appendChild(tbody);
+}
+
+function make_contr_seqs_format_handler(manager) {
+  return function(e) {
+    update_sequence_list(manager);
+  };
+}
+
+function make_sort_handler(manager) {
+  return function(e) {
+    var sort_input, filter_top, filter_id, filter_name, filter_evalue, value;
+    var sort_fns = [sort_secondaries_by_id, sort_secondaries_by_alt,
+             sort_secondaries_by_cluster, sort_secondaries_by_evalue, 
+             sort_secondaries_by_gap, sort_secondaries_by_orientation,
+             sort_secondaries_by_spacing];
+    var sci_num_re = /^\s*([+]?\d+(?:\.\d+)?)(?:[eE]([+-]\d+))?\s*$/;
+
+    sort_input = manager.block.querySelector(".sa_sort");
+    manager.sort = sort_fns[parseInt(sort_input.value, 10)];
+    filter_top = manager.block.querySelector(".sa_filter_ipt_top");
+    if (!filter_top.disabled && /^\s*\d+\s*$/.test(value = filter_top.value)) {
+      manager.filter_top = parseInt(value);
+    } else {
+      manager.filter_top = null;
+    }
+    filter_id = manager.block.querySelector(".sa_filter_ipt_id");
+    if (!filter_id.disabled) {
+      try { manager.filter_id = new RegExp(filter_id.value, "i"); }
+      catch (err) { manager.filter_id = null; }
+    } else {
+      manager.filter_id = null;
+    }
+    filter_name = manager.block.querySelector(".sa_filter_ipt_name");
+    if (!filter_name.disabled) {
+      try { manager.filter_name = new RegExp(filter_name.value, "i"); }
+      catch (err) { manager.filter_name = null; }
+    } else {
+      manager.filter_name = null;
+    }
+    filter_evalue = manager.block.querySelector(".sa_filter_ipt_ev");
+    if (!filter_evalue.disabled && sci_num_re.test(value = filter_evalue.value)) {
+      manager.filter_pvalue = parseFloat(value) / manager.nmotifs;
+    } else {
+      manager.filter_pvalue = null;
+    }
+    update_secondaries_list(manager);
+  };
+}
+
+function setup_opt_input(manager, id, chk_idclass, lbl_idclass, ipt_idclass) {
+  var chk, lbl, ipt;
+  chk = manager.block.querySelector("." + chk_idclass);
+  lbl = manager.block.querySelector("." + lbl_idclass);
+  ipt = manager.block.querySelector("." + ipt_idclass);
+  ipt.id = id;
+  lbl.htmlFor = ipt.id;
+  // add listeners
+  chk.addEventListener("click", function() {
+    ipt.disabled = !chk.checked;
+  }, false);
+  lbl.addEventListener("click", function() {
+    if (!chk.checked) chk.click();
+  }, false);
+  // handle form resets
+  if (chk.form != null) {
+    chk.form.addEventListener("reset", function() {
+      window.setTimeout(function() {
+        ipt.disabled = !chk.checked;
+      }, 50);
+    }, false);
+  }
+  // set to current state
+  ipt.disabled = !chk.checked;
+}
+
+function setup_filter_sort(manager, primaryi) {
+  var sort_input, sort_label, update_button;
+  // setup sort selector
+  sort_input = manager.block.querySelector(".sa_sort");
+  sort_label = manager.block.querySelector(".sa_sort_lbl");
+  sort_input.id = "sort_" + primaryi;
+  sort_label.htmlFor = sort_input.id;
+  // filters
+  setup_opt_input(manager, "filter_top_" + primaryi, "sa_filter_chk_top", "sa_filter_lbl_top", "sa_filter_ipt_top");
+  setup_opt_input(manager, "filter_id_" + primaryi, "sa_filter_chk_id", "sa_filter_lbl_id", "sa_filter_ipt_id");
+  setup_opt_input(manager, "filter_name_" + primaryi, "sa_filter_chk_name", "sa_filter_lbl_name", "sa_filter_ipt_name");
+  setup_opt_input(manager, "filter_ev_" + primaryi, "sa_filter_chk_ev", "sa_filter_lbl_ev", "sa_filter_ipt_ev");
+  // update button
+  update_button = manager.block.querySelector(".sa_update_filter_sort");
+  update_button.addEventListener("click", make_sort_handler(manager), false);
+}
+
+function make_spacing_analysis() {
+  "use strict";
+  var template, container, block, checkbox, label;
+  var primary, orient, i, nmotifs;
+  var manager;
+  // count total motifs so we can do E-value conversions
+  nmotifs = 0;
+  for (i = 0; i < data.secondary_dbs.length; i++) {
+    nmotifs += (data.secondary_dbs[i].loaded - data.secondary_dbs[i].excluded);
+  }
+  // get the template and hide it
+  template = document.getElementById("tmpl_primary");
+  // get the container
+  container = template.parentNode;
+  // empty the container of everything but the primary template
+  // note that the primary template is hidden by css based on its ID
+  container.removeChild(template);
+  container.innerHTML = "";
+  container.appendChild(template);
+  // loop over primary motifs
+  for (i = 0; i < data.primaries.length; i++) {
+    primary = data.primaries[i];
+    // make a copy of the template
+    block = template.cloneNode(true);
+    // set the id
+    block.id = "primary_" + i;
+    // create an object to track the selected objects
+    manager = {};
+    manager.nmotifs = nmotifs;
+    manager.block = block;
+    manager.primary = primary;
+    manager.secondary = primary.secondaries[0];
+    manager.spacing = primary.secondaries[0].spacings[0];
+    manager.sort = sort_secondaries_by_evalue;
+    manager.filter_top = null;
+    manager.filter_id = null;
+    manager.filter_name = null;
+    manager.filter_evalue = null;
+    // set the name
+    block.querySelector(".sa_primary_name").appendChild(make_name(primary.motif));
+    // make the logo
+    make_logo(block.querySelector(".sa_plogo_in"), primary.motif, false);
+    // setup the filter
+    setup_filter_sort(manager, i);
+    // add event listener to format selector
+    block.querySelector(".sa_contr_seqs_format").addEventListener("click", make_contr_seqs_format_handler(manager), false);
+    container.appendChild(block);
+    // populate the list of secondaries
+    update_secondaries_list(manager);
+    update_selected_secondary(manager);
+  }
+}
+
+function make_program_summary() {
+  "use strict";
+  $("version").appendChild(document.createTextNode(data.version));
+  $("release").appendChild(document.createTextNode(data.release));
+  $("cmd").value = data.cmd.join(" ");
+  $("runtime").appendChild(document.createTextNode(data.run_time.real));
+}
+
+/*
+ * sort_secondaries_by_id
+ */
+function sort_secondaries_by_id(a, b) {
+  var a_alt, b_alt;
+  if (a.motif.id < b.motif.id) {
+    return -1;
+  } else if (a.motif.id > b.motif.id) {
+    return 1;
+  }
+  a_alt = (typeof a.motif.alt === "string" ? a.motif.alt : "");
+  b_alt = (typeof b.motif.alt === "string" ? b.motif.alt : "");
+  if (a_alt < b_alt) {
+    return -1;
+  } else if (a_alt > b_alt) {
+    return 1;
+  }
+  return sort_secondaries_by_evalue(a, b);
+}
+
+/*
+ * sort_secondaries_by_alt
+ */
+function sort_secondaries_by_alt(a, b) {
+  var a_alt, b_alt;
+  a_alt = (typeof a.motif.alt === "string" ? a.motif.alt : "");
+  b_alt = (typeof b.motif.alt === "string" ? b.motif.alt : "");
+  if (a_alt < b_alt) {
+    return -1;
+  } else if (a_alt > b_alt) {
+    return 1;
+  }
+  if (a.motif.id < b.motif.id) {
+    return -1;
+  } else if (a.motif.id > b.motif.id) {
+    return 1;
+  }
+  return sort_secondaries_by_evalue(a, b);
+}
+
+/*
+ * sort_secondaries_by_cluster
+ */
+function sort_secondaries_by_cluster(a, b) {
+  var cluster_cmp;
+  cluster_cmp = sort_secondaries_by_evalue(a.cluster, b.cluster);
+  if (cluster_cmp != 0) return cluster_cmp;
+  return sort_secondaries_by_evalue(a, b);
+}
+
+/*
+ * sort_secondaries_by_evalue
+ */
+function sort_secondaries_by_evalue(a, b) {
+  var a_space, b_space;
+  if (a === b) return 0;
+  a_space = a.spacings[0];
+  b_space = b.spacings[0];
+  if (a_space.pvalue < b_space.pvalue) {
+    return -1;
+  } else if (a_space.pvalue > b_space.pvalue) {
+    return 1;
+  }
+  if (a_space.bin < b_space.bin) {
+    return -1;
+  } else if (a_space.bin > b_space.bin) {
+    return 1;
+  }
+  if (a_space.orient < b_space.orient) {
+    return -1
+  } else if (a_space.orient > b_space.orient) {
+    return 1
+  }
+  if (a.idx < b.idx) {
+    return -1;
+  } else if (a.idx > b.idx) {
+    return 1;
+  }
+  return 0;
+}
+
+/*
+ * sort_secondaries_by_gap
+ */
+function sort_secondaries_by_gap(a, b) {
+  var a_space, b_space;
+  if (a === b) return 0;
+  a_space = a.spacings[0];
+  b_space = b.spacings[0];
+  if (a_space.bin < b_space.bin) {
+    return -1;
+  } else if (a_space.bin > b_space.bin) {
+    return 1;
+  }
+  return sort_secondaries_by_evalue(a, b);
+}
+/*
+ * sort_secondaries_by_orientation
+ */
+function sort_secondaries_by_orientation(a, b) {
+  var a_space, b_space;
+  if (a === b) return 0;
+  a_space = a.spacings[0];
+  b_space = b.spacings[0];
+  if (a_space.orient < b_space.orient) {
+    return -1
+  } else if (a_space.orient > b_space.orient) {
+    return 1
+  }
+  return sort_secondaries_by_evalue(a, b);
+}
+
+/*
+ * sort_secondaries_by_spacing
+ */
+function sort_secondaries_by_spacing(a, b) {
+  var a_space, b_space;
+  if (a === b) return 0;
+  a_space = a.spacings[0];
+  b_space = b.spacings[0];
+  if (a_space.bin < b_space.bin) {
+    return -1;
+  } else if (a_space.bin > b_space.bin) {
+    return 1;
+  }
+  if (a_space.orient < b_space.orient) {
+    return -1
+  } else if (a_space.orient > b_space.orient) {
+    return 1
+  }
+  if (a_space.pvalue < b_space.pvalue) {
+    return -1;
+  } else if (a_space.pvalue > b_space.pvalue) {
+    return 1;
+  }
+  if (a.idx < b.idx) {
+    return -1;
+  } else if (a.idx > b.idx) {
+    return 1;
+  }
+  return 0;
+}
+
+/*
+ * Process data
+ *
+ * Preprocess the data
+ */
+(function() {
+  var primaryi, secondaryi, secondaryj, i;
+  var primary, secondary, secondaries;
+  for (primaryi = 0; primaryi < data.primaries.length; primaryi++) {
+    primary = data.primaries[primaryi];
+    secondaries = [];
+    for (secondaryi = 0; secondaryi < primary.secondaries.length; secondaryi++) {
+      data.secondary_motifs[primary.secondaries[secondaryi][0].idx].nonredundant = true;
+      for (secondaryj = 0; secondaryj < primary.secondaries[secondaryi].length; secondaryj++) {
+        secondary = primary.secondaries[secondaryi][secondaryj];
+        secondary.motif = data.secondary_motifs[secondary.idx];
+        secondary.cluster = primary.secondaries[secondaryi][0];
+        secondaries.push(secondary);
+      }
+    }
+    secondaries.sort(sort_secondaries_by_evalue);
+    primary.secondaries = secondaries;
+  }
+  for (i = 0; i < data.secondary_motifs.length; i++) {
+    data.secondary_motifs[i].locked = false;
+  }
+})();
