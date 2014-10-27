@@ -1079,12 +1079,14 @@ Logo.prototype.get_offset = function(row_index) {
 // 6) Draw text onto temp canvas at calculated scale
 // 7) Find bounds of drawn text
 // 8) Paint on to another canvas at the desired height (but only scaling width to fit if larger).
-var RasterizedAlphabet = function(alphabet, font, target_width) {
+var RasterizedAlphabet = function(alphabet, logo_scale, font, width) {
   "use strict";
   var default_size, safety_pad, canvas, ctx, middle, baseline, widths, count,
       letters, i, letter, size, tenpercent, avg_width, scale, 
-      target_height, raster;
+      target_width, target_height, raster;
   //variable prototypes
+  this.alphabet = alphabet;
+  this.scale = logo_scale;
   this.lookup = []; //a map of letter to index
   this.rasters = []; //a list of rasters
   this.dimensions = []; //a list of dimensions
@@ -1152,6 +1154,7 @@ var RasterizedAlphabet = function(alphabet, font, target_width) {
     avg_width += widths[i];
   }
   avg_width /= widths.length;
+  target_width = width * this.scale * 2;
   // calculate scales
   for (i = 0; i < this.dimensions.length; ++i) {
     size = this.dimensions[i];
@@ -1254,6 +1257,15 @@ function canvas_bounds(ctx, cwidth, cheight) {
     bound_left: left_line, bound_right: right_line, width: txt_width, 
     height: txt_height};
 }
+
+RasterizedAlphabet.prototype.get_alphabet = function() {
+  return this.alphabet;
+};
+
+RasterizedAlphabet.prototype.get_scale = function() {
+  return this.scale;
+};
+
 
 RasterizedAlphabet.prototype.draw = function(ctx, letter, dx, dy, dWidth, dHeight) {
   "use strict";
@@ -1483,6 +1495,7 @@ function draw_stack(ctx, metrics, symbols, raster) {
 
     //translate to the correct position
     ctx.translate(0, -(pad/2 + sym_height));
+
     //draw
     raster.draw(ctx, sym.get_symbol(), 0, 0, metrics.stack_width, sym_height);
     //translate past the padding
@@ -1585,7 +1598,7 @@ function size_logo_on_canvas(logo, canvas, show_names, scale) {
 
 function draw_logo_on_canvas(logo, canvas, show_names, scale) {
   "use strict";
-  var draw_name, ctx, metrics, raster, pspm_i, pspm, 
+  var i, draw_name, ctx, metrics, raster, pspm_i, pspm, 
       offset, col_index, motif_position;
   draw_name = (typeof show_names === "boolean" ? show_names : (logo.get_rows() > 1));
   ctx = canvas.getContext('2d');
@@ -1612,15 +1625,18 @@ function draw_logo_on_canvas(logo, canvas, show_names, scale) {
   }
   // cache the raster based on the assumption that we will be drawing a lot
   // of logos the same size and alphabet
-  if (typeof draw_logo_on_canvas.raster_scale === "number" && 
-      Math.abs(draw_logo_on_canvas.raster_scale - scale) < 0.1 &&
-      logo.alphabet == draw_logo_on_canvas.raster_alphabet) {
-    raster = draw_logo_on_canvas.raster_cache;
-  } else {
-    raster = new RasterizedAlphabet(logo.alphabet, metrics.stack_font, metrics.stack_width * scale * 2);
-    draw_logo_on_canvas.raster_cache = raster;
-    draw_logo_on_canvas.raster_scale = scale;
-    draw_logo_on_canvas.raster_alphabet = logo.alphabet;
+  if (typeof draw_logo_on_canvas.raster_cache === "undefined") {
+    draw_logo_on_canvas.raster_cache = [];
+  }
+  for (i = 0; i < draw_logo_on_canvas.raster_cache.length; i++) {
+    raster = draw_logo_on_canvas.raster_cache[i];
+    if (raster.get_alphabet().equals(logo.alphabet) &&
+        Math.abs(raster.get_scale() - scale) < 0.1) break;
+    raster = null;
+  }
+  if (raster == null) {
+    raster = new RasterizedAlphabet(logo.alphabet, scale, metrics.stack_font, metrics.stack_width);
+    draw_logo_on_canvas.raster_cache.push(raster);
   }
   ctx = canvas.getContext('2d');
   ctx.save();//s1
