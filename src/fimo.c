@@ -214,13 +214,9 @@ static void print_site_as_text(FIMO_MATCH_T *match);
  ***********************************************************************/
 static void cleanup_options(FIMO_OPTIONS_T *options) {
   myfree(options->command_line);
-  myfree(options->text_stylesheet_path);
-  myfree(options->gff_stylesheet_path);
   myfree(options->html_path);
   myfree(options->text_path);
   myfree(options->gff_path);
-  myfree(options->html_stylesheet_path);
-  myfree(options->html_stylesheet_local_path);
   myfree(options->css_stylesheet_path);
   myfree(options->css_stylesheet_local_path);
   myfree(options->fimo_path);
@@ -808,7 +804,6 @@ static void fimo_score_each_motif(
   ARRAY_T *bg_freqs,
   ARRAYLST_T *motifs,
   CISML_T *cisml,
-  FILE *cisml_file,
   PRIOR_DIST_T *prior_dist,
   DATA_BLOCK_READER_T *fasta_reader,
   DATA_BLOCK_READER_T *psp_reader,
@@ -924,6 +919,7 @@ static void fimo_score_each_motif(
         pattern = allocate_pattern(bare_motif_id, bare_motif_id);
         set_pattern_max_stored_matches(pattern, options->max_stored_scores);
         set_pattern_max_pvalue_retained(pattern, options->output_threshold);
+        add_cisml_pattern(cisml, pattern);
       }
 
       // Read the FASTA file one sequence at a time.
@@ -962,23 +958,10 @@ static void fimo_score_each_motif(
         free_array(sampled_pvalues);
       }
 
-      if (!options->text_only) {
-        print_cisml_start_pattern(cisml, cisml_file, pattern);
-        SCANNED_SEQUENCE_T **scanned_sequences
-          = get_pattern_scanned_sequences(pattern);
-        print_cisml_scanned_sequences(
-          cisml,
-          cisml_file,
-          *num_scanned_sequences,
-          scanned_sequences
-        );
-        print_cisml_end_pattern(cisml_file);
-        double max_pvalue = get_pattern_max_pvalue_retained(pattern);
-        if (max_pvalue < options->output_threshold) {
-          // Record info for patterns that have dropped matches
-          add_string_with_score(bare_motif_id, incomplete_motifs, max_pvalue);
-        }
-        free_pattern(pattern);
+      double max_pvalue = get_pattern_max_pvalue_retained(pattern);
+      if (max_pvalue < options->output_threshold) {
+        // Record info for patterns that have dropped matches
+        add_string_with_score(bare_motif_id, incomplete_motifs, max_pvalue);
       }
 
       // Free memory associated with this motif.
@@ -1332,9 +1315,6 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  // Set up output files
-  FILE *cisml_file = NULL;
-
   // Open the output file for the p-value lookup table, if requested.
   FILE* pval_lookup_file = NULL;
   if (options.pval_lookup_filename != NULL) {
@@ -1357,35 +1337,6 @@ int main(int argc, char *argv[]) {
     fprintf(stdout, "\tq-value");
     fprintf(stdout, "\tmatched sequence\n");
   }
-  else {
-    // Create output directory
-    if (create_output_directory(
-         options.output_dirname,
-         options.allow_clobber,
-         FALSE /* Don't print warning messages */
-        )
-      ) {
-      // Failed to create output directory.
-      die("Couldn't create output directory %s.\n", options.output_dirname);
-    }
-    // Open the CisML XML file for output
-    cisml_file = fopen(options.cisml_path, "w");
-    if (!cisml_file) {
-      die("Couldn't open file %s for output.\n", options.cisml_path);
-    }
-
-    // Print the opening section of the CisML XML
-    print_cisml_start(
-      cisml_file,
-      program_name,
-      TRUE, // print header
-      NULL, // No stylesheet
-      TRUE // print namespace in XML header
-    );
-
-    // Print the parameters section of the CisML XML
-    print_cisml_parameters(cisml_file, cisml);
-  }
 
   int num_scanned_sequences = 0;
   long num_scanned_positions = 0;
@@ -1398,7 +1349,6 @@ int main(int argc, char *argv[]) {
     bg_freqs, 
     motifs, 
     cisml,
-    cisml_file,
     prior_dist,
     fasta_reader,
     psp_reader,
@@ -1409,9 +1359,28 @@ int main(int argc, char *argv[]) {
   );
 
   if (options.text_only == FALSE) {
-    // print cisml end
-    print_cisml_end(cisml_file);
+
+    // Create output directory
+    if (create_output_directory(
+         options.output_dirname,
+         options.allow_clobber,
+         FALSE /* Don't print warning messages */
+        )
+      ) {
+      // Failed to create output directory.
+      die("Couldn't create output directory %s.\n", options.output_dirname);
+    }
+
+    // Open the CisML XML file for output
+    FILE *cisml_file = fopen(options.cisml_path, "w");
+    if (!cisml_file) {
+      die("Couldn't open file %s for output.\n", options.cisml_path);
+    }
+
+    // Print the CisML file
+    print_cisml(cisml_file, cisml, TRUE, NULL, TRUE);
     fclose(cisml_file);
+
     // Output other file formats
     create_output_files(
       bg_freqs,
@@ -1421,7 +1390,9 @@ int main(int argc, char *argv[]) {
       num_scanned_sequences,
       num_scanned_positions
     );
+
     free_cisml(cisml);
+
   }
 
   // Clean up.
