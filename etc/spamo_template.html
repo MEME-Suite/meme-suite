@@ -486,6 +486,22 @@
           <span><a href="#program">Next</a> <a href="#secondary_dbs">Previous</a> <a href="#">Top</a></span>
         </div>
         <div class="box">
+          <div>
+            <table class="sa_summary">
+              <tr>
+                <th>Name:</th>
+                <td class="sa_name"></td>
+                <th>Cluster:</th>
+                <td class="sa_cluster"></td>
+                <th>E-value:</th>
+                <td class="sa_evalue"></td>
+                <th>Best Gap:</th>
+                <td class="sa_gap"></td>
+                <th>Best Orientation:</th>
+                <td class="sa_orient"></td>
+              </tr>
+            </table>
+          </div>
           <div class="sp_info">
             <h3>Primary Logo</h3>
             <div><canvas class="sa_plogo_in" height="100" width="0"></canvas></div>
@@ -592,6 +608,11 @@
                 <input type="text" class="sa_filter_ipt_name" size="12" value=".*" disabled>
               </div>
               <div>
+                <input type="checkbox" class="sa_filter_chk_cluster">
+                <label class="sa_filter_lbl_cluster">Cluster matches</label>
+                <input type="text" class="sa_filter_ipt_cluster" size="12" value=".*" disabled>
+              </div>
+              <div>
                 <input type="checkbox" class="sa_filter_chk_ev">
                 <label class="sa_filter_lbl_ev"><i>E</i>-value &le;</label>
                 <input type="text" class="sa_filter_ipt_ev" size="12" value="1" disabled>
@@ -602,7 +623,7 @@
                 <label class="sa_sort_lbl">Sort by</label>
                 <select class="sa_sort">
                   <option value="0">ID</option>
-                  <option value="1">Alt</option>
+                  <option value="1">Name</option>
                   <option value="2">Cluster</option>
                   <option value="3" selected>E-value</option>
                   <option value="4">Gap</option>
@@ -618,7 +639,7 @@
                 <tr>
                   <th><span>Lock <div class="help" data-topic="pop_sa_lock"></div></span></th>
                   <th><span>ID <div class="help" data-topic="pop_sa_id"></div></span></th>
-                  <th><span>Alt <div class="help" data-topic="pop_sa_alt"></div></span></th>
+                  <th><span>Name <div class="help" data-topic="pop_sa_alt"></div></span></th>
                   <th><span>Cluster <div class="help" data-topic="pop_sa_cluster"></div></span></th>
                   <th><span>E-value <div class="help" data-topic="pop_sa_evalue"></div></span></th>
                   <th><span>Best Gap <div class="help" data-topic="pop_sa_gap"></div></span></th>

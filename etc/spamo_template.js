@@ -38,14 +38,15 @@ function make_logo(canvas, motif, rc) {
   var pspm;
   pspm = new Pspm(motif.pwm, motif.id, motif.ltrim, motif.rtrim, motif.nsites);
   if (rc) pspm.reverse_complement(alphabet);
-  var logo = new Logo(alphabet, "");
+  var logo = new Logo(alphabet);
   logo.add_pspm(pspm, 0);
+  canvas.width = 0; // allow any width
   size_logo_on_canvas(logo, canvas);
   add_draw_task(canvas, new DelayLogoTask(logo, canvas));
   return canvas;
 }
 
-function make_pwm_logo(canvas, pwm, rc) {
+function make_pwm_logo(canvas, pwm, rc, dots) {
   if (pwm == null) {
     canvas.style.visibility = "hidden";
     return;
@@ -53,7 +54,7 @@ function make_pwm_logo(canvas, pwm, rc) {
   var pspm;
   pspm = new Pspm(pwm, "");
   if (rc) pspm.reverse_complement(alphabet);
-  var logo = new Logo(alphabet, "");
+  var logo = new Logo(alphabet, {x_axis: !dots, y_axis: !dots});
   logo.add_pspm(pspm, 0);
   canvas.width = canvas.width; // clear canvas
   size_logo_on_canvas(logo, canvas);
@@ -242,6 +243,23 @@ function make_name(motif, nbsp, should_link) {
 
 function make_pri_table() {
   "use strict";
+  function _make_list_handler(primaryi, primary, secondary) {
+    return function(e) {
+      var block, manager;
+      // get the block
+      block = document.getElementById("primary_" + primaryi);
+      if (!block) return;
+      // get the manager
+      manager = block.data_manager;
+      manager.primary = primary;
+      manager.secondary = secondary;
+      manager.spacing = secondary.spacings[0];
+      update_secondaries_list(manager);
+      update_selected_secondary(manager);
+      block.scrollIntoView();
+      e.preventDefault();
+    };
+  }
   var pri_table, pri_row, pri_tbody;
   var primary, secondaries, secondary;
   var row, row_mlist, mlink;
@@ -263,9 +281,11 @@ function make_pri_table() {
     for (j = 0; j < secondaries.length; j++) {
       if (j > 0) row_mlist.appendChild(document.createTextNode(",\u2003 "));// EM Space
       secondary = secondaries[j];
-      mlink = document.createElement("span");
+      mlink = document.createElement("a");
+      mlink.href = "?pdb=" + primary.db + "&pid=" + primary.id + "&sdb=" + secondary.motif.db + "&sid=" + secondary.motif.id;
       mlink.className = (i % 2 == 0 ? "ml1" : "ml2");
       mlink.appendChild(make_name(secondary.motif, true, false));
+      mlink.addEventListener("click", _make_list_handler(i, data.primaries[i], secondary), false);
       //mlink.href = "#match_" + i + "_" + secondary.idx;
       row_mlist.appendChild(mlink);
     }
@@ -359,11 +379,14 @@ function update_sequence_list(manager) {
 }
 
 function update_selected_spacing(manager) {
-  make_pwm_logo(manager.block.querySelector(".sa_slogo_out"), manager.spacing.inferred_pwm, false);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"), manager.spacing.alignment_pwm[0], false);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"), manager.spacing.alignment_pwm[1], false);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"), manager.spacing.alignment_pwm[2], false);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"), manager.spacing.alignment_pwm[3], false);
+  var slogo_out;
+  slogo_out = manager.block.querySelector(".sa_slogo_out");
+  slogo_out.width = 0;
+  make_pwm_logo(slogo_out, manager.spacing.inferred_pwm, false);
+  make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"), manager.spacing.alignment_pwm[0], false, true);
+  make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"), manager.spacing.alignment_pwm[1], false, true);
+  make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"), manager.spacing.alignment_pwm[2], false, true);
+  make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"), manager.spacing.alignment_pwm[3], false, true);
   update_sequence_list(manager);
   draw_overview_graph(manager);
   draw_sg(manager);
@@ -388,9 +411,28 @@ function make_spacing_handler(manager, spacing, row) {
 }
 
 function update_selected_secondary(manager) {
-  var table, tbody, tr, td, i;
+  function _set_text(node, text, defval) {
+    if (typeof defval === "undefined") defval = "";
+    node.innerHTML = "";
+    node.appendChild(document.createTextNode((typeof text !== "undefined" ? text : defval)));
+  }
+  var name, table, tbody, tr, td, i;
   var spacings, spacing;
-  // get the data
+  // fill in details of the secondary
+  name = manager.block.querySelector(".sa_name");
+  name.innerHTML = "";
+  name.appendChild(make_name(manager.secondary.motif));
+  _set_text(manager.block.querySelector(".sa_cluster"), manager.secondary.cluster.motif.id);
+  _set_text(manager.block.querySelector(".sa_evalue"), (manager.secondary.spacings[0].pvalue * manager.nmotifs).toExponential(2));
+  _set_text(manager.block.querySelector(".sa_gap"), manager.secondary.spacings[0].bin);
+  _set_text(manager.block.querySelector(".sa_orient"), orient_desc[manager.secondary.spacings[0].orient]);
+
+
+  /*
+  name = manager.block.querySelector(".sa_slogo_name");
+  name.innerHTML = "";
+  name.appendChild(document.createTextNode(manager.secondary.motif.id));
+  */
   // fill in the secondary logo
   make_logo(manager.block.querySelector(".sa_slogo_in"), manager.secondary.motif, false);
   // get the spacings table
@@ -554,6 +596,7 @@ function update_secondaries_list(manager) {
     if (elem.locked) return true;
     if (manager.filter_id != null && !manager.filter_id.test(elem.motif.id)) return false;
     if (manager.filter_name != null && !manager.filter_name.test(typeof elem.motif.alt === "string" ? elem.motif.alt : "")) return false;
+    if (manager.filter_cluster != null && !manager.filter_cluster.test(elem.cluster.motif.id)) return false;
     if (manager.filter_pvalue != null && elem.spacings[0].pvalue > manager.filter_pvalue) return false;
     return true;
   });
@@ -585,7 +628,8 @@ function make_contr_seqs_format_handler(manager) {
 
 function make_sort_handler(manager) {
   return function(e) {
-    var sort_input, filter_top, filter_id, filter_name, filter_evalue, value;
+    var sort_input, filter_top, filter_id, filter_name, filter_cluster,
+        filter_evalue, value;
     var sort_fns = [sort_secondaries_by_id, sort_secondaries_by_alt,
              sort_secondaries_by_cluster, sort_secondaries_by_evalue, 
              sort_secondaries_by_gap, sort_secondaries_by_orientation,
@@ -613,6 +657,13 @@ function make_sort_handler(manager) {
       catch (err) { manager.filter_name = null; }
     } else {
       manager.filter_name = null;
+    }
+    filter_cluster = manager.block.querySelector(".sa_filter_ipt_cluster");
+    if (!filter_cluster.disabled) {
+      try { manager.filter_cluster = new RegExp(filter_cluster.value, "i"); }
+      catch (err) { manager.filter_cluster = null; }
+    } else {
+      manager.filter_cluster = null;
     }
     filter_evalue = manager.block.querySelector(".sa_filter_ipt_ev");
     if (!filter_evalue.disabled && sci_num_re.test(value = filter_evalue.value)) {
@@ -661,6 +712,7 @@ function setup_filter_sort(manager, primaryi) {
   setup_opt_input(manager, "filter_top_" + primaryi, "sa_filter_chk_top", "sa_filter_lbl_top", "sa_filter_ipt_top");
   setup_opt_input(manager, "filter_id_" + primaryi, "sa_filter_chk_id", "sa_filter_lbl_id", "sa_filter_ipt_id");
   setup_opt_input(manager, "filter_name_" + primaryi, "sa_filter_chk_name", "sa_filter_lbl_name", "sa_filter_ipt_name");
+  setup_opt_input(manager, "filter_cluster_" + primaryi, "sa_filter_chk_cluster", "sa_filter_lbl_cluster", "sa_filter_ipt_cluster");
   setup_opt_input(manager, "filter_ev_" + primaryi, "sa_filter_chk_ev", "sa_filter_lbl_ev", "sa_filter_ipt_ev");
   // update button
   update_button = manager.block.querySelector(".sa_update_filter_sort");
@@ -704,9 +756,13 @@ function make_spacing_analysis() {
     manager.filter_top = null;
     manager.filter_id = null;
     manager.filter_name = null;
+    manager.filter_cluster = null;
     manager.filter_evalue = null;
+    // store the manager in the block for easy access
+    block.data_manager = manager;
     // set the name
     block.querySelector(".sa_primary_name").appendChild(make_name(primary.motif));
+    //block.querySelector(".sa_plogo_name").appendChild(document.createTextNode(primary.motif.id));
     // make the logo
     make_logo(block.querySelector(".sa_plogo_in"), primary.motif, false);
     // setup the filter
@@ -869,6 +925,48 @@ function sort_secondaries_by_spacing(a, b) {
     return 1;
   }
   return 0;
+}
+
+function show_motif_pair(pri_db, pri_id, sec_db, sec_id, sp_orient, sp_bin) {
+  var i, primaryi, primary, secondary, spacing, block, manager;
+  // first determine which primary
+  for (i = 0; i < data.primaries.length; i++) {
+    primary = data.primaries[i];
+    if (primary.motif.db == pri_db && primary.motif.id == pri_id) {
+      primaryi = i;
+      break;
+    }
+  }
+  if (i == data.primaries.length) return; // no such primary
+  // determine secondary
+  if (typeof sec_db == "number" && typeof sec_id == "string") {
+    for (i = 0; i < primary.secondaries.length; i++) {
+      secondary = primary.secondaries[i];
+      if (secondary.motif.db == sec_db && secondary.motif.id == sec_id) break;
+    }
+    if (i == primary.secondaries.length) return; // no such secondary
+  } else {
+    secondary = primary.secondaries[0];
+  }
+  // determine spacing
+  if (typeof sp_orient == "number" && typeof sp_gap == "number") {
+    for (i = 0; i < secondary.spacings.length; i++) {
+      spacing = secondary.spacings[i];
+      if (spacing.orient == sp_orient && spacing.bin == sp_bin) break;
+    }
+    if (i == secondary.spacings.length) return; // no such spacing
+  } else {
+    spacing = secondary.spacings[0];
+  }
+  // get the block
+  block = document.getElementById("primary_" + primaryi);
+  if (!block) return;
+  // get the manager
+  manager = block.data_manager;
+  manager.primary = primary;
+  manager.secondary = secondary;
+  manager.spacing = spacing;
+  update_secondaries_list(manager);
 }
 
 /*
