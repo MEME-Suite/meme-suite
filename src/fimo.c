@@ -18,6 +18,7 @@
 #include "dir.h"
 #include "fasta-io.h"
 #include "hash_alph.h"
+#include "heap.h"
 #include "io.h"
 #include "motif-in.h"
 #include "projrel.h"
@@ -30,7 +31,6 @@
 #include "string-list.h"
 #include "utils.h"
 #include "wiggle-reader.h"
-#include "xml-util.h"
 
 char* program_name = "fimo";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -61,6 +61,91 @@ typedef struct fimo_match {
   double pvalue;
   double score;
 } FIMO_MATCH_T;
+
+/**********************************************************************
+  compare_fimo_matches
+
+  Compare two objects, treating them as fimo_matches
+**********************************************************************/
+static int compare_fimo_matches(void *p1, void *p2) {
+
+  FIMO_MATCH_T *m1 = (FIMO_MATCH_T *) p1;
+  FIMO_MATCH_T *m2 = (FIMO_MATCH_T *) p2;
+
+  // Sort by ascending p-value
+  if (m1->pvalue < m2->pvalue) {
+    return 1;
+  }
+  else if (m1->pvalue > m2->pvalue) {
+    return -1;
+  }
+  // If p-values tied, sort by descending score
+  else if (m1->score > m2->score) {
+    return 1;
+  }
+  else if (m1->score < m2->score) {
+    return -1;
+  }
+  // If scores are tied, sort by ascending staring postions
+  else if(m1->start < m2->start) {
+    return 1;
+  }
+  else if(m1->start < m2->start) {
+    return -1;
+  }
+  else {
+    return 0;
+  }
+}
+
+/**********************************************************************
+  copy_fimo_match
+
+  Copy an object, treating it as a fimo_match
+  For use with HEAP.
+**********************************************************************/
+void *copy_fimo_match(void *p) {
+
+  FIMO_MATCH_T *m = (FIMO_MATCH_T *) p;
+  FIMO_MATCH_T *new_m = mymalloc(sizeof(FIMO_MATCH_T));
+  new_m->motif_name = strdup(m->motif_name);
+  new_m->seq_name = strdup(m->seq_name);
+  new_m->raw_seq = strdup(m->raw_seq);
+  new_m->start = m->start;
+  new_m->stop = m->stop;
+  new_m->strand = m->strand;
+  new_m->pvalue = m->pvalue;
+  new_m->score = m->score;
+  return new_m;
+
+}
+
+/**********************************************************************
+  free_fimo_match
+
+  free memory for a fimo_match
+**********************************************************************/
+static void free_fimo_match(FIMO_MATCH_T *m) {
+
+  myfree(m->motif_name);
+  myfree(m->seq_name);
+  myfree(m->raw_seq);
+  myfree(m);
+
+}
+
+/**********************************************************************
+  destroy_fimo_match
+
+  Destroy an object, treating it as a fimo_match
+  For use with HEAP.
+**********************************************************************/
+static void destroy_fimo_match(void *p) {
+
+  FIMO_MATCH_T *m = (FIMO_MATCH_T *) p;
+  free_fimo_match(m);
+
+}
 
 // Structure for tracking fimo command line parameters.
 typedef struct options {
@@ -368,23 +453,15 @@ static void process_command_line(
   option_index++;
 
   // Set up path values for needed stylesheets and output files.
-  options->HTML_STYLESHEET = "fimo-to-html.xsl";
   options->CSS_STYLESHEET = "cisml.css";
-  options->GFF_STYLESHEET = "fimo-to-gff3.xsl";
-  options->TEXT_STYLESHEET = "fimo-to-text.xsl";
   options->HTML_FILENAME = "fimo.html";
   options->TEXT_FILENAME = "fimo.txt";
   options->GFF_FILENAME = "fimo.gff";
   options->FIMO_FILENAME = "fimo.xml";
   options->CISML_FILENAME = "cisml.xml";
-  options->text_stylesheet_path = make_path_to_file(get_meme_etc_dir(), options->TEXT_STYLESHEET);
-  options->gff_stylesheet_path = make_path_to_file(get_meme_etc_dir(), options->GFF_STYLESHEET);
   options->html_path = make_path_to_file(options->output_dirname, options->HTML_FILENAME);
   options->text_path = make_path_to_file(options->output_dirname, options->TEXT_FILENAME);
   options->gff_path = make_path_to_file(options->output_dirname, options->GFF_FILENAME);
-  options->html_stylesheet_path = make_path_to_file(get_meme_etc_dir(), options->HTML_STYLESHEET);
-  options->html_stylesheet_local_path
-    = make_path_to_file(options->output_dirname, options->HTML_STYLESHEET);
   options->css_stylesheet_path = make_path_to_file(get_meme_etc_dir(), options->CSS_STYLESHEET);
   options->css_stylesheet_local_path
     = make_path_to_file(options->output_dirname, options->CSS_STYLESHEET);
@@ -596,8 +673,7 @@ static long fimo_score_sequence(
       );
     }
     char *psp_seq_name = NULL;
-    psp_result 
-      = psp_reader->get_seq_name(psp_reader, &psp_seq_name);
+    psp_result = psp_reader->get_seq_name(psp_reader, &psp_seq_name);
 
     // Sequences must be in the same order in the FASTA file and PSP file.
     if (strcmp(fasta_seq_name, psp_seq_name) != 0) {
@@ -1027,6 +1103,7 @@ static  void print_settings_xml(
   fputs("</settings>\n",  out);
 
 }
+
 /***********************************************************************
  * Print FIMO specific information to an XML file
  ***********************************************************************/
@@ -1114,6 +1191,32 @@ static void print_fimo_xml_file(
 }
 
 /**********************************************************************
+ * This function saves FIMO results as a tab-delimited text file
+ *********************************************************************/
+void print_fimo_text_file(
+  FILE *fimo_file
+) {
+
+    char *header = 
+      "#pattern name\tsequence name\tstart\tstop\tstrand"
+      "\tscore\tp-value\tq-value\tmatched sequence\n";
+    fputs(header, fimo_file);
+}
+
+/**********************************************************************
+ * This function saves FIMO results as a tab-delimited text file
+ *********************************************************************/
+void print_fimo_gff_file(
+  FILE *fimo_file
+) {
+
+    char *header = 
+      "#pattern name\tsequence name\tstart\tstop\tstrand"
+      "\tscore\tp-value\tq-value\tmatched sequence\n";
+    fputs(header, fimo_file);
+}
+
+/**********************************************************************
  * This function saves CisML results as a set of files in a
  * directory. The file names are provided by the input parameters:
  *   html_filename will be the name of the HTML output
@@ -1131,11 +1234,11 @@ void create_output_files(
   long num_residues
 ) {
 
-  // Copy XML to HTML and CSS stylesheets to output directory
-  copy_file(options->html_stylesheet_path, options->html_stylesheet_local_path);
+  // Copy CSS stylesheets to output directory
   copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
 
 
+  // Output XML
   FILE *fimo_file = fopen(options->fimo_path, "w");
   if (!fimo_file) {
     die("Couldn't open file %s for output.\n", options->fimo_path);
@@ -1153,25 +1256,21 @@ void create_output_files(
   fclose(fimo_file);
 
   // Output HTML
-  print_xml_filename_to_filename_using_stylesheet(
-    options->fimo_path,
-    options->html_stylesheet_local_path,
-    options->html_path
-  );
 
   // Output text
-  print_xml_filename_to_filename_using_stylesheet(
-    options->fimo_path,
-    options->text_stylesheet_path,
-    options->text_path
-  );
+  fimo_file = fopen(options->text_path, "w");
+  if (!fimo_file) {
+    die("Couldn't open file %s for output.\n", options->text_path);
+  }
+  print_fimo_text_file(fimo_file);
+  fclose(fimo_file);
 
   // Output GFF
-  print_xml_filename_to_filename_using_stylesheet(
-    options->fimo_path,
-    options->gff_stylesheet_path,
-    options->gff_path
-  );
+  fimo_file = fopen(options->gff_path, "w");
+  if (!fimo_file) {
+    die("Couldn't open file %s for output.\n", options->gff_path);
+  }
+  print_fimo_gff_file(fimo_file);
 
 }
 
@@ -1280,7 +1379,7 @@ int main(int argc, char *argv[]) {
       cisml_file,
       program_name,
       TRUE, // print header
-      options.HTML_STYLESHEET, // Name of HTML XSLT stylesheet
+      NULL, // No stylesheet
       TRUE // print namespace in XML header
     );
 

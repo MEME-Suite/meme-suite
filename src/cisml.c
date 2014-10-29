@@ -954,12 +954,8 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   pattern->is_complete = FALSE;
 
   // Set required fields
-  int length = strlen(accession) + 1;
-  pattern->accession = mm_malloc(length * sizeof(char));
-  strncpy(pattern->accession, accession, length);
-  length = strlen(name) + 1;
-  pattern->name = mm_malloc(length * sizeof(char));
-  strncpy(pattern->name, name, length);
+  pattern->accession = strdup(accession);
+  pattern->name = strdup(name);
   pattern->element_heap = create_heap(
     pattern->max_stored_matches,
     compare_matched_elements,
@@ -990,7 +986,7 @@ void free_pattern(PATTERN_T *pattern) {
   myfree(pattern->accession);
 
   while (pattern->num_sequences > 0) {
-    free_scanned_sequence(pattern->sequences[--pattern->num_sequences]);
+    free_scanned_sequence(pattern->sequences[--(pattern->num_sequences)]);
   }
   pattern->num_allocated_sequences = 0;
   pattern->num_sequences = 0;
@@ -1639,12 +1635,8 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
   scanned_sequence->num_allocated_elements = 0;
 
   // Set required fields
-  int length = strlen(accession) + 1;
-  scanned_sequence->accession = mm_malloc(length * sizeof(char));
-  strncpy(scanned_sequence->accession, accession, length);
-  length = strlen(name) + 1;
-  scanned_sequence->name = mm_malloc(length * sizeof(char));
-  strncpy(scanned_sequence->name, name, length);
+  scanned_sequence->accession = strdup(accession);
+  scanned_sequence->name = strdup(name);
   add_pattern_scanned_sequence(parent_pattern, scanned_sequence);
   scanned_sequence->elements = NULL;
 
@@ -2869,11 +2861,16 @@ static void print_cisml_xml_header(FILE* out, const char *stylesheet) {
 
   Print the opening section of the CisML XML
 **********************************************************************/
-void print_cisml_start(FILE* out, char *program_name, BOOLEAN_T print_header,
-		const char *stylesheet, BOOLEAN_T print_namespace) {
+void print_cisml_start(
+  FILE* out,
+  char *program_name, 
+  BOOLEAN_T print_header,
+  const char *stylesheet, 
+	BOOLEAN_T print_namespace
+) {
 
   if (print_header == TRUE) {
-    print_cisml_xml_header(out, stylesheet);
+    print_cisml_xml_header(out, NULL);
   }
   fputs("<cis-element-search\n", out);
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
@@ -2911,7 +2908,7 @@ void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
 		const char *stylesheet, BOOLEAN_T print_namespace) {
 
   char *program_name = get_cisml_program_name(cisml);
-  print_cisml_start(out, program_name, print_header, stylesheet, print_namespace);
+  print_cisml_start(out, program_name, print_header, NULL, print_namespace);
   print_cisml_parameters(out, cisml);
 
   int num_multi_patterns = get_cisml_num_multi_patterns(cisml);
