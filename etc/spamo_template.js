@@ -25,13 +25,19 @@ DelayLogoTask.prototype.run = function () {
 };
 
 function make_download(link, content, mimetype, filename) {
-  var blob = new Blob([content], {type: mimetype});
-  var reader = new FileReader();
-  reader.onloadend = function() {
-    link.setAttribute("download", filename);
-    link.href = reader.result;
+  try {
+    var blob = new Blob([content], {type: mimetype});
+    var reader = new FileReader();
+    reader.onloadend = function() {
+      link.setAttribute("download", filename);
+      link.href = reader.result;
+    }
+    reader.readAsDataURL(blob);
+  } catch (error) {
+    // probably an old browser
+    link.href = "";
+    link.visible = false;
   }
-  reader.readAsDataURL(blob);
 }
 
 function make_logo(canvas, motif, rc) {
@@ -598,6 +604,16 @@ function update_secondaries_list(manager) {
     if (manager.filter_name != null && !manager.filter_name.test(typeof elem.motif.alt === "string" ? elem.motif.alt : "")) return false;
     if (manager.filter_cluster != null && !manager.filter_cluster.test(elem.cluster.motif.id)) return false;
     if (manager.filter_pvalue != null && elem.spacings[0].pvalue > manager.filter_pvalue) return false;
+    if (manager.filter_bins != null) {
+      var pv = (manager.filter_pvalue == null ? 1 : manager.filter_pvalue);
+      var i, spacing;
+      for (i = 0; i < elem.spacings.length; i++) {
+        spacing = elem.spacings[i];
+        // exit loop if any spacings pass filter
+        if (manager.filter_bins[spacing.bin] && spacing.pvalue < pv) break;
+      }
+      if (i == elem.spacings.length) return false;
+    }
     return true;
   });
   // sort
@@ -629,15 +645,13 @@ function make_contr_seqs_format_handler(manager) {
 function make_sort_handler(manager) {
   return function(e) {
     var sort_input, filter_top, filter_id, filter_name, filter_cluster,
-        filter_evalue, value;
-    var sort_fns = [sort_secondaries_by_id, sort_secondaries_by_alt,
-             sort_secondaries_by_cluster, sort_secondaries_by_evalue, 
-             sort_secondaries_by_gap, sort_secondaries_by_orientation,
-             sort_secondaries_by_spacing];
+        filter_evalue, filter_bin_gap, value;
+    var sort_fns = [cmp_secondaries_by_id, cmp_secondaries_by_alt,
+             cmp_secondaries_by_cluster, make_cmp_secondaries_by_evalue, 
+             cmp_secondaries_by_gap, cmp_secondaries_by_orientation,
+             cmp_secondaries_by_spacing];
     var sci_num_re = /^\s*([+]?\d+(?:\.\d+)?)(?:[eE]([+-]\d+))?\s*$/;
 
-    sort_input = manager.block.querySelector(".sa_sort");
-    manager.sort = sort_fns[parseInt(sort_input.value, 10)];
     filter_top = manager.block.querySelector(".sa_filter_ipt_top");
     if (!filter_top.disabled && /^\s*\d+\s*$/.test(value = filter_top.value)) {
       manager.filter_top = parseInt(value);
@@ -671,6 +685,55 @@ function make_sort_handler(manager) {
     } else {
       manager.filter_pvalue = null;
     }
+    filter_bin_gap = manager.block.querySelector(".sa_filter_ipt_gap");
+    if (!filter_bin_gap.disabled && /^[0-9,\- ]*$/.test(value = filter_bin_gap.value)) {
+      try {
+        var re = /(\d+|-|,)/g;
+        var items = [];
+        var m, last, num1, num2, temp;
+        // set all the bins to off
+        manager.filter_bins = [];
+        for (i = 0; i < data.options.bin_pvalue_calc_range;
+            i += data.options.bin_size) manager.filter_bins.push(false);
+        // split the input into parts
+        while (m = re.exec(value)) items.push(m[1]);
+        // process
+        last = -1;
+        for (i = 0; i < items.length; i++) {
+          if (items[i] == "-") {
+            if ((i - 1) <= last) throw new Error("Range start already used");
+            if (!/^\d+$/.test(items[i - 1])) throw new Error("Range start not a number");
+            num1 = parseInt(items[i - 1]);
+            if ((i + 1) >= items.length) throw new Error("Range end not available");
+            if (!/^\d+$/.test(items[i + 1])) throw new Error("Range end not a number");
+            num2 = parseInt(items[i + 1]);
+            if (num1 > num2) {
+              temp = num1;
+              num1 = num2;
+              num2 = temp;
+            }
+            last = ++i;
+          } else if (items[i] == ",") {
+            last = i;
+            continue;
+          } else {
+            if ((i + 1) < items.length && items[i + 1] == "-") continue;
+            num1 = parseInt(items[i]);
+            num2 = num1;
+            last = i;
+          }
+          for (i = num1; i <= num2; i++) {
+            manager.filter_bins[Math.floor(i / data.options.bin_size)] = true;
+          }
+        }
+      } catch (err) {
+        manager.filter_bins = null;
+      }
+    } else {
+      manager.filter_bins = null;
+    }
+    sort_input = manager.block.querySelector(".sa_sort");
+    manager.sort = sort_fns[parseInt(sort_input.value, 10)](manager.filter_bins);
     update_secondaries_list(manager);
   };
 }
@@ -714,6 +777,8 @@ function setup_filter_sort(manager, primaryi) {
   setup_opt_input(manager, "filter_name_" + primaryi, "sa_filter_chk_name", "sa_filter_lbl_name", "sa_filter_ipt_name");
   setup_opt_input(manager, "filter_cluster_" + primaryi, "sa_filter_chk_cluster", "sa_filter_lbl_cluster", "sa_filter_ipt_cluster");
   setup_opt_input(manager, "filter_ev_" + primaryi, "sa_filter_chk_ev", "sa_filter_lbl_ev", "sa_filter_ipt_ev");
+  // both the pvalue and gap fields work on the same checkbox
+  setup_opt_input(manager, "filter_gap_" + primaryi, "sa_filter_chk_pv_gap", "sa_filter_lbl_gap", "sa_filter_ipt_gap");
   // update button
   update_button = manager.block.querySelector(".sa_update_filter_sort");
   update_button.addEventListener("click", make_sort_handler(manager), false);
@@ -752,12 +817,13 @@ function make_spacing_analysis() {
     manager.primary = primary;
     manager.secondary = primary.secondaries[0];
     manager.spacing = primary.secondaries[0].spacings[0];
-    manager.sort = sort_secondaries_by_evalue;
+    manager.sort = cmp_secondaries_by_evalue;
     manager.filter_top = null;
     manager.filter_id = null;
     manager.filter_name = null;
     manager.filter_cluster = null;
     manager.filter_evalue = null;
+    manager.filter_bins = null;
     // store the manager in the block for easy access
     block.data_manager = manager;
     // set the name
@@ -785,78 +851,43 @@ function make_program_summary() {
 }
 
 /*
- * sort_secondaries_by_id
+ * cmp_spacing_by_pvalue
  */
-function sort_secondaries_by_id(a, b) {
-  var a_alt, b_alt;
-  if (a.motif.id < b.motif.id) {
+function cmp_spacing_by_pvalue(a, b) {
+  if (a == null || b == null) {
+    if (a == null && b == null) {
+      return 0;
+    } else if (a == null) {
+      return 1;
+    } else if (b == null) {
+      return -1;
+    }
+  }
+  if (a.pvalue < b.pvalue) {
     return -1;
-  } else if (a.motif.id > b.motif.id) {
+  } else if (a.pvalue > b.pvalue) {
     return 1;
   }
-  a_alt = (typeof a.motif.alt === "string" ? a.motif.alt : "");
-  b_alt = (typeof b.motif.alt === "string" ? b.motif.alt : "");
-  if (a_alt < b_alt) {
+  if (a.bin < b.bin) {
     return -1;
-  } else if (a_alt > b_alt) {
+  } else if (a.bin > b.bin) {
     return 1;
   }
-  return sort_secondaries_by_evalue(a, b);
-}
-
-/*
- * sort_secondaries_by_alt
- */
-function sort_secondaries_by_alt(a, b) {
-  var a_alt, b_alt;
-  a_alt = (typeof a.motif.alt === "string" ? a.motif.alt : "");
-  b_alt = (typeof b.motif.alt === "string" ? b.motif.alt : "");
-  if (a_alt < b_alt) {
-    return -1;
-  } else if (a_alt > b_alt) {
-    return 1;
-  }
-  if (a.motif.id < b.motif.id) {
-    return -1;
-  } else if (a.motif.id > b.motif.id) {
-    return 1;
-  }
-  return sort_secondaries_by_evalue(a, b);
-}
-
-/*
- * sort_secondaries_by_cluster
- */
-function sort_secondaries_by_cluster(a, b) {
-  var cluster_cmp;
-  cluster_cmp = sort_secondaries_by_evalue(a.cluster, b.cluster);
-  if (cluster_cmp != 0) return cluster_cmp;
-  return sort_secondaries_by_evalue(a, b);
-}
-
-/*
- * sort_secondaries_by_evalue
- */
-function sort_secondaries_by_evalue(a, b) {
-  var a_space, b_space;
-  if (a === b) return 0;
-  a_space = a.spacings[0];
-  b_space = b.spacings[0];
-  if (a_space.pvalue < b_space.pvalue) {
-    return -1;
-  } else if (a_space.pvalue > b_space.pvalue) {
-    return 1;
-  }
-  if (a_space.bin < b_space.bin) {
-    return -1;
-  } else if (a_space.bin > b_space.bin) {
-    return 1;
-  }
-  if (a_space.orient < b_space.orient) {
+  if (a.orient < b.orient) {
     return -1
-  } else if (a_space.orient > b_space.orient) {
+  } else if (a.orient > b.orient) {
     return 1
   }
+  return 0;
+}
+
+/*
+ * cmp_secondaries_by_evalue
+ */
+function cmp_secondaries_by_evalue(a, b) {
+  var cmp;
+  if (a === b) return 0;
+  if ((cmp = cmp_spacing_by_pvalue(a.spacings[0], b.spacings[0])) != 0) return cmp;
   if (a.idx < b.idx) {
     return -1;
   } else if (a.idx > b.idx) {
@@ -866,65 +897,151 @@ function sort_secondaries_by_evalue(a, b) {
 }
 
 /*
- * sort_secondaries_by_gap
+ * cmp_secondaries_by_id
  */
-function sort_secondaries_by_gap(a, b) {
-  var a_space, b_space;
-  if (a === b) return 0;
-  a_space = a.spacings[0];
-  b_space = b.spacings[0];
-  if (a_space.bin < b_space.bin) {
-    return -1;
-  } else if (a_space.bin > b_space.bin) {
-    return 1;
-  }
-  return sort_secondaries_by_evalue(a, b);
-}
-/*
- * sort_secondaries_by_orientation
- */
-function sort_secondaries_by_orientation(a, b) {
-  var a_space, b_space;
-  if (a === b) return 0;
-  a_space = a.spacings[0];
-  b_space = b.spacings[0];
-  if (a_space.orient < b_space.orient) {
-    return -1
-  } else if (a_space.orient > b_space.orient) {
-    return 1
-  }
-  return sort_secondaries_by_evalue(a, b);
+function cmp_secondaries_by_id(allowed_bins) {
+  return function(a, b) {
+    var a_alt, b_alt;
+    if (a.motif.id < b.motif.id) {
+      return -1;
+    } else if (a.motif.id > b.motif.id) {
+      return 1;
+    }
+    a_alt = (typeof a.motif.alt === "string" ? a.motif.alt : "");
+    b_alt = (typeof b.motif.alt === "string" ? b.motif.alt : "");
+    if (a_alt < b_alt) {
+      return -1;
+    } else if (a_alt > b_alt) {
+      return 1;
+    }
+    return cmp_secondaries_by_evalue(a, b);
+  };
 }
 
 /*
- * sort_secondaries_by_spacing
+ * cmp_secondaries_by_alt
  */
-function sort_secondaries_by_spacing(a, b) {
-  var a_space, b_space;
-  if (a === b) return 0;
-  a_space = a.spacings[0];
-  b_space = b.spacings[0];
-  if (a_space.bin < b_space.bin) {
-    return -1;
-  } else if (a_space.bin > b_space.bin) {
-    return 1;
+function cmp_secondaries_by_alt(allowed_bins) {
+  return function(a, b) {
+    var a_alt, b_alt;
+    a_alt = (typeof a.motif.alt === "string" ? a.motif.alt : "");
+    b_alt = (typeof b.motif.alt === "string" ? b.motif.alt : "");
+    if (a_alt < b_alt) {
+      return -1;
+    } else if (a_alt > b_alt) {
+      return 1;
+    }
+    if (a.motif.id < b.motif.id) {
+      return -1;
+    } else if (a.motif.id > b.motif.id) {
+      return 1;
+    }
+    return cmp_secondaries_by_evalue(a, b);
+  };
+}
+
+/*
+ * cmp_secondaries_by_cluster
+ */
+function cmp_secondaries_by_cluster(allowed_bins) {
+  return function(a, b) {
+    var cluster_cmp;
+    cluster_cmp = cmp_secondaries_by_evalue(a.cluster, b.cluster);
+    if (cluster_cmp != 0) return cluster_cmp;
+    return cmp_secondaries_by_evalue(a, b);
+  };
+}
+
+/*
+ * cmp_secondaries_by_gap
+ */
+function cmp_secondaries_by_gap(allowed_bins) {
+  return function(a, b) {
+    var a_space, b_space;
+    if (a === b) return 0;
+    a_space = a.spacings[0];
+    b_space = b.spacings[0];
+    if (a_space.bin < b_space.bin) {
+      return -1;
+    } else if (a_space.bin > b_space.bin) {
+      return 1;
+    }
+    return cmp_secondaries_by_evalue(a, b);
+  };
+}
+
+/*
+ * cmp_secondaries_by_orientation
+ */
+function cmp_secondaries_by_orientation(allowed_bins) {
+  return function(a, b) {
+    var a_space, b_space;
+    if (a === b) return 0;
+    a_space = a.spacings[0];
+    b_space = b.spacings[0];
+    if (a_space.orient < b_space.orient) {
+      return -1
+    } else if (a_space.orient > b_space.orient) {
+      return 1
+    }
+    return cmp_secondaries_by_evalue(a, b);
+  };
+}
+
+/*
+ * cmp_secondaries_by_spacing
+ */
+function cmp_secondaries_by_spacing(allowed_bins) {
+  return function(a, b) {
+    var a_space, b_space;
+    if (a === b) return 0;
+    a_space = a.spacings[0];
+    b_space = b.spacings[0];
+    if (a_space.bin < b_space.bin) {
+      return -1;
+    } else if (a_space.bin > b_space.bin) {
+      return 1;
+    }
+    if (a_space.orient < b_space.orient) {
+      return -1
+    } else if (a_space.orient > b_space.orient) {
+      return 1
+    }
+    if (a_space.pvalue < b_space.pvalue) {
+      return -1;
+    } else if (a_space.pvalue > b_space.pvalue) {
+      return 1;
+    }
+    if (a.idx < b.idx) {
+      return -1;
+    } else if (a.idx > b.idx) {
+      return 1;
+    }
+    return 0;
+  };
+}
+
+function make_cmp_secondaries_by_evalue(allowed_bins) {
+  function _best_allowed_spacing(secondary) {
+    var i;
+    if (allowed_bins == null) return secondary.spacings[0];
+    for (i = 0; i < secondary.spacings.length; i++) {
+      if (allowed_bins[secondary.spacings[i].bin]) return secondary.spacings[i];
+    }
+    return null;
   }
-  if (a_space.orient < b_space.orient) {
-    return -1
-  } else if (a_space.orient > b_space.orient) {
-    return 1
-  }
-  if (a_space.pvalue < b_space.pvalue) {
-    return -1;
-  } else if (a_space.pvalue > b_space.pvalue) {
-    return 1;
-  }
-  if (a.idx < b.idx) {
-    return -1;
-  } else if (a.idx > b.idx) {
-    return 1;
-  }
-  return 0;
+  return function(a, b) {
+    var a_pv, b_pv;
+    var cmp;
+    if (a === b) return 0;
+    if ((cmp = cmp_spacing_by_pvalue(_best_allowed_spacing(a), _best_allowed_spacing(b))) != 0) return cmp;
+    if (a.idx < b.idx) {
+      return -1;
+    } else if (a.idx > b.idx) {
+      return 1;
+    }
+    return 0;
+  };
 }
 
 function show_motif_pair(pri_db, pri_id, sec_db, sec_id, sp_orient, sp_bin) {
@@ -989,7 +1106,7 @@ function show_motif_pair(pri_db, pri_id, sec_db, sec_id, sp_orient, sp_bin) {
         secondaries.push(secondary);
       }
     }
-    secondaries.sort(sort_secondaries_by_evalue);
+    secondaries.sort(cmp_secondaries_by_evalue);
     primary.secondaries = secondaries;
   }
   for (i = 0; i < data.secondary_motifs.length; i++) {

@@ -595,7 +595,7 @@
               <div>
                 <input type="checkbox" class="sa_filter_chk_top">
                 <label class="sa_filter_lbl_top">Top</label>
-                <input type="number" class="sa_filter_ipt_top" size="4" value="10" min="1" step="1" disabled>
+                <input type="number" class="sa_filter_ipt_top" size="4" value="10" min="0" step="1" disabled>
               </div>
               <div>
                 <input type="checkbox" class="sa_filter_chk_id">
@@ -615,7 +615,12 @@
               <div>
                 <input type="checkbox" class="sa_filter_chk_ev">
                 <label class="sa_filter_lbl_ev"><i>E</i>-value &le;</label>
-                <input type="text" class="sa_filter_ipt_ev" size="12" value="1" disabled>
+                <input type="text" class="sa_filter_ipt_ev" size="4" value="1" disabled>
+              </div>
+              <div>
+                <input type="checkbox" class="sa_filter_chk_pv_gap">
+                <label class="sa_filter_lbl_gap">Gaps (ranges allowed)</label>
+                <input type="text" class="sa_filter_ipt_gap" size="4" value="0-10" disabled>
               </div>
 
               <h4>Sort</h4>
