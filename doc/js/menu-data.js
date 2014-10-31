@@ -213,12 +213,11 @@ MemeMenu.data = {
           "info": "Learn how to use DREME to find short nucleotide motifs.",
           "url": "doc/dreme-tutorial.html"
           //TODO write article
-        }/*, {
+        }, {
           "title": "MEME-ChIP",
-          "info": "Learn how to analyze large nucleotide datasets using MEME-ChIP.",
-          "url": "doc/meme-chip-tutorial.html"
-          //TODO Add link to Nature Protocols article
-        }*/, {
+          "info": "Learn how to analyze large DNA or RNA datasets using MEME-ChIP. It can analyze peak regions identified by ChIP-seq, cross-linking sites identified by CLIP-seq and related assays, as well as sets of genomic regions selected using other criteria. MEME-ChIP performs de novo motif discovery, motif enrichment analysis, motif location analysis and motif clustering, providing a comprehensive picture of the DNA or RNA motifs that are enriched in the input sequences.",
+          "url": "http://www.nature.com/nprot/journal/v9/n6/full/nprot.2014.083.html",
+        }, {
           "title": "GT-Scan",
           "info": "Learn how to use GT-Scan to identify good targets for CRISPR/Cas and other genome targeting technologies.  (Note: GT-Scan is not officially part of the MEME Suite.)",
           "url": "http://crispr.braembl.org.au/gt-scan/docs/manual",
