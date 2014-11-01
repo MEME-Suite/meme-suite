@@ -612,8 +612,9 @@ static void calculate_trimmed_filtered_sequences(
   RBNODE_T *node, *node2, *next;
   SEQUENCE_T *sequence, *sequence2;
   SEQ_T **all_sequences, *current;
-  int count, i, j, trim_len, comp_len, match, match2, similarity, pos_similarity, neg_similarity, name_len, 
-      tooshort_count, nomatch_count, duplicate_count, width, margin;
+  int count, i, j, trim_len, comp_len, match, match2, similarity, 
+   pos_similarity, neg_similarity, name_len, duplicate_id_count,
+   tooshort_count, nomatch_count, duplicate_count, width, margin;
   char *seq_dest, *p1, *p2, *n1, *name;
   FILE *fasta_fp;
   BOOLEAN_T created;
@@ -649,7 +650,8 @@ static void calculate_trimmed_filtered_sequences(
       bg_match_prob += (bgfreq * bgfreq);
     }
 
-    printf("bg_match_prob %f sequence_similarity %f\n", bg_match_prob, options->sequence_similarity);
+    //FIXME
+    //printf("bg_match_prob %f sequence_similarity %f\n", bg_match_prob, options->sequence_similarity);
     if (bg_match_prob >= options->sequence_similarity) 
       die("Value of -shared (%.2f) must be greater than expected similarity (%.2f).\n", options->sequence_similarity, bg_match_prob);
     // Lookup-table for the mininum number of matches required at each length to be too similar.
@@ -674,10 +676,12 @@ static void calculate_trimmed_filtered_sequences(
         "sequences", &fasta_fp)) exit(EXIT_FAILURE);
   count = 0;
   read_many_fastas(alph, fasta_fp, MAX_SEQ, &count, &all_sequences);
+  //new_read_many_fastas(alph, options->sequences_file, MAX_SEQ, &count, &all_sequences);
   fclose(fasta_fp);
   DEBUG_FMT(NORMAL_VERBOSE, "Loaded %d Sequences\n", count);
   (*sequence_db)->loaded = count;
 
+  duplicate_id_count = 0;
   tooshort_count = 0;
 
   // create our set, ensuring no duplicate ids
@@ -692,7 +696,12 @@ static void calculate_trimmed_filtered_sequences(
     }
 
     node = rbtree_lookup(seqs, get_seq_name(current), TRUE, &created);
-    if (!created) die("Duplicate sequence identifier \"%s\" in FASTA file\n", get_seq_name(current));
+    if (!created) {
+      duplicate_id_count++;
+      fprintf("Skipping duplicate sequence identifier \"%s\" in FASTA file\n", 
+        get_seq_name(current));
+      continue;
+    } 
     sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
     sequence->index = -1;
     sequence->length = get_seq_length(current);
@@ -703,11 +712,18 @@ static void calculate_trimmed_filtered_sequences(
     rbtree_set(seqs, node, sequence);
   }
 
+  if (duplicate_id_count > 0) {
+    DEBUG_FMT(QUIET_VERBOSE, "Warning: Eliminated %d sequences that had the "
+      "same ID as another sequence. Sequences must have unique IDs.\n", 
+      duplicate_id_count);
+  }
+  (*sequence_db)->excluded_duplicate_id = duplicate_id_count;
+
   if (tooshort_count > 0) {
     DEBUG_FMT(QUIET_VERBOSE, "Warning: Eliminated %d sequences that were too "
-        "short to be scanned with the current margin (%d) and primary motif "
-        "length (%d). Sequences must be at minimum %d long.\n", tooshort_count, 
-        margin, get_motif_trimmed_length(primary_motif), trim_len);
+      "short to be scanned with the current margin (%d) and primary motif "
+      "length (%d). Sequences must be at minimum %d long.\n", tooshort_count, 
+      margin, get_motif_trimmed_length(primary_motif), trim_len);
   }
   (*sequence_db)->excluded_tooshort = tooshort_count;
 
@@ -766,6 +782,8 @@ static void calculate_trimmed_filtered_sequences(
     double seq_similarity = options->sequence_similarity;
     duplicate_count = 0;
 
+    double j_sum = 0;
+    double n_comp = 0;
     for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
       sequence = (SEQUENCE_T*)rbtree_value(node);
 
@@ -801,6 +819,8 @@ static void calculate_trimmed_filtered_sequences(
 
           if (pos_similarity <= min_similarity[j+1] && neg_similarity < min_similarity[j+1]) break;
         } // compare sequences
+        j_sum += j;
+        n_comp++;
         similarity = pos_similarity > neg_similarity ? pos_similarity : neg_similarity;
 
         // Remove second sequence if too similar to either strand of first sequence.
@@ -824,6 +844,8 @@ static void calculate_trimmed_filtered_sequences(
     } // node1
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Similar Sequences\n", duplicate_count);
     (*sequence_db)->excluded_similar = duplicate_count;
+    //FIXME
+    //printf("n_comp = %.0f j_sum %.0f avg %.0f\n", n_comp, j_sum, j_sum/n_comp);
   } // eliminate similar sequences
 
   DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");

@@ -17,6 +17,9 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#ifndef WIFEXITED
+#include <wait.h>
+#endif
 
 #include "array-list.h"
 #include "dir.h"

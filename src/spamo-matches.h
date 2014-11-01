@@ -38,6 +38,7 @@ struct SEQUENCE_DB {
   char *name;
   time_t last_mod;
   int loaded;
+  int excluded_duplicate_id;
   int excluded_tooshort;
   int excluded_nomatch;
   int excluded_ambigs;

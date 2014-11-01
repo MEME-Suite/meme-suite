@@ -110,8 +110,9 @@ void output_sequence_database(FILE *xml_output, SEQUENCE_DB_T *db, char *tab, in
   output_indent(xml_output, tab, indent);
   fputs("<sequence_db ", xml_output);
   
-  fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_too_short=\"%d\"\n",
-      replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort);
+  fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_duplicate_id=\"%d\" excluded_too_short=\"%d\"\n",
+  replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, 
+  db->excluded_duplicate_id, db->excluded_tooshort);
 
   output_indent(xml_output, tab, indent+2);
   fprintf(xml_output, "excluded_no_match=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", 
