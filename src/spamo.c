@@ -698,8 +698,10 @@ static void calculate_trimmed_filtered_sequences(
     node = rbtree_lookup(seqs, get_seq_name(current), TRUE, &created);
     if (!created) {
       duplicate_id_count++;
-      fprintf("Skipping duplicate sequence identifier \"%s\" in FASTA file\n", 
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(stderr, "Skipping duplicate sequence identifier \"%s\" in FASTA file\n", 
         get_seq_name(current));
+      }
       continue;
     } 
     sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
@@ -714,7 +716,7 @@ static void calculate_trimmed_filtered_sequences(
 
   if (duplicate_id_count > 0) {
     DEBUG_FMT(QUIET_VERBOSE, "Warning: Eliminated %d sequences that had the "
-      "same ID as another sequence. Sequences must have unique IDs.\n", 
+      "same ID as another sequence.\nSequences must have unique IDs.\n", 
       duplicate_id_count);
   }
   (*sequence_db)->excluded_duplicate_id = duplicate_id_count;
