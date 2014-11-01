@@ -142,6 +142,13 @@ struct cisml {
 
 };
 
+struct cisml_match_it {
+  CISML_T *cisml;
+  int num_matches;
+  int *pattern_match_indices; // Current position in each pattern's array of matches
+  int *pattern_match_limits;  // Max position in each pattern's array of matches
+};
+
 // Forward declarations
 static int compare_matched_elements(void *p1, void *p2);
 static void *copy_matched_element(void *p);
@@ -578,6 +585,22 @@ PATTERN_T **get_cisml_patterns(CISML_T *cisml) {
 }
 
 /**********************************************************************
+  get_cisml_num_stored_matches
+
+  Gets the number of stored matches for all patterns in a cisml object.
+**********************************************************************/
+int get_cisml_num_stored_matches(CISML_T *cisml) {
+  assert(cisml != NULL);
+  int num_patterns = get_cisml_num_patterns(cisml);
+  int total_stored_matches = 0;
+  int i = 0;
+  for(i = 0; i < num_patterns; ++i) {
+    total_stored_matches += get_pattern_num_stored_matches(cisml->patterns[i]);
+  }
+  return total_stored_matches;
+}
+
+/**********************************************************************
   add_cisml_multi_pattern
 
   Adds a pattern to the array of pointers to patterns in a cisml object.
@@ -619,6 +642,83 @@ void add_cisml_pattern(CISML_T *cisml, PATTERN_T* pattern) {
   }
   cisml->patterns[cisml->num_patterns] = pattern;
   cisml->num_patterns++;
+}
+
+/**********************************************************************
+  allocate_cisml_match_iterator
+
+  Constructor for an iterator used to traverse all matched elements
+  in in a cisml object. It stores the current index into the array of 
+  matched elements for each of the patterns in the CisML object.
+**********************************************************************/
+CISML_MATCH_IT_T *allocate_cisml_match_iterator(CISML_T *cisml) {
+
+
+  CISML_MATCH_IT_T *it = mymalloc(sizeof(CISML_MATCH_IT_T));
+  it->pattern_match_indices = calloc(cisml->num_patterns, sizeof(int));
+  it->pattern_match_limits = calloc(cisml->num_patterns, sizeof(int));
+
+  int i;
+  for (i = 0; i < cisml->num_patterns; ++i) {
+    if ((cisml->patterns)[i]->qvalues_computed == FALSE) {
+      die("Can't construct match iterator until q-values have been computed.");
+    }
+    (it->pattern_match_limits)[i] = ((cisml->patterns)[i])->num_stored_matches;
+    it->num_matches += (cisml->patterns[i])->num_stored_matches;
+  }
+
+  return it;
+
+}
+
+/**********************************************************************
+  free_cisml_match_iterator
+
+  Destructor for the CisML match iterator.
+**********************************************************************/
+void free_cisml_match_iterator(CISML_MATCH_IT_T *it) {
+  myfree(it->pattern_match_indices);
+  myfree(it->pattern_match_limits);
+  myfree(it);
+}
+
+/**********************************************************************
+  cisml_match_iterator_next
+
+  Returns the next matched element from the CisML object.
+  Matches are returned in order of ascending p-value.
+***********************************************************************/
+MATCHED_ELEMENT_T *cisml_match_iterator_next(CISML_T *cisml, CISML_MATCH_IT_T *it) {
+
+  // Find the matched element in all the patterns with the minimum pvalue
+  static int num_matches_returned = 0;
+  double min_pvalue = 1.1;
+
+  if (num_matches_returned >= it->num_matches) {
+    // No more matches in this cisml
+    return NULL;
+  }
+
+  int pattern_index_of_min_pvalue;
+  MATCHED_ELEMENT_T *min_match = NULL;
+  int i;
+  for (i = 0; i < cisml->num_patterns; ++i) {
+    if ((it->pattern_match_indices)[i] >= (it->pattern_match_limits)[i]) {
+      // No matches left in this pattern
+      continue;
+    }
+    int pattern_match_index = (it->pattern_match_indices)[i];
+    MATCHED_ELEMENT_T *match = (((cisml->patterns[i])->elements)[pattern_match_index]);
+    if (match->pvalue <= min_pvalue) {
+      pattern_index_of_min_pvalue = i;
+      min_match = match;
+      min_pvalue = min_match->pvalue;
+    }
+  }
+  ++(it->pattern_match_indices)[pattern_index_of_min_pvalue];
+  ++num_matches_returned;
+
+  return min_match;
 }
 
 /**********************************************************************
@@ -1365,6 +1465,19 @@ int get_pattern_num_stored_matches(PATTERN_T *pattern) {
 }
 
 /**********************************************************************
+  get_pattern_stored_matches
+
+  Gets the array of matched element objects stored in a cisml
+  pattern object.
+**********************************************************************/
+MATCHED_ELEMENT_T **get_pattern_stored_matches(PATTERN_T *pattern) {
+  if (pattern->is_complete != TRUE) {
+    die("Attempt to retreive list of elements before pattern is complete.");
+  }
+  return pattern->elements;
+}
+
+/**********************************************************************
   add_pattern_matched_element
 
   Adds a pointer to a matched element to the heap of pointers to
@@ -1483,7 +1596,7 @@ void add_pattern_elements_to_scanned_seq(PATTERN_T *pattern) {
   reduce_pattern_matched_elements
 
   To conserve memory, remove the least significant matched_elements.
-  We want to remove at least PERCENT_ELEMENT_DISCARD * num_matched_elements,
+  We want to remove at least PERCENT_ELEMENT_DISCARD * num_stored_matches
   but we may remove more if there remain matched elments with a
   p-value equal to the delected elements.
 
@@ -1697,9 +1810,7 @@ char *get_scanned_sequence_name(SCANNED_SEQUENCE_T *scanned_sequence) {
 
   Get a pointer to the pattern pointing to this scanned_sequence object.
 **********************************************************************/
-PATTERN_T *get_scanned_sequence_parent(
-  SCANNED_SEQUENCE_T *scanned_sequence
-) {
+PATTERN_T *get_scanned_sequence_parent(SCANNED_SEQUENCE_T *scanned_sequence) {
 
   assert(scanned_sequence != NULL);
 
@@ -2163,6 +2274,7 @@ int get_matched_element_start(MATCHED_ELEMENT_T* element) {
   return element->start;
 
 }
+
 /**********************************************************************
   set_matched_element_start
 
@@ -2378,11 +2490,24 @@ void set_matched_element_strand(MATCHED_ELEMENT_T* element, char strand) {
 
   Gets the strand member in a cisml matched_element object.
 **********************************************************************/
-char get_matched_element_strand(MATCHED_ELEMENT_T* element, char strand) {
+char get_matched_element_strand(MATCHED_ELEMENT_T* element) {
 
   assert(element != NULL);
 
   return element->strand;
+
+}
+
+/**********************************************************************
+  get_matched_element_scanned_seq
+
+  Returns the parent_scanned_sequence member in a matched_element object.
+**********************************************************************/
+SCANNED_SEQUENCE_T *get_matched_element_scanned_seq(MATCHED_ELEMENT_T* element) {
+
+  assert(element != NULL);
+
+  return element->parent_sequence;
 
 }
 
