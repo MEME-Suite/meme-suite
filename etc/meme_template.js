@@ -122,7 +122,7 @@ function make_logo(alphabet, pspm, rc, offset, className) {
 
 function make_small_logo(alphabet, pspm, rc, offset, className) {
   if (rc) pspm = pspm.copy().reverse_complement(alphabet);
-  var logo = new Logo(alphabet, "");
+  var logo = new Logo(alphabet, {x_axis: false, y_axis: false});
   logo.add_pspm(pspm, offset);
   var canvas = document.createElement('canvas');
   canvas.height = 38;

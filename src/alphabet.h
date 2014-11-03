@@ -10,6 +10,7 @@
 #define ALPHABET_H
 
 #include "array.h"
+#include "json-writer.h"
 #include "string-builder.h"
 #include "utils.h"
 
@@ -151,10 +152,16 @@ void alph_release(ALPH_T *alphabet);
 void alph_print(ALPH_T *alphabet, bool header, FILE *out);
 
 /*
- * alph_xml_print
- * print the alphabet to a file.
+ * alph_print_xml
+ * print the alphabet to a XML file.
  */
 void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out);
+
+/*
+ * alph_print_json
+ * print the alphabet to a json writer.
+ */
+void alph_print_json(ALPH_T *alph, JSONWR_T* jsonwr);
 
 /*
  * alph_equal

@@ -12,6 +12,7 @@
  * generate JSON data to subsitiute for an included script file at run time.
  */
 
+#include <stdbool.h>
 #include "json-writer.h"
 #include "utils.h"
 
@@ -23,7 +24,7 @@ typedef struct monolith_writer HTMLWR_T;
  * Takes the directory to search for sources, the name of the primary source.
  * Returns null if the primary source does not exist.
  */
-HTMLWR_T* htmlwr_create(const char* search_dir, const char* primary_source);
+HTMLWR_T* htmlwr_create(const char* search_dir, const char* primary_source, bool minimize);
 
 /*
  * htmlwr_destroy
@@ -47,7 +48,7 @@ void htmlwr_set_dest_path(HTMLWR_T* htmlwr, const char* path);
  * htmlwr_set_dest_file
  * Sets the output file and if it should be closed automatically.
  */
-void htmlwr_set_dest_file(HTMLWR_T* htmlwr, FILE* file, BOOLEAN_T close);
+void htmlwr_set_dest_file(HTMLWR_T* htmlwr, FILE* file, bool close);
 
 /*
  * htmlwr_replace
