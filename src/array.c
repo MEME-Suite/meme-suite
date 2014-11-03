@@ -74,6 +74,7 @@ ARRAY_T* resize_init_array
  * Uses half-open, 0 based coordinates [0,num_items)
  ***********************************************************************/
 ARRAY_T* extract_subarray(ARRAY_T* array, const int start, const int end) {
+  int i, j;
   if (start >= array->num_items) {
     die(
       "Error in extract_array. The staring position (%d)\n"
@@ -100,9 +101,7 @@ ARRAY_T* extract_subarray(ARRAY_T* array, const int start, const int end) {
   }
 
   ARRAY_T* new_array = allocate_array(end - start);
-  int i;
-  int j;
-  for (i = start; i < end; ++i) {
+  for (j = 0, i = start; i < end; ++i) {
     set_array_item(j, get_array_item(i, array), new_array);
     ++j;
   }
