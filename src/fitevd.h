@@ -36,6 +36,12 @@
   	data types
 */
 /******************************************************************************/
+// Type of score distribution to fit.
+typedef enum {
+  D_EVD,        // extreme value distribution
+  D_EXP,        // 2-component: Exponential (mu_1), Gaussian(mu_2, sd_2); binned GC-content
+  D_GCEXP       // 2-component: Exp(mu_1(g)=a+bg**d), Gaussian(mu_2, sd_2); (g=GC-content)
+} DISTR_T;
 
 /* score and associated info */
 typedef struct score {
@@ -51,10 +57,10 @@ typedef struct score {
 
 /* set of score and length from a similarity search */
 typedef struct score_set {
-  int n;                /* number of scores in set */
-  int max_scores_saved;       /* Counter for reservoir sampling */
-  int num_scores_seen;  /* Counter for reservoir sampling */
-  SCORE *scores;			  /* array containing X = {(s_i,t_i)} */
+  int n;                                /* number of scores in set */
+  int max_scores_saved;                 /* Counter for reservoir sampling */
+  int num_scores_seen;                  /* Counter for reservoir sampling */
+  SCORE *scores;                        /* array containing X = {(s_i,t_i)} */
   int max_t;                            /* maximum target length (t_i) */
   int q;                                /* length of query */
   BOOLEAN_T negatives_only;		// All negatives?
@@ -71,7 +77,7 @@ typedef struct score_set {
   double avg_min_pvalue;		// Geometric mean of min p-values for all motifs.
 } SCORE_SET;
 
-/* parameters of a distribution (exponential or EVD) */
+/* parameters of a distribution (exponential, gc-dependent-exponential or EVD) */
 typedef struct evd {
   // Extreme value parameters.
   double lambda;                        /* parameters */
@@ -88,6 +94,10 @@ typedef struct evd {
   double mu2;				// Gaussian mean.
   double sigma2;			// Gaussian sd.	
   double c;				// Mixing parameter.
+  // GC Exponential parameters.
+  double a;                             // mu1(g) = a+b*g**d
+  double b;                             // mu1(g) = a+b*g**d
+  double d;                             // mu1(g) = a+b*g**d
   // Log likelihood (applies to both types of distributions).
   double L;                             /* log-likelihood */
 } EVD;
@@ -100,7 +110,7 @@ typedef struct evd_set {
   int outliers;				// # E-values < 1.
   int non_outliers;			// Total non-outliers among scores.
   int N;				// E = N p.
-  BOOLEAN_T exponential;		// Distribution is exponential, not EVD.
+  DISTR_T dtype;			// Type of Score Distribution
   BOOLEAN_T negatives_only;		// Distribution from synthetiic sequences.
   double min_e;				// Minimum Evalue.
   double sum_log_e;			// Sum log(Evalue < 1).
@@ -241,7 +251,7 @@ extern int get_n(
 */
 /**********************************************************************/
 extern EVD_SET fit_score_distribution(
-  BOOLEAN_T exponential,			// Fit exponential distribution?
+  DISTR_T dtype,                        // Type of score distribution to fit.
   SCORE_SET score_set,                          /* the set of scores and lens */
   double H,                                     /* initial estimate for H */
   int maxiter1,                                 /* maximum iterations for ML */
@@ -298,7 +308,7 @@ extern SCORE_SET *set_up_score_set(
 
 #ifdef DEBUG_SCORE
 //FIXME CEG
-void print_score_set(SCORE_SET score_set, EVD evd);
+void print_score_set(DISTR_T dtype, SCORE_SET score_set, EVD evd);
 #endif
 
 #define FITEVD_H
