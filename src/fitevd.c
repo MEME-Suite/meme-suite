@@ -39,7 +39,7 @@
 /*
 
   Routines for fitting an extreme value distribution or an exponential
-  distribution to a set of score-length pairs.
+  distribution, or a gc-dependent-exponential to a set of score-length pairs.
 
   EVD:
   Routines for fitting the parameters of an extreme value distribution
@@ -54,6 +54,7 @@
   the EVD.
 
   EXP: see fitexp
+  GCEXP: see fitgcexp
 
   If the macro MAIN is defined at compile time, a stand-alone 
   program is created that reads the (score length [<id>]) tuples from 
@@ -124,7 +125,7 @@ static void init_score_set(SCORE_SET *score_set) {
 
 #ifdef DEBUG_SCORE
 // FIXME CEG
-void print_score_set(SCORE_SET score_set, EVD evd) {
+void print_score_set(DISTR_T dtype, SCORE_SET score_set, EVD evd) {
   int num_scores = score_set.n;
   int g = evd.g;
   double min_gc = evd.min_t;
@@ -137,19 +138,22 @@ void print_score_set(SCORE_SET score_set, EVD evd) {
   char filename[100];
   sprintf(filename, "score-set-%d.txt", g);
   FILE *out = fopen(filename, "w+");
-  fprintf(out, "%d\n", num_scores);
-  fprintf(out, "%G\n", min_gc);
-  fprintf(out, "%G\n", max_gc);
-  fprintf(out, "%G\n", mu1);
-  fprintf(out, "%G\n", mu2);
-  fprintf(out, "%G\n", sigma2);
-  fprintf(out, "%G\n", c);
+  fprintf(out, "# num_scores %d\n", num_scores);
+  fprintf(out, "# min_gc %G\n", min_gc);
+  fprintf(out, "# max_gc %G\n", max_gc);
+  fprintf(out, "# mu1 %G\n", mu1);
+  fprintf(out, "# mu2 %G\n", mu2);
+  fprintf(out, "# sigma2 %G\n", sigma2);
+  fprintf(out, "# c %G\n", c);
 
   SCORE *scores = score_set.scores;
   int i;
   for (i = 0; i < num_scores; ++i) {
-    double pvalue = Exp_pvalue(evd, scores[i].s);
-    fprintf(out, "%g\t%g\n", scores[i].s);
+    if (dtype == D_EVD) {
+      fprintf(out, "%g %d\n", scores[i].s, scores[i].t);
+    } else {
+      fprintf(out, "%g %g\n", scores[i].s, scores[i].gc);
+    }
   }
   fclose(out);
 }
@@ -220,7 +224,9 @@ DERIV dH(
 );
 
 #ifdef MAIN
-SCORE_SET read_scores ();
+SCORE_SET read_scores (
+  DISTR_T dtype
+);
 #endif /* MAIN */
 
 /******************************************************************************/
@@ -625,32 +631,31 @@ static EVD em_exp(
 */
 /******************************************************************************/
 static EVD_SET fitexp(
-  SCORE_SET score_set,        /* the set of scores and lens */
+  SCORE_SET score_set,  /* the set of scores and lens */
   int maxiter,          /* maximum iterations */
   double eps1,          // Stopping criterion for EM.
-  int min_scores,        // Minimum number of scores/range.
-  double max_ratio        // Maximum GC ratio between adj. ranges
+  int min_scores,       // Minimum number of scores/range.
+  double max_ratio      // Maximum GC ratio between adj. ranges
 )
 {
   int i;
-  int n = score_set.n;        // Number of scores.
+  int n = score_set.n;  // Number of scores.
   int valid_n;          // # Scores of matches with ok spans.
-  int g;          // Current GC range.
+  int g;                // Current GC range.
   SCORE *scores;        // Scores.
-  EVD *evds = NULL;        // Array of EVDs.
-  int nranges = max_ratio < 100 ? n/min_scores + 1 : 1;  
-            // Maximum number of GC ranges.
-  int i_low;          // Start of current GC range.
+  EVD *evds = NULL;     // Array of EVDs.
+  int nranges = max_ratio < 100 ? n/min_scores + 1 : 1;  // Maximum number of GC ranges.
+  int i_low;            // Start of current GC range.
   double gc_mid;        // Mean of previous GC range.
-  double gc_hi;          // Max of previous GC range.
-  EVD_SET evd_set;        // Return.
-  evd_set.evds = NULL; // Initialize evds
+  double gc_hi;         // Max of previous GC range.
+  EVD_SET evd_set;      // Return.
+  evd_set.evds = NULL;  // Initialize EVDs
 
   // In case of error.
   evd_set.n = 0;
 
-  // Using exponential distribution, not EVD.
-  evd_set.exponential = TRUE;
+  // Using exponential distribution.
+  evd_set.dtype = D_EXP;
 
   // Create arrays.
   mm_resize(evds, nranges, EVD);
@@ -703,10 +708,10 @@ static EVD_SET fitexp(
       gc_sum += scores[i].gc;
       // OK to end range here? 
       if (
-        i == valid_n - 1 || (      // Always end if last score.
-          count >= min_scores &&    // Need at least min_scores
-          (ratio >= max_ratio) &&    // and ratio reached 
-          i < n-min_scores)       // and at least min_scores are left.
+        i == valid_n - 1 || (           // Always end if last score.
+          count >= min_scores &&        // Need at least min_scores
+          (ratio >= max_ratio) &&       // and ratio reached
+          i < n-min_scores)             // and at least min_scores are left.
         ) {
         // Set up score_set to contain just this range.
         score_set.scores = scores+i_low;
@@ -722,7 +727,7 @@ static EVD_SET fitexp(
         gc_hi = evd.max_t;    // Save new hi GC.
 #ifdef DEBUG_SCORE
         // FIXME CEG
-        print_score_set(score_set, evd);
+        print_score_set(evd_set.dtype, score_set, evd);
 #endif
         // Flag problem if exponential mean greater than Gaussian: fitting wrong tail.
         if (evd.mu1 > evd.mu2) {
@@ -826,8 +831,8 @@ static EVD_SET ml_evd(
   mm_resize(t_hist, max_t+1, int);
   mm_resize(evds, nranges, EVD);
 
-  // Using EVD, not exponential distribution.
-  evd_set.exponential = FALSE;
+  // Using EVD distribution.
+  evd_set.dtype = D_EVD;
 
   // Set up error signal.
   evd_set.n = 0; 
@@ -1045,7 +1050,7 @@ double evd_set_pvalue(
   if (g==nranges) g--;        /* put in last group */
   evd = evds[g];
 
-  if (evd_set.exponential) {
+  if (evd_set.dtype == D_EXP) {
     // EVD evd;
     // Get two midpoints t is between.  g is the lower, g1 is the upper.
     if (t > evds[g].mid_t) {      // above midpoint 
@@ -1097,7 +1102,7 @@ double evd_set_pvalue(
   /* compute the geometric mean */
   if (w >= 0.5 && w < 1.0) {
     double pv1;
-    if (evd_set.exponential) {
+    if (evd_set.dtype == D_EXP) {
       // get p-value given local GC-content.
       pv1 = Exp_pvalue(evds[g1], s);
     } else {
@@ -1525,7 +1530,7 @@ int get_n(
     scores->pv = Evd_set_evalue(
       1, 
       scores->s, 
-      evd_set.exponential ? scores->gc : scores->t,
+      evd_set.dtype == D_EXP ? scores->gc : scores->t,
       1,
       evd_set
     );
@@ -1555,20 +1560,21 @@ int get_n(
 /*
   fit_score_distribution
 
-   Fit an exponential or extreme value distribution to a set of scores.
+   Fit an exponential, gc-dependent-exponential or extreme value distribution
+   to a set of scores.
 
-  See fitexp() and ml_evd() for meanings of parameters.
+  See fitexp(), fitgcexp(), and ml_evd() for meanings of parameters.
 */
 /******************************************************************************/
 EVD_SET fit_score_distribution(
-  BOOLEAN_T exponential,      // Fit exponential distribution?
-  SCORE_SET score_set,        /* the set of scores and lens */
-  double H,          /* initial estimate for H */
-  int maxiter1,          /* maximum iterations for ML */
-  int maxiter2,          /* maximum iterations for N-R */
+  DISTR_T dtype,        // Type of distribution to fit.
+  SCORE_SET score_set,  /* the set of scores and lens */
+  double H,             /* initial estimate for H */
+  int maxiter1,         /* maximum iterations for ML */
+  int maxiter2,         /* maximum iterations for N-R */
   double eps1,          /* error tolerance for ML */
-  double eps2,           /* error tolerance for N-R */
-  int size,          /* size of length ranges */
+  double eps2,          /* error tolerance for N-R */
+  int size,             /* size of length ranges */
   double lspan          /* minimum length ratio/group */
 ) 
 {
@@ -1576,9 +1582,9 @@ EVD_SET fit_score_distribution(
   evd_set.evds = NULL; // Initialize evds member
 
   // Fit the appropriate distribution to scores and lengths.
-  if (exponential) {
+  if (dtype == D_EXP) {
     int maxiter = 1000;        // Limit EM to this.
-    evd_set = fitexp(score_set, maxiter, eps1, MIN_SCORES, MAX_RATIO);
+    evd_set = fitexp(score_set, maxiter, eps1, MIN_SCORES, lspan);
   } else {
     evd_set = 
       ml_evd(score_set, H, maxiter1, maxiter2, eps1, eps2, 0, size, lspan, 1);
@@ -1625,7 +1631,7 @@ EVD_SET fit_score_distribution(
 int main(int argc, char **argv) 
 {
   int i;
-  int q;          /* length of query */
+  int q;		/* length of query */
   double s;
   double s_min = 50;     /* minimum score to trace */
   double s_max = 50;     /* maximum score to trace */
@@ -1637,6 +1643,7 @@ int main(int argc, char **argv)
   int pvalues = 0;       /* don't print p-values */
   int maxiter1 = 10;     /* max. iterations in L-H loop*/
   int maxiter2 = 20;     /* max. iterations in N-R loop*/
+  DISTR_T dtype = D_EVD; /* compute EVD distribution */
   SCORE_SET score_set;   /* scores/lengths */
   EVD_SET evd_set;       /* extreme value distribution */
 
@@ -1644,33 +1651,41 @@ int main(int argc, char **argv)
   if (argc <= 1) {
     usage:
     fprintf(
-      stderr, 
-      "USAGE: fitevd <q> [-s <s>] [-lr <lr>] [-r <n>] "
-      "[-h <H> [-p] [-e <ethresh>] [-t]\n"
+      stderr,
+      "USAGE: fitevd <q> [options]\n\n"
     );
-    fprintf(stderr, "\t\t[-ilh <ilh>] [-inr <inr>] [-d <smin> <smax>]\n\n");
-    fprintf(stderr, "\t<q>\t\tquery length\n");
+    fprintf(stderr, "\t<q>\t\tquery length; ignored for EXP and GCEXP\n");
+    fprintf(
+      stderr,
+      "\t[-exp]\t\tcompute an exponential and Gaussian mixture;\n"
+      );
+    fprintf(stderr, "\t\t\tdefault: compute EVD\n");
+    fprintf(
+      stderr,
+      "\t[-gcexp]\tcompute a gc-dependent-exponential and Gaussian mixture;\n"
+      );
+    fprintf(stderr, "\t\t\tdefault: compute EVD\n");
     fprintf(stderr, "\t[-s <s>]\tsize of length groups; default: %d\n", size);
     fprintf(
-      stderr, 
+      stderr,
       "\t[-lr <lr>]\tminimum ratio of shortest to longest in group;\n"
-    ); 
-    fprintf(stderr, "\t\t\t\tdefault %.2f\n", lspan);
+    );
+    fprintf(stderr, "\t\t\tdefault %.2f\n", lspan);
     fprintf(
-      stderr, 
+      stderr,
       "\t[-r <n>]\tuse <n> randomly selected scores; default: all\n"
     );
     fprintf(stderr, "\t[-p]\t\tprint p-values; default: don't print p-values\n");
-    fprintf(stderr, "\t[-h <H>]  initial value of H; default: %3.1f\n", H);
+    fprintf(stderr, "\t[-h <H>]\tinitial value of H; default: %3.1f\n", H);
     fprintf(stderr, "\t\t\tno edge-effect adjustment if <H> is 0.\n");
     fprintf(
       stderr, 
-      "\t[-ilh <ilh>]\tturn max. iterations in outer L-H loop; default: %d\n",
+      "\t[-ilh <ilh>]\tmax. iterations in outer L-H loop; default: %d\n",
       maxiter1
     );
     fprintf(
       stderr, 
-      "\t[-inr <inr>]\tturn max. iterations in inner N-R loop; default: %d\n",
+      "\t[-inr <inr>]\tmax. iterations in inner N-R loop; default: %d\n",
       maxiter2
     );
     fprintf(stderr, "\t[-t]\t\tturn on debug tracing; default: tracing off\n");
@@ -1679,22 +1694,32 @@ int main(int argc, char **argv)
       "\t[-d <smin> <smax>] print length vs p-value v "
       "for <smin> <= score <= <smax>\n"
     );
-    fprintf(stderr, "\n\tInput is from standard input:\n\t\t[score length]+\n");
+    fprintf(stderr, "\n\tInput is from standard input\n"
+      "\t\tEVD:\n"
+      "\t\t[score length]+\n"
+      "\t\tEXP or GCEXP:\n"
+      "\t\t[score GC-content]+\n"
+    );
     fprintf(
-      stderr, 
-      "\n\tThe outer loop alternates between estimating "
+      stderr,
+      "\n\tEVD: The outer loop alternates between estimating "
       "lambda and K with H fixed\n"
+      "\tand estimating H with lambda and K fixed. "
+      "The inner loop is the Newton-Raphson, which is used for\n"
+      "\tsolving the estimation problems.\n"
     );
     fprintf(
-      stderr, 
-      "\tand estimating H with lambda and K fixed.  "
-      "The inner loop is the Newton-Raphson\n"
+      stderr,
+      "\n\tEXP: EM is used to fit the exponential and Gaussian mixture.\n"
     );
     fprintf(
-      stderr, 
-      "\talgorithm, which is used for solving the estimation problems.\n"
+      stderr,
+      "\n\tGCEXP: EM is used to fit all exponential and Gaussian parameters\n"
+      "\texcept 'd' in the GC-dependent-exponential mean function: \n"
+      "\t\tmu(g) = a+bg**d,\n"
+      "\twhich is solved for using Newton-Raphson.\n"
     );
-    
+
     return(1);
   }
 
@@ -1722,11 +1747,17 @@ int main(int argc, char **argv)
       ptrace = 1;         /* turn on ptraceing trace */
       s_min = atof(argv[++i]);      /* minimum score to print */
       s_max = atof(argv[++i]);      /* minimum score to print */
+    } else if (!strcmp(argv[i], "-exp")) {
+      dtype = D_EXP;
+    } else if (!strcmp(argv[i], "-gcexp")) {
+      dtype = D_GCEXP;
     } else {
       goto usage;
     }
     i++;
   }
+
+  //FIXME: add maxscores to fit_distribution
 
   /* check input arguments */
   if (H > MAXH) {        /* check that H is in range */
@@ -1735,36 +1766,54 @@ int main(int argc, char **argv)
   }
 
   /* read in a set of scores and lengths */
-  score_set = read_scores();    /* read scores */
-  score_set.q = q;        /* set query length */
+  score_set = read_scores(dtype);	/* read scores */
+  score_set.q = q;			/* set query length */
 
   /* estimate the parameters of the EVD */
-  evd_set = ml_evd(score_set,
-       H,
-       maxiter1,
-       maxiter2,
-       EPS1, 
-       EPS2,
-       maxscores, 
-       size, 
-       lspan,
-       1.0); // Use ethresh=1.0 -- WSN 8/13/03
-
-  /* 
-    print EVD parameters
-  */
-  for (i=0; i<evd_set.n; i++) {      /* length range */
-    EVD evd = evd_set.evds[i];
-    printf(
-      "# t %g lambda %8.4f K %8.4f H %8.4f q %d L %10.2f L/n %10.6f n %6d\n",
-      evd.max_t, evd.lambda, evd.K, evd.H, q, evd.L, evd.L/evd.n, evd.n
-    );
-  } /* length range */
+  evd_set = fit_score_distribution(
+    dtype,      // Type of distribution to fit
+    score_set,  /* the set of scores and lens (or GC-contents) */
+    H,          /* initial estimate for H */
+    maxiter1,   /* maximum iterations for ML */
+    maxiter2,   /* maximum iterations for N-R */
+    EPS1,       /* error tolerance for ML */
+    EPS2,       /* error tolerance for N-R */
+    //maxscores,
+    size,       /* size of length ranges */
+    lspan       /* minimum length ratio/group */
+  );
+  if (dtype == D_EVD) {
+    /*
+      print EVD parameters
+    */
+    for (i=0; i<evd_set.n; i++) {      /* length range */
+      EVD evd = evd_set.evds[i];
+      printf(
+        "# t %g lambda %8.4f K %8.4f H %8.4f q %d L %10.2f L/n %10.6f n %6d\n",
+        evd.max_t, evd.lambda, evd.K, evd.H, q, evd.L, evd.L/evd.n, evd.n
+      );
+    } /* length range */
+  } else if (dtype == D_EXP) {
+    /*
+      print Exponential and Gaussian parameters
+    */
+    int g;
+    for (g=0; g<evd_set.n; g++) {      /* GC range */
+      EVD evd = evd_set.evds[g];
+      fprintf(
+        stderr,
+        "gc-bin %d min_t %g mid_t %g max_t %g n %d mu1 %g mu2 %g sigma2 %g c %g\n",
+        g, evd.min_t, evd.mid_t, evd.max_t, evd.n, evd.mu1, evd.mu2, evd.sigma2, evd.c
+      );
+    }
+  } else {
+    printf("FIXME\n");
+  }
 
   /* 
     print the p-values for fixed scores as t is varied
   */
-  if (ptrace) {
+  if (ptrace && dtype==D_EVD) {
     int t;
     double pv;
     //int g, t;
@@ -1793,12 +1842,12 @@ int main(int argc, char **argv)
     /* sort the scores by p-value ascending order */
     qsort((char *)score_set.scores, score_set.n, (int)sizeof(SCORE), p_compare);
 
-    printf("# p-value  t-length  id\n");
+    printf("# p-value score gc t-length  [id]\n");
     for (i=0, scores=score_set.scores; i<score_set.n; i++, scores++) {
       if (scores->id) {
-        printf("%10.2e %6d %s\n", scores->pv, scores->t, scores->id);
+	printf("%10.2e %f %f %6d %s\n", scores->pv, scores->s, scores->gc, scores->t, scores->id);
       } else {
-        printf("%10.2e %6d\n", scores->pv, scores->t);
+	printf("%10.2e %f %f %6d\n", scores->pv, scores->s, scores->gc, scores->t);
       }
     }
   } /* print p-values */
@@ -1814,8 +1863,9 @@ int main(int argc, char **argv)
     [<score> <target_length> <id>]+
 */
 /******************************************************************************/
-SCORE_SET read_scores ()
-{
+SCORE_SET read_scores (
+  DISTR_T dtype			// Type of distribution
+) {
   SCORE_SET score_set;      /* set of scores to return */
   int len, nwords;             /* length of lines read */
   char *s=NULL, **words=NULL;  /* holds lines/words read */
@@ -1826,14 +1876,21 @@ SCORE_SET read_scores ()
   while (1) {  /* loop over stdin */
     Getline(stdin, s, len);   /* read a line */
     if (s == NULL) break;     /* at EOF when Getline called */
+    if (s[0] == '#') continue;/* comment line */
     Split(s, words, nwords); 
     if (score_set.n % BLKSIZ == 0) { 
       mm_resize(score_set.scores, score_set.n + BLKSIZ, SCORE);
     }
     score_set.scores[score_set.n].s = atof(words[0]);
-    score_set.scores[score_set.n].t = atoi(words[1]);
-    if (score_set.scores[score_set.n].t > score_set.max_t) { 
-      score_set.max_t = score_set.scores[score_set.n].t; 
+    if (dtype == D_EVD) {
+      score_set.scores[score_set.n].t = atoi(words[1]);
+      if (score_set.scores[score_set.n].t > score_set.max_t) {
+        score_set.max_t = score_set.scores[score_set.n].t;
+      }
+    } else {
+      score_set.scores[score_set.n].gc = atof(words[1]);
+      score_set.scores[score_set.n].t = 1000;
+      score_set.scores[score_set.n].span = 0;
     }
     if (nwords == 3) { /* id given */
       mm_resize(score_set.scores[score_set.n].id, strlen(words[2])+1, char);
