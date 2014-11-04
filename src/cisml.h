@@ -285,12 +285,19 @@ void add_cisml_pattern(CISML_T *cisml, PATTERN_T* pattern);
 CISML_MATCH_IT_T *allocate_cisml_match_iterator(CISML_T *cisml);
 
 /**********************************************************************
+  free_cisml_match_iterator
+
+  Destructor for the CisML match iterator.
+**********************************************************************/
+void free_cisml_match_iterator(CISML_MATCH_IT_T *it);
+
+/**********************************************************************
   cisml_match_iterator_next
 
   Returns the next matched element from the CisML object.
   Matches are returned in order of ascending p-value.
 ***********************************************************************/
-MATCHED_ELEMENT_T *cisml_match_iterator_next(CISML_T *cisml, CISML_MATCH_IT_T *it);
+MATCHED_ELEMENT_T *cisml_match_iterator_next(CISML_MATCH_IT_T *it);
 
 /**********************************************************************
   allocate_multi_pattern

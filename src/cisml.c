@@ -144,7 +144,8 @@ struct cisml {
 
 struct cisml_match_it {
   CISML_T *cisml;
-  int num_matches;
+  int num_matches;            // Total number of matched elements in cisml
+  int num_matches_returned;   // Number of matches returned by this iterator so far
   int *pattern_match_indices; // Current position in each pattern's array of matches
   int *pattern_match_limits;  // Max position in each pattern's array of matches
 };
@@ -655,8 +656,11 @@ CISML_MATCH_IT_T *allocate_cisml_match_iterator(CISML_T *cisml) {
 
 
   CISML_MATCH_IT_T *it = mymalloc(sizeof(CISML_MATCH_IT_T));
+  it->cisml = cisml;
   it->pattern_match_indices = calloc(cisml->num_patterns, sizeof(int));
   it->pattern_match_limits = calloc(cisml->num_patterns, sizeof(int));
+  it->num_matches = 0;
+  it->num_matches_returned = 0;
 
   int i;
   for (i = 0; i < cisml->num_patterns; ++i) {
@@ -688,13 +692,12 @@ void free_cisml_match_iterator(CISML_MATCH_IT_T *it) {
   Returns the next matched element from the CisML object.
   Matches are returned in order of ascending p-value.
 ***********************************************************************/
-MATCHED_ELEMENT_T *cisml_match_iterator_next(CISML_T *cisml, CISML_MATCH_IT_T *it) {
+MATCHED_ELEMENT_T *cisml_match_iterator_next(CISML_MATCH_IT_T *it) {
 
   // Find the matched element in all the patterns with the minimum pvalue
-  static int num_matches_returned = 0;
   double min_pvalue = 1.1;
 
-  if (num_matches_returned >= it->num_matches) {
+  if (it->num_matches_returned >= it->num_matches) {
     // No more matches in this cisml
     return NULL;
   }
@@ -702,13 +705,13 @@ MATCHED_ELEMENT_T *cisml_match_iterator_next(CISML_T *cisml, CISML_MATCH_IT_T *i
   int pattern_index_of_min_pvalue;
   MATCHED_ELEMENT_T *min_match = NULL;
   int i;
-  for (i = 0; i < cisml->num_patterns; ++i) {
+  for (i = 0; i < (it->cisml)->num_patterns; ++i) {
     if ((it->pattern_match_indices)[i] >= (it->pattern_match_limits)[i]) {
       // No matches left in this pattern
       continue;
     }
     int pattern_match_index = (it->pattern_match_indices)[i];
-    MATCHED_ELEMENT_T *match = (((cisml->patterns[i])->elements)[pattern_match_index]);
+    MATCHED_ELEMENT_T *match = ((((it->cisml)->patterns[i])->elements)[pattern_match_index]);
     if (match->pvalue <= min_pvalue) {
       pattern_index_of_min_pvalue = i;
       min_match = match;
@@ -716,7 +719,7 @@ MATCHED_ELEMENT_T *cisml_match_iterator_next(CISML_T *cisml, CISML_MATCH_IT_T *i
     }
   }
   ++(it->pattern_match_indices)[pattern_index_of_min_pvalue];
-  ++num_matches_returned;
+  ++(it->num_matches_returned);
 
   return min_match;
 }

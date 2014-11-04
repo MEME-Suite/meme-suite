@@ -1,0 +1,59 @@
+#include <stdio.h>
+#include "string-list.h"
+#include "utils.h"
+
+VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+int main(int argc, const char *argv[])
+{
+
+  FILE *input = fopen(argv[1], "r");
+
+  const int MAX_TAG_SIZE = 1000;
+  char buffer[MAX_TAG_SIZE];
+  int c;
+  int prev_c = 0;
+
+  STRING_LIST_T *template_tags = new_string_list();
+
+  fputs("char * html_string = \n\"", stdout);
+  while ((c = fgetc(input)) != EOF) {
+    if (c == '"' || c == '\\') {
+      fputc('\\', stdout);
+    }
+    if (c == '@' && prev_c != '\\') {
+      int i = 0;
+      while ((c = fgetc(input)) != '@') {
+        if (i >= MAX_TAG_SIZE) {
+          die("Template tag exceeded maximum allowed length.");
+        }
+        buffer[i] = c;
+        ++i;
+      }
+      buffer[i] = 0;
+      add_string(buffer, template_tags);
+      fputc('@', stdout);
+      fputs(buffer, stdout);
+      fputc('@', stdout);
+      continue;
+    }
+    if (c == '\n') {
+      fputs("\\n\"\n\"", stdout);
+    }
+    else {
+      fputc(c, stdout);
+    }
+    prev_c = c;
+  }
+
+  fputs("\";\n\n", stdout);
+
+  int i = 0;
+  int num_strings = get_num_strings(template_tags);
+  for (i = 0; i < num_strings; ++i) {
+    char *template_tag = get_nth_string(i, template_tags);
+    fprintf(stdout, "void fimo_print_%s();\n", template_tag);
+  }
+
+  return 0;
+}
