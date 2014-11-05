@@ -123,7 +123,7 @@ typedef struct evd_set {
 typedef struct deriv {
   double d1;				/* first derivative */
   double d2;				/* second derivative */
-  double L;                             /* log likelihood */
+  double L;                             /* expected augmented log likelihood */
   double K;                             /* optimum value of K */
 } DERIV;
 
