@@ -125,10 +125,8 @@ function make_small_logo(alphabet, pspm, rc, offset, className) {
   var logo = new Logo(alphabet, {x_axis: false, y_axis: false});
   logo.add_pspm(pspm, offset);
   var canvas = document.createElement('canvas');
-  canvas.height = 38;
-  canvas.width = 0;
   canvas.className = className;
-  draw_logo_on_canvas(logo, canvas, false);
+  draw_logo_on_canvas(logo, canvas, false, 1/3);
   return canvas;
 }
 
@@ -211,9 +209,9 @@ function append_site_entries(tbody, motif, site_index, count) {
     add_text_cell(rbody, site["rc"] ? "-" : "+", "site_strand");
     add_text_cell(rbody, site["pos"] + 1, "site_start");
     add_text_cell(rbody, site["pvalue"].toExponential(2), "site_pvalue");
-    add_text_cell(rbody, site["lflank"], "site_lflank");
-    add_cell(rbody, make_seq(meme_alphabet, site["match"]), "site_seq");
-    add_text_cell(rbody, site["rflank"], "site_rflank");
+    add_text_cell(rbody, site["lflank"], "site lflank");
+    add_cell(rbody, make_seq(meme_alphabet, site["match"]), "site match");
+    add_text_cell(rbody, site["rflank"], "site rflank");
   }
   return i;
 }
@@ -793,7 +791,7 @@ function scan_popup(e) {
     if (this.data_site["rc"]) { // must be dna
       pspm.reverse_complement(this.data_alphabet);
     }
-    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm));
+    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm, false, 0, "scan_logo"));
     set_tvar(pop, "tvar_motif", this.data_motif["id"]);
     set_tvar(pop, "tvar_pvalue", this.data_site["pvalue"].toExponential(2));
     set_tvar(pop, "tvar_start", this.data_site["pos"] + 1);

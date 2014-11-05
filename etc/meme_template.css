@@ -174,27 +174,24 @@ table.sites_tbl {
   text-align:right;
   white-space: nowrap;
 }
-.site_lflank {
+.lflank, .rflank, .match {
+  font-weight:bold; 
+  font-size:15px; 
+  font-family: 'Courier New', Courier, monospace;
+  color:gray; 
+}
+
+.site.lflank {
   text-align:right; 
   padding-right:5px; 
-  font-weight:bold; 
-  font-size:large; 
-  font-family: 'Courier New', Courier, monospace; 
   color:gray;
 }
-.site_seq {
+.site.match {
   text-align:center; 
-  font-weight:bold; 
-  font-size:large; 
-  font-family: 'Courier New', Courier, monospace;
 }
-.site_rflank {
+.site.rflank {
   text-align:left; 
   padding-left:5px; 
-  font-weight:bold; 
-  font-size:large; 
-  font-family: 'Courier New', Courier, monospace; 
-  color:gray; 
   padding-right: 20px;
 }
 
@@ -326,6 +323,10 @@ canvas.logo_rc {
 }
 .show_rc_logo > canvas.logo_rc {
   display: block;
+}
+
+canvas.scan_logo {
+  margin-left: 10px;
 }
 
 div.blocks_outer {
