@@ -7,13 +7,13 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 int main(int argc, const char *argv[])
 {
 
-  if (argc != 2) {
-    char *usage = "\nimport-html-template <variable-name> <file-name>\n");
-    fputs(stderr, usage);
+  if (argc != 3) {
+    char *usage = "Usage: import-html-template <variable-name> <file-name>\n";
+    fputs(usage, stderr);
     return 0;
   }
 
-  char *var_name = argv[1];
+  const char *var_name = argv[1];
   FILE *input = fopen(argv[2], "r");
 
   const int MAX_TAG_SIZE = 1000;
