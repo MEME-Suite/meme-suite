@@ -71,7 +71,7 @@ PROGS = \
   glam2scan \
   gomo \
   gomo_highlight \
-	import_html_template \
+	import-html-template \
   llr \
   mast \
   mast2txt \
@@ -352,7 +352,7 @@ gomo_highlight_SOURCES = gomo_highlight.c
 
 import_html_template_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 import_html_template_LDADD = libcommon.la $(LIBXML2_LIBS)
-import_html_template_SOURCES = import_html_template.c
+import_html_template_SOURCES = import-html-template.c
 
 mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)

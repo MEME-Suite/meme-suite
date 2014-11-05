@@ -17,7 +17,7 @@
 #include "cisml.h"
 #include "dir.h"
 #include "fasta-io.h"
-#include "fimo_html.h"
+#include "fimo-html.h"
 #include "hash_alph.h"
 #include "heap.h"
 #include "io.h"
@@ -64,91 +64,6 @@ typedef struct fimo_match {
   double pvalue;
   double qvalue;
 } FIMO_MATCH_T;
-
-/**********************************************************************
-  compare_fimo_matches
-
-  Compare two objects, treating them as fimo_matches
-**********************************************************************/
-static int compare_fimo_matches(void *p1, void *p2) {
-
-  FIMO_MATCH_T *m1 = (FIMO_MATCH_T *) p1;
-  FIMO_MATCH_T *m2 = (FIMO_MATCH_T *) p2;
-
-  // Sort by ascending p-value
-  if (m1->pvalue < m2->pvalue) {
-    return 1;
-  }
-  else if (m1->pvalue > m2->pvalue) {
-    return -1;
-  }
-  // If p-values tied, sort by descending score
-  else if (m1->score > m2->score) {
-    return 1;
-  }
-  else if (m1->score < m2->score) {
-    return -1;
-  }
-  // If scores are tied, sort by ascending staring postions
-  else if(m1->start < m2->start) {
-    return 1;
-  }
-  else if(m1->start < m2->start) {
-    return -1;
-  }
-  else {
-    return 0;
-  }
-}
-
-/**********************************************************************
-  copy_fimo_match
-
-  Copy an object, treating it as a fimo_match
-  For use with HEAP.
-**********************************************************************/
-void *copy_fimo_match(void *p) {
-
-  FIMO_MATCH_T *m = (FIMO_MATCH_T *) p;
-  FIMO_MATCH_T *new_m = mymalloc(sizeof(FIMO_MATCH_T));
-  new_m->motif_name = strdup(m->motif_name);
-  new_m->seq_name = strdup(m->seq_name);
-  new_m->raw_seq = strdup(m->raw_seq);
-  new_m->start = m->start;
-  new_m->stop = m->stop;
-  new_m->strand = m->strand;
-  new_m->pvalue = m->pvalue;
-  new_m->score = m->score;
-  return new_m;
-
-}
-
-/**********************************************************************
-  free_fimo_match
-
-  free memory for a fimo_match
-**********************************************************************/
-static void free_fimo_match(FIMO_MATCH_T *m) {
-
-  myfree(m->motif_name);
-  myfree(m->seq_name);
-  myfree(m->raw_seq);
-  myfree(m);
-
-}
-
-/**********************************************************************
-  destroy_fimo_match
-
-  Destroy an object, treating it as a fimo_match
-  For use with HEAP.
-**********************************************************************/
-static void destroy_fimo_match(void *p) {
-
-  FIMO_MATCH_T *m = (FIMO_MATCH_T *) p;
-  free_fimo_match(m);
-
-}
 
 // Structure for tracking fimo command line parameters.
 typedef struct options {
@@ -1276,10 +1191,251 @@ void print_fimo_gff_file(FILE *fimo_file, CISML_T *cisml) {
     free_cisml_match_iterator(it);
 }
 
+void fimo_print_version(FILE *fimo_file) {
+  fprintf(fimo_file, "FIMO version %s (Release date: %s)", VERSION, ARCHIVE_DATE);
+};
+
+void fimo_print_database_and_motifs(
+  FILE *fimo_file,
+  FIMO_OPTIONS_T options,
+  ARRAYLST_T *motifs,
+  ARRAY_T *bgfreq,
+  int num_seqs,
+  long num_residues
+) {
+
+  fprintf(
+    fimo_file,
+    "<p>\n"
+    "  DATABASE %s\n"
+    "  <br />\n"
+    "  Database contains %d sequences, %ld residues\n"
+    "</p>\n",
+    options.seq_filename,
+    num_seqs,
+    num_residues
+   );
+  fprintf(
+    fimo_file,
+    "<p>\n"
+    "  MOTIFS %s (%s)\n"
+    "  <table>\n"
+    "    <thead>\n"
+    "      <tr>\n"
+    "        <th style=\"border-bottom: 1px dashed;\">MOTIF</th>\n"
+    "        <th style=\"border-bottom: 1px dashed; padding-left: 1em;\">WIDTH</th>\n"
+    "        <th style=\"border-bottom: 1px dashed; padding-left: 1em;\" align=\"left\">\n"
+    "         BEST POSSIBLE MATCH\n"
+    "        </th>\n"
+    "      </tr>\n"
+    "    </thead>\n"
+    "    <tbody>\n",
+    options.meme_filename,
+    options.alphabet == DNA_ALPH ?  "nucleotide" : "protein"
+  );
+  int i;
+  int num_motifs = arraylst_size(motifs);
+  for (i = 0; i < num_motifs; i++) {
+    MOTIF_T *motif = arraylst_get(i, motifs);
+    char *bare_motif_id = get_motif_id(motif);
+    char *best_possible_match = get_best_possible_match(motif);
+    fprintf(
+      fimo_file,
+      "      <tr>\n"
+      "        <td align=\"right\">%s</td>\n"
+      "        <td align=\"right\" style=\"padding-left: 1em;\">%d</td>\n"
+      "        <td align=\"left\" style=\"padding-left: 1em;\">%s</td>\n"
+      "       </tr>\n",
+      bare_motif_id,
+      get_motif_length(motif),
+      best_possible_match
+    );
+    myfree(best_possible_match);
+  }
+  fprintf(
+    fimo_file,
+    "    </tbody>\n"
+    "  </table>\n"
+    "</p>\n"
+    "<p>\n"
+    "Random model letter frequencies (%s):\n"
+    "<br/>\n",
+    options.bg_filename ? options.bg_filename : "non-redundant database"
+  );
+  int asize = alph_size(options.alphabet, ALPH_SIZE);
+  for (i = 0; i < asize; i++) {
+    if (i % 9 == 0) {
+      fputc('\n', fimo_file);
+    }
+    fprintf(
+      fimo_file,
+      "%c %1.3f",
+      alph_char(options.alphabet, i),
+      get_array_item(i, bgfreq)
+    );
+  }
+  fputs("</p>", fimo_file);
+}
+
+void fimo_print_counts(FILE *fimo_file, CISML_T *cisml, FIMO_OPTIONS_T options) {
+  int num_stored_matches = get_cisml_num_stored_matches(cisml);
+  fprintf(
+    fimo_file,
+    "There were %d motif occurrences with a %c-value less than %.3g.\n",
+    num_stored_matches,
+    options.threshold_type == PV_THRESH ? 'p' : 'q',
+    options.output_threshold
+  );
+  if (num_stored_matches >= MAX_HTML_MATCHES) {
+    fprintf(
+      fimo_file,
+      "<b>Only the most significant %d matches are shown here.</b>\n",
+      MAX_HTML_MATCHES
+    );
+  }
+}
+
+void fimo_print_match_table(FILE *fimo_file, CISML_T *cisml) {
+
+   // FIXME Handle case where there are no q-values
+   // FIXME Handle output threshold
+   // FIXME Handle start, stop on reverse strand
+
+   CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
+   MATCHED_ELEMENT_T *match = NULL;
+   const int MAX_HTML_MATCHES = 1000;
+   int num_matches = 0;
+
+   while ((match = cisml_match_iterator_next(it)) !=NULL) {
+     if (num_matches >= MAX_HTML_MATCHES) {
+       break;
+     }
+     SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
+     PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
+     fprintf(
+       fimo_file,
+       "    <tr>\n"
+       "      <td align=\"left\">%s</td>\n"
+       "      <td align=\"left\">%s</td>\n"
+       "      <td align=\"center\">%c</td>\n"
+       "      <td align=\"left\">%d</td>\n"
+       "      <td align=\"left\">%d</td>\n"
+       "      <td align=\"left\">%.3g</td>\n"
+       "      <td align=\"left\">%.3g</td>\n"
+       "      <td align=\"left\"><code>%s</code></td>\n"
+       "   </tr>\n",
+       get_pattern_name(pattern),
+       get_scanned_sequence_name(scanned_seq),
+       get_matched_element_strand(match),
+       get_matched_element_start(match),
+       get_matched_element_stop(match),
+       get_matched_element_pvalue(match),
+       get_matched_element_qvalue(match),
+       get_matched_element_sequence(match)
+     );
+     ++num_matches;
+   }
+   free_cisml_match_iterator(it);
+}
+
+void fimo_print_command_line(FILE *fimo_file, FIMO_OPTIONS_T options) {
+  fputs(options.command_line, fimo_file);
+}
+
+void fimo_print_parameters(FILE *fimo_file, FIMO_OPTIONS_T options) {
+
+  fprintf(
+    fimo_file,
+    "  <tr>\n"
+    "    <td style=\"padding-right: 2em\">output_directory = %s</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">MEME file name = %s</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">sequence file name = %s</td>\n"
+    "  </tr>",
+    options.output_dirname,
+    options.meme_filename,
+    options.seq_filename
+  );
+  if (options.psp_filename != NULL) {
+    fprintf(
+      fimo_file,
+      "  <tr>\n"
+      "    <td style=\"padding-right: 2em\">PSP filename = %s</td>\n"
+      "    <td style=\"padding-left: 5em; padding-right: 2em\">prior dist. filename = %s</td>\n"
+      "    <td style=\"padding-left: 5em; padding-right: 2em\"></td>\n"
+      "  </tr>",
+      options.psp_filename,
+      options.prior_distribution_filename
+    );
+  }
+  fprintf(
+    fimo_file,
+    "  <tr>\n"
+    "    <td style=\"padding-right: 2em\">background file name = %s</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">alphabet = %s</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">max stored scores = %d</td>\n"
+    "  </tr>",
+    options.bg_filename ? options.bg_filename : "non-redundant database",
+    options.alphabet == DNA_ALPH ?  "nucleotide" : "protein acid",
+    options.max_stored_scores
+  );
+  fprintf(
+    fimo_file,
+    "  <tr>\n"
+    "    <td style=\"padding-right: 2em\">allow clobber = %s</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">compute q-values = %s</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">parse genomic coord. = %s</td>\n"
+    "  </tr>\n",
+    options.allow_clobber ? "true" : "false",
+    options.compute_qvalues ? "true" : "false",
+    options.parse_genomic_coord ? "true" : "false"
+  );
+  fprintf(
+    fimo_file,
+    "  <tr>\n"
+    "    <td style=\"padding-right: 2em\">text only = %s</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">scan both strands = %s</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">max strand = %s</td>\n"
+    "  </tr>\n",
+    options.text_only ? "true" : "false",
+    options.scan_both_strands ? "true" : "false",
+    options.max_strand ? "true" : "false"
+  );
+  fprintf(
+    fimo_file,
+    "  <tr>\n"
+    "    <td style=\"padding-right: 2em\">threshold type = %s</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">output theshold = %g</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">pseudocount = %g</td>\n"
+    "  </tr>\n",
+    options.threshold_type == PV_THRESH ? "p-value" : "q-value",
+    options.output_threshold,
+    options.pseudocount
+  );
+  fprintf(
+    fimo_file,
+    "  <tr>\n"
+    "    <td style=\"padding-right: 2em\">alpha = %g</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\">verbosity = %d</td>\n"
+    "    <td style=\"padding-left: 5em; padding-right: 2em\"></td>\n"
+    "  </tr>\n",
+    options.alpha,
+    verbosity
+  );
+
+};
+
 /**********************************************************************
  * This function saves FIMO results as an HTML file
  *********************************************************************/
-void print_fimo_html_file(FILE *fimo_file, CISML_T *cisml, FIMO_OPTIONS_T options) {
+void print_fimo_html_file(
+  FILE *fimo_file,
+  CISML_T *cisml,
+  FIMO_OPTIONS_T options,
+  ARRAYLST_T *motifs,
+  ARRAY_T *bg_freq,
+  int num_seqs,
+  long num_residues
+) {
   const int MAX_TAG_SIZE = 1000;
   int html_string_size = strlen(fimo_html_string);
   int i = 0;
@@ -1297,88 +1453,28 @@ void print_fimo_html_file(FILE *fimo_file, CISML_T *cisml, FIMO_OPTIONS_T option
         ++i;
       }
       buffer[j] = '\0';
-      if (strcmp("VERSION", buffer) == 0) {
-        fimo_print_VERSION();
+      if (strcmp("version", buffer) == 0) {
+        fimo_print_version(fimo_file);
       }
-      else if (strcmp("DATABASE_AND_MOTIFS", buffer) == 0) {
-        fimo_print_DATABASE_AND_MOTIFS();
+      else if (strcmp("database_and_motifs", buffer) == 0) {
+        fimo_print_database_and_motifs(fimo_file, options, motifs, bg_freq, num_seqs, num_residues);
       }
-      else if (strcmp("COUNTS", buffer) == 0) {
-        fimo_print_COUNTS(fimo_file, cisml, options);
+      else if (strcmp("counts", buffer) == 0) {
+        fimo_print_counts(fimo_file, cisml, options);
       }
-      else if (strcmp("MATCH_TABLE", buffer) == 0) {
-        fimo_print_MATCH_TABLE(fimo_file, cisml);
+      else if (strcmp("match_table", buffer) == 0) {
+        fimo_print_match_table(fimo_file, cisml);
       }
-      else if (strcmp("COMMAND_LINE", buffer) == 0) {
-        fimo_print_COMMAND_LINE(fimo_file, cisml);
+      else if (strcmp("command_line", buffer) == 0) {
+        fimo_print_command_line(fimo_file, options);
       }
-      else if (strcmp("PARAMETERS", buffer) == 0) {
-        fimo_print_PARAMETERS();
+      else if (strcmp("parameters", buffer) == 0) {
+        fimo_print_parameters(fimo_file, options);
       }
     }
   }
 
 }
-
-void fimo_print_VERSION() {};
-void fimo_print_DATABASE_AND_MOTIFS() {};
-
-void fimo_print_COUNTS(FILE *fimo_file, CISML_T *cisml, FIMO_OPTIONS_T options) {
-  int num_stored_matches = get_cisml_num_stored_matches(cisml);
-  fprintf(
-    fimo_file,
-    "There were %d motif occurrences with a %c-value less than %.3g.\n",
-    num_stored_matches,
-    options.threshold_type == PV_THRESH ? 'p' : 'q',
-    options.output_threshold
-   );
-   if (num_stored_matches >= MAX_HTML_MATCHES) {
-     fprintf(
-       fimo_file,
-       "<b>Only the most significant %d matches are shown here.</b>\n",
-       MAX_HTML_MATCHES
-     );
-    }
-};
-
-void fimo_print_MATCH_TABLE(FILE *fimo_file, CISML_T *cisml) {
-
-    // Handle case where there are no q-values
-
-    CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
-    MATCHED_ELEMENT_T *match = NULL;
-    while ((match = cisml_match_iterator_next(it)) !=NULL) {
-      SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
-      PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
-      fprintf(
-        fimo_file,
-        "    <tr>\n"
-        "      <td align=\"left\">%s</td>\n"
-        "      <td align=\"left\">%s</td>\n"
-        "      <td align=\"center\">%c</td>\n"
-        "      <td align=\"left\">%d</td>\n"
-        "      <td align=\"left\">%d</td>\n"
-        "      <td align=\"left\">%.3g</td>\n"
-        "      <td align=\"left\">%.3g</td>\n"
-        "      <td align=\"left\"><code>%s</code></td>\n"
-        "   </tr>\n",
-        get_pattern_name(pattern),
-        get_scanned_sequence_name(scanned_seq),
-        get_matched_element_strand(match),
-        get_matched_element_start(match),
-        get_matched_element_stop(match),
-        get_matched_element_pvalue(match),
-        get_matched_element_qvalue(match),
-        get_matched_element_sequence(match)
-      );
-    }
-    free_cisml_match_iterator(it);
-};
-
-void fimo_print_COMMAND_LINE(FILE *fimo_file, CISML_T *cisml) {
-};
-
-void fimo_print_PARAMETERS() {};
 
 /**********************************************************************
  * This function saves the FIMO results as a set of files in a
@@ -1397,8 +1493,8 @@ void print_fimo_results(
   FIMO_OPTIONS_T options,
   ARRAY_T *bg_freqs,
   ARRAYLST_T *motifs,
-  int num_scanned_sequences,
-  int num_scanned_positions
+  int num_seqs,
+  long num_residues
 ) {
 
   const BOOLEAN_T PRINT_WARNINGS = FALSE;
@@ -1432,8 +1528,8 @@ void print_fimo_results(
     motifs,
     bg_freqs,
     NULL,
-    num_scanned_sequences,
-    num_scanned_positions
+    num_seqs,
+    num_residues
   );
   fclose(fimo_file);
 
@@ -1458,7 +1554,15 @@ void print_fimo_results(
   if (!fimo_file) {
     die("Couldn't open file %s for output.\n", options.html_path);
   }
-  print_fimo_html_file(fimo_file, cisml, options);
+  print_fimo_html_file(
+    fimo_file, 
+    cisml, 
+    options, 
+    motifs,
+    bg_freqs,
+    num_seqs, 
+    num_residues
+  );
   fclose(fimo_file);
 }
 

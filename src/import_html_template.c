@@ -7,7 +7,14 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 int main(int argc, const char *argv[])
 {
 
-  FILE *input = fopen(argv[1], "r");
+  if (argc != 2) {
+    char *usage = "\nimport-html-template <variable-name> <file-name>\n");
+    fputs(stderr, usage);
+    return 0;
+  }
+
+  char *var_name = argv[1];
+  FILE *input = fopen(argv[2], "r");
 
   const int MAX_TAG_SIZE = 1000;
   char buffer[MAX_TAG_SIZE];
@@ -16,7 +23,7 @@ int main(int argc, const char *argv[])
 
   STRING_LIST_T *template_tags = new_string_list();
 
-  fputs("char * html_string = \n\"", stdout);
+  fprintf(stdout, "char *%s  = \n\"", var_name);
   while ((c = fgetc(input)) != EOF) {
     if (c == '"' || c == '\\') {
       fputc('\\', stdout);

@@ -664,9 +664,6 @@ CISML_MATCH_IT_T *allocate_cisml_match_iterator(CISML_T *cisml) {
 
   int i;
   for (i = 0; i < cisml->num_patterns; ++i) {
-    if ((cisml->patterns)[i]->qvalues_computed == FALSE) {
-      die("Can't construct match iterator until q-values have been computed.");
-    }
     (it->pattern_match_limits)[i] = ((cisml->patterns)[i])->num_stored_matches;
     it->num_matches += (cisml->patterns[i])->num_stored_matches;
   }
