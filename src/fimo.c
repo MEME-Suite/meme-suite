@@ -1130,7 +1130,11 @@ static void print_fimo_xml_file(
 /**********************************************************************
  * This function saves FIMO results as a tab-delimited text file
  *********************************************************************/
-void print_fimo_text_file(FILE *fimo_file, CISML_T *cisml) {
+void print_fimo_text_file(
+  FILE *fimo_file, 
+  CISML_T *cisml, 
+  FIMO_OPTIONS_T options
+) {
 
     char *header = 
       "#pattern name\tsequence name\tstart\tstop\tstrand"
@@ -1140,6 +1144,14 @@ void print_fimo_text_file(FILE *fimo_file, CISML_T *cisml) {
     CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
     MATCHED_ELEMENT_T *match = NULL;
     while ((match = cisml_match_iterator_next(it)) !=NULL) {
+      double pvalue = get_matched_element_pvalue(match);
+      double qvalue = get_matched_element_qvalue(match);
+      if (options.threshold_type == PV_THRESH) {
+        if (pvalue > options.output_threshold) continue;
+      }
+      else {
+        if (qvalue > options.output_threshold) continue;
+      }
       SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
       PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
       fprintf(
@@ -1151,8 +1163,8 @@ void print_fimo_text_file(FILE *fimo_file, CISML_T *cisml) {
         get_matched_element_stop(match),
         get_matched_element_strand(match),
         get_matched_element_score(match),
-        get_matched_element_pvalue(match),
-        get_matched_element_qvalue(match),
+        pvalue,
+        qvalue,
         get_matched_element_sequence(match)
       );
     }
@@ -1163,7 +1175,11 @@ void print_fimo_text_file(FILE *fimo_file, CISML_T *cisml) {
 /**********************************************************************
  * This function saves FIMO results as a tab-delimited text file
  *********************************************************************/
-void print_fimo_gff_file(FILE *fimo_file, CISML_T *cisml) {
+void print_fimo_gff_file(
+  FILE *fimo_file,
+  CISML_T *cisml,
+  FIMO_OPTIONS_T options
+) {
 
     char *header = "##gff-version 3";
     fputs(header, fimo_file);
@@ -1171,6 +1187,14 @@ void print_fimo_gff_file(FILE *fimo_file, CISML_T *cisml) {
     CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
     MATCHED_ELEMENT_T *match = NULL;
     while ((match = cisml_match_iterator_next(it)) !=NULL) {
+     double pvalue = get_matched_element_pvalue(match);
+     double qvalue = get_matched_element_qvalue(match);
+     if (options.threshold_type == PV_THRESH) {
+       if (pvalue > options.output_threshold) continue;
+     }
+     else {
+       if (qvalue > options.output_threshold) continue;
+     }
       SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
       PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
       fprintf(fimo_file, "%s\tfimo\t%s\t%d\t%d\t%g\t%c\t;\t\t"
@@ -1182,8 +1206,8 @@ void print_fimo_gff_file(FILE *fimo_file, CISML_T *cisml) {
         get_matched_element_score(match),
         get_matched_element_strand(match),
         get_pattern_name(pattern),
-        get_matched_element_pvalue(match),
-        get_matched_element_qvalue(match),
+        pvalue,
+        qvalue,
         get_matched_element_sequence(match)
       );
     }
@@ -1295,7 +1319,11 @@ void fimo_print_counts(FILE *fimo_file, CISML_T *cisml, FIMO_OPTIONS_T options) 
   }
 }
 
-void fimo_print_match_table(FILE *fimo_file, CISML_T *cisml) {
+void fimo_print_match_table(
+  FILE *fimo_file,
+  CISML_T *cisml,
+  FIMO_OPTIONS_T options
+) {
 
    // FIXME Handle case where there are no q-values
    // FIXME Handle output threshold
@@ -1309,6 +1337,14 @@ void fimo_print_match_table(FILE *fimo_file, CISML_T *cisml) {
    while ((match = cisml_match_iterator_next(it)) !=NULL) {
      if (num_matches >= MAX_HTML_MATCHES) {
        break;
+     }
+     double pvalue = get_matched_element_pvalue(match);
+     double qvalue = get_matched_element_qvalue(match);
+     if (options.threshold_type == PV_THRESH) {
+       if (pvalue > options.output_threshold) continue;
+     }
+     else {
+       if (qvalue > options.output_threshold) continue;
      }
      SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
      PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
@@ -1329,8 +1365,8 @@ void fimo_print_match_table(FILE *fimo_file, CISML_T *cisml) {
        get_matched_element_strand(match),
        get_matched_element_start(match),
        get_matched_element_stop(match),
-       get_matched_element_pvalue(match),
-       get_matched_element_qvalue(match),
+       pvalue,
+       qvalue,
        get_matched_element_sequence(match)
      );
      ++num_matches;
@@ -1463,7 +1499,7 @@ void print_fimo_html_file(
         fimo_print_counts(fimo_file, cisml, options);
       }
       else if (strcmp("match_table", buffer) == 0) {
-        fimo_print_match_table(fimo_file, cisml);
+        fimo_print_match_table(fimo_file, cisml, options);
       }
       else if (strcmp("command_line", buffer) == 0) {
         fimo_print_command_line(fimo_file, options);
@@ -1538,7 +1574,7 @@ void print_fimo_results(
   if (!fimo_file) {
     die("Couldn't open file %s for output.\n", options.text_path);
   }
-  print_fimo_text_file(fimo_file, cisml);
+  print_fimo_text_file(fimo_file, cisml, options);
   fclose(fimo_file);
 
   // Print GFF
@@ -1546,7 +1582,7 @@ void print_fimo_results(
   if (!fimo_file) {
     die("Couldn't open file %s for output.\n", options.gff_path);
   }
-  print_fimo_gff_file(fimo_file, cisml);
+  print_fimo_gff_file(fimo_file, cisml, options);
   fclose(fimo_file);
 
   // Print HTML
