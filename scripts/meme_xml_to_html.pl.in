@@ -278,21 +278,75 @@ sub start_model {
 sub end_model {
   my ($info) = @_;
   my $wr = $info->{wr};
-
+  # determine stopping reason
+  my $reason = $info->{model}->{reason_for_stopping};
+  my $stop_type = "unknown";
+  my $num_re = qr/((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)/;
+  my $max_time;
+  if ($reason =~ m/Stopped because couldn't find any more starting points for EM\./) {
+    $stop_type = "em";
+  } elsif ($reason =~ m/Stopped because nmotifs = (\d+) reached\./) {
+    $stop_type = "motifs";
+  } elsif ($reason =~ m/Stopped because would probably run out of time \($num_re secs\)\./) {
+    $stop_type = "time";
+    $max_time = $1;
+  } elsif ($reason =~ m/Stopped because next motif has fewer than (\d+) sites\./) {
+    $stop_type = "sites";
+  } elsif ($reason =~ m/Stopped because motif E-value > $num_re\./) {
+    $stop_type = "evalue";
+  }
+  $wr->str_prop("stop_reason", $stop_type);
+  # output command line
   $wr->str_array_prop("cmd", split(/\s+/, $info->{model}->{command_line}));
+  # output options
   $wr->property("options");
   $wr->start_object_value();
+  # BEGIN OPTIONS (note that I am deliberately using the names of the command line options)
+  # site distribution
   my %dtype = ('zoops' => 'zoops', 'oops' => 'oops', 'anr' => 'anr', 'tcm' => 'anr');
-  $wr->str_prop("distribution", $dtype{$info->{model}->{type}});
-  $wr->str_prop("strands", $info->{model}->{strands});
-  $wr->property("stop_conditions");
-  $wr->start_object_value();
-  $wr->num_prop("count", $info->{model}->{nmotifs});
-  unless ($info->{model}->{evalue_threshold} =~ m/^inf(inity)?$/i) {
-    $wr->num_prop("evalue", $info->{model}->{evalue_threshold});
-  }
-  $wr->end_object_value();
-  # more options to be put here
+  $wr->str_prop("mod", $dtype{$info->{model}->{type}});
+  # reverse complements
+  $wr->bool_prop("revcomp", $info->{model}->{strands} eq "both");
+  # stop conditions
+  $wr->num_prop("nmotifs", $info->{model}->{nmotifs});
+  $wr->num_prop("evt", $info->{model}->{evalue_threshold}) unless ($info->{model}->{evalue_threshold} =~ m/^inf(inity)?$/i);
+  $wr->num_prop("time", $max_time) if (defined($max_time)); # we only get this value when the stop reason is time
+  # motif width
+  $wr->num_prop("minw", $info->{model}->{min_width});
+  $wr->num_prop("maxw", $info->{model}->{max_width});
+  #sites
+  $wr->num_prop("minsites", $info->{model}->{minsites});
+  $wr->num_prop("maxsites", $info->{model}->{maxsites});
+  $wr->num_prop("wnsites", $info->{model}->{wnsites});
+  # motif min information content
+  $wr->num_prop("minic", $info->{model}->{minic});
+  # selecting starts for EM
+  $wr->str_prop("spmap", $info->{model}->{spmap});
+  $wr->num_prop("spfuzz", $info->{model}->{spfuzz});
+  # EM algorithm
+  $wr->str_prop("prior", $info->{model}->{prior});
+  $wr->num_prop("b", $info->{model}->{beta});
+  $wr->num_prop("maxiter", $info->{model}->{maxiter});
+  $wr->num_prop("distance", $info->{model}->{distance});
+  # trimming alignment costs
+  $wr->num_prop("wg", $info->{model}->{wg});
+  $wr->num_prop("ws", $info->{model}->{ws});
+  $wr->bool_prop("noendgaps", $info->{model}->{endgaps} eq "no");
+  # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  # These experimental options made it into the XML but
+  # are probably not interesting so I've commented them
+  # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  # Experimental random sampling (hidden option, default 0)
+  #$wr->num_prop("seed", $info->{model}->{seed});
+  # sampling probability for subsq. starts (removed option, normally 1 but 0 if mfile set)
+  #$wr->num_prop("prob", $info->{model}->{prob});
+  # objective function (hidden option, default ev)
+  my %objfun = ('P-value of product of p-values' => 'pv',
+    'E-value of product of p-values' => 'ev');
+  #$wr->str_prop("objfun", $objfun{$info->{model}->{object_function}});
+  # fraction of sequences to use (hidden option, default 1)
+  #$wr->num_prop("seqfrac", $info->{model}->{seqfrac});
+  # END OPTIONS
   $wr->end_object_value();
   $wr->property("alphabet");
   $wr->start_object_value();
@@ -323,14 +377,21 @@ sub end_model {
   $wr->end_array_value();
   $wr->end_object_value();
   $wr->property("background");
+  $wr->start_object_value();
+  unless ($info->{background_source} =~ m/^dataset with add-one prior applied$/) {
+    $wr->str_prop("source", $info->{background_source});
+  }
+  $wr->property("freqs");
   $wr->start_array_value();
   foreach my $sym (@{$info->{core_symbols}}) {
     $wr->num_value($info->{background}->{$sym});
   }
   $wr->end_array_value();
+  $wr->end_object_value();
   $wr->property("sequence_db");
   $wr->start_object_value();
   $wr->str_prop("source", $info->{sequence_db}->{source});
+  $wr->str_prop("psp_source", $info->{model}->{priors_file}) if ($info->{model}->{priors_file} =~ m/\S/);
   $wr->property("freqs");
   $wr->start_array_value();
   foreach my $sym (@{$info->{core_symbols}}) {
@@ -502,7 +563,8 @@ sub handle_reason_for_stopping {
 }
 # start_background_frequencies
 sub start_background_frequencies {
-  my ($info) = @_;
+  my ($info, $source) = @_;
+  $info->{background_source} = $source;
 }
 # end_background_frequencies
 sub end_background_frequencies {
