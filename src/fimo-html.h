@@ -10,7 +10,7 @@ char *fimo_html_string  =
 "td.right {text-align: right; padding-right: 1cm;}\n"
 "</style>\n"
 "</head>\n"
-"<body bgcolor='#D5F0FF'>\n"
+"<body bgcolor=\"#D5F0FF\">\n"
 "<a name=\"top_buttons\"></a>\n"
 "<hr>\n"
 "<table summary=\"buttons\" align=\"left\" cellspacing=\"0\">\n"
@@ -76,23 +76,7 @@ char *fimo_html_string  =
 "</li>\n"
 "<li>The table is sorted by increasing p-value.</li>\n"
 "</ul>\n"
-"<table border=\"1\">\n"
-"<thead>\n"
-"<tr>\n"
-"<th>Motif</th>\n"
-"<th>Sequence Name</th>\n"
-"<th>Strand</th>\n"
-"<th>Start</th>\n"
-"<th>End</th>\n"
-"<th>p-value</th>\n"
-"<th>q-value</th>\n"
-"<th>Matched Sequence</th>\n"
-"</tr>\n"
-"</thead>\n"
-"<tbody>\n"
 "@match_table@\n"
-"</tbody>\n"
-"</table>\n"
 "<hr>\n"
 "<center><big><b><a name=\"debugging_information\">DEBUGGING INFORMATION</a></b></big></center>\n"
 "<hr>\n"
@@ -120,3 +104,11 @@ char *fimo_html_string  =
 "</html>\n"
 "";
 
+/******************
+void fimo_print_version();
+void fimo_print_database_and_motifs();
+void fimo_print_counts();
+void fimo_print_match_table();
+void fimo_print_command_line();
+void fimo_print_parameters();
+******************/

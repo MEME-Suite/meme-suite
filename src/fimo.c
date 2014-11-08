@@ -935,13 +935,18 @@ static void fimo_score_each_motif(
 }
 
 static void print_site_as_text(FIMO_MATCH_T *match) {
+  int start = match->start;
+  int stop = match->stop;
+  if (stop < start) {
+    SWAP(int, start, stop);
+  }
   fprintf(
     stdout, 
     "%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t\t%s\n", 
     match->motif_name,
     match->seq_name,
-    match->stop > match->start ? match->start : match->stop,
-    match->stop > match->start ? match->stop : match->start,
+    start,
+    stop,
     match->strand,
     match->score,
     match->pvalue,
@@ -1136,40 +1141,45 @@ void print_fimo_text_file(
   FIMO_OPTIONS_T options
 ) {
 
-    char *header = 
-      "#pattern name\tsequence name\tstart\tstop\tstrand"
-      "\tscore\tp-value\tq-value\tmatched sequence\n";
-    fputs(header, fimo_file);
+  char *header = 
+    "#pattern name\tsequence name\tstart\tstop\tstrand"
+    "\tscore\tp-value\tq-value\tmatched sequence\n";
+  fputs(header, fimo_file);
 
-    CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
-    MATCHED_ELEMENT_T *match = NULL;
-    while ((match = cisml_match_iterator_next(it)) !=NULL) {
-      double pvalue = get_matched_element_pvalue(match);
-      double qvalue = get_matched_element_qvalue(match);
-      if (options.threshold_type == PV_THRESH) {
-        if (pvalue > options.output_threshold) continue;
-      }
-      else {
-        if (qvalue > options.output_threshold) continue;
-      }
-      SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
-      PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
-      fprintf(
-        fimo_file,
-        "%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t%.3g\t%s\n",
-        get_pattern_name(pattern),
-        get_scanned_sequence_name(scanned_seq),
-        get_matched_element_start(match),
-        get_matched_element_stop(match),
-        get_matched_element_strand(match),
-        get_matched_element_score(match),
-        pvalue,
-        qvalue,
-        get_matched_element_sequence(match)
-      );
+  CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
+  MATCHED_ELEMENT_T *match = NULL;
+  while ((match = cisml_match_iterator_next(it)) !=NULL) {
+    double pvalue = get_matched_element_pvalue(match);
+    double qvalue = get_matched_element_qvalue(match);
+    if (options.threshold_type == PV_THRESH) {
+      if (pvalue > options.output_threshold) continue;
     }
+    else {
+      if (qvalue > options.output_threshold) continue;
+    }
+    int start =  get_matched_element_start(match);
+    int stop = get_matched_element_stop(match);
+    if (stop < start) {
+      SWAP(int, start, stop);
+    }
+    SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
+    PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
+    fprintf(
+      fimo_file,
+      "%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t%.3g\t%s\n",
+      get_pattern_name(pattern),
+      get_scanned_sequence_name(scanned_seq),
+      start,
+      stop,
+      get_matched_element_strand(match),
+      get_matched_element_score(match),
+      pvalue,
+      qvalue,
+      get_matched_element_sequence(match)
+    );
+  }
 
-    free_cisml_match_iterator(it);
+  free_cisml_match_iterator(it);
 }
 
 /**********************************************************************
@@ -1181,42 +1191,47 @@ void print_fimo_gff_file(
   FIMO_OPTIONS_T options
 ) {
 
-    char *header = "##gff-version 3";
-    fputs(header, fimo_file);
+  char *header = "##gff-version 3";
+  fputs(header, fimo_file);
 
-    CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
-    MATCHED_ELEMENT_T *match = NULL;
-    while ((match = cisml_match_iterator_next(it)) !=NULL) {
-     double pvalue = get_matched_element_pvalue(match);
-     double qvalue = get_matched_element_qvalue(match);
-     if (options.threshold_type == PV_THRESH) {
-       if (pvalue > options.output_threshold) continue;
-     }
-     else {
-       if (qvalue > options.output_threshold) continue;
-     }
-      SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
-      PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
-      fprintf(fimo_file, "%s\tfimo\t%s\t%d\t%d\t%g\t%c\t;\t\t"
-       "motif_name=%s;pvalue=%.3g;qvalue= %.3g;sequence=%s;\n",
-        get_scanned_sequence_name(scanned_seq),
-        "nucleotide_motif",
-        get_matched_element_start(match),
-        get_matched_element_stop(match),
-        get_matched_element_score(match),
-        get_matched_element_strand(match),
-        get_pattern_name(pattern),
-        pvalue,
-        qvalue,
-        get_matched_element_sequence(match)
-      );
+  CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
+  MATCHED_ELEMENT_T *match = NULL;
+   while ((match = cisml_match_iterator_next(it)) !=NULL) {
+    double pvalue = get_matched_element_pvalue(match);
+    double qvalue = get_matched_element_qvalue(match);
+    if (options.threshold_type == PV_THRESH) {
+      if (pvalue > options.output_threshold) continue;
     }
+    else {
+      if (qvalue > options.output_threshold) continue;
+    }
+    int start =  get_matched_element_start(match);
+    int stop = get_matched_element_stop(match);
+    if (stop < start) {
+      SWAP(int, start, stop);
+    }
+    SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
+    PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
+    fprintf(fimo_file, "%s\tfimo\t%s\t%d\t%d\t%g\t%c\t;\t\t"
+     "motif_name=%s;pvalue=%.3g;qvalue= %.3g;sequence=%s;\n",
+      get_scanned_sequence_name(scanned_seq),
+      "nucleotide_motif",
+      get_matched_element_start(match),
+      get_matched_element_stop(match),
+      get_matched_element_score(match),
+      get_matched_element_strand(match),
+      get_pattern_name(pattern),
+      pvalue,
+      qvalue,
+      get_matched_element_sequence(match)
+    );
+  }
 
-    free_cisml_match_iterator(it);
+  free_cisml_match_iterator(it);
 }
 
 void fimo_print_version(FILE *fimo_file) {
-  fprintf(fimo_file, "FIMO version %s (Release date: %s)", VERSION, ARCHIVE_DATE);
+  fprintf(fimo_file, "FIMO version %s, (Release date: %s)", VERSION, ARCHIVE_DATE);
 };
 
 void fimo_print_database_and_motifs(
@@ -1261,6 +1276,12 @@ void fimo_print_database_and_motifs(
   int num_motifs = arraylst_size(motifs);
   for (i = 0; i < num_motifs; i++) {
     MOTIF_T *motif = arraylst_get(i, motifs);
+    char *motif_id = get_motif_st_id(motif);
+    if (motif_id[0] == '-') {
+      // Motifs on the reverse strand are just
+      // rev. complement of the motifs on the forward strand.
+      continue;
+    }
     char *bare_motif_id = get_motif_id(motif);
     char *best_possible_match = get_best_possible_match(motif);
     fprintf(
@@ -1284,7 +1305,7 @@ void fimo_print_database_and_motifs(
     "<p>\n"
     "Random model letter frequencies (%s):\n"
     "<br/>\n",
-    options.bg_filename ? options.bg_filename : "non-redundant database"
+    options.bg_filename ? options.bg_filename : "from non-redundant database"
   );
   int asize = alph_size(options.alphabet, ALPH_SIZE);
   for (i = 0; i < asize; i++) {
@@ -1293,7 +1314,7 @@ void fimo_print_database_and_motifs(
     }
     fprintf(
       fimo_file,
-      "%c %1.3f",
+      "%c %1.3f ",
       alph_char(options.alphabet, i),
       get_array_item(i, bgfreq)
     );
@@ -1305,7 +1326,7 @@ void fimo_print_counts(FILE *fimo_file, CISML_T *cisml, FIMO_OPTIONS_T options) 
   int num_stored_matches = get_cisml_num_stored_matches(cisml);
   fprintf(
     fimo_file,
-    "There were %d motif occurrences with a %c-value less than %.3g.\n",
+    "There were %d motif occurences with a %c-value less than %.3g.\n",
     num_stored_matches,
     options.threshold_type == PV_THRESH ? 'p' : 'q',
     options.output_threshold
@@ -1325,53 +1346,122 @@ void fimo_print_match_table(
   FIMO_OPTIONS_T options
 ) {
 
-   // FIXME Handle case where there are no q-values
-   // FIXME Handle output threshold
-   // FIXME Handle start, stop on reverse strand
+  // FIXME Handle output threshold
 
-   CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
-   MATCHED_ELEMENT_T *match = NULL;
-   const int MAX_HTML_MATCHES = 1000;
-   int num_matches = 0;
+  // print table header
+  char *table_header = NULL;
+  if (options.compute_qvalues) {
+    table_header =
+      "<table border=\"1\">\n"
+      "<thead>\n"
+      "<tr>\n"
+      "<th>Motif</th>\n"
+      "<th>Sequence Name</th>\n"
+      "<th>Strand</th>\n"
+      "<th>Start</th>\n"
+      "<th>End</th>\n"
+      "<th>p-value</th>\n"
+      "<th>q-value</th>\n"
+      "<th>Matched Sequence</th>\n"
+      "</tr>\n"
+      "</thead>\n"
+      "<tbody>\n";
+  }
+  else {
+    table_header =
+      "<table border=\"1\">\n"
+      "<thead>\n"
+      "<tr>\n"
+      "<th>Motif</th>\n"
+      "<th>Sequence Name</th>\n"
+      "<th>Strand</th>\n"
+      "<th>Start</th>\n"
+      "<th>End</th>\n"
+      "<th>p-value</th>\n"
+      "<th>q-value</th>\n"
+      "<th>Matched Sequence</th>\n"
+      "</tr>\n"
+      "</thead>\n"
+      "<tbody>\n";
+  }
+  fputs(table_header, fimo_file);
 
-   while ((match = cisml_match_iterator_next(it)) !=NULL) {
-     if (num_matches >= MAX_HTML_MATCHES) {
-       break;
-     }
-     double pvalue = get_matched_element_pvalue(match);
-     double qvalue = get_matched_element_qvalue(match);
-     if (options.threshold_type == PV_THRESH) {
-       if (pvalue > options.output_threshold) continue;
-     }
-     else {
-       if (qvalue > options.output_threshold) continue;
-     }
-     SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
-     PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
-     fprintf(
-       fimo_file,
-       "    <tr>\n"
-       "      <td align=\"left\">%s</td>\n"
-       "      <td align=\"left\">%s</td>\n"
-       "      <td align=\"center\">%c</td>\n"
-       "      <td align=\"left\">%d</td>\n"
-       "      <td align=\"left\">%d</td>\n"
-       "      <td align=\"left\">%.3g</td>\n"
-       "      <td align=\"left\">%.3g</td>\n"
-       "      <td align=\"left\"><code>%s</code></td>\n"
-       "   </tr>\n",
-       get_pattern_name(pattern),
-       get_scanned_sequence_name(scanned_seq),
-       get_matched_element_strand(match),
-       get_matched_element_start(match),
-       get_matched_element_stop(match),
-       pvalue,
-       qvalue,
-       get_matched_element_sequence(match)
-     );
-     ++num_matches;
-   }
-   free_cisml_match_iterator(it);
+  // print table body
+  CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
+  MATCHED_ELEMENT_T *match = NULL;
+  const int MAX_HTML_MATCHES = 1000;
+  int num_matches = 0;
+
+  while ((match = cisml_match_iterator_next(it)) !=NULL) {
+    if (num_matches >= MAX_HTML_MATCHES) {
+      break;
+    }
+    double pvalue = get_matched_element_pvalue(match);
+    double qvalue = get_matched_element_qvalue(match);
+    if (options.threshold_type == PV_THRESH) {
+      if (pvalue > options.output_threshold) continue;
+    }
+    else {
+      if (qvalue > options.output_threshold) continue;
+    }
+    SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
+    PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
+    int start =  get_matched_element_start(match);
+    int stop = get_matched_element_stop(match);
+    if (stop < start) {
+      SWAP(int, start, stop);
+    }
+    if (options.compute_qvalues) {
+      fprintf(
+        fimo_file,
+        "    <tr>\n"
+        "      <td align=\"left\">%s</td>\n"
+        "      <td align=\"left\">%s</td>\n"
+        "      <td align=\"center\">%c</td>\n"
+        "      <td align=\"left\">%d</td>\n"
+        "      <td align=\"left\">%d</td>\n"
+        "      <td align=\"left\">%.3g</td>\n"
+        "      <td align=\"left\">%.3g</td>\n"
+        "      <td align=\"left\"><code style=\"font-size: x-large;\">%s</code></td>\n"
+        "   </tr>\n",
+        get_pattern_name(pattern),
+        get_scanned_sequence_name(scanned_seq),
+        get_matched_element_strand(match),
+        start,
+        stop,
+        pvalue,
+        qvalue,
+        get_matched_element_sequence(match)
+      );
+    }
+    else {
+      fprintf(
+        fimo_file,
+        "    <tr>\n"
+        "      <td align=\"left\">%s</td>\n"
+        "      <td align=\"left\">%s</td>\n"
+        "      <td align=\"center\">%c</td>\n"
+        "      <td align=\"left\">%d</td>\n"
+        "      <td align=\"left\">%d</td>\n"
+        "      <td align=\"left\">%.3g</td>\n"
+        "      <td align=\"left\"><code style=\"font-size: x-large;\">%s</code></td>\n"
+        "   </tr>\n",
+        get_pattern_name(pattern),
+        get_scanned_sequence_name(scanned_seq),
+        get_matched_element_strand(match),
+        start,
+        stop,
+        pvalue,
+        get_matched_element_sequence(match)
+      );
+    }
+    ++num_matches;
+  }
+
+  // print table close
+  fputs("</tbody>\n</table>\n", fimo_file);
+
+  free_cisml_match_iterator(it);
 }
 
 void fimo_print_command_line(FILE *fimo_file, FIMO_OPTIONS_T options) {

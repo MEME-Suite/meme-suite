@@ -57,10 +57,12 @@ int main(int argc, const char *argv[])
 
   int i = 0;
   int num_strings = get_num_strings(template_tags);
+  fputs("/******************\n", stdout);
   for (i = 0; i < num_strings; ++i) {
     char *template_tag = get_nth_string(i, template_tags);
     fprintf(stdout, "void fimo_print_%s();\n", template_tag);
   }
+  fputs("******************/", stdout);
 
   return 0;
 }
