@@ -7,6 +7,10 @@
  * VERSION: $Revision: 1.0 $
  * DESCRIPTION: Writes Javascript Object Notation.
  */
+
+#ifndef JSON_WRITER_H
+#define JSON_WRITER_H
+
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -223,3 +227,5 @@ void jsonwr_desc_prop(JSONWR_T* jsonwr, const char* property,
  * Outputs a date and time.
  */
 void jsonwr_time_prop(JSONWR_T* jsonwr, const char* property, time_t* when);
+
+#endif

@@ -653,7 +653,7 @@ def re_generalize(re, re_pvalues, alph, ambigs, ambig_mappings,
               # use RE as key if only searching given strand
               index = new_re
             else:
-	      # use alphabetically smaller of RE and rc(RE) as key if searching both
+              # use alphabetically smaller of RE and rc(RE) as key if searching both
               index = min(new_re, get_rc(new_re))
             # only add significant REs to current RE
             #if re_pvalues.has_key(index) and (re_pvalues[index][4] + log_adjust) < log_add_pthresh:
@@ -688,12 +688,12 @@ def re_generalize(re, re_pvalues, alph, ambigs, ambig_mappings,
                 # don't allow N in first or last position
                 if (new_re[0] == 'N') or (new_re[-1] == 'N'): continue
                 rc_new_re = get_rc(new_re)
-		if (given_only):
+                if (given_only):
                   # use RE as key if only searching given strand
-		  index = new_re
-		else:
-		  # use alphabetically smaller of RE and rc(RE) as key if searching both
-		  index = min(new_re, get_rc(new_re))
+                  index = new_re
+                else:
+                  # use alphabetically smaller of RE and rc(RE) as key if searching both
+                  index = min(new_re, get_rc(new_re))
                 # save in dictionary
                 new_re_pvalues[index] = [p, P, n, N, log_pvalue]
                 #print >> sys.stderr, index, [p, P, n, N, log_pvalue]

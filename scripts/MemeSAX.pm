@@ -114,6 +114,7 @@ my $ST_IN_MEME = [
 my $ST_START = [{ELE => 'MEME', RPT => $RPT_ONE, TO => $ST_IN_MEME, START => \&_start_ele_meme, END => \&_end_ele_meme}];
 
 my $num_re = qr/^\s*((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)\s*$/;
+my $sym_re = qr/[A-Za-z0-9\.\*\-]/;
 
 sub new {
   my $classname = shift;
@@ -433,10 +434,10 @@ sub _end_ele_alphabet {
 sub _start_ele_alphabet_letter {
   my ($state, %attrs) = @_;
   my $id = $state->_valid(\%attrs, 'letter', 'id');
-  my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^([A-Za-z0-9\.\*\-])$/);
-  my $aliases = $state->_valid(\%attrs, 'letter', 'aliases', qr/^([A-Za-z0-9\.\*\-]+)$/, 1);
-  my $complement = $state->_valid(\%attrs, 'letter', 'complement', qr/^([A-Za-z0-9\.\*\-])$/, 1);
-  my $equals = $state->_valid(\%attrs, 'letter', 'equals', qr/^([A-Za-z0-9\.\*\-]*)$/, 1);
+  my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^($sym_re)$/);
+  my $aliases = $state->_valid(\%attrs, 'letter', 'aliases', qr/^($sym_re+)$/, 1);
+  my $complement = $state->_valid(\%attrs, 'letter', 'complement', qr/^($sym_re)$/, 1);
+  my $equals = $state->_valid(\%attrs, 'letter', 'equals', qr/^($sym_re*)$/, 1);
   my $name = $attrs{'name'};
   my $colour =  $state->_valid(\%attrs, 'letter', 'colour', qr/^([0-9A-Fa-f]{6})$/, 1);
   $colour = hex($colour) if (defined($colour));
@@ -851,7 +852,7 @@ sub _end_ele_pr_am_aa_value {
 
 sub _end_ele_regular_expression {
   my ($state) = @_;
-  my $re = $state->_valid(undef, 'regular_expression', 'value', qr/^\s*([A-Za-z0-9\.\*\-\[\]]+)\s*$/);
+  my $re = $state->_valid(undef, 'regular_expression', 'value', qr/^\s*((?:$sym_re|\[$sym_re+\])+)\s*$/);
   $state->_call('handle_regular_expression', $re);
 }
 
@@ -881,7 +882,7 @@ sub _end_ele_contributing_site {
 
 sub _end_ele_left_flank {
   my ($state) = @_;
-  my $left_flank = $state->_valid(undef, 'left_flank', 'value', qr/\s*([A-Z]*)\s*/);
+  my $left_flank = $state->_valid(undef, 'left_flank', 'value', qr/^\s*($sym_re*)\s*$/);
   $state->_call('handle_left_flank', $left_flank);
 }
 
@@ -903,7 +904,7 @@ sub _start_ele_letter_ref {
 
 sub _end_ele_right_flank {
   my ($state) = @_;
-  my $right_flank = $state->_valid(undef, 'right_flank', 'value', qr/\s*([A-Z]*)\s*/);
+  my $right_flank = $state->_valid(undef, 'right_flank', 'value', qr/^\s*($sym_re*)\s*$/);
   $state->_call('handle_right_flank', $right_flank);
 }
 

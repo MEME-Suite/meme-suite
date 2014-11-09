@@ -171,16 +171,56 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_seq_source">
+      <p>The sequence file used by MEME to find the motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_psp_source">
+      <p>The position specific priors file used by MEME to find the motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seq_alph">
+      <p>The alphabet of the sequences.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seq_count">
+      <p>The count of the sequences.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_alph_name">
+      <p>The name of the alphabet symbol.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_alph_freq">
+      <p>The frequency of the alphabet symbol in the dataset with a pseudocount
+      so it is never zero.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_alph_bg">
+      <p>The frequency of the alphabet symbol as defined by the background model.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <!-- templates -->
+    <div id="measure_match" class="match"></div>
     <div class="template pop_block" id="tmpl_block_info">
       <div>
-        <span class="tvar_logo_pad" style="visibility:hidden;"></span>
-        <span class="tvar_logo"  style="margin-left:-10px;"></span>
+        <span class="tvar_logo_pad lflank" style="visibility:hidden;"></span>
+        <span class="tvar_logo"></span>
       </div>
       <div class="block_sequence_fragment">
-        <span class="tvar_lflank"></span>
-        <span class="tvar_match"></span>
-        <span class="tvar_rflank"></span>
+        <span class="tvar_lflank lflank"></span>
+        <span class="tvar_match match"></span>
+        <span class="tvar_rflank rflank"></span>
       </div>
       <table class="block_information">
         <tr><th>Motif</th><td class="tvar_motif">1</td></tr>
@@ -191,8 +231,8 @@
     </div>
 
     <div class="template pop_block" id="tmpl_scan_info">
-      <div style="text-align:center">Scanned Site</div>
-      <div><span class="tvar_logo"></span></div>
+      <h5>Scanned Site</h5>
+      <div class="tvar_logo"></div>
       <table class="block_information">
         <tr><th>Motif</th><td class="tvar_motif">1</td></tr>
         <tr><th><i>p</i>-value</th><td class="tvar_pvalue">8.23e-7</td></tr>
@@ -416,6 +456,8 @@
       </div>
     </div>
 
+
+
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <div class="prog_logo big">
@@ -444,6 +486,8 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#sites_sec">Motif Locations</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#inputs_sec">Inputs &amp; Settings</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
     </div>
     <!-- alert the user when their browser is not up to the task -->
@@ -459,6 +503,172 @@
     <h2 class="mainh pad2" id="sites_sec">Motif Locations</h2>
     <div id="blocks" class="box">
       <p>No motifs were discovered!</p>
+    </div>
+    <h2 class="mainh pad2" id="inputs_sec">Inputs &amp; Settings</h2>
+    <div id="blocks" class="box">
+      <h4>Sequences</h4>
+      <table id="seq_info" class="inputs">
+        <tr><th>Source <div class="help" data-topic="pop_seq_source"></div></th>
+          <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
+          <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
+          <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
+        </tr>
+        <tr>
+          <td id="ins_seq_source"></td>
+          <td id="ins_seq_psp" class="col_psp"></td>
+          <td id="ins_seq_alphabet"></td>
+          <td id="ins_seq_count"></td>
+        </tr>
+      </table>
+      <script>
+      {
+        var db = data.sequence_db;
+        $("ins_seq_source").innerHTML = db.source;
+        $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
+        $("ins_seq_count").innerHTML = db.sequences.length;
+        if (db.psp) {
+          $("ins_seq_psp").innerHTML = db.psp;
+        }
+        toggle_class($("seq_info"), "hide_psp", !(db.psp));
+      }
+      </script>
+      <h4>Background</h4>
+      <span id="alpha_bg"></span>
+      <script>
+      {
+        $("alpha_bg").appendChild(make_alpha_bg(meme_alphabet, data.sequence_db.freqs));
+      }
+      </script>
+      <h4>Other Settings</h4>
+      <table id="tbl_settings" class="inputs hide_advanced">
+        <tr>
+          <th>Site Distribution</th>
+          <td id="opt_mod">
+            <span class="mod_zoops">Zero or one site per sequence</span>
+            <span class="mod_oops">Exactly one site per sequence</span>
+            <span class="mod_anr">Any number of sites per sequence</span>
+          </td>
+        </tr>
+        <tr>
+          <th>Strand Handling</th>
+          <td id="opt_strand">
+            <span class="strand_none">This alphabet only has one strand</span>
+            <span class="strand_given">Only the given strand is processed</span>
+            <span class="strand_both">Both the given and reverse complement strands are processed</span>
+          </td>
+        </tr>
+        <tr>
+          <th>Motif Count</th>
+          <td id="opt_nmotifs"></td>
+        </tr>
+        <tr>
+          <th>E-value Threshold</th>
+          <td id="opt_evt"></td>
+        </tr>
+        <tr>
+          <th>Minimum Width</th>
+          <td id="opt_minw"></td>
+        </tr>
+        <tr>
+          <th>Maximum Width</th>
+          <td id="opt_maxw"></td>
+        </tr>
+        <tr>
+          <th>Minimum Sites</th>
+          <td id="opt_minsites"></td>
+        </tr>
+        <tr>
+          <th>Maximum Sites</th>
+          <td id="opt_maxsites"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Bias Expected Sites</th>
+          <td id="opt_wnsites"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Minimum Info. Cont.</th>
+          <td id="opt_minic"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Starting Point Map</th>
+          <td id="opt_spmap">
+            <span class="spmap_uni">Uniform</span>
+            <span class="spmap_pam">Point Accepted Mutation</span>
+          </td>
+        </tr>
+        <tr class="advanced">
+          <th>Starting Point Fuzz</th>
+          <td id="opt_spfuzz"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Prior</th>
+          <td id="opt_prior">
+            <span class="prior_dirichlet">Simple Dirichlet</span>
+            <span class="prior_dmix">Dirichlets Mix</span>
+            <span class="prior_mega">Mega-weight Dirichlets Mix</span>
+            <span class="prior_megap">Mega-weight Dirichlets Mix Plus</span>
+            <span class="prior_addone">Add One</span>
+          </td>
+        </tr>
+        <tr class="advanced">
+          <th>Prior Strength</th>
+          <td id="opt_b"></td>
+        </tr>
+        <tr class="advanced">
+          <th>EM Max Iterations</th>
+          <td id="opt_maxiter"></td>
+        </tr>
+        <tr class="advanced">
+          <th>EM Distance</th>
+          <td id="opt_distance"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Trim Gap Open</th>
+          <td id="opt_wg"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Trim Gap Extend</th>
+          <td id="opt_ws"></td>
+        </tr>
+        <tr class="advanced">
+          <th>End Gap Treatment</th>
+          <td id="opt_noendgaps">
+            <span class="noendgaps_on">No penalty</span>
+            <span class="noendgaps_off">Same as other gaps</span>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="text-align: center">
+            <a href="javascript:toggle_class(document.getElementById('tbl_settings'), 'hide_advanced')">
+              <span class="show_more">Show Advanced Settings</span>
+              <span class="show_less">Hide Advanced Settings</span>
+            </a>
+          </td>
+        </tr>
+      </table>
+      <script>
+      {
+        $("opt_mod").className = data.options.mod;
+        $("opt_strand").className = (meme_alphabet.has_complement() ? (data.options.revcomp ? "both" : "given") : "none");
+        $("opt_nmotifs").innerHTML = data.options.nmotifs;
+        $("opt_evt").innerHTML = (typeof data.options.evt === "number" ? data.options.evt : "no limit");
+        $("opt_minw").innerHTML = data.options.minw;
+        $("opt_maxw").innerHTML = data.options.maxw;
+        $("opt_minsites").innerHTML = data.options.minsites;
+        $("opt_maxsites").innerHTML = data.options.maxsites;
+        $("opt_wnsites").innerHTML = data.options.wnsites;
+        $("opt_minic").innerHTML = data.options.minic;
+        $("opt_spmap").className = data.options.spmap;
+        $("opt_spfuzz").innerHTML = data.options.spfuzz;
+        $("opt_prior").className = data.options.prior;
+        $("opt_b").innerHTML = data.options.b;
+        $("opt_maxiter").innerHTML = data.options.maxiter;
+        $("opt_distance").innerHTML = data.options.distance;
+        $("opt_wg").innerHTML = data.options.wg;
+        $("opt_ws").innerHTML = data.options.ws;
+        $("opt_noendgaps").className = (data.options.noendgaps ? "on" : "off");
+      }
+      </script>
     </div>
     <!-- list information on this program -->
     <div id="info_sec" class="bar">
@@ -479,12 +689,12 @@
           <em>Proceedings of the Second International Conference on Intelligent Systems 
           for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994. 
         </span>
-        <div class="subsection">
-          <h5 id="command">Command line summary</h5>
-          <textarea id="cmd" rows="1" style="width:100%;" readonly="readonly">
-          </textarea>
-          <script>$("cmd").value = data["cmd"].join(" ");</script>
-        </div>
+      </div>
+      <div class="subsection">
+        <h5 id="command">Command line</h5>
+        <textarea id="cmd" rows="3" style="width:100%;" readonly="readonly">
+        </textarea>
+        <script>$("cmd").value = data["cmd"].join(" ");</script>
       </div>
     </div>
     

@@ -61,22 +61,45 @@ var Alphabet = function(alphabet, background) {
     }
   }
 };
-Alphabet.prototype.get_name = function() {
+// return the name of the alphabet
+Alphabet.prototype.get_alphabet_name = function() {
   return this.name;
 };
+// return if the alphabet can be complemented
+Alphabet.prototype.has_complement = function() {
+  return (typeof this.symbols[0].complement === "string");
+};
+// return the information content of an alphabet letter
 Alphabet.prototype.get_ic = function() {
   return Math.log(this.ncore) / Math.LN2;
 };
-Alphabet.prototype.get_size = function() {
+// return the count of the core alphabet symbols
+Alphabet.prototype.get_size_core = function() {
   return this.ncore;
 };
-Alphabet.prototype.get_letter = function(alph_index) {
+// return the count of all alphabet symbols
+Alphabet.prototype.get_size_full = function() {
+  return this.symbols.length;
+};
+// return the symbol for the given alphabet index
+Alphabet.prototype.get_symbol = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
-    throw new Error("BAD_ALPHABET_INDEX");
+    throw new Error("Alphabet index out of bounds");
   }
   return this.symbols[alph_index].symbol;
 };
+// return the name for the given alphabet index
+Alphabet.prototype.get_name = function(alph_index) {
+  "use strict";
+  var sym;
+  if (alph_index < 0 || alph_index >= this.symbols.length) {
+    throw new Error("Alphabet index out of bounds");
+  }
+  sym = this.symbols[alph_index];
+  return (typeof sym.name === "string" ? sym.name : sym.symbol);
+};
+// return the index of the complement for the given alphabet index
 Alphabet.prototype.get_complement = function(alph_index) {
   var comp_e_sym = this.complement[alph_index];
   if (typeof comp_e_sym === "number") {
@@ -85,7 +108,8 @@ Alphabet.prototype.get_complement = function(alph_index) {
     return -1;
   }
 };
-Alphabet.prototype.get_letters = function() {
+// return a string containing the core symbols
+Alphabet.prototype.get_symbols = function() {
   "use strict";
   var i, core_symbols;
   core_symbols = "";
@@ -94,6 +118,7 @@ Alphabet.prototype.get_letters = function() {
   }
   return core_symbols;
 };
+// get the background frequency for the index
 Alphabet.prototype.get_bg_freq = function(alph_index) {
   "use strict";
   var freq, i, symbols;
@@ -111,6 +136,7 @@ Alphabet.prototype.get_bg_freq = function(alph_index) {
   }
   throw new Error("The alphabet index is out of range.");
 };
+// get the colour of the index
 Alphabet.prototype.get_colour = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -121,6 +147,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
+// convert a symbol into the index
 Alphabet.prototype.get_index = function(letter) {
   "use strict";
   var alph_index;
@@ -130,12 +157,7 @@ Alphabet.prototype.get_index = function(letter) {
   }
   return alph_index;
 };
-Alphabet.prototype.is_dna = function() {
-  throw new Error("Unsupported function");
-};
-Alphabet.prototype.has_complement = function() {
-  return (typeof this.symbols[0].complement === "string");
-};
+// compare 2 alphabets
 Alphabet.prototype.equals = function(other) {
   "use strict";
   var i, sym1, sym2;
@@ -165,6 +187,7 @@ Alphabet.prototype.equals = function(other) {
   }
   return true;
 };
+// convert a sequence to its reverse complement
 Alphabet.prototype.invcomp_seq = function(seq) {
   "use strict";
   var syms, i, e_sym, comp_e_sym;
@@ -183,6 +206,7 @@ Alphabet.prototype.invcomp_seq = function(seq) {
   }
   return syms.reverse().join("");
 };
+// convert the alphabet to the text version
 Alphabet.prototype.as_text = function() {
   "use strict";
   function name_as_text(name) {
@@ -259,6 +283,7 @@ Alphabet.prototype.as_text = function() {
   }
   return out;
 };
+// output the alphabet as it appears in minimal MEME format
 Alphabet.prototype.as_meme = function() {
   "use strict";
   function name_as_text(name) {
@@ -287,6 +312,7 @@ Alphabet.prototype.as_meme = function() {
     return "ALPHABET " + name_as_text(this.name) + "\n" + this.as_text() + "END ALPHABET\n";
   }
 };
+// return the alphabet name
 Alphabet.prototype.toString = function() {
   "use strict";
   return this.name;
@@ -361,7 +387,7 @@ var PROTEIN_ALPHABET = new Alphabet(
 var Symbol = function(alph_index, scale, alphabet) {
   "use strict";
   //variable prototype
-  this.symbol = alphabet.get_letter(alph_index);
+  this.symbol = alphabet.get_symbol(alph_index);
   this.scale = scale;
   this.colour = alphabet.get_colour(alph_index);
 };
@@ -543,7 +569,7 @@ Pspm.prototype.copy = function() {
 Pspm.prototype.reverse_complement = function(alphabet) {
   "use strict";
   var x, y, temp, i, row, c, temp_trim;
-  if (this.alph_length != alphabet.get_size()) {
+  if (this.alph_length != alphabet.get_size_core()) {
     throw new Error("The alphabet size does not match the size of the pspm.");
   }
   if (!alphabet.has_complement()) {
@@ -605,7 +631,7 @@ Pspm.prototype.reverse_complement = function(alphabet) {
 Pspm.prototype.get_stack = function(position, alphabet) {
   "use strict";
   var row, stack_ic, alphabet_ic, stack, i, sym;
-  if (this.alph_length != alphabet.get_size()) {
+  if (this.alph_length != alphabet.get_size_core()) {
     throw new Error("The alphabet size does not match the size of the pspm.");
   }
   row = this.pspm[position];
@@ -626,7 +652,7 @@ Pspm.prototype.get_stack = function(position, alphabet) {
 Pspm.prototype.get_stack_ic = function(position, alphabet) {
   "use strict";
   var row, H, i;
-  if (this.alph_length != alphabet.get_size()) {
+  if (this.alph_length != alphabet.get_size_core()) {
     throw new Error("The alphabet size does not match the size fo the pspm.");
   }
   row = this.pspm[position];
@@ -645,7 +671,7 @@ Pspm.prototype.get_error = function(alphabet) {
   if (this.nsites === 0) {
     return 0;
   }
-  return (alphabet.get_size()-1) / (2 * Math.log(2)*this.nsites);
+  return (alphabet.get_size_core()-1) / (2 * Math.log(2)*this.nsites);
 };
 
 Pspm.prototype.get_motif_length = function() {
@@ -822,7 +848,7 @@ Pspm.prototype.as_meme = function(options) {
       out += "strands: " + (strands === 1 ? "+" : "+ -") + "\n\n";
     }
     out += "Background letter frequencies (from " + bg_source + "):\n";
-    alen = alphabet.get_size();
+    alen = alphabet.get_size_core();
     for (i = 0; i < alen; i++) {
       if (i !== 0) {
         if (i % 9 === 0) { // maximum of nine entries per line
@@ -831,7 +857,7 @@ Pspm.prototype.as_meme = function(options) {
           out += " ";
         }
       }
-      out += alphabet.get_letter(i) + " " + alphabet.get_bg_freq(i).toFixed(3);
+      out += alphabet.get_symbol(i) + " " + alphabet.get_bg_freq(i).toFixed(3);
     }
   }
   out += "\n\n";
@@ -1198,12 +1224,12 @@ var RasterizedAlphabet = function(alphabet, logo_scale, font, width) {
   widths = [];
   sizes = [];
   //now measure each letter in the alphabet
-  for (i = 0; i < alphabet.get_size(); ++i) {
+  for (i = 0; i < alphabet.get_size_core(); ++i) {
     // reset the canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = alphabet.get_colour(i);
     // draw the test text
-    ctx.fillText(alphabet.get_letter(i), 0, 0);
+    ctx.fillText(alphabet.get_symbol(i), 0, 0);
     //measure
     size = canvas_bounds(ctx, canvas.width, canvas.height);
     if (size.width === 0) throw new Error("Invisible symbol!");
@@ -1227,8 +1253,8 @@ var RasterizedAlphabet = function(alphabet, logo_scale, font, width) {
   // calculate the target width
   target_width = width * this.scale * 2;
   // calculate scales
-  for (i = 0; i < alphabet.get_size(); ++i) {
-    sym = alphabet.get_letter(i);
+  for (i = 0; i < alphabet.get_size_core(); ++i) {
+    sym = alphabet.get_symbol(i);
     size = sizes[i];
     // calculate scale
     scale = target_width / Math.max(avg_width, size.width);

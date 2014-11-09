@@ -181,11 +181,11 @@ LINKLST_T *linklst_copy(LINKLST_T *linklst) {
 
 /*
  * Add the elements in the second list to the end of the
- * first list and return the last link.
+ * first list. Returns the first list.
  */
-LINK_T *linklst_plus_equals(LINKLST_T *linklst, LINKLST_T *linklst2) {
-  LINK_T *link, *before, *after;
-  LINK_T *add_link = linklst2->first;
+LINKLST_T *linklst_plus_equals(LINKLST_T *linklst, LINKLST_T *linklst2) {
+  LINK_T *link, *before, *after, *add_link;
+  add_link = linklst2->first;
   while (add_link) {
     before = linklst->last;
     after = NULL;
@@ -195,7 +195,7 @@ LINK_T *linklst_plus_equals(LINKLST_T *linklst, LINKLST_T *linklst2) {
     linklst->size += 1;
     add_link = add_link->after;
   }
-  return link;
+  return linklst;
 }
 
 /*
@@ -203,9 +203,7 @@ LINK_T *linklst_plus_equals(LINKLST_T *linklst, LINKLST_T *linklst2) {
  * of the first list followed by those of the second list.
  */
 LINKLST_T *linklst_plus(LINKLST_T *linklst, LINKLST_T *linklst2) {
-  LINKLST_T *new_list = linklst_copy(linklst);
-  (void*)linklst_plus_equals(new_list, linklst2);
-  return(new_list);
+  return linklst_plus_equals(linklst_copy(linklst), linklst2);
 }
 
 /*
