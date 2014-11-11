@@ -45,7 +45,12 @@
 #include "transfac.h"
 #include "utils.h"
 
-extern double MAX_RATIO;
+//FIXME TLB
+char *OUTPUT_DIRNAME;
+
+#ifdef MAIN
+double MAX_RATIO;
+#endif
 typedef enum { MEME_FORMAT, TRANSFAC_FORMAT } MOTIF_FORMAT_T;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -274,7 +279,7 @@ static void process_command_line(
     die("No sequence file given.\n%s", usage);
   }
 
-  // Check that positiion specific priors options are consistent
+  // Check that position specific priors options are consistent
   if (options->psp_filename != NULL 
       && options->prior_distribution_filename == NULL) {
     die(
@@ -288,6 +293,9 @@ static void process_command_line(
       "Setting the --prior-dist option requires that the"
       " --psp option be set as well.\n");
   }
+
+//FIXME TLB
+  OUTPUT_DIRNAME = options->output_dirname;
 }
 
 /******************************************************************************
@@ -583,8 +591,9 @@ BOOLEAN_T calc_init_distr(
   BOOLEAN_T got_evd = FALSE;
   *evd_set = calc_distr(
     *score_set, // Set of scores.  
-    TRUE,  // Use exponential distribution?
-    TRUE   // Use match E-values.
+//FIXME
+    D_EXP,	// Exponential score distribution
+    TRUE	// Use match E-values.
   );
 
   if (evd_set->n > 0) {
@@ -995,9 +1004,10 @@ static EVD_SET calculate_statistics(
    * Calculate the E-values and store them as the keys.
    ***********************************************/
    EVD_SET evd_set = calc_distr(
-    *score_set, // Set of scores.
-    options->use_pvalues,  // Use exponential distribution?
-    TRUE // Use match E-values.
+    *score_set,				// Set of scores.
+//FIXME
+    options->use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
+    TRUE				// Use match E-values.
   );
 
   // Distribution based on synthetic scores?

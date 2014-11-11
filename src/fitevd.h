@@ -14,7 +14,7 @@
 */
 /******************************************************************************/
 #define BLKSIZ 1000
-#define EPS1 1e-4		/* log-likelihood convergence criteria */
+#define EPS1 1e-10		/* log-likelihood convergence criteria */
 #define EPS2 1e-8		/* convergence criterion for first derivative */
 #define MAXH 1000 		/* largest value of H to allow to prevent
 				   problems with EPS2 */
@@ -31,6 +31,9 @@ extern double MAX_RATIO;
 */
 #define EV(p, n) \
         (((p)*(n) < .001) ? (p)*(n) : 1.0 - pow((1.0 - (p)), (double)(n)))
+
+//FIXME: TLB global for printing score sets
+extern char *OUTPUT_DIRNAME;
 
 /******************************************************************************/
 /* 

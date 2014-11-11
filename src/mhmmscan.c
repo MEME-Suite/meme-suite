@@ -518,9 +518,9 @@ static SCORE_SET *read_and_score(
        * sequences have been read.  */
       if (score_set->n == EVD_NUM_SEQS && got_evd == FALSE) {
         evd_set = calc_distr(
-          *score_set,   // Set of scores.  
-          use_pvalues,  // Use exponential distribution?
-          TRUE          // Use match E-values.
+          *score_set,			// Set of scores.  
+          use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
+          TRUE				// Use match E-values.
         );
         if (evd_set.n > 0) {
           got_evd = TRUE;
@@ -940,9 +940,9 @@ void mhmmscan(
   // Recalculate the score distribution using synthetic scores. 
   // If successful, calculate the E-values and store them as keys.
   evd_set = calc_distr(
-    *synth_score_set, // Set of scores.
-    options->use_pvalues,  // Use exponential distribution?
-    TRUE // Use match E-values.
+    *synth_score_set,				// Set of scores.
+    options->use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
+    TRUE					// Use match E-values.
   );
   // Distribution based on synthetic scores?
   evd_set.negatives_only = options->use_synth; 

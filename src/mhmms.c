@@ -1193,11 +1193,11 @@ EVD_SET calc_distr(
   BOOLEAN_T match_evalues		// Use match E-values?
 )
 {
-  double H = 0;				       // don't use H 
-  int maxiter1 = 10;                           // max. iterations in L-H loop
-  int maxiter2 = 20;                           // max. iterations in N-R loop
-  int size = 1000;    	                       // size of length groups 
-  double lspan = 1.5;                          // min. length ratio/group 
+  double H = 0;				// don't use H 
+  int maxiter1 = 10;			// max. iterations in L-H loop
+  int maxiter2 = 20;			// max. iterations in N-R loop
+  int size = 1000;			// size of length groups 
+  double lspan = 1.5;			// min. length ratio/group 
 
   //
   // If using match E-values instead of score E-values, set all
@@ -1211,8 +1211,7 @@ EVD_SET calc_distr(
   }
 
   // Fit the distribution to the scores and lengths.
-  return(fit_score_distribution(dtype, score_set, H, maxiter1, maxiter2, EPS1, EPS2, 
-      size, lspan));
+  return(fit_score_distribution(dtype, score_set, H, maxiter1, maxiter2, EPS1, EPS2, size, lspan));
 
 } // calc_distr 
 
@@ -1797,7 +1796,7 @@ int main (int argc, char *argv[])
     if (score_set->n == EVD_NUM_SEQS && got_evd == FALSE) {
       evd_set = calc_distr(
         *score_set,			// Set of scores.
-        use_pvalues, 			// Use exponential distribution?
+        use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
         FALSE				// Use sequence E-values.
       );
       if (evd_set.n > 0) got_evd = TRUE;
@@ -1820,7 +1819,7 @@ int main (int argc, char *argv[])
   // store them as keys.
   evd_set = calc_distr(
     *score_set,     			// Set of scores.
-    use_pvalues, 			// Use exponential distribution?
+    use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
     FALSE				// Use sequence E-values.
   );
   if (evd_set.n > 0) {

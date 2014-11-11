@@ -126,7 +126,6 @@ libcommon_la_SOURCES = \
   empirical-qvalue.c \
   evomodel.c \
   fasta-io.c \
-  fitevd.c \
   gendb.c \
   hash_alph.c \
   hash_table.c \
@@ -357,12 +356,13 @@ mast_SOURCES = \
 
 mast2txt_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mast2txt_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-mast2txt_SOURCES = \
-  mast2txt.c
+mast2txt_SOURCES = mast2txt.c
 
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
-mcast_SOURCES = mcast.c
+mcast_SOURCES = \
+  mcast.c \
+  fitevd.c
 
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la
@@ -411,7 +411,9 @@ shadow_SOURCES = shadow.c
 
 llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 
-llr_SOURCES = llr.c logs.c
+llr_SOURCES = \
+  llr.c \
+  logs.c
 
 spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 spamo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)

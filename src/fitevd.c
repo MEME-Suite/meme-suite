@@ -4,7 +4,7 @@
 *   Author: Timothy L. Bailey                                           *
 *                                                                       *
 *   Copyright                                                           *
-*   (2001-2002) Timothy L. Bailey                                       *
+*   (2001-2014) Timothy L. Bailey                                       *
 *                                                                       *
 *   All rights reserved.                                                * 
 *   Permission to use, copy, modify, and distribute any part of         *
@@ -62,6 +62,7 @@
   scores, sorted in increasing order. 
 
   The subroutine main() thus serves as an example of how to call ml_evd().
+  and fit_score_distribution();
 */
 /******************************************************************************/
 
@@ -70,13 +71,16 @@
 
 /* turn this on for debugging */
 //FIXME
-//static int TRACE = 0;        /* turn off debug trace */
-static int TRACE = 1;        /* turn off debug trace */
+//static int TRACE = 1;        /* turn on debug trace */
+static int TRACE = 0;        /* turn off debug trace */
 
 #define PI 3.141569
 
+
 // FIXME CEG
 double MAX_RATIO = 100.0;
+// FIXME TLB
+char *OUTPUT_DIRNAME = "mcast_out";
 
 /******************************************************************************/
 /*
@@ -100,9 +104,9 @@ static void init_evd(EVD *evd) {
   evd->sigma2 = 0.0;   // Gaussian sd.  
   evd->c = 0.0;        // Mixing parameter.
   // GC Exponential parameters.
-  evd->a = 0;		// mu1(g) = a+b*g**d
-  evd->b = 0;		// mu1(g) = a+b*g**d
-  evd->d = 1;		// mu1(g) = a+b*g**d
+  evd->a = 0;		// mu1(g) = a+b*exp(g*d)
+  evd->b = 0;		
+  evd->d = 1;		
   // Log likelihood (applies to both types of distributions).
   evd->L = 0.0;
 }
@@ -140,8 +144,8 @@ void print_score_set(DISTR_T dtype, SCORE_SET score_set, EVD evd) {
   double sigma2 = evd.sigma2;
   double c = evd.c;
 
-  char filename[100];
-  sprintf(filename, "score-set-%d.txt", g);
+  char filename[200];
+  sprintf(filename, "%s/score-set-%d.txt", OUTPUT_DIRNAME, g);
   FILE *out = fopen(filename, "w+");
   fprintf(out, "# num_scores %d\n", num_scores);
   fprintf(out, "# min_gc %G\n", min_gc);
@@ -449,7 +453,7 @@ SCORE_SET *set_up_score_set(
   resolves ties by returning <0 if the second has smaller address.
 */
 /**********************************************************************/
-int s_compare(
+static int s_compare(
   const void *v1,
   const void *v2
 )
@@ -492,7 +496,7 @@ static int p_compare(
   resolves ties by returning <0 if the second has smaller address.
 */
 /**********************************************************************/
-int gc_compare(
+static int gc_compare(
   const void *v1,
   const void *v2
 )
@@ -527,7 +531,9 @@ static EVD em_exp(
   int maxiter3,		/* maximum iterations for N-R. */
   double eps1,		// Stopping criterion for EM.
   double eps2,		// error tolerance for ML.
-  double eps3		// error tolerance for N-R.
+  double eps3,		// error tolerance for N-R.
+  double min_gc,	// maximum value of GC-content
+  double max_gc		// minimum value of GC-content
 )
 {
   int i, iter;
@@ -547,8 +553,10 @@ static EVD em_exp(
   double x_i, z_i,f1, f2;
   EVD evd;          // Return;
 
-  // Initializatio
+  // Initialization
   init_evd(&evd);
+  evd.min_t = min_gc;
+  evd.max_t = max_gc;
 
   // Create missing information array.
   mm_resize(z, n, double);
@@ -582,14 +590,23 @@ static EVD em_exp(
   //
   c = score_set.negatives_only ? 
     1.0 :				// All scores are negatives.
-    (n - n_big - 1) / (double)n;	// Fraction less than e_max.
+    (n - n_big - 1) / (double) n;	// Fraction less than e_max.
   if (dtype == D_EXP) {			// Initilize EXP parameters.
     mu1 = x_mean;			// Mean of (valid) data.
   } else {				// Intitialize GCEXP parameters.
-//FIXME: better starting point needed?
-    evd.a = 0;
-    evd.b = x_mean;
-    evd.d = 0;
+    // Get score means of each third of GC-content sorted scores.
+    double s_lo, s_mid, s_hi, g_lo, g_mid, g_hi;
+    scores = score_set.scores;
+    for (s_lo=g_lo=i=0; i<n/3; i++) {
+      s_lo += scores[i].s; 
+      g_lo += scores[i].gc;
+    }
+    s_lo /= n/3.0;
+
+    evd.a = s_lo;
+    evd.b = 1;		// neutral
+    evd.d = 0;		// Don't know if increasing or decreasing in g
+    //fprintf(stderr, "a: %g b %g d %g\n", evd.a, evd.b, evd.d);
   }
   mu2 = e_max;				// Expected largest score.
   sigma2 = fabs(x_max-e_max)/2;		// Put largest out 2sd.
@@ -616,7 +633,8 @@ static EVD em_exp(
       x_i = scores->s;			// Score.
       if (dtype == D_GCEXP) { 		// Compute mu if GC-dependent.
         double g_i = scores->gc;	// GC-content of scored region.
-        mu1 = evd.a + evd.b*pow(g_i, evd.d);
+        //mu1 = evd.a + evd.b*pow(g_i, evd.d);
+        mu1 = evd.a + evd.b*exp(g_i * evd.d);
       }
       f1 = exp(-x_i/mu1)/mu1;				// Exponential.
       f2 = k1 * exp(- (x_i - mu2) * (x_i - mu2) / k2);	// Gaussian.
@@ -627,8 +645,11 @@ static EVD em_exp(
       L += log( c * f1 + (1-c) * f2 );
     } // scores
     // Done if likelihood didn't change.
-    deltaL = L - old_L;
-    if (deltaL < eps1) break;
+    deltaL = fabs((L - old_L)/L);
+    if (L != -BIG && deltaL < eps1) {
+      if (TRACE) fprintf(stderr, "No change in likelihood: L %g old_L %g delta_L/L %g\n", L, old_L, deltaL);
+      break;
+    }
 
     //
     // M-step.
@@ -637,7 +658,10 @@ static EVD em_exp(
     if (dtype == D_EXP) {			// binned-GC exponential
       mu1 = sxz/sz;	// Exponential mean.
     } else {					// GC-dependent mean exponential
-      evd = ml_gcexp(evd, score_set, z, maxiter2, maxiter3, eps2, eps3);
+      // Get evd.L (likelihood of term depending on a, b and d).
+      //(void) gcexp_dE_dstar(1, evd.a, evd.b, evd.d, score_set, z);
+      //evd = ml_gcexp(evd, score_set, z, maxiter2, maxiter3, eps2, eps3);
+      evd = ml_gcexp(evd, score_set, z, maxiter2, maxiter3, eps1, eps3);
       mu1 = x_mean;	// Never changes; not really used.
     }
     if (n == sz) {
@@ -645,12 +669,16 @@ static EVD em_exp(
       sigma2 = 1;
     } else {
       mu2 = (sx - sxz)/(n - sz);    // Gaussian mean.
-      sigma2 = sqrt(szx2/(n - sz)); // Gaussian sd.
+      //sigma2 = sqrt(szx2/(n - sz)); // Gaussian sd.
+      sigma2 = sqrt(szx2/(n - sz)) + eps1; // Gaussian sd.
     }
-    if (sigma2 < eps1) break;      // Ridiculously small.
-    if (TRACE) {
+
+    //FIXME: Do we need the next test or should we "regularize" sigma2 by adding eps1?
+    //if (sigma2 < eps1) break;      // Ridiculously small.
+
+    if (verbosity > NORMAL_VERBOSE) {
       if (dtype == D_GCEXP) {
-        fprintf(stderr, "EM ITER: %3d c %8.3f a %8.3f b %8.3f d %8.3f mu2 %8.3f sigma2 %8.3g L %8.3f deltaL %f\n", iter, c, evd.a, evd.b, evd.d, mu2, sigma2, L, deltaL);
+        fprintf(stderr, "EM ITER: %3d c %8.3f a %8.3f b %8.3f d %8.3f mu2 %8.3f sigma2 %8.3g L %8.3f deltaL/L %13.11f\n", iter, c, evd.a, evd.b, evd.d, mu2, sigma2, L, deltaL);
       } else {
         fprintf(stderr, "EM ITER: %3d c %8.3f mu1 %8.3f mu2 %8.3f sigma2 %8.3g L %8.3f deltaL %f\n", iter, c, mu1, mu2, sigma2, L, deltaL);
       }
@@ -693,7 +721,7 @@ static EVD em_exp(
   The exponential distribution function is:
     pv = exp(-x/mu1(g)),
   where g is the GC content surronding the scored region with score x, and
-    mu1(g) = a + b g**d.
+    mu1(g) = a + b * exp(d*g).
 
   EM is used with ML/N-R in the M-step for the exponential distribution.
 
@@ -790,11 +818,8 @@ static EVD_SET fitexp(
     return(evd_set);
   }
 
-  // FIXME: Why was the logic removed
-  // Sort scores by GC-content in ascending order.
-  // if (nranges > 1) {
-    qsort((char *)score_set.scores, valid_n, (int)sizeof(SCORE), gc_compare);
-  // }
+  // Sort the points by increasing GC-content.
+  qsort((char *)score_set.scores, valid_n, (int)sizeof(SCORE), gc_compare);
 
   // Setup distribution for different GC-content ranges.
   if (nranges == 1) min_scores = valid_n;	// Put all scores in single range?
@@ -821,14 +846,14 @@ static EVD_SET fitexp(
         score_set.scores = scores+i_low;
         score_set.n = count;
         // Fit scores to distribution.
-        evd = em_exp(score_set, dtype, maxiter1, maxiter2, maxiter3, eps1, eps2, eps3);
+        double min_gc = gc_hi;    		// Low GC is previous range hi GC.
+        double max_gc = scores[i].gc;  		// Hi GC.
+        evd = em_exp(score_set, dtype, maxiter1, maxiter2, maxiter3, eps1, eps2, eps3, min_gc, max_gc);
         evd.g = g; 
         evd.n = count;
-        evd.min_t = gc_hi;    // Low GC is previous range hi GC.
-        evd.max_t = scores[i].gc;  // Hi GC.
-        evd.mid_t = gc_sum/count;  // Mean GC.
-        gc_mid = evd.mid_t;    // Save new mean GC.
-        gc_hi = evd.max_t;    // Save new hi GC.
+        evd.mid_t = gc_sum/count;	// Mean GC.
+        gc_mid = evd.mid_t;		// Save new mean GC.
+        gc_hi = evd.max_t;		// Save new hi GC.
 #ifdef DEBUG_SCORE
         // FIXME CEG
         print_score_set(evd_set.dtype, score_set, evd);
@@ -913,20 +938,19 @@ static EVD ml_gcexp(
   double eps2		/* error tolerance for N-R */
 )
 {
-  BOOLEAN_T converged_a, converged_b, converged_d;
   int iter;
-  
+ 
   // Maximize the likelihood using Newton-Raphson on each parameter in turn.
   evd.L = -BIG;			/* very small */
   for (iter=0; iter<maxiter1; iter++) {
     double L = evd.L;		// current value of expected log-likelihood
+    // a
     evd = nr_gcexp(1, evd, score_set, z, eps2, maxiter2);
-    converged_a = (fabs((L-evd.L)/L) < eps1);
+    // b
     evd = nr_gcexp(2, evd, score_set, z, eps2, maxiter2);
-    converged_b = (fabs((L-evd.L)/L) < eps1);
+    // d
     evd = nr_gcexp(3, evd, score_set, z, eps2, maxiter2);
-    converged_d = (fabs((L-evd.L)/L) < eps1);
-    if (converged_a && converged_b && converged_d) break;
+    if (L != -BIG && fabs((L-evd.L)/L) < eps1) break;
   } /* iterations */
 
   return(evd);
@@ -937,10 +961,10 @@ static EVD ml_gcexp(
 /*
 	gcexp_dE_dstar
 
-	First three partioal derivatives (0,1,2) of the expectation of the augmented
+	First three partial derivatives (0,1,2) of the expectation of the augmented
 	log-likelihood of the the expontential function (gcexp) with respect to
 	one of the three free parameters defining 
-		mu_i = a + b * g_i**d
+		mu_i = a + b * exp(d*g_i)
 */
 /******************************************************************************/
 static inline DERIV gcexp_dE_dstar (
@@ -964,10 +988,8 @@ static inline DERIV gcexp_dE_dstar (
     double z_i = *z;
     double x_i = scores->s;
     double g_i = scores->gc;
-//FIXME:
-//fprintf(stdout, "i: %d x_i %f g_i %f z_i %f a %f b %f d %f \n", i, x_i, g_i, z_i, a, b, d);
     // Compute value of mu_i
-    double mu_i = a + b * pow(g_i, d);// zero-th derivative
+    double mu_i = a + b * exp(g_i * d);	// zero-th derivative
     // Compute the first two partial derivatives of mu_i with respect 
     double dmu_i_dstar;			// dmu_i/d*
     double d2mu_dstar2;			// d^2mu_i/d*^2
@@ -978,17 +1000,22 @@ static inline DERIV gcexp_dE_dstar (
       d2mu_dstar2 = 0;
       break;
      case 2:	// /db
-      dmu_i_dstar = pow(g_i, d);
+      dmu_i_dstar = exp(d * g_i);
       d2mu_dstar2 = 0;
       break;
      case 3:	// /dd
-      dmu_i_dstar = b * pow(g_i, d) * log(g_i);
-      d2mu_dstar2 = b * pow(g_i, d) * (log(g_i) * log(g_i));
+      dmu_i_dstar = b * g_i * exp(d * g_i);
+      d2mu_dstar2 = b * g_i * g_i * exp(d * g_i);
       break;
     }
     // Compute first two partial derivatives of the expected
     // log-likelihood with respect to star.
     dstar_0 += z_i * (-x_i/mu_i - log(mu_i));			// 0-th derivative (E)
+    //FIXME:
+    if (isnan(dstar_0)) {
+      fprintf(stdout, "dstar_0 isnan i: %d x_i %f g_i %f z_i %f a %f b %f d %f mu_i %g L %g\n", i, x_i, g_i, z_i, a, b, d, mu_i, dstar_0);
+      exit(0);
+    }
     dstar_1 += z_i * ((x_i-mu_i)/(mu_i*mu_i)) * dmu_i_dstar;	// 1st derivative (dE/d*)
     dstar_2 += z_i * ( 
       ( ((mu_i-2*x_i)/(mu_i*mu_i*mu_i)) * (dmu_i_dstar * dmu_i_dstar) )
@@ -1023,38 +1050,71 @@ static inline EVD nr_gcexp(
 )
 {
   int iter;
-  DERIV d;		// expected augmented log-likelihood and first 2 partials
+  DERIV deriv;		// expected augmented log-likelihood and first 2 partials
+  EVD old_evd = evd;	// save the old EVD in case this fails
+  double scale;
+
+  // Get expected log-likelihood (L) and its first two partials with respect to "star".
+  deriv = gcexp_dE_dstar(star, evd.a, evd.b, evd.d, score_set, z);
+  evd.L = deriv.L;				// Set this terms log-likelihood
+  if (fabs(deriv.d1) < eps) {
+    if (TRACE) fprintf(stderr, "nr_gcexp: already converged: star %d deriv.d1 %g\n", star, deriv.d1);
+    return(evd);	// Converged already.
+  }
 
   /* Newton-Raphson loop */ 
-  d.L = -BIG;          			// very small
   for (iter=0; iter<maxiter; iter++) {
-    double L = d.L;			// current Expected log-likelihood
+    double L = deriv.L;			// current Expected log-likelihood
 
-    // Get expected log-likelihood (L) and its first two partials with respect to "star".
-    //fprintf(stderr, "nr_gcexp:B4 star= %d a=%g b=%g d=%g E= %f d1= %e d2= %e\n", star, evd.a, evd.b, evd.d, d.L, d.d1, d.d2);
-    d = gcexp_dE_dstar(star, evd.a, evd.b, evd.d, score_set, z);
-    //fprintf(stderr, "nr_gcexp:AF star= %d a=%g b=%g d=%g E= %f d1= %e d2= %e\n", star, evd.a, evd.b, evd.d, d.L, d.d1, d.d2);
+    // Binary search to enforce mu > 0 constraint;
+    scale = 1;
+    while (scale > eps) {		// So we quit at some point even 
+                                        // if constraint can't be satisfied
+      // Newton-Raphson step:
+      switch (star) {
+	case 1:
+	  evd.a = old_evd.a - scale*deriv.d1/deriv.d2; break;
+	case 2:
+	  evd.b = old_evd.b - scale*deriv.d1/deriv.d2; break;
+	case 3:
+	  evd.d = old_evd.d - scale*deriv.d1/deriv.d2; break;
+      }
 
-    if (fabs(d.d1) < eps) break;	// converged
-    if (d.L < L) { d.L = L; break; }    // failed; reset expected log-likelihood
-
-    // Newton-Raphson step:
-    switch (star) {
-      case 1:
-        evd.a -= d.d1/d.d2;
-        break;
-      case 2:
-        evd.b -= d.d1/d.d2;
-        break;
-      case 3:
-        evd.d -= d.d1/d.d2;
-        break;
+      // Compute value of mu(min_gc) and mu(max_gc) to make
+      // sure constraint of mu > 0 is enforced (evd.min_t=min(GC) etc.).
+      double mu_lo = evd.a + evd.b * exp(evd.min_t * evd.d);
+      double mu_hi = evd.a + evd.b * exp(evd.max_t * evd.d);
+      if (mu_lo > 0 && mu_hi > 0) {
+        // Constraint on mu is satisfied; check that likelihood improved.
+	// Get expected log-likelihood (L) and its first two partials with respect to "star".
+	deriv = gcexp_dE_dstar(star, evd.a, evd.b, evd.d, score_set, z);
+        if (evd.L < deriv.L) {
+          evd.L = deriv.L; 		// Set log-likelihood of this term's log-likelihood.
+          old_evd = evd;		// Successful iteration; update old_evd
+          break;			// quit binary search
+        } else {
+          if (TRACE) fprintf(stderr, "nr_gcexp: no improvement: iter %d star %d evd.L %g deriv.L %g\n", iter, star, evd.L, deriv.L);
+          return(old_evd);		// Likelihood did not improve so give up.
+        }
+      }
+      // Constraint not satisfied; decrease change in parameter by half.
+      scale *= 0.5;		
+    } // binary search
+    if (scale <= eps) {
+      if (TRACE) fprintf(stderr, "nr_gcexp: mu constraint failed: iter = %d star = %d\n", iter, star);
+      break;	// Constraint mu > 0 failed.
+    }
+    if (fabs(deriv.d1) < eps) {
+      if (TRACE) fprintf(stderr, "nr_gcexp: converged: iter = %d star = %d\n", iter, star);
+      break;	// Converged.
     }
   } /* Newton-Raphson */
 
-  evd.L = d.L; 				// Return expected log-likelihood
+  if (TRACE && scale <= eps) fprintf(stderr, "NR: mu > 0 constraint failed-- star %d d.L %g\n", star, deriv.L);
+  if (TRACE && fabs(deriv.d1) < eps) fprintf(stderr, "NR: converged-- star %d d.L %g\n", star, deriv.L);
+  if (TRACE) fprintf(stderr, "NR out; star %d d.L %g\n", star, deriv.L);
 
-  return(evd);
+  return(old_evd);
 } /* nr_gcexp */
 
 
@@ -1239,7 +1299,7 @@ static EVD_SET ml_evd(
     }
 
     /* update estimate of EVD */
-    evd = ml_evd_nr(evd, score_set, maxiter1, maxiter2, eps1, eps2,ethresh);
+    evd = ml_evd_nr(evd, score_set, maxiter1, maxiter2, eps1, eps2, ethresh);
 
     if (TRACE) 
       fprintf(
@@ -1339,7 +1399,8 @@ double evd_set_pvalue(
 
   if (evd_set.dtype == D_GCEXP) {
     // get p-value given local GC-content.
-    evd.mu1 = evd.a + evd.b * pow(t, evd.d);
+    //evd.mu1 = evd.a + evd.b * pow(t, evd.d);
+    evd.mu1 = evd.a + evd.b * exp(t * evd.d);
     pv = Exp_pvalue(evd, s);
     return(pv);
   } else if (evd_set.dtype == D_EXP) {
@@ -1876,7 +1937,8 @@ EVD_SET fit_score_distribution(
   // Fit the appropriate distribution to scores and lengths.
   if (dtype == D_EXP || dtype == D_GCEXP) {
     int maxiter = 1000;        // Limit EM to this.
-    evd_set = fitexp(dtype, score_set, maxiter, maxiter1, maxiter2, eps1, eps1, eps2, MIN_SCORES, lspan);
+    //evd_set = fitexp(dtype, score_set, maxiter, maxiter1, maxiter2, eps1, eps1, eps2, MIN_SCORES, lspan);
+    evd_set = fitexp(dtype, score_set, maxiter, maxiter1, maxiter2, eps1, eps1, eps2, MIN_SCORES, MAX_RATIO);
   } else {
     evd_set = ml_evd(score_set, H, maxiter1, maxiter2, eps1, eps2, 0, size, lspan, 1);
   }
@@ -1913,7 +1975,9 @@ EVD_SET fit_score_distribution(
   return(evd_set);
 } // fit_score_distribution
 
+VERBOSE_T verbosity = NORMAL_VERBOSE;
 #ifdef MAIN
+
 /******************************************************************************/
 /*
   main
@@ -1980,6 +2044,7 @@ int main(int argc, char **argv)
       maxiter2
     );
     fprintf(stderr, "\t[-t]\t\tturn on debug tracing; default: tracing off\n");
+    fprintf(stderr, "\t[-verbosity]\t\t [1|2|3|4|5]; default: 2\n");
     fprintf(
       stderr, 
       "\t[-d <smin> <smax>] print length vs p-value v "
@@ -1993,22 +2058,26 @@ int main(int argc, char **argv)
     );
     fprintf(
       stderr,
-      "\n\tEVD: The outer loop alternates between estimating "
-      "lambda and K with H fixed\n"
-      "\tand estimating H with lambda and K fixed. "
-      "The inner loop is the Newton-Raphson, which is used for\n"
+      "\n\tEVD: The outer loop alternates between estimating\n"
+      "\tlambda and K with H fixed and estimating H with lambda and K fixed.\n"
+      "\tThe inner loop is Newton-Raphson, which is used for\n"
       "\tsolving the estimation problems.\n"
     );
     fprintf(
       stderr,
-      "\n\tEXP: EM is used to fit the exponential and Gaussian mixture.\n"
+      "\n\tEXP: EM is used to fit an exponential and Gaussian mixture\n"
+      "\tfor different GC-content ranges determined from the input data.\n"
+      "\tFor each GC-range, the exponential models null scores and the\n"
+      "\tGaussian models non-null scores.\n"
     );
     fprintf(
       stderr,
-      "\n\tGCEXP: EM is used to fit all exponential and Gaussian parameters\n"
-      "\texcept 'd' in the GC-dependent-exponential mean function: \n"
-      "\t\tmu(g) = a+bg**d,\n"
-      "\twhich is solved for using Newton-Raphson.\n"
+      "\n\tGCEXP: EM is used to fit a single mixture of a GC-dependent-mean-\n"
+      "\texponential for null scores, and a Gaussian for non-null scores.\n"
+      "\tNewton-Raphson is used in the M-step to find the values of the\n"
+      "\tparameters 'a', 'b' and 'd' of the GC-dependent-mean-exponential\n"
+      "\tfunction: mu(g) = a+b*exp(d*g).  The null distribution is\n"
+      "\tf(x,g) = x**(-mu(g)).\n"
     );
 
     return(1);
@@ -2022,6 +2091,8 @@ int main(int argc, char **argv)
       H = atof(argv[++i]);      /* initial H estimate */
     } else if (!strcmp(argv[i], "-lr")) {
       lspan = atof(argv[++i]);      /* min. length ratio/group */
+//FIXME -- Get rid of common variable MAX_RATIO
+      MAX_RATIO = lspan;
     } else if (!strcmp(argv[i], "-s")) {
       size = atoi(argv[++i]);      /* size of length groups */
     } else if (!strcmp(argv[i], "-r")) {
@@ -2042,6 +2113,11 @@ int main(int argc, char **argv)
       dtype = D_EXP;
     } else if (!strcmp(argv[i], "-gcexp")) {
       dtype = D_GCEXP;
+    } else if (!strcmp(argv[i], "-verbosity")) {
+      verbosity = atoi(argv[++i]);
+      if (verbosity < QUIET_VERBOSE || verbosity > DUMP_VERBOSE) {
+        die("Unknown verbosity setting (%d).\n", verbosity);
+      }
     } else {
       goto usage;
     }
@@ -2073,6 +2149,9 @@ int main(int argc, char **argv)
     size,       /* size of length ranges */
     lspan       /* minimum length ratio/group */
   );
+
+  if (evd_set.evds == NULL) return(0);
+
   if (dtype == D_EVD) {
     /*
       print EVD parameters
@@ -2097,11 +2176,11 @@ int main(int argc, char **argv)
         g, evd.min_t, evd.mid_t, evd.max_t, evd.n, evd.mu1, evd.mu2, evd.sigma2, evd.c
       );
     }
-  } else {
+  } else if (dtype == D_GCEXP) {
     EVD evd = evd_set.evds[0];
     fprintf(
-      stderr,
-      "n %d a %g b %g d %g mu2 %g sigma2 %g c %g\n",
+      stdout,
+      "# n %d a %g b %g d %g mu2 %g sigma2 %g c %g\n",
       evd.n, evd.a, evd.b, evd.d, evd.mu2, evd.sigma2, evd.c
     );
   }
@@ -2132,7 +2211,8 @@ int main(int argc, char **argv)
 
     /* compute the p-values from the scores */
     for (i=0, scores=score_set.scores; i<score_set.n; i++, scores++) {
-      scores->pv = evd_set_pvalue(scores->s, scores->t, q, evd_set);
+      scores->pv = evd_set_pvalue(scores->s, 
+        dtype==D_EVD ? scores->t : scores->gc, q, evd_set);
     }
 
     /* sort the scores by p-value ascending order */
