@@ -14,7 +14,13 @@
       <h1>The MEME Suite</h1>
       <h2>Motif-based sequence analysis tools</h2>
     </div>
-    <h2>AME</h2>
+
+    <div class="prog_logo">
+      <img src="images/ame_icon.png" alt="AME Logo">
+      <h1>AME</h1>
+      <h2>Analysis of Motif Enrichment</h2>
+    </div>
+
     <div class="usage">
       <h3>Usage:</h3>
       <code>ame [options] &lt;sequence file&gt; &lt;motif file&gt;+</code>
@@ -47,7 +53,7 @@
       the "FASTA score".  This score can <b>optionally</b> be placed in the FASTA ID line.
       If present, the FASTA score must come immediately after the sequence ID.  
       For example, if the FASTA ID line is 
-      <ul><code>>seq_1 0.123</code></ul>
+      <ul><code>&gt;seq_1 0.123</code></ul>
       then <code>0.123</code> is the FASTA score for that sequence.
       <h4>Motif File</h4>
       <p>A file containing motifs in 
@@ -83,10 +89,10 @@
           <tr>
             <td class="popt">--control</td><td><span class="pdat">control file</span></td>
             <td>A collection of control sequences in <a href="fasta-format.html">FASTA</a> format.  
-	      If a set of control sequences is provided, AME determines if each motif 
-	      is enriched in the primary set compared to the control set.
+              If a set of control sequences is provided, AME determines if each motif 
+              is enriched in the primary set compared to the control set.
               AME does this by appending the control sequence set to the primary sequence
-	      set and sets <code>--fix-partition</code> to the number of primary sequences.
+              set and sets <code>--fix-partition</code> to the number of primary sequences.
             </td>
           </tr>
           <tr>
@@ -105,21 +111,21 @@
                 <dt><code>ranksum</code> -</dt> <dd>one-tailed Wilcoxon rank-sum test, also known as 
                   the Mann-Whitney U test</dd>
                 <dt><code>mhg</code> and <code>4dmhg</code> -</dt> <dd><b>two-tailed tests</b>
-		  described in McLeay and Bailey, 
-		  "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
-		  BMC Bioinformatics <b>11</b>:165, 2010.  <b>Note:</b> Motifs enriched in <i>either</i> 
+                  described in McLeay and Bailey, 
+                  "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
+                  BMC Bioinformatics <b>11</b>:165, 2010.  <b>Note:</b> Motifs enriched in <i>either</i> 
                   the primary or control sequences (or at the top or bottom of the primary sequences 
                   if only one sequence file is given) are considered significant by these tests.</dd>
                 <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (&rho;) between the motif score 
-		  and the FASTA score (in the FASTA IDs of the sequences).  Not valid with 
+                  and the FASTA score (in the FASTA IDs of the sequences).  Not valid with 
                   <code>--control</code>.
-		  Not valid with <code>--fix-partition</code>; always uses all input sequences.</dd>
+                  Not valid with <code>--fix-partition</code>; always uses all input sequences.</dd>
                 <dt><code>linreg</code> -</dt> <dd>mean-squared error of the linear regression of the 
-		  motif score and the FASTA score (in the FASTA IDs of the sequences).  
+                  motif score and the FASTA score (in the FASTA IDs of the sequences).  
                   Note that the FASTA ID lines <b>must</b> each contain a FASTA score with this function.
-		  Not valid with <code>--control</code>.  Using this function, AME reports raw values only.  
-		  For the full approach used in the paper, please use the tool RAMEN, which is also 
-		  included in the MEME Suite. RAMEN also supports estimation of p-values.</dd>
+                  Not valid with <code>--control</code>.  Using this function, AME reports raw values only.  
+                  For the full approach used in the paper, please use the tool RAMEN, which is also 
+                  included in the MEME Suite. RAMEN also supports estimation of p-values.</dd>
               </dl> 
                 All statistical tests except <code>mhg</code> and <code>4dmhg</code> use the 
                 alternative hypothesis that high motif scores are enriched in the primary sequences 

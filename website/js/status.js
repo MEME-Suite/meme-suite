@@ -451,6 +451,11 @@ function query_status() {
     // stop refreshing if we are done
     if (job_status == "expired" || job_status == "failed" || job_status == "done" || job_status == "unknown") {
       clearInterval(job_status_timer);
+      // if the job status has changed since we last saw it then
+      if (!(new RegExp("\\b"+job_status+"\\b")).test($("message").className)) {
+        // force a full page refresh to try to avoid caching issues
+        document.location.reload(true);
+      }
     }
     // show the correct message for the job status
     substitute_classes($("message"), 
@@ -458,8 +463,8 @@ function query_status() {
     if (has_index) {
       // get the preview iframe
       preview = $("preview");
-      // refresh the preview
-      preview.src = preview.src;
+      // refresh the preview, try to prevent caching by appending the current time in seconds
+      preview.src = preview.src.replace(/(?:\?stopcache=\d+)?$/,"?stopcache=" + (new Date()).getTime());
       if (!/\bexpanded\b/.test(preview.className)) {
         // wait a second before displaying the page to allow it to load
         window.setTimeout( function() {

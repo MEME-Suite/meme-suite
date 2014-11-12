@@ -355,7 +355,15 @@ SequenceInput.prototype._fire_sequences_checked_event = function() {
   toggle_class(this.container, "dna", (alphabet & AlphType.DNA) != 0);
   toggle_class(this.container, "rna", (alphabet & AlphType.RNA) != 0);
   toggle_class(this.container, "protein", (alphabet & AlphType.PROTEIN) != 0);
-  this.container.dispatchEvent(new CustomEvent("sequences_checked", {detail: {controler: me}}));
+  try {
+    // IE sometimes has problems with this line.
+    // I think they are related to the page not being fully loaded.
+    this.container.dispatchEvent(new CustomEvent("sequences_checked", {detail: {controler: me}}));
+  } catch (e) {
+    if (e.message && e.name && window.console) {
+      console.log("Suppressed exception " + e.name + ": " + e.message);
+    }
+  }
 };
 
 SequenceInput.prototype._embed_process = function() {

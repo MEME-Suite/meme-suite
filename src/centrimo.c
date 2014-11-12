@@ -626,7 +626,9 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence,
   best->used_scores++;
   // allocate memory for the sites, should be very rare
   if ((best->used_sites + seq_sites->used) > best->allocated_sites) {
-    best->allocated_sites *= 2;
+    do {
+      best->allocated_sites *= 2;
+    } while ((best->used_sites + seq_sites->used) >= best->allocated_sites);
     best->sites = mm_realloc(best->sites, sizeof(int) * best->allocated_sites);
   }
   for (i = 0; i < seq_sites->used; i++) {
