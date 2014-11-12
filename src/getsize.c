@@ -1,14 +1,7 @@
-/*
- * $Id$
- * 
- * $Log$
- *
- */
-
 /***********************************************************************
 *								       *
 *	MEME
-*	Copyright 1994--2009, The Regents of the University of California    *
+*	Copyright 1994--2014, The Regents of the University of California    *
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/
@@ -28,18 +21,20 @@
 #include "general.h"
 #include "hash_table.h"
 #include "hash_alph.h"
-
+#include "utils.h"
+#include "ushuffle.h"
 // JIJ: the hash size was 100000 but I changed it to 100003 to make it prime
 // as that should reduce hash collisions
 #define DATA_HASH_SIZE 100003
 #define LDNAB 30
+
+VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 /**********************************************************************/
 /*
 	main 
 */
 /**********************************************************************/
-
 int main(
   int argc,
   char *argv[]
@@ -63,6 +58,8 @@ int main(
   double alphabet[6][MAXASCII];		/* counts of used letters (per frame) */
   double total_res[6];			/* total letters per frame */
   char *letters = NULL;			/* string of used letters */
+  int kmer = 0;				// size of kmer to preserve if shuffling
+  int n_copies = 1;			// number of copies to create if shuffling
 
   /* set name of command */
   argv[0] = "getsize";
@@ -89,7 +86,9 @@ int main(
     FLAG_OPTN(1, x, \t\t\ttranslate DNA in six frames, xlate_dna = TRUE);
     FLAG_OPTN(1, codons, \t\tprint frame0 codon usage (implies -f xlate_dna), 
       print_codons = xlate_dna = print_frequencies = TRUE);
-    USAGE(\n\tMeasure statistics of a FASTA file.);
+    DATA_OPTN(1, shuf, <k-let>, \t\tshuffle sequences preserving <k-let> frequencies, kmer = atoi(_OPTION_)); 
+    DATA_OPTN(1, copies, <ncopies>, \tnumber of shuffled copies to make, n_copies = atoi(_OPTION_));
+    USAGE(\n\tMeasure statistics of a FASTA file or shuffle its sequences.);
   )
 
   /* 
@@ -139,10 +138,35 @@ int main(
 
   n_samples = 0;			/* no samples yet */
   for (i=0; i<6; i++) total_res[i] = 0;	/* total residues (per frame) */
+  unsigned long seed = 0; 
+  srandom(seed);
+  set_randfunc((randfunc_t) random);
+  int pad = log(n_copies)/log(10) + 1;
 
   while (read_sequence(data_file, &sample_name, &id, &seq, &length)) {
     /* Skip weights */
     if (strcmp(sample_name, "WEIGHTS")==0) continue;
+
+    if (kmer > 0) {
+      // Create space for shuffled copy of sequence.
+      char *shuf = NULL;
+      Resize(shuf, length+1, char);
+      shuf[length] = '\0';
+      ushuffle1(seq, length, kmer);     
+      int i_copy;
+      for (i_copy=0; i_copy<n_copies; i_copy++) {
+	// Create the new sample name.
+	char *name = NULL;
+	Resize(name, strlen(sample_name) + pad + 14, char);
+	sprintf(name, "%s_shuf_%d", sample_name, i_copy);
+	//printf(">%s\n%s\n", sample_name, seq);
+	// Create a shuffled copy of the sequence.
+	ushuffle2(shuf);
+	printf(">%s\n%s\n", name, shuf);
+	myfree(name);
+      } // copies
+      continue;
+    }
 
     if (print_duplicates) { /* ignore duplicate (same sample name) sequences */
       if (hash_lookup_str(sample_name, ht_seq_names) != NULL) {
@@ -201,6 +225,9 @@ int main(
     n_samples++;				/* number of non-duplicate sequences */
     if (print_frequencies && n_samples%1000 == 0) fprintf(stderr, "%d\r", n_samples);
   } /* read_sequence */
+
+  // Done if shuffling.
+  if (kmer > 0) return(0);
 
   /* print results */
   if (!l_only) {

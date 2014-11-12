@@ -662,7 +662,7 @@ int32_t unicode_from_string(const char *str, size_t len, int *code_unit_length) 
   } else if ((str[0] & 0xFE) == 0xFC) {
     bytes = 6;
     codepoint = (str[0] & 0x01) << 30;
-  } else if (str[0] == 0xFE || str[0] == 0xFF) {
+  } else if ((str[0] & 0xFF) == 0xFE || (str[0] & 0xFF) == 0xFF) {
     return -3;
   } else {
     die("Impossible state!");

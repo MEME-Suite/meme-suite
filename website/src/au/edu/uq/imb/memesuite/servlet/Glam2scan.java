@@ -131,7 +131,7 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
 
   @Override
   public String logoPath() {
-    return msp.getSiteURL() +  tmplVerify.getSubtemplate("logo").toString();
+    return tmplVerify.getSubtemplate("logo").toString();
   }
 
   @Override
