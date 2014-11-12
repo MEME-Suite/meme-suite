@@ -52,19 +52,6 @@ const char *threshold_type_to_string(THRESHOLD_TYPE type) {
   }
 }
 
-// Structure for recording FIMO motif matches
-typedef struct fimo_match {
-  char *motif_name;
-  char *seq_name;
-  char *raw_seq;
-  int start;
-  int stop;
-  char strand;
-  double score;
-  double pvalue;
-  double qvalue;
-} FIMO_MATCH_T;
-
 // Structure for tracking fimo command line parameters.
 typedef struct options {
 
@@ -136,11 +123,6 @@ static DATA_BLOCK_READER_T *get_psp_reader(
   
   return psp_reader;
 }
-
-/***********************************************************************
-  Print plain text record for motif site to standard output.
- ***********************************************************************/
-static void print_site_as_text(FIMO_MATCH_T *match);
 
 /***********************************************************************
   Free memory allocated in options processing
@@ -441,6 +423,51 @@ static void fimo_read_motifs(
 
 }
 
+/***********************************************************************
+  Print plain text record for motif site to standard output.
+ ***********************************************************************/
+static void print_site_as_text(
+  MATCHED_ELEMENT_T *match,
+  SCANNED_SEQUENCE_T *scanned_seq
+) {
+
+  static BOOLEAN_T print_header = TRUE;
+
+  if (print_header) {
+    fprintf(stdout, "#pattern name");
+    fprintf(stdout, "\tsequence name");
+    fprintf(stdout, "\tstart");
+    fprintf(stdout, "\tstop");
+    fprintf(stdout, "\tstrand");
+    fprintf(stdout, "\tscore");
+    fprintf(stdout, "\tp-value");
+    fprintf(stdout, "\tq-value");
+    fprintf(stdout, "\tmatched sequence\n");
+    print_header = FALSE;
+  }
+
+  PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
+  char *motif_name = get_pattern_name(pattern);
+  char *seq_name = get_scanned_sequence_name(scanned_seq);
+  int start = get_matched_element_start(match);
+  int stop = get_matched_element_stop(match);
+  if (stop < start) {
+    SWAP(int, start, stop);
+  }
+  fprintf(
+    stdout, 
+    "%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t\t%s\n", 
+    motif_name,
+    seq_name,
+    start,
+    stop,
+    get_matched_element_strand(match),
+    get_matched_element_score(match),
+    get_matched_element_pvalue(match),
+    get_matched_element_sequence(match)
+  );
+}
+
 /*************************************************************************
  * Write a motif match to the appropriate output files.
  *************************************************************************/
@@ -449,36 +476,21 @@ void fimo_record_score(
   PATTERN_T *pattern,
   SCANNED_SEQUENCE_T *scanned_seq,
   RESERVOIR_SAMPLER_T *reservoir,
-  FIMO_MATCH_T *match
+  MATCHED_ELEMENT_T *match
 ) {
 
-  if (options.text_only != TRUE) {
+  double pvalue = get_matched_element_pvalue(match);
+  if (!options.text_only) {
     // Keep count of how may positions we've scanned.
     add_scanned_sequence_scanned_position(scanned_seq);
-    reservoir_sample(reservoir, match->pvalue);
+    reservoir_sample(reservoir, pvalue);
   }
 
-  if (match->pvalue <= options.output_threshold) {
-    if (options.text_only == TRUE) {
-        print_site_as_text(match);
+  if (pvalue <= options.output_threshold) {
+    if (options.text_only) {
+      print_site_as_text(match, scanned_seq);
     } else {
-      MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
-        match->start,
-        match->stop,
-        match->score,
-        match->pvalue,
-        scanned_seq
-      );
-      BOOLEAN_T added = add_pattern_matched_element(pattern, element);
-      // If already have dropped elements of greater p-value
-      // we won't be keeping this one.
-      if (added == TRUE) {
-        set_matched_element_sequence(element, match->raw_seq);
-        set_matched_element_strand(element, match->strand);
-      }
-      else {
-        free_matched_element(element);
-      }
+      add_pattern_matched_element(pattern, match);
     }
   }
 }
@@ -504,7 +516,6 @@ static inline BOOLEAN_T fimo_score_site(
   // For each position in the site
   int motif_position;
   for (motif_position = 0; motif_position < pssm->w; motif_position++) {
-
     char c = seq[motif_position];
     int aindex = alph_index(options.alphabet, c);
 
@@ -513,7 +524,6 @@ static inline BOOLEAN_T fimo_score_site(
         scorable_site = FALSE;
         break;
     }
-
     scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
   }
 
@@ -615,15 +625,12 @@ static long fimo_score_sequence(
 
   }
 
-  // Get at least the motif name.
+  // Get at the motif name without any strand indicator.
   char* bare_motif_id = get_motif_id(motif);
 
   // Create a scanned_sequence record and record it in pattern.
-  SCANNED_SEQUENCE_T* scanned_seq = NULL;
-  if (!options.text_only) {
-    scanned_seq =
-      allocate_scanned_sequence(fasta_seq_name, fasta_seq_name, pattern);
-  }
+  SCANNED_SEQUENCE_T* scanned_seq = 
+    allocate_scanned_sequence(fasta_seq_name, fasta_seq_name, pattern);
 
   // Score and record each possible motif site in the sequence
 
@@ -633,12 +640,15 @@ static long fimo_score_sequence(
 
   while (fasta_reader->get_next_block(fasta_reader, seq_block) != FALSE) {
 
-    FIMO_MATCH_T fwd_match;
-    FIMO_MATCH_T rev_match;
     double prior = NaN();
-
-    // Track number of positions in sequence
     ++num_positions;
+
+    int fwd_start = get_start_pos_for_data_block(seq_block);
+    int rev_stop = fwd_start;
+    int fwd_stop = fwd_start + get_motif_length(motif) - 1;
+    int rev_start = fwd_stop;
+    MATCHED_ELEMENT_T *fwd_match = allocate_matched_element(fwd_start, fwd_stop, scanned_seq);
+    MATCHED_ELEMENT_T *rev_match = allocate_matched_element(rev_start, rev_stop, scanned_seq);
 
     // Get sequence data
     char *raw_seq = get_sequence_from_data_block(seq_block);
@@ -653,58 +663,58 @@ static long fimo_score_sequence(
       invcomp_dna(invcomp_seq, get_motif_length(motif));
     }
 
-    fwd_match.start = get_start_pos_for_data_block(seq_block);
-    rev_match.stop = fwd_match.start;
-    fwd_match.stop = fwd_match.start + get_motif_length(motif) - 1;
-    rev_match.start = fwd_match.stop;
-    fwd_match.motif_name = get_motif_id(motif);
-    rev_match.motif_name = fwd_match.motif_name;
-    fwd_match.seq_name = fasta_seq_name;
-    rev_match.seq_name = fasta_seq_name;
-    fwd_match.raw_seq = raw_seq;
-    rev_match.raw_seq = invcomp_seq;
-    fwd_match.strand = '+';
-    rev_match.strand = '-';
-    fwd_match.score = NaN();
-    rev_match.score = NaN();
-    fwd_match.pvalue = NaN();
-    rev_match.pvalue = NaN();
+    set_matched_element_sequence(fwd_match, raw_seq);
+    set_matched_element_sequence(rev_match, invcomp_seq);
+    set_matched_element_strand(fwd_match, '+');
+    set_matched_element_strand(rev_match, '-');
 
     // Get corresponding prior.
     if (psp_reader != NULL) { 
       get_prior_from_reader(
         psp_reader, 
         fasta_seq_name, 
-        fwd_match.start,
+        fwd_start,
         &prior_block,
         &prior
       ); 
     }
 
     BOOLEAN_T scoreable_site = FALSE;
+    double fwd_score;
+    double fwd_pvalue;
+    double rev_score;
+    double rev_pvalue;
     // Always score forward strand
-    scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, &fwd_match.pvalue, &fwd_match.score);
-    if (scoreable_site == TRUE && rev_pssm != NULL) {
+    scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, &fwd_pvalue, &fwd_score);
+    if (scoreable_site) {
+      set_matched_element_score(fwd_match, fwd_score);
+      set_matched_element_pvalue(fwd_match, fwd_pvalue);
+    }
+    if (scoreable_site && rev_pssm != NULL) {
       // Score reverse strand if reverse PSSM available.
-      scoreable_site = fimo_score_site(options, raw_seq, prior, rev_pssm, &rev_match.pvalue, &rev_match.score);
+      scoreable_site = fimo_score_site(options, raw_seq, prior, rev_pssm, &rev_pvalue, &rev_score);
+      if (scoreable_site) {
+        set_matched_element_score(rev_match, rev_score);
+        set_matched_element_pvalue(rev_match, rev_pvalue);
+      }
     }
 
-    if (scoreable_site == TRUE) {
-      if (rev_pssm != NULL && options.max_strand == TRUE) {
+    if (scoreable_site) {
+      if (rev_pssm != NULL && options.max_strand) {
         // Report the larger of the two scores for this site or choose 
         // randomly if tied..
-        FIMO_MATCH_T *match_p = &fwd_match;
-        if (rev_match.score > fwd_match.score || (rev_match.score == fwd_match.score && my_drand()>0.5)) {
-          match_p = &rev_match; 
+        MATCHED_ELEMENT_T *match_p = fwd_match;
+        if (rev_score > fwd_score || (rev_score == fwd_score && my_drand()>0.5)) {
+          match_p = rev_match; 
         }
         fimo_record_score(options, pattern, scanned_seq, reservoir, match_p);
       }
       else {
         // Certainly record the forward score
-        fimo_record_score(options, pattern, scanned_seq, reservoir, &fwd_match);
+        fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
         if (rev_pssm != NULL) {
           // Record the rev. score too
-          fimo_record_score(options, pattern, scanned_seq, reservoir, &rev_match);
+          fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
         }
       }
     }
@@ -808,19 +818,6 @@ static void fimo_score_each_motif(
     reservoir = new_reservoir_sampler(10000, NULL);
   }
 
-  // Print the text-only header line.
-  if (options.text_only) {
-    fprintf(stdout, "#pattern name");
-    fprintf(stdout, "\tsequence name");
-    fprintf(stdout, "\tstart");
-    fprintf(stdout, "\tstop");
-    fprintf(stdout, "\tstrand");
-    fprintf(stdout, "\tscore");
-    fprintf(stdout, "\tp-value");
-    fprintf(stdout, "\tq-value");
-    fprintf(stdout, "\tmatched sequence\n");
-  }
-
   // Iterate over all motifs (including rev. comp).
   bool need_reset = false;
   int num_motifs = arraylst_size(motifs);
@@ -877,12 +874,11 @@ static void fimo_score_each_motif(
     *num_scanned_sequences = 0;
 
     // Create cisml pattern for this motif.
-    PATTERN_T* pattern = NULL;
+    PATTERN_T* pattern = allocate_pattern(bare_motif_id, bare_motif_id);
     if (!options.text_only) {
-      pattern = allocate_pattern(bare_motif_id, bare_motif_id);
+      add_cisml_pattern(cisml, pattern);
       set_pattern_max_stored_matches(pattern, options.max_stored_scores);
       set_pattern_max_pvalue_retained(pattern, options.output_threshold);
-      add_cisml_pattern(cisml, pattern);
     }
 
     // Read the FASTA file one sequence at a time.
@@ -934,25 +930,6 @@ static void fimo_score_each_motif(
 
 }
 
-static void print_site_as_text(FIMO_MATCH_T *match) {
-  int start = match->start;
-  int stop = match->stop;
-  if (stop < start) {
-    SWAP(int, start, stop);
-  }
-  fprintf(
-    stdout, 
-    "%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t\t%s\n", 
-    match->motif_name,
-    match->seq_name,
-    start,
-    stop,
-    match->strand,
-    match->score,
-    match->pvalue,
-    match->raw_seq
-  );
-}
 
 /***********************************************************************
  * Print FIMO settings information to an XML file
@@ -1722,15 +1699,12 @@ int main(int argc, char *argv[]) {
   }
 
   // Create cisml data structure for recording results
-  CISML_T *cisml = NULL;
-  if (!options.text_only) {
-    cisml = allocate_cisml("fimo", options.meme_filename, options.seq_filename);
-    if (options.threshold_type == PV_THRESH) {
-      set_cisml_site_pvalue_cutoff(cisml, options.output_threshold);
-    }
-    else if (options.threshold_type == QV_THRESH) {
-      set_cisml_site_qvalue_cutoff(cisml, options.output_threshold);
-    }
+  CISML_T *cisml = allocate_cisml("fimo", options.meme_filename, options.seq_filename);
+  if (options.threshold_type == PV_THRESH) {
+    set_cisml_site_pvalue_cutoff(cisml, options.output_threshold);
+  }
+  else if (options.threshold_type == QV_THRESH) {
+    set_cisml_site_qvalue_cutoff(cisml, options.output_threshold);
   }
 
   // Initialize tracking variables
@@ -1762,10 +1736,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Clean up.
-
-  if (options.text_only == FALSE) {
-    free_cisml(cisml);
-  }
+  free_cisml(cisml);
 
   fasta_reader->close(fasta_reader);
   free_data_block_reader(fasta_reader);
