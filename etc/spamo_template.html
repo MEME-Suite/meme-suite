@@ -6,6 +6,7 @@
     <script src="spamo_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
+    <script src="eps_context.js"></script>
     <script src="delay_draw.js"></script>
     <script src="motif_logo.js"></script>
     <script src="spamo_graph.js"></script>
@@ -141,6 +142,12 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_sa_lock">
+      <p>This checkbox ensures the row stays visible after a filter operation
+      that would normally hide it.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_sa_id">
       <p>The ID of the secondary motif.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -505,7 +512,6 @@
           <div class="sp_info">
             <h3>Primary Logo</h3>
             <div><canvas class="sa_plogo_in" height="100" width="0"></canvas></div>
-            <!--<div><canvas class="sa_plogo_out" height="100"></canvas></div>-->
           </div>
           <div class="sp_info">
             <h3>Secondary Logo</h3>
@@ -559,24 +565,24 @@
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr class="sa_sp_row">
-                      <td class="sa_sp_gap"></td>
-                      <td class="sa_sp_orient"></td>
-                      <td class="sa_sp_pvalue"></td>
-                    </tr>
-                  </tbody>
                 </table>
               </div>
             </div>
+            Highlight:
+            <input type="checkbox" class="sa_hl_sel_chk" checked>
+            <label class="sa_hl_sel_lbl">Selected</label>
+            <input type="checkbox" class="sa_hl_all_chk" checked>
+            <label class="sa_hl_all_lbl">All</label>
           </div>
           <div class="sp_info">
             <h3>Overview Graph</h3>
             <canvas class="sa_overview_graph" width="350" height="300"></canvas>
+            <div style="text-align:center"><a href="#" class="sa_overview_graph_dl">Download as EPS</a></div>
           </div>
           <div class="sp_info">
             <h3>Selected Orientation Graph</h3>
             <canvas class="sa_selected_graph" width="400" height="300"></canvas>
+            <div style="text-align:center"><a href="#" class="sa_selected_graph_dl">Download as EPS</a></div>
           </div>
           <div class="sp_info">
             <h3>Contributing Sequences</h3>

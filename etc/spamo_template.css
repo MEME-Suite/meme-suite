@@ -73,12 +73,24 @@ div.sa_spacings_scroll {
   padding-right:10px;
 }
 
-tr.sa_sp_row:hover, tr.sa_row:hover {
+table.orient_0 tr.orient_0,
+table.orient_1 tr.orient_1,
+table.orient_2 tr.orient_2,
+table.orient_3 tr.orient_3,
+table.orient_4 tr.orient_4,
+table.orient_5 tr.orient_5,
+table.orient_6 tr.orient_6,
+table.orient_7 tr.orient_7,
+table.orient_8 tr.orient_8  {
+  background: #EEE;
+}
+
+table.sa_spacings tr.sa_sp_row:hover, tr.sa_row:hover {
   background: #E4ECEC;
   cursor: pointer;
 }
 
-tr.sa_sp_row.active, tr.sa_row.active {
+table.sa_spacings tr.sa_sp_row.active, tr.sa_row.active {
   background: #026666;
   color: white;
 }

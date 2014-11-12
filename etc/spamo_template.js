@@ -106,132 +106,68 @@ function draw_overview_graph(manager) {
   var canvas, hl, spacings, spacing, orients, i, j, counts, max_count, spamo_graph;
   canvas = manager.block.querySelector(".sa_overview_graph")
   hl = [{},{},{},{}];
-  // set blue highlights for all bins involved in a significant spacing
-  spacings = manager.secondary.spacings;
-  for (i = 0; i < spacings.length; i++) {
-    spacing = spacings[i];
-    orients = orient_list[spacing.orient];
-    for (j = 0; j < orients.length; j++) {
-      hl[orients[j]][spacing.bin] = "pink";
+  // set pink highlights for all bins involved in a significant spacing
+  if (manager.highlight_all) {
+    spacings = manager.secondary.spacings;
+    for (i = 0; i < spacings.length; i++) {
+      spacing = spacings[i];
+      orients = orient_list[spacing.orient];
+      for (j = 0; j < orients.length; j++) {
+        hl[orients[j]][spacing.bin] = "pink";
+      }
     }
   }
   // set red highlight for all bins involved in the selected spacing
-  orients = orient_list[manager.spacing.orient];
-  for (j = 0; j < orients.length; j++) {
-    hl[orients[j]][manager.spacing.bin] = "red";
+  if (manager.highlight_selected) {
+    orients = orient_list[manager.spacing.orient];
+    for (j = 0; j < orients.length; j++) {
+      hl[orients[j]][manager.spacing.bin] = "red";
+    }
   }
 
   counts = manager.secondary.counts;
   max_count = Math.max.apply(null, counts.map( function (list) { return Math.max.apply(null, list);} ));
-  spamo_graph = new SpamoHistogram(data.options.margin, data.options.bin_size, max_count, manager.secondary.motif.len, counts, hl);
+  spamo_graph = new SpamoQuadGraph(data.options.margin, data.options.bin_size, max_count, manager.secondary.motif.len, counts, hl);
   canvas.width = canvas.width;
-  draw_spamo_on_canvas(spamo_graph, canvas);
-}
-
-
-function draw_sg_bars(ctx, metrics, counts, hl) {
-  var i, bar_height;
-  ctx.save();
-  for (i = 0; i < counts.length; i++) {
-    bar_height = Math.round(((counts[i] - metrics.y_min) / (metrics.y_max - metrics.y_min)) * metrics.bar_height);
-    ctx.fillStyle = (typeof hl[i] === "string" ? hl[i] : "rgb(205, 205, 205)");
-    ctx.fillRect(0, 0, metrics.bar_width, -bar_height);
-    ctx.translate(metrics.bar_width + metrics.bar_gap, 0);
-  }
-  ctx.restore();
-}
-
-function draw_sg_x_nums(ctx, metrics, length) {
-  var i;
-  ctx.save();
-  ctx.font = metrics.x_axis_font;
-  ctx.fillStyle = "black";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-  for (i = 0; i < length; i++) {
-    ctx.fillText("" + i, metrics.bar_width / 2, 0); 
-    ctx.translate(metrics.bar_width + metrics.bar_gap, 0);
-  }
-  ctx.restore();
-}
-
-function draw_sg_y_nums(ctx, metrics) {
-  var i, num, inc;
-  ctx.save();
-  ctx.font = metrics.y_axis_font;
-  ctx.fillStyle = "black";
-  ctx.textAlign = "right";
-  ctx.textBaseline = "middle";
-  num = metrics.y_min;
-  inc = Math.ceil((metrics.y_axis_fontsize / (metrics.bar_height / (metrics.y_max - metrics.y_min))) / 5) * 5;
-  for (num = metrics.y_min; num <= metrics.y_max; num += inc) {
-    ctx.fillText("" + num, 0, 0);
-    ctx.translate(0, -(metrics.bar_height * (inc / (metrics.y_max - metrics.y_min))));
-  }
-
-  ctx.restore();
+  var ctx = canvas.getContext('2d');
+  var eps_ctx = new EpsContext(ctx, canvas.width, canvas.height);
+  eps_ctx.register_font("9px Helvetica", "Helvetica", 9);
+  eps_ctx.register_font("12px Helvetica", "Helvetica", 12);
+  eps_ctx.register_font("14px Helvetica", "Helvetica", 14);
+  eps_ctx.register_font("18px Helvetica", "Helvetica", 18);
+  spamo_graph.draw_graph(ctx, canvas.width, canvas.height);
+  make_download(manager.block.querySelector(".sa_overview_graph_dl"),
+      eps_ctx.eps(), "application/postscript", "graph.eps");
 }
 
 function draw_sg(manager) {
   "use strict";
   var canvas, ctx;
-  var i, j, orients, counts, hl;
+  var i, hl;
   var min_count, max_count, metrics;
   canvas = manager.block.querySelector(".sa_selected_graph");
-  // create the summed counts list
-  orients = orient_list[manager.spacing.orient];
-  counts = [];
-  for (i = 0; i < data.options.bin_pvalue_calc_range; i++) counts[i] = 0;
-  for (i = 0; i < orients.length; i++) {
-    for (j = 0; j < data.options.bin_pvalue_calc_range; j++) {
-      counts[j] += manager.secondary.counts[orients[i]][j];
-    }
-  }
-  // set some default values
-  metrics = {};
-  metrics.width = canvas.width;
-  metrics.height = canvas.height;
-  metrics.margin = 20;
-  metrics.x_axis_gap = 2;
-  metrics.x_axis_fontsize = 12;
-  metrics.x_axis_font = "normal 12px Times, sans-serif";
-  metrics.y_axis_fontsize = 12;
-  metrics.y_axis_font = "normal 12px Times, sans-serif";
-  metrics.graph_max_width = metrics.width - (metrics.margin * 2);
-  metrics.graph_max_height = metrics.height - (metrics.margin * 2) - metrics.x_axis_gap - metrics.x_axis_fontsize;
-  metrics.bar_gap = 1;
-  metrics.bar_width = Math.floor((metrics.graph_max_width / data.options.bin_pvalue_calc_range) - metrics.bar_gap);
-  metrics.bar_height = metrics.graph_max_height;
-
-  // calculate some metrics
-  max_count = 0;
-  min_count = MAX_INT;
-  for (i = 0; i < counts.length; i++) {
-    if (counts[i] > max_count) max_count = counts[i];
-    if (counts[i] < min_count) min_count = counts[i];
-  }
-  metrics.y_min = Math.floor(Math.max(min_count - 1, 0) / 5) * 5;
-  metrics.y_max = Math.ceil((max_count + 1) / 5) * 5;
- 
   hl = {};
-  for (i = 0; i < manager.secondary.spacings.length; i++) {
-    if (manager.secondary.spacings[i].orient == manager.spacing.orient) {
-      hl[manager.secondary.spacings[i].bin] = "pink";
+  if (manager.highlight_all) {
+    for (i = 0; i < manager.secondary.spacings.length; i++) {
+      if (manager.secondary.spacings[i].orient == manager.spacing.orient) {
+        hl[manager.secondary.spacings[i].bin] = "pink";
+      }
     }
   }
-  hl[manager.spacing.bin] = "red";
+  if (manager.highlight_selected) {
+    hl[manager.spacing.bin] = "red";
+  }
+  var graph = new SpamoOrientGraph(manager.secondary.counts, orient_list[manager.spacing.orient], data.options.bin_pvalue_calc_range, hl);
   canvas.width = canvas.width; // clear the canvas
   ctx = canvas.getContext('2d');
-  ctx.save();
-  ctx.translate(metrics.margin, metrics.margin + metrics.bar_height);
-  draw_sg_bars(ctx, metrics, counts, hl);
-  ctx.translate(0, metrics.x_axis_gap);
-  draw_sg_x_nums(ctx, metrics, counts.length);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(metrics.margin, metrics.margin + metrics.bar_height);
-  draw_sg_y_nums(ctx, metrics);
-  ctx.restore();
+  var eps_ctx = new EpsContext(ctx, canvas.width, canvas.height);
+  eps_ctx.register_font("9px Helvetica", "Helvetica", 9);
+  eps_ctx.register_font("12px Helvetica", "Helvetica", 12);
+  eps_ctx.register_font("14px Helvetica", "Helvetica", 14);
+  eps_ctx.register_font("18px Helvetica", "Helvetica", 18);
+  graph.draw_graph(ctx, canvas.width, canvas.height);
+  make_download(manager.block.querySelector(".sa_selected_graph_dl"),
+      eps_ctx.eps(), "application/postscript", "graph.eps");
 }
 
 function make_name(motif, nbsp, should_link) {
@@ -398,10 +334,13 @@ function update_selected_spacing(manager) {
   draw_sg(manager);
 }
 
-function make_spacing_handler(manager, spacing, row) {
+function make_spacing_handler(manager, spacing, row, table) {
   if (manager.spacing == spacing) {
     manager.spacing_row = row;
     toggle_class(row, "active", true);
+    substitute_classes(table, ["orient_0", "orient_1", "orient_2", "orient_3",
+        "orient_4", "orient_5", "orient_6", "orient_7", "orient_8"],
+        ["orient_" + spacing.orient]);
     update_selected_spacing(manager);
   }
   return function(e) {
@@ -410,6 +349,9 @@ function make_spacing_handler(manager, spacing, row) {
     // update selection
     if (typeof manager.spacing_row !== "undefined") toggle_class(manager.spacing_row, "active", false);
     toggle_class(row, "active", true);
+    substitute_classes(table, ["orient_0", "orient_1", "orient_2", "orient_3",
+        "orient_4", "orient_5", "orient_6", "orient_7", "orient_8"],
+        ["orient_" + spacing.orient]);
     manager.spacing = spacing;
     manager.spacing_row = row;
     update_selected_spacing(manager);
@@ -422,7 +364,7 @@ function update_selected_secondary(manager) {
     node.innerHTML = "";
     node.appendChild(document.createTextNode((typeof text !== "undefined" ? text : defval)));
   }
-  var name, table, tbody, tr, td, i;
+  var name, table, tbody, tr, i;
   var spacings, spacing;
   // fill in details of the secondary
   name = manager.block.querySelector(".sa_name");
@@ -433,12 +375,6 @@ function update_selected_secondary(manager) {
   _set_text(manager.block.querySelector(".sa_gap"), manager.secondary.spacings[0].bin);
   _set_text(manager.block.querySelector(".sa_orient"), orient_desc[manager.secondary.spacings[0].orient]);
 
-
-  /*
-  name = manager.block.querySelector(".sa_slogo_name");
-  name.innerHTML = "";
-  name.appendChild(document.createTextNode(manager.secondary.motif.id));
-  */
   // fill in the secondary logo
   make_logo(manager.block.querySelector(".sa_slogo_in"), manager.secondary.motif, false);
   // get the spacings table
@@ -453,24 +389,12 @@ function update_selected_secondary(manager) {
   for (i = 0; i < spacings.length; i++) {
     spacing = spacings[i];
     tr = document.createElement("tr");
-    tr.className = "sa_sp_row";
-    // spacing gap
-    td = document.createElement("td");
-    td.className = "sa_sp_gap";
-    td.appendChild(document.createTextNode(spacing.bin)); //TODO handle for bin size larger than 1
-    tr.appendChild(td);
-    // spacing orientation
-    td = document.createElement("td");
-    td.className = "sa_sp_orient";
-    td.appendChild(document.createTextNode(orient_names[spacing.orient]));
-    tr.appendChild(td);
-    // spacing p-value
-    td = document.createElement("td");
-    td.className = "sa_sp_pvalue";
-    td.appendChild(document.createTextNode(spacing.pvalue.toExponential(2)));
-    tr.appendChild(td);
+    tr.className = "sa_sp_row orient_" + spacing.orient;
+    add_text_cell(tr, spacing.bin, "sa_sp_gap"); // spacing gap
+    add_text_cell(tr, orient_names[spacing.orient], "sa_sp_orient"); // spacing orientation
+    add_text_cell(tr, spacing.pvalue.toExponential(2), "sa_sp_pvalue"); // spacing p-value
     // check for clicks
-    tr.addEventListener("click", make_spacing_handler(manager, spacing, tr), false);
+    tr.addEventListener("click", make_spacing_handler(manager, spacing, tr, table), false);
     tbody.appendChild(tr);
   }
   table.appendChild(tbody);
@@ -784,6 +708,28 @@ function setup_filter_sort(manager, primaryi) {
   update_button.addEventListener("click", make_sort_handler(manager), false);
 }
 
+function setup_highlight(manager, primaryi) {
+  var all_chk, sel_chk, all_lbl, sel_lbl;
+  all_chk = manager.block.querySelector(".sa_hl_all_chk");
+  all_chk.id = "hl_all_" + primaryi;
+  all_lbl = manager.block.querySelector(".sa_hl_all_lbl");
+  all_lbl.htmlFor = all_chk.id;
+  all_chk.addEventListener("click", function(e) {
+    manager.highlight_all = this.checked;
+    draw_overview_graph(manager);
+    draw_sg(manager);
+  }, false);
+  sel_chk = manager.block.querySelector(".sa_hl_sel_chk");
+  sel_chk.id = "hl_sel_" + primaryi;
+  sel_lbl = manager.block.querySelector(".sa_hl_sel_lbl");
+  sel_lbl.htmlFor = sel_chk.id;
+  sel_chk.addEventListener("click", function(e) {
+    manager.highlight_selected = this.checked;
+    draw_overview_graph(manager);
+    draw_sg(manager);
+  }, false);
+}
+
 function make_spacing_analysis() {
   "use strict";
   var template, container, block, checkbox, label;
@@ -824,15 +770,17 @@ function make_spacing_analysis() {
     manager.filter_cluster = null;
     manager.filter_evalue = null;
     manager.filter_bins = null;
+    manager.highlight_selected = true;
+    manager.highlight_all = true;
     // store the manager in the block for easy access
     block.data_manager = manager;
     // set the name
     block.querySelector(".sa_primary_name").appendChild(make_name(primary.motif));
-    //block.querySelector(".sa_plogo_name").appendChild(document.createTextNode(primary.motif.id));
     // make the logo
     make_logo(block.querySelector(".sa_plogo_in"), primary.motif, false);
-    // setup the filter
+    // setup options
     setup_filter_sort(manager, i);
+    setup_highlight(manager, i);
     // add event listener to format selector
     block.querySelector(".sa_contr_seqs_format").addEventListener("click", make_contr_seqs_format_handler(manager), false);
     container.appendChild(block);
