@@ -471,7 +471,7 @@ static void print_site_as_text(
 /*************************************************************************
  * Write a motif match to the appropriate output files.
  *************************************************************************/
-void fimo_record_score(
+BOOLEAN_T fimo_record_score(
   const FIMO_OPTIONS_T options,
   PATTERN_T *pattern,
   SCANNED_SEQUENCE_T *scanned_seq,
@@ -486,13 +486,16 @@ void fimo_record_score(
     reservoir_sample(reservoir, pvalue);
   }
 
+  BOOLEAN_T score_recorded = FALSE;
   if (pvalue <= options.output_threshold) {
     if (options.text_only) {
       print_site_as_text(match, scanned_seq);
     } else {
-      add_pattern_matched_element(pattern, match);
+      score_recorded = add_pattern_matched_element(pattern, match);
     }
   }
+
+  return score_recorded;
 }
 
 /*************************************************************************
@@ -648,28 +651,30 @@ static long fimo_score_sequence(
     int fwd_stop = fwd_start + get_motif_length(motif) - 1;
     int rev_start = fwd_stop;
     MATCHED_ELEMENT_T *fwd_match = allocate_matched_element(fwd_start, fwd_stop, scanned_seq);
-    MATCHED_ELEMENT_T *rev_match = allocate_matched_element(rev_start, rev_stop, scanned_seq);
+    MATCHED_ELEMENT_T *rev_match = NULL;
+    if (rev_pssm) {
+      rev_match = allocate_matched_element(rev_start, rev_stop, scanned_seq);
+    }
 
     // Get sequence data
     char *raw_seq = get_sequence_from_data_block(seq_block);
+    set_matched_element_sequence(fwd_match, raw_seq);
+    set_matched_element_strand(fwd_match, '+');
     char *invcomp_seq = NULL;
-    if (rev_pssm != NULL) {
+    if (rev_pssm) {
       // Since we're using the reverse complemment motif
       // convert sequence to reverse complment for output.
       invcomp_seq = strdup(raw_seq);
-      if (invcomp_seq == NULL) {
-        die("Unable to allocate memory for RC sequence string while printing\n");
+      if (!invcomp_seq) {
+        die("Unable to allocate memory for RC sequence string.\n");
       }
       invcomp_dna(invcomp_seq, get_motif_length(motif));
+      set_matched_element_sequence(rev_match, invcomp_seq);
+      set_matched_element_strand(rev_match, '-');
     }
 
-    set_matched_element_sequence(fwd_match, raw_seq);
-    set_matched_element_sequence(rev_match, invcomp_seq);
-    set_matched_element_strand(fwd_match, '+');
-    set_matched_element_strand(rev_match, '-');
-
-    // Get corresponding prior.
-    if (psp_reader != NULL) { 
+    // Get corresponding priors.
+    if (psp_reader) { 
       get_prior_from_reader(
         psp_reader, 
         fasta_seq_name, 
@@ -684,6 +689,7 @@ static long fimo_score_sequence(
     double fwd_pvalue;
     double rev_score;
     double rev_pvalue;
+
     // Always score forward strand
     scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, &fwd_pvalue, &fwd_score);
     if (scoreable_site) {
@@ -699,24 +705,39 @@ static long fimo_score_sequence(
       }
     }
 
+    BOOLEAN_T fwd_match_recorded = FALSE;
+    BOOLEAN_T rev_match_recorded = FALSE;
     if (scoreable_site) {
-      if (rev_pssm != NULL && options.max_strand) {
+      if (rev_match && options.max_strand) {
         // Report the larger of the two scores for this site or choose 
         // randomly if tied..
-        MATCHED_ELEMENT_T *match_p = fwd_match;
         if (rev_score > fwd_score || (rev_score == fwd_score && my_drand()>0.5)) {
-          match_p = rev_match; 
+          rev_match_recorded = 
+            fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
         }
-        fimo_record_score(options, pattern, scanned_seq, reservoir, match_p);
+        else {
+          fwd_match_recorded = 
+            fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
+        }
       }
       else {
         // Certainly record the forward score
-        fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
-        if (rev_pssm != NULL) {
+        fwd_match_recorded = 
+          fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
+        if (rev_match) {
           // Record the rev. score too
-          fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
+          rev_match_recorded =
+            fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
         }
       }
+    }
+
+    if (!fwd_match_recorded) {
+      free_matched_element(fwd_match);
+    }
+
+    if (rev_match && !rev_match_recorded) {
+        free_matched_element(rev_match);
     }
 
     if (rev_pssm != NULL) {
@@ -905,15 +926,17 @@ static void fimo_score_each_motif(
     // The pattern is complete.
     if (!options.text_only) {
       set_pattern_is_complete(pattern);
+      // Compute q-values, if requested.
+      if (options.compute_qvalues) {
+        int num_samples = get_reservoir_num_samples_retained(reservoir);
+        ARRAY_T *sampled_pvalues = allocate_array(num_samples);
+        fill_array(get_reservoir_samples(reservoir), sampled_pvalues);
+        pattern_calculate_qvalues(pattern, sampled_pvalues);
+        free_array(sampled_pvalues);
+      }
     }
-
-    // Compute q-values, if requested.
-    if (options.compute_qvalues) {
-      int num_samples = get_reservoir_num_samples_retained(reservoir);
-      ARRAY_T *sampled_pvalues = allocate_array(num_samples);
-      fill_array(get_reservoir_samples(reservoir), sampled_pvalues);
-      pattern_calculate_qvalues(pattern, sampled_pvalues);
-      free_array(sampled_pvalues);
+    else {
+      free_pattern(pattern);
     }
 
     // Free memory associated with this motif.
@@ -1168,43 +1191,49 @@ void print_fimo_gff_file(
   FIMO_OPTIONS_T options
 ) {
 
-  char *header = "##gff-version 3";
+  char *header = "##gff-version 3\n";
   fputs(header, fimo_file);
 
-  CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
-  MATCHED_ELEMENT_T *match = NULL;
-   while ((match = cisml_match_iterator_next(it)) !=NULL) {
-    double pvalue = get_matched_element_pvalue(match);
-    double qvalue = get_matched_element_qvalue(match);
-    if (options.threshold_type == PV_THRESH) {
-      if (pvalue > options.output_threshold) continue;
+  int num_patterns = get_cisml_num_patterns(cisml);
+  PATTERN_T **patterns = get_cisml_patterns(cisml);
+  int i = 0;
+  for (i = 0; i < num_patterns; ++i) {
+    int num_seqs = get_pattern_num_scanned_sequences(patterns[i]);
+    SCANNED_SEQUENCE_T **seqs = get_pattern_scanned_sequences(patterns[i]);
+    int j = 0;
+    for (j = 0; j < num_seqs; ++j) {
+      int pattern_id = 0;
+      int num_matches = get_scanned_sequence_num_matched_elements(seqs[j]);
+      MATCHED_ELEMENT_T **matches = get_scanned_sequence_matched_elements(seqs[j]);
+      int k = 0;
+      for (k = 0; k < num_matches; ++k) {
+        ++pattern_id;
+        int start =  get_matched_element_start(matches[k]);
+        int stop = get_matched_element_stop(matches[k]);
+        if (stop < start) {
+          SWAP(int, start, stop);
+        }
+        fprintf(
+          fimo_file,
+          "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
+          "Name=%s;ID=%s-%d-%s;pvalue=%.3g;qvalue= %.3g;sequence=%s;\n",
+          get_scanned_sequence_name(seqs[j]),
+          options.alphabet == DNA_ALPH ? "nucleotide_motif" : "polypeptide_motif",
+          start,
+          stop,
+          -4.342 * my_log(get_matched_element_pvalue(matches[k])), // -10 * log10(x)
+          get_matched_element_strand(matches[k]),
+          get_pattern_name(patterns[i]),
+          get_pattern_name(patterns[i]),
+          pattern_id,
+          get_scanned_sequence_name(seqs[j]),
+          get_matched_element_pvalue(matches[k]),
+          get_matched_element_qvalue(matches[k]),
+          get_matched_element_sequence(matches[k])
+        );
+      }
     }
-    else {
-      if (qvalue > options.output_threshold) continue;
-    }
-    int start =  get_matched_element_start(match);
-    int stop = get_matched_element_stop(match);
-    if (stop < start) {
-      SWAP(int, start, stop);
-    }
-    SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
-    PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
-    fprintf(fimo_file, "%s\tfimo\t%s\t%d\t%d\t%g\t%c\t;\t\t"
-     "motif_name=%s;pvalue=%.3g;qvalue= %.3g;sequence=%s;\n",
-      get_scanned_sequence_name(scanned_seq),
-      "nucleotide_motif",
-      get_matched_element_start(match),
-      get_matched_element_stop(match),
-      get_matched_element_score(match),
-      get_matched_element_strand(match),
-      get_pattern_name(pattern),
-      pvalue,
-      qvalue,
-      get_matched_element_sequence(match)
-    );
   }
-
-  free_cisml_match_iterator(it);
 }
 
 void fimo_print_version(FILE *fimo_file) {
