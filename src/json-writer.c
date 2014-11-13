@@ -479,7 +479,10 @@ void jsonwr_log10num_value(JSONWR_T* jsonwr, double value, int prec) {
     write_value(jsonwr);
   } else { // negative infinity
     str_clear(jsonwr->value_buf);
-    str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, 0, 0);
+    // note that m and e are both 0, but it is important that we pass them
+    // and not constants because if I pass a 0 then it is of int type which
+    // takes up less space on the stack then the format string is expecting
+    str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, m, e);
     write_value(jsonwr);
   }
 }
