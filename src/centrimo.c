@@ -1751,7 +1751,7 @@ BEST_SITES_T* create_best_sites(int seqlen, int seqn) {
   memset(bsites, 0, sizeof(BEST_SITES_T));
   bsites->allocated_scores = 2;
   bsites->scores = mm_malloc(sizeof(BEST_SITE_T) * bsites->allocated_scores);
-  memset(bsites->scores, 0, sizeof(BEST_SITES_T) * bsites->allocated_scores);
+  memset(bsites->scores, 0, sizeof(BEST_SITE_T) * bsites->allocated_scores);
   bsites->allocated_sites = 2;
   bsites->sites = mm_malloc(sizeof(int) * bsites->allocated_sites);
   memset(bsites->sites, 0, sizeof(int) * bsites->allocated_sites);
