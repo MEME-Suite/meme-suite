@@ -479,7 +479,7 @@ void jsonwr_log10num_value(JSONWR_T* jsonwr, double value, int prec) {
     write_value(jsonwr);
   } else { // negative infinity
     str_clear(jsonwr->value_buf);
-    str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, 0, 0);
+    str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, 0.0, 0.0);
     write_value(jsonwr);
   }
 }

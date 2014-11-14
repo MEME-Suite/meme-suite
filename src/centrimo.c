@@ -55,6 +55,10 @@ const char* CENTRIMO_USAGE =
   "                                in the <sequence file> (positive sequences) with\n"
   "                                the same regions in these sequences\n"
   "                                (negative sequences) using Fisher's exact test\n"
+  "     --flank                  reverse significance testing to find enrichment in\n"
+  "                                flanking regions\n"
+  "                                does not work with --local.\n"
+  "                                default: enrichment in central window\n"
   "     --bgfile <background>    background frequency model for PWMs;\n"
   "                                default: base frequencies in input sequences\n"
   "     --local                  compute the enrichment of all regions;\n"
@@ -126,6 +130,7 @@ typedef struct options {
   BOOLEAN_T local; // Compute the enrichment of all bins
   BOOLEAN_T noseq; // Do not store sequences in HTML output
   BOOLEAN_T neg_sequences; // Use a set of negative sequences
+  BOOLEAN_T flank; // Significant of flanking rather than central region
   BOOLEAN_T disc; // Use Fisher's Exact Test
   BOOLEAN_T mcc; // Calculate Matthews Corrlelation Coefficent
   BOOLEAN_T optimize_score;
@@ -317,7 +322,7 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
 
   // Define command line options.
-  const int num_options = 23;
+  const int num_options = 24;
   cmdoption const centrimo_options[] = { 
     {"bgfile", REQUIRED_VALUE}, 
     {"o", REQUIRED_VALUE}, 
@@ -338,6 +343,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"local", NO_VALUE},
     {"noseq", NO_VALUE},
     {"neg", REQUIRED_VALUE},
+    {"flank", NO_VALUE},
     {"disc", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"optimize_score", NO_VALUE},
@@ -355,6 +361,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->local = FALSE;
   options->noseq = FALSE;
   options->neg_sequences = FALSE;
+  options->flank = FALSE;
   options->disc = FALSE;
   options->mcc = FALSE;
   options->optimize_score = FALSE;
@@ -466,6 +473,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
       options->negseq_source = option_value;
       options->neg_sequences = TRUE;
     }
+    else if (strcmp(option_name, "flank") == 0) {
+      options->flank = TRUE;
+    }
     else if (strcmp(option_name, "disc") == 0) {
       options->disc = TRUE;
       options->mcc = TRUE;
@@ -507,6 +517,12 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   }
   if (options->max_win && options->min_win >= options->max_win) {
     fputs("You must specify --minreg smaller than --maxreg.\n", stderr);
+    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
+    exit(EXIT_FAILURE);
+  }
+  if (options->flank && options->local) {
+    fputs("You must specify only one of --local and --flank.\n", stderr);
     fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
         DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
     exit(EXIT_FAILURE);
@@ -616,6 +632,8 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence,
   // Record the position of best site
   if (best->used_scores >= best->allocated_scores) {
     best->allocated_scores *= 2;
+    if (best->used_scores >= best->allocated_scores)
+      best->allocated_scores = best->used_scores * 2;
     best->scores = mm_realloc(best->scores, sizeof(BEST_SITE_T) * best->allocated_scores);
   }
   a_score = best->scores+(best->used_scores);
@@ -625,8 +643,11 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence,
   a_score->used = seq_sites->used;
   best->used_scores++;
   // allocate memory for the sites, should be very rare
-  if ((best->used_sites + seq_sites->used) > best->allocated_sites) {
+  if ((best->used_sites + seq_sites->used) >= best->allocated_sites) {
     best->allocated_sites *= 2;
+    if ((best->used_sites + seq_sites->used) >= best->allocated_sites) {
+      best->allocated_sites = best->used_sites + seq_sites->used * 2;
+    }
     best->sites = mm_realloc(best->sites, sizeof(int) * best->allocated_sites);
   }
   for (i = 0; i < seq_sites->used; i++) {
@@ -1462,8 +1483,17 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
 
   // calculate the number of sites using the cumulative counts
   pve_sites = pve_c_counts->sites[right] - (left ? pve_c_counts->sites[left - 1] : 0);
+  // Binomial test reversing signicance: testing enrichment in flanking regions
+  if (options->flank) {
+    pve_sites = pve_c_counts->total_sites - pve_sites;
+    bins = n_bins - bins; // reverse role of flanking and in bin regions
+  }
   if (options->neg_sequences) {
     neg_sites = neg_c_counts->sites[right] - (left ? neg_c_counts->sites[left - 1] : 0);
+  // Binomial test reversing signicance: testing enrichment in flanking regions
+    if (options->flank) {
+      neg_sites = neg_c_counts->total_sites - neg_sites;
+    }
   }
   // calculate window significance
   if (options->disc) {
@@ -1628,7 +1658,16 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     } else {
       pos = seq_len - 1;
       // loop over centered window sizes increasing
-      for (spread=2*min_win-1; spread <= max_spread; spread += 4) {
+      int min_spread = 2*min_win-1, loop_end = max_spread, incr = 4, end_sign = 1;
+      // in flankimo mode, loop in the opposite order so we do not discard insignificant
+      // cases as a result of widening the centre when widening the flanks is what we care about
+      if (options->flank) {
+	SWAP(int,min_spread,loop_end);
+	end_sign = -1;
+	incr = -4;
+      }
+      // was spread <= max_spread
+      for (spread=min_spread; end_sign*(loop_end - spread) >= 0; spread += incr) {
         test_window(options, log_pvalue_thresh, n_bins, log_n_tests,
             buffers->pos_c_counts, buffers->neg_c_counts, pos, spread,
             &best_ignore_count, current_windows, seqN, neg_seqN);
@@ -1712,8 +1751,10 @@ BEST_SITES_T* create_best_sites(int seqlen, int seqn) {
   memset(bsites, 0, sizeof(BEST_SITES_T));
   bsites->allocated_scores = 2;
   bsites->scores = mm_malloc(sizeof(BEST_SITE_T) * bsites->allocated_scores);
+  memset(bsites->scores, 0, sizeof(BEST_SITES_T) * bsites->allocated_scores);
   bsites->allocated_sites = 2;
   bsites->sites = mm_malloc(sizeof(int) * bsites->allocated_sites);
+  memset(bsites->sites, 0, sizeof(int) * bsites->allocated_sites);
   return bsites;
 }
 
