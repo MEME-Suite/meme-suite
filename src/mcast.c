@@ -320,49 +320,10 @@ static void build_scan_options_from_mcast_options(
         scan_options->CISML_FILENAME
       );
   const char *etc_dir = get_meme_etc_dir();
-  const char* CSS_STYLESHEET = "meme.css.xsl";
-  scan_options->css_stylesheet_path 
-    = make_path_to_file(etc_dir, CSS_STYLESHEET);
-  scan_options->css_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, CSS_STYLESHEET);
-  const char* CONSTANTS_STYLESHEET = "constants.xsl";
-  scan_options->constants_stylesheet_path
-    = make_path_to_file(etc_dir, CONSTANTS_STYLESHEET);
-  scan_options->constants_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, CONSTANTS_STYLESHEET);
-  const char* BLOCK_DIAGRAM_STYLESHEET = "block-diagram.xsl";
-  scan_options->diagram_stylesheet_path 
-    = make_path_to_file(etc_dir, BLOCK_DIAGRAM_STYLESHEET);
-  scan_options->diagram_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, BLOCK_DIAGRAM_STYLESHEET);
   scan_options->html_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.html");
-  const char* HTML_STYLESHEET = "mcast-to-html.xsl";
-  scan_options->html_stylesheet_path 
-    = make_path_to_file(etc_dir, HTML_STYLESHEET);
-  scan_options->html_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, HTML_STYLESHEET);
-  const char* TEXT_STYLESHEET = "mcast-to-text.xsl";
-  scan_options->text_stylesheet_path 
-    = make_path_to_file(etc_dir, TEXT_STYLESHEET);
-  scan_options->text_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, TEXT_STYLESHEET);
   scan_options->text_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.txt");
-  const char* BED_STYLESHEET = "mcast-to-bed.xsl";
-  scan_options->bed_stylesheet_path 
-    = make_path_to_file(etc_dir, BED_STYLESHEET);
-  scan_options->bed_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, BED_STYLESHEET);
-  scan_options->bed_path
-    = make_path_to_file(mcast_options->output_dirname, "mcast.bed");
-  const char* WIGGLE_STYLESHEET = "mcast-to-wiggle.xsl";
-  scan_options->wiggle_stylesheet_path 
-    = make_path_to_file(etc_dir, WIGGLE_STYLESHEET);
-  scan_options->wiggle_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, WIGGLE_STYLESHEET);
-  scan_options->wiggle_path
-    = make_path_to_file(mcast_options->output_dirname, "mcast.wig");
 
   scan_options->seq_filename = mcast_options->seq_filename;
   scan_options->allow_weak_motifs = TRUE;
@@ -1118,40 +1079,11 @@ static void write_mcast_results(
     options
   );
 
-  // Copy XML to HTML and CSS stylesheets to output directory
-  copy_file(options->html_stylesheet_path, options->html_stylesheet_local_path);
-  copy_file(options->bed_stylesheet_path, options->bed_stylesheet_local_path);
-  copy_file(options->text_stylesheet_path, options->text_stylesheet_local_path);
-  copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
-  copy_file(options->constants_stylesheet_path, options->constants_stylesheet_local_path);
-  copy_file(options->diagram_stylesheet_path, options->diagram_stylesheet_local_path);
-
   // Output HTML
-  print_xml_filename_to_filename_using_stylesheet(
-    options->mhmmscan_path,
-    options->html_stylesheet_local_path,
-    options->html_path
-  );
-
-  // Copy CisML to text stylesheets to output directory
-  copy_file(options->text_stylesheet_path, options->text_stylesheet_local_path);
 
   // Output text
-  print_xml_filename_to_filename_using_stylesheet(
-    options->cisml_path,
-    options->text_stylesheet_local_path,
-    options->text_path
-  );
 
-  // Copy CisML to text stylesheets to output directory
-  copy_file(options->bed_stylesheet_path, options->bed_stylesheet_local_path);
-
-  // Output BED
-  print_xml_filename_to_filename_using_stylesheet(
-    options->cisml_path,
-    options->bed_stylesheet_local_path,
-    options->bed_path
-  );
+  // Output BED/GFF
 }
 
 /******************************************************************************
