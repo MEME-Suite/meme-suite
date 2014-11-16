@@ -68,6 +68,7 @@
 
 #include <string.h>
 #include "fitevd.h"
+#include "regress.h"
 
 /* turn this on for debugging */
 //FIXME
@@ -588,15 +589,33 @@ static EVD em_exp(
   //
   // Initialize starting point for EM using guesses.
   //
+  // Set up arrays for regression
+  double *s = NULL;
+  double *gc = NULL;
   c = score_set.negatives_only ? 
     1.0 :				// All scores are negatives.
     (n - n_big - 1) / (double) n;	// Fraction less than e_max.
   if (dtype == D_EXP) {			// Initilize EXP parameters.
     mu1 = x_mean;			// Mean of (valid) data.
   } else {				// Intitialize GCEXP parameters.
+    // Set up arrays for regression
+    mm_resize(s, n, double);
+    mm_resize(gc, n, double);
+    scores = score_set.scores;
+    for (i=0; i<n; i++) {
+      s[i] = scores[i].s; 
+      gc[i] = scores[i].gc;
+      z[i] = 1;
+    }
+//FIXME
+    //double intercept, slope;
+    //double mse = w_regress(n, gc, s, z, &slope, &intercept);
+    //double mse = regress(n, gc, s, &slope, &intercept);
+    //fprintf(stderr, "intercept: %g slope %g MSE %g\n", intercept, slope, mse);
+    //exit(0);
+
     // Get score means of each third of GC-content sorted scores.
     double s_lo, s_mid, s_hi, g_lo, g_mid, g_hi;
-    scores = score_set.scores;
     for (s_lo=g_lo=i=0; i<n/3; i++) {
       s_lo += scores[i].s; 
       g_lo += scores[i].gc;
@@ -612,7 +631,7 @@ static EVD em_exp(
   sigma2 = fabs(x_max-e_max)/2;		// Put largest out 2sd.
   sx = x_mean * n;			// Invariant over iterations.
   if (TRACE) fprintf(stderr, "c = %f mu1 = %f mu2 = %f sigma2 = %f\n", c, mu1, mu2, sigma2);
-  
+
   //
   // EM.
   //
@@ -1975,8 +1994,8 @@ EVD_SET fit_score_distribution(
   return(evd_set);
 } // fit_score_distribution
 
-VERBOSE_T verbosity = NORMAL_VERBOSE;
 #ifdef MAIN
+VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 /******************************************************************************/
 /*

@@ -1,12 +1,3 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.1  2005/07/29 17:25:42  nadya
- * Initial revision
- *
- */
-
 #include "macros.h"
 
 /*
@@ -45,6 +36,47 @@ double regress(
   }
   mse = sqrt(mse);
   mse /= n;
+
+  return mse;
+}
+/*
+	w_regress
+
+	Weighted least squares regression on points (x,y,w) to give
+		y = mx + b
+
+	Returns the weighted root mean squared error of the fit.
+*/
+double w_regress(
+  int n,			/* number of points */
+  double *x,			/* x values */
+  double *y,			/* y values */
+  double *w,			/* weights */
+  double *m,			/* slope */
+  double *b 			/* y intercept */
+)
+{
+  int i;
+  double sx=0, sy=0, sw=0, sxx=0, sxy=0;
+  double mse=0;
+
+  for (i=0; i<n; i++) {
+    sx += x[i]*w[i];
+    sy += y[i]*w[i];
+    sw += w[i];
+    sxx += x[i]*x[i]*w[i];
+    sxy += x[i]*y[i]*w[i];
+  }
+
+  *m = (sw*sxy - sy*sx) / (sw*sxx - sx*sx);
+  *b = (sy - *m*sx)/sw;
+
+  for (i=0; i<n; i++) {
+    double err = (y[i] - (*m*x[i] + *b)) * w[i];
+    mse += err * err;
+  }
+  mse = sqrt(mse);
+  mse /= sw;
 
   return mse;
 }

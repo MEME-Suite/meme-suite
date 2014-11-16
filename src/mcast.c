@@ -810,6 +810,8 @@ static double mcast_read_and_score(
         int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);
         double n = end - start;
         gc = (get_seq_gc(end, sequence) - get_seq_gc(start, sequence)) / n;
+//FIXME 
+//fprintf(stdout, "GC: %.3f start %d end %d n %f end_gc %d start_gc %d span %d score %f\n", gc, start, end, n, get_seq_gc(end, sequence), get_seq_gc(start, sequence), span, viterbi_score);
 
         if (sample_score) {
           score_set->scores[score_index].s = viterbi_score;	/* unscaled score */
