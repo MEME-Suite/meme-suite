@@ -52,7 +52,7 @@ function make_logo(canvas, motif, rc) {
   return canvas;
 }
 
-function make_pwm_logo(canvas, pwm, rc, dots) {
+function make_pwm_logo(canvas, motif_link, eps_link, pwm, rc, dots) {
   if (pwm == null) {
     canvas.style.visibility = "hidden";
     return;
@@ -62,8 +62,14 @@ function make_pwm_logo(canvas, pwm, rc, dots) {
   if (rc) pspm.reverse_complement(alphabet);
   var logo = new Logo(alphabet, {x_axis: !dots, y_axis: !dots});
   logo.add_pspm(pspm, 0);
+  if (motif_link) {
+    make_download(motif_link, pspm.as_meme({"alphabet": alphabet, "with_header": true}), "text/plain", "motif.txt");
+  }
   canvas.width = canvas.width; // clear canvas
   size_logo_on_canvas(logo, canvas);
+  if (eps_link) {
+    make_download(eps_link, logo.as_eps(), "application/postscript", "logo.eps");
+  }
   canvas.style.visibility = "visible";
   add_draw_task(canvas, new DelayLogoTask(logo, canvas));
   return canvas;
@@ -324,11 +330,11 @@ function update_selected_spacing(manager) {
   var slogo_out;
   slogo_out = manager.block.querySelector(".sa_slogo_out");
   slogo_out.width = 0;
-  make_pwm_logo(slogo_out, manager.spacing.inferred_pwm, false);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"), manager.spacing.alignment_pwm[0], false, true);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"), manager.spacing.alignment_pwm[1], false, true);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"), manager.spacing.alignment_pwm[2], false, true);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"), manager.spacing.alignment_pwm[3], false, true);
+  make_pwm_logo(slogo_out, null, manager.block.querySelector(".sa_slogo_out_eps"), manager.spacing.inferred_pwm, false);
+  make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"), null, manager.block.querySelector(".sa_align_up_pos_eps"), manager.spacing.alignment_pwm[0], false, true);
+  make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"), null, manager.block.querySelector(".sa_align_up_neg_eps"), manager.spacing.alignment_pwm[1], false, true);
+  make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"), null, manager.block.querySelector(".sa_align_dn_pos_eps"), manager.spacing.alignment_pwm[2], false, true);
+  make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"), null, manager.block.querySelector(".sa_align_dn_neg_eps"), manager.spacing.alignment_pwm[3], false, true);
   update_sequence_list(manager);
   draw_overview_graph(manager);
   draw_sg(manager);

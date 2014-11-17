@@ -69,6 +69,8 @@ syntax: regexp
 ^etc/meme\.doc$
 # testing data files
 ^etc/.*_data.js$
+# generated from template.eps
+^etc/motif_logo_template\.js$
 # logging configuration
 logging.conf
 

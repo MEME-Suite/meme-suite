@@ -147,6 +147,21 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
+// get the rgb componets of the colour at the index
+Alphabet.prototype.get_rgb = function(alph_index) {
+  "use strict";
+  if (alph_index < 0 || alph_index >= this.symbols.length) {
+    throw new Error("BAD_ALPHABET_INDEX");
+  }
+  if (typeof this.symbols[alph_index].colour != "string") {
+    return {"red": 0, "green": 0, "blue": 0};
+  }
+  var colour = this.symbols[alph_index].colour;
+  var red = parseInt(colour.substr(0, 2), 16) / 255;
+  var green = parseInt(colour.substr(2, 2), 16) / 255;
+  var blue = parseInt(colour.substr(4, 2), 16) / 255;
+  return {"red": red, "green": green, "blue": blue};
+};
 // convert a symbol into the index
 Alphabet.prototype.get_index = function(letter) {
   "use strict";
@@ -311,6 +326,101 @@ Alphabet.prototype.as_meme = function() {
   } else {
     return "ALPHABET " + name_as_text(this.name) + "\n" + this.as_text() + "END ALPHABET\n";
   }
+};
+// returns a dictionary of the colours for EPS
+Alphabet.prototype._as_eps_dict = function() {
+  "use strict";
+  function rgb2hsl(rgb) {
+    "use strict";
+    var min, max, delta, h, s, l;
+    min = Math.min(rgb.red, rgb.green, rgb.blue);
+    max = Math.max(rgb.red, rgb.green, rgb.blue);
+    delta = max - min;
+    l = min + (delta / 2);
+    if (max == min) {
+      h = 0; // achromatic (grayscale)
+      s = 0;
+    } else {
+      if (l > 0.5) {
+        s = delta / (2 - max - min);
+      } else {
+        s = delta / (max + min);
+      }
+      if (max == rgb.red) {
+        h = (rgb.green - rgb.blue) / delta;
+        if (rgb.green < rgb.blue) h += 6;
+      } else if (max == rgb.green) {
+        h = ((rgb.blue - rgb.red) / delta) + 2;
+      } else {
+        h = ((rgb.red - rgb.green) / delta) + 4;
+      }
+      h /= 6;
+    }
+    return {"hue": h, "saturation": s, "lightness": l};
+  }
+  function hsl2rgb(hsl) {
+    "use strict";
+    function _hue(p, q, t) {
+      "use strict";
+      if (t < 0) t += 1;
+      else if (t > 1) t -= 1;
+      if (t < (1.0 / 6.0)) {
+        return p + ((q - p) * 6.0 * t);
+      } else if (t < 0.5) {
+        return q;
+      } else if (t < (2.0 / 3.0)) {
+        return p + ((q - p) * ((2.0 / 3.0) - t) * 6.0);
+      } else {
+        return p;
+      }
+    }
+    var r, g, b, p, q;
+    if (hsl.saturation == 0) {
+      // achromatic (grayscale)
+      r = hsl.lightness;
+      g = hsl.lightness;
+      b = hsl.lightness;
+    } else {
+      if (hsl.lightness < 0.5) {
+        q = hsl.lightness * (1 + hsl.saturation);
+      } else {
+        q = hsl.lightness + hsl.saturation - (hsl.lightness * hsl.saturation);
+      }
+      p = (2 * hsl.lightness) - q;
+      r = _hue(p, q, hsl.hue + (1.0 / 3.0));
+      g = _hue(p, q, hsl.hue);
+      b = _hue(p, q, hsl.hue - (1.0 / 3.0));
+    }
+    return {"red": r, "green": g, "blue": b};
+  }
+  function lighten_colour(rgb) {
+    "use strict";
+    var hsl = rgb2hsl(rgb);
+    hsl.lightness += (1.0 - hsl.lightness) * 2 / 3;
+    return hsl2rgb(hsl);
+  }
+  var i, sym, rgb;
+  var out = "/fullColourDict <<\n";
+  for (i = 0; i < this.ncore; i++) {
+    sym = this.get_symbol(i);
+    sym = sym.replace(/\\/g, "\\\\");
+    sym = sym.replace(/\(/g, "\\(");
+    sym = sym.replace(/\)/g, "\\)");
+    rgb = this.get_rgb(i);
+    out += " (" + sym + ") [" + rgb.red.toFixed(4) + " " + rgb.green.toFixed(4) + " " + rgb.blue.toFixed(4) + "]\n";
+  }
+  out += ">> def\n";
+  out += "/mutedColourDict <<\n";
+  for (i = 0; i < this.ncore; i++) {
+    sym = this.get_symbol(i);
+    sym = sym.replace(/\\/g, "\\\\");
+    sym = sym.replace(/\(/g, "\\(");
+    sym = sym.replace(/\)/g, "\\)");
+    rgb = lighten_colour(this.get_rgb(i));
+    out += " (" + sym + ") [" + rgb.red.toFixed(4) + " " + rgb.green.toFixed(4) + " " + rgb.blue.toFixed(4) + "]\n";
+  }
+  out += ">> def\n";
+  return out;
 };
 // return the alphabet name
 Alphabet.prototype.toString = function() {
@@ -671,7 +781,7 @@ Pspm.prototype.get_error = function(alphabet) {
   if (this.nsites === 0) {
     return 0;
   }
-  return (alphabet.get_size_core()-1) / (2 * Math.log(2)*this.nsites);
+  return (alphabet.get_size_core()-1) / (2 * Math.LN2 * this.nsites);
 };
 
 Pspm.prototype.get_motif_length = function() {
@@ -1096,6 +1206,100 @@ Logo.prototype.get_offset = function(row_index) {
     throw new Error("INDEX_OUT_OF_BOUNDS");
   }
   return this.pspm_column[row_index];
+};
+
+Logo.prototype._as_eps_data = function(errbars) {
+  var i, j, pos, stack_pos, pspm, stack, sym, out;
+  out = "";
+  for (i = 0; i < this.rows; i++) {
+    out += "\nStartLine\n";
+    // Indent
+    for (j = 0; j < this.pspm_column[i]; j++) {
+      out += "() startstack\nendstack\n\n";
+    }
+    pspm = this.pspm_list[i];
+    if (pspm.get_left_trim() > 0) {
+      out += "MuteColour\nDrawTrimEdge\n" + pspm.get_left_trim() + " DrawTrimBg\n";
+    }
+    for (pos = 0; pos < pspm.get_motif_length(); pos++) {
+      if (pos != 0 && pos == pspm.get_left_trim()) { // enable full colour
+        out += "DrawTrimEdge\nRestoreColour\n";
+      } else if (pos == (pspm.get_motif_length() - pspm.get_right_trim())) {
+        out += "MuteColour\n" + pspm.get_right_trim() + " DrawTrimBg\n";
+      }
+      out += "(" + (pos + 1) + ") startstack\n";
+      stack = pspm.get_stack(pos, this.alphabet);
+      for (stack_pos = 0; stack_pos < stack.length; stack_pos++) {
+        sym = stack[stack_pos];
+        out += " " + (sym.get_scale() * this.alphabet.get_ic()) + " (" + sym.get_symbol() + ") numchar\n";
+      }
+      if (errbars) {
+        out += " " + pspm.get_error() + " Ibeam\n";
+      }
+      out += "endstack\n\n";
+    }
+    if (pspm.get_right_trim() > 0 || pspm.get_left_trim() == pspm.get_motif_length()) {
+      out += "RestoreColour\n";
+    }
+    out += "EndLine\n";
+  }
+  return out;
+};
+
+Logo.prototype.as_eps = function(options) {
+  "use strict";
+  var LOGOHEIGHT = 7.5; // default height of line in cm
+  var cm2pts, height, width, now, errbars;
+  if (typeof options !== "object" || options == null) {
+    options = {};
+  }
+  cm2pts = 72 / 2.54;
+  if (typeof options.logo_height == "number") {
+    height = options.logo_height;
+  } else {
+    height = LOGOHEIGHT * this.rows;
+  }
+  if (typeof options.logo_width == "number") {
+    width = options.logo_width;
+  } else {
+    width = this.columns + 2;
+  }
+  now = new Date();
+  errbars = (typeof options.show_error_bar == "boolean" ? options.show_error_bar : false);
+  var values = {
+    "LOGOHEIGHT": height,
+    "LOGOWIDTH": width,
+    "BOUNDINGHEIGHT": Math.round(height * cm2pts),
+    "BOUNDINGWIDTH": Math.round(width * cm2pts),
+    "LOGOLINEHEIGHT": (height / this.rows),
+    "CHARSPERLINE": this.columns,
+    "BARBITS": this.alphabet.get_ic(),
+    "LOGOTYPE": (this.alphabet.has_complement() ? "NA" : "AA"),
+    "CREATIONDATE": now.getDate() + "." + (now.getMonth() + 1) + "." + now.getFullYear() + " " + now.getHours() + ":" + now.getMinutes() + ":" + now.getSeconds(),
+    "ERRORBARFRACTION": (typeof options.error_bar_fraction == "number" ? options.error_bar_fraction : 1.0),
+    "TICBITS": (typeof options.ticbits == "number" ? options.ticbits : 1.0),
+    "TITLE": (typeof options.title == "string" ? options.title : ""),
+    "FINEPRINT": (typeof options.fineprint == "string" ? options.fineprint : this.fine_text),
+    "XAXISLABEL": (typeof options.xaxislabel == "string" ? options.xaxislabel : ""),
+    "YAXISLABEL": (typeof options.yaxislabel == "string" ? options.yaxislabel : "bits"),
+    "SSC": (typeof options.ssc == "boolean" ? options.ssc : false),
+    "YAXIS": (typeof options.show_y_axis == "boolean" ? options.show_y_axis : this.y_axis),
+    "SHOWENDS": (typeof options.show_ends == "boolean" ? options.show_ends : false),
+    "ERRBAR": errbars,
+    "OUTLINE": (typeof options.show_outline == "boolean" ? options.show_outline : false),
+    "NUMBERING": (typeof options.show_numbering == "boolean" ? options.show_numbering : this.x_axis),
+    "SHOWINGBOX": (typeof options.show_box == "boolean" ? options.show_box : false),
+    "CREATOR": (typeof options.creator == "string" ? options.creator : "motif_logo.js"),
+    "FONTSIZE": (typeof options.label_font_size == "number" ? options.label_font_size : 12),
+    "TITLEFONTSIZE": (typeof options.title_font_size == "number" ? options.title_font_size : 12),
+    "SMALLFONTSIZE": (typeof options.small_font_size == "number" ? options.small_font_size : 6),
+    "TOPMARGIN" : (typeof options.top_margin == "number" ? options.top_margin : 0.9),
+    "BOTTOMMARGIN": (typeof options.bottom_margin == "number" ? options.bottom_margin : 0.9),
+    "COLORDICT": this.alphabet._as_eps_dict(),
+    "DATA": this._as_eps_data(errbars)
+  };
+  // now this requires that the script containing the template has been imported!
+  return motif_logo_template(values);
 };
 
 //======================================================================

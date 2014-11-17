@@ -22,9 +22,9 @@ var SpamoConst1 = {
   "spacer_base" : 3,
   "spacer_mid" : 10,
   "spacer_border" : 5,
-  "y_axis_label_start" : "# of Sequences with Spacing (total = ",
+  "y_axis_label_start" : "Number of Occurrences (total = ",
   "y_axis_label_end" : ")",
-  "x_axis_label" : "Spacings from Primary to Secondary Motif (Gap)",
+  "x_axis_label" : "Distance from Primary to Secondary Motif (gap)",
   "same_strand_label" : "Same Strand",
   "oppo_strand_label" : "Opposite Strand",
   "upstream_label" : "Upstream",
@@ -717,7 +717,7 @@ SpamoOrientGraph.prototype.draw_x_label = function(ctx, metrics) {
   ctx.fillStyle = SpamoConst2.xlabel_fontcolour;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
-  ctx.fillText("Spacings from Primary to Secondary Motif (Gap)", metrics.graph_width / 2, 0);
+  ctx.fillText("Distance from Primary to Secondary Motif (gap)", metrics.graph_width / 2, 0);
   ctx.restore();
 };
 
@@ -728,7 +728,7 @@ SpamoOrientGraph.prototype.draw_y_label = function(ctx, metrics) {
   ctx.textAlign = "center";
   ctx.translate(0, metrics.graph_height / 2);
   ctx.rotate(-(Math.PI / 2));
-  ctx.fillText("# of Sequences with Spacing", 0, 0);
+  ctx.fillText("Number of Occurrences", 0, 0);
   ctx.restore();
 };
 

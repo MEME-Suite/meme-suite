@@ -89,7 +89,6 @@ NORMAL_ETC_FILES = \
   prior1.plib \
   prior30.plib \
   spamo_graph.js \
-  spamo_template.eps \
   spamo_template.html \
   spamo_template.css \
   spamo_template.js \
@@ -111,6 +110,7 @@ BUILT_ETC_FILES = \
   mast-to-html.js.xsl \
   meme.css.xsl \
   motif_logo.js.xsl \
+  motif_logo_template.js \
   utilities.js.xsl
 
 %.xsl: %
@@ -129,6 +129,9 @@ constants.xsl: constants.xsl.in
 
 icons.xsl: ../doc/images/*_icon.png
 	$(PERL) generate_xsl_icons.pl $? > $@
+
+motif_logo_template.js: template.eps
+	$(PERL) generate_js_wrapped_template.pl motif_logo_template $? > $@
 
 logging.conf: logging.conf.in 
 	$(SED) $(SED_URLS) $? > $@
