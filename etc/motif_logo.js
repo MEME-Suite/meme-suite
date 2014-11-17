@@ -738,7 +738,7 @@ Pspm.prototype.reverse_complement = function(alphabet) {
   return this; //allow function chaining...
 };
 
-Pspm.prototype.get_stack = function(position, alphabet) {
+Pspm.prototype.get_stack = function(position, alphabet, ssc) {
   "use strict";
   var row, stack_ic, alphabet_ic, stack, i, sym;
   if (this.alph_length != alphabet.get_size_core()) {
@@ -746,6 +746,7 @@ Pspm.prototype.get_stack = function(position, alphabet) {
   }
   row = this.pspm[position];
   stack_ic = this.get_stack_ic(position, alphabet);
+  if (ssc) stack_ic -= this.get_error();
   alphabet_ic = alphabet.get_ic();
   stack = [];
   for (i = 0; i < this.alph_length; i++) {
@@ -1208,7 +1209,7 @@ Logo.prototype.get_offset = function(row_index) {
   return this.pspm_column[row_index];
 };
 
-Logo.prototype._as_eps_data = function(errbars) {
+Logo.prototype._as_eps_data = function(ssc, errbars) {
   var i, j, pos, stack_pos, pspm, stack, sym, out;
   out = "";
   for (i = 0; i < this.rows; i++) {
@@ -1228,7 +1229,7 @@ Logo.prototype._as_eps_data = function(errbars) {
         out += "MuteColour\n" + pspm.get_right_trim() + " DrawTrimBg\n";
       }
       out += "(" + (pos + 1) + ") startstack\n";
-      stack = pspm.get_stack(pos, this.alphabet);
+      stack = pspm.get_stack(pos, this.alphabet, ssc);
       for (stack_pos = 0; stack_pos < stack.length; stack_pos++) {
         sym = stack[stack_pos];
         out += " " + (sym.get_scale() * this.alphabet.get_ic()) + " (" + sym.get_symbol() + ") numchar\n";
@@ -1249,8 +1250,8 @@ Logo.prototype._as_eps_data = function(errbars) {
 Logo.prototype.as_eps = function(options) {
   "use strict";
   var LOGOHEIGHT = 7.5; // default height of line in cm
-  var cm2pts, height, width, now, errbars;
-  if (typeof options !== "object" || options == null) {
+  var cm2pts, height, width, now, ssc, errbars;
+  if (typeof options === "undefined") {
     options = {};
   }
   cm2pts = 72 / 2.54;
@@ -1265,7 +1266,8 @@ Logo.prototype.as_eps = function(options) {
     width = this.columns + 2;
   }
   now = new Date();
-  errbars = (typeof options.show_error_bar == "boolean" ? options.show_error_bar : false);
+  ssc = (typeof options.ssc == "boolean" ? options.ssc : false);
+  errbars = (typeof options.show_error_bar == "boolean" ? options.show_error_bar : ssc);
   var values = {
     "LOGOHEIGHT": height,
     "LOGOWIDTH": width,
@@ -1282,7 +1284,7 @@ Logo.prototype.as_eps = function(options) {
     "FINEPRINT": (typeof options.fineprint == "string" ? options.fineprint : this.fine_text),
     "XAXISLABEL": (typeof options.xaxislabel == "string" ? options.xaxislabel : ""),
     "YAXISLABEL": (typeof options.yaxislabel == "string" ? options.yaxislabel : "bits"),
-    "SSC": (typeof options.ssc == "boolean" ? options.ssc : false),
+    "SSC": ssc,
     "YAXIS": (typeof options.show_y_axis == "boolean" ? options.show_y_axis : this.y_axis),
     "SHOWENDS": (typeof options.show_ends == "boolean" ? options.show_ends : false),
     "ERRBAR": errbars,
@@ -1296,7 +1298,7 @@ Logo.prototype.as_eps = function(options) {
     "TOPMARGIN" : (typeof options.top_margin == "number" ? options.top_margin : 0.9),
     "BOTTOMMARGIN": (typeof options.bottom_margin == "number" ? options.bottom_margin : 0.9),
     "COLORDICT": this.alphabet._as_eps_dict(),
-    "DATA": this._as_eps_data(errbars)
+    "DATA": this._as_eps_data(ssc, errbars)
   };
   // now this requires that the script containing the template has been imported!
   return motif_logo_template(values);
@@ -1892,7 +1894,8 @@ function size_logo_on_canvas(logo, canvas, show_names, scale) {
 function draw_logo_on_canvas(logo, canvas, show_names, scale) {
   "use strict";
   var i, draw_name, draw_finetext, ctx, metrics, raster, pspm_i, pspm, 
-      offset, col_index, motif_position;
+      offset, col_index, motif_position, ssc;
+  ssc = false;
   draw_name = (typeof show_names === "boolean" ? show_names : (logo.get_rows() > 1));
   draw_finetext = (logo.fine_text.length > 0);
   ctx = canvas.getContext('2d');
@@ -1971,7 +1974,7 @@ function draw_logo_on_canvas(logo, canvas, show_names, scale) {
       if (col_index >= offset && col_index < (offset + pspm.get_motif_length())) {
         motif_position = col_index - offset;
         draw_stack_num(ctx, metrics, motif_position, raster);
-        draw_stack(ctx, metrics, pspm.get_stack(motif_position, logo.alphabet), raster);
+        draw_stack(ctx, metrics, pspm.get_stack(motif_position, logo.alphabet, ssc), raster);
       }
       ctx.translate(Math.round(metrics.stack_width), 0);
     }
