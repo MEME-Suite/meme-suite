@@ -1211,7 +1211,7 @@ EVD_SET calc_distr(
   }
 
   // Fit the distribution to the scores and lengths.
-  return(fit_score_distribution(dtype, score_set, H, maxiter1, maxiter2, EPS1, EPS2, size, lspan));
+  return(fit_score_distribution(dtype, score_set, H, maxiter1, maxiter2, EPS1, EPS2, size, MIN_SCORES, lspan));
 
 } // calc_distr 
 

@@ -256,14 +256,15 @@ extern int get_n(
 /**********************************************************************/
 extern EVD_SET fit_score_distribution(
   DISTR_T dtype,                        // Type of score distribution to fit.
-  SCORE_SET score_set,                          /* the set of scores and lens */
-  double H,                                     /* initial estimate for H */
-  int maxiter1,                                 /* maximum iterations for ML */
-  int maxiter2,                                 /* maximum iterations for N-R */
-  double eps1,                                  /* error tolerance for ML */
-  double eps2,                                  /* error tolerance for N-R */
-  int size,					/* size of length ranges */
-  double lspan 					/* minimum length ratio/group */
+  SCORE_SET score_set,                  /* the set of scores and lens */
+  double H,                             /* initial estimate for H */
+  int maxiter1,                         /* maximum iterations for ML */
+  int maxiter2,                         /* maximum iterations for N-R */
+  double eps1,                          /* error tolerance for ML */
+  double eps2,                          /* error tolerance for N-R */
+  int size,				/* size of length ranges */
+  int min_scores,			// minimum number of scores per group
+  double lspan 				/* minimum length ratio/group */
 );
 
 /**********************************************************************/
