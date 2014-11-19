@@ -78,9 +78,7 @@ static int TRACE = 0;        /* turn off debug trace */
 
 // The GC-content-dependent mean function
 // Linear:
-//#define MU1(gc, evd) ((evd).a + (evd).b*(gc))
-#define MU1(gc, a, b, d) ((a) + (b)*(gc))
-
+#define MU1(gc, a, b) ((a) + (b)*(gc))
 
 // FIXME CEG
 double MAX_RATIO = 100.0;
@@ -111,7 +109,6 @@ static void init_evd(EVD *evd) {
   // GC Exponential parameters.
   evd->a = 0;		
   evd->b = 0;		
-  evd->d = 1;		
   // Log likelihood (applies to both types of distributions).
   evd->L = 0.0;
 }
@@ -160,7 +157,6 @@ void print_score_set(DISTR_T dtype, SCORE_SET score_set, EVD evd) {
   } else if (dtype == D_GCEXP) {
     fprintf(out, "# a %G\n", evd.a);
     fprintf(out, "# b %G\n", evd.b);
-    fprintf(out, "# d %G\n", evd.d);
   }
   fprintf(out, "# mu2 %G\n", mu2);
   fprintf(out, "# sigma2 %G\n", sigma2);
@@ -612,7 +608,6 @@ static EVD em_exp(
 
     evd.a = x_mean;			// No GC dependence yet.
     evd.b = 0;
-    evd.d = 0;
     mu1 = x_mean;			// Mean of (valid) data.
   }
   mu2 = e_max;				// Expected largest score.
@@ -640,7 +635,7 @@ static EVD em_exp(
       x_i = scores->s;			// Score.
       if (dtype == D_GCEXP) { 		// Compute mu if GC-dependent.
         double g_i = scores->gc;	// GC-content of scored region.
-        mu1 = MU1(g_i, evd.a, evd.b, evd.d);
+        mu1 = MU1(g_i, evd.a, evd.b);
       }
       f1 = exp(-x_i/mu1)/mu1;				// Exponential.
       f2 = k1 * exp(- (x_i - mu2) * (x_i - mu2) / k2);	// Gaussian.
@@ -728,7 +723,7 @@ static EVD em_exp(
   The exponential distribution function is:
     pv = exp(-x/mu1(g)),
   where g is the GC content surronding the scored region with score x, and
-    mu1(g) = MU1(g, a, b, d)
+    mu1(g) = MU1(g, a, b)
 
   EM is used with ML/N-R in the M-step for the exponential distribution.
 
@@ -924,17 +919,19 @@ static EVD_SET fitexp(
 	{(x_i, g_i)}
 
   The maximum is found indirectly using the binned weighted means of scores
-  and GC contents instead of the raw tuples:
+  and GC contents instead of the raw tuples
 	{(w_mean_x_j, w_mean_gc_j)}.
+
+  or by using weighted regression (z_i) on the raw tuples.
+
+  The size of each of the bins is set via parameter min_scores for binning.
 
   This routine indirectly maximizes the (partial) augmented log likelihood function 
     L(X,Z|\theta_1, g_i) = \sum z_i (-x_i/\mu(g_i) - log(\mu(g_i)).
   
   It assumes that the mean of the random scores depends on the GC-content via
-  three parameters a, b, and d:
-    \mu(g) = MU1(g, a, b, d)
-
-  The three parameters are fit iteratively using Newton-Raphson.
+  the line:
+    \mu(g) = MU1(g, a, b) = b*g + a
 
   The initial estimates of the parameters in the EVD are updated.
   
@@ -952,18 +949,32 @@ static EVD ml_gcexp(
   double eps2		/* error tolerance for N-R */
 )
 {
-  int iter;
+  int i;
 
-  // Get evd.L (likelihood of term depending on a, b and d)
+  // Get evd.L (likelihood of term depending on a and b)
   // using the points (w_mean_gc, w_mean_s), the binned means weighted by z_i.
+
   int n = score_set.n;
   SCORE *scores = score_set.scores;    // Scores.
-  int nbins = n/min_scores;			// number of bins with at least min_scores points
-  if (nbins < 2) {
+  int nbins = (min_scores > 0) ? n/min_scores : 0;	// number of bins with at least min_scores points
+
+  if (nbins == 0) {	// Use weighted linear regression on raw points
+    // Move data into single X and Y arrays.
+    double *gc = NULL; mm_resize(gc, n, double);
+    double *s = NULL; mm_resize(s, n, double);
+    for (i=0; i<n; i++) {
+      gc[i] = scores[i].gc;
+      s[i] = scores[i].s;
+    }
+    // Perform weighted regression on raw points.
+    w_regress(n, gc, s, z, &(evd.b), &(evd.a));
+    myfree(gc);
+    myfree(s);
+    //myfree(w);
+  } else if (nbins == 1) {	// Use single mean ML estimate
     evd.a = mu1;	// GC-independent estimate.
-    evd.b = evd.d = 0;	// Mean is independent of GC due to lack of data.
-    return(evd);
-  } else {
+    evd.b = 0;		// Mean is independent of GC due to lack of data.
+  } else {		// Use linear regression on binned weighted means
     // Compute the weighted means in each bin.
     double binsize = (double) n / nbins;
     double *w_mean_gc = NULL; mm_resize(w_mean_gc, nbins, double);
@@ -972,14 +983,10 @@ static EVD ml_gcexp(
     int bin = 0, old_bin = 0;
     w_mean_gc[0] = 0;
     w_mean_s[0] = 0;
-    int i;
     for (i=0; i<n; i++) { // loop over points
       bin = i/binsize;
-      if (bin == old_bin) {
-	w_mean_gc[bin] += z[i] * scores[i].gc; 
-	w_mean_s[bin] += z[i] * scores[i].s; 
-	bin_sz += z[i];
-      } else {
+      // Output mean of old bin?
+      if (bin != old_bin) {
 	w_mean_gc[bin-1] /= bin_sz;
 	w_mean_s[bin-1] /= bin_sz;
 	w_mean_gc[bin] = 0;
@@ -987,6 +994,10 @@ static EVD ml_gcexp(
 	old_bin = bin;
 	bin_sz = 0;
       }
+      // Add point to current bin
+      w_mean_gc[bin] += z[i] * scores[i].gc; 
+      w_mean_s[bin] += z[i] * scores[i].s; 
+      bin_sz += z[i];
     } // each point
     // Normalize last bin.
     if (bin_sz > 0) {
@@ -997,31 +1008,9 @@ static EVD ml_gcexp(
     // Perform regression.
     double slope, intercept;
     regress(nbins, w_mean_gc, w_mean_s, &slope, &intercept);
-    // fprintf(stderr, "regress: a = %g b = %g\n", intercept, slope);
+    //fprintf(stderr, "regress: a = %g b = %g\n", intercept, slope);
     evd.a = intercept;
     evd.b = slope;
-    evd.d = 0;
-
-    // Free the space for the means.
-    myfree(w_mean_gc);
-    myfree(w_mean_s);
-    return(evd);
-
-//FIXME
-    // Estimate the parameters a, b, and d on the weighted means.
-    // Maximize the likelihood using Newton-Raphson on each parameter in turn.
-    evd.L = -BIG;			/* very small */
-    for (iter=0; iter<maxiter1; iter++) {
-      double L = evd.L;		// current value of expected log-likelihood
-      // a
-      evd = nr_gcexp(1, evd, nbins, w_mean_gc, w_mean_s, eps2, maxiter2);
-      // b
-      evd = nr_gcexp(2, evd, nbins, w_mean_gc, w_mean_s, eps2, maxiter2);
-      // d
-      evd = nr_gcexp(3, evd, nbins, w_mean_gc, w_mean_s, eps2, maxiter2);
-      //fprintf(stderr, "ml_gcexp: iter %d\n", iter);
-      if (L != -BIG && fabs((L-evd.L)/L) < eps1) break;
-    } /* iterations */
 
     // Free the space for the means.
     myfree(w_mean_gc);
@@ -1030,178 +1019,6 @@ static EVD ml_gcexp(
 
   return(evd);
 } // ml_gcexp
-
-
-/******************************************************************************/
-/*
-	gcexp_dE_dstar
-
-	First three partial derivatives (0,1,2) of the expectation of the augmented
-	log-likelihood of the the expontential function (gcexp) with respect to
-	one of the three free parameters defining 
-		mu_i = MU1(g_i, a, b, d)
-*/
-/******************************************************************************/
-static inline DERIV gcexp_dE_dstar (
-  int star,		// which parameter to take the partial derivative with respect to:
-  double a,		// star == 1
-  double b,		// star == 2
-  double d,		// star == 3
-  int n,		// number of bins
-  double *w_mean_gc,	// binned weighted mean: gc_i
-  double *w_mean_s 	// binned weighted mean: s_i
-)
-{
-  int i;
-  double dstar_0 = 0;
-  double dstar_1 = 0;
-  double dstar_2 = 0;
-  DERIV derivs;		// value, 1st and second partial derivs (output)
-
-  for (i=0; i<n; i++) {
-    double x_i = w_mean_s[i];
-    double g_i = w_mean_gc[i];
-    // Compute value of mu_i
-    //double mu_i = a + b * exp(d * g_i);	// zero-th derivative
-    double mu_i = MU1(g_i, a, b, d);
-    // Compute the first two partial derivatives of mu_i with respect 
-    double dmu_i_dstar;			// dmu_i/d*
-    double d2mu_dstar2;			// d^2mu_i/d*^2
-    // to chosen parameter (star).
-    switch (star) {
-     case 1:	// /da
-      dmu_i_dstar = 1;
-      d2mu_dstar2 = 0;
-      break;
-     case 2:	// /db
-      dmu_i_dstar = exp(d * g_i);
-      d2mu_dstar2 = 0;
-      break;
-     case 3:	// /dd
-      dmu_i_dstar = b * g_i * exp(d * g_i);
-      d2mu_dstar2 = b * g_i * g_i * exp(d * g_i);
-      break;
-    }
-    // Compute first two partial derivatives of the expected
-    // log-likelihood with respect to star.
-    dstar_0 += -x_i/mu_i - log(mu_i);		// 0-th derivative (E)
-    if (isnan(dstar_0)) {
-      fprintf(stdout, "dstar_0 isnan i: %d x_i %f g_i %f a %f b %f d %f mu_i %g L %g\n", i, x_i, g_i, a, b, d, mu_i, dstar_0);
-      fprintf(stderr, "dstar_0 isnan i: %d x_i %f g_i %f a %f b %f d %f mu_i %g L %g\n", i, x_i, g_i, a, b, d, mu_i, dstar_0);
-      exit(0);
-    }
-    dstar_1 += ((x_i-mu_i)/(mu_i*mu_i)) * dmu_i_dstar;	// 1st derivative (dE/d*)
-    dstar_2 += 
-      (((mu_i-2*x_i)/(mu_i*mu_i*mu_i)) * (dmu_i_dstar * dmu_i_dstar))
-      + (((x_i-mu_i)/(mu_i*mu_i)) * d2mu_dstar2)
-    ; 							// 2nd derivative (d^2E/d*^2)
-  }
-
-  // Return the expected log-likelihood and its first two derivatives with respect to variable "star".
-  derivs.L = dstar_0;
-  derivs.d1 = dstar_1;
-  derivs.d2 = dstar_2;
-  return(derivs);
-
-} // gcexp_dE_dstar
-
-/******************************************************************************/
-/*
-  nr_gcexp
-
-  Newton-Raphson to maximize the expected augmented log-likelihood with
-  respect to the chosen variable "star".
-
-  Returns the new value of the evd struct (with parameters and likelihood).
-*/
-/******************************************************************************/
-static inline EVD nr_gcexp(
-  int star,		// which parameter to take the partial derivative with 
-			// respect to: 1 = a, 2 = b, 3 = d.
-  EVD evd,
-  int n,		// number of bins
-  double *w_mean_gc,	// binned weighted mean: gc_i
-  double *w_mean_s,	// binned weighted mean: s_i
-  double eps,		// stopping criterion
-  int maxiter		// max. allowed iterations
-)
-{
-  int iter;
-  DERIV deriv;		// expected augmented log-likelihood and first 2 partials
-  EVD old_evd = evd;	// save the old EVD in case this fails
-  double scale;
-
-  // Get expected log-likelihood (L) and its first two partials with respect to "star".
-  deriv = gcexp_dE_dstar(star, evd.a, evd.b, evd.d, n, w_mean_gc, w_mean_s);
-  evd.L = deriv.L;				// Set this terms log-likelihood
-  if (fabs(deriv.d1) < eps) {
-    if (TRACE) fprintf(stderr, "nr_gcexp: already converged: star %d deriv.d1 %g\n", star, deriv.d1);
-    return(evd);	// Converged already.
-  }
-
-  /* Newton-Raphson loop */ 
-  for (iter=0; iter<maxiter; iter++) {
-    double L = deriv.L;			// current Expected log-likelihood
-
-    // Binary search to enforce mu > 0 constraint;
-    scale = 1;
-    while (scale > eps) {		// So we quit at some point even 
-                                        // if constraint can't be satisfied
-      // Newton-Raphson step:
-      switch (star) {
-	case 1:
-	  evd.a = old_evd.a - scale*deriv.d1/deriv.d2; 
-fprintf(stderr, "old a %g new a %g d1 %g d2 %g\n", old_evd.a, evd.a, deriv.d1, deriv.d2);
-          break;
-	case 2:
-	  evd.b = old_evd.b - scale*deriv.d1/deriv.d2;
-fprintf(stderr, "old b %g new b %g d1 %g d2 %g\n", old_evd.b, evd.b, deriv.d1, deriv.d2);
-          break;
-	case 3:
-	  evd.d = old_evd.d - scale*deriv.d1/deriv.d2; 
-fprintf(stderr, "old d %g new d %g d1 %g d2 %g\n", old_evd.d, evd.d, deriv.d1, deriv.d2);
-          break;
-      }
-
-      // Compute value of mu(min_gc) and mu(max_gc) to make
-      // sure constraint of mu > 0 is enforced (evd.min_t=min(GC) etc.).
-      //double mu_lo = evd.a + evd.b * exp(evd.min_t * evd.d);
-      //double mu_hi = evd.a + evd.b * exp(evd.max_t * evd.d);
-      double mu_lo = MU1(evd.min_t, evd.a, evd.b, evd.d);
-      double mu_hi = MU1(evd.max_t, evd.a, evd.b, evd.d);
-      if (mu_lo > 0 && mu_hi > 0) {
-        // Constraint on mu is satisfied; check that likelihood improved.
-	// Get expected log-likelihood (L) and its first two partials with respect to "star".
-	deriv = gcexp_dE_dstar(star, evd.a, evd.b, evd.d, n, w_mean_gc, w_mean_s);
-        if (evd.L < deriv.L) {
-          evd.L = deriv.L; 		// Set log-likelihood of this term's log-likelihood.
-          old_evd = evd;		// Successful iteration; update old_evd
-          break;			// quit binary search
-        } else {
-          if (TRACE) fprintf(stderr, "nr_gcexp: no improvement: iter %d star %d evd.L %g deriv.L %g old a %g new a %g\n", iter, star, evd.L, deriv.L, old_evd.a, evd.a);
-          return(old_evd);		// Likelihood did not improve so give up.
-        }
-      }
-      // Constraint not satisfied; decrease change in parameter by half.
-      scale *= 0.5;		
-    } // binary search
-    if (scale <= eps) {
-      if (TRACE) fprintf(stderr, "nr_gcexp: mu constraint failed: iter = %d star = %d\n", iter, star);
-      break;	// Constraint mu > 0 failed.
-    }
-    if (fabs(deriv.d1) < eps) {
-      if (TRACE) fprintf(stderr, "nr_gcexp: converged: iter = %d star = %d\n", iter, star);
-      break;	// Converged.
-    }
-  } /* Newton-Raphson */
-
-  if (TRACE && scale <= eps) fprintf(stderr, "NR: mu > 0 constraint failed-- star %d d.L %g\n", star, deriv.L);
-  if (TRACE && fabs(deriv.d1) < eps) fprintf(stderr, "NR: converged-- star %d d.L %g\n", star, deriv.L);
-  if (TRACE) fprintf(stderr, "NR out; star %d d.L %g\n", star, deriv.L);
-
-  return(old_evd);
-} /* nr_gcexp */
-
 
 /******************************************************************************/
 /*
@@ -1485,9 +1302,7 @@ double evd_set_pvalue(
 
   if (evd_set.dtype == D_GCEXP) {
     // get p-value given local GC-content.
-    //evd.mu1 = evd.a + evd.b * pow(t, evd.d);
-    //evd.mu1 = evd.a + evd.b * exp(t * evd.d);
-    evd.mu1 = MU1(t, evd.a, evd.b, evd.d);
+    evd.mu1 = MU1(t, evd.a, evd.b);
     pv = Exp_pvalue(evd, s);
     return(pv);
   } else if (evd_set.dtype == D_EXP) {
@@ -2112,7 +1927,9 @@ int main(int argc, char **argv)
     fprintf(stderr, "\t\t\tdefault: compute EVD\n");
     fprintf(stderr, "\t[-s <s>]\tsize of length groups; default: %d\n", size);
     fprintf(stderr, "\t[-ms <ms>]\tmininum number of scores per length\n"
-      "\t\t\t(orGC-content) group; default: %d\n", min_scores);
+      "\t\t\t(orGC-content) group.  Note: If <ms> is 0 and -gcexp is given,\n"
+      "\t\t\tthen no binning is done and weighted regression is used;\n"
+      "\t\t\tdefault: %d\n", min_scores);
     fprintf(
       stderr,
       "\t[-lr <lr>]\tminimum ratio of shortest (or lowest-GC) to\n"
@@ -2165,10 +1982,12 @@ int main(int argc, char **argv)
       stderr,
       "\n\tGCEXP: EM is used to fit a single mixture of a GC-dependent-mean-\n"
       "\texponential for null scores, and a Gaussian for non-null scores.\n"
-      "\tNewton-Raphson is used in the M-step to find the values of the\n"
-      "\tparameters 'a', 'b' and 'd' of the GC-dependent-mean-exponential\n"
-      "\tfunction: mu(g) = a+b*exp(d*g).  The null distribution is\n"
-      "\tf(x,g) = x**(-mu(g)).\n"
+      "\tThe exponential mean is assumed to be a linear function of GC-content:\n"
+      "\tmu(g)=a+b*g. Linear regression is used to fit the binned weighted means,\n"
+      "\tor weighted linear regression is used on the (GC,score) tuples\n"
+      "\tif -ms 0 is given. If -ms 1 is given, EM is effectively not used,\n"
+      "\tand the null distribution is fit to the unweighted (GC,score) tuples.\n"
+      "\tIn all cases, the null distribution is f(x,g) = x**(-mu(g)).\n"
     );
 
     return(1);
@@ -2224,6 +2043,11 @@ int main(int argc, char **argv)
     fprintf(stderr, "H must be <= %d\n", MAXH);
     return(1);
   }
+  if (min_scores == 0 && dtype != D_GCEXP) {
+    fprintf(stderr, "You must use -gcexp if you use -ms 0.\n");
+    return(1);
+  }
+  
 
   /* read in a set of scores and lengths */
   score_set = read_scores(dtype);	/* read scores */
@@ -2274,7 +2098,7 @@ int main(int argc, char **argv)
     EVD evd = evd_set.evds[0];
     fprintf(
       stdout,
-      "# n %d a %g b %g mu2 %g sigma2 %g c %g\n",
+      "# n %d a %.2g b %.2g mu2 %g sigma2 %g c %g\n",
       evd.n, evd.a, evd.b, evd.mu2, evd.sigma2, evd.c
     );
   }

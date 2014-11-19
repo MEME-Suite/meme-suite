@@ -57,26 +57,27 @@ double w_regress(
 )
 {
   int i;
-  double sx=0, sy=0, sw=0, sxx=0, sxy=0;
+  double s=0, sx=0, sy=0, sxx=0, sxy=0;
   double mse=0;
 
   for (i=0; i<n; i++) {
-    sx += x[i]*w[i];
-    sy += y[i]*w[i];
-    sw += w[i];
-    sxx += x[i]*x[i]*w[i];
-    sxy += x[i]*y[i]*w[i];
+    double ww = w[i];
+    s += ww;
+    sx += x[i]*ww;
+    sy += y[i]*ww;
+    sxx += x[i]*x[i]*ww;
+    sxy += x[i]*y[i]*ww;
   }
 
-  *m = (sw*sxy - sy*sx) / (sw*sxx - sx*sx);
-  *b = (sy - *m*sx)/sw;
+  *m = (s*sxy - sx*sy) / (s*sxx - sx*sx);
+  *b = (sxx*sy - sx*sxy)/(s*sxx - sx*sx);
 
   for (i=0; i<n; i++) {
     double err = (y[i] - (*m*x[i] + *b)) * w[i];
     mse += err * err;
   }
   mse = sqrt(mse);
-  mse /= sw;
+  mse /= n;
 
   return mse;
 }

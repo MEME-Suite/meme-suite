@@ -98,10 +98,9 @@ typedef struct evd {
   double mu2;				// Gaussian mean.
   double sigma2;			// Gaussian sd.	
   double c;				// Mixing parameter.
-  // GC Exponential parameters.
-  double a;                             // mu1(g) = a+b*g**d
-  double b;                             // mu1(g) = a+b*g**d
-  double d;                             // mu1(g) = a+b*g**d
+  // GC linear parameters.
+  double a;                             // mu1(g) = a+b*g
+  double b;                             // mu1(g) = a+b*g
   // Log likelihood (applies to both types of distributions).
   double L;                             /* log-likelihood */
 } EVD;
