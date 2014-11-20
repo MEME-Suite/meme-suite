@@ -52,23 +52,26 @@ function make_logo(canvas, motif, rc) {
   return canvas;
 }
 
-function make_pwm_logo(canvas, motif_link, eps_link, pwm, rc, dots) {
+function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name) {
   if (pwm == null) {
     canvas.style.visibility = "hidden";
+    if (motif_link) motif_link.style.visibility = "hidden";
+    if (eps_link) eps_link.style.visibility = "hidden";
     return;
   }
   var pspm;
-  pspm = new Pspm(pwm, "");
-  if (rc) pspm.reverse_complement(alphabet);
+  pspm = new Pspm(pwm, name);
   var logo = new Logo(alphabet, {x_axis: !dots, y_axis: !dots});
   logo.add_pspm(pspm, 0);
   if (motif_link) {
-    make_download(motif_link, pspm.as_meme({"alphabet": alphabet, "with_header": true}), "text/plain", "motif.txt");
+    make_download(motif_link, pspm.as_meme({"alphabet": alphabet, "with_header": true}), "text/plain", (typeof name == "string" ? name.replace(/ /g, "_") + ".meme" : "motif.meme"));
+    motif_link.style.visibility = "visible";
   }
   canvas.width = canvas.width; // clear canvas
   size_logo_on_canvas(logo, canvas);
   if (eps_link) {
-    make_download(eps_link, logo.as_eps(), "application/postscript", "logo.eps");
+    make_download(eps_link, logo.as_eps(), "application/postscript", (typeof name == "string" ? name.replace(/ /g, "_") + ".eps" : "logo.eps"));
+    eps_link.style.visibility = "visible"
   }
   canvas.style.visibility = "visible";
   add_draw_task(canvas, new DelayLogoTask(logo, canvas));
@@ -107,6 +110,39 @@ function make_minimal_spacing_diagram(spacing) {
   return canvas;
 }
 
+function make_alignment_eps(manager) {
+  "use strict";
+  var i, alignments, logo, pspm;
+  alignments = manager.spacing.alignment_pwm;
+  logo = new Logo(alphabet, {x_axis: false, y_axis: false});
+  for (i = 0; i < alignments.length; i++) {
+    if (alignments[i] != null) {
+      pspm = new Pspm(alignments[i], orient_desc[i]);
+      logo.add_pspm(pspm, 0);
+    }
+  }
+  var seqs_desc = "alignseqs_" + manager.primary.motif.id + "_with_" +
+    manager.secondary.motif.id + "_g" + manager.spacing.bin + "_o" +
+    manager.spacing.orient;
+  make_download(manager.block.querySelector(".sa_align_eps"), logo.as_eps(),
+      "application/postscript", seqs_desc);
+}
+
+function make_secondary_pair_eps(manager) {
+  "use strict";
+  var logo, motif, pspm, eps_content;
+
+  logo = new Logo(alphabet);
+  motif = manager.secondary.motif;
+  pspm = new Pspm(motif.pwm, motif.id, motif.ltrim, motif.rtrim, motif.nsites);
+  logo.add_pspm(pspm, 0);
+  pspm = new Pspm(manager.spacing.inferred_pwm);
+  logo.add_pspm(pspm, 0);
+  eps_content = logo.as_eps({"title": motif.id, "xaxislabel": "Inferred motif"});
+  make_download(manager.block.querySelector(".sa_slogo_eps"), eps_content,
+      "application/postscript", "inferred.eps");
+}
+
 function draw_overview_graph(manager) {
   "use strict";
   var canvas, hl, spacings, spacing, orients, i, j, counts, max_count, spamo_graph;
@@ -143,7 +179,10 @@ function draw_overview_graph(manager) {
   eps_ctx.register_font("18px Helvetica", "Helvetica", 18);
   spamo_graph.draw_graph(ctx, canvas.width, canvas.height);
   make_download(manager.block.querySelector(".sa_overview_graph_dl"),
-      eps_ctx.eps(), "application/postscript", "graph.eps");
+      eps_ctx.eps(), "application/postscript", 
+      "overview_" + manager.primary.motif.id + "_to_" +
+      manager.secondary.motif.id + "_g" + manager.spacing.bin + "_o" +
+      manager.spacing.orient + ".eps");
 }
 
 function draw_sg(manager) {
@@ -173,7 +212,7 @@ function draw_sg(manager) {
   eps_ctx.register_font("18px Helvetica", "Helvetica", 18);
   graph.draw_graph(ctx, canvas.width, canvas.height);
   make_download(manager.block.querySelector(".sa_selected_graph_dl"),
-      eps_ctx.eps(), "application/postscript", "graph.eps");
+      eps_ctx.eps(), "application/postscript", "selorient_" + manager.primary.motif.id + "_to_" + manager.secondary.motif.id + "_g" + manager.spacing.bin + "_o" + manager.spacing.orient + ".eps");
 }
 
 function make_name(motif, nbsp, should_link) {
@@ -310,31 +349,56 @@ function make_sdb_table() {
 
 function update_sequence_list(manager) {
   "use strict";
-  var textarea, format, seqs, mimetype, filename;
+  var textarea, format, seqs, mimetype, filename, desc, seqs_desc;
   textarea = manager.block.querySelector(".sa_contr_seqs");
   format = manager.block.querySelector(".sa_contr_seqs_format").value;
   seqs = manager.spacing.seqs;
   seqs = seqs.map( function (seqidx) { return data.sequence_names[seqidx]; } );
   mimetype = "text/plain";
-  filename = "contributing_sequences.txt";
+  desc =  "_g" + manager.spacing.bin + "_o" + manager.spacing.orient;
+  seqs_desc = manager.primary.motif.id + "_with_" + manager.secondary.motif.id + desc;
+  filename = "seqs_" + seqs_desc + ".txt";
   if (format == 1) {
     seqs = seqs.map( function (seqid) { return seqid.replace(/^([^:]+):(\d+)-(\d+)$/, "$1\t$2\t$3"); } );
     mimetype = "text/x-bed";
-    filename = "contributing_sequences.bed";
+    filename = "seqs_" + seqs_desc + ".bed";
   }
   textarea.value = seqs.join("\n");
   make_download(manager.block.querySelector(".sa_contr_seqs_dl"), textarea.value, mimetype, filename);
 }
 
 function update_selected_spacing(manager) {
-  var slogo_out;
+  var slogo_out, desc, seqs_desc;
   slogo_out = manager.block.querySelector(".sa_slogo_out");
   slogo_out.width = 0;
-  make_pwm_logo(slogo_out, null, manager.block.querySelector(".sa_slogo_out_eps"), manager.spacing.inferred_pwm, false);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"), null, manager.block.querySelector(".sa_align_up_pos_eps"), manager.spacing.alignment_pwm[0], false, true);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"), null, manager.block.querySelector(".sa_align_up_neg_eps"), manager.spacing.alignment_pwm[1], false, true);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"), null, manager.block.querySelector(".sa_align_dn_pos_eps"), manager.spacing.alignment_pwm[2], false, true);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"), null, manager.block.querySelector(".sa_align_dn_neg_eps"), manager.spacing.alignment_pwm[3], false, true);
+  desc =  " g" + manager.spacing.bin + " o" + manager.spacing.orient;
+  seqs_desc = manager.primary.motif.id + " with " + manager.secondary.motif.id + desc;
+  make_pwm_logo(slogo_out, manager.block.querySelector(".sa_slogo_out_meme"),
+      manager.block.querySelector(".sa_slogo_out_eps"),
+      manager.spacing.inferred_pwm, false,
+      manager.secondary.motif.id + " near " + manager.primary.motif.id + desc);
+  make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"),
+      manager.block.querySelector(".sa_align_up_pos_meme"),
+      manager.block.querySelector(".sa_align_up_pos_eps"),
+      manager.spacing.alignment_pwm[0], true,
+      "alignseqs up+ " + seqs_desc);
+  make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"),
+      manager.block.querySelector(".sa_align_up_neg_meme"),
+      manager.block.querySelector(".sa_align_up_neg_eps"),
+      manager.spacing.alignment_pwm[1], true,
+      "alignseqs up- " + seqs_desc);
+  make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"),
+      manager.block.querySelector(".sa_align_dn_pos_meme"),
+      manager.block.querySelector(".sa_align_dn_pos_eps"),
+      manager.spacing.alignment_pwm[2], true,
+      "alignseqs dn+ " + seqs_desc);
+  make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"),
+      manager.block.querySelector(".sa_align_dn_neg_meme"),
+      manager.block.querySelector(".sa_align_dn_neg_eps"),
+      manager.spacing.alignment_pwm[3], true,
+      "alignseqs dn- " + seqs_desc);
+  make_alignment_eps(manager);
+  make_secondary_pair_eps(manager);
   update_sequence_list(manager);
   draw_overview_graph(manager);
   draw_sg(manager);
