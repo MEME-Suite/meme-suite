@@ -80,8 +80,6 @@ static int TRACE = 0;        /* turn off debug trace */
 // Linear:
 #define MU1(gc, a, b) ((a) + (b)*(gc))
 
-// FIXME CEG
-double MAX_RATIO = 100.0;
 // FIXME TLB: for score-set
 char *OUTPUT_DIRNAME = "mcast_out";
 
@@ -880,11 +878,11 @@ static EVD_SET fitexp(
 #ifdef DEBUG_SCORE
         // FIXME CEG
         if (dtype==D_EXP) {
-	  fprintf(
-	    stderr, 
-	    "gc-bin %d min_t %g mid_t %g max_t %g n %d mu1 %g mu2 %g sigma2 %g c %g\n", 
-	    g, evd.min_t, evd.mid_t, evd.max_t, evd.n, evd.mu1, evd.mu2, evd.sigma2, evd.c
-	  );
+          fprintf(
+            stderr, 
+            "gc-bin %d min_t %g mid_t %g max_t %g n %d mu1 %g mu2 %g sigma2 %g c %g\n", 
+            g, evd.min_t, evd.mid_t, evd.max_t, evd.n, evd.mu1, evd.mu2, evd.sigma2, evd.c
+          );
         }
 #endif
         break;
@@ -1841,8 +1839,7 @@ EVD_SET fit_score_distribution(
   // Fit the appropriate distribution to scores and lengths.
   if (dtype == D_EXP || dtype == D_GCEXP) {
     int maxiter = 1000;        // Limit EM to this.
-    //evd_set = fitexp(dtype, score_set, maxiter, maxiter1, maxiter2, eps1, eps1, eps2, min_scores, lspan);
-    evd_set = fitexp(dtype, score_set, maxiter, maxiter1, maxiter2, eps1, eps1, eps2, min_scores, MAX_RATIO);
+    evd_set = fitexp(dtype, score_set, maxiter, maxiter1, maxiter2, eps1, eps1, eps2, min_scores, lspan);
   } else {
     evd_set = ml_evd(score_set, H, maxiter1, maxiter2, eps1, eps2, 0, size, min_scores, lspan, 1);
   }
@@ -2003,8 +2000,6 @@ int main(int argc, char **argv)
       min_scores = atoi(argv[++i]);
     } else if (!strcmp(argv[i], "-lr")) {
       lspan = atof(argv[++i]);      /* min. length ratio/group */
-//FIXME -- Get rid of common variable MAX_RATIO
-      MAX_RATIO = lspan;
     } else if (!strcmp(argv[i], "-s")) {
       size = atoi(argv[++i]);      /* size of length groups */
     } else if (!strcmp(argv[i], "-r")) {

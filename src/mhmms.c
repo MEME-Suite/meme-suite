@@ -1188,16 +1188,32 @@ void sort_and_print_scores
  * Calculate the score distribution.
  ***********************************************/
 EVD_SET calc_distr(
-  SCORE_SET score_set,			// Set of scores and lengths.
-  DISTR_T dtype,                        // Type of score distribution
-  BOOLEAN_T match_evalues		// Use match E-values?
+  SCORE_SET score_set,	  // Set of scores and lengths.
+  DISTR_T dtype,          // Type of score distribution
+  BOOLEAN_T match_evalues	// Use match E-values?
 )
 {
   double H = 0;				// don't use H 
   int maxiter1 = 10;			// max. iterations in L-H loop
   int maxiter2 = 20;			// max. iterations in N-R loop
   int size = 1000;			// size of length groups 
+  int min_scores;
   double lspan = 1.5;			// min. length ratio/group 
+
+  switch(dtype) {
+    case D_EVD:
+      lspan = 1.5;
+      min_scores = 200;
+      break;
+    case D_EXP:
+      lspan = 1.025;
+      min_scores = 200;
+      break;
+    case D_GCEXP:
+      lspan = 101;
+      min_scores = 0;
+      break;
+  }
 
   //
   // If using match E-values instead of score E-values, set all
@@ -1211,7 +1227,7 @@ EVD_SET calc_distr(
   }
 
   // Fit the distribution to the scores and lengths.
-  return(fit_score_distribution(dtype, score_set, H, maxiter1, maxiter2, EPS1, EPS2, size, MIN_SCORES, lspan));
+  return(fit_score_distribution(dtype, score_set, H, maxiter1, maxiter2, EPS1, EPS2, size, min_scores, lspan));
 
 } // calc_distr 
 
@@ -1769,8 +1785,9 @@ int main (int argc, char *argv[])
     // Store the score, ID, length and comment for later printing. 
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
-    store_sequence(alph,
-                   motif_scoring,
+    store_sequence(
+       alph,
+       motif_scoring,
 		   FALSE, // Don't print in mhmmscan format.
 		   output_width, 
 		   sequence, 

@@ -48,9 +48,6 @@
 //FIXME TLB
 char *OUTPUT_DIRNAME;
 
-#ifdef MAIN
-double MAX_RATIO;
-#endif
 typedef enum { MEME_FORMAT, TRANSFAC_FORMAT } MOTIF_FORMAT_T;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -198,8 +195,6 @@ static void process_command_line(
       if (options->max_gap < 0) {
         die("max_gap must be positve!");
       }
-    } else if (strcmp(option_name, "max-ratio") == 0) {
-      MAX_RATIO = atof(option_value);
     } else if (strcmp(option_name, "max-stored-scores") == 0) {
       options->max_stored_scores = atoi(option_value);
       if (options->max_gap < 0) {
@@ -591,8 +586,7 @@ BOOLEAN_T calc_init_distr(
   BOOLEAN_T got_evd = FALSE;
   *evd_set = calc_distr(
     *score_set, // Set of scores.  
-//FIXME
-    D_EXP,	// Exponential score distribution
+    D_GCEXP,	// Exponential score distribution
     TRUE	// Use match E-values.
   );
 
@@ -1006,9 +1000,8 @@ static EVD_SET calculate_statistics(
    * Calculate the E-values and store them as the keys.
    ***********************************************/
    EVD_SET evd_set = calc_distr(
-    *score_set,				// Set of scores.
-//FIXME
-    options->use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
+    *score_set,	// Set of scores.
+    D_GCEXP,
     TRUE				// Use match E-values.
   );
 
