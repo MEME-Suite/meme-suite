@@ -66,41 +66,15 @@ typedef struct mhmmscan_options {
   char*     sc_filename;         // File containing substitution scores. 
   char*     seq_filename;        // File containing the sequences. 
 
-  char *html_stylesheet_path; // Path to master copy of HTML stlesheet for CisML
-  char *html_stylesheet_local_path; // Path to working copy of HTML stylesheet for CisML
-  char *css_stylesheet_path; // Path to master copy of CSS style sheet for CisML
-  char *css_stylesheet_local_path; // Path to working copy of CSS stylesheet for CisML
-  char *constants_stylesheet_path; // Path to master copy of constants style sheet for CisML
-  char *constants_stylesheet_local_path; // Path to working copy of constants style sheet for CisML
-  char *diagram_stylesheet_path; // Path to master copy of CSS style sheet for CisML
-  char *diagram_stylesheet_local_path; // Path to working copy of CSS stylesheet for CisML
-  char *text_stylesheet_path; // Path to master copy of plain-text stylesheet for CisML
-  char *text_stylesheet_local_path; // Path to working copy of text stylesheet for CisML
-  char *bed_stylesheet_path; // Path to master copy of BED stylesheet for CisML
-  char *bed_stylesheet_local_path; // Path to working copy of BEDsheet for CisML
-  char *gff_stylesheet_path; // Path to master copy of GFF stylesheeet for CisML
-  char *gff_stylesheet_local_path; // Path to working copy of GFF stylesheet for CisML
-  char *wiggle_stylesheet_path; // Path to master copy of wiggle stylesheeet for CisML
-  char *wiggle_stylesheet_local_path; // Path to working copy of GFF stylesheet for CisML
   char *html_path; // Path to MHMMSCAN HTML output file
   char *text_path; // Path to MHMMSCAN plain-text output file
   char *gff_path; // Path to MHMMSCAN GFF output file
-  char *bed_path; // Path to MHMMSCAN BED output file
-  char *wiggle_path; // Path to MHMMSCAN wiggle output file
   char *mhmmscan_path; // Pathe to MHMMSCAN XML output file
   char *cisml_path; // Path to CisML XML output file
 
-  const char* HTML_STYLESHEET;  // Name of HTML XSLT stylesheet.
-  const char* CSS_STYLESHEET;   // Name of CSS stylesheet.
-  const char* BLOCK_DIAGRAM_STYLESHEET;   // Name of CSS stylesheet.
-  const char* GFF_STYLESHEET;   // Name of GFF XSLT stylesheet.
-  const char* WIGGLE_STYLESHEET;   // Name of wiggle XSLT stylesheet.
-  const char* TEXT_STYLESHEET;  // Name of plain-text XSLT stylesheet.
   const char* HTML_FILENAME;    // Name of HTML output file.
   const char* TEXT_FILENAME;    // Name of plain-text output file.
   const char* GFF_FILENAME;     // Name of GFF output file.
-  const char* BED_FILENAME;     // Name of GFF output file.
-  const char* WIGGLE_FILENAME;  // Name of wiggle output file.
   const char* mhmmscan_filename;// Name of MHMMSCAN XML output file.
   const char* CISML_FILENAME;   // Name of CisML XML output file.
 
@@ -145,7 +119,6 @@ void print_mhmmscan_xml_file(
   int num_motifs,
   MOTIF_T *motifs,
   ARRAY_T *bgfreq,
-  char *stylesheet,
   int num_seqs,
   long num_residues
 );

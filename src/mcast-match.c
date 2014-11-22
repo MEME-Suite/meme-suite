@@ -1,5 +1,6 @@
 #include <assert.h>
-#include "mcast_match.h"
+#include "mcast-html.h"
+#include "mcast-match.h"
 #include "object-list.h"
 #include "utils.h"
 #include "cisml.h"
@@ -650,8 +651,7 @@ void print_mcast_matches_as_cisml(
     die("Couldn't open file %s for output.\n", options->cisml_path);
   }
 
-	const char *stylesheet = options->HTML_STYLESHEET; 
-  print_cisml_start(out, options->program, TRUE, stylesheet, TRUE);
+  print_cisml_start(out, options->program, TRUE, NULL, TRUE);
 
   fprintf(out, "<parameters>\n");
   fprintf(
@@ -705,23 +705,27 @@ void print_mcast_matches_as_cisml(
 }
 
 /**********************************************************************
-  print_mcast_matches_as_text
+  print_mcast_matches_as_gff
 
-  Print a heap of mcast_matches as plain text.
+  Print a heap of mcast_matches as gff.
 **********************************************************************/
-void print_mcast_matches_as_text(
+void print_mcast_matches_as_gff(
   BOOLEAN_T stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
   MHMMSCAN_OPTIONS_T *options
 ) {
-
   assert(options != NULL);
   assert(mcast_matches != NULL);
 
+  FILE *out = fopen(options->gff_path, "w");
+  if (!out) {
+    die("Couldn't open file %s for output.\n", options->gff_path);
+  }
+
   // Print header line
   fprintf(
-    stdout,
+    out,
     "#pattern name\t"
     "sequence name\t"
     "start\t"
@@ -752,7 +756,7 @@ void print_mcast_matches_as_text(
       size_t start = get_mcast_match_start(match);
       size_t stop = get_mcast_match_stop(match);
       fprintf(
-        stdout,
+        out,
         "cluster-%d\t%s\t%zd\t%zd\t%g\t%.5g\t%.5g\t%.5g\t%s\n",
         id,
         seq_name,
@@ -765,6 +769,87 @@ void print_mcast_matches_as_text(
         seq+1
       );
     }
+  }
+
+  fclose(out);
+}
+
+/**********************************************************************
+  print_mcast_matches_as_text
+
+  Print a heap of mcast_matches as plain text.
+**********************************************************************/
+void print_mcast_matches_as_text(
+  BOOLEAN_T stats_available,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
+  MHMMSCAN_OPTIONS_T *options
+) {
+
+  assert(options != NULL);
+  assert(mcast_matches != NULL);
+
+  FILE *out = NULL;
+  if (options->text_only) {
+    out = stdout;
+  }
+  else {
+    out = fopen(options->text_path, "w");
+    if (!out) {
+      die("Couldn't open file %s for output.\n", options->text_path);
+    }
+  }
+
+  // Print header line
+  fprintf(
+    out,
+    "#pattern name\t"
+    "sequence name\t"
+    "start\t"
+    "stop\t"
+    "score\t"
+    "p-value\t"
+    "E-value\t"
+    "q-value\t"
+    "matched sequence\n"
+  );
+
+  int i = 0;
+  for (i = 0; i < num_matches; ++i) {
+    MCAST_MATCH_T *match = mcast_matches[i];
+    double evalue = get_mcast_match_evalue(match);
+    double pvalue = get_mcast_match_pvalue(match);
+    double qvalue = get_mcast_match_qvalue(match);
+    if (!stats_available
+       || (
+         evalue <= options->e_thresh 
+         && pvalue <= options->p_thresh 
+         && qvalue <= options->q_thresh)
+     ) {
+      int id = get_mcast_match_cluster_id(match);
+      char *seq_name = get_mcast_match_seq_name(match);
+      char *seq = get_mcast_match_sequence(match);
+      double score = get_mcast_match_score(match);
+      size_t start = get_mcast_match_start(match);
+      size_t stop = get_mcast_match_stop(match);
+      fprintf(
+        out,
+        "cluster-%d\t%s\t%zd\t%zd\t%g\t%.5g\t%.5g\t%.5g\t%s\n",
+        id,
+        seq_name,
+        start,
+        stop,
+        score,
+        pvalue,
+        evalue,
+        qvalue,
+        seq+1
+      );
+    }
+  }
+
+  if (out != stdout) {
+    fclose(out);
   }
 }
 

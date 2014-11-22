@@ -6,7 +6,7 @@
     <title>MCAST</title>
     <script type="text/javascript">
       var motifs = new Array();
-      // @motif_array@
+      @motif_array@
 
       var wrap = undefined;//size to display on one line
       var wrap_timer;
@@ -1209,7 +1209,7 @@
       <h4>Sequence Database <a href="#databases_doc" class="help"><div class="help"/></a></h4>
       <div class="pad">
         <p>
-          The sequence database &quot;@cis:sequence-file/text()@&quot;
+          The sequence database &quot;@sequence_filename@&quot;
           was supplied to MCAST.
           </p>
           <table class="padded-table" border="0" >
@@ -1223,8 +1223,8 @@
             </thead>
             <tbody>
                 <tr>
-                  <td class="tnum">@num-sequences@</td>
-                  <td class="tnum">@num-residues@</td>
+                  <td class="tnum">@num_sequences@</td>
+                  <td class="tnum">@num_residues@</td>
                 </tr>
             </tbody>
             <tfoot>
@@ -1236,9 +1236,9 @@
         <h4>Motifs <a href="#motifs_doc" class="help"><div class="help"/></a></h4>
         <div class="pad">
           <p>
-            The following motifs were supplied to MCAST from &quot;@cis:pattern-file/text()@&quot;
+            The following motifs were supplied to MCAST from &quot;@pattern_filename@&quot;
           </p>
-          @best-possible-rc-matches@
+          @best_possible_rc_matches@
         </div>
       </div>
       <!-- Results -->
@@ -1266,19 +1266,19 @@
         <div class="subsection">
           <a name="version"/>
           <h5>MCAST version</h5>
-          @version@ (Release date: @release@)
+          @version@ (Release date: @release_date@)
         </div>
         <div class="subsection">
           <a name="command" />
           <h5>Command line summary</h5>
           <textarea rows="1" style="width:100%;" readonly="readonly">
-            @command-line@
+            @command_line@
           </textarea>
           <br />
-          Background letter frequencies (from @source@):
+          Background letter frequencies (from @bg_source@):
           <br/>
           <div style="margin-left:25px;">
-          @background-freqs@
+          @background_freqs@
           </div>
           <br />
         </div>      
@@ -1423,7 +1423,7 @@
       </span>
     <!-- This data is used by the javascript to create the detailed views -->
     <form>
-      @java script data@
+      @java_script_data@
     </form>
     <span class="sequence" id="ruler" style="visibility:hidden; white-space:nowrap;">ACGTN</span>
     <br/>

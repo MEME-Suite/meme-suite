@@ -17,7 +17,7 @@
 #include "cisml.h"
 #include "dir.h"
 #include "fasta-io.h"
-#include "fimo-html.h"
+#include "fimo-html-string.h"
 #include "hash_alph.h"
 #include "heap.h"
 #include "io.h"

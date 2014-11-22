@@ -143,7 +143,7 @@ libcommon_la_SOURCES = \
   mast-util.c \
   match.c \
   matrix.c \
-  mcast_match.c \
+  mcast-match.c \
   meme-sax.c \
   metameme.c \
   mhmm.c \
@@ -369,7 +369,7 @@ mast2txt_SOURCES = \
 
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
-mcast_SOURCES = mcast.c
+mcast_SOURCES = mcast.c mcast-html.c
 
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la
@@ -502,6 +502,7 @@ EXTRA_DIST = \
   empirical-qvalue.h \
   evomodel.h \
   fasta-io.h \
+  fimo-html-string.h \
   fisher_exact.h \
   fcodon.h \
   fitevd.h \
@@ -554,7 +555,9 @@ EXTRA_DIST = \
   mast.h \
   match.h \
   matrix.h \
-  mcast_match.h \
+  mcast-html.h \
+  mcast-html-string.h \
+  mcast-match.h \
   meme-dtd.h \
   meme.h \
   meme-sax.h \

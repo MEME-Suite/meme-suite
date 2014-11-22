@@ -29,7 +29,8 @@
 #include "heap.h"
 #include "io.h"
 #include "log-hmm.h"
-#include "mcast_match.h"
+#include "mcast-html.h"
+#include "mcast-match.h"
 #include "mhmm.h"
 #include "mhmms.h"
 #include "mhmm-state.h"
@@ -39,6 +40,7 @@
 #include "object-list.h"
 #include "prior-reader-from-psp.h"
 #include "prior-reader-from-wig.h"
+#include "qvalue.h"
 #include "red-black-tree.h"
 #include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
@@ -48,6 +50,8 @@
 typedef enum { MEME_FORMAT, TRANSFAC_FORMAT } MOTIF_FORMAT_T;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+const int IGNORE_QUERY_LENGTH = 1;
 
 typedef struct mcast_options {
 
@@ -322,6 +326,8 @@ static void build_scan_options_from_mcast_options(
   const char *etc_dir = get_meme_etc_dir();
   scan_options->html_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.html");
+  scan_options->gff_path
+    = make_path_to_file(mcast_options->output_dirname, "mcast.gff");
   scan_options->text_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.txt");
 
@@ -552,7 +558,6 @@ BOOLEAN_T calc_init_distr(
     int num_matches = get_num_nodes(mcast_match_heap);
     MCAST_MATCH_T **mcast_matches = mm_malloc(num_matches * sizeof(MCAST_MATCH_T *));
     int i = 0;
-    const int IGNORE_QUERY_LENGTH = 1;
     for (i= 0; i < num_matches; ++i) {
       mcast_matches[i] = pop_heap_root(mcast_match_heap);
       double score = get_mcast_match_score(mcast_matches[i]) - dp_threshold;
@@ -930,9 +935,101 @@ static double mcast_read_and_score(
   free_matrix(trace_matrix);
   free_match(complete_match);
   free_match(partial_match);
+  myfree(evd_set.evds);
 
   return min_pvalue_discarded;
 } // mcast_read_and_score
+
+/*************************************************************************
+* Calculate the e,p, and q-values of sequence scores and store them in the
+* matches.
+*************************************************************************/
+void calc_pq_values (
+  int num_matches,   
+  MCAST_MATCH_T **matches, // Sorted array storing retained matches
+  EVD_SET *evd_set, 	  // EVD parameters.
+  SCORE_SET *score_set, // Score collection
+  double dp_thresh, // Mininum allowed score
+  int n  // Number of sequences or matches.
+)    
+{
+  int i;
+  double gc;
+
+  if (evd_set->n <= 0) return;			// no EVD available 
+
+  // Get min(E-value) and sum of log(E).
+  evd_set->outliers = 0;			// Number with E < 1.
+  evd_set->min_e = BIG;				// Smallest E-value.
+  evd_set->sum_log_e = 0;			// Sum of log(E < 1).
+
+  // Calculate p-values for the sampled scores.
+  // This array does not come to us sorted.
+  ARRAY_T *sampled_pvalues = allocate_array(score_set->n);
+  for (i = 0; i < score_set->n; ++i) {
+    double score = score_set->scores[i].s;
+    gc = score_set->scores[i].gc;
+    double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, *evd_set);
+    set_array_item(i, pvalue, sampled_pvalues);
+  }
+  sort_array(FALSE, sampled_pvalues);
+
+  // Calculate p-values for the stored scores.
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      // We fit the score distribution using (score - dp_thresh)
+      // but the scores reported in the match are not adusted,
+      // so when evaluating p-values and E-values we have
+      // subtract the dp_thresh (minimum allowed score).
+      double score = get_mcast_match_score(matches[i]) - dp_thresh;
+      double gc = get_mcast_match_gc(matches[i]);
+      int gc_bin = evd_set_bin(gc, *evd_set);
+      set_mcast_match_gc_bin(matches[i], gc_bin);
+      double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, *evd_set);
+      set_mcast_match_pvalue(matches[i], pvalue);
+      set_mcast_match_evalue(matches[i], n * pvalue);
+    }
+  }
+
+  // The match pvalues may have changed, so we need to resort them
+  qsort(matches, num_matches, sizeof(MCAST_MATCH_T*), compare_mcast_match_pvalues);
+
+  // Create a simple array of pvalues in the same order as the matches.
+  ARRAY_T *pvalues = allocate_array(num_matches);
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      double pvalue = get_mcast_match_pvalue(matches[i]);
+      set_array_item(i, pvalue, pvalues);
+    }
+  }
+
+  // Calculate q-values.
+  compute_qvalues(
+    FALSE, // Don't stop with FDR
+    TRUE, // Try to esimate pi0
+    NULL, // Don't store pi-zero in a file.
+    NUM_BOOTSTRAPS,
+    NUM_BOOTSTRAP_SAMPLES,
+    NUM_LAMBDA,
+    MAX_LAMBDA,
+    score_set->num_scores_seen,
+    pvalues,
+    sampled_pvalues
+  );
+
+  // The pvalues array now contains the qvalues
+  // Transfer them to the matches.
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      double qvalue = get_array_item(i, pvalues);
+      set_mcast_match_qvalue(matches[i], qvalue);
+    }
+  }
+
+  free_array(sampled_pvalues);
+  free_array(pvalues);
+
+} // calc_pq_values
 
 /**************************************************************************
  * calculate_statistics
@@ -1041,23 +1138,32 @@ static void write_mcast_results(
 
   BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
 
-  if (options->text_only == TRUE) {
-    print_mcast_matches_as_text(stats_available, num_matches, mcast_matches, options);
+  if (!options->text_only) {
+    // Create output directory
+    if (create_output_directory(
+         options->output_dirname,
+         options->allow_clobber,
+         FALSE /* Don't print warning messages */
+        )
+      ) {
+      // Failed to create output directory.
+      die("Couldn't create output directory %s.\n", options->output_dirname);
+    }
+  }
+
+  print_mcast_matches_as_text(stats_available, num_matches, mcast_matches, options);
+  if (options->text_only) {
     return;
   }
 
-  // Create output directory
-  if (create_output_directory(
-       options->output_dirname,
-       options->allow_clobber,
-       FALSE /* Don't print warning messages */
-      )
-    ) {
-    // Failed to create output directory.
-    die("Couldn't create output directory %s.\n", options->output_dirname);
-  }
+  // Output BED/GFF
+  print_mcast_matches_as_gff(stats_available, num_matches, mcast_matches, options);
 
-  // Open the MHMMSCAN XML file for output
+  // Output HTML
+  print_mcast_matches_as_html(mcast_matches, options);
+
+
+  // Output the  MHMMSCAN XML file for MCAST
   print_mhmmscan_xml_file(
     options,
     score_set,
@@ -1066,12 +1172,11 @@ static void write_mcast_results(
     num_motifs,
     motifs,
     hmm->background,
-    NULL,
     num_seqs,
     score_set->total_length
   );
 
-  // Print the CisML XML
+  // Output CisML XML
   print_mcast_matches_as_cisml(
     stats_available,
     num_matches,
@@ -1079,11 +1184,6 @@ static void write_mcast_results(
     options
   );
 
-  // Output HTML
-
-  // Output text
-
-  // Output BED/GFF
 }
 
 /******************************************************************************
@@ -1287,6 +1387,7 @@ static void mcast(
   myfree(mcast_matches);
   myfree(score_set->scores);
   myfree(score_set);
+  myfree(evd_set.evds);
   free_mhmm(log_hmm);
   cleanup_mhmmscan_options(&scan_options);
 

@@ -357,6 +357,18 @@ void print_mcast_matches_as_cisml(
 );
 
 /**********************************************************************
+  print_mcast_matches_as_gff
+
+  Print a heap of mcast_matches as gff.
+**********************************************************************/
+void print_mcast_matches_as_gff(
+  BOOLEAN_T stats_available,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
+  MHMMSCAN_OPTIONS_T *options
+);
+
+/**********************************************************************
   print_mcast_matches_as_text
 
   Print a heap of mcast_matches as plain text.
