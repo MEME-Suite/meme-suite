@@ -268,7 +268,7 @@ fasta_io_SOURCES = fasta-io.c
 
 fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 fimo_LDADD = libcommon.la $(LIBXML2_LIBS)
-fimo_SOURCES = fimo.c
+fimo_SOURCES = fimo.c fimo-output.c
 
 fisher_exact_CFLAGS = -DFE_MAIN $(AM_CFLAGS)
 fisher_exact_LDADD = libcommon.la 
@@ -502,7 +502,7 @@ EXTRA_DIST = \
   empirical-qvalue.h \
   evomodel.h \
   fasta-io.h \
-  fimo-html-string.h \
+  fimo-output.h \
   fisher_exact.h \
   fcodon.h \
   fitevd.h \
