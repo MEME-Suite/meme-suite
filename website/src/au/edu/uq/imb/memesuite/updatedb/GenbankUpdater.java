@@ -25,10 +25,11 @@ import java.util.regex.Pattern;
  * Downloads genomes from GenBank in the specified groupings.
  */
 public class GenbankUpdater extends SequenceUpdater {
+  private String host;
+  private String path;
   private String[] groups;
   private int retain;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.genbank");
-  private static final String HOST = "ftp.ncbi.nih.gov";
   private static final int GENBANK_RETRIEVER_ID = 3;
   private static Pattern releaseNumPattern = Pattern.compile("^\\s*(\\d+)\\s*$");
   private static final int RETRY_COUNT = 3;
@@ -40,12 +41,14 @@ public class GenbankUpdater extends SequenceUpdater {
     super("GenBank Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, multiStatus);
 
     Properties conf = loadConf(GenbankUpdater.class, dbDir, "GenbankUpdater.properties");
+    host = conf.getProperty("host", "ftp.ncbi.nih.gov").trim();
+    path = conf.getProperty("path", "/genbank/").trim();
     groups = conf.getProperty("groups", "Bacteria Fungi").trim().split("\\s+");
     retain = getConfInt(conf, "retain", 1, null, 1);
   }
 
   protected int queryReleaseNumber(FTPClient ftp) throws IOException {
-    final String RELEASE_NUMBER_FILE = "/genbank/GB_Release_Number";
+    final String RELEASE_NUMBER_FILE = path + "GB_Release_Number";
     FTPFile file = ftp.mlistFile(RELEASE_NUMBER_FILE);
     if (file == null) throw new IOException("Could not find the release number file \"" +
         RELEASE_NUMBER_FILE + "\".");
@@ -82,7 +85,7 @@ public class GenbankUpdater extends SequenceUpdater {
     List<GenbankGenome> genomes = new ArrayList<GenbankGenome>();
     for (String group : groups) {
       logger.log(Level.INFO, "Looking for class " + group);
-      String genomesPath = "/genbank/genomes/" + group;
+      String genomesPath = path + "genomes/" + group;
       FTPFile[] genomeDirs = ftp.listDirectories(genomesPath);
       for (FTPFile genomeDir : genomeDirs) {
         if (!genomeDir.isDirectory() || genomeDir.getName().equals(".") || genomeDir.getName().equals("..")) continue;
@@ -116,7 +119,7 @@ public class GenbankUpdater extends SequenceUpdater {
         // this could happen if we're retrying
         if (!ftp.isConnected()) {
           // try to recreate the connection
-          if (!loginFtp(ftp, HOST)) throw new IOException("Unable to login to " + HOST);
+          if (!loginFtp(ftp, host)) throw new IOException("Unable to login to " + host);
         }
         return determineFtpSource(ftp, genome);
       } catch (IOException e) {
@@ -141,7 +144,7 @@ public class GenbankUpdater extends SequenceUpdater {
     try {
       logger.log(Level.INFO, "Starting Genbank update");
       ftp = new FTPClient();
-      if (!loginFtp(ftp, HOST)) return null;
+      if (!loginFtp(ftp, host)) return null;
       List<GenbankGenome> genomes = queryAvailableGenomes(ftp);
       if (genomes.isEmpty()) {
         logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
@@ -422,7 +425,7 @@ public class GenbankUpdater extends SequenceUpdater {
 
       @Override
       public String getRemoteHost() {
-        return HOST;
+        return host;
       }
 
       @Override

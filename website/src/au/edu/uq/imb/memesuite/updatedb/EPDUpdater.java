@@ -24,9 +24,9 @@ import java.util.regex.Pattern;
 public class EPDUpdater extends SequenceUpdater {
   private static final int EPD_RETRIEVER_ID = 5;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.epd");
-  private static final String HOST = "ftp.epd.unil.ch";
-  private static final String DIR = "/epd/views/";
   private static final Pattern NUM_RE = Pattern.compile("^epd(\\d+)\\.seq$");
+  private String host;
+  private String path;
   private int retain;
   private String category;
   private String listingName;
@@ -37,6 +37,8 @@ public class EPDUpdater extends SequenceUpdater {
     super("EPD Downloader", dataSource, dbLock, binDir, dbDir, worker, status);
 
     Properties conf = loadConf(EPDUpdater.class, dbDir, "EPDUpdater.properties");
+    host = conf.getProperty("host", "ftp.epd.unil.ch").trim();
+    path = conf.getProperty("path", "/epd/views/").trim();
     retain = getConfInt(conf, "retain", 1, null, 1);
     category = conf.getProperty("category.name", "Non-redundant and Special Databases");
     listingName = conf.getProperty("listing.name", "Eukaryotic Promoter Database");
@@ -49,16 +51,16 @@ public class EPDUpdater extends SequenceUpdater {
     FTPClient ftp = null;
     try {
       ftp = new FTPClient();
-      if (!loginFtp(ftp, HOST)) throw new IOException("Unable to login to remote host: " + HOST);
+      if (!loginFtp(ftp, host)) throw new IOException("Unable to login to remote host: " + host);
       // find available seq files
       progress.setTask("Querying files");
-      FTPFile[] files = ftp.listFiles(DIR, new EpdSeqFileFilter());
+      FTPFile[] files = ftp.listFiles(path, new EpdSeqFileFilter());
       progress.setTask("Processing files");
       logger.log(Level.INFO, "Found " + files.length + " EPD versions available for download.");
       Arrays.sort(files, new EpdSeqFileVersionComparator());
       for (int i = 0; i < retain && i < files.length; i++) {
         progress.setTask("Processing files", i, files.length);
-        EpdSource ftpSrc = new EpdSource(HOST, DIR, files[i]);
+        EpdSource ftpSrc = new EpdSource(host, path, files[i]);
         if (!sourceExists(ftpSrc, true)) {
           logger.log(Level.INFO, "Downloading: " + ftpSrc.getRemoteUrl());
           if (!downloadFtpSource(ftp, ftpSrc, true)) return null;

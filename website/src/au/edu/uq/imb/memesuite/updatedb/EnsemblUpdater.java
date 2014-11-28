@@ -14,10 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -31,13 +28,14 @@ import java.util.regex.Pattern;
  * This updates the Ensembl databases
  */
 public class EnsemblUpdater extends SequenceUpdater {
+  private String scrape;
+  private String host;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ensembl");
   private static Pattern dnaFilePattern1 = Pattern.compile("^.*\\.dna_sm\\.primary_assembly\\.fa\\.gz$");
   private static Pattern dnaFilePattern2 = Pattern.compile("^.*\\.dna_sm\\.toplevel\\.fa\\.gz$");
   private static Pattern aaFilePattern = Pattern.compile("^.*\\.pep\\.all\\.fa\\.gz$");
   private static Pattern abinitioFilePattern = Pattern.compile("^.*\\.pep\\.abinitio\\.fa\\.gz$");
   private static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
-  private static final String HOST = "ftp.ensembl.org";
   private static final String GENOMES = "Ensembl Genomes";
   private static final String AB_INITIO = "Ensembl Ab Initio Predicted Proteins";
   private static final int ENSEMBL_RETRIEVER_ID = 2;
@@ -48,6 +46,9 @@ public class EnsemblUpdater extends SequenceUpdater {
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus statusManager) {
     super("Ensembl Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
+    Properties conf = loadConf(EnsemblUpdater.class, dbDir, "EnsemblUpdater.properties");
+    scrape = conf.getProperty("scrape", "http://www.ensembl.org/info/data/ftp/index.html").trim();
+    host = conf.getProperty("host", "ftp.ensembl.org").trim();
   }
 
   protected List<EnsemblGenome> scrapeAvailableGenomes() {
@@ -55,7 +56,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     List<EnsemblGenome> genomes = new ArrayList<EnsemblGenome>();
     // get a listing of species
     try {
-      Document doc = Jsoup.connect("http://www.ensembl.org/info/data/ftp/index.html").get();
+      Document doc = Jsoup.connect(scrape).get();
       Elements rows = doc.select("table.data_table tbody tr");
       logger.log(Level.INFO, "Found " + rows.size() + " rows in genome table.");
       for (Element row : rows) {
@@ -95,7 +96,7 @@ public class EnsemblUpdater extends SequenceUpdater {
         // this could happen if we're retrying
         if (!ftp.isConnected()) {
           // try to recreate the connection
-          if (!loginFtp(ftp, HOST)) throw new IOException("Unable to log in to " + HOST);
+          if (!loginFtp(ftp, host)) throw new IOException("Unable to log in to " + host);
         }
         return determineFtpSource(ftp, genome);
       } catch (IOException e) {
@@ -138,7 +139,7 @@ public class EnsemblUpdater extends SequenceUpdater {
 
       ftp = new FTPClient();
       //ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream("/home/james/ftp_debug.txt")), true));
-      if (!loginFtp(ftp, HOST)) return null;
+      if (!loginFtp(ftp, host)) return null;
       for (EnsemblGenome genome : genomes) {
         try {
           checkWorkerTasks();
@@ -202,7 +203,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     }
   }
 
-  private static class EnsemblGenome extends AbstractFtpSource {
+  private class EnsemblGenome extends AbstractFtpSource {
     private String commonName;
     private String scientificName;
     private Alphabet alphabet;
@@ -251,7 +252,7 @@ public class EnsemblUpdater extends SequenceUpdater {
 
     @Override
     public String getRemoteHost() {
-      return HOST;
+      return host;
     }
 
     @Override
