@@ -182,11 +182,11 @@ int main(
   Resize(candidates, model->max_w+2, CANDIDATE); // motif candidates; max_w+2 in case -pal given 
   Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
 
-#ifdef UNIX
-  if (!no_print && VERBOSE) ignore_value(system("echo ''; echo CPU: `hostname`; echo '' "));
-#else
-  if (!no_print && VERBOSE) fprintf(text_output, "\nCPU: unknown\n\n");
-#endif // UNIX 
+  char *hostname;
+  hostname = HOSTNAME;
+  if (hostname[0] == '\0') hostname = "unknown";
+
+  if (!no_print && VERBOSE) fprintf(text_output, "\nCPU: %s\n\n", hostname);
   // print the command line 
   if (VERBOSE) {
     argv[0] = "meme";

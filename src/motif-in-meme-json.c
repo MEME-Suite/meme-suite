@@ -304,7 +304,14 @@ bool mhtml2_alph_strands(void *user_data, void *owner, const char *property, con
   return true;
 }
 
-bool mhtml2_freqs(void *user_data, void *owner, const char *property, void *value) {
+bool mhtml2_alph_revcomp(void *user_data, void *owner, const char *property, bool value) {
+  DATA_T* data;
+  data = (DATA_T*)owner;
+  data->strands = (value ? 2 : 1);
+  return true;
+}
+
+bool mhtml2_bgfreqs(void *user_data, void *owner, const char *property, void *value) {
   DATA_T* data;
   data = (DATA_T*)owner;
   data->background = (ARRAY_T*)value;
@@ -371,7 +378,7 @@ void* mhtml2_motif_create(void *user_data, void *owner, const int *index) {
   motif = mm_malloc(sizeof(MOTIF_T));
   memset(motif, 0, sizeof(MOTIF_T));
   motif->alph = alph_hold(data->alphabet);
-  motif->flags = (data->strands == 2 ? MOTIF_BOTH_STRANDS : 0);
+  motif->flags = (alph_has_complement(data->alphabet) && data->strands == 2 ? MOTIF_BOTH_STRANDS : 0);
   set_motif_strand('+', motif);
   motif->url = strdup("");
   return motif;
@@ -633,14 +640,8 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
         jd_lstr(1, NULL, NULL, NULL, NULL)
       ),
       jd_pobj("options", true, NULL, 
-        jd_obj(NULL, NULL, NULL, true, 3,
-          jd_pstr("distribution", true, NULL),
-          jd_pstr("strands", false, mhtml2_alph_strands),
-          jd_pobj("stop_conditions", true, NULL,
-            jd_obj(NULL, NULL, NULL, false, 1,
-              jd_pnum("count", false, NULL)
-            )
-          )
+        jd_obj(NULL, NULL, NULL, true, 1, // there are lots of other options but they're not important for reading motifs
+          jd_pbool("revcomp", false, mhtml2_alph_revcomp)
         )
       ),
       jd_pobj("alphabet", true, NULL,
@@ -663,14 +664,18 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
               )
             )  
           ),
-          jd_pstr("strands", false, mhtml2_alph_strands),
-          jd_plst("freqs", false, mhtml2_freqs,
+          jd_pstr("strands", false, mhtml2_alph_strands), // removed, now served by combination of alphabet and revcomp
+          jd_plst("freqs", false, mhtml2_bgfreqs, // moved outsize alphabet and turned into object
             jd_lnum(1, mhtml2_freqs_create, mhtml2_freqs_finalize, mhtml2_freqs_abort, mhtml2_freqs_set)
           )
         )
       ),
-      jd_plst("background", false, mhtml2_freqs,
-        jd_lnum(1, mhtml2_freqs_create, mhtml2_freqs_finalize, mhtml2_freqs_abort, mhtml2_freqs_set)
+      jd_pobj("background", false, NULL,
+        jd_obj(NULL, NULL, NULL, false, 1,
+          jd_plst("freqs", true, mhtml2_bgfreqs,
+            jd_lnum(1, mhtml2_freqs_create, mhtml2_freqs_finalize, mhtml2_freqs_abort, mhtml2_freqs_set)
+          )
+        )
       ),
       jd_pobj("sequence_db", true, NULL,
         jd_obj(NULL, NULL, NULL, false, 3,
@@ -868,7 +873,9 @@ ALPH_T* mhtml2_get_alphabet(void *data) {
  * 
  ****************************************************************************/
 int mhtml2_get_strands(void *data) {
-  return ((MHTML2_T*)data)->data->strands;
+  MHTML2_T *parser;
+  parser = ((MHTML2_T*)data);
+  return (alph_has_complement(parser->data->alphabet) ? parser->data->strands : 0);
 }
 
 /*****************************************************************************

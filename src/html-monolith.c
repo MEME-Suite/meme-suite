@@ -26,7 +26,8 @@ struct monolith_writer {
   char* search_dir;
   FILE* src;
   FILE* dest;
-  BOOLEAN_T autoclose;
+  bool autoclose;
+  bool minimize;
   RBTREE_T* replace;
   const char* variable;
   JSONWR_T* json_writer;
@@ -73,7 +74,7 @@ static int is_quote(void *ignored, int letter) {
 /*
  * Echo the file to the dest
  */
-static void echo_file(HTMLWR_T* htmlwr, BOOLEAN_T is_style, char *secondary_source) {
+static void echo_file(HTMLWR_T* htmlwr, bool is_style, char *secondary_source) {
   char buffer[CHUNK];
   size_t size_read;
   char *src_path;
@@ -131,11 +132,13 @@ static void base64enc_file(HTMLWR_T* htmlwr, char *mimetype, char *binary_source
           fputc(b64_enc[(bits24 >> 12) & 0x3F], htmlwr->dest);
           fputc(b64_enc[(bits24 >> 6) & 0x3F], htmlwr->dest);
           fputc('=', htmlwr->dest);
+          break;
         case 2:
           fputc(b64_enc[(bits24 >> 18) & 0x3F], htmlwr->dest);
           fputc(b64_enc[(bits24 >> 12) & 0x3F], htmlwr->dest);
           fputc('=', htmlwr->dest);
           fputc('=', htmlwr->dest);
+          break;
       }
     }
     if (ferror(src_file)) {
@@ -155,7 +158,7 @@ static void base64enc_file(HTMLWR_T* htmlwr, char *mimetype, char *binary_source
  * Takes the directory to search for sources, the name of the primary source.
  * Returns null if the primary source does not exist.
  */
-HTMLWR_T* htmlwr_create(const char* search_dir, const char* primary_source) {
+HTMLWR_T* htmlwr_create(const char* search_dir, const char* primary_source, bool minimize) {
   HTMLWR_T *htmlwr;
   char *src_path;
   FILE *src_file;
@@ -165,6 +168,7 @@ HTMLWR_T* htmlwr_create(const char* search_dir, const char* primary_source) {
   if (!src_file) return NULL;
   htmlwr = mm_malloc(sizeof(HTMLWR_T));
   memset(htmlwr, 0, sizeof(HTMLWR_T));
+  htmlwr->minimize = minimize;
   htmlwr->search_dir = strdup(search_dir);
   htmlwr->src = src_file;
   htmlwr->replace = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_strcpy, free);
@@ -215,14 +219,14 @@ void htmlwr_set_dest_path(HTMLWR_T* htmlwr, const char* path) {
   FILE *file;
   file = fopen(path, "w");
   if (!file) die("Failed to open destination file \"%s\" %s", path, strerror(errno));
-  htmlwr_set_dest_file(htmlwr, file, TRUE);
+  htmlwr_set_dest_file(htmlwr, file, true);
 }
 
 /*
  * htmlwr_set_dest_file
  * Sets the output file and if it should be closed automatically.
  */
-void htmlwr_set_dest_file(HTMLWR_T* htmlwr, FILE* file, BOOLEAN_T close) {
+void htmlwr_set_dest_file(HTMLWR_T* htmlwr, FILE* file, bool close) {
   if (htmlwr->dest) die("Destination file already set.\n");
   htmlwr->dest = file;
   htmlwr->autoclose = close;
@@ -253,7 +257,7 @@ const char* htmlwr_replacing(HTMLWR_T* htmlwr) {
  */
 JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
   int which;
-  BOOLEAN_T bad_name;
+  bool bad_name;
   char *name;
   const char *before, *after;
 
@@ -283,8 +287,8 @@ JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
       die("Impossible state");
       return NULL; // stop compiler complaining
     }
-    assert(!buf_unexpected(htmlwr->buffer, before, FALSE));
-    name = buf_fread_token(htmlwr->buffer, htmlwr->src, is_quote, NULL, FALSE, NULL, 500, NULL);
+    assert(!buf_unexpected(htmlwr->buffer, before, false));
+    name = buf_fread_token(htmlwr->buffer, htmlwr->src, is_quote, NULL, false, NULL, 500, NULL);
     bad_name = !regexec_or_die("source name", &(htmlwr->source_re), name, 0, NULL, 0);
     // ensure we have read enough to check the after chars
     buf_compact(htmlwr->buffer);
@@ -293,7 +297,7 @@ JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
     }
     buf_flip(htmlwr->buffer);
     // check everything matches
-    if (bad_name || buf_unexpected(htmlwr->buffer, after, FALSE)) {
+    if (bad_name || buf_unexpected(htmlwr->buffer, after, false)) {
       if (bad_name) {
         fprintf(stderr, "Bad file name.\n");
       } else {
@@ -307,7 +311,7 @@ JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
     if (which == 1 && (htmlwr->variable = rbtree_get(htmlwr->replace, name))) {
       fprintf(htmlwr->dest, "%s\n      %s %s\n      var %s = ", 
           SCRIPT_OPEN, JSON_VAR, htmlwr->variable, htmlwr->variable);
-      htmlwr->json_writer = jsonwr_open(htmlwr->dest, 6, 2, 80);
+      htmlwr->json_writer = jsonwr_open(htmlwr->dest, htmlwr->minimize, 6, 2, 80);
       free(name);
       return htmlwr->json_writer;
     } else if (which == 3) {

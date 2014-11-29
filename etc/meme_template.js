@@ -1,5 +1,5 @@
 var current_motif = 0;
-var meme_alphabet = new Alphabet(data["alphabet"], data["background"]);
+var meme_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 
 var DelayLogoTask = function(logo, canvas) {
   this.logo = logo;
@@ -38,7 +38,7 @@ function motif_minimal_meme(index) {
     "with_pssm": true,
     "version": data["version"],
     "alphabet": meme_alphabet,
-    "strands": (data["options"]["strands"] == "both" ? 2 : 1)
+    "strands": (meme_alphabet.has_complement() && data.options.revcomp ? 2 : 1)
   });
 }
 
@@ -120,15 +120,20 @@ function make_logo(alphabet, pspm, rc, offset, className) {
   return canvas;
 }
 
-function make_small_logo(alphabet, pspm, rc, offset, className) {
-  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
-  var logo = new Logo(alphabet, "");
-  logo.add_pspm(pspm, offset);
+function make_small_logo(alphabet, pspm, options) {
+  if (typeof options === "undefined") options = {};
+  if (options.rc) pspm = pspm.copy().reverse_complement(alphabet);
+  var logo = new Logo(alphabet, {x_axis: false, y_axis: false});
+  logo.add_pspm(pspm, (typeof options.offset === "number" ? options.offset : 0));
   var canvas = document.createElement('canvas');
-  canvas.height = 38;
-  canvas.width = 0;
-  canvas.className = className;
-  draw_logo_on_canvas(logo, canvas, false);
+  if (typeof options.className === "string") canvas.className = options.className;
+  if (typeof options.width === "number" && options.width > 0) {
+    canvas.height = 0;
+    canvas.width = options.width;
+    draw_logo_on_canvas(logo, canvas, false);
+  } else {
+    draw_logo_on_canvas(logo, canvas, false, 1/3);
+  }
   return canvas;
 }
 
@@ -211,9 +216,9 @@ function append_site_entries(tbody, motif, site_index, count) {
     add_text_cell(rbody, site["rc"] ? "-" : "+", "site_strand");
     add_text_cell(rbody, site["pos"] + 1, "site_start");
     add_text_cell(rbody, site["pvalue"].toExponential(2), "site_pvalue");
-    add_text_cell(rbody, site["lflank"], "site_lflank");
-    add_cell(rbody, make_seq(meme_alphabet, site["match"]), "site_seq");
-    add_text_cell(rbody, site["rflank"], "site_rflank");
+    add_text_cell(rbody, site["lflank"], "site lflank");
+    add_cell(rbody, make_seq(meme_alphabet, site["match"]), "site match");
+    add_text_cell(rbody, site["rflank"], "site rflank");
   }
   return i;
 }
@@ -606,14 +611,13 @@ function append_blocks_entries(tbody, seq_index, count) {
   var i, end, j;
   var max_pvalue, max_block_height, max_seq_len, sequences;
   var sequence, sites, scans, scan, scan_sites;
-  var container, plus, minus, rule, row, show_strands;
+  var container, plus, minus, rule, row;
   // define some constants
   max_pvalue = 1e-10;
   max_block_height = 12;
   max_seq_len = data["sequence_db"]["max_length"];
   sequences = data["sequence_db"]["sequences"];
   scans = data["scan"];
-  show_strands = data["alphabet"]["strands"];
   // determine how many to load
   end = Math.min(seq_index + count, sequences.length);
   for (i = seq_index; i < end; i++) {
@@ -626,12 +630,12 @@ function append_blocks_entries(tbody, seq_index, count) {
     // make the containers for the block diagram
     container = document.createElement("div");
     container.className = "block_container";
-    if (show_strands != "none") {
+    if (meme_alphabet.has_complement()) {
       plus = document.createElement("div");
       plus.appendChild(document.createTextNode("+"));
       plus.className = "block_plus_sym";
       container.appendChild(plus);
-      if (show_strands == "both") {
+      if (data.options.revcomp) {
         minus = document.createElement("div");
         minus.appendChild(document.createTextNode("-"));
         minus.className = "block_minus_sym";
@@ -779,6 +783,68 @@ function make_blocks() {
   }
 }
 
+function make_alpha_bg(alph, freqs) {
+  function colour_symbol(index) {
+    var span = document.createElement("span");
+    span.appendChild(document.createTextNode(alph.get_symbol(index)));
+    span.style.color = alph.get_colour(index);
+    span.className = "alpha_symbol";
+    return span;
+  }
+  var table, thead, tbody, row, th, span, i;
+  // create table
+  table = document.createElement("table");
+  table.className = "inputs";
+  // create header
+  thead = document.createElement("thead");
+  table.appendChild(thead);
+  row = thead.insertRow(thead.rows.length);
+  if (alph.has_complement()) {
+    add_text_header_cell(row, "Name", "pop_alph_name");
+    add_text_header_cell(row, "Freq.", "pop_alph_freq");
+    add_text_header_cell(row, "Bg.", "pop_alph_bg");
+    add_text_header_cell(row, "");
+    add_text_header_cell(row, "");
+    add_text_header_cell(row, "");
+    add_text_header_cell(row, "Bg.", "pop_alph_bg");
+    add_text_header_cell(row, "Freq.", "pop_alph_freq");
+    add_text_header_cell(row, "Name", "pop_alph_name");
+  } else {
+    add_text_header_cell(row, "");
+    add_text_header_cell(row, "Name", "pop_alph_name");
+    add_text_header_cell(row, "Freq.", "pop_alph_freq");
+    add_text_header_cell(row, "Bg.", "pop_alph_bg");
+  }
+  // add alphabet entries
+  tbody = document.createElement("tbody");
+  table.appendChild(tbody);
+  if (alph.has_complement()) {
+    for (i = 0; i < alph.get_size_core(); i++) {
+      var c = alph.get_complement(i);
+      if (i > c) continue;
+      row = tbody.insertRow(tbody.rows.length);
+      add_text_cell(row, alph.get_name(i));
+      add_text_cell(row, "" + freqs[i].toFixed(3));
+      add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      add_cell(row, colour_symbol(i)); 
+      add_text_cell(row, "~");
+      add_cell(row, colour_symbol(c)); 
+      add_text_cell(row, "" + alph.get_bg_freq(c).toFixed(3));
+      add_text_cell(row, "" + freqs[c].toFixed(3));
+      add_text_cell(row, alph.get_name(c));
+    }
+  } else {
+    for (i = 0; i < alph.get_size_core(); i++) {
+      row = tbody.insertRow(tbody.rows.length);
+      add_cell(row, colour_symbol(i)); 
+      add_text_cell(row, alph.get_name(i));
+      add_text_cell(row, "" + freqs[i].toFixed(3));
+      add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+    }
+  }
+  return table;
+}
+
 function scan_popup(e) {
   "use strict";
   var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
@@ -793,7 +859,7 @@ function scan_popup(e) {
     if (this.data_site["rc"]) { // must be dna
       pspm.reverse_complement(this.data_alphabet);
     }
-    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm));
+    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm, {"className": "scan_logo"}));
     set_tvar(pop, "tvar_motif", this.data_motif["id"]);
     set_tvar(pop, "tvar_pvalue", this.data_site["pvalue"].toExponential(2));
     set_tvar(pop, "tvar_start", this.data_site["pos"] + 1);
@@ -813,8 +879,8 @@ function scan_popup(e) {
 
 function block_popup(e) {
   "use strict";
-  var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
-  var lflank, match, rflank, pspm;
+  var pop;
+  var lflank, match, rflank, pspm, ruler, match_seq, match_width;
   if (!e) var e = window.event;
   pop = block_popup.pop;
   if (e.type === "mouseover") {
@@ -831,11 +897,17 @@ function block_popup(e) {
       match = this.data_site["match"];
       rflank = this.data_site["rflank"];
     }
-    set_tvar(pop, "tvar_logo_pad", lflank);
-    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm));
+    ruler = document.getElementById("measure_match");
+    match_seq = make_seq(this.data_alphabet, match);
+    ruler.innerHTML = "";
+    ruler.appendChild(match_seq);
+    match_width = ruler.clientWidth;
+    ruler.removeChild(match_seq);
     set_tvar(pop, "tvar_lflank", lflank);
-    set_tvar(pop, "tvar_match", make_seq(this.data_alphabet, match));
+    set_tvar(pop, "tvar_match", match_seq);
     set_tvar(pop, "tvar_rflank", rflank);
+    set_tvar(pop, "tvar_logo_pad", lflank);
+    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm, {"width": match_width}));
     set_tvar(pop, "tvar_motif", this.data_motif["id"]);
     set_tvar(pop, "tvar_pvalue", this.data_site["pvalue"].toExponential(2));
     set_tvar(pop, "tvar_start", this.data_site["pos"] + 1);

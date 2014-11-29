@@ -31,7 +31,7 @@ AC_PATH_PROG(XML2_CONFIG, xml2-config)
 AC_PATH_PROG(XSLT_CONFIG, xslt-config)
 AC_PATH_PROG(ANT, ant)
 
-AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
+AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname | head -n 1`", [Build host name])
 
 # Checks for libraries.
 AC_CHECK_LIB([m], 

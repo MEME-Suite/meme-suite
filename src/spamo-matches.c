@@ -199,10 +199,9 @@ SECONDARY_MOTIF_T* create_secondary_motif(int margin, int bin,
   int bin_count, i;
   SECONDARY_MOTIF_T *smotif;
   smotif = mm_malloc(sizeof(SECONDARY_MOTIF_T));
+  smotif->idx = -1; // not assigned until written out
   smotif->db = db;
   smotif->motif = motif;
-  //set loaded to false
-  smotif->loaded = FALSE;
   //calculate the number of bins needed for this motif
   bin_count = (int)((margin - get_motif_trimmed_length(motif) + 1) / bin) + 1;
   //allocate spacings
@@ -354,6 +353,38 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
   } // primary match
 } // bin_matches
 
+/**************************************************************************
+ * Mark sequences that contribute to a significant spacing.
+ *************************************************************************/
+void mark_contributing_sequences(
+  int bin,
+  int orient,
+  SECONDARY_MOTIF_T *smotif
+) {
+  int quad;
+  LINKLST_T *list;
+  LINK_T *link;
+  SEQUENCE_T *sequence;
+
+  // Mark contributing sequences in each quadrant
+  for (quad = 0; quad < NQUADS; quad++) { 
+    // Skip non-contributing quadrants.
+    if (quad != orient && orient != 8) {
+       if ( (quad == 0 && (orient != 4 && orient != 5))
+         || (quad == 1 && (orient != 4 && orient != 6))
+         || (quad == 2 && (orient != 6 && orient != 7))
+         || (quad == 3 && (orient != 5 && orient != 7)) ) {
+         continue;
+       }
+    }
+    // now mark the sequences
+    list = smotif->spacings[quad].sequences[bin];
+    for (link = linklst_first(list); link != NULL; link = linklst_next(link)) {
+      sequence = (SEQUENCE_T*)linklst_get(link);
+      sequence->contributes = true;
+    }
+  }
+}
 
 /**************************************************************************
 * Create alignments of the contributing sequences in each
@@ -374,7 +405,7 @@ void create_alignment_motifs(
   alph = get_motif_alph(pmotif);
 
   // Make an alignment for each contributing quadrant.
-  for (quad=0; quad<NQUADS; quad++) { 
+  for (quad = 0; quad < NQUADS; quad++) { 
 
     // Skip non-contributing quadrants.
     if (quad != orient && orient != 8) {
@@ -584,23 +615,23 @@ static void compute_spacing_pvalue(
   double log_tests = log(tests);
  
   // Update the maximum counts in one bin
-    for(quad=0; quad<NQUADS; quad++) {
-      if (smotif->spacings[quad].count[bin] > smotif->max_in_one_bin) {
-        smotif->max_in_one_bin = smotif->spacings[quad].count[bin];
-      }
+  for (quad = 0; quad < NQUADS; quad++) {
+    if (smotif->spacings[quad].count[bin] > smotif->max_in_one_bin) {
+      smotif->max_in_one_bin = smotif->spacings[quad].count[bin];
+    }
   }
 
   // Skip this bin (range of gaps) if beyond the requested range
   if (bin < test_max) {
 
     // Initialize the counts to 0.
-    for(i=0; i<NORIENTS;i++) counts[i] = 0;
+    for(i = 0; i < NORIENTS; i++) counts[i] = 0;
 
     // Number of observed occurrences of the given gap or range of gaps
     total_spacings = smotif->total_spacings;
 
     // Single quadrant counts and priors.
-    for(quad=0; quad<NQUADS; quad++) {
+    for (quad = 0; quad < NQUADS; quad++) {
       counts[quad] = smotif->spacings[quad].count[bin];
       probs[quad] = prob;
     }
@@ -626,7 +657,7 @@ static void compute_spacing_pvalue(
     probs[8] = 4 * prob;
 
     // Compute the unadjusted and adusted p-value for each orientation.
-    for (orient=0; orient<NORIENTS; orient++) {
+    for (orient = 0; orient < NORIENTS; orient++) {
       // unadjusted p-value for a given gap and orientation
       pvalue = one_minus_binomial_cdf(probs[orient], counts[orient], total_spacings);
       // adjust p-value for the number of distances (gaps) being tested 
@@ -644,6 +675,7 @@ static void compute_spacing_pvalue(
         sig->pvalue = adj_pvalue;
         sig->bin = bin;
         sig->orient = orient;
+        mark_contributing_sequences(bin, orient, smotif);
         create_alignment_motifs(bin, orient, pmotif, smotif, sig->alignment_motif);
         sig->inferred_motif = create_inferred_secondary_motif(bin, orient, pmotif, smotif);
       } // quad alignment motif
@@ -811,7 +843,6 @@ int calculate_test_count(int margin, int bin, int test_max, RBTREE_T *secondary_
  * 1) bin the matches
  * 2) compute the pvalues of the tested region around the primary
  * 3) compute the sequence id set of the most significant peak
- * 4) set the state of the motif to loaded.
  *
  **************************************************************************/
 void process_matches(
@@ -830,5 +861,4 @@ void process_matches(
   compute_spacing_stats(margin, bin, n_secondary_motifs, test_max, significance_threshold,
     motif_evalue_cutoff, primary_motif, secondary_motif);
   compute_idset(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
-  secondary_motif->loaded = TRUE; 
 }

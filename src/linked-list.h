@@ -81,9 +81,9 @@ LINK_T *linklst_add(void *item, LINKLST_T *linklst);
 
 /*
  * Add the elements in the second list to the first list
- * and return the last link.
+ * and return first list.
  */
-LINK_T *linklst_plus_equals(LINKLST_T *linklst, LINKLST_T *linklst2);
+LINKLST_T *linklst_plus_equals(LINKLST_T *linklst, LINKLST_T *linklst2);
 
 /*
  * Return a new list consisting of the elements

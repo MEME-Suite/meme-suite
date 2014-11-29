@@ -9,6 +9,38 @@ function $(el) {
 }
 
 /*
+ * See http://stackoverflow.com/questions/814613/how-to-read-get-data-from-a-url-using-javascript
+ * Slightly modified with information from
+ * https://developer.mozilla.org/en/DOM/window.location
+ */
+function parse_params() {
+  "use strict";
+  var search, queryStart, queryEnd, query, params, nvPairs, i, nv, n, v;
+  search = window.location.search;
+  queryStart = search.indexOf("?") + 1;
+  queryEnd   = search.indexOf("#") + 1 || search.length + 1;
+  query      = search.slice(queryStart, queryEnd - 1);
+
+  if (query === search || query === "") return {};
+
+  params  = {};
+  nvPairs = query.replace(/\+/g, " ").split("&");
+
+  for (i = 0; i < nvPairs.length; i++) {
+    nv = nvPairs[i].split("=");
+    n  = decodeURIComponent(nv[0]);
+    v  = decodeURIComponent(nv[1]);
+    // allow a name to be used multiple times
+    // storing each value in the array
+    if (!(n in params)) {
+      params[n] = [];
+    }
+    params[n].push(nv.length === 2 ? v : null);
+  }
+  return params;
+}
+
+/*
  * coords
  *
  * Calculates the x and y offset of an element.
@@ -318,6 +350,30 @@ function __toggle_help(e) {
   help_popup(this, this.getAttribute("data-topic"));
 }
 
+function setup_help_button(button) {
+  "use strict";
+  var topic;
+  if (button.hasAttribute("data-topic")) {
+    topic = button.getAttribute("data-topic");
+    if (document.getElementById(topic) != null) {
+      button.tabIndex = "0"; // make keyboard selectable
+      button.addEventListener("click", function() {
+        help_popup(button, topic);
+      }, false);
+      button.addEventListener("keydown", function(e) {
+        // toggle only on Enter or Spacebar, let other keys do their thing
+        if (e.keyCode !== 13 && e.keyCode !== 32) return;
+        // stop a submit or something like that
+        e.preventDefault();
+        help_popup(button, topic);
+      }, false);
+    } else {
+      button.style.visibility = "hidden";
+    }
+  }
+  button.className += " active";
+}
+
 /*
  * help_button
  *
@@ -327,9 +383,7 @@ function help_button(topic) {
   var btn = document.createElement("div");
   btn.className = "help";
   btn.setAttribute("data-topic", topic);
-  btn.tabIndex = "0";
-  btn.addEventListener("click", __toggle_help, false);
-  btn.addEventListener("keydown", __toggle_help, false);
+  setup_help_button(btn);
   return btn;
 }
 
@@ -397,24 +451,10 @@ function add_text_header_cell(row, text, help_topic, cls) {
 
 function setup_help() {
   "use strict";
-  function _helper(button) {
-    "use strict";
-    var topic;
-    if (button.hasAttribute("data-topic")) {
-      topic = button.getAttribute("data-topic");
-      if (document.getElementById(topic) != null) {
-        button.addEventListener("click", function() {
-          help_popup(button, topic);
-        }, false);
-      } else {
-        button.style.visibility = "hidden";
-      }
-    }
-  }
   var help_buttons, i;
-  help_buttons = document.querySelectorAll(".help");
+  help_buttons = document.querySelectorAll(".help:not(.active)");
   for (i = 0; i < help_buttons.length; i++) {
-    _helper(help_buttons[i]);
+    setup_help_button(help_buttons[i]);
   }
 }
 

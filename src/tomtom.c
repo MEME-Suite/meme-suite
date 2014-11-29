@@ -543,6 +543,7 @@ static void compare_motifs (
   *configurations = end - start + 1;
   *optimal_pvalue = BIG;
   *optimal_overlap = -1;
+  *optimal_offset = 0; // stop compiler complaining
   for (configuration = start; configuration <= end; configuration++) {
     double pvalue, temp_score;
     int overlap, i_start, i_stop, pv_index;
@@ -2261,6 +2262,8 @@ int main(int argc, char *argv[]) {
   seen = rbtree_create(compare_tomtom_id, copy_tomtom_id, free, NULL, NULL);
   match_list = mm_malloc(target_count * sizeof(TOMTOM_MATCH_T*));
   qdb_i = -1; qdb_remain = 0;
+  MOTIF_DB_T *query_db;
+  query_db = NULL;
   // ********************************************
   // Loop over queries
   // ********************************************
@@ -2269,7 +2272,6 @@ int main(int argc, char *argv[]) {
     int query_len, target_len, col_offset, tdb_remain, tdb_i;
     int num_pv_lookup_array, num_array_lookups;
     MOTIF_T *query_motif, *target_motif, *original_motif;
-    MOTIF_DB_T *query_db;
     MATRIX_T* all_columnwise_scores, *reference_matrix, *pv_lookup_matrix, *pmf_matrix;
     // report progress
     if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "Processing query %d out of %d \n", i + 1, query_count);
@@ -2329,10 +2331,11 @@ int main(int argc, char *argv[]) {
     // best p-value
     // ********************************************
     tdb_i = -1; tdb_remain = 0; col_offset = 0;
+    MOTIF_DB_T *target_db;
+    target_db = NULL;
     for (j = 0; j < target_count; ++j, --tdb_remain) {
       int optimal_offset, optimal_overlap, total_configurations;
       double optimal_pvalue, motif_pvalue, motif_evalue;
-      MOTIF_DB_T *target_db;
       // get the target database
       while (tdb_remain <= 0) {
         target_db = arraylst_get(++tdb_i, target_dbs);

@@ -364,8 +364,8 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
 }
 
 /*
- * alph_xml_print
- * print the alphabet to a file.
+ * alph_print_xml
+ * print the alphabet to a xml file.
  */
 void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out) {
   int i, j;
@@ -401,6 +401,52 @@ void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out) {
   }
   fprintf(out, "%s</alphabet>\n", pad);
   str_destroy(b, false);
+}
+
+/*
+ * alph_print_json
+ * print the alphabet to a json writer.
+ */
+void alph_print_json(ALPH_T *alph, JSONWR_T* jsonwr) {
+  int i, j;
+  char symbol[2], colour[7];
+  char *comprise, *aliases;
+  symbol[1] = '\0';
+  comprise = mm_malloc(sizeof(char) * (alph_size_core(alph) + 1));
+  comprise[alph_size_core(alph)] = '\0';
+  jsonwr_start_object_value(jsonwr);
+  jsonwr_str_prop(jsonwr, "name", alph_name(alph));
+  jsonwr_lng_prop(jsonwr, "ncore", alph_size_core(alph));
+  jsonwr_property(jsonwr, "symbols");
+  jsonwr_start_array_value(jsonwr);
+  for (i = 0; i < alph_size_full(alph); i++) {
+    jsonwr_start_object_value(jsonwr);
+    symbol[0] = alph_char(alph, i);
+    jsonwr_str_prop(jsonwr, "symbol", symbol);
+    aliases = alph_aliases(alph, i);
+    if (aliases[0] != '\0') jsonwr_str_prop(jsonwr, "aliases", aliases);
+    if (alph_has_sym_name(alph, i)) jsonwr_str_prop(jsonwr, "name", alph_sym_name(alph, i));
+    if (alph_colour(alph, i) != 0) {
+      snprintf(colour, 7, "%06X", alph_colour(alph, i));
+      jsonwr_str_prop(jsonwr, "colour", colour);
+    }
+    if (i < alph_size_core(alph)) {
+      if (alph_complement(alph, i) != -1) {
+        symbol[0] = alph_char(alph, alph_complement(alph, i));
+        jsonwr_str_prop(jsonwr, "complement", symbol);
+      }
+    } else {
+      for (j = 0; j < alph_ncomprise(alph, i); j++) {
+        comprise[j] = alph_char(alph, alph_comprise(alph, i, j));
+      }
+      comprise[j] = '\0';
+      jsonwr_str_prop(jsonwr, "equals", comprise);
+    }
+    jsonwr_end_object_value(jsonwr);
+  }
+  jsonwr_end_array_value(jsonwr);
+  jsonwr_end_object_value(jsonwr);
+  free(comprise);
 }
 
 /*
@@ -823,17 +869,24 @@ void average_freq_with_complement(ALPH_T *alph, ARRAY_T *freqs) {
 /*
  * Averages background probability tuples with their reverse complement.
  */
-static void average_rc(ALPH_T *alph, int n, int tuple, int tuplerc, ARRAY_T *bg) {
-  int i, ti, rci;
+static void average_rc(ALPH_T *alph, int order, int len, int *tuple, ARRAY_T *bg) {
+  int i, j, ti, rci;
   double avg;
   for (i = 1; i <= alph->ncore; i++) {
-    ti = (alph->ncore * tuple) + i;
-    rci = (alph->ncore * tuplerc) + alph->complement[i];
-    avg = (get_array_item(ti - 1, bg) + get_array_item(rci - 1, bg)) / 2.0;
-    set_array_item(ti - 1, avg, bg);
-    set_array_item(rci - 1, avg, bg);
+    tuple[len] = i;
+    // calculate tuple and reverse complement tuple index
+    for (ti = 0, rci = 0, j = 0; j <= len; j++) {
+      ti = (alph->ncore * ti) + tuple[j];
+      rci = (alph->ncore * rci) + alph->complement[tuple[len - j]];
+    }
+    // average pair if it is the first time we've seen it
+    if (ti < rci) {
+      avg = (get_array_item(ti - 1, bg) + get_array_item(rci - 1, bg)) / 2.0;
+      set_array_item(ti - 1, avg, bg);
+      set_array_item(rci - 1, avg, bg);
+    }
     // recursively average larger tuples
-    if (n > 1) average_rc(alph, n - 1, ti, rci, bg);
+    if (len < order) average_rc(alph, order, len + 1, tuple, bg);
   }
 }
 
@@ -842,7 +895,10 @@ static void average_rc(ALPH_T *alph, int n, int tuple, int tuplerc, ARRAY_T *bg)
  * Expects only the core alphabet - this must be applied before extending.
  */
 void average_rc_markov_model(ALPH_T *alph, int order, ARRAY_T *bg) {
-  average_rc(alph, order + 1, 0, 0, bg);
+  int *tuple;
+  tuple = mm_malloc(sizeof(int) * (order + 1));
+  average_rc(alph, order, 0, tuple, bg);
+  free(tuple);
 }
 
 /*
@@ -981,7 +1037,7 @@ static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, int 
       for (ntuples = 0, i = 1; index >= ntuples; i++) {
         ntuples += pow(alph->ncore, i);
       }
-      resize_array(tuples, ntuples);
+      resize_init_array(tuples, ntuples, -1);
       // store the frequency
       set_array_item(index, frequency, tuples);
     }
@@ -1068,7 +1124,6 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename) {
           " symbol sequence %s.", bgfile_symbols(alph, i));
     }
   }
-  // average reverse complement probabilites together if requested
   if (order_val < 0) {
     // determine from the array size what order we actually used
     for (i = get_array_length(tuples), order_val = -1; i > 0; i = (i - 1) / alph->ncore) order_val++;
@@ -1272,8 +1327,10 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
 }
 
 //*************************************************************************
-// Get log of the probability of each position in a string given a 
-// Markov background model.
+// Get log of the probability of each position in a string given the
+// conditional probabilities (esentially a background model that is normalized
+// for each prefix). The background must also contain an entry for the wildcard
+// at minimum though it can contain entries for all the alphabet.
 // 
 // Returns the cumulative background as an array:
 //    logcumback_i = 0, i=0
@@ -1289,19 +1346,22 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
 // order, n, and the conditional probabilities, a_cp, where
 //    a_cp[s2i(wa)] = Pr(a | w).
 //*************************************************************************
-double calculate_log_cumulative_background(ALPH_T *alph, int order, ARRAY_T *a_cp, const char *seq, double *logcumback) {
-  int i, j, index, *history;
+double calculate_log_cumulative_background(ALPH_T *alph, bool wildcard_only, int order, ARRAY_T *a_cp, const char *seq, double *logcumback) {
+  int i, j, index, asize, *history;
   double log_pwa;
+  uint8_t *encode;
+  asize = (wildcard_only ? alph_size_wild(alph) : alph_size_full(alph));
+  encode = (wildcard_only ? alph->encode2core : alph->encode);
   history = mm_malloc(sizeof(int) * (order + 1));
   for (i = 0; i <= order; i++) history[i] = 0;
   logcumback[0] = 0.0;
   for (i = 0; seq[i] != '\0'; i++) {
-    index = alph->encode2core[(uint8_t)(seq[i])];
+    index = encode[(uint8_t)(seq[i])];
     log_pwa = 0;
     if (index) {
       for (j = order; j; j--) {
         if (!history[j - 1]) continue;
-        history[j] = (alph->ncore * history[j-1]) + index;
+        history[j] = (asize * history[j-1]) + index;
       }
       history[0] = index;
       for (j = order; j >= 0; j--) {

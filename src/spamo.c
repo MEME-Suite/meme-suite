@@ -16,6 +16,7 @@
 #include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
+#include "html-monolith.h"
 #include "io.h"
 #include "linked-list.h"
 #include "macros.h"
@@ -35,6 +36,10 @@
 #define SPAMO_XSL_FILE "spamo-to-html.xsl"
 #define SPAMO_HTML_FILE "spamo.html"
 #define SPAMO_TXT_FILE "spamo.txt"
+
+#define TEMPLATE_FILENAME "spamo_template.html"
+#define DATA_FILENAME "spamo_data.js"
+#define HTML_FILENAME "spamo.html"
 
 // default verbosity
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -705,6 +710,8 @@ static void calculate_trimmed_filtered_sequences(
       continue;
     } 
     sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
+    sequence->idx = -1;
+    sequence->contributes = false;
     sequence->index = -1;
     sequence->length = get_seq_length(current);
     sequence->data = get_raw_sequence(current);
@@ -1054,7 +1061,6 @@ static void load_secondary_matches(
   SPAMO_OPTIONS_T *options, 
   RBTREE_T *sequences, 
   MOTIF_T *primary_motif, 
-  ARRAYLST_T *secondary_dbs,
   RBTREE_T *secondary_motifs, 
   ARRAY_T *background
 ) {
@@ -1081,20 +1087,18 @@ static void load_secondary_matches(
 
   for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {
     smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
-    if (!(smotif->loaded)) {
-      if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "%s\n", get_motif_id(smotif->motif));
-      //scan
-      scan_spamo_secondary(options->margin, options->score_threshold, options->use_best_secondary, background,
-          smotif->motif, sequences, matches, hits, hits_size);
-      //process
-      process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
-          test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
-      //dump sequences (if requested)
-      if (options->dump_seqs && smotif->sig_count > 0 && smotif->passes_evalue_cutoff) {
-        output_sequence_matches(options->outdir, options->margin, 
-        options->bin, options->pvalue_cutoff, options->dump_sig_only,
-        sequences, primary_motif, smotif, matches);
-      }
+    if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "%s\n", get_motif_id(smotif->motif));
+    //scan
+    scan_spamo_secondary(options->margin, options->score_threshold, options->use_best_secondary, background,
+        smotif->motif, sequences, matches, hits, hits_size);
+    //process
+    process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
+        test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
+    //dump sequences (if requested)
+    if (options->dump_seqs && smotif->sig_count > 0 && smotif->passes_evalue_cutoff) {
+      output_sequence_matches(options->outdir, options->margin, 
+      options->bin, options->pvalue_cutoff, options->dump_sig_only,
+      sequences, primary_motif, smotif, matches);
     }
     if (count % report_step == 0) {
       DEBUG_FMT(HIGH_VERBOSE, "Scanned %d%% ", (int)(((double)(count + 1) / total) * 100 + 0.5));
@@ -1103,7 +1107,7 @@ static void load_secondary_matches(
     }
     DEBUG_MSG(HIGH_VERBOSE, "\n");
   }
-  for (i=0; matches && i<rbtree_size(sequences); i++) free_array(matches[i]);
+  for (i = 0; matches && i < rbtree_size(sequences); i++) free_array(matches[i]);
   free(matches);
   free(hits);
 }
@@ -1534,9 +1538,290 @@ void output_xml(
 }
 
 /**************************************************************************
+ * Outputs JSON for the motif database
+ **************************************************************************/
+void output_motif_db_json(JSONWR_T *json, MOTIF_DB_T *db) {
+  jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "source", db->source);
+  jsonwr_str_prop(json, "name", db->name);
+  jsonwr_time_prop(json, "last_modified", &(db->last_mod));
+  jsonwr_lng_prop(json, "loaded", db->loaded);
+  jsonwr_lng_prop(json, "excluded", db->excluded);
+  jsonwr_end_object_value(json);
+}
+
+/**************************************************************************
+ * Outputs JSON for the motif pwm
+ **************************************************************************/
+void output_pwm_json(JSONWR_T *json, MOTIF_T *motif) {
+  ALPH_T *alph;
+  MATRIX_T *freqs;
+  int i, j;
+  alph = get_motif_alph(motif);
+  freqs = get_motif_freqs(motif);
+  jsonwr_start_array_value(json);
+  for (i = 0; i < get_motif_length(motif); i++) {
+    jsonwr_start_array_value(json);
+    for (j = 0; j < alph_size_core(alph); j++) {
+      jsonwr_dbl_value(json, get_matrix_cell(i, j, freqs));
+    }
+    jsonwr_end_array_value(json);
+  }
+  jsonwr_end_array_value(json);
+}
+
+/**************************************************************************
+ * Outputs JSON for the motif
+ **************************************************************************/
+void output_motif_json(JSONWR_T *json, int db, MOTIF_T *motif) {
+  char *alt, *url;
+  double nsites, log_evalue;
+  int i, j;
+  alt = get_motif_id2(motif);
+  nsites = get_motif_nsites(motif);
+  log_evalue = get_motif_log_evalue(motif);
+  url = get_motif_url(motif);
+  jsonwr_start_object_value(json);
+  jsonwr_lng_prop(json, "db", db);
+  jsonwr_str_prop(json, "id", get_motif_id(motif));
+  if (alt[0] != '\0') jsonwr_str_prop(json, "alt", alt);
+  jsonwr_lng_prop(json, "len", get_motif_length(motif));
+  jsonwr_lng_prop(json, "ltrim", get_motif_trim_left(motif));
+  jsonwr_lng_prop(json, "rtrim", get_motif_trim_right(motif));
+  if (nsites != 0) jsonwr_dbl_prop(json, "nsites", nsites);
+  if (log_evalue > -HUGE_VAL) jsonwr_log10num_prop(json, "evalue", log_evalue, 1);
+  if (url != NULL && url[0] != '\0') jsonwr_str_prop(json, "url", url);
+  jsonwr_property(json, "pwm");
+  output_pwm_json(json, motif);
+  jsonwr_end_object_value(json);
+}
+
+/**************************************************************************
+ * Outputs JSON describing the spacings between a primary and secondary motif.
+ **************************************************************************/
+void output_spacings_json(JSONWR_T *json, SECONDARY_MOTIF_T* smotif) {
+  SPACING_T *spacings;
+  SIGSPACE_T *sigspace;
+  LINKLST_T *sigseqs;
+  LINK_T *node;
+  int quad, i;
+  jsonwr_start_object_value(json);
+  jsonwr_lng_prop(json, "idx", smotif->idx);
+  jsonwr_property(json, "counts");
+  jsonwr_start_array_value(json);
+  for (quad = 0; quad < NQUADS; quad++) {
+    spacings = &(smotif->spacings[quad]);
+    jsonwr_start_array_value(json);
+    for (i = 0; i < spacings->bin_count; i++) {
+      jsonwr_lng_value(json, spacings->count[i]);
+    }
+    jsonwr_end_array_value(json);
+  }
+  jsonwr_end_array_value(json);
+  jsonwr_property(json, "spacings");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < smotif->sig_count; i++) {
+    sigspace = &(smotif->sigs[i]);
+    jsonwr_start_object_value(json);
+    jsonwr_lng_prop(json, "orient", sigspace->orient);
+    jsonwr_lng_prop(json, "bin", sigspace->bin);
+    jsonwr_dbl_prop(json, "pvalue", sigspace->pvalue);
+    jsonwr_property(json, "inferred_pwm");
+    output_pwm_json(json, sigspace->inferred_motif);
+    jsonwr_property(json, "alignment_pwm");
+    jsonwr_start_array_value(json);
+    for (quad = 0; quad < NQUADS; quad++) {
+      if (sigspace->alignment_motif[quad] != NULL) {
+        output_pwm_json(json, sigspace->alignment_motif[quad]);
+      } else {
+        jsonwr_null_value(json);
+      }
+    }
+    jsonwr_end_array_value(json);
+    jsonwr_property(json, "seqs");
+    jsonwr_start_array_value(json);
+    sigseqs = smotif->spacings[sigspace->orient].sequences[sigspace->bin];
+    for (node = linklst_first(sigseqs); node != NULL; node = linklst_next(node)) {
+      jsonwr_lng_value(json, ((SEQUENCE_T*)linklst_get(node))->idx);
+    }
+    jsonwr_end_array_value(json);
+    jsonwr_end_object_value(json);
+  }
+  jsonwr_end_array_value(json);
+  jsonwr_end_object_value(json);
+}
+
+/**************************************************************************
+ * Outputs html (containing JSON data) for the results
+ **************************************************************************/
+void output_html(
+  int argc, 
+  char **argv, 
+  SPAMO_OPTIONS_T *options, 
+  int bin_max, 
+  ARRAY_T *background,
+  SEQUENCE_DB_T *sequence_db,
+  RBTREE_T *sequences,
+  MOTIF_DB_T *primary_db,
+  MOTIF_T *primary_motif, 
+  ARRAYLST_T *secondary_dbs,
+  RBTREE_T *all_secondary_motifs,
+  LINKLST_T *secondary_motifs, 
+  time_t start_time, 
+  clock_t start_clock
+) {
+  HTMLWR_T *html;
+  JSONWR_T *json;
+  RBNODE_T *rbnode;
+  LINK_T *node;
+  ALPH_T *alph;
+  int i;
+  time_t end_time;
+  clock_t end_clock;
+  // setup html monolith writer
+  json = NULL;
+  if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME, true))) {
+    htmlwr_set_dest_name(html, options->outdir, HTML_FILENAME);
+    htmlwr_replace(html, DATA_FILENAME, "data");
+    json = htmlwr_output(html);
+    if (json == NULL) die("Template does not contain data section.\n");
+  } else {
+    DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template file.\n");
+    return;
+  }
+  jsonwr_str_prop(json, "program", "SpaMo");
+  jsonwr_str_prop(json, "version", VERSION);
+  jsonwr_str_prop(json, "revision", REVISION);
+  jsonwr_str_prop(json, "release", ARCHIVE_DATE);
+  jsonwr_str_prop(json, "host", hostname());
+  jsonwr_time_prop(json, "when", &(options->start));
+  jsonwr_args_prop(json, "cmd", argc, argv);
+  // output options
+  jsonwr_property(json, "options");
+  jsonwr_start_object_value(json);
+  jsonwr_lng_prop(json, "seed", options->prng_seed);
+  jsonwr_lng_prop(json, "margin", options->margin);
+  jsonwr_lng_prop(json, "bin_size", options->bin);
+  jsonwr_lng_prop(json, "bin_pvalue_calc_range", options->test_range);
+  jsonwr_dbl_prop(json, "bin_pvalue_cutoff", options->pvalue_cutoff);
+  jsonwr_dbl_prop(json, "motif_evalue_cutoff", options->motif_evalue_cutoff);
+  jsonwr_dbl_prop(json, "seq_max_shared_fract", options->sequence_similarity);
+  jsonwr_dbl_prop(json, "seq_odds_ratio", options->odds);
+  jsonwr_dbl_prop(json, "seq_min_hit_score", options->score_threshold);
+  jsonwr_lng_prop(json, "redundant_overlap", options->overlap);
+  jsonwr_dbl_prop(json, "redundant_joint", options->joint);
+  jsonwr_dbl_prop(json, "motif_pseudocount", options->pseudocount);
+  jsonwr_dbl_prop(json, "motif_trim", options->trim_bit_threshold);
+  jsonwr_lng_prop(json, "bin_max", bin_max);
+  jsonwr_end_object_value(json);
+  // output alphabet
+  alph = get_motif_alph(primary_motif);
+  jsonwr_property(json, "alphabet");
+  alph_print_json(alph, json);
+  // output background
+  jsonwr_property(json, "background");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < alph_size_core(alph); i++) {
+    jsonwr_dbl_value(json, get_array_item(i, background));
+  }
+  jsonwr_end_array_value(json);
+  // output sequence database
+  jsonwr_property(json, "sequence_dbs");
+  jsonwr_start_array_value(json); // write as list for easy future expansion
+  jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "source", sequence_db->source);
+  jsonwr_str_prop(json, "name", sequence_db->name);
+  jsonwr_time_prop(json, "last_modified", &(sequence_db->last_mod));
+  jsonwr_lng_prop(json, "loaded", sequence_db->loaded);
+  jsonwr_lng_prop(json, "excluded_too_short", sequence_db->excluded_tooshort);
+  jsonwr_lng_prop(json, "excluded_no_match", sequence_db->excluded_nomatch);
+  jsonwr_lng_prop(json, "excluded_ambigs", sequence_db->excluded_ambigs);
+  jsonwr_lng_prop(json, "excluded_similar", sequence_db->excluded_similar);
+  jsonwr_lng_prop(json, "erased_primary_matches", sequence_db->erased_primary_matches);
+  jsonwr_end_object_value(json);
+  jsonwr_end_array_value(json);
+  // output primary motif database
+  jsonwr_property(json, "primary_dbs");
+  jsonwr_start_array_value(json); // write as a list for easy future expansion
+  output_motif_db_json(json, primary_db);
+  jsonwr_end_array_value(json);
+  // output secondary motif databases
+  jsonwr_property(json, "secondary_dbs");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < arraylst_size(secondary_dbs); ++i) {
+    output_motif_db_json(json, (MOTIF_DB_T*)arraylst_get(i, secondary_dbs));
+  }
+  jsonwr_end_array_value(json);
+  // output secondary motifs
+  jsonwr_property(json, "secondary_motifs");
+  jsonwr_start_array_value(json);
+  for (i = 0, rbnode = rbtree_first(all_secondary_motifs); rbnode != NULL; rbnode = rbtree_next(rbnode)) {
+    SECONDARY_MOTIF_T *secondary_motif;
+    secondary_motif = rbtree_value(rbnode);
+    // skip motifs that don't pass the cutoff
+    if (!secondary_motif->passes_evalue_cutoff) continue;
+    // assign an index to the motif so we can refer to it later
+    secondary_motif->idx = i++;
+    // output the motif
+    output_motif_json(json, secondary_motif->db->id - 1, secondary_motif->motif);
+  }
+  jsonwr_end_array_value(json);
+  // output sequence names
+  jsonwr_property(json, "sequence_names");
+  jsonwr_start_array_value(json);
+  for (i = 0, rbnode = rbtree_first(sequences); rbnode != NULL; rbnode = rbtree_next(rbnode)) {
+    SEQUENCE_T *sequence;
+    sequence = rbtree_value(rbnode);
+    // skip sequences that did not contribute to a significant site
+    if (!sequence->contributes) continue;
+    // assign an index so we can refer to it later
+    sequence->idx = i++;
+    // output the sequence name
+    jsonwr_str_value(json, sequence->name);
+  }
+  jsonwr_end_array_value(json);
+  // loop over primary motifs (currently one one)
+  jsonwr_property(json, "primaries");
+  jsonwr_start_array_value(json);
+  jsonwr_start_object_value(json);
+  jsonwr_property(json, "motif");
+  output_motif_json(json, 0, primary_motif);
+  // loop over secondary motifs
+  jsonwr_property(json, "secondaries");
+  jsonwr_start_array_value(json);
+  for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
+    GROUPED_MOTIF_T *gmotif;
+    LINK_T *node2;
+    gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
+    jsonwr_start_array_value(json);
+    output_spacings_json(json, gmotif->best);
+    for (node2 = linklst_first(gmotif->others); node2 != NULL; node2 = linklst_next(node2)) {
+      output_spacings_json(json, (SECONDARY_MOTIF_T*)linklst_get(node2));
+    }
+    jsonwr_end_array_value(json); // cluster list
+  }
+  jsonwr_end_array_value(json); // secondaries list
+  jsonwr_end_object_value(json); // primary object
+  jsonwr_end_array_value(json); // primaries list
+  // output runtime
+  jsonwr_property(json, "run_time");
+  jsonwr_start_object_value(json);
+  time(&end_time);
+  end_clock = clock();
+  jsonwr_dbl_prop(json, "cpu", ((double)(end_clock - start_clock)) / CLOCKS_PER_SEC);
+  jsonwr_dbl_prop(json, "real", difftime(end_time, start_time));
+  jsonwr_end_object_value(json);
+  // write rest of HTML file
+  if (htmlwr_output(html) != NULL) {
+    die("Found another JSON replacement!\n");
+  }
+  htmlwr_destroy(html);
+}
+
+/**************************************************************************
  * Outputs html from xml
  **************************************************************************/
-void output_html(SPAMO_OPTIONS_T *options) {
+void output_html_old(SPAMO_OPTIONS_T *options) {
   char *xsl_path, *xml_path, *html_path;
   if (!options->xslt) return;
   xml_path = make_path_to_file(options->outdir, SPAMO_XML_FILE);
@@ -1601,7 +1886,7 @@ int main(int argc, char **argv) {
 
   load_secondary_motifs(&options, alph, background, &secondary_dbs, &secondary_motifs);
 
-  load_secondary_matches(&options, sequences, primary_motif, secondary_dbs, secondary_motifs, background);
+  load_secondary_matches(&options, sequences, primary_motif, secondary_motifs, background);
 
   sorted_secondary_motifs = sort_secondary_motifs(secondary_motifs);
 
@@ -1616,7 +1901,7 @@ int main(int argc, char **argv) {
 
   output_txt(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs));
   
-  if (! options.text_only) output_xml(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs), start_time, start_clock);
+  if (! options.text_only) output_html(argc, argv, &options, bin_max, background, sequence_db, sequences, primary_db, primary_motif, secondary_dbs, secondary_motifs, sorted_secondary_motifs, start_time, start_clock);
 
   //cleanup
   //free the groupings of secondary motifs (but not the secondary motifs)
@@ -1636,7 +1921,7 @@ int main(int argc, char **argv) {
   destroy_motif_db(primary_db);
 
   //create the html
-  if (! options.text_only) output_html(&options);
+  //if (! options.text_only) output_html(&options);
 
   alph_release(alph);
   //free the command line options information

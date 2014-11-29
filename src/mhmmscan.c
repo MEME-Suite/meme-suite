@@ -679,6 +679,8 @@ SCORE_SET *generate_synth_seq(
     x2 = alph_complement(alph, x1);
     y1 = (x2 == 1 ? 2 : 1);
     y2 = alph_complement(alph, y1);
+  } else {
+    x1 = x2 = y1 = y2 = 0; // stop compiler complaining
   }
 
   if (verbosity >= NORMAL_VERBOSE) {

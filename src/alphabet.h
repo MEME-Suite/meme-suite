@@ -10,6 +10,7 @@
 #define ALPHABET_H
 
 #include "array.h"
+#include "json-writer.h"
 #include "string-builder.h"
 #include "utils.h"
 
@@ -151,10 +152,16 @@ void alph_release(ALPH_T *alphabet);
 void alph_print(ALPH_T *alphabet, bool header, FILE *out);
 
 /*
- * alph_xml_print
- * print the alphabet to a file.
+ * alph_print_xml
+ * print the alphabet to a XML file.
  */
 void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out);
+
+/*
+ * alph_print_json
+ * print the alphabet to a json writer.
+ */
+void alph_print_json(ALPH_T *alph, JSONWR_T* jsonwr);
 
 /*
  * alph_equal
@@ -456,6 +463,8 @@ void extrapolate_markov_model(int asize0, int asize1, double ambig_fraction, ARR
 /*
  * Get log of the probability of each position in a sequence given a 
  * Markov background model.
+ *
+ * Note that the Markov model must be normalized for each prefix.
  * 
  * Returns the cumulative background as an array:
  *    logcumback_i = 0, i=0
@@ -471,8 +480,8 @@ void extrapolate_markov_model(int asize0, int asize1, double ambig_fraction, ARR
  * order, n, and the conditional probabilities, a_cp, where
  *    a_cp[s2i(wa)] = Pr(a | w).
  */
-double calculate_log_cumulative_background(ALPH_T *alph, int order,
-    ARRAY_T *a_cp, const char *seq, double *logcumback);
+double calculate_log_cumulative_background(ALPH_T *alph, bool wildcard_only,
+    int order, ARRAY_T *a_cp, const char *seq, double *logcumback);
 
 /*
  * Get a background distribution
