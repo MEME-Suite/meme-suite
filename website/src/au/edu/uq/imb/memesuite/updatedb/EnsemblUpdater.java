@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.jsoup.Jsoup;
@@ -11,7 +12,9 @@ import org.jsoup.select.Elements;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.*;
@@ -28,8 +31,6 @@ import java.util.regex.Pattern;
  * This updates the Ensembl databases
  */
 public class EnsemblUpdater extends SequenceUpdater {
-  private String scrape;
-  private String host;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ensembl");
   private static Pattern dnaFilePattern1 = Pattern.compile("^.*\\.dna_sm\\.primary_assembly\\.fa\\.gz$");
   private static Pattern dnaFilePattern2 = Pattern.compile("^.*\\.dna_sm\\.toplevel\\.fa\\.gz$");
@@ -41,6 +42,9 @@ public class EnsemblUpdater extends SequenceUpdater {
   private static final int ENSEMBL_RETRIEVER_ID = 2;
   private static final int RETRY_COUNT = 3;
   private static final int ERROR_COUNT = 10;
+  private String scrape;
+  private String host;
+  private String ftpLog;
 
   public EnsemblUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
@@ -49,6 +53,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     Properties conf = loadConf(EnsemblUpdater.class, dbDir, "EnsemblUpdater.properties");
     scrape = conf.getProperty("scrape", "http://www.ensembl.org/info/data/ftp/index.html").trim();
     host = conf.getProperty("host", "ftp.ensembl.org").trim();
+    ftpLog = conf.getProperty("ftp.log", "").trim();
   }
 
   protected List<EnsemblGenome> scrapeAvailableGenomes() {
@@ -138,7 +143,9 @@ public class EnsemblUpdater extends SequenceUpdater {
       if (genomes.isEmpty()) return null;
 
       ftp = new FTPClient();
-      //ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream("/home/james/ftp_debug.txt")), true));
+      if (!ftpLog.isEmpty()) {
+        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
+      }
       if (!loginFtp(ftp, host)) return null;
       for (EnsemblGenome genome : genomes) {
         try {

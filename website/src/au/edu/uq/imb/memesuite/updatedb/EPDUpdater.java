@@ -2,13 +2,16 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.apache.commons.net.ftp.FTPFileFilter;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -27,6 +30,7 @@ public class EPDUpdater extends SequenceUpdater {
   private static final Pattern NUM_RE = Pattern.compile("^epd(\\d+)\\.seq$");
   private String host;
   private String path;
+  private String ftpLog;
   private int retain;
   private String category;
   private String listingName;
@@ -39,6 +43,7 @@ public class EPDUpdater extends SequenceUpdater {
     Properties conf = loadConf(EPDUpdater.class, dbDir, "EPDUpdater.properties");
     host = conf.getProperty("host", "ftp.epd.unil.ch").trim();
     path = conf.getProperty("path", "/epd/views/").trim();
+    ftpLog = conf.getProperty("ftp.log", "").trim();
     retain = getConfInt(conf, "retain", 1, null, 1);
     category = conf.getProperty("category.name", "Non-redundant and Special Databases");
     listingName = conf.getProperty("listing.name", "Eukaryotic Promoter Database");
@@ -51,6 +56,9 @@ public class EPDUpdater extends SequenceUpdater {
     FTPClient ftp = null;
     try {
       ftp = new FTPClient();
+      if (!ftpLog.isEmpty()) {
+        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
+      }
       if (!loginFtp(ftp, host)) throw new IOException("Unable to login to remote host: " + host);
       // find available seq files
       progress.setTask("Querying files");

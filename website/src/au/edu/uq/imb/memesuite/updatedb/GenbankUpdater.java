@@ -3,13 +3,12 @@ package au.edu.uq.imb.memesuite.updatedb;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.sqlite.SQLiteDataSource;
 
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
@@ -25,15 +24,16 @@ import java.util.regex.Pattern;
  * Downloads genomes from GenBank in the specified groupings.
  */
 public class GenbankUpdater extends SequenceUpdater {
-  private String host;
-  private String path;
-  private String[] groups;
-  private int retain;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.genbank");
   private static final int GENBANK_RETRIEVER_ID = 3;
   private static Pattern releaseNumPattern = Pattern.compile("^\\s*(\\d+)\\s*$");
   private static final int RETRY_COUNT = 3;
   private static final int ERROR_COUNT = 10;
+  private String host;
+  private String path;
+  private String ftpLog;
+  private String[] groups;
+  private int retain;
 
   public GenbankUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
@@ -43,6 +43,7 @@ public class GenbankUpdater extends SequenceUpdater {
     Properties conf = loadConf(GenbankUpdater.class, dbDir, "GenbankUpdater.properties");
     host = conf.getProperty("host", "ftp.ncbi.nih.gov").trim();
     path = conf.getProperty("path", "/genbank/").trim();
+    ftpLog = conf.getProperty("ftp.log", "").trim();
     groups = conf.getProperty("groups", "Bacteria Fungi").trim().split("\\s+");
     retain = getConfInt(conf, "retain", 1, null, 1);
   }
@@ -144,6 +145,9 @@ public class GenbankUpdater extends SequenceUpdater {
     try {
       logger.log(Level.INFO, "Starting Genbank update");
       ftp = new FTPClient();
+      if (!ftpLog.isEmpty()) {
+        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
+      }
       if (!loginFtp(ftp, host)) return null;
       List<GenbankGenome> genomes = queryAvailableGenomes(ftp);
       if (genomes.isEmpty()) {

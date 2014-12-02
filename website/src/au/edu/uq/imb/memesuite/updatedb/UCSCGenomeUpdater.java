@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.*;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -33,6 +34,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
   private String scrape;
   private String host;
   private String path;
+  private String ftpLog;
 
   public UCSCGenomeUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
@@ -42,6 +44,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     scrape = conf.getProperty("scrape", "http://genome.ucsc.edu/FAQ/FAQreleases.html").trim();
     host = conf.getProperty("host", "hgdownload.cse.ucsc.edu").trim();
     path = conf.getProperty("path", "/goldenPath/").trim();
+    ftpLog = conf.getProperty("ftp.log", "").trim();
   }
 
   private static boolean isSpace(String value) {
@@ -166,6 +169,9 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
       }
       if (genomes.isEmpty()) return null;
       ftp = new FTPClient();
+      if (!ftpLog.isEmpty()) {
+        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
+      }
       if (!loginFtp(ftp, host)) return null;
       for (UCSCGenome genome : genomes) {
         try {
