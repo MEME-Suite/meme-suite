@@ -35,7 +35,7 @@
 #define SPAMO_XML_FILE "spamo.xml"
 #define SPAMO_XSL_FILE "spamo-to-html.xsl"
 #define SPAMO_HTML_FILE "spamo.html"
-#define SPAMO_TXT_FILE "spamo.txt"
+#define SPAMO_TXT_FILE "spamo.tsv"
 
 #define TEMPLATE_FILENAME "spamo_template.html"
 #define DATA_FILENAME "spamo_data.js"
@@ -118,7 +118,7 @@ typedef struct SPAMO_OPTIONS {
   char *primary_file;
   // the files for the secondary motifs
   ARRAYLST_T *secondary_files;
-  // only output the spamo.txt file not .html or .xml
+  // only output the spamo.tsv file not .html or .xml
   BOOLEAN_T text_only;
   // Only dump sequences significant matches.
   BOOLEAN_T dump_sig_only;
@@ -216,7 +216,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     overrides -primaryi\n"
     "    -primaryi <num>  index of motif to select as the primary motif\n"
     "                     counting from 1; default: 1\n"
-    "    -keepprimary     by default all occurrences of the primary othe\n"
+    "    -keepprimary     by default all occurrences of the primary other\n"
     "                     than the chosen one are erased to reduce the\n"
     "                     number of motifs whose apparent enrichment is due\n"
     "                     to multiple occurrences of the primary moiff. Ifi\n"
@@ -1268,18 +1268,19 @@ static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
   text_file = fopen(file_path, "w");
   free(file_path);
   fputs( //"# WARNING: this file is not sorted!\n"
-    "# prim_id\tprim_alt\t"
+    "prim_db\tprim_id\tprim_alt\t"
     "sec_db\tsec_id\tsec_alt\t"
+    "trim_left\ttrim_right\t"
     "red_db\tred_id\tred_alt\t"
     "E-value\t"
     "gap\t"
     "orient\t"
     "count\t"
     "total\t"
-    "p-value\t",
+    "adj_p-value\t"
+    "p-value\n",
     text_file
   );
-  fputs("\n", text_file);
   return text_file;
 }
 
@@ -1288,20 +1289,25 @@ static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
  **************************************************************************/
 void end_spamo_text(FILE *text_file) {
   fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
+    "# prim_db:\tThe name of the database (file name) that contains the primary motif.\n"
     "# prim_id:\tA name for the primary motif that is unique in the motif database file.\n"
     "# prim_alt:\tAn alternate name of the primary motif that may be provided\n#\t\tin the motif database file.\n"
     "# sec_db:\tThe name of the database (file name) that contains the secondary motif.\n"
     "# sec_id:\tA name for the motif that is unique in the motif database file.\n"
     "# sec_alt:\tAn alternate name of the secondary motif that may be provided\n#\t\tin the motif database file.\n"
-    "# red_db:\tThe name of the database (file name) that contains the redundant motif.\n"
-    "# red_id:\tA name for the redundant motif that is unique in the motif database file.\n"
-    "# red_alt:\tAn alternate name of the redundant motif that may be provided\n#\t\tin the motif database file.\n"
+    "# trim_left:\tNumber of positions trimmed from left of secondary motif\n"
+    "# trim_right:\tNumber of positions trimmed from right of secondary motif\n"
+    "# If the next three fields are not blank, the motif is redundant with a more significant ('parent') motif.\n"
+    "# red_db:\tThe database (file name) that contains the parent motif.\n"
+    "# red_id:\tA name for the parent motif that is unique in the motif database file.\n"
+    "# red_alt:\tAn alternate name of the parent motif that may be provided\n#\t\tin the motif database file.\n"
     "# E-value:\tThe expected number motifs that would have least one\n#\t\tspacing as enriched as the best spacing for this secondary.\n#\t\tThe E-value is the best spacing p-value multiplied by the number of motifs in the\n#\t\tinput database(s).\n"
     "# gap:\t\tThe distance between the edge of the primary and the (trimmed) secondary motif.\n"
-    "# orient:\tThe (combination) of quadrants for which occurrences\n#\t\tof this spacing are combined\n"
+    "# orient:\tThe (combination) of quadrants for which occurrences\n#\t\tof this spacing are combined.\n"
     "# count:\tThe number of occurrences of the secondary motif with the\n#\t\tgiven spacing and orientation to the primary motif.\n"
     "# total:\tThe total number of occurrences of the secondary motif within the\n#\t\tmargins around the best primary motif occurrence.\n"
-    "# p-value:\tThe p-value of the gap and orientation, adjusted for\n#\t\tnine combinations of quadrants times the number of gaps tested\n#\t\t(as controlled by the -range switch).\n",
+    "# adj_p-value:\tThe p-value of the gap and orientation, adjusted for\n#\t\tnine combinations of quadrants times the number of gaps tested\n#\t\t(as controlled by the -range switch).\n"
+    "# p-value:\tThe p-value of the gap and orientation adjusted only for the number of gaps tested.\n",
     text_file);
   fclose(text_file);
 }
@@ -1461,7 +1467,7 @@ void output_txt(
 
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
-    output_secondary_motif_txt(txt_output, primary_motif, NULL, gmotif->best, n_secondary_motifs, gmotif->others);
+    output_secondary_motif_txt(txt_output, primary_db, primary_motif, NULL, gmotif->best, n_secondary_motifs, gmotif->others);
   }
 
   //end txt output file
