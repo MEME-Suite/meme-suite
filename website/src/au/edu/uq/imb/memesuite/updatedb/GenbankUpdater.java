@@ -50,9 +50,12 @@ public class GenbankUpdater extends SequenceUpdater {
 
   protected int queryReleaseNumber(FTPClient ftp) throws IOException {
     final String RELEASE_NUMBER_FILE = path + "GB_Release_Number";
-    FTPFile file = ftp.mlistFile(RELEASE_NUMBER_FILE);
-    if (file == null) throw new IOException("Could not find the release number file \"" +
+    FTPFile[] files = ftp.listFiles(RELEASE_NUMBER_FILE);
+    if (files.length == 0) throw new IOException("Could not find the release number file \"" +
         RELEASE_NUMBER_FILE + "\".");
+    if (files.length != 1) throw new IOException("Got more than one file returned for the release number file \"" +
+        RELEASE_NUMBER_FILE + "\".");
+    FTPFile file = files[0];
     if (file.isDirectory()) throw new IOException("The release number file \"" +
         RELEASE_NUMBER_FILE + "\" turned out to be a directory.");
     if (file.getSize() > 20) throw new IOException("The release number file \"" +
@@ -103,7 +106,7 @@ public class GenbankUpdater extends SequenceUpdater {
     progress.setTask("Determining full URLs for " + genome, 0, -1);
     PatternFileFilter filter = new PatternFileFilter(genome.getFtpPattern());
     logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genome.getFtpDir());
-    FTPFile[] sequenceFiles = ftp.mlistDir(genome.getFtpDir(), filter);
+    FTPFile[] sequenceFiles = ftp.listFiles(genome.getFtpDir(), filter);
     if (sequenceFiles.length == 0) {
       logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
       return false;

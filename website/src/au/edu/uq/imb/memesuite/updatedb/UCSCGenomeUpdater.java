@@ -112,7 +112,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     SequenceFileFilter filter = new SequenceFileFilter(genome.getSequenceVersion());
     String genomePath = path + genome.getSequenceVersion() + "/bigZips/";
     logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genomePath);
-    FTPFile sequenceFile = filter.best(ftp.mlistDir(genomePath, filter));
+    FTPFile sequenceFile = filter.best(ftp.listFiles(genomePath, filter));
     if (sequenceFile == null) {
       logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
       return false;

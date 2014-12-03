@@ -85,7 +85,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     progress.setTask("Determining full URL for " + genome, 0, -1);
     PatternFileFilter filter = new PatternFileFilter(genome.getFilePattern());
     logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genome.getRemoteDir());
-    FTPFile sequenceFile = filter.best(ftp.mlistDir(genome.getRemoteDir(), filter));
+    FTPFile sequenceFile = filter.best(ftp.listFiles(genome.getRemoteDir(), filter));
     if (sequenceFile == null) {
       logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
       return false;
