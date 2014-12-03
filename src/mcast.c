@@ -771,15 +771,6 @@ static double mcast_read_and_score(
       //
       if (viterbi_score > LOG_SMALL) {		/* don't save tiny scores */
 
-        // Save unscaled score and sequence length for calculating EVD. 
-        // For this application we're going to use reservoir sampling
-        // to store a uniform sample of scores, rather than saving all scores.
-        if (score_set->max_scores_saved == 0) {
-          // We begin with a one time allocation for the array of scores
-          mm_resize(score_set->scores, EVD_NUM_SEQS, SCORE);
-          score_set->max_scores_saved = EVD_NUM_SEQS;
-        }
-
         int score_index = 0;
         BOOLEAN_T sample_score = FALSE;
         ++score_set->num_scores_seen;
@@ -825,6 +816,7 @@ static double mcast_read_and_score(
        * distribution will be recomputed using all scores when all
        * sequences have been read.  */
       if (score_set->n >= score_set->max_scores_saved && got_evd == FALSE) {
+        fputs("Initial distribution calculation\n", stderr);
         got_evd = calc_init_distr(
           score_set,
           &evd_set,
@@ -901,6 +893,11 @@ static double mcast_read_and_score(
         int num_nodes = get_num_nodes(mcast_match_heap);
         int max_nodes = get_max_size(mcast_match_heap);
         if (num_nodes == max_nodes) {
+          fprintf(
+            stderr,
+            "purging matches. score_set->n = %d score_set->max_scores_saved = %d\n",
+            score_set->n, score_set->max_scores_saved
+          );
           min_pvalue_discarded = purge_match_heap(mcast_match_heap);
           fprintf(stderr, "Smallest p-value discarded is %0.3g\n", min_pvalue_discarded);
         }
@@ -1291,6 +1288,10 @@ static void mcast(
     FALSE, // Positives and negatives
     log_hmm
   );
+
+  // Set up storage for unscaled score and sequence length for calculating EVD.
+  mm_resize(score_set->scores, mcast_options->max_stored_scores, SCORE);
+  score_set->max_scores_saved = mcast_options->max_stored_scores;
 
   HEAP *mcast_match_heap = create_heap(
     mcast_options->max_stored_scores,

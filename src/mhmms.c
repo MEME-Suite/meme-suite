@@ -1213,6 +1213,9 @@ EVD_SET calc_distr(
       lspan = 101;
       min_scores = 0;
       break;
+    default:
+      die("Unknown distribution type.");
+      break;
   }
 
   //
