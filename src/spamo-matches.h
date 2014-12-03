@@ -80,7 +80,9 @@ typedef struct {
   int max_in_one_bin;
   SIGSPACE_T *sigs; //significant spacings
   int sig_count;
-  double min_pvalue;    //minimum p-value of spacings
+  double min_pvalue; //minimum p-value of spacings
+  int best_orient; // keep track of the best orient (in case no spacings pass threshold)
+  int best_bin; // keep track of the best bin (in case no spacings pass threshold)
   BOOLEAN passes_evalue_cutoff;
   int *seqs;       // the ids of the best sequences
   int seq_count;

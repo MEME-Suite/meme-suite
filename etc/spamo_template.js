@@ -57,7 +57,7 @@ function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name) {
     canvas.style.visibility = "hidden";
     if (motif_link) motif_link.style.visibility = "hidden";
     if (eps_link) eps_link.style.visibility = "hidden";
-    return;
+    return 0;
   }
   var pspm;
   pspm = new Pspm(pwm, name);
@@ -67,7 +67,7 @@ function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name) {
     make_download(motif_link, pspm.as_meme({"alphabet": alphabet, "with_header": true}), "text/plain", (typeof name == "string" ? name.replace(/ /g, "_") + ".meme" : "motif.meme"));
     motif_link.style.visibility = "visible";
   }
-  canvas.width = canvas.width; // clear canvas
+  canvas.width = 0; // clear canvas
   size_logo_on_canvas(logo, canvas);
   if (eps_link) {
     make_download(eps_link, logo.as_eps(), "application/postscript", (typeof name == "string" ? name.replace(/ /g, "_") + ".eps" : "logo.eps"));
@@ -75,10 +75,10 @@ function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name) {
   }
   canvas.style.visibility = "visible";
   add_draw_task(canvas, new DelayLogoTask(logo, canvas));
-  return canvas;
+  return canvas.width;
 }
 
-function make_minimal_spacing_diagram(spacing) {
+function make_minimal_spacing_diagram(spacing, start, length) {
   "use strict";
   var i, j, canvas, ctx, entry, colours;
   var w, h, g;
@@ -89,13 +89,14 @@ function make_minimal_spacing_diagram(spacing) {
   g = 1;
   canvas = document.createElement("canvas");
   canvas.height = 9 * (h + g);
-  canvas.width = data.options.bin_pvalue_calc_range * (w+g);
+  canvas.width = length * (w+g);
   ctx = canvas.getContext('2d');
   ctx.fillStyle = "#EEE";
   ctx.fillRect(0, 0, canvas.width, canvas.height); 
   ctx.fillStyle = "#000"
   for (i = 0; i < spacing.length; i++) {
     entry = spacing[i];
+    if (entry.bin < start || entry.bin >= (start + length)) continue;
     ctx.fillStyle = (i != 0 ? 
         colours[
         Math.min(
@@ -105,7 +106,7 @@ function make_minimal_spacing_diagram(spacing) {
           colours.length - 1)
         ] :
         "red");
-    ctx.fillRect(entry.bin * (w + g), entry.orient * (h + g), w, h);
+    ctx.fillRect((entry.bin - start) * (w + g), entry.orient * (h + g), w, h);
   }
   return canvas;
 }
@@ -185,6 +186,44 @@ function draw_overview_graph(manager) {
       manager.spacing.orient + ".eps");
 }
 
+function best_window(orient, range, req_bin, max_bin, spacings) {
+  var i;
+  var left = Math.max(req_bin - range + 1, 0);
+  var right = Math.min(req_bin + range - 1, max_bin);
+  var size = right - left + 1;
+  var starts = [];
+  for (i = 0; i < size; i++) starts[i] = 0;
+  var peak_i = 0;
+  var peak_pvalue = 1;
+  for (i = 0; i < spacings.length; i++) {
+    var spacing = spacings[i];
+    if (spacing.orient == orient && spacing.bin >= left && spacing.bin <= right) {
+      starts[spacing.bin - left] = Math.log(spacing.pvalue);
+      if (spacing.pvalue < peak_pvalue) {
+        peak_pvalue = spacing.pvalue;
+        peak_i = spacing.bin - left;
+      }
+    }
+  }
+  for (i = 1; i < size; i++) starts[i] += starts[i - 1];
+  var best_log_pvalues = 0;
+  var best_peak_dist = range;
+  var best_i = [];
+  for (i = 0; i < (size - range + 1); i++) {
+    var log_pvalues = starts[i + range - 1] - starts[i];
+    var peak_dist = Math.abs((range / 2) - peak_i + i);
+    if (log_pvalues < best_log_pvalues || 
+        (log_pvalues == best_log_pvalues && peak_dist < best_peak_dist)) {
+      best_log_pvalues = log_pvalues;
+      best_peak_dist = peak_dist;
+      best_i = [i];
+    } else if (log_pvalues == best_log_pvalues && peak_dist == best_peak_dist) {
+      best_i.push(i);
+    }
+  }
+  return (best_i.length > 0 ? left + best_i[0] : req_bin - Math.round(range / 2));
+}
+
 function draw_sg(manager) {
   "use strict";
   var canvas, ctx;
@@ -202,7 +241,11 @@ function draw_sg(manager) {
   if (manager.highlight_selected) {
     hl[manager.spacing.bin] = "red";
   }
-  var graph = new SpamoOrientGraph(manager.secondary.counts, orient_list[manager.spacing.orient], data.options.bin_pvalue_calc_range, hl);
+  var range = 20;
+  var max_bin = data.options.margin - manager.secondary.motif.len;
+  var start = best_window(manager.spacing.orient, range, manager.spacing.bin, max_bin, manager.secondary.spacings);
+  var bin_size = data.options.bin_size;
+  var graph = new SpamoOrientGraph(manager.secondary.counts, orient_list[manager.spacing.orient], start, range, bin_size, hl);
   canvas.width = canvas.width; // clear the canvas
   ctx = canvas.getContext('2d');
   var eps_ctx = new EpsContext(ctx, canvas.width, canvas.height);
@@ -368,7 +411,7 @@ function update_sequence_list(manager) {
 }
 
 function update_selected_spacing(manager) {
-  var slogo_out, desc, seqs_desc;
+  var slogo_out, desc, seqs_desc, lwidth;
   slogo_out = manager.block.querySelector(".sa_slogo_out");
   slogo_out.width = 0;
   desc =  " g" + manager.spacing.bin + " o" + manager.spacing.orient;
@@ -377,26 +420,35 @@ function update_selected_spacing(manager) {
       manager.block.querySelector(".sa_slogo_out_eps"),
       manager.spacing.inferred_pwm, false,
       manager.secondary.motif.id + " near " + manager.primary.motif.id + desc);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"),
+  lwidth = 0;
+  lwidth = make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"),
       manager.block.querySelector(".sa_align_up_pos_meme"),
       manager.block.querySelector(".sa_align_up_pos_eps"),
       manager.spacing.alignment_pwm[0], true,
       "alignseqs up+ " + seqs_desc);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"),
+  lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"),
       manager.block.querySelector(".sa_align_up_neg_meme"),
       manager.block.querySelector(".sa_align_up_neg_eps"),
       manager.spacing.alignment_pwm[1], true,
-      "alignseqs up- " + seqs_desc);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"),
+      "alignseqs up- " + seqs_desc), lwidth);
+  lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"),
       manager.block.querySelector(".sa_align_dn_pos_meme"),
       manager.block.querySelector(".sa_align_dn_pos_eps"),
       manager.spacing.alignment_pwm[2], true,
-      "alignseqs dn+ " + seqs_desc);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"),
+      "alignseqs dn+ " + seqs_desc), lwidth);
+  lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"),
       manager.block.querySelector(".sa_align_dn_neg_meme"),
       manager.block.querySelector(".sa_align_dn_neg_eps"),
       manager.spacing.alignment_pwm[3], true,
-      "alignseqs dn- " + seqs_desc);
+      "alignseqs dn- " + seqs_desc), lwidth);
+  manager.block.querySelector(".sa_align_scroll").style.width = lwidth + "px";
+  var scroller = manager.block.querySelector(".sa_align_scrollbox");
+  var scroll = Math.max(scroller.scrollWidth - scroller.offsetWidth, 0) / 2;
+  scroller.scrollLeft = scroll;
+  manager.block.querySelector(".sa_scroll_up_pos").scrollLeft = scroll;
+  manager.block.querySelector(".sa_scroll_dn_pos").scrollLeft = scroll;
+  manager.block.querySelector(".sa_scroll_up_neg").scrollLeft = scroll;
+  manager.block.querySelector(".sa_scroll_dn_neg").scrollLeft = scroll;
   make_alignment_eps(manager);
   make_secondary_pair_eps(manager);
   update_sequence_list(manager);
@@ -435,16 +487,16 @@ function update_selected_secondary(manager) {
     node.appendChild(document.createTextNode((typeof text !== "undefined" ? text : defval)));
   }
   var name, table, tbody, tr, i;
-  var spacings, spacing;
+  var spacings = manager.secondary.spacings;
+  var best_sp = (spacings.length > 0 ? spacings[0] : null);
   // fill in details of the secondary
   name = manager.block.querySelector(".sa_name");
   name.innerHTML = "";
   name.appendChild(make_name(manager.secondary.motif));
   _set_text(manager.block.querySelector(".sa_cluster"), manager.secondary.cluster.motif.id);
-  _set_text(manager.block.querySelector(".sa_evalue"), (manager.secondary.spacings[0].pvalue * manager.nmotifs).toExponential(2));
-  _set_text(manager.block.querySelector(".sa_gap"), manager.secondary.spacings[0].bin);
-  _set_text(manager.block.querySelector(".sa_orient"), orient_desc[manager.secondary.spacings[0].orient]);
-
+  _set_text(manager.block.querySelector(".sa_evalue"), (best_sp.pvalue * manager.nmotifs).toExponential(2));
+  _set_text(manager.block.querySelector(".sa_gap"), best_sp.bin);
+  _set_text(manager.block.querySelector(".sa_orient"), orient_desc[best_sp.orient]);
   // fill in the secondary logo
   make_logo(manager.block.querySelector(".sa_slogo_in"), manager.secondary.motif, false);
   // get the spacings table
@@ -455,9 +507,8 @@ function update_selected_secondary(manager) {
   }
   // now add all spacings
   tbody = document.createElement("tbody");
-  spacings = manager.secondary.spacings;
   for (i = 0; i < spacings.length; i++) {
-    spacing = spacings[i];
+    var spacing = spacings[i];
     tr = document.createElement("tr");
     tr.className = "sa_sp_row orient_" + spacing.orient;
     add_text_cell(tr, spacing.bin, "sa_sp_gap"); // spacing gap
@@ -468,6 +519,7 @@ function update_selected_secondary(manager) {
     tbody.appendChild(tr);
   }
   table.appendChild(tbody);
+  
 }
 
 function make_secondary_handler(manager, secondary, row) {
@@ -553,17 +605,20 @@ function make_lock_handler(secondary) {
 }
 
 function create_secondary_row(manager, secondary) {
-  var secondary_motif;
-  var best_sp, evalue, gap;
-  var tr, chk_lock;
-  best_sp = secondary.spacings[0];
-  evalue = (best_sp.pvalue * manager.nmotifs);
-  gap = (best_sp.bin * data.options.bin_size);
-  if (data.options.bin_size > 1) gap = "" + gap + "-" + (gap + data.options.bin_size - 1);
+  // get the best spacing (if one exists)
+  var best_sp = (secondary.spacings.length > 0 ? secondary.spacings[0] : null);
+  // create the string describing the evalue
+  var evalue_str = (best_sp.pvalue * manager.nmotifs).toExponential(2);
+  // create the string describing the best gap
+  var gap = (best_sp.bin * data.options.bin_size);
+  var gap_end = gap + data.options.bin_size - 1;
+  var gap_str = "" + gap + (gap_end > gap ? " - " + gap_end : "");
+  // create the string describing the orientation
+  var orient_str = orient_desc[best_sp.orient];
   // create the row
-  tr = document.createElement("tr");
+  var tr = document.createElement("tr");
   tr.className = "sa_row";
-  chk_lock = document.createElement("input");
+  var chk_lock = document.createElement("input");
   chk_lock.type = "checkbox";
   chk_lock.checked = secondary.locked;
   chk_lock.addEventListener("click", make_lock_handler(secondary), false);
@@ -571,10 +626,10 @@ function create_secondary_row(manager, secondary) {
   add_text_cell(tr, secondary.motif.id, "sa_id"); // secondary motif id
   add_text_cell(tr, secondary.motif.alt, "sa_id"); // secondary motif alt
   add_text_cell(tr, secondary.cluster.motif.id, "sa_cluster"); // cluster
-  add_text_cell(tr, evalue.toExponential(2), "sa_evalue");// secondary best spacing E-value
-  add_text_cell(tr, gap, "sa_gap");
-  add_text_cell(tr, orient_desc[best_sp.orient]);
-  add_cell(tr, make_minimal_spacing_diagram(secondary.spacings), "sa_spacings"); // spacing diagram
+  add_text_cell(tr, evalue_str, "sa_evalue");// secondary best spacing E-value
+  add_text_cell(tr, gap_str, "sa_gap");
+  add_text_cell(tr, orient_str);
+  add_cell(tr, make_minimal_spacing_diagram(secondary.spacings, 0, 20), "sa_spacings"); // spacing diagram
   tr.addEventListener("click", make_secondary_handler(manager, secondary, tr), false);
   tr.addEventListener("mouseover", make_hover_handler(secondary), false);
   tr.addEventListener("mouseout", dehover_handler, false);
@@ -633,6 +688,16 @@ function update_secondaries_list(manager) {
 function make_contr_seqs_format_handler(manager) {
   return function(e) {
     update_sequence_list(manager);
+  };
+}
+
+function make_alignment_scroll_handler(scroller, up_pos, dn_pos, up_neg, dn_neg) {
+  return function(e) {
+    var left = scroller.scrollLeft;
+    up_pos.scrollLeft = left;
+    dn_pos.scrollLeft = left;
+    up_neg.scrollLeft = left;
+    dn_neg.scrollLeft = left;
   };
 }
 
@@ -853,6 +918,14 @@ function make_spacing_analysis() {
     setup_highlight(manager, i);
     // add event listener to format selector
     block.querySelector(".sa_contr_seqs_format").addEventListener("click", make_contr_seqs_format_handler(manager), false);
+    block.querySelector(".sa_align_scrollbox").addEventListener("scroll",
+        make_alignment_scroll_handler(
+          block.querySelector(".sa_align_scrollbox"),
+          block.querySelector(".sa_scroll_up_pos"),
+          block.querySelector(".sa_scroll_dn_pos"),
+          block.querySelector(".sa_scroll_up_neg"),
+          block.querySelector(".sa_scroll_dn_neg")
+          ), false);
     container.appendChild(block);
     // populate the list of secondaries
     update_secondaries_list(manager);

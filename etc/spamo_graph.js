@@ -640,19 +640,21 @@ var SpamoOrientGraphMetrics = function(graph, ctx, w, h) {
   this.y_inc = Math.ceil(y_font_units / 5) * 5; 
 };
 
-var SpamoOrientGraph = function(quadrant_counts, quadrant_list, range, highlights) {
+var SpamoOrientGraph = function(quadrant_counts, quadrant_list, start, range, bin_size, highlights) {
   "use strict";
   var i, j;
   var MAX_INT = 9007199254740992;
   // store the inputs
   this.hl = highlights;
-  this.range = range;
+  this.start = start; // starting bin
+  this.range = range; // number of bins
+  this.bin_size = bin_size; // size of bin
   // create the summed counts list
   this.counts = [];
   for (i = 0; i < range; i++) this.counts[i] = 0;
   for (i = 0; i < quadrant_list.length; i++) {
     for (j = 0; j < range; j++) {
-      this.counts[j] += quadrant_counts[quadrant_list[i]][j];
+      this.counts[j] += quadrant_counts[quadrant_list[i]][j + start];
     }
   }
   // calculate the minimum and maximum count
@@ -669,7 +671,7 @@ SpamoOrientGraph.prototype.draw_bars = function(ctx, metrics) {
   ctx.save();
   for (i = 0; i < this.counts.length; i++) {
     bar_height = Math.round(((this.counts[i] - metrics.y_min) / (metrics.y_max - metrics.y_min)) * metrics.bar_height);
-    ctx.fillStyle = (typeof this.hl[i] === "string" ? this.hl[i] : SpamoConst2.bar_colour);
+    ctx.fillStyle = (typeof this.hl[this.start + i] === "string" ? this.hl[this.start + i] : SpamoConst2.bar_colour);
     ctx.fillRect(0, 0, metrics.bar_width, -bar_height);
     ctx.translate(metrics.bar_width + SpamoConst2.bar_spacer, 0);
   }
@@ -684,7 +686,15 @@ SpamoOrientGraph.prototype.draw_x_nums = function(ctx, metrics) {
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   for (i = 0; i < this.counts.length; i++) {
-    ctx.fillText("" + i, metrics.bar_width / 2, 0); 
+    var col_text = "";
+    if (this.bin_size == 1) {
+      col_text = "" + (this.start + i);
+    } else {
+      var bin_start = (this.start + i) * this.bin_size;
+      var bin_end = bin_start + this.bin_size - 1;
+      col_text = "" + bin_start  + ":" + bin_end;
+    }
+    ctx.fillText(col_text, metrics.bar_width / 2, 0); 
     ctx.translate(metrics.bar_width + SpamoConst2.bar_spacer, 0);
   }
   ctx.restore();

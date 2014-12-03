@@ -1581,6 +1581,11 @@ void output_spacings_json(JSONWR_T *json, SECONDARY_MOTIF_T* smotif) {
   LINKLST_T *sigseqs;
   LINK_T *node;
   int quad, i;
+  if (smotif->sig_count < 1) {
+    fprintf(stderr, "WARNING: Skipping motif because it has no spacings."
+        " This should not happen so report it please!");
+    return;
+  }
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "idx", smotif->idx);
   jsonwr_property(json, "counts");
