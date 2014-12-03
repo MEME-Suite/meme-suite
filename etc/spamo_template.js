@@ -703,6 +703,7 @@ function make_alignment_scroll_handler(scroller, up_pos, dn_pos, up_neg, dn_neg)
 
 function make_sort_handler(manager) {
   return function(e) {
+    var i;
     var sort_input, filter_top, filter_id, filter_name, filter_cluster,
         filter_evalue, filter_bin_gap, value;
     var sort_fns = [cmp_secondaries_by_id, cmp_secondaries_by_alt,
