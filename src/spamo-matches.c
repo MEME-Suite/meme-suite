@@ -431,8 +431,8 @@ void create_alignment_motifs(
     SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
     SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
     char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
-    int plength = get_motif_length(pmotif);
-    int slength = get_motif_length(smotif->motif);
+    int plength = get_motif_trimmed_length(pmotif);
+    int slength = get_motif_trimmed_length(smotif->motif);
     int i = 0;
     // Add each contributing sequence to the alignment.
     for ( ; link != NULL; link=linklst_next(link)) {
@@ -530,8 +530,8 @@ MOTIF_T *create_inferred_secondary_motif(
     // Add the contributing sequence segments.
     SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
     char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
-    int plength = get_motif_length(pmotif);
-    int slength = get_motif_length(smotif->motif);
+    int plength = get_motif_trimmed_length(pmotif);
+    int slength = get_motif_trimmed_length(smotif->motif);
 
     // Add each contributing sequence segment to the alignment.
     for ( ; link != NULL; link=linklst_next(link)) {
@@ -545,7 +545,8 @@ MOTIF_T *create_inferred_secondary_motif(
         (primary_match<0 && STRAND(quad)==SAME) );
       BOOLEAN_T up = ( (primary_match>0 && SIDE(quad)==LEFT) ||
         (primary_match<0 && SIDE(quad)==RIGHT) );
-      int trim = ((up && rc) || (!up && !rc)) ? trim_left : trim_right;
+      //int trim = ((up && rc) || (!up && !rc)) ? trim_left : trim_right;
+      int trim = 0;
       int first = up ? primary_start-bin-slength+trim : primary_end+bin+1-trim;
       // copy sequence segment, reverse-complementing if necessary
       copy_string_with_rc(alph, &(sequence->data[first]), tmp_seq, slength, rc);
@@ -609,11 +610,11 @@ static void add_secondary_spacing(SECONDARY_MOTIF_T *smotif, MOTIF_T *pmotif, in
  * quad:                0       1       2       3       4 (0,1) 5 (0,3) 6 (1,2) 7 (2,3) 8 (all)
  * orientation:         IV      III     I       II      III-IV  II-IV   I-III   I-II    all
  * combined quadrant names:
- *                                              4 up-secondary-pal
- *                                                      5 up-primary-pal
- *                                                              6 down-primary-pal
- *                                                                      7 down-secondary-pal
- *                                                                              8 primary-secondary-pal
+ *                                              	4 up-secondary-pal
+ *                                                      	5 up-primary-pal
+ *                                                             		6 down-primary-pal
+ *                                                                      	7 down-secondary-pal
+ *                                                                              	8 primary-secondary-pal
  * Store the all the p-values.
  **************************************************************************/
 static void compute_spacing_pvalue(
