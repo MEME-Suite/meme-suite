@@ -1091,17 +1091,6 @@ static void write_mcast_results(
     return;
   }
 
-  // Create output directory
-  if (create_output_directory(
-       options->output_dirname,
-       options->allow_clobber,
-       FALSE /* Don't print warning messages */
-      )
-    ) {
-    // Failed to create output directory.
-    die("Couldn't create output directory %s.\n", options->output_dirname);
-  }
-
   // Open the MHMMSCAN XML file for output
   print_mhmmscan_xml_file(
     options,
@@ -1193,6 +1182,19 @@ static void mcast(
   double    start_time;  // Time at start of sequence processing. 
   double    end_time;    // Time at end of sequence processing. 
   int       num_seqs;    // Number of sequences processed. 
+
+  if (!mcast_options->text_only) {
+    // Create output directory
+    if (create_output_directory(
+         mcast_options->output_dirname,
+         mcast_options->allow_clobber,
+         FALSE /* Don't print warning messages */
+        )
+      ) {
+      // Failed to create output directory.
+      die("Couldn't create output directory %s.\n", mcast_options->output_dirname);
+    }
+  }
 
   // Record CPU time. 
   start_time = myclock();
