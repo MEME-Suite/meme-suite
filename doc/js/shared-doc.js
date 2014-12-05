@@ -126,12 +126,14 @@ var shared_doc = {
     "keyword MOTIF_NAME the ", {"key": "type", "def": "motif ID"}, " is ",
     "substituted in place of MOTIF_NAME in the output.<br> ",
     "For example if the url is <div class=\"indent cmd\">",
-    "http://big-box-of-motifs.com/motifs/MOTIF_NAME.html</div> and the ",
+    {"key": "url_start", "def": "http://big-box-of-motifs.com/motifs/"},
+    "MOTIF_NAME", {"key": "url_end", "def": ".html"}, "</div> and the ",
     {"key": "type", "def": "motif ID"}, " is <code>", 
     {"key": "example", "def": "motif_id"}, "</code>, the motif will ",
     "contain a link to <div class=\"indent cmd\">",
-    "http://big-box-of-motifs.com/motifs/",
-    {"key": "example", "def": "motif_id"},".html</div>"],
+    {"key": "url_start", "def": "http://big-box-of-motifs.com/motifs/"},
+    {"key": "example", "def": "motif_id"}, {"key": "url_end", "def": ".html"},
+    "</div>"],
   "2meme-url-def": [
     "The output does not include a URL with the motifs", 
     {"if": "may_have_url", "yes": [" unless the original motif already had a URL"]},"."]

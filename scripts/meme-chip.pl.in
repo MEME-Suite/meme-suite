@@ -83,6 +83,7 @@ use Cwd qw(abs_path);
 use Data::Dumper;
 use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
+use File::Copy qw(copy);
 use File::Path qw(mkpath);
 use File::Temp qw(tempfile);
 use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
@@ -597,10 +598,14 @@ sub sequences {
   if (-e $seqs) {
     if (!&same_file($opts->{SEQUENCES}, $seqs)) {
       unlink($seqs) or die("Can't write the sequence file");
-      link $opts->{SEQUENCES}, $seqs;
+      unless (link($opts->{SEQUENCES}, $seqs)) {
+        copy($opts->{SEQUENCES}, $seqs) or die("Failed to copy sequences: $!");
+      }
     } 
   } else {
-    link $opts->{SEQUENCES}, $seqs;
+    unless(link($opts->{SEQUENCES}, $seqs)) {
+      copy($opts->{SEQUENCES}, $seqs) or die("Failed to copy sequences: $!");
+    }
   }
 
   if ($opts->{BFILE}) {
@@ -609,10 +614,14 @@ sub sequences {
     if (-e $bfile) {
       if (!&same_file($opts->{BFILE}, $bfile)) {
         unlink($bfile) or die("Can't write the background file");
-        link $opts->{BFILE}, $bfile;
+        unless (link($opts->{BFILE}, $bfile)) {
+          copy($opts->{BFILE}, $bfile) or die("Failed to copy background: $!");
+        }
       } 
     } else {
-      link $opts->{BFILE}, $bfile;
+      unless (link($opts->{BFILE}, $bfile)) {
+        copy($opts->{BFILE}, $bfile) or die("Failed to copy background: $!");
+      }
     }
     $registry->{'bg'} = {status => 0};
   } else {

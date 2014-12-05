@@ -8,8 +8,6 @@ import edu.sdsc.nbcr.opal.AppServicePortType;
 import org.apache.axis.SimpleTargetedChain;
 import org.apache.axis.client.AxisClient;
 import org.apache.axis.configuration.SimpleProvider;
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.IOUtils;
 import org.globus.axis.gsi.GSIConstants;
 import org.globus.axis.transport.HTTPSSender;
 import org.globus.axis.util.Util;
@@ -27,8 +25,6 @@ import javax.xml.rpc.ServiceException;
 import javax.xml.rpc.Stub;
 import java.io.*;
 import java.text.DateFormat;
-import java.text.NumberFormat;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.logging.Level;
@@ -67,8 +63,6 @@ public class WebUtils {
   private static Pattern emailSplit = Pattern.compile(
       "^.{1,64}@((?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+" + 
       "[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?)$");
-
-  private static Pattern dosNewline = Pattern.compile("\r\n");
 
   /**
    * Close a Closable and ignore IO exceptions.
@@ -381,7 +375,7 @@ public class WebUtils {
     String data = paramRequire(request, param).trim();
     if (!data.isEmpty()) {
       try {
-        double value = NumberFormat.getInstance(Locale.US).parse(data).doubleValue();
+        double value = Double.parseDouble(data.toUpperCase());
         if (minValue != null && value <= minValue) {
           feedback.whine("The " + description + " (" + value + ") must be &gt; " + minValue + ".");
         } else if (maxValue != null && value > maxValue) {
@@ -389,7 +383,7 @@ public class WebUtils {
         } else {
           return value;
         }
-      } catch (ParseException e) {
+      } catch (NumberFormatException e) {
         feedback.whine("The " + description + " must be a number.");
       }
     }
@@ -422,11 +416,11 @@ public class WebUtils {
     data = data.trim();
     if (!data.isEmpty()) {
       try {
-        double value = NumberFormat.getInstance(Locale.US).parse(data).doubleValue();
+        double value = Double.parseDouble(data);
         if ((minValue == null || value > minValue) && (maxValue == null || value < maxValue)) {
           return value;
         }
-      } catch (ParseException e) { /* ignore */ }
+      } catch (NumberFormatException e) { /* ignore */ }
     }
     return defaultValue;
   }
@@ -460,8 +454,8 @@ public class WebUtils {
     String data = paramRequire(request, param).trim();
     if (!data.isEmpty()) {
       try {
-        if (!data.matches("^\\s*[+-]?\\d+\\s*$")) throw new ParseException("Not an integer", 0);
-        int value = NumberFormat.getIntegerInstance(Locale.US).parse(data).intValue();
+        if (!data.matches("^\\s*[+-]?\\d+\\s*$")) throw new NumberFormatException("Not an integer");
+        int value = Integer.parseInt(data.toUpperCase());
         if (minValue != null && value < minValue) {
           feedback.whine("The " + description + " (" + value + ") must be &ge; " + minValue + ".");
         } else if (maxValue != null && value > maxValue) {
@@ -469,7 +463,7 @@ public class WebUtils {
         } else {
           return value;
         }
-      } catch (ParseException e) {
+      } catch (NumberFormatException e) {
         feedback.whine("The " + description + " must be an integer.");
       }
     }
@@ -499,13 +493,13 @@ public class WebUtils {
     if (!data.isEmpty()) {
       try {
         if (data.matches("^\\s*[+-]?\\d+\\s*$")) {
-          int value = NumberFormat.getIntegerInstance(Locale.US).parse(data).intValue();
+          int value = Integer.parseInt(data.toUpperCase());
           if ((minValue == null || value >= minValue) &&
               (maxValue == null || value <= maxValue)) {
             return value;
           }
         }
-      } catch (ParseException e) { /* ignore */ }
+      } catch (NumberFormatException e) { /* ignore */ }
     }
     return defaultValue;
   }
@@ -786,9 +780,10 @@ public class WebUtils {
     File sendmailExe = new File(sendmailPath);
     if (!sendmailExe.exists() || !sendmailExe.canExecute()) {
       logger.log(Level.INFO, "Sending of mail was skipped because the configured sendmail program either does not exist or is not executable");
+      return;
     }
     try {
-      ProcessBuilder pb = new ProcessBuilder(msp.getSendmail());
+      ProcessBuilder pb = new ProcessBuilder(msp.getSendmail(), "-t");
       pb.redirectErrorStream(true);
       Process sendmail = pb.start();
       copyToStdOutAsync(sendmail.getInputStream());

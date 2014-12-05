@@ -190,3 +190,40 @@
         overflow-x: hidden;
         margin: 0 auto; 
       }
+        
+      div.tabArea {
+        font-size: 80%;
+        font-weight: bold;
+      }
+
+      a.tab {
+        background-color: #ddddff;
+        border: 1px solid #000000;
+        padding: 2px 1em 2px 1em;
+        text-decoration: none;
+      }
+      div.tabArea.base a.tab {
+        border-top-width: 0px;
+      }
+      div.tabArea.top a.tab {
+        border-bottom-width: 0px;
+      }
+
+      a.tab, a.tab:visited {
+        color: #808080;
+      }
+
+      a.tab:hover {
+        background-color: #d0d0d0;
+        color: #606060;
+      }
+      a.tab.activeTab, a.tab.activeTab:hover, a.tab.activeTab:visited {
+        background-color: #f0f0f0;
+        color: #000000;
+      }
+      div.tabMain {
+        border: 1px solid #000000;
+        background-color: #ffffff;
+        padding: 5px;
+        margin-right: 5px;
+      }
