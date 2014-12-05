@@ -127,6 +127,7 @@ while (<>) {
         $_ = $fields[$col-1];
         if ($_ =~ m/^\s*(["']?)(.+)\1\s*$/) {
           $name .= $name ? "_$2" : $2;
+          $name =~ s/ /_/g;		# replace spaces with underscores
         }
       }
     }
