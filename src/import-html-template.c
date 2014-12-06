@@ -28,7 +28,7 @@ int main(int argc, const char *argv[])
     if (c == '"' || c == '\\') {
       fputc('\\', stdout);
     }
-    if (c == '@' && prev_c != '\\') {
+    if (c == '@') {
       int i = 0;
       while ((c = fgetc(input)) != '@') {
         if (i >= MAX_TAG_SIZE) {
