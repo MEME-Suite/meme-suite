@@ -76,8 +76,10 @@ static int TRACE = 0;        /* turn off debug trace */
 
 #define PI 3.141569
 
-// The GC-content-dependent mean function
+// The GC-content-dependent mean function.
+// TLB: Don't allow mu1 to be negative or things break.
 // Linear:
+//#define MU1(gc, a, b) MAX(((a) + (b)*(gc)), EPS)
 #define MU1(gc, a, b) ((a) + (b)*(gc))
 
 // FIXME TLB: for score-set
@@ -642,6 +644,11 @@ static EVD em_exp(
       sxz += z_i * x_i;					// Sum x_i z_i
       szx2 += (1 - z_i) * (x_i - mu2) * (x_i - mu2);	// Sum (1-z_i)(x_i-mu2)^2
       L += log( c * f1 + (1-c) * f2 );
+//FIXME
+if (isnan(L)) {
+fprintf(stderr, "L = %g f1 %g f2 %g c %g mu1 %g g_i %g\n", L, f1, f2, c, mu1, scores->gc);
+exit(0);
+}
     } // scores
 
     // Done if likelihood didn't change.
@@ -966,9 +973,34 @@ static EVD ml_gcexp(
     }
     // Perform weighted regression on raw points.
     w_regress(n, gc, s, z, &(evd.b), &(evd.a));
+    //
+    // Make sure MU1 is positive and add a point at gc=0 or gc=1 if not.
+    //
+    int edge_index = -1;
+    double edge_gc;
+    if (MU1(0, evd.a, evd.b) <= 0) {
+      edge_index = 0;
+      edge_gc = 0;
+    } else if (MU1(1, evd.a, evd.b) <= 0) {
+      edge_index = n-1;
+      edge_gc = 1;
+    }
+    if (edge_index != -1) {		// MU1 non-positive
+      double z0 = z[edge_index];	// Save edge point weight
+      s[edge_index] += 1;		// Make edge score >= 1.
+      while (MU1(edge_gc, evd.a, evd.b) <= 0) {
+        if (verbosity > NORMAL_VERBOSE) {
+          fprintf(stderr, "edge_index %d edge_gc %g gc %g score %g z %g a %g b %g\n", edge_index, edge_gc, gc[edge_index], s[edge_index], z[edge_index], evd.a, evd.b);
+        }
+        z[edge_index] += 1;		// Upweight edge point.
+        gc[edge_index] += (edge_gc - gc[edge_index])/2;	// Move closer to edge_gc
+        w_regress(n, gc, s, z, &(evd.b), &(evd.a));	// Rerun weighted regression
+      }
+      // Restore orginal edge point weight
+      z[edge_index] = z0;
+    }
     myfree(gc);
     myfree(s);
-    //myfree(w);
   } else if (nbins == 1) {	// Use single mean ML estimate
     evd.a = mu1;	// GC-independent estimate.
     evd.b = 0;		// Mean is independent of GC due to lack of data.
