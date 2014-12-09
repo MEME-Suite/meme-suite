@@ -6,6 +6,7 @@ import au.edu.uq.imb.memesuite.io.html.HDataHandlerAdapter;
 import au.edu.uq.imb.memesuite.io.html.HDataParser;
 
 import java.io.*;
+import java.text.ParseException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -36,7 +37,7 @@ public class Glam2Validator {
     private static final Pattern ALN_NAME = Pattern.compile("^aln(\\d+)$");
     private static final Pattern PSPM_NAME = Pattern.compile("^pspm(\\d+)$");
     private static final Pattern ALN_LINE = Pattern.compile(
-        "^[^\\s]+\\s+\\d+\\s([A-Z\\.]+)\\s+\\d+\\s+\\+\\s+\\d+\\.\\d*$");
+        "^\\S+\\s+\\d+\\s(\\S+)\\s+\\d+\\s+[+-]\\s+\\d+\\.\\d*$");
     private static final Pattern PSPM_LINE1 = Pattern.compile(
         "^letter-probability matrix:\\s+alength=\\s+(\\d+)\\s+w=\\s+(\\d+)\\s+nsites=\\s+(\\d+)");
     private static final Pattern PSPM_NUM = Pattern.compile("^(?:1(?:\\.0)?|0\\.\\d+)");
@@ -273,6 +274,8 @@ public class Glam2Validator {
       }
       in.close();
       in = null;
+    } catch (ParseException e) {
+      /* ignore */
     } finally {
       if (in != null) {
         try {
@@ -286,50 +289,79 @@ public class Glam2Validator {
   private static class TextMotifParser {
     private MotifStats stats;
     private int stage;
-    private boolean error;
 
+    private static final Pattern introLineRe = Pattern.compile(
+        "^GLAM2: Gapped Local Alignment of Motifs$");
+    private static final Pattern versionLineRe = Pattern.compile("^Version \\d+$");
+    // this is tricky... Even with a full command line parser because the glam2 exe
+    // makes no effort to escapes spaces in args it could be impossible to
+    // get this right for all valid outputs. This should at least not reject
+    // valid outputs though it might get the alphabet wrong if a file is named
+    // something like "n blah" or "p blah" or if the output directory is "n",
+    // you get the idea...
     private static final Pattern cmdLineRe = Pattern.compile(
-        "^glam2\\s.*([pn])\\s+[^\\s]+\\s*$");
+        "^.*glam2.* ([pn]) .+$");
     private static final Pattern motifStartRe = Pattern.compile(
         "^Score:\\s+\\d+\\.\\d+\\s+Columns:\\s+(\\d+)\\s+Sequences:\\s+\\d+\\s*$");
 
     public TextMotifParser() {
       stats = new MotifStats();
       stage = 0;
-      error = false;
     }
 
-    public void update(String line) {
+    public void update(String line) throws ParseException {
       Matcher m;
       switch (stage) {
         case 0:
+          if (introLineRe.matcher(line).matches()) {
+            stage = 1;
+          } else {
+            throw new ParseException("Expected intro line", 0);
+          }
+          break;
+        case 1:
+          if (versionLineRe.matcher(line).matches()) {
+            stage = 2;
+          } else {
+            throw new ParseException("Expected version line", 0);
+          }
+          break;
+        case 2:
+          if (line.isEmpty()) {
+            stage = 3;
+          } else {
+            throw new ParseException("Expected empty line", 0);
+          }
+          break;
+        case 3:
           if ((m = cmdLineRe.matcher(line)).matches()) {
             if (m.group(1).equals("n")) {
               stats.setAlphabet(Alphabet.DNA);
             } else {
               stats.setAlphabet(Alphabet.PROTEIN);
             }
-            stage = 1;
+            stage = 4;
+          } else {
+            throw new ParseException("Expected command line", 0);
           }
           break;
-        case 1:
-        case 2:
+        case 4:
+        case 5:
           if ((m = motifStartRe.matcher(line)).matches()) {
             int cols;
             try {
               cols = Integer.parseInt(m.group(1));
             } catch (NumberFormatException e) {
-              error = true;
-              return;
+              throw new Error("This should not happen.", e);
             }
             stats.addMotif(cols);
-            stage = 2;
+            stage = 5;
           }
       }
     }
 
     public MotifStats getStats() {
-      if (error || stage != 2) return null;
+      if (stage != 5) return null;
       stats.freeze();
       return stats;
     }
