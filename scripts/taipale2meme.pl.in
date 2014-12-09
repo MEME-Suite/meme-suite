@@ -91,12 +91,13 @@ my $matchC = qr/^(["']?)[cC]\1\t/;
 my $matchG = qr/^(["']?)[gG]\1\t/;
 my $matchT = qr/^(["']?)[tT]\1\t/;
 
-my $num_motifs = 0;
 
 # get the background model
 my %bg = &read_background_file($is_dna, $bg_file);
 
 my %dup_check = ();
+my %base_name = ();
+my %matrices = ();
 
 while (<>) {
   chomp;
@@ -124,24 +125,20 @@ while (<>) {
       my @fields = split(/\t/,$l5l[0]);
       foreach my $col (@name_cols) {
         $_ = $fields[$col-1];
-        if ($_ =~ m/^(["']?)(.+)\1$/) {
+        if ($_ =~ m/^\s*(["']?)(.+)\1\s*$/) {
           $name .= $name ? "_$2" : $2;
+          $name =~ s/ /_/g;		# replace spaces with underscores
         }
-        #printf STDERR "col $col name $name\n";
       }
     }
     die("Missing motif name!\n") if ($name eq "");
     $name .= $postfix;
-
-    if ($dup_check{$name}) {
-      my $seen = $dup_check{$name};
-      while ($dup_check{$name . "_" . ($seen + 1)}) {
-        $seen++;
-      }
-      $dup_check{$name} = $seen + 1;
-      $name .= "_" . ($seen + 1);
-    }
-    $dup_check{$name} = 1;
+ 
+    # Add _n to names (starting with _1) and save the base name for convenience
+    my $base = $name;
+    $dup_check{$base} = $dup_check{$base} ? $dup_check{$base}+1 : 1;
+    $name .= "_" . $dup_check{$base};
+    $base_name{$name} = $base;
 
     # check that "omit" fields are empty
     my $keep = 1;
@@ -153,9 +150,8 @@ while (<>) {
       }
     }
     
+    # save the PWM matrix indexed by name
     if ($keep) { 
-      my $url = $url_pattern;
-      $url =~ s/MOTIF_NAME/$name/g;
       # extract the PSPM and convert it
       my $matrix = "";
       for (my $i = 1; $i < 5; $i++) {
@@ -163,13 +159,26 @@ while (<>) {
         $line =~ s/^(["']?)[aAcCgGtT]\1\t//;
         $matrix .= $line . "\n";
       }
-      my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'col', $sites,
-      $pseudo_total, rescale => 1, id => $name, url => $url);
-      print STDERR join("\n", @{$errors}), "\n" if @{$errors};
-      print intern_to_meme($motif, $print_logodds, 1, !($num_motifs++)) if $motif;
+      $matrices{$name} = $matrix;
     }
 
     #ensure no accidental reuse of data by clearing the cache
     @l5l = ("", "", "", "", "");
   }
+}
+
+# Output the motifs only adding _n if more than 1 motif with same base_name
+my $num_motifs = 0;
+my $name;
+foreach $name (sort(keys %matrices)) {
+  my $matrix = $matrices{$name};
+  # Strip off the _1 from the name if there is only one motif with the base_name.
+  my $base = $base_name{$name};
+  $name = $base_name{$name} if ($dup_check{$base} == 1);
+  my $url = $url_pattern;
+  $url =~ s/MOTIF_NAME/$name/g;
+  my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'col', $sites,
+  $pseudo_total, rescale => 1, id => $name, url => $url);
+  print STDERR join("\n", @{$errors}), "\n" if @{$errors};
+  print intern_to_meme($motif, $print_logodds, 1, !($num_motifs++)) if $motif;
 }
