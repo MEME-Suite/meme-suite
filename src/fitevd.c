@@ -77,9 +77,7 @@ static int TRACE = 0;        /* turn off debug trace */
 #define PI 3.141569
 
 // The GC-content-dependent mean function.
-// TLB: Don't allow mu1 to be negative or things break.
 // Linear:
-//#define MU1(gc, a, b) MAX(((a) + (b)*(gc)), EPS)
 #define MU1(gc, a, b) ((a) + (b)*(gc))
 
 // FIXME TLB: for score-set
