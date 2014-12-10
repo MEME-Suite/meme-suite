@@ -5,19 +5,19 @@ class TestAlphabetFunctions(unittest.TestCase):
 
     def test_alphabet_symbol_compare(self):
         """Check that the alphabet symbols are sorted correctly"""
-        self.assertEqual(alphabet.alphabet_symbol_compare('A', 'A'), 0)
-        self.assertEqual(alphabet.alphabet_symbol_compare('a', 'a'), 0)
-        self.assertEqual(alphabet.alphabet_symbol_compare('A', 'a'), -1)
-        self.assertEqual(alphabet.alphabet_symbol_compare('a', 'A'), 1)
-        self.assertEqual(alphabet.alphabet_symbol_compare('1', '1'), 0)
-        self.assertEqual(alphabet.alphabet_symbol_compare('A', '1'), -1)
-        self.assertEqual(alphabet.alphabet_symbol_compare('1', 'A'), 1)
-        self.assertEqual(alphabet.alphabet_symbol_compare('a', '1'), -1)
-        self.assertEqual(alphabet.alphabet_symbol_compare('1', 'a'), 1)
-        self.assertEqual(alphabet.alphabet_symbol_compare('.', '.'), 0)
-        self.assertEqual(alphabet.alphabet_symbol_compare('A', '.'), -1)
-        self.assertEqual(alphabet.alphabet_symbol_compare('.', 'A'), 1)
-        self.assertEqual(alphabet.alphabet_symbol_compare('ACGT', 'ACG'), -1)
+        self.assertEqual(alphabet.alphabetSymbolCompare('A', 'A'), 0)
+        self.assertEqual(alphabet.alphabetSymbolCompare('a', 'a'), 0)
+        self.assertEqual(alphabet.alphabetSymbolCompare('A', 'a'), -1)
+        self.assertEqual(alphabet.alphabetSymbolCompare('a', 'A'), 1)
+        self.assertEqual(alphabet.alphabetSymbolCompare('1', '1'), 0)
+        self.assertEqual(alphabet.alphabetSymbolCompare('A', '1'), -1)
+        self.assertEqual(alphabet.alphabetSymbolCompare('1', 'A'), 1)
+        self.assertEqual(alphabet.alphabetSymbolCompare('a', '1'), -1)
+        self.assertEqual(alphabet.alphabetSymbolCompare('1', 'a'), 1)
+        self.assertEqual(alphabet.alphabetSymbolCompare('.', '.'), 0)
+        self.assertEqual(alphabet.alphabetSymbolCompare('A', '.'), -1)
+        self.assertEqual(alphabet.alphabetSymbolCompare('.', 'A'), 1)
+        self.assertEqual(alphabet.alphabetSymbolCompare('ACGT', 'ACG'), -1)
 
     def test_dna_symbols(self):
         alph = alphabet.dna()
@@ -163,6 +163,33 @@ class TestAlphabetFunctions(unittest.TestCase):
         alph = alphabet.dna()
         self.assertTrue(alph.isValidString(""))
         self.assertTrue(alph.isValidString("ACGTURYSWKMBDHVNXacgturyswkmbdhvnx"))
+
+    def test_find_symbol(self):
+        alph = alphabet.dna()
+        # test the convential definitions
+        self.assertEqual(alph.findSymbol("ACGT"), 'N')
+        self.assertEqual(alph.findSymbol("ACG"), 'V')
+        self.assertEqual(alph.findSymbol("ACT"), 'H')
+        self.assertEqual(alph.findSymbol("AGT"), 'D')
+        self.assertEqual(alph.findSymbol("CGT"), 'B')
+        self.assertEqual(alph.findSymbol("AC"), 'M')
+        self.assertEqual(alph.findSymbol("AG"), 'R')
+        self.assertEqual(alph.findSymbol("AT"), 'W')
+        self.assertEqual(alph.findSymbol("CG"), 'S')
+        self.assertEqual(alph.findSymbol("CT"), 'Y')
+        self.assertEqual(alph.findSymbol("GT"), 'K')
+        self.assertEqual(alph.findSymbol("A"), 'A')
+        self.assertEqual(alph.findSymbol("C"), 'C')
+        self.assertEqual(alph.findSymbol("G"), 'G')
+        self.assertEqual(alph.findSymbol("T"), 'T')
+        # test combining with ambiguity characters
+        self.assertEqual(alph.findSymbol("MR"), 'V')
+        self.assertEqual(alph.findSymbol("kA"), 'D')
+        self.assertEqual(alph.findSymbol("dkc"), 'N')
+        # test non-alphabet characters causing None
+        self.assertIsNone(alph.findSymbol("ACE"))
+        
+        
 
     def test_alphabet_equality(self):
         dna1 = alphabet.dna()

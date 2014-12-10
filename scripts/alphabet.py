@@ -5,7 +5,7 @@ import collections, itertools, json, math, re, sys
 
 LabColour = collections.namedtuple('LabColour', ['l', 'a', 'b'])
 
-def alphabet_symbol_compare(x, y):
+def alphabetSymbolCompare(x, y):
     """Compares 2 strings of alphabet symbols"""
     if len(x) == len(y):
         for a, b in itertools.izip(x, y):
@@ -155,7 +155,7 @@ def _hsv2rgb(hue, sat, value):
 
 def _rgb2lab(rgb):
     """Convert an RGB integer to Lab tuple"""
-    def xyz_helper(value):
+    def xyzHelper(value):
         """Helper function for XYZ colourspace conversion"""
         c = value / 255
         if c > 0.0445:
@@ -165,7 +165,7 @@ def _rgb2lab(rgb):
             c /= 12.92
         c *= 100
         return c
-    def lab_helper(value):
+    def labHelper(value):
         """Helper function for Lab colourspace conversion"""
         c = value
         if c > 0.008856:
@@ -174,16 +174,16 @@ def _rgb2lab(rgb):
             c = (7.787 * c1) + (16.0 / 116.0)
         return c
     # convert into XYZ colourspace
-    c1 = xyz_helper((rgb >> 16) & 0xFF)
-    c2 = xyz_helper((rgb >> 8) & 0xFF)
-    c3 = xyz_helper(rgb & 0xFF)
+    c1 = xyzHelper((rgb >> 16) & 0xFF)
+    c2 = xyzHelper((rgb >> 8) & 0xFF)
+    c3 = xyzHelper(rgb & 0xFF)
     x = (c1 * 0.4124) + (c2 * 0.3576) + (c3 * 0.1805)
     y = (c1 * 0.2126) + (c2 * 0.7152) + (c3 * 0.0722)
     z = (c1 * 0.0193) + (c2 * 0.1192) + (c3 * 0.9505)
     # convert into Lab colourspace
-    c1 = lab_helper(x / 95.047)
-    c2 = lab_helper(y / 100.0)
-    c3 = lab_helper(z / 108.883)
+    c1 = labHelper(x / 95.047)
+    c2 = labHelper(y / 100.0)
+    c3 = labHelper(z / 108.883)
     l = (116.0 * c2) - 16
     a = 500.0 * (c1 - c2)
     b = 200.0 * (c2 - c3)
@@ -232,20 +232,20 @@ class AlphabetReaderSymbol(object):
             return -1
         if self.comprise == None or len(self.comprise) == 1:
             if obj.comprise == None or len(obj.comprise) == 1:
-                return alphabet_symbol_compare(self.symbol, obj.symbol)
+                return alphabetSymbolCompare(self.symbol, obj.symbol)
             else:
                 return 1
         else:
             if obj.comprise == None or len(obj.comprise) == 1:
                 return -1
             else:
-                return alphabet_symbol_compare(self.comprise, obj.comprise)
+                return alphabetSymbolCompare(self.comprise, obj.comprise)
 
 
     def __str__(self):
         return repr(self.symbol)
 
-    def is_ambiguous(self):
+    def isAmbiguous(self):
         return self.comprise != None and len(self.comprise) > 1;
 
 class AlphabetReader(object):
@@ -275,7 +275,7 @@ class AlphabetReader(object):
         self.core_syms = []
         self.ambig_syms = []
 
-    def _check_complements(self):
+    def _checkComplements(self):
         """Ensure all referenced complement symbols actually exist."""
         fully_complementable = True
         for sym_obj in self.core_syms:
@@ -289,7 +289,7 @@ class AlphabetReader(object):
                 raise RuntimeError("Alphabet symbol complement is not symmetric")
         self.fully_complementable = fully_complementable
 
-    def _merge_aliases(self):
+    def _mergeAliases(self):
         """Check every ambiguity character to see if it has the same comprising
         characters as something else"""
         # make a list of symbols for each comprising character
@@ -310,7 +310,7 @@ class AlphabetReader(object):
                 # aliases for an ambiguous symbol
                 prime_ambig = None
                 for sym in syms:
-                    if prime_ambig == None or alphabet_symbol_compare(sym.symbol, prime_ambig.symbol) < 0:
+                    if prime_ambig == None or alphabetSymbolCompare(sym.symbol, prime_ambig.symbol) < 0:
                         prime_ambig = sym
                 for sym in syms:
                     if not(sym is prime_ambig):
@@ -322,7 +322,7 @@ class AlphabetReader(object):
         self.core_syms.sort()
         self.ambig_syms.sort()
 
-    def _set_missing_colours(self):
+    def _setMissingColours(self):
         """Assigns colours to any core symbols that don't have one"""
         # count how many unique colours we need
         ncolours = 0
@@ -373,7 +373,7 @@ class AlphabetReader(object):
                 sym_obj.colour = 0
 
 
-    def _set_missing_complements(self):
+    def _setMissingComplements(self):
         """Tries to find a complement for every ambiguous character"""
         comprise_lookup = {}
         for sym_obj in self.ambig_syms:
@@ -388,11 +388,11 @@ class AlphabetReader(object):
                 complement_list.append(self.sym_lookup[component_obj.complement].symbol)
             else:
                 # all the symbols had complements
-                complement = ''.join(sorted(complement_list, cmp=alphabet_symbol_compare))
+                complement = ''.join(sorted(complement_list, cmp=alphabetSymbolCompare))
                 sym_complement = comprise_lookup[complement]
                 sym_obj.complement = sym_complement.symbol
 
-    def parse_header(self, name = None):
+    def parseHeader(self, name = None):
         if self.parsed:
             raise RuntimeError("Parsing is already done!")
         if self.seen_header:
@@ -402,7 +402,7 @@ class AlphabetReader(object):
         self.name = name
         self.seen_header = True
 
-    def parse_symbol(self, symbol, name = None, colour = None, complement = None, comprise = None):
+    def parseSymbol(self, symbol, name = None, colour = None, complement = None, comprise = None):
         # check assumptions
         if self.parsed:
             raise RuntimeError("Parsing is already done!")
@@ -427,12 +427,12 @@ class AlphabetReader(object):
         # check any comprising symbols are defined, 
         # we can do this because core symbols must be defined before ambiguous symbols
         if comprise != None:
-            comprise = ''.join(sorted(comprise, cmp=alphabet_symbol_compare))
+            comprise = ''.join(sorted(comprise, cmp=alphabetSymbolCompare))
             for sym in comprise:
                 comprise_obj = self.sym_lookup.get(sym)
                 if comprise_obj == None:
                     raise AlphabetParseError("referenced symbol " + sym + " is unknown")
-                elif comprise_obj.is_ambiguous():
+                elif comprise_obj.isAmbiguous():
                     raise AlphabetParseError("referenced symbol " + sym + " is ambiguous")
         elif self.seen_ambig:
             raise AlphabetParseError("unexpected core symbol (as ambiguous symbols seen)")
@@ -448,14 +448,14 @@ class AlphabetReader(object):
         else:
             # first time we see an ambiguous symbol we check that all complements are defined
             if not(self.seen_ambig):
-                self._check_complements()
+                self._checkComplements()
             self.ambig_syms.append(symbol_obj)
             self.seen_ambig = True
         self.sym_lookup[symbol] = symbol_obj
         self.seen_symbols = True
 
-    def parse_line(self, line):
-        def remove_comments(line):
+    def parseLine(self, line):
+        def removeComments(line):
             i = 0
             # skip leading space
             while i < len(line):
@@ -481,56 +481,56 @@ class AlphabetReader(object):
                         i += 1
                 i += 1
             return line # no comment in line
-        def decode_name(name):
+        def decodeName(name):
             if name != None:
                 return json.loads(name)
             return None
-        def decode_colour(colour):
+        def decodeColour(colour):
             if colour != None:
                 return int(colour, 16)
             return None
         # remove comments
-        line = remove_comments(line)
+        line = removeComments(line)
         # skip empty lines
         if len(line) == 0 or line.isspace():
             return
         # match the header
         match = self.header_re.match(line)
         if match != None:
-            self.parse_header(decode_name(match.group(1)))
+            self.parseHeader(decodeName(match.group(1)))
             return
         # match a complementary pair of core symbols
         match = self.core_pair_re.match(line)
         if match != None:
-            self.parse_symbol(match.group(1), decode_name(match.group(2)), decode_colour(match.group(3)), complement=match.group(4))
-            self.parse_symbol(match.group(4), decode_name(match.group(5)), decode_colour(match.group(6)), complement=match.group(1))
+            self.parseSymbol(match.group(1), decodeName(match.group(2)), decodeColour(match.group(3)), complement=match.group(4))
+            self.parseSymbol(match.group(4), decodeName(match.group(5)), decodeColour(match.group(6)), complement=match.group(1))
             return
         # match a single core symbol
         match = self.core_single_re.match(line)
         if match != None:
-            self.parse_symbol(match.group(1), decode_name(match.group(2)), decode_colour(match.group(3)))
+            self.parseSymbol(match.group(1), decodeName(match.group(2)), decodeColour(match.group(3)))
             return
         # match an ambiguous or alias symbol
         match = self.ambig_re.match(line)
         if match != None:
-            self.parse_symbol(match.group(1), decode_name(match.group(2)), decode_colour(match.group(3)), comprise=match.group(4))
+            self.parseSymbol(match.group(1), decodeName(match.group(2)), decodeColour(match.group(3)), comprise=match.group(4))
             return
         # nothing matched
         raise AlphabetParseError("unrecognised pattern")
         
-    def parse_done(self):
+    def parseDone(self):
         if not(self.seen_ambig):
-            self._check_complements()
-        self._merge_aliases()
-        self._set_missing_complements()
-        self._set_missing_colours()
+            self._checkComplements()
+        self._mergeAliases()
+        self._setMissingComplements()
+        self._setMissingColours()
         self.parsed = True
 
-    def parse_file(self, filename):
+    def parseFile(self, filename):
         with open(filename) as fh:
             for line in fh:
-                self.parse_line(line.strip())
-        self.parse_done()
+                self.parseLine(line.strip())
+        self.parseDone()
         return Alphabet(self)
 
 class AlphabetSymbol(object):
@@ -587,6 +587,7 @@ class Alphabet(object):
         self.ignore_case = reader.seen_lc != reader.seen_uc
         self.symbols = []
         self.lookup = {}
+        self.find = {}
         self.name = reader.name
         self.fully_complementable = reader.fully_complementable
         index = 0
@@ -616,6 +617,9 @@ class Alphabet(object):
             for comprise_symbol in sym_obj.comprise:
                 alph_sym_comprise = self.lookup[comprise_symbol]
                 alph_sym.comprise.append(alph_sym_comprise)
+        # make a lookup for the comprising symbol sets
+        for alph_sym in self.symbols:
+            self.find[tuple([sym.symbol for sym in alph_sym.comprise])] = alph_sym
         # make a tuple containing all core symbols
         self.core = tuple([sym.symbol for sym in self.symbols if sym.index < self.ncore])
         # make a tuple containing indexes of all complementary symbols
@@ -703,6 +707,27 @@ class Alphabet(object):
             return self.lookup[sym].index
         return None
 
+    def getSymbol(self, index):
+        """Return the symbol at the given index"""
+        if index < len(self.symbols):
+            return self.symbols[index].symbol
+
+    def findSymbol(self, comprise):
+        """Find a symbol that matches the string of comprising symbols.
+        Duplicates and aliases are allowed in the string but all
+        included symbols must be known."""
+        sym_set = set()
+        for sym in comprise:
+            if not(sym in self.lookup):
+                return None
+            alph_sym = self.lookup[sym]
+            for component_sym in alph_sym.comprise:
+                sym_set.add(component_sym.symbol)
+        sym_tuple = tuple(sorted(sym_set, cmp=alphabetSymbolCompare))
+        if sym_tuple in self.find:
+            return self.find[sym_tuple].symbol
+        return None
+
     def isComplementable(self):
         return self.fully_complementable
 
@@ -722,87 +747,92 @@ class Alphabet(object):
         return True
 
     def getLen(self):
-        """Retrieve the number of symbols in (the length of) the alphabet"""
+        """Retrieve the number of core symbols in the alphabet"""
         return self.ncore
 
+    def getWildLen(self):
+        """Retrieve the number of core symbols plus the wildcard in the alphabet"""
+        return min(len(self.symbols), self.ncore + 1)
+
     def getFullLen(self):
+        """Retrieve the full count of core and ambiguous symbols in the alphabet"""
         return len(self.symbols)
 
 
 def dna():
     factory = AlphabetReader()
-    factory.parse_header("DNA")
-    factory.parse_symbol('A', "Adenine", 0xCC0000, complement='T')
-    factory.parse_symbol('C', "Cytosine", 0x0000CC, complement='G')
-    factory.parse_symbol('G', "Guanine", 0xFFB300, complement='C')
-    factory.parse_symbol('T', "Thymine", 0x008000, complement='A')
-    factory.parse_symbol('U', "Uracil", comprise="T")
-    factory.parse_symbol('W', "Weak", comprise="AT")
-    factory.parse_symbol('S', "Strong", comprise="CG")
-    factory.parse_symbol('M', "Amino", comprise="AC")
-    factory.parse_symbol('K', "Keto", comprise="GT")
-    factory.parse_symbol('R', "Purine", comprise="AG")
-    factory.parse_symbol('Y', "Pyrimidine", comprise="CT")
-    factory.parse_symbol('B', "Not A", comprise="CGT")
-    factory.parse_symbol('D', "Not C", comprise="AGT")
-    factory.parse_symbol('H', "Not G", comprise="ACT")
-    factory.parse_symbol('V', "Not T", comprise="ACG")
-    factory.parse_symbol('N', "Any base", comprise="ACGT")
-    factory.parse_symbol('X', "Any base", comprise="ACGT")
-    factory.parse_done()
+    factory.parseHeader("DNA")
+    factory.parseSymbol('A', "Adenine", 0xCC0000, complement='T')
+    factory.parseSymbol('C', "Cytosine", 0x0000CC, complement='G')
+    factory.parseSymbol('G', "Guanine", 0xFFB300, complement='C')
+    factory.parseSymbol('T', "Thymine", 0x008000, complement='A')
+    factory.parseSymbol('U', "Uracil", comprise="T")
+    factory.parseSymbol('W', "Weak", comprise="AT")
+    factory.parseSymbol('S', "Strong", comprise="CG")
+    factory.parseSymbol('M', "Amino", comprise="AC")
+    factory.parseSymbol('K', "Keto", comprise="GT")
+    factory.parseSymbol('R', "Purine", comprise="AG")
+    factory.parseSymbol('Y', "Pyrimidine", comprise="CT")
+    factory.parseSymbol('B', "Not A", comprise="CGT")
+    factory.parseSymbol('D', "Not C", comprise="AGT")
+    factory.parseSymbol('H', "Not G", comprise="ACT")
+    factory.parseSymbol('V', "Not T", comprise="ACG")
+    factory.parseSymbol('N', "Any base", comprise="ACGT")
+    factory.parseSymbol('X', "Any base", comprise="ACGT")
+    factory.parseDone()
     return Alphabet(factory)
 
 def rna():
     factory = AlphabetReader()
-    factory.parse_header("RNA")
-    factory.parse_symbol('A', "Adenine", 0xCC0000)
-    factory.parse_symbol('C', "Cytosine", 0x0000CC)
-    factory.parse_symbol('G', "Guanine", 0xFFB300)
-    factory.parse_symbol('U', "Uracil", 0x008000)
-    factory.parse_symbol('T', "Thymine", comprise="U")
-    factory.parse_symbol('W', "Weak", comprise="AU")
-    factory.parse_symbol('S', "Strong", comprise="CG")
-    factory.parse_symbol('M', "Amino", comprise="AC")
-    factory.parse_symbol('K', "Keto", comprise="GU")
-    factory.parse_symbol('R', "Purine", comprise="AG")
-    factory.parse_symbol('Y', "Pyrimidine", comprise="CU")
-    factory.parse_symbol('B', "Not A", comprise="CGU")
-    factory.parse_symbol('D', "Not C", comprise="AGU")
-    factory.parse_symbol('H', "Not G", comprise="ACU")
-    factory.parse_symbol('V', "Not U", comprise="ACG")
-    factory.parse_symbol('N', "Any base", comprise="ACGU")
-    factory.parse_symbol('X', "Any base", comprise="ACGU")
-    factory.parse_done()
+    factory.parseHeader("RNA")
+    factory.parseSymbol('A', "Adenine", 0xCC0000)
+    factory.parseSymbol('C', "Cytosine", 0x0000CC)
+    factory.parseSymbol('G', "Guanine", 0xFFB300)
+    factory.parseSymbol('U', "Uracil", 0x008000)
+    factory.parseSymbol('T', "Thymine", comprise="U")
+    factory.parseSymbol('W', "Weak", comprise="AU")
+    factory.parseSymbol('S', "Strong", comprise="CG")
+    factory.parseSymbol('M', "Amino", comprise="AC")
+    factory.parseSymbol('K', "Keto", comprise="GU")
+    factory.parseSymbol('R', "Purine", comprise="AG")
+    factory.parseSymbol('Y', "Pyrimidine", comprise="CU")
+    factory.parseSymbol('B', "Not A", comprise="CGU")
+    factory.parseSymbol('D', "Not C", comprise="AGU")
+    factory.parseSymbol('H', "Not G", comprise="ACU")
+    factory.parseSymbol('V', "Not U", comprise="ACG")
+    factory.parseSymbol('N', "Any base", comprise="ACGU")
+    factory.parseSymbol('X', "Any base", comprise="ACGU")
+    factory.parseDone()
     return Alphabet(factory)
 
 def protein():
     factory = AlphabetReader()
-    factory.parse_header("Protein")
-    factory.parse_symbol('A', "Alanine", 0x0000CC)
-    factory.parse_symbol('R', "Arginine", 0xCC0000)
-    factory.parse_symbol('N', "Asparagine", 0x008000)
-    factory.parse_symbol('D', "Aspartic acid", 0xFF00FF)
-    factory.parse_symbol('C', "Cysteine", 0x0000CC)
-    factory.parse_symbol('E', "Glutamic acid", 0xFF00FF)
-    factory.parse_symbol('Q', "Glutamine", 0x008000)
-    factory.parse_symbol('G', "Glycine", 0xFFB300)
-    factory.parse_symbol('H', "Histidine", 0xFFCCCC)
-    factory.parse_symbol('I', "Isoleucine", 0x0000CC)
-    factory.parse_symbol('L', "Leucine", 0x0000CC)
-    factory.parse_symbol('K', "Lysine", 0xCC0000)
-    factory.parse_symbol('M', "Methionine", 0x0000CC)
-    factory.parse_symbol('F', "Phenylalanine", 0x0000CC)
-    factory.parse_symbol('P', "Proline", 0xFFFF00)
-    factory.parse_symbol('S', "Serine", 0x008000)
-    factory.parse_symbol('T', "Threonine", 0x008000)
-    factory.parse_symbol('W', "Tryptophan", 0x0000CC)
-    factory.parse_symbol('Y', "Tyrosine", 0x33E6CC)
-    factory.parse_symbol('V', "Valine", 0x0000CC)
-    factory.parse_symbol('B', "Asparagine or Aspartic acid", comprise="ND")
-    factory.parse_symbol('Z', "Glutamine or Glutamic acid", comprise="QE")
-    factory.parse_symbol('J', "Leucine or Isoleucine", comprise="LI")
-    factory.parse_symbol('X', "Any amino acid", comprise="ARNDCEQGHILKMFPSTWYV")
-    factory.parse_done()
+    factory.parseHeader("Protein")
+    factory.parseSymbol('A', "Alanine", 0x0000CC)
+    factory.parseSymbol('R', "Arginine", 0xCC0000)
+    factory.parseSymbol('N', "Asparagine", 0x008000)
+    factory.parseSymbol('D', "Aspartic acid", 0xFF00FF)
+    factory.parseSymbol('C', "Cysteine", 0x0000CC)
+    factory.parseSymbol('E', "Glutamic acid", 0xFF00FF)
+    factory.parseSymbol('Q', "Glutamine", 0x008000)
+    factory.parseSymbol('G', "Glycine", 0xFFB300)
+    factory.parseSymbol('H', "Histidine", 0xFFCCCC)
+    factory.parseSymbol('I', "Isoleucine", 0x0000CC)
+    factory.parseSymbol('L', "Leucine", 0x0000CC)
+    factory.parseSymbol('K', "Lysine", 0xCC0000)
+    factory.parseSymbol('M', "Methionine", 0x0000CC)
+    factory.parseSymbol('F', "Phenylalanine", 0x0000CC)
+    factory.parseSymbol('P', "Proline", 0xFFFF00)
+    factory.parseSymbol('S', "Serine", 0x008000)
+    factory.parseSymbol('T', "Threonine", 0x008000)
+    factory.parseSymbol('W', "Tryptophan", 0x0000CC)
+    factory.parseSymbol('Y', "Tyrosine", 0x33E6CC)
+    factory.parseSymbol('V', "Valine", 0x0000CC)
+    factory.parseSymbol('B', "Asparagine or Aspartic acid", comprise="ND")
+    factory.parseSymbol('Z', "Glutamine or Glutamic acid", comprise="QE")
+    factory.parseSymbol('J', "Leucine or Isoleucine", comprise="LI")
+    factory.parseSymbol('X', "Any amino acid", comprise="ARNDCEQGHILKMFPSTWYV")
+    factory.parseDone()
     return Alphabet(factory)
 
 predef = (dna(), rna(), protein())
@@ -884,6 +914,6 @@ def getBySeq(seq, alphabets = predef):
 def main():
     if len(sys.argv) > 1:
         reader = AlphabetReader()
-        alphabet = reader.parse_file(sys.argv[1])
+        alphabet = reader.parseFile(sys.argv[1])
 
 if __name__ == '__main__': main()
