@@ -1179,8 +1179,7 @@ static void mcast(
   MHMMSCAN_OPTIONS_T scan_options;
   build_scan_options_from_mcast_options(argc, argv, mcast_options, &scan_options);
 
-  double    start_time;  // Time at start of sequence processing. 
-  double    end_time;    // Time at end of sequence processing. 
+
   int       num_seqs;    // Number of sequences processed. 
 
   if (!mcast_options->text_only) {
@@ -1196,8 +1195,11 @@ static void mcast(
     }
   }
 
-  // Record CPU time. 
-  start_time = myclock();
+  // Start system and user time clocks. 
+  double total_user_time = 0.0;
+  double start_user_time = myclock();
+  double total_sys_time = 0.0;
+  double start_sys_time = mysysclock();
 
   //
   // Update options with info from the HMM.
@@ -1347,6 +1349,17 @@ static void mcast(
     fprintf(stderr, "Smallest p-value discarded: %.3g\n", scan_options.p_thresh);
   }
 
+  double end_user_time = myclock();
+  double duration = (end_user_time - start_user_time) / 1E6;
+  total_user_time += duration;
+  fprintf(stderr, "User time for computation: %g seconds\n", duration);
+  start_user_time = end_user_time;
+  double end_sys_time = mysysclock();
+  duration = (end_sys_time - start_sys_time) / 1E6;
+  total_sys_time += duration;
+  fprintf(stderr, "System time for computation: %g seconds\n", duration);
+  start_sys_time = end_sys_time;
+
   write_mcast_results(
     &scan_options, 
     score_set, 
@@ -1359,6 +1372,20 @@ static void mcast(
     num_seqs
   );
 
+  // Print timing information
+  end_user_time = myclock();
+  duration = (end_user_time - start_user_time) / 1E6;
+  total_user_time += duration;
+  fprintf(stderr, "User time for output: %g seconds\n", duration);
+  start_user_time = end_user_time;
+  end_sys_time = mysysclock();
+  duration = (end_sys_time - start_sys_time) / 1E6;
+  total_sys_time += duration;
+  fprintf(stderr, "System time for output: %g seconds\n", duration);
+  start_sys_time = end_sys_time;
+  fprintf(stderr, "Total user time: %g seconds\n", total_user_time);
+  fprintf(stderr, "Total system time: %g seconds\n", total_sys_time);
+
   // Tie up loose ends.
   
   for (i = 0; i < num_matches; ++i) {
@@ -1369,10 +1396,6 @@ static void mcast(
   myfree(score_set);
   free_mhmm(log_hmm);
   cleanup_mhmmscan_options(&scan_options);
-
-  end_time = myclock();
-  double duration = (end_time - start_time) / 1E6;
-  fprintf(stderr, "Elapsed time: %g seconds\n", duration);
 
 }
 
