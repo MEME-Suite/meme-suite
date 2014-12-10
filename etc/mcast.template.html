@@ -1238,7 +1238,25 @@
           <p>
             The following motifs were supplied to MCAST from &quot;@pattern_filename@&quot;
           </p>
-          @best_possible_rc_matches@
+          <table class="padded-table" border="0">
+            <thead>
+            <tr>
+            <th> </th>
+            <th> </th>
+            <th> </th>
+            <th> </th>
+            </tr>
+            <tr>
+            <th>Motif</th>
+            <th>Width</th>
+            <th>Best possible match</th>
+            <th>Best possible RC match</th>
+            </tr>
+            </thead>
+            <tbody>
+              @motif_list@
+            </tbody>
+          </table>
         </div>
       </div>
       <!-- Results -->

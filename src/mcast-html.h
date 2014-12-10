@@ -9,6 +9,8 @@
  *********************************************************************/
 void print_mcast_matches_as_html(
   MCAST_MATCH_T **mcast_matches,
+  MOTIF_T *motifs,
+  int num_motifs,
   MHMMSCAN_OPTIONS_T *options
 );
 #endif

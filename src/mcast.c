@@ -1160,7 +1160,7 @@ static void write_mcast_results(
   print_mcast_matches_as_gff(stats_available, num_matches, mcast_matches, options);
 
   // Output HTML
-  print_mcast_matches_as_html(mcast_matches, options);
+  print_mcast_matches_as_html(mcast_matches, motifs, num_motifs, options);
 
 
   // Output the  MHMMSCAN XML file for MCAST

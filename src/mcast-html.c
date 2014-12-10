@@ -1,21 +1,78 @@
 #include <stdio.h>
 #include "mcast-html.h"
 #include "mcast-html-string.h"
+#include "motif.h"
 
-void mcast_print_motif_array(FILE *output) {
+/******************************************************************************
+  Print JavaScript code defining an array of motifs 
+  and their best possible matches.
+ *****************************************************************************/
+void mcast_print_motif_array(FILE *output, MOTIF_T *motifs, int num_motifs) {
+   int i;
+   fputs("\n", output);
+   for (i = 0; i < num_motifs; i++) {
+     MOTIF_T *motif = motif_at(motifs, i);
+     MOTIF_T *rc_motif = NULL;
+     char *motif_id = get_motif_id(motif);
+     char *rc_motif_id = NULL;
+     if (i < (num_motifs - 1)) {
+       rc_motif = motif_at(motifs, i + 1);
+       rc_motif_id = get_motif_id(rc_motif);
+     }
+     char *best_possible_match = get_best_possible_match(motif);
+     if (rc_motif_id && strcmp(motif_id, rc_motif_id) == 0) {
+       ++i; // Pair of identiical motif ids indicate forward/reverse pair.
+       char *best_possible_rc_match = get_best_possible_match(rc_motif);
+       fprintf(
+           output,
+          "      motifs[\"%s\"] = new Motif(\"%s\", \"nucleotide\", \"%s\", \"%s\");\n",
+          motif_id,
+          motif_id,
+          best_possible_match,
+          best_possible_rc_match
+       );
+       myfree(best_possible_rc_match);
+     }
+     else {
+       fprintf(
+           output,
+          "      motifs[\"%s\"] = new Motif(\"%s\", \"nucleotide\", \"%s\", \"%s\");\n",
+          motif_id,
+          motif_id,
+          best_possible_match,
+          "" 
+       );
+     }
+     myfree(best_possible_match);
+   }
 };
 
-void mcast_print_sequence_filename(FILE *output) {
+void mcast_print_sequence_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {
+  fputs(options->seq_filename, output);
 };
 
 void mcast_print_num_sequences() {
 };
 void mcast_print_num_residues() {
 };
-void mcast_print_pattern_filename() {
+void mcast_print_pattern_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {
+  fputs(options->motif_filename, output);
 };
-void mcast_print_best_possible_rc_matches() {
+
+void mcast_motif_list(FILE * output, MOTIF_T* motifs) {  
+  const char *indent = "               ";
+  fprintf(output, "%s<tr>\n", indent);
+  fprintf(output, "%s<td>%s</td>\n", indent, "");
+  fprintf(output, "%s<td>%d</td>\n", indent, 6);
+  fprintf(output, "%s<td class=\"sequence\">\n", indent);
+  fprintf(output, "%s%s\n", indent, "");
+  fprintf(output, "%s</td>\n", indent);
+  fprintf(output, "%s<td class=\"sequence\">\n", indent);
+  fprintf(output, "%s%s\n", indent, "");
+  fprintf(output, "%s</td>\n", indent);
+  fprintf(output, "%s</tr>\n", indent);
 };
+
 void mcast_print_results() {
 };
 void mcast_print_version() {
@@ -36,6 +93,8 @@ void mcast_print_java_script_data() {
  *********************************************************************/
 void print_mcast_matches_as_html(
   MCAST_MATCH_T **mcast_matches,
+  MOTIF_T *motifs,
+  int num_motifs,
   MHMMSCAN_OPTIONS_T *options
 ) {
   assert(options != NULL);
@@ -63,10 +122,16 @@ void print_mcast_matches_as_html(
       }
       buffer[j] = '\0';
       if (strcmp("sequence_filename", buffer) == 0) {
-        mcast_print_version(mcast_file);
+        mcast_print_sequence_filename(mcast_file, options);
+      }
+      else if (strcmp("pattern_filename", buffer) == 0) {
+        mcast_print_pattern_filename(mcast_file, options);
       }
       else if (strcmp("num_sequences", buffer) == 0) {
         mcast_print_num_sequences();
+      }
+      else if (strcmp("motif_array", buffer) == 0) {
+        mcast_print_motif_array(mcast_file, motifs, num_motifs);
       }
     }
   }

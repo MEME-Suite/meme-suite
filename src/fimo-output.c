@@ -385,7 +385,7 @@ void fimo_print_database_and_motifs(
     "      <tr>\n"
     "        <th style=\"border-bottom: 1px dashed;\">MOTIF</th>\n"
     "        <th style=\"border-bottom: 1px dashed; padding-left: 1em;\">WIDTH</th>\n"
-    "        <th style=\"border-bottom: 1px dashed; padding-left: 1em;\" align=\"left\">\n"
+    "        <th style=\"border-bottom: 1px dashed; padding-left: 1em;text-align:left;\" >\n"
     "         BEST POSSIBLE MATCH\n"
     "        </th>\n"
     "      </tr>\n"
@@ -409,9 +409,9 @@ void fimo_print_database_and_motifs(
     fprintf(
       fimo_file,
       "      <tr>\n"
-      "        <td align=\"right\">%s</td>\n"
-      "        <td align=\"right\" style=\"padding-left: 1em;\">%d</td>\n"
-      "        <td align=\"left\" style=\"padding-left: 1em;\">%s</td>\n"
+      "        <td style=\"text-align:right;\">%s</td>\n"
+      "        <td style=\"text-align:right;padding-left: 1em;\">%d</td>\n"
+      "        <td style=\"text-align:left;padding-left: 1em;\">%s</td>\n"
       "       </tr>\n",
       bare_motif_id,
       get_motif_length(motif),
@@ -535,14 +535,14 @@ void fimo_print_match_table(
       fprintf(
         fimo_file,
         "    <tr>\n"
-        "      <td align=\"left\">%s</td>\n"
-        "      <td align=\"left\">%s</td>\n"
-        "      <td align=\"center\">%c</td>\n"
-        "      <td align=\"left\">%d</td>\n"
-        "      <td align=\"left\">%d</td>\n"
-        "      <td align=\"left\">%.3g</td>\n"
-        "      <td align=\"left\">%.3g</td>\n"
-        "      <td align=\"left\"><code style=\"font-size: x-large;\">%s</code></td>\n"
+        "      <td style=\"text-align:left;\">%s</td>\n"
+        "      <td style=\"text-align:left;\">%s</td>\n"
+        "      <td style=\"text-align:center;\">%c</td>\n"
+        "      <td style=\"text-align:left;\">%d</td>\n"
+        "      <td style=\"text-align:left;\">%d</td>\n"
+        "      <td style=\"text-align:left;\">%.3g</td>\n"
+        "      <td style=\"text-align:left;\">%.3g</td>\n"
+        "      <td style=\"text-align:left;font-size:x-large;font-family:monospace;\">%s</td>\n"
         "   </tr>\n",
         get_pattern_name(pattern),
         get_scanned_sequence_name(scanned_seq),
@@ -558,13 +558,13 @@ void fimo_print_match_table(
       fprintf(
         fimo_file,
         "    <tr>\n"
-        "      <td align=\"left\">%s</td>\n"
-        "      <td align=\"left\">%s</td>\n"
-        "      <td align=\"center\">%c</td>\n"
-        "      <td align=\"left\">%d</td>\n"
-        "      <td align=\"left\">%d</td>\n"
-        "      <td align=\"left\">%.3g</td>\n"
-        "      <td align=\"left\"><code style=\"font-size: x-large;\">%s</code></td>\n"
+        "      <td style=\"text-align:left;\">%s</td>\n"
+        "      <td style=\"text-align:left;\">%s</td>\n"
+        "      <td style=\"text-align:center;\">%c</td>\n"
+        "      <td style=\"text-align:left;\">%d</td>\n"
+        "      <td style=\"text-align:left;\">%d</td>\n"
+        "      <td style=\"text-align:left;\">%.3g</td>\n"
+        "      <td style=\"text-align:left;font-size: x-large;font-family:monospace;\">%s</td>\n"
         "   </tr>\n",
         get_pattern_name(pattern),
         get_scanned_sequence_name(scanned_seq),

@@ -1239,7 +1239,25 @@ char *mcast_html_string  =
 "          <p>\n"
 "            The following motifs were supplied to MCAST from &quot;@pattern_filename@&quot;\n"
 "          </p>\n"
-"          @best_possible_rc_matches@\n"
+"          <table class=\"padded-table\" border=\"0\">\n"
+"            <thead>\n"
+"            <tr>\n"
+"            <th> </th>\n"
+"            <th> </th>\n"
+"            <th> </th>\n"
+"            <th> </th>\n"
+"            </tr>\n"
+"            <tr>\n"
+"            <th>Motif</th>\n"
+"            <th>Width</th>\n"
+"            <th>Best possible match</th>\n"
+"            <th>Best possible RC match</th>\n"
+"            </tr>\n"
+"            </thead>\n"
+"            <tbody>\n"
+"              @motif_list@\n"
+"            </tbody>\n"
+"          </table>\n"
 "        </div>\n"
 "      </div>\n"
 "      <!-- Results -->\n"
@@ -1490,7 +1508,7 @@ void fimo_print_sequence_filename();
 void fimo_print_num_sequences();
 void fimo_print_num_residues();
 void fimo_print_pattern_filename();
-void fimo_print_best_possible_rc_matches();
+void fimo_print_motif_list();
 void fimo_print_results();
 void fimo_print_version();
 void fimo_print_release_date();
