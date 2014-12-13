@@ -1,7 +1,11 @@
 #include <stdio.h>
+#include "matrix.h"
+#include "alphabet.h"
+#include "config.h"
 #include "mcast-html.h"
 #include "mcast-html-string.h"
 #include "motif.h"
+#include "projrel.h"
 
 /******************************************************************************
   Print JavaScript code defining an array of motifs 
@@ -236,16 +240,56 @@ void mcast_print_results(
   );
 };
 
-void mcast_print_version() {
+void mcast_print_version(FILE *output) {
+  fprintf(output, "%s %s", VERSION, REVISION);
 };
-void mcast_print_release_date() {
+
+void mcast_print_release_date(FILE *output) {
+  fputs(ARCHIVE_DATE, output);
 };
-void mcast_print_command_line() {
+
+void mcast_print_command_line(FILE *output, MHMMSCAN_OPTIONS_T *options) {
+  fputs(options->command_line, output);
 };
-void mcast_print_bg_source() {
+
+void mcast_print_bg_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {
+    if (options->bg_filename == NULL) {
+      fputs("non-redundant database", output);
+    }
+    else if (strcmp("--nrdb--", options->bg_filename) == 0) {
+      fputs("non-redundant database", output);
+    }
+    else if (strcmp("--motif--", options->bg_filename) == 0) {
+      fputs(options->motif_filename, output);
+    }
+    else if (strcmp("--uniform--", options->bg_filename) == 0) {
+      fputs("uniform background", output);
+    }
+    else {
+      fputs(options->bg_filename, output);
+    }
 };
-void mcast_print_background_freqs() {
+
+void mcast_print_bg_freqs(
+  FILE *output,
+  ARRAY_T *bgfreqs,
+  MHMMSCAN_OPTIONS_T *options
+) {
+  int asize = alph_size(options->alphabet, ALPH_SIZE);
+  int i;
+  for (i = 0; i < asize; i++) {
+    if (i % 9 == 0) {
+      fputc('\n', output);
+    }
+    fprintf(
+      output,
+      "%c: %1.3f ",
+      alph_char(options->alphabet, i),
+      get_array_item(i, bgfreqs)
+    );
+  }
 };
+
 void mcast_print_java_script_data() {
 };
 
@@ -255,6 +299,7 @@ void mcast_print_java_script_data() {
 void print_mcast_matches_as_html(
   MCAST_MATCH_T **mcast_matches,
   int num_matches,
+  ARRAY_T *bgfreqs,
   MOTIF_T *motifs,
   int num_motifs,
   int num_seqs, 
@@ -312,6 +357,21 @@ void print_mcast_matches_as_html(
           num_motifs,
           options
         );
+      }
+      else if (strcmp("version", buffer) == 0) {
+        mcast_print_version(mcast_file);
+      }
+      else if (strcmp("release_date", buffer) == 0) {
+        mcast_print_release_date(mcast_file);
+      }
+      else if (strcmp("command_line", buffer) == 0) {
+        mcast_print_command_line(mcast_file, options);
+      }
+      else if (strcmp("bg_source", buffer) == 0) {
+        mcast_print_bg_filename(mcast_file, options);
+      }
+      else if (strcmp("background_freqs", buffer) == 0) {
+        mcast_print_bg_freqs(mcast_file, bgfreqs, options);
       }
     }
   }

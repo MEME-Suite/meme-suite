@@ -1163,6 +1163,7 @@ static void write_mcast_results(
   print_mcast_matches_as_html(
     mcast_matches, 
     num_matches,
+    hmm->background,
     motifs, 
     num_motifs, 
     num_seqs,
