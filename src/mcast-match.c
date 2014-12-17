@@ -1,4 +1,5 @@
 #include <assert.h>
+#include "mcast-html-string.h"
 #include "mcast-html.h"
 #include "mcast-match.h"
 #include "object-list.h"
@@ -707,7 +708,7 @@ void print_mcast_matches_as_cisml(
 /**********************************************************************
   print_mcast_matches_as_gff
 
-  Print a heap of mcast_matches as gff.
+  Print an array of mcast_matches as gff.
 **********************************************************************/
 void print_mcast_matches_as_gff(
   BOOLEAN_T stats_available,
@@ -772,6 +773,147 @@ void print_mcast_matches_as_gff(
   }
 
   fclose(out);
+}
+
+void mcast_print_mcast_match_data(
+  FILE *output,
+  MCAST_MATCH_T **mcast_matches,
+  int num_matches,
+  MHMMSCAN_OPTIONS_T *options
+) {
+  int i = 0;
+  for (i = 0; i < num_matches; ++i) {
+    int cluster_id = mcast_matches[i]->cluster_id;
+    size_t start = mcast_matches[i]->start;
+    size_t stop = mcast_matches[i]->stop;
+    double pvalue = mcast_matches[i]->pvalue;
+    char *sequence = mcast_matches[i]->sequence;
+    fprintf(
+      output,
+      "<input type=\"hidden\" id=\"cluster-%d_len\" value=\"%ld\"/>\n"
+      "<input type=\"hidden\" id=\"cluster-%d_combined_pvalue\" value=\"%3g\"/>\n"
+      "<input type=\"hidden\" id=\"cluster-%d_type\" value=\"nucleotide\"/>\n"
+      "<input type=\"hidden\" id=\"cluster-%d_segs\" value=\"%ld %s\"/>\n"
+      "<input type=\"hidden\" id=\"cluster-%d_hits\" value=\"\n",
+      cluster_id,
+      stop - start + 1,
+      cluster_id,
+      pvalue,
+      cluster_id,
+      cluster_id,
+      start,
+      sequence,
+      cluster_id
+    );
+    MOTIF_HIT_T *motif_hit = retrieve_next_object(mcast_matches[i]->motif_hits);
+    while(motif_hit != NULL) {
+      fprintf(
+        output,
+        "%ld\t%s\t%c\t%3.1g\t%s\n",
+        motif_hit->start,
+        motif_hit->motif_id,
+        motif_hit->strand,
+        motif_hit->pvalue,
+        motif_hit->seq
+      );
+      motif_hit = retrieve_next_object(mcast_matches[i]->motif_hits);
+    }
+    fputs("\"/>\n", output);
+  }
+}
+
+/**********************************************************************
+  print_mcast_matches_as_html
+
+  Print an array of mcast_matches as HTML.
+**********************************************************************/
+void print_mcast_matches_as_html(
+  MCAST_MATCH_T **mcast_matches,
+  int num_matches,
+  ARRAY_T *bgfreqs,
+  MOTIF_T *motifs,
+  int num_motifs,
+  int num_seqs, 
+  long num_residues,
+  MHMMSCAN_OPTIONS_T *options
+) {
+  assert(options != NULL);
+  assert(mcast_matches != NULL);
+
+  FILE *mcast_file = fopen(options->html_path, "w");
+  if (!mcast_file) {
+    die("Couldn't open file %s for output.\n", options->html_path);
+  }
+  const int MAX_TAG_SIZE = 1000;
+  int html_string_size = strlen(mcast_html_string);
+  int i = 0;
+  for (i = 0; i < html_string_size; ++i) {
+    if (mcast_html_string[i] != '@') {
+      fputc(mcast_html_string[i], mcast_file);
+    }
+    else {
+      char buffer[MAX_TAG_SIZE];
+      ++i;
+      int j = 0;
+      while (mcast_html_string[i] != '@') {
+        buffer[j] = mcast_html_string[i];
+        ++j;
+        ++i;
+      }
+      buffer[j] = '\0';
+      if (strcmp("sequence_filename", buffer) == 0) {
+        mcast_print_sequence_filename(mcast_file, options);
+      }
+      else if (strcmp("pattern_filename", buffer) == 0) {
+        mcast_print_pattern_filename(mcast_file, options);
+      }
+      else if (strcmp("num_sequences", buffer) == 0) {
+        mcast_print_num_sequences(mcast_file, num_seqs);
+      }
+      else if (strcmp("num_residues", buffer) == 0) {
+        mcast_print_num_residues(mcast_file, num_residues);
+      }
+      else if (strcmp("motif_array", buffer) == 0) {
+        mcast_print_motif_array(mcast_file, motifs, num_motifs);
+      }
+      else if (strcmp("motif_list", buffer) == 0) {
+        mcast_print_motif_list(mcast_file, motifs, num_motifs);
+      }
+      else if (strcmp("results", buffer) == 0) {
+        mcast_print_results(
+          mcast_file,
+          mcast_matches,
+          num_matches,
+          motifs,
+          num_motifs,
+          options
+        );
+      }
+      else if (strcmp("version", buffer) == 0) {
+        mcast_print_version(mcast_file);
+      }
+      else if (strcmp("release_date", buffer) == 0) {
+        mcast_print_release_date(mcast_file);
+      }
+      else if (strcmp("command_line", buffer) == 0) {
+        mcast_print_command_line(mcast_file, options);
+      }
+      else if (strcmp("bg_source", buffer) == 0) {
+        mcast_print_bg_filename(mcast_file, options);
+      }
+      else if (strcmp("background_freqs", buffer) == 0) {
+        mcast_print_bg_freqs(mcast_file, bgfreqs, options);
+      }
+      else if (strcmp("mcast_match_data", buffer) == 0) {
+        mcast_print_mcast_match_data(
+          mcast_file, 
+          mcast_matches,
+          num_matches,
+          options
+        );
+      }
+    }
+  }
 }
 
 /**********************************************************************

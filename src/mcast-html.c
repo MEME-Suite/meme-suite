@@ -3,7 +3,6 @@
 #include "alphabet.h"
 #include "config.h"
 #include "mcast-html.h"
-#include "mcast-html-string.h"
 #include "motif.h"
 #include "projrel.h"
 
@@ -290,89 +289,4 @@ void mcast_print_bg_freqs(
   }
 };
 
-void mcast_print_java_script_data() {
-};
 
-/**********************************************************************
- * This function saves MCAST results as an HTML file
- *********************************************************************/
-void print_mcast_matches_as_html(
-  MCAST_MATCH_T **mcast_matches,
-  int num_matches,
-  ARRAY_T *bgfreqs,
-  MOTIF_T *motifs,
-  int num_motifs,
-  int num_seqs, 
-  long num_residues,
-  MHMMSCAN_OPTIONS_T *options
-) {
-  assert(options != NULL);
-  assert(mcast_matches != NULL);
-
-  FILE *mcast_file = fopen(options->html_path, "w");
-  if (!mcast_file) {
-    die("Couldn't open file %s for output.\n", options->html_path);
-  }
-  const int MAX_TAG_SIZE = 1000;
-  int html_string_size = strlen(mcast_html_string);
-  int i = 0;
-  for (i = 0; i < html_string_size; ++i) {
-    if (mcast_html_string[i] != '@') {
-      fputc(mcast_html_string[i], mcast_file);
-    }
-    else {
-      char buffer[MAX_TAG_SIZE];
-      ++i;
-      int j = 0;
-      while (mcast_html_string[i] != '@') {
-        buffer[j] = mcast_html_string[i];
-        ++j;
-        ++i;
-      }
-      buffer[j] = '\0';
-      if (strcmp("sequence_filename", buffer) == 0) {
-        mcast_print_sequence_filename(mcast_file, options);
-      }
-      else if (strcmp("pattern_filename", buffer) == 0) {
-        mcast_print_pattern_filename(mcast_file, options);
-      }
-      else if (strcmp("num_sequences", buffer) == 0) {
-        mcast_print_num_sequences(mcast_file, num_seqs);
-      }
-      else if (strcmp("num_residues", buffer) == 0) {
-        mcast_print_num_residues(mcast_file, num_residues);
-      }
-      else if (strcmp("motif_array", buffer) == 0) {
-        mcast_print_motif_array(mcast_file, motifs, num_motifs);
-      }
-      else if (strcmp("motif_list", buffer) == 0) {
-        mcast_print_motif_list(mcast_file, motifs, num_motifs);
-      }
-      else if (strcmp("results", buffer) == 0) {
-        mcast_print_results(
-          mcast_file,
-          mcast_matches,
-          num_matches,
-          motifs,
-          num_motifs,
-          options
-        );
-      }
-      else if (strcmp("version", buffer) == 0) {
-        mcast_print_version(mcast_file);
-      }
-      else if (strcmp("release_date", buffer) == 0) {
-        mcast_print_release_date(mcast_file);
-      }
-      else if (strcmp("command_line", buffer) == 0) {
-        mcast_print_command_line(mcast_file, options);
-      }
-      else if (strcmp("bg_source", buffer) == 0) {
-        mcast_print_bg_filename(mcast_file, options);
-      }
-      else if (strcmp("background_freqs", buffer) == 0) {
-        mcast_print_bg_freqs(mcast_file, bgfreqs, options);
-      }
-    }
-  }
-}

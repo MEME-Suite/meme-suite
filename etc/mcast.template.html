@@ -11,7 +11,7 @@
       var wrap = undefined;//size to display on one line
       var wrap_timer;
 
-      var seqmax = <xsl:value-of select="$max_seq_len"/>;
+      var seqmax = 500; // FIXME CEG max_seq_length
 
       var loadedSequences = new Array();
       //draging details
@@ -77,7 +77,7 @@
             var annobox = document.getElementById(seqid + "_annotation");
             var leftPos = parseInt(document.getElementById(seqid + "_dnl").firstChild.firstChild.nodeValue);
             var rightPos = parseInt(document.getElementById(seqid + "_dnr").firstChild.firstChild.nodeValue);
-            var is_rc = undefined;&newline;
+            var is_rc = undefined;
             set_data(leftPos, rightPos - leftPos + 1, is_rc, sequence, annobox);
           }
         }
@@ -130,12 +130,12 @@
           var start = 1;
           var is_neg_strand = false;
           //center on the first hit
-          if (sequence.hits.length &gt; 0) {
+          if (sequence.hits.length > 0) {
             var hit = sequence.hits[0];
             is_neg_strand = hit.is_rc;
             start = hit.pos - offset;
           }
-          if (start + width &gt;= sequence.length) start = sequence.length - width;
+          if (start + width >= sequence.length) start = sequence.length - width;
           create_info_section(cell, sequence, seqid, start+offset, width, is_neg_strand);
           var blockCont = document.getElementById(seqid + "_block_container");
           //create sequence view handles
@@ -273,8 +273,8 @@
         //it is hard to understand and it apparently doesn't work
         //in firefox 2.
         var diff = mouse.x - cont.offsetLeft;
-        if (diff &lt; 0) diff = 0;
-        if (diff &gt; dragable_length) diff = dragable_length;
+        if (diff < 0) diff = 0;
+        if (diff > dragable_length) diff = dragable_length;
         var pos = Math.round(diff / dragable_length * (seqmax));
         return pos;
       }
@@ -297,15 +297,15 @@
         var rightPos = parseInt(dnr.firstChild.firstChild.nodeValue) - offset;
         if (moving_both) {
           if (moving_left) {
-            if ((pos + moving_width) &gt;= seqlen) {
+            if ((pos + moving_width) >= seqlen) {
               pos = seqlen - moving_width - 1;
             }
             leftPos = pos;
             rightPos = pos + moving_width;
           } else {
-            if (pos &gt;= seqlen) {
+            if (pos >= seqlen) {
               pos = seqlen - 1;
-            } else if ((pos - moving_width) &lt; 0) {
+            } else if ((pos - moving_width) < 0) {
               pos = moving_width;
             }
             leftPos = pos - moving_width;
@@ -313,14 +313,14 @@
           }
         } else {
           if (moving_left) {
-            if (pos &gt; rightPos) {
+            if (pos > rightPos) {
               pos = rightPos;
             }
             leftPos = pos;
           } else {
-            if (pos &lt; leftPos) {
+            if (pos < leftPos) {
               pos = leftPos;
-            } else if (pos &gt;= seqlen) {
+            } else if (pos >= seqlen) {
               pos = seqlen - 1;
             }
             rightPos = pos;
@@ -345,8 +345,8 @@
         var line_width = Math.min(wrap, width);
         var num_per_wrap = 5
         var end = start + width;
-        for (var i = start; i &lt; end; i += line_width, line_width = Math.min(wrap, end - i)) {
-          for (var j = 0; j &lt; num_per_wrap; ++j) {
+        for (var i = start; i < end; i += line_width, line_width = Math.min(wrap, end - i)) {
+          for (var j = 0; j < num_per_wrap; ++j) {
             if (child) {
               while (child.firstChild) child.removeChild(child.firstChild);
             } else {
@@ -400,7 +400,7 @@
 
       function append_coloured_nucleotide_sequence(container, sequence) {
         var len = sequence.length;
-        for (var i = 0; i &lt; len; i++) {
+        for (var i = 0; i < len; i++) {
           var colour = "black";
           switch (sequence.charAt(i)) {
           case 'A':
@@ -425,7 +425,7 @@
 
       function append_coloured_peptide_sequence(container, sequence) {
         var len = sequence.length;
-        for (var i = 0; i &lt; len; i++) {
+        for (var i = 0; i < len; i++) {
           var colour = "black";
           switch (sequence.charAt(i)) {
           case 'A':
@@ -480,15 +480,15 @@
       function bsearch(a, c, k) {
         var low = 0;
         var high = a.length;
-        while (low &lt; high) {
+        while (low < high) {
           var mid = low + Math.floor((high - low) /2);
-          if (c(a[mid], k) &lt; 0) {
+          if (c(a[mid], k) < 0) {
             low = mid + 1;
           } else {
             high = mid;
           }
         }
-        if ((low &lt; a.length) &amp;&amp; (c(a[low], k) == 0)) {
+        if ((low < a.length) &amp;&amp; (c(a[low], k) == 0)) {
           return low;
         } else {
           return -(low+1);
@@ -553,7 +553,7 @@
           this.width = motif.length;
         } else if (sequence_is_nucleotide) {
           this.width = motif.length * 3;
-          for (var i = 0; i &lt; motif.length; i++) {
+          for (var i = 0; i < motif.length; i++) {
             this.best += seq.charAt(i);
             this.best += "..";
             this.match += m.charAt(i);
@@ -565,13 +565,13 @@
       }
 
       function Hit_find_overlap(sequence_is_nucleotide, start, width) {
-        if (this.pos &lt; start) {
-          if ((this.pos + this.width) &gt; start) {
+        if (this.pos < start) {
+          if ((this.pos + this.width) > start) {
             return {hit: this, start: start, length: Math.min(width, (this.pos + this.width - start))};
           } else {
             return null;
           }
-        } else if (this.pos &lt; (start + width)) {
+        } else if (this.pos < (start + width)) {
           return {hit: this, start: this.pos, length: Math.min(this.width, (start + width - this.pos))};
         }
         return null;
@@ -598,7 +598,7 @@
         this.has_next = OLHIterator_has_next;
         //setup
         // find the first hit which overlaps the range
-        for (; this.index &lt; this.sequence.hits.length; this.index++) {
+        for (; this.index < this.sequence.hits.length; this.index++) {
           var hit = this.sequence.hits[this.index];
           if (!this.both &amp;&amp; this.is_rc != hit.is_rc) continue;
           if ((this.nextO = hit.find_overlap(this.sequence.is_nucleotide, this.start, this.width)) != null) break;
@@ -609,7 +609,7 @@
         if (this.nextO == null) throw "NO_NEXT_ELEMENT";
         var current = this.nextO;
         this.nextO = null;
-        for (this.index = this.index + 1; this.index &lt; this.sequence.hits.length; this.index++) {
+        for (this.index = this.index + 1; this.index < this.sequence.hits.length; this.index++) {
           var hit = this.sequence.hits[this.index];
           if (!this.both &amp;&amp; this.is_rc != hit.is_rc) continue;
           this.nextO = hit.find_overlap(this.sequence.is_nucleotide, this.start, this.width);
@@ -652,7 +652,7 @@
         var tokens = mysegs.value.split(/\s+/);
         var offsetnum = "";
         var seqchunk = "";
-        for (var i = 0; i &lt; tokens.length; i++) {
+        for (var i = 0; i < tokens.length; i++) {
           var token = tokens[i];
           if (token == "") continue;
           if (token.match(/\d+/)) {
@@ -697,11 +697,11 @@
         var i = bsearch(this.segs, compare_seg_to_pos, start);
         var seg;
         var sequence = "";
-        if (i &lt; -1) {
+        if (i < -1) {
           //possible partial segment, need to handle first
           i = -(i + 1);
           seg = this.segs[i-1];
-          if ((seg.start + seg.segment.length) &gt; start) {
+          if ((seg.start + seg.segment.length) > start) {
             var seg_offset = start - seg.start;
             var seg_width = Math.min(width, seg.segment.length - seg_offset);
             sequence += seg.segment.substring(seg_offset, seg_offset + seg_width);
@@ -710,22 +710,22 @@
           //gap, with following segment, normal state at start of iteration
           i = 0;
         } 
-        for (;i &lt; this.segs.length; i++) {
+        for (;i < this.segs.length; i++) {
           seg = this.segs[i];
           var gap_width = Math.min(width - sequence.length, seg.start - (start + sequence.length));
-          for (; gap_width &gt; 0; gap_width--) sequence += '-';
+          for (; gap_width > 0; gap_width--) sequence += '-';
           var seg_width = Math.min(width - sequence.length, seg.segment.length);
           if (seg_width == 0) break;
           sequence += seg.segment.substring(0, seg_width);
         }
-        while (sequence.length &lt; width) sequence += '-';
+        while (sequence.length < width) sequence += '-';
         // calculate which parts are aligned with hits and output them in colour
         var pos = start;
         var iter = this.get_overlapping_hits(start, width, is_rc);
         while (iter.has_next()) {
           var o = iter.next();
           var from, to;
-          if (o.start &gt; pos) {
+          if (o.start > pos) {
             from = pos - start;
             to = o.start - start;
             var subseq = sequence.substring(from, to);
@@ -745,7 +745,7 @@
           }
           pos += o.length;
         }
-        if (pos &lt; (start + width)) {
+        if (pos < (start + width)) {
           var greytxt = document.createElement('span');
           greytxt.style.color = 'grey';
           greytxt.appendChild(document.createTextNode(sequence.substring(pos - start)));
@@ -755,11 +755,11 @@
       }
 
       function Sequence_append_translation(container, start, width, is_rc) {
-        if (start &gt; this.length) {
+        if (start > this.length) {
           alert("start: " + start + " length: " + this.length);
           throw "INDEX_OUT_OF_BOUNDS";
         }
-        if ((start + width - 1) &gt; this.length) {
+        if ((start + width - 1) > this.length) {
           alert("start: " + start + " width: " + width + " length: " + this.length);
           throw "RANGE_OUT_OF_BOUNDS";
         }
@@ -772,11 +772,11 @@
           var o = iter.next();
           var space = "";
           var from, to;
-          while (o.start &gt; pos) {
+          while (o.start > pos) {
             space += "&nbsp;";
             ++pos;
           }
-          if (space.length &gt; 0) {
+          if (space.length > 0) {
             var spacer = document.createElement('span');
             spacer.appendChild(document.createTextNode(space));
             mycontainer.appendChild(spacer);
@@ -804,7 +804,7 @@
           var o = iter.next();
           var space = "";
           var from, to;
-          while (o.start &gt; pos) {
+          while (o.start > pos) {
             text += "&nbsp;";
             ++pos;
           }
@@ -828,11 +828,11 @@
           var o = iter.next();
           var space = "";
           var from, to;
-          while (o.start &gt; pos) {
+          while (o.start > pos) {
             space += "&nbsp;";
             ++pos;
           }
-          if (space.length &gt; 0) {
+          if (space.length > 0) {
             var spacer = document.createElement('span');
             spacer.appendChild(document.createTextNode(space));
             mycontainer.appendChild(spacer);
@@ -864,7 +864,7 @@
           var o = iter.next();
           var motif_center = Math.floor(o.start + o.length / 2);
           var spacer = "";
-          while (pos &lt; motif_center) {
+          while (pos < motif_center) {
             spacer += "&nbsp;";
             pos++;
           }
@@ -879,17 +879,13 @@
           cell2.appendChild(div_container);
           //create the top label
           var top_label = "";
-          <xsl:variable name="db_dna" select="/mcast/alphabet/text() = 'nucleotide'"/>
-          <xsl:variable name="has_strand" select="$db_dna"/>
-          <xsl:if test="$has_strand">
-            top_label += "(";
-            if (o.hit.is_rc) {
-              top_label += "-";
-            } else {
-              top_label += "+";
-            }
-            top_label += ") ";
-          </xsl:if>
+          top_label += "(";
+          if (o.hit.is_rc) {
+            top_label += "-";
+          } else {
+            top_label += "+";
+          }
+          top_label += ") ";
           if (o.hit.motif.name.match(/^\d+$/)) {
             top_label += "Motif " + o.hit.motif.name;
           } else {
@@ -924,7 +920,7 @@
         while (iter.has_next()) {
           var o = iter.next();
           var end;
-          while (o.start &gt; pos) {
+          while (o.start > pos) {
             text += "&nbsp;";
             ++pos;
           }
@@ -933,7 +929,7 @@
             ++pos;
           }
           end = o.start + o.length - 1;
-          while (end &gt; pos) {
+          while (end > pos) {
             text += "_";
             ++pos;
           }
@@ -1435,7 +1431,7 @@
       </span>
     <!-- This data is used by the javascript to create the detailed views -->
     <form>
-      @java_script_data@
+      @mcast_match_data@
     </form>
     <span class="sequence" id="ruler" style="visibility:hidden; white-space:nowrap;">ACGTN</span>
     <br/>

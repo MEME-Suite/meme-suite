@@ -345,9 +345,9 @@ double get_motif_hit_pvalue(MOTIF_HIT_T* motif_hit);
 void print_mcast_match(FILE *output, void *m);
 
 /**********************************************************************
-  print_cisml_from_mcast_matches
+  print_mcast_matches_as_cisml
 
-  Print a heap of mcast_matches asCisML XML
+  Print an array of mcast_matches as CisML XML
 **********************************************************************/
 void print_mcast_matches_as_cisml(
   BOOLEAN_T stats_available,
@@ -359,7 +359,7 @@ void print_mcast_matches_as_cisml(
 /**********************************************************************
   print_mcast_matches_as_gff
 
-  Print a heap of mcast_matches as gff.
+  Print an array of mcast_matches as gff.
 **********************************************************************/
 void print_mcast_matches_as_gff(
   BOOLEAN_T stats_available,
@@ -369,9 +369,25 @@ void print_mcast_matches_as_gff(
 );
 
 /**********************************************************************
+  print_mcast_matches_as_html
+
+  Print an array of mcast_matches as HTML.
+**********************************************************************/
+void print_mcast_matches_as_html(
+  MCAST_MATCH_T **mcast_matches,
+  int num_matches,
+  ARRAY_T *bgfreq,
+  MOTIF_T *motifs,
+  int num_motifs,
+  int num_seqs, 
+  long num_residues,
+  MHMMSCAN_OPTIONS_T *options
+);
+
+/**********************************************************************
   print_mcast_matches_as_text
 
-  Print a heap of mcast_matches as plain text.
+  Print an array of mcast_matches as plain text.
 **********************************************************************/
 void print_mcast_matches_as_text(
   BOOLEAN_T stats_available,

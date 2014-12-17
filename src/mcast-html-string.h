@@ -12,7 +12,7 @@ char *mcast_html_string  =
 "      var wrap = undefined;//size to display on one line\n"
 "      var wrap_timer;\n"
 "\n"
-"      var seqmax = <xsl:value-of select=\"$max_seq_len\"/>;\n"
+"      var seqmax = 500; // FIXME CEG max_seq_length\n"
 "\n"
 "      var loadedSequences = new Array();\n"
 "      //draging details\n"
@@ -78,7 +78,7 @@ char *mcast_html_string  =
 "            var annobox = document.getElementById(seqid + \"_annotation\");\n"
 "            var leftPos = parseInt(document.getElementById(seqid + \"_dnl\").firstChild.firstChild.nodeValue);\n"
 "            var rightPos = parseInt(document.getElementById(seqid + \"_dnr\").firstChild.firstChild.nodeValue);\n"
-"            var is_rc = undefined;&newline;\n"
+"            var is_rc = undefined;\n"
 "            set_data(leftPos, rightPos - leftPos + 1, is_rc, sequence, annobox);\n"
 "          }\n"
 "        }\n"
@@ -880,17 +880,13 @@ char *mcast_html_string  =
 "          cell2.appendChild(div_container);\n"
 "          //create the top label\n"
 "          var top_label = \"\";\n"
-"          <xsl:variable name=\"db_dna\" select=\"/mcast/alphabet/text() = 'nucleotide'\"/>\n"
-"          <xsl:variable name=\"has_strand\" select=\"$db_dna\"/>\n"
-"          <xsl:if test=\"$has_strand\">\n"
-"            top_label += \"(\";\n"
-"            if (o.hit.is_rc) {\n"
-"              top_label += \"-\";\n"
-"            } else {\n"
-"              top_label += \"+\";\n"
-"            }\n"
-"            top_label += \") \";\n"
-"          </xsl:if>\n"
+"          top_label += \"(\";\n"
+"          if (o.hit.is_rc) {\n"
+"            top_label += \"-\";\n"
+"          } else {\n"
+"            top_label += \"+\";\n"
+"          }\n"
+"          top_label += \") \";\n"
 "          if (o.hit.motif.name.match(/^\\d+$/)) {\n"
 "            top_label += \"Motif \" + o.hit.motif.name;\n"
 "          } else {\n"
@@ -1436,7 +1432,7 @@ char *mcast_html_string  =
 "      </span>\n"
 "    <!-- This data is used by the javascript to create the detailed views -->\n"
 "    <form>\n"
-"      @java_script_data@\n"
+"      @mcast_match_data@\n"
 "    </form>\n"
 "    <span class=\"sequence\" id=\"ruler\" style=\"visibility:hidden; white-space:nowrap;\">ACGTN</span>\n"
 "    <br/>\n"
@@ -1509,5 +1505,5 @@ void fimo_print_release_date();
 void fimo_print_command_line();
 void fimo_print_bg_source();
 void fimo_print_background_freqs();
-void fimo_print_java_script_data();
+void fimo_print_mcast_match_data();
 ******************/
