@@ -11,7 +11,7 @@
       var wrap = undefined;//size to display on one line
       var wrap_timer;
 
-      var seqmax = 500; // FIXME CEG max_seq_length
+      var seqmax = @max_match_length@;
 
       var loadedSequences = new Array();
       //draging details
@@ -540,7 +540,7 @@
         this.find_overlap = Hit_find_overlap;
         //setup
         var seq;
-        var m = match.replace(/ /g, "&nbsp;");
+        var m = match.replace(/ /g, " ");
         if (this.is_rc) {
           seq = this.motif.best_rc;
         }
@@ -557,7 +557,7 @@
             this.best += seq.charAt(i);
             this.best += "..";
             this.match += m.charAt(i);
-            this.match += "&nbsp;&nbsp;";
+            this.match += "  ";
           }
         } else {
           throw "UNSUPPORTED_CONVERSION";
@@ -773,7 +773,7 @@
           var space = "";
           var from, to;
           while (o.start > pos) {
-            space += "&nbsp;";
+            space += " ";
             ++pos;
           }
           if (space.length > 0) {
@@ -805,7 +805,7 @@
           var space = "";
           var from, to;
           while (o.start > pos) {
-            text += "&nbsp;";
+            text += " ";
             ++pos;
           }
           from = o.start - o.hit.pos;
@@ -829,7 +829,7 @@
           var space = "";
           var from, to;
           while (o.start > pos) {
-            space += "&nbsp;";
+            space += " ";
             ++pos;
           }
           if (space.length > 0) {
@@ -865,7 +865,7 @@
           var motif_center = Math.floor(o.start + o.length / 2);
           var spacer = "";
           while (pos < motif_center) {
-            spacer += "&nbsp;";
+            spacer += " ";
             pos++;
           }
           var cell1 = oRow.insertCell(cellindex++);
@@ -921,7 +921,7 @@
           var o = iter.next();
           var end;
           while (o.start > pos) {
-            text += "&nbsp;";
+            text += " ";
             ++pos;
           }
           if (o.start == o.hit.pos) {
@@ -1144,7 +1144,7 @@
       tr.highlight {background:#aaffaa;}
       td.dim {color: gray;}
       span.dim {color: gray;}
-      .col_seq { text-align: left; width: <xsl:value-of select="$longest_seq_name*0.8"/>em}
+      .col_seq { text-align: left; width: @longest_seq_name@}
       .col_start, .col_stop, .col_score, .col_pv, .col_ev, .col_qv { text-align:right; }
       .col_start {width: 8em}
       .col_stop {width: 8em}
@@ -1153,7 +1153,7 @@
       .col_ev {width: 5em}
       .col_qv {width: 5em}
       .col_more {width: 1em}
-      .col_extra {width: *}
+      .col_extra {width: 1em}
       .col_bd {width: 100%}
     </style>
   </head>
@@ -1181,11 +1181,11 @@
     </div>
     <a name="navigation"/></a><div class="pad2">
       <a class="jump" href="#inputs">Inputs</a>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
+        |  
       <a class="jump" href="#results">Search Results</a>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
+        |  
       <a class="jump" href="#program">Program information</a>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
+        |  
       <a class="jump" href="#doc">Documentation</a>
     </div>    
     <a name="inputs"/>
