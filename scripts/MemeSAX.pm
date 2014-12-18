@@ -365,8 +365,14 @@ sub _call {
   my $self = shift;
   my ($call, @args) = @_;
 
-  if (defined($self->{handlers}->{$call}) &&  !$self->has_errors()) {
-    $self->{handlers}->{$call}($self->{userdata}, @args);
+  #if (defined($self->{handlers}->{$call}) && !$self->has_errors()) {
+    #$self->{handlers}->{$call}($self->{userdata}, @args);
+  if (defined($self->{handlers}->{$call})) {
+    if ($self->has_errors()) {
+      printf STDERR "Error calling %s: %s\n", $call, $self->get_errors();
+    } else {
+      $self->{handlers}->{$call}($self->{userdata}, @args);
+    }
   }
 }
 
@@ -824,7 +830,7 @@ sub _end_ele_pr_am_aa_value {
 
 sub _end_ele_regular_expression {
   my ($state) = @_;
-  my $re = $state->_valid(undef, 'regular_expression', 'value', qr/^\s*([A-Z\[\]]+)\s*$/);
+  my $re = $state->_valid(undef, 'regular_expression', 'value', qr/^\s*([A-Zx\[\]]+)\s*$/);
   $state->_call('handle_regular_expression', $re);
 }
 
