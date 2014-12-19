@@ -125,6 +125,7 @@ int main(
   int nmotifs;			/* number of to find */
   double stop_time=0, m1time=0;	/* time when stopped, for motif 1 (secs) */
   int last_w;                   /* keep track of change for PSP */
+  bool output_error = false;
 
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
@@ -504,6 +505,7 @@ int main(
     ret = system(str_internal(cmd));
 
     if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+      output_error = true;
       fprintf(stderr, "Warning: meme_xml_to_html exited abnormally and may "
           "have failed to create HTML output.\n");
     }
@@ -535,6 +537,8 @@ int main(
 #endif
   mpFinalize();
 #endif
+
+  if (output_error) exit(EXIT_FAILURE);
 
   return(0);
 } /* main */
