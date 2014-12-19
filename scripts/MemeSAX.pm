@@ -225,11 +225,17 @@ sub setHandlers {
 sub parse_more {
   my $self = shift;
   my ($buffer) = @_;
+  if (@{$self->{errors}}) {
+    die("Unable to parse more as there are unhandled errors:\n" . join("\n", @{$self->{errors}}));
+  }
   $self->{parser}->parse_more($buffer);
 }
 
 sub parse_done {
   my $self = shift;
+  if (@{$self->{errors}}) {
+    die("Unable to finish parsing as there are unhandled errors:\n" . join("\n", @{$self->{errors}}));
+  }
   $self->{parser}->parse_done();
 }
 
@@ -241,6 +247,13 @@ sub has_errors {
 sub get_errors {
   my $self = shift;
   return @{$self->{errors}};
+}
+
+sub release {
+  if (defined($self->{parser})) {
+    $self->{parser}->release();
+    $self->{parser} = undef;
+  }
 }
 
 sub _init {
@@ -365,14 +378,8 @@ sub _call {
   my $self = shift;
   my ($call, @args) = @_;
 
-  #if (defined($self->{handlers}->{$call}) && !$self->has_errors()) {
-    #$self->{handlers}->{$call}($self->{userdata}, @args);
-  if (defined($self->{handlers}->{$call})) {
-    if ($self->has_errors()) {
-      printf STDERR "Error calling %s: %s\n", $call, $self->get_errors();
-    } else {
-      $self->{handlers}->{$call}($self->{userdata}, @args);
-    }
+  if (defined($self->{handlers}->{$call}) && !$self->has_errors()) {
+    $self->{handlers}->{$call}($self->{userdata}, @args);
   }
 }
 
