@@ -250,6 +250,7 @@ sub get_errors {
 }
 
 sub release {
+  my $self = shift;
   if (defined($self->{parser})) {
     $self->{parser}->release();
     $self->{parser} = undef;
