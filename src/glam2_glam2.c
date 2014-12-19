@@ -170,6 +170,7 @@ int main(int argc, char **argv) {
   data d;
   glam2_aln *alns;
   int r;
+  bool output_error = false;
 
   prog_name = "glam2";  /* for error messages */
   getargs(&d.a, argc, argv);
@@ -209,28 +210,43 @@ int main(int argc, char **argv) {
 
   // Create the HTML output and MEME format output
   char *glam2html, *glam2psfm, *command;
-  int command_length, command_ret;
+  int glam2htmllen, glam2psfmlen, command_length, command_ret;
   // create the paths to the programs
-  glam2html = make_path_to_file(get_meme_bin_dir(), "glam2html");
-  glam2psfm = make_path_to_file(get_meme_bin_dir(), "glam2psfm");
+  glam2html = get_meme_bin_file("glam2html");
+  glam2psfm = get_meme_bin_file("glam2psfm");
   // allocate memory for the command
-  command_length = strlen(glam2html) + strlen(d.txt_filename) + strlen(d.html_filename) + 50;
+  glam2htmllen = (glam2html != NULL ? strlen(glam2html) : 0);
+  glam2psfmlen = (glam2psfm != NULL ? strlen(glam2psfm) : 0);
+  command_length = (glam2htmllen > glam2psfmlen ? glam2htmllen : glam2psfmlen) +
+    strlen(d.txt_filename) + strlen(d.html_filename) + 50;
   command = xmalloc(command_length);
-  // run glam2html
-  sprintf(command, "%s < %s > %s",  glam2html, d.txt_filename, d.html_filename);
-  if ((command_ret = system(command)) != 0) {
-    report_external_failure("glam2html", command_ret);
-    fprintf(stderr, "Warning: failed to convert output to HTML!\n");
+  if (glam2html != NULL) {
+    // run glam2html
+    sprintf(command, "%s < %s > %s",  glam2html, d.txt_filename, d.html_filename);
+    if ((command_ret = system(command)) != 0) {
+      output_error = true;
+      report_external_failure("glam2html", command_ret);
+      fprintf(stderr, "Warning: failed to convert output to HTML!\n");
+    }
+  } else {
+    output_error = true;
+    fprintf(stderr, "Warning: could not find glam2html script! Failed to convert output to HTML!\n");
   }
-  // run glam2psfm
-  sprintf(command, "%s < %s > %s", glam2psfm, d.txt_filename, d.psfm_filename);
-  if ((command_ret = system(command)) != 0) {
-    report_external_failure("glam2psfm", command_ret);
-    fprintf(stderr, "Warning: failed to convert output to MEME format motif!\n");
+  if (glam2psfm != NULL) {
+    // run glam2psfm
+    sprintf(command, "%s < %s > %s", glam2psfm, d.txt_filename, d.psfm_filename);
+    if ((command_ret = system(command)) != 0) {
+      output_error = true;
+      report_external_failure("glam2psfm", command_ret);
+      fprintf(stderr, "Warning: failed to convert output to MEME format motif!\n");
+    }
+  } else {
+    output_error = true;
+    fprintf(stderr, "Warning: could not find glam2psfm script! Failed to convert to MEME format motif!\n");
   }
   free(command);
   free(glam2psfm);
   free(glam2html);
-
-  return 0;
+  
+  return (output_error ? 1 : 0);
 }

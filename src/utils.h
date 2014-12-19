@@ -502,6 +502,25 @@ const char* get_meme_bin_dir();
 const char* get_meme_temp_dir();
 
 /******************************************************************
+ * This function checks the colon separated dirs for a file with
+ * the given name.
+ * If the file is found then an allocated path is returned to it,
+ * alternatively NULL is returned if no such file exists.
+ * The caller is responsible for freeing memory.
+******************************************************************/
+char* get_meme_dirs_file(const char* dirs, const char* file_name);
+
+/******************************************************************
+ * This function checks the environment variables MEME_BIN_DIRS and
+ * MEME_BIN_DIR for a file with the given name. If neither of those
+ * is set then it will look for the file in the compiled BIN_DIR.
+ * If the file is found then an allocated path is returned to it,
+ * alternatively NULL is returned if no such file exists.
+ * The caller is responsible for freeing memory.
+******************************************************************/
+char* get_meme_bin_file(const char* file_name);
+
+/******************************************************************
  *
  * This function creates a string from the command-line arguments.
  * Caller is responsible for freeing the string returned.

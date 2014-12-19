@@ -494,25 +494,32 @@ int main(
     free(motif_summaries);
 
     // generate HTML
-    STR_T *cmd;
-    int ret;
-    cmd = str_create(0);
-    str_append_path(cmd, 2, get_meme_bin_dir(), "meme_xml_to_html");
-    str_append(cmd, " ", 1);
-    str_append_path(cmd, 2, output_dirname, xml_filename);
-    str_append(cmd, " ", 1);
-    str_append_path(cmd, 2, output_dirname, html_filename);
+    char *prog;
+    prog = get_meme_bin_file("meme_xml_to_html");
+    if (prog != NULL) {
+      STR_T *cmd;
+      int ret;
+      cmd = str_create(0);
+      str_append2(cmd, prog);
+      str_append(cmd, " ", 1);
+      str_append_path(cmd, 2, output_dirname, xml_filename);
+      str_append(cmd, " ", 1);
+      str_append_path(cmd, 2, output_dirname, html_filename);
 
-    ret = system(str_internal(cmd));
+      ret = system(str_internal(cmd));
 
-    if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+      if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+        output_error = true;
+        fprintf(stderr, "Warning: meme_xml_to_html exited abnormally and may "
+            "have failed to create HTML output.\n");
+      }
+
+      str_destroy(cmd, FALSE);
+    } else {
       output_error = true;
-      fprintf(stderr, "Warning: meme_xml_to_html exited abnormally and may "
-          "have failed to create HTML output.\n");
+      fprintf(stderr, "Warning: could not find meme_xml_to_html. "
+          "The HTML output could not be created.\n");
     }
-
-    str_destroy(cmd, FALSE);
-
   } // !no_print
 
   free_model(model);  
@@ -539,9 +546,7 @@ int main(
   mpFinalize();
 #endif
 
-  if (output_error) exit(EXIT_FAILURE);
-
-  return(0);
+  return (output_error ? 1 : 0);
 } /* main */
 
 /**********************************************************************/
