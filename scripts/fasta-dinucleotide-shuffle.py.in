@@ -173,8 +173,7 @@ def main():
 
     # get the alphabet, defaulting to DNA if it is not provided
     if alphabet_file_name != None:
-        alphReader = alphabet.AlphabetReader()
-        alph = reader.parseFile(alphabet_file_name)
+        alph = alphabet.loadFromFile(alphabet_file_name)
     else:
         alph = alphabet.dna()
 

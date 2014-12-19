@@ -159,6 +159,74 @@ class TestAlphabetFunctions(unittest.TestCase):
         self.assertIsNone(alph.getComplement('Z'))
         self.assertIsNone(alph.getComplement('X'))
 
+    def test_dna_get_aliases(self):
+        alph = alphabet.dna()
+        self.assertEqual(alph.getAliases(0), "Aa")
+        self.assertEqual(alph.getAliases(1), "Cc")
+        self.assertEqual(alph.getAliases(2), "Gg")
+        self.assertEqual(alph.getAliases(3), "TtUu")
+        self.assertEqual(alph.getAliases(4), "NnXx")
+        self.assertEqual(alph.getAliases(5), "Vv")
+        self.assertEqual(alph.getAliases(6), "Hh")
+        self.assertEqual(alph.getAliases(7), "Dd")
+        self.assertEqual(alph.getAliases(8), "Bb")
+        self.assertEqual(alph.getAliases(9), "Mm")
+        self.assertEqual(alph.getAliases(10), "Rr")
+        self.assertEqual(alph.getAliases(11), "Ww")
+        self.assertEqual(alph.getAliases(12), "Ss")
+        self.assertEqual(alph.getAliases(13), "Yy")
+        self.assertEqual(alph.getAliases(14), "Kk")
+    
+    def test_dna_comprising_indexes(self):
+        alph = alphabet.dna()
+        self.assertEqual(alph.getComprisingIndexes(0), frozenset([0]))
+        self.assertEqual(alph.getComprisingIndexes(1), frozenset([1]))
+        self.assertEqual(alph.getComprisingIndexes(2), frozenset([2]))
+        self.assertEqual(alph.getComprisingIndexes(3), frozenset([3]))
+        self.assertEqual(alph.getComprisingIndexes(4), frozenset([0,1,2,3]))
+        self.assertEqual(alph.getComprisingIndexes(5), frozenset([0,1,2]))
+        self.assertEqual(alph.getComprisingIndexes(6), frozenset([0,1,3]))
+        self.assertEqual(alph.getComprisingIndexes(7), frozenset([0,2,3]))
+        self.assertEqual(alph.getComprisingIndexes(8), frozenset([1,2,3]))
+        self.assertEqual(alph.getComprisingIndexes(9), frozenset([0,1]))
+        self.assertEqual(alph.getComprisingIndexes(10), frozenset([0,2]))
+        self.assertEqual(alph.getComprisingIndexes(11), frozenset([0,3]))
+        self.assertEqual(alph.getComprisingIndexes(12), frozenset([1,2]))
+        self.assertEqual(alph.getComprisingIndexes(13), frozenset([1,3]))
+        self.assertEqual(alph.getComprisingIndexes(14), frozenset([2,3]))
+
+    def check_pair(self, alph, index):
+        pair = alph.getPairIndexes(index)
+        self.assertIsNotNone(pair)
+        self.assertEqual(len(pair), 2)
+        self.assertLess(pair[0], alph.getFullLen())
+        self.assertLess(pair[1], alph.getFullLen())
+        comprisingSetA = alph.getComprisingIndexes(pair[0])
+        comprisingSetB = alph.getComprisingIndexes(pair[1])
+        # no overlap in sets
+        self.assertEqual(len(comprisingSetA & comprisingSetB), 0)
+        # sets combine to equal the target set
+        self.assertEqual(comprisingSetA | comprisingSetB, alph.getComprisingIndexes(index))
+
+
+    def test_dna_pairs(self):
+        alph = alphabet.dna()
+        self.assertIsNone(alph.getPairIndexes(0))
+        self.assertIsNone(alph.getPairIndexes(1))
+        self.assertIsNone(alph.getPairIndexes(2))
+        self.assertIsNone(alph.getPairIndexes(3))
+        self.check_pair(alph, 4)
+        self.check_pair(alph, 5)
+        self.check_pair(alph, 6)
+        self.check_pair(alph, 7)
+        self.check_pair(alph, 8)
+        self.check_pair(alph, 9)
+        self.check_pair(alph, 10)
+        self.check_pair(alph, 11)
+        self.check_pair(alph, 12)
+        self.check_pair(alph, 13)
+        self.check_pair(alph, 14)
+
     def test_dna_valid_string(self):
         alph = alphabet.dna()
         self.assertTrue(alph.isValidString(""))
@@ -188,9 +256,12 @@ class TestAlphabetFunctions(unittest.TestCase):
         self.assertEqual(alph.findSymbol("dkc"), 'N')
         # test non-alphabet characters causing None
         self.assertIsNone(alph.findSymbol("ACE"))
-        
-        
 
+    def test_translator(self):
+        alph = alphabet.dna()
+        tr = alph.translator()
+        self.assertEqual("acgt".translate(tr), "ACGT")
+        
     def test_alphabet_equality(self):
         dna1 = alphabet.dna()
         dna2 = alphabet.dna()

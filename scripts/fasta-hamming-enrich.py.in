@@ -42,7 +42,7 @@ def get_strings_from_seqs(seqs):
         strings.append(s.getString())
     return strings
 
-def get_min_hamming_dists(seqs, word, use_rc, alph):
+def get_min_hamming_dists(seqs, word, alph, given_only):
     """
     Return a list of the number of sequences whose minimum
     Hamming distance to the given word or its reverse complement
@@ -56,6 +56,7 @@ def get_min_hamming_dists(seqs, word, use_rc, alph):
 
     Returns: counts, dists, offsets
     """
+    use_rc = not given_only
     w = len(word)
     alen = alph.getLen()
     # encode the word into sets of indexes
@@ -108,7 +109,7 @@ def get_min_hamming_dists(seqs, word, use_rc, alph):
     return counts, dists, offsets
 
 
-def get_best_hamming_enrichment(word, pos_seqs, neg_seqs, print_dists, given_only, alph):
+def get_best_hamming_enrichment(word, pos_seqs, neg_seqs, alph, given_only, print_dists):
     """
     Find the most enriched Hamming distance for given word.
     Returns (best_dist, best_log_pvalue, pos_dists, pos_offsets, best_p, best_n)
@@ -119,8 +120,8 @@ def get_best_hamming_enrichment(word, pos_seqs, neg_seqs, print_dists, given_onl
 
     # compute Hamming distance from input word
     # print >> sys.stderr, "Computing Hamming distances..."
-    (pos_counts, pos_dists, pos_offsets) = get_min_hamming_dists(pos_seqs, word, not given_only, alph)
-    (neg_counts, neg_dists, neg_offsets) = get_min_hamming_dists(neg_seqs, word, not given_only, alph)
+    (pos_counts, pos_dists, pos_offsets) = get_min_hamming_dists(pos_seqs, word, alph, given_only)
+    (neg_counts, neg_dists, neg_offsets) = get_min_hamming_dists(neg_seqs, word, alph, given_only)
 
     (best_dist, best_log_pvalue, best_p, best_n) = \
             get_best_hamming_enrichment_from_counts(len(word), len(pos_seqs), len(neg_seqs), \
@@ -163,7 +164,7 @@ def get_best_hamming_enrichment_from_counts(w, P, N, pos_counts, neg_counts, pri
     return best_dist, best_log_pvalue, best_p, best_n
 
 
-def get_enrichment_and_neighbors(word, min_log_pvalue, pos_seqs, neg_seqs, given_only, alph):
+def get_enrichment_and_neighbors(word, min_log_pvalue, pos_seqs, neg_seqs, alph, given_only):
     """
     Find the Hamming enrichment of the given word.
     If pvalue under given pvalue, estimate the Hamming
@@ -174,9 +175,9 @@ def get_enrichment_and_neighbors(word, min_log_pvalue, pos_seqs, neg_seqs, given
 
     # compute Hamming distance from input word
     #print >> sys.stderr, "Getting Hamming counts, distances and offsets in positive sequences..."
-    (pos_counts, pos_dists, pos_offsets) = get_min_hamming_dists(pos_seqs, word, not given_only, alph)
+    (pos_counts, pos_dists, pos_offsets) = get_min_hamming_dists(pos_seqs, word, alph, given_only)
     #print >> sys.stderr, "Getting Hamming counts, distances and offsets in negative sequences..."
-    (neg_counts, neg_dists, neg_offsets) = get_min_hamming_dists(neg_seqs, word, not given_only, alph)
+    (neg_counts, neg_dists, neg_offsets) = get_min_hamming_dists(neg_seqs, word, alph, given_only)
 
     P = len(pos_seqs)
     N = len(neg_seqs)
@@ -329,13 +330,13 @@ def get_aln_from_dists_and_offsets(w, d1, d2, dists, offsets, seqs, alph):
             aln.append(match)
     return aln
 
-def erase_word_distance(word, dist, seqs, alph):
+def erase_word_distance(word, dist, seqs, alph, given_only):
     """
     Erase all non-overlapping matches to word in seqs by changing to 'N'.
     Greedy algorithm erases leftmost site first.
     Site must be within given Hamming distance to be erased.
     """
-    (counts, dists, offsets) = get_min_hamming_dists(seqs, word, alph)
+    (counts, dists, offsets) = get_min_hamming_dists(seqs, word, alph, given_only)
     w = len(word)
     ens = w * alph.getWildcard()
     for i in range(len(seqs)):
@@ -356,17 +357,17 @@ def erase_word_distance(word, dist, seqs, alph):
             seqs[i] = seqs[i][:start] + ens + seqs[i][start+w:]
 
 
-def get_aln_from_word(word, d1, d2, seqs, given_only, alph):
+def get_aln_from_word(word, d1, d2, seqs, alph, given_only):
     """
     Get an alignment of the leftmost best site in each sequence.
     Site must have d1 <= distance <= d2.
     """
-    (counts, dists, offsets) = get_min_hamming_dists(seqs, word, not given_only, alph)
+    (counts, dists, offsets) = get_min_hamming_dists(seqs, word, alph, given_only)
     # get the alignment of the best sites
     return get_aln_from_dists_and_offsets(len(word), d1, d2, dists, offsets, seqs, alph)
 
 
-def get_best_hamming_alignment(word, pos_seqs, neg_seqs, alph, print_dists=False, given_only=False):
+def get_best_hamming_alignment(word, pos_seqs, neg_seqs, alph, given_only, print_dists=False):
     """
     Find the most enriched Hamming distance to the word.
     Get the alignment of the matching sites (ZOOPS).
@@ -375,7 +376,7 @@ def get_best_hamming_alignment(word, pos_seqs, neg_seqs, alph, print_dists=False
     """
 
     # get best Hamming enrichment
-    (best_dist, best_log_pvalue, dists, offsets, p, n) = get_best_hamming_enrichment(word, pos_seqs, neg_seqs, print_dists, given_only, alph)
+    (best_dist, best_log_pvalue, dists, offsets, p, n) = get_best_hamming_enrichment(word, pos_seqs, neg_seqs, alph, given_only, print_dists)
 
     # get the alignment of the best sites
     aln = get_aln_from_dists_and_offsets(len(word), 0, best_dist, dists, offsets, pos_seqs, alph)
@@ -422,11 +423,11 @@ def sorted_re_pvalue_keys(re_pvalues):
     keys.sort( lambda x, y: cmp(re_pvalues[x][4], re_pvalues[y][4]) or cmp(x,y) )
     return keys
 
-def get_best_neighbor(word, min_log_pvalue, pos_seqs, neg_seqs, given_only, alph):
+def get_best_neighbor(word, min_log_pvalue, pos_seqs, neg_seqs, alph, given_only):
     # returns the log pvalue of the word and the best Hamming distance-1 neighbor
 
     # estimate the p-values of Hamming distance-1 neighbors
-    (pvalue_record, neighbors) = get_enrichment_and_neighbors(word, min_log_pvalue, pos_seqs, neg_seqs, given_only, alph)
+    (pvalue_record, neighbors) = get_enrichment_and_neighbors(word, min_log_pvalue, pos_seqs, neg_seqs, alph, given_only)
 
     # if the p-value of the word is too large, quit
     if pvalue_record[4] >= min_log_pvalue or not neighbors:
@@ -437,12 +438,12 @@ def get_best_neighbor(word, min_log_pvalue, pos_seqs, neg_seqs, given_only, alph
     print  "original", word, sprint_logx(pvalue_record[4], 1, _pv_format), "best neighbor (estimated)", best_word, sprint_logx(best_pvalue, 1, _pv_format)
     return pvalue_record[4], best_word
 
-def refine_consensus(word, pos_seqs, neg_seqs, given_only, alph):
+def refine_consensus(word, pos_seqs, neg_seqs, alph, given_only):
 
     best_log_pvalue = 1
     best_word = word
     while 1:
-        (log_pvalue, neighbor) = get_best_neighbor(word, best_log_pvalue, pos_seqs, neg_seqs, given_only, alph)
+        (log_pvalue, neighbor) = get_best_neighbor(word, best_log_pvalue, pos_seqs, neg_seqs, alph, given_only)
         if log_pvalue >= best_log_pvalue:               # didn't improve
             break
         else:                                           # improved
@@ -524,8 +525,7 @@ def main():
     # read alphabet
     alph = None
     if alphabet_file_name != None:
-        alphReader = alphabet.AlphabetReader()
-        alph = alphReader.parseFile(alphabet_file_name)
+        alph = alphabet.loadFromFile(alphabet_file_name)
     else:
         alph = alphabet.dna()
 
@@ -535,15 +535,15 @@ def main():
     neg_seqs = get_strings_from_seqs(sequence.readFASTA(neg_seq_file_name, alph))
 
     #print >> sys.stderr, "Computing Hamming enrichment..."
-    #(dist, log_pvalue, p, P, n, N, aln) = get_best_hamming_alignment(word, pos_seqs, neg_seqs, alph)
+    #(dist, log_pvalue, p, P, n, N, aln) = get_best_hamming_alignment(word, pos_seqs, neg_seqs, alph, given_only)
 
     if refine:
-        (best_word, best_log_pvalue) = refine_consensus(word, pos_seqs, neg_seqs, given_only, alph)
+        (best_word, best_log_pvalue) = refine_consensus(word, pos_seqs, neg_seqs, alph, given_only)
     else:
         best_word = word
 
     print >> sys.stderr, "Computing Hamming alignment..."
-    (dist, log_pvalue, p, P, n, N, aln) = get_best_hamming_alignment(best_word, pos_seqs, neg_seqs, alph)
+    (dist, log_pvalue, p, P, n, N, aln) = get_best_hamming_alignment(best_word, pos_seqs, neg_seqs, alph, given_only)
     pv_string = sprint_logx(log_pvalue, 1, _pv_format)
     nsites = len(aln)
     print >> sys.stderr, "[", p, P, n, N, dist, "]"
