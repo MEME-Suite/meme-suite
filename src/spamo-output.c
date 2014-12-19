@@ -45,8 +45,9 @@ const char* spamo_dtd =
 "<!ELEMENT files (sequence_db, motif_db*)>\n"
 "<!ELEMENT sequence_db EMPTY>\n"
 "<!ATTLIST sequence_db name CDATA #REQUIRED loaded CDATA #REQUIRED\n"
-"  excluded_too_short CDATA #REQUIRED excluded_no_match CDATA #REQUIRED\n"
-"  excluded_similar CDATA #REQUIRED last_modified CDATA #REQUIRED\n"
+"  excluded_duplicate_id CDATA #REQUIRED excluded_too_short CDATA #REQUIRED\n"
+"  excluded_no_match CDATA #REQUIRED excluded_similar CDATA #REQUIRED \n"
+"  last_modified CDATA #REQUIRED\n"
 "  source CDATA #REQUIRED>\n"
 "<!ELEMENT motif_db EMPTY>\n"
 "<!ATTLIST motif_db id ID #REQUIRED name CDATA #REQUIRED\n"
@@ -110,8 +111,9 @@ void output_sequence_database(FILE *xml_output, SEQUENCE_DB_T *db, char *tab, in
   output_indent(xml_output, tab, indent);
   fputs("<sequence_db ", xml_output);
   
-  fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_too_short=\"%d\"\n",
-      replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort);
+  fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_duplicate_id=\"%d\" excluded_too_short=\"%d\"\n",
+  replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, 
+  db->excluded_duplicate_id, db->excluded_tooshort);
 
   output_indent(xml_output, tab, indent+2);
   fprintf(xml_output, "excluded_no_match=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", 
@@ -249,7 +251,8 @@ static void output_histogram(FILE *xml_output, SECONDARY_MOTIF_T *smotif, int ma
  * Outputs txt for the spacings
  **************************************************************************/
 void output_secondary_motif_txt(FILE *txt_output, 
-    MOTIF_T *primary_motif, SECONDARY_MOTIF_T *parent, SECONDARY_MOTIF_T *smotif, 
+    MOTIF_DB_T *primary_db, MOTIF_T *primary_motif, 
+    SECONDARY_MOTIF_T *parent, SECONDARY_MOTIF_T *smotif, 
     int n_secondary_motifs, LINKLST_T *rmotifs) {
   LINK_T *node;
   SIGSPACE_T sig;
@@ -257,7 +260,8 @@ void output_secondary_motif_txt(FILE *txt_output,
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     // Output txt line.
-    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%d\t%d\t%d\t%.2e\t%.2e\n",
+    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%d\t%d\t%d\t%.2e\t%.2e\n",
+      primary_db->name,
       get_motif_id(primary_motif),
       strcmp(get_motif_id2(primary_motif), "") ? get_motif_id2(primary_motif) : ".",
       smotif->db->name,
@@ -281,7 +285,7 @@ void output_secondary_motif_txt(FILE *txt_output,
   if (rmotifs != NULL && linklst_size(rmotifs) > 0) {
     for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
       SECONDARY_MOTIF_T *rmotif = linklst_get(node);
-      output_secondary_motif_txt(txt_output, primary_motif, smotif, rmotif, n_secondary_motifs, NULL);
+      output_secondary_motif_txt(txt_output, primary_db, primary_motif, smotif, rmotif, n_secondary_motifs, NULL);
     }
   }
 }

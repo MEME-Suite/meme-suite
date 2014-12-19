@@ -431,8 +431,8 @@ void create_alignment_motifs(
     SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
     SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
     char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
-    int plength = get_motif_length(pmotif);
-    int slength = get_motif_length(smotif->motif);
+    int plength = get_motif_trimmed_length(pmotif);
+    int slength = get_motif_trimmed_length(smotif->motif);
     int i = 0;
     // Add each contributing sequence to the alignment.
     for ( ; link != NULL; link=linklst_next(link)) {
@@ -530,8 +530,8 @@ MOTIF_T *create_inferred_secondary_motif(
     // Add the contributing sequence segments.
     SEQUENCE_T *sequence = (SEQUENCE_T*) linklst_get(link);
     char *tmp_seq = (char*) mm_malloc((sequence->length+1) * sizeof(char));
-    int plength = get_motif_length(pmotif);
-    int slength = get_motif_length(smotif->motif);
+    int plength = get_motif_trimmed_length(pmotif);
+    int slength = get_motif_trimmed_length(smotif->motif);
 
     // Add each contributing sequence segment to the alignment.
     for ( ; link != NULL; link=linklst_next(link)) {
@@ -545,7 +545,8 @@ MOTIF_T *create_inferred_secondary_motif(
         (primary_match<0 && STRAND(quad)==SAME) );
       BOOLEAN_T up = ( (primary_match>0 && SIDE(quad)==LEFT) ||
         (primary_match<0 && SIDE(quad)==RIGHT) );
-      int trim = ((up && rc) || (!up && !rc)) ? trim_left : trim_right;
+      //int trim = ((up && rc) || (!up && !rc)) ? trim_left : trim_right;
+      int trim = 0;
       int first = up ? primary_start-bin-slength+trim : primary_end+bin+1-trim;
       // copy sequence segment, reverse-complementing if necessary
       copy_string_with_rc(alph, &(sequence->data[first]), tmp_seq, slength, rc);
@@ -580,6 +581,24 @@ MOTIF_T *create_inferred_secondary_motif(
   return(inferred_motif);
 } // create_inferred_secondary_motif
 
+static void add_secondary_spacing(SECONDARY_MOTIF_T *smotif, MOTIF_T *pmotif, int orient, int bin, double pvalue) {
+  SIGSPACE_T *sig;
+  // create a new spacing object
+  smotif->sig_count += 1;
+  smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
+  sig = smotif->sigs+(smotif->sig_count - 1);
+  // set the values
+  sig->pvalue = pvalue;
+  sig->bin = bin;
+  sig->orient = orient;
+  // track which sequence names we must output
+  mark_contributing_sequences(bin, orient, smotif);
+  // create an alignment pwm for each of the quadrants
+  create_alignment_motifs(bin, orient, pmotif, smotif, sig->alignment_motif);
+  // combine the alignment into an inferred secondary motif
+  sig->inferred_motif = create_inferred_secondary_motif(bin, orient, pmotif, smotif);
+}
+
 /**************************************************************************
 * Compute a pvalue for a bin for the NORIENTS combinations of 
 * 1, 2, or 4 quadrants that we condider biologically interesting.
@@ -591,11 +610,11 @@ MOTIF_T *create_inferred_secondary_motif(
  * quad:                0       1       2       3       4 (0,1) 5 (0,3) 6 (1,2) 7 (2,3) 8 (all)
  * orientation:         IV      III     I       II      III-IV  II-IV   I-III   I-II    all
  * combined quadrant names:
- *                                              4 up-secondary-pal
- *                                                      5 up-primary-pal
- *                                                              6 down-primary-pal
- *                                                                      7 down-secondary-pal
- *                                                                              8 primary-secondary-pal
+ *                                              	4 up-secondary-pal
+ *                                                      	5 up-primary-pal
+ *                                                             		6 down-primary-pal
+ *                                                                      	7 down-secondary-pal
+ *                                                                              	8 primary-secondary-pal
  * Store the all the p-values.
  **************************************************************************/
 static void compute_spacing_pvalue(
@@ -663,23 +682,15 @@ static void compute_spacing_pvalue(
       // times the number of combinations of quadrants 
       double adj_pvalue = exp(LOGEV(log_tests, log(pvalue)));
       smotif->spacings[orient].pvalue[bin] = adj_pvalue;
-      // Save the best adjusted p-value over all possible spacings/orientations of secondary motif
-      if (adj_pvalue < smotif->min_pvalue) smotif->min_pvalue = adj_pvalue;
+      // Save the best adjusted p-value over all tested spacings/orientations of secondary motif
+      if (adj_pvalue < smotif->min_pvalue) {
+        smotif->min_pvalue = adj_pvalue;
+        smotif->best_orient = orient;
+        smotif->best_bin = bin;
+      }
       // Save the spacing if significant.
-      if (adj_pvalue <= threshold) {
-        SIGSPACE_T *sig;
-        smotif->sig_count += 1;
-        smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
-        sig = smotif->sigs+(smotif->sig_count - 1);
-        sig->pvalue = adj_pvalue;
-        sig->bin = bin;
-        sig->orient = orient;
-        mark_contributing_sequences(bin, orient, smotif);
-        create_alignment_motifs(bin, orient, pmotif, smotif, sig->alignment_motif);
-        sig->inferred_motif = create_inferred_secondary_motif(bin, orient, pmotif, smotif);
-      } // quad alignment motif
+      if (adj_pvalue <= threshold) add_secondary_spacing(smotif, pmotif, orient, bin, pvalue);
     } // orientation
-
   } else {
     //don't test this bin, set pvalue in orient 0 to special value to indicate it is untested
     pvalue = 2;
@@ -743,10 +754,14 @@ void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int
   if (quad_leftover) { // bin only exists if quad_leftover is non-zero
     compute_spacing_pvalue(tests, threshold, j, test_max, leftover_prob, pmotif, smotif);
   }
-
+  // judge if the motif passes the threshold
+  smotif->passes_evalue_cutoff = ((smotif->min_pvalue * n_secondary_motifs) <= motif_evalue_cutoff);
+  // when the motif is significant but no spacings pass the significance test track the best one
+  if (smotif->passes_evalue_cutoff && smotif->sigs == 0) {
+    add_secondary_spacing(smotif, pmotif, smotif->best_orient, smotif->best_bin, smotif->min_pvalue);
+  }
   //sort the significant finds
   qsort(smotif->sigs, smotif->sig_count, sizeof(SIGSPACE_T), compare_sigs);
-  smotif->passes_evalue_cutoff = ((smotif->min_pvalue * n_secondary_motifs) <= motif_evalue_cutoff);
 }
 
 /**************************************************************************

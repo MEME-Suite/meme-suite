@@ -65,6 +65,13 @@ void read_many_fastas
    int*       num_seqs,
    SEQ_T***   sequences);
 
+void new_read_many_fastas
+  (ALPH_T*    alph,
+   char*      fasta_filename,
+   int        max_seq, 		// Maximum sequence length.
+   int*       num_seqs,
+   SEQ_T***   sequences);
+
 /****************************************************************************
  * Print a single sequence in FASTA format.
  ****************************************************************************/

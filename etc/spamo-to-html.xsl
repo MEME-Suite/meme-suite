@@ -141,6 +141,8 @@
               onclick="help_popup(this, 'pop_seqs_last_modified')"/></th>
           <th>Loaded&nbsp;<div class="help" 
               onclick="help_popup(this, 'pop_seqs_loaded')"/></th>
+          <th>Duplicate ID&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_seqs_duplicate_id')"/></th>
           <th>Too Short&nbsp;<div class="help" 
               onclick="help_popup(this, 'pop_seqs_too_short')"/></th>
           <th>No Primary&nbsp;<div class="help" 
@@ -154,10 +156,11 @@
           <td><xsl:value-of select="$seq/@name"/></td>
           <td><xsl:value-of select="$seq/@last_modified"/></td>
           <td><xsl:value-of select="$seq/@loaded"/></td>
+          <td><xsl:value-of select="$seq/@excluded_duplicate_id"/></td>
           <td><xsl:value-of select="$seq/@excluded_too_short"/></td>
           <td><xsl:value-of select="$seq/@excluded_no_match"/></td>
           <td><xsl:value-of select="$seq/@excluded_similar"/></td>
-          <td><xsl:value-of select="$seq/@loaded - $seq/@excluded_too_short - $seq/@excluded_no_match - $seq/@excluded_similar"/></td>
+          <td><xsl:value-of select="$seq/@loaded - $seq/@excluded_duplicate_id - $seq/@excluded_too_short - $seq/@excluded_no_match - $seq/@excluded_similar"/></td>
         </tr>
       </table>
     </div>
@@ -1126,6 +1129,12 @@ consensus.
     </div>
     <div class="pop_content" id="pop_seqs_loaded">
       <p>The number of sequences in the sequence database.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_duplicate_id">
+      <p>The number of sequences in the sequence database which were excluded 
+        because they had the same ID as some other sequence.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
