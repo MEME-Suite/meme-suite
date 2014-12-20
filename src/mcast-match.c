@@ -31,28 +31,6 @@ struct mcast_match_t {
   size_t stop;
 };
 
-const char *pick_color(int index) {
-    const char *colors[] = {
-      "aqua",
-      "blue",
-      "red",
-      "fuchsia",
-      "yellow",
-      "lime",
-      "teal",
-      "#444444",
-      "green",
-      "silver",
-      "purple",
-      "olive",
-      "navy",
-      "maroon",
-      "white"
-    };
-
-    return colors[index % 15];
-}
-
 /***********************************************************************
  * allocate_mcast_match
  *

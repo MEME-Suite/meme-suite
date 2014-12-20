@@ -3,8 +3,31 @@
 #include "alphabet.h"
 #include "config.h"
 #include "mcast-html.h"
+#include "mhmmscan.h"
 #include "motif.h"
 #include "projrel.h"
+
+const char *pick_color(int index) {
+    const char *colors[] = {
+      "aqua",
+      "blue",
+      "red",
+      "fuchsia",
+      "yellow",
+      "lime",
+      "teal",
+      "#444444",
+      "green",
+      "silver",
+      "purple",
+      "olive",
+      "navy",
+      "maroon",
+      "white"
+    };
+
+    return colors[index % 15];
+}
 
 /******************************************************************************
   Print JavaScript code defining an array of motifs 
