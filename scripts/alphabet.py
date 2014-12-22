@@ -2,6 +2,7 @@
 
 from __future__ import with_statement
 import collections, itertools, json, math, re, string, sys
+from xml.sax.saxutils import quoteattr
 
 LabColour = collections.namedtuple('LabColour', ['l', 'a', 'b'])
 
@@ -570,6 +571,15 @@ class AlphabetSymbol(object):
             return result
         return not result
 
+    def xmlid(self):
+        """Provide an XML compatible ID for a symbol"""
+        if (self.symbol >= 'A' and self.symbol <= 'Z') or (self.symbol >= 'a' and self.symbol <= 'z'):
+            return self.symbol
+        elif self.symbol >= '0' and self.symbol <= '9':
+            return 'n' + self.symbol
+        else:
+            return 'x{:02X}'.format(ord(self.symbol))
+
     def asText(self):
         out = [self.symbol]
         if self.name != None:
@@ -766,6 +776,11 @@ class Alphabet(object):
             return self.symbols[index].symbol
         return None
 
+    def getXmlId(self, index):
+        if index < len(self.symbols):
+            return self.symbols[index].xmlid()
+        return None
+
     def getAliases(self, index):
         """Returns all symbols variants at the given index"""
         alph_sym = self.symbols[index]
@@ -838,7 +853,10 @@ class Alphabet(object):
 
     def getName(self):
         """Get the alphabet name"""
-        return self.name
+        if self.name != None and len(self.name) > 0:
+            return self.name
+        else:
+            return "".join(self.core)
 
     def translator(self, allow_ambig = True):
         """Create a translation table that will convert sequences to the prime symbol.
@@ -860,7 +878,7 @@ class Alphabet(object):
 
 
     def asText(self):
-        """Create the text representation of the motif"""
+        """Create the text representation of the alphabet"""
         out = []
         # output core symbols with complements
         for i in xrange(self.ncore):
@@ -907,6 +925,26 @@ class Alphabet(object):
                     out.append("\n")
         return "".join(out)
             
+    def asXML(self, pad="    ", indent="  "):
+        """Create the XML representation of the alphabet"""
+        out = []
+        out.append("{:s}<alphabet name={:s}>\n".format(pad, quoteattr(self.getName())))
+        for sym in self.symbols:
+            out.append("{:s}{:s}<letter id=\"{:s}\" symbol={:s}".format(pad, indent, sym.xmlid(), quoteattr(sym.symbol)))
+            if len(sym.aliases) > 0:
+                out.append(" aliases={:s}".format(quoteattr("".join(sym.aliases))))
+            if len(sym.comprise) == 1:
+                if sym.complement != None:
+                    out.append(" complement={:s}".format(quoteattr(sym.symbol)))
+            else:
+                out.append(" equals={:s}".format(quoteattr("".join(self.symbols[i].symbol for i in sym.comprise))))
+            if sym.name != None and len(sym.name) > 0:
+                out.append(" name={:s}".format(quoteattr(sym.name)))
+            if sym.colour != 0:
+                out.append(" colour=\"{:06X}\"".format(sym.colour))
+            out.append("/>\n")
+        out.append("{:s}</alphabet>\n".format(pad))
+        return "".join(out)
 
 def dna():
     """Create a DNA alphabet"""

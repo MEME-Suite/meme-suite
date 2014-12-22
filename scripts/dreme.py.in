@@ -1198,11 +1198,7 @@ def get_probs(seqs, alph):
     # get the total number of non-ambiguous letters
     n = sum(freqs)
     # normalize the probabilities
-    probs = {}
-    for i in xrange(alen):
-        probs[alph.getSymbol(i)] = freqs[i]/n
-
-    return probs
+    return [freqs[i]/n for i in xrange(alen)]
 
 def write_xml_dtd(fh):
     """ Write out the DTD. """
@@ -1315,11 +1311,12 @@ def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count,
         fh.write(in2 + '<negatives name="' + neg_name + '" count="' + 
                  str(neg_count) + '" from="file" file="' + neg_seq_file + 
                  '" last_mod_date="' + neg_lmod + '" />\n')
+    # write out the alphabet
+    fh.write(alph.asXML())
     # write the background
-    # FIXME write out the alphabet, remove this type parameter as it doesn't make sense any more
-    fh.write(in2 + '<background type="dna"')
-    for sym in alph.getSymbols():
-        fh.write(' {0:s}="{1:.3f}"'.format(sym, alph_probs[sym]))
+    fh.write(in2 + '<background')
+    for symi in xrange(alph.getLen()):
+        fh.write(' {0:s}="{1:.3f}"'.format(alph.getXmlId(symi), alph_probs[symi]))
     fh.write(' from="dataset"/>\n')
     # write the stopping conditions
     fh.write(in2 + '<stop');
@@ -1352,6 +1349,7 @@ def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count,
 
 def write_xml_motif(fh, index, name, p, n, log_pv, log_ev, log_uev, pwm, matches):
     """ Write out the motif to the xml file """
+    alph = pwm.getAlphabet()
     in1 = "  "
     in2 = in1 * 2
     in3 = in1 * 3
@@ -1364,11 +1362,10 @@ def write_xml_motif(fh, index, name, p, n, log_pv, log_ev, log_uev, pwm, matches
     fh.write(in2 + motif_fmt.format(index, name, pwm.getLen(),
                     pwm.getNSites(), p, n, pv_str, ev_str, uev_str))
     for pos in range(pwm.getLen()):
-        fh.write(in3 + '<pos i="{0:d}"'.format(pos+1));
-        # FIXME, this needs to be changed so weird symbols that XML doesn't support as attributes can still be output
-        for sym in pwm.getAlphabet().getSymbols():
-            fh.write(' ' + sym + 
-                    '="{0:8.6f}"'.format(pwm.getFreq(pos, sym)))
+        fh.write(in3 + '<pos');
+        for symi in xrange(alph.getLen()):
+            fh.write(' {:s}="{:8.6f}"'.format(alph.getXmlId(symi),
+                                               pwm.getFreq(pos, alph.getSymbol(symi))))
         fh.write('/>\n');
     match_fmt = ('<match seq="{0:s}" p="{1:d}" n="{2:d}" '
             'pvalue="{3:s}" evalue="{4:s}"/>\n')
@@ -1752,7 +1749,7 @@ def main():
 
     # open the xml file for writing
     with open(os.path.join(outdir, 'dreme.xml'), 'w') as xml_out:
-        write_xml_dtd(xml_out);
+        #write_xml_dtd(xml_out);
         write_xml_top(xml_out, pos_seq_file_name, len(pos_seqs), 
                          neg_seq_file_name, len(neg_seqs), alph, neg_freqs, 
                          ethresh, max_motifs, max_time, ngen, seed, 
