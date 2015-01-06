@@ -736,7 +736,6 @@ sub transform_data {
   if ($sax->has_errors()) {
     die("Failed to write HTML output due to errors processing the XML:\n" . join("\n", $sax->get_errors()));
   }
-  $sax->release();
 }
 
 sub main {

@@ -249,14 +249,6 @@ sub get_errors {
   return @{$self->{errors}};
 }
 
-sub release {
-  my $self = shift;
-  if (defined($self->{parser})) {
-    $self->{parser}->release();
-    $self->{parser} = undef;
-  }
-}
-
 sub _init {
   my $self = shift;
   my ($userdata, %handlers) = @_;
