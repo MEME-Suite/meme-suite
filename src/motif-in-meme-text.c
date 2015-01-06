@@ -110,6 +110,7 @@ struct mtext {
   short format_match;
   MTEXT_STATE_EN state;
   ALPH_READER_T *alph_rdr;
+  LINKLST_T *warnings;
   LINKLST_T *errors;
   LINKLST_T *motif_queue;
   STR_T *line;
@@ -320,6 +321,7 @@ void* mtext_create(const char *optional_filename, int options) {
   parser->file_name = (optional_filename ? strdup(optional_filename) : NULL);
   parser->format_match = file_name_match("meme", "txt", optional_filename);
   parser->state = MTEXT_FIND_VERSION;
+  parser->warnings = linklst_create();
   parser->errors = linklst_create();
   parser->motif_queue = linklst_create();
   parser->line = str_create(250);
@@ -335,6 +337,7 @@ void mtext_destroy(void *data) {
   MTEXT_T *parser;
   parser = (MTEXT_T*)data;
   if (parser->file_name) free(parser->file_name);
+  linklst_destroy_all(parser->warnings, free);
   linklst_destroy_all(parser->errors, free);
   linklst_destroy_all(parser->motif_queue, destroy_motif);
   str_destroy(parser->line, FALSE);
@@ -343,6 +346,23 @@ void mtext_destroy(void *data) {
   if (parser->alph_rdr != NULL) alph_reader_destroy(parser->alph_rdr);
   memset(parser, 0, sizeof(MTEXT_T));
   free(parser);
+}
+
+/*
+ * Stores a parser warning message for return
+ */
+static void warning(MTEXT_T *parser, const char *format, ...) {
+  va_list  argp;
+  int len;
+  char dummy[1], *msg;
+  va_start(argp, format);
+  len = vsnprintf(dummy, 1, format, argp);
+  va_end(argp);
+  msg = mm_malloc(sizeof(char) * (len + 1));
+  va_start(argp, format);
+  vsnprintf(msg, len + 1, format, argp);
+  va_end(argp);
+  linklst_add(msg, parser->warnings);
 }
 
 /*
@@ -812,11 +832,13 @@ static BOOLEAN_T state_in_alphabet(MTEXT_T *parser, const char *line) {
     alph_reader_line(parser->alph_rdr, line);
   }
   if (done) alph_reader_done(parser->alph_rdr);
-  // report any errors that the alphabet reader finds
+  // report any problems that the alphabet reader finds
   while (alph_reader_has_message(parser->alph_rdr)) {
     message = alph_reader_next_message(parser->alph_rdr);
     if (message->severity == SEVERITY_ERROR) {
-      error(parser, "The alphabet parser reported: %s.\n", message->message);
+      error(parser, "Alphabet error: %s.\n", message->message);
+    } else {
+      warning(parser, "Alphabet warning: %s.\n", message->message);
     }
     parmsg_destroy(message);
   }
@@ -1332,6 +1354,14 @@ void mtext_update(void *data, const char *chunk, size_t size, short end) {
 
 short mtext_has_format_match(void *data) {
   return ((MTEXT_T*)data)->format_match;
+}
+
+short mtext_has_warning(void *data) {
+  return linklst_size(((MTEXT_T*)data)->warnings) > 0;
+}
+
+char* mtext_next_warning(void *data) {
+  return (char*)linklst_pop(((MTEXT_T*)data)->warnings);
 }
 
 short mtext_has_error(void *data) {

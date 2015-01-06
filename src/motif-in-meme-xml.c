@@ -39,6 +39,7 @@ struct meme_ctx {
   struct fscope fscope;
   struct mscope mscope;
   int format_match;
+  LINKLST_T *warnings;
   LINKLST_T *errors;
   LINKLST_T *motif_queue;
   ALPH_T* alph;
@@ -99,6 +100,7 @@ static CTX_T* create_parser_data(int options, const char *optional_file_name) {
   data = (CTX_T*)mm_malloc(sizeof(CTX_T));
   memset(data, 0, sizeof(CTX_T));
   data->format_match = file_name_match("meme", "xml", optional_file_name);
+  data->warnings = linklst_create();
   data->errors = linklst_create();
   data->motif_queue = linklst_create();
   data->options = options;
@@ -129,6 +131,7 @@ static void destroy_parser_data(CTX_T *data) {
     free(data->fscope.release);
   }
   if (data->sequence_lookup) rbtree_destroy(data->sequence_lookup);
+  linklst_destroy_all(data->warnings, free);
   linklst_destroy_all(data->errors, free);
   linklst_destroy_all(data->motif_queue, destroy_motif);
   rbtree_destroy(data->letter_lookup);
@@ -164,6 +167,23 @@ static void local_error(CTX_T *data, char *format, ...) {
   va_start(argp, format);
   mxml_error(data, format, argp);
   va_end(argp);
+}
+
+/*****************************************************************************
+ * Stores a parser warning message for return
+ ****************************************************************************/
+static void local_warning(CTX_T *data, char *format, ...) {
+  va_list  argp;
+  int len;
+  char dummy[1], *msg;
+  va_start(argp, format);
+  len = vsnprintf(dummy, 1, format, argp);
+  va_end(argp);
+  msg = mm_malloc(sizeof(char) * (len + 1));
+  va_start(argp, format);
+  vsnprintf(msg, len + 1, format, argp);
+  va_end(argp);
+  linklst_add(msg, data->warnings);
 }
 
 /*****************************************************************************
@@ -251,7 +271,9 @@ void mxml_end_alphabet(void *ctx) {
     while (alph_reader_has_message(data->alph_rdr)) {
       message = alph_reader_next_message(data->alph_rdr);
       if (message->severity == SEVERITY_ERROR) {
-        local_error(data, "The alphabet parser reported: %s.\n", message->message);
+        local_error(data, "Alphabet error: %s.\n", message->message);
+      } else {
+        local_warning(data, "Alphabet warning: %s.\n", message->message);
       }
       parmsg_destroy(message);
     }
@@ -710,6 +732,26 @@ short mxml_has_format_match(void *data) {
   MXML_T *parser;
   parser = (MXML_T*)data;
   return parser->data->format_match;
+}
+
+/*****************************************************************************
+ * Check if the parser has found a problem with the file that has not already
+ * been returned.
+ ****************************************************************************/
+short mxml_has_warning(void *data) {
+  MXML_T *parser;
+  parser = (MXML_T*)data;
+  return linklst_size(parser->data->warnings) > 0;
+}
+
+/*****************************************************************************
+ * Get the next human readable warning message detailing the 
+ * problem with the file. The caller is responsible for freeing the memory.
+ ****************************************************************************/
+char* mxml_next_warning(void *data) {
+  MXML_T *parser;
+  parser = (MXML_T*)data;
+  return (char*)linklst_pop(parser->data->warnings);
 }
 
 /*****************************************************************************

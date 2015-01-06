@@ -315,7 +315,7 @@ static void alph_sym_destroy(void* a_sym) {
 }
 
 /*
- * Compare 2 pointers to symbols (char*).
+ * Compare 2 pointers to single symbols.
  * Order: letters < numbers < symbols
  */
 static int symbol_cmp(const void *v1, const void *v2) {
@@ -352,8 +352,25 @@ static int symbol_cmp(const void *v1, const void *v2) {
 }
 
 /*
+ * Compare NUL terminated symbol strings.
+ * Order: longest < shortest,  letters < numbers < symbols
+ */
+static int symbol_str_cmp(const void *v1, const void *v2) {
+  int len1, len2, i;
+  len1 = strlen((const char*)v1);
+  len2 = strlen((const char*)v2);
+  if (len1 != len2) return len2 - len1;
+  for (i = 0; i < len1; i++) {
+    if (((const char*)v1)[i] != ((const char*)v2)[i]) {
+      return symbol_cmp(((const char*)v1)+i, ((const char*)v2)+i);
+    }
+  }
+  return 0;
+}
+
+/*
  * alph_sym_p_compare
- * This compares 2 pointers to symbols.
+ * This compares 2 pointers to ALPH_SYM_T*.
  */
 static int alph_sym_p_compare(const void *sym1_p, const void *sym2_p) {
   const ALPH_SYM_T *sym1, *sym2;
@@ -800,19 +817,6 @@ next_ambig: ;
 }
 
 /*
- * Ensures that a key consisting of comprising characters
- * will be sorted longest to shortest thus ensuring that
- * the wildcard is listed first.
- */
-static int comprise_key_cmp(const void *p1, const void *p2) {
-  int l1, l2;
-  l1 = strlen((const char*)p1);
-  l2 = strlen((const char*)p2);
-  if (l1 != l2) return l2 - l1;
-  return strcmp((const char*)p1, (const char*)p2);
-}
-
-/*
  * sort_aliases
  * Sorts each of the lists of alias so the primary symbol is first.
  */
@@ -858,9 +862,9 @@ ALPH_READER_T* alph_reader_create() {
   reader->state = STATE_HEADER;
   reader->version = 0;
   reader->alph_name = NULL;
-  reader->core = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
-  reader->ambigs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
-  reader->aliases = rbtree_create(comprise_key_cmp, rbtree_strcpy, free, NULL, cleanup_alias_list);
+  reader->core = rbtree_create(symbol_str_cmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
+  reader->ambigs = rbtree_create(symbol_str_cmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
+  reader->aliases = rbtree_create(symbol_str_cmp, rbtree_strcpy, free, NULL, cleanup_alias_list);
   reader->seen_lower_case = false;
   reader->seen_upper_case = false;
   reader->messages = linklst_create();
@@ -918,11 +922,17 @@ void alph_reader_ambig(ALPH_READER_T *reader, char symbol, const char* name, int
  * Finalize the input.
  */
 void alph_reader_done(ALPH_READER_T *reader) {
+  RBNODE_T *node;
   if (!reader->is_done) {
     if (reader->state != STATE_AMBIG) check_complements(reader);
     set_missing_colours(reader);
     sort_aliases(reader);
     set_missing_complements(reader);
+    // check we have a wildcard
+    node = rbtree_first(reader->aliases);
+    if (node == NULL || strlen((const char*)rbtree_value(node)) != rbtree_size(reader->core)) {
+      add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, -1, -1, "no wildcard symbol in alphabet"));
+    }
   }
   reader->is_done = true;
 }

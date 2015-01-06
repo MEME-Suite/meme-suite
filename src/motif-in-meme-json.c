@@ -32,6 +32,7 @@ struct meme_data {
   ARRAY_T *background;
   ARRAYLST_T *scanned_sites;
   int format_match;
+  LINKLST_T *warnings;
   LINKLST_T *errors;
   LINKLST_T *motifs;
 };
@@ -64,6 +65,22 @@ static void error(void *user_data, char *format, ...) {
   va_start(ap, format);
   mhtml2_verror(user_data, format, ap);
   va_end(ap);
+}
+
+static void warning(void *user_data, char *format, ...) {
+  DATA_T *data;
+  va_list  argp;
+  int len;
+  char dummy[1], *msg;
+  data = (DATA_T*)user_data;
+  va_start(argp, format);
+  len = vsnprintf(dummy, 1, format, argp);
+  va_end(argp);
+  msg = mm_malloc(sizeof(char) * (len + 1));
+  va_start(argp, format);
+  vsnprintf(msg, len + 1, format, argp);
+  va_end(argp);
+  linklst_add(msg, data->warnings);
 }
 
 /*****************************************************************************
@@ -158,7 +175,9 @@ void* mhtml2_alph_end(void* user_data, void* owner, void* self) {
   while (alph_reader_has_message(reader)) {
     msg = alph_reader_next_message(reader);
     if (msg->severity == SEVERITY_ERROR) {
-      error(data, "The alphabet parser reported the error: %s.", msg->message);
+      error(data, "Alphabet error: %s.", msg->message);
+    } else {
+      warning(data, "Alphabet warning: %s.", msg->message);
     }
     parmsg_destroy(msg);
   }
@@ -759,6 +778,7 @@ static DATA_T* create_parser_data(int options, const char *optional_filename) {
   memset(data, 0, sizeof(DATA_T));
   data->options = options;
   data->format_match = file_name_match("meme", "html", optional_filename);
+  data->warnings = linklst_create();
   data->errors = linklst_create();
   data->motifs = linklst_create();
   return data;
@@ -780,6 +800,7 @@ static void destroy_parser_data(DATA_T *data) {
   if (data->release) {
     free(data->release);
   }
+  linklst_destroy_all(data->warnings, free);
   linklst_destroy_all(data->errors, free);
   linklst_destroy_all(data->motifs, destroy_motif);
   // free alphabet related allocations
@@ -830,6 +851,20 @@ void mhtml2_update(void *data, const char *chunk, size_t size, short end) {
  ****************************************************************************/
 short mhtml2_has_format_match(void *data) {
   return ((MHTML2_T*)data)->data->format_match;
+}
+
+/*****************************************************************************
+ * 
+ ****************************************************************************/
+short mhtml2_has_warning(void *data) {
+  return linklst_size(((MHTML2_T*)data)->data->warnings) > 0;
+}
+
+/*****************************************************************************
+ * 
+ ****************************************************************************/
+char* mhtml2_next_warning(void *data) {
+  return linklst_pop(((MHTML2_T*)data)->data->warnings);
 }
 
 /*****************************************************************************
