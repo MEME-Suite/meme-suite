@@ -30,6 +30,51 @@ const char *pick_color(int index) {
 }
 
 /******************************************************************************
+ * This function expects as input a string contain a sequence of DNA bases [ACGT]
+ * and returns a string with HTML formatting coloring each of the bases.
+ *
+ * The returned string must be freed by the caller.
+ * Characters not in [ACGT] will be colored black.
+ *****************************************************************************/
+char *color_dna_sequence(char *sequence) {
+
+  // Each base will be converted to a longer string
+  // Figure out maximum memory required
+  int seq_len = strlen(sequence);
+  int multiplier = strlen("<span style=\"color:orange\">c</span>");
+  int mem_needed = sizeof(char) * (seq_len * multiplier + 1);
+  char *colored_sequence = mymalloc(mem_needed);
+  colored_sequence[0] = '\0';
+  const char *color;
+  while (*sequence) {
+    switch (toupper(*sequence)) {
+      case 'A':
+        color = "red";
+        break;
+      case 'C':
+        color = "blue";
+        break;
+      case 'G':
+        color = "orange";
+        break;
+      case 'T':
+        color = "green";
+        break;
+      default:
+        color = "black";
+        break;
+    }
+    strcat(colored_sequence, "<span style=\"color:");
+    strcat(colored_sequence, color);
+    strcat(colored_sequence, "\">");
+    strncat(colored_sequence, sequence, 1);
+    strcat(colored_sequence, "</span>");
+    ++sequence;
+  }
+  return colored_sequence;
+}
+
+/******************************************************************************
   Print JavaScript code defining an array of motifs 
   and their best possible matches.
  *****************************************************************************/
@@ -103,20 +148,24 @@ void mcast_print_motif_list(FILE * output, MOTIF_T* motifs, int num_motifs) {
       rc_motif_id = get_motif_id(rc_motif);
     }
     char *best_possible_match = get_best_possible_match(motif);
+    char *colored_best_possible_match = color_dna_sequence(best_possible_match);
     char *best_possible_rc_match = NULL;
+    char *colored_best_possible_rc_match = NULL;
     if (rc_motif_id && strcmp(motif_id, rc_motif_id) == 0) {
       ++i; // Pair of identiical motif ids indicate forward/reverse pair.
       best_possible_rc_match = get_best_possible_match(rc_motif);
+      colored_best_possible_rc_match = color_dna_sequence(best_possible_rc_match);
     }
     const char *indent = "               ";
     fprintf(output, "%s<tr>\n", indent);
     fprintf(output, "%s<td>%s</td>\n", indent, motif_id);
     fprintf(output, "%s<td>%d</td>\n", indent, width);
-    fprintf(output, "%s<td class=\"sequence\">%s</td>\n", indent, best_possible_match);
-    fprintf(output, "%s<td class=\"sequence\">%s</td>\n", indent, best_possible_rc_match);
+    fprintf(output, "%s<td class=\"sequence\">%s</td>\n", indent, colored_best_possible_match);
+    fprintf(output, "%s<td class=\"sequence\">%s</td>\n", indent, colored_best_possible_rc_match);
     fprintf(output, "%s</tr>\n", indent);
     myfree(best_possible_match);
-    myfree(best_possible_rc_match);
+    myfree(colored_best_possible_match);
+    myfree(colored_best_possible_rc_match);
   }
 };
  
