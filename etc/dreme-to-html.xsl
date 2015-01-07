@@ -188,7 +188,7 @@
         </xsl:when>
       </xsl:choose>
     </xsl:variable>
-    <form id="submit_form" method="post" action="{$site_url}/cgi-bin/meme_request.cgi" target="_blank">
+    <form id="submit_form" method="post" action="{$site_url}/utilities/meme_request" target="_blank">
     <xsl:comment>+++++++++++++++START DATA+++++++++++++++</xsl:comment>
     <xsl:text>&nl;</xsl:text>
     <!-- the version is the first hidden input on the page parsed by meme-io -->
