@@ -9,6 +9,7 @@
 
 struct motif_hit_t {
   char *motif_id;
+  int motif_index;
   char *seq;
   size_t start;
   size_t stop;
@@ -404,6 +405,7 @@ size_t get_mcast_match_stop(MCAST_MATCH_T *match) {
  ***********************************************************************/
 MOTIF_HIT_T *allocate_motif_hit(
   char *motif_id, 
+  int motif_index,
   char *seq,
   char strand, 
   size_t start, 
@@ -413,6 +415,7 @@ MOTIF_HIT_T *allocate_motif_hit(
   MOTIF_HIT_T *motif_hit = mm_malloc(sizeof(MOTIF_HIT_T));
 
   motif_hit->motif_id = strdup(motif_id);
+  motif_hit->motif_index = motif_index;
   motif_hit->seq = strdup(seq);
   motif_hit->strand = strand;
   motif_hit->start = start;
@@ -940,12 +943,13 @@ void mcast_print_results(
       fprintf(
         output,
         "<div class=\"block_motif\" style=\"left:%g%%; top:%d; width:%g%%;"
-        " height:%g; background-color: aqua; border: 1px solid black;\""
+        " height:%g; background-color: %s; border: 1px solid black;\""
         " title=\"%s pvalue: %g starts: %ld ends: %ld\"></div>\n",
         100.0 * ((double) (motif_hit->start - start)) / max_seq_len,
         0,
         100.0 * ((double) (motif_hit->stop - motif_hit->start)) / max_seq_len,
         12.0,
+        pick_color(motif_hit->motif_index),
         motif_hit->motif_id,
         motif_hit->pvalue,
         motif_hit->start,

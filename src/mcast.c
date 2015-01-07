@@ -824,6 +824,7 @@ static double mcast_read_and_score(
             hit_seq[this_state->w_motif] = 0;
             MOTIF_HIT_T *motif_hit = allocate_motif_hit(
               motif_id, 
+              this_state->i_motif,
               hit_seq, 
               strand, 
               start, 

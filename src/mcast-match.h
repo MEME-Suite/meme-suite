@@ -264,6 +264,7 @@ size_t get_mcast_match_stop(MCAST_MATCH_T *match);
  ***********************************************************************/
 MOTIF_HIT_T *allocate_motif_hit(
   char *motif_id, 
+  int motif_index,
   char *seq, 
   char strand, 
   size_t start, 
