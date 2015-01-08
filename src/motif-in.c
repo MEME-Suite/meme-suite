@@ -43,6 +43,8 @@ struct mformat {
   void (*destroy)(void *data);
   void (*update)(void *data, const char *buffer, size_t size, short end);
   short (*match_score)(void *data); // larger number means better match
+  short (*has_warning)(void *data);
+  char* (*next_warning)(void *data);
   short (*has_error)(void *data);
   char* (*next_error)(void *data);
   short (*has_motif)(void *data);
@@ -74,6 +76,8 @@ void add_format(
   void (*destroy)(void *data),
   void (*update)(void *data, const char *buffer, size_t size, short end),
   short (*match_score)(void *data),
+  short (*has_warning)(void *data),
+  char* (*next_warning)(void *data),
   short (*has_error)(void *data),
   char* (*next_error)(void *data),
   short (*has_motif)(void *data),
@@ -96,6 +100,8 @@ void add_format(
   format->destroy = destroy;
   format->update = update;
   format->match_score = match_score;
+  format->has_warning = has_warning;
+  format->next_warning = next_warning;
   format->has_error = has_error;
   format->next_error = next_error;
   format->has_motif = has_motif;
@@ -190,6 +196,24 @@ static void update_parser(MREAD_T *mread, MFORMAT_T *format,
 }
 
 /*
+ * loop through all the warnings in the format
+ * and print them to stderr.
+ */
+static void print_parser_warnings(MFORMAT_T *format) {
+  char *warning;
+  size_t len;
+  // skip any format that does not support warnings
+  if (format->has_warning == NULL || format->next_warning == NULL) return;
+  while (format->has_warning(format->data)) {
+    warning = format->next_warning(format->data);
+    len = strlen(warning);
+    fputs(warning, stderr);
+    if (len > 0 && warning[len - 1] != '\n') fputs("\n", stderr);
+    free(warning);
+  }
+}
+
+/*
  * loop through all the errors in the format
  * and print them to stderr.
  */
@@ -218,6 +242,7 @@ static void output_errors(MREAD_T *mread, short end) {
   if (mread->success) {
     // a single parser has been selected so output
     // any errors that it has produced
+    print_parser_warnings(mread->formats);
     print_parser_errors(mread->formats);
   } else if (end) {
     // no parsers were selected so try to print the most relevant errors
@@ -231,10 +256,14 @@ static void output_errors(MREAD_T *mread, short end) {
           "format.\n", stderr);
       return;
     }
-    // print out the errors for the best matching formats
+    // print out the warnings and errors for the best matching formats
     for (i = 0; i < mread->total; i++) {
       format = mread->formats+i;
       if (format->match_score(format->data) < best) break;
+      if (format->has_warning != NULL && format->has_warning(format->data)) {
+        fprintf(stderr, "Warnings from %s parser:\n", format->name);
+        print_parser_warnings(format);
+      }
       if (format->has_error(format->data)) {
         fprintf(stderr, "Errors from %s parser:\n", format->name);
         print_parser_errors(format);
@@ -303,23 +332,25 @@ MREAD_T* mread_create(const char *filename, int options) {
   mread->other_bg_src = strdup("--motif--");
   //TODO create readers of each format
   add_format(mread, "MEME XML", mxml_create, mxml_destroy, mxml_update,
-      mxml_has_format_match, mxml_has_error, mxml_next_error, 
+      mxml_has_format_match, mxml_has_warning, mxml_next_warning,
+      mxml_has_error, mxml_next_error, 
       mxml_has_motif, mxml_next_motif, mxml_get_alphabet, mxml_get_strands, 
       mxml_get_bg, mxml_motif_optional, mxml_file_optional);
   add_format(mread, "MEME HTML", mhtml_create, mhtml_destroy, mhtml_update,
-      mhtml_has_format_match, mhtml_has_error, mhtml_next_error, 
+      mhtml_has_format_match, NULL, NULL, mhtml_has_error, mhtml_next_error, 
       mhtml_has_motif, mhtml_next_motif, mhtml_get_alphabet, mhtml_get_strands,
       mhtml_get_bg, mhtml_motif_optional, mhtml_file_optional);
   add_format(mread, "MEME HTML+JSON", mhtml2_create, mhtml2_destroy, mhtml2_update,
-      mhtml2_has_format_match, mhtml2_has_error, mhtml2_next_error, 
+      mhtml2_has_format_match, mhtml2_has_warning, mhtml2_next_warning,
+      mhtml2_has_error, mhtml2_next_error, 
       mhtml2_has_motif, mhtml2_next_motif, mhtml2_get_alphabet, mhtml2_get_strands,
       mhtml2_get_bg, mhtml2_motif_optional, mhtml2_file_optional);
   add_format(mread, "MEME text", mtext_create, mtext_destroy, mtext_update,
-      mtext_has_format_match, mtext_has_error, mtext_next_error, 
+      mtext_has_format_match, mtext_has_warning, mtext_next_warning, mtext_has_error, mtext_next_error,
       mtext_has_motif, mtext_next_motif, mtext_get_alphabet, mtext_get_strands,
       mtext_get_bg, mtext_motif_optional, mtext_file_optional);
   add_format(mread, "DREME XML", dxml_create, dxml_destroy, dxml_update,
-      dxml_has_format_match, dxml_has_error, dxml_next_error, 
+      dxml_has_format_match, NULL, NULL, dxml_has_error, dxml_next_error, 
       dxml_has_motif, dxml_next_motif, dxml_get_alphabet, dxml_get_strands,
       dxml_get_bg, dxml_motif_optional, dxml_file_optional);
   return mread;

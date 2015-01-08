@@ -227,7 +227,19 @@ public class MotifDBList extends DBList {
           rs.close();
           logger.log(Level.FINE, "Loaded Motif Listing: " + name);
           // get the list of files that match
-          File[] motifFiles = motifsDir.listFiles(new GlobFilter(filesPattern));
+          GlobFilter filter = new GlobFilter(filesPattern);
+          File[] motifFiles = motifsDir.listFiles(filter);
+          if (motifFiles.length == 0) {
+            logger.log(Level.WARNING, "No motif files found for pattern:\n" + filesPattern);
+          } else if (motifFiles.length < filter.getPartCount()) {
+            StringBuilder fileListStr = new StringBuilder();
+            for (File motifFile : motifFiles) {
+              fileListStr.append("\n");
+              fileListStr.append(motifFile.toString());
+            }
+            logger.log(Level.WARNING, "Less motif files found than pattern implied. " +
+                "Pattern:\n" + filesPattern + "\nFiles found:" + fileListStr);
+          }
           // add each file to the database
           for (File motifFile : motifFiles) {
             // see if the file was already added

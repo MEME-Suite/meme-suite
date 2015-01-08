@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.jsoup.Jsoup;
@@ -11,13 +12,12 @@ import org.jsoup.select.Elements;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.net.URL;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -37,17 +37,23 @@ public class EnsemblUpdater extends SequenceUpdater {
   private static Pattern aaFilePattern = Pattern.compile("^.*\\.pep\\.all\\.fa\\.gz$");
   private static Pattern abinitioFilePattern = Pattern.compile("^.*\\.pep\\.abinitio\\.fa\\.gz$");
   private static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
-  private static final String HOST = "ftp.ensembl.org";
   private static final String GENOMES = "Ensembl Genomes";
   private static final String AB_INITIO = "Ensembl Ab Initio Predicted Proteins";
   private static final int ENSEMBL_RETRIEVER_ID = 2;
   private static final int RETRY_COUNT = 3;
   private static final int ERROR_COUNT = 10;
+  private String scrape;
+  private String host;
+  private String ftpLog;
 
   public EnsemblUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus statusManager) {
     super("Ensembl Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
+    Properties conf = loadConf(EnsemblUpdater.class, dbDir, "EnsemblUpdater.properties");
+    scrape = conf.getProperty("scrape", "http://www.ensembl.org/info/data/ftp/index.html").trim();
+    host = conf.getProperty("host", "ftp.ensembl.org").trim();
+    ftpLog = conf.getProperty("ftp.log", "").trim();
   }
 
   protected List<EnsemblGenome> scrapeAvailableGenomes() {
@@ -55,7 +61,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     List<EnsemblGenome> genomes = new ArrayList<EnsemblGenome>();
     // get a listing of species
     try {
-      Document doc = Jsoup.connect("http://www.ensembl.org/info/data/ftp/index.html").get();
+      Document doc = Jsoup.connect(scrape).get();
       Elements rows = doc.select("table.data_table tbody tr");
       logger.log(Level.INFO, "Found " + rows.size() + " rows in genome table.");
       for (Element row : rows) {
@@ -79,7 +85,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     progress.setTask("Determining full URL for " + genome, 0, -1);
     PatternFileFilter filter = new PatternFileFilter(genome.getFilePattern());
     logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genome.getRemoteDir());
-    FTPFile sequenceFile = filter.best(ftp.mlistDir(genome.getRemoteDir(), filter));
+    FTPFile sequenceFile = filter.best(ftp.listFiles(genome.getRemoteDir(), filter));
     if (sequenceFile == null) {
       logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
       return false;
@@ -95,7 +101,7 @@ public class EnsemblUpdater extends SequenceUpdater {
         // this could happen if we're retrying
         if (!ftp.isConnected()) {
           // try to recreate the connection
-          if (!loginFtp(ftp, HOST)) throw new IOException("Unable to log in to " + HOST);
+          if (!loginFtp(ftp, host)) throw new IOException("Unable to log in to " + host);
         }
         return determineFtpSource(ftp, genome);
       } catch (IOException e) {
@@ -137,8 +143,10 @@ public class EnsemblUpdater extends SequenceUpdater {
       if (genomes.isEmpty()) return null;
 
       ftp = new FTPClient();
-      //ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream("/home/james/ftp_debug.txt")), true));
-      if (!loginFtp(ftp, HOST)) return null;
+      if (!ftpLog.isEmpty()) {
+        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
+      }
+      if (!loginFtp(ftp, host)) return null;
       for (EnsemblGenome genome : genomes) {
         try {
           checkWorkerTasks();
@@ -202,7 +210,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     }
   }
 
-  private static class EnsemblGenome extends AbstractFtpSource {
+  private class EnsemblGenome extends AbstractFtpSource {
     private String commonName;
     private String scientificName;
     private Alphabet alphabet;
@@ -251,7 +259,7 @@ public class EnsemblUpdater extends SequenceUpdater {
 
     @Override
     public String getRemoteHost() {
-      return HOST;
+      return host;
     }
 
     @Override

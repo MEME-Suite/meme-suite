@@ -19,7 +19,7 @@
 #define DEFAULT_E_THRESHOLD 10.0  // Default E-value threshold.
 #define DEFAULT_DP_THRESHOLD 10.0 // Threshold for repeated matches.
 
-#define EVD_NUM_SEQS 10000        // Number of sequences required for EVD.
+#define EVD_NUM_SEQS 100000        // Number of sequences required for EVD.
 #define NO_MAX_SEQS -1     // Value indicating maxseqs not set
 
 // Print progress report every N iterations.
@@ -176,9 +176,9 @@ void sort_and_print_scores
  * Calculate the score distribution.
  *************************************************************************/
 EVD_SET calc_distr(
-  SCORE_SET score_set,     		// Set of scores and lengths.
-  BOOLEAN_T exponential,		// Use exponential distribution?
-  BOOLEAN_T match_evalues		// Use match E-values?
+  SCORE_SET score_set,                  // Set of scores and lengths.
+  DISTR_T dtype,                        // Type of score distribution
+  BOOLEAN_T match_evalues               // Use match E-values?
 );
 
 /*************************************************************************

@@ -1198,6 +1198,62 @@ const char* get_meme_temp_dir() {
 }
 
 /******************************************************************
+ * This function checks the colon separated dirs for a file with
+ * the given name.
+ * If the file is found then an allocated path is returned to it,
+ * alternatively NULL is returned if no such file exists.
+ * The caller is responsible for freeing memory.
+******************************************************************/
+char* get_meme_dirs_file(const char* dirs, const char* file_name) {
+  int start, end, dir_len, sep_len, file_name_len;
+  struct stat stat_buffer;
+  char *path;
+  if (dirs == NULL || file_name == NULL) return NULL;
+  file_name_len = strlen(file_name);
+  end = 0;
+  while (dirs[end] != '\0') {
+    start = end;
+    for (; dirs[end] != '\0'; end++) {
+      if (dirs[end] == ':') break;
+    }
+    dir_len = end - start;
+    sep_len = (dir_len > 0 && dirs[end-1] != '/' ? 1 : 0);
+    path = mm_malloc(sizeof(char) * (dir_len + sep_len + file_name_len + 1));
+    if (end > start) strncpy(path, dirs+start, dir_len);
+    if (sep_len) path[dir_len] = '/';
+    strcpy(path+(dir_len + sep_len), file_name);
+    path[dir_len + sep_len + file_name_len] = '\0';
+    if (stat(path, &stat_buffer) == 0) return path;
+    free(path);
+    if (dirs[end] == ':') end++;
+  }
+  return NULL;
+}
+
+/******************************************************************
+ * This function checks the environment variables MEME_BIN_DIRS and
+ * MEME_BIN_DIR for a file with the given name. If neither of those
+ * is set then it will look for the file in the compiled BIN_DIR.
+ * If the file is found then an allocated path is returned to it,
+ * alternatively NULL is returned if no such file exists.
+ * The caller is responsible for freeing memory.
+******************************************************************/
+char* get_meme_bin_file(const char* file_name) {
+  struct stat stat_buffer;
+  const char *dirs;
+  char *path;
+  dirs = getenv("MEME_BIN_DIRS");
+  if (dirs == NULL) dirs = getenv("MEME_BIN_DIR");
+  if (dirs != NULL) {
+    return get_meme_dirs_file(dirs, file_name);
+  }
+  path = make_path_to_file(BIN_DIR, file_name);
+  if (stat(path, &stat_buffer) == 0) return path;
+  free(path);
+  return NULL;
+}
+
+/******************************************************************
  *
  * This function creates a string from the command-line arguments.
  * Caller is responsible for freeing the string returned.

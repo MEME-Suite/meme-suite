@@ -10,6 +10,8 @@ void mxml_destroy(void *data);
 void mxml_update(void *data, const char *chunk, size_t size, short end);
 short mxml_has_motif(void *data);
 short mxml_has_format_match(void *data);
+short mxml_has_warning(void *data);
+char* mxml_next_warning(void *data);
 short mxml_has_error(void *data);
 char* mxml_next_error(void *data);
 MOTIF_T* mxml_next_motif(void *data);

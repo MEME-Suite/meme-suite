@@ -24,7 +24,8 @@ var sort_table = {
     {"name": "<i>E</i>-value", "fn": sort_motif_evalue, "priority": 1, "pair": "evalue"},
     {"name": "Fisher <i>E</i>-value", "fn": sort_motif_fisherpv, "priority": 2, 
       "show": data['options']['neg_sequences'], "pair": "fisherpv"},
-    {"name": "Region Center", "fn": sort_motif_center, "pair": "center"},
+    {"name": "Region Position", "fn": sort_motif_position, "pair": "position"},
+    {"name": "Region Distance", "fn": sort_motif_center, "pair": "center"},
     {"name": "Region Width", "fn": sort_motif_spread, "pair": "spread"},
     {"name": "Region Matches", "fn": sort_motif_sites, "pair": "sites"},
     {"name": "<i>p</i>-value (Neg Data)", "fn": sort_motif_neg_pvalue,
@@ -43,7 +44,8 @@ var sort_table = {
       "priority": 1},
     {"id": "fisherpv", "name": "Fisher <i>E</i>-value", "fn": sort_peak_fisherpv,
       "priority": 2, "show": data['options']['neg_sequences']},
-    {"id": "center", "name": "Region Center", "fn": sort_peak_center},
+    {"id": "position", "name": "Region Position", "fn": sort_peak_position},
+    {"id": "center", "name": "Region Distance", "fn": sort_peak_center},
     {"id": "spread", "name": "Region Width", "fn": sort_peak_spread},
     {"id": "sites", "name": "Region Matches", "fn": sort_peak_sites},
     {"id": "neg_pvalue", "name": "<i>p</i>-value (Neg Data)",
@@ -961,6 +963,20 @@ function sort_motif_center(m1, m2) {
 }
 
 /*
+ * sort_motif_position
+ *
+ * Takes 2 motif objects and compares them based on the bin location.
+ */
+function sort_motif_position(m1, m2) {
+  var diff, p1, p2;
+  p1 = m1['peaks'][0];
+  p2 = m2['peaks'][0];
+  diff = p1['center'] - p2['center'];
+  if (diff != 0) return diff;
+  return sort_motif_evalue(m1, m2);
+}
+
+/*
  * sort_motif_mcc
  *
  * Takes 2 motif objects and compares them based on the Matthews Correlation Coefficient.
@@ -1038,6 +1054,11 @@ function sort_peak_center(p1, p2) {
   if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
   diff = Math.abs(p1['center']) - Math.abs(p2['center']); 
   if (diff != 0) return diff;
+  return p1['center'] - p2['center']; 
+}
+
+function sort_peak_position(p1, p2) {
+  if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
   return p1['center'] - p2['center']; 
 }
 

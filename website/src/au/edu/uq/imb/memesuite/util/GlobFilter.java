@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
  */
 public class GlobFilter implements FilenameFilter {
   private Pattern globPattern;
+  private int partCount;
   public GlobFilter(String glob) {
     // Turn a list of whitespace separated globs into a regular expression.
     // Globs follow the following rules:
@@ -32,6 +33,7 @@ public class GlobFilter implements FilenameFilter {
     // 5) When a character within brackets '[' ']' is repeated the second
     //    occurence will be ignored.
     //
+    partCount = 1;
     StringBuilder re = new StringBuilder(glob.length()*2);
     StringBuilder part = new StringBuilder(glob.length());
     Set<Character> chars = new TreeSet<Character>();
@@ -55,8 +57,9 @@ public class GlobFilter implements FilenameFilter {
       } else {
         if (c == '\\') {
           escape = true;
-        } if (Character.isWhitespace(c)) {
+        } else if (Character.isWhitespace(c)) {
           // finish pattern
+          partCount++;
           re.append(Pattern.quote(part.toString()));
           re.append("|");
           pipePos = re.length();
@@ -102,6 +105,7 @@ public class GlobFilter implements FilenameFilter {
     if (re.length() == pipePos) {
       // remove last pipe character
       re.deleteCharAt(re.length() - 1);
+      partCount--;
     }
     re.append(")$");
     this.globPattern = Pattern.compile(re.toString());
@@ -109,6 +113,10 @@ public class GlobFilter implements FilenameFilter {
 
   public boolean accept(File dir, String name) {
     return this.globPattern.matcher(name).matches();
+  }
+
+  public int getPartCount() {
+    return partCount;
   }
 }
 

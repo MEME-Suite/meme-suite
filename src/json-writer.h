@@ -1,3 +1,5 @@
+#ifndef JSON_WRITER_H
+#define JSON_WRITER_H
 /*
  * FILE: json-writer.h
  * AUTHOR: James Johnson 
@@ -7,10 +9,6 @@
  * VERSION: $Revision: 1.0 $
  * DESCRIPTION: Writes Javascript Object Notation.
  */
-
-#ifndef JSON_WRITER_H
-#define JSON_WRITER_H
-
 #include <stdbool.h>
 #include <stdio.h>
 

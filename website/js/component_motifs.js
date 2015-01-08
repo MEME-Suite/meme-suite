@@ -325,7 +325,13 @@ MotifInput.prototype._embed_end = function () {
   var me;
   me = this;
   if (this.source.value == "embed") {
-    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
+    try {
+      this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
+    } catch (e) {
+      if (e.message && e.name && window.console) {
+        console.log("Suppressed exception " + e.name + ": " + e.message);
+      }
+    }
   }
 };
 
@@ -390,7 +396,13 @@ MotifInput.prototype._file_end = function () {
   this.file_indicator.style.width = "100%";
   if (!(this.file_error)) substitute_classes(this.file_surround, ["good"], []);
   if (this.source.value == "file") {
-    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
+    try {
+      this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
+    } catch (e) {
+      if (e.message && e.name && window.console) {
+        console.log("Suppressed exception " + e.name + ": " + e.message);
+      }
+    }
   }
 };
 
@@ -539,7 +551,13 @@ MotifInput.prototype._text_update = function() {
     this._update_popup(); 
     this.last_update = now_time;
   }
-  this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
+  try {
+    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
+  } catch (e) {
+    if (e.message && e.name && window.console) {
+      console.log("Suppressed exception " + e.name + ": " + e.message);
+    }
+  }
 };
 
 MotifInput.prototype._db_update2 = function (doc) {
@@ -560,7 +578,13 @@ MotifInput.prototype._db_update2 = function (doc) {
     min = doc.evaluate("@min", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
     max = doc.evaluate("@max", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
   }
-  this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
+  try {
+    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
+  } catch (e) {
+    if (e.message && e.name && window.console) {
+      console.log("Suppressed exception " + e.name + ": " + e.message);
+    }
+  }
 };
 
 MotifInput.prototype._db_update = function (listing_id) {

@@ -23,7 +23,7 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>The program getsize prints statistics about the 
+      <p>The program getsize prints statistics about or (higher-order) shuffles sequences read from a FASTA file.
       <a href="fasta-format.html">FASTA sequences</a>.</p>
     </div>
 
@@ -94,6 +94,21 @@
             <td class="popt">-x</td><td>&nbsp;</td>
             <td>Translate DNA in 6 frames.</td>
             <td></td>
+          </tr>
+          <tr>
+            <td class="popt">-shuf</td><td class="pdata">k-let</td>
+            <td>Shuffle and print sequences preserving 
+              <span class="pdata">k-let</span> frequencies.
+              Based on the ushuffle algorithm of Jiang, Anderson
+              Gillespie and Mayne (c) 2007.</td>
+            <td>Do not shuffle or print sequences.</td>
+          </tr>
+          <tr>
+            <td class="popt">-copies</td><td class="pdata">k-let</td>
+            <td>Print <span class="pdata">ncopies</span>
+              shuffled copies of each sequence. Requires 
+              <span class="popt">-shuf</span>.</td>
+            <td>Print only one shuffled copy of each sequence.</td>
           </tr>
         </tbody>
       </table>
