@@ -62,6 +62,7 @@ int main(
   XLATE_T *xlate = NULL;
   ALPH_T *src_alph, *dest_alph;
   bool is_generic;
+  int kmer, n_copies;
 
   /* set name of command */
   argv[0] = "getsize";
