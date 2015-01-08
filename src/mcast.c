@@ -76,6 +76,7 @@ typedef struct mcast_options {
   double e_thresh;
   double p_thresh;
   double q_thresh;
+  OUTPUT_THRESH_TYPE_T output_thresh_type;
 
   MOTIF_FORMAT_T motif_format;
 
@@ -109,6 +110,7 @@ static void process_command_line(
   options->e_thresh = 10.0;
   options->p_thresh = 1.0;
   options->q_thresh = 1.0;
+  options->output_thresh_type = EVALUE;
   options->motif_pthresh = 0.0005;
   options->use_synth = FALSE;
 
@@ -214,6 +216,7 @@ static void process_command_line(
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
     } else if (strcmp(option_name, "output-ethresh") == 0) {
+      options->output_thresh_type = EVALUE;
       options->e_thresh = atof(option_value);
       if (options->e_thresh <= 0.0) {
         die("E-value threshold must be positve!");
@@ -221,23 +224,25 @@ static void process_command_line(
       options->p_thresh = 1.0;
       options->q_thresh = 1.0;
     } else if (strcmp(option_name, "output-pthresh") == 0) {
+      options->output_thresh_type = PVALUE;
       options->e_thresh = DBL_MAX;
       options->p_thresh = atof(option_value);
       if (options->p_thresh < 0.0 || options->p_thresh > 1.0) {
         die("p-value threshold must be between 0.0 and 1.0!");
       }
       options->q_thresh = 1.0;
-    } else if (strcmp(option_name, "alpha") == 0) {
-      options->alpha = atof(option_value);
-      if (options->alpha < 0.0 || options->alpha > 1.0) {
-        die("alpha must be between 0.0 and 1.0!");
-      }
     } else if (strcmp(option_name, "output-qthresh") == 0) {
+      options->output_thresh_type = QVALUE;
       options->e_thresh = 1.0;
       options->p_thresh = 1.0;
       options->q_thresh = atof(option_value);
       if (options->q_thresh < 0.0 || options->q_thresh > 1.0) {
         die("q-value threshold must be between 0.0 and 1.0!");
+      }
+    } else if (strcmp(option_name, "alpha") == 0) {
+      options->alpha = atof(option_value);
+      if (options->alpha < 0.0 || options->alpha > 1.0) {
+        die("alpha must be between 0.0 and 1.0!");
       }
     } else if (strcmp(option_name, "parse-genomic-coord") == 0) {
       options->parse_genomic_coord = TRUE;
@@ -342,6 +347,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
+  scan_options->output_thresh_type = mcast_options->output_thresh_type;
   scan_options->text_only = mcast_options->text_only;
   scan_options->use_pvalues = TRUE;
   scan_options->use_synth = mcast_options->use_synth;
@@ -822,9 +828,10 @@ static double mcast_read_and_score(
             char* hit_seq = mm_malloc((this_state->w_motif + 1) * sizeof(char));
             strncpy(hit_seq, raw_seq + i_match, this_state->w_motif);
             hit_seq[this_state->w_motif] = 0;
+            int motif_index = this_state->i_motif / 2 + 1;
             MOTIF_HIT_T *motif_hit = allocate_motif_hit(
               motif_id, 
-              this_state->i_motif,
+              motif_index,
               hit_seq, 
               strand, 
               start, 
@@ -1120,12 +1127,11 @@ double get_min_max_pvalue(
 }
 
 /******************************************************************************
- * write_mcast_results
+ * mcast_print_results
  *
- * This function writes out the MCAST results as a pair of XML files and 
- * then uses XSLT to transform the XML files into HTML and text files.
+ * This function writes out the MCAST results as XML, text, gff, and HTML.
 ******************************************************************************/
-static void write_mcast_results(
+static void mcast_print_results(
   MHMMSCAN_OPTIONS_T *options, 
   SCORE_SET *score_set, 
   EVD_SET evd_set,
@@ -1152,18 +1158,19 @@ static void write_mcast_results(
     }
   }
 
-  print_mcast_matches_as_text(stats_available, num_matches, mcast_matches, options);
+  mcast_print_results_as_text(stats_available, num_matches, mcast_matches, options);
   if (options->text_only) {
     return;
   }
 
   // Output BED/GFF
-  print_mcast_matches_as_gff(stats_available, num_matches, mcast_matches, options);
+  mcast_print_results_as_gff(stats_available, num_matches, mcast_matches, options);
 
   // Output HTML
-  print_mcast_matches_as_html(
+  mcast_print_results_as_html(
     mcast_matches, 
     num_matches,
+    stats_available,
     hmm->background,
     motifs, 
     num_motifs, 
@@ -1187,7 +1194,7 @@ static void write_mcast_results(
   );
 
   // Output CisML XML
-  print_mcast_matches_as_cisml(
+  mcast_print_results_as_cisml(
     stats_available,
     num_matches,
     mcast_matches,
@@ -1377,7 +1384,7 @@ static void mcast(
     fprintf(stderr, "Smallest p-value discarded: %.3g\n", scan_options.p_thresh);
   }
 
-  write_mcast_results(
+  mcast_print_results(
     &scan_options, 
     score_set, 
     evd_set,

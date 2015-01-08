@@ -108,6 +108,7 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
 
   options->dp_thresh = DEFAULT_DP_THRESHOLD;
   options->e_thresh = DEFAULT_E_THRESHOLD;
+  options->output_thresh_type = EVALUE;
 
   // Set up path values for output files.
   options->HTML_FILENAME = "mhmmscan.html";

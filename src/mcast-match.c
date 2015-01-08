@@ -636,11 +636,11 @@ void print_mcast_match_as_cisml(
 }
 
 /**********************************************************************
-  print_mcast_matches_as_cisml
+  mcast_print_results_as_cisml
 
   Print a heap of mcast_matches as CisML XML
 **********************************************************************/
-void print_mcast_matches_as_cisml(
+void mcast_print_results_as_cisml(
   BOOLEAN_T stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
@@ -710,11 +710,11 @@ void print_mcast_matches_as_cisml(
 }
 
 /**********************************************************************
-  print_mcast_matches_as_gff
+  mcast_print_results_as_gff
 
   Print an array of mcast_matches as gff.
 **********************************************************************/
-void print_mcast_matches_as_gff(
+void mcast_print_results_as_gff(
   BOOLEAN_T stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
@@ -820,31 +820,108 @@ void mcast_print_max_match_length(
   fprintf(output, "%ld", max_length);
 }
 
-void mcast_print_results(
+// Requires that statistics are available
+void count_passing_matches(
+  MCAST_MATCH_T **mcast_matches,
+  int num_matches,
+  MHMMSCAN_OPTIONS_T *options,
+  int *num_passing_matches,
+  double *output_thresh
+) {
+
+  switch(options->output_thresh_type) {
+    case PVALUE:
+      *output_thresh = options->p_thresh;
+      break;
+    case EVALUE:
+      *output_thresh = options->e_thresh;
+      break;
+    case QVALUE:
+      *output_thresh = options->q_thresh;
+      break;
+    default:
+      die("Unrecognized output threshold type.");
+      break;
+  }
+  double value;
+  int i;
+  for (i = 0; i < num_matches; ++i) {
+    switch(options->output_thresh_type) {
+      case PVALUE:
+        value = get_mcast_match_pvalue(mcast_matches[i]);
+        break;
+      case EVALUE:
+        value = get_mcast_match_evalue(mcast_matches[i]);
+        break;
+      case QVALUE:
+        value = get_mcast_match_qvalue(mcast_matches[i]);
+        break;
+      default:
+        die("Unrecognized output threshold type.");
+        break;
+    }
+    if (value > *output_thresh) { break; }
+  }
+  *num_passing_matches = i;
+
+
+}
+
+void mcast_print_matches(
   FILE *output,
   MCAST_MATCH_T **mcast_matches,
   int num_matches,
+  BOOLEAN stats_available,
   MOTIF_T *motifs,
   int num_motifs,
   MHMMSCAN_OPTIONS_T *options
 ) {
 
-  fprintf(
-    output, 
-    "<p>\n"
-    "Each of the following %d matches has a <i>q</i>-value less than %g.\n"
-    "<br>\n"
-    "The motif matches shown have a position p-value less than %g.\n"
-    "<br><b>Click on the arrow</b> (↧) next to the block diagram to view "
-    "more information about a sequence.\n"
-    "</p>\n",
-    num_matches,
-    options->p_thresh,
-    options->motif_pthresh
-  );
+  const char *output_thresh_type[] = {
+    "a <i>p</i>-value",
+    "an <i>E</i>-value",
+    "a <i>q</i>-value"
+  };
+
+  int num_passing_matches = num_matches;
+  if (stats_available) {
+    double output_thresh;
+    count_passing_matches(
+      mcast_matches,
+      num_matches, 
+      options,
+      &num_passing_matches,
+      &output_thresh
+    );
+    fprintf(
+      output, 
+      "<p>\n"
+      "Each of the following %d matches has %s less than %g.\n"
+      "<br>\n"
+      "The motif matches shown have a position p-value less than %g.\n"
+      "<br><b>Click on the arrow</b> (↧) next to the block diagram to view "
+      "more information about a sequence.\n"
+      "</p>\n",
+      num_passing_matches,
+      output_thresh_type[options->output_thresh_type],
+      output_thresh,
+      options->motif_pthresh
+    );
+  }
+  else {
+    fprintf(
+      output, 
+      "<p>\n"
+      "MCAST could not evaluate statistics for the match scores. "
+      "All the matches found by MCAST are shown below, but no "
+      "signficance statistics are provided."
+      "</p>\n"
+    );
+  }
+
+  // Color bar for motifs
   fputs("<div style=\"text-align:left\">\n" ,output);
   int i;
-  // Color bar for motifs
   for (i = 0; i < num_motifs; ++i) {
     MOTIF_T *motif = motif_at(motifs, i);
     MOTIF_T *rc_motif = NULL;
@@ -871,6 +948,8 @@ void mcast_print_results(
     );
   }
   fputs("</div>\n", output);
+
+  // Table of matches
   fputs(
     "<table id=\"tbl_sequences\" style=\"width:100%; table-layout:fixed;\" border=\"0\">\n"
     "<thead><tr>\n"
@@ -892,7 +971,7 @@ void mcast_print_results(
     output
   );
   size_t max_seq_len = get_mcast_matches_max_match_length(mcast_matches, num_matches);
-  for (i = 0; i < num_matches; ++i) {
+  for (i = 0; i < num_passing_matches; ++i) {
     int cluster_id = get_mcast_match_cluster_id(mcast_matches[i]);
     char *seq_name = get_mcast_match_seq_name(mcast_matches[i]);
     size_t start = get_mcast_match_start(mcast_matches[i]);
@@ -1017,13 +1096,14 @@ void mcast_print_mcast_match_data(
 }
 
 /**********************************************************************
-  print_mcast_matches_as_html
+  mcast_print_results_as_html
 
   Print an array of mcast_matches as HTML.
 **********************************************************************/
-void print_mcast_matches_as_html(
+void mcast_print_results_as_html(
   MCAST_MATCH_T **mcast_matches,
   int num_matches,
+  BOOLEAN stats_available,
   ARRAY_T *bgfreqs,
   MOTIF_T *motifs,
   int num_motifs,
@@ -1080,10 +1160,11 @@ void print_mcast_matches_as_html(
         mcast_print_motif_list(mcast_file, motifs, num_motifs);
       }
       else if (strcmp("results", buffer) == 0) {
-        mcast_print_results(
+        mcast_print_matches(
           mcast_file,
           mcast_matches,
           num_matches,
+          stats_available,
           motifs,
           num_motifs,
           options
@@ -1117,11 +1198,11 @@ void print_mcast_matches_as_html(
 }
 
 /**********************************************************************
-  print_mcast_matches_as_text
+  mcast_print_results_as_text
 
   Print a heap of mcast_matches as plain text.
 **********************************************************************/
-void print_mcast_matches_as_text(
+void mcast_print_results_as_text(
   BOOLEAN_T stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,

@@ -14,6 +14,9 @@
 #include "fitevd.h"
 #include "match.h"
 
+// Define types of output thresholds
+typedef enum { PVALUE, EVALUE, QVALUE } OUTPUT_THRESH_TYPE_T;
+
 // Total size of DP matrix.
 #define MAX_MATRIX_SIZE 10000000
 
@@ -95,6 +98,8 @@ typedef struct mhmmscan_options {
   PROB_T    e_thresh;            // E-value threshold for scores. 
   PROB_T    p_thresh;            // p-value threshold for scores.
   PROB_T    q_thresh;            // q-value threshold for scores.
+
+  OUTPUT_THRESH_TYPE_T output_thresh_type;
 
 } MHMMSCAN_OPTIONS_T;
 
