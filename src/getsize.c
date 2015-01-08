@@ -88,7 +88,7 @@ int main(
       print_codons = xlate_dna = print_frequencies = TRUE);
     DATA_OPTN(1, shuf, <k-let>, \t\tshuffle sequences preserving <k-let> frequencies, kmer = atoi(_OPTION_)); 
     DATA_OPTN(1, copies, <ncopies>, \tnumber of shuffled copies to make, n_copies = atoi(_OPTION_));
-    USAGE(\n\tMeasure statistics of a FASTA file or shuffle its sequences.);
+    USAGE(\n\tMeasure statistics of a FASTA file or (higher-order) shuffle its sequences.);
   )
 
   /* 
