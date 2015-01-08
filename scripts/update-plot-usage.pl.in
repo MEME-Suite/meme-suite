@@ -1,20 +1,5 @@
 #!@WHICHPERL@
 #
-# $Id$
-# $Log$
-# Revision 1.3  2006/03/08 20:50:11  nadya
-# merge chamges from v3_5_2 branch
-#
-# Revision 1.2.4.1  2006/01/24 20:45:42  nadya
-# update copyright
-#
-# Revision 1.2  2005/10/05 06:18:35  nadya
-# use full path for "rm". Asssume everybody has /bin/rm.
-#
-# Revision 1.1.1.1  2005/07/30 01:20:36  nadya
-# Importing from meme-3.0.14, and adding configure/make
-#
-#
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE:
 
@@ -43,6 +28,7 @@ $usage = <<USAGE;		# usage message
 
         [-min_date <mon> <year>]        plot only after this
         [-maxn_date <mon> <year>]       plot only before this
+	[-yearly]	plot yearly totals; default: monthly totals
 
 	Move the log files to the current directory, appending
 	them to files named <pgm>-log.<year>.<month>.
@@ -62,6 +48,7 @@ $nargs = 4;			# number of required args
 if ($#ARGV+1 < $nargs) { &print_usage("$usage", 1); }
 
 # get input arguments
+$options = "";
 $rep_dir = shift;
 while ($#ARGV >= 0) {
   $_ = shift;
@@ -73,6 +60,8 @@ while ($#ARGV >= 0) {
   } elsif ($_ eq "-max_date") {
     $max_month = shift;          # month
     $max_year = shift;           # year
+  } elsif ($_ eq "-yearly") {
+    $options .= " -yearly";
   } else {
     push(@pgms, $_);
     push(@logs, shift);
@@ -80,7 +69,6 @@ while ($#ARGV >= 0) {
   }
 }
 
-$options = "";
 if ((defined $min_year) && (defined $min_month)) {
   $options .= " -min_date $min_month $min_year";
 }
