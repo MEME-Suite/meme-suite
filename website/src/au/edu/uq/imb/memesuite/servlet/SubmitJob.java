@@ -7,6 +7,7 @@ import java.util.regex.*;
 
 import javax.activation.DataHandler;
 import javax.activation.DataSource;
+import javax.activation.FileDataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
@@ -26,6 +27,7 @@ import edu.sdsc.nbcr.opal.AppServicePortType;
 import edu.sdsc.nbcr.opal.InputFileType;
 import edu.sdsc.nbcr.opal.JobInputType;
 import edu.sdsc.nbcr.opal.JobSubOutputType;
+import org.apache.commons.io.IOUtils;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
@@ -552,7 +554,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
                         getDeclaredField((String) item.get("key")).get(data);
           if (number == null) continue;
           double numberVal = number.doubleValue();
-          String text = null;
+          String text;
           if (numberVal == 0.0 && item.containsKey("zero")) {
             text = (String) item.get("zero");
           } else if (numberVal == 1.0 && item.containsKey("one")) {
@@ -624,8 +626,14 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       for (i = 0; i < sources.size(); i++) {
         DataSource src = sources.get(i);
         InputFileType file = new InputFileType();
-        file.setAttachment(new DataHandler(src));
         file.setName(src.getName());
+        if (src instanceof FileDataSource) {
+          // since this might be a subclass of FileDataSource then get the file and make a new one.
+          file.setAttachment(new DataHandler(new FileDataSource(((FileDataSource) src).getFile())));
+        } else {
+          // Opal currently only supports FileDataSource attachments!
+          file.setContents(IOUtils.toByteArray(src.getInputStream()));
+        }
         files[i] = file;
       }
       if (data.description() != null) {
@@ -667,10 +675,11 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     verify.set("version", this.msp.getVersion());
     verify.set("data", json.toString());
     verify.output(response.getWriter());
-    //TODO send verification email!
     HTMLSub verifyMessage = makeVerificationEmail(this.tmplEmail, data,
         subOut.getJobID(), now, expiry);
-    WebUtils.sendmail(msp, data.email(), msp.getSiteContact(), "Job verification", verifyMessage.toString());
+    WebUtils.sendmail(msp, data.email(), msp.getSiteContact(),
+        this.programName + " Submission Information (job " + subOut.getJobID() + ")",
+        verifyMessage.toString());
   }
 
   @Override

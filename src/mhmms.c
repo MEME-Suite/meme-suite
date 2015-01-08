@@ -89,8 +89,8 @@ static void print_distr_parameters(
 {
   int i;
   fprintf(out_stream, "\nDerived parameters for E-value calculations\n");
-  fprintf(out_stream, " type of distribution: %s\n", evd_set.exponential ?
-    "Exponential" : "Extreme Value");
+  fprintf(out_stream, " type of distribution: %s\n", evd_set.dtype==D_EXP ?
+    "Exponential" : (evd_set.dtype==D_GCEXP ? "GC-dependent Exponential" : "Extreme Value"));
   fprintf(out_stream, " source of distribution: %s\n", evd_set.negatives_only ?
     "Synthetic sequence scores" : "Actual sequence scores");
   fprintf(out_stream, " status: %s\n", evd_set.msg);
@@ -101,7 +101,7 @@ static void print_distr_parameters(
         fprintf(out_stream, " min_t: %.3f\n", evd_set.evds[i].min_t);
         fprintf(out_stream, " max_t: %.3f\n", evd_set.evds[i].max_t);
       }
-      if (evd_set.exponential) {
+      if (evd_set.dtype == D_EXP) {
         fprintf(out_stream, " mu1: %.3g\n", evd_set.evds[i].mu1);
         if (!evd_set.negatives_only) {  // No second component?
           fprintf(out_stream, " mu2: %.3g\n", evd_set.evds[i].mu2);
@@ -123,7 +123,7 @@ static void print_distr_parameters(
 
   fprintf(out_stream, " number of matches: %d\n", score_set.n);
   fprintf(out_stream, " db length: %.0f\n", score_set.total_length);
-  if (evd_set.exponential) {
+  if (evd_set.dtype == D_EXP) {
     fprintf(out_stream, " average minimum p-value: %.3g\n",
             score_set.avg_min_pvalue);
     fprintf(out_stream, " average motif width: %.3g\n", score_set.avgw);
@@ -775,7 +775,7 @@ void store_sequence
   /* Use E-value to determine if score should be skipped. 
    * The threshold is multiplied by 10 because E-values may be fairly
    * inaccurate at this point.  */
-  t_or_gc = (got_evd && evd_set.exponential) ? gc : length;
+  t_or_gc = (got_evd && evd_set.dtype == D_EXP) ? gc : length;
   if ((e_threshold < 0) || 
       ((got_evd) && 
        (Evd_set_evalue(score_set->n, viterbi_score, t_or_gc, 1, evd_set) > 
@@ -1189,7 +1189,7 @@ void sort_and_print_scores
  ***********************************************/
 EVD_SET calc_distr(
   SCORE_SET score_set,                  // Set of scores and lengths.
-  BOOLEAN_T exponential,                // Use exponential distribution?
+  DISTR_T dtype,                        // Type of score distribution
   BOOLEAN_T match_evalues               // Use match E-values?
 )
 {
@@ -1203,7 +1203,7 @@ EVD_SET calc_distr(
   // If using match E-values instead of score E-values, set all
   // the sequence lengths to total_length/# matches.
   //
-  if (!exponential && match_evalues) {
+  if (dtype==D_EVD && match_evalues) {
     int i;
     int length = score_set.n ? score_set.total_length/score_set.n : score_set.total_length;
     for (i=0; i<score_set.n; i++) score_set.scores[i].t = length;
@@ -1211,7 +1211,7 @@ EVD_SET calc_distr(
   }
 
   // Fit the distribution to the scores and lengths.
-  return(fit_score_distribution(exponential, score_set, H, maxiter1, maxiter2, EPS1, EPS2, 
+  return(fit_score_distribution(dtype, score_set, H, maxiter1, maxiter2, EPS1, EPS2, 
       size, lspan));
 
 } // calc_distr 
@@ -1240,7 +1240,7 @@ void calc_evalues (
     double evalue;
     stored_scores[i] = stored_keys[i];
     // E-value is new key.
-    t_or_gc = evd_set->exponential ? stored_gcs[i] : (t ? t : stored_lengths[i]); 
+    t_or_gc = evd_set->dtype==D_EXP ? stored_gcs[i] : (t ? t : stored_lengths[i]); 
     evalue = stored_keys[i] 
       = Evd_set_evalue(
                         n, 

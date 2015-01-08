@@ -4,7 +4,7 @@
   'psp-gen', '',
   ['-revcomp', '-pos', 'psp-gen/one-peak-dna.fasta', '-neg', 'psp-gen/all-A.fasta'],
   [{output => '-', reference => 'psp-gen/one-peak-dna-revcomp.psp', type => 'text'}],
-  'results/pspgen1', '../scripts'
+  'results/pspgen1', 'scripts'
 );
 
 # Test psp-gen on protein
@@ -14,6 +14,6 @@
     '-pos', 'psp-gen/one-peak-protein.fasta',
     '-neg', 'psp-gen/all-A.fasta'],
   [{output => '-', reference => 'psp-gen/one-peak-protein.psp', type => 'text'}],
-  'results/pspgen2', '../scripts'
+  'results/pspgen2', 'scripts'
 );
 

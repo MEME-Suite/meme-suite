@@ -288,7 +288,7 @@ public class UpdateSequenceDB {
    * @param dbDir the directory containing the fasta databases.
    * @param status the status.
    */
-  public static void purge(SQLiteDataSource ds, File binDir, File dbDir, MultiSourceStatus status) throws InterruptedException {
+  public static void purge(SQLiteDataSource ds, File binDir, File dbDir, boolean warnOnly, MultiSourceStatus status) throws InterruptedException {
     Connection conn = null;
     int regeneratedBgs = 0;
     int deletedFiles = 0;
@@ -312,24 +312,33 @@ public class UpdateSequenceDB {
         // check existence of files in the dbDir with the names
         File seqFile = new File(dbDir, seqFileName);
         File bgFile = new File(dbDir, bgFileName);
-        if (!seqFile.exists()) {
-          // when sequence is missing remove the database entry and associated background
-          progress.setTask("Removing entry for missing file " + seqFile.getName());
-          logger.log(Level.FINE, "Deleting listing for missing sequence file " + seqFile);
-          pstmtDelFile.setLong(1, fileID);
-          deletedFiles += pstmtDelFile.executeUpdate();
-          if (bgFile.exists() && !bgFile.delete()) {
-            logger.log(Level.WARNING, "Could not delete unused file " + bgFile);
+        if (!warnOnly) {
+          if (!seqFile.exists()) {
+            // when sequence is missing remove the database entry and associated background
+            progress.setTask("Removing entry for missing file " + seqFile.getName());
+            logger.log(Level.FINE, "Deleting listing for missing sequence file " + seqFile);
+            pstmtDelFile.setLong(1, fileID);
+            deletedFiles += pstmtDelFile.executeUpdate();
+            if (bgFile.exists() && !bgFile.delete()) {
+              logger.log(Level.WARNING, "Could not delete unused file " + bgFile);
+            }
+          } else if (!bgFile.exists()) {
+            // when background is missing run fasta-get-markov to regenerate it
+            progress.setTask("Recalculating missing background for " + seqFile.getName(), 0, seqFile.length());
+            logger.log(Level.FINE, "Regenerating missing background for sequence file " + seqFile);
+            try {
+              SequenceProcessor.generateBackground(binDir, seqFile, bgFile, null);
+              regeneratedBgs++;
+            } catch (IOException e) {
+              logger.log(Level.SEVERE, "Could not regenerate missing background file " + bgFile, e);
+            }
           }
-        } else if (!bgFile.exists()) {
-          // when background is missing run fasta-get-markov to regenerate it
-          progress.setTask("Recalculating missing background for " + seqFile.getName(), 0, seqFile.length());
-          logger.log(Level.FINE, "Regenerating missing background for sequence file " + seqFile);
-          try {
-            SequenceProcessor.generateBackground(binDir, seqFile, bgFile, null);
-            regeneratedBgs++;
-          } catch (IOException e) {
-            logger.log(Level.SEVERE, "Could not regenerate missing background file " + bgFile, e);
+        } else {
+          if (!seqFile.exists()) {
+            logger.log(Level.WARNING, "Contains entry for missing sequence file " + seqFile);
+          }
+          if (!bgFile.exists()) {
+            logger.log(Level.WARNING, "Contains entry for missing background file " + bgFile);
           }
         }
       }
@@ -986,6 +995,11 @@ public class UpdateSequenceDB {
           .setHelp("Sequence databases marked as obsolete (on a previous update) will be deleted.")
     );
     parameters.add(
+        new Switch("retain_missing")
+        .setLongFlag("retain_missing")
+        .setHelp("Sequence databases that the file has been lost for will be kept in the database.")
+    );
+    parameters.add(
       new QualifiedSwitch("csv_dir").setStringParser(FILE_PARSER).
           setLongFlag("csv").setShortFlag('c').
           setHelp("Create a csv file and index file that lists all the databases to " +
@@ -1022,6 +1036,8 @@ public class UpdateSequenceDB {
     if (jsap.messagePrinted()) {
       System.exit(1);
     }
+    // should missing files be removed from the database or only warned about (default remove)
+    boolean retainMissing = config.getBoolean("retain_missing", false);
 
     // remove any disabled updaters
     Iterator<String> iter = updaters.iterator();
@@ -1071,7 +1087,7 @@ public class UpdateSequenceDB {
       // load the database
       SQLiteDataSource ds = getInitialisedDatabase(dbDir);
       // purge missing databases
-      purge(ds, binDir, dbDir, status);
+      purge(ds, binDir, dbDir, retainMissing, status);
       // remove obsolete databases
       if (config.getBoolean("remove_obsolete")) {
         removeObsolete(ds, dbDir, status);

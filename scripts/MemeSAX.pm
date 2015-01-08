@@ -226,11 +226,17 @@ sub setHandlers {
 sub parse_more {
   my $self = shift;
   my ($buffer) = @_;
+  if (@{$self->{errors}}) {
+    die("Unable to parse more as there are unhandled errors:\n" . join("\n", @{$self->{errors}}));
+  }
   $self->{parser}->parse_more($buffer);
 }
 
 sub parse_done {
   my $self = shift;
+  if (@{$self->{errors}}) {
+    die("Unable to finish parsing as there are unhandled errors:\n" . join("\n", @{$self->{errors}}));
+  }
   $self->{parser}->parse_done();
 }
 
