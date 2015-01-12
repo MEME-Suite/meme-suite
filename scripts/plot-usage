@@ -297,7 +297,7 @@ END {
   print "plot '" plotdata "' notitle" > com
   # print pointsize
   point = int(784/(x-1));
-  if (point > 30) {point = 30;}
+  if (point > 25) {point = 25;}
   print point;
 }
 "END"
