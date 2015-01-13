@@ -73,14 +73,13 @@ sub _init {
 
 sub _handle_background {
   my $self = shift;
-  my ($type, $A, $C, $G, $T, $from, $file, $last_mod) = @_;
+  my (@probs) = @_;
   my $bg = $self->{bg};
-  $bg->{dna} = 1;#TRUE
-  $bg->{source} = ($from eq 'file' ? $file : $from);
-  $bg->{A} = $A;
-  $bg->{C} = $C;
-  $bg->{G} = $G;
-  $bg->{T} = $T;
+  # TODO FIXME use the probs
+#  $bg->{A} = $A;
+#  $bg->{C} = $C;
+#  $bg->{G} = $G;
+#  $bg->{T} = $T;
 }
 
 sub _start_motif {
@@ -115,13 +114,14 @@ sub _end_motif {
 
 sub _handle_pos {
   my $self = shift;
-  my ($pos, $A, $C, $G, $T) = @_;
-  my $i = $pos - 1;
-  my $motif = $self->{motif};
-  $motif->{pspm}->{A}->[$i] = $A;
-  $motif->{pspm}->{C}->[$i] = $C;
-  $motif->{pspm}->{G}->[$i] = $G;
-  $motif->{pspm}->{T}->[$i] = $T;
+  my (@probs) = @_;
+  # TODO FIXME use the probs
+#  my $i = $pos - 1;
+#  my $motif = $self->{motif};
+#  $motif->{pspm}->{A}->[$i] = $A;
+#  $motif->{pspm}->{C}->[$i] = $C;
+#  $motif->{pspm}->{G}->[$i] = $G;
+#  $motif->{pspm}->{T}->[$i] = $T;
 }
 
 1;

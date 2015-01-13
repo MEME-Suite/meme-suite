@@ -7,6 +7,7 @@ require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT_OK = qw();
 
+use Data::Dumper;
 use XML::Parser::Expat;
 use Scalar::Util qw(looks_like_number);
 
@@ -19,6 +20,11 @@ my $float_trim_re = qr/^\s*(\d+(?:\.\d+)?)\s*$/;
 my $trim_re = qr/^\s*(.*?)\s*$/;
 my $text_re = qr/^(.*\S.*)$/;
 my $nospace_re = qr/^(\S+)$/;
+my $allowed_sym_re = qr/[A-Za-z0-9\.\*\-]/;
+my $sym_re = qr/^($allowed_sym_re)$/;
+my $syms_re = qr/^($allowed_sym_re+)$/;
+my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
+
 
 my $RPT_ONE = 0; # occur once only (default)
 my $RPT_OPT = 1; # optionaly occur once
@@ -28,7 +34,7 @@ my $RPT_ANY = 3; # repeat any number of times
 my $ST_IN_MOTIF = [
   {ELE => 'pos', RPT => $RPT_ALO, START => \&_start_ele_pos}, 
   {ELE => 'match', RPT => $RPT_ALO, ATRS => [
-      {ATR => 'seq', VAL => qr/^([ACGTURYKMSWBDHVN]+)$/},
+      {ATR => 'seq', VAL => $syms_re},
       {ATR => 'p', VAL => $int_re},
       {ATR => 'n', VAL => $int_re},
       {ATR => 'pvalue', VAL => $num_re},
@@ -38,7 +44,7 @@ my $ST_IN_MOTIF = [
 my $ST_IN_MOTIFS = [
   {ELE => 'motif', RPT => $RPT_ANY, TO => $ST_IN_MOTIF, ATRS => [
       {ATR => 'id', VAL => $nospace_re},
-      {ATR => 'seq', VAL => qr/^([ACGTURYKMSWBDHVN]+)$/},
+      {ATR => 'seq', VAL => $syms_re},
       {ATR => 'length', VAL => $int_re},
       {ATR => 'nsites', VAL => $int_re},
       {ATR => 'p', VAL => $int_re},
@@ -47,6 +53,16 @@ my $ST_IN_MOTIFS = [
       {ATR => 'evalue', VAL => $num_re},
       {ATR => 'unerased_evalue', VAL => $num_re}
     ]}];
+my $ST_IN_ALPHABET = [
+  {ELE => 'letter', RPT => $RPT_ALO, WATCH => \&_watch_ele_letter, ATRS => [
+    {ATR => 'id', VAL => $sym_id_re},
+    {ATR => 'symbol', VAL => $sym_re},
+    {ATR => 'aliases', OPT => $syms_re},
+    {ATR => 'complement', OPT => $sym_re},
+    {ATR => 'equals', OPT => $syms_re},
+    {ATR => 'name', OPT => $text_re},
+    {ATR => 'colour', OPT => qr/^([0-9A-F]{6})$/}
+  ]}];
 my $ST_IN_MODEL = [
   {ELE => 'command_line', VAL => $text_re},
   {ELE => 'positives', ATRS => [
@@ -56,18 +72,21 @@ my $ST_IN_MODEL = [
       {ATR => 'last_mod_date'}
     ]},
   {ELE => 'negatives', START => \&_start_ele_negatives},
+  {ELE => 'alphabet', TO => $ST_IN_ALPHABET, ATRS => [
+      {ATR => 'name', VAL => $text_re}
+    ]},
+  {ELE => 'strands', VAL => qr/^(both|given|none)$/},
   {ELE => 'background', START => \&_start_ele_background},
   {ELE => 'stop', ATRS => [
       {ATR => 'evalue', OPT => $num_re}, 
       {ATR => 'count', OPT => $int_re}, 
       {ATR => 'time', OPT => $int_re}]},
-  {ELE => 'norc', VAL => qr/^\s*(TRUE|FALSE)\s*$/},
   {ELE => 'ngen', VAL => $int_trim_re},
   {ELE => 'add_pv_thresh', VAL => $num_trim_re},
   {ELE => 'seed', VAL => $int_trim_re},
   {ELE => 'host', VAL => $trim_re},
   {ELE => 'when', VAL => $trim_re},
-  {ELE => 'description', RPT => $RPT_OPT, VAL => $trim_re}
+  {ELE => 'description', RPT => $RPT_OPT, VAL => qr/^([\S\s]*)$/}
 ];
 my $ST_IN_DREME = [
   {ELE => 'model', TO => $ST_IN_MODEL}, 
@@ -133,7 +152,7 @@ sub _init {
   $self->{expected} = [];
   $self->{errors} = [];
   $self->{text} = undef;
-  $self->{alphabet_type} = undef;
+  $self->{alphabet} = [];
   $self->_expand($ST_START);
   $self->setHandlers(%handlers);
 }
@@ -197,21 +216,23 @@ sub _handle_start {
         if (defined($pattern)) {
           unless ($value =~ $pattern) {
             $self->_error("$element\@$attribute has invalid value \"$value\"");
-            next;
+          } else {
+            $value = $1;
           }
-          $value = $1;
         }
       } else {
         $self->_error("$element\@$attribute missing") if (defined($expect->{VAL}));
       }
       push(@params, $value);
     }
-
     if (defined($top->{TO})) { #has sub states so need to call 'start_'
       my $call_name = 'start_' . (defined($top->{NAME}) ? $top->{NAME} : $element);
       $self->_call($call_name, @params);
     } else { # do the callback on end prefixed with the name 'handle_'
       $top->{PARAMS} = \@params;
+    }
+    if (defined($top->{WATCH})) { # we need to record something from the attributes
+      $top->{WATCH}($self, @params);
     }
   }
   # expand states
@@ -294,7 +315,8 @@ sub _valid {
 sub _call {
   my $self = shift;
   my ($call, @args) = @_;
-
+  print "CALL $call\n";
+  print Dumper(@args);
   if (defined($self->{handlers}->{$call}) &&  !$self->has_errors()) {
     $self->{handlers}->{$call}($self->{userdata}, @args);
   }
@@ -307,6 +329,12 @@ sub _start_ele_dreme {
   $vminor = 0 unless defined($vminor);
   $vpatch = 0 unless defined($vpatch);
   $self->_call('start_dreme', $vmajor, $vminor, $vpatch, $release);
+}
+
+sub _watch_ele_letter {
+  my ($self, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
+  # store IDs of core alphabet
+  push(@{$self->{alphabet}}, $id) unless (defined($equals));
 }
 
 sub _start_ele_negatives {
@@ -325,38 +353,21 @@ sub _start_ele_negatives {
 
 sub _start_ele_background {
   my ($self, %attrs) = @_;
-  my $type = $self->_valid(\%attrs, 'background', 'type', qr/^(dna|rna)$/);
-  my $A = $self->_valid(\%attrs, 'background', 'A', $float_re);
-  my $C = $self->_valid(\%attrs, 'background', 'C', $float_re);
-  my $G = $self->_valid(\%attrs, 'background', 'G', $float_re);
-  my $T;
-  if ($type eq 'dna') {
-    $T = $self->_valid(\%attrs, 'background', 'T', $float_re);
-  } else { # $type eq 'rna'
-    $T = $self->_valid(\%attrs, 'background', 'U', $float_re);
+  $self->_valid(\%attrs, 'background', 'from', qr/^(dataset)$/);
+  my @probs = ();
+  for (my $i = 0; $i < scalar(@{$self->{alphabet}}); $i++) {
+    my $prob = $self->_valid(\%attrs, 'background', $self->{alphabet}->[$i], $num_re);
+    push(@probs, $prob);
   }
-  my $from = $self->_valid(\%attrs, 'background', 'from', qr/^(dataset|file)$/);
-  my $file;
-  my $last_mod;
-  if ($from eq 'file') {
-    $file = $self->_valid(\%attrs, 'background', 'file', $text_re);
-    $last_mod = $self->_valid(\%attrs, 'background', 'last_mod_date', $text_re);
-  }
-  $self->{alphabet_type} = $type;
-  return ($type, $A, $C, $G, $T, $from, $file, $last_mod);
+  return (@probs);
 }
 
 sub _start_ele_pos {
   my ($self, %attrs) = @_;
-  my $i = $self->_valid(\%attrs, 'pos', 'i', $int_re);
-  my $A = $self->_valid(\%attrs, 'pos', 'A', $num_re);
-  my $C = $self->_valid(\%attrs, 'pos', 'C', $num_re);
-  my $G = $self->_valid(\%attrs, 'pos', 'G', $num_re);
-  my $T;
-  if ($self->{alphabet_type} eq 'dna') {
-    $T = $self->_valid(\%attrs, 'pos', 'T', $num_re);
-  } elsif ($self->{alphabet_type} eq 'rna') {
-    $T = $self->_valid(\%attrs, 'pos', 'U', $num_re);
+  my @probs = ();
+  for (my $i = 0; $i < scalar(@{$self->{alphabet}}); $i++) {
+    my $prob = $self->_valid(\%attrs, 'pos', $self->{alphabet}->[$i], $num_re);
+    push(@probs, $prob);
   }
-  return ($i, $A, $C, $G, $T);
+  return (@probs);
 }

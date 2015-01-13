@@ -388,6 +388,49 @@ function help_button(topic) {
 }
 
 /*
+ * prepare_download
+ *
+ * Sets the attributes of a link to setup a file download using the given content.
+ * If no link is provided then create one and click it.
+ */
+function prepare_download(content, mimetype, filename, link) {
+  "use strict";
+  // if no link is provided then create one and click it
+  var click_link = false;
+  if (!link) {
+    link = document.createElement("a");
+    click_link = true;
+  }
+  try {
+    // Use a BLOB to convert the text into a data URL.
+    // We could do this manually with a base 64 conversion.
+    // This will only be supported on modern browsers,
+    // hence the try block.
+    var blob = new Blob([content], {type: mimetype});
+    var reader = new FileReader();
+    reader.onloadend = function() {
+      // If we're lucky the browser will also support the download
+      // attribute which will let us suggest a file name to save the link.
+      // Otherwise it is likely that the filename will be unintelligible. 
+      link.setAttribute("download", filename);
+      link.href = reader.result;
+      if (click_link) {
+        // must add the link to click it
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    }
+    reader.readAsDataURL(blob);
+  } catch (error) {
+    if (console && console.log) console.log(error);
+    // probably an old browser
+    link.href = "";
+    link.visible = false;
+  }
+}
+
+/*
  * add_cell
  *
  * Add a cell to the table row.
@@ -406,10 +449,10 @@ function add_cell(row, node, cls, click_action) {
  */
 function add_header_cell(row, node, help_topic, cls) {
   var th = document.createElement("th");
-  row.appendChild(th);
   if (node) th.appendChild(node);
   if (help_topic && help_topic !== "") th.appendChild(help_button(help_topic));
   if (cls && cls !== "") th.className = cls;
+  row.appendChild(th);
 }
 
 /*

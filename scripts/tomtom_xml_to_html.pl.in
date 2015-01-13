@@ -374,6 +374,8 @@ sub handle_runtime {
   my $wr = $info->{wr};
   $wr->property("runtime");
   $wr->start_object_value();
+  $wr->str_prop("host", $info->{model}->{host});
+  $wr->str_prop("when", $info->{model}->{when});
   $wr->num_prop("cycles", $cycles);
   $wr->num_prop("seconds", $seconds);
   $wr->end_object_value();

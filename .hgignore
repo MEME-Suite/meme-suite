@@ -85,6 +85,7 @@ logging.conf
 ^scripts/compare_dates$
 ^scripts/convert2html\.pl$
 ^scripts/dreme$
+^scripts/dreme_xml_to_html$
 ^scripts/fasta-center$
 ^scripts/fasta-dinucleotide-shuffle(\.py)?$
 ^scripts/fasta-fetch$

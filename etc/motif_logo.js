@@ -746,7 +746,7 @@ Pspm.prototype.get_stack = function(position, alphabet, ssc) {
   }
   row = this.pspm[position];
   stack_ic = this.get_stack_ic(position, alphabet);
-  if (ssc) stack_ic -= this.get_error();
+  if (ssc) stack_ic -= this.get_error(alphabet);
   alphabet_ic = alphabet.get_ic();
   stack = [];
   for (i = 0; i < this.alph_length; i++) {
@@ -1235,7 +1235,7 @@ Logo.prototype._as_eps_data = function(ssc, errbars) {
         out += " " + (sym.get_scale() * this.alphabet.get_ic()) + " (" + sym.get_symbol() + ") numchar\n";
       }
       if (errbars) {
-        out += " " + pspm.get_error() + " Ibeam\n";
+        out += " " + pspm.get_error(this.alphabet) + " Ibeam\n";
       }
       out += "endstack\n\n";
     }

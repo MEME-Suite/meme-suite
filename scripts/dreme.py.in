@@ -32,17 +32,46 @@ _gs_args = ['@WHICHGHOSTSCRIPT@', '-q', '-r100', '-dSAFER', '-dBATCH',
         '-dGraphicsAlphaBits=4', '-dEPSCrop']
 _convert_args = ['@WHICHCONVERT@']
 
+
+def search_dirs(string_of_dirs, target_filename):
+    """Search a colon separated list of directories for a filename."""
+    return next(iter(filter(os.path.exists, map(lambda x: os.path.join(x, target_filename), string_of_dirs.split(':')))), None)
+
+def meme_bin(target_program):
+    """Search the MEME_BIN_DIRS or MEME_BIN_DIR environment variable for the
+    program. Failing that search the baked in path."""
+    dirs = os.environ.get("MEME_BIN_DIRS")
+    if dirs == None:
+        dirs = os.environ.get("MEME_BIN_DIR")
+    if dirs != None:
+        return search_dirs(dirs, target_program)
+    prog = os.path.join('@BINDIR@', target_program)
+    if os.path.exists(prog):
+        return prog
+    return None
+
+def meme_etc(target_file):
+    """Search the MEME_ETC_DIR environment variable for the file.
+    Failing that search the baked in path."""
+    dirs = os.environ.get("MEME_ETC_DIR")
+    if dirs != None:
+        return search_dirs(dirs, target_file)
+    afile = os.path.join('@APPCONFIGDIR@', target_file)
+    if os.path.exists(afile):
+        return afile
+    return None
+
 # Template for EPS motif logo
-_template_file = os.path.join('@APPCONFIGDIR@', 'template.eps')
+_template_file = meme_etc('template.eps')
 
 # XML Stylesheet transformation program
-_xslt_prog = os.path.join('@BINDIR@', 'xsltproc_lite')
+_xslt_prog = meme_bin('xsltproc_lite')
 
 # DREME text stylesheet
-_style_to_text = os.path.join('@APPCONFIGDIR@', 'dreme-to-text.xsl')
+_style_to_text = meme_etc('dreme-to-text.xsl')
 
-# DREME html stylesheet
-_style_to_html = os.path.join('@APPCONFIGDIR@', 'dreme-to-html.xsl')
+# DREME html to xml program
+_html_prog = meme_bin('dreme_xml_to_html')
 
 # verbosity levels
 INVALID_VERBOSE, QUIET_VERBOSE, NORMAL_VERBOSE, HIGH_VERBOSE, HIGHER_VERBOSE, DUMP_VERBOSE = range(6)
@@ -181,7 +210,6 @@ class BothLogoWriter(LogoWriter):
         except OSError:
             print >> sys.stderr, ("Failed to create PNG file. "
                     "Have you got ghostscript installed?")
-
 
 # gets the version of the ghostscript program
 _gs_version = []
@@ -1198,7 +1226,7 @@ def get_probs(seqs, alph):
     # get the total number of non-ambiguous letters
     n = sum(freqs)
     # normalize the probabilities
-    return [freqs[i]/n for i in xrange(alen)]
+    return [float(freqs[i]) / float(n) for i in xrange(alen)]
 
 def write_xml_dtd(fh):
     """ Write out the DTD. """
@@ -1313,6 +1341,16 @@ def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count,
                  '" last_mod_date="' + neg_lmod + '" />\n')
     # write out the alphabet
     fh.write(alph.asXML())
+    # write the strands
+    fh.write(in2 + '<strands>')
+    if alph.isComplementable():
+        if given_only:
+            fh.write('given')
+        else:
+            fh.write('both')
+    else:
+        fh.write('none')
+    fh.write('</strands>\n')
     # write the background
     fh.write(in2 + '<background')
     for symi in xrange(alph.getLen()):
@@ -1327,10 +1365,6 @@ def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count,
     if stop_time != None:
         fh.write(' time="{0:d}"'.format(stop_time))
     fh.write('/>\n')
-    if (given_only):
-      fh.write(in2 + '<norc>TRUE</norc>\n')
-    else:
-      fh.write(in2 + '<norc>FALSE</norc>\n')
     fh.write(in2 + '<ngen>{0:d}</ngen>\n'.format(ngen))
     fh.write(in2 + '<add_pv_thresh>{0:g}</add_pv_thresh>\n'.format(add_pv_thresh))
     fh.write(in2 + '<seed>{0:d}</seed>\n'.format(seed))
@@ -1386,20 +1420,20 @@ def write_xml_bottom(fh, start_time, start_clock, stop_cause):
     fh.write(in1 + tm_fmt.format(cpu_elapsed, time_elapsed, stop_cause))
     fh.write('</dreme>\n')
 
-def run_xslt(outdir):
+def run_xml_transformations(outdir):
     """Create html and text outputs from the xml file"""
     xml = os.path.join(outdir, 'dreme.xml')
     html = os.path.join(outdir, 'dreme.html')
     text = os.path.join(outdir, 'dreme.txt')
-    if os.path.exists(_xslt_prog) and os.access(_xslt_prog, os.X_OK):
-        if os.path.exists(_style_to_html):
-            if _verbosity >= NORMAL_VERBOSE:
-                print "Creating HTML file."
-            if (subprocess.call([_xslt_prog, _style_to_html, xml, html]) != 0):
-                print >> sys.stderr, "Failed to create HTML file."
-        else:
-            print >> "Failed to find XML stylesheet for transformation into HTML.\n"
+    if _html_prog != None and os.access(_html_prog, os.X_OK):
+        if _verbosity >= NORMAL_VERBOSE:
+            print "Creating HTML file."
+        if (subprocess.call([_html_prog, xml, html]) != 0):
+            print >> sys.stderr, "Failed to create HTML file."
+    else:
+        print >> sys.stderr, "Failed to find program for transforming XML into HTML.\n"
 
+    if _xslt_prog != None and os.access(_xslt_prog, os.X_OK):
         if os.path.exists(_style_to_text):
             if _verbosity >= NORMAL_VERBOSE:
                 print "Creating text file."
@@ -1408,7 +1442,7 @@ def run_xslt(outdir):
         else:
             print >> "Failed to find XML stylesheet for transformation into text.\n"
     else:
-        print >> sys.stderr, "Failed to find program for transforming XML into HTML or text.\n"
+        print >> sys.stderr, "Failed to find program for transforming XML into text.\n"
 
 def timeout_handler(signum, frame):
     raise TimeoutError()
@@ -1823,7 +1857,7 @@ def main():
         write_xml_bottom(xml_out, start_time, start_clock, stop_cause)
 
     if xslt_out:
-        run_xslt(outdir)
+        run_xml_transformations(outdir)
     sys.exit(0)
 
 if __name__ == '__main__': main()

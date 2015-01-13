@@ -63,6 +63,9 @@ NORMAL_ETC_FILES = \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
   delay_draw.js \
+  dreme_template.html \
+  dreme_template.css \
+  dreme_template.js \
   dreme-to-html.xsl \
   dreme-to-text.xsl \
   eps_context.js \

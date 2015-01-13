@@ -935,7 +935,8 @@ class Alphabet(object):
                 out.append(" aliases={:s}".format(quoteattr("".join(sym.aliases))))
             if len(sym.comprise) == 1:
                 if sym.complement != None:
-                    out.append(" complement={:s}".format(quoteattr(sym.symbol)))
+                    csym = self.symbols[sym.complement];
+                    out.append(" complement={:s}".format(quoteattr(csym.symbol)))
             else:
                 out.append(" equals={:s}".format(quoteattr("".join(self.symbols[i].symbol for i in sym.comprise))))
             if sym.name != None and len(sym.name) > 0:
