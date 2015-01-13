@@ -212,7 +212,7 @@ NF >= 4 {
   }
 
   # Set the month to minus 1 if doing yearly totals
-  if (freq = "YEAR") { imonth = -1;}
+  if (freq == "YEAR") { imonth = -1;}
 
   if (ok) {
     user = $NF;
