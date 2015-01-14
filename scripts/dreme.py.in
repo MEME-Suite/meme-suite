@@ -64,14 +64,11 @@ def meme_etc(target_file):
 # Template for EPS motif logo
 _template_file = meme_etc('template.eps')
 
-# XML Stylesheet transformation program
-_xslt_prog = meme_bin('xsltproc_lite')
-
-# DREME text stylesheet
-_style_to_text = meme_etc('dreme-to-text.xsl')
-
-# DREME html to xml program
+# DREME xml to html program
 _html_prog = meme_bin('dreme_xml_to_html')
+
+# DREME xml to text program
+_txt_prog = meme_bin('dreme_xml_to_txt')
 
 # verbosity levels
 INVALID_VERBOSE, QUIET_VERBOSE, NORMAL_VERBOSE, HIGH_VERBOSE, HIGHER_VERBOSE, DUMP_VERBOSE = range(6)
@@ -1433,16 +1430,14 @@ def run_xml_transformations(outdir):
     else:
         print >> sys.stderr, "Failed to find program for transforming XML into HTML.\n"
 
-    if _xslt_prog != None and os.access(_xslt_prog, os.X_OK):
-        if os.path.exists(_style_to_text):
-            if _verbosity >= NORMAL_VERBOSE:
-                print "Creating text file."
-            if (subprocess.call([_xslt_prog, _style_to_text, xml, text]) != 0):
-                print >> sys.stderr, "Failed to create text file."
-        else:
-            print >> "Failed to find XML stylesheet for transformation into text.\n"
+    if _txt_prog != None and os.access(_txt_prog, os.X_OK):
+        if _verbosity >= NORMAL_VERBOSE:
+            print "Creating text file."
+        if (subprocess.call([_txt_prog, xml, text]) != 0):
+            print >> sys.stderr, "Failed to create text file."
     else:
         print >> sys.stderr, "Failed to find program for transforming XML into text.\n"
+
 
 def timeout_handler(signum, frame):
     raise TimeoutError()

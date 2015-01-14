@@ -77,7 +77,7 @@ sub parse_header {
 
 sub parse_symbol {
   my $self = shift;
-  my ($sym, $name, $colour, $complement, $comprise) = @_;
+  my ($sym, $name, $colour, $complement, $comprise, $aliases) = @_;
   die("Already finished parsing") if $self->{parsed};
   $self->_error('expected header but found symbol') unless ($self->{seen_header} || $self->{seen_symbol});
   if (defined($self->{sym_lookup}->{$sym})) {
@@ -87,6 +87,9 @@ sub parse_symbol {
   $self->{seen_lc} = 1 if ($sym ge 'a' && $sym le 'z');
   $self->{seen_uc} = 1 if ($sym ge 'A' && $sym le 'Z');
   my $symbol = {sym => $sym, aliases => [], name => $name, colour => $colour};
+  if (defined($aliases)) {
+    push(@{$symbol->{aliases}}, split(//, $aliases));
+  }
   if (defined($comprise)) { # ambiguous symbol
     my @equals = split //, $comprise;
     @equals = sort _symbol_cmp @equals;
@@ -409,6 +412,15 @@ sub negate_set {
     }
   }
   return \%negated_set;
+}
+
+sub rc_seq {
+  my $self = shift;
+  my ($sequence) = @_;
+  my @seq = split //, $sequence;
+  @seq = reverse @seq;
+  @seq = map { $self->{lookup}->{$_}->{complement}->{sym} } @seq;
+  return join('', @seq);
 }
 
 sub _decode_JSON_string {

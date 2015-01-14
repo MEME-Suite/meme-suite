@@ -85,6 +85,7 @@ BUILT_UTILS = \
   beeml2meme \
   dreme \
   dreme_xml_to_html \
+  dreme_xml_to_txt \
   elm2meme \
   fasta-center \
   fasta-dinucleotide-shuffle \
