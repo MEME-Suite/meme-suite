@@ -1,19 +1,30 @@
 var current_motif = 0;
 var dreme_alphabet = new Alphabet(data.alphabet, data.control_db.freqs);
 
-
+/*
+ * Create a pspm for the given motif data
+ */
 function motif_pspm(m) {
   return new Pspm(m.pwm, m.id, 0, 0, m.nsites, m.evalue);
 }
 
+/*
+ * Create a count matrix from the given motif data
+ */
 function motif_count_matrix(motif) {
   return motif_pspm(motif).as_count_matrix();
 }
 
+/*
+ * Create a probablity matrix from the given motif data
+ */
 function motif_prob_matrix(motif) {
   return motif_pspm(motif).as_probability_matrix();
 }
 
+/*
+ * Create a minimal meme format motif from the given motif data
+ */
 function motif_minimal_meme(motif) {
   return motif_pspm(motif).as_meme({
     "with_header": true, 
@@ -25,24 +36,9 @@ function motif_minimal_meme(motif) {
   });
 }
 
-function clone_template(template) {
-  "use strict";
-  var node, help_btns, i, button;
-  node = $(template).cloneNode(true);
-  toggle_class(node, "template", false);
-  node.id = "";
-  help_btns = node.querySelectorAll(".help");
-  for (i = 0; i < help_btns.length; i++) {
-    button = help_btns[i];
-    if (button.hasAttribute("data-topic")) {
-      button.tabIndex = "0";
-      button.addEventListener("click", __toggle_help, false);
-      button.addEventListener("keydown", __toggle_help, false);
-    }
-  }
-  return node;
-}
-
+/*
+ * Fill in a template variable
+ */
 function set_tvar(template, tvar, value) {
   var node;
   node = find_child(template, tvar);
@@ -57,6 +53,9 @@ function set_tvar(template, tvar, value) {
   }
 }
 
+/*
+ * Make a canvas with the motif logo drawn on it. 
+ */
 function make_logo(motif, height, rc) {
   var pspm = new Pspm(motif["pwm"]);
   if (rc) pspm = pspm.copy().reverse_complement(dreme_alphabet);
@@ -69,6 +68,9 @@ function make_logo(motif, height, rc) {
   return canvas;
 }
 
+/*
+ * Create a button designed to contain a single symbol
+ */
 function make_sym_btn(symbol, title, action) {
   var box, sbox;
   box = document.createElement("div");
@@ -87,6 +89,10 @@ function make_sym_btn(symbol, title, action) {
   return box;
 }
 
+/*
+ * Create a pair of text spans with different classes.
+ * This is useful when using CSS to only display one of them.
+ */
 function text_pair(txt1, cls1, txt2, cls2) {
   var container, part1, part2;
   container = document.createElement("span");
@@ -101,6 +107,9 @@ function text_pair(txt1, cls1, txt2, cls2) {
   return container;
 }
 
+/*
+ * Make a colourised sequence.
+ */
 function make_seq(seq) {
   var i, j, letter, lbox, sbox;
   sbox = document.createElement("span");
@@ -119,6 +128,9 @@ function make_seq(seq) {
   return sbox;
 }
 
+/*
+ * Create a description element taking into account the newlines in the source text.
+ */
 function make_description(text) {
   var i, j, lines, p;
   var container = document.createElement("div");
@@ -136,6 +148,9 @@ function make_description(text) {
   return container;
 }
 
+/*
+ * Make the table header for the discovered motifs.
+ */
 function make_motif_header() {
   var row = document.createElement("tr");
   add_text_header_cell(row, "", "", "motif_ordinal");
@@ -152,6 +167,9 @@ function make_motif_header() {
   return row;
 }
 
+/*
+ * Make a compact motif summary row for the discovered motifs.
+ */
 function make_motif_row(tbody, ordinal, motif) {
   var row = document.createElement("tr");
   add_text_cell(row, "" + ordinal + ".", "motif_ordinal");
@@ -167,16 +185,19 @@ function make_motif_row(tbody, ordinal, motif) {
   return row;
 }
 
+/*
+ * Make a sortable table of enriched matching rows.
+ */
 function make_motif_words(motif) {
   var row, i, match;
   var table = document.createElement("table");
   var thead = document.createElement("thead");
   row = document.createElement("tr");
-  add_text_header_cell(row, "Word", "pop_match_word", "match_word");
-  add_text_header_cell(row, "Positives", "pop_match_pos", "match_count");
-  add_text_header_cell(row, "Negatives", "pop_match_neg", "match_count");
-  add_text_header_cell(row, "P-value", "pop_match_pval", "match_evalue");
-  add_text_header_cell(row, "E-value", "pop_match_eval", "match_evalue");
+  add_text_header_cell(row, "Word", "pop_match_word", "match_word", function(e) {sort_table(this, compare_words);});
+  add_text_header_cell(row, "Positives", "pop_match_pos", "match_count", function(e) {sort_table(this, compare_counts);});
+  add_text_header_cell(row, "Negatives", "pop_match_neg", "match_count", function(e) {sort_table(this, compare_counts);});
+  add_text_header_cell(row, "P-value", "pop_match_pval", "match_evalue", function(e) {sort_table(this, compare_evalues);});
+  add_text_header_cell(row, "E-value", "pop_match_eval", "match_evalue", function(e) {sort_table(this, compare_evalues);});
   thead.appendChild(row);
   table.appendChild(thead);
   var tbody = document.createElement("tbody");
@@ -194,10 +215,15 @@ function make_motif_words(motif) {
   return table;
 }
 
+/*
+ * Make an expanded view of a discovered motif.
+ */
 function make_motif_exp(tbody, ordinal, motif) {
   "use strict";
   var box, pspm, logo_box;
-  box = clone_template("tmpl_motif_expanded");
+  box = $("tmpl_motif_expanded").cloneNode(true);
+  toggle_class(box, "template", false);
+  box.id = "";
   find_child(box, "tvar_logo").appendChild(make_logo(motif, 150, false));
   if (data.options.strands == "both") {
     find_child(box, "tvar_rclogo").appendChild(make_logo(motif, 150, true));
@@ -219,6 +245,12 @@ function make_motif_exp(tbody, ordinal, motif) {
   return row;
 }
 
+/*
+ * Convert a string containing a scientific number into the log of that number
+ * without having an intermediate representation of the number.
+ * This is intended to avoid underflow problems with the tiny evalues that
+ * MEME and DREME can create.
+ */
 function sci2log(scinum) {
   "use strict";
   var ev_re, match, sig, exp;
@@ -231,14 +263,10 @@ function sci2log(scinum) {
   return 0;
 }
 
-function compare_motifs(motif1, motif2) {
-  ev1 = sci2log(motif1.evalue);
-  ev2 = sci2log(motif2.evalue);
-  if (ev1 < ev2) return -1;
-  else if (ev1 > ev2) return 1;
-  return 0;
-}
-
+/*
+ * Create a table of discovered motifs. A fresh table body is used for each
+ * motif to make hiding/showing rows with css easier.
+ */
 function make_motifs() {
   "use strict";
   var i, row, tbody, motif, ordinal;
@@ -264,6 +292,9 @@ function make_motifs() {
   container.appendChild(table);
 }
 
+/*
+ * Create a table showing all the alphabet symbols, their names and frequencies.
+ */
 function make_alpha_bg(alph, freqs) {
   function colour_symbol(index) {
     var span = document.createElement("span");
@@ -282,16 +313,16 @@ function make_alpha_bg(alph, freqs) {
   row = thead.insertRow(thead.rows.length);
   if (alph.has_complement()) {
     add_text_header_cell(row, "Name", "pop_alph_name");
-    add_text_header_cell(row, "Control", "pop_alph_control");
+    add_text_header_cell(row, "Bg.", "pop_alph_control");
     add_text_header_cell(row, "");
     add_text_header_cell(row, "");
     add_text_header_cell(row, "");
-    add_text_header_cell(row, "Control", "pop_alph_control");
+    add_text_header_cell(row, "Bg.", "pop_alph_control");
     add_text_header_cell(row, "Name", "pop_alph_name");
   } else {
     add_text_header_cell(row, "");
     add_text_header_cell(row, "Name", "pop_alph_name");
-    add_text_header_cell(row, "Control", "pop_alph_control");
+    add_text_header_cell(row, "Bg.", "pop_alph_control");
   }
   // add alphabet entries
   tbody = document.createElement("tbody");
@@ -320,6 +351,10 @@ function make_alpha_bg(alph, freqs) {
   return table;
 }
 
+/*
+ * Updates the format download text in the popup.
+ * This is called when either the format or current motif changes.
+ */
 function update_outpop_format(index) {
   var motif = data.motifs[index];
   var fn = [motif_count_matrix, motif_prob_matrix, motif_minimal_meme];
@@ -327,9 +362,13 @@ function update_outpop_format(index) {
   var format = parseInt($("text_format").value);
   var text = fn[format](motif);
   prepare_download(text, "text/plain", motif.id + suffix[format], $("outpop_text_dl"));
-  $("outpop_text").value = text
+  $("outpop_text").value = text;
 }
 
+/*
+ * Updates the motif logos and format download text in the popup.
+ * This is called whenever the current motif changes.
+ */
 function update_outpop_motif(index) {
   "use strict";
   var motifs, motif, pspm, logo, canvas, num;
@@ -358,6 +397,9 @@ function update_outpop_motif(index) {
 }
 
 
+/*
+ * Initialise and display the download popup.
+ */
 function action_show_outpop(e, ordinal) {
   "use strict";
   function init() {
@@ -445,6 +487,9 @@ function action_show_outpop(e, ordinal) {
   $("outpop_close").focus();
 }
 
+/*
+ * Hide the download popup.
+ */
 function action_hide_outpop(e) {
   if (!e) e = window.event;
   if (e.type === "keydown") {
@@ -461,6 +506,9 @@ function action_hide_outpop(e) {
   }
 }
 
+/*
+ * Show the next motif in the download popup.
+ */
 function action_outpop_next(e) {
   if (!e) e = window.event;
   if (e.type === "keydown") {
@@ -473,6 +521,9 @@ function action_outpop_next(e) {
   update_outpop_motif(current_motif + 1);
 }
 
+/*
+ * Show the previous motif in the download popup.
+ */
 function action_outpop_prev(e) {
   if (!e) e = window.event;
   if (e.type === "keydown") {
@@ -485,6 +536,9 @@ function action_outpop_prev(e) {
   update_outpop_motif(current_motif - 1);
 }
 
+/*
+ * Highlight the selected row in the program list.
+ */
 function action_outpop_program() {
   "use strict";
   var table, tr, rows, i;
@@ -496,11 +550,17 @@ function action_outpop_program() {
   }
 }
 
+/*
+ * Enable error bars when small sample correction is enabled.
+ */
 function action_outpop_ssc() {
   "use strict";
   $("logo_err").value = $("logo_ssc").value;
 }
 
+/*
+ * Submit the motif to the selected program.
+ */
 function action_outpop_submit(e) {
   "use strict";
   var form, input, program, motifs;
@@ -528,10 +588,19 @@ function action_outpop_submit(e) {
   document.body.removeChild(form);
 }
 
+/*
+ * Download the format text.
+ * Wire the link containing the data URI text to a download button so it looks
+ * the same as the server submit stuff.
+ */
 function action_outpop_download_motif(e) {
   $("outpop_text_dl").click();
 }
 
+/*
+ * Download the motif logo.
+ * The EPS format can be calculated locally in Javascript
+ */
 function action_outpop_download_logo(e) {
   "use strict";
   var pspm, logo, eps;
@@ -557,6 +626,9 @@ function action_outpop_download_logo(e) {
   }
 }
 
+/*
+ * Change the selected tab in the download popup.
+ */
 function action_outpop_tab(e) {
   "use strict";
   var tab1, tab2, tab3, pnl1, pnl2, pnl3, do_btn;
@@ -595,6 +667,191 @@ function action_outpop_tab(e) {
   }
 }
 
+/*
+ * Update the text in the download format popup.
+ */
 function action_outpop_format() {
   update_outpop_format(current_motif);
 }
+
+/*
+ * Find all text nodes in the given container.
+ */
+function text_nodes(container) {
+  var textNodes = [];
+  var stack = [container];
+  // depth first search to maintain ordering when flattened 
+  while (stack.length > 0) {
+    var node = stack.pop();
+    if (node.nodeType == Node.TEXT_NODE) {
+      textNodes.push(node);
+    } else {
+      for (var i = node.childNodes.length-1; i >= 0; i--) {
+        stack.push(node.childNodes[i]);
+      }
+    }
+  }
+  return textNodes;
+}
+
+/*
+ * Get the text out of a specific text node.
+ */
+function node_text(node) {
+  if (node === undefined) {
+    return '';
+  } else if (node.textContent) {
+    return node.textContent;
+  } else if (node.innerText) {
+    return node.innerText;
+  } else {
+    return '';
+  }
+}
+
+/*
+ * Get the text contained within the element.
+ */
+function elem_text(elem, separator) {
+  if (separator === undefined) separator = '';
+  return text_nodes(elem).map(node_text).join(separator);
+}
+
+/*
+ * Sort all rows in the first table body based on the column of the given element and the comparison function.
+ * The sort is not very fast and is intended for small tables only.
+ */
+function sort_table(colEle, compare_function) {
+  //find the parent of colEle that is either a td or th
+  var i, j;
+  var cell = colEle;
+  while (true) {
+    if (cell == null) return;
+    if (cell.nodeType == Node.ELEMENT_NODE && 
+        (cell.tagName.toLowerCase() == "td" || cell.tagName.toLowerCase() == "th")) {
+      break;
+    }
+    cell = cell.parentNode;
+  }
+  //find the parent of cell that is a tr
+  var row = cell;
+  while (true) {
+    if (row == null) return;
+    if (row.nodeType == Node.ELEMENT_NODE && row.tagName.toLowerCase() == "tr") {
+      break;
+    }
+    row = row.parentNode;
+  }
+  //find the parent of row that is a table
+  var table = row;
+  while (true) {
+    if (table == null) return;
+    if (table.nodeType == Node.ELEMENT_NODE && table.tagName.toLowerCase() == "table") {
+      break;
+    }
+    table = table.parentNode;
+  }
+  var column_index = cell.cellIndex;
+  // do a bubble sort, because the tables are so small it doesn't matter
+  var change;
+  var trs = table.tBodies[0].getElementsByTagName('tr');
+  var already_sorted = true;
+  var reverse = false;
+  while (true) {
+    do {
+      change = false;
+      for (i = 0; i < trs.length -1; i++) {
+        var v1 = elem_text(trs[i].cells[column_index]);
+        var v2 = elem_text(trs[i+1].cells[column_index]);
+        if (reverse) {
+          var tmp = v1;
+          v1 = v2;
+          v2 = tmp;
+        }
+        if (compare_function(v1, v2) > 0) {
+          exchange(trs[i], trs[i+1], table);
+          change = true;
+          already_sorted = false;
+          trs = table.tBodies[0].getElementsByTagName('tr');
+        }
+      }
+    } while (change);
+    if (reverse) break;// we've sorted twice so exit
+    if (!already_sorted) break;// sort did something so exit
+    // when it's sorted one way already then sort the opposite way
+    reverse = true;
+  }
+  // put arrows on the headers
+  var headers = table.tHead.getElementsByTagName('tr');
+  for (i = 0; i < headers.length; i++) {
+    for (j = 0; j < headers[i].cells.length; j++) {
+      var cell = headers[i].cells[j];
+      var arrows = cell.getElementsByClassName("sort_arrow");
+      var arrow;
+      if (arrows.length == 0) {
+        arrow = document.createElement("span");
+        arrow.className = "sort_arrow";
+        cell.insertBefore(arrow, cell.firstChild);
+      } else {
+        arrow = arrows[0];
+      }
+      arrow.innerHTML = "";
+      if (j == column_index) {
+        arrow.appendChild(document.createTextNode(reverse ? "\u25B2" : "\u25BC"));
+      }
+    }
+  }
+}
+
+/*
+ * Swap two rows in a table.
+ */
+function exchange(oRowI, oRowJ, oTable) {
+  var i = oRowI.rowIndex;
+  var j = oRowJ.rowIndex;
+   if (i == j+1) {
+    oTable.tBodies[0].insertBefore(oRowI, oRowJ);
+  } if (j == i+1) {
+    oTable.tBodies[0].insertBefore(oRowJ, oRowI);
+  } else {
+    var tmpNode = oTable.tBodies[0].replaceChild(oRowI, oRowJ);
+    if(typeof(oRowI) != "undefined") {
+      oTable.tBodies[0].insertBefore(tmpNode, oRowI);
+    } else {
+      oTable.appendChild(tmpNode);
+    }
+  }
+}
+
+/*
+ * Compare two E-values which may be very small.
+ */
+function compare_evalues(v1, v2) {
+  var e1 = sci2log(v1);
+  var e2 = sci2log(v2);
+  if (e1 < e2) return -1;
+  else if (e1 > e2) return 1;
+  return 0;
+}
+
+/*
+ * Compare two counts.
+ */
+function compare_counts(v1, v2) {
+  var re = /(\d+)\s*\/\s*\d+/;
+  var m1 = re.exec(v1);
+  var m2 = re.exec(v2);
+  if (m1 == null && m2 == null) return 0;
+  if (m1 == null) return -1;
+  if (m2 == null) return 1;
+  return parseInt(m2[1]) - parseInt(m1[1]);
+}
+
+/*
+ * Compare two sequence words.
+ */
+function compare_words(v1, v2) {
+  return v1.localeCompare(v2);
+}
+
+

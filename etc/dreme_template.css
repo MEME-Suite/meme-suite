@@ -118,7 +118,6 @@ td.match_evalue, td.match_count {
   padding-right: 20px;
 }
 
-
 div.tabArea {
   font-size: 80%;
   font-weight: bold;
@@ -169,64 +168,6 @@ div.tabMain.base {
 
 div.tabMain.top {
   margin-bottom: 5px;
-}
-
-div.tabCenter {
-  max-width: 100%;
-  overflow-x: auto;
-  height: 200px;
-  overflow-y: hidden;
-}
-
-div.preview_btn {
-  border: 2px solid white;
-  height: 16px;
-  width: 16px;
-  font-size: 12px;
-  line-height: 16px;
-  text-align: center;
-  cursor: pointer;
-}
-div.preview_btn + div.preview_btn {
-  margin-top: 3px;
-}
-
-div.preview_btn.active {
-  border: 2px solid black;
-  cursor: default;
-}
-
-div.preview_btn:hover {
-  background-color: black;
-  color: white;
-  border-color: black;
-}
-
-div.preview_btn.active:hover {
-  background-color: white;
-  color: black;
-  border-color: black;
-}
-
-
-div.preview_btn_box {
-  position: absolute;
-  left: 0px;
-  top: 0px;
-  padding: 3px;
-}
-
-div.preview_logo_box {
-  height: 50px;
-  overflow-y: hidden;
-}
-
-div.preview_btn_box + div.preview_logo_box {
-  margin-left: 25px;
-}
-
-div.preview_box {
-  position: relative;
 }
 
 div.grey_background {
@@ -332,13 +273,6 @@ table.programs.alphabet_dna tr.dna_only {
   display: table-row;
 }
 
-div.programs_scroll {
-  width: 100%; 
-  height: 90px; 
-  overflow-y: auto; 
-  overflow-x: hidden;
-  margin: 0 auto; 
-}
 table.inputs {
   margin-top: 20px;
   border-collapse:collapse;

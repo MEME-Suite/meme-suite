@@ -439,7 +439,7 @@ function add_cell(row, node, cls, click_action) {
   var cell = row.insertCell(row.cells.length);
   if (node) cell.appendChild(node);
   if (cls && cls !== "") cell.className = cls;
-  if (click_action) cell.onclick = click_action;
+  if (click_action) cell.addEventListener("click", click_action, false);
 }
 
 /*
@@ -460,10 +460,10 @@ function add_header_cell(row, node, help_topic, cls) {
  *
  * Add a text cell to the table row.
  */
-function add_text_cell(row, text, cls, click_action) {
+function add_text_cell(row, text, cls, action) {
   var node = null;
   if (typeof(text) != 'undefined') node = document.createTextNode(text);
-  add_cell(row, node, cls, click_action);
+  add_cell(row, node, cls, action);
 }
 
 /*
@@ -471,14 +471,19 @@ function add_text_cell(row, text, cls, click_action) {
  *
  * Add a text header cell to the table row.
  */
-function add_text_header_cell(row, text, help_topic, cls) {
+function add_text_header_cell(row, text, help_topic, cls, action) {
   var node = null;
   if (typeof(text) != 'undefined') {
     var nbsp = (help_topic ? "\u00A0" : "");
     var str = "" + text;
     var parts = str.split(/\n/);
     if (parts.length === 1) {
-      node = document.createTextNode(str + nbsp);
+      if (action) {
+        node = document.createElement("span");
+        node.appendChild(document.createTextNode(str + nbsp));
+      } else {
+        node = document.createTextNode(str + nbsp);
+      }
     } else {
       node = document.createElement("span");
       for (var i = 0; i < parts.length; i++) {
@@ -487,6 +492,10 @@ function add_text_header_cell(row, text, help_topic, cls) {
         }
         node.appendChild(document.createTextNode(parts[i]));
       }
+    }
+    if (action) {
+      node.addEventListener("click", action, false);
+      node.style.cursor = "pointer";
     }
   }
   add_header_cell(row, node, help_topic, cls);
