@@ -1,5 +1,10 @@
 
 MemeMenu.blurbs = {
+  "input_sequences": "You can use the MEME Suite tools to discover sequence motifs in sets of related DNA, RNA or protein sequences.  Details on the format of your sequences are given under <dfn>FASTA Sequence</dfn> in the <dfn>File Format Reference</dfn> menu on the left.",
+  "motif_discovery": "<i>De novo</i> discovery of motifs in set(s) of sequences.",
+  "motif_enrichment": "Analyze sequence set(s) for enrichment of known motifs.",
+  "motif_scanning": "Find matches to motif(s) in sequences.",
+  "motif_comparison": "Compare query motif(s) to known motifs.",
   "meme": "<dfn>MEME</dfn> discovers novel, <em>ungapped</em> motifs (recurring, fixed-length patterns) in your <em>nucleotide or protein</em> sequences<nav> (<a href=\"../doc/examples/meme_example_output_files/meme.html\">sample output</a>)</nav>. <dfn>MEME</dfn> splits variable-length patterns into two or more separate motifs.",
   "dreme": "<dfn>DREME</dfn> discovers <em>short</em>, <em>ungapped</em> motifs (recurring, fixed-length patterns) that are <em>relatively</em> enriched in your <em>nucleotide</em> sequences compared with shuffled sequences or your control sequences<nav> (<a href=\"../doc/examples/dreme_example_output_files/dreme.html\">sample output</a>). See this <a href=\"../doc/dreme-tutorial.html\">Tutorial</a> for more information</nav>.",
   "memechip": "<dfn>MEME-ChIP</dfn> performs <em>comprehensive motif analysis</em> (including motif discovery) on LARGE (50MB maximum) sets of <em>nucleotide</em> sequences such as those identified by ChIP-seq or CLIP-seq experiments<nav> (<a href=\"../doc/examples/memechip_example_output_files/index.html\">sample output</a>)</nav>.",
@@ -38,7 +43,7 @@ MemeMenu.data = {
   "topics": [
     {
       "title": "Motif Discovery",
-      "info": "De novo discovery of motifs in set(s) of sequences.",
+      "info": MemeMenu.blurbs["motif_discovery"],
       "server": true,
       "topics": [
         {
@@ -65,7 +70,7 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Motif Enrichment",
-      "info": "Analyze sequence set(s) for enrichment of known motifs.",
+      "info": MemeMenu.blurbs["motif_enrichment"],
       "server": true,
       "topics": [
         {
@@ -93,7 +98,7 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Motif Scanning",
-      "info": "Find matches to motifs in sequences.",
+      "info": MemeMenu.blurbs["motif_scanning"],
       "server": true,
       "topics": [
         {
@@ -120,7 +125,7 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Motif Comparison",
-      "info": "Compare motifs.",
+      "info": MemeMenu.blurbs["motif_comparison"],
       "server": true,
       "topics": [
         {
