@@ -1,8 +1,15 @@
 
 MemeMenu.blurbs = {
-  "input_sequences": "You can use the MEME Suite tools to discover sequence motifs in sets of related DNA, RNA or protein sequences.  Details on the format of your sequences are given under <dfn>FASTA Sequence</dfn> in the <dfn>File Format Reference</dfn> menu on the left.",
+  "input_sequences": "You can use the MEME Suite tools to discover novel (<dfn>Motif Discovery</dfn>) or known (<dfn>Motif Enrichmment</dfn>) sequence motifs in sets of related DNA, RNA or protein sequences.  </br></br>You can also input sets of sequences and scan them for occurrences of motifs (<dfn>Motif Scanning</dfn>).  </br></br>Details on the format of your sequences are given under <dfn>FASTA Sequence</dfn> in the <dfn>File Format Reference</dfn> menu on the left.",
+  "input_motifs": "You can input your own motifs to MEME Suite tools to see if they are enriched in your sequences (<dfn>Motif Enrichment</dfn>), to find out where they occur in known sequences (<dfn>Motif Scanning</dfn>), or to see if they are similar to known motifs (<dfn>Motif Comparison</dfn>).  </br></br>Many motif formats are supported including count matrix, postition weight matrix, aligned sites, and consensus sequence.  </br></br>You can also directly input the motifs contained in the output of the MEME Suite Motif Discovery tools, or a simplified version of that format, which is detailed under <dfn>MEME Motif</dfn> in the <dfn>File Format Reference</dfn> menu on the left.", 
+  "motif_databases": "The MEME Suite provides a large number of databases of known motifs that you can use with the <dfn>Motif Enrichment</dfn> and <dfn>Motif Comparison</dfn> tools. </br></br>The motif databases are also available for you to download and use on your own computer under <dfn>Download MEME Suite and Databases</dfn> in the <dfn>Download & Install</dfn> menu on the left. </br></br>Click here to see descriptions of the available motif databases.",
+  "go_databases": "The MEME Suite provides databases for several organisms for use with the GOMo motif enrichment tool. </br></br>These databases consist of the promoter sequences for all annotated genes in the organism, plus a table listing the Genome Ontology (GO) terms associated with each gene. </br></br>Click here to see descriptions of the available GOMo sequence databases. </br></br>The GOMo databases are also available for you to download and use on your own computer under <dfn>Download MEME Suite and Databases</dfn> in the <dfn>Download & Install</dfn> menu on the left.",
+  "discovered_motifs": "The MEME Suite <dfn>Motif Discovery</dfn> tools output their results as interactive HTML files. </br></br>You can see an example output from each of the tools under <dfn>Motif Discovery</dfn> in the <dfn>Sample Outputs</dfn> menu on the left.",
+  "enriched_motifs": "The MEME Suite <dfn>Motif Enrichment</dfn> tools output their results as interactive HTML files. </br></br>You can see an example output from each of the tools under <dfn>Motif Enrichment</dfn> in the <dfn>Sample Outputs</dfn> menu on the left.",
+  "annotated_motifs": "The MEME Suite <dfn>GOMo</dfn> tool outputs its results as an interactive HTML file. </br></br>You can see an example <dfn>GOMo</dfn> output under <dfn>Motif Enrichment</dfn> in the <dfn>Sample Outputs</dfn> menu on the left, or by clicking here.",
+  "sequence_databases": "The MEME Suite provides a large number of protein and DNA sequence databases.  These include the proteomes, genomes and sets of promoters for many organisms.</br></br>Click here to see descriptions of the available sequence databases.",
   "motif_discovery": "<i>De novo</i> discovery of motifs in set(s) of sequences.",
-  "motif_enrichment": "Analyze sequence set(s) for enrichment of known motifs.",
+  "motif_enrichment": "Analyze sequence set(s) for enrichment of known motifs or motifs you provide.",
   "motif_scanning": "Find matches to motif(s) in sequences.",
   "motif_comparison": "Compare query motif(s) to known motifs.",
   "meme": "<dfn>MEME</dfn> discovers novel, <em>ungapped</em> motifs (recurring, fixed-length patterns) in your <em>nucleotide or protein</em> sequences<nav> (<a href=\"../doc/examples/meme_example_output_files/meme.html\">sample output</a>)</nav>. <dfn>MEME</dfn> splits variable-length patterns into two or more separate motifs.",
@@ -17,7 +24,9 @@ MemeMenu.blurbs = {
   "mast": "<dfn>MAST</dfn> searches sequences for matches to a set of <em>nucleotide</em> or <em>protein</em> motifs, and sorts the sequences by the <em>best combined match</em> to all motifs<nav> (<a href=\"../doc/examples/mast_example_output_files/mast.html\">sample output</a>)</nav>.",
   "mcast": "<dfn>MCAST</dfn> searches sequences for <em>clusters of matches</em> to one or more <em>nucleotide</em> motifs<nav> (<a href=\"../doc/examples/mcast_example_output_files/mcast.html\">sample output</a>)</nav>.",
   "glam2scan": "<dfn>GLAM2Scan</dfn> searches sequences for matches to gapped <em>DNA</em> or <em>protein</em> GLAM2 motifs<nav> <a href=\"../doc/examples/glam2scan_example_output_files/glam2scan.html\">sample output</a>)</nav>.",
-  "tomtom": "<dfn>Tomtom</dfn> compares one or more <em>nucleotide</em> motifs against a database of known motifs (e.g., JASPAR). <dfn>Tomtom</dfn> will rank the motifs in the database and produce an alignment for each significant match<nav> (<a href=\"../doc/examples/tomtom_example_output_files/tomtom.html\">sample output</a>)</nav>."
+  "tomtom": "<dfn>Tomtom</dfn> compares one or more <em>nucleotide</em> motifs against a database of known motifs (e.g., JASPAR). <dfn>Tomtom</dfn> will rank the motifs in the database and produce an alignment for each significant match<nav> (<a href=\"../doc/examples/tomtom_example_output_files/tomtom.html\">sample output</a>)</nav>.",
+  "annotated_sequences": "The MEME Suite <dfn>Motif Scanning</dfn> tools output their results as interactive HTML files. </br></br>You can see an example output from each of the tools under <dfn>Motif Scanning</dfn> in the <dfn>Sample Outputs</dfn> menu on the left.",
+  "aligned_motifs": "The MEME Suite <dfn>Tomtom</dfn> tool outputs its results as an interactive HTML file. </br></br>You can see an example <dfn>Tomtom</dfn> output under <dfn>Motif Comparison</dfn> in the <dfn>Sample Outputs</dfn> menu on the left, or by clicking here."
 };
 
 /*
@@ -74,15 +83,14 @@ MemeMenu.data = {
       "server": true,
       "topics": [
         {
-          "title": "AME",
-          "info": MemeMenu.blurbs["ame"],
-          "url": "tools/ame",
-          "server": true
-        },
-        {
           "title": "CentriMo",
           "info": MemeMenu.blurbs["centrimo"],
           "url": "tools/centrimo",
+          "server": true
+        }, {
+          "title": "AME",
+          "info": MemeMenu.blurbs["ame"],
+          "url": "tools/ame",
           "server": true
         }, {
           "title": "SpaMo",
@@ -166,13 +174,13 @@ MemeMenu.data = {
           "divider": true,
           "title": "Motif Enrichment"
         }, {
-          "title": "AME",
-          "info": "Read documentation on running AME from the command-line.",
-          "url": "doc/ame.html"
-        }, {
           "title": "CentriMo",
           "info": "Read documentation on running CentriMo from the command-line.",
           "url": "doc/centrimo.html"
+        }, {
+          "title": "AME",
+          "info": "Read documentation on running AME from the command-line.",
+          "url": "doc/ame.html"
         }, {
           "title": "SpaMo",
           "info": "Read documentation on running SpaMo from the command-line.",
@@ -260,13 +268,13 @@ MemeMenu.data = {
           "divider": true,
           "title": "Motif Enrichment"
         }, {
-          "title": "AME Sample",
-          "info": "See sample output from AME.",
-          "url": "doc/examples/ame_example_output_files/ame.html"
-        }, {
           "title": "CentriMo Sample",
           "info": "See sample output from CentriMo.",
           "url": "doc/examples/centrimo_example_output_files/centrimo.html"
+        }, {
+          "title": "AME Sample",
+          "info": "See sample output from AME.",
+          "url": "doc/examples/ame_example_output_files/ame.html"
         }, {
           "title": "SpaMo Sample",
           "info": "See sample output from SpaMo",
