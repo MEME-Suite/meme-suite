@@ -41,8 +41,6 @@ BUILT_CONFIG_FILES = \
 SOURCE_ETC_FILES = \
   constants.js.in \
   constants.xsl.in \
-  dreme-to-html.css \
-  dreme-to-html.js \
   logging.conf.in \
   mast-to-html.css \
   mast-to-html.js \
@@ -66,8 +64,6 @@ NORMAL_ETC_FILES = \
   dreme_template.html \
   dreme_template.css \
   dreme_template.js \
-  dreme-to-html.xsl \
-  dreme-to-text.xsl \
   eps_context.js \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
@@ -105,8 +101,6 @@ BUILT_ETC_FILES = \
   constants.js \
   constants.xsl \
   delay_draw.js.xsl \
-  dreme-to-html.css.xsl \
-  dreme-to-html.js.xsl \
   icons.xsl \
   logging.conf \
   mast-to-html.css.xsl \
