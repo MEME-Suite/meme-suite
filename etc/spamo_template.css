@@ -207,7 +207,7 @@ table.sa_summary tr td {
 .overlink div {
   position: absolute;
   width: 100%;
-  height: 50%;
+  height: 33%;
   text-align: center;
   display: none;
 }
