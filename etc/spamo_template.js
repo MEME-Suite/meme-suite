@@ -57,7 +57,7 @@ function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name) {
     canvas.style.visibility = "hidden";
     if (motif_link) motif_link.style.visibility = "hidden";
     if (eps_link) eps_link.style.visibility = "hidden";
-    return;
+    return 0;
   }
   var pspm;
   pspm = new Pspm(pwm, name);
@@ -67,7 +67,7 @@ function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name) {
     make_download(motif_link, pspm.as_meme({"alphabet": alphabet, "with_header": true}), "text/plain", (typeof name == "string" ? name.replace(/ /g, "_") + ".meme" : "motif.meme"));
     motif_link.style.visibility = "visible";
   }
-  canvas.width = canvas.width; // clear canvas
+  canvas.width = 0; // clear canvas
   size_logo_on_canvas(logo, canvas);
   if (eps_link) {
     make_download(eps_link, logo.as_eps(), "application/postscript", (typeof name == "string" ? name.replace(/ /g, "_") + ".eps" : "logo.eps"));
@@ -75,27 +75,28 @@ function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name) {
   }
   canvas.style.visibility = "visible";
   add_draw_task(canvas, new DelayLogoTask(logo, canvas));
-  return canvas;
+  return canvas.width;
 }
 
-function make_minimal_spacing_diagram(spacing) {
+function make_minimal_spacing_diagram(spacing, start, length) {
   "use strict";
   var i, j, canvas, ctx, entry, colours;
   var w, h, g;
   colours = ["#DDD", "#CCC", "#BBB", "#AAA", "#999", "#888", "#777", "#666",
           "#555", "#444", "#333", "#222", "#111", "#000"];
-  w = 9;
+  w = 1;
   h = 2;
-  g = 1;
+  g = 0;
   canvas = document.createElement("canvas");
   canvas.height = 9 * (h + g);
-  canvas.width = data.options.bin_pvalue_calc_range * (w+g);
+  canvas.width = length * (w+g);
   ctx = canvas.getContext('2d');
   ctx.fillStyle = "#EEE";
   ctx.fillRect(0, 0, canvas.width, canvas.height); 
   ctx.fillStyle = "#000"
   for (i = 0; i < spacing.length; i++) {
     entry = spacing[i];
+    if (entry.bin < start || entry.bin >= (start + length)) continue;
     ctx.fillStyle = (i != 0 ? 
         colours[
         Math.min(
@@ -105,8 +106,48 @@ function make_minimal_spacing_diagram(spacing) {
           colours.length - 1)
         ] :
         "red");
-    ctx.fillRect(entry.bin * (w + g), entry.orient * (h + g), w, h);
+    ctx.fillRect((entry.bin - start) * (w + g), entry.orient * (h + g), w, h);
   }
+  return canvas;
+}
+
+function make_compact_graph(secondary) {
+  var i, j;
+  var h = 30;
+  var w = data.options.margin;
+  var bsp = secondary.spacings[0]; // best spacing
+  var counts = [];
+  for (i = 0; i < w; i++) counts[i] = 0;
+  var orients = orient_list[bsp.orient];
+  for (i = 0; i < orients.length; i++) {
+    for (j = 0; j < secondary.counts[orients[i]].length; j++) {
+      counts[j] += secondary.counts[orients[i]][j];
+    }
+  }
+  var count_max = Math.max.apply(null, counts);
+  var spacing_bins = {};
+  for (i = 0; i < secondary.spacings.length; i++) {
+    if (secondary.spacings[i].orient != bsp.orient) continue;
+    spacing_bins[secondary.spacings[i].bin] = true;
+  }
+  var canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height); 
+  ctx.fillStyle = "black";
+  for (i = 0; i < w; i++) {
+    if (spacing_bins[i]) continue;
+    ctx.fillRect(i, h, 1, -(h * (counts[i] / count_max)));
+  }
+  ctx.fillStyle = "red";
+  for (i = 1; i < secondary.spacings.length; i++) {
+    var spacing = secondary.spacings[i];
+    if (spacing.orient != bsp.orient) continue;
+    ctx.fillRect(spacing.bin, h, 1, -(h * (counts[spacing.bin] / count_max)));
+  }
+  ctx.fillRect(bsp.bin, h, 1, -(h * (counts[bsp.bin] / count_max)));
   return canvas;
 }
 
@@ -185,6 +226,44 @@ function draw_overview_graph(manager) {
       manager.spacing.orient + ".eps");
 }
 
+function best_window(orient, range, req_bin, max_bin, spacings) {
+  var i;
+  var left = Math.max(req_bin - range + 1, 0);
+  var right = Math.min(req_bin + range - 1, max_bin);
+  var size = right - left + 1;
+  var starts = [];
+  for (i = 0; i < size; i++) starts[i] = 0;
+  var peak_i = 0;
+  var peak_pvalue = 1;
+  for (i = 0; i < spacings.length; i++) {
+    var spacing = spacings[i];
+    if (spacing.orient == orient && spacing.bin >= left && spacing.bin <= right) {
+      starts[spacing.bin - left] = Math.log(spacing.pvalue);
+      if (spacing.pvalue < peak_pvalue) {
+        peak_pvalue = spacing.pvalue;
+        peak_i = spacing.bin - left;
+      }
+    }
+  }
+  for (i = 1; i < size; i++) starts[i] += starts[i - 1];
+  var best_log_pvalues = 0;
+  var best_peak_dist = range;
+  var best_i = [];
+  for (i = 0; i < (size - range + 1); i++) {
+    var log_pvalues = starts[i + range - 1] - starts[i];
+    var peak_dist = Math.abs((range / 2) - peak_i + i);
+    if (log_pvalues < best_log_pvalues || 
+        (log_pvalues == best_log_pvalues && peak_dist < best_peak_dist)) {
+      best_log_pvalues = log_pvalues;
+      best_peak_dist = peak_dist;
+      best_i = [i];
+    } else if (log_pvalues == best_log_pvalues && peak_dist == best_peak_dist) {
+      best_i.push(i);
+    }
+  }
+  return (best_i.length > 0 ? left + best_i[0] : req_bin - Math.round(range / 2));
+}
+
 function draw_sg(manager) {
   "use strict";
   var canvas, ctx;
@@ -202,7 +281,11 @@ function draw_sg(manager) {
   if (manager.highlight_selected) {
     hl[manager.spacing.bin] = "red";
   }
-  var graph = new SpamoOrientGraph(manager.secondary.counts, orient_list[manager.spacing.orient], data.options.bin_pvalue_calc_range, hl);
+  var range = 20;
+  var max_bin = data.options.margin - manager.secondary.motif.len;
+  var start = best_window(manager.spacing.orient, range, manager.spacing.bin, max_bin, manager.secondary.spacings);
+  var bin_size = data.options.bin_size;
+  var graph = new SpamoOrientGraph(manager.secondary.counts, orient_list[manager.spacing.orient], start, range, bin_size, hl);
   canvas.width = canvas.width; // clear the canvas
   ctx = canvas.getContext('2d');
   var eps_ctx = new EpsContext(ctx, canvas.width, canvas.height);
@@ -368,7 +451,7 @@ function update_sequence_list(manager) {
 }
 
 function update_selected_spacing(manager) {
-  var slogo_out, desc, seqs_desc;
+  var slogo_out, desc, seqs_desc, lwidth;
   slogo_out = manager.block.querySelector(".sa_slogo_out");
   slogo_out.width = 0;
   desc =  " g" + manager.spacing.bin + " o" + manager.spacing.orient;
@@ -377,26 +460,35 @@ function update_selected_spacing(manager) {
       manager.block.querySelector(".sa_slogo_out_eps"),
       manager.spacing.inferred_pwm, false,
       manager.secondary.motif.id + " near " + manager.primary.motif.id + desc);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"),
+  lwidth = 0;
+  lwidth = make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"),
       manager.block.querySelector(".sa_align_up_pos_meme"),
       manager.block.querySelector(".sa_align_up_pos_eps"),
       manager.spacing.alignment_pwm[0], true,
       "alignseqs up+ " + seqs_desc);
-  make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"),
+  lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"),
       manager.block.querySelector(".sa_align_up_neg_meme"),
       manager.block.querySelector(".sa_align_up_neg_eps"),
       manager.spacing.alignment_pwm[1], true,
-      "alignseqs up- " + seqs_desc);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"),
+      "alignseqs up- " + seqs_desc), lwidth);
+  lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"),
       manager.block.querySelector(".sa_align_dn_pos_meme"),
       manager.block.querySelector(".sa_align_dn_pos_eps"),
       manager.spacing.alignment_pwm[2], true,
-      "alignseqs dn+ " + seqs_desc);
-  make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"),
+      "alignseqs dn+ " + seqs_desc), lwidth);
+  lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"),
       manager.block.querySelector(".sa_align_dn_neg_meme"),
       manager.block.querySelector(".sa_align_dn_neg_eps"),
       manager.spacing.alignment_pwm[3], true,
-      "alignseqs dn- " + seqs_desc);
+      "alignseqs dn- " + seqs_desc), lwidth);
+  manager.block.querySelector(".sa_align_scroll").style.width = lwidth + "px";
+  var scroller = manager.block.querySelector(".sa_align_scrollbox");
+  var scroll = Math.max(scroller.scrollWidth - scroller.offsetWidth, 0) / 2;
+  scroller.scrollLeft = scroll;
+  manager.block.querySelector(".sa_scroll_up_pos").scrollLeft = scroll;
+  manager.block.querySelector(".sa_scroll_dn_pos").scrollLeft = scroll;
+  manager.block.querySelector(".sa_scroll_up_neg").scrollLeft = scroll;
+  manager.block.querySelector(".sa_scroll_dn_neg").scrollLeft = scroll;
   make_alignment_eps(manager);
   make_secondary_pair_eps(manager);
   update_sequence_list(manager);
@@ -435,16 +527,16 @@ function update_selected_secondary(manager) {
     node.appendChild(document.createTextNode((typeof text !== "undefined" ? text : defval)));
   }
   var name, table, tbody, tr, i;
-  var spacings, spacing;
+  var spacings = manager.secondary.spacings;
+  var best_sp = (spacings.length > 0 ? spacings[0] : null);
   // fill in details of the secondary
   name = manager.block.querySelector(".sa_name");
   name.innerHTML = "";
   name.appendChild(make_name(manager.secondary.motif));
   _set_text(manager.block.querySelector(".sa_cluster"), manager.secondary.cluster.motif.id);
-  _set_text(manager.block.querySelector(".sa_evalue"), (manager.secondary.spacings[0].pvalue * manager.nmotifs).toExponential(2));
-  _set_text(manager.block.querySelector(".sa_gap"), manager.secondary.spacings[0].bin);
-  _set_text(manager.block.querySelector(".sa_orient"), orient_desc[manager.secondary.spacings[0].orient]);
-
+  _set_text(manager.block.querySelector(".sa_evalue"), (best_sp.pvalue * manager.nmotifs).toExponential(2));
+  _set_text(manager.block.querySelector(".sa_gap"), best_sp.bin);
+  _set_text(manager.block.querySelector(".sa_orient"), orient_desc[best_sp.orient]);
   // fill in the secondary logo
   make_logo(manager.block.querySelector(".sa_slogo_in"), manager.secondary.motif, false);
   // get the spacings table
@@ -455,9 +547,8 @@ function update_selected_secondary(manager) {
   }
   // now add all spacings
   tbody = document.createElement("tbody");
-  spacings = manager.secondary.spacings;
   for (i = 0; i < spacings.length; i++) {
-    spacing = spacings[i];
+    var spacing = spacings[i];
     tr = document.createElement("tr");
     tr.className = "sa_sp_row orient_" + spacing.orient;
     add_text_cell(tr, spacing.bin, "sa_sp_gap"); // spacing gap
@@ -468,6 +559,7 @@ function update_selected_secondary(manager) {
     tbody.appendChild(tr);
   }
   table.appendChild(tbody);
+  
 }
 
 function make_secondary_handler(manager, secondary, row) {
@@ -553,17 +645,20 @@ function make_lock_handler(secondary) {
 }
 
 function create_secondary_row(manager, secondary) {
-  var secondary_motif;
-  var best_sp, evalue, gap;
-  var tr, chk_lock;
-  best_sp = secondary.spacings[0];
-  evalue = (best_sp.pvalue * manager.nmotifs);
-  gap = (best_sp.bin * data.options.bin_size);
-  if (data.options.bin_size > 1) gap = "" + gap + "-" + (gap + data.options.bin_size - 1);
+  // get the best spacing (if one exists)
+  var best_sp = (secondary.spacings.length > 0 ? secondary.spacings[0] : null);
+  // create the string describing the evalue
+  var evalue_str = (best_sp.pvalue * manager.nmotifs).toExponential(2);
+  // create the string describing the best gap
+  var gap = (best_sp.bin * data.options.bin_size);
+  var gap_end = gap + data.options.bin_size - 1;
+  var gap_str = "" + gap + (gap_end > gap ? " - " + gap_end : "");
+  // create the string describing the orientation
+  var orient_str = orient_desc[best_sp.orient];
   // create the row
-  tr = document.createElement("tr");
+  var tr = document.createElement("tr");
   tr.className = "sa_row";
-  chk_lock = document.createElement("input");
+  var chk_lock = document.createElement("input");
   chk_lock.type = "checkbox";
   chk_lock.checked = secondary.locked;
   chk_lock.addEventListener("click", make_lock_handler(secondary), false);
@@ -571,10 +666,10 @@ function create_secondary_row(manager, secondary) {
   add_text_cell(tr, secondary.motif.id, "sa_id"); // secondary motif id
   add_text_cell(tr, secondary.motif.alt, "sa_id"); // secondary motif alt
   add_text_cell(tr, secondary.cluster.motif.id, "sa_cluster"); // cluster
-  add_text_cell(tr, evalue.toExponential(2), "sa_evalue");// secondary best spacing E-value
-  add_text_cell(tr, gap, "sa_gap");
-  add_text_cell(tr, orient_desc[best_sp.orient]);
-  add_cell(tr, make_minimal_spacing_diagram(secondary.spacings), "sa_spacings"); // spacing diagram
+  add_text_cell(tr, evalue_str, "sa_evalue");// secondary best spacing E-value
+  add_text_cell(tr, gap_str, "sa_gap");
+  add_text_cell(tr, orient_str);
+  add_cell(tr, make_compact_graph(secondary), "sa_spacings"); // spacing diagram // make_minimal_spacing_diagram(secondary.spacings, 0, 150)
   tr.addEventListener("click", make_secondary_handler(manager, secondary, tr), false);
   tr.addEventListener("mouseover", make_hover_handler(secondary), false);
   tr.addEventListener("mouseout", dehover_handler, false);
@@ -636,22 +731,89 @@ function make_contr_seqs_format_handler(manager) {
   };
 }
 
+function make_alignment_scroll_handler(scroller, up_pos, dn_pos, up_neg, dn_neg) {
+  return function(e) {
+    var left = scroller.scrollLeft;
+    up_pos.scrollLeft = left;
+    dn_pos.scrollLeft = left;
+    up_neg.scrollLeft = left;
+    dn_neg.scrollLeft = left;
+  };
+}
+
+function parse_filter_bins(field) {
+  if (field.disabled) return null;
+  var value = field.value;
+  if (!/^[0-9,\- ]*$/.test(value)) return null;
+  try {
+    // set all the bins to off
+    var bins = [];
+    var i;
+    for (i = 0; i < data.options.bin_pvalue_calc_range; i += data.options.bin_size) bins.push(false);
+    // split the input into parts
+    var re = /(\d+|-|,)/g;
+    var m;
+    var items = [];
+    while (m = re.exec(value)) items.push(m[1]);
+    // process the parts
+    var last = -1; // track the last used item
+    for (i = 0; i < items.length; i++) {
+      var num1, num2;
+      if (items[i] == "-") { // found a dash indicating a range
+        // check that there is a number before that hasn't been used already
+        if ((i - 1) <= last) throw new Error("Range start already used");
+        if (!/^\d+$/.test(items[i - 1])) throw new Error("Range start not a number");
+        num1 = parseInt(items[i - 1]);
+        // check that there is a number after
+        if ((i + 1) >= items.length) throw new Error("Range end not available");
+        if (!/^\d+$/.test(items[i + 1])) throw new Error("Range end not a number");
+        num2 = parseInt(items[i + 1]);
+        // swap them if the first is larger than the second
+        if (num1 > num2) {
+          var temp = num1;
+          num1 = num2;
+          num2 = temp;
+        }
+        // update the last used item and skip over the second number we used
+        last = ++i;
+      } else if (items[i] == ",") { // found a comma which we can safely skip
+        // update the last used item
+        last = i;
+        continue;
+      } else { // by a process of elimination this must be a number
+        // check to see if there is a next item and if it is a dash indicating a range
+        if ((i + 1) < items.length && items[i + 1] == "-") continue; // range upcomming so don't process this one yet
+        // parse the number as a range of size one
+        num1 = parseInt(items[i]);
+        num2 = num1;
+        // update the last used item
+        last = i;
+      }
+      // mark any bins touched by the gap range
+      for (i = num1; i <= num2; i++) {
+        bins[Math.floor(i / data.options.bin_size)] = true;
+      }
+    }
+    // return the filtered bins
+    return bins;
+  } catch (err) {
+    return null;
+  }
+}
+
 function make_sort_handler(manager) {
   return function(e) {
     var sort_input, filter_top, filter_id, filter_name, filter_cluster,
-        filter_evalue, filter_bin_gap, value;
-    var sort_fns = [cmp_secondaries_by_id, cmp_secondaries_by_alt,
-             cmp_secondaries_by_cluster, make_cmp_secondaries_by_evalue, 
-             cmp_secondaries_by_gap, cmp_secondaries_by_orientation,
-             cmp_secondaries_by_spacing];
+        filter_evalue, value;
     var sci_num_re = /^\s*([+]?\d+(?:\.\d+)?)(?:[eE]([+-]\d+))?\s*$/;
-
+    // set number of results to return (excluding locked)
     filter_top = manager.block.querySelector(".sa_filter_ipt_top");
     if (!filter_top.disabled && /^\s*\d+\s*$/.test(value = filter_top.value)) {
       manager.filter_top = parseInt(value);
     } else {
       manager.filter_top = null;
     }
+    // set filter on ID
     filter_id = manager.block.querySelector(".sa_filter_ipt_id");
     if (!filter_id.disabled) {
       try { manager.filter_id = new RegExp(filter_id.value, "i"); }
@@ -659,6 +821,7 @@ function make_sort_handler(manager) {
     } else {
       manager.filter_id = null;
     }
+    // set filter on name
     filter_name = manager.block.querySelector(".sa_filter_ipt_name");
     if (!filter_name.disabled) {
       try { manager.filter_name = new RegExp(filter_name.value, "i"); }
@@ -666,6 +829,7 @@ function make_sort_handler(manager) {
     } else {
       manager.filter_name = null;
     }
+    // set filter on cluster
     filter_cluster = manager.block.querySelector(".sa_filter_ipt_cluster");
     if (!filter_cluster.disabled) {
       try { manager.filter_cluster = new RegExp(filter_cluster.value, "i"); }
@@ -673,61 +837,23 @@ function make_sort_handler(manager) {
     } else {
       manager.filter_cluster = null;
     }
+    // set filter on evalue
     filter_evalue = manager.block.querySelector(".sa_filter_ipt_ev");
     if (!filter_evalue.disabled && sci_num_re.test(value = filter_evalue.value)) {
       manager.filter_pvalue = parseFloat(value) / manager.nmotifs;
     } else {
       manager.filter_pvalue = null;
     }
-    filter_bin_gap = manager.block.querySelector(".sa_filter_ipt_gap");
-    if (!filter_bin_gap.disabled && /^[0-9,\- ]*$/.test(value = filter_bin_gap.value)) {
-      try {
-        var re = /(\d+|-|,)/g;
-        var items = [];
-        var m, last, num1, num2, temp;
-        // set all the bins to off
-        manager.filter_bins = [];
-        for (i = 0; i < data.options.bin_pvalue_calc_range;
-            i += data.options.bin_size) manager.filter_bins.push(false);
-        // split the input into parts
-        while (m = re.exec(value)) items.push(m[1]);
-        // process
-        last = -1;
-        for (i = 0; i < items.length; i++) {
-          if (items[i] == "-") {
-            if ((i - 1) <= last) throw new Error("Range start already used");
-            if (!/^\d+$/.test(items[i - 1])) throw new Error("Range start not a number");
-            num1 = parseInt(items[i - 1]);
-            if ((i + 1) >= items.length) throw new Error("Range end not available");
-            if (!/^\d+$/.test(items[i + 1])) throw new Error("Range end not a number");
-            num2 = parseInt(items[i + 1]);
-            if (num1 > num2) {
-              temp = num1;
-              num1 = num2;
-              num2 = temp;
-            }
-            last = ++i;
-          } else if (items[i] == ",") {
-            last = i;
-            continue;
-          } else {
-            if ((i + 1) < items.length && items[i + 1] == "-") continue;
-            num1 = parseInt(items[i]);
-            num2 = num1;
-            last = i;
-          }
-          for (i = num1; i <= num2; i++) {
-            manager.filter_bins[Math.floor(i / data.options.bin_size)] = true;
-          }
-        }
-      } catch (err) {
-        manager.filter_bins = null;
-      }
-    } else {
-      manager.filter_bins = null;
-    }
+    // set filter on bins
+    manager.filter_bins = parse_filter_bins(manager.block.querySelector(".sa_filter_ipt_gap"));
+    // set sort function
+    var sort_fns = [cmp_secondaries_by_id, cmp_secondaries_by_alt,
+             cmp_secondaries_by_cluster, make_cmp_secondaries_by_evalue, 
+             cmp_secondaries_by_gap, cmp_secondaries_by_orientation,
+             cmp_secondaries_by_spacing];
     sort_input = manager.block.querySelector(".sa_sort");
     manager.sort = sort_fns[parseInt(sort_input.value, 10)](manager.filter_bins);
+    // update the displayed table of results
     update_secondaries_list(manager);
   };
 }
@@ -853,6 +979,14 @@ function make_spacing_analysis() {
     setup_highlight(manager, i);
     // add event listener to format selector
     block.querySelector(".sa_contr_seqs_format").addEventListener("click", make_contr_seqs_format_handler(manager), false);
+    block.querySelector(".sa_align_scrollbox").addEventListener("scroll",
+        make_alignment_scroll_handler(
+          block.querySelector(".sa_align_scrollbox"),
+          block.querySelector(".sa_scroll_up_pos"),
+          block.querySelector(".sa_scroll_dn_pos"),
+          block.querySelector(".sa_scroll_up_neg"),
+          block.querySelector(".sa_scroll_dn_neg")
+          ), false);
     container.appendChild(block);
     // populate the list of secondaries
     update_secondaries_list(manager);
@@ -918,6 +1052,7 @@ function cmp_secondaries_by_evalue(a, b) {
  * cmp_secondaries_by_id
  */
 function cmp_secondaries_by_id(allowed_bins) {
+  var ev_cmp = make_cmp_secondaries_by_evalue(allowed_bins);
   return function(a, b) {
     var a_alt, b_alt;
     if (a.motif.id < b.motif.id) {
@@ -932,7 +1067,7 @@ function cmp_secondaries_by_id(allowed_bins) {
     } else if (a_alt > b_alt) {
       return 1;
     }
-    return cmp_secondaries_by_evalue(a, b);
+    return ev_cmp(a, b);
   };
 }
 
@@ -940,6 +1075,7 @@ function cmp_secondaries_by_id(allowed_bins) {
  * cmp_secondaries_by_alt
  */
 function cmp_secondaries_by_alt(allowed_bins) {
+  var ev_cmp = make_cmp_secondaries_by_evalue(allowed_bins);
   return function(a, b) {
     var a_alt, b_alt;
     a_alt = (typeof a.motif.alt === "string" ? a.motif.alt : "");
@@ -954,7 +1090,7 @@ function cmp_secondaries_by_alt(allowed_bins) {
     } else if (a.motif.id > b.motif.id) {
       return 1;
     }
-    return cmp_secondaries_by_evalue(a, b);
+    return ev_cmp(a, b);
   };
 }
 
@@ -962,11 +1098,12 @@ function cmp_secondaries_by_alt(allowed_bins) {
  * cmp_secondaries_by_cluster
  */
 function cmp_secondaries_by_cluster(allowed_bins) {
+  var ev_cmp = make_cmp_secondaries_by_evalue(allowed_bins);
   return function(a, b) {
     var cluster_cmp;
-    cluster_cmp = cmp_secondaries_by_evalue(a.cluster, b.cluster);
+    cluster_cmp = ev_cmp(a.cluster, b.cluster);
     if (cluster_cmp != 0) return cluster_cmp;
-    return cmp_secondaries_by_evalue(a, b);
+    return ev_cmp(a, b);
   };
 }
 
@@ -974,6 +1111,7 @@ function cmp_secondaries_by_cluster(allowed_bins) {
  * cmp_secondaries_by_gap
  */
 function cmp_secondaries_by_gap(allowed_bins) {
+  var ev_cmp = make_cmp_secondaries_by_evalue(allowed_bins);
   return function(a, b) {
     var a_space, b_space;
     if (a === b) return 0;
@@ -984,7 +1122,7 @@ function cmp_secondaries_by_gap(allowed_bins) {
     } else if (a_space.bin > b_space.bin) {
       return 1;
     }
-    return cmp_secondaries_by_evalue(a, b);
+    return ev_cmp(a, b);
   };
 }
 
@@ -992,6 +1130,7 @@ function cmp_secondaries_by_gap(allowed_bins) {
  * cmp_secondaries_by_orientation
  */
 function cmp_secondaries_by_orientation(allowed_bins) {
+  var ev_cmp = make_cmp_secondaries_by_evalue(allowed_bins);
   return function(a, b) {
     var a_space, b_space;
     if (a === b) return 0;
@@ -1002,7 +1141,7 @@ function cmp_secondaries_by_orientation(allowed_bins) {
     } else if (a_space.orient > b_space.orient) {
       return 1
     }
-    return cmp_secondaries_by_evalue(a, b);
+    return ev_cmp(a, b);
   };
 }
 

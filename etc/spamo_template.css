@@ -204,7 +204,8 @@ table.sa_summary tr td {
   margin-right: auto;
   background-color: rgba(255, 255, 255, 0.8);
 }
-.overlink div {
+.overlink span {
+  display: block;
   position: absolute;
   width: 100%;
   height: 33%;
@@ -212,17 +213,33 @@ table.sa_summary tr td {
   display: none;
 }
 
-.overlink:hover div {
+.overlink:hover span {
   display: block;
 }
 
-.overlink div.top {
+.overlink span.top {
   top: 0;
 }
-.overlink div.base {
+.overlink span.base {
   bottom: 0;
 }
 
 .pop_content dl dt {
   font-weight: bold;
+}
+
+.sa_align_scrollbox {
+  width: 500px;
+  overflow-x: auto;
+}
+
+.sa_align_scroll {
+  height: 1px;
+  width: 1px;
+  display: inline-block;
+}
+
+.sa_scroll_up_pos, .sa_scroll_up_neg, .sa_scroll_dn_pos, .sa_scroll_dn_neg {
+ width: 500px;
+ overflow-x: hidden
 }

@@ -219,12 +219,11 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -keepprimary     by default all occurrences of the primary other\n"
     "                     than the chosen one are erased to reduce the\n"
     "                     number of motifs whose apparent enrichment is due\n"
-    "                     to multiple occurrences of the primary moiff. Ifi\n"
+    "                     to multiple occurrences of the primary motif. If\n"
     "                     the same file is specified for the primary and\n"
     "                     secondary motifs, then this option will override\n"
     "                     erasing and primary-primary spacings will be\n"
     "                     analyzed.\n"
-    "                     is excluded but specifying this option keeps it\n"
     "    -inc <pattern>   name pattern to select as secondary motif; may be\n"
     "                     repeated; default: all motifs are used\n"
     "    -exc <pattern>   name pattern to exclude as secondary motif; may be\n"
@@ -1611,6 +1610,11 @@ void output_spacings_json(JSONWR_T *json, SECONDARY_MOTIF_T* smotif) {
   LINKLST_T *sigseqs;
   LINK_T *node;
   int quad, i;
+  if (smotif->sig_count < 1) {
+    fprintf(stderr, "WARNING: Skipping motif because it has no spacings."
+        " This should not happen so report it please!");
+    return;
+  }
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "idx", smotif->idx);
   jsonwr_property(json, "counts");

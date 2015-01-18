@@ -1172,7 +1172,7 @@ char *get_consensus(
     for (n = 0; n < N; n++) { // current depth 
       if (n < alph_size_core(dataset->alph)) {
         if (letterv[n].value < min_prob) {
-          string[(n*w)+i] = (n==0 ? 'x' : ' '); // below cutoff 
+          string[(n*w)+i] = (n==0 ? alph_wildcard(dataset->alph) : ' '); // below cutoff 
         } else {
           string[(n*w)+i] = letterv[n].letter; // set n'th consensus 
         }

@@ -69,6 +69,7 @@ BUILT_PYTHON_LIB = \
   fasta-hamming-enrich.py
 
 NORMAL_PYTHON_LIB = \
+  alphabet.py \
   hypergeometric.py \
   sequence.py
 
