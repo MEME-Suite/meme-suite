@@ -10,7 +10,7 @@ our @EXPORT_OK = qw();
 use XML::Parser::Expat;
 
 my $RPT_ONE = 0; # occur once only (default)
-my $RPT_OPT = 1; # optionaly occur once
+my $RPT_OPT = 1; # repeat zero or more times
 my $RPT_ALO = 2; # repeat one or more times
 my $RPT_ANY = 3; # repeat any number of times
 
@@ -74,9 +74,9 @@ my $ST_IN_MODEL = [
   {ELE => 'negfile', RPT => $RPT_OPT},
   {ELE => 'kmer', RPT => $RPT_OPT},
   {ELE => 'ncopies', RPT => $RPT_OPT},
-  {ELE => 'wg', CHARS => 1, END => \&_end_ele_wg},
-  {ELE => 'ws', CHARS => 1, END => \&_end_ele_ws},
-  {ELE => 'endgaps', CHARS => 1, END => \&_end_ele_endgaps},
+  {ELE => 'wg', RPT => $RPT_OPT, CHARS => 1, END => \&_end_ele_wg},
+  {ELE => 'ws', RPT => $RPT_OPT, CHARS => 1, END => \&_end_ele_ws},
+  {ELE => 'endgaps', RPT => $RPT_OPT, CHARS => 1, END => \&_end_ele_endgaps},
   {ELE => 'minsites', CHARS => 1, END => \&_end_ele_minsites},
   {ELE => 'maxsites', CHARS => 1, END => \&_end_ele_maxsites},
   {ELE => 'wnsites', CHARS => 1, END => \&_end_ele_wnsites},

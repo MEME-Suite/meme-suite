@@ -875,7 +875,7 @@
       <div class="subsection">
         <a name="command" />
         <h5>Command line summary</h5>
-        <textarea rows="1" style="width:100%;" readonly="readonly">
+        <textarea rows="5" style="width:100%;" readonly="readonly">
           <xsl:value-of select="/dreme/model/command_line"/>
         </textarea>
         <br />

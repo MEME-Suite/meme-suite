@@ -472,7 +472,7 @@
       a problem with the GOMo software.<br />
       <br />
       Command:<br />
-      <textarea rows="2" class="cmd" readonly="readonly" >
+      <textarea rows="5" class="cmd" readonly="readonly" >
         <xsl:value-of select="/gomo/program/@cmd"/>
       </textarea><br />
       <br />
