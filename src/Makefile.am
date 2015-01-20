@@ -77,6 +77,7 @@ PROGS = \
   mast2txt \
   mcast \
   meme2images \
+  meme2meme \
   motif-shuffle-columns \
   motiph \
   pmp_bf \
@@ -377,6 +378,10 @@ mcast_SOURCES = mcast.c
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la
 meme2images_SOURCES = meme2images.c
+
+meme2meme_CFLAGS = $(AM_CFLAGS)
+meme2meme_LDADD = libcommon.la
+meme2meme_SOURCES = meme2meme.c
 
 mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmm_LDADD = libcommon.la 

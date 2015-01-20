@@ -109,7 +109,6 @@ BUILT_UTILS = \
   meme-get-motif \
   meme-rename \
   meme_xml_to_html \
-  meme2meme \
   nmica2meme \
   priority2meme \
   psp-gen \
