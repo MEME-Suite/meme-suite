@@ -16,6 +16,9 @@
         margin-left: auto;
         margin-right: auto;
       }
+      div.prog div.prog_logo {
+        font-size: 20px;
+      }
       table.prog div.prog_logo {
         font-size: 9px;
       }
@@ -78,6 +81,8 @@
         </div>
       </div>
     </noscript>
+    <div id="memesuite_blurb" class="pop_content blurb" data-id="memesuite"></div>
+
     <div id="input_sequences_blurb" class="pop_content blurb" data-id="input_sequences"></div>
     <div id="motif_databases_blurb" class="pop_content blurb" data-id="motif_databases"></div>
     <div id="input_motifs_blurb" class="pop_content blurb" data-id="input_motifs"></div>
@@ -120,10 +125,18 @@
     </div>
 
     <div class="content_box">
-      <div class="memesuitelogo">
-        <h1>The MEME Suite</h1>
-        <h2>Motif-based sequence analysis tools</h2>
+      <div class="prog">
+        <a href=doc/overview.html data-blurb="memesuite_blurb" id="memesuite_hdr">
+	<div class="prog_logo">
+	  <h1>The MEME Suite</h1>
+	  <h2>Motif-based sequence analysis tools</h2>
+	</div>
+        </a>
       </div>
+      </br>
+      <script>    
+	setup_blurb(document.getElementById("memesuite_hdr"));
+      </script>    
       <noscript>
         The MEME Suite web application requires the use of JavaScript
         <br />

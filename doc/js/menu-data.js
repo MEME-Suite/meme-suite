@@ -1,5 +1,6 @@
 
 MemeMenu.blurbs = {
+  "memesuite": "The MEME Suite allows the biologist to discover novel motifs in collections of unaligned nucleotide or protein sequences, and to perform a wide variety of other motif-based analyses.  </br></br> It provides <dfn>motif discovery algorithms</dfn> using both probabilistic (MEME) and discrete models (MEME), which have complementary strengths.  It also allows discovery of motifs with <dfn>arbitrary insertions and deletions</dfn> (GLAM2).  MEME-ChIP performs a <dfn>comprehensive motif-based analysis of ChIP-seq</dfn> and other large sequence datasets.  </br></br>In addition to motif discovery, you can also perform several kinds of motif enrichment analysis using compendia of known motifs:  measuring the <dfn>positional enrichment</dfn> of sequences for known motifs (CentriMo), measuring the <dfn>relative enrichment</dfn> between two sets of sequences, detecting <dfn>preferred spacings</dfn> between pairs of motifs (SpaMo) and identifying the <dfn>biological roles</dfn> of motifs (GOMo).  </br></br>The MEME Suite also provides tools for <dfn>scanning sequences</dfn> for matches to motifs (FIMO, MAST and GLAM2Scan), scanning for clusters of motifs (MCAST).  </br></br>Finally, you can <dfn>compare motifs</dfn> to known motifs using Tomtom.</br></br>Position the cursor on the diagram below and/or click for more information on the tools in the MEME suite and information on their inputs and outputs.",
   "input_sequences": "You can use the MEME Suite tools to discover novel (<dfn>Motif Discovery</dfn>) or known (<dfn>Motif Enrichmment</dfn>) sequence motifs in sets of related DNA, RNA or protein sequences.  </br></br>You can also input sets of sequences and scan them for occurrences of motifs (<dfn>Motif Scanning</dfn>).  </br></br>Details on the format of your sequences are given under <dfn>FASTA Sequence</dfn> in the <dfn>File Format Reference</dfn> menu on the left.",
   "input_motifs": "You can input your own motifs to MEME Suite tools to see if they are enriched in your sequences (<dfn>Motif Enrichment</dfn>), to find out where they occur in known sequences (<dfn>Motif Scanning</dfn>), or to see if they are similar to known motifs (<dfn>Motif Comparison</dfn>).  </br></br>Many motif formats are supported including count matrix, postition weight matrix, aligned sites, and consensus sequence.  </br></br>You can also directly input the motifs contained in the output of the MEME Suite Motif Discovery tools, or a simplified version of that format, which is detailed under <dfn>MEME Motif</dfn> in the <dfn>File Format Reference</dfn> menu on the left.", 
   "motif_databases": "The MEME Suite provides a large number of databases of known motifs that you can use with the <dfn>Motif Enrichment</dfn> and <dfn>Motif Comparison</dfn> tools. </br></br>The motif databases are also available for you to download and use on your own computer under <dfn>Download MEME Suite and Databases</dfn> in the <dfn>Download & Install</dfn> menu on the left. </br></br>Click here to see descriptions of the available motif databases.",
@@ -148,7 +149,7 @@ MemeMenu.data = {
       "info": "Read (command line) help pages for all the tools in the MEME Suite. This documentation can help you understand how the web-based tools work and how to best use them.  Each help page describes the inputs and outputs of a tool when you run it from the command line after installing MEME Suite on your computer.",
       "topics": [ 
         {
-          "title": "All command-line tools",
+          "title": "OVERVIEW",
           "info": "See help pages for all the tools in the MEME Suite.",
           "url": "doc/overview.html"
         }, {
@@ -327,6 +328,14 @@ MemeMenu.data = {
           "title": "Markov Background Model",
           "info": "Background letter frequencies can be specified to MEME Suite tools using this Markov model based format.",
           "url": "doc/bfile-format.html"
+        }, {
+          "title": "Position-specific prior (PSP)",
+          "info": "Priors (weights) on each position in each input sequence can be specified to MEME by a file in PSP format. These priors allow the user to bias the search for motifs by MEME.",
+          "url": "doc/psp-format.html"
+        }, {
+          "title": "Dirichlet Mixtures",
+          "info": "Dirichlet mixture priors capture the tendency of certain letters (e.g., protein residues) to align with each other. These priors allow the user to bias the search for motifs by MEME and GLAM2.",
+          "url": "doc/dmix-format.html"
         }, {
           "title": "Other Supported Formats",
           "info": "See the complete list of formats that are documented in the MEME Suite.",
