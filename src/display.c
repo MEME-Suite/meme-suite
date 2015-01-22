@@ -1164,7 +1164,8 @@ void print_wij(
 /**********************************************************************/
 /*      get_consensus
 
-        Get the consensus string from a motif.
+  Get the consensus string from a motif.
+
   For each position, N consensus letters are found.
   If no letter has probability > min_prob,
         'x' is written for the first consensus
@@ -1710,9 +1711,13 @@ static int lv_compare(
   const LETTER_VALUE *lv1, *lv2;
   lv1 = (const LETTER_VALUE *) v1;
   lv2 = (const LETTER_VALUE *) v2;
-  if (lv1->value == lv2->value) return 0;
+  if (lv1->value > lv2->value) return -1;
   if (lv1->value < lv2->value) return 1;
-  return -1;
+  if (lv1->value == lv2->value) {
+    if (lv1->letter < lv2->letter) return -1;
+    if (lv1->letter > lv2->letter) return 1;
+    return 0;
+  }
 } /* lv_compare */
 
 

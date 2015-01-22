@@ -137,8 +137,10 @@ void read_psp_file(
     // Check that double-stranded prior is symmetrical.
     // Check that prior sums to 0<sum<=1.
     double psp_sum = 0;
+    double fudge = 1e-16;
     for (i=1; i<length; i++) {
       psp_sum += pospriors[i];
+      if (pospriors[i] == 0) pospriors[i] += fudge;	// Fudge factor
       if (pospriors[i] <= 0 || pospriors[i]>1) {	// Illegal entry?
 	fprintf(stderr, "Illegal value (%f) in PSP record %s at position %d.\n"
 	  "All entries must be in range (0..1]\n", pospriors[i], sample_name, i);
