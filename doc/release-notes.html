@@ -32,6 +32,20 @@
                 <li>Fixed bug when PSP files contain zeros; 1e-16 is now added to those entries.
               </ul>
             </li>
+            <li>SpaMo
+               <ul>
+                 <li>The elimination of overly similar sequences has been sped up using a
+                        heuristic optimization.  A bug was also eliminated that caused the
+                        comparison to involve only the given strands of DNA sequences rather
+                        than both strands.
+                 <li>By default, all sequences containing ambiguous characters in the margins
+                        around the primary motif are now removed. This is necessary for the
+                        new heuristic similarity search.  It also helps insure that the
+                        uniformity assumption of random motif occurrences since sites with
+                        ambiguous characters are not scored.  This check is turned off when
+                        the similarity search is disabled using the "-shared" switch.
+               </ul>
+            </li>
             <li>taipale2meme
                <ul>
                  <li>Changed naming of multiple motifs for
