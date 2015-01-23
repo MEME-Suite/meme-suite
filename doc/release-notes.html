@@ -60,16 +60,6 @@
 			suggesting either 1) the regions are repetitive or 2) the actual secondary
 			or primary motif sites are distinct from the respective primary and secondary
 			motifs used in the analysis.
-                 <li>The elimination of overly similar sequences has been sped up using a 
-			heuristic optimization.  A bug was also eliminated that caused the
-			comparison to involve only the given strands of DNA sequences rather
-			than both strands.
-		 <li>By default, all sequences containing ambiguous characters in the margins
-			around the primary motif are now removed. This is necessary for the 
-			new heuristic similarity search.  It also helps insure that the 
-			uniformity assumption of random motif occurrences since sites with
-			ambiguous characters are not scored.  This check is turned off when
-			the similarity search is disabled using the "-shared" switch.
 		  <li>A tab-delimitted text output file "spamo.txt" is now created for
 			easy parsing by other programs.
                   <li>The new -text switch causes SpaMo to create <b>only</b> the text
