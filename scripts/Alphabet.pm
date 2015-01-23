@@ -61,8 +61,8 @@ sub _error {
   my $line_info = '';
   my $file_info = '';
   $line_info = 'on line ' . $self->{line_no} . ' ' if ($self->{line_no});
-  $file_info = '"' . $self->{file_name} . '"' if ($self->{file_name});
-  push(@{$self->{errors}}, "Invalid alphabet file $file_info- $line_info$reason\n");
+  $file_info = 'file "' . $self->{file_name} . '"' if ($self->{file_name});
+  push(@{$self->{errors}}, "Invalid alphabet $file_info- $line_info$reason\n");
 }
 
 sub parse_header {

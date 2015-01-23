@@ -7,7 +7,7 @@ require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT_OK = qw();
 
-use Data::Dumper;
+#use Data::Dumper;
 use XML::Parser::Expat;
 use Scalar::Util qw(looks_like_number);
 
@@ -315,8 +315,8 @@ sub _valid {
 sub _call {
   my $self = shift;
   my ($call, @args) = @_;
-  print "CALL $call\n";
-  print Dumper(@args);
+  #print "CALL $call\n";
+  #print Dumper(@args);
   if (defined($self->{handlers}->{$call}) &&  !$self->has_errors()) {
     $self->{handlers}->{$call}($self->{userdata}, @args);
   }

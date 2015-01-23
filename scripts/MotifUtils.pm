@@ -500,7 +500,7 @@ sub intern_to_meme {
 
   # Print the motif.
   $output .= meme_header($motif->{bg}, $motif->{strands}) if $add_header;
-  $output .= "MOTIF ".$motif->{id}." ".$motif->{alt}."\n\n";
+  $output .= "MOTIF ".$motif->{id}.(defined($motif->{alt}) ? " ".$motif->{alt} : "")."\n\n";
   $output .= $log_odds if ($add_pssm);
   $output .= $letter_prob if ($add_pspm);
   $output .= "URL ".$motif->{url}."\n\n" if ($motif->{url});

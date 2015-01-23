@@ -30,12 +30,12 @@ sub parse_done {
 
 sub has_errors {
   my $self = shift;
-  return $self->{parser}->has_errors();
+  return $self->{parser}->has_errors() or $self->{alph}->has_errors();
 }
 
 sub get_errors {
   my $self = shift;
-  return $self->{parser}->get_errors();
+  return ($self->{parser}->get_errors(), $self->{alph}->get_errors());
 }
 
 sub get_motifs {
@@ -61,7 +61,7 @@ sub _init {
   my $sax = new MemeSAX($self, 
     start_alphabet => \&_alphabet,
     handle_alphabet_letter => \&_alph_letter,
-    handle_ambigs_letter => \&_alph_letter,
+    end_alphabet => \&_alphabet_done,
     handle_sequence => \&_sequence,
     handle_strands => \&_strands,
     start_background_frequencies => \&_bg_source,
@@ -86,19 +86,30 @@ sub _init {
   $self->{sym_map} = {}; # maps letter_id to symbol
   $self->{seq_map} = {}; # maps sequence ids to sequences
   $self->{bg} = {};
+  $self->{alph} = new Alphabet();
   $self->{counter} = undef;
 }
 
 sub _alphabet {
   my $self = shift;
-  my ($is_dna, $length) = @_;
-  $self->{bg}->{dna} = $is_dna;
+  my ($type, $name) = @_;
+  $self->{alph}->parse_header($name);
+  if ($self->{alph}->has_errors()) {
+
+  }
 }
 
 sub _alph_letter {
   my $self = shift;
-  my ($letter_id, $symbol) = @_;
-  $self->{sym_map}->{$letter_id} = $symbol;
+  my ($id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
+  $self->{sym_map}->{$id} = $symbol;
+  $self->{alph}->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
+}
+
+sub _alphabet_done {
+  my $self = shift;
+  $self->{alph}->parse_done();
+  $self->{bg}->{alph} = $self->{alph};
 }
 
 sub _sequence {
@@ -132,10 +143,11 @@ sub _start_motif {
   my ($id, $name, $width, $sites, $llr, $ic, $re, 
     $bayes_threshold, $e_value, $elapsed_time, $url) = @_;
 
+  my $alph = $self->{alph};
   my %pspm = ();
   my %pssm = ();
-  my @syms = ($self->{bg}->{dna} ? qw(A C G T) : qw(A C D E F G H I K L M N P Q R S T V W Y));
-  foreach my $sym (@syms) {
+  for (my $i = 0; $i < $alph->size_core(); $i++) {
+    my $sym = $alph->char($i);
     $pspm{$sym} = [];
     $pssm{$sym} = [];
   }
@@ -144,6 +156,7 @@ sub _start_motif {
     bg => $self->{bg},
     strands => $self->{strands},
     id => $name, 
+    alt => 'MEME',
     url => $url, 
     width => $width, 
     sites => $sites,

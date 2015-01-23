@@ -30,12 +30,12 @@ sub parse_done {
 
 sub has_errors {
   my $self = shift;
-  return $self->{parser}->has_errors();
+  return $self->{parser}->has_errors() or $self->{alph}->has_errors();
 }
 
 sub get_errors {
   my $self = shift;
-  return $self->{parser}->get_errors();
+  return ($self->{parser}->get_errors(), $self->{alph}->get_errors());
 }
 
 sub get_motifs {
@@ -59,6 +59,10 @@ sub _init {
   my $self = shift;
 
   my $sax = new DremeSAX($self, 
+    'start_alphabet' => \&_start_alphabet,
+    'handle_letter' => \&_handle_letter,
+    'end_alphabet' => \&_end_alphabet,
+    'handle_strands' => \&_handle_strands,
     'handle_background' => \&_handle_background,
     'start_motif' => \&_start_motif,
     'end_motif' => \&_end_motif,
@@ -67,19 +71,46 @@ sub _init {
   $self->{parser} = $sax;
   $self->{queue} = [];
   $self->{motif} = undef;
+  $self->{alph} = new Alphabet();
+  $self->{strands} = undef;
   $self->{bg} = {};
 
+}
+
+sub _start_alphabet {
+  my $self = shift;
+  my ($name) = @_;
+  $self->{alph}->parse_header($name);
+}
+
+sub _handle_letter {
+  my $self = shift;
+  my ($id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
+  $colour = hex($colour) if defined $colour;
+  $self->{alph}->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
+}
+
+sub _end_alphabet {
+  my $self = shift;
+  $self->{alph}->parse_done();
+  $self->{bg}->{alph} = $self->{alph};
+}
+
+sub _handle_strands {
+  my $self = shift;
+  my ($strands) = @_;
+  $self->{strands} = ($strands eq 'both' ? 2 : ($strands eq 'forward' ? 1 : 0));
 }
 
 sub _handle_background {
   my $self = shift;
   my (@probs) = @_;
   my $bg = $self->{bg};
-  # TODO FIXME use the probs
-#  $bg->{A} = $A;
-#  $bg->{C} = $C;
-#  $bg->{G} = $G;
-#  $bg->{T} = $T;
+  my $alph = $self->{alph};
+  for (my $i = 0; $i < $alph->size_core(); $i++) {
+    my $sym = $alph->char($i);
+    $bg->{$sym} = $probs[$i];
+  }
 }
 
 sub _start_motif {
@@ -87,15 +118,17 @@ sub _start_motif {
   my ($id, $seq, $length, $nsites, $p, $n, $pvalue, $evalue, $unerased_evalue) = @_;
   
   my %pspm = ();
-  my @syms = qw(A C G T);
-  foreach my $sym (@syms) {
+  my $alph = $self->{alph};
+  for (my $i = 0; $i < $alph->size_core(); $i++) {
+    my $sym = $alph->char($i);
     $pspm{$sym} = [];
   }
 
   my $motif = {
     bg => $self->{bg},
-    strands => 2,
+    strands => $self->{strands},
     id => $seq, 
+    alt => 'DREME',
     width => $length, 
     sites => $nsites,
     pseudo => 0,
@@ -115,13 +148,12 @@ sub _end_motif {
 sub _handle_pos {
   my $self = shift;
   my (@probs) = @_;
-  # TODO FIXME use the probs
-#  my $i = $pos - 1;
-#  my $motif = $self->{motif};
-#  $motif->{pspm}->{A}->[$i] = $A;
-#  $motif->{pspm}->{C}->[$i] = $C;
-#  $motif->{pspm}->{G}->[$i] = $G;
-#  $motif->{pspm}->{T}->[$i] = $T;
+  my $alph = $self->{alph};
+  my $pspm = $self->{motif}->{pspm};
+  for (my $i = 0; $i < $alph->size_core(); $i++) {
+    my $sym = $alph->char($i);
+    push(@{$pspm->{$sym}}, $probs[$i]);
+  }
 }
 
 1;
