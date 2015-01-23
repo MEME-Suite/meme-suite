@@ -16,60 +16,137 @@
     <h2>MEME Suite Release Notes</h2>
       <hr>
       <p>
-        <b>MEME version 4.XX -- </b>
+        <b>MEME version 4.10.1 -- Jan 27, 2014</b>
       </p>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
-	    <li>Improved Web Pages
+            <li>Improved Web Pages
               <ul>
                 <li>Updated the schematic on the home page and added more "hover" blurbs
-		explaining what tools and databases do.
+                explaining what tools and databases do.</li>
               </ul>
             </li>
-	    <li>meme
+            <li>Improved test scripts
               <ul>
-                <li>Fixed bug when PSP files contain zeros; 1e-16 is now added to those entries.
+                <li>Updated the testing scripts to work with Automake's
+                custom test driver specification.</li>
+                <li>Split the tests into a file per program to make maintaince
+                easier.</li>
+              </ul>
+            </li>
+            <li>CentriMo
+              <ul>
+                <li>Added "Region Position" sort to allowing sorting from left to right.</li>
+                <li>Renamed "Region Center" sort to "Region Distance".</li>
+              </ul>
+            </li>
+            <li>FIMO
+              <ul>
+                <li>Improved the XML to HTML stylesheet.</li>
+              </ul>
+            </li>
+            <li>MCAST
+              <ul>
+                <li>Improved the XML to HTML stylesheet.</li>
               </ul>
             </li>
             <li>SpaMo
                <ul>
                  <li>The elimination of overly similar sequences has been sped up using a
-                        heuristic optimization.  A bug was also eliminated that caused the
-                        comparison to involve only the given strands of DNA sequences rather
-                        than both strands.
+                  heuristic optimization.</li>
                  <li>By default, all sequences containing ambiguous characters in the margins
-                        around the primary motif are now removed. This is necessary for the
-                        new heuristic similarity search.  It also helps insure that the
-                        uniformity assumption of random motif occurrences since sites with
-                        ambiguous characters are not scored.  This check is turned off when
-                        the similarity search is disabled using the "-shared" switch.
-               </ul>
-            </li>
-            <li>taipale2meme
-               <ul>
-                 <li>Changed naming of multiple motifs for
-		same TF to start with _1 (rather than no _).
-		 <li>Fixed bug that was giving motifs duplicate
-		names when _2 was reached.
+                  around the primary motif are now removed. This is necessary for the
+                  new heuristic similarity search.  It also helps insure that the
+                  uniformity assumption of random motif occurrences since sites with
+                  ambiguous characters are not scored.  This check is turned off when
+                  the similarity search is disabled using the "-shared" switch.
+                  </li>
                </ul>
             </li>
             <li>getsize
                <ul>
                  <li>Added capacity to perform efficient, higher-order
-		  shuffling of FASTA sequences.
+                 shuffling of FASTA sequences.</li>
                </ul>
             </li>
-            <li>Build and installation
+            <li>update-sequence-db
               <ul>
-                <li>
-                  <code>--enable-opt</code>
-                  now enables aggressive optimization (<code>-O3</code>)
-                  when compiling with <code>gcc</code>
-                </li>
+                <li>Added extra configuration file options for updater URLs so
+                in theory local mirrors can be used.</li>
               </ul>
-            </ul>
+            </li>
+            <li>beeml2meme
+              <ul>
+                <li>Added ability to process multiple files.</li>
+                <li>Added ability to draw alternate ID and URL from a snapshot
+                of a specific Uniprobe webpage.</li>
+              </ul>
+            </li>
+            <li>iupac2meme
+              <ul>
+                <li>Added ability to invert the meaning of a symbol group with '^'.
+                For example with a DNA motif [A] would match A but [^A] would
+                match C, G, or T.</li>
+              </ul>
+            </li>
+            <li>taipale2meme
+               <ul>
+                 <li>Changed naming of multiple motifs for
+                 same TF to start with _1 (rather than no _).</li>
+                 <li>Fixed bug that was giving motifs duplicate
+                 names when _2 was reached.</li>
+               </ul>
+            </li>
+            <li>README
+              <ul>
+                <li>Reformatted the README as Markdown styled text.</li>
+              </ul>
+            </li>
           </ul>
+        </li>
+        <li><b>Bug fixes</b>
+          <ul>
+            <li>CentriMo
+              <ul>
+                <li>Ensure rounding up on window sites for the text output. 
+                The text output was using bankers rounding which occasionally
+                caused different results to the rounding displayed in the HTML
+                output.</li>
+              </ul>
+            </li>
+            <li>FIMO
+              <ul>
+                <li>Fixed PSP reader to honor --parse-genomic-coord option.</li>
+                <li>Removed unused --max-seq-length option.</li>
+                <li>Changed FIMO to not attempt to rewind the file when reading
+                from standard input. FIMO will now report an error when you
+                attempt to scan more than one motif when reading the sequences
+                from standard input because handing multiple motifs requires
+                rewinding the file with FIMO's current architecture.</li>
+              </ul>
+            </li>
+            <li>MEME
+              <ul>
+                <li>Fixed bug when PSP files contain zeros; 1e-16 is now added to those entries.</li>
+              </ul>
+            </li>
+            <li>MCAST
+              <ul>
+                <li>Fixed bugs in purging of low score matches when max stored matched reached.</li>
+                <li>Fixed GC ranging and match purging code.</li>
+              </ul>
+            </li>
+            <li>SpaMo
+              <ul>
+                <li>A bug was eliminated that caused the sequence similarity
+                comparison to involve only the given strands of DNA sequences
+                rather than both strands.</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
       <hr>
       <p>
         <b>MEME version 4.10.0 -- May 6, 2014</b>
