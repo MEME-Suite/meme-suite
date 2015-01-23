@@ -16,9 +16,6 @@
         margin-left: auto;
         margin-right: auto;
       }
-      div.prog div.prog_logo {
-        font-size: 20px;
-      }
       table.prog div.prog_logo {
         font-size: 9px;
       }
@@ -125,17 +122,14 @@
     </div>
 
     <div class="content_box">
-      <div class="prog">
-        <a href=doc/overview.html data-blurb="memesuite_blurb" id="memesuite_hdr">
-	<div class="prog_logo">
-	  <h1>The MEME Suite</h1>
-	  <h2>Motif-based sequence analysis tools</h2>
-	</div>
-        </a>
+      <a href=doc/overview.html data-blurb="memesuite_blurb" id="memesuite_hdr">
+      <div class="memesuitelogo">
+        <h1>The MEME Suite</h1>
+        <h2>Motif-based sequence analysis tools</h2>
       </div>
-      </br>
+      </a>
       <script>    
-	setup_blurb(document.getElementById("memesuite_hdr"));
+        setup_blurb(document.getElementById("memesuite_hdr"));
       </script>    
       <noscript>
         The MEME Suite web application requires the use of JavaScript
