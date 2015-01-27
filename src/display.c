@@ -1713,11 +1713,11 @@ static int lv_compare(
   lv2 = (const LETTER_VALUE *) v2;
   if (lv1->value > lv2->value) return -1;
   if (lv1->value < lv2->value) return 1;
-  if (lv1->value == lv2->value) {
-    if (lv1->letter < lv2->letter) return -1;
-    if (lv1->letter > lv2->letter) return 1;
-    return 0;
-  }
+  // value is equal
+  if (lv1->letter < lv2->letter) return -1;
+  if (lv1->letter > lv2->letter) return 1;
+  // letter is equal
+  return 0;
 } /* lv_compare */
 
 
