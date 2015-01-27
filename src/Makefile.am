@@ -631,6 +631,7 @@ EXTRA_DIST = \
   tree.h \
   ureadseq.h \
   user.h \
+  ushuffle.h \
   utest.h \
   utils.h \
   wiggle-reader.h \
