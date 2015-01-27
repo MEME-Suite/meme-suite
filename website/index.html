@@ -37,31 +37,31 @@
       }
     </style>
     <script>
-      function show_blurb(elem, topic) {
+      function show_blurb(blurb_owner, anchor, topic) {
         "use strict";
         var pop;
-        pop = $(elem.getAttribute("data-blurb"))
+        pop = $(blurb_owner.getAttribute("data-blurb"))
         //must make the popup visible to measure it or it has zero width
         pop.style.display = 'block';
-        position_popup(elem, pop);
+        position_popup(anchor ? anchor : blurb_owner, pop);
       }
 
-      function hide_blurb(elem) {
+      function hide_blurb(blurb_owner) {
         "use strict";
         var pop;
-        pop = $(elem.getAttribute("data-blurb"))
+        pop = $(blurb_owner.getAttribute("data-blurb"))
         pop.style.display = 'none';
       }
 
-      function setup_blurb(elem) {
+      function setup_blurb(blurb_owner, anchor) {
         "use strict";
         var blurb;
-        if (elem.hasAttribute("data-blurb")) {
-          elem.addEventListener("mouseover", function() {
-            show_blurb(elem);
+        if (blurb_owner.hasAttribute("data-blurb")) {
+          blurb_owner.addEventListener("mouseover", function() {
+            show_blurb(blurb_owner, anchor);
           }, false);
-          elem.addEventListener("mouseout", function() {
-            hide_blurb(elem);
+          blurb_owner.addEventListener("mouseout", function() {
+            hide_blurb(blurb_owner);
           }, false);
         }
       }
@@ -176,24 +176,19 @@
         <area shape="rect" coords="557,165,640,223" href="doc/examples/tomtom_example_output_files/tomtom.html" alt="Aligned_motifs" data-blurb="aligned_motifs_blurb"/>
 
       </map>
-      <img src="doc/images/webserver_schema.png" class="schema" alt="Web Tools Schema"
+      <img class="schema" id="schema" src="doc/images/webserver_schema.png" alt="Web Tools Schema"
       usemap="#webserver_schema_map" width=675/>
       <script>
         // add popup blurbs to the map
         (function() {
-          var all_area, i;
+          var all_area, img, i;
+          img = document.getElementById("schema");
           all_area = document.querySelectorAll("area");
           for (i = 0; i < all_area.length; i++) {
-            setup_blurb(all_area[i]);
+            setup_blurb(all_area[i], img);
           }
         })();
       </script>
-<!--
-      <p style="font-size: larger;">
-        To use one of the online tools either click on a logo below or select a
-        tool from the menu on the left side of the page.
--->
-      </p>
       <hr/>
       <table class="prog">
         <tr>
