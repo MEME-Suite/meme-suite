@@ -519,12 +519,14 @@ def count_seqs_with_words(seqs, minw, maxw, alph, given_only=False):
             for i in range(0, slen-w+1):
                 # get the current word
                 word = s[i : i+w];
-                # skip word if it contains an ambiguous character FIXME change to use alph
-                if (1 in [c in word for c in "nN"]):
-                    continue
-                # count the number of sequences containing each word in list
-                update_seqs_with_words(seqs_with_words, word, seq_no, 
-                        alph, given_only)
+                # skip word if it contains an ambiguous character
+                for c in word:
+                    if not alph.isCoreSymbol(c):
+                        break
+                else:
+                    # count the number of sequences containing each word in list
+                    update_seqs_with_words(seqs_with_words, word, seq_no,
+                            alph, given_only)
 
     # return the dictionary of sequence counts
     return seqs_with_words
@@ -1747,11 +1749,11 @@ def main():
     #
     if _verbosity >= NORMAL_VERBOSE:
         print "Reading positive sequences", pos_seq_file_name, "..."
-    pos_seqs = sequence.convert_ambigs(sequence.readFASTA(pos_seq_file_name, None, True))
+    pos_seqs = sequence.convert_ambigs(sequence.readFASTA(pos_seq_file_name, None, True), alph)
     if neg_seq_file_name:
         if _verbosity >= NORMAL_VERBOSE:
             print "Reading negative sequences", neg_seq_file_name, "..."
-        neg_seqs = sequence.convert_ambigs(sequence.readFASTA(neg_seq_file_name, None, True))
+        neg_seqs = sequence.convert_ambigs(sequence.readFASTA(neg_seq_file_name, None, True), alph)
     else:
         # use dinucleotide-shuffled positive sequences
         if _verbosity >= NORMAL_VERBOSE:

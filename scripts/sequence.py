@@ -569,16 +569,13 @@ class PWM(Motif):
                 if (last < len(line)):
                     eps_fh.write(line[last:])
 
-def convert_ambigs(strings):
-    """Convert U->T and DNA IUPAC-->N
+def convert_ambigs(strings, alph):
+    """Convert aliases to prime symbol and ambiguous to wildcard
        in each of a list of strings.  Changes are made in place.
     """
-    ms = string.maketrans("URYKMBVDHSW", "TNNNNNNNNNN")
+    ms = alph.translator(False)
     for i in range(len(strings)):
-	# make upper case and replace all DNA IUPAC characters with N
-	# replace U with T
-	strings[i] = strings[i].upper()
-	strings[i] = strings[i].translate(ms)
+        strings[i] = strings[i].translate(ms)
     return(strings)
 
 
