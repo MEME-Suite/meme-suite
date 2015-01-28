@@ -25,7 +25,19 @@
       table.overview tr:nth-child(1):hover {
         background-color: inherit;
       }
-
+      table.logos {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      table.logos td {
+        margin: 0 20px;
+      }
+      p.funding {
+        font-size: large;
+      }
+      hr {
+        margin-top: 50px;
+      }
     </style>
   </head>
   <body>
@@ -402,7 +414,7 @@
         <tr>
           <td><a href="fasta-dinucleotide-shuffle.html">fasta-dinucleotide-shuffle</a></td>
           <td>Shuffle the letters in each sequence in a file of FASTA file of nucleotide sequences, 
-		preserving the dinucleotide frequencies.</td>
+                preserving the dinucleotide frequencies.</td>
         </tr>
 
         <tr>
@@ -582,13 +594,13 @@
         <tr>
           <td><a href="psp-format.html">Position-Specific Priors (PSP)</a></td>
           <td>Priors (weights) on each position in each input sequence that can bias the 
-  	  search for motifs by MEME.</td>
+          search for motifs by MEME.</td>
         </tr>
         <tr>
           <td><a href="dmix-format.html">Dirichlet Mixtures</a></td>
           <td>A Dirichlet mixture file specifies residues' tendencies to align with one another, 
-	  and is the basis for scoring columns of aligned residues in MEME and GLAM2.
-  	  </td>
+          and is the basis for scoring columns of aligned residues in MEME and GLAM2.
+          </td>
         <tr>
           <td><a href="fasta-format.html">FASTA Sequence</a></td>
           <td>DNA or protein sequences.</td>
@@ -620,10 +632,9 @@
         <tr>
           <td><a href="mhmm-format.html">MHMM</a></td>
           <td>The motif-based hidden Markov model format used by mhmmscan, which
-	underlies the MCAST tool.</td>
+        underlies the MCAST tool.</td>
         </tr>
         -->
-      </tbody>
       </tbody>
 
       <tbody>
@@ -641,56 +652,50 @@
           <td>A list of changes included in the latest release.</td>
         </tr>
       </tbody>
-      </table>
+    </table>
 
     <hr/>
-    <h3 style="font-weight: normal;">
-      Maintenance and development of the MEME Suite is funded by the 
-      National Center for Research Resources grant NIH/NCRR R01 RR021692.
-      The MEME Suite web server is funded by the 
-      <a href= "http://www.sdsc.edu/NBCR">National Biomedical Computation Resource</a>.
-    </h3>
+    <p class="funding">Maintenance and development of the MEME Suite is 
+    funded by grant R01&nbsp;GM103544 from the 
+    <a href="http://www.nih.gov">National Institutes of Health</a>.</p>
+    <p class="funding">The MEME Suite web server is funded by the 
+    <a href= "http://nbcr.ucsd.edu">National Biomedical Computation Resource</a>.</p>
     <hr/>
-    <b><font>Developed and maintained by:</font></b>
-    <table align="center">
+    <h4>Developed and maintained by:</h4>
+    <table class="logos">
       <tr>
         <td>
           <a href="http://www.uq.edu.au">
-            <img src="images/uq_logo.png" border="0" alt="[UQ logo]" hspace="20"/>
+            <img src="images/uq_logo.png" alt="UQ logo">
           </a>
         </td>
         <td>
           <a href="http://www.washington.edu">
-            <img src="images/UWlogo150p.gif" border="0" alt="[UW logo]" hspace="20"/>
+            <img src="images/UWlogo150p.gif" alt="UW logo">
           </a>
         </td>
         <td>
-          <a href="http://infopath.ucsd.edu">
-            <img src="images/ucsd_logo.png" border="0" alt="[UCSD logo]" hspace="20"/>
+          <a href="http://www.ucsd.edu">
+            <img src="images/ucsd_logo.png" alt="UCSD logo">
           </a>
         </td>
         <td>
           <a href="http://www.sdsc.edu">
-            <img src="images/sdsc_logo.png" border="0" alt="[SDSC logo]" hspace="20"/>
+            <img src="images/sdsc_logo.png" alt="SDSC logo">
           </a>
         </td>
       </tr>
     </table>
-    <table align="center">
+    <table class="logos">
       <tr>
         <td>
-          <a href="http://nbcr.net">
-            <img src="images/nbcr_logo_trans.gif" border="0" alt="[NBCR logo]" hspace="20"/>
+          <a href="http://nbcr.ucsd.edu">
+            <img src="images/nbcr_logo_trans.gif" alt="NBCR logo">
           </a>
         </td>
         <td>
           <a href="http://www.cbrc.jp">
-            <img src="images/cbrc_logo.png" border="0" alt="[CBRC logo]" hspace="20"/>
-          </a>
-        </td>
-        <td>
-          <a href="http://www.ncrr.nih.gov">
-            <img src="images/ncrr_logo.gif" border="0" alt="[NCRR logo]" hspace="20"/>
+            <img src="images/cbrc_logo.png" alt="CBRC logo">
           </a>
         </td>
       </tr>
