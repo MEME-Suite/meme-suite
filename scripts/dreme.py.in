@@ -1757,7 +1757,7 @@ def main():
         if _verbosity >= NORMAL_VERBOSE:
             print "Shuffling positive sequences..."
         random.seed(seed)               # so repeatable!
-        neg_seqs = [ shuffle.dinuclShuffle(s) for s in pos_seqs ]
+        neg_seqs = [ shuffle.dinuclShuffle(s, alph) for s in pos_seqs ]
 
     # get background frequencies of *negative* sequences for use in output
     neg_freqs = get_probs(neg_seqs, alph)
