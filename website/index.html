@@ -35,6 +35,9 @@
       .blurb nav {
         display: none;
       }
+      p.funding {
+        font-size: large;
+      }
     </style>
     <script>
       function show_blurb(blurb_owner, anchor, topic) {
@@ -131,11 +134,6 @@
       <script>    
         setup_blurb(document.getElementById("memesuite_hdr"));
       </script>    
-      <noscript>
-        The MEME Suite web application requires the use of JavaScript
-        <br />
-        Javascript doesn't seem to be available on your browser.
-      </noscript>
       <map name="webserver_schema_map">
         <area shape="rect" coords="9,9,100,105" href="doc/fasta-format.html" alt="INPUT_SEQUENCES" data-blurb="input_sequences_blurb"/>
         <area shape="rect" coords="20,120,82,170" href="db/motifs" alt="motif_databases" data-blurb="motif_databases_blurb"/>
@@ -339,14 +337,13 @@
         })();
       </script>
       <hr/>
-      <p style="font-size: large;">
-        Maintenance and development of the MEME Suite is funded by the 
-        National Center for Research Resources grant NIH/NCRR R01 RR021692.
-        The MEME Suite web server is funded by the 
-        <a href= "http://www.sdsc.edu/NBCR">National Biomedical Computation Resource</a>.
-      </p>
+      <p class="funding">Maintenance and development of the MEME Suite is 
+      funded by grant R01&nbsp;GM103544 from the 
+      <a href="http://www.nih.gov">National Institutes of Health</a>.</p>
+      <p class="funding">The MEME Suite web server is funded by the 
+      <a href= "http://nbcr.ucsd.edu">National Biomedical Computation Resource</a>.</p>
       <hr/>
-      <b><font>Developed and maintained by:</font></b>
+      <b>Developed and maintained by:</b>
       <table class="logos">
         <tr>
           <td>
@@ -360,7 +357,7 @@
             </a>
           </td>
           <td>
-            <a href="http://infopath.ucsd.edu">
+            <a href="http://www.ucsd.edu">
               <img src="doc/images/ucsd_logo.png" alt="UCSD logo">
             </a>
           </td>
@@ -374,18 +371,13 @@
       <table class="logos">
         <tr>
           <td>
-            <a href="http://nbcr.net">
+            <a href="http://nbcr.ucsd.edu">
               <img src="doc/images/nbcr_logo_trans.gif" alt="NBCR logo">
             </a>
           </td>
           <td>
             <a href="http://www.cbrc.jp">
               <img src="doc/images/cbrc_logo.png" alt="CBRC logo">
-            </a>
-          </td>
-          <td>
-            <a href="http://www.ncrr.nih.gov">
-              <img src="doc/images/ncrr_logo.gif" alt="NCRR logo">
             </a>
           </td>
         </tr>
