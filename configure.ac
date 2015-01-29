@@ -532,6 +532,7 @@ AC_CONFIG_FILES([Makefile \
     tests/fasta-center/Makefile \
     tests/fimo/Makefile \
     tests/glam2/Makefile \
+    tests/glam2scan/Makefile \
     tests/gomo/Makefile \
     tests/mast/Makefile \
     tests/mcast/Makefile \
