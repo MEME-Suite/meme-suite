@@ -39,14 +39,22 @@
       <a href="glam2_alphabet.html">GLAM2 alphabet file</a>.</p>
       <h4>GLAM2 Motif</h4>
       <p>A file containing a GLAM2 motif. If the file contains multiple motifs
-      then GLAM2SCAN only considers the top one.</p>
+      then GLAM2SCAN only considers the top one.  The file may be either GLAM2's plain
+      text (<code>glam2.txt</code>) or HTML (<code>glam2.html</code>) output.</p>
       <h4>Sequences</h4>
       <p>A file containing <a href="fasta-format.html">FASTA formatted sequences</a>.</p>
     </div>
 
     <h3>Output</h3>
     <div class="indent">
-      <p>The output begins with some general information:</p>
+      <p>
+      Outputs text format to the selected file.  (You can convert the text
+      format to HTML format using the command line program <b><code>glam2scan2html</code></b>.
+      The HTML format contains slightly less information but is easier to read.)
+      </p>
+      <p>
+      Output begins with some general information
+      stating the program name, version and the actual command line:</p>
 
       <pre>
 GLAM2scan
@@ -69,7 +77,8 @@ SOS1_HUMAN   780 HPIE.IA 785 + 8.70
       indicates the strand of the match (only meaningful when considering both
       strands of nucleotide sequences with the -2 option). The stars indicate
       the <em>key positions</em> of the motif: the alignment of the match to
-      the key positions is shown.</p>
+      the key positions is shown.  (The HTML format output does not include
+      the stars over the matched sequence.) </p>
     </div>
     <h3>Options</h3>
     <div class="indent">
