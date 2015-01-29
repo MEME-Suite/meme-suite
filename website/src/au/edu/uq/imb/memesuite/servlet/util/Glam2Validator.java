@@ -6,6 +6,7 @@ import au.edu.uq.imb.memesuite.io.html.HDataHandlerAdapter;
 import au.edu.uq.imb.memesuite.io.html.HDataParser;
 
 import java.io.*;
+import java.nio.charset.Charset;
 import java.text.ParseException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -272,6 +273,7 @@ public class Glam2Validator {
       while ((line = in.readLine()) != null) {
         parser.update(line);
       }
+      parser.done();
       in.close();
       in = null;
     } catch (ParseException e) {
@@ -288,82 +290,64 @@ public class Glam2Validator {
 
   private static class TextMotifParser {
     private MotifStats stats;
-    private int stage;
+    private boolean reading_alignment;
+    private int alignment_sites;
+    private int alignment_columns;
+    private long[] ascii_counts;
+    private Charset utf8;
 
-    private static final Pattern introLineRe = Pattern.compile(
-        "^GLAM2: Gapped Local Alignment of Motifs$");
-    private static final Pattern versionLineRe = Pattern.compile("^Version \\d+$");
-    // this is tricky... Even with a full command line parser because the glam2 exe
-    // makes no effort to escapes spaces in args it could be impossible to
-    // get this right for all valid outputs. This should at least not reject
-    // valid outputs though it might get the alphabet wrong if a file is named
-    // something like "n blah" or "p blah" or if the output directory is "n",
-    // you get the idea...
-    private static final Pattern cmdLineRe = Pattern.compile(
-        "^.*glam2.* ([pn]) .+$");
-    private static final Pattern motifStartRe = Pattern.compile(
-        "^Score:\\s+\\d+\\.\\d+\\s+Columns:\\s+(\\d+)\\s+Sequences:\\s+\\d+\\s*$");
+    private static final Pattern alignmentStartRe = Pattern.compile(
+        "^\\s*\\*([*.]*\\*)?\\s*$");
+
+    private static final Pattern alignmentLineRe = Pattern.compile(
+        "^(\\S+)\\s+(\\d+)\\s+([A-Za-z.]+)\\s+(\\d+)\\s([+-])\\s+([+-]?(?:[1-9][0-9]*|0)(?:\\.[0-9]*)?(?:[eE][+-]?[0-9]+)?)$");
 
     public TextMotifParser() {
       stats = new MotifStats();
-      stage = 0;
+      reading_alignment = false;
+      alignment_sites = 0;
+      alignment_columns = 0;
+      ascii_counts = new long[128];
+      for (int i = 0; i < ascii_counts.length; i++) ascii_counts[i] = 0;
+      utf8 = Charset.forName("UTF-8");
+    }
+
+    private void check_add_alignment() {
+      if (reading_alignment && alignment_sites > 0) stats.addMotif(alignment_columns);
+      reading_alignment = false;
+      alignment_sites = 0;
+      alignment_columns = 0;
     }
 
     public void update(String line) throws ParseException {
       Matcher m;
-      switch (stage) {
-        case 0:
-          if (introLineRe.matcher(line).matches()) {
-            stage = 1;
-          } else {
-            throw new ParseException("Expected intro line", 0);
-          }
-          break;
-        case 1:
-          if (versionLineRe.matcher(line).matches()) {
-            stage = 2;
-          } else {
-            throw new ParseException("Expected version line", 0);
-          }
-          break;
-        case 2:
-          if (line.isEmpty()) {
-            stage = 3;
-          } else {
-            throw new ParseException("Expected empty line", 0);
-          }
-          break;
-        case 3:
-          if ((m = cmdLineRe.matcher(line)).matches()) {
-            if (m.group(1).equals("n")) {
-              stats.setAlphabet(Alphabet.DNA);
-            } else {
-              stats.setAlphabet(Alphabet.PROTEIN);
-            }
-            stage = 4;
-          } else {
-            throw new ParseException("Expected command line", 0);
-          }
-          break;
-        case 4:
-        case 5:
-          if ((m = motifStartRe.matcher(line)).matches()) {
-            int cols;
-            try {
-              cols = Integer.parseInt(m.group(1));
-            } catch (NumberFormatException e) {
-              throw new Error("This should not happen.", e);
-            }
-            stats.addMotif(cols);
-            stage = 5;
-          }
+      if ((m = alignmentStartRe.matcher(line)).matches()) {
+        check_add_alignment();
+        alignment_columns = m.group(1).length();
+        reading_alignment = true;
+      } else if (reading_alignment && (m = alignmentLineRe.matcher(line)).matches()) {
+        alignment_sites++;
+        for (byte sym : m.group(3).getBytes(utf8)) {
+          if (sym != '.' && sym < 128) ascii_counts[sym]++;
+        }
+      } else {
+        check_add_alignment();
       }
     }
 
-    public MotifStats getStats() {
-      if (stage != 5) return null;
+    public void done() throws ParseException {
+      check_add_alignment();
+      long[] az_counts = new long[26];
+      for (int i = 0; i < 26; i++) {
+        az_counts[i] = ascii_counts['A' + i] + ascii_counts['a' + i];
+      }
+      stats.setAlphabet(Alphabet.guess(az_counts));
       stats.freeze();
-      return stats;
+    }
+
+    public MotifStats getStats() {
+      if (stats.getMotifCount() > 0) return stats;
+      return null;
     }
   }
 
