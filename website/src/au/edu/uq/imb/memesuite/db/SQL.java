@@ -173,7 +173,7 @@ public final class SQL {
     "SELECT id, name FROM tblCategory WHERE id IN (\n" +
      "  SELECT DISTINCT categoryId FROM tblListing WHERE id IN (\n" +
      "    SELECT DISTINCT listingId FROM tblSequenceFile\n" +
-     "    WHERE obsolete = 0 AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
+     "    WHERE obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
      "  )\n" +
      ") ORDER BY name ASC";
   public static final String SELECT_CATEGORY_BY_NAME =
