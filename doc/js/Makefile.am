@@ -24,6 +24,7 @@ SYMLINK_FILES = \
 NORMAL_FILES = \
   Markdown.Converter.js \
   Markdown.Converter.LICENSE \
+  manual.js \
   menu-data.js \
   menu.js \
   menu-path.js \

@@ -1,7 +1,9 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
+import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
+import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
@@ -9,6 +11,11 @@ import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -30,6 +37,7 @@ public class ComponentGomo extends PageComponent {
 
 
   private static final Pattern DB_ID_PATTERN = Pattern.compile("^\\d+$");
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.gomo");
 
   public ComponentGomo(ServletContext context, HTMLTemplate info) throws ServletException {
     this.context = context;
@@ -49,7 +57,12 @@ public class ComponentGomo extends PageComponent {
     if (title != null) gomo.set("title", title);
     if (subtitle != null) gomo.set("subtitle", subtitle);
     GomoDBList db = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
-    gomo.set("category", new AllCategories(db));
+    try {
+      gomo.set("category", new AllCategories(db));
+    } catch (SQLException e) {
+      logger.log(Level.SEVERE, "Error querying GOMO categories", e);
+      gomo.empty("category");
+    }
     return gomo;
   }
 
@@ -83,84 +96,37 @@ public class ComponentGomo extends PageComponent {
     }
   }
 
-  private class AllCategories implements Iterable<HTMLSub> {
+  private class AllCategories extends HTMLSubGenerator<Category> {
     private GomoDBList db;
-
-    private AllCategories(GomoDBList db) {
+    private AllCategories(GomoDBList db) throws SQLException {
+      super(db.getCategories(false, EnumSet.allOf(Alphabet.class)));
       this.db = db;
     }
-
     @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private DBList.View<Category> categoryView;
-      public Iterator() {
-        categoryView = db.getCategories();
+    protected HTMLSub transform(Category item) {
+      HTMLSub out = tmplCategory.toSub();
+      out.set("name", item.getName());
+      try {
+        out.set("listing", new AllListingsOfCategory(db, item.getID()));
+      } catch (SQLException e) {
+        logger.log(Level.SEVERE, "Error querying GOMO listings", e);
+        out.empty("listing");
       }
-
-      @Override
-      public boolean hasNext() {
-        return categoryView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        Category category = categoryView.next();
-        HTMLSub out = tmplCategory.toSub();
-        out.set("name", category.getName());
-        out.set("listing", new AllListingsOfCategory(db, category.getID()));
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
+      return out;
     }
   }
 
-  private class AllListingsOfCategory implements Iterable<HTMLSub> {
-    private GomoDBList db;
-    private long id;
-
-    public AllListingsOfCategory(GomoDBList db, long id) {
-      this.db = db;
-      this.id = id;
+  private class AllListingsOfCategory extends HTMLSubGenerator<Listing> {
+    private AllListingsOfCategory(GomoDBList db, long id) throws SQLException {
+      super(db.getListings(id));
     }
 
     @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private DBList.View<Listing> listingView;
-
-      public Iterator() {
-        listingView = db.getListings(id);
-      }
-
-      @Override
-      public boolean hasNext() {
-        return listingView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        Listing listing = listingView.next();
-        HTMLSub out = tmplListing.toSub();
-        out.set("id", listing.getID());
-        out.set("name", listing.getName());
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
+    protected HTMLSub transform(Listing item) {
+      HTMLSub out = tmplListing.toSub();
+      out.set("id", item.getID());
+      out.set("name", item.getName());
+      return out;
     }
   }
 }

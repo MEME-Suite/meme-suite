@@ -703,7 +703,8 @@ static int motif_index
   int i_motif;
   int return_value;
 
-  assert(motif_num >= 0 && motif_num <= (nmotifs + 1));
+  assert(motif_num >= 0);
+  assert(motif_num <= (nmotifs + 1));
 
   if (motif_num == 0) return START_INDEX;
 

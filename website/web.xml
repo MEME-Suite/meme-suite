@@ -232,6 +232,23 @@
     <url-pattern>/cgi-bin/echo.cgi</url-pattern>
   </servlet-mapping>
 
+  <!-- provide non-CGI mappings so it still works on meme.nbcr.net where CGI is intercepted -->
+  <servlet-mapping>
+    <servlet-name>MemeRequest</servlet-name>
+    <url-pattern>/utilities/meme_request</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>TomtomRequest</servlet-name>
+    <url-pattern>/utilities/tomtom_request</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>Glam2Request</servlet-name>
+    <url-pattern>/utilities/process_request</url-pattern>
+  </servlet-mapping>
+
+  <!-- new utilities -->
   <servlet-mapping>
     <servlet-name>EchoFile</servlet-name>
     <url-pattern>/utilities/save_generated_file</url-pattern>
@@ -242,6 +259,7 @@
     <url-pattern>/utilities/generate_logo</url-pattern>
   </servlet-mapping>
 
+  <!-- submission pages -->
   <servlet-mapping>
     <servlet-name>SubmitMemeJob</servlet-name>
     <url-pattern>/tools/meme</url-pattern>

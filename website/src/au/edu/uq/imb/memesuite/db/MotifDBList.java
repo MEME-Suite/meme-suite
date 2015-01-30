@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.db;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.*;
@@ -33,71 +34,74 @@ public class MotifDBList extends DBList {
     return csv;
   }
 
-  /**
-   * Does a search for motif listings.
-   * @param conn the connection.
-   * @param categoryId the category.
-   * @param allowedAlphabets the allowed alphabets.
-   * @param shortOnly this option is ignored for motifs.
-   * @return a result set of motif listings.
-   * @throws SQLException
-   */
   @Override
-  protected ResultSet queryListings(Connection conn, long categoryId,
-      int allowedAlphabets, boolean shortOnly) throws SQLException {
+  protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
     PreparedStatement ps = conn.prepareStatement(SELECT_MOTIF_LISTINGS_OF_CATEGORY);
     ps.setLong(1, categoryId);
-    ps.setInt(2, allowedAlphabets);
-    return ps.executeQuery();
+    ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
+    return ps;
+  }
+
+  private MotifDBFile loadMotifFile(ResultSet rset) throws SQLException {
+    long id = rset.getLong(1);
+    String fileName = rset.getString(2);
+    Alphabet alphabet = Alphabet.fromInt(rset.getInt(3));
+    int motifCount = rset.getInt(4);
+    int totalCols = rset.getInt(5);
+    int minCols = rset.getInt(6);
+    int maxCols = rset.getInt(7);
+    double avgCols = rset.getDouble(8);
+    double stdDCols = rset.getDouble(9);
+    return new MotifDBFile(id, fileName, alphabet, motifCount, totalCols,
+        minCols, maxCols, avgCols, stdDCols);
   }
 
   public MotifDB getMotifListing(long listingId) throws SQLException {
-    Connection connection = null;
     MotifDB motifList;
+    Connection conn = null;
+    PreparedStatement stmt = null;
+    ResultSet rset = null;
     try {
-      PreparedStatement stmt;
-      ResultSet rset;
       // create a database connection
-      connection = ds.getConnection();
+      conn = ds.getConnection();
       // get the name and description
-      stmt = connection.prepareStatement(SQL.SELECT_LISTING);
+      stmt = conn.prepareStatement(SQL.SELECT_LISTING);
       stmt.setLong(1, listingId);
       rset = stmt.executeQuery();
       if (!rset.next()) throw new SQLException("No listing by that ID");
-      String name = rset.getString(1);
-      String description = rset.getString(2);
-      rset.close();
-      stmt.close();
+      final String name = rset.getString(1);
+      final String description = rset.getString(2);
+      rset.close(); rset = null;
+      stmt.close(); stmt = null;
       // get the motif files
-      stmt = connection.prepareStatement(SQL.SELECT_MOTIFS_OF_LISTING);
+      stmt = conn.prepareStatement(SQL.SELECT_MOTIFS_OF_LISTING);
       stmt.setLong(1, listingId);
       rset = stmt.executeQuery();
       ArrayList<MotifDBFile> files = new ArrayList<MotifDBFile>();
       while (rset.next()) {
-        long id = rset.getLong(1);
-        String fileName = rset.getString(2);
-        Alphabet alphabet = Alphabet.fromInt(rset.getInt(3));
-        int motifCount = rset.getInt(4);
-        int totalCols = rset.getInt(5);
-        int minCols = rset.getInt(6);
-        int maxCols = rset.getInt(7);
-        double avgCols = rset.getDouble(8);
-        double stdDCols = rset.getDouble(9);
-        files.add(new MotifDBFile(id, fileName,
-              alphabet, motifCount, totalCols,
-              minCols, maxCols, avgCols, stdDCols));
+        files.add(loadMotifFile(rset));
       }
-      rset.close();
-      stmt.close();
-      connection.close();
-      connection = null;
+      rset.close(); rset = null;
+      stmt.close(); stmt = null;
+      conn.close(); conn = null;
       motifList = new MotifDB(name, description, files);
     } finally {
-      try {
-        if(connection != null) connection.close();
-      } catch(SQLException e) {
-        // connection close failed.
-        logger.log(Level.SEVERE, "Cleanup (after error) failed to close the DB connection", e);
+      if (rset != null) {
+        try {
+          rset.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (stmt != null) {
+        try {
+          stmt.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch(SQLException e) {
+          logger.log(Level.SEVERE, "Cleanup (after error) failed to close the DB connection", e);
+        }
       }
     }
     return motifList;

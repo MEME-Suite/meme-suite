@@ -303,6 +303,21 @@ div.meme {
   font-family: Arial;
   color: #000000;
 }
+.blurb footer {
+  margin: 0;
+  padding: 0;
+  display: none;
+}
+
+.man.blurb {
+  font-size: 16px;
+  font-family: inherit;
+  color: inherit;
+}
+
+.man.blurb footer {
+  display: inline;
+}
 
 .blurb dfn {
   font-style: normal;

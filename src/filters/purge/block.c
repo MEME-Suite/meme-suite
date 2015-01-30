@@ -311,7 +311,9 @@ void	IntersectBlockL(b_type B1, b_type B2)
 
 	if(B1->list != NULL) update_list_block(B1);
 	for(i=k=0;(e=B2->list[i]) != END_BLOCK_LIST; i++){ 
-	   if((B2->b[e] = B1->b[e]) & B2->b[e]) {B2->list[k++]=e; } 
+	   //if((B2->b[e] = B1->b[e]) & B2->b[e]) {B2->list[k++]=e; } 
+	   unsigned char temp = B2->b[e];
+	   if((B2->b[e] = B1->b[e]) & temp) {B2->list[k++]=e; } 
 	} B2->list[k]=END_BLOCK_LIST;
 }
 

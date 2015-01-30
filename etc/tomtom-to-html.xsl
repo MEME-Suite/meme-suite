@@ -51,7 +51,7 @@
 
   <xsl:template name="html-script">
     <script type="text/javascript">
-      var target_url = "<xsl:value-of select="concat($site_url, '/cgi-bin/tomtom_request.cgi')"/>";
+      var target_url = "<xsl:value-of select="concat($site_url, '/utilities/tomtom_request')"/>";
       var version = "<xsl:value-of select="/tomtom/@version"/>";
       var background = "<xsl:apply-templates select="/tomtom/model/background"/>";
       <xsl:call-template name="utilities.js"/>

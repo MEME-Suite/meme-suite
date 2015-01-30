@@ -195,7 +195,7 @@ MemeMenu.make_subtopic = function (title, info, url, is_absolute_link, is_online
     } else if (is_online_link) {
       subtopic.href = MemeMenu.online_prefix + url;
     } else {
-      subtopic.href = MemeMenu.path_prefix + url;
+      subtopic.href = MemeMenu.path_prefix + url + (MemeMenu.is_server ? "?man_type=web" :"");
     }
   } else {
     subtopic = document.createElement("div");
