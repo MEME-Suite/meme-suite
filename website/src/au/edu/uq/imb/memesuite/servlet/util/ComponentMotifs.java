@@ -9,6 +9,7 @@ import au.edu.uq.imb.memesuite.db.DBList;
 import au.edu.uq.imb.memesuite.db.Listing;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
+import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
@@ -53,13 +54,10 @@ public class ComponentMotifs extends PageComponent {
     DATABASE
   }
 
-  private static class ListingTemplate implements Iterable<HTMLSub> {
-    private DBList db;
+  private static class ListingTemplate extends HTMLSubGenerator<Listing> {
     private HTMLTemplate template;
     private boolean selectFirst;
-    private long categoryId;
-    private boolean shortOnly;
-    private EnumSet<Alphabet> allowedAlphabets;
+    private boolean first;
     boolean selectable;
     boolean identifiable;
     boolean nameable;
@@ -67,65 +65,26 @@ public class ComponentMotifs extends PageComponent {
 
     public ListingTemplate(DBList db, HTMLTemplate template, boolean selectFirst,
         long categoryId, boolean shortOnly,
-        EnumSet<Alphabet> allowedAlphabets) {
-      if (allowedAlphabets == null) {
-        throw new NullPointerException("Parameter allowedAlphabets must not be null.");
-      }
-      if (allowedAlphabets.isEmpty()) {
-        throw new IllegalArgumentException(
-            "Parameter allowedAlphabets must contain at least one alphabet");
-      }
-      this.db = db;
+        EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+      super(db.getListings(categoryId, shortOnly, allowedAlphabets));
       this.template = template;
       this.selectFirst = selectFirst;
-      this.categoryId = categoryId;
-      this.shortOnly = shortOnly;
-      this.allowedAlphabets = allowedAlphabets;
       selectable = template.containsSubtemplate("selected");
       identifiable = template.containsSubtemplate("id");
       nameable = template.containsSubtemplate("name");
       descriable = template.containsSubtemplate("description");
+      first = true;
     }
 
     @Override
-    public Iterator<HTMLSub> iterator() {
-      return new ListingTemplateIterator();
-    }
-
-    private class ListingTemplateIterator implements Iterator<HTMLSub> {
-      private DBList.View<Listing> view;
-      private boolean first;
-
-      public ListingTemplateIterator() {
-        view = db.getListings(categoryId, shortOnly, allowedAlphabets);
-        first = true;
-      }
-
-      @Override
-      public boolean hasNext() {
-        return view.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        HTMLSub listing = template.toSub();
-        Listing data = view.next();
-        if (data != null) {
-          if (selectFirst && first && selectable) {
-            listing.set("selected", "selected");
-          }
-          if (identifiable) listing.set("id", data.getID());
-          if (nameable) listing.set("name", data.getName());
-          if (descriable) listing.set("description", data.getDescription());
-        }
-        first = false;
-        return listing;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove does not make sense here.");
-      }
+    protected HTMLSub transform(Listing item) {
+      HTMLSub listing = template.toSub();
+      if (selectable && selectFirst && first) listing.set("selected", "selected");
+      if (identifiable) listing.set("id", item.getID());
+      if (nameable) listing.set("name", item.getName());
+      if (descriable) listing.set("description", item.getDescription());
+      first = false;
+      return listing;
     }
   }
 
@@ -162,15 +121,17 @@ public class ComponentMotifs extends PageComponent {
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
   }
 
-  protected Long getCategoryId(MotifDBList db) {
-    DBList.View<Category> categoryView = db.getCategories();
-    Category category = null;
-    if (categoryView.hasNext()) category = categoryView.next();
-    categoryView.close();
-    if (category != null) {
-      return category.getID();
-    } else {
-      logger.log(Level.WARNING, "Unable to find a category in the motif database.");
+  protected Long getFirstCategoryId(MotifDBList db) {
+    try {
+      List<Category> categories = db.getCategories(false, EnumSet.allOf(Alphabet.class));
+      if (!categories.isEmpty()) {
+        return categories.get(0).getID();
+      } else {
+        logger.log(Level.WARNING, "Unable to find a category in the motif database.");
+        return null;
+      }
+    } catch (SQLException e) {
+      logger.log(Level.SEVERE, "Error querying categories", e);
       return null;
     }
   }
@@ -222,11 +183,16 @@ public class ComponentMotifs extends PageComponent {
     }
     MotifDBList db = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
     Long categoryId;
-    if (enableDB && db != null && (categoryId = getCategoryId(db)) != null) {
+    if (enableDB && db != null && (categoryId = getFirstCategoryId(db)) != null) {
       HTMLTemplate db_opt = tmplMotifs.getSubtemplate("component").
           getSubtemplate("db_options").getSubtemplate("db_option");
-      motifs.getSub("db_options").set("db_option",
-          new ListingTemplate(db, db_opt, selectFirstDB, categoryId, false, alphabets));
+      try {
+        motifs.getSub("db_options").set("db_option",
+            new ListingTemplate(db, db_opt, selectFirstDB, categoryId, false, alphabets));
+      } catch (SQLException e) {
+        logger.log(Level.SEVERE, "Unable to query motif listings", e);
+        motifs.empty("db_options");
+      }
     } else {
       motifs.empty("db_options");
     }

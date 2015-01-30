@@ -6,7 +6,7 @@ import java.util.Set;
 public final class SQL {
   // DB version queries
   /** max length allowed in short sequence category */
-  private static final int SML = 1000;
+  private static final int SML = 2000;
   /** the version of the database schema */
   public static final int SCHEMA_VERSION = 2;
   /** Set the database version */
@@ -172,7 +172,8 @@ public final class SQL {
   public static final String SELECT_SEQUENCE_CATEGORIES =
     "SELECT id, name FROM tblCategory WHERE id IN (\n" +
      "  SELECT DISTINCT categoryId FROM tblListing WHERE id IN (\n" +
-     "    SELECT DISTINCT listingId FROM tblSequenceFile WHERE obsolete = 0\n" +
+     "    SELECT DISTINCT listingId FROM tblSequenceFile\n" +
+     "    WHERE obsolete = 0 AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
      "  )\n" +
      ") ORDER BY name ASC";
   public static final String SELECT_CATEGORY_BY_NAME =
@@ -222,7 +223,7 @@ public final class SQL {
     "  ORDER BY edition DESC, alphabet ASC";
   /* used to return a sequence file result */
   public static final String SELECT_SEQUENCE_FILE_OF_LISTING =
-      "SELECT id, alphabet, version, description, fileSeq, fileBg,\n" +
+      "SELECT id, alphabet, edition, version, description, fileSeq, fileBg,\n" +
       "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
       "FROM tblSequenceFile\n" +
       "WHERE listingId = ? AND edition = ? AND (alphabet & ?) != 0";

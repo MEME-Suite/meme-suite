@@ -31,33 +31,103 @@ public class SequenceDBList extends DBList {
   }
 
   @Override
-  protected ResultSet queryCategories(Connection connection) throws SQLException {
-    PreparedStatement ps = connection.prepareStatement(SQL.SELECT_SEQUENCE_CATEGORIES);
-    return ps.executeQuery();
+  protected PreparedStatement prepareCategoriesQuery(Connection conn, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+    PreparedStatement ps = conn.prepareStatement(SQL.SELECT_SEQUENCE_CATEGORIES);
+    ps.setInt(1, SQL.enumsToInt(allowedAlphabets));
+    ps.setBoolean(2, shortOnly);
+    return ps;
   }
 
   @Override
-  protected ResultSet queryListings(Connection conn, long categoryId,
-      int allowedAlphabets, boolean shortOnly) throws SQLException {
+  protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
     PreparedStatement ps = conn.prepareStatement(SELECT_SEQUENCE_LISTINGS_OF_CATEGORY);
     ps.setLong(1, categoryId);
-    ps.setInt(2, allowedAlphabets);
+    ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
     ps.setBoolean(3, shortOnly);
-    return ps.executeQuery();
+    return ps;
   }
 
-  public SequenceVersionView getVersions(long listingId) {
-    return new SequenceVersionView(listingId, false, EnumSet.allOf(Alphabet.class));
+  private SequenceDB loadSequenceFile(ResultSet rset, String listingName, String listingDescription) throws SQLException {
+    long id = rset.getLong(1);
+    Alphabet alphabet = Alphabet.fromInt(rset.getInt(2));
+    long edition = rset.getLong(3);
+    String version = rset.getString(4);
+    String description = rset.getString(5);
+    String fileSeq = rset.getString(6);
+    String fileBg = rset.getString(7);
+    long sequenceCount = rset.getLong(8);
+    long totalLen = rset.getLong(9);
+    long minLen = rset.getLong(10);
+    long maxLen = rset.getLong(11);
+    double avgLen = rset.getDouble(12);
+    double stdDLen = rset.getDouble(13);
+    return new SequenceDB(listingName, listingDescription, id, alphabet,
+        edition, version, description, fileSeq, fileBg, sequenceCount,
+        totalLen, minLen, maxLen, avgLen, stdDLen);
   }
 
-  public SequenceVersionView getVersions(long listingId, boolean shortOnly,
-      EnumSet<Alphabet> allowedAlphabets) {
-    return new SequenceVersionView(listingId, shortOnly, allowedAlphabets);
+  public List<SequenceVersion> getVersions(long listingId) throws SQLException {
+    return getVersions(listingId, false, EnumSet.allOf(Alphabet.class));
   }
 
-  public SequenceDB getSequenceFile(long listingId, long edition,
-      EnumSet<Alphabet> alphabets)
-      throws SQLException {
+  public List<SequenceVersion> getVersions(long listingId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+    List<SequenceVersion> items = new ArrayList<SequenceVersion>();
+    Connection conn = null;
+    PreparedStatement stmt = null;
+    ResultSet rset = null;
+    try {
+      conn = ds.getConnection();
+      // lookup up the listing
+      stmt = conn.prepareStatement(SELECT_LISTING);
+      stmt.setLong(1, listingId);
+      rset = stmt.executeQuery();
+      if (!rset.next()) throw new SQLException("No listing found for identifier " + listingId);
+      final String listingName = rset.getString(1);
+      final String listingDescription = rset.getString(2);
+      rset.close(); rset = null;
+      stmt.close(); stmt = null;
+      // now lookup the sequence files and cluster them by the version
+      stmt = conn.prepareStatement(SELECT_SEQUENCE_FILES_OF_LISTING);
+      stmt.setLong(1, listingId);
+      stmt.setInt(2, SQL.enumsToInt(allowedAlphabets));
+      stmt.setBoolean(3, shortOnly);
+      rset =  stmt.executeQuery();
+      List<SequenceDB> files = new ArrayList<SequenceDB>();
+      while (rset.next()) {
+        SequenceDB file = loadSequenceFile(rset, listingName, listingDescription);
+        if (!files.isEmpty() && files.get(0).getEdition() != file.getEdition()) {
+          items.add(new SequenceVersion(files.get(0).getEdition(), files.get(0).getVersion(), files));
+          files = new ArrayList<SequenceDB>();
+        }
+        files.add(file);
+      }
+      if (!files.isEmpty()) {
+        items.add(new SequenceVersion(files.get(0).getEdition(), files.get(0).getVersion(), files));
+      }
+      rset.close(); rset = null;
+      stmt.close(); stmt = null;
+      conn.close(); conn = null;
+    } finally {
+      if (rset != null) {
+        try {
+          rset.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (stmt != null) {
+        try {
+          stmt.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+    }
+    return items;
+  }
+
+  public SequenceDB getSequenceFile(long listingId, long edition, EnumSet<Alphabet> alphabets) throws SQLException {
     Connection conn = null;
     PreparedStatement pstmt = null;
     ResultSet rset = null;
@@ -71,37 +141,18 @@ public class SequenceDBList extends DBList {
       if (!rset.next()) throw new SQLException("No listing by that ID");
       String listingName = rset.getString(1);
       String listingDescription = rset.getString(2);
-      rset.close();
-      pstmt.close();
+      rset.close(); rset = null;
+      pstmt.close(); pstmt = null;
       pstmt = conn.prepareStatement(SELECT_SEQUENCE_FILE_OF_LISTING);
       pstmt.setLong(1, listingId);
       pstmt.setLong(2, edition);
       pstmt.setInt(3, SQL.enumsToInt(alphabets));
       rset = pstmt.executeQuery();
-      if (rset.next()) {
-        long sequenceId = rset.getLong(1);
-        Alphabet alphabet = Alphabet.fromInt(rset.getInt(2));
-        String version = rset.getString(3);
-        String description = rset.getString(4);
-        String fileSeq = rset.getString(5);
-        String fileBg = rset.getString(6);
-        long sequenceCount = rset.getLong(7);
-        long totalLen = rset.getLong(8);
-        long minLen = rset.getLong(9);
-        long maxLen = rset.getLong(10);
-        double avgLen = rset.getDouble(11);
-        double stdDLen = rset.getDouble(12);
-        sequenceDB = new SequenceDB(listingName, listingDescription,
-            sequenceId, alphabet, edition, version,
-            description, fileSeq, fileBg, sequenceCount, totalLen,
-            minLen, maxLen, avgLen, stdDLen);
-      }
-      rset.close();
-      rset = null;
-      pstmt.close();
-      pstmt = null;
-      conn.close();
-      conn = null;
+      if (!rset.next()) throw new SQLException("No sequence file by that combination of listing, edition and alphabets");
+      sequenceDB = loadSequenceFile(rset, listingName, listingDescription);
+      rset.close(); rset = null;
+      pstmt.close(); pstmt = null;
+      conn.close(); conn = null;
     } finally {
       if (rset != null) {
         try {
@@ -120,174 +171,5 @@ public class SequenceDBList extends DBList {
       }
     }
     return sequenceDB;
-  }
-
-  public class SequenceVersionView implements View<SequenceVersion> {
-    private long listingId;
-    private String listingName;
-    private String listingDescription;
-    private boolean shortOnly;
-    private EnumSet<Alphabet> allowedAlphabets;
-    protected Connection conn;
-    protected ResultSet rset;
-    protected SequenceVersion storage;
-    protected SQLException firstError;
-
-    public SequenceVersionView(long listingId, boolean shortOnly,
-        EnumSet<Alphabet> allowedAlphabets) {
-      this.listingId = listingId;
-      this.shortOnly = shortOnly;
-      this.allowedAlphabets = allowedAlphabets;
-      conn = null;
-      rset = null;
-      storage = null;
-      firstError = null;
-      boolean error = true;
-      try {
-        PreparedStatement ps = null;
-        conn = ds.getConnection();
-        try {
-          ps = conn.prepareStatement(SELECT_LISTING);
-          ps.setLong(1, listingId);
-          rset = ps.executeQuery();
-          if (!rset.next()) return;
-          listingName = rset.getString(1);
-          listingDescription = rset.getString(2);
-        } finally {
-          if (rset != null) {
-            try {
-              rset.close();
-            } catch (SQLException e) { /* ignore */ }
-            rset = null;
-          }
-          if (ps != null) {
-            try {
-              ps.close();
-            } catch (SQLException e) { /* ignore */ }
-          }
-        }
-        ps = conn.prepareStatement(SELECT_SEQUENCE_FILES_OF_LISTING);
-        ps.setLong(1, listingId);
-        ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
-        ps.setBoolean(3, shortOnly);
-        rset =  ps.executeQuery();
-        if (!rset.next()) return;
-        storage = loadNext();
-        error = false;
-      } catch (SQLException e) {
-        logger.log(Level.WARNING, "Problem accessing db", e);
-        if (firstError == null) firstError = e;
-      } finally {
-        if (error) close();
-      }
-    }
-
-    private ResultSet query() throws SQLException {
-      PreparedStatement ps;
-      ps = conn.prepareStatement(SELECT_SEQUENCE_FILES_OF_LISTING);
-      ps.setLong(1, listingId);
-      ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
-      ps.setBoolean(3, shortOnly);
-
-      return ps.executeQuery();
-    }
-
-    private SequenceDB loadSequenceFile() throws SQLException {
-      long id = rset.getLong(1);
-      Alphabet alphabet = Alphabet.fromInt(rset.getInt(2));
-      long edition = rset.getLong(3);
-      String version = rset.getString(4);
-      String description = rset.getString(5);
-      String fileSeq = rset.getString(6);
-      String fileBg = rset.getString(7);
-      long sequenceCount = rset.getLong(8);
-      long totalLen = rset.getLong(9);
-      long minLen = rset.getLong(10);
-      long maxLen = rset.getLong(11);
-      double avgLen = rset.getDouble(12);
-      double stdDLen = rset.getDouble(13);
-      return new SequenceDB(listingName, listingDescription, id, alphabet,
-          edition, version, description, fileSeq, fileBg, sequenceCount,
-          totalLen, minLen, maxLen, avgLen, stdDLen);
-    }
-
-    private SequenceVersion loadNext() throws SQLException {
-      boolean hasRow;
-      long edition;
-      String version;
-      SequenceDB sequenceDB = loadSequenceFile();
-      edition = sequenceDB.getEdition();
-      version = sequenceDB.getVersion();
-      List<SequenceDB> files = new ArrayList<SequenceDB>(3);
-      files.add(sequenceDB);
-      while ((hasRow = rset.next())) {
-        sequenceDB = loadSequenceFile();
-        if (sequenceDB.getEdition() != edition) break;
-        files.add(sequenceDB);
-      }
-      if (!hasRow) {
-        close();
-      }
-      return new SequenceVersion(edition, version, files);
-    }
-
-    @Override
-    public void close() {
-      if (rset != null) {
-        try {
-          rset.close();
-        } catch (SQLException e) {
-          logger.log(Level.WARNING, "Problem closing result set", e);
-          if (firstError == null) firstError = e;
-        }
-        rset = null;
-      }
-      if (conn != null) {
-        try {
-          conn.close();
-        } catch (SQLException e) {
-          logger.log(Level.WARNING, "Problem closing connection to db", e);
-          if (firstError == null) firstError = e;
-        }
-        conn = null;
-      }
-    }
-
-    @Override
-    public boolean hasError() {
-      return (firstError != null);
-    }
-
-    @Override
-    public SQLException getError() {
-      return firstError;
-    }
-
-    @Override
-    public boolean hasNext() {
-      return (storage != null);
-    }
-
-    @Override
-    public SequenceVersion next() {
-      if (storage == null) return null;
-      SequenceVersion value = storage;
-      storage = null;
-      if (rset != null) {
-        try {
-          storage = loadNext();
-        } catch (SQLException e) {
-          logger.log(Level.WARNING, "Problem retrieving next item from db", e);
-          if (firstError == null) firstError = e;
-          close();
-        }
-      }
-      return value;  // generated code
-    }
-
-    @Override
-    public void remove() {
-      throw new UnsupportedOperationException("Remove is not supported");
-    }
   }
 }
