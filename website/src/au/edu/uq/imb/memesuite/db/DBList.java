@@ -1,10 +1,10 @@
 package au.edu.uq.imb.memesuite.db;
 
-import java.io.Closeable;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.sql.*;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -96,9 +96,14 @@ public class DBList {
     }
     return count;
   }
+  protected PreparedStatement prepareCategoriesQuery(Connection conn,
+      boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+    return conn.prepareStatement(SQL.SELECT_UNSORTED_CATEGORIES);
+  }
 
-  public View<Category> getCategories() {
-    return new CategoryView();
+  public List<Category> getCategories(boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+    CategoryView view = new CategoryView(shortOnly, allowedAlphabets);
+    return view.items;
   }
 
   public int countListings() throws SQLException {
@@ -170,89 +175,47 @@ public class DBList {
     return count;
   }
 
-  public View<Listing> getListings(long categoryId, boolean shortOnly,
-      EnumSet<Alphabet> allowedAlphabets) {
+  protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId,
+      boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+    PreparedStatement ps = conn.prepareStatement(SELECT_LISTINGS_OF_CATEGORY);
+    ps.setLong(1, categoryId);
+    return ps;
+  }
+
+  public List<Listing> getListings(long categoryId, boolean shortOnly,
+      EnumSet<Alphabet> allowedAlphabets) throws SQLException {
     if (allowedAlphabets == null) throw new NullPointerException(
         "Parameter allowedAlphabets must not be null.");
     if (allowedAlphabets.isEmpty()) throw new IllegalArgumentException(
         "At least one allowed alphabet must be supplied.");
-    return new ListingView(categoryId, shortOnly, allowedAlphabets);
+    ListingView view = new ListingView(categoryId, shortOnly, allowedAlphabets);
+    return view.items;
   }
 
-  public View<Listing> getListings(long categoryId) {
-    return new ListingView(categoryId, false, EnumSet.allOf(Alphabet.class));
-  }
-
-  protected ResultSet queryCategories(Connection connection) throws SQLException {
-    PreparedStatement ps = connection.prepareStatement(SQL.SELECT_UNSORTED_CATEGORIES);
-    return ps.executeQuery();
-  }
-
-  protected ResultSet queryListings(Connection conn, long categoryId,
-      int allowedAlphabets, boolean shortOnly) throws SQLException {
-    PreparedStatement ps = conn.prepareStatement(SELECT_LISTINGS_OF_CATEGORY);
-    ps.setLong(1, categoryId);
-    return ps.executeQuery();
-  }
-
-  public interface View<E> extends Iterator<E>, Closeable {
-    public void close();
-    public boolean hasError();
-    public SQLException getError();
+  public List<Listing> getListings(long categoryId) throws SQLException {
+    ListingView view = new ListingView(categoryId, false, EnumSet.allOf(Alphabet.class));
+    return view.items;
   }
 
   /**
-   * Class for providing an iterator view of a list of objects retrieved from a 
+   * Class for providing a list of objects retrieved from a
    * database
    */
-  protected abstract class AbstractView<E> implements View<E> {
-    /** Connection to the database. */
-    protected Connection conn;
-    /** Result set to be iterated over.
-     * Note that other queries may be done to fully resolve the objects. */
-    protected ResultSet rset;
-    /** The current object. */
-    protected E current;
-    /** A store for the first error that occurs */
-    protected SQLException firstError;
+  protected abstract class AbstractView<E> {
+    protected List<E> items;
 
     /**
      * Construct a view.
      * Subclasses should call connect after doing their initialisation.
      */
     public AbstractView() {
+      items = new ArrayList<E>();
     }
 
     /**
      * Run a query to create a result set for iterating over.
      */
-    protected abstract ResultSet query(Connection conn) throws SQLException;
-
-    /**
-     * Connect to the database and query the database for the list to iterate over.
-     */
-    protected void connect() {
-      boolean error = true;
-      this.conn = null;
-      this.firstError = null;
-      try {
-        this.conn = DBList.this.ds.getConnection();
-        this.rset = this.query(this.conn);
-        this.loadNext();
-        error = false;
-      } catch (SQLException e) {
-        if (this.firstError == null) this.firstError = e;
-        logger.log(Level.WARNING, "Problem accessing db", e);
-      } finally {
-        if (error && conn != null) {
-          try {
-            conn.close();
-          } catch (SQLException e) {
-            //ignore
-          }
-        }
-      }
-    }
+    protected abstract PreparedStatement prepareStatement(Connection conn) throws SQLException;
 
     /**
      * Read values from a result set to construct a storage object.
@@ -260,86 +223,56 @@ public class DBList {
     protected abstract E constructData(ResultSet rset) throws SQLException;
 
     /**
-     * Load the next object from the result set.
+     * Connect to the database and query the database for the list to iterate over.
      */
-    protected void loadNext() {
-      if (this.conn == null) throw new IllegalStateException("The connection has been closed");
-      this.current = null;
+    protected void connect() throws SQLException {
+      Connection conn = null;
+      PreparedStatement stmt = null;
+      ResultSet rset = null;
       try {
-        if (this.rset.next()) {
-          this.current = constructData(this.rset);
-        } else {
-          this.close();
+        conn = DBList.this.ds.getConnection();
+        stmt = prepareStatement(conn);
+        rset = stmt.executeQuery();
+        while (rset.next()) {
+          E item = constructData(rset);
+          items.add(item);
         }
-      } catch (SQLException e) {
-        logger.log(Level.WARNING, "Problem loading next entry from db", e);
-        if (this.firstError == null) this.firstError = e;
-      }
-    }
-
-    /**
-     * Check if there are any more objects to iterate over.
-     */
-    public boolean hasNext() {
-      return (this.current != null);
-    }
-
-    /**
-     * Returns the next object or null if there are no more objects.
-     */
-    public E next() {
-      if (this.current == null) return null;
-      E c = this.current;
-      this.loadNext();
-      return c;
-    }
-
-    /**
-     * Unsupported operation.
-     */
-    public void remove() {
-      throw new UnsupportedOperationException("Remove is not supported");
-    }
-
-    /**
-     * Close the connection to the database.
-     */
-    public void close() {
-      if (this.conn != null) {
-        try {
-          this.conn.close();
-          this.conn = null;
-        } catch (SQLException e) {
-          logger.log(Level.WARNING, "Problem closing connection to db", e);
-          if (this.firstError == null) this.firstError = e;
+        rset.close();
+        rset = null;
+        stmt.close();
+        stmt = null;
+      } finally {
+        if (rset != null) {
+          try {
+            rset.close();
+          } catch (SQLException e) { /* ignore */ }
+        }
+        if (stmt != null) {
+          try {
+            stmt.close();
+          } catch (SQLException e) { /* ignore */ }
+        }
+        if (conn != null) {
+          try {
+            conn.close();
+          } catch (SQLException e) { /* ignore */ }
         }
       }
     }
-
-    /**
-     * Check if a error is stored.
-     */
-    public boolean hasError() {
-      return this.firstError != null;
-    }
-
-    /**
-     * Get the first error.
-     */
-    public SQLException getError() {
-      return this.firstError;
-    }
-
   }
 
   public class CategoryView extends AbstractView<Category> {
+    protected boolean shortOnly;
+    protected EnumSet<Alphabet> allowedAlphabets;
 
-    public CategoryView() {
+    public CategoryView(boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+      this.shortOnly = shortOnly;
+      this.allowedAlphabets = allowedAlphabets;
       connect();
     }
 
-    protected ResultSet query(Connection conn) throws SQLException {
-      return queryCategories(conn);
+    protected PreparedStatement prepareStatement(Connection conn) throws SQLException {
+      return prepareCategoriesQuery(conn, shortOnly, allowedAlphabets);
     }
 
     protected Category constructData(ResultSet rset) throws SQLException {
@@ -352,32 +285,24 @@ public class DBList {
   public class ListingView extends AbstractView<Listing> {
     protected long categoryId;
     protected boolean shortOnly;
-    protected int allowedAlphabets;
+    protected EnumSet<Alphabet> allowedAlphabets;
 
-    public ListingView(long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
+    public ListingView(long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
       this.categoryId = categoryId;
       this.shortOnly = shortOnly;
-      this.allowedAlphabets = 0;
-      for (Alphabet alph : allowedAlphabets) {
-        this.allowedAlphabets |= (1 << alph.ordinal());
-      }
+      this.allowedAlphabets = allowedAlphabets;
       connect();
     }
 
-    protected ResultSet query(Connection conn) throws SQLException {
-      return queryListings(conn, categoryId, allowedAlphabets, shortOnly);
+    protected PreparedStatement prepareStatement(Connection conn) throws SQLException {
+      return prepareListingsQuery(conn, categoryId, shortOnly, allowedAlphabets);
     }
 
     protected Listing constructData(ResultSet rset) throws SQLException {
       long id = rset.getLong(1);
       String name = rset.getString(2);
       String description = rset.getString(3);
-      int alphabetsBitset = rset.getInt(4);
-      EnumSet<Alphabet> alphabets = EnumSet.noneOf(Alphabet.class);
-      int max = Integer.highestOneBit(alphabetsBitset);
-      for (int i = 1; i <= max; i *= 2) {
-        if ((alphabetsBitset & i) != 0) alphabets.add(Alphabet.fromInt(i));
-      }
+      EnumSet<Alphabet> alphabets = SQL.intToEnums(Alphabet.class, rset.getInt(4));
       return new Listing(id, name, description, alphabets);
     }
   }

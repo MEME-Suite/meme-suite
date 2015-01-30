@@ -30,13 +30,13 @@ public class GomoDBList extends DBList {
 
   public GomoDB getGomoListing(long listingId) throws SQLException {
     GomoDB gomoDB;
-    Connection connection = null;
+    Connection conn = null;
+    PreparedStatement stmt = null;
+    ResultSet rset = null;
     try {
-      PreparedStatement stmt;
-      ResultSet rset;
       // create a database connection
-      connection = ds.getConnection();
-      stmt = connection.prepareStatement(SQL.SELECT_GOMO_PRIMARY_OF_LISTING);
+      conn = ds.getConnection();
+      stmt = conn.prepareStatement(SQL.SELECT_GOMO_PRIMARY_OF_LISTING);
       stmt.setLong(1, listingId);
       rset = stmt.executeQuery();
       if (!rset.next()) throw new SQLException("No listing by that ID");
@@ -50,7 +50,7 @@ public class GomoDBList extends DBList {
       rset.close();
       stmt.close();
       List<GomoDBSecondary> secondaries = new ArrayList<GomoDBSecondary>();
-      stmt = connection.prepareStatement(SQL.SELECT_GOMO_SECONDARIES_OF_LISTING);
+      stmt = conn.prepareStatement(SQL.SELECT_GOMO_SECONDARIES_OF_LISTING);
       stmt.setLong(1, listingId);
       rset = stmt.executeQuery();
       while (rset.next()) {
@@ -60,18 +60,28 @@ public class GomoDBList extends DBList {
         secondaries.add(new GomoDBSecondary(secondaryDescription,
             secondarySequenceFileName, secondaryBackgroundFileName));
       }
-      rset.close();
-      stmt.close();
-      connection.close();
-      connection = null;
+      rset.close(); rset = null;
+      stmt.close(); stmt = null;
+      conn.close(); conn = null;
       gomoDB = new GomoDB(listingId, name, description, promoterStart, promoterStop,
           goMapFileName, sequenceFileName, backgroundFileName, secondaries);
     } finally {
-      try {
-        if(connection != null) connection.close();
-      } catch(SQLException e) {
-        // connection close failed.
-        logger.log(Level.SEVERE, "Cleanup (after error) failed to close the DB connection", e);
+      if (rset != null) {
+        try {
+          rset.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (stmt != null) {
+        try {
+          stmt.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) {
+          logger.log(Level.SEVERE, "Cleanup (after error) failed to close the DB connection", e);
+        }
       }
     }
     return gomoDB;
