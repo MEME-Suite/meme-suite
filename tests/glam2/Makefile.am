@@ -10,7 +10,6 @@
 
 # These files should be included with the distribution.
 DATAFILES = \
-  glam2.html \
   glam2.txt
 
 

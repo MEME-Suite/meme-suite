@@ -4,8 +4,7 @@
   'glam2', '',
   ['-M', '-r', 2, '-n', 100, '-O', 'results/glam2_1', 'p', '../doc/examples/At.fa'],
   [
-  {output => 'results/glam2_1/glam2.txt', reference => 'glam2/glam2.txt', type => 'text', ignore => ['glam2']},
-  {output => 'results/glam2_1/glam2.html', reference => 'glam2/glam2.html', type => 'text', ignore => ['glam2']},
+  {output => 'results/glam2_1/glam2.txt', reference => 'glam2/glam2.txt', type => 'text', ignore => ['glam2']}
   ],
   'results/glam2_1'
 );
