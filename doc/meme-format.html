@@ -53,7 +53,7 @@
       <h2>Motif-based sequence analysis tools</h2>
     </div>
 
-    <h2>MEME Minimal Motif Format</h2>
+    <h2>MEME Motif Format</h2>
 
     <h3>Description</h3>
     <div class="indent">
@@ -64,8 +64,32 @@
       Individual MEME motifs do not contain gaps. Patterns with
       variable-length gaps are split by MEME into two or more separate
       motifs.</p>
-      <p>The MEME minimal motif format is a simple text format for motifs that is accepted
-      by the programs in the MEME Suite.  The format is a <b>plain text</b> (ASCII) format
+      <p>There are two flavors of MEME Motif Format:
+         <ul>
+           <li><b>MEME and DREME Output Formats</b></li>
+           <li><b>Minimal MEME Motif Format</b></li>
+         </ul>
+       </p>
+       <p><a href="motif_conversion.html">Programs for converting</a> many other motif formats
+	into Minimal MEME Motif Format are provided by the downloadable version of MEME Suite.
+    </div>
+
+    <h3>MEME and DREME Output Formats</h3>
+    <div class="indent">
+      <p>The HTML (<code>.html</code>) and text (<code>.txt</code>) output files 
+	from the motif discovery tools MEME and DREME are accepted as input by the
+	programs in the MEME Suite that require MEME Motif Format. You can use
+        these files <b>directly as input</b> (without any need to edit them) to other MEME
+        Suite programs.
+       </p>
+    </div>
+
+    <h3>Minimal MEME Motif Format</h3>
+    <div class="indent">
+      <p>The MEME Minimal Motif Format is a simple text format for motifs that is accepted
+      by the programs in the MEME Suite that require MEME Motif Format.</p>
+
+      <p>The format is a <b>plain text</b> (ASCII) format
       that can easily be created by hand using a text editor (e.g., emacs, vi, TextEdit)
       or a word processor (e.g., MSWord, but make sure to export as plain text).  
       However, before hand-crafting any motifs you might want to first check if there is a 
