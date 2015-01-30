@@ -1,0 +1,1282 @@
+<html>
+<head>
+<title>GLAM2</title>
+<style type="text/css">
+body {background: #D5F0FF}
+th {text-align: left}
+td.kk {font-family: monospace; font-weight: bold}
+td.jj {font-family: monospace; color: gray}
+td.N {color: green}
+td.Q {color: green}
+td.S {color: green}
+td.T {color: green}
+td.D {color: magenta}
+td.E {color: magenta}
+td.K {color: red}
+td.R {color: red}
+td.H {color: pink}
+td.G {color: orange}
+td.P {color: yellow}
+td.Y {color: turquoise}
+td.A {color: blue}
+td.C {color: blue}
+td.F {color: blue}
+td.I {color: blue}
+td.L {color: blue}
+td.M {color: blue}
+td.V {color: blue}
+td.W {color: blue}
+</style>
+</head>
+<body>
+<h1>GLAM2: Gapped Local Alignment of Motifs</h1>
+<p style="font-family: monospace"> Version 1056
+<br> /home/james/dist/src/glam2 -M -r 2 -n 100 -O results/glam2_1 p ../doc/examples/At.fa
+</p>
+<p>If you use this program in your research, please cite:<b> MC Frith, NFW Saunders, B Kobe, TL Bailey, &quot;Discovering sequence motifs with arbitrary insertions and deletions&quot;, PLoS Computational Biology, <b>4</b>(5):e1000071, 2008.<a href="http://www.ploscompbiol.org/article/info:doi/10.1371/journal.pcbi.1000071">[full text]</a></b></p>
+<form enctype="application/x-www-form-urlencoded" method="POST" target="_new" action="http://meme.ebi.edu.au/meme/cgi-bin/process_request.cgi">
+<ul>
+</ul>
+<input type="hidden" name="-r" value="2">
+<input type="hidden" name="-n" value="100">
+<input type="hidden" name="-O" value="results/glam2_1">
+<input type="hidden" name="alphabet" value="p">
+<input type="hidden" name="seq_file" value="../doc/examples/At.fa">
+<h2>Best Motif Found:</h2>
+<table>
+<tr>
+<th style="padding-right: 1em">NAME</th>
+<th style="padding-right: 1em">START</th>
+<th style="text-align: center" colspan=" 40 ">SITES</th>
+<th style="padding-left: 1em">END</th>
+<th style="padding-left: 1em">STRAND</th>
+<th style="padding-left: 1em">MARGINAL SCORE</th>
+</tr>
+<tbody>
+<tr>
+<td style="padding-right: 1em"> At1g01140.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 194 </td>
+<td class="kk . "> . </td>
+<td class="kk K "> K </td>
+<td class="kk G "> G </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> D </td>
+<td class="jj"> . </td>
+<td class="kk G "> G </td>
+<td class="kk A "> A </td>
+<td class="kk A "> A </td>
+<td class="kk A "> A </td>
+<td class="kk D "> D </td>
+<td class="kk V "> V </td>
+<td class="kk W "> W </td>
+<td class="kk S "> S </td>
+<td class="kk C "> C </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk V "> V </td>
+<td class="kk I "> I </td>
+<td class="kk L "> L </td>
+<td class="kk F "> F </td>
+<td class="kk V "> V </td>
+<td class="kk L "> L </td>
+<td class="kk M "> M </td>
+<td class="kk A "> A </td>
+<td class="kk G "> G </td>
+<td class="kk Y "> Y </td>
+<td class="kk L "> L </td>
+<td class="kk P "> P </td>
+<td class="kk F "> F </td>
+<td class="kk D "> D </td>
+<td class="kk E "> E </td>
+<td class="kk P "> P </td>
+<td class="kk N "> N </td>
+<td style="padding-left: 1em;text-align: right"> 224 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 62.8 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g01140.2_ </td>
+<td style="padding-right: 1em;text-align: right"> 194 </td>
+<td class="kk . "> . </td>
+<td class="kk K "> K </td>
+<td class="kk G "> G </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> D </td>
+<td class="jj"> . </td>
+<td class="kk G "> G </td>
+<td class="kk A "> A </td>
+<td class="kk A "> A </td>
+<td class="kk A "> A </td>
+<td class="kk D "> D </td>
+<td class="kk V "> V </td>
+<td class="kk W "> W </td>
+<td class="kk S "> S </td>
+<td class="kk C "> C </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk V "> V </td>
+<td class="kk I "> I </td>
+<td class="kk L "> L </td>
+<td class="kk F "> F </td>
+<td class="kk V "> V </td>
+<td class="kk L "> L </td>
+<td class="kk M "> M </td>
+<td class="kk A "> A </td>
+<td class="kk G "> G </td>
+<td class="kk Y "> Y </td>
+<td class="kk L "> L </td>
+<td class="kk P "> P </td>
+<td class="kk F "> F </td>
+<td class="kk D "> D </td>
+<td class="kk E "> E </td>
+<td class="kk P "> P </td>
+<td class="kk N "> N </td>
+<td style="padding-left: 1em;text-align: right"> 224 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 62.8 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g01140.3_ </td>
+<td style="padding-right: 1em;text-align: right"> 194 </td>
+<td class="kk . "> . </td>
+<td class="kk K "> K </td>
+<td class="kk G "> G </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> D </td>
+<td class="jj"> . </td>
+<td class="kk G "> G </td>
+<td class="kk A "> A </td>
+<td class="kk A "> A </td>
+<td class="kk A "> A </td>
+<td class="kk D "> D </td>
+<td class="kk V "> V </td>
+<td class="kk W "> W </td>
+<td class="kk S "> S </td>
+<td class="kk C "> C </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk V "> V </td>
+<td class="kk I "> I </td>
+<td class="kk L "> L </td>
+<td class="kk F "> F </td>
+<td class="kk V "> V </td>
+<td class="kk L "> L </td>
+<td class="kk M "> M </td>
+<td class="kk A "> A </td>
+<td class="kk G "> G </td>
+<td class="kk Y "> Y </td>
+<td class="kk L "> L </td>
+<td class="kk P "> P </td>
+<td class="kk F "> F </td>
+<td class="kk D "> D </td>
+<td class="kk E "> E </td>
+<td class="kk P "> P </td>
+<td class="kk N "> N </td>
+<td style="padding-left: 1em;text-align: right"> 224 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 62.8 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g01450.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 214 </td>
+<td class="kk . "> . </td>
+<td class="kk S "> S </td>
+<td class="kk G "> G </td>
+<td class="jj"> T </td>
+<td class="jj"> A </td>
+<td class="jj"> G </td>
+<td class="jj"> S </td>
+<td class="jj"> L </td>
+<td class="jj"> K </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk S "> S </td>
+<td class="kk D "> D </td>
+<td class="kk K "> K </td>
+<td class="kk S "> S </td>
+<td class="kk D "> D </td>
+<td class="kk V "> V </td>
+<td class="kk Y "> Y </td>
+<td class="kk S "> S </td>
+<td class="kk F "> F </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk M "> M </td>
+<td class="kk V "> V </td>
+<td class="kk S "> S </td>
+<td class="kk F "> F </td>
+<td class="kk E "> E </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="kk K "> K </td>
+<td class="kk V "> V </td>
+<td class="kk P "> P </td>
+<td class="kk F "> F </td>
+<td class="kk E "> E </td>
+<td class="kk D "> D </td>
+<td class="kk S "> S </td>
+<td class="kk H "> H </td>
+<td style="padding-left: 1em;text-align: right"> 249 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 42.0 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g01540.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 329 </td>
+<td class="kk C "> C </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="jj"> M </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk L "> L </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk N "> N </td>
+<td class="kk E "> E </td>
+<td class="kk K "> K </td>
+<td class="kk S "> S </td>
+<td class="kk D "> D </td>
+<td class="kk I "> I </td>
+<td class="kk Y "> Y </td>
+<td class="kk S "> S </td>
+<td class="kk F "> F </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk I "> I </td>
+<td class="kk L "> L </td>
+<td class="kk I "> I </td>
+<td class="kk M "> M </td>
+<td class="kk E "> E </td>
+<td class="kk I "> I </td>
+<td class="kk I "> I </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="kk R "> R </td>
+<td class="kk N "> N </td>
+<td class="kk P "> P </td>
+<td class="kk V "> V </td>
+<td class="kk D "> D </td>
+<td class="kk Y "> Y </td>
+<td class="kk S "> S </td>
+<td class="kk R "> R </td>
+<td style="padding-left: 1em;text-align: right"> 360 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 59.2 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g01540.2_ </td>
+<td style="padding-right: 1em;text-align: right"> 329 </td>
+<td class="kk C "> C </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="jj"> M </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk L "> L </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk N "> N </td>
+<td class="kk E "> E </td>
+<td class="kk K "> K </td>
+<td class="kk S "> S </td>
+<td class="kk D "> D </td>
+<td class="kk I "> I </td>
+<td class="kk Y "> Y </td>
+<td class="kk S "> S </td>
+<td class="kk F "> F </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk I "> I </td>
+<td class="kk L "> L </td>
+<td class="kk I "> I </td>
+<td class="kk M "> M </td>
+<td class="kk E "> E </td>
+<td class="kk I "> I </td>
+<td class="kk I "> I </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="kk R "> R </td>
+<td class="kk N "> N </td>
+<td class="kk P "> P </td>
+<td class="kk V "> V </td>
+<td class="kk D "> D </td>
+<td class="kk Y "> Y </td>
+<td class="kk S "> S </td>
+<td class="kk R "> R </td>
+<td style="padding-left: 1em;text-align: right"> 360 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 59.2 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g01560.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 215 </td>
+<td class="kk C "> C </td>
+<td class="kk S "> S </td>
+<td class="kk E "> E </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk T "> T </td>
+<td class="kk A "> A </td>
+<td class="kk A "> A </td>
+<td class="kk I "> I </td>
+<td class="kk D "> D </td>
+<td class="kk I "> I </td>
+<td class="kk W "> W </td>
+<td class="kk S "> S </td>
+<td class="kk V "> V </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk C "> C </td>
+<td class="kk I "> I </td>
+<td class="kk L "> L </td>
+<td class="kk G "> G </td>
+<td class="kk E "> E </td>
+<td class="kk I "> I </td>
+<td class="kk M "> M </td>
+<td class="kk T "> T </td>
+<td class="kk R "> R </td>
+<td class="kk E "> E </td>
+<td class="kk P "> P </td>
+<td class="kk L "> L </td>
+<td class="kk F "> F </td>
+<td class="kk P "> P </td>
+<td class="kk G "> G </td>
+<td class="kk R "> R </td>
+<td class="kk D "> D </td>
+<td style="padding-left: 1em;text-align: right"> 245 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 53.1 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g01740.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 223 </td>
+<td class="kk . "> . </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk R "> R </td>
+<td class="jj"> I </td>
+<td class="jj"> . </td>
+<td class="kk T "> T </td>
+<td class="kk A "> A </td>
+<td class="kk E "> E </td>
+<td class="kk S "> S </td>
+<td class="kk V "> V </td>
+<td class="kk I "> I </td>
+<td class="kk Y "> Y </td>
+<td class="kk S "> S </td>
+<td class="kk F "> F </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk T "> T </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk D "> D </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="kk K "> K </td>
+<td class="kk H "> H </td>
+<td class="kk . "> . </td>
+<td class="kk I "> I </td>
+<td class="kk P "> P </td>
+<td class="kk P "> P </td>
+<td class="kk S "> S </td>
+<td class="kk H "> H </td>
+<td style="padding-left: 1em;text-align: right"> 252 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 24.0 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g02970.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 416 </td>
+<td class="kk . "> . </td>
+<td class="kk N "> N </td>
+<td class="kk E "> E </td>
+<td class="jj"> D </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> E </td>
+<td class="jj"> H </td>
+<td class="kk L "> L </td>
+<td class="kk D "> D </td>
+<td class="kk K "> K </td>
+<td class="kk V "> V </td>
+<td class="kk D "> D </td>
+<td class="kk I "> I </td>
+<td class="kk F "> F </td>
+<td class="kk S "> S </td>
+<td class="kk L "> L </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk V "> V </td>
+<td class="kk T "> T </td>
+<td class="kk V "> V </td>
+<td class="kk Y "> Y </td>
+<td class="kk E "> E </td>
+<td class="kk L "> L </td>
+<td class="kk I "> I </td>
+<td class="kk K "> K </td>
+<td class="kk G "> G </td>
+<td class="kk S "> S </td>
+<td class="kk P "> P </td>
+<td class="kk . "> . </td>
+<td class="kk L "> L </td>
+<td class="kk T "> T </td>
+<td class="kk E "> E </td>
+<td class="kk S "> S </td>
+<td class="kk R "> R </td>
+<td style="padding-left: 1em;text-align: right"> 447 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 27.6 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g03740.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 388 </td>
+<td class="kk A "> A </td>
+<td class="kk S "> S </td>
+<td class="kk H "> H </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk G "> G </td>
+<td class="kk V "> V </td>
+<td class="kk G "> G </td>
+<td class="kk V "> V </td>
+<td class="kk D "> D </td>
+<td class="kk L "> L </td>
+<td class="kk W "> W </td>
+<td class="kk S "> S </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk C "> C </td>
+<td class="kk I "> I </td>
+<td class="kk L "> L </td>
+<td class="kk G "> G </td>
+<td class="kk E "> E </td>
+<td class="kk L "> L </td>
+<td class="kk Y "> Y </td>
+<td class="kk A "> A </td>
+<td class="kk G "> G </td>
+<td class="kk K "> K </td>
+<td class="kk P "> P </td>
+<td class="kk I "> I </td>
+<td class="kk L "> L </td>
+<td class="kk P "> P </td>
+<td class="kk G "> G </td>
+<td class="kk K "> K </td>
+<td class="kk T "> T </td>
+<td style="padding-left: 1em;text-align: right"> 418 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 33.0 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g03920.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 350 </td>
+<td class="kk . "> . </td>
+<td class="kk K "> K </td>
+<td class="kk G "> G </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk G "> G </td>
+<td class="kk M "> M </td>
+<td class="kk E "> E </td>
+<td class="kk C "> C </td>
+<td class="kk D "> D </td>
+<td class="kk W "> W </td>
+<td class="kk W "> W </td>
+<td class="kk S "> S </td>
+<td class="kk L "> L </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk A "> A </td>
+<td class="kk I "> I </td>
+<td class="kk M "> M </td>
+<td class="kk Y "> Y </td>
+<td class="kk E "> E </td>
+<td class="kk M "> M </td>
+<td class="kk L "> L </td>
+<td class="kk V "> V </td>
+<td class="kk G "> G </td>
+<td class="kk Y "> Y </td>
+<td class="kk P "> P </td>
+<td class="kk P "> P </td>
+<td class="kk F "> F </td>
+<td class="kk Y "> Y </td>
+<td class="kk A "> A </td>
+<td class="kk D "> D </td>
+<td class="kk D "> D </td>
+<td style="padding-left: 1em;text-align: right"> 379 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 36.1 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g03930.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 184 </td>
+<td class="kk . "> . </td>
+<td class="kk T "> T </td>
+<td class="kk H "> H </td>
+<td class="jj"> L </td>
+<td class="jj"> G </td>
+<td class="jj"> V </td>
+<td class="jj"> E </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Q "> Q </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk S "> S </td>
+<td class="kk R "> R </td>
+<td class="kk R "> R </td>
+<td class="kk D "> D </td>
+<td class="kk D "> D </td>
+<td class="kk L "> L </td>
+<td class="kk E "> E </td>
+<td class="kk A "> A </td>
+<td class="kk L "> L </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk Y "> Y </td>
+<td class="kk V "> V </td>
+<td class="kk L "> L </td>
+<td class="kk M "> M </td>
+<td class="kk Y "> Y </td>
+<td class="kk F "> F </td>
+<td class="kk L "> L </td>
+<td class="kk K "> K </td>
+<td class="kk G "> G </td>
+<td class="kk S "> S </td>
+<td class="kk L "> L </td>
+<td class="kk P "> P </td>
+<td class="kk W "> W </td>
+<td class="kk Q "> Q </td>
+<td class="kk G "> G </td>
+<td class="kk L "> L </td>
+<td class="kk K "> K </td>
+<td style="padding-left: 1em;text-align: right"> 217 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 34.9 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g04210.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 993 </td>
+<td class="kk A "> A </td>
+<td class="kk M "> M </td>
+<td class="kk H "> H </td>
+<td class="jj"> E </td>
+<td class="jj"> Q </td>
+<td class="jj"> N </td>
+<td class="jj"> F </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk G "> G </td>
+<td class="kk L "> L </td>
+<td class="kk E "> E </td>
+<td class="kk V "> V </td>
+<td class="kk D "> D </td>
+<td class="kk I "> I </td>
+<td class="kk W "> W </td>
+<td class="kk S "> S </td>
+<td class="kk F "> F </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk C "> C </td>
+<td class="kk L "> L </td>
+<td class="kk I "> I </td>
+<td class="kk F "> F </td>
+<td class="kk E "> E </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk T "> T </td>
+<td class="kk L "> L </td>
+<td class="kk Q "> Q </td>
+<td class="kk N "> N </td>
+<td class="kk P "> P </td>
+<td class="kk Y "> Y </td>
+<td class="kk F "> F </td>
+<td class="kk D "> D </td>
+<td class="kk L "> L </td>
+<td class="kk S "> S </td>
+<td style="padding-left: 1em;text-align: right"> 1027 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 39.2 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g04440.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 184 </td>
+<td class="kk . "> . </td>
+<td class="kk T "> T </td>
+<td class="kk H "> H </td>
+<td class="jj"> L </td>
+<td class="jj"> G </td>
+<td class="jj"> I </td>
+<td class="jj"> E </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Q "> Q </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk S "> S </td>
+<td class="kk R "> R </td>
+<td class="kk R "> R </td>
+<td class="kk D "> D </td>
+<td class="kk D "> D </td>
+<td class="kk L "> L </td>
+<td class="kk E "> E </td>
+<td class="kk S "> S </td>
+<td class="kk L "> L </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk Y "> Y </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk M "> M </td>
+<td class="kk Y "> Y </td>
+<td class="kk F "> F </td>
+<td class="kk L "> L </td>
+<td class="kk R "> R </td>
+<td class="kk G "> G </td>
+<td class="kk S "> S </td>
+<td class="kk L "> L </td>
+<td class="kk P "> P </td>
+<td class="kk W "> W </td>
+<td class="kk Q "> Q </td>
+<td class="kk G "> G </td>
+<td class="kk L "> L </td>
+<td class="kk R "> R </td>
+<td style="padding-left: 1em;text-align: right"> 217 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 36.9 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g04700.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 946 </td>
+<td class="kk . "> . </td>
+<td class="kk N "> N </td>
+<td class="kk G "> G </td>
+<td class="jj"> S </td>
+<td class="jj"> S </td>
+<td class="jj"> N </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk R "> R </td>
+<td class="jj"> V </td>
+<td class="jj"> . </td>
+<td class="kk S "> S </td>
+<td class="kk E "> E </td>
+<td class="kk K "> K </td>
+<td class="kk V "> V </td>
+<td class="kk D "> D </td>
+<td class="kk V "> V </td>
+<td class="kk F "> F </td>
+<td class="kk S "> S </td>
+<td class="kk F "> F </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk I "> I </td>
+<td class="kk V "> V </td>
+<td class="kk M "> M </td>
+<td class="kk W "> W </td>
+<td class="kk E "> E </td>
+<td class="kk I "> I </td>
+<td class="kk L "> L </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="kk E "> E </td>
+<td class="kk E "> E </td>
+<td class="kk P "> P </td>
+<td class="kk Y "> Y </td>
+<td class="kk A "> A </td>
+<td class="kk N "> N </td>
+<td class="kk L "> L </td>
+<td class="kk H "> H </td>
+<td style="padding-left: 1em;text-align: right"> 979 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 39.5 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g05100.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 176 </td>
+<td class="kk A "> A </td>
+<td class="kk R "> R </td>
+<td class="kk G "> G </td>
+<td class="jj"> E </td>
+<td class="jj"> R </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Q "> Q </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk G "> G </td>
+<td class="kk K "> K </td>
+<td class="kk E "> E </td>
+<td class="kk S "> S </td>
+<td class="kk D "> D </td>
+<td class="kk I "> I </td>
+<td class="kk W "> W </td>
+<td class="kk A "> A </td>
+<td class="kk V "> V </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk C "> C </td>
+<td class="kk T "> T </td>
+<td class="kk V "> V </td>
+<td class="kk I "> I </td>
+<td class="kk E "> E </td>
+<td class="kk M "> M </td>
+<td class="kk V "> V </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="kk S "> S </td>
+<td class="kk Q "> Q </td>
+<td class="kk P "> P </td>
+<td class="kk W "> W </td>
+<td class="kk I "> I </td>
+<td class="kk G "> G </td>
+<td class="kk A "> A </td>
+<td class="kk D "> D </td>
+<td style="padding-left: 1em;text-align: right"> 208 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 35.6 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g05700.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 736 </td>
+<td class="kk . "> . </td>
+<td class="kk N "> N </td>
+<td class="kk G "> G </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk L "> L </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk N "> N </td>
+<td class="kk E "> E </td>
+<td class="kk K "> K </td>
+<td class="kk S "> S </td>
+<td class="kk D "> D </td>
+<td class="kk I "> I </td>
+<td class="kk Y "> Y </td>
+<td class="kk S "> S </td>
+<td class="kk F "> F </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk V "> V </td>
+<td class="kk V "> V </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk E "> E </td>
+<td class="kk M "> M </td>
+<td class="kk I "> I </td>
+<td class="kk T "> T </td>
+<td class="kk G "> G </td>
+<td class="kk K "> K </td>
+<td class="kk T "> T </td>
+<td class="kk V "> V </td>
+<td class="kk I "> I </td>
+<td class="kk K "> K </td>
+<td class="kk E "> E </td>
+<td class="kk S "> S </td>
+<td class="kk Q "> Q </td>
+<td style="padding-left: 1em;text-align: right"> 765 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 44.5 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g06390.1_ </td>
+<td style="padding-right: 1em;text-align: right"> 245 </td>
+<td class="kk A "> A </td>
+<td class="kk T "> T </td>
+<td class="kk E "> E </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk T "> T </td>
+<td class="kk A "> A </td>
+<td class="kk S "> S </td>
+<td class="kk I "> I </td>
+<td class="kk D "> D </td>
+<td class="kk I "> I </td>
+<td class="kk W "> W </td>
+<td class="kk S "> S </td>
+<td class="kk A "> A </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk C "> C </td>
+<td class="kk V "> V </td>
+<td class="kk L "> L </td>
+<td class="kk A "> A </td>
+<td class="kk E "> E </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk G "> G </td>
+<td class="kk Q "> Q </td>
+<td class="kk P "> P </td>
+<td class="kk L "> L </td>
+<td class="kk F "> F </td>
+<td class="kk P "> P </td>
+<td class="kk G "> G </td>
+<td class="kk E "> E </td>
+<td class="kk N "> N </td>
+<td style="padding-left: 1em;text-align: right"> 275 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 61.0 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em"> At1g06390.2_ </td>
+<td style="padding-right: 1em;text-align: right"> 245 </td>
+<td class="kk A "> A </td>
+<td class="kk T "> T </td>
+<td class="kk E "> E </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk Y "> Y </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk T "> T </td>
+<td class="kk A "> A </td>
+<td class="kk S "> S </td>
+<td class="kk I "> I </td>
+<td class="kk D "> D </td>
+<td class="kk I "> I </td>
+<td class="kk W "> W </td>
+<td class="kk S "> S </td>
+<td class="kk A "> A </td>
+<td class="kk G "> G </td>
+<td class="kk . "> . </td>
+<td class="kk C "> C </td>
+<td class="kk V "> V </td>
+<td class="kk L "> L </td>
+<td class="kk A "> A </td>
+<td class="kk E "> E </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk L "> L </td>
+<td class="kk G "> G </td>
+<td class="kk Q "> Q </td>
+<td class="kk P "> P </td>
+<td class="kk L "> L </td>
+<td class="kk F "> F </td>
+<td class="kk P "> P </td>
+<td class="kk G "> G </td>
+<td class="kk E "> E </td>
+<td class="kk N "> N </td>
+<td style="padding-left: 1em;text-align: right"> 275 </td>
+<td style="padding-left: 1em;text-align: center"> + </td>
+<td style="padding-left: 1em"> 61.0 </td>
+</tr>
+</tbody>
+</table>
+<table> <tr> <td> Score: <b> 637.039 </b></td>
+<td rowspan=2><img src="logo1.png"></td></tr>
+<tr><th><a href="logo_ssc1.png">logo with ssc</a></td></tr></table>
+<input type="submit" name="action" value="Scan alignment 1"><b> against sequence databases using <a href="http://meme.ebi.edu.au/meme/doc/glam2scan.html">GLAM2SCAN.</a></b>
+<input type="hidden" name="aln1" value=".
+                  ***......*..****************************
+At1g01140.1_  194 .KG......YD.GAAADVWSCG.VILFVLMAGYLPFDEPN  224 + 62.8
+At1g01140.2_  194 .KG......YD.GAAADVWSCG.VILFVLMAGYLPFDEPN  224 + 62.8
+At1g01140.3_  194 .KG......YD.GAAADVWSCG.VILFVLMAGYLPFDEPN  224 + 62.8
+At1g01450.1_  214 .SGTAGSLKY..SDKSDVYSFG.MVSFELLTGKVPFEDSH  249 + 42.0
+At1g01540.1_  329 CTGM.....L..NEKSDIYSFG.ILIMEIITGRNPVDYSR  360 + 59.2
+At1g01540.2_  329 CTGM.....L..NEKSDIYSFG.ILIMEIITGRNPVDYSR  360 + 59.2
+At1g01560.1_  215 CSE......Y..TAAIDIWSVG.CILGEIMTREPLFPGRD  245 + 53.1
+At1g01740.1_  223 .TG......RI.TAESVIYSFG.TLLLDLLTGKH.IPPSH  252 + 24.0
+At1g02970.1_  416 .NED.....YEHLDKVDIFSLG.VTVYELIKGSP.LTESR  447 + 27.6
+At1g03740.1_  388 ASH......Y..GVGVDLWSTG.CILGELYAGKPILPGKT  418 + 33.0
+At1g03920.1_  350 .KG......Y..GMECDWWSLG.AIMYEMLVGYPPFYADD  379 + 36.1
+At1g03930.1_  184 .THLGVE..Q..SRRDDLEALG.YVLMYFLKGSLPWQGLK  217 + 34.9
+At1g04210.1_  993 AMHEQNF..Y..GLEVDIWSFG.CLIFELLTLQNPYFDLS 1027 + 39.2
+At1g04440.1_  184 .THLGIE..Q..SRRDDLESLG.YLLMYFLRGSLPWQGLR  217 + 36.9
+At1g04700.1_  946 .NGSSN...RV.SEKVDVFSFG.IVMWEILTGEEPYANLH  979 + 39.5
+At1g05100.1_  176 ARGER....Q..GKESDIWAVG.CTVIEMVTGSQPWIGAD  208 + 35.6
+At1g05700.1_  736 .NG......L..NEKSDIYSFG.VVLLEMITGKTVIKESQ  765 + 44.5
+At1g06390.1_  245 ATE......Y..TASIDIWSAG.CVLAELLLGQPLFPGEN  275 + 61.0
+At1g06390.2_  245 ATE......Y..TASIDIWSAG.CVLAELLLGQPLFPGEN  275 + 61.0
+.">
+<br><input type="submit" name="action" value="View alignment 1">
+<input type="hidden" name="pspm1" value="
+letter-probability matrix: alength= 20  w= 32 nsites= 19 E= 1
+0.263157894737  0.157894736842  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.210526315789  0.0  0.0526315789474  0.157894736842  0.0  0.0  0.0526315789474  0.157894736842  0.368421052632  0.0  0.0  0.0 
+0.0  0.0  0.0  0.210526315789  0.0  0.578947368421  0.210526315789  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0  0.157894736842  0.105263157895  0.0  0.0  0.0  0.0  0.578947368421 
+0.0  0.0  0.0  0.0  0.0  0.368421052632  0.0  0.0  0.0  0.0526315789474  0.0  0.157894736842  0.0  0.0  0.0  0.210526315789  0.210526315789  0.0  0.0  0.0 
+0.368421052632  0.0  0.105263157895  0.210526315789  0.0  0.0  0.0  0.0  0.0526315789474  0.0526315789474  0.0526315789474  0.0  0.0  0.0  0.105263157895  0.0  0.0  0.0526315789474  0.0  0.0 
+0.210526315789  0.0  0.0  0.210526315789  0.0  0.0526315789474  0.0  0.0  0.315789473684  0.0  0.0  0.0  0.0  0.0  0.105263157895  0.105263157895  0.0  0.0  0.0  0.0 
+0.157894736842  0.0526315789474  0.105263157895  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.315789473684  0.0  0.210526315789  0.0  0.0 
+0.0  0.0  0.947368421053  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.526315789474  0.0  0.157894736842  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.263157894737  0.0526315789474  0.0 
+0.0  0.0  0.0  0.105263157895  0.105263157895  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.526315789474  0.263157894737 
+0.105263157895  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.894736842105  0.0  0.0  0.0  0.0 
+0.105263157895  0.157894736842  0.0  0.0  0.368421052632  0.0  0.0  0.0  0.0  0.210526315789  0.0  0.0  0.0  0.0  0.0  0.0  0.0526315789474  0.105263157895  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0526315789474  0.315789473684  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0526315789474  0.0  0.0  0.0  0.0  0.0  0.0526315789474  0.263157894737  0.0  0.105263157895 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.315789473684  0.0  0.263157894737  0.0  0.0  0.0  0.0  0.0  0.0  0.105263157895  0.315789473684  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.578947368421  0.105263157895  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.105263157895  0.0  0.0 
+0.105263157895  0.0  0.0  0.0  0.263157894737  0.105263157895  0.0  0.0526315789474  0.0  0.105263157895  0.210526315789  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0526315789474  0.105263157895 
+0.0  0.0  0.0526315789474  0.684210526316  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.105263157895 
+0.0  0.0  0.0  0.0  0.105263157895  0.0  0.0  0.210526315789  0.0  0.526315789474  0.157894736842  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.210526315789  0.0  0.473684210526  0.210526315789  0.0  0.0  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.0526315789474 
+0.210526315789  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.105263157895  0.105263157895  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.473684210526  0.0526315789474  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.894736842105  0.0  0.0  0.0  0.0526315789474  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.105263157895  0.0  0.0  0.0  0.0  0.210526315789  0.0  0.0  0.0  0.0  0.157894736842  0.105263157895  0.210526315789  0.0  0.0  0.0  0.210526315789 
+0.0  0.0  0.0  0.0526315789474  0.0  0.0  0.0526315789474  0.0  0.0  0.263157894737  0.0  0.157894736842  0.315789473684  0.0526315789474  0.0  0.0  0.0526315789474  0.0526315789474  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.157894736842  0.0  0.0  0.631578947368  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.0 
+0.0  0.0  0.0  0.0  0.421052631579  0.0  0.0  0.105263157895  0.0  0.105263157895  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.105263157895  0.157894736842  0.105263157895 
+0.0526315789474  0.0  0.263157894737  0.0526315789474  0.0526315789474  0.0  0.0  0.0526315789474  0.0526315789474  0.0  0.0  0.0  0.263157894737  0.105263157895  0.0  0.0  0.0526315789474  0.0  0.0  0.0526315789474 
+0.0526315789474  0.0  0.105263157895  0.263157894737  0.0  0.368421052632  0.0  0.0  0.0  0.0  0.0  0.0526315789474  0.0526315789474  0.0  0.0  0.0  0.0  0.0  0.0  0.105263157895 
+0.0526315789474  0.0  0.0526315789474  0.105263157895  0.0  0.0  0.0  0.0  0.0526315789474  0.210526315789  0.0  0.0  0.157894736842  0.0  0.0526315789474  0.315789473684  0.0  0.0  0.0  0.0 
+0.0  0.0  0.157894736842  0.0  0.0  0.0  0.157894736842  0.0  0.0526315789474  0.0  0.0  0.263157894737  0.0  0.0526315789474  0.210526315789  0.0526315789474  0.0526315789474  0.0  0.0  0.0 
+">
+<input type="submit" name="action" value="View PSPM 1">
+<br><i>Regular Expression for Motif: </i>
+<b> [AC]?[KT][HEG].{0,6}Y.{0,2}[STG][AE][AEK][SV]D[IV][YW]S[FL]G.?[CV][ILV]L[FM]E[IL][IML][AT]G[KSY][LP]P?F[DP][EG][LS][NR] </b>
+<br>
+<h2>Replicates:</h2>
+<p>Check that at least some of these are similar to the best motif found.<br>If not, there may well be an even better motif.<BR>Click here to 
+<input type="submit" name="action" value="re-run GLAM2">
+with double the "maximum number of iterations without improvement" to find it.</p>
+<p>
+<table> <tr> <td> Score: <b> 482.929 </b></td>
+<td rowspan=2><img src="logo2.png"></td></tr>
+<tr><th><a href="logo_ssc2.png">logo with ssc</a></td></tr></table>
+<input type="submit" name="action" value="Scan alignment 2"><b> against sequence databases using <a href="http://meme.ebi.edu.au/meme/doc/glam2scan.html">GLAM2SCAN.</a></b>
+<input type="hidden" name="aln2" value=".
+                  ************************
+At1g01140.1_  238 SCPP.WFSQGAKRVIKRILEPNPI  260 + 37.2
+At1g01140.2_  240 SCPP.WFSQGAKRVIKRILEPNPI  262 + 37.2
+At1g01140.3_  238 SCPP.WFSQGAKRVIKRILEPNPI  260 + 37.2
+At1g01450.1_  225 KSD..VYSFGMVSF.ELLTGKVPF  245 + 31.9
+At1g01540.1_  336 KSD..IYSFGILIM.EIITGRNPV  356 + 46.7
+At1g01540.2_  336 KSD..IYSFGILIM.EIITGRNPV  356 + 46.7
+At1g01560.1_  221 AID..IWSVGCILG.EIMTREPLF  241 + 30.2
+At1g01740.1_  229 ESV..IYSFGTLLL.DLLTGKHIP  249 + 19.2
+At1g02970.1_  424 KVD..IFSLGVTVY.ELIKGSPLT  444 + 32.0
+At1g03740.1_  394 GVD..LWSTGCILG.ELYAGKPIL  414 + 22.3
+At1g03920.1_  355 ECD..WWSLGAIMY.EMLVGYPPF  375 + 39.3
+At1g03930.1_  194 D.D..LEALGYVLM.YFLKGSLPW  213 + 23.4
+At1g04210.1_ 1003 EVD..IWSFGCLIF.ELLTLQNPY 1023 + 40.3
+At1g04440.1_  194 D.D..LESLGYLLM.YFLRGSLPW  213 + 23.4
+At1g04700.1_  955 KVD..VFSFGIVMW.EILTGEEPY  975 + 38.3
+At1g05100.1_  184 ESD..IWAVGCTVI.EMVTGSQPW  204 + 34.9
+At1g05700.1_  741 KSD..IYSFGVVLL.EMITGKTVI  761 + 38.5
+At1g06390.1_  251 SID..IWSAGCVLA.ELLLGQPLF  271 + 44.4
+At1g06390.2_  251 SID..IWSAGCVLA.ELLLGQPLF  271 + 44.4
+.">
+<br><input type="submit" name="action" value="View alignment 2">
+<input type="hidden" name="pspm2" value="
+letter-probability matrix: alength= 20  w= 24 nsites= 19 E= 1
+0.0526315789474  0.0  0.105263157895  0.210526315789  0.0  0.0526315789474  0.0  0.0  0.315789473684  0.0  0.0  0.0  0.0  0.0  0.0  0.263157894737  0.0  0.0  0.0  0.0 
+0.0  0.210526315789  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.315789473684  0.0  0.210526315789  0.0  0.0 
+0.0  0.0  0.789473684211  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.526315789474  0.0  0.157894736842  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.105263157895  0.210526315789  0.0 
+0.0  0.0  0.0  0.105263157895  0.263157894737  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.368421052632  0.263157894737 
+0.105263157895  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.894736842105  0.0  0.0  0.0  0.0 
+0.105263157895  0.0  0.0  0.0  0.368421052632  0.0  0.0  0.0  0.0  0.210526315789  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0526315789474  0.105263157895  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.210526315789  0.315789473684  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0526315789474  0.0  0.0  0.0  0.0  0.0  0.0526315789474  0.105263157895  0.0  0.105263157895 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.157894736842  0.263157894737  0.0  0.0  0.0  0.0  0.0  0.0  0.105263157895  0.315789473684  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.421052631579  0.105263157895  0.0  0.0  0.0  0.157894736842  0.0526315789474  0.0  0.105263157895  0.0  0.0 
+0.105263157895  0.0  0.0  0.0  0.105263157895  0.105263157895  0.0  0.0526315789474  0.0  0.105263157895  0.210526315789  0.0  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0526315789474  0.105263157895 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0526315789474  0.684210526316  0.0  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.105263157895 
+0.0  0.0  0.0  0.0  0.105263157895  0.0  0.0  0.210526315789  0.0  0.368421052632  0.157894736842  0.0  0.0  0.0  0.157894736842  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.368421052632  0.0  0.473684210526  0.0526315789474  0.0  0.0  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.0526315789474 
+0.0526315789474  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.105263157895  0.263157894737  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.473684210526  0.0526315789474  0.0  0.0 
+0.0  0.0  0.0  0.157894736842  0.0  0.736842105263  0.0  0.0  0.0  0.0526315789474  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.105263157895  0.0  0.0  0.0  0.0  0.210526315789  0.0  0.0  0.0  0.157894736842  0.157894736842  0.105263157895  0.210526315789  0.0  0.0  0.0  0.0526315789474 
+0.0  0.0  0.0  0.0526315789474  0.0  0.0  0.0526315789474  0.0  0.0  0.105263157895  0.0  0.315789473684  0.315789473684  0.0526315789474  0.0  0.0  0.0526315789474  0.0526315789474  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.105263157895  0.0  0.210526315789  0.0  0.0  0.631578947368  0.0  0.0  0.0  0.0  0.0526315789474  0.0  0.0 
+0.0  0.0  0.0  0.0  0.263157894737  0.0  0.0  0.210526315789  0.0  0.0526315789474  0.0  0.0  0.0526315789474  0.0  0.0  0.0  0.0526315789474  0.105263157895  0.157894736842  0.105263157895 
+">
+<input type="submit" name="action" value="View PSPM 2">
+<br><i>Regular Expression for Motif: </i>
+<b> [EKS][CSV]?DP?.?[IW][YWF]S[FL]G[AC][LV]LMI?E[IL][IL][LT]G[KS][NP][PL][FI] </b>
+<br>
+</p>
+<input type="hidden" name="data" value="
+>At1g01140.1_4-2-4_SnRK3.12 SNF1-related Protein Kinase, subfamily 3  
+MSGSRRKATPASRTRVGNYEMGRTLGEGSFAKVKYAKNTVTGDQAAIKILDREKVFRHKM
+VEQLKREISTMKLIKHPNVVEIIEVMASKTKIYIVLELVNGGELFDKIAQQGRLKEDEAR
+RYFQQLINAVDYCHSRGVYHRDLKPENLILDANGVLKVSDFGLSAFSRQVREDGLLHTAC
+GTPNYVAPEVLSDKGYDGAAADVWSCGVILFVLMAGYLPFDEPNLMTLYKRICKAEFSCP
+PWFSQGAKRVIKRILEPNPITRISIAELLEDEWFKKGYKPPSFDQDDEDITIDDVDAAFS
+NSKECLVTEKKEKPVSMNAFELISSSSEFSLENLFEKQAQLVKKETRFTSQRSASEIMSK
+MEETAKPLGFNVRKDNYKIKMKGDKSGRKGQLSVATEVFEVAPSLHVVELRKTGGDTLEF
+HKFYKNFSSGLKDVVWNTDAAAEEQKQ
+>At1g01140.2_SnRK3.12 SNF1-related Protein Kinase, subfamily 3  
+MSGSRRKATPASRTRVGNYEMGRTLGEGSFAKVKYAKNTVTGDQAAIKILDREKVFRHKM
+VEQLKREISTMKLIKHPNVVEIIEVMASKTKIYIVLELVNGGELFDKIAQQGRLKEDEAR
+RYFQQLINAVDYCHSRGVYHRDLKPENLILDANGVLKVSDFGLSAFSRQVREDGLLHTAC
+GTPNYVAPEVLSDKGYDGAAADVWSCGVILFVLMAGYLPFDEPNLMTLYKRVRICKAEFS
+CPPWFSQGAKRVIKRILEPNPITRISIAELLEDEWFKKGYKPPSFDQDDEDITIDDVDAA
+FSNSKECLVTEKKEKPVSMNAFELISSSSEFSLENLFEKQAQLVKKETRFTSQRSASEIM
+SKMEETAKPLGFNVRKDNYKIKMKGDKSGRKGQLSVATEVFEVAPSLHVVELRKTGGDTL
+EFHKFYKNFSSGLKDVVWNTDAAAEEQKQ
+>At1g01140.3_SnRK3.12 SNF1-related Protein Kinase, subfamily 3  
+MSGSRRKATPASRTRVGNYEMGRTLGEGSFAKVKYAKNTVTGDQAAIKILDREKVFRHKM
+VEQLKREISTMKLIKHPNVVEIIEVMASKTKIYIVLELVNGGELFDKIAQQGRLKEDEAR
+RYFQQLINAVDYCHSRGVYHRDLKPENLILDANGVLKVSDFGLSAFSRQVREDGLLHTAC
+GTPNYVAPEVLSDKGYDGAAADVWSCGVILFVLMAGYLPFDEPNLMTLYKRICKAEFSCP
+PWFSQGAKRVIKRILEPNPITRISIAELLEDEWFKKGYKPPSFDQDDEDITIDDVDAAFS
+NSKECLVTEKKEKPVSMNAFELISSSSEFSLENLFEKQAQLVKKETRFTSQRSASEIMSK
+MEETAKPLGFNVRKDNYKIKMKGDKSGRKGQLSVATEVFEVAPSLHVVELRKTGGDTLEF
+HKVCDSFYKNFSSGLKDVVWNTDAAAEEQKQ
+>At1g01450.1_2-1-1 putative protein kinase  
+MADFLLKHLGDGNESPKLFPSSLLDNTKDYQVKKRLGNGSQYKEITWLGESFALRHFFGD
+IDALLPQITPLLSLSHPNIVYYLCGFTDEEKKECFLVMELMRKTLGMHIKEVCGPRKKNT
+LSLPVAVDLMLQIALGMEYLHSKRIYHGELNPSNILVKPRSNQSGDGYLLGKIFGFGLNS
+VKGFSSKSASLTSQNENFPFIWYSPEVLEEQEQSGTAGSLKYSDKSDVYSFGMVSFELLT
+GKVPFEDSHLQGDKMSRNIRAGERPLFPFNSPKFITNLTKRCWHADPNQRPTFSSISRIL
+RYIKRFLALNPECYSSSQQDPSIAPTVDYCEIETKLLQKLSWESTELTKVSQVPFQMFAY
+RVVERAKTCEKDNLREPSESGSEWASCSEDEGGAGSDEQLSYAKERRLSCSSNDVGMSKK
+QVSNLLKRASSLKPIQKPGEIIISQYIYIYIGSLTNMNLVTCTNFFVLCH
+>At1g01540.1_1-6-3 Putative protein kinase  
+MSVYDAAFLNTELSKPTSIFGLRLWVVIGILLGSLIVIALFLLSLCLTSRRKNRKPRADF
+ASAAIATPPISKEIKEIVPAQNQSVPAEIQVDIGKIEHRVVFSDRVSSGESRGTASASET
+ASYSGSGNCGPEVSHLGWGRWYTLRELEAATNGLCEENVIGEGGYGIVYRGILTDGTKVA
+VKNLLNNRGQAEKEFKVEVEVIGRVRHKNLVRLLGYCVEGAYRMLVYDFVDNGNLEQWIH
+GDVGDVSPLTWDIRMNIILGMAKGLAYLHEGLEPKVVHRDIKSSNILLDRQWNAKVSDFG
+LAKLLGSESSYVTTRVMGTFGYVAPEYACTGMLNEKSDIYSFGILIMEIITGRNPVDYSR
+PQGEVFDKHIQSSLCFCKWSYYVSWL
+>At1g01540.2_Putative protein kinase  
+MSVYDAAFLNTELSKPTSIFGLRLWVVIGILLGSLIVIALFLLSLCLTSRRKNRKPRADF
+ASAAIATPPISKEIKEIVPAQNQSVPAEIQVDIGKIEHRVVFSDRVSSGESRGTASASET
+ASYSGSGNCGPEVSHLGWGRWYTLRELEAATNGLCEENVIGEGGYGIVYRGILTDGTKVA
+VKNLLNNRGQAEKEFKVEVEVIGRVRHKNLVRLLGYCVEGAYRMLVYDFVDNGNLEQWIH
+GDVGDVSPLTWDIRMNIILGMAKGLAYLHEGLEPKVVHRDIKSSNILLDRQWNAKVSDFG
+LAKLLGSESSYVTTRVMGTFGYVAPEYACTGMLNEKSDIYSFGILIMEIITGRNPVDYSR
+PQGETNLVDWLKSMVGNRRSEEVVDPKIPEPPSSKALKRVLLVALRCVDPDANKRPKMGH
+IIHMLEAEDLLYRDERRTTRDHGSRERQETAVVAAGSESGESGSRHHQQKQR
+>At1g01560.1_4-5-1_MPK11 MAP kinase 11  
+MSIEKPFFGDDSNRGVSINGGRYVQYNVYGNLFEVSKKYVPPLRPIGRGASGIVCAAWNS
+ETGEEVAIKKIGNAFGNIIDAKRTLREIKLLKHMDHDNVIAIIDIIRPPQPDNFNDVHIV
+YELMDTDLHHIIRSNQPLTDDHSRFFLYQLLRGLKYVHSANVLHRDLKPSNLLLNANCDL
+KIGDFGLARTKSETDFMTEYVVTRWYRAPELLLNCSEYTAAIDIWSVGCILGEIMTREPL
+FPGRDYVQQLRLITEVNFSLFHLTILFRFNLKKEH
+>At1g01740.1_1-16-1 putative protein kinase  
+MGGQSSKIGTCCSHKTTALEAPDVENKENGEVNGVHSFREYSLEQLKIATSCFALENVVS
+EHGETAPNVVYQGKLENHMKIAIKRFSGTAWPDPRQFLEEARLVGQLRSKRMANLLGYCC
+EGGERLLVAEFMPNETLAKHLFHWDTEPMKWAMRLRVALYISEALEYCSNNGHTLYHDLN
+AYRVLFDEECNPRLSTFGLMKNSRDGKSYSTNLAFTPPEYLRTGRITAESVIYSFGTLLL
+DLLTGKHIPPSHALDLIRDRNLQTLTDSCLEGQFSDSDGTELVRLTSCCLQYEARERPNI
+KSLVTALISLQKDTEVLSHVLMGLPQSGTFASPPSPFAEACSGKDLTSMVEILEKIGYKD
+DEDLSFMWTEQMQEAINSKKKGDIAFRRKDFSEAIEFYTQFLDLGMISATVLVRRSQSYL
+MSNMAKEALDDAMKAQGISPVWYVALYLQSAALSVLGMEKESQIALTEGSILEARKISAS
+TQN
+>At1g02970.1_4-3-1 putative protein kinase  
+MFEKNGRTLLAKRKTQGTIKTRASKKIRKMEGTLERHSLLQFGQLSKISFENRPSSNVAS
+SAFQGLLDSDSSELRNQLGSADSDANCGEKDFILSQDFFCTPDYITPDNQNLMSGLDISK
+DHSPCPRSPVKLNTVKSKRCRQESFTGNHSNSTWSSKHRVDEQENDDIDTDEVMGDKLQA
+NQTERTGYVSQAAVALRCRAMPPPCLKNPYVLNQSETATDPFGHQRSKCASFLPVSTSGD
+GLSRYLTDFHEIRQIGAGHFSRVFKVLKRMDGCLYAVKHSTRKLYLDSERRKAMMEVQAL
+AALGFHENIVGYYSSWFENEQLYIQLELCDHSLSALPKKSSLKVSEREILVIMHQIAKAL
+HFVHEKGIAHLDVKPDNIYIKNGVCKLGDFGCATRLDKSLPVEEGDARYMPQEILNEDYE
+HLDKVDIFSLGVTVYELIKGSPLTESRNQSLNIKEGKLPLLPGHSLQLQQLLKTMMDRDP
+KRRPSARELLDHPMFDRIRG
+>At1g03740.1_4-5-2 putative protein kinase  
+MGCVNSRHRPFRRKSTTLKESSEEKRSSRIDSSRRIDDWIQPEDGFDRLSNSGDAKVRLI
+ESEMFSTSRCHDHQIGKILENPATVAHMDRVVHDQELRRASSAVVDSDLDIDPKVVKAKL
+DRWNSKDSKVRLIESEKLSSSMFSEHHQIEKGVEKPEVEASVRVVHRELKRGSSIVSPKD
+AERKQVAAGWPSWLVSVAGESLVDWAPRRANTFEKLEKIGQGTYSSVYRARDLLHNKIVA
+LKKVRFDLNDMESVKFMAREIIVMRRLDHPNVLKLEGLITAPVSSSLYLVFEYMDHDLLG
+LSSLPGVKFTEPQVKCYMRQLLSGLEHCHSRGVLHRDIKGSNLLIDSKGVLKIADFGLAT
+FFDPAKSVSLTSHVVTLWYRPPELLLGASHYGVGVDLWSTGCILGELYAGKPILPGKTEV
+EQLHKIFKLCGSPTENYWRKQKLPSSAGFKTAIPYRRKVSEMFKDFPASVLSLLETLLSI
+DPDHRSSADRALESEYFKTKPFACDPSNLPKYPPSKEIDAKMRDEAKRQQPMRAEKQEDK
+TL
+>At1g03920.1_4-2-6 putative protein kinase  
+MDSARSWFHKFQPRDKPRKKDMFSGSTYGGGVTETTVPDGGNDTETATKLPPLGGDGEAL
+SNSTKQKVAAAKQYIENHYKEQMKNLNERKERRTTLEKKLADADVCEEDQTNLMKFLEKK
+ETEYMRLQRHKMGADDFELLTMIGKGAFGEVRVVREINTGHVFAMKKLKKSEMLRRGQVE
+HVRAERNLLAEVDSNCIVKLYCSFQDNEYLYLIMEYLPGGDMMTLLMRKDTLSEDEAKFY
+IAESVLAIESIHNRNYIHRDIKPDNLLLDRYGHLRLSDFGLCKPLDCSVIDGEDFTVGNA
+GSGGGSESVSTTPKRSQQEQLEHWQKNRRMLAYSTVGTPDYIAPEVLLKKGYGMECDWWS
+LGAIMYEMLVGYPPFYADDPMSTCRKIVNWKTHLKFPEESRLSRGARDLIGKLLCSVNQR
+LGSTGASQIKAHPWFEGVQWEKIYQMEAAFIPEVNDDLDTQNFEKFDEEDNQTQAPSRTG
+PWRKMLSSKDINFVGYTYKNFEIVNDYQVPGIAELKKKESKSKRPSVKSLFESESDSSSS
+GSEQQTINRSYSNPTPRGMEPNLRRLDSE
+>At1g03930.1_3-1-1-1_ADK1 protein kinase ADK1  
+MDLVIGGKFKLGRKIGSGSFGELYLGINVQTGEEVAVKLESVKTKHPQLHYESKLYMLLQ
+GGTGVPNLKWYGVEGDYNVMVIDLLGPSLEDLFNYCNRKLSLKTVLMLADQLINRVEFMH
+TRGFLHRDIKPDNFLMGLGRKANQVYIIDFGLGKKYRDLQTHRHIPYRENKNLTGTARYA
+SVNTHLGVEQSRRDDLEALGYVLMYFLKGSLPWQGLKAGTKKQKYDRISEKKVATPIEVL
+CKNQPSEFVSYFRYCRSLRFDDKPDYSYLKRLFRDLFIREGYQFDYVFDWTVLKYPQIGS
+SSGSSSRTRNHTTANPGLTAGASLEKQERIAGKETRENRFSGAVEAFSRRHPATSTTRDR
+SASRNSVDGPLSKHPPGDSERPRSSSRYGSSSRRAIPSSSRPSSAGGPSDSRSSSRLVTS
+TGGVGTVSNRASTSQRIQAGNESRTSSFSRAARNTREDPLRRSLELLTLRK
+>At1g04210.1_protein kinase ADK1  
+MDSKIKKPANLIEDADIDGGSESDSTISSVLSLEDDSVVDVSGQNLEFSLLDNVDDSVKG
+LYFFRNVFNLIPKSIGGLGRLRKLKFFSNEIDLFPPELGNLVNLEYLQVKISSPGFGDGL
+SWDKLKGLKELELTKVPKRSSALTLLSEISGLKCLTRLSVCHFSIRYLPPEIGCLKSLEY
+LDLSFNKIKSLPNEIGYLSSLTFLKVAHNRLMELSPVLALLQNLESLDVSNNRLTTLHPL
+DLNLMPRLQILNLRYNKLPSYCWIPTWIQCNFEGNYEEMGVDTCSSSMVEMDVFETPYEN
+NVITVPHKGSHRNPLNMSTGISSISRCFSARKSSKRWKRRQYYFQQRARQERLNNSRKWK
+GEVPPEGLSLKMEVEETGKQGMKVPQNTDRGSVDNSCSDENDKLFEEASVITSEEEESSL
+KADVVSDNSQCVETQLTSERDNYESCEIKTSSPSSGDAPGTVDYNSSSERKKPNNKSKRC
+SEKYLDNPKGSKCHKLSTDITNLSRKYSSNSFCSTEDSLPDGFFDAGRDRPFMTLSKYEK
+VLPLDSREVILLDRAKDEVLDAITLSARALVARLKKLNCLTPDVDQVSIDNLQVASFLAL
+FVSDHFGGSDRTAIIERTRKAVSGTNYQKPFICTCLTGNQDDLAALNKQVSTTAEDAILS
+DVCEKSLRSIKSKRNSIVVPLGKLQFGICRHRALLMKYLCDRMEPPVPCELVRGYLDFMP
+HAWNIVPVKQGSSWVRMVVDACRPHDIREDTDQEYFCRYIPLNRLNESIRIKEKLEPGCS
+VSSLSTGKGVERANSSLIRCKLGSTEAVVKMRTLEVSGASLDDIRTFEYTCLGEVRILGA
+LKHDCIVELYGHEISSKWITSENGNEHRVLQSSILMEHIKGGSLKGHIEKLSEAGKHHVP
+MDLALSIARDISGALMELHSKDIIHRDIKSENVLIDLDNQSANGEPIVKLCDFDRAVPLR
+SHLHGCCIAHVGIPPPNICVGTPRWMSPEVFRAMHEQNFYGLEVDIWSFGCLIFELLTLQ
+NPYFDLSELQIHESLQNGKRPKLPKKLETLISETEEEESTNKLSEVFDLTESDLDTMRFL
+IDVFHQCTEESPSDRLNAGDLHEMILSRKKRE
+>At1g04440.1_3-1-1-1 putative casein kinase I  
+MDRVVGGKFKLGRKLGSGSFGEIFLGVNVQTGEEVAVKLEPLRARHPQLHYESKLYMLLQ
+GGTGIPHLKWFGVEGEFNCMVIDLLGPSMEEFFNYCSRSFSLKTVLMLADQMINRVEYMH
+VKGFLHRDIKPDNFLMGLGRKANQVYIIDYGLAKKYRDLQTHKHIPYRENKNLTGTARYA
+SVNTHLGIEQSRRDDLESLGYLLMYFLRGSLPWQGLRAGTKKQKYDKISEKKRLTPVEVL
+CKNFPPEFTSYFLYVRSLRFEDKPDYSYLKRLFRDLFIREGYQFDYVFDWTILRYPQFGS
+SSSSNSKPRPTLRPAMNIPVPSADKAEKPPIGQDSRERFSGVFEAYTRRNGSGTGVQADQ
+SSRPRTSENVLASKDTQNQERPNSLSRNLSSSRKAIAGSSVRATSSADFTENRLSRLIPN
+NDRSSTTLRTQFAPSSSSVATKAAPTRAARDITLQSLELLSIGNSKRK
+>At1g04700.1_2-1-4-1_Raf16 MAP kinase kinase kinase Raf16  
+MRMEFPGSSNQHLGRDRFNGEVGCGNNCSQTGEEFSNEFLRDFGAQRRLQHGGVNRNVEG
+NYNNRHLVYEDFNRILGLQRVDSNMSEGINSSNGYFAESNVADSPRKMFQTAISDVYLPE
+VLKLLCSFGGRILQRPGDGKLRYIGGETRIISIRKHVGLNELMHKTYALCNHPHTIKYQL
+PGEDLDALISVCSDEDLLHMIEEYQEAETKAGSQRIRVFLVPSTESSESPKIFHERNMNI
+NRNTNQQTDIDHYQYVSALNGIVDVSPQKSSSGQSGTSQTTQFGNASEFSPTFHLRDSPT
+SVHTWEHKDSNSPTFMKPYGNTNAVHFMPKMQIPRNSFGQQSPPTSPFSVHKRANTDVPY
+FADQNGFFDPYLAAPNFPQQNRFFFETTTQKQKHPEVNLHDRRPSDDIYPHGQAYIGAEK
+MTLKKNALSDPQLHDESQINNGLEAFTKQPWKILRKNLRVVATSKWEDSDDIYFNNPEGK
+RCKELELTKEVPNSWINRDNNPDSFDQATKKQDGSNSNSSFSPNYFSPNHQPAAQITSSD
+SQDSGSSVFSLSVNTNENYLDCSREKFNGFQHDMSLDILIRSHTSATDQLCSTTKSSDKA
+DYSSPNTNFPVVFLRQEPMIPRHDLETNSDDSDTQKSLPREESIHYSGLPLRKVGSRETT
+FMHTQGSDDFFKSKLLGPQLIVEDVTNEVISDNLLSATIVPQVNRESDDDHKSYTREKEI
+TNADHESEMEEKYKKSRNTDDSFSEAAMVEIEAGIYGLQIIKNTDLEDLHELGSGTFGTV
+YYGKWRGTDVAIKRIKNSCFSGGSSEQARQTKDFWREARILANLHHPNVVAFYGVVPDGP
+GGTMATVTEYMVNGSLRHVLQRKDRLLDRRKKLMITLDSAFGMEYLHMKNIVHFDLKCDN
+LLVNLRDPQRPICKVGDFGLSRIKRNTLVSGGVRGTLPWMAPELLNGSSNRVSEKVDVFS
+FGIVMWEILTGEEPYANLHCGAIIGGIVNNTLRPPVPERCEAEWRKLMEQCWSFDPGVRP
+SFTEIVERLRSMTVALQPKRRT
+>At1g05100.1_4-4-1_MAPKKK18 MAP kinase kinase kinase 18  
+MNWTRGKTLGRGSTATVSAATCHESGETLAVKSAEFHRSEFLQREAKILSSLNSPYVIGY
+RGCEITREPFHNNGEATTYSLLMEYAPYGTLTDVATKNGGFIDEARVVKYTRQILLGLEY
+IHNSKGIAHCDIKGSNVLVGENGEAKIADFGCAKWVEPEITEPVRGTPAFMAPEAARGER
+QGKESDIWAVGCTVIEMVTGSQPWIGADFTDPVSVLYRVGYLGELPELPCSLTEQAKDFL
+GKCLKKEATERWTASQLLNHPFLVNKEPELVTGLVTNSPTSVTDQMFWRSVEEEVSEDRS
+SWWECHEDERIGVLSWIGHVVVESTWDLDGEDWITVRRN
+>At1g05700.1_1-8-1 putative light repressible receptor protein  
+MEEFRFLYLIYSAAFALCLVVSVLAQDQSGFISIDCGIPSGSSYKDDTTGINYVSDSSFV
+ETGVSKSIPFTAQRQLQNLRSFPEGSRNCYTLIPIQGKGKKYLIRASFMYGNYDGENGSP
+EFDLFLGGNIWDTVLLSNGSSIVSKEVVYLSQSENIFVCLGNKGKGTPFISTLELRFLGN
+DNTTYDSPNGALFFSRRWDLRSLMGSPVRYDDDVYDRIWIPRNFGYCREINTSLPVTSDN
+NSYSLSSLVMSTAMTPINTTRPITMTLENSDPNVRYFVYMHFAEVEDLSLKPNQTREFDI
+SINGVTVAAGFSPKYLQTNTFFLNPESQSKIAFSLVRTPKSTLPPIVNALEIYVANSFSQ
+SLTNQEDGDAVTSLKTSYKVKKNWHGDPCLPNDYIWEGLNCSYDSLTPPRITSLNLSSSG
+LTGHISSSFSNLTMIQELDLSNNGLTGDIPEFLSKLKFLRVLNLENNTLTGSVPSELLER
+SNTGSFSLRLGENPGLCTEISCRKSNSKKLVIPLVASFAALFILLLLSGVFWRIRNRRNN
+PMAKSENKLLFTFADVIKMTNNFGQVLGKGGFGTVYHGFYDNLQVAVKLLSETSAQGFKE
+FRSEVEVLVRVHHVNLTALIGYFHEGDQMGLIYEFMANGNMADHLAGKYQHTLSWRQRLQ
+IALDAAQGLEYLHCGCKPPIVHRDVKTSNILLNEKNRAKLADFGLSRSFHTESRSHVSTL
+VAGTPGYLDPLCFETNGLNEKSDIYSFGVVLLEMITGKTVIKESQTKRVHVSDWVISILR
+STNDVNNVIDSKMAKDFDVNSVWKVVELALSSVSQNVSDRPNMPHIVRGLNECLQREESN
+KNY
+>At1g06390.1_4-5-4_ASK-iota GSK3/shaggy-like protein kinase iota  
+MASLPLGPQPHALAPPLQLHDGDALKRRPELDSDKEMSAAVIEGNDAVTGHIISTTIGGK
+NGEPKQTISYMAERVVGTGSFGIVFQAKCLETGESVAIKKVLQDRRYKNRELQLMRPMDH
+PNVISLKHCFFSTTSRDELFLNLVMEYVPETLYRVLRHYTSSNQRMPIFYVKLYTYQIFR
+GLAYIHTVPGVCHRDVKPQNLLVDPLTHQVKLCDFGSAKVLVKGEPNISYICSRYYRAPE
+LIFGATEYTASIDIWSAGCVLAELLLGQPLFPGENSVDQLVEIIKVLGTPTREEIRCMNP
+NYTDFRFPQIKAHPWHKVFHKRMPPEAIDLASRLLQYSPSLRCTALEACAHPFFNELREP
+NARLPNGRPLPPLFNFKQELGGASMELINRLIPEHVRRQMSTGLQNS
+>At1g06390.2_ASK-iota GSK3/shaggy-like protein kinase iota  
+MASLPLGPQPHALAPPLQLHDGDALKRRPELDSDKEMSAAVIEGNDAVTGHIISTTIGGK
+NGEPKQTISYMAERVVGTGSFGIVFQAKCLETGESVAIKKVLQDRRYKNRELQLMRPMDH
+PNVISLKHCFFSTTSRDELFLNLVMEYVPETLYRVLRHYTSSNQRMPIFYVKLYTYQIFR
+GLAYIHTVPGVCHRDVKPQNLLVDPLTHQVKLCDFGSAKVLVKGEPNISYICSRYYRAPE
+LIFGATEYTASIDIWSAGCVLAELLLGQPLFPGENSVDQLVEIIKVLGTPTREEIRCMNP
+NYTDFRFPQIKAHPWHKVFHKRMPPEAIDLASRLLQYSPSLRCTALEACAHPFFNELREP
+NARLPNGRPLPPLFNFKQELGGASMELINRLIPEHVRRQMSTGLQNS
+
+">
+</form></body>
+</html>
