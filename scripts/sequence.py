@@ -545,17 +545,17 @@ class PWM(Motif):
                         eps_fh.write("/fullColourDict <<\n")
                         for sym in self.getAlphabet().getSymbols():
                             rgb = self.getAlphabet().getColour(sym)
-                            r = int((rgb >> 16) & 0xFF) / 255
-                            g = int((rgb >> 8) & 0xFF) / 255
-                            b = int(rgb & 0xFF) / 255
+                            r = round((rgb >> 16) & 0xFF) / 255.0
+                            g = round((rgb >> 8) & 0xFF) / 255.0
+                            b = round(rgb & 0xFF) / 255.0
                             eps_fh.write(" ({0:s})  [{1:f} {2:f} {3:f}]\n".format(
                                 sym, r, g, b))
                         eps_fh.write(">> def\n/mutedColourDict <<\n")
                         for sym in self.getAlphabet().getSymbols():
                             rgb = self.getAlphabet().getMutedColour(sym)
-                            r = int((rgb >> 16) & 0xFF) / 255
-                            g = int((rgb >> 8) & 0xFF) / 255
-                            b = int(rgb & 0xFF) / 255
+                            r = round((rgb >> 16) & 0xFF) / 255.0
+                            g = round((rgb >> 8) & 0xFF) / 255.0
+                            b = round(rgb & 0xFF) / 255.0
                             eps_fh.write(" ({0:s})  [{1:.4f} {2:.4f} {3:.4f}]\n".format(
                                 sym, r, g, b))
                         eps_fh.write(">> def\n")
