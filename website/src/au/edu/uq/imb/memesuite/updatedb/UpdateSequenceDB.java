@@ -306,8 +306,9 @@ public class UpdateSequenceDB {
       ResultSet rset = pstmt.executeQuery();
       while (rset.next()) {
         long fileID = rset.getLong(1);
-        String seqFileName = rset.getString(2);
-        String bgFileName = rset.getString(3);
+        Alphabet alphabet = Alphabet.fromInt(rset.getInt(2));
+        String seqFileName = rset.getString(3);
+        String bgFileName = rset.getString(4);
         progress.setTask("Checking existence of " + seqFileName);
         // check existence of files in the dbDir with the names
         File seqFile = new File(dbDir, seqFileName);
@@ -326,7 +327,7 @@ public class UpdateSequenceDB {
           progress.setTask("Recalculating missing background for " + seqFile.getName(), 0, seqFile.length());
           logger.log(Level.FINE, "Regenerating missing background for sequence file " + seqFile);
           try {
-            SequenceProcessor.generateBackground(binDir, seqFile, bgFile, null);
+            SequenceProcessor.generateBackground(binDir, alphabet, seqFile, bgFile, null);
             regeneratedBgs++;
           } catch (IOException e) {
             logger.log(Level.SEVERE, "Could not regenerate missing background file " + bgFile, e);

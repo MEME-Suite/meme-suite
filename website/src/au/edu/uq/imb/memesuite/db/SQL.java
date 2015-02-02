@@ -245,7 +245,7 @@ public final class SQL {
 
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_SEQUENCE_FILES =
-     "SELECT id, fileSeq, fileBg FROM tblSequenceFile";
+     "SELECT id, alphabet, fileSeq, fileBg FROM tblSequenceFile";
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_OBSOLETE_SEQUENCE_FILES =
      "SELECT fileSeq, fileBg FROM tblSequenceFile WHERE obsolete != 0";
