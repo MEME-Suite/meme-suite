@@ -6,7 +6,7 @@ import java.util.Set;
 public final class SQL {
   // DB version queries
   /** max length allowed in short sequence category */
-  private static final int SML = 2000;
+  private static final int SML = 100000;
   /** the version of the database schema */
   public static final int SCHEMA_VERSION = 2;
   /** Set the database version */
