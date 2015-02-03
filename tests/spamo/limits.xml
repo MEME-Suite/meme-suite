@@ -73,6 +73,7 @@
     <bin_pvalue_cutoff>0.05</bin_pvalue_cutoff>
     <motif_evalue_cutoff>10</motif_evalue_cutoff>
     <seq_max_shared_fract>1</seq_max_shared_fract>
+    <seq_odds_ratio>20</seq_odds_ratio>
     <seq_min_hit_score>7</seq_min_hit_score>
     <redundant_overlap>2</redundant_overlap>
     <redundant_joint>0.5</redundant_joint>

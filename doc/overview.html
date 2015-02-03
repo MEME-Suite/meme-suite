@@ -25,7 +25,19 @@
       table.overview tr:nth-child(1):hover {
         background-color: inherit;
       }
-
+      table.logos {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      table.logos td {
+        margin: 0 20px;
+      }
+      p.funding {
+        font-size: large;
+      }
+      hr {
+        margin-top: 50px;
+      }
     </style>
   </head>
   <body>
@@ -34,49 +46,32 @@
       <h2>Motif-based sequence analysis tools</h2>
     </div>
     <p>The MEME Suite allows the biologist to discover novel motifs in
-    collections of unaligned nucleotide or protein sequences and to search
-    for motif occurrences in sequence databases.</p>
-    
+    collections of unaligned nucleotide or protein sequences, and to perform 
+    a wide variety of other motif-based analyses.</p>
+
+    <p>
+      The MEME Suite supports motif-based analysis of DNA, RNA 
+      and protein sequences.  It provides motif 
+      discovery algorithms using both probabilistic (MEME) and 
+      discrete models (MEME), which have complementary strengths.  
+      It also allows discovery of motifs with arbitrary insertions 
+      and deletions (GLAM2).  In addition to motif discovery, the MEME 
+      Suite provides tools for scanning sequences for matches to motifs
+      (FIMO, MAST and GLAM2Scan), scanning for clusters of motifs (MCAST),
+      comparing motifs to known motifs (Tomtom), finding preferred spacings
+      between motifs (SpaMo), predicting the biological roles of 
+      motifs (GOMo), measuring the positional enrichment of sequences for
+      known motifs (CentriMo), and analyzing ChIP-seq and other large
+      datasets (MEME-ChIP).
+    </p>
+
     <p>The MEME Suite is comprised of a collection of tools that work
     together, as shown below. Not all the tools are available as
     webservices, so to get the full power of the MEME Suite you will need to  <!-- ../meme-download.html -->
     <a href="download.html">download</a> and <a href="install.html">install</a>
     a local copy of the software. To see what has changed recently you can
-    peruse the <a href="release-notes.html">release notes</a>.</p>
-
-    <map name="webserver_schema_map">
-      <area shape="rect" coords="133,72,204,84" href="meme.html" alt="MEME"/>
-      <area shape="rect" coords="133,85,204,99" href="dreme.html" alt="DREME"/>
-      <area shape="rect" coords="133,100,204,111" href="meme-chip.html" alt="MEME-ChIP"/>
-      <area shape="rect" coords="133,112,204,125" href="glam2.html" alt="GLAM2"/>
-      <area shape="rect" coords="370,51,442,75" href="tomtom.html" alt="Tomtom"/>
-      <area shape="rect" coords="370,94,442,105" href="centrimo.html" alt="CentriMo"/>
-      <area shape="rect" coords="370,106,442,119" href="ame.html" alt="AME"/>
-      <area shape="rect" coords="370,120,442,134" href="spamo.html" alt="SpaMo"/>
-      <area shape="rect" coords="370,156,442,169" href="fimo.html" alt="FIMO"/>
-      <area shape="rect" coords="370,170,442,183" href="mast.html" alt="MAST"/>
-      <area shape="rect" coords="370,184,442,196" href="mcast.html" alt="MCAST"/>
-      <area shape="rect" coords="370,197,442,210" href="glam2scan.html" alt="GLAM2Scan"/>
-      <area shape="rect" coords="370,236,442,257" href="gomo.html" alt="GOMo"/>
-      <area shape="rect" coords="297,4,351,48" href="meme-format.html" alt="Motif Databases"/>
-      <area shape="rect" coords="297,184,350,227" href="fasta-format.html" alt="Sequence Databases"/>
-      <area shape="rect" coords="297,262,350,307" href="http://www.geneontology.org/"
-      alt="Gene Ontology Terms Database"/>
-      <area shape="rect" coords="8,152,264,164" href="meme.html" alt="MEME"/>
-      <area shape="rect" coords="8,165,264,175" href="dreme.html" alt="DREME"/>
-      <area shape="rect" coords="8,176,264,187" href="meme-chip.html" alt="MEME-ChIP"/>
-      <area shape="rect" coords="8,188,264,198" href="glam2.html" alt="GLAM2"/>
-      <area shape="rect" coords="8,199,264,209" href="tomtom.html" alt="TOMTOM"/>
-      <area shape="rect" coords="8,210,264,221" href="centrimo.html" alt="CentriMo"/>
-      <area shape="rect" coords="8,222,264,232" href="ame.html" alt="AME"/>
-      <area shape="rect" coords="8,233,264,244" href="spamo.html" alt="SpaMo"/>
-      <area shape="rect" coords="8,245,264,255" href="fimo.html" alt="FIMO"/>
-      <area shape="rect" coords="8,256,264,266" href="mast.html" alt="MAST"/>
-      <area shape="rect" coords="8,267,264,278" href="mcast.html" alt="MCAST"/>
-      <area shape="rect" coords="8,279,264,290" href="glam2scan.html" alt="GLAM2Scan"/>
-      <area shape="rect" coords="8,291,264,302" href="gomo.html" alt="GOMo"/>
-    </map>
-    <img src="images/webserver_schema.png" class="central" usemap="#webserver_schema_map">
+    peruse the <a href="release-notes.html">release notes</a>.
+    </p>
 
     <table class="overview">
       <tbody>
@@ -109,7 +104,7 @@
       </tr>
 
       <tr>
-        <td><a href="glam2.html">Glam2</a></td>
+        <td><a href="glam2.html">GLAM2</a></td>
         <td>Find <b>gapped</b> motifs in DNA or protein sequences.
           It has a <a href="glam2_tut.html">tutorial</a>.</td>
         <td>
@@ -211,7 +206,7 @@
       </tr>
 
       <tr>
-        <td><a href="glam2scan.html">Glam2Scan</a></td>
+        <td><a href="glam2scan.html">GLAM2Scan</a></td>
         <td>Search for occurences of gapped motifs, discovered by GLAM2.</td>
         <td><a href="examples/glam2scan_example_output_files/glam2scan.html">Sample</a></td>
       </tr>
@@ -398,7 +393,7 @@
         <tr>
           <td><a href="compute-prior-dist.html">compute-prior-dist</a></td>
           <td>Compute the distribution of priors in a 
-          <a href="meme.html#MEME-PSP">MEME PSP format file</a>.</td>
+          <a href="psp-format.html">MEME PSP format file</a>.</td>
           <td><a
           href="examples/compute_prior_dist_example_output_files/prior.dist.txt">Sample</a></td>
         </tr>
@@ -419,7 +414,7 @@
         <tr>
           <td><a href="fasta-dinucleotide-shuffle.html">fasta-dinucleotide-shuffle</a></td>
           <td>Shuffle the letters in each sequence in a file of FASTA file of nucleotide sequences, 
-		preserving the dinucleotide frequencies.</td>
+                preserving the dinucleotide frequencies.</td>
         </tr>
 
         <tr>
@@ -597,6 +592,16 @@
           <td>Background frequencies for DNA or protein sequences.</td>
         </tr>
         <tr>
+          <td><a href="psp-format.html">Position-Specific Priors (PSP)</a></td>
+          <td>Priors (weights) on each position in each input sequence that can bias the 
+          search for motifs by MEME.</td>
+        </tr>
+        <tr>
+          <td><a href="dmix-format.html">Dirichlet Mixtures</a></td>
+          <td>A Dirichlet mixture file specifies residues' tendencies to align with one another, 
+          and is the basis for scoring columns of aligned residues in MEME and GLAM2.
+          </td>
+        <tr>
           <td><a href="fasta-format.html">FASTA Sequence</a></td>
           <td>DNA or protein sequences.</td>
         </tr>
@@ -619,12 +624,23 @@
           <td>A file format which stores the structure of the Gene Ontology so
             it can be used to improve GOMO output.</td>
         </tr>
+        <tr>
+          <td><a href="gomo-format.html">GOMO Output</a></td>
+          <td>The file format output by the GOMO tool.</td>
+        </tr>
+        <!--
+        <tr>
+          <td><a href="mhmm-format.html">MHMM</a></td>
+          <td>The motif-based hidden Markov model format used by mhmmscan, which
+        underlies the MCAST tool.</td>
+        </tr>
+        -->
       </tbody>
 
       <tbody>
         <tr><th colspan="3">Guides and Tutorials</th></tr>
         <tr>
-          <td><a href="scripting.html">Script Access</a></td>
+          <td><a href="scripting.html">Web Service Access</a></td>
           <td>How to access MEME Suite web services from Perl or Python scripts.</td>
         </tr>
         <tr>
@@ -636,58 +652,50 @@
           <td>A list of changes included in the latest release.</td>
         </tr>
       </tbody>
-      </table>
-
-      <p>Visit the <a href="http://meme.nbcr.net">MEME Suite home page</a>.</p>
+    </table>
 
     <hr/>
-    <h3 style="font-weight: normal;">
-      Maintenance and development of the MEME Suite is funded by the 
-      National Center for Research Resources grant NIH/NCRR R01 RR021692.
-      The MEME Suite web server is funded by the 
-      <a href= "http://www.sdsc.edu/NBCR">National Biomedical Computation Resource</a>.
-    </h3>
+    <p class="funding">Maintenance and development of the MEME Suite is 
+    funded by grant R01&nbsp;GM103544 from the 
+    <a href="http://www.nih.gov">National Institutes of Health</a>.</p>
+    <p class="funding">The MEME Suite web server is funded by the 
+    <a href= "http://nbcr.ucsd.edu">National Biomedical Computation Resource</a>.</p>
     <hr/>
-    <b><font>Developed and maintained by:</font></b>
-    <table align="center">
+    <h4>Developed and maintained by:</h4>
+    <table class="logos">
       <tr>
         <td>
           <a href="http://www.uq.edu.au">
-            <img src="images/uq_logo.png" border="0" alt="[UQ logo]" hspace="20"/>
+            <img src="images/uq_logo.png" alt="UQ logo">
           </a>
         </td>
         <td>
           <a href="http://www.washington.edu">
-            <img src="images/UWlogo150p.gif" border="0" alt="[UW logo]" hspace="20"/>
+            <img src="images/UWlogo150p.gif" alt="UW logo">
           </a>
         </td>
         <td>
-          <a href="http://infopath.ucsd.edu">
-            <img src="images/ucsd_logo.png" border="0" alt="[UCSD logo]" hspace="20"/>
+          <a href="http://www.ucsd.edu">
+            <img src="images/ucsd_logo.png" alt="UCSD logo">
           </a>
         </td>
         <td>
           <a href="http://www.sdsc.edu">
-            <img src="images/sdsc_logo.png" border="0" alt="[SDSC logo]" hspace="20"/>
+            <img src="images/sdsc_logo.png" alt="SDSC logo">
           </a>
         </td>
       </tr>
     </table>
-    <table align="center">
+    <table class="logos">
       <tr>
         <td>
-          <a href="http://nbcr.net">
-            <img src="images/nbcr_logo_trans.gif" border="0" alt="[NBCR logo]" hspace="20"/>
+          <a href="http://nbcr.ucsd.edu">
+            <img src="images/nbcr_logo_trans.gif" alt="NBCR logo">
           </a>
         </td>
         <td>
           <a href="http://www.cbrc.jp">
-            <img src="images/cbrc_logo.png" border="0" alt="[CBRC logo]" hspace="20"/>
-          </a>
-        </td>
-        <td>
-          <a href="http://www.ncrr.nih.gov">
-            <img src="images/ncrr_logo.gif" border="0" alt="[NCRR logo]" hspace="20"/>
+            <img src="images/cbrc_logo.png" alt="CBRC logo">
           </a>
         </td>
       </tr>

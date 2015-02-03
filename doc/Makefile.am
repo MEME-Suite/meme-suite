@@ -19,6 +19,7 @@ copyright.html: copyright.html.in ../COPYING Makefile
 
 # Files Included in distribution and installed.
 NORMAL_FILES = \
+  ../etc/prior30.plib \
   alphabets.html \
   alphtype.html \
   ama.html \

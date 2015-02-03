@@ -115,6 +115,9 @@ var SequenceInput = function(container, options) {
   // store the parameters
   this.container = container;
   this.options = options;
+  // for making XMLHttpRequests
+  this._xml_alph = (options.alphabets.RNA ? 1 : 0) + (options.alphabets.DNA ? 2 : 0) + (options.alphabets.PROTEIN ? 4 : 0);
+  this._xml_short = (options.short_only ? 1 : 0);
   // lookup relevent components
   this.source = this.container.querySelector("select.sequence_source");
   // get the text related parts
@@ -446,7 +449,7 @@ SequenceInput.prototype._load_listings = function(category_id) {
   optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
   // now send the request
-  url = "../db/sequences?category=" + category_id;
+  url = "../db/sequences?category=" + category_id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
   request = new XMLHttpRequest();
   request.addEventListener("load", function(evt) {
     var xml_doc, listings, all_l, listing, i, id, name, alphabets;
@@ -480,7 +483,7 @@ SequenceInput.prototype._load_versions = function(listing_id) {
   optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
   // now send the request
-  url = "../db/sequences?listing=" + listing_id;
+  url = "../db/sequences?listing=" + listing_id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
   request = new XMLHttpRequest();
   request.addEventListener("load", function(evt) {
     var xml_doc, versions, all_v, version, i, opt, id, name, alphabets;
@@ -492,7 +495,7 @@ SequenceInput.prototype._load_versions = function(listing_id) {
       version = all_v[i];
       id = version.getAttribute("i");
       name = version.getAttribute("n");
-      alphabets = version.getAttribute("a"); // Bitset where DNA = 1, RNA = 2, PROTEIN = 4
+      alphabets = version.getAttribute("a"); // Bitset where RNA = 1, DNA = 2, PROTEIN = 4
       opt = new Option(name, id);
       opt.setAttribute("data-alphabets", alphabets);
       optgroup.appendChild(opt);

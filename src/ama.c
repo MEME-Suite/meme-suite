@@ -49,6 +49,7 @@
 typedef enum {GFF_FORMAT, CISML_FORMAT, DIRECTORY_FORMAT} OUT_FORMAT_EN;
 typedef enum {AVG_ODDS, MAX_ODDS, SUM_ODDS} SCORING_EN;
 
+const double DEFAULT_PSEUDOCOUNT = 0.01;
 const char * AMA_USAGE =
   "USAGE: ama [options] <motif file> <sequence file> [<background file>]\n"
   "\n"
@@ -64,7 +65,7 @@ const char * AMA_USAGE =
   "     --motif-pseudo <float>   The value <float> times the background\n"
   "                                frequency is added to the count of each\n"
   "                                letter when creating the likelihood \n"
-  "                                ratio matrix (default: %g).\n"
+  "                                ratio matrix; default: %g\n"
   "     --norc                   Disables the scanning of the reverse\n"
   "                                complement strand for complementable\n"
   "                                alphabets. The switch is set automatically\n"
@@ -72,39 +73,42 @@ const char * AMA_USAGE =
   "     --scoring [avg-odds|max-odds]\n"
   "                              Indicates whether the average or \n"
   "                                the maximum odds should be calculated\n"
-  "                                (default: avg-odds)\n"
-  "     --rma                    Scale motif scores to the range 0-1.\n"
+  "                                default: avg-odds\n"
+  "     --rma                    Scale motif scores to the range [0,1].\n"
   "                                (Relative Motif Affinity).\n"
   "                                Motif scores are scaled by the maximum\n"
-  "                                score achievable by that PWM. (default:\n"
-  "                                motif scores are not normalized)\n"
+  "                                score achievable by that PWM; default:\n"
+  "                                Motif scores are not normalized.\n"
   "     --pvalues                Print p-value of avg-odds score in cisml\n"
-  "                                output. Ignored for max-odds scoring.\n"
-  "                                (default: p-values are not printed)\n"
+  "                                output. Ignored for max-odds scoring;\n"
+  "                                default: P-values are not printed.\n"
   "     --gcbins <bins>          Compensate p-values for GC* content of\n"
   "                                each sequence using given number of \n"
   "                                GC range bins. Recommended bins: 41.\n"
   "                                This option only works with complementable\n"
-  "                                alphabets with exactly 2 complement pairs.\n"
-  "                                (default: p-values are based on\n"
-  "                                frequencies in background file)\n"
+  "                                alphabets with exactly 2 complement pairs;\n"
+  "                                default: P-values are based on\n"
+  "                                frequencies in background file.\n"
   "                               * GC refers to any complement pair, not\n"
   "                                actually G and C except for the case of DNA.\n"
   "     --cs                     Enable combining sequences with same\n"
   "                                identifier by taking the average score\n"
   "                                and the Sidac corrected p-value.\n"
-  "     --o-format [gff|cisml]   Output file format (default: cisml)\n"
-  "                                ignored if --o or --oc option used\n"
+  "     --o-format [gff|cisml]   Output file format; default: cisml.\n"
+  "                                Ignored if --o or --oc option used,\n"
+  "                                and then CisML (.xml) and GFF (.txt)\n"
+  "                                files are both output into the\n"
+  "                                specified directory.\n"
   "     --o <directory>          Output all available formats to\n"
   "                                <directory>; give up if <directory>\n"
-  "                                exists\n"
+  "                                exists.\n"
   "     --oc <directory>         Output all available formats to\n"
-  "                                <directory>; if <directory> exists\n"
-  "                                overwrite contents\n"
-  "     --verbosity [1|2|3|4]    Controls amount of screen output\n"
-  "                                (default: 2)\n"
+  "                                <directory>; If <directory> exists\n"
+  "                                overwrite contents.\n"
+  "     --verbosity [1|2|3|4]    Controls amount of screen output;\n"
+  "                                default: %d\n"
   "     --max-seq-length <int>   Set the maximum length allowed for \n"
-  "                                input sequences. (default: %d)\n"
+  "                                input sequences; default: %d\n"
   "     --last <int>             Use only scores of (up to) last <n>\n"
   "                                sequence positions to compute AMA.\n"
   "     --version                Print version and exit.\n"
@@ -488,7 +492,7 @@ static void usage(char *format, ...) {
     vfprintf(stderr, format, argp);
     va_end(argp);
     fputs("\n", stderr);
-    fputs(AMA_USAGE, stderr);
+    fprintf(stderr, AMA_USAGE, DEFAULT_PSEUDOCOUNT, NORMAL_VERBOSE, MAX_SEQ);
     fflush(stderr);
   } else {
     puts(AMA_USAGE);
@@ -542,7 +546,7 @@ static void process_command_line(int argc, char **argv, AMA_OPTIONS_T *options) 
   options->scan_both_strands = true;
   options->combine_duplicates = false;
   options->selected_motifs = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
-  options->pseudocount = 0.01;
+  options->pseudocount = DEFAULT_PSEUDOCOUNT;
   options->output_format = CISML_FORMAT;
   options->clobber = false;
   options->out_dir = NULL;

@@ -306,8 +306,9 @@ public class UpdateSequenceDB {
       ResultSet rset = pstmt.executeQuery();
       while (rset.next()) {
         long fileID = rset.getLong(1);
-        String seqFileName = rset.getString(2);
-        String bgFileName = rset.getString(3);
+        Alphabet alphabet = Alphabet.fromInt(rset.getInt(2));
+        String seqFileName = rset.getString(3);
+        String bgFileName = rset.getString(4);
         progress.setTask("Checking existence of " + seqFileName);
         // check existence of files in the dbDir with the names
         File seqFile = new File(dbDir, seqFileName);
@@ -327,7 +328,7 @@ public class UpdateSequenceDB {
             progress.setTask("Recalculating missing background for " + seqFile.getName(), 0, seqFile.length());
             logger.log(Level.FINE, "Regenerating missing background for sequence file " + seqFile);
             try {
-              SequenceProcessor.generateBackground(binDir, seqFile, bgFile, null);
+              SequenceProcessor.generateBackground(binDir, alphabet, seqFile, bgFile, null);
               regeneratedBgs++;
             } catch (IOException e) {
               logger.log(Level.SEVERE, "Could not regenerate missing background file " + bgFile, e);
@@ -604,27 +605,16 @@ public class UpdateSequenceDB {
       progress.setTask("Writing CSV");
       out = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(csv_file), "UTF-8"));
       out.append("#<db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>\n");
-      DBList.View<Category> categoryView = null;
-      DBList.View<Listing> listingView = null;
-      SequenceDBList.SequenceVersionView versionView = null;
       try {
         progress.setTaskProgress(0, sequenceDB.countListings());
-        categoryView = sequenceDB.getCategories();
-        while (categoryView.hasNext()) {
-          Category category = categoryView.next();
-          if (categoryView.hasError()) throw categoryView.getError();
+        for (Category category : sequenceDB.getCategories(false, EnumSet.allOf(Alphabet.class))) {
           logger.log(Level.FINE, "Writing category " + category.getName());
           out.append(",,,,-----").append(replaceComma(category.getName())).
               append("-----,,,\n");
 
-          listingView = sequenceDB.getListings(category.getID());
-          while (listingView.hasNext()) {
-            Listing listing = listingView.next();
-            if (listingView.hasError()) throw listingView.getError();
-            versionView = sequenceDB.getVersions(listing.getID());
-            SequenceVersion version = versionView.next();
-            if (versionView.hasError()) throw versionView.getError();
-            versionView.close(); versionView = null;
+          for (Listing listing : sequenceDB.getListings(category.getID())) {
+            // list most recent version
+            SequenceVersion version = sequenceDB.getVersions(listing.getID()).get(0);
             SequenceDB dnaSeqs = version.getSequenceFile(Alphabet.DNA);
             SequenceDB protSeqs = version.getSequenceFile(Alphabet.PROTEIN);
             String name = null;
@@ -645,17 +635,11 @@ public class UpdateSequenceDB {
                 append(replaceComma(listing.getDescription())).append("\n");
             progress.addTaskPartDone(1);
           }
-          listingView.close(); listingView = null;
         }
-        categoryView.close(); categoryView = null;
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error accessing sequence database", e);
         progress.setTask("Error accessing sequence database - check logs!");
         anyError = true;
-      } finally {
-        if (categoryView != null) categoryView.close();
-        if (listingView != null) listingView.close();
-        if (versionView != null) versionView.close();
       }
       out.close(); out = null;
     } catch (IOException e) {
@@ -719,29 +703,21 @@ public class UpdateSequenceDB {
    * @throws IOException if writing out something fails.
    */
   private static void writeBinListing(RandomAccessFile out, SequenceDBList sequenceDB, Listing listing) throws SQLException, IOException {
-    SequenceDBList.SequenceVersionView versionView = null;
-    try {
-      versionView = sequenceDB.getVersions(listing.getID());
-      SequenceVersion version = versionView.next();
-      if (versionView.hasError()) throw versionView.getError();
-      versionView.close(); versionView = null;
-      SequenceDB dnaSeqs = version.getSequenceFile(Alphabet.DNA);
-      SequenceDB protSeqs = version.getSequenceFile(Alphabet.PROTEIN);
-      String name = null;
-      if (dnaSeqs != null) {
-        name = dnaSeqs.getSequenceName();
-      } else if (protSeqs != null) {
-        name = protSeqs.getSequenceName();
-      }
-      if (name == null) return;
-      String baseName = name.substring(0, name.lastIndexOf('.'));
-      boolean prot = protSeqs != null;
-      boolean dna = dnaSeqs != null;
-      boolean short_seqs = (dnaSeqs != null && dnaSeqs.getAverageLength() < 1000 && dnaSeqs.getMaxLength() < 5000);
-      writeBinStrings(out, baseName, b(prot), b(dna), b(short_seqs), listing.getName(), listing.getDescription());
-    } finally {
-      if (versionView != null) versionView.close();
+    SequenceVersion version = sequenceDB.getVersions(listing.getID()).get(0);
+    SequenceDB dnaSeqs = version.getSequenceFile(Alphabet.DNA);
+    SequenceDB protSeqs = version.getSequenceFile(Alphabet.PROTEIN);
+    String name = null;
+    if (dnaSeqs != null) {
+      name = dnaSeqs.getSequenceName();
+    } else if (protSeqs != null) {
+      name = protSeqs.getSequenceName();
     }
+    if (name == null) return;
+    String baseName = name.substring(0, name.lastIndexOf('.'));
+    boolean prot = protSeqs != null;
+    boolean dna = dnaSeqs != null;
+    boolean short_seqs = (dnaSeqs != null && dnaSeqs.getAverageLength() < 1000 && dnaSeqs.getMaxLength() < 5000);
+    writeBinStrings(out, baseName, b(prot), b(dna), b(short_seqs), listing.getName(), listing.getDescription());
   }
 
   /**
@@ -778,58 +754,36 @@ public class UpdateSequenceDB {
       long listingLoc = categoryLoc + categoryCount * INT_SIZE;
       // skip over category and listing index and write the category names
       out.seek((3 + categoryCount + totalListingCount) * INT_SIZE);
-      DBList.View<Category> categoryView = null;
-      try {
       // write the category names
-        categoryView = sequenceDB.getCategories();
-        while (categoryView.hasNext()) {
-          Category category = categoryView.next();
-          if (categoryView.hasError()) throw categoryView.getError();
-          writeBinString(out, category.getName());
+      for (Category category : sequenceDB.getCategories(false, EnumSet.allOf(Alphabet.class))) {
+        writeBinString(out, category.getName());
+        progress.addTaskPartDone();
+      }
+      // write the category listings
+      int entryIndex = 0;
+      for (Category category : sequenceDB.getCategories(false, EnumSet.allOf(Alphabet.class))) {
+        long loc = out.getFilePointer();
+        if (loc > Integer.MAX_VALUE) throw new Error("Indexes larger than 4 GB can't be created due to use of 4 byte offsets");
+        out.seek(categoryLoc);
+        out.writeInt((int) loc);
+        categoryLoc = out.getFilePointer();
+        out.seek(loc);
+        int listingCount = sequenceDB.countListings(category.getID());
+        out.writeInt(entryIndex);
+        out.writeInt(listingCount);
+        writeBinString(out, category.getName());
+        for (Listing listing : sequenceDB.getListings(category.getID())) {
+          loc = out.getFilePointer();
+          if (loc > Integer.MAX_VALUE)
+            throw new Error("Indexes larger than 4 GB can't be created due to use of 4 byte offsets");
+          out.seek(listingLoc);
+          out.writeInt((int) loc);
+          listingLoc = out.getFilePointer();
+          out.seek(loc);
+          writeBinListing(out, sequenceDB, listing);
+          entryIndex++;
           progress.addTaskPartDone();
         }
-        categoryView.close(); categoryView = null;
-        // write the category listings
-        categoryView = sequenceDB.getCategories();
-        int entryIndex = 0;
-        while (categoryView.hasNext()) {
-          Category category = categoryView.next();
-          if (categoryView.hasError()) throw categoryView.getError();
-          long loc = out.getFilePointer();
-          if (loc > Integer.MAX_VALUE) throw new Error("Indexes larger than 4 GB can't be created due to use of 4 byte offsets");
-          out.seek(categoryLoc);
-          out.writeInt((int) loc);
-          categoryLoc = out.getFilePointer();
-          out.seek(loc);
-          int listingCount = sequenceDB.countListings(category.getID());
-          out.writeInt(entryIndex);
-          out.writeInt(listingCount);
-          writeBinString(out, category.getName());
-          DBList.View<Listing> listingView = null;
-          try {
-            listingView = sequenceDB.getListings(category.getID());
-            while (listingView.hasNext()) {
-              Listing listing = listingView.next();
-              if (listingView.hasError()) throw listingView.getError();
-              loc = out.getFilePointer();
-              if (loc > Integer.MAX_VALUE) throw new Error("Indexes larger than 4 GB can't be created due to use of 4 byte offsets");
-              out.seek(listingLoc);
-              out.writeInt((int) loc);
-              listingLoc = out.getFilePointer();
-              out.seek(loc);
-              writeBinListing(out, sequenceDB, listing);
-              entryIndex++;
-              progress.addTaskPartDone();
-            }
-            listingView.close(); listingView = null;
-          } finally {
-            if (listingView != null) listingView.close();
-          }
-        }
-        categoryView.close(); categoryView = null;
-
-      } finally {
-        if (categoryView != null) categoryView.close();
       }
       out.close(); out = null;
     } catch (IOException e) {

@@ -4,6 +4,7 @@ import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
+import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
@@ -16,10 +17,11 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.SQLException;
 import java.util.EnumSet;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.MOTIF_DB_KEY;
-import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KEY;
 
 
 /**
@@ -30,6 +32,8 @@ public class ShowMotifDBs extends HttpServlet {
   private HTMLTemplate template;
   private HTMLTemplate categoryTemplate;
   private HTMLTemplate listingTemplate;
+
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.motifdb");
 
   public ShowMotifDBs() { }
 
@@ -64,7 +68,12 @@ public class ShowMotifDBs extends HttpServlet {
     response.setContentType("text/html");
     HTMLSub out = template.toSub();
     if (motifDBList != null) {
-      out.getSub("content").set("category", new AllCategories(motifDBList));
+      try {
+        out.getSub("content").set("category", new AllCategories(motifDBList));
+      } catch (SQLException e) {
+        logger.log(Level.SEVERE, "Error reading motif categories", e);
+        out.empty("content");
+      }
     } else {
       out.empty("content");
     }
@@ -119,83 +128,39 @@ public class ShowMotifDBs extends HttpServlet {
 
   }
 
-  private class AllCategories implements Iterable<HTMLSub> {
+  private class AllCategories extends HTMLSubGenerator<Category> {
     private MotifDBList motifDBList;
 
-    private AllCategories(MotifDBList motifDBList) {
+    private AllCategories(MotifDBList motifDBList) throws SQLException{
+      super(motifDBList.getCategories(false, EnumSet.allOf(Alphabet.class)));
       this.motifDBList = motifDBList;
     }
 
     @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private DBList.View<Category> categoryView;
-      public Iterator() {
-        categoryView = motifDBList.getCategories();
+    protected HTMLSub transform(Category item) {
+      HTMLSub out = categoryTemplate.toSub();
+      try {
+        out.set("listing", new AllListingsOfCategory(motifDBList, item.getID()));
+      } catch (SQLException e) {
+        logger.log(Level.SEVERE, "Error reading motif listings", e);
+        out.empty("listing");
       }
-
-      @Override
-      public boolean hasNext() {
-        return categoryView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        Category category = categoryView.next();
-        HTMLSub out = categoryTemplate.toSub();
-        out.set("listing", new AllListingsOfCategory(motifDBList, category.getID()));
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
+      return out;
     }
   }
 
-  private class AllListingsOfCategory implements Iterable<HTMLSub> {
-    private MotifDBList motifDBList;
-    private long id;
+  private class AllListingsOfCategory extends HTMLSubGenerator<Listing> {
 
-    public AllListingsOfCategory(MotifDBList motifDBList, long id) {
-      this.motifDBList = motifDBList;
-      this.id = id;
+    public AllListingsOfCategory(MotifDBList motifDBList, long id) throws SQLException {
+      super(motifDBList.getListings(id));
     }
 
     @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private DBList.View<Listing> listingView;
-
-      public Iterator() {
-        listingView = motifDBList.getListings(id);
-      }
-
-      @Override
-      public boolean hasNext() {
-        return listingView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        Listing listing = listingView.next();
-        HTMLSub out = listingTemplate.toSub();
-        out.set("name", listing.getName());
-        out.set("description", listing.getDescription());
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
+    protected HTMLSub transform(Listing item) {
+      HTMLSub out = listingTemplate.toSub();
+      out.set("name", item.getName());
+      out.set("description", item.getDescription());
+      return out;
     }
   }
 

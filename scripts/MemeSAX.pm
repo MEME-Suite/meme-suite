@@ -109,9 +109,10 @@ my $ST_IN_MODEL = [
   {ELE => 'negfile', RPT => $RPT_OPT, VAL => $any_re},
   {ELE => 'kmer', RPT => $RPT_OPT, VAL => $any_re},
   {ELE => 'ncopies', RPT => $RPT_OPT, VAL => $any_re},
-  {ELE => 'wg', VAL => $num_trim_re},
-  {ELE => 'ws', VAL => $num_trim_re},
-  {ELE => 'endgaps', VAL => qr/^\s*(no|yes)\s*$/, END => \&_end_ele_endgaps}, # END fn converts yes/no into 1/0
+  # End of "new" (currently unused) values
+  {ELE => 'wg', RPT => $RPT_OPT, VAL => $num_trim_re},
+  {ELE => 'ws', RPT => $RPT_OPT, VAL => $num_trim_re},
+  {ELE => 'endgaps', RPT => $RPT_OPT, VAL => qr/^\s*(no|yes)\s*$/, END => \&_end_ele_endgaps}, # END fn converts yes/no into 1/0
   {ELE => 'minsites', VAL => $int_trim_re},
   {ELE => 'maxsites', VAL => $int_trim_re},
   {ELE => 'wnsites', VAL => $num_trim_re},

@@ -222,7 +222,7 @@ if ($?title) then
   if ($?rm_) set title = `echo $title | sed s/_/" "/g`
   echo "set title '$title'" >> $gnuplot
 endif
-echo "set data style linespoints" >> $gnuplot
+echo "set style data linespoints" >> $gnuplot
 if ($?xlab) then
   if ($?rm_) set xlab = `echo $xlab | sed s/_/" "/g`
   echo "set xlabel '$xlab' $xlaboff" >> $gnuplot

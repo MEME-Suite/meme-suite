@@ -312,7 +312,7 @@ void init_meme(
        max_nsites=atoi(_OPTION_));
      DATA_OPTN(1, wnsites, <wnsites>, \tweight on expected number of sites,
        wnsites=atof(_OPTION_));
-     DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
+     DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_); min_w_set=TRUE);
      DATA_OPTN(1, minw, <minw>, \t\tminimum motif width,
                min_w = atoi(_OPTION_); min_w_set=TRUE);
      DATA_OPTN(1, maxw, <maxw>, \t\tmaximum motif width,
@@ -683,7 +683,7 @@ void init_meme(
   // set up globals 
   if (w != 0) { // w specified; set min_w and max_w 
     max_w = min_w = w;
-    fprintf(stderr,"w set, setting max and min to %d#######\n",w);
+    fprintf(stderr,"w set, setting max and min widths to %d\n",w);
   }
 
   // oops model: limit max_w to shortest seq 
