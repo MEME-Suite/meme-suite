@@ -62,6 +62,8 @@ public class RsatUpdater extends SequenceUpdater {
       sources.add(new RsatSource(data.substring(pos, nextPos), timestamp, start, end));
       pos = nextPos + 1;
     }
+    logger.log(Level.INFO, "RSAT lists " + sources.size() + " supported organisms; the last one is " +
+        sources.get(sources.size() - 1).getOrganism());
     // it seems each actual line is terminated by a newline so the last line is empty
     return sources;
   }
