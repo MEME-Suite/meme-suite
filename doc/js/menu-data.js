@@ -453,9 +453,9 @@ MemeMenu.data = {
       "server": true,
       "topics": [
         {
-          "title": "NBCR",
+          "title": "MEME Suite .org",
           "info": "The main MEME Site site.",
-          "url": "http://meme.nbcr.net",
+          "url": "http://meme-suite.org",
           "absolute": true
         },
         {
