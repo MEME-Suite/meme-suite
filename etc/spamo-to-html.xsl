@@ -822,7 +822,7 @@ consensus.
         </xsl:if>
         <xsl:value-of select="$seconds"/> second<xsl:if test="$seconds != 1">s</xsl:if>
         <br />
-        <xsl:text>Note that the random number generator was initilized with a seed of </xsl:text>
+        <xsl:text>Note that the random number generator was initialized with a seed of </xsl:text>
         <xsl:value-of select="/spamo/model/seed"/> so you need
         &quot;-numgen <xsl:value-of select="/spamo/model/seed"/>&quot; in the list of arguments
         to replicate the experiment.
