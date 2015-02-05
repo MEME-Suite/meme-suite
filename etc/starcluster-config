@@ -22,10 +22,10 @@ DEFAULT_TEMPLATE=memecluster
 # This is the AWS credentials section (required).
 # These settings apply to all clusters
 # replace these with your AWS keys
-AWS_ACCESS_KEY_ID = AKIAJR3A5ZEFE43TSO7Q
-AWS_SECRET_ACCESS_KEY = hXtz6sI7WENUj1A9cNelyAHQ8B/HDqNNogOAJT1v
+AWS_ACCESS_KEY_ID = 
+AWS_SECRET_ACCESS_KEY = 
 # replace this with your account number
-AWS_USER_ID= 6225-2629-3612
+AWS_USER_ID= 
 # Uncomment to specify a different Amazon AWS region  (OPTIONAL)
 # (defaults to us-east-1 if not specified)
 # NOTE: AMIs have to be migrated!
