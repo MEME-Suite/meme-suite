@@ -42,7 +42,9 @@
 #include "array-list.h"
 #include "binary-search.h"
 #include "buffer.h"
+#include "ceqlogo.h"
 #include "cisml.h"
+#include "ceqlogo.h"
 #include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
@@ -51,12 +53,14 @@
 #include "io.h"
 #include "linked-list.h"
 #include "merger.h"
+#include "motif-in.h"
 #include "projrel.h"
 #include "qvalue.h"
 #include "ranksum_test.h"
 #include "read_csv.h"
 #include "red-black-tree.h"
 #include "simple-getopt.h"
+#include "string-builder.h"
 #include "string-list.h"
 #include "xml-util.h"
 
@@ -211,6 +215,7 @@ struct ama_list {
 
 typedef struct ama_group AMA_GROUP_T;
 struct ama_group {
+  MOTIF_T *motif;
   AMA_LIST_T **species;
   int species_count;
 };
@@ -816,6 +821,7 @@ AMA_GROUP_T* create_ama_score_group(int species_count) {
   AMA_GROUP_T *group;
 
   group = (AMA_GROUP_T*)mm_malloc(sizeof(AMA_GROUP_T));
+  group->motif = NULL;
   group->species_count = species_count;
   group->species = (AMA_LIST_T**)mm_calloc(species_count, sizeof(AMA_LIST_T*));
 
@@ -838,6 +844,7 @@ void destroy_ama_score_group(void *v1) {
     destroy_ama_score_list(group->species[i]);
   }
   free(group->species);
+  if (group->motif) destroy_motif(group->motif);
   free(group);
 }
 
@@ -1325,8 +1332,8 @@ int intcmp(const void *v1, const void *v2) {
  * number of p-values.
  *************************************************************/
 void calculate_qvalues_and_output(
-    char *motif, 
-    char *logo,
+    char *motif_id, 
+    char *logo_path,
     BINS_T *bins, 
     FILE *xml_output,
     BOOLEAN_T text_only,
@@ -1336,7 +1343,7 @@ void calculate_qvalues_and_output(
     int best_genes_max // the maximum number of best genes to select, may have less selected
     ) 
 {
-  assert(motif != NULL);
+  assert(motif_id != NULL);
   assert(bins != NULL);
   
   GOMO_RESULT_T *results = (GOMO_RESULT_T*)mm_malloc(sizeof(GOMO_RESULT_T)*bins->total_tuples);
@@ -1383,8 +1390,8 @@ void calculate_qvalues_and_output(
   );
   //output motif's results to xml
   if (!text_only) {
-    fprintf(xml_output,"\t<motif id=\"%s\" genecount=\"%d\"", motif, seq_scores->length);
-    if (logo) fprintf(xml_output," logo=\"%s\"", logo);
+    fprintf(xml_output,"\t<motif id=\"%s\" genecount=\"%d\"", motif_id, seq_scores->length);
+    if (logo_path) fprintf(xml_output," logo=\"%s\"", logo_path);
     fprintf(xml_output,">\n");
   }
   for (i = 0; i < bins->total_tuples; ++i) {
@@ -1399,7 +1406,7 @@ void calculate_qvalues_and_output(
 
     if (text_only) {
       fprintf(stdout, "%s\t%s\t%1.3e\t%1.3e\t%1.3e\n",
-          motif, term_id, score, pvalue, qvalue);
+          motif_id, term_id, score, pvalue, qvalue);
     } else {
       fprintf(xml_output,"\t\t<goterm id=\"%s\" score=\"%1.3e\" pvalue=\"%1.3e\" qvalue=\"%1.3e\" annotated=\"%d\" group=\"\" "
           "nabove=\"\" nbelow=\"\" implied=\"u\"\n"
@@ -1498,7 +1505,7 @@ void process_cmd_line(
     double *q_threshold,
     char ** map_path,
     char ** dag_path,
-    char ** imgs_path,
+    char ** motifs_path,
     ARRAYLST_T **ama_paths
   ) 
 {
@@ -1513,7 +1520,7 @@ void process_cmd_line(
   *min_gene_count = DEFAULT_MIN_GENE_COUNT;
   *q_threshold = DEFAULT_Q_VALUE_THRESHOLD;
   *dag_path = NULL;
-  *imgs_path = NULL;
+  *motifs_path = NULL;
 
   /**********************************************
    * COMMAND LINE PROCESSING
@@ -1619,8 +1626,8 @@ void process_cmd_line(
       *dag_path = option_value;
     }
     // motif images
-    else if (strcmp(option_name, "images") == 0) {
-      *imgs_path = option_value;
+    else if (strcmp(option_name, "motifs") == 0) {
+      *motifs_path = option_value;
     }
     else if (strcmp(option_name, "text") == 0) {
       *text_only = TRUE;  
@@ -1844,58 +1851,6 @@ BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN
   return TRUE; 
 }
 
-/*
- * clone_file
- * copy a file from one place to another
- */
-BOOLEAN_T clone_file(const char *src_dir, const char *src_file, const char *dest_dir, const char *dest_file) {
-  BOOLEAN_T success;
-  char *src_path, *dest_path;
-  src_path = make_path_to_file(src_dir, src_file);
-  dest_path = make_path_to_file(dest_dir, dest_file);
-  success = FALSE;
-  if (file_exists(src_path)) {
-    if (!duplicate_file(src_path, dest_path, TRUE)) {
-      exit(1);
-    }
-    success = TRUE;
-  } else if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Missing file \"%s\"\n", src_path);
-  }
-  free(src_path);
-  free(dest_path);
-  return success;
-}
-
-/*
- * Generates the name of a logo that would match a motif
- * Caller is responsible for freeing memory.
- */
-char* generate_logo_name(const char *motif_name) {
-  char *output, *output_ptr;
-  size_t i, prefix_len, motif_len, suffix_len, len;
-  prefix_len = strlen(LOGO_PREFIX);
-  motif_len = strlen(motif_name);
-  suffix_len = strlen(LOGO_SUFFIX);
-  len = prefix_len + motif_len + suffix_len + 1;
-  output = (char*)mm_malloc(sizeof(char)*len);
-  strncpy(output, LOGO_PREFIX, len);
-  output_ptr = output+prefix_len;
-  for (i = 0; i < motif_len; ++output_ptr, ++i) {
-    if ((motif_name[i] >= 'a' && motif_name[i] <= 'z') ||
-        (motif_name[i] >= 'A' && motif_name[i] <= 'Z') ||
-        (motif_name[i] >= '0' && motif_name[i] <= '9') ||
-        motif_name[i] == '_') {
-      *output_ptr = motif_name[i];
-    } else {
-      *output_ptr = '_';
-    }
-  }
-  strncpy(output+(prefix_len + motif_len), LOGO_SUFFIX, len - (prefix_len + motif_len));
-  output[prefix_len + motif_len + suffix_len] = '\0';
-  return output;
-}
-
 /*************************************************************************
  * Entry point for gomo
  *************************************************************************/
@@ -1903,9 +1858,10 @@ int main(int argc, char *argv[])
 {
   int i, j, shuffle_scores, min_gene_count, map_seq_count;
   double score_E_thresh, q_threshold;
-  char *out_dir, *map_path, *xml_path, *res_dir, *dag_path, *imgs_dir, *gene_url, *motif, *logo;
+  char *out_dir, *map_path, *xml_path, *res_dir, *dag_path, *motifs_path, *gene_url, *motif_id;
+  STR_T *logo_name, *logo_path;
   BOOLEAN_T clobber, text_only, use_Evalues;
-  RBTREE_T *go_ids, *seq_ids, *motifs;
+  RBTREE_T *go_ids, *seq_ids, *motif_scores;
   RBNODE_T *node;
   ARRAYLST_T *filter_motifs, *ama_paths;
   SEQ_LIST_T *map;
@@ -1934,7 +1890,7 @@ int main(int argc, char *argv[])
       &q_threshold,
       &map_path,
       &dag_path,
-      &imgs_dir,
+      &motifs_path,
       &ama_paths
     );
 
@@ -1948,7 +1904,7 @@ int main(int argc, char *argv[])
   map_seq_count = rbtree_size(seq_ids);
 
   // load ama scores
-  load_ama_scores(ama_paths, use_Evalues, score_E_thresh, filter_motifs, seq_ids, &motifs);
+  load_ama_scores(ama_paths, use_Evalues, score_E_thresh, filter_motifs, seq_ids, &motif_scores);
 
   // create shuffler
   shuffler = shuffler_create(map_seq_count, rbtree_size(seq_ids));
@@ -1981,20 +1937,33 @@ int main(int argc, char *argv[])
     res_dir = NULL;
   }
 
-  logo = NULL;
 
-  //Loop on motifs
-  for (i = 1, node = rbtree_first(motifs); node != NULL; ++i, node = rbtree_next(node)) {
-    motif = rbtree_key(node);
+  // load motif PWMs
+  if (motifs_path) {
+    MREAD_T *mread;
+    MOTIF_T *pwm;
+    mread = mread_create(motifs_path, OPEN_MFILE);
+    while (mread_has_motif(mread)) {
+      pwm = mread_next_motif(mread);
+      m_scores = (AMA_GROUP_T*)rbtree_get(motif_scores, get_motif_id(pwm));
+      if (m_scores != NULL) {
+        m_scores->motif = pwm;
+      } else {
+        destroy_motif(pwm);
+      }
+    }
+    mread_destroy(mread);
+  }
+
+  logo_name = str_create(10);
+  logo_path = str_create(20);
+  //Loop on motif_scores
+  for (i = 1, node = rbtree_first(motif_scores); node != NULL; ++i, node = rbtree_next(node)) {
+    motif_id = rbtree_key(node);
     m_scores = (AMA_GROUP_T*)rbtree_value(node);
     
-    DISPLAY_STATUS("Processing motif %s # %d of %d \n", motif, i, rbtree_size(motifs));
+    DISPLAY_STATUS("Processing motif %s # %d of %d \n", motif_id, i, rbtree_size(motif_scores));
 
-    if (imgs_dir) {
-      logo = generate_logo_name(motif);
-      //try to copy the logo
-      clone_file(imgs_dir, logo, res_dir, logo);
-    }
 
     // create one all inclusive bin 
     bins = bins_create(0, NULL);
@@ -2003,19 +1972,33 @@ int main(int argc, char *argv[])
     calculate_scores_and_bin(go_ids, map, m_scores, FALSE, shuffler, bins);
     bins_sort(bins);
 
-    DISPLAY_STATUS("Generating null model scores for motif %s \n", motif);
+    DISPLAY_STATUS("Generating null model scores for motif %s \n", motif_id);
     
     for (j = 1; j <= shuffle_scores; ++j) {
       shuffler_shuffle(shuffler);
       calculate_scores_and_bin(go_ids, map, m_scores, TRUE, shuffler, bins);
       SKIPABLE_STATUS("Generated %d%%\n", (int)(((double)j / (double)shuffle_scores) * 100.0));  
     }
+
+    // create motif logo
+    if (m_scores->motif) {
+      str_setf(logo_name, "logo%d", i);
+      str_clear(logo_path);
+      str_append_path(logo_path, 2, res_dir, str_internal(logo_name));
+      CL_create1(m_scores->motif, false, false, "GOMo", str_internal(logo_path),
+          false, true);
+      str_append(logo_name, ".png", 4);
+    }
+
     // calculate and output with qvalues
-    calculate_qvalues_and_output(motif, logo, bins, xml_fp, text_only, q_threshold, map, m_scores->species[0], 10);
+    calculate_qvalues_and_output(motif_id, str_internal(logo_name), bins, xml_fp,
+        text_only, q_threshold, map, m_scores->species[0], 10);
     // clean up
     bins_destroy(bins);
-    if (logo) free(logo);
   }
+
+  str_destroy(logo_name, false);
+  str_destroy(logo_path, false);
 
   if (!text_only) {
     // finish output
@@ -2033,8 +2016,8 @@ int main(int argc, char *argv[])
       free(map[i].seq_load_nums);
   }
   free(map);
-  // destroy motifs
-  rbtree_destroy(motifs);
+  // destroy motif_scores
+  rbtree_destroy(motif_scores);
   //destroy shuffler
   shuffler_destroy(shuffler);
   //destroy go terms and sequences
