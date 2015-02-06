@@ -60,9 +60,11 @@
 #include "dir.h"
 #include "alphabet.h"
 #include <string.h>
+#include "string-builder.h"
 #ifdef UNIX
 #include <unistd.h>
 #endif
+#include "xml-out.h"
 
 /* FIXME ??? */
 #ifndef PARALLEL
@@ -1926,14 +1928,17 @@ static void print_meme_training_set_xml(
   int nmotifs,      /* number of motifs IN */
   FILE* outfile     /* file for output IN */
 ) {
+  STR_T *buffer;
   int i = 0;
   const char *alphabet_id = NULL;
   const char *alphabet = NULL;
 
+  buffer = str_create(10);
+
   fprintf(
     outfile,
     "<training_set datafile=\"%s\" length=\"%d\">\n",
-    dataset->datafile,
+    xmlify(dataset->datafile, buffer, true),
     dataset->n_samples
   );
   // Print alphabet
@@ -1992,7 +1997,7 @@ static void print_meme_training_set_xml(
       "weight=\"%f\" "
       "/>\n",
       i,
-      name,
+      xmlify(name, buffer, true),
       dataset->samples[i]->length,
       dataset->samples[i]->sw
     );
@@ -2010,6 +2015,7 @@ static void print_meme_training_set_xml(
   fprintf(outfile, "</alphabet_array>\n");
   fprintf(outfile, "</letter_frequencies>\n");
   fprintf(outfile, "</training_set>\n");
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************
@@ -2024,8 +2030,10 @@ static void print_meme_model_xml(
   char* stopping_reason, /* reason for stopping IN */
   FILE* outfile          /* output file IN */
 ) {
+  STR_T *buffer;
   char evt_string[12];
 
+  buffer = str_create(10);
   if (dataset->evt == BIG) {
     strcpy(evt_string, "inf");
   } else {
@@ -2041,7 +2049,11 @@ static void print_meme_model_xml(
   fprintf(
     outfile,
     "<model>\n"
-    "<command_line>%s</command_line>\n"
+    "<command_line>%s</command_line>\n",
+    xmlify(dataset->command, buffer, false)
+  );
+  fprintf(
+    outfile,
     "<host>%s</host>\n"
     "<type>%s</type>\n"
     "<nmotifs>%d</nmotifs>\n"
@@ -2050,7 +2062,8 @@ static void print_meme_model_xml(
     "<min_width>%d</min_width>\n"
     "<max_width>%d</max_width>\n"
     "<minic>%8.2f</minic>\n",
-    dataset->command, hostname, dataset->mod, dataset->nmotifs, evt_string,
+    xmlify(hostname, buffer, false),
+    dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Pv ?
        "P-value of product of p-values" :
        "E-value of product of p-values"
@@ -2071,7 +2084,12 @@ static void print_meme_model_xml(
     "<maxsites>%g</maxsites>\n"
     "<wnsites>%g</wnsites>\n"
     "<prob>%g</prob>\n"
-    "<spmap>%s</spmap>\n"
+    "<spmap>%s</spmap>\n",
+    model->min_nsites, model->max_nsites, dataset->wnsites, dataset->prob,
+    xmlify(dataset->mapname, buffer, false)
+  );
+  fprintf(
+    outfile,
     "<spfuzz>%g</spfuzz>\n"
     "<prior>%s</prior>\n"
     "<beta>%g</beta>\n"
@@ -2081,9 +2099,9 @@ static void print_meme_model_xml(
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
     "<seqfrac>%8g</seqfrac>\n",
-    model->min_nsites, model->max_nsites, dataset->wnsites,
-    dataset->prob, dataset->mapname, dataset->map_scale,
-    dataset->priorname, dataset->beta, dataset->maxiter, dataset->distance,
+    dataset->map_scale,
+    xmlify(dataset->priorname, buffer, false),
+    dataset->beta, dataset->maxiter, dataset->distance,
     dataset->n_samples, dataset->total_res, dataset->seed, dataset->seqfrac
   );
   fprintf(outfile, "<strands>");
@@ -2103,7 +2121,7 @@ static void print_meme_model_xml(
   fprintf(outfile, "</strands>\n");
   fprintf(outfile, "<priors_file>");
   if (dataset->plib_name) {
-    fprintf(outfile, "%s", dataset->plib_name);
+    fprintf(outfile, "%s", xmlify(dataset->plib_name, buffer, false));
   }
   fprintf(outfile, "</priors_file>\n");
   fprintf(
@@ -2113,7 +2131,8 @@ static void print_meme_model_xml(
   );
   char *bfile = dataset->bfile ? dataset->bfile
                                : "dataset with add-one prior applied";
-  fprintf(outfile, "<background_frequencies source=\"%s\">\n", bfile);
+  fprintf(outfile, "<background_frequencies source=\"%s\">\n",
+      xmlify(bfile, buffer, true));
   fprintf(outfile, "<alphabet_array>\n");
   int i;
   for (i = 0; i < dataset->alength; i++) {
@@ -2127,6 +2146,7 @@ static void print_meme_model_xml(
   fprintf(outfile, "</alphabet_array>\n");
   fprintf(outfile, "</background_frequencies>\n");
   fprintf(outfile, "</model>\n");
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************
@@ -2270,12 +2290,14 @@ static void print_meme_regular_expression_xml(
   char* regexp,     /* regular expression  */
   FILE *outfile
 ) {
-
+  STR_T *buffer;
+  buffer = str_create(10);
   fprintf(
     outfile,
     "<regular_expression>\n%s\n</regular_expression>\n",
-    regexp
+    xmlify(regexp, buffer, false)
   );
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************/
@@ -2292,8 +2314,10 @@ static void print_meme_contributing_sites_xml(
   DATASET *dataset,
   FILE* outfile
 ) {
+  STR_T *buffer;
+  char site[MAXSITE+1], pre[10+1], post[10+1];
+  buffer = str_create(10);
 
-    char site[MAXSITE+1], pre[10+1], post[10+1];
     fprintf(outfile, "<contributing_sites>\n");
     int i = 0;
     for(i = 0; i < motif_summary->num_sites; i++) {
@@ -2331,7 +2355,7 @@ static void print_meme_contributing_sites_xml(
         strand,
         motif_summary->sites[i].prob
       );
-      fprintf(outfile, "<left_flank>%s</left_flank>\n<site>\n", pre);
+      fprintf(outfile, "<left_flank>%s</left_flank>\n<site>\n", xmlify(pre, buffer, false));
       int j = 0;
       for(j = 0; j < motif_summary->width; j++) {
         fprintf( outfile, "<letter_ref letter_id=\"letter_%c\"/>\n", site[j]);
@@ -2339,10 +2363,11 @@ static void print_meme_contributing_sites_xml(
       fprintf(
         outfile,
         "</site>\n<right_flank>%s</right_flank>\n</contributing_site>\n",
-        post
+        xmlify(post, buffer, false)
       );
     }
   fprintf(outfile, "</contributing_sites>\n");
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************/
