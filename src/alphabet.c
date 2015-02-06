@@ -490,16 +490,11 @@ bool alph_equal(const ALPH_T *a1, const ALPH_T *a2) {
 
 /*
  * Get the alphabet string
- * TODO REMOVE THIS FUNCTION
  */
-const char* alph_string(ALPH_T *alph) {
-  // TODO This is unsafe code and is placeholder
-  // until I can remove this function
-  static char *buffer = NULL;
-  buffer = mm_realloc(buffer, sizeof(char) * (alph->ncore + 1));
-  strncpy(buffer, alph->symbols+1, alph->ncore);
-  buffer[alph->ncore] = '\0';
-  return buffer;
+const char* alph_string(ALPH_T *alph, STR_T *buffer) {
+  str_clear(buffer);
+  str_append(buffer, alph->symbols+1, alph->ncore);
+  return str_internal(buffer);
 }
 
 
@@ -567,7 +562,10 @@ ALPH_T* alph_type(const char *alphabet, int max) {
   ALPH_T *alph;
   alph = NULL;
   for (i = 0; i < max && alphabet[i] != '\0'; ++i) {
-    if (!alph_test(&alph, i, alphabet[i])) return NULL;
+    if (!alph_test(&alph, i, alphabet[i])) {
+      if (alph != NULL) alph_release(alph);
+      return NULL;
+    }
   }
   if (alph == NULL) return NULL;
   if (i != alph->ncore) {

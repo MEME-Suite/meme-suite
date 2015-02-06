@@ -319,8 +319,7 @@ static inline char* alph_xml_id(ALPH_T *alph, int index, STR_T* buffer) {
 /*
  * Get the alphabet string (no ambiguous characters)
  */
-//TODO remove this function
-const char* alph_string(ALPH_T *alph);
+const char* alph_string(ALPH_T *alph, STR_T *buffer);
 
 /*
  * Get the wildcard letter of the alphabet

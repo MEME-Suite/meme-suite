@@ -50,6 +50,7 @@ struct fscope {
   char *bg_source;
   ARRAY_T *background;
   ARRAY_T *letter_freqs;
+  char* letters;
   int motif_count;
   struct minfo* motif_lookup;
   double scanned_sites_threshold;
@@ -269,6 +270,7 @@ static void free_fscope(struct fscope *fscope) {
   if (fscope->release) free(fscope->release);
   if (fscope->datafile) free(fscope->datafile);
   if (fscope->bg_source) free(fscope->bg_source);
+  if (fscope->letters) free(fscope->letters);
   if (fscope->alphabet) {
     alph_release(fscope->alphabet);
   }
@@ -866,62 +868,110 @@ static BOOLEAN_T state_in_alphabet(MTEXT_T *parser, const char *line) {
 
 static BOOLEAN_T state_in_freqs(MTEXT_T *parser, const char *line) {
   regmatch_t matches[5];
+  char *array_name;
   const char *substr;
   char letter;
+  char **letters;
   double freq, delta;
   ARRAY_T **array;
+  ALPH_T **alph_p;
+  int i;
   
   if (parser->state == MTEXT_IN_LETTER_FREQ) {
     array = &(parser->fscope.letter_freqs);
+    array_name = "letter frequencies";
   } else {
     array = &(parser->fscope.background);
+    array_name = "background frequencies";
   }
+  letters = &(parser->fscope.letters);
+  alph_p = &(parser->fscope.alphabet);
   substr = line;
+  if (*alph_p != NULL) {
+    *array = resize_array(*array, alph_size_core(*alph_p));
+    *letters = mm_realloc(*letters, sizeof(char) * (alph_size_core(*alph_p) + 1));
+  }
   while (regexec_or_die("freq pair", &(parser->re.freq_pair), substr, 5, matches, 0)) {
     letter = regex_chr(matches+1, substr);
     freq = regex_dbl(matches+2, substr);
     substr = substr+(matches[2].rm_eo);
-    // check the letter and determine alphabet if it is unknown
-    if (!alph_test(&(parser->fscope.alphabet), parser->counter, letter)) {
-      error(parser, "The frequency letter %c at position %d is invalid "
-            "for the %s alphabet.\n", letter, parser->counter + 1, 
-            alph_name(parser->fscope.alphabet));
-      return TRUE;
+    // check the letter is in the alphabet
+    if (*alph_p != NULL && !alph_is_core(*alph_p, letter)) {
+      error(parser, "The frequency letter %c is not a core symbol of the "
+            "%s alphabet.\n", letter, alph_name(*alph_p));
     }
     // check the freq is valid
     if (freq < 0 || freq > 1) {
-      error(parser, "The frequency %f associated with the letter %c at "
-          "position %d is not valid as it is not in the range 0 to 1.\n", 
-          freq, letter, parser->counter + 1);
-      return TRUE;
+      error(parser, "The frequency %f associated with the letter %c is not "
+          "valid as it is not in the range 0 to 1.\n", 
+          freq, letter);
     }
-    // the letter is correct so now process it
-    // resize the array if required
-    size_freqs_array(array, parser->fscope.alphabet, parser->counter);
+    // store the letter and frequency
+    if (*alph_p == NULL || parser->counter >= alph_size_core(*alph_p)) { // size as we go
+      *array = resize_array(*array, parser->counter + 1);
+      *letters = mm_realloc(*letters, sizeof(char) * (parser->counter + 2));
+    }
     set_array_item(parser->counter, freq, *array);
+    (*letters)[parser->counter] = letter;
+    (*letters)[parser->counter + 1] = '\0';
+    // track the total frequency
     parser->sum += freq;
     // move on to the next
     parser->counter++;
   }
-  // see if we're finished
-  if (parser->fscope.alphabet != NULL && 
-      parser->counter >= alph_size_core(parser->fscope.alphabet)) {
-    // check that the frequencies sum to 1
-    delta = parser->sum - 1;
-    if (delta < 0) delta = -delta;
-    if (delta > 0.1) {
-      error(parser, "The letter frequencies do not sum to 1.\n");
-      return TRUE;
-    }
-    if (parser->format_match < 4) parser->format_match = 4;
-    // continue searching for pre motif information
-    parser->state = MTEXT_PRE_MOTIF;
-  } 
+  // now look for something that isn't a frequency pair but also isn't just whitespace
   if (!regexec_or_die("whitespace", &(parser->re.whitespace), substr, 0, matches, 0)) {
-    error(parser, "Expected only space after the letter "
-        "frequencies but found \"%s\".\n", substr);
+    if (substr != line) {
+      // we've already parsed something from this line so 
+      // there should only be whitespace left
+      error(parser, "Expected only space after the letter "
+          "frequencies but found \"%s\".\n", substr);
+    } else {
+      // the end of the alphabet frequencies
+      if (*alph_p == NULL) {
+        // try to guess an alphabet from the letters
+        if (strlen(*letters) == 4 && 
+            (strchr(*letters, 'A') || strchr(*letters, 'a')) && 
+            (strchr(*letters, 'C') || strchr(*letters, 'c')) && 
+            (strchr(*letters, 'G') || strchr(*letters, 'g')) && 
+            (strchr(*letters, 'T') || strchr(*letters, 't'))) {
+          *alph_p = alph_dna();
+        } else if (strlen(*letters) == 4 && 
+            (strchr(*letters, 'A') || strchr(*letters, 'a')) && 
+            (strchr(*letters, 'C') || strchr(*letters, 'c')) && 
+            (strchr(*letters, 'G') || strchr(*letters, 'g')) && 
+            (strchr(*letters, 'U') || strchr(*letters, 'u'))) {
+          *alph_p = alph_rna();
+        } else {
+          *alph_p = alph_protein();
+        }
+      }
+      // check that the letters are ordered correctly
+      for (i = 0; (*letters)[i] != '\0'; i++) {
+        if (alph_index(*alph_p, (*letters)[i]) != i) {
+          STR_T *buffer;
+          buffer = str_create(20);
+          error(parser, "The %s were ordered %s but for %s "
+              "they must be ordered %s to ensure consistancy "
+              "with the motif matricies.", array_name, *letters,
+              alph_name(*alph_p), alph_string(*alph_p, buffer));
+          str_destroy(buffer, false);
+          break;
+        }
+      }
+      // check that the frequencies sum to 1
+      delta = parser->sum - 1;
+      if (delta < 0) delta = -delta;
+      if (delta > 0.1) {
+        error(parser, "The frequencies do not sum to 1.\n");
+      }
+      // continue searching for pre motif information
+      if (parser->format_match < 4) parser->format_match = 4;
+      parser->state = MTEXT_PRE_MOTIF;
+      return false;
+    }
   }
-  return TRUE;
+  return true;
 }
 
 static BOOLEAN_T state_in_motif(MTEXT_T *parser, const char *line) {
