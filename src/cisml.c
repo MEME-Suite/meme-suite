@@ -3536,8 +3536,7 @@ CISML_T* read_cisml(const char* cisml_filename) {
   callbacks.end_cis_element_search = cismlp_end_cis_element_search;
   callbacks.end_cisml = cismlp_end_cisml;
   // parse the file
-  parse_cisml(&callbacks, &data, cisml_filename);
-  if (!data.done) {
+  if (!parse_cisml(&callbacks, &data, cisml_filename)) {
     return NULL; //FIXME cleanup
   }
   // return the result

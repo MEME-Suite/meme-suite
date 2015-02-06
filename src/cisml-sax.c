@@ -9,6 +9,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdarg.h>
 #include <stdio.h>
 
 #include "binary-search.h"
@@ -531,6 +532,22 @@ void handle_cisml_end_ele(void *ctx, const xmlChar *name) {
 }
 /*}}}*/
 
+void handle_cisml_warning(void *ctx, const char * msg, ...) {
+  va_list ap;
+  if (verbosity >= NORMAL_VERBOSE) {
+    va_start(ap, msg);
+    vfprintf(stderr, msg, ap);
+    va_end(ap);
+  }
+}
+
+void handle_cisml_error(void *ctx, const char * msg, ...) {
+  va_list ap;
+  va_start(ap, msg);
+  vfprintf(stderr, msg, ap);
+  va_end(ap);
+}
+
 /*parse_cisml {{{*/
 int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name) {
   CISML_PARSER_T cisml_parser;
@@ -561,6 +578,8 @@ int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name
   handler.characters = handle_cisml_characters;
   handler.startElement = handle_cisml_start_ele;
   handler.endElement = handle_cisml_end_ele;
+  handler.warning = handle_cisml_warning;
+  handler.error = handle_cisml_error;
 
   //parse
   result = xmlSAXUserParseFile(&handler, &cisml_parser, file_name);
@@ -571,7 +590,7 @@ int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name
 
   //check result
   if (result != 0) {
-    DEBUG_FMT(HIGH_VERBOSE, "CISML parser halted due to SAX error; error code given: %d\n", result);
+    DEBUG_FMT(NORMAL_VERBOSE, "CISML parser halted due to SAX error; error code given: %d\n", result);
   } else {
     if (cisml_parser.state == PS_END) {
       DEBUG_MSG(HIGHER_VERBOSE, "CISML parser completed\n");
