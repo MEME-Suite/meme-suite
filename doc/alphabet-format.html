@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Alphabet Definition Format - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <style>
+    div.example {
+      border: 1px solid black;
+      padding: 5px;
+    }
+
+    span.info {
+      font-variant: small-caps;
+      font-size: small;
+      border: 1px solid grey;
+      color: grey;
+    }
+    </style>
+  </head>
+  <body>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <h2>Alphabet Definition Format</h2>
+
+    <h3>Description</h3>
+    <div class="indent">
+      <p>Almost all MEME Suite programs make use of alphabets to understand the
+      meaning of sequences or motifs. In most cases the built-in DNA or Protein
+      alphabet is sufficient however in some cases you may need to tell the
+      MEME Suite how to handle a custom alphabet by providing a alphabet
+      definition.</p>
+    </div>
+
+    <h3>Format Specification</h3>
+    <div class="indent">
+      <p>The alphabet definition contains the following sections:</p>
+      <ol>
+        <li>Header</li>
+        <li>Core symbols</li>
+        <li>Ambiguous symbols</li>
+      </ol>
+      <p>Additionally comments indicated by a '#' can appear on any line and will continue to the end of the line.<p>
+
+      <h4 id="spec_header">Header</h4>
+      <p>The header line signals that the file is an alphabet definition and
+      gives the name of the alphabet.</p>
+      <div class="example">
+        ALPHABET &quot;<span class="pdat">name</span>&quot;
+      </div>
+      <p>The &quot;<span class="pdat">name</span>&quot; follows all the rules of <a href="#qstr">quoted text</a>.</p>
+
+      <h4 id="spec_core">Symbol Description</h4>
+      <p>Each symbol description can have 1 to 3 things defined for it as follows:</p>
+      <div class="example">
+        <span class="pdat">symbol</span> &quot;<span class="pdat">name</span>&quot; <span class="pdat">colour</span>
+      </div>
+
+      <h5>Symbol character</h5>
+      <div class="indent">
+        <p>The <span class="pdat">symbol</span> is a single character that can be
+        any letter both upper and lower case, number or one of the symbols '.',
+        '-' or '*'.</p>
+        <p>The choosen symbol also defines the position in the alphabet as the
+        MEME Suite always sorts the core symbols so that the uppercase letters
+        A-Z come first, followed by the lowercase letters a-z, then by the
+        numbers 0-9 and finally by the symbols '*', '-' and '.' in that order.
+        The ordering of symbols defined by the alphabet is important because it
+        defines the ordering of the frequences or scores in MEME's output.</p>
+        <p>Specifically the <span class="pdat">symbol</span> can only be one of the following and will be positioned based on this ordering:
+        <textarea rows="1" style="width:100%" readonly>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z 0 1 2 3 4 5 6 7 8 9 * - .</textarea></p>
+      </div>
+
+      <h5>Symbol Name</h5>
+      <div class="indent">
+        <p>The symbol &quot;<span class="pdat">name</span>&quot; is optional but it will
+        make any outputs generated using this alphabet easier to understand by
+        providing a reference on the meaning of the symbols used.</p>
+        <p>The &quot;<span class="pdat">name</span>&quot; follows the rules of
+        <a href="qstr">quoted text</a>.</p>
+      </div>
+    
+      <h5>Symbol colour</h5>
+      <div class="indent">
+        <p>The symbol <span class="pdat">colour</span> is defined by a 6 digit hexadecimal number with
+        digits 1 &amp; 2 defining the red component, digits 3 &amp; 4 defining the
+        green component and digits 5 &amp; 6 defining the blue component.</p>
+      </div>
+
+      <h4 id="spec_ambig">Ambiguous symbols</h4>
+
+      <h4 id="qstr">Quoted Text</h4>
+      <p>Quoted text is used to describe things like the name
+      of a symbol or the name of the alphabet and will be displayed in outputs. 
+      They make the alphabet definition self documenting and while they aren't
+      required they are highly recommended.</p>
+      <p>There are a few restrictions on quoted text:</p>
+      <ul>
+        <li>Must begin and end with a double-quote character which designates the
+        bounds and is not considered part of the text</li>
+        <li>Must not contain control characters</li>
+        <li>Must not contain whitespace (ie tab, newline, ...) other than the
+        standard 'SPACE' (U+0020)</li>
+        <li>Contained double-quote characters must be escaped as \&quot;</li>
+        <li>Contained back-slash characters must be escaped as \\</li>
+        <li>Contained forward-slash characters may be optionally escaped as \/</li>
+        <li>Contained Unicode characters may be optionally escaped \u<span class="pdat">4
+          hexadecimal digits</span> although UTF-8 encoding is also fine</li>
+        <li>No other back-slash escape combinations are allowed although \b \f
+        \n \r and \t will be understood by the parser for the purpose of giving
+        a better error message.</li>
+        <li>Maximum length of 40 unicode characters (not bytes) after removing 
+        the surrounding double-quotes and converting all escape sequences</li>
+        <li>The comment character # will be ignored within quoted text</li>
+      </ul>
+    </div>
+
+
+    <h3>Examples</h3>
+    <div class="indent">
+      <h4>DNA alphabet</h4>
+      <textarea rows="20" cols="100" readonly>ALPHABET "DNA"
+
+# Core symbols
+A "Adenine" CC0000 ~ T "Thymine" 008000
+C "Cytosine" 0000CC ~ G "Guanine" FFB300
+
+# Ambiguous symbols
+U = T # alias Uracil to Thymine (allows RNA to work)
+R = AG
+Y = CT
+K = GT
+M = AC
+S = CG
+W = AT
+B = CGT
+D = GAT
+H = ACT
+V = ACG
+N = ACGT # wildcard symbol
+X = ACGT # alias for wildcard symbol</textarea>
+
+    <h4>Protein alphabet</h4>
+<textarea rows="32" cols="100" readonly>ALPHABET "Protein"
+
+# Core symbols
+A "Alanine" 0000CC
+R "Arginine" CC0000
+N "Asparagine" 008000
+D "Aspartic acid" FF00FF
+C "Cysteine" 0000CC
+E "Glutamic acid" FF00FF
+Q "Glutamine" 008000
+G "Glycine" FFB300
+H "Histidine" FFCCCC
+I "Isoleucine" 0000CC
+L "Leucine" 0000CC
+K "Lysine" CC0000
+M "Methionine" 0000CC
+F "Phenylalanine" 0000CC
+P "Proline" FFFF00
+S "Serine" 008000
+T "Threonine" 008000
+W "Tryptophan" 0000CC
+Y "Tyrosine" 33E6CC
+V "Valine" 0000CC
+# These are commented-out because they are not in the default MEME Suite Protein alphabet
+# U "Selenocysteine" 0000CC
+# O "Pyrrolysine" 0000CC
+
+# Ambiguous symbols
+B = ND
+Z = QE
+J = LI
+X = ARNDCEQGHILKMFPSTWYVUO # wildcard symbol</textarea>
+    
+
+  </div>
+
+  </body>
+</html>
+
