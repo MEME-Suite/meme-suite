@@ -658,7 +658,6 @@ void* mxml_create(const char *optional_filename, int options) {
   register_meme_io_xml_sax_handlers(parser->handler);
   // create the push parser context
   parser->ctxt = xmlCreatePushParserCtxt(parser->handler, parser->sax_context, NULL, 0, optional_filename); 
-  //xmlCTxtUseOptions(parser->ctxt, XML_PARSE_NOENT); // this option converts &amp; &le; &ge to & < >  
   return parser;
 }
 

@@ -2,6 +2,8 @@
 #ifndef SAX_PARSER_UTILS_H
 #define SAX_PARSER_UTILS_H
 
+#include <regex.h>
+
 #include "utils.h"
 
 /*****************************************************************************
@@ -48,6 +50,34 @@ struct charbuf {
   int pos;              // the position in the buffer to store the next char
   int size;             // the current size of the buffer
 };
+
+/*****************************************************************************
+ * A buffer for the XML attributes allowing us to translate the &X; entities.
+ ****************************************************************************/
+typedef struct attrbuf ATTRBUF_T;
+struct attrbuf {
+  regex_t pattern; // pattern to match the &X; entities
+  const xmlChar **attrs;
+  int attrs_size;
+  char * buffer;
+  int buffer_size;
+};
+
+/*****************************************************************************
+ * Initilize the ATTRBUF_T
+ ****************************************************************************/
+void attrbuf_init(ATTRBUF_T *buf);
+
+/*****************************************************************************
+ * Free the ATTRBUF_T
+ ****************************************************************************/
+void attrbuf_free(ATTRBUF_T *buf);
+
+/*****************************************************************************
+ * Translates any &X; into the represented symbol, stores the values temporally
+ * in the ATTRBUF_T.
+ ****************************************************************************/
+const xmlChar** translate_attributes(ATTRBUF_T *buf, const xmlChar **attrs);
 
 /*****************************************************************************
  * Load a string attribute when used with parse attributes. 

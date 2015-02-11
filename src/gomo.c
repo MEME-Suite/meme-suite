@@ -63,6 +63,7 @@
 #include "string-builder.h"
 #include "string-list.h"
 #include "xml-util.h"
+#include "xml-out.h"
 
 #define min(a,b)      (a<b)?a:b
 #define max(a,b)      (a<b)?b:a
@@ -628,6 +629,7 @@ void start_xml_output(FILE *xml_output,
   fputs("<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" "
       "version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", xml_output);
 
+  STR_T *buf = str_create(10);
   // create command line
   char *command = NULL;
   int lc = strlen(program_name);
@@ -650,30 +652,32 @@ void start_xml_output(FILE *xml_output,
   }
   command[lc] = '\0';
   // output program state 
-  fprintf(xml_output,"\t<program name=\"%s\"\n"
-      "\t\t\t seed=\"%" PRIu32 "\"\n"
-      "\t\t\t cmd=\"%s\"\n"
-      "\t\t\t gene_url=\"%s\"\n"
+  fprintf(xml_output,"\t<program name=\"%s\"\n\t\t\t seed=\"%" PRIu32 "\"\n",
+      xmlify(program_name, buf, true), seed);
+  fprintf(xml_output, "\t\t\t cmd=\"%s\"\n", xmlify(command, buf, true));
+  fprintf(xml_output, "\t\t\t gene_url=\"%s\"\n", xmlify(gene_url, buf, true));
+  fprintf(xml_output,
       "\t\t\t outdir=\"%s\" clobber=\"%s\" text_only=\"%s\"\n"
       "\t\t\t use_e_values=\"%s\" score_e_thresh=\"%g\"\n"
       "\t\t\t min_gene_count=\"%d\"", 
-      program_name, seed, command, gene_url, outdir, bool2txt(clobber), bool2txt(text_only), 
+      xmlify(outdir, buf, true), bool2txt(clobber), bool2txt(text_only), 
       bool2txt(use_e_values), score_e_thresh, min_gene_count);
   if (motifs != NULL) {
-    fprintf(xml_output, " motifs=\"%s", (char*)arraylst_get(0, motifs));
+    fprintf(xml_output, " motifs=\"%s", xmlify((char*)arraylst_get(0, motifs), buf, true));
     for (i = 1; i < arraylst_size(motifs); ++i) {
-      fprintf(xml_output, " %s", (char*)arraylst_get(i, motifs));
+      fprintf(xml_output, " %s", xmlify((char*)arraylst_get(i, motifs), buf, true));
     }
     fprintf(xml_output, "\"");
   }
   fprintf(xml_output, "\n\t\t\t shuffle_scores=\"%d\" q_threshold=\"%g\"\n\t\t\t>\n", shuffle_scores, q_threshold);
-  fprintf(xml_output,"\t\t<gomapfile path=\"%s\" />\n", go_map_file);
+  fprintf(xml_output,"\t\t<gomapfile path=\"%s\" />\n", xmlify(go_map_file, buf, true));
   for (i = 0; i < arraylst_size(ama_paths); ++i) {
-    fprintf(xml_output,"\t\t<seqscorefile path=\"%s\" />\n", (char*)arraylst_get(i, ama_paths));
+    fprintf(xml_output,"\t\t<seqscorefile path=\"%s\" />\n", xmlify((char*)arraylst_get(i, ama_paths), buf, true));
   }
   fprintf(xml_output, "\t</program>\n");
   // clean up
   free(command);
+  str_destroy(buf, false);
 }
 
 double get_ama_score(const void *scores_ptr, int index) {
@@ -1346,6 +1350,7 @@ void calculate_qvalues_and_output(
   assert(motif_id != NULL);
   assert(bins != NULL);
   
+  STR_T *buf = str_create(10);
   GOMO_RESULT_T *results = (GOMO_RESULT_T*)mm_malloc(sizeof(GOMO_RESULT_T)*bins->total_tuples);
 
   int i, j, k, num_dupes, running_total; 
@@ -1390,7 +1395,7 @@ void calculate_qvalues_and_output(
   );
   //output motif's results to xml
   if (!text_only) {
-    fprintf(xml_output,"\t<motif id=\"%s\" genecount=\"%d\"", motif_id, seq_scores->length);
+    fprintf(xml_output,"\t<motif id=\"%s\" genecount=\"%d\"", xmlify(motif_id, buf, true), seq_scores->length);
     if (logo_path) fprintf(xml_output," logo=\"%s\"", logo_path);
     fprintf(xml_output,">\n");
   }
@@ -1408,10 +1413,11 @@ void calculate_qvalues_and_output(
       fprintf(stdout, "%s\t%s\t%1.3e\t%1.3e\t%1.3e\n",
           motif_id, term_id, score, pvalue, qvalue);
     } else {
-      fprintf(xml_output,"\t\t<goterm id=\"%s\" score=\"%1.3e\" pvalue=\"%1.3e\" qvalue=\"%1.3e\" annotated=\"%d\" group=\"\" "
+      fprintf(xml_output,"\t\t<goterm id=\"%s\" score=\"%1.3e\" "
+          "pvalue=\"%1.3e\" qvalue=\"%1.3e\" annotated=\"%d\" group=\"\" "
           "nabove=\"\" nbelow=\"\" implied=\"u\"\n"
           "\t\t\t\tname=\"\"",
-          term_id, score, pvalue, qvalue, annotated);
+          xmlify(term_id, buf, true), score, pvalue, qvalue, annotated);
       if (best_genes_max > 0) {
         int genes_found = 0;
         int target = min(best_genes_max, annotated);
@@ -1422,7 +1428,8 @@ void calculate_qvalues_and_output(
         for (j = 0; j < seq_scores->length; ++j) {
           AMA_SCORE_T *score = seq_scores->list+j;
           if (binary_search(&(score->seq_load_num), go_term_genes->seq_load_nums, go_term_genes->length, sizeof(int), intcmp) >= 0) {
-            fprintf(xml_output, "\t\t\t<gene id=\"%s\" rank=\"%d\" />\n", score->seq_id, j+1);
+            fprintf(xml_output, "\t\t\t<gene id=\"%s\" rank=\"%d\" />\n",
+                xmlify(score->seq_id, buf, true), j+1);
             if (++genes_found >= target) break;
           }
         }
@@ -1436,6 +1443,7 @@ void calculate_qvalues_and_output(
   //clean up
   free_array(score_array);
   free(results);
+  str_destroy(buf, false);
 }
 
 /*

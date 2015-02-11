@@ -93,7 +93,10 @@ struct CISML_PARSER {
   int multi;
   int udepth;
   CHARBUF_T characters;
+  ATTRBUF_T attrbuf;
 };
+
+
 
 /*****************************************************************************
  * Report an attribute parse error to the user.
@@ -382,7 +385,7 @@ void handle_cisml_characters(void *ctx, const xmlChar *ch, int len) {
 #define DO_START_ELE(_expected_,_call_,_transition_,_char_accept_) \
   if (strcmp((char*)name, #_expected_ ) == 0) { \
     ps->state = _transition_; \
-    _call_ (ps, attrs); \
+    _call_ (ps, translate_attributes(&(ps->attrbuf), attrs)); \
     ps->characters.accept = _char_accept_; \
     break; \
   }
@@ -459,7 +462,7 @@ void handle_cisml_start_ele(void *ctx, const xmlChar *name, const xmlChar **attr
       if (allow_unknown) {
         ps->udepth = 1;
         if (ps->callbacks->start_unknown) {
-          ps->callbacks->start_unknown(ps->invoker_state, name, attrs);
+          ps->callbacks->start_unknown(ps->invoker_state, name, translate_attributes(&(ps->attrbuf), attrs));
         }
       } else {
         DEBUG_FMT(HIGH_VERBOSE, "CISML parser encountered illegal tag %s while in state %s\n",(char*)name, state_names[ps->state]);
@@ -553,10 +556,7 @@ int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name
   CISML_PARSER_T cisml_parser;
   CHARBUF_T *buf;
   xmlSAXHandler handler;
-  xmlParserCtxtPtr ctxt;
-  FILE *fh;
-  char chunk[4096];
-  int result, chunk_used;
+  int result;
 
   DEBUG_FMT(HIGHER_VERBOSE, "CISML parser processing \"%s\"\n", file_name);
 
@@ -574,6 +574,8 @@ int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name
   buf->size = 10;
   buf->pos = 0;
 
+  attrbuf_init(&(cisml_parser.attrbuf));
+
   //set up handler
   memset(&handler, 0, sizeof(xmlSAXHandler));
   handler.startDocument = handle_cisml_start_doc;
@@ -585,24 +587,12 @@ int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name
   handler.error = handle_cisml_error;
 
   //parse
-  //result = xmlSAXUserParseFile(&handler, &cisml_parser, file_name); // can not convert &amp; to & with this method
-  fh = fopen(file_name, "r");
-  if (fh != NULL) {
-    ctxt = xmlCreatePushParserCtxt(&handler, &cisml_parser, NULL, 0, NULL);
-    //xmlCTxtUseOptions(ctxt, XML_PARSE_NOENT); // this option converts &amp; &le; &ge to & < >
-    while ((chunk_used = fread(chunk, 1, sizeof(chunk), fh)) > 0) {
-      result = xmlParseChunk(ctxt, chunk, chunk_used, 0);
-      if (result != 0) goto clean_up_parse;
-    }
-    result = xmlParseChunk(ctxt, chunk, 0, 1);
-clean_up_parse:
-    xmlFreeParserCtxt(ctxt);
-    fclose(fh);
-  }
+  result = xmlSAXUserParseFile(&handler, &cisml_parser, file_name); // can not convert &amp; to & with this method
 
   //clean up memory
   free(buf->buffer);
   buf->buffer = NULL;
+  attrbuf_free(&(cisml_parser.attrbuf));
 
   //check result
   if (result != 0) {
