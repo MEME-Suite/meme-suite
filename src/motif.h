@@ -346,5 +346,15 @@ void add_reverse_complements(ARRAYLST_T* motifs);
  ***********************************************************************/
 void dump_motif_freqs(FILE *out, MOTIF_T* m);
 
+/***********************************************************************
+ *
+ * Check that all alphabets are the same in a set of
+ * motif files and return the alphabet.
+ *
+ ***********************************************************************/
+ALPH_T *read_motif_alphabets(
+  ARRAYLST_T* motif_sources     // Names of files containing motifs
+);
+
 #endif
 

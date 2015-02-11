@@ -346,7 +346,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   int option_index = 0;
 
   /* Make sure various options are set to NULL or defaults. */
-  options->alphabet = alph_dna();
+  options->alphabet = NULL;
   options->allow_clobber = TRUE;
   options->scan_both_strands = TRUE;
   options->scan_separately = FALSE;
@@ -840,7 +840,7 @@ static void output_site_counts(FILE* fh, BOOLEAN_T scan_separately,
  * Setup the JSON writer and output a lot of pre-calculation data
  *************************************************************************/
 static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv, 
-    SEQ_T** sequences, int seqN, int seq_skipped, int neg_seqN, 
+    ARRAY_T* bg_freqs, SEQ_T** sequences, int seqN, int seq_skipped, int neg_seqN, 
     int neg_seq_skipped, MOTIF_DB_T** dbs, int motifN, int seqlen,
     HTMLWR_T** html_out, JSONWR_T** json_out) {
   int i;
@@ -891,6 +891,17 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   // output size metrics
   jsonwr_lng_prop(json, "seqlen", seqlen);
   jsonwr_lng_prop(json, "tested", motifN);
+  // output alphabet
+  ALPH_T *alph = options->alphabet;
+  jsonwr_property(json, "alphabet");
+  alph_print_json(alph, json);
+  // output background
+  jsonwr_property(json, "background");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < alph_size_core(alph); i++) {
+    jsonwr_dbl_value(json, get_array_item(i, bg_freqs));
+  }
+  jsonwr_end_array_value(json);
   // output the fasta db
   jsonwr_property(json, "sequence_db");
   jsonwr_start_object_value(json);
@@ -1204,6 +1215,7 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
   RBTREE_T *seen;
   // open the motif file for reading
   mread = mread_create(motif_source, OPEN_MFILE);
+
   mread_set_pseudocount(mread, pseudocount);
   // determine background to use
   if (*bg != NULL) mread_set_background(mread, *bg);
@@ -1814,6 +1826,9 @@ int main(int argc, char *argv[]) {
   // command line processing
   process_command_line(argc, argv, &options);
 
+  // Read all the alphabets and make sure they are the same.
+  options.alphabet = read_motif_alphabets(options.motif_sources);
+
   // calculate the background (if not provided)
   bg_freqs = NULL;
   if (!options.bg_source) {
@@ -1871,7 +1886,7 @@ int main(int argc, char *argv[]) {
   // open output files
   sites_file = start_centrimo_sites(&options);
   text_out = start_centrimo_text(&options);
-  start_json(&options, argc, argv, sequences, seqN, seq_skipped, neg_seqN, 
+  start_json(&options, argc, argv, bg_freqs, sequences, seqN, seq_skipped, neg_seqN, 
       neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
 
   // initialize local variables

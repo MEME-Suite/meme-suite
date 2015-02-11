@@ -492,24 +492,32 @@ MOTIF_T *create_inferred_secondary_motif(
   SECONDARY_MOTIF_T *smotif
 )
 {
-  int quad;
-  int trim_left = get_motif_trim_left(smotif->motif);
-  int trim_right = get_motif_trim_right(smotif->motif);
-  ALPH_T* alph;
+  int quad, i;
+  int nseqs = 0;
+  //int trim_left = get_motif_trim_left(smotif->motif);
+  //int trim_right = get_motif_trim_right(smotif->motif);
+  ALPH_T* alph = get_motif_alph(pmotif);
   
-  alph = get_motif_alph(pmotif);
 
   // Get the total number of contributing sequences for the spacing.
   LINKLST_T *contr_seq_list = smotif->spacings[orient].sequences[bin];
   int num_seqs = linklst_size(contr_seq_list);
 
   // No sequences?
-  if (num_seqs == 0) return NULL;
-
-  SEQ_T** contr_seqs = (SEQ_T**)mm_malloc(num_seqs * sizeof(SEQ_T*));
+  // Create a dummy sequence containing all wildcards for the alignment
+  // so every motif will have a valid secondary motif entry in HTML.
+  SEQ_T** contr_seqs = (SEQ_T**)mm_malloc((num_seqs+1) * sizeof(SEQ_T*));
+  if (num_seqs == 0) {
+    int plength = get_motif_trimmed_length(pmotif);
+    int slength = get_motif_trimmed_length(smotif->motif);
+    int length = plength + slength;
+    char *tmp_seq = (char*) mm_malloc((length+1) * sizeof(char));
+    for (i = 0; i < length; i++) tmp_seq[i] = alph_wildcard(alph);
+    contr_seqs[nseqs++] = allocate_seq(NULL, NULL, 0, tmp_seq);
+    num_seqs = 1;
+  }
 
   // Include segments from all contribution quadrants.
-  int nseqs = 0;
   for (quad=0; quad<NQUADS; quad++) { 
 
     // Skip non-contributing quadrants.
@@ -571,7 +579,6 @@ MOTIF_T *create_inferred_secondary_motif(
   set_motif_nsites(inferred_motif, nseqs);
 
   // Free the space for the alignment.
-  int i;
   for (i=0; i<nseqs; i++) {
     free_seq(contr_seqs[i]);
   } 
@@ -583,6 +590,7 @@ MOTIF_T *create_inferred_secondary_motif(
 
 static void add_secondary_spacing(SECONDARY_MOTIF_T *smotif, MOTIF_T *pmotif, int orient, int bin, double pvalue) {
   SIGSPACE_T *sig;
+
   // create a new spacing object
   smotif->sig_count += 1;
   smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);

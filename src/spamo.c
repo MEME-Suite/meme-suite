@@ -1096,8 +1096,8 @@ static void load_secondary_matches(
     //dump sequences (if requested)
     if (options->dump_seqs && smotif->sig_count > 0 && smotif->passes_evalue_cutoff) {
       output_sequence_matches(options->outdir, options->margin, 
-      options->bin, options->pvalue_cutoff, options->dump_sig_only,
-      sequences, primary_motif, smotif, matches);
+        options->bin, options->pvalue_cutoff, options->dump_sig_only,
+        sequences, primary_motif, smotif, matches);
     }
     if (count % report_step == 0) {
       DEBUG_FMT(HIGH_VERBOSE, "Scanned %d%% ", (int)(((double)(count + 1) / total) * 100 + 0.5));
@@ -1611,8 +1611,8 @@ void output_spacings_json(JSONWR_T *json, SECONDARY_MOTIF_T* smotif) {
   LINK_T *node;
   int quad, i;
   if (smotif->sig_count < 1) {
-    fprintf(stderr, "WARNING: Skipping motif because it has no spacings."
-        " This should not happen so report it please!");
+    fprintf(stderr, "WARNING: Skipping motif because it has no significant spacings.\n");
+    fprintf(stderr, "This shouldn't happen so please report.\n");
     return;
   }
   jsonwr_start_object_value(json);
@@ -1881,7 +1881,11 @@ int main(int argc, char **argv) {
   // TODO ideally I should get this from the primary motif but there is a 
   // chicken and egg problem with calculating a background from sequences
   // which will have to be resolved by changing how motif reader works
-  alph = alph_dna();
+  //alph = alph_dna();
+  // Check that all the motif files have the same alphabet and get it.
+  arraylst_add(options.primary_file, options.secondary_files);
+  alph = read_motif_alphabets(options.secondary_files);
+  arraylst_remove(arraylst_size(options.secondary_files)-1, options.secondary_files);
   
   srand(options.prng_seed);
 

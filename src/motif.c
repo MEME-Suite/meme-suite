@@ -14,6 +14,7 @@
 #include "macros.h"
 #include "motif.h"
 #include "motif-spec.h"
+#include "motif-in.h"
 
 // same default site count as Tomtom's website
 #define DEFAULT_SITE_COUNT 20
@@ -1019,3 +1020,39 @@ void dump_motif_freqs(FILE *out, MOTIF_T* m){
     fprintf(out, "\n");
   }
 }
+
+/***********************************************************************
+ *
+ * Check that all alphabets are the same in a set of
+ * motif files and return the alphabet.
+ *
+ ***********************************************************************/
+ALPH_T *read_motif_alphabets(
+  ARRAYLST_T* motif_sources  	// Names of files containing motifs
+) {
+  int i;
+  ALPH_T *alph = NULL;
+  for (i = 0; i < arraylst_size(motif_sources); i++) {
+    char* db_source = (char*) arraylst_get(i, motif_sources);
+    // open the motif file for reading
+    MREAD_T *mread = mread_create(db_source, OPEN_MFILE);
+    // get the alphabet from the motif file
+    if (mread_has_motif(mread)) {
+      ALPH_T *new_alph = i==0 ? alph_hold(mread_get_alphabet(mread)) : mread_get_alphabet(mread);
+      if (i>0 && !alph_equal(new_alph, alph)) {
+        //alph_print(new_alph, TRUE, stderr);
+        die("Expected '%s' motifs in file '%s'\n", alph_name(alph), db_source);
+      } 
+      if (i==0) alph = new_alph;
+    } else {
+      die("No alphabet found in motif file '%s'.\n", db_source);
+    }
+    // clean up motif reader
+    mread_destroy(mread);
+  }
+  if (alph==NULL) {
+    die("No alphabet found in motif file(s).\n");
+  }
+
+  return alph;
+} // read_motif_alphabets
