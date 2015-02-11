@@ -1083,7 +1083,7 @@ void load_ama_scores(
           ama_file);
     }
     if (verbosity >= HIGHER_VERBOSE) {
-      fprintf(stderr, "Cisml file '%s' for species %d contains %d motifs with sequence scores.\n", 
+      fprintf(stderr, "CisML file '%s' for species %d contains %d motifs with sequence scores.\n", 
           ama_file, i, get_cisml_num_patterns(file));
     }
     if (i == 0) {
@@ -1102,7 +1102,7 @@ void load_ama_scores(
         node = rbtree_lookup(*motifs, accession, TRUE, &created);
         if (!created) {
           // the motif already has scores, this is strange so we should warn the user
-          fprintf(stderr, "Pattern %s appears more than once in cisml file '%s'."
+          fprintf(stderr, "Pattern %s appears more than once in CisML file '%s'."
               " Only the first occurance will be tested.\n", accession,
               ama_file);
           // clean up
@@ -1127,7 +1127,7 @@ void load_ama_scores(
           }
           if (m_scores->species[i] != NULL) {
             // the motif already has scores, this is strange so we should warn the user
-            fprintf(stderr, "Pattern %s appears more than once in cisml file '%s'."
+            fprintf(stderr, "Pattern %s appears more than once in CisML file '%s'."
                 " Only the first occurance will be tested.\n", accession,
                 ama_file);
           } else {
@@ -1991,6 +1991,7 @@ int main(int argc, char *argv[])
 
     // create motif logo
     if (m_scores->motif) {
+      DISPLAY_STATUS("Creating motif logo %s \n", motif_id);
       str_setf(logo_name, "logo%d", i);
       str_clear(logo_path);
       str_append_path(logo_path, 2, res_dir, str_internal(logo_name));
