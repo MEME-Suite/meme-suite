@@ -347,13 +347,8 @@ sub gomo_runner {
     warn("Test failed on ama.xml");
     return 1;
   }
-  # run meme2images
-  @args = ('meme2images', '-png', @motif_ids, $motifs, '.');
-  print join(" ", @args), "\n";
-  $status = system(@args);
-  return $status if $status;
   # run GOMo
-  @args = ("gomo", '--oc', $out, '--dag', $dag, '--images', '.', $map, 'ama.xml');
+  @args = ("gomo", '--oc', $out, '--dag', $dag, '--motifs', $motifs, $map, 'ama.xml');
   print join(" ", @args), "\n";
   $status = system(@args);
   return $status;
