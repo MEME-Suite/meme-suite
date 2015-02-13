@@ -301,6 +301,36 @@ sub to_text {
   return $out;
 }
 
+sub to_json() {
+  my $self = shift;
+  my ($jw) = @_;
+  $jw->start_object_value();
+  $jw->str_prop("name", $self->{name});
+  $jw->num_prop("ncore", $self->{ncore});
+  $jw->property("symbols");
+  $jw->start_array_value();
+  for (my $i = 0; $i < scalar(@{$self->{syms}}); $i++) {
+    my $sym = $self->{syms}->[$i];
+    $jw->start_object_value();
+    $jw->str_prop("symbol", $sym->{sym});
+    $jw->str_prop("aliases", join("", @{$sym->{aliases}})) if (scalar(@{$sym->{aliases}}) > 0);
+    $jw->str_prop("name", $sym->{name}) if (defined($sym->{name}));
+    $jw->str_prop("colour", sprintf("%06X", $sym->{colour})) if (defined($sym->{colour}) && $sym->{colour} > 0);
+    if ($i < $self->{ncore}) {
+      $jw->str_prop("complement", $sym->{complement}->{sym}) if (defined($sym->{complement}));
+    } else {
+      my $comprise = '';
+      for (my $j = 0; $j < scalar(@{$sym->{comprise}}); $j++) {
+        $comprise .= $sym->{comprise}->[$j]->{sym};
+      }
+      $jw->str_prop("equals", $comprise);
+    }
+    $jw->end_object_value();
+  }
+  $jw->end_array_value();
+  $jw->end_object_value();
+}
+
 sub has_errors {
   my $self = shift;
   return scalar(@{$self->{errors}});
