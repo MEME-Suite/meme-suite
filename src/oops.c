@@ -326,9 +326,10 @@ void convert_theta_to_log(
         logtheta1_rc(w-i-1, ic) = logtheta(i,j);
       }
     }
+    // dealing with wildcard (alphabet position j)
     logtheta(i, j) = LOGL(get_array_item(j, back)); // Pr(X) 
     if (model->invcomp) {
-      int ic = alph_complement(dataset->alph, j);
+      int ic = j; // the complement of a wildcard is itself
       logtheta1_rc(w-i-1, ic) = logtheta(i,j);
     }
   }
