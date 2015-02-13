@@ -1503,6 +1503,7 @@ def main():
     -n <filename>           negative sequence file name (optional);
                             default: the positive sequences are shuffled
                             to create the negative set if -n is not used
+    -alph <filename>        use custom alphabet (some restrictions apply - see manual)
     -norc                   search given strand only for motifs (not reverse complement)
     -e <ethresh>            stop if motif E-value > <ethresh>;
                             default: %g
