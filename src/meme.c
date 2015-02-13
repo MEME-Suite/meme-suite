@@ -533,6 +533,7 @@ int main(
       }
 
       str_destroy(cmd, FALSE);
+      free(prog);
     } else {
       output_error = true;
       fprintf(stderr, "Warning: could not find meme_xml_to_html. "

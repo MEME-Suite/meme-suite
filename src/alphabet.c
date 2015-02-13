@@ -1116,6 +1116,7 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename) {
   // process the final line
   if (str_len(line) > 0) bgfile_line(alph, order_val, line, tuples);
   str_clear(line);
+  str_destroy(line, false);
   // check that all tuples were set
   for (i = 0; i < get_array_length(tuples); i++) {
     if (get_array_item(i, tuples) == -1) {
