@@ -1,3 +1,4 @@
+var memechip_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 pre_load_setup();
 
 
@@ -153,8 +154,7 @@ function make_clustered_motifs(container) {
     var tbody = document.createElement('tbody');
     tbl.appendChild(tbody);
     for (j = 0; j < alignment.length; j++) {
-      // TODO FIXME alphabet should be stored in data
-      make_alignment_row(DNA_ALPHABET, seq_len, motifs, tbody, align_len, alignment[j], j != 0);
+      make_alignment_row(memechip_alphabet, seq_len, motifs, tbody, align_len, alignment[j], j != 0);
       var motif = motifs[alignment[j]["motif"]];
       if (motif["centrimo_sites"]) centrimo_list.push(motif);
     }

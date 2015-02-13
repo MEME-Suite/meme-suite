@@ -14,6 +14,7 @@ meme-chip [options] <sequences>
   -index-name       <name>  : name of html index file; default: index.html
   -db               <path>  : target database for use by TOMTOM and CentriMo, if not present then 
                               TOMTOM and CentriMo are not run
+  -alph             <path>  : alphabet file; default: DNA
   -bfile            <path>  : background file
   -order            <ord>   : set the order of the markov background model
                               which is generated from the sequences when a
@@ -227,7 +228,7 @@ sub arguments {
   my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
     DESCRIPTION => undef, NMEME => $MAXMEMESEQS, SEED => undef, NORAND => 0,
-    CCUT => $CMAX, BFILE => undef, ORDER => 1,
+    CCUT => $CMAX, ALPH_FILE => undef, BFILE => undef, ORDER => 1,
     GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, FILTER_THRESH => 0.05,
     NOREVCOMP => 0, TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
@@ -273,6 +274,7 @@ sub arguments {
     'ccut=i'            => \$options->{CCUT},
     'time=i'            => \$options->{TIME},
     'db=s'              => \@{$options->{DBS}},
+    'alph=s'            => \$options->{ALPH_FILE},
     'bfile=s'           => \$options->{BFILE},
     'order=i'           => \$options->{ORDER},
     'group-thresh=f'    => \$options->{GROUP_THRESH},
@@ -318,6 +320,10 @@ sub arguments {
     push(@errors, "No sequences provided.");
   } elsif (not -e $options->{SEQUENCES}) {
     push(@errors, "The sequences specified do not exist.");
+  }
+  # check alphabet file
+  if (defined($options->{ALPH_FILE}) && (not -e $options->{ALPH_FILE})) {
+    push(@errors, "Value \"$options->{ALPH_FILE}\" invalid for option alph (file does not exist)");
   }
   # check background file
   if (defined($options->{BFILE}) && (not -e $options->{BFILE})) {
@@ -586,6 +592,7 @@ sub sequences {
   $logger->trace("call sequences") if $logger;
   my ($opts, $registry) = @_;
   my $bfile;
+  my $alph_file;
   my $seqs = catfile($opts->{OUT_DIR}, (fileparse($opts->{SEQUENCES}))[0]);
   my $seqs_centered = catfile($opts->{OUT_DIR}, "seqs-centered");
   my $seqs_shuffled = catfile($opts->{OUT_DIR}, "seqs-shuffled");
@@ -608,6 +615,26 @@ sub sequences {
       copy($opts->{SEQUENCES}, $seqs) or die("Failed to copy sequences: $!");
     }
   }
+  my $alph;
+  if ($opts->{ALPH_FILE}) {
+    $alph_file = catfile($opts->{OUT_DIR}, (fileparse($opts->{ALPH_FILE}))[0]);
+    # link the background file to the output directory, if it's not already there
+    if (-e $alph_file) {
+      if (!&same_file($opts->{ALPH_FILE}, $alph_file)) {
+        unlink($alph_file) or die("Can't write the alphabet file");
+        unless (link($opts->{ALPH_FILE}, $alph_file)) {
+          copy($opts->{ALPH_FILE}, $alph_file) or die("Failed to copy alphabet file: $!");
+        }
+      } 
+    } else {
+      unless (link($opts->{ALPH_FILE}, $alph_file)) {
+        copy($opts->{ALPH_FILE}, $alph_file) or die("Failed to copy alphabet file: $!");
+      }
+    }
+    $alph = new Alphabet($alph_file);
+  } else {
+    $alph = dna();
+  }
 
   if ($opts->{BFILE}) {
     $bfile = catfile($opts->{OUT_DIR}, (fileparse($opts->{BFILE}))[0]);
@@ -629,17 +656,17 @@ sub sequences {
     $bfile = catfile($opts->{OUT_DIR}, 'background');
     # generate a background file
     &run_job($opts, $registry, 'bg', [], {PROG => 'fasta-get-markov', 
-        BIN => $bin_dir, ARGS => ['-nostatus', '-m', $opts->{ORDER}],
-        OUT_FILE => $bfile, IN_FILE => $seqs}, 1, 
+        BIN => $bin_dir, ARGS => ['-nostatus', '-nosummary',
+          (defined($alph_file) ? ('-alph', $alph_file) : ()), '-m', $opts->{ORDER}, $seqs, $bfile]}, 1, 
       [{FILE => $bfile, NAME => 'Background'}]);
   }
   # get the background
-  my %bg = read_background_file(dna(), $bfile);
+  my %bg = read_background_file($alph, $bfile);
 
   # count the number of sequences
   my $metrics;
   &run_job($opts, $registry, 'count_seqs', [], {PROG => 'getsize', BIN => $bin_dir, 
-      ARGS => [$seqs],OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
+      ARGS => [$seqs, (defined($alph_file) ? ('-alph', $alph_file) : ())],OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s/);
   $count = $1;
   $min_len = $2;
@@ -672,7 +699,8 @@ sub sequences {
   # shuffle the center of the sequences
   &run_job($opts, $registry, 'shuffle_seqs', ['center_seqs'], {
       PROG => 'fasta-dinucleotide-shuffle', BIN => $bin_dir, 
-      ARGS => ['-f', $seqs_centered, '-t', '-dinuc'], OUT_FILE => $seqs_shuffled}, 
+      ARGS => ['-f', $seqs_centered, '-t', '-dinuc',
+        (defined($alph_file) ? ('-a', $alph_file) : ())], OUT_FILE => $seqs_shuffled}, 
       0, [{FILE => $seqs_shuffled}]) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
 
   # MEME will take too long if we give it too many sequences
@@ -691,11 +719,12 @@ sub sequences {
     $registry->{'sample_seqs'} = {status => 0};
   }
   # return the sequences
-  return {BFILE => $bfile, ORIGINAL => $seqs, CENTERED => $seqs_centered, 
+  return {ALPH_FILE => $alph_file, BFILE => $bfile,
+    ORIGINAL => $seqs, CENTERED => $seqs_centered, 
     SHUFFLED => $seqs_shuffled, SUBSAMPLED => $seqs_sampled, 
     DISCARDED => $seqs_discarded, COUNT => $count,
     MIN_LEN => $min_len, MAX_LEN => $max_len, AVG_LEN => $avg_len, 
-    TOTAL_LEN => $total_len, MOST_LEN => $most_len, BG => \%bg
+    TOTAL_LEN => $total_len, MOST_LEN => $most_len, ALPH => $alph,  BG => \%bg
   };
 }
 
@@ -738,11 +767,16 @@ sub meme {
   my $timeout = &time_allocate($opts, 'meme');
   my $meme_dir = catdir($opts->{OUT_DIR}, "meme_out");
   my @args = (
-    $seqs->{SUBSAMPLED}, '-oc', $meme_dir, '-dna', 
+    $seqs->{SUBSAMPLED}, '-oc', $meme_dir, 
     '-mod', $opts->{MEME_MOD}, '-nmotifs', $opts->{MEME_NMOTIFS}, 
     '-minw', $opts->{MEME_MINW}, '-maxw', $opts->{MEME_MAXW},
     '-bfile', $seqs->{BFILE}
   );
+  if (defined($seqs->{ALPH_FILE})) {
+    push(@args, '-alph', $seqs->{ALPH_FILE});
+  } else {
+    push(@args, '-dna');
+  }
   push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
   push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
   push(@args, '-maxsize', $opts->{MEME_MAXSIZE}) if (defined($opts->{MEME_MAXSIZE}));
@@ -779,6 +813,7 @@ sub dreme {
   my @args = (
     '-v', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, 
     '-p', $seqs->{CENTERED}, '-n', $seqs->{SHUFFLED}, '-png');
+  push(@args, '-alph', $seqs->{ALPH_FILE}) if (defined($seqs->{ALPH_FILE}));
   push(@args, '-norc') if $opts->{NOREVCOMP};
   # try to give DREME 60 seconds to finish before the timeout
   push(@args, '-t', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
@@ -1219,7 +1254,8 @@ sub output {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
   my ($opts, $registry, $seqs, $db_counts, $motifs, $align) = @_;
-  my @alph = qw(A C G T);
+  my $alph = $seqs->{ALPH};
+  my $bg = $seqs->{BG};
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
       catfile($opts->{OUT_DIR}, $opts->{INDEX_NAME}), 'meme-chip_data.js' => 'data');
   $htmlwr->set_logger($logger) if $logger;
@@ -1266,6 +1302,18 @@ sub output {
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
+  $jsonwr->property('alphabet');
+  $alph->to_json($jsonwr);
+  $jsonwr->property('background');
+  $jsonwr->start_object_value();
+  $jsonwr->str_prop('source', $opts->{BFILE}) if (defined($opts->{BFILE}));
+  $jsonwr->property('freqs');
+  $jsonwr->start_array_value();
+  for (my $i = 0; $i < $alph->size_core(); $i++) {
+    $jsonwr->num_value($bg->{$alph->char($i)});
+  }
+  $jsonwr->end_array_value();
+  $jsonwr->end_object_value();
   $jsonwr->property('sequence_db');
   $jsonwr->start_object_value();
   $jsonwr->str_prop('source', $opts->{SEQUENCES});
@@ -1307,8 +1355,8 @@ sub output {
     $jsonwr->start_array_value();
     for (my $j = 0; $j < $motif->{width}; $j++) {
       $jsonwr->start_array_value();
-      for (my $k = 0; $k < scalar(@alph); $k++) {
-        $jsonwr->num_value($motif->{pspm}->{$alph[$k]}->[$j]);
+      for (my $k = 0; $k < $alph->size_core(); $k++) {
+        $jsonwr->num_value($motif->{pspm}->{$alph->char($k)}->[$j]);
       }
       $jsonwr->end_array_value();
     }
