@@ -453,6 +453,37 @@ sub rc_seq {
   return join('', @seq);
 }
 
+sub tr_strings {
+  my $self = shift;
+  my ($sequence, $allow_ambigs) = @_;
+  $allow_ambigs = 1 unless defined $allow_ambigs;
+  my $ignore_case = ($self->{seen_lc} != $self->{seen_uc});
+  my $wild = $self->{syms}->[$self->{ncore}]->{sym};
+  my $src = '';
+  my $dest = '';
+  foreach my $entry (@{$self->{syms}}) {
+    my $dsym = ($allow_ambigs || $entry->{index} <= $self->{ncore} ? $entry->{sym} : $wild);
+    $dsym = "\\" . $dsym if ($dsym eq '/' || $dsym eq '-');
+    if ($ignore_case && $entry->{sym} =~ m/^[A-Za-z]$/) {
+      $src .= $entry->{sym}=~ tr/A-Za-z/a-zA-Z/r; # swap case, return a copy
+      $dest .= $dsym;
+    }
+    foreach my $alias_sym (@{$entry->{aliases}}) {
+      $dest .= $dsym;
+      if ($alias_sym eq '/' || $alias_sym eq '-') {
+        $src .= "\\" . $alias_sym;
+      } else {
+        $src .= $alias_sym;
+        if ($ignore_case && $alias_sym =~ m/^[A-Za-z]$/) {
+          $src .= $alias_sym =~ tr/A-Za-z/a-zA-Z/r; # swap case, return a copy
+          $dest .= $dsym;
+        }
+      }
+    }
+  }
+  return ($src, $dest);
+}
+
 sub _decode_JSON_string {
   my ($text) = @_;
   return undef unless defined $text;
