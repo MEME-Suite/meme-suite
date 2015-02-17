@@ -218,6 +218,127 @@ sub parse_done {
   }
   $self->{comprise_lookup} = \%comprise_lookup;
   $self->{fully_complementable} = $fully_complementable;
+  # create regular expressions to match something that isn't a valid symbol
+  my $all_symbols = quotemeta(join('', (keys %{$self->{lookup}})));
+  $self->{re_not_valid} = qr/[^$all_symbols]/;
+  my $ambig_symbols = '';
+  for (my $i = $self->{ncore}; $i < scalar(@{$self->{syms}}); $i++) {
+    my $entry = $self->{syms}->[$i];
+    my $prime_sym = $entry->{sym};
+    $ambig_symbols .= $prime_sym;
+    if ($both_case && $prime_sym =~ m/^[A-Za-z]$/) {
+      $ambig_symbols .= ($prime_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+    }
+    foreach my $alias_sym (@{$entry->{aliases}}) {
+      $ambig_symbols .= $alias_sym;
+      if ($both_case && $alias_sym =~ m/^[A-Za-z]$/) {
+        $ambig_symbols .= ($alias_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+      }
+    }
+  }
+  $ambig_symbols = quotemeta($ambig_symbols);
+  $self->{re_ambig_only} = qr/^[$ambig_symbols]*$/;
+
+  # create translatation strings
+  # Strings to translate aliases of core symbols to prime representation
+  my ($tr_src_core_alias_to_prime, $tr_dst_core_alias_to_prime) = ('', '');
+  for (my $i = 0; $i < $self->{ncore}; $i++) {
+    my $entry = $self->{syms}->[$i];
+    my $prime_sym = $entry->{sym};
+    # alternate case of primary symbol?
+    if ($both_case && $prime_sym =~ m/^[A-Za-z]$/) {
+      $tr_src_core_alias_to_prime .= ($prime_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+      $tr_dst_core_alias_to_prime .= $prime_sym;
+    }
+    # alias symbols
+    foreach my $alias_sym (@{$entry->{aliases}}) {
+      $tr_src_core_alias_to_prime .= $alias_sym;
+      $tr_dst_core_alias_to_prime .= $prime_sym;
+      # alternate case of alias symbol?
+      if ($both_case && $alias_sym =~ m/^[A-Za-z]$/) {
+        $tr_src_core_alias_to_prime .= ($alias_sym =~ tr/A-Za-z/a-zA-Z/r);
+        $tr_dst_core_alias_to_prime .= $prime_sym;
+      }
+    }
+  }
+  $tr_src_core_alias_to_prime =~ s/([\/\-])/\\$1/g; # escape forward slash and dash
+  $tr_dst_core_alias_to_prime =~ s/([\/\-])/\\$1/g; # escape forward slash and dash
+  $self->{tr_src_core_alias_to_prime} = $tr_src_core_alias_to_prime;
+  $self->{tr_dst_core_alias_to_prime} = $tr_dst_core_alias_to_prime;
+  # Strings to translate aliases of ambiguous symbols to prime representation
+  my ($tr_src_ambig_alias_to_prime, $tr_dst_ambig_alias_to_prime) = ('', '');
+  for (my $i = $self->{ncore}; $i < scalar(@{$self->{syms}}); $i++) {
+    my $entry = $self->{syms}->[$i];
+    my $prime_sym = $entry->{sym};
+    # alternate case of primary symbol?
+    if ($both_case && $prime_sym =~ m/^[A-Za-z]$/) {
+      $tr_src_ambig_alias_to_prime .= ($prime_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+      $tr_dst_ambig_alias_to_prime .= $prime_sym;
+    }
+    # alias symbols
+    foreach my $alias_sym (@{$entry->{aliases}}) {
+      $tr_src_ambig_alias_to_prime .= $alias_sym;
+      $tr_dst_ambig_alias_to_prime .= $prime_sym;
+      # alternate case of alias symbol?
+      if ($both_case && $alias_sym =~ m/^[A-Za-z]$/) {
+        $tr_src_ambig_alias_to_prime .= ($alias_sym =~ tr/A-Za-z/a-zA-Z/r);
+        $tr_dst_ambig_alias_to_prime .= $prime_sym;
+      }
+    }
+  }
+  $tr_src_ambig_alias_to_prime =~ s/([\/\-])/\\$1/g; # escape forward slash and dash
+  $tr_dst_ambig_alias_to_prime =~ s/([\/\-])/\\$1/g; # escape forward slash and dash
+  $self->{tr_src_ambig_alias_to_prime} = $tr_src_ambig_alias_to_prime;
+  $self->{tr_dst_ambig_alias_to_prime} = $tr_dst_ambig_alias_to_prime;
+  # Strings to translate ambiguous symbols and their aliases to the wildcard
+  my ($tr_src_ambig_to_wild, $tr_dst_ambig_to_wild) = ('', '');
+  my $wildcard = $self->{syms}->[$self->{ncore}]->{sym};
+  for (my $i = $self->{ncore}; $i < scalar(@{$self->{syms}}); $i++) {
+    my $entry = $self->{syms}->[$i];
+    my $prime_sym = $entry->{sym};
+    # primary symbol to wildcard (unless it is the wildcard)
+    if ($i != $self->{ncore}) {
+      $tr_src_ambig_to_wild .= $prime_sym;
+      $tr_dst_ambig_to_wild .= $wildcard;
+    }
+    # alternate case of primary symbol?
+    if ($both_case && $prime_sym =~ m/^[A-Za-z]$/) {
+      $tr_src_ambig_to_wild .= ($prime_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+      $tr_dst_ambig_to_wild .= $wildcard;
+    }
+    # alias symbols
+    foreach my $alias_sym (@{$entry->{aliases}}) {
+      $tr_src_ambig_to_wild .= $alias_sym;
+      $tr_dst_ambig_to_wild .= $wildcard;
+      # alternate case of alias symbol?
+      if ($both_case && $alias_sym =~ m/^[A-Za-z]$/) {
+        $tr_src_ambig_to_wild .= ($alias_sym =~ tr/A-Za-z/a-zA-Z/r);
+        $tr_dst_ambig_to_wild .= $wildcard;
+      }
+    }
+  }
+  $tr_src_ambig_to_wild =~ s/([\/\-])/\\$1/g; # escape forward slash and dash
+  $tr_dst_ambig_to_wild =~ s/([\/\-])/\\$1/g; # escape forward slash and dash
+  $self->{tr_src_ambig_to_wild} = $tr_src_ambig_to_wild;
+  $self->{tr_dst_ambig_to_wild} = $tr_dst_ambig_to_wild;
+  # Strings to translate unknown symbols to the wildcard
+  my ($tr_src_unknown_to_wild, $tr_dst_unknown_to_wild) = ('', '');
+  my $range_start = 0;
+  for (my $i = 33; $i <= 126; $i++) {
+    if (defined($self->{lookup}->{chr($i)})) {
+      if ($i > ($range_start + 1)) {
+        $tr_src_unknown_to_wild .= sprintf("\\%03o-\\%03o", $range_start, $i - 1);
+      } elsif ($i == ($range_start + 1)) {
+        $tr_src_unknown_to_wild .= sprintf("\\%03o", $range_start);
+      }
+      $range_start = $i + 1;
+    }
+  }
+  $tr_src_unknown_to_wild .= sprintf("\\%03o-\\377", $range_start);
+  $tr_dst_unknown_to_wild = ($wildcard eq '-' || $wildcard eq '/' ? "\\" : "") .$wildcard; # tr will extend using the last character
+  $self->{tr_src_unknown_to_wild} = $tr_src_unknown_to_wild;
+  $self->{tr_dst_unknown_to_wild} = $tr_dst_unknown_to_wild;
+  # done
   $self->{parsed} = 1; # TRUE
 }
 
@@ -367,6 +488,9 @@ sub size_full {
   return scalar(@{$self->{syms}});
 }
 
+#
+# Is the symbol part of the core alphabet.
+#
 sub is_core {
   my $self = shift;
   my ($letter) = @_;
@@ -374,11 +498,26 @@ sub is_core {
   return defined($sym) && $sym->{index} < $self->{ncore};
 }
 
+#
+# Is the symbol part of the alphabet.
+#
 sub is_known {
   my $self = shift;
   my ($letter) = @_;
   my $sym = $self->{lookup}->{$letter};
   return defined($sym);
+}
+
+#
+# Does the sequence only contain ambiguous symbols.
+# This might be useful if you want to throw away something containing only
+# ambiguous symbols as that has no real useful information.
+#
+sub is_ambig_seq {
+  my $self = shift;
+  my ($seq) = @_;
+  my $ambig_only_re = $self->{re_ambig_only};
+  return scalar($seq =~ m/$ambig_only_re/);
 }
 
 sub char {
@@ -388,6 +527,9 @@ sub char {
   return $self->{syms}->[$index]->{sym};
 }
 
+#
+# Converts a symbol into the index in the alphabet.
+#
 sub index {
   my $self = shift;
   my ($letter) = @_;
@@ -396,6 +538,9 @@ sub index {
   return $sym->{index};
 }
 
+#
+# Converts a symbol that could be an alias into the primary symbol.
+#
 sub encode {
   my $self = shift;
   my ($letter) = @_;
@@ -404,6 +549,9 @@ sub encode {
   return $sym->{sym};
 }
 
+#
+# Takes a letter and returns the set of comprising core symbols.
+#
 sub comprise {
   my $self = shift;
   my ($letter) = @_;
@@ -419,6 +567,10 @@ sub comprise {
   return \%set;
 }
 
+#
+# Converts a set of core symbols into either a matching ambigous symbol or
+# a group of core symbols.
+#
 sub regex {
   my $self = shift;
   my ($set) = @_;
@@ -431,6 +583,9 @@ sub regex {
   }
 }
 
+#
+# Takes a set of core symbols and creates a set containing the other core symbols.
+#
 sub negate_set {
   my $self = shift;
   my ($set) = @_;
@@ -444,6 +599,23 @@ sub negate_set {
   return \%negated_set;
 }
 
+#
+# Finds the first unknown symbol.
+#
+sub find_unknown {
+  my $self = shift;
+  my ($seq) = @_;
+  my $not_valid = $self->{re_not_valid};
+  if ($seq =~ m/($not_valid)/) {
+    return ($-[1], $1);
+  } else {
+    return undef;
+  }
+}
+
+#
+# Reverse complements a sequence using the alphabet.
+#
 sub rc_seq {
   my $self = shift;
   my ($sequence) = @_;
@@ -453,37 +625,45 @@ sub rc_seq {
   return join('', @seq);
 }
 
-sub tr_strings {
+#
+# Translate a sequence using the alphabet.
+#
+# NO_ALIASES    Convert any alias symbols into the main symbol.
+# NO_AMBIGS     Convert any ambiguous symbols into the main wildcard symbol.
+# NO_UNKNOWN    Convert any unknown symbols into the main wildcard symbol.
+#
+sub translate_seq {
   my $self = shift;
-  my ($sequence, $allow_ambigs) = @_;
-  $allow_ambigs = 1 unless defined $allow_ambigs;
-  my $ignore_case = ($self->{seen_lc} != $self->{seen_uc});
-  my $wild = $self->{syms}->[$self->{ncore}]->{sym};
-  my $src = '';
-  my $dest = '';
-  foreach my $entry (@{$self->{syms}}) {
-    my $dsym = ($allow_ambigs || $entry->{index} <= $self->{ncore} ? $entry->{sym} : $wild);
-    $dsym = "\\" . $dsym if ($dsym eq '/' || $dsym eq '-');
-    if ($ignore_case && $entry->{sym} =~ m/^[A-Za-z]$/) {
-      $src .= $entry->{sym}=~ tr/A-Za-z/a-zA-Z/r; # swap case, return a copy
-      $dest .= $dsym;
+  my ($sequence, %options) = @_;
+  my $no_aliases = (defined($options{NO_ALIASES}) ? $options{NO_ALIASES} : 0);
+  my $no_ambigs = (defined($options{NO_AMBIGS}) ? $options{NO_AMBIGS} : 0);
+  my $no_unknown = (defined($options{NO_UNKNOWN}) ? $options{NO_UNKNOWN} : 0);
+  my ($src, $dst) = ('', '');
+  if ($no_aliases) {
+    $src .= $self->{tr_src_core_alias_to_prime};
+    $dst .= $self->{tr_dst_core_alias_to_prime};
+    if ($no_ambigs) {
+      $src .= $self->{tr_src_ambig_to_wild};
+      $dst .= $self->{tr_dst_ambig_to_wild};
+    } else {
+      $src .= $self->{tr_src_ambig_alias_to_prime};
+      $dst .= $self->{tr_dst_ambig_alias_to_prime};
     }
-    foreach my $alias_sym (@{$entry->{aliases}}) {
-      $dest .= $dsym;
-      if ($alias_sym eq '/' || $alias_sym eq '-') {
-        $src .= "\\" . $alias_sym;
-      } else {
-        $src .= $alias_sym;
-        if ($ignore_case && $alias_sym =~ m/^[A-Za-z]$/) {
-          $src .= $alias_sym =~ tr/A-Za-z/a-zA-Z/r; # swap case, return a copy
-          $dest .= $dsym;
-        }
-      }
-    }
+  } elsif ($no_ambigs) {
+    $src .= $self->{tr_src_ambig_to_wild};
+    $dst .= $self->{tr_dst_ambig_to_wild};
   }
-  return ($src, $dest);
+  if ($no_unknown) {
+    $src .= $self->{tr_src_unknown_to_wild};
+    $dst .= $self->{tr_dst_unknown_to_wild};
+  }
+  eval "\$sequence =~ tr/$src/$dst/";
+  return $sequence;
 }
 
+#
+# Helper function to decode a string encoded using the method defined in the JSON specification.
+#
 sub _decode_JSON_string {
   my ($text) = @_;
   return undef unless defined $text;
@@ -497,6 +677,9 @@ sub _decode_JSON_string {
   return $text;
 }
 
+#
+# Helper function to encode a string using the method defined in the JSON specification.
+#
 sub _encode_JSON_string {
   my ($text) = @_;
   $text =~ s/(["\\\/])/\\$1/g;
@@ -509,6 +692,9 @@ sub _encode_JSON_string {
   return $text;
 }
 
+#
+# Helper function to convert the colour into a number.
+#
 sub _decode_colour {
   my ($text) = @_;
   return undef unless defined $text;
@@ -576,6 +762,9 @@ sub _symbol_cmp($$) {
   }
 }
 
+#
+# Return the DNA alphabet.
+#
 sub dna {
   my $alph = new Alphabet();
   $alph->parse_header('DNA');
@@ -605,6 +794,9 @@ sub dna {
   return $alph;
 }
 
+#
+# Return the Protein alphabet.
+#
 sub protein {
   my $alph = new Alphabet();
   $alph->parse_header('Protein');
