@@ -689,8 +689,9 @@ sub sequences {
   # cut out the center of the sequences
   if ($opts->{CCUT}) {
     &run_job($opts, $registry, 'center_seqs', [], {PROG => 'fasta-center', BIN => $bin_dir, 
-        ARGS => ['-len', $opts->{CCUT}], IN_FILE => $seqs, OUT_FILE => $seqs_centered}, 
-        0, [{FILE => $seqs_centered}]);
+        ARGS => [(defined($alph_file) ? ('-alph', $alph_file) : ('-dna')), '-len', $opts->{CCUT}],
+        IN_FILE => $seqs, OUT_FILE => $seqs_centered},
+      0, [{FILE => $seqs_centered}]);
   } else {
     $seqs_centered = $seqs;
     $registry->{'center_seqs'} = {status => 0};
