@@ -40,7 +40,6 @@ BUILT_PERL_MOD = \
 
 NORMAL_PERL_MOD = \
   Alphabet.pm \
-  CatList.pm \
   DremeSAX.pm \
   ExecUtils.pm \
   HtmlMonolithWr.pm \
