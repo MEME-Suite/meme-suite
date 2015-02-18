@@ -153,7 +153,7 @@ void remove_matrix_row
  * Remove one column from a matrix.
  **************************************************************************/
 void remove_matrix_col
-  (int        row_index,
+  (int        col_index,
    MATRIX_T*  matrix)
 {
   int i_row;
@@ -161,7 +161,7 @@ void remove_matrix_col
 
   num_rows = get_num_rows(matrix);
   for (i_row = 0; i_row < num_rows; i_row++) {
-    remove_array_item(row_index, get_matrix_row(i_row, matrix));
+    remove_array_item(col_index, get_matrix_row(i_row, matrix));
   }
 
   (matrix->num_cols)--;
@@ -373,7 +373,6 @@ void set_matrix_column
     set_matrix_cell(i_row, i_col, get_array_item(i_row, column), matrix);
   }
 }
-
 
 
 /***********************************************************************
@@ -1312,7 +1311,8 @@ void shuffle_matrix
 }
 
 /*****************************************************************************
- * Randomly shuffle the rows or columns of a matrix. If the boolean cols is TRUE * shuffle the columns else shuffle the rows
+ * Randomly shuffle the rows or columns of a matrix. If the boolean cols is TRUE
+ * shuffle the columns else shuffle the rows
  *****************************************************************************/
 void shuffle_matrix_cols
   (MATRIX_T* matrix, BOOLEAN_T cols)
