@@ -136,6 +136,16 @@ ARRAY_T* get_matrix_column
    MATRIX_T* matrix);
 
 /***********************************************************************
+ * Get a copy of a column from a matrix.
+ *
+ * Copies the column into the passed array resizing the array if needed.
+ ***********************************************************************/
+ARRAY_T* get_matrix_column2
+  (int       i_col,
+   ARRAY_T* buffer,
+   MATRIX_T* matrix);
+
+/***********************************************************************
  * Set a column in a matrix.
  ***********************************************************************/
 void set_matrix_column

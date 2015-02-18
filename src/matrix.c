@@ -357,6 +357,31 @@ ARRAY_T* get_matrix_column
 }
 
 /***********************************************************************
+ * Get a copy of a column from a matrix.
+ *
+ * Copies the column into the passed array resizing the array if needed.
+ ***********************************************************************/
+ARRAY_T* get_matrix_column2
+  (int       i_col,
+   ARRAY_T* buffer,
+   MATRIX_T* matrix)
+{
+  int i_row;
+  int num_rows;
+
+  /* Allocate space for the copy of the column. */
+  num_rows = get_num_rows(matrix);
+  if (get_array_length(buffer) != num_rows) resize_array(buffer, num_rows);
+
+  /* Copy elements of the column into an array. */
+  for (i_row = 0; i_row < num_rows; i_row++) {
+    set_array_item(i_row, get_matrix_cell(i_row, i_col, matrix), buffer);
+  }
+
+  return buffer;
+}
+
+/***********************************************************************
  * Set a column in a matrix.
  ***********************************************************************/
 void set_matrix_column
