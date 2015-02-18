@@ -51,6 +51,13 @@ BOOLEAN_T mread_has_motif(MREAD_T *mread);
 MOTIF_T* mread_next_motif(MREAD_T *mread);
 
 /*
+ * Convert the motifs to the given alphabet (or die trying).
+ *
+ * This cancels any previously set background option.
+ */
+void mread_set_conversion(MREAD_T *mread, ALPH_T *alph, const ARRAY_T *bg);
+
+/*
  * Set the background to be used for pseudocounts.
  */
 void mread_set_background(MREAD_T *mread, const ARRAY_T *bg);

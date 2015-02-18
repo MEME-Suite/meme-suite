@@ -16,8 +16,9 @@ typedef struct mformat MFORMAT_T;
  * Motif Reader
  */
 struct mread {
-  char *filename;       // The optional motif filename (may be "-" for stdin)
+  char *filename;             // The optional motif filename (may be "-" for stdin)
   int options;                // The options enabled
+  ALPH_T *conv_alph;          // Convert the motifs to this alphabet
   double pseudo_total;        // The pseudocount to be added to the motifs
   ARRAY_T *pseudo_bg;         // The background to use to apply the pseudocount
   ARRAY_T *motif_bg;          // The background read from the motifs
@@ -280,6 +281,7 @@ static void output_errors(MREAD_T *mread, short end) {
 #define DEFAULT_SITES 100
 static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   ARRAY_T *bg;
+  MATRIX_T *temp_freqs;
   int site_count;
   if (motif == NULL) return NULL;
   assert(motif->alph != NULL);
@@ -298,7 +300,18 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   } else {
     die("Motif with no PSPM or PSSM should not get here!\n");
   }
-
+  // if requested we convert the alphabet
+  if (mread->conv_alph) {
+    temp_freqs = motif->freqs;
+    motif->freqs = convert_matrix_alphabet(temp_freqs, 0.0, motif->alph, mread->conv_alph);
+    free_matrix(temp_freqs);
+    alph_release(motif->alph);
+    motif->alph = alph_hold(mread->conv_alph);
+    free_matrix(motif->scores);
+    // can't use motif_bg here because it is for the old alphabet
+    motif->scores = convert_freqs_into_scores(motif->alph, motif->freqs,
+        mread->pseudo_bg, site_count, PSEUDO);
+  }
   apply_pseudocount_to_motif(motif, mread->pseudo_bg, mread->pseudo_total);
   motif->complexity = compute_motif_complexity(motif);
   motif->idx = ++(mread->count);
@@ -328,6 +341,7 @@ MREAD_T* mread_create(const char *filename, int options) {
   mread->valid = 0;
   mread->total = 0;
   mread->count = 0;
+  mread->conv_alph = NULL;
   mread->pseudo_total = 0;
   mread->other_bg_src = strdup("--motif--");
   //TODO create readers of each format
@@ -357,7 +371,39 @@ MREAD_T* mread_create(const char *filename, int options) {
 }
 
 /*
+ * Convert the motifs to the given alphabet (or die trying).
+ *
+ * This cancels any previously set background option.
+ */
+void mread_set_conversion(MREAD_T *mread, ALPH_T *alph, const ARRAY_T *bg) {
+  // clean up old bg
+  if (mread->other_bg != NULL) free_array(mread->other_bg);
+  mread->other_bg = NULL;
+  if (mread->other_bg_src != NULL) free(mread->other_bg_src);
+  mread->other_bg_src = NULL;
+  // copy bg
+  if (bg != NULL) {
+    if (get_array_length(bg) < alph_size_core(alph)) {
+      die("Background too short for alphabet %s. "
+          "Has %d entries but needs at least %d.", alph_name(alph),
+          get_array_length(bg), alph_size_core(alph));
+    }
+    mread->other_bg = allocate_array(get_array_length(bg));
+    copy_array(bg, mread->other_bg);
+  } else {
+    // no background so generate one based on the alphabet
+    mread->other_bg = get_uniform_frequencies(alph, NULL);
+  }
+  // copy alphabet
+  mread->conv_alph = alph_hold(alph);
+  // check if we've chosen a parser already
+  if (mread->success) set_pseudo_bg(mread);
+}
+
+/*
  * Set the background to be used for pseudocounts.
+ *
+ * This cancels a conversion alphabet.
  */
 void mread_set_background(MREAD_T *mread, const ARRAY_T *bg) {
   // clean up old bg
@@ -365,6 +411,9 @@ void mread_set_background(MREAD_T *mread, const ARRAY_T *bg) {
   mread->other_bg = NULL;
   if (mread->other_bg_src != NULL) free(mread->other_bg_src);
   mread->other_bg_src = NULL;
+  // clean up conversion alphabet
+  if (mread->conv_alph != NULL) alph_release(mread->conv_alph);
+  mread->conv_alph = NULL;
   // copy the passed background
   if (bg != NULL) {
     mread->other_bg = allocate_array(get_array_length(bg));
@@ -382,6 +431,8 @@ void mread_set_background(MREAD_T *mread, const ARRAY_T *bg) {
  *   "--uniform--"            use uniform frequencies
  *   "motif-file"             use frequencies in motif file
  *   file name                read frequencies from bg file
+ *
+ *   This cancels a conversion alphabet.
  */
 void mread_set_bg_source(MREAD_T *mread, const char *source) {
   // clean up old bg
@@ -389,6 +440,9 @@ void mread_set_bg_source(MREAD_T *mread, const char *source) {
   mread->other_bg = NULL;
   if (mread->other_bg_src != NULL) free(mread->other_bg_src);
   mread->other_bg_src = NULL;
+  // clean up conversion alphabet
+  if (mread->conv_alph != NULL) alph_release(mread->conv_alph);
+  mread->conv_alph = NULL;
   // copy the passed source
   if (source != NULL) {
     mread->other_bg_src = strdup(source);

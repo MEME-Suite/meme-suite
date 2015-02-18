@@ -185,6 +185,19 @@ void copy_motif
    MOTIF_T* dest);
 
 /***********************************************************************
+ * Allocates a new matrix with the columns rearranged to suite the target
+ * alphabet. Any missing columns are filled in with the specified value.
+ *
+ * Note that the target alphabet must have all the primary core symbols
+ * of the source alphabet defined as a core symbol.
+ ***********************************************************************/
+MATRIX_T* convert_matrix_alphabet
+  (MATRIX_T *in, 
+   MTYPE value, 
+   ALPH_T *source_alph, 
+   ALPH_T *target_alph);
+
+/***********************************************************************
  * Takes a matrix of letter probabilities and converts them into meme
  * score. This adds the supplied pseudo count to avoid log of zero.
  *

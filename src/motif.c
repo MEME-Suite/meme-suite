@@ -425,6 +425,51 @@ void copy_motif
 }
 
 /***********************************************************************
+ * Allocates a new matrix with the columns rearranged to suite the target
+ * alphabet. Any missing columns are filled in with the specified value.
+ *
+ * Note that the target alphabet must have all the primary core symbols
+ * of the source alphabet defined as a core symbol.
+ ***********************************************************************/
+MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph, ALPH_T *target_alph) {
+  MATRIX_T *out;
+  int i_col_from, i_col_to, num_rows, i_row;
+  uint32_t bitset[4] = {0, 0, 0, 0};
+  num_rows = get_num_rows(in);
+  // create a new matrix the size of the extended alphabet
+  out = allocate_matrix(num_rows, alph_size_core(target_alph));
+  init_matrix(value, out);
+  // copy the old matrix to the new one
+  for (i_col_from = 0; i_col_from < alph_size_core(source_alph); i_col_from++) {
+    // find the new index
+    i_col_to = alph_indexc(target_alph, alph_char(source_alph, i_col_from));
+    if (i_col_to < 0) {
+      die("Failed to promote matrix from %s to %s because %c is missing.",
+          alph_name(source_alph), alph_name(target_alph),
+          alph_char(source_alph, i_col_from));
+      return NULL; // placate compiler
+    } else if (i_col_to >= 128) {
+      die("Alphabet index is too large! This should not be possible");
+      return NULL; // placate compiler
+    }
+    // track which columns we've used
+    if ((bitset[i_col_to / 32] & (1 << (i_col_to % 32))) != 0) {
+      die("Failed to promote matrix from %s to %s because %c is becomes the "
+          "same column as another core symbol.",
+          alph_name(source_alph), alph_name(target_alph),
+          alph_char(source_alph, i_col_from));
+      return NULL; // placate compiler
+    }
+    bitset[i_col_to / 32] |= (1 << (i_col_to % 32));
+    // copy the column over
+    for (i_row = 0; i_row < num_rows; i_row++) {
+      set_matrix_cell(i_row, i_col_to, get_matrix_cell(i_row, i_col_from, in), out);
+    }
+  }
+  return out;
+}
+
+/***********************************************************************
  * Takes a matrix of letter probabilities and converts them into meme
  * score.
  *
