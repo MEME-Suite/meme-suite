@@ -120,7 +120,7 @@ int main(
     dest_alph = alph;
   } else if (alphfile != NULL) {
     alph = alph_load(alphfile, true);
-    if (alph == NULL) exit(1);
+    if (alph == NULL) exit(EXIT_FAILURE);
     src_alph = alph;
     dest_alph = alph;
   } else {

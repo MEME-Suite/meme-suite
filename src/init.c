@@ -511,6 +511,7 @@ void init_meme(
     }
   } else if (strcmp(alpha, "CUSTOM") == 0) {
     alph = alph_load(alph_file, !no_print); // load custom alphabet
+    if (alph == NULL) exit(EXIT_FAILURE);
     if (!mapname) mapname = "uni";// uniform prior mapping
     if (!prior) prior = "dirichlet"; // simple dirichlet prior
   } else {

@@ -531,7 +531,10 @@ static void process_fasta(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
 
 static ALPH_T* determine_alphabet(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   if (opts->alph) {
-    return alph_load(opts->alph, true);
+    ALPH_T *alph;
+    alph = alph_load(opts->alph, true);
+    if (alph == NULL) exit(EXIT_FAILURE);
+    return alph;
   } else {
     switch (opts->atype) {
       case 'n':

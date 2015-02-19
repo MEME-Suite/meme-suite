@@ -4586,6 +4586,7 @@ int main(int argc, char **argv) {
   // load alphabet
   if (config.alph_file != NULL) {
     alph = alph_load(config.alph_file, true);
+    if (alph == NULL) exit(EXIT_FAILURE);
   } else {
     switch (config.type) {
       case 0: case 4: default:

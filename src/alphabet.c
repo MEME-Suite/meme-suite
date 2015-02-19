@@ -177,9 +177,8 @@ ALPH_T* alph_load(const char *filename, bool verbose) {
   PARMSG_T *message;
   fp = fopen(filename, "r");
   if (fp == NULL) {
-    // TLB; changed from print and return NULL to die because return value
-    // wasn't being checked elsewhere.
-    if (verbose) die("Failed to open alphabet file: %s\n", filename);
+    if (verbose) fprintf(stderr, "Failed to open alphabet file: %s\n", filename);
+    return NULL;
   }
   reader = alph_reader_create();
   while (!feof(fp) && !ferror(fp)) {
