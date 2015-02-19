@@ -8,6 +8,7 @@
 
 #define DEFINE_GLOBALS
 #include <assert.h>
+#include <getopt.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>
@@ -25,7 +26,6 @@
 #include "projrel.h"
 #include "pssm.h"
 #include "seq-reader-from-fasta.h"
-#include "simple-getopt.h"
 #include "string-list.h"
 #include "utils.h"
 #include "seq.h"
@@ -42,62 +42,6 @@ const char* TEMPLATE_FILENAME = "centrimo_template.html";
 const char* SITES_FILENAME = "site_counts.txt"; // Name of plain-text sites
 const char* TEXT_FILENAME = "centrimo.txt"; // Name of plain-text centrimo output
 const char* HTML_FILENAME = "centrimo.html"; // Name of HTML centrimo output
-const char* CENTRIMO_USAGE = 
-  "USAGE: centrimo [options] <sequence file> <motif file>+\n"
-  "\n"
-  "   Options:\n"
-  "     --o <output dir>         output directory; default: 'centrimo_out'\n"
-  "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n"
-  "     --neg <fasta file>       plot motif distributions in this set as well\n"
-  "                                and compare enrichment of the best regions\n"
-  "                                in the <sequence file> (positive sequences) with\n"
-  "                                the same regions in these sequences\n"
-  "                                (negative sequences) using Fisher's exact test\n"
-  "     --bgfile <background>    background frequency model for PWMs;\n"
-  "                                default: base frequencies in input sequences\n"
-  "     --local                  compute the enrichment of all regions;\n"
-  "                                default: enrichment of central regions only\n"
-  "     --maxreg <maxreg>        maximum width of any region to consider;\n"
-  "                                default: use the sequence length\n"
-  "     --minreg <minreg>        minimum width of any region to consider;\n"
-  "                                must be less than <maxreg>;\n"
-  "                                default: 1 bp\n"
-  "     --score <S>              score threshold for PWMs, in bits;\n"
-  "                                sequences without a site with score >= <S>\n"
-  "                                are ignored;\n"
-  "                                default: %.1g\n"
-  "     --optimize_score         search for optimized score above the threshold\n"
-  "                                given by '--score' argument. Slow computation\n"
-  "                                due to multiple tests.\n"
-  "                                default: use fixed score threshold\n"
-  "     --norc                   do not scan with the reverse complement motif\n"
-  "     --sep                    scan separately with reverse complement motif;\n"
-  "                                (requires --norc)\n"
-  "     --flip                   'flip' sequences so that matches on the \n"
-  "                                reverse strand are 'reflected' around center;\n"
-  "                                default: do not flip sequences\n"
-  "     --seqlen <length>        use sequences with this length; default: use\n"
-  "                                sequences with the same length as the first\n"
-  "     --motif <ID>             only scan with this motif; options may be\n"
-  "                                repeated to specify more than one motif;\n"
-  "                                default: scan with all motifs\n"
-  "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
-  "                                default: %.3g\n"
-  "     --ethresh <thresh>       evalue threshold for including in results;\n"
-  "                                default: %g\n"
-  "     --desc <description>     include the description in the output;\n"
-  "                                default: no description\n"
-  "     --dfile <desc file>      use the file content as the description;\n"
-  "                                default: no description\n"
-  "     --noseq                  do not store sequence IDs in HTML output;\n"
-  "                                default: IDs are stored in the HTML output\n"
-  "     --disc                   use Fisher's exact test instead of the\n"
-  "                                binomial test to compare the control and\n"
-  "                                the treatment (requires --neg <fasta file>)\n"
-  "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
-  "                                default: %d\n"
-  "     --version                print the version and exit\n"
-  "\n";
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 // output a message provided the verbosity is set appropriately
@@ -310,42 +254,120 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
   arraylst_destroy(NULL, options->motif_sources);
 }
 
+/*****************************************************************************
+ * Print a usage message with an optional reason for failure.
+ *****************************************************************************/
+static void usage(char *format, ...) {
+  va_list argp;
+  char *usage = 
+    "\n"
+    "USAGE: centrimo [options] <sequence file> <motif file>+\n"
+    "\n"
+    "   Options:\n"
+    "     --o <output dir>         output directory; default: 'centrimo_out'\n\n"
+    "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n\n"
+    "     --neg <fasta file>       plot motif distributions in this set as well\n"
+    "                               and compare enrichment of the best regions\n"
+    "                               in the <sequence file> (positive sequences) with\n"
+    "                               the same regions in these sequences\n"
+    "                               (negative sequences) using Fisher's exact test\n\n"
+    "     --bgfile <background>    background frequency model for PWMs;\n"
+    "                               default: base frequencies in input sequences\n\n"
+    "     --local                  compute the enrichment of all regions;\n"
+    "                               default: enrichment of central regions only\n\n"
+    "     --maxreg <maxreg>        maximum width of any region to consider;\n"
+    "                               default: use the sequence length\n\n"
+    "     --minreg <minreg>        minimum width of any region to consider;\n"
+    "                               must be less than <maxreg>;\n"
+    "                               default: 1 bp\n\n"
+    "     --score <S>              score threshold for PWMs, in bits;\n"
+    "                               sequences without a site with score >= <S>\n"
+    "                               are ignored;\n"
+    "                               default: %.1g\n\n"
+    "     --optimize_score         search for optimized score above the threshold\n"
+    "                               given by '--score' argument. Slow computation\n"
+    "                               due to multiple tests.\n"
+    "                               default: use fixed score threshold\n\n"
+    "     --norc                   do not scan with the reverse complement motif\n\n"
+    "     --sep                    scan separately with reverse complement motif;\n"
+    "                               (requires --norc)\n\n"
+    "     --flip                   'flip' sequences so that matches on the \n"
+    "                               reverse strand are 'reflected' around center;\n"
+    "                               default: do not flip sequences\n\n"
+    "     --seqlen <length>        use sequences with this length; default: use\n"
+    "                               sequences with the same length as the first\n\n"
+    "     --motif <ID>             only scan with this motif; options may be\n"
+    "                               repeated to specify more than one motif;\n"
+    "                               default: scan with all motifs\n\n"
+    "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
+    "                               default: %.3g\n\n"
+    "     --ethresh <thresh>       evalue threshold for including in results;\n"
+    "                               default: %g\n\n"
+    "     --desc <description>     include the description in the output;\n"
+    "                               default: no description\n\n"
+    "     --dfile <desc file>      use the file content as the description;\n"
+    "                               default: no description\n\n"
+    "     --noseq                  do not store sequence IDs in HTML output;\n"
+    "                               default: IDs are stored in the HTML output\n\n"
+    "     --disc                   use Fisher's exact test instead of the\n"
+    "                               binomial test to compare the control and\n"
+    "                               the treatment (requires --neg <fasta file>)\n\n"
+    "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
+    "                               default: %d\n\n"
+    "     --version                print the version and exit\n"
+    ;
+  if (format) {
+    va_start(argp, format);
+    vfprintf(stderr, format, argp);
+    va_end(argp);
+    fprintf(stderr, "\n");
+  }
+  fprintf(stderr, usage, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+      DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
+  fflush(stderr);
+  exit(EXIT_FAILURE);
+}
+
+// An easy way of assigning a number to each option.
+// Be careful that there are not more than 62 options as otherwise the value
+// of '?' will be used.
+enum Opts {OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF,
+  OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
+  OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
+  OPT_DISC, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION};
+
 /***********************************************************************
  Process command line options
  ***********************************************************************/
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
-
-  // Define command line options.
-  const int num_options = 23;
-  cmdoption const centrimo_options[] = { 
-    {"bgfile", REQUIRED_VALUE}, 
-    {"o", REQUIRED_VALUE}, 
-    {"oc", REQUIRED_VALUE}, 
-    {"seqlen", REQUIRED_VALUE},
-    {"score", REQUIRED_VALUE}, 
-    {"motif", REQUIRED_VALUE}, 
-    {"motif-pseudo", REQUIRED_VALUE},
-    {"ethresh", REQUIRED_VALUE},
-    {"minreg", REQUIRED_VALUE},
-    {"maxreg", REQUIRED_VALUE},
-    {"norc", NO_VALUE},
-    {"sep", NO_VALUE},
-    {"flip", NO_VALUE},
-    {"noflip", NO_VALUE}, // do nothing, maintain backwards compatibility
-    {"desc", REQUIRED_VALUE},
-    {"dfile", REQUIRED_VALUE},
-    {"local", NO_VALUE},
-    {"noseq", NO_VALUE},
-    {"neg", REQUIRED_VALUE},
-    {"disc", NO_VALUE},
-    {"verbosity", REQUIRED_VALUE},
-    {"optimize_score", NO_VALUE},
-    {"version", NO_VALUE}
+  struct option centrimo_options[] = {
+    {"bfile", required_argument, NULL, OPT_BFILE},
+    {"o", required_argument, NULL, OPT_O},
+    {"oc", required_argument, NULL, OPT_OC},
+    {"seqlen", required_argument, NULL, OPT_SEQLEN},
+    {"score", required_argument, NULL, OPT_SCORE},
+    {"motif", required_argument, NULL, OPT_MOTIF},
+    {"motif-pseudo", required_argument, NULL, OPT_MOTIF_PSEUDO},
+    {"ethresh", required_argument, NULL, OPT_ETHRESH},
+    {"minreg", required_argument, NULL, OPT_MINREG},
+    {"maxreg", required_argument, NULL, OPT_MAXREG},
+    {"norc", no_argument, NULL, OPT_NORC},
+    {"sep", no_argument, NULL, OPT_SEP},
+    {"flip", no_argument, NULL, OPT_FLIP},
+    {"noflip", no_argument, NULL, OPT_NOFLIP},
+    {"desc", required_argument, NULL, OPT_DESC},
+    {"dfile", required_argument, NULL, OPT_DFILE},
+    {"local", no_argument, NULL, OPT_LOCAL},
+    {"noseq", no_argument, NULL, OPT_NOSEQ},
+    {"neg", required_argument, NULL, OPT_NEG},
+    {"disc", no_argument, NULL, OPT_DISC},
+    {"optimize_score", no_argument, NULL, OPT_OPTIMIZE_SCORE},
+    {"verbosity", required_argument, NULL, OPT_VERBOSITY},
+    {"version", no_argument, NULL, OPT_VERSION},
+    {NULL, 0, NULL, 0} //boundary indicator
   };
-
-  int option_index = 0;
-
-  /* Make sure various options are set to NULL or defaults. */
+  // Make sure options are set to defaults.
+  memset(options, 0, sizeof(CENTRIMO_OPTIONS_T));
   options->alphabet = NULL;
   options->allow_clobber = TRUE;
   options->scan_both_strands = TRUE;
@@ -369,154 +391,111 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->evalue_thresh = DEFAULT_EVALUE_THRESH;
   options->min_win = 0;
   options->max_win = 0;
-
-  // no need to copy, as string is declared in argv array
   options->selected_motifs = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
-
   verbosity = NORMAL_VERBOSE;
-
-  simple_setopt(argc, argv, num_options, centrimo_options);
-
-  // Parse the command line.
-  while (TRUE) {
-    int c = 0;
-    char* option_name = NULL;
-    char* option_value = NULL;
-    const char * message = NULL;
-
-    // Read the next option, and break if we're done.
-    c = simple_getopt(&option_name, &option_value, &option_index);
-    if (c == 0) {
-      break;
-    }
-    else if (c < 0) {
-      (void) simple_getopterror(&message);
-      fprintf(stderr, "Error processing command line options (%s)\n", message);
-      fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-          DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-      exit(EXIT_FAILURE);
-    }
-    if (strcmp(option_name, "bgfile") == 0) {
-      options->bg_source = option_value;
-    }
-    else if (strcmp(option_name, "ethresh") == 0) {
-      options->evalue_thresh = atof(option_value);
-    }
-    else if (strcmp(option_name, "minreg") == 0) {
-      options->min_win = atoi(option_value);
-    }
-    else if (strcmp(option_name, "maxreg") == 0) {
-      // max_window is one less than the number of places a motif can align
-      // within the central window
-      options->max_win = atoi(option_value);
-    }
-    else if (strcmp(option_name, "motif") == 0) {
-      rbtree_put(options->selected_motifs, option_value, NULL);
-    }
-    else if (strcmp(option_name, "motif-pseudo") == 0) {
-      options->pseudocount = atof(option_value);
-    }
-    else if (strcmp(option_name, "norc") == 0) {
-      options->scan_both_strands = FALSE;
-    }
-    else if (strcmp(option_name, "sep") == 0) {
-      options->scan_separately = TRUE;
-    }
-    else if (strcmp(option_name, "flip") == 0) {
-      options->flip = TRUE;
-    }
-    else if (strcmp(option_name, "noflip") == 0) {
-      // this is default now, just leaving this
-      // to avoid error messages with people
-      // running old commands
-    }
-    else if (strcmp(option_name, "o") == 0) {
-      // Set output directory with no clobber
-      options->output_dirname = option_value;
-      options->allow_clobber = FALSE;
-    }
-    else if (strcmp(option_name, "oc") == 0) {
-      // Set output directory with clobber
-      options->output_dirname = option_value;
-      options->allow_clobber = TRUE;
-    }
-    else if (strcmp(option_name, "seqlen") == 0) {
-      options->seq_len = atoi(option_value);
-    }
-    else if (strcmp(option_name, "score") == 0) {
-      options->score_thresh = atof(option_value);
-    }
-    else if (strcmp(option_name, "optimize_score") == 0) {
-      options->optimize_score = TRUE;
-    }
-    else if (strcmp(option_name, "desc") == 0) {
-      options->description = option_value;
-    }
-    else if (strcmp(option_name, "dfile") == 0) {
-      options->desc_file = option_value;
-    }
-    else if (strcmp(option_name, "local") == 0) {
-      options->local = TRUE;
-    }
-    else if (strcmp(option_name, "noseq") == 0) {
-      options->noseq = TRUE;
-    }
-    else if (strcmp(option_name, "neg") == 0) {
-      options->negseq_source = option_value;
-      options->neg_sequences = TRUE;
-    }
-    else if (strcmp(option_name, "disc") == 0) {
-      options->disc = TRUE;
-      options->mcc = TRUE;
-    }
-    else if (strcmp(option_name, "verbosity") == 0) {
-      verbosity = atoi(option_value);
-    }
-    else if (strcmp(option_name, "version") == 0) {
-      fprintf(stdout, VERSION "\n");
-      exit(EXIT_SUCCESS);
+  // process arguments
+  while (1) {
+    int opt = getopt_long_only(argc, argv, "", centrimo_options, NULL);
+    if (opt == -1) break;
+    switch (opt) {
+      case OPT_BFILE:
+        options->bg_source = optarg;
+        break;
+      case OPT_O: // Set output directory with no clobber
+        options->output_dirname = optarg;
+        options->allow_clobber = FALSE;
+        break;
+      case OPT_OC: // Set output directory with clobber
+        options->output_dirname = optarg;
+        options->allow_clobber = TRUE;
+        break;
+      case OPT_SEQLEN:
+        options->seq_len = atoi(optarg);
+        break;
+      case OPT_SCORE:
+        options->score_thresh = atof(optarg);
+        break;
+      case OPT_MOTIF:
+        rbtree_put(options->selected_motifs, optarg, NULL);
+        break;
+      case OPT_MOTIF_PSEUDO:
+        options->pseudocount = atof(optarg);
+        break;
+      case OPT_ETHRESH:
+        options->evalue_thresh = atof(optarg);
+        break;
+      case OPT_MINREG:
+        options->min_win = atoi(optarg);
+        break;
+      case OPT_MAXREG:
+        options->max_win = atoi(optarg);
+        break;
+      case OPT_NORC:
+        options->scan_both_strands = FALSE;
+        break;
+      case OPT_SEP:
+        options->scan_separately = TRUE;
+        break;
+      case OPT_FLIP:
+        options->flip = TRUE;
+        break;
+      case OPT_NOFLIP: // deprecated & intentionally undocumented
+        options->flip = FALSE;
+        break;
+      case OPT_DESC:
+        options->description = optarg;
+        break;
+      case OPT_DFILE:
+        options->desc_file = optarg;
+        break;
+      case OPT_LOCAL:
+        options->local = TRUE;
+        break;
+      case OPT_NOSEQ:
+        options->noseq = TRUE;
+        break;
+      case OPT_NEG:
+        options->negseq_source = optarg;
+        options->neg_sequences = TRUE;
+        break;
+      case OPT_DISC:
+        options->disc = TRUE;
+        options->mcc = TRUE;
+        break;
+      case OPT_OPTIMIZE_SCORE:
+        options->optimize_score = TRUE;
+        break;
+      case OPT_VERBOSITY:
+        verbosity = atoi(optarg);
+        break;
+      case OPT_VERSION:
+        fprintf(stdout, VERSION "\n");
+        exit(EXIT_SUCCESS);
+        break;
+      case '?':
+        usage(NULL);
+        break;
+      default: // just in case we forget to handle a option
+        die("Unhandled option %d", opt);
     }
   }
   // Must have sequence and motif file names
-  if (argc < option_index + 2) {
-    fputs("Sequences and motifs are both required\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-  if (options->scan_separately && options->scan_both_strands) {
-    fputs("You must specify --norc when you specificify --sep.\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-  if (options->disc && !options->neg_sequences) {
-    fputs("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
-        " when you use discriminative mode (--disc).\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-  if (options->mcc && !options->neg_sequences) {
-    fputs("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
-        " to calculate Matthews correlation coefficient (--mcc).\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-  if (options->max_win && options->min_win >= options->max_win) {
-    fputs("You must specify --minreg smaller than --maxreg.\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-
+  if (argc < optind + 2) usage("Sequences and motifs are both required");
+  if (options->scan_separately && options->scan_both_strands) 
+    usage("You must specify --norc when you specificify --sep.");
+  if (options->disc && !options->neg_sequences)
+    usage("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
+        " when you use discriminative mode (--disc).");
+  if (options->mcc && !options->neg_sequences)
+    usage("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
+        " to calculate Matthews correlation coefficient (--mcc).");
+  if (options->max_win && options->min_win >= options->max_win)
+    usage("You must specify --minreg smaller than --maxreg.");
   // Record the input file names
-  options->seq_source = argv[option_index++];
-  for (; option_index < argc; option_index++)
-    arraylst_add(argv[option_index], options->motif_sources);
+  options->seq_source = argv[optind++];
+  for (; optind < argc; optind++)
+    arraylst_add(argv[optind], options->motif_sources);
 
-  // Set up path values for needed stylesheets and output files.
 }
 
 /*************************************************************************
