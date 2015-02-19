@@ -83,6 +83,7 @@ typedef struct {
   double q_pseudo; // currently unused
   double t_pseudo; // currently unused
   bool rc;
+  bool xalph;
   bool png;
   bool eps;
   bool ssc;
@@ -1772,7 +1773,7 @@ static void destroy_mlen(MLEN_T *mlen) {
  * Store/check alphabet with alph.
  * Optionally store first motif db background in bg.
  *****************************************************************************/
-static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, ALPH_T **alph, ARRAY_T **bg) {
+static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, bool xalph, ALPH_T **alph, ARRAY_T **bg) {
   ARRAYLST_T *motifs;
   MOTIF_DB_T *db;
   MREAD_T *mread;
@@ -1794,9 +1795,27 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, A
     db_alph = mread_get_alphabet(mread);
     if (*alph != NULL) {
       if (mread_has_motif(mread) && !alph_equal(*alph, db_alph)) {
-        die("The motifs in \"%s\" have the %s alphabet which is not "
-            "the same as the expected %s alphabet.", db->name, 
-            alph_name(db_alph), alph_name(*alph));
+        if (xalph) {
+          switch(alph_core_subset(db_alph, *alph)) {
+            case 0:
+              die("The motifs in \"%s\" have the %s alphabet which is not "
+                  "a subset of the %s alphabet.", db->name, 
+                  alph_name(db_alph), alph_name(*alph));
+              break;
+            case -1:
+              fprintf(stderr, "Warning: the alphabet expansion from %s to %s"
+                  " requires changing complementing rules.", 
+                  alph_name(db_alph), alph_name(*alph));
+              break;
+          }
+          // since we're not applying pseudocounts the background doesn't matter
+          // so we use the uniform background
+          mread_set_conversion(mread, *alph, NULL);
+        } else {
+          die("The motifs in \"%s\" have the %s alphabet which is not "
+              "the same as the expected %s alphabet.", db->name, 
+              alph_name(db_alph), alph_name(*alph));
+        }
       }
     } else {
       *alph = alph_hold(db_alph);
@@ -1880,9 +1899,13 @@ static void usage(char *format, ...) {
     "                    will not replace existing directory\n\n"
     "  -oc <output dir> Name of directory for output files;\n"
     "                    will replace existing directory\n\n"
+    "  -xalph           Convert the alphabet of the target motif databases\n"
+    "                    to the alphabet of the first query motif database\n"
+    "                    assuming the core symbols of the target motif\n"
+    "                    alphabet are a subset; default: reject differences\n\n"
     "  -bfile <background file>\n"
     "                   Name of background file;\n"
-    "                    default: use the background from the first target\n"
+    "                    default: use the background from the first query\n"
     "                    motif database\n\n"
     "  -m <id>          Use only query motifs with a specified id;\n"
     "                    may be repeated\n\n"
@@ -1929,7 +1952,7 @@ static void usage(char *format, ...) {
 enum Opts {OPT_O, OPT_OC, OPT_BFILE, OPT_M, OPT_MI, OPT_TEXT, OPT_THRESH, 
   OPT_QTHRESH, OPT_EVALUE, OPT_DIST, OPT_INTERNAL, OPT_OVERLAP, OPT_Q_PSEUDO,
   OPT_T_PSEUDO, OPT_COLSCORES, OPT_PNG, OPT_EPS, OPT_NO_SSC, OPT_SEED,
-  OPT_IC_SCORES, OPT_NO_RC, OPT_VERBOSITY, OPT_VERSION};
+  OPT_IC_SCORES, OPT_NO_RC, OPT_XALPH, OPT_VERBOSITY, OPT_VERSION};
 
 /*****************************************************************************
  * process command line arguments and store the results in config.
@@ -1959,6 +1982,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
     {"seed", required_argument, NULL, OPT_SEED}, //does nothing
     {"incomplete-scores", no_argument, NULL, OPT_IC_SCORES},
     {"norc", no_argument, NULL, OPT_NO_RC},
+    {"xalph", no_argument, NULL, OPT_XALPH},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY}, //does nothing
     {"version", no_argument, NULL, OPT_VERSION},
     {NULL, 0, NULL, 0} //boundary indicator
@@ -1985,6 +2009,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
   config->t_pseudo = 0;
   config->cs_file = NULL;
   config->rc = true;
+  config->xalph = false;
   config->png = false;
   config->eps = false;
   config->ssc = true;
@@ -2111,6 +2136,9 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
       case OPT_NO_RC:
         config->rc = false;
         break;
+      case OPT_XALPH:
+        config->xalph = true;
+        break;
       case OPT_VERBOSITY:
         num = strtol(optarg, &endptr, 10);
         if ((errno != 0 && num == 0) || *endptr != '\0') {
@@ -2165,7 +2193,7 @@ int main(int argc, char *argv[]) {
   FILE *text_output; // where to write legacy output
   FILE *match_tmp = NULL;
   ALPH_T *alph;
-  ARRAY_T *target_bg, *bg;
+  ARRAY_T *query_bg, *bg;
   bool stdin_used;
   int i, j, query_count, target_count, targets_len, qdb_i, qdb_remain;
   TOMTOM_MATCH_T *match, **match_list;
@@ -2188,10 +2216,10 @@ int main(int argc, char *argv[]) {
   // **********************************************
   // load motifs
   // **********************************************
-  target_bg = NULL;
+  query_bg = NULL;
   alph = (opts.dist_dna_only ? alph_dna() : NULL);
-  query_motifs = load_motifs(query_dbs, opts.ids, opts.idxs, &alph, NULL);
-  target_motifs = load_motifs(target_dbs, NULL, NULL, &alph, &target_bg);
+  query_motifs = load_motifs(query_dbs, opts.ids, opts.idxs, false, &alph, &query_bg);
+  target_motifs = load_motifs(target_dbs, NULL, NULL, opts.xalph, &alph, &query_bg);
   // check that the target motif count is large enough
   if (arraylst_size(target_motifs) < MIN_TARGET_DATABASE_SIZE) {
     fprintf(stderr,
@@ -2216,11 +2244,11 @@ int main(int argc, char *argv[]) {
   // **********************************************
   if (opts.bg_file == NULL || strcmp(opts.bg_file, "--motif--") == 0 ||
       strcmp(opts.bg_file, "motif-file") == 0) {
-    bg = target_bg;
+    bg = query_bg;
   } else {
     int order = 0;
     bg = load_markov_model(alph, &order, opts.bg_file); // load 0-order bg
-    free_array(target_bg); target_bg = NULL; // cleanup unneeded target bg
+    free_array(query_bg); query_bg = NULL; // cleanup unneeded query bg
   }
   // *********************************************
   // Calculate motif length stats
