@@ -344,7 +344,7 @@ MREAD_T* mread_create(const char *filename, int options) {
   mread->conv_alph = NULL;
   mread->pseudo_total = 0;
   mread->other_bg_src = strdup("--motif--");
-  //TODO create readers of each format
+  // create readers of each format
   add_format(mread, "MEME XML", mxml_create, mxml_destroy, mxml_update,
       mxml_has_format_match, mxml_has_warning, mxml_next_warning,
       mxml_has_error, mxml_next_error, 
@@ -492,6 +492,7 @@ void mread_destroy(MREAD_T *mread) {
   if (mread->options & OPEN_MFILE && mread->fp != stdin) {
     fclose(mread->fp);
   }
+  if (mread->conv_alph) alph_release(mread->conv_alph);
   if (mread->other_bg) free_array(mread->other_bg);
   if (mread->other_bg_src) free(mread->other_bg_src);
   if (mread->motif_bg) free_array(mread->motif_bg);
