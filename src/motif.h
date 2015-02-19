@@ -361,13 +361,11 @@ void dump_motif_freqs(FILE *out, MOTIF_T* m);
 
 /***********************************************************************
  *
- * Check that all alphabets are the same in a set of
- * motif files and return the alphabet.
+ * Check that all alphabets are the same or convertible in a set of
+ * motif files
  *
  ***********************************************************************/
-ALPH_T *read_motif_alphabets(
-  ARRAYLST_T* motif_sources     // Names of files containing motifs
-);
+void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph);
 
 #endif
 

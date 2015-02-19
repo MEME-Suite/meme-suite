@@ -61,20 +61,21 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 typedef struct options {
   ALPH_T* alphabet; // Alphabet (DNA only for the moment)
 
-  BOOLEAN_T allow_clobber; // Allow overwriting of files in output directory.
-  BOOLEAN_T scan_both_strands; // Scan forward and reverse strands.
-  BOOLEAN_T scan_separately; // Scan with reverse complement motif separately
-  BOOLEAN_T flip; // score given and RC strand with given motif
-  BOOLEAN_T local; // Compute the enrichment of all bins
-  BOOLEAN_T noseq; // Do not store sequences in HTML output
-  BOOLEAN_T neg_sequences; // Use a set of negative sequences
-  BOOLEAN_T disc; // Use Fisher's Exact Test
-  BOOLEAN_T mcc; // Calculate Matthews Corrlelation Coefficent
-  BOOLEAN_T optimize_score;
+  bool allow_clobber; // Allow overwriting of files in output directory.
+  bool scan_both_strands; // Scan forward and reverse strands.
+  bool scan_separately; // Scan with reverse complement motif separately
+  bool flip; // score given and RC strand with given motif
+  bool local; // Compute the enrichment of all bins
+  bool noseq; // Do not store sequences in HTML output
+  bool neg_sequences; // Use a set of negative sequences
+  bool disc; // Use Fisher's Exact Test
+  bool mcc; // Calculate Matthews Corrlelation Coefficent
+  bool optimize_score;
   RBTREE_T *selected_motifs; // IDs of requested motifs.
 
   char* description; // description of job
   char* desc_file; // file containing description
+  char* alph_file; // Name of file containing alphabet definition (for converting motifs)
   char* bg_source; // Name of file file containing background freq.
   char* output_dirname; // Name of the output directory
   char* seq_source; // Name of file containing sequences.
@@ -334,13 +335,14 @@ static void usage(char *format, ...) {
 enum Opts {OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF,
   OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
   OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
-  OPT_DISC, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION};
+  OPT_DISC, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION, OPT_ALPH};
 
 /***********************************************************************
  Process command line options
  ***********************************************************************/
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
   struct option centrimo_options[] = {
+    {"alph", required_argument, NULL, OPT_ALPH},
     {"bfile", required_argument, NULL, OPT_BFILE},
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
@@ -381,6 +383,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->optimize_score = FALSE;
   options->description = NULL;
   options->desc_file = NULL;
+  options->alph_file = NULL;
   options->bg_source = NULL;
   options->output_dirname = "centrimo_out";
   options->seq_source = NULL;
@@ -398,6 +401,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     int opt = getopt_long_only(argc, argv, "", centrimo_options, NULL);
     if (opt == -1) break;
     switch (opt) {
+      case OPT_ALPH:
+        options->alph_file = optarg;
+        break;
       case OPT_BFILE:
         options->bg_source = optarg;
         break;
@@ -793,7 +799,7 @@ static void remove_redundant(ARRAYLST_T* windows) {
 /*************************************************************************
  * Output motif site counts
  *************************************************************************/
-static void output_site_counts(FILE* fh, BOOLEAN_T scan_separately,
+static void output_site_counts(FILE* fh, bool scan_separately,
     int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts,
     SITE_COUNTS_T* neg_counts) {
   // vars
@@ -929,8 +935,8 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
  *************************************************************************/
 static void output_motif_json(JSONWR_T* json, int sequence_length,
     MOTIF_STATS_T *stats, SITE_COUNTS_T* counts, SITE_COUNTS_T* neg_counts,
-    BOOLEAN_T store_sequences, BOOLEAN_T negative_sequences,
-    BOOLEAN_T discriminative, BOOLEAN_T mcc, BOOLEAN scan_separately) {
+    bool store_sequences, bool negative_sequences,
+    bool discriminative, bool mcc, bool scan_separately) {
   WIN_STATS_T *window;
   MOTIF_T *motif;
   MATRIX_T *freqs;
@@ -1079,8 +1085,8 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
 /*************************************************************************
  * CentriMo text (output motif stats)
  *************************************************************************/
-static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
-   BOOLEAN_T negative_sequences, MOTIF_STATS_T* stats, int motifN, int sequence_length) {
+static void output_centrimo_text(FILE* text_file, bool scan_separately,
+   bool negative_sequences, MOTIF_STATS_T* stats, int motifN, int sequence_length) {
   //vars
   MOTIF_DB_T *db;
   MOTIF_T *motif;
@@ -1182,9 +1188,9 @@ static void read_sequences(ALPH_T *alph, char *seq_file_name,
 /*************************************************************************
  * Read a motif database
  *************************************************************************/
-static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
+static MOTIF_DB_T* read_motifs(int id, char* motif_source,
     ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T *alph, 
-    BOOLEAN scan_separately) {
+    bool scan_separately) {
   // vars
   int read_motifs, i;
   MOTIF_DB_T* motifdb;
@@ -1192,13 +1198,17 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
   MOTIF_T *motif;
   ARRAYLST_T *motifs;
   RBTREE_T *seen;
+  ALPH_T *db_alph;
   // open the motif file for reading
   mread = mread_create(motif_source, OPEN_MFILE);
-
   mread_set_pseudocount(mread, pseudocount);
-  // determine background to use
-  if (*bg != NULL) mread_set_background(mread, *bg);
-  else mread_set_bg_source(mread, bg_source);
+  if (!alph_equal(alph, mread_get_alphabet(mread))) {
+    mread_set_conversion(mread, alph, *bg);
+  } else {
+    // determine background to use
+    if (*bg != NULL) mread_set_background(mread, *bg);
+    else mread_set_bg_source(mread, "--motif--");
+  }
   // load motifs
   read_motifs = 0;
   if (rbtree_size(selected) > 0) {
@@ -1755,7 +1765,7 @@ void destroy_buffers(CENTRIMO_BUFFER_T* buffers) {
 /*************************************************************************
  * Writes documentation at end of text output file.
  *************************************************************************/
-void end_centrimo_text(FILE *text_file, BOOLEAN neg_sequences) {
+void end_centrimo_text(FILE *text_file, bool neg_sequences) {
   fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
       "# db:\tThe name of the database (file name) that contains the motif.\n"
       "# id:\tA name for the motif that is unique in the motif database file.\n"
@@ -1864,13 +1874,28 @@ int main(int argc, char *argv[]) {
   // command line processing
   process_command_line(argc, argv, &options);
 
+  options.alphabet = NULL;
+  if (options.alph_file != NULL) {
+    options.alphabet = alph_load(options.alph_file, true);
+    if (options.alphabet == NULL) exit(EXIT_FAILURE);
+  }
+
   // Read all the alphabets and make sure they are the same.
-  options.alphabet = read_motif_alphabets(options.motif_sources);
+  read_motif_alphabets(options.motif_sources, options.alph_file != NULL, &(options.alphabet));
 
   // calculate the background (if not provided)
   bg_freqs = NULL;
   if (!options.bg_source) {
     bg_freqs = calc_bg_from_file(options.alphabet, options.seq_source, false);
+  } else {
+    if (strcmp("--nrdb--", options.bg_source) == 0) {
+      bg_freqs = get_nrdb_frequencies(options.alphabet, NULL);
+    } else if (strcmp("--uniform--", options.bg_source) == 0) {
+      bg_freqs = get_uniform_frequencies(options.alphabet, NULL);
+    } else if (strcmp("--motif--", options.bg_source) != 0 &&
+        strcmp("motif-file", options.bg_source) != 0) {
+      bg_freqs = get_file_frequencies(options.alphabet, options.bg_source);
+    }
   }
 
   // load the positive sequences
@@ -1894,7 +1919,7 @@ int main(int argc, char *argv[]) {
   for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
     char* db_source;
     db_source = (char*) arraylst_get(i, options.motif_sources);
-    dbs[i] = read_motifs(i, db_source, options.bg_source, &bg_freqs, 
+    dbs[i] = read_motifs(i, db_source, &bg_freqs, 
         options.pseudocount, options.selected_motifs, options.alphabet, options.scan_separately);
     motifN += arraylst_size(dbs[i]->motifs);
   }

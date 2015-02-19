@@ -1068,36 +1068,55 @@ void dump_motif_freqs(FILE *out, MOTIF_T* m){
 
 /***********************************************************************
  *
- * Check that all alphabets are the same in a set of
- * motif files and return the alphabet.
+ * Check that all alphabets are the same or convertible in a set of
+ * motif files
  *
  ***********************************************************************/
-ALPH_T *read_motif_alphabets(
-  ARRAYLST_T* motif_sources  	// Names of files containing motifs
-) {
+void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) {
   int i;
-  ALPH_T *alph = NULL;
+  char *db_source;
+  ALPH_T *db_alph;
   for (i = 0; i < arraylst_size(motif_sources); i++) {
     char* db_source = (char*) arraylst_get(i, motif_sources);
     // open the motif file for reading
     MREAD_T *mread = mread_create(db_source, OPEN_MFILE);
     // get the alphabet from the motif file
     if (mread_has_motif(mread)) {
-      ALPH_T *new_alph = i==0 ? alph_hold(mread_get_alphabet(mread)) : mread_get_alphabet(mread);
-      if (i>0 && !alph_equal(new_alph, alph)) {
-        //alph_print(new_alph, TRUE, stderr);
-        die("Expected '%s' motifs in file '%s'\n", alph_name(alph), db_source);
-      } 
-      if (i==0) alph = new_alph;
+      db_alph = mread_get_alphabet(mread);
+      if (*alph != NULL) {
+        if (!alph_equal(*alph, db_alph)) {
+          if (xalph) {
+            switch(alph_core_subset(db_alph, *alph)) {
+              case 0:
+                die("The motifs in \"%s\" have the %s alphabet which is not "
+                    "a subset of the %s alphabet.", db_source, 
+                    alph_name(db_alph), alph_name(*alph));
+                break;
+              case -1:
+                fprintf(stderr, "Warning: the alphabet expansion from %s to %s"
+                    " requires changing complementing rules.", 
+                    alph_name(db_alph), alph_name(*alph));
+                break;
+            }
+            // since we're not applying pseudocounts the background doesn't matter
+            // so we use the uniform background
+            mread_set_conversion(mread, *alph, NULL);
+          } else {
+            die("The motifs in \"%s\" have the %s alphabet which is not "
+                "the same as the expected %s alphabet.", db_source, 
+                alph_name(db_alph), alph_name(*alph));
+          }
+        }
+      } else {
+        *alph = db_alph;
+      }
     } else {
-      die("No alphabet found in motif file '%s'.\n", db_source);
+      die("\"%s\" does not contain any motifs.\n", db_source);
     }
     // clean up motif reader
     mread_destroy(mread);
   }
-  if (alph==NULL) {
+  if (*alph == NULL) {
     die("No alphabet found in motif file(s).\n");
   }
-
-  return alph;
 } // read_motif_alphabets
