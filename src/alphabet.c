@@ -58,7 +58,7 @@ ALPH_T* alph_dna() {
   alph_reader_ambig(factory, 'V', "Not T", -1, "ACG");
   alph_reader_ambig(factory, 'N', "Any base", -1, "ACGT");
   alph_reader_ambig(factory, 'X', "Any base", -1, "ACGT");
-  alph_reader_ambig(factory, '.', "", -1, ""); // gap
+  //alph_reader_ambig(factory, '.', "", -1, ""); // gap not implemented
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
@@ -92,7 +92,7 @@ ALPH_T* alph_rna() {
   alph_reader_ambig(factory, 'V', "Not U", -1, "ACG");
   alph_reader_ambig(factory, 'N', "Any base", -1, "ACGU");
   alph_reader_ambig(factory, 'X', "Any base", -1, "ACGU");
-  alph_reader_ambig(factory, '.', "", -1, ""); // gap
+  //alph_reader_ambig(factory, '.', "", -1, ""); // gap not implemented
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
@@ -133,8 +133,8 @@ ALPH_T* alph_protein() {
   alph_reader_ambig(factory, 'Z', "Glutamine or Glutamic acid", -1, "QE");
   alph_reader_ambig(factory, 'J', "Leucine or Isoleucine", -1, "LI");
   alph_reader_ambig(factory, 'X', "Any amino acid", -1, "ARNDCEQGHILKMFPSTWYV");
-  alph_reader_ambig(factory, '*', "", -1, ""); // stop codon
-  alph_reader_ambig(factory, '.', "", -1, ""); // gap
+  //alph_reader_ambig(factory, '*', "", -1, ""); // stop codon (not implemented)
+  //alph_reader_ambig(factory, '.', "", -1, ""); // gap (not implemented)
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);

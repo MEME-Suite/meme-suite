@@ -787,7 +787,7 @@ sub dna {
   $alph->parse_symbol('V', 'Not T', undef, undef, 'ACG');
   $alph->parse_symbol('N', 'Any base', undef, undef, 'ACGT');
   $alph->parse_symbol('X', undef, undef, undef, 'ACGT');
-  $alph->parse_symbol('.', undef, undef, undef, '');
+  #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
   # process
   $alph->parse_done();
   # return
@@ -826,8 +826,8 @@ sub protein {
   $alph->parse_symbol('Z', 'Glutamine or Glutamic acid', undef, undef, 'QE');
   $alph->parse_symbol('J', 'Leucine or Isoleucine', undef, undef, 'LI');
   $alph->parse_symbol('X', 'Any amino acid', undef, undef, 'ARNDCEQGHILKMFPSTWYV');
-  $alph->parse_symbol('*', undef, undef, undef, '');
-  $alph->parse_symbol('.', undef, undef, undef, '');
+  #$alph->parse_symbol('*', undef, undef, undef, ''); # codon stop not implemented
+  #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
   # process
   $alph->parse_done();
   # return
