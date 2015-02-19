@@ -490,6 +490,37 @@ bool alph_equal(const ALPH_T *a1, const ALPH_T *a2) {
 }
 
 /*
+ * alph_core_subset
+ * test if the core of one alphabet is the subset of another
+ *  0: not subset
+ * -1: subset but complements don't match
+ *  1: subset with matching complements
+ */
+int alph_core_subset(const ALPH_T *sub_alph, const ALPH_T *super_alph) {
+  bool complement_same;
+  int sub_i, super_i;
+  uint32_t bitset[4] = {0, 0, 0, 0};
+  complement_same = true;
+  for (sub_i = 1; sub_i <= sub_alph->ncore; sub_i++) {
+    super_i = super_alph->encode2core[(uint8_t)sub_alph->symbols[sub_i]];
+    if (super_i < 1) return 0; // missing symbol so not a superset!
+    assert(super_i < 128); // there's only 127 ASCII letters
+    // check different sub_alph core symbols map to different super_alph core symbols
+    if (bitset[(super_i - 1) / 32] & (1 << ((super_i - 1) % 32))) return 0;
+    bitset[(super_i - 1) / 32] |= (1 << ((super_i - 1) % 32));
+    // check complement
+    if (sub_alph->complement[sub_i] && super_alph->complement[super_i]) {
+      if (super_alph->encode2core[(uint8_t)sub_alph->symbols[sub_alph->complement[sub_i]]] != super_alph->complement[super_i]) {
+        complement_same = false;
+      }
+    } else if (sub_alph->complement[sub_i] || super_alph->complement[super_i]) {
+      complement_same = false;
+    }
+  }
+  return (complement_same ? 1 : -1);
+}
+
+/*
  * Get the alphabet string
  */
 const char* alph_string(ALPH_T *alph, STR_T *buffer) {

@@ -170,6 +170,15 @@ void alph_print_json(ALPH_T *alph, JSONWR_T* jsonwr);
 bool alph_equal(const ALPH_T *a1, const ALPH_T *a2);
 
 /*
+ * alph_core_subset
+ * test if the core of one alphabet is the subset of another
+ *  0: not subset
+ * -1: subset but complements don't match
+ *  1: subset with matching complements
+ */
+int alph_core_subset(const ALPH_T *sub_alph, const ALPH_T *super_alph);
+
+/*
  * alph_is_builtin_x
  * When the code is written in a dodgy way that requires the alphabet to be known
  * then you can use these tests. Avoid if possible!
