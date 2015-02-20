@@ -272,7 +272,7 @@ static void usage(char *format, ...) {
     "                               in the <sequence file> (positive sequences) with\n"
     "                               the same regions in these sequences\n"
     "                               (negative sequences) using Fisher's exact test\n\n"
-    "     --alph <alph file>       Name of the file containing a custom alphabet,\n"
+    "     --xalph <alph file>     Name of the file containing a custom alphabet,\n"
     "                              which specifies that motifs should be converted;\n\n"
     "     --bfile <background>    background frequency model for PWMs;\n"
     "                               default: base frequencies in input sequences\n\n"
@@ -337,14 +337,14 @@ static void usage(char *format, ...) {
 enum Opts {OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF,
   OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
   OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
-  OPT_DISC, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION, OPT_ALPH};
+  OPT_DISC, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION, OPT_XALPH};
 
 /***********************************************************************
  Process command line options
  ***********************************************************************/
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
   struct option centrimo_options[] = {
-    {"alph", required_argument, NULL, OPT_ALPH},
+    {"xalph", required_argument, NULL, OPT_XALPH},
     {"bfile", required_argument, NULL, OPT_BFILE},
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
@@ -403,7 +403,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     int opt = getopt_long_only(argc, argv, "", centrimo_options, NULL);
     if (opt == -1) break;
     switch (opt) {
-      case OPT_ALPH:
+      case OPT_XALPH:
         options->alph_file = optarg;
         break;
       case OPT_BFILE:

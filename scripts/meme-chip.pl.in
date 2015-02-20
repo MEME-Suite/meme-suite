@@ -14,7 +14,9 @@ meme-chip [options] <sequences>
   -index-name       <name>  : name of html index file; default: index.html
   -db               <path>  : target database for use by TOMTOM and CentriMo, if not present then 
                               TOMTOM and CentriMo are not run
-  -alph             <path>  : alphabet file; default: DNA
+  -[x]alph          <path>  : alphabet file; when the x is specifed the motif
+                              databases are converted to the specified alphabet;
+                              default: DNA
   -bfile            <path>  : background file
   -order            <ord>   : set the order of the markov background model
                               which is generated from the sequences when a
@@ -228,7 +230,7 @@ sub arguments {
   my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
     DESCRIPTION => undef, NMEME => $MAXMEMESEQS, SEED => undef, NORAND => 0,
-    CCUT => $CMAX, ALPH_FILE => undef, BFILE => undef, ORDER => 1,
+    CCUT => $CMAX, ALPH_FILE => undef, XALPH => 0, BFILE => undef, ORDER => 1,
     GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, FILTER_THRESH => 0.05,
     NOREVCOMP => 0, TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
@@ -275,6 +277,7 @@ sub arguments {
     'time=i'            => \$options->{TIME},
     'db=s'              => \@{$options->{DBS}},
     'alph=s'            => \$options->{ALPH_FILE},
+    'xalph=s'           => sub {$options->{XALPH} = 1; shift; $options->{ALPH_FILE} = shift},
     'bfile=s'           => \$options->{BFILE},
     'order=i'           => \$options->{ORDER},
     'group-thresh=f'    => \$options->{GROUP_THRESH},
@@ -866,7 +869,7 @@ sub centrimo {
   my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
   my @args = ('-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
     $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bfile', $seqs->{BFILE});
-  push(@args, '-alph', $seqs->{ALPH_FILE}) if (defined($seqs->{ALPH_FILE}));
+  push(@args, '-xalph', $seqs->{ALPH_FILE}) if ($opts->{XALPH});
   push(@args, '-local') if $opts->{CENTRIMO_LOCAL};
   push(@args, '-score', $opts->{CENTRIMO_SCORE}) if (defined($opts->{CENTRIMO_SCORE}));
   push(@args, '-maxreg', $opts->{CENTRIMO_MAXREG}) if (defined($opts->{CENTRIMO_MAXREG}));
@@ -961,7 +964,7 @@ sub tomtom {
   my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $tomtom_dir, 
     '-min-overlap', 5, '-dist', 'pearson', '-evalue', '-thresh', 1.0, '-no-ssc',
     '-bfile', $seqs->{BFILE});
-  push(@args, '-xalph') if (defined($seqs->{ALPH_FILE}));
+  push(@args, '-xalph') if ($opts->{XALPH});
   push(@args, $input_motifs, @{$opts->{DBS}});
   &run_job($opts, $registry, $job_name, ['bg', $prog], {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
@@ -1207,7 +1210,7 @@ sub spamo {
     my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($i+1));
     my @args = ('-verbosity', 1, '-oc', $spamo_dir, '-bgfile', $seqs->{BFILE},
       '-primary', $key_motif->{id});
-    push(@args, '-xalph') if (defined($seqs->{ALPH_FILE}));
+    push(@args, '-xalph') if ($opts->{XALPH});
     push(@args, $seqs->{ORIGINAL}, $key_motif->{file}, @motif_files);
     &run_job($opts, $registry, $job_id, [], {
         PROG => 'spamo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [
