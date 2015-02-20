@@ -1364,7 +1364,7 @@ void output_similarity_grid(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondar
   SECONDARY_MOTIF_T *smot1, *smot2;
   int i, j;
 
-  //make xml output file
+  //make output file
   sim_file = make_path_to_file(options->outdir, "similarity_grid.txt");
   if ((sim_output = fopen(sim_file, "w")) == NULL) {
     die("Could not open similarity file \"%s\" for writing.\n", sim_file);
@@ -1399,65 +1399,6 @@ void output_similarity_grid(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondar
 }
 
 /**************************************************************************
- * Outputs xml for the program parameters/model
- **************************************************************************/
-void output_model(FILE *xml_output, int argc, char **argv, SPAMO_OPTIONS_T *options, int bin_max, 
-    char *tab, int indent, char **buffer, int *buffer_len) {
-  int i;
-  output_indent(xml_output, tab, indent);
-  fprintf(xml_output, "<model>\n");
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<command_line>spamo ");
-  for (i = 1; i < argc; ++i) {
-    char *arg;
-    //note that this doesn't correctly handle the case of a " character in a filename
-    //in which case the correct output would be an escaped quote or \"
-    //but I don't think that really matters since you could guess the original command
-    arg = replace_xml_chars2(argv[i], buffer, buffer_len, 0,  true);
-    if (strchr(argv[i], ' ')) {
-      fprintf(xml_output, " &quot;%s&quot;", arg);
-    } else {
-      fprintf(xml_output, " %s", arg);
-    }
-  }
-  fprintf(xml_output, "</command_line>\n");
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<seed>%u</seed>\n", options->prng_seed);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<margin>%d</margin>\n", options->margin);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<bin_size>%d</bin_size>\n", options->bin);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<bin_pvalue_calc_range>%d</bin_pvalue_calc_range>\n", options->test_range);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<bin_pvalue_cutoff>%g</bin_pvalue_cutoff>\n", options->pvalue_cutoff);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<motif_evalue_cutoff>%g</motif_evalue_cutoff>\n", options->motif_evalue_cutoff);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<seq_max_shared_fract>%g</seq_max_shared_fract>\n", options->sequence_similarity);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<seq_odds_ratio>%g</seq_odds_ratio>\n", options->odds);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<seq_min_hit_score>%g</seq_min_hit_score>\n", options->score_threshold);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<redundant_overlap>%d</redundant_overlap>\n", options->overlap);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<redundant_joint>%g</redundant_joint>\n", options->joint);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<motif_pseudocount>%g</motif_pseudocount>\n", options->pseudocount);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<motif_trim>%g</motif_trim>\n", options->trim_bit_threshold);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<bin_max>%d</bin_max>\n", bin_max);
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<host>%s</host>\n", hostname());
-  output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<when>%s</when>\n", strtok(ctime(&(options->start)),"\n"));
-  output_indent(xml_output, tab, indent);
-  fprintf(xml_output, "</model>\n");
-}
-
-/**************************************************************************
  * Outputs txt for the results
  **************************************************************************/
 void output_txt(
@@ -1488,74 +1429,6 @@ void output_txt(
   //end txt output file
   end_spamo_text(txt_output);
   
-}
-
-/**************************************************************************
- * Outputs xml for the results
- **************************************************************************/
-void output_xml(
-  int argc, 
-  char **argv, 
-  SPAMO_OPTIONS_T *options, 
-  int bin_max, 
-  SEQUENCE_DB_T *sequence_db,
-  MOTIF_DB_T *primary_db,
-  MOTIF_T *primary_motif, 
-  ARRAYLST_T *secondary_dbs,
-  LINKLST_T *secondary_motifs, 
-  int n_secondary_motifs,
-  time_t start_time, 
-  clock_t start_clock
-) {
-  FILE *xml_output;
-  char *xml_file, *buffer, *tab;
-  int buffer_len;
-  LINK_T *node;
-  GROUPED_MOTIF_T *gmotif;
-  int i;
-  time_t end_time;
-  clock_t end_clock;
-  tab = "  ";
-  buffer = NULL;
-  buffer_len = 0;
-
-  DEBUG_MSG(NORMAL_VERBOSE, "Outputting XML\n");
-  //create histograms
-  create_histograms(options->margin, options->bin, bin_max, options->pvalue_cutoff, options->outdir, 
-      primary_motif, secondary_motifs, options->create_eps, options->create_png, options->create_for_redundant);
-  //make xml output file
-  xml_file = make_path_to_file(options->outdir, SPAMO_XML_FILE);
-  if ((xml_output = fopen(xml_file, "w")) == NULL) {
-    die("Could not open output file \"%s\" for writing.\n", xml_file);
-  }
-
-  fputs(xml_indicator, xml_output);
-  fputs(spamo_dtd, xml_output);
-  fputs("<spamo version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", xml_output);
-  output_model(xml_output, argc, argv, options, bin_max, tab, 1, &buffer, &buffer_len);
-  fprintf(xml_output, "%s<files>\n", tab);
-  output_sequence_database(xml_output, sequence_db, tab, 2, &buffer, &buffer_len);
-  output_motif_database(xml_output, primary_db, tab, 2, &buffer, &buffer_len);
-  for (i = 0; i < arraylst_size(secondary_dbs); ++i) {
-    output_motif_database(xml_output, (MOTIF_DB_T*)arraylst_get(i, secondary_dbs), tab, 2, &buffer, &buffer_len);
-  }
-  fprintf(xml_output, "%s</files>\n", tab);
-  fprintf(xml_output, "%s<primary_motif>\n", tab);
-  output_motif(xml_output, 0, primary_motif, tab, 2, &buffer, &buffer_len);
-  for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
-    gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
-    output_secondary_motif_xml(xml_output, gmotif->best, n_secondary_motifs,
-      gmotif->others, options->margin, options->bin, tab, 2, &buffer, &buffer_len);
-  }
-  fprintf(xml_output, "%s</primary_motif>\n", tab);
-  time(&end_time);
-  end_clock = clock();
-  fprintf(xml_output, "%s<run_time cpu=\"%3.1f\" real=\"%3.1f\"/>\n", tab, ((double)(end_clock - start_clock)) / CLOCKS_PER_SEC, difftime(end_time, start_time));
-  fputs("</spamo>\n", xml_output);
-  fclose(xml_output);
-  if (buffer != NULL) free(buffer);
-  buffer = NULL;
-  free(xml_file);
 }
 
 /**************************************************************************
@@ -1842,30 +1715,6 @@ void output_html(
     die("Found another JSON replacement!\n");
   }
   htmlwr_destroy(html);
-}
-
-/**************************************************************************
- * Outputs html from xml
- **************************************************************************/
-void output_html_old(SPAMO_OPTIONS_T *options) {
-  char *xsl_path, *xml_path, *html_path;
-  if (!options->xslt) return;
-  xml_path = make_path_to_file(options->outdir, SPAMO_XML_FILE);
-  xsl_path = make_path_to_file(get_meme_etc_dir(), SPAMO_XSL_FILE);
-  html_path = make_path_to_file(options->outdir, SPAMO_HTML_FILE);
-  if (!file_exists(xsl_path)) {
-    fprintf(stderr, "Warning: Can not find SpaMo xml to html stylesheet file \"%s\". Skiping creation of html.\n", xsl_path);
-    goto cleanup;
-  }
-  if (!file_exists(xml_path)) {
-    fprintf(stderr, "Warning: Can not find SpaMo xml file \"%s\". Skiping creation of html.\n", xsl_path);
-    goto cleanup;
-  }
-  print_xml_filename_to_filename_using_stylesheet(xml_path, xsl_path, html_path);
-cleanup:
-  free(xsl_path);
-  free(xml_path);
-  free(html_path);
 }
 
 /**************************************************************************
