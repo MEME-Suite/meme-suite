@@ -232,7 +232,7 @@
     <url-pattern>/cgi-bin/echo.cgi</url-pattern>
   </servlet-mapping>
 
-  <!-- provide non-CGI mappings so it still works on meme.nbcr.net where CGI is intercepted -->
+  <!-- provide non-CGI mappings so it still works on servers where CGI is intercepted -->
   <servlet-mapping>
     <servlet-name>MemeRequest</servlet-name>
     <url-pattern>/utilities/meme_request</url-pattern>

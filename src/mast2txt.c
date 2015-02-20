@@ -284,7 +284,7 @@ void output_mast_txt(PARSER_STATE_T * ps) {
   fprintf(mast_out,
 "\tMAST version %s (Release date: %.*s)\n\n"
 "\tFor further information on how to interpret these results or to get\n"
-"\ta copy of the MAST software please access http://meme.nbcr.net.\n",
+"\ta copy of the MAST software please access http://meme-suite.org .\n",
     ps->version, i, ps->release);
   fprintf(mast_out,"%s\n", stars);
 

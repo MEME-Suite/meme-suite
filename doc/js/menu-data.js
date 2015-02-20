@@ -485,6 +485,6 @@ MemeMenu.data = {
       ]
     }
   ],
-  "opal_site": "http://opal.nbcr.net/"
+  "opal_site": "http://sourceforge.net/projects/opaltoolkit/"
 };
 MemeMenu.script_loaded();
