@@ -865,7 +865,8 @@ sub centrimo {
 
   my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
   my @args = ('-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
-    $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bgfile', $seqs->{BFILE});
+    $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bfile', $seqs->{BFILE});
+  push(@args, '-alph', $seqs->{ALPH_FILE}) if (defined($seqs->{ALPH_FILE}));
   push(@args, '-local') if $opts->{CENTRIMO_LOCAL};
   push(@args, '-score', $opts->{CENTRIMO_SCORE}) if (defined($opts->{CENTRIMO_SCORE}));
   push(@args, '-maxreg', $opts->{CENTRIMO_MAXREG}) if (defined($opts->{CENTRIMO_MAXREG}));
@@ -959,7 +960,9 @@ sub tomtom {
   my $tomtom_dir = catdir($opts->{OUT_DIR}, $prog.'_tomtom_out');
   my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $tomtom_dir, 
     '-min-overlap', 5, '-dist', 'pearson', '-evalue', '-thresh', 1.0, '-no-ssc',
-    '-bfile', $seqs->{BFILE}, $input_motifs, @{$opts->{DBS}});
+    '-bfile', $seqs->{BFILE});
+  push(@args, '-xalph') if (defined($seqs->{ALPH_FILE}));
+  push(@args, $input_motifs, @{$opts->{DBS}});
   &run_job($opts, $registry, $job_name, ['bg', $prog], {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($tomtom_dir, 'tomtom.html'), NAME => 'TOMTOM HTML'},
@@ -1203,9 +1206,9 @@ sub spamo {
     my $job_id = 'spamo'.($i+1);
     my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($i+1));
     my @args = ('-verbosity', 1, '-oc', $spamo_dir, '-bgfile', $seqs->{BFILE},
-      '-primary', $key_motif->{id}, $seqs->{ORIGINAL},
-      $key_motif->{file}, @motif_files);
-
+      '-primary', $key_motif->{id});
+    push(@args, '-xalph') if (defined($seqs->{ALPH_FILE}));
+    push(@args, $seqs->{ORIGINAL}, $key_motif->{file}, @motif_files);
     &run_job($opts, $registry, $job_id, [], {
         PROG => 'spamo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [
           {FILE => catfile($spamo_dir, 'spamo.html'), NAME => 'SpaMo HTML'},
