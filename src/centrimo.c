@@ -59,7 +59,7 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 // Structure for tracking centrimo command line parameters.
 typedef struct options {
-  ALPH_T* alphabet; // Alphabet (DNA only for the moment)
+  ALPH_T* alphabet; // Alphabet
 
   bool allow_clobber; // Allow overwriting of files in output directory.
   bool scan_both_strands; // Scan forward and reverse strands.
@@ -272,7 +272,9 @@ static void usage(char *format, ...) {
     "                               in the <sequence file> (positive sequences) with\n"
     "                               the same regions in these sequences\n"
     "                               (negative sequences) using Fisher's exact test\n\n"
-    "     --bgfile <background>    background frequency model for PWMs;\n"
+    "     --alph <alph file>       Name of the file containing a custom alphabet,\n"
+    "                              which specifies that motifs should be converted;\n\n"
+    "     --bfile <background>    background frequency model for PWMs;\n"
     "                               default: base frequencies in input sequences\n\n"
     "     --local                  compute the enrichment of all regions;\n"
     "                               default: enrichment of central regions only\n\n"
