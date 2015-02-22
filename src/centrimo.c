@@ -1249,7 +1249,7 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source,
   arraylst_fit(motifs);
   if (read_motifs > 0) {
     // check the alphabet
-    if (!alph_equal(alph, mread_get_alphabet(mread))) {
+    if (!alph_equal(alph, get_motif_alph((MOTIF_T*)arraylst_peek(motifs)))) {
       die("Expected %s alphabet motifs\n", alph_name(alph));
     }
     // get the background
