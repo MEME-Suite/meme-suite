@@ -1,14 +1,12 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
-import RSATWS.*;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import org.apache.commons.io.IOUtils;
 import org.sqlite.SQLiteDataSource;
 
-import javax.xml.rpc.ServiceException;
 import java.io.*;
-import java.rmi.RemoteException;
 import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -43,32 +41,132 @@ public class RsatUpdater extends SequenceUpdater {
     this.retain = getConfInt(conf, "retain", 1, null, 1);
   }
 
-  protected List<RsatSource> queryAvailableOrganisms() throws ServiceException, RemoteException {
-    progress.setTask("Querying Avaliable Genomes", 0, -1);
-    List<RsatSource> sources = new ArrayList<RsatSource>();
-    // RSAT does not give version information anywhere I can find so timestamps are the best I can do
-    long timestamp = System.currentTimeMillis();
-    RSATWebServicesLocator service = new RSATWebServicesLocator();
-    RSATWSPortType proxy = service.getRSATWSPortType();
-    SupportedOrganismsRequest request = new SupportedOrganismsRequest();
-    request.setOutput("client");
-    request.setFormat("tab");
-    request.setTaxon("");
-    SupportedOrganismsResponse res = proxy.supported_organisms(request);
-    String data = res.getClient();
-    int pos = 0;
-    int nextPos;
-    while ((nextPos = data.indexOf('\n', pos)) != -1) {
-      sources.add(new RsatSource(data.substring(pos, nextPos), timestamp, start, end));
-      pos = nextPos + 1;
+  private class StoreErrorMessage extends Thread {
+    private InputStream stream;
+    private StringBuilder message;
+    private boolean done;
+    public StoreErrorMessage(InputStream stream) {
+      this.stream = stream;
+      message = new StringBuilder();
+      done = false;
     }
-    logger.log(Level.INFO, "RSAT lists " + sources.size() + " supported organisms; the last one is " +
-        sources.get(sources.size() - 1).getOrganism());
-    // it seems each actual line is terminated by a newline so the last line is empty
-    return sources;
+    public void run() {
+      BufferedReader in = null;
+      try {
+        in = new BufferedReader(new InputStreamReader(stream));
+        String line;
+        while ((line = in.readLine()) != null) {
+          message.append(line);
+          message.append("\n");
+        }
+        in.close(); in = null;
+      } catch (IOException e) {
+        logger.log(Level.SEVERE, "IO error reading output", e);
+      } finally {
+        synchronized (this) {
+          done = true;
+          this.notify();
+        }
+        if (in != null) {
+          try {
+            in.close();
+          } catch (IOException e) {
+            //ignore
+          }
+        }
+      }
+    }
+    public String getMessage() throws InterruptedException {
+      synchronized (this) {
+        while(!done) {
+          this.wait();
+        }
+      }
+      return message.toString();
+    }
   }
 
-  protected void downloadSequence(RsatSource source) throws ServiceException, IOException {
+  private class RsatSupportedOrganisms extends Thread {
+    private InputStream stream;
+    private List<RsatSource> sources;
+    private long timestamp;
+    private boolean done;
+    public RsatSupportedOrganisms(InputStream stream) {
+      this.stream = stream;
+      sources = new ArrayList<RsatSource>();
+      timestamp = System.currentTimeMillis();
+      done = false;
+    }
+    public void run() {
+      BufferedReader in = null;
+      try {
+        in = new BufferedReader(new InputStreamReader(stream));
+        String line;
+        while ((line = in.readLine()) != null) {
+          line = line.trim();
+          if (!line.isEmpty()) sources.add(new RsatSource(line, timestamp, start, end));
+        }
+        in.close(); in = null;
+      } catch (IOException e) {
+        logger.log(Level.SEVERE, "IO error reading output from rsat-supported-organisms", e);
+      } finally {
+        synchronized (this) {
+          done = true;
+          this.notify();
+        }
+        if (in != null) {
+          try {
+            in.close();
+          } catch (IOException e) {
+            //ignore
+          }
+        }
+      }
+    }
+    public List<RsatSource> getSources() throws InterruptedException {
+      synchronized (this) {
+        while(!done) {
+          this.wait();
+        }
+      }
+      return sources;
+    }
+  }
+
+  protected List<RsatSource> queryAvailableOrganisms() throws IOException, InterruptedException {
+    String exe = new File(binDir, "rsat-supported-organisms").getPath();
+    ProcessBuilder processBuilder = new ProcessBuilder(exe);
+    processBuilder.redirectErrorStream(true);
+    Process process = processBuilder.start();
+    // log any error message that it outputs
+    StoreErrorMessage stderr = new StoreErrorMessage(process.getErrorStream());
+    stderr.start();
+    // read the organisms that it outputs
+    RsatSupportedOrganisms stdout = new RsatSupportedOrganisms(process.getInputStream());
+    stdout.start();
+    // wait for process to exit
+    try {
+      process.waitFor();
+    } catch (InterruptedException e) {
+      // exit ASAP
+      process.destroy();
+      while (true) {
+        try {
+          process.waitFor();
+          break;
+        } catch (InterruptedException e2) {
+          // ignore
+        }
+      }
+      throw e;
+    }
+    if (process.exitValue() != 0) {
+      throw new IOException("rsat-supported-organisms failed:\n" + stderr.getMessage());
+    }
+    return stdout.getSources();
+  }
+
+  protected void downloadSequence(RsatSource source) throws IOException, InterruptedException {
     progress.setTask("Downloading " + source, 0, -1);
     // create the downloads directory if it does not exist
     File downloadDir = new File(dbDir, "downloads");
@@ -81,31 +179,22 @@ public class RsatUpdater extends SequenceUpdater {
       throw new IOException("Unable to create download directory \"" +
           downloadDir + "\" as the mkdirs command failed!");
     }
+    // create a process to download the sequence from RSAT
+    String exe = new File(binDir, "rsat-retrieve-seq").getPath();
+    ProcessBuilder processBuilder = new ProcessBuilder(exe,
+        "-start", Integer.toString(source.getStart()),
+        "-end", Integer.toString(source.getEnd()),
+        source.getOrganism());
+    processBuilder.redirectErrorStream(true);
+    Process process = processBuilder.start();
+    StoreErrorMessage stderr = new StoreErrorMessage(process.getErrorStream());
+    stderr.start();
+    // copy the sequence to a file
     File target = new File(downloadDir, source.getLocalName());
-    logger.log(Level.INFO, "Retrieving " + source + " from RSAT web services to \"" + target + "\".");
-    RSATWebServicesLocator service = new RSATWebServicesLocator();
-    RSATWSPortType proxy = service.getRSATWSPortType();
-    RetrieveSequenceRequest request = new RetrieveSequenceRequest();
-    request.setOutput("client");
-    request.setOrganism(source.getOrganism());
-    request.setAll(1);
-    request.setNoorf(1);
-    request.setFrom(source.getStart());
-    request.setTo(source.getEnd());
-    request.setFeattype("");
-    request.setType("upstream");
-    request.setFormat("fasta");
-    request.setLw(50);
-    request.setLabel("id,name");
-    request.setLabel_sep("");
-    request.setNocom(0);
-    request.setRepeat(0);
-    request.setImp_pos(0);
-    RetrieveSequenceResponse response = proxy.retrieve_seq(request);
     Writer out = null;
     try {
       out =  new OutputStreamWriter(new FileOutputStream(target), "UTF-8");
-      out.write(response.getClient());
+      IOUtils.copy(process.getInputStream(), out);
       out.close();
       out = null;
     } finally {
@@ -115,6 +204,28 @@ public class RsatUpdater extends SequenceUpdater {
         } catch (IOException e) { /* ignore */ }
       }
     }
+    // wait for process to exit (since the file stream is closed I'm expecting this to happen right away)
+    try {
+      process.waitFor();
+    } catch (InterruptedException e) {
+      // exit ASAP
+      process.destroy();
+      while (true) {
+        try {
+          process.waitFor();
+          break;
+        } catch (InterruptedException e2) {
+          // ignore
+        }
+      }
+      throw e;
+    }
+    // check if we failed
+    if (process.exitValue() != 0) {
+      if (!target.delete()) logger.log(Level.WARNING, "Failed to cleanup file: " + target);
+      throw new IOException("rsat-retrieve-seq failed:\n" + stderr.getMessage());
+    }
+    // we succeeded so store the file with the rest of the information
     source.setSourceFile(target);
   }
 
@@ -124,8 +235,11 @@ public class RsatUpdater extends SequenceUpdater {
       logger.log(Level.INFO, "Starting RSAT update");
       List<RsatSource> genomes = queryAvailableOrganisms();
       if (genomes.isEmpty()) {
-        logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
+        logger.log(Level.SEVERE, "Empty supported organism list from RSAT!");
         return null;
+      } else {
+        logger.log(Level.INFO, "RSAT lists " + genomes.size() + " supported organisms; the last one is " +
+            genomes.get(genomes.size() - 1).getOrganism());
       }
       progress.setTask("Excluding Pre-exisiting Genomes", 0, -1);
       // query the database to see which organisms we already have
@@ -153,8 +267,6 @@ public class RsatUpdater extends SequenceUpdater {
     } catch (ExecutionException e) { // only thrown by sequence processor
       cancelWorkerTasks();
       logger.log(Level.SEVERE, "Abandoning RSAT update due to failure to process sequences!", e);
-    } catch (ServiceException e) {
-      logger.log(Level.SEVERE, "Abandoning RSAT update!", e);
     } catch (SQLException e) {
       logger.log(Level.SEVERE, "Abandoning RSAT update!", e);
     } catch (IOException e) {

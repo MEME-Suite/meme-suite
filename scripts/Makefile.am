@@ -107,6 +107,8 @@ BUILT_UTILS = \
   nmica2meme \
   priority2meme \
   psp-gen \
+  rsat-retrieve-seq \
+  rsat-supported-organisms \
   rna2meme \
   scpd2meme \
   sites2meme \
