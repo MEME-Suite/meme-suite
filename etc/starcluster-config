@@ -70,21 +70,32 @@ KEY_LOCATION=~/.ssh/meme-suite-uswest-2.pem
 # DEFAULT_TEMPLATE setting in the [global] section above. See the next section
 # on defining multiple templates.
 
-[cluster memecluster2]
+[cluster memecluster]
 KEYNAME = meme-suite-uswest-2
-CLUSTER_SIZE = 4
+CLUSTER_SIZE = 2
 ##CLUSTER_USER = meme
 CLUSTER_SHELL = bash
-NODE_IMAGE_ID = ami-4f451e7f
-NODE_INSTANCE_TYPE = m3.medium
-MASTER_IMAGE_ID = ami-4f451e7f
+NODE_IMAGE_ID = ami-59edcb69
+NODE_INSTANCE_TYPE = m3.large
+MASTER_IMAGE_ID = ami-35b49405
 MASTER_INSTANCE_TYPE = m3.medium
-VOLUMES = memetools, memedata
-DISABLE_QUEUE=True
-PLUGINS = condor
+VOLUMES = memetools, memedata, memeuser
+PLUGINS = 
+
+[volume memetools]
+VOLUME_ID = vol-ae5dd5a1
+MOUNT_PATH = /mnt/meme_tools
+
+[volume memedata]
+VOLUME_ID = vol-51e7765e
+MOUNT_PATH = /home/meme_data
+
+[volume memeuser]
+VOLUME_ID = vol-48225247
+MOUNT_PATH = /home/meme
 
 # change this to the name of one of the keypair sections defined above
-[cluster memecluster]
+[cluster memecluster-old]
 KEYNAME = meme-suite-uswest-2
 # number of ec2 instances to launch
 CLUSTER_SIZE = 2
@@ -136,7 +147,6 @@ NODE_INSTANCE_TYPE = m3.medium
 # list of plugins to load after StarCluster's default setup routines (OPTIONAL)
 # see "Configuring StarCluster Plugins" below on how to define plugin sections
 #PLUGINS = createusers, condor
-PLUGINS = condor
 # list of permissions (or firewall rules) to apply to the cluster's security
 # group (OPTIONAL).
 #PERMISSIONS = ssh, http
@@ -209,14 +219,6 @@ PLUGINS = condor
 # MOUNT_PATH = /mydata
 # PARTITION = 2
 
-[volume memetools]
-VOLUME_ID = vol-ae5dd5a1
-MOUNT_PATH = /mnt/meme_tools
-
-[volume memedata]
-VOLUME_ID = vol-51e7765e
-MOUNT_PATH = /home/meme_data
-
 ############################################
 ## Configuring Security Group Permissions ##
 ############################################
@@ -227,9 +229,9 @@ MOUNT_PATH = /home/meme_data
 
 # open port 80 on the cluster to the world
 # [permission http]
-# IP_PROTOCOL = tcp
-# FROM_PORT = 80
-# TO_PORT = 80
+IP_PROTOCOL = tcp
+FROM_PORT = 80
+TO_PORT = 80
 
 # open https on the cluster to the world
 # [permission https]
