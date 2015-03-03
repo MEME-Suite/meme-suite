@@ -12,8 +12,10 @@ rsat-retrieve-seq - Downloads the requested sequence from RSAT and writes it to 
 rsat-retrieve-seq [options] <organism>
 
  Options: 
-  -start <pos> Sequence read starting position relative to predicted TSS; default -1000
-  -end <pos>   Sequence read end position relative to predicted TSS; default 200
+  -help               Display this help message.
+  -server <WSDL URL>  Select the server.
+  -start <pos>        Sequence read starting position relative to predicted TSS; default -1000
+  -end <pos>          Sequence read end position relative to predicted TSS; default 200
  
  Reads the sequence specified from RSAT and writes it to standard out.
 
@@ -33,9 +35,10 @@ use Data::Dumper;
 
 sub main {
   my $help = 0; # FALSE
+  my $server = 'http://pedagogix-tagc.univ-mrs.fr/rsat/web_services/RSATWS.wsdl';
   my $start = -1000;
   my $end = 200;
-  GetOptions("help|?" => \$help, "start=i" => \$start, "end=i" => \$end) or pod2usage(2);
+  GetOptions("help|?" => \$help, "server=s" => \$server, "start=i" => \$start, "end=i" => \$end) or pod2usage(2);
   pod2usage(0) if $help;
   my ($organism) = @ARGV;
   pod2usage(-msg => "Organism must be specified", -exitval => 2) unless defined $organism;
@@ -106,7 +109,7 @@ sub main {
     'imp_pos' => 0
   );
 
-  my $wsdl = XML::LibXML->new->parse_file('http://pedagogix-tagc.univ-mrs.fr/rsat/web_services/RSATWS.wsdl');
+  my $wsdl = XML::LibXML->new->parse_file($server);
   my $proxy = XML::Compile::WSDL11->new($wsdl);
   # Generating a request message based on the WSDL
   my $client = $proxy->compileClient('retrieve_seq');

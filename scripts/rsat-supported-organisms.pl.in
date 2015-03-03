@@ -12,7 +12,8 @@ rsat-supported-organisms - Downloads the list of supported organisms.
 rsat-supported-organisms [options]
 
  Options: 
-  -help   Display this help message
+  -help               Display this help message
+  -server <WSDL URL>  Select the server.
  
  Downloads the list of supported organisms and writes it to standard output.
 
@@ -28,7 +29,8 @@ use Data::Dumper;
 
 sub main {
   my $help = 0; # FALSE
-  GetOptions("help|?" => \$help) or pod2usage(2);
+  my $server = 'http://pedagogix-tagc.univ-mrs.fr/rsat/web_services/RSATWS.wsdl';
+  GetOptions("help|?" => \$help, "server=s" => \$server) or pod2usage(2);
   pod2usage(0) if $help;
 
   #
@@ -58,7 +60,7 @@ sub main {
     'format' => 'tab'
   );
 
-  my $wsdl = XML::LibXML->new->parse_file('http://pedagogix-tagc.univ-mrs.fr/rsat/web_services/RSATWS.wsdl');
+  my $wsdl = XML::LibXML->new->parse_file($server);
   my $proxy = XML::Compile::WSDL11->new($wsdl);
   # Generating a request message based on the WSDL
   my $client = $proxy->compileClient('supported_organisms');
