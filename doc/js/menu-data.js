@@ -454,8 +454,14 @@ MemeMenu.data = {
       "topics": [
         {
           "title": "MEME Suite .org",
-          "info": "The main MEME Site site.",
+          "info": "The main MEME Suite site.",
           "url": "http://meme-suite.org",
+          "absolute": true
+        },
+        {
+          "title": "MEME Suite .org 2",
+          "info": "The alternate main MEME Suite site.",
+          "url": "http://alternate.meme-suite.org",
           "absolute": true
         },
         {

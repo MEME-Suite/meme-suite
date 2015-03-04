@@ -189,7 +189,7 @@ public final class SQL {
     "  INNER JOIN tblListingMotif AS lm ON l.id = lm.listingId\n" +
     "  INNER JOIN tblMotifFile AS m ON m.id = lm.motifFileId\n" +
     "WHERE l.categoryId = ? AND (m.alphabet & ?) != 0\n" +
-    "  GROUP BY l.id";
+    "  GROUP BY l.id"; // Note these should not be sorted, we want ordering as in the csv file
   /** Select listings of a sequence category */
   public static final String SELECT_SEQUENCE_LISTINGS_OF_CATEGORY =
     "SELECT l.id, l.name, l.description,\n" +
@@ -197,7 +197,8 @@ public final class SQL {
     "FROM tblListing AS l\n" +
     "  INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
     "WHERE l.categoryId = ? AND s.obsolete = 0 AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
-    "  GROUP BY l.id";
+    "  GROUP BY l.id\n" +
+    "ORDER BY l.name ASC";
   public static final String SELECT_LISTING =
     "SELECT name, description\n" +
     "FROM tblListing WHERE id = ?";
