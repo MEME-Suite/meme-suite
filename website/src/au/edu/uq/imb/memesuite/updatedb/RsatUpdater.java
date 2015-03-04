@@ -50,13 +50,14 @@ public class RsatUpdater extends SequenceUpdater {
     }
     // when no servers defined assume default servers
     if (servers.isEmpty()) {
+      logger.log(Level.INFO, "No RSAT servers in configuration file, using defaults.");
       Properties defaultConf = new Properties();
       try {
         defaultConf.load(RsatUpdater.class.getResourceAsStream("RsatUpdater.properties"));
         for (String key : defaultConf.stringPropertyNames()) {
           if (key.startsWith("server.") && key.length() > 7) {
             String serverName = key.substring(7);
-            String serverURL = conf.getProperty(key);
+            String serverURL = defaultConf.getProperty(key);
             this.servers.put(serverName, serverURL);
           }
         }
