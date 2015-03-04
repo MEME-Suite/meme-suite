@@ -1056,7 +1056,8 @@ void rsc_get_scores(int argc, char *argv[]) {
     }
 
     if (RANKSUM_METHOD == args.pvalue_method) {
-      corrected_p_val = rsc_bonferroni_correction(result->pboth, number_of_tests);
+      //corrected_p_val = rsc_bonferroni_correction(result->pboth, number_of_tests);
+      corrected_p_val = rsc_bonferroni_correction(result->pright, number_of_tests);
       if (corrected_p_val <= args.pvalue_report_threshold) {
         rsc_print_results("%i. Ranksum p-values of motif %s top %i seqs "
             "(left,right,twotailed): %.4g %.4g %.4g U-value: %.4g (Corrected "
@@ -1307,30 +1308,36 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
       ta_obs += rankings[j]->pwm_rank; //We consider the pwm to tell us what's positive
     }
 
-    if (QUICK_RS == args.rs_method) {
-      //This thing is working backwards.
-      // Should be: r = ranksum_from_stats(n, na, ta_obs);
-      r = ranksum_from_stats(n, n - na, n*(n+1)/2 - ta_obs);
-    } else {
-      // Beware 2d array pointer arithmetic.
-      // This needs to be fixed badly.
-      r = ranksum_from_sets(results[motif_index*2] + (j+1), seq_num-(j+1), 
-          results[motif_index*2], j+1);
-    }
+    // Compute p-value if at allowed partition point
+    if (args.fix_partition <= 0 || j == args.fix_partition) {
+      if (QUICK_RS == args.rs_method) {
+	//This thing is working backwards.
+	// Should be: r = ranksum_from_stats(n, na, ta_obs);
+	// Note: 1.0 is needed to force float arithmetic to avoid overflow
+	r = ranksum_from_stats(n, n - na, n*(n+1.0)/2 - ta_obs);
+      } else {
+	// Beware 2d array pointer arithmetic.
+	// This needs to be fixed badly.
+	r = ranksum_from_sets(results[motif_index*2] + (j+1), seq_num-(j+1), 
+	    results[motif_index*2], j+1);
+      }
 
-    if (args.verbose >= HIGH_VERBOSE) {
-      fprintf(stderr, "Ranksum p-values of motif %s top %i seqs "
-          "(left,right,twotailed): %g %g %g U-value: %.4g \n",
-          get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, 
-          RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r), RSR_get_u(r));
-    }
-    //Add to our motif list
-    if (lowest_pval > RSR_get_p_right(r)) {
-      lowest_pval = RSR_get_p_right(r);
-      init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs, motif_index*2), j+1,
-          RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r),
-          RSR_get_u(r));
-    }
+      if (args.verbose >= HIGH_VERBOSE) {
+	fprintf(stderr, "Ranksum p-values of motif %s top %i seqs "
+	    "(left,right,twotailed): %g %g %g U-value: %.4g \n",
+	    get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, 
+	    RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r), RSR_get_u(r));
+      }
+      //Add to our motif list
+      if (lowest_pval > RSR_get_p_right(r)) {
+	lowest_pval = RSR_get_p_right(r);
+	init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs, motif_index*2), j+1,
+	    RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r),
+	    RSR_get_u(r));
+      }
+      // Exit loop if fixed partition
+      if (args.fix_partition) break;  
+    } // possible partition
 
   }
 

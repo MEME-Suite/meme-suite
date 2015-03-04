@@ -203,13 +203,15 @@ RSR_T *ranksum_from_stats(
 	if (pa < pb){							// make sure we get the accuracy on
 		mww->p_right = pa;					// the smaller of the p-values
 		mww->p_left = 1.0-pa;				// due to numerical issues
-		mww->p_twotailed = 2.0 * pa;
+		//mww->p_twotailed = 2.0 * pa;
 	} else {
 		mww->p_left = pb;
 		mww->p_right = 1.0-pb;
-		mww->p_twotailed = 2.0 * pb;
+		//mww->p_twotailed = 2.0 * pb;
 	}
+	mww->p_twotailed = mww->p_right < mww->p_left ? 2*mww->p_right : 2*mww->p_left;
 	mww->u = ua;
+        //fprintf(stderr, "na= %d nb= %d R1 (ta_obs)= %f ta_max= %f U = %f\n", na, nb, ta_obs, ta_max, ua);
 	return mww;
 }
 
