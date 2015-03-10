@@ -198,7 +198,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     FileCoord.Name primaryName = namer.createName("primary.meme");
     FileCoord.Name secondariesName = namer.createName("secondaries.meme");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);

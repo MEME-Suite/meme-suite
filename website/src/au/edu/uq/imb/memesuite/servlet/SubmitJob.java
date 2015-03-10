@@ -3,6 +3,7 @@ package au.edu.uq.imb.memesuite.servlet;
 import java.io.*;
 import java.nio.CharBuffer;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.*;
 
 import javax.activation.DataHandler;
@@ -610,8 +611,10 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     return email;
   }
 
-  protected void submitOpalJob(E data, HttpServletResponse response)
+  protected void submitOpalJob(UUID userId, E data, HttpServletResponse response)
       throws ServletException, IOException {
+    // store user ID
+    storeUniqueId(userId, response);
     // launch job
     JobInputType in = new JobInputType();
     in.setArgList(data.cmd());
@@ -644,8 +647,8 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       }
       {
         InputFileType file = new InputFileType();
-        file.setContents(data.email().getBytes("UTF-8"));
-        file.setName("address_file");
+        file.setContents(userId.toString().getBytes("UTF-8"));
+        file.setName("uuid");
         files[i] = file;
       }
     }
@@ -675,11 +678,36 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     verify.set("version", this.msp.getVersion());
     verify.set("data", json.toString());
     verify.output(response.getWriter());
-    HTMLSub verifyMessage = makeVerificationEmail(this.tmplEmail, data,
-        subOut.getJobID(), now, expiry);
-    WebUtils.sendmail(msp, data.email(), msp.getSiteContact(),
-        this.programName + " Submission Information (job " + subOut.getJobID() + ")",
-        verifyMessage.toString());
+    if (data.email() != null) {
+      HTMLSub verifyMessage = makeVerificationEmail(this.tmplEmail, data,
+          subOut.getJobID(), now, expiry);
+      WebUtils.sendmail(msp, data.email(), msp.getSiteContact(),
+          this.programName + " Submission Information (job " + subOut.getJobID() + ")",
+          verifyMessage.toString());
+    }
+  }
+
+  protected UUID requestUniqueId(HttpServletRequest request) {
+    UUID uuid = null;
+    for (Cookie cookie : request.getCookies()) {
+      if (cookie.getName().equals("meme_uuid")) {
+        try {
+          uuid = UUID.fromString(cookie.getValue());
+        } catch (IllegalArgumentException e) {
+          break;
+        }
+      }
+    }
+    if (uuid == null) uuid = UUID.randomUUID();
+    return uuid;
+  }
+
+  protected void storeUniqueId(UUID uuid, HttpServletResponse response) {
+    // update the cookie information
+    Cookie cookie = new Cookie("meme_uuid", uuid.toString());
+    cookie.setMaxAge((int)TimeUnit.SECONDS.convert(365, TimeUnit.DAYS));
+    cookie.setPath("/");
+    response.addCookie(cookie);
   }
 
   @Override
@@ -691,12 +719,13 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   @Override
   public void doPost(HttpServletRequest request, HttpServletResponse response) 
       throws IOException, ServletException {
+    UUID uuid = requestUniqueId(request);
     if (request.getParameter("search") != null) {
       SubmitJob.JobFeedback feedback = this.new JobFeedback();
       E data = checkParameters(feedback, request);
       try {
         if (!feedback.hasErrors()) {
-          this.submitOpalJob(data, response);
+          this.submitOpalJob(uuid, data, response);
         } else {
           feedback.displayErrors(response);
         }

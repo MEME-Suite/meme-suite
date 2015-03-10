@@ -193,7 +193,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     FileCoord namer = new FileCoord();
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     // create the job data
     Data data =  new Data();
     boolean error = true;
