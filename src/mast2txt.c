@@ -12,6 +12,7 @@
 
 #include "binary-search.h"
 #include "red-black-tree.h"
+#include "sax-parser-utils.h"
 #include "utils.h"
 
 /*debugging macros {{{*/
@@ -202,14 +203,6 @@ struct sequence {
   int hit_pos;   //the next hit position to use
 };
 
-typedef struct charbuf CHARBUF_T;
-struct charbuf {
-  int (*accept) (char);
-  char *buffer;
-  int pos;
-  int size;
-};
-
 typedef struct parser_state PARSER_STATE_T;
 struct parser_state {
   char *txt_file_name;
@@ -239,16 +232,10 @@ struct parser_state {
   MAST_MOTIFS_T motifs;
   SEQUENCE_T current_seq;
   CHARBUF_T characters;
+  ATTRBUF_T attrbuf;
   RBTREE_T *postponed_scores;
 };
 
-typedef struct multi MULTI_T;
-struct multi {
-  int count;
-  char **options;
-  int *outputs;
-  int *target;
-};
 /*}}}*/
 
 /* output mast text {{{*/
@@ -297,7 +284,7 @@ void output_mast_txt(PARSER_STATE_T * ps) {
   fprintf(mast_out,
 "\tMAST version %s (Release date: %.*s)\n\n"
 "\tFor further information on how to interpret these results or to get\n"
-"\ta copy of the MAST software please access http://meme.nbcr.net.\n",
+"\ta copy of the MAST software please access http://meme-suite.org .\n",
     ps->version, i, ps->release);
   fprintf(mast_out,"%s\n", stars);
 
@@ -1191,12 +1178,6 @@ void destroy_sequence(SEQUENCE_T *seq) {
 /* }}} */
 
 /* parsing helper functions {{{*/
-int compare_pstrings(const void *v1, const void *v2) {
-  char *str1, *str2;
-  str1 = *((char**)v1);
-  str2 = *((char**)v2);
-  return strcmp(str1, str2);
-}
 
 int compare_scores(const void *v1, const void *v2) {
   const SCORE_T *sc1, *sc2;
@@ -1239,44 +1220,10 @@ int compare_scores(const void *v1, const void *v2) {
   return 0;
 }
 
-int ld_str(char *value, void *data) {
+int ld_copy_str(char *value, void *data) {
   copy_string((char**)data, value);
   return 0;
 }
-
-int ld_char(char *value, void *data) {
-  int i;
-  char c;
-  for (i = 0; value[i] != '\0'; ++i) {
-    if (!isspace(value[i])) break;
-  }
-  //check that we found something
-  if (value[i] == '\0') {
-    return -1;
-  }
-  c = value[i];
-  //check that it was the only thing to be found
-  for (++i; value[i] != '\0'; ++i) {
-    if (!isspace(value[i])) return -2;
-  }
-  //set the value
-  *((char*)data) = c;
-  return 0;
-}
-
-int ld_int(char *value, void *data) {
-  long parsed_value;
-  char *end_ptr;
-  errno = 0;
-  parsed_value = strtol(value, &end_ptr, 10);
-  if (end_ptr == value) return -1;
-  if (errno) return errno;
-  if (parsed_value > INT_MAX || parsed_value < INT_MIN) return ERANGE;
-  *((int*)data) = (int)parsed_value;
-  return 0;
-}
-
-
 
 int ld_llong(char *value, void *data) {
   long long parsed_value;
@@ -1289,71 +1236,33 @@ int ld_llong(char *value, void *data) {
   return 0;
 }
 
-int ld_double(char *value, void *data) {
-  double parsed_value;
-  char *end_ptr;
-  errno = 0;
-  parsed_value = strtod(value, &end_ptr);
-  if (end_ptr == value) return -1;
-  if (errno && errno != ERANGE) return errno;
-  *((double*)data) = parsed_value;
-  return 0;
-}
-
-int ld_multi(char *value, void *data) {
-  int found;
-  MULTI_T *attr;
-  attr = (MULTI_T*)data;
-  found = binary_search(&value, attr->options, attr->count, sizeof(char*), compare_pstrings);
-  if (found >= 0) {
-    *(attr->target) = attr->outputs[found];
-    return 0;
-  } else {
-    return -1;
+void mast_attribute_error(void *state, int error_code, char *tag, char *name, char *value) {
+  switch (error_code) {
+    case PARSE_ATTR_DUPLICATE:
+      DEBUG_FMT(QUIET_VERBOSE, "Already parsed %s::%s.\n", tag, name);
+      break;
+    case PARSE_ATTR_BAD_VALUE:
+      DEBUG_FMT(QUIET_VERBOSE, "Bad value \"%s\" for %s::%s.\n", value, tag, name);
+      break;
+    case PARSE_ATTR_MISSING:
+      DEBUG_FMT(QUIET_VERBOSE, "Missing required attribute %s::%s.\n", tag, name);
+      break;
   }
 }
 
-void parse_attributes(PARSER_STATE_T *ps, char *tag, const xmlChar **attrs, 
+void parse_mast_attributes(PARSER_STATE_T *ps, char *tag, const xmlChar **attrs, 
     int count, char **names, int (**parsers)(char*, void*), void **parser_data, BOOLEAN_T *required) {
-  int i, found;
-  BOOLEAN_T done[count];
-  for (i = 0; i < count; ++i) done[i] = FALSE;
-  for (i = 0; attrs[i] != NULL; i += 2) {
-    found = binary_search(attrs+i, names, count, sizeof(char*), compare_pstrings);
-    if (found >= 0) {
-      int (*parser)(char*, void*);
-      void* data;
-      if (done[found]) {
-        ps->state = PS_ERROR;
-        DEBUG_FMT(QUIET_VERBOSE, "Already parsed %s::%s.\n", tag, names[found]);
-        continue;
-      }
-      done[found] = TRUE;
-      parser = parsers[found];
-      data = parser_data[found];
-      if (parser((char*)attrs[i+1], data)) {
-        ps->state = PS_ERROR;
-        DEBUG_FMT(QUIET_VERBOSE, "Bad value \"%s\" for %s::%s.\n", (char*)attrs[i+1], tag, names[found]);
-        continue;
-      }
-    }
-  }
-  for (i = 0; i < count; ++i) {
-    if (required[i] && !done[i]) {
-      ps->state = PS_ERROR;
-      DEBUG_FMT(QUIET_VERBOSE, "Missing required attribute %s::%s.\n", tag, names[i]);
-    }
-  }
+  parse_attributes(mast_attribute_error, ps, tag, attrs, count, names, parsers, parser_data, required, NULL);
 }
 /*}}}*/
 
 /* parse mast start tag {{{*/
 void start_ele_mast(PARSER_STATE_T *ps, const xmlChar **attrs) {
   char* names[2] = {"release", "version"};
-  int (*parsers[2])(char*, void*) = {ld_str, ld_str};
+  int (*parsers[2])(char*, void*) = {ld_copy_str, ld_copy_str};
   void *data[2] = {&(ps->release), &(ps->version)};
   BOOLEAN_T required[2] = {TRUE, TRUE};
-  parse_attributes(ps, "mast", attrs, 2, names, parsers, data, required);
+  parse_mast_attributes(ps, "mast", attrs, 2, names, parsers, data, required);
 }
 /*}}}*/
 
@@ -1377,7 +1286,7 @@ void start_ele_remove_correlated(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int (*parsers[1])(char*, void*) = {ld_multi};
   void *data[1] = {&multi_value};
   BOOLEAN_T required[1] = {TRUE};
-  parse_attributes(ps, "remove_correlated", attrs, 1, names, parsers, data, required);
+  parse_mast_attributes(ps, "remove_correlated", attrs, 1, names, parsers, data, required);
 }
 
 void start_ele_strand_handling(PARSER_STATE_T *ps, const xmlChar **attrs) {
@@ -1388,7 +1297,7 @@ void start_ele_strand_handling(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int (*parsers[1])(char*, void*) = {ld_multi};
   void *data[1] = {&multi_value};
   BOOLEAN_T required[1] = {TRUE};
-  parse_attributes(ps, "strand_handling", attrs, 1, names, parsers, data, required);
+  parse_mast_attributes(ps, "strand_handling", attrs, 1, names, parsers, data, required);
 }
 
 void start_ele_translate_dna(PARSER_STATE_T *ps, const xmlChar **attrs) {
@@ -1399,7 +1308,7 @@ void start_ele_translate_dna(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int (*parsers[1])(char*, void*) = {ld_multi};
   void *data[1] = {&multi_value};
   BOOLEAN_T required[1] = {TRUE};
-  parse_attributes(ps, "translate_dna", attrs, 1, names, parsers, data, required);
+  parse_mast_attributes(ps, "translate_dna", attrs, 1, names, parsers, data, required);
 }
 
 void end_ele_max_seq_evalue(PARSER_STATE_T *ps) {
@@ -1417,7 +1326,7 @@ void start_ele_adj_hit_pvalue(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int (*parsers[1])(char*, void*) = {ld_multi};
   void *data[1] = {&multi_value};
   BOOLEAN_T required[1] = {TRUE};
-  parse_attributes(ps, "adj_hit_pvalue", attrs, 1, names, parsers, data, required);
+  parse_mast_attributes(ps, "adj_hit_pvalue", attrs, 1, names, parsers, data, required);
 }
 
 void end_ele_max_hit_pvalue(PARSER_STATE_T *ps) {
@@ -1453,10 +1362,10 @@ void start_ele_alphabet(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int outs_type[2] = {FALSE, TRUE};
   MULTI_T multi_type = {.count = 2, .options = opts_type, .outputs = outs_type, .target = &(ps->alphabet.dna)};
   char* names[3] = {"bg_file", "bg_source", "type"};
-  int (*parsers[3])(char*, void*) = {ld_str, ld_multi, ld_multi};
+  int (*parsers[3])(char*, void*) = {ld_copy_str, ld_multi, ld_multi};
   void *data[3] = {&(ps->alphabet.bg_file), &multi_bg_source, &multi_type};
   BOOLEAN_T required[3] = {FALSE, TRUE, TRUE};
-  parse_attributes(ps, "alphabet", attrs, 3, names, parsers, data, required);
+  parse_mast_attributes(ps, "alphabet", attrs, 3, names, parsers, data, required);
   if (ps->state == PS_IN_ALPHABET) {
     if (ps->translate_dna) {
       if (!(ps->alphabet.dna)) {
@@ -1490,17 +1399,17 @@ void start_ele_letter(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int (*parsers[3])(char*, void*) = {ld_multi, ld_double, ld_char};
   void *data[3] = {&multi_ambig, &(sym->bg_value), &(sym->symbol)};
   BOOLEAN_T required[3] = {FALSE, FALSE, TRUE};
-  parse_attributes(ps, "letter", attrs, 3, names, parsers, data, required);
+  parse_mast_attributes(ps, "letter", attrs, 3, names, parsers, data, required);
 }
 /*}}}*/
 
 /* parse motifs {{{*/
 void start_ele_motifs(PARSER_STATE_T *ps, const xmlChar **attrs) {
   char* names[3] = {"last_mod_date", "name", "source"};
-  int (*parsers[3])(char*, void*) = {ld_str, ld_str, ld_str};
+  int (*parsers[3])(char*, void*) = {ld_copy_str, ld_copy_str, ld_copy_str};
   void *data[3] = {&(ps->motifs.last_mod_date), &(ps->motifs.name), &(ps->motifs.source)};
   BOOLEAN_T required[3] = {TRUE, TRUE, TRUE};
-  parse_attributes(ps, "motifs", attrs, 3, names, parsers, data, required);
+  parse_mast_attributes(ps, "motifs", attrs, 3, names, parsers, data, required);
 }
 
 void start_ele_motif(PARSER_STATE_T *ps, const xmlChar **attrs) {
@@ -1519,12 +1428,12 @@ void start_ele_motif(PARSER_STATE_T *ps, const xmlChar **attrs) {
   MULTI_T multi_bad = {.count = 2, .options = opts_bad, .outputs = outs_bad, .target = &(motif->bad)};
 
   char* names[7] = {"bad", "best_f", "best_r", "id", "name", "num", "width"}; 
-  int (*parsers[7])(char*, void*) = {ld_multi, ld_str, 
-    ld_str, ld_str, ld_str, 
+  int (*parsers[7])(char*, void*) = {ld_multi, ld_copy_str, 
+    ld_copy_str, ld_copy_str, ld_copy_str, 
     ld_int, ld_int};
   void *data[7] = {&multi_bad, &(motif->best_f), &(motif->best_r), &(motif->id), &(motif->name), &(motif->num), &(motif->width)};
   BOOLEAN_T required[7] = {FALSE, TRUE, FALSE, TRUE, TRUE, TRUE, TRUE};
-  parse_attributes(ps, "motif", attrs, 7, names, parsers, data, required);
+  parse_mast_attributes(ps, "motif", attrs, 7, names, parsers, data, required);
 
   if (ps->state == PS_IN_MOTIF) {
     //check the length of the consensus
@@ -1572,10 +1481,10 @@ void start_ele_correlation(PARSER_STATE_T *ps, const xmlChar **attrs) {
   id_a = NULL;
   id_b = NULL;
   char* names[3] = {"motif_a", "motif_b", "value"};
-  int (*parsers[3])(char*, void*) = {ld_str, ld_str, ld_double};
+  int (*parsers[3])(char*, void*) = {ld_copy_str, ld_copy_str, ld_double};
   void *data[3] = {&id_a, &id_b, &correlation};
   BOOLEAN_T required[3] = {TRUE, TRUE, TRUE};
-  parse_attributes(ps, "correlation", attrs, 3, names, parsers, data, required);
+  parse_mast_attributes(ps, "correlation", attrs, 3, names, parsers, data, required);
   //error check
   if (ps->state == PS_IN_CORRELATION) {
     //find the motifs
@@ -1607,7 +1516,7 @@ void start_ele_nos(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int (*parsers[1])(char*, void*) = {ld_int};
   void *data[1] = {&(ps->motifs.diagram_remain)};
   BOOLEAN_T required[1] = {TRUE};
-  parse_attributes(ps, "nos", attrs, 1, names, parsers, data, required);
+  parse_mast_attributes(ps, "nos", attrs, 1, names, parsers, data, required);
 }
 
 void start_ele_expect(PARSER_STATE_T *ps, const xmlChar **attrs) {
@@ -1615,10 +1524,10 @@ void start_ele_expect(PARSER_STATE_T *ps, const xmlChar **attrs) {
   char *motif_id = NULL;
   MAST_MOTIF_T *motif;
   char *names[3] = {"gap", "motif", "pos"};
-  int (*parsers[3])(char*, void*) = {ld_int, ld_str, ld_int};
+  int (*parsers[3])(char*, void*) = {ld_int, ld_copy_str, ld_int};
   void *data[3] = {&gap, &motif_id, &pos};
   BOOLEAN_T required[3] = {TRUE, TRUE, TRUE};
-  parse_attributes(ps, "expect", attrs, 3, names, parsers, data, required);
+  parse_mast_attributes(ps, "expect", attrs, 3, names, parsers, data, required);
   if (ps->state == PS_IN_EXPECT) {
     motif = rbtree_get(ps->motifs.lookup, motif_id);
     if (motif) {
@@ -1698,10 +1607,10 @@ void start_ele_database(PARSER_STATE_T *ps, const xmlChar **attrs) {
   MULTI_T multi_type = {.count = 2, .options = opts_type, .outputs = outs_type, .target = &(db->is_dna)};
 
   char *names[8] = {"id", "last_mod_date", "name", "num", "residue_count", "seq_count", "source", "type"};
-  int (*parsers[8])(char*, void*) = {ld_str, ld_str, ld_str, ld_int, ld_llong, ld_int, ld_str, ld_multi};
+  int (*parsers[8])(char*, void*) = {ld_copy_str, ld_copy_str, ld_copy_str, ld_int, ld_llong, ld_int, ld_copy_str, ld_multi};
   void *data[8] = {&(db->id), &(db->last_mod_date), &(db->name), &(db->num), &(db->residue_count), &(db->seq_count), &(db->source), &multi_type};
   BOOLEAN_T required[8] = {TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE};
-  parse_attributes(ps, "database", attrs, 8, names, parsers, data, required);
+  parse_mast_attributes(ps, "database", attrs, 8, names, parsers, data, required);
   rbtree_put(databases->lookup, db->id, db);
 }
 
@@ -1721,10 +1630,10 @@ void start_ele_sequence(PARSER_STATE_T *ps, const xmlChar **attrs) {
   seq->has_score2 = FALSE;
 
   char *names[6] = {"comment","db","id","length","name", "num"};
-  int (*parsers[6])(char*, void*) = {ld_str, ld_str, ld_str, ld_llong, ld_str, ld_int};
+  int (*parsers[6])(char*, void*) = {ld_copy_str, ld_copy_str, ld_copy_str, ld_llong, ld_copy_str, ld_int};
   void *data[6] = {&(seq->comment), &db_id, &(seq->id), &(seq->length), &(seq->name), &(seq->num)};
   BOOLEAN_T required[6] = {FALSE, TRUE, TRUE, TRUE, TRUE, TRUE};
-  parse_attributes(ps, "sequence", attrs, 6, names, parsers, data, required);
+  parse_mast_attributes(ps, "sequence", attrs, 6, names, parsers, data, required);
   if (ps->state == PS_IN_SEQUENCE) {
     seq->db = rbtree_get(ps->databases.lookup, db_id);
     if (!seq->db) {
@@ -1751,7 +1660,7 @@ void start_ele_score(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int (*parsers[4])(char*, void*) = {ld_double, ld_double, ld_multi, ld_multi};
   void *data[4] = {&combined_pvalue, &evalue, &multi_frame, &multi_strand};
   BOOLEAN_T required[4] = {TRUE, TRUE, FALSE, TRUE};
-  parse_attributes(ps, "score", attrs, 4, names, parsers, data, required);
+  parse_mast_attributes(ps, "score", attrs, 4, names, parsers, data, required);
   if (ps->state == PS_IN_SCORE) {
     SCORE_T *score;
     if (strand == 0 || strand == 1) {
@@ -1787,7 +1696,7 @@ void start_ele_seg(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int (*parsers[1])(char*, void*) = {ld_llong};
   void *data[1] = {&(seg->start)};
   BOOLEAN_T required[1] = {TRUE};
-  parse_attributes(ps, "seg", attrs, 1, names, parsers, data, required);
+  parse_mast_attributes(ps, "seg", attrs, 1, names, parsers, data, required);
 }
 
 void end_ele_data(PARSER_STATE_T *ps) {
@@ -1817,10 +1726,10 @@ void start_ele_hit(PARSER_STATE_T *ps, const xmlChar **attrs) {
 
   char *motif_id = NULL;
   char *names[7] = {"gap", "match", "motif", "pos", "pvalue", "strand", "translation"};
-  int (*parsers[7])(char*, void*) = {ld_llong, ld_str, ld_str, ld_llong, ld_double, ld_multi, ld_str};
+  int (*parsers[7])(char*, void*) = {ld_llong, ld_copy_str, ld_copy_str, ld_llong, ld_double, ld_multi, ld_copy_str};
   void *data[7] = {&(hit->gap), &(hit->match), &(motif_id), &(hit->pos), &(hit->pvalue), &multi_strand, &(hit->translated)};
   BOOLEAN_T required[7] = {TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, ps->translate_dna};
-  parse_attributes(ps, "hit", attrs, 7, names, parsers, data, required);
+  parse_mast_attributes(ps, "hit", attrs, 7, names, parsers, data, required);
   //check for problems
   if (ps->state == PS_IN_HIT) {
     hit->motif = rbtree_get(ps->motifs.lookup, motif_id);
@@ -1961,7 +1870,7 @@ void start_ele_runtime(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int (*parsers[1])(char*, void*) = {ld_double};
   void *data[1] = {&(ps->runtime)};
   BOOLEAN_T required[1] = {TRUE};
-  parse_attributes(ps, "runtime", attrs, 1, names, parsers, data, required);
+  parse_mast_attributes(ps, "runtime", attrs, 1, names, parsers, data, required);
 }
 /*}}}*/
 
@@ -1989,6 +1898,8 @@ void handle_start_doc(void *ctx) {
   ps->characters.size = 10;
   ps->characters.pos = 0;
   ps->characters.buffer[0] = '\0';
+  // setup attribute buffer
+  attrbuf_init(&(ps->attrbuf));
   //set up alphabet
   ps->alphabet.symbols = NULL;
   //set up motifs
@@ -2002,6 +1913,7 @@ void handle_start_doc(void *ctx) {
 void handle_end_doc(void *ctx) {
   PARSER_STATE_T *ps = (PARSER_STATE_T*)ctx;
   //TODO cleanup
+  attrbuf_free(&(ps->attrbuf));
   if (ps->version) free(ps->version);
   if (ps->release) free(ps->release);
   fclose(ps->save);
@@ -2010,50 +1922,30 @@ void handle_end_doc(void *ctx) {
   fclose(ps->note_file);
 }
 
-int accept_all(char ch) {
-  return 1;
-}
 
-int accept_not_isspace(char ch) {
-  return !isspace(ch);
-}
-
+/*****************************************************************************
+ * Handle the characters within elements. Only accepts characters
+ * that pass the character filter. If a filter is not set then it doesn't
+ * store anything.
+ ****************************************************************************/
 void handle_characters(void *ctx, const xmlChar *ch, int len) {
-  CHARBUF_T *buf;
-  int i, start, end, accepted;
-  int (*accept) (char);
   PARSER_STATE_T *ps = (PARSER_STATE_T*)ctx;
-  accept = ps->characters.accept;
-  buf = &(ps->characters);
-  if (accept) {
-    i = 0;
-    while (i < len) {
-      //find how many to skip
-      for (; i < len; ++i) if (accept((char)ch[i])) break;
-      if (i >= len) return; //nothing left
-      start = i;
-      //find how many to accept
-      for (++i; i < len; ++i) if (!(accept((char)ch[i]))) break;
-      end = i;
-      accepted = end - start;
-      //increase buffer size if needed
-      if ((buf->pos + accepted) >= buf->size) {
-        buf->size = buf->pos + accepted + 1;
-        buf->buffer = mm_realloc(buf->buffer, buf->size * sizeof(char));
-      }
-      //copy over the characters to the buffer
-      for (i = start; i < end; ++i) {
-        buf->buffer[(buf->pos)++] = (char)ch[i];
-      }
-      buf->buffer[buf->pos] = '\0';
+  if (ps->state == PS_ERROR) return;
+  if (ps->udepth) {//we don't know where we are!
+    /*
+    if (ps->callbacks->characters_unknown) {
+      ps->callbacks->characters_unknown(ps->invoker_state, ch, len);
     }
+    */
+  } else {
+    store_xml_characters(&(ps->characters), (const char*)ch, len);
   }
 }
 
 #define DO_START_ELE(_expected_,_transition_,_char_accept_) \
   if (strcmp((char*)name, #_expected_ ) == 0) { \
     ps->state = _transition_; \
-    start_ele_ ## _expected_ (ps, attrs); \
+    start_ele_ ## _expected_ (ps, translate_attributes(&(ps->attrbuf), attrs)); \
     ps->characters.accept = _char_accept_; \
     break; \
   }
@@ -2064,10 +1956,6 @@ void handle_characters(void *ctx, const xmlChar *ch, int len) {
     ps->characters.accept = _char_accept_; \
     break; \
   }
-
-#define IGNORE NULL
-#define ALL_CHARS accept_all
-#define ALL_BUT_SPACE accept_not_isspace
 
 void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
   PARSER_STATE_T *ps = (PARSER_STATE_T*)ctx;

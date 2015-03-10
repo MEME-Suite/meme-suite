@@ -9,6 +9,7 @@
 
 #include "binary-search.h"
 #include "sax-parser-utils.h"
+#include "regex-utils.h"
 
 /*****************************************************************************
  * Compare two pointers to strings. Used to binary search the attributes.
@@ -18,6 +19,121 @@ int compare_pstrings(const void *v1, const void *v2) {
   str1 = *((char**)v1);
   str2 = *((char**)v2);
   return strcmp(str1, str2);
+}
+
+/*****************************************************************************
+ * Initilize the ATTRBUF_T
+ ****************************************************************************/
+void attrbuf_init(ATTRBUF_T *buf) {
+  memset(buf, 0, sizeof(ATTRBUF_T));
+  regcomp_or_die("XML entitity pattern", &(buf->pattern), "&(quot|amp|apos|lt|gt|#[0-9]+|#x[A-Za-z0-9]+);", REG_EXTENDED);
+  buf->attrs_size = 4;
+  buf->attrs = mm_malloc(sizeof(xmlChar*) * buf->attrs_size);
+  buf->buffer_size = 128;
+  buf->buffer = mm_malloc(sizeof(char) * buf->buffer_size);
+}
+
+/*****************************************************************************
+ * Free the ATTRBUF_T
+ ****************************************************************************/
+void attrbuf_free(ATTRBUF_T *buf) {
+  if (buf->buffer != NULL) free(buf->buffer);
+  if (buf->attrs != NULL) free(buf->attrs);
+  regfree(&(buf->pattern));
+  memset(buf, 0, sizeof(ATTRBUF_T));
+}
+
+/*****************************************************************************
+ * Translates any &X; into the represented symbol, stores the values temporally
+ * in the ATTRBUF_T.
+ ****************************************************************************/
+const xmlChar** translate_attributes(ATTRBUF_T *buf, const xmlChar **attrs) {
+  int i, length, entityLen, codepointLen;
+  long codepoint;
+  regmatch_t matches[2];
+  char *buffer;
+  // check that we actually have attributes
+  if (attrs == NULL) return NULL;
+  // measure the strings and count the attributes
+  for (i = 0, length = 0; attrs[i] != NULL && attrs[i+1] != NULL; i += 2) {
+    if (regexec_or_die("XML entity check", &(buf->pattern), (const char *)attrs[i+1], 2, matches, 0)) {
+      length += strlen((const char *)attrs[i+1]) + 1;
+    }
+  }
+  // if we don't need to modify anything then go ahead and use the original attributes
+  if (length == 0) return attrs;
+  // allocate enough space for a null terminated list of attributes
+  if (buf->attrs_size < i) {
+    buf->attrs_size = i + 1;
+    buf->attrs = mm_realloc(buf->attrs, sizeof(xmlChar*) * buf->attrs_size);
+  }
+  // allocate enough space for the strings
+  if (buf->buffer_size < length) {
+    buf->buffer_size = length;
+    buf->buffer = mm_realloc(buf->buffer, sizeof(char) * buf->buffer_size);
+  }
+  // rewrite the attributes that have character entities
+  buffer = buf->buffer;
+  for (i = 0; attrs[i] != NULL && attrs[i+1] != NULL; i += 2) {
+    char *value;
+    // set the key attribute
+    buf->attrs[i] = attrs[i];
+    // set the value attribute (but we will change this if it contains character entities)
+    buf->attrs[i+1] = attrs[i+1];
+    // determine if we need to modify the value attribute
+    value = (char*)attrs[i+1];
+    if (regexec_or_die("XML entity check", &(buf->pattern), value, 2, matches, 0)) {
+      // point the value attribute at the buffer
+      buf->attrs[i+1] = (xmlChar*)buffer;
+      // copy the string and replace character entities
+      do {
+        // copy the bit before the &
+        strncpy(buffer, value, matches[0].rm_so);
+        buffer += matches[0].rm_so;
+        // now translate the character entity
+        if (value[matches[1].rm_so] == '#') { // number
+          entityLen = matches[1].rm_eo - matches[1].rm_so;
+          if (value[matches[1].rm_so + 1] == 'x') { // base 16
+            strncpy(buffer, value+(matches[1].rm_so + 2), entityLen - 2);
+            buffer[entityLen - 2] = '\0';
+            codepoint = strtol(buffer, NULL, 16);
+          } else { // base 10
+            strncpy(buffer, value+(matches[1].rm_so + 1), entityLen - 1);
+            buffer[entityLen - 1] = '\0';
+            codepoint = strtol(buffer, NULL, 10);
+          }
+          unicode_to_string(codepoint, buffer, &codepointLen);
+          buffer += codepointLen;
+        } else if (regex_cmp(matches+1, value, "lt") == 0) {
+          buffer[0] = '<';
+          buffer++;
+        } else if (regex_cmp(matches+1, value, "gt") == 0) {
+          buffer[0] = '>';
+          buffer++;
+        } else if (regex_cmp(matches+1, value, "amp") == 0) {
+          buffer[0] = '&';
+          buffer++;
+        } else if (regex_cmp(matches+1, value, "quot") == 0) {
+          buffer[0] = '"';
+          buffer++;
+        } else if (regex_cmp(matches+1, value, "apos") == 0) {
+          buffer[0] = '\'';
+          buffer++;
+        } else {
+          die("This should be unreachable because the pattern should not match any other alternatives");
+        }
+        // move the value pointer to after the character entity
+        value += matches[0].rm_eo;
+      } while (regexec_or_die("XML entity check", &(buf->pattern), value, 2, matches, 0));
+      // copy the remaining characters
+      for (; value[0] != '\0'; value++, buffer++) buffer[0] = value[0];
+      buffer[0] = '\0';
+      buffer++;
+    }
+  }
+  // NULL terminate the buffer
+  buf->attrs[i] = NULL;
+  return buf->attrs;
 }
 
 /*****************************************************************************

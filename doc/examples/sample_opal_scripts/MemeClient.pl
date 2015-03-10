@@ -1,7 +1,7 @@
-# This script submits a FASTA file to the MEME web service at NBCR
+# This script submits a FASTA file to the MEME web service at meme-suite.org 
 # and downloads the resulting output to the directory meme_out.
 # Based on the script pdb2pqrclient.pl included in the 1.92 Opal-Perl
-# toolkit, available at http://opal.nbcr.net/
+# toolkit, available at http://sourceforge.net/projects/opaltoolkit/
 
 use strict;
 use warnings;
@@ -19,8 +19,8 @@ my ($location, $memeService, $req, $commandline,
     $status, $jobid, $output_dir, $dir_count, $index_url);
 
 # Set the location of our service as well as the name of the FASTA file to input
-# A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
-$location = "http://nbcr-222.ucsd.edu/opal2/services/MEME_4.9.1";
+# A list of meme-suite.org services can be found at http://meme-suite.org/opal2/dashboard?command=serviceList
+$location = "http://meme-suite.org/opal2/services/MEME_4.9.1";
 $fastaFile = "crp0.fasta";
 
 # Instantiate a new service object to interact with.  Pass it the service location

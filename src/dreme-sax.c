@@ -94,6 +94,7 @@ typedef struct ps PS_T;
 struct ps {
   int state;                // the state code (see PS codes)
   int udepth;               // the depth of unknown tags (disabled)
+  ATTRBUF_T attrbuf;
   CHARBUF_T characters;     // a buffer to store characters between elements
   LINKLST_T *expected_stack;// a queue of expected states
   DREME_IO_XML_CALLBACKS_T *callbacks; // callbacks to the user
@@ -792,7 +793,7 @@ void handle_dreme_characters(void *ctx, const xmlChar *ch, int len) {
   if (strcasecmp((char*)name, #_expected_ ) == 0) { \
     if (dreme_update_es(ps, _transition_ )) { \
       ps->state = _transition_; \
-      _call_ (ps, attrs); \
+      _call_ (ps, translate_attributes(&(ps->attrbuf), attrs)); \
       ps->characters.accept = _char_accept_; \
     } \
     break; \
@@ -961,6 +962,7 @@ void* create_dreme_io_xml_sax_context(void *user_data, DREME_IO_XML_CALLBACKS_T 
   buf->buffer[0] = '\0';
   buf->size = 10;
   buf->pos = 0;
+  attrbuf_init(&(ps->attrbuf));
   //set up expected queue
   ps->expected_stack = linklst_create();
   return ps;
@@ -973,6 +975,7 @@ void destroy_dreme_io_xml_sax_context(void *ctx) {
   PS_T *ps = (PS_T*)ctx;
   if (ps->motif_id) free(ps->motif_id);
   free(ps->characters.buffer);
+  attrbuf_free(&(ps->attrbuf));
   linklst_destroy_all(ps->expected_stack, free);
   free(ps);
 }

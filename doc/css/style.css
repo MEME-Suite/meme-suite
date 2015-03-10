@@ -309,6 +309,20 @@ div.meme {
   display: none;
 }
 
+.header_blurb .blurb .sample_output {
+  display: inline;
+}
+.header_blurb .blurb .manual_link {
+  display: inline;
+}
+
+.man.blurb .sample_output {
+  display: inline;
+}
+.man.blurb .manual_link {
+  display: none;
+}
+
 .man.blurb {
   font-size: 16px;
   font-family: inherit;
@@ -328,10 +342,6 @@ div.meme {
   font-style: normal;
   font-weight: bold;
   color: red;
-}
-
-.blurb nav {
-  display: inline;
 }
 
 h2.meme {

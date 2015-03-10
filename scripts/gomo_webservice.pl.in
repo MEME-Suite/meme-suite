@@ -207,17 +207,9 @@ for (my $i = 0; $i < scalar(@db_file_pairs); $i += 2) {
   push(@cismls, $cisml);
 }
 
-# Run meme2images
-run_prog(
-  PROG => 'meme2images',
-  ARGS => ['-png', $motifs, 'logos'],
-  BIN => '@BINDIR@',
-  ALL_FILE => $messages
-);
-
 # Run gomo on output of AMA
 my @gomo_args = ('--nostatus', '--verbosity', 1, '--oc', '.', 
-  '--images', 'logos');
+  '--motifs', $motifs);
 push(@gomo_args, '--dag', $godag) if (defined($godag));
 push(@gomo_args, '--t', $t) if (defined($t));
 push(@gomo_args, '--shuffle_scores', $shuffle_scores) if (defined($shuffle_scores));

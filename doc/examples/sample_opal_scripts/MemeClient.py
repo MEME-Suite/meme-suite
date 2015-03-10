@@ -1,4 +1,4 @@
-# This script submits a FASTA file to the MEME web service at NBCR
+# This script submits a FASTA file to the MEME web service at meme-suite.org 
 # and downloads the resulting output to the directory meme_out.
 # Based on the script pdb2pqrclient.pl included in the 2.0.0 Opal-Python
 # toolkit, available at http://sourceforge.net/projects/opaltoolkit/ and 
@@ -17,8 +17,8 @@ from urlparse import urlparse
 from ZSI.TC import String
 
 # Set the location of our service
-# A list of NBCR services can be found at http://nbcr-222.ucsd.edu/opal2/dashboard?command=serviceList
-serviceURL = "http://nbcr-222.ucsd.edu/opal2/services/MEME_4.9.1"
+# A list of meme-suite.org services can be found at http://meme-suite.org/opal2/dashboard?command=serviceList
+serviceURL = "http://meme-suite.org/opal2/services/MEME_4.9.1"
 
 # Instantiate a new service object to interact with.  Pass it the service location
 appLocator = AppServiceLocator()

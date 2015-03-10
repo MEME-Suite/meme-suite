@@ -42,7 +42,9 @@
 #include "array-list.h"
 #include "binary-search.h"
 #include "buffer.h"
+#include "ceqlogo.h"
 #include "cisml.h"
+#include "ceqlogo.h"
 #include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
@@ -51,14 +53,17 @@
 #include "io.h"
 #include "linked-list.h"
 #include "merger.h"
+#include "motif-in.h"
 #include "projrel.h"
 #include "qvalue.h"
 #include "ranksum_test.h"
 #include "read_csv.h"
 #include "red-black-tree.h"
 #include "simple-getopt.h"
+#include "string-builder.h"
 #include "string-list.h"
 #include "xml-util.h"
+#include "xml-out.h"
 
 #define min(a,b)      (a<b)?a:b
 #define max(a,b)      (a<b)?b:a
@@ -211,6 +216,7 @@ struct ama_list {
 
 typedef struct ama_group AMA_GROUP_T;
 struct ama_group {
+  MOTIF_T *motif;
   AMA_LIST_T **species;
   int species_count;
 };
@@ -623,6 +629,7 @@ void start_xml_output(FILE *xml_output,
   fputs("<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" "
       "version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", xml_output);
 
+  STR_T *buf = str_create(10);
   // create command line
   char *command = NULL;
   int lc = strlen(program_name);
@@ -645,30 +652,32 @@ void start_xml_output(FILE *xml_output,
   }
   command[lc] = '\0';
   // output program state 
-  fprintf(xml_output,"\t<program name=\"%s\"\n"
-      "\t\t\t seed=\"%" PRIu32 "\"\n"
-      "\t\t\t cmd=\"%s\"\n"
-      "\t\t\t gene_url=\"%s\"\n"
+  fprintf(xml_output,"\t<program name=\"%s\"\n\t\t\t seed=\"%" PRIu32 "\"\n",
+      xmlify(program_name, buf, true), seed);
+  fprintf(xml_output, "\t\t\t cmd=\"%s\"\n", xmlify(command, buf, true));
+  fprintf(xml_output, "\t\t\t gene_url=\"%s\"\n", xmlify(gene_url, buf, true));
+  fprintf(xml_output,
       "\t\t\t outdir=\"%s\" clobber=\"%s\" text_only=\"%s\"\n"
       "\t\t\t use_e_values=\"%s\" score_e_thresh=\"%g\"\n"
       "\t\t\t min_gene_count=\"%d\"", 
-      program_name, seed, command, gene_url, outdir, bool2txt(clobber), bool2txt(text_only), 
+      xmlify(outdir, buf, true), bool2txt(clobber), bool2txt(text_only), 
       bool2txt(use_e_values), score_e_thresh, min_gene_count);
   if (motifs != NULL) {
-    fprintf(xml_output, " motifs=\"%s", (char*)arraylst_get(0, motifs));
+    fprintf(xml_output, " motifs=\"%s", xmlify((char*)arraylst_get(0, motifs), buf, true));
     for (i = 1; i < arraylst_size(motifs); ++i) {
-      fprintf(xml_output, " %s", (char*)arraylst_get(i, motifs));
+      fprintf(xml_output, " %s", xmlify((char*)arraylst_get(i, motifs), buf, true));
     }
     fprintf(xml_output, "\"");
   }
   fprintf(xml_output, "\n\t\t\t shuffle_scores=\"%d\" q_threshold=\"%g\"\n\t\t\t>\n", shuffle_scores, q_threshold);
-  fprintf(xml_output,"\t\t<gomapfile path=\"%s\" />\n", go_map_file);
+  fprintf(xml_output,"\t\t<gomapfile path=\"%s\" />\n", xmlify(go_map_file, buf, true));
   for (i = 0; i < arraylst_size(ama_paths); ++i) {
-    fprintf(xml_output,"\t\t<seqscorefile path=\"%s\" />\n", (char*)arraylst_get(i, ama_paths));
+    fprintf(xml_output,"\t\t<seqscorefile path=\"%s\" />\n", xmlify((char*)arraylst_get(i, ama_paths), buf, true));
   }
   fprintf(xml_output, "\t</program>\n");
   // clean up
   free(command);
+  str_destroy(buf, false);
 }
 
 double get_ama_score(const void *scores_ptr, int index) {
@@ -816,6 +825,7 @@ AMA_GROUP_T* create_ama_score_group(int species_count) {
   AMA_GROUP_T *group;
 
   group = (AMA_GROUP_T*)mm_malloc(sizeof(AMA_GROUP_T));
+  group->motif = NULL;
   group->species_count = species_count;
   group->species = (AMA_LIST_T**)mm_calloc(species_count, sizeof(AMA_LIST_T*));
 
@@ -838,6 +848,7 @@ void destroy_ama_score_group(void *v1) {
     destroy_ama_score_list(group->species[i]);
   }
   free(group->species);
+  if (group->motif) destroy_motif(group->motif);
   free(group);
 }
 
@@ -1072,7 +1083,7 @@ void load_ama_scores(
           ama_file);
     }
     if (verbosity >= HIGHER_VERBOSE) {
-      fprintf(stderr, "Cisml file '%s' for species %d contains %d motifs with sequence scores.\n", 
+      fprintf(stderr, "CisML file '%s' for species %d contains %d motifs with sequence scores.\n", 
           ama_file, i, get_cisml_num_patterns(file));
     }
     if (i == 0) {
@@ -1091,7 +1102,7 @@ void load_ama_scores(
         node = rbtree_lookup(*motifs, accession, TRUE, &created);
         if (!created) {
           // the motif already has scores, this is strange so we should warn the user
-          fprintf(stderr, "Pattern %s appears more than once in cisml file '%s'."
+          fprintf(stderr, "Pattern %s appears more than once in CisML file '%s'."
               " Only the first occurance will be tested.\n", accession,
               ama_file);
           // clean up
@@ -1116,7 +1127,7 @@ void load_ama_scores(
           }
           if (m_scores->species[i] != NULL) {
             // the motif already has scores, this is strange so we should warn the user
-            fprintf(stderr, "Pattern %s appears more than once in cisml file '%s'."
+            fprintf(stderr, "Pattern %s appears more than once in CisML file '%s'."
                 " Only the first occurance will be tested.\n", accession,
                 ama_file);
           } else {
@@ -1325,8 +1336,8 @@ int intcmp(const void *v1, const void *v2) {
  * number of p-values.
  *************************************************************/
 void calculate_qvalues_and_output(
-    char *motif, 
-    char *logo,
+    char *motif_id, 
+    char *logo_path,
     BINS_T *bins, 
     FILE *xml_output,
     BOOLEAN_T text_only,
@@ -1336,9 +1347,10 @@ void calculate_qvalues_and_output(
     int best_genes_max // the maximum number of best genes to select, may have less selected
     ) 
 {
-  assert(motif != NULL);
+  assert(motif_id != NULL);
   assert(bins != NULL);
   
+  STR_T *buf = str_create(10);
   GOMO_RESULT_T *results = (GOMO_RESULT_T*)mm_malloc(sizeof(GOMO_RESULT_T)*bins->total_tuples);
 
   int i, j, k, num_dupes, running_total; 
@@ -1383,8 +1395,8 @@ void calculate_qvalues_and_output(
   );
   //output motif's results to xml
   if (!text_only) {
-    fprintf(xml_output,"\t<motif id=\"%s\" genecount=\"%d\"", motif, seq_scores->length);
-    if (logo) fprintf(xml_output," logo=\"%s\"", logo);
+    fprintf(xml_output,"\t<motif id=\"%s\" genecount=\"%d\"", xmlify(motif_id, buf, true), seq_scores->length);
+    if (logo_path) fprintf(xml_output," logo=\"%s\"", logo_path);
     fprintf(xml_output,">\n");
   }
   for (i = 0; i < bins->total_tuples; ++i) {
@@ -1399,12 +1411,13 @@ void calculate_qvalues_and_output(
 
     if (text_only) {
       fprintf(stdout, "%s\t%s\t%1.3e\t%1.3e\t%1.3e\n",
-          motif, term_id, score, pvalue, qvalue);
+          motif_id, term_id, score, pvalue, qvalue);
     } else {
-      fprintf(xml_output,"\t\t<goterm id=\"%s\" score=\"%1.3e\" pvalue=\"%1.3e\" qvalue=\"%1.3e\" annotated=\"%d\" group=\"\" "
+      fprintf(xml_output,"\t\t<goterm id=\"%s\" score=\"%1.3e\" "
+          "pvalue=\"%1.3e\" qvalue=\"%1.3e\" annotated=\"%d\" group=\"\" "
           "nabove=\"\" nbelow=\"\" implied=\"u\"\n"
           "\t\t\t\tname=\"\"",
-          term_id, score, pvalue, qvalue, annotated);
+          xmlify(term_id, buf, true), score, pvalue, qvalue, annotated);
       if (best_genes_max > 0) {
         int genes_found = 0;
         int target = min(best_genes_max, annotated);
@@ -1415,7 +1428,8 @@ void calculate_qvalues_and_output(
         for (j = 0; j < seq_scores->length; ++j) {
           AMA_SCORE_T *score = seq_scores->list+j;
           if (binary_search(&(score->seq_load_num), go_term_genes->seq_load_nums, go_term_genes->length, sizeof(int), intcmp) >= 0) {
-            fprintf(xml_output, "\t\t\t<gene id=\"%s\" rank=\"%d\" />\n", score->seq_id, j+1);
+            fprintf(xml_output, "\t\t\t<gene id=\"%s\" rank=\"%d\" />\n",
+                xmlify(score->seq_id, buf, true), j+1);
             if (++genes_found >= target) break;
           }
         }
@@ -1429,6 +1443,7 @@ void calculate_qvalues_and_output(
   //clean up
   free_array(score_array);
   free(results);
+  str_destroy(buf, false);
 }
 
 /*
@@ -1498,7 +1513,7 @@ void process_cmd_line(
     double *q_threshold,
     char ** map_path,
     char ** dag_path,
-    char ** imgs_path,
+    char ** motifs_path,
     ARRAYLST_T **ama_paths
   ) 
 {
@@ -1513,7 +1528,7 @@ void process_cmd_line(
   *min_gene_count = DEFAULT_MIN_GENE_COUNT;
   *q_threshold = DEFAULT_Q_VALUE_THRESHOLD;
   *dag_path = NULL;
-  *imgs_path = NULL;
+  *motifs_path = NULL;
 
   /**********************************************
    * COMMAND LINE PROCESSING
@@ -1524,7 +1539,7 @@ void process_cmd_line(
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"dag", REQUIRED_VALUE},
-    {"images", REQUIRED_VALUE},
+    {"motifs", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"shuffle_scores", REQUIRED_VALUE},
     {"motif",REQUIRED_VALUE},
@@ -1545,23 +1560,45 @@ void process_cmd_line(
     "USAGE: gomo [options] <GO-term database> <scoring file>+\n"
     "\n"
     "   Options:\n"
-    "     --o <output dir>               Name of the directory for output. Will not replace an existing directory.\n"
-    "     --oc <output dir>              Name of the directory for output. Will replace an existing directory. (default='gomo_out')\n"
-    "     --dag <GO DAG>                 Path to the optional Gene Ontology DAG to be used for highlighting the specific terms in the gomo xml output.\n"
-    "     --images <images dir>          Path to the directory containing the motif images from meme or the meme2images tool.\n"
-    "     --text                         FLAG Output in tab separated values format to standard out. Will not create a output directory or files.\n"
-    "     --motif <id>                   Limit results to specified motif. Option may be repeated with additional motifs. (default=all)\n"
-    "     --shuffle_scores <n>           Generate empirical nulls by shuffling the sequence = score assignment. Repeat n times. (default=1000)\n"
-    "     --score_E_thresh <double>      The E-value threshold above that all scored sequences obtain the same rank. (default=no threshold)\n"
-    "     --t <double>                   The q-value threshold considered significant. (default = 0.05, t >= 1.0 shows all results)\n"
-    "     --min_gene_count <n>           Only load go terms that are annotated with a minimum of n genes. (default = 1).\n"
-    "     --gs                           FLAG Use gene scores rather than p-values for the calculations.\n"
-    "     --seed <number>                Seed the random number generator. Different values will give slightly different outputs. (default = random)\n"
-    "     --nostatus                     FLAG Prevent reporting of progress updates to stderr.\n"
-    "     --verbosity [1|2|3|4]          1 = Quiet, 2 = Normal, 3 = High, 4 = Very High. (default 2)\n"
-    "     --version                      print the version and exit\n"
+    "     --o <output dir>      name of the directory for output. Will not replace\n" 
+    "                             an existing directory; default: 'gomo_out'\n"
+    "     --oc <output dir>     name of the directory for output. Will replace an\n"
+    "                             existing directory; default: 'gomo_out'\n"
+    "     --text                output tab separated values format to standard out\n"
+    "                             and don't create output directory or files;\n"
+    "                             default: create HTML and XML in <output dir>;\n"
+    "     --dag <godag>         path to the optional Gene Ontology DAG file to be\n"
+    "                             used for highlighting the specific terms in the\n"
+    "                             GOMo HTML output; default: no highlighting\n"
+    "     --motifs <motifs>     path to the optional motif file in MEME format\n"
+    "                             used to generate (all of the) scoring file(s);\n"
+    "                             used for adding sequence logos to HTML output;\n"
+    "                             default: no logos in output;\n"
+    "     --motif <id>          limit results to specified motif; option may \n"
+    "                             be repeated; default: use all motifs\n"
+    "     --shuffle_scores <n>  generate empirical null by shuffling the sequence\n"
+    "                             to score assignments and computing statistics <n>\n"
+    "                             times; default: <n>=1000\n"
+    "     --t <q>               the q-value threshold considered significant;\n"
+    "                             default: <q>=0.05, q >= 1.0 shows all results\n"
+    "     --score_E_thresh <E>  the score E-value threshold above which the same\n"
+    "                             rank is given to all sequences; \n"
+    "                             default: no threshold\n"
+    "     --min_gene_count <n>  only consider GO terms annotated with a at least\n"
+    "                             <n> genes; default: <n> = 1).\n"
+    "     --gs                  extract gene scores rather than p-values from the\n"
+    "                             CisML input file(s); default: use CisML p-values\n"
+    "     --seed <seed>         seed the random number generator; different\n"
+    "                             values of <seed> will give slightly different\n"
+    "                             outputs; default: <seed> is chosen randomly\n"
+    "     --nostatus            don't print progress messages to stderr\n"
+    "     --verbosity [1|2|3|4] control level of progress messages;\n"
+    "                             1 = Quiet, 2 = Normal, 3 = High, 4 = Very High;\n"
+    "                             default: 2\n"
+    "     --version              print the version and exit\n"
     "\n"
-    "   See doc/gomo.html for information on the formats of <GO-term database> and <scoring file>.\n"
+    "   See doc/gomo.html for information on the formats of <GO-term database>\n"
+    "   and <scoring file>.\n"
     "\n";
 
   // Parse the command line.
@@ -1598,8 +1635,8 @@ void process_cmd_line(
       *dag_path = option_value;
     }
     // motif images
-    else if (strcmp(option_name, "images") == 0) {
-      *imgs_path = option_value;
+    else if (strcmp(option_name, "motifs") == 0) {
+      *motifs_path = option_value;
     }
     else if (strcmp(option_name, "text") == 0) {
       *text_only = TRUE;  
@@ -1823,58 +1860,6 @@ BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN
   return TRUE; 
 }
 
-/*
- * clone_file
- * copy a file from one place to another
- */
-BOOLEAN_T clone_file(const char *src_dir, const char *src_file, const char *dest_dir, const char *dest_file) {
-  BOOLEAN_T success;
-  char *src_path, *dest_path;
-  src_path = make_path_to_file(src_dir, src_file);
-  dest_path = make_path_to_file(dest_dir, dest_file);
-  success = FALSE;
-  if (file_exists(src_path)) {
-    if (!duplicate_file(src_path, dest_path, TRUE)) {
-      exit(1);
-    }
-    success = TRUE;
-  } else if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Missing file \"%s\"\n", src_path);
-  }
-  free(src_path);
-  free(dest_path);
-  return success;
-}
-
-/*
- * Generates the name of a logo that would match a motif
- * Caller is responsible for freeing memory.
- */
-char* generate_logo_name(const char *motif_name) {
-  char *output, *output_ptr;
-  size_t i, prefix_len, motif_len, suffix_len, len;
-  prefix_len = strlen(LOGO_PREFIX);
-  motif_len = strlen(motif_name);
-  suffix_len = strlen(LOGO_SUFFIX);
-  len = prefix_len + motif_len + suffix_len + 1;
-  output = (char*)mm_malloc(sizeof(char)*len);
-  strncpy(output, LOGO_PREFIX, len);
-  output_ptr = output+prefix_len;
-  for (i = 0; i < motif_len; ++output_ptr, ++i) {
-    if ((motif_name[i] >= 'a' && motif_name[i] <= 'z') ||
-        (motif_name[i] >= 'A' && motif_name[i] <= 'Z') ||
-        (motif_name[i] >= '0' && motif_name[i] <= '9') ||
-        motif_name[i] == '_') {
-      *output_ptr = motif_name[i];
-    } else {
-      *output_ptr = '_';
-    }
-  }
-  strncpy(output+(prefix_len + motif_len), LOGO_SUFFIX, len - (prefix_len + motif_len));
-  output[prefix_len + motif_len + suffix_len] = '\0';
-  return output;
-}
-
 /*************************************************************************
  * Entry point for gomo
  *************************************************************************/
@@ -1882,9 +1867,10 @@ int main(int argc, char *argv[])
 {
   int i, j, shuffle_scores, min_gene_count, map_seq_count;
   double score_E_thresh, q_threshold;
-  char *out_dir, *map_path, *xml_path, *res_dir, *dag_path, *imgs_dir, *gene_url, *motif, *logo;
+  char *out_dir, *map_path, *xml_path, *res_dir, *dag_path, *motifs_path, *gene_url, *motif_id;
+  STR_T *logo_name, *logo_path;
   BOOLEAN_T clobber, text_only, use_Evalues;
-  RBTREE_T *go_ids, *seq_ids, *motifs;
+  RBTREE_T *go_ids, *seq_ids, *motif_scores;
   RBNODE_T *node;
   ARRAYLST_T *filter_motifs, *ama_paths;
   SEQ_LIST_T *map;
@@ -1913,7 +1899,7 @@ int main(int argc, char *argv[])
       &q_threshold,
       &map_path,
       &dag_path,
-      &imgs_dir,
+      &motifs_path,
       &ama_paths
     );
 
@@ -1927,7 +1913,7 @@ int main(int argc, char *argv[])
   map_seq_count = rbtree_size(seq_ids);
 
   // load ama scores
-  load_ama_scores(ama_paths, use_Evalues, score_E_thresh, filter_motifs, seq_ids, &motifs);
+  load_ama_scores(ama_paths, use_Evalues, score_E_thresh, filter_motifs, seq_ids, &motif_scores);
 
   // create shuffler
   shuffler = shuffler_create(map_seq_count, rbtree_size(seq_ids));
@@ -1960,20 +1946,33 @@ int main(int argc, char *argv[])
     res_dir = NULL;
   }
 
-  logo = NULL;
 
-  //Loop on motifs
-  for (i = 1, node = rbtree_first(motifs); node != NULL; ++i, node = rbtree_next(node)) {
-    motif = rbtree_key(node);
+  // load motif PWMs
+  if (motifs_path) {
+    MREAD_T *mread;
+    MOTIF_T *pwm;
+    mread = mread_create(motifs_path, OPEN_MFILE);
+    while (mread_has_motif(mread)) {
+      pwm = mread_next_motif(mread);
+      m_scores = (AMA_GROUP_T*)rbtree_get(motif_scores, get_motif_id(pwm));
+      if (m_scores != NULL) {
+        m_scores->motif = pwm;
+      } else {
+        destroy_motif(pwm);
+      }
+    }
+    mread_destroy(mread);
+  }
+
+  logo_name = str_create(10);
+  logo_path = str_create(20);
+  //Loop on motif_scores
+  for (i = 1, node = rbtree_first(motif_scores); node != NULL; ++i, node = rbtree_next(node)) {
+    motif_id = rbtree_key(node);
     m_scores = (AMA_GROUP_T*)rbtree_value(node);
     
-    DISPLAY_STATUS("Processing motif %s # %d of %d \n", motif, i, rbtree_size(motifs));
+    DISPLAY_STATUS("Processing motif %s # %d of %d \n", motif_id, i, rbtree_size(motif_scores));
 
-    if (imgs_dir) {
-      logo = generate_logo_name(motif);
-      //try to copy the logo
-      clone_file(imgs_dir, logo, res_dir, logo);
-    }
 
     // create one all inclusive bin 
     bins = bins_create(0, NULL);
@@ -1982,19 +1981,34 @@ int main(int argc, char *argv[])
     calculate_scores_and_bin(go_ids, map, m_scores, FALSE, shuffler, bins);
     bins_sort(bins);
 
-    DISPLAY_STATUS("Generating null model scores for motif %s \n", motif);
+    DISPLAY_STATUS("Generating null model scores for motif %s \n", motif_id);
     
     for (j = 1; j <= shuffle_scores; ++j) {
       shuffler_shuffle(shuffler);
       calculate_scores_and_bin(go_ids, map, m_scores, TRUE, shuffler, bins);
       SKIPABLE_STATUS("Generated %d%%\n", (int)(((double)j / (double)shuffle_scores) * 100.0));  
     }
+
+    // create motif logo
+    if (m_scores->motif) {
+      DISPLAY_STATUS("Creating motif logo %s \n", motif_id);
+      str_setf(logo_name, "logo%d", i);
+      str_clear(logo_path);
+      str_append_path(logo_path, 2, res_dir, str_internal(logo_name));
+      CL_create1(m_scores->motif, false, false, "GOMo", str_internal(logo_path),
+          false, true);
+      str_append(logo_name, ".png", 4);
+    }
+
     // calculate and output with qvalues
-    calculate_qvalues_and_output(motif, logo, bins, xml_fp, text_only, q_threshold, map, m_scores->species[0], 10);
+    calculate_qvalues_and_output(motif_id, str_internal(logo_name), bins, xml_fp,
+        text_only, q_threshold, map, m_scores->species[0], 10);
     // clean up
     bins_destroy(bins);
-    if (logo) free(logo);
   }
+
+  str_destroy(logo_name, false);
+  str_destroy(logo_path, false);
 
   if (!text_only) {
     // finish output
@@ -2012,8 +2026,8 @@ int main(int argc, char *argv[])
       free(map[i].seq_load_nums);
   }
   free(map);
-  // destroy motifs
-  rbtree_destroy(motifs);
+  // destroy motif_scores
+  rbtree_destroy(motif_scores);
   //destroy shuffler
   shuffler_destroy(shuffler);
   //destroy go terms and sequences

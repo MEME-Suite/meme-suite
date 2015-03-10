@@ -9,6 +9,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdarg.h>
 #include <stdio.h>
 
 #include "binary-search.h"
@@ -92,7 +93,10 @@ struct CISML_PARSER {
   int multi;
   int udepth;
   CHARBUF_T characters;
+  ATTRBUF_T attrbuf;
 };
+
+
 
 /*****************************************************************************
  * Report an attribute parse error to the user.
@@ -381,7 +385,7 @@ void handle_cisml_characters(void *ctx, const xmlChar *ch, int len) {
 #define DO_START_ELE(_expected_,_call_,_transition_,_char_accept_) \
   if (strcmp((char*)name, #_expected_ ) == 0) { \
     ps->state = _transition_; \
-    _call_ (ps, attrs); \
+    _call_ (ps, translate_attributes(&(ps->attrbuf), attrs)); \
     ps->characters.accept = _char_accept_; \
     break; \
   }
@@ -458,7 +462,7 @@ void handle_cisml_start_ele(void *ctx, const xmlChar *name, const xmlChar **attr
       if (allow_unknown) {
         ps->udepth = 1;
         if (ps->callbacks->start_unknown) {
-          ps->callbacks->start_unknown(ps->invoker_state, name, attrs);
+          ps->callbacks->start_unknown(ps->invoker_state, name, translate_attributes(&(ps->attrbuf), attrs));
         }
       } else {
         DEBUG_FMT(HIGH_VERBOSE, "CISML parser encountered illegal tag %s while in state %s\n",(char*)name, state_names[ps->state]);
@@ -531,6 +535,22 @@ void handle_cisml_end_ele(void *ctx, const xmlChar *name) {
 }
 /*}}}*/
 
+void handle_cisml_warning(void *ctx, const char * msg, ...) {
+  va_list ap;
+  if (verbosity >= NORMAL_VERBOSE) {
+    va_start(ap, msg);
+    vfprintf(stderr, msg, ap);
+    va_end(ap);
+  }
+}
+
+void handle_cisml_error(void *ctx, const char * msg, ...) {
+  va_list ap;
+  va_start(ap, msg);
+  vfprintf(stderr, msg, ap);
+  va_end(ap);
+}
+
 /*parse_cisml {{{*/
 int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name) {
   CISML_PARSER_T cisml_parser;
@@ -554,6 +574,8 @@ int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name
   buf->size = 10;
   buf->pos = 0;
 
+  attrbuf_init(&(cisml_parser.attrbuf));
+
   //set up handler
   memset(&handler, 0, sizeof(xmlSAXHandler));
   handler.startDocument = handle_cisml_start_doc;
@@ -561,17 +583,20 @@ int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name
   handler.characters = handle_cisml_characters;
   handler.startElement = handle_cisml_start_ele;
   handler.endElement = handle_cisml_end_ele;
+  handler.warning = handle_cisml_warning;
+  handler.error = handle_cisml_error;
 
   //parse
-  result = xmlSAXUserParseFile(&handler, &cisml_parser, file_name);
+  result = xmlSAXUserParseFile(&handler, &cisml_parser, file_name); // can not convert &amp; to & with this method
 
   //clean up memory
   free(buf->buffer);
   buf->buffer = NULL;
+  attrbuf_free(&(cisml_parser.attrbuf));
 
   //check result
   if (result != 0) {
-    DEBUG_FMT(HIGH_VERBOSE, "CISML parser halted due to SAX error; error code given: %d\n", result);
+    DEBUG_FMT(NORMAL_VERBOSE, "CISML parser halted due to SAX error; error code given: %d\n", result);
   } else {
     if (cisml_parser.state == PS_END) {
       DEBUG_MSG(HIGHER_VERBOSE, "CISML parser completed\n");

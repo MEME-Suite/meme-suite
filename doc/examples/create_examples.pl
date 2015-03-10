@@ -201,9 +201,9 @@ sub create_examples {
     print "Creating MEME-ChIP example\n";
     create_example(
       ["meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
-        "-db", "JASPAR_CORE_2009.meme", "sample-dna-Klf1.fa"],
+        "-db", "JASPAR_CORE_2014.meme", "sample-dna-Klf1.fa"],
       "memechip_example_output_files",
-      [{method => "wget", url => $data."JASPAR_CORE_2009.meme"}, "sample-dna-Klf1.fa"],
+      [{method => "wget", url => $data."JASPAR_CORE_2014.meme"}, "sample-dna-Klf1.fa"],
       [\&test_html, "index.html"]);
   }
   # spamo
@@ -211,9 +211,9 @@ sub create_examples {
     print "Creating SpaMo example\n";
     create_example(
       ["spamo", "-oc", "spamo_example_output_files", "-png", "-primary", "MA0039.2", "sample-dna-Klf1.fa", 
-        "JASPAR_CORE_2009.meme", "JASPAR_CORE_2009.meme"],
+        "JASPAR_CORE_2014.meme", "JASPAR_CORE_2014.meme"],
       "spamo_example_output_files",
-      ["sample-dna-Klf1.fa", {method => "wget", url => $data."JASPAR_CORE_2009.meme"}],
+      ["sample-dna-Klf1.fa", {method => "wget", url => $data."JASPAR_CORE_2014.meme"}],
       [\&test_html, "spamo.html", \&test_exists, "spamo.xml"]);
   }
   # tomtom
@@ -222,10 +222,10 @@ sub create_examples {
     create_example(
       ["tomtom", "-oc", "tomtom_example_output_files", "-min-overlap", "5",
         "-dist", "pearson", "-evalue", "-thresh", "10", "-no-ssc",
-        "STRGGTCAN.meme", "JASPAR_CORE_2009.meme"],
+        "STRGGTCAN.meme", "JASPAR_CORE_2014.meme"],
       "tomtom_example_output_files", 
       [{method => "wget", url => $data."STRGGTCAN.meme"}, 
-        {method => "wget", url => $data."JASPAR_CORE_2009.meme"}],
+        {method => "wget", url => $data."JASPAR_CORE_2014.meme"}],
       [\&test_html, "tomtom.html", \&test_exists, "tomtom.txt", \&test_exists, "tomtom.xml"]);
   }
 }
@@ -347,13 +347,8 @@ sub gomo_runner {
     warn("Test failed on ama.xml");
     return 1;
   }
-  # run meme2images
-  @args = ('meme2images', '-png', @motif_ids, $motifs, '.');
-  print join(" ", @args), "\n";
-  $status = system(@args);
-  return $status if $status;
   # run GOMo
-  @args = ("gomo", '--oc', $out, '--dag', $dag, '--images', '.', $map, 'ama.xml');
+  @args = ("gomo", '--oc', $out, '--dag', $dag, '--motifs', $motifs, $map, 'ama.xml');
   print join(" ", @args), "\n";
   $status = system(@args);
   return $status;
