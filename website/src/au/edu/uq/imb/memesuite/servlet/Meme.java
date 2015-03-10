@@ -183,7 +183,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     FileCoord.Name bfileName = namer.createName("background.bkg");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     // create the job data
     Data data = new Data();
     boolean error = true;

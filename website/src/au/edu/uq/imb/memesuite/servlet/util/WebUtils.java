@@ -275,7 +275,7 @@ public class WebUtils {
       throws ServletException {
     String email = paramRequire(request, paramEmail).trim();
     if (email.isEmpty()) {
-      feedback.whine("You must include a return email address to receive your results.");
+      return null; // email address are optional
     }
     if (email.length() > 254) {
       feedback.whine("The return email address is longer than the standard allows.");

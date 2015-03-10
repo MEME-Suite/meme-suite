@@ -141,17 +141,17 @@ sub write_invocation_log {
   }
   # the end time (now)
   my $end_time = loggable_date();
-  # the email if it is avaliable but use our support address as a default
-  my $email = 'meme@sdsc.edu';
-  if (-e 'address_file') {
-    $email = `cat address_file`;
-    unlink 'address_file';
+  # the unique user identifier (aka universally unique identifier)
+  my $uuid = 'no_uuid_specified';
+  if (-e 'uuid') {
+    $uuid = `cat uuid`;
+    unlink 'uuid';
   }
 
   my $logfile = catfile($service_invocation_log_dir, $file);
   my $logfh;
   sysopen($logfh, $logfile, O_CREAT | O_APPEND | O_WRONLY) or log_and_die("Unable to open invocation log for appending ($logfile).");
-  print $logfh "$host $jobid submit: $submit_time start: $start_time end: $end_time $args $email\n"; 
+  print $logfh "$host $jobid submit: $submit_time start: $start_time end: $end_time $args $uuid\n"; 
   close($logfh);
 
 }

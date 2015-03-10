@@ -232,7 +232,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
