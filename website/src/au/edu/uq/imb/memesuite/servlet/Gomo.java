@@ -178,7 +178,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     FileCoord namer = new FileCoord();
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);

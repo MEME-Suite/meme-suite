@@ -216,6 +216,8 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     FileCoord namer = new FileCoord();
     FileCoord.Name queryName = namer.createName("query_motifs");
     FileCoord.Name targetName = namer.createName("target_motifs");
+    namer.createName("description");
+    namer.createName("uuid");
     boolean error = true; // detect errors
     Data data = new Data();
     try {
@@ -304,10 +306,10 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   }
 
   @Override
-  protected void submitOpalJob(Data data, HttpServletResponse response)
+  protected void submitOpalJob(UUID uuid, Data data, HttpServletResponse response)
       throws ServletException, IOException {
     if (!data.immediateRun) {
-      super.submitOpalJob(data, response);
+      super.submitOpalJob(uuid, data, response);
     } else {
       // skip sending to opal, just run tomtom_webservice and redirect
       File resultDir = null;
@@ -316,7 +318,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         // store the data files needed by the webservice
         for (DataSource source : data.files()) storeSource(resultDir, source);
         if (data.description != null) storeString(resultDir, "description", data.description());
-        storeString(resultDir, "address_file", "meme@sdsc.edu");
+        storeString(resultDir, "uuid", uuid.toString());
         // run the script
         List<String> tomtom_args = data.args();
         tomtom_args.add(0, new File(msp.getBinDir(), "tomtom_webservice").toString());
@@ -352,6 +354,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         }
         // send the file as output
         response.reset();
+        storeUniqueId(uuid, response);
         response.setBufferSize(DEFAULT_BUFFER_SIZE);
         response.setContentType("text/html");
         response.setHeader("Content-Length", String.valueOf(result.length()));

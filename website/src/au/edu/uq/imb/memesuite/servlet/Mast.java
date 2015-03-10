@@ -204,7 +204,7 @@ public class Mast extends SubmitJob<Mast.Data> {
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     Data data = new Data();
     // translate dna
     data.translateDNA = WebUtils.paramBool(request, "translate_dna");

@@ -47,7 +47,7 @@ my $dbdir = '@MEMEDB@/motif_databases';
 # variables for the service invocation log
 my $log_args = stringify_args(@ARGV);
 my $log_date = loggable_date();
-my $log_file = 'meme-log';
+my $log_file = 'ame-log';
 
 # error files
 my $messages = "messages.txt";
