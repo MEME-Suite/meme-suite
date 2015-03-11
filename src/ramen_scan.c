@@ -133,7 +133,7 @@ static double score_sequence(
     for (seq_index = 0; seq_index < max_index; seq_index++) {
       requested_odds += odds[seq_index];
     }
-    requested_odds /= max_index;
+    requested_odds /= max_index + 1;		// Divide by 0 if max_index==0
   } else if (method == MAX_ODDS){
     for (seq_index = 0; seq_index < max_index; seq_index++) {
       if (odds[seq_index] > requested_odds){
