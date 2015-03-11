@@ -90,16 +90,21 @@
     <div id="info">
       <p>No job details available to display.</p>
     </div>
+    <iframe id="preview" src="XXXXurlXXXX" class="XXXXpreviewXXXX"></iframe>
     <script>
     (function() {
       "use strict";
-       var job, container;
-       container = $("info");
-       if ((job = get_job(id)) != null) {
-         display_job_information(container, report["items"], job);
-       }
+      var job, container, preview;
+      container = $("info");
+      if ((job = get_job(id)) != null) {
+        display_job_information(container, report["items"], job);
+      }
+      preview = $("preview");
+      if (!/\bexpanded\b/.test(preview.className)) {
+        // try to fix firefox bug https://bugzilla.mozilla.org/show_bug.cgi?id=356558
+        try { preview.contentWindow.location.href = preview.src; } catch (e) { }
+      }
     })();
     </script>
-    <iframe id="preview" src="XXXXurlXXXX" class="XXXXpreviewXXXX"></iframe>
   </body>
 </html>
