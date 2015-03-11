@@ -194,8 +194,11 @@ MemeMenu.make_subtopic = function (title, info, url, is_absolute_link, is_online
       subtopic.href = url;
     } else if (is_online_link) {
       subtopic.href = MemeMenu.online_prefix + url;
+    } else if (MemeMenu.is_server) {
+      // use a RE to ensure the fragment identifier is after the query string
+      subtopic.href = MemeMenu.path_prefix + url.replace(/(#.*)?$/, "?man_type=web$1");
     } else {
-      subtopic.href = MemeMenu.path_prefix + url + (MemeMenu.is_server ? "?man_type=web" :"");
+      subtopic.href = MemeMenu.path_prefix + url;
     }
   } else {
     subtopic = document.createElement("div");
