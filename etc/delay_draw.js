@@ -2,7 +2,12 @@
       // return true if any part of the passed element is visible in the viewport
       //
       function element_in_viewport(elem) {
-        var rect = elem.getBoundingClientRect();
+        var rect;
+        try {
+          rect = elem.getBoundingClientRect();
+        } catch (e) {
+          return false;
+        }
         return (
             rect.top < (window.innerHeight || document.body.clientHeight) &&
             rect.bottom > 0 &&
