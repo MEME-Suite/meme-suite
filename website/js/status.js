@@ -433,6 +433,28 @@ function resize_preview() {
   iframe.style.height = h + "px";
 }
 
+function update_preview() {
+  // get the preview iframe
+  preview = $("preview");
+  // refresh the preview, try to prevent caching by appending the current time in seconds
+  preview.src = preview.src.replace(/(?:\?stopcache=\d+)?$/,"?stopcache=" + (new Date()).getTime());
+  // try to fix firefox bug https://bugzilla.mozilla.org/show_bug.cgi?id=356558
+  // may depend on same origin to work (hence the try)
+  try { preview.contentWindow.location.href = preview.src; } catch (e) { }
+  if (!/\bexpanded\b/.test(preview.className)) {
+    // wait a second before displaying the page to allow it to load
+    window.setTimeout( function() {
+      "use strict";
+      // collapse the details
+      toggle_class($("details"), "expanded", false);
+      // resize the preview
+      resize_preview();
+      // display the preview
+      toggle_class($("preview"), "expanded", true);
+    }, 1000);
+  }
+}
+
 function query_status() {
   if (typeof service === "undefined" || typeof id === "undefined") {
     clearInterval(job_status_timer);
@@ -461,21 +483,11 @@ function query_status() {
     substitute_classes($("message"), 
       ["expired", "pending", "active", "suspended", "failed", "done", "unknown"], [job_status]);
     if (has_index) {
-      // get the preview iframe
-      preview = $("preview");
-      // refresh the preview, try to prevent caching by appending the current time in seconds
-      preview.src = preview.src.replace(/(?:\?stopcache=\d+)?$/,"?stopcache=" + (new Date()).getTime());
-      if (!/\bexpanded\b/.test(preview.className)) {
-        // wait a second before displaying the page to allow it to load
-        window.setTimeout( function() {
-          "use strict";
-          // collapse the details
-          toggle_class($("details"), "expanded", false);
-          // resize the preview
-          resize_preview();
-          // display the preview
-          toggle_class($("preview"), "expanded", true);
-        }, 1000);
+      if (!/\bexpanded\b/.test($("preview").className)) {
+        // the first time we want to delay updating just slightly
+        setTimeout(update_preview, 1000);
+      } else {
+        update_preview();
       }
     }
   }, false);
@@ -485,6 +497,7 @@ function query_status() {
 
 function page_load() {
   resize_preview();
+  if (/\bexpanded\b/.test($("preview").className)) setTimeout(update_preview, 1000);
   job_status_timer = window.setInterval(query_status, 20000);
 }
 

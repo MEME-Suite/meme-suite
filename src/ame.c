@@ -149,7 +149,7 @@ void rsc_set_defaults() {
 
 
 /*************************************************************************
- * Entry point for ame
+ * Entry point for AME
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
@@ -806,9 +806,41 @@ void rsc_scan_sequences() {
     rsc_terminate(1);
   }
 
-  //Read in the sequences.
+  //Read in the primary sequences.
   num_seqs = 0;
   read_many_fastas(alph, seq_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
+
+  // Get width of widest motif.
+  int max_width = 0;
+  for (i=0;i<motifs.num;i++) {
+    int w = get_motif_length(motif_at(motifs.motifs, i));
+    if (w > max_width) max_width = w;
+  }
+
+  // Remove primary sequences that are shorter than the widest motif.
+  for (i=j=0; i<num_seqs; i++) {
+    int length = get_seq_length(seq_list[i]);
+    if (length >= max_width) {
+      seq_list[j++] = seq_list[i];
+    } else {
+      char *name = get_seq_name(seq_list[i]);
+      if (args.verbose >= NORMAL_VERBOSE) {
+	fprintf(stderr, "Removing primary sequence %s since it is shorter (%d) than widest motif (%d)\n", 
+	  name, length, max_width);
+      }
+    }
+  }
+  if (j == 0) {
+    fprintf(stderr, "Error: All control sequences are shorter than the longest motif (%d).\n", 
+      max_width);
+    rsc_terminate(1);
+  }
+  if (j != num_seqs) {
+    if (args.verbose >= NORMAL_VERBOSE) 
+      fprintf(stderr, "Warning: Removed %d primary sequence(s) that were shorter than the longest motif (%d)\n", 
+        num_seqs-j, max_width);
+  }
+  num_seqs = j;			// too short sequences removed
 
   // write to html data section
   jsonwr_property(args.json_output, "sequence_db");
@@ -820,12 +852,38 @@ void rsc_scan_sequences() {
   //Read in the control sequences, appending them to the list.
   if (args.control_filename) {
     args.fix_partition = num_seqs;
+    int old_num_seqs = num_seqs;
     read_many_fastas(alph, control_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
+    // Remove primary control that are shorter than the widest motif.
+    for (i=j=old_num_seqs; i<num_seqs; i++) {
+      int length = get_seq_length(seq_list[i]);
+      if (length >= max_width) {
+	seq_list[j++] = seq_list[i];
+      } else {
+	char *name = get_seq_name(seq_list[i]);
+	if (args.verbose >= NORMAL_VERBOSE) {
+	  fprintf(stderr, "Removing primary sequence %s since it is shorter (%d) than widest motif (%d)\n", 
+	    name, length, max_width);
+        }
+      }
+    }
+    if (j == old_num_seqs) {
+      fprintf(stderr, "Error: All control sequences are shorter than the longest motif (%d).\n", 
+	max_width);
+      rsc_terminate(1);
+    }
+    if (j != num_seqs) {
+      if (args.verbose >= NORMAL_VERBOSE) 
+        fprintf(stderr, "Warning: Removed %d control sequences that were shorter than the longest motif (%d)\n", 
+  	  num_seqs-j, max_width);
+    }
+    num_seqs = j;			// too short sequences removed
+
     // write to html data section
     jsonwr_property(args.json_output, "control_db");
     jsonwr_start_object_value(args.json_output);
     jsonwr_str_prop(args.json_output, "source", args.control_filename);
-    jsonwr_lng_prop(args.json_output, "count", num_seqs-args.fix_partition);
+    jsonwr_lng_prop(args.json_output, "count", num_seqs-old_num_seqs);
     jsonwr_end_object_value(args.json_output);
   }
 
@@ -1056,7 +1114,8 @@ void rsc_get_scores(int argc, char *argv[]) {
     }
 
     if (RANKSUM_METHOD == args.pvalue_method) {
-      corrected_p_val = rsc_bonferroni_correction(result->pboth, number_of_tests);
+      //corrected_p_val = rsc_bonferroni_correction(result->pboth, number_of_tests);
+      corrected_p_val = rsc_bonferroni_correction(result->pright, number_of_tests);
       if (corrected_p_val <= args.pvalue_report_threshold) {
         rsc_print_results("%i. Ranksum p-values of motif %s top %i seqs "
             "(left,right,twotailed): %.4g %.4g %.4g U-value: %.4g (Corrected "
@@ -1307,30 +1366,36 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
       ta_obs += rankings[j]->pwm_rank; //We consider the pwm to tell us what's positive
     }
 
-    if (QUICK_RS == args.rs_method) {
-      //This thing is working backwards.
-      // Should be: r = ranksum_from_stats(n, na, ta_obs);
-      r = ranksum_from_stats(n, n - na, n*(n+1)/2 - ta_obs);
-    } else {
-      // Beware 2d array pointer arithmetic.
-      // This needs to be fixed badly.
-      r = ranksum_from_sets(results[motif_index*2] + (j+1), seq_num-(j+1), 
-          results[motif_index*2], j+1);
-    }
+    // Compute p-value if at allowed partition point
+    if (args.fix_partition <= 0 || j == args.fix_partition) {
+      if (QUICK_RS == args.rs_method) {
+	//This thing is working backwards.
+	// Should be: r = ranksum_from_stats(n, na, ta_obs);
+	// Note: 1.0 is needed to force float arithmetic to avoid overflow
+	r = ranksum_from_stats(n, n - na, n*(n+1.0)/2 - ta_obs);
+      } else {
+	// Beware 2d array pointer arithmetic.
+	// This needs to be fixed badly.
+	r = ranksum_from_sets(results[motif_index*2] + (j+1), seq_num-(j+1), 
+	    results[motif_index*2], j+1);
+      }
 
-    if (args.verbose >= HIGH_VERBOSE) {
-      fprintf(stderr, "Ranksum p-values of motif %s top %i seqs "
-          "(left,right,twotailed): %g %g %g U-value: %.4g \n",
-          get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, 
-          RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r), RSR_get_u(r));
-    }
-    //Add to our motif list
-    if (lowest_pval > RSR_get_p_right(r)) {
-      lowest_pval = RSR_get_p_right(r);
-      init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs, motif_index*2), j+1,
-          RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r),
-          RSR_get_u(r));
-    }
+      if (args.verbose >= HIGH_VERBOSE) {
+	fprintf(stderr, "Ranksum p-values of motif %s top %i seqs "
+	    "(left,right,twotailed): %g %g %g U-value: %.4g \n",
+	    get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, 
+	    RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r), RSR_get_u(r));
+      }
+      //Add to our motif list
+      if (lowest_pval > RSR_get_p_right(r)) {
+	lowest_pval = RSR_get_p_right(r);
+	init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs, motif_index*2), j+1,
+	    RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r),
+	    RSR_get_u(r));
+      }
+      // Exit loop if fixed partition
+      if (args.fix_partition) break;  
+    } // possible partition
 
   }
 
