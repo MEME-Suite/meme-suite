@@ -444,7 +444,7 @@
       <xsl:variable name="query_index" select="position()"/>
       <xsl:call-template name="header">
         <xsl:with-param name="title">
-          <xsl:text>Matches to Query: </xsl:text><xsl:value-of select="motif/@name"/>
+          <xsl:text>Matches to Query Motif </xsl:text><xsl:value-of select="motif/@name"/>
           <xsl:if test="motif/@alt and motif/@alt != ''">
             <xsl:text> (</xsl:text><xsl:value-of select="motif/@alt"/><xsl:text>)&newline;</xsl:text>
           </xsl:if>

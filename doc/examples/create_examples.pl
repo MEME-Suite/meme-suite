@@ -347,12 +347,8 @@ sub gomo_runner {
     warn("Test failed on ama.xml");
     return 1;
   }
-<<<<<<< local
-  @args = ("gomo", '--oc', $out, '--dag', $dag, '--motifs', $motifs, @motif_ids, $map, 'ama.xml');
-=======
   # run GOMo
   @args = ("gomo", '--oc', $out, '--dag', $dag, '--motifs', $motifs, $map, 'ama.xml');
->>>>>>> other
   print join(" ", @args), "\n";
   $status = system(@args);
   return $status;
