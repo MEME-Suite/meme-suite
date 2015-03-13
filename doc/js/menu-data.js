@@ -254,7 +254,7 @@ MemeMenu.data = {
           "absolute": true
         }, {
           "title": "GT-Scan",
-          "info": "Learn how to use GT-Scan to identify good targets for CRISPR/Cas and other genome targeting technologies.  (Note: GT-Scan is not officially part of the MEME Suite.)",
+          "info": "Learn how to use GT-Scan to identify good targets for CRISPR/Cas and other genome targeting technologies.",
           "url": "http://crispr.braembl.org.au/gt-scan/docs/manual",
           "absolute": true
         }/*, {
