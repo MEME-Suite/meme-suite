@@ -460,12 +460,15 @@ FastaChecker.prototype.guess_alphabet = function () {
     this.letter_counts[21];
   // if the fraction of ACGTU and N is larger than 90 percent assume DNA, otherwise protein
   if ((count_ACGTUN / count_total) > 0.9) {
+    return AlphType.DNA;
+    /*
     // check if T is more common than U, prefer DNA when equal
     if (this.letter_counts[20] >= this.letter_counts[21]) {
       return AlphType.DNA;
     } else {
       return AlphType.RNA;
     }
+    */
   } else {
     return AlphType.PROTEIN;
   }
