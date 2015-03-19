@@ -1462,6 +1462,9 @@ function post_load_setup() {
   if (data["motifs"].length > 0) {
     make_motifs();
     make_blocks();
+  } else {
+    $("motifs").innerHTML = "<p>No motifs found!</p>"; // clear content
+    $("blocks").innerHTML = "<p>No motifs found!</p>";
   }
 }
 

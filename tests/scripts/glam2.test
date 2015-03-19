@@ -2,7 +2,7 @@
 # Test fimo
 &test('glam2_1', '',
   'glam2', '',
-  ['-M', '-r', 2, '-n', 100, '-O', 'results/glam2_1', 'p', '../doc/examples/At.fa'],
+  ['-M', '-r', 2, '-n', 100, '-O', 'results/glam2_1', 'p', 'At.s'],
   [
   {output => 'results/glam2_1/glam2.txt', reference => 'glam2/glam2.txt', type => 'text', ignore => ['glam2']}
   ],

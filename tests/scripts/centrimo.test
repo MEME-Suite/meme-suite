@@ -2,7 +2,7 @@
 &test('centrimo1', 'centrimo with flip',
   'centrimo', '',
   ['-verbosity', 1, '-oc', 'results/centrimo', '-flip',
-    '../doc/examples/sample-dna-Klf1.fa', 'centrimo/dreme-Klf1.txt'],
+    'Klf1.s', 'centrimo/dreme-Klf1.txt'],
   [
     {
       output => 'results/centrimo/site_counts.txt', 

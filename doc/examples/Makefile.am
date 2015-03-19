@@ -14,13 +14,10 @@ SUBDIRS = \
   sample_opal_scripts
 
 EXAMPLES = \
-  At.fa \
-  sample-kabat.seq \
-  sample-glam2-aln.dna \
-  sample-glam2-aln.protein \
-  sample-dna-Klf1.fa \
-  sample-dna-motif.meme-io \
-  sample-protein-motif.meme-io
+  sample-dna-aln.glam2 \
+  sample-protein-aln.glam2 \
+  sample-dna-motif.meme \
+  sample-protein-motif.meme
 
 # load the EXAMPLE_OUTPUT_FILES variable
 include examples.mk
