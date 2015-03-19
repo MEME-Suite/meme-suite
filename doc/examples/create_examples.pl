@@ -155,16 +155,15 @@ sub create_examples {
     print "Creating GOMo example\n";
     create_example(
       [\&gomo_runner, 
-      "dpinteract.meme", # motifs for AMA & meme2images
+      "dpinteract_subset.meme", # motifs for AMA & meme2images
       "bacteria_escherichia_coli_k12_1000_199.na", # sequences for AMA
       "bacteria_escherichia_coli_k12_1000_199.na.bfile", # background for AMA
       "bacteria_escherichia_coli_k12_1000_199.na.csv", # gene map for GOMo
-      "go.dag", # GO DAG for GOMo
-      "crp", "nagC", "narP" # motif IDs for AMA
+      "go.dag" # GO DAG for GOMo
       ],
       "gomo_example_output_files", 
       [
-        {method => "wget", url => $data."dpinteract.meme"},
+        {method => "wget", url => $data."dpinteract_subset.meme"},
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na"},
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.bfile"},
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.csv"},
@@ -218,10 +217,11 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"spamo"}) {
     print "Creating SpaMo example\n";
     create_example(
-      ["spamo", "-oc", "spamo_example_output_files", "-png", "-primary", "MA0039.2", "Klf1.fna", 
-        "JASPAR_CORE_2014.meme", "JASPAR_CORE_2014.meme"],
+      ["spamo", "-oc", "spamo_example_output_files", "-png", "Klf1.fna", 
+        "Klf1.meme", "JASPAR_CORE_2014.meme"],
       "spamo_example_output_files",
       [{method => "wget", url => $data."Klf1.fna"},
+        {method => "wget", url => $data."Klf1.meme"},
         {method => "wget", url => $data."JASPAR_CORE_2014.meme"}],
       [\&test_html, "spamo.html", \&test_exists, "spamo.xml"]);
   }
