@@ -411,9 +411,9 @@ MemeMenu.data = {
           "url": "https://groups.google.com/forum/#!forum/meme-suite-releases",
           "absolute": true
         }, {
-          "title": "Commercial Licensing [PDF]",
+          "title": "Commercial Licensing",
           "info": "Acquire a licence for commercial use.",
-          "url": "http://invent.ucsd.edu/technology/cases/2010/documents/MEME4_0_Jun_28_2011.pdf",
+          "url": "http://techtransfer.universityofcalifornia.edu/NCD/20911.html",
           "absolute": true
         }
       ]
