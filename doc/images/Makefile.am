@@ -21,11 +21,8 @@ PROGRAM_ICONS = \
   tomtom_icon.png
 
 OTHER_IMAGES = \
-  cbrc_logo.png \
   memesuite_icon.ico \
   memesuite_icon.png \
-  nbcr_logo_trans.gif \
-  sdsc_logo.png \
   uq_logo.png \
   ucsd_logo.png \
   UWlogo150p.gif \

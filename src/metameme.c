@@ -48,7 +48,7 @@ void write_header
   fprintf(outfile, "# For further information on how to interpret these ");
   fprintf(outfile, "results or to get a copy\n");
   fprintf(outfile, "# of the MEME Suite software, ");
-  fprintf(outfile, "please access http://meme.sdsc.edu.\n");
+  fprintf(outfile, "please access http://meme-suite.org .\n");
   fprintf(outfile, "# \n");
   fprintf(outfile, "# If you use MCAST in your research, please cite\n");
   fprintf(outfile, "# \n");

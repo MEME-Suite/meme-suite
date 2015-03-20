@@ -387,9 +387,9 @@ AC_ARG_WITH(
 # set developer contact for website
 AC_ARG_WITH(
     dev_contact,
-    [  --with-dev-contact=EMAIL    Set email of developers. Default meme@sdsc.edu.],
+    [  --with-dev-contact=EMAIL    Set email of developers. Default meme-suite@uw.edu.],
     [DEV_CONTACT=$withval],
-    [DEV_CONTACT="meme@sdsc.edu"])
+    [DEV_CONTACT="meme-suite@uw.edu"])
 
 # set database location
 AC_ARG_WITH(
