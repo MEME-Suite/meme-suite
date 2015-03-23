@@ -10,7 +10,7 @@
 # Create date: Tue Nov  1 11:41:26 2011
 # 
 # For further information on how to interpret these results or to get a copy
-# of the MEME Suite software, please access http://meme.sdsc.edu.
+# of the MEME Suite software, please access http://meme-suite.org .
 # 
 # If you use MCAST in your research, please cite
 # 

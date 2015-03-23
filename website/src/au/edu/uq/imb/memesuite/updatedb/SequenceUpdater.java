@@ -146,7 +146,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
     }
     logger.log(Level.INFO, "Logging in (" + host + ").");
     progress.setTask("Logging in", 0, -1);
-    if (!ftp.login("anonymous", "meme@sdsc.edu")) {
+    if (!ftp.login("anonymous", "meme-suite@uw.edu")) {
       logger.log(Level.SEVERE, "Log in attempt failed (" + host + ").");
       ftp.disconnect();
       return false;
