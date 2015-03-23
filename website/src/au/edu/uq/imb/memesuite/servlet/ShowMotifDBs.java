@@ -16,7 +16,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -32,6 +34,7 @@ public class ShowMotifDBs extends HttpServlet {
   private HTMLTemplate template;
   private HTMLTemplate categoryTemplate;
   private HTMLTemplate listingTemplate;
+  private HTMLTemplate motifTemplate;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.motifdb");
 
@@ -44,6 +47,7 @@ public class ShowMotifDBs extends HttpServlet {
     template = cache.loadAndCache("/WEB-INF/templates/show_motif_dbs.tmpl");
     categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
     listingTemplate = categoryTemplate.getSubtemplate("listing");
+    motifTemplate = listingTemplate.getSubtemplate("motif");
   }
 
   @Override
@@ -150,9 +154,11 @@ public class ShowMotifDBs extends HttpServlet {
   }
 
   private class AllListingsOfCategory extends HTMLSubGenerator<Listing> {
+    private MotifDBList motifDBList;
 
     public AllListingsOfCategory(MotifDBList motifDBList, long id) throws SQLException {
       super(motifDBList.getListings(id));
+      this.motifDBList = motifDBList;
     }
 
     @Override
@@ -160,6 +166,23 @@ public class ShowMotifDBs extends HttpServlet {
       HTMLSub out = listingTemplate.toSub();
       out.set("name", item.getName());
       out.set("description", item.getDescription());
+      try {
+        MotifDB motifDB = motifDBList.getMotifListing(item.getID());
+        List<HTMLSub> motifSubs = new ArrayList<HTMLSub>();
+        for (MotifDBFile motifDBFile : motifDB.getMotifFiles()) {
+          HTMLSub motifSub = motifTemplate.toSub();
+          motifSub.set("file", motifDBFile.getFileName());
+          motifSub.set("count", motifDBFile.getMotifCount());
+          motifSub.set("min", motifDBFile.getMinCols());
+          motifSub.set("max", motifDBFile.getMaxCols());
+          motifSub.set("average", String.format("%.1f", motifDBFile.getAverageCols()));
+          motifSubs.add(motifSub);
+        }
+        out.set("motif", motifSubs);
+      } catch (SQLException e) {
+        logger.log(Level.SEVERE, "Error reading motifs of listing", e);
+        out.empty("motif");
+      }
       return out;
     }
   }

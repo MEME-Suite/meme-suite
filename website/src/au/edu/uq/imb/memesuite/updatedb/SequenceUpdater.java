@@ -39,7 +39,6 @@ public abstract class SequenceUpdater implements Callable<Void> {
   protected CompletionService<Void> workerEcs;
   protected List<Future<Void>> workerTasks;
   protected Progress progress;
-  protected Exception workerException;
   protected MultiSourceStatus status;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.updater");
   private static final int CONNECT_TIMEOUT = (int)TimeUnit.SECONDS.toMillis(30);
