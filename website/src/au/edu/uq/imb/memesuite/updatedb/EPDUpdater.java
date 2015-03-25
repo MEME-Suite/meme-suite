@@ -45,7 +45,7 @@ public class EPDUpdater extends SequenceUpdater {
     path = conf.getProperty("path", "/epd/views/").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
     retain = getConfInt(conf, "retain", 1, null, 1);
-    category = conf.getProperty("category.name", "Promoter Databases");
+    category = conf.getProperty("category.name", "Other Databases");
     listingName = conf.getProperty("listing.name", "Eukaryotic Promoter Database");
     listingDescription = conf.getProperty("listing.description",
         "<a href=\"http://epd.vital-it.ch\">Eucaryotic Promoter Database</a>");
