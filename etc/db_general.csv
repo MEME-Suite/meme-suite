@@ -1,9 +1,9 @@
 # <db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>
-,,,yes,-----Non-redundant and Special Databases-----,,,
+,,,yes,-----Other Databases-----,,,
 
 alu,yes,yes,yes,ALU,Alu repeats from REPBASE; suitable for masking Alu repeats from query sequences.  It is available by anonymous FTP from ncbi.nih.gov (under the /pub/jmc/alu directory). See "Alu alert" by Claverie and Makalowski; Nature vol. 371 page 752 (1994).,ftp.ncbi.nih.gov/blast/db/FASTA/alu.a.gz,ftp.ncbi.nih.gov/blast/db/FASTA/alu.n.gz
 
-nr,yes,no,yes,NCBI non-redundant protein database,NR: non-redundant protein sequence database with entries from GenPept+Swissprot+PIR+PDF+PDB+NCBI+RefSeq;,ftp.ncbi.nih.gov/blast/db/FASTA/nr.gz,
+#nr,yes,no,yes,NCBI non-redundant protein database,NR: non-redundant protein sequence database with entries from GenPept+Swissprot+PIR+PDF+PDB+NCBI+RefSeq;,ftp.ncbi.nih.gov/blast/db/FASTA/nr.gz,
 
 #nr,no,yes,no,NCBI non-redundant nucleotide database,NT: non-redundant nucleotide entries from all traditional divisions of GenBank+EMBL+DDBJ excluding bulk divisions (gss+sts+pat+est+htg+wgs).,,ftp.ncbi.nih.gov/blast/db/FASTA/nt.gz
 
