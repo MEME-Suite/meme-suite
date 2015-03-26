@@ -198,7 +198,7 @@ public final class SQL {
     "  INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
     "WHERE l.categoryId = ? AND s.obsolete = 0 AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
     "  GROUP BY l.id\n" +
-    "ORDER BY l.name ASC";
+    "ORDER BY ltrim(l.name) COLLATE NOCASE ASC";
   public static final String SELECT_LISTING =
     "SELECT name, description\n" +
     "FROM tblListing WHERE id = ?";
