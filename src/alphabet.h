@@ -391,6 +391,14 @@ void calc_ambigs(ALPH_T *alph, bool log_space, ARRAY_T* array);
 void average_freq_with_complement(ALPH_T *alph, ARRAY_T *freqs);
 
 /*
+ * Load the frequencies that used to be in hash_alph.h
+ *
+ * Note that unlike get_nrdb_frequencies this loads frequencies for
+ * the full extended alphabet.
+ */
+ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs);
+
+/*
  * Load the non-redundant database frequencies into the array.
  * FIXME broken function, currently aliased to get_uniform_frequencies
  */
@@ -434,6 +442,13 @@ ARRAY_T* calculate_markov_model(ALPH_T *alph, int order,
  * Expects only the core alphabet - this must be applied before extending.
  */
 void average_rc_markov_model(ALPH_T *alph, int order, ARRAY_T *bg);
+
+/*
+ * resize_markov_model
+ * Allow extending a markov model to allow for a larger alphabet - for example
+ * to add ambiguous symbols which can be derived from the existing ones.
+ */
+void resize_markov_model(int asize0, int asize1, ARRAY_T *tuples, int *order_p);
 
 /*
  * Method used to extend the markov model to includ the ambigous characters

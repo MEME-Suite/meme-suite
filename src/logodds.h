@@ -97,7 +97,7 @@ LO** convert_2_log_odds(
   XLATE_T *xlate, // translate the sequence to alph
   ARRAY_T *bgfreqs, // 0-order bg frequencies for alphabet (pointer) 
   ARRAYLST_T *motifs_in, // MOTIF_T motifs
-  bool use_full_alphabet, // should the resulting logodds have the full alphabet
+  bool wildcard_only, // should the resulting logodds have the full alphabet
   int range, // scale entries in logodds matrices to [0..range] 
   int *nmotifs // number of motifs returned (ignored if NULL)
 );

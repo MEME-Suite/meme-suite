@@ -836,6 +836,7 @@ static LO** get_motifs(
   RBTREE_T *idxs, // motif indexes to use
   XLATE_T *xlate, // sequence translator
   const char *bg_source, // background model source
+  STYPE stype, // stand handling
   int range, // set logodds matrices to [0..range] 
   bool shuffle, // shuffle the motif columns 
   ALPH_T **alph_p, // the motif alphabet
@@ -855,7 +856,7 @@ static LO** get_motifs(
   ARRAY_T *bgfreqs;
   bool wildcard_only;
 
-  wildcard_only = true;
+  wildcard_only = false;
   mread = mread_create(mo_source, OPEN_MFILE);
   alph = alph_hold(mread_get_alphabet(mread));
   if (xlate != NULL && !alph_equal(alph, xlate_dest_alph(xlate))) {
@@ -889,13 +890,31 @@ skip_motif:
   }
 
   // initialize the background frequencies and alphabets 
-  bgorder = 0;
+  bgorder = -1;
   if (bg_source != NULL) {
     bgfreqs = load_markov_model(alph, &bgorder, bg_source);
   } else {
-    bgfreqs = get_nrdb_frequencies(alph, NULL);
+    // try to maintain the old behaviour
+    // Note that these will not sum to 1 because there are small
+    // frequencies assigned to ambiguous characters.
+    // This is how MAST used to work so it remains for compatibility
+    bgfreqs = get_mast_frequencies(alph, false);
+    bgorder = 0;
   }
-  extend_markov_model(alph, wildcard_only, SUM_FREQS, bgfreqs);
+  // round (just because it used to, I don't understand the benefit)
+  for (i = 0; i < get_array_length(bgfreqs); i++) {
+    double freq;
+    freq = get_array_item(i, bgfreqs);
+    RND(freq, 8, freq);
+    set_array_item(i, freq, bgfreqs);
+  }
+  // average reverse complement probabilities together
+  if (stype == Separate || stype == Combine) {
+    average_rc_markov_model(alph, bgorder, bgfreqs);
+  }
+  // now for some reason I don't yet understand MAST wants values for ambig symbols 
+  // but it's quite happy if they're zero
+  resize_markov_model(alph_size_core(alph), alph_size_full(alph), bgfreqs, NULL);
 
   // convert to log-odds matrices 
   los = convert_2_log_odds(alph, xlate, bgfreqs, motifs, wildcard_only, range, NULL);
@@ -1835,7 +1854,7 @@ int main (int argc, char *argv[])
 
   // get the motifs
   los = get_motifs(mo_source, first_motifs, min_ev, ids, idxs, xlate,
-      bfile, MAST_RANGE, shuffle, // inputs
+      bfile, stype, MAST_RANGE, shuffle, // inputs
       &alph, &bg_order, &bgfreqs, &file_count, &used_count); // outputs
 
   // parse the ordering and spacing diagram (from globals in diagram.h)

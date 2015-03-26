@@ -611,7 +611,7 @@ ALPH_T* alph_type(const char *alphabet, int max) {
  * Allow extending a markov model to allow for a larger alphabet - for example
  * to add ambiguous symbols which can be derived from the existing ones.
  */
-static void resize_markov_model(int asize0, int asize1, ARRAY_T *tuples, int *order_p) {
+void resize_markov_model(int asize0, int asize1, ARRAY_T *tuples, int *order_p) {
   int i, j, ntuples, order, *indexes, len, index0, index1, last;
   assert(asize0 > 0 && asize0 < asize1);
   // given that we know the alphabet size intially we can work out the order of the model
@@ -928,6 +928,63 @@ void average_rc_markov_model(ALPH_T *alph, int order, ARRAY_T *bg) {
   tuple = mm_malloc(sizeof(int) * (order + 1));
   average_rc(alph, order, 0, tuple, bg);
   free(tuple);
+}
+
+/*
+ * Load the frequencies that used to be in hash_alph.h
+ *
+ */
+ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs) {
+  const char* MAST_DNA_SYMS = "ABCDGHKMNRSTVWY";
+  PROB_T const MAST_DNA_FREQS[] = {
+    0.281475655 /* A */, 0.000000649 /* B */, 0.221785822 /* C */,
+    0.000001389 /* D */, 0.228634607 /* G */, 0.000001612 /* H */,
+    0.000006323 /* K */, 0.000005848 /* M */, 0.000991686 /* N */,
+    0.000015904 /* R */, 0.000009514 /* S */, 0.267048106 /* T */,
+    0.000000968 /* V */, 0.000005846 /* W */, 0.000016070 /* Y */
+  };
+  const char* MAST_PROT_SYMS = "ABCDEFGHIKLMNPQRSTVWXYZ";
+  PROB_T const MAST_PROT_FREQS[] = {
+   0.06995463 /* A */, 0.00000228 /* B */, 0.02398853 /* C */,
+   0.03950999 /* D */, 0.05199564 /* E */, 0.03955549 /* F */,
+   0.07363406 /* G */, 0.02911862 /* H */, 0.04092760 /* I */,
+   0.05187635 /* K */, 0.09566732 /* L */, 0.01747826 /* M */,
+   0.03216447 /* N */, 0.06506016 /* P */, 0.04180057 /* Q */,
+   0.06748940 /* R */, 0.08353402 /* S */, 0.05231376 /* T */,
+   0.05927076 /* V */, 0.01585647 /* W */, 0.02720962 /* X */,
+   0.02158787 /* Y */, 0.00000413 /* Z */
+  };
+  // vars
+  const PROB_T *values;
+  const char* syms;
+  ARRAY_T *freqs;
+  PROB_T value;
+  int i, index;
+  // allocate the array if it is not given
+  freqs = allocate_array(has_ambigs ? alph_size_full(alph) : alph_size_core(alph));
+  init_array(0, freqs);
+  // get the frequencies
+  if (alph_is_builtin_dna(alph)) {
+    values = MAST_DNA_FREQS;
+    syms = MAST_DNA_SYMS;
+  } else if (alph_is_builtin_protein(alph)) {
+    values = MAST_PROT_FREQS;
+    syms = MAST_PROT_SYMS;
+  } else {
+    value = 1.0 / alph_size_core(alph);
+    for (i = 0; i < alph_size_core(alph); i++) {
+      set_array_item(i, value, freqs);
+    }
+    return freqs;
+  }
+  for (i = 0; syms[i] != '\0'; i++) {
+    index = alph_index(alph, syms[i]);
+    assert(index >= 0);
+    if (has_ambigs || index < alph_size_core(alph)) {
+      set_array_item(index, values[i], freqs);
+    }
+  }
+  return freqs;
 }
 
 /*
