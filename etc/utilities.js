@@ -8,6 +8,21 @@ function $(el) {
   return document.getElementById(el);
 }
 
+
+/*
+ * See http://stackoverflow.com/a/5450113/66387
+ * Does string multiplication like the perl x operator.
+ */
+function string_mult(pattern, count) {
+    if (count < 1) return '';
+    var result = '';
+    while (count > 1) {
+        if (count & 1) result += pattern;
+        count >>= 1, pattern += pattern;
+    }
+    return result + pattern;
+}
+
 /*
  * See http://stackoverflow.com/questions/814613/how-to-read-get-data-from-a-url-using-javascript
  * Slightly modified with information from
@@ -447,11 +462,12 @@ function add_cell(row, node, cls, click_action) {
  *
  * Add a header cell to the table row.
  */
-function add_header_cell(row, node, help_topic, cls) {
+function add_header_cell(row, node, help_topic, cls, colspan) {
   var th = document.createElement("th");
   if (node) th.appendChild(node);
   if (help_topic && help_topic !== "") th.appendChild(help_button(help_topic));
   if (cls && cls !== "") th.className = cls;
+  if (typeof colspan == "number" && colspan > 1) th.colSpan = colspan;
   row.appendChild(th);
 }
 
@@ -471,7 +487,7 @@ function add_text_cell(row, text, cls, action) {
  *
  * Add a text header cell to the table row.
  */
-function add_text_header_cell(row, text, help_topic, cls, action) {
+function add_text_header_cell(row, text, help_topic, cls, action, colspan) {
   var node = null;
   if (typeof(text) != 'undefined') {
     var nbsp = (help_topic ? "\u00A0" : "");
@@ -498,7 +514,7 @@ function add_text_header_cell(row, text, help_topic, cls, action) {
       node.style.cursor = "pointer";
     }
   }
-  add_header_cell(row, node, help_topic, cls);
+  add_header_cell(row, node, help_topic, cls, colspan);
 }
 
 function setup_help() {

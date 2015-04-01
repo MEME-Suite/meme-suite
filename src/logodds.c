@@ -180,8 +180,6 @@ LO** convert_2_log_odds(
 /**********************************************************************/
 void free_log_odds(LO *lo) {
   int nrows;
-  // free the table of correlations
-  free(lo->corr);
   // free the score matrices
   free_2array(lo->logodds, lo->w);
   if (lo->logodds2 != NULL) {
@@ -437,12 +435,10 @@ void min_max(
         by the width of the shorter motif.  The maximum is found by
         trying all alignments of the two motifs.
 
-        The correlations are saved in lower-diagonal form in the
-        logodds array; each motif records correlations between it
-        and lower-numbered motifs.
+        The correlations are saved in a matrix.
 */
 /***********************************************************************/
-void motif_corr(
+MATRIX_T* motif_corr(
   int nmotifs, // number of motifs 
   LO *los[] // array of logodds structures 
 )
@@ -451,6 +447,9 @@ void motif_corr(
   double **means; // means of motif columns 
   char *alphabet;
   ALPH_T *alph;
+  MATRIX_T *corr;
+  // initialise the correlation matrix
+  corr = allocate_matrix(nmotifs, nmotifs);
   // only use non-ambiguous chars in correlation 
   alph = los[0]->alph;
   alen_core = alph_size_core(alph);
@@ -471,12 +470,12 @@ void motif_corr(
 
   // compute the maximum sum of Pearson's correlation coefficient for motif pairs
   for (i = 0; i < nmotifs; i++) { // "from" motif 
-    los[i]->corr = mm_malloc(sizeof(double) * nmotifs); // create correlation array 
     for (j = 0; j < i; j++) { // "to" motif 
       double rsum_max = LITTLE; // max. sum of r 
       LO *lo1, *lo2;
       int w1, w2;
       double *mu1, *mu2;
+      double corr_val;
       for (o = 0; o < 2; o++) { // align i to j, then j to i 
         int m1, m2;
         if (o == 0) { // align motif i to motif j 
@@ -512,7 +511,9 @@ void motif_corr(
           rsum_max = MAX(rsum_max, rsum);
         } // alignment 
       } // i to j, j to i 
-      los[i]->corr[j] = rsum_max / MIN(los[i]->w, los[j]->w); // save 
+      corr_val = rsum_max / MIN(los[i]->w, los[j]->w);
+      set_matrix_cell(i, j, corr_val, corr);
+      set_matrix_cell(j, i, corr_val, corr);
     } // to motif 
   } // from motif 
 
@@ -522,6 +523,7 @@ void motif_corr(
     means[i] = NULL;
   }
   free(means);
+  return corr;
 } // motif_corr 
 
 /**********************************************************************/

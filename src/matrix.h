@@ -385,7 +385,18 @@ void sort_matrix_rows
    MATRIX_T* matrix);
 
 /*****************************************************************************
- * Randomly shuffle the rows or columns of a matrix. If the boolean cols is TRUE * shuffle the columns else shuffle the rows
+ * Rearrange the first count rows or columns to the ordering specified by
+ * permutation.
+ *
+ * Note that permutation is used temporarily to record which columns are in
+ * their correct position so it must be writeable.
+ *
+ *****************************************************************************/
+void permute_matrix(MATRIX_T *matrix, bool cols, int *permutation, int count);
+
+/*****************************************************************************
+ * Randomly shuffle the rows or columns of a matrix. If the boolean cols is TRUE
+ * shuffle the columns else shuffle the rows
  *****************************************************************************/
 void shuffle_matrix_cols
 (MATRIX_T* matrix, BOOLEAN_T cols);
@@ -396,20 +407,19 @@ void shuffle_matrix_cols
 void shuffle_matrix
   (MATRIX_T* matrix);
 
-#endif
-
 /***********************************************************************
  * Get a selection of the matrix rows from index_start to index_stop
  * (including both indices).
   ***********************************************************************/
 /* Gets a selection of columns from a given matrix */
 void get_matrix_rows(
-     int,//Start column index
-     int,//End column index
-     MATRIX_T*,//Input matrix
-     MATRIX_T**//Output matrix
-     );
+  int, //Start column index
+  int, //End column index
+  MATRIX_T*, //Input matrix
+  MATRIX_T** //Output matrix
+);
 
+#endif
 
 /*
  * Local Variables:

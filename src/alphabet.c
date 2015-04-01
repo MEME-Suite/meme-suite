@@ -367,11 +367,11 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
  * alph_print_xml
  * print the alphabet to a xml file.
  */
-void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out) {
+void alph_print_xml(ALPH_T *alphabet, char *tag, char *pad, char *indent, FILE *out) {
   int i, j;
   STR_T *b;
   b = str_create(10);
-  fprintf(out, "%s<alphabet name=\"%s\">\n", pad, alph_name(alphabet));
+  fprintf(out, "%s<%s name=\"%s\">\n", pad, tag, alph_name(alphabet));
   // Print alphabet
   for (i = 0; i < alph_size_full(alphabet); i++) {
     fprintf(out, "%s%s<letter id=\"%s\" symbol=\"%c\"", pad, indent,
@@ -399,7 +399,7 @@ void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out) {
     }
     fprintf(out, "/>\n");
   }
-  fprintf(out, "%s</alphabet>\n", pad);
+  fprintf(out, "%s</%s>\n", pad, tag);
   str_destroy(b, false);
 }
 

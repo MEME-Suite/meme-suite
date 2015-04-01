@@ -1,0 +1,291 @@
+
+function block_colour(index) {
+  var start = 0; //red
+  var sat = 100;
+  var light = 50;
+  var divisions = 1 << Math.ceil(Math.log(index + 1) / Math.LN2);
+  hue = start + (360 / divisions) * ((index - (divisions >> 1)) * 2 + 1);
+  return "hsl(" + hue + ", " + sat + "%, " + light + "%)";
+}
+
+function make_block_legend_entry(motif_name, motif_colour_index) {
+  var entry = document.createElement("div");
+  entry.className = "legend_entry";
+  var swatch = document.createElement("div");
+  swatch.className = "legend_swatch";
+  swatch.style.backgroundColor = block_colour(motif_colour_index);
+  entry.appendChild(swatch);
+  var name = document.createElement("div");
+  name.className = "legend_text";
+  name.appendChild(document.createTextNode(motif_name));
+  entry.appendChild(name);
+  return entry;
+}
+
+function make_block_ruler(max_seq_len) {
+  var container = document.createElement("div");
+  container.className = "block_container";
+  var step;
+  if (max_seq_len < 50) {
+    step = 1;
+  } else if (max_seq_len < 100) {
+    step = 2;
+  } else if (max_seq_len < 200) {
+    step = 4;
+  } else if (max_seq_len < 500) {
+    step = 10;
+  } else if (max_seq_len < 1000) {
+    step = 20;
+  } else if (max_seq_len < 2000) {
+    step = 40;
+  } else if (max_seq_len < 5000) {
+    step = 100;
+  } else if (max_seq_len < 10000) {
+    step = 200;
+  } else if (max_seq_len < 20000) {
+    step = 400;
+  } else {
+    step = Math.floor(max_seq_len / 20000) * 400;
+  }
+  var peroid;
+  if (max_seq_len < 10) {
+    peroid = 1;
+  } else if (max_seq_len < 20) {
+    peroid = 2;
+  } else {
+    peroid = 5;
+  }
+  var i, cycle, offset, tic, label;
+  for (i = 0, cycle = 0; i < max_seq_len; i += step, cycle = (cycle + 1) % peroid) {
+    offset = "" + ((i / max_seq_len) * 100) + "%";
+    tic = document.createElement("div");
+    tic.style.left = offset;
+    tic.className = (cycle == 0 ? "tic_major" : "tic_minor");
+    container.appendChild(tic);
+    if (cycle == 0) {
+      label = document.createElement("div");
+      label.className = "tic_label";
+      label.style.left = offset;
+      label.appendChild(document.createTextNode(i));
+      container.appendChild(label);
+    }
+  }
+  return container;
+}
+
+function _calculate_block_needle_drag_pos(e, data) {
+  var mouse;
+  e = e || window.event;
+  if (e.pageX || ev.pageY) {
+    mouse = {"x": e.pageX, "y": e.pageY};
+  } else {
+    mouse = {
+      x:e.clientX + document.body.scrollLeft - document.body.clientLeft, 
+      y:e.clientY + document.body.scrollTop  - document.body.clientTop 
+    };
+  }
+  var cont = data.container;
+  var dragable_length = cont.clientWidth - 
+    (cont.style.paddingLeft ? cont.style.paddingLeft : 0) -
+    (cont.style.paddingRight ? cont.style.paddingRight : 0);
+  //I believe that the offset parent is the body
+  //otherwise I would need to make this recursive
+  //maybe clientLeft would work, but the explanation of
+  //it is hard to understand and it apparently doesn't work
+  //in firefox 2.
+  var diff = mouse.x - cont.offsetLeft;
+  if (diff < 0) diff = 0;
+  if (diff > dragable_length) diff = dragable_length;
+  var pos = Math.round(diff / dragable_length * data.max);
+  return pos;
+}
+
+function _update_block_needle_drag(e, data, done) {
+  var pos = _calculate_block_needle_drag_pos(e, data);
+  // read the needle positions
+  var left = parseInt(data.llabel.textContent, 10) - 1;
+  var right = parseInt(data.rlabel.textContent, 10);
+  // validate needle positions
+  if (left >= data.len) left = data.len - 1;
+  if (left < 0) left = 0;
+  if (right > data.len) right = data.len;
+  if (right <= left) right = left + 1;
+  // calculate the new needle positions
+  if (data.moveboth) {
+    var size = right - left;
+    if (data.isleft) {
+      if ((pos + size) > data.len) pos = data.len - size;
+      left = pos;
+      right = pos + size;
+    } else {
+      if ((pos - size) < 0) pos = size;
+      left = pos - size;
+      right = pos;
+    }
+  } else {
+    if (data.isleft) {
+      if (pos >= data.right) pos = data.right - 1;
+      left = pos;
+    } else {
+      if (pos <= left) pos = left + 1;
+      right = pos;
+    }
+  }
+  // update the needle positions
+  data.lneedle.style.left = "" + (left / data.max * 100) + "%";
+  data.llabel.textContent = "" + (left + 1);
+  data.rneedle.style.left = "" + (right / data.max * 100) + "%";
+  data.rlabel.textContent = "" + right;
+  data.handler(left, right, done);
+}
+
+function _make_block_needle_drag_start_handler(isleft, data) {
+  return function (e) {
+    data.isleft = isleft;
+    data.moveboth = !(e.shiftKey);
+    document.addEventListener("mousemove", data.drag_during, false);
+    document.addEventListener("mouseup", data.drag_end, false);
+  };
+}
+
+function _make_block_needle_drag_end_handler(data) {
+  return function (e) {
+    document.removeEventListener("mousemove", data.drag_during, false);
+    document.removeEventListener("mouseup", data.drag_end, false);
+    _update_block_needle_drag(e, data, true);
+  };
+}
+
+function _make_block_needle_drag_during_handler(data) {
+  return function (e) {
+    _update_block_needle_drag(e, data, false);
+  };
+}
+
+// private function used by make_block_container
+function _make_block_needle(isleft, value, data) {
+  var vbar = document.createElement('div');
+  vbar.className = "block_needle " + (isleft ? "left" : "right");
+  vbar.style.left = "" + (value / data.max * 100)+ "%";
+  var label = document.createElement('div');
+  label.className = "block_handle " + (isleft ? "left" : "right");
+  // The needles sit between the sequence positions, so the left one sits at the
+  // start and the right at the end. This is why 1 is added to the displayed
+  // value for a left handle as the user doesn't need to know about this detail
+  label.textContent = "" + (isleft ? value + 1 : value);
+  label.unselectable = "on"; // so IE and Opera don't select the text, others are done in css
+  label.title = "Drag to move the displayed range. Hold shift and drag to change " + (isleft ? "lower" : "upper") + " bound of the range.";
+  vbar.appendChild(label);
+  if (isleft) {
+    data.lneedle = vbar;
+    data.llabel = label;
+  } else {
+    data.rneedle = vbar;
+    data.rlabel = label;
+  }
+  label.addEventListener("mousedown", _make_block_needle_drag_start_handler(isleft, data), false);
+  return vbar;
+}
+
+function make_block_container(is_stranded, has_both_strands, max_seq_len, seq_len, range_handler, start, end) {
+  // make the container for the block diagram
+  var container = document.createElement("div");
+  container.className = "block_container";
+  if (is_stranded) {
+    var plus = document.createElement("div");
+    plus.appendChild(document.createTextNode("+"));
+    plus.className = "block_plus_sym";
+    container.appendChild(plus);
+    if (has_both_strands) {
+      var minus = document.createElement("div");
+      minus.appendChild(document.createTextNode("-"));
+      minus.className = "block_minus_sym";
+      container.appendChild(minus);
+    }
+  }
+  var rule = document.createElement("div");
+  rule.className = "block_rule";
+  rule.style.width = ((seq_len / max_seq_len) * 100) + "%";
+  container.appendChild(rule);
+  if (range_handler != null) {
+    if (start == null) {
+      if (end == null) {
+        start = 0;
+        end = Math.min(100, max_seq_len);
+      } else {
+        start = Math.max(0, end - 100);
+      }
+    } else if (end == null) {
+      end = Math.min(start + 100, max_seq_len);
+    }
+    if (start < 0 || start >= end || end > max_seq_len) {
+      throw new Error("Invalid range " + start + " - " + end + " (Max: " + max_seq_len + ")");
+    }
+    var range_data = {
+      "max": max_seq_len,
+      "len": seq_len,
+      "handler": range_handler,
+      "container": container,
+      "lneedle": null, "llabel": null,
+      "rneedle": null, "rlabel": null,
+      "isleft": false, "moveboth" : false
+    };
+    range_data.drag_during = _make_block_needle_drag_during_handler(range_data);
+    range_data.drag_end = _make_block_needle_drag_end_handler(range_data);
+    container.appendChild(_make_block_needle(false, end, range_data)); // add right first so z-index works
+    container.appendChild(_make_block_needle(true, start, range_data));
+  }
+  return container;
+}
+
+function make_block(container, max_seq_len,
+    site_pos, site_len, site_pvalue, site_rc, site_colour_index, site_secondary,
+    site_mouseover, site_mouseout) {
+  "use strict";
+  var block_height, block, block_region;
+  var max_block_height = 12;
+  var max_pvalue = 1e-10;
+  // calculate the height of the block
+  block_height = (site_pvalue < max_pvalue ? max_block_height : 
+      (Math.log(site_pvalue) / Math.log(max_pvalue)) * max_block_height);
+  if (block_height < 1) block_height = 1;
+  // create a block to represent the motif
+  block = document.createElement("div");
+  block.className = "block_motif" + (site_secondary ? " scanned_site" : "");
+  block.style.left = ((site_pos / max_seq_len) * 100) + "%";
+  block.style.top = (!site_rc ? max_block_height - block_height : 
+      max_block_height + 1) + "px";
+  block.style.width = ((site_len / max_seq_len) * 100) + "%";
+  block.style.height = block_height + "px";
+  block.style.backgroundColor = block_colour(site_colour_index);
+  // add to container
+  container.appendChild(block);
+  // create a larger region to detect mouseover for the block
+  block_region = document.createElement("div");
+  block_region.className = "block_region";
+  if (site_secondary) {
+    // reduce z-index so it doesn't take priority
+    block_region.style.zIndex = 6;
+    block_region.className += " scanned_site";
+  }
+  block_region.style.left = block.style.left;
+  block_region.style.width = block.style.width;
+  // activate mouse over detection
+  if (site_mouseover != null) block_region.addEventListener('mouseover', site_mouseover, false);
+  if (site_mouseout != null) block_region.addEventListener('mouseout', site_mouseout, false);
+  // add to container
+  container.appendChild(block_region);
+}
+
+function set_block_needle_positions(containingNode, max, start, end) {
+  var lneedle, llabel, rneedle, rlabel;
+  lneedle = containingNode.querySelector(".block_needle.left");
+  llabel = lneedle.querySelector(".block_handle.left");
+  rneedle = containingNode.querySelector(".block_needle.right");
+  rlabel = rneedle.querySelector(".block_handle.right");
+  // update the needle positions
+  lneedle.style.left = "" + (start / max * 100) + "%";
+  llabel.textContent = "" + (start + 1);
+  rneedle.style.left = "" + (end / max * 100) + "%";
+  rlabel.textContent = "" + end;
+}

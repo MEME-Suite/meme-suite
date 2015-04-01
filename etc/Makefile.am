@@ -53,6 +53,8 @@ NORMAL_ETC_FILES = \
   ame_template.js \
   beadstring.xsl \
   block-diagram.xsl \
+  block_diagram.css \
+  block_diagram.js \
   centrimo_graph.js \
   centrimo_icon.png \
   centrimo_template.html \
@@ -74,6 +76,10 @@ NORMAL_ETC_FILES = \
   gomo-to-html.xsl \
   hmm-text.xsl \
   job_status.tmpl \
+  mast_icon.png \
+  mast_template.css \
+  mast_template.html \
+  mast_template.js \
   mast-to-html.xsl \
   mcast-to-gff3.xsl \
   mcast-to-html.xsl \

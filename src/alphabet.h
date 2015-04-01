@@ -155,7 +155,7 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out);
  * alph_print_xml
  * print the alphabet to a XML file.
  */
-void alph_print_xml(ALPH_T *alphabet, char *pad, char *indent, FILE *out);
+void alph_print_xml(ALPH_T *alphabet, char *tag, char *pad, char *indent, FILE *out);
 
 /*
  * alph_print_json

@@ -15,6 +15,7 @@
 #include "array-list.h"
 #include "red-black-tree.h"
 #include "utils.h"
+#include "mtwist.h"
 
 // For reading and writing, store null ID chars as this.
 #define NON_MOTIF_ID_CHAR '.'
@@ -196,6 +197,12 @@ MATRIX_T* convert_matrix_alphabet
    MTYPE value, 
    ALPH_T *source_alph, 
    ALPH_T *target_alph);
+
+/***********************************************************************
+ * Shuffle the positions of the motif
+ ***********************************************************************/
+void shuffle_motif
+  (MOTIF_T* motif, mt_state* prng);
 
 /***********************************************************************
  * Takes a matrix of letter probabilities and converts them into meme

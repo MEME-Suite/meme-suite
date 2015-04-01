@@ -80,7 +80,6 @@ typedef struct lo {
   char *best_icseq; // inverse complement of best possible match sequence 
   double **logodds; // log-odds matrix 
   double **logodds2; // two-letter log-odds matrix 
-  double *corr; // correlations with lower-numbered motifs 
   bool is_bad; // correlation with other motifs is bad 
   double scale; // scale factor (positive motif) for converting 2 bits
   double offset; // offset (positive motif) for converting 2 bits 
@@ -116,7 +115,7 @@ void min_max(
   double *maximum // minimum score 
 );
 
-void motif_corr(
+MATRIX_T* motif_corr(
   int nmotifs, // number of motifs 
   LO *los[] // array of logodds structures 
 );

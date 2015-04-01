@@ -1443,7 +1443,7 @@ static void print_xml_model(FILE *xml_output,
   fprintf(xml_output, "    <distance_measure value=\"%s\"/>\n", distance_measure);
   fprintf(xml_output, "    <threshold type=\"%s\">%g</threshold>\n", (sig_type_q ? "qvalue" : "evalue"), sig_thresh);
 
-  alph_print_xml(alph, "    ", "  ", xml_output);
+  alph_print_xml(alph, "alphabet", "    ", "  ", xml_output);
   fprintf(xml_output, "    <strands>%s</strands>\n",  
       (alph_has_complement(alph) ? (rc ? "both" : "forward") : "none"));
   bg_from_file = (bg_file != NULL && strcmp(bg_file, "motif-file") != 0);

@@ -1977,7 +1977,7 @@ static void print_meme_training_set_xml(
   }
   fprintf(outfile, "</ambigs>\n");
   */
-  alph_print_xml(dataset->alph, "", "", outfile);
+  alph_print_xml(dataset->alph, "alphabet", "", "", outfile);
   // Print sequences in training set
   for(i = 0; i < dataset->n_samples; i++) {
     SAMPLE *s = dataset->samples[i];

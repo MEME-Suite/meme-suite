@@ -45,9 +45,11 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <getopt.h>
 #include <stdarg.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 // for floating point exceptions
 //#include <fenv.h>
 
@@ -64,6 +66,7 @@
 #include "diagram.h"
 #include "projrel.h"
 #include "read_sequence.h"
+#include "string-builder.h"
 #include "utils.h"
 #include "xml-out.h"
 #include "xml-util.h"
@@ -81,6 +84,43 @@ static const char *HTML_FILENAME = "mast.html";
 static const char *TXT_FILENAME = "mast.txt";
 static const char *MAST2TXT_FILENAME = "mast2txt";
     
+typedef struct MAST_OPTIONS {
+  time_t start_time; // the start time
+  char *out_dir; // the output directory
+  bool clobber; // should the output directory be clobbered
+  char *bfile; // background file
+  char *mo_source; // the file path or "-" indicating stdin. The file will be MEME motifs
+  char *db_source; // the file path or "-" indicating stdin. The file will be either a fasta file or a list of fasta files
+  bool db_list; // treat the db_source as a file containing a list of db files
+  char *mo_name; // when not null, use to replace motif file name in results
+  char *db_name; // when not null, use to replace sequence file name in results
+  char *db_link; // when not null, use to create links for searching sequence names in results
+  int first_motifs; // read only the first x motifs 
+  double e_max; // maximum sequence p-value to output 
+  double m_thresh; // maximum motif p-value to output 
+  double w_thresh; // maximum motif p-value--weak hits; default: m_thresh * 10
+  double min_ev; // minimum E-value of motifs to use 
+  int min_seqs; // lower bound on total sequence count, allows for earlier filtering of results with a large evalue
+  bool adj_hit_pvalue; // use sequence p-value for m_thresh 
+  bool shuffle; // shuffle the motif columns
+  bool sonly; // print product of spacing p-values 
+  bool lump; // combine spacings into one p-value 
+  bool status; // show progress 
+  bool html; // generate html output 
+  bool mast2txt; // run mast2txt on the output 
+  STYPE stype; // handling of DNA strands 
+  bool translate_dna; // when true expect the motifs to be protein and the sequences to be DNA
+  bool best_motifs; // only print best motif in diagrams 
+  bool use_seq_comp; // adjust E-values for actual compos. 
+  bool rem_corr; // remove overly correlated motifs  
+  bool hit_list; // print block diagrams  
+  mt_state prng; // random number generator for motif column shuffling
+  uint32_t seed; // random number generator seed
+  RBTREE_T *ids; // user selected IDs
+  RBTREE_T *idxs; // user selected indexes
+  char *diagram;
+} MAST_OPTIONS_T;
+
  // MAST DTD 
  // {{{
 char* MAST_DTD = 
@@ -164,6 +204,8 @@ char* MAST_DTD =
  // default e-thresh 
 #define EXPECT 10
 
+#define MOTIF_THRESH_DEFAULT 1e-4
+
  // maximum pairwise motif correlation 
 #define MAXCORR 0.6
 
@@ -211,8 +253,8 @@ struct sseq_t {
   long  fp; // file pointer to beginning of sequence rec. 
   long length; // length of sequence 
   ARRAY_T *comp; // actual sequence composition or NULL if  
-  bool pv_allocated; // was the pv variable allocated for this sequence 
-  double **pv; // pvalue distribution for each motif 
+  int pv_alloc_len; // what is the length of the allocated pv matrix, or 0 if a reference which we don't need to free
+  double **pv; // pvalue distribution for each motif (may be allocated or a reference)
   STRAND_T *pos_strand; // forward strand 
   STRAND_T *neg_strand; // reverse strand 
 };
@@ -370,51 +412,55 @@ static double calc_p_value(
 */
 /**********************************************************************/
 static char best_frame(
+  XLATE_T *xlate,
   int nmotifs, // number of motifs 
   long length, // length of sequence 
   TILING tiling // tiling of sequence 
-)
-{
-  int i, m;
+) {
+  double best_frame_p, prod_p;
+  double *best_p;
+  int i, m, best;
   long j;
-  double best_frame_p = 1; // p-value of best frame 
-  int best = 0; // best frame 
 
- // find the product of p-values for each frame 
-  for (i=0; i<3; i++) { // frame 
-    double best_p[MAXLO]; // best p-values for motifs 
-    double prod_p = 1; // product of p-values 
+  if (xlate_src_nsyms(xlate) > 26) {
+    die("Something has gone wrong, the sequence translator reports that it "
+        "converts more than 26 symbols, this number should be around 3...");
+    return '?';
+  }
 
- // clear array of best p-values for each motif 
-    for (j=0; j<nmotifs; j++) best_p[j] = 1; // best p-value for motif j 
+  best_frame_p = 1; // p-value of best frame 
+  best = 0; // best frame 
 
- // find best p-value for each motif in this frame 
-    for (j=i; j<length; j+=3) { // position in sequence 
-      if ((m = abs(tiling.hits[j])-1) >= 0) 
+  // find the product of p-values for each frame 
+  best_p = mm_malloc(sizeof(double) * nmotifs);
+  for (i = 0; i < xlate_src_nsyms(xlate); i++) { // frame 
+    // reset best p-values for each motif 
+    for (j = 0; j < nmotifs; j++) best_p[j] = 1; // best p-value for motif j 
+    prod_p = 1; // product of p-values 
+
+    // find best p-value for each motif in this frame 
+    for (j = i; j < length; j += xlate_src_nsyms(xlate)) { // position in sequence 
+      if ((m = abs(tiling.hits[j]) - 1) >= 0) {
         best_p[m] = MIN(best_p[m], tiling.pvalues[j]);
+      }
     }
 
- // form the product of p-values for this frame 
-    for (j=0; j<nmotifs; j++) prod_p *= best_p[j];
+    // form the product of p-values for this frame 
+    for (j = 0; j < nmotifs; j++) prod_p *= best_p[j];
 
- // update best frame 
+    // update best frame 
     if (prod_p < best_frame_p) {
       best_frame_p = prod_p;
       best = i;
     }
   } // frame 
- 
-  switch (best) {
-    case 0:
-    return 'a';
-    case 1:
-    return 'b';
-    case 2:
-    return 'c';
-    default:
-    die("Illegal value for best.");
-    return '\0';
-  }
+  free(best_p);
+  best_p = NULL;
+
+  assert(best < 26);
+  assert(best < xlate_src_nsyms(xlate));
+
+  return (char)(((int)'a') + best);
 } // best_frame 
 
 
@@ -496,15 +542,17 @@ static void strand_destroy(STRAND_T *strand) {
  * strand score structures.
  */
 /**********************************************************************/
-static void sseq_destroy(SSEQ_T *sseq, int nmotifs) {
+static void sseq_destroy(void *p) {
+  SSEQ_T *sseq;
+  sseq = (SSEQ_T*)p;
   // deallocate connected strand objects
   if (sseq->neg_strand) strand_destroy(sseq->neg_strand);
   if (sseq->pos_strand) strand_destroy(sseq->pos_strand);
   // free up optional allocations
   if (sseq->comp) free_array(sseq->comp);
   //free expected allocations
-  if (sseq->pv_allocated) {
-    free_2array(sseq->pv, nmotifs);
+  if (sseq->pv_alloc_len) {
+    free_2array(sseq->pv, sseq->pv_alloc_len);
   }
   //zero memory
   memset(sseq, 0, sizeof(SSEQ_T));
@@ -554,20 +602,13 @@ static void add_strand(ARRAYLST_T *strand_scores, SSEQ_T *sseq, int strand, doub
 */
 /**********************************************************************/
 static void get_scores(
+  MAST_OPTIONS_T *opts,
   ALPH_T *alph,
   XLATE_T *xlate,
-  STYPE stype, // handling of DNA strands 
   DATABASE_T *database, // database 
   LO *los[], // array of pointers to log-odds matrices 
   int nmotifs, // number of log-odds matrices in los 
-  int range, // set entries in matrices to [0..range] 
   double **pv, // p-value tables for each motif 
-  bool sonly, // calculate p-value of observed spacings only 
-  bool lump, // combine spacings into one p-value 
-  bool use_seq_comp, // adjust E-value for actual sequence composition 
-  double e_max, // maximum sequence E-value to print 
-  bool status, // show progress 
-  int min_seqs, // lower bound on nseqs 
   int *nseqs, // total sequences in all databases 
   double *residues, // total number of residues in all seqs 
   ARRAYLST_T *sequences, // IN/OUT: sequences saved because they have interesting scores 
@@ -598,18 +639,18 @@ static void get_scores(
     sseq->index = sample_index;
     sseq->length = sample_len;
     sseq->fp = file_pos;
-    sseq->comp = use_seq_comp ? get_seq_comp(alph, xlate, sample_seq) : NULL;
+    sseq->comp = opts->use_seq_comp ? get_seq_comp(alph, xlate, sample_seq) : NULL;
     sseq->pv = pv;
-    sseq->pv_allocated = false;
+    sseq->pv_alloc_len = 0;
     sseq->pos_strand = NULL;
     sseq->neg_strand = NULL;
     saved = false; // new sequence 
 
     // update size of database 
-    if (stype == Separate) { // treat each DNA sequence as two 
+    if (opts->stype == Separate) { // treat each DNA sequence as two 
       (*nseqs) += 2; // number of sequences in database 
       *residues += 2*sample_len; // number of residues in database 
-    } else if (stype != Separate) { // treat each sequence as one 
+    } else if (opts->stype != Separate) { // treat each sequence as one 
       (*nseqs)++; // number of sequences in database 
       *residues += sample_len; // number of residues in database 
     }
@@ -620,35 +661,35 @@ static void get_scores(
     if (best_score) for (i = 0; i < nmotifs; ++i) best_score[i] = LITTLE;
     if (best_loc) for (i = 0; i < nmotifs; ++i) best_loc[i] = 0;
 
-    est_seq = MAX(min_seqs, *nseqs);//get the current estimate sequence number
+    est_seq = MAX(opts->min_seqs, *nseqs);//get the current estimate sequence number
 
     //score the positive strand
     best_scores(alph, xlate, los, nmotifs, sample_seq, sseq->length, false, &best_score, &best_loc);
-    if (stype == Combine) {//and the negative strand in combined mode
+    if (opts->stype == Combine) {//and the negative strand in combined mode
       best_scores(alph, xlate, los, nmotifs, sample_seq, sseq->length, true, &best_score, &best_loc);
     }
 
     // calculate the combined p-value for the positive (or maybe both) strand(s)
-    pvalue = calc_p_value(sseq->index, sseq->length, stype, nmotifs, los, best_score, 
-        best_loc, range, pv, sonly, lump, norder);
+    pvalue = calc_p_value(sseq->index, sseq->length, opts->stype, nmotifs, los, best_score, 
+        best_loc, MAST_RANGE, pv, opts->sonly, opts->lump, norder);
     
-    if (pvalue * est_seq < e_max) {//save the pos strand
+    if (pvalue * est_seq < opts->e_max) {//save the pos strand
       saved = true;
-      add_strand(strand_scores, sseq, (stype == Combine || stype == Unstranded ? 0 : 1), pvalue, nmotifs, best_score, best_loc);
+      add_strand(strand_scores, sseq, (opts->stype == Combine || opts->stype == Unstranded ? 0 : 1), pvalue, nmotifs, best_score, best_loc);
     }
     
 
-    if (stype == Separate) {
+    if (opts->stype == Separate) {
       //clear the scores prior to use
       if (best_score) for (i = 0; i < nmotifs; ++i) best_score[i] = LITTLE;
       if (best_loc) for (i = 0; i < nmotifs; ++i) best_loc[i] = 0;
       //score negative strand
       best_scores(alph, xlate, los, nmotifs, sample_seq, sseq->length, true, &best_score, &best_loc);
       // calculate the combined p-value for the negative strand
-      pvalue = calc_p_value(sseq->index, sseq->length, stype, nmotifs, los, best_score, 
-          best_loc, range, pv, sonly, lump, norder);
+      pvalue = calc_p_value(sseq->index, sseq->length, opts->stype, nmotifs, los, best_score, 
+          best_loc, MAST_RANGE, pv, opts->sonly, opts->lump, norder);
       
-      if (pvalue * est_seq < e_max) {//save the neg strand
+      if (pvalue * est_seq < opts->e_max) {//save the neg strand
         saved = true;
         add_strand(strand_scores, sseq, -1, pvalue, nmotifs, best_score, best_loc);
       }
@@ -664,11 +705,11 @@ static void get_scores(
     }
 
     // print progress report
-    if (status && *nseqs % 100 == 0) 
+    if (opts->status && *nseqs % 100 == 0) 
       fprintf(stderr, "\rsequences: %6d ", *nseqs);
 
     // free up space
-    if (!saved) sseq_destroy(sseq, nmotifs);
+    if (!saved) sseq_destroy(sseq);
     myfree(sample_seq);
     myfree(sample_comment);
     myfree(sample_name);
@@ -684,26 +725,26 @@ static void get_scores(
   /*
     recalculate the p-values based on actual sequence composition
   */
-  for (i=0; use_seq_comp && i < arraylst_size(sequences); i++) {
+  for (i=0; opts->use_seq_comp && i < arraylst_size(sequences); i++) {
     double **pv;
     sseq = arraylst_get(i, sequences);
 
     //skip if E-value too big, or no scores for this sequence
-    if ((sseq->pos_strand == NULL || (sseq->pos_strand->Pvalue * (*nseqs) > e_max)) && 
-        (sseq->neg_strand == NULL || (sseq->neg_strand->Pvalue * (*nseqs) > e_max))) continue;       
+    if ((sseq->pos_strand == NULL || (sseq->pos_strand->Pvalue * (*nseqs) > opts->e_max)) && 
+        (sseq->neg_strand == NULL || (sseq->neg_strand->Pvalue * (*nseqs) > opts->e_max))) continue;       
 
     // calculate p-values of all integer score values in range [0...w*MAST_RANGE] 
     pv = (double**)mymalloc(nmotifs * sizeof(double*));
     for (j=0; j<nmotifs; j++) {
-      pv[j] = calc_pssm_cdf(los[j]->w, los[j]->alen, range, los[j]->logodds, sseq->comp);
+      pv[j] = calc_pssm_cdf(los[j]->w, los[j]->alen, MAST_RANGE, los[j]->logodds, sseq->comp);
     }
 
     // recalculate the combined p-value for this sequence using the actual
     // sequence composition as the background model
     if (sseq->pos_strand) {// for the positive strand
       STRAND_T *st = sseq->pos_strand;
-      st->Pvalue = calc_p_value(sseq->index, sseq->length, stype, nmotifs, los, st->best_scores, 
-          st->best_location, range, pv, sonly, lump, norder);
+      st->Pvalue = calc_p_value(sseq->index, sseq->length, opts->stype, nmotifs, los, st->best_scores, 
+          st->best_location, MAST_RANGE, pv, opts->sonly, opts->lump, norder);
 #ifdef DEBUG
       if (isnan(st->Pvalue)) {
         fprintf(stderr, "nan: i %d d-ind %d s-ind %d strand %d pvalue %f\n", i, sseq->db_index, 
@@ -715,8 +756,8 @@ static void get_scores(
     }
     if (sseq->neg_strand) { // for the negative strand
       STRAND_T *st = sseq->neg_strand;
-      st->Pvalue = calc_p_value(sseq->index, sseq->length, stype, nmotifs, los, st->best_scores, 
-          st->best_location, range, pv, sonly, lump, norder);
+      st->Pvalue = calc_p_value(sseq->index, sseq->length, opts->stype, nmotifs, los, st->best_scores, 
+          st->best_location, MAST_RANGE, pv, opts->sonly, opts->lump, norder);
 #ifdef DEBUG
       if (isnan(st->Pvalue)) {
         fprintf(stderr, "nan: i %d d-ind %d s-ind %d strand %d pvalue %f\n", i, sseq->db_index, 
@@ -729,19 +770,19 @@ static void get_scores(
     /* 
       print progress report
     */
-    if (status && i && i % 100 == 0) 
+    if (opts->status && i && i % 100 == 0) 
       fprintf(stderr, "\rrecalc p-value sequences: %6d ", i);
 
     /* 
       free pv space if E-value too big, otherwise
       save composition-based pv distribution
     */
-    if ((sseq->pos_strand == NULL || (sseq->pos_strand->Pvalue * (*nseqs) > e_max)) &&
-        (sseq->neg_strand == NULL || (sseq->neg_strand->Pvalue * (*nseqs) > e_max))) {
+    if ((sseq->pos_strand == NULL || (sseq->pos_strand->Pvalue * (*nseqs) > opts->e_max)) &&
+        (sseq->neg_strand == NULL || (sseq->neg_strand->Pvalue * (*nseqs) > opts->e_max))) {
       free_2array(pv, nmotifs);
     } else {
       sseq->pv = pv;
-      sseq->pv_allocated = true;
+      sseq->pv_alloc_len = nmotifs;
     }
   } // recalculate p-values 
 
@@ -820,75 +861,97 @@ static void process_diagram(int file_count, int used_count, LO **los) {
   rbtree_destroy(used_idxs);
 }
 
+
 /**********************************************************************/
 /*
     Read in the MEME formatted motifs from mo_source which may be standard
-    input. Filter the motifs and convert the remaining ones into logodds
-    matricies. If requested shuffle the columns in the logodds matrices.
-    Finally calculate the correlation between the motifs.
+    input. Filter the motifs.
 */
 /**********************************************************************/
-static LO** get_motifs(
-  const char *mo_source, // motif source
-  int first_motifs, // only take the first motifs (if non-zero)
-  double min_ev, // minimum E-value of motifs to use 
-  RBTREE_T *ids, // motif ids to use
-  RBTREE_T *idxs, // motif indexes to use
+static ARRAYLST_T* load_motifs(
+  MAST_OPTIONS_T *opts,
   XLATE_T *xlate, // sequence translator
-  const char *bg_source, // background model source
-  STYPE stype, // stand handling
-  int range, // set logodds matrices to [0..range] 
-  bool shuffle, // shuffle the motif columns 
-  ALPH_T **alph_p, // the motif alphabet
-  int *bgorder_p, // the model order of the background frequencies
-  ARRAY_T **bgfreqs_p, // the background frequencies
-  int *nmotifs_p, // total number of motifs in the file before filtering
-  int *umotifs_p // total number of motifs after filtering (# of LO matrices returned)
-)
-{
-  int i, pos, bgorder;
-  int nmotifs, umotifs;
-  LO **los;
+  ALPH_T **alph_p, // the motif alphabet (OUT)
+  int *nmotifs_p // total number of motifs in the file before filtering (OUT)
+) {
+  int i, row, col;
+  int nmotifs;
   ARRAYLST_T *motifs; 
   MOTIF_T *motif;
+  MATRIX_T *scores;
   MREAD_T *mread;
   ALPH_T *alph;
-  ARRAY_T *bgfreqs;
-  bool wildcard_only;
+  MTYPE min, max, value;
 
-  wildcard_only = false;
-  mread = mread_create(mo_source, OPEN_MFILE);
+  mread = mread_create(opts->mo_source, OPEN_MFILE);
   alph = alph_hold(mread_get_alphabet(mread));
   if (xlate != NULL && !alph_equal(alph, xlate_dest_alph(xlate))) {
     die("Motif alphabet does not match the output alphabet of the sequence translator.\n");
   }
   nmotifs = 0;
-  umotifs = 0;
   motifs = arraylst_create();
   while ((motif = mread_next_motif(mread)) != NULL) {
     nmotifs++;
-    if (first_motifs != 0 && get_motif_idx(motif) > first_motifs) goto skip_motif;
-    if (rbtree_size(ids) || rbtree_size(idxs)) {
+    // filter the motifs
+    if (opts->first_motifs != 0 && get_motif_idx(motif) > opts->first_motifs) goto skip_motif;
+    if (rbtree_size(opts->ids) || rbtree_size(opts->idxs)) {
       i = get_motif_idx(motif);
-      if (!rbtree_find(ids, get_motif_id(motif)) && !rbtree_find(idxs, &i)) {
+      if (!rbtree_find(opts->ids, get_motif_id(motif)) && !rbtree_find(opts->idxs, &i)) {
         goto skip_motif;
       }
-    } else if (get_motif_evalue(motif) >= min_ev) {
+    } else if (get_motif_evalue(motif) >= opts->min_ev) {
       goto skip_motif;
     }
+    // check that the motif can be scaled
+    scores = get_motif_scores(motif);
+    min = max = get_matrix_cell(0, 0, scores);
+    for (row = 0, col = 1; row < get_num_rows(scores); row++, col = 0) {
+      for (; col < get_num_cols(scores); col++) {
+        value = get_matrix_cell(row, col, scores);
+        if (value < min) min = value;
+        if (value > max) max = value;
+      }
+    }
+    if (min == max) goto skip_motif; // motif can't be scaled!
+    // shuffle the motif if requested (EXPERIMENTAL OPTION)
+    if (opts->shuffle) shuffle_motif(motif, &(opts->prng));
+    // store the motif
     arraylst_add(motif, motifs);
-    umotifs++;
     continue;
 skip_motif:
     destroy_motif(motif);
   }
   mread_destroy(mread);
 
-  if (nmotifs == 0) die("No motifs found in file \"%s\".\n", mo_source);
-  if (umotifs == 0) {
+  if (nmotifs == 0) die("No motifs found in file \"%s\".\n", opts->mo_source);
+  if (arraylst_size(motifs) == 0) {
     die("The motif selection criteria is too strict and all motifs were excluded.\n");
   }
 
+  // return results
+  if (alph_p != NULL) {
+    *alph_p = alph;
+  } else {
+    // done with the alphabet
+    alph_release(alph);
+  }
+  if (nmotifs_p != NULL) *nmotifs_p = nmotifs;
+  return motifs;
+}
+
+/**********************************************************************/
+/*
+    Read in the background.
+*/
+/**********************************************************************/
+static ARRAY_T* load_background(
+  ALPH_T *alph,
+  STYPE stype,
+  const char *bg_source // background model source
+) {
+  int i, bgorder;
+  double freq;
+  ARRAY_T *bgfreqs;
   // initialize the background frequencies and alphabets 
   bgorder = -1;
   if (bg_source != NULL) {
@@ -903,7 +966,6 @@ skip_motif:
   }
   // round (just because it used to, I don't understand the benefit)
   for (i = 0; i < get_array_length(bgfreqs); i++) {
-    double freq;
     freq = get_array_item(i, bgfreqs);
     RND(freq, 8, freq);
     set_array_item(i, freq, bgfreqs);
@@ -916,43 +978,8 @@ skip_motif:
   // but it's quite happy if they're zero
   resize_markov_model(alph_size_core(alph), alph_size_full(alph), bgfreqs, NULL);
 
-  // convert to log-odds matrices 
-  los = convert_2_log_odds(alph, xlate, bgfreqs, motifs, wildcard_only, range, NULL);
-
-  // destroy the motif-in motifs
-  arraylst_destroy(destroy_motif, motifs);
-
-
-  // remove any motifs that have no information
-  for (i = 0, pos = 0; i < umotifs; i++) { // motif 
-    if (los[i]->scale != 0) {
-      los[pos++] = los[i];
-    } else {
-      // free LO matrix
-      destroy_log_odds(los[i]);
-      los[i] = NULL;
-    }
-  }
-  umotifs = pos; // number of used motifs 
-
-  // shuffle the columns of each motif matrix if requested 
-  if (shuffle) shuffle_cols(los, nmotifs);
-
-  // compute the pairwise motif correlations (similarities) 
-  motif_corr(nmotifs, los);
-
   // return results
-  if (alph_p != NULL) {
-    *alph_p = alph;
-  } else {
-    // done with the alphabet
-    alph_release(alph);
-  }
-  if (bgorder_p != NULL) *bgorder_p = bgorder;
-  if (bgfreqs_p != NULL) *bgfreqs_p = bgfreqs;
-  if (nmotifs_p != NULL) *nmotifs_p = nmotifs;
-  if (umotifs_p != NULL) *umotifs_p = umotifs;
-  return los;
+  return bgfreqs;
 }
 
 /************************************************************************/
@@ -965,14 +992,15 @@ skip_motif:
 static int mark_correlated_motifs(
   double maxcorr, // maximum allowed corellation 
   int nmotifs, // number of motifs  
-  LO **los // array of logodds matrices 
+  LO **los, // array of logodds matrices 
+  MATRIX_T *corr // matrix of correlations
 )
 {
   int i, j, ncorrelated;
   ncorrelated = 0;
   for (i = 1; i < nmotifs; i++) { // from motif 
     for (j = 0; j < i; j++) { // to motif 
-      if (!los[j]->is_bad && los[i]->corr[j] > maxcorr) {
+      if (!los[j]->is_bad && get_matrix_cell(i, j, corr) > maxcorr) {
         los[i]->is_bad = true;
         ncorrelated++;
         break; //no point in comparing this motif further
@@ -985,22 +1013,18 @@ static int mark_correlated_motifs(
 
 /************************************************************************/
 /*
-    Create and print a list of non-overlapping hits.
+    Create and print a list of non-overlapping hits for a single database.
 */
 /************************************************************************/
-static void print_hit_list(
+static void print_db_hit_list(
   FILE *mast_out,
+  MAST_OPTIONS_T *opts,
   ALPH_T *alph,
   XLATE_T *xlate,
-  DATABASE_T *db, // source database 
   LO *los[], // array of pointers to lo matrices 
   int nmotifs, // number motifs read 
-  STYPE stype, // handling of different strands 
-  bool best_motifs, // show only best motifs in diagrams 
   double **pv, // p-value tables for each motif 
-  double m_thresh, // maximum motif p-value to print 
-  double w_thresh, // max. motif p-value for weak hits 
-  bool status                        // print sequence numbers to STDERR
+  DATABASE_T *db // source database 
 ) 
 {
   long length; // length of sample 
@@ -1015,15 +1039,44 @@ static void print_hit_list(
 
   while (read_sequence(alph, db->file, &sample_name, &id, &sequence, &length)) {
     nseqs++;
-    if (status && nseqs % 100 == 0) fprintf(stderr, "\rsequences: %6d ", nseqs);
-    tiling = score_tile_diagram(mast_out, alph, xlate, sequence, length, los, nmotifs, stype, false,
-      best_motifs, false, pv, m_thresh, w_thresh, false, true, sample_name);
+    if (opts->status && nseqs % 100 == 0) fprintf(stderr, "\rsequences: %6d ", nseqs);
+    tiling = score_tile_diagram(mast_out, alph, xlate, sequence, length, los, nmotifs, opts->stype, false,
+      opts->best_motifs, false, pv, opts->m_thresh, opts->w_thresh, false, true, sample_name);
     myfree(sample_name);
     myfree(sequence);
     myfree(id);
   } // read_sequence
-  if (status) fprintf(stderr, "\n");
-} // print_hit_list
+  if (opts->status) fprintf(stderr, "\n");
+} // print_db_hit_list
+
+/************************************************************************/
+/*
+    Create and print a list of non-overlapping hits for all databases.
+*/
+/************************************************************************/
+static void print_hit_list(
+  int argc,
+  char **argv,
+  MAST_OPTIONS_T *opts,
+  ALPH_T *alph,
+  XLATE_T *xlate,
+  LO *los[], // array of pointers to lo matrices 
+  int nmotifs, // number motifs read 
+  double **pv, // p-value tables for each motif 
+  ARRAYLST_T *dbs
+) {
+  int i;
+  // Create and print a hit list to stdout and exit
+  for (i = 0; i < arraylst_size(dbs); ++i) {
+    DATABASE_T *db = (DATABASE_T*)arraylst_get(i, dbs);
+    print_db_hit_list(stdout, opts, alph, xlate, los, nmotifs, pv, db);
+  }
+  // output arguments 
+  fprintf(stdout, "# mast");
+  for (i = 1; i < argc; ++i) fprintf(stdout, " %s", argv[i]);
+  fprintf(stdout, "\n");
+}
+
 
 /**********************************************************************/
 /*
@@ -1033,29 +1086,28 @@ static void print_hit_list(
    Returns array list of databases
  */
 /**********************************************************************/
-static ARRAYLST_T* init_databases(bool is_list, ALPH_T *alph, 
-    char *source, char *name, char *link) {
+static ARRAYLST_T* init_databases(MAST_OPTIONS_T *opts, ALPH_T *alph) {
   int i;
   ARRAYLST_T *databases;
   DATABASE_T *db;
   time_t now;
   // check if multiple databases have been specified
-  if (is_list) {
+  if (opts->db_list) {
     //read the tab delimited file
     FILE *fp;
     BUF_T *buffer;
     int col, delim;
     char *src, *name, *link, *token;
     databases = arraylst_create();
-    if (strcmp(source, "-") == 0) {
+    if (strcmp(opts->db_source, "-") == 0) {
       fp = stdin;
-    } else if (file_exists(source)) {
-      fp = fopen(source, "r");
+    } else if (file_exists(opts->db_source)) {
+      fp = fopen(opts->db_source, "r");
       if (!fp) die("Error reading file specified for database list \"%s\","
-          " error was given as %s.\n", source, strerror(errno));
+          " error was given as %s.\n", opts->db_source, strerror(errno));
     } else {
       fp = NULL;//stop warnings about "uninitilized variables"...
-      die("File specified for database list \"%s\" doesn't exist!\n", source);
+      die("File specified for database list \"%s\" doesn't exist!\n", opts->db_source);
     }
     buffer = buf_create(100);
     buf_flip(buffer);
@@ -1077,7 +1129,6 @@ static ARRAYLST_T* init_databases(bool is_list, ALPH_T *alph,
           error("File list contains a file \"%s\" "
               "that doesn't exist!\n", src);
         }
-        if (name == NULL) copy_string(&name, src);
         db = mm_malloc(sizeof(DATABASE_T));
         memset(db, 0, sizeof(DATABASE_T));
         db->source = src;
@@ -1096,18 +1147,15 @@ static ARRAYLST_T* init_databases(bool is_list, ALPH_T *alph,
     fclose(fp);
     exit_on_error();
   } else {
-    if (strcmp(source, "-") == 0) {
-      if (name == NULL) name = "Sequences";
-    } else {
-      if (!file_exists(source)) die("File specified for database \"%s\""
-          " doesn't exist!\n", source);
-      if (name == NULL) name = source;
+    if (strcmp(opts->db_source, "-") != 0) {
+      if (!file_exists(opts->db_source)) die("File specified for database \"%s\""
+          " doesn't exist!\n", opts->db_source);
     }
     db = mm_malloc(sizeof(DATABASE_T));
     memset(db, 0, sizeof(DATABASE_T));
-    copy_string(&(db->source), source);
-    copy_string(&(db->name), name);
-    copy_string(&(db->link), link);
+    copy_string(&(db->source), opts->db_source);
+    copy_string(&(db->name), opts->db_name);
+    copy_string(&(db->link), opts->db_link);
     databases = arraylst_create_sized(1);
     arraylst_add(db, databases);
   }
@@ -1139,6 +1187,19 @@ static ARRAYLST_T* init_databases(bool is_list, ALPH_T *alph,
     }
   }
   return databases;
+}
+
+static void destroy_database(void *p) {
+  DATABASE_T *db;
+  db = (DATABASE_T*)p;
+  alph_release(db->alph);
+  myfree(db->source);
+  myfree(db->name);
+  myfree(db->link);
+  if (db->save) fclose(db->save);
+  if (db->file != stdin) fclose(db->file);
+  memset(db, 0, sizeof(DATABASE_T));
+  myfree(db);
 }
 
 /**********************************************************************/
@@ -1283,8 +1344,9 @@ static void create_hit_match_patterns(ALPH_T *alph, XLATE_T *xlate, char *sequen
 /**********************************************************************/
 static inline void output_mast_xml_hit(
     FILE *out, ALPH_T *alph, XLATE_T *xlate, char *sequence, int pos,
-    TILING tiling, LO **motifs, char *matches_buffer, char *translation_buffer, 
-    int buffer_len, STYPE stype, int *last_gap_start) {
+    TILING tiling, LO **motifs, RBTREE_T *idx2pos,
+    char *matches_buffer, char *translation_buffer, 
+    int buffer_len, STYPE stype) {
   int hit, gap;
   LO *motif;
   bool neg_strand;
@@ -1292,154 +1354,232 @@ static inline void output_mast_xml_hit(
   hit = tiling.hits[pos];
   //check that a hit exists at that location
   if (!hit) return; //no motif, return
-  gap = pos - *last_gap_start;
   motif = motifs[abs(hit) - 1];
   neg_strand = (hit < 0);
   pvalue = tiling.pvalues[pos];
   create_hit_match_patterns(alph, xlate, sequence, pos, neg_strand, motif,
       matches_buffer, translation_buffer, buffer_len);
-  fprintf(out, "\t\t\t\t<hit pos=\"%d\" gap=\"%d\" motif=\"motif_%d\""
-      " pvalue=\"%.1e\"", pos + 1, gap, motif->imotif, pvalue);
+  fprintf(out, "\t\t\t\t<hit pos=\"%d\" idx=\"%d\"", pos + 1, 
+      *((int*)rbtree_get(idx2pos, &(motif->imotif))));
   if (stype != Unstranded && stype != Norc) {
-    fprintf(out, " strand=\"%s\"", (!neg_strand ? "forward" : "reverse"));
+    fprintf(out, " rc=\"%s\"", (neg_strand ? "y" : "n"));
   }
-  fprintf(out, " match=\"%s\"", matches_buffer);
+  fprintf(out, " pvalue=\"%.1e\" match=\"%s\"", pvalue, matches_buffer);
   if (xlate != NULL) fprintf(out, " translation=\"%s\"", translation_buffer);
   fprintf(out, "/>\n");
-  *last_gap_start = pos + motif->ws;
+}
+
+/**********************************************************************/
+/*
+ * Outputs a motif in XML
+ */
+/**********************************************************************/
+static void print_xml_motif(FILE *file, int db, MOTIF_T *motif, char *indent, char *tab) {
+  int i, j, len;
+  char *id, *alt, *url;
+  STR_T *b;
+  ALPH_T *alph;
+  MATRIX_T *freqs;
+  double A, C, G, T, log_ev;
+
+  b = str_create(10);
+  id = get_motif_id(motif);
+  alph = get_motif_alph(motif);
+  alt = get_motif_id2(motif);
+  len = get_motif_length(motif);
+  url = get_motif_url(motif);
+  freqs = get_motif_freqs(motif);
+  log_ev = get_motif_log_evalue(motif);
+
+  fprintf(file, "%s<motif db=\"%d\" ", indent, db);
+  fprintf(file, "id=\"%s\" ", xmlify(id, b, true));
+  if (alt && alt[0] != '\0') fprintf(file, "alt=\"%s\" ", xmlify(alt, b, true));
+  fprintf(file, "length=\"%d\"", len);
+  if (get_motif_nsites(motif) > 0)
+    fprintf(file, " nsites=\"%g\"", get_motif_nsites(motif));
+  if (log_ev > -HUGE_VAL && log_ev < HUGE_VAL)
+    fprintf(file, " evalue=\"%s\"", str_evalue(b, log_ev, 1));
+  if (url && url[0] != '\0') {
+    fprintf(file, "\n%s%s%surl=\"%s\"", indent, tab, tab, xmlify(url, b, true));
+  }
+  fprintf(file, ">\n");
+  for (i = 0; i < len; ++i) {
+    fprintf(file, "%s%s<pos", indent, tab);
+    for (j = 0; j < alph_size_core(alph); j++) {
+      fprintf(file, " %s=\"%g\"", alph_xml_id(alph, j, b),
+          get_matrix_cell(i, j, freqs));
+    }
+    fprintf(file, "/>\n");
+  }
+  fprintf(file, "%s</motif>\n", indent);
+  str_destroy(b, false);
 }
 
 /**********************************************************************/
 /*
  * output_mast_xml
  *
- * Outputs mast xml results to out.
+ * Outputs mast xml results.
+ *
+ * returns the file name, caller is responsible for freeing file name.
  */
 /**********************************************************************/
-void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
-    bool use_seq_comp, char *bg_file, ARRAY_T *bg,
-    bool removed_correlated, double max_correlation, 
-    int nmotifs, int nbad, LO **good_motifs, LO **all_motifs, 
-    char *motifs_source, char *motifs_name, time_t motifs_last_mod,
+char* output_mast_xml(
+    MAST_OPTIONS_T *opts, ALPH_T *alph, XLATE_T *xlate, ARRAY_T *bg,
+    int nmotifs, int nbad, LO **good_motifs, ARRAYLST_T *all_motifs, MATRIX_T *corr,
+    time_t motifs_last_mod,
     int nos_norder, int *nos_order, int *nos_space,
     int nseqs, ARRAYLST_T *databases, ARRAYLST_T *sequence_scores, 
-    int argc, char **argv, STYPE strand_handling, double max_seq_evalue, 
-    bool adj_hit_pvalue, double max_hit_pvalue, double max_weak_pvalue) {
-  int i, j, last_gap_start1, last_gap_start2, seg_start, seg_width, total_motifs, lpos, longest_motif_len;
-  char *strand_handling_str, *bg_source_str, *matches, *translation;
-  const char *letter;
-  char xml_convert_buffer[500];
-  time_t now;
+    int argc, char **argv) {
+  int i, j, seg_start, seg_width, lpos, longest_motif_len;
+  char *xml_path, *strand_handling_str, *bg_source_str, *matches, *translation;
+  FILE *out;
+  STR_T *b;
   double cycles;
+  RBTREE_T *idx2pos;
+  // open file for output
+  if (opts->out_dir != NULL) {
+    // configure output
+    if (create_output_directory(opts->out_dir, opts->clobber, opts->status)) {
+      // Failed to create output directory.
+      exit(1);
+    }
+    xml_path = make_path_to_file(opts->out_dir, XML_FILENAME);
+    out = fopen(xml_path, "w");
+  } else {
+    xml_path = NULL;
+    out = stdout;
+  }
+  // map motif loading index to the output ordering
+  idx2pos = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, rbtree_intcpy, free);
+  for (i = 0; i < arraylst_size(all_motifs); i++) {
+    int idx = get_motif_idx((MOTIF_T*)arraylst_get(i, all_motifs));
+    rbtree_put(idx2pos, &idx, &i);
+  }
+  // create xmlify buffer
+  b = str_create(10);
+
+  // MAST
   fprintf(out, "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n");
-  fprintf(out, "%s", MAST_DTD);
   fprintf(out, "<mast version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n");
   
-  //print the model first as otherwise anything trying to scan through this will have to make multiple passes
-  //note that the runtime is excluded from the model because it has to be printed last to have any useful meaning
-  fprintf(out, "\t<model>\n");
-  // command line
-  fprintf(out, "\t\t<command_line>mast");
-  for (i = 1; i < argc; ++i) fprintf(out, " %s", replace_xml_chars(argv[i], xml_convert_buffer, 500, false, NULL));
+  // COMMAND LINE
+  fprintf(out, "\t<command_line><arg>mast</arg>");
+  for (i = 1; i < argc; ++i) fprintf(out, "<arg>%s</arg>", xmlify(argv[i], b, false));
   fprintf(out, "</command_line>\n");
-  // MOTIF RELATED MODEL PARAMETERS
-  // max correlation
-  fprintf(out, "\t\t<max_correlation>%.2f</max_correlation>\n", max_correlation);
-  //remove correlated
-  fprintf(out, "\t\t<remove_correlated value=\"%s\"/>\n", (removed_correlated ? "y" : "n"));
-  // STRAND RELATED MODEL PARAMETERS
-  // strand scoring
-  switch (strand_handling) {
-    case Combine:   strand_handling_str = "combine";   break;
-    case Separate:  strand_handling_str = "separate";  break;
-    case Norc:      strand_handling_str = "norc";      break;
-    case Unstranded:   strand_handling_str = "unstranded";   break;
-    default:        strand_handling_str = NULL;
+
+  // MISCELLANEOUS SETTINGS
+  switch (opts->stype) {
+    case Combine:     strand_handling_str = "combine";    break;
+    case Separate:    strand_handling_str = "separate";   break;
+    case Norc:        strand_handling_str = "norc";       break;
+    case Unstranded:  strand_handling_str = "unstranded"; break;
+    default:          
+      strand_handling_str = NULL;
       die("Impossible value for strand_handling.\n");
   }
-  fprintf(out, "\t\t<strand_handling value=\"%s\"/>\n", strand_handling_str);
-  fprintf(out, "\t\t<translate_dna value=\"%s\"/>\n", (xlate != NULL ? "y" : "n"));
-  // maximum sequence evalue
-  fprintf(out, "\t\t<max_seq_evalue>%.2g</max_seq_evalue>\n", max_seq_evalue);
-  // HIT RELATED MODEL PARAMETERS
-  // adjust hit pvalue to be relative to the sequence length (convert it into an evalue?)
-  fprintf(out, "\t\t<adj_hit_pvalue value=\"%s\"/>\n", (adj_hit_pvalue ? "y" : "n"));
-  // the threshold for considering a motif match to be a true hit.
-  fprintf(out, "\t\t<max_hit_pvalue>%g</max_hit_pvalue>\n", max_hit_pvalue);
-  // the threshold for considering a motif match to be a weak hit.
-  fprintf(out, "\t\t<max_weak_pvalue>%g</max_weak_pvalue>\n", max_weak_pvalue);
-  //output host and runtime information
-  fprintf(out, "\t\t<host>%s</host>\n", hostname());
-  now = time(NULL);
-  fprintf(out, "\t\t<when>%s</when>\n", strtok(ctime(&now),"\n"));
-  fprintf(out, "\t</model>\n");
-  
-  //get the alphabet background source
-  if (use_seq_comp) {
-    bg_source_str = "sequence";
-  } else if (bg_file != NULL) {
-    bg_source_str = "file";
-  } else {
-    bg_source_str = "preset";
+  fprintf(out, "\t<settings"
+      " strand_handling=\"%s\""
+      " max_correlation=\"%.2f\""
+      " remove_correlated=\"%c\""
+      " max_seq_evalue=\"%.2g\""
+      " adjust_hit=\"%c\""
+      " max_hit_pvalue=\"%g\""
+      " max_weak_pvalue=\"%g\""
+      "/>\n",
+      strand_handling_str,
+      MAXCORR,
+      (opts->rem_corr ? 'y' : 'n'),
+      opts->e_max,
+      (opts->adj_hit_pvalue ? 'y' : 'n'),
+      opts->m_thresh,
+      opts->w_thresh);
+
+  // ALPHABETS
+  // main alphabet
+  alph_print_xml(alph, "alphabet", "\t", "\t", out);
+  if (xlate != NULL) {
+    // sequence alphabet (if different)
+    alph_print_xml(xlate_src_alph(xlate), "sequence_alphabet", "\t", "\t", out);
   }
-  //note that we should never get here if there are no good motifs...
-  fprintf(out, "\t<alphabet name=\"%s\" bg_source=\"%s\"", alph_name(alph), bg_source_str);
-  if (bg_file) fprintf(out, " bg_file=\"%s\"", replace_xml_chars(bg_file, xml_convert_buffer, 500, true, NULL));
-  fprintf(out, ">\n");
+  // BACKGROUND
+  //get the alphabet background source
+  bg_source_str = (opts->use_seq_comp ? "sequence" : (opts->bfile != NULL ? "file" : "preset"));
+  fprintf(out, "\t<background from=\"%s\"", bg_source_str);
   for (i = 0; i < alph_size_core(alph); i++) {
-    //TODO at minimum the colour will need to be output, it may be 
-    //best to output all the alphabet information.
-    fprintf(out, "\t\t<letter symbol=\"%c\"", alph_char(alph, i));
-    if (!use_seq_comp) fprintf(out," bg_value=\"%.3f\"", get_array_item(i, bg));
+    fprintf(out, " %s=\"%g\"", alph_xml_id(alph, i, b), get_array_item(i, bg));
+  }
+  if (opts->bfile != NULL) {
+    fprintf(out, " file=\"%s\"/>\n", xmlify(opts->bfile, b, true));
+  } else {
     fprintf(out, "/>\n");
   }
 
-  fprintf(out, "\t</alphabet>\n");
-  fprintf(out, "\t<motifs source=\"%s\" ", replace_xml_chars(motifs_source, xml_convert_buffer, 500, true, NULL));
-  fprintf(out, "name=\"%s\" last_mod_date=\"%s\">\n", replace_xml_chars(motifs_name, xml_convert_buffer, 500, true, NULL), 
-      strtok(ctime(&motifs_last_mod), "\n"));
-  total_motifs = nmotifs + (removed_correlated ? nbad : 0);
-  for (i = 0; i < total_motifs; i++) {
-    LO *motif = all_motifs[i];
-    fprintf(out, "\t\t<motif id=\"motif_%d\" num=\"%d\" name=\"%s\" width=\"%d\""
-        " best_f=\"%s\"", motif->imotif, motif->imotif, replace_xml_chars(motif->meme_name,
-          xml_convert_buffer, 500, true, NULL), motif->w, motif->best_seq);
-    //output reverse complement of motif if nucleotide motif
-    if (alph_has_complement(motif->alph)) fprintf(out, " best_r=\"%s\"", motif->best_icseq);
-    if (motif->is_bad) fprintf(out, " bad=\"y\"");
-    fprintf(out, "/>\n");
-  }
-  for (i = 1; i < total_motifs; ++i) {
-    LO *motifb = all_motifs[i];
-    for (j = 0; j < i; ++j) {
-      LO *motifa = all_motifs[j];
-      fprintf(out, "\t\t<correlation motif_a=\"motif_%d\" motif_b=\"motif_%d\""
-          " value=\"%.2f\"/>\n", motifa->imotif, motifb->imotif, motifb->corr[j]);
-    }
-  }
-  if (nos_norder) {
-    int nos_length, pos, gap;
-    LO *prev_motif;
-    //it appears from reading process_diagram that the spacer before the first 
-    //motif is ignored and the spacer after the last motif isn't loaded
-    //so the length will have to be from the first motif to the end motif. 
-    //Additionally it appears that the length of the gaps between the motifs 
-    //is assumed to be in the same alphabet as the motifs.
-    for (i = 1, nos_length = 0; i < nos_norder; ++i) {
-      nos_length += nos_space[i];//spacer plus width of previous motif
-    }
-    fprintf(out, "\t\t<nos length=\"%d\">\n", nos_length);
-    for (i = 0, pos = 1, prev_motif = NULL, gap = 0; i < nos_norder; ++i) {
-      if (i != 0) {
-        pos += nos_space[i];
-        gap = nos_space[i] - prev_motif->w;//w is not a bug, this diagram is not scaled to the units of the sequence
-      }
-      fprintf(out, "\t\t\t<expect motif=\"motif_%d\" pos=\"%d\" gap=\"%d\" />\n", nos_order[i], pos, gap);
-      prev_motif = all_motifs[nos_order[i]-1];
-    }
-    fprintf(out, "\t\t</nos>\n");
+  // MOTIF DBs
+  fprintf(out, "\t<motif_dbs>\n");
+  fprintf(out, "\t\t<motif_db source=\"%s\" ", xmlify(opts->mo_source, b, true));
+  if (opts->mo_name) fprintf(out, "name=\"%s\" ",  xmlify(opts->mo_name, b, true));
+  fprintf(out, "last_mod_date=\"%s\"/>\n", strtok(ctime(&motifs_last_mod), "\n"));
+  fprintf(out, "\t</motif_dbs>\n");
+
+  // MOTIFS
+  fprintf(out, "\t<motifs>\n");
+  for (i = 0; i < arraylst_size(all_motifs); i++) {
+    print_xml_motif(out, 0, (MOTIF_T*)arraylst_get(i, all_motifs), "\t\t", "\t");
   }
   fprintf(out, "\t</motifs>\n");
+
+  // MOTIF CORRELATIONS
+  fprintf(out, "\t<correlations>\n");
+  for (i = 1; i < arraylst_size(all_motifs); ++i) {
+    for (j = 0; j < i; ++j) {
+      fprintf(out, "\t\t<correlation idx_a=\"%d\" idx_b=\"%d\""
+          " value=\"%.2f\"/>\n", j, i, get_matrix_cell(i, j, corr));
+    }
+  }
+  fprintf(out, "\t</correlations>\n");
+
+  // NOMINAL ORDER AND SPACING OF MOTIFS
+  if (nos_norder) {
+    int gap, pos, prev_len;
+    // It appears from reading process_diagram that the spacer before the first 
+    // motif is ignored and the spacer after the last motif isn't loaded.
+    // Additionally it appears that the length of the gaps between the motifs 
+    // is assumed to be in the same alphabet as the motifs.
+    fprintf(out, "\t<nos>\n");
+    for (i = 0, prev_len = 0, gap = 0; i < nos_norder; ++i) {
+      // note that nos_order is the position in the good_motifs array,
+      // we need to convert it to the position in all_motifs
+      pos = *((int*)rbtree_get(idx2pos, &(good_motifs[nos_order[i]]->imotif)));
+      if (i == 0) {
+        fprintf(out, "\t\t<expect idx=\"%d\"/>\n", pos);
+      } else {
+        // length is not a bug, this diagram is not scaled to the units of the sequence
+        gap = nos_space[i] - prev_len;
+        fprintf(out, "\t\t<expect gap=\"%d\" idx=\"%d\"/>\n", pos, gap);
+      }
+      prev_len = get_motif_length((MOTIF_T*)arraylst_get(pos, all_motifs));
+    }
+    fprintf(out, "\t</nos>\n");
+  }
+
+  // SEQUENCE DBs
+  fprintf(out, "\t<sequence_dbs>\n");
+  // output each database
+  for (i = 0; i < arraylst_size(databases); ++i) {
+    DATABASE_T *db;
+    db = (DATABASE_T*)arraylst_get(i, databases);
+    fprintf(out, "\t\t<sequence_db source=\"%s\"", xmlify(db->source, b, true));
+    if (db->name) fprintf(out, " name=\"%s\"", xmlify(db->name, b, true));
+    //note that ctime puts a newline on the end of the time string, so I use strtok to null it
+    fprintf(out, " last_mod_date=\"%s\" seq_count=\"%d\" residue_count=\"%ld\"",
+        strtok(ctime(&(db->last_mod)), "\n"), db->sequence_count, db->residue_count);
+    if (db->link) fprintf(out, " link=\"%s\"", xmlify(db->link, b, true));
+    fprintf(out, "/>\n");
+  }
+  fprintf(out, "\t</sequence_dbs>\n");
+
+  // SEQUENCES
   fprintf(out, "\t<sequences>\n");
   //calculate longest motif used in scoring so I know what size buffers to allocate
   longest_motif_len = 0;
@@ -1449,26 +1589,6 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
   }
   matches = mymalloc(sizeof(char) * (longest_motif_len + 1));
   translation = mymalloc(sizeof(char) * (longest_motif_len + 1));
-  // output each database
-  for (i = 0; i < arraylst_size(databases); ++i) {
-    DATABASE_T *db;
-    db = (DATABASE_T*)arraylst_get(i, databases);
-    fprintf(out, "\t\t<database id=\"db_%d\" num=\"%d\" source=\"%s\"", i+1, i+1, replace_xml_chars(db->source, 
-          xml_convert_buffer, 500, true, NULL));
-    //note that ctime puts a newline on the end of the time string, so I use strtok to null it
-    fprintf(out, " name=\"%s\" last_mod_date=\"%s\" seq_count=\"%d\""
-        " residue_count=\"%ld\"", replace_xml_chars(db->name, 
-          xml_convert_buffer, 500, true, NULL), strtok(ctime(&(db->last_mod)), "\n"), 
-        db->sequence_count, db->residue_count);
-    if (alph_is_builtin_dna(db->alph)) {
-      fputs(" type=\"nucleotide\"", out); 
-    } else if (alph_is_builtin_protein(db->alph)) {
-      fputs(" type=\"amino-acid\"", out); 
-    }
-    if (db->link) fprintf(out, " link=\"%s\"", replace_xml_chars(db->link, 
-          xml_convert_buffer, 500, true, NULL));
-    fprintf(out, "/>\n");
-  }
   //output each high scoring sequence
   for (i = 0; i < arraylst_size(sequence_scores); i++) {
     FILE *seq_file;
@@ -1484,7 +1604,7 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
     sequence = ((score = (STRAND_T*)arraylst_get(i, sequence_scores))->sequence);
 
     //check that this sequence hasn't already been printed
-    if (strand_handling == Separate) {
+    if (opts->stype == Separate) {
       neg_strand = (score->strand == -1);
       // if there was the possibility of two strands then get both
       // and check that the sequence hasn't been printed already.
@@ -1495,7 +1615,7 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
         if (other->Pvalue < score->Pvalue || (other->Pvalue == score->Pvalue && score->strand == -1)) 
           continue;
         // check that the evalue is acceptable
-        if (other->Pvalue * nseqs > max_seq_evalue)
+        if (other->Pvalue * nseqs > opts->e_max)
           other = NULL;
       }
     } else {
@@ -1512,30 +1632,29 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
     fseek(seq_file, sequence->fp, SEEK_SET);
     read_sequence(alph, seq_file, &sample_name, &sample_comment, &sample_sequence, &sample_length);
 
-    fprintf(out, "\t\t<sequence id=\"seq_%d_%d\" db=\"db_%d\" num=\"%d\" name=\"%s\" ", sequence->db_index+1, 
-        sequence->index+1, sequence->db_index+1, sequence->index+1, replace_xml_chars(sample_name, xml_convert_buffer, 500, true, NULL));
-
-    fprintf(out, "comment=\"%s\" length=\"%ld\">\n", replace_xml_chars(sample_comment, xml_convert_buffer, 500, true, NULL), 
-      sample_length);
+    fprintf(out, "\t\t<sequence db=\"%d\" name=\"%s\" ",
+        sequence->db_index, xmlify(sample_name, b, true));
+    fprintf(out, "comment=\"%s\" length=\"%ld\">\n",
+        xmlify(sample_comment, b, true), sample_length);
 
     // score, tile and diagram the sequence with each of the motifs 
     score_tiling = score_tile_diagram(NULL, alph, xlate, sample_sequence,
-        sample_length, good_motifs, nmotifs, strand_handling, neg_strand, 
-        false, false, sequence->pv, max_hit_pvalue, max_weak_pvalue, 
-        adj_hit_pvalue, false, sample_name);
+        sample_length, good_motifs, nmotifs, opts->stype, neg_strand, 
+        false, false, sequence->pv, opts->m_thresh, opts->w_thresh, 
+        opts->adj_hit_pvalue, false, sample_name);
 
     fprintf(out, "\t\t\t<score strand=\"%s\" combined_pvalue=\"%.2e\" evalue=\"%.2g\"", 
         (score->strand == 0 ? "both" : 
          (score->strand == 1 ? "forward" : "reverse")), 
         score->Pvalue, score->Pvalue * nseqs);
-    if (xlate != NULL) fprintf(out, " frame=\"%c\"", best_frame(nmotifs, sample_length, score_tiling));
+    if (xlate != NULL) fprintf(out, " frame=\"%c\"", best_frame(xlate, nmotifs, sample_length, score_tiling));
     fprintf(out, "/>\n");
-    if (strand_handling == Separate) {
+    if (opts->stype == Separate) {
       // score, tile and diagram the sequence with each of the motifs 
       other_tiling = score_tile_diagram(NULL, alph, xlate, sample_sequence,
-          sample_length, good_motifs, nmotifs, strand_handling, !neg_strand,
-          false, false, sequence->pv, max_hit_pvalue, max_weak_pvalue,
-          adj_hit_pvalue, false, sample_name);
+          sample_length, good_motifs, nmotifs, opts->stype, !neg_strand,
+          false, false, sequence->pv, opts->m_thresh, opts->w_thresh,
+          opts->adj_hit_pvalue, false, sample_name);
     } else { // avoid compilier complaints
       memset(&other_tiling, 0, sizeof(TILING));
     }
@@ -1543,19 +1662,17 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
     if (other) {
       fprintf(out, "\t\t\t<score strand=\"%s\" combined_pvalue=\"%.2e\" evalue=\"%.2g\"", 
           (other->strand == 1 ? "forward" : "reverse"), other->Pvalue, other->Pvalue * nseqs);
-      if (xlate != NULL) fprintf(out, " frame=\"%c\"", best_frame(nmotifs, sample_length, other_tiling));
+      if (xlate != NULL) fprintf(out, " frame=\"%c\"", best_frame(xlate, nmotifs, sample_length, other_tiling));
       fprintf(out, "/>\n");
     } 
     //now output sequence segments in multiplies of SEG_CHUNK skipping segments that don't have hits
     seg_start = 0;
-    last_gap_start1 = 0;
-    last_gap_start2 = 0;
     while (seg_start < sample_length) {
       {
         int chunk, chunks, primary, secondary, start;
         for (chunk = 0, chunks = 0, start = seg_start; chunk == 0 || chunk < chunks; ++chunk, start += SEG_CHUNK) {
           primary = check_chunk(sample_length, score_tiling.hits, good_motifs, start, SEG_CHUNK);
-          if (strand_handling == Separate) {
+          if (opts->stype == Separate) {
             secondary = check_chunk(sample_length, other_tiling.hits, good_motifs, start, SEG_CHUNK);
             chunks = MAX(chunks, chunk + MAX(primary, secondary));
           } else {
@@ -1580,12 +1697,12 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
         seg_end = seg_start + seg_width;
         for (pos = seg_start; pos < seg_end; ++pos) {
           output_mast_xml_hit(out, alph, xlate, sample_sequence, pos,
-              score_tiling, good_motifs, matches, translation, 
-              longest_motif_len + 1, strand_handling, &last_gap_start1);
-          if (strand_handling == Separate)
+              score_tiling, good_motifs, idx2pos, matches, translation, 
+              longest_motif_len + 1, opts->stype);
+          if (opts->stype == Separate)
             output_mast_xml_hit(out, alph, xlate, sample_sequence, pos, 
-                other_tiling, good_motifs, matches, translation, 
-                longest_motif_len + 1, strand_handling, &last_gap_start2);
+                other_tiling, good_motifs, idx2pos, matches, translation, 
+                longest_motif_len + 1, opts->stype);
         }
         fprintf(out, "\t\t\t</seg>\n");
       }
@@ -1597,7 +1714,7 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
     myfree(score_tiling.pvalues);
     myfree(score_tiling.svalues);
     myfree(score_tiling.diagram);
-    if (strand_handling == Separate) {
+    if (opts->stype == Separate) {
       myfree(other_tiling.hits);
       myfree(other_tiling.pvalues);
       myfree(other_tiling.svalues);
@@ -1615,8 +1732,284 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
   //the run time has to be printed last, or it wouldn't be the run time
   //as it has to be in the xml then it can't include the time to create the html
   cycles = myclock();
-  fprintf(out, "\t<runtime cycles=\"%.0f\" seconds=\"%.3f\"/>\n", cycles, cycles / CLOCKS_PER_SEC);
+  fprintf(out, "\t<runtime host=\"%s\" when=\"%s\" cycles=\"%.0f\" seconds=\"%.3f\"/>\n",
+      hostname(), strtok(ctime(&(opts->start_time)),"\n"), cycles, cycles / CLOCKS_PER_SEC);
   fprintf(out, "</mast>\n");
+  rbtree_destroy(idx2pos);
+  str_destroy(b, false);
+  // finish xml output
+  if (xml_path != NULL) fclose(out);
+  return xml_path;
+}
+
+/*****************************************************************************
+ * Print a usage message with an optional reason for failure.
+ *****************************************************************************/
+static void usage(char *format, ...) {
+  va_list argp;
+  char *usage = 
+    "\n"
+    "USAGE: mast [options] <motif file> <sequence file>\n"
+    "\n"
+    "   Options:\n"
+    "     --bfile <bf>    read background frequencies from <bf>\n"
+    "     --dblist        the file specified as database contains a list of databases\n"
+    "     --o <dir>       directory to output mast results\n"
+    "     --oc <dir>      directory to output mast results with overwriting allowed\n"
+    "     --hit_list      print only a list of non-overlapping hits to stdout\n"
+    "     --remcorr       remove highly correlated motifs from query\n"
+    "     --m <id>        use only motif(s) named <id> (overrides -mev);\n"
+    "                      can be repeated\n"
+    "     --mi <m>        use only motif(s) numbered <m> (overrides -mev);\n"
+    "                      can be repeated\n"
+    "     --c <count>     only use the first <count> motifs or all motifs\n"
+    "                      when <count> is zero\n"
+    "     --mev <mev>     use only motifs with E-values less than <mev>\n"
+    "     --diag <diag>   nominal order and spacing of motifs\n"
+    "     --norc          do not score reverse complement DNA strand\n"
+    "     --sep           score reverse complement DNA strand as a separate sequence\n"
+    "     --dna           translate DNA sequences to protein\n"
+    "     --comp          adjust p-values and E-values for sequence composition\n"
+    "     --ev <ev>       print results for sequences with E-value < <ev>;\n"
+    "                      default: %g\n"
+    "     --mt <mt>       show motif matches with p-value < mt; default: %g\n"
+    "     --w             show weak matches (mt < p-value < mt*10) in angle brackets\n"
+    "     --best          include only the best motif in diagrams;\n"
+    "                      hit_list mode only\n"
+    "     --seqp          use SEQUENCE p-values for motif thresholds\n"
+    "                      default: use POSITION p-values\n"
+    "     --mv <mf>       in results use <mf> as motif file name\n"
+    "     --df <df>       in results use <df> as database name; ignored when\n"
+    "                      option -dblist is specified\n"
+    "     --dl <dl>       in results use <dl> as link to search sequence names;\n"
+    "                      ignored when -dblist specified\n"
+    "     --minseqs <ms>  lower bound on number of sequences in db\n"
+    "     --nostatus      do not print progress report\n"
+    "     --notext        do not generate text output\n"
+    "     --nohtml        do not generate html output\n"
+    "     --version       print the version and exit\n"
+    ;
+  if (format) {
+    va_start(argp, format);
+    vfprintf(stderr, format, argp);
+    va_end(argp);
+    fprintf(stderr, "\n");
+  }
+  fprintf(stderr, usage, EXPECT, MOTIF_THRESH_DEFAULT);
+  fflush(stderr);
+  exit(EXIT_FAILURE);
+}
+
+// An easy way of assigning a number to each option.
+// Be careful that there are not more than 62 options as otherwise the value
+// of '?' will be used.
+enum Opts { OPT_BFILE, OPT_DBLIST, OPT_O, OPT_OC, OPT_HITLIST, OPT_REMCORE,
+  OPT_M, OPT_MI, OPT_C, OPT_MEV, OPT_DIAG, OPT_NORC, OPT_SEP, OPT_DNA, OPT_COMP,
+  OPT_EV, OPT_MT, OPT_W, OPT_BEST, OPT_SEQP, OPT_MF, OPT_DF, OPT_DL,
+  OPT_MINSEQS, OPT_NOSTATUS, OPT_NOTEXT, OPT_NOHTML, OPT_VERSION, OPT_SHUFFLE,
+  OPT_SONLY, OPT_LUMP };
+
+/**************************************************************************
+ * Checks the consistency of arguments and loads them into the options 
+ * structure for easy access.
+ **************************************************************************/
+static void process_arguments(int argc, char **argv, MAST_OPTIONS_T *options) {
+  // Note options are specified as follows:
+  // <name> <has argument> <(not used)> <int to return>
+  struct option mast_options[] = {
+    {"bfile", required_argument, NULL, OPT_BFILE},
+    {"dblist", no_argument, NULL, OPT_DBLIST},
+    {"o", required_argument, NULL, OPT_O},
+    {"oc", required_argument, NULL, OPT_OC},
+    {"hitlist", no_argument, NULL, OPT_HITLIST},
+    {"remcore", no_argument, NULL, OPT_REMCORE},
+    {"m", required_argument, NULL, OPT_M},
+    {"mi", required_argument, NULL, OPT_MI},
+    {"c", required_argument, NULL, OPT_C},
+    {"mev", required_argument, NULL, OPT_MEV},
+    {"diag", required_argument, NULL, OPT_DIAG},
+    {"norc", no_argument, NULL, OPT_NORC},
+    {"sep", no_argument, NULL, OPT_SEP},
+    {"dna", no_argument, NULL, OPT_DNA},
+    {"comp", no_argument, NULL, OPT_COMP},
+    {"ev", required_argument, NULL, OPT_EV},
+    {"mt", required_argument, NULL, OPT_MT},
+    {"w", no_argument, NULL, OPT_W},
+    {"best", no_argument, NULL, OPT_BEST},
+    {"seqp", no_argument, NULL, OPT_SEQP},
+    {"mf", required_argument, NULL, OPT_MF},
+    {"df", required_argument, NULL, OPT_DF},
+    {"dl", required_argument, NULL, OPT_DL},
+    {"minseqs", required_argument, NULL, OPT_MINSEQS},
+    {"nostatus", no_argument, NULL, OPT_NOSTATUS},
+    {"notext", no_argument, NULL, OPT_NOTEXT},
+    {"nohtml", no_argument, NULL, OPT_NOHTML},
+    {"version", no_argument, NULL, OPT_VERSION},
+    // experimental options
+    {"shuffle", no_argument, NULL, OPT_SHUFFLE}, // shuffle columns of motifs
+    {"sonly", no_argument, NULL, OPT_SONLY}, // use only spacing p-values in product
+    {"lump", no_argument, NULL, OPT_LUMP}, // combine spacings into one p-value
+    {NULL, 0, NULL, 0} //boundary indicator
+  };
+  int idx;
+  bool weak;
+  weak = false;
+
+  // set option defaults
+  memset(options, 0, sizeof(MAST_OPTIONS_T));
+  options->start_time = time(NULL);
+  options->out_dir = default_out_dir;
+  options->clobber = true;
+
+  options->bfile = NULL;
+  options->mo_source = "";
+  options->db_source = "";
+  options->db_list = false;
+  options->diagram = NULL;
+  options->mo_name = NULL;
+  options->db_name = NULL;
+  options->db_link = NULL;
+  options->first_motifs = 0;
+  options->e_max = EXPECT;
+  options->m_thresh = MOTIF_THRESH_DEFAULT;
+  options->min_ev = BIG;
+  options->min_seqs = 0;
+  options->adj_hit_pvalue = false;
+  options->shuffle = false;
+  options->sonly = false;
+  options->lump = false;
+  options->status = true;
+  options->html = true;
+  options->mast2txt = true;
+  options->stype = Combine;
+  options->translate_dna = false;
+  options->best_motifs = false;
+  options->use_seq_comp = false;
+  options->rem_corr = false;
+  options->hit_list = false;
+  options->seed = mts_seed(&(options->prng)); // currently no way to set seed
+  options->ids = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
+  options->idxs = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, NULL, NULL);
+
+  // process arguments
+  while (1) {
+    int opt = getopt_long_only(argc, argv, "", mast_options, NULL);
+    if (opt == -1) break;
+    switch (opt) {
+      case OPT_BFILE:
+        options->bfile = optarg;
+        break;
+      case OPT_DBLIST:
+        options->db_list = true;
+        break;
+      case OPT_O:
+      case OPT_OC:
+        options->clobber = (opt == OPT_OC);
+        options->out_dir = optarg;
+        break;
+      case OPT_HITLIST:
+        options->hit_list = true;
+        break;
+      case OPT_REMCORE:
+        options->rem_corr = true;
+        break;
+      case OPT_M:
+        rbtree_make(options->ids, optarg, NULL);
+        break;
+      case OPT_MI:
+        idx = atoi(optarg);
+        rbtree_make(options->idxs, &idx, NULL);
+        break;
+      case OPT_C:
+        options->first_motifs = atoi(optarg);
+        break;
+      case OPT_MEV:
+        options->min_ev = atof(optarg);
+        break;
+      case OPT_DIAG:
+        options->diagram = optarg;
+        break;
+      case OPT_NORC:
+        options->stype = Norc;
+        break;
+      case OPT_SEP:
+        options->stype = Separate;
+        break;
+      case OPT_DNA:
+        options->translate_dna = true;
+        break;
+      case OPT_COMP:
+        options->use_seq_comp = true;
+        break;
+      case OPT_EV:
+        options->e_max = atof(optarg);
+        break;
+      case OPT_MT:
+        options->m_thresh = atof(optarg);
+        break;
+      case OPT_W:
+       weak = true;
+        break;
+      case OPT_BEST:
+        options->best_motifs = true;
+        break;
+      case OPT_SEQP:
+        options->adj_hit_pvalue = true;
+        break;
+      case OPT_MF:
+        options->mo_name = optarg;
+        break;
+      case OPT_DF:
+        options->db_name = optarg;
+        break;
+      case OPT_DL:
+        options->db_link = optarg;
+        break;
+      case OPT_MINSEQS:
+        options->min_seqs = atoi(optarg);
+        break;
+      case OPT_NOSTATUS:
+        options->status = false;
+        break;
+      case OPT_NOTEXT:
+        options->mast2txt = false;
+        break;
+      case OPT_NOHTML:
+        options->html = false;
+        break;
+      case OPT_VERSION:
+        fprintf(stdout, VERSION "\n");
+        exit(EXIT_SUCCESS);
+        break;
+      // EXPERIMENTAL OPTIONS (not in usage message)
+      case OPT_SHUFFLE: // shuffle columns of motifs
+        options->shuffle = true;
+        break;
+      case OPT_SONLY: // use only spacing p-values in product
+        options->sonly = true;
+        break;
+      case OPT_LUMP: // combine spacings into one p-value
+        options->lump = true;
+        break;
+      case '?':
+        usage(NULL);
+        break;
+      default:
+        die("Unhandled option! Should never get here!");
+    }
+  }
+  if (optind >= argc) usage("Motif file not specified");
+  options->mo_source = argv[optind];
+  optind++;
+  if (optind >= argc) usage("Sequence file not specified");
+  options->db_source = argv[optind];
+  optind++;
+  if (optind < argc) usage("Unused values specified");
+  options->w_thresh = options->m_thresh * (weak ? 10 : 1);
+  if (options->hit_list) options->e_max = BIG;
+  if (strcmp(options->db_source, options->mo_source) == 0) {
+    usage("The sequence database and motif file have the same source.\n");
+  }
 }
 
 /**********************************************************************/
@@ -1627,248 +2020,62 @@ void output_mast_xml(FILE *out, ALPH_T *alph, XLATE_T *xlate,
 int main (int argc, char *argv[])
 {
   //feenableexcept(FE_DIVBYZERO | FE_INVALID);// FE_INEXACT | FE_UNDERFLOW | FE_OVERFLOW
- // declarations 
- // {{{
- // defaults 
-
-  bool show_version = false;
-
-  char *out_dir = default_out_dir; // the output directory 
-  bool clobber = true; // should output directory be overwritten 
-  char *xml_path = NULL; // the xml output path  
-  // the file path or "-" indicating stdin. The file will be MEME motifs
-  char *mo_source = "";
-  // the file path or "-" indicating stdin. The file will be either a fasta file
-  // or if db_list is true then it will be a list of fasta files.
-  char *db_source = "";
-  // when true, treat the db_source as a file containing a list of db files
-  bool db_list = false;
+  MAST_OPTIONS_T options;
+  char *xml_path; // the xml output path  
   ARRAYLST_T *databases; // the list of seq databases 
-  // when not null, use to replace motif file name in results
-  char *mo_name = NULL;
   time_t mo_last_mod; // last modification date of motifs 
-  char *db_name = NULL; // when not null, use to replace sequence file name in results
-  char *db_link = NULL; // when not null, use to create links for searching sequence names in results
-  bool weak = false; // print weak hits 
-  int first_motifs = 0; // read only the first x motifs 
-  double e_max = EXPECT; // maximum sequence p-value to output 
-  double m_thresh = 1e-4; // maximum motif p-value to output 
-  double w_thresh; // maximum motif p-value--weak hits; default: m_thresh * 10
-  double min_ev = BIG; // minimum E-value of motifs to use 
-  // lower bound on total sequence count, allows for earlier filtering of
-  // results with a large evalue
-  int min_seqs = 0;
-  bool adj_hit_pvalue = false; // use sequence p-value for m_thresh 
-  bool shuffle = false; // don't shuffle the motif columns 
-  bool sonly = false; // print product of spacing p-values 
-  bool lump = false; // combine spacings into one p-value 
-  bool status = true; // show progress 
-  bool html = true; // generate html output 
-  bool mast2txt = true; // run mast2txt on the xml output 
-  STYPE stype = Combine; // handling of DNA strands 
-  bool translate_dna = false; // when true expect the motifs to be protein and the sequences to be DNA
-  bool best_motifs = false; // only print best motif in diagrams 
-  bool use_seq_comp = false; // adjust E-values for actual compos. 
-  bool rem_corr = false; // remove overly correlated motifs  
-  bool hit_list = false; // print block diagrams  
   ALPH_T *alph; // alphabet (as loaded from motifs)
   ALPH_T *seq_alph; // if translating then the source alph, otherwise just an alias for alph
-  XLATE_T *xlate = NULL; // translator
-  
-  // locals 
+  XLATE_T *xlate; // translator
   int i, j;
-  FILE *mast_out = NULL; // the output file 
-  char *bfile = NULL; // no background file 
-  int nseqs = 0; // total sequences in database 
+  int nseqs; // total sequences in database 
   double residues = 0; // total number of residues in seqs 
-
-  // motifs and logodds matrices 
-  LO **all_los; // all motifs, not just the good ones 
+  ARRAYLST_T * all_motifs; // all motifs, not just the good ones 
   int file_count; // number of motifs in the file
   int used_count; // number of motifs after applying filters
   LO **los; // array of logodds matrices
   int nbad; // number of bad (correlated) motifs 
-  RBTREE_T *ids, *idxs; // user selected IDs and Indexes
-
- // things for normalization 
   double **pv = NULL; // p-value tables for each motif 
   ARRAY_T *bgfreqs; // background letter probability distribution 
-  int bg_order;
-
-  // some initilisation 
-  ids = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
-  idxs = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, NULL, NULL);
-
- // }}}
-#ifdef MALLOC_DEBUG
-  int malloc_debug(int);
-  malloc_debug(2);
-#endif
 
   (void) myclock(); // record CPU time 
 
-  argv[0] = "mast";
+  process_arguments(argc, argv, &options);
 
- // get the command line arguments 
- // {{{
-  i = 1;
-  DO_STANDARD_COMMAND_LINE(1,
-    NON_SWITCH(1, <motif file> <sequence file> [options] \n,
-      if (i == 1) mo_source = _OPTION_;
-      else if (i == 2) db_source = _OPTION_;
-      else COMMAND_LINE_ERROR;
-      ++i;
-    );
-    // as stdin can be used it is indicated by a dash, which is picked up as an empty option
-    FLAG_OPTN(2, , , 
-      if (i == 1) mo_source = "-";
-      else if (i == 2) db_source = "-";
-      else COMMAND_LINE_ERROR;
-      ++i;
-      );
-    //OPTIONAL INPUT
-    DATA_OPTN(1, bfile, <bf>, \tread background frequencies from <bf>,
-      bfile = _OPTION_);
-    FLAG_OPTN(1, dblist, \tthe file specified as database contains a list of databases,
-      db_list = true);
-    //OUTPUT OPTIONS
-    DATA_OPTN(1, o, <dir>, \tdirectory to output mast results, out_dir = _OPTION_; clobber = false);
-    DATA_OPTN(1, oc, <dir>, \tdirectory to output mast results with overwriting allowed, out_dir = _OPTION_; clobber = true);
-    FLAG_OPTN(1, hit_list, \tprint only a list of non-overlapping hits to stdout, hit_list = true);
-    //WHICH MOTIFS TO USE
-    FLAG_OPTN(1, remcorr, \tremove highly correlated motifs from query,
-      rem_corr = true);
-    DATA_OPTN(1, m, <id>,+\tuse only motif(s) named <id> (overrides -mev), 
-      rbtree_make(ids, _OPTION_, NULL));
-    DATA_OPTN(1, mi, <m>,+\tuse only motif(s) numbered <m> (overrides -mev), 
-      j = atoi(_OPTION_); rbtree_make(idxs, &j, NULL));
-    DATA_OPTN(1, c, <count>,
-      \tonly use the first <count> motifs or all motifs when <count> is zero (default: 0),
-      first_motifs = atoi(_OPTION_));
-    DATA_OPTN(1, mev, <mev>,\tuse only motifs with E-values less than <mev>, 
-      min_ev = atof(_OPTION_));
-    // Note: diagram is set to global in diagram.h
-    DATA_OPTN(1, diag, <diag>, \tnominal order and spacing of motifs,
-      diagram = _OPTION_);
-    //DNA ONLY OPTIONS
-    FLAG_OPTN(1, norc, \t\tdo not score reverse complement DNA strand, 
-      stype = Norc);
-    FLAG_OPTN(1, sep,
-      \t\tscore reverse complement DNA strand as a separate \n\t\t\tsequence, 
-      stype = Separate);
-    FLAG_OPTN(1, dna, \t\ttranslate DNA sequences to protein, translate_dna = true);
-    FLAG_OPTN(1, comp, \t\tadjust p-values and E-values for sequence composition, 
-      use_seq_comp = true);
-    //WHICH RESULTS TO PRINT
-    DATA_OPTN(1, ev, <ev>,
-      \tprint results for sequences with E-value < <ev>\n\t\t\t(default: 10),
-      e_max = atof(_OPTION_)); 
-    //APPEARANCE OF BLOCK DIAGRAMS
-    DATA_OPTN(1, mt, <mt>, 
-      \tshow motif matches with p-value < mt (default: 0.0001), 
-      m_thresh = atof(_OPTION_)); 
-    FLAG_OPTN(1, w, 
-      \t\tshow weak matches (mt<p-value<mt*10) in angle brackets, weak = true);
-    FLAG_OPTN(1, best, \t\tinclude only the best motif in diagrams (hit_list mode only),
-      best_motifs = true);
-    FLAG_OPTN(1, seqp, \t\tuse SEQUENCE p-values for motif thresholds\n\t\t\t(default: use POSITION p-values), adj_hit_pvalue = true);
-    //MISCELLANEOUS
-    DATA_OPTN(1, mf, <mf>, \tin results use <mf> as motif file name, mo_name = _OPTION_);
-    DATA_OPTN(1, df, <df>, \tin results use <df> as database name (ignored when -dblist specified), db_name = _OPTION_);
-    DATA_OPTN(1, dl, <dl>, \tin results use <dl> as link to search sequence names (ignored when -dblist specified), db_link = _OPTION_);
-    DATA_OPTN(1, minseqs, <ms>, \tlower bound on number of sequences in db,
-      min_seqs = atoi(_OPTION_));
-    FLAG_OPTN(1, nostatus, \tdo not print progress report, status = false);
-    FLAG_OPTN(1, notext, \tdo not generate text output, mast2txt = false);
-    FLAG_OPTN(1, nohtml, \tdo not generate html output, html = false);
-    // VERSION
-    FLAG_OPTN(1, version, \tprint the version and exit, show_version = true);
-    // DEBUG AND EXPERIMENTAL OPTIONS
-    FLAG_OPTN(EXP, shuffle, \tshuffle columns of motifs, shuffle = true);
-    FLAG_OPTN(EXP, sonly, \tuse only spacing p-values in product, sonly = true);
-    FLAG_OPTN(EXP, lump, \t\tcombine spacings into one p-value, lump = true);
-  );
- // }}}
-  // check for version request
-  if (show_version) {
-    fprintf(stdout, VERSION "\n");
-    exit(EXIT_SUCCESS);
-  }
-  // check that the two required parameters have been specified
-  if (i != 3) {
-    die("The meme file and sequences file are both required.\n");
-  }
-  
-  if (strcmp(db_source, mo_source) == 0) {
-    die("The sequence database and motif file have the same source.\n");
-  }
-
-  if (mo_name == NULL) {
-    if (strcmp(mo_source, "-") == 0) {
-      mo_name = "Motifs";
-    } else {
-      mo_name = mo_source;
-    }
-  }
-
-#ifdef UNIX
-  if (strcmp(mo_source, "-") != 0) {
+  if (strcmp(options.mo_source, "-") != 0) {
     //update the last mod date to the correct value
     struct stat stbuf;
-    stat(mo_source, &stbuf);
+    stat(options.mo_source, &stbuf);
     mo_last_mod = stbuf.st_mtime;
   } else {
     mo_last_mod = time(NULL);
   }
-#else
-  mo_last_mod = time(NULL);
-#endif
 
-  if (!hit_list && out_dir != NULL) {
-    // configure output
-    if (create_output_directory(out_dir, clobber, status)) {
-      // Failed to create output directory.
-      exit(1);
-    }
-    // create "<dir>/XML_FILENAME" and open it for writing
-    xml_path = make_path_to_file(out_dir, XML_FILENAME);
-    mast_out = fopen(xml_path, "w");
-  } else {
-    mast_out = stdout;
-  }
-
- // set e_max to BIG if printing hit-list 
-  if (hit_list) e_max = BIG;
-
- // set maximum p-value for weak hits 
-  if (weak) {
-    w_thresh = m_thresh * 10.0; // 10 times less likely 
-  } else {
-    w_thresh = m_thresh; // no weak threshold 
-  }
-
-  if (translate_dna) {
+  xlate = NULL;
+  if (options.translate_dna) {
     // create the DNA to protein translator
     xlate = xlate_dna2protein();
   }
 
-  // get the motifs
-  los = get_motifs(mo_source, first_motifs, min_ev, ids, idxs, xlate,
-      bfile, stype, MAST_RANGE, shuffle, // inputs
-      &alph, &bg_order, &bgfreqs, &file_count, &used_count); // outputs
+  // load the motifs
+  all_motifs = load_motifs(&options, xlate, &alph, &file_count);
+  used_count = arraylst_size(all_motifs);
 
-  // parse the ordering and spacing diagram (from globals in diagram.h)
-  process_diagram(file_count, used_count, los);
+  // load the background
+  bgfreqs = load_background(alph, options.stype, options.bfile);
+
+  // convert the motifs to LO
+  los = convert_2_log_odds(alph, xlate, bgfreqs, all_motifs, false, MAST_RANGE, NULL);
+
+  // compute the pairwise motif correlations (similarities) 
+  MATRIX_T *los_corr;
+  los_corr = motif_corr(used_count, los);
 
   // get list of motifs that should be removed 
-  nbad = mark_correlated_motifs(MAXCORR, used_count, los);
-
-  // make a copy of all motifs in file order, used for printing 
-  all_los = mm_malloc(sizeof(LO*) * used_count);
-  for (i = 0; i < used_count; i++) all_los[i] = los[i];
+  nbad = mark_correlated_motifs(MAXCORR, used_count, los, los_corr);
 
   // remove highly correlated motifs from query 
-  if (rem_corr && nbad) {
+  if (options.rem_corr && nbad) {
     for (i = 0, j = 0; i < used_count; i++) {
       if (!los[i]->is_bad) {
         los[j++] = los[i];
@@ -1877,15 +2084,21 @@ int main (int argc, char *argv[])
     used_count -= nbad;
   }
 
+  // set global variable diagram in diagram.h
+  diagram = options.diagram;
+  // parse the ordering and spacing diagram (from globals in diagram.h)
+  // this must happen after we've remove the unused motifs
+  process_diagram(file_count, used_count, los);
+
   // get the sequence alphabet
   seq_alph = xlate != NULL ? xlate_src_alph(xlate) : alph;
 
   // Check that we can handle strands as requested
   if (!alph_has_complement(seq_alph)) { // protein database 
-    if (stype == Separate || stype == Norc) {
+    if (options.stype == Separate || options.stype == Norc) {
       die("You may not specify -sep or -norc with a unstranded database.\n");
     }
-    stype = Unstranded;
+    options.stype = Unstranded;
   } // database type 
 
   // calculate p-values of all integer score values in range [0...w*MAST_RANGE]
@@ -1899,31 +2112,20 @@ int main (int argc, char *argv[])
   }
   exit_on_error();
 
-  databases = init_databases(db_list, seq_alph, db_source, db_name, db_link);
+  databases = init_databases(&options, seq_alph);
 
-  // Create and print a hit list and exit if requested. 
-  if (hit_list) {
-    for (i = 0; i < arraylst_size(databases); ++i) {
-      DATABASE_T *db = (DATABASE_T*)arraylst_get(i, databases);
-      print_hit_list(mast_out, alph, xlate, db, los, used_count, stype, best_motifs, pv,
-        m_thresh, w_thresh, status);
-    }
-    // output arguments 
-    fprintf(mast_out, "# mast");
-    for (i = 1; i < argc; ++i) fprintf(mast_out, " %s", argv[i]);
-    fprintf(mast_out, "\n");
+  if (options.hit_list) {
+    print_hit_list(argc, argv, &options, alph, xlate, los, used_count, pv, databases);
     return 0; // all done! 
   }
 
   // get the scores and p-values for all sequences in the database
   ARRAYLST_T *sequences = arraylst_create();
   ARRAYLST_T *hits = arraylst_create();
-  for (i =  0; i < arraylst_size(databases); ++i) {
+  for (i = 0, nseqs = 0; i < arraylst_size(databases); ++i) {
     DATABASE_T *db = (DATABASE_T*)arraylst_get(i, databases);
-    get_scores(alph, xlate, stype, db, los, used_count, 
-      MAST_RANGE, pv, sonly, lump, use_seq_comp, e_max,
-      status, min_seqs, &nseqs, &residues, 
-      sequences, hits);
+    get_scores(&options, alph, xlate, db, los, used_count, 
+      pv, &nseqs, &residues, sequences, hits);
   }
 
   // bail if no sequences were read succesfully
@@ -1937,62 +2139,44 @@ int main (int argc, char *argv[])
   for (i = arraylst_size(hits)-1; i >= 0; --i) {
     STRAND_T *st = arraylst_get(i, hits);
     double evalue = st->Pvalue * nseqs;
-    if (evalue <= e_max) break;
+    if (evalue <= options.e_max) break;
   }
   if (++i < arraylst_size(hits)) {//TODO FIXME check if the hits are freed somewhere
     arraylst_remove_range(i, arraylst_size(hits) - i, NULL, hits);
   }
 
   //output
-  output_mast_xml(mast_out, alph, xlate, 
-      use_seq_comp, bfile, bgfreqs, 
-      rem_corr, MAXCORR, 
-      used_count, nbad, los, all_los, 
-      mo_source, mo_name, mo_last_mod, 
+  xml_path = output_mast_xml(
+      &options, alph, xlate, bgfreqs, 
+      used_count, nbad, los, all_motifs, los_corr,
+      mo_last_mod, 
       norder, order, space,
       nseqs, databases, hits, 
-      argc, argv, stype, e_max, 
-      adj_hit_pvalue, m_thresh, w_thresh);
-
-
-  // finish xml output
-  if (mast_out != stdout) fclose(mast_out);
+      argc, argv);
 
   // finish status report
-  if (status) fprintf(stderr, "\n");
+  if (options.status) fprintf(stderr, "\n");
 
   //cleanup
-  for (i = 0; i < arraylst_size(sequences); ++i) {
-    SSEQ_T *sseq = (SSEQ_T*)arraylst_get(i, sequences);
-    sseq_destroy(sseq, used_count);
+  arraylst_destroy(sseq_destroy, sequences);
+  arraylst_destroy(destroy_database, databases);
+  for (i = 0; i < used_count; i++) {
+    destroy_log_odds(los[i]);
   }
-  arraylst_destroy(NULL, sequences);
-  for (i = 0; i < arraylst_size(databases); ++i) {
-    DATABASE_T *db = (DATABASE_T*)arraylst_get(i, databases);
-    alph_release(db->alph);
-    myfree(db->source);
-    myfree(db->name);
-    myfree(db->link);
-    if (db->save) fclose(db->save);
-    if (db->file != stdin) fclose(db->file);
-    myfree(db);
-  }
-  arraylst_destroy(NULL, databases);
-  for (i = 0; i < (used_count + nbad); i++) {
-    destroy_log_odds(all_los[i]);
-  }
-  free(all_los);
   free(los); // subset of all_los so no need to free contents
-  rbtree_destroy(ids);
-  rbtree_destroy(idxs);
+  free_matrix(los_corr);
+  free_motifs(all_motifs);
   arraylst_destroy(NULL, hits);
   free_array(bgfreqs);
   if (xlate) xlate_destroy(xlate);
-  for (i = 0; i < used_count; i++) free(pv[i]);
-  free(pv);
+  free_2array(pv, used_count);
   alph_release(alph);
+  rbtree_destroy(options.ids);
+  rbtree_destroy(options.idxs);
 
   //output alternate formats
+  // TODO fix HTML generation
+  /*
   if (xml_path && html) {
     char *stylesheet_path, *html_path;
     stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
@@ -2011,6 +2195,9 @@ int main (int argc, char *argv[])
     myfree(stylesheet_path);
     myfree(html_path);
   }
+  */
+  //TODO fix text generation
+  /*
   if (xml_path && mast2txt) {
     char *mast2txt_path, *txt_path;
     mast2txt_path = make_path_to_file(BIN_DIR, MAST2TXT_FILENAME);
@@ -2033,6 +2220,7 @@ int main (int argc, char *argv[])
     myfree(mast2txt_path);
     myfree(txt_path);
   }
+  */
 
   myfree(xml_path);
   return 0;

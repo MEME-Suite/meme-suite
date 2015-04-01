@@ -19,6 +19,23 @@
 // same default site count as Tomtom's website
 #define DEFAULT_SITE_COUNT 20
 
+/**************************************************************************
+ * Create a number in the range 0 to n (inclusive).
+ **************************************************************************/
+static inline uint32_t rand_uint32(mt_state* prng, const uint32_t n) {
+  uint64_t d, threshold;
+  uint32_t r;
+  assert(n > 0);
+  d = (uint64_t)n + 1;
+  threshold = (uint64_t)UINT32_MAX + 1;
+  threshold = threshold - (threshold % d);
+  assert(threshold > 0);
+  do {
+    r = mts_lrand(prng);
+  } while (r >= threshold);
+  return r % d;
+}
+
 /***********************************************************************
  * Allocate memory for a MEME motif and initialize from score and
  * frequency matrices.
@@ -467,6 +484,35 @@ MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph
     }
   }
   return out;
+}
+
+/***********************************************************************
+ * Shuffle the positions of the motif
+ ***********************************************************************/
+void shuffle_motif
+  (MOTIF_T* motif, mt_state* prng)
+{
+  int i, j, w;
+  int *permute;
+
+  w = get_motif_length(motif);
+  permute = mm_malloc(sizeof(int) * w);
+  // setup a permute list using an inside-out Fisher-Yates shuffle
+  // http://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle#The_.22inside-out.22_algorithm
+  for (i = 0;  i < w; i++) {
+    j = rand_uint32(prng, i);
+    if (j != i) {
+      permute[i] = permute[j];
+    }
+    // in this case we are using a source which is a ordered list of numbers,
+    // hence it is equal to i
+    permute[j] = i; //permute[j] = source[i];
+  }
+  // permute the frequencies
+  permute_matrix(motif->freqs, false, permute, w);
+  permute_matrix(motif->scores, false, permute, w);
+  // TODO recalculate other derived values?
+  free(permute);
 }
 
 /***********************************************************************
@@ -1020,7 +1066,6 @@ void add_reverse_complements
   (ARRAYLST_T* motifs)
 {
   int i, count;
-  char motif_id[MAX_MOTIF_ID_LENGTH + 1]; // Name of the current motif;
 
   count = arraylst_size(motifs);
   //double the array size
@@ -1039,7 +1084,6 @@ void add_reverse_complements
   }
   assert(arraylst_size(motifs) == (2 * count));
 }
-
 
 /***********************************************************************
 *

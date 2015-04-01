@@ -1,0 +1,304 @@
+<!DOCTYPE HTML>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>MAST</title>
+    <script src="mast_data.js"></script>
+    <script src="utilities.js"></script>
+    <script src="motif_logo.js"></script>
+    <script src="block_diagram.js"></script>
+    <script src="mast_template.js"></script>
+    <link rel="stylesheet" type="text/css" href="meme.css">
+    <link rel="stylesheet" type="text/css" href="block_diagram.css">
+    <link rel="stylesheet" type="text/css" href="mast_template.css">
+  </head>
+  <body>
+    <span class="sequence ruler" id="ruler">ACGTN</span>
+    <div style="display:none">
+      <div id="t_infobox" class="box infobox">
+        <div>
+          Change the portion of annotated sequence by <b>dragging the buttons</b>; hold shift to drag them individually.
+        </div>
+        <div>
+          <h5 class="inlineTitle">Comment:</h5> <span class="tvar_comment"></span> <div class="help" data-topic="pop_sequence_description"></div>
+        </div>
+        <div>
+          <h5 class="inlineTitle">Combined <i>p</i>-value:</h5> <span class="tvar_pv"></span> <div class="help" data-topic="pop_combined_pvalue"></div>
+        </div>
+        <h5>Annotated Sequence <div class="help" data-topic="pop_annotated_sequence"></div></h5>
+        <div class="annotated_sequence">
+        </div>
+      </div>
+    </div>
+
+    <div id="top" class="pad1">
+      <div class="prog_logo big">
+        <img src="mast_icon.png" alt="MAST Logo"/>
+        <h1>MAST</h1>
+        <h2>Motif Alignment &amp; Search Tool</h2>
+      </div>
+      <p class="spaced">
+        For further information on how to interpret these results or to get a 
+        copy of the MEME software please access 
+        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
+      </p>
+      <p>If you use MAST in your research, please cite the following paper:<br />
+        <span class="citation">
+          Timothy L. Bailey and Michael Gribskov,
+          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
+          <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
+          <a href="http://bioinformatics.oxfordjournals.org/content/14/1/48">[pdf]</a>
+        </span>
+      </p>
+    </div>
+
+    <div id="navigation" class="pad2">
+      <a class="jump" href="#inputs">Inputs</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#results">Search Results</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#program">Program information</a>
+    </div>
+
+    <!-- alert the user when their browser is not up to the task -->
+    <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
+    <h1 id="html5_warning" style="color:red; display:none;">Your browser does not support canvas!</h1>
+    <script> if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block"; </script>
+
+    <div id="inputs" class="header">
+      <h2>Inputs</h2>
+      <span><a href="#results">Next</a>&nbsp;<a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <h4 id="sequence_databases">Sequence Databases</h4>
+      <div class="pad">
+        <p>The following sequence database<span id="sdb_plural">s were</span> supplied to MAST.</p>
+        <script> 
+          (function() {
+            var node = $("sdb_plural");
+            node.innerHTML = "";
+            if (data.sequence_dbs.length > 1) {
+              node.appendChild(document.createTextNode("s were"));
+            } else {
+              node.appendChild(document.createTextNode(" was"));
+            }
+          })();
+        </script>
+        <table class="padded-table" border="0" >
+          <thead>
+            <tr>
+              <th style="text-align:left;" >Database <div class="help" data-topic="pop_sdb_name"></div></th>
+              <th>Sequence Count <div class="help" data-topic="pop_sdb_count"></div></th>
+              <th>Residue Count <div class="help" data-topic="pop_sdb_residues"></div></th>
+              <th>Last Modified <div class="help" data-topic="pop_sdb_lastmod"></div></th>
+            </tr>
+          </thead>
+          <tbody id="sequence_db_stats"></tbody>
+          <tfoot id="sequence_db_summary"></tfoot>
+        </table>
+        <script>
+          (function() {
+            var i, seq_sum, res_sum, db_stats, db_summary, row, db, name;
+            seq_sum = 0; res_sum = 0;
+            db_stats = $("sequence_db_stats");
+            db_stats.innerHTML = "";
+            db_summary = $("sequence_db_summary");
+            db_summary.innerHTML = "";
+            for (i = 0; i < data.sequence_dbs.length; i++) {
+              row = document.createElement("tr");
+              db = data.sequence_dbs[i];
+              name = (db.name != null ? db.name : db.source);
+              seq_sum += db.sequence_count;
+              res_sum += db.residue_count;
+              add_text_cell(row, name);
+              add_text_cell(row, db.sequence_count);
+              add_text_cell(row, db.residue_count);
+              add_text_cell(row, db.last_mod_date);
+              db_stats.appendChild(row);
+            }
+            row = document.createElement("tr");
+            add_text_header_cell(row, "Total");
+            add_text_cell(row, seq_sum);
+            add_text_cell(row, res_sum);
+            add_text_cell(row, "\u00a0");
+            db_summary.appendChild(row);
+          })();
+        </script>
+      </div>
+      <h4 id="motif_databases">Motif Databases</h4>
+      <div class="pad">
+        <p>The following motif database<span id="mdb_plural">s were</span> supplied to MAST.</p>
+        <script> 
+          (function() {
+            var node = $("mdb_plural");
+            node.innerHTML = "";
+            node.appendChild(document.createTextNode((data.motif_dbs.length > 1 ? "s were" : " was")));
+          })();
+        </script>
+        <table class="padded-table" border="0" >
+          <thead>
+            <tr>
+              <th style="text-align:left;" >Database <div class="help" data-topic="pop_mdb_name"></div></th>
+              <th>Last Modified <div class="help" data-topic="pop_mdb_lastmod"></div></th>
+            </tr>
+          </thead>
+          <tbody id="motif_db_stats"></tbody>
+        </table>
+        <script>
+          (function() {
+            var i, db_stats, row, db, name;
+            db_stats = $("motif_db_stats");
+            db_stats.innerHTML = "";
+            for (i = 0; i < data.motif_dbs.length; i++) {
+              row = document.createElement("tr");
+              db = data.motif_dbs[i];
+              name = (db.name != null ? db.name : db.source);
+              add_text_cell(row, name);
+              add_text_cell(row, db.last_mod_date);
+              db_stats.appendChild(row);
+            }
+          })();
+        </script>
+      </div>
+      <h4 id="motifs">Motifs</h4>
+      <div class="pad">
+        <table class="padded-table" border="0" >
+          <thead id="motifs_head"></thead>
+          <tbody id="motifs_body"></tbody>
+        </table>
+      </div>
+      <script>
+        (function() {
+          var i, j, thead, tbody, row, motif, pspm;
+          thead = $("motifs_head");
+          thead.innerHTML = "";
+          if (mast_alphabet.has_complement() || data.motifs.length > 1) {
+            row = document.createElement("tr");
+            add_text_header_cell(row, "");
+            add_text_header_cell(row, "");
+            if (mast_alphabet.has_complement()) {
+              add_text_header_cell(row, "Best possible match", "pop_motif_bmatch", null, null, 2);
+            } else {
+              add_text_header_cell(row, "");
+            }
+            if (data.motifs.length > 1) {
+              add_text_header_cell(row, "Similarity", "pop_motif_similarity", null, null, data.motifs.length);
+            }
+            thead.appendChild(row);
+          }
+          row = document.createElement("tr");
+          add_text_header_cell(row, "Motif", "pop_motif_id");
+          add_text_header_cell(row, "Width", "pop_motif_width");
+          if (mast_alphabet.has_complement()) {
+            add_text_header_cell(row, "+");
+            add_text_header_cell(row, "-");
+          } else {
+            add_text_header_cell(row, "Best possible match", "pop_motif_bmatch");
+          }
+          if (data.motifs.length > 1) {
+            for (i = 0; i < data.motifs.length; i++) {
+              motif = data.motifs[i];
+              if (/^\d+$/.test(motif.id)) {
+                add_text_header_cell(row, motif.id);
+              } else {
+                add_text_header_cell(row, "Motif " + motif.id);
+              }
+            }
+          }
+          thead.appendChild(row);
+          tbody = $("motifs_body");
+          tbody.innerHTML = "";
+          for (i = 0; i < data.motifs.length; i++) {
+            motif = data.motifs[i];
+            pspm = new Pspm(motif.pwm, motif.id, 0, 0, motif.nsites);
+            row = document.createElement("tr");
+            add_text_cell(row, motif.id);
+            add_text_cell(row, motif.len);
+            add_cell(row, make_seq(pspm.as_best_match(mast_alphabet)));
+            if (mast_alphabet.has_complement()) {
+              add_cell(row, make_seq(pspm.copy().reverse_complement(mast_alphabet).as_best_match(mast_alphabet)));
+            }
+            if (data.motifs.length > 1) {
+              for (j = 0; j < data.motifs.length; j++) {
+                if (i == j) {
+                  add_text_cell(row, "-");
+                } else {
+                  add_text_cell(row, data.correlation[i][j]);
+                }
+              }
+            }
+            tbody.appendChild(row);
+          }
+
+        })();
+      </script>
+      <div id="nos_sec">
+        <h4 id="nos">Nominal Order and Spacing <div class="help" data-topic="pop_nos"></div></h4>
+        <div class="pad">
+          <p>The expected order and spacing of the motifs.</p>
+          <table style="width:100%;">
+            <tr>
+              <td class="block_td">
+                <!-- TODO blocks -->
+                <div class="block_container">
+                  <div class="block_rule"></div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="block_td" style="color: blue;">
+                <!-- TODO ruler -->
+                <div class="block_container" >
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <script>$("nos_sec").style.display = (typeof data.nos == "undefined" ? "none" : "block");</script>
+    </div>
+
+
+    <div id="results" class="header">
+      <h2>Search Results</h2>
+      <span><a href="#inputs">Prev</a>&nbsp;<a href="#program">Next</a>&nbsp;<a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <h4>Top Scoring Sequences</h4>
+      <div class="pad">
+        <p>
+        Each of the following <script>document.write(data.sequences.length);</script> sequences has an <i>E</i>-value less than 
+        <script>document.write(data.settings.max_seq_evalue);</script>.<br />
+        The motif matches shown have a position p-value less than <script>document.write(data.settings.max_weak_pvalue);</script>.<br />
+        <b>Click on the arrow</b> (&#8615;) next to the <i>E</i>-value to view more information about a sequence.
+        </p>
+        <div id="seqs_legend_top" class="legend_container"></div>
+        <table id="seqs_table" style="width:100%;">
+        </table>
+        <div id="seqs_legend_bottom" class="legend_container"></div>
+      </div>
+      <script>make_seq_table();</script>
+    </div>
+
+    <div id="program" class="bar">
+      <div style="text-align:right;"><a href="#top">Top</a></div>
+      <div class="subsection">
+        <h5 id="version">MAST version</h5>
+        <span id="release_version"></span> (Release date: <span id="release_date"></span>)
+      </div>
+      <div class="subsection">
+        <h5 id="reference">Reference</h5>
+        <span class="citation">
+          Timothy L. Bailey and Michael Gribskov,
+          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
+          <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
+        </span>
+      </div>
+      <div class="subsection">
+        <h5 id="command">Command line summary</h5>
+        <textarea rows="5" style="width:100%;" readonly="readonly">
+        </textarea>
+      </div>      
+    </div>
+  </body>
+</html>

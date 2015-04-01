@@ -104,7 +104,7 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
 /**************************************************************************
  * Create a number in the range 0 to n (inclusive).
  **************************************************************************/
-inline uint32_t rand_uint32(mt_state* prng, const uint32_t n) {
+static inline uint32_t rand_uint32(mt_state* prng, const uint32_t n) {
   uint64_t d, threshold;
   uint32_t r;
   assert(n > 0);

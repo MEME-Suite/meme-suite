@@ -805,6 +805,26 @@ Pspm.prototype.get_right_trim = function() {
   return this.rtrim;
 };
 
+Pspm.prototype.as_best_match = function(alphabet) {
+  "use strict";
+  var match, odds, best_odds, best_index;
+  var i, j;
+  match = "";
+  for (i = 0; i < this.motif_length; i++) {
+    best_index = 0;
+    best_odds = this.pspm[i][0] / alphabet.get_bg_freq(0);
+    for (j = 1; j < this.alph_length; j++) {
+      odds = this.pspm[i][j] / alphabet.get_bg_freq(j);
+      if (odds > best_odds) {
+        best_odds = odds;
+        best_index = j;
+      }
+    }
+    match += alphabet.get_symbol(best_index);
+  }
+  return match;
+};
+
 Pspm.prototype.as_count_matrix = function() {
   "use strict";
   var count, count_text, text;
@@ -1150,8 +1170,11 @@ var Logo = function(alphabet, options) {
   "use strict";
   this.alphabet = alphabet;
   this.fine_text = "";
-  this.x_axis = true;
+  this.x_axis = 1;
   this.y_axis = true;
+  this.xlate_nsyms = 1;
+  this.xlate_start = null;
+  this.xlate_end = null;
   this.pspm_list = [];
   this.pspm_column = [];
   this.rows = 0;
@@ -1161,8 +1184,12 @@ var Logo = function(alphabet, options) {
     this.fine_text = options;
   } else if (typeof options === "object" && options != null) {
     this.fine_text = (typeof options.fine_text === "string" ? options.fine_text : "");
-    this.x_axis = (typeof options.x_axis === "boolean" ? options.x_axis : true);
+    this.x_axis = (typeof options.x_axis === "boolean" ? (options.x_axis ? 1 : 0) : 1);
+    if (options.x_axis_hidden != null && options.x_axis_hidden) this.x_axis = -1;
     this.y_axis = (typeof options.y_axis === "boolean" ? options.y_axis : true);
+    this.xlate_nsyms = (typeof options.xlate_nsyms === "number" ? options.xlate_nsyms : this.xlate_nsyms);
+    this.xlate_start = (typeof options.xlate_start === "number" ? options.xlate_start : this.xlate_start);
+    this.xlate_end = (typeof options.xlate_end === "number" ? options.xlate_end : this.xlate_end);
   }
 };
 
@@ -1186,6 +1213,26 @@ Logo.prototype.add_pspm = function(pspm, column) {
 Logo.prototype.get_columns = function() {
   "use strict";
   return this.columns;
+};
+
+Logo.prototype.get_xlate_nsyms = function() {
+  "use strict";
+  return this.xlate_nsyms;
+};
+
+Logo.prototype.get_xlate_start = function() {
+  "use strict";
+  return (this.xlate_start != null ? this.xlate_start : 0);
+};
+
+Logo.prototype.get_xlate_end = function() {
+  "use strict";
+  return (this.xlate_end != null ? this.xlate_end : this.columns * this.xlate_nsyms);
+};
+
+Logo.prototype.get_xlate_columns = function() {
+  "use strict";
+  return this.get_xlate_end() - this.get_xlate_start();
 };
 
 Logo.prototype.get_rows = function() {
@@ -1249,6 +1296,10 @@ Logo.prototype._as_eps_data = function(ssc, errbars) {
 
 Logo.prototype.as_eps = function(options) {
   "use strict";
+  if (this.xlate_nsyms != 1) throw new Error("Unsupported setting xlate_nsyms for EPS");
+  if (this.xlate_start != null) throw new Error("Unsupported setting xlate_start for EPS");
+  if (this.xlate_end != null) throw new Error("Unsupported setting xlate_end for EPS");
+
   var LOGOHEIGHT = 7.5; // default height of line in cm
   var cm2pts, height, width, now, ssc, errbars;
   if (typeof options === "undefined") {
@@ -1289,7 +1340,7 @@ Logo.prototype.as_eps = function(options) {
     "SHOWENDS": (typeof options.show_ends == "boolean" ? options.show_ends : false),
     "ERRBAR": errbars,
     "OUTLINE": (typeof options.show_outline == "boolean" ? options.show_outline : false),
-    "NUMBERING": (typeof options.show_numbering == "boolean" ? options.show_numbering : this.x_axis),
+    "NUMBERING": (typeof options.show_numbering == "boolean" ? options.show_numbering : this.x_axis != 0),
     "SHOWINGBOX": (typeof options.show_box == "boolean" ? options.show_box : false),
     "CREATOR": (typeof options.creator == "string" ? options.creator : "motif_logo.js"),
     "FONTSIZE": (typeof options.label_font_size == "number" ? options.label_font_size : 12),
@@ -1622,14 +1673,17 @@ var LogoMetrics = function(ctx, logo_columns, logo_rows, has_finetext, has_names
     this.y_num_width = Math.max(this.y_num_width, ctx.measureText("" + i).width);
   }
   //calculate the width of the x axis numbers (but they are rotated so it becomes height)
-  if (x_axis) {
+  if (x_axis == 1) {
     ctx.font = this.x_num_font;
     for (i = 1; i <= logo_columns; i++) {
       this.x_num_width = Math.max(this.x_num_width, ctx.measureText("" + i).width);
     }
-  } else {
+  } else if (x_axis == 0) {
     this.x_num_height = 4;
     this.x_num_width = 4;
+  } else {
+    this.x_num_height = 0;
+    this.x_num_width = 0;
   }
   
   //calculate how much vertical space we want to draw this
@@ -1757,9 +1811,9 @@ function draw_stack_num(ctx, metrics, row_index, raster) {
   "use strict";
   ctx.save();
   ctx.translate(0, Math.round(metrics.stack_height + metrics.x_num_above));
-  if (metrics.x_axis) {
+  if (metrics.x_axis == 1) {
     raster.draw_stack_num(ctx, metrics.x_num_font, metrics.stack_width, row_index);
-  } else {
+  } else if (metrics.x_axis == 0) {
     // draw dots instead of the numbers (good for small logos)
     ctx.beginPath();
     var radius = Math.round(metrics.x_num_height / 2);
@@ -1839,28 +1893,28 @@ function draw_dashed_line(ctx, pattern, start, x1, y1, x2, y2) {
   ctx.stroke();
 }
 
-function draw_trim_background(ctx, metrics, pspm, offset) {
+function draw_trim_background(ctx, metrics, left_start, left_end, left_divider, right_start, right_end, right_divider) {
   "use strict";
-  var lwidth, rwidth, mwidth, rstart;
-  lwidth = metrics.stack_width * pspm.get_left_trim();
-  rwidth = metrics.stack_width * pspm.get_right_trim();
-  mwidth = metrics.stack_width * pspm.get_motif_length();
-  rstart = mwidth - rwidth;
+  var left_size = left_end - left_start;
+  var right_size = right_end - right_start;
+  var line_x;
+
   ctx.save();//s8
-  ctx.translate(offset * metrics.stack_width, 0);
   ctx.fillStyle = "rgb(240, 240, 240)";
-  if (pspm.get_left_trim() > 0) {
-    ctx.fillRect(0, 0, lwidth, metrics.stack_height);
+  if (left_size > 0) {
+    ctx.fillRect(left_start * metrics.stack_width, 0, left_size * metrics.stack_width, metrics.stack_height);
   }
-  if (pspm.get_right_trim() > 0) {
-    ctx.fillRect(rstart, 0, rwidth, metrics.stack_height);
+  if (right_size > 0) {
+    ctx.fillRect(right_start * metrics.stack_width, 0, right_size * metrics.stack_width, metrics.stack_height);
   }
   ctx.fillStyle = "rgb(51, 51, 51)";
-  if (pspm.get_left_trim() > 0) {
-    draw_dashed_line(ctx, [3], 0, lwidth-0.5, 0, lwidth-0.5,  metrics.stack_height);
+  if (left_size > 0 && left_divider) {
+    line_x = (left_end * metrics.stack_width) - 0.5;
+    draw_dashed_line(ctx, [3], 0, line_x, 0, line_x, metrics.stack_height);
   }
-  if (pspm.get_right_trim() > 0) {
-    draw_dashed_line(ctx, [3], 0, rstart+0.5, 0, rstart+0.5,  metrics.stack_height);
+  if (right_size > 0 && right_divider) {
+    line_x = (right_start * metrics.stack_width) + 0.5;
+    draw_dashed_line(ctx, [3], 0, line_x, 0, line_x, metrics.stack_height);
   }
   ctx.restore();//s8
 }
@@ -1874,7 +1928,7 @@ function size_logo_on_canvas(logo, canvas, show_names, scale) {
     return;
   }
   metrics = new LogoMetrics(canvas.getContext('2d'), 
-      logo.get_columns(), logo.get_rows(), draw_name, draw_finetext, logo.x_axis, logo.y_axis);
+      logo.get_xlate_columns(), logo.get_rows(), draw_name, draw_finetext, logo.x_axis, logo.y_axis);
   if (typeof scale == "number") {
     //resize the canvas to fit the scaled logo
     canvas.width = metrics.summed_width * scale;
@@ -1900,7 +1954,7 @@ function draw_logo_on_canvas(logo, canvas, show_names, scale) {
   draw_finetext = (logo.fine_text.length > 0);
   ctx = canvas.getContext('2d');
   //assume that the user wants the canvas scaled equally so calculate what the best width for this image should be
-  metrics = new LogoMetrics(ctx, logo.get_columns(), logo.get_rows(), draw_name, draw_finetext, logo.x_axis, logo.y_axis);
+  metrics = new LogoMetrics(ctx, logo.get_xlate_columns(), logo.get_rows(), draw_name, draw_finetext, logo.x_axis, logo.y_axis);
   if (typeof scale == "number") {
     //resize the canvas to fit the scaled logo
     canvas.width = metrics.summed_width * scale;
@@ -1966,15 +2020,74 @@ function draw_logo_on_canvas(logo, canvas, show_names, scale) {
     }
     //draw the trimming background
     if (pspm.get_left_trim() > 0 || pspm.get_right_trim() > 0) {
-      draw_trim_background(ctx, metrics, pspm, offset);
+      var left_start = offset * logo.get_xlate_nsyms();
+      var left_end = (offset + pspm.get_left_trim()) * logo.get_xlate_nsyms();
+      var left_divider = true;
+      if (left_end < logo.get_xlate_start() || left_start > logo.get_xlate_end()) {
+        // no overlap
+        left_start = 0;
+        left_end = 0;
+        left_divider = false;
+      } else {
+        if (left_start < logo.get_xlate_start()) {
+          left_start = logo.get_xlate_start();
+        }
+        if (left_end > logo.get_xlate_end()) {
+          left_end = logo.get_xlate_end();
+          left_divider = false;
+        }
+        left_start -= logo.get_xlate_start();
+        left_end -= logo.get_xlate_start();
+        if (left_end < left_start) {
+          left_start = 0;
+          left_end = 0;
+          left_divider = false;
+        }
+      }
+      var right_end = (offset + pspm.get_motif_length()) * logo.get_xlate_nsyms();
+      var right_start = right_end - (pspm.get_left_trim() * logo.get_xlate_nsyms());
+      var right_divider = true;
+      if (right_end < logo.get_xlate_start() || right_start > logo.get_xlate_end()) {
+        // no overlap
+        right_start = 0;
+        right_end = 0;
+        right_divider = false;
+      } else {
+        if (right_start < logo.get_xlate_start()) {
+          right_start = logo.get_xlate_start();
+          right_divider = false;
+        }
+        if (right_end > logo.get_xlate_end()) {
+          right_end = logo.get_xlate_end();
+        }
+        right_start -= logo.get_xlate_start();
+        right_end -= logo.get_xlate_end();
+        if (right_end < right_start) {
+          right_start = 0;
+          right_end = 0;
+          right_divider = false;
+        }
+      }
+      draw_trim_background(ctx, metrics, left_start, left_end, left_divider, right_start, right_end, right_divider);
     }
     //draw letters
-    for (col_index = 0; col_index < logo.get_columns(); col_index++) {
+    var xlate_col;
+    for (xlate_col = logo.get_xlate_start(); xlate_col < logo.get_xlate_end(); xlate_col++) {
       ctx.translate(metrics.stack_pad_left,0);
-      if (col_index >= offset && col_index < (offset + pspm.get_motif_length())) {
-        motif_position = col_index - offset;
-        draw_stack_num(ctx, metrics, motif_position, raster);
-        draw_stack(ctx, metrics, pspm.get_stack(motif_position, logo.alphabet, ssc), raster);
+      col_index = Math.floor(xlate_col / logo.get_xlate_nsyms());
+      if (xlate_col % logo.get_xlate_nsyms() == 0) {
+        if (col_index >= offset && col_index < (offset + pspm.get_motif_length())) {
+          motif_position = col_index - offset;
+          draw_stack_num(ctx, metrics, motif_position, raster);
+          draw_stack(ctx, metrics, pspm.get_stack(motif_position, logo.alphabet, ssc), raster);
+        }
+      } else {
+        if (col_index >= offset && col_index < (offset + pspm.get_motif_length())) {
+          ctx.save();// s5.1
+          ctx.translate(0, Math.round(metrics.stack_height));
+          // TODO draw a dot or dash or something to indicate continuity of the motif
+          ctx.restore(); //s5.1
+        }
       }
       ctx.translate(Math.round(metrics.stack_width), 0);
     }

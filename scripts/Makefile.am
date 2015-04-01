@@ -45,6 +45,7 @@ NORMAL_PERL_MOD = \
   HtmlMonolithWr.pm \
   JsonRdr.pm \
   JsonWr.pm \
+  MastSAX.pm \
   MemeSAX.pm \
   MotifInDremeXML.pm \
   MotifInMemeXML.pm \
@@ -103,6 +104,7 @@ BUILT_UTILS = \
   hart2meme-bkg \
   hartemink2psp \
   iupac2meme \
+  mast_xml_to_html \
   matrix2meme \
   meme-chip \
   meme-get-motif \

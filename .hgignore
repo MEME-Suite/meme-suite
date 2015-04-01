@@ -103,6 +103,7 @@ logging.conf
 ^scripts/hart2meme-bkg$
 ^scripts/hartemink2psp$
 ^scripts/lrun$
+^scripts/mast_xml_to_html$
 ^scripts/meme$
 ^scripts/meme-chip$
 ^scripts/meme-get-motif$
