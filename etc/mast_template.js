@@ -24,6 +24,109 @@ function make_seq(seq, alphabet) {
   return sbox;
 }
 
+function make_sequence_databases_table() {
+  var i, seq_sum, res_sum, db_stats, db_summary, row, db, name;
+  seq_sum = 0; res_sum = 0;
+  db_stats = $("sequence_db_stats");
+  db_stats.innerHTML = "";
+  db_summary = $("sequence_db_summary");
+  db_summary.innerHTML = "";
+  for (i = 0; i < data.sequence_dbs.length; i++) {
+    row = document.createElement("tr");
+    db = data.sequence_dbs[i];
+    name = (db.name != null ? db.name : db.source);
+    seq_sum += db.sequence_count;
+    res_sum += db.residue_count;
+    add_text_cell(row, name);
+    add_text_cell(row, db.sequence_count);
+    add_text_cell(row, db.residue_count);
+    add_text_cell(row, db.last_mod_date);
+    db_stats.appendChild(row);
+  }
+  row = document.createElement("tr");
+  add_text_header_cell(row, "Total");
+  add_text_cell(row, seq_sum);
+  add_text_cell(row, res_sum);
+  add_text_cell(row, "\u00a0");
+  db_summary.appendChild(row);
+}
+
+function make_motif_databases_table() {
+  var i, db_stats, row, db, name;
+  db_stats = $("motif_db_stats");
+  db_stats.innerHTML = "";
+  for (i = 0; i < data.motif_dbs.length; i++) {
+    row = document.createElement("tr");
+    db = data.motif_dbs[i];
+    name = (db.name != null ? db.name : db.source);
+    add_text_cell(row, name);
+    add_text_cell(row, db.last_mod_date);
+    db_stats.appendChild(row);
+  }
+}
+function make_motifs_table() {
+  var i, j, thead, tbody, row, motif, pspm;
+  thead = $("motifs_head");
+  thead.innerHTML = "";
+  if (mast_alphabet.has_complement() || data.motifs.length > 1) {
+    row = document.createElement("tr");
+    add_text_header_cell(row, "");
+    add_text_header_cell(row, "");
+    if (mast_alphabet.has_complement()) {
+      add_text_header_cell(row, "Best possible match", "pop_motif_bmatch", null, null, 2);
+    } else {
+      add_text_header_cell(row, "");
+    }
+    if (data.motifs.length > 1) {
+      add_text_header_cell(row, "Similarity", "pop_motif_similarity", null, null, data.motifs.length);
+    }
+    thead.appendChild(row);
+  }
+  row = document.createElement("tr");
+  add_text_header_cell(row, "Motif", "pop_motif_id");
+  add_text_header_cell(row, "Width", "pop_motif_width");
+  if (mast_alphabet.has_complement()) {
+    add_text_header_cell(row, "+");
+    add_text_header_cell(row, "-");
+  } else {
+    add_text_header_cell(row, "Best possible match", "pop_motif_bmatch");
+  }
+  if (data.motifs.length > 1) {
+    for (i = 0; i < data.motifs.length; i++) {
+      motif = data.motifs[i];
+      if (/^\d+$/.test(motif.id)) {
+        add_text_header_cell(row, motif.id);
+      } else {
+        add_text_header_cell(row, "Motif " + motif.id);
+      }
+    }
+  }
+  thead.appendChild(row);
+  tbody = $("motifs_body");
+  tbody.innerHTML = "";
+  for (i = 0; i < data.motifs.length; i++) {
+    motif = data.motifs[i];
+    pspm = new Pspm(motif.pwm, motif.id, 0, 0, motif.nsites);
+    row = document.createElement("tr");
+    add_text_cell(row, motif.id);
+    add_text_cell(row, motif.len);
+    add_cell(row, make_seq(pspm.as_best_match(mast_alphabet)));
+    if (mast_alphabet.has_complement()) {
+      add_cell(row, make_seq(pspm.copy().reverse_complement(mast_alphabet).as_best_match(mast_alphabet)));
+    }
+    if (data.motifs.length > 1) {
+      for (j = 0; j < data.motifs.length; j++) {
+        if (i == j) {
+          add_text_cell(row, "-");
+        } else {
+          add_text_cell(row, data.correlation[i][j]);
+        }
+      }
+    }
+    tbody.appendChild(row);
+  }
+}
+
 function make_seq_diagram(max_seq_len, sequence, range_handler) {
   var seg_i, seg, hit_i, hit, hit_len;
   var container = make_block_container(
@@ -221,7 +324,7 @@ function make_annoseq_label(sequence, line_start, line_end, label_callback) {
 
 function make_annoseq_names(sequence, line_start, line_end) {
   return make_annoseq_label(sequence, line_start, line_end, function(hit, motif) {
-    return (/^\d+$/.test(motif.id) ? "Motif " : "") + motif.id;
+    return "(" + (hit.rc ? "-" : "+") + ") " + (/^\d+$/.test(motif.id) ? "Motif " : "") + motif.id;
   });
 }
 
