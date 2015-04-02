@@ -930,7 +930,7 @@ void alph_reader_done(ALPH_READER_T *reader) {
     set_missing_complements(reader);
     // check we have a wildcard
     node = rbtree_first(reader->aliases);
-    if (node == NULL || strlen((const char*)rbtree_value(node)) != rbtree_size(reader->core)) {
+    if (node == NULL || strlen(((ALPH_SYM_T*)arraylst_get(0, (ARRAYLST_T*) rbtree_value(node)))->comprise) != rbtree_size(reader->core)) {
       add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, -1, -1, "no wildcard symbol in alphabet"));
     }
   }

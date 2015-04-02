@@ -364,7 +364,7 @@ MREAD_T* mread_create(const char *filename, int options) {
       mtext_has_motif, mtext_next_motif, mtext_get_alphabet, mtext_get_strands,
       mtext_get_bg, mtext_motif_optional, mtext_file_optional);
   add_format(mread, "DREME XML", dxml_create, dxml_destroy, dxml_update,
-      dxml_has_format_match, NULL, NULL, dxml_has_error, dxml_next_error, 
+      dxml_has_format_match, dxml_has_warning, dxml_next_warning, dxml_has_error, dxml_next_error, 
       dxml_has_motif, dxml_next_motif, dxml_get_alphabet, dxml_get_strands,
       dxml_get_bg, dxml_motif_optional, dxml_file_optional);
   return mread;

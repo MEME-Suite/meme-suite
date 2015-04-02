@@ -10,6 +10,8 @@ void dxml_destroy(void *data);
 void dxml_update(void *data, const char *chunk, size_t size, short end);
 short dxml_has_motif(void *data);
 short dxml_has_format_match(void *data);
+short dxml_has_warning(void *data);
+char* dxml_next_warning(void *data);
 short dxml_has_error(void *data);
 char* dxml_next_error(void *data);
 MOTIF_T* dxml_next_motif(void *data);

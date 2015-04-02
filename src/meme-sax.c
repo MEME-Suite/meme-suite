@@ -202,7 +202,7 @@ static void error(PS_T *ps, char *fmt, ...) {
 /*****************************************************************************
  * Report an attribute parse error to the user.
  ****************************************************************************/
-void meme_attr_parse_error(void *state, int errcode, char *tag, char *attr, char *value) {
+void meme_attr_parse_error(void *state, int errcode, const char *tag, const char *attr, const char *value) {
   PS_T *ps = (PS_T*)state;
   if (errcode == PARSE_ATTR_DUPLICATE) {
     error(ps, "MEME IO XML parser error: Duplicate attribute %s::%s.\n", tag, attr);

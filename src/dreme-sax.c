@@ -1,4 +1,5 @@
 
+#include <assert.h>
 #include <errno.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -6,6 +7,7 @@
 
 #include "dreme-sax.h"
 #include "linked-list.h"
+#include "red-black-tree.h"
 #include "sax-parser-utils.h"
 #include "utils.h"
 
@@ -22,6 +24,9 @@ enum parser_state {
   PS_IN_COMMAND_LINE,
   PS_IN_POSITIVES,
   PS_IN_NEGATIVES,
+  PS_IN_ALPHABET,
+  PS_IN_ALPHABET_LETTER,
+  PS_IN_STRANDS,
   PS_IN_BACKGROUND,
   PS_IN_STOP,
   PS_IN_NGEN,
@@ -65,6 +70,14 @@ static char const * const state_names[] = {
 };
 
 /*****************************************************************************
+ * Alphabet enumeration (for old background::type attribute)
+ ****************************************************************************/
+enum dreme_alph {
+  DREME_ALPH_DNA, // DNA alphabet
+  DREME_ALPH_RNA // RNA alphabet
+};
+
+/*****************************************************************************
  * Expected State Repeats
  ****************************************************************************/
 enum expected_state {
@@ -97,7 +110,10 @@ struct ps {
   CHARBUF_T characters;     // a buffer to store characters between elements
   LINKLST_T *expected_stack;// a queue of expected states
   DREME_IO_XML_CALLBACKS_T *callbacks; // callbacks to the user
-  DREME_ALPH_EN alphabet;   // alphabet of the motifs
+  bool seen_alphabet;       // distinguish between old and new
+  bool seen_ambig;          // ambiguous symbols must only appear after core
+  RBTREE_T *alph_ids;       // list of alphabet ids and their positions
+  double *freqs;            // buffer of frequencies
   char *motif_id;           // motif id
   int motif_len;            // motif length
   int last_pos;             // last seen motif pos
@@ -122,7 +138,7 @@ static void error(PS_T *ps, char *fmt, ...) {
 /*****************************************************************************
  * Report an attribute parse error to the user.
  ****************************************************************************/
-void dreme_attr_parse_error(void *state, int errcode, char *tag, char *attr, char *value) {
+void dreme_attr_parse_error(void *state, int errcode, const char *tag, const char *attr, const char *value) {
   PS_T *ps = (PS_T*)state;
   if (errcode == PARSE_ATTR_DUPLICATE) {
     error(ps, "Duplicate attribute %s::%s.\n", tag, attr);
@@ -248,6 +264,8 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   dreme_push_es(ps, PS_IN_NGEN, ES_ONCE);
   dreme_push_es(ps, PS_IN_STOP, ES_ONCE);
   dreme_push_es(ps, PS_IN_BACKGROUND, ES_ONCE);
+  dreme_push_es(ps, PS_IN_STRANDS, ES_ZERO_OR_ONE); // added in 4.11
+  dreme_push_es(ps, PS_IN_ALPHABET, ES_ZERO_OR_ONE); // added in 4.11
   dreme_push_es(ps, PS_IN_NEGATIVES, ES_ONCE);
   dreme_push_es(ps, PS_IN_POSITIVES, ES_ONCE);
   dreme_push_es(ps, PS_IN_COMMAND_LINE, ES_ONCE);
@@ -392,20 +410,165 @@ static void start_ele_negatives(PS_T *ps, const xmlChar **attrs) {
 }
 
 /*****************************************************************************
+ * DREME > model > alphabet
+ ****************************************************************************/
+static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
+  char *name;
+
+  char* names[1] = {"name"};
+  int (*parsers[1])(char*, void*) = {ld_str};
+  void *data[1] = {&name};
+  BOOLEAN_T required[1] = {FALSE};
+  BOOLEAN_T done[1];
+  // just so we know later on when reading the background which used to set the alphabet
+  ps->seen_alphabet = true;
+
+  // defaults
+  name = NULL;
+  parse_attributes(dreme_attr_parse_error, ps, "alphabet", attrs, 1, names, parsers, data, required, done);
+
+  if (ps->callbacks->start_alphabet && ps->state != PS_ERROR) {
+    ps->callbacks->start_alphabet(ps->user_data, name);
+  }
+  dreme_push_es(ps, PS_IN_ALPHABET_LETTER, ES_ONE_OR_MORE);
+}
+
+/*****************************************************************************
+ * DREME > model > /alphabet
+ ****************************************************************************/
+static void end_ele_alphabet(PS_T *ps) {
+  if (ps->callbacks->end_alphabet && ps->state != PS_ERROR) {
+    ps->callbacks->end_alphabet(ps->user_data);
+  }
+}
+
+/*****************************************************************************
+ * DREME > model > alphabet > letter
+ ****************************************************************************/
+static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
+  char *id, *name, *equals, symbol, complement;
+  int colour, idx;
+
+  char* names[6] = {"colour", "complement", "equals", "id", "name", "symbol"};
+  int (*parsers[6])(char*, void*) = {ld_hex, ld_char, ld_str, ld_str, ld_str, ld_char};
+  void *data[6] = {&colour, &complement, &equals, &id, &name, &symbol};
+  BOOLEAN_T required[6] = {FALSE, FALSE, FALSE, TRUE, FALSE, TRUE};
+  BOOLEAN_T done[6];
+
+  name = NULL;
+  equals = NULL;
+  complement = '\0';
+  colour = -1;
+  parse_attributes(dreme_attr_parse_error, ps, "letter", attrs, 6, names, parsers, data, required, done);
+
+  if (ps->seen_ambig) {
+    if (equals == NULL) {
+      error(ps, "All core symbols must appear before any ambigous symbols.\n");
+    }
+  } else if (equals == NULL) {
+    idx = rbtree_size(ps->alph_ids);
+    rbtree_make(ps->alph_ids, id, &idx);
+  } else {
+    ps->seen_ambig = true;
+  }
+
+  if (ps->callbacks->handle_alphabet_letter && ps->state != PS_ERROR) {
+    ps->callbacks->handle_alphabet_letter(ps->user_data, id, symbol, complement, equals, name, colour);
+  }
+}
+
+/*****************************************************************************
+ * DREME > model > strands\
+ ****************************************************************************/
+void end_ele_strands(PS_T *ps) {
+  DREME_STRANDS_EN strands;
+  if (strcmp("both", ps->characters.buffer) == 0) {
+    strands = DREME_STRANDS_BOTH;
+  } else if (strcmp("given", ps->characters.buffer) == 0) {
+    strands = DREME_STRANDS_GIVEN;
+  } else if (strcmp("none", ps->characters.buffer) == 0) {
+    strands = DREME_STRANDS_NONE;
+  } else {
+    error(ps, "All core symbols must appear before any ambigous symbols.\n");
+  }
+  if (ps->callbacks->handle_strands && ps->state != PS_ERROR) {
+    ps->callbacks->handle_strands(ps->user_data, strands);
+  }
+}
+
+/*****************************************************************************
+ * Reads frequency attributes into the pre-allocated freqs array.
+ ****************************************************************************/
+static void parse_freq_attrs(PS_T *ps, const char* tag, const xmlChar **attrs) {
+  int i, ncore, seen, *idx;
+  char *end_ptr;
+  double value, sum;
+  RBNODE_T *node;
+  bool seen_bad;
+  ncore = rbtree_size(ps->alph_ids);
+  // initilize the freqs array
+  if (ps->freqs == NULL) ps->freqs = mm_malloc(sizeof(double) * ncore);
+  // reset freqs array;
+  for (i = 0; i < ncore; i++) ps->freqs[i] = -1;
+  seen = 0;
+  seen_bad = false;
+  sum = 0.0;
+  // iterate over attributes
+  for (i = 0; attrs[i] != NULL; i += 2) {
+    idx = (int*)rbtree_get(ps->alph_ids, attrs[i]);
+    if (idx != NULL) {
+      assert(*idx < ncore);
+      if (ps->freqs[*idx] != -1) {
+        dreme_attr_parse_error(ps, PARSE_ATTR_DUPLICATE, tag, (const char*)attrs[i], NULL);
+        continue;
+      }
+      seen++;
+      errno = 0; // reset because we're about to check it
+      value = strtod((const char*)attrs[i+1], &end_ptr);
+      // allow out of range values, mainly because freqs can be very close to zero
+      if (end_ptr == (const char*)attrs[i+1] || (errno && errno != ERANGE) || value < 0 || value > 1) {
+        dreme_attr_parse_error(ps, PARSE_ATTR_BAD_VALUE, tag, (const char*)attrs[i], (const char*)attrs[i+1]);
+        ps->freqs[*idx] = 0; // mark frequence as seen, even though it's bad
+        seen_bad = true;
+        continue;
+      }
+      ps->freqs[*idx] = value;
+      sum += value;
+    }
+  }
+  // check we got everthing
+  if (seen < ncore) {
+    // identify what we're missing
+    for (node = rbtree_first(ps->alph_ids); node != NULL; node = rbtree_next(node)) {
+      idx = (int*)rbtree_value(node);
+      if (ps->freqs[*idx] == -1) {
+        dreme_attr_parse_error(ps, PARSE_ATTR_MISSING, tag, (char*)rbtree_key(node), NULL);
+      }
+    }
+  } else if (!seen_bad) {
+    // check the frequencies sum to 1
+    double delta = sum - 1;
+    delta = (delta < 0 ? -delta : delta);
+    if (delta > (0.001 * ncore)) {
+      // dreme writes background probabilities to 3 decimal places so assuming 
+      // the error on each is at maximum 0.001 then the total error for the 
+      // sum must be less than or equal to 0.004
+      error(ps, "Probabilities of %s do not sum to 1, got %g .\n", tag, sum);
+    }
+  }
+}
+
+/*****************************************************************************
  * dreme > model > background
  *
- *  type            is the alphabet DNA or RNA
- *  A               frequency of A
- *  C               frequency of C
- *  G               frequency of G
- *  T/U             frequency of T or U depending on type
+ *  type            is the alphabet DNA or RNA (optional when custom alphabet specified)
+ *  <symbol>        frequency of <symbol> from core alphabet
  *  from            from the negative dataset or a background file
  *  file            the background file (optional)
  *  last_mod_date   the last modified date of the background file (optional)
  ****************************************************************************/
 static void start_ele_background(PS_T *ps, const xmlChar **attrs) {
   int type, from;
-  double A, C, G, T;
   char *file, *lastmod;
 
   // set reasonable defaults
@@ -424,47 +587,32 @@ static void start_ele_background(PS_T *ps, const xmlChar **attrs) {
   MULTI_T from_multi = {.count = 2, .options = from_options, 
     .outputs = from_values, .target = &(from)};
 
-  char* names[9] = {"A", "C", "G", "T", "U", "file", "from", 
-    "last_mod_date", "type"};
-  int (*parsers[9])(char*, void*) = {ld_pvalue, ld_pvalue, ld_pvalue, 
-    ld_pvalue, ld_pvalue, ld_str, ld_multi, ld_str, ld_multi};
-  void *data[9] = {&A, &C, &G, &T, &T, &file, &from_multi, &lastmod, &type_multi};
-  BOOLEAN_T required[9] = {TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE, TRUE};
-  BOOLEAN_T done[9];
+  char* names[4] = {"file", "from", "last_mod_date", "type"};
+  int (*parsers[4])(char*, void*) = {ld_str, ld_multi, ld_str, ld_multi};
+  void *data[4] = {&file, &from_multi, &lastmod, &type_multi};
+  BOOLEAN_T required[4] = {FALSE, TRUE, FALSE, FALSE};
+  BOOLEAN_T done[4];
 
-  parse_attributes(dreme_attr_parse_error, ps, "background", attrs, 9, names, parsers, data, required, done);
+  required[3] = !ps->seen_alphabet;
+  parse_attributes(dreme_attr_parse_error, ps, "background", attrs, 4, names, parsers, data, required, done);
 
-  if (type == DREME_ALPH_DNA) {
-    if (!done[3]) dreme_attr_parse_error(ps, PARSE_ATTR_MISSING, "background", "T", NULL);
-    if (done[4]) error(ps, "Attribute background::U should not exist because alphabet is DNA.\n");
-  } else {
-    if (!done[4]) dreme_attr_parse_error(ps, PARSE_ATTR_MISSING, "background", "U", NULL);
-    if (done[3]) error(ps, "Attribute background::T should not exist because alphabet is RNA.\n");
-  }
   if (from == DREME_BG_FROM_FILE) {
-    if (!done[5]) dreme_attr_parse_error(ps, PARSE_ATTR_MISSING, "background", "file", NULL);
-    if (!done[7]) dreme_attr_parse_error(ps, PARSE_ATTR_MISSING, "background", "last_mod_date", NULL);
+    if (!done[0]) dreme_attr_parse_error(ps, PARSE_ATTR_MISSING, "background", "file", NULL);
+    if (!done[2]) dreme_attr_parse_error(ps, PARSE_ATTR_MISSING, "background", "last_mod_date", NULL);
   }
 
-  if (ps->state != PS_ERROR) {
-    // check sums to 1
-    double delta = A + C + G + T - 1;
-    delta = (delta < 0 ? -delta : delta);
-    if (delta > 0.004) {
-      // dreme writes background probabilities to 3 decimal places so assuming 
-      // the error on each is at maximum 0.001 then the total error for the 
-      // sum must be less than or equal to 0.004
-      error(ps, "Probabilities of background do not sum to 1, got %g .\n",
-          A + C + G + T);
-    }
+  // if we haven't seen the alphabet then we must define it from the type
+  if (!ps->seen_alphabet) {
+    int idx = 0;
+    rbtree_make(ps->alph_ids, "A", &idx); idx++;
+    rbtree_make(ps->alph_ids, "C", &idx); idx++;
+    rbtree_make(ps->alph_ids, "G", &idx); idx++;
+    rbtree_make(ps->alph_ids, (type == DREME_ALPH_DNA ? "T" : "U"), &idx);
   }
-
-  if (ps->state != PS_ERROR) {
-    ps->alphabet = (DREME_ALPH_EN)type;
-  }
+  parse_freq_attrs(ps, "background", attrs);
 
   if (ps->callbacks->handle_background && ps->state != PS_ERROR) {
-    ps->callbacks->handle_background(ps->user_data, (DREME_ALPH_EN)type, A, C, G, T, from, file, lastmod);
+    ps->callbacks->handle_background(ps->user_data, rbtree_size(ps->alph_ids), ps->freqs, from, file, lastmod);
   }
 }
 
@@ -643,71 +791,28 @@ static void end_ele_motif(PS_T *ps) {
 /*****************************************************************************
  * dreme > motifs > motif > pos
  *
- *  i                 index of the motif position
- *  A                 frequency of A
- *  C                 frequency of C
- *  G                 frequency of G
- *  T/U               frequency of T or U depending on alphabet.
+ *  i                 index of the motif position (optional)
+ *  <symbol>          frequency of <symbol>
  ****************************************************************************/
 static void start_ele_pos(PS_T *ps, const xmlChar **attrs) {
-  double A, C, G, T;
-  int i;
-
-  char* names[6] = {"A", "C", "G", "T", "U", "i"};
-  int (*parsers[6])(char*, void*) = {ld_pvalue, ld_pvalue, ld_pvalue, 
-    ld_pvalue, ld_pvalue, ld_int};
-  void *data[6] = {&A, &C, &G, &T, &T, &i};
-  BOOLEAN_T required[6] = {TRUE, TRUE, TRUE, FALSE, FALSE, TRUE};
-  BOOLEAN_T done[6];
-
-  parse_attributes(dreme_attr_parse_error, ps, "pos", attrs, 6, names, 
-      parsers, data, required, done);
-
-  // check i makes sense
-  if (ps->state != PS_ERROR && i != ps->last_pos + 1) {
-    error(ps, "Motif %s did not have pos %d but instead "
-        "has pos %d in its place.\n", ps->motif_id, ps->last_pos + 1, i);
-  }
-  ps->last_pos = i;
-  // check alphabet is consistant
-  if (ps->state != PS_ERROR) {
-    if (ps->alphabet == DREME_ALPH_DNA) {
-      if (!done[3]) 
-        error(ps, "Motif %s pos %d is missing the attribute T "
-            "which is required for a DNA motif.\n", ps->motif_id, i);
-      if (done[4])
-        error(ps, "Motif %s pos %d has the attribute U which should "
-            "only be present on a RNA motif.\n", ps->motif_id, i);
-    } else {
-      if (!done[4])
-        error(ps, "Motif %s pos %d is missing the attribute U "
-            "which is required for a RNA motif.\n", ps->motif_id, i);
-      if (done[3])
-        error(ps, "Motif %s pos %d has the attribute T which should "
-            "only be present on a DNA motif.\n", ps->motif_id, i);
+  int pos = ps->last_pos + 1;
+  if (!ps->seen_alphabet) {
+    // attribute "i" only exists in the older specification without custom alphabets
+    char* names[1] = {"i"};
+    int (*parsers[1])(char*, void*) = {ld_int};
+    void *data[1] = {&pos};
+    BOOLEAN_T required[1] = {TRUE};
+    BOOLEAN_T done[1];
+    parse_attributes(dreme_attr_parse_error, ps, "pos", attrs, 1, names, parsers, data, required, done);
+    if (pos != (ps->last_pos + 1)) {
+      error(ps, "Motif %s did not have pos %d but instead "
+          "has pos %d in its place.\n", ps->motif_id, ps->last_pos + 1, pos);
     }
   }
-
-  if (ps->state != PS_ERROR) {
-    // check sums to 1
-    double delta = A + C + G + T - 1;
-    delta = (delta < 0 ? -delta : delta);
-    if (delta > 0.000004) {
-      // dreme writes probabilities to 6 decimal places so assuming the 
-      // error on each is at maximum 0.000001 then the total error for the 
-      // sum must be less than or equal to 0.000004
-      error(ps, "Probabilities of pos %d do not sum to 1, got %g .\n", i, 
-          A + C + G + T);
-    }
-  }
-
-  if (ps->state != PS_ERROR && i > ps->motif_len) {
-    error(ps, "Motif %s has a length smaller than the number "
-        "of positions.\n", ps->motif_id);
-  }
-
+  ps->last_pos = pos;
+  parse_freq_attrs(ps, "pos", attrs);
   if (ps->callbacks->handle_pos && ps->state != PS_ERROR) {
-    ps->callbacks->handle_pos(ps->user_data, i, A, C, G, T);
+    ps->callbacks->handle_pos(ps->user_data, pos, rbtree_size(ps->alph_ids), ps->freqs);
   }
 }
 
@@ -837,6 +942,8 @@ void handle_dreme_start_ele(void *ctx, const xmlChar *name, const xmlChar **attr
         CHECK_START_ELE(command_line, PS_IN_COMMAND_LINE, ALL_CHARS);
         DO_START_ELE(positives, start_ele_positives, PS_IN_POSITIVES, IGNORE);
         DO_START_ELE(negatives, start_ele_negatives, PS_IN_NEGATIVES, IGNORE);
+        DO_START_ELE(alphabet, start_ele_alphabet, PS_IN_ALPHABET, IGNORE);
+        CHECK_START_ELE(strands, PS_IN_STRANDS, ALL_BUT_SPACE);
         DO_START_ELE(background, start_ele_background, PS_IN_BACKGROUND, IGNORE);
         DO_START_ELE(stop, start_ele_stop, PS_IN_STOP, IGNORE);
         CHECK_START_ELE(ngen, PS_IN_NGEN, ALL_BUT_SPACE);
@@ -845,6 +952,10 @@ void handle_dreme_start_ele(void *ctx, const xmlChar *name, const xmlChar **attr
         CHECK_START_ELE(host, PS_IN_HOST, ALL_BUT_SPACE);
         CHECK_START_ELE(when, PS_IN_WHEN, ALL_CHARS);
         CHECK_START_ELE(description, PS_IN_DESCRIPTION, ALL_CHARS);
+        break;
+      case PS_IN_ALPHABET:
+        DO_START_ELE(letter, start_ele_alphabet_letter, PS_IN_ALPHABET_LETTER, IGNORE);
+        break;
       case PS_IN_MOTIFS:
         DO_START_ELE(motif, start_ele_motif, PS_IN_MOTIF, IGNORE);
         known = 0;
@@ -911,6 +1022,9 @@ void handle_dreme_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(command_line, end_ele_command_line, PS_IN_COMMAND_LINE, PS_IN_MODEL);
       CHECK_END_ELE(positives, PS_IN_POSITIVES, PS_IN_MODEL);
       CHECK_END_ELE(negatives, PS_IN_NEGATIVES, PS_IN_MODEL);
+      DO_END_ELE(alphabet, end_ele_alphabet, PS_IN_ALPHABET, PS_IN_MODEL);
+      CHECK_END_ELE(letter, PS_IN_ALPHABET_LETTER, PS_IN_ALPHABET);
+      CHECK_END_ELE(strands, PS_IN_STRANDS, PS_IN_MODEL);
       CHECK_END_ELE(background, PS_IN_BACKGROUND, PS_IN_MODEL);
       CHECK_END_ELE(stop, PS_IN_STOP, PS_IN_MODEL);
       DO_END_ELE(ngen, end_ele_ngen, PS_IN_NGEN, PS_IN_MODEL);
@@ -953,6 +1067,10 @@ void* create_dreme_io_xml_sax_context(void *user_data, DREME_IO_XML_CALLBACKS_T 
   ps->udepth = 0; 
   ps->callbacks = callbacks;
   ps->user_data = user_data;
+  ps->seen_alphabet = false;
+  ps->seen_ambig = false;
+  ps->alph_ids = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_intcpy, free);
+  ps->freqs = NULL;
   ps->motif_id = NULL;
   ps->last_pos = 0;
   //set up character buffer
@@ -972,6 +1090,8 @@ void* create_dreme_io_xml_sax_context(void *user_data, DREME_IO_XML_CALLBACKS_T 
 void destroy_dreme_io_xml_sax_context(void *ctx) {
   PS_T *ps = (PS_T*)ctx;
   if (ps->motif_id) free(ps->motif_id);
+  if (ps->freqs) free(ps->freqs);
+  rbtree_destroy(ps->alph_ids);
   free(ps->characters.buffer);
   linklst_destroy_all(ps->expected_stack, free);
   free(ps);

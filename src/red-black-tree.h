@@ -109,7 +109,7 @@ RBNODE_T* rbtree_find(RBTREE_T *tree, const void *key);
  * rbtree_get
  * Gets the value for a key. If the key doesn't exist then NULL is returned.
  */
-void *rbtree_get(RBTREE_T *tree, void *key);
+void *rbtree_get(RBTREE_T *tree, const void *key);
 
 /*
  * rbnode_get

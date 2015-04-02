@@ -134,7 +134,7 @@ int ld_version(char *value, void *data);
  * booleans to indicate if the attribute is required and booleans to indicate
  * if the attribute was actually read.
  ****************************************************************************/
-void parse_attributes(void (*error)(void *, int, char*, char*, char*), 
+void parse_attributes(void (*error)(void *, int, const char*, const char*, const char*), 
     void *state, char *tag, const xmlChar **attrs, 
     int count, char **names, int (**parsers)(char*, void*), void **parser_data, 
     BOOLEAN_T *required, BOOLEAN_T *done);

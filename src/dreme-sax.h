@@ -16,13 +16,14 @@ enum dreme_neg {
 typedef enum dreme_neg DREME_NEG_EN;
 
 /*****************************************************************************
- * Alphabet enumeration
+ * Method for obtaining negative dataset enumeration
  ****************************************************************************/
-enum dreme_alph {
-  DREME_ALPH_DNA, // DNA alphabet
-  DREME_ALPH_RNA // RNA alphabet
+enum dreme_strands {
+  DREME_STRANDS_BOTH, // apply a dinucleotide shuffle to the positive set
+  DREME_STRANDS_GIVEN,// use a supplied file for the negative dataset
+  DREME_STRANDS_NONE
 };
-typedef enum dreme_alph DREME_ALPH_EN;
+typedef enum dreme_strands DREME_STRANDS_EN;
 
 /*****************************************************************************
  * Background sources enumeration
@@ -111,20 +112,49 @@ struct dreme_io_xml_callbacks {
       char *negatives_file_last_modified_date);
 
 /*****************************************************************************
+ * dreme > model > alphabet
+ *
+ *  name            is the name of the alphabet
+ ****************************************************************************/
+  void (*start_alphabet) (void *ctx, char *name);
+
+/*****************************************************************************
+ * dreme > model > /alphabet
+ *
+ *  name            is the name of the alphabet
+ ****************************************************************************/
+  void (*end_alphabet) (void *ctx);
+
+/*****************************************************************************
+ * dreme > model > alphabet > letter
+ *
+ *  id              the identifier used to represent the symbol as XML attributes
+ *  symbol          the symbol
+ *  complement      the complement symbol in a double stranded alphabet
+ *  equals          the comprising symbols
+ *  name            the name of the negative dataset
+ *  colour          the colour in RGB triplet (first 3 bytes)
+ ****************************************************************************/
+  void (*handle_alphabet_letter)(void *ctx, char *id, char symbol,
+      char complement, char *equals, char *name, int color);
+
+/*****************************************************************************
+ * dreme > model > strands
+ *
+ *  strands         how is dreme handling the strands
+ ****************************************************************************/
+  void (*handle_strands) (void *ctx, DREME_STRANDS_EN strands);
+
+/*****************************************************************************
  * dreme > model > background
  *
- *  type            is the alphabet DNA or RNA
- *  A               frequency of adenine
- *  C               frequency of cytosine
- *  G               frequency of guanine
- *  T/U             frequency of thymine or uracil depending on type
+ *  nfreqs          is the count of frequencies (same as alphabet core size)
+ *  freqs           is the array of frequencies (ordered as in alphabet core)
  *  from            from the negative dataset or a background file
  *  file            the background file (optional)
  *  last_mod_date   the last modified date of the background file (optional)
  ****************************************************************************/
-  void (*handle_background) (void *ctx, DREME_ALPH_EN type, 
-      double adenine_frequency, double cytosine_frequency, 
-      double guanine_frequency, double thymine_or_uracil_frequency, 
+  void (*handle_background) (void *ctx, int nfreqs, double* freqs, 
       DREME_BG_EN background_source, char *background_file_path, 
       char *background_file_last_modified_date);
 
@@ -214,15 +244,11 @@ struct dreme_io_xml_callbacks {
 /*****************************************************************************
  * dreme > motifs > motif > pos
  *
- *  i                 index of the motif position
- *  A                 frequency of A
- *  C                 frequency of C
- *  G                 frequency of G
- *  T/U               frequency of T or U depending on alphabet.
+ *  position          index of the motif position
+ *  nfreqs            number of frequencies
+ *  freqs             array of frequencies
  ****************************************************************************/
-  void (*handle_pos)(void *ctx, int position, double adenine_frequency, 
-      double cytosine_frequency, double guanine_frequency, 
-      double thymine_or_uracil_frequency);
+  void (*handle_pos)(void *ctx, int position, int nfreqs, double* freqs);
 
 /*****************************************************************************
  * dreme > motifs > motif > match
