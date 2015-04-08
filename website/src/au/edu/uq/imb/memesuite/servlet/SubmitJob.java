@@ -689,12 +689,15 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
 
   protected UUID requestUniqueId(HttpServletRequest request) {
     UUID uuid = null;
-    for (Cookie cookie : request.getCookies()) {
-      if (cookie.getName().equals("meme_uuid")) {
-        try {
-          uuid = UUID.fromString(cookie.getValue());
-        } catch (IllegalArgumentException e) {
-          break;
+    Cookie[] cookies = request.getCookies();
+    if (cookies != null) { // returns null when no cookies (really stupid design in my opinion)
+      for (Cookie cookie : cookies) {
+        if (cookie.getName().equals("meme_uuid")) {
+          try {
+            uuid = UUID.fromString(cookie.getValue());
+          } catch (IllegalArgumentException e) {
+            break;
+          }
         }
       }
     }
