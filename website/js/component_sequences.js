@@ -490,12 +490,12 @@ SequenceInput.prototype._load_versions = function(listing_id) {
     xml_doc = request.responseXML;
     versions = xml_doc.firstChild;
     // add the other options
-    all_v = versions.getElementsByTagName("v");
+    all_v = versions.getElementsByTagName("version");
     for (i = 0; i < all_v.length; i++) {
       version = all_v[i];
-      id = version.getAttribute("i");
-      name = version.getAttribute("n");
-      alphabets = version.getAttribute("a"); // Bitset where RNA = 1, DNA = 2, PROTEIN = 4
+      id = version.getAttribute("id");
+      name = version.getAttribute("name");
+      alphabets = version.getAttribute("alphabets"); // Bitset where RNA = 1, DNA = 2, PROTEIN = 4
       opt = new Option(name, id);
       opt.setAttribute("data-alphabets", alphabets);
       optgroup.appendChild(opt);
