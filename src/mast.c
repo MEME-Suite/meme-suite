@@ -79,7 +79,6 @@ VERBOSE_T verbosity = QUIET_VERBOSE;
 const char *program_name = "mast"; // the program name 
 static char *default_out_dir = "mast_out"; // default name of output 
 static const char *XML_FILENAME = "mast.xml";
-static const char *HTML_STYLESHEET = "mast-to-html.xsl";
 static const char *HTML_FILENAME = "mast.html";
 static const char *TXT_FILENAME = "mast.txt";
 static const char *MAST2TXT_FILENAME = "mast2txt";
@@ -2175,27 +2174,37 @@ int main (int argc, char *argv[])
   rbtree_destroy(options.idxs);
 
   //output alternate formats
-  // TODO fix HTML generation
-  /*
-  if (xml_path && html) {
-    char *stylesheet_path, *html_path;
-    stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
-    html_path = make_path_to_file(out_dir, HTML_FILENAME);
-    if (file_exists(stylesheet_path)) {
-      print_xml_filename_to_filename_using_stylesheet(
-          xml_path, // path to XML input file IN 
-          stylesheet_path, // path to MAST XSL stylesheet IN 
-          html_path // path to HTML output file IN 
-          );
+  bool output_error = false;
+  if (options.out_dir != NULL && options.html) {
+    // generate HTML
+    char *prog;
+    prog = get_meme_bin_file("mast_xml_to_html");
+    if (prog != NULL) {
+      STR_T *cmd;
+      int ret;
+      cmd = str_create(0);
+      str_append2(cmd, prog);
+      str_append(cmd, " ", 1);
+      str_append_path(cmd, 2, options.out_dir, XML_FILENAME);
+      str_append(cmd, " ", 1);
+      str_append_path(cmd, 2, options.out_dir, HTML_FILENAME);
+
+      ret = system(str_internal(cmd));
+
+      if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+        output_error = true;
+        fprintf(stderr, "Warning: mast_xml_to_html exited abnormally and may "
+            "have failed to create HTML output.\n");
+      }
+
+      str_destroy(cmd, FALSE);
+      free(prog);
     } else {
-      if (verbosity >= NORMAL_VERBOSE) 
-        fprintf(stderr, "Warning: could not find the stylesheet \"%s\" required for transformation of xml to html. Have you installed %s correctly?\n", 
-          stylesheet_path, program_name);
+      output_error = true;
+      fprintf(stderr, "Warning: could not find mast_xml_to_html. "
+          "The HTML output could not be created.\n");
     }
-    myfree(stylesheet_path);
-    myfree(html_path);
   }
-  */
   //TODO fix text generation
   /*
   if (xml_path && mast2txt) {
