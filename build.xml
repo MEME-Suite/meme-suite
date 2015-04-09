@@ -157,11 +157,8 @@
         <include name="doc/images/*.jpg"/>
         <include name="doc/images/*.gif"/>
         <include name="doc/images/*.ico"/>
-        <include name="doc/examples/*.fa"/>
-        <include name="doc/examples/*.dna"/>
-        <include name="doc/examples/*.protein"/>
-        <include name="doc/examples/*.seq"/>
-        <include name="doc/examples/*.meme-io"/>
+        <include name="doc/examples/*.glam2"/>
+        <include name="doc/examples/*.meme"/>
         <include name="doc/examples/*/*.*"/>
         <include name="doc/examples/*/**/*.*"/>
       </fileset>

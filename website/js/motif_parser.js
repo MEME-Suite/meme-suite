@@ -2286,7 +2286,7 @@ SimpleMotif._parse_matrix = function(alen, tokens, start) {
           get_entry(lines, i, j).type |= SimpleMotifTokEn.WARN;
         }
         token = get_entry(lines, i, alen-1);
-        token.indicator = SimpleMotif._count_format(expected_counts - counts);
+        token.indicator = SimpleMotif._count_format(counts - expected_counts);
         token.type |= (row_matrix ? SimpleMotifTokEn.EAST : SimpleMotifTokEn.SOUTH);
       }
     } else if (entry_alen > alen) {
