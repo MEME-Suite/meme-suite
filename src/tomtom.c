@@ -2425,9 +2425,9 @@ int main(int argc, char *argv[]) {
     // ********************************************
     query_consensus = get_cons(query_motif);
     rbtree_clear(seen); // clear seen motifs
-    for (i = 0; i < target_count; i++) {
+    for (j = 0; j < target_count; j++) {
       TOMTOM_ID_T id;
-      match = match_list[i];
+      match = match_list[j];
       // only output significant matches
       if ((opts.sig_type_q ? match->qvalue : match->evalue) > opts.sig_thresh) break;
       // skip matches where we've already seen the opposite strand
