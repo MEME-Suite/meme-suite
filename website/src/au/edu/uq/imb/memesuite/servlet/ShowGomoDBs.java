@@ -70,7 +70,7 @@ public class ShowGomoDBs extends HttpServlet {
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
     GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     HTMLSub out = template.toSub();
     if (gomoDBList != null) {
       try {
@@ -103,7 +103,7 @@ public class ShowGomoDBs extends HttpServlet {
   private void outputXmlListingsOfCategory(HttpServletResponse response, long categoryId)
       throws IOException, ServletException {
     GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
-    response.setContentType("application/xml");
+    response.setContentType("application/xml; charset=UTF-8");
     // turn off caching
 //    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
 //    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.

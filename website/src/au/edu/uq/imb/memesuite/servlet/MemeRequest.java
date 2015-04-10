@@ -114,7 +114,7 @@ public class MemeRequest extends HttpServlet {
     parameters.add(parameter.toSub().set("name", "motifs_embed").
         set("value", WebUtils.escapeHTML(motifs)));
     out.set("parameter", parameters);
-    resp.setContentType("text/html");
+    resp.setContentType("text/html; charset=UTF-8");
     out.output(resp.getWriter());
   }
 

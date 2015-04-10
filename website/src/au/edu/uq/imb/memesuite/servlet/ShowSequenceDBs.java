@@ -68,7 +68,7 @@ public class ShowSequenceDBs extends HttpServlet {
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     HTMLSub out = template.toSub();
     if (sequenceDBList != null) {
       try {
@@ -127,7 +127,7 @@ public class ShowSequenceDBs extends HttpServlet {
       long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
       throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("application/xml");
+    response.setContentType("application/xml; charset=UTF-8");
     // turn off caching
 //    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
 //    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
@@ -187,7 +187,7 @@ public class ShowSequenceDBs extends HttpServlet {
       long listingId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
       throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("application/xml");
+    response.setContentType("application/xml; charset=UTF-8");
     PrintWriter out = null;
     try {
       List<SequenceVersion> versions = sequenceDBList.getVersions(listingId, shortOnly, allowedAlphabets);

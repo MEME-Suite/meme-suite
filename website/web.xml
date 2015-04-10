@@ -208,6 +208,20 @@
     </init-param>
   </servlet>
 
+  <filter>
+      <filter-name>SetCharacterEncoding</filter-name>
+      <filter-class>org.apache.catalina.filters.SetCharacterEncodingFilter</filter-class>
+      <init-param>
+          <param-name>encoding</param-name>
+          <param-value>UTF-8</param-value>
+      </init-param>
+  </filter>
+
+  <filter-mapping>
+      <filter-name>SetCharacterEncoding</filter-name>
+      <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
   <!-- Note: All <servlet> elements MUST be grouped together and
         placed IN FRONT of the <servlet-mapping> elements -->
 

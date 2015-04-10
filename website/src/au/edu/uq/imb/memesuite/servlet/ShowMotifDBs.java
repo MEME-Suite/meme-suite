@@ -69,7 +69,7 @@ public class ShowMotifDBs extends HttpServlet {
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
     MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     HTMLSub out = template.toSub();
     if (motifDBList != null) {
       try {
@@ -102,7 +102,7 @@ public class ShowMotifDBs extends HttpServlet {
   private void outputXmlListing(HttpServletResponse response, long listingId)
       throws IOException {
     MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
-    response.setContentType("application/xml");
+    response.setContentType("application/xml; charset=UTF-8");
     PrintWriter out = null;
     try {
       MotifDB motifDB = motifDBList.getMotifListing(listingId);
