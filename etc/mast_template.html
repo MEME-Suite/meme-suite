@@ -20,13 +20,21 @@
           Change the portion of annotated sequence by <b>dragging the buttons</b>; hold shift to drag them individually.
         </div>
         <div>
-          <h5 class="inlineTitle">Comment:</h5> <span class="tvar_comment"></span> <div class="help" data-topic="pop_sequence_description"></div>
+          <h5 class="inlineTitle">Comment:</h5> <span class="comment"></span> <div class="help" data-topic="pop_sequence_description"></div>
         </div>
         <div>
-          <h5 class="inlineTitle">Combined <i>p</i>-value:</h5> <span class="tvar_pv"></span> <div class="help" data-topic="pop_combined_pvalue"></div>
+          <h5 class="inlineTitle">Combined <i>p</i>-value:</h5> 
+          <span class="pv_1"></span><span class="separate_pv"> / <span class="pv_2"></span></span> 
+          <div class="help" data-topic="pop_combined_pvalue"></div>
         </div>
         <h5>Annotated Sequence <div class="help" data-topic="pop_annotated_sequence"></div></h5>
-        <div class="annotated_sequence">
+        <select class="strand_selector">
+          <option value="0">Matches on either strand</option>
+          <option value="1">Matches on given strand</option>
+          <option value="-1">Matches on opposite strand</option>
+        </select>
+        <div class="annotated_sequence_container">
+          <div class="annotated_sequence"></div>
         </div>
       </div>
     </div>
@@ -65,12 +73,47 @@
     <h1 id="html5_warning" style="color:red; display:none;">Your browser does not support canvas!</h1>
     <script> if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block"; </script>
 
-    <div id="inputs" class="header">
-      <h2>Inputs</h2>
+    <div id="motifs" class="header">
+      <h2>Motifs</h2>
       <span><a href="#results">Next</a>&nbsp;<a href="#">Top</a></span>
     </div>
     <div class="box">
-      <h4 id="sequence_databases">Sequence Databases</h4>
+      <div class="pad">
+        <table class="padded-table" border="0" >
+          <thead id="motifs_head"></thead>
+          <tbody id="motifs_body"></tbody>
+        </table>
+      </div>
+      <script>make_motifs_table();</script>
+    </div>
+
+    <div id="results" class="header">
+      <h2>Search Results</h2>
+      <span><a href="#motifs">Prev</a>&nbsp;<a href="#inputs">Next</a>&nbsp;<a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <h4>Top Scoring Sequences</h4>
+      <div class="pad">
+        <p>
+        Each of the following <script>document.write(data.sequences.length);</script> sequences has an <i>E</i>-value less than 
+        <script>document.write(data.settings.max_seq_evalue);</script>.<br />
+        The motif matches shown have a position p-value less than <script>document.write(data.settings.max_weak_pvalue);</script>.<br />
+        <b>Click on the arrow</b> (&#8615;) next to the <i>E</i>-value to view more information about a sequence.
+        </p>
+        <div id="seqs_legend_top" class="legend_container"></div>
+        <table id="seqs_table" class="seqs_table">
+        </table>
+        <div id="seqs_legend_bottom" class="legend_container"></div>
+      </div>
+      <script>make_seq_table();</script>
+    </div>
+
+    <div id="inputs" class="header">
+      <h2>Inputs &amp; Settings</h2>
+      <span><a href="#results">Prev</a>&nbsp;<a href="#program">Next</a>&nbsp;<a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <h4 id="sequence_databases">Sequences</h4>
       <div class="pad">
         <p>The following sequence database<span id="sdb_plural">s were</span> supplied to MAST.</p>
         <script> 
@@ -98,7 +141,7 @@
         </table>
         <script>make_sequence_databases_table();</script>
       </div>
-      <h4 id="motif_databases">Motif Databases</h4>
+      <h4 id="motif_databases">Motifs</h4>
       <div class="pad">
         <p>The following motif database<span id="mdb_plural">s were</span> supplied to MAST.</p>
         <script> 
@@ -119,14 +162,6 @@
         </table>
         <script>make_motif_databases_table();</script>
       </div>
-      <h4 id="motifs">Motifs</h4>
-      <div class="pad">
-        <table class="padded-table" border="0" >
-          <thead id="motifs_head"></thead>
-          <tbody id="motifs_body"></tbody>
-        </table>
-      </div>
-      <script>make_motifs_table();</script>
       <div id="nos_sec">
         <h4 id="nos">Nominal Order and Spacing <div class="help" data-topic="pop_nos"></div></h4>
         <div class="pad">
@@ -153,30 +188,8 @@
       <script>$("nos_sec").style.display = (typeof data.nos == "undefined" ? "none" : "block");</script>
     </div>
 
-
-    <div id="results" class="header">
-      <h2>Search Results</h2>
-      <span><a href="#inputs">Prev</a>&nbsp;<a href="#program">Next</a>&nbsp;<a href="#">Top</a></span>
-    </div>
-    <div class="box">
-      <h4>Top Scoring Sequences</h4>
-      <div class="pad">
-        <p>
-        Each of the following <script>document.write(data.sequences.length);</script> sequences has an <i>E</i>-value less than 
-        <script>document.write(data.settings.max_seq_evalue);</script>.<br />
-        The motif matches shown have a position p-value less than <script>document.write(data.settings.max_weak_pvalue);</script>.<br />
-        <b>Click on the arrow</b> (&#8615;) next to the <i>E</i>-value to view more information about a sequence.
-        </p>
-        <div id="seqs_legend_top" class="legend_container"></div>
-        <table id="seqs_table" style="width:100%;">
-        </table>
-        <div id="seqs_legend_bottom" class="legend_container"></div>
-      </div>
-      <script>make_seq_table();</script>
-    </div>
-
     <div id="program" class="bar">
-      <div style="text-align:right;"><a href="#top">Top</a></div>
+      <div style="text-align:right;"><a href="#inputs">Prev</a>&nbsp;<a href="#top">Top</a></div>
       <div class="subsection">
         <h5 id="version">MAST version</h5>
         <span id="release_version"></span> (Release date: <span id="release_date"></span>)

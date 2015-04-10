@@ -289,3 +289,10 @@ function set_block_needle_positions(containingNode, max, start, end) {
   rneedle.style.left = "" + (end / max * 100) + "%";
   rlabel.textContent = "" + end;
 }
+
+function get_block_needle_positions(containingNode) {
+  var llabel, rlabel;
+  llabel = containingNode.querySelector(".block_needle.left > .block_handle.left");
+  rlabel = containingNode.querySelector(".block_needle.right > .block_handle.right");
+  return {"start": parseInt(llabel.textContent, 10) - 1, "end": parseInt(rlabel.textContent, 10)};
+}

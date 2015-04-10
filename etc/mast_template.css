@@ -19,6 +19,14 @@ div.header > span {
   bottom: 0;
 }
 
+table.seqs_table {
+  width: 100%;
+}
+
+table.seqs_table th {
+  white-space: nowrap;
+}
+
 tbody:not(.more) .more, tbody:not(.more) .block_handle, tbody:not(.more) .block_needle {
   display: none;
 }
@@ -38,6 +46,21 @@ div.infobox {
   margin-top: 40px;
   margin-bottom: 1em;
 }
+div.infobox:not(.separate) span.separate_pv, div.infobox:not(.separate) select.strand_selector {
+  display: none;
+}
+
+div.annotated_sequence_container {
+  position: relative;
+  overflow: hidden;
+}
+
+div.annotated_sequence {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+}
+
 .sequence {
   font-family: monospace;
   font-size: 16px;
