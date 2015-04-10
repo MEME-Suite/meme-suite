@@ -206,7 +206,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
   }
 
@@ -356,7 +356,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         response.reset();
         storeUniqueId(uuid, response);
         response.setBufferSize(DEFAULT_BUFFER_SIZE);
-        response.setContentType("text/html");
+        response.setContentType("text/html; charset=UTF-8");
         response.setHeader("Content-Length", String.valueOf(result.length()));
         // Prepare streams.
         BufferedInputStream input = null;

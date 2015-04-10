@@ -78,7 +78,7 @@ public class Glam2Request extends HttpServlet {
     parameters.add(parameter.toSub().set("name", "aln_embed").
         set("value", WebUtils.escapeHTML(aln)));
     out.set("parameter", parameters);
-    resp.setContentType("text/html");
+    resp.setContentType("text/html; charset=UTF-8");
     out.output(resp.getWriter());
   }
 
@@ -119,7 +119,7 @@ public class Glam2Request extends HttpServlet {
     parameters.add(parameter.toSub().set("name", "motifs_embed").
         set("value", WebUtils.escapeHTML(builder.toString())));
     out.set("parameter", parameters);
-    resp.setContentType("text/html");
+    resp.setContentType("text/html; charset=UTF-8");
     out.output(resp.getWriter());
   }
 
@@ -171,7 +171,7 @@ public class Glam2Request extends HttpServlet {
     }
 
     out.set("parameter", parameters);
-    resp.setContentType("text/html");
+    resp.setContentType("text/html; charset=UTF-8");
     out.output(resp.getWriter());
 
   }

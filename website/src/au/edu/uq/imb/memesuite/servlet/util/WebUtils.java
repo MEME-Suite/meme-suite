@@ -757,7 +757,7 @@ public class WebUtils {
       throws ServletException, IOException {
     String stars = "*******************************************************************************";
     String dashes = "-------------------------------------------------------------------------------";
-    resp.setContentType("text/plain");
+    resp.setContentType("text/plain; charset=UTF-8");
     PrintWriter out = resp.getWriter();
     out.println(error);
     Enumeration<String> paramNames = req.getParameterNames();

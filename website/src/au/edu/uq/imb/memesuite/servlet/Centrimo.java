@@ -240,7 +240,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
   }
 

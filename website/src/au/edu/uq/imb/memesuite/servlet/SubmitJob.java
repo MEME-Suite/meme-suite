@@ -657,7 +657,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     // set up a non-blocking call
     JobSubOutputType subOut = this.appServicePort.launchJob(in);
 
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     HTMLSub verify = this.tmplVerify.toSub();
     verify.set("service", this.serviceName);
     verify.set("id", subOut.getJobID());
@@ -758,7 +758,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     }
 
     public void displayErrors(HttpServletResponse response) throws IOException {
-      response.setContentType("text/html");
+      response.setContentType("text/html; charset=UTF-8");
       SubmitJob.this.tmplWhine.toSub().set("message", feedback).output(
           response.getWriter());
     }
