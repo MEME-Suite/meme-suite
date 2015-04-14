@@ -557,109 +557,46 @@ function make_motifs() {
   draw_on_screen();
 }
 
-function make_block(block_container, max_pvalue, max_block_height, max_seq_len,
-    alphabet, sequence, site, is_scanned_site) {
+function make_meme_block(container, max_seq_len, is_scan, site) {
   "use strict";
-  var motif;
-  var block_height, block, block_region;
-  motif = data["motifs"][site["motif"]];
-  // calculate the height of the block
-  block_height = (site["pvalue"] < max_pvalue ? max_block_height : 
-      (Math.log(site["pvalue"]) / Math.log(max_pvalue)) * max_block_height);
-  if (block_height < 1) block_height = 1;
-  // create a block to represent the motif
-  block = document.createElement("div");
-  block.className = "block_motif" + (is_scanned_site ? " scanned_site" : "");
-  block.style.left = ((site["pos"] / max_seq_len) * 100) + "%";
-  block.style.top = (!site["rc"] ? max_block_height - block_height : 
-      max_block_height + 1) + "px";
-  block.style.width = ((motif["len"] / max_seq_len) * 100) + "%";
-  block.style.height = block_height + "px";
-  block.style.backgroundColor = motif["colour"];
-  // add to container
-  block_container.appendChild(block);
-  // create a larger region to detect mouseover for the block
-  block_region = document.createElement("div");
-  block_region.className = "block_region";
-  if (is_scanned_site) {
-    // reduce z-index so it doesn't take priority
-    block_region.style.zIndex = 6;
-    block_region.className += " scanned_site";
-  }
-  block_region.style.left = block.style.left;
-  block_region.style.width = block.style.width;
-  // store related data
-  block_region.data_block = block;
-  block_region.data_alphabet = alphabet;
-  block_region.data_sequence = sequence;
-  block_region.data_motif = motif;
-  block_region.data_site = site;
-  // activate mouse over detection
-  if (is_scanned_site) {
-    block_region.addEventListener('mouseover', scan_popup, false);
-    block_region.addEventListener('mouseout', scan_popup, false);
-  } else {
-    block_region.addEventListener('mouseover', block_popup, false);
-    block_region.addEventListener('mouseout', block_popup, false);
-  }
-  // add to container
-  block_container.appendChild(block_region);
+  var motif = data.motifs[site.motif];
+  var block = make_block(container, max_seq_len, site.pos, motif.len,
+      site.pvalue, site.rc, site.motif, is_scan);
+  var handler = (is_scan ?
+      make_scan_popup(site, motif, block) :
+      make_block_popup(site, motif, block));
+  block.addEventListener("mouseover", handler, false);
+  block.addEventListener("mouseout", handler, false);
 }
 
 function append_blocks_entries(tbody, seq_index, count) {
   "use strict";
   var i, end, j;
   var max_pvalue, max_block_height, max_seq_len, sequences;
-  var sequence, sites, scans, scan, scan_sites;
+  var sequence, sites, scans, scan;
   var container, plus, minus, rule, row;
   // define some constants
-  max_pvalue = 1e-10;
-  max_block_height = 12;
-  max_seq_len = data["sequence_db"]["max_length"];
-  sequences = data["sequence_db"]["sequences"];
-  scans = data["scan"];
+  max_seq_len = data.sequence_db.max_length;
   // determine how many to load
-  end = Math.min(seq_index + count, sequences.length);
+  end = Math.min(seq_index + count, data.sequence_db.sequences.length);
   for (i = seq_index; i < end; i++) {
     // get the sequence
-    sequence = sequences[i];
-    sites = sequence["sites"];
-    // get the scan for the sequence
-    scan = scans[i];
-    scan_sites = scan["sites"];
+    sequence = data.sequence_db.sequences[i];
     // make the containers for the block diagram
-    container = document.createElement("div");
-    container.className = "block_container";
-    if (meme_alphabet.has_complement()) {
-      plus = document.createElement("div");
-      plus.appendChild(document.createTextNode("+"));
-      plus.className = "block_plus_sym";
-      container.appendChild(plus);
-      if (data.options.revcomp) {
-        minus = document.createElement("div");
-        minus.appendChild(document.createTextNode("-"));
-        minus.className = "block_minus_sym";
-        container.appendChild(minus);
-      }
-    }
-    rule = document.createElement("div");
-    rule.className = "block_rule";
-    rule.style.width = ((sequence["length"] / max_seq_len) * 100) + "%";
-    container.appendChild(rule);
+    container = make_block_container(meme_alphabet.has_complement(),
+        data.options.revcomp, max_seq_len, sequence.length);
     // create blocks for the motif sites
-    for (j = 0; j < sites.length; j++) {
-      make_block(container, max_pvalue, max_block_height, max_seq_len,
-          meme_alphabet, sequence, sites[j], false);
-    }
+    sites = sequence["sites"];
+    for (j = 0; j < sites.length; j++)
+      make_meme_block(container, max_seq_len, false, sites[j]);
     // create blocks for the scanned sites
-    for (j = 0; j < scan_sites.length; j++) {
-      make_block(container, max_pvalue, max_block_height, max_seq_len,
-          meme_alphabet, sequence, scan_sites[j], true);
-    }
+    scan = data.scan[i];
+    for (j = 0; j < scan.sites.length; j++)
+      make_meme_block(container, max_seq_len, true, scan.sites[j]);
     // create a row for the sequence
     row = tbody.insertRow(tbody.rows.length);
-    toggle_class(row, "empty_seq", sites.length == 0 && scan_sites.length == 0);
-    toggle_class(row, "only_scan", sites.length == 0 && scan_sites.length > 0);
+    toggle_class(row, "empty_seq", sites.length == 0 && scan.sites.length == 0);
+    toggle_class(row, "only_scan", sites.length == 0 && scan.sites.length > 0);
     add_text_cell(row, (i + 1) + ".", "blockdiag_num");
     add_text_cell(row, sequence["name"], "blockdiag_name");
     add_text_cell(row, scan["pvalue"].toExponential(2), "blockdiag_pvalue");
@@ -845,83 +782,83 @@ function make_alpha_bg(alph, freqs) {
   return table;
 }
 
-function scan_popup(e) {
-  "use strict";
-  var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
-  var lflank, match, rflank, pspm;
-  if (!e) var e = window.event;
-  pop = scan_popup.pop;
-  if (e.type === "mouseover") {
-    toggle_class(this.data_block, "active", 1);
-    if (pop) return;
-    pop = clone_template("tmpl_scan_info");
-    pspm = new Pspm(this.data_motif["pwm"]);
-    if (this.data_site["rc"]) { // must be dna
-      pspm.reverse_complement(this.data_alphabet);
-    }
-    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm, {"className": "scan_logo"}));
-    set_tvar(pop, "tvar_motif", this.data_motif["id"]);
-    set_tvar(pop, "tvar_pvalue", this.data_site["pvalue"].toExponential(2));
-    set_tvar(pop, "tvar_start", this.data_site["pos"] + 1);
-    set_tvar(pop, "tvar_end", this.data_site["pos"] + this.data_motif["len"]);
+function make_scan_popup(site, motif) {
+  return function (e) {
+    "use strict";
+    var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
+    var lflank, match, rflank, pspm;
+    if (!e) var e = window.event;
+    pop = make_scan_popup.pop;
+    if (e.type === "mouseover") {
+      if (pop) return;
+      pop = clone_template("tmpl_scan_info");
+      pspm = new Pspm(motif.pwm);
+      if (site.rc) pspm.reverse_complement(meme_alphabet);
+      set_tvar(pop, "tvar_logo", make_small_logo(meme_alphabet, pspm, {"className": "scan_logo"}));
+      set_tvar(pop, "tvar_motif", motif.id);
+      set_tvar(pop, "tvar_pvalue", site.pvalue.toExponential(2));
+      set_tvar(pop, "tvar_start", site.pos + 1);
+      set_tvar(pop, "tvar_end", site.pos + motif.len);
 
-    document.body.appendChild(pop);
-    position_popup(this.data_block, pop);
-    scan_popup.pop = pop;
-  } else if (e.type === "mouseout") {
-    toggle_class(this.data_block, "active", 0);
-    if (pop) {
-      pop.parentNode.removeChild(pop);
-      scan_popup.pop = null;
+      document.body.appendChild(pop);
+      position_popup(this, pop);
+      make_scan_popup.pop = pop;
+    } else if (e.type === "mouseout") {
+      if (pop) {
+        pop.parentNode.removeChild(pop);
+        make_scan_popup.pop = null;
+      }
     }
-  }
+  };
 }
 
-function block_popup(e) {
-  "use strict";
-  var pop;
-  var lflank, match, rflank, pspm, ruler, match_seq, match_width;
-  if (!e) var e = window.event;
-  pop = block_popup.pop;
-  if (e.type === "mouseover") {
-    if (pop) return;
-    pop = clone_template("tmpl_block_info");
-    pspm = new Pspm(this.data_motif["pwm"]);
-    if (this.data_site["rc"]) { // must be dna
-      pspm.reverse_complement(this.data_alphabet);
-      lflank = this.data_alphabet.invcomp_seq(this.data_site["rflank"]);
-      match = this.data_alphabet.invcomp_seq(this.data_site["match"]);
-      rflank = this.data_alphabet.invcomp_seq(this.data_site["lflank"]);
-    } else {
-      lflank = this.data_site["lflank"];
-      match = this.data_site["match"];
-      rflank = this.data_site["rflank"];
-    }
-    ruler = document.getElementById("measure_match");
-    match_seq = make_seq(this.data_alphabet, match);
-    ruler.innerHTML = "";
-    ruler.appendChild(match_seq);
-    match_width = ruler.clientWidth;
-    ruler.removeChild(match_seq);
-    set_tvar(pop, "tvar_lflank", lflank);
-    set_tvar(pop, "tvar_match", match_seq);
-    set_tvar(pop, "tvar_rflank", rflank);
-    set_tvar(pop, "tvar_logo_pad", lflank);
-    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm, {"width": match_width}));
-    set_tvar(pop, "tvar_motif", this.data_motif["id"]);
-    set_tvar(pop, "tvar_pvalue", this.data_site["pvalue"].toExponential(2));
-    set_tvar(pop, "tvar_start", this.data_site["pos"] + 1);
-    set_tvar(pop, "tvar_end", this.data_site["pos"] + this.data_motif["len"]);
+function make_block_popup(site, motif, block) {
+  return function (e) {
+    "use strict";
+    var pop;
+    var lflank, match, rflank, pspm, ruler, match_seq, match_width;
+    if (!e) var e = window.event;
+    pop = make_block_popup.pop;
+    if (e.type === "mouseover") {
+      if (pop) return;
+      pop = clone_template("tmpl_block_info");
+      pspm = new Pspm(motif.pwm);
+      if (site.rc) { // must be dna
+        pspm.reverse_complement(meme_alphabet);
+        lflank = meme_alphabet.invcomp_seq(site.rflank);
+        match = meme_alphabet.invcomp_seq(site.match);
+        rflank = meme_alphabet.invcomp_seq(site.lflank);
+      } else {
+        lflank = site.lflank;
+        match = site.match;
+        rflank = site.rflank;
+      }
+      ruler = document.getElementById("measure_match");
+      match_seq = make_seq(meme_alphabet, match);
+      ruler.innerHTML = "";
+      ruler.appendChild(match_seq);
+      match_width = ruler.clientWidth;
+      ruler.removeChild(match_seq);
+      set_tvar(pop, "tvar_lflank", lflank);
+      set_tvar(pop, "tvar_match", match_seq);
+      set_tvar(pop, "tvar_rflank", rflank);
+      set_tvar(pop, "tvar_logo_pad", lflank);
+      set_tvar(pop, "tvar_logo", make_small_logo(meme_alphabet, pspm, {"width": match_width}));
+      set_tvar(pop, "tvar_motif", motif.id);
+      set_tvar(pop, "tvar_pvalue", site.pvalue.toExponential(2));
+      set_tvar(pop, "tvar_start", site.pos + 1);
+      set_tvar(pop, "tvar_end", site.pos + motif.len);
 
-    document.body.appendChild(pop);
-    position_popup(this.data_block, pop);
-    block_popup.pop = pop;
-  } else if (e.type === "mouseout") {
-    if (pop) {
-      pop.parentNode.removeChild(pop);
-      block_popup.pop = null;
+      document.body.appendChild(pop);
+      position_popup(block, pop);
+      make_block_popup.pop = pop;
+    } else if (e.type === "mouseout") {
+      if (pop) {
+        pop.parentNode.removeChild(pop);
+        make_block_popup.pop = null;
+      }
     }
-  }
+  };
 }
 
 function update_outpop_format(index) {

@@ -1,3 +1,18 @@
+div.template {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+div.pop_block {
+  position:absolute;
+  z-index:5;
+  padding: 5px;
+  border: 1px solid black;
+  display: inline-block;
+  background-color: white;
+}
 div.header {
   position: relative;
   overflow: hidden;
@@ -62,11 +77,12 @@ div.annotated_sequence {
 }
 
 .sequence {
-  font-family: monospace;
-  font-size: 16px;
-  height: 16px;
-  line-height: 16px;
-  white-space: nowrap;
+  font-weight:bold; 
+  font-size:15px; 
+  font-family: 'Courier New', Courier, monospace;
+  height: 15px;
+  line-height: 15px;
+  white-space: pre;
 }
 .sequence.ruler {
   position: absolute;
@@ -75,7 +91,7 @@ div.annotated_sequence {
   z-index: -1; 
   visibility:hidden;
 }
-.sequence .joiner {
+.sequence .joiner, .sequence.flank {
   color: grey;
 }
 .sequence_labels {
@@ -87,6 +103,7 @@ div.annotated_sequence {
 }
 .sequence_label {
   font-family:Serif; 
+  font-weight:normal;
   position:absolute; 
   z-index:2; 
   height:1em; 
@@ -147,6 +164,7 @@ td.block_td {
   position: absolute;
   display: inline-block;
   font-family: Arial;
+  font-weight: normal;
   white-space: nowrap;
   top: 0;
   left: 50%;
@@ -154,4 +172,13 @@ td.block_td {
 }
 .bunch + .bunch {
   margin-top: 20px;
+}
+
+table.block_information {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+table.block_information * th {
+  text-align: right;
 }

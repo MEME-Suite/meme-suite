@@ -14,28 +14,49 @@
   </head>
   <body>
     <span class="sequence ruler" id="ruler">ACGTN</span>
-    <div style="display:none">
-      <div id="t_infobox" class="box infobox">
-        <div>
-          Change the portion of annotated sequence by <b>dragging the buttons</b>; hold shift to drag them individually.
-        </div>
-        <div>
-          <h5 class="inlineTitle">Comment:</h5> <span class="comment"></span> <div class="help" data-topic="pop_sequence_description"></div>
-        </div>
-        <div>
-          <h5 class="inlineTitle">Combined <i>p</i>-value:</h5> 
-          <span class="pv_1"></span><span class="separate_pv"> / <span class="pv_2"></span></span> 
-          <div class="help" data-topic="pop_combined_pvalue"></div>
-        </div>
-        <h5>Annotated Sequence <div class="help" data-topic="pop_annotated_sequence"></div></h5>
-        <select class="strand_selector">
-          <option value="0">Matches on either strand</option>
-          <option value="1">Matches on given strand</option>
-          <option value="-1">Matches on opposite strand</option>
-        </select>
-        <div class="annotated_sequence_container">
-          <div class="annotated_sequence"></div>
-        </div>
+
+    <div class="template pop_block" id="t_hit_info">
+      <div>
+        <span class="tvar_logo_pad sequence flank" style="visibility:hidden;"></span>
+        <span class="tvar_logo"></span>
+      </div>
+      <div>
+        <span class="tvar_match_pad sequence flank" style="visibility:hidden;"></span>
+        <span class="tvar_match sequence"></span>
+      </div>
+      <div class="block_sequence_fragment">
+        <span class="tvar_lflank sequence flank"></span>
+        <span class="tvar_hit sequence"></span>
+        <span class="tvar_rflank sequence flank"></span>
+      </div>
+      <table class="block_information">
+        <tr><th>Motif</th><td class="tvar_motif">1</td></tr>
+        <tr><th><i>p</i>-value</th><td class="tvar_pvalue">8.23e-7</td></tr>
+        <tr><th>Start</th><td class="tvar_start">23</td></tr>
+        <tr><th>End</th><td class="tvar_end">33</td></tr>
+      </table>
+    </div>
+
+    <div class="template box infobox" id="t_infobox">
+      <div>
+        Change the portion of annotated sequence by <b>dragging the buttons</b>; hold shift to drag them individually.
+      </div>
+      <div>
+        <h5 class="inlineTitle">Comment:</h5> <span class="comment"></span> <div class="help" data-topic="pop_sequence_description"></div>
+      </div>
+      <div>
+        <h5 class="inlineTitle">Combined <i>p</i>-value:</h5> 
+        <span class="pv_1"></span><span class="separate_pv"> / <span class="pv_2"></span></span> 
+        <div class="help" data-topic="pop_combined_pvalue"></div>
+      </div>
+      <h5>Annotated Sequence <div class="help" data-topic="pop_annotated_sequence"></div></h5>
+      <select class="strand_selector">
+        <option value="0">Matches on either strand</option>
+        <option value="1">Matches on given strand</option>
+        <option value="-1">Matches on opposite strand</option>
+      </select>
+      <div class="annotated_sequence_container">
+        <div class="annotated_sequence"></div>
       </div>
     </div>
 

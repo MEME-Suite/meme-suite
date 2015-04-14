@@ -239,10 +239,9 @@ function make_block_container(is_stranded, has_both_strands, max_seq_len, seq_le
 }
 
 function make_block(container, max_seq_len,
-    site_pos, site_len, site_pvalue, site_rc, site_colour_index, site_secondary,
-    site_mouseover, site_mouseout) {
+    site_pos, site_len, site_pvalue, site_rc, site_colour_index, site_secondary) {
   "use strict";
-  var block_height, block, block_region;
+  var block_height, block, block_region1, block_region2;
   var max_block_height = 12;
   var max_pvalue = 1e-10;
   // calculate the height of the block
@@ -260,21 +259,34 @@ function make_block(container, max_seq_len,
   block.style.backgroundColor = block_colour(site_colour_index);
   // add to container
   container.appendChild(block);
-  // create a larger region to detect mouseover for the block
-  block_region = document.createElement("div");
-  block_region.className = "block_region";
-  if (site_secondary) {
-    // reduce z-index so it doesn't take priority
-    block_region.style.zIndex = 6;
-    block_region.className += " scanned_site";
+  var activator = function (e) {
+    toggle_class(block, "active", true);
+    var new_e = new e.constructor(e.type, e);
+    block.dispatchEvent(new_e);
+  };
+  var deactivator = function (e) {
+    toggle_class(block, "active", false);
+    var new_e = new e.constructor(e.type, e);
+    block.dispatchEvent(new_e);
   }
-  block_region.style.left = block.style.left;
-  block_region.style.width = block.style.width;
-  // activate mouse over detection
-  if (site_mouseover != null) block_region.addEventListener('mouseover', site_mouseover, false);
-  if (site_mouseout != null) block_region.addEventListener('mouseout', site_mouseout, false);
-  // add to container
-  container.appendChild(block_region);
+  // create a larger region to detect mouseover for the block
+  block_region1 = document.createElement("div");
+  block_region1.className = "block_region top" + 
+    (site_secondary ? " scanned_site" : "") + (site_rc ? "" : " main");
+  block_region1.style.left = block.style.left;
+  block_region1.style.width = block.style.width;
+  block_region1.addEventListener('mouseover', activator, false);
+  block_region1.addEventListener('mouseout', deactivator, false);
+  container.appendChild(block_region1);
+  block_region2 = document.createElement("div");
+  block_region2.className = "block_region bottom" + 
+    (site_secondary ? " scanned_site" : "") + (site_rc ? " main" : "");
+  block_region2.style.left = block.style.left;
+  block_region2.style.width = block.style.width;
+  block_region2.addEventListener('mouseover', activator, false);
+  block_region2.addEventListener('mouseout', deactivator, false);
+  container.appendChild(block_region2);
+  return block;
 }
 
 function set_block_needle_positions(containingNode, max, start, end) {

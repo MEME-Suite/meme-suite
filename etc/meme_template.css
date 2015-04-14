@@ -24,21 +24,6 @@ div.template {
   top: 0;
   visibility: hidden;
 }
-div.block_region {
-  position:absolute; 
-  z-index:7; 
-  height:25px; 
-  top:0px; 
-}
-
-div.block_motif.scanned_site {
-  opacity: 0.3;
-}
-
-div.block_motif.scanned_site.active {
-  opacity: 0.9;
-  border: 1px solid black;
-}
 
 table.block_information {
   margin-left: auto;

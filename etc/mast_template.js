@@ -188,8 +188,101 @@ function make_motifs_table() {
   }
 }
 
+function clone_template(template) {
+  "use strict";
+  var node, help_btns, i, button;
+  node = $(template).cloneNode(true);
+  toggle_class(node, "template", false);
+  node.id = "";
+  help_btns = node.querySelectorAll(".help");
+  for (i = 0; i < help_btns.length; i++) {
+    button = help_btns[i];
+    if (button.hasAttribute("data-topic")) {
+      button.tabIndex = "0";
+      button.addEventListener("click", __toggle_help, false);
+      button.addEventListener("keydown", __toggle_help, false);
+    }
+  }
+  return node;
+}
+
+function set_tvar(template, tvar, value) {
+  var node;
+  node = find_child(template, tvar);
+  if (node === null) {
+    throw new Error("Template does not contain variable " + tvar);
+  }
+  node.innerHTML = "";
+  if (typeof value !== "object") {
+    node.appendChild(document.createTextNode(value));
+  } else {
+    node.appendChild(value);
+  }
+}
+
+function make_hit_popup(container, block, sequence, seg, hit) {
+  return function(evt) {
+    "use strict";
+    var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
+    var motif, pspm;
+    if (!evt) var evt = window.event;
+    pop = make_hit_popup.pop;
+    if (evt.type === "mouseover") {
+      if (pop) return;
+      pop = clone_template("t_hit_info");
+      motif = data.motifs[hit.idx];
+      pspm = new Pspm(motif.pwm);
+      if (hit.rc) pspm.reverse_complement(mast_alphabet);
+      var logo = new Logo(mast_alphabet, {x_axis_hidden: true, y_axis: false, xlate_nsyms: xnum});
+      logo.add_pspm(pspm);
+      /*
+      */
+      var fsize = 10;
+      var lflank = seg.data.substring(Math.max(0, hit.pos - seg.pos - fsize), hit.pos - seg.pos);
+      if (fsize > lflank.length && hit.pos > lflank.length) {
+        lflank = string_mult("-", Math.min(hit.pos, fsize) - lflank.length) + lflank;
+      }
+      var seq = seg.data.substr(hit.pos - seg.pos, motif.len);
+      var rflank = seg.data.substr(hit.pos - seg.pos + motif.len, fsize);
+      if (fsize > rflank.length && sequence.length > (hit.pos + motif.len + rflank.length)) {
+        rflank += string_mult("-", Math.min(sequence.length - (hit.pos + motif.len), fsize) - rflank.length);
+      }
+      var match = hit.match.replace(/ /g, "\u00A0");
+      if (xnum > 1) {
+        parts = match.split('');
+        parts.push(""); // need to add to last item too
+        match = parts.join(string_mult("\u00A0", xnum - 1));
+      }
+      var canvas = document.createElement('canvas');
+      canvas.className = "motif_box";
+      canvas.height = 0;
+      canvas.width = motif.len * ($("ruler").offsetWidth / 5);
+      draw_logo_on_canvas(logo, canvas, false);
+      set_tvar(pop, "tvar_logo_pad", lflank);
+      set_tvar(pop, "tvar_logo", canvas);
+      set_tvar(pop, "tvar_match_pad", lflank);
+      set_tvar(pop, "tvar_match", match);
+      set_tvar(pop, "tvar_lflank", lflank);
+      set_tvar(pop, "tvar_hit", make_seq(seq));
+      set_tvar(pop, "tvar_rflank", rflank);
+      set_tvar(pop, "tvar_motif", motif.id);
+      set_tvar(pop, "tvar_pvalue", hit.pvalue.toExponential(2));
+      set_tvar(pop, "tvar_start", hit.pos + 1);
+      set_tvar(pop, "tvar_end", hit.pos + motif.len);
+      document.body.appendChild(pop);
+      position_popup(block, pop);
+      make_hit_popup.pop = pop;
+    } else if (evt.type === "mouseout") {
+      if (pop) {
+        pop.parentNode.removeChild(pop);
+        make_hit_popup.pop = null;
+      }
+    }
+  };
+}
+
 function make_seq_diagram(max_seq_len, sequence, range_handler) {
-  var seg_i, seg, hit_i, hit, hit_len;
+  var seg_i, seg, hit_i, hit, hit_len, elems;
   var container = make_block_container(
       mast_seq_alphabet.has_complement(),
       data.settings.strand_handling != "norc",
@@ -201,9 +294,11 @@ function make_seq_diagram(max_seq_len, sequence, range_handler) {
       for (hit_i = 0; hit_i < seg.hits.length; hit_i++) {
         hit = seg.hits[hit_i];
         hit_len = data.motifs[hit.idx].pwm.length * xnum;
-        make_block(container, max_seq_len,
-            hit.pos, hit_len, hit.pvalue, hit.rc, hit.idx, false,
-            null, null);
+        block = make_block(container, max_seq_len,
+            hit.pos, hit_len, hit.pvalue, hit.rc, hit.idx, false);
+        popup = make_hit_popup(container, block, sequence, seg, hit);
+        block.addEventListener("mouseover", popup, false);
+        block.addEventListener("mouseout", popup, false);
       }
     }
   }
@@ -285,8 +380,7 @@ function make_seq_row1(max_seq_len, sequence) {
 function make_seq_row2(maxlen, seqidx, sequence) {
   var row = document.createElement("tr");
   row.className = "more";
-  var infobox = $("t_infobox").cloneNode(true);
-  infobox.id = "";
+  var infobox = clone_template("t_infobox");
   if (data.settings.strand_handling == "separate") infobox.className += " separate";
   infobox.querySelector(".comment").textContent = sequence.comment;
   var pv1_box = infobox.querySelector(".pv_1");
@@ -410,7 +504,7 @@ function make_annoseq_motif(sequence, strand, line_start, line_end) {
     var canvas = document.createElement('canvas');
     canvas.className = "motif_box";
     canvas.height = 0;
-    canvas.width = (pos_end - pos_start) * 10; //TODO Measure size of text so this is accurate
+    canvas.width = (pos_end - pos_start) * ($("ruler").offsetWidth / 5);
     draw_logo_on_canvas(logo, canvas, false);
     return canvas;
   });
