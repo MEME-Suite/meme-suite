@@ -298,8 +298,9 @@ sub run_prog {
   update_status($page, $program, 0, $file_list, $msg_list, 
       ($status_code ? "Error" : ""));
 
+  write_invocation_log($log_file, $log_date, $log_args);
+
   if ($status_code) {
-    write_invocation_log($log_file, $log_date, $log_args);
     unlink('db') if (-e 'db');
     exit(1);
   }

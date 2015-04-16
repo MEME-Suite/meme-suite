@@ -453,13 +453,13 @@ MemeMenu.data = {
       "server": true,
       "topics": [
         {
-          "title": "MEME Suite .org",
+          "title": "Main Server",
           "info": "The main MEME Suite site.",
           "url": "http://meme-suite.org",
           "absolute": true
         },
         {
-          "title": "MEME Suite .org 2",
+          "title": "Alternate Server",
           "info": "The alternate main MEME Suite site.",
           "url": "http://alternate.meme-suite.org",
           "absolute": true
@@ -470,7 +470,7 @@ MemeMenu.data = {
           "absolute": true
         },
         {
-          "title": "GenQuest",
+          "title": "GenQuest (France)",
           "url": "http://tools.genouest.org/tools/meme/",
           "absolute": true
         }
