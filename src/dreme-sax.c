@@ -29,6 +29,7 @@ enum parser_state {
   PS_IN_STRANDS,
   PS_IN_BACKGROUND,
   PS_IN_STOP,
+  PS_IN_NORC,
   PS_IN_NGEN,
   PS_IN_ADD_PV_THRESH,
   PS_IN_SEED,
@@ -110,6 +111,7 @@ struct ps {
   CHARBUF_T characters;     // a buffer to store characters between elements
   LINKLST_T *expected_stack;// a queue of expected states
   DREME_IO_XML_CALLBACKS_T *callbacks; // callbacks to the user
+  struct prog_version ver;
   bool seen_alphabet;       // distinguish between old and new
   bool seen_ambig;          // ambiguous symbols must only appear after core
   RBTREE_T *alph_ids;       // list of alphabet ids and their positions
@@ -218,19 +220,18 @@ int dreme_update_es(PS_T *ps, PS_EN next_state) {
  *  version         the program version.
  ****************************************************************************/
 static void start_ele_dreme(PS_T *ps, const xmlChar **attrs) {
-  struct prog_version ver;
   char *release;
 
   char* names[2] = {"release", "version"};
   int (*parsers[2])(char*, void*) = {ld_str, ld_version};
-  void *data[2] = {&release, &ver};
+  void *data[2] = {&release, &(ps->ver)};
   BOOLEAN_T required[2] = {TRUE, TRUE};
   BOOLEAN_T done[2];
 
   parse_attributes(dreme_attr_parse_error, ps, "dreme", attrs, 2, names, parsers, data, required, done);
   
   if (ps->callbacks->start_dreme && ps->state != PS_ERROR) {
-    ps->callbacks->start_dreme(ps->user_data, ver.major, ver.minor, ver.patch, release);
+    ps->callbacks->start_dreme(ps->user_data, ps->ver.major, ps->ver.minor, ps->ver.patch, release);
   }
   dreme_push_es(ps, PS_IN_RUN_TIME, ES_ONCE);
   dreme_push_es(ps, PS_IN_MOTIFS, ES_ONCE);
@@ -262,6 +263,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   dreme_push_es(ps, PS_IN_SEED, ES_ONCE);
   dreme_push_es(ps, PS_IN_ADD_PV_THRESH, ES_ONCE);
   dreme_push_es(ps, PS_IN_NGEN, ES_ONCE);
+  dreme_push_es(ps, PS_IN_NORC, ES_ZERO_OR_ONE); // removed in 4.11
   dreme_push_es(ps, PS_IN_STOP, ES_ONCE);
   dreme_push_es(ps, PS_IN_BACKGROUND, ES_ONCE);
   dreme_push_es(ps, PS_IN_STRANDS, ES_ZERO_OR_ONE); // added in 4.11
@@ -490,6 +492,20 @@ void end_ele_strands(PS_T *ps) {
     strands = DREME_STRANDS_NONE;
   } else {
     error(ps, "All core symbols must appear before any ambigous symbols.\n");
+  }
+  if (ps->callbacks->handle_strands && ps->state != PS_ERROR) {
+    ps->callbacks->handle_strands(ps->user_data, strands);
+  }
+}
+/*****************************************************************************
+ * DREME > model > norc\
+ ****************************************************************************/
+void end_ele_norc(PS_T *ps) {
+  DREME_STRANDS_EN strands;
+  if (strcmp("FALSE", ps->characters.buffer) == 0) {
+    strands = DREME_STRANDS_BOTH;
+  } else if (strcmp("TRUE", ps->characters.buffer) == 0) {
+    strands = DREME_STRANDS_GIVEN;
   }
   if (ps->callbacks->handle_strands && ps->state != PS_ERROR) {
     ps->callbacks->handle_strands(ps->user_data, strands);
@@ -946,6 +962,7 @@ void handle_dreme_start_ele(void *ctx, const xmlChar *name, const xmlChar **attr
         CHECK_START_ELE(strands, PS_IN_STRANDS, ALL_BUT_SPACE);
         DO_START_ELE(background, start_ele_background, PS_IN_BACKGROUND, IGNORE);
         DO_START_ELE(stop, start_ele_stop, PS_IN_STOP, IGNORE);
+        CHECK_START_ELE(norc, PS_IN_NORC, ALL_BUT_SPACE); // replaced by strands in 4.11
         CHECK_START_ELE(ngen, PS_IN_NGEN, ALL_BUT_SPACE);
         CHECK_START_ELE(add_pv_thresh, PS_IN_ADD_PV_THRESH, ALL_BUT_SPACE);
         CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
@@ -1027,6 +1044,7 @@ void handle_dreme_end_ele(void *ctx, const xmlChar *name) {
       CHECK_END_ELE(strands, PS_IN_STRANDS, PS_IN_MODEL);
       CHECK_END_ELE(background, PS_IN_BACKGROUND, PS_IN_MODEL);
       CHECK_END_ELE(stop, PS_IN_STOP, PS_IN_MODEL);
+      DO_END_ELE(norc, end_ele_norc, PS_IN_NORC, PS_IN_MODEL);
       DO_END_ELE(ngen, end_ele_ngen, PS_IN_NGEN, PS_IN_MODEL);
       DO_END_ELE(add_pv_thresh, end_ele_add_pv_thresh, PS_IN_ADD_PV_THRESH, PS_IN_MODEL);
       DO_END_ELE(seed, end_ele_seed, PS_IN_SEED, PS_IN_MODEL);

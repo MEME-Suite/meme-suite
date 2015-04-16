@@ -21,6 +21,26 @@ int compare_pstrings(const void *v1, const void *v2) {
 }
 
 /*****************************************************************************
+ * Compare a program version and a constant version
+ ****************************************************************************/
+int prog_version_cmp(const struct prog_version *version, const int major, const int minor, const int patch) {
+  if (version->major > major) {
+    return 1;
+  } else if (version->major == major) {
+    if (version->minor > minor) {
+      return 1;
+    } else if (version->minor == minor) {
+      if (version->patch > patch) {
+        return 1;
+      } else if (version->patch == patch) {
+        return 0;
+      }
+    }
+  }
+  return -1;
+}
+
+/*****************************************************************************
  * Load a string attribute when used with parse attributes. 
  * Expects that the data attribute should be a pointer to a string.
  * Note that users will need to duplicate the string should they wish to 

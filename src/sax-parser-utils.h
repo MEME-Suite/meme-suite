@@ -50,6 +50,12 @@ struct charbuf {
 };
 
 /*****************************************************************************
+ * Compare a program version and a constant version
+ ****************************************************************************/
+int prog_version_cmp(const struct prog_version *version,
+    const int major, const int minor, const int patch);
+
+/*****************************************************************************
  * Load a string attribute when used with parse attributes. 
  * Expects that the data attribute should be a pointer to a string.
  * Note that users will need to duplicate the string should they wish to 

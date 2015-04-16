@@ -152,7 +152,7 @@ my $ST_IN_MAST = [
       ]}
     ]},
   {ELE => 'sequences', TO => [
-    {ELE => 'sequence', RPT => $RPT_ALO, TO => $ST_IN_SEQUENCE, ATRS => [
+    {ELE => 'sequence', RPT => $RPT_ANY, TO => $ST_IN_SEQUENCE, ATRS => [
         {ATR => 'db', VAL => $int_re},
         {ATR => 'name', VAL => $text_re},
         {ATR => 'comment', VAL => $any_re},
