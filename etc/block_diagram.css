@@ -18,12 +18,17 @@
   height: 12px;
   background-color: cyan;
 }
+.block_motif.top {
+  border-bottom-width: 0;
+}
+.block_motif.bottom {
+  border-top-width: 0;
+}
 .block_motif.scanned_site {
   opacity: 0.3;
 }
 .block_motif.scanned_site.active {
   opacity: 0.9;
-  border: 1px solid black;
 }
 .block_region {
   position:absolute; 

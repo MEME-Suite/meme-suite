@@ -250,7 +250,7 @@ function make_block(container, max_seq_len,
   if (block_height < 1) block_height = 1;
   // create a block to represent the motif
   block = document.createElement("div");
-  block.className = "block_motif" + (site_secondary ? " scanned_site" : "");
+  block.className = "block_motif" + (site_secondary ? " scanned_site" : "") + (site_rc ? " bottom" : " top");
   block.style.left = ((site_pos / max_seq_len) * 100) + "%";
   block.style.top = (!site_rc ? max_block_height - block_height : 
       max_block_height + 1) + "px";

@@ -6,7 +6,7 @@ function redraw_annotated_sequence(tbody, first_display) {
   var strands, annoboxcont, annobox, linelen, seqidx, maxlen, sequence, range;
   strands = parseInt(tbody.querySelector(".strand_selector").value, 10);
   annoboxcont = tbody.querySelector(".annotated_sequence_container");
-  linelen = Math.floor(annoboxcont.offsetWidth / $("ruler").offsetWidth) * 5;
+  linelen = Math.floor(annoboxcont.offsetWidth / $("ruler").offsetWidth * 5);
   annobox = tbody.querySelector(".annotated_sequence");
   seqidx = parseInt(annobox.getAttribute("data-seqidx"), 10);
   sequence = data.sequences[seqidx];
@@ -43,7 +43,7 @@ function calculate_wrap() {
   var est_wrap = 0;
   if (page_width) {
     var ruler_width = document.getElementById("ruler").offsetWidth;
-    est_wrap = Math.floor(page_width / ruler_width) * 5;
+    est_wrap = Math.floor(page_width / (ruler_width / 5));
   }
   return est_wrap;
 }
@@ -125,82 +125,137 @@ function make_motif_databases_table() {
     db_stats.appendChild(row);
   }
 }
-function make_motifs_table() {
-  var i, j, thead, tbody, row, motif, pspm;
-  thead = $("motifs_head");
-  thead.innerHTML = "";
-  if (mast_alphabet.has_complement() || data.motifs.length > 1) {
-    row = document.createElement("tr");
-    add_text_header_cell(row, "");
-    add_text_header_cell(row, "");
-    if (mast_alphabet.has_complement()) {
-      add_text_header_cell(row, "Best possible match", "pop_motif_bmatch", null, null, 2);
-    } else {
-      add_text_header_cell(row, "");
+
+function action_btn_rc(e) {
+  "use strict";
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
     }
-    if (data.motifs.length > 1) {
-      add_text_header_cell(row, "Similarity", "pop_motif_similarity", null, null, data.motifs.length);
-    }
-    thead.appendChild(row);
+    // stop a submit or something like that
+    e.preventDefault();
   }
-  row = document.createElement("tr");
-  add_text_header_cell(row, "Motif", "pop_motif_id");
-  add_text_header_cell(row, "Width", "pop_motif_width");
-  if (mast_alphabet.has_complement()) {
-    add_text_header_cell(row, "+");
-    add_text_header_cell(row, "-");
-  } else {
-    add_text_header_cell(row, "Best possible match", "pop_motif_bmatch");
+  var rc = /\bminus\b/.test(this.className);
+  var box = find_parent(this, "preview_box");
+  toggle_class(box, "rc", rc);
+}
+
+function make_preview_logo(motif, alphabet, rc) {
+  var pspm = new Pspm(motif.pwm);
+  if (rc) pspm.reverse_complement(alphabet);
+  var logo = new Logo(alphabet);
+  logo.add_pspm(pspm);
+  var canvas = document.createElement('canvas');
+  canvas.className = "motif_box " + (rc ? "minus" : "plus");
+  canvas.height = 50;
+  canvas.width = 0;
+  draw_logo_on_canvas(logo, canvas, false);
+  return canvas;
+}
+
+function make_preview(alphabet, motif) {
+  "use strict";
+  if (alphabet.has_complement()) {
+    var btn_plus = document.createElement("div");
+    btn_plus.appendChild(document.createTextNode("+"));
+    btn_plus.className = "preview_btn plus";
+    btn_plus.tabIndex = "0";
+    btn_plus.addEventListener("click", action_btn_rc, false);
+    btn_plus.addEventListener("keydown", action_btn_rc, false);
+    var btn_minus = document.createElement("div");
+    btn_minus.appendChild(document.createTextNode("-"));
+    btn_minus.className = "preview_btn minus";
+    btn_minus.tabIndex = "0";
+    btn_minus.addEventListener("click", action_btn_rc, false);
+    btn_minus.addEventListener("keydown", action_btn_rc, false);
+    var btn_box = document.createElement("div");
+    btn_box.className = "preview_btn_box";
+    btn_box.appendChild(btn_plus);
+    btn_box.appendChild(btn_minus);
   }
-  if (data.motifs.length > 1) {
-    for (i = 0; i < data.motifs.length; i++) {
-      motif = data.motifs[i];
-      if (/^\d+$/.test(motif.id)) {
-        add_text_header_cell(row, motif.id);
-      } else {
-        add_text_header_cell(row, "Motif " + motif.id);
-      }
-    }
+  var logo_box = document.createElement("div");
+  logo_box.className = "preview_logo_box";
+  logo_box.appendChild(make_preview_logo(motif, alphabet, false));
+  if (alphabet.has_complement()) {
+    logo_box.appendChild(make_preview_logo(motif, alphabet, true));
   }
-  thead.appendChild(row);
-  tbody = $("motifs_body");
-  tbody.innerHTML = "";
+  var box = document.createElement("div");
+  box.className = "preview_box";
+  if (alphabet.has_complement()) box.appendChild(btn_box);
+  box.appendChild(logo_box);
+  return box;
+}
+
+function make_motif_table_entry(row, index, motif) {
+  "use strict";
+  var i, correlation;
+  add_text_header_cell(row, "" + (index + 1) + ".", "motif_ordinal");
+  add_cell(row, make_preview(mast_alphabet, motif), "motif_logo");
+  add_text_cell(row, motif.id, "motif_id");
+  add_text_cell(row, (motif.alt != null ? motif.alt : "") , "motif_alt");
+  add_text_cell(row, motif.len, "motif_width");
   for (i = 0; i < data.motifs.length; i++) {
-    motif = data.motifs[i];
-    pspm = new Pspm(motif.pwm, motif.id, 0, 0, motif.nsites);
-    row = document.createElement("tr");
-    add_text_cell(row, motif.id);
-    add_text_cell(row, motif.len);
-    add_cell(row, make_seq(pspm.as_best_match(mast_alphabet)));
-    if (mast_alphabet.has_complement()) {
-      add_cell(row, make_seq(pspm.copy().reverse_complement(mast_alphabet).as_best_match(mast_alphabet)));
+    if (i == index) {
+      add_text_cell(row, "--", "motif_same");
+    } else {
+      add_text_cell(row, data.correlation[index][i], "motif_similarity" +
+          (data.correlation[index][i] > data.settings.max_correlation ? " bad" : ""));
     }
-    if (data.motifs.length > 1) {
-      for (j = 0; j < data.motifs.length; j++) {
-        if (i == j) {
-          add_text_cell(row, "-");
-        } else {
-          add_text_cell(row, data.correlation[i][j]);
-        }
-      }
-    }
-    tbody.appendChild(row);
   }
+}
+
+function make_motifs_table() {
+  var i;
+  var tbl, thead, tbody, row;
+
+  tbl = document.createElement("table");
+  tbl.className = "";
+  
+  thead = document.createElement("thead");
+  tbl.appendChild(thead);
+  tbody = document.createElement("tbody");
+  tbl.appendChild(tbody);
+  row = thead.insertRow(thead.rows.length);
+  add_text_header_cell(row, "", "", "motif_ordinal");
+  add_text_header_cell(row, "Logo", "", "motif_logo");
+  add_text_header_cell(row, "Name", "pop_motif_id", "motif_id");
+  add_text_header_cell(row, "Alt. Name", "pop_motif_alt", "motif_alt");
+  add_text_header_cell(row, "Width", "pop_motif_width", "motif_width");
+  add_text_header_cell(row, "Similarity", "pop_motif_similarity", "motif_similarity", null, data.motifs.length);
+
+  row = thead.insertRow(thead.rows.length);
+  add_text_header_cell(row, "");
+  add_text_header_cell(row, "");
+  add_text_header_cell(row, "");
+  add_text_header_cell(row, "");
+  add_text_header_cell(row, "");
+  for (i = 1; i <= data.motifs.length; i++) {
+    add_text_header_cell(row, "" + i + ".", "motif_ordinal");
+  }
+
+
+  for (i = 0; i < data.motifs.length; i++) {
+    row = tbody.insertRow(tbody.rows.length);
+    make_motif_table_entry(row, i, data.motifs[i]);
+  }
+
+  return tbl;
 }
 
 function clone_template(template) {
   "use strict";
-  var node, help_btns, i, button;
+  var node, help_btns, i, button, new_button;
   node = $(template).cloneNode(true);
   toggle_class(node, "template", false);
   node.id = "";
+  // replace help buttons (because they get broken)
   help_btns = node.querySelectorAll(".help");
   for (i = 0; i < help_btns.length; i++) {
     button = help_btns[i];
     if (button.hasAttribute("data-topic")) {
-      button.tabIndex = "0";
-      button.addEventListener("click", __toggle_help, false);
-      button.addEventListener("keydown", __toggle_help, false);
+      new_button = help_button(button.getAttribute("data-topic"));
+      button.parentNode.replaceChild(new_button, button);
     }
   }
   return node;
@@ -256,7 +311,7 @@ function make_hit_popup(container, block, sequence, seg, hit) {
       var canvas = document.createElement('canvas');
       canvas.className = "motif_box";
       canvas.height = 0;
-      canvas.width = motif.len * ($("ruler").offsetWidth / 5);
+      canvas.width = motif.len * xnum * ($("ruler").offsetWidth / 5);
       draw_logo_on_canvas(logo, canvas, false);
       set_tvar(pop, "tvar_logo_pad", lflank);
       set_tvar(pop, "tvar_logo", canvas);
@@ -266,7 +321,7 @@ function make_hit_popup(container, block, sequence, seg, hit) {
       set_tvar(pop, "tvar_hit", make_seq(seq));
       set_tvar(pop, "tvar_rflank", rflank);
       set_tvar(pop, "tvar_motif", motif.id);
-      set_tvar(pop, "tvar_pvalue", hit.pvalue.toExponential(2));
+      set_tvar(pop, "tvar_pvalue", hit.pvalue.toExponential(1));
       set_tvar(pop, "tvar_start", hit.pos + 1);
       set_tvar(pop, "tvar_end", hit.pos + motif.len);
       document.body.appendChild(pop);
@@ -358,8 +413,15 @@ function make_seq_row1(max_seq_len, sequence) {
     add_text_cell(row, (ev2 != null ? ev2.toExponential(1) : "--"), (ev2 == null || (ev1 != null && ev2 > ev1) ? "dim" : ""));
   }
   // more widget
+  var down_arrow = document.createElement("span");
+  down_arrow.className = "down";
+  down_arrow.appendChild(document.createTextNode("\u21A7"));
+  var up_arrow = document.createElement("span");
+  up_arrow.className = "up";
+  up_arrow.appendChild(document.createTextNode("\u21A5"));
   var more = document.createElement("span");
-  more.appendChild(document.createTextNode("\u21A7")); // arrow
+  more.appendChild(down_arrow);
+  more.appendChild(up_arrow);
   more.className = "more_arrow";
   more.title = "Toggle additional information";
   more.addEventListener('click', function (e) {

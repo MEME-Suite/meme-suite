@@ -3,8 +3,9 @@
 //======================================================================
 var Alphabet = function(alphabet, background) {
   "use strict";
-  var i, j, aliases, complement, comp_e_sym, ambigs;
-  if (typeof background === "undefined") {
+  var i, j, aliases, complement, comp_e_sym, ambigs, generate_background;
+  generate_background = (background == null);
+  if (generate_background) {
     background = [];
     for (i = 0; i < alphabet.ncore; i++) background[i] = 1.0 / alphabet.ncore;
   } else if (alphabet.ncore != background.length) {
@@ -14,6 +15,7 @@ var Alphabet = function(alphabet, background) {
   this.ncore = alphabet.ncore;
   this.symbols = alphabet.symbols;
   this.background = background;
+  this.genbg = generate_background;
   this.encode = {};
   this.encode2core = {};
   this.complement = {};
@@ -117,6 +119,11 @@ Alphabet.prototype.get_symbols = function() {
     core_symbols += this.symbols[i].symbol;
   }
   return core_symbols;
+};
+// return if the background was not a uniform generated background
+Alphabet.prototype.has_bg = function() {
+  "use strict";
+  return !this.genbg;
 };
 // get the background frequency for the index
 Alphabet.prototype.get_bg_freq = function(alph_index) {

@@ -47,6 +47,7 @@ SOURCE_ETC_FILES = \
   xsl-wrapper.in
 
 NORMAL_ETC_FILES = \
+  alphabet_utilities.js \
   ame_icon.png \
   ame_template.html \
   ame_template.css \

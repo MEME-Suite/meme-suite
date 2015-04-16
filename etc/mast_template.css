@@ -42,7 +42,7 @@ table.seqs_table th {
   white-space: nowrap;
 }
 
-tbody:not(.more) .more, tbody:not(.more) .block_handle, tbody:not(.more) .block_needle {
+tbody:not(.more) .more, tbody:not(.more) .block_handle, tbody:not(.more) .block_needle, tbody:not(.more) .more_arrow .up, tbody.more .more_arrow .down {
   display: none;
 }
 
@@ -65,6 +65,16 @@ div.infobox:not(.separate) span.separate_pv, div.infobox:not(.separate) select.s
   display: none;
 }
 
+div.infoline {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+select.strand_selector {
+  margin-left: 10px;
+  margin-bottom: 2px;
+}
+
 div.annotated_sequence_container {
   position: relative;
   overflow: hidden;
@@ -76,7 +86,7 @@ div.annotated_sequence {
   left: 0px;
 }
 
-.sequence {
+.sequence, .alpha_symbol {
   font-weight:bold; 
   font-size:15px; 
   font-family: 'Courier New', Courier, monospace;
@@ -181,4 +191,115 @@ table.block_information {
 
 table.block_information * th {
   text-align: right;
+}
+
+table.inputs, table.alpha_bg_table {
+  margin-top: 20px;
+  border-collapse:collapse;
+}
+
+table.inputs * td, table.inputs * th, table.alpha_bg_table * td, table.alpha_bg_table * th {
+  padding-left: 15px;
+  padding-right: 15px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+div.preview_btn {
+  border: 2px solid white;
+  height: 16px;
+  width: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+div.preview_btn + div.preview_btn {
+  margin-top: 3px;
+}
+
+div.preview_box:not(.rc) div.preview_btn.plus, div.preview_box.rc div.preview_btn.minus {
+  border: 2px solid black;
+  cursor: default;
+}
+
+div.preview_box:not(.rc) canvas.motif_box.minus, div.preview_box.rc canvas.motif_box.plus {
+  display: none;
+}
+
+div.preview_btn:hover {
+  background-color: black;
+  color: white;
+  border-color: black;
+}
+
+div.preview_box:not(.rc) div.preview_btn.plus:hover, div.preview_box.rc div.preview_btn.minus:hover {
+  background-color: white;
+  color: black;
+  border-color: black;
+}
+
+
+div.preview_btn_box {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  padding: 3px;
+}
+
+div.preview_logo_box {
+  height: 50px;
+  overflow-y: hidden;
+}
+
+div.preview_btn_box + div.preview_logo_box {
+  margin-left: 25px;
+}
+
+div.preview_box {
+  position: relative;
+}
+
+th.motif_ordinal {
+
+}
+td.motif_ordinal {
+  text-align: right;
+  padding-right: 10px;
+}
+th.motif_logo {
+  padding-right: 10px;
+}
+td.motif_logo {
+  padding-right: 10px;
+}
+th.motif_id, th.motif_alt {
+  padding-right: 5px;
+}
+td.motif_id, td.motif_alt {
+  padding-left: 10px;
+  padding-right: 15px;
+}
+th.motif_width {
+  text-align: right;
+  padding-right: 5px;
+}
+td.motif_width {
+  text-align: right;
+  padding-right: 15px;
+}
+th.motif_similarity {
+  text-align: right;
+  padding-right: 5px;
+}
+td.motif_similarity {
+  text-align: right;
+  padding-right: 15px;
+}
+td.motif_similarity.bad {
+  color: red;
+}
+td.motif_same {
+  text-align: center;
+  padding-right: 15px;
 }
