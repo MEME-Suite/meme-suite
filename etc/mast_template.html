@@ -43,7 +43,7 @@
         two motifs. Motifs with correlations below 0.60 have little effect on
         the accuracy of the combined scores. Pairs of motifs with higher
         correlations should be removed from the query. Correlations above the
-        supplied threshold are shown in red text. </p>
+        supplied threshold are shown highlighed. </p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sdb_name">
@@ -79,12 +79,11 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
-      <p>
-        The <a href="#evalue_doc"><i>E</i>-value</a> of the sequence. For DNA
-        only; if strands were scored seperately then there will be two 
-        <i>E</i>-values for the sequence seperated by a "/". The score for the
-        provided sequence will be first and the score for the reverse-complement
-        will be second.
+      <p>The <a href="#evalue_doc"><i>E</i>-value</a> of the sequence.</p>
+      <p>If strands were scored separately then there will be two 
+      <i>E</i>-values for the sequence separated by a slash (/). The score for the
+      provided sequence will be first and the score for the reverse-complement
+      will be second.
       </p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -107,9 +106,9 @@
           truncated at the height for a <i>p</i>-value of 1e-10.</li>
           <li>Hovering the mouse cursor over the block causes the display of the motif name 
             and other details in the hovering text.</li>
-        <li>DNA only; blocks displayed above the line are a match on the given DNA, whereas blocks 
-          displayed below the line are matches to the reverse-complement of the given DNA.</li>
-        <li>DNA only; when strands are scored separately then blocks may overlap on opposing strands.</li>
+        <li>Complementable alphabet only; blocks displayed above the line are a match on the given sequence, whereas blocks 
+          displayed below the line are matches to the reverse-complement of the given sequence.</li>
+        <li>Complementable alphabet only; when strands are scored separately then blocks may overlap on opposing strands.</li>
       </ul>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -119,10 +118,11 @@
     </div>
     <div class="pop_content" id="pop_combined_pvalue">
       <p>The <a href="#combined_pvalue_doc">combined <i>p</i>-value</a> of the
-        sequence. DNA only; if strands were scored seperately then there will be
-        two <i>p</i>-values for the sequence seperated by a "/". The score for
-        the provided sequence will be first and the score for the
-        reverse-complement will be second.</p>
+      sequence.<p>
+      <p>If strands were scored separately with a complementable alphabet then
+      there will be two <i>p</i>-values for the sequence separated by a slash (/). 
+      The score for the given sequence will be first and the score for the
+      reverse-complement will be second.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_frame">
@@ -131,14 +131,16 @@
     </div>
     <div class="pop_content" id="pop_annotated_sequence">
       <p>The annotated sequence shows a portion of the sequence with the
-        matching motif sequences displayed above. The displayed portion of the
-        sequence can be modified by sliding the two buttons below the sequence
-        block diagram so that the portion you want to see is between the two
-        needles attached to the buttons. By default the two buttons move
-        together but you can drag one individually by holding shift before you
-        start the drag. If the strands were scored seperately then they can't
-        be both displayed at once due to overlaps and so a radio button offers
-        the choice of strand to display.</p>
+      matching motif sequences displayed above.</p>
+      <p>The displayed portion of the sequence can be modified by sliding the
+      two buttons below the sequence block diagram so that the portion you want
+      to see is between the two needles attached to the buttons. By default the
+      two buttons move together but you can drag one individually by holding
+      shift before you start the drag.<p>
+      <p>If the strands were scored separately then overlaps in motif sites may
+      occur so you can choose to display only one strand at a time. This is done
+      by selecting "Matches on given strand" or "Matches on opposite strand"
+      from the drop-down list.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_name">
@@ -221,9 +223,11 @@
     </div>
 
     <div id="navigation" class="pad2">
-      <a class="jump" href="#inputs">Inputs</a>
+      <a class="jump" href="#motifs">Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#results">Search Results</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#inputs">Inputs &amp; Settings</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#program">Program information</a>
     </div>
@@ -237,8 +241,20 @@
       <h2>Motifs</h2>
       <span><a href="#results">Next</a>&nbsp;<a href="#">Top</a></span>
     </div>
-    <div class="box" id="motifs_table">
-      <script>$("motifs_table").appendChild(make_motifs_table());</script>
+    <div class="box">
+      <p id="remcorr_needed_msg">Motifs with a pale red background are very similar to other earlier
+      specified motifs and may be biasing the results.<br>
+      It is recommended that you re-run MAST with the <code>--remcorr</code>
+      option to remove these motifs from the scan.</p>
+      <p id="remcorr_used_msg">Motifs which are grayed-out were very similar to other earlier
+      specified motifs and were removed from the scan as required by the
+      <code>--remcorr</code> option.</p>
+      <div id="motifs_table"></div>
+      <script>
+      $("remcorr_needed_msg").style.display = (data.bad_motif_count > 0 && !data.settings.remove_correlated ? "inline" : "none");
+      $("remcorr_used_msg").style.display = (data.bad_motif_count > 0 && data.settings.remove_correlated ? "inline" : "none");
+      $("motifs_table").appendChild(make_motifs_table());
+      </script>
     </div>
 
     <div id="results" class="header">
@@ -383,23 +399,72 @@
           <td id="opt_seq_evalue"></td>
         </tr>
         <tr>
-          <th>Adjust Hit</th>
+          <th>Adjust Hit <i>p</i>-value</th>
           <td id="opt_adjust_hit"></td>
         </tr>
         <tr>
-          <th>Max Hit <i>p</i>-value</th>
+          <th>Displayed Hits</th>
           <td id="opt_max_hit_pvalue"></td>
         </tr>
         <tr>
-          <th>Max Weak <i>p</i>-value</th>
+          <th>Displayed Weak Hits</th>
           <td id="opt_weak_hit_pvalue"></td>
         </tr>
       </table>
+      <script>make_other_settings();</script>
+    </div>
 
+    <div id="doc" class="header">
+      <h2>Documentation</h2>
+      <span><a href="#inputs">Prev</a>&nbsp;<a href="#program">Next</a>&nbsp;<a href="#">Top</a></span>
+    </div>
+    <div id="doc" class="box">
+      <h4>Scoring</h4>
+      <p>MAST scores sequences using the following measures.</p>
+      <h5 id="score_doc">Position score calculation</h5>
+      <div class="doc">
+        <p>
+          The score for the match of a position in a sequence to a motif is computed by by summing the appropriate entry 
+          from each column of the position-dependent scoring matrix that represents the motif. Sequences shorter than 
+          one or more of the motifs are skipped.
+        </p>
+      </div>
+      <h5 id="pos_pvalue_doc">Position <i>p</i>-value</h5>
+      <div class="doc">
+        <p>
+          The position p-value of a match is the probability of a single random subsequence of the length of the motif 
+          scoring at least as well as the observed match.
+        </p>
+      </div>
+      <h5 id="seq_pvalue_doc">Sequence <i>p</i>-value</h5>
+      <div class="doc">
+        <p>
+          The sequence p-value of a score is defined as the probability of a random sequence of the same length containing 
+          some match with as good or better a score.
+        </p>
+      </div>
+      <h5 id="combined_pvalue_doc">Combined <i>p</i>-value</h5>
+      <div class="doc">
+        <p>The combined p-value of a sequence measures the strength of the match of the sequence to all the motifs and is calculated by</p>
+        <ol>
+          <li>finding the score of the single best match of each motif to the sequence (best matches may overlap),</li>
+          <li>calculating the sequence p-value of each score,</li>
+          <li>forming the product of the p-values,</li>
+          <li>taking the p-value of the product.</li>
+        </ol>
+      </div>
+      <h5 id="evalue_doc">Sequence <i>E</i>-value</h5>
+      <div class="doc">
+        <p>
+          The E-value of a sequence is the expected number of sequences in a random database of the same size that would match 
+          the motifs as well as the sequence does and is equal to the combined p-value of the sequence times the number of 
+          sequences in the database.
+        </p>
+      </div>
     </div>
 
     <div id="program" class="bar">
-      <div style="text-align:right;"><a href="#inputs">Prev</a>&nbsp;<a href="#top">Top</a></div>
+      <div style="text-align:right;"><a href="#doc">Prev</a>&nbsp;<a href="#top">Top</a></div>
       <div class="subsection">
         <h5 id="version">MAST version <span id="release_version"></span></h5>
         (Release date: <span id="release_date"></span>)
@@ -419,12 +484,13 @@
       <div class="subsection">
         <h5 id="command">Command line summary</h5>
         <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly"></textarea>
-        Ran in <span id="run_time"></span> on <span id="run_when"></span>
+        Ran in <span id="run_time"></span> on <span id="run_when"></span> on <span id="run_host"></span>
       </div>      
       <script>
         $("cmd").value =  data.cmd.join(" ");
         $("run_time").textContent = data.runtime.seconds + " seconds";
         $("run_when").textContent = data.runtime.when;
+        $("run_host").textContent = data.runtime.host;
       </script>
     </div>
   </body>

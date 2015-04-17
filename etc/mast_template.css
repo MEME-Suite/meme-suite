@@ -83,7 +83,7 @@ div.annotated_sequence_container {
 div.annotated_sequence {
   position: absolute;
   top: 0px;
-  left: 0px;
+  left: 40px;
 }
 
 .sequence, .alpha_symbol {
@@ -180,6 +180,31 @@ td.block_td {
   left: 50%;
   transform: translateX(-50%);
 }
+div.sequence_line {
+  position: relative;
+}
+div.line_start {
+  position: absolute;
+  display: inline-block;
+  top: 0;
+  left: -10px;
+  font-family: Arial;
+  font-weight: normal;
+  transform: translateX(-100%);
+  padding: 2px;
+  border: 1px solid black;
+  background-color: white;
+}
+
+div.line_end {
+  display: inline-block;
+  font-family: Arial;
+  font-weight: normal;
+  margin-left: 10px;
+  padding: 2px;
+  border: 1px solid black;
+  background-color: white;
+}
 .bunch + .bunch {
   margin-top: 20px;
 }
@@ -206,7 +231,7 @@ table.inputs * td, table.inputs * th, table.alpha_bg_table * td, table.alpha_bg_
 }
 
 div.preview_btn {
-  border: 2px solid white;
+  border: 2px solid transparent;
   height: 16px;
   width: 16px;
   font-size: 12px;
@@ -234,11 +259,10 @@ div.preview_btn:hover {
 }
 
 div.preview_box:not(.rc) div.preview_btn.plus:hover, div.preview_box.rc div.preview_btn.minus:hover {
-  background-color: white;
+  background-color: transparent;
   color: black;
   border-color: black;
 }
-
 
 div.preview_btn_box {
   position: absolute;
@@ -260,12 +284,29 @@ div.preview_box {
   position: relative;
 }
 
-th.motif_ordinal {
-
+table.motifs {
+  border-collapse:collapse;
 }
-td.motif_ordinal {
-  text-align: right;
-  padding-right: 10px;
+
+table.motifs:not(.remove_correlated) tr.bad {
+  background-color: #FDD;
+}
+
+table.motifs.remove_correlated tr.bad, table.motifs.remove_correlated td.remove, table.motifs.remove_correlated th.remove {
+  color: #AAA;
+}
+
+table.motifs.remove_correlated td.bad {
+  color: #F99;
+}
+
+table.motifs.remove_correlated tr.bad .preview_box {
+  color: black;
+  opacity: 0.3;
+}
+
+th.motif_ordinal {
+  text-align: center;
 }
 th.motif_logo {
   padding-right: 10px;
@@ -289,15 +330,20 @@ td.motif_width {
   padding-right: 15px;
 }
 th.motif_similarity {
-  text-align: right;
+  text-align: center;
   padding-right: 5px;
 }
 td.motif_similarity {
   text-align: right;
-  padding-right: 15px;
+  padding-left: 8px;
+  padding-right: 8px;
 }
 td.motif_similarity.bad {
-  color: red;
+  color: orange;
+}
+table.motifs:not(.remove_correlated) tr.bad td.motif_similarity.bad {
+  background-color: #F88;
+  color: black;
 }
 td.motif_same {
   text-align: center;

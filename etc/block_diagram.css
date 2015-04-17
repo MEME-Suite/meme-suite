@@ -143,13 +143,16 @@
   display: inline-block;
   padding: 5px;
 }
-.legend_swatch {
+div.legend_swatch {
   box-sizing: border-box;
   width: 15px;
   height: 15px;
   border: 1px solid black;
   background-color: cyan;
   float: left;
+}
+div.legend_swatch input {
+  display: none;
 }
 .legend_text {
   line-height: 15px;

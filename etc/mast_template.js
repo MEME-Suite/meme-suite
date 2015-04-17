@@ -6,7 +6,7 @@ function redraw_annotated_sequence(tbody, first_display) {
   var strands, annoboxcont, annobox, linelen, seqidx, maxlen, sequence, range;
   strands = parseInt(tbody.querySelector(".strand_selector").value, 10);
   annoboxcont = tbody.querySelector(".annotated_sequence_container");
-  linelen = Math.floor(annoboxcont.offsetWidth / $("ruler").offsetWidth * 5);
+  linelen = Math.floor((annoboxcont.offsetWidth - 80) / $("ruler").offsetWidth * 5);
   annobox = tbody.querySelector(".annotated_sequence");
   seqidx = parseInt(annobox.getAttribute("data-seqidx"), 10);
   sequence = data.sequences[seqidx];
@@ -200,17 +200,18 @@ function make_motif_table_entry(row, index, motif) {
       add_text_cell(row, "--", "motif_same");
     } else {
       add_text_cell(row, data.correlation[index][i], "motif_similarity" +
+          (data.motifs[i].bad ? " remove" : "") +
           (data.correlation[index][i] > data.settings.max_correlation ? " bad" : ""));
     }
   }
 }
 
 function make_motifs_table() {
-  var i;
+  var i, j;
   var tbl, thead, tbody, row;
 
   tbl = document.createElement("table");
-  tbl.className = "";
+  tbl.className = "motifs" + (data.settings.remove_correlated ? " remove_correlated" : "");
   
   thead = document.createElement("thead");
   tbl.appendChild(thead);
@@ -231,12 +232,12 @@ function make_motifs_table() {
   add_text_header_cell(row, "");
   add_text_header_cell(row, "");
   for (i = 1; i <= data.motifs.length; i++) {
-    add_text_header_cell(row, "" + i + ".", "motif_ordinal");
+    add_text_header_cell(row, "" + i + ".", "", "motif_ordinal" + (data.motifs[i-1].bad ? " remove" : ""));
   }
-
 
   for (i = 0; i < data.motifs.length; i++) {
     row = tbody.insertRow(tbody.rows.length);
+    if (data.motifs[i].bad) row.className = "bad";
     make_motif_table_entry(row, i, data.motifs[i]);
   }
 
@@ -337,7 +338,7 @@ function make_hit_popup(container, block, sequence, seg, hit) {
 }
 
 function make_seq_diagram(max_seq_len, sequence, range_handler) {
-  var seg_i, seg, hit_i, hit, hit_len, elems;
+  var seg_i, seg, hit_i, hit, motif, colour_i, hit_len, elems;
   var container = make_block_container(
       mast_seq_alphabet.has_complement(),
       data.settings.strand_handling != "norc",
@@ -348,9 +349,10 @@ function make_seq_diagram(max_seq_len, sequence, range_handler) {
       seg = sequence.segs[seg_i];
       for (hit_i = 0; hit_i < seg.hits.length; hit_i++) {
         hit = seg.hits[hit_i];
-        hit_len = data.motifs[hit.idx].pwm.length * xnum;
+        motif = data.motifs[hit.idx];
+        hit_len = motif.pwm.length * xnum;
         block = make_block(container, max_seq_len,
-            hit.pos, hit_len, hit.pvalue, hit.rc, hit.idx, false);
+            hit.pos, hit_len, hit.pvalue, hit.rc, motif.colour_index, false);
         popup = make_hit_popup(container, block, sequence, seg, hit);
         block.addEventListener("mouseover", popup, false);
         block.addEventListener("mouseout", popup, false);
@@ -361,11 +363,13 @@ function make_seq_diagram(max_seq_len, sequence, range_handler) {
 }
 
 function make_seq_legend(container) {
-  var i, id;
+  var i, id, motif;
   container.innerHTML = "";
   for (i = 0; i < data.motifs.length; i++) {
-    id = data.motifs[i].id;
-    container.appendChild(make_block_legend_entry((/^\d+$/.test(id) ? "Motif " + id : id), i));
+    motif = data.motifs[i];
+    if (data.settings.remove_correlated && motif.bad) continue;
+    id = motif.id;
+    container.appendChild(make_block_legend_entry((/^\d+$/.test(id) ? "Motif " + id : id), motif.colour_index));
   }
 }
 
@@ -594,8 +598,12 @@ function make_annoseq_translation(sequence, strand, line_start, line_end) {
 
 function make_annoseq_sequence(sequence, strand, line_start, line_end) {
   var line = document.createElement("div");
-  line.className = "sequence";
+  line.className = "sequence sequence_line";
   var i, j, seg, hit, motif, joiner, grey_seq, seg_end_pos, hit_end_pos;
+  var start_pos = document.createElement("div");
+  start_pos.className = "line_start";
+  start_pos.appendChild(document.createTextNode(line_start + 1));
+  line.appendChild(start_pos);
   var pos = line_start;
   for (i = 0; i < sequence.segs.length; i++) {
     seg = sequence.segs[i];
@@ -643,6 +651,10 @@ function make_annoseq_sequence(sequence, strand, line_start, line_end) {
     line.appendChild(joiner);
     pos = line_end;
   }
+  var end_pos = document.createElement("div");
+  end_pos.className = "line_end";
+  end_pos.appendChild(document.createTextNode(line_end));
+  line.appendChild(end_pos);
   return line;
 }
 
@@ -683,3 +695,70 @@ function make_annotated_sequence(sequence, strand, start, end, line_length) {
   }
   return container;
 }
+
+function make_other_settings() {
+  $("opt_strand_handling").innerHTML = (function() {
+    var sh = data.settings.strand_handling;
+    if (sh === "combine") {
+      return "The result of scanning both strands is <b>combined</b>. When matches overlap the non-overlapping combination with the best p-value is shown.";
+    } else if (sh === "separate") {
+      return "The two <b>separate</b> strands are scanned as if they were different sequences and only recombined to display.";
+    } else if (sh === "norc") { 
+      return "Only the given strand is scanned.";
+    } else if (sh === "unstranded") {
+      return "The alphabet is unstranded.";
+    }
+  })();
+  $("opt_max_correlation").innerHTML = (function() {
+    var max_corr = data.settings.max_correlation;
+    if (max_corr < 1.0) {
+      return "Motifs with a correlation greater than <b>" + max_corr + "</b> are marked for potential removal dependant on the <code>--remcorr</code> option.";
+    } else {
+      return "Motifs never reach the maximum correlation because it is set to 1 or larger.";
+    }
+  })();
+  $("opt_remove_correlated").innerHTML = (function() {
+    if (data.settings.remove_correlated) {
+      return "Correlated motifs exceeding the threshold are <b>removed</b>.";
+    } else {
+      return "Correlated motifs exceeding the threshold are <b>highlighted</b> and their removal is recommended.";
+    }
+  })();
+  $("opt_seq_evalue").innerHTML = "Sequences with an <i>E</i>-value less than <b>" +
+    data.settings.max_seq_evalue + "</b> are included in the output.";
+  $("opt_adjust_hit").innerHTML = (function() {
+    if (data.settings.adjust_hit) {
+      return "The hit <i>p</i>-value is <b>adjusted</b> for the length of the sequence so the same hit in a longer sequence will be considered less important.";
+    } else {
+      return "The hit <i>p</i>-value is <b>not adjusted</b> for the length of the sequence.";
+    }
+  })();
+  $("opt_max_hit_pvalue").innerHTML = "The <i>p</i>-value of a hit must be less than <b>" + data.settings.max_hit_pvalue + "</b> to be shown in the output.";
+  $("opt_weak_hit_pvalue").innerHTML = (function() {
+    if (data.settings.max_weak_pvalue > data.settings.max_hit_pvalue) {
+      return "The <i>p</i>-value of a weak hit msut be less than <b>" + data.settings.max_weak_pvalue + "</b> to be shown in the output.";
+    } else {
+      return "Weak hits are <b>not displayed</b>.";
+    }
+  })();
+}
+
+// make some modifications to the data
+(function() {
+  var bad_motifs = 0;
+  var colour_index = 0;
+  for (i = 0; i < data.motifs.length; i++) {
+    data.motifs[i].bad = false;
+    for (j = 0; j < i; j++) {
+      if (data.motifs[j].bad) continue;
+      if (data.correlation[i][j] > data.settings.max_correlation) {
+        data.motifs[i].bad = true;
+        bad_motifs++;
+        break;
+      }
+    }
+    if (!data.settings.remove_correlated || !data.motifs[i].bad) data.motifs[i].colour_index = colour_index++;
+    else data.motifs[i].colour_index = null;
+  }
+  data.bad_motif_count = bad_motifs; 
+})();
