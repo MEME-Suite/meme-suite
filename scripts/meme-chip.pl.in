@@ -847,7 +847,6 @@ sub centrimo {
   my ($opts, $registry, $seqs, $motifs) = @_;
   # calculate the time avaliable to run CentriMo
   my $timeout = &time_allocate($opts, 'centrimo');
-  my @alphabet = ('A', 'C', 'G', 'T');
   my @motif_inputs = ();
   my @db_map = ();
   my @db_counts = ();
@@ -934,12 +933,13 @@ sub centrimo {
         centrimo_total_sites => $info_motif->{total_sites},
         sig => $log10_evalue 
       };
-      for (my $a = 0; $a < scalar(@alphabet); $a++) {
+      my $alph = $seqs->{ALPH};
+      for (my $a = 0; $a < $alph->size_core(); $a++) {
         my @column = ();
         for (my $i = 0; $i < $motif->{width}; $i++) {
           $column[$i] = $info_motif->{pwm}->[$i]->[$a];
         }
-        $motif->{pspm}->{$alphabet[$a]} = \@column;
+        $motif->{pspm}->{$alph->char($a)} = \@column;
       }
       push(@{$motifs}, $motif);
     }
