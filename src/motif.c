@@ -1154,8 +1154,6 @@ void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) 
       } else {
         *alph = alph_hold(db_alph);
       }
-    } else {
-      die("\"%s\" does not contain any motifs.\n", db_source);
     }
     // clean up motif reader
     mread_destroy(mread);
