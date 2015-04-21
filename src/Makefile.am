@@ -160,7 +160,7 @@ libcommon_la_SOURCES = \
   motif_regexp.c \
   motifs.c \
   motiph-scoring.c \
-  mtwist.h \
+  mtwist.c \
   object-list.c \
   order.c \
   data-block.c \
@@ -302,7 +302,7 @@ glam2_SOURCES = \
   glam2_output.c \
   glam2_recode3_20comp.c \
   glam2_site_sample.c \
-  glam2_util.c
+  glam2_util.c 
 
 glam2scan_CFLAGS = $(AM_CFLAGS)
 glam2scan_LDADD = libcommon.la
@@ -335,7 +335,7 @@ glam2mask_SOURCES = \
   glam2_glam2mask.c \
   glam2_alignment.c \
   glam2_fasta.c \
-  glam2_util.c
+  glam2_util.c 
 
 gomo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
 gomo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -344,8 +344,7 @@ gomo_SOURCES = \
   gomo_highlight.c \
   merger.c \
   ranksum_test.c \
-  read_csv.c \
-  mtwist.c
+  read_csv.c
 
 gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
 gomo_highlight_LDADD = libcommon.la

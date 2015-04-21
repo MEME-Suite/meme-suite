@@ -88,12 +88,16 @@ typedef struct  {
 
 typedef struct {
   char* filename;
-  MOTIF_T* motifs;
+  BOOLEAN_T revcomp;	// reverse complements included.
+  MOTIF_T* motifs;	// If revcomp==TRUE, every other
+			// index contains the RC copy of the 
+			// preceding motif.
   PSSM_T* pssms;
   MATRIX_T** odds;
   int* db_idx;
   ARRAY_T** pv_lookup;
-  int num;
+  int num_b4_rc;	// Number of motifs (not counting 
+			// reverse complements).
   ARRAY_T* bg_freqs;
 } rsc_motifs_t;
 
@@ -109,9 +113,9 @@ typedef struct {
 
 typedef struct {
   int f_rank;
+  double f_score;
   int pwm_rank;
   double pwm_score;
-  double f_score;
 } rsc_rank_t;
 
 

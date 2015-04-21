@@ -22,6 +22,7 @@
 #include <errno.h>
 #include <ctype.h>
 #include "dir.h"
+#include "mtwist.h" 	// must come before utils.h
 #include "utils.h"
 
 
@@ -1364,19 +1365,23 @@ char *get_job_description(const char* desc_file, const char* desc_message) {
   return desc;
 }
 
-/********************************************************************************
-Generate random integer in range 0..n-1
-********************************************************************************/
+/* Random integer between 0 (inclusive) and n (exclusive) */
+/* n must be > 0 and <= RAND_MAX+1 */
 int rand_int(const unsigned n) {  /* from C FAQ */
-  unsigned d, threshold, r;
   assert(n > 0);
   assert(n <= RAND_MAX + 1u);
-  d = (RAND_MAX + 1u) / n;
-  threshold = d * n;
-  do {
-    r = rand();
-  } while(r >= threshold);
-  return r / d;
+  unsigned r = mt_ldrand() * n;
+  return r;
+}
+
+/* Random double between 0 (inclusive) and n (exclusive) */
+/* n must be > 0 */
+double rand_dbl(const double n) {
+  assert(n == n);  /* check for NaN */
+  assert(n > 0);
+  assert(n <= DBL_MAX);  /* check for inf */
+  double r = mt_ldrand() * n;
+  return r;
 }
 
 /********************************************************************************
