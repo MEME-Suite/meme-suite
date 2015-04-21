@@ -71,6 +71,7 @@ or for a website install see `<website>/meme_<version>/doc/release-notes.html`
 2. To create a distribution tar ball meme_VERSION.tar.gz.  (Note: the version number 
 is set in configure.ac using variable AM_INIT_AUTOMAKE.)
 > cd meme  
+  hg purge --all
   ./bootstrap  
   ./configure --enable-web --enable-opt --enable-build-libxml2 --enable-build-libxslt  
-  make dist  
+  make dist
