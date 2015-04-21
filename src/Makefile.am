@@ -575,6 +575,7 @@ EXTRA_DIST = \
   motifs.h \
   motiph-scoring.h \
   mp.h \
+  mtwist.h \
   mtype.h \
   nrutil.h \
   object-list.h \
