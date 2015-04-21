@@ -77,9 +77,9 @@
 	  <pre>
 	    <code>ama -oc ama_out -pvalues &lt;motif_file&gt; &lt;fasta_sequence_file&gt; &lt;background_file&gt; </code>
           </pre> 
-	  <p>By default GOMo calculates uses the <i>p</i>-value given
+	  <p>By default GOMo uses the <i>p</i>-value given
           for each gene in the CisML file to rank the genes.  
-          Any sequence failing to provide a <i>p</i>-value will prompt GOMo to exit.
+          Any sequence failing to provide a <i>p</i>-value will cause GOMo to exit.
           The <span class="popt">--gs</span> switch causes GOMo to use the
           gene scores from the CisML file instead for ranking genes.</p>
         </div>
@@ -171,7 +171,7 @@
 	      <td class="popt">--gs</td><td>&nbsp;</td>
 	      <td>Use the scores contained in the CisML file for
 	      ranking genes.  Any sequence failing to provide a score 
-              will prompt GOMo to exit.</td>
+              will cause GOMo to exit.</td>
 	      <td>Use the <i>p</i>-values contained in the CisML file 
               for ranking genes.</td>
 	    </tr>

@@ -75,10 +75,10 @@ public class ShowSequenceDBs extends HttpServlet {
         out.set("category", new AllCategory(sequenceDBList));
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error loading sequence categories", e);
-        out.empty("content");
+        out.empty("category");
       }
     } else {
-      out.empty("content");
+      out.empty("category");
     }
     out.output(response.getWriter());
   }
