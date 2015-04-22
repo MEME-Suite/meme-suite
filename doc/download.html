@@ -9,7 +9,7 @@
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
     <style>
-      #downloads {
+      iframe {
         width: 100%;
         height: 500px;
         border-style:none;
@@ -36,7 +36,8 @@
       function resize_dl_frame() {
         var page, iframe, rect, scroll;      
         page = (document.compatMode === "CSS1Compat") ? document.documentElement : document.body;
-        iframe = document.getElementById("downloads");
+        iframe = document.querySelector("iframe");
+        if (iframe == null) return;
 
         rect = iframe.getBoundingClientRect();
         scroll = ((typeof window.pageYOffset !== "undefined") ?
@@ -53,7 +54,17 @@
       <h1>The MEME Suite</h1>
       <h2>Motif-based sequence analysis tools</h2>
     </div>
-    <iframe src="http://meme-suite.org/meme-software/index.html" id="downloads"></iframe>
+    <noscript><iframe src="http://meme-suite.org/meme-software/index.html"></iframe></noscript>
+    <script>
+      (function() {
+        // if you're reading this and wondering why on earth is he dynamically creating
+        // the iframe then the answer is browsers really really like to cache iframes...
+        var iframe = document.createElement("iframe");
+        iframe.id = "IF_" + new Date().getTime(); // prevent Safari from using old data.
+        iframe.src = "http://meme-suite.org/meme-software/index.html?nocache=" + new Date().getTime();
+        document.body.appendChild(iframe);
+      })();
+    </script>
   </body>
 </html>
 
