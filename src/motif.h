@@ -27,6 +27,27 @@
 typedef struct motif_t MOTIF_T;
 
 /***********************************************************************
+ * Set a boolean to true on the motif object.
+ * This exists to allow applications to store simple state on a motif.
+ ***********************************************************************/
+void set_motif_mark
+  (MOTIF_T* motif, int mark_no);
+
+/***********************************************************************
+ * Set a boolean to false on the motif object.
+ * This exists to allow applications to store simple state on a motif.
+ ***********************************************************************/
+void clear_motif_mark
+  (MOTIF_T* motif, int mark_no);
+
+/***********************************************************************
+ * Test a boolean on the motif object.
+ * This exists to allow applications to store simple state on a motif.
+ ***********************************************************************/
+bool test_motif_mark
+  (MOTIF_T* motif, int mark_no);
+
+/***********************************************************************
  * Get the index of the motif in the file. The first motif is indexed 1.
  ***********************************************************************/
 int get_motif_idx

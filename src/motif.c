@@ -97,6 +97,44 @@ static inline double position_information_content(
   return my_log2(asize) - H;
 }
 
+#define INT_BIT (((sizeof(int) / sizeof(char)) * CHAR_BIT) - 1)
+
+/***********************************************************************
+ * Set a boolean to true on the motif object.
+ * This exists to allow applications to store simple state on a motif.
+ ***********************************************************************/
+void set_motif_mark
+  (MOTIF_T* motif, int mark_no) 
+{
+  int bit_pos = mark_no + MOTIF_RESERVED_FLAGS;
+  if (mark_no < 0 || bit_pos > INT_BIT) die("Insufficent motif flag bits to mark %d", mark_no);
+  motif->flags |= (1 << bit_pos);
+}
+
+/***********************************************************************
+ * Set a boolean to false on the motif object.
+ * This exists to allow applications to store simple state on a motif.
+ ***********************************************************************/
+void clear_motif_mark
+  (MOTIF_T* motif, int mark_no)
+{
+  int bit_pos = mark_no + MOTIF_RESERVED_FLAGS;
+  if (mark_no < 0 || bit_pos > INT_BIT) die("Insufficent motif flag bits to mark %d", mark_no);
+  motif->flags &= ~(1 << bit_pos);
+}
+
+/***********************************************************************
+ * Test a boolean on the motif object.
+ * This exists to allow applications to store simple state on a motif.
+ ***********************************************************************/
+bool test_motif_mark
+  (MOTIF_T* motif, int mark_no) 
+{
+  int bit_pos = mark_no + MOTIF_RESERVED_FLAGS;
+  if (mark_no < 0 || bit_pos > INT_BIT) die("Insufficent motif flag bits to mark %d", mark_no);
+  return ((motif->flags & (1 << bit_pos)) != 0);
+}
+
 /***********************************************************************
  * Get the index of the motif in the file. The first motif is indexed 1.
  ***********************************************************************/

@@ -32,6 +32,7 @@ struct motif_t {
 
 #define MOTIF_HAS_AMBIGS 1
 #define MOTIF_BOTH_STRANDS 2
+#define MOTIF_RESERVED_FLAGS 2
 
 /***********************************************************************
  * Allocate memory for a MEME motif and initialize from score and
