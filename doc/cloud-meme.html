@@ -1,0 +1,328 @@
+<html>
+<head>
+<title>Administering MEME Suite in the Cloud</title>
+</head>
+<body>
+<h1>Administering MEME Suite in the Cloud</h1>
+<h2>Overview </h2>
+<p/>
+We provide two public web sites for the MEME Suite:
+<code>
+meme-suite.org
+</code>
+in the Google Compute Engine (GCE) cloud and
+<code>alternate.meme-suite.org</code>
+in the Amazon Web Services (AWS) cloud.
+Tomcat 7.0.57 is the web application server,
+and Sun Grid Engine (SGE) is the cluster management software.
+The GCE project id and number are
+<pre>
+Project ID: proven-now-838
+Project Number: 457989597605
+</pre>
+Currently 
+<code>cegrant@uw.edu</code>, <code>wnoble@uw.edu</code>, and 
+<code>t.bailey@imb.uq.edu.au</code>
+are the owners of the MEME Suite project in the GCE cloud.
+<code>cegrant</code>, <code>t.bailey</code>, and <code>wnoble</code>
+are the IAM administrators of the MEME Suite
+project in the AWS cloud. Contact Charles to be added to either project.
+<p/>
+Different tools were used to install and configure SGE in the two clouds.
+For AWS we used
+<a href="http://star.mit.edu/cluster">MIT Star-Cluster</a>.
+The Star-Cluster configuration file can be found in 
+<code>scripts/aws-cloud</code> in the MEME Suite repository.
+For GCE we used a modified version of
+<a
+href="https://github.com/GoogleCloudPlatform/solutions-google-compute-engine-cluster-for-grid-engine">google-compute-engine-cluster-for-grid-engine</a>
+The modified script can be found in <code>scripts/google-cloud</code>
+in the MEME Suite repository.
+Unless substantial changes to our systems are needed, it should not be
+necessary to use these scripts to rebuild the systems from scratch.
+The existing systems are available as bootable machine images in both 
+the GCE and AWS clouds.
+Regular snapshots of the systems and data are also taken and can be used to
+regenerate the system.
+
+<h2>Accounts</h2>
+<p/>
+The user account for overall managment of these sites is <code>ubuntu</code>.
+That account can <code>sudo</code> or <code>su</code> to <code>root</code>
+and take complete control of the system.
+The <code>ubuntu</code> user can also manage SGE on 
+<code>alternate.meme-suite.org</code>,
+but on <code>meme-suite.org</code> you must <code>su </code>to the
+<code>sgeadmin </code> account.
+The Tomcat server and MEME Suite web applications run under the 
+<code>meme </code> user account. 
+For security reasons this account doesn't have permission to <code>su</code> or
+<code>sudo</code>.
+However, it can stop and start the Tomcat server and install patches and
+updates to the MEME Suite software and databases.
+<p/>
+To obtain access to these accounts you must have your public key
+added to  the file <code>.ssh/authorized_keys</code> in the home directory for the account.
+Currently Tim and Charles have access to the <code>ubuntu</code> and
+<code>meme</code> accounts. If you
+need access, ask one of them to add your key.
+<p/>
+The commands to log in to our MEME Suite servers are:
+<pre>
+ssh ubuntu@meme-suite.org
+ssh ubuntu@alternate.meme-suite.org
+ssh meme@meme-suite.org
+ssh meme@alternate.meme-suite.org
+</pre>
+
+<h2>
+Important Directories
+</h2>
+<p/>
+In each cloud we maintain a separate disk for the 
+home directory of the <code>meme</code> user and another for the online databases.
+These disks are attached to the server instances as as they boot,
+and are then shared with the worker nodes via NFS.
+<table>
+<th>
+<tr>
+<td>Directory</td>
+<td>Contents</td>
+</tr>
+</th>
+<tr>
+<td><code>/home/meme</code></td>
+<td>Home directory for the <code>meme</code> user</td>
+</tr>
+<tr>
+<td><code>/home/meme/tomcat</code></td>
+<td>Base directory for Tomcat</td>
+</tr>
+<tr>
+<td><code>/home/meme/tomcat/bin</code></td>
+<td>Executable files for Tomcat</td>
+</tr>
+<tr>
+<td><code>/home/meme/tomcat/logs</code></td>
+<td>Log files for Tomcat</td>
+</tr>
+<tr>
+<td><code>/home/meme/tomcat/webapps/meme_4.10.1.war</code></td>
+<td>Web bundle for meme_4.10.1 web application. On startup Tomcat expands
+this file to create the <code>meme_4.10.1</code>directory</td>
+</tr>
+<tr>
+<td><code>/home/meme/tomcat/webapps/meme_4.10.1</code></td>
+<td>meme_4.10.1 web application</td>
+</tr>
+<tr>
+<td><code>/home/meme/tomcat/webapps/ROOT.war</code></td>
+<td>Web bundle for root URL for site, a soft link to
+<code>meme_4.10.1.war</code>. on startup Tomcat expands this file to create the
+<code>ROOT</code> directory.
+</td> 
+</tr>
+<tr>
+<td><code>/home/meme/tomcat/webapps/ROOT</code></td>
+<td>Root URL for site, a copy of <code>meme_4.10.1</code></td> 
+</tr>
+<tr>
+<td><code>/home/meme/tomcat/webapps/meme-software</code></td> 
+<td>Downloadable software and databases for MEME Suite, soft link to
+<code>/home/meme-data/meme-software</code></td>
+</tr>
+<tr>
+<td><code>/home/meme/tomcat/webapps/opal2</code></td>
+<td>Opal2 web application</td> 
+</tr>
+<tr>
+<td><code>/home/meme/tomcat/webapps/opal-jobs</code></td>
+<td>User files for all Opal applications</td>
+</tr>
+<tr>
+<td><code>/home/meme/src</code></td>
+<td>Source code for Meme Suite and other tools</td>
+</tr>
+<tr>
+<td><code>/home/meme-data</code></td>
+<td>Online databases for MEME Suite</td>
+</tr>
+<tr>
+<td><code>/home/meme-data/meme-software</code></td>
+<td>Downloadable software and databases for MEME Suite</td>
+</tr>
+</table>
+
+<h2>Managing Tomcat</h2>
+<p/>
+The Tomcat server runs using its default port: 8080. The firewall has been
+configured to redirect HTTP traffic from port 80 to port 8080.
+Note that each procedure has to be run on both servers.
+<p/>
+To start Tomcat:
+<ol>
+<li>Login as <code>meme</code> user.</li>
+<li>
+<code>cd /home/meme/tomcat</code>
+</li>
+<li>
+Run <code>bin/startup.sh</code>.
+</li>
+<li>
+Monitor <code>/home/tomcat/logs/catalina.out</code> to make sure Tomcat starts correctly.
+</li>
+</ol>
+
+<p/>
+To stop Tomcat:
+<ol>
+<li>Login as <code>meme</code> user.</li>
+<li>
+<code>cd /home/meme/tomcat/webapps/ROOT</code>.
+</li>
+<li>
+Edit news.txt to announce scheduled downtime.
+</li>
+<li>
+At the scheduled time,
+check to see if any jobs are currently running
+using <code>qstat</code>.
+Wait a decent interval for them to drain.
+They will continue running when Tomcat is shutdown,
+but Opal will loose track of them.
+Jobs that are waiting for an execution slot will be lost
+when Tomcat is shut down.
+</li>
+<li>
+<code>cd /home/meme/tomcat</code>.
+</li>
+<li>
+Run <code>bin/shutdown.sh</code>.
+</li>
+</ol>
+
+<p/>
+To upgrade or patch MEME Suite software
+(minor update, no change in version number):
+<ol>
+<li>Login as <code>meme</code> user.</li>
+<li>
+<code>cd /home/meme/tomcat/webapps/ROOT</code>.
+</li>
+<li>
+Edit <code>news.txt</code> to announce scheduled downtime.
+</li>
+<li>
+<code>cd /home/meme/src</code>.
+</li>
+<li>
+Download the new, pre-patched tarball.
+</li>
+<li>
+Remove current meme_4.10.1 directory.
+</li>
+<li>
+Unpack the tarball.
+</li>
+<li>
+<code>cd meme_4.10.1</code>
+</li>
+<li>
+Configure build using the existing configuration script:
+<pre>../configure.sh</pre>
+</li>
+<li>
+Build the patched version of MEME Suite:
+<pre>
+make &amp;&gt; make.log
+</pre>
+</li>
+<li>
+Check <code>make.log</code> for errors
+</li>
+<li>
+Run the smoke tests:
+<pre>
+make check
+</pre>
+</li>
+<li>
+Confirm that all the smoke tests pass.
+Don't run <code>make install</code> just yet!
+</li>
+<li>
+At the scheduled time,
+check to see if any jobs are currently running
+using <code>qstat</code>.
+Wait a decent interval for them to drain.
+They will continue running when Tomcat is shutdown,
+but Opal will loose track of them.
+Jobs that are waiting for an execution slot will be lost.
+</li>
+<pre>
+cd /home/meme/tomcat/
+</pre>
+Run
+<pre>
+bin/shutdown.sh
+</pre>
+<li>
+<pre>
+cd /home/meme/tomcat/webapps
+</pre>
+</li>
+<li>
+Remove the <code>meme_4.10.1</code> and <code>ROOT</code>
+directories:
+<pre>
+rm -r meme_4.10.1 ROOT
+</pre>
+</li>
+<li>
+<pre>
+cd /home/meme/src/meme_4.10.1
+</pre>
+</li>
+<li>
+Now you can run the installation:
+<pre>
+make install
+</pre>
+</li>
+<li>
+cd /home/meme-data/meme-software
+</li>
+<li>
+Copy the pre-patched tarball to 4.10.1.
+</li>
+<li>
+Copy the patch file to 4.10.1.
+</li>
+<li>
+Copy the readme file to 4.10.1
+</li>
+<li>
+Update <code>index.html</code> with links to new tarball, patches, and readme.
+Save the updated <code>index.html</code> file in the Meme Suite repository in
+<code>doc/download-index.html</code>.
+</li>
+<li>
+<pre>
+cd /home/meme/tomcat/
+</pre>
+</li>
+<li>
+Re-start tomcat:
+<pre>
+bin/startup.sh
+</pre>
+</li>
+<li>
+Monitor <code>/home/tomcat/logs/catalina.out</code> to make sure Tomcat starts correctly.
+</li>
+<li>
+Test the web site to make sure everything is working.
+</li>
+</ol>
+</body>
+</html>
