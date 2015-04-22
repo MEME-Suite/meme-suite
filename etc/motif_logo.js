@@ -19,27 +19,52 @@ var Alphabet = function(alphabet, background) {
   this.encode = {};
   this.encode2core = {};
   this.complement = {};
-  // map core symbols to index
-  for (i = 0; i < this.ncore; i++) {
-    this.encode2core[this.symbols[i].symbol] = i;
-    this.encode[this.symbols[i].symbol] = i;
-    aliases = this.symbols[i].aliases;
-    if (typeof aliases === "string") {
-      for (j = 0; j < aliases.length; j++) {
-        this.encode2core[aliases.charAt(j)] = i;
+  // check if all symbols are same case
+  var seen_uc = false;
+  var seen_lc = false;
+  var check_case = function (symbols) {
+    var s, sym;
+    if (typeof symbols === "string") {
+      for (s = 0; s < symbols.length; s++) {
+        sym = symbols.charAt(s);
+        if (sym >= 'a' && sym <= 'z') seen_lc = true;
+        else if (sym >= 'A' && sym <= 'Z') seen_uc = true;
       }
     }
+  };
+  for (i = 0; i < this.symbols.length; i++) {
+    check_case(this.symbols[i].symbol);
+    check_case(this.symbols[i].aliases);
+  }
+  var both_case = (seen_uc != seen_lc);
+  var update_array = function(array, symbols, index) {
+    var s, sym;
+    if (typeof symbols === "string") {
+      for (s = 0; s < symbols.length; s++) {
+        sym = symbols.charAt(s);
+        array[sym] = index;
+        if (both_case) {
+          if (sym >= 'a' && sym <= 'z') {
+            array[sym.toUpperCase()] = index;
+          } else if (sym >= 'A' && sym <= 'Z') {
+            array[sym.toLowerCase()] = index;
+          }
+        }
+      }
+    }
+  }
+  // map core symbols to index
+  for (i = 0; i < this.ncore; i++) {
+    update_array(this.encode2core, this.symbols[i].symbol, i);
+    update_array(this.encode, this.symbols[i].symbol, i);
+    update_array(this.encode2core, this.symbols[i].aliases, i);
+    update_array(this.encode, this.symbols[i].aliases, i);
   }
   // map ambigous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
-    this.encode[this.symbols[i].symbol] = i;
-    aliases = this.symbols[i].aliases;
-    if (typeof aliases === "string") {
-      for (j = 0; j < aliases.length; j++) {
-        this.encode[aliases.charAt(j)] = i;
-      }
-    }
+    update_array(this.encode, this.symbols[i].symbol, i);
+    update_array(this.encode, this.symbols[i].aliases, i);
     ambigs[this.symbols[i].equals] = i;
   }
   // determine complements
@@ -683,15 +708,9 @@ Pspm.prototype.copy = function() {
   return new Pspm(this);
 };
 
-Pspm.prototype.reverse_complement = function(alphabet) {
+Pspm.prototype.reverse = function() {
   "use strict";
-  var x, y, temp, i, row, c, temp_trim;
-  if (this.alph_length != alphabet.get_size_core()) {
-    throw new Error("The alphabet size does not match the size of the pspm.");
-  }
-  if (!alphabet.has_complement()) {
-    throw new Error("The specified alphabet can not be complemented.");
-  }
+  var x, y, temp, temp_trim;
   //reverse
   x = 0;
   y = this.motif_length-1;
@@ -702,18 +721,7 @@ Pspm.prototype.reverse_complement = function(alphabet) {
     x++;
     y--;
   }
-  //complement
-  for (x = 0; x < this.motif_length; x++) {
-    row = this.pspm[x];
-    for (i = 0; i < row.length; i++) {
-      c = alphabet.get_complement(i);
-      if (c < i) continue;
-      temp = row[i];
-      row[i] = row[c];
-      row[c] = temp;
-    }
-  }
-  // rc pssm (if defined)
+  // reverse pssm (if defined)
   if (typeof this.pssm !== "undefined") {
     //reverse
     x = 0;
@@ -725,6 +733,38 @@ Pspm.prototype.reverse_complement = function(alphabet) {
       x++;
       y--;
     }
+  }
+  //swap triming
+  temp_trim = this.ltrim;
+  this.ltrim = this.rtrim;
+  this.rtrim = temp_trim;
+  return this; //allow function chaining...
+};
+
+Pspm.prototype.reverse_complement = function(alphabet) {
+  "use strict";
+  var x, y, temp, i, row, c, temp_trim;
+  if (this.alph_length != alphabet.get_size_core()) {
+    throw new Error("The alphabet size does not match the size of the pspm.");
+  }
+  if (!alphabet.has_complement()) {
+    throw new Error("The specified alphabet can not be complemented.");
+  }
+  // reverse motif
+  this.reverse();
+  //complement
+  for (x = 0; x < this.motif_length; x++) {
+    row = this.pspm[x];
+    for (i = 0; i < row.length; i++) {
+      c = alphabet.get_complement(i);
+      if (c < i) continue;
+      temp = row[i];
+      row[i] = row[c];
+      row[c] = temp;
+    }
+  }
+  // complement pssm (if defined)
+  if (typeof this.pssm !== "undefined") {
     //complement
     for (x = 0; x < this.motif_length; x++) {
       row = this.pssm[x];
@@ -737,11 +777,6 @@ Pspm.prototype.reverse_complement = function(alphabet) {
       }
     }
   }
-  //swap triming
-  temp_trim = this.ltrim;
-  this.ltrim = this.rtrim;
-  this.rtrim = temp_trim;
-  //note that ambigs are ignored because they don't effect motifs
   return this; //allow function chaining...
 };
 
