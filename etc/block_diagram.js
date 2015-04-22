@@ -201,10 +201,12 @@ function _calculate_block_needle_drag_pos(e, data) {
   if (diff < 0) diff = 0;
   if (diff > dragable_length) diff = dragable_length;
   var pos = Math.round(diff / dragable_length * data.max);
+  if (pos > data.len) pos = data.len;
   return pos;
 }
 
 function _update_block_needle_drag(e, data, done) {
+  "use strict";
   var pos = _calculate_block_needle_drag_pos(e, data);
   // read the needle positions
   var left = parseInt(data.llabel.textContent, 10) - 1;
@@ -228,7 +230,7 @@ function _update_block_needle_drag(e, data, done) {
     }
   } else {
     if (data.isleft) {
-      if (pos >= data.right) pos = data.right - 1;
+      if (pos >= right) pos = right - 1;
       left = pos;
     } else {
       if (pos <= left) pos = left + 1;
