@@ -71,6 +71,8 @@
 #include "xml-out.h"
 #include "xml-util.h"
 
+#define BAD_MOTIF_MARK 0
+
  // error flag 
 bool errored = false;
  // printing 
@@ -990,17 +992,19 @@ static ARRAY_T* load_background(
 /************************************************************************/
 static int mark_correlated_motifs(
   double maxcorr, // maximum allowed corellation 
-  int nmotifs, // number of motifs  
+  ARRAYLST_T *all_motifs, // original motif list
   LO **los, // array of logodds matrices 
   MATRIX_T *corr // matrix of correlations
 )
 {
-  int i, j, ncorrelated;
+  int i, j, ncorrelated, nmotifs;
+  nmotifs = arraylst_size(all_motifs);
   ncorrelated = 0;
   for (i = 1; i < nmotifs; i++) { // from motif 
     for (j = 0; j < i; j++) { // to motif 
       if (!los[j]->is_bad && get_matrix_cell(i, j, corr) > maxcorr) {
         los[i]->is_bad = true;
+        set_motif_mark((MOTIF_T*)arraylst_get(i, all_motifs), BAD_MOTIF_MARK);
         ncorrelated++;
         break; //no point in comparing this motif further
       }
@@ -1398,6 +1402,9 @@ static void print_xml_motif(FILE *file, int db, MOTIF_T *motif, char *indent, ch
     fprintf(file, " nsites=\"%g\"", get_motif_nsites(motif));
   if (log_ev > -HUGE_VAL && log_ev < HUGE_VAL)
     fprintf(file, " evalue=\"%s\"", str_evalue(b, log_ev, 1));
+  if (test_motif_mark(motif, BAD_MOTIF_MARK)) {
+    fprintf(file, " bad=\"y\"");
+  }
   if (url && url[0] != '\0') {
     fprintf(file, "\n%s%s%surl=\"%s\"", indent, tab, tab, xmlify(url, b, true));
   }
@@ -1500,6 +1507,8 @@ char* output_mast_xml(
   if (xlate != NULL) {
     // sequence alphabet (if different)
     alph_print_xml(xlate_src_alph(xlate), "sequence_alphabet", "\t", "\t", out);
+    // translations symbols in to symbols out
+    fprintf(out, "\t<translate num_sequence=\"%d\" num_motif=\"%d\"/>\n", xlate_src_nsyms(xlate), 1);
   }
   // BACKGROUND
   //get the alphabet background source
@@ -2071,7 +2080,7 @@ int main (int argc, char *argv[])
   los_corr = motif_corr(used_count, los);
 
   // get list of motifs that should be removed 
-  nbad = mark_correlated_motifs(MAXCORR, used_count, los, los_corr);
+  nbad = mark_correlated_motifs(MAXCORR, all_motifs, los, los_corr);
 
   // remove highly correlated motifs from query 
   if (options.rem_corr && nbad) {

@@ -140,6 +140,12 @@ sub _handle_sequence_alphabet {
   $seq_alph->to_json($wr);
 }
 
+sub _handle_translate {
+  my ($info, $num_seq, $num_mot) = @_;
+  my $wr = $info->{wr};
+  $wr->num_prop("xlate", $num_seq);
+}
+
 sub _handle_background {
   my ($info, $from, $file, @probs) = @_;
   my $wr = $info->{wr};
@@ -182,7 +188,7 @@ sub _start_motifs {
 }
 
 sub _handle_motif {
-  my ($info, $db, $id, $alt, $len, $nsites, $evalue, $url, $pwm) = @_;
+  my ($info, $db, $id, $alt, $len, $nsites, $evalue, $bad, $url, $pwm) = @_;
   $info->{nmotifs} += 1;
   my $wr = $info->{wr};
   $wr->start_object_value();
@@ -192,6 +198,7 @@ sub _handle_motif {
   $wr->num_prop("len", $len);
   $wr->num_prop("nsites", $nsites) if (defined($nsites));
   $wr->str_prop("evalue", $evalue) if (defined($evalue));
+  $wr->bool_prop("bad", $bad) if (defined($bad));
   $wr->str_prop("url", $url) if $url;
   $wr->property("pwm");
   $wr->start_array_value();
@@ -298,6 +305,7 @@ sub _start_sequences {
 
 sub _start_sequence {
   my ($info, $db, $name, $comment, $length) = @_;
+  $info->{scores} = []; # False
   $info->{first_seg} = 1; # True
   my $wr = $info->{wr};
   $wr->start_object_value();
@@ -309,19 +317,42 @@ sub _start_sequence {
 
 sub _handle_score {
   my ($info, $strand, $combined_pvalue, $evalue, $frame) = @_;
+  my $pos = ($strand eq 'both' || $strand eq 'forward' ? 0 : 1);
+  while (scalar($info->{scores}) < $pos) {
+    push($info->{scores}, undef);
+  }
+  $info->{scores}->[$pos] = {
+    combined_pvalue => $combined_pvalue,
+    evalue => $evalue,
+    frame => $frame
+  };
+}
+
+sub _write_scores {
+  my ($info) = @_;
   my $wr = $info->{wr};
-  $wr->property('score_' . $strand);
-  $wr->start_object_value();
-  $wr->num_prop("combined_pvalue", $combined_pvalue);
-  $wr->num_prop("evalue", $evalue);
-  $wr->str_prop("frame", $frame) if defined $frame;
-  $wr->end_object_value();
+  $wr->property("score");
+  $wr->start_array_value();
+  for (my $i = 0; $i < scalar(@{$info->{scores}}); $i++) {
+    my $score = $info->{scores}->[$i];
+    if (defined($score)) {
+      $wr->start_object_value();
+      $wr->num_prop("combined_pvalue", $score->{combined_pvalue});
+      $wr->num_prop("evalue", $score->{evalue});
+      $wr->str_prop("frame", $score->{frame}) if (defined($score->{frame}));
+      $wr->end_object_value();
+    } else {
+      $wr->null_value();
+    }
+  }
+  $wr->end_array_value();
 }
 
 sub _start_seg {
   my ($info, $start_pos) = @_;
   my $wr = $info->{wr};
   if ($info->{first_seg}) {
+    &_write_scores($info);
     $wr->property("segs");
     $wr->start_array_value();
     $info->{first_seg} = 0; # False
@@ -361,7 +392,9 @@ sub _end_seg {
 sub _end_sequence {
   my ($info) = @_;
   my $wr = $info->{wr};
-  unless ($info->{first_seg}) {
+  if ($info->{first_seg}) {
+    &_write_scores($info);
+  } else {
     $wr->end_array_value();
   }
   $wr->end_object_value();
@@ -399,6 +432,8 @@ sub transform_data {
     handle_command_line => \&_handle_command_line,
     handle_settings => \&_handle_settings,
     handle_alphabet => \&_handle_alphabet,
+    handle_sequence_alphabet => \&_handle_sequence_alphabet,
+    handle_translate => \&_handle_translate,
     handle_background => \&_handle_background,
     start_motif_dbs => \&_start_motif_dbs,
     handle_motif_db => \&_handle_motif_db,

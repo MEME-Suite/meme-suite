@@ -1,6 +1,6 @@
 var mast_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 var mast_seq_alphabet = (data.sequence_alphabet == null ? mast_alphabet : new Alphabet(data.sequence_alphabet));
-var xnum = (data.sequence_alphabet == null ? 1 : 3); // TODO include in data, assuming DNA to protein
+var xnum = (data.xlate == null ? 1 : data.xlate);
 
 function redraw_annotated_sequence(tbody, first_display) {
   var strands, annoboxcont, annobox, linelen, seqidx, maxlen, sequence, range;
@@ -67,20 +67,25 @@ function delayed_rewrap() {
  * Make a colourised sequence.
  */
 function make_seq(seq, alphabet) {
-  var i, j, letter, lbox, sbox;
+  var i, j, letter, letter_i, lbox, sbox;
   if (alphabet == null) alphabet = mast_alphabet;
   sbox = document.createElement("span");
   for (i = 0; i < seq.length; i = j) {
     letter = seq.charAt(i);
+    letter_i = mast_alphabet.get_index(letter);
     for (j = i+1; j < seq.length; j++) {
-      if (seq.charAt(j) !== letter) {
+      if (mast_alphabet.get_index(seq.charAt(j)) !== letter_i) {
         break;
       }
     }
-    lbox = document.createElement("span");
-    lbox.style.color = mast_alphabet.get_colour(mast_alphabet.get_index(letter));
-    lbox.appendChild(document.createTextNode(seq.substring(i, j)));
-    sbox.appendChild(lbox);
+    if (letter_i != -1)  {
+      lbox = document.createElement("span");
+      lbox.style.color = mast_alphabet.get_colour(letter_i);
+      lbox.appendChild(document.createTextNode(seq.substring(i, j)));
+      sbox.appendChild(lbox);
+    } else {
+      sbox.appendChild(document.createTextNode(seq.substring(i, j)));
+    }
   }
   return sbox;
 }
@@ -143,7 +148,7 @@ function action_btn_rc(e) {
 
 function make_preview_logo(motif, alphabet, rc) {
   var pspm = new Pspm(motif.pwm);
-  if (rc) pspm.reverse_complement(alphabet);
+  if (data.sequence_alphabet == null && rc) pspm.reverse_complement(alphabet);
   var logo = new Logo(alphabet);
   logo.add_pspm(pspm);
   var canvas = document.createElement('canvas');
@@ -280,15 +285,22 @@ function make_hit_popup(container, block, sequence, seg, hit) {
   return function(evt) {
     "use strict";
     var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
-    var motif, pspm;
+    var motif, pspm, parts;
     if (!evt) var evt = window.event;
     pop = make_hit_popup.pop;
     if (evt.type === "mouseover") {
       if (pop) return;
       pop = clone_template("t_hit_info");
       motif = data.motifs[hit.idx];
+      var hit_len = motif.len * xnum;
       pspm = new Pspm(motif.pwm);
-      if (hit.rc) pspm.reverse_complement(mast_alphabet);
+      if (hit.rc) {
+        if (data.sequence_alphabet == null) {
+          pspm.reverse_complement(mast_alphabet);
+        } else {
+          pspm.reverse();
+        }
+      }
       var logo = new Logo(mast_alphabet, {x_axis_hidden: true, y_axis: false, xlate_nsyms: xnum});
       logo.add_pspm(pspm);
       /*
@@ -298,10 +310,10 @@ function make_hit_popup(container, block, sequence, seg, hit) {
       if (fsize > lflank.length && hit.pos > lflank.length) {
         lflank = string_mult("-", Math.min(hit.pos, fsize) - lflank.length) + lflank;
       }
-      var seq = seg.data.substr(hit.pos - seg.pos, motif.len);
-      var rflank = seg.data.substr(hit.pos - seg.pos + motif.len, fsize);
-      if (fsize > rflank.length && sequence.length > (hit.pos + motif.len + rflank.length)) {
-        rflank += string_mult("-", Math.min(sequence.length - (hit.pos + motif.len), fsize) - rflank.length);
+      var seq = seg.data.substr(hit.pos - seg.pos, hit_len);
+      var rflank = seg.data.substr(hit.pos - seg.pos + hit_len, fsize);
+      if (fsize > rflank.length && sequence.length > (hit.pos + hit_len + rflank.length)) {
+        rflank += string_mult("-", Math.min(sequence.length - (hit.pos + hit_len), fsize) - rflank.length);
       }
       var match = hit.match.replace(/ /g, "\u00A0");
       if (xnum > 1) {
@@ -312,19 +324,31 @@ function make_hit_popup(container, block, sequence, seg, hit) {
       var canvas = document.createElement('canvas');
       canvas.className = "motif_box";
       canvas.height = 0;
-      canvas.width = motif.len * xnum * ($("ruler").offsetWidth / 5);
+      canvas.width = hit_len * ($("ruler").offsetWidth / 5);
       draw_logo_on_canvas(logo, canvas, false);
       set_tvar(pop, "tvar_logo_pad", lflank);
       set_tvar(pop, "tvar_logo", canvas);
       set_tvar(pop, "tvar_match_pad", lflank);
       set_tvar(pop, "tvar_match", match);
+      if (data.sequence_alphabet != null) {
+        var xlate = hit.translation;
+        if (xnum > 1) {
+          parts = xlate.split('');
+          parts.push(""); // need to add to last item too
+          xlate = parts.join(string_mult("\u00A0", xnum - 1));
+        }
+        set_tvar(pop, "tvar_xlate_pad", lflank);
+        set_tvar(pop, "tvar_xlate", make_seq(xlate));
+      } else {
+        pop.querySelector("xlate").style.display = "none";
+      }
       set_tvar(pop, "tvar_lflank", lflank);
       set_tvar(pop, "tvar_hit", make_seq(seq));
       set_tvar(pop, "tvar_rflank", rflank);
       set_tvar(pop, "tvar_motif", motif.id);
       set_tvar(pop, "tvar_pvalue", hit.pvalue.toExponential(1));
       set_tvar(pop, "tvar_start", hit.pos + 1);
-      set_tvar(pop, "tvar_end", hit.pos + motif.len);
+      set_tvar(pop, "tvar_end", hit.pos + hit_len);
       document.body.appendChild(pop);
       position_popup(block, pop);
       make_hit_popup.pop = pop;
@@ -405,13 +429,11 @@ function make_seq_row1(max_seq_len, sequence) {
   // name
   add_text_cell(row, sequence.name);
   // evalue
-  if (data.settings.strand_handling == "combine") {
-    add_text_cell(row, sequence.score_both.evalue.toExponential(1));
-  } else if (data.settings.strand_handling == "norc" || data.settings.strand_handling == "unstranded") {
-    add_text_cell(row, sequence.score_forward.evalue.toExponential(1));
+  if (data.settings.strand_handling != "separate") {
+    add_text_cell(row, sequence.score[0].evalue.toExponential(1));
   } else {
-    ev1 = (sequence.score_forward != null ? sequence.score_forward.evalue : null);
-    ev2 = (sequence.score_reverse != null ? sequence.score_reverse.evalue : null);
+    ev1 = (sequence.score[0] != null ? sequence.score[0].evalue : null);
+    ev2 = (sequence.score[1] != null ? sequence.score[1].evalue : null);
     add_text_cell(row, (ev1 != null ? ev1.toExponential(1) : "--"), (ev1 == null || (ev2 != null && ev1 > ev2) ? "dim" : ""));
     add_text_cell(row, "/");
     add_text_cell(row, (ev2 != null ? ev2.toExponential(1) : "--"), (ev2 == null || (ev1 != null && ev2 > ev1) ? "dim" : ""));
@@ -451,13 +473,11 @@ function make_seq_row2(maxlen, seqidx, sequence) {
   infobox.querySelector(".comment").textContent = sequence.comment;
   var pv1_box = infobox.querySelector(".pv_1");
   var pv2_box = infobox.querySelector(".pv_2");
-  if (data.settings.strand_handling == "combine") {
-    pv1_box.textContent = sequence.score_both.combined_pvalue.toExponential(1);
-  } else if (data.settings.strand_handling == "norc" || data.settings.strand_handling == "unstranded") {
-    pv1_box.textContent = sequence.score_forward.combined_pvalue.toExponential(1);
+  if (data.settings.strand_handling != "separate") {
+    pv1_box.textContent = sequence.score[0].combined_pvalue.toExponential(1);
   } else {
-    var pv1 = (sequence.score_forward != null ? sequence.score_forward.combined_pvalue : null);
-    var pv2 = (sequence.score_reverse != null ? sequence.score_reverse.combined_pvalue : null);
+    var pv1 = (sequence.score[0] != null ? sequence.score[0].combined_pvalue : null);
+    var pv2 = (sequence.score[1] != null ? sequence.score[1].combined_pvalue : null);
     pv1_box.textContent = (pv1 != null ? pv1.toExponential(1) : "--");
     pv1_box.className = (pv1 == null || (pv2 != null && pv1 > pv2) ? "dim" : "");
     pv2_box.textContent = (pv2 != null ? pv2.toExponential(1) : "--");
@@ -563,7 +583,13 @@ function make_annoseq_pvalues(sequence, strand, line_start, line_end) {
 function make_annoseq_motif(sequence, strand, line_start, line_end) {
   var line =  make_annoseq_hit(sequence, strand, line_start, line_end, function(hit, motif, pos_start, pos_end) {
     var pspm = new Pspm(motif.pwm);
-    if (hit.rc) pspm = pspm.copy().reverse_complement(mast_alphabet);
+    if (hit.rc) {
+      if (data.sequence_alphabet == null) {
+        pspm.reverse_complement(mast_alphabet);
+      } else {
+        pspm.reverse();
+      }
+    }
     var logo = new Logo(mast_alphabet, {x_axis_hidden: true, y_axis: false,
       xlate_nsyms: xnum, xlate_start: pos_start - hit.pos, xlate_end: pos_end - hit.pos});
     logo.add_pspm(pspm);
@@ -592,14 +618,20 @@ function make_annoseq_match(sequence, strand, line_start, line_end) {
 
 function make_annoseq_translation(sequence, strand, line_start, line_end) {
   return make_annoseq_hit(sequence, strand, line_start, line_end, function(hit, motif, pos_start, pos_end) {
-    return make_seq(hit.translation.substring(pos_start - hit.pos, pos_end - hit.pos), mast_seq_alphabet);
+    var translation = hit.translation;
+    if (xnum > 1) {
+      var parts = translation.split('');
+      parts.push("");
+      translation = parts.join(string_mult("\u00A0", xnum - 1));
+    }
+    return make_seq(translation.substring(pos_start - hit.pos, pos_end - hit.pos), mast_alphabet);
   });
 }
 
 function make_annoseq_sequence(sequence, strand, line_start, line_end) {
   var line = document.createElement("div");
   line.className = "sequence sequence_line";
-  var i, j, seg, hit, motif, joiner, grey_seq, seg_end_pos, hit_end_pos;
+  var i, j, seg, hit, motif, hit_len, joiner, grey_seq, seg_end_pos, hit_end_pos;
   var start_pos = document.createElement("div");
   start_pos.className = "line_start";
   start_pos.appendChild(document.createTextNode(line_start + 1));
@@ -622,7 +654,8 @@ function make_annoseq_sequence(sequence, strand, line_start, line_end) {
       if (hit.pos >= line_end) break;
       if (hit.rc ? strand > 0 : strand < 0) continue;
       motif = data.motifs[hit.idx];
-      if ((hit.pos + motif.len) <= line_start) continue;
+      hit_len = motif.len * xnum;
+      if ((hit.pos + hit_len) <= line_start) continue;
       if (pos < hit.pos) {
         grey_seq = document.createElement("span");
         grey_seq.className = "joiner";
@@ -630,7 +663,7 @@ function make_annoseq_sequence(sequence, strand, line_start, line_end) {
         line.appendChild(grey_seq);
         pos = hit.pos;
       }
-      hit_end_pos = Math.min(hit.pos + motif.len, line_end);
+      hit_end_pos = Math.min(hit.pos + hit_len, line_end);
       line.appendChild(make_seq(seg.data.substring(pos - seg.pos, hit_end_pos - seg.pos), mast_seq_alphabet));
       pos = hit_end_pos;
     }
@@ -748,15 +781,8 @@ function make_other_settings() {
   var bad_motifs = 0;
   var colour_index = 0;
   for (i = 0; i < data.motifs.length; i++) {
-    data.motifs[i].bad = false;
-    for (j = 0; j < i; j++) {
-      if (data.motifs[j].bad) continue;
-      if (data.correlation[i][j] > data.settings.max_correlation) {
-        data.motifs[i].bad = true;
-        bad_motifs++;
-        break;
-      }
-    }
+    if (typeof data.motifs[i].bad !== "boolean") data.motifs[i].bad = false;
+    if (data.motifs[i].bad) bad_motifs++;
     if (!data.settings.remove_correlated || !data.motifs[i].bad) data.motifs[i].colour_index = colour_index++;
     else data.motifs[i].colour_index = null;
   }

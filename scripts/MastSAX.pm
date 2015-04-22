@@ -71,6 +71,7 @@ my $ST_IN_MOTIFS = [
       {ATR => 'length', VAL => $int_re},
       {ATR => 'nsites', OPT => $int_re},
       {ATR => 'evalue', OPT => $num_re},
+      {ATR => 'bad', OPT => \&_yn},
       {ATR => 'url', OPT => $nospace_re}],
     TO => [
       {ELE => 'pos', RPT => $RPT_ALO, SILENT => 1, START => \&_start_ele_pos}, 
@@ -120,6 +121,10 @@ my $ST_IN_MAST = [
       {ATR => 'name', VAL => $text_re}]},
   {ELE => 'sequence_alphabet', RPT => $RPT_OPT, TO => $ST_IN_SEQUENCE_ALPHABET, START => \&_start_sequence_alphabet, END => \&_end_sequence_alphabet, SILENT => 1, ATRS => [
       {ATR => 'name', VAL => $text_re}]},
+  {ELE => 'translate', RPT => $RPT_OPT, ATRS => [
+      {ATR => 'num_sequence', VAL => $int_re},
+      {ATR => 'num_motif', VAL => $int_re}
+    ]},
   {ELE => 'background', START => \&_handle_ele_background},
   {ELE => 'motif_dbs', TO => [
     {ELE => 'motif_db', RPT => $RPT_ALO, ATRS => [
@@ -479,12 +484,14 @@ sub _start_sequence_alphabet {
 sub _end_sequence_alphabet {
   my ($self) = @_;
   $self->{sequence_alphabet}->parse_done();
-  $self->call('handle_sequence_alphabet', $self->{sequence_alphabet});
+  $self->_call('handle_sequence_alphabet', $self->{sequence_alphabet});
   return ();
 }
 
 sub _sequence_alphabet_letter {
   my ($self, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
+  $colour = hex($colour) if defined $colour;
+  # store IDs of sequence alphabet
   $self->{sequence_alphabet}->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
   $self->{sequence_alphabet_symbols} .= $symbol;
   $self->{sequence_alphabet_symbols} .= $aliases if defined($aliases);
@@ -506,14 +513,14 @@ sub _handle_ele_background {
 }
 
 sub _start_ele_motif {
-  my ($self, $db, $id, $alt, $length, $nsites, $evalue, $url) = @_;
+  my ($self, $db, $id, $alt, $length, $nsites, $evalue, $bad, $url) = @_;
   $self->{matrix} = [];
-  return ($db, $id, $alt, $length, $nsites, $evalue, $url);
+  return ($db, $id, $alt, $length, $nsites, $evalue, $bad, $url);
 }
 
 sub _end_ele_motif {
-  my ($self, $db, $id, $alt, $length, $nsites, $evalue, $url) = @_;
-  $self->_call('handle_motif', $db, $id, $alt, $length, $nsites, $evalue, $url, $self->{matrix});
+  my ($self, $db, $id, $alt, $length, $nsites, $evalue, $bad, $url) = @_;
+  $self->_call('handle_motif', $db, $id, $alt, $length, $nsites, $evalue, $bad, $url, $self->{matrix});
   return ();
 }
 
