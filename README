@@ -75,3 +75,6 @@ is set in configure.ac using variable AM_INIT_AUTOMAKE.)
   ./bootstrap  
   ./configure --enable-web --enable-opt --enable-build-libxml2 --enable-build-libxslt  
   make dist
+  cd doc/examples
+  create_examples.pl
+  scp examples.tgz FIXME
