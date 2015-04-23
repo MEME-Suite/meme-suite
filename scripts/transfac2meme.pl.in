@@ -190,7 +190,7 @@ while ($line = <$matrix_fp>) {
       my $name = ($use_numbers ? $num_motifs + 1 : $matrix_name);
       my $alt = ($use_numbers ? $matrix_name : $this_name);
       my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'row', 1, $pseudo_total, id => $name, alt => $alt, url => $url);
-      print(STDERR join("\n", @{$errors}), "\n") if @{$errors};
+      print(STDERR join("\n", @{$errors}, $name), "\n") if @{$errors};
       $num_bad++ unless $motif;
       print intern_to_meme($motif, $print_logodds, 1, !($num_motifs++)) if $motif;
     } else {
