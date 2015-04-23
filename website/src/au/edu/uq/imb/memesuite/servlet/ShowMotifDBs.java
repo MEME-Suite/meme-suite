@@ -16,9 +16,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -34,8 +32,6 @@ public class ShowMotifDBs extends HttpServlet {
   private ServletContext context;
   private HTMLTemplate template;
   private HTMLTemplate categoryTemplate;
-  private HTMLTemplate listingTemplate;
-  private HTMLTemplate motifTemplate;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.motifdb");
 
@@ -46,9 +42,7 @@ public class ShowMotifDBs extends HttpServlet {
     context = this.getServletContext();
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/show_motif_dbs.tmpl");
-    categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
-    listingTemplate = categoryTemplate.getSubtemplate("listing");
-    motifTemplate = listingTemplate.getSubtemplate("motif");
+    categoryTemplate = template.getSubtemplate("category");
   }
 
   @Override
@@ -77,13 +71,13 @@ public class ShowMotifDBs extends HttpServlet {
     HTMLSub out = template.toSub();
     if (motifDBList != null) {
       try {
-        out.getSub("content").set("category", new AllCategories(motifDBList));
+        out.set("category", new AllCategory(motifDBList));
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error reading motif categories", e);
-        out.empty("content");
+        out.empty("category");
       }
     } else {
-      out.empty("content");
+      out.empty("category");
     }
     out.output(response.getWriter());
   }
@@ -146,7 +140,7 @@ public class ShowMotifDBs extends HttpServlet {
           (shortOnly ? "1" : "0") +"\" alphabets=\"" +
           SQL.enumsToInt(allowedAlphabets) + "\">");
       for (Listing listing : listingView) {
-        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeHTML(listing.getName()) +
+        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeForXML(listing.getName()) +
             "\" a=\"" + SQL.enumsToInt(listing.getAlphabets()) + "\"/>");
       }
       out.println("</listings>");
@@ -177,7 +171,7 @@ public class ShowMotifDBs extends HttpServlet {
       out.print(motifDB.getDescription());
       out.println("]]></description>");
       for (MotifDBFile file : motifDB.getMotifFiles()) {
-        out.println("<file src=\"" +WebUtils.escapeHTML(file.getFileName()) +
+        out.println("<file src=\"" +WebUtils.escapeForXML(file.getFileName()) +
             "\" count=\"" + file.getMotifCount() + "\" cols=\"" +
             file.getTotalCols() + "\" min=\"" + file.getMinCols() +
             "\" max=\"" + file.getMaxCols() + "\" />");
@@ -191,57 +185,16 @@ public class ShowMotifDBs extends HttpServlet {
 
   }
 
-  private class AllCategories extends HTMLSubGenerator<Category> {
-    private MotifDBList motifDBList;
-
-    private AllCategories(MotifDBList motifDBList) throws SQLException{
+  private class AllCategory extends HTMLSubGenerator<Category> {
+    private AllCategory(MotifDBList motifDBList) throws SQLException{
       super(motifDBList.getCategories(false, EnumSet.allOf(Alphabet.class)));
-      this.motifDBList = motifDBList;
     }
 
     @Override
     protected HTMLSub transform(Category item) {
       HTMLSub out = categoryTemplate.toSub();
-      try {
-        out.set("listing", new AllListingsOfCategory(motifDBList, item.getID()));
-      } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error reading motif listings", e);
-        out.empty("listing");
-      }
-      return out;
-    }
-  }
-
-  private class AllListingsOfCategory extends HTMLSubGenerator<Listing> {
-    private MotifDBList motifDBList;
-
-    public AllListingsOfCategory(MotifDBList motifDBList, long id) throws SQLException {
-      super(motifDBList.getListings(id));
-      this.motifDBList = motifDBList;
-    }
-
-    @Override
-    protected HTMLSub transform(Listing item) {
-      HTMLSub out = listingTemplate.toSub();
+      out.set("id", item.getID());
       out.set("name", item.getName());
-      out.set("description", item.getDescription());
-      try {
-        MotifDB motifDB = motifDBList.getMotifListing(item.getID());
-        List<HTMLSub> motifSubs = new ArrayList<HTMLSub>();
-        for (MotifDBFile motifDBFile : motifDB.getMotifFiles()) {
-          HTMLSub motifSub = motifTemplate.toSub();
-          motifSub.set("file", motifDBFile.getFileName());
-          motifSub.set("count", motifDBFile.getMotifCount());
-          motifSub.set("min", motifDBFile.getMinCols());
-          motifSub.set("max", motifDBFile.getMaxCols());
-          motifSub.set("average", String.format("%.1f", motifDBFile.getAverageCols()));
-          motifSubs.add(motifSub);
-        }
-        out.set("motif", motifSubs);
-      } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error reading motifs of listing", e);
-        out.empty("motif");
-      }
       return out;
     }
   }

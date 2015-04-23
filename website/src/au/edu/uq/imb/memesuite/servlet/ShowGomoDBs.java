@@ -117,7 +117,7 @@ public class ShowGomoDBs extends HttpServlet {
       out.println("<listings category=\"" + categoryId + "\">");
       while (listingView.hasNext()) {
         Listing listing = listingView.next();
-        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeHTML(listing.getName()) + "\"/>");
+        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeForXML(listing.getName()) + "\"/>");
       }
       out.println("</listings>");
     } catch (SQLException e) {

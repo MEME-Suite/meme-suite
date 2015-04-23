@@ -134,9 +134,9 @@ public class ComponentMotifs extends PageComponent {
     if (subtitle != null) motifs.set("subtitle", subtitle);
     if (embedMotifs != null) {
       motifs.getSub("embed_section").set("prefix", prefix).set("data",
-          WebUtils.escapeHTML(embedMotifs));
+          WebUtils.escapeForXML(embedMotifs));
       if (embedName != null) {
-        motifs.getSub("embed_section").set("name", WebUtils.escapeHTML(embedName));
+        motifs.getSub("embed_section").set("name", WebUtils.escapeForXML(embedName));
       }
       defaultOption = DefaultOption.EMBED;
     } else {
@@ -226,7 +226,7 @@ public class ComponentMotifs extends PageComponent {
           try {
             selections.add(new Selection(id));
           } catch (IllegalArgumentException e) {
-            feedback.whine("A motif identifier \"" + WebUtils.escapeHTML(id) +
+            feedback.whine("A motif identifier \"" + WebUtils.escapeForXML(id) +
                 "\" in the filter field for the " + fieldName +
                 " does not fit the allowed pattern.");
           }

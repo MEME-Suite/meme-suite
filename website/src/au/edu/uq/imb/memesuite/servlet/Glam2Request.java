@@ -76,7 +76,7 @@ public class Glam2Request extends HttpServlet {
     parameters.add((parameter.toSub().set("name", "aln_name").
         set("value", "alignment_" + index)));
     parameters.add(parameter.toSub().set("name", "aln_embed").
-        set("value", WebUtils.escapeHTML(aln)));
+        set("value", WebUtils.escapeForXML(aln)));
     out.set("parameter", parameters);
     resp.setContentType("text/html; charset=UTF-8");
     out.output(resp.getWriter());
@@ -117,7 +117,7 @@ public class Glam2Request extends HttpServlet {
     out.set("tool", "tomtom");
     List<HTMLSub> parameters = new ArrayList<HTMLSub>();
     parameters.add(parameter.toSub().set("name", "motifs_embed").
-        set("value", WebUtils.escapeHTML(builder.toString())));
+        set("value", WebUtils.escapeForXML(builder.toString())));
     out.set("parameter", parameters);
     resp.setContentType("text/html; charset=UTF-8");
     out.output(resp.getWriter());
@@ -132,13 +132,13 @@ public class Glam2Request extends HttpServlet {
     // set the sequences
     String sequences = WebUtils.paramRequire(req, "data");
     parameters.add(parameter.toSub().set("name", "sequences_embed").
-        set("value", WebUtils.escapeHTML(sequences)));
+        set("value", WebUtils.escapeForXML(sequences)));
 
     // set the name of the sequences from the original
     String seqFileName = req.getParameter("seq_file");
     if (seqFileName != null) {
       parameters.add(parameter.toSub().set("name", "sequences_name").
-          set("value", WebUtils.escapeHTML(seqFileName)));
+          set("value", WebUtils.escapeForXML(seqFileName)));
     }
 
     // Get the value for -n .
@@ -166,7 +166,7 @@ public class Glam2Request extends HttpServlet {
         String value = req.getParameter(paramName);
         if (value == null) continue;
         parameters.add(parameter.toSub().set("name", name).
-            set("value", WebUtils.escapeHTML(value)));
+            set("value", WebUtils.escapeForXML(value)));
       }
     }
 
