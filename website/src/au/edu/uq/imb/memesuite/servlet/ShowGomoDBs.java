@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
+import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -116,7 +117,7 @@ public class ShowGomoDBs extends HttpServlet {
       out.println("<listings category=\"" + categoryId + "\">");
       while (listingView.hasNext()) {
         Listing listing = listingView.next();
-        out.println("<l i=\"" + listing.getID() + "\" n=\"" + listing.getName() + "\"/>");
+        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeHTML(listing.getName()) + "\"/>");
       }
       out.println("</listings>");
     } catch (SQLException e) {
