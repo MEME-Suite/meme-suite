@@ -13,27 +13,23 @@
     <link rel="stylesheet" type="text/css" href="block_diagram.css">
     <link rel="stylesheet" type="text/css" href="mast_template.css">
   </head>
-  <body>
+  <body data-autobtns>
     <span class="sequence ruler" id="ruler">ACGTN</span>
 
     <!-- HELP POPUPS -->
     <div class="pop_content" id="pop_motif_id">
       <p>The name of the motif.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_alt">
       <p>The alternate name of the motif.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_width">
       <p>The width of the motif. No gaps are allowed in motifs supplied to MAST
         as it only works for motifs of a fixed width.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_bmatch">
       <p>The sequence that would achieve the best possible match score and its
         reverse complement for nucleotide motifs.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_similarity">
       <p>MAST computes the pairwise correlations between each pair of motifs. 
@@ -44,65 +40,62 @@
         the accuracy of the combined scores. Pairs of motifs with higher
         correlations should be removed from the query. Correlations above the
         supplied threshold are shown highlighed. </p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sdb_name">
       <p>The name of the sequence database file.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sdb_count">
       <p>The number of sequences in the database.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sdb_residues">
       <p>The number of residues in the sequence database.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sdb_lastmod">
       <p>The date of the last modification to the sequence database.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_mdb_name">
       <p>The name of the motif database file.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_mdb_lastmod">
       <p>The date of the last modification to the motif database.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_nos">
       <p>This diagram shows the normal spacing of the motifs specified to MAST.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sequence">
       <p>The name of the sequence. This maybe be linked to search a sequence database for the sequence name.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
-      <p>The <a href="#evalue_doc"><i>E</i>-value</a> of the sequence.</p>
+      <p>The <a href="javascript:help_refine('pop_sequence_evalue')"
+        ><i>E</i>-value</a> of the sequence.</p>
       <p>If strands were scored separately then there will be two 
       <i>E</i>-values for the sequence separated by a slash (/). The score for the
       provided sequence will be first and the score for the reverse-complement
       will be second.
       </p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_diagram" style="width:500px;">
       <p>The block diagram shows the best non-overlapping tiling of motif matches on the sequence.</p>
       <ul style="padding-left: 1em; margin-top:5px;">
         <li>The length of the line shows the length of a sequence relative to all the other sequences.</li>
-        <li>A block is shown where the <a href="#pos_pvalue_doc" >positional <i>p</i>-value</a>
-          of a motif is less (more significant) than the significance threshold which is 0.0001 by default.</li>
-        <li>If a significant motif match (as specified above) overlaps other significant motif matches then 
-          it is only displayed as a block if its <a href="#pos_pvalue_doc" >positional <i>p</i>-value</a> 
-          is less (more significant) then the product of the <a href="#pos_pvalue_doc" >positional 
-          <i>p</i>-values</a> of the significant matches that it overlaps.</li>
+        <li>A block is shown where the <a
+          href="javascript:help_refine('pop_pos_pvalue')" >positional
+          <i>p</i>-value</a>
+          of a motif is less (more significant) than the significance threshold
+          which is 0.0001 by default.</li>
+        <li>If a significant motif match (as specified above) overlaps other
+        significant motif matches then it is only displayed as a block if its
+        <a href="javascript:help_refine('pop_pos_pvalue')"
+          >positional <i>p</i>-value</a> is less (more significant) then the
+        product of the <a href="javascript:help_refine('pop_pos_pvalue')"
+          >positional <i>p</i>-values</a> of the significant matches that it
+        overlaps.</li>
         <li>The position of a block shows where a motif has matched the sequence.</li>
         <li>The width of a block shows the width of the motif relative to the length of the sequence.</li>
         <li>The colour and border of a block identifies the matching motif as in the legend.</li>
         <li>The height of a block gives an indication of the significance of the match as 
           taller blocks are more significant. The height is calculated to be proportional 
-          to the negative logarithm of the <a href="#pos_pvalue_doc" >positional <i>p</i>-value</a>, 
+          to the negative logarithm of the <a href="javascript:help_refine('pop_pos_pvalue')" >positional <i>p</i>-value</a>, 
           truncated at the height for a <i>p</i>-value of 1e-10.</li>
           <li>Hovering the mouse cursor over the block causes the display of the motif name 
             and other details in the hovering text.</li>
@@ -110,24 +103,20 @@
           displayed below the line are matches to the reverse-complement of the given sequence.</li>
         <li>Complementable alphabet only; when strands are scored separately then blocks may overlap on opposing strands.</li>
       </ul>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sequence_description">
       <p>The description appearing after the identifier in the fasta file used to specify the sequence.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_combined_pvalue">
-      <p>The <a href="#combined_pvalue_doc">combined <i>p</i>-value</a> of the
-      sequence.<p>
+      <p>The <a href="javascript:help_refine('pop_seq_comb_pvalue')"
+        >combined <i>p</i>-value</a> of the sequence.<p>
       <p>If strands were scored separately with a complementable alphabet then
       there will be two <i>p</i>-values for the sequence separated by a slash (/). 
       The score for the given sequence will be first and the score for the
       reverse-complement will be second.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_frame">
       <p>This indicates the offset used for translation of the DNA.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_annotated_sequence">
       <p>The annotated sequence shows a portion of the sequence with the
@@ -141,17 +130,50 @@
       occur so you can choose to display only one strand at a time. This is done
       by selecting "Matches on given strand" or "Matches on opposite strand"
       from the drop-down list.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_name">
       <p>The name of the alphabet symbol.</p>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_bg">
       <p>The frequency of the alphabet symbol as defined by the background model.</p>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_pos_score">
+      <p>The score for the match of a position in a sequence to a motif is
+      computed by by summing the appropriate entry from each column of the
+      position-dependent scoring matrix that represents the motif. Sequences
+      shorter than one or more of the motifs are skipped.</p>
+    </div>
+    <div class="pop_content" id="pop_pos_pvalue">
+      <p>The position p-value of a match is the probability of a single random
+      subsequence of the length of the motif <a 
+        href="javascript:help_refine('pop_pos_score')">scoring</a> at least as
+      well as the observed match.</p>
+    </div>
+    <div class="pop_content" id="pop_seq_pvalue">
+        <p>The sequence p-value of a score is defined as the probability of a
+        random sequence of the same length containing some match with as good or
+        better a <a href="javascript:help_refine('pop_pos_score')">score</a>.</p>
+    </div>
+    <div class="pop_content" id="pop_seq_comb_pvalue">
+        <p>The combined p-value of a sequence measures the strength of the match
+        of the sequence to all the motifs and is calculated by</p>
+        <ol>
+          <li>finding the <a href="javascript:help_refine('pop_pos_score')">score</a>
+          of the single best match of each motif to the sequence (best matches
+          may overlap),</li>
+          <li>calculating the <a href="javascript:help_refine('pop_seq_pvalue')"
+            >sequence p-value</a> of each score,</li>
+          <li>forming the product of the p-values,</li>
+          <li>taking the p-value of the product.</li>
+        </ol>
+    </div>
+    <div class="pop_content" id="pop_sequence_evalue">
+      <p>The E-value of a sequence is the expected number of sequences in a
+      random database of the same size that would match the motifs as well as
+      the sequence does and is equal to the <a
+        href="javascript:help_refine('pop_seq_comb_pvalue')">combined p-value</a> of
+      the sequence times the number of sequences in the database.</p>
     </div>
 
     <!-- TEMPLATES -->
@@ -418,57 +440,8 @@
       <script>make_other_settings();</script>
     </div>
 
-    <div id="doc" class="header">
-      <h2>Documentation</h2>
-      <span><a href="#inputs">Prev</a>&nbsp;<a href="#program">Next</a>&nbsp;<a href="#">Top</a></span>
-    </div>
-    <div id="doc" class="box">
-      <h4>Scoring</h4>
-      <p>MAST scores sequences using the following measures.</p>
-      <h5 id="score_doc">Position score calculation</h5>
-      <div class="doc">
-        <p>
-          The score for the match of a position in a sequence to a motif is computed by by summing the appropriate entry 
-          from each column of the position-dependent scoring matrix that represents the motif. Sequences shorter than 
-          one or more of the motifs are skipped.
-        </p>
-      </div>
-      <h5 id="pos_pvalue_doc">Position <i>p</i>-value</h5>
-      <div class="doc">
-        <p>
-          The position p-value of a match is the probability of a single random subsequence of the length of the motif 
-          scoring at least as well as the observed match.
-        </p>
-      </div>
-      <h5 id="seq_pvalue_doc">Sequence <i>p</i>-value</h5>
-      <div class="doc">
-        <p>
-          The sequence p-value of a score is defined as the probability of a random sequence of the same length containing 
-          some match with as good or better a score.
-        </p>
-      </div>
-      <h5 id="combined_pvalue_doc">Combined <i>p</i>-value</h5>
-      <div class="doc">
-        <p>The combined p-value of a sequence measures the strength of the match of the sequence to all the motifs and is calculated by</p>
-        <ol>
-          <li>finding the score of the single best match of each motif to the sequence (best matches may overlap),</li>
-          <li>calculating the sequence p-value of each score,</li>
-          <li>forming the product of the p-values,</li>
-          <li>taking the p-value of the product.</li>
-        </ol>
-      </div>
-      <h5 id="evalue_doc">Sequence <i>E</i>-value</h5>
-      <div class="doc">
-        <p>
-          The E-value of a sequence is the expected number of sequences in a random database of the same size that would match 
-          the motifs as well as the sequence does and is equal to the combined p-value of the sequence times the number of 
-          sequences in the database.
-        </p>
-      </div>
-    </div>
-
     <div id="program" class="bar">
-      <div style="text-align:right;"><a href="#doc">Prev</a>&nbsp;<a href="#top">Top</a></div>
+      <div style="text-align:right;"><a href="#inputs">Prev</a>&nbsp;<a href="#top">Top</a></div>
       <div class="subsection">
         <h5 id="version">MAST version <span id="release_version"></span></h5>
         (Release date: <span id="release_date"></span>)

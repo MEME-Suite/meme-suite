@@ -156,30 +156,9 @@ function position_popup(anchor, popup, position) {
   popup.style.top = p_y + "px";
 }
 
-/*
- * help_popup
- *
- * Moves around help pop-ups so they appear
- * below an activator.
- */
-function help_popup(activator, popup_id) {
-  "use strict";
+function lookup_help_popup(popup_id) {
   var _body, pop, info;
-  // set default values
-  if (typeof help_popup.popup === "undefined") {
-    help_popup.popup = null;
-  }
-  if (typeof help_popup.activator === "undefined") {
-    help_popup.activator = null;
-  }
-  if (typeof(activator) == "undefined") { // no activator so hide
-    if (help_popup.popup) {
-      help_popup.popup.style.display = 'none';
-      help_popup.popup = null;
-    }
-    return;
-  }
-  pop = $(popup_id);
+  pop = document.getElementById(popup_id);
   if (pop == null) {
     _body = document.getElementsByTagName("body")[0];
     pop = document.createElement("div");
@@ -195,23 +174,119 @@ function help_popup(activator, popup_id) {
     // when something is already wrong I don't think that's too much of a problem
     _body.insertBefore(pop, _body.firstChild);
   }
-  if (pop == help_popup.popup) {
+  if (document.getElementsByTagName('body')[0].hasAttribute("data-autobtns")) {
+    if (!/\bauto_buttons\b/.test(pop.className)) {
+      pop.className += " auto_buttons";
+      var back_btn_sec = document.createElement("div");
+      back_btn_sec.className = "nested_only pop_back_sec";
+      var back_btn = document.createElement("span");
+      back_btn.className = "pop_back";
+      back_btn.appendChild(document.createTextNode("<< back"));
+      back_btn.addEventListener("click", function(e) {
+        help_return();
+      }, false);
+      back_btn_sec.appendChild(back_btn);
+      pop.insertBefore(back_btn_sec, pop.firstChild);
+      var close_btn_sec = document.createElement("div");
+      close_btn_sec.className = "pop_close_sec";
+      var close_btn = document.createElement("span");
+      close_btn.className = "pop_close";
+      close_btn.appendChild(document.createTextNode("close"));
+      close_btn.addEventListener("click", function(e) {
+        help_popup();
+      }, false);
+      close_btn_sec.appendChild(close_btn);
+      pop.appendChild(close_btn_sec);
+    }
+  }
+  return pop;
+}
+
+/*
+ * help_popup
+ *
+ * Moves around help pop-ups so they appear
+ * below an activator.
+ */
+function help_popup(activator, popup_id) {
+  "use strict";
+  var pop;
+  // set default values
+  if (typeof help_popup.popup === "undefined") {
+    help_popup.popup = [];
+  }
+  if (typeof help_popup.activator === "undefined") {
+    help_popup.activator = null;
+  }
+  var last_pop = (help_popup.popup.length > 0 ? help_popup.popup[help_popup.popup.length - 1] : null);
+  if (typeof(activator) == "undefined") { // no activator so hide
+    if (last_pop != null) {
+      last_pop.style.display = 'none';
+      help_popup.popup = [];
+    }
+    return;
+  }
+  pop = lookup_help_popup(popup_id);
+  if (pop == last_pop) {
     if (activator == help_popup.activator) {
       //hide popup (as we've already shown it for the current help button)
-      help_popup.popup.style.display = 'none';
-      help_popup.popup = null;
+      last_pop.style.display = 'none';
+      help_popup.popup = [];
       return; // toggling complete!
     }
-  } else if (help_popup.popup != null) {
+  } else if (last_pop != null) {
     //activating different popup so hide current one
-    help_popup.popup.style.display = 'none';
+    last_pop.style.display = 'none';
   }
-  help_popup.popup = pop;
+  help_popup.popup = [pop];
   help_popup.activator = activator;
-
+  toggle_class(pop, "nested", false);
   //must make the popup visible to measure it or it has zero width
   pop.style.display = 'block';
   position_popup(activator, pop);
+}
+
+/*
+ * help_refine
+ * 
+ * Intended for links within a help popup. Stores a stack of state so
+ * you can go back.
+ */
+function help_refine(popup_id) {
+  if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
+    throw new Error("Can not refine a help popup when one is not shown!");
+  }
+  var pop = lookup_help_popup(popup_id);
+  var last_pop = help_popup.popup[help_popup.popup.length - 1];
+  if (pop == last_pop) return; // slightly odd, but no real cause for alarm
+  help_popup.popup.push(pop);
+  toggle_class(pop, "nested", true);
+  last_pop.style.display = "none";
+  //must make the popup visible to measure it or it has zero width
+  pop.style.display = "block";
+  position_popup(help_popup.activator, pop);
+}
+
+/*
+ * help_return
+ * 
+ * Intended for links within a help popup. Stores a stack of state so
+ * you can go back.
+ */
+function help_return() {
+  if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
+    throw new Error("Can not return to a earlier help popup when one is not shown!");
+  }
+  var last_pop = help_popup.popup.pop();
+  last_pop.style.display = "none";
+  var pop = (help_popup.popup.length > 0 ? help_popup.popup[help_popup.popup.length - 1] : null);
+  if (pop != null) {
+    toggle_class(pop, "nested", help_popup.popup.length > 1);
+    pop.style.display = "block";
+    position_popup(help_popup.activator, pop);
+  } else {
+    help_popup.activator = null;
+  }
 }
 
 /*
@@ -528,7 +603,7 @@ function setup_help() {
 
 function setup_scrollpad() {
   "use strict";
-  if (document.getElementsByTagName('body')[0].hasAttribute("data-scrollpad") != null && document.getElementById("scrollpad") == null) {
+  if (document.getElementsByTagName('body')[0].hasAttribute("data-scrollpad") && document.getElementById("scrollpad") == null) {
     window.addEventListener("resize", update_scroll_pad, false);
     update_scroll_pad();
   }

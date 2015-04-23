@@ -340,7 +340,7 @@ function make_hit_popup(container, block, sequence, seg, hit) {
         set_tvar(pop, "tvar_xlate_pad", lflank);
         set_tvar(pop, "tvar_xlate", make_seq(xlate));
       } else {
-        pop.querySelector("xlate").style.display = "none";
+        pop.querySelector("div.xlate").style.display = "none";
       }
       set_tvar(pop, "tvar_lflank", lflank);
       set_tvar(pop, "tvar_hit", make_seq(seq));
