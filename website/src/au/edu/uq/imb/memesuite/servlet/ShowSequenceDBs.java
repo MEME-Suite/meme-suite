@@ -143,7 +143,7 @@ public class ShowSequenceDBs extends HttpServlet {
           SQL.enumsToInt(allowedAlphabets) + "\">");
       while (listingView.hasNext()) {
         Listing listing = listingView.next();
-        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeHTML(listing.getName()) +
+        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeForXML(listing.getName()) +
             "\" a=\"" + SQL.enumsToInt(listing.getAlphabets()) + "\"/>");
       }
       out.println("</listings>");
@@ -152,36 +152,6 @@ public class ShowSequenceDBs extends HttpServlet {
     } finally {
       if (out != null) out.close();
     }
-  }
-
-  private String escapeXMLAttribute(String value) {
-    StringBuilder out = new StringBuilder(value);
-    for (int i = 0; i < out.length();) {
-      String rep;
-      switch (out.charAt(i)) {
-        case '<':
-          rep = "&lt;";
-          break;
-        case '>':
-          rep = "&gt;";
-          break;
-        case '"':
-          rep = "&quot;";
-          break;
-        case '&':
-          rep = "&amp;";
-          break;
-        case '\'':
-          rep = "&apos;";
-          break;
-        default:
-          i++;
-          continue;
-      }
-      out.replace(i, i+1, rep);
-      i += rep.length();
-    }
-    return out.toString();
   }
 
   private void outputXmlVersionsOfListing(HttpServletResponse response,
@@ -200,8 +170,8 @@ public class ShowSequenceDBs extends HttpServlet {
         listingDescription = ver.getListingDescription();
       }
       out = response.getWriter();
-      out.println("<versions listing=\"" + listingId + "\" name=\"" + escapeXMLAttribute(listingName) +
-          "\" description=\"" + escapeXMLAttribute(listingDescription) + "\" short=\"" +
+      out.println("<versions listing=\"" + listingId + "\" name=\"" + WebUtils.escapeForXML(listingName) +
+          "\" description=\"" + WebUtils.escapeForXML(listingDescription) + "\" short=\"" +
           (shortOnly ? "1" : "0") + "\" alphabets=\"" + SQL.enumsToInt(allowedAlphabets) + "\">");
       for (SequenceVersion version : versions) {
         out.println("<version id=\"" + version.getEdition() + "\" name=\"" +
@@ -214,7 +184,7 @@ public class ShowSequenceDBs extends HttpServlet {
               " count=\"" + file.getSequenceCount() + "\"" + " min=\"" + file.getMinLength() + "\"" +
               " max=\"" + file.getMaxLength() + "\"" + " avg=\"" + file.getAverageLength() + "\"" +
               " total=\"" + file.getTotalLength() + "\"" +
-              " description=\"" + escapeXMLAttribute(file.getDescription()) + "\"" +
+              " description=\"" + WebUtils.escapeForXML(file.getDescription()) + "\"" +
               "/>");
         }
         out.println("</version>");

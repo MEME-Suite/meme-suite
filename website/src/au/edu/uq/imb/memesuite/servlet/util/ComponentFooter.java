@@ -7,7 +7,7 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
 import javax.servlet.ServletException;
 
-import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.escapeHTML;
+import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.escapeForXML;
 
 /**
  * Component to display the page footer.
@@ -25,7 +25,7 @@ public class ComponentFooter extends PageComponent {
     HTMLSub sub = tmplFooter.getSubtemplate("component").toSub();
     sub.set("version", msp.getVersion());
     sub.set("help_email", msp.getDeveloperContact());
-    sub.set("help_email_enc", escapeHTML(msp.getDeveloperContact()));
+    sub.set("help_email_enc", escapeForXML(msp.getDeveloperContact()));
     return sub;
   }
 

@@ -318,7 +318,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       SequenceDataSource sequenceFile = (SequenceDataSource)sequence;
       if (sequenceFile.getOriginalName() != null) {
         value.append(", from the file <span class=\"file\">");
-        value.append(WebUtils.escapeHTML(sequenceFile.getOriginalName()));
+        value.append(WebUtils.escapeForXML(sequenceFile.getOriginalName()));
         value.append("</span>");
         if (!sequenceFile.getName().equals(sequenceFile.getOriginalName())) {
           value.append(" which was renamed to <span class=\"file\">");
@@ -329,9 +329,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     } else if (sequence instanceof SequenceDB) {
       SequenceDB sequenceDB = (SequenceDB)sequence;
       value.append(", from the database <span class=\"file\">");
-      value.append(WebUtils.escapeHTML(sequenceDB.getListingName()));
+      value.append(WebUtils.escapeForXML(sequenceDB.getListingName()));
       value.append("</span> version <span class=\"file\">");
-      value.append(WebUtils.escapeHTML(sequenceDB.getVersion()));
+      value.append(WebUtils.escapeForXML(sequenceDB.getVersion()));
       value.append("</span>");
     }
     value.append('.');
@@ -380,7 +380,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       MotifDataSource motifFile = (MotifDataSource)motif;
       if (motifFile.getOriginalName() != null) {
         value.append(", from the file <span class=\"file\">");
-        value.append(WebUtils.escapeHTML(motifFile.getOriginalName()));
+        value.append(WebUtils.escapeForXML(motifFile.getOriginalName()));
         value.append("</span>");
         if (!motifFile.getName().equals(motifFile.getOriginalName())) {
           value.append(" which was renamed to <span class=\"file\">");
@@ -441,9 +441,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   private String describeFile(NamedFileDataSource file, String text) {
     StringBuilder value = new StringBuilder();
     String originalFile = "<span class=\"file\">" +
-        WebUtils.escapeHTML(file.getOriginalName()) + "</span>";
+        WebUtils.escapeForXML(file.getOriginalName()) + "</span>";
     String safeFile = "<span class=\"file\">" +
-        WebUtils.escapeHTML(file.getName()) + "</span>";
+        WebUtils.escapeForXML(file.getName()) + "</span>";
     int i = 0;
     while (i < text.length()) {
       int pos1 = text.indexOf("!!SAFE-NAME!!", i);
@@ -483,7 +483,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     String description = data.description();
     if (description != null) {
       detailRows.add(rowTemplate.toSub().set("name", "Description").
-              set("value", WebUtils.escapeHTML(description)).
+              set("value", WebUtils.escapeForXML(description)).
           set("class", "odd preformatted"));
       rowEven = true;
     }
