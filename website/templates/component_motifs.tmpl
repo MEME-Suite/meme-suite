@@ -56,9 +56,10 @@
         <a href="../doc/motif_conversion.html">motif conversion scripts</a>
         or manually following the 
         <a href="../doc/meme-format.html">MEME motif format</a> guidelines.</dd>
-        <dt><b>Databases</b></dt>
-        <dd>When this option is available you can select the particular motif database 
-        desired from the list below it.&ensp;
+        <dt><b>Databases (select category)</b></dt>
+        <dd>When this option is available you can select the category of
+        motif database desired from the list below it. Then select the motif
+        database from the displayed list.&ensp;
         Consult the 
         <a href="../db/motifs">motif database documentation</a> 
         for descriptions of all the DNA and RNA motif databases present on this MEME Suite server.
@@ -264,6 +265,14 @@ TAGGTCACA</textarea>
       and dash '-'.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_input_motifs_db">
+      <p>Select the desired motif database.</p>
+      <p>Consult the <a href="../db/motifs">motif database documentation</a> 
+      for descriptions of all the DNA and RNA motif databases present on this
+      MEME Suite server.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
       
     <!--{/help}-->
     <form>
@@ -277,22 +286,22 @@ TAGGTCACA</textarea>
               <select class="motif_source meme" name="${prefix}_source">
                 <optgroup label="User supplied">
                   <!--{text_option}-->
-                  <option value="text" ${selected}>Type in motifs</option>
+                  <option value="text" XXXXselectedXXXX>Type in motifs</option>
                   <!--{/text_option}-->
                   <!--{file_option}-->
-                  <option value="file" ${selected}>Upload motifs</option>
+                  <option value="file" XXXXselectedXXXX>Upload motifs</option>
                   <!--{/file_option}-->
                   <!--{embed_option}-->
-                  <option value="embed" ${selected}>Submitted motifs</option>
+                  <option value="embed" XXXXselectedXXXX>Submitted motifs</option>
                   <!--{/embed_option}-->
                 </optgroup>
-                <!--{db_options}-->
-                <optgroup label="Databases">
-                  <!--{db_option}-->
-                  <option value="${id}" ${selected}>${name}</option>
-                  <!--{/db_option}-->
+                <!--{cat_options}-->
+                <optgroup label="Databases (select category)">
+                  <!--{cat_option}-->
+                  <option value="${id}" XXXXselectedXXXX>${name}</option>
+                  <!--{/cat_option}-->
                 </optgroup>
-                <!--{/db_options}-->
+                <!--{/cat_options}-->
               </select>
               <span class="motif_file motif_debug">
                 <span class="background"></span>
@@ -318,6 +327,16 @@ TAGGTCACA</textarea>
                   <textarea spellcheck="false" wrap="off"></textarea>
                 </div>
               </div>
+              <!--{db_section}-->
+              <div class="motif_db">
+                <select class="listing meme" name="${prefix}_db_listing" disabled>
+                  <optgroup label="Databases">
+                  <option value="">...</option>
+                  </optgroup>
+                </select>
+                <div class="help" data-topic="pop_input_motifs_db"></div>
+              </div>
+              <!--{/db_section}-->
               <!--{filter_section}-->
               <div class="motif_filter enabopt">
               <input type="checkbox" value="1" name="${prefix}_filter_on">

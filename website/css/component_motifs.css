@@ -19,6 +19,7 @@ div.motif_input > select.motif_text_alphabet,
 div.motif_input > div.motif_text,
 div.motif_input > span.motif_file, 
 div.motif_input > div.motif_embed,
+div.motif_input > div.motif_db,
 div.motif_input > div.motif_filter {
   /* hide until active */
   display: none;
@@ -44,6 +45,10 @@ div.motif_input.embed > div.motif_embed {
   display: block;
 }
 
+div.motif_input.db > div.motif_db {
+  display: block;
+}
+
 div.motif_input.text > select.motif_source, div.motif_input.file > select.motif_source {
   max-width: 10em;
 }
@@ -56,6 +61,10 @@ div.motif_input > select.motif_source {
 }
 
 div.motif_input > select.motif_text_alphabet {
+  margin: 2px;
+}
+
+div.motif_input > div.motif_db > select.listing {
   margin: 2px;
 }
 

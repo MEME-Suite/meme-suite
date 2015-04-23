@@ -18,6 +18,7 @@ import java.io.PrintWriter;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -53,7 +54,10 @@ public class ShowMotifDBs extends HttpServlet {
   @Override
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
-    if (request.getParameter("listing") != null) {
+    if (request.getParameter("category") != null) {
+      outputXmlListingsOfCategory(response, getId(request, "category"),
+          isShortOnly(request), allowedAlphabets(request));
+    } else if (request.getParameter("listing") != null) {
       outputXmlListing(response, getId(request, "listing"));
     } else {
       display(response);
@@ -96,6 +100,61 @@ public class ShowMotifDBs extends HttpServlet {
       throw new ServletException("Parameter '" + name + "' is not a integer value.", e);
     }
     return id;
+  }
+
+  private boolean isShortOnly(HttpServletRequest request) throws ServletException{
+    String value = request.getParameter("short");
+    if (value == null) return false;
+    boolean shortOnly;
+    try {
+      shortOnly = Integer.parseInt(value, 2) != 0;
+    } catch (NumberFormatException e) {
+      throw new ServletException("Parameter 'short' is not a binary value.", e);
+    }
+    return shortOnly;
+  }
+
+  private EnumSet<Alphabet> allowedAlphabets(HttpServletRequest request) throws ServletException {
+    String value = request.getParameter("alphabets");
+    if (value == null) return EnumSet.allOf(Alphabet.class);
+    EnumSet<Alphabet> allowedAlphabets;
+    try {
+      allowedAlphabets = SQL.intToEnums(Alphabet.class, Integer.parseInt(value, 10));
+    } catch (NumberFormatException e) {
+      throw new ServletException("Parameter 'alphabets' is not a bitset.", e);
+    } catch (IllegalArgumentException e) {
+      throw new ServletException("Parameter 'alphabets' is not a bitset", e);
+    }
+    return allowedAlphabets;
+  }
+
+  private void outputXmlListingsOfCategory(HttpServletResponse response,
+      long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
+      throws IOException, ServletException {
+    MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
+    response.setContentType("application/xml; charset=UTF-8");
+    // turn off caching
+//    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
+//    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
+//    response.setDateHeader("Expires", 0); // Proxies.
+    PrintWriter out = null;
+    try {
+      List<Listing> listingView = motifDBList.getListings(categoryId, shortOnly, allowedAlphabets);
+      out = response.getWriter();
+      out.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+      out.println("<listings category=\"" + categoryId + "\" short=\"" +
+          (shortOnly ? "1" : "0") +"\" alphabets=\"" +
+          SQL.enumsToInt(allowedAlphabets) + "\">");
+      for (Listing listing : listingView) {
+        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeHTML(listing.getName()) +
+            "\" a=\"" + SQL.enumsToInt(listing.getAlphabets()) + "\"/>");
+      }
+      out.println("</listings>");
+    } catch (SQLException e) {
+      throw new ServletException(e);
+    } finally {
+      if (out != null) out.close();
+    }
   }
 
 
