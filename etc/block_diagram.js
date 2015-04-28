@@ -344,6 +344,15 @@ function make_block_container(is_stranded, has_both_strands, max_seq_len, seq_le
   return container;
 }
 
+function make_block_label(container, max_seq_len, pos, length, message) {
+  "use strict";
+  var label = document.createElement("div");
+  label.className = "block_label";
+  label.style.left = (((pos + (length / 2)) / max_seq_len) * 100) + "%";
+  label.appendChild(document.createTextNode(message));
+  container.appendChild(label);
+}
+
 function make_block(container, max_seq_len,
     site_pos, site_len, site_pvalue, site_rc, site_colour_index, site_secondary) {
   "use strict";

@@ -34,7 +34,7 @@ div.header > span {
   bottom: 0;
 }
 
-table.seqs_table {
+table.seqs_table, table.nos_table {
   width: 100%;
 }
 

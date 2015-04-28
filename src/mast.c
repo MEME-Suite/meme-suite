@@ -1564,7 +1564,7 @@ char* output_mast_xml(
       } else {
         // length is not a bug, this diagram is not scaled to the units of the sequence
         gap = nos_space[i] - prev_len;
-        fprintf(out, "\t\t<expect gap=\"%d\" idx=\"%d\"/>\n", pos, gap);
+        fprintf(out, "\t\t<expect gap=\"%d\" idx=\"%d\"/>\n", gap, pos);
       }
       prev_len = get_motif_length((MOTIF_T*)arraylst_get(pos, all_motifs));
     }

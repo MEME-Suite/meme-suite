@@ -385,26 +385,10 @@
         <h4 id="nos">Nominal Order and Spacing <div class="help" data-topic="pop_nos"></div></h4>
         <div class="pad">
           <p>The expected order and spacing of the motifs.</p>
-          <table style="width:100%;">
-            <tr>
-              <td class="block_td">
-                <!-- TODO blocks -->
-                <div class="block_container">
-                  <div class="block_rule"></div>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="block_td" style="color: blue;">
-                <!-- TODO ruler -->
-                <div class="block_container" >
-                </div>
-              </td>
-            </tr>
-          </table>
+          <table class="nos_table" id="nos_table"></table>
         </div>
       </div>
-      <script>$("nos_sec").style.display = (typeof data.nos == "undefined" ? "none" : "block");</script>
+      <script>make_nos_diagram();</script>
       
       <h4>Other Settings</h4>
       <table id="tbl_settings" class="inputs hide_advanced">

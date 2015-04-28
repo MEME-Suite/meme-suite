@@ -249,6 +249,49 @@ function make_motifs_table() {
   return tbl;
 }
 
+function make_nos_diagram() {
+  var i, row, container;
+  if (data.nos == null) {
+    $("nos_sec").style.display = "none";
+    return;
+  }
+  var len = 0;
+  for (i = 0; i < data.nos.length; i++) {
+    if (i > 0) {
+      len += data.nos[i].gap;
+    }
+    len += data.motifs[data.nos[i].idx].len * xnum;
+  }
+  var edge = Math.max(1, Math.round(len / 10));
+  var full_len = len + (edge * 2);
+  var table = $("nos_table");
+  row = document.createElement("tr");
+  container = make_block_container(
+      mast_seq_alphabet.has_complement(),
+      data.settings.strand_handling != "norc",
+      full_len, full_len);
+  var pos = edge;
+  var motif, gap;
+  for (i = 0; i < data.nos.length; i++) {
+    if (i > 0) {
+      gap = data.nos[i].gap;
+      if (gap > 0) {
+        make_block_label(container, full_len, pos, gap, "" + gap);
+      }
+      pos += gap;
+    }
+    motif = data.motifs[data.nos[i].idx];
+    make_block(container, full_len,
+        pos, motif.len * xnum, 1e-10, 
+        false, motif.colour_index, false);
+    pos += motif.len * xnum;
+  }
+  add_cell(row, container, "block_td");
+  var tbody = document.createElement("tbody");
+  tbody.appendChild(row);
+  table.appendChild(tbody);
+}
+
 function clone_template(template) {
   "use strict";
   var node, help_btns, i, button, new_button;
