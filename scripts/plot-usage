@@ -283,13 +283,13 @@ END {
   printf("%s )\n", xtics) > com;
   print "set xlabel '", min_year, "-", max_year, "' offset 0,-2 font '1,40'" > com
   if (t == 1) {
-    printf("set ylabel 'USERS PER %s' offset 1,0 font '1,40'\n", freq) > com
+    printf("set ylabel 'USERS / %s' offset 1,0 font '1,40'\n", freq) > com
   } else if (t == 2) {  
-    printf("set ylabel 'MAX RUNS PER %s' offset 1,0 font '1,40'\n", freq) > com
+    printf("set ylabel 'MAX RUNS / %s' offset 1,0 font '1,40'\n", freq) > com
   } else if (t == 3) {  
-    printf("set ylabel 'CPU HOURS PER %s' offset 1,0 font '1,40'\n", freq) > com
+    printf("set ylabel 'CPU HOURS / %s' offset 1,0 font '1,40'\n", freq) > com
   } else {
-    printf("set ylabel 'RUNS PER %s' offset 1,0 font '1,40'\n", freq) > com
+    printf("set ylabel 'RUNS / %s' offset 1,0 font '1,40'\n", freq) > com
   }
   print "set xrange [0:", x, "]" > com
   print "set yrange [0:", ymax, "]" > com
