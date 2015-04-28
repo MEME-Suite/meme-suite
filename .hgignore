@@ -32,6 +32,7 @@ syntax: regexp
 ^updatedb.jar$
 ^website\.mk$
 .*\.iml$
+^out/
 
 # dir: m4
 ^m4/.*\.m4$
