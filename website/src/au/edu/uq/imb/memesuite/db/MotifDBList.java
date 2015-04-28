@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.db;
 
 import java.io.*;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.logging.Level;
@@ -145,6 +146,7 @@ public class MotifDBList extends DBList {
   }
 
   protected static void importMotifCSV(File csv, File motifsDir, Connection connection) throws IOException, SQLException {
+    Path motifsPath = motifsDir.toPath();
     logger.log(Level.INFO, "Importing motif csv from \"" + csv +
         "\" expecting motifs to be in \"" + motifsDir + "\"");
     String line;
@@ -245,8 +247,10 @@ public class MotifDBList extends DBList {
           }
           // add each file to the database
           for (File motifFile : motifFiles) {
+            Path motifPath = motifFile.toPath();
+            Path relMotifPath = motifsPath.relativize(motifPath);
             // see if the file was already added
-            pstmtFindMotifFileId.setString(1, motifFile.getName());
+            pstmtFindMotifFileId.setString(1, relMotifPath.toString());
             rs = pstmtFindMotifFileId.executeQuery();
             Long motifFileId = null;
             if (rs.next()) {
@@ -264,7 +268,7 @@ public class MotifDBList extends DBList {
                 continue;
               }
               // store details about the motif file
-              pstmtMotifFile.setString(1, motifFile.getName());
+              pstmtMotifFile.setString(1, relMotifPath.toString());
               pstmtMotifFile.setInt(2, stats.getAlphabet().toInt());
               pstmtMotifFile.setInt(3, stats.getMotifCount());
               pstmtMotifFile.setInt(4, stats.getTotalCols());
@@ -278,7 +282,7 @@ public class MotifDBList extends DBList {
               if (!rs.next()) throw new SQLException("Failed to get Motif File Id.\n");
               motifFileId = rs.getLong(1);
               rs.close();
-              logger.log(Level.FINE, "Loaded Motif File: " + motifFile.getName());
+              logger.log(Level.FINE, "Loaded Motif File: " + relMotifPath.toString());
             }
             // now link the listing to the motif file
             pstmtListingMotif.setLong(2, motifFileId);
