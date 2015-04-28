@@ -35,7 +35,7 @@ use Pod::Usage;
 use lib qw(@PERLLIBDIR@);
 
 use ExecUtils qw(stringify_args invoke);
-use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
+use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log find_in_dir);
 use Globals;
 
 # constants
@@ -63,7 +63,7 @@ my $refresh = 60;
 
 # Required parameters
 my $sequences;
-my @motifs;
+my @motif_patterns;
 
 # Optional parameters
 my $control = undef;
@@ -101,7 +101,7 @@ $opts_ok = GetOptions(
   'bgfile=s' => \$bgfile,
   'help|?' => \$help
 );
-($sequences, @motifs) = @ARGV;
+($sequences, @motif_patterns) = @ARGV;
 # display help
 pod2usage(1) if $help;
 # reset stderr and get the error message if any
@@ -174,21 +174,27 @@ unless (defined($sequences)) {
 }
 
 my $upmotif;
-unless (scalar(@motifs)) {
+my @motifs = ();
+unless (scalar(@motif_patterns)) {
   push(@arg_errors, "No motifs provided.");
 } else {
-  for (my $i = 0; $i < scalar(@motifs); $i++) {
-    my ($name, $path) = fileparse($motifs[$i]);
-    if ($path eq 'db/') {
-      $motifs[$i] = $path . $name;
+  for (my $i = 0; $i < scalar(@motif_patterns); $i++) {
+    if ($motif_patterns[$i] =~ m/^db\//) {
+      my @dbmotifs = find_in_dir($dbdir, $motif_patterns[$i]);
+      if (@dbmotifs) {
+        push(@motifs, @dbmotifs);
+      } else {
+        push(@arg_errors, "Motif database \"" . $motif_patterns[$i] . "\" does not exist.");
+      }
     } else {
-      $motifs[$i] = $name;
-      $upmotif = $name;
-    }
-    if (not is_safe_name($name)) {
-      push(@arg_errors, "Motifs \"". $motifs[$i] . "\" does not fit allowed file name pattern.");
-    } elsif (not -e $motifs[$i]) {
-      push(@arg_errors, "Motifs \"". $motifs[$i] . "\" does not exist.");
+      my ($name, $path) = fileparse($motif_patterns[$i]);
+      if (not is_safe_name($name)) {
+        push(@arg_errors, "Motifs \"". $name . "\" does not fit allowed file name pattern.");
+      } elsif (not -e $name) {
+        push(@arg_errors, "Motifs \"". $name . "\" does not exist.");
+      } else {
+        push(@motifs, $name);
+      }
     }
   }
 }
