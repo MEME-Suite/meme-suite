@@ -10,11 +10,11 @@ use warnings;
 require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT_OK = qw(is_safe_name add_status_msg update_status 
-    loggable_date write_invocation_log eps_to_png);
+    loggable_date write_invocation_log eps_to_png find_in_dir);
 
-use Cwd;
+use Cwd qw(getcwd realpath);
 use Fcntl qw(O_APPEND O_CREAT O_WRONLY O_TRUNC);
-use File::Spec::Functions qw(catfile splitdir tmpdir);
+use File::Spec::Functions qw(catfile splitdir splitpath tmpdir abs2rel no_upwards);
 use HTML::Template;
 use Sys::Hostname;
 
@@ -154,6 +154,40 @@ sub write_invocation_log {
   print $logfh "$host $jobid submit: $submit_time start: $start_time end: $end_time $args $uuid\n"; 
   close($logfh);
 
+}
+
+sub _no_up_dirs {
+  my ($path) = @_;
+  my ($vol, $dir_path, $file_name) = splitpath($path);
+  my @dirs = splitdir($dir_path);
+  return 0 == grep { $_ eq '..' || $_ eq '.' } @dirs;
+}
+
+sub _prepend_link_name {
+  my ($path, $link_name) = @_;
+  my ($vol, $dir_path, $file_name) = splitpath($path);
+  my @dirs = splitdir($dir_path);
+  return catfile($link_name, @dirs, $file_name);
+}
+
+sub find_in_dir {
+  my ($dir, $pattern, $link_name) = @_;
+  my $dir_abs = realpath($dir);
+  # record the current directory so we can return to it
+  my $working_dir = getcwd();
+  # change to the specified directory so we can use the glob command
+  chdir($dir);
+  # use the glob command to find the files
+  my @files = glob($pattern);
+  # eliminate any files that are above the given directory
+  @files = grep { _no_up_dirs($_) } @files;
+  # change the working directory back to the original value
+  chdir($working_dir);
+  # return the files (relative to the directory given)
+  if (defined($link_name)) {
+    @files = map { _prepend_link_name($_, $link_name) } @files;
+  }
+  return @files;
 }
 
 #
