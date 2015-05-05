@@ -662,6 +662,71 @@ sub translate_seq {
 }
 
 #
+# Compare 2 different alphabet objects for equality
+#
+sub equals {
+  my $self = shift;
+  my ($other) = @_;
+  return 0 if ($self->size_core() != $other->size_core());
+  return 0 if ($self->size_full() != $other->size_full());
+  return 0 if ($self->has_complement() != $other->has_complement());
+  return 0 if (defined($self->{name}) != defined($other->{name}));
+  if (defined($self->{name}) && defined($other->{name})) {
+    return 0 if ($self->{name} ne $other->{name});
+  }
+  my $nsyms = $self->size_full();
+  for (my $i = 0; $i < $nsyms; $i++) {
+    my $self_sym = $self->{syms}->[$i];
+    my $other_sym = $other->{syms}->[$i];
+    return 0 if ($self_sym->{sym} ne $other_sym->{sym});
+    return 0 if (defined($self_sym->{name}) != defined($other_sym->{name}));
+    if (defined($self_sym->{name}) && defined($other_sym->{name})) {
+      return 0 if ($self_sym->{name} ne $other_sym->{name});
+    }
+    return 0 if (defined($self_sym->{colour}) != defined($other_sym->{colour}));
+    if (defined($self_sym->{colour}) && defined($other_sym->{colour})) {
+      return 0 if ($self_sym->{colour} != $other_sym->{colour});
+    }
+    return 0 if (scalar(@{$self_sym->{aliases}}) != scalar(@{$other_sym->{aliases}}));
+    my $naliases = scalar(@{$self_sym->{aliases}});
+    for (my $j = 0; $j < $naliases; $j++) {
+      return 0 if ($self_sym->{aliases}->[$j] ne $other_sym->{aliases}->[$j]);
+    }
+  }
+  $nsyms = $self->size_core();
+  for (my $i = 0; $i < $nsyms; $i++) {
+    my $self_sym = $self->{syms}->[$i];
+    my $other_sym = $other->{syms}->[$i];
+    return 0 if (defined($self_sym->{complement}) != defined($other_sym->{complement}));
+    if (defined($self_sym->{complement}) && defined($other_sym->{complement})) {
+      return 0 if ($self_sym->{complement}->{sym} ne $other_sym->{complement}->{sym});
+    }
+  }
+  $nsyms = $self->size_full();
+  for (my $i = $self->size_core(); $i < $nsyms; $i++) {
+    my $self_sym = $self->{syms}->[$i];
+    my $other_sym = $other->{syms}->[$i];
+    return 0 if (scalar(@{$self_sym->{comprise}}) != scalar(@{$other_sym->{comprise}}));
+    for (my $j = 0; $j < scalar(@{$self_sym->{comprise}}); $j++) {
+      return 0 if ($self_sym->{comprise}->[$j]->{sym} ne $other_sym->{comprise}->[$j]->{sym});
+    }
+  }
+  return 1;
+}
+
+sub is_dna {
+  my $self = shift;
+  $self->{cached_is_dna} = $self->equals(&dna()) unless defined $self->{cached_is_dna};
+  return $self->{cached_is_dna};
+}
+
+sub is_protein {
+  my $self = shift;
+  $self->{cached_is_protein} = $self->equals(&protein()) unless defined $self->{cached_is_protein};
+  return $self->{cached_is_protein};
+}
+
+#
 # Helper function to decode a string encoded using the method defined in the JSON specification.
 #
 sub _decode_JSON_string {

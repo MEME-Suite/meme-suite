@@ -104,6 +104,7 @@ logging.conf
 ^scripts/hartemink2psp$
 ^scripts/lrun$
 ^scripts/mast_xml_to_html$
+^scripts/mast_xml_to_txt$
 ^scripts/meme$
 ^scripts/meme-chip$
 ^scripts/meme-get-motif$

@@ -1430,7 +1430,7 @@ static void print_xml_motif(FILE *file, int db, MOTIF_T *motif, char *indent, ch
  * returns the file name, caller is responsible for freeing file name.
  */
 /**********************************************************************/
-char* output_mast_xml(
+void output_mast_xml(
     MAST_OPTIONS_T *opts, ALPH_T *alph, XLATE_T *xlate, ARRAY_T *bg,
     int nmotifs, int nbad, LO **good_motifs, ARRAYLST_T *all_motifs, MATRIX_T *corr,
     time_t motifs_last_mod,
@@ -1746,8 +1746,10 @@ char* output_mast_xml(
   rbtree_destroy(idx2pos);
   str_destroy(b, false);
   // finish xml output
-  if (xml_path != NULL) fclose(out);
-  return xml_path;
+  if (xml_path != NULL) {
+    fclose(out);
+    free(xml_path);
+  }
 }
 
 /*****************************************************************************
@@ -2029,7 +2031,6 @@ int main (int argc, char *argv[])
 {
   //feenableexcept(FE_DIVBYZERO | FE_INVALID);// FE_INEXACT | FE_UNDERFLOW | FE_OVERFLOW
   MAST_OPTIONS_T options;
-  char *xml_path; // the xml output path  
   ARRAYLST_T *databases; // the list of seq databases 
   time_t mo_last_mod; // last modification date of motifs 
   ALPH_T *alph; // alphabet (as loaded from motifs)
@@ -2154,7 +2155,7 @@ int main (int argc, char *argv[])
   }
 
   //output
-  xml_path = output_mast_xml(
+  output_mast_xml(
       &options, alph, xlate, bgfreqs, 
       used_count, nbad, los, all_motifs, los_corr,
       mo_last_mod, 
@@ -2214,33 +2215,37 @@ int main (int argc, char *argv[])
           "The HTML output could not be created.\n");
     }
   }
-  //TODO fix text generation
-  /*
-  if (xml_path && mast2txt) {
-    char *mast2txt_path, *txt_path;
-    mast2txt_path = make_path_to_file(BIN_DIR, MAST2TXT_FILENAME);
-    txt_path = make_path_to_file(out_dir, TXT_FILENAME);
-    if (file_exists(mast2txt_path)) {
-      char *cmd;
-      int len;
-      len = strlen(mast2txt_path) + strlen(xml_path) + strlen(txt_path) + 9;
-      cmd = mm_malloc(sizeof(char) * len);
-      snprintf(cmd, len, "\"%s\" \"%s\" \"%s\"", mast2txt_path, xml_path, txt_path);
-      if (system(cmd)) {
-        fprintf(stderr, "Warning: program mast2txt failed to run.\n");
-      }
-      myfree(cmd);
-    } else {
-      if (verbosity >= NORMAL_VERBOSE) 
-        fprintf(stderr, "Warning: could not find the program \"%s\" required for transformation of xml to txt. Have you installed %s correctly?\n", 
-          mast2txt_path, program_name);
-    }
-    myfree(mast2txt_path);
-    myfree(txt_path);
-  }
-  */
+  if (options.out_dir != NULL && options.mast2txt) {
+    // generate HTML
+    char *prog;
+    prog = get_meme_bin_file("mast_xml_to_txt");
+    if (prog != NULL) {
+      STR_T *cmd;
+      int ret;
+      cmd = str_create(0);
+      str_append2(cmd, prog);
+      str_append(cmd, " ", 1);
+      str_append_path(cmd, 2, options.out_dir, XML_FILENAME);
+      str_append(cmd, " ", 1);
+      str_append_path(cmd, 2, options.out_dir, TXT_FILENAME);
 
-  myfree(xml_path);
+      ret = system(str_internal(cmd));
+
+      if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+        output_error = true;
+        fprintf(stderr, "Warning: mast_xml_to_txt exited abnormally and may "
+            "have failed to create text output.\n");
+      }
+
+      str_destroy(cmd, FALSE);
+      free(prog);
+    } else {
+      output_error = true;
+      fprintf(stderr, "Warning: could not find mast_xml_to_txt. "
+          "The text output could not be created.\n");
+    }
+  }
+
   return 0;
 } // main 
 
