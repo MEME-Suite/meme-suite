@@ -1,7 +1,8 @@
 package au.edu.uq.imb.memesuite.tomcat.valves;
 
-// This Valve limits restrict the number of jobs users (as identified by IP address)
-// can submitt each hour.
+// This valve limits restrict the number of jobs users (as identified by IP address)
+// can submitt in a time interval. Addresses provided in a 'whitelist' are
+// exmpt from restrictions.
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -28,10 +29,10 @@ import org.apache.catalina.valves.ValveBase;
 class TimeLimitedJobTable {
 
     private Hashtable<String, Vector<Date> > jobTable;
-    private int duration; // In seconds
+    private long duration; // In seconds
     private int jobLimit;
 
-    TimeLimitedJobTable(int duration, int jobLimit) {
+    TimeLimitedJobTable(long duration, int jobLimit) {
         this.jobTable = new Hashtable<String, Vector<Date> >();
         this.duration = duration;
         this.jobLimit = jobLimit;
@@ -61,6 +62,25 @@ class TimeLimitedJobTable {
       return numJobs;
     }
 
+    // Calculate how long the user should wait before
+    // submitting more jobs. 
+    // Return 0 if the user has fewer jobs then the 
+    // maximum allowed.
+    synchronized long getMinWait(String userAddress) {
+      long minWait = 0;
+      Vector<Date> jobs = jobTable.get(userAddress);
+      if (jobs != null && jobs.size() >= jobLimit) {
+        Date oldestDate = jobs.firstElement();
+        Date currentDate = new Date();
+        long age = (currentDate.getTime() - oldestDate.getTime()) / 1000;
+        if (age < duration) {
+          minWait = duration - age;
+        }
+      }
+      return minWait;
+    }
+
+    // Iterate over the table removing records that have expired.
     synchronized void flushOldJobs() {
       Date currentDate = new Date();
       // Loop over all known user addreses
@@ -91,7 +111,7 @@ public class JobIPValve extends ValveBase {
 
     private TimeLimitedJobTable jobTable;
     private ArrayList<String> whiteList;
-    private int duration = 3600; // 1 hour
+    private long duration = 3600; // 1 hour
     private int jobLimit = 5;
 
     @Override protected void initInternal() throws LifecycleException {
@@ -99,11 +119,11 @@ public class JobIPValve extends ValveBase {
         System.out.println("Initializing JobIPValve");
     }
 
-    public int getDuration() {
+    public long getDuration() {
       return this.duration;
     }
 
-    public void setDuration(int duration) {
+    public void setDuration(long duration) {
       this.duration = duration;
     }
 
@@ -154,9 +174,9 @@ public class JobIPValve extends ValveBase {
                 "The server limits job submisions to "
                 + String.valueOf(jobLimit) 
                 + " jobs in " + String.valueOf(duration) + " seconds."
-                + " You've submited "
-                + String.valueOf(numJobs)
-                + " jobs in the last " + String.valueOf(duration) + " seconds."
+                + " Please wait at least "
+                + String.valueOf(jobTable.getMinWait(remoteAddress))
+                + " seconds before submitting another job."
               );
             }
             else {
