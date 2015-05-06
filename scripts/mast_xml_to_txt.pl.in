@@ -181,15 +181,19 @@ sub _handle_motif {
   my ($info, $db, $id, $alt, $len, $nsites, $evalue, $bad, $url, $pwm) = @_;
   # convert the pwm into the best match
   my $alph = $info->{alph};
+  my @bg = @{$info->{bg_freqs}};
   my $best_f = '';
   for (my $i = 0; $i < scalar(@{$pwm}); $i++) {
-    my $best_index = 0;
-    my $best_freq = $pwm->[$i]->[0];
+    my $best_index = -1;
+    my $best_score = '-inf';
     for (my $j = 0; $j < scalar(@{$pwm->[$i]}); $j++) {
       my $freq = $pwm->[$i]->[$j];
-      if ($freq > $best_freq) {
+      my $bgfreq = $bg[$j];
+      next if $freq == 0 || $bgfreq == 0;
+      my $score = (log($freq / $bgfreq) / log(2)) * 100;
+      if ($score > $best_score) {
         $best_index = $j;
-        $best_freq = $freq;
+        $best_score = $score;
       }
     }
     $best_f .= $alph->char($best_index);
@@ -472,7 +476,7 @@ sub write_text {
     $stars,
     "\tMAST version $data->{version} (Release date: $data->{release})\n\n",
     "\tFor further information on how to interpret these results or to get\n",
-    "\ta copy of the MAST software please access http://meme-suite.org.\n",
+    "\ta copy of the MAST software please access http://meme-suite.org .\n",
     $stars,
     "\n\n",
     $stars,
@@ -1099,7 +1103,7 @@ sub print_diagram {
     } else {
       for (; $print_len < $remain; $print_len++) {
         my $c = substr($diagram, $i + $print_len, 1);
-        last if ($c == '_' || $c == ',');
+        last if ($c eq '_' || $c eq ',');
       }
     }
     print $fh substr($diagram, $i, $print_len), "\n";
@@ -1132,16 +1136,16 @@ sub process_seq {
     my $comment_len = $COMMENT_WIDTH - length($strand) - length($frame) - 1;
     my $elipsis = length($seq->{comment}) > $comment_len ? "... " : "    ";
     $comment_len -= 2 if ($frame);
-    printf $fh "%-*s %-*s%3s%s%s  %8.2g %6lld\n", 
-      $name_len, $seq->{name}, 
-      $comment_len, $seq->{comment}, 
+    printf $fh "%-*.*s %-*.*s%3s%s%s  %8.2g %6lld\n", 
+      $name_len, $name_len, $seq->{name}, 
+      $comment_len, $comment_len, $seq->{comment}, 
       $elipsis, $strand, $frame, $score->{evalue}, $seq->{length};
   }
   # print the motif diagram in the diagrams section
   {
     $info->{diag_file} = tempfile() unless (defined $info->{diag_file});
     my $fh = $info->{diag_file};
-    my $header = sprintf "%-*s%s %8.2g  ", $NAME_WIDTH, $seq->{name}, $strand, $score->{evalue};
+    my $header = sprintf "%-*.*s%s %8.2g  ", $NAME_WIDTH, $NAME_WIDTH, $seq->{name}, $strand, $score->{evalue};
     &print_diagram($fh, $diagram, $header);
   }
   # print the note file
@@ -1161,7 +1165,7 @@ sub process_seq {
         last if $pos >= $comment_len;
       }
       $good_break = $PAGE_WIDTH - 3 if ($good_break == 0);
-      print $fh substr($seq->{comment}, $offset, $good_break + 1), "\n";
+      print $fh '  ', substr($seq->{comment}, $offset, $good_break + 1), "\n";
       $comment_lines++;
       if ($comment_lines >= $MAX_COMMENT_LINES) {
         print $fh "  ...\n";
@@ -1173,50 +1177,47 @@ sub process_seq {
       $seq->{length}, $score->{pvalue}, $score->{evalue};
     # print the motif diagram
     print_diagram($fh, $diagram, "  DIAGRAM: ");
-    print $fh "\n";
-    my ($num_line, $pvalue_line, $consensus_line, $match_line, $translated_line) = ('','','','','');
-    my $line_width = $PAGE_WIDTH - 5;
+    # this should be removed eventually but for consistancy with old outputs
+    # print an extra new line when the first segment is at a non-zero offset
+    print $fh "\n" if scalar(@{$seq->{segs}}) > 0 && $seq->{segs}->[0]->{start_pos} > 0;
+    my ($num_ln, $pv_ln, $best_ln, $match_ln, $tr_ln) = ('','','','','');
+    my $cols = $PAGE_WIDTH - 5;
     my $spacer = ' ' x 5;
     for (my $i = 0; $i < scalar(@{$seq->{segs}}); $i++) {
       my $seg = $seq->{segs}->[$i];
       my $start = $seg->{start_pos};
       my $end = $seg->{start_pos} + length($seg->{sequence});
-      for (my $pos = $start, my $hit_i = 0; $pos < $end; $pos += $line_width) {
+      for (my $pos = $start, my $hit_i = 0; $pos < $end; $pos += $cols) {
         for (;$hit_i < scalar @{$seg->{hits}}; $hit_i++) {
           my $hit = $seg->{hits}->[$hit_i];
-          last if ($hit->{pos} >= ($pos + $line_width));
+          last if ($hit->{pos} >= ($pos + $cols));
           next if ($score->{strand} != 0 && $hit->{rc} == ($score->{strand} == 1));
           my $motif = $info->{motifs}->[$hit->{motif}];
-          $num_line .= ' ' x (($hit->{pos} - $pos) - length($num_line)) if (length($num_line) < ($hit->{pos} - $pos));
-          $num_line .= &make_block($info, $hit);
-          $pvalue_line .= ' ' x (($hit->{pos} - $pos) - length($pvalue_line)) if (length($pvalue_line) < ($hit->{pos} - $pos));
-          $pvalue_line .= sprintf("%.1e", $hit->{pvalue});
-          $consensus_line .= ' ' x (($hit->{pos} - $pos) - length($consensus_line)) if (length($consensus_line) < ($hit->{pos} - $pos));
-          $consensus_line .= &space_seq($info, $hit->{rc} ? $motif->{best_r} : $motif->{best_f});
-          $match_line .= ' ' x (($hit->{pos} - $pos) - length($match_line)) if (length($match_line) < ($hit->{pos} - $pos));
-          $match_line .= &space_seq($info, $hit->{rc} ? scalar reverse $hit->{match} : $hit->{match}); 
+          $num_ln .= ' ' x (($hit->{pos} - $pos) - length($num_ln)) if (length($num_ln) < ($hit->{pos} - $pos));
+          $num_ln .= &make_block($info, $hit);
+          $pv_ln .= ' ' x (($hit->{pos} - $pos) - length($pv_ln)) if (length($pv_ln) < ($hit->{pos} - $pos));
+          $pv_ln .= sprintf("%.1e", $hit->{pvalue});
+          $best_ln .= ' ' x (($hit->{pos} - $pos) - length($best_ln)) if (length($best_ln) < ($hit->{pos} - $pos));
+          $best_ln .= &space_seq($info, $hit->{rc} ? $motif->{best_r} : $motif->{best_f});
+          $match_ln .= ' ' x (($hit->{pos} - $pos) - length($match_ln)) if (length($match_ln) < ($hit->{pos} - $pos));
+          $match_ln .= &space_seq($info, $hit->{rc} ? scalar reverse $hit->{match} : $hit->{match}); 
         }
 
-        # pad the line up to the end
-        $num_line .= ' ' x ($line_width - length($num_line)) if (length($num_line) < $line_width);
-        $pvalue_line .= ' ' x ($line_width - length($pvalue_line)) if (length($pvalue_line) < $line_width);
-        $consensus_line .= ' ' x ($line_width - length($consensus_line)) if (length($consensus_line) < $line_width);
-        $match_line .= ' ' x ($line_width - length($match_line)) if (length($match_line) < $line_width);
-
         my $posstr = sprintf("%-5d", ($pos + 1));
-        print $fh
-          $spacer, substr($num_line, 0, $line_width), "\n",
-          $spacer, substr($pvalue_line, 0, $line_width), "\n",
-          $spacer, substr($consensus_line, 0, $line_width), "\n",
-          $spacer, substr($match_line, 0, $line_width), "\n",
+        print $fh "\n",
+          $spacer, (length $num_ln > $cols ? substr($num_ln, 0, $cols) : $num_ln), "\n",
+          $spacer, (length $pv_ln > $cols ? substr($pv_ln, 0, $cols) : $pv_ln), "\n",
+          $spacer, (length $best_ln > $cols ? substr($best_ln, 0, $cols) : $best_ln), "\n",
+          $spacer, (length $match_ln > $cols ? substr($match_ln, 0, $cols) : $match_ln), "\n",
           (defined $info->{seq_alph} ?
-            ($spacer, substr($translated_line, 0, $line_width), "\n") : ()),
-          $posstr, substr($seg->{sequence}, $pos - $start, $line_width), "\n";
+            ($spacer, (length $tr_ln > $cols ? substr($tr_ln, 0, $cols) : $tr_ln), "\n") : ()),
+          $posstr, substr($seg->{sequence}, $pos - $start, $cols), "\n";
         # advance past the printed portion
-        $num_line = substr($num_line, $line_width);
-        $pvalue_line = substr($pvalue_line, $line_width);
-        $consensus_line = substr($consensus_line, $line_width);
-        $match_line = substr($match_line, $line_width);
+        $num_ln = (length $num_ln > $cols ? substr($num_ln, $cols) : '');
+        $pv_ln = (length $pv_ln > $cols ? substr($pv_ln, $cols) : '');
+        $best_ln = (length $best_ln > $cols ? substr($best_ln, $cols) : '');
+        $match_ln = (length $match_ln > $cols ? substr($match_ln, $cols) : '');
+        $tr_ln = (length $tr_ln > $cols ? substr($tr_ln, $cols) : '');
       }
     }
 
