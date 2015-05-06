@@ -448,6 +448,14 @@ void init_meme(
   dataset = read_seq_file(datafile, alphabet, revcomp, seqfrac);
   if (!dataset) exit(1);
 
+  // check we can actually use the dataset in this mode
+  if (dataset->n_samples == 1 && mtype != Tcm) {
+    fprintf(stderr, "You must specify \"-mod anr\" to set the motif site model "
+        "to \"Any Number of Repetitions [per sequence]\" when only providing "
+        "one sequence\n");
+    exit(1);
+  }
+
   // read in psp file if one given
   if (pspfile) {
     read_psp_file(pspfile, dataset, psp2, revcomp, mtype);
