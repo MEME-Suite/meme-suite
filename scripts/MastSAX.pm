@@ -127,10 +127,12 @@ my $ST_IN_MAST = [
     ]},
   {ELE => 'background', START => \&_handle_ele_background},
   {ELE => 'motif_dbs', TO => [
-    {ELE => 'motif_db', RPT => $RPT_ALO, ATRS => [
+    {ELE => 'motif_db', RPT => $RPT_ALO, SILENT => 1, END => \&_end_ele_motif_db, ATRS => [
         {ATR => 'source', VAL => $text_re},
         {ATR => 'name', OPT => $text_re},
         {ATR => 'last_mod_date', VAL => $text_re}
+      ], TO => [
+        {ELE => 'background', SILENT => 1, START => \&_handle_ele_motif_db_background},
       ]}
     ]},
   {ELE => 'motifs', TO => $ST_IN_MOTIFS},
@@ -510,6 +512,21 @@ sub _handle_ele_background {
     push(@probs, $prob);
   }
   return ($from, $file, @probs);
+}
+
+sub _handle_ele_motif_db_background {
+  my ($self, %attrs) = @_;
+  my @probs = ();
+  for (my $i = 0; $i < scalar(@{$self->{alphabet_ids}}); $i++) {
+    my $prob = $self->_valid(\%attrs, 'background', $self->{alphabet_ids}->[$i], $num_re);
+    push(@probs, $prob);
+  }
+  $self->{motif_bg} = \@probs;
+}
+
+sub _end_ele_motif_db {
+  my ($self, $source, $name, $last_mod_date) = @_;
+  $self->_call('handle_motif_db', $source, $name, $last_mod_date, $self->{motif_bg});
 }
 
 sub _start_ele_motif {

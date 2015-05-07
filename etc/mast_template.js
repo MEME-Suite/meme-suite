@@ -1,4 +1,4 @@
-var mast_alphabet = new Alphabet(data.alphabet, data.background.freqs);
+var mast_alphabet = new Alphabet(data.alphabet);
 var mast_seq_alphabet = (data.sequence_alphabet == null ? mast_alphabet : new Alphabet(data.sequence_alphabet));
 var xnum = (data.xlate == null ? 1 : data.xlate);
 
@@ -417,7 +417,7 @@ function make_seq_diagram(max_seq_len, sequence, range_handler) {
       for (hit_i = 0; hit_i < seg.hits.length; hit_i++) {
         hit = seg.hits[hit_i];
         motif = data.motifs[hit.idx];
-        hit_len = motif.pwm.length * xnum;
+        hit_len = motif.psm.length * xnum;
         block = make_block(container, max_seq_len,
             hit.pos, hit_len, hit.pvalue, hit.rc, motif.colour_index, false);
         popup = make_hit_popup(container, block, sequence, seg, hit);
@@ -819,15 +819,44 @@ function make_other_settings() {
   })();
 }
 
+function psm2pwm(psm, bg) {
+  "use strict";
+  var i, j, score, freq, freqs, min, max, sum;
+  var pwm = [];
+  for (i = 0; i < psm.length; i++) {
+    freqs = [];
+    min = Number.POSITIVE_INFINITY;
+    for (j = 0; j < psm[i].length; j++) {
+      score = psm[i][j];
+      freq = Math.pow(2, score / 100) * bg[j];
+      if (freq < min) min = freq;
+      freqs[j] = freq;
+    }
+    // shift to make positive
+    if (min < 0) {
+      for (j = 0; j < freqs.length; j++) freqs[j] += -min;
+    }
+    // scale so they sum to 1
+    sum = 0;
+    for (j = 0; j < freqs.length; j++) sum += freqs[j];
+    for (j = 0; j < freqs.length; j++) freqs[j] /= sum;
+    pwm[i] = freqs;
+  }
+  return pwm;
+}
+
 // make some modifications to the data
 (function() {
+  var motif;
   var bad_motifs = 0;
   var colour_index = 0;
   for (i = 0; i < data.motifs.length; i++) {
-    if (typeof data.motifs[i].bad !== "boolean") data.motifs[i].bad = false;
-    if (data.motifs[i].bad) bad_motifs++;
-    if (!data.settings.remove_correlated || !data.motifs[i].bad) data.motifs[i].colour_index = colour_index++;
-    else data.motifs[i].colour_index = null;
+    motif = data.motifs[i];
+    motif.pwm = psm2pwm(motif.psm, data.motif_dbs[motif.db].bg);
+    if (typeof motif.bad !== "boolean") motif.bad = false;
+    if (motif.bad) bad_motifs++;
+    if (!data.settings.remove_correlated || !motif.bad) motif.colour_index = colour_index++;
+    else motif.colour_index = null;
   }
   data.bad_motif_count = bad_motifs; 
 })();

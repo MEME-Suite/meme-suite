@@ -165,12 +165,13 @@ sub _start_motif_dbs {
 }
 
 sub _handle_motif_db {
-  my ($info, $source, $name, $last_mod_date) = @_;
+  my ($info, $source, $name, $last_mod_date, $bg) = @_;
   my $wr = $info->{wr};
   $wr->start_object_value();
   $wr->str_prop("source", $source);
   $wr->str_prop("name", $name) if defined $name;
   $wr->str_prop("last_mod_date", $last_mod_date);
+  $wr->num_array_prop("bg", @{$bg});
   $wr->end_object_value();
 }
 
@@ -188,7 +189,7 @@ sub _start_motifs {
 }
 
 sub _handle_motif {
-  my ($info, $db, $id, $alt, $len, $nsites, $evalue, $bad, $url, $pwm) = @_;
+  my ($info, $db, $id, $alt, $len, $nsites, $evalue, $bad, $url, $psm) = @_;
   $info->{nmotifs} += 1;
   my $wr = $info->{wr};
   $wr->start_object_value();
@@ -200,10 +201,10 @@ sub _handle_motif {
   $wr->str_prop("evalue", $evalue) if (defined($evalue));
   $wr->bool_prop("bad", $bad) if (defined($bad));
   $wr->str_prop("url", $url) if $url;
-  $wr->property("pwm");
+  $wr->property("psm");
   $wr->start_array_value();
-  for (my $i = 0; $i < scalar(@{$pwm}); $i++) {
-    $wr->num_array_value(@{$pwm->[$i]});
+  for (my $i = 0; $i < scalar(@{$psm}); $i++) {
+    $wr->num_array_value(@{$psm->[$i]});
   }
   $wr->end_array_value();
   $wr->end_object_value();

@@ -178,19 +178,16 @@ sub _start_motifs {
 }
 
 sub _handle_motif {
-  my ($info, $db, $id, $alt, $len, $nsites, $evalue, $bad, $url, $pwm) = @_;
-  # convert the pwm into the best match
+  my ($info, $db, $id, $alt, $len, $nsites, $evalue, $bad, $url, $psm) = @_;
+  # convert the psm into the best match
   my $alph = $info->{alph};
   my @bg = @{$info->{bg_freqs}};
   my $best_f = '';
-  for (my $i = 0; $i < scalar(@{$pwm}); $i++) {
+  for (my $i = 0; $i < scalar(@{$psm}); $i++) {
     my $best_index = -1;
     my $best_score = '-inf';
-    for (my $j = 0; $j < scalar(@{$pwm->[$i]}); $j++) {
-      my $freq = $pwm->[$i]->[$j];
-      my $bgfreq = $bg[$j];
-      next if $freq == 0 || $bgfreq == 0;
-      my $score = (log($freq / $bgfreq) / log(2)) * 100;
+    for (my $j = 0; $j < scalar(@{$psm->[$i]}); $j++) {
+      my $score = $psm->[$i]->[$j];
       if ($score > $best_score) {
         $best_index = $j;
         $best_score = $score;

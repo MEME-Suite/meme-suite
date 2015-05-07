@@ -873,6 +873,7 @@ static ARRAYLST_T* load_motifs(
   MAST_OPTIONS_T *opts,
   XLATE_T *xlate, // sequence translator
   ALPH_T **alph_p, // the motif alphabet (OUT)
+  ARRAY_T **bg_p, // the motif background (OUT)
   int *nmotifs_p // total number of motifs in the file before filtering (OUT)
 ) {
   int i, row, col;
@@ -883,12 +884,14 @@ static ARRAYLST_T* load_motifs(
   MREAD_T *mread;
   ALPH_T *alph;
   MTYPE min, max, value;
+  ARRAY_T *motif_bg;
 
   mread = mread_create(opts->mo_source, OPEN_MFILE);
   alph = alph_hold(mread_get_alphabet(mread));
   if (xlate != NULL && !alph_equal(alph, xlate_dest_alph(xlate))) {
     die("Motif alphabet does not match the output alphabet of the sequence translator.\n");
   }
+  motif_bg = mread_get_background(mread);
   nmotifs = 0;
   motifs = arraylst_create();
   while ((motif = mread_next_motif(mread)) != NULL) {
@@ -935,6 +938,11 @@ skip_motif:
   } else {
     // done with the alphabet
     alph_release(alph);
+  }
+  if (bg_p != NULL) {
+    *bg_p = motif_bg;
+  } else {
+    free_array(motif_bg);
   }
   if (nmotifs_p != NULL) *nmotifs_p = nmotifs;
   return motifs;
@@ -1382,7 +1390,7 @@ static void print_xml_motif(FILE *file, int db, MOTIF_T *motif, char *indent, ch
   char *id, *alt, *url;
   STR_T *b;
   ALPH_T *alph;
-  MATRIX_T *freqs;
+  MATRIX_T *scores;
   double A, C, G, T, log_ev;
 
   b = str_create(10);
@@ -1391,7 +1399,7 @@ static void print_xml_motif(FILE *file, int db, MOTIF_T *motif, char *indent, ch
   alt = get_motif_id2(motif);
   len = get_motif_length(motif);
   url = get_motif_url(motif);
-  freqs = get_motif_freqs(motif);
+  scores = get_motif_scores(motif);
   log_ev = get_motif_log_evalue(motif);
 
   fprintf(file, "%s<motif db=\"%d\" ", indent, db);
@@ -1413,7 +1421,7 @@ static void print_xml_motif(FILE *file, int db, MOTIF_T *motif, char *indent, ch
     fprintf(file, "%s%s<pos", indent, tab);
     for (j = 0; j < alph_size_core(alph); j++) {
       fprintf(file, " %s=\"%g\"", alph_xml_id(alph, j, b),
-          get_matrix_cell(i, j, freqs));
+          get_matrix_cell(i, j, scores));
     }
     fprintf(file, "/>\n");
   }
@@ -1431,7 +1439,7 @@ static void print_xml_motif(FILE *file, int db, MOTIF_T *motif, char *indent, ch
  */
 /**********************************************************************/
 void output_mast_xml(
-    MAST_OPTIONS_T *opts, ALPH_T *alph, XLATE_T *xlate, ARRAY_T *bg,
+    MAST_OPTIONS_T *opts, ALPH_T *alph, XLATE_T *xlate, ARRAY_T *bg, ARRAY_T *motif_bg,
     int nmotifs, int nbad, LO **good_motifs, ARRAYLST_T *all_motifs, MATRIX_T *corr,
     time_t motifs_last_mod,
     int nos_norder, int *nos_order, int *nos_space,
@@ -1527,7 +1535,13 @@ void output_mast_xml(
   fprintf(out, "\t<motif_dbs>\n");
   fprintf(out, "\t\t<motif_db source=\"%s\" ", xmlify(opts->mo_source, b, true));
   if (opts->mo_name) fprintf(out, "name=\"%s\" ",  xmlify(opts->mo_name, b, true));
-  fprintf(out, "last_mod_date=\"%s\"/>\n", strtok(ctime(&motifs_last_mod), "\n"));
+  fprintf(out, "last_mod_date=\"%s\">\n", strtok(ctime(&motifs_last_mod), "\n"));
+  fprintf(out, "\t\t\t<background");
+  for (i = 0; i < alph_size_core(alph); i++) {
+    fprintf(out, " %s=\"%g\"", alph_xml_id(alph, i, b), get_array_item(i, motif_bg));
+  }
+  fprintf(out, "/>\n");
+  fprintf(out, "\t\t</motif_db>");
   fprintf(out, "\t</motif_dbs>\n");
 
   // MOTIFS
@@ -2045,7 +2059,7 @@ int main (int argc, char *argv[])
   LO **los; // array of logodds matrices
   int nbad; // number of bad (correlated) motifs 
   double **pv = NULL; // p-value tables for each motif 
-  ARRAY_T *bgfreqs; // background letter probability distribution 
+  ARRAY_T *bgfreqs, *motif_bg; // background letter probability distribution 
 
   (void) myclock(); // record CPU time 
 
@@ -2067,7 +2081,7 @@ int main (int argc, char *argv[])
   }
 
   // load the motifs
-  all_motifs = load_motifs(&options, xlate, &alph, &file_count);
+  all_motifs = load_motifs(&options, xlate, &alph, &motif_bg, &file_count);
   used_count = arraylst_size(all_motifs);
 
   // load the background
@@ -2156,7 +2170,7 @@ int main (int argc, char *argv[])
 
   //output
   output_mast_xml(
-      &options, alph, xlate, bgfreqs, 
+      &options, alph, xlate, bgfreqs, motif_bg,
       used_count, nbad, los, all_motifs, los_corr,
       mo_last_mod, 
       norder, order, space,
@@ -2177,6 +2191,7 @@ int main (int argc, char *argv[])
   free_motifs(all_motifs);
   arraylst_destroy(NULL, hits);
   free_array(bgfreqs);
+  free_array(motif_bg);
   if (xlate) xlate_destroy(xlate);
   free_2array(pv, used_count);
   alph_release(alph);
