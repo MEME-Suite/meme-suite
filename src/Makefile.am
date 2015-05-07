@@ -126,7 +126,6 @@ libcommon_la_SOURCES = \
   empirical-qvalue.c \
   evomodel.c \
   fasta-io.c \
-  fitevd.c \
   gendb.c \
   hash_alph.c \
   hash_table.c \
@@ -363,7 +362,9 @@ mast2txt_SOURCES = \
 
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
-mcast_SOURCES = mcast.c
+mcast_SOURCES = \
+  mcast.c \
+  fitevd.c
 
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la

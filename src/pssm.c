@@ -869,7 +869,7 @@ static void compute_motif_scores (
   } // motif start
 
   // Set score where motif would run off edge to 0.
-  for (i=length-w; i>=0 && i<length; i++) set_array_item(i, 0, score_array);
+  for (i=length-w; i<length; i++) set_array_item(i, 0, score_array);
 
 } // compute_motif_scores
 

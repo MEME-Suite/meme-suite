@@ -51,13 +51,23 @@ double NaN
 /********************************************************************
  * double myclock
  *
- * Return number of CPU microseconds since first call to myclock().
+ * Return number of user microseconds since first call to myclock().
  * This corrects the bug in the system version of clock that causes it
  * to loop after about 36 minutes.
  *
  * (Taken from Tim Bailey's MEME package.)
  ********************************************************************/
 double myclock(void);
+/********************************************************************
+ * double mysysclock
+ *
+ * Return number of system microseconds since first call to my_sys_clock().
+ * This corrects the bug in the system version of clock that causes it
+ * to loop after about 36 minutes.
+ *
+ * (Taken from Tim Bailey's MEME package.)
+ ********************************************************************/
+double mysysclock(void);
 
 /************************************************************************
  * char* make_path_to_file
