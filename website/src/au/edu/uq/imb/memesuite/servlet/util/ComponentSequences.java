@@ -143,9 +143,9 @@ public class ComponentSequences extends PageComponent {
     if (subtitle != null) sequences.set("subtitle", subtitle);
     if (embedSeqs != null) {
       sequences.getSub("embed_section").set("prefix", prefix).
-          set("data", WebUtils.escapeHTML(embedSeqs));
+          set("data", WebUtils.escapeForXML(embedSeqs));
       if (embedName != null) {
-        sequences.getSub("embed_section").set("name", WebUtils.escapeHTML(embedName));
+        sequences.getSub("embed_section").set("name", WebUtils.escapeForXML(embedName));
       }
       defaultOption = DefaultOption.EMBED;
     } else {

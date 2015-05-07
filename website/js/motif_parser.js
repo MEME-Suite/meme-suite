@@ -1,7 +1,3 @@
-// enable XPath for IE using Wicked-Good-XPath library
-wgxpath.install();
-
-
 var TagInfo = function (name, skip, input, script) {
   "use strict";
   this.name = name;
@@ -1478,26 +1474,34 @@ XmlMotifParser.prototype.parser_rating = function() {
   return this.rating;
 };
 
-
-XmlMotifParser.prototype._meme_alphabet_array = function (doc, node, id_order, isPWA) {
+XmlMotifParser.prototype._meme_alphabet_array = function(array_node, id_order, isPWA) {
   "use strict";
-  var i, query, num, sum, array;
-  sum = 0;
-  array = [];
-  for (i = 0; i < id_order.length; i++) {
-    query = doc.evaluate("value[@letter_id = '" + 
-        id_order[i] + "']", node, null, XPathResult.STRING_TYPE, null);
-    if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
-      throw new MotifError("MEME alphabet_array contains a value that is not a number \"" + query.stringValue + "\".");
+  var i, id, value;
+  var id_to_value_map = {};
+  for (i = 0; i < array_node.childNodes.length; i++) {
+    if (array_node.childNodes[i].nodeType != 1) continue;
+    id = array_node.childNodes[i].getAttribute("letter_id");
+    if (id == null) throw new MotifError("MEME XML missing value alphabet_array/value/@letter_id .");
+    value = array_node.childNodes[i].textContent;
+    if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value)) {
+      throw new MotifError("MEME XML alphabet_array contains a value that is not a number \"" + value + "\".");
     }
-    num = +query.stringValue;
+    value = +value;
     if (isPWA) {
-      if (num < 0 || num > 1) {
-        throw new MotifError("MEME alphabet_array contains a value that is not a probability.");
+      if (value < 0 || value > 1) {
+        throw new MotifError("MEME XML alphabet_array contains a value that is not a probability.");
       }
-      sum += num;
     }
-    array.push(num);
+    id_to_value_map[id] = value;
+  }
+  var sum = 0;
+  var array = [];
+  for (i = 0; i < id_order.length; i++) {
+    id = id_order[i];
+    value = id_to_value_map[id];
+    if (value == null) throw new MotifError("MEME XML alphabet_array missing value for id \"" + id + "\".");
+    array.push(value);
+    sum += value;
   }
   if (isPWA && Math.abs(sum - 1.0) > 0.01) {
     throw new MotifError("MEME alphabet_array contains probabilities that do not sum to 1.0.");
@@ -1505,58 +1509,47 @@ XmlMotifParser.prototype._meme_alphabet_array = function (doc, node, id_order, i
   return array;
 };
 
-XmlMotifParser.prototype._meme_alphabet_matrix = function (doc, node, id_order, isPWA) {
+XmlMotifParser.prototype._meme_alphabet_matrix = function (am_node, id_order, isPWA) {
   "use strict";
-  var query, subnode, matrix;
-  matrix = [];
-  query = doc.evaluate('alphabet_array', node, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
-  while ((subnode = query.iterateNext()) != null) {
-    matrix.push(this._meme_alphabet_array(doc, subnode, id_order, isPWA));
+  var i;
+  var matrix = [];
+  var aa_nodes = am_node.querySelectorAll("alphabet_array");
+  for (i = 0; i < aa_nodes.length; i++) {
+    matrix.push(this._meme_alphabet_array(aa_nodes[i], id_order, isPWA));
   }
   return matrix;
 };
 
-XmlMotifParser.prototype._meme_motif = function (doc, node, symbol_ids) {
+XmlMotifParser.prototype._meme_motif = function (motif_node, symbol_ids) {
   "use strict";
-  var id, alt, len, nsites, evalue, psm, pwm
-  var query;
   // read the name
-  query = doc.evaluate('@name', node, null, XPathResult.STRING_TYPE, null);
-  if (query.stringValue === "") {
-    throw new MotifError("MEME XML motif does not have a name attribute.");
-  }
-  id = query.stringValue;
-  alt = "MEME";
+  var id = motif_node.getAttribute("name");
+  if (id == null) throw new MotifError("MEME XML motif does not have a name attribute.");
+  var alt = "MEME";
   // read the width
-  query = doc.evaluate('@width', node, null, XPathResult.STRING_TYPE, null);
-  if (!/^\d+$/.test(query.stringValue)) {
-    throw new MotifError("MEME XML motif does not have a numeric width attribute.");
-  }
-  len = +query.stringValue;
-  if (len < 1) {
-    throw new MotifError("MEME XML motif specifies a width less than 1.");
-  }
+  var len = motif_node.getAttribute("width");
+  if (len == null || !/^\d+$/.test(len)) throw new MotifError("MEME XML motif does not have a numeric width attribute.");
+  len = +len;
+  if (len < 1) throw new MotifError("MEME XML motif specifies a width less than 1.");
   // read the nsites
-  query = doc.evaluate('@sites', node, null, XPathResult.STRING_TYPE, null);
-  if (!/^\d+$/.test(query.stringValue)) {
-    throw new MotifError("MEME XML motif does not have a numeric sites attribute.");
-  }
-  nsites = +query.stringValue;
-  if (nsites < 2) {
-    throw new MotifError("MEME XML motif specifies a site count less than 2.");
-  }
+  var nsites = motif_node.getAttribute("sites");
+  if (nsites == null || !/^\d+$/.test(nsites)) throw new MotifError("MEME XML motif does not have a numeric sites attribute.");
+  nsites = +nsites;
+  if (nsites < 2) throw new MotifError("MEME XML motif specifies a site count less than 2.");
   // read the evalue
-  query = doc.evaluate('@e_value', node, null, XPathResult.STRING_TYPE, null);
-  if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
-    throw new MotifError("MEME XML motif does not have valid e_value attribute.");
-  }
-  evalue +query.stringValue;
+  var evalue = motif_node.getAttribute("e_value");
+  if (evalue == null || !/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(evalue)) throw new MotifError("MEME XML motif does not have valid e_value attribute.");
+  evalue = +evalue;
   // read the score matrix
-  query = doc.evaluate('scores/alphabet_matrix', node, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-  psm = this._meme_alphabet_matrix(doc, query.singleNodeValue, symbol_ids, false);
+  var scores_am_node = motif_node.querySelector("scores > alphabet_matrix");
+  if (scores_am_node == null) throw new MotifError("MEME XML motif missing scores matrix");
+  var psm = this._meme_alphabet_matrix(scores_am_node, symbol_ids, false);
+  if (psm.length != len) throw new MotifError("MEME XML motif PSM is not the expected length");
   // read the probability matrix
-  query = doc.evaluate('probabilities/alphabet_matrix', node, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-  pwm = this._meme_alphabet_matrix(doc, query.singleNodeValue, symbol_ids, true);
+  var probs_am_node = motif_node.querySelector('probabilities > alphabet_matrix');
+  if (probs_am_node == null) throw new MotifError("MEME XML motif missing probabilities matrix");
+  var pwm = this._meme_alphabet_matrix(probs_am_node, symbol_ids, true);
+  if (pwm.length != len) throw new MotifError("MEME XML motif PWM is not the expected length");
   // send the motif data
   if (typeof this.handler.motif == "function") {
     this.handler.motif({
@@ -1572,57 +1565,69 @@ XmlMotifParser.prototype._meme_motif = function (doc, node, symbol_ids) {
   if (this.rating < 10) this.rating = 10;
 };
 
+// special version for internet explorer which doesn't use evaluate
 XmlMotifParser.prototype.process_meme_doc = function (doc) {
   "use strict";
-  var version, alphabet, letters, strands, background, query, node, background, i, symbol_ids, num, sum;
+  var i, version, alphabet, strands, background;
+  var meme = doc.querySelector("MEME");
+  if (meme == null) throw new MotifError("MEME XML missing /MEME .");
   // get the version
-  query = doc.evaluate('/MEME/@version', doc, null, XPathResult.STRING_TYPE, null);
-  if (!/^\d+(\.\d+){0,2}$/.test(query.stringValue)) {
-    throw new MotifError("MEME XML contains bad version format \"" + query.stringValue + "\".");
+  version = meme.getAttribute("version");
+  if (version == null) throw new MotifError("MEME XML missing /MEME/@version .");
+  if (!/^\d+(\.\d+){0,2}$/.test(version)) {
+    throw new MotifError("MEME XML value /MEME/@version is not formatted correctly \"" + version + "\".");
   }
-  version = query.stringValue;
   this.rating = 2;
   // get the alphabet
-  query = doc.evaluate('/MEME/training_set/alphabet/@id', doc, null, XPathResult.STRING_TYPE, null);
-  if (query.stringValue == "nucleotide") {
+  var ele_alphabet = doc.querySelector("MEME > training_set > alphabet");
+  if (ele_alphabet == null) throw new MotifError("MEME XML missing /MEME/training_set/alphabet .");
+  var alphabet_id = ele_alphabet.getAttribute("id");
+  if (alphabet_id === "nucleotide") {
     alphabet = AlphType.DNA;
-  } else if (query.stringValue == "amino-acid") {
+  } else if (alphabet_id === "amino-acid") {
     alphabet = AlphType.PROTEIN;
   } else {
-    throw new MotifError("MEME XML contains an unrecognised alphabet \"" + query.stringValue + "\".");
+    throw new MotifError("MEME XML value /MEME/training_set/alphabet/@id is unrecognised \"" + alphabet_id + "\".");
   }
   this.rating = 3;
   // make a list of the letter_ids in order of the alphabet
-  letters = AlphUtil.letters(alphabet);
-  symbol_ids = [];
-  for (i = 0; i < letters.length; i++) {
-    // lookup symbol ID
-    query = doc.evaluate("/MEME/training_set/alphabet/letter[@symbol = '" + 
-        letters.charAt(i) + "']/@id", doc, null, XPathResult.STRING_TYPE, null); 
-    if (query.stringValue == "") {
-      throw new MotifError("No ID found for the symbol \"" + letters.charAt(i) + "\".");
-    }
-    symbol_ids.push(query.stringValue);
+  var letter_elems = doc.querySelectorAll("MEME > training_set > alphabet > letter");
+  var symbol_map = {};
+  for (i = 0; i < letter_elems.length; i++) {
+    var letter_symbol = letter_elems[i].getAttribute("symbol");
+    if (letter_symbol == null) throw new MotifError("MEME XML missing value /MEME/training_set/alphabet/letter[" + i + "]/@symbol .");
+    var letter_id = letter_elems[i].getAttribute("id");
+    if (letter_id == null) throw new MotifError("MEME XML missing value /MEME/training_set/alphabet/letter[" + i + "]/@id .");
+    symbol_map[letter_symbol] = letter_id;
+  }
+  var symbol_ids = [];
+  var symbols = AlphUtil.letters(alphabet);
+  for (i = 0; i < symbols.length; i++) {
+    var id = symbol_map[symbols.charAt(i)];
+    if (id == null) throw new MotifError("MEME XML missing value /MEME/training_set/alphabet/letter[@symbol='" + symbols.charAt(i) + "']/@id .");
+    symbol_ids.push(id);
   }
   // get the strands
-  query = doc.evaluate('/MEME/model/strands', doc, null, XPathResult.STRING_TYPE, null);
-  if (query.stringValue == "both" || query.stringValue == "forward" || query.stringValue == "none") {
+  var strands_ele = doc.querySelector("MEME > model > strands");
+  if (strands_ele == null) throw new MotifError("MEME XML missing /MEME/model/strands .");
+  strands = strands_ele.textContent;
+  if (strands == "both" || strands == "forward" || strands == "none") {
     if (alphabet == AlphType.DNA) {
-      if (query.stringValue == "none") throw new MotifError(
+      if (strands == "none") throw new MotifError(
           "Strand type \"none\" is not allowed to be used for DNA.");
     } else {
-      if (query.stringValue != "none") throw new MotifError(
-          "Strand type \"" + query.stringValue + 
+      if (strands != "none") throw new MotifError(
+          "Strand type \"" + strands + 
           "\" is not allowed to be used for protein.");
     }
-    strands = query.stringValue;
   } else {
-    throw new MotifError("MEME XML contains an unrecognised strand type \"" + query.stringValue + "\".");
+    throw new MotifError("MEME XML contains an unrecognised strand type \"" + strands + "\".");
   }
   this.rating = 4;
   // get the background
-  query = doc.evaluate('/MEME/model/background_frequencies/alphabet_array', doc, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-  background = this._meme_alphabet_array(doc, query.singleNodeValue, symbol_ids, true);
+  var background_ele = doc.querySelector("MEME > model > background_frequencies > alphabet_array");
+  if (background_ele == null) throw new MotifError("MEME XML missing /MEME/model/background_frequencies/alphabet_array .");
+  background = this._meme_alphabet_array(background_ele, symbol_ids, true);
   this.rating = 5;
   // send the meta data
   if (typeof this.handler.meta == "function") {
@@ -1634,73 +1639,65 @@ XmlMotifParser.prototype.process_meme_doc = function (doc) {
     });
   }
   // now iterate over motifs
-  query = doc.evaluate("/MEME/motifs/motif", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
-  while ((node = query.iterateNext()) != null) {
-    this._meme_motif(doc, node, symbol_ids);
+  var motifs = doc.querySelectorAll("MEME > motifs > motif");
+  for (i = 0; i < motifs.length; i++) {
+    this._meme_motif(motifs[i], symbol_ids);
   }
 };
 
-XmlMotifParser.prototype._dreme_probability_array = function (doc, node, elements) {
+XmlMotifParser.prototype._dreme_probability_array = function (probs_node, alph_ids) {
   "use strict";
-  var query, i, num, sum, array;
-  array = [];
-  for (i = 0; i < elements.length; i++) {
-    query = doc.evaluate('@' + elements[i], node, null, XPathResult.STRING_TYPE, null);
-    if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
-      throw new MotifError("DREME probability attribute " + elements[i] + 
-          " contains a value that is not a number \"" + query.stringValue + "\".");
+  var i, value;
+  var array = [];
+  var sum = 0;
+  for (i = 0; i < alph_ids.length; i++) {
+    value = probs_node.getAttribute(alph_ids[i]);
+    if (value == null || !/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value)) {
+      throw new MotifError("DREME probability attribute " + alph_ids[i] + 
+          " contains a value that is not a number \"" + value + "\".");
     }
-    num = +query.stringValue;
-    if (num < 0 || num > 1) {
-      throw new MotifError("DREME probability attribute " + elements[i] + 
-          " contains a value that is not a probabilty \"" + query.stringValue + "\".");
+    value = +value;
+    if (value < 0 || value > 1) {
+      throw new MotifError("DREME probability attribute " + alph_ids[i] + 
+          " contains a value that is not a probabilty \"" + value + "\".");
     }
-    sum += num;
-    array.push(num);
+    sum += value;
+    array.push(value);
   }
   if (Math.abs(sum - 1.0) > 0.01) {
     throw new MotifError("MEME alphabet_array contains probabilities that do not sum to 1.0.");
   }
   return array;
-}
+};
 
-XmlMotifParser.prototype._dreme_motif = function (doc, node) {
+XmlMotifParser.prototype._dreme_motif = function (motif_node, alph_ids) {
   "use strict";
-  var id, alt, len, nsites, evalue, pwm;
-  var query, i, subnode;
+  var i;
   // read the id
-  query = doc.evaluate('@seq', node, null, XPathResult.STRING_TYPE, null);
-  id = query.stringValue;
-  alt = "DREME";
+  var id = motif_node.getAttribute("seq");
+  if (id == null) throw new MotifError("DREME XML motif seq attribute is missing.");
+  var alt = "DREME";
   // read the length
-  query = doc.evaluate('@length', node, null, XPathResult.STRING_TYPE, null);
-  if (!/^\d+$/.test(query.stringValue)) {
-    throw new MotifError("DREME XML motif length attribute is not a number.");
-  }
-  len = +query.stringValue;
-  if (len < 1) {
-    throw new MotifError("DREME XML motif length attribute should be at least 1.");
-  }
+  var len = motif_node.getAttribute("length");
+  if (len == null || !/^\d+$/.test(len)) throw new  MotifError("DREME XML motif length attribute is not a number.");
+  len = +len;
+  if (len < 1) throw new MotifError("DREME XML motif length attribute should be at least 1.");
   // read the nsites
-  query = doc.evaluate('@nsites', node, null, XPathResult.STRING_TYPE, null);
-  if (!/^\d+$/.test(query.stringValue)) {
-    throw new MotifError("DREME XML motif nsites attribute is not a number.");
-  }
-  nsites = +query.stringValue;
-  if (nsites < 2) {
-    throw new MotifError("DREME XML motif nsites attribute should be at least 2.");
-  }
+  var nsites = motif_node.getAttribute("nsites");
+  if (nsites == null || !/^\d+$/.test(nsites)) throw new MotifError("DREME XML motif nsites attribute is not a number.");
+  nsites = +nsites;
+  if (nsites < 2) throw new MotifError("DREME XML motif nsites attribute should be at least 2.");
   // read the evalue
-  query = doc.evaluate('@evalue', node, null, XPathResult.STRING_TYPE, null);
-  if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
+  var evalue = motif_node.getAttribute("evalue");
+  if (evalue == null || !/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(evalue)) {
     throw new MotifError("DREME XML motif does not have valid evalue attribute.");
   }
-  evalue = +query.stringValue;
+  evalue = +evalue;
   // read the pwm
-  pwm = [];
-  query = doc.evaluate('pos', node, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
-  while ((subnode = query.iterateNext()) != null) {
-    pwm.push(this._dreme_probability_array(doc, subnode, ['A', 'C', 'G', 'T']));
+  var pwm = [];
+  var probs = motif_node.querySelectorAll("pos");
+  for (i = 0; i < probs.length; i++) {
+    pwm.push(this._dreme_probability_array(probs[i], alph_ids));
   }
   if (pwm.length != len) {
     throw new MotifError("Expected length of pwm to match the stated length of the motif.");
@@ -1721,41 +1718,46 @@ XmlMotifParser.prototype._dreme_motif = function (doc, node) {
 
 XmlMotifParser.prototype.process_dreme_doc = function (doc) {
   "use strict";
-  var version, alphabet, strands, background;
-  var query, node;
+  var i, version, alphabet, strands, background;
   // get the version
-  query = doc.evaluate('/dreme/@version', doc, null, XPathResult.STRING_TYPE, null);
-  if (!/^\d+(?:\.\d+){0,2}$/.test(query.stringValue)) {
-    throw new MotifError("DREME XML contains bad version format \"" + query.stringValue + "\".");
+  var dreme_ele = doc.querySelector("dreme");
+  if (dreme_ele == null) throw new MotifError("DREME XML missing /dreme .");
+  version = dreme_ele.getAttribute("version");
+  if (version == null) throw new MotifError("DREME XML missing /dreme/@version .");
+  if (!/^\d+(?:\.\d+){0,2}$/.test(version)) {
+    throw new MotifError("DREME XML value /dreme/@version does not match expected pattern; got \"" + version + "\".");
   }
-  version = query.stringValue;
   this.rating = 2;
   // get the alphabet
-  query = doc.evaluate('/dreme/model/background/@type', doc, null, XPathResult.STRING_TYPE, null);
-  if (query.stringValue == "dna") {
+  var background_ele = doc.querySelector("dreme > model > background");
+  if (background_ele == null) throw new MotifError("DREME XML missing /dreme/model/background .");
+  var alphabet_type = background_ele.getAttribute("type");
+  if (alphabet_type == "dna") {
     alphabet = AlphType.DNA;
   } else {
-    throw new MotifError("DREME XML contains an unrecognised alphabet type \"" + query.stringValue + "\".");
+    throw new MotifError("DREME XML contains an unrecognised alphabet type \"" + alphabet_type + "\".");
   }
+  var alphabet_ids = ["A", "C", "G", "T"];
   this.rating = 3;
   // get the strands
   // early versions of DREME did not have norc so check it exists first
-  if (doc.evaluate('count(/dreme/model/norc)', doc, null, XPathResult.NUMBER_TYPE, null) == 0) {
+  var norc_ele = doc.querySelector("dreme > model > norc");
+  if (norc_ele == null) {
     strands = "both";
   } else {
-    query = doc.evaluate('/dreme/model/norc', doc, null, XPathResult.STRING_TYPE, null);
-    if (query.stringValue == "FALSE") {
+    var norc = norc_ele.textContent;
+    if (norc == "FALSE") {
       strands = "both";
-    } else if (query.stringValue == "TRUE") {
+    } else if (norc == "TRUE") {
       strands = "forward";
     } else {
-      throw new MotifError("DREME XML contains an unrecognised value for the norc \"" + query.stringValue + "\".");
+      throw new MotifError("DREME XML contains an unrecognised value for the norc \"" + norc + "\".");
     }
-    this.rating = 4;
   }
+  this.rating = 4;
   // get the background
-  query = doc.evaluate('/dreme/model/background', doc, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-  background = this._dreme_probability_array(doc, query.singleNodeValue, ['A', 'C', 'G', 'T']);
+  var background_ele = doc.querySelector('dreme > model > background');
+  background = this._dreme_probability_array(background_ele, alphabet_ids);
   this.rating = 5;
   // send the meta data
   if (typeof this.handler.meta == "function") {
@@ -1767,29 +1769,30 @@ XmlMotifParser.prototype.process_dreme_doc = function (doc) {
     });
   }
   // now iterate over motifs
-  query = doc.evaluate("/dreme/motifs/motif", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
-  while ((node = query.iterateNext()) != null) {
-    this._dreme_motif(doc, node);
+  var motifs = doc.querySelectorAll("dreme  > motifs > motif");
+  for (i = 0; i < motifs.length; i++) {
+    this._dreme_motif(motifs[i], alphabet_ids);
   }
 };
 
 XmlMotifParser.prototype.process_doc = function (doc) {
   "use strict";
-  try {
-    if (doc.evaluate('count(/MEME)', doc, null, XPathResult.NUMBER_TYPE, null).numberValue !== 0) {
-      this.process_meme_doc(doc);
-    } else if (doc.evaluate('count(/dreme)', doc, null, XPathResult.NUMBER_TYPE, null).numberValue !== 0) {
-      this.process_dreme_doc(doc);
-    } else {
-      throw new MotifError("Not a recognised XML motif format.");
+    try {
+      // IE does not support evaluate so we have to do things the messy way
+      if (doc.querySelector("MEME")) {
+        this.process_meme_doc(doc);
+      } else if (doc.querySelector("dreme")) {
+        this.process_dreme_doc(doc);
+      } else {
+        throw new MotifError("Not a recognised XML motif format.");
+      }
+    } catch (e) {
+      if (e instanceof MotifError) {
+        this.error_list.push({"is_error": true, "message": e.message, "reasons": e.reasons});
+      } else {
+        throw e;
+      }
     }
-  } catch (e) {
-    if (e instanceof MotifError) {
-      this.error_list.push({"is_error": true, "message": e.message, "reasons": e.reasons});
-    } else {
-      throw e;
-    }
-  }
 };
 
 var MotifParser = function(handler) {
@@ -1877,9 +1880,16 @@ MotifParser.prototype._process_blob2 = function (blob) {
     console.log("File is loaded, now attempting to parse as XML");
     parser = new DOMParser();
     // this produces a warning about invalid XML, it can be safely ignored.
-    parseErrorNS = parser.parseFromString('INVALID', 'text/xml').childNodes[0].namespaceURI;
-    doc = parser.parseFromString(e.target.result, "application/xml");
-    if (doc.getElementsByTagNameNS(parseErrorNS, 'parsererror').length == 0) {
+    // IE throws an error when the syntax is wrong so we have to put a try block
+    try { parseErrorNS = parser.parseFromString('INVALID', 'text/xml').childNodes[0].namespaceURI; } catch (e) { }
+    try {
+      doc = null;
+      doc = parser.parseFromString(e.target.result, "application/xml");
+    } catch (e) {
+      // Note that IE is the only one that throws a error on syntax problems
+      // other browsers return a special structure
+    }
+    if (doc != null && doc.getElementsByTagNameNS(parseErrorNS, 'parsererror').length == 0) {
       me.xml_parser.process_doc(doc);
     }
     me._report_errors(me.get_errors());
@@ -2276,7 +2286,7 @@ SimpleMotif._parse_matrix = function(alen, tokens, start) {
           get_entry(lines, i, j).type |= SimpleMotifTokEn.WARN;
         }
         token = get_entry(lines, i, alen-1);
-        token.indicator = SimpleMotif._count_format(expected_counts - counts);
+        token.indicator = SimpleMotif._count_format(counts - expected_counts);
         token.type |= (row_matrix ? SimpleMotifTokEn.EAST : SimpleMotifTokEn.SOUTH);
       }
     } else if (entry_alen > alen) {

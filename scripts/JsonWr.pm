@@ -348,7 +348,7 @@ sub _convert_string {
       } elsif ($num == 13) { # carriage return
         $storage .= "\\r";
       } else {
-        $storage .= sprintf("\\u%.04x", $num);
+        $storage .= sprintf("\\u%04x", $num);
       }
     } else {
       $storage .= $letter;

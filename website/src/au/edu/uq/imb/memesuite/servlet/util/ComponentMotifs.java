@@ -6,7 +6,6 @@ import au.edu.uq.imb.memesuite.data.MotifInfo;
 import au.edu.uq.imb.memesuite.data.MotifStats;
 import au.edu.uq.imb.memesuite.db.Category;
 import au.edu.uq.imb.memesuite.db.DBList;
-import au.edu.uq.imb.memesuite.db.Listing;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
@@ -54,37 +53,33 @@ public class ComponentMotifs extends PageComponent {
     DATABASE
   }
 
-  private static class ListingTemplate extends HTMLSubGenerator<Listing> {
+  private static class CategoryTemplate extends HTMLSubGenerator<Category> {
     private HTMLTemplate template;
     private boolean selectFirst;
     private boolean first;
     boolean selectable;
     boolean identifiable;
     boolean nameable;
-    boolean descriable;
 
-    public ListingTemplate(DBList db, HTMLTemplate template, boolean selectFirst,
-        long categoryId, boolean shortOnly,
-        EnumSet<Alphabet> allowedAlphabets) throws SQLException {
-      super(db.getListings(categoryId, shortOnly, allowedAlphabets));
+    public CategoryTemplate(DBList db, HTMLTemplate template, boolean selectFirst,
+        boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+      super(db.getCategories(shortOnly, allowedAlphabets));
       this.template = template;
       this.selectFirst = selectFirst;
       selectable = template.containsSubtemplate("selected");
       identifiable = template.containsSubtemplate("id");
       nameable = template.containsSubtemplate("name");
-      descriable = template.containsSubtemplate("description");
       first = true;
     }
 
     @Override
-    protected HTMLSub transform(Listing item) {
-      HTMLSub listing = template.toSub();
-      if (selectable && selectFirst && first) listing.set("selected", "selected");
-      if (identifiable) listing.set("id", item.getID());
-      if (nameable) listing.set("name", item.getName());
-      if (descriable) listing.set("description", item.getDescription());
+    protected HTMLSub transform(Category item) {
+      HTMLSub category = template.toSub();
+      if (selectable && selectFirst && first) category.set("selected", "selected");
+      if (identifiable) category.set("id", item.getID());
+      if (nameable) category.set("name", item.getName());
       first = false;
-      return listing;
+      return category;
     }
   }
 
@@ -121,21 +116,6 @@ public class ComponentMotifs extends PageComponent {
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
   }
 
-  protected Long getFirstCategoryId(MotifDBList db) {
-    try {
-      List<Category> categories = db.getCategories(false, EnumSet.allOf(Alphabet.class));
-      if (!categories.isEmpty()) {
-        return categories.get(0).getID();
-      } else {
-        logger.log(Level.WARNING, "Unable to find a category in the motif database.");
-        return null;
-      }
-    } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Error querying categories", e);
-      return null;
-    }
-  }
-
   @Override
   public HTMLSub getComponent() {
     return getComponent(null, null);
@@ -154,9 +134,9 @@ public class ComponentMotifs extends PageComponent {
     if (subtitle != null) motifs.set("subtitle", subtitle);
     if (embedMotifs != null) {
       motifs.getSub("embed_section").set("prefix", prefix).set("data",
-          WebUtils.escapeHTML(embedMotifs));
+          WebUtils.escapeForXML(embedMotifs));
       if (embedName != null) {
-        motifs.getSub("embed_section").set("name", WebUtils.escapeHTML(embedName));
+        motifs.getSub("embed_section").set("name", WebUtils.escapeForXML(embedName));
       }
       defaultOption = DefaultOption.EMBED;
     } else {
@@ -182,19 +162,20 @@ public class ComponentMotifs extends PageComponent {
         selectFirstDB = true;
     }
     MotifDBList db = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
-    Long categoryId;
-    if (enableDB && db != null && (categoryId = getFirstCategoryId(db)) != null) {
+    if (enableDB && db != null) {
       HTMLTemplate db_opt = tmplMotifs.getSubtemplate("component").
-          getSubtemplate("db_options").getSubtemplate("db_option");
+          getSubtemplate("cat_options").getSubtemplate("cat_option");
       try {
-        motifs.getSub("db_options").set("db_option",
-            new ListingTemplate(db, db_opt, selectFirstDB, categoryId, false, alphabets));
+        motifs.getSub("cat_options").set("cat_option",
+            new CategoryTemplate(db, db_opt, selectFirstDB, false, alphabets));
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Unable to query motif listings", e);
-        motifs.empty("db_options");
+        motifs.empty("cat_options");
       }
+      motifs.getSub("db_section").set("prefix", prefix);
     } else {
-      motifs.empty("db_options");
+      motifs.empty("cat_options");
+      motifs.empty("db_section");
     }
 
     StringWriter buf = new StringWriter();
@@ -245,7 +226,7 @@ public class ComponentMotifs extends PageComponent {
           try {
             selections.add(new Selection(id));
           } catch (IllegalArgumentException e) {
-            feedback.whine("A motif identifier \"" + WebUtils.escapeHTML(id) +
+            feedback.whine("A motif identifier \"" + WebUtils.escapeForXML(id) +
                 "\" in the filter field for the " + fieldName +
                 " does not fit the allowed pattern.");
           }
@@ -287,14 +268,15 @@ public class ComponentMotifs extends PageComponent {
       if (success) return new MotifDataSource(file, name, statistics, selections);
       return null;
     } else {
-      Matcher m = DB_ID_PATTERN.matcher(source);
+      String listing = paramRequire(request, prefix + "_db_listing");
+      Matcher m = DB_ID_PATTERN.matcher(listing);
       if (!m.matches()) {
-        throw new ServletException("Parameter " + prefix + "_source had a " +
+        throw new ServletException("Parameter " + prefix + "_db_listing had a " +
             "value that did not match any of the allowed values.");
       }
       long dbId;
       try {
-        dbId = Long.parseLong(source, 10);
+        dbId = Long.parseLong(listing, 10);
       } catch (NumberFormatException e) {
         throw new ServletException(e);
       }

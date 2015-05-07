@@ -140,7 +140,7 @@ void rsc_set_defaults() {
 
 
 /*************************************************************************
- * Entry point for ame
+ * Entry point for AME
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
@@ -629,10 +629,12 @@ void rsc_load_motifs() {
   ARRAYLST_T* read_motifs;
   MREAD_T *mread;
   int num_motifs_before_rc = 0;
+  int num_motifs_after_rc = 0;
   int i, j, before_count, db_size;
   int *db_sizes;
   char *bg_src;
   ALPH_T *alph;
+  BOOLEAN_T use_rc = FALSE;
 
   db_sizes = malloc(sizeof(int) * args.number_motif_files);
   before_count = 0;
@@ -700,24 +702,35 @@ void rsc_load_motifs() {
 
   // reverse complement the originals adding to the original read in list
   num_motifs_before_rc = arraylst_size(read_motifs);
-  add_reverse_complements(read_motifs);        
+
+  // Add reverse complement motifs, interleaving with originals.
+  // Check if alphabet uses RCs:
+  use_rc = TRUE; 	// FIXME for alphabet handling
+  if (use_rc) {
+    add_reverse_complements(read_motifs);        
+    motifs.revcomp = TRUE;
+  }
 
   //Allocate array for the motifs
-  motif_list_to_array(read_motifs, &(motifs.motifs), &(motifs.num));
+  motif_list_to_array(read_motifs, &(motifs.motifs), &(num_motifs_after_rc));
+  motifs.num_b4_rc = num_motifs_before_rc;
+
   //free the list of motifs
   free_motifs(read_motifs);
   
   // check reverse complements.
-  assert(motifs.num / 2 == num_motifs_before_rc); 
+  if (use_rc) {
+    assert(num_motifs_after_rc / 2 == num_motifs_before_rc); 
+  }
 
   // Allocate a pssm, odds matrix and db index for each
   // including reverse complements.
-  motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num);
-  motifs.odds = malloc(sizeof(MATRIX_T*) * motifs.num); 
-  motifs.db_idx = malloc(sizeof(int) * motifs.num);
-  memset(motifs.pssms, 0, sizeof(PSSM_T) * motifs.num);
-  memset(motifs.odds, 0, sizeof(MATRIX_T*) * motifs.num);
-  memset(motifs.db_idx, 0, sizeof(int) * motifs.num);
+  motifs.pssms = malloc(sizeof(PSSM_T) * num_motifs_after_rc);
+  motifs.odds = malloc(sizeof(MATRIX_T*) * num_motifs_after_rc); 
+  motifs.db_idx = malloc(sizeof(int) * num_motifs_after_rc);
+  memset(motifs.pssms, 0, sizeof(PSSM_T) * num_motifs_after_rc);
+  memset(motifs.odds, 0, sizeof(MATRIX_T*) * num_motifs_after_rc);
+  memset(motifs.db_idx, 0, sizeof(int) * num_motifs_after_rc);
 
   //Allocate our pv_lookup space if required.
   if (TOTAL_HITS == args.scoring) {
@@ -726,7 +739,7 @@ void rsc_load_motifs() {
 
   // We need to create odds matrices if we're doing AMA-type scoring
   // Or, we create PSSMs and pv_lookup tables for the total-hits style instead.
-  for (i = 0, j = 0, before_count = 0; i < motifs.num; i++) {
+  for (i = 0, j = 0, before_count = 0; i < num_motifs_after_rc; i++) {
     // setup db index tracking
     if ((i - before_count) >= db_sizes[j]) {
       before_count += db_sizes[j];
@@ -739,21 +752,22 @@ void rsc_load_motifs() {
       PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
           motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0, range, gcbins, FALSE);
       motifs.pssms[i] = *newpssm;
-      if (i % 2 != 0) {
+      // If using reverse complements check that RC matrix has same number or rows
+      if (use_rc && (i % 2 != 0)) {
         assert(get_num_rows(motifs.pssms[i].matrix) == get_num_rows(motifs.pssms[i-1].matrix)); 
       }
     } else {
       //convert_to_odds_matrix(motif_at(motifs.motifs, i), motifs.bg_freqs);
       motifs.odds[i] = create_odds_matrix(motif_at(motifs.motifs, i), motifs.bg_freqs);
-      if (i % 2 != 0) {
+      // If using reverse complements check that RC matrix has same number or rows
+      if (use_rc && (i % 2 != 0)) {
         assert(get_num_rows(motifs.odds[i]) == get_num_rows(motifs.odds[i-1])); 
       }
     }
   }
+
   // cleanup
   free(db_sizes);
-  // reset motif count to before rev comp
-  motifs.num = num_motifs_before_rc;
 }
 
 void rsc_scan_sequences() {
@@ -776,10 +790,11 @@ void rsc_scan_sequences() {
   double scaled_pvalue_threshold = args.pvalue_threshold;
   double avg_seq_length = 0;
   ALPH_T *alph;
+  BOOLEAN_T use_rc = motifs.revcomp;
 
   // get the alphabet from the global motifs
   alph = NULL;
-  if (motifs.num > 0) {
+  if (motifs.num_b4_rc > 0) {
     alph = get_motif_alph(motif_at(motifs.motifs, 0));
   }
   assert(alph != NULL);
@@ -797,9 +812,42 @@ void rsc_scan_sequences() {
     rsc_terminate(1);
   }
 
-  //Read in the sequences.
+  //Read in the primary sequences.
   num_seqs = 0;
   read_many_fastas(alph, seq_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
+
+  // Get width of widest motif.
+  int max_width = 0;
+  for (i=0;i<motifs.num_b4_rc;i++) {
+    int imotif = use_rc ? 2*i : i;
+    int w = get_motif_length(motif_at(motifs.motifs, imotif));
+    if (w > max_width) max_width = w;
+  }
+
+  // Remove primary sequences that are shorter than the widest motif.
+  for (i=j=0; i<num_seqs; i++) {
+    int length = get_seq_length(seq_list[i]);
+    if (length >= max_width) {
+      seq_list[j++] = seq_list[i];
+    } else {
+      char *name = get_seq_name(seq_list[i]);
+      if (args.verbose >= NORMAL_VERBOSE) {
+	fprintf(stderr, "Removing primary sequence %s since it is shorter (%d) than widest motif (%d)\n", 
+	  name, length, max_width);
+      }
+    }
+  }
+  if (j == 0) {
+    fprintf(stderr, "Error: All control sequences are shorter than the longest motif (%d).\n", 
+      max_width);
+    rsc_terminate(1);
+  }
+  if (j != num_seqs) {
+    if (args.verbose >= NORMAL_VERBOSE) 
+      fprintf(stderr, "Warning: Removed %d primary sequence(s) that were shorter than the longest motif (%d)\n", 
+        num_seqs-j, max_width);
+  }
+  num_seqs = j;			// too short sequences removed
 
   // write to html data section
   jsonwr_property(args.json_output, "sequence_db");
@@ -811,12 +859,38 @@ void rsc_scan_sequences() {
   //Read in the control sequences, appending them to the list.
   if (args.control_filename) {
     args.fix_partition = num_seqs;
+    int old_num_seqs = num_seqs;
     read_many_fastas(alph, control_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
+    // Remove control sequences that are shorter than the widest motif.
+    for (i=j=old_num_seqs; i<num_seqs; i++) {
+      int length = get_seq_length(seq_list[i]);
+      if (length >= max_width) {
+	seq_list[j++] = seq_list[i];
+      } else {
+	char *name = get_seq_name(seq_list[i]);
+	if (args.verbose >= NORMAL_VERBOSE) {
+	  fprintf(stderr, "Removing control sequence %s since it is shorter (%d) than widest motif (%d)\n", 
+	    name, length, max_width);
+        }
+      }
+    }
+    if (j == old_num_seqs) {
+      fprintf(stderr, "Error: All control sequences are shorter than the longest motif (%d).\n", 
+	max_width);
+      rsc_terminate(1);
+    }
+    if (j != num_seqs) {
+      if (args.verbose >= NORMAL_VERBOSE) 
+        fprintf(stderr, "Warning: Removed %d control sequence(s) that were shorter than the longest motif (%d)\n", 
+  	  num_seqs-j, max_width);
+    }
+    num_seqs = j;			// too short sequences removed
+
     // write to html data section
     jsonwr_property(args.json_output, "control_db");
     jsonwr_start_object_value(args.json_output);
     jsonwr_str_prop(args.json_output, "source", args.control_filename);
-    jsonwr_lng_prop(args.json_output, "count", num_seqs-args.fix_partition);
+    jsonwr_lng_prop(args.json_output, "count", num_seqs-old_num_seqs);
     jsonwr_end_object_value(args.json_output);
   }
 
@@ -838,8 +912,8 @@ void rsc_scan_sequences() {
   // Score all the sequences using all the arrays and store in Global results[motif][seq].
 
   //Allocate the required space for results
-  results = malloc(sizeof(double*) * motifs.num);
-  for (i=0;i<motifs.num;i++) {
+  results = malloc(sizeof(double*) * motifs.num_b4_rc);
+  for (i=0;i<motifs.num_b4_rc;i++) {
     results[i] = malloc(sizeof(double)*num_seqs);
   }
 
@@ -855,9 +929,10 @@ void rsc_scan_sequences() {
 
     BOOLEAN_T needs_postprocessing; // ama_sequence_scan always sets this to TRUE
     // Score current sequence with each motif.
-    for (i = 0;i<motifs.num;i++) {
+    for (i = 0;i<motifs.num_b4_rc;i++) {
       results[i][j] = 0;
-      int motifi = 2*i;     // every second motif in the list is a reverse complement
+      //Adjust motif_index for possible reverse complements.
+      int adj_motif_index = use_rc ? i*2 : i;
       if (args.scoring == TOTAL_HITS) {
         //Configure the length correction, if any
         if (args.length_correction) {
@@ -865,20 +940,20 @@ void rsc_scan_sequences() {
           scaled_pvalue_threshold = rsc_bonferroni_correction(args.pvalue_threshold, 1.0/seq_len);
         }
         results[i][j] = ramen_sequence_scan(sequence, 
-            motif_at(motifs.motifs, motifi),
-            motif_at(motifs.motifs, motifi+1),
-            &motifs.pssms[motifi],
-            &motifs.pssms[motifi+1],
+            motif_at(motifs.motifs, adj_motif_index),
+            use_rc ? motif_at(motifs.motifs, adj_motif_index+1) : NULL,
+            &motifs.pssms[adj_motif_index],
+            use_rc ? &motifs.pssms[adj_motif_index+1] : NULL,
             NULL, NULL, //no need to pass odds
             args.scoring, 0, TRUE,
             scaled_pvalue_threshold, motifs.bg_freqs);
       } else { 
         results[i][j] = ramen_sequence_scan(sequence, 
-            motif_at(motifs.motifs, motifi),
-            motif_at(motifs.motifs, motifi+1),
+            motif_at(motifs.motifs, adj_motif_index),
+            use_rc ? motif_at(motifs.motifs, adj_motif_index+1) : NULL,
             NULL, NULL, //no need to pass pssm	
-            motifs.odds[motifi],
-            motifs.odds[motifi+1],
+            motifs.odds[adj_motif_index],
+            use_rc ? motifs.odds[adj_motif_index+1] : NULL,
             args.scoring, 0, TRUE,
             0, motifs.bg_freqs);
 
@@ -887,7 +962,7 @@ void rsc_scan_sequences() {
           double maxscore;
           MATRIX_T *odds;
 
-          odds = motifs.odds[motifi];
+          odds = motifs.odds[adj_motif_index];
           len = get_num_rows(odds);
           for (k = 0, maxscore = 1; k < len; k++) {
             double maxp = 0;
@@ -901,7 +976,7 @@ void rsc_scan_sequences() {
           results[i][j] /= maxscore;
           if (j == 0 && args.verbose >= HIGHER_VERBOSE)
             fprintf(stderr, "\nScaling %s down by 1 / %.4g", 
-                get_motif_st_id(motif_at(motifs.motifs, motifi)), maxscore);
+                get_motif_st_id(motif_at(motifs.motifs, adj_motif_index)), maxscore);
         } // linreg normalize
       } // not totalhits
     } // motif
@@ -912,7 +987,7 @@ void rsc_scan_sequences() {
   double max_sequence_score = -1e300;
   double max_median_sequence_score = -1e300;
   double *all_scores = malloc(sizeof(double) * num_seqs); 
-  for (i=0;i<motifs.num;i++) {
+  for (i=0;i<motifs.num_b4_rc;i++) {
     for (j=0;j<num_seqs;j++) {
       if (results[i][j] < min_sequence_score) min_sequence_score = results[i][j];
       if (results[i][j] > max_sequence_score) max_sequence_score = results[i][j];
@@ -944,10 +1019,10 @@ void rsc_get_scores(int argc, char *argv[]) {
 
   seq_num = get_num_strings(seq_ids); //number of sequences
   //allocate space for final one result per motif array.
-  rsr = malloc(sizeof(rsc_result_t*)*motifs.num);
+  rsr = malloc(sizeof(rsc_result_t*)*motifs.num_b4_rc);
 
-  for(i=0;i<motifs.num;i++) {
-    double highest_score = 0; //We use this to make sure that a pwm has scored on at least 1 seq.
+  for(i=0;i<motifs.num_b4_rc;i++) {
+    double highest_score = 0; //We use this to make sure that a PWM has scored on at least 1 seq.
 
     //Create the list of ranks
     rankings = malloc(sizeof(rsc_rank_t*)*seq_num);
@@ -955,26 +1030,29 @@ void rsc_get_scores(int argc, char *argv[]) {
       rankings[j] = malloc(sizeof(rsc_rank_t));
       rankings[j]->pwm_score = results[i][j];
       if (results[i][j] > highest_score)
-        highest_score = results[i][j]; //keep track of the pwm high score.
+        highest_score = results[i][j]; //keep track of the PWM high score.
       rankings[j]->f_score = get_array_item(j, seq_fscores); //we don't  use this yet
-      rankings[j]->f_rank = j+1;
+      rankings[j]->f_rank = j+1;	// Ranks according to input order.
     }
 
     //Try shuffling here.
-    //ame_shuffle((void**)rankings, seq_num);
+    // This seems to be to handle the case of tied scores
+    // which are ordered arbitrarily by the call to qsort.
+    // Ideally ties should be handled correctly in, for example,
+    // the ranksum test.
     SHUFFLE(rankings, seq_num);
 
-    //Sort it
+    //Sort it (ties are handled arbitrarily.
     qsort (rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_pwm_score);
 
     //Assign pwm ranks
     for (j=0; j < seq_num; j++) {
-      rankings[j]->pwm_rank = j+1;
+      rankings[j]->pwm_rank = j+1;	// Ranks when sorted by PWM.
     }
 
     //Positive FL is the default.
-    if (POS_PWM != args.positive_list) {
-      //resort via FASTA score rank
+    if (POS_FL == args.positive_list) {
+      //resort via FASTA score rank; actually rank is just original order of sequences.
       qsort (rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_f_rank);
     }
 
@@ -1017,9 +1095,9 @@ void rsc_get_scores(int argc, char *argv[]) {
   }
 
   if (LINREG_METHOD == args.pvalue_method) {
-    qsort(rsr, motifs.num, sizeof(rsc_result_t*), rsc_compare_mse);
+    qsort(rsr, motifs.num_b4_rc, sizeof(rsc_result_t*), rsc_compare_mse);
   } else {
-    qsort(rsr, motifs.num, sizeof(rsc_result_t*), rsc_compare_scores);
+    qsort(rsr, motifs.num_b4_rc, sizeof(rsc_result_t*), rsc_compare_scores);
   }
 
   if (LINREG_METHOD != args.pvalue_method && SPEARMAN_METHOD != args.pvalue_method) {
@@ -1027,24 +1105,25 @@ void rsc_get_scores(int argc, char *argv[]) {
     if (args.fix_partition <= 0) thresh = seq_num;
     rsc_print_results("Motif p-values are corrected by #Motifs * "
         "#ThresholdsTested - (%i * %i = %i)\n\n",
-        motifs.num, thresh, motifs.num * thresh);  
+        motifs.num_b4_rc, thresh, motifs.num_b4_rc * thresh);  
   } 
   jsonwr_property(args.json_output, "motifs");
   jsonwr_start_array_value(args.json_output);
-  for (i = 0; i < motifs.num; ++i) {
+  for (i = 0; i < motifs.num_b4_rc; ++i) {
     double number_of_tests;
     double corrected_p_val = 0;
 
     result = rsr[i];
 
     if (args.fix_partition > 0) {
-      number_of_tests = motifs.num * 1;
+      number_of_tests = motifs.num_b4_rc * 1;
     } else {
-      number_of_tests = motifs.num * seq_num;
+      number_of_tests = motifs.num_b4_rc * seq_num;
     }
 
     if (RANKSUM_METHOD == args.pvalue_method) {
-      corrected_p_val = rsc_bonferroni_correction(result->pboth, number_of_tests);
+      //corrected_p_val = rsc_bonferroni_correction(result->pboth, number_of_tests);
+      corrected_p_val = rsc_bonferroni_correction(result->pright, number_of_tests);
       if (corrected_p_val <= args.pvalue_report_threshold) {
         rsc_print_results("%i. Ranksum p-values of motif %s top %i seqs "
             "(left,right,twotailed): %.4g %.4g %.4g U-value: %.4g (Corrected "
@@ -1100,6 +1179,9 @@ rsc_result_t* rsc_do_spearman_test(rsc_rank_t** rankings, int motif_index) {
   int seq_num;
   int j;
 
+  //Adjust motif_index for possible reverse complements.
+  int adj_motif_index = motifs.revcomp ? motif_index*2 : motif_index;
+
   //Vars for the test
   double* x;
   double* y;
@@ -1140,11 +1222,11 @@ rsc_result_t* rsc_do_spearman_test(rsc_rank_t** rankings, int motif_index) {
 
   if (args.verbose >= HIGH_VERBOSE) {
     rsc_print_results("Spearman MSE of motif %s top %i seqs: %.4g\n", 
-        get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), seq_num, 
+        get_motif_st_id(motif_at(motifs.motifs, adj_motif_index)), seq_num, 
         rank_score);
   }
 
-  init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs, motif_index*2),
+  init_result (lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs, adj_motif_index),
       seq_num,
       rank_score, rank_score,  //Not really p-values, but they'll do...
       rank_score, -1);
@@ -1161,6 +1243,9 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
   //Assorted vars
   int seq_num;
   int j;
+
+  //Adjust motif_index for possible reverse complements.
+  int adj_motif_index = motifs.revcomp ? motif_index*2 : motif_index;
 
   //Vars for the regression
   double* x;
@@ -1206,7 +1291,7 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
     char* filename;
     filename = malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
     sprintf(filename, "%s/%s.tsv", args.linreg_dump_dir, 
-        get_motif_st_id(motif_at(motifs.motifs, motif_index*2)));
+        get_motif_st_id(motif_at(motifs.motifs, adj_motif_index)));
 
     fh = fopen(filename, "w");
     fputs("X\tY\n", fh);
@@ -1242,13 +1327,13 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
 
     if (args.verbose >= HIGH_VERBOSE) {
       rsc_print_results("LinReg MSE of motif %s top %i seqs: %.4g (m: %.4g b: %.4g)\n",
-        get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, mse, m, b);
+        get_motif_st_id(motif_at(motifs.motifs,adj_motif_index)), j+1, mse, m, b);
     }
 
     //Add to our motif list if lowest MSE
     if (lowest_mse > mse) {
       lowest_mse = mse;
-      init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs,motif_index*2), j+1,
+      init_result (lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs,adj_motif_index), j+1,
           m, b,  //Not really p-values, but they'll do...
           mse, -1);
     }
@@ -1261,7 +1346,7 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
 /*
  * Using the Ranksum test,
  *
- * this method returns the lowest scoring subdivision of a set of sequences for a given motif.
+ * This method returns the lowest scoring subdivision of a set of sequences for a given motif.
  * It's not self-contained, as it requires to hook into the global variables results, motifs, seq_ids.
  */
 rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
@@ -1273,6 +1358,9 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
   RSR_T* r;
   rsc_result_t* lowest_motif_result;
 
+  //Adjust motif_index for possible reverse complements.
+  int adj_motif_index = motifs.revcomp ? motif_index*2 : motif_index;
+
   seq_num = get_num_strings(seq_ids); //number of sequences
   n = seq_num;
   na = ta_obs = 0;
@@ -1280,45 +1368,54 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
   lowest_motif_result = malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
 
+  // By default "rankings" is sorted in the original order of the sequences.
+  // The top of the rankings list are considered "positives".
   for (j=0; j < seq_num - 1; j++) {
     /* We now are not going to compare about ties for right now - instead we'll just
      * count them up.
      * We need to keep track of:
-     *      int n,       number of samples
-     int na,       number of positives
-     double ta_obs   sum of ranks of positives
+     *      int n,          number of samples
+            int na,         number of positives
+            double ta_obs   sum of ranks of positives
      */
     na++;
     if (POS_PWM == args.positive_list) {
       ta_obs += rankings[j]->f_rank; //We consider FASTA score to tell us what's positive
     } else {
-      ta_obs += rankings[j]->pwm_rank; //We consider the pwm to tell us what's positive
+      ta_obs += rankings[j]->pwm_rank; //We consider the PWM to tell us what's positive
     }
 
-    if (QUICK_RS == args.rs_method) {
-      //This thing is working backwards.
-      // Should be: r = ranksum_from_stats(n, na, ta_obs);
-      r = ranksum_from_stats(n, n - na, n*(n+1)/2 - ta_obs);
-    } else {
-      // Beware 2d array pointer arithmetic.
-      // This needs to be fixed badly.
-      r = ranksum_from_sets(results[motif_index*2] + (j+1), seq_num-(j+1), 
-          results[motif_index*2], j+1);
-    }
+    // Compute p-value if at allowed partition point
+    // Fixed bug: was stopping at j==args.fix_partition.
+    if (args.fix_partition <= 0 || j == args.fix_partition-1) {
+      if (QUICK_RS == args.rs_method) {
+	//This thing is working backwards.
+	// Should be: r = ranksum_from_stats(n, na, ta_obs);
+	// Note: 1.0 is needed to force float arithmetic to avoid overflow
+	r = ranksum_from_stats(n, n - na, n*(n+1.0)/2 - ta_obs);
+      } else {
+	// Beware 2d array pointer arithmetic.
+	// This needs to be fixed badly.
+	r = ranksum_from_sets(results[adj_motif_index] + (j+1), seq_num-(j+1), 
+	    results[adj_motif_index], j+1);
+      }
 
-    if (args.verbose >= HIGH_VERBOSE) {
-      fprintf(stderr, "Ranksum p-values of motif %s top %i seqs "
-          "(left,right,twotailed): %g %g %g U-value: %.4g \n",
-          get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, 
-          RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r), RSR_get_u(r));
-    }
-    //Add to our motif list
-    if (lowest_pval > RSR_get_p_right(r)) {
-      lowest_pval = RSR_get_p_right(r);
-      init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs, motif_index*2), j+1,
-          RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r),
-          RSR_get_u(r));
-    }
+      if (args.verbose >= HIGH_VERBOSE) {
+	fprintf(stderr, "Ranksum p-values of motif %s top %i seqs "
+	    "(left,right,twotailed): %g %g %g U-value: %.4g \n",
+	    get_motif_st_id(motif_at(motifs.motifs,adj_motif_index)), j+1, 
+	    RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r), RSR_get_u(r));
+      }
+      //Add to our motif list
+      if (lowest_pval >= RSR_get_p_right(r)) {
+	lowest_pval = RSR_get_p_right(r);
+	init_result (lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs, adj_motif_index), j+1,
+	    RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r),
+	    RSR_get_u(r));
+      }
+      // Exit loop if fixed partition
+      if (args.fix_partition) break;  
+    } // possible partition
 
   }
 
@@ -1339,6 +1436,9 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
   RSR_T* r;
   rsc_result_t* lowest_motif_result;
   int tp,fn,fp,tn;
+
+  //Adjust motif_index for possible reverse complements.
+  int adj_motif_index = motifs.revcomp ? motif_index*2 : motif_index;
 
   seq_num = get_num_strings(seq_ids); //number of sequences
   lowest_pval = 100; //a large number.
@@ -1384,11 +1484,11 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
 
     pright = exp(getLogFETPvalue(tp, tp+fn, fp, tn+fp, 0));
     lowest_pval = pright;
-    init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs,motif_index*2), 
+    init_result (lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs,adj_motif_index), 
         i+1, lowest_pval, lowest_pval, lowest_pval, -1);
     if (args.verbose >= HIGH_VERBOSE) {
       fprintf(stderr, "M3: %s Threshold: %i tp: %i fn: %i tn: %i fp: %i P %g\n",
-	  get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), 
+	  get_motif_st_id(motif_at(motifs.motifs, adj_motif_index)), 
 	  i, tp,fn,tn,fp, pright);
     }
   } else {
@@ -1427,18 +1527,18 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
       pright = exp(getLogFETPvalue(tp, tp+fn, fp, tn+fp, 0));
       if (args.verbose >= HIGH_VERBOSE) {
         fprintf(stderr, "Fisher's exact test p-value of motif %s top %i seqs (tp >= observed): %g\n",
-            get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), i+1, pright);
+            get_motif_st_id(motif_at(motifs.motifs, adj_motif_index)), i+1, pright);
       }
 
       //Add to our motif list
       if (lowest_pval >= pright) {
         lowest_pval = pright;
-        init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs,motif_index*2),
+        init_result (lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs,adj_motif_index),
             i+1, lowest_pval, lowest_pval, lowest_pval, -1);
       }
       if (args.verbose >= HIGHER_VERBOSE) {
 	fprintf(stderr, "M: %s Threshold: %i tp: %i fn: %i tn: %i fp: %i P %g\n",
-	    get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), 
+	    get_motif_st_id(motif_at(motifs.motifs, adj_motif_index)), 
 	    i, tp,fn,tn,fp, pright);
       }
     }
@@ -1466,6 +1566,9 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
   int b0,b1,b2,b3;
   int n,N;
   int i0,i1,i2,i3,B0,B1,B2,B3;
+
+  //Adjust motif_index for possible reverse complements.
+  int adj_motif_index = motifs.revcomp ? motif_index*2 : motif_index;
 
   seq_num = get_num_strings(seq_ids); //number of sequences
   lowest_pval = 100; //a large number.
@@ -1609,11 +1712,11 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
     //Add to our motif list
     if (args.verbose >= HIGH_VERBOSE) {
       fprintf(stderr, "Motif: %s Threshold: %i P-value: %g\n", 
-          get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), i, exp(p));
+          get_motif_st_id(motif_at(motifs.motifs, adj_motif_index)), i, exp(p));
     }
     lowest_pval = p;
-    init_result (lowest_motif_result, motifs.db_idx[motif_index*2],
-        motif_at(motifs.motifs, motif_index*2), i+1,
+    init_result (lowest_motif_result, motifs.db_idx[adj_motif_index],
+        motif_at(motifs.motifs, adj_motif_index), i+1,
         lowest_motif_result->pleft, // exp(p)
         p,
         lowest_motif_result->pboth, // exp(p)
@@ -1735,12 +1838,12 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
       //Add to our motif list
       if (args.verbose >= HIGH_VERBOSE) {
         fprintf(stderr, "Motif: %s Threshold: %i P-value: %g\n", 
-            get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), i, exp(p));
+            get_motif_st_id(motif_at(motifs.motifs, adj_motif_index)), i, exp(p));
       }
       if (lowest_pval >= p) {
         lowest_pval = p;
-        init_result (lowest_motif_result, motifs.db_idx[motif_index*2],
-            motif_at(motifs.motifs, motif_index*2),
+        init_result (lowest_motif_result, motifs.db_idx[adj_motif_index],
+            motif_at(motifs.motifs, adj_motif_index),
             i+1,
             lowest_motif_result->pleft, // exp(p)
             p,

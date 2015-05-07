@@ -15,8 +15,6 @@
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/site.js"></script>
     <script src="../js/fasta-debug.js"></script>
-    <!-- wicked-good-xpath library: http://code.google.com/p/wicked-good-xpath/ -->
-    <script src="../js/wgxpath.install.js"></script>
     <script src="../js/motif_parser.js"></script>
     <script src="../js/bg_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
@@ -98,7 +96,9 @@
         Suggested lengths are 500-bp for ChIP-seq, 100-bp for CLIP-seq and 1000bp for promoter regions.
       <p><b>Note 2:</b> You must convert your RNA sequences to the DNA alphabet (<tt>U</tt> to <tt>T</tt>)
       for use with CentriMo.</p>
-      <p>See the <a href="../doc/examples/sample-dna-Klf1.fa">sample sequences</a> 
+      <p>See the <a href="http://meme-suite.org/meme-software/example-datasets/Klf1.fna"
+      >example DNA sequences</a> which were used to create the <a 
+      href="../doc/examples/centrimo_example_output_files/centrimo.html">sample output</a>
       to get an idea of input that works well for CentriMo.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -108,14 +108,14 @@
       <p><b>Note 1:</b> All sequences should be the same length as the primary sequences.</p>
       <p><b>Note 2:</b> You must convert your RNA sequences to the DNA alphabet (<tt>U</tt> to <tt>T</tt>)
       for use with CentriMo.</p>
-      <p>See the <a href="../doc/examples/sample-dna-Klf1.fa">sample sequences</a> 
+      <p>See the <a href="http://meme-suite.org/meme-software/example-datasets/Klf1.fna">example DNA sequences</a> 
       to get an idea of input that works well for CentriMo.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_motifs">
       <p>Using the menu below, select the way you want to input motifs that
-	will be tested for enrichment in your input sequences.
+        will be tested for enrichment in your input sequences.
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -155,7 +155,7 @@
             <li>Choose this mode if you want to treat matches on the reverse-complement
             strand separately from those on the given strand.
             <li>CentriMo will produce separate site distribution plots for each motif
-	    and its reverse-complement.
+            and its reverse-complement.
             <li>This mode is is useful when your sequences have strand information,
             such as when they are promoter regions.
           </ul>

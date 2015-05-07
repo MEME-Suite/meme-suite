@@ -20,28 +20,28 @@
       <h2>Gene Ontology for Motifs</h2>
     </div>
 
-    <!-- Web Version Doc -->
-    <div style='display:none' id='man_web'>
-      <p> <button onclick="change_display('man_cmd'); change_display('man_web')">View Command-Line Version</button> </p>
-      <h3>Description</h3>
-      <div class="indent">
-	<span class="man blurb" data-id="gomo"></span>
+    <div style='display:inline' id='man_web_button'>
+      <p> <button onclick="toggle_man_display()">View Web Version</button> </p>
+    </div>
+
+    <div style='display:none' id='man_cmd_button'>
+      <p> <button onclick="toggle_man_display()">View Command-Line Version</button> </p>
+    </div>
+
+    <div style='display:inline' id='man_usage'>
+      <div class="usage">
+        <h3>Usage:</h3>
+	<code>gomo [options] &lt;go-term database&gt; &lt;scoring file&gt;+</code>
       </div>
-      </br>
+    </div>
+
+    <h3>Description</h3>
+    <div class="indent">
+       <span class="man blurb" data-id="gomo"></span>
     </div>
 
     <!-- Command Line Version Doc -->
     <div style='display:inline' id='man_cmd'>
-      <p> <button onclick="change_display('man_web'); change_display('man_cmd')">View Web Version</button> </p>
-      <div class="usage">
-	<h3>Usage:</h3>
-	<code>gomo [options] &lt;go-term database&gt; &lt;scoring file&gt;+</code>
-      </div>
-
-      <h3>Description</h3>
-      <div class="indent">
-	<p><span class="man blurb" data-id="gomo"></span><p>
-      </div>
 
       <h3>Input</h3>
       <div class="indent">
@@ -49,12 +49,14 @@
 	<div class="indent">
 	  <p>a collection of GO terms mapped to to the sequences in the scoring
 	  file. Database are provided by the webservices and are formated using a
-	  simple tsv-format:<br />
-	  <i>"GO-term" "Sequence identifiers separated by tabulator"</i> <br />
-	  The exception to this rule is the first line which instead contains the 
+	  simple tab separated values (tsv) format:<br /></p>
+	  <pre>"GO-term" "Sequence identifiers separated by tabs"</pre>
+	  <p>The exception to this rule is the first line which instead contains the 
 	  URL to an on-line database (if any) containing entries for the gene IDs. 
-          The URL should have ampersands (&amp;) replaced with &amp;amp; and the place 
-          for the gene ID marked by the token "!!GENEID!!".  Each gene ID reported
+          The URL should have ampersands (&amp;) replaced with 
+          <code>&amp;amp;</code> and the place 
+          for the gene ID marked by the token <code>!!GENEID!!</code>.  
+          Each gene ID reported
 	  in GOMo's output will be linked to the URL with the actual gene ID inserted.
           </p>
 	</div>
@@ -75,6 +77,11 @@
 	  <pre>
 	    <code>ama -oc ama_out -pvalues &lt;motif_file&gt; &lt;fasta_sequence_file&gt; &lt;background_file&gt; </code>
           </pre> 
+	  <p>By default GOMo uses the <i>p</i>-value given
+          for each gene in the CisML file to rank the genes.  
+          Any sequence failing to provide a <i>p</i>-value will cause GOMo to exit.
+          The <span class="popt">--gs</span> switch causes GOMo to use the
+          gene scores from the CisML file instead for ranking genes.</p>
         </div>
       </div>
 	
@@ -94,17 +101,10 @@
 	which are described below.</p>
 	<p>Additionally the user can override the creation of files altogether by
 	specifying the <span class="popt">--text</span> option which outputs to
-	standard out in a tab seperated values format:<br />
-	"Motif Identifier" "GO Term Identifier" "GOMo Score" "<i>p</i>-value"
-	"<i>q</i>-value"</p>
-	<p>By default GOMo calculates the ranksum statistics on the
-	<i>p</i>-values of each gene given in the 
-	<a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a> 
-	input file. Using the option <span class="popt">--gs</span> switches
-	the focus from the <i>p</i>-values to the scores. Any sequence failing to
-	provide a <i>p</i>-value will prompt GOMo to abort the calculations. The
-	same happens when any of the genes in the CisML file lacks a score
-	attribute and <span class="popt">--gs</span> was activated.</p>
+	standard out in a tab seperated values format:<br /></p>
+        <pre>
+	"Motif Identifier" "GO Term Identifier" "GOMo Score" "<i>p</i>-value" "<i>q</i>-value"
+        </pre>
       </div>
 
       <h3>Options:</h3> 
@@ -124,17 +124,25 @@
 	      wropt("all-oc", {"ddash": true, "dir": "gomo_out"});
 	    </script>
 	    <tr>
-	      <td class="popt">--dag</td><td><span class="pdat">go dag file</span></td>
-	      <td>Path to the optional <a href="godag-format.html"
-	      >Gene Ontology DAG</a> to be used for identifying the most specific
-	      terms in the GOMo xml output so they can be highlighted in the html
-	      output.</td>
-	      <td></td>
-	    </tr>
-	    <tr>
 	      <td class="popt">--text</td><td>&nbsp;</td>
 	      <td>Output in tab separated values format to standard output. Will
 		not create an output directory or files.</td>
+	      <td></td>
+	    </tr>
+	    <tr>
+	      <td class="popt">--motifs</td><td><span class="pdat">motifs</span></td>
+	      <td>Path to the optional motif file in MEME format that was used to
+	      generate (all of the) scoring file(s).  The motifs in this
+              file will be used to generate sequence logos in the GOMo
+              HTML output.</td>
+	      <td>No logos are displayed in the HTML output.</td>
+	    </tr>
+	    <tr>
+	      <td class="popt">--dag</td><td><span class="pdat">godag</span></td>
+	      <td>Path to the optional <a href="godag-format.html"
+	      >Gene Ontology DAG</a> file to be used for identifying the most specific
+	      terms in the GOMo xml output so they can be highlighted in the HTML 
+	      output.</td>
 	      <td></td>
 	    </tr>
 	    <tr>
@@ -146,40 +154,50 @@
 	    <tr>
 	      <td class="popt">--shuffle_scores</td>
 	      <td><span class="pdat">n</span></td>
-	      <td>Number of times to shuffle the sequence = score assignment and
-	      use the shuffled scores to generate empirical p-values.</td>
-	      <td>Shuffle 10 times.</td>
-	    </tr>
-	    <tr>
-	      <td class="popt">--score_E_thresh</td>
-	      <td><span class="pdat">n</span></td>
-	      <td>Threshold used on the gene score <i>E</i>-values above which all
-	      <i>E</i>-values become maximal in order to reduce the impact of
-	      noise. Subsequently, this results in all genes having
-	      <i>E</i>-values above the threshold to obtain the same rank in the
-	      ranksum statistics. The threshold will be ignored when gene scores
-	      are used (<span class="popt">--gs</span>).</td>
-	      <td></td>
+	      <td>Generate empirical null by shuffling the sequence-to-score 
+                  assignments <span class="pdat">n</span> times.  
+	          Use the  resulting distribution
+		  to compute empirical <i>p</i>-values.
+	      <td>Shuffle 1000 times.</td>
 	    </tr>
 	    <tr>
 	      <td class="popt">--t</td>
-	      <td><span class="pdat">n</span></td>
-	      <td>Threshold used on the q-values above which results are not
-	      considered significant and subsequently will not be reported.
-	      To show all results use a value of 1.0.</td>
+	      <td><span class="pdat">q</span></td>
+	      <td>Threshold used on the score <i>q</i>-values for reporting
+	      results.  To show all results use a value of 1.0.</td>
 	      <td>A threshold of 0.05 is used.</td>
+	    </tr>
+	    <tr>
+	      <td class="popt">--gs</td><td>&nbsp;</td>
+	      <td>Use the scores contained in the CisML file for
+	      ranking genes.  Any sequence failing to provide a score 
+              will cause GOMo to exit.</td>
+	      <td>Use the <i>p</i>-values contained in the CisML file 
+              for ranking genes.</td>
+	    </tr>
+	    <tr>
+	      <td class="popt">--score_E_thresh</td>
+	      <td><span class="pdat">E</span></td>
+	      <td>All genes with <span class="pdat">E</span>-values 
+		 in the CisML file larger than <span class="pdat">E</span>
+		 are treated as having the maximum possible score
+                 (and as having tied worst rank when the genes are sorted
+		 for the rank-sum test).  The <span class="pdat">E</span>-values
+		 are computed by multiplying the <span class="pdat">p</span>-values
+                 by the number of genes in the CisML file.  Setting 
+                 <span class="pdat">E</span> to a number less than 1 can reduce
+	         the effect of noise.  The threshold will be ignored when 
+                 GOMo is told to use gene scores rather than 
+                 <span class="pdat">p</span>-values
+                 via the <span class="popt">--gs</span> switch.</td>
+	      <td><i>E</i>-values are not thresholded when ranking genes.</td>
 	    </tr>
 	    <tr>
 	      <td class="popt">--min_gene_count</td>
 	      <td><span class="pdat">n</span></td>
-	      <td>Filter out GO-terms which are annotated with less genes.</td>
-	      <td>A value of 1 is used which shows all results.</td>
-	    </tr>
-	    <tr>
-	      <td class="popt">--gs</td><td>&nbsp;</td>
-	      <td>Indicates that gene scores contained in the cisml file should be
-	      used for the calculations.</td>
-	      <td>Use the gene <i>p</i>-values.</td>
+	      <td>Only consider GO terms annotated with a at least
+		<span class="pdat">n</span> genes.</td>
+	      <td>A value of 1 is used, which shows all results.</td>
 	    </tr>
 	    <tr>  
 	      <td class="popt">--nostatus</td><td>&nbsp;</td>

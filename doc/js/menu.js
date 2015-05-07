@@ -13,12 +13,11 @@ MemeMenu.config = {
   "NOTICES": "",
   "NEWS": "",
   "CONTACT": "",
-  "DEV_CONTACT": "meme@sdsc.edu"
+  "DEV_CONTACT": "meme-suite@uw.edu"
 };
 // menu data defaults
 MemeMenu.data = null;
 MemeMenu.config_loaded = false;
-MemeMenu.page_loaded = false;
 MemeMenu.created = false;
 MemeMenu.is_server = false;
 MemeMenu.path_prefix = "";
@@ -56,7 +55,6 @@ MemeMenu.script_loaded = function() {
   if (typeof menu_path_prefix === "string" && // check path loaded
       MemeMenu.config_loaded && // check configuration loaded
       MemeMenu.data != null && // check data loaded
-      MemeMenu.page_loaded && // check page loaded
       typeof Markdown !== "undefined"
   ) MemeMenu.make_menu();
 };
@@ -194,8 +192,11 @@ MemeMenu.make_subtopic = function (title, info, url, is_absolute_link, is_online
       subtopic.href = url;
     } else if (is_online_link) {
       subtopic.href = MemeMenu.online_prefix + url;
+    } else if (MemeMenu.is_server) {
+      // use a RE to ensure the fragment identifier is after the query string
+      subtopic.href = MemeMenu.path_prefix + url.replace(/(#.*)?$/, "?man_type=web$1");
     } else {
-      subtopic.href = MemeMenu.path_prefix + url + (MemeMenu.is_server ? "?man_type=web" :"");
+      subtopic.href = MemeMenu.path_prefix + url;
     }
   } else {
     subtopic = document.createElement("div");
@@ -254,13 +255,25 @@ MemeMenu.make_clear_jobs = function() {
 MemeMenu.make_menu = function () {
   "use strict";
   var i, j, allow_server, open_topic, is_open;
-  var _body, container, header, prev_link, topic, subtopics, measure_box;
+  var _all_body, _body, container, header, prev_link, topic, subtopics, measure_box;
   var subtopic, link, popup;
   var closed_arrow, open_arrow;
   var data_header, data_topics, data_topic, data_sts, data_st, blurb;
   var all_spans;
   var jobs, job_topics, job, job_date;
   if (MemeMenu.created) return;
+  // test that the page has loaded a sufficient amount to create the menu
+  try {
+    _all_body = document.getElementsByTagName("body");
+    if (_all_body != null && _all_body.length >= 1) {
+      _body = _all_body[0];
+    }
+  } catch (e) { }
+  if (!_body) {
+    // try again in half a second
+    window.setTimeout(MemeMenu.make_menu, 500);
+    return;
+  }
   MemeMenu.created = true;
   // get path information which is hopefully provided by menu-path.js
   if (typeof menu_path_prefix === "string") MemeMenu.path_prefix = menu_path_prefix;
@@ -292,7 +305,6 @@ MemeMenu.make_menu = function () {
   // check cookies for open topics
   open_topic = MemeMenu.get_open_topics();
   // get the container
-  _body = document.getElementsByTagName("body")[0];
   container = document.createElement("div");
   container.className = "menu_container";
   _body.insertBefore(container, _body.firstChild);
@@ -776,4 +788,3 @@ MemeMenu.remove_notification = function(e) {
 }
 
 MemeMenu.load();
-window.addEventListener('load', function() {MemeMenu.page_loaded = true; MemeMenu.script_loaded(); }, false);

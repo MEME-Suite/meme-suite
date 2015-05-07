@@ -21,6 +21,14 @@ public class SequenceVersion {
     }
   }
 
+  public String getListingName() {
+    return sequenceFileMap.values().iterator().next().getListingName();
+  }
+
+  public String getListingDescription() {
+    return sequenceFileMap.values().iterator().next().getListingDescription();
+  }
+
   public Set<Alphabet> getAlphabets() {
     return sequenceFileMap.keySet();
   }

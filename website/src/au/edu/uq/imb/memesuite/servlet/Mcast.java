@@ -178,7 +178,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
   }
 
@@ -190,7 +190,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.txt");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);

@@ -158,7 +158,7 @@ public class JsonWr {
           // can't have unescaped newline characters in a string.
           if (codepoint <= 0x1F || (codepoint >= 0x7F && codepoint <= 0x9F) ||
               codepoint == 0x2028 || codepoint == 0x2029) {
-            substitute = String.format("\\u%.04x", codepoint);
+            substitute = String.format("\\u%04x", codepoint);
             cols += 6;
           } else {
             cols++;

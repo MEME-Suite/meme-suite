@@ -78,6 +78,16 @@ check_module("Time::HiRes",
   imports => [qw(gettimeofday tv_interval)]
 ); # website and webservice
 
+check_module("XML::Compile::SOAP11",
+  desc => "Used for downloading sequence databases from RSAT"
+);
+check_module("XML::Compile::WSDL11",
+  desc => "Used for downloading sequence databases from RSAT"
+);
+check_module("XML::Compile::Transport::SOAPHTTP",
+  desc => "Used for downloading sequence databases from RSAT"
+);
+
 print "\n";
 
 print "Checking Optional Modules:\n";

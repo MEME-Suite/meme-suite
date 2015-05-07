@@ -182,7 +182,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     main.set("max_iter", WebUtils.paramOptInteger(request, "max_iter", 1, 1000000, 2000));
     if (WebUtils.paramBool(request, "norc")) main.set("norc_checked", "checked");
     // output
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
   }
 
@@ -193,7 +193,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     FileCoord namer = new FileCoord();
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     // create the job data
     Data data =  new Data();
     boolean error = true;

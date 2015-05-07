@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <stdlib.h>  /* srand */
 #include <string.h>  /* strcmp */
+#include "mtwist.h"	// must come before glam2_util.h
 #include "glam2_util.h"
 #include "glam2_recode3_20comp.h"
 #include "glam2_dna_prior.h"
@@ -161,7 +162,8 @@ void init_seq_order(data *d) {
 }
 
 void init(data *d) {
-  srand(d->a.seed);
+  //srand(d->a.seed);
+  mt_seed32(d->a.seed);
   init_alph(&d->alph, d->a.alph_name);
   init_seqs(&d->seqs, d);
 #if 0

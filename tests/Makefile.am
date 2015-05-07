@@ -11,10 +11,12 @@ SUBDIRS = ame clustalw2fasta centrimo common create-priors draw-mhmm dreme fasta
 
 DATA_FILES = \
   adh.s \
+  At.s \
   crp0.s \
   farntrans5.s \
   INO_up800.s \
   Jaspar-subset.meme \
+  Klf1.s \
   Klf1-200.s \
   Klf1-200-100.s \
   Klf1-200-100-shuffled.s \

@@ -25,28 +25,30 @@
       <h2>Multiple Em for Motif Elicitation</h2>
     </div>
 
-    <!-- Web Version Doc -->
-    <div style='display:none' id='man_web'>
-      <p> <button onclick="change_display('man_cmd'); change_display('man_web')">View Command-Line Version</button> </p>
-      <h3>Description</h3>
-      <div class="indent">
-        <p><span class="man blurb" data-id="meme"></span></p>
-      </div>
-      </br>
+    <div style='display:inline' id='man_web_button'>
+      <p> <button onclick="toggle_man_display()">View Web Version</button> </p>
     </div>
 
-    <!-- Command Line Version Doc -->
-    <div style='display:inline' id='man_cmd'>
-      <p> <button onclick="change_display('man_web'); change_display('man_cmd')">View Web Version</button> </p>
+    <div style='display:none' id='man_cmd_button'>
+      <p> <button onclick="toggle_man_display()">View Command-Line Version</button> </p>
+    </div>
+
+    <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
         <code>meme &lt;sequence file&gt; [options]</code>
       </div>
+    </div>
 
-      <h3>Description</h3>
+    <h3>Description</h3>
+    <div class="indent">
+      <span class="man blurb" data-id="meme"></span>
+    </div>
+
+    <!-- Command Line Version Doc -->
+    <div style='display:inline' id='man_cmd'>
       <div class="indent">
-        <span class="man blurb" data-id="meme"></span>
-
+        <br>
         See these <a href="#examples">examples</a> of how
         to use MEME.</p>
       </div>

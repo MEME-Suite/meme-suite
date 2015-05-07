@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
+import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -70,7 +71,7 @@ public class ShowGomoDBs extends HttpServlet {
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
     GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     HTMLSub out = template.toSub();
     if (gomoDBList != null) {
       try {
@@ -103,7 +104,7 @@ public class ShowGomoDBs extends HttpServlet {
   private void outputXmlListingsOfCategory(HttpServletResponse response, long categoryId)
       throws IOException, ServletException {
     GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
-    response.setContentType("application/xml");
+    response.setContentType("application/xml; charset=UTF-8");
     // turn off caching
 //    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
 //    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
@@ -116,7 +117,7 @@ public class ShowGomoDBs extends HttpServlet {
       out.println("<listings category=\"" + categoryId + "\">");
       while (listingView.hasNext()) {
         Listing listing = listingView.next();
-        out.println("<l i=\"" + listing.getID() + "\" n=\"" + listing.getName() + "\"/>");
+        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeForXML(listing.getName()) + "\"/>");
       }
       out.println("</listings>");
     } catch (SQLException e) {

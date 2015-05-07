@@ -128,7 +128,7 @@
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=$HOME/meme --with-url=http://meme.nbcr.net/meme --enable-build-libxml2 --enable-build-libxslt
+          ./configure --prefix=$HOME/meme --with-url=http://meme-suite.org --enable-build-libxml2 --enable-build-libxslt
           make
           make test
           make install
@@ -160,7 +160,7 @@
     <li>
     The HTML output of programs will contain buttons that send your
     data to 
-    <span class="cmd">http://meme.nbcr.net</span>
+    <span class="cmd">http://meme-suite.org</span>
     for additional processing when
     clicked.  Refer to the <a href="#installingtar">Installing from a tarball</a>
     if you do not want this feature.
@@ -449,7 +449,7 @@
     <h2 id="getting">Getting the source</h2>
     <div class="indent">
       <p>Releases of the MEME Suite are available from 
-      <a href="download.html">http://ebi.edu.au/ftp/software/MEME/</a> 
+      <a href="download.html">http://meme-suite.org/doc/download.html/</a> 
       (the link opens in a inline frame to provide navigation).</p>
       <p>The releases are listed with the most recent at the top. For each
       release we make avaliable:</p>
@@ -473,7 +473,7 @@
       The distribution may have one or more patches associated with it.
       Where possible we recommend you use the pre-patched version as it is often
       easier, however if you wish to install the patches they are available from
-      <a href="download.html">http://ebi.edu.au/ftp/software/MEME/</a> 
+      <a href="download.html">http://meme-suite.org/doc/download.html/</a> 
       (the link opens in a inline frame to provide navigation).
       </p>
     
@@ -651,20 +651,20 @@
         <p>MEME Suite tool output files contain buttons that will send your results over the Internet
         when clicked. This is a very useful and powerful feature of the MEME Suite tools. 
         If you want the buttons and hyperlinks in the HTML output of the tools
-        to access the MEME Suite web server at <a href="http://meme.nbcr.net/meme">NBCR</a>,
+        to access the MEME Suite web server at <a href="http://meme-suite.org">meme-suite.org</a>,
         the simplest configuration command is:</p>
-        <div class="command_list">./configure --with-url="http://meme.nbcr.net/meme"</div>
+        <div class="command_list">./configure --with-url="http://meme-suite.org"</div>
 
         <p>The installation root directory can be specified using
         the parameter <span class="cmd">prefix</span>.
         For example,
-        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat">your install path</span> --with-url="http://meme.nbcr.net/meme"</div>
+        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat">your install path</span> --with-url="http://meme-suite.org"</div>
 
         <p>This will install only the command-line versions of the MEME Suite tools and none of the
         web components. The <a href="#directories">MEME Suite directories</a> will be created under
         the directory specified by the <span class="cmd">prefix</span> option. The buttons and
         hyperlinks in the HTML output of the tools will link to the MEME Suite web server at 
-        <a href="http://meme.nbcr.net/meme">NBCR</a>.
+        <a href="http://meme-suite.org">meme-suite.org</a>.
         <b>This is probably the most common use of <span class="cmd">configure</span>.</b>
         </p>
 
@@ -701,7 +701,7 @@
         <p>The parameter <span class='cmd'>enable-web</span> turns on installation of the MEME Suite
         web site. It can also be used to specify the URL for the MEME Suite SOAP services. The
         default URL for the MEME Suite SOAP services is
-        <a href="http://nbcr-222.ucsd.edu/opal2/services">http://nbcr-222.ucsd.edu/opal2/services</a>. 
+        <a href="http://meme-suite.org/opal2/services">http://meme-suite.org/opal2/services</a>. 
         For example,</p>
         <div class="command_list"
         >./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat" >your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --enable-web</div>
@@ -709,13 +709,13 @@
         <p>would install the MEME Suite command line tools and the web application under 
         <span class="pdat">your install path</span>. The web application would use
         the MEME Suite SOAP services at
-        <a href="http://nbcr-222.ucsd.edu/opal2/services">http://nbcr-222.ucsd.edu/opal2/services</a>
+        <a href="http://meme-suite.org/opal2/services">http://meme-suite.org/opal2/services</a>
         to process requests.</p>
 
         <p>An explicit value can also be passed for the <span class="cmd">enable-web</span> parameter.
-        For example, to explicitly specify the value for the MEME Suite SOAP services on the NBCR
+        For example, to explicitly specify the value for the MEME Suite SOAP services on the meme-suite.org
         server:</p>
-        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat" >your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --enable-web="http://nbcr-222.ucsd.edu/opal2/services"</div>
+        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat" >your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --enable-web="http://meme-suite.org/opal2/services"</div>
 
         <p>
         If you wish to build and install your own MEME Suite SOAP services you must
@@ -928,7 +928,7 @@
         <td><span class="popt">--enable-web</span><span class="poptional"><span class="popt">=</span>&#8203;<span class="pdat">opal services url</span></span></td>
         <td>Build web site applications.  
         Must point it to MEME Suite web services exposed via Opal.
-          Defaults to <span class="popt">http://nbcr-222.ucsd.edu/opal2/services</span> when the URL is not
+          Defaults to <span class="popt">http://meme-suite.org/opal2/services</span> when the URL is not
           provided.</td> 
         <td>disabled</td>
       </tr>
@@ -948,7 +948,7 @@
       <tr>
         <td><span class="popt">--with-dev-contact=</span>&#8203;<span class="pdat">developers email</span></td>
         <td>Set email of developers.</td>
-        <td class="popt">meme@sdsc.edu</td>
+        <td class="popt">meme-suite@uw.edu</td>
       </tr>
       <tr>
         <td><span class="popt">--with-convert=</span>&#8203;<span class="pdat">path to convert binary</span></td>
@@ -1102,11 +1102,11 @@
       <h3>Example 2</h3>
       <div class="indent">
         <p>Installing MEME command line programs without any web components in /opt/meme. Buttons in
-        the tool outputs will submit to the URL: <code>http://meme.ebi.edu.au/meme/</code>.</p>
+        the tool outputs will submit to the URL: <code>http://meme-suite.org</code>.</p>
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=/opt/meme_<script>version_string("VERSION");</script> --with-url=http://meme.ebi.edu.au/meme_<script>version_string("VERSION");</script>/
+          ./configure --prefix=/opt/meme_<script>version_string("VERSION");</script> --with-url=http://meme-suite.org
           make
           make test
           sudo make install
@@ -1124,8 +1124,8 @@
         <p>The URL for the MEME web site will be <code>http://host/meme</code>
         and buttons in the program outputs will submit to that URL. This
         installation will use the MEME SOAP services on
-        <a href="http://nbcr-222.ucsd.edu/opal2/services"
-          >http://nbcr-222.ucsd.edu/opal2/services</a>.</p>
+        <a href="http://meme-suite.org/opal2/services"
+          >http://meme-suite.org/opal2/services</a>.</p>
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
@@ -1392,7 +1392,7 @@
       <h3>Report the problem.</h3>
       <div class="indent">
         <p>If all fails and you still have the problem, go ahead and send an email to
-        <a href="mailto:meme@sdsc.edu">meme@sdsc.edu</a>. That email address is monitored by about 4
+        <a href="mailto:meme-suite@uw.edu">meme-suite@uw.edu</a>. That email address is monitored by about 4
         of us, and we're based in both Australia and the USA so we can generally answer your
         queries more quickly than if you emailed us individually.</p>
 

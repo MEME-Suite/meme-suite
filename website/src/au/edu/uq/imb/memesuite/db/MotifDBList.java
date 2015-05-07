@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.db;
 
 import java.io.*;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.logging.Level;
@@ -11,7 +12,7 @@ import java.sql.*;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifStats;
 import au.edu.uq.imb.memesuite.servlet.util.MotifValidator;
-import au.edu.uq.imb.memesuite.util.GlobFilter;
+import au.edu.uq.imb.memesuite.util.GlobFind;
 import org.sqlite.*;
 
 import static au.edu.uq.imb.memesuite.db.SQL.SELECT_MOTIF_LISTINGS_OF_CATEGORY;
@@ -145,6 +146,7 @@ public class MotifDBList extends DBList {
   }
 
   protected static void importMotifCSV(File csv, File motifsDir, Connection connection) throws IOException, SQLException {
+    Path motifsPath = motifsDir.toPath();
     logger.log(Level.INFO, "Importing motif csv from \"" + csv +
         "\" expecting motifs to be in \"" + motifsDir + "\"");
     String line;
@@ -231,11 +233,10 @@ public class MotifDBList extends DBList {
           rs.close();
           logger.log(Level.FINE, "Loaded Motif Listing: " + name);
           // get the list of files that match
-          GlobFilter filter = new GlobFilter(filesPattern);
-          File[] motifFiles = motifsDir.listFiles(filter);
+          File[] motifFiles = GlobFind.find(motifsDir, filesPattern);
           if (motifFiles.length == 0) {
             logger.log(Level.WARNING, "No motif files found for pattern:\n" + filesPattern);
-          } else if (motifFiles.length < filter.getPartCount()) {
+          } else if (motifFiles.length < filesPattern.trim().split("(?:^|[^\\\\])\\s+", -1).length) {
             StringBuilder fileListStr = new StringBuilder();
             for (File motifFile : motifFiles) {
               fileListStr.append("\n");
@@ -246,8 +247,10 @@ public class MotifDBList extends DBList {
           }
           // add each file to the database
           for (File motifFile : motifFiles) {
+            Path motifPath = motifFile.toPath();
+            Path relMotifPath = motifsPath.relativize(motifPath);
             // see if the file was already added
-            pstmtFindMotifFileId.setString(1, motifFile.getName());
+            pstmtFindMotifFileId.setString(1, relMotifPath.toString());
             rs = pstmtFindMotifFileId.executeQuery();
             Long motifFileId = null;
             if (rs.next()) {
@@ -265,7 +268,7 @@ public class MotifDBList extends DBList {
                 continue;
               }
               // store details about the motif file
-              pstmtMotifFile.setString(1, motifFile.getName());
+              pstmtMotifFile.setString(1, relMotifPath.toString());
               pstmtMotifFile.setInt(2, stats.getAlphabet().toInt());
               pstmtMotifFile.setInt(3, stats.getMotifCount());
               pstmtMotifFile.setInt(4, stats.getTotalCols());
@@ -279,7 +282,7 @@ public class MotifDBList extends DBList {
               if (!rs.next()) throw new SQLException("Failed to get Motif File Id.\n");
               motifFileId = rs.getLong(1);
               rs.close();
-              logger.log(Level.FINE, "Loaded Motif File: " + motifFile.getName());
+              logger.log(Level.FINE, "Loaded Motif File: " + relMotifPath.toString());
             }
             // now link the listing to the motif file
             pstmtListingMotif.setLong(2, motifFileId);

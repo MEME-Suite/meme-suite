@@ -147,8 +147,34 @@ public class WebUtils {
   }
 
 
-  public static String escapeHTML(String text) {
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
+  public static String escapeForXML(String text) {
+    StringBuilder out = new StringBuilder(text);
+    for (int i = 0; i < out.length();) {
+      String rep;
+      switch (out.charAt(i)) {
+        case '<':
+          rep = "&lt;";
+          break;
+        case '>':
+          rep = "&gt;";
+          break;
+        case '"':
+          rep = "&quot;";
+          break;
+        case '&':
+          rep = "&amp;";
+          break;
+        case '\'':
+          rep = "&apos;";
+          break;
+        default:
+          i++;
+          continue;
+      }
+      out.replace(i, i+1, rep);
+      i += rep.length();
+    }
+    return out.toString();
   }
 
   /**
@@ -168,10 +194,10 @@ public class WebUtils {
       throw new Error(e); //should never happen
     }
     StringBuilder builder = new StringBuilder();
-    for (int i = 0; i < utf8text.length; i++) {
-      int c = utf8text[i] & 0xFF;
+    for (byte anUtf8text : utf8text) {
+      int c = anUtf8text & 0xFF;
       if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '.') {
-        builder.append((char)c);
+        builder.append((char) c);
       } else {
         builder.append(String.format("_%02x", c));
       }
@@ -253,8 +279,8 @@ public class WebUtils {
   public static String paramChoice(HttpServletRequest request, String param,
       String ... allowedValues) throws ServletException {
     String data = paramRequire(request, param);
-    for (int i = 0; i < allowedValues.length; i++) {
-      if (allowedValues[i].equals(data)) return allowedValues[i];
+    for (String allowedValue : allowedValues) {
+      if (allowedValue.equals(data)) return allowedValue;
     }
     throw new ServletException("Parameter " + param + " had a value that " +
         "did not match any of the allowed values.");
@@ -275,7 +301,7 @@ public class WebUtils {
       throws ServletException {
     String email = paramRequire(request, paramEmail).trim();
     if (email.isEmpty()) {
-      feedback.whine("You must include a return email address to receive your results.");
+      return null; // email address are optional
     }
     if (email.length() > 254) {
       feedback.whine("The return email address is longer than the standard allows.");
@@ -314,7 +340,7 @@ public class WebUtils {
       feedback.whine(
         "There is an error in your return email address:<br>\n" +
         "&nbsp;&nbsp;&nbsp;&nbsp; <span style=\"font-family: monospace;\">"
-        + escapeHTML(email) + "</span><br>\n" +
+        + escapeForXML(email) + "</span><br>\n" +
         "It is possible that your email address is correct, in which case\n" +
         "the problem may be that your host is behind a firewall and\n" +
         "is consequently not found by the nslookup routines. Consult with\n" +
@@ -504,11 +530,6 @@ public class WebUtils {
     return defaultValue;
   }
 
-  public static NamedFileDataSource paramBg(HttpServletRequest request,
-      String partFile, FileCoord.Name name) throws ServletException, IOException {
-    return paramFile(request, partFile, name);
-  }
-
   /**
    * Reads a file from the end user saves it locally and creates a datasource.
    * <b>Warning</b> - this will only work if you have setup the web.xml to
@@ -548,7 +569,8 @@ public class WebUtils {
     } finally {
       closeQuietly(out);
       closeQuietly(in);
-      if (error && file != null) file.delete();
+      if (error && file != null) //noinspection ResultOfMethodCallIgnored
+        file.delete();
     }
     return new NamedFileDataSource(file, name);
   }
@@ -757,7 +779,7 @@ public class WebUtils {
       throws ServletException, IOException {
     String stars = "*******************************************************************************";
     String dashes = "-------------------------------------------------------------------------------";
-    resp.setContentType("text/plain");
+    resp.setContentType("text/plain; charset=UTF-8");
     PrintWriter out = resp.getWriter();
     out.println(error);
     Enumeration<String> paramNames = req.getParameterNames();

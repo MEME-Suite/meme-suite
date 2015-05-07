@@ -287,6 +287,7 @@ p.header_blurb {
   clear:none;
   text-align: justify;
   line-height: 0.9;
+  margin-left: 400px;
 }
 
 div.header_end {
@@ -309,6 +310,20 @@ div.meme {
   display: none;
 }
 
+.header_blurb .blurb .sample_output {
+  display: inline;
+}
+.header_blurb .blurb .manual_link {
+  display: inline;
+}
+
+.man.blurb .sample_output {
+  display: inline;
+}
+.man.blurb .manual_link {
+  display: none;
+}
+
 .man.blurb {
   font-size: 16px;
   font-family: inherit;
@@ -328,10 +343,6 @@ div.meme {
   font-style: normal;
   font-weight: bold;
   color: red;
-}
-
-.blurb nav {
-  display: inline;
 }
 
 h2.meme {
@@ -668,6 +679,13 @@ dd ul {
 }
 
 /* These styles create are for the centered submit buttons */
+p.submit_limit_note {
+  font-size: small;
+  color: #666; 
+  margin-top: 2px;
+  margin-bottom: 5px;
+  text-align:center;
+}
 div.submit_buttons {
   text-align: center;
 }

@@ -1,4 +1,3 @@
-
 var MotifInput = function(container, options) {
   "use strict";
   var me, i, alphabet, alphabet_enabled;
@@ -54,6 +53,8 @@ var MotifInput = function(container, options) {
   // get the embed related parts
   this.embed_surround = this.container.querySelector("span.motif_embed");
   this.embed_hin = (this.embed_surround != null ? this.embed_surround.querySelector("input.data") : null);
+  // get the database related parts
+  this.db_listing = this.container.querySelector("select.listing");
   // disable alphabets that are not allowed
   for (i = 0; i < this.text_alphabet.options.length; i++) {
     alphabet_enabled = this.options["alphabets"][this.text_alphabet.options[i].value];
@@ -109,6 +110,12 @@ var MotifInput = function(container, options) {
   this.text_div.addEventListener("mouseover", function(e) { me._text_mouseover(e); }, false);
   // hide the logo popup when mouse is not over the text box
   this.text_div.addEventListener("mouseout", function (e) { me._text_mouseout(e); }, false);
+  // detect changes in the selected database
+  if (this.db_listing != null) {
+    this.db_listing.addEventListener("change", function (e) {
+      me._db_update_listing(parseInt(me.db_listing.value, 10));
+    }, false);
+  }
   // detect form resets and reset properly
   if (this.source.form != null) {
     this.source.form.addEventListener("reset", function() {
@@ -560,23 +567,34 @@ MotifInput.prototype._text_update = function() {
   }
 };
 
-MotifInput.prototype._db_update2 = function (doc) {
+MotifInput.prototype._db_update_listing2 = function (doc) {
   "use strict";
-  var query, alphabet, name, description, file, src, count, cols, min, max, me;
+  var i, motif_db, query, alphabet, name, description, file, src, count, cols, min, max, me;
   me = this;
-  this.db_alphabet = AlphUtil.from_name(doc.evaluate("/motif_db/@alphabet", doc,
-        null, XPathResult.STRING_TYPE, null).stringValue);
-  name = doc.evaluate("/motif_db/name", doc, null, XPathResult.STRING_TYPE, null).stringValue;
-  description = doc.evaluate("/motif_db/description", doc, null, XPathResult.STRING_TYPE, null).stringValue;
-  query = doc.evaluate("/motif_db/file", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
-  this.db_motif_count = 0;
-  while ((file = query.iterateNext()) != null) {
-    src = doc.evaluate("@src", file, null, XPathResult.STRING_TYPE, null).stringValue;
-    count = doc.evaluate("@count", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
-    this.db_motif_count += count;
-    cols = doc.evaluate("@cols", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
-    min = doc.evaluate("@min", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
-    max = doc.evaluate("@max", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
+  if (doc.evaluate) {
+    this.db_alphabet = AlphUtil.from_name(doc.evaluate("/motif_db/@alphabet", doc,
+          null, XPathResult.STRING_TYPE, null).stringValue);
+    name = doc.evaluate("/motif_db/name", doc, null, XPathResult.STRING_TYPE, null).stringValue;
+    description = doc.evaluate("/motif_db/description", doc, null, XPathResult.STRING_TYPE, null).stringValue;
+    query = doc.evaluate("/motif_db/file", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
+    this.db_motif_count = 0;
+    while ((file = query.iterateNext()) != null) {
+      src = doc.evaluate("@src", file, null, XPathResult.STRING_TYPE, null).stringValue;
+      count = doc.evaluate("@count", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
+      this.db_motif_count += count;
+      cols = doc.evaluate("@cols", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
+      min = doc.evaluate("@min", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
+      max = doc.evaluate("@max", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
+    }
+  } else { // *sigh* at IE... because IE is the only modern browser that does not support evaluate
+    motif_db = doc.querySelector("motif_db");
+    this.db_alphabet = AlphUtil.from_name(motif_db.getAttribute("alphabet"));
+    query = motif_db.querySelectorAll("file");
+    for (i = 0; i < query.length; i++) {
+      file = query[i];
+      count = parseInt(file.getAttribute("count"), 10);
+      this.db_motif_count += count;
+    }
   }
   try {
     this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
@@ -587,7 +605,7 @@ MotifInput.prototype._db_update2 = function (doc) {
   }
 };
 
-MotifInput.prototype._db_update = function (listing_id) {
+MotifInput.prototype._db_update_listing = function (listing_id) {
   "use strict";
   var request, url, i, me;
   // so we can access in the inner function
@@ -595,7 +613,54 @@ MotifInput.prototype._db_update = function (listing_id) {
   // now send the request
   url = "../db/motifs?listing=" + listing_id;
   request = new XMLHttpRequest();
-  request.addEventListener("load", function(evt) { me._db_update2(request.responseXML); }, false);
+  request.addEventListener("load", function(evt) { 
+    me._db_update_listing2(request.responseXML); }, false);
+  request.open("GET", url, true);
+  request.send();
+};
+
+MotifInput.prototype._clear_select = function(list) {
+  "use strict";
+  var optgroup;
+  // disable until update completes
+  list.disabled = true;
+  optgroup = list.getElementsByTagName("optgroup")[0];
+  // clear previous values
+  while (optgroup.childNodes.length > 0) {
+    optgroup.removeChild(optgroup.lastChild);
+  }
+};
+
+MotifInput.prototype._db_update_category = function (category_id) {
+  "use strict";
+  var request, url, i, me, list, optgroup;
+  if (this.db_listing == null) return;
+  // so we can access in the inner function
+  me = this;
+  list = this.db_listing;
+  optgroup = list.getElementsByTagName("optgroup")[0];
+  this._clear_select(list);
+  // now send the request
+  url = "../db/motifs?category=" + category_id;
+  request = new XMLHttpRequest();
+  request.addEventListener("load", function(evt) { 
+    var listings, all_l, listing, i, id, name, alphabets;
+    listings = request.responseXML.firstChild;
+    // add the other options
+    all_l = listings.getElementsByTagName("l");
+    for (i = 0; i < all_l.length; i++) {
+      listing = all_l[i];
+      id = listing.getAttribute("i");
+      name = listing.getAttribute("n");
+      //alphabets = listing.getAttribute("a");
+      optgroup.appendChild(new Option(name, id));
+    }
+    // re-enable the list
+    list.disabled = false;
+    if (list.value) {
+      me._db_update_listing(parseInt(list.value, 10));
+    }
+  }, false);
   request.open("GET", url, true);
   request.send();
 };
@@ -622,7 +687,7 @@ MotifInput.prototype._source_update = function() {
   } else { // db
     this.container.className = classes.replace(/(text|file|embed|db)/, "db");
     // do a remote request for more details on this database
-    this._db_update(source);
+    this._db_update_category(source);
   }
 };
 

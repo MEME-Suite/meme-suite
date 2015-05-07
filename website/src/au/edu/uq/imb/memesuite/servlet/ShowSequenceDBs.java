@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
+import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -15,8 +16,10 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.SQLException;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -29,10 +32,7 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KE
 public class ShowSequenceDBs extends HttpServlet {
   private ServletContext context;
   private HTMLTemplate template;
-  private HTMLTemplate categoryLiTemplate;
   private HTMLTemplate categoryTemplate;
-  private HTMLTemplate listingTemplate;
-  private HTMLTemplate versionTemplate;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.sequencedb");
 
@@ -43,10 +43,7 @@ public class ShowSequenceDBs extends HttpServlet {
     this.context = this.getServletContext();
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/show_sequence_dbs.tmpl");
-    categoryLiTemplate = template.getSubtemplate("content").getSubtemplate("category_li");
-    categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
-    listingTemplate = categoryTemplate.getSubtemplate("listing");
-    versionTemplate = listingTemplate.getSubtemplate("version");
+    categoryTemplate = template.getSubtemplate("category");
   }
 
   @Override
@@ -72,18 +69,17 @@ public class ShowSequenceDBs extends HttpServlet {
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     HTMLSub out = template.toSub();
     if (sequenceDBList != null) {
       try {
-        out.getSub("content").set("category_li", new AllCategoryList(sequenceDBList));
-        out.getSub("content").set("category", new AllCategories(sequenceDBList));
+        out.set("category", new AllCategory(sequenceDBList));
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error loading sequence categories", e);
-        out.empty("content");
+        out.empty("category");
       }
     } else {
-      out.empty("content");
+      out.empty("category");
     }
     out.output(response.getWriter());
   }
@@ -132,7 +128,7 @@ public class ShowSequenceDBs extends HttpServlet {
       long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
       throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("application/xml");
+    response.setContentType("application/xml; charset=UTF-8");
     // turn off caching
 //    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
 //    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
@@ -147,7 +143,7 @@ public class ShowSequenceDBs extends HttpServlet {
           SQL.enumsToInt(allowedAlphabets) + "\">");
       while (listingView.hasNext()) {
         Listing listing = listingView.next();
-        out.println("<l i=\"" + listing.getID() + "\" n=\"" + listing.getName() +
+        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeForXML(listing.getName()) +
             "\" a=\"" + SQL.enumsToInt(listing.getAlphabets()) + "\"/>");
       }
       out.println("</listings>");
@@ -162,19 +158,36 @@ public class ShowSequenceDBs extends HttpServlet {
       long listingId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
       throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("application/xml");
+    response.setContentType("application/xml; charset=UTF-8");
     PrintWriter out = null;
     try {
-      Iterator<SequenceVersion> versionView = sequenceDBList.getVersions(listingId, shortOnly, allowedAlphabets).iterator();
+      List<SequenceVersion> versions = sequenceDBList.getVersions(listingId, shortOnly, allowedAlphabets);
+      String listingName = "";
+      String listingDescription = "";
+      if (!versions.isEmpty()) {
+        SequenceVersion ver = versions.get(0);
+        listingName = ver.getListingName();
+        listingDescription = ver.getListingDescription();
+      }
       out = response.getWriter();
-      out.println("<versions listing=\"" + listingId + "\" short=\"" +
-          (shortOnly ? "1" : "0") + "\" alphabets=\"" +
-          SQL.enumsToInt(allowedAlphabets) + "\">");
-      while (versionView.hasNext()) {
-        SequenceVersion version = versionView.next();
-        out.println("<v i=\"" + version.getEdition() + "\" n=\"" +
-            version.getVersion() + "\" a=\"" +
-            SQL.enumsToInt(version.getAlphabets()) + "\"/>");
+      out.println("<versions listing=\"" + listingId + "\" name=\"" + WebUtils.escapeForXML(listingName) +
+          "\" description=\"" + WebUtils.escapeForXML(listingDescription) + "\" short=\"" +
+          (shortOnly ? "1" : "0") + "\" alphabets=\"" + SQL.enumsToInt(allowedAlphabets) + "\">");
+      for (SequenceVersion version : versions) {
+        out.println("<version id=\"" + version.getEdition() + "\" name=\"" +
+            version.getVersion() + "\" alphabets=\"" +
+            SQL.enumsToInt(version.getAlphabets()) + "\">");
+        for (Alphabet alphabet : version.getAlphabets()) {
+          SequenceDB file = version.getSequenceFile(alphabet);
+          out.println("<file" +
+              " alphabet=\"" + SQL.enumsToInt(Collections.singleton(file.guessAlphabet())) + "\"" +
+              " count=\"" + file.getSequenceCount() + "\"" + " min=\"" + file.getMinLength() + "\"" +
+              " max=\"" + file.getMaxLength() + "\"" + " avg=\"" + file.getAverageLength() + "\"" +
+              " total=\"" + file.getTotalLength() + "\"" +
+              " description=\"" + WebUtils.escapeForXML(file.getDescription()) + "\"" +
+              "/>");
+        }
+        out.println("</version>");
       }
       out.println("</versions>");
     } catch (SQLException e) {
@@ -185,26 +198,9 @@ public class ShowSequenceDBs extends HttpServlet {
 
   }
 
-  private class AllCategoryList extends HTMLSubGenerator<Category> {
-    private AllCategoryList(SequenceDBList sequenceDBList) throws SQLException{
+  private class AllCategory extends HTMLSubGenerator<Category> {
+    private AllCategory(SequenceDBList sequenceDBList) throws SQLException{
       super(sequenceDBList.getCategories(false, EnumSet.allOf(Alphabet.class)));
-    }
-
-    @Override
-    protected HTMLSub transform(Category item) {
-      HTMLSub out = categoryLiTemplate.toSub();
-      out.set("id", item.getID());
-      out.set("name", item.getName());
-      return out;
-    }
-  }
-
-  private class AllCategories extends HTMLSubGenerator<Category> {
-    private SequenceDBList sequenceDBList;
-
-    private AllCategories(SequenceDBList sequenceDBList) throws SQLException{
-      super(sequenceDBList.getCategories(false, EnumSet.allOf(Alphabet.class)));
-      this.sequenceDBList = sequenceDBList;
     }
 
     @Override
@@ -212,68 +208,6 @@ public class ShowSequenceDBs extends HttpServlet {
       HTMLSub out = categoryTemplate.toSub();
       out.set("id", item.getID());
       out.set("name", item.getName());
-      try {
-        out.set("listing", new AllListingsOfCategory(sequenceDBList, item.getID()));
-      } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error loading sequence listings", e);
-        out.empty("listing");
-      }
-      return out;
-    }
-  }
-
-  private class AllListingsOfCategory extends HTMLSubGenerator<Listing> {
-    private SequenceDBList sequenceDBList;
-
-    public AllListingsOfCategory(SequenceDBList sequenceDBList, long id) throws SQLException {
-      super(sequenceDBList.getListings(id));
-      this.sequenceDBList = sequenceDBList;
-    }
-
-    @Override
-    protected HTMLSub transform(Listing listing) {
-      HTMLSub out = listingTemplate.toSub();
-      out.set("name", listing.getName());
-      out.set("description", listing.getDescription());
-      try {
-        out.set("version", new AllVersionsOfListing(sequenceDBList, listing.getID()));
-      } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error loading sequence versions", e);
-        out.empty("version");
-      }
-      EnumSet<Alphabet> alphabets = listing.getAlphabets();
-      if (!alphabets.contains(Alphabet.RNA)) out.empty("rna");
-      if (!alphabets.contains(Alphabet.DNA)) out.empty("dna");
-      if (!alphabets.contains(Alphabet.PROTEIN)) out.empty("protein");
-      return out;
-    }
-  }
-
-  private class AllVersionsOfListing extends HTMLSubGenerator<SequenceVersion> {
-    private AllVersionsOfListing(SequenceDBList sequenceDBList, long listingId) throws SQLException {
-      super(sequenceDBList.getVersions(listingId));
-    }
-
-    @Override
-    protected HTMLSub transform(SequenceVersion listing) {
-      SequenceDB sequenceDB;
-      HTMLSub out = versionTemplate.toSub();
-      out.set("name", listing.getVersion());
-      if ((sequenceDB = listing.getSequenceFile(Alphabet.DNA)) != null) {
-        out.getSub("dna").set("description", sequenceDB.getDescription());
-      } else {
-        out.empty("dna");
-      }
-      if ((sequenceDB = listing.getSequenceFile(Alphabet.RNA)) != null) {
-        out.getSub("rna").set("description", sequenceDB.getDescription());
-      } else {
-        out.empty("rna");
-      }
-      if ((sequenceDB = listing.getSequenceFile(Alphabet.PROTEIN)) != null) {
-        out.getSub("protein").set("description", sequenceDB.getDescription());
-      } else {
-        out.empty("protein");
-      }
       return out;
     }
   }

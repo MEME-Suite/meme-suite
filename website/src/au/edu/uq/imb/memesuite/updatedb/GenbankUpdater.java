@@ -283,7 +283,7 @@ public class GenbankUpdater extends SequenceUpdater {
     }
 
     public String toString() {
-      return "GenBank v" + version + " " + id.replace('_', ' ') + " (" + alphabet + ")";
+      return "GenBank v" + version + " " + id.replace('_', ' ').trim() + " (" + alphabet + ")";
     }
 
     @Override
@@ -298,12 +298,12 @@ public class GenbankUpdater extends SequenceUpdater {
 
     @Override
     public String getListingName() {
-      return id.replace('_', ' ');
+      return id.replace('_', ' ').trim();
     }
 
     @Override
     public String getListingDescription() {
-      return "Sequences from GenBank for <i>" + id.replace('_', ' ') + "</i>.";
+      return "Sequences from GenBank for <i>" + id.replace('_', ' ').trim() + "</i>.";
     }
 
     @Override

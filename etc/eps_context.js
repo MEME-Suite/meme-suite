@@ -53,7 +53,7 @@ function parse_colour(colour) {
   var hex3_re = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/;
   var rgb_re = /^\s*rgb\s*\(\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*\)\s*$/;
   var rgba_re = /^\s*rgba\s*\(\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*\)\s*$/;
-  if (colour === undefined || colour == "") {
+  if (colour == null || colour == "") {
     return {'red': 0, 'green': 0, 'blue': 0, 'alpha': 255};
   }
   colour = colour.replace(/^\s\s*/, '').replace(/\s\s*$/, ''); //trim
@@ -304,7 +304,7 @@ var EpsState = function(copy) {
   this.lineCap = 0;
   this.lineJoin = 0;
   this.miterLimit = 10.0;
-  this.font = undefined;
+  this.font = null;
   this.textAlign = "left";
   this.textBaseline = "alphabetic";
   if (copy) {
@@ -392,7 +392,7 @@ EpsContext.prototype.detect = function() {
     state.textBaseline = textBaseline;
   }
   var font = this.lookup_font(ctx.font);
-  if (font !== undefined && font != state.font) {
+  if (font != null && font !== state.font) {
     state.font = font;
     this.eps_text += this.indent + "/" + font.name + " findfont " +  
       font.size + " scalefont setfont\n";

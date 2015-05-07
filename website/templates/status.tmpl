@@ -52,11 +52,20 @@
     job has expired and the output has been deleted to clear up
     resources.</span>
     <span class="info pending">Please wait. Your ${title} job is now queued 
-    awaiting available resources.</span>
+    awaiting available resources.  
+    You may bookmark this page or use the <b>Recent Jobs</b> menu at the left
+    to access your job's results.
+    </span>
     <span class="info active">Please wait. Your ${title} job is now running.
-    Further details may be available below.</span>
+    Further details may be available below.
+    You may bookmark this page or use the <b>Recent Jobs</b> menu at the left
+    to access your job's results.
+    </span>
     <span class="info suspended">Please wait. Your ${title} job has been temporally
-    suspended and is awaiting resources to continue.</span>
+    suspended and is awaiting resources to continue.
+    You may bookmark this page or use the <b>Recent Jobs</b> menu at the left
+    to access your job's results.
+    </span>
     <span class="info failed">An error occurred running your ${title} job. Further
     details may be available below.</span>
     <span class="info done">Your ${title} job is complete. The results should be
@@ -90,16 +99,21 @@
     <div id="info">
       <p>No job details available to display.</p>
     </div>
+    <iframe id="preview" src="XXXXurlXXXX" class="XXXXpreviewXXXX"></iframe>
     <script>
     (function() {
       "use strict";
-       var job, container;
-       container = $("info");
-       if ((job = get_job(id)) != null) {
-         display_job_information(container, report["items"], job);
-       }
+      var job, container, preview;
+      container = $("info");
+      if ((job = get_job(id)) != null) {
+        display_job_information(container, report["items"], job);
+      }
+      preview = $("preview");
+      if (!/\bexpanded\b/.test(preview.className)) {
+        // try to fix firefox bug https://bugzilla.mozilla.org/show_bug.cgi?id=356558
+        try { preview.contentWindow.location.href = preview.src; } catch (e) { }
+      }
     })();
     </script>
-    <iframe id="preview" src="XXXXurlXXXX" class="XXXXpreviewXXXX"></iframe>
   </body>
 </html>

@@ -167,7 +167,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
   }
 
@@ -178,7 +178,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     FileCoord namer = new FileCoord();
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);

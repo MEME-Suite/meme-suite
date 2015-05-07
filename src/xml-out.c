@@ -29,7 +29,7 @@
 /*
  * Reads a UTF-8 codepoint. The string must be null terminated.
  */
-static inline int read_utf8_codepoint(char *str, uint32_t *codepoint_out) {
+static inline int read_utf8_codepoint(const char *str, uint32_t *codepoint_out) {
   unsigned char byte;
   uint32_t codepoint;
   int bytes, i;
@@ -107,7 +107,7 @@ static inline int read_utf8_codepoint(char *str, uint32_t *codepoint_out) {
  * second call will overwrite the buffer before the printf is evaluated.
  */
 /**********************************************************************/
-char* xmlify(char *input, STR_T *buffer, bool replace_quote) {
+char* xmlify(const char *input, STR_T *buffer, bool replace_quote) {
   int i, used;
   uint32_t cp;
   str_clear(buffer);

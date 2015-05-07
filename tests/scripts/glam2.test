@@ -1,8 +1,8 @@
 #!/usr/bin/perl test_driver
-# Test fimo
+# Test glam2
 &test('glam2_1', '',
   'glam2', '',
-  ['-M', '-r', 2, '-n', 100, '-O', 'results/glam2_1', 'p', '../doc/examples/At.fa'],
+  ['-M', '-r', 3, '-n', 100, '-O', 'results/glam2_1', 'p', 'At.s'],
   [
   {output => 'results/glam2_1/glam2.txt', reference => 'glam2/glam2.txt', type => 'text', ignore => ['glam2']}
   ],

@@ -32,6 +32,7 @@ syntax: regexp
 ^updatedb.jar$
 ^website\.mk$
 .*\.iml$
+^out/
 
 # dir: m4
 ^m4/.*\.m4$
@@ -112,6 +113,8 @@ logging.conf
 ^scripts/meme_xml_to_html$
 ^scripts/mhmm2html$
 ^scripts/psp-gen$
+^scripts/rsat-retrieve-seq$
+^scripts/rsat-supported-organisms$
 ^scripts/texit$
 ^scripts/tomtom_xml_to_html$
 ^scripts/update-plot-usage$

@@ -20,7 +20,9 @@
 #include "fasta-io.h"
 #include "heap.h"
 #include "io.h"
+#include "string-builder.h"
 #include "qvalue.h"
+#include "xml-out.h"
 #include "xml-util.h"
 #include "cisml-dtd.h"
 #include "utils.h"
@@ -1504,7 +1506,7 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
   // Delete PERCENT_ELEMENT_DISCARD with highest pvalue
   int num_elements_to_delete = PERCENT_ELEMENT_DISCARD * get_num_nodes(heap);
   if (verbosity > NORMAL_VERBOSE) {
-	  fprintf(
+          fprintf(
       stderr,
       "Deleting at least %d matched elements from pattern %s.\n",
       num_elements_to_delete,
@@ -2469,6 +2471,8 @@ void print_cisml_matched_elements(
   double qthresh = get_cisml_site_qvalue_cutoff(cisml);
   double pthresh = get_cisml_site_pvalue_cutoff(cisml);
   BOOLEAN_T have_output_sequence_start = FALSE;
+  STR_T *buffer;
+  buffer = str_create(10);
 
   // We're going to output at least one matched element
   // for this sequence. Output the scanned sequence
@@ -2503,12 +2507,12 @@ void print_cisml_matched_elements(
     }
     char *clusterid = get_matched_element_clusterid(element);
     if (clusterid != NULL) {
-      fprintf(out, " clusterid=\"%s\"", clusterid);
+      fprintf(out, " clusterid=\"%s\"", xmlify(clusterid, buffer, true));
     }
     fprintf(out, ">\n");
     const char *sequence = get_matched_element_sequence(element);
     if (sequence !=  NULL) {
-      fprintf(out, "<sequence>%s</sequence>\n", sequence);
+      fprintf(out, "<sequence>%s</sequence>\n", xmlify(sequence, buffer, false));
     }
     if (has_matched_element_qvalue(element)) {
       double qvalue = get_matched_element_qvalue(element);
@@ -2523,7 +2527,7 @@ void print_cisml_matched_elements(
     // Output the scanned sequence closing tag.
     // print_cisml_scanned_sequence_end(out);
   }
-
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************
@@ -2536,12 +2540,20 @@ void print_cisml_scanned_sequence_start(
   FILE *out,
   SCANNED_SEQUENCE_T *seq
 ) {
+  STR_T *buffer;
+  buffer = str_create(10);
+
     fprintf(
       out,
-      "<scanned-sequence accession=\"%s\" name=\"%s\"",
-      get_scanned_sequence_accession(seq),
-      get_scanned_sequence_name(seq)
+      "<scanned-sequence accession=\"%s\" ",
+      xmlify(get_scanned_sequence_accession(seq), buffer, true)
     );
+    fprintf(
+      out,
+      "name=\"%s\"",
+      xmlify(get_scanned_sequence_name(seq), buffer, true)
+    );
+
     if (has_scanned_sequence_score(seq)) {
       double score = get_scanned_sequence_score(seq);
       fprintf(out, " score=\"%g\"", score);
@@ -2556,14 +2568,14 @@ void print_cisml_scanned_sequence_start(
     }
     char *db = get_scanned_sequence_db(seq);
     if (db != NULL) {
-      fprintf(out, " db=\"%s\"", db);
+      fprintf(out, " db=\"%s\"", xmlify(db, buffer, true));
     }
     char *lsid = get_scanned_sequence_lsid(seq);
     if (lsid != NULL) {
-      fprintf(out, " lsid=\"%s\"", lsid);
+      fprintf(out, " lsid=\"%s\"", xmlify(lsid, buffer, true));
     }
     fprintf(out, ">\n");
-
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************
@@ -2629,12 +2641,18 @@ void print_cisml_start_pattern(
   FILE *out,
   PATTERN_T *pattern
 ) {
+  STR_T *buffer;
+  buffer = str_create(10);
 
   fprintf(
     out,
-    "<pattern accession=\"%s\" name=\"%s\"",
-    get_pattern_accession(pattern),
-    get_pattern_name(pattern)
+    "<pattern accession=\"%s\"",
+    xmlify(get_pattern_accession(pattern), buffer, true)
+  );
+  fprintf(
+    out,
+    " name=\"%s\"",
+    xmlify(get_pattern_name(pattern), buffer, true)
   );
   if (has_pattern_score(pattern)) {
     double score = get_pattern_score(pattern);
@@ -2646,14 +2664,14 @@ void print_cisml_start_pattern(
   }
   char *db = get_pattern_db(pattern);
   if (db != NULL) {
-    fprintf(out, " db=\"%s\"", db);
+    fprintf(out, " db=\"%s\"", xmlify(db, buffer, true));
   }
   char *lsid = get_pattern_lsid(pattern);
   if (lsid != NULL) {
-    fprintf(out, " lsid=\"%s\"", lsid);
+    fprintf(out, " lsid=\"%s\"", xmlify(lsid, buffer, true));
   }
   fputs(">\n", out);
-
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************
@@ -2683,13 +2701,13 @@ void print_cisml_patterns(
     num_seq = get_pattern_num_scanned_sequences(patterns[i]);
     // only patterns with sequences can be printed to be conform with the DTD
     if (num_seq > 0) {
-    	print_cisml_start_pattern(cisml, out, patterns[i]);
-    	SCANNED_SEQUENCE_T **sequences
+        print_cisml_start_pattern(cisml, out, patterns[i]);
+        SCANNED_SEQUENCE_T **sequences
         = get_pattern_scanned_sequences(patterns[i]);
       print_cisml_scanned_sequences(cisml, out, num_seq, sequences);
 
       if (has_pattern_qvalues(patterns[i]) == TRUE) {
-    	  fputs("<mem:has-qvalues>yes</mem:has-qvalues>\n", out);
+          fputs("<mem:has-qvalues>yes</mem:has-qvalues>\n", out);
       }
 
       print_cisml_end_pattern(out);
@@ -2706,13 +2724,19 @@ void print_cisml_multi_pattern_match(
   FILE *out,
   MULTI_PATTERN_MATCH_T *match
 ) {
+  STR_T *buffer;
+  buffer = str_create(10);
 
   fprintf(
     out,
-    "<mem:match cluster-id=\"%s\" seq-name=\"%s\" start=\"%d\" stop=\"%d\" " 
+    "<mem:match cluster-id=\"%s\" ",
+    xmlify(match->clusterid, buffer, true)
+  );
+  fprintf(
+    out,
+    "seq-name=\"%s\" start=\"%d\" stop=\"%d\" "
     "evalue=\"%3.1g\" qvalue=\"%3.1g\">",
-    match->clusterid,
-    match->seq_name,
+    xmlify(match->seq_name, buffer, true),
     match->start,
     match->stop,
     match->evalue,
@@ -2728,10 +2752,10 @@ void print_cisml_multi_pattern_match(
         strlen(match->sequence)
       );
     }
-    fprintf(out, "%s\n", match->sequence);
+    fprintf(out, "%s\n", xmlify(match->sequence, buffer, false));
   }
   fputs("</mem:match>\n", out);
-
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************
@@ -2779,27 +2803,29 @@ void print_cisml_multi_patterns(
   Print parameters element for CisML
 **********************************************************************/
 void print_cisml_parameters(FILE *out, CISML_T *cisml) {
+  STR_T *buffer;
 
   char *sequence_filename = get_cisml_sequence_file(cisml);
   char *pattern_filename = get_cisml_pattern_file(cisml);
+  buffer = str_create(10);
 
   fprintf(out, "<parameters>\n");
   fprintf(
     out,
     "<pattern-file>%s</pattern-file>\n",
-    get_cisml_pattern_file(cisml)
+    xmlify(get_cisml_pattern_file(cisml), buffer, false)
   );
   fprintf(
     out,
     "<sequence-file>%s</sequence-file>\n",
-    sequence_filename
+    xmlify(sequence_filename, buffer, false)
   );
   char *background_file = get_cisml_background_file(cisml);
   if (background_file != NULL) {
     fprintf(
       out,
       "<background-seq-file>%s</background-seq-file>\n",
-      background_file
+      xmlify(background_file, buffer, false)
     );
   }
   if (has_cisml_pattern_pvalue_cutoff(cisml)) {
@@ -2831,7 +2857,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
     fprintf(
       out,
       "<sequence-filtering on-off=\"on\" type=\"%s\" />\n",
-      filter
+      xmlify(filter, buffer, true)
     );
   }
   else {
@@ -2845,6 +2871,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
 
 
   fprintf(out, "</parameters>\n" );
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************
@@ -2853,14 +2880,17 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   Print the DTD and XML header for CisML
 **********************************************************************/
 static void print_cisml_xml_header(FILE* out, const char *stylesheet) {
+  STR_T *buffer;
+  buffer = str_create(10);
   if (stylesheet == NULL){
-	  fputs(cisml_dts,out);
+          fputs(cisml_dts,out);
   } else {
-	  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
-	  fputs("<?xml-stylesheet type=\"text/xsl\" ", out);
-	  fprintf(out, "href=\"%s\"?>\n", stylesheet);
-	  fputs("<!-- Begin document body -->\n", out);
+          fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
+          fputs("<?xml-stylesheet type=\"text/xsl\" ", out);
+          fprintf(out, "href=\"%s\"?>\n", xmlify(stylesheet, buffer, true));
+          fputs("<!-- Begin document body -->\n", out);
   }
+  str_destroy(buffer, false);
 }
 
 /**********************************************************************
@@ -2869,7 +2899,9 @@ static void print_cisml_xml_header(FILE* out, const char *stylesheet) {
   Print the opening section of the CisML XML
 **********************************************************************/
 void print_cisml_start(FILE* out, char *program_name, BOOLEAN_T print_header,
-		const char *stylesheet, BOOLEAN_T print_namespace) {
+                const char *stylesheet, BOOLEAN_T print_namespace) {
+  STR_T *buffer;
+  buffer = str_create(10);
 
   if (print_header == TRUE) {
     print_cisml_xml_header(out, stylesheet);
@@ -2881,14 +2913,14 @@ void print_cisml_start(FILE* out, char *program_name, BOOLEAN_T print_header,
   fputs("\"http://zlab.bu.edu/schema/cisml cisml.xsd\"\n", out);
   // FIXME the next line causes problems for the cisml reader
   if (print_namespace){
-	  fputs("  xmlns=\"http://zlab.bu.edu/schema/cisml\"\n", out);
+          fputs("  xmlns=\"http://zlab.bu.edu/schema/cisml\"\n", out);
   }
   fputs("  xmlns:mem=\"http://noble.gs.washington.edu/meme\"\n>\n", out);
 
   fprintf(
     out,
     "<program-name>%s</program-name>\n",
-    program_name
+    xmlify(program_name, buffer, false)
   );
 }
 
@@ -2907,7 +2939,7 @@ void print_cisml_end(FILE* out) {
   Print the cisml data structure as CisML XML
 **********************************************************************/
 void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
-		const char *stylesheet, BOOLEAN_T print_namespace) {
+                const char *stylesheet, BOOLEAN_T print_namespace) {
 
   char *program_name = get_cisml_program_name(cisml);
   print_cisml_start(out, program_name, print_header, stylesheet, print_namespace);
@@ -2979,19 +3011,19 @@ void sort_matched_elements(
 
   if (sort_by_pvalue) {
     qsort(
-	    (void *) elements,
-	    num_elements,
-	    sizeof(MATCHED_ELEMENT_T *),
-	    matched_elements_compare_by_pvalue
-	  );
+            (void *) elements,
+            num_elements,
+            sizeof(MATCHED_ELEMENT_T *),
+            matched_elements_compare_by_pvalue
+          );
   } else {
     /*
     qsort(
-	    (void *) elements,
-	    num_elements,
-	    sizeof(MATCHED_ELEMENT_T *),
-	    matched_elements_compare_by_position
-	  );
+            (void *) elements,
+            num_elements,
+            sizeof(MATCHED_ELEMENT_T *),
+            matched_elements_compare_by_position
+          );
     */
   }
 }
@@ -3179,7 +3211,7 @@ void multi_pattern_calculate_qvalues(
  *   allow_clobber will determine whether or not existing files will
  *                 be overwritten.
  *   print_namespace will determine whether or not the standard name
- *   				space will be written
+ *                              space will be written
  *********************************************************************/
 void print_full_results(
   CISML_T *cisml,
@@ -3535,8 +3567,7 @@ CISML_T* read_cisml(const char* cisml_filename) {
   callbacks.end_cis_element_search = cismlp_end_cis_element_search;
   callbacks.end_cisml = cismlp_end_cisml;
   // parse the file
-  parse_cisml(&callbacks, &data, cisml_filename);
-  if (!data.done) {
+  if (!parse_cisml(&callbacks, &data, cisml_filename)) {
     return NULL; //FIXME cleanup
   }
   // return the result

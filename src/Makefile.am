@@ -312,7 +312,7 @@ glam2_SOURCES = \
   glam2_output.c \
   glam2_recode3_20comp.c \
   glam2_site_sample.c \
-  glam2_util.c
+  glam2_util.c 
 
 glam2scan_CFLAGS = $(AM_CFLAGS)
 glam2scan_LDADD = libcommon.la
@@ -345,7 +345,7 @@ glam2mask_SOURCES = \
   glam2_glam2mask.c \
   glam2_alignment.c \
   glam2_fasta.c \
-  glam2_util.c
+  glam2_util.c 
 
 gomo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
 gomo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -597,6 +597,7 @@ EXTRA_DIST = \
   motifs.h \
   motiph-scoring.h \
   mp.h \
+  mtwist.h \
   mtype.h \
   nrutil.h \
   object-list.h \

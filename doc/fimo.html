@@ -20,28 +20,29 @@
       <h2>Find Individual Motif Occurrences</h2>
     </div>
     
-    <!-- Web Version Doc -->
-    <div style='display:none' id='man_web'>
-      <p> <button onclick="change_display('man_cmd'); change_display('man_web')">View Command-Line Version</button> </p>
-      <h3>Description</h3>
-      <div class="indent">
-	<span class="man blurb" data-id="fimo"></span>
+    <div style='display:inline' id='man_web_button'>
+      <p> <button onclick="toggle_man_display()">View Web Version</button> </p>
+    </div>
+
+    <div style='display:none' id='man_cmd_button'>
+      <p> <button onclick="toggle_man_display()">View Command-Line Version</button> </p>
+    </div>
+
+    <div style='display:inline' id='man_usage'>
+      <div class="usage">
+        <h3>Usage:</h3>
+	<code>fimo [options] &lt;motifs&gt; &lt;database&gt;</code>
       </div>
-      </br>
+    </div>
+
+    <h3>Description</h3>
+    <div class="indent">
+       <span class="man blurb" data-id="fimo"></span>
     </div>
 
     <!-- Command Line Version Doc -->
     <div style='display:inline' id='man_cmd'>
-      <p> <button onclick="change_display('man_web'); change_display('man_cmd')">View Web Version</button> </p>
-      <div class="usage">
-	<h3>Usage:</h3>
-	<code>fimo [options] &lt;motifs&gt; &lt;database&gt;</code>
-      </div>
-
-      <h3>Description</h3>
       <div class="indent">
-	<p><span class="man blurb" data-id="fimo"></span></p>
-
 	<p>The program uses a dynamic programming algorithm to convert log-odds
 	scores into p-values, assuming a zero-order background model.
 	By default the program reports all motif occurrences with a p-value less

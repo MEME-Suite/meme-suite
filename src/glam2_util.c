@@ -6,6 +6,8 @@
 #include <math.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include "mtwist.h"	// Must come before glam2_util.h or duplicate
+			// symbol error at link time.
 #include "glam2_util.h"
 
 const char *prog_name = "";
@@ -222,17 +224,6 @@ double log_sum(const double *ptr, const size_t size) {
       sum += xexp(*ptr - max);
     return xlog(sum) + max;
   }
-}
-
-double rand_dbl(const double n) {
-  double r;
-  assert(n == n);  /* check for NaN */
-  assert(n > 0);
-  assert(n <= DBL_MAX);  /* check for inf */
-  do {
-    r = rand() / (RAND_MAX + 1.0) * n;  /* from C FAQ */
-  } while (r >= n);  /* r can equal n when n is tiny (e.g. < DBL_MIN) */
-  return r;
 }
 
 double *pick_dbl(const double *ptr, const size_t size) {

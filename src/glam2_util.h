@@ -93,14 +93,6 @@ void pow_dbl(double *ptr, const size_t size, const double x);
 /* Get the sum of a set of doubles, working in log space. size must be >0 */
 double log_sum(const double *ptr, const size_t size);
 
-/* Random integer between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 and <= RAND_MAX+1 */
-int rand_int(const unsigned n);
-
-/* Random double between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 */
-double rand_dbl(const double n);
-
 /* Randomly pick a member of a set of doubles, weighted by their values */
 double *pick_dbl(const double *ptr, const size_t size);
 

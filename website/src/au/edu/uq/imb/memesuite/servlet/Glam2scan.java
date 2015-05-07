@@ -154,7 +154,7 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
     main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
   }
 
@@ -166,6 +166,7 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
     FileCoord.Name glam2MotifsName = namer.createName("motifs.glam2");
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     namer.createName("description");
+    namer.createName("uuid");
     Data data = new Data();
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);

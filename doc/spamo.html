@@ -142,44 +142,27 @@
       <h2>Spaced Motif Analysis Tool</h2>
     </div>
 
-    <!-- Web Version Doc -->
-    <div style='display:none' id='man_web'>
-      <p> <button onclick="change_display('man_cmd'); change_display('man_web')">View Command-Line Version</button> </p>
-      <h3>Description</h3>
-      <div class="indent">
-	<span class="man blurb" data-id="spamo"></span>
-      </div>
-      </br>
+    <div style='display:inline' id='man_web_button'>
+      <p> <button onclick="toggle_man_display()">View Web Version</button> </p>
     </div>
 
-    <!-- Command Line Version Doc -->
-    <div style='display:inline' id='man_cmd'>
-      <p> <button onclick="change_display('man_web'); change_display('man_cmd')">View Web Version</button> </p>
+    <div style='display:none' id='man_cmd_button'>
+      <p> <button onclick="toggle_man_display()">View Command-Line Version</button> </p>
+    </div>
+
+    <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
         <code>spamo [options] &lt;sequences&gt; &lt;primary motif&gt; &lt;secondary motifs&gt;+</code>
       </div>
-      <h3>Description</h3>
-      <div class="indent">
-	<p><span class="man blurb" data-id="spamo"></span></p>
 
-        <p>It is important to note that the locations searched for the primary
-        and secondary motifs are dependant on the value passed to the
-        <span class="popt">--margin</span> option. The secondary motif must be
-        contained within an area limited by the margin size on either side of
-        the strongest primary motif site. Additionally the primary motif cannot be found
-        closer than the margin size to the edge of the sequence.</p>
-        <figure>
-          <figcaption>Restrictions on primary motif locations.</figcaption>
-          <canvas id="primary_site_diagram"></canvas>
-        </figure>
+    <h3>Description</h3>
+    <div class="indent">
+      <span class="man blurb" data-id="spamo"></span>
+    </div>
 
-        <figure>
-          <figcaption>Restrictions on secondary motif locations.</figcaption>
-          <canvas id="secondary_site_diagram" onclick="draw_diagram2()"></canvas>
-        </figure>
-      </div>
-
+    <!-- Command Line Version Doc -->
+    <div style='display:inline' id='man_cmd'>
       <h3>Inputs</h3>
       <div class="indent">
         <span class='popt'><b>&lt;sequences&gt;</b></span>

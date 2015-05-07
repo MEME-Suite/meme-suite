@@ -171,10 +171,13 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
   // convert counts to frequencies
   motif.freqs = allocate_matrix(width, asize);
   for (i = 0; i < width; ++i) {
+    double match_count = (double) aln->cols[i].match_count;
+    double uniform = 1.0/asize;
     for (j = 0; j < asize; ++j) {
       set_matrix_cell(i, j, 
         // should give a different "n" for each row when making logo
-        aln->cols[i].emission_counts[j]/((double) aln->cols[i].match_count),
+        //aln->cols[i].emission_counts[j]/((double) aln->cols[i].match_count),
+        (match_count != 0 ? aln->cols[i].emission_counts[j]/match_count : uniform),
         motif.freqs
       );
     }

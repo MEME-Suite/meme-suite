@@ -20,28 +20,28 @@
       <h2>Motif Analysis of Large Nucleotide Datasets</h2>
     </div>
 
-    <!-- Web Version Doc -->
-    <div style='display:none' id='man_web'>
-      <p> <button onclick="change_display('man_cmd'); change_display('man_web')">View Command-Line Version</button> </p>
-      <h3>Description</h3>
-      <div class="indent">
-        <span class="man blurb" data-id="memechip"></span>
+    <div style='display:inline' id='man_web_button'>
+      <p> <button onclick="toggle_man_display()">View Web Version</button> </p>
+    </div>
+
+    <div style='display:none' id='man_cmd_button'>
+      <p> <button onclick="toggle_man_display()">View Command-Line Version</button> </p>
+    </div>
+
+    <div style='display:inline' id='man_usage'>
+      <div class="usage">
+        <h3>Usage:</h3>
+	<code>meme-chip [options] [-db &lt;motif database&gt;]+ &lt;sequences&gt;</code>
       </div>
-      </br>
+    </div>
+
+    <h3>Description</h3>
+    <div class="indent">
+       <span class="man blurb" data-id="memechip"></span>
     </div>
 
     <!-- Command Line Version Doc -->
     <div style='display:inline' id='man_cmd'>
-      <p> <button onclick="change_display('man_web'); change_display('man_cmd')">View Web Version</button> </p>
-      <div class="usage">
-	<h3>Usage:</h3> 
-	<code>meme-chip [options] [-db &lt;motif database&gt;]+ &lt;sequences&gt;</code>
-      </div>
-      <h3>Description</h3>
-      <div class="indent">
-        <p><span class="man blurb" data-id="memechip"></span></p>
-      </div>
-
       <h3>Input</h3>
       <div class="indent">
 	<h4>Motif Database (optional but recommended)</h4>

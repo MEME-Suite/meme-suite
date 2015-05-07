@@ -186,6 +186,7 @@ div.sequence_input div.editor > div > pre {
 }
 
 div.alphainc {
+  position: relative;
   display: inline-block;
   font-variant: small-caps;
   font-weight: bold;
@@ -197,7 +198,25 @@ div.alphainc {
   font-size: x-small;
 }
 
+div.alphainc > div.mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.3;
+  color: red;
+  font-size: 3.5em;
+}
+
+div.alphainc:not(.disallowed) > div.mark {
+  display: none;
+}
+
 div.sequence_input.dna div.alphainc.dna, div.sequence_input.protein div.alphainc.protein {
   color: DarkGreen;
   border-color: DarkGreen;
+}
+
+div.sequence_input.dna div.alphainc.dna > div.mark, div.sequence_input.protein div.alphainc.protein > div.mark {
+  opacity: 0.5;
 }

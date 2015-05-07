@@ -39,7 +39,6 @@ public abstract class SequenceUpdater implements Callable<Void> {
   protected CompletionService<Void> workerEcs;
   protected List<Future<Void>> workerTasks;
   protected Progress progress;
-  protected Exception workerException;
   protected MultiSourceStatus status;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.updater");
   private static final int CONNECT_TIMEOUT = (int)TimeUnit.SECONDS.toMillis(30);
@@ -146,7 +145,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
     }
     logger.log(Level.INFO, "Logging in (" + host + ").");
     progress.setTask("Logging in", 0, -1);
-    if (!ftp.login("anonymous", "meme@sdsc.edu")) {
+    if (!ftp.login("anonymous", "meme-suite@uw.edu")) {
       logger.log(Level.SEVERE, "Log in attempt failed (" + host + ").");
       ftp.disconnect();
       return false;

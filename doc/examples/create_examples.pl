@@ -81,16 +81,16 @@ exit(0);
 
 sub create_examples {
   my ($negate_list, $listed_examples) = @_;
-  my $data = "http://research.imb.uq.edu.au/~j.johnson/example_datasets/";
+  my $data = "http://meme-suite.org/meme-software/example-datasets/";
   # ame
   if ($negate_list xor $listed_examples->{"ame"}) {
     print "Creating AME example\n";
     create_example(
-      ["ame", "-oc", "ame_example_output_files", "-control", "lex0.s",
-        "-bgformat", "0", "-scoring", "avg", "-method", "ranksum", "crp0.s", "dpinteract.meme"],
+      ["ame", "-oc", "ame_example_output_files", "-control", "lex0.fna",
+        "-bgformat", "0", "-scoring", "avg", "-method", "ranksum", "crp0.fna", "dpinteract.meme"],
       "ame_example_output_files",
-      [{method => "wget", url => $data."crp0.s"},
-        {method => "wget", url => $data."lex0.s"},
+      [{method => "wget", url => $data."crp0.fna"},
+        {method => "wget", url => $data."lex0.fna"},
         {method => "wget", url => $data."dpinteract.meme"}],
       [\&test_html, "ame.html", \&test_exists, "ame.txt"]);
   }
@@ -99,9 +99,9 @@ sub create_examples {
     print "Creating CentriMo example\n";
     create_example(
       ["centrimo", "-oc", "centrimo_example_output_files", "-local",
-        "-ethresh", "1", "mm9_tss_500bp_sampled_1000.fa", "some_vertebrates.meme"],
+        "-ethresh", "1", "mm9_tss_500bp_sampled_1000.fna", "some_vertebrates.meme"],
       "centrimo_example_output_files",
-      [{method => "wget", url => $data."mm9_tss_500bp_sampled_1000.fa"},
+      [{method => "wget", url => $data."mm9_tss_500bp_sampled_1000.fna"},
         {method => "wget", url => $data."some_vertebrates.meme"}],
       [\&test_html, "centrimo.html", \&test_exists, "centrimo.txt",
         \&test_exists, "site_counts.txt"]);
@@ -110,8 +110,9 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"dreme"}) {
     print "Creating DREME example\n";
     create_example(
-      ["dreme", "-oc", "dreme_example_output_files", "-png", "-p", "sample-dna-Klf1.fa"],
-      "dreme_example_output_files", ["sample-dna-Klf1.fa"],
+      ["dreme", "-oc", "dreme_example_output_files", "-png", "-p", "Klf1.fna"],
+      "dreme_example_output_files",
+      [{method => "wget", url => $data."Klf1.fna"}],
       [\&test_html, "dreme.html", \&test_exists, "dreme.txt",
         \&test_exists, "dreme.xml"]);
   }
@@ -120,10 +121,10 @@ sub create_examples {
     print "Creating FIMO example\n";
     create_example(
       ["fimo", "--oc", "fimo_example_output_files", "--parse-genomic-coord",
-        "some_vertebrates.meme", "mm9_tss_500bp_sampled_1000.fa"
+        "some_vertebrates.meme", "mm9_tss_500bp_sampled_1000.fna"
       ],
       "fimo_example_output_files",
-      [{method => "wget", url => $data."mm9_tss_500bp_sampled_1000.fa"},
+      [{method => "wget", url => $data."mm9_tss_500bp_sampled_1000.fna"},
         {method => "wget", url => $data."some_vertebrates.meme"}],
       [\&test_html, "fimo.html", \&test_exists, "fimo.txt",
         \&test_exists, "fimo.gff", \&test_exists, "fimo.xml",
@@ -134,17 +135,19 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"glam2"}) {
     print "Creating GLAM2 example\n";
     create_example(
-      ["glam2", "-O", "glam2_example_output_files", "-M", "p", "At.fa"],
-      "glam2_example_output_files", ["At.fa"],
+      ["glam2", "-O", "glam2_example_output_files", "-M", "p", "At.faa"],
+      "glam2_example_output_files",
+      [{method => "wget", url => $data."At.faa"}],
       [\&test_html, "glam2.html", \&test_exists, "glam2.meme", \&test_exists, "glam2.txt"]);
   }
   # glam2scan -n 25 p aln /home/tbailey/trunk/INSTALLED/db/fasta_databases/c_elegans.aa
   if ($negate_list xor $listed_examples->{"glam2scan"}) {
     print "Creating GLAM2Scan example\n";
     create_example(
-      [\&glam2scan_runner, "p", "At.glam2", "At.fa"],
+      [\&glam2scan_runner, "p", "At.glam2", "At.faa"],
       "glam2scan_example_output_files",
-      [{method => "wget", url => $data."At.glam2"}, "At.fa"],
+      [{method => "wget", url => $data."At.glam2"},
+        {method => "wget", url => $data."At.faa"}],
       [\&test_html, "glam2scan.html", \&test_exists, "glam2scan.txt"]);
   }
   # gomo
@@ -152,16 +155,15 @@ sub create_examples {
     print "Creating GOMo example\n";
     create_example(
       [\&gomo_runner, 
-      "dpinteract.meme", # motifs for AMA & meme2images
+      "dpinteract_subset.meme", # motifs for AMA & meme2images
       "bacteria_escherichia_coli_k12_1000_199.na", # sequences for AMA
       "bacteria_escherichia_coli_k12_1000_199.na.bfile", # background for AMA
       "bacteria_escherichia_coli_k12_1000_199.na.csv", # gene map for GOMo
-      "go.dag", # GO DAG for GOMo
-      "crp", "nagC", "narP" # motif IDs for AMA
+      "go.dag" # GO DAG for GOMo
       ],
       "gomo_example_output_files", 
       [
-        {method => "wget", url => $data."dpinteract.meme"},
+        {method => "wget", url => $data."dpinteract_subset.meme"},
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na"},
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.bfile"},
         {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.csv"},
@@ -173,17 +175,20 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"mast"}) {
     print "Creating MAST example\n";
     create_example(
-      ["mast", "-oc", "mast_example_output_files", "meme.adh.zoops", "adh.s"],
-      "mast_example_output_files", ["../../tests/meme/meme.adh.zoops", "../../tests/adh.s"],
+      ["mast", "-oc", "mast_example_output_files", "adh.meme", "adh.faa"],
+      "mast_example_output_files", [
+        {method => "wget", url => $data."adh.meme"},
+        {method => "wget", url => $data."adh.faa"}],
       [\&test_html, "mast.html", \&test_exists, "mast.txt", \&test_exists, "mast.xml"]);
   }
   # mcast
   if ($negate_list xor $listed_examples->{"mcast"}) {
     print "Creating MCAST example\n";
     create_example(
-      ["mcast", "-oc", "mcast_example_output_files", "crp0.meme.html", "crp0.s"],
+      ["mcast", "-oc", "mcast_example_output_files", "crp0.meme", "crp0.fna"],
       "mcast_example_output_files",
-      ["../../tests/common/crp0.meme.html", "../../tests/crp0.s"],
+      [{method => "wget", url => $data."crp0.meme"},
+        {method => "wget", url => $data."crp0.fna"}],
       [\&test_html, "mcast.html", \&test_exists, "mcast.txt",
         \&test_exists, "mcast.xml", \&test_exists, "cisml.xml"]);
   }
@@ -191,9 +196,10 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"meme"}) {
     print "Creating MEME example\n";
     create_example(
-      ["meme", "crp0.s", "-oc", "meme_example_output_files",
+      ["meme", "crp0.fna", "-oc", "meme_example_output_files",
         "-dna", "-mod", "zoops", "-nmotifs", "3", "-revcomp"],
-      "meme_example_output_files", ["../../tests/crp0.s"],
+      "meme_example_output_files",
+      [{method => "wget", url => $data."crp0.fna"}],
       [\&test_html, "meme.html", \&test_exists, "meme.txt", \&test_exists, "meme.xml"]);
   }
   # meme-chip
@@ -201,19 +207,22 @@ sub create_examples {
     print "Creating MEME-ChIP example\n";
     create_example(
       ["meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
-        "-db", "JASPAR_CORE_2009.meme", "sample-dna-Klf1.fa"],
+        "-db", "JASPAR_CORE_2014.meme", "Klf1.fna"],
       "memechip_example_output_files",
-      [{method => "wget", url => $data."JASPAR_CORE_2009.meme"}, "sample-dna-Klf1.fa"],
+      [{method => "wget", url => $data."JASPAR_CORE_2014.meme"},
+        {method => "wget", url => $data."Klf1.fna"}],
       [\&test_html, "index.html"]);
   }
   # spamo
   if ($negate_list xor $listed_examples->{"spamo"}) {
     print "Creating SpaMo example\n";
     create_example(
-      ["spamo", "-oc", "spamo_example_output_files", "-png", "-primary", "MA0039.2", "sample-dna-Klf1.fa", 
-        "JASPAR_CORE_2009.meme", "JASPAR_CORE_2009.meme"],
+      ["spamo", "-oc", "spamo_example_output_files", "-png", "Klf1.fna", 
+        "Klf1.meme", "JASPAR_CORE_2014.meme"],
       "spamo_example_output_files",
-      ["sample-dna-Klf1.fa", {method => "wget", url => $data."JASPAR_CORE_2009.meme"}],
+      [{method => "wget", url => $data."Klf1.fna"},
+        {method => "wget", url => $data."Klf1.meme"},
+        {method => "wget", url => $data."JASPAR_CORE_2014.meme"}],
       [\&test_html, "spamo.html", \&test_exists, "spamo.xml"]);
   }
   # tomtom
@@ -222,10 +231,10 @@ sub create_examples {
     create_example(
       ["tomtom", "-oc", "tomtom_example_output_files", "-min-overlap", "5",
         "-dist", "pearson", "-evalue", "-thresh", "10", "-no-ssc",
-        "STRGGTCAN.meme", "JASPAR_CORE_2009.meme"],
+        "STRGGTCAN.meme", "JASPAR_CORE_2014.meme"],
       "tomtom_example_output_files", 
       [{method => "wget", url => $data."STRGGTCAN.meme"}, 
-        {method => "wget", url => $data."JASPAR_CORE_2009.meme"}],
+        {method => "wget", url => $data."JASPAR_CORE_2014.meme"}],
       [\&test_html, "tomtom.html", \&test_exists, "tomtom.txt", \&test_exists, "tomtom.xml"]);
   }
 }
@@ -347,13 +356,8 @@ sub gomo_runner {
     warn("Test failed on ama.xml");
     return 1;
   }
-  # run meme2images
-  @args = ('meme2images', '-png', @motif_ids, $motifs, '.');
-  print join(" ", @args), "\n";
-  $status = system(@args);
-  return $status if $status;
   # run GOMo
-  @args = ("gomo", '--oc', $out, '--dag', $dag, '--images', '.', $map, 'ama.xml');
+  @args = ("gomo", '--oc', $out, '--dag', $dag, '--motifs', $motifs, $map, 'ama.xml');
   print join(" ", @args), "\n";
   $status = system(@args);
   return $status;

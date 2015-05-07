@@ -1340,21 +1340,11 @@ function page_resized() {
 // Run before the page is displayed
 ///
 function pre_load_setup() {
-  var hue, sat, light, step, jump, pos, cycle;
+  var start, hue, sat, light, divisions;
   var i, j, motifs, motif, sites, site, sequences, sequence;
   var max_seq_len;
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
-  // use hsl colours
-  hue = 0; //red
-  sat = 100;
-  light = 50;
-  step = 360.0 / motifs.length;
-  // as the original motifs are expected to occur more we want to ensure
-  // maximum hue separation
-  jump = Math.max(1, Math.round(((Math.E / Math.PI) * 180) / step));
-  pos = 0;
-  cycle = [];
   max_seq_len = 1;
   for (i = 0; i < sequences.length; i++) {
     sequence = sequences[i];
@@ -1364,18 +1354,16 @@ function pre_load_setup() {
     }
   }
   data["sequence_db"]["max_length"] = max_seq_len;
+  // use hsl colours
+  start = 0; //red
+  sat = 100;
+  light = 50;
   for (i = 0; i < motifs.length; i++) {
     motif = motifs[i];
     // give the motif a colour
-    motif["colour"] = "hsl(" + ((hue + step * pos) % 360) + ", " + sat + "%, " + light + "%)";
-    // record the current colour as used
-    cycle[pos] = true;
-    // jump to the next color closest to e around the circle
-    pos += jump;
-    // find the next unused colour
-    while (cycle[pos]) {
-      pos = (pos + 1) % motifs.length;
-    }
+    divisions = 1 << Math.ceil(Math.log(i + 1) / Math.LN2);
+    hue = start + (360 / divisions) * ((i - (divisions >> 1)) * 2 + 1);
+    motif["colour"] = "hsl(" + hue + ", " + sat + "%, " + light + "%)";
     // associate sites with sequences as well 
     // to make generating the block diagram easier
     sites = motif["sites"];
@@ -1400,6 +1388,9 @@ function post_load_setup() {
   if (data["motifs"].length > 0) {
     make_motifs();
     make_blocks();
+  } else {
+    $("motifs").innerHTML = "<p>No motifs found!</p>"; // clear content
+    $("blocks").innerHTML = "<p>No motifs found!</p>";
   }
 }
 

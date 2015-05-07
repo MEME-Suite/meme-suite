@@ -94,7 +94,7 @@
           </ul>
       <hr>
       <p>
-        <b>MEME version 4.10.1 -- Feb 2, 2015</b>
+        <b>MEME version 4.10.1 -- Mar 19, 2015</b>
       </p>
       <ul>
         <li><b>New Features and Enhancements</b>
@@ -107,6 +107,7 @@
                 of all commands.</li>
                 <li>Use same blurb for blurb, web man page and command line man page for each tool.</li>
                 <li>Added links to Manual on each tool input form (top right).</li>
+                <li>Email address are not required for job submissions.</li>
               </ul>
             </li>
             <li>Improved test scripts
@@ -158,7 +159,15 @@
                 in theory local mirrors can be used.</li>
               </ul>
             </li>
+            <li>transfac2meme
             <li>beeml2meme
+              <ul>
+                <li>Added ability to use the "NA" line as
+		the ID and make the consensus letter in 
+		matrix lines optional in order to support
+		TRANSFAC-like formats (i.e., Swiss Regulon).
+                </li>
+              </ul>
               <ul>
                 <li>Added ability to process multiple files.</li>
                 <li>Added ability to draw alternate ID and URL from a snapshot
@@ -189,6 +198,20 @@
         </li>
         <li><b>Bug fixes</b>
           <ul>
+            <li>Webpages
+              <ul>
+                <li>Fixed various issues with viewing the website and outputs
+                in Internet Explorer.</li>
+              </ul>
+            </li>
+            <li>Sequence uploads
+              <ul>
+                <li>RNA sequences are now converted to DNA again as was the
+                behaviour in release 4.9.1. This is a temporary fix to avoid
+                problems in MEME and AME where 'U's were not supported. Support
+                for custom alphabets is intended for a future release.</li>
+              </ul>
+            </li>
             <li>CentriMo
               <ul>
                 <li>Ensure rounding up on window sites for the text output. 
@@ -990,7 +1013,7 @@
       <ul>
         <li>
         <code>MCAST</code> --<br />
-          <a href="../mcast-intro.html">MCAST</a> 
+          <a href="mcast.html?man_type=web">MCAST</a> 
           now been integrated into the MEME Suite web applications.
           MCAST is a tool for searching for 
           statistically significant clusters of motifs in DNA sequences.
@@ -1551,7 +1574,7 @@
       <li>
         <b>User Support</b> 
         <ul>
-          <li>all user questions are directed to our support team meme@sdsc.edu.</li>
+          <li>all user questions are directed to our support team meme-suite@uw.edu.</li>
         </ul>
       </li>
     </ul>

@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
+#include <float.h>
 #include "macros.h"
 
 #define FALSE false
@@ -548,6 +549,15 @@ char *get_job_description(const char* desc_file, const char* desc_message);
  * Randomly shuffle the elements of an array.
 ******************************************************************/
 void shuffle(void *base, size_t n, size_t size);
+
+/* Random integer between 0 (inclusive) and n (exclusive) */
+/* n must be > 0 and <= RAND_MAX+1 */
+int rand_int(const unsigned n);
+
+/* Random double between 0 (inclusive) and n (exclusive) */
+/* n must be > 0 */
+double rand_dbl(const double n);
+
 
 #endif
 

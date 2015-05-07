@@ -76,9 +76,50 @@ public class Glam2Request extends HttpServlet {
     parameters.add((parameter.toSub().set("name", "aln_name").
         set("value", "alignment_" + index)));
     parameters.add(parameter.toSub().set("name", "aln_embed").
-        set("value", WebUtils.escapeHTML(aln)));
+        set("value", WebUtils.escapeForXML(aln)));
     out.set("parameter", parameters);
-    resp.setContentType("text/html");
+    resp.setContentType("text/html; charset=UTF-8");
+    out.output(resp.getWriter());
+  }
+
+  protected void comparePwm(HttpServletRequest req, HttpServletResponse resp,
+      int index) throws ServletException, IOException {
+    String alphabet = WebUtils.paramChoice(req, "alphabet", "n", "p");
+    boolean both_strands = WebUtils.paramBool(req, "-2");
+    String pspm = WebUtils.paramRequire(req, "pspm" + index);
+    StringBuilder builder = new StringBuilder();
+    builder.append("\nMEME version 4\n\n");
+    builder.append("ALPHABET= ");
+    builder.append(alphabet.equals("n") ? "ACGT" : "ACDEFGHIKLMNPQRSTVWY");
+    builder.append("\n\n");
+    if (alphabet.equals("n")) {
+      if (both_strands) {
+        builder.append("strands: + -\n\n");
+      } else {
+        builder.append("strands: +\n\n");
+      }
+    }
+    builder.append("Background letter frequencies (from uniform background):\n");
+    if (alphabet.equals("n")) {
+      builder.append("A 0.25 C 0.25 G 0.25 T 0.25");
+    } else {
+      builder.append("A 0.05 C 0.05 D 0.05 E 0.05 F 0.05 G 0.05 H 0.05 I 0.05 K 0.05 L 0.05 M 0.05 N 0.05 P 0.05 Q 0.05 R 0.05 S 0.05 T 0.05 V 0.05 W 0.05 Y 0.05");
+    }
+    builder.append("\n\n");
+    builder.append("MOTIF ");
+    builder.append(index);
+    builder.append(" GLAM2\n");
+    builder.append(pspm);
+    builder.append("\n");
+
+    HTMLTemplate parameter = tmplRequestRedirect.getSubtemplate("parameter");
+    HTMLSub out = tmplRequestRedirect.toSub();
+    out.set("tool", "tomtom");
+    List<HTMLSub> parameters = new ArrayList<HTMLSub>();
+    parameters.add(parameter.toSub().set("name", "motifs_embed").
+        set("value", WebUtils.escapeForXML(builder.toString())));
+    out.set("parameter", parameters);
+    resp.setContentType("text/html; charset=UTF-8");
     out.output(resp.getWriter());
   }
 
@@ -91,13 +132,13 @@ public class Glam2Request extends HttpServlet {
     // set the sequences
     String sequences = WebUtils.paramRequire(req, "data");
     parameters.add(parameter.toSub().set("name", "sequences_embed").
-        set("value", WebUtils.escapeHTML(sequences)));
+        set("value", WebUtils.escapeForXML(sequences)));
 
     // set the name of the sequences from the original
     String seqFileName = req.getParameter("seq_file");
     if (seqFileName != null) {
       parameters.add(parameter.toSub().set("name", "sequences_name").
-          set("value", WebUtils.escapeHTML(seqFileName)));
+          set("value", WebUtils.escapeForXML(seqFileName)));
     }
 
     // Get the value for -n .
@@ -125,12 +166,12 @@ public class Glam2Request extends HttpServlet {
         String value = req.getParameter(paramName);
         if (value == null) continue;
         parameters.add(parameter.toSub().set("name", name).
-            set("value", WebUtils.escapeHTML(value)));
+            set("value", WebUtils.escapeForXML(value)));
       }
     }
 
     out.set("parameter", parameters);
-    resp.setContentType("text/html");
+    resp.setContentType("text/html; charset=UTF-8");
     out.output(resp.getWriter());
 
   }
@@ -139,6 +180,7 @@ public class Glam2Request extends HttpServlet {
       HttpServletResponse resp) throws ServletException, IOException {
     Pattern scanAlnRE = Pattern.compile("^Scan alignment (\\d+)");
     Pattern viewAlnOrPSPMRE = Pattern.compile("^View (alignment|PSPM) (\\d+)");
+    Pattern comparePwmRE = Pattern.compile("^(?:Compare|COMPARE) PSPM (\\d+)");
     Matcher match;
     String action = req.getParameter("action");
     if (action == null) {
@@ -151,6 +193,8 @@ public class Glam2Request extends HttpServlet {
       scanAln(req, resp, Integer.parseInt(match.group(1), 10));
     } else if (action.contains("re-run GLAM2")) {
       rerunGlam2(req, resp);
+    } else if ((match = comparePwmRE.matcher(action)).matches()) {
+      comparePwm(req, resp, Integer.parseInt(match.group(1), 10));
     } else if (
         action.equals("MAST") ||
         action.matches("^MAST PSSM \\d+") ||
@@ -163,8 +207,6 @@ public class Glam2Request extends HttpServlet {
         action.matches("^Submit BLOCK \\d+") ||
         action.matches("^View \\w+ \\d+") ||
         action.matches("^TOMTOM PSPM \\d+") ||
-        action.matches("^Compare PSPM \\d+") ||
-        action.matches("^COMPARE PSPM \\d+") ||
         action.startsWith("View motif summary") ||
         action.contains("MetaMEME") ||
         action.contains("MEME Man Page") ||

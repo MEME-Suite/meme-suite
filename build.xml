@@ -27,6 +27,7 @@
       <include name="**/*.jar"/>
     </fileset>
     <fileset file="${catalina.home}/lib/servlet-api.jar"/>
+    <fileset file="${catalina.home}/lib/catalina.jar"/>
   </path>
 
   <path id="updater.libs">
@@ -119,6 +120,15 @@
     </jar>
   </target>
 
+  <target name="build_tomcat_custom_valves" depends="compile">
+    <jar destfile="au.edu.uq.imb.memesuite.tomcat.jar">
+      <fileset dir="website/src">
+        <include name="au/edu/uq/imb/memesuite/tomcat/valves/JobIPValve.class"/>
+        <include name="au/edu/uq/imb/memesuite/tomcat/valves/TimeLimitedJobTable.class"/>
+      </fileset>
+    </jar>
+  </target>
+
   <target name="build_war" depends="compile">
     <available file="MemeSuite.properties" type="file" property="configured"/>
     <fail unless="configured" message="Can not build jar as the MemeSuite.properties file has not been generated. Please run make."/>
@@ -157,24 +167,23 @@
         <include name="doc/images/*.jpg"/>
         <include name="doc/images/*.gif"/>
         <include name="doc/images/*.ico"/>
-        <include name="doc/examples/*.fa"/>
-        <include name="doc/examples/*.dna"/>
-        <include name="doc/examples/*.protein"/>
-        <include name="doc/examples/*.seq"/>
-        <include name="doc/examples/*.meme-io"/>
+        <include name="doc/examples/*.glam2"/>
+        <include name="doc/examples/*.meme"/>
         <include name="doc/examples/*/*.*"/>
         <include name="doc/examples/*/**/*.*"/>
       </fileset>
     </war>
   </target>
 
-  <target name="build" depends="build_war,build_sequencedb_updater"/>
+  <target name="build" depends="build_war,build_tomcat_custom_valves,build_sequencedb_updater"/>
 
   <target name="install" depends="build,check_prop">
     <!-- install the libraries needed by the updatedb.jar -->
     <copy todir="${lib.dir}/java" preservelastmodified="true">
       <path refid="updater.libs"/>
     </copy>
+    <!-- install custom Tomcat valves -->
+    <copy file="au.edu.uq.imb.memesuite.tomcat.jar" todir="${catalina.home}/lib" preservelastmodified="true"/>
     <!-- install the updatedb.jar -->
     <copy file="updatedb.jar" todir="${lib.dir}/java" preservelastmodified="true"/>
     <!-- install the SQLite library -->
