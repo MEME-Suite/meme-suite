@@ -2331,7 +2331,7 @@ static void print_meme_contributing_sites_xml(
     fprintf(
       outfile,
       "</site>\n<right_flank>%s</right_flank>\n</contributing_site>\n",
-      xmlify(post, buffer, false)
+      xmlify(post, b, false)
     );
   }
   fprintf(outfile, "</contributing_sites>\n");

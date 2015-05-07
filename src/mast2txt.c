@@ -1236,7 +1236,7 @@ int ld_llong(char *value, void *data) {
   return 0;
 }
 
-void mast_attribute_error(void *state, int error_code, char *tag, char *name, char *value) {
+void mast_attribute_error(void *state, int error_code, const char *tag, const char *name, const char *value) {
   switch (error_code) {
     case PARSE_ATTR_DUPLICATE:
       DEBUG_FMT(QUIET_VERBOSE, "Already parsed %s::%s.\n", tag, name);

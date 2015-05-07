@@ -27,18 +27,6 @@ char* xmlify(const char *input, STR_T *buffer, bool replace_quote);
 /*
  * scans through a null terminated input string and copies it into the
  * buffer replacing '&' with '&amp;', '<' with '&lt;', '>' with '&gt;' and
- * optionally '"' with '&quot;'. 
- *
- * WARNING: do not use this twice in one printf with the same buffer as the
- * second call will overwrite the buffer before the printf is evaluated.
- */
-/**********************************************************************/
-char* xmlify(char *input, STR_T *buffer, bool replace_quote);
-
-/**********************************************************************/
-/*
- * scans through a null terminated input string and copies it into the
- * buffer replacing '&' with '&amp;', '<' with '&lt;', '>' with '&gt;' and
  * optionally '"' with '&quot;'. Extra is an optional parameter but if it
  * is specified then it will contain the amount that buffer needs to be
  * expanded by to fit the entire translated input. The buffer is returned
