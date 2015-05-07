@@ -227,12 +227,16 @@ sub parse_done {
     my $prime_sym = $entry->{sym};
     $ambig_symbols .= $prime_sym;
     if ($both_case && $prime_sym =~ m/^[A-Za-z]$/) {
-      $ambig_symbols .= ($prime_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+      my $prime_sym_copy = $prime_sym; # copy
+      $prime_sym_copy =~ tr/A-Za-z/a-zA-Z/; # swap case
+      $ambig_symbols .= $prime_sym_copy;
     }
     foreach my $alias_sym (@{$entry->{aliases}}) {
       $ambig_symbols .= $alias_sym;
       if ($both_case && $alias_sym =~ m/^[A-Za-z]$/) {
-        $ambig_symbols .= ($alias_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+        my $alias_sym_copy = $alias_sym; # copy
+        $alias_sym_copy =~ tr/A-Za-z/a-zA-Z/; # swap case
+        $ambig_symbols .= $alias_sym_copy;
       }
     }
   }
@@ -247,7 +251,9 @@ sub parse_done {
     my $prime_sym = $entry->{sym};
     # alternate case of primary symbol?
     if ($both_case && $prime_sym =~ m/^[A-Za-z]$/) {
-      $tr_src_core_alias_to_prime .= ($prime_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+      my $prime_sym_copy = $prime_sym; # copy
+      $prime_sym_copy =~ tr/A-Za-z/a-zA-Z/; # swap case
+      $tr_src_core_alias_to_prime .= $prime_sym_copy;
       $tr_dst_core_alias_to_prime .= $prime_sym;
     }
     # alias symbols
@@ -256,7 +262,9 @@ sub parse_done {
       $tr_dst_core_alias_to_prime .= $prime_sym;
       # alternate case of alias symbol?
       if ($both_case && $alias_sym =~ m/^[A-Za-z]$/) {
-        $tr_src_core_alias_to_prime .= ($alias_sym =~ tr/A-Za-z/a-zA-Z/r);
+        my $alias_sym_copy = $alias_sym; # copy
+        $alias_sym_copy =~ tr/A-Za-z/a-zA-Z/; # swap case
+        $tr_src_core_alias_to_prime .= $alias_sym_copy;
         $tr_dst_core_alias_to_prime .= $prime_sym;
       }
     }
@@ -272,7 +280,9 @@ sub parse_done {
     my $prime_sym = $entry->{sym};
     # alternate case of primary symbol?
     if ($both_case && $prime_sym =~ m/^[A-Za-z]$/) {
-      $tr_src_ambig_alias_to_prime .= ($prime_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+      my $prime_sym_copy = $prime_sym; # copy
+      $prime_sym_copy =~ tr/A-Za-z/a-zA-Z/; # swap case
+      $tr_src_ambig_alias_to_prime .= $prime_sym_copy;
       $tr_dst_ambig_alias_to_prime .= $prime_sym;
     }
     # alias symbols
@@ -281,7 +291,9 @@ sub parse_done {
       $tr_dst_ambig_alias_to_prime .= $prime_sym;
       # alternate case of alias symbol?
       if ($both_case && $alias_sym =~ m/^[A-Za-z]$/) {
-        $tr_src_ambig_alias_to_prime .= ($alias_sym =~ tr/A-Za-z/a-zA-Z/r);
+        my $alias_sym_copy = $alias_sym;
+        $alias_sym_copy =~ tr/A-Za-z/a-zA-Z/;
+        $tr_src_ambig_alias_to_prime .= $alias_sym_copy;
         $tr_dst_ambig_alias_to_prime .= $prime_sym;
       }
     }
@@ -303,7 +315,9 @@ sub parse_done {
     }
     # alternate case of primary symbol?
     if ($both_case && $prime_sym =~ m/^[A-Za-z]$/) {
-      $tr_src_ambig_to_wild .= ($prime_sym =~ tr/A-Za-z/a-zA-Z/r); # swap case and copy
+      my $prime_sym_copy = $prime_sym;
+      $prime_sym_copy =~ tr/A-Za-z/a-zA-Z/;
+      $tr_src_ambig_to_wild .= $prime_sym_copy;
       $tr_dst_ambig_to_wild .= $wildcard;
     }
     # alias symbols
@@ -312,7 +326,9 @@ sub parse_done {
       $tr_dst_ambig_to_wild .= $wildcard;
       # alternate case of alias symbol?
       if ($both_case && $alias_sym =~ m/^[A-Za-z]$/) {
-        $tr_src_ambig_to_wild .= ($alias_sym =~ tr/A-Za-z/a-zA-Z/r);
+        my $alias_sym_copy = $alias_sym;
+        $alias_sym_copy =~ tr/A-Za-z/a-zA-Z/;
+        $tr_src_ambig_to_wild .= $alias_sym_copy;
         $tr_dst_ambig_to_wild .= $wildcard;
       }
     }

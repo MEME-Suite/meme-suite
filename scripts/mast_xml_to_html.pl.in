@@ -318,8 +318,8 @@ sub _start_sequence {
 sub _handle_score {
   my ($info, $strand, $combined_pvalue, $evalue, $frame) = @_;
   my $pos = ($strand eq 'both' || $strand eq 'forward' ? 0 : 1);
-  while (scalar($info->{scores}) < $pos) {
-    push($info->{scores}, undef);
+  while (scalar(@{$info->{scores}}) < $pos) {
+    push(@{$info->{scores}}, undef);
   }
   $info->{scores}->[$pos] = {
     combined_pvalue => $combined_pvalue,
