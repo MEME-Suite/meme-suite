@@ -423,14 +423,14 @@ int main(
     snprintf(
       stopping_reason,
       MAX_REASON_LENGTH,
-      "Stopped because nmotifs = %d reached.",
+      "Stopped because requested number of motifs (%d) found.",
       nmotifs
     );
   } else if (dataset->max_time && (dataset->max_time - stop_time) < m1time) {
     snprintf(
       stopping_reason,
       MAX_REASON_LENGTH,
-      "Stopped because would probably run out of time (%.2f secs).",
+      "Stopped because MEME would probably exceed the allowed time (%.2f secs) before finding the next motif.",
       dataset->max_time
     );
   } else if (model->nsites_dis < MINSITES) {

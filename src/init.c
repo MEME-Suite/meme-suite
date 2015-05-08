@@ -65,7 +65,6 @@ static BOOLEAN endgaps = TRUE; // count end gaps in multiple alignment
 static double distance = 1e-5; // squared euclidean distance for convergence 
 static char *prior = NULL; // prior type input string 
 static double beta = -1; // scale factor for prior; defaults differ 
-static double prob = 1.0; // try enough subsequences so P=prob 
 static int nmotifs = 1; // number of motifs to find 
 static char *mfile = NULL; // name of known .motifs file
 static int maxiter = 50; // max number iterations of EM on best start 
@@ -78,7 +77,6 @@ static int min_w = MIN_W; // minimum W0 to try
 static BOOLEAN all_widths = FALSE; // all widths between min and max 
 static BOOLEAN min_w_set; // if set on command line don't override 
 static int max_w = MAX_W; // maximum W0 to try 
-static int min_ic = 0; // minimum per column IC 
 static MAP_TYPE map_type; // type of sequence to theta mapping 
 static char *mapname = NULL; // map type input string 
 static double map_scale=-1;   /* scale of sequence to theta mapping:
@@ -317,8 +315,6 @@ void init_meme(
                min_w = atoi(_OPTION_); min_w_set=TRUE);
      DATA_OPTN(1, maxw, <maxw>, \t\tmaximum motif width,
        max_w = atoi(_OPTION_));
-     DATA_OPTN(EXP, minic, <minic>, \tminimum column information content
-       (default: 0), min_ic = atof(_OPTION_));
      FLAG_OPTN(1, nomatrim,
        \t\tdo not adjust motif width using multiple\n\t\t\t\talignment,
        ma_trim = FALSE);
@@ -449,12 +445,12 @@ void init_meme(
     PRINT_STARTS = TRUE;
   }
 
- // check input arguments 
-  if (prob < 0 || prob > 1) {
-    fprintf(stderr, "-prob <p>, <p> must be between 0 and 1\n");
+  // check that nmotifs >= 1 
+  if (nmotifs < 1) {
+    fprintf(stderr, "You must specify a minimum of 1 or more motifs if you use -nmotifs.\n");
     exit(1);
   }
-
+  // check that nmotifs < MAXG
   if (nmotifs >= MAXG) {
     fprintf(stderr, "-nmotifs larger than MAXG-1.  Use smaller -nmotifs or recompile with larger MAXG.\n");
    exit(1);
@@ -598,7 +594,6 @@ void init_meme(
     FILE  *fdata = fopen(datafile, "r"); //FIXME CEG check for errors
     dataset->nkmotifs = read_motifs(alph, fdata, mfile, dataset->motifs, FALSE, NULL);
     nmotifs = dataset->nkmotifs;
-    prob = 0; // don't sample starts 
     dataset->pal = 0; // no palindrome testing 
   } else {
     dataset->nkmotifs = 0;
@@ -953,7 +948,6 @@ void init_meme(
   dataset->wnsites = wnsites;
   dataset->ma_adj = ma_trim;
   dataset->distance = distance;
-  dataset->prob = prob;
   dataset->nmotifs = nmotifs;
   dataset->maxiter = maxiter;
   dataset->evt = evt;
@@ -975,7 +969,6 @@ void init_meme(
   dataset->datafile = sf ? sf : datafile; // name to print 
   dataset->negfile = negfile;
   dataset->bfile = bfile;
-  dataset->min_ic = min_ic;
   dataset->max_time = max_time;
 
   // save command line 

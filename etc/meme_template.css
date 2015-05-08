@@ -188,6 +188,11 @@ table.sites_tbl {
   padding-right: 20px;
 }
 
+th.stop_reason {
+  text-align: left;
+  padding-right: 10px;
+}
+
 th.motif_ordinal {
 
 }
@@ -588,6 +593,12 @@ span.noendgaps_on, span.noendgaps_off {
   display: none;
 }
 td.on span.noendgaps_on, td.off span.noendgaps_off {
+  display: inline;
+}
+span.substring_on, span.substring_off {
+  display: none;
+}
+td.on span.substring_on, td.off span.substring_off {
   display: inline;
 }
 table.hide_advanced tr.advanced {

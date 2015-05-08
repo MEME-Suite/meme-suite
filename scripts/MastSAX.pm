@@ -593,7 +593,11 @@ sub _make_neg_sym_re {
     $syms = '';
     foreach my $sym (@symlist) {
       $syms .= $sym;
-      $syms .= $sym =~ tr/A-Za-z/a-zA-Z/r if ($sym =~ m/[A-Za-z]/);
+      if ($sym =~ m/[A-Za-z]/) {
+        my $copied = $sym;
+	$copied =~ tr/A-Za-z/a-zA-Z/;
+	$syms .= $copied;
+      }
     }
   }
   return qr/([^\Q$syms\E])/;

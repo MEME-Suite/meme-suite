@@ -318,7 +318,6 @@ typedef struct Dataset {
   double ws; // space cost (extension) 
   bool endgaps; // penalize end gaps if true 
   double distance; // convergence radius 
-  double prob; // sampling probability for subsq. starts 
   int nmotifs; // number of motifs to find 
   int maxiter; // maximum number of iterations for EM 
   double evt; // E-value threshold 
@@ -336,7 +335,7 @@ typedef struct Dataset {
   char *command; // command line 
   OBJTYPE objfun; // objective function 
   THETA pairwise; // contains score matrix for pairwise scores 
-  double min_ic; // min per-column information content 
+  //double min_ic; // min per-column information content 
   char *output_directory; // meme output directory 
   double max_time; // maximum allowed CPU time 
   int main_hs; // max size of heaps to be used throughout

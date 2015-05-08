@@ -53,13 +53,15 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_more">
-      <p>Show more information on the motif.</p>
+      <p>Click on the blue symbol below to reveal more information about this motif.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_submit_dl">
-      <p>Submit your motif to another MEME Suite program or download in various
-      text formats or as a logo.</p>
+      <p>Click on the blue symbol below to reveal options allowing you
+      to submit this motif to another MEME Suite motif analysis program, to download this
+      motif in various text formats, or to download a sequence "logo" of
+      this motif PNG or EPS format.</p>
       <h5>Supported Programs</h5>
       <dl>
         <dt>Tomtom</dt>
@@ -156,13 +158,48 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_motif_sites">
+      <p>These are the motif sites predicted by MEME and used to build the motif.</p>
+      <p>These sites are shown in solid color and hovering the cursor
+      over a site will reveal details about the site.  Only sequences
+      that contain a motif site are shown.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_scanned_sites">
+      <p>These are the motif sites predicted by MEME plus
+      any additional sites detected using a motif scanning
+      algorithm.</p>
+      <p>These MEME sites are shown in solid color and 
+      additional scanned sites are shown in transparent color.
+      Hovering the cursor over a site will reveal details about the site.
+      Only sequences containing a predicted or scanned motif site are shown.</p>
+      <p>The scanned sites are predicted using a
+      log-odds scoring matrix constructed from the MEME sites.
+      Only scanned sites with sequence-match <i>p</i>-values less
+      than 0.0001 are shown.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_all_sequences">
+      <p>These are the same sites as shown by selecting the
+      "Motif Sites + Scanned Sites" button except that all
+      sequences, including those with no sites, are included
+      in the diagram.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_seq_pvalue">
       <p>This is the combined match <i>p</i>-value.</p>
       <p>The combined match <i>p</i>-value is defined as the probability that a
       random sequence (with the same length and conforming to the background) 
-      would have motif-sequence match p-values such that the product is smaller
+      would have motif-sequence match <i>p</i>-values such that the product is smaller
       or equal to the value calulated for the sequence under test.</p>
-      <p>The motif-sequence match p-value is defined as the probability that a
+      <p>The motif-sequence match <i>p</i>-value is defined as the probability that a
       random sequence (with the same length and conforming to the background)
       would have a match to the motif under test with a score greater or equal
       to the largest found in the sequence under test.</p>
@@ -171,12 +208,18 @@
     </div>
     <div class="pop_content" id="pop_motif_location">
       <p>This diagram shows the location of motif sites.</p>
+      <p>For DNA, sites on the positive strand are shown above the line,
+      sites on the negative strand are shown below. Placing the cursor
+      over a motif site will reveal more information about the site
+      including its sequence-match <i>p</i>-value.  (See the help
+      for the <i>p</i>-value column for an explanation of sequence-match
+      <i>p</i>-values.)<p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_seq_source">
-      <p>The sequence file used by MEME to find the motifs.</p>
+      <p>The name of the file of sequences input to MEME.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -186,12 +229,12 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_alph">
-      <p>The alphabet of the sequences.</p>
+      <p>The alphabet used by the sequences.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_count">
-      <p>The count of the sequences.</p>
+      <p>The number of sequences provided as input to MEME.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -479,7 +522,7 @@
           "Fitting a mixture model by expectation maximization to discover motifs in biopolymers", 
           <em>Proceedings of the Second International Conference on Intelligent Systems 
           for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994. 
-          <a href="http://www.sdsc.edu/~tbailey/papers/ismb94.pdf">[pdf]</a> 
+          <a href="http://meme-suite.org/doc/ismb94.pdf">[pdf]</a> 
         </span>
       </p>
     </div>
@@ -547,66 +590,51 @@
       <h4>Other Settings</h4>
       <table id="tbl_settings" class="inputs hide_advanced">
         <tr>
-          <th>Site Distribution</th>
+          <th>Motif Site Distribution</th>
           <td id="opt_mod">
-            <span class="mod_zoops">Zero or one site per sequence</span>
-            <span class="mod_oops">Exactly one site per sequence</span>
-            <span class="mod_anr">Any number of sites per sequence</span>
+            <span class="mod_zoops">ZOOPS: Zero or one site per sequence</span>
+            <span class="mod_oops">OOPS: Exactly one site per sequence</span>
+            <span class="mod_anr">ANR: Any number of sites per sequence</span>
           </td>
         </tr>
         <tr>
-          <th>Strand Handling</th>
+          <th>Site Strand Handling</th>
           <td id="opt_strand">
             <span class="strand_none">This alphabet only has one strand</span>
-            <span class="strand_given">Only the given strand is processed</span>
-            <span class="strand_both">Both the given and reverse complement strands are processed</span>
+            <span class="strand_given">Sites must be on the given strand</span>
+            <span class="strand_both">Sites may be on either strand</span>
           </td>
         </tr>
         <tr>
-          <th>Motif Count</th>
+          <th>Maximum Number of Motifs</th>
           <td id="opt_nmotifs"></td>
         </tr>
         <tr>
-          <th>E-value Threshold</th>
+          <th>Motif E-value Threshold</th>
           <td id="opt_evt"></td>
         </tr>
         <tr>
-          <th>Minimum Width</th>
+          <th>Minimum Motif Width</th>
           <td id="opt_minw"></td>
         </tr>
         <tr>
-          <th>Maximum Width</th>
+          <th>Maximum Motif Width</th>
           <td id="opt_maxw"></td>
         </tr>
         <tr>
-          <th>Minimum Sites</th>
+          <th>Minimum Sites per Motif</th>
           <td id="opt_minsites"></td>
         </tr>
         <tr>
-          <th>Maximum Sites</th>
+          <th>Maximum Sites per Motif</th>
           <td id="opt_maxsites"></td>
         </tr>
         <tr class="advanced">
-          <th>Bias Expected Sites</th>
+          <th>Bias on Number of Sites</th>
           <td id="opt_wnsites"></td>
         </tr>
         <tr class="advanced">
-          <th>Minimum Info. Cont.</th>
-          <td id="opt_minic"></td>
-        </tr>
-        <tr class="advanced">
-          <th>Starting Point Map</th>
-          <td id="opt_spmap">
-            <span class="spmap_uni">Uniform</span>
-            <span class="spmap_pam">Point Accepted Mutation</span>
-          </td>
-        </tr>
-        <tr class="advanced">
-          <th>Starting Point Fuzz</th>
-          <td id="opt_spfuzz"></td>
-        </tr>
-        <tr class="advanced">
-          <th>Prior</th>
+          <th>Sequence Prior</th>
           <td id="opt_prior">
             <span class="prior_dirichlet">Simple Dirichlet</span>
             <span class="prior_dmix">Dirichlets Mix</span>
@@ -616,30 +644,48 @@
           </td>
         </tr>
         <tr class="advanced">
-          <th>Prior Strength</th>
+          <th>Sequence Prior Strength</th>
           <td id="opt_b"></td>
         </tr>
         <tr class="advanced">
-          <th>EM Max Iterations</th>
+          <th>EM Starting Point Source</th>
+          <td id="opt_substring">
+            <span class="substring_on">From substrings in input sequences</span>
+            <span class="substring_off">From strings on command line (-cons)</span>
+          </td>
+        </tr>
+        <tr class="advanced">
+          <th>EM Starting Point Map Type</th>
+          <td id="opt_spmap">
+            <span class="spmap_uni">Uniform</span>
+            <span class="spmap_pam">Point Accepted Mutation</span>
+          </td>
+        </tr>
+        <tr class="advanced">
+          <th>EM Starting Point Fuzz</th>
+          <td id="opt_spfuzz"></td>
+        </tr>
+        <tr class="advanced">
+          <th>EM Maximum Iterations</th>
           <td id="opt_maxiter"></td>
         </tr>
         <tr class="advanced">
-          <th>EM Distance</th>
+          <th>EM Improvement Threshold</th>
           <td id="opt_distance"></td>
         </tr>
         <tr class="advanced">
-          <th>Trim Gap Open</th>
+          <th>Trim Gap Open Cost</th>
           <td id="opt_wg"></td>
         </tr>
         <tr class="advanced">
-          <th>Trim Gap Extend</th>
+          <th>Trim Gap Extend Cost</th>
           <td id="opt_ws"></td>
         </tr>
         <tr class="advanced">
           <th>End Gap Treatment</th>
           <td id="opt_noendgaps">
-            <span class="noendgaps_on">No penalty</span>
-            <span class="noendgaps_off">Same as other gaps</span>
+            <span class="noendgaps_on">No cost</span>
+            <span class="noendgaps_off">Same cost as other gaps</span>
           </td>
         </tr>
         <tr>
@@ -662,7 +708,6 @@
         $("opt_minsites").innerHTML = data.options.minsites;
         $("opt_maxsites").innerHTML = data.options.maxsites;
         $("opt_wnsites").innerHTML = data.options.wnsites;
-        $("opt_minic").innerHTML = data.options.minic;
         $("opt_spmap").className = data.options.spmap;
         $("opt_spfuzz").innerHTML = data.options.spfuzz;
         $("opt_prior").className = data.options.prior;
@@ -672,6 +717,7 @@
         $("opt_wg").innerHTML = data.options.wg;
         $("opt_ws").innerHTML = data.options.ws;
         $("opt_noendgaps").className = (data.options.noendgaps ? "on" : "off");
+        $("opt_substring").className = (data.options.substring ? "on" : "off");
       }
       </script>
     </div>

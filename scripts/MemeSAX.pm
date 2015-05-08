@@ -27,7 +27,7 @@ my $sym_re = qr/[A-Za-z0-9\.\*\-]/;
 my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
 
 my $RPT_ONE = 0; # occur once only (default)
-my $RPT_OPT = 1; # optionaly occur once
+my $RPT_OPT = 1; # optionally occur once
 my $RPT_ALO = 2; # repeat one or more times
 my $RPT_ANY = 3; # repeat any number of times
 
@@ -79,7 +79,7 @@ my $ST_IN_SSS = [{ELE => 'scanned_sites', RPT => $RPT_ALO, TO => $ST_IN_SSITES, 
       {ATR => 'sequence_id', VAL => $text_re},
       {ATR => 'pvalue', VAL => $num_re},
       {ATR => 'num_sites', VAL => $int_re}]}];
-my $ST_IN_MOTIFS = [{ELE => 'motif', RPT => $RPT_ALO, TO => $ST_IN_MOTIF, ATRS =>[
+my $ST_IN_MOTIFS = [{ELE => 'motif', RPT => $RPT_ANY, TO => $ST_IN_MOTIF, ATRS =>[
       {ATR => 'id', VAL => $text_re},
       {ATR => 'name', VAL => $text_re},
       {ATR => 'width', VAL => $int_re},
@@ -101,7 +101,6 @@ my $ST_IN_MODEL = [
   {ELE => 'object_function', VAL => $trim_re}, #TODO stricter RE
   {ELE => 'min_width', VAL => $int_trim_re},
   {ELE => 'max_width', VAL => $int_trim_re},
-  {ELE => 'minic', VAL => $pos_num_trim_re},
   # These optional values were in Tim's experimental "new" MEME branch...
   {ELE => 'mask_type', RPT => $RPT_OPT, VAL => $any_re},
   {ELE => 'min_key', RPT => $RPT_OPT, VAL => $any_re},
@@ -113,10 +112,10 @@ my $ST_IN_MODEL = [
   {ELE => 'wg', RPT => $RPT_OPT, VAL => $num_trim_re},
   {ELE => 'ws', RPT => $RPT_OPT, VAL => $num_trim_re},
   {ELE => 'endgaps', RPT => $RPT_OPT, VAL => qr/^\s*(no|yes)\s*$/, END => \&_end_ele_endgaps}, # END fn converts yes/no into 1/0
+  {ELE => 'substring', VAL => qr/^\s*(no|yes)\s*$/, END => \&_end_ele_substring}, # END fn converts yes/no into 1/0
   {ELE => 'minsites', VAL => $int_trim_re},
   {ELE => 'maxsites', VAL => $int_trim_re},
   {ELE => 'wnsites', VAL => $num_trim_re},
-  {ELE => 'prob', VAL => $num_trim_re},
   {ELE => 'spmap', VAL => qr/^\s*(pam|uni)\s*$/},
   {ELE => 'spfuzz', VAL => $num_trim_re},
   {ELE => 'prior', VAL => qr/^\s*(addone|dirichlet|dmix|megadmix|megap)\s*$/},
@@ -187,14 +186,13 @@ sub new {
 # handle_object_function
 # handle_min_width
 # handle_max_width
-# handle_minic
 # handle_wg
 # handle_ws
 # handle_endgaps
+# handle_substring
 # handle_minsites
 # handle_maxsites
 # handle_wnsites
-# handle_prob
 # handle_spmap
 # handle_spfuzz
 # handle_prior
@@ -532,4 +530,12 @@ sub _end_ele_endgaps {
   my $allow_endgaps = ($endgaps eq 'yes'); # convert yes/no to boolean 1/0
   $state->_call('handle_endgaps', $allow_endgaps);
 }
+
+sub _end_ele_substring {
+  my ($state) = @_;
+  my $substring = $state->_valid(undef, 'substring', 'value', qr/^\s*(no|yes)\s*$/);
+  my $allow_substring = ($substring eq 'yes'); # convert yes/no to boolean 1/0
+  $state->_call('handle_substring', $allow_substring);
+}
+
 

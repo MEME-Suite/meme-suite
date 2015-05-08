@@ -112,7 +112,8 @@ NORMAL_FILES = \
   transfac2meme.html \
   transfac-format.html \
   uniprobe2meme.html \
-  update-sequence-db.html
+  update-sequence-db.html \
+  ismb94.pdf
 
 if ! WEBSITE
 memedocdir = $(prefix)/doc

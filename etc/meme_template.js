@@ -402,9 +402,9 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
   }
 }
 
-function make_motifs_table(alphabet, start_ordinal, motifs, colw) {
+function make_motifs_table(alphabet, start_ordinal, motifs, colw, stop_reason) {
   var i, j;
-  var tbl, thead, tbody, row, preview;
+  var tbl, thead, tbody, tfoot, row, preview;
   var motif, pspm;
 
   tbl = document.createElement("table");
@@ -413,6 +413,8 @@ function make_motifs_table(alphabet, start_ordinal, motifs, colw) {
   tbl.appendChild(thead);
   tbody = document.createElement("tbody");
   tbl.appendChild(tbody);
+  tfoot = document.createElement("tfoot");
+  tbl.appendChild(tfoot);
 
   row = thead.insertRow(thead.rows.length);
   add_text_header_cell(row, "", "", "motif_ordinal");
@@ -423,11 +425,13 @@ function make_motifs_table(alphabet, start_ordinal, motifs, colw) {
   add_text_header_cell(row, "More", "pop_more", "motif_more");
   add_text_header_cell(row, "Submit/Download", "pop_submit_dl", "motif_submit");
 
-
   for (i = 0; i < motifs.length; i++) {
     row = tbody.insertRow(tbody.rows.length);
     make_motif_table_entry(row, alphabet, start_ordinal + i, motifs[i], colw);
   }
+
+  row = tfoot.insertRow(tfoot.rows.length);
+  add_text_header_cell(row, stop_reason, "", "stop_reason", "", 6);
 
   return tbl;
 }
@@ -520,7 +524,7 @@ function make_motifs() {
   container = $("motifs");
   container.innerHTML = ""; // clear content
 
-  tbl = make_motifs_table(meme_alphabet, 1, data["motifs"]);
+  tbl = make_motifs_table(meme_alphabet, 1, data["motifs"], colw, data["stop_reason"]);
   container.appendChild(tbl);
 
   // measure table column widths
@@ -627,7 +631,7 @@ function make_blocks_entries() {
 
 function make_blocks() {
   "use strict";
-  function add_seqs_filter(container, id, checked, label_text) {
+  function add_seqs_filter(container, id, checked, label_text, help_topic) {
     "use strict";
     var label, radio;
     radio = document.createElement("input");
@@ -641,6 +645,10 @@ function make_blocks() {
     label.htmlFor = id;
     container.appendChild(radio);
     container.appendChild(label);
+    if (help_topic) {
+      container.appendChild(document.createTextNode("\xA0"));
+      container.appendChild(help_button(help_topic));
+    }
   }
   function add_blocks_header(row, title, nopad, help_topic) {
     "use strict";
@@ -676,9 +684,9 @@ function make_blocks() {
   toggle_class(container, "hide_empty_seqs", true);
   toggle_class(container, "hide_only_scan", true);
   container.innerHTML = "";
-  add_seqs_filter(container, "rdo_sites_only", true, "Only Motif Sites");
-  add_seqs_filter(container, "rdo_sites_and_scan", false, "Motif Sites/Scan");
-  add_seqs_filter(container, "rdo_all_seqs", false, "All Sequences");
+  add_seqs_filter(container, "rdo_sites_only", true, "Only Motif Sites", "pop_motif_sites");
+  add_seqs_filter(container, "rdo_sites_and_scan", false, "Motif Sites+Scanned Sites", "pop_scanned_sites");
+  add_seqs_filter(container, "rdo_all_seqs", false, "All Sequences", "pop_all_sequences");
 
   outer_tbl = document.createElement("div");
   outer_tbl.className = "blocks_outer";
@@ -997,7 +1005,7 @@ function action_show_less(e) {
   } else {
     //no table above or below!
     // make a new table
-    table = make_motifs_table(meme_alphabet, ordinal, [motif], colw);
+    table = make_motifs_table(meme_alphabet, ordinal, [motif], colw, data["stop_reason"]);
     focus_target = find_child(table.tBodies[0].rows[0].cells[5], "sym_btn");
     container.replaceChild(table, expanded_motif);
   }
@@ -1389,8 +1397,9 @@ function post_load_setup() {
     make_motifs();
     make_blocks();
   } else {
-    $("motifs").innerHTML = "<p>No motifs found!</p>"; // clear content
-    $("blocks").innerHTML = "<p>No motifs found!</p>";
+    $("motifs").innerHTML = "<p>No significant motifs found!</p>"; // clear content
+    $("motifs").innerHTML += "<p><b>" + data["stop_reason"] + "</b></p>";
+    $("blocks").innerHTML = "<p>No significant motifs found!</p>";
   }
 }
 
