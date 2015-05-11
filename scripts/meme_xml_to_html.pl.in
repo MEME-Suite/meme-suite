@@ -295,7 +295,8 @@ sub end_model {
   } elsif ($reason =~ m/Stopped because motif E-value > $num_re\./) {
     $stop_type = "evalue";
   }
-  $wr->str_prop("stop_reason", $stop_type);
+  #$wr->str_prop("stop_reason", $stop_type);
+  $wr->str_prop("stop_reason", $reason);
   # output command line
   $wr->str_array_prop("cmd", split(/\s+/, $info->{model}->{command_line}));
   # output options
@@ -318,8 +319,6 @@ sub end_model {
   $wr->num_prop("minsites", $info->{model}->{minsites});
   $wr->num_prop("maxsites", $info->{model}->{maxsites});
   $wr->num_prop("wnsites", $info->{model}->{wnsites});
-  # motif min information content
-  $wr->num_prop("minic", $info->{model}->{minic});
   # selecting starts for EM
   $wr->str_prop("spmap", $info->{model}->{spmap});
   $wr->num_prop("spfuzz", $info->{model}->{spfuzz});
@@ -331,7 +330,9 @@ sub end_model {
   # trimming alignment costs
   $wr->num_prop("wg", $info->{model}->{wg});
   $wr->num_prop("ws", $info->{model}->{ws});
-  $wr->bool_prop("noendgaps", $info->{model}->{endgaps} eq "no");
+  $wr->bool_prop("noendgaps", !$info->{model}->{endgaps});
+  # EM starting point source
+  $wr->bool_prop("substring", $info->{model}->{substring});
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # These experimental options made it into the XML but
   # are probably not interesting so I've commented them
@@ -339,7 +340,6 @@ sub end_model {
   # Experimental random sampling (hidden option, default 0)
   #$wr->num_prop("seed", $info->{model}->{seed});
   # sampling probability for subsq. starts (removed option, normally 1 but 0 if mfile set)
-  #$wr->num_prop("prob", $info->{model}->{prob});
   # objective function (hidden option, default ev)
   my %objfun = ('P-value of product of p-values' => 'pv',
     'E-value of product of p-values' => 'ev');
@@ -456,11 +456,6 @@ sub handle_max_width {
   my ($info, $max_width) = @_;
   $info->{model}->{max_width} = $max_width;
 }
-# handle_minic
-sub handle_minic {
-  my ($info, $minic) = @_;
-  $info->{model}->{minic} = $minic;
-}
 # handle_wg
 sub handle_wg {
   my ($info, $wg) = @_;
@@ -476,6 +471,11 @@ sub handle_endgaps {
   my ($info, $endgaps) = @_;
   $info->{model}->{endgaps} = $endgaps;
 }
+# handle_substring
+sub handle_substring {
+  my ($info, $substring) = @_;
+  $info->{model}->{substring} = $substring;
+}
 # handle_minsites
 sub handle_minsites {
   my ($info, $minsites) = @_;
@@ -490,11 +490,6 @@ sub handle_maxsites {
 sub handle_wnsites {
   my ($info, $wnsites) = @_;
   $info->{model}->{wnsites} = $wnsites;
-}
-# handle_prob
-sub handle_prob {
-  my ($info, $prob) = @_;
-  $info->{model}->{prob} = $prob;
 }
 # handle_spmap
 sub handle_spmap {
@@ -824,14 +819,13 @@ sub transform_data {
     handle_object_function => \&handle_object_function,
     handle_min_width => \&handle_min_width,
     handle_max_width => \&handle_max_width,
-    handle_minic => \&handle_minic,
     handle_wg => \&handle_wg,
     handle_ws => \&handle_ws,
     handle_endgaps => \&handle_endgaps,
+    handle_substring => \&handle_substring,
     handle_minsites => \&handle_minsites,
     handle_maxsites => \&handle_maxsites,
     handle_wnsites => \&handle_wnsites,
-    handle_prob => \&handle_prob,
     handle_spmap => \&handle_spmap,
     handle_spfuzz => \&handle_spfuzz,
     handle_prior => \&handle_prior,

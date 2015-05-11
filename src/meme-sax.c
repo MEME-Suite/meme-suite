@@ -113,7 +113,8 @@ struct ps {
 #define PS_IN_SC_AM_AA_VALUE 62
 #define PS_IN_PR_AM_AA_VALUE 63
 #define PS_IN_LETTER_REF 64
-#define PS_END 65
+#define PS_IN_SUBSTRING 65
+#define PS_END 66
 
 /*****************************************************************************
  * Parser State Names (for error messages)
@@ -184,6 +185,7 @@ static char const * const state_names[] = {
   "IN_SC_AM_AA_VALUE",
   "IN_PR_AM_AA_VALUE",
   "IN_LETTER_REF",
+  "IN_SUBSTRING",
   "END"
 };
 
@@ -359,14 +361,15 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_PRIOR, ES_ONCE);
   meme_push_es(ps, PS_IN_SPFUZZ, ES_ONCE);
   meme_push_es(ps, PS_IN_SPMAP, ES_ONCE);
-  meme_push_es(ps, PS_IN_PROB, ES_ONCE);
+  meme_push_es(ps, PS_IN_PROB, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_WNSITES, ES_ONCE);
   meme_push_es(ps, PS_IN_MAXSITES, ES_ONCE);
   meme_push_es(ps, PS_IN_MINSITES, ES_ONCE);
+  meme_push_es(ps, PS_IN_SUBSTRING, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_ENDGAPS, ES_ONCE);
   meme_push_es(ps, PS_IN_WS, ES_ONCE);
   meme_push_es(ps, PS_IN_WG, ES_ONCE);
-  meme_push_es(ps, PS_IN_MINIC, ES_ONCE);
+  meme_push_es(ps, PS_IN_MINIC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAX_WIDTH, ES_ONCE);
   meme_push_es(ps, PS_IN_MIN_WIDTH, ES_ONCE);
   meme_push_es(ps, PS_IN_OBJECT_FUNCTION, ES_ONCE);
@@ -583,7 +586,7 @@ static void end_ele_type(PS_T *ps) {
   int endgaps_values[4] = {Tcm, Oops, Tcm, Zoops}; 
   MULTI_T endgaps_multi = {.count = 4, .options = endgaps_options, .outputs = endgaps_values, .target = &(type)};
   if (ld_multi(ps->characters.buffer, &endgaps_multi)) {
-    error(ps, "Couldn't parse endgaps from \"%s\"\n", ps->characters.buffer);
+    error(ps, "Couldn't parse type from \"%s\"\n", ps->characters.buffer);
   }
   if (ps->callbacks->handle_type && ps->state != PS_ERROR) {
     ps->callbacks->handle_type(ps->user_data, type); 
@@ -703,6 +706,22 @@ static void end_ele_endgaps(PS_T *ps) {
   }
   if (ps->callbacks->handle_endgaps && ps->state != PS_ERROR) {
     ps->callbacks->handle_endgaps(ps->user_data, use_endgaps);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /substring
+ ****************************************************************************/
+static void end_ele_substring(PS_T *ps) {
+  int use_substring;
+  char* substring_options[2] = {"no", "yes"};
+  int substring_values[2] = {FALSE, TRUE}; 
+  MULTI_T substring_multi = {.count = 2, .options = substring_options, .outputs = substring_values, .target = &(use_substring)};
+  if (ld_multi(ps->characters.buffer, &substring_multi)) {
+    error(ps, "Couldn't parse substring from \"%s\"\n", ps->characters.buffer);
+  }
+  if (ps->callbacks->handle_substring && ps->state != PS_ERROR) {
+    ps->callbacks->handle_substring(ps->user_data, use_substring);
   }
 }
 
@@ -1577,6 +1596,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(wg, PS_IN_WG, ALL_BUT_SPACE);
         CHECK_START_ELE(ws, PS_IN_WS, ALL_BUT_SPACE);
         CHECK_START_ELE(endgaps, PS_IN_ENDGAPS, ALL_BUT_SPACE);
+        CHECK_START_ELE(substring, PS_IN_SUBSTRING, ALL_BUT_SPACE);
         CHECK_START_ELE(minsites, PS_IN_MINSITES, ALL_BUT_SPACE);
         CHECK_START_ELE(maxsites, PS_IN_MAXSITES, ALL_BUT_SPACE);
         CHECK_START_ELE(wnsites, PS_IN_WNSITES, ALL_BUT_SPACE);
@@ -1757,6 +1777,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(wg, end_ele_wg, PS_IN_WG, PS_IN_MODEL);
       DO_END_ELE(ws, end_ele_ws, PS_IN_WS, PS_IN_MODEL);
       DO_END_ELE(endgaps, end_ele_endgaps, PS_IN_ENDGAPS, PS_IN_MODEL);
+      DO_END_ELE(substring, end_ele_substring, PS_IN_SUBSTRING, PS_IN_MODEL);
       DO_END_ELE(minsites, end_ele_minsites, PS_IN_MINSITES, PS_IN_MODEL);
       DO_END_ELE(maxsites, end_ele_maxsites, PS_IN_MAXSITES, PS_IN_MODEL);
       DO_END_ELE(wnsites, end_ele_wnsites, PS_IN_WNSITES, PS_IN_MODEL);

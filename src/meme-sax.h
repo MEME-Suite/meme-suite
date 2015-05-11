@@ -59,6 +59,7 @@ struct meme_io_xml_callbacks {
   void (*handle_wg)(void *, double); // wg - TODO investigate (guessing some kind of weight?)
   void (*handle_ws)(void *, double); // ws - TODO investigate (guessing some kind of weight?)
   void (*handle_endgaps)(void *, int); //allow gaps on end (boolean) 
+  void (*handle_substring)(void *, int); // EM starting points are substrings of data
   void (*handle_minsites)(void *, int); // minimum sites for motif
   void (*handle_maxsites)(void *, int); // maximum sites for motif
   void (*handle_wnsites)(void *, int); // wnsites - TODO

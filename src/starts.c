@@ -52,8 +52,7 @@ static void use_input_cons(
  *
  * Create a list of starting points for EM. 
  *
- * If dataset->prob > 0, samples subsequences in the input dataset for good
- * starting points. Otherwise, e_cons is specified as the starting point.
+ * e_cons is specified as the starting point.
  *
  * In order to generate starting points for EM, get_starts either performs
  * a "global search", or else uses a specified consensus string. Global search
@@ -76,7 +75,6 @@ S_POINT *get_starts(
   int max_w = model->max_w;     // maximum width
   double min_nsites = model->min_nsites;        // min. allowed sites
   double max_nsites = model->max_nsites;        // max. allowed sites
-  double sample_prob = dataset->prob; // sampling probability for subsequences
 
   // Generate geometric progressions over width and nsites. Make these
   // progressions identical to those used in original meme:
@@ -93,7 +91,7 @@ S_POINT *get_starts(
     create_spoint_matrix(central_ws, n_ws, central_ns, n_ns, dataset);
 
   // Fill in the starting points with the subsequence to use
-  if (!e_cons && sample_prob != 0) { // sample subsequences (and do branching)
+  if (!e_cons) { // sample subsequences (and do branching)
     // Perform "global search" in order to find starting points for EM.
     // global_search() will establish a string, from which EM will be
     // performed, for a number of S_POINT objects in the matrix (one string per

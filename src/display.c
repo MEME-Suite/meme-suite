@@ -1394,14 +1394,14 @@ void print_command_summary(
     "command: %s\n\n"
     "model:  mod=      %8s    nmotifs=  %8d    evt=      %8s\n"
     "object function=  %s\n"
-    "width:  minw=     %8d    maxw=     %8d    minic=    %8.2f\n",
+    "width:  minw=     %8d    maxw=     %8d\n",
     stars, stars,
     dataset->command,
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Pv ?
        "P-value of product of p-values" :
        "E-value of product of p-values"),
-    model->min_w, model->max_w, dataset->min_ic);
+    model->min_w, model->max_w);
   if (dataset->ma_adj) {
     fprintf(
       outfile,
@@ -1411,16 +1411,16 @@ void print_command_summary(
   }
   fprintf(outfile,
     "nsites: minsites= %8g    maxsites= %8g    wnsites=  %8g\n"
-    "theta:  prob=     %8g    spmap=    %8s    spfuzz=   %8g\n", 
+    "theta:  spmap=    %8s    spfuzz=   %8g\n", 
     model->min_nsites, model->max_nsites, dataset->wnsites,
-    dataset->prob, dataset->mapname, dataset->map_scale);
+    dataset->mapname, dataset->map_scale);
 
   // print global search parameters
   fprintf(outfile,
-    "global: substring=%8s    branching=%8s    wbranch=  %8s\n",
-    (dataset->p_point->c > 0) ? "no" : "yes", 
-    (dataset->branch_params->point_branch != NO_POINT_B) ? "yes" : "no",
-    yesno[dataset->branch_params->w_branch]);
+    "global: substring=%8s\n", //    branching=%8s    wbranch=  %8s\n",
+    (dataset->p_point->c > 0) ? "no" : "yes");
+    //(dataset->branch_params->point_branch != NO_POINT_B) ? "yes" : "no",
+    //yesno[dataset->branch_params->w_branch]);
 
   // print branching parameters
   if (dataset->branch_params->point_branch != NO_POINT_B){
@@ -2056,15 +2056,15 @@ static void print_meme_model_xml(
     "<evalue_threshold>%s</evalue_threshold>\n"
     "<object_function>%s</object_function>\n"
     "<min_width>%d</min_width>\n"
-    "<max_width>%d</max_width>\n"
-    "<minic>%8.2f</minic>\n",
+    "<max_width>%d</max_width>\n",
+    //"<minic>%8.2f</minic>\n",
     xmlify(hostname, b, false),
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Pv ?
        "P-value of product of p-values" :
        "E-value of product of p-values"
     ),
-    model->min_w, model->max_w, dataset->min_ic
+    model->min_w, model->max_w
   );
   if (dataset->ma_adj) {
     fprintf(
@@ -2076,12 +2076,15 @@ static void print_meme_model_xml(
   }
   fprintf(
     outfile,
+    "<substring>%s</substring>\n",
+    (dataset->p_point->c > 0) ? "no" : "yes");
+  fprintf(
+    outfile,
     "<minsites>%g</minsites>\n"
     "<maxsites>%g</maxsites>\n"
     "<wnsites>%g</wnsites>\n"
-    "<prob>%g</prob>\n"
     "<spmap>%s</spmap>\n",
-    model->min_nsites, model->max_nsites, dataset->wnsites, dataset->prob,
+    model->min_nsites, model->max_nsites, dataset->wnsites,
     xmlify(dataset->mapname, b, false)
   );
   fprintf(

@@ -604,7 +604,6 @@ static int score_llr_pop(
   double counts[MAXSITE][MAXALPH]; // array to hold observed counts 
   double wN; // weighted number of sites 
   double log_pop; // log product of p-values 
-  double min_ic = dataset->min_ic; // min. per-column IC 
 
   // initialize letter counts to 0 
   wN = 0; // weighted number of sites 
@@ -688,7 +687,6 @@ static int score_llr_pop(
         llr *= wN; // convert entropy to ll 
         RND(llr, RNDDIG, llr); // round to RNDDIG places 
         log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alph_size_core(dataset->alph), back); 
-        if (ic < min_ic) log_pv = 0; // ignore low ic columns 
 
         if (dataset->use_llr) {
           // Using llr instead of pop:
