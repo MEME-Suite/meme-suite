@@ -228,7 +228,7 @@ function make_motifs_table() {
   add_text_header_cell(row, "Name", "pop_motif_id", "motif_id");
   add_text_header_cell(row, "Alt. Name", "pop_motif_alt", "motif_alt");
   add_text_header_cell(row, "Width", "pop_motif_width", "motif_width");
-  add_text_header_cell(row, "Similarity", "pop_motif_similarity", "motif_similarity", null, data.motifs.length);
+  add_text_header_cell(row, "Motif Similarity Matrix", "pop_motif_similarity", "motif_similarity", null, data.motifs.length);
 
   row = thead.insertRow(thead.rows.length);
   add_text_header_cell(row, "");

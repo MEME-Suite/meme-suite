@@ -208,7 +208,9 @@ char* MAST_DTD =
 #define MOTIF_THRESH_DEFAULT 1e-4
 
  // maximum pairwise motif correlation 
-#define MAXCORR 0.6
+//FIXME
+//#define MAXCORR 0.6
+#define MAXCORR 0.2
 
  // number of different integral score values 
 #define MAST_RANGE 100
@@ -1781,7 +1783,7 @@ static void usage(char *format, ...) {
     "     --o <dir>       directory to output mast results\n"
     "     --oc <dir>      directory to output mast results with overwriting allowed\n"
     "     --hit_list      print only a list of non-overlapping hits to stdout\n"
-    "     --remcorr       remove highly correlated motifs from query\n"
+    "     --remcorr      remove highly correlated motifs from query\n"
     "     --m <id>        use only motif(s) named <id> (overrides -mev);\n"
     "                      can be repeated\n"
     "     --mi <m>        use only motif(s) numbered <m> (overrides -mev);\n"
@@ -1846,7 +1848,7 @@ static void process_arguments(int argc, char **argv, MAST_OPTIONS_T *options) {
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
     {"hitlist", no_argument, NULL, OPT_HITLIST},
-    {"remcore", no_argument, NULL, OPT_REMCORE},
+    {"remcorr", no_argument, NULL, OPT_REMCORE},
     {"m", required_argument, NULL, OPT_M},
     {"mi", required_argument, NULL, OPT_MI},
     {"c", required_argument, NULL, OPT_C},

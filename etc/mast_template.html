@@ -36,10 +36,14 @@
         The correlation between two motifs is the maximum sum of Pearson's 
         correlation coefficients for aligned columns divided by the width of 
         the shorter motif. The maximum is found by trying all alignments of the
-        two motifs. Motifs with correlations below 0.60 have little effect on
-        the accuracy of the combined scores. Pairs of motifs with higher
-        correlations should be removed from the query. Correlations above the
-        supplied threshold are shown highlighed. </p>
+        two motifs.</p> 
+        <p>Motifs with correlations below <b>0.60</b> have little effect on
+        the accuracy of the <i>E</i>-values computed by MAST. Motifs with higher
+        correlations with other motifs should be removed from the query. You can
+	also request MAST to remove redundant motifs from its analysis
+        under <b>Advanced options</b> from the MAST web page, 
+        or by specifying <code>--remcorr</code>
+        when running MAST on your own computer.</p>
     </div>
     <div class="pop_content" id="pop_sdb_name">
       <p>The name of the sequence database file.</p>
@@ -76,33 +80,35 @@
       </p>
     </div>
     <div class="pop_content" id="pop_diagram" style="width:500px;">
-      <p>The block diagram shows the best non-overlapping tiling of motif matches on the sequence.</p>
+      <p>The block diagram shows the best non-overlapping tiling of motif matches on the sequence.
+         These motif matches are the ones used by MAST to compute the <i>E</i>-value for the sequence.</p>
       <ul style="padding-left: 1em; margin-top:5px;">
         <li>The length of the line shows the length of a sequence relative to all the other sequences.</li>
         <li>A block is shown where the <a
-          href="javascript:help_refine('pop_pos_pvalue')" >positional
+          href="javascript:help_refine('pop_pos_pvalue')" >position
           <i>p</i>-value</a>
-          of a motif is less (more significant) than the significance threshold
+          of a motif is less (more significant) than the significance threshold,
           which is 0.0001 by default.</li>
         <li>If a significant motif match (as specified above) overlaps other
-        significant motif matches then it is only displayed as a block if its
+        significant motif matches, then it is only displayed as a block if its
         <a href="javascript:help_refine('pop_pos_pvalue')"
-          >positional <i>p</i>-value</a> is less (more significant) then the
+          >position <i>p</i>-value</a> is less (more significant) then the
         product of the <a href="javascript:help_refine('pop_pos_pvalue')"
-          >positional <i>p</i>-values</a> of the significant matches that it
+          >position <i>p</i>-values</a> of the significant matches that it
         overlaps.</li>
         <li>The position of a block shows where a motif has matched the sequence.</li>
         <li>The width of a block shows the width of the motif relative to the length of the sequence.</li>
-        <li>The colour and border of a block identifies the matching motif as in the legend.</li>
+        <li>The colour and border of a block identifies the matching motif as in the legend. 
+          <b>Note: You can change the color of a motif by clicking on the motif in the legend.</b></li>
         <li>The height of a block gives an indication of the significance of the match as 
           taller blocks are more significant. The height is calculated to be proportional 
-          to the negative logarithm of the <a href="javascript:help_refine('pop_pos_pvalue')" >positional <i>p</i>-value</a>, 
+          to the negative logarithm of the <a href="javascript:help_refine('pop_pos_pvalue')" >position <i>p</i>-value</a>, 
           truncated at the height for a <i>p</i>-value of 1e-10.</li>
-          <li>Hovering the mouse cursor over the block causes the display of the motif name 
+        <li>Hovering the mouse cursor over the block causes the display of the motif name 
             and other details in the hovering text.</li>
-        <li>Complementable alphabet only; blocks displayed above the line are a match on the given sequence, whereas blocks 
+        <li><b>Complementable alphabets (like DNA) only:</b> Blocks displayed above the line are a match on the given sequence, whereas blocks 
           displayed below the line are matches to the reverse-complement of the given sequence.</li>
-        <li>Complementable alphabet only; when strands are scored separately then blocks may overlap on opposing strands.</li>
+        <li><b>Complementable alphabets (like DNA) only:</b> When strands are scored separately, then blocks may overlap on opposing strands.</li>
       </ul>
     </div>
     <div class="pop_content" id="pop_sequence_description">

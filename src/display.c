@@ -2110,6 +2110,9 @@ static void print_meme_model_xml(
     fprintf(outfile, "%s", xmlify(dataset->plib_name, b, false));
   }
   fprintf(outfile, "</priors_file>\n");
+  // Replace any newlines in stopping_reason with spaces.
+  char *t = stopping_reason;
+  while ((t = strchr(t, '\n')) != NULL) { *t = ' '; };
   fprintf(
     outfile,
     "<reason_for_stopping>%s</reason_for_stopping>\n",

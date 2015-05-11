@@ -9,6 +9,7 @@ mast_webservice [options] <motifs file> [<sequence database>]
 
   Options:
     -dna              search nucleotide database with protein motifs
+    -remcorr	      Remove highly correlated motifs from query
     -seqp             Scale motif display threshold by sequence length
     -comp             Use individual sequence composition in E-value and p-value calculation
     -sep              treat the rc strand as a seperate sequence; not compatible with -norc
@@ -76,6 +77,7 @@ my $db_pattern;
 # option defaults
 my $help = 0; #FALSE
 my $translate = 0; #FALSE
+my $remcorr = 0; #FALSE
 my $seqp = 0; #FALSE
 my $comp = 0; #FALSE
 my $sep = 0; #FALSE
@@ -99,6 +101,7 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
   'dna' => \$translate,
+  'remcorr' => \$remcorr,
   'seqp' => \$seqp,
   'comp' => \$comp,
   'sep' => \$sep,
@@ -238,6 +241,7 @@ my @mast_args = ($motifs, $db, '-oc', '.', '-nostatus', '-remcorr');
 push(@mast_args, '-bfile', $bfile) if (defined($bfile) && not $translate);
 push(@mast_args, '-minseqs', $nseqs) if defined($nseqs);
 push(@mast_args, '-dna') if $translate;
+push(@mast_args, '-remcorr') if $remcorr;
 push(@mast_args, '-seqp', '-mt', 0.01) if $seqp;
 push(@mast_args, '-comp') if $comp;
 push(@mast_args, '-sep') if $sep;

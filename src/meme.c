@@ -430,7 +430,7 @@ int main(
     snprintf(
       stopping_reason,
       MAX_REASON_LENGTH,
-      "Stopped because MEME would probably exceed the allowed time (%.2f secs) before finding the next motif.",
+      "Stopped because MEME would probably exceed the allowed time (%.2f secs) before\nfinding the next motif.",
       dataset->max_time
     );
   } else if (model->nsites_dis < MINSITES) {

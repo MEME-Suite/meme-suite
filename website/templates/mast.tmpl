@@ -26,14 +26,22 @@
       for comparison with the motifs.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_rem_corr">
+      <p>Select this option if you want MAST to remove any motifs that are
+      too similar to other motifs in your query.  Having pairs of motifs 
+      that are too similar will cause the <i>E</i>-values computed by MAST 
+      to be inaccurate.  If you don't select this option, problematic
+      motifs will be highlighted in your MAST output.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_seq_evalue">
       <p>MAST only displays sequences matching your query with <i>E</i>-values
       below the given threshold you specify here. By default, sequences in the
       database with matches with <i>E</i>-values less than 10 are displayed. 
       If your motifs are very short or have low information content (are not
       very specific), it may be impossible for any sequence to achieve a low
-      E-value. If your MAST search returns no hits, you may wish to increase
-      the E-value display threshold and repeat the search.</p>
+      <i>E</i>-value. If your MAST search returns no hits, you may wish to increase
+      the <i>E</i>-value display threshold and repeat the search.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_evalue">
@@ -91,7 +99,7 @@
         its reverse complement together, not allowing occurrences on the two
         strands to overlap each other, and displays them together as a single
         sequence. This allows motifs to occur on either strand and still count
-        toward the overall E-value of the match. (The given strand is the
+        toward the overall <i>E</i>-value of the match. (The given strand is the
         sequence as it appears in the database MAST is searching.)</dd>
         <dt>treat as separate sequence</dt>
         <dd>MAST to search for motifs in both the given strand and its reverse
@@ -191,6 +199,12 @@
               name="motif_evalue" value="0.05" step="any" min="0" size="5">
               <div class="help" data-topic="pop_motif_evalue"></div>
               </span>
+
+              <!-- remove redundant motifs -->
+              <h3 class="meme">Remove redundant motifs from query?</h3>
+              <input type="checkbox" value="1" name="rem_corr" id="rem_corr">
+              <label for="rem_corr">Should MAST remove any motifs that are too similar to others?</label>
+              <div class="help" data-topic="pop_rem_corr"></div>
 
             </div>
           </div>

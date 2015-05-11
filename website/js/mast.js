@@ -43,6 +43,7 @@ function check() {
 function options_changed() {
   if ($("strands").value !== "combine") return true;
   if ($("translate_dna").checked) return true;
+  if ($("rem_corr").checked) return true;
   if (!/^\s*10\s*$/.test($("seq_evalue").value)) return true;
   if ($("use_seq_comp").checked) return true;
   if ($("scale_m").checked) return true;
@@ -53,6 +54,7 @@ function options_changed() {
 function options_reset(evt) {
   $("strands").value = "combine";
   $("translate_dna").checked = false;
+  $("rem_corr").checked = false;
   $("seq_evalue").value = "10";
   $("use_seq_comp").checked = false;
   $("scale_m").checked = false;

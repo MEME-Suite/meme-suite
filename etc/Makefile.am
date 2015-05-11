@@ -48,7 +48,6 @@ SOURCE_ETC_FILES = \
 
 NORMAL_ETC_FILES = \
   alphabet_utilities.js \
-  ame_icon.png \
   ame_template.html \
   ame_template.css \
   ame_template.js \
@@ -57,7 +56,6 @@ NORMAL_ETC_FILES = \
   block_diagram.css \
   block_diagram.js \
   centrimo_graph.js \
-  centrimo_icon.png \
   centrimo_template.html \
   centrimo_template.css \
   centrimo_template.js \
@@ -66,7 +64,6 @@ NORMAL_ETC_FILES = \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
   delay_draw.js \
-  dreme_icon.png \
   dreme_template.html \
   dreme_template.css \
   dreme_template.js \
@@ -77,7 +74,6 @@ NORMAL_ETC_FILES = \
   gomo-to-html.xsl \
   hmm-text.xsl \
   job_status.tmpl \
-  mast_icon.png \
   mast_template.css \
   mast_template.html \
   mast_template.js \
@@ -88,11 +84,9 @@ NORMAL_ETC_FILES = \
   mcast-to-bed.xsl \
   mcast-to-wiggle.xsl \
   meme.css \
-  meme_icon.png \
   meme_template.html \
   meme_template.css \
   meme_template.js \
-  memechip_icon.png \
   meme-chip_template.html \
   meme-chip_template.css \
   meme-chip_template.js \
@@ -100,12 +94,10 @@ NORMAL_ETC_FILES = \
   prior1.plib \
   prior30.plib \
   spamo_graph.js \
-  spamo_icon.png \
   spamo_template.html \
   spamo_template.css \
   spamo_template.js \
   template.eps \
-  tomtom_icon.png \
   tomtom_template.html \
   tomtom_template.css \
   tomtom_template.js \
@@ -115,7 +107,6 @@ BUILT_ETC_FILES = \
   constants.js \
   constants.xsl \
   delay_draw.js.xsl \
-  icons.xsl \
   logging.conf \
   mast-to-html.css.xsl \
   mast-to-html.js.xsl \
@@ -137,9 +128,6 @@ constants.js: constants.js.in
 
 constants.xsl: constants.xsl.in
 	$(SED) $(SED_URLS) $? > $@
-
-icons.xsl: ../doc/images/gomo_icon.png ../doc/images/mast_icon.png ../doc/images/mcast_icon.png
-	$(PERL) generate_xsl_icons.pl $? > $@
 
 motif_logo_template.js: template.eps
 	$(PERL) generate_js_wrapped_template.pl motif_logo_template $? > $@

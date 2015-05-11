@@ -178,7 +178,7 @@
       Only sequences containing a predicted or scanned motif site are shown.</p>
       <p>The scanned sites are predicted using a
       log-odds scoring matrix constructed from the MEME sites.
-      Only scanned sites with sequence-match <i>p</i>-values less
+      Only scanned sites with position <i>p</i>-values less
       than 0.0001 are shown.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -197,23 +197,35 @@
       <p>This is the combined match <i>p</i>-value.</p>
       <p>The combined match <i>p</i>-value is defined as the probability that a
       random sequence (with the same length and conforming to the background) 
-      would have motif-sequence match <i>p</i>-values such that the product is smaller
+      would have position <i>p</i>-values such that the product is smaller
       or equal to the value calulated for the sequence under test.</p>
-      <p>The motif-sequence match <i>p</i>-value is defined as the probability that a
+      <p>The position <i>p</i>-value is defined as the probability that a
       random sequence (with the same length and conforming to the background)
       would have a match to the motif under test with a score greater or equal
       to the largest found in the sequence under test.</p>
+      <p>Hovering your mouse over a motif site in the motif location 
+      block diagram will show its position <i>p</i>-value and other information
+      about the site.</p>
+       
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_location">
       <p>This diagram shows the location of motif sites.</p>
-      <p>For DNA, sites on the positive strand are shown above the line,
-      sites on the negative strand are shown below. Placing the cursor
+      <p>Each block shows the position and strength of a motif
+      site.  The height of a block gives an indication of the 
+      significance of the site as taller blocks are more significant. 
+      The height is calculated to be proportional to the negative 
+      logarithm of the <i>p</i>-value of the site, truncated at 
+      the height for a <i>p</i>-value of 1e-10.</p>
+      <p>For complementable alphabets (like DNA), sites on the 
+      positive strand are shown above the line,
+      sites on the negative strand are shown below.</p>
+      <p>Placing the cursor
       over a motif site will reveal more information about the site
-      including its sequence-match <i>p</i>-value.  (See the help
-      for the <i>p</i>-value column for an explanation of sequence-match
-      <i>p</i>-values.)<p>
+      including its position <i>p</i>-value.  (See the help
+      for the <i>p</i>-value column for an explanation of position 
+      <i>p</i>-values.)</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
