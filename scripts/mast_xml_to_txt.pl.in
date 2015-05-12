@@ -27,7 +27,7 @@ use XML::Parser::Expat;
 
 use lib '@PERLLIBDIR@';
 
-use constant INT_SIZE => 4;
+my $INT_SIZE = length(pack('l', 0));
 my $DBL_SIZE = length(pack('d', 0));
 
 # some constants
@@ -287,7 +287,7 @@ sub _start_sequences {
 
 sub _start_sequence {
   my ($info, $db, $name, $comment, $length) = @_;
-  $info->{matching_nseqs} += 1;
+  $info->{matching_nseqs} += 1 if ($info->{strand_handling} ne 'separate');
   my $seq = {
     db => $db,
     name => $name,
@@ -302,6 +302,7 @@ sub _start_sequence {
 
 sub _handle_score {
   my ($info, $strand, $combined_pvalue, $evalue, $frame) = @_;
+  $info->{matching_nseqs} += 1 if ($info->{strand_handling} eq 'separate');
   my $score = {
     strand => ($strand eq 'both' ? 0 : ($strand eq 'forward' ? 1 : -1)),
     pvalue => $combined_pvalue,
@@ -363,7 +364,7 @@ sub _end_sequence {
   if (scalar @{$info->{postponed_scores}} > 0) {
     @{$info->{postponed_scores}} = sort { &compare_scores($a, $b) } @{$info->{postponed_scores}};
     my $i;
-    for ($i = 0; $i <= scalar @{$info->{postponed_scores}}; $i++) {
+    for ($i = 0; $i < scalar @{$info->{postponed_scores}}; $i++) {
       my $score = $info->{postponed_scores}->[$i];
       if (&compare_scores($score, $good_score) <= 0) {
         my $other_seq = &retrieve_seq($info, $score->{file_loc});
@@ -386,6 +387,15 @@ sub _end_sequence {
 
 sub _end_sequences {
   my ($info) = @_;
+  if (scalar @{$info->{postponed_scores}} > 0) {
+    @{$info->{postponed_scores}} = sort { &compare_scores($a, $b) } @{$info->{postponed_scores}};
+    for (my $i = 0; $i < scalar @{$info->{postponed_scores}}; $i++) {
+      my $score = $info->{postponed_scores}->[$i];
+      my $seq = &retrieve_seq($info, $score->{file_loc});
+      &process_seq($info, $seq, $score);
+    }
+    @{$info->{postponed_scores}} = ();
+  }
 }
 
 sub _handle_runtime {
@@ -803,9 +813,17 @@ sub compare_scores {
     return -1;
   } elsif ($score1->{strand} < $score2->{strand}) {
     return 1;
-  } elsif ($score1->{frame} < $score2->{frame}) {
+  } elsif (defined($score1->{frame}) && defined($score2->{frame})) {
+    if ($score1->{frame} < $score2->{frame}) {
+      return -1;
+    } elsif ($score1->{frame} > $score2->{frame}) {
+      return 1;
+    } else {
+      return 0;
+    }
+  } elsif (defined($score1->{frame})) {
     return -1;
-  } elsif ($score1->{frame} > $score2->{frame}) {
+  } elsif (defined($score2->{frame})) {
     return 1;
   } else {
     return 0;
@@ -846,7 +864,8 @@ sub systell {
 #
 sub syswrite_int {
   confess("Missing arguments") unless defined $_[0] && defined $_[1];
-  syswrite($_[0], pack('N', $_[1])) or confess("syswrite failed!");
+  confess("Not an int!") unless (int($_[1]) == $_[1]);
+  syswrite($_[0], pack('l', $_[1])) or confess("syswrite failed!");
 }
 
 #
@@ -887,7 +906,7 @@ sub syswrite_dbl {
 sub syswrite_string {
   confess("Missing arguments") unless defined $_[0] && defined $_[1];
   my $octlets = encode_utf8($_[1]);
-  my $data = pack('Na*', length($octlets), $octlets);
+  my $data = pack('la*', length($octlets), $octlets);
   syswrite($_[0], $data) or confess("syswrite failed!");
 }
 #
@@ -904,7 +923,7 @@ sub syswrite_string {
 #
 sub read_dbl {
   my $data;
-  my $read_len = read($_[0], $data, $DBL_SIZE);
+  my $read_len = sysread($_[0], $data, $DBL_SIZE);
   confess("read failed!") if ($read_len != $DBL_SIZE);
   my $num = unpack('d', $data);
   return $num;
@@ -917,16 +936,16 @@ sub read_dbl {
 #   $file_handle_ref
 #   );
 #
-#   Given a file, read an unsigned 4-byte bigendian integer.
+#   Given a file, read a integer.
 #
 #   Returns:
 #     1) the integer
 #
 sub read_int {
   my $data;
-  my $read_len = read($_[0], $data, INT_SIZE);
-  confess("read failed!") if ($read_len != INT_SIZE);
-  my $num = unpack('N', $data);
+  my $read_len = sysread($_[0], $data, $INT_SIZE);
+  confess("Read int failed! Read $read_len bytes but expected $INT_SIZE bytes.") if ($read_len != $INT_SIZE);
+  my $num = unpack('l', $data);
   return $num;
 }
 
@@ -950,8 +969,8 @@ sub read_string {
   my $len = read_int(@_);
   if ($len > 0) {
     my $octlets;
-    my $read_len = read($_[0], $octlets, $len, 0);
-    confess("read failed!") if ($read_len != $len);
+    my $read_len = sysread($_[0], $octlets, $len, 0);
+    confess("Read string failed! Read $read_len bytes but exptected $len bytes.") if ($read_len != $len);
     my $str = decode_utf8($octlets);
     return $str;
   }
@@ -967,6 +986,7 @@ sub store_seq {
   }
   my $fh = $info->{store};
   my $file_pos = sysseek($fh, 0, SEEK_END);
+  confess("store_seq failure: sysseek to end of file failed") unless $file_pos;
   &syswrite_int($fh, $seq->{db});
   &syswrite_string($fh, $seq->{name});
   &syswrite_string($fh, $seq->{comment});
@@ -1000,9 +1020,10 @@ sub store_seq {
 
 sub retrieve_seq {
   my ($info, $file_pos) = @_;
+  confess("No file position specified!") unless defined $file_pos;
   confess("No storage file initilised!") unless defined $info->{store};
   my $fh = $info->{store};
-  sysseek($fh, $file_pos, SEEK_SET);
+  sysseek($fh, $file_pos, SEEK_SET) or confess("retrieve_seq failure: sysseek to file offset $file_pos failed.");
   my $seq = {
     db => &read_int($fh),
     name => &read_string($fh),
@@ -1043,6 +1064,7 @@ sub retrieve_seq {
       $hit->{translation} = undef if ($hit->{translation} eq '');
       push(@{$seg->{hits}}, $hit);
     }
+    push(@{$seq->{segs}}, $seg);
     push(@{$seq->{hits}}, @{$seg->{hits}});
   }
   return $seq;
@@ -1215,16 +1237,18 @@ sub process_seq {
           $match_ln .= ' ' x (($hit->{pos} - $pos) - length($match_ln)) if (length($match_ln) < ($hit->{pos} - $pos));
           $match_ln .= &space_seq($info, $hit->{match}); 
         }
-
-        my $posstr = sprintf("%-5d", ($pos + 1));
-        print $fh "\n",
-          $spacer, (length $num_ln > $cols ? substr($num_ln, 0, $cols) : $num_ln), "\n",
-          $spacer, (length $pv_ln > $cols ? substr($pv_ln, 0, $cols) : $pv_ln), "\n",
-          $spacer, (length $best_ln > $cols ? substr($best_ln, 0, $cols) : $best_ln), "\n",
-          $spacer, rtrim(length $match_ln > $cols ? substr($match_ln, 0, $cols) : $match_ln), "\n",
-          (defined $info->{seq_alph} ?
-            ($spacer, (length $tr_ln > $cols ? substr($tr_ln, 0, $cols) : $tr_ln), "\n") : ()),
-          $posstr, substr($seg->{sequence}, $pos - $start, $cols), "\n";
+        # print only if there is something on the displayed strand
+        if (length $best_ln > 0) {
+          my $posstr = sprintf("%-5d", ($pos + 1));
+          print $fh "\n",
+            $spacer, (length $num_ln > $cols ? substr($num_ln, 0, $cols) : $num_ln), "\n",
+            $spacer, (length $pv_ln > $cols ? substr($pv_ln, 0, $cols) : $pv_ln), "\n",
+            $spacer, (length $best_ln > $cols ? substr($best_ln, 0, $cols) : $best_ln), "\n",
+            $spacer, rtrim(length $match_ln > $cols ? substr($match_ln, 0, $cols) : $match_ln), "\n",
+            (defined $info->{seq_alph} ?
+              ($spacer, (length $tr_ln > $cols ? substr($tr_ln, 0, $cols) : $tr_ln), "\n") : ()),
+            $posstr, substr($seg->{sequence}, $pos - $start, $cols), "\n";
+        }
         # advance past the printed portion
         $num_ln = (length $num_ln > $cols ? substr($num_ln, $cols) : '');
         $pv_ln = (length $pv_ln > $cols ? substr($pv_ln, $cols) : '');
