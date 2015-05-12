@@ -1,4 +1,4 @@
-var mast_alphabet = new Alphabet(data.alphabet);
+var mast_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 var mast_seq_alphabet = (data.sequence_alphabet == null ? mast_alphabet : new Alphabet(data.sequence_alphabet));
 var xnum = (data.xlate == null ? 1 : data.xlate);
 
@@ -195,7 +195,7 @@ function make_preview(alphabet, motif) {
 function make_motif_table_entry(row, index, motif) {
   "use strict";
   var i, correlation;
-  add_text_header_cell(row, "" + (index + 1) + ".", "motif_ordinal");
+  add_text_header_cell(row, "" + (index + 1) + ".", "", "motif_ordinal");
   add_cell(row, make_preview(mast_alphabet, motif), "motif_logo");
   add_text_cell(row, motif.id, "motif_id");
   add_text_cell(row, (motif.alt != null ? motif.alt : "") , "motif_alt");
@@ -378,7 +378,7 @@ function make_hit_popup(container, block, sequence, seg, hit) {
         if (xnum > 1) {
           parts = xlate.split('');
           parts.push(""); // need to add to last item too
-          xlate = parts.join(string_mult("\u00A0", xnum - 1));
+          xlate = parts.join(string_mult(".", xnum - 1));
         }
         set_tvar(pop, "tvar_xlate_pad", lflank);
         set_tvar(pop, "tvar_xlate", make_seq(xlate));
@@ -665,7 +665,7 @@ function make_annoseq_translation(sequence, strand, line_start, line_end) {
     if (xnum > 1) {
       var parts = translation.split('');
       parts.push("");
-      translation = parts.join(string_mult("\u00A0", xnum - 1));
+      translation = parts.join(string_mult(".", xnum - 1));
     }
     return make_seq(translation.substring(pos_start - hit.pos, pos_end - hit.pos), mast_alphabet);
   });

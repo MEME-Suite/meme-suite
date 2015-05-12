@@ -308,6 +308,10 @@ table.motifs.remove_correlated tr.bad .preview_box {
 th.motif_ordinal {
   text-align: center;
 }
+thead th.motif_ordinal {
+  text-align: right;
+  padding-right: 15px;
+}
 th.motif_logo {
   padding-right: 10px;
 }
@@ -346,6 +350,6 @@ table.motifs:not(.remove_correlated) tr.bad td.motif_similarity.bad {
   color: black;
 }
 td.motif_same {
-  text-align: center;
+  text-align: right;
   padding-right: 15px;
 }
