@@ -27,16 +27,18 @@ use XML::Parser::Expat;
 
 use lib '@PERLLIBDIR@';
 
-use constant INT_SIZE => 4;
+my $INT_SIZE = length(pack('l', 0));
 my $DBL_SIZE = length(pack('d', 0));
 
 # some constants
 my $MAX_COMMENT_LINES = 10;
 my $PAGE_WIDTH = 80; # try to keep within this many columns
 my $NAME_WIDTH = 34; # length of the name column
-my $PV_WIDTH = 8; # length of the p-value column
+my $EV_WIDTH = 8; # length of the E-value column
 my $SLEN_WIDTH = 6; # length of the sequence length column
-my $COMMENT_WIDTH = $PAGE_WIDTH - $NAME_WIDTH - 7 - $PV_WIDTH - $SLEN_WIDTH;
+my $STRAND_WIDTH = 6; # length of the strand column
+my $FRAME_WIDTH = 5; # length of the frame column
+my $COMMENT_WIDTH = $PAGE_WIDTH - ($NAME_WIDTH + 1) - 1 - ($EV_WIDTH + 1) - $SLEN_WIDTH;
 
 my $etc_dir;
 my $temp_dir;
@@ -285,7 +287,7 @@ sub _start_sequences {
 
 sub _start_sequence {
   my ($info, $db, $name, $comment, $length) = @_;
-  $info->{matching_nseqs} += 1;
+  $info->{matching_nseqs} += 1 if ($info->{strand_handling} ne 'separate');
   my $seq = {
     db => $db,
     name => $name,
@@ -300,6 +302,7 @@ sub _start_sequence {
 
 sub _handle_score {
   my ($info, $strand, $combined_pvalue, $evalue, $frame) = @_;
+  $info->{matching_nseqs} += 1 if ($info->{strand_handling} eq 'separate');
   my $score = {
     strand => ($strand eq 'both' ? 0 : ($strand eq 'forward' ? 1 : -1)),
     pvalue => $combined_pvalue,
@@ -361,7 +364,7 @@ sub _end_sequence {
   if (scalar @{$info->{postponed_scores}} > 0) {
     @{$info->{postponed_scores}} = sort { &compare_scores($a, $b) } @{$info->{postponed_scores}};
     my $i;
-    for ($i = 0; $i <= scalar @{$info->{postponed_scores}}; $i++) {
+    for ($i = 0; $i < scalar @{$info->{postponed_scores}}; $i++) {
       my $score = $info->{postponed_scores}->[$i];
       if (&compare_scores($score, $good_score) <= 0) {
         my $other_seq = &retrieve_seq($info, $score->{file_loc});
@@ -384,6 +387,15 @@ sub _end_sequence {
 
 sub _end_sequences {
   my ($info) = @_;
+  if (scalar @{$info->{postponed_scores}} > 0) {
+    @{$info->{postponed_scores}} = sort { &compare_scores($a, $b) } @{$info->{postponed_scores}};
+    for (my $i = 0; $i < scalar @{$info->{postponed_scores}}; $i++) {
+      my $score = $info->{postponed_scores}->[$i];
+      my $seq = &retrieve_seq($info, $score->{file_loc});
+      &process_seq($info, $seq, $score);
+    }
+    @{$info->{postponed_scores}} = ();
+  }
 }
 
 sub _handle_runtime {
@@ -647,12 +659,13 @@ sub write_text {
   }
   # print table of hits headings and data
   {
-    my $format = "%-*s %-*s%s %8s %6s\n";
     my $x = defined $data->{seq_alph};
     my $s = $data->{strand_handling} eq 'separate';
-    my $desc_len = $COMMENT_WIDTH + ($x || $s ? -3 : 4);
-    printf $fh $format, $NAME_WIDTH, "SEQUENCE NAME", $desc_len, "DESCRIPTION", ($x ? "FRAME  " : ($s ? "STRAND " : "")),"E-VALUE ","LENGTH";
-    printf $fh $format, $NAME_WIDTH, "-------------", $desc_len, "-----------", ($x ? "-----  " : ($s ? "------ " : "")),"--------","------";
+    my $desc_len = $COMMENT_WIDTH - ($x ? ($FRAME_WIDTH + 1) : ($s ? ($STRAND_WIDTH + 1) : 0));
+    my $nf = '%-' . $NAME_WIDTH . 's';
+    my $df = '%-' . $desc_len . 's';
+    print $fh sprintf($nf,"SEQUENCE NAME")," ",sprintf($df,"DESCRIPTION")," ",($x?"FRAME ":($s?"STRAND ":"")),"E-VALUE  LENGTH\n";
+    print $fh sprintf($nf,"-------------")," ",sprintf($df,"-----------")," ",($x?"----- ":($s?"------ ":"")),"-------- ------\n";
     if (defined $data->{hit_file}) {
       my $file = $data->{hit_file};
       seek($file, 0, SEEK_SET);
@@ -719,11 +732,10 @@ sub write_text {
   }
   # print table of diagrams headings and data
   {
-    my $format = "%-*s%s %8s  %s\n";
+    my $nf = "%-". $NAME_WIDTH . "s";
     my $s = $data->{strand_handling} eq 'separate';
-    my $name_len = $s ? $NAME_WIDTH - 4 : $NAME_WIDTH;
-    printf $fh $format, $name_len, "SEQUENCE NAME", ($s?"STRAND ":""), "E-VALUE ", "MOTIF DIAGRAM";
-    printf $fh $format, $name_len, "-------------", ($s?"------ ":""), "--------", "-------------";
+    print $fh sprintf($nf,"SEQUENCE NAME"), ($s?" STRAND":""), " E-VALUE   MOTIF DIAGRAM\n";
+    print $fh sprintf($nf,"-------------"), ($s?" ------":""), " --------  -------------\n";
     if (defined $data->{diag_file}) {
       my $file = $data->{diag_file};
       seek($file, 0, SEEK_SET);
@@ -801,9 +813,17 @@ sub compare_scores {
     return -1;
   } elsif ($score1->{strand} < $score2->{strand}) {
     return 1;
-  } elsif ($score1->{frame} < $score2->{frame}) {
+  } elsif (defined($score1->{frame}) && defined($score2->{frame})) {
+    if ($score1->{frame} < $score2->{frame}) {
+      return -1;
+    } elsif ($score1->{frame} > $score2->{frame}) {
+      return 1;
+    } else {
+      return 0;
+    }
+  } elsif (defined($score1->{frame})) {
     return -1;
-  } elsif ($score1->{frame} > $score2->{frame}) {
+  } elsif (defined($score2->{frame})) {
     return 1;
   } else {
     return 0;
@@ -844,7 +864,8 @@ sub systell {
 #
 sub syswrite_int {
   confess("Missing arguments") unless defined $_[0] && defined $_[1];
-  syswrite($_[0], pack('N', $_[1])) or confess("syswrite failed!");
+  confess("Not an int!") unless (int($_[1]) == $_[1]);
+  syswrite($_[0], pack('l', $_[1])) or confess("syswrite failed!");
 }
 
 #
@@ -885,7 +906,7 @@ sub syswrite_dbl {
 sub syswrite_string {
   confess("Missing arguments") unless defined $_[0] && defined $_[1];
   my $octlets = encode_utf8($_[1]);
-  my $data = pack('Na*', length($octlets), $octlets);
+  my $data = pack('la*', length($octlets), $octlets);
   syswrite($_[0], $data) or confess("syswrite failed!");
 }
 #
@@ -902,7 +923,7 @@ sub syswrite_string {
 #
 sub read_dbl {
   my $data;
-  my $read_len = read($_[0], $data, $DBL_SIZE);
+  my $read_len = sysread($_[0], $data, $DBL_SIZE);
   confess("read failed!") if ($read_len != $DBL_SIZE);
   my $num = unpack('d', $data);
   return $num;
@@ -915,16 +936,16 @@ sub read_dbl {
 #   $file_handle_ref
 #   );
 #
-#   Given a file, read an unsigned 4-byte bigendian integer.
+#   Given a file, read a integer.
 #
 #   Returns:
 #     1) the integer
 #
 sub read_int {
   my $data;
-  my $read_len = read($_[0], $data, INT_SIZE);
-  confess("read failed!") if ($read_len != INT_SIZE);
-  my $num = unpack('N', $data);
+  my $read_len = sysread($_[0], $data, $INT_SIZE);
+  confess("Read int failed! Read $read_len bytes but expected $INT_SIZE bytes.") if ($read_len != $INT_SIZE);
+  my $num = unpack('l', $data);
   return $num;
 }
 
@@ -948,8 +969,8 @@ sub read_string {
   my $len = read_int(@_);
   if ($len > 0) {
     my $octlets;
-    my $read_len = read($_[0], $octlets, $len, 0);
-    confess("read failed!") if ($read_len != $len);
+    my $read_len = sysread($_[0], $octlets, $len, 0);
+    confess("Read string failed! Read $read_len bytes but exptected $len bytes.") if ($read_len != $len);
     my $str = decode_utf8($octlets);
     return $str;
   }
@@ -965,6 +986,7 @@ sub store_seq {
   }
   my $fh = $info->{store};
   my $file_pos = sysseek($fh, 0, SEEK_END);
+  confess("store_seq failure: sysseek to end of file failed") unless $file_pos;
   &syswrite_int($fh, $seq->{db});
   &syswrite_string($fh, $seq->{name});
   &syswrite_string($fh, $seq->{comment});
@@ -998,9 +1020,10 @@ sub store_seq {
 
 sub retrieve_seq {
   my ($info, $file_pos) = @_;
+  confess("No file position specified!") unless defined $file_pos;
   confess("No storage file initilised!") unless defined $info->{store};
   my $fh = $info->{store};
-  sysseek($fh, $file_pos, SEEK_SET);
+  sysseek($fh, $file_pos, SEEK_SET) or confess("retrieve_seq failure: sysseek to file offset $file_pos failed.");
   my $seq = {
     db => &read_int($fh),
     name => &read_string($fh),
@@ -1041,6 +1064,7 @@ sub retrieve_seq {
       $hit->{translation} = undef if ($hit->{translation} eq '');
       push(@{$seg->{hits}}, $hit);
     }
+    push(@{$seq->{segs}}, $seg);
     push(@{$seq->{hits}}, @{$seg->{hits}});
   }
   return $seq;
@@ -1055,7 +1079,7 @@ sub make_block {
   my $rbracket = $pv < $ok_pv ? ']' : '>';
   my $strand = ($info->{strand_handling} eq 'combine' ? ($hit->{rc} ? '-' : '+') : '');
   my $motif = $hit->{motif} + 1;
-  my $frame = (defined $info->{seq_alph} ? chr(ord('a') + $hit->{frame}) : '');
+  my $frame = (defined $info->{seq_alph} ? chr(ord('a') + ($hit->{pos} % $info->{xnum})) : '');
   return $lbracket . $strand . $motif . $frame . $pvstr . $rbracket;
 }
 
@@ -1069,10 +1093,10 @@ sub make_diagram {
     if (defined $prev_hit) {
       my $ws = $info->{motifs}->[$prev_hit->{motif}]->{len} * $info->{xnum};
       my $gap = $hit->{pos} - ($prev_hit->{pos} + $ws);
-      $out .= '_' . $gap . '_' if $gap > 0;
+      $out .= '-' . $gap . '-' if $gap > 0;
     } else { # first hit
       my $gap = $hit->{pos};
-      $out .= $gap . '_' if $gap > 0;
+      $out .= $gap . '-' if $gap > 0;
     }
     $out .= &make_block($info, $hit, 0);
     $prev_hit = $hit;
@@ -1080,7 +1104,7 @@ sub make_diagram {
   if (defined $prev_hit) {
     my $ws = $info->{motifs}->[$prev_hit->{motif}]->{len} * $info->{xnum};
     my $gap = $seq->{length} - ($prev_hit->{pos} + $ws);
-    $out .= '_' . $gap if $gap > 0;
+    $out .= '-' . $gap if $gap > 0;
   } else {
     my $gap = $seq->{length};
     $out .= $seq->{length};
@@ -1109,48 +1133,65 @@ sub print_diagram {
 }
 
 sub space_seq {
-  my ($info, $best) = @_;
+  my ($info, $best, $joiner) = @_;
   return undef unless defined $best;
   return $best unless $info->{xnum} > 1;
   my @parts = split('', $best);
   push(@parts, '');
-  return join('.' x ($info->{xnum} - 1), @parts);
+  return join($joiner x ($info->{xnum} - 1), @parts);
+}
+
+sub rtrim {
+  my ($str) = @_;
+  $str =~ s/\s+$//;
+  return $str;
 }
 
 sub process_seq {
   my ($info, $seq, $score) = @_;
   my $kmotifs = 0; # disabled
+  my $x = defined $info->{seq_alph};
+  my $s = $info->{strand_handling} eq 'separate';
 
   my $diagram = make_diagram($info, $seq, $score);
-  my $strand = ($info->{strand_handling} eq 'separate' ? ($score->{strand} == -1 ? " -" : " +") : "");
+
+  my $strand = ($s ? ($score->{strand} == -1 ? "-" : "+") : "");
+  my $frame = ($x ? chr(ord('a') + $score->{frame}) : "");
+  my $strame = $strand . $frame;
+  my $strame_len = ($x ? $FRAME_WIDTH + 1 : ($s ? $STRAND_WIDTH + 1 : 0));
 
   # print the hit in the hits section.
   {
     $info->{hit_file} = tempfile() unless (defined $info->{hit_file});
     my $fh = $info->{hit_file};
-    my $name_len = $NAME_WIDTH;
-    my $frame = (defined $info->{seq_alph} ? chr(ord('a') + $score->{frame}) : "");
-    my $comment_len = $COMMENT_WIDTH - length($strand) - length($frame) - 1;
-    my $elipsis = length($seq->{comment}) > $comment_len ? "... " : "    ";
-    $comment_len -= 2 if ($frame);
-    printf $fh "%-*.*s %-*.*s%3s%s%s  %8.2g %6lld\n", 
-      $name_len, $name_len, $seq->{name}, 
-      $comment_len, $comment_len, $seq->{comment}, 
-      $elipsis, $strand, $frame, $score->{evalue}, $seq->{length};
+    my $desc_len = $COMMENT_WIDTH - $strame_len;
+    my $elipsis = '';
+    if (length($seq->{comment}) > $desc_len) {
+      $elipsis = "...";
+      $desc_len -= 3;
+    }
+    printf $fh "%-*.*s %-*.*s%s%*s %8.2g %6d\n", 
+        $NAME_WIDTH, $NAME_WIDTH, $seq->{name}, 
+        $desc_len, $desc_len, $seq->{comment}, $elipsis,
+        $strame_len, $strame, 
+        $score->{evalue}, $seq->{length};
   }
   # print the motif diagram in the diagrams section
   {
     $info->{diag_file} = tempfile() unless (defined $info->{diag_file});
     my $fh = $info->{diag_file};
-    my $header = sprintf "%-*.*s%s %8.2g  ", $NAME_WIDTH, $NAME_WIDTH, $seq->{name}, $strand, $score->{evalue};
+    my $header = sprintf "%-*.*s%*s %8.2g  ",
+        $NAME_WIDTH, $NAME_WIDTH, $seq->{name},
+        ($s? $STRAND_WIDTH + 1 : 0), $strand, 
+        $score->{evalue};
     &print_diagram($fh, $diagram, $header);
   }
   # print the note file
   {
     $info->{note_file} = tempfile() unless (defined $info->{note_file});
     my $fh = $info->{note_file};
-    my $strand2 = ($info->{strand_handling} eq 'separate' ? ($score->{strand} == -1 ? " (- strand)" : " (+ strand)") : "");
-    print $fh "\n\n", $seq->{name}, $strand, "\n";
+    my $strand2 = ($s ? ($score->{strand} == -1 ? " (- strand)" : " (+ strand)") : "");
+    print $fh "\n\n", $seq->{name}, $strand2, "\n";
     my $comment_lines = 0;
     my $comment_len = length($seq->{comment});
     my $offset = 0;
@@ -1174,9 +1215,6 @@ sub process_seq {
       $seq->{length}, $score->{pvalue}, $score->{evalue};
     # print the motif diagram
     print_diagram($fh, $diagram, "  DIAGRAM: ");
-    # this should be removed eventually but for consistancy with old outputs
-    # print an extra new line when the first segment is at a non-zero offset
-    print $fh "\n" if scalar(@{$seq->{segs}}) > 0 && $seq->{segs}->[0]->{start_pos} > 0;
     my ($num_ln, $pv_ln, $best_ln, $match_ln, $tr_ln) = ('','','','','');
     my $cols = $PAGE_WIDTH - 5;
     my $spacer = ' ' x 5;
@@ -1195,20 +1233,26 @@ sub process_seq {
           $pv_ln .= ' ' x (($hit->{pos} - $pos) - length($pv_ln)) if (length($pv_ln) < ($hit->{pos} - $pos));
           $pv_ln .= sprintf("%.1e", $hit->{pvalue});
           $best_ln .= ' ' x (($hit->{pos} - $pos) - length($best_ln)) if (length($best_ln) < ($hit->{pos} - $pos));
-          $best_ln .= &space_seq($info, $hit->{rc} ? $motif->{best_r} : $motif->{best_f});
+          $best_ln .= &space_seq($info, $hit->{rc} ? $motif->{best_r} : $motif->{best_f}, '.');
           $match_ln .= ' ' x (($hit->{pos} - $pos) - length($match_ln)) if (length($match_ln) < ($hit->{pos} - $pos));
-          $match_ln .= &space_seq($info, $hit->{rc} ? scalar reverse $hit->{match} : $hit->{match}); 
+          $match_ln .= &space_seq($info, $hit->{match}, ' '); 
+          if (defined $info->{seq_alph}) {
+            $tr_ln .= ' ' x (($hit->{pos} - $pos) - length($tr_ln)) if (length($tr_ln) < ($hit->{pos} - $pos));
+            $tr_ln .= &space_seq($info, $hit->{translation}, '.');
+          }
         }
-
-        my $posstr = sprintf("%-5d", ($pos + 1));
-        print $fh "\n",
-          $spacer, (length $num_ln > $cols ? substr($num_ln, 0, $cols) : $num_ln), "\n",
-          $spacer, (length $pv_ln > $cols ? substr($pv_ln, 0, $cols) : $pv_ln), "\n",
-          $spacer, (length $best_ln > $cols ? substr($best_ln, 0, $cols) : $best_ln), "\n",
-          $spacer, (length $match_ln > $cols ? substr($match_ln, 0, $cols) : $match_ln), "\n",
-          (defined $info->{seq_alph} ?
-            ($spacer, (length $tr_ln > $cols ? substr($tr_ln, 0, $cols) : $tr_ln), "\n") : ()),
-          $posstr, substr($seg->{sequence}, $pos - $start, $cols), "\n";
+        # print only if there is something on the displayed strand
+        if (length $best_ln > 0) {
+          my $posstr = sprintf("%-5d", ($pos + 1));
+          print $fh "\n",
+            $spacer, (length $num_ln > $cols ? substr($num_ln, 0, $cols) : $num_ln), "\n",
+            $spacer, (length $pv_ln > $cols ? substr($pv_ln, 0, $cols) : $pv_ln), "\n",
+            $spacer, (length $best_ln > $cols ? substr($best_ln, 0, $cols) : $best_ln), "\n",
+            $spacer, rtrim(length $match_ln > $cols ? substr($match_ln, 0, $cols) : $match_ln), "\n",
+            (defined $info->{seq_alph} ?
+              ($spacer, (length $tr_ln > $cols ? substr($tr_ln, 0, $cols) : $tr_ln), "\n") : ()),
+            $posstr, substr($seg->{sequence}, $pos - $start, $cols), "\n";
+        }
         # advance past the printed portion
         $num_ln = (length $num_ln > $cols ? substr($num_ln, $cols) : '');
         $pv_ln = (length $pv_ln > $cols ? substr($pv_ln, $cols) : '');
