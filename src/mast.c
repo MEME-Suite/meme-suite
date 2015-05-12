@@ -208,9 +208,7 @@ char* MAST_DTD =
 #define MOTIF_THRESH_DEFAULT 1e-4
 
  // maximum pairwise motif correlation 
-//FIXME
-//#define MAXCORR 0.6
-#define MAXCORR 0.2
+#define MAXCORR 0.6
 
  // number of different integral score values 
 #define MAST_RANGE 100

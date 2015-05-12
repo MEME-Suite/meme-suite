@@ -151,7 +151,7 @@ if ($db_pattern) {
     # get the background file if it exists
     $bfile = $db . '.bfile' if (-e ($file . '.bfile'));
     # get the number of sequences if it exists
-    if (not defined($nseqs) && -e ($file . '.nseqs')) {
+    if ((not defined($nseqs)) && -e ($file . '.nseqs')) {
       my ($nseqs_fh, $content);
       sysopen($nseqs_fh, $file . '.nseqs', O_RDONLY);
       $content = do {local $/; <$nseqs_fh>}; #slurp file
@@ -233,7 +233,7 @@ unless ($opts_ok) {
 }
 
 # Run MAST
-my @mast_args = ($motifs, $db, '-oc', '.', '-nostatus', '-remcorr');
+my @mast_args = ($motifs, $db, '-oc', '.', '-nostatus');
 #if (-e 'description') {
   #TODO make mast accept a description file
   #push(@mast_args, '-fdesc', 'description');

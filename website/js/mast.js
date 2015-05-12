@@ -43,24 +43,24 @@ function check() {
 function options_changed() {
   if ($("strands").value !== "combine") return true;
   if ($("translate_dna").checked) return true;
-  if ($("rem_corr").checked) return true;
   if (!/^\s*10\s*$/.test($("seq_evalue").value)) return true;
   if ($("use_seq_comp").checked) return true;
   if ($("scale_m").checked) return true;
   if ($("motif_evalue_enable").checked) return true;
+  if (! $("rem_corr").checked) return true;
   return false;
 }
 
 function options_reset(evt) {
   $("strands").value = "combine";
   $("translate_dna").checked = false;
-  $("rem_corr").checked = false;
   $("seq_evalue").value = "10";
   $("use_seq_comp").checked = false;
   $("scale_m").checked = false;
   $("motif_evalue_enable").checked = false;
   $("motif_evalue").disabled = true;
   $("motif_evalue").value = "0.05";
+  $("rem_corr").checked = true;
 }
 
 function fix_reset() {

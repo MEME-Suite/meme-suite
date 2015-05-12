@@ -277,11 +277,9 @@
     <div class="box">
       <p id="remcorr_needed_msg">Motifs with a pale red background are very similar to other earlier
       specified motifs and may be biasing the results.<br>
-      It is recommended that you re-run MAST with the <code>--remcorr</code>
-      option to remove these motifs from the scan.</p>
+      It is recommended that you re-run MAST and request it to remove redundant motifs.</p>
       <p id="remcorr_used_msg">Motifs which are grayed-out were very similar to other earlier
-      specified motifs and were removed from the scan as required by the
-      <code>--remcorr</code> option.</p>
+      specified motifs and were removed from the scan as you requested.</p>
       <div id="motifs_table"></div>
       <script>
       $("remcorr_needed_msg").style.display = (data.bad_motif_count > 0 && !data.settings.remove_correlated ? "inline" : "none");
