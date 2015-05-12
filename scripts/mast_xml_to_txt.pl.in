@@ -1079,7 +1079,7 @@ sub make_block {
   my $rbracket = $pv < $ok_pv ? ']' : '>';
   my $strand = ($info->{strand_handling} eq 'combine' ? ($hit->{rc} ? '-' : '+') : '');
   my $motif = $hit->{motif} + 1;
-  my $frame = (defined $info->{seq_alph} ? chr(ord('a') + $hit->{frame}) : '');
+  my $frame = (defined $info->{seq_alph} ? chr(ord('a') + ($hit->{pos} % $info->{xnum})) : '');
   return $lbracket . $strand . $motif . $frame . $pvstr . $rbracket;
 }
 
@@ -1133,12 +1133,12 @@ sub print_diagram {
 }
 
 sub space_seq {
-  my ($info, $best) = @_;
+  my ($info, $best, $joiner) = @_;
   return undef unless defined $best;
   return $best unless $info->{xnum} > 1;
   my @parts = split('', $best);
   push(@parts, '');
-  return join('.' x ($info->{xnum} - 1), @parts);
+  return join($joiner x ($info->{xnum} - 1), @parts);
 }
 
 sub rtrim {
@@ -1233,9 +1233,13 @@ sub process_seq {
           $pv_ln .= ' ' x (($hit->{pos} - $pos) - length($pv_ln)) if (length($pv_ln) < ($hit->{pos} - $pos));
           $pv_ln .= sprintf("%.1e", $hit->{pvalue});
           $best_ln .= ' ' x (($hit->{pos} - $pos) - length($best_ln)) if (length($best_ln) < ($hit->{pos} - $pos));
-          $best_ln .= &space_seq($info, $hit->{rc} ? $motif->{best_r} : $motif->{best_f});
+          $best_ln .= &space_seq($info, $hit->{rc} ? $motif->{best_r} : $motif->{best_f}, '.');
           $match_ln .= ' ' x (($hit->{pos} - $pos) - length($match_ln)) if (length($match_ln) < ($hit->{pos} - $pos));
-          $match_ln .= &space_seq($info, $hit->{match}); 
+          $match_ln .= &space_seq($info, $hit->{match}, ' '); 
+          if (defined $info->{seq_alph}) {
+            $tr_ln .= ' ' x (($hit->{pos} - $pos) - length($tr_ln)) if (length($tr_ln) < ($hit->{pos} - $pos));
+            $tr_ln .= &space_seq($info, $hit->{translation}, '.');
+          }
         }
         # print only if there is something on the displayed strand
         if (length $best_ln > 0) {
