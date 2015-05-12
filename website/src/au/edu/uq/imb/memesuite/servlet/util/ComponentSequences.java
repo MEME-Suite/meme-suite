@@ -8,6 +8,7 @@ import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.io.fasta.FastaException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
+import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
@@ -20,7 +21,8 @@ import javax.servlet.http.Part;
 import java.io.*;
 import java.sql.SQLException;
 import java.util.EnumSet;
-import java.util.Iterator;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
@@ -34,6 +36,7 @@ public class ComponentSequences extends PageComponent {
   private ServletContext context;
   private HTMLTemplate tmplSequences;
   private EnumSet<Alphabet> alphabets;
+  private boolean shortOnly; // only short databases
   private String prefix;
   private String fieldName; // for feedback
   private HTMLTemplate title;
@@ -54,6 +57,8 @@ public class ComponentSequences extends PageComponent {
   private Integer maxSeqCount;
   private Integer maxSeqTotal;
 
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.sequence");
+
   /**
    * Enum of the initial selection state.
    */
@@ -64,65 +69,33 @@ public class ComponentSequences extends PageComponent {
     DATABASE
   }
 
-  /**
-   * Iterate over the categories and produce a HTMLSub for each
-   * from the specified template
-   */
-  private static class CategoryTemplate implements Iterable<HTMLSub> {
-    private DBList db;
+  private static class CategoryTemplate extends HTMLSubGenerator<Category> {
     private HTMLTemplate template;
     private boolean selectFirst;
     boolean selectable;
     boolean identifiable;
     boolean nameable;
+    boolean first;
 
-    public CategoryTemplate(DBList db, HTMLTemplate template, boolean selectFirst) {
-      this.db = db;
+    public CategoryTemplate(DBList db, HTMLTemplate template, boolean selectFirst,
+        boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+      super(db.getCategories(shortOnly, allowedAlphabets));
       this.template = template;
       this.selectFirst = selectFirst;
       selectable = template.containsSubtemplate("selected");
       identifiable = template.containsSubtemplate("id");
       nameable = template.containsSubtemplate("name");
+      first = true;
     }
 
     @Override
-    public Iterator<HTMLSub> iterator() {
-      return new CategoryTemplateIterator();
-    }
-
-    private class CategoryTemplateIterator implements Iterator<HTMLSub> {
-      private DBList.View<Category> view;
-      private boolean first;
-
-      public CategoryTemplateIterator() {
-        view = db.getCategories();
-        first = true;
-      }
-
-      @Override
-      public boolean hasNext() {
-        return view.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        HTMLSub category = template.toSub();
-        Category data = view.next();
-        if (data != null) {
-          if (selectFirst && first && selectable) {
-            category.set("selected", "selected");
-          }
-          if (identifiable) category.set("id", data.getID());
-          if (nameable) category.set("name", data.getName());
-        }
-        first = false;
-        return category;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove does not make sense here.");
-      }
+    protected HTMLSub transform(Category item) {
+      HTMLSub category = template.toSub();
+      if (selectable && selectFirst && first) category.set("selected", "selected");
+      if (identifiable) category.set("id", item.getID());
+      if (nameable) category.set("name", item.getName());
+      first = false;
+      return category;
     }
   }
 
@@ -136,6 +109,7 @@ public class ComponentSequences extends PageComponent {
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
+    shortOnly = info.containsSubtemplate("short_only");
     loadDBs = info.containsSubtemplate("enable_db");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
     // sequence options
@@ -169,9 +143,9 @@ public class ComponentSequences extends PageComponent {
     if (subtitle != null) sequences.set("subtitle", subtitle);
     if (embedSeqs != null) {
       sequences.getSub("embed_section").set("prefix", prefix).
-          set("data", WebUtils.escapeHTML(embedSeqs));
+          set("data", WebUtils.escapeForXML(embedSeqs));
       if (embedName != null) {
-        sequences.getSub("embed_section").set("name", WebUtils.escapeHTML(embedName));
+        sequences.getSub("embed_section").set("name", WebUtils.escapeForXML(embedName));
       }
       defaultOption = DefaultOption.EMBED;
     } else {
@@ -193,11 +167,17 @@ public class ComponentSequences extends PageComponent {
     }
     SequenceDBList db = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
     if (loadDBs && db != null) {
-      HTMLTemplate cat_opt = tmplSequences.getSubtemplate("component").
-          getSubtemplate("cat_options").getSubtemplate("cat_option");
-      sequences.getSub("cat_options").set("cat_option",
-          new CategoryTemplate(db, cat_opt, selectFirstDB));
-      sequences.getSub("db_section").set("prefix", prefix);
+      try {
+        HTMLTemplate cat_opt = tmplSequences.getSubtemplate("component").
+            getSubtemplate("cat_options").getSubtemplate("cat_option");
+        sequences.getSub("cat_options").set("cat_option",
+            new CategoryTemplate(db, cat_opt, selectFirstDB, shortOnly, alphabets));
+        sequences.getSub("db_section").set("prefix", prefix);
+      } catch (SQLException e) {
+        logger.log(Level.SEVERE, "Error loading sequence categories", e);
+        sequences.empty("cat_options");
+        sequences.empty("db_section");
+      }
     } else {
       sequences.empty("cat_options");
       sequences.empty("db_section");
@@ -210,9 +190,10 @@ public class ComponentSequences extends PageComponent {
       jsonWr.property("field", fieldName);
       jsonWr.property("alphabets");
       jsonWr.startObject();
-      for (Alphabet alphabet : this.alphabets)
+      for (Alphabet alphabet : alphabets)
         jsonWr.property(alphabet.name(), true);
       jsonWr.endObject();
+      jsonWr.property("short_only", shortOnly);
       jsonWr.property("weights", weights);
       jsonWr.property("mask", mask);
       jsonWr.property("ambigs", ambigs);

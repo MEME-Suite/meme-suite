@@ -112,9 +112,9 @@ public class MemeRequest extends HttpServlet {
     out.set("tool", tool);
     List<HTMLSub> parameters = new ArrayList<HTMLSub>();
     parameters.add(parameter.toSub().set("name", "motifs_embed").
-        set("value", WebUtils.escapeHTML(motifs)));
+        set("value", WebUtils.escapeForXML(motifs)));
     out.set("parameter", parameters);
-    resp.setContentType("text/html");
+    resp.setContentType("text/html; charset=UTF-8");
     out.output(resp.getWriter());
   }
 

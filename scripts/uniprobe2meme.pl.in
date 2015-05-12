@@ -120,7 +120,7 @@ sub conditional_motif_output {
       my $uniprobe;
       if (! defined $id) {
         $id = $name;
-        $uniprobe = '';
+        $uniprobe = $name;
       } else {
         $uniprobe = $id;
         $uniprobe =~ s/^UP//;

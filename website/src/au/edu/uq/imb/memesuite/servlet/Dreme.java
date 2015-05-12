@@ -142,7 +142,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     main.set("advanced_options", advancedOptions.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
   }
 
@@ -154,7 +154,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     // create the job data
     Data data =  new Data();
     boolean error = true;

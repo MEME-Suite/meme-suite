@@ -42,7 +42,7 @@ public class ComponentJobDetails extends PageComponent {
    * Get the validated email input from this component.
    * @param request the post from the user.
    * @param feedback a handler for user feedback.
-   * @return the email address or null if it was not valid.
+   * @return the email address or null if it was not valid (or not specified).
    * @throws ServletException if the expected fields are missing.
    */
   public String getEmail(HttpServletRequest request, FeedbackHandler feedback) throws ServletException {

@@ -70,9 +70,9 @@ public class ComponentGlam2Motifs extends PageComponent {
 
     if (embedMotifs != null) {
       motifs.getSub("embed_section").set("prefix", prefix).
-          set("data", WebUtils.escapeHTML(embedMotifs));
+          set("data", WebUtils.escapeForXML(embedMotifs));
       if (embedName != null) {
-        motifs.getSub("embed_section").set("name", WebUtils.escapeHTML(embedName));
+        motifs.getSub("embed_section").set("name", WebUtils.escapeForXML(embedName));
       }
       defaultOption = DefaultOption.EMBED;
     } else {

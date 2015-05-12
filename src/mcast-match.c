@@ -843,7 +843,7 @@ void count_passing_matches(
       die("Unrecognized output threshold type.");
       break;
   }
-  double value;
+  double value = NaN();
   int i;
   for (i = 0; i < num_matches; ++i) {
     switch(options->output_thresh_type) {
@@ -885,7 +885,7 @@ void mcast_print_matches(
 
   int num_passing_matches = num_matches;
   if (stats_available) {
-    double output_thresh;
+    double output_thresh = NaN();
     count_passing_matches(
       mcast_matches,
       num_matches, 

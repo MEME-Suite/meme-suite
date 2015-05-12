@@ -251,7 +251,7 @@
       <p class="spaced">
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
-        <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
       </p>
       <p>If you use MAST in your research, please cite the following paper:<br />
         <span class="citation">
@@ -729,7 +729,7 @@
       </div>
       <div class="subsection">
         <h5 id="command">Command line summary</h5>
-        <textarea rows="1" style="width:100%;" readonly="readonly">
+        <textarea rows="5" style="width:100%;" readonly="readonly">
           <xsl:value-of select="/mast/model/command_line"/>
         </textarea>
         <br />

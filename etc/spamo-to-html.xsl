@@ -94,7 +94,7 @@
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
-        <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
       </p>
       <p>
         If you use SpaMo in your research please cite the following paper:<br />
@@ -801,7 +801,7 @@ consensus.
       <div class="subsection">
         <a name="command" />
         <h5>Command line summary</h5>
-        <textarea rows="1" style="width:100%;" readonly="readonly">
+        <textarea rows="5" style="width:100%;" readonly="readonly">
           <xsl:value-of select="/spamo/model/command_line"/>
         </textarea>
         <br />
@@ -822,7 +822,7 @@ consensus.
         </xsl:if>
         <xsl:value-of select="$seconds"/> second<xsl:if test="$seconds != 1">s</xsl:if>
         <br />
-        <xsl:text>Note that the random number generator was initilized with a seed of </xsl:text>
+        <xsl:text>Note that the random number generator was initialized with a seed of </xsl:text>
         <xsl:value-of select="/spamo/model/seed"/> so you need
         &quot;-numgen <xsl:value-of select="/spamo/model/seed"/>&quot; in the list of arguments
         to replicate the experiment.

@@ -175,7 +175,7 @@ S_POINT *create_spoint_row (
     double lowest_n_dist = BIG;
     for (n_idx = 0; n_idx < n_ns; n_idx++) {
       curr_central_n = central_ns[n_idx];
-      int curr_dist = (int)abs(curr_central_n - curr_nsites); 
+      int curr_dist = (int) fabs(curr_central_n - curr_nsites); 
       if (curr_dist < lowest_n_dist) {
         lowest_n_dist = curr_dist;
       }

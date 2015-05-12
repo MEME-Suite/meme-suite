@@ -32,7 +32,7 @@ use Time::HiRes qw(gettimeofday tv_interval);
 use lib qw(@PERLLIBDIR@);
 
 use ExecUtils qw(stringify_args invoke);
-use MemeWebUtils qw(add_status_msg update_status loggable_date write_invocation_log);
+use MemeWebUtils qw(add_status_msg update_status loggable_date write_invocation_log find_in_dir);
 use Globals;
 
 # Globals
@@ -156,14 +156,7 @@ if (defined $uploaded_db) {
 }
 if (@db_patterns) {
   # look in the database directory
-  chdir($db_dir);
-  my @db_paths = glob(join(" ", @db_patterns));
-  for (my $i = 0; $i < scalar(@db_paths); $i++) {
-    my $file = fileparse($db_paths[$i]);
-    next unless (-e $file);
-    push(@secondaries, "db/$file"); 
-  }
-  chdir($work_dir);
+  push(@secondaries, find_in_dir($db_dir, join(" ", @db_patterns), 'db'));
 }
 unless (@secondaries) {
   push(@arg_errors, "Secondaries pattern does not match any databases.");

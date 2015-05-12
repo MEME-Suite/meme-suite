@@ -2,8 +2,9 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
-import au.edu.uq.imb.memesuite.db.DBList.View;
+import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
+import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
@@ -14,7 +15,13 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.SQLException;
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KEY;
@@ -25,10 +32,9 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KE
 public class ShowSequenceDBs extends HttpServlet {
   private ServletContext context;
   private HTMLTemplate template;
-  private HTMLTemplate categoryLiTemplate;
   private HTMLTemplate categoryTemplate;
-  private HTMLTemplate listingTemplate;
-  private HTMLTemplate versionTemplate;
+
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.sequencedb");
 
   public ShowSequenceDBs() { }
 
@@ -37,10 +43,7 @@ public class ShowSequenceDBs extends HttpServlet {
     this.context = this.getServletContext();
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/show_sequence_dbs.tmpl");
-    categoryLiTemplate = template.getSubtemplate("content").getSubtemplate("category_li");
-    categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
-    listingTemplate = categoryTemplate.getSubtemplate("listing");
-    versionTemplate = listingTemplate.getSubtemplate("version");
+    categoryTemplate = template.getSubtemplate("category");
   }
 
   @Override
@@ -66,13 +69,17 @@ public class ShowSequenceDBs extends HttpServlet {
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     HTMLSub out = template.toSub();
     if (sequenceDBList != null) {
-      out.getSub("content").set("category_li", new AllCategoryList(sequenceDBList));
-      out.getSub("content").set("category", new AllCategories(sequenceDBList));
+      try {
+        out.set("category", new AllCategory(sequenceDBList));
+      } catch (SQLException e) {
+        logger.log(Level.SEVERE, "Error loading sequence categories", e);
+        out.empty("category");
+      }
     } else {
-      out.empty("content");
+      out.empty("category");
     }
     out.output(response.getWriter());
   }
@@ -119,17 +126,16 @@ public class ShowSequenceDBs extends HttpServlet {
 
   private void outputXmlListingsOfCategory(HttpServletResponse response,
       long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
-      throws IOException {
+      throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("application/xml");
+    response.setContentType("application/xml; charset=UTF-8");
     // turn off caching
 //    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
 //    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
 //    response.setDateHeader("Expires", 0); // Proxies.
-    View<Listing> listingView = null;
     PrintWriter out = null;
     try {
-      listingView = sequenceDBList.getListings(categoryId, shortOnly, allowedAlphabets);
+      Iterator<Listing> listingView = sequenceDBList.getListings(categoryId, shortOnly, allowedAlphabets).iterator();
       out = response.getWriter();
       out.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
       out.println("<listings category=\"" + categoryId + "\" short=\"" +
@@ -137,223 +143,73 @@ public class ShowSequenceDBs extends HttpServlet {
           SQL.enumsToInt(allowedAlphabets) + "\">");
       while (listingView.hasNext()) {
         Listing listing = listingView.next();
-        out.println("<l i=\"" + listing.getID() + "\" n=\"" + listing.getName() +
+        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeForXML(listing.getName()) +
             "\" a=\"" + SQL.enumsToInt(listing.getAlphabets()) + "\"/>");
       }
       out.println("</listings>");
+    } catch (SQLException e) {
+      throw new ServletException(e);
     } finally {
       if (out != null) out.close();
-      if (listingView != null) listingView.close();
     }
   }
 
   private void outputXmlVersionsOfListing(HttpServletResponse response,
       long listingId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
-      throws IOException {
+      throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("application/xml");
-    View<SequenceVersion> versionView = null;
+    response.setContentType("application/xml; charset=UTF-8");
     PrintWriter out = null;
     try {
-      versionView = sequenceDBList.getVersions(listingId, shortOnly, allowedAlphabets);
+      List<SequenceVersion> versions = sequenceDBList.getVersions(listingId, shortOnly, allowedAlphabets);
+      String listingName = "";
+      String listingDescription = "";
+      if (!versions.isEmpty()) {
+        SequenceVersion ver = versions.get(0);
+        listingName = ver.getListingName();
+        listingDescription = ver.getListingDescription();
+      }
       out = response.getWriter();
-      out.println("<versions listing=\"" + listingId + "\" short=\"" +
-          (shortOnly ? "1" : "0") + "\" alphabets=\"" +
-          SQL.enumsToInt(allowedAlphabets) + "\">");
-      while (versionView.hasNext()) {
-        SequenceVersion version = versionView.next();
-        out.println("<v i=\"" + version.getEdition() + "\" n=\"" +
-            version.getVersion() + "\" a=\"" +
-            SQL.enumsToInt(version.getAlphabets()) + "\"/>");
+      out.println("<versions listing=\"" + listingId + "\" name=\"" + WebUtils.escapeForXML(listingName) +
+          "\" description=\"" + WebUtils.escapeForXML(listingDescription) + "\" short=\"" +
+          (shortOnly ? "1" : "0") + "\" alphabets=\"" + SQL.enumsToInt(allowedAlphabets) + "\">");
+      for (SequenceVersion version : versions) {
+        out.println("<version id=\"" + version.getEdition() + "\" name=\"" +
+            version.getVersion() + "\" alphabets=\"" +
+            SQL.enumsToInt(version.getAlphabets()) + "\">");
+        for (Alphabet alphabet : version.getAlphabets()) {
+          SequenceDB file = version.getSequenceFile(alphabet);
+          out.println("<file" +
+              " alphabet=\"" + SQL.enumsToInt(Collections.singleton(file.guessAlphabet())) + "\"" +
+              " count=\"" + file.getSequenceCount() + "\"" + " min=\"" + file.getMinLength() + "\"" +
+              " max=\"" + file.getMaxLength() + "\"" + " avg=\"" + file.getAverageLength() + "\"" +
+              " total=\"" + file.getTotalLength() + "\"" +
+              " description=\"" + WebUtils.escapeForXML(file.getDescription()) + "\"" +
+              "/>");
+        }
+        out.println("</version>");
       }
       out.println("</versions>");
+    } catch (SQLException e) {
+      throw new ServletException(e);
     } finally {
       if (out != null) out.close();
-      if (versionView != null) versionView.close();
     }
 
   }
 
-  private class AllCategoryList implements Iterable<HTMLSub> {
-    private SequenceDBList sequenceDBList;
-
-    private AllCategoryList(SequenceDBList sequenceDBList) {
-      this.sequenceDBList = sequenceDBList;
+  private class AllCategory extends HTMLSubGenerator<Category> {
+    private AllCategory(SequenceDBList sequenceDBList) throws SQLException{
+      super(sequenceDBList.getCategories(false, EnumSet.allOf(Alphabet.class)));
     }
 
     @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private View<Category> categoryView;
-      public Iterator() {
-        categoryView = sequenceDBList.getCategories();
-      }
-
-      @Override
-      public boolean hasNext() {
-        return categoryView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        Category category = categoryView.next();
-        HTMLSub out = categoryLiTemplate.toSub();
-        out.set("id", category.getID());
-        out.set("name", category.getName());
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
+    protected HTMLSub transform(Category item) {
+      HTMLSub out = categoryTemplate.toSub();
+      out.set("id", item.getID());
+      out.set("name", item.getName());
+      return out;
     }
   }
 
-  private class AllCategories implements Iterable<HTMLSub> {
-    private SequenceDBList sequenceDBList;
-
-    private AllCategories(SequenceDBList sequenceDBList) {
-      this.sequenceDBList = sequenceDBList;
-    }
-
-    @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private View<Category> categoryView;
-      public Iterator() {
-        categoryView = sequenceDBList.getCategories();
-      }
-
-      @Override
-      public boolean hasNext() {
-        return categoryView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        Category category = categoryView.next();
-        HTMLSub out = categoryTemplate.toSub();
-        out.set("id", category.getID());
-        out.set("name", category.getName());
-        out.set("listing", new AllListingsOfCategory(sequenceDBList, category.getID()));
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
-    }
-  }
-
-  private class AllListingsOfCategory implements Iterable<HTMLSub> {
-    private SequenceDBList sequenceDBList;
-    private long id;
-
-    public AllListingsOfCategory(SequenceDBList sequenceDBList, long id) {
-      this.sequenceDBList = sequenceDBList;
-      this.id = id;
-    }
-
-    @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private View<Listing> listingView;
-
-      public Iterator() {
-        listingView = sequenceDBList.getListings(id);
-      }
-
-      @Override
-      public boolean hasNext() {
-        return listingView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        Listing listing = listingView.next();
-        HTMLSub out = listingTemplate.toSub();
-        out.set("name", listing.getName());
-        out.set("description", listing.getDescription());
-        out.set("version", new AllVersionsOfListing(sequenceDBList, listing.getID()));
-        EnumSet<Alphabet> alphabets = listing.getAlphabets();
-        if (!alphabets.contains(Alphabet.RNA)) out.empty("rna");
-        if (!alphabets.contains(Alphabet.DNA)) out.empty("dna");
-        if (!alphabets.contains(Alphabet.PROTEIN)) out.empty("protein");
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
-    }
-  }
-
-  private class AllVersionsOfListing implements Iterable<HTMLSub> {
-    private SequenceDBList sequenceDBList;
-    private long listingId;
-
-    private AllVersionsOfListing(SequenceDBList sequenceDBList, long listingId) {
-      this.sequenceDBList = sequenceDBList;
-      this.listingId = listingId;
-    }
-
-    @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private View<SequenceVersion> versionView;
-
-      public Iterator() {
-        versionView = sequenceDBList.getVersions(listingId);
-      }
-
-      @Override
-      public boolean hasNext() {
-        return versionView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        SequenceDB sequenceDB;
-        SequenceVersion listing = versionView.next();
-        HTMLSub out = versionTemplate.toSub();
-        out.set("name", listing.getVersion());
-        if ((sequenceDB = listing.getSequenceFile(Alphabet.DNA)) != null) {
-          out.getSub("dna").set("description", sequenceDB.getDescription());
-        } else {
-          out.empty("dna");
-        }
-        if ((sequenceDB = listing.getSequenceFile(Alphabet.RNA)) != null) {
-          out.getSub("rna").set("description", sequenceDB.getDescription());
-        } else {
-          out.empty("rna");
-        }
-        if ((sequenceDB = listing.getSequenceFile(Alphabet.PROTEIN)) != null) {
-          out.getSub("protein").set("description", sequenceDB.getDescription());
-        } else {
-          out.empty("protein");
-        }
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
-    }
-  }
 }

@@ -44,6 +44,7 @@ typedef struct mhmmscan_options {
   BOOLEAN_T egcost_set;          // User provided egcost value
   BOOLEAN_T gap_extend_set;      // User provided gap_extend value
   BOOLEAN_T gap_open_set;        // User provided gap_open value
+  BOOLEAN_T use_obs_gc;          // Use observed gc content to generate synth. seq.
   BOOLEAN_T max_gap_set;         // User provided map_gap value
   BOOLEAN_T min_score_set;       // User provided min_score value
   BOOLEAN_T motif_scoring;       // Perform motif-scoring.

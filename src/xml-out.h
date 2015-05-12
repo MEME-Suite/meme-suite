@@ -9,6 +9,20 @@
 #ifndef XML_OUT_H
 #define XML_OUT_H
 
+#include "string-builder.h"
+
+/**********************************************************************/
+/*
+ * scans through a null terminated input string and copies it into the
+ * buffer replacing '&' with '&amp;', '<' with '&lt;', '>' with '&gt;' and
+ * optionally '"' with '&quot;'. 
+ *
+ * WARNING: do not use this twice in one printf with the same buffer as the
+ * second call will overwrite the buffer before the printf is evaluated.
+ */
+/**********************************************************************/
+char* xmlify(const char *input, STR_T *buffer, bool replace_quote);
+
 /**********************************************************************/
 /*
  * scans through a null terminated input string and copies it into the

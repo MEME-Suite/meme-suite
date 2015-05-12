@@ -6,6 +6,8 @@ import au.edu.uq.imb.memesuite.io.html.HDataHandlerAdapter;
 import au.edu.uq.imb.memesuite.io.html.HDataParser;
 
 import java.io.*;
+import java.nio.charset.Charset;
+import java.text.ParseException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -36,7 +38,7 @@ public class Glam2Validator {
     private static final Pattern ALN_NAME = Pattern.compile("^aln(\\d+)$");
     private static final Pattern PSPM_NAME = Pattern.compile("^pspm(\\d+)$");
     private static final Pattern ALN_LINE = Pattern.compile(
-        "^[^\\s]+\\s+\\d+\\s([A-Z\\.]+)\\s+\\d+\\s+\\+\\s+\\d+\\.\\d*$");
+        "^\\S+\\s+\\d+\\s(\\S+)\\s+\\d+\\s+[+-]\\s+\\d+\\.\\d*$");
     private static final Pattern PSPM_LINE1 = Pattern.compile(
         "^letter-probability matrix:\\s+alength=\\s+(\\d+)\\s+w=\\s+(\\d+)\\s+nsites=\\s+(\\d+)");
     private static final Pattern PSPM_NUM = Pattern.compile("^(?:1(?:\\.0)?|0\\.\\d+)");
@@ -271,8 +273,11 @@ public class Glam2Validator {
       while ((line = in.readLine()) != null) {
         parser.update(line);
       }
+      parser.done();
       in.close();
       in = null;
+    } catch (ParseException e) {
+      /* ignore */
     } finally {
       if (in != null) {
         try {
@@ -285,53 +290,64 @@ public class Glam2Validator {
 
   private static class TextMotifParser {
     private MotifStats stats;
-    private int stage;
-    private boolean error;
+    private boolean reading_alignment;
+    private int alignment_sites;
+    private int alignment_columns;
+    private long[] ascii_counts;
+    private Charset utf8;
 
-    private static final Pattern cmdLineRe = Pattern.compile(
-        "^glam2\\s.*([pn])\\s+[^\\s]+\\s*$");
-    private static final Pattern motifStartRe = Pattern.compile(
-        "^Score:\\s+\\d+\\.\\d+\\s+Columns:\\s+(\\d+)\\s+Sequences:\\s+\\d+\\s*$");
+    private static final Pattern alignmentStartRe = Pattern.compile(
+        "^\\s*\\*([*.]*\\*)?\\s*$");
+
+    private static final Pattern alignmentLineRe = Pattern.compile(
+        "^(\\S+)\\s+(\\d+)\\s+([A-Za-z.]+)\\s+(\\d+)\\s([+-])\\s+([+-]?(?:[1-9][0-9]*|0)(?:\\.[0-9]*)?(?:[eE][+-]?[0-9]+)?)$");
 
     public TextMotifParser() {
       stats = new MotifStats();
-      stage = 0;
-      error = false;
+      reading_alignment = false;
+      alignment_sites = 0;
+      alignment_columns = 0;
+      ascii_counts = new long[128];
+      for (int i = 0; i < ascii_counts.length; i++) ascii_counts[i] = 0;
+      utf8 = Charset.forName("UTF-8");
     }
 
-    public void update(String line) {
+    private void check_add_alignment() {
+      if (reading_alignment && alignment_sites > 0) stats.addMotif(alignment_columns);
+      reading_alignment = false;
+      alignment_sites = 0;
+      alignment_columns = 0;
+    }
+
+    public void update(String line) throws ParseException {
       Matcher m;
-      switch (stage) {
-        case 0:
-          if ((m = cmdLineRe.matcher(line)).matches()) {
-            if (m.group(1).equals("n")) {
-              stats.setAlphabet(Alphabet.DNA);
-            } else {
-              stats.setAlphabet(Alphabet.PROTEIN);
-            }
-            stage = 1;
-          }
-          break;
-        case 1:
-        case 2:
-          if ((m = motifStartRe.matcher(line)).matches()) {
-            int cols;
-            try {
-              cols = Integer.parseInt(m.group(1));
-            } catch (NumberFormatException e) {
-              error = true;
-              return;
-            }
-            stats.addMotif(cols);
-            stage = 2;
-          }
+      if ((m = alignmentStartRe.matcher(line)).matches()) {
+        check_add_alignment();
+        alignment_columns = m.group(1).length();
+        reading_alignment = true;
+      } else if (reading_alignment && (m = alignmentLineRe.matcher(line)).matches()) {
+        alignment_sites++;
+        for (byte sym : m.group(3).getBytes(utf8)) {
+          if (sym != '.' && sym < 128) ascii_counts[sym]++;
+        }
+      } else {
+        check_add_alignment();
       }
     }
 
-    public MotifStats getStats() {
-      if (error || stage != 2) return null;
+    public void done() throws ParseException {
+      check_add_alignment();
+      long[] az_counts = new long[26];
+      for (int i = 0; i < 26; i++) {
+        az_counts[i] = ascii_counts['A' + i] + ascii_counts['a' + i];
+      }
+      stats.setAlphabet(Alphabet.guess(az_counts));
       stats.freeze();
-      return stats;
+    }
+
+    public MotifStats getStats() {
+      if (stats.getMotifCount() > 0) return stats;
+      return null;
     }
   }
 

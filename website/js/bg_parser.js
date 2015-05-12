@@ -54,8 +54,8 @@ BgParserUtil.make_type_map = function () {
   BgParserUtil.add_to_map(map, " \t\f\n\r", BgCharType.WHITESPACE);
   BgParserUtil.add_to_map(map, "ACGT", BgCharType.DNA | BgCharType.PROTEIN);
   BgParserUtil.add_to_map(map, "DFHIKLMNPQRSVWY", BgCharType.PROTEIN);
-  BgParserUtil.add_to_map(map, "0123456789", BgCharType.NUMBER_START | BgCharType.NUMBER_MID);
-  BgParserUtil.add_to_map(map, "-+.", BgCharType.NUMBER_MID);
+  BgParserUtil.add_to_map(map, "0123456789.", BgCharType.NUMBER_START | BgCharType.NUMBER_MID);
+  BgParserUtil.add_to_map(map, "-+", BgCharType.NUMBER_MID);
   BgParserUtil.add_to_map(map, "E", BgCharType.NUMBER_MID | BgCharType.PROTEIN);
   BgParserUtil.add_to_map(map, "#", BgCharType.COMMENT);
   return map;

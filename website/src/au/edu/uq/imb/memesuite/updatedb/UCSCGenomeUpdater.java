@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.*;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -27,15 +28,23 @@ import java.util.regex.Pattern;
 public class UCSCGenomeUpdater extends SequenceUpdater {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ucsc");
   private static Pattern spacePattern = Pattern.compile("^[\\p{Z}\\s]*$");
-  private static final String HOST = "hgdownload.cse.ucsc.edu";
   private static final int UCSC_RETRIEVER_ID = 1;
   private static final int RETRY_COUNT = 3;
   private static final int ERROR_COUNT = 10;
+  private String scrape;
+  private String host;
+  private String path;
+  private String ftpLog;
 
   public UCSCGenomeUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus statusManager) {
     super("UCSC Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
+    Properties conf = loadConf(UCSCGenomeUpdater.class, dbDir, "UCSCGenomeUpdater.properties");
+    scrape = conf.getProperty("scrape", "http://genome.ucsc.edu/FAQ/FAQreleases.html").trim();
+    host = conf.getProperty("host", "hgdownload.cse.ucsc.edu").trim();
+    path = conf.getProperty("path", "/goldenPath/").trim();
+    ftpLog = conf.getProperty("ftp.log", "").trim();
   }
 
   private static boolean isSpace(String value) {
@@ -63,7 +72,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     List<UCSCGenome> genomes = new ArrayList<UCSCGenome>();
     // get a listing of species
     try {
-      Document doc = Jsoup.connect("http://genome.ucsc.edu/FAQ/FAQreleases.html").get();
+      Document doc = Jsoup.connect(scrape).get();
       Elements rows = doc.select("table.descTbl tr");
       String group = null;
       String species = null;
@@ -101,9 +110,9 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
   protected boolean determineFtpSource(FTPClient ftp, UCSCGenome genome) throws IOException {
     progress.setTask("Determining full URL for " + genome, 0, -1);
     SequenceFileFilter filter = new SequenceFileFilter(genome.getSequenceVersion());
-    String genomePath = "/goldenPath/" + genome.getSequenceVersion() + "/bigZips/";
+    String genomePath = path + genome.getSequenceVersion() + "/bigZips/";
     logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genomePath);
-    FTPFile sequenceFile = filter.best(ftp.mlistDir(genomePath, filter));
+    FTPFile sequenceFile = filter.best(ftp.listFiles(genomePath, filter));
     if (sequenceFile == null) {
       logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
       return false;
@@ -119,7 +128,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
         // this could happen if we're retrying
         if (!ftp.isConnected()) {
           // try to recreate the connection
-          if (!loginFtp(ftp, HOST)) throw new IOException("Unable to login to " + HOST);
+          if (!loginFtp(ftp, host)) throw new IOException("Unable to login to " + host);
         }
         return determineFtpSource(ftp, genome);
       } catch (IOException e) {
@@ -160,7 +169,10 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
       }
       if (genomes.isEmpty()) return null;
       ftp = new FTPClient();
-      if (!loginFtp(ftp, HOST)) return null;
+      if (!ftpLog.isEmpty()) {
+        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
+      }
+      if (!loginFtp(ftp, host)) return null;
       for (UCSCGenome genome : genomes) {
         try {
           checkWorkerTasks();
@@ -224,7 +236,9 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     }
   }
 
-  private static class UCSCGenome extends AbstractFtpSource {
+  private static Pattern editionPattern = Pattern.compile("^[a-zA-Z]+(\\d+)$");
+
+  private class UCSCGenome extends AbstractFtpSource {
     private String group;
     private String species;
     private boolean speciesItalic;
@@ -245,7 +259,6 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     private double seqStdDLen;
     private long seqTotalLen;
 
-    private static Pattern editionPattern = Pattern.compile("^[a-zA-Z]+(\\d+)$");
 
     public UCSCGenome(String group, String species, boolean speciesItalic, String version, String releaseDate, String releaseName) {
       Matcher m = editionPattern.matcher(version);
@@ -314,7 +327,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
 
     @Override
     public String getRemoteHost() {
-      return HOST;
+      return host;
     }
 
     @Override

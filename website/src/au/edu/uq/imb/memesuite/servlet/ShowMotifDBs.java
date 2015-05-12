@@ -4,6 +4,7 @@ import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
+import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
@@ -16,10 +17,12 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.SQLException;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.MOTIF_DB_KEY;
-import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KEY;
 
 
 /**
@@ -29,7 +32,8 @@ public class ShowMotifDBs extends HttpServlet {
   private ServletContext context;
   private HTMLTemplate template;
   private HTMLTemplate categoryTemplate;
-  private HTMLTemplate listingTemplate;
+
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.motifdb");
 
   public ShowMotifDBs() { }
 
@@ -38,14 +42,16 @@ public class ShowMotifDBs extends HttpServlet {
     context = this.getServletContext();
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/show_motif_dbs.tmpl");
-    categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
-    listingTemplate = categoryTemplate.getSubtemplate("listing");
+    categoryTemplate = template.getSubtemplate("category");
   }
 
   @Override
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
-    if (request.getParameter("listing") != null) {
+    if (request.getParameter("category") != null) {
+      outputXmlListingsOfCategory(response, getId(request, "category"),
+          isShortOnly(request), allowedAlphabets(request));
+    } else if (request.getParameter("listing") != null) {
       outputXmlListing(response, getId(request, "listing"));
     } else {
       display(response);
@@ -61,12 +67,17 @@ public class ShowMotifDBs extends HttpServlet {
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
     MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     HTMLSub out = template.toSub();
     if (motifDBList != null) {
-      out.getSub("content").set("category", new AllCategories(motifDBList));
+      try {
+        out.set("category", new AllCategory(motifDBList));
+      } catch (SQLException e) {
+        logger.log(Level.SEVERE, "Error reading motif categories", e);
+        out.empty("category");
+      }
     } else {
-      out.empty("content");
+      out.empty("category");
     }
     out.output(response.getWriter());
   }
@@ -85,11 +96,66 @@ public class ShowMotifDBs extends HttpServlet {
     return id;
   }
 
+  private boolean isShortOnly(HttpServletRequest request) throws ServletException{
+    String value = request.getParameter("short");
+    if (value == null) return false;
+    boolean shortOnly;
+    try {
+      shortOnly = Integer.parseInt(value, 2) != 0;
+    } catch (NumberFormatException e) {
+      throw new ServletException("Parameter 'short' is not a binary value.", e);
+    }
+    return shortOnly;
+  }
+
+  private EnumSet<Alphabet> allowedAlphabets(HttpServletRequest request) throws ServletException {
+    String value = request.getParameter("alphabets");
+    if (value == null) return EnumSet.allOf(Alphabet.class);
+    EnumSet<Alphabet> allowedAlphabets;
+    try {
+      allowedAlphabets = SQL.intToEnums(Alphabet.class, Integer.parseInt(value, 10));
+    } catch (NumberFormatException e) {
+      throw new ServletException("Parameter 'alphabets' is not a bitset.", e);
+    } catch (IllegalArgumentException e) {
+      throw new ServletException("Parameter 'alphabets' is not a bitset", e);
+    }
+    return allowedAlphabets;
+  }
+
+  private void outputXmlListingsOfCategory(HttpServletResponse response,
+      long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
+      throws IOException, ServletException {
+    MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
+    response.setContentType("application/xml; charset=UTF-8");
+    // turn off caching
+//    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
+//    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
+//    response.setDateHeader("Expires", 0); // Proxies.
+    PrintWriter out = null;
+    try {
+      List<Listing> listingView = motifDBList.getListings(categoryId, shortOnly, allowedAlphabets);
+      out = response.getWriter();
+      out.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+      out.println("<listings category=\"" + categoryId + "\" short=\"" +
+          (shortOnly ? "1" : "0") +"\" alphabets=\"" +
+          SQL.enumsToInt(allowedAlphabets) + "\">");
+      for (Listing listing : listingView) {
+        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeForXML(listing.getName()) +
+            "\" a=\"" + SQL.enumsToInt(listing.getAlphabets()) + "\"/>");
+      }
+      out.println("</listings>");
+    } catch (SQLException e) {
+      throw new ServletException(e);
+    } finally {
+      if (out != null) out.close();
+    }
+  }
+
 
   private void outputXmlListing(HttpServletResponse response, long listingId)
       throws IOException {
     MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
-    response.setContentType("application/xml");
+    response.setContentType("application/xml; charset=UTF-8");
     PrintWriter out = null;
     try {
       MotifDB motifDB = motifDBList.getMotifListing(listingId);
@@ -105,7 +171,7 @@ public class ShowMotifDBs extends HttpServlet {
       out.print(motifDB.getDescription());
       out.println("]]></description>");
       for (MotifDBFile file : motifDB.getMotifFiles()) {
-        out.println("<file src=\"" +WebUtils.escapeHTML(file.getFileName()) +
+        out.println("<file src=\"" +WebUtils.escapeForXML(file.getFileName()) +
             "\" count=\"" + file.getMotifCount() + "\" cols=\"" +
             file.getTotalCols() + "\" min=\"" + file.getMinCols() +
             "\" max=\"" + file.getMaxCols() + "\" />");
@@ -119,83 +185,17 @@ public class ShowMotifDBs extends HttpServlet {
 
   }
 
-  private class AllCategories implements Iterable<HTMLSub> {
-    private MotifDBList motifDBList;
-
-    private AllCategories(MotifDBList motifDBList) {
-      this.motifDBList = motifDBList;
+  private class AllCategory extends HTMLSubGenerator<Category> {
+    private AllCategory(MotifDBList motifDBList) throws SQLException{
+      super(motifDBList.getCategories(false, EnumSet.allOf(Alphabet.class)));
     }
 
     @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private DBList.View<Category> categoryView;
-      public Iterator() {
-        categoryView = motifDBList.getCategories();
-      }
-
-      @Override
-      public boolean hasNext() {
-        return categoryView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        Category category = categoryView.next();
-        HTMLSub out = categoryTemplate.toSub();
-        out.set("listing", new AllListingsOfCategory(motifDBList, category.getID()));
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
-    }
-  }
-
-  private class AllListingsOfCategory implements Iterable<HTMLSub> {
-    private MotifDBList motifDBList;
-    private long id;
-
-    public AllListingsOfCategory(MotifDBList motifDBList, long id) {
-      this.motifDBList = motifDBList;
-      this.id = id;
-    }
-
-    @Override
-    public java.util.Iterator<HTMLSub> iterator() {
-      return new Iterator();
-    }
-
-    private class Iterator implements java.util.Iterator<HTMLSub> {
-      private DBList.View<Listing> listingView;
-
-      public Iterator() {
-        listingView = motifDBList.getListings(id);
-      }
-
-      @Override
-      public boolean hasNext() {
-        return listingView.hasNext();
-      }
-
-      @Override
-      public HTMLSub next() {
-        Listing listing = listingView.next();
-        HTMLSub out = listingTemplate.toSub();
-        out.set("name", listing.getName());
-        out.set("description", listing.getDescription());
-        return out;
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("Remove is not supported");
-      }
+    protected HTMLSub transform(Category item) {
+      HTMLSub out = categoryTemplate.toSub();
+      out.set("id", item.getID());
+      out.set("name", item.getName());
+      return out;
     }
   }
 

@@ -194,7 +194,11 @@ div.menu_info {
   visibility: hidden;
 }
 
-div.menu_info nav {
+div.menu_info .sample_output {
+  display: none;
+}
+
+div.menu_info .manual_link {
   display: none;
 }
 
@@ -230,13 +234,13 @@ div.notice_area {
   width: 100%;
   padding: 0;
   margin: 0;
+  z-index: 10; // in front of everything
 }
 
 div.notice {
   margin: 1px;
   padding: 10px;
   padding-bottom: 1.5em;
-  z-index: 2;
   border: 3px double black;
   background-color: #E4ECEC;
 }

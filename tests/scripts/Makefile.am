@@ -10,7 +10,8 @@ test_driver: test_driver.pl.in
 
 TEST_FILES = ama.test ame.test centrimo.test \
   create_priors.test dreme.test fasta-center.test \
-  fasta-dinucleotide-shuffle.test fimo.test gomo.test mast.test \
+  fasta-dinucleotide-shuffle.test fimo.test glam2.test \
+  glam2scan.test gomo.test mast.test \
   mcast.test meme.test motiph.test pspgen.test \
   qvalue.test spamo.test tomtom.test
 

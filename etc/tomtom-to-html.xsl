@@ -51,7 +51,7 @@
 
   <xsl:template name="html-script">
     <script type="text/javascript">
-      var target_url = "<xsl:value-of select="concat($site_url, '/cgi-bin/tomtom_request.cgi')"/>";
+      var target_url = "<xsl:value-of select="concat($site_url, '/utilities/tomtom_request')"/>";
       var version = "<xsl:value-of select="/tomtom/@version"/>";
       var background = "<xsl:apply-templates select="/tomtom/model/background"/>";
       <xsl:call-template name="utilities.js"/>
@@ -270,7 +270,7 @@
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
-        <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
       </p>
       <p>If you use TOMTOM in your research, please cite the following paper:<br />
         <span class="citation">
@@ -444,7 +444,7 @@
       <xsl:variable name="query_index" select="position()"/>
       <xsl:call-template name="header">
         <xsl:with-param name="title">
-          <xsl:text>Matches to Query: </xsl:text><xsl:value-of select="motif/@name"/>
+          <xsl:text>Matches to Query Motif </xsl:text><xsl:value-of select="motif/@name"/>
           <xsl:if test="motif/@alt and motif/@alt != ''">
             <xsl:text> (</xsl:text><xsl:value-of select="motif/@alt"/><xsl:text>)&newline;</xsl:text>
           </xsl:if>
@@ -655,7 +655,7 @@
       <div class="subsection">
         <a name="command" />
         <h5>Command line summary</h5>
-        <textarea rows="1" style="width:100%;" readonly="readonly">
+        <textarea rows="5" style="width:100%;" readonly="readonly">
           <xsl:value-of select="/tomtom/model/command_line"/>
         </textarea>
         <br />

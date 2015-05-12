@@ -127,7 +127,7 @@ public class JobStatus extends HttpServlet {
         status = app.queryStatus(jobId);
       } catch (RemoteException e) { /* ignore */  }
     }
-    resp.setContentType("application/xml");
+    resp.setContentType("application/xml; charset=UTF-8");
     PrintWriter out = resp.getWriter();
     if (status != null) {
       String url = jobUrl(status);
@@ -198,7 +198,7 @@ public class JobStatus extends HttpServlet {
       page.empty("program_header");
       page.set("status", "expired");
     }
-    resp.setContentType("text/html");
+    resp.setContentType("text/html; charset=UTF-8");
     page.output(resp.getWriter());
   }
 }

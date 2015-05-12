@@ -131,7 +131,7 @@ print '<p>If you use this program in your research, please cite:<b> \
 MC Frith, NFW Saunders, B Kobe, TL Bailey, &quot;Discovering sequence motifs with arbitrary insertions and deletions&quot;, PLoS Computational Biology, <b>4</b>(5):e1000071, 2008.\
 <a href="http://www.ploscompbiol.org/article/info:doi/10.1371/journal.pcbi.1000071">\
 [full text]</a></b></p>'
-print '<form enctype="application/x-www-form-urlencoded" method="POST" target="_new" action="@SITE_URL@/cgi-bin/process_request.cgi">'
+print '<form enctype="application/x-www-form-urlencoded" method="POST" target="_new" action="@SITE_URL@/utilities/process_request">'
 print '<ul>'
 print '</ul>'
 

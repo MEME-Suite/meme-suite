@@ -37,11 +37,11 @@ void banner(
   fprintf(outfile,
     "MEME version " VERSION " (Release date: " ARCHIVE_DATE ")\n\n"
     "For further information on how to interpret these results or to get\n"
-    "a copy of the MEME software please access http://meme.nbcr.net.\n"
+    "a copy of the MEME software please access http://meme-suite.org .\n"
     "\n"
     "This file may be used as input to the MAST algorithm for searching\n"
     "sequence databases for matches to groups of motifs.  MAST is available\n"
-    "for interactive use and downloading at http://meme.nbcr.net.\n"
+    "for interactive use and downloading at http://meme-suite.org .\n"
   );
   PSTARS(outfile);
 

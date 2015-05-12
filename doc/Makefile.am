@@ -19,6 +19,7 @@ copyright.html: copyright.html.in ../COPYING Makefile
 
 # Files Included in distribution and installed.
 NORMAL_FILES = \
+  ../etc/prior30.plib \
   alphabets.html \
   alphtype.html \
   ama.html \
@@ -110,7 +111,8 @@ NORMAL_FILES = \
   tomtom.html \
   transfac2meme.html \
   transfac-format.html \
-  uniprobe2meme.html
+  uniprobe2meme.html \
+  update-sequence-db.html
 
 if ! WEBSITE
 memedocdir = $(prefix)/doc

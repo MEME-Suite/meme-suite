@@ -34,6 +34,7 @@ struct ps {
   int state;                // the state code (see PS codes)
   int udepth;               // the depth of unknown tags (disabled)
   CHARBUF_T characters;     // a buffer to store characters between elements
+  ATTRBUF_T attrbuf;
   char *letter_id_buf;      // a buffer to store the current letter id 
   int letter_id_buf_len;    // the length of the letter id buffer
   int reported_alen;        // reported length of the alphabet, to confirm
@@ -1496,7 +1497,7 @@ void handle_characters(void *ctx, const xmlChar *ch, int len) {
   if (strcasecmp((char*)name, #_expected_ ) == 0) { \
     if (meme_update_es(ps, _transition_ )) { \
       ps->state = _transition_; \
-      _call_ (ps, attrs); \
+      _call_ (ps, translate_attributes(&(ps->attrbuf), attrs)); \
       ps->characters.accept = _char_accept_; \
     } \
     break; \
@@ -1813,6 +1814,8 @@ void* create_meme_io_xml_sax_context(void *user_data, MEME_IO_XML_CALLBACKS_T *c
   ps->state = PS_START;
   ps->callbacks = callbacks;
   ps->user_data = user_data;
+  // setup attribute buffer
+  attrbuf_init(&(ps->attrbuf));
   //set up character buffer
   buf = &(ps->characters);
   buf->buffer = mm_malloc(sizeof(char)*10);
@@ -1833,6 +1836,7 @@ void* create_meme_io_xml_sax_context(void *user_data, MEME_IO_XML_CALLBACKS_T *c
  ****************************************************************************/
 void destroy_meme_io_xml_sax_context(void *ctx) {
   PS_T *ps = (PS_T*)ctx;
+  attrbuf_free(&(ps->attrbuf));
   free(ps->characters.buffer);
   free(ps->letter_id_buf);
   linklst_destroy_all(ps->expected_stack, free);

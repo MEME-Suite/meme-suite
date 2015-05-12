@@ -133,15 +133,17 @@ void read_psp_file(
       length += 1;
     }
 
-    // Check that all entries in prior are in [0,1].
+    // Check that all entries in prior are in (0,1].
     // Check that double-stranded prior is symmetrical.
     // Check that prior sums to 0<sum<=1.
     double psp_sum = 0;
-    for (i=0; i<length; i++) {
+    double fudge = 1e-16;
+    for (i=1; i<length; i++) {
       psp_sum += pospriors[i];
-      if (pospriors[i] < 0 || pospriors[i]>1) {		// Illegal entry?
+      if (pospriors[i] == 0) pospriors[i] += fudge;	// Fudge factor
+      if (pospriors[i] <= 0 || pospriors[i]>1) {	// Illegal entry?
 	fprintf(stderr, "Illegal value (%f) in PSP record %s at position %d.\n"
-	  "All entries must be in range [0..1]\n", pospriors[i], sample_name, i);
+	  "All entries must be in range (0..1]\n", pospriors[i], sample_name, i);
         exit(1);
       }
       if (psp_revcomp && i < length/2) {		// Non-symmetrical?
@@ -321,6 +323,7 @@ void psp_renormalize(
         psp_sum += log_psp[j];
         if (revcomp) psp_sum += log_psp[-j];
       }
+      assert(psp_sum > 0);
       // set scale factor
       double factor = (1 - psp_original[0]) / psp_sum;
       sample->max_log_psp = LOG(0);		

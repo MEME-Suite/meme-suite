@@ -150,7 +150,7 @@ void init_llr_pv_tables(
   }
 #endif
 
-  if (!NO_STATUS)fprintf(stderr, "\nDone initializing\n");
+  if (!NO_STATUS)fprintf(stderr, "\nDone initializing.\n");
 
 } /* init_llr_pv_tables */
 

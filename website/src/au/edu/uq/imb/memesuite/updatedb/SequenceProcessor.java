@@ -13,6 +13,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -462,10 +463,23 @@ public abstract class SequenceProcessor implements Callable<Void> {
     return true;
   }
   
-  public static FastaGetMarkovSummary generateBackground(File binDir, File sequence, File background, Progress progress) throws IOException, InterruptedException {
+  public static FastaGetMarkovSummary generateBackground(File binDir, Alphabet alphabet, File sequence, File background, Progress progress) throws IOException, InterruptedException {
     String exe = new File(binDir, "fasta-get-markov").getPath();
-    ProcessBuilder builder;
-    builder = new ProcessBuilder(exe, "-machine", "-m", "1", sequence.getPath(), background.getPath());
+    // generate the command
+    List<String> cmd = new ArrayList<String>();
+    cmd.add(exe);
+    cmd.add("-machine");
+    if (alphabet == Alphabet.PROTEIN) {
+      cmd.add("-p");
+    } else if (alphabet != Alphabet.DNA && alphabet != Alphabet.RNA) {
+      throw new RuntimeException("Unable to create a background for alphabet " + alphabet);
+    }
+    cmd.add("-m");
+    cmd.add("1");
+    cmd.add(sequence.getPath());
+    cmd.add(background.getPath());
+    // create the process
+    ProcessBuilder builder = new ProcessBuilder(cmd);
     Process fastaGetMarkov = builder.start();
     // we don't want to send anything to the process
     fastaGetMarkov.getOutputStream().close();
@@ -508,7 +522,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
     progress.setTask("Calculating background and statistics for " + genome, 0, genome.getSequenceFile().length());
     String seqs = genome.getSequenceFile().getName();
     File bgFile = new File(dbDir, seqs + ".bfile");
-    FastaGetMarkovSummary summary = generateBackground(binDir, genome.getSequenceFile(), bgFile, progress);
+    FastaGetMarkovSummary summary = generateBackground(binDir, genome.guessAlphabet(), genome.getSequenceFile(), bgFile, progress);
     genome.setBgFile(bgFile);
     genome.setStats(summary.count, summary.minLen, summary.maxLen, summary.avgLen, 0.0, summary.totalLen);
   }

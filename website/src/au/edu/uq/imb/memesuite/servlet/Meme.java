@@ -169,7 +169,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     main.set("advanced_options", advancedOptions.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
   }
 
@@ -183,7 +183,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     FileCoord.Name bfileName = namer.createName("background.bkg");
     namer.createName("description");
-    namer.createName("address_file");
+    namer.createName("uuid");
     // create the job data
     Data data = new Data();
     boolean error = true;

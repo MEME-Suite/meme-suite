@@ -15,6 +15,7 @@ set min_year = 0;
 set min_month = 0;
 set max_year = 0;
 set max_month = 0;
+set freq = "MONTH" 
 set format = "meme" 
 set t = 0
 set ts = "_runs"
@@ -34,12 +35,13 @@ if ($#argv < 0) then
 	[-c]		plot cpu time for all runs; default: number of runs
 	[-s]            plot to screen
         [-min_date <mon> <year>]        plot only after this
-        [-maxn_date <mon> <year>]       plot only before this
+        [-max_date <mon> <year>]       plot only before this
+	[-yearly]	plot yearly totals; default: monthly totals
  
         Plot the statistics from a meme-formatted log file.
 
 	Creates files:
-		$pgm_<type>[_<logfile>].[ps tex]
+		${pgm}_<type>_[<logfile>|<name>].[ps tex]
 	where <type> is "runs", "max", "users" or "cpu".
 USAGE
   exit 1
@@ -83,6 +85,9 @@ while ("$1" != "")
   case -max_date:
     shift; set max_month = $1;          # month
     shift; set max_year = $1;           # year
+    breaksw
+  case -yearly: 
+    set freq = "YEAR" 
     breaksw
   default:
     set logfile = $1
@@ -206,6 +211,9 @@ NF >= 4 {
     ok = 0;
   }
 
+  # Set the month to minus 1 if doing yearly totals
+  if (freq == "YEAR") { imonth = -1;}
+
   if (ok) {
     user = $NF;
     runs[year,imonth]++;			# increment runs
@@ -233,19 +241,29 @@ NF >= 4 {
     if (year == max_year && imonth > max_month) max_month = imonth;
   } # ok
 }
+
 END {
   # print number of runs/users/cpu_time for each month
   # print "min", min_year, min_month, "max", max_year, max_month > plotdata
   x = 1;
   ymax = 0;
-  printf("set xtics (") > com;
+  #printf("set xtics (") > com;
+  xtics = "set xtics (";
   #print "max_year", max_year, "max_month", max_month;
   for (year=min_year; year<=max_year; year++) {
     if (year==min_year) { min = min_month; } else { min = 1; }
     if (year==max_year) { max = max_month; } else { max = 12; }
+    if (freq=="YEAR") {min=max=-1;}
     for (imonth=min; imonth<=max; imonth++) {
-      printf("'%s' %d", smonth[imonth], x) > com;
-      if (! (year==max_year && imonth==max) ) printf(", ") > com;
+      if (freq=="MONTH") {
+        #printf("'%s' %d", smonth[imonth], x) > com;
+        xtics = xtics sprintf("'%s' %d", smonth[imonth], x);
+      } else {
+        #printf("'%s' %d", year, x) > com;
+        xtics = xtics sprintf("'%s' %d", year, x);
+      }
+      #if (! (year==max_year && imonth==max) ) printf(", ") > com;
+      if (! (year==max_year && imonth==max) ) xtics = xtics sprintf(", ");
       if (t == 1) {
         y = nusers[year,imonth];
       } else if (t == 2) {  
@@ -257,19 +275,21 @@ END {
       }
       if (y > ymax) ymax = y; 
       print x, y+.001 > plotdata;
+      if (freq=="YEAR") printf("set label '%d' at %f,%f center\n", y, x, y/2.0) > com;
       x++;
     }
   }
-  printf(")\n") > com;
+  #printf(")\n") > com;
+  printf("%s )\n", xtics) > com;
   print "set xlabel '", min_year, "-", max_year, "' offset 0,-2 font '1,40'" > com
   if (t == 1) {
-    print "set ylabel 'USERS PER MONTH' offset 1,0 font '1,40'" > com
+    printf("set ylabel 'USERS / %s' offset 1,0 font '1,40'\n", freq) > com
   } else if (t == 2) {  
-    print "set ylabel 'MAX RUNS PER MONTH' offset 1,0 font '1,40'" > com
+    printf("set ylabel 'MAX RUNS / %s' offset 1,0 font '1,40'\n", freq) > com
   } else if (t == 3) {  
-    print "set ylabel 'CPU HOURS PER MONTH' offset 1,0 font '1,40'" > com
+    printf("set ylabel 'CPU HOURS / %s' offset 1,0 font '1,40'\n", freq) > com
   } else {
-    print "set ylabel 'RUNS PER MONTH' offset 1,0 font '1,40'" > com
+    printf("set ylabel 'RUNS / %s' offset 1,0 font '1,40'\n", freq) > com
   }
   print "set xrange [0:", x, "]" > com
   print "set yrange [0:", ymax, "]" > com
@@ -277,7 +297,7 @@ END {
   print "plot '" plotdata "' notitle" > com
   # print pointsize
   point = int(784/(x-1));
-  if (point > 30) {point = 30;}
+  if (point > 25) {point = 25;}
   print point;
 }
 "END"
@@ -288,7 +308,7 @@ set com = $pgm.$$.com.tmp
 
 # execute script
 #set point = `gawk -v format=$format -v plotdata=$plotdata -v com=$com -v months=$months -v t=$t -f $gawk $logfile`
-set point = `gawk -v format=$format -v plotdata=$plotdata -v com=$com -v months=$months -v t=$t -v min_year=$min_year -v min_month=$min_month -v max_year=$max_year -v max_month=$max_month -f $gawk $logfile`
+set point = `gawk -v format=$format -v plotdata=$plotdata -v com=$com -v months=$months -v t=$t -v min_year=$min_year -v min_month=$min_month -v max_year=$max_year -v max_month=$max_month -v freq=$freq -f $gawk $logfile`
 
 
 #echo point = $point

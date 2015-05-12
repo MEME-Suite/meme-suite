@@ -18,28 +18,37 @@
     <h3>Description</h3>
     <div class="indent">
       <p>Various MEME Suite programs require as input a file containing
-      protein or DNA sequences. These input files must be in FASTA format.</p>
+      protein or DNA sequences. These data in the input files must be in FASTA format.
+      The files must be <b>plain text</b> files, not WORD, .doc, .docx, .rtf or any other 
+      word-processor format. </p>
     </div>
 
     <h3>Format Specification</h3>
     <div class="indent">
-      <p>Every entry consists of a sequence identifier (ID), an optional comment
-      (COMMENT), and a sequence (SEQUENCE). The format looks like this:</p>
+      <p>Each FASTA entry consists of a sequence identifier line followed by
+	one or more sequence lines.  The sequence identifier line begins with 
+	the "&gt;" character in column 1, which must be immediately followed 
+	by a sequence identifier (ID). The
+	ID may be followed by an (optional) sequence description (COMMENT).
+	There may be no whitespace between the "&gt;" and the ID, and whitespace
+	must separate the end of the ID from the COMMENT.  The format looks like this:
       <pre class="indent">
-&gt;ID COMMENT
+&gt;ID1 COMMENT
 SEQUENCE
+SEQUENCE
+...
+&gt;ID2 COMMENT
+SEQUENCE
+...
       </pre>
       
-      <p>The special character "&gt;" marks the beginning of a new sequence. The
-      "&gt;" character is followed immediately by the sequence identifier. The
-      rest of that line is occupied by the optional comment. Subsequent lines
-      contain the sequence itself.</p>
-
-      <p>Some rules about representing sequences:</p>
+      <p>Some rules about the sequence lines that follow the sequence identifier line:</p>
       <ul>
         <li>Case doesn't matter. MEME Suite converts everything to uppercase.</li>
         <li>White space (spaces and newlines) within the sequence are ignored.</li>
         <li>Characters should be from a valid <a href="./alphabets.html">alphabet</a>.</li>
+        <li>The end of a FASTA entry is indicated by the next sequence identifier line
+	(starting with the "&gt;" character in column 1), or by the end of the file.</li>
       </ul>
       <p>Here is an example of three protein sequences in FASTA format:</p>
       <pre class="indent">

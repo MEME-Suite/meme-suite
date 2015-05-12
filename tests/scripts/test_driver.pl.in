@@ -7,7 +7,7 @@ use Fcntl qw(O_WRONLY O_CREAT O_TRUNC);
 use File::Basename qw(fileparse);
 use File::Copy qw(copy);
 use File::Path qw(mkpath rmtree);
-use File::Spec::Functions qw(catfile catdir tmpdir);
+use File::Spec::Functions qw(catfile catdir tmpdir file_name_is_absolute updir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
@@ -144,8 +144,10 @@ sub setup {
   eval { require DiffXML; DiffXML->import('diff_xml'); };
   $noxml = 1 if ($@);
   # set the environment so the programs can find their resources
+  $ENV{'MEME_DIST_DIR'} = $dist_dir;
   $ENV{'MEME_ETC_DIR'} = $etc_dir;
   $ENV{'MEME_BIN_DIR'} = $src_dir;
+  $ENV{'MEME_BIN_DIRS'} = $src_dir . ':' . $scripts_dir;
 }
 
 sub teardown {
@@ -160,7 +162,7 @@ sub teardown {
 }
 
 sub process_result {
-  my ($result, $name, $description) = @_;
+  my ($result, $name, $description, $reason) = @_;
   die("Invalid result") unless ($result =~ m/^(?:X?PASS|X?FAIL|SKIP|ERROR)$/);
   $results{$result}++;
   print $test_trs_fh ':test-result: ' . $result . 
@@ -172,7 +174,11 @@ sub process_result {
     $start = "\033[".$colours{$result}."m";
     $end = "\033[0m";
   }
-  print $start, $result, ': ', $name, $end, "\n";
+  my $info = '';
+  if (defined $reason) {
+    $info = ' (' . $reason . ')';
+  }
+  print $start, $result, ': ', $name, $end, $info, "\n";
 }
 
 sub run_tests {
@@ -204,7 +210,7 @@ sub run_tests {
       } else {
         next;
       }
-      &process_result('ERROR', $test_filename)
+      &process_result('ERROR', $test_filename, undef, 'FAULT IN TEST!')
     }
     close($test_trs_fh) unless (defined($trs_fh));
     $test_trs_fh = undef;
@@ -230,9 +236,39 @@ sub test {
   my $sep = '-' x 79 . "\n";
   my $comparison_count = scalar(@{$comparisons});
   my $comparison;
+  my $fail_reason = undef;
   my %opts;
+  my %signals = (
+    1 => "SIGHUP", 2 => "SIGINT", 3 => "SIGQUIT", 4 => "SIGILL",
+    6 => "SIGABRT", 8 => "SIGFPE", 9 => "SIGKILL", 11 => "SIGSEGV", 
+    13 => "SIGPIPE", 14 => "SIGALRM", 15 => "SIGTERM",
+    30 => "SIGUSR1", 10 => "SIGUSR1", 16 => "SIGUSR1", 
+    31 => "SIGUSR2", 12 => "SIGUSR2", 17 => "SIGUSR2"
+  );
+  my %sigdesc = (
+    SIGHUP => "Hangup detected on controlling terminal or death of controlling process",
+    SIGINT => "interrupt from keyboard",
+    SIGQUIT => "request to quit from keyboard",
+    SIGILL => "ran an illegal instruction",
+    SIGABRT => "failed assertion or call to abort",
+    SIGFPE => "floating point exception",
+    SIGKILL => "program was killed",
+    SIGSEGV => "accessed invalid memory address",
+    SIGPIPE => "write to pipe with no readers",
+    SIGALRM => "uncaught timer signal",
+    SIGTERM => "request to terminate",
+    SIGUSR1 => "user-defined signal 1",
+    SIGUSR2 => "user-defined signal 2"
+  );
 
-  $program_dir = $ENV{'MEME_BIN_DIR'} unless $program_dir;
+
+  if (defined($program_dir)) {
+    unless (file_name_is_absolute($program_dir)) {
+      $program_dir = catdir($ENV{'MEME_DIST_DIR'}, $program_dir);
+    }
+  } else {
+    $program_dir = $ENV{'MEME_BIN_DIR'};
+  }
 
   # check if any comparisons use stdout
   for (my $i = 0; $i < $comparison_count; $i++) {
@@ -249,6 +285,13 @@ sub test {
     mkpath($work_dir) unless (-e $work_dir);
     ($stdout_fh, $stdout_fn) = tempfile(
       $program . '_XXXXX', SUFFIX => '_stdout', DIR => $work_dir, UNLINK => 0);
+  } else {
+    if (-e $work_dir) {
+      rmtree($work_dir);
+    } else {
+      # make sure the directory that work_dir is created in exists
+      mkpath(catdir($work_dir, updir()));
+    }
   }
   # put together options
   my $messages = '';
@@ -280,12 +323,23 @@ sub test {
   if ($status == -1) {
     printf($test_log_fh "Failed to run %s: %s\n", $program, $!);
   } elsif ($status & 127) {
+    my ($sig_no, $sig_name, $sig_desc);
+    $sig_no = ($status & 127);
+    $sig_name = $signals{$sig_no};
+    if (defined($sig_name)) {
+      $sig_desc = $sigdesc{$sig_name};
+    } else {
+      $sig_name = "SIGNAL_" . $sig_no;
+      $sig_desc = "unknown signal";
+    }
     printf($test_log_fh
-      "%s died with signal %d, %s coredump.\n", 
-      $program, ($status & 127), ($status & 128) ? 'with' : 'without'
+      "%s died with signal %s (%s), %s coredump.\n", 
+      $program, $sig_name, $sig_desc, ($status & 128) ? 'with' : 'without'
     );
+    $fail_reason = 'CRASH! ' . $sig_name;
   } elsif ($status != 0) {
     printf($test_log_fh "%s exited with value %d indicating failure.\n", $program, $? >> 8);
+    $fail_reason = 'CRASH!'
   }
   goto CLEANUP if $status;
 
@@ -308,6 +362,7 @@ sub test {
       printf($test_log_fh "%s did not create the file \"%s\"\n", $program, $output);
       $updatable = 0; #FALSE (no file to allow update)
       $failed = 1; #TRUE
+      $fail_reason = 'missing ' . fileparse($output);
       next;
     }
     # check that the reference xml exists
@@ -336,6 +391,7 @@ sub test {
       print $test_log_fh $sep unless ($failed || $skipped);
       print $test_log_fh $diff;
       $failed = 1; #TRUE
+      $fail_reason = 'differences in ' . ($comparison->{output} eq '-' ? 'stdout' : fileparse($output));
     }
   }
   # update
@@ -355,7 +411,7 @@ CLEANUP:
   }
   # test result
   if ($failed) {
-    &process_result(($expect_failure ? 'XFAIL' : 'FAIL'), $name, $description);
+    &process_result(($expect_failure ? 'XFAIL' : 'FAIL'), $name, $description, $fail_reason);
     print $test_log_fh "FAILED!\n";
   } elsif ($skipped) {
     &process_result('SKIP', $name, $description);

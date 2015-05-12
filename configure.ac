@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[4.10.0])
+AC_INIT([meme],[4.10.1])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -299,8 +299,8 @@ AC_ARG_ENABLE(
     web,
     [  --enable-web=opal_url      Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
     [ if test "x$enableval" = "xyes"; then
-        OPAL_URL="http://nbcr-222.ucsd.edu/opal2/services"
-        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://nbcr-222.ucsd.edu/opal2/services)
+        OPAL_URL="http://meme-suite.org/opal2/services"
+        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://meme-suite.org/opal2/services)
       else
         OPAL_URL="$enableval"
       fi
@@ -387,9 +387,9 @@ AC_ARG_WITH(
 # set developer contact for website
 AC_ARG_WITH(
     dev_contact,
-    [  --with-dev-contact=EMAIL    Set email of developers. Default meme@sdsc.edu.],
+    [  --with-dev-contact=EMAIL    Set email of developers. Default meme-suite@uw.edu.],
     [DEV_CONTACT=$withval],
-    [DEV_CONTACT="meme@sdsc.edu"])
+    [DEV_CONTACT="meme-suite@uw.edu"])
 
 # set database location
 AC_ARG_WITH(
@@ -531,6 +531,8 @@ AC_CONFIG_FILES([Makefile \
     tests/dreme/Makefile \
     tests/fasta-center/Makefile \
     tests/fimo/Makefile \
+    tests/glam2/Makefile \
+    tests/glam2scan/Makefile \
     tests/gomo/Makefile \
     tests/mast/Makefile \
     tests/mcast/Makefile \

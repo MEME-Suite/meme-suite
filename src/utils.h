@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
+#include <float.h>
 #include "macros.h"
 
 #define FALSE false
@@ -50,13 +51,23 @@ double NaN
 /********************************************************************
  * double myclock
  *
- * Return number of CPU microseconds since first call to myclock().
+ * Return number of user microseconds since first call to myclock().
  * This corrects the bug in the system version of clock that causes it
  * to loop after about 36 minutes.
  *
  * (Taken from Tim Bailey's MEME package.)
  ********************************************************************/
 double myclock(void);
+/********************************************************************
+ * double mysysclock
+ *
+ * Return number of system microseconds since first call to my_sys_clock().
+ * This corrects the bug in the system version of clock that causes it
+ * to loop after about 36 minutes.
+ *
+ * (Taken from Tim Bailey's MEME package.)
+ ********************************************************************/
+double mysysclock(void);
 
 /************************************************************************
  * char* make_path_to_file
@@ -502,6 +513,25 @@ const char* get_meme_bin_dir();
 const char* get_meme_temp_dir();
 
 /******************************************************************
+ * This function checks the colon separated dirs for a file with
+ * the given name.
+ * If the file is found then an allocated path is returned to it,
+ * alternatively NULL is returned if no such file exists.
+ * The caller is responsible for freeing memory.
+******************************************************************/
+char* get_meme_dirs_file(const char* dirs, const char* file_name);
+
+/******************************************************************
+ * This function checks the environment variables MEME_BIN_DIRS and
+ * MEME_BIN_DIR for a file with the given name. If neither of those
+ * is set then it will look for the file in the compiled BIN_DIR.
+ * If the file is found then an allocated path is returned to it,
+ * alternatively NULL is returned if no such file exists.
+ * The caller is responsible for freeing memory.
+******************************************************************/
+char* get_meme_bin_file(const char* file_name);
+
+/******************************************************************
  *
  * This function creates a string from the command-line arguments.
  * Caller is responsible for freeing the string returned.
@@ -529,6 +559,15 @@ char *get_job_description(const char* desc_file, const char* desc_message);
  * Randomly shuffle the elements of an array.
 ******************************************************************/
 void shuffle(void *base, size_t n, size_t size);
+
+/* Random integer between 0 (inclusive) and n (exclusive) */
+/* n must be > 0 and <= RAND_MAX+1 */
+int rand_int(const unsigned n);
+
+/* Random double between 0 (inclusive) and n (exclusive) */
+/* n must be > 0 */
+double rand_dbl(const double n);
+
 
 #endif
 

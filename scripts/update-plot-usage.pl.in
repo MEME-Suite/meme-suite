@@ -1,20 +1,5 @@
 #!@WHICHPERL@
 #
-# $Id$
-# $Log$
-# Revision 1.3  2006/03/08 20:50:11  nadya
-# merge chamges from v3_5_2 branch
-#
-# Revision 1.2.4.1  2006/01/24 20:45:42  nadya
-# update copyright
-#
-# Revision 1.2  2005/10/05 06:18:35  nadya
-# use full path for "rm". Asssume everybody has /bin/rm.
-#
-# Revision 1.1.1.1  2005/07/30 01:20:36  nadya
-# Importing from meme-3.0.14, and adding configure/make
-#
-#
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE:
 
@@ -43,6 +28,7 @@ $usage = <<USAGE;		# usage message
 
         [-min_date <mon> <year>]        plot only after this
         [-maxn_date <mon> <year>]       plot only before this
+	[-yearly]	plot yearly totals; default: monthly totals
 
 	Move the log files to the current directory, appending
 	them to files named <pgm>-log.<year>.<month>.
@@ -62,6 +48,7 @@ $nargs = 4;			# number of required args
 if ($#ARGV+1 < $nargs) { &print_usage("$usage", 1); }
 
 # get input arguments
+$options = "";
 $rep_dir = shift;
 while ($#ARGV >= 0) {
   $_ = shift;
@@ -73,6 +60,8 @@ while ($#ARGV >= 0) {
   } elsif ($_ eq "-max_date") {
     $max_month = shift;          # month
     $max_year = shift;           # year
+  } elsif ($_ eq "-yearly") {
+    $options .= " -yearly";
   } else {
     push(@pgms, $_);
     push(@logs, shift);
@@ -80,7 +69,6 @@ while ($#ARGV >= 0) {
   }
 }
 
-$options = "";
 if ((defined $min_year) && (defined $min_month)) {
   $options .= " -min_date $min_month $min_year";
 }
@@ -94,12 +82,22 @@ if ((defined $max_year) && (defined $max_month)) {
 $date = sprintf "%4d", 1900+$year;
 
 # make the plot postscript files
+my @ok_pgms;
+my @ok_types;
 for ($i=0; $i<=$#pgms; $i++) {
-  make_plots($pgms[$i], $logs[$i], $types[$i], $date, $options);
+  if (make_plots($pgms[$i], $logs[$i], $types[$i], $date, $options)) {
+    #printf STDERR "Pushing %s.\n", $pgms[$i];
+    push @ok_pgms, $pgms[$i];
+    push @ok_types, $types[$i];
+  }
 }
 
 # make the final report 
-make_report($rep_dir, @pgms, @types);
+if (@ok_pgms) {
+  make_report($rep_dir, @ok_pgms, @ok_types);
+} else {
+  printf STDERR "No programs had log files.\n"
+}
 
 # cleanup files
 &cleanup($status);
@@ -132,6 +130,8 @@ sub print_usage {
 ################################################################################
 #
 #	make_plots
+#
+#	Returns TRUE on success.
 #
 ################################################################################
 sub make_plots {
@@ -175,9 +175,14 @@ sub make_plots {
   print STDERR "$pgm log files: @files\n";
 
   # make the requested types of plots
-  foreach $type (split(//, $types)) {
-    #print STDERR "plot-usage -name $pgm -$type\n";
-    system("cat @files | plot-usage -name $pgm -$type $options");
+  if (@files) {			# make sure log files exist
+    foreach $type (split(//, $types)) {
+      #print STDERR "plot-usage -name $pgm -$type\n";
+      system("cat @files | plot-usage -name $pgm -$type $options");
+    }
+    return(1);
+  } else {
+    return(0);
   }
 
 } # make_plots

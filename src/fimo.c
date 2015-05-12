@@ -591,10 +591,10 @@ static long fimo_score_sequence(
     }
 
     BOOLEAN_T scoreable_site = FALSE;
-    double fwd_score;
-    double fwd_pvalue;
-    double rev_score;
-    double rev_pvalue;
+    double fwd_score = NaN();
+    double fwd_pvalue = NaN();
+    double rev_score = NaN();
+    double rev_pvalue = NaN();
 
     // Always score forward strand
     scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, &fwd_pvalue, &fwd_score);

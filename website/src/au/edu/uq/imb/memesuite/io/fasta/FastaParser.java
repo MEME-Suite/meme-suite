@@ -443,6 +443,9 @@ public class FastaParser {
           if (segStart == -1) {
             segStart = i;
           }
+          if (c == 'u' || c == 'U') { // TODO FIXME HACK (will be replaced when custom alphabet code implemented)
+            buffer[i] = 'T'; // MEME can't handle U's - most of the other code can but MEME treats them as unknowns
+          }
         } else {
           // unsupported characters
           if (segStart != -1) {

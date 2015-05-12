@@ -67,6 +67,7 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   options->egcost_set = FALSE;
   options->gap_extend_set = FALSE;
   options->gap_open_set = FALSE;
+  options->use_obs_gc = FALSE;
   options->max_gap_set = FALSE;
   options->min_score_set = FALSE;
   options->motif_scoring = FALSE;
@@ -479,9 +480,9 @@ static SCORE_SET *read_and_score(
        * sequences have been read.  */
       if (score_set->n == EVD_NUM_SEQS && got_evd == FALSE) {
         evd_set = calc_distr(
-          *score_set,   // Set of scores.  
-          use_pvalues,  // Use exponential distribution?
-          TRUE          // Use match E-values.
+          *score_set,			// Set of scores.  
+          use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
+          TRUE				// Use match E-values.
         );
         if (evd_set.n > 0) {
           got_evd = TRUE;
@@ -591,6 +592,7 @@ SCORE_SET *generate_synth_seq(
   int max_gap,
   BOOLEAN_T motif_scoring,
   BOOLEAN_T use_pvalues,
+  BOOLEAN_T use_obs_gc,
   PROB_T motif_pthresh,
   PROB_T dp_thresh,
   int output_width,
@@ -635,8 +637,7 @@ SCORE_SET *generate_synth_seq(
   // Loop until enough matches found or we get tired.
   while (found < want && db_size < maxbp) {  
     FILE* synth_seq_file = tmpfile();    // Use file not seq variable.
-    BOOLEAN_T gc_stratify = (MAX_RATIO < 100);
-    if (gc_stratify) {   // Select a GC content randomly and set f[].
+    if (use_obs_gc) {   // Select a GC content randomly and set f[].
       double gc = min_gc + (drand48() * (max_gc-min_gc));
       f[0] = f[3] = (1 - gc)/2;
       f[1] = f[2] = gc/2;
@@ -645,7 +646,7 @@ SCORE_SET *generate_synth_seq(
     seq = gendb(
       synth_seq_file, // output
       (alph == DNA_ALPH) ? 3 : 4,  // type
-      (gc_stratify) ? NULL : bg_filename,  // Markov model or f?
+      (use_obs_gc) ? NULL : bg_filename,  // Markov model or f?
       -1, // use order in bg_file
       f, // 0-order model.
       1, // # of sequences
@@ -883,6 +884,7 @@ void mhmmscan(
         options->max_chars,
         options->max_gap,
         options->motif_scoring,
+        options->use_obs_gc,
         options->use_pvalues,
         options->motif_pthresh,
         options->dp_thresh,
@@ -901,9 +903,9 @@ void mhmmscan(
   // Recalculate the score distribution using synthetic scores. 
   // If successful, calculate the E-values and store them as keys.
   evd_set = calc_distr(
-    *synth_score_set, // Set of scores.
-    options->use_pvalues,  // Use exponential distribution?
-    TRUE // Use match E-values.
+    *synth_score_set,				// Set of scores.
+    options->use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
+    TRUE					// Use match E-values.
   );
   // Distribution based on synthetic scores?
   evd_set.negatives_only = options->use_synth; 
@@ -1079,13 +1081,14 @@ void process_command_line(
       {"pseudo-weight", REQUIRED_VALUE},
       {"quiet", NO_VALUE},
       {"score-file", REQUIRED_VALUE},
+      {"use-obs-gc-synth", NO_VALUE},
       {"synth", NO_VALUE},
       {"text", NO_VALUE},
       {"verbosity", REQUIRED_VALUE},
       {"width", REQUIRED_VALUE},
       {"zselo", NO_VALUE}
     };
-    int option_count = 28;
+    const int num_options = sizeof(cmd_options) / sizeof(cmdoption);
     int option_index = 0;
 
     // Define the usage message.
@@ -1108,6 +1111,7 @@ void process_command_line(
       "     --p-thresh <p-value>\n"
       "     --progress <int>\n"
       "     --quiet\n"
+      "     --use-obs-gc-synth\n"
       "     --synth\n"
       "     --text\n"
       "     --verbosity 1|2|3|4|5 (default=2)\n"
@@ -1125,7 +1129,7 @@ void process_command_line(
       "     --zselo\n"
       "\n";
 
-    simple_setopt(argc, argv, option_count, cmd_options);
+    simple_setopt(argc, argv, num_options, cmd_options);
        
     // Parse the command line.
     while (1) { 
@@ -1202,6 +1206,8 @@ void process_command_line(
         verbosity = QUIET_VERBOSE;
       } else if (strcmp(option_name, "score-file") == 0) {
         options->sc_filename = option_value;
+      } else if (strcmp(option_name, "use-obs-gc-synth") == 0) {
+        options->use_synth = TRUE;
       } else if (strcmp(option_name, "synth") == 0) {
         options->use_synth = TRUE;
       } else if (strcmp(option_name, "text") == 0) {

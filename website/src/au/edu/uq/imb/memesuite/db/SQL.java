@@ -6,7 +6,7 @@ import java.util.Set;
 public final class SQL {
   // DB version queries
   /** max length allowed in short sequence category */
-  private static final int SML = 1000;
+  private static final int SML = 100000;
   /** the version of the database schema */
   public static final int SCHEMA_VERSION = 2;
   /** Set the database version */
@@ -172,7 +172,8 @@ public final class SQL {
   public static final String SELECT_SEQUENCE_CATEGORIES =
     "SELECT id, name FROM tblCategory WHERE id IN (\n" +
      "  SELECT DISTINCT categoryId FROM tblListing WHERE id IN (\n" +
-     "    SELECT DISTINCT listingId FROM tblSequenceFile WHERE obsolete = 0\n" +
+     "    SELECT DISTINCT listingId FROM tblSequenceFile\n" +
+     "    WHERE obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
      "  )\n" +
      ") ORDER BY name ASC";
   public static final String SELECT_CATEGORY_BY_NAME =
@@ -188,7 +189,7 @@ public final class SQL {
     "  INNER JOIN tblListingMotif AS lm ON l.id = lm.listingId\n" +
     "  INNER JOIN tblMotifFile AS m ON m.id = lm.motifFileId\n" +
     "WHERE l.categoryId = ? AND (m.alphabet & ?) != 0\n" +
-    "  GROUP BY l.id";
+    "  GROUP BY l.id"; // Note these should not be sorted, we want ordering as in the csv file
   /** Select listings of a sequence category */
   public static final String SELECT_SEQUENCE_LISTINGS_OF_CATEGORY =
     "SELECT l.id, l.name, l.description,\n" +
@@ -196,7 +197,8 @@ public final class SQL {
     "FROM tblListing AS l\n" +
     "  INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
     "WHERE l.categoryId = ? AND s.obsolete = 0 AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
-    "  GROUP BY l.id";
+    "  GROUP BY l.id\n" +
+    "ORDER BY ltrim(l.name) COLLATE NOCASE ASC";
   public static final String SELECT_LISTING =
     "SELECT name, description\n" +
     "FROM tblListing WHERE id = ?";
@@ -222,7 +224,7 @@ public final class SQL {
     "  ORDER BY edition DESC, alphabet ASC";
   /* used to return a sequence file result */
   public static final String SELECT_SEQUENCE_FILE_OF_LISTING =
-      "SELECT id, alphabet, version, description, fileSeq, fileBg,\n" +
+      "SELECT id, alphabet, edition, version, description, fileSeq, fileBg,\n" +
       "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
       "FROM tblSequenceFile\n" +
       "WHERE listingId = ? AND edition = ? AND (alphabet & ?) != 0";
@@ -245,7 +247,7 @@ public final class SQL {
 
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_SEQUENCE_FILES =
-     "SELECT id, fileSeq, fileBg FROM tblSequenceFile";
+     "SELECT id, alphabet, fileSeq, fileBg FROM tblSequenceFile";
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_OBSOLETE_SEQUENCE_FILES =
      "SELECT fileSeq, fileBg FROM tblSequenceFile WHERE obsolete != 0";

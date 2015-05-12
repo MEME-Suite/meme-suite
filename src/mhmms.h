@@ -175,9 +175,9 @@ void sort_and_print_scores
  * Calculate the score distribution.
  *************************************************************************/
 EVD_SET calc_distr(
-  SCORE_SET score_set,                  // Set of scores and lengths.
-  DISTR_T dtype,                        // Type of score distribution
-  BOOLEAN_T match_evalues               // Use match E-values?
+  SCORE_SET score_set,    // Set of scores and lengths.
+  DISTR_T dtype,          // Type of score distribution
+  BOOLEAN_T match_evalues // Use match E-values?
 );
 
 /*************************************************************************

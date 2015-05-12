@@ -4,9 +4,6 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-%.png: %.fig
-	fig2dev -L png -S 4 $< > $@
-
 PROGRAM_ICONS = \
   ame_icon.png \
   centrimo_icon.png \
@@ -24,12 +21,8 @@ PROGRAM_ICONS = \
   tomtom_icon.png
 
 OTHER_IMAGES = \
-  cbrc_logo.png \
   memesuite_icon.ico \
   memesuite_icon.png \
-  nbcr_logo_trans.gif \
-  ncrr_logo.gif \
-  sdsc_logo.png \
   uq_logo.png \
   ucsd_logo.png \
   UWlogo150p.gif \

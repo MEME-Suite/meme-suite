@@ -1,27 +1,3 @@
-.memesuitelogo {
-  margin-bottom: 20px;
-}
-
-.memesuitelogo * {
-  font-style: normal;
-  font-weight: bold;
-  font-family: Arial;
-  margin: 0px;
-  padding: 0px;
-}
-
-.memesuitelogo h1 {
-  font-size: 36px;
-  color: #008F8F;
-}
-.memesuitelogo h2 {
-  font-size: 22px;
-  display: inline;
-  padding-bottom: 5px;
-  border-bottom-color: #008F8F; 
-  border-bottom-style: double;
-}
-
 table.options tr {
   vertical-align: top;
 }
@@ -159,19 +135,26 @@ div.indent > * {
 /*****************************************************************************
  * Program logo styling
  ****************************************************************************/
-div.prog_logo {
+div.prog_logo, div.memesuitelogo {
   border-bottom: 0.25em solid #0f5f60;
   height: 4.5em;
   width: 24em;
-  display:inline-block;
+  display: inline-block;
+  text-decoration: none;
 }
-div.prog_logo img {
+div.memesuitelogo {
+  border-bottom-color: #008F8F;
+  border-bottom-style: double;
+  width: 40em;
+}
+div.prog_logo img, div.memesuitelogo img {
   float:left;
   width: 4em;
   border-style: none;
   margin-right: 0.2em;
 }
-div.prog_logo h1, div.prog_logo h1:hover, div.prog_logo h1:active, div.prog_logo h1:visited {
+div.prog_logo h1, div.prog_logo h1:hover, div.prog_logo h1:active, div.prog_logo h1:visited,
+div.memesuitelogo h1, div.memesuitelogo h1:hover, div.memesuitelogo h1:active, div.memesuitelogo h1:visited {
   margin:0;
   padding:0;
   font-family: Arial, Helvetica,  sans-serif;
@@ -183,7 +166,12 @@ div.prog_logo h1, div.prog_logo h1:hover, div.prog_logo h1:active, div.prog_logo
   letter-spacing: -0.06em;
   text-shadow: 0.04em 0.06em 0.05em #666;
 }
-div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo h2:visited {
+div.memesuitelogo h1, div.memesuitelogo h1:hover, div.memesuitelogo h1:active, div.memesuitelogo h1:visited {
+  color: #008F8F;
+  text-shadow: none;
+}
+div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo h2:visited,
+div.memesuitelogo h2, div.memesuitelogo h2:hover, div.memesuitelogo h2:active, div.memesuitelogo h2:visited {
   display: block;
   margin:0;
   padding:0;
@@ -192,6 +180,14 @@ div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo
   line-height: 1em;
   letter-spacing: -0.06em;
   color: black;
+}
+a div.prog_logo, a:hover div.prog_logo, a:active div.prog_logo {
+  text-decoration: none;
+}
+
+div.memesuitelogo + div.prog_logo {
+  margin-top: 20px;
+  display: block;
 }
 
 /*****************************************************************************
@@ -291,6 +287,7 @@ p.header_blurb {
   clear:none;
   text-align: justify;
   line-height: 0.9;
+  margin-left: 400px;
 }
 
 div.header_end {
@@ -307,6 +304,35 @@ div.meme {
   font-family: Arial;
   color: #000000;
 }
+.blurb footer {
+  margin: 0;
+  padding: 0;
+  display: none;
+}
+
+.header_blurb .blurb .sample_output {
+  display: inline;
+}
+.header_blurb .blurb .manual_link {
+  display: inline;
+}
+
+.man.blurb .sample_output {
+  display: inline;
+}
+.man.blurb .manual_link {
+  display: none;
+}
+
+.man.blurb {
+  font-size: 16px;
+  font-family: inherit;
+  color: inherit;
+}
+
+.man.blurb footer {
+  display: inline;
+}
 
 .blurb dfn {
   font-style: normal;
@@ -317,10 +343,6 @@ div.meme {
   font-style: normal;
   font-weight: bold;
   color: red;
-}
-
-.blurb nav {
-  display: inline;
 }
 
 h2.meme {
@@ -659,6 +681,13 @@ dd ul {
 }
 
 /* These styles create are for the centered submit buttons */
+p.submit_limit_note {
+  font-size: small;
+  color: #666; 
+  margin-top: 2px;
+  margin-bottom: 5px;
+  text-align:center;
+}
 div.submit_buttons {
   text-align: center;
 }

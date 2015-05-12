@@ -47,6 +47,9 @@
 #include "transfac.h"
 #include "utils.h"
 
+//FIXME TLB
+char *OUTPUT_DIRNAME;
+
 typedef enum { MEME_FORMAT, TRANSFAC_FORMAT } MOTIF_FORMAT_T;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -120,6 +123,7 @@ static void process_command_line(
 		{"bgfile", REQUIRED_VALUE},
 		{"bgweight", REQUIRED_VALUE},
 		{"max-gap", REQUIRED_VALUE},
+		{"max-ratio", REQUIRED_VALUE}, // FIXME CEG
     {"max-stored-scores", REQUIRED_VALUE},
 		{"motif-pthresh", REQUIRED_VALUE},
 		{"o", REQUIRED_VALUE},
@@ -231,6 +235,11 @@ static void process_command_line(
         die("p-value threshold must be between 0.0 and 1.0!");
       }
       options->q_thresh = 1.0;
+    } else if (strcmp(option_name, "alpha") == 0) {
+      options->alpha = atof(option_value);
+      if (options->alpha < 0.0 || options->alpha > 1.0) {
+        die("alpha must be between 0.0 and 1.0!");
+      }
     } else if (strcmp(option_name, "output-qthresh") == 0) {
       options->output_thresh_type = QVALUE;
       options->e_thresh = 1.0;
@@ -238,11 +247,6 @@ static void process_command_line(
       options->q_thresh = atof(option_value);
       if (options->q_thresh < 0.0 || options->q_thresh > 1.0) {
         die("q-value threshold must be between 0.0 and 1.0!");
-      }
-    } else if (strcmp(option_name, "alpha") == 0) {
-      options->alpha = atof(option_value);
-      if (options->alpha < 0.0 || options->alpha > 1.0) {
-        die("alpha must be between 0.0 and 1.0!");
       }
     } else if (strcmp(option_name, "parse-genomic-coord") == 0) {
       options->parse_genomic_coord = TRUE;
@@ -279,7 +283,7 @@ static void process_command_line(
     die("No sequence file given.\n%s", usage);
   }
 
-  // Check that positiion specific priors options are consistent
+  // Check that position specific priors options are consistent
   if (options->psp_filename != NULL 
       && options->prior_distribution_filename == NULL) {
     die(
@@ -293,6 +297,9 @@ static void process_command_line(
       "Setting the --prior-dist option requires that the"
       " --psp option be set as well.\n");
   }
+
+//FIXME TLB
+  OUTPUT_DIRNAME = options->output_dirname;
 }
 
 /******************************************************************************
@@ -552,8 +559,8 @@ BOOLEAN_T calc_init_distr(
   BOOLEAN_T got_evd = FALSE;
   *evd_set = calc_distr(
     *score_set, // Set of scores.  
-    TRUE,  // Use exponential distribution?
-    TRUE   // Use match E-values.
+    D_GCEXP,	// Exponential score distribution
+    TRUE	// Use match E-values.
   );
 
   if (evd_set->n > 0) {
@@ -736,15 +743,6 @@ static double mcast_read_and_score(
       //
       if (viterbi_score > LOG_SMALL) {		/* don't save tiny scores */
 
-        // Save unscaled score and sequence length for calculating EVD. 
-        // For this application we're going to use reservoir sampling
-        // to store a uniform sample of scores, rather than saving all scores.
-        if (score_set->max_scores_saved == 0) {
-          // We begin with a one time allocation for the array of scores
-          mm_resize(score_set->scores, EVD_NUM_SEQS, SCORE);
-          score_set->max_scores_saved = EVD_NUM_SEQS;
-        }
-
         int score_index = 0;
         BOOLEAN_T sample_score = FALSE;
         ++score_set->num_scores_seen;
@@ -769,6 +767,8 @@ static double mcast_read_and_score(
         int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);
         double n = end - start;
         gc = (get_seq_gc(end, sequence) - get_seq_gc(start, sequence)) / n;
+//FIXME 
+//fprintf(stdout, "GC: %.3f start %d end %d n %f end_gc %d start_gc %d span %d score %f\n", gc, start, end, n, get_seq_gc(end, sequence), get_seq_gc(start, sequence), span, viterbi_score);
 
         if (sample_score) {
           score_set->scores[score_index].s = viterbi_score;	/* unscaled score */
@@ -782,12 +782,13 @@ static double mcast_read_and_score(
         }
       }
 
-      /* Calculate the initial p-value distribution if the required
-       * number sequences has been saved.  This will allow the
+      /* Calculate the initial p-value distribution once the
+       * needed number of sequences has been saved.  This will allow the
        * descriptions of low-scoring sequences not to be stored.  The
        * distribution will be recomputed using all scores when all
        * sequences have been read.  */
-      if (score_set->n == 2 * MIN_SCORES && got_evd == FALSE) {
+      if (score_set->n >= score_set->max_scores_saved && got_evd == FALSE) {
+        fputs("Initial distribution calculation\n", stderr);
         got_evd = calc_init_distr(
           score_set,
           &evd_set,
@@ -866,6 +867,11 @@ static double mcast_read_and_score(
         int num_nodes = get_num_nodes(mcast_match_heap);
         int max_nodes = get_max_size(mcast_match_heap);
         if (num_nodes == max_nodes) {
+          fprintf(
+            stderr,
+            "purging matches. score_set->n = %d score_set->max_scores_saved = %d\n",
+            score_set->n, score_set->max_scores_saved
+          );
           min_pvalue_discarded = purge_match_heap(mcast_match_heap);
           fprintf(stderr, "Smallest p-value discarded is %0.3g\n", min_pvalue_discarded);
         }
@@ -1058,7 +1064,7 @@ static EVD_SET calculate_statistics(
    ***********************************************/
    EVD_SET evd_set = calc_distr(
     *score_set, // Set of scores.
-    options->use_pvalues,  // Use exponential distribution?
+    D_GCEXP,
     TRUE // Use match E-values.
   );
 
@@ -1179,7 +1185,6 @@ static void mcast_print_results(
     options
   );
 
-
   // Output the  MHMMSCAN XML file for MCAST
   print_mhmmscan_xml_file(
     options,
@@ -1233,12 +1238,27 @@ static void mcast(
   MHMMSCAN_OPTIONS_T scan_options;
   build_scan_options_from_mcast_options(argc, argv, mcast_options, &scan_options);
 
-  double    start_time;  // Time at start of sequence processing. 
-  double    end_time;    // Time at end of sequence processing. 
+
   int       num_seqs;    // Number of sequences processed. 
 
-  // Record CPU time. 
-  start_time = myclock();
+  if (!mcast_options->text_only) {
+    // Create output directory
+    if (create_output_directory(
+         mcast_options->output_dirname,
+         mcast_options->allow_clobber,
+         FALSE /* Don't print warning messages */
+        )
+      ) {
+      // Failed to create output directory.
+      die("Couldn't create output directory %s.\n", mcast_options->output_dirname);
+    }
+  }
+
+  // Start system and user time clocks. 
+  double total_user_time = 0.0;
+  double start_user_time = myclock();
+  double total_sys_time = 0.0;
+  double start_sys_time = mysysclock();
 
   //
   // Update options with info from the HMM.
@@ -1332,6 +1352,10 @@ static void mcast(
     log_hmm
   );
 
+  // Set up storage for unscaled score and sequence length for calculating EVD.
+  mm_resize(score_set->scores, mcast_options->max_stored_scores, SCORE);
+  score_set->max_scores_saved = mcast_options->max_stored_scores;
+
   HEAP *mcast_match_heap = create_heap(
     mcast_options->max_stored_scores,
     compare_mcast_matches,
@@ -1384,6 +1408,17 @@ static void mcast(
     fprintf(stderr, "Smallest p-value discarded: %.3g\n", scan_options.p_thresh);
   }
 
+  double end_user_time = myclock();
+  double duration = (end_user_time - start_user_time) / 1E6;
+  total_user_time += duration;
+  fprintf(stderr, "User time for computation: %g seconds\n", duration);
+  start_user_time = end_user_time;
+  double end_sys_time = mysysclock();
+  duration = (end_sys_time - start_sys_time) / 1E6;
+  total_sys_time += duration;
+  fprintf(stderr, "System time for computation: %g seconds\n", duration);
+  start_sys_time = end_sys_time;
+
   mcast_print_results(
     &scan_options, 
     score_set, 
@@ -1396,6 +1431,20 @@ static void mcast(
     num_seqs
   );
 
+  // Print timing information
+  end_user_time = myclock();
+  duration = (end_user_time - start_user_time) / 1E6;
+  total_user_time += duration;
+  fprintf(stderr, "User time for output: %g seconds\n", duration);
+  start_user_time = end_user_time;
+  end_sys_time = mysysclock();
+  duration = (end_sys_time - start_sys_time) / 1E6;
+  total_sys_time += duration;
+  fprintf(stderr, "System time for output: %g seconds\n", duration);
+  start_sys_time = end_sys_time;
+  fprintf(stderr, "Total user time: %g seconds\n", total_user_time);
+  fprintf(stderr, "Total system time: %g seconds\n", total_sys_time);
+
   // Tie up loose ends.
   
   for (i = 0; i < num_matches; ++i) {
@@ -1407,10 +1456,6 @@ static void mcast(
   myfree(evd_set.evds);
   free_mhmm(log_hmm);
   cleanup_mhmmscan_options(&scan_options);
-
-  end_time = myclock();
-  double duration = (end_time - start_time) / 1E6;
-  fprintf(stderr, "Elapsed time: %g seconds\n", duration);
 
 }
 

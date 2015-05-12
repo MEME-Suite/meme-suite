@@ -7,9 +7,13 @@
  * DESCRIPTION: Utility functions for writing XML files.
  **************************************************************************/
 #include <assert.h>
+#include <inttypes.h>
 #include <stdint.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#include "string-builder.h"
 
 #define BYTETOBINARYPATTERN "%d%d%d%d%d%d%d%d"
 #define BYTETOBINARY(byte)  \
@@ -25,7 +29,7 @@
 /*
  * Reads a UTF-8 codepoint. The string must be null terminated.
  */
-static inline int read_utf8_codepoint(char *str, uint32_t *codepoint_out) {
+static inline int read_utf8_codepoint(const char *str, uint32_t *codepoint_out) {
   unsigned char byte;
   uint32_t codepoint;
   int bytes, i;
@@ -78,7 +82,7 @@ static inline int read_utf8_codepoint(char *str, uint32_t *codepoint_out) {
     // the number with one less byte
     if (bytes > 1 && codepoint < (1 << (bytes == 2 ? 7 : (6 * (bytes - 2) + (8 - bytes))))) {
       fprintf(stderr, "The UTF-8 multibyte uses too many bytes (%d) for the "
-          "codepoint (%zu) it represents.\n", bytes, codepoint);
+          "codepoint (%" PRIu32 ") it represents.\n", bytes, codepoint);
       for (i = 0; i < bytes; i++) {
         fprintf(stderr, BYTETOBINARYPATTERN " ", BYTETOBINARY((unsigned char)str[i]));
       }
@@ -91,6 +95,58 @@ static inline int read_utf8_codepoint(char *str, uint32_t *codepoint_out) {
   }
   *codepoint_out = codepoint;
   return bytes;
+}
+
+/**********************************************************************/
+/*
+ * scans through a null terminated input string and copies it into the
+ * buffer replacing '&' with '&amp;', '<' with '&lt;', '>' with '&gt;' and
+ * optionally '"' with '&quot;'. 
+ *
+ * WARNING: do not use this twice in one printf with the same buffer as the
+ * second call will overwrite the buffer before the printf is evaluated.
+ */
+/**********************************************************************/
+char* xmlify(const char *input, STR_T *buffer, bool replace_quote) {
+  int i, used;
+  uint32_t cp;
+  str_clear(buffer);
+  for (i = 0, used = 1, cp = 0; input[i] != '\0'; i += used) {
+    used = read_utf8_codepoint(input+i, &cp);
+    if (used <= 0) break; // incomplete codepoint! give up!
+    switch (cp) {
+      case '&': str_append(buffer, "&amp;", 5); continue;
+      case '<': str_append(buffer, "&lt;", 4); continue;
+      case '>': str_append(buffer, "&gt;", 4); continue;
+      case 9: 
+        if (!replace_quote) str_append_code(buffer, cp);
+        else str_append(buffer, "&#9;", 4); continue;
+      case 10:
+        if (!replace_quote) str_append_code(buffer, cp);
+        else str_append(buffer, "&#10;", 5); continue;
+      case 13:
+        if (!replace_quote) str_append_code(buffer, cp);
+        else str_append(buffer, "&#13;", 5); continue;
+      case '"':
+        if (!replace_quote) str_append_code(buffer, cp);
+        else str_append(buffer, "&quot;", 6); continue;
+      default:
+        // check that the codepoint can be represented in XML 1.0
+        // It must be within the allowed ranges:
+        // U+0009, U+000A, U+000D (these three are handled above)
+        // U+0020–U+D7FF, U+E000–U+FFFD
+        // U+10000–U+10FFFF
+        // also not in the discouraged ranges:
+        // U+007F–U+0084, U+0086–U+009F
+        if (!((cp >= 20 && cp < 127) || (cp > 132 && cp < 134) || 
+            (cp > 159 && cp <= 55295) || (cp >= 57344 && cp <= 65533) ||
+            (cp >= 65536 && cp <= 1114111))) {
+          continue; // not possible to represent! skip!
+        }
+        str_append_code(buffer, cp);
+    }
+  }
+  return str_internal(buffer);
 }
 
 /**********************************************************************/

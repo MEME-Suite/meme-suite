@@ -350,7 +350,7 @@
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
-        <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
       </p>
       <p>If you use CentriMo in your research, please cite the following paper:<br />
         <span class="citation">
@@ -467,7 +467,7 @@
           </div>
           <div style="margin-top:10px;"> 
             <form id="eps_form" method="post" action="">
-              <script>$("eps_form").action = site_url + "/cgi-bin/echo.cgi";</script>
+              <script>$("eps_form").action = site_url + "/utilities/save_generated_file";</script>
               <input type="hidden" name="name" value="centrimo.eps">
               <input type="hidden" name="mime_type" value="application/postscript">
               <input type="hidden" id="eps_content" name="content" value="">
@@ -828,7 +828,7 @@
       <div class="subsection">
         <a name="command" />
         <h5>Command line summary</h5>
-        <textarea id="cmd" rows="1" style="width:100%;" readonly="readonly">
+        <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
         </textarea>
         <script>$("cmd").value = data["cmd"].join(" ");</script>
       </div>

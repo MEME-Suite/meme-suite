@@ -47,7 +47,7 @@ use Time::HiRes qw(gettimeofday tv_interval);
 use lib qw(@PERLLIBDIR@);
 
 use ExecUtils qw(stringify_args stringify_args2 invoke);
-use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
+use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log find_in_dir);
 use Globals;
 
 # Globals
@@ -168,17 +168,7 @@ if (defined($upmotif)) {
 } 
 
 if (@dbmotifs) {
-  # The expansion must be evaluated in the database directory
-  chdir($dbdir);
-  my @expanded_motifs = glob(join(' ', @dbmotifs));
-  chdir($workdir);
-  # check that the expanded files really are in the db dir
-  for (my $i = 0; $i < scalar(@expanded_motifs); $i++) {
-    $expanded_motifs[$i] = fileparse($expanded_motifs[$i]);
-    if (-e catfile($dbdir, $expanded_motifs[$i])) {
-      push(@motifs, catfile('db',$expanded_motifs[$i]));
-    }
-  }
+  push(@motifs, find_in_dir($dbdir, join(' ', @dbmotifs), 'db'));
 }
 
 unless (@motifs) {

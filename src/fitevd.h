@@ -14,15 +14,11 @@
 */
 /******************************************************************************/
 #define BLKSIZ 1000
-#define EPS1 1e-4		/* log-likelihood convergence criteria */
+#define EPS1 1e-10		/* log-likelihood convergence criteria */
 #define EPS2 1e-8		/* convergence criterion for first derivative */
 #define MAXH 1000 		/* largest value of H to allow to prevent
 				   problems with EPS2 */
 #define MIN_SCORES 200		// Minimum number of scores for estimation.
-// Setting MAX_RATIO > 100 turns off stratification by GC content.
-//FIXME
-#define MAX_RATIO 1.025		// Maximum ratio of adjacent GC ranges.
-//#define MAX_RATIO 10000	// Maximum ratio of adjacent GC ranges.
 //#define MAX_WIMP 0.9		// Maximimum allowed probability of a false "hit".
 #define MAX_WIMP 1.0		// Maximimum allowed probability of a false "hit".
 /* compute the p-value of value of n samples of an extreme value whose
@@ -30,6 +26,9 @@
 */
 #define EV(p, n) \
         (((p)*(n) < .001) ? (p)*(n) : 1.0 - pow((1.0 - (p)), (double)(n)))
+
+//FIXME: TLB global for printing score sets
+extern char *OUTPUT_DIRNAME;
 
 /******************************************************************************/
 /* 
@@ -94,10 +93,9 @@ typedef struct evd {
   double mu2;				// Gaussian mean.
   double sigma2;			// Gaussian sd.	
   double c;				// Mixing parameter.
-  // GC Exponential parameters.
-  double a;                             // mu1(g) = a+b*g**d
-  double b;                             // mu1(g) = a+b*g**d
-  double d;                             // mu1(g) = a+b*g**d
+  // GC linear parameters.
+  double a;                             // mu1(g) = a+b*g
+  double b;                             // mu1(g) = a+b*g
   // Log likelihood (applies to both types of distributions).
   double L;                             /* log-likelihood */
 } EVD;
@@ -122,7 +120,7 @@ typedef struct evd_set {
 typedef struct deriv {
   double d1;				/* first derivative */
   double d2;				/* second derivative */
-  double L;                             /* log likelihood */
+  double L;                             /* expected augmented log likelihood */
   double K;                             /* optimum value of K */
 } DERIV;
 
@@ -252,14 +250,15 @@ extern int get_n(
 /**********************************************************************/
 extern EVD_SET fit_score_distribution(
   DISTR_T dtype,                        // Type of score distribution to fit.
-  SCORE_SET score_set,                          /* the set of scores and lens */
-  double H,                                     /* initial estimate for H */
-  int maxiter1,                                 /* maximum iterations for ML */
-  int maxiter2,                                 /* maximum iterations for N-R */
-  double eps1,                                  /* error tolerance for ML */
-  double eps2,                                  /* error tolerance for N-R */
-  int size,					/* size of length ranges */
-  double lspan 					/* minimum length ratio/group */
+  SCORE_SET score_set,                  /* the set of scores and lens */
+  double H,                             /* initial estimate for H */
+  int maxiter1,                         /* maximum iterations for ML */
+  int maxiter2,                         /* maximum iterations for N-R */
+  double eps1,                          /* error tolerance for ML */
+  double eps2,                          /* error tolerance for N-R */
+  int size,				/* size of length ranges */
+  int min_scores,			// minimum number of scores per group
+  double lspan 				/* minimum length ratio/group */
 );
 
 /**********************************************************************/

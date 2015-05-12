@@ -22,6 +22,7 @@
 #include <errno.h>
 #include <ctype.h>
 #include "dir.h"
+#include "mtwist.h" 	// must come before utils.h
 #include "utils.h"
 
 
@@ -39,15 +40,38 @@ double NaN
  **********************************************************************/
 #ifdef NOCLOCK
 double myclock() {return(0);}
+double mysysclock() {return(0);}
 #else
 
 #ifdef crayc90
 /* No problem on the CRAY. */
 #include <time.h>
 double myclock() {return((double)clock());}
+double mysysclock() {return((double)clock());}
 
 #else
 int getrusage(int who, struct rusage *rusage);
+
+double mysysclock()
+{
+  static BOOLEAN_T first_time = TRUE;
+  static double    start_time;
+  double           elapsed;
+  struct rusage    ru;
+
+  if (first_time) {
+    getrusage(RUSAGE_SELF, &ru);
+    start_time = (ru.ru_stime.tv_sec * 1.0E6) + ru.ru_stime.tv_usec;
+    first_time = FALSE;
+    return 0;
+
+  } else {
+    getrusage(RUSAGE_SELF, &ru);
+    elapsed = (ru.ru_stime.tv_sec * 1.0E6) + ru.ru_stime.tv_usec -
+      start_time;
+    return elapsed;
+  }
+}
 
 double myclock()
 {
@@ -1199,6 +1223,62 @@ const char* get_meme_temp_dir() {
 }
 
 /******************************************************************
+ * This function checks the colon separated dirs for a file with
+ * the given name.
+ * If the file is found then an allocated path is returned to it,
+ * alternatively NULL is returned if no such file exists.
+ * The caller is responsible for freeing memory.
+******************************************************************/
+char* get_meme_dirs_file(const char* dirs, const char* file_name) {
+  int start, end, dir_len, sep_len, file_name_len;
+  struct stat stat_buffer;
+  char *path;
+  if (dirs == NULL || file_name == NULL) return NULL;
+  file_name_len = strlen(file_name);
+  end = 0;
+  while (dirs[end] != '\0') {
+    start = end;
+    for (; dirs[end] != '\0'; end++) {
+      if (dirs[end] == ':') break;
+    }
+    dir_len = end - start;
+    sep_len = (dir_len > 0 && dirs[end-1] != '/' ? 1 : 0);
+    path = mm_malloc(sizeof(char) * (dir_len + sep_len + file_name_len + 1));
+    if (end > start) strncpy(path, dirs+start, dir_len);
+    if (sep_len) path[dir_len] = '/';
+    strcpy(path+(dir_len + sep_len), file_name);
+    path[dir_len + sep_len + file_name_len] = '\0';
+    if (stat(path, &stat_buffer) == 0) return path;
+    free(path);
+    if (dirs[end] == ':') end++;
+  }
+  return NULL;
+}
+
+/******************************************************************
+ * This function checks the environment variables MEME_BIN_DIRS and
+ * MEME_BIN_DIR for a file with the given name. If neither of those
+ * is set then it will look for the file in the compiled BIN_DIR.
+ * If the file is found then an allocated path is returned to it,
+ * alternatively NULL is returned if no such file exists.
+ * The caller is responsible for freeing memory.
+******************************************************************/
+char* get_meme_bin_file(const char* file_name) {
+  struct stat stat_buffer;
+  const char *dirs;
+  char *path;
+  dirs = getenv("MEME_BIN_DIRS");
+  if (dirs == NULL) dirs = getenv("MEME_BIN_DIR");
+  if (dirs != NULL) {
+    return get_meme_dirs_file(dirs, file_name);
+  }
+  path = make_path_to_file(BIN_DIR, file_name);
+  if (stat(path, &stat_buffer) == 0) return path;
+  free(path);
+  return NULL;
+}
+
+/******************************************************************
  *
  * This function creates a string from the command-line arguments.
  * Caller is responsible for freeing the string returned.
@@ -1308,19 +1388,23 @@ char *get_job_description(const char* desc_file, const char* desc_message) {
   return desc;
 }
 
-/********************************************************************************
-Generate random integer in range 0..n-1
-********************************************************************************/
+/* Random integer between 0 (inclusive) and n (exclusive) */
+/* n must be > 0 and <= RAND_MAX+1 */
 int rand_int(const unsigned n) {  /* from C FAQ */
-  unsigned d, threshold, r;
   assert(n > 0);
   assert(n <= RAND_MAX + 1u);
-  d = (RAND_MAX + 1u) / n;
-  threshold = d * n;
-  do {
-    r = rand();
-  } while(r >= threshold);
-  return r / d;
+  unsigned r = mt_ldrand() * n;
+  return r;
+}
+
+/* Random double between 0 (inclusive) and n (exclusive) */
+/* n must be > 0 */
+double rand_dbl(const double n) {
+  assert(n == n);  /* check for NaN */
+  assert(n > 0);
+  assert(n <= DBL_MAX);  /* check for inf */
+  double r = mt_ldrand() * n;
+  return r;
 }
 
 /********************************************************************************

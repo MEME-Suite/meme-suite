@@ -1530,7 +1530,11 @@ int main(int argc, char **argv) {
   // print time to screen
   time(&end_time);
   end_clock = clock();
-  fprintf(stderr, "run_time cpu= %5.2f real= %5.2f\n", ((double)(end_clock - start_clock)) / CLOCKS_PER_SEC, difftime(end_time, start_time));
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "run_time cpu= %5.2f real= %5.2f\n", 
+        ((double)(end_clock - start_clock)) / CLOCKS_PER_SEC,
+        difftime(end_time, start_time));
+  }
 
   return EXIT_SUCCESS;
 }

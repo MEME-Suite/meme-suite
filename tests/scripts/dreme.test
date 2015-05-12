@@ -17,7 +17,7 @@ my $dreme_xml_ignore = [
       type => 'xml', ignore => $dreme_xml_ignore
     }
   ], 
-  'results/dreme', '../scripts'
+  'results/dreme', 'scripts'
 );
 # test DREME with a single strand
 &test('dreme2', 'testing single strand',
@@ -30,6 +30,6 @@ my $dreme_xml_ignore = [
       type => 'xml', ignore => $dreme_xml_ignore
     }
   ],
-  'results/dreme', '../scripts'
+  'results/dreme', 'scripts'
 );
 

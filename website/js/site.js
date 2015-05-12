@@ -1008,8 +1008,11 @@ function check_job_details(skip_email_check) {
   var email;
   if (!skip_email_check) {
     email = $("email").value;
+    // allow the email field to be empty
+    if (/^\s*$/.test(email)) return true;
+    // if the field contains something then check that an @ is present
     if (email.indexOf("@") === -1) {
-      alert("Please input an email to send the job details to.\n");
+      alert("Please correct or remove the email used for recieving the job details.\n");
       return false;
     }
   }

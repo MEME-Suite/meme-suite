@@ -190,8 +190,8 @@
       </div>
       <p>
         For further information on how to interpret these results or to get a 
-        copy of the MEME software please access<a href="http://meme.sdsc.edu">
-        http://meme.sdsc.edu</a>.<br />
+        copy of the MEME software please access <a href="http://meme-suite.org"
+          >http://meme-suite.org</a>.<br />
       </p>
       <p>If you use GOMo in your research, please cite the following paper:<br />
         <span class="citation">
@@ -472,7 +472,7 @@
       a problem with the GOMo software.<br />
       <br />
       Command:<br />
-      <textarea rows="2" class="cmd" readonly="readonly" >
+      <textarea rows="5" class="cmd" readonly="readonly" >
         <xsl:value-of select="/gomo/program/@cmd"/>
       </textarea><br />
       <br />

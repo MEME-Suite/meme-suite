@@ -3,13 +3,12 @@ package au.edu.uq.imb.memesuite.updatedb;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.sqlite.SQLiteDataSource;
 
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
@@ -25,14 +24,16 @@ import java.util.regex.Pattern;
  * Downloads genomes from GenBank in the specified groupings.
  */
 public class GenbankUpdater extends SequenceUpdater {
-  private String[] groups;
-  private int retain;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.genbank");
-  private static final String HOST = "ftp.ncbi.nih.gov";
   private static final int GENBANK_RETRIEVER_ID = 3;
   private static Pattern releaseNumPattern = Pattern.compile("^\\s*(\\d+)\\s*$");
   private static final int RETRY_COUNT = 3;
   private static final int ERROR_COUNT = 10;
+  private String host;
+  private String path;
+  private String ftpLog;
+  private String[] groups;
+  private int retain;
 
   public GenbankUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
@@ -40,15 +41,21 @@ public class GenbankUpdater extends SequenceUpdater {
     super("GenBank Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, multiStatus);
 
     Properties conf = loadConf(GenbankUpdater.class, dbDir, "GenbankUpdater.properties");
+    host = conf.getProperty("host", "ftp.ncbi.nih.gov").trim();
+    path = conf.getProperty("path", "/genbank/").trim();
+    ftpLog = conf.getProperty("ftp.log", "").trim();
     groups = conf.getProperty("groups", "Bacteria Fungi").trim().split("\\s+");
     retain = getConfInt(conf, "retain", 1, null, 1);
   }
 
   protected int queryReleaseNumber(FTPClient ftp) throws IOException {
-    final String RELEASE_NUMBER_FILE = "/genbank/GB_Release_Number";
-    FTPFile file = ftp.mlistFile(RELEASE_NUMBER_FILE);
-    if (file == null) throw new IOException("Could not find the release number file \"" +
+    final String RELEASE_NUMBER_FILE = path + "GB_Release_Number";
+    FTPFile[] files = ftp.listFiles(RELEASE_NUMBER_FILE);
+    if (files.length == 0) throw new IOException("Could not find the release number file \"" +
         RELEASE_NUMBER_FILE + "\".");
+    if (files.length != 1) throw new IOException("Got more than one file returned for the release number file \"" +
+        RELEASE_NUMBER_FILE + "\".");
+    FTPFile file = files[0];
     if (file.isDirectory()) throw new IOException("The release number file \"" +
         RELEASE_NUMBER_FILE + "\" turned out to be a directory.");
     if (file.getSize() > 20) throw new IOException("The release number file \"" +
@@ -82,7 +89,7 @@ public class GenbankUpdater extends SequenceUpdater {
     List<GenbankGenome> genomes = new ArrayList<GenbankGenome>();
     for (String group : groups) {
       logger.log(Level.INFO, "Looking for class " + group);
-      String genomesPath = "/genbank/genomes/" + group;
+      String genomesPath = path + "genomes/" + group;
       FTPFile[] genomeDirs = ftp.listDirectories(genomesPath);
       for (FTPFile genomeDir : genomeDirs) {
         if (!genomeDir.isDirectory() || genomeDir.getName().equals(".") || genomeDir.getName().equals("..")) continue;
@@ -99,7 +106,7 @@ public class GenbankUpdater extends SequenceUpdater {
     progress.setTask("Determining full URLs for " + genome, 0, -1);
     PatternFileFilter filter = new PatternFileFilter(genome.getFtpPattern());
     logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genome.getFtpDir());
-    FTPFile[] sequenceFiles = ftp.mlistDir(genome.getFtpDir(), filter);
+    FTPFile[] sequenceFiles = ftp.listFiles(genome.getFtpDir(), filter);
     if (sequenceFiles.length == 0) {
       logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
       return false;
@@ -116,7 +123,7 @@ public class GenbankUpdater extends SequenceUpdater {
         // this could happen if we're retrying
         if (!ftp.isConnected()) {
           // try to recreate the connection
-          if (!loginFtp(ftp, HOST)) throw new IOException("Unable to login to " + HOST);
+          if (!loginFtp(ftp, host)) throw new IOException("Unable to login to " + host);
         }
         return determineFtpSource(ftp, genome);
       } catch (IOException e) {
@@ -141,7 +148,10 @@ public class GenbankUpdater extends SequenceUpdater {
     try {
       logger.log(Level.INFO, "Starting Genbank update");
       ftp = new FTPClient();
-      if (!loginFtp(ftp, HOST)) return null;
+      if (!ftpLog.isEmpty()) {
+        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
+      }
+      if (!loginFtp(ftp, host)) return null;
       List<GenbankGenome> genomes = queryAvailableGenomes(ftp);
       if (genomes.isEmpty()) {
         logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
@@ -273,7 +283,7 @@ public class GenbankUpdater extends SequenceUpdater {
     }
 
     public String toString() {
-      return "GenBank v" + version + " " + id.replace('_', ' ') + " (" + alphabet + ")";
+      return "GenBank v" + version + " " + id.replace('_', ' ').trim() + " (" + alphabet + ")";
     }
 
     @Override
@@ -288,12 +298,12 @@ public class GenbankUpdater extends SequenceUpdater {
 
     @Override
     public String getListingName() {
-      return id.replace('_', ' ');
+      return id.replace('_', ' ').trim();
     }
 
     @Override
     public String getListingDescription() {
-      return "Sequences from GenBank for <i>" + id.replace('_', ' ') + "</i>.";
+      return "Sequences from GenBank for <i>" + id.replace('_', ' ').trim() + "</i>.";
     }
 
     @Override
@@ -422,7 +432,7 @@ public class GenbankUpdater extends SequenceUpdater {
 
       @Override
       public String getRemoteHost() {
-        return HOST;
+        return host;
       }
 
       @Override

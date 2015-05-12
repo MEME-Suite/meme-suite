@@ -60,8 +60,11 @@ public class FtpFileListUpdater extends SequenceUpdater {
         try {
           ftp = new FTPClient();
           if (!loginFtp(ftp, host)) throw new IOException("Unable to login to remote host: " + host);
-          FTPFile sourceFile = ftp.mlistFile(path + name);
-          if (sourceFile == null) throw new IOException("Unable to find remote file: " + path + name);
+          FTPFile[] sourceFiles = ftp.listFiles(path + name);
+          if (sourceFiles.length == 0) throw new IOException("Unable to find remote file: " + path + name);
+          if (sourceFiles.length != 1) throw new IOException("Too many files returned for query on remote file: " +
+              path + name);
+          FTPFile sourceFile = sourceFiles[0];
           Calendar timestamp = sourceFile.getTimestamp();
           timestamp.getTimeInMillis();
           CsvSource ftpSrc = new CsvSource(entry, alphabet,

@@ -3,6 +3,7 @@ package au.edu.uq.imb.memesuite.servlet;
 import java.io.*;
 import java.nio.CharBuffer;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.*;
 
 import javax.activation.DataHandler;
@@ -317,7 +318,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       SequenceDataSource sequenceFile = (SequenceDataSource)sequence;
       if (sequenceFile.getOriginalName() != null) {
         value.append(", from the file <span class=\"file\">");
-        value.append(WebUtils.escapeHTML(sequenceFile.getOriginalName()));
+        value.append(WebUtils.escapeForXML(sequenceFile.getOriginalName()));
         value.append("</span>");
         if (!sequenceFile.getName().equals(sequenceFile.getOriginalName())) {
           value.append(" which was renamed to <span class=\"file\">");
@@ -328,9 +329,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     } else if (sequence instanceof SequenceDB) {
       SequenceDB sequenceDB = (SequenceDB)sequence;
       value.append(", from the database <span class=\"file\">");
-      value.append(WebUtils.escapeHTML(sequenceDB.getListingName()));
+      value.append(WebUtils.escapeForXML(sequenceDB.getListingName()));
       value.append("</span> version <span class=\"file\">");
-      value.append(WebUtils.escapeHTML(sequenceDB.getVersion()));
+      value.append(WebUtils.escapeForXML(sequenceDB.getVersion()));
       value.append("</span>");
     }
     value.append('.');
@@ -379,7 +380,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       MotifDataSource motifFile = (MotifDataSource)motif;
       if (motifFile.getOriginalName() != null) {
         value.append(", from the file <span class=\"file\">");
-        value.append(WebUtils.escapeHTML(motifFile.getOriginalName()));
+        value.append(WebUtils.escapeForXML(motifFile.getOriginalName()));
         value.append("</span>");
         if (!motifFile.getName().equals(motifFile.getOriginalName())) {
           value.append(" which was renamed to <span class=\"file\">");
@@ -440,9 +441,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   private String describeFile(NamedFileDataSource file, String text) {
     StringBuilder value = new StringBuilder();
     String originalFile = "<span class=\"file\">" +
-        WebUtils.escapeHTML(file.getOriginalName()) + "</span>";
+        WebUtils.escapeForXML(file.getOriginalName()) + "</span>";
     String safeFile = "<span class=\"file\">" +
-        WebUtils.escapeHTML(file.getName()) + "</span>";
+        WebUtils.escapeForXML(file.getName()) + "</span>";
     int i = 0;
     while (i < text.length()) {
       int pos1 = text.indexOf("!!SAFE-NAME!!", i);
@@ -482,7 +483,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     String description = data.description();
     if (description != null) {
       detailRows.add(rowTemplate.toSub().set("name", "Description").
-              set("value", WebUtils.escapeHTML(description)).
+              set("value", WebUtils.escapeForXML(description)).
           set("class", "odd preformatted"));
       rowEven = true;
     }
@@ -610,8 +611,10 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     return email;
   }
 
-  protected void submitOpalJob(E data, HttpServletResponse response)
+  protected void submitOpalJob(UUID userId, E data, HttpServletResponse response)
       throws ServletException, IOException {
+    // store user ID
+    storeUniqueId(userId, response);
     // launch job
     JobInputType in = new JobInputType();
     in.setArgList(data.cmd());
@@ -644,8 +647,8 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       }
       {
         InputFileType file = new InputFileType();
-        file.setContents(data.email().getBytes("UTF-8"));
-        file.setName("address_file");
+        file.setContents(userId.toString().getBytes("UTF-8"));
+        file.setName("uuid");
         files[i] = file;
       }
     }
@@ -654,7 +657,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     // set up a non-blocking call
     JobSubOutputType subOut = this.appServicePort.launchJob(in);
 
-    response.setContentType("text/html");
+    response.setContentType("text/html; charset=UTF-8");
     HTMLSub verify = this.tmplVerify.toSub();
     verify.set("service", this.serviceName);
     verify.set("id", subOut.getJobID());
@@ -675,11 +678,39 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     verify.set("version", this.msp.getVersion());
     verify.set("data", json.toString());
     verify.output(response.getWriter());
-    HTMLSub verifyMessage = makeVerificationEmail(this.tmplEmail, data,
-        subOut.getJobID(), now, expiry);
-    WebUtils.sendmail(msp, data.email(), msp.getSiteContact(),
-        this.programName + " Submission Information (job " + subOut.getJobID() + ")",
-        verifyMessage.toString());
+    if (data.email() != null) {
+      HTMLSub verifyMessage = makeVerificationEmail(this.tmplEmail, data,
+          subOut.getJobID(), now, expiry);
+      WebUtils.sendmail(msp, data.email(), msp.getSiteContact(),
+          this.programName + " Submission Information (job " + subOut.getJobID() + ")",
+          verifyMessage.toString());
+    }
+  }
+
+  protected UUID requestUniqueId(HttpServletRequest request) {
+    UUID uuid = null;
+    Cookie[] cookies = request.getCookies();
+    if (cookies != null) { // returns null when no cookies (really stupid design in my opinion)
+      for (Cookie cookie : cookies) {
+        if (cookie.getName().equals("meme_uuid")) {
+          try {
+            uuid = UUID.fromString(cookie.getValue());
+          } catch (IllegalArgumentException e) {
+            break;
+          }
+        }
+      }
+    }
+    if (uuid == null) uuid = UUID.randomUUID();
+    return uuid;
+  }
+
+  protected void storeUniqueId(UUID uuid, HttpServletResponse response) {
+    // update the cookie information
+    Cookie cookie = new Cookie("meme_uuid", uuid.toString());
+    cookie.setMaxAge((int)TimeUnit.SECONDS.convert(365, TimeUnit.DAYS));
+    cookie.setPath("/");
+    response.addCookie(cookie);
   }
 
   @Override
@@ -691,12 +722,13 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   @Override
   public void doPost(HttpServletRequest request, HttpServletResponse response) 
       throws IOException, ServletException {
+    UUID uuid = requestUniqueId(request);
     if (request.getParameter("search") != null) {
       SubmitJob.JobFeedback feedback = this.new JobFeedback();
       E data = checkParameters(feedback, request);
       try {
         if (!feedback.hasErrors()) {
-          this.submitOpalJob(data, response);
+          this.submitOpalJob(uuid, data, response);
         } else {
           feedback.displayErrors(response);
         }
@@ -726,7 +758,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     }
 
     public void displayErrors(HttpServletResponse response) throws IOException {
-      response.setContentType("text/html");
+      response.setContentType("text/html; charset=UTF-8");
       SubmitJob.this.tmplWhine.toSub().set("message", feedback).output(
           response.getWriter());
     }

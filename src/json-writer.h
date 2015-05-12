@@ -1,3 +1,5 @@
+#ifndef JSON_WRITER_H
+#define JSON_WRITER_H
 /*
  * FILE: json-writer.h
  * AUTHOR: James Johnson 
@@ -214,3 +216,4 @@ void jsonwr_args_prop(JSONWR_T* jsonwr, const char* property, int argc, char** a
  */
 void jsonwr_desc_prop(JSONWR_T* jsonwr, const char* property, 
     const char* desc_file, const char* desc_message);
+#endif

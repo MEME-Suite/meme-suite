@@ -188,7 +188,7 @@
         </xsl:when>
       </xsl:choose>
     </xsl:variable>
-    <form id="submit_form" method="post" action="{$site_url}/cgi-bin/meme_request.cgi" target="_blank">
+    <form id="submit_form" method="post" action="{$site_url}/utilities/meme_request" target="_blank">
     <xsl:comment>+++++++++++++++START DATA+++++++++++++++</xsl:comment>
     <xsl:text>&nl;</xsl:text>
     <!-- the version is the first hidden input on the page parsed by meme-io -->
@@ -267,7 +267,7 @@
         sites found that matched the letters given in the name.
       </p>
       <p>
-        <a href="http://meme.nbcr.net/meme/doc/alphabets.html">
+        <a href="http://meme-suite.org/doc/alphabets.html">
         Read more about the MEME suite's use of the IUPAC alphabets.
         </a>
       </p>
@@ -305,23 +305,23 @@
       <dl>
         <dt>Tomtom</dt>
         <dd>Tomtom is a tool for searching for similar known motifs. 
-          [<a href="http://meme.nbcr.net/meme/tomtom-intro.html">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/tomtom.html?man_type=web">manual</a>]</dd>
         <dt>MAST</dt>
         <dd>MAST is a tool for searching biological sequence databases for 
           sequences that contain one or more of a group of known motifs.
-          [<a href="http://meme.nbcr.net/meme/mast-intro.html">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/mast.html?man_type=web">manual</a>]</dd>
         <dt>FIMO</dt>
         <dd>FIMO is a tool for searching biological sequence databases for 
           sequences that contain one or more known motifs.
-          [<a href="http://meme.nbcr.net/meme/fimo-intro.html">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/fimo.html?man_type=web">manual</a>]</dd>
         <dt>GOMO</dt>
         <dd>GOMO is a tool for identifying possible roles (Gene Ontology 
           terms) for DNA binding motifs.
-          [<a href="http://meme.nbcr.net/meme/gomo-intro.html">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/gomo.html?man_type=web">manual</a>]</dd>
         <dt>SpaMo</dt>
         <dd>SpaMo is a tool for inferring possible transcription factor
           complexes by finding motifs with enriched spacings.
-          [<a href="http://meme.nbcr.net/meme/spamo-intro.html">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/spamo.html?man_type=web">manual</a>]</dd>
       </dl>
       <div style="float:right; bottom:0px;">[<a href="javascript:help()">close</a> ]</div>
     </div>
@@ -593,7 +593,7 @@
       <p class="spaced">
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
-        <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
       </p>
       <p>
         If you use DREME in your research please cite the following paper:<br />
@@ -875,7 +875,7 @@
       <div class="subsection">
         <a name="command" />
         <h5>Command line summary</h5>
-        <textarea rows="1" style="width:100%;" readonly="readonly">
+        <textarea rows="5" style="width:100%;" readonly="readonly">
           <xsl:value-of select="/dreme/model/command_line"/>
         </textarea>
         <br />
