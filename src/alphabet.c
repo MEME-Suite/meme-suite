@@ -934,7 +934,7 @@ void average_rc_markov_model(ALPH_T *alph, int order, ARRAY_T *bg) {
  * Load the frequencies that used to be in hash_alph.h
  *
  */
-ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs) {
+ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs, bool translate) {
   const char* MAST_DNA_SYMS = "ABCDGHKMNRSTVWY";
   PROB_T const MAST_DNA_FREQS[] = {
     0.281475655 /* A */, 0.000000649 /* B */, 0.221785822 /* C */,
@@ -954,6 +954,17 @@ ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs) {
     0.064298546 /* V */, 0.013328158 /* W */, 0.000941980 /* X */,
     0.032649745 /* Y */, 0.000021111 /* Z */
   };
+  PROB_T const MAST_XPROT_FREQS[] = {
+    0.06995463 /* A */, 0.00000228 /* B */, 0.02398853 /* C */,
+    0.03950999 /* D */, 0.05199564 /* E */, 0.03955549 /* F */,
+    0.07363406 /* G */, 0.02911862 /* H */, 0.04092760 /* I */,
+    0.05187635 /* K */, 0.09566732 /* L */, 0.01747826 /* M */,
+    0.03216447 /* N */, 0.06506016 /* P */, 0.04180057 /* Q */,
+    0.06748940 /* R */, 0.08353402 /* S */, 0.05231376 /* T */,
+    0.05927076 /* V */, 0.01585647 /* W */, 0.02720962 /* X */,
+    0.02158787 /* Y */, 0.00000413 /* Z */
+  };
+  
   // vars
   const PROB_T *values;
   const char* syms;
@@ -968,7 +979,7 @@ ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs) {
     values = MAST_DNA_FREQS;
     syms = MAST_DNA_SYMS;
   } else if (alph_is_builtin_protein(alph)) {
-    values = MAST_PROT_FREQS;
+    values = (translate ? MAST_XPROT_FREQS : MAST_PROT_FREQS);
     syms = MAST_PROT_SYMS;
   } else {
     value = 1.0 / alph_size_core(alph);

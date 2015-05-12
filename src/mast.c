@@ -955,6 +955,7 @@ skip_motif:
 /**********************************************************************/
 static ARRAY_T* load_background(
   ALPH_T *alph,
+  bool translate,
   STYPE stype,
   const char *bg_source // background model source
 ) {
@@ -970,7 +971,7 @@ static ARRAY_T* load_background(
     // Note that these will not sum to 1 because there are small
     // frequencies assigned to ambiguous characters.
     // This is how MAST used to work so it remains for compatibility
-    bgfreqs = get_mast_frequencies(alph, false);
+    bgfreqs = get_mast_frequencies(alph, false, translate);
     bgorder = 0;
   }
   // round (just because it used to, I don't understand the benefit)
@@ -2085,7 +2086,7 @@ int main (int argc, char *argv[])
   used_count = arraylst_size(all_motifs);
 
   // load the background
-  bgfreqs = load_background(alph, options.stype, options.bfile);
+  bgfreqs = load_background(alph, xlate != NULL, options.stype, options.bfile);
 
   // convert the motifs to LO
   los = convert_2_log_odds(alph, xlate, bgfreqs, all_motifs, false, MAST_RANGE, NULL);

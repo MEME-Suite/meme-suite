@@ -393,10 +393,8 @@ void average_freq_with_complement(ALPH_T *alph, ARRAY_T *freqs);
 /*
  * Load the frequencies that used to be in hash_alph.h
  *
- * Note that unlike get_nrdb_frequencies this loads frequencies for
- * the full extended alphabet.
  */
-ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs);
+ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs, bool translate);
 
 /*
  * Load the non-redundant database frequencies into the array.
