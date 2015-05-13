@@ -74,7 +74,6 @@ PROGS = \
   gomo_highlight \
   llr \
   mast \
-  mast2txt \
   mcast \
   meme2images \
   meme2meme \
@@ -365,11 +364,6 @@ mast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 mast_SOURCES = \
   diagram.c \
   mast.c
-
-mast2txt_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-mast2txt_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-mast2txt_SOURCES = \
-  mast2txt.c
 
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
