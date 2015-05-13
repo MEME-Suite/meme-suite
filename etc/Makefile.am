@@ -42,8 +42,6 @@ SOURCE_ETC_FILES = \
   constants.js.in \
   constants.xsl.in \
   logging.conf.in \
-  mast-to-html.css \
-  mast-to-html.js \
   xsl-wrapper.in
 
 NORMAL_ETC_FILES = \
@@ -77,7 +75,6 @@ NORMAL_ETC_FILES = \
   mast_template.css \
   mast_template.html \
   mast_template.js \
-  mast-to-html.xsl \
   mcast-to-gff3.xsl \
   mcast-to-html.xsl \
   mcast-to-text.xsl \
@@ -108,8 +105,6 @@ BUILT_ETC_FILES = \
   constants.xsl \
   delay_draw.js.xsl \
   logging.conf \
-  mast-to-html.css.xsl \
-  mast-to-html.js.xsl \
   meme.css.xsl \
   motif_logo.js.xsl \
   motif_logo_template.js \
