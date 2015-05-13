@@ -97,16 +97,6 @@ void print_diagram(
   FILE *file                            /* destination file */
 );
 
-void make_block(
-  int m,                        /* motif number */
-  char *strand,                 /* strand */
-  int f,                        /* frame number; f=0 not translating DNA */
-  double thresh,                /* strong motif threshold */
-  double p,                     /* p-value */
-  bool print_p,              /* print p-value in block if true */
-  char *block                   /* put block string here */
-);      
-
 double qfast(
   int n,                        /* number of random variables in product */
   double k                      /* product of random variables */

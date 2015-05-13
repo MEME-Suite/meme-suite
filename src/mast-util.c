@@ -384,6 +384,51 @@ static bool best_hit(
   }
   return (best_index == index);
 } // best_hit 
+ 
+/**********************************************************************/
+/*
+        make_block
+
+        Create a block string:
+
+                [smf(p)] or <smf(p)>
+                        s       strand (optional)
+                        m       motif
+                        f       frame (optional)
+                        (p)     p-value (optional)      
+*/
+/**********************************************************************/
+static void make_block(
+  int m, // motif number 
+  char *strand, // strand 
+  int f, // frame number; f=0 not translating DNA 
+  double thresh, // strong motif threshold 
+  double p, // p-value 
+  bool print_p, // print p-value in block if true 
+  char *block // put block string here 
+)       
+{
+  char left = p < thresh ? '[' : '<';
+  char right = p < thresh ? ']' : '>';
+  bool xlate_dna = (f != 0);
+  char *fnames = "abc"; // frame 1=a, 2=b, 3=c
+
+  if (print_p) { // print p-value 
+    char *bfmt = f ? "%c%s%d%c(%8.2e)%c" : "%c%s%d(%8.2e)%c";
+    if (xlate_dna) { // str., motif, frame 
+      sprintf(block, bfmt, left, strand, m, fnames[f-1], p, right);
+    } else { // strand, motif 
+      sprintf(block, bfmt, left, strand, m, p, right);
+    }
+  } else { // don't print p-value 
+    char *bfmt = f ? "%c%s%d%c%c" : "%c%s%d%c";
+    if (xlate_dna) { // str., motif, frame 
+      sprintf(block, bfmt, left, strand, m, fnames[f-1], right);
+    } else { // strand, motif 
+      sprintf(block, bfmt, left, strand, m, right);
+    }
+  }
+} // make_block 
 
 /**********************************************************************/
 /*
@@ -500,51 +545,6 @@ void print_diagram(
     putc('\n', file);
   }
 } // print_diagram 
- 
-/**********************************************************************/
-/*
-        make_block
-
-        Create a block string:
-
-                [smf(p)] or <smf(p)>
-                        s       strand (optional)
-                        m       motif
-                        f       frame (optional)
-                        (p)     p-value (optional)      
-*/
-/**********************************************************************/
-void make_block(
-  int m, // motif number 
-  char *strand, // strand 
-  int f, // frame number; f=0 not translating DNA 
-  double thresh, // strong motif threshold 
-  double p, // p-value 
-  bool print_p, // print p-value in block if true 
-  char *block // put block string here 
-)       
-{
-  char left = p < thresh ? '[' : '<';
-  char right = p < thresh ? ']' : '>';
-  bool xlate_dna = (f != 0);
-  char *fnames = "abc"; // frame 1=a, 2=b, 3=c
-
-  if (print_p) { // print p-value 
-    char *bfmt = f ? "%c%s%d%c(%8.2e)%c" : "%c%s%d(%8.2e)%c";
-    if (xlate_dna) { // str., motif, frame 
-      sprintf(block, bfmt, left, strand, m, fnames[f-1], p, right);
-    } else { // strand, motif 
-      sprintf(block, bfmt, left, strand, m, p, right);
-    }
-  } else { // don't print p-value 
-    char *bfmt = f ? "%c%s%d%c%c" : "%c%s%d%c";
-    if (xlate_dna) { // str., motif, frame 
-      sprintf(block, bfmt, left, strand, m, fnames[f-1], right);
-    } else { // strand, motif 
-      sprintf(block, bfmt, left, strand, m, right);
-    }
-  }
-} // make_block 
 
 /**********************************************************************/
 /*
@@ -705,114 +705,6 @@ double qfast(
 
   return phi;
 } // qfast 
-
-/**********************************************************************/
-/*
-        init_mast_background
-
-        Determine the BLAST alphabet corresponding to the input alphabet.
-        Set up the hashing functions for the alphabet(s).
-        Read in the background frequencies for letters (or use
-        non-redundant database frequencies if no file name given).
-
-        The background frequency file should contain frequencies
-        for the DNA0 or PROTEIN0 alphabet in the format required
-        by read_markov model.
-
-        Sets
-                blast_alphabet :        the corresponding BLAST alphabet
-                p :                     permutation/substitution matrix
-                                        from alphabet to blast_alphabet
-
-        Returns the background frequencies for the BLAST alphabet.
-*/
-/**********************************************************************/
-/*
-double *init_mast_background(
-  char *bfile,                          // name of background file 
-  const char *alphabet,                 // motif alphabet 
-  STYPE stype,                          // handling of DNA strands 
-  bool translate_dna,                // DNA sequences and protein motifs 
-  char **blast_alphabet,                // corresponding BLAST alphabet 
-  int *p[MAXASCII]                      // permutation/substitution matrix 
-)
-{
-  char *alphabet_copy;
-  int i;
-  int alen, alen0;
-  double *back=NULL, *tmp=NULL, *blast_freqs=NULL, *simple_freqs=NULL;
-  char *bfile_alpha;                            // alphabet in bfile 
-  int order;                                    // order of background 
-  // average reverse complement frequencies
-  // FIXME: tlb (17-jul-2008) Maybe we should use the reverse complement frequencies
-  // for the background in Separate mode and, even, in Combine mode?
-  bool rc = (stype==Separate || stype==Combine);     
-
-  // 
-  //Set up the hashing functions for mapping between letters or codons and
-  //alphabet positions.
-  //
-  setup_hash_alph(DNAB);                        // DNAB to position hashing 
-  setup_hash_alph(PROTEINB);                    // PROTEINB to position hash 
-
-  // 
-  //Determine the alphabet used by the motifs.
-  //Make a permutation/substitution mapping from that alphabet to one
-  //of the BLAST alphabets.
-  //
-  alphabet_copy = strdup(alphabet);
-  *blast_alphabet = get_blast_alphabet(alphabet_copy, p);
-  free(alphabet_copy);
-  alen = strlen(*blast_alphabet);
-
-  //
-  //Set up to translate DNAB to PROTEINB if requested.
-  //
-  if (translate_dna) {
-    if (strcmp(*blast_alphabet, PROTEINB)) {    // motifs must be protein 
-      die("\nThe -dna switch requires protein motifs.  "
-          "Your motif(s) use a DNA alphabet.\n");
-    }
-    setup_hash_dnab2protb();                    // DNAB to PROTEINB hashing 
-  }
-
-  // 
-  //Determine the type of motif alphabet and set it as current
-  //
-  if (!strcmp(*blast_alphabet, DNAB)) { // searching DNA with DNA motifs 
-    blast_freqs =  ntfreq;
-    bfile_alpha = DNA0;
-    setalph(0);                         // DNAB alphabet 
-  } else {
-    if (translate_dna) {                // searching DNA with protein motifs 
-      blast_freqs = frame0;
-    } else {                            // searching protein with protein mtfs
-      blast_freqs = nrfreq;
-    }
-    rc = false;                         // don't average background freqs 
-    bfile_alpha = PROTEIN0;
-    setalph(1);                         // PROTEINB alphabet 
-  }
-
-  // Convert from BLAST to simple alphabet if no bfile given.
-  alen0 = strlen(bfile_alpha);          // length of '0' alphabet 
-  if (!bfile) {
-    Resize(simple_freqs, alen, double);
-    for (i=0; i<alen0; i++) simple_freqs[i] = blast_freqs[hash(bfile_alpha[i])];
-  }
-
-  //
-  //Read in the background probabilities from a Markov model file or the
-  //tmp array using the basic alphabet.  Convert to the BLAST alphabet.
-  //
-  tmp = read_markov_model(bfile, simple_freqs, bfile_alpha, false, rc, &order);
-  Resize(back, alen, double);                   // create results array 
-  for (i=0; i<alen; i++) back[i] = 0;
-  for (i=0; i<alen0; i++) back[hash(bfile_alpha[i])] = tmp[i];
-
-  return(back);
-}
-*/
 
 /**********************************************************************/
 /*
