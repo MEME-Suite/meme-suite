@@ -1290,6 +1290,8 @@ char *mcast_html_string  =
 "          @background_freqs@\n"
 "          </div>\n"
 "          <br />\n"
+"          @computation_time@\n"
+"          <br />\n"
 "        </div>      \n"
 "      <!-- Documentation -->\n"
 "      <span class=\"explain\">\n"
@@ -1507,5 +1509,6 @@ void fimo_print_release_date();
 void fimo_print_command_line();
 void fimo_print_bg_source();
 void fimo_print_background_freqs();
+void fimo_print_computation_time();
 void fimo_print_mcast_match_data();
 ******************/

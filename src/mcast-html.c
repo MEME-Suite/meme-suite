@@ -181,6 +181,10 @@ void mcast_print_command_line(FILE *output, MHMMSCAN_OPTIONS_T *options) {
   fputs(options->command_line, output);
 };
 
+void mcast_print_duration(FILE *output, double duration) {
+  fprintf(output, "Result calculation took %.1g seconds.", duration);
+};
+
 void mcast_print_bg_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {
     if (options->bg_filename == NULL) {
       fputs("non-redundant database", output);

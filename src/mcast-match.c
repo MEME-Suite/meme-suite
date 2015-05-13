@@ -1109,6 +1109,7 @@ void mcast_print_results_as_html(
   int num_motifs,
   int num_seqs, 
   long num_residues,
+  double duration,
   MHMMSCAN_OPTIONS_T *options
 ) {
   assert(options != NULL);
@@ -1192,6 +1193,9 @@ void mcast_print_results_as_html(
           num_matches,
           options
         );
+      }
+      else if (strcmp("computation_time", buffer) == 0) {
+        mcast_print_duration(mcast_file, duration);
       }
     }
   }

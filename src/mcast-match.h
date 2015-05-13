@@ -383,6 +383,7 @@ void mcast_print_results_as_html(
   int num_motifs,
   int num_seqs, 
   long num_residues,
+  double duration,
   MHMMSCAN_OPTIONS_T *options
 );
 

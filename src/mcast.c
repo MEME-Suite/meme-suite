@@ -1138,7 +1138,6 @@ double get_min_max_pvalue(
  * This function writes out the MCAST results as XML, text, gff, and HTML.
 ******************************************************************************/
 static void mcast_print_results(
-  MHMMSCAN_OPTIONS_T *options, 
   SCORE_SET *score_set, 
   EVD_SET evd_set,
   int num_matches,
@@ -1146,7 +1145,9 @@ static void mcast_print_results(
   MHMM_T *hmm, 
   int num_motifs, 
   MOTIF_T *motifs,
-  int num_seqs
+  int num_seqs,
+  double duration,
+  MHMMSCAN_OPTIONS_T *options 
 ) {
 
   BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
@@ -1182,6 +1183,7 @@ static void mcast_print_results(
     num_motifs, 
     num_seqs,
     (long) score_set->total_length,
+    duration,
     options
   );
 
@@ -1420,7 +1422,6 @@ static void mcast(
   start_sys_time = end_sys_time;
 
   mcast_print_results(
-    &scan_options, 
     score_set, 
     evd_set,
     num_matches,
@@ -1428,7 +1429,9 @@ static void mcast(
     hmm, 
     num_motifs, 
     motifs, 
-    num_seqs
+    num_seqs,
+    duration,
+    &scan_options
   );
 
   // Print timing information
