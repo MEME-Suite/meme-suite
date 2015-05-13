@@ -911,6 +911,7 @@ ALPH_T* mhtml2_get_alphabet(void *data) {
 int mhtml2_get_strands(void *data) {
   MHTML2_T *parser;
   parser = ((MHTML2_T*)data);
+  if (parser->data->alphabet == NULL) return 0;
   return (alph_has_complement(parser->data->alphabet) ? parser->data->strands : 0);
 }
 
