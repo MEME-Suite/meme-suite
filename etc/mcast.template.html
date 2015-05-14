@@ -773,7 +773,7 @@
           var space = "";
           var from, to;
           while (o.start > pos) {
-            space += " ";
+            space += "\xA0"
             ++pos;
           }
           if (space.length > 0) {
@@ -805,7 +805,7 @@
           var space = "";
           var from, to;
           while (o.start > pos) {
-            text += " ";
+            text += "\xA0"
             ++pos;
           }
           from = o.start - o.hit.pos;
@@ -829,7 +829,7 @@
           var space = "";
           var from, to;
           while (o.start > pos) {
-            space += " ";
+            space += "\xA0"
             ++pos;
           }
           if (space.length > 0) {
@@ -865,7 +865,7 @@
           var motif_center = Math.floor(o.start + o.length / 2);
           var spacer = "";
           while (pos < motif_center) {
-            spacer += " ";
+            spacer += "\xA0"
             pos++;
           }
           var cell1 = oRow.insertCell(cellindex++);
@@ -921,7 +921,7 @@
           var o = iter.next();
           var end;
           while (o.start > pos) {
-            text += " ";
+            text += "\xA0"
             ++pos;
           }
           if (o.start == o.hit.pos) {
