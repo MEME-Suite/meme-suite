@@ -278,7 +278,8 @@ public class DBList {
     protected Category constructData(ResultSet rset) throws SQLException {
       long id = rset.getLong(1);
       String name = rset.getString(2);
-      return new Category(id, name);
+      long cnt = rset.getLong(3);
+      return new Category(id, name, cnt);
     }
   }
 

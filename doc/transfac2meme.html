@@ -67,12 +67,7 @@
           <script>wropt("2meme-numbers", {"id_source": "TRANSFAC ID"});</script>
           <tr>
             <td class="popt">-use_acc</td><td></td>
-            <td>Use the accession name ("AC" line) instead of the TRANSFAC ID as the motif identifier.</td>
-            <td><script>wrdoc("2meme-numbers-def", {"id_source": "TRANSFAC ID"});</script></td>
-          </tr>
-          <tr>
-            <td class="popt">-use_name</td><td></td>
-            <td>Use the name ("NA" line) instead of the TRANSFAC ID as the motif identifier.</td>
+            <td>Use the accession name instead of the TRANSFAC ID as the motif identifier.</td>
             <td><script>wrdoc("2meme-numbers-def", {"id_source": "TRANSFAC ID"});</script></td>
           </tr>
           <tr>
@@ -91,7 +86,7 @@
             wropt("2meme-bg");
             wropt("2meme-pseudo");
             wropt("2meme-logodds");
-            wropt("2meme-url", {"type": "TRANSFAC ID", "example": "M0001"});
+            wropt("2meme-url", {"type": "TRANSFAC ID", "example": "M0001", "is_transfac": "true"});
           </script>
         </tbody>
       </table>
