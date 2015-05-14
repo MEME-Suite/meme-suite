@@ -46,7 +46,7 @@
         when running MAST on your own computer.</p>
     </div>
     <div class="pop_content" id="pop_sdb_name">
-      <p>The name of the sequence database file.</p>
+      <p>The name of the (FASTA) sequence database file.</p>
     </div>
     <div class="pop_content" id="pop_sdb_count">
       <p>The number of sequences in the database.</p>
@@ -58,7 +58,7 @@
       <p>The date of the last modification to the sequence database.</p>
     </div>
     <div class="pop_content" id="pop_mdb_name">
-      <p>The name of the motif database file.</p>
+      <p>The name of the file containing the (MEME-formatted) motifs used in the search.</p>
     </div>
     <div class="pop_content" id="pop_mdb_lastmod">
       <p>The date of the last modification to the motif database.</p>
@@ -81,7 +81,9 @@
     </div>
     <div class="pop_content" id="pop_diagram" style="width:500px;">
       <p>The block diagram shows the best non-overlapping tiling of motif matches on the sequence.
-         These motif matches are the ones used by MAST to compute the <i>E</i>-value for the sequence.</p>
+         These motif matches are the ones used by MAST to compute the <i>E</i>-value for the sequence.
+         <b>Hovering the mouse cursor over a motif match causes the display of the motif name, 
+         position <i>p</i>-value of the match and other details in the hovering text.</b></p>
       <ul style="padding-left: 1em; margin-top:5px;">
         <li>The length of the line shows the length of a sequence relative to all the other sequences.</li>
         <li>A block is shown where the <a
@@ -97,6 +99,9 @@
           >position <i>p</i>-values</a> of the significant matches that it
         overlaps.</li>
         <li>The position of a block shows where a motif has matched the sequence.</li>
+        <li><b>Complementable alphabets (like DNA) only:</b> Blocks displayed above the line are a match on the given sequence, whereas blocks 
+          displayed below the line are matches to the reverse-complement of the given sequence.</li>
+        <li><b>Complementable alphabets (like DNA) only:</b> When strands are scored separately, then blocks may overlap on opposing strands.</li>
         <li>The width of a block shows the width of the motif relative to the length of the sequence.</li>
         <li>The colour and border of a block identifies the matching motif as in the legend. 
           <b>Note: You can change the color of a motif by clicking on the motif in the legend.</b></li>
@@ -104,15 +109,10 @@
           taller blocks are more significant. The height is calculated to be proportional 
           to the negative logarithm of the <a href="javascript:help_refine('pop_pos_pvalue')" >position <i>p</i>-value</a>, 
           truncated at the height for a <i>p</i>-value of 1e-10.</li>
-        <li>Hovering the mouse cursor over the block causes the display of the motif name 
-            and other details in the hovering text.</li>
-        <li><b>Complementable alphabets (like DNA) only:</b> Blocks displayed above the line are a match on the given sequence, whereas blocks 
-          displayed below the line are matches to the reverse-complement of the given sequence.</li>
-        <li><b>Complementable alphabets (like DNA) only:</b> When strands are scored separately, then blocks may overlap on opposing strands.</li>
       </ul>
     </div>
     <div class="pop_content" id="pop_sequence_description">
-      <p>The description appearing after the identifier in the fasta file used to specify the sequence.</p>
+      <p>The description appearing after the identifier in the FASTA file used to specify the sequence.</p>
     </div>
     <div class="pop_content" id="pop_combined_pvalue">
       <p>The <a href="javascript:help_refine('pop_seq_comb_pvalue')"
@@ -295,18 +295,28 @@
     <div class="box">
       <h4>Top Scoring Sequences</h4>
       <div class="pad">
-        <p>
-        Each of the following <script>document.write(data.sequences.length);</script> sequences has an <i>E</i>-value less than 
-        <script>document.write(data.settings.max_seq_evalue);</script>.<br />
-        The motif matches shown have a position p-value less than <script>document.write(data.settings.max_weak_pvalue);</script>.<br />
-        <b>Click on the arrow</b> (&#8615;) next to the <i>E</i>-value to view more information about a sequence.
-        </p>
+        <script>
+          // Don't output a table if there are no significant sequences.
+          var string = '';
+	  if (data.sequences.length == 0) {
+            string += '<p><div class="help" data-topic="pop_sequence_evalue"></div>';
+            string += ' No sequences have an <i>E</i>-value</a> less than ' + data.settings.max_seq_evalue + '.</p>\n';
+            string += '<p>You might want to rerun the search with a higher <i>E</i>-value threshold </br \>\n';
+            string += '(under "Advanced options" in the MAST web input form or using <tt>-ev</tt> on the MAST command-line).</p>\n';
+	  } else {
+            string += '<p>Each of the following ' + data.sequences.length + ' sequences has an <i>E</i>-value less than\n';
+            string += data.settings.max_seq_evalue + '.<br />\n';
+            string += 'The motif matches shown have a position <i>p</i>-value less than ' + data.settings.max_weak_pvalue + '.<br />\n';
+            string += '<b>Click on the arrow</b> (&#8615;) next to the <i>E</i>-value to view more information about a sequence.</p>\n';
+          }
+          document.write(string);
+        </script>
         <div id="seqs_legend_top" class="legend_container"></div>
         <table id="seqs_table" class="seqs_table">
         </table>
         <div id="seqs_legend_bottom" class="legend_container"></div>
       </div>
-      <script>make_seq_table();</script>
+      <script>if (data.sequences.length > 0) { make_seq_table(); }</script>
     </div>
 
     <div id="inputs" class="header">
@@ -389,7 +399,7 @@
       <div id="nos_sec">
         <h4 id="nos">Nominal Order and Spacing <div class="help" data-topic="pop_nos"></div></h4>
         <div class="pad">
-          <p>The expected order and spacing of the motifs.</p>
+          <p>The expected order and spacing of the motifs (as specified by you).</p>
           <table class="nos_table" id="nos_table"></table>
         </div>
       </div>
