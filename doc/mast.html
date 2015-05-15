@@ -63,7 +63,7 @@
       <div class="indent">
         <h4>Motif File</h4>
         <div class="indent">
-          <p>A file containing <a href="meme-format.html">MEME formatted motifs</a>.
+          <p>A query file containing <a href="meme-format.html">MEME formatted motifs</a>.
           Outputs from MEME and DREME are supported, as well as Minimal MEME
           Format. You can convert many other motif formats to MEME format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
@@ -84,56 +84,47 @@
 
       <h3>Output</h3>
       <div class="indent">
-        <p>MAST outputs an XML file which can then be converted into HTML or
-        text format. The XML file is designed for machine processing and the
-        HTML file is designed for human viewing. The text format is available
-        for backwards compatibility though due to design decisions made to
-        optimise the XML for HTML generation the output for separate scoring
-        mode is not identical and some options were removed.</p>
-
-        <p>MAST outputs three things:</p>
-        <ol>
-          <li>The names of the high-scoring sequences sorted by the strength of
-          the combined match of the sequence to all of the motifs in the
-          group.</li>
-          <li>Motif diagrams showing the order and spacing of the motifs within
-          each matching sequence.</li>
-          <li>Detailed annotation of each matching sequence showing the sequence
-          and the locations and strengths of matches to the motifs.</li>
-        </ol>
-        
         <p>MAST works by calculating match scores for each sequence in the
         database compared with each of the motifs in the group of motifs you
         provide. For each sequence, the match scores are converted into various
         types of <i>p</i>-values and these are used to determine the overall
         match of the sequence to the group of motifs and the probable order and
         spacing of occurrences of the motifs in the sequence.</p>
+
+        <p>MAST outputs its results as HTML, XML and plain text.
+        The HTML file is designed for human viewing. 
+        and the XML file is designed for machine processing.
+        The text format is available for backwards compatibility with earlier
+        versions of MAST.</p>
+
+        <p>The MAST HTML output contains:</p>
+        <ol>
+          <li>A summary of the MOTIFS in the input, including their sequence
+	  logos, and a correlation matrix indicating how similar each pair of motifs is
+          to help avoid including redundant motifs that would bias the query.</li>
+          <li>The SEARCH RESULTS showing the sequences with significant
+          overall matches to the motifs in the query.  The sequences are
+	  sorted by their match <i>E</i>-values, and each sequence is accompanied by
+          a motif block diagram showing the order and spacing of the matches
+          to the query motifs.  Further details about each of the motif matches
+          is available by clicking near the desired sequence.</li>
+          <li>The INPUTS & SETTINGS used in the query to MAST.  These
+	  include a description of the sequences alphabet, a description of
+	  the sequence file, a description of the query motif file and 
+          other settings that affect how MAST runs.</li>
+        </ol>
         
-        <p>MAST generates a human readable file from the XML output containing:</p>
-        <ul>
-          <li>the version of MAST and the date it was built,</li>
-          <li>the reference to cite if you use MAST in your research,</li>
-          <li>a description of the databases and motifs used in the search,</li>
-          <li>an explanation of the result,</li>
-          <li>the sequences identifier and score sorted by score matching the
-          group of motifs above a stated level of statistical significance,</li>
-          <li>motif diagrams showing the order and spacing of occurrences of the
-          motifs in the significant sequences and,</li>
-          <li>annotated sequences showing the positions and <i>p</i>-values of
-          all motif occurrences in each of the high-scoring sequences.</li>
-        </ul>
-        <p>The HTML version is the recommended version for human reading and has
-        all sections documented however the text version has no documentation
-        for the first section. That section lists each motif along with the
-        sequence that would achieve the best possible match score. In order to
-        avoid biased scores when multiple motif scores are combined, MAST also
-        computes the pairwise correlations between each pair of motifs. The
+        <p>In order to avoid biased scores when multiple motif scores are combined, MAST 
+        computes the pairwise correlations between each pair of motifs and displays
+        it in the MOTIFS section of its HTML output. The
         correlation between two motifs is the maximum sum of Pearson's
-        correlation coefficients for aligned columns divided by the width of the
+        correlation coefficients for aligned columns, divided by the width of the
         shorter motif. The maximum is found by trying all alignments of the two
         motifs. Motifs with correlations below 0.60 have little effect on the
         accuracy of the combined scores. Pairs of motifs with higher
-        correlations should be removed from the query.</p>
+        correlations should be removed from the query.  This is done by
+        default on the MAST web server, and can be requested via an option
+        when MAST is run from the command line.</p>
 
       </div>
       <h3>Options</h3>
@@ -155,12 +146,12 @@
               <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
               <td>A file with background frequencies of letters. This expects a
                 <a href="bfile-format.html">markov background model</a>.</td>
-              <td>Uses predefined background frequencies from NRD.</td>
+              <td>Uses predefined background frequencies from the non-redundant database.</td>
             </tr>
             <tr>
               <td class="popt">-dblist</td><td></td>
-              <td>Interpret the sequence file as a <a href="#dblist">list of
-              FASTA-formatted databases</a></td>
+              <td>Interpret the sequence file as a 
+                <a href="#dblist">list of file names of FASTA-formatted databases</a></td>
               <td></td>
             </tr>
           </tbody>
@@ -174,8 +165,12 @@
             </script>
             <tr>
               <td class="popt">-hit_list</td><td></td>
-              <td>Write a machine-readable list of all hits to standard output.
-              No other output is created.</td>
+              <td>Write a machine-readable (plain text) list of all non-overlapping
+              motif matches (or just the single best hit for each motif,
+              see <span class="popt">-best</span>, below)
+              to standard output.  No other output is created.
+              See the section titled <b>Hit List</b> below for details of the
+	      output format.</td>
               <td></td>
             </tr>
           </tbody>
@@ -209,27 +204,33 @@
               <td class="popt">-diag</td><td><span class="pdat">diagram</span></td>
               <td>The nominal order an spacing of motifs is specified by
               <span class="pdat">diagram</span>, which is a block diagram. MAST
-              uses the order and spacing to refine the p-values of motif sites.
-              In the diagram motifs should be referred to by their position in the
-              file; for example for motifs in positions 1 and 2, separated by a
-              gap of 5 the diagram would be "[1]-5-[2]".</td>
-              <td></td>
+              uses the prefered order and spacing to compute the "spacing <i>p</i>-value"
+              for any observed motif spacing in a sequence.  The spacing <i>p</i>-value
+              is treated as though it were an additional motif in computing the
+              sequence <i>E</i>-value.
+              In the diagram, motifs should be referred to by their <b>position</b> in the
+              motif file, not by their name. For example, if motifs number 1 and 2 typically occur separated
+              gap of 5, with motif 2 site preceeding the motif 1 site, 
+              the diagram would be <code>[2]-5-[1]</code>.  Each input motif may be specified
+	      at most once in the diagram.</td>
+              <td>Sequence <i>E</i>-values ignore motif order and spacing.</td>
             </tr>
           </tbody>
           <tbody>
             <tr>
-              <th colspan="4">DNA Only Options</th>
+              <th colspan="4">Options for Alphabets with Complements (e.g., DNA)</th>
             </tr>
             <tr>
               <td class="popt">-norc</td><td></td>
-              <td>Do not score the reverse complement DNA strand. This option is
+              <td>Do not score the reverse complement strand. This option is
               not compatible with the <span class="popt">-sep</span> or
               <span class="popt">-dna</span> options.</td>
-              <td></td>
+              <td>The <i>p</i>-value of a motif site is the minimum of
+              its <i>p</i>-values on the two strands.</td>
             </tr>
             <tr>
               <td class="popt">-sep</td><td></td>
-              <td>Score the reverse complement DNA strand as a separate
+              <td>Score the reverse complement strand as a separate
               sequence. This option is not compatible with the
               <span class="popt">-norc</span> or
               <span class="popt">-dna</span> options.</td>
@@ -237,7 +238,7 @@
             </tr>
             <tr>
               <td class="popt">-dna</td><td></td>
-              <td>Translate the DNA sequences to protein so protein motifs may
+              <td>(DNA sequences only) Translate the DNA sequences to protein so protein motifs may
               be scanned. The motifs must be protein and the sequences must be
               DNA. This option is not compatible with 
               <span class="popt">-norc</span> or
@@ -280,12 +281,6 @@
               <td></td>
             </tr>
             <tr>
-              <td class="popt">-best</td><td></td>
-              <td>Include only the best motif hits in
-              <span class="popt">-hit_list</span> diagrams</td>
-              <td></td>
-            </tr>
-            <tr>
               <td class="popt">-seqp</td><td></td>
               <td>Use SEQUENCE <i>p</i>-values for motif thresholds.</td>
               <td>use POSITION <i>p</i>-values for motif thresholds.</td>
@@ -296,44 +291,64 @@
               <th colspan="4">Miscellaneous</th>
             </tr>
             <tr>
+              <td class="popt">-best</td><td></td>
+              <td>Include only the best motif hits in the list of motif sites
+              generated by <span class="popt">-hit_list</span>.
+              This option has no effect unless <span class="popt">-hit_list</span>
+              is specified.</td>
+              <td>All non-overlapping motif sites are listed in the
+	      <span class="popt">-hit_list</span> text output.</td>
+            </tr>
+            <tr>
               <td class="popt">-mf</td><td><span class="pdat">mf</span></td>
               <td>In results use <span class="pdat">mf</span> as motif file name.</td>
-              <td></td>
+              <td>The actual name of the motif file is used.</td>
             </tr>
             <tr>
               <td class="popt">-df</td><td><span class="pdat">df</span></td>
               <td>In results use <span class="pdat">df</span> as database name.
               This option is ignored when <span class="popt">-dblist</span> is
               specified.</td>
-              <td></td>
+              <td>The actual name of the sequence file is used.</td>
             </tr>
             <tr>
               <td class="popt">-dl</td><td><span class="pdat">dl</span></td>
-              <td>In results use <span class="pdat">dl</span> as link to search
-                sequence names. The token SEQUENCEID is replaced with the FASTA
-                sequence ID. This is ignored when
-                <span class="popt">-dblist</span> is specified.</td>
-              <td></td>
+              <td>If there is on-line annotation for the sequences in your
+              sequence file that can be accessed via a link of the form
+              <tt>"http://anything?anything=anythingSEQUENCEIDanything"</tt>, 
+              you can have MAST link each sequence ID in its results to its annotation. 
+              The actual FASTA sequence ID of the sequence will be used
+	      to replace the token <tt>SEQUENCEID</tt> in the
+              pattern <span class="pdat">dl</span> that you specify.
+              This is option is ignored when <span class="popt">-dblist</span> 
+              is specified.</td>
+              <td>Sequence IDs in the results are not linked to anything.</td>
             </tr>
             <tr>
               <td class="popt">-minseqs</td><td><span class="pdat">ms</span></td>
-              <td>The lower bound on the number of sequences in the database.</td>
-              <td></td>
+              <td>The lower bound on the number of sequences in the database.
+              This will reduce the amount of memory required by MAST.</td>
+              <td>MAST uses more memory.</td>
             </tr>
             <tr>
               <td class="popt">-nostatus</td><td></td>
               <td>Do not print progress updates to standard error.</td>
-              <td></td>
+              <td>Progress updates are printed to standard error.</td>
             </tr>
             <tr>
               <td class="popt">-notext</td><td></td>
-              <td>Do not create text output.</td>
-              <td></td>
+              <td>Do not create plain text output.</td>
+              <td>MAST creates HTML, XML and plain text output.</td>
             </tr>
             <tr>
               <td class="popt">-nohtml</td><td></td>
               <td>Do not create HTML output.</td>
-              <td></td>
+              <td>MAST creates HTML, XML and plain text output.</td>
+            </tr>
+            <tr>
+              <td class="popt">-version</td><td></td>
+              <td>Display the version and exit.</td>
+              <td>Run as normal.</td>
             </tr>
           </tbody>
         </table>
@@ -430,8 +445,8 @@
         for the actual composition of each sequence in the database.  This option
         can increase search time substantially due to the need to compute
         a different score distribution for each high-scoring sequence.
-        With this option and DNA sequences, the positive and reverse complement
-        strand frequencies are <i>not</i> averaged together.
+        With this option and sequences on an alphabet with complements (e.g., DNA), 
+        the positive and reverse complement strand frequencies are <i>not</i> averaged together.
         </li>
       </ol>
 
@@ -440,7 +455,7 @@
       a motif is defined as the probability of a randomly selected position in a
       randomly generated sequence having a match score at least as large
       as that of the given position. 
-      <b>Note:</b> If MAST is combining reverse complement DNA strands,
+      <b>Note:</b> If MAST is combining reverse complement strands,
       the position <i>p</i>-value is <b>not</b> corrected for multiple tests.</p>
 
       <h4>Sequence <i>p</i>-value</h4>
@@ -471,7 +486,7 @@
       <i>E</i>-value. The value of <i>E</i> is set to 10 for the WEB server but
       is user-selectable in the downloadable version of MAST.</p>
 
-      <h3>Motif Diagrams</h3>
+      <h3>Motif Diagrams (Plain text output only.)</h3>
       <p>Motif diagrams show the order and spacing of non-overlapping matches to
       the motifs in each high-scoring sequence. Motif occurrences are determined
       based on the position <i>p</i>-value of matches to the motif. Strong

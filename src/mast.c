@@ -358,7 +358,7 @@ static double calc_p_value(
       long mind; // minimum spacing that fits seq 
       long maxd; // maximum spacing that fits seq 
 
-      // get absolute error: diffence between observed and nominal spacing 
+      // get absolute error: difference between observed and nominal spacing 
       err = abs(space[i] - (best_loc[mi] - best_loc[mim1]));
 
       // get the average motif width and maximum number of placements 
@@ -1046,7 +1046,11 @@ static void print_db_hit_list(
   TILING tiling; // tiling and diagram of sequence 
   int nseqs = 0;
 
-  fprintf(mast_out,"# All non-overlapping hits in all sequences from \"%s\".\n", db->name);
+  if (opts->best_motifs) {
+    fprintf(mast_out,"# Best single (non-overlapping) hit for each motif in all sequences from \"%s\".\n", db->name);
+  } else {
+    fprintf(mast_out,"# All non-overlapping hits in all sequences from \"%s\".\n", db->name);
+  }
   fprintf(mast_out,"# sequence_name motif hit_start hit_end score hit_p-value\n");
 
   while (read_sequence(alph, db->file, &sample_name, &id, &sequence, &length)) {
@@ -1777,42 +1781,42 @@ static void usage(char *format, ...) {
     "USAGE: mast [options] <motif file> <sequence file>\n"
     "\n"
     "   Options:\n"
-    "     --bfile <bf>    read background frequencies from <bf>\n"
-    "     --dblist        the file specified as database contains a list of databases\n"
-    "     --o <dir>       directory to output mast results\n"
-    "     --oc <dir>      directory to output mast results with overwriting allowed\n"
-    "     --hit_list      print only a list of non-overlapping hits to stdout\n"
-    "     --remcorr      remove highly correlated motifs from query\n"
-    "     --m <id>        use only motif(s) named <id> (overrides -mev);\n"
+    "     -bfile <bf>    read background frequencies from <bf>\n"
+    "     -dblist        the file specified as database contains a list of databases\n"
+    "     -o <dir>       directory to output mast results\n"
+    "     -oc <dir>      directory to output mast results with overwriting allowed\n"
+    "     -hit_list      print only a list of non-overlapping hits to stdout\n"
+    "     -remcorr      remove highly correlated motifs from query\n"
+    "     -m <id>        use only motif(s) named <id> (overrides -mev);\n"
     "                      can be repeated\n"
-    "     --mi <m>        use only motif(s) numbered <m> (overrides -mev);\n"
+    "     -mi <m>        use only motif(s) numbered <m> (overrides -mev);\n"
     "                      can be repeated\n"
-    "     --c <count>     only use the first <count> motifs or all motifs\n"
+    "     -c <count>     only use the first <count> motifs or all motifs\n"
     "                      when <count> is zero\n"
-    "     --mev <mev>     use only motifs with E-values less than <mev>\n"
-    "     --diag <diag>   nominal order and spacing of motifs\n"
-    "     --norc          do not score reverse complement DNA strand\n"
-    "     --sep           score reverse complement DNA strand as a separate sequence\n"
-    "     --dna           translate DNA sequences to protein\n"
-    "     --comp          adjust p-values and E-values for sequence composition\n"
-    "     --ev <ev>       print results for sequences with E-value < <ev>;\n"
+    "     -mev <mev>     use only motifs with E-values less than <mev>\n"
+    "     -diag <diag>   nominal order and spacing of motifs\n"
+    "     -norc          do not score reverse complement DNA strand\n"
+    "     -sep           score reverse complement DNA strand as a separate sequence\n"
+    "     -dna           translate DNA sequences to protein\n"
+    "     -comp          adjust p-values and E-values for sequence composition\n"
+    "     -ev <ev>       print results for sequences with E-value < <ev>;\n"
     "                      default: %g\n"
-    "     --mt <mt>       show motif matches with p-value < mt; default: %g\n"
-    "     --w             show weak matches (mt < p-value < mt*10) in angle brackets\n"
-    "     --best          include only the best motif in diagrams;\n"
+    "     -mt <mt>       show motif matches with p-value < mt; default: %g\n"
+    "     -w             show weak matches (mt < p-value < mt*10) in angle brackets\n"
+    "     -best          include only the best motif in diagrams;\n"
     "                      hit_list mode only\n"
-    "     --seqp          use SEQUENCE p-values for motif thresholds\n"
+    "     -seqp          use SEQUENCE p-values for motif thresholds\n"
     "                      default: use POSITION p-values\n"
-    "     --mv <mf>       in results use <mf> as motif file name\n"
-    "     --df <df>       in results use <df> as database name; ignored when\n"
+    "     -mv <mf>       in results use <mf> as motif file name\n"
+    "     -df <df>       in results use <df> as database name; ignored when\n"
     "                      option -dblist is specified\n"
-    "     --dl <dl>       in results use <dl> as link to search sequence names;\n"
+    "     -dl <dl>       in results use <dl> as link to search sequence names;\n"
     "                      ignored when -dblist specified\n"
-    "     --minseqs <ms>  lower bound on number of sequences in db\n"
-    "     --nostatus      do not print progress report\n"
-    "     --notext        do not generate text output\n"
-    "     --nohtml        do not generate html output\n"
-    "     --version       print the version and exit\n"
+    "     -minseqs <ms>  lower bound on number of sequences in db\n"
+    "     -nostatus      do not print progress report\n"
+    "     -notext        do not generate text output\n"
+    "     -nohtml        do not generate html output\n"
+    "     -version       print the version and exit\n"
     ;
   if (format) {
     va_start(argp, format);
@@ -1846,7 +1850,7 @@ static void process_arguments(int argc, char **argv, MAST_OPTIONS_T *options) {
     {"dblist", no_argument, NULL, OPT_DBLIST},
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
-    {"hitlist", no_argument, NULL, OPT_HITLIST},
+    {"hit_list", no_argument, NULL, OPT_HITLIST},
     {"remcorr", no_argument, NULL, OPT_REMCORE},
     {"m", required_argument, NULL, OPT_M},
     {"mi", required_argument, NULL, OPT_MI},
