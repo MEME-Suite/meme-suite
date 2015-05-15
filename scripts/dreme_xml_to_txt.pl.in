@@ -12,7 +12,7 @@ use strict;
 use warnings;
 
 use Cwd qw(abs_path);
-use Fcntl qw(O_CREAT O_RDONLY O_WRONLY SEEK_SET);
+use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
 use File::Spec::Functions qw(tmpdir);
 use File::Temp qw(tempfile);
@@ -323,7 +323,7 @@ sub main {
   my $opts = &arguments();
   # open the output file
   my $fh;
-  sysopen($fh, $opts->{TXT_PATH}, O_WRONLY | O_CREAT) or die("Failed to open file \"$opts->{TXT_PATH}\" for writing\n");
+  sysopen($fh, $opts->{TXT_PATH}, O_WRONLY | O_CREAT | O_TRUNC) or die("Failed to open file \"$opts->{TXT_PATH}\" for writing\n");
   # transform the XML into text
   &transform_data($opts, $fh);
 }
