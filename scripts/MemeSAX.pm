@@ -1,13 +1,12 @@
 package MemeSAX;
 
+use base 'CheckingSAX';
+
 use strict;
 use warnings;
 
-require Exporter;
-our @ISA = qw(Exporter);
-our @EXPORT_OK = qw();
-
-use XML::Parser::Expat;
+use CheckingSAX;
+use Alphabet;
 
 my $any_re = qr/^(.*)$/;
 my $sci_re = qr/[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?/;
@@ -25,11 +24,6 @@ my $text_re = qr/^(.*\S.*)$/;
 my $nospace_re = qr/^(\S+)$/;
 my $sym_re = qr/[A-Za-z0-9\.\*\-]/;
 my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
-
-my $RPT_ONE = 0; # occur once only (default)
-my $RPT_OPT = 1; # optionally occur once
-my $RPT_ALO = 2; # repeat one or more times
-my $RPT_ANY = 3; # repeat any number of times
 
 my $ST_IN_SITE = [{ELE => 'letter_ref', RPT => $RPT_ALO, ATRS => [
       {ATR => 'letter_id', VAL => $sym_id_re}]}];
@@ -74,7 +68,15 @@ my $ST_IN_LFREQS = [
       {ELE => 'value', NAME => 'lf_aa_value', RPT => $RPT_ALO, ATRS => [
           {ATR => 'letter_id', VAL => $sym_id_re}
         ], VAL => $num_trim_re}]}];
-my $ST_IN_ALPHABET = [{ELE => 'letter', NAME => 'alphabet_letter', RPT => $RPT_ALO, START => \&_start_ele_alphabet_letter}];
+my $ST_IN_ALPHABET = [{ELE => 'letter', NAME => 'alphabet_letter', RPT => $RPT_ALO, ATRS => [
+      {ATR => 'id', VAL => $text_re},
+      {ATR => 'symbol', VAL => qr/^($sym_re)$/},
+      {ATR => 'aliases', OPT => qr/^($sym_re+)$/},
+      {ATR => 'complement', OPT => qr/^($sym_re)$/},
+      {ATR => 'equals', OPT => qr/^($sym_re*)$/},
+      {ATR => 'name', OPT => $text_re},
+      {ATR => 'colour', OPT => \&_value_colour},
+    ]}];
 my $ST_IN_SSS = [{ELE => 'scanned_sites', RPT => $RPT_ALO, TO => $ST_IN_SSITES, ATRS => [
       {ATR => 'sequence_id', VAL => $text_re},
       {ATR => 'pvalue', VAL => $num_re},
@@ -95,7 +97,7 @@ my $ST_IN_MOTIFS = [{ELE => 'motif', RPT => $RPT_ANY, TO => $ST_IN_MOTIF, ATRS =
 my $ST_IN_MODEL = [
   {ELE => 'command_line', VAL => $trim_re},
   {ELE => 'host', VAL => $trim_re},
-  {ELE => 'type', VAL => qr/^\s*(anr|oops|tcm|zoops)\s*$/, END => \&_end_ele_type}, # END fn converts anr to tcm
+  {ELE => 'type', VAL => \&_value_modtype},
   {ELE => 'nmotifs', VAL => $int_trim_re},
   {ELE => 'evalue_threshold', VAL => $pos_num_trim_re},
   {ELE => 'object_function', VAL => $trim_re}, #TODO stricter RE
@@ -111,8 +113,8 @@ my $ST_IN_MODEL = [
   # End of "new" (currently unused) values
   {ELE => 'wg', RPT => $RPT_OPT, VAL => $num_trim_re},
   {ELE => 'ws', RPT => $RPT_OPT, VAL => $num_trim_re},
-  {ELE => 'endgaps', RPT => $RPT_OPT, VAL => qr/^\s*(no|yes)\s*$/, END => \&_end_ele_endgaps}, # END fn converts yes/no into 1/0
-  {ELE => 'substring', VAL => qr/^\s*(no|yes)\s*$/, END => \&_end_ele_substring}, # END fn converts yes/no into 1/0
+  {ELE => 'endgaps', RPT => $RPT_OPT, VAL => \&_value_yesno},
+  {ELE => 'substring', VAL => \&_value_yesno},
   {ELE => 'minsites', VAL => $int_trim_re},
   {ELE => 'maxsites', VAL => $int_trim_re},
   {ELE => 'wnsites', VAL => $num_trim_re},
@@ -132,7 +134,11 @@ my $ST_IN_MODEL = [
   {ELE => 'background_frequencies', TO => $ST_BGFREQS, 
     ATRS => [{ATR => 'source', VAL => $text_re}]}];
 my $ST_IN_TRSET = [ # training set
-  {ELE => 'alphabet', TO => $ST_IN_ALPHABET, START => \&_start_ele_alphabet},
+  {ELE => 'alphabet', TO => $ST_IN_ALPHABET, ATRS => [
+      {ATR => 'id', OPT => qr/^(nucleotide|amino-acid)$/},
+      {ATR => 'length', OPT => $int_re},
+      {ATR => 'name', OPT => $text_re}
+    ], START => \&_start_ele_alphabet},
   {ELE => 'sequence', RPT => $RPT_ALO, ATRS => [
       {ATR => 'id', VAL => $text_re},
       {ATR => 'name', VAL => $text_re},
@@ -148,340 +154,34 @@ my $ST_IN_MEME = [
   {ELE => 'scanned_sites_summary', RPT => $RPT_OPT, TO => $ST_IN_SSS, ATRS => [
       {ATR => 'p_thresh', VAL => $num_re}]}];
 my $ST_START = [
-  {ELE => 'MEME', RPT => $RPT_ONE, TO => $ST_IN_MEME, START => \&_start_ele_meme}];
+  {ELE => 'MEME', NAME => 'meme', RPT => $RPT_ONE, TO => $ST_IN_MEME, ATRS => [
+      {ATR => 'version', VAL => qr/^(\d+\.\d+\.\d+)$/},
+      {ATR => 'release', VAL => $text_re}
+    ], START => \&_start_ele_meme}];
 
-sub new {
-  my $classname = shift;
-  my $self = {};
-  bless($self, $classname);
-  $self->_init(@_);
-  return $self;
+#
+# Return the defininition of a MEME XML file.
+#
+sub _xml_def {
+  return $ST_START;
 }
 
 #
-# Callbacks are
-# start_meme
-# end_meme
-# start_training_set
-# end_training_set
-# start_alphabet
-# end_alphabet
-# handle_alphabet_letter
-# start_ambigs
-# end_ambigs
-# handle_ambigs_letter
-# handle_sequence
-# start_letter_frequencies
-# end_letter_frequencies
-# start_lf_alphabet_array
-# end_lf_alphabet_array
-# handle_lf_aa_value
-# start_model
-# end_model
-# handle_command_line
-# handle_host
-# handle_type
-# handle_nmotifs
-# handle_evalue_threshold
-# handle_object_function
-# handle_min_width
-# handle_max_width
-# handle_wg
-# handle_ws
-# handle_endgaps
-# handle_substring
-# handle_minsites
-# handle_maxsites
-# handle_wnsites
-# handle_spmap
-# handle_spfuzz
-# handle_prior
-# handle_beta
-# handle_maxiter
-# handle_distance
-# handle_num_sequences
-# handle_num_positions
-# handle_seed
-# handle_seqfrac
-# handle_strands
-# handle_priors_file
-# handle_reason_for_stopping
-# start_background_frequencies
-# end_background_frequencies
-# start_bf_alphabet_array
-# end_bf_alphabet_array
-# handle_bf_aa_value
-# start_motifs
-# end_motifs
-# start_motif
-# end_motif
-# start_scores
-# end_scores
-# start_sc_alphabet_matrix
-# end_sc_alphabet_matrix
-# start_sc_am_alphabet_array
-# end_sc_am_alphabet_array
-# handle_sc_am_aa_value
-# start_probabilities
-# end_probabilities
-# start_pr_alphabet_matrix
-# end_pr_alphabet_matrix
-# start_pr_am_alphabet_array
-# end_pr_am_alphabet_array
-# handle_pr_am_aa_value
-# handle_regular_expression
-# start_contributing_site
-# end_contributing_site
-# handle_left_flank
-# start_site
-# end_site
-# handle_letter_ref
-# handle_right_flank
-# start_scanned_sites_summary
-# end_scanned_sites_summary
-# start_scanned_sites
-# end_scanned_sites
-# handle_scanned_site
-# 
+# Split the version into the three numbers
+# Keep the release attribute unmodified.
 #
-#
-#
-#
-sub setHandlers {
-  my $self = shift;
-  my %handlers = @_;
-  my ($key, $value);
-  while (($key, $value) = each(%handlers)) {
-    $self->{handlers}->{$key} = $value;
-  }
-}
-
-sub parse_more {
-  my $self = shift;
-  my ($buffer) = @_;
-  if (@{$self->{errors}}) {
-    die("Unable to parse more as there are unhandled errors:\n" . join("\n", @{$self->{errors}}));
-  }
-  $self->{parser}->parse_more($buffer);
-}
-
-sub parse_done {
-  my $self = shift;
-  if (@{$self->{errors}}) {
-    die("Unable to finish parsing as there are unhandled errors:\n" . join("\n", @{$self->{errors}}));
-  }
-  $self->{parser}->parse_done();
-}
-
-sub has_errors {
-  my $self = shift;
-  return scalar(@{$self->{errors}});
-}
-
-sub get_errors {
-  my $self = shift;
-  return @{$self->{errors}};
-}
-
-sub _init {
-  my $self = shift;
-  my ($userdata, %handlers) = @_;
-
-  my $parser = new XML::Parser::ExpatNB; # non blocking parser
-  $parser->setHandlers(Start => sub {$self->_handle_start(@_);});
-  $parser->setHandlers(End => sub {$self->_handle_end(@_);});
-  $parser->setHandlers(Char => sub {$self->_handle_char(@_);});
-  $self->{parser} = $parser;
-  $self->{userdata} = $userdata;
-  $self->{handlers} = {};
-  $self->{expected} = [];
-  $self->{errors} = [];
-  $self->{text} = undef;
-  $self->_expand($ST_START);
-  &setHandlers($self, %handlers);
-}
-
-sub _expand {
-  my $self = shift;
-  my ($state) = @_;
-  my @substates = @{$state};
-  for (my $i = scalar(@substates) - 1; $i >= 0; $i--) {
-    my $expect = {%{$substates[$i]}, SEEN => 0};
-    $expect->{RPT} = 0 unless(defined($expect->{RPT}));
-    push(@{$self->{expected}}, $expect);
-  }
-}
-
-sub _find {
-  my $self = shift;
-  my ($element) = @_;
-  my $top;
-  # make sure the element is expected
-  while (1) {
-    $top = ${$self->{expected}}[-1];
-    die("Unexpected element " . $element . "\n") unless (defined($top));
-    # break out of loop if we've found the element
-    last if ($top->{ELE} eq $element);
-    # make sure this element can be discarded
-    unless ($top->{SEEN} > 0 || $top->{RPT} == $RPT_OPT || $top->{RPT} == $RPT_ANY) {
-      die("Missing element " . $top->{ELE} . "\n"); 
-    }
-    pop(@{$self->{expected}});
-  }
-  return $top;
-}
-
-sub _handle_start {
-  my $self = shift;
-  my ($expat, $element, @attr_pairs) = @_;
-
-  my $top = $self->_find($element);
-  # check that we can have more of this element
-  unless ($top->{SEEN} == 0 || $top->{RPT} == $RPT_ALO || $top->{RPT} == $RPT_ANY) {
-    die("Too many of element " . $top->{ELE} . "\n");
-  }
-  # increment the sighting count
-  $top->{SEEN} += 1;
-  # process
-  if (defined($top->{START})) {
-    # the method for processing the attributes is complex or has some side effect
-    # so it must be handled by a subroutine
-    $top->{PARAMS} = [$top->{START}($self, @attr_pairs)];
-  } else {
-    my %values = @attr_pairs;
-    my @expected = (defined($top->{ATRS}) ? @{$top->{ATRS}} : ());
-    my @params = ();
-    for (my $i = 0; $i < scalar(@expected); $i++) {
-      my $expect = $expected[$i];
-      my $attribute = $expect->{ATR};
-      my $value = $values{$attribute};
-      if (defined($value)) {
-        my $pattern = (defined($expect->{VAL}) ? $expect->{VAL} : $expect->{OPT});
-        if (defined($pattern)) {
-          unless ($value =~ $pattern) {
-            $self->_error("$element\@$attribute has invalid value \"$value\"");
-          } else {
-            $value = $1;
-          }
-        }
-      } else {
-        $self->_error("$element\@$attribute missing") if (defined($expect->{VAL}));
-      }
-      push(@params, $value);
-    }
-    if (defined($top->{TO})) { #has sub states so need to call 'start_'
-      my $call_name = 'start_' . (defined($top->{NAME}) ? $top->{NAME} : $element);
-      $self->_call($call_name, @params);
-    } else { # do the callback on end prefixed with the name 'handle_'
-      $top->{PARAMS} = \@params;
-    }
-    if (defined($top->{WATCH})) { # we need to record something from the attributes
-      $top->{WATCH}($self, @params);
-    }
-  }
-  # expand states
-  $self->_expand($top->{TO}) if (defined($top->{TO}));
-  if ($top->{VAL}) {
-    $self->{text} = '';
-  } else {
-    $self->{text} = undef;
-  }
-}
-
-sub _handle_end {
-  my $self = shift;
-  my ($expat, $element) = @_;
-  my $top = $self->_find($element);
-  # process
-  if (defined($top->{END})) {
-    $top->{END}($self, $top, @{$top->{PARAMS}});
-    $self->{text} = undef;
-  } else {
-    my $value = $self->{text};
-    $self->{text} = undef;
-    if (defined($top->{VAL})) {
-      unless ($value =~ $top->{VAL}) {
-        $self->_error("$element has invalid value \"$value\"");
-      }
-      $value = $1;
-    }
-    my @end_param = (defined($value) ? ($value) : ());
-    if (defined($top->{TO})) { #has sub states so need to call 'end_'
-      my $call_name = 'end_' . (defined($top->{NAME}) ? $top->{NAME} : $element);
-      $self->_call($call_name, @end_param);
-    } else { # call handle
-      my $call_name = 'handle_' . (defined($top->{NAME}) ? $top->{NAME} : $element);
-      $self->_call($call_name, @{$top->{PARAMS}}, @end_param);
-    }
-    
-  }
-}
-
-sub _handle_char {
-  my $self = shift;
-  my ($expat, $string) = @_;
-  $self->{text} .= $string if defined $self->{text};
-}
-
-sub _error {
-  my $self = shift;
-  my ($message) = @_;
-  push(@{$self->{errors}}, $message);
-}
-
-sub _valid {
-  my $self = shift;
-  my ($attrs, $elem, $attr, $pattern, $optional) = @_;
-  my $value;
-  if (defined($attrs)) {
-    $value = $attrs->{$attr};
-  } else {
-    $value = $self->{text};
-  }
-  unless (defined($value)) {
-    $self->_error("$elem/\@$attr missing") unless $optional;
-    return undef;
-  }
-  if (defined($pattern)) {
-    unless ($value =~ m/$pattern/) {
-      $self->_error("$elem/\@$attr has invalid value \"$value\"");
-      return undef;
-    }
-    if (wantarray) {
-      return ($1, $2, $3, $4, $5, $6, $7, $8, $9);
-    } else {
-      return $1;
-    }
-  } else {
-    return $value;
-  }
-}
-
-sub _call {
-  my $self = shift;
-  my ($call, @args) = @_;
-  if (defined($self->{handlers}->{$call}) &&  !$self->has_errors()) {
-    $self->{handlers}->{$call}($self->{userdata}, @args);
-  }
-}
-
-##############################################################################
-#                           HANDLE ELEMENTS
-##############################################################################
-
 sub _start_ele_meme {
-  my ($state, %attrs) = @_;
-  my $release = $state->_valid(\%attrs, 'MEME', 'release');
-  my ($major_ver, $minor_ver, $patch_ver) = $state->_valid(
-    \%attrs, 'MEME', 'version', qr/^(\d+)(?:\.(\d+)(?:\.(\d+))?)?$/);
-  $state->_call('start_meme', $major_ver, $minor_ver, $patch_ver, $release);
+  my ($self, $version, $release, %attrs) = @_;
+  my ($vmajor, $vminor, $vpatch) = split('.', $version);
+  return ($vmajor, $vminor, $vpatch, $release);
 }
 
+#
+# Merge the optional 'id' and 'length' attributes into a single 'type' attribute.
+# Keep the name attribute unmodified.
+#
 sub _start_ele_alphabet {
-  my ($state, %attrs) = @_;
-  my $id = $state->_valid(\%attrs, 'alphabet', 'id', qr/^(nucleotide|amino-acid)$/, 1);
-  my $length = $state->_valid(\%attrs, 'alphabet', 'length', qr/^(\d+)$/, 1);
-  my $name = $attrs{'name'};
+  my ($state, $id, $length, $name) = @_;
   my $type;
   if (defined($id)) {
     if ($id eq 'nucleotide') {
@@ -501,41 +201,43 @@ sub _start_ele_alphabet {
       $state->_error("Expected length of alphabet to larger than 1.") unless ($length > 1);
     }
   }
-  $state->_call('start_alphabet', $type, $name);
+  return ($type, $name);
 }
 
-sub _start_ele_alphabet_letter {
-  my ($state, %attrs) = @_;
-  my $id = $state->_valid(\%attrs, 'letter', 'id');
-  my $symbol = $state->_valid(\%attrs, 'letter', 'symbol', qr/^($sym_re)$/);
-  my $aliases = $state->_valid(\%attrs, 'letter', 'aliases', qr/^($sym_re+)$/, 1);
-  my $complement = $state->_valid(\%attrs, 'letter', 'complement', qr/^($sym_re)$/, 1);
-  my $equals = $state->_valid(\%attrs, 'letter', 'equals', qr/^($sym_re*)$/, 1);
-  my $name = $attrs{'name'};
-  my $colour =  $state->_valid(\%attrs, 'letter', 'colour', qr/^([0-9A-Fa-f]{6})$/, 1);
-  $colour = hex($colour) if (defined($colour)); # convert colour to integer
-  return ($id, $symbol, $aliases, $complement, $equals, $name, $colour);
+#
+# Check value is either anr, oops, tcm or zoops.
+# If anr is specified then convert it to tcm before returning.
+#
+sub _value_modtype {
+  my ($self, $value) = @_;
+  if ($value =~ qr/^\s*(anr|oops|tcm|zoops)\s*$/) {
+    my $type = $1;
+    $type = 'tcm' if ($type eq 'anr');
+    return $type;
+  }
+  die("expected anr, oops, tcm or zoops\n");
 }
 
-sub _end_ele_type {
-  my ($state) = @_;
-  my $type = $state->_valid(undef, 'type', 'value', qr/^\s*(anr|oops|tcm|zoops)\s*$/);
-  $type = 'tcm' if ($type eq 'anr'); # convert anr to tcm
-  $state->_call('handle_type', $type);
+#
+# Check value is either yes or no.
+# Convert yes to boolean true (1) and no to boolean false (0) before returning.
+#
+sub _value_yesno {
+  my ($self, $value) = @_;
+  if ($value eq 'yes') {
+    return 1;
+  } elsif ($value eq 'no') {
+    return 0;
+  }
+  die("expected yes or no\n");
 }
 
-sub _end_ele_endgaps {
-  my ($state) = @_;
-  my $endgaps = $state->_valid(undef, 'endgaps', 'value', qr/^\s*(no|yes)\s*$/);
-  my $allow_endgaps = ($endgaps eq 'yes'); # convert yes/no to boolean 1/0
-  $state->_call('handle_endgaps', $allow_endgaps);
+#
+# Check value is a hexadecimal number with exactly 6 digits.
+# Convert into a decimal number before returning.
+#
+sub _value_colour {
+  my ($self, $value) = @_;
+  return hex($value) if ($value =~ m/^[0-9A-Fa-f]{6}$/);
+  die("expected hexadecimal colour value\n");
 }
-
-sub _end_ele_substring {
-  my ($state) = @_;
-  my $substring = $state->_valid(undef, 'substring', 'value', qr/^\s*(no|yes)\s*$/);
-  my $allow_substring = ($substring eq 'yes'); # convert yes/no to boolean 1/0
-  $state->_call('handle_substring', $allow_substring);
-}
-
-
