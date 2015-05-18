@@ -449,24 +449,43 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Alternate Servers",
-      "info": "List of other places that run the MEME Suite.",
+      "info": "View the current load at and submit jobs to the available MEME Suite servers.",
       "server": true,
       "topics": [
         {
           "title": "Main Server",
-          "info": "The main MEME Suite site.",
+          "info": "Go to the main MEME Suite site.",
           "url": "http://meme-suite.org",
           "absolute": true
         },
         {
+          "title": "->View Current Load",
+          "info": "View the current load at the main MEME Suite site.",
+          "url": "http://meme-suite.org/opal2/dashboard?command=statistics",
+          "absolute": true
+        },
+        {
           "title": "Alternate Server",
-          "info": "The alternate main MEME Suite site.",
+          "info": "Go to the alternate MEME Suite site.",
           "url": "http://alternate.meme-suite.org",
           "absolute": true
         },
         {
+          "title": "->View Current Load",
+          "info": "View the current load at the alternate MEME Suite site.",
+          "url": "http://alternate.meme-suite.org/opal2/dashboard?command=statistics",
+          "absolute": true
+        },
+        {
           "title": "EBI (Australia)",
+          "info": "Go to the Australian MEME Suite site.",
           "url": "http://meme.ebi.edu.au",
+          "absolute": true
+        },
+        {
+          "title": "->View Current Load",
+          "info": "View the current load at the Australian MEME Suite site.",
+          "url": "http://meme.ebi.edu.au/opal2/dashboard?command=statistics",
           "absolute": true
         },
         {
