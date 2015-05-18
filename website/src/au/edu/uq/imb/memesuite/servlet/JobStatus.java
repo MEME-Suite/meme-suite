@@ -21,6 +21,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.rmi.RemoteException;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.logging.Level;
@@ -36,8 +37,63 @@ public class JobStatus extends HttpServlet {
   private HTMLTemplate tmplStatus;
   private MemeSuiteProperties msp;
   private Map<String, HTMLTemplate> reports;
+  private RateLimit statusQueryLimiter;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.status");
+
+  private static class RateEntry {
+    public final String id;
+    public final long timestamp;
+    public RateEntry(String id, long timestamp) {
+      this.id = id;
+      this.timestamp = timestamp;
+    }
+  }
+  private static class RateLimit {
+    public final int pollDelay;
+    public final int maxPerSec;
+    protected RateEntry[] buffer;
+    protected int current;
+
+    public RateLimit(int pollDelay, int maxPerSec) {
+      this.pollDelay = pollDelay;
+      this.maxPerSec = maxPerSec;
+      buffer = new RateEntry[pollDelay * maxPerSec];
+      current = 0;
+      // fill the buffer with expired entries
+      Arrays.fill(this.buffer, new RateEntry("", 0));
+    }
+
+    public synchronized double check(String id) {
+      long now = System.currentTimeMillis();
+      long recent = now - 1000;
+      long expired = now - (pollDelay * 1000);
+      if (buffer[current].timestamp >= expired) return 1; // reject, buffer full capacity
+      int numRecent = 0;
+      outer:
+      {
+        for (int i = current - 1; i >= 0; i--) {
+          if (buffer[i].timestamp < expired) break outer;
+          if (buffer[i].timestamp >= recent) {
+            if (++numRecent > maxPerSec) return 1; // reject, flooded
+          }
+          if (buffer[i].id.hashCode() != id.hashCode()) continue;
+          if (buffer[i].id.equals(id)) return 1; // reject, seen recently
+        }
+        for (int i = buffer.length - 1; i >= current; i--) {
+          if (buffer[i].timestamp < expired) break outer;
+          if (buffer[i].timestamp >= recent) {
+            if (++numRecent > maxPerSec) return 1; // reject, flooded
+          }
+          if (buffer[i].id.hashCode() != id.hashCode()) continue;
+          if (buffer[i].id.equals(id)) return 1; // reject, seen recently
+        }
+      }
+      buffer[current] = new RateEntry(id, now);
+      current = (current + 1) % buffer.length;
+      return (double)numRecent / (double)maxPerSec;
+    }
+  }
 
   @Override
   public void init() throws ServletException {
@@ -60,6 +116,7 @@ public class JobStatus extends HttpServlet {
     reports.put("MEMECHIP", cache.loadAndCache("/WEB-INF/templates/meme-chip_verify.tmpl"));
     reports.put("SPAMO", cache.loadAndCache("/WEB-INF/templates/spamo_verify.tmpl"));
     reports.put("TOMTOM", cache.loadAndCache("/WEB-INF/templates/tomtom_verify.tmpl"));
+    statusQueryLimiter = new RateLimit(5, 2);
   }
 
   protected static boolean urlExists(String url) {
@@ -120,8 +177,9 @@ public class JobStatus extends HttpServlet {
   }
 
   protected void generateXml(String serviceName, String jobId, HttpServletResponse resp) throws ServletException, IOException {
+    double load = statusQueryLimiter.check(jobId);
     StatusOutputType status = null;
-    if (reports.containsKey(serviceName) && jobId != null) {
+    if (load < 1 && reports.containsKey(serviceName) && jobId != null) {
       try {
         AppServicePortType app = WebUtils.getOpal(msp, serviceName);
         status = app.queryStatus(jobId);
@@ -132,6 +190,7 @@ public class JobStatus extends HttpServlet {
     if (status != null) {
       String url = jobUrl(status);
       out.println("<job>");
+      out.printf("<load>%.2f</load>\n", load);
       out.print("<status>");
       out.print(jobStatus(status));
       out.println("</status>");
@@ -141,9 +200,14 @@ public class JobStatus extends HttpServlet {
         out.println("</url>");
       }
       out.println("</job>");
+    } else if (load < 1) {
+      out.println("<job>");
+      out.printf("<load>%.2f</load>\n", load);
+      out.println("<status>unknown</status>");
+      out.println("</job>");
     } else {
       out.println("<job>");
-      out.println("<status>unknown</status>");
+      out.printf("<load>%.2f</load>\n", load);
       out.println("</job>");
     }
   }
@@ -182,15 +246,17 @@ public class JobStatus extends HttpServlet {
         page.set("title", serviceInfo.getSubtemplate("title"));
         // display the output index if it has been created
         String fullURL = jobUrl(status);
-        page.set("url", fullURL);
         if (urlExists(fullURL)) {
-          page.set("preview", "expanded");
+          // note we randomize the ID so safari doesn't cache the content
+          page.getSub("preview").set("url", fullURL).set("id", "IF_" + System.currentTimeMillis());
         } else {
           page.set("details", "expanded");
+          page.empty("preview");
         }
       } else {
         // don't know about this job!
         page.set("status", "expired");
+        page.empty("preview");
       }
     } else {
       // don't know about this service!
