@@ -69,8 +69,8 @@
       </div>
       <h3>Output</h3>
       <div class="indent">
-	<p>MEME ChIP runs each program in its analysis in a different folder 
-	in the output directory. A summary file (index.html) is created in 
+	<p>MEME-ChIP runs each program in its analysis in a different folder 
+	in the output directory. A summary file (<tt>index.html</tt>) is created in 
 	the output directory which lists the top motifs found and links to the
 	results for each program.</p>
       </div>
@@ -94,7 +94,7 @@
 	      <td class="popt">-index-name</td><td><span class="pdat">name</span></td>
 	      <td>Set the file name for the output summary to <span class="pdat"
 	      >name</span>.</td>
-	      <td>The output summary is named index.html .</td>
+	      <td>The output summary is named <tt>index.html</tt>.</td>
 	    </tr>
 	    <tr>
 	      <td class="popt">-db</td><td><span class="pdat">file</span></td>
@@ -113,17 +113,38 @@
 	      passed to the programs which support it.</td>
 	    </tr>
 	    <tr>
+	      <td class="popt">-order</td><td><span class="pdat">order</span></td>
+	      <td>Set the order of the Markov background model that is generated
+	      from the input sequences when a background model is not specified
+              via <span class="popt">-bfile</span>.</td>
+	      <td>A Markov background model of order 1 is generated and passed
+		to the programs that support it.</td>
+	    </tr>
+	    <tr>
 	      <td class="popt">-nmeme</td><td><span class="pdat">limit</span></td>
 	      <td>The upper bound on the number of sequences that are passed to MEME.
 		This is required because MEME takes too long to run for very large
-		sequence sets.</td>
+		sequence sets.  All input sequences are passed to MEME if there
+	        are not more than <span class="pdat">limit</span>.</td>
 	      <td>The number of sequences passed to MEME will be limited to 600.</td>
+	    </tr>
+	    <tr>
+	      <td class="popt">-seed</td><td><span class="pdat">seed</span></td>
+	      <td>The seed for the randomized selection of sequences for MEME.</td>
+	      <td>A seed value of 1 is used.</td>
+	    </tr>
+	    <tr>
+	      <td class="popt">-norand</td><td></td>
+	      <td>Disable the random selection of sequences for MEME and select the
+              maximum allowed number (see <span class="popt">-nmeme</span>) 
+              of sequences in input file order.</td>
+	      <td>Sequences are selected randomly without replacement.</td>
 	    </tr>
 	    <tr>
 	      <td class="popt">-ccut</td><td><span class="pdat">size</span></td>
 	      <td>The maximum length of a sequence to use before it is trimmed to a
 	      central region of this size. A value of 0 indicates that sequences
-	      should not be cut down.</td>
+	      should not be trimmed.</td>
 	      <td>A maximum size of 100 is used.</td>
 	    </tr>
 	    <tr>
@@ -145,18 +166,24 @@
 	      2 * <span class="pdat">gthr</span>.</td>
 	    </tr>
 	    <tr>
+	      <td class="popt">-filter-thresh</td><td><span class="pdat">fthr</span></td>
+	      <td><i>E</i>-value threshold for including motifs in the output.</td>
+	      <td>A value of 0.05 is used.</td>
+	    </tr>
+	    <tr>
 	      <td class="popt">-time</td><td><span class="pdat">minutes</span></td>
-	      <td>The maximum time that MEME-ChIP has to run and create output.</td>
+	      <td>The maximum time that MEME-ChIP is allowed to run before terminating
+		itself gracefully.</td>
 	      <td>There is no time limit</td>
 	    </tr>
 	    <tr>
 	      <td class="popt">-desc</td><td><span class="pdat">description</span></td>
-	      <td>A description of the MEME ChIP run which is displayed in the summary file.</td>
+	      <td>A description of the MEME-ChIP run which is displayed in the summary file.</td>
 	      <td>No description is displayed in the summary file.</td>
 	    </tr>
 	    <tr>
 	      <td class="popt">-fdesc</td><td><span class="pdat">file</span></td>
-	      <td>A file containing a description of the MEME ChIP run which will be included 
+	      <td>A file containing a description of the MEME-ChIP run which will be included 
 		in the summary file. The summary file will try to preserve some of the formatting
 		by presenting blocks of text separated by multiple new lines as different paragraphs
 		and replacing single new line characters with line breaks. Only the first 500
@@ -169,6 +196,11 @@
 	      <td>Find motifs in both strands.</td>
 	    </tr>
 	    <tr>
+	      <td class="popt">-old-clustering</td><td>&nbsp;</td>
+	      <td>Pick seed motifs for clustering based only on significance;
+              <td>Discovered motifs are preferentially used as seed motifs for clustering.</td>
+	    </tr>
+	    <tr>
 	      <td class="popt">-noecho</td><td>&nbsp;</td>
 	      <td>Don't echo the commands run.</td>
 	      <td>Echo the commands run to standard output.</td>
@@ -176,6 +208,11 @@
 	    <tr>
 	      <td class="popt">-help</td><td>&nbsp;</td>
 	      <td>Display a usage message</td>
+	      <td>&nbsp;</td>
+	    </tr>
+	    <tr>
+	      <td class="popt">-version</td><td>&nbsp;</td>
+	      <td>Display the version and exit.</td>
 	      <td>&nbsp;</td>
 	    </tr>
 	  </tbody>
@@ -211,8 +248,8 @@
 	    </td>
 	    <tr>
 	      <td class="popt">-meme-nmotifs</td><td><span class="pdat">num</span></td>
-	      <td>The number of motifs that MEME should search for.  If 0, MEME will
-	      not be run.</td>
+	      <td>The number of motifs that MEME should search for.  
+              If <span class="pdat">num</span> is 0, MEME will not be run.</td>
 	      <td>MEME will find 3 motifs.</td>
 	    </tr>
 	    <tr>
@@ -264,7 +301,7 @@
 	    <tr>
 	      <td class="popt">-dreme-m</td><td><span class="pdat">count</span></td>
 	      <td>Stop searching for more motifs if <span class="pdat">count</span> motifs have been
-		found.  If 0, DREME will not be run.</td>
+		found.  If <span class="pdat">count</span> is 0, DREME will not be run.</td>
 	      <td>There is no limit on the number of motifs.</td>
 	    </tr>
 	  </tbody>
@@ -298,6 +335,11 @@
 	      <td>Do not store sequence IDs in the output of CentriMo.</td>
 	      <td>CentriMo stores a list of the sequence IDs with matches in the
 		best region for each motif.</td>
+	    </tr>
+	    <tr>
+	      <td class="popt">-centrimo-flip</td><td>&nbsp;</td>
+	      <td>Reflect the positions of matches on the reverse strand around the center.</td>
+	      <td>Matches on the reverse strand are counted where they occur in the sequence.</td>
 	    </tr>
 	  </tbody>
 	</table>

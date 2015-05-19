@@ -15,8 +15,8 @@ meme-chip [options] <sequences>
   -db               <path>  : target database for use by TOMTOM and CentriMo, if not present then 
                               TOMTOM and CentriMo are not run
   -bfile            <path>  : background file
-  -order            <ord>   : set the order of the markov background model
-                              which is generated from the sequences when a
+  -order            <ord>   : set the order of the Markov background model
+                              that is generated from the sequences when a
                               background file is not given; default: 1
   -nmeme            <num>   : limit of sequences to pass to MEME
   -seed             <seed>  : seed for the randomized selection of sequences
@@ -38,7 +38,6 @@ meme-chip [options] <sequences>
                               default: preferentially select discovered motifs as
                               clustering seeds even if there is a library motif
                               that appears more enriched
-                              a cluster around
   -noecho                   : don't echo the commands run
   -help                     : display this help message
   -version                  : print the version and exit
