@@ -1,7 +1,7 @@
 // timer for updating job status
 var job_status_timer;
-var job_status_interval = 20000;
-var job_status_min = 20000;
+var job_status_interval = 15000;
+var job_status_min = 15000;
 
 //Returns true if it is a DOM node
 function isNode(o){
@@ -465,7 +465,7 @@ function query_status() {
     return;
   }
   var url, request;
-  url = "../info/status?service=" + service + "&id=" + id + "&xml=1";
+  url = "../info/status?service=" + service + "&id=" + id + "&interval=" + job_status_interval + "&xml=1";
   request = new XMLHttpRequest();
   request.addEventListener("load", function(e) {
     "use strict";
@@ -479,29 +479,45 @@ function query_status() {
     if (job_status != null) {
       // stop refreshing if we are done
       var stop = (job_status == "expired" || job_status == "failed" || job_status == "done" || job_status == "unknown");
-      if (stop) {
+      // if stopping and the job status has changed since we last saw it then
+      if (stop && !(new RegExp("\\b"+job_status+"\\b")).test($("message").className)) {
+        // force a full page refresh to try to avoid caching issues
+        document.location.reload(true);
         clearInterval(job_status_timer);
-        // if the job status has changed since we last saw it then
-        if (!(new RegExp("\\b"+job_status+"\\b")).test($("message").className)) {
-          // force a full page refresh to try to avoid caching issues
-          document.location.reload(true);
-          return;
-        }
+        return;
       }
       // show the correct message for the job status
       substitute_classes($("message"), 
         ["expired", "pending", "active", "suspended", "failed", "done", "unknown"], [job_status]);
       if (job_url != null) update_preview(job_url);
-      if (stop) return;
+      if (stop) {
+        clearInterval(job_status_timer);
+        return;
+      }
     }
-    // query server load and probablistically modify the interval aiming for 30% utilization
+    // query server load and probablistically modify the interval
     var load = parseFloat(doc.getElementsByTagName("load")[0].textContent);
-    var modifier = Math.round(5000 * (load - (0.1 * Math.random())));
-    if (modifier != 0) {
+    var interval_elems = doc.getElementsByTagName("interval");
+    var average_interval = (interval_elems.length > 0 ? parseInt(interval_elems[0].textContent, 10) : null);
+    // output server load to log
+    if (window.console && window.console.log) {
+      console.log("Server Load: " + (load * 100).toFixed(1) + "% Average Interval: " + average_interval);
+    }
+    // randomly generate modification
+    var modifier = Math.round(5000 * (load - Math.random()));
+    // disallow moving away from the average when more than 5 seconds away
+    // already even if server load would otherwise demand it
+    if (!(average_interval != null && (
+            (modifier > 0 && job_status_interval - average_interval > 5000) ||
+            (modifier < 0 && average_interval - job_status_interval > 5000)))) {
+      // output interval modification to log
+      if (window.console && window.console.log) {
+        console.log("Interval: " + job_status_interval + (modifier > 0 ? "+" : "") + modifier);
+      }
       job_status_interval += modifier;
       if (job_status_interval < job_status_min) job_status_interval = job_status_min;
       clearInterval(job_status_timer);
-      job_status_timer = window.setInterval(query_status, job_status_interval);
+      job_status_timer = setInterval(query_status, job_status_interval);
     }
   }, false);
   request.open("GET", url, true);
@@ -511,7 +527,7 @@ function query_status() {
 function page_load() {
   resize_preview();
   if (/\b(pending|active|suspended)\b/.test($("message").className)) {
-    job_status_timer = window.setInterval(query_status, job_status_interval);
+    job_status_timer = setInterval(query_status, job_status_interval);
   }
 }
 
