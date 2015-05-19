@@ -1059,39 +1059,46 @@ void mcast_print_mcast_match_data(
     int cluster_id = mcast_matches[i]->cluster_id;
     size_t start = mcast_matches[i]->start;
     size_t stop = mcast_matches[i]->stop;
-    double pvalue = mcast_matches[i]->pvalue;
     char *sequence = mcast_matches[i]->sequence;
-    fprintf(
-      output,
-      "<input type=\"hidden\" id=\"cluster-%d_len\" value=\"%ld\"/>\n"
-      "<input type=\"hidden\" id=\"cluster-%d_combined_pvalue\" value=\"%3g\"/>\n"
-      "<input type=\"hidden\" id=\"cluster-%d_type\" value=\"nucleotide\"/>\n"
-      "<input type=\"hidden\" id=\"cluster-%d_segs\" value=\"%ld %s\"/>\n"
-      "<input type=\"hidden\" id=\"cluster-%d_hits\" value=\"\n",
-      cluster_id,
-      stop - start + 1,
-      cluster_id,
-      pvalue,
-      cluster_id,
-      cluster_id,
-      start,
-      sequence,
-      cluster_id
-    );
-    MOTIF_HIT_T *motif_hit = retrieve_next_object(mcast_matches[i]->motif_hits);
-    while(motif_hit != NULL) {
+    double pvalue = mcast_matches[i]->pvalue;
+    double evalue = mcast_matches[i]->evalue;
+    double qvalue = mcast_matches[i]->qvalue;
+    if (pvalue <= options->p_thresh 
+        && qvalue <= options->q_thresh
+        && evalue <= options->e_thresh
+    ) {
       fprintf(
         output,
-        "%ld\t%s\t%c\t%3.1g\t%s\n",
-        motif_hit->start,
-        motif_hit->motif_id,
-        motif_hit->strand,
-        motif_hit->pvalue,
-        motif_hit->seq
+        "<input type=\"hidden\" id=\"cluster-%d_len\" value=\"%ld\"/>\n"
+        "<input type=\"hidden\" id=\"cluster-%d_combined_pvalue\" value=\"%3g\"/>\n"
+        "<input type=\"hidden\" id=\"cluster-%d_type\" value=\"nucleotide\"/>\n"
+        "<input type=\"hidden\" id=\"cluster-%d_segs\" value=\"%ld %s\"/>\n"
+        "<input type=\"hidden\" id=\"cluster-%d_hits\" value=\"\n",
+        cluster_id,
+        stop - start + 1,
+        cluster_id,
+        pvalue,
+        cluster_id,
+        cluster_id,
+        start,
+        sequence,
+        cluster_id
       );
-      motif_hit = retrieve_next_object(mcast_matches[i]->motif_hits);
+      MOTIF_HIT_T *motif_hit = retrieve_next_object(mcast_matches[i]->motif_hits);
+      while(motif_hit != NULL) {
+        fprintf(
+          output,
+          "%ld\t%s\t%c\t%3.1g\t%s\n",
+          motif_hit->start,
+          motif_hit->motif_id,
+          motif_hit->strand,
+          motif_hit->pvalue,
+          motif_hit->seq
+        );
+        motif_hit = retrieve_next_object(mcast_matches[i]->motif_hits);
+      }
+      fputs("\"/>\n", output);
     }
-    fputs("\"/>\n", output);
   }
 }
 
