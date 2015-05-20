@@ -2,7 +2,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
-import au.edu.uq.imb.memesuite.util.GlobFind;
+import au.edu.uq.imb.memesuite.util.GlobFilter;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import au.edu.uq.imb.memesuite.util.Progress;
 import com.martiansoftware.jsap.*;
@@ -838,7 +838,7 @@ public class UpdateSequenceDB {
     // try to avoid naming conflicts when the updater is run multiple times in one day
     int run = 1;
     try {
-      while (GlobFind.find(dbDir, "update_" + today + "_" + run + ".*.log").length > 0) {
+      while (GlobFilter.find(dbDir, "update_" + today + "_" + run + ".*.log").length > 0) {
         run++;
         // do give up eventually
         if (run > 100) {

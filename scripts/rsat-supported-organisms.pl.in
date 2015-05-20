@@ -56,7 +56,7 @@ sub main {
   #
   my %args = (
     'output' => 'client',
-    'return' => 'ID',
+    'return' => 'ID,taxonomy',
     'format' => 'tab'
   );
 

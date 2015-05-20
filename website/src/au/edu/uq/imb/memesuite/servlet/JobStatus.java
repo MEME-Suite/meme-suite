@@ -21,6 +21,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.rmi.RemoteException;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.logging.Level;
@@ -36,8 +37,106 @@ public class JobStatus extends HttpServlet {
   private HTMLTemplate tmplStatus;
   private MemeSuiteProperties msp;
   private Map<String, HTMLTemplate> reports;
+  private RateLimit statusQueryLimiter;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.status");
+
+  private static class RateEntry {
+    public final String id;
+    public final long timestamp;
+    public final Long interval;
+    protected int count;
+    public RateEntry(String id, Long interval, long timestamp) {
+      this.id = id;
+      this.interval = interval;
+      this.timestamp = timestamp;
+      count = 1;
+    }
+    public int getCount() {
+      return count;
+    }
+    public void incrementCount() {
+      count++;
+    }
+  }
+  private static class RateLoad {
+    public final boolean accepted;
+    public final double load;
+    public final Long interval;
+    public RateLoad(boolean accepted, double load, Long interval) {
+      this.accepted = accepted;
+      this.load = load;
+      this.interval = interval;
+    }
+  }
+  private static class RateLimit {
+    public final int pollDelay;
+    public final int maxPerSec;
+    protected RateEntry[] buffer;
+    protected int current;
+
+    /**
+     *
+     * @param pollDelay the minimum delay allowed between checking the same ID
+     * @param maxPerSec the maximum checks allowed per second
+     */
+    public RateLimit(int pollDelay, int maxPerSec) {
+      this.pollDelay = pollDelay;
+      this.maxPerSec = maxPerSec;
+      buffer = new RateEntry[pollDelay * maxPerSec];
+      current = 0;
+      // fill the buffer with expired entries
+      Arrays.fill(this.buffer, new RateEntry("", 0l, 0));
+    }
+
+    /**
+     *
+     * @param id the ID to check if allowed
+     * @param interval the timer interval used by this source for polling
+     * @return a rate load object
+     */
+    public synchronized RateLoad check(String id, Long interval) {
+      long now = System.currentTimeMillis();
+      long recent = now - 1000;
+      long expired = now - (pollDelay * 1000);
+      int recentAcceptedRequests = 0;
+      int allRequests = 0;
+      boolean seen = false;
+      long intervalSum = 0;
+      long intervalCount = 0;
+      outer:
+      {
+        for (int i = current - 1; i >= 0; allRequests += buffer[i].getCount(), i--) {
+          if (buffer[i].timestamp < expired) break outer;
+          if (buffer[i].timestamp >= recent) recentAcceptedRequests++;
+          if (buffer[i].id.hashCode() == id.hashCode() && buffer[i].id.equals(id)) seen = true;
+          if (buffer[i].interval != null) {
+            intervalSum += buffer[i].interval;
+            intervalCount++;
+          }
+        }
+        for (int i = buffer.length - 1; i >= current; allRequests += buffer[i].getCount(), i--) {
+          if (buffer[i].timestamp < expired) break outer;
+          if (buffer[i].timestamp >= recent) recentAcceptedRequests++;
+          if (buffer[i].id.hashCode() == id.hashCode() && buffer[i].id.equals(id)) seen = true;
+          if (buffer[i].interval != null) {
+            intervalSum += buffer[i].interval;
+            intervalCount++;
+          }
+        }
+      }
+      double load = ((double)allRequests + 1.0) / buffer.length;
+      Long avgInterval = (intervalCount > 0 ? intervalSum / intervalCount : null);
+      if (seen) return new RateLoad(false, load, avgInterval); // reject, seen recently
+      if (buffer[current].timestamp >= expired || recentAcceptedRequests > maxPerSec) { // reject, flooded
+        buffer[(current + (buffer.length - 1)) % buffer.length].incrementCount();
+        return new RateLoad(false, load, avgInterval);
+      }
+      buffer[current] = new RateEntry(id, interval, now);
+      current = (current + 1) % buffer.length;
+      return new RateLoad(true, load, avgInterval);
+    }
+  }
 
   @Override
   public void init() throws ServletException {
@@ -60,6 +159,7 @@ public class JobStatus extends HttpServlet {
     reports.put("MEMECHIP", cache.loadAndCache("/WEB-INF/templates/meme-chip_verify.tmpl"));
     reports.put("SPAMO", cache.loadAndCache("/WEB-INF/templates/spamo_verify.tmpl"));
     reports.put("TOMTOM", cache.loadAndCache("/WEB-INF/templates/tomtom_verify.tmpl"));
+    statusQueryLimiter = new RateLimit(10, 2);
   }
 
   protected static boolean urlExists(String url) {
@@ -115,13 +215,17 @@ public class JobStatus extends HttpServlet {
     if (req.getParameter("xml") == null) {
       generateHtml(serviceName, jobId, resp);
     } else {
-      generateXml(serviceName, jobId, resp);
+      String intervalStr = req.getParameter("interval");
+      Long interval = null;
+      try { interval = Long.parseLong(intervalStr, 10); } catch (NumberFormatException e) { /* ignore */ }
+      generateXml(serviceName, jobId, interval, resp);
     }
   }
 
-  protected void generateXml(String serviceName, String jobId, HttpServletResponse resp) throws ServletException, IOException {
+  protected void generateXml(String serviceName, String jobId, Long interval, HttpServletResponse resp) throws ServletException, IOException {
+    RateLoad limiter = statusQueryLimiter.check(jobId, interval);
     StatusOutputType status = null;
-    if (reports.containsKey(serviceName) && jobId != null) {
+    if (limiter.accepted && reports.containsKey(serviceName) && jobId != null) {
       try {
         AppServicePortType app = WebUtils.getOpal(msp, serviceName);
         status = app.queryStatus(jobId);
@@ -132,6 +236,10 @@ public class JobStatus extends HttpServlet {
     if (status != null) {
       String url = jobUrl(status);
       out.println("<job>");
+      out.printf("<load>%.2f</load>\n", limiter.load);
+      if (limiter.interval != null) {
+        out.printf("<interval>%d</interval>\n", limiter.interval);
+      }
       out.print("<status>");
       out.print(jobStatus(status));
       out.println("</status>");
@@ -141,9 +249,20 @@ public class JobStatus extends HttpServlet {
         out.println("</url>");
       }
       out.println("</job>");
+    } else if (limiter.accepted) {
+      out.println("<job>");
+      out.printf("<load>%.2f</load>\n", limiter.load);
+      if (limiter.interval != null) {
+        out.printf("<interval>%d</interval>\n", limiter.interval);
+      }
+      out.println("<status>unknown</status>");
+      out.println("</job>");
     } else {
       out.println("<job>");
-      out.println("<status>unknown</status>");
+      out.printf("<load>%.2f</load>\n", limiter.load);
+      if (limiter.interval != null) {
+        out.printf("<interval>%d</interval>\n", limiter.interval);
+      }
       out.println("</job>");
     }
   }
@@ -182,15 +301,17 @@ public class JobStatus extends HttpServlet {
         page.set("title", serviceInfo.getSubtemplate("title"));
         // display the output index if it has been created
         String fullURL = jobUrl(status);
-        page.set("url", fullURL);
         if (urlExists(fullURL)) {
-          page.set("preview", "expanded");
+          // note we randomize the ID so safari doesn't cache the content
+          page.getSub("preview").set("url", fullURL).set("id", "IF_" + System.currentTimeMillis());
         } else {
           page.set("details", "expanded");
+          page.empty("preview");
         }
       } else {
         // don't know about this job!
         page.set("status", "expired");
+        page.empty("preview");
       }
     } else {
       // don't know about this service!
