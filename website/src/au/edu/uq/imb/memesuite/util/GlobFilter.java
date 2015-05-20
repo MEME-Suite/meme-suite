@@ -12,7 +12,7 @@ import static java.nio.file.FileVisitResult.*;
 
 /**
  */
-public class GlobFind {
+public class GlobFilter {
 
   private static class GlobVisitor extends SimpleFileVisitor<Path> {
     private final Path start;

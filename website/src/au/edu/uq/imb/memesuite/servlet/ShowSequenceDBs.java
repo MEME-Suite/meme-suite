@@ -208,6 +208,7 @@ public class ShowSequenceDBs extends HttpServlet {
       HTMLSub out = categoryTemplate.toSub();
       out.set("id", item.getID());
       out.set("name", item.getName());
+      out.set("cnt", item.getCnt());
       return out;
     }
   }

@@ -23,8 +23,6 @@ rsat-retrieve-seq [options] <organism>
 
 =cut
 
-use lib qw(@PERLLIBDIR@);
-
 use Getopt::Long;
 use Pod::Usage;
 use XML::Compile::SOAP11;

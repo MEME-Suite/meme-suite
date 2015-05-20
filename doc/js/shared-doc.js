@@ -133,7 +133,7 @@ var shared_doc = {
     "contain a link to <div class=\"indent cmd\">",
     {"key": "url_start", "def": "http://big-box-of-motifs.com/motifs/"},
     {"key": "example", "def": "motif_id"}, {"key": "url_end", "def": ".html"},
-    "</div>"],
+    "</div>", {"if": "is_transfac", "yes": [" Similarly, the TRANSFAC accession number is substituted for MOTIF_AC and the TRANSFAC ID is substituted for MOTIF_ID in the URL string."]}],
   "2meme-url-def": [
     "The output does not include a URL with the motifs", 
     {"if": "may_have_url", "yes": [" unless the original motif already had a URL"]},"."]

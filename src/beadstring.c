@@ -385,9 +385,9 @@ void search_with_model(
      * sequences have been read.  */
     if (score_set->n == EVD_NUM_SEQS && *got_evd == FALSE) {
       evd_set = calc_distr(
-        *score_set,   // Set of scores.
-        use_pvalues, // Use exponential distribution?
-        FALSE         // Use sequence E-values.
+        *score_set,			// Set of scores.
+        use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
+        FALSE				// Use sequence E-values.
       );
       if (evd_set.n > 0) *got_evd = TRUE;
     }
@@ -422,9 +422,9 @@ void search_with_model(
   // If successful, calculate the E-values and
   // store them as keys.
   evd_set = calc_distr(
-    *score_set,   // Set of scores.
-    use_pvalues, // Use exponential distribution?
-    FALSE         // Use sequence E-values.
+    *score_set,				// Set of scores.
+    use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
+    FALSE         			// Use sequence E-values.
   );
   if (evd_set.n > 0) {
     int q, t, N;

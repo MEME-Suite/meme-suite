@@ -65,6 +65,7 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   options->egcost_set = FALSE;
   options->gap_extend_set = FALSE;
   options->gap_open_set = FALSE;
+  options->use_obs_gc = FALSE;
   options->max_gap_set = FALSE;
   options->min_score_set = FALSE;
   options->motif_scoring = FALSE;
@@ -530,9 +531,9 @@ static SCORE_SET *read_and_score(
        * sequences have been read.  */
       if (score_set->n == EVD_NUM_SEQS && got_evd == FALSE) {
         evd_set = calc_distr(
-          *score_set,   // Set of scores.  
-          use_pvalues,  // Use exponential distribution?
-          TRUE          // Use match E-values.
+          *score_set,                   // Set of scores.  
+          use_pvalues ? D_EXP : D_EVD,  // Use exponential distribution?
+          TRUE                          // Use match E-values.
         );
         if (evd_set.n > 0) {
           got_evd = TRUE;
@@ -642,6 +643,7 @@ SCORE_SET *generate_synth_seq(
   int max_gap,
   BOOLEAN_T motif_scoring,
   BOOLEAN_T use_pvalues,
+  BOOLEAN_T use_obs_gc,
   PROB_T motif_pthresh,
   PROB_T dp_thresh,
   int output_width,
@@ -659,16 +661,13 @@ SCORE_SET *generate_synth_seq(
   int nseqs = 0;  // Number of sequences generated.
   double min_gc, max_gc;   // Min and Max observed GC-contents.
   int x1, x2, y1, y2; // the indexes of the complementary pairs
-  BOOLEAN_T gc_stratify;
   ALPH_T *alph = log_hmm->alph; // Alphabet
-
-  // can only stratify under some conditions
-  gc_stratify = (MAX_RATIO < 100 && bg_filename == NULL && alph_size_pairs(alph) == 2);
 
   // Get the minimum and maximum GC-contents of match regions.
   min_gc = 1;
   max_gc = 0;
-  if (gc_stratify) {
+  if (use_obs_gc) {
+    assert(alph_size_pairs(alph) == 2);
     for (i=0; i<score_set->n; i++) {
       double gc = score_set->scores[i].gc;
       if (gc < min_gc) min_gc = gc;
@@ -712,7 +711,7 @@ SCORE_SET *generate_synth_seq(
   // Loop until enough matches found or we get tired.
   while (found < want && db_size < maxbp) {  
     FILE* synth_seq_file = tmpfile();    // Use file not seq variable.
-    if (gc_stratify) {
+    if (use_obs_gc) {
       double gc, a_or_t, g_or_c;
       // Select a GC content randomly and set bg
       gc = min_gc + (mts_ldrand(&prng) * (max_gc - min_gc));
@@ -959,6 +958,7 @@ void mhmmscan(
         options->max_chars,
         options->max_gap,
         options->motif_scoring,
+        options->use_obs_gc,
         options->use_pvalues,
         options->motif_pthresh,
         options->dp_thresh,
@@ -977,9 +977,9 @@ void mhmmscan(
   // Recalculate the score distribution using synthetic scores. 
   // If successful, calculate the E-values and store them as keys.
   evd_set = calc_distr(
-    *synth_score_set, // Set of scores.
-    options->use_pvalues,  // Use exponential distribution?
-    TRUE // Use match E-values.
+    *synth_score_set,                     // Set of scores.
+    options->use_pvalues ? D_EXP : D_EVD, // Use exponential distribution?
+    TRUE                                  // Use match E-values.
   );
   // Distribution based on synthetic scores?
   evd_set.negatives_only = options->use_synth; 
@@ -1155,13 +1155,14 @@ void process_command_line(
       {"pseudo-weight", REQUIRED_VALUE},
       {"quiet", NO_VALUE},
       {"score-file", REQUIRED_VALUE},
+      {"use-obs-gc-synth", NO_VALUE},
       {"synth", NO_VALUE},
       {"text", NO_VALUE},
       {"verbosity", REQUIRED_VALUE},
       {"width", REQUIRED_VALUE},
       {"zselo", NO_VALUE}
     };
-    int option_count = 28;
+    const int num_options = sizeof(cmd_options) / sizeof(cmdoption);
     int option_index = 0;
 
     // Define the usage message.
@@ -1184,6 +1185,7 @@ void process_command_line(
       "     --p-thresh <p-value>\n"
       "     --progress <int>\n"
       "     --quiet\n"
+      "     --use-obs-gc-synth\n"
       "     --synth\n"
       "     --text\n"
       "     --verbosity 1|2|3|4|5 (default=2)\n"
@@ -1201,7 +1203,7 @@ void process_command_line(
       "     --zselo\n"
       "\n";
 
-    simple_setopt(argc, argv, option_count, cmd_options);
+    simple_setopt(argc, argv, num_options, cmd_options);
        
     // Parse the command line.
     while (1) { 
@@ -1278,6 +1280,8 @@ void process_command_line(
         verbosity = QUIET_VERBOSE;
       } else if (strcmp(option_name, "score-file") == 0) {
         options->sc_filename = option_value;
+      } else if (strcmp(option_name, "use-obs-gc-synth") == 0) {
+        options->use_obs_gc = TRUE;
       } else if (strcmp(option_name, "synth") == 0) {
         options->use_synth = TRUE;
       } else if (strcmp(option_name, "text") == 0) {

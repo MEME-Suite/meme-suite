@@ -97,7 +97,7 @@ static void print_distr_parameters(
 
   if (evd_set.n > 0) {
     for (i=0; i<evd_set.n; i++) {
-      if (evd_set.n > 1) {              // Length ranges.
+      if (evd_set.n > 1) { // Length ranges.
         fprintf(out_stream, " min_t: %.3f\n", evd_set.evds[i].min_t);
         fprintf(out_stream, " max_t: %.3f\n", evd_set.evds[i].max_t);
       }
@@ -124,13 +124,11 @@ static void print_distr_parameters(
   fprintf(out_stream, " number of matches: %d\n", score_set.n);
   fprintf(out_stream, " db length: %.0f\n", score_set.total_length);
   if (evd_set.dtype == D_EXP) {
-    fprintf(out_stream, " average minimum p-value: %.3g\n",
-            score_set.avg_min_pvalue);
+    fprintf(out_stream, " average minimum p-value: %.3g\n", score_set.avg_min_pvalue);
     fprintf(out_stream, " average motif width: %.3g\n", score_set.avgw);
     /*
     fprintf(out_stream, " probability of a false hit: %.3g\n", score_set.phit);
-    fprintf(out_stream, " probability of a false hit within max-gap: %.3g\n",
-            score_set.wimp);
+    fprintf(out_stream, " probability of a false hit within max-gap: %.3g\n", score_set.wimp);
     fprintf(out_stream, " E[distance between hits]: %.3g\n", score_set.egap);
     fprintf(out_stream, " E[hits/match]: %.3g\n", score_set.ehits);
     fprintf(out_stream, " E[span]: %.3g\n", score_set.espan);
@@ -202,12 +200,14 @@ void print_parameters(
     fprintf(out_stream, "  Minimum match score: %g\n", dp_threshold);
   }
   fprintf(out_stream, "  Partial motif matches are: %s\n", 
-         motif_scoring ? "not allowed" : "allowed");
-  if (motif_scoring) fprintf(out_stream, "  Motif scores are: %s\n", 
-         use_pvalues ? "-log(p_value(log_odds)/p-thresh))" : "log_odds");
-  if (use_pvalues)
-    fprintf(out_stream, "  P-value threshold for motif hits: %g\n",
-            p_threshold);
+    motif_scoring ? "not allowed" : "allowed");
+  if (motif_scoring) {
+    fprintf(out_stream, "  Motif scores are: %s\n", 
+      use_pvalues ? "-log(p_value(log_odds)/p-thresh))" : "log_odds");
+  }
+  if (use_pvalues) {
+    fprintf(out_stream, "  P-value threshold for motif hits: %g\n", p_threshold);
+  }
   if (alph_has_complement(alph)) {
     // FIXME: Add this if we ever implement scoring both strands.
     //fprintf(out_stream, "  Matches can be on: %s\n", 
@@ -215,19 +215,17 @@ void print_parameters(
     if (both_strands) both_strands = TRUE;      // prevent compiler warning
   }
   fprintf(out_stream, "  E-value threshold for scores: %g\n", e_threshold);
-  fprintf(out_stream, "  Background: %s\n", bg_filename ? bg_filename :
-          "nrdb");
+  fprintf(out_stream, "  Background: %s\n", bg_filename ? bg_filename : "nrdb");
   fprintf(out_stream, "  Score matrix for pseudocount frequencies: %s",
-         sc_filename ? sc_filename : "PAM");
+    sc_filename ? sc_filename : "PAM");
   if (sc_filename) {
     fprintf(out_stream, "\n"); 
   } else { 
     fprintf(out_stream, " %d\n", pam_distance);
   }
-  fprintf(out_stream, "  Beta (weight on pseudocount frequencies): %6.2f\n",
-          beta);
+  fprintf(out_stream, "  Beta (weight on pseudocount frequencies): %6.2f\n", beta);
   fprintf(out_stream, "  Zero spacer emission log-odds: %s\n",
-         zero_spacer_emit_lo ? "true" : "false");
+    zero_spacer_emit_lo ? "true" : "false");
   if (max_gap > 0) {
     fprintf(out_stream, "  Maximum allowed gap: %d\n", max_gap);
   }
@@ -240,8 +238,7 @@ void print_parameters(
   if (gap_extend >= 0) {
     fprintf(out_stream, "  Gap extension cost: %8.2g\n", gap_extend);
   }
-  fprintf(out_stream, "  Fancy output format: %s\n",
-          print_fancy ? "true" : "false");
+  fprintf(out_stream, "  Fancy output format: %s\n", print_fancy ? "true" : "false");
   fprintf(out_stream, "\n");
 
   // Print the actual command line.
@@ -272,12 +269,12 @@ void print_parameters(
     fprintf(out_stream, "CPU: %s\n", hostname());
     fprintf(out_stream, "Total time %.2f secs.\n", (float)total_time/1E6);
     fprintf(out_stream, "Overhead %.2f secs.\n",
-           (float)(total_time - (end_time - start_time))/1E6);
+      (float)(total_time - (end_time - start_time))/1E6);
     fprintf(out_stream, "%d sequences\n", num_seqs);
     fprintf(out_stream, "%.1f millisec/seq\n", 
-           (float)(end_time - start_time)/(num_seqs * 1E3));
+      (float)(end_time - start_time)/(num_seqs * 1E3));
     fprintf(out_stream, "%.1f microsec/character\n", 
-           (float)(end_time - start_time)/evd_set.total_length);
+      (float)(end_time - start_time)/evd_set.total_length);
   }
 } // print_parameters
 
@@ -285,8 +282,7 @@ void print_parameters(
  * Given the desired output width, calculate the width of one line of
  * an alignment.
  *************************************************************************/
-int compute_align_width
-  (int output_width)
+int compute_align_width(int output_width)
 {
   int align_width;
 
@@ -335,8 +331,8 @@ void generate_match_sequence
 
     // Mark unmatched section with spaces.
     if ((trace_entry == -1) ||
-        (the_state->type == START_STATE) ||
-        (the_state->type == END_STATE)) {
+      (the_state->type == START_STATE) ||
+      (the_state->type == END_STATE)) {
       score_sequence[i_trace] = ' ';
       id_sequence[i_trace] = ' ';
       model_sequence[i_trace] = ' ';
@@ -381,7 +377,7 @@ void generate_match_sequence
 
         // Label close matches with plus signs.
         else if (get_array_item(get_seq_int(i_trace, sequence),
-                                the_state->emit_odds) > 0.0) {
+          the_state->emit_odds) > 0.0) {
           match_sequence[i_trace] = '+';
         } else {
           match_sequence[i_trace] = ' ';
@@ -405,9 +401,7 @@ void generate_match_sequence
  * A trivial function to check whether a given string consists of all
  * spaces.
  *************************************************************************/
-static BOOLEAN_T all_spaces
-  (char* a_string)
-{
+static BOOLEAN_T all_spaces(char* a_string) {
   int i;
   int length;
 
@@ -524,12 +518,12 @@ void print_alignment
 
   // Set up the start and end points for the trace.
   compute_alignment_start_end(align_width,
-                              get_seq_length(sequence),
-                              get_seq_offset(sequence),
-                              get_start_match(this_match),
-                              get_end_match(this_match),
-                              &align_start,
-                              &align_end);
+            get_seq_length(sequence),
+            get_seq_offset(sequence),
+            get_start_match(this_match),
+            get_end_match(this_match),
+            &align_start,
+            &align_end);
 
   // Allocate space for sequences.
   seq_length = get_seq_length(sequence);
@@ -540,16 +534,16 @@ void print_alignment
 
   // Find the correspondence between sequence and model.
   generate_match_sequence(the_log_hmm,
-                          align_start,
-                          align_end,
-                          this_match,
-                          motif_score_matrix,
-                          p_threshold,
-                          sequence,
-                          score_sequence,
-                          id_sequence,
-                          model_sequence,
-                          match_sequence);
+        align_start,
+        align_end,
+        this_match,
+        motif_score_matrix,
+        p_threshold,
+        sequence,
+        score_sequence,
+        id_sequence,
+        model_sequence,
+        match_sequence);
 
   // Allocate plenty of space for the output string.
   outstring_length = ((align_end - align_start) + align_width) * 10;
@@ -586,26 +580,26 @@ void print_alignment
 
     // If there is no alignment in this part, then skip it.
     if ((all_spaces(buffer1)) && (all_spaces(buffer2)) && 
-        (all_spaces(buffer3))) {
+      (all_spaces(buffer3))) {
       continue;
     }
 
     if (motif_score_matrix) {           // scores above hits?
       sprintf(&((*outstring)[strlen(*outstring)]), "%*s %s %*s\n", 
-              LENGTH_WIDTH, "", buffer0, LENGTH_WIDTH, "");
+        LENGTH_WIDTH, "", buffer0, LENGTH_WIDTH, "");
     }
     sprintf(&((*outstring)[strlen(*outstring)]), "%*s %s %*s\n", 
-            LENGTH_WIDTH, "", buffer1, LENGTH_WIDTH, "");
+      LENGTH_WIDTH, "", buffer1, LENGTH_WIDTH, "");
     sprintf(&((*outstring)[strlen(*outstring)]), "%*s %s %*s\n",
-            LENGTH_WIDTH, "", buffer2, LENGTH_WIDTH, "");
+      LENGTH_WIDTH, "", buffer2, LENGTH_WIDTH, "");
     sprintf(&((*outstring)[strlen(*outstring)]), "%*s %s %*s\n",
-            LENGTH_WIDTH, "", buffer3, LENGTH_WIDTH, "");
+      LENGTH_WIDTH, "", buffer3, LENGTH_WIDTH, "");
     sprintf(&((*outstring)[strlen(*outstring)]), "%*d %-*s %*d\n",
-            LENGTH_WIDTH, MAX(1, i_seq) + get_seq_offset(sequence),
-            align_width, buffer4, 
-            LENGTH_WIDTH,
-            MIN(end_position, get_seq_length(sequence) - 2) + 
-            get_seq_offset(sequence));
+      LENGTH_WIDTH, MAX(1, i_seq) + get_seq_offset(sequence),
+      align_width, buffer4, 
+      LENGTH_WIDTH,
+      MIN(end_position, get_seq_length(sequence) - 2) + 
+      get_seq_offset(sequence));
     sprintf(&((*outstring)[strlen(*outstring)]), "\n");
   }
   sprintf(&((*outstring)[strlen(*outstring)]), "\n");
@@ -636,12 +630,12 @@ static char* make_motif_gff_line
   static char return_value[MAX_GFF];
 
   sprintf(return_value, "%s\tMeta-MEME\tmotif%s\t%d\t%d\t%g\t%c\t.\n",
-          seq_id,
-          motif_id,
-          start_match,
-          start_match + width - 1,
-          pvalue,
-          strand);
+    seq_id,
+    motif_id,
+    start_match,
+    start_match + width - 1,
+    pvalue,
+    strand);
 
   return(return_value);
 }
@@ -665,35 +659,35 @@ static void print_gff_entry
 
   // Create a single line for the entire match, minus the evalue.
   sprintf(temp_match, "%s\t%s\t%s\t%d\t%d\t",
-          get_seq_name(sequence),         
-          "Meta-MEME",
-          "match",
-          // GFF indexes from 1...
-          get_start_match(this_match) + get_seq_offset(sequence) + 1,
-          get_end_match(this_match) + get_seq_offset(sequence) + 1);
+    get_seq_name(sequence),       
+    "Meta-MEME",
+    "match",
+    // GFF indexes from 1...
+    get_start_match(this_match) + get_seq_offset(sequence) + 1,
+    get_end_match(this_match) + get_seq_offset(sequence) + 1);
 
   // Create additional lines for the motif matches.
   temp_motif[0] = '\0';
   for (i_match = get_start_match(this_match);
-       i_match < get_end_match(this_match); i_match++) {
+    i_match < get_end_match(this_match); i_match++) {
     int i_state = get_trace_item(i_match, this_match);
     MHMM_STATE_T* this_state = &((the_log_hmm->states)[i_state]);
 
     // Are we at the start of a motif?
     if (this_state->type == START_MOTIF_STATE) {
       strcat(temp_motif, 
-             make_motif_gff_line(get_seq_name(sequence),
-                                 get_state_motif_id(FALSE, this_state),
-                                 get_seq_offset(sequence) + i_match + 1,
-                                 this_state->w_motif,
-                                 motif_score_matrix ? 
-                                 get_matrix_cell(this_state->i_motif, 
-                                                 i_match, 
-                                                 motif_score_matrix) : 
-                                 0.0,
-                                 get_strand(this_state)
-                                 )
-             );
+        make_motif_gff_line(get_seq_name(sequence),
+         get_state_motif_id(FALSE, this_state),
+         get_seq_offset(sequence) + i_match + 1,
+         this_state->w_motif,
+         motif_score_matrix ? 
+         get_matrix_cell(this_state->i_motif, 
+             i_match, 
+             motif_score_matrix) : 
+         0.0,
+         get_strand(this_state)
+         )
+       );
     }
 
   }
@@ -779,7 +773,7 @@ void store_sequence
   if ((e_threshold < 0) || 
       ((got_evd) && 
        (Evd_set_evalue(score_set->n, viterbi_score, t_or_gc, 1, evd_set) > 
-        10.0 * e_threshold))) {
+  10.0 * e_threshold))) {
     return;
   }
     
@@ -846,79 +840,79 @@ void store_sequence
     sprintf(stored_seqs[num_stored], "%*s ", SCORE_WIDTH, "NaN");
   } else {
     sprintf(stored_seqs[num_stored], 
-            "%*.*f ", SCORE_WIDTH, SCORE_PRECISION, 
-            viterbi_score + dp_threshold);
+      "%*.*f ", SCORE_WIDTH, SCORE_PRECISION, 
+      viterbi_score + dp_threshold);
   }
   out_len += SCORE_WIDTH + 1;
 
   // Print GC content.
   if (0) {              // Disabled.
     sprintf(stored_seqs[num_stored] + out_len, 
-            "%*.*f ", SCORE_WIDTH, SCORE_PRECISION, 
-            score_set->scores[(score_set->n)-1].gc);
+      "%*.*f ", SCORE_WIDTH, SCORE_PRECISION, 
+      score_set->scores[(score_set->n)-1].gc);
     out_len += SCORE_WIDTH + 1;
   }
  
   // Print number of hits and span if doing motif scoring.
   if (motif_scoring) {
     sprintf(stored_seqs[num_stored] + out_len,
-            "%*d %*d ", 
-            LENGTH_WIDTH, 
-            nhits,
-            LENGTH_WIDTH, 
+      "%*d %*d ", 
+      LENGTH_WIDTH, 
+      nhits,
+      LENGTH_WIDTH, 
             span
-            );
+      );
     out_len += 2 * (LENGTH_WIDTH + 1);
   } 
 
   // Print start and end of match.
   sprintf(stored_seqs[num_stored] + out_len,
-          "%*d %*d ",
-          LENGTH_WIDTH,
-          get_start_match(this_match) + get_seq_offset(sequence),
-          LENGTH_WIDTH,
-          get_end_match(this_match) + get_seq_offset(sequence)
-          );
+    "%*d %*d ",
+    LENGTH_WIDTH,
+    get_start_match(this_match) + get_seq_offset(sequence),
+    LENGTH_WIDTH,
+    get_end_match(this_match) + get_seq_offset(sequence)
+    );
   out_len += 2 * (LENGTH_WIDTH+1);
 
   // Print sequence length.
   if (!mhmmscan) {
     sprintf(stored_seqs[num_stored] + out_len,
-            "%*d ",
-            LENGTH_WIDTH,
-            get_seq_length(sequence) - 2               // Chop off X's.
-            );
+      "%*d ",
+      LENGTH_WIDTH,
+      get_seq_length(sequence) - 2             // Chop off X's.
+      );
     out_len += LENGTH_WIDTH+1;
   }
 
   // Print description of sequence.
   if (output_width > out_len) {
     sprintf(stored_seqs[num_stored] + out_len,
-            "%-*.*s",
-            output_width - out_len,
-            output_width - out_len,
-            get_seq_description(sequence));
+      "%-*.*s",
+      output_width - out_len,
+      output_width - out_len,
+      get_seq_description(sequence));
   }
 
   // Store the Viterbi alignment.
   if (store_trace) {
     print_alignment(compute_align_width(output_width),
-                    the_log_hmm,
-                    this_match,
-                    sequence,
-                    motif_score_matrix,
+        the_log_hmm,
+        this_match,
+        sequence,
+        motif_score_matrix,
                     p_threshold,
-                    &(stored_traces[num_stored]));
+        &(stored_traces[num_stored]));
   }
 
   // Store the GFF entry.
   if (store_gff) {
     print_gff_entry(sequence, 
-                    this_match,
-                    the_log_hmm,
-                    motif_score_matrix,
-                    &(stored_match_gffs[num_stored]),
-                    &(stored_motif_gffs[num_stored]));
+        this_match,
+        the_log_hmm,
+        motif_score_matrix,
+        &(stored_match_gffs[num_stored]),
+        &(stored_motif_gffs[num_stored]));
   }
 
   /* Increment the number of stored sequences. */
@@ -978,10 +972,10 @@ static int find_eol
   return(0);
 }
 
-/*************************************************************************
- * Sort the stored list of sequences, scores and IDs, and print them
- * out.
- *************************************************************************/
+ /*************************************************************************
+  * Sort the stored list of sequences, scores and IDs, and print them
+  * out.
+  *************************************************************************/
 void sort_and_print_scores
   (BOOLEAN_T print_fancy,  // Include Viterbi alignment? 
    BOOLEAN_T print_header, // Print header? 
@@ -1188,16 +1182,35 @@ void sort_and_print_scores
  * Calculate the score distribution.
  ***********************************************/
 EVD_SET calc_distr(
-  SCORE_SET score_set,                  // Set of scores and lengths.
-  DISTR_T dtype,                        // Type of score distribution
-  BOOLEAN_T match_evalues               // Use match E-values?
+  SCORE_SET score_set,    // Set of scores and lengths.
+  DISTR_T dtype,          // Type of score distribution
+  BOOLEAN_T match_evalues       // Use match E-values?
 )
 {
-  double H = 0;                                // don't use H 
-  int maxiter1 = 10;                           // max. iterations in L-H loop
-  int maxiter2 = 20;                           // max. iterations in N-R loop
-  int size = 1000;                             // size of length groups 
-  double lspan = 1.5;                          // min. length ratio/group 
+  double H = 0;                         // don't use H 
+  int maxiter1 = 10;                    // max. iterations in L-H loop
+  int maxiter2 = 20;                    // max. iterations in N-R loop
+  int size = 1000;                      // size of length groups 
+  int min_scores;
+  double lspan = 1.5;                   // min. length ratio/group 
+
+  switch(dtype) {
+    case D_EVD:
+      lspan = 1.5;
+      min_scores = 200;
+      break;
+    case D_EXP:
+      lspan = 1.025;
+      min_scores = 200;
+      break;
+    case D_GCEXP:
+      lspan = 101;
+      min_scores = 0;
+      break;
+    default:
+      die("Unknown distribution type.");
+      break;
+  }
 
   //
   // If using match E-values instead of score E-values, set all
@@ -1211,8 +1224,7 @@ EVD_SET calc_distr(
   }
 
   // Fit the distribution to the scores and lengths.
-  return(fit_score_distribution(dtype, score_set, H, maxiter1, maxiter2, EPS1, EPS2, 
-      size, lspan));
+  return(fit_score_distribution(dtype, score_set, H, maxiter1, maxiter2, EPS1, EPS2, size, min_scores, lspan));
 
 } // calc_distr 
 
@@ -1240,7 +1252,7 @@ void calc_evalues (
     double evalue;
     stored_scores[i] = stored_keys[i];
     // E-value is new key.
-    t_or_gc = evd_set->dtype==D_EXP ? stored_gcs[i] : (t ? t : stored_lengths[i]); 
+    t_or_gc = evd_set->dtype==D_EXP ? stored_gcs[i] : (t ? t : stored_lengths[i]);
     evalue = stored_keys[i] 
       = Evd_set_evalue(
                         n, 
@@ -1264,10 +1276,10 @@ void calc_evalues (
 void calc_pq_values (
   int num_matches,   
   MCAST_MATCH_T **matches, // Sorted array storing retained matches
-  EVD_SET *evd_set, // EVD parameters.
+  EVD_SET *evd_set,       // EVD parameters.
   SCORE_SET *score_set, // Score collection
   double dp_thresh, // Mininum allowed score
-  int n // Number of sequences or matches.
+  int n  // Number of sequences or matches.
 )    
 {
   int i;
@@ -1449,30 +1461,30 @@ int main (int argc, char *argv[])
     char      usage[1000] = "";
     // Define command line options.
     cmdoption const options[] = {
-      {"paths", REQUIRED_VALUE},
-      {"global", NO_VALUE},
+                        {"paths", REQUIRED_VALUE},
+                        {"global", NO_VALUE},
       {"maxseqs", REQUIRED_VALUE},
-      {"pthresh", REQUIRED_VALUE},
-      {"both-strands", NO_VALUE},
-      {"ethresh", REQUIRED_VALUE},
-      {"fancy", NO_VALUE},
-      {"width", REQUIRED_VALUE},
-      {"nosort", NO_VALUE},
-      {"bg-file", REQUIRED_VALUE},
-      {"allow-weak-motifs", NO_VALUE},
-      {"progress", REQUIRED_VALUE},
-      {"verbosity", REQUIRED_VALUE},
-      {"noheader", NO_VALUE},
-      {"noparams", NO_VALUE},
-      {"notime", NO_VALUE},
-      {"quiet", NO_VALUE},
-      {"zselo", NO_VALUE},
-      {"gap-open", REQUIRED_VALUE},
-      {"gap-extend", REQUIRED_VALUE},
-      {"motif-scoring", NO_VALUE},
-      {"pseudo-weight", REQUIRED_VALUE},
-      {"pam", REQUIRED_VALUE},
-      {"score-file", REQUIRED_VALUE}
+                        {"pthresh", REQUIRED_VALUE},
+                        {"both-strands", NO_VALUE},
+                        {"ethresh", REQUIRED_VALUE},
+                        {"fancy", NO_VALUE},
+                        {"width", REQUIRED_VALUE},
+                        {"nosort", NO_VALUE},
+                        {"bg-file", REQUIRED_VALUE},
+                        {"allow-weak-motifs", NO_VALUE},
+                        {"progress", REQUIRED_VALUE},
+                        {"verbosity", REQUIRED_VALUE},
+                        {"noheader", NO_VALUE},
+                        {"noparams", NO_VALUE},
+                        {"notime", NO_VALUE},
+                        {"quiet", NO_VALUE},
+                        {"zselo", NO_VALUE},
+                        {"gap-open", REQUIRED_VALUE},
+                        {"gap-extend", REQUIRED_VALUE},
+                        {"motif-scoring", NO_VALUE},
+                        {"pseudo-weight", REQUIRED_VALUE},
+                        {"pam", REQUIRED_VALUE},
+                        {"score-file", REQUIRED_VALUE}
     };
 
     int option_count = 24;
@@ -1770,8 +1782,9 @@ int main (int argc, char *argv[])
     // Store the score, ID, length and comment for later printing. 
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
-    store_sequence(alph,
-                   motif_scoring,
+    store_sequence(
+       alph,
+       motif_scoring,
                    FALSE, // Don't print in mhmmscan format.
                    output_width, 
                    sequence, 
@@ -1797,7 +1810,7 @@ int main (int argc, char *argv[])
     if (score_set->n == EVD_NUM_SEQS && got_evd == FALSE) {
       evd_set = calc_distr(
         *score_set,                     // Set of scores.
-        use_pvalues,                    // Use exponential distribution?
+        use_pvalues ? D_EXP : D_EVD,    // Use exponential distribution?
         FALSE                           // Use sequence E-values.
       );
       if (evd_set.n > 0) got_evd = TRUE;
@@ -1820,7 +1833,7 @@ int main (int argc, char *argv[])
   // store them as keys.
   evd_set = calc_distr(
     *score_set,                         // Set of scores.
-    use_pvalues,                        // Use exponential distribution?
+    use_pvalues ? D_EXP : D_EVD,        // Use exponential distribution?
     FALSE                               // Use sequence E-values.
   );
   if (evd_set.n > 0) {
