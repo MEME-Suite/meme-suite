@@ -101,8 +101,8 @@
         <include name="au/edu/uq/imb/memesuite/db/*.class"/>
         <include name="au/edu/uq/imb/memesuite/updatedb/*.class"/>
         <include name="au/edu/uq/imb/memesuite/updatedb/*.properties"/>
-        <include name="au/edu/uq/imb/memesuite/util/GlobFind.class"/>
-        <include name="au/edu/uq/imb/memesuite/util/GlobFind$*.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/GlobFilter.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/GlobFilter$*.class"/>
         <include name="au/edu/uq/imb/memesuite/util/JsonWr.class"/>
         <include name="au/edu/uq/imb/memesuite/util/JsonWr$*.class"/>
         <include name="au/edu/uq/imb/memesuite/util/MultiSourceStatus.class"/>
