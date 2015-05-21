@@ -21,18 +21,18 @@ my $nospace_re = qr/^(\S+)$/;
 my $ST_IN_QUERY = [
   {ELE => 'target', RPT => $RPT_ANY, ATRS => [
       {ATR => 'idx', VAL => $int_re},
-      {ATR => 'rc', OPT => qr/^([yn])$/},
+      {ATR => 'rc', OPT => \&_value_yn},
       {ATR => 'off', VAL => qr/^(-?\d+)$/},
-      {ATR => 'pv', VAL => $num_re},
-      {ATR => 'ev', VAL => $num_re},
-      {ATR => 'qv', VAL => $num_re}]}
+      {ATR => 'pv', VAL => \&_value_pvalue},
+      {ATR => 'ev', VAL => \&_value_evalue},
+      {ATR => 'qv', VAL => \&_value_pvalue}]}
 ];
 my $ST_IN_MATCHES = [
   {ELE => 'query', RPT => $RPT_ANY, TO => $ST_IN_QUERY, ATRS => [
       {ATR => 'idx', VAL => $int_re}]}
 ];
 my $ST_IN_MOTIF = [
-  {ELE => 'pos', RPT => $RPT_ALO, START => \&_start_ele_pos}, 
+  {ELE => 'pos', RPT => $RPT_ALO, ATRS => [\&get_alphabet_atrs]}, 
 ];
 my $ST_IN_MOTIFS = [
   {ELE => 'motif', RPT => $RPT_ANY, TO => $ST_IN_MOTIF, ATRS => [
@@ -41,7 +41,7 @@ my $ST_IN_MOTIFS = [
       {ATR => 'alt', OPT => $nospace_re},
       {ATR => 'length', VAL => $int_re},
       {ATR => 'nsites', OPT => $int_re},
-      {ATR => 'evalue', OPT => $num_re},
+      {ATR => 'evalue', OPT => \&_value_evalue},
       {ATR => 'url', OPT => $nospace_re}]}
 ];
 my $ST_IN_DBS = [
@@ -53,25 +53,30 @@ my $ST_IN_DBS = [
       {ATR => 'last_mod_date', VAL => $text_re}]}
 ];
 my $ST_IN_ALPHABET = [
-  {ELE => 'letter', RPT => $RPT_ALO, WATCH => \&_watch_ele_letter, ATRS => [
+  {ELE => 'letter', RPT => $RPT_ALO, ATRS => [
       {ATR => 'id', VAL => qr/^([A-Za-z]|n[0-9]|x[A-Z0-9]{2})$/},
       {ATR => 'symbol', VAL => qr/^([!-~])$/},
       {ATR => 'aliases', OPT => qr/^([!-~]+)$/},
       {ATR => 'complement', OPT => qr/^([!-~])$/},
       {ATR => 'equals', OPT => qr/^((?:[!-~]{2,})?)$/},
       {ATR => 'name', OPT => $text_re},
-      {ATR => 'colour', OPT => qr/^([A-F0-9]{6})$/}]}
-];
+      {ATR => 'colour', OPT => qr/^([A-F0-9]{6})$/}
+    ], WATCH => \&_watch_ele_letter}];
 my $ST_IN_MODEL = [
   {ELE => 'command_line', VAL => $text_re},
   {ELE => 'distance_measure', ATRS => [
       {ATR => 'value', VAL => qr/^(pearson|allr|ed|kullback|sandelin|blic1|blic5|llr1|llr5)$/}]},
-  {ELE => 'threshold', VAL => $num_re, ATRS => [
+  {ELE => 'threshold', VAL => \&_value_evalue, ATRS => [
       {ATR => 'type', VAL => qr/^(qvalue|evalue)$/}]},
   {ELE => 'alphabet', TO => $ST_IN_ALPHABET, ATRS => [
       {ATR => 'name', VAL => $text_re}]},
   {ELE => 'strands', VAL => qr/^(both|forward|none)$/},
-  {ELE => 'background', START => \&_start_ele_background},
+  {ELE => 'background', ATRS => [
+      {ATR => 'from', VAL => qr/^(first_target|file)$/},
+      {ATR => 'file', OPT => $text_re},
+      {ATR => 'last_mod_date', OPT => $text_re},
+      \&get_alphabet_atrs
+    ], WATCH => \&_watch_ele_background},
   {ELE => 'host', VAL => $trim_re},
   {ELE => 'when', VAL => $trim_re},
   {ELE => 'description', RPT => $RPT_OPT, VAL => $trim_re}
@@ -88,7 +93,10 @@ my $ST_IN_TOMTOM = [
       {ATR => 'seconds', VAL => $float_re}]}
 ];
 my $ST_START = [
-  {ELE => 'tomtom', TO => $ST_IN_TOMTOM, START => \&_start_ele_tomtom}];
+  {ELE => 'tomtom', TO => $ST_IN_TOMTOM, ATRS => [
+      {ATR => 'version', VAL => qr/^(\d+)\.(\d+)\.(\d+)$/, EXPAND => 3},
+      {ATR => 'release', VAL => $text_re}
+    ]}];
 
 sub _xml_def {
   return $ST_START;
@@ -115,45 +123,20 @@ sub _init {
   $self->SUPER::_init(@_);
 }
 
-sub _start_ele_tomtom {
-  my ($self, %attrs) = @_;
-  my $release = $self->_valid(\%attrs, 'tomtom', 'release', $text_re);
-  my ($vmajor, $vminor, $vpatch) = $self->_valid(\%attrs, 'tomtom', 'version', qr/^(\d+)(?:\.(\d+)(?:\.(\d+))?)?$/);
-  $vminor = 0 unless defined($vminor);
-  $vpatch = 0 unless defined($vpatch);
-  return ($vmajor, $vminor, $vpatch, $release);
-}
-
 sub _watch_ele_letter {
-  my ($self, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
+  my ($self, $attrs, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
   # store IDs of core alphabet
-  push(@{$self->{alphabet}}, $id) unless (defined($equals));
+  push(@{$self->{alphabet_atrs}}, {ATR => $id, VAL => $num_re}) unless (defined($equals));
 }
 
-sub _start_ele_background {
-  my ($self, %attrs) = @_;
-  my $from = $self->_valid(\%attrs, 'background', 'from', qr/^(first_target|file)$/);
-  my $file;
-  my $last_mod;
+sub get_alphabet_atrs {
+  return @{$_[0]->{alphabet_atrs}};
+}
+
+sub _watch_ele_background {
+  my ($self, $attrs, $from, $file, $last_mod, @probs) = @_;
   if ($from eq 'file') {
-    $file = $self->_valid(\%attrs, 'background', 'file', $text_re);
-    $last_mod = $self->_valid(\%attrs, 'background', 'last_mod_date', $text_re);
+    $self->_error('background/@file missing') unless defined $file;
+    $self->_error('background/@last_mod missing') unless defined $last_mod;
   }
-  my @probs = ();
-  for (my $i = 0; $i < scalar(@{$self->{alphabet}}); $i++) {
-    my $prob = $self->_valid(\%attrs, 'background', $self->{alphabet}->[$i], $num_re);
-    push(@probs, $prob);
-  }
-  return ($from, $file, $last_mod, @probs);
 }
-
-sub _start_ele_pos {
-  my ($self, %attrs) = @_;
-  my @probs = ();
-  for (my $i = 0; $i < scalar(@{$self->{alphabet}}); $i++) {
-    my $prob = $self->_valid(\%attrs, 'pos', $self->{alphabet}->[$i], $num_re);
-    push(@probs, $prob);
-  }
-  return (@probs);
-}
-

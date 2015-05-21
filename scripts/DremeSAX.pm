@@ -6,6 +6,7 @@ use strict;
 use warnings;
 
 use CheckingSAX;
+use Data::Dumper;
 
 my $num_re = qr/^((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)$/;
 my $num_trim_re = qr/^\s*((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)\s*$/;
@@ -22,7 +23,7 @@ my $syms_re = qr/^($allowed_sym_re+)$/;
 my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
 
 my $ST_IN_MOTIF = [
-  {ELE => 'pos', RPT => $RPT_ALO, START => \&_start_ele_pos}, 
+  {ELE => 'pos', RPT => $RPT_ALO, ATRS => [\&get_alphabet_atrs]}, 
   {ELE => 'match', RPT => $RPT_ALO, ATRS => [
       {ATR => 'seq', VAL => $syms_re},
       {ATR => 'p', VAL => $int_re},
@@ -44,7 +45,7 @@ my $ST_IN_MOTIFS = [
       {ATR => 'unerased_evalue', VAL => $num_re}
     ]}];
 my $ST_IN_ALPHABET = [
-  {ELE => 'letter', RPT => $RPT_ALO, WATCH => \&_watch_ele_letter, ATRS => [
+  {ELE => 'letter', RPT => $RPT_ALO, ATRS => [
     {ATR => 'id', VAL => $sym_id_re},
     {ATR => 'symbol', VAL => $sym_re},
     {ATR => 'aliases', OPT => $syms_re},
@@ -52,7 +53,7 @@ my $ST_IN_ALPHABET = [
     {ATR => 'equals', OPT => $syms_re},
     {ATR => 'name', OPT => $text_re},
     {ATR => 'colour', OPT => qr/^([0-9A-F]{6})$/}
-  ]}];
+  ], WATCH => \&_watch_ele_letter}];
 my $ST_IN_MODEL = [
   {ELE => 'command_line', VAL => $text_re},
   {ELE => 'positives', ATRS => [
@@ -61,12 +62,21 @@ my $ST_IN_MODEL = [
       {ATR => 'file'},
       {ATR => 'last_mod_date'}
     ]},
-  {ELE => 'negatives', START => \&_start_ele_negatives},
+  {ELE => 'negatives', ATRS => [
+      {ATR => 'name', VAL => $text_re},
+      {ATR => 'count', VAL => $int_re},
+      {ATR => 'from', VAL => qr/^(file|shuffled)$/},
+      {ATR => 'file', OPT => $text_re},
+      {ATR => 'last_mod_date', OPT => $text_re},
+    ], WATCH => \&_watch_ele_negatives},
   {ELE => 'alphabet', TO => $ST_IN_ALPHABET, ATRS => [
       {ATR => 'name', VAL => $text_re}
     ]},
   {ELE => 'strands', VAL => qr/^(both|given|none)$/},
-  {ELE => 'background', START => \&_start_ele_background},
+  {ELE => 'background', ATRS => [
+      {ATR => 'from', VAL => qr/^(dataset)$/, SILENT => 1},
+      \&get_alphabet_atrs
+    ]},
   {ELE => 'stop', ATRS => [
       {ATR => 'evalue', OPT => $num_re}, 
       {ATR => 'count', OPT => $int_re}, 
@@ -87,7 +97,10 @@ my $ST_IN_DREME = [
       {ATR => 'stop', VAL => qr/^(evalue|count|time)$/}]}
 ];
 my $ST_START = [
-  {ELE => 'dreme', TO => $ST_IN_DREME, START => \&_start_ele_dreme}];
+  {ELE => 'dreme', TO => $ST_IN_DREME, ATRS => [
+      {ATR => 'version', VAL => qr/^(\d+)\.(\d+)\.(\d+)$/, EXPAND => 3},
+      {ATR => 'release', VAL => $text_re}
+    ]}];
 
 sub _xml_def {
   return $ST_START;
@@ -95,56 +108,39 @@ sub _xml_def {
 
 sub _init {
   my $self = shift;
-  $self->{alphabet} = [];
+  $self->{alphabet_atrs} = [];
   $self->SUPER::_init(@_);
 }
 
-sub _start_ele_dreme {
-  my ($self, %attrs) = @_;
-  my $release = $self->_valid(\%attrs, 'dreme', 'release', $text_re);
-  my ($vmajor, $vminor, $vpatch) = $self->_valid(\%attrs, 'dreme', 'version', qr/^(\d+)(?:\.(\d+)(?:\.(\d+))?)?$/);
-  $vminor = 0 unless defined($vminor);
-  $vpatch = 0 unless defined($vpatch);
-  return ($vmajor, $vminor, $vpatch, $release);
+#
+# hook '_call' to print some debugging information
+#
+sub _call {
+  my $self = shift;
+  print "CALL $_[0](";
+  {
+    local $Data::Dumper::Terse = 1;
+    local $Data::Dumper::Indent = 0;
+    print Dumper(@_[1 .. $#_]);
+  }
+  print ")\n";
+  $self->SUPER::_call(@_);
 }
 
 sub _watch_ele_letter {
-  my ($self, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  # store IDs of core alphabet
-  push(@{$self->{alphabet}}, $id) unless (defined($equals));
+  my ($self, $attrs, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
+  # store IDs of core alphabet (assumes XML is sorted in alphabet order)
+  push(@{$self->{alphabet_atrs}}, {ATR => $id, VAL => $num_re}) unless (defined($equals));
 }
 
-sub _start_ele_negatives {
-  my ($self, %attrs) = @_;
-  my $name = $self->_valid(\%attrs, 'negatives', 'name', $text_re);
-  my $count = $self->_valid(\%attrs, 'negatives', 'count', $int_re);
-  my $from = $self->_valid(\%attrs, 'negatives', 'from', qr/^(file|shuffled)$/);
-  my $file;
-  my $last_mod;
+sub _watch_ele_negatives {
+  my ($self, $attrs, $name, $count, $from, $file, $last_mod) = @_;
   if ($from eq 'file') {
-    $file = $self->_valid(\%attrs, 'negatives', 'file', $text_re);
-    $last_mod = $self->_valid(\%attrs, 'negatives', 'last_mod_date', $text_re);
+    $self->_error('negatives/@file missing') unless defined $file;
+    $self->_error('negatives/@last_mod missing') unless defined $last_mod;
   }
-  return ($name, $count, $from, $file, $last_mod);
 }
 
-sub _start_ele_background {
-  my ($self, %attrs) = @_;
-  $self->_valid(\%attrs, 'background', 'from', qr/^(dataset)$/);
-  my @probs = ();
-  for (my $i = 0; $i < scalar(@{$self->{alphabet}}); $i++) {
-    my $prob = $self->_valid(\%attrs, 'background', $self->{alphabet}->[$i], $num_re);
-    push(@probs, $prob);
-  }
-  return (@probs);
-}
-
-sub _start_ele_pos {
-  my ($self, %attrs) = @_;
-  my @probs = ();
-  for (my $i = 0; $i < scalar(@{$self->{alphabet}}); $i++) {
-    my $prob = $self->_valid(\%attrs, 'pos', $self->{alphabet}->[$i], $num_re);
-    push(@probs, $prob);
-  }
-  return (@probs);
+sub get_alphabet_atrs {
+  return @{$_[0]->{alphabet_atrs}};
 }

@@ -5,11 +5,12 @@ use warnings;
 
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT = qw($RPT_ONE $RPT_OPT $RPT_ALO $RPT_ANY);
+our @EXPORT = qw($RPT_ONE $RPT_OPT $RPT_ALO $RPT_ANY _value_pvalue _value_evalue _value_yn _value_yesno _value_colour);
 our @EXPORT_OK = qw();
 
 use Data::Dumper;
 use XML::Parser::Expat;
+use Carp;
 
 our $RPT_ONE = 0; # occur once only (default)
 our $RPT_OPT = 1; # optionaly occur once
@@ -115,7 +116,7 @@ sub _find {
 
 sub _handle_start {
   my $self = shift;
-  my ($expat, $element, @attr_pairs) = @_;
+  my ($expat, $element, %attributes) = @_;
 
   my $top = $self->_find($element);
   # check that we can have more of this element
@@ -128,38 +129,74 @@ sub _handle_start {
   my @params = ();
   if (defined($top->{ATRS})) {
     # process the attributes
-    my %values = @attr_pairs;
     my @expected = @{$top->{ATRS}};
-    for (my $i = 0; $i < scalar(@expected); $i++) {
+    PROC_ATTRS: for (my $i = 0; $i < scalar(@expected); $i++) {
       my $expect = $expected[$i];
+      if (ref($expect) eq 'CODE') {
+        splice(@expected, $i, 1, $expect->($self));
+        redo PROC_ATTRS;
+      }
       my $attribute = $expect->{ATR};
-      my $value = $values{$attribute};
+      my $count = (defined($expect->{TUPLE}) ? $expect->{TUPLE} : $expect->{EXPAND});
+      $count = 1 unless (defined $count);
+      my $value = $attributes{$attribute};
       if (defined($value)) {
         my $handler = (defined($expect->{VAL}) ? $expect->{VAL} : $expect->{OPT});
         if (defined($handler)) {
           if (ref($handler) eq 'Regexp') {
             unless ($value =~ $handler) {
               $self->_error("$element\@$attribute has invalid value \"$value\"");
-            } else {
+            } elsif ($count == 1) {
               $value = $1;    
+            } elsif ($count == 2) {
+              $value = [$1, $2];
+            } elsif ($count == 3) {
+              $value = [$1, $2, $3];
+            } elsif ($count == 4) {
+              $value = [$1, $2, $3, $4];
+            } elsif ($count == 5) {
+              $value = [$1, $2, $3, $4, $5];
+            } elsif ($count == 6) {
+              $value = [$1, $2, $3, $4, $5, $6];
+            } elsif ($count == 7) {
+              $value = [$1, $2, $3, $4, $5, $6, $7];
+            } elsif ($count == 8) {
+              $value = [$1, $2, $3, $4, $5, $6, $7, $8];
+            } elsif ($count == 9) {
+              $value = [$1, $2, $3, $4, $5, $6, $7, $8, $9];
+            } else {
+              die("Value count larger than 9 can not be handled by a regular expression");
             }
           } elsif (ref($handler) eq 'CODE') {
-            eval { $value = $handler->($self, $value); };
+            eval { $value = $handler->($self, $value, $count); };
             $self->_error("$element\@$attribute has invalid value \"$value\" - $@") if ($@);
+            if ($count > 1) {
+              die("Expected array reference, got " .ref($value)) unless (ref($value) eq 'ARRAY');
+              die("Incorrect number of values returned") unless (scalar(@{$value}) == $count);
+            }
           } else {
             warn "Unable to use handler type " . ref($handler) . "\n";
           }
+        } elsif ($count != 1) {
+          die("Expected a handler for a non-unary count");
         }
       } else {
         $self->_error("$element\@$attribute missing") if (defined($expect->{VAL}));
+        $value = [(undef) x $count] if ($count > 1);
       }
-      push(@params, $value);
+      unless ($expect->{SILENT}) {
+        if (defined($expect->{EXPAND})) {
+          push(@params, @{$value});
+        } else {
+          push(@params, $value);
+        }
+      }
     }
   }
   if (defined($top->{START})) {
-    @params = $top->{START}($self, @params, @attr_pairs);
+    @params = $top->{START}($self, \%attributes, @params);
   } elsif (defined($top->{WATCH})) {
-    $top->{WATCH}($self, @params, @attr_pairs);
+    $top->{WATCH}($self, \%attributes, @params);
   }
   $top->{PARAMS} = \@params;
   unless ($top->{SILENT}) {
@@ -269,4 +306,86 @@ sub _valid {
   } else {
     return $value;
   }
+}
+
+my $sci_re = qr/[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?/;
+my $sci_or_inf_re = qr/(?:$sci_re|inf)/;
+my $num_re = qr/^([+-]?$sci_or_inf_re)$/;
+
+#
+# Check value is a p-value.
+#
+sub _value_pvalue {
+  my ($self, $value) = @_;
+  confess("No parameters provided! Check that you used a function reference and didn't call it by mistake!") unless @_;
+  confess("Value is undefined") unless defined $value;
+  if ($value =~ $num_re) {
+    my $num = $1 + 0;
+    if ($num < 0 || $num > 1) {
+      die("not in range 0 to 1\n");
+    }
+    return $1;
+  }
+  die("not a number\n");
+}
+
+#
+# Check value is an E-value.
+#
+sub _value_evalue {
+  my ($self, $value) = @_;
+  confess("No parameters provided! Check that you used a function reference and didn't call it by mistake!") unless @_;
+  confess("Value is undefined") unless defined $value;
+  if ($value =~ $num_re) {
+    my $num = $1 + 0;
+    if ($num < 0) {
+      die("should not be negative\n");
+    }
+    return $1;
+  }
+  die("not a number\n");
+}
+
+#
+# Check value is either y or n.
+# Convert y to boolean true (1) and n to boolean false (0) before returning.
+#
+sub _value_yn {
+  my ($self, $value) = @_;
+  confess("No parameters provided! Check that you used a function reference and didn't call it by mistake!") unless @_;
+  confess("Value is undefined") unless defined $value;
+  if ($value eq 'y') {
+    return 1;
+  } elsif ($value eq 'n') {
+    return 0;
+  }
+  die("expected y or n\n");
+}
+
+#
+# Check value is either yes or no.
+# Convert yes to boolean true (1) and no to boolean false (0) before returning.
+#
+sub _value_yesno {
+  my ($self, $value) = @_;
+  confess("No parameters provided! Check that you used a function reference and didn't call it by mistake!") unless @_;
+  confess("Value is undefined") unless defined $value;
+  if ($value eq 'yes') {
+    return 1;
+  } elsif ($value eq 'no') {
+    return 0;
+  }
+  die("expected yes or no\n");
+}
+
+#
+# Check value is a hexadecimal number with exactly 6 digits.
+# Convert into a decimal number before returning.
+#
+sub _value_colour {
+  my ($self, $value) = @_;
+  confess("No parameters provided! Check that you used a function reference and didn't call it by mistake!") unless @_;
+  confess("Value is undefined") unless defined $value;
+  return hex($value) if ($value =~ m/^[0-9A-Fa-f]{6}$/);
+  die("expected hexadecimal colour value\n");
 }

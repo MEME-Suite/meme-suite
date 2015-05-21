@@ -47,12 +47,12 @@ my $ST_IN_CSITES = [{ELE => 'contributing_site', RPT => $RPT_ALO, TO => $ST_IN_C
       {ATR => 'sequence_id', VAL => $text_re},
       {ATR => 'position', VAL => $int_re},
       {ATR => 'strand', VAL => qr/^(plus|minus|none)$/},
-      {ATR => 'pvalue', VAL => $pos_num_re}]}];
+      {ATR => 'pvalue', VAL => \&_value_pvalue}]}];
 my $ST_IN_SSITES = [{ELE => 'scanned_site', RPT => $RPT_ANY, ATRS => [
       {ATR => 'motif_id', VAL => $text_re},
       {ATR => 'strand', VAL => qr/^(plus|minus|none)$/},
       {ATR => 'position', VAL => $int_re},
-      {ATR => 'pvalue', VAL => $pos_num_re}]}];
+      {ATR => 'pvalue', VAL => \&_value_pvalue}]}];
 my $ST_IN_MOTIF = [
   {ELE => 'scores', TO => $ST_IN_SCORES},
   {ELE => 'probabilities', TO => $ST_IN_PROBS},
@@ -79,7 +79,7 @@ my $ST_IN_ALPHABET = [{ELE => 'letter', NAME => 'alphabet_letter', RPT => $RPT_A
     ]}];
 my $ST_IN_SSS = [{ELE => 'scanned_sites', RPT => $RPT_ALO, TO => $ST_IN_SSITES, ATRS => [
       {ATR => 'sequence_id', VAL => $text_re},
-      {ATR => 'pvalue', VAL => $num_re},
+      {ATR => 'pvalue', VAL => \&_value_pvalue},
       {ATR => 'num_sites', VAL => $int_re}]}];
 my $ST_IN_MOTIFS = [{ELE => 'motif', RPT => $RPT_ANY, TO => $ST_IN_MOTIF, ATRS =>[
       {ATR => 'id', VAL => $text_re},
@@ -99,7 +99,7 @@ my $ST_IN_MODEL = [
   {ELE => 'host', VAL => $trim_re},
   {ELE => 'type', VAL => \&_value_modtype},
   {ELE => 'nmotifs', VAL => $int_trim_re},
-  {ELE => 'evalue_threshold', VAL => $pos_num_trim_re},
+  {ELE => 'evalue_threshold', VAL => \&_value_evalue},
   {ELE => 'object_function', VAL => $trim_re}, #TODO stricter RE
   {ELE => 'min_width', VAL => $int_trim_re},
   {ELE => 'max_width', VAL => $int_trim_re},
@@ -155,9 +155,9 @@ my $ST_IN_MEME = [
       {ATR => 'p_thresh', VAL => $num_re}]}];
 my $ST_START = [
   {ELE => 'MEME', NAME => 'meme', RPT => $RPT_ONE, TO => $ST_IN_MEME, ATRS => [
-      {ATR => 'version', VAL => qr/^(\d+\.\d+\.\d+)$/},
+      {ATR => 'version', VAL => qr/^(\d+)\.(\d+)\.(\d+)$/, EXPAND => 3},
       {ATR => 'release', VAL => $text_re}
-    ], START => \&_start_ele_meme}];
+    ]}];
 
 #
 # Return the defininition of a MEME XML file.
@@ -167,21 +167,11 @@ sub _xml_def {
 }
 
 #
-# Split the version into the three numbers
-# Keep the release attribute unmodified.
-#
-sub _start_ele_meme {
-  my ($self, $version, $release, %attrs) = @_;
-  my ($vmajor, $vminor, $vpatch) = split('.', $version);
-  return ($vmajor, $vminor, $vpatch, $release);
-}
-
-#
 # Merge the optional 'id' and 'length' attributes into a single 'type' attribute.
 # Keep the name attribute unmodified.
 #
 sub _start_ele_alphabet {
-  my ($state, $id, $length, $name) = @_;
+  my ($state, $attrs, $id, $length, $name) = @_;
   my $type;
   if (defined($id)) {
     if ($id eq 'nucleotide') {
@@ -216,28 +206,4 @@ sub _value_modtype {
     return $type;
   }
   die("expected anr, oops, tcm or zoops\n");
-}
-
-#
-# Check value is either yes or no.
-# Convert yes to boolean true (1) and no to boolean false (0) before returning.
-#
-sub _value_yesno {
-  my ($self, $value) = @_;
-  if ($value eq 'yes') {
-    return 1;
-  } elsif ($value eq 'no') {
-    return 0;
-  }
-  die("expected yes or no\n");
-}
-
-#
-# Check value is a hexadecimal number with exactly 6 digits.
-# Convert into a decimal number before returning.
-#
-sub _value_colour {
-  my ($self, $value) = @_;
-  return hex($value) if ($value =~ m/^[0-9A-Fa-f]{6}$/);
-  die("expected hexadecimal colour value\n");
 }

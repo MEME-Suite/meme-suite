@@ -33,8 +33,8 @@ my $ST_IN_SEG = [
   {ELE => 'hit', RPT => $RPT_ALO, ATRS => [
       {ATR => 'pos', VAL => $int_re},
       {ATR => 'idx', VAL => $int_re},
-      {ATR => 'rc', OPT => \&_yn},
-      {ATR => 'pvalue', VAL => \&_pvalue},
+      {ATR => 'rc', OPT => \&_value_yn},
+      {ATR => 'pvalue', VAL => \&_value_pvalue},
       {ATR => 'match', VAL => qr/^([\+ ]+)$/},
       {ATR => 'translation', OPT => \&_motif_seq}
     ]}
@@ -44,8 +44,8 @@ my $ST_IN_SEQUENCE = [
   # score appears once normaly and twice when strands are scanned separately
   {ELE => 'score', RPT => $RPT_ALO, ATRS => [
       {ATR => 'strand', VAL => qr/^(both|forward|reverse)$/},
-      {ATR => 'combined_pvalue', VAL => \&_pvalue},
-      {ATR => 'evalue', VAL => \&_evalue},
+      {ATR => 'combined_pvalue', VAL => \&_value_pvalue},
+      {ATR => 'evalue', VAL => \&_value_evalue},
       {ATR => 'frame', OPT => qr/^([a-z])$/}
     ]},
   {ELE => 'seg', RPT => $RPT_ANY, TO => $ST_IN_SEG, ATRS => [
@@ -62,7 +62,7 @@ my $ST_IN_MOTIFS = [
       {ATR => 'length', VAL => $int_re},
       {ATR => 'nsites', OPT => $int_re},
       {ATR => 'evalue', OPT => $num_re},
-      {ATR => 'bad', OPT => \&_yn},
+      {ATR => 'bad', OPT => \&_value_yn},
       {ATR => 'url', OPT => $nospace_re}],
     TO => [
       {ELE => 'pos', RPT => $RPT_ALO, SILENT => 1, START => \&_start_ele_pos}, 
@@ -77,7 +77,7 @@ my $ST_IN_ALPHABET = [
       {ATR => 'complement', OPT => $sym_re},
       {ATR => 'equals', OPT => $syms_re},
       {ATR => 'name', OPT => $text_re},
-      {ATR => 'colour', OPT => qr/^([0-9A-F]{6})$/}
+      {ATR => 'colour', OPT => \&_value_colour}
     ]}
 ];
 
@@ -89,7 +89,7 @@ my $ST_IN_SEQUENCE_ALPHABET = [
       {ATR => 'complement', OPT => $sym_re},
       {ATR => 'equals', OPT => $syms_re},
       {ATR => 'name', OPT => $text_re},
-      {ATR => 'colour', OPT => qr/^([0-9A-F]{6})$/}
+      {ATR => 'colour', OPT => \&_value_colour}
     ]}
 ];
 
@@ -102,11 +102,11 @@ my $ST_IN_MAST = [
   {ELE => 'settings', ATRS => [
       {ATR => 'strand_handling', VAL => qr/(combine|separate|norc|unstranded)/},
       {ATR => 'max_correlation', VAL => $num_trim_re},
-      {ATR => 'remove_correlated', VAL => \&_yn},
-      {ATR => 'max_seq_evalue', VAL => \&_evalue},
-      {ATR => 'adjust_hit', VAL => \&_yn},
-      {ATR => 'max_hit_pvalue', VAL => \&_pvalue},
-      {ATR => 'max_weak_pvalue', VAL => \&_pvalue}
+      {ATR => 'remove_correlated', VAL => \&_value_yn},
+      {ATR => 'max_seq_evalue', VAL => \&_value_evalue},
+      {ATR => 'adjust_hit', VAL => \&_value_yn},
+      {ATR => 'max_hit_pvalue', VAL => \&_value_pvalue},
+      {ATR => 'max_weak_pvalue', VAL => \&_value_pvalue}
     ]},
   {ELE => 'alphabet', TO => $ST_IN_ALPHABET, START => \&_start_alphabet, END => \&_end_alphabet, SILENT => 1, ATRS => [
       {ATR => 'name', VAL => $text_re}]},
@@ -203,7 +203,7 @@ sub _handle_command_line_arg {
 }
 
 sub _start_alphabet {
-  my ($self, $name) = @_;
+  my ($self, $attrs, $name) = @_;
   $self->{alphabet} = new Alphabet();
   $self->{alphabet}->parse_header($name);
   return ();
@@ -217,8 +217,7 @@ sub _end_alphabet {
 }
 
 sub _alphabet_letter {
-  my ($self, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  $colour = hex($colour) if defined $colour;
+  my ($self, $attrs, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
   # store IDs of core alphabet
   $self->{alphabet}->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
   push(@{$self->{alphabet_ids}}, $id) unless (defined($equals));
@@ -229,7 +228,7 @@ sub _alphabet_letter {
 }
 
 sub _start_sequence_alphabet {
-  my ($self, $name) = @_;
+  my ($self, $attrs, $name) = @_;
   $self->{sequence_alphabet} = new Alphabet();
   $self->{sequence_alphabet}->parse_header($name);
   return ();
@@ -243,8 +242,7 @@ sub _end_sequence_alphabet {
 }
 
 sub _sequence_alphabet_letter {
-  my ($self, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  $colour = hex($colour) if defined $colour;
+  my ($self, $attrs, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
   # store IDs of sequence alphabet
   $self->{sequence_alphabet}->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
   $self->{sequence_alphabet_symbols} .= $symbol;
@@ -254,23 +252,23 @@ sub _sequence_alphabet_letter {
 }
 
 sub _handle_ele_background {
-  my ($self, %attrs) = @_;
-  my $from = $self->_valid(\%attrs, 'background', 'from', qr/^(sequence|file|preset)$/);
+  my ($self, $attrs) = @_;
+  my $from = $self->_valid($attrs, 'background', 'from', qr/^(sequence|file|preset)$/);
   my $file;
-  $file = $self->_valid(\%attrs, 'background', 'file', qr/^(.*\S.*)$/) if ($from eq 'file');
+  $file = $self->_valid($attrs, 'background', 'file', qr/^(.*\S.*)$/) if ($from eq 'file');
   my @probs = ();
   for (my $i = 0; $i < scalar(@{$self->{alphabet_ids}}); $i++) {
-    my $prob = $self->_valid(\%attrs, 'background', $self->{alphabet_ids}->[$i], $num_re);
+    my $prob = $self->_valid($attrs, 'background', $self->{alphabet_ids}->[$i], $num_re);
     push(@probs, $prob);
   }
   return ($from, $file, @probs);
 }
 
 sub _handle_ele_motif_db_background {
-  my ($self, %attrs) = @_;
+  my ($self, $attrs) = @_;
   my @probs = ();
   for (my $i = 0; $i < scalar(@{$self->{alphabet_ids}}); $i++) {
-    my $prob = $self->_valid(\%attrs, 'background', $self->{alphabet_ids}->[$i], $num_re);
+    my $prob = $self->_valid($attrs, 'background', $self->{alphabet_ids}->[$i], $num_re);
     push(@probs, $prob);
   }
   $self->{motif_bg} = \@probs;
@@ -282,7 +280,7 @@ sub _end_ele_motif_db {
 }
 
 sub _start_ele_motif {
-  my ($self, $db, $id, $alt, $length, $nsites, $evalue, $bad, $url) = @_;
+  my ($self, $attrs, $db, $id, $alt, $length, $nsites, $evalue, $bad, $url) = @_;
   $self->{matrix} = [];
   return ($db, $id, $alt, $length, $nsites, $evalue, $bad, $url);
 }
@@ -294,48 +292,14 @@ sub _end_ele_motif {
 }
 
 sub _start_ele_pos {
-  my ($self, %attrs) = @_;
+  my ($self, $attrs) = @_;
   my @probs = ();
   for (my $i = 0; $i < scalar(@{$self->{alphabet_ids}}); $i++) {
-    my $prob = $self->_valid(\%attrs, 'pos', $self->{alphabet_ids}->[$i], $num_re);
+    my $prob = $self->_valid($attrs, 'pos', $self->{alphabet_ids}->[$i], $num_re);
     push(@probs, $prob);
   }
   push(@{$self->{matrix}}, [@probs]);
   return ();
-}
-
-sub _pvalue {
-  my ($self, $value) = @_;
-  if ($value =~ $num_trim_re) {
-    my $num = $1 + 0;
-    if ($num < 0 || $num > 1) {
-      die("not in range 0 to 1\n");
-    }
-    return $1;
-  }
-  die("not a number\n");
-}
-
-sub _evalue {
-  my ($self, $value) = @_;
-  if ($value =~ $num_trim_re) {
-    my $num = $1 + 0;
-    if ($num < 0) {
-      die("should not be negative\n");
-    }
-    return $1;
-  }
-  die("not a number\n");
-}
-
-sub _yn {
-  my ($self, $value) = @_;
-  if ($value eq 'y') {
-    return 1;
-  } elsif ($value eq 'n') {
-    return 0;
-  }
-  die("expected y or n\n");
 }
 
 sub _make_neg_sym_re {
