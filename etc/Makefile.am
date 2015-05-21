@@ -133,7 +133,7 @@ constants.js: constants.js.in
 constants.xsl: constants.xsl.in
 	$(SED) $(SED_URLS) $? > $@
 
-icons.xsl: ../doc/images/gomo_icon.png ../doc/images/mast_icon.png ../doc/images/mcast_icon.png
+icons.xsl: ../doc/images/gomo_icon.png ../doc/images/mcast_icon.png
 	$(PERL) generate_xsl_icons.pl $? > $@
 
 motif_logo_template.js: template.eps
