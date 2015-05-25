@@ -44,6 +44,7 @@ NORMAL_FILES = \
   draw-mhmm.html \
   dreme.html \
   dreme-tutorial.html \
+  dust.html \
   fasta-format.html \
   fasta-get-markov.html \
   fasta-io.html \
