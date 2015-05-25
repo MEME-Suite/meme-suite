@@ -1013,7 +1013,7 @@ public class UpdateSequenceDB {
 
     // Remove all but specified updaters if one or more are given.
     iter = updaters.iterator();
-    if (specified_only == true) {
+    if (specified_only) {
       while (iter.hasNext()) if (! config.getBoolean(iter.next())) iter.remove();
     } else {
       // remove any disabled updaters
