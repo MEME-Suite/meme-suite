@@ -635,6 +635,14 @@ static void get_scores(
   // loop through each sequence
   file_pos = (database->save != NULL) ? ftell(database->save) : ftell(database->file);
   while (read_sequence(alph, database->file, &sample_name, &sample_comment, &sample_seq, &sample_len)) {
+    // Skip over special MEME WEIGHTS extension
+    if (sample_len == 0 && strcmp(sample_name, "WEIGHTS") == 0) {
+      myfree(sample_seq);
+      myfree(sample_comment);
+      myfree(sample_name);
+      file_pos = (database->save != NULL) ? ftell(database->save) : ftell(database->file);
+      continue;
+    }
     sseq = (SSEQ_T*)mymalloc(sizeof(SSEQ_T));
     sseq->db_index = database->index;
     sseq->index = sample_index;
@@ -1054,6 +1062,13 @@ static void print_db_hit_list(
   fprintf(mast_out,"# sequence_name motif hit_start hit_end score hit_p-value\n");
 
   while (read_sequence(alph, db->file, &sample_name, &id, &sequence, &length)) {
+    // Skip over special MEME WEIGHTS extension
+    if (length == 0 && strcmp(sample_name, "WEIGHTS") == 0) {
+      myfree(sequence);
+      myfree(id);
+      myfree(sample_name);
+      continue;
+    }
     nseqs++;
     if (opts->status && nseqs % 100 == 0) fprintf(stderr, "\rsequences: %6d ", nseqs);
     tiling = score_tile_diagram(mast_out, alph, xlate, sequence, length, los, nmotifs, opts->stype, false,
@@ -1658,6 +1673,11 @@ void output_mast_xml(
     // reload the sequence from file
     fseek(seq_file, sequence->fp, SEEK_SET);
     read_sequence(alph, seq_file, &sample_name, &sample_comment, &sample_sequence, &sample_length);
+    // we should have already skipped the MEME WEIGHTS extension
+    if (sample_length == 0 && strcmp(sample_name, "WEIGHTS") == 0) {
+      error("Found MEME WEIGHTS section that we should have already skipped!");
+      exit_on_error();
+    }
 
     fprintf(out, "\t\t<sequence db=\"%d\" name=\"%s\" ",
         sequence->db_index, xmlify(sample_name, b, true));

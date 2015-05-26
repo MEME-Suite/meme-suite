@@ -1,7 +1,9 @@
 package au.edu.uq.imb.memesuite.io.fasta;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 
 import static au.edu.uq.imb.memesuite.io.fasta.FastaParseException.Reason.*;
 
@@ -246,7 +248,7 @@ public class FastaParser {
           if (FastaParser.this.weightsSeq) {
             if ((FastaParser.this.idOffset + len) == WEIGHTS_ID.length()) {
               if (!WEIGHTS_ID.regionMatches(FastaParser.this.idOffset,
-                    new String(buffer, start, len), 0, len)) {
+                    new String(buffer, start, len, Charset.forName("UTF-8")), 0, len)) {
                 FastaParser.this.weightsSeq = false;
               }
             } else {
@@ -285,7 +287,7 @@ public class FastaParser {
         if (FastaParser.this.weightsSeq) {
           if ((FastaParser.this.idOffset + length) <= WEIGHTS_ID.length()) {
             if (!WEIGHTS_ID.regionMatches(FastaParser.this.idOffset,
-                  new String(buffer, start, length), 0, length)) {
+                  new String(buffer, start, length, Charset.forName("UTF-8")), 0, length)) {
               FastaParser.this.weightsSeq = false;
             }
           } else {
@@ -321,13 +323,12 @@ public class FastaParser {
   }
 
   private class ProcessWeights implements FastaState {
-    private StringBuilder numberBuffer;
+    private ByteArrayOutputStream numberBuffer;
     private boolean weightTooLong;
     private boolean weightNaN;
     private boolean weightOutOfRange;
     public ProcessWeights() {
-      this.numberBuffer = new StringBuilder(20);
-      this.numberBuffer.ensureCapacity(20);
+      this.numberBuffer = new ByteArrayOutputStream(20);
       this.weightTooLong = false;
       this.weightNaN = false;
       this.weightOutOfRange = false;
@@ -340,11 +341,11 @@ public class FastaParser {
         FastaParser.this.updateColumn(buffer[i]);
         // look for the end of the number
         if (isASCIISpace(buffer[i])) {
-          if (this.numberBuffer.length() > 0) {
+          if (this.numberBuffer.size() > 0) {
             double weight = 1;
-            if (this.numberBuffer.length() <= 20) {
+            if (this.numberBuffer.size() <= 20) {
               try {
-                weight = Double.valueOf(this.numberBuffer.toString());
+                weight = Double.valueOf(this.numberBuffer.toString("UTF-8"));
                 if (weight <= 0 || weight > 1) {
                   if (!this.weightOutOfRange) {
                     FastaParser.this.out.error(
@@ -370,12 +371,12 @@ public class FastaParser {
             // when there is something wrong with a weight it is set to 1
             FastaParser.this.out.weight(weight);
             // clear the number
-            this.numberBuffer.setLength(0);
+            this.numberBuffer.reset();
           }
         } else {
           // append to the number, allows length to go up to 21
-          if (this.numberBuffer.length() <= 20) {
-            this.numberBuffer.append(buffer[i]);
+          if (this.numberBuffer.size() <= 20) {
+            this.numberBuffer.write(buffer[i]);
           }
         }
         if (FastaParser.this.prevNl) {

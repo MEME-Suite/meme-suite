@@ -930,9 +930,14 @@ public class UpdateSequenceDB {
       // add the class to the list of downloaders
       String qualifiedClass = setup.getProperty("dl." + id + ".class");
       updaters.add(qualifiedClass);
-      // add an option to disable the downloader
-      Switch aSwitch = new Switch(qualifiedClass).setLongFlag("no_" + id);
+      // add an option to enable the downloader
+      Switch aSwitch = new Switch(qualifiedClass).setLongFlag(id);
       String description = setup.getProperty("dl." + id + ".description", id);
+      if (description != null) aSwitch.setHelp("Enable downloading " + description + ".");
+      parameters.add(aSwitch);
+      // add an option to disable the downloader
+      aSwitch = new Switch("no_" + qualifiedClass).setLongFlag("no_" + id);
+      description = setup.getProperty("dl." + id + ".description", id);
       if (description != null) aSwitch.setHelp("Disable downloading " + description + ".");
       parameters.add(aSwitch);
     }
@@ -998,9 +1003,23 @@ public class UpdateSequenceDB {
     // should missing files be removed from the database or only warned about (default remove)
     boolean retainMissing = config.getBoolean("retain_missing", false);
 
-    // remove any disabled updaters
+    // See if any specified updaters are given.
+    Boolean specified_only = false;
     Iterator<String> iter = updaters.iterator();
-    while (iter.hasNext()) if (config.getBoolean(iter.next())) iter.remove();
+    while (iter.hasNext()) if (config.getBoolean(iter.next())) {
+      specified_only = true; 
+      break;
+    }
+
+    // Remove all but specified updaters if one or more are given.
+    iter = updaters.iterator();
+    if (specified_only) {
+      while (iter.hasNext()) if (! config.getBoolean(iter.next())) iter.remove();
+    } else {
+      // remove any disabled updaters
+      while (iter.hasNext()) if (config.getBoolean("no_" + iter.next())) iter.remove();
+    }
+
     // add any additional updaters
     updaters.addAll(Arrays.asList(config.getStringArray("updater")));
 
