@@ -27,6 +27,8 @@ use lib ('@PERLLIBDIR@');
 use Cwd qw(abs_path);
 use File::Basename qw(fileparse);
 
+use Alphabet qw(dna protein);
+
 # find the location of the script
 my ($script_name, $scripts_dir) = fileparse(__FILE__);
 $scripts_dir = abs_path($scripts_dir);
@@ -40,19 +42,15 @@ PriorUtils->import(qw(normalize_size normalized_classifier_scores printScoreAsPr
     extend_w_mer check_numeric read_seq_file));
 
 
+my $_DNA_ALPH_SPECIFIER = 'DNA';
+my $_PROTEIN_ALPH_SPECIFIER = 'prot';
+
 my $PGM = $script_name;
 my @args = ("-pos filename", "-neg filename");
 
 #
 # defaults
 #
-# sequence alphabet choices
-#protein can include U (Sec) selenocysteine http://www.chem.qmul.ac.uk/iubmb/newsletter/1999/item3.html
-my $PROT_ALPHABET = "ACDEFGHIKLMNPQRSTUVWY"; 
-my $DNA_ALPHABET = "ACGT";    
-# set the alphabet: change if protein specified
-my $ALPHABET = $DNA_ALPHABET;
-
 my $scale_max; # used to scale if -scale set to min..max
 my $scale_min;
 my $scale = 1; # turn off to stop scaling (DEBUG)
@@ -74,9 +72,8 @@ USAGE: $PGM @args [options]
                     default: $min_w
      -maxw W        maximum width of motif to consider
                     default: $max_w
-     -alpha DNA|prot
-                    choose whether DNA or protein sequences
-                    default: DNA
+     -alpha $_DNA_ALPH_SPECIFIER|$_PROTEIN_ALPH_SPECIFIER|<path>
+                    alphabet file; default: DNA
      -triples       use spaced triples for matches
                     default: do exact matches of w-mers
      -fixedstart    for triples, anchor the start when scoring
@@ -136,10 +133,12 @@ if ($#ARGV+1 < $nargs) { &print_usage("$usage", 1); }
 
 my ($pos_filename, $neg_filename);
 my ($priortype, $d_prior, $d_hyper_prior, $hypergeomtric_prior, $hamming_prior,
-   $revcomp, $absolute, $maxrange, $raw, $report, $ambigs, $triples, $fixed_start, $equivs);
+    $revcomp, $absolute, $maxrange, $raw, $report, $ambigs, $triples,
+    $fixed_start, $equivs);
+my $alph = dna();
 my $verbose; # define to get stats out
 # get input arguments
-my $alpha_choice;
+my $alph_file;
 
 # if allowing a -type flag, set these based on command line
 $d_prior = 1;
@@ -158,13 +157,14 @@ while ($#ARGV >= 0) {
     $max_w = shift; # biggest window size
     &print_usage("$usage", 1) unless (check_numeric($max_w, "int", 0));
   } elsif ($_ eq "-alpha") {
-    $alpha_choice = shift; # alphabet type
-    $alpha_choice = uc $alpha_choice; # don't care about capitalization
-    if ($alpha_choice eq "PROT") {
-        $ALPHABET = $PROT_ALPHABET;
-    } elsif ($alpha_choice ne "DNA") {
-        &print_usage("$usage", 1);
-    }
+    $alph_file = shift;
+    if (-f $alph_file) {
+        $alph = new Alphabet($alph_file);
+    } elsif(lc($alph_file) eq lc($_PROTEIN_ALPH_SPECIFIER)) {
+        $alph = protein();
+    } else {
+        &print_usage("$usage", 1) unless lc($alph_file) eq lc($_DNA_ALPH_SPECIFIER);
+    }  
   } elsif ($_ eq "-equiv") {
     $equivs = shift;
     &print_usage("$usage", 1) unless $equivs;
@@ -196,25 +196,13 @@ while ($#ARGV >= 0) {
     &print_usage("$usage", 1);
   }
 }
-# give up if any of the compulsory command line args is not set
-&print_usage("$usage", 1) unless (defined($pos_filename) && defined($neg_filename));
-# check that W values make sense
-&print_usage("$usage", 1) unless ($min_w <= $max_w);
-## reverse complement and protein don't mix
-&print_usage("$usage", 1) if (defined($revcomp) && $ALPHABET eq $PROT_ALPHABET);
-# give up if any of the compulsory command line args is not set
-&print_usage("$usage", 1) unless (defined($pos_filename) && defined($neg_filename));
-# check that W values make sense
-&print_usage("$usage", 1) unless ($min_w <= $max_w);
-## reverse complement and protein don't mix
-&print_usage("$usage", 1) if (defined($revcomp) && $ALPHABET eq $PROT_ALPHABET);
 
 # give up if any of the compulsory command line args is not set
 &print_usage("$usage", 1) unless (defined($pos_filename) && defined($neg_filename));
 # check that W values make sense
 &print_usage("$usage", 1) unless ($min_w <= $max_w);
-# reverse complement and protein don't mix
-&print_usage("$usage", 1) if (defined($revcomp) && $ALPHABET eq $PROT_ALPHABET);
+## reverse complement and alphabets without a well-defined complement don't mix
+&print_usage("$usage", 1) if (defined($revcomp) && !$alph->has_complement());
 # fixed_start only makes sense for triples
 &print_usage("$usage", 1) if ($fixed_start && !$triples);
 
@@ -231,13 +219,12 @@ $scale_max = 0.9 unless $scale_max;
 die "invalid scale min,max: ($scale_min,$scale_max)"
     unless $scale_min > 0 && $scale_max < 1 && $scale_min < $scale_max;
 
-die "only class and D priors implemented for protein" #FIXME -- protein not handled for all types yet
-    if ($ALPHABET eq $PROT_ALPHABET && defined ($d_hyper_prior) ||
+die "only class and D priors implemented for protein" #FIXME -- non-DNA not handled for all types yet
+    if (!$alph->is_dna() && defined ($d_hyper_prior) ||
     defined ($hypergeomtric_prior));
 
-$alpha_choice = "DNA" unless (defined ($alpha_choice));
 my %alternates;
-$ambigs .= $alpha_choice eq "DNA"?"WSMKRYBDHVN":"BJZX";
+$ambigs .= $alph->get_ambig_syms();
 # FIXME: to do this properly will blow up the number of options###############
 # for a word exponentially so easiest if we treat ambigs as if they###########
 # don't count, score them as if they occur once
@@ -245,45 +232,26 @@ $ambigs .= $alpha_choice eq "DNA"?"WSMKRYBDHVN":"BJZX";
 # FIXME: should also do alternates for DNA
 # FIXME: actual matches score 0 for any word or triple containing an ambig
 # if you find one of the keys, check also if the stored value matches
-if ($alpha_choice eq "PROT") {
+if ($alph->is_protein()) {
     $alternates{"B"} = "DN";
     $alternates{"J"} = "IL";
     $alternates{"Z"} = "QE";
 }
 
 # the alphabet set from the command line or defaults to DNA
-my @LETTERS = split(//, $ALPHABET);  # array of letters
-my $ALENGTH = length($ALPHABET);  # length of alphabet
+my @LETTERS = $alph->get_syms();  # array of letters
+my $ALENGTH = $alph->size_full();  # length of full alphabet
 
 my @pos_sequences;
 my @neg_sequences;
 my ($L_pos, $L_neg);
 
-my @translations;
-if ($equivs) {
-    my %equivsets;
-    my @equivalents = split(/-/, $equivs);
-    # check no duplicates within or accross equivalent sets
-    foreach $_ (@equivalents) {
-	my @letters = split(//);
-	die "equivalent set `@letters' size < 2" if @letters < 2;
-	foreach my $letter (@letters) {
-	    die "`$letter' duplicated" if exists $equivsets{$letter};
-	    $equivsets{$letter} = 1;
-	}
-	my $trtarget = pop(@letters);
-	my $trsource = join("",@letters);
-	
-	push (@translations, [$trsource,$trtarget]);
-    }
-}
-
 # when file is read, if equivalent sets specified, the returned sequences are translated to
 # render all the alternatives as one of the equivalent letters
 # read positive file storing names and FASTA comments and returning total sequence length
-&read_seq_file ($pos_filename, \@pos_sequences, \$L_pos, $ALPHABET.$ambigs, \@translations, $verbose);
+&read_seq_file ($pos_filename, \@pos_sequences, \$L_pos, $verbose, $alph);
 # read negative file the same way
-&read_seq_file ($neg_filename, \@neg_sequences, \$L_neg, $ALPHABET.$ambigs, \@translations, $verbose);
+&read_seq_file ($neg_filename, \@neg_sequences, \$L_neg, $verbose, $alph);
 
 my $N_pos  = @pos_sequences;
 my $N_neg  = @neg_sequences;

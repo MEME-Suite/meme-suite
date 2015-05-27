@@ -22,6 +22,7 @@ our @EXPORT_OK = qw(normalize_size log_background make_background
     check_numeric reverse_complement roundup read_seq_file list_w_mers
     wmer2pspm read_prior_file);
 
+use List::Util qw(all);
 use Scalar::Util qw(looks_like_number);
 use Data::Dumper;
 
@@ -1442,9 +1443,8 @@ sub read_seq_file {
   my ($infilename,   # string containing path to file
       $sequences,    # reference to array to contain the result (uppercased)
       $total_length, # reference to scalar to contain length of new sequence
+      $verbose,       # if defined print stats to STDERR
       $alphabet,     # if defined used to check for valid letters
-      $translations, # if each item in array ref a translation
-      $verbose       # if defined print stats to STDERR
   ) = @_;
   $$total_length = 0;
   if (defined $verbose) { print STDERR "$infilename: "; }
@@ -1454,18 +1454,12 @@ sub read_seq_file {
   while (my @seq = read_fasta_sequence(\*INFILE, $firsttime)) {
     $firsttime = undef; # tell read_fasta_sequence file not new anymore
     $_ = $seq[$SEQPOS];
-    $seq[$SEQPOS] = uc;
-    if (defined $alphabet) {
-      die "sequence data `$seq[$SEQPOS]' not from alphabet `$alphabet'"
-        unless ($seq[$SEQPOS] =~ m/^[$alphabet]+$/);
-    }
-    if ($translations && @$translations) { # array ref points to nonempty array
-   	    $_ = $seq[$SEQPOS];
-        foreach my $translation (@$translations) {
-    	    eval "tr/$$translation[0]/$$translation[1]/";
-    	}
-   	    $seq[$SEQPOS] = $_;
-    }
+    
+    die "sequence data `$seq[$SEQPOS]' not from alphabet `".$alphabet->name()."'"
+        unless (all {$alphabet->is_known($_)} (split //, $seq[$SEQPOS]));
+    
+    $seq[$SEQPOS] = $alphabet->translate_seq($seq[$SEQPOS]);
+    
     push (@$sequences, \@seq);
     # seq[0] is name, $seq[1] is sequence, $seq[2] is comment
     $$total_length += length($seq[$SEQPOS]);

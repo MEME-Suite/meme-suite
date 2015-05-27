@@ -176,7 +176,8 @@ sub parse_done {
   # cleanup some entries we don't need
   delete $self->{sym_lookup};
   delete $self->{core_syms};
-  delete $self->{ambig_syms};
+  # XXX
+  #delete $self->{ambig_syms};
   # map comprising characters to objects
   for (my $i = $self->{ncore}; $i < scalar(@{$self->{syms}}); $i++) {
     my $sym = $self->{syms}->[$i];
@@ -502,6 +503,20 @@ sub size_core {
 sub size_full {
   my $self = shift;
   return scalar(@{$self->{syms}});
+}
+
+sub get_ambig_syms {
+    my $self = shift;
+    return @{$self->{ambig_syms}};
+}
+
+sub get_syms {
+    my $self = shift;
+    my $res = '';
+    foreach my $symbol (values($self->{syms})) {
+        $res .= $symbol->{sym};
+    }
+    return $res;
 }
 
 #

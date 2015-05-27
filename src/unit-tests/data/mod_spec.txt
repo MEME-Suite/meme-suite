@@ -5,6 +5,12 @@ m "5-Methylcytosine" D73027 ~ 1 "Guanine:5-Methylcytosine" 4575B4
 h "5-Hydroxymethylcytosine" F46D43 ~ 2 "Guanine:5-Hydroxymethylcytosine" 74ADD1
 f "5-Formylcytosine" FDAE61 ~ 3 "Guanine:5-Formylcytosine" ABD9E9
 c "5-Carboxylcytosine" FEE090 ~ 4 "Guanine:5-Carboxylcytosine" E0F3F8
+z = Cmhfc
+9 = G1234
+y = Cfc
+8 = G34
+x = mh
+7 = 12
 R = AG
 Y = CT
 K = GT
