@@ -233,9 +233,7 @@ $ambigs .= $alph->get_ambig_syms();
 # FIXME: actual matches score 0 for any word or triple containing an ambig
 # if you find one of the keys, check also if the stored value matches
 if ($alph->is_protein()) {
-    $alternates{"B"} = "DN";
-    $alternates{"J"} = "IL";
-    $alternates{"Z"} = "QE";
+    %alternates = $alph->get_alternates_dict();
 }
 
 # the alphabet set from the command line or defaults to DNA

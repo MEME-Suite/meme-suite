@@ -176,8 +176,7 @@ sub parse_done {
   # cleanup some entries we don't need
   delete $self->{sym_lookup};
   delete $self->{core_syms};
-  # XXX
-  #delete $self->{ambig_syms};
+  delete $self->{ambig_syms};
   # map comprising characters to objects
   for (my $i = $self->{ncore}; $i < scalar(@{$self->{syms}}); $i++) {
     my $sym = $self->{syms}->[$i];
@@ -505,11 +504,23 @@ sub size_full {
   return scalar(@{$self->{syms}});
 }
 
+#
+# Returns a scalar, which is the concatenation of all the
+# possible ambiguity codes of the alphabet.
+#
 sub get_ambig_syms {
     my $self = shift;
-    return @{$self->{ambig_syms}};
+    my $ambig_syms;
+    foreach my $sym (split(//, $self->get_syms())) {
+        $ambig_syms .= $sym unless ($self->is_core($sym));
+    }
+    return $ambig_syms;
 }
 
+#
+# Returns a scalar, which is the concatenation of all the
+# possible symbols of the alphabet.
+#
 sub get_syms {
     my $self = shift;
     my $res = '';
@@ -517,6 +528,19 @@ sub get_syms {
         $res .= $symbol->{sym};
     }
     return $res;
+}
+
+#
+# Returns a dictionary containing the core symbols that
+# each ambiguity code of the alphabet is composed of.
+#
+sub get_alternates_dict {
+    my $self = shift;
+    my %alternates;
+    foreach my $ambig_base (split(//, $self->get_ambig_syms())) {
+        %alternates = (%alternates, %{$self->comprise($ambig_base)});
+    }
+    return %alternates;
 }
 
 #
