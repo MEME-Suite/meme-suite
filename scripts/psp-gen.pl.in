@@ -232,10 +232,6 @@ $ambigs .= $alph->get_ambig_syms();
 # if you find one of the keys, check also if the stored value matches
 my %alternates = $alph->get_alternates_dict();
 
-# the alphabet set from the command line or defaults to DNA
-my @LETTERS = $alph->get_syms();  # array of letters
-my $ALENGTH = $alph->size_full();  # length of full alphabet
-
 my @pos_sequences;
 my @neg_sequences;
 my ($L_pos, $L_neg);
