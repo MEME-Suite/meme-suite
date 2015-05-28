@@ -223,18 +223,14 @@ die "only class and D priors implemented for protein" #FIXME -- non-DNA not hand
     if (!$alph->is_dna() && defined ($d_hyper_prior) ||
     defined ($hypergeomtric_prior));
 
-my %alternates;
 $ambigs .= $alph->get_ambig_syms();
 # FIXME: to do this properly will blow up the number of options###############
 # for a word exponentially so easiest if we treat ambigs as if they###########
 # don't count, score them as if they occur once
 # FIXME: ############# NOT IMPLEMENTED YET
-# FIXME: should also do alternates for DNA
 # FIXME: actual matches score 0 for any word or triple containing an ambig
 # if you find one of the keys, check also if the stored value matches
-if ($alph->is_protein()) {
-    %alternates = $alph->get_alternates_dict();
-}
+my %alternates = $alph->get_alternates_dict();
 
 # the alphabet set from the command line or defaults to DNA
 my @LETTERS = $alph->get_syms();  # array of letters
