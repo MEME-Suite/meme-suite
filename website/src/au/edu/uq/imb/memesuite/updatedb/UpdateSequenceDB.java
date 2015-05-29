@@ -509,13 +509,36 @@ public class UpdateSequenceDB {
     logger.log(Level.INFO, "Finished update of sequence databases in " + dbDir);
   }
 
+  public static void markFilesObsolete(SQLiteDataSource ds, String globFileNames) {
+    Connection conn = null;
+    try {
+      conn = ds.getConnection();
+      PreparedStatement pstmt;
+      pstmt = conn.prepareStatement(SQL.MARK_GLOB_SEQUENCE_FILES);
+      pstmt.setInt(1, 1);
+      pstmt.setString(2, globFileNames);
+      int count = pstmt.executeUpdate();
+      pstmt.close();
+      conn.close(); conn = null;
+      logger.log(Level.INFO, "Marked obsolete " + count + " sequence files matching glob: " + globFileNames);
+    } catch (SQLException e) {
+      logger.log(Level.SEVERE, "Failed to mark obsolete sequence files matching glob: " + globFileNames, e);
+    } finally {
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) {/* ignore */}
+      }
+
+    }
+  }
+
   /**
    * Removes all sequences marked as obsolete.
    * @param ds the database data source.
    * @param dbDir the directory containing the fasta files.
-   * @param status the status display manager.
    */
-  public static void removeObsolete(SQLiteDataSource ds, File dbDir, MultiSourceStatus status) {
+  public static void removeObsolete(SQLiteDataSource ds, File dbDir) {
     Connection conn = null;
     try {
       conn = ds.getConnection();
@@ -954,6 +977,12 @@ public class UpdateSequenceDB {
           .setHelp("Specify the classname of a custom updater [experimental].")
     );
     parameters.add(
+        new FlaggedOption("obsolete")
+            .setLongFlag("obsolete")
+            .setAllowMultipleDeclarations(true)
+            .setHelp("Mark all sequence databases matching the GLOB pattern file name(s) as obsolete and exit.")
+    );
+    parameters.add(
       new Switch("remove_obsolete")
           .setLongFlag("delete_old").setShortFlag('d')
           .setHelp("Sequence databases marked as obsolete (on a previous update) will be deleted.")
@@ -1000,8 +1029,6 @@ public class UpdateSequenceDB {
     if (jsap.messagePrinted()) {
       System.exit(1);
     }
-    // should missing files be removed from the database or only warned about (default remove)
-    boolean retainMissing = config.getBoolean("retain_missing", false);
 
     // See if any specified updaters are given.
     Boolean specified_only = false;
@@ -1064,19 +1091,28 @@ public class UpdateSequenceDB {
     try {
       // load the database
       SQLiteDataSource ds = getInitialisedDatabase(dbDir);
-      // purge missing databases
-      purge(ds, binDir, dbDir, retainMissing, status);
-      // remove obsolete databases
-      if (config.getBoolean("remove_obsolete")) {
-        removeObsolete(ds, dbDir, status);
-      }
-      // run the selected updaters
-      update(ds, binDir, dbDir, updaters, status);
-      // create the optional backwards compatibility views
-      if (config.getBoolean("csv_dir")) {
-        File csv_dir = config.getFile("csv_dir", dbDir);
-        generateCSV(ds, new File(csv_dir, "fasta_db.csv"), status);
-        generateCSVIndex(ds, new File(csv_dir, "fasta_db.index"), status);
+      // are we marking obsolete databases?
+      String[] obsoleteGlobs = config.getStringArray("obsolete");
+      if (obsoleteGlobs != null && obsoleteGlobs.length > 0) {
+        Progress progress = new Progress(status, "Marking files obsolete");
+        for (String obsoleteGlob : obsoleteGlobs) {
+          progress.setTask("GLOB " + obsoleteGlob);
+          markFilesObsolete(ds, obsoleteGlob);
+        }
+        progress.complete();
+      } else {
+        // purge missing databases
+        purge(ds, binDir, dbDir, config.getBoolean("retain_missing", false), status);
+        // remove obsolete databases
+        if (config.getBoolean("remove_obsolete")) removeObsolete(ds, dbDir);
+        // run the selected updaters
+        update(ds, binDir, dbDir, updaters, status);
+        // create the optional backwards compatibility views
+        if (config.getBoolean("csv_dir")) {
+          File csv_dir = config.getFile("csv_dir", dbDir);
+          generateCSV(ds, new File(csv_dir, "fasta_db.csv"), status);
+          generateCSVIndex(ds, new File(csv_dir, "fasta_db.index"), status);
+        }
       }
       status.addStatusSource("Done").done();
     } finally {

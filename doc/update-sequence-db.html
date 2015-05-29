@@ -159,6 +159,16 @@
             <th colspan="4">File Cleanup</th>
           </tr>
           <tr>
+            <td class="popt">--obsolete</td><td><span class="pdat">file pattern</span></td>
+            <td>Mark any sequence databases that match the given glob syntax 
+              file pattern as obsolete causing them to be hidden from the
+              interface.
+              This option may be repeated to specify multiple patterns.
+              After the files are obsoleted the updater exits.
+            </td>
+            <td>Run as normal.</td>
+          </tr>
+          <tr>
             <td class="popt">--delete_old</td><td></td>
             <td>Sequence databases marked as obsolete (on a previous update)
               will be deleted.</td>

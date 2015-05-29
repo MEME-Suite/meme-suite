@@ -154,6 +154,10 @@ public final class SQL {
   public static final String MARK_SEQUENCE_FILE =
     "UPDATE tblSeqenceFile SET obsolete = ? WHERE id = ?";
 
+  public static final String MARK_GLOB_SEQUENCE_FILES =
+      "UPDATE tblSequenceFile SET obsolete = ? WHERE fileSeq GLOB ?";
+
+
   // COUNT things
   public static final String COUNT_CATEGORIES =
     "SELECT COUNT(*) FROM tblCategory";
