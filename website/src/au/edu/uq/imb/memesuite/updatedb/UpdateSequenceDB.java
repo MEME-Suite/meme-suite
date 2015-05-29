@@ -525,8 +525,8 @@ public class UpdateSequenceDB {
       pstmt = conn.prepareStatement(SQL.SELECT_ALL_OBSOLETE_SEQUENCE_FILES);
       rset = pstmt.executeQuery();
       while (rset.next()) {
-        String seqFileName = rset.getString(2);
-        String bgFileName = rset.getString(3);
+        String seqFileName = rset.getString(1);
+        String bgFileName = rset.getString(2);
         File seqFile = new File(dbDir, seqFileName);
         File bgFile = new File(dbDir, bgFileName);
         logger.log(Level.FINE, "Removing obsolete sequence file " + seqFile);
