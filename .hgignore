@@ -17,6 +17,7 @@ syntax: regexp
 ^ARCHIVE_REVISION$
 ^aclocal\.m4$
 ^autom4te\.cache$
+^au\.edu\.uq\.imb\.memesuite\.tomcat\.jar$
 ^BUILD$
 ^config$
 ^config\.h$
