@@ -14,6 +14,12 @@ meme-chip [options] <sequences>
   -index-name       <name>  : name of html index file; default: index.html
   -db               <path>  : target database for use by TOMTOM and CentriMo, if not present then 
                               TOMTOM and CentriMo are not run
+  -neg              <path>  : negative (control) sequence file name;
+                              sequences are assumed to originate from the same
+                              alphabet as the positive sequence set;
+                              default: no negative sequences are used for MEME and
+                              for DREME, the positive sequences are shuffled
+                              to create the negative set
   -bfile            <path>  : background file
   -order            <ord>   : set the order of the Markov background model
                               that is generated from the sequences when a
@@ -225,7 +231,7 @@ sub arguments {
   my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
     DESCRIPTION => undef, NMEME => $MAXMEMESEQS, SEED => undef, NORAND => 0,
-    CCUT => $CMAX, BFILE => undef, ORDER => 1,
+    CCUT => $CMAX, NEG_SEQS => undef, BFILE => undef, ORDER => 1,
     GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, FILTER_THRESH => 0.05,
     NOREVCOMP => 0, TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
@@ -271,6 +277,7 @@ sub arguments {
     'ccut=i'            => \$options->{CCUT},
     'time=i'            => \$options->{TIME},
     'db=s'              => \@{$options->{DBS}},
+    'neg=s'             => \$options->{NEG_SEQS},
     'bfile=s'           => \$options->{BFILE},
     'order=i'           => \$options->{ORDER},
     'group-thresh=f'    => \$options->{GROUP_THRESH},
@@ -582,28 +589,33 @@ sub same_file {
 #
 sub sequences {
   $logger->trace("call sequences") if $logger;
-  my ($opts, $registry) = @_;
+  my ($opts, $registry, $seq_input, $seq_add_name) = @_;
   my $bfile;
-  my $seqs = catfile($opts->{OUT_DIR}, (fileparse($opts->{SEQUENCES}))[0]);
-  my $seqs_centered = catfile($opts->{OUT_DIR}, "seqs-centered");
-  my $seqs_shuffled = catfile($opts->{OUT_DIR}, "seqs-shuffled");
-  my $seqs_centered_w_bg = catfile($opts->{OUT_DIR}, "seqs-centered_w_bg");
-  my $seqs_sampled = catfile($opts->{OUT_DIR}, "seqs-sampled");
-  my $seqs_discarded = catfile($opts->{OUT_DIR}, "seqs-discarded");
+  my $seqs = catfile($opts->{OUT_DIR}, (fileparse($seq_input))[0]);
+  my $seqs_centered = catfile($opts->{OUT_DIR}, "seqs$seq_add_name-centered");
+  my $seqs_shuffled = catfile($opts->{OUT_DIR}, "seqs$seq_add_name-shuffled");
+  my $seqs_centered_w_bg = catfile($opts->{OUT_DIR}, "seqs$seq_add_name-centered_w_bg");
+  my $seqs_sampled = catfile($opts->{OUT_DIR}, "seqs$seq_add_name-sampled");
+  my $seqs_discarded = catfile($opts->{OUT_DIR}, "seqs$seq_add_name-discarded");
   my ($count, $min_len, $max_len, $avg_len, $total_len, $most_len);
+  
+  if ($seq_add_name) {
+      $seq_add_name =~ s/[-_]//g;
+      $seq_add_name =~ s/$/-/g;
+  }
   
   # link the sequences to sequences in the output directory if they 
   # aren't already there
   if (-e $seqs) {
-    if (!&same_file($opts->{SEQUENCES}, $seqs)) {
+    if (!&same_file($seq_input, $seqs)) {
       unlink($seqs) or die("Can't write the sequence file");
-      unless (link($opts->{SEQUENCES}, $seqs)) {
-        copy($opts->{SEQUENCES}, $seqs) or die("Failed to copy sequences: $!");
+      unless (link($seq_input, $seqs)) {
+        copy($seq_input, $seqs) or die("Failed to copy sequences: $!");
       }
     } 
   } else {
-    unless(link($opts->{SEQUENCES}, $seqs)) {
-      copy($opts->{SEQUENCES}, $seqs) or die("Failed to copy sequences: $!");
+    unless(link($seq_input, $seqs)) {
+      copy($seq_input, $seqs) or die("Failed to copy sequences: $!");
     }
   }
 
@@ -622,12 +634,13 @@ sub sequences {
         copy($opts->{BFILE}, $bfile) or die("Failed to copy background: $!");
       }
     }
-    $registry->{'bg'} = {status => 0};
+    $registry->{$seq_add_name.'bg'} = {status => 0};
   } else {
     $bfile = catfile($opts->{OUT_DIR}, 'background');
     # generate a background file
-    &run_job($opts, $registry, 'bg', [], {PROG => 'fasta-get-markov', 
-        BIN => $bin_dir, ARGS => ['-nostatus', '-m', $opts->{ORDER}],
+    &run_job($opts, $registry, $seq_add_name.'bg', [],
+        {PROG => 'fasta-get-markov', BIN => $bin_dir,
+        ARGS => ['-nostatus', '-m', $opts->{ORDER}],
         OUT_FILE => $bfile, IN_FILE => $seqs}, 1, 
       [{FILE => $bfile, NAME => 'Background'}]);
   }
@@ -636,7 +649,7 @@ sub sequences {
 
   # count the number of sequences
   my $metrics;
-  &run_job($opts, $registry, 'count_seqs', [], {PROG => 'getsize', BIN => $bin_dir, 
+  &run_job($opts, $registry, $seq_add_name.'count_seqs', [], {PROG => 'getsize', BIN => $bin_dir, 
       ARGS => [$seqs],OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s/);
   $count = $1;
@@ -646,7 +659,7 @@ sub sequences {
   $total_len = $5;
 
   # find the length which occurs most in the sequence
-  &run_job($opts, $registry, 'most_seqs', [], {PROG => 'fasta-most', BIN => $bin_dir, 
+  &run_job($opts, $registry, $seq_add_name.'most_seqs', [], {PROG => 'fasta-most', BIN => $bin_dir, 
       ARGS => ['-min', 50], IN_FILE => $seqs, OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("fasta-most failed me...") unless ($metrics =~ m/^(\d+) (\d+)/);
   # use zero if we can't find any sequences longer than 50
@@ -659,16 +672,16 @@ sub sequences {
 
   # cut out the center of the sequences
   if ($opts->{CCUT}) {
-    &run_job($opts, $registry, 'center_seqs', [], {PROG => 'fasta-center', BIN => $bin_dir, 
+    &run_job($opts, $registry, $seq_add_name.'center_seqs', [], {PROG => 'fasta-center', BIN => $bin_dir, 
         ARGS => ['-len', $opts->{CCUT}], IN_FILE => $seqs, OUT_FILE => $seqs_centered}, 
         0, [{FILE => $seqs_centered}]);
   } else {
     $seqs_centered = $seqs;
-    $registry->{'center_seqs'} = {status => 0};
+    $registry->{$seq_add_name.'center_seqs'} = {status => 0};
   }
 
   # shuffle the center of the sequences
-  &run_job($opts, $registry, 'shuffle_seqs', ['center_seqs'], {
+  &run_job($opts, $registry, $seq_add_name.'shuffle_seqs', [$seq_add_name.'center_seqs'], {
       PROG => 'fasta-dinucleotide-shuffle', BIN => $bin_dir, 
       ARGS => ['-f', $seqs_centered, '-t', '-dinuc'], OUT_FILE => $seqs_shuffled}, 
       0, [{FILE => $seqs_shuffled}]) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
@@ -679,14 +692,14 @@ sub sequences {
     push(@subsample_args, '-seed', $opts->{SEED}) if (defined($opts->{SEED}));
     push(@subsample_args, '-norand') if ($opts->{NORAND});
     # pick a random subsample of the sequences
-    &run_job($opts, $registry, 'sample_seqs', ['center_seqs'], {
+    &run_job($opts, $registry, $seq_add_name.'sample_seqs', [$seq_add_name.'center_seqs'], {
         PROG => 'fasta-subsample', BIN => $bin_dir, 
         ARGS => \@subsample_args, 
         OUT_FILE => $seqs_sampled}, 0, 
         [{FILE => $seqs_sampled}, {FILE => $seqs_discarded}]);
   } else {
     $seqs_sampled = $seqs_centered;
-    $registry->{'sample_seqs'} = {status => 0};
+    $registry->{$seq_add_name.'sample_seqs'} = {status => 0};
   }
   # return the sequences
   return {BFILE => $bfile, ORIGINAL => $seqs, CENTERED => $seqs_centered, 
@@ -727,11 +740,34 @@ sub parse_motifs {
 }
 
 #
+# Run psp-gen to create position specific priors corresponding to the
+# positive and negative sequence sets.
+#
+sub psp {
+  $logger->trace("call psp-gen") if $logger;
+  my ($opts, $registry, $job_dep_prefix, $seqs, $neg_seqs) = @_;
+  my $pspfile = catfile($opts->{OUT_DIR}, 'psp');
+  my @args = ('-pos', $seqs->{CENTERED}, '-neg', $neg_seqs->{CENTERED},
+    '-minw', $opts->{MEME_MINW}, '-maxw', $opts->{MEME_MAXW});
+  push(@args, '-alpha', $seqs->{ALPH_FILE}) if (defined($seqs->{ALPH_FILE}));
+  push(@args, '-revcomp') unless $opts->{NOREVCOMP};
+  push(@args, '-verbose')
+    if (defined($opts->{APP_VERBOSITY}) && $opts->{APP_VERBOSITY} > 1);
+  $registry->{'psp'} = {status => 0};
+  &run_job($opts, $registry, 'psp-gen',
+      ['center_seqs', $job_dep_prefix.'center_seqs'],
+      {PROG => 'psp-gen', BIN => $bin_dir, ARGS => \@args,
+       OUT_FILE => $pspfile, ERR_FILE => "$pspfile.err"},
+      0, [{FILE => $pspfile}]);
+  return $pspfile;
+}
+
+#
 # run MEME and load the motifs it finds into memory
 #
 sub meme {
   $logger->trace("call meme") if $logger;
-  my ($opts, $registry, $seqs) = @_;
+  my ($opts, $registry, $seqs, $neg_job_dep_prefix, $psp) = @_;
   # calculate the time avaliable to run MEME
   my $timeout = &time_allocate($opts, 'meme');
   my $meme_dir = catdir($opts->{OUT_DIR}, "meme_out");
@@ -747,10 +783,13 @@ sub meme {
   # try to give MEME 60 seconds to finish before the timeout
   push(@args, '-time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
   push(@args, '-p', $opts->{MEME_P}) if (defined($opts->{MEME_P}));
+  push(@args, '-psp', $psp) if (defined($psp));
   push(@args, '-revcomp') unless $opts->{NOREVCOMP};
   push(@args, '-pal') if $opts->{MEME_PALINDROMES};
   push(@args,'-nostatus') unless $opts->{APP_VERBOSITY} >= 2;
-  &run_job($opts, $registry, 'meme', ['bg', 'sample_seqs'], 
+  my @dependencies = ('bg', 'sample_seqs');
+  push(@dependencies, $neg_job_dep_prefix.'sample_seqs', 'psp') if (defined($psp));
+  &run_job($opts, $registry, 'meme', \@dependencies, 
       {PROG => 'meme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0,[{FILE => catfile($meme_dir, 'meme.html'), NAME => 'MEME HTML'}, 
         {FILE => catfile($meme_dir, 'meme.txt'), NAME => 'MEME text'}, 
@@ -770,13 +809,14 @@ sub meme {
 #
 sub dreme {
   $logger->trace("call dreme") if $logger;
-  my ($opts, $registry, $seqs) = @_;
+  my ($opts, $registry, $seqs, $neg_seqs) = @_;
   # calculate the time avaliable to run DREME
   my $timeout = &time_allocate($opts, 'dreme');
   my $dreme_dir = catdir($opts->{OUT_DIR}, "dreme_out");
   my @args = (
-    '-v', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, 
-    '-p', $seqs->{CENTERED}, '-n', $seqs->{SHUFFLED}, '-png');
+    '-v', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, '-png',
+    '-p', $seqs->{CENTERED},
+    '-n', $neg_seqs ? $neg_seqs->{CENTERED}: $seqs->{SHUFFLED});
   push(@args, '-norc') if $opts->{NOREVCOMP};
   # try to give DREME 60 seconds to finish before the timeout
   push(@args, '-t', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
@@ -1359,10 +1399,20 @@ sub main {
   mkpath($opts->{OUT_DIR}) unless (-e $opts->{OUT_DIR});
   &init_progress_log($opts->{OUT_DIR});
   my $registry = {};
-  my $seqs = &sequences($opts, $registry);
+  my $seqs = &sequences($opts, $registry, $opts->{SEQUENCES}, '');
+  my ($neg_seqs, $psp);
+  my $job_dep_prefix = 'neg';
+  if ($opts->{NEG_SEQS}) {
+    $neg_seqs = &sequences($opts, $registry, $opts->{NEG_SEQS},
+        "-$job_dep_prefix");
+    $psp = &psp($opts, $registry, "$job_dep_prefix-", $seqs, $neg_seqs)
+  }
   my @motifs = ();
-  push(@motifs, &meme($opts, $registry, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
-  push(@motifs, &dreme($opts, $registry, $seqs)) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
+  push(@motifs, &meme($opts, $registry, $seqs,
+       $opts->{NEG_SEQS} ? "$job_dep_prefix-": '', $psp))
+    if ($opts->{MEME_NMOTIFS} > 0);
+  push(@motifs, &dreme($opts, $registry, $seqs, $neg_seqs))
+    if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
   my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme', -1);
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme', -2);
