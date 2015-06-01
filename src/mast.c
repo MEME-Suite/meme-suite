@@ -617,6 +617,14 @@ static void get_scores(
   // loop through each sequence
   file_pos = (database->save != NULL) ? ftell(database->save) : ftell(database->file);
   while (read_sequence(database->file, &sample_name, &sample_comment, &sample_seq, &sample_len)) {
+    // Skip over special MEME WEIGHTS extension
+    if (sample_len == 0 && strcmp(sample_name, "WEIGHTS") == 0) {
+      myfree(sample_seq);
+      myfree(sample_comment);
+      myfree(sample_name);
+      file_pos = (database->save != NULL) ? ftell(database->save) : ftell(database->file);
+      continue;
+    }
     sseq = (SSEQ_T*)mymalloc(sizeof(SSEQ_T));
     sseq->db_index = database->index;
     sseq->index = sample_index;
@@ -1008,6 +1016,13 @@ void print_hit_list(
   fprintf(mast_out,"# sequence_name motif hit_start hit_end score hit_p-value\n");
 
   while (read_sequence(db->file, &sample_name, &id, &sequence, &length)) {
+    // Skip over special MEME WEIGHTS extension
+    if (length == 0 && strcmp(sample_name, "WEIGHTS") == 0) {
+      myfree(sequence);
+      myfree(id);
+      myfree(sample_name);
+      continue;
+    }
     nseqs++;
     if (status && nseqs % 100 == 0) fprintf(stderr, "\rsequences: %6d ", nseqs);
     tiling = score_tile_diagram(mast_out, sequence, length, los, nmotifs, dna, stype, FALSE,
@@ -1492,6 +1507,11 @@ void output_mast_xml(FILE *out, BOOLEAN translate_dna,
     // reload the sequence from file
     fseek(seq_file, sequence->fp, SEEK_SET);
     read_sequence(seq_file, &sample_name, &sample_comment, &sample_sequence, &sample_length);
+    // we should have already skipped the MEME WEIGHTS extension
+    if (sample_length == 0 && strcmp(sample_name, "WEIGHTS") == 0) {
+      error("Found MEME WEIGHTS section that we should have already skipped!");
+      exit_on_error();
+    }
 
     fprintf(out, "\t\t<sequence id=\"seq_%d_%d\" db=\"db_%d\" num=\"%d\" name=\"%s\" ", sequence->db_index+1, 
         sequence->index+1, sequence->db_index+1, sequence->index+1, replace_xml_chars(sample_name, xml_convert_buffer, 500, TRUE, NULL));
