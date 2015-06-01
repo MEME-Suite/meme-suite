@@ -459,7 +459,8 @@ public class RsatUpdater extends SequenceUpdater {
 
     @Override
     public String getCategoryName() {
-      return taxon +  " Upstream Sequences";
+      //return taxon +  " Upstream Sequences";
+      return "Upstream Sequences: " + taxon;
     }
 
     @Override
