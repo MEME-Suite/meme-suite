@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.io.fasta;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 
 /**
  * A set of callbacks to handle the parsing of a FASTA file.
@@ -50,13 +51,14 @@ public interface FastaHandler {
   /**
    * The FASTA parser will call this method when it has read a weight from a
    * WEIGHTS line.
+   *
    * @param value the value of the weight read.
    * @throws FastaException when the handler can not accept this and wants the
    * parsing stopped now.
    * @throws IOException when an IO problem occurs, for example if the handler
    * fails to write to a file it is recording the sequences in.
    */
-  public void weight(double value)  throws FastaException, IOException;
+  public void weight(BigDecimal value)  throws FastaException, IOException;
 
   /**
    * The FASTA parser will call this method when it has found the start of a
