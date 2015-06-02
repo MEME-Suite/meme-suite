@@ -17,7 +17,7 @@ my $CORE_RE = qr/($SYM_RE)(?:\s+$NAME_RE)?(?:\s+($COLOUR_RE))?/;
 my $COMMENT_RE = qr/^(\s*(?:[^#](?:[^"#]*|"(?:\\.|[^"\\]*)*")*)?)#.*$/;
 my $HEADER_RE = qr/^\s*ALPHABET\s+v1(?:\s+$NAME_RE)?\s*$/;
 my $CORE_SINGLE_RE = qr/^\s*$CORE_RE\s*$/;
-my $CORE_PAIR_RE = qr/^\s*$CORE_RE\s*~\s*$CORE_RE$/;
+my $CORE_PAIR_RE = qr/^\s*$CORE_RE\s*~\s*$CORE_RE\s*$/;
 my $AMBIG_RE = qr/^\s*$CORE_RE\s*=\s*($SYM_RE*)\s*$/;
 
 sub new {
