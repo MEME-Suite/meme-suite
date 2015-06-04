@@ -105,6 +105,20 @@
 	      <td>When no databases are provided Tomtom can't suggest similar motifs
 	      and CentriMo is limited to the discovered motifs.</td>
 	    </tr>
+		</tr>
+		  <td class="popt">-neg</td><td><span class="pdat">file</span></td>
+		  <td>Use <span class="pdat">file</span> containing negative (control)
+		  sequences in <a href="fasta-format.html">FASTA format</a>.
+		  Ideally, the sequences should all be of the same length, between
+		  100 and 500 base-pairs long, and depleted of motifs.
+		  The immediate regions around individual ChIP-seq 
+		  "peaks" from a transcription factor ChIP-seq experiment, conducted
+		  within a knockout cell line or organism, are ideal.
+		  Sequences should be prepared in exactly the same way as those of
+		  the positive sequence set.</td>
+		  <td>No negative sequences are used for MEME. For DREME, the positive
+		  sequences are shuffled to create the negative set.</td>
+		</tr>
 	    <tr>
 	      <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
 	      <td>Use <span class="pdat">file</span> specifying background frequencies
