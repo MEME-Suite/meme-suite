@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import java.io.*;
 import java.nio.CharBuffer;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.*;
@@ -611,6 +612,15 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     return email;
   }
 
+  protected String loggableDate(Date timestamp) {
+    if (timestamp == null) timestamp = new Date();
+    // This date format must match the date format specified
+    // in the Perl implementation MemeWebUtils::loggable_date()
+    SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yy HH:mm:ss");
+    dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
+    return dateFormat.format(timestamp);
+  }
+
   protected void submitOpalJob(UUID userId, E data, HttpServletResponse response)
       throws ServletException, IOException {
     // store user ID
@@ -622,7 +632,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     //this line gives a warning and I have no idea why!
     @SuppressWarnings("unchecked")
     List<DataSource> sources = data.files();
-    int fileCount = sources.size() + (data.description() != null ? 1 : 0) + 1;
+    int fileCount = sources.size() + (data.description() != null ? 1 : 0) + 2;
     InputFileType[] files = new InputFileType[fileCount];
     {
       int i;
@@ -649,6 +659,12 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         InputFileType file = new InputFileType();
         file.setContents(userId.toString().getBytes("UTF-8"));
         file.setName("uuid");
+        files[i++] = file;
+      }
+      {
+        InputFileType file = new InputFileType();
+        file.setContents(loggableDate(new Date()).getBytes("UTF-8"));
+        file.setName("submit_time_file");
         files[i] = file;
       }
     }

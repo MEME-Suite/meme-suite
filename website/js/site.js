@@ -999,22 +999,64 @@ function num_key(evt) {
 }
 
 /*
+ * Sums up the sizes of all the form fields in bytes.
+ */
+function calculate_form_size(form) {
+  var size = 0;
+  var i, j, field, blob;
+  try {
+    for (i = 0; i < form.length; i++) {
+      field = form[i];
+      if (field.disabled) continue;
+      if (field.name == null || field.name == "") continue;
+      if (field.tagName == "INPUT") {
+        if (field.type.toUpperCase() == "FILE") {
+          for (j = 0; j < field.files.length; j++) {
+            size += field.files[j].size;
+          }
+        } else {
+          blob = new Blob([field.value], {type: 'text/plain'});
+          size += blob.size;
+        }
+      } else if (field.tagName == "TEXTAREA") {
+        blob = new Blob([field.value], {type: 'text/plain'});
+        size += blob.size;
+      }
+    }
+  } catch (e) {
+    if (window.console && console.log) {
+      console.log("Failed to calculate form size: " + e);
+    }
+  }
+  return size;
+}
+
+
+/*
  * Checks the value of the email field as defined in component_job_details.tmpl
  * I considered putting this in a separate script like the others 
  * (ie component_job_details.js) but it's so trivial it hardly seemed worth it.
+ * Also checks the combined size of the form fields to hopefully avoid people
+ * getting their large files reject with no explanation.
  */
 function check_job_details(skip_email_check) {
   "use strict";
-  var email;
+  var email, form_size;
   if (!skip_email_check) {
     email = $("email").value;
     // allow the email field to be empty
-    if (/^\s*$/.test(email)) return true;
-    // if the field contains something then check that an @ is present
-    if (email.indexOf("@") === -1) {
-      alert("Please correct or remove the email used for recieving the job details.\n");
-      return false;
+    if (!/^\s*$/.test(email)) {
+      // if the field contains something then check that an @ is present
+      if (email.indexOf("@") === -1) {
+        alert("Please correct or remove the email used for recieving the job details.\n");
+        return false;
+      }
     }
+  }
+  form_size = calculate_form_size($("email").form) + 1024;
+  if (form_size > (1024 * 1024 * 80)) {
+    alert("The combined size of the form inputs exceeds 80MB and is too large to be accepted by the server.\n");
+    return false;
   }
   return true;
 };
