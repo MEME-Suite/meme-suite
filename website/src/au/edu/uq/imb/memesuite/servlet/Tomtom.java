@@ -319,6 +319,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         for (DataSource source : data.files()) storeSource(resultDir, source);
         if (data.description != null) storeString(resultDir, "description", data.description());
         storeString(resultDir, "uuid", uuid.toString());
+        storeString(resultDir, "submit_time_file", loggableDate(new Date()));
         // run the script
         List<String> tomtom_args = data.args();
         tomtom_args.add(0, new File(msp.getBinDir(), "tomtom_webservice").toString());
