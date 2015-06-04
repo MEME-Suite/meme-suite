@@ -4,9 +4,8 @@ import au.edu.uq.imb.memesuite.data.SequenceStats;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.nio.charset.Charset;
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
 
 public class FastaWriter implements FastaHandler {
   private OutputStream out;
@@ -15,7 +14,6 @@ public class FastaWriter implements FastaHandler {
   private int idLen;
   private int descLen;
   private boolean keepWeights;
-  private NumberFormat weightFormat;
   // state information
   private boolean firstLine;
   private int outLineLen;
@@ -30,7 +28,6 @@ public class FastaWriter implements FastaHandler {
     this.descLen = 0;
     this.keepWeights = true;
     this.stats = new SequenceStats();
-    this.weightFormat = new DecimalFormat("#.###");
   }
 
   /**
@@ -90,10 +87,10 @@ public class FastaWriter implements FastaHandler {
     }
   }
 
-  public void weight(double value) throws IOException {
+  public void weight(BigDecimal value) throws IOException {
     if (this.keepWeights) {
       this.out.write(' ');
-      this.out.write(this.weightFormat.format(value).getBytes(utf8));
+      this.out.write(value.toString().getBytes(utf8));
     }
   }
 

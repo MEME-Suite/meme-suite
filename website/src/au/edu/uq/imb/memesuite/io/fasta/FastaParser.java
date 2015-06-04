@@ -3,6 +3,7 @@ package au.edu.uq.imb.memesuite.io.fasta;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.nio.charset.Charset;
 
 import static au.edu.uq.imb.memesuite.io.fasta.FastaParseException.Reason.*;
@@ -342,17 +343,17 @@ public class FastaParser {
         // look for the end of the number
         if (isASCIISpace(buffer[i])) {
           if (this.numberBuffer.size() > 0) {
-            double weight = 1;
+            BigDecimal weight = BigDecimal.ONE;
             if (this.numberBuffer.size() <= 20) {
               try {
-                weight = Double.valueOf(this.numberBuffer.toString("UTF-8"));
-                if (weight <= 0 || weight > 1) {
+                weight = new BigDecimal(this.numberBuffer.toString("UTF-8"));
+                if (weight.compareTo(BigDecimal.ZERO) <= 0 || weight.compareTo(BigDecimal.ONE) > 0) {
                   if (!this.weightOutOfRange) {
                     FastaParser.this.out.error(
                         new FastaParseException(pos, line, column, WEIGHTS_OUT_OF_RANGE));
                     this.weightOutOfRange = true;
                   }
-                  weight = 1;
+                  weight = BigDecimal.ONE;
                 }
               } catch (NumberFormatException e) {
                 if (!this.weightNaN) {
