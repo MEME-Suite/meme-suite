@@ -161,9 +161,12 @@
     <!-- write out input files -->
     <h2 id="input_sec" class="mainh pad2">Input Files</h2>
     <div class="box">
-      <h4>Sequences</h4>
+      <h4>Primary Sequences</h4>
       <div id="sequence_db"></div>
-      <script>make_sequence_db_listing($("sequence_db"));</script>
+      <script>make_sequence_db_listing($("sequence_db"), 'sequence_db');</script>
+      <h4>Control Sequences</h4>
+      <div id="neg_sequence_db"></div>
+      <script>make_sequence_db_listing($("neg_sequence_db"), 'neg_sequence_db');</script>
       <h4 id="motif_dbs_header">Motifs</h4>
       <div id="motif_dbs"></div>
       <script>make_motif_db_listing($("motif_dbs"));</script>

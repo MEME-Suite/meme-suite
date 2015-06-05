@@ -25,9 +25,13 @@ function name_from_source(source) {
 function pre_load_setup() {
   "use strict";
   var seq_db, dbs, i, db, progs, prog;
-  seq_db = data['sequence_db'];
-  if (!seq_db['name']) {
-    seq_db['name'] = name_from_source(seq_db['source']);
+  var db_names = ['sequence_db', 'neg_sequence_db'];
+  // get the nams of the sequence databases
+  for (i = 0; i < db_names.length; i++) {
+    seq_db = data[db_names[i]];
+    if (seq_db && !seq_db['name']) {
+      seq_db['name'] = name_from_source(seq_db['source']);
+    }
   }
   // get the names of the motif databases
   dbs = data['motif_dbs'];
@@ -405,7 +409,7 @@ function sig_name(sig_num) {
   }
 }
 
-function make_sequence_db_listing(container) {
+function make_sequence_db_listing(container, db_name) {
   "use strict";
   var tbl, thead, tbody, row, db, link;
   container.innerHTML = "";
@@ -419,7 +423,8 @@ function make_sequence_db_listing(container) {
   add_text_header_cell(row, "Sequence Count");
   tbody = document.createElement("tbody");
   tbl.appendChild(tbody);
-  db = data['sequence_db'];
+  //db = data['sequence_db'];
+  db = data[db_name];
   row = tbody.insertRow(tbody.rows.length);
   link = document.createElement("a");
   link.href = db["file"];

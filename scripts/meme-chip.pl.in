@@ -16,7 +16,8 @@ meme-chip [options] <sequences>
                               TOMTOM and CentriMo are not run
   -neg              <path>  : negative (control) sequence file name;
                               sequences are assumed to originate from the same
-                              alphabet as the positive sequence set;
+                              alphabet as the positive sequence set and should
+			      be the same length as those;
                               default: no negative sequences are used for MEME and
                               for DREME, the positive sequences are shuffled
                               to create the negative set
@@ -323,6 +324,10 @@ sub arguments {
     push(@errors, "No sequences provided.");
   } elsif (not -e $options->{SEQUENCES}) {
     push(@errors, "The sequences specified do not exist.");
+  }
+  # check the negative sequences exist
+  if (defined($options->{NEG_SEQS}) && (not -e $options->{NEG_SEQS})) {
+    push(@errors, "The control sequences specified do not exist.");
   }
   # check background file
   if (defined($options->{BFILE}) && (not -e $options->{BFILE})) {
@@ -843,7 +848,7 @@ sub dreme {
 #
 sub centrimo {
   $logger->trace("call centrimo") if $logger;
-  my ($opts, $registry, $seqs, $motifs) = @_;
+  my ($opts, $registry, $seqs, $neg_seqs, $motifs) = @_;
   # calculate the time avaliable to run CentriMo
   my $timeout = &time_allocate($opts, 'centrimo');
   my @alphabet = ('A', 'C', 'G', 'T');
@@ -875,6 +880,7 @@ sub centrimo {
   push(@args, '-norc') if $opts->{NOREVCOMP};
   push(@args, '-noseq') if $opts->{CENTRIMO_NOSEQ};
   push(@args, '-flip') if $opts->{CENTRIMO_FLIP};
+  push(@args, '-neg', $neg_seqs->{ORIGINAL}) if (defined($opts->{NEG_SEQS}));
   push(@args, $seqs->{ORIGINAL}, @motif_inputs);
   &run_job($opts, $registry, 'centrimo', ['bg'], {
       PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
@@ -1256,7 +1262,7 @@ sub fimo {
 sub output {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
-  my ($opts, $registry, $seqs, $db_counts, $motifs, $align) = @_;
+  my ($opts, $registry, $seqs, $neg_seqs, $db_counts, $motifs, $align) = @_;
   my @alph = qw(A C G T);
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
       catfile($opts->{OUT_DIR}, $opts->{INDEX_NAME}), 'meme-chip_data.js' => 'data');
@@ -1304,6 +1310,7 @@ sub output {
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
+
   $jsonwr->property('sequence_db');
   $jsonwr->start_object_value();
   $jsonwr->str_prop('source', $opts->{SEQUENCES});
@@ -1313,6 +1320,19 @@ sub output {
     $jsonwr->num_prop('centrimo_seqlen', $seqs->{CENTRIMO_SEQLEN});
   }
   $jsonwr->end_object_value();
+
+  if ($opts->{NEG_SEQS}) {
+    $jsonwr->property('neg_sequence_db');
+    $jsonwr->start_object_value();
+    $jsonwr->str_prop('source', $opts->{NEG_SEQS});
+    $jsonwr->num_prop('count', $neg_seqs->{COUNT});
+    $jsonwr->str_prop('file', abs2rel(abs_path($neg_seqs->{ORIGINAL}), $out_dir));
+    if (defined($neg_seqs->{CENTRIMO_SEQLEN})) {
+      $jsonwr->num_prop('centrimo_seqlen', $neg_seqs->{CENTRIMO_SEQLEN});
+    }
+    $jsonwr->end_object_value();
+  }
+
   $jsonwr->property("motif_dbs");
   $jsonwr->start_array_value();
   for (my $i = 0; $i < scalar(@{$opts->{DBS}}); $i++) {
@@ -1413,7 +1433,7 @@ sub main {
     if ($opts->{MEME_NMOTIFS} > 0);
   push(@motifs, &dreme($opts, $registry, $seqs, $neg_seqs))
     if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
-  my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
+  my @db_counts = &centrimo($opts, $registry, $seqs, $neg_seqs, \@motifs);
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme', -1);
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme', -2);
   # filter motifs by E-value
@@ -1422,7 +1442,7 @@ sub main {
   my $align = &align($opts, $registry, \@motifs);
   &spamo($opts, $registry, $seqs, \@motifs, $align);
   &fimo($opts, $registry, $seqs, \@motifs, $align);
-  &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
+  &output($opts, $registry, $seqs, $neg_seqs, \@db_counts, \@motifs, $align);
   print $progress_log "Done\n";
   close($progress_log);
   $logger->trace("done") if $logger;
