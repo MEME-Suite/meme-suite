@@ -138,7 +138,7 @@ char* xmlify(const char *input, STR_T *buffer, bool replace_quote) {
         // U+10000–U+10FFFF
         // also not in the discouraged ranges:
         // U+007F–U+0084, U+0086–U+009F
-        if (!((cp >= 20 && cp < 127) || (cp > 132 && cp < 134) || 
+        if (!((cp >= 32 && cp < 127) || (cp > 132 && cp < 134) || 
             (cp > 159 && cp <= 55295) || (cp >= 57344 && cp <= 65533) ||
             (cp >= 65536 && cp <= 1114111))) {
           continue; // not possible to represent! skip!
@@ -195,7 +195,7 @@ char* replace_xml_chars(char *input, char *buffer, int buffer_size, int replace_
         // also not in the discouraged ranges:
         // U+007F–U+0084, U+0086–U+009F
         // 
-        if (!((cp >= 20 && cp < 127) || (cp > 132 && cp < 134) || 
+        if (!((cp >= 32 && cp < 127) || (cp > 132 && cp < 134) || 
             (cp > 159 && cp <= 55295) || (cp >= 57344 && cp <= 65533) ||
             (cp >= 65536 && cp <= 1114111))) {
           // not possible to represent! skip!
