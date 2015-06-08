@@ -915,11 +915,18 @@ sub centrimo {
   for (my $i = 0; $i < scalar(@{$info_motifs}); $i++) {
     my $info_motif = $info_motifs->[$i];
     my $info_peak = $info_motif->{peaks}->[0];
-    my $log10_evalue = ($info_peak->{log_adj_pvalue} + $log_tested) / log(10);
+    my $log10_evalue;
+    if (defined($opts->{NEG_SEQS})) {
+      $log10_evalue = ($info_peak->{fisher_log_adj_pvalue} + $log_tested) / log(10);
+    } else {
+      $log10_evalue = ($info_peak->{log_adj_pvalue} + $log_tested) / log(10);
+    }
     my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
     if ($motif) {
-      $motif->{centrimo_sites} = $info_motif->{sites};
-      $motif->{centrimo_total_sites} = $info_motif->{total_sites};
+      if ($log10_evalue <= $log10_thresh) {
+	$motif->{centrimo_sites} = $info_motif->{sites};
+	$motif->{centrimo_total_sites} = $info_motif->{total_sites};
+      }
       # check if CentriMo thinks the motif is better than MEME/DREME does
       if ($motif->{sig} > $log10_evalue) {
         $motif->{prog} = 'centrimo';

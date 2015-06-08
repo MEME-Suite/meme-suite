@@ -512,7 +512,17 @@ function make_distribution(seq_len, motif) {
     link.href = centrimo_url([motif]);
     return link;
   } else {
-    return document.createTextNode("Not Centrally Enriched");
+    var args = data["cmd"];
+    var local = "Centrally ";
+    var i;
+    for (i = 1; i < args.length; i++) {
+      if (args[i] === "-centrimo-local") {
+        local = "Locally ";
+        break;
+      }
+    }
+    var differential = (data['neg_sequence_db']) ? "Differentially " : "";
+    return document.createTextNode("Not " + local + differential + "Enriched");
   }
 }
 

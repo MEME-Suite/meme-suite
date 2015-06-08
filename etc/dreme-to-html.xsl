@@ -645,14 +645,17 @@
     <div class="box">
       <xsl:choose>
         <xsl:when test="count(/dreme/motifs/motif) = 0">
-          <p><b>No motifs were discovered!</b></p>
+          <p><b>No significant motifs were discovered at an <i>E</i>-value threshold of 
+	  <xsl:value-of select="model/stop/@evalue"/>.</b></p>
+          <p>You can raise the threshold using "DREME options" (web interface) 
+          or "-e" (command line).</p>
         </xsl:when>
         <xsl:otherwise>
           <p> 
             <b>Click on the &more;</b> under the <b>More</b> column to show more 
             information about the motif.<br/>
             <b>Click on the &upload;</b> under the <b>Submit</b> column to send the 
-            motif to another MEME suite program. Eg. Tomtom<br/>
+            motif to another MEME suite program (e.g. Tomtom).<br/>
             <b>Click on the &download;</b> under the <b>Download</b> column to get 
             the position weight matrix of a motif or to download the logo image with
             your chosen options.
