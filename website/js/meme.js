@@ -92,7 +92,6 @@ function on_ch_discr() {
   $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
 }
 
-
 function on_load() {
   // add listeners for the motif discovery mode
   $("discr_off").addEventListener("click", on_ch_discr, false);

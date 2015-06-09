@@ -16,7 +16,8 @@ meme-chip [options] <sequences>
                               TOMTOM and CentriMo are not run
   -neg              <path>  : negative (control) sequence file name;
                               sequences are assumed to originate from the same
-                              alphabet as the positive sequence set;
+                              alphabet as the positive sequence set and should
+			      be the same length as those;
                               default: no negative sequences are used for MEME and
                               for DREME, the positive sequences are shuffled
                               to create the negative set
@@ -330,6 +331,10 @@ sub arguments {
   } elsif (not -e $options->{SEQUENCES}) {
     push(@errors, "The sequences specified do not exist.");
   }
+  # check the negative sequences exist
+  if (defined($options->{NEG_SEQS}) && (not -e $options->{NEG_SEQS})) {
+    push(@errors, "The control sequences specified do not exist.");
+  }
   # check alphabet file
   if (defined($options->{ALPH_FILE}) && (not -e $options->{ALPH_FILE})) {
     push(@errors, "Value \"$options->{ALPH_FILE}\" invalid for option alph (file does not exist)");
@@ -600,8 +605,7 @@ sub same_file {
 sub sequences {
   $logger->trace("call sequences") if $logger;
   my ($opts, $registry, $seq_input, $seq_add_name) = @_;
-  my $bfile;
-  my $alph_file;
+  my ($bfile, $alph_file);
   my $seqs = catfile($opts->{OUT_DIR}, (fileparse($seq_input))[0]);
   my $seqs_centered = catfile($opts->{OUT_DIR}, "seqs$seq_add_name-centered");
   my $seqs_shuffled = catfile($opts->{OUT_DIR}, "seqs$seq_add_name-shuffled");
@@ -669,18 +673,22 @@ sub sequences {
   } else {
     $bfile = catfile($opts->{OUT_DIR}, 'background');
     # generate a background file
-    &run_job($opts, $registry, $seq_add_name.'bg', [], {PROG => 'fasta-get-markov', 
-        BIN => $bin_dir, ARGS => ['-nostatus', '-nosummary',
-          (defined($alph_file) ? ('-alph', $alph_file) : ()), '-m', $opts->{ORDER}, $seqs, $bfile]}, 1, 
-      [{FILE => $bfile, NAME => 'Background'}]);
+    &run_job($opts, $registry, $seq_add_name.'bg', [],
+        {PROG => 'fasta-get-markov', BIN => $bin_dir,
+         ARGS => ['-nostatus', '-nosummary',
+                  (defined($alph_file) ? ('-alph', $alph_file) : ()),
+                  '-m', $opts->{ORDER}, $seqs, $bfile]}, 1, 
+         [{FILE => $bfile, NAME => 'Background'}]);
   }
   # get the background
   my %bg = read_background_file($alph, $bfile);
 
   # count the number of sequences
   my $metrics;
-  &run_job($opts, $registry, $seq_add_name.'count_seqs', [], {PROG => 'getsize', BIN => $bin_dir, 
-      ARGS => [$seqs, (defined($alph_file) ? ('-alph', $alph_file) : ())],OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
+  &run_job($opts, $registry, $seq_add_name.'count_seqs', [],
+           {PROG => 'getsize', BIN => $bin_dir, 
+            ARGS => [$seqs, (defined($alph_file) ? ('-alph', $alph_file) : ())],
+            OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s/);
   $count = $1;
   $min_len = $2;
@@ -882,7 +890,7 @@ sub dreme {
 #
 sub centrimo {
   $logger->trace("call centrimo") if $logger;
-  my ($opts, $registry, $seqs, $motifs) = @_;
+  my ($opts, $registry, $seqs, $neg_seqs, $motifs) = @_;
   # calculate the time avaliable to run CentriMo
   my $timeout = &time_allocate($opts, 'centrimo');
   my @motif_inputs = ();
@@ -914,6 +922,7 @@ sub centrimo {
   push(@args, '-norc') if $opts->{NOREVCOMP};
   push(@args, '-noseq') if $opts->{CENTRIMO_NOSEQ};
   push(@args, '-flip') if $opts->{CENTRIMO_FLIP};
+  push(@args, '-neg', $neg_seqs->{ORIGINAL}) if (defined($opts->{NEG_SEQS}));
   push(@args, $seqs->{ORIGINAL}, @motif_inputs);
   &run_job($opts, $registry, 'centrimo', ['bg'], {
       PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
@@ -948,11 +957,18 @@ sub centrimo {
   for (my $i = 0; $i < scalar(@{$info_motifs}); $i++) {
     my $info_motif = $info_motifs->[$i];
     my $info_peak = $info_motif->{peaks}->[0];
-    my $log10_evalue = ($info_peak->{log_adj_pvalue} + $log_tested) / log(10);
+    my $log10_evalue;
+    if (defined($opts->{NEG_SEQS})) {
+      $log10_evalue = ($info_peak->{fisher_log_adj_pvalue} + $log_tested) / log(10);
+    } else {
+      $log10_evalue = ($info_peak->{log_adj_pvalue} + $log_tested) / log(10);
+    }
     my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
     if ($motif) {
-      $motif->{centrimo_sites} = $info_motif->{sites};
-      $motif->{centrimo_total_sites} = $info_motif->{total_sites};
+      if ($log10_evalue <= $log10_thresh) {
+	$motif->{centrimo_sites} = $info_motif->{sites};
+	$motif->{centrimo_total_sites} = $info_motif->{total_sites};
+      }
       # check if CentriMo thinks the motif is better than MEME/DREME does
       if ($motif->{sig} > $log10_evalue) {
         $motif->{prog} = 'centrimo';
@@ -1298,7 +1314,7 @@ sub fimo {
 sub output {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
-  my ($opts, $registry, $seqs, $db_counts, $motifs, $align) = @_;
+  my ($opts, $registry, $seqs, $neg_seqs, $db_counts, $motifs, $align) = @_;
   my $alph = $seqs->{ALPH};
   my $bg = $seqs->{BG};
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
@@ -1368,6 +1384,19 @@ sub output {
     $jsonwr->num_prop('centrimo_seqlen', $seqs->{CENTRIMO_SEQLEN});
   }
   $jsonwr->end_object_value();
+
+  if ($opts->{NEG_SEQS}) {
+    $jsonwr->property('neg_sequence_db');
+    $jsonwr->start_object_value();
+    $jsonwr->str_prop('source', $opts->{NEG_SEQS});
+    $jsonwr->num_prop('count', $neg_seqs->{COUNT});
+    $jsonwr->str_prop('file', abs2rel(abs_path($neg_seqs->{ORIGINAL}), $out_dir));
+    if (defined($neg_seqs->{CENTRIMO_SEQLEN})) {
+      $jsonwr->num_prop('centrimo_seqlen', $neg_seqs->{CENTRIMO_SEQLEN});
+    }
+    $jsonwr->end_object_value();
+  }
+
   $jsonwr->property("motif_dbs");
   $jsonwr->start_array_value();
   for (my $i = 0; $i < scalar(@{$opts->{DBS}}); $i++) {
@@ -1468,7 +1497,7 @@ sub main {
     if ($opts->{MEME_NMOTIFS} > 0);
   push(@motifs, &dreme($opts, $registry, $seqs, $neg_seqs))
     if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
-  my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
+  my @db_counts = &centrimo($opts, $registry, $seqs, $neg_seqs, \@motifs);
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme', -1);
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme', -2);
   # filter motifs by E-value
@@ -1477,7 +1506,7 @@ sub main {
   my $align = &align($opts, $registry, \@motifs);
   &spamo($opts, $registry, $seqs, \@motifs, $align);
   &fimo($opts, $registry, $seqs, \@motifs, $align);
-  &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
+  &output($opts, $registry, $seqs, $neg_seqs, \@db_counts, \@motifs, $align);
   print $progress_log "Done\n";
   close($progress_log);
   $logger->trace("done") if $logger;
