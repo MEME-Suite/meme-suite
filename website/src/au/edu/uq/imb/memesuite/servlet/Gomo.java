@@ -155,7 +155,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
   }
 
   @Override
-  protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
+  protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
         gomoSequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
@@ -165,7 +165,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     main.set("gomo_sequences", gomoSequences.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
-    main.set("submit_reset", submitReset.getComponent());
+    main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());

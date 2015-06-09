@@ -17,13 +17,70 @@
     <!--{/help}-->
     <div class="test_box">
     <!--{component}-->
+          <p id="submit_limit_warn" class="submit_limit_warn"><b>Warning:</b> the
+          maximum submission quota has been reached! You will need to wait until
+          some of your jobs complete or <span id="submit_wait">1 second has elapsed</span>
+          before your next submission.</p>
           <p class="submit_limit_note">Note: if the combined form inputs exceed 80MB the job will be rejected.</p>
           <!-- Search and clear buttons -->
           <div class="submit_buttons">
-            <input type="submit" name="search" value="${submit_title}">
+            <input id="submit_btn" type="submit" name="search" value="${submit_title}" data-wait="${submit_wait}">
             &nbsp;&nbsp;&nbsp;
             <input type="reset" value="${reset_title}" >
           </div>
+          <script>
+            (function() {
+              "use strict";
+              function delayText(delay) {
+                var seconds = delay;
+                var minutes = Math.floor(seconds / 60);
+                seconds -= minutes * 60;
+                var hours = Math.floor(minutes / 60);
+                minutes -= hours * 60;
+                var days = Math.floor(hours / 24);
+                hours -= days * 24;
+                var counts = [days, hours, minutes, seconds];
+                var units = ["day", "hour", "minute", "second"];
+                var has_or_have = (counts.filter(function(value){return value > 0;}).length > 1 || counts.filter(function(value){return value > 1;}).length > 0  ? "have" : "has");
+                var last;
+                for (last = counts.length -1; last >= 0; last--) {
+                  if (counts[last] > 0) break;
+                }
+                var text = "";
+                var first = true;
+                if (last > 0) {
+                  var i;
+                  for (i = 0; i < last; i++) {
+                    if (counts[i] > 0) {
+                      if (!first) text += ", ";
+                      first = false;
+                      text += counts[i] + " " + units[i] + (counts[i] > 1 ? "s" : "");
+                    }
+                  }
+                  text += (!first ? " and " : "") + counts[last] + " " + units[last] + (counts[last] > 1 ? "s" : "") + " " + has_or_have + " elapsed";
+                } else {
+                  text = "1 second has elapsed";
+                }
+                return text;
+              }
+              var btn = $("submit_btn");
+              var msg = $("submit_limit_warn");
+              var counter = $("submit_wait");
+              var wait = parseInt(btn.getAttribute("data-wait"), 10);
+              if (wait > 0) {
+                counter.textContent = delayText(wait);
+                toggle_class(msg, "active", true);
+                var id = setInterval(function() {
+                  wait--;
+                  counter.textContent = delayText(wait);
+                  if (wait <= 0) {
+                    clearInterval(id);
+                    toggle_class(msg, "active", false);
+                  }
+                }, 1000);
+              }
+            })();
+          </script>
     <!--{/component}-->
     </div>
   </body>
