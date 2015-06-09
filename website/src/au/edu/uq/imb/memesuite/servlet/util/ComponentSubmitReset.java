@@ -21,9 +21,14 @@ public class ComponentSubmitReset extends PageComponent {
   }
 
   public HTMLSub getComponent() {
+    return getComponent(0);
+  }
+
+  public HTMLSub getComponent(long quotaMinWait) {
     HTMLSub sub = tmplSubmitReset.getSubtemplate("component").toSub();
     sub.set("submit_title", submitTitle);
     sub.set("reset_title", resetTitle);
+    sub.set("submit_wait", quotaMinWait);
     return sub;
   }
 
