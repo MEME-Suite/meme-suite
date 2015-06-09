@@ -26,6 +26,8 @@ public class MemeSuiteProperties {
   private File dbDir;
   private String sendmail;
   private int jobExpiry;
+  private long submitLimitDuration;
+  private int submitLimitCount;
   
   public MemeSuiteProperties() throws BackingStoreException {
     // load the properties file
@@ -119,6 +121,30 @@ public class MemeSuiteProperties {
         "entry \"serverDN\".");
     }
     this.sendmail = config.getProperty("sendmail");
+    String submitCount = config.getProperty("submit.count");
+    submitLimitCount = 0;
+    if (submitCount != null && !submitCount.matches("^\\s*$")) {
+      try {
+        submitLimitCount = Integer.parseInt(submitCount, 10);
+      } catch (NumberFormatException e) {
+        throw new BackingStoreException("The submission limit count must either " +
+            "be unlisted (indicating no limit) or be a positive number. If " +
+            "listed it should be in the file \"MemeSuite.properties\" for the " +
+            "entry \"submit.count\".");
+      }
+    }
+    String submitDuration = config.getProperty("submit.duration");
+    submitLimitDuration = 0;
+    if (submitCount != null && !submitCount.matches("^\\s*$")) {
+      try {
+        submitLimitDuration = Long.parseLong(submitDuration, 10);
+      } catch (NumberFormatException e) {
+        throw new BackingStoreException("The submission limit duration must either " +
+            "be unlisted (indicating no limit) or be a positive number. If " +
+            "listed it should be in the file \"MemeSuite.properties\" for the " +
+            "entry \"submit.duration\".");
+      }
+    }
   }
 
   public String getVersion() {
@@ -186,5 +212,13 @@ public class MemeSuiteProperties {
 
   public long getExpiryDelay() {
     return TimeUnit.DAYS.toMillis(jobExpiry);
+  }
+
+  public int getSubmitLimitCount() {
+    return submitLimitCount;
+  }
+
+  public long getSubmitLimitDuration() {
+    return submitLimitDuration;
   }
 }

@@ -31,9 +31,14 @@ public class ConfigurationLoader implements ServletContextListener {
   public static final String SEQUENCE_DB_KEY = "au.edu.uq.imb.memesuite.sequencedb";
   public static final String MOTIF_DB_KEY = "au.edu.uq.imb.memesuite.motifdb";
   public static final String GOMO_DB_KEY = "au.edu.uq.imb.memesuite.gomodb";
+  public static final String JOB_TABLE_KEY = "au.edu.uq.imb.memesuite.jobs";
 
   public ConfigurationLoader() {
     delayedCleanup = new LinkedBlockingQueue<DBList>();
+  }
+
+  private SubmitJob.TimeLimitedJobTable getJobTable(MemeSuiteProperties config) {
+    return new SubmitJob.TimeLimitedJobTable(config.getSubmitLimitDuration(), config.getSubmitLimitCount());
   }
 
   private SequenceDBList getSequenceDB(MemeSuiteProperties config) {
@@ -86,6 +91,7 @@ public class ConfigurationLoader implements ServletContextListener {
         return;
       }
       context.setAttribute(CONFIG_KEY, config);
+      context.setAttribute(JOB_TABLE_KEY, getJobTable(config));
       context.setAttribute(SEQUENCE_DB_KEY, getSequenceDB(config));
       CsvWatcher watcher = new CsvWatcher(context, config);
       watcher.run();

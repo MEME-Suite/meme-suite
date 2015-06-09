@@ -686,6 +686,15 @@ p.submit_limit_note {
   margin-bottom: 5px;
   text-align:center;
 }
+p.submit_limit_warn {
+  margin: 1px;
+  padding: 5px;
+  border: 3px double black;
+  background-color: #FFC;
+}
+p.submit_limit_warn:not(.active) {
+  display: none;
+}
 div.submit_buttons {
   text-align: center;
 }
