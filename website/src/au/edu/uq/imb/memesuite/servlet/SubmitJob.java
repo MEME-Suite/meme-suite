@@ -749,7 +749,11 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   @Override
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
-    this.displayForm(request, response, getMinWait(request));
+    if (request.getParameter("wait") != null) {
+      this.outputMinWait(request, response);
+    } else {
+      this.displayForm(request, response, getMinWait(request));
+    }
   }
 
   @Override
@@ -776,6 +780,24 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       }
     } else {
       this.displayForm(request, response, getMinWait(request));
+    }
+  }
+
+  public void outputMinWait(HttpServletRequest request, HttpServletResponse response) throws IOException{
+    byte[] message = Long.toString(getMinWait(request)).getBytes("UTF-8");
+    response.setContentType("text/plain; charset=UTF-8");
+    response.setHeader("Content-Length", Integer.toString(message.length));
+    ServletOutputStream output = null;
+    try {
+      output = response.getOutputStream();
+      output.write(message);
+      output.close(); output = null;
+    } finally {
+      if (output != null) {
+        try {
+          output.close();
+        } catch (IOException e) { /* ignore */ }
+      }
     }
   }
 
