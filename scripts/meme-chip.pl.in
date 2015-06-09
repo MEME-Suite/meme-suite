@@ -21,7 +21,7 @@ meme-chip [options] <sequences>
                               default: no negative sequences are used for MEME and
                               for DREME, the positive sequences are shuffled
                               to create the negative set
-  -[x]alph          <path>  : alphabet file; when the x is specifed the motif
+  -[x]alph          <path>  : alphabet file; when the x is specified the motif
                               databases are converted to the specified alphabet;
                               default: DNA
   -bfile            <path>  : background file
