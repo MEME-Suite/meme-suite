@@ -20,4 +20,4 @@ sendmail = @sendmail@
 # If either COUNT or TIME is zero then there is no limit.
 # For example, 4 unfinished jobs per hour is written as:
 # quota = 4/3600
-quota =
+quota = @quota@

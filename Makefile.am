@@ -19,7 +19,8 @@ SEDSPEC = \
   -e 's%@etc.dir@%$(sysconfdir)%' \
   -e 's%@lib.dir@%$(libdir)%' \
   -e 's%@db.dir@%$(MEME_DB)%' \
-  -e 's%@sendmail@%$(SENDMAIL)%'
+  -e 's%@sendmail@%$(SENDMAIL)%' \
+  -e 's%@quota@%$(QUOTA)%'
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties
 
