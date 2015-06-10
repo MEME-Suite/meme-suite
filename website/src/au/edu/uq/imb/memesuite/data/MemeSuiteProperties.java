@@ -8,6 +8,8 @@ import java.net.URL;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.prefs.BackingStoreException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Stores the configuration values needed to run the MEME Suite.
@@ -120,28 +122,22 @@ public class MemeSuiteProperties {
         "entry \"serverDN\".");
     }
     this.sendmail = config.getProperty("sendmail");
-    String submitCount = config.getProperty("quota.count");
+    String quota = config.getProperty("quota");
     quotaCount = 0;
-    if (submitCount != null && !submitCount.matches("^\\s*$")) {
-      try {
-        quotaCount = Integer.parseInt(submitCount, 10);
-      } catch (NumberFormatException e) {
-        throw new BackingStoreException("The quota count must either " +
-            "be unlisted/empty (indicating no limit) or be a positive number. If " +
-            "listed it should be in the file \"MemeSuite.properties\" for the " +
-            "entry \"quota.count\".");
-      }
-    }
-    String submitDuration = config.getProperty("quota.duration");
     quotaDuration = 0;
-    if (submitCount != null && !submitCount.matches("^\\s*$")) {
+    if (quota != null && !quota.matches("^\\s*$")) {
+      Pattern QUOTA_RE = Pattern.compile("^\\s*(\\d+)\\s*/\\s*(\\d+)\\s*$");
       try {
-        quotaDuration = Long.parseLong(submitDuration, 10);
+        Matcher matcher = QUOTA_RE.matcher(quota);
+        if (!matcher.matches()) throw new NumberFormatException();
+        quotaCount = Integer.parseInt(matcher.group(1), 10);
+        quotaDuration = Integer.parseInt(matcher.group(2), 10);
       } catch (NumberFormatException e) {
-        throw new BackingStoreException("The quota duration must either " +
-            "be unlisted/empty (indicating no limit) or be a positive number. If " +
+        throw new BackingStoreException("The quota must either " +
+            "be unlisted/empty (indicating no limit) or be 2 positive integers " +
+            "separated by a forward slash in the pattern COUNT/TIME. If " +
             "listed it should be in the file \"MemeSuite.properties\" for the " +
-            "entry \"quota.duration\".");
+            "entry \"quota\".");
       }
     }
   }
