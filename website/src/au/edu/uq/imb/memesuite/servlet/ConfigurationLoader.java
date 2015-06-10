@@ -38,7 +38,7 @@ public class ConfigurationLoader implements ServletContextListener {
   }
 
   private SubmitJob.TimeLimitedJobTable getJobTable(MemeSuiteProperties config) {
-    return new SubmitJob.TimeLimitedJobTable(config.getSubmitLimitDuration(), config.getSubmitLimitCount());
+    return new SubmitJob.TimeLimitedJobTable(config.getQuotaDuration(), config.getQuotaCount());
   }
 
   private SequenceDBList getSequenceDB(MemeSuiteProperties config) {

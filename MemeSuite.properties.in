@@ -13,6 +13,6 @@ lib.dir = @lib.dir@
 db.dir = @db.dir@
 sendmail = @sendmail@
 # Limits on website submissions per unique user
-# submit.duration is measured in seconds
-submit.duration =
-submit.count =
+# quota.duration is measured in seconds
+quota.duration =
+quota.count =

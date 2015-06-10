@@ -8,7 +8,6 @@ import java.net.URL;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.prefs.BackingStoreException;
-import java.util.regex.Pattern;
 
 /**
  * Stores the configuration values needed to run the MEME Suite.
@@ -26,8 +25,8 @@ public class MemeSuiteProperties {
   private File dbDir;
   private String sendmail;
   private int jobExpiry;
-  private long submitLimitDuration;
-  private int submitLimitCount;
+  private long quotaDuration;
+  private int quotaCount;
   
   public MemeSuiteProperties() throws BackingStoreException {
     // load the properties file
@@ -121,28 +120,28 @@ public class MemeSuiteProperties {
         "entry \"serverDN\".");
     }
     this.sendmail = config.getProperty("sendmail");
-    String submitCount = config.getProperty("submit.count");
-    submitLimitCount = 0;
+    String submitCount = config.getProperty("quota.count");
+    quotaCount = 0;
     if (submitCount != null && !submitCount.matches("^\\s*$")) {
       try {
-        submitLimitCount = Integer.parseInt(submitCount, 10);
+        quotaCount = Integer.parseInt(submitCount, 10);
       } catch (NumberFormatException e) {
-        throw new BackingStoreException("The submission limit count must either " +
-            "be unlisted (indicating no limit) or be a positive number. If " +
+        throw new BackingStoreException("The quota count must either " +
+            "be unlisted/empty (indicating no limit) or be a positive number. If " +
             "listed it should be in the file \"MemeSuite.properties\" for the " +
-            "entry \"submit.count\".");
+            "entry \"quota.count\".");
       }
     }
-    String submitDuration = config.getProperty("submit.duration");
-    submitLimitDuration = 0;
+    String submitDuration = config.getProperty("quota.duration");
+    quotaDuration = 0;
     if (submitCount != null && !submitCount.matches("^\\s*$")) {
       try {
-        submitLimitDuration = Long.parseLong(submitDuration, 10);
+        quotaDuration = Long.parseLong(submitDuration, 10);
       } catch (NumberFormatException e) {
-        throw new BackingStoreException("The submission limit duration must either " +
-            "be unlisted (indicating no limit) or be a positive number. If " +
+        throw new BackingStoreException("The quota duration must either " +
+            "be unlisted/empty (indicating no limit) or be a positive number. If " +
             "listed it should be in the file \"MemeSuite.properties\" for the " +
-            "entry \"submit.duration\".");
+            "entry \"quota.duration\".");
       }
     }
   }
@@ -214,11 +213,11 @@ public class MemeSuiteProperties {
     return TimeUnit.DAYS.toMillis(jobExpiry);
   }
 
-  public int getSubmitLimitCount() {
-    return submitLimitCount;
+  public int getQuotaCount() {
+    return quotaCount;
   }
 
-  public long getSubmitLimitDuration() {
-    return submitLimitDuration;
+  public long getQuotaDuration() {
+    return quotaDuration;
   }
 }
