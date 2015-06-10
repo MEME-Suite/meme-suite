@@ -647,8 +647,6 @@
         <xsl:when test="count(/dreme/motifs/motif) = 0">
           <p><b>No significant motifs were discovered at an <i>E</i>-value threshold of 
 	  <xsl:value-of select="model/stop/@evalue"/>.</b></p>
-          <p>You can raise the threshold using "DREME options" (web interface) 
-          or "-e" (command line).</p>
         </xsl:when>
         <xsl:otherwise>
           <p> 
