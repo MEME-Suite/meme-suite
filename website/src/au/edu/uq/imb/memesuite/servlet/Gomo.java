@@ -130,7 +130,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     gomoSequences = new ComponentGomo(context, tmplMain.getSubtemplate("gomo_sequences"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
-    submitReset = new ComponentSubmitReset(cache);
+    submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
 
