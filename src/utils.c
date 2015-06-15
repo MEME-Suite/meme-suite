@@ -25,7 +25,6 @@
 #include "mtwist.h" 	// must come before utils.h
 #include "utils.h"
 
-
 /***********************************************************************
  * Return the value to replace a missing value -- NaN.
  ***********************************************************************/
@@ -771,7 +770,7 @@ char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
   double m, e;
   if (log10_ev > -HUGE_VAL && log10_ev < HUGE_VAL) { // normal value
     e = floor(log10_ev);
-    m = exp10(log10_ev - e);
+    m = pow(10.0, log10_ev - e);
     // check that rounding up won't cause a 9.9999 to go to a 10
     if (m + (.5 * pow(10,-prec)) >= 10) {
       m = 1;
