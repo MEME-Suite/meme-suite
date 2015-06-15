@@ -22,6 +22,7 @@ MemeMenu.created = false;
 MemeMenu.is_server = false;
 MemeMenu.path_prefix = "";
 MemeMenu.online_prefix = "";
+MemeMenu.last_modified_timestamps = {};
 
 // calculate the path to this script
 MemeMenu.base = (
@@ -724,6 +725,8 @@ MemeMenu.check_notices = function(sources) {
     if (xmlhttp.readyState === 4) {
       if (xmlhttp.status === 200 && /\S/.test(xmlhttp.responseText)) {
         last_modified = new Date(xmlhttp.getResponseHeader("Last-Modified"));
+        // store the last modified date so we can use it in our cookie
+        MemeMenu.last_modified_timestamps[cookie_name] = last_modified;
         cookie_re = RegExp("^(?:.*;)?\\s*"+cookie_name+"\\s*=([^;]*)(?:;.*)?$");
         if ((match = cookie_re.exec(document.cookie)) !== null) {
           seen_and_dismissed = new Date(parseInt(match[1], 10));
@@ -772,18 +775,25 @@ MemeMenu.make_notification = function(last_updated_date, message, cookie_name, i
 
 MemeMenu.remove_notification = function(e) {
   "use strict";
-  var elem, important, cookie_name, now, expiry;
+  var elem, important, cookie_name, now, timestamp, expiry;
   elem = this;
   elem.removeEventListener("click", MemeMenu.remove_notification, false);
   while (elem && !/\bnotice_area\b/.test(elem.className)) elem = elem.parentNode;
   if (elem && elem.parentNode) elem.parentNode.removeChild(elem);
   important = /\bimportant\b/.test(elem.className);
   cookie_name = elem.getAttribute("data-cookie-name");
+  // Determine what we think the time is.
   now = new Date();
-  // date when unimportant messages are shown again.
+  // Determine when the server thinks the file was last changed
+  // or approximate it if unknown.
+  timestamp = MemeMenu.last_modified_timestamps[cookie_name];
+  if (timestamp == null) timestamp = now;
+  // Calculate a date when unimportant messages are shown again.
+  // This is calculated relative to the time we think it is, as it
+  // is our browser which will be throwing away the cookies.
   expiry = new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000)); // 1 month
   // note that cookies for important messages always expire with the session
-  document.cookie = cookie_name + "=" + now.getTime() + 
+  document.cookie = cookie_name + "=" + timestamp.getTime() + 
     (important ? "" : "; expires=" + expiry.toGMTString()) +  "; path=/";
 }
 
