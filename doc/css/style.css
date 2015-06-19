@@ -397,6 +397,10 @@ div.pop_content {
   display:none;
 }
 
+div.pop_content dt {
+  font-weight: bold;
+}
+
 div.pop_content > *:first-child {
   margin-top: 0px;
 }

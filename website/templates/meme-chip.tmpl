@@ -30,11 +30,36 @@
   </head>
   <body>
     <!--{help/}-->
+    <div class="pop_content wide" id="pop_discr">
+      <dl>
+        <dt>Normal mode</dt>
+        <dd>
+        <p>You provide <b>one</b> set of sequences MEME-ChIP reports motifs enriched
+        in this set.
+        MEME discovers motifs enriched relative to a random model based on
+        frequencies of the letters in your sequences, or relative to the frequencies
+        given in a "background model" that you may provide (see "Universal options").
+        DREME discovers motifs that are enriched in your sequences relative
+        to a control set of sequences that DREME creates by shuffling each of your sequences, 
+        conserving dinucleotide frequencies.
+        CentriMo identifies motifs enriched in a central (or uncentered, see "CentriMo options")
+        region relative to the flanking regions. 
+	</p>
+        </dd>
+        <dt>Discriminative mode</dt>
+        <dd>
+        <p>You provide <b>two</b> sets of sequences and MEME-ChIP reports motifs that
+        are enriched in the first (primary) set relative to the second (control) set.
+        <b>Note:</b>The sequences in the primary and control sets should all be the <b>same length</b>.</p>
+        </dd>
+      </dl>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_sequences">
-      <p>The input sequences should all be the same length.  
-      The recommended length for ChIP-seq sequences is <b>500bp</b>
-      centered on the summit (or center if summit not known) of a peak.
-      MEME-ChIP works best with sequences no longer than 2000bp.
+      <p>The primary sequences should all be the same length.  
+      The recommended length for ChIP-seq sequences is <b>500 bp</b>
+      centered on the summit (or center if the summit is not known) of a peak.
+      MEME-ChIP works best with sequences no longer than 2000 bp.
       <br/> <br/>
       MEME-ChIP can analyze peak regions identified by ChIP-seq, 
       cross-linking sites identified by CLIP-seq and related assays, 
@@ -43,6 +68,19 @@
       <p>See the <a href="http://meme-suite.org/meme-software/example-datasets/Klf1.fna"
       >example DNA sequences</a> which were used to create the <a 
       href="../doc/examples/memechip_example_output_files/index.html">sample output</a>.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_control_sequences">
+      <p>The control sequences should all be the same length as the primary sequences.  
+      The recommended length for ChIP-seq sequences is <b>500 bp</b>
+      centered on the summit (or center if the summit is not known) of a peak.
+      MEME-ChIP works best with sequences no longer than 2000 bp.
+      If the primary sequences are ChIP-seq peak regions from a 
+      transcription factor ChIP-seq experiment, similar regions 
+      from a knockout cell line or organism, are a possible choice 
+      for control sequences. The control sequences should be prepared 
+      in exactly the same way (e.g., repeat-masking) as the primary sequences.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -183,7 +221,7 @@
 
     <div class="pop_content" id="pop_centrimo_maxreg">
       <p>This option limits the maximum region size that CentriMo will test.
-      This option is useful if your sequences are quite long (&gt; 500bp) or
+      This option is useful if your sequences are quite long (&gt; 500 bp) or
       you are interested only in narrow regions of enrichment.
       Limiting the size of the maximum region reduces the impact of the 
       multiple testing correction, increasing the sensitivity of the analysis. 
@@ -231,14 +269,41 @@
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Perform motif discovery, motif enrichment analysis and clustering on large nucleotide datasets.</p> 
+          <!-- mode -->
+          <h2 class="meme">Select the motif discovery and enrichment mode</h2>
+          <div class="subcontent">
+            <input type="radio" name="discr" id="discr_off" value="0" checked>
+            <label for="discr_off">Normal mode</label>
+            <input type="radio" name="discr" id="discr_on" value="1">
+            <label for="discr_on">Discriminative mode</label>
+            <div class="help" data-topic="pop_discr"></div>
+          </div>
+          <!-- /mode -->
+
           <!--{sequences}-->
+          <p style="border: 1px solid black">
           <!--{prefix}-->sequences<!--{/prefix}-->
-          <!--{title}-->Input the sequences<!--{/title}-->
+          <!--{title}-->Input the primary sequences<!--{/title}-->
           <!--{subtitle}-->Enter the (equal-length) nucleotide sequences to be analyzed.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/sequences}-->
+          </p>
+
+          <div id="discr_sequences_area" style="display:none">
+          <!--{control}-->
+          <p style="border: 1px solid black">
+          <!--{prefix}-->control_sequences<!--{/prefix}--><br>
+          <!--{description}-->control sequences<!--{/description}-->
+          <!--{title}-->Input the control sequences<!--{/title}--><br>
+          <!--{subtitle}-->MEME-ChIP will find motifs that are enriched relative to these sequences.<!--{/subtitle}--><br>
+          <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
+          <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
+          </p>
+          <!--{/control}-->
+          </div>
 
           <!--{motifs}-->
           <!--{prefix}-->motifs<!--{/prefix}-->
