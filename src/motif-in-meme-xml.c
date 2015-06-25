@@ -412,7 +412,7 @@ void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites,
   motif->num_sites = sites;
   motif->url = strdup(url);
   motif->log_evalue = log10_evalue;
-  motif->evalue = exp10(log10_evalue);
+  motif->evalue = pow(10.0, log10_evalue);
   // calculate alphabet size
   motif->alph = alph_hold(data->alph);
   motif->flags = (data->fscope.strands == 2 ? MOTIF_BOTH_STRANDS : 0);

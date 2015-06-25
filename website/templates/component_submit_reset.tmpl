@@ -20,11 +20,14 @@
           <p id="submit_limit_warn" class="submit_limit_warn"><b>Warning:</b>
           Your maximum job quota has been reached! You will need to wait until
           one of your jobs completes or <span id="submit_wait">1 second has</span>
-          elapsed before submitting another job.</p>
+          elapsed before submitting another job.<br>
+          <br>
+          This server has the job quota set to <span id="quota_count">10 unfinished jobs</span>
+          every <span id="quota_duration">1 hour</span>.</p>
           <p class="submit_limit_note">Note: if the combined form inputs exceed 80MB the job will be rejected.</p>
           <!-- Search and clear buttons -->
           <div class="submit_buttons">
-            <input id="submit_btn" type="submit" name="search" value="${submit_title}" data-wait="${submit_wait}">
+            <input id="submit_btn" type="submit" name="search" value="${submit_title}" data-wait="${submit_wait}" data-count="${quota_count}" data-duration="${quota_duration}">
             &nbsp;&nbsp;&nbsp;
             <input type="reset" value="${reset_title}" >
           </div>
@@ -75,13 +78,12 @@
                 // write out the count, unit and 's' (when plural) of the last non-zero item
                 // also write out 'have' or 'has' depending on if the whole
                 // group is a collective plural
-                text += counts[last] + " " + units[last] + (counts[last] > 1 ? "s" : "") +
-                    (plural ? " have" : " has");
+                text += counts[last] + " " + units[last] + (counts[last] > 1 ? "s" : "");
               } else {
                 // none of the units were larger than zero so use a default text
-                text = "1 second has";
+                text = "1 second";
               }
-              return text;
+              return {"text": text, "plural": plural};
             }
             var submit_limit_timer = null;
             function set_submit_limit_timer(wait) {
@@ -89,6 +91,9 @@
               var btn = $("submit_btn");
               var msg = $("submit_limit_warn");
               var counter = $("submit_wait");
+              var quotaCount = parseInt(btn.getAttribute("data-count"), 10);
+              $("quota_count").textContent = "" + quotaCount + " unfinished " + (quotaCount > 1 ? "jobs" : "job");
+              $("quota_duration").textContent = delayText(parseInt(btn.getAttribute("data-duration"), 10)).text;
               if (typeof wait == "number") {
                 btn.setAttribute("data-wait", wait);
               } else {
@@ -99,11 +104,13 @@
                 submit_limit_timer = null;
               }
               if (wait > 0) {
-                counter.textContent = delayText(wait);
+                var timeText = delayText(wait);
+                counter.textContent = timeText.text + (timeText.plural ? " have" : " has");
                 toggle_class(msg, "active", true);
                 submit_limit_timer = setInterval(function() {
                   wait--;
-                  counter.textContent = delayText(wait);
+                  var timeText = delayText(wait);
+                  counter.textContent = timeText.text + (timeText.plural ? " have" : " has");
                   if (wait <= 0) {
                     clearInterval(submit_limit_timer);
                     toggle_class(msg, "active", false);

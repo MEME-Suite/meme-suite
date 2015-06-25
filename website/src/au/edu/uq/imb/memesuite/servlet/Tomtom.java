@@ -170,7 +170,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     target = new ComponentMotifs(context, tmplMain.getSubtemplate("target_motifs"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
-    submitReset = new ComponentSubmitReset(cache);
+    submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
 

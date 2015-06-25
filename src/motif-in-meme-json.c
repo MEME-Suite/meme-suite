@@ -426,7 +426,7 @@ bool mhtml2_motif_evalue(void *user_data, void *owner, const char *property, con
   MOTIF_T *motif;
   motif = (MOTIF_T*)owner;
   motif->log_evalue = log10_evalue_from_string(value);
-  motif->evalue = exp10(motif->log_evalue);
+  motif->evalue = pow(10.0, motif->log_evalue);
   return true;
 }
 

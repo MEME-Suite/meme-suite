@@ -105,7 +105,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
     jobDetails = new ComponentJobDetails(cache);
     advancedOptions = new ComponentAdvancedOptions(cache);
-    submitReset = new ComponentSubmitReset(cache);
+    submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
 

@@ -31,9 +31,10 @@ extern double   cbrt(double); /* _XOPEN_SOURCE turns of definition cbrt */
 #ifdef sgi4d
   extern double rint();			/* missing from math.h ? */
 #endif
-#define exp10(X) pow(10.0, (X))
 #ifndef ibmrs6000
-  #define log10(X) (log(X)/2.30258509299405)
+  #define mylog10(X) (log(X)/2.30258509299405)
+#else
+  #define mylog10(X) log10(X)
 #endif
 
 #ifdef UNIX
@@ -128,10 +129,10 @@ DEXTERN(char *, __crash_x__, NULL);
 #define RNDDIG 14
 #define RND(x, d, y) {							\
   if (x > 0) {								\
-    double _z_ = exp10(ceil((d)-1-log10(x)));				\
+    double _z_ = pow(10.0, ceil((d)-1-mylog10(x)));			\
     y = rint(_z_*(x))/_z_;						\
   } else if (x < 0) {							\
-    double _z_ = exp10(ceil((d)-1-log10(-x)));				\
+    double _z_ = pow(10.0, ceil((d)-1-mylog10(-x)));			\
     y = -rint(_z_*(-x))/_z_;						\
   } else {								\
     y = 0;								\
@@ -182,7 +183,7 @@ DEXTERN(char *, __crash_x__, NULL);
 */
 #define exp10_logx(logx, m, e, prec) { \
   (e) = floor(logx); \
-  (m) = exp10((logx) - (e)); \
+  (m) = pow(10.0, (logx) - (e)); \
   if (m+(.5*pow(10,-prec)) >= 10) { (m) = 1; (e) += 1;} \
 }
 

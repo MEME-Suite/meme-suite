@@ -15,7 +15,7 @@ SCANNED_SEQ_T* sseq_create(const char *seq_id, long length, double log10pvalue,
   memset(sseq, 0, sizeof(SCANNED_SEQ_T));
   sseq->seq_id = strdup(seq_id);
   sseq->length = length;
-  sseq->pvalue = exp10(log10pvalue);
+  sseq->pvalue = pow(10.0, log10pvalue);
   sseq->site_count = site_count;
   sseq->sites = (SCANNED_SITE_T*)mm_malloc(sizeof(SCANNED_SITE_T) * site_count);
   memset(sseq->sites, 0, sizeof(SCANNED_SITE_T) * site_count);
@@ -34,7 +34,7 @@ SCANNED_SEQ_T* sseq_create2(char *seq_id, double log10pvalue) {
   sseq = mm_malloc(sizeof(SCANNED_SEQ_T));
   memset(sseq, 0, sizeof(SCANNED_SEQ_T));
   sseq->seq_id = seq_id;
-  sseq->pvalue = exp10(log10pvalue);
+  sseq->pvalue = pow(10.0, log10pvalue);
   return sseq;
 }
 
@@ -62,7 +62,7 @@ void sseq_set(SCANNED_SEQ_T *sseq, int index, int m_num,
   ssite->m_num = m_num;
   ssite->strand = strand;
   ssite->position = position;
-  ssite->pvalue = exp10(log10pvalue);
+  ssite->pvalue = pow(10.0, log10pvalue);
 }
 
 /*
@@ -77,7 +77,7 @@ void sseq_add_site(SCANNED_SEQ_T *sseq, int motif_num, int motif_len,
   ssite->m_num = motif_num;
   ssite->position = sseq->length;
   ssite->strand = strand;
-  ssite->pvalue = exp10(log10pvalue);
+  ssite->pvalue = pow(10.0, log10pvalue);
   sseq->length += motif_len;
 }
 
