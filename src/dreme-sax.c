@@ -449,20 +449,21 @@ static void end_ele_alphabet(PS_T *ps) {
  * DREME > model > alphabet > letter
  ****************************************************************************/
 static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
-  char *id, *name, *equals, symbol, complement;
+  char *aliases, *id, *name, *equals, symbol, complement;
   int colour, idx;
 
-  char* names[6] = {"colour", "complement", "equals", "id", "name", "symbol"};
-  int (*parsers[6])(char*, void*) = {ld_hex, ld_char, ld_str, ld_str, ld_str, ld_char};
-  void *data[6] = {&colour, &complement, &equals, &id, &name, &symbol};
-  BOOLEAN_T required[6] = {FALSE, FALSE, FALSE, TRUE, FALSE, TRUE};
-  BOOLEAN_T done[6];
+  char* names[7] = {"aliases", "colour", "complement", "equals", "id", "name", "symbol"};
+  int (*parsers[7])(char*, void*) = {ld_str, ld_hex, ld_char, ld_str, ld_str, ld_str, ld_char};
+  void *data[7] = {&aliases, &colour, &complement, &equals, &id, &name, &symbol};
+  BOOLEAN_T required[7] = {FALSE, FALSE, FALSE, FALSE, TRUE, FALSE, TRUE};
+  BOOLEAN_T done[7];
 
+  aliases = NULL;
   name = NULL;
   equals = NULL;
   complement = '\0';
   colour = -1;
-  parse_attributes(dreme_attr_parse_error, ps, "letter", attrs, 6, names, parsers, data, required, done);
+  parse_attributes(dreme_attr_parse_error, ps, "letter", attrs, 7, names, parsers, data, required, done);
 
   if (ps->seen_ambig) {
     if (equals == NULL) {
@@ -476,7 +477,7 @@ static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
   }
 
   if (ps->callbacks->handle_alphabet_letter && ps->state != PS_ERROR) {
-    ps->callbacks->handle_alphabet_letter(ps->user_data, id, symbol, complement, equals, name, colour);
+    ps->callbacks->handle_alphabet_letter(ps->user_data, id, symbol, aliases, complement, equals, name, colour);
   }
 }
 

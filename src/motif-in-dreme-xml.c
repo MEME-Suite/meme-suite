@@ -136,7 +136,7 @@ void dxml_start_alphabet(void *ctx, char *name) {
  * DREME > model > alphabet > letter
  * Read in a identifier and symbol pair for a letter.
  ****************************************************************************/
-void dxml_alphabet_letter(void *ctx, char *id, char symbol, char complement, char *equals, char *name, int colour) {
+void dxml_alphabet_letter(void *ctx, char *id, char symbol, char *aliases, char complement, char *equals, char *name, int colour) {
   CTX_T *data;
   char sym[2];
   data = (CTX_T*)ctx;

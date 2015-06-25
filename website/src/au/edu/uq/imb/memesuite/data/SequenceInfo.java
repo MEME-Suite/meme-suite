@@ -8,10 +8,17 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 public interface SequenceInfo extends JsonWr.JsonValue {
 
   /**
-   * Return the alphabet of the sequences.
+   * Return the alphabet of the sequences assuming it is one of the standard alphabets.
    * @return the alphabet.
    */
-  public Alphabet guessAlphabet();
+  public AlphStd guessAlphabet();
+
+  /**
+   * Check if the given alphabet could work with the sequences.
+   * @param alph
+   * @return
+   */
+  public boolean checkAlphabet(Alph alph);
 
   /**
    * Return the number of sequences in the source.

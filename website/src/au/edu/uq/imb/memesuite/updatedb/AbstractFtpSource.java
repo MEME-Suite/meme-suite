@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
+import au.edu.uq.imb.memesuite.data.Alph;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.IOException;
@@ -33,5 +34,10 @@ public abstract class AbstractFtpSource implements Source, FtpSource {
   @Override
   public void outputJson(JsonWr out) throws IOException {
     out.value((JsonWr.JsonValue)null);
+  }
+
+  @Override
+  public boolean checkAlphabet(Alph alph) {
+    return guessAlphabet().getAlph().equals(alph);
   }
 }

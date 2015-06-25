@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
+import au.edu.uq.imb.memesuite.data.AlphType;
 import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.MotifStats;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -13,7 +14,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
 import java.io.*;
-import java.util.EnumSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -32,7 +32,7 @@ public class ComponentGlam2Motifs extends PageComponent {
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private DefaultOption defaultOption;
-  private EnumSet<Alphabet> alphabets;
+  private AlphType alphType;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.glam2motif");
 
@@ -49,7 +49,7 @@ public class ComponentGlam2Motifs extends PageComponent {
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
-    alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
+    alphType = getEnum(info, "alphabets", AlphType.class, AlphType.ANY_ALPHABET);
   }
 
   @Override
@@ -93,11 +93,7 @@ public class ComponentGlam2Motifs extends PageComponent {
     try {
       jsonWr.start();
       jsonWr.property("field", fieldName);
-      jsonWr.property("alphabets");
-      jsonWr.startObject();
-      for (Alphabet alphabet : this.alphabets)
-        jsonWr.property(alphabet.name(), true);
-      jsonWr.endObject();
+      jsonWr.property("alph_type", alphType.name());
       jsonWr.end();
     } catch (IOException e) {
       // no IO exceptions should occur as this uses a StringBuffer
@@ -149,8 +145,13 @@ public class ComponentGlam2Motifs extends PageComponent {
       statistics = Glam2Validator.validate(file);
       if (statistics == null) {
         feedback.whine("The " + fieldName + " did not pass validation.");
+      } else if (!alphType.matches(statistics.getAlphabet())) {
+        feedback.whine(
+            "The alphabet of the " + fieldName + " seems to be " +
+                statistics.getAlphabet() + " but it is not one of the allowed alphabets");
+      } else {
+        success = true;
       }
-      success = (statistics != null);
     } finally {
       closeQuietly(in);
       closeQuietly(out);

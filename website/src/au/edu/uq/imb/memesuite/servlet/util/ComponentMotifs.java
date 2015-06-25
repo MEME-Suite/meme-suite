@@ -1,11 +1,9 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
-import au.edu.uq.imb.memesuite.data.MotifDataSource;
-import au.edu.uq.imb.memesuite.data.MotifInfo;
-import au.edu.uq.imb.memesuite.data.MotifStats;
+import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.Category;
 import au.edu.uq.imb.memesuite.db.DBList;
+import au.edu.uq.imb.memesuite.db.MotifDB;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
@@ -33,7 +31,7 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.MOTIF_DB_KEY;
 public class ComponentMotifs extends PageComponent {
   private ServletContext context;
   private HTMLTemplate tmplMotifs;
-  private EnumSet<Alphabet> alphabets;
+  private AlphType alphType;
   private String prefix;
   private String fieldName;
   private String registerFn;
@@ -62,7 +60,7 @@ public class ComponentMotifs extends PageComponent {
     boolean nameable;
 
     public CategoryTemplate(DBList db, HTMLTemplate template, boolean selectFirst,
-        boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+        boolean shortOnly, Set<AlphStd> allowedAlphabets) throws SQLException {
       super(db.getCategories(shortOnly, allowedAlphabets));
       this.template = template;
       this.selectFirst = selectFirst;
@@ -110,7 +108,7 @@ public class ComponentMotifs extends PageComponent {
     registerFn = getText(info, "register", "nop");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
-    alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
+    alphType = getEnum(info, "alph_type", AlphType.class, AlphType.ANY_ALPHABET);
     enableDB = info.containsSubtemplate("enable_db");
     enableFilter = info.containsSubtemplate("enable_filter");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
@@ -167,7 +165,7 @@ public class ComponentMotifs extends PageComponent {
           getSubtemplate("cat_options").getSubtemplate("cat_option");
       try {
         motifs.getSub("cat_options").set("cat_option",
-            new CategoryTemplate(db, db_opt, selectFirstDB, false, alphabets));
+            new CategoryTemplate(db, db_opt, selectFirstDB, false, alphType.getStandardAlphabets()));
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Unable to query motif listings", e);
         motifs.empty("cat_options");
@@ -183,11 +181,7 @@ public class ComponentMotifs extends PageComponent {
     try {
       jsonWr.start();
       jsonWr.property("field", fieldName);
-      jsonWr.property("alphabets");
-      jsonWr.startObject();
-      for (Alphabet alphabet : this.alphabets)
-        jsonWr.property(alphabet.name(), true);
-      jsonWr.endObject();
+      jsonWr.property("alph_type", alphType.name());
       jsonWr.end();
     } catch (IOException e) {
       // no IO exceptions should occur as this uses a StringBuffer
@@ -253,8 +247,13 @@ public class ComponentMotifs extends PageComponent {
         statistics = MotifValidator.validate(file);
         if (statistics == null) {
           feedback.whine("The " + fieldName + " did not pass validation.");
+        } else if (!alphType.matches(statistics.getAlphabet())) {
+          feedback.whine(
+              "The alphabet of the " + fieldName + " seems to be " +
+                  statistics.getAlphabet() + " but it is not one of the allowed alphabets");
+        } else {
+          success = true;
         }
-        success = (statistics != null);
       } finally {
         closeQuietly(in);
         closeQuietly(out);
@@ -284,11 +283,18 @@ public class ComponentMotifs extends PageComponent {
       if (db == null) {
         throw new ServletException("Unable to access the motif database.");
       }
+      MotifDB motifDB;
       try {
-        return db.getMotifListing(dbId);
+        motifDB =  db.getMotifListing(dbId);
       } catch (SQLException e) {
         throw new ServletException(e);
       }
+      if (!alphType.matches(motifDB.getAlphabet())) {
+        feedback.whine(
+            "The alphabet of the " + fieldName + " is " +
+                motifDB.getAlphabet() + " but it is not one of the allowed alphabets");
+      }
+      return motifDB;
     }
   }
 

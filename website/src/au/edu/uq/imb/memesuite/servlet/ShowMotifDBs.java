@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -108,12 +108,12 @@ public class ShowMotifDBs extends HttpServlet {
     return shortOnly;
   }
 
-  private EnumSet<Alphabet> allowedAlphabets(HttpServletRequest request) throws ServletException {
+  private EnumSet<AlphStd> allowedAlphabets(HttpServletRequest request) throws ServletException {
     String value = request.getParameter("alphabets");
-    if (value == null) return EnumSet.allOf(Alphabet.class);
-    EnumSet<Alphabet> allowedAlphabets;
+    if (value == null) return EnumSet.allOf(AlphStd.class);
+    EnumSet<AlphStd> allowedAlphabets;
     try {
-      allowedAlphabets = SQL.intToEnums(Alphabet.class, Integer.parseInt(value, 10));
+      allowedAlphabets = SQL.intToEnums(AlphStd.class, Integer.parseInt(value, 10));
     } catch (NumberFormatException e) {
       throw new ServletException("Parameter 'alphabets' is not a bitset.", e);
     } catch (IllegalArgumentException e) {
@@ -123,7 +123,7 @@ public class ShowMotifDBs extends HttpServlet {
   }
 
   private void outputXmlListingsOfCategory(HttpServletResponse response,
-      long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
+      long categoryId, boolean shortOnly, EnumSet<AlphStd> allowedAlphabets)
       throws IOException, ServletException {
     MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
     response.setContentType("application/xml; charset=UTF-8");
@@ -161,7 +161,7 @@ public class ShowMotifDBs extends HttpServlet {
       MotifDB motifDB = motifDBList.getMotifListing(listingId);
       out = response.getWriter();
       out.print("<motif_db id=\"" + listingId + "\" alphabet=\"" +
-          motifDB.getAlphabet().name() + "\">");
+          motifDB.getAlphabetEn().name() + "\">");
       // name contains HTML, hence can't be escaped or it becomes useless
       out.print("<name><![CDATA[");
       out.print(motifDB.getName());
@@ -187,7 +187,7 @@ public class ShowMotifDBs extends HttpServlet {
 
   private class AllCategory extends HTMLSubGenerator<Category> {
     private AllCategory(MotifDBList motifDBList) throws SQLException{
-      super(motifDBList.getCategories(false, EnumSet.allOf(Alphabet.class)));
+      super(motifDBList.getCategories(false, EnumSet.allOf(AlphStd.class)));
     }
 
     @Override

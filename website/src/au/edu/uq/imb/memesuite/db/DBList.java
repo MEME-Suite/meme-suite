@@ -5,10 +5,11 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.sql.*;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import org.sqlite.*;
 
 import static au.edu.uq.imb.memesuite.db.SQL.*;
@@ -97,11 +98,11 @@ public class DBList {
     return count;
   }
   protected PreparedStatement prepareCategoriesQuery(Connection conn,
-      boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+      boolean shortOnly, Set<AlphStd> allowedAlphabets) throws SQLException {
     return conn.prepareStatement(SQL.SELECT_UNSORTED_CATEGORIES);
   }
 
-  public List<Category> getCategories(boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+  public List<Category> getCategories(boolean shortOnly, Set<AlphStd> allowedAlphabets) throws SQLException {
     CategoryView view = new CategoryView(shortOnly, allowedAlphabets);
     return view.items;
   }
@@ -176,14 +177,14 @@ public class DBList {
   }
 
   protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId,
-      boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+      boolean shortOnly, EnumSet<AlphStd> allowedAlphabets) throws SQLException {
     PreparedStatement ps = conn.prepareStatement(SELECT_LISTINGS_OF_CATEGORY);
     ps.setLong(1, categoryId);
     return ps;
   }
 
   public List<Listing> getListings(long categoryId, boolean shortOnly,
-      EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+      EnumSet<AlphStd> allowedAlphabets) throws SQLException {
     if (allowedAlphabets == null) throw new NullPointerException(
         "Parameter allowedAlphabets must not be null.");
     if (allowedAlphabets.isEmpty()) throw new IllegalArgumentException(
@@ -193,7 +194,7 @@ public class DBList {
   }
 
   public List<Listing> getListings(long categoryId) throws SQLException {
-    ListingView view = new ListingView(categoryId, false, EnumSet.allOf(Alphabet.class));
+    ListingView view = new ListingView(categoryId, false, EnumSet.allOf(AlphStd.class));
     return view.items;
   }
 
@@ -263,9 +264,9 @@ public class DBList {
 
   public class CategoryView extends AbstractView<Category> {
     protected boolean shortOnly;
-    protected EnumSet<Alphabet> allowedAlphabets;
+    protected Set<AlphStd> allowedAlphabets;
 
-    public CategoryView(boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+    public CategoryView(boolean shortOnly, Set<AlphStd> allowedAlphabets) throws SQLException {
       this.shortOnly = shortOnly;
       this.allowedAlphabets = allowedAlphabets;
       connect();
@@ -286,9 +287,9 @@ public class DBList {
   public class ListingView extends AbstractView<Listing> {
     protected long categoryId;
     protected boolean shortOnly;
-    protected EnumSet<Alphabet> allowedAlphabets;
+    protected EnumSet<AlphStd> allowedAlphabets;
 
-    public ListingView(long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+    public ListingView(long categoryId, boolean shortOnly, EnumSet<AlphStd> allowedAlphabets) throws SQLException {
       this.categoryId = categoryId;
       this.shortOnly = shortOnly;
       this.allowedAlphabets = allowedAlphabets;
@@ -303,7 +304,7 @@ public class DBList {
       long id = rset.getLong(1);
       String name = rset.getString(2);
       String description = rset.getString(3);
-      EnumSet<Alphabet> alphabets = SQL.intToEnums(Alphabet.class, rset.getInt(4));
+      EnumSet<AlphStd> alphabets = SQL.intToEnums(AlphStd.class, rset.getInt(4));
       return new Listing(id, name, description, alphabets);
     }
   }

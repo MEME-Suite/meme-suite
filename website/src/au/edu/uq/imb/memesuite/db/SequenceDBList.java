@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.db;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.File;
@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.logging.Level;
+import java.util.Set;
 import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.db.SQL.*;
@@ -31,7 +31,7 @@ public class SequenceDBList extends DBList {
   }
 
   @Override
-  protected PreparedStatement prepareCategoriesQuery(Connection conn, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+  protected PreparedStatement prepareCategoriesQuery(Connection conn, boolean shortOnly, Set<AlphStd> allowedAlphabets) throws SQLException {
     PreparedStatement ps = conn.prepareStatement(SQL.SELECT_SEQUENCE_CATEGORIES);
     ps.setInt(1, SQL.enumsToInt(allowedAlphabets));
     ps.setBoolean(2, shortOnly);
@@ -39,7 +39,7 @@ public class SequenceDBList extends DBList {
   }
 
   @Override
-  protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+  protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId, boolean shortOnly, EnumSet<AlphStd> allowedAlphabets) throws SQLException {
     PreparedStatement ps = conn.prepareStatement(SELECT_SEQUENCE_LISTINGS_OF_CATEGORY);
     ps.setLong(1, categoryId);
     ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
@@ -49,7 +49,7 @@ public class SequenceDBList extends DBList {
 
   private SequenceDB loadSequenceFile(ResultSet rset, String listingName, String listingDescription) throws SQLException {
     long id = rset.getLong(1);
-    Alphabet alphabet = Alphabet.fromInt(rset.getInt(2));
+    AlphStd alphabet = AlphStd.fromInt(rset.getInt(2));
     long edition = rset.getLong(3);
     String version = rset.getString(4);
     String description = rset.getString(5);
@@ -67,10 +67,10 @@ public class SequenceDBList extends DBList {
   }
 
   public List<SequenceVersion> getVersions(long listingId) throws SQLException {
-    return getVersions(listingId, false, EnumSet.allOf(Alphabet.class));
+    return getVersions(listingId, false, EnumSet.allOf(AlphStd.class));
   }
 
-  public List<SequenceVersion> getVersions(long listingId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+  public List<SequenceVersion> getVersions(long listingId, boolean shortOnly, EnumSet<AlphStd> allowedAlphabets) throws SQLException {
     List<SequenceVersion> items = new ArrayList<SequenceVersion>();
     Connection conn = null;
     PreparedStatement stmt = null;
@@ -127,7 +127,7 @@ public class SequenceDBList extends DBList {
     return items;
   }
 
-  public SequenceDB getSequenceFile(long listingId, long edition, EnumSet<Alphabet> alphabets) throws SQLException {
+  public SequenceDB getSequenceFile(long listingId, long edition, Set<AlphStd> alphabets) throws SQLException {
     Connection conn = null;
     PreparedStatement pstmt = null;
     ResultSet rset = null;

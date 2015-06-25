@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.Alph;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.data.Background;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.servlet.util.*;
@@ -175,7 +176,6 @@ public class Meme extends SubmitJob<Meme.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    EnumSet<Alphabet> alph = null;
     // setup default file names
     FileCoord namer = new FileCoord();
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
@@ -183,6 +183,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     FileCoord.Name bfileName = namer.createName("background.bkg");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     // create the job data
     Data data = new Data();
     boolean error = true;
@@ -193,12 +194,9 @@ public class Meme extends SubmitJob<Meme.Data> {
       data.description = jobDetails.getDescription(request);
       // get the input sequences
       data.posSeq = (SequenceDataSource)sequences.getSequences(posSeqName, request, feedback);
+      if (data.posSeq != null) alph = data.posSeq.guessAlphabet().getAlph();
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
-        if (data.posSeq != null) {
-          alph = (data.posSeq.guessAlphabet() == Alphabet.PROTEIN ?
-              EnumSet.of(Alphabet.PROTEIN) : EnumSet.of(Alphabet.DNA, Alphabet.RNA));
-        }
         data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
       }
       // get the site distribution mode
@@ -251,7 +249,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     return data;
   }
 
-  private static String argAlpha(Alphabet alph) {
+  private static String argAlpha(AlphStd alph) {
     if (alph == null) throw new IllegalArgumentException("Alphabet should not be null");
     switch (alph) {
       case DNA:

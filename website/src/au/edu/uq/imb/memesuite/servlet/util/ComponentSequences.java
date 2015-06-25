@@ -20,7 +20,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
 import java.io.*;
 import java.sql.SQLException;
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -35,7 +37,7 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KE
 public class ComponentSequences extends PageComponent {
   private ServletContext context;
   private HTMLTemplate tmplSequences;
-  private EnumSet<Alphabet> alphabets;
+  private AlphType type;
   private boolean shortOnly; // only short databases
   private String prefix;
   private String fieldName; // for feedback
@@ -78,7 +80,7 @@ public class ComponentSequences extends PageComponent {
     boolean first;
 
     public CategoryTemplate(DBList db, HTMLTemplate template, boolean selectFirst,
-        boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+        boolean shortOnly, Set<AlphStd> allowedAlphabets) throws SQLException {
       super(db.getCategories(shortOnly, allowedAlphabets));
       this.template = template;
       this.selectFirst = selectFirst;
@@ -108,7 +110,7 @@ public class ComponentSequences extends PageComponent {
     registerFn = getText(info, "register", "nop");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
-    alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
+    type = getEnum(info, "alph_type", AlphType.class, AlphType.ANY_ALPHABET);
     shortOnly = info.containsSubtemplate("short_only");
     loadDBs = info.containsSubtemplate("enable_db");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
@@ -171,7 +173,7 @@ public class ComponentSequences extends PageComponent {
         HTMLTemplate cat_opt = tmplSequences.getSubtemplate("component").
             getSubtemplate("cat_options").getSubtemplate("cat_option");
         sequences.getSub("cat_options").set("cat_option",
-            new CategoryTemplate(db, cat_opt, selectFirstDB, shortOnly, alphabets));
+            new CategoryTemplate(db, cat_opt, selectFirstDB, shortOnly, type.getStandardAlphabets()));
         sequences.getSub("db_section").set("prefix", prefix);
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error loading sequence categories", e);
@@ -188,11 +190,7 @@ public class ComponentSequences extends PageComponent {
     try {
       jsonWr.start();
       jsonWr.property("field", fieldName);
-      jsonWr.property("alphabets");
-      jsonWr.startObject();
-      for (Alphabet alphabet : alphabets)
-        jsonWr.property(alphabet.name(), true);
-      jsonWr.endObject();
+      jsonWr.property("alph_type", type.name());
       jsonWr.property("short_only", shortOnly);
       jsonWr.property("weights", weights);
       jsonWr.property("mask", mask);
@@ -219,9 +217,7 @@ public class ComponentSequences extends PageComponent {
     return tmplSequences.getSubtemplate("help").toSub();
   }
 
-  private boolean checkSpec(EnumSet<Alphabet> restrictedAlphabets, SequenceStats stats, FeedbackHandler feedback) {
-    EnumSet<Alphabet> allowedAlphabets = EnumSet.copyOf(alphabets);
-    if (restrictedAlphabets != null) allowedAlphabets.retainAll(restrictedAlphabets);
+  private boolean checkSpec(Set<Alph> restrictedAlphabets, SequenceStats stats, FeedbackHandler feedback) {
     boolean ok = true;
     if (minSeqCount != null && minSeqCount > stats.getSequenceCount()) {
       feedback.whine("Too few sequences for " + fieldName);
@@ -246,10 +242,10 @@ public class ComponentSequences extends PageComponent {
           "The combined length of all the " + fieldName + " is to long.");
       ok = false;
     }
-    if (!allowedAlphabets.contains(stats.guessAlphabet())) {
+    if (!stats.checkAlphabets(type, restrictedAlphabets)) {
       feedback.whine(
           "The alphabet of the " + fieldName + " seems to be " +
-          stats.guessAlphabet() + " but it is not one of the allowed alphabets");
+              stats.guessAlphabet() + " but it is not one of the allowed alphabets");
       ok = false;
     }
     return ok;
@@ -286,7 +282,7 @@ public class ComponentSequences extends PageComponent {
    * @throws ServletException if request details are incorrect (like missing form fields).
    * @throws IOException if storing a parsed version of the sequences to file fails.
    */
-  public SequenceInfo getSequences(EnumSet<Alphabet> restrictedAlphabets, FileCoord.Name name,
+  public SequenceInfo getSequences(Set<Alph> restrictedAlphabets, FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
     String source = paramRequire(request, prefix + "_source");
     if (source.equals("text") || source.equals("file") || source.equals("embed")) {
@@ -330,9 +326,18 @@ public class ComponentSequences extends PageComponent {
       if (success) return new SequenceDataSource(file, name, statistics);
       return null;
     } else { // database
-      EnumSet<Alphabet> allowedAlphabets = EnumSet.copyOf(alphabets);
-      if (restrictedAlphabets != null) allowedAlphabets.retainAll(restrictedAlphabets);
       long listingId, edition;
+      // databases only support standard alphabets so we have to convert any restriction alphabets into standard alphabets
+      Set<AlphStd> dbAlphs;
+      if (restrictedAlphabets != null && restrictedAlphabets.size() > 0) {
+        dbAlphs = EnumSet.noneOf(AlphStd.class);
+        for (Alph alph : restrictedAlphabets) {
+          AlphStd alphStd = AlphStd.fromAlph(alph);
+          if (alphStd != null && type.matches(alphStd)) dbAlphs.add(alphStd);
+        }
+      } else {
+        dbAlphs = type.getStandardAlphabets();
+      }
       try {
         listingId = Long.parseLong(paramRequire(request, prefix + "_db_listing"), 10);
       } catch (NumberFormatException e) {
@@ -350,13 +355,13 @@ public class ComponentSequences extends PageComponent {
       }
       SequenceDB dbFile;
       try {
-        dbFile = db.getSequenceFile(listingId, edition, allowedAlphabets);
+        dbFile = db.getSequenceFile(listingId, edition, dbAlphs);
       } catch (SQLException e) {
         throw new ServletException(e);
       }
       if (dbFile == null) {
         StringBuilder alphabetText = new StringBuilder();
-        Alphabet[] alphabetList = allowedAlphabets.toArray(new Alphabet[allowedAlphabets.size()]);
+        AlphStd[] alphabetList = dbAlphs.toArray(new AlphStd[dbAlphs.size()]);
         alphabetText.append(alphabetList[0]);
         for (int i = 1; i < alphabetList.length - 1; i++) {
           alphabetText.append(", ");
@@ -385,6 +390,44 @@ public class ComponentSequences extends PageComponent {
    * @throws IOException if storing a parsed version of the sequences to file fails.
    */
   public SequenceInfo getSequences(FileCoord.Name name, HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
-    return getSequences(null, name, request, feedback);
+    return getSequences((Set<Alph>)null, name, request, feedback);
+  }
+
+  /**
+   * Sequences come from 4 sources.
+   * They can be typed, uploaded, embedded or be a pre-existing database.
+   * Typed, embedded and uploaded sequences need to be preprocessed to calculate
+   * statistics and to ensure they are valid.
+   *
+   * @param restrictedAlphabet specifies which alphabet is allowed.
+   * @param name manages the name of user supplied sequences and avoids clashes.
+   * @param request all the information sent to the webserver.
+   * @param feedback an interface for providing error messages to the user.
+   * @return a sequence source and return null when a source is not available.
+   * @throws ServletException if request details are incorrect (like missing form fields).
+   * @throws IOException if storing a parsed version of the sequences to file fails.
+   */
+  public SequenceInfo getSequences(Alph restrictedAlphabet, FileCoord.Name name,
+      HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
+    return getSequences((restrictedAlphabet != null ? Collections.singleton(restrictedAlphabet) : null), name, request, feedback);
+  }
+
+  /**
+   * Sequences come from 4 sources.
+   * They can be typed, uploaded, embedded or be a pre-existing database.
+   * Typed, embedded and uploaded sequences need to be preprocessed to calculate
+   * statistics and to ensure they are valid.
+   *
+   * @param restrictedAlphabet specifies which alphabet is allowed.
+   * @param name manages the name of user supplied sequences and avoids clashes.
+   * @param request all the information sent to the webserver.
+   * @param feedback an interface for providing error messages to the user.
+   * @return a sequence source and return null when a source is not available.
+   * @throws ServletException if request details are incorrect (like missing form fields).
+   * @throws IOException if storing a parsed version of the sequences to file fails.
+   */
+  public SequenceInfo getSequences(AlphStd restrictedAlphabet, FileCoord.Name name,
+      HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
+    return getSequences((restrictedAlphabet != null ? Collections.singleton(restrictedAlphabet.getAlph()) : null), name, request, feedback);
   }
 }

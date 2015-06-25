@@ -255,6 +255,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
@@ -262,15 +263,17 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     // get important configuration
     data.local = paramBool(request, "local");
     data.compare = paramBool(request, "compare");
+    // get the motifs
+    data.motifs =  motifs.getMotifs(motifsName, request, feedback);
+    if (data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(sequencesName, request, feedback);
+    data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
+    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
     if (data.compare) {
-      data.comparative = (SequenceDataSource)comparative.getSequences(comparativeName, request, feedback);
+      data.comparative = (SequenceDataSource)comparative.getSequences(alph, comparativeName, request, feedback);
     } else {
       data.comparative = null;
     }
-    // get the motifs
-    data.motifs =  motifs.getMotifs(motifsName, request, feedback);
     // get advanced options
     data.strands = paramChoice(request, "strands", "both", "given", "both_separately", "both_flip");
     data.minScore = paramNumber(feedback, "minimum score", request, "min_score", null, null, 5.0);

@@ -2,11 +2,10 @@ package au.edu.uq.imb.memesuite.tests;
 
 import static org.junit.Assert.*;
 
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
-
-import au.edu.uq.imb.memesuite.data.Alphabet;
 
 @RunWith(JUnit4.class)
 public class TestAlphabet {
@@ -40,21 +39,21 @@ public class TestAlphabet {
 
   @Test
   public void testNoCounts() {
-    assertSame(Alphabet.PROTEIN, Alphabet.guess(noCounts));
+    assertSame(AlphStd.PROTEIN, AlphStd.guess(noCounts));
   }
 
   @Test
   public void testRNACounts() {
-    assertSame(Alphabet.RNA, Alphabet.guess(rnaCounts));
+    assertSame(AlphStd.RNA, AlphStd.guess(rnaCounts));
   }
 
   @Test
   public void testDNACounts() {
-    assertSame(Alphabet.DNA, Alphabet.guess(dnaCounts));
+    assertSame(AlphStd.DNA, AlphStd.guess(dnaCounts));
   }
 
   @Test
   public void testProteinCounts() {
-    assertSame(Alphabet.PROTEIN, Alphabet.guess(proteinCounts));
+    assertSame(AlphStd.PROTEIN, AlphStd.guess(proteinCounts));
   }
 }

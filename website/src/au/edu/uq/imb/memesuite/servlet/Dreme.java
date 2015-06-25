@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.Alph;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -154,6 +155,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     // create the job data
     Data data =  new Data();
     boolean error = true;
@@ -164,9 +166,10 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       data.description = jobDetails.getDescription(request);
       // get the positive sequences
       data.posSeq = (SequenceDataSource)sequences.getSequences(posSeqName, request, feedback);
+      if (data.posSeq != null) alph = data.posSeq.guessAlphabet().getAlph();
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
-        data.negSeq = (SequenceDataSource)control.getSequences(negSeqName, request, feedback);
+        data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
       }
       // E-value threshold
       data.ethresh = paramNumber(feedback, "<i>E</i>-value threshold", request,

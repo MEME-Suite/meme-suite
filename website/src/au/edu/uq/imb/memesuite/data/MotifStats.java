@@ -7,7 +7,7 @@ import java.io.IOException;
 
 public class MotifStats implements MotifInfo {
   private boolean frozen;
-  private Alphabet alphabet;
+  private Alph alphabet;
   private SampleStats stats;
 
   public MotifStats() {
@@ -16,9 +16,13 @@ public class MotifStats implements MotifInfo {
     this.stats = new SampleStats(true);
   }
 
-  public void setAlphabet(Alphabet alphabet) {
+  public void setAlphabet(Alph alphabet) {
     if (this.frozen) throw new IllegalStateException("MotifStats is frozen.");
     this.alphabet = alphabet;
+  }
+
+  public void setAlphabet(AlphStd alphStd) {
+    setAlphabet(alphStd != null ? alphStd.getAlph() : null);
   }
 
   public void addMotif(int cols) {
@@ -30,7 +34,7 @@ public class MotifStats implements MotifInfo {
     this.frozen = true;
   }
 
-  public Alphabet getAlphabet() {
+  public Alph getAlphabet() {
     return this.alphabet;
   }
 
@@ -59,7 +63,7 @@ public class MotifStats implements MotifInfo {
   }
 
   public String toString() {
-    return "MotifStats[ Alphabet:" + this.alphabet +
+    return "MotifStats[ Alphabet:" + this.alphabet.getName() +
       ", Count:" + this.getMotifCount() + ", Min-Columns:" + this.getMinCols() +
       ", Max-Columns:" + this.getMaxCols() + ", Average-Columns:" + this.getAverageCols() + " ]";
   }
@@ -68,7 +72,7 @@ public class MotifStats implements MotifInfo {
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
     out.property("type", "motif");
-    out.property("alphabet", getAlphabet().name());
+    out.property("alphabet", getAlphabet().getName());
     out.property("count", getMotifCount());
     out.property("min", getMinCols());
     out.property("max", getMaxCols());

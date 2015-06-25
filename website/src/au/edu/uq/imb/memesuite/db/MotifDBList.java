@@ -9,7 +9,7 @@ import java.util.logging.Logger;
 import java.util.regex.*;
 import java.sql.*;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.data.MotifStats;
 import au.edu.uq.imb.memesuite.servlet.util.MotifValidator;
 import au.edu.uq.imb.memesuite.util.GlobFilter;
@@ -36,7 +36,7 @@ public class MotifDBList extends DBList {
   }
 
   @Override
-  protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) throws SQLException {
+  protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId, boolean shortOnly, EnumSet<AlphStd> allowedAlphabets) throws SQLException {
     PreparedStatement ps = conn.prepareStatement(SELECT_MOTIF_LISTINGS_OF_CATEGORY);
     ps.setLong(1, categoryId);
     ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
@@ -46,7 +46,7 @@ public class MotifDBList extends DBList {
   private MotifDBFile loadMotifFile(ResultSet rset) throws SQLException {
     long id = rset.getLong(1);
     String fileName = rset.getString(2);
-    Alphabet alphabet = Alphabet.fromInt(rset.getInt(3));
+    AlphStd alphabet = AlphStd.fromInt(rset.getInt(3));
     int motifCount = rset.getInt(4);
     int totalCols = rset.getInt(5);
     int minCols = rset.getInt(6);
@@ -267,9 +267,14 @@ public class MotifDBList extends DBList {
                 logger.log(Level.WARNING, "Failed to validate motifs in file: " + motifFile);
                 continue;
               }
+              AlphStd alphStd = AlphStd.fromAlph(stats.getAlphabet());
+              if (alphStd == null) {
+                logger.log(Level.WARNING, "Non-standard alphabet used by motifs in file: " + motifFile);
+                continue;
+              }
               // store details about the motif file
               pstmtMotifFile.setString(1, relMotifPath.toString());
-              pstmtMotifFile.setInt(2, stats.getAlphabet().toInt());
+              pstmtMotifFile.setInt(2, alphStd.toInt());
               pstmtMotifFile.setInt(3, stats.getMotifCount());
               pstmtMotifFile.setInt(4, stats.getTotalCols());
               pstmtMotifFile.setInt(5, stats.getMinCols());

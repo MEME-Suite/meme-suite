@@ -130,13 +130,14 @@ struct dreme_io_xml_callbacks {
  *
  *  id              the identifier used to represent the symbol as XML attributes
  *  symbol          the symbol
+ *  aliases         additional symbols that resolve to the same meaning
  *  complement      the complement symbol in a double stranded alphabet
  *  equals          the comprising symbols
  *  name            the name of the negative dataset
  *  colour          the colour in RGB triplet (first 3 bytes)
  ****************************************************************************/
   void (*handle_alphabet_letter)(void *ctx, char *id, char symbol,
-      char complement, char *equals, char *name, int color);
+      char *aliases, char complement, char *equals, char *name, int color);
 
 /*****************************************************************************
  * dreme > model > strands

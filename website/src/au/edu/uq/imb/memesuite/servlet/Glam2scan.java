@@ -1,9 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
-import au.edu.uq.imb.memesuite.data.MotifDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceInfo;
+import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -66,12 +63,12 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
-      addArgs(args, "-alpha", motifs.getAlphabet().name());
+      addArgs(args, "-alpha", AlphStd.fromAlph(motifs.getAlphabet()).name()); // assuming here that GLAM2 only supports standard alphabets
       addArgs(args, "-aligns", alignments);
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-up_seqs", ((SequenceDataSource) sequences).getName());
       }
-      if (motifs.getAlphabet() != Alphabet.PROTEIN && !norc) {
+      if (motifs.getAlphabet().isComplementable() && !norc) {
         addArgs(args, "-revcomp");
       }
       addArgs(args, motifs.getName());
@@ -161,18 +158,18 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    EnumSet<Alphabet> alpha = null;
     FileCoord namer = new FileCoord();
     FileCoord.Name glam2MotifsName = namer.createName("motifs.glam2");
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     Data data = new Data();
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     data.motifs = glam2Motifs.getGlam2Motifs(glam2MotifsName, request, feedback);
-    if (data.motifs != null) alpha = EnumSet.of(data.motifs.getAlphabet());
-    data.sequences = sequences.getSequences(alpha, sequencesName, request, feedback);
+    if (data.motifs != null) alph = data.motifs.getAlphabet();
+    data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
     data.alignments = WebUtils.paramInteger(feedback, "number of alignments to report",
         request, "alignments", 1, 200, 25);
     data.norc = WebUtils.paramBool(request, "norc");

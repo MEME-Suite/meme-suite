@@ -26,7 +26,7 @@ public class MotifDataSource extends NamedFileDataSource implements MotifInfo {
   }
 
   @Override
-  public Alphabet getAlphabet() {
+  public Alph getAlphabet() {
     return statistics.getAlphabet();
   }
 
@@ -74,7 +74,7 @@ public class MotifDataSource extends NamedFileDataSource implements MotifInfo {
     } else {
       out.property("source", "text");
     }
-    out.property("alphabet", getAlphabet().name());
+    out.property("alphabet", getAlphabet());
     out.property("count", getMotifCount());
     out.property("min", getMinCols());
     out.property("max", getMaxCols());

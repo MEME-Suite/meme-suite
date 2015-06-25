@@ -1,9 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Background;
-import au.edu.uq.imb.memesuite.data.MotifDataSource;
-import au.edu.uq.imb.memesuite.data.MotifInfo;
-import au.edu.uq.imb.memesuite.data.SequenceDataSource;
+import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.MotifDB;
 import au.edu.uq.imb.memesuite.db.MotifDBFile;
 import au.edu.uq.imb.memesuite.servlet.util.*;
@@ -233,18 +230,22 @@ public class Ame extends SubmitJob<Ame.Data> {
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
+    // get the motifs
+    data.motifs = motifs.getMotifs(motifsName, request, feedback);
+    if (data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(sequencesName, request, feedback);
+    data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
+    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
     if (!paramBool(request, "generate")) {
-      data.control = (SequenceDataSource)control.getSequences(controlName, request, feedback);
+      data.control = (SequenceDataSource)control.getSequences(alph, controlName, request, feedback);
     } else {
       data.control = null;
     }
-    data.motifs = motifs.getMotifs(motifsName, request, feedback);
     data.method = WebUtils.paramChoice(request, "method", "ranksum", "fisher");
     data.scoring = WebUtils.paramChoice(request, "scoring", "avg", "max", "sum", "totalhits");
     if (data.scoring.equals("totalhits")) {

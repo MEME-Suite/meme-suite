@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.Alph;
 import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
@@ -190,14 +191,16 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     FileCoord.Name motifsName = namer.createName("motifs.txt");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the motifs
     data.motifs =  (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
+    if (data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
-    data.sequences = sequences.getSequences(sequencesName, request, feedback);
+    data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
     // get the advanced options
     data.pseudocount = WebUtils.paramNumber(feedback, "pseudocount",
         request, "pseudocount", 0.0, null, 4.0);

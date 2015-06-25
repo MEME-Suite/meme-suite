@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -129,7 +129,7 @@ public class ShowGomoDBs extends HttpServlet {
 
   private class AllCategoryList extends HTMLSubGenerator<Category> {
     private AllCategoryList(DBList gomoDBList) throws SQLException {
-      super(gomoDBList.getCategories(false, EnumSet.allOf(Alphabet.class)));
+      super(gomoDBList.getCategories(false, EnumSet.allOf(AlphStd.class)));
     }
 
     @Override
@@ -144,7 +144,7 @@ public class ShowGomoDBs extends HttpServlet {
   private class AllCategories extends HTMLSubGenerator<Category> {
     private GomoDBList gomoDBList;
     private AllCategories(GomoDBList gomoDBList) throws SQLException {
-      super(gomoDBList.getCategories(false, EnumSet.allOf(Alphabet.class)));
+      super(gomoDBList.getCategories(false, EnumSet.allOf(AlphStd.class)));
       this.gomoDBList = gomoDBList;
     }
 

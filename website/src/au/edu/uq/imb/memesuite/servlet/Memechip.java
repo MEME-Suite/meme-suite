@@ -263,7 +263,6 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    EnumSet<Alphabet> alph = null;
     // setup default file names
     FileCoord namer = new FileCoord();
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
@@ -272,20 +271,19 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the motifs
     data.motifs =  motifs.getMotifs(motifsName, request, feedback);
+    if (data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(sequencesName, request, feedback);
+    data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
+    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
     // get the discriminative sequences
     if (paramBool(request, "discr")) {
-      if (data.sequences != null) {
-	alph = (data.sequences.guessAlphabet() == Alphabet.PROTEIN ?
-	    EnumSet.of(Alphabet.PROTEIN) : EnumSet.of(Alphabet.DNA, Alphabet.RNA));
-      }
       data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
     }
     // get the universal options

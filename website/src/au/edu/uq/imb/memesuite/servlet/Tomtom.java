@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.Alph;
 import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
 import au.edu.uq.imb.memesuite.db.MotifDB;
@@ -218,6 +219,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     FileCoord.Name targetName = namer.createName("target_motifs");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     boolean error = true; // detect errors
     Data data = new Data();
     try {
@@ -228,8 +230,9 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       data.description = jobDetails.getDescription(request);
       // get the query motifs
       data.queryMotifs =  (MotifDataSource)query.getMotifs(queryName, request, feedback);
+      if (data.queryMotifs != null) alph = data.queryMotifs.getAlphabet();
       // get the target motifs
-      data.targetMotifs =  target.getMotifs(targetName, request, feedback);
+      data.targetMotifs =  target.getMotifs(targetName, request, feedback); //TODO check alphabet
       // get the comparison function
       data.comparisonFunction = paramChoice(request, "comparison_function", "pearson", "ed", "sandelin");
       // get the cut-off threshold

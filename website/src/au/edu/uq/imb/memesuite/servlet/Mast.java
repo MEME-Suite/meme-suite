@@ -202,13 +202,13 @@ public class Mast extends SubmitJob<Mast.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    EnumSet<Alphabet> alpha = null;
     // setup default file names
     FileCoord namer = new FileCoord();
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     Data data = new Data();
     // translate dna
     data.translateDNA = WebUtils.paramBool(request, "translate_dna");
@@ -216,19 +216,19 @@ public class Mast extends SubmitJob<Mast.Data> {
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the motifs
-    data.motifs =  (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
+    data.motifs = (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
     if (data.motifs != null) {
       if (data.translateDNA) {
-        if (data.motifs.getAlphabet() != Alphabet.PROTEIN) {
+        if (!data.motifs.getAlphabet().equals(AlphStd.PROTEIN.getAlph())) {
           feedback.whine("The translate DNA option is set so protein motifs were expected.");
         }
-        alpha = EnumSet.of(Alphabet.DNA, Alphabet.RNA);
+        alph = AlphStd.DNA.getAlph();
       } else {
-        alpha = EnumSet.of(data.motifs.getAlphabet());
+        alph = data.motifs.getAlphabet();
       }
     }
     // get the sequences
-    data.sequences = sequences.getSequences(alpha, sequencesName, request, feedback);
+    data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
     // Options
     // strand handling
     data.strands = WebUtils.paramChoice(request, "strands", "combine", "separate", "ignore");
