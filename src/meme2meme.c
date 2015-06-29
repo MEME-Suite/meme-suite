@@ -22,6 +22,7 @@ typedef struct meme2meme_options {
   bool use_numbers;
   bool print_logodds;
   bool replace_url;
+  bool xalph;
   char* bg_filename;
   char* url_pattern;
   char** motif_files;
@@ -73,17 +74,20 @@ static void usage(char *format, ...) {
     "    meme2meme [options] <meme file>+\n"
     "Options:\n"
     "    -consensus     numeric names are swapped for an IUPAC\n"
-    "                   consensus; default: use existing names\n"
+    "                    consensus; default: use existing names\n"
     "    -numbers       use numbers instead of strings for motif names;\n"
-    "                   default: use existing ID\n"
+    "                    default: use existing ID\n"
     "    -bg <file>     file with background frequencies of letters;\n"
-    "                   default: use first file background\n"
+    "                    default: use first file background\n"
     "    -logodds       print log-odds matrix as well as frequency matrix;\n"
-    "                   default: frequency matrix only\n"
+    "                    default: frequency matrix only\n"
     "    -url <website> website for the motif if it doesn't have one\n"
-    "                   already; The motif name is substituted for\n"
-    "                   MOTIF_NAME; default: use existing url\n"
+    "                    already; The motif name is substituted for\n"
+    "                    MOTIF_NAME; default: use existing url\n"
     "    -forceurl      Existing urls are ignored\n"
+    "    -xalph         Convert all motifs to use the same alphabet as\n"
+    "                    specified in the first file which must be a superset;\n"
+    "                    default: all alphabet must be identical\n"
     "Description:\n"
     "    Takes meme motifs in many forms and writes out a single database in\n"
     "    minimal meme format to standard output.\n";
@@ -119,6 +123,7 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
     {"forceurl", no_argument, NULL, 'f'},
     {"bg", required_argument, NULL, 'b'},
     {"url", required_argument, NULL, 'u'},
+    {"xalph", no_argument, NULL, 'x'},
     {NULL, 0, NULL, 0} //boundary indicator
   };
 
@@ -158,6 +163,9 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
         break;
       case 'u':
         options->url_pattern = optarg;
+        break;
+      case 'x':
+        options->xalph = true;
         break;
       case '?':           //unrecognised or ambiguous argument
         bad_argument = TRUE;
@@ -371,8 +379,28 @@ static void generate_minimal_meme(OPTIONS_T *options, FILE *out) {
       }
     } else {
       // check that the alphabet matches the first file
-      if (!alph_equal(alph, mread_get_alphabet(mread))) {
-        die("Alphabet from \"%s\" did not match expected", options->motif_files[i]);
+      if (mread_has_motif(mread) && !alph_equal(alph, mread_get_alphabet(mread))) {
+        if (options->xalph) {
+          switch(alph_core_subset(mread_get_alphabet(mread), alph)) {
+            case 0:
+              die("The motifs in \"%s\" have the %s alphabet which is not "
+                  "a subset of the %s alphabet.", options->motif_files[i], 
+                  alph_name(mread_get_alphabet(mread)), alph_name(alph));
+              break;
+            case -1:
+              fprintf(stderr, "Warning: the alphabet expansion from %s to %s"
+                  " requires changing complementing rules.\n", 
+                  alph_name(mread_get_alphabet(mread)), alph_name(alph));
+              break;
+          }
+          // since we're not applying pseudocounts the background doesn't matter
+          // so we use the uniform background
+          mread_set_conversion(mread, alph, NULL);
+        } else {
+          die("The motifs in \"%s\" have the %s alphabet which is not "
+              "the same as the expected %s alphabet.", options->motif_files[i], 
+              alph_name(mread_get_alphabet(mread)), alph_name(alph));
+        }
       }
     }
     // load the motifs

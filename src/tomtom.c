@@ -1804,7 +1804,7 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
               break;
             case -1:
               fprintf(stderr, "Warning: the alphabet expansion from %s to %s"
-                  " requires changing complementing rules.", 
+                  " requires changing complementing rules.\n", 
                   alph_name(db_alph), alph_name(*alph));
               break;
           }
