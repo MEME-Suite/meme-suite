@@ -87,7 +87,7 @@ static void usage(char *format, ...) {
     "    -forceurl      Existing urls are ignored\n"
     "    -xalph         Convert all motifs to use the same alphabet as\n"
     "                    specified in the first file which must be a superset;\n"
-    "                    default: all alphabet must be identical\n"
+    "                    default: all alphabets must be identical\n"
     "Description:\n"
     "    Takes meme motifs in many forms and writes out a single database in\n"
     "    minimal meme format to standard output.\n";
