@@ -173,7 +173,7 @@ def _rgb2lab(rgb):
         if c > 0.008856:
             c = math.pow(c, 1.0 / 3.0)
         else:
-            c = (7.787 * c1) + (16.0 / 116.0)
+            c = (7.787 * c) + (16.0 / 116.0)
         return c
     # convert into XYZ colourspace
     c1 = xyzHelper((rgb >> 16) & 0xFF)
