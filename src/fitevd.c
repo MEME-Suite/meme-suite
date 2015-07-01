@@ -1868,7 +1868,7 @@ EVD_SET fit_score_distribution(
 
   // Fit the appropriate distribution to scores and lengths.
   if (dtype == D_EXP || dtype == D_GCEXP) {
-    int maxiter = 1000;        // Limit EM to this.
+    int maxiter = 20;        // Limit EM to this.
     evd_set = fitexp(dtype, score_set, maxiter, maxiter1, maxiter2, eps1, eps1, eps2, min_scores, lspan);
   } else {
     evd_set = ml_evd(score_set, H, maxiter1, maxiter2, eps1, eps2, 0, size, min_scores, lspan, 1);

@@ -78,7 +78,7 @@ AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
 # Check for compiler-specific settings
 LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
 if test "${GCC}" = "yes"; then
-  ac_cc_opt="-O3"
+  ac_cc_opt="-O3 -pg"
   ac_cc_debug_opt="-O0"
   ac_cc_warn="-Wall -Wno-unused"
   ac_cc_debug="-ggdb"
