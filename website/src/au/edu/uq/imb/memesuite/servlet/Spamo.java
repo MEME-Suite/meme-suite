@@ -147,7 +147,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     secondaries = new ComponentMotifs(context, tmplMain.getSubtemplate("secondaries"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
-    submitReset = new ComponentSubmitReset(cache);
+    submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
 
@@ -172,7 +172,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
   }
 
   @Override
-  protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
+  protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), primary.getHelp(),
         sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
@@ -183,7 +183,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     main.set("secondaries", secondaries.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
-    main.set("submit_reset", submitReset.getComponent());
+    main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());

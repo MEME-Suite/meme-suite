@@ -335,6 +335,13 @@ AC_ARG_WITH(
     [URL=$withval],
     [URL=""])
 
+# set website quota
+AC_ARG_WITH(
+    quota,
+    [  --with-quota=COUNT/TIME    Set the quota limit for job submissions through the website as a COUNT of submissions during TIME seconds. Default is to have no quota limits.],
+    [QUOTA=$withval],
+    [QUOTA=""])
+
 # set previous url
 AC_ARG_WITH(
     prev_url,
@@ -474,6 +481,7 @@ AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
+AC_SUBST(QUOTA)
 AC_SUBST(PREV_VER)
 AC_SUBST(PREV_URL)
 AC_SUBST(NOTICES_URL)

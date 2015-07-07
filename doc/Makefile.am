@@ -44,6 +44,7 @@ NORMAL_FILES = \
   draw-mhmm.html \
   dreme.html \
   dreme-tutorial.html \
+  dust.html \
   fasta-format.html \
   fasta-get-markov.html \
   fasta-io.html \
@@ -75,6 +76,7 @@ NORMAL_FILES = \
   meme.html \
   meme-chip.html \
   meme-format.html \
+  meme-get-motif.html \
   meme-rename.html \
   meme2images.html \
   meme2meme.html \

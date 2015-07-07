@@ -27,6 +27,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   private ComponentHeader header;
   private ComponentMotifs motifs;
   private ComponentSequences sequences;
+  private ComponentSequences control;
   private ComponentBfile background;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions universalOpts;
@@ -42,6 +43,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public String email;
     public String description;
     public SequenceDataSource sequences;
+    public SequenceDataSource negSeq;
     public MotifInfo motifs;
     // universal options
     public boolean norc;
@@ -69,6 +71,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
       out.property("sequences", sequences);
+      if (negSeq != null) out.property("negSeq", negSeq);
       out.property("motifs", motifs);
       out.property("norc", norc);
       out.property("norand", norand);
@@ -117,6 +120,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       }else {
         addArgs(args, "-order", background.getSource().getGeneratedOrder());
       }
+      if (negSeq != null) addArgs(args, "-neg", negSeq.getName());
       if (norc) addArgs(args, "-norc");
       if (norand) addArgs(args, "-norand");
       // MEME specific arguments
@@ -151,6 +155,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
       list.add(sequences);
+      if (negSeq != null) list.add(negSeq);
       if (motifs instanceof MotifDataSource) {
         list.add((MotifDataSource) motifs);
       }
@@ -166,6 +171,12 @@ public class Memechip extends SubmitJob<Memechip.Data> {
         if (!sequences.getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
               sequences.getFile());
+        }
+      }
+      if (negSeq != null) {
+        if (!negSeq.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              negSeq.getFile());
         }
       }
       if (motifs != null && motifs instanceof MotifDataSource) {
@@ -196,13 +207,14 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
+    control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
     background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
     jobDetails = new ComponentJobDetails(cache);
     universalOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("adv_opts"));
     memeOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("meme_opts"));
     dremeOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("dreme_opts"));
     centrimoOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("centrimo_opts"));
-    submitReset = new ComponentSubmitReset(cache);
+    submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
 
@@ -227,7 +239,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   }
 
   @Override
-  protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
+  protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
         sequences.getHelp(), background.getHelp(), jobDetails.getHelp(),
@@ -235,13 +247,14 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     main.set("header", header.getComponent());
     main.set("motifs", motifs.getComponent());
     main.set("sequences", sequences.getComponent());
+    main.set("control", control.getComponent());
     main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("adv_opts", universalOpts.getComponent());
     main.set("meme_opts", memeOpts.getComponent());
     main.set("dreme_opts", dremeOpts.getComponent());
     main.set("centrimo_opts", centrimoOpts.getComponent());
-    main.set("submit_reset", submitReset.getComponent());
+    main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
@@ -250,9 +263,11 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
+    EnumSet<Alphabet> alph = null;
     // setup default file names
     FileCoord namer = new FileCoord();
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
+    FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
@@ -265,6 +280,14 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     data.motifs =  motifs.getMotifs(motifsName, request, feedback);
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(sequencesName, request, feedback);
+    // get the discriminative sequences
+    if (paramBool(request, "discr")) {
+      if (data.sequences != null) {
+	alph = (data.sequences.guessAlphabet() == Alphabet.PROTEIN ?
+	    EnumSet.of(Alphabet.PROTEIN) : EnumSet.of(Alphabet.DNA, Alphabet.RNA));
+      }
+      data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
+    }
     // get the universal options
     data.norc = paramBool(request, "norc");
     data.norand = paramBool(request, "norand");

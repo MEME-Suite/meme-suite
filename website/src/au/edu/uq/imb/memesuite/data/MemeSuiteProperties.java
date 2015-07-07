@@ -8,6 +8,7 @@ import java.net.URL;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.prefs.BackingStoreException;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -26,6 +27,8 @@ public class MemeSuiteProperties {
   private File dbDir;
   private String sendmail;
   private int jobExpiry;
+  private long quotaDuration;
+  private int quotaCount;
   
   public MemeSuiteProperties() throws BackingStoreException {
     // load the properties file
@@ -119,6 +122,24 @@ public class MemeSuiteProperties {
         "entry \"serverDN\".");
     }
     this.sendmail = config.getProperty("sendmail");
+    String quota = config.getProperty("quota");
+    quotaCount = 0;
+    quotaDuration = 0;
+    if (quota != null && !quota.matches("^\\s*$")) {
+      Pattern QUOTA_RE = Pattern.compile("^\\s*(\\d+)\\s*/\\s*(\\d+)\\s*$");
+      try {
+        Matcher matcher = QUOTA_RE.matcher(quota);
+        if (!matcher.matches()) throw new NumberFormatException();
+        quotaCount = Integer.parseInt(matcher.group(1), 10);
+        quotaDuration = Integer.parseInt(matcher.group(2), 10);
+      } catch (NumberFormatException e) {
+        throw new BackingStoreException("The quota must either " +
+            "be unlisted/empty (indicating no limit) or be 2 positive integers " +
+            "separated by a forward slash in the pattern COUNT/TIME. If " +
+            "listed it should be in the file \"MemeSuite.properties\" for the " +
+            "entry \"quota\".");
+      }
+    }
   }
 
   public String getVersion() {
@@ -186,5 +207,13 @@ public class MemeSuiteProperties {
 
   public long getExpiryDelay() {
     return TimeUnit.DAYS.toMillis(jobExpiry);
+  }
+
+  public int getQuotaCount() {
+    return quotaCount;
+  }
+
+  public long getQuotaDuration() {
+    return quotaDuration;
   }
 }

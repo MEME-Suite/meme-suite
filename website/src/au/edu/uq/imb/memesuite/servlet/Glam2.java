@@ -131,7 +131,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     jobDetails = new ComponentJobDetails(cache);
     advancedOptions = new ComponentAdvancedOptions(cache);
-    submitReset = new ComponentSubmitReset(cache);
+    submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
 
@@ -156,7 +156,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
   }
 
   @Override
-  protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
+  protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = this.tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), sequences.getHelp(),
         jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
@@ -167,7 +167,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
         request.getParameter("sequences_name")));
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advancedOptions.getComponent());
-    main.set("submit_reset", submitReset.getComponent());
+    main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     // set values from a GLAM2 rerun action
     main.set("min_seqs", WebUtils.paramOptInteger(request, "min_seqs", 2, null, 2));

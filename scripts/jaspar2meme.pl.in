@@ -187,12 +187,11 @@ sub main {
     } # foreach file
   } else {
     # check bundle file
-    pod2usage("A file must be specified for the conversion.") unless @ARGV;
+    pod2usage("A file (or '-' to read from STDIN) must be specified for the conversion.") unless @ARGV;
     my $bundle = shift(@ARGV);
-    pod2usage("When in bundle mode you must specifiy a file, not a directory.") unless (-f $bundle);
+    pod2usage("When in bundle mode you must specifiy a file, not a directory.") unless (-f $bundle or $bundle eq '-');
     pod2usage("Only one file may be specified for the conversion.") if @ARGV;
-    my $fp;
-    sysopen($fp, $bundle,  O_RDONLY) || die "Can't open file \"$bundle\".\n";
+    open my $fp, "<$bundle" or die "Can't open file \"$bundle\".\n";
     my ($matrix, $name, $alt, $url);
     # anon sub to print a matrix
     my $print_matrix = sub {

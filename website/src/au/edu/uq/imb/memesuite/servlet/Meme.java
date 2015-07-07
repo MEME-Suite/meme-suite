@@ -2,7 +2,6 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.Background;
-import au.edu.uq.imb.memesuite.data.NamedFileDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -131,7 +130,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
     jobDetails = new ComponentJobDetails(cache);
     advancedOptions = new ComponentAdvancedOptions(cache);
-    submitReset = new ComponentSubmitReset(cache);
+    submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
 
@@ -156,7 +155,7 @@ public class Meme extends SubmitJob<Meme.Data> {
   }
 
   @Override
-  protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
+  protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = this.tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), sequences.getHelp(),
         background.getHelp(), jobDetails.getHelp(), advancedOptions.getHelp(),
@@ -167,7 +166,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advancedOptions.getComponent());
-    main.set("submit_reset", submitReset.getComponent());
+    main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());

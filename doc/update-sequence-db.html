@@ -8,6 +8,16 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <style>
+    h4.db_table_name {
+      font-size: larger;
+      text-decoration: underline;
+      margin-top: 20px;
+    }
+    table.db_schema td {
+      padding-right: 20px;
+    }
+    </style>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -52,6 +62,14 @@
 
     <h3>Output</h3>
     <div class="indent">
+      <p>By default, all of the standard sequence databases supported by the
+	MEME Suite will be updated.  Specifying one or more specific types
+	of databases overrides this default, and then only the specified types
+	of sequence database will be updated.  You can also specify individual
+	types of database to omit using the <code>--no_X</code>
+        options, where <code>X</code> is one of the allowed database types (see
+	the section "Select Databases to Update", below).
+      </p>
       <p>The program creates a folder called <code>downloads</code> and a folder
       called <code>logs</code>. It also creates a SQLite database called
       <code>fasta_db.sqlite</code>. Every sequence database that is downloaded
@@ -70,10 +88,10 @@
     <h3>Configuration</h3>
     <div class="indent">
       <p>Configuration files that tweak the behaviours of the sequence database
-      downloaders will be automatically generated in the <code>conf</code>
-      directory within the specified <b>sequence database directory</b>.</p>
+      downloaders will be automatically generated in the <code>conf/</code>
+      subdirectory within the specified <b>sequence database directory</b>.</p>
       <p>Additionally the miscellaneous source downloader will check the
-      <code>conf</code> directory for any files ending with the extension
+      <code>conf/</code> subdirectory for any files ending with the extension
       <code>.csv</code> which it reads to determine sequence sources. The MEME
       Suite includes two files <code>db_general.csv</code> and
       <code>db_other_genomes.csv</code> in the distribution's <code>etc</code>
@@ -104,38 +122,41 @@
         </tbody>
         <tbody>
           <tr>
-            <th colspan="4">Disable Database Sources</th>
+            <th colspan="4">Select Databases to Update</th>
           </tr>
           <tr>
-            <td class="popt">--no_ensembl</td><td></td>
-            <td>Disable downloading genmoes from Ensembl.</td>
-            <td>Download genomes from Ensembl.</td>
+            <td class="popt">--[no_]ensembl</td><td></td>
+            <td>[Do not] update genomes from Ensembl.</td>
+            <td>Update all sequence databases.</td>
           </tr>
           <tr>
-            <td class="popt">--no_epd</td><td></td>
-            <td>Disable downloading Eukaryotic Promoter Database.</td>
-            <td>Download Eukaryotic Promoter Database.</td>
+            <td class="popt">--[no_]genbank</td><td></td>
+            <td>[Do not] update genomes from GenBank.</td>
+            <td>Update all sequence databases.</td>
           </tr>
           <tr>
-            <td class="popt">--no_genbank</td><td></td>
-            <td>Disable downloading genomes from GenBank.</td>
-            <td>Download genomes from GenBank.</td>
+            <td class="popt">--[no_]ucsc</td><td></td>
+            <td>[Do not] update the genomes from UCSC.</td>
+            <td>Update all sequence databases.</td>
           </tr>
           <tr>
-            <td class="popt">--no_misc</td><td></td>
-            <td>Disable downloading miscellaneous sequence databases listed in
-              csv files.</td>
-            <td>Download miscellaneous sequence databases listed in csv files.</td>
+            <td class="popt">--[no_]rsat</td><td></td>
+            <td>[Do not] update the upstream sequence databases from RSAT.</td>
+            <td>Update all sequence databases.</td>
           </tr>
           <tr>
-            <td class="popt">--no_rsat</td><td></td>
-            <td>Disable downloading upstream sequences from RSAT.</td>
-            <td>Download upstream sequences from RSAT.</td>
+            <td class="popt">--[no_]epd</td><td></td>
+            <td>[Do not] update the Eukaryotic Promoter Database.</td>
+            <td>Update all sequence databases.</td>
           </tr>
           <tr>
-            <td class="popt">--no_ucsc</td><td></td>
-            <td>Disable downloading genomes from UCSC</td>
-            <td>Download genomes from UCSC</td>
+            <td class="popt">--[no_]misc</td><td></td>
+            <td>[Do not] update the miscellaneous sequence databases specified
+		in <code>.csv</code> files in the database subdirectory <code>conf/</code>.
+                There are two example <code>.csv</code> files in the MEME Suite <code>etc/</code>
+		directory.
+            </td>
+            <td>Update all sequence databases.</td>
           </tr>
           <tr>
             <td class="popt">--updater</td><td><span class="pdat">classname</span></td>
@@ -146,6 +167,16 @@
         <tbody>
           <tr>
             <th colspan="4">File Cleanup</th>
+          </tr>
+          <tr>
+            <td class="popt">--obsolete</td><td><span class="pdat">file pattern</span></td>
+            <td>Mark any sequence databases that match the given glob syntax 
+              file pattern as obsolete causing them to be hidden from the
+              interface.
+              This option may be repeated to specify multiple patterns.
+              After the files are obsoleted the updater exits.
+            </td>
+            <td>Run as normal.</td>
           </tr>
           <tr>
             <td class="popt">--delete_old</td><td></td>
@@ -197,6 +228,111 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <h3>Database Schema</h3>
+    <div class="indent">
+      <p>As well as downloading the sequence files from many sources, the updater
+      tracks the files using a SQLite database. The schema of the database is
+      given below.</p>
+      <h4 class="db_table_name">tblCategory</h4>
+      <table class="db_schema">
+        <tr>
+          <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
+        </tr>
+        <tr>
+          <td>id</td><td>INTEGER</td><td>PRIMARY KEY</td><td>A auto-generated unique identifier for the category. Other tables reference this field.</td>
+        </tr>
+        <tr>
+          <td>name</td><td>TEXT</td><td>UNIQUE NOT NULL</td><td>The unique name of the category as shown to users.</td>
+        </tr>
+      </table>
+      <h4 class="db_table_name">tblListing</h4>
+      <table class="db_schema">
+        <tr>
+          <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
+        </tr>
+        <tr>
+          <td>id</td><td>INTEGER</td><td>PRIMARY KEY</td><td>A auto-generated unique identifier for the listing. Other tables reference this field.</td>
+        </tr>
+        <tr>
+          <td>categoryId</td><td>INTEGER</td><td>NOT NULL REFERENCES tblCategory (id)</td><td>The identifier of the category that contains this listing.</td>
+        </tr>
+        <tr>
+          <td>name</td><td>TEXT</td><td>NOT NULL</td><td>The name of the listing shown to users.</td>
+        </tr>
+        <tr>
+          <td>description</td><td>TEXT</td><td>NOT NULL</td><td>The description of the listing shown to users.</td>
+        </tr>
+      </table>
+      <p>The combination of the fields <code>categoryId</code> and <code>name</code> is unique.</p>
+
+      <h4 class="db_table_name">tblSequenceFile</h4>
+      <table class="db_schema">
+        <tr>
+          <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
+        </tr>
+        <tr>
+          <td>id</td><td>INTEGER</td><td>PRIMARY KEY</td><td>A auto-generated unique identifier for the sequence file.</td>
+        </tr>
+        <tr>
+          <td>retriever</td><td>INTEGER</td><td>NOT NULL</td>
+          <td>An identifier for the code module that downloaded this sequence.
+            It allows the individual code modules to ensure they don't change
+            the records of files downloaded by other modules.</td>
+        </tr>
+        <tr>
+          <td>listingId</td><td>INTEGER</td><td>NOT NULL REFERENCES tblListing (id)</td><td>The identifier of the listing that contains this sequence file.</td>
+        </tr>
+        <tr>
+          <td>alphabet</td><td>INTEGER</td><td>NOT NULL CHECK (alphabet IN (1, 2, 4))</td>
+          <td>Represents the alphabet as powers of 2 so they can be combined into a bitset.
+            <ul>
+              <li>RNA = 1,</li>
+              <li>DNA = 2,</li>
+              <li>Protein = 4.</li>
+            </ul>
+          </td>
+        </tr>
+        <tr>
+          <td>edition</td><td>INTEGER</td><td>NOT NULL</td><td>A machine readable version. This field is used for sorting. Larger numbers are considered newer.</td>
+        </tr>
+        <tr>
+          <td>version</td><td>TEXT</td><td>NOT NULL</td><td>A human readable version which is displayed to the user.</td>
+        </tr>
+        <tr>
+          <td>description</td><td>TEXT</td><td>NOT NULL</td><td>The description of the sequence file, often containing information about the source.</td>
+        </tr>
+        <tr>
+          <td>fileSeq</td><td>TEXT</td><td>UNIQUE NOT NULL</td><td>The relative path to the sequence file.</td>
+        </tr>
+        <tr>
+          <td>fileBg</td><td>TEXT</td><td>UNIQUE NOT NULL</td><td>The relative path to the background file.</td>
+        </tr>
+        <tr>
+          <td>sequenceCount</td><td>INTEGER</td><td>NOT NULL</td><td>The number of sequences.</td>
+        </tr>
+        <tr>
+          <td>totalLen</td><td>INTEGER</td><td>NOT NULL</td><td>The total end-to-end combined length of the sequences.</td>
+        </tr>
+        <tr>
+          <td>minLen</td><td>INTEGER</td><td>NOT NULL</td><td>The length of the shortest sequence.</td>
+        </tr>
+        <tr>
+          <td>maxLen</td><td>INTEGER</td><td>NOT NULL</td><td>The length of the longest sequence.</td>
+        </tr>
+        <tr>
+          <td>avgLen</td><td>REAL</td><td>NOT NULL</td><td>The average length of the sequences.</td>
+        </tr>
+        <tr>
+          <td>stdDLen</td><td>REAL</td><td>NOT NULL</td><td>Currently unused! Intended to store the standard deviation of the average length.</td>
+        </tr>
+        <tr>
+          <td>obsolete</td><td>INTEGER</td><td>DEFAULT 0</td><td>Used to flag sequences as obsolete. Sequences flagged as obsolete are hidden from the interface.</td>
+        </tr>
+      </table>
+      <p>The combination of the fields <code>listingId</code>, <code>alphabet</code> and <code>edition</code> is unique.</p>
+
     </div>
 
   </body>

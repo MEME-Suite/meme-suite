@@ -2,7 +2,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
-import au.edu.uq.imb.memesuite.util.GlobFind;
+import au.edu.uq.imb.memesuite.util.GlobFilter;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import au.edu.uq.imb.memesuite.util.Progress;
 import com.martiansoftware.jsap.*;
@@ -509,13 +509,36 @@ public class UpdateSequenceDB {
     logger.log(Level.INFO, "Finished update of sequence databases in " + dbDir);
   }
 
+  public static void markFilesObsolete(SQLiteDataSource ds, String globFileNames) {
+    Connection conn = null;
+    try {
+      conn = ds.getConnection();
+      PreparedStatement pstmt;
+      pstmt = conn.prepareStatement(SQL.MARK_GLOB_SEQUENCE_FILES);
+      pstmt.setInt(1, 1);
+      pstmt.setString(2, globFileNames);
+      int count = pstmt.executeUpdate();
+      pstmt.close();
+      conn.close(); conn = null;
+      logger.log(Level.INFO, "Marked obsolete " + count + " sequence files matching glob: " + globFileNames);
+    } catch (SQLException e) {
+      logger.log(Level.SEVERE, "Failed to mark obsolete sequence files matching glob: " + globFileNames, e);
+    } finally {
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) {/* ignore */}
+      }
+
+    }
+  }
+
   /**
    * Removes all sequences marked as obsolete.
    * @param ds the database data source.
    * @param dbDir the directory containing the fasta files.
-   * @param status the status display manager.
    */
-  public static void removeObsolete(SQLiteDataSource ds, File dbDir, MultiSourceStatus status) {
+  public static void removeObsolete(SQLiteDataSource ds, File dbDir) {
     Connection conn = null;
     try {
       conn = ds.getConnection();
@@ -525,8 +548,8 @@ public class UpdateSequenceDB {
       pstmt = conn.prepareStatement(SQL.SELECT_ALL_OBSOLETE_SEQUENCE_FILES);
       rset = pstmt.executeQuery();
       while (rset.next()) {
-        String seqFileName = rset.getString(2);
-        String bgFileName = rset.getString(3);
+        String seqFileName = rset.getString(1);
+        String bgFileName = rset.getString(2);
         File seqFile = new File(dbDir, seqFileName);
         File bgFile = new File(dbDir, bgFileName);
         logger.log(Level.FINE, "Removing obsolete sequence file " + seqFile);
@@ -838,7 +861,7 @@ public class UpdateSequenceDB {
     // try to avoid naming conflicts when the updater is run multiple times in one day
     int run = 1;
     try {
-      while (GlobFind.find(dbDir, "update_" + today + "_" + run + ".*.log").length > 0) {
+      while (GlobFilter.find(dbDir, "update_" + today + "_" + run + ".*.log").length > 0) {
         run++;
         // do give up eventually
         if (run > 100) {
@@ -930,9 +953,14 @@ public class UpdateSequenceDB {
       // add the class to the list of downloaders
       String qualifiedClass = setup.getProperty("dl." + id + ".class");
       updaters.add(qualifiedClass);
-      // add an option to disable the downloader
-      Switch aSwitch = new Switch(qualifiedClass).setLongFlag("no_" + id);
+      // add an option to enable the downloader
+      Switch aSwitch = new Switch(qualifiedClass).setLongFlag(id);
       String description = setup.getProperty("dl." + id + ".description", id);
+      if (description != null) aSwitch.setHelp("Enable downloading " + description + ".");
+      parameters.add(aSwitch);
+      // add an option to disable the downloader
+      aSwitch = new Switch("no_" + qualifiedClass).setLongFlag("no_" + id);
+      description = setup.getProperty("dl." + id + ".description", id);
       if (description != null) aSwitch.setHelp("Disable downloading " + description + ".");
       parameters.add(aSwitch);
     }
@@ -947,6 +975,12 @@ public class UpdateSequenceDB {
           .setLongFlag("updater").setShortFlag('u')
           .setAllowMultipleDeclarations(true)
           .setHelp("Specify the classname of a custom updater [experimental].")
+    );
+    parameters.add(
+        new FlaggedOption("obsolete")
+            .setLongFlag("obsolete")
+            .setAllowMultipleDeclarations(true)
+            .setHelp("Mark all sequence databases matching the GLOB pattern file name(s) as obsolete and exit.")
     );
     parameters.add(
       new Switch("remove_obsolete")
@@ -995,12 +1029,24 @@ public class UpdateSequenceDB {
     if (jsap.messagePrinted()) {
       System.exit(1);
     }
-    // should missing files be removed from the database or only warned about (default remove)
-    boolean retainMissing = config.getBoolean("retain_missing", false);
 
-    // remove any disabled updaters
+    // See if any specified updaters are given.
+    Boolean specified_only = false;
     Iterator<String> iter = updaters.iterator();
-    while (iter.hasNext()) if (config.getBoolean(iter.next())) iter.remove();
+    while (iter.hasNext()) if (config.getBoolean(iter.next())) {
+      specified_only = true; 
+      break;
+    }
+
+    // Remove all but specified updaters if one or more are given.
+    iter = updaters.iterator();
+    if (specified_only) {
+      while (iter.hasNext()) if (! config.getBoolean(iter.next())) iter.remove();
+    } else {
+      // remove any disabled updaters
+      while (iter.hasNext()) if (config.getBoolean("no_" + iter.next())) iter.remove();
+    }
+
     // add any additional updaters
     updaters.addAll(Arrays.asList(config.getStringArray("updater")));
 
@@ -1045,19 +1091,28 @@ public class UpdateSequenceDB {
     try {
       // load the database
       SQLiteDataSource ds = getInitialisedDatabase(dbDir);
-      // purge missing databases
-      purge(ds, binDir, dbDir, retainMissing, status);
-      // remove obsolete databases
-      if (config.getBoolean("remove_obsolete")) {
-        removeObsolete(ds, dbDir, status);
-      }
-      // run the selected updaters
-      update(ds, binDir, dbDir, updaters, status);
-      // create the optional backwards compatibility views
-      if (config.getBoolean("csv_dir")) {
-        File csv_dir = config.getFile("csv_dir", dbDir);
-        generateCSV(ds, new File(csv_dir, "fasta_db.csv"), status);
-        generateCSVIndex(ds, new File(csv_dir, "fasta_db.index"), status);
+      // are we marking obsolete databases?
+      String[] obsoleteGlobs = config.getStringArray("obsolete");
+      if (obsoleteGlobs != null && obsoleteGlobs.length > 0) {
+        Progress progress = new Progress(status, "Marking files obsolete");
+        for (String obsoleteGlob : obsoleteGlobs) {
+          progress.setTask("GLOB " + obsoleteGlob);
+          markFilesObsolete(ds, obsoleteGlob);
+        }
+        progress.complete();
+      } else {
+        // purge missing databases
+        purge(ds, binDir, dbDir, config.getBoolean("retain_missing", false), status);
+        // remove obsolete databases
+        if (config.getBoolean("remove_obsolete")) removeObsolete(ds, dbDir);
+        // run the selected updaters
+        update(ds, binDir, dbDir, updaters, status);
+        // create the optional backwards compatibility views
+        if (config.getBoolean("csv_dir")) {
+          File csv_dir = config.getFile("csv_dir", dbDir);
+          generateCSV(ds, new File(csv_dir, "fasta_db.csv"), status);
+          generateCSVIndex(ds, new File(csv_dir, "fasta_db.index"), status);
+        }
       }
       status.addStatusSource("Done").done();
     } finally {

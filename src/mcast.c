@@ -1232,6 +1232,7 @@ static void mcast(
 
   MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
   EVD_SET   evd_set;                 // EVD data structure 
+  evd_set.evds = NULL;
   BOOLEAN_T got_evd = FALSE;         // no EVD found yet 
   SCORE_SET *score_set = NULL;       // Set of scores for computing distribution.
   SCORE_SET *synth_score_set = NULL; // Synthetic sequence scores.

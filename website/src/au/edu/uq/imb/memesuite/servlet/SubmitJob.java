@@ -2,6 +2,8 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import java.io.*;
 import java.nio.CharBuffer;
+import java.rmi.RemoteException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.*;
@@ -24,14 +26,13 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
 import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.util.JsonWr;
-import edu.sdsc.nbcr.opal.AppServicePortType;
-import edu.sdsc.nbcr.opal.InputFileType;
-import edu.sdsc.nbcr.opal.JobInputType;
-import edu.sdsc.nbcr.opal.JobSubOutputType;
+import edu.sdsc.nbcr.opal.*;
 import org.apache.commons.io.IOUtils;
+import org.globus.gram.GramJob;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.JOB_TABLE_KEY;
 
 public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet {
   private String serviceName;
@@ -40,8 +41,10 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   private HTMLTemplate tmplVerify;
   private HTMLTemplate tmplEmail;
   private AppServicePortType appServicePort;
+  private OpalTrackerFactory jobFactory;
   protected MemeSuiteProperties msp;
   protected HTMLTemplateCache cache;
+  protected TimeLimitedJobTable jobTable;
   protected ServletContext context;
   
   public abstract class JobData implements JsonWr.JsonValue {
@@ -103,14 +106,16 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     msp = (MemeSuiteProperties)context.getAttribute(CONFIG_KEY);
     if (msp == null) throw new ServletException("Failed to get MEME Suite properties");
     cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
+    jobTable = (TimeLimitedJobTable)context.getAttribute(JOB_TABLE_KEY);
     this.tmplWhine = cache.loadAndCache("/WEB-INF/templates/whine.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/verify.tmpl");
     this.tmplEmail = cache.loadAndCache("/WEB-INF/templates/email.tmpl");
     appServicePort = WebUtils.getOpal(msp, serviceName);
+    jobFactory = new OpalTrackerFactory(appServicePort);
   }
 
   protected abstract void displayForm(HttpServletRequest request,
-      HttpServletResponse response) throws IOException;
+      HttpServletResponse response, long quotaMinWait) throws IOException;
   protected abstract E checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws  IOException, ServletException;
   public abstract String title();
@@ -611,8 +616,19 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     return email;
   }
 
+  protected String loggableDate(Date timestamp) {
+    if (timestamp == null) timestamp = new Date();
+    // This date format must match the date format specified
+    // in the Perl implementation MemeWebUtils::loggable_date()
+    SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yy HH:mm:ss");
+    dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
+    return dateFormat.format(timestamp);
+  }
+
   protected void submitOpalJob(UUID userId, E data, HttpServletResponse response)
-      throws ServletException, IOException {
+      throws ServletException, IOException, QuotaException {
+    // test if we can submit a job
+    OpalTracker tracker = (OpalTracker)jobTable.addJob(userId.toString(), jobFactory);
     // store user ID
     storeUniqueId(userId, response);
     // launch job
@@ -622,7 +638,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     //this line gives a warning and I have no idea why!
     @SuppressWarnings("unchecked")
     List<DataSource> sources = data.files();
-    int fileCount = sources.size() + (data.description() != null ? 1 : 0) + 1;
+    int fileCount = sources.size() + (data.description() != null ? 1 : 0) + 2;
     InputFileType[] files = new InputFileType[fileCount];
     {
       int i;
@@ -649,6 +665,12 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         InputFileType file = new InputFileType();
         file.setContents(userId.toString().getBytes("UTF-8"));
         file.setName("uuid");
+        files[i++] = file;
+      }
+      {
+        InputFileType file = new InputFileType();
+        file.setContents(loggableDate(new Date()).getBytes("UTF-8"));
+        file.setName("submit_time_file");
         files[i] = file;
       }
     }
@@ -656,6 +678,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
 
     // set up a non-blocking call
     JobSubOutputType subOut = this.appServicePort.launchJob(in);
+    tracker.setJobId(subOut.getJobID());
 
     response.setContentType("text/html; charset=UTF-8");
     HTMLSub verify = this.tmplVerify.toSub();
@@ -687,7 +710,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     }
   }
 
-  protected UUID requestUniqueId(HttpServletRequest request) {
+  protected UUID getUniqueId(HttpServletRequest request) {
     UUID uuid = null;
     Cookie[] cookies = request.getCookies();
     if (cookies != null) { // returns null when no cookies (really stupid design in my opinion)
@@ -701,8 +724,18 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         }
       }
     }
+    return uuid;
+  }
+
+  protected UUID requestUniqueId(HttpServletRequest request) {
+    UUID uuid = getUniqueId(request);
     if (uuid == null) uuid = UUID.randomUUID();
     return uuid;
+  }
+
+  protected long getMinWait(HttpServletRequest request) {
+    UUID uuid = getUniqueId(request);
+    return (uuid == null ? 0 : jobTable.attemptMakeSpace(uuid.toString()));
   }
 
   protected void storeUniqueId(UUID uuid, HttpServletResponse response) {
@@ -716,7 +749,11 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   @Override
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
-    this.displayForm(request, response);
+    if (request.getParameter("wait") != null) {
+      this.outputMinWait(request, response);
+    } else {
+      this.displayForm(request, response, getMinWait(request));
+    }
   }
 
   @Override
@@ -732,11 +769,35 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         } else {
           feedback.displayErrors(response);
         }
+      } catch (QuotaException e) {
+        feedback.whine("Maximum job submission quota reached. " +
+            "On this server you may only submit " + jobTable.getCount() +
+            " jobs every " + jobTable.getDuration() + " seconds. " +
+            "You may submit a new job in " + e.getTimeout() + " seconds.");
+        feedback.displayErrors(response);
       } finally {
         data.cleanUp();
       }
     } else {
-      this.displayForm(request, response);
+      this.displayForm(request, response, getMinWait(request));
+    }
+  }
+
+  public void outputMinWait(HttpServletRequest request, HttpServletResponse response) throws IOException{
+    byte[] message = Long.toString(getMinWait(request)).getBytes("UTF-8");
+    response.setContentType("text/plain; charset=UTF-8");
+    response.setHeader("Content-Length", Integer.toString(message.length));
+    ServletOutputStream output = null;
+    try {
+      output = response.getOutputStream();
+      output.write(message);
+      output.close(); output = null;
+    } finally {
+      if (output != null) {
+        try {
+          output.close();
+        } catch (IOException e) { /* ignore */ }
+      }
     }
   }
 
@@ -761,6 +822,286 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       response.setContentType("text/html; charset=UTF-8");
       SubmitJob.this.tmplWhine.toSub().set("message", feedback).output(
           response.getWriter());
+    }
+  }
+
+  /**
+   * Factory class for constructing OpalTracker objects.
+   */
+  public static class OpalTrackerFactory implements TrackerFactory {
+    protected final AppServicePortType app;
+    public OpalTrackerFactory(AppServicePortType app) {
+      this.app = app;
+    }
+    @Override
+    public Tracker constructTracker() {
+      return new OpalTracker(app);
+    }
+  }
+
+  /**
+   * Keeps track of Opal jobs.
+   */
+  public static class OpalTracker extends Tracker {
+    protected final AppServicePortType app;
+    protected String jobId = null;
+
+    /**
+     * Constructs an Opal job tracker
+     * @param app the application running the job.
+     */
+    public OpalTracker(AppServicePortType app) {
+      this.app = app;
+    }
+
+    /**
+     * Stores the Opal job ID in the tracker so it can do a status lookup.
+     * @param jobId the Opal job ID.
+     */
+    public synchronized void setJobId(String jobId) {
+      this.jobId = jobId;
+    }
+
+    @Override
+    public synchronized boolean isFinished() {
+      if (finished) return true;
+      if (jobId != null && app != null) {
+        try {
+          StatusOutputType status = app.queryStatus(jobId);
+          if (status != null) {
+            switch (status.getCode()) {
+              case GramJob.STATUS_UNSUBMITTED:
+              case GramJob.STATUS_PENDING:
+              case GramJob.STATUS_STAGE_IN:
+              case GramJob.STATUS_ACTIVE:
+              case GramJob.STATUS_STAGE_OUT:
+              case GramJob.STATUS_SUSPENDED:
+                return false;
+              case GramJob.STATUS_FAILED:
+              case GramJob.STATUS_DONE:
+                finished = true;
+                return true;
+            }
+          }
+        } catch (RemoteException e) { /* ignore */  }
+      }
+      return false;
+    }
+  }
+
+  /**
+   * Tracks information about a job to tell if it has finished or not.
+   */
+  public static class Tracker {
+    // the start time of the job
+    protected final Date time;
+    // the status of the job
+    protected boolean finished;
+
+    /**
+     * Create a new job tracker
+     */
+    public Tracker() {
+      time = new Date();
+      finished = false;
+    }
+
+    /**
+     * Check if the contained date is after the given date.
+     * @param other the date to compare with.
+     * @return true if the contained date is after the given date.
+     */
+    public boolean after(Date other) {
+      return time.after(other);
+    }
+
+    /**
+     * Get the timestamp in milliseconds since the epoch of midnight, Jan 1 1970, UTC.
+     * @return the timestamp.
+     */
+    public long getTimeMillis() {
+      return time.getTime();
+    }
+
+    /**
+     * Check if the job is truly finished.
+     * This method will only be called if, after checking for expiry, the job table is full.
+     * Subclasses will probably want to override this method.
+     * @return true if the job is known to be finished.
+     */
+    public synchronized boolean isFinished() {
+      return finished;
+    }
+
+    /**
+     * Sets the job state to finished
+     */
+    public synchronized void setFinished() {
+      finished = true;
+    }
+  }
+
+  /**
+   * Factory for constructing non-standard job objects.
+   */
+  public static interface TrackerFactory {
+    /**
+     * Construct a job object.
+     * @return the constructed job object.
+     */
+    public Tracker constructTracker();
+  }
+
+  /**
+   * This class tracks the number of jobs submitted from a ID.
+   * If the number of jobs from the ID reaches the count parameter
+   * no more jobs be added. Jobs that are older then the duration
+   * parameter (in seconds) are deleted from the record for the ID.
+   * When all the jobs for an ID have deleted, the record for that ID
+   * will be deleted.
+   */
+  public static class TimeLimitedJobTable {
+    private Date lastFlush; // last time all job records were flushed
+    private Map<String, List<Tracker>> jobTable;
+    private long duration; // In seconds
+    private int count; // number of jobs per user
+    private int tests; // maximum number of jobs to test for finished status
+
+    public TimeLimitedJobTable(long duration, int count) {
+      this.lastFlush = new Date();
+      this.jobTable = new LinkedHashMap<String, List<Tracker>>();
+      this.duration = duration;
+      this.count = count;
+      this.tests = this.count;
+    }
+
+    /**
+     * The time that the jobs are tracked for.
+     * @return time to track jobs in seconds.
+     */
+    public long getDuration() {
+      return duration;
+    }
+
+    /**
+     * The maximum number of jobs to allow in the duration.
+     * @return maximum job submissions allowed in the tracking time.
+     */
+    public int getCount() {
+      return count;
+    }
+
+    /**
+     * Add a job to the job table unless the user has too many jobs in the time interval.
+     * Old jobs related to the user will be flushed.
+     * @param userID a unique user identifier.
+     * @param factory a method to generate a tracker.
+     * @return the tracker.
+     * @throws QuotaException when the user has already submitted too many jobs.
+     */
+    public synchronized Tracker addJob(String userID, TrackerFactory factory) throws QuotaException {
+      // if we don't have any limits then just return a new job object
+      if (duration <= 0 || count <= 0) return (factory == null ? new Tracker() : factory.constructTracker());
+      // flush all expired jobs every hour
+      if ((System.currentTimeMillis() - lastFlush.getTime()) >= TimeUnit.HOURS.toMillis(1)) flushOldJobs();
+      // try to clear space for new jobs
+      long timeRemaining = attemptMakeSpace(userID);
+      // get the jobs for the user
+      List<Tracker> trackers = jobTable.get(userID);
+      if (trackers == null) {
+        trackers = new ArrayList<Tracker>(count);
+        jobTable.put(userID, trackers);
+      }
+      // if possible create a new job
+      if (trackers.size() < count) {
+        Tracker tracker = (factory == null ? new Tracker() : factory.constructTracker());
+        trackers.add(tracker);
+        return tracker;
+      }
+      throw new QuotaException(timeRemaining);
+    }
+
+    /**
+     * Add a job to the job table unless the user has too many jobs in the time interval.
+     * Old jobs related to the user will be flushed.
+     * @param userID a unique user identifier
+     * @return the tracker if accepted or null if rejected.
+     */
+    public synchronized Tracker addJob(String userID) throws QuotaException {
+      return addJob(userID, null);
+    }
+
+    /**
+     * Removes any job entries related to the userID that are expired.
+     * If the users' job quota is still full then try to find a job that has finished.
+     * @param userID a unique user identifier.
+     * @return time until space available.
+     */
+    public synchronized long attemptMakeSpace(String userID) {
+      List<Tracker> trackers = jobTable.get(userID);
+      if (trackers != null) {
+        int i;
+        // calculate a date that has just expired
+        Date expiredDate = new Date(System.currentTimeMillis() - TimeUnit.SECONDS.toMillis(duration));
+        // Loop over all jobs for the user ID stopping at the first that hasn't expired
+        for (i = 0; i < trackers.size(); i++) if (trackers.get(i).after(expiredDate)) break;
+        if (i != 0) {
+          // Remove all the expired jobs from the list
+          trackers.subList(0, i).clear();
+        } else if (trackers.size() >= count) {
+          // we want to clear at least one space so test jobs
+          // to see if they qualify for early removal
+          for (i = 0; i < Math.min(tests, trackers.size()); i++) {
+            if (trackers.get(i).isFinished()) {
+              // after finding one job then remove it and exit loop
+              trackers.remove(i);
+              break;
+            }
+          }
+        }
+        if (trackers.isEmpty()) {
+          // When no jobs for user ID drop this user ID from the table
+          jobTable.remove(userID);
+        } else if (trackers.size() >= count) {
+          // when table full return the time left until it is not full
+          return TimeUnit.MILLISECONDS.toSeconds(
+              trackers.get(0).getTimeMillis() - expiredDate.getTime()) + 1;
+        }
+      }
+      return 0;
+    }
+
+    /**
+     * Removes all job entries that are expired.
+     */
+    public synchronized void flushOldJobs() {
+      // update the flush time
+      lastFlush = new Date();
+      // calculate a date that has just expired
+      Date expiredDate = new Date(lastFlush.getTime() - TimeUnit.SECONDS.toMillis(duration));
+      // Loop over jobs per all known user IDs
+      Iterator<List<Tracker>> iter = jobTable.values().iterator();
+      while (iter.hasNext()) {
+        int i;
+        List<Tracker> trackers = iter.next();
+        // Loop over all jobs for the user ID stopping at the first that hasn't expired
+        for (i = 0; i < trackers.size(); i++) if (trackers.get(i).after(expiredDate)) break;
+        // Remove all the expired jobs from the list
+        trackers.subList(0, i).clear();
+        // When no jobs for user ID drop this user ID from the table
+        if (trackers.isEmpty()) iter.remove();
+      }
+    }
+  }
+
+  public static class QuotaException extends Exception {
+    protected long timeout;
+    public QuotaException(long timeout) {
+      super("Job submission quota reached! Oldest job will expire in " + timeout + " seconds.");
+      this.timeout = timeout;
+    }
+    public long getTimeout() {
+      return timeout;
     }
   }
 }

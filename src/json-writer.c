@@ -464,7 +464,7 @@ void jsonwr_log10num_value(JSONWR_T* jsonwr, double value, int prec) {
   e = 0;
   if (value > -HUGE_VAL && value < HUGE_VAL) { // normal value
     e = floor(value);
-    m = exp10(value - e);
+    m = pow(10.0, value - e);
     // check that rounding up won't cause a 9.9999 to go to a 10
     if (m + (.5 * pow(10,-prec)) >= 10) {
       m = 1;

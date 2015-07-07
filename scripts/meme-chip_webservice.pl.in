@@ -103,7 +103,7 @@ my $refresh = 10;
 my $memechip_html = 'meme-chip.html';
 
 # option defaults
-my ($upmotif, $bfile, $order, $norc, $norand, $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
+my ($upmotif, $negfile, $bfile, $order, $norc, $norand, $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
   $meme_minsites, $meme_maxsites, $meme_pal, $dreme_e, $dreme_m, 
   $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq,
   $centrimo_local, $help);
@@ -125,6 +125,7 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
   'upmotif=s'       => \$upmotif,
+  'neg=s'           => \$negfile,
   'bfile=s'         => \$bfile,
   'order=i'         => \$order,
   'norc'            => \$norc,
@@ -187,6 +188,16 @@ if (@dbmotifs) {
 unless (@motifs) {
   push(@arg_errors, "No motifs provided.");
 }
+
+if (defined($negfile)) {
+  $negfile = fileparse($negfile);
+  if (not is_safe_name($negfile)) {
+    push(@arg_errors, "Value \"$negfile\" invalid for option neg (does not fit allowed file name pattern)");
+  } elsif (not -e $negfile) {
+    push(@arg_errors, "Value \"$negfile\" invalid for option neg (file does not exist)");
+  }
+}
+
 if (defined($bfile)) {
   $bfile = fileparse($bfile);
   if (not is_safe_name($bfile)) {
@@ -195,6 +206,7 @@ if (defined($bfile)) {
     push(@arg_errors, "Value \"$bfile\" invalid for option bfile (file does not exist)");
   }
 }
+
 if (defined($order)) {
   if ($order < 0 || $order > 4) {
     push(@arg_errors, "Value \"$order\" invalid for option order (expected 0-4)");
@@ -211,6 +223,7 @@ foreach my $arg_error (@arg_errors) {
 $file_list = [
     {file => $memechip_html, desc => 'MEME-ChIP html output'},
     {file => $sequences, desc => 'Uploaded Sequences'},
+    {file => $negfile, desc => 'Uploaded Negative sequences'},
     {file => $bfile, desc => 'Uploaded Background'},
     {file => $upmotif, desc => 'Uploaded Motifs'},
 ];
@@ -241,6 +254,7 @@ my $before = &dir_listing_set($workdir);
 my @args = ('-oc', '.', '-index-name', $memechip_html,
   '-time', int($MAXTIME / 60));
 push(@args, '-fdesc', 'description') if (-e 'description');
+push(@args, '-neg', $negfile) if $negfile;
 push(@args, '-bfile', $bfile) if $bfile;
 push(@args, '-order', $order) if $order;
 push(@args, '-norc') if $norc;
@@ -268,7 +282,7 @@ push(@args, $sequences);
 &run_memechip(@args);
 # determine all files added
 my @tar_files = &added_files($before, &dir_listing_set($workdir));
-# readd inputs
+# read inputs
 push(@tar_files, $sequences);
 push(@tar_files, $bfile) if (defined($bfile));
 push(@tar_files, $upmotif) if (defined($upmotif));

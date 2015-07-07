@@ -169,7 +169,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     target = new ComponentMotifs(context, tmplMain.getSubtemplate("target_motifs"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
-    submitReset = new ComponentSubmitReset(cache);
+    submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
 
@@ -194,7 +194,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   }
 
   @Override
-  protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
+  protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), query.getHelp(),
         jobDetails.getHelp(), advBtn.getHelp(),
@@ -204,7 +204,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     main.set("target_motifs", target.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
-    main.set("submit_reset", submitReset.getComponent());
+    main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     response.setContentType("text/html; charset=UTF-8");
     main.output(response.getWriter());
@@ -307,10 +307,12 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
 
   @Override
   protected void submitOpalJob(UUID uuid, Data data, HttpServletResponse response)
-      throws ServletException, IOException {
+      throws ServletException, IOException, QuotaException {
     if (!data.immediateRun) {
       super.submitOpalJob(uuid, data, response);
     } else {
+      // test the job quota
+      Tracker tracker = jobTable.addJob(uuid.toString());
       // skip sending to opal, just run tomtom_webservice and redirect
       File resultDir = null;
       try {
@@ -319,6 +321,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         for (DataSource source : data.files()) storeSource(resultDir, source);
         if (data.description != null) storeString(resultDir, "description", data.description());
         storeString(resultDir, "uuid", uuid.toString());
+        storeString(resultDir, "submit_time_file", loggableDate(new Date()));
         // run the script
         List<String> tomtom_args = data.args();
         tomtom_args.add(0, new File(msp.getBinDir(), "tomtom_webservice").toString());
@@ -378,6 +381,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
           closeQuietly(input);
         }
       } finally {
+        tracker.setFinished();
         if (resultDir != null) FileUtils.deleteDirectory(resultDir);
       }
     }

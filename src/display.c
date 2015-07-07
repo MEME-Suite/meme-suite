@@ -1034,7 +1034,7 @@ void print_theta(
 
   if (format == 1) {
     double e1, m1;
-    exp10_logx(log_ev/log(10.0), m1, e1, 3);
+    exp10_logx(log_ev/log(10.0), m1, e1, 1);
     for (i=0; i<PAGEWIDTH; i++) {
       fputc('-', outfile);
     }

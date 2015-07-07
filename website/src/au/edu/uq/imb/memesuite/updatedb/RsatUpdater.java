@@ -17,6 +17,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 
 /**
  * Retrieve sequences from RSA Tools.
@@ -27,6 +29,7 @@ public class RsatUpdater extends SequenceUpdater {
   private int end;
   private int retain;
   private Map<String, String> servers;
+  private Map<String, Pattern> taxa;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.rsat");
   private static final int RSAT_RETRIEVER_ID = 4;
@@ -59,6 +62,32 @@ public class RsatUpdater extends SequenceUpdater {
             String serverName = key.substring(7);
             String serverURL = defaultConf.getProperty(key);
             this.servers.put(serverName, serverURL);
+          }
+        }
+      } catch (IOException e) {
+        logger.log(Level.SEVERE, "Failed to load default configuration file!", e);
+      }
+    }
+    this.taxa = new TreeMap<String, Pattern>();
+    for (String key : conf.stringPropertyNames()) {
+      if (key.startsWith("taxa.") && key.length() > 5) {
+        String taxaName = key.substring(5);
+        String taxaRegex = conf.getProperty(key);
+        this.taxa.put(taxaName, Pattern.compile(taxaRegex.trim()));
+      }
+    }
+    // when no taxa defined assume default taxa
+    if (taxa.isEmpty()) {
+      logger.log(Level.INFO, "No RSAT taxa in configuration file, using defaults.");
+      Properties defaultConf = new Properties();
+      try {
+        defaultConf.load(RsatUpdater.class.getResourceAsStream("RsatUpdater.properties"));
+        for (String key : defaultConf.stringPropertyNames()) {
+          if (key.startsWith("taxa.") && key.length() > 5) {
+            String taxaName = key.substring(5);
+            String taxaRegex = defaultConf.getProperty(key);
+            this.taxa.put(taxaName, Pattern.compile(taxaRegex.trim()));
+            //System.out.println("Taxa " + taxaRegex.trim());
           }
         }
       } catch (IOException e) {
@@ -133,8 +162,22 @@ public class RsatUpdater extends SequenceUpdater {
         in = new BufferedReader(new InputStreamReader(stream));
         String line;
         while ((line = in.readLine()) != null) {
-          String organism = line.trim();
-          if (!organism.isEmpty()) sources.add(new RsatSource(serverName, serverURL, organism, timestamp, start, end));
+          String[] parts = line.trim().split("\\t");
+          if (parts.length == 2) {
+	    String organism = parts[0];
+	    String taxonomy = parts[1];
+            //System.out.println(organism + " " + taxonomy);
+            String taxon = "Other";
+            for (Map.Entry<String, Pattern> entry : taxa.entrySet()) {
+              Pattern pattern = entry.getValue();
+              Matcher matcher = pattern.matcher(taxonomy);
+              if (matcher.find()) {
+                taxon = entry.getKey();
+                break;
+              }
+            }
+            if (!organism.isEmpty()) sources.add(new RsatSource(serverName, serverURL, organism, taxon, timestamp, start, end));
+          }
         }
         in.close(); in = null;
       } catch (IOException e) {
@@ -190,13 +233,15 @@ public class RsatUpdater extends SequenceUpdater {
       }
       throw e;
     }
+    // check if we failed
     if (process.exitValue() != 0) {
-      throw new IOException("rsat-supported-organisms failed:\n" + stderr.getMessage());
+      //throw new IOException("rsat-supported-organisms failed:\n" + stderr.getMessage());
+      logger.log(Level.WARNING, "Failed to retrieve any supported organisms from " + serverURL);
     }
     return stdout.getSources();
   }
 
-  protected void downloadSequence(RsatSource source) throws IOException, InterruptedException {
+  protected boolean downloadSequence(RsatSource source) throws IOException, InterruptedException {
     progress.setTask("Downloading " + source, 0, -1);
     // create the downloads directory if it does not exist
     File downloadDir = new File(dbDir, "downloads");
@@ -255,11 +300,14 @@ public class RsatUpdater extends SequenceUpdater {
     }
     // check if we failed
     if (process.exitValue() != 0) {
+      logger.log(Level.WARNING, "Failed to retrieve file: " + target);
       if (!target.delete()) logger.log(Level.WARNING, "Failed to cleanup file: " + target);
-      throw new IOException("rsat-retrieve-seq failed:\n" + stderr.getMessage());
+      //throw new IOException("rsat-retrieve-seq failed:\n" + stderr.getMessage());
+      return false;
     }
     // we succeeded so store the file with the rest of the information
     source.setSourceFile(target);
+    return true;
   }
 
   @Override
@@ -270,7 +318,7 @@ public class RsatUpdater extends SequenceUpdater {
         logger.log(Level.INFO, "Querying RSAT " + server.getKey() + " server at URL " + server.getValue());
         List<RsatSource> serverGenomes = queryAvailableOrganisms(server.getKey(), server.getValue());
         if (serverGenomes.isEmpty()) {
-          logger.log(Level.SEVERE, "Empty supported organism list from RSAT " + server.getKey() +
+          logger.log(Level.WARNING, "Empty supported organism list from RSAT " + server.getKey() +
               " at URL " + server.getValue());
           continue;
         } else {
@@ -295,9 +343,12 @@ public class RsatUpdater extends SequenceUpdater {
         for (RsatSource source : serverGenomes) {
           if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
           checkWorkerTasks();
-          downloadSequence(source);
-          enqueueSequences(new RsatSequenceProcessor(source));
+          if (downloadSequence(source)) enqueueSequences(new RsatSequenceProcessor(source));
         }
+//FIXME
+        //for (RsatSource source : serverGenomes) {
+        //  System.out.println(source.getCategoryName() + " " + source.getOrganism());
+        //}
       }
       progress.complete();
       waitForWorkerTasks();
@@ -353,6 +404,7 @@ public class RsatUpdater extends SequenceUpdater {
     private String serverName;
     private String serverURL;
     private String organism;
+    private String taxon;
     private int start;
     private int end;
     private long timestamp;
@@ -366,10 +418,11 @@ public class RsatUpdater extends SequenceUpdater {
     private double seqStdDLen;
     private long seqTotalLen;
 
-    public RsatSource(String serverName, String serverURL, String organism, long timestamp, int start, int end) {
+    public RsatSource(String serverName, String serverURL, String organism, String taxon, long timestamp, int start, int end) {
       this.serverName = serverName;
       this.serverURL = serverURL;
       this.organism = organism;
+      this.taxon = taxon;
       this.timestamp = timestamp;
       this.start = start;
       this.end = end;
@@ -406,7 +459,8 @@ public class RsatUpdater extends SequenceUpdater {
 
     @Override
     public String getCategoryName() {
-      return "Upstream Sequences";
+      //return taxon +  " Upstream Sequences";
+      return "Upstream Sequences: " + taxon;
     }
 
     @Override
@@ -446,7 +500,7 @@ public class RsatUpdater extends SequenceUpdater {
     public String getNamePrefix() {
       SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
       String when = df.format(new Date(timestamp));
-      return "rsat_" + organism + "_" + when;
+      return "upstream_" + taxon + "_" + organism + "_" + when;
     }
 
     public void setSourceFile(File file) {

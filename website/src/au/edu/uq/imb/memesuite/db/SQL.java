@@ -154,6 +154,10 @@ public final class SQL {
   public static final String MARK_SEQUENCE_FILE =
     "UPDATE tblSeqenceFile SET obsolete = ? WHERE id = ?";
 
+  public static final String MARK_GLOB_SEQUENCE_FILES =
+      "UPDATE tblSequenceFile SET obsolete = ? WHERE fileSeq GLOB ?";
+
+
   // COUNT things
   public static final String COUNT_CATEGORIES =
     "SELECT COUNT(*) FROM tblCategory";
@@ -167,15 +171,25 @@ public final class SQL {
   // SELECT things
   /** Select all categories */
   public static final String SELECT_UNSORTED_CATEGORIES =
-    "SELECT id, name FROM tblCategory";
+    //"SELECT id, name FROM tblCategory";
+    "SELECT categoryId, c.name, count(l.id) FROM tblCategory AS c INNER JOIN tblListing AS l WHERE c.id = categoryId GROUP BY categoryId";
   /* the sequence databases sort the categories by name and filter by obsolete */
   public static final String SELECT_SEQUENCE_CATEGORIES =
-    "SELECT id, name FROM tblCategory WHERE id IN (\n" +
-     "  SELECT DISTINCT categoryId FROM tblListing WHERE id IN (\n" +
-     "    SELECT DISTINCT listingId FROM tblSequenceFile\n" +
-     "    WHERE obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
-     "  )\n" +
-     ") ORDER BY name ASC";
+    //"SELECT id, name FROM tblCategory WHERE id IN (\n" +
+    // "  SELECT DISTINCT categoryId FROM tblListing WHERE id IN (\n" +
+    // "    SELECT DISTINCT listingId FROM tblSequenceFile\n" +
+    // "    WHERE obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
+    // "  )\n" +
+    // ") ORDER BY name ASC";
+    "SELECT d.id, d.name, cnt FROM \n" +
+    "  (SELECT c.id, c.name, count(l.id) AS cnt FROM \n" +
+    "    tblCategory AS c INNER JOIN tblListing AS l WHERE c.id = categoryId GROUP BY categoryId) AS d \n" +
+    "  WHERE d.id IN ( \n" +
+    "    SELECT DISTINCT categoryId FROM tblListing WHERE id IN ( \n" +
+    "      SELECT DISTINCT listingId FROM tblSequenceFile \n" +
+    "      WHERE obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
+    "    ) \n" +
+    "  ) ORDER BY d.name ASC";
   public static final String SELECT_CATEGORY_BY_NAME =
      "SELECT id FROM tblCategory WHERE name = ?";
   /** Select listings of a sequence category */

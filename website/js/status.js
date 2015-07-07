@@ -1,5 +1,7 @@
 // timer for updating job status
 var job_status_timer;
+var job_status_interval = 15000;
+var job_status_min = 15000;
 
 //Returns true if it is a DOM node
 function isNode(o){
@@ -421,9 +423,10 @@ function viewport_height() {
 }
 
 function resize_preview() {
-  var page, iframe, rect, scroll;      
+  var page, iframe_elems, iframe, rect, scroll;      
   page = (document.compatMode === "CSS1Compat") ? document.documentElement : document.body;
-  iframe = $("preview");
+  iframe_elems = $("preview_container").getElementsByTagName("iframe");
+  iframe = (iframe_elems.length > 0 ? iframe_elems[0] : null);
   if (iframe == null) return;
 
   rect = iframe.getBoundingClientRect();
@@ -433,24 +436,25 @@ function resize_preview() {
   iframe.style.height = h + "px";
 }
 
-function update_preview() {
-  // get the preview iframe
-  preview = $("preview");
+function update_preview(job_url) {
+  var container = $("preview_container");
+  // get the preview iframe if it already exists
+  var iframe_elems = container.getElementsByTagName("iframe");
+  var iframe = (iframe_elems.length > 0 ? iframe_elems[0] : null);
+  // if the iframe doesn't exist then create it
+  preview = (iframe != null ? iframe : document.createElement("iframe"));
+  // randomise the ID to stop safari from caching the content
+  preview.id ="IF_" + new Date().getTime();
   // refresh the preview, try to prevent caching by appending the current time in seconds
-  preview.src = preview.src.replace(/(?:\?stopcache=\d+)?$/,"?stopcache=" + (new Date()).getTime());
-  // try to fix firefox bug https://bugzilla.mozilla.org/show_bug.cgi?id=356558
-  // may depend on same origin to work (hence the try)
-  try { preview.contentWindow.location.href = preview.src; } catch (e) { }
-  if (!/\bexpanded\b/.test(preview.className)) {
+  preview.src = job_url + "?stopcache=" + (new Date()).getTime();
+  // for a new preview, wait a moment before adding it to the page
+  if (iframe == null) {
     // wait a second before displaying the page to allow it to load
     window.setTimeout( function() {
       "use strict";
-      // collapse the details
+      container.appendChild(preview);
       toggle_class($("details"), "expanded", false);
-      // resize the preview
       resize_preview();
-      // display the preview
-      toggle_class($("preview"), "expanded", true);
     }, 1000);
   }
 }
@@ -461,34 +465,59 @@ function query_status() {
     return;
   }
   var url, request;
-  url = "../info/status?service=" + service + "&id=" + id + "&xml=1";
+  url = "../info/status?service=" + service + "&id=" + id + "&interval=" + job_status_interval + "&xml=1";
   request = new XMLHttpRequest();
   request.addEventListener("load", function(e) {
     "use strict";
-    var doc, job_status, has_index, preview, preview_is_new;
-    doc = request.responseXML;
+    var preview;
+    var doc = request.responseXML;
     // query the job status and if a index page is present
-    job_status = doc.getElementsByTagName("status")[0].textContent;
-    has_index = (doc.getElementsByTagName("url").length != 0);
-    // stop refreshing if we are done
-    if (job_status == "expired" || job_status == "failed" || job_status == "done" || job_status == "unknown") {
-      clearInterval(job_status_timer);
-      // if the job status has changed since we last saw it then
-      if (!(new RegExp("\\b"+job_status+"\\b")).test($("message").className)) {
+    var status_elems = doc.getElementsByTagName("status");
+    var job_status = (status_elems.length > 0 ? status_elems[0].textContent : null);
+    var url_elems = doc.getElementsByTagName("url");
+    var job_url = (url_elems.length > 0 ? url_elems[0].textContent : null);
+    if (job_status != null) {
+      // stop refreshing if we are done
+      var stop = (job_status == "expired" || job_status == "failed" || job_status == "done" || job_status == "unknown");
+      // if stopping and the job status has changed since we last saw it then
+      if (stop && !(new RegExp("\\b"+job_status+"\\b")).test($("message").className)) {
         // force a full page refresh to try to avoid caching issues
         document.location.reload(true);
+        clearInterval(job_status_timer);
+        return;
+      }
+      // show the correct message for the job status
+      substitute_classes($("message"), 
+        ["expired", "pending", "active", "suspended", "failed", "done", "unknown"], [job_status]);
+      if (job_url != null) update_preview(job_url);
+      if (stop) {
+        clearInterval(job_status_timer);
+        return;
       }
     }
-    // show the correct message for the job status
-    substitute_classes($("message"), 
-      ["expired", "pending", "active", "suspended", "failed", "done", "unknown"], [job_status]);
-    if (has_index) {
-      if (!/\bexpanded\b/.test($("preview").className)) {
-        // the first time we want to delay updating just slightly
-        setTimeout(update_preview, 1000);
-      } else {
-        update_preview();
+    // query server load and probablistically modify the interval
+    var load = parseFloat(doc.getElementsByTagName("load")[0].textContent);
+    var interval_elems = doc.getElementsByTagName("interval");
+    var average_interval = (interval_elems.length > 0 ? parseInt(interval_elems[0].textContent, 10) : null);
+    // output server load to log
+    if (window.console && window.console.log) {
+      console.log("Server Load: " + (load * 100).toFixed(1) + "% Average Interval: " + average_interval);
+    }
+    // randomly generate modification
+    var modifier = Math.round(5000 * (load - Math.random()));
+    // disallow moving away from the average when more than 5 seconds away
+    // already even if server load would otherwise demand it
+    if (!(average_interval != null && (
+            (modifier > 0 && job_status_interval - average_interval > 5000) ||
+            (modifier < 0 && average_interval - job_status_interval > 5000)))) {
+      // output interval modification to log
+      if (window.console && window.console.log) {
+        console.log("Interval: " + job_status_interval + (modifier > 0 ? "+" : "") + modifier);
       }
+      job_status_interval += modifier;
+      if (job_status_interval < job_status_min) job_status_interval = job_status_min;
+      clearInterval(job_status_timer);
+      job_status_timer = setInterval(query_status, job_status_interval);
     }
   }, false);
   request.open("GET", url, true);
@@ -497,8 +526,9 @@ function query_status() {
 
 function page_load() {
   resize_preview();
-  if (/\bexpanded\b/.test($("preview").className)) setTimeout(update_preview, 1000);
-  job_status_timer = window.setInterval(query_status, 20000);
+  if (/\b(pending|active|suspended)\b/.test($("message").className)) {
+    job_status_timer = setInterval(query_status, job_status_interval);
+  }
 }
 
 window.addEventListener('load', page_load, false);

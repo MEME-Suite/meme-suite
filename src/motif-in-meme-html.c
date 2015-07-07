@@ -501,12 +501,12 @@ static void set_motif_evalue_from_params(CTX_T *parser, RBTREE_T *kv_pairs,
         if (log10_evalue != get_motif_log_evalue(parser->mscope.motif)) {
           html_error(parser, "The %s of motif %s has an evalue value %g "
               "which does not match the existing value of %g.\n", 
-              type, name, exp10(log10_evalue), get_motif_evalue(parser->mscope.motif));
+              type, name, pow(10.0, log10_evalue), get_motif_evalue(parser->mscope.motif));
         }
       } else {
         parser->mscope.has_evalue = TRUE;
         parser->mscope.motif->log_evalue = log10_evalue;
-        parser->mscope.motif->evalue = exp10(log10_evalue);
+        parser->mscope.motif->evalue = pow(10.0, log10_evalue);
       }
     }
   }
