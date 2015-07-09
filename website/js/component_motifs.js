@@ -1,13 +1,14 @@
 var MotifInput = function(container, options) {
   "use strict";
-  var me, i, alphabet, alphabet_enabled;
+  var me, i;
   me = this;
   // parameters
   this.container = container;
   this.options = options;
   // other settings
-  this.is_dna = true;
-  this.alphabet = DNA_ALPHABET;
+  this.alph_type = AlphType[options.alph_type];
+  if (this.alph_type == null) throw new Error("Unknown alphabet type");
+  this.alphabet = this.alph_type.get_standard_alphabets()[0];
   this.text_motif_bounds = [];
   this.text_motifs = [];
   this.last_update = Date.now() - 500;
@@ -27,7 +28,7 @@ var MotifInput = function(container, options) {
   this.embed_meta = null;
   this.embed_error = false;
   // db related 
-  this.db_alphabet = AlphType.UNKNOWN;
+  this.db_alphabet = null;
   this.db_motif_count = 0;
   // get the source selector
   this.source = this.container.querySelector("select.motif_source");
@@ -45,6 +46,12 @@ var MotifInput = function(container, options) {
   // the span where the text is replicated with additional formatting
   this.text_backdrop = this.text_surround.querySelector("span");
   this.text_backdrop.innerHTML = "";
+  // get the custom alphabet related parts
+  this.cust_surround = this.container.querySelector("span.motif_text_alphabet_file");
+  this.cust_input = this.cust_surround.querySelector("input");
+  this.cust_popup = this.cust_surround.querySelector("div.popup");
+  this.cust_error = false;
+  this.cust_alphabet = null;
   // get the file related parts
   this.file_surround = this.container.querySelector("span.motif_file");
   this.file_indicator = this.file_surround.querySelector("span.indicator");
@@ -57,11 +64,12 @@ var MotifInput = function(container, options) {
   this.db_listing = this.container.querySelector("select.listing");
   // disable alphabets that are not allowed
   for (i = 0; i < this.text_alphabet.options.length; i++) {
-    alphabet_enabled = this.options["alphabets"][this.text_alphabet.options[i].value];
-    if (typeof alphabet_enabled === "boolean") {
-      this.text_alphabet.options[i].disabled = !alphabet_enabled;
+    var alphabet_name = this.text_alphabet.options[i].value;
+    if (alphabet_name == "custom") {
+      // TODO FIXME decide rules for disabling custom alphabet
     } else {
-      this.text_alphabet.options[i].disabled = true;
+      var alphabet = AlphStd[alphabet_name];
+      this.text_alphabet.options[i].disabled = !this.alph_type.matches(alphabet);
     }
   }
   // check that the seleted alphabet is not disabled
@@ -102,6 +110,8 @@ var MotifInput = function(container, options) {
   this.file_input.addEventListener("change", function(e) { me._file_update(); }, false);
   // detect changes in the alphabet selection for the text motif input
   this.text_alphabet.addEventListener("change", function() { me._text_alphabet_update(); }, false);
+  // detect changes in the custom alphabet
+  this.cust_input.addEventListener("change", function(e) { me._cust_alphabet_update(); }, false);
   // detect typing or pasting into motif text area
   this.text_area.addEventListener('input', function() { me._text_update(); }, false);
   // detect which text motif the mouse is over
@@ -132,7 +142,7 @@ MotifInput.prototype.check = function(restrict_alphabets) {
   source = this.source.value;
   warnings = false;
   errors = false;
-  alphabet = AlphType.UNKNOWN;
+  alphabet = null;
   if (source == "text") {
     exists = /\S/.test(this.text_area.value);
     // check for problems
@@ -146,7 +156,12 @@ MotifInput.prototype.check = function(restrict_alphabets) {
         }
       }
     }
-    alphabet = AlphUtil.from_name(this.text_alphabet.value);
+    if (this.text_alphabet.value == "custom") {
+      //TODO FIXME set the alphabet from somewhere!
+      alphabet = null;
+    } else {
+      alphabet = AlphStd[this.text_alphabet.value];
+    }
   } else if (source == "file") {
     exists = this.file_input.value.length > 0;
     errors = this.file_error;
@@ -172,13 +187,24 @@ MotifInput.prototype.check = function(restrict_alphabets) {
       return false;
     }
   }
-  if (typeof restrict_alphabets == "number" && alphabet != AlphType.UNKNOWN) {
-    if ((alphabet & restrict_alphabets) == 0) {
-      alert("The " + this.options.field + " uses the " + 
-          AlphUtil.display(alphabet) + " alphabet but to be compatibile " +
-          "with other inputs it should be " + 
-          AlphUtil.display(restrict_alphabets) + ".");
-      return false;
+  if (restrict_alphabets != null && alphabet != null) {
+    if (restrict_alphabets instanceof AlphabetType) {
+      if (!restrict_alphabets.match(alphabet)) {
+        alert("The " + this.options.field + " uses the " + 
+            alphabet + " alphabet but to be compatibile " +
+            "with other inputs it should be " + 
+            restrict_alphabets + ".");
+        return false;
+      }
+    } else if (restrict_alphabets instanceof Alphabet) {
+      if (restrict_alphabets.equals(alphabet)) {
+        alert("The " + this.options.field + " uses the " + 
+            alphabet + " alphabet but to be compatibile " +
+            "with other inputs it should be " + 
+            restrict_alphabets + ".");
+
+        return false;
+      }
     }
   }
   return true;
@@ -245,7 +271,12 @@ MotifInput.prototype.get_alphabet = function () {
   // determine the source
   source = this.source.value;
   if (source == "text") {
-    return AlphUtil.from_name(this.text_alphabet.value);
+    if (this.text_alphabet.value == "custom") {
+      // TODO FIXME load custom alphabet from file!
+      return null;
+    } else {
+      return AlphStd[this.text_alphabet.value];
+    }
   } else if (source == "file") {
     if (this.file_meta) return this.file_meta["alphabet"];
   } else if (source == "embed") {
@@ -253,7 +284,7 @@ MotifInput.prototype.get_alphabet = function () {
   } else { // db
     return this.db_alphabet;
   }
-  return AlphType.UNKNOWN;
+  return null;
 };
 
 /*
@@ -419,32 +450,109 @@ MotifInput.prototype._file_progress = function (fraction) {
 
 MotifInput.prototype._file_motif_meta = function (info) {
   this.file_meta = info;
-  if (info["alphabet"] === AlphType.DNA) {
-    if (!this.options["alphabets"]["DNA"]) {
-      this._file_error(true, "DNA motifs are not accepted by this tool.");
-    }
-  } else if (info["alphabet"] === AlphType.PROTEIN) {
-    if (!this.options["alphabets"]["PROTEIN"]) {
-      this._file_error(true, "Protein motifs are not accepted by this tool.");
+  if (info.alphabet != null && info.alphabet instanceof Alphabet) {
+    if (!this.alph_type.matches(info.alphabet)) {
+      this._file_error(true, "" + info.alphabet + " motifs are not accepted by this tool.");
     }
   } else {
     throw new Error("Unknown alphabet");
+  }
+  // TODO this is for debugging, it can be removed later
+  if (window.console && console.log) {
+    console.log("version: " + info.version + " alphabet: " + info.alphabet + " norc: " + info.norc + " background: " + JSON.stringify(info.background));
   }
 };
 
 MotifInput.prototype._file_motif = function (motif) {
   this.file_motifs.push(motif);
+  // TODO this is for debugging, it can be removed later
+  if (window.console && console.log) {
+    console.log("motif id: " + motif.id);
+  }
 };
 
 MotifInput.prototype._text_alphabet_update = function() {
   "use strict";
-  this.is_dna = (this.text_alphabet.value == "DNA" || this.text_alphabet.value == "RNA");
-  if (this.is_dna) {
-    this.alphabet = DNA_ALPHABET;
+  if (this.text_alphabet.value == "custom") {
+    if (this.cust_alphabet != null) {
+      this.alphabet = this.cust_alphabet;
+    }
   } else {
-    this.alphabet = PROTEIN_ALPHABET;
+    var alphabet = AlphStd[this.text_alphabet.value];
+    if (alphabet != null) {
+      this.alphabet = alphabet;
+    } else {
+      throw new Error("Unknown alphabet constant");
+    }
   }
+  toggle_class(this.container, "custom", this.text_alphabet.value == "custom");
+  toggle_class(this.container, "caseinsensitive", this.alphabet.is_case_insensitive());
   this._text_update();
+};
+
+MotifInput.prototype._cust_error = function (is_error, message, reasons) {
+  "use strict";
+  var table, row, cell, i, ul, li;
+  table = this.cust_popup.querySelector("table");
+  if (table == null) {
+    table = document.createElement("table");
+    this.file_popup.innerHTML = "";
+    this.file_popup.appendChild(table);
+  }
+  row = table.insertRow(table.rows.length);
+  row.className = (is_error ? "error" : "warning");
+  cell = row.insertCell(row.cells.length);
+  cell.appendChild(document.createTextNode(is_error ? "\u2718" : "\u26A0"));
+  cell = row.insertCell(row.cells.length);
+  cell.appendChild(document.createTextNode(message));
+  if (typeof reasons !== "undefined") {
+    ul = document.createElement("ul");
+    for (i = 0; i < reasons.length; i++) {
+      li = document.createElement("li");
+      li.appendChild(document.createTextNode(reasons[i]));
+      ul.appendChild(li);
+    }
+    cell.appendChild(ul);
+  }
+  this.cust_error |= is_error;
+  if (this.cust_error) {
+    substitute_classes(this.cust_surround, ["good", "warning"], ["error"]);
+  } else {
+    substitute_classes(this.cust_surround, ["good"], ["warning"]);
+  }
+};
+
+MotifInput.prototype._cust_data = function (alphabet_data) {
+  this.cust_alphabet = new Alphabet(alphabet_data);
+  substitute_classes(this.cust_surround, ["good"], []);
+  this._text_alphabet_update();
+};
+
+MotifInput.prototype._cust_alphabet_update = function() {
+  var file, me;
+  // check for a file to load
+  if (!(file = this.cust_input.files[0])) {
+    // no file to load! Clear the status. 
+    substitute_classes(this.cust_surround, ["good", "warning", "error"], []);
+    this.cust_popup.innerHTML = "";
+    return;
+  }
+  // reset before parsing
+  substitute_classes(this.cust_surround, ["warning", "error"], ["good"]);
+  this.cust_popup.innerHTML = "";
+  this.cust_error = false;
+  this.cust_alphabet = null;
+  // start parsing
+  me = this;
+  var parser = new AlphabetParser({
+    "error": function(is_error, message, reasons) {
+      me._cust_error(is_error, message, reasons);
+    },
+    "data": function(alphabet_data) {
+      me._cust_data(alphabet_data);
+    }
+  });
+  parser.process_blob(file);
 };
 
 MotifInput.prototype._make_backdrop = function(simple_motif) {
@@ -521,7 +629,7 @@ MotifInput.prototype._text_update = function() {
     } else  {
       nodes.appendChild(document.createTextNode(text.substring(groups[i-1].end, groups[i].start)));
     }
-    var tmotif = new SimpleMotif(text.substring(groups[i].start, groups[i].end), this.is_dna, i+1);
+    var tmotif = new SimpleMotif(text.substring(groups[i].start, groups[i].end), this.alphabet, i+1);
     box = document.createElement("div");
     box.className = "motif_box";
     box.appendChild(this._make_backdrop(tmotif));
@@ -572,8 +680,8 @@ MotifInput.prototype._db_update_listing2 = function (doc) {
   var i, motif_db, query, alphabet, name, description, file, src, count, cols, min, max, me;
   me = this;
   if (doc.evaluate) {
-    this.db_alphabet = AlphUtil.from_name(doc.evaluate("/motif_db/@alphabet", doc,
-          null, XPathResult.STRING_TYPE, null).stringValue);
+    this.db_alphabet = AlphStd[doc.evaluate("/motif_db/@alphabet", doc,
+          null, XPathResult.STRING_TYPE, null).stringValue];
     name = doc.evaluate("/motif_db/name", doc, null, XPathResult.STRING_TYPE, null).stringValue;
     description = doc.evaluate("/motif_db/description", doc, null, XPathResult.STRING_TYPE, null).stringValue;
     query = doc.evaluate("/motif_db/file", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
@@ -588,7 +696,7 @@ MotifInput.prototype._db_update_listing2 = function (doc) {
     }
   } else { // *sigh* at IE... because IE is the only modern browser that does not support evaluate
     motif_db = doc.querySelector("motif_db");
-    this.db_alphabet = AlphUtil.from_name(motif_db.getAttribute("alphabet"));
+    this.db_alphabet = AlphStd[motif_db.getAttribute("alphabet")];
     query = motif_db.querySelectorAll("file");
     for (i = 0; i < query.length; i++) {
       file = query[i];
@@ -763,7 +871,7 @@ MotifInput.prototype._text_as_meme = function() {
   for (i = 0; i < this.text_motifs.length; i++) {
     motif = this.text_motifs[i];
     pspm = MotifUtils.as_pspm(motif);
-    out += pspm.as_meme({"with_header": (i === 0)});
+    out += pspm.as_meme({"alphabet": this.alphabet, "with_header": (i === 0)});
   }
   return out;
 };

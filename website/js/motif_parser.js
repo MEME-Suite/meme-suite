@@ -77,6 +77,7 @@ MotifUtils.scores_to_freqs = function (scores, site_count, background, pseudo_co
 MotifUtils.freqs_to_scores = function (freqs, site_count, background, pseudo_count) {
   "use strict";
   var total_count, col, row, freq, score, scores, scores_row, bg_freq;
+  if (freqs.length == 0) return [];
   if (site_count == null) site_count = MotifUtils.DEFAULT_SITECOUNT;
   if (background == null) background = MotifUtils.uniform_freqs(freqs[0].length);
   if (pseudo_count == null) pseudo_count = MotifUtils.DEFAULT_PSEUDOCOUNT;
@@ -107,21 +108,21 @@ MotifUtils.freqs_to_scores = function (freqs, site_count, background, pseudo_cou
  * Generates a list of pairs containg the a code and the set of frequencies
  * that it implies.
  */
-MotifUtils._code_freqs = function(map, alen) {
-  var code, cols, freqs, freq, i, indexes;
+MotifUtils._code_freqs = function(alphabet) {
+  var sym, cols, freqs, freq, i, j, indexes;
   cols = [];
-  for (code in map) {
-    if (!map.hasOwnProperty(code)) continue;
+  for (i = 0; i < alphabet.get_size_full(); i++) {
     freqs = [];
-    for (i = 0; i < alen; i++) {
-      freqs[i] = 0;
+    for (j = 0; j < alphabet.get_size_core(); j++) {
+      freqs[j] = 0;
     }
-    indexes = map[code];
+    sym = alphabet.get_symbol(i);
+    indexes = alphabet.get_indexes(sym);
     freq = 1.0 / indexes.length;
-    for (i = 0; i < indexes.length; i++) {
-      freqs[indexes[i]] += freq;
+    for (j = 0; j < indexes.length; j++) {
+      freqs[indexes[j]] += freq;
     }
-    cols.push({"code": code, "freqs": freqs});
+    cols.push({"code": sym, "freqs": freqs});
   }
   return cols;
 };
@@ -139,12 +140,6 @@ MotifUtils.DNA_MAP = {
 
 /*
  * Static Constant
- * A list of DNA codes and their alphabet frequencies
- */
-MotifUtils.DNA_SEARCH = MotifUtils._code_freqs(MotifUtils.DNA_MAP, MotifUtils.DNA_LEN);
-
-/*
- * Static Constant
  * A mapping of Protein codes to their alphabet indexes
  */
 MotifUtils.CODON_MAP = {
@@ -154,12 +149,6 @@ MotifUtils.CODON_MAP = {
   "B": [2,11], "Z": [3,13], "J": [7,9],
   "X": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
 };
-
-/*
- * Static Constant
- * A list of Protein codes and their alphabet frequencies.
- */
-MotifUtils.CODON_SEARCH = MotifUtils._code_freqs(MotifUtils.CODON_MAP, MotifUtils.CODON_LEN);
 
 /*
  * Static Function
@@ -229,7 +218,7 @@ var HtmlMotifParser = function (handler) {
   this.input_hidden = false;
   this.input_name = "";
   this.input_value = "";
-  this.info = {"alphabet": AlphType.UNKNOWN};
+  this.info = {"version": null, "alphabet": null, "norc": null, "background": null};
   this.motif = {};
   this.tags = {}; // lookup for html tags, set below.
   this.tag = null; // current tag
@@ -735,71 +724,72 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
     }
     if (this.rating < 3) this.rating = 3;
   } else if (name === "alphabet") {
-    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before alphabet");
+    if (this.info["version"] == null) throw new MotifError("Expected version before alphabet");
     if (value == "ACGT") {
-      this.info.alphabet = AlphType.DNA;
+      this.info.alphabet = AlphStd.DNA;
     } else if (value === "ACDEFGHIKLMNPQRSTVWY") {
-      this.info.alphabet = AlphType.PROTEIN;
+      this.info.alphabet = AlphStd.PROTEIN;
     } else {
       throw new MotifError("Bad alphabet value.");
     }
     if (this.rating < 4) this.rating = 4;
   } else if (name === "strands") {
-    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before strands");
-    if (this.info.alphabet == AlphType.UNKNOWN) throw new MotifError("Expected alphabet before strands");
-    if (this.info.alphabet == AlphType.DNA) {
-      if (value == "+ -") { // DREME HTML does this though it was probably intended to copy MEME
-        this.info["strands"] = "both";
-      } else if (value === "both" || value === "forward") {
-        this.info["strands"] = value;
+    if (this.info.version == null) throw new MotifError("Expected version before strands");
+    if (this.info.alphabet == null) throw new MotifError("Expected alphabet before strands");
+    if (this.info.alphabet.has_complement()) {
+      if (value == "+ -" || value == "both") {
+        this.info.norc = false;
+      } else if (value === "forward") {
+        this.info.norc = true;
       } else {
-        throw new MotifError("DNA motifs must have 'both', 'forward' or '+ -' for strands");
+        throw new MotifError("Stranded motifs must have 'both', 'forward' or '+ -' for strands");
       }
     } else {
-      if (value !== "none") {
-        throw new MotifError("Protein motifs must have 'none' value for strands.");
+      if (value == "none") {
+        this.info.norc = true;
+      } else {
+        throw new MotifError("Unstranded motifs must have 'none' value for strands.");
       }
     }
     if (this.rating < 5) this.rating = 5;
   } else if (name === "bgfreq") {
-    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before bgfreq");
-    if (this.info.alphabet == AlphType.UNKNOWN) throw new MotifError("Expected alphabet before bgfreq");
-    if (typeof this.info["strands"] !== "string") throw new MotifError("Expected strands before bgfreq");
-    letters = AlphUtil.letters(this.info.alphabet);
-    if ((parts = value.match(/\S+/g)) === null || parts.length !== (2 * letters.length)) {
+    if (this.info.version == null) throw new MotifError("Expected version before bgfreq");
+    if (this.info.alphabet == null) throw new MotifError("Expected alphabet before bgfreq");
+    if (this.info.norc == null) throw new MotifError("Expected strands before bgfreq");
+    if ((parts = value.match(/\S+/g)) === null || parts.length !== (2 * this.info.alphabet.get_size_core())) {
       throw new MotifError("Incorrect number of parts in bgfreq.");
     }
     freqs = [];
     sum = 0.0;
-    for (i = 0; i < letters.length; i++) {
-      if (letters.charAt(i) !== parts[i*2]) {
-        throw new MotifError("Expected bgfreq alphabet letter " + letters.charAt(i) +
-            " but got \"" + parts[i*2] + "\".");
+    for (i = 0; i < this.info.alphabet.get_size_core(); i++) {
+      if (i !== this.info.alphabet.get_index(parts[i*2])) {
+        throw new MotifError("Expected bgfreq alphabet letter " +
+            this.info.alphabet.get_symbol(i) + " but got \"" + parts[i*2] + "\".");
       }
       if (!/^\d(?:\.\d+)?(?:[eE]\d+)?$/.test(parts[i*2 + 1])) {
         throw new MotifError("Expected bgfreq probability for letter " + 
-            letter.charAt(i) + " but got \"" + parts[i*2 + 1] + "\".");
+            this.info.alphabet.get_symbol(i) + " but got \"" + parts[i*2 + 1] + "\".");
       }
       freqs[i] = +parts[i*2 + 1];
       if (freqs[i] > 1.0) {
         throw new MotifError("Expected bgfreq probability for letter " + 
-            letter.charAt(i) + " but got " + freqs[i] + " which is out of range.");
+            this.info.alphabet.get_symbol(i) + " but got " + freqs[i] + " which is out of range.");
       }
       sum += freqs[i];
     }
     if (Math.abs(sum - 1.0) > 0.01) {
       throw new MotifError("Probabilities in bgfreq don't sum to 1.0");
     }
-    this.info["background"] = freqs;
+    this.info.background = freqs;
     if (this.rating < 6) this.rating = 6;
     if (typeof this.handler.meta == "function") {
       this.handler.meta(this.info);
     }
   } else if (name.lastIndexOf("motifname", 0) === 0) {
-    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before matrix");
-    if (this.info.alphabet == AlphType.UNKNOWN) throw new MotifError("Expected alphabet before matrix");
-    if (typeof this.info["strands"] !== "string") throw new MotifError("Expected strands before matrix");
-    if (!(this.info["background"] != null && this.info["background"] instanceof Array)) {
+    if (typeof this.info.version == null) throw new MotifError("Expected version before matrix");
+    if (this.info.alphabet == null) throw new MotifError("Expected alphabet before matrix");
+    if (this.info.norc == null) throw new MotifError("Expected strands before matrix");
+    if (!(this.info.background != null && this.info.background instanceof Array)) {
       throw new MotifError("Expected bgfreq before matrix");
     }
     index = name.substring(9);
@@ -808,10 +798,10 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
     this.motif["id"] = value;
     this.motif["alt"] = "DREME"; // only DREME motifs have this section
   } else if ((is_pssm = (name.lastIndexOf("pssm", 0) === 0)) || name.lastIndexOf("pspm", 0) === 0) {
-    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before matrix");
-    if (this.info.alphabet == AlphType.UNKNOWN) throw new MotifError("Expected alphabet before matrix");
-    if (typeof this.info["strands"] !== "string") throw new MotifError("Expected strands before matrix");
-    if (!(this.info["background"] != null && this.info["background"] instanceof Array)) {
+    if (typeof this.info.version == null) throw new MotifError("Expected version before matrix");
+    if (this.info.alphabet == null) throw new MotifError("Expected alphabet before matrix");
+    if (this.info.norc == null) throw new MotifError("Expected strands before matrix");
+    if (!(this.info.background != null && this.info.background instanceof Array)) {
       throw new MotifError("Expected bgfreq before matrix");
     }
     index = name.substring(4);
@@ -845,7 +835,7 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
         key = parts[1];
         num = +parts[2];
         if (key == "alength") {
-          if (num != AlphUtil.size(this.info.alphabet)) {
+          if (num != this.info.alphabet.get_size_core()) {
             throw new MotifError("Matrix header value 'alength' does not match alphabet.");
           }
         } else if (key == "w") {
@@ -855,29 +845,29 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
           if (num != (lines.length - 1)) {
             throw new MotifError("Matrix header value 'w' does not match the number of remaining non-empty lines.");
           }
-          if (typeof this.motif["len"] === "number") {
-            if (this.motif["len"] !== num) {
+          if (typeof this.motif.len === "number") {
+            if (this.motif.len !== num) {
               throw new MotifError("Matrix header value 'w' does not match previously read values.");
             }
           } else {
-            this.motif["len"] = num;
+            this.motif.len = num;
           }
         } else if (key == "nsites") {
           // for some reason lost in the mysts of time we allow non-integers here
-          if (typeof this.motif["nsites"] === "number") {
-            if (this.motif["nsites"] !== num) {
+          if (typeof this.motif.nsites === "number") {
+            if (this.motif.nsites !== num) {
               throw new MotifError("Matrix header value 'nsites' does not match previously read values.");
             }
           } else {
-            this.motif["nsites"] = num;
+            this.motif.nsites = num;
           }
         } else if (key == "E") {
-          if (typeof this.motif["evalue"] === "number") {
-            if (this.motif["evalue"] !== num) {
+          if (typeof this.motif.evalue === "number") {
+            if (this.motif.evalue !== num) {
               throw new MotifError("Matrix header value 'E' does not match previously read values.");
             }
           } else {
-            this.motif["evalue"] = num;
+            this.motif.evalue = num;
           }
         }
       }
@@ -886,7 +876,7 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
     matrix = [];
     for (i = 1; i < lines.length; i++) {
       parts = lines[i].match(/\S+/g);
-      if (parts == null || parts.length != AlphUtil.size(this.info.alphabet)) {
+      if (parts == null || parts.length != this.info.alphabet.get_size_core()) {
         throw new MotifError("Matrix row does not have enough entries for the alphabet.");
       }
       sum = 0;
@@ -908,18 +898,18 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
       }
       matrix[i-1] = parts;
     }
-    if (typeof this.motif["len"] !== "number") {
-      this.motif["len"] = matrix.length;
+    if (typeof this.motif.len !== "number") {
+      this.motif.len = matrix.length;
     }
     // store
     if (is_pssm) {
-      this.motif["psm"] = matrix;
+      this.motif.psm = matrix;
     } else {
-      this.motif["pwm"] = matrix;
+      this.motif.pwm = matrix;
     }
     // now if we have both then report the motif
-    if (typeof this.motif["psm"] !== "undefined" &&
-        typeof this.motif["pwm"] !== "undefined") {
+    if (typeof this.motif.psm !== "undefined" &&
+        typeof this.motif.pwm !== "undefined") {
       this._report_motif();
     }
   } else if (name === "nmotifs") {
@@ -954,32 +944,104 @@ HtmlMotifParser.prototype._report_motif = function(new_index) {
 HtmlMotifParser.prototype._html_data = function (data) {
   "use strict";
   var motifs, i, motif;
-  var version, alphabet, strands, background;
-  console.log("Got data");
-  version = data["version"];
-  if (!/^\d+(?:\.\d+){0,2}$/.test(version)) {
+  var version = data.version;
+  if (version == null || !/^\d+(?:\.\d+){0,2}$/.test(version)) {
     throw new MotifError("Invalid version string \"" + version + "\".");
   }
+  var program = data.program;
+  if (program == null || (program != "MEME" && program != "dreme")) {
+    throw new MotifError("Unrecognised program, expected MEME or dreme.");
+  }
   this.rating = 3;
-  if ((alphabet = AlphUtil.from_letters(data["alphabet"]["symbols"])) == AlphType.UNKNOWN) {
-    throw new MotifError("Unrecognised alphabet string \"" + data["alphabet"]["symbols"] + "\".");
+  var alphabetData = data.alphabet;
+  if (alphabetData == null) {
+    throw new MotifError("No alphabet defined");
   }
-  this.rating = 4;
-  strands = data["alphabet"]["strands"];
-  if (alphabet == AlphType.DNA && (strands != "both" && strands !== "forward")) {
-    throw new MotifError("Bad strand value \"" + strands + "\" for DNA.");
-  } else if (alphabet == AlphType.PROTEIN && strands !== "none") {
-    throw new MotifError("Bad strand value \"" + strands + "\" for protein.");
+  var alphabet;
+  var background;
+  var norc;
+  if (typeof alphabetData.symbols === "string") {
+    if (alphabetData.symbols == "ACGT") {
+      alphabet = AlphStd.DNA;
+      this.rating = 4;
+      if (alphabetData.strands == "both") {
+        norc = false;
+      } else if (alphabetData.strands == "forward") {
+        norc = true;
+      } else {
+        throw new MotifError("Invalid alphabet strands \"" + alphabetData.strands + "\".");
+      }
+      this.rating = 5;
+    } else if (alphabetData.symbols == "ACDEFGHIKLMNPQRSTVWY") {
+      alphabet = AlphStd.PROTEIN;
+      this.rating = 4;
+      if (alphabetData.strands != "none") {
+        throw new MotifError("Invalid alphabet strands \"" + alphabetData.strands + "\".");
+      }
+      norc = true;
+      this.rating = 5;
+    } else {
+      throw new MotifError("Unrecognised alphabet string \"" + alphabetData.symbols + "\".");
+    }
+    if (typeof alphabetData.freqs != "object" || !(alphabetData.freqs instanceof Array)) {
+      throw new MotifError("Missing background");
+    }
+    if (alphabetData.freqs.length != alphabet.get_size_core()) {
+      throw new MotifError("background freqs is not the right length. " +
+          "Expected length " + alphabet.get_size_core() + " but got length " +
+          alphabetData.freqs.length + ".");
+    }
+    for (i = 0; i < alphabetData.freqs.length; i++) {
+      if (typeof alphabetData.freqs[i] != "number") {
+        throw new MotifError("Background freqs array index " + i + " is not a number");
+      }
+    }
+    background = alphabetData.freqs;
+    this.rating = 6;
+  } else {
+    if (typeof alphabetData.ncore != "number") {
+      throw new MotifError("Missing alphabet core count");
+    }
+    if (typeof alphabetData.symbols != "object" || !(alphabetData.symbols instanceof Array)) {
+      throw new MotifError("Missing alphabet symbols");
+    }
+    var symbolData;
+    for (i = 0; i < alphabetData.symbols.length; i++) {
+      symbolData = alphabetData.symbols[i];
+      if (typeof symbolData.symbol != "string" || !/[A-Za-z0-9.*-]/.test(symbolData.symbol)) {
+        throw new MotifError("Alphabet symbol is outside expected posibilities");
+      }
+    }
+    alphabet = new Alphabet(alphabetData);
+    this.rating = 4;
+    if (typeof data.options != "object" || typeof data.options.revcomp != "boolean") {
+      throw new MotifError("Missing revcomp");
+    }
+    norc = !data.options.revcomp;
+    this.rating = 5;
+    if (typeof data.background != "object" || 
+        typeof data.background.freqs != "object" ||
+        !(data.background.freqs instanceof Array)) {
+      throw new MotifError("Missing background");
+    }
+    if (data.background.freqs.length != alphabet.get_size_core()) {
+      throw new MotifError("Background freqs array is not the right length. " +
+          "Expected length " + alphabet.get_size_core() + " but got length " +
+          data.background.freqs.length + ".");
+    }
+    for (i = 0; i < data.background.freqs.length; i++) {
+      if (typeof data.background.freqs[i] != "number") {
+        throw new MotifError("Background freqs array index " + i + " is not a number");
+      }
+    }
+    background = data.background.freqs;
+    this.rating = 6;
   }
-  this.rating = 5;
-  background = data["alphabet"]["freqs"];
-  //TODO test background
-  this.rating = 6;
   if (typeof this.handler.meta == "function") {
     this.handler.meta({
       "version": version, 
       "alphabet": alphabet, 
-      "strands": strands,
+      "norc": norc,
       "background": background
     });
   }
@@ -1024,6 +1086,7 @@ var TextMotifParser = function(handler) {
   "use strict";
   this.handler = handler;
   this.decoder = new Utf8Decoder();
+  this.alph_parser = null;
   this.line = "";
   this.process = this._find_version;
   this.stop = false;
@@ -1035,8 +1098,8 @@ var TextMotifParser = function(handler) {
   this.sum = 0;
   this.version = null;
   this.data_file = null;
-  this.alphabet = AlphType.UNKNOWN;
-  this.strands = null;
+  this.alphabet = null;
+  this.norc = null;
   this.background_source = null;
   this.letter_freqs = null;
   this.background = null;
@@ -1085,20 +1148,31 @@ TextMotifParser.prototype._pre_motif = function (line) {
   "use strict";
   var match, line_part;
   if ((match = /^\s*ALPHABET\s*=\s*(\S*)\s*$/i.exec(line)) != null) {
+    var alphabet;
     if (match[1] == "ACGT") {
-      this.alphabet = AlphType.DNA;
+      alphabet = AlphStd.DNA;
     } else if (match[1] == "ACDEFGHIKLMNPQRSTVWY") {
-      this.alphabet = AlphType.PROTEIN;
+      alphabet = AlphStd.PROTEIN;
     } else {
       throw new MotifError("Invalid alphabet " + match[1]);
     }
+    if (this.alphabet == null) {
+      this.alphabet = alphabet;
+    } else if (!this.alphabet.equals(alphabet)) {
+      throw new MotifError("Alphabet definition does not match previous!");
+    }
     if (this.rating < 4) this.rating = 4;
+  } else if (/^\s*ALPHABET(?:\s+\"|\s*$)/.test(line)) {
+    this.counter = 0;
+    this.alph_parser = new AlphabetParser();
+    this.process = this._in_alphabet;
+    return false;
   } else if ((match = /^\s*strands\s*:([\s\+\-]*)$/i.exec(line)) != null) {
     if (match[1].indexOf("+") != -1) {
       if (match[1].indexOf("-") != -1) {
-        this.strands = "both";
+        this.norc = false;
       } else {
-        this.strands = "forward";
+        this.norc = true;
       }
       if (this.rating < 5) this.rating = 5;
     } else {
@@ -1120,17 +1194,48 @@ TextMotifParser.prototype._pre_motif = function (line) {
     this.freq_array_ref = this.background;
     this.process = this._in_freqs;
   } else if ((match = /^\s*(BL\s+)?MOTIF\s*(\S+)(\s.*)?$/.exec(line)) != null) {
-    /*
-    */
     this.process = this._in_motif;
     return false;
+  }
+  
+  return true;
+};
+
+TextMotifParser.prototype._in_alphabet = function (line) {
+  var done;
+  try {
+    if (/^\s*END ALPHABET\s*$/.test(line)) {
+      done = true;
+    } else if (/^\*{80}$/.test(line)) {
+      if (this.counter >= 2) done = true;
+    } else {
+      this.alph_parser.parse_line(line);
+    }
+    this.counter++;
+    if (done) {
+      var alphData = this.alph_parser.parse_done();
+      var alphabet = new Alphabet(alphData);
+      if (this.alphabet == null) {
+        this.alphabet = alphabet;
+      } else if (!this.alphabet.equals(alphabet)) {
+        throw new MotifError("Alphabet definition does not match previous!");
+      }
+      this.process = this._pre_motif;
+      if (this.rating < 4) this.rating = 4;
+    }
+  } catch (e) {
+    if (e instanceof AlphabetError) {
+      throw new MotifError(e.message, e.reasons);
+    } else {
+      throw e;
+    }
   }
   return true;
 };
 
 TextMotifParser.prototype._alphabet_test = function (index, letter) {
   if (letter.length != 1) throw new MotifError("Letter value should be only one character");
-  if (this.alphabet == AlphType.UNKNOWN) {
+  if (this.alphabet == null) {
     switch (index) {
       case 0:
         return (letter == "A");
@@ -1138,26 +1243,18 @@ TextMotifParser.prototype._alphabet_test = function (index, letter) {
         return (letter == "C");
       case 2:
         if (letter == "D") {
-          this.alphabet = AlphType.PROTEIN;
+          this.alphabet = AlphStd.PROTEIN;
+          return true;
+        } else if (letter == "G") {
+          this.alphabet = AlphStd.DNA;
           return true;
         }
-        return (letter == "G");
-      case 3:
-        if (letter == "T") {
-          this.alphabet = AlphType.DNA;
-        } else if (letter == "U") {
-          this.alphabet = AlphType.RNA;
-        } else {
-          return false;
-        }
-        return true;
+        return false;
       default:
-        throw new Error("Should not still be attempting to guess by the 5th letter (index = " + index + ").");
+        throw new Error("Should not still be attempting to guess by the 3th letter (index = " + index + ").");
     }
   } else {
-    var letters = AlphUtil.letters(this.alphabet);
-    if (index >= letters.length) return false;
-    return (letters.charAt(index) == letter);
+    return (index < this.alphabet.get_size_core() && this.alphabet.get_symbol(index) == letter);
   }
 };
 
@@ -1183,7 +1280,7 @@ TextMotifParser.prototype._in_freqs = function (line) {
     this.sum += freq;
     this.counter++;
   }
-  if (this.alphabet != AlphType.UNKNOWN && this.counter >= AlphUtil.size(this.alphabet)) {
+  if (this.alphabet != null && this.counter >= this.alphabet.get_size_core()) {
     if (Math.abs(this.sum - 1.0) > 0.1) {
       throw new MotifError("The letter frequencies do not sum to 1.");
     }
@@ -1199,17 +1296,15 @@ TextMotifParser.prototype._enqueue_motif = function() {
   if (this.motif_id == null) return;
   if (!this.sent_meta) {
     // generate missing fields
-    if (this.alphabet == Alphabet.UNKNOWN) throw new Error("Expected to have worked out the alphabet by now!");
-    if (this.strands == null) {
-      this.strands = (this.alphabet == AlphType.PROTEIN ? "none" : "both");
-    }
+    if (this.alphabet == null) throw new Error("Expected to have worked out the alphabet by now!");
+    if (this.norc == null) this.norc = !this.alphabet.has_complement();
     if (this.background == null)
-      this.background = MotifUtils.uniform_freqs(AlphUtil.size(this.alphabet));
+      this.background = MotifUtils.uniform_freqs(this.alphabet.get_size_core());
     if (typeof this.handler.meta == "function") {
       this.handler.meta({
         "version": this.version,
         "alphabet": this.alphabet,
-        "strands": this.strands,
+        "norc": this.norc,
         "background": this.background
       });
     }
@@ -1266,10 +1361,15 @@ TextMotifParser.prototype._parse_keyvals = function(text, alpha_key, width_key, 
     key = keyval[1];
     value = +keyval[2];
     if (key === alpha_key) {
-      if (value != 4 && value != 20) throw new MotifError("Alphabet length can only be 4 or 20.");
-      if (this.alphabet == AlphType.UNKNOWN) {
-        this.alphabet = (value == 4 ? AlphType.DNA : AlphType.PROTEIN);
-      } else if (AlphUtil.size(this.alphabet) != value) {
+      if (this.alphabet == null) {
+        if (value == 4) {
+          this.alphabet = AlphStd.DNA;
+        } else if (value == 20) {
+          this.alphabet = AlphStd.PROTEIN;
+        } else {
+          throw new MotifError("Expected the motif to have either 4 or 20 columns.");
+        }
+      } else if (this.alphabet.get_size_core() != value) {
         throw new MotifError("Alphabet length does not match previously specified alphabet.");
       }
     } else if (key === width_key) {
@@ -1362,14 +1462,14 @@ TextMotifParser.prototype._parse_nums = function (line, is_prob) {
     throw new MotifError("Array of probabilitys do not sum to 1.");
   }
   // check the column count, determine alphabet if we haven't already
-  if (this.alphabet != AlphType.UNKNOWN) {
-    if (AlphUtil.size(this.alphabet) != parts.length) {
-      throw new MotifError("Expected row to have " + AlphUtil.size(this.alphabet) + " columns.");
+  if (this.alphabet != null) {
+    if (this.alphabet.get_size_core() != parts.length) {
+      throw new MotifError("Expected row to have " + this.alphabet.get_size_core() + " columns.");
     }
   } else {
     if (parts.length != 4 && parts.length != 20) 
       throw new MotifError("Expected the row to have either 4 or 20 columns.");
-    this.alphabet = (parts.length == 4 ? AlphType.DNA : AlphType.PROTEIN);
+    this.alphabet = (parts.length == 4 ? AlphStd.DNA : AlphStd.PROTEIN);
   }
   return parts;
 };
@@ -1458,10 +1558,6 @@ TextMotifParser.prototype.process_end = function() {
 var XmlMotifParser = function(handler) {
   "use strict";
   this.handler = handler;
-  this.version = null;
-  this.alphabet = AlphType.UNKNOWN;
-  this.strands = null;
-  this.background = null;
   this.error_list = [];
   this.rating = 1;
 };
@@ -1581,30 +1677,58 @@ XmlMotifParser.prototype.process_meme_doc = function (doc) {
   // get the alphabet
   var ele_alphabet = doc.querySelector("MEME > training_set > alphabet");
   if (ele_alphabet == null) throw new MotifError("MEME XML missing /MEME/training_set/alphabet .");
+  var letter_elems = doc.querySelectorAll("MEME > training_set > alphabet > letter");
+  var letter_id, letter_symbol, letter_aliases, letter_name, letter_colour, letter_complement, letter_equals;
   var alphabet_id = ele_alphabet.getAttribute("id");
-  if (alphabet_id === "nucleotide") {
-    alphabet = AlphType.DNA;
-  } else if (alphabet_id === "amino-acid") {
-    alphabet = AlphType.PROTEIN;
+  if (alphabet_id != null) {
+    if (alphabet_id === "nucleotide") {
+      alphabet = AlphStd.DNA;
+    } else if (alphabet_id === "amino-acid") {
+      alphabet = AlphStd.PROTEIN;
+    } else {
+      throw new MotifError("MEME XML value /MEME/training_set/alphabet/@id is unrecognised \"" + alphabet_id + "\".");
+    }
   } else {
-    throw new MotifError("MEME XML value /MEME/training_set/alphabet/@id is unrecognised \"" + alphabet_id + "\".");
+    try {
+      var alph_parser = new AlphabetParser();
+      alph_parser.parse_header(ele_alphabet.getAttribute("name"));
+      for (i = 0; i < letter_elems.length; i++) {
+        letter_symbol = letter_elems[i].getAttribute("symbol");
+        if (letter_symbol == null) throw new MotifError("MEME XML missing value /MEME/training_set/alphabet/letter[" + i + "]/@symbol .");
+        letter_aliases = letter_elems[i].getAttribute("aliases");
+        letter_name = letter_elems[i].getAttribute("name");
+        letter_colour = letter_elems[i].getAttribute("colour");
+        letter_complement = letter_elems[i].getAttribute("complement");
+        letter_equals = letter_elems[i].getAttribute("equals");
+        alph_parser.parse_symbol(letter_symbol, {
+          "aliases": letter_aliases, "name": letter_name, "colour": letter_colour,
+          "complement": letter_complement, "comprise": letter_equals
+        });
+      }
+      var alph_data = alph_parser.parse_done();
+      alphabet = new Alphabet(alph_data);
+    } catch (e) {
+      if (e instanceof AlphabetError) {
+        throw new MotifError(e.message, e.reasons);
+      } else {
+        throw e;
+      }
+    }
   }
   this.rating = 3;
   // make a list of the letter_ids in order of the alphabet
-  var letter_elems = doc.querySelectorAll("MEME > training_set > alphabet > letter");
   var symbol_map = {};
   for (i = 0; i < letter_elems.length; i++) {
-    var letter_symbol = letter_elems[i].getAttribute("symbol");
+    letter_symbol = letter_elems[i].getAttribute("symbol");
     if (letter_symbol == null) throw new MotifError("MEME XML missing value /MEME/training_set/alphabet/letter[" + i + "]/@symbol .");
-    var letter_id = letter_elems[i].getAttribute("id");
+    letter_id = letter_elems[i].getAttribute("id");
     if (letter_id == null) throw new MotifError("MEME XML missing value /MEME/training_set/alphabet/letter[" + i + "]/@id .");
     symbol_map[letter_symbol] = letter_id;
   }
   var symbol_ids = [];
-  var symbols = AlphUtil.letters(alphabet);
-  for (i = 0; i < symbols.length; i++) {
-    var id = symbol_map[symbols.charAt(i)];
-    if (id == null) throw new MotifError("MEME XML missing value /MEME/training_set/alphabet/letter[@symbol='" + symbols.charAt(i) + "']/@id .");
+  for (i = 0; i < alphabet.get_size_core(); i++) {
+    var id = symbol_map[alphabet.get_symbol(i)];
+    if (id == null) throw new MotifError("MEME XML missing value /MEME/training_set/alphabet/letter[@symbol='" + alphabet.get_symbol(i) + "']/@id .");
     symbol_ids.push(id);
   }
   // get the strands
@@ -1612,13 +1736,13 @@ XmlMotifParser.prototype.process_meme_doc = function (doc) {
   if (strands_ele == null) throw new MotifError("MEME XML missing /MEME/model/strands .");
   strands = strands_ele.textContent;
   if (strands == "both" || strands == "forward" || strands == "none") {
-    if (alphabet == AlphType.DNA) {
+    if (alphabet.has_complement()) {
       if (strands == "none") throw new MotifError(
-          "Strand type \"none\" is not allowed to be used for DNA.");
+          "Strand type \"none\" is not allowed to be used for \"" + alphabet.get_alphabet_name() + "\".");
     } else {
       if (strands != "none") throw new MotifError(
-          "Strand type \"" + strands + 
-          "\" is not allowed to be used for protein.");
+          "Strand type \"" + strands + "\" is not allowed to be used for \"" +
+          alphabet.get_alphabet_name() + "\".");
     }
   } else {
     throw new MotifError("MEME XML contains an unrecognised strand type \"" + strands + "\".");
@@ -1634,7 +1758,7 @@ XmlMotifParser.prototype.process_meme_doc = function (doc) {
     this.handler.meta({
       "version": version,
       "alphabet": alphabet,
-      "strands": strands,
+      "norc": (strands == "forward" || strands == "none"),
       "background": background
     });
   }
@@ -1718,7 +1842,7 @@ XmlMotifParser.prototype._dreme_motif = function (motif_node, alph_ids) {
 
 XmlMotifParser.prototype.process_dreme_doc = function (doc) {
   "use strict";
-  var i, version, alphabet, strands, background;
+  var i, version, alphabet, norc, background;
   // get the version
   var dreme_ele = doc.querySelector("dreme");
   if (dreme_ele == null) throw new MotifError("DREME XML missing /dreme .");
@@ -1729,30 +1853,57 @@ XmlMotifParser.prototype.process_dreme_doc = function (doc) {
   }
   this.rating = 2;
   // get the alphabet
-  var background_ele = doc.querySelector("dreme > model > background");
-  if (background_ele == null) throw new MotifError("DREME XML missing /dreme/model/background .");
-  var alphabet_type = background_ele.getAttribute("type");
-  if (alphabet_type == "dna") {
-    alphabet = AlphType.DNA;
+  var alphabet_ele = doc.querySelector("dreme > model > alphabet");
+  var alphabet_ids;
+  if (alphabet_ele != null) {
+    var letter_elems = doc.querySelectorAll("dreme > model > alphabet > letter");
+    var letter_id, letter_symbol, letter_aliases, letter_name, letter_colour, letter_complement, letter_equals;
+    var sym2id = {};
+    try {
+      var alph_parser = new AlphabetParser();
+      alph_parser.parse_header(alphabet_ele.getAttribute("name"));
+      for (i = 0; i < letter_elems.length; i++) {
+        letter_id = letter_elems[i].getAttribute("id");
+        if (letter_id == null) throw new MotifError("DREME XML missing value /dreme/model/alphabet/letter[" + i + "]/@id .");
+        letter_symbol = letter_elems[i].getAttribute("symbol");
+        if (letter_symbol == null) throw new MotifError("DREME XML missing value /dreme/model/alphabet/letter[" + i + "]/@symbol .");
+        sym2id[letter_symbol] = letter_id;
+        letter_aliases = letter_elems[i].getAttribute("aliases");
+        letter_name = letter_elems[i].getAttribute("name");
+        letter_colour = letter_elems[i].getAttribute("colour");
+        letter_complement = letter_elems[i].getAttribute("complement");
+        letter_equals = letter_elems[i].getAttribute("equals");
+        alph_parser.parse_symbol(letter_symbol, {
+          "aliases": letter_aliases, "name": letter_name, "colour": letter_colour,
+          "complement": letter_complement, "comprise": letter_equals
+        });
+      }
+      var alph_data = alph_parser.parse_done();
+      alphabet = new Alphabet(alph_data);
+    } catch (e) {
+      if (e instanceof AlphabetError) {
+        throw new MotifError(e.message, e.reasons);
+      } else {
+        throw e;
+      }
+    }
+    alphabet_ids = [];
+    for (i = 0; i < alphabet.get_size_core(); i++) {
+      alphabet_ids.push(sym2id[alphabet.get_symbol(i)]);
+    }
   } else {
-    throw new MotifError("DREME XML contains an unrecognised alphabet type \"" + alphabet_type + "\".");
+    alphabet = AlphStd.DNA;
+    alphabet_ids = ["A", "C", "G", "T"];
   }
-  var alphabet_ids = ["A", "C", "G", "T"];
   this.rating = 3;
-  // get the strands
   // early versions of DREME did not have norc so check it exists first
   var norc_ele = doc.querySelector("dreme > model > norc");
   if (norc_ele == null) {
-    strands = "both";
+    norc = true;
+  } else if (/^(TRUE|FALSE)$/.test(norc_ele.textContent)) {
+    norc = (norc_ele.textContent == "TRUE");
   } else {
-    var norc = norc_ele.textContent;
-    if (norc == "FALSE") {
-      strands = "both";
-    } else if (norc == "TRUE") {
-      strands = "forward";
-    } else {
-      throw new MotifError("DREME XML contains an unrecognised value for the norc \"" + norc + "\".");
-    }
+    throw new MotifError("DREME XML contains an unrecognised value for the norc \"" + norc + "\".");
   }
   this.rating = 4;
   // get the background
@@ -1764,7 +1915,7 @@ XmlMotifParser.prototype.process_dreme_doc = function (doc) {
     this.handler.meta({
       "version": version,
       "alphabet": alphabet,
-      "strands": strands,
+      "norc": norc,
       "background": background
     });
   }
@@ -2016,13 +2167,11 @@ var SimpleMotifToken = function(text, type) {
   this.indicator = "";
 };
 
-var SimpleMotif = function(text, is_dna, motif_num) {
+var SimpleMotif = function(text, alphabet, motif_num) {
   "use strict";
-  var i, j, k, token_re, match, last, has_nl, is_num;
-  var alpha_map, alpha_search, alpha_len, pair;
   // initilize object vars
   this.text = text;
-  this.is_dna = is_dna;
+  this.alphabet = alphabet;
   this.tokens = [];
   // generic motif values
   this.id = "" + motif_num;
@@ -2032,47 +2181,76 @@ var SimpleMotif = function(text, is_dna, motif_num) {
   this.evalue = 0; // we can't determine an E-value for a simple motif
   this.pwm = null;
   this.psm = null;
-  // get the alphabet lookups
-  alpha_map = (is_dna ? MotifUtils.DNA_MAP : MotifUtils.CODON_MAP);
-  alpha_search = (is_dna ? MotifUtils.DNA_SEARCH : MotifUtils.CODON_SEARCH);
-  alpha_len = (is_dna ? MotifUtils.DNA_LEN : MotifUtils.CODON_LEN);
-  // match a token, anything skipped is considered an illegal token
-  token_re = /(?:(\s+)|([+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([a-zA-Z\[\]]))/g;
-  last = 0;
-  while ((match = token_re.exec(text)) !== null) {
-    if (match.index > last) { // illegal token!
-      this.tokens.push(new SimpleMotifToken(text.substring(last, match.index),
-            SimpleMotifTokEn.ERROR));
-    }
-    if (match[1] != null && match[1].length > 0) { // space
+
+  // RULES
+  // What if an alphabet contains numbers?...
+  // How do we tell if a motif is a matrix of numbers or an iupac motif?
+  // 1) Does the line only contain valid characters for an IUPAC expression?
+  // 2) Does the line only contain possible numbers?
+  // 3) What if it fits both criteria? -> use spaces in middle as differenciator?
+  
+  var i, match, last, has_nl, token;
+  var word_re = /(?:(\s+)|(\S+))/g;
+  var matrix_tokens = [];
+  var matrix_errors = 0;
+  var matrix_numbers = 0;
+  var iupac_tokens = [];
+  var iupac_errors = 0;
+  var midline_gaps = 0;
+  // parse the text attempting both possible ways, meanwhile collecting information
+  while ((match = word_re.exec(text)) != null) {
+    if (match[1] != null) { // space
       has_nl = (match[0].indexOf('\n') != -1);
-      this.tokens.push(new SimpleMotifToken(match[0],
-          SimpleMotifTokEn.SPACE | (has_nl ? SimpleMotifTokEn.LINE : 0)));
-    } else if (match[2] != null && match[2].length > 0) { // matrix
-      this.tokens.push(new SimpleMotifToken(match[0], SimpleMotifTokEn.MATRIX));
-    } else if (match[3] != null && match[3].length > 0) { // iupac
-      this.tokens.push(new SimpleMotifToken(match[0], SimpleMotifTokEn.IUPAC));
+      token = new SimpleMotifToken(match[0],
+          SimpleMotifTokEn.SPACE | (has_nl ? SimpleMotifTokEn.LINE : 0));
+      if (matrix_tokens.length >= 1 && !has_nl) {
+        midline_gaps++;
+      }
+      matrix_tokens.push(token);
+      iupac_tokens.push(token);
+    } else if (match[2] != null) {
+      // parse as if IUPAC only
+      for (i = 0; i < match[0].length; i++) {
+        if (alphabet.get_index(match[0].charAt(i)) != -1 || match[0].charAt(i) == '[' || match[0].charAt(i) == ']') {
+          iupac_tokens.push(new SimpleMotifToken(match[0].charAt(i), SimpleMotifTokEn.IUPAC));
+        } else {
+          iupac_tokens.push(new SimpleMotifToken(match[0].charAt(i), SimpleMotifTokEn.ERROR));
+          iupac_errors++;
+        }
+      }
+      // parse as if matrix only
+      if (/^[+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(match[0])) {
+        matrix_tokens.push(new SimpleMotifToken(match[0], SimpleMotifTokEn.MATRIX));
+        matrix_numbers++;
+      } else {
+        matrix_tokens.push(new SimpleMotifToken(match[0], SimpleMotifTokEn.ERROR));
+        matrix_errors++;
+      }
     }
-    last = token_re.lastIndex;
   }
-  if (last < text.length) {
-    this.tokens.push(new SimpleMotifToken(text.substring(last),
-        SimpleMotifTokEn.ERROR));
+  var pair;
+  var is_iupac = false;
+  if (iupac_errors == 0 && matrix_errors == 0) {
+    is_iupac = (matrix_numbers == 0 || midline_gaps == 0);
+  } else if (iupac_errors == 0) {
+    is_iupac = true;
+  } else if (matrix_errors == 0) {
+    is_iupac = false;
+  } else {
+    is_iupac = (matrix_numbers == 0 || midline_gaps == 0);
   }
-  // guess the type of the motif by the first interesting token
-  for (i = 0; i < this.tokens.length; i++) {
-    if (this.tokens[i].type == SimpleMotifTokEn.MATRIX) { // looks like MATRIX
-      pair = SimpleMotif._parse_matrix(alpha_len, this.tokens, i);
-      break;
-    } else if (this.tokens[i].type == SimpleMotifTokEn.IUPAC) { // looks like IUPAC
-      pair = SimpleMotif._parse_iupac(alpha_map, alpha_len, this.tokens, i);
-      break;
-    }
+  if (is_iupac) {
+    this.tokens = iupac_tokens;
+    pair = SimpleMotif._parse_iupac(alphabet, this.tokens);
+  } else {
+    this.tokens = matrix_tokens;
+    pair = SimpleMotif._parse_matrix(alphabet, this.tokens);
   }
+
   this.pwm = pair["pwm"];
   this.nsites = pair["nsites"];
   this.len = this.pwm.length;
-  this.alt = MotifUtils.find_codes(this.pwm, alpha_search);
+  this.alt = MotifUtils.find_codes(this.pwm, MotifUtils._code_freqs(alphabet));
   this.psm = MotifUtils.freqs_to_scores(this.pwm, this.nsites);
 };
 
@@ -2081,20 +2259,20 @@ var SimpleMotif = function(text, is_dna, motif_num) {
  * Static Function
  * Convert a set of tokens into a pwm and a site count.
  */
-SimpleMotif._parse_iupac = function(map, alen, tokens, start) {
+SimpleMotif._parse_iupac = function(alphabet, tokens) {
   "use strict";
   var i, j, k, token, any, lines, line, group_start, group_value, value;
   var expected, last;
   // make a value for any
   any = [];
-  for (i = 0; i < alen; i++) any.push(i);
+  for (i = 0; i < alphabet.get_size_core(); i++) any.push(i);
   // convert into a matrix of positions
   lines = [];
   line = [];
   group_start = -1;
   expected = -1;
   last = -1;
-  for (i = start; i < tokens.length; i++) {
+  for (i = 0; i < tokens.length; i++) {
     token = tokens[i];
     if ((token.type & SimpleMotifTokEn.LINE) != 0) {
       if (group_start != -1) {
@@ -2138,7 +2316,7 @@ SimpleMotif._parse_iupac = function(map, alen, tokens, start) {
         token.type |= SimpleMotifTokEn.ERROR;
       }
     } else {
-      value = map[token.text.toUpperCase()];
+      value = alphabet.get_indexes(token.text);
       if (typeof value === "undefined") { // treat as any
         token.type |= SimpleMotifTokEn.ERROR;
         value = any;
@@ -2180,7 +2358,7 @@ SimpleMotif._parse_iupac = function(map, alen, tokens, start) {
   for (i = 0; i < size; i++) {
     pwm[i] = [];
     // initialise pwm with pseudocount
-    for (j = 0; j < alen; j++) {
+    for (j = 0; j < alphabet.get_size_core(); j++) {
       pwm[i][j] = 0;
     }
     // sum up counts from each line
@@ -2196,22 +2374,23 @@ SimpleMotif._parse_iupac = function(map, alen, tokens, start) {
       counts++;
     }
     // normalise
-    for (j = 0; j < alen; j++) {
+    for (j = 0; j < alphabet.get_size_core(); j++) {
       pwm[i][j] /= counts;
     }
   }
   return {"pwm": pwm, "nsites": lines.length};
 };
 
-SimpleMotif._parse_matrix = function(alen, tokens, start) {
+SimpleMotif._parse_matrix = function(alphabet, tokens) {
   "use strict";
-  var i, j, token, lines, line, alen, row_matrix, get_alen, get_entry;
+  var i, j, token, lines, line, row_matrix, get_alen, get_entry;
   var size, entry_alen, full, pwm, counts, expected_counts, diff_counts, delta;
   var site_counts;
+  var alen = alphabet.get_size_core();
   // sort matrix tokens into lines
   lines = [];
   line = [];
-  for (i = start; i < tokens.length; i++) {
+  for (i = 0; i < tokens.length; i++) {
     token = tokens[i];
     if ((token.type & SimpleMotifTokEn.LINE) != 0) {
       lines.push(line);

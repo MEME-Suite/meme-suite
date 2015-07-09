@@ -1,93 +1,89 @@
 // Enumerations
-var AlphType = {UNKNOWN: 0, RNA: 1, DNA : 2, PROTEIN: 4};
 var FileType = {ENCODING: 1, BINARY: 2, COMPRESSED: 3};
 var EncErrorType = {GENERIC: 1, ILLEGAL_BYTE: 2, INCOMPLETE_CODE_UNIT: 3,
   OVERLONG_ENCODING: 4, INVALID_CODE_POINT: 5, NULL_BYTE: 6};
 
-var AlphUtil = {};
-AlphUtil.size = function (alph_type) {
-  switch (alph_type) {
-    case AlphType.DNA:
-    case AlphType.RNA:
-      return 4;
-    case AlphType.PROTEIN:
-      return 20;
-    default:
-      throw new Error("Unknown alphabet type.");
-  }
+var AlphabetType = function(code, name, alphabets, display_name, match_fn) {
+  this.code = code;
+  this.name = name;
+  this.alphabets = alphabets;
+  this.display_name = display_name;
+  this.match_fn = match_fn;
 };
-AlphUtil.letters = function (alph_type) {
-  switch (alph_type) {
-    case AlphType.DNA:
-      return "ACGT";
-    case AlphType.RNA:
-      return "ACGU";
-    case AlphType.PROTEIN:
-      return "ACDEFGHIKLMNPQRSTVWY";
-    default:
-      throw new Error("Unknown alphabet type.");
-  }
+
+AlphabetType.prototype.get_standard_alphabets = function() {
+  return this.alphabets.slice();
 };
-AlphUtil.display = function (alph_type) {
-  "use strict";
-  var alphabets, i, output;
-  alphabets = [];
-  for (i = 1; i <= AlphType.PROTEIN; i *= 2) {
-    switch ((i & alph_type)) {
-      case AlphType.DNA: alphabets.push("DNA"); break;
-      case AlphType.RNA: alphabets.push("RNA"); break;
-      case AlphType.PROTEIN: alphabets.push("protein");
+
+AlphabetType.prototype.toString = function() {
+  if (typeof this.display_name == "string")
+    return this.display_name;
+  var i;
+  this.display_name = "";
+  for (i = 0; i < this.alphabets.length -1; i++) {
+    if (i > 0) {
+      this.display_name += ", ";
+    }
+    this.display_name += this.alphabets[i].get_alphabet_name();
+  }
+  if (this.alphabets.length > 1) {
+    this.display_name += " or ";
+  }
+  if (this.alphabets.length >= 1) {
+    this.display_name += this.alphabets[this.alphabets.length - 1].get_alphabet_name() + " alphabet";
+  }
+  return this.display_name;
+};
+
+AlphabetType.prototype.matches = function(alphabet) {
+  if (typeof this.match_fn == "function") {
+    return this.match_fn(alphabet);
+  }
+  var i;
+  for (i = 0; i < this.alphabets.length; i++) {
+    if (this.alphabets[i].equals(alphabet)) return true;
+  }
+  return false;
+};
+
+AlphabetType.prototype.bitset = function() {
+  var bits = 0;
+  for (i = 0; i < this.alphabets.length; i++) {
+    if (this.alphabet[i] instanceof StandardAlphabet) {
+      bits |= this.alphabet[i].get_code();
     }
   }
-  if (alphabets.length == 0) {
-    return "unknown alphabet";
-  } else if (alphabets.length == 1) {
-    return alphabets[0];
-  } else {
-    output = "";
-    for (i = 0; i < alphabets.length - 2; i++) {
-      output += alphabets[i] + ", ";
-    }
-    output += alphabets[i] + " or " + alphabets[i+1];
-    return output;
-  }
+  return bits;
 };
-AlphUtil.name = function (alph_type) {
-  switch (alph_type) {
-    case AlphType.DNA:
-      return "DNA";
-    case AlphType.RNA:
-      return "RNA";
-    case AlphType.PROTEIN:
-      return "PROTEIN";
-    case AlphType.UNKNOWN:
-      return "UNKNOWN";
-    default:
-      throw new Error("Invalid alphabet type.");
-  }
+
+var AlphType = {
+  ANY_ALPHABET: 
+    new AlphabetType(1, "ANY_ALPHABET", [AlphStd.RNA, AlphStd.DNA, AlphStd.PROTEIN],
+        "any alphabet",
+        function() {
+          return true;
+        }),
+  COMPLEMENTABLE_ALPHABET: 
+    new AlphabetType(2, "COMPLEMENTABLE_ALPHABET", [AlphStd.DNA],
+        "complementable alphabet",
+        function(alphabet) {
+          return alphabet.has_complement();
+        }),
+  STANDARD_ALPHABET:
+    new AlphabetType(3, "STANDARD_ALPHABET", [AlphStd.RNA, AlphStd.DNA, AlphStd.PROTEIN]),
+  RNA_OR_DNA_ALPHABET:
+    new AlphabetType(4, "RNA_OR_DNA_ALPHABET", [AlphStd.RNA, AlphStd.DNA]),
+  DNA_OR_PROTEIN_ALPHABET:
+    new AlphabetType(5, "DNA_OR_PROTEIN_ALPHABET", [AlphStd.DNA, AlphStd.PROTEIN]),
+  RNA_ALPHABET:
+    new AlphabetType(6, "RNA_ALPHABET", [AlphStd.RNA]),
+  DNA_ALPHABET:
+    new AlphabetType(7, "DNA_ALPHABET", [AlphStd.DNA]),
+  PROTEIN_ALPHABET:
+    new AlphabetType(8, "PROTEIN_ALPHABET", [AlphStd.PROTEIN])
 };
-AlphUtil.from_letters = function (alph_letters) {
-  if (alph_letters == "ACGT") {
-    return AlphType.DNA;
-  } else if (alph_letters == "ACGU") {
-    return AlphType.RNA;
-  } else if (alph_letters == "ACDEFGHIKLMNPQRSTVWY") {
-    return AlphType.PROTEIN;
-  } else {
-    return AlphType.UNKNOWN;
-  }
-};
-AlphUtil.from_name = function (alph_name) {
-  if (alph_name == "DNA") {
-    return AlphType.DNA;
-  } else if (alph_name == "RNA") {
-    return AlphType.RNA;
-  } else if (alph_name == "PROTEIN") {
-    return AlphType.PROTEIN;
-  } else {
-    return AlphType.UNKNOWN;
-  }
-};
+
+
 
 /*
  * Allows searching a UTF-8 byte buffer (referred to as a haystack) with a

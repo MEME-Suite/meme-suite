@@ -22,11 +22,11 @@ var Alphabet = function(alphabet, background) {
   // check if all symbols are same case
   var seen_uc = false;
   var seen_lc = false;
-  var check_case = function (symbols) {
+  var check_case = function (syms) {
     var s, sym;
-    if (typeof symbols === "string") {
-      for (s = 0; s < symbols.length; s++) {
-        sym = symbols.charAt(s);
+    if (typeof syms === "string") {
+      for (s = 0; s < syms.length; s++) {
+        sym = syms.charAt(s);
         if (sym >= 'a' && sym <= 'z') seen_lc = true;
         else if (sym >= 'A' && sym <= 'Z') seen_uc = true;
       }
@@ -37,11 +37,11 @@ var Alphabet = function(alphabet, background) {
     check_case(this.symbols[i].aliases);
   }
   var both_case = (seen_uc != seen_lc);
-  var update_array = function(array, symbols, index) {
+  var update_array = function(array, syms, index) {
     var s, sym;
-    if (typeof symbols === "string") {
-      for (s = 0; s < symbols.length; s++) {
-        sym = symbols.charAt(s);
+    if (typeof syms === "string") {
+      for (s = 0; s < syms.length; s++) {
+        sym = syms.charAt(s);
         array[sym] = index;
         if (both_case) {
           if (sym >= 'a' && sym <= 'z') {
@@ -95,6 +95,45 @@ Alphabet.prototype.get_alphabet_name = function() {
 // return if the alphabet can be complemented
 Alphabet.prototype.has_complement = function() {
   return (typeof this.symbols[0].complement === "string");
+};
+// return true if an uppercase letter has the same meaning as the lowercase form
+Alphabet.prototype.is_case_insensitive = function() {
+  if (typeof this.case_insensitive == "boolean") return this.case_insensitive;
+  // assume true and disprove...
+  this.case_insensitive = true;
+  var sym, aliases, i, j;
+  for (i = 0; i < this.symbols.length; i++) {
+    sym = this.symbols[i].symbol;
+    if (sym >= 'A' && sym <= 'Z') {
+      if (this.encode[sym.toLowerCase()] != i) {
+        this.case_insensitive = false;
+        break;
+      }
+    } else if (sym >= 'a' && sym <= 'z') {
+      if (this.encode[sym.toUpperCase()] != i) {
+        this.case_insensitive = false;
+        break;
+      }
+    }
+    aliases = this.symbols[i].aliases;
+    if (aliases != null) {
+      for (j = 0; j < aliases.length; j++) {
+        sym = aliases.charAt(j);
+        if (sym >= 'A' && sym <= 'Z') {
+          if (this.encode[sym.toLowerCase()] != i) {
+            this.case_insensitive = false;
+            break;
+          }
+        } else if (sym >= 'a' && sym <= 'z') {
+          if (this.encode[sym.toUpperCase()] != i) {
+            this.case_insensitive = false;
+            break;
+          }
+        }
+      }
+    }
+  }
+  return this.case_insensitive;
 };
 // return the information content of an alphabet letter
 Alphabet.prototype.get_ic = function() {
@@ -203,6 +242,25 @@ Alphabet.prototype.get_index = function(letter) {
     return -1;
   }
   return alph_index;
+};
+// convert a symbol into the list of core indexes that it equals
+Alphabet.prototype.get_indexes = function(letter) {
+  "use strict";
+  var alph_index, comprise_str, i, comprise_list;
+  alph_index = this.encode[letter];
+  if (typeof alph_index === "undefined") {
+    throw new Error("Unknown letter");
+  }
+  comprise_str = this.symbols[alph_index].equals;
+  comprise_list = [];
+  if (typeof comprise_str == "string") {
+    for (i = 0; i < comprise_str.length; i++) {
+      comprise_list.push(this.encode2core[comprise_str.charAt(i)]);
+    }
+  } else {
+    comprise_list.push(alph_index);
+  }
+  return comprise_list;
 };
 // compare 2 alphabets
 Alphabet.prototype.equals = function(other) {
@@ -351,9 +409,9 @@ Alphabet.prototype.as_meme = function() {
     out += "\"";
     return out;
   }
-  if (this.equals(DNA_ALPHABET)) {
+  if (this.equals(AlphStd.DNA)) {
     return "ALPHABET= ACGT\n";
-  } else if (this.equals(PROTEIN_ALPHABET)) {
+  } else if (this.equals(AlphStd.PROTEIN)) {
     return "ALPHABET= ACDEFGHIKLMNPQRSTVWY\n";
   } else {
     return "ALPHABET " + name_as_text(this.name) + "\n" + this.as_text() + "END ALPHABET\n";
@@ -362,75 +420,6 @@ Alphabet.prototype.as_meme = function() {
 // returns a dictionary of the colours for EPS
 Alphabet.prototype._as_eps_dict = function() {
   "use strict";
-  function rgb2hsl(rgb) {
-    "use strict";
-    var min, max, delta, h, s, l;
-    min = Math.min(rgb.red, rgb.green, rgb.blue);
-    max = Math.max(rgb.red, rgb.green, rgb.blue);
-    delta = max - min;
-    l = min + (delta / 2);
-    if (max == min) {
-      h = 0; // achromatic (grayscale)
-      s = 0;
-    } else {
-      if (l > 0.5) {
-        s = delta / (2 - max - min);
-      } else {
-        s = delta / (max + min);
-      }
-      if (max == rgb.red) {
-        h = (rgb.green - rgb.blue) / delta;
-        if (rgb.green < rgb.blue) h += 6;
-      } else if (max == rgb.green) {
-        h = ((rgb.blue - rgb.red) / delta) + 2;
-      } else {
-        h = ((rgb.red - rgb.green) / delta) + 4;
-      }
-      h /= 6;
-    }
-    return {"hue": h, "saturation": s, "lightness": l};
-  }
-  function hsl2rgb(hsl) {
-    "use strict";
-    function _hue(p, q, t) {
-      "use strict";
-      if (t < 0) t += 1;
-      else if (t > 1) t -= 1;
-      if (t < (1.0 / 6.0)) {
-        return p + ((q - p) * 6.0 * t);
-      } else if (t < 0.5) {
-        return q;
-      } else if (t < (2.0 / 3.0)) {
-        return p + ((q - p) * ((2.0 / 3.0) - t) * 6.0);
-      } else {
-        return p;
-      }
-    }
-    var r, g, b, p, q;
-    if (hsl.saturation == 0) {
-      // achromatic (grayscale)
-      r = hsl.lightness;
-      g = hsl.lightness;
-      b = hsl.lightness;
-    } else {
-      if (hsl.lightness < 0.5) {
-        q = hsl.lightness * (1 + hsl.saturation);
-      } else {
-        q = hsl.lightness + hsl.saturation - (hsl.lightness * hsl.saturation);
-      }
-      p = (2 * hsl.lightness) - q;
-      r = _hue(p, q, hsl.hue + (1.0 / 3.0));
-      g = _hue(p, q, hsl.hue);
-      b = _hue(p, q, hsl.hue - (1.0 / 3.0));
-    }
-    return {"red": r, "green": g, "blue": b};
-  }
-  function lighten_colour(rgb) {
-    "use strict";
-    var hsl = rgb2hsl(rgb);
-    hsl.lightness += (1.0 - hsl.lightness) * 2 / 3;
-    return hsl2rgb(hsl);
-  }
   var i, sym, rgb;
   var out = "/fullColourDict <<\n";
   for (i = 0; i < this.ncore; i++) {
@@ -448,7 +437,7 @@ Alphabet.prototype._as_eps_dict = function() {
     sym = sym.replace(/\\/g, "\\\\");
     sym = sym.replace(/\(/g, "\\(");
     sym = sym.replace(/\)/g, "\\)");
-    rgb = lighten_colour(this.get_rgb(i));
+    rgb = Alphabet.lighten_colour(this.get_rgb(i));
     out += " (" + sym + ") [" + rgb.red.toFixed(4) + " " + rgb.green.toFixed(4) + " " + rgb.blue.toFixed(4) + "]\n";
   }
   out += ">> def\n";
@@ -459,12 +448,273 @@ Alphabet.prototype.toString = function() {
   "use strict";
   return this.name;
 };
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Helper functions
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+// Convert a colour specified in RGB colourspace values into LAB colourspace
+Alphabet.rgb2lab = function(rgb) {
+  "use strict";
+  var xyzHelper, labHelper;
+  // XYZ helper
+  xyzHelper = function(value) {
+    if (value > 0.0445) {
+      value = (value + 0.055) / 1.055;
+      value = Math.pow(value, 2.4);
+    } else {
+      value /= 12.92;
+    }
+    value *= 100;
+    return value;
+  };
+  // lab helper
+  labHelper = function(value) {
+    if (value > 0.008856) {
+      value = Math.pow(value, 1.0 / 3.0);
+    } else {
+      value = (7.787 * value) + (16.0 / 116.0);
+    }
+    return value;
+  };
+  // convert into XYZ colourspace
+  var c1, c2, c3;
+  if (typeof rgb == "number") {
+    c1 = xyzHelper(((rgb >> 16) & 0xFF) / 255.0);
+    c2 = xyzHelper(((rgb >> 8) & 0xFF) / 255.0);
+    c3 = xyzHelper((rgb & 0xFF) / 255.0);
+  } else {
+    c1 = xyzHelper(rgb.red);
+    c2 = xyzHelper(rgb.green);
+    c3 = xyzHelper(rgb.blue);
+  }
+  var x = (c1 * 0.4124) + (c2 * 0.3576) + (c3 * 0.1805);
+  var y = (c1 * 0.2126) + (c2 * 0.7152) + (c3 * 0.0722);
+  var z = (c1 * 0.0193) + (c2 * 0.1192) + (c3 * 0.9505);
+  // convert into Lab colourspace
+  c1 = labHelper(x / 95.047);
+  c2 = labHelper(y / 100.0);
+  c3 = labHelper(z / 108.883);
+  var l = (116.0 * c2) - 16;
+  var a = 500.0 * (c1 - c2);
+  var b = 200.0 * (c2 - c3);
+  return {"l": l, "a": a, "b": b};
+};
+
+// Convert a colour specified in HSV colourspace into RGB colourspace
+Alphabet.hsv2rgb = function(hue, sat, value, output_object) {
+  // achromatic (grey)
+  var r = value;
+  var g = value;
+  var b = value;
+  if (sat != 0) {
+    var h = hue / 60.0;
+    var i = Math.floor(h);
+    var f = h - i;
+    var p = value * (1.0 - sat);
+    var q = value * (1.0 - (sat * f));
+    var t = value * (1.0 - (sat * (1.0 - f)));
+    if (i == 0) {
+      r = value;
+      g = t;
+      b = p;
+    } else if (i == 1) {
+      r = q;
+      g = value;
+      b = p;
+    } else if (i == 2) {
+      r = p;
+      g = value;
+      b = t;
+    } else if (i == 3) {
+      r = p;
+      g = q;
+      b = value;
+    } else if (i == 4) {
+      r = t;
+      g = p;
+      b = value;
+    } else {
+      r = value;
+      g = p;
+      b = q;
+    }
+  }
+  if (output_object) {
+    return {"red": r, "green": g, "blue": b};
+  } else {
+    return (Math.floor(r * 255) << 15) | (Math.floor(g * 255) << 8) | (Math.floor(b * 255));
+  }
+};
+
+// Calculate a distance score between two colours in LAB colourspace
+Alphabet.lab_dist = function(lab1, lab2) {
+  var c1 = Math.sqrt((lab1.l * lab1.l) + (lab1.a * lab1.a));
+  var c2 = Math.sqrt((lab2.l * lab2.l) + (lab2.a * lab2.a));
+  var dc = c1 - c2;
+  var dl = lab1.l - lab2.l;
+  var da = lab1.a - lab2.a;
+  var db = lab1.b - lab2.b;
+  // we don't want NaN due to rounding errors so fudge things a bit...
+  var dh = 0;
+  var dh_squared = (da * da) + (db * db) - (dc * dc);
+  if (dh_squared > 0) {
+    dh = Math.sqrt(dh_squared);
+  }
+  var first = dl;
+  var second = dc / (1.0 + (0.045 * c1));
+  var third = dh / (1.0 + (0.015 * c1));
+  return Math.sqrt((first * first) + (second * second) + (third * third));
+};
+
+// convert an RGB value into a HSL value
+Alphabet.rgb2hsl = function(rgb) {
+  "use strict";
+  var min, max, delta, h, s, l, r, g, b;
+  if (typeof rgb == "number") {
+    r = ((rgb >> 16) & 0xFF) / 255.0;
+    g = ((rgb >> 8) & 0xFF) / 255.0;
+    b = (rgb & 0xFF) / 255.0;
+  } else {
+    r = rgb.red;
+    g = rgb.green;
+    b = rgb.blue;
+  }
+  min = Math.min(r, g, b);
+  max = Math.max(r, g, b);
+  delta = max - min;
+  l = min + (delta / 2);
+  if (max == min) {
+    h = 0; // achromatic (grayscale)
+    s = 0;
+  } else {
+    if (l > 0.5) {
+      s = delta / (2 - max - min);
+    } else {
+      s = delta / (max + min);
+    }
+    if (max == r) {
+      h = (g - b) / delta;
+      if (g < b) h += 6;
+    } else if (max == g) {
+      h = ((b - r) / delta) + 2;
+    } else {
+      h = ((r - g) / delta) + 4;
+    }
+    h /= 6;
+  }
+  return {"h": h, "s": s, "l": l};
+};
+
+// convert a HSL value into an RGB value
+Alphabet.hsl2rgb = function(hsl, output_object) {
+  "use strict";
+  function _hue(p, q, t) {
+    "use strict";
+    if (t < 0) t += 1;
+    else if (t > 1) t -= 1;
+    if (t < (1.0 / 6.0)) {
+      return p + ((q - p) * 6.0 * t);
+    } else if (t < 0.5) {
+      return q;
+    } else if (t < (2.0 / 3.0)) {
+      return p + ((q - p) * ((2.0 / 3.0) - t) * 6.0);
+    } else {
+      return p;
+    }
+  }
+  var r, g, b, p, q;
+  if (hsl.s == 0) {
+    // achromatic (grayscale)
+    r = hsl.l;
+    g = hsl.l;
+    b = hsl.l;
+  } else {
+    if (hsl.l < 0.5) {
+      q = hsl.l * (1 + hsl.s);
+    } else {
+      q = hsl.l + hsl.s - (hsl.l * hsl.s);
+    }
+    p = (2 * hsl.l) - q;
+    r = _hue(p, q, hsl.h + (1.0 / 3.0));
+    g = _hue(p, q, hsl.h);
+    b = _hue(p, q, hsl.h - (1.0 / 3.0));
+  }
+  if (output_object) {
+    return {"red": r, "green": g, "blue": b};
+  } else {
+    return (Math.floor(r * 255) << 15) | (Math.floor(g * 255) << 8) | (Math.floor(b * 255));
+  }
+};
+
+Alphabet.lighten_colour = function(rgb) {
+  "use strict";
+  var hsl = Alphabet.rgb2hsl(rgb);
+  hsl.l += (1.0 - hsl.l) * 2 / 3;
+  return Alphabet.hsl2rgb(hsl, typeof rgb != "number");
+};
+
 //======================================================================
 // end Alphabet object
 //======================================================================
 
-var DNA_ALPHABET = new Alphabet(
-  {
+//======================================================================
+// start StandardAlphabet object
+//======================================================================
+
+// an extension of the alphabet object to support some additional fields 
+// only present in standard alphabets.
+var StandardAlphabet = function(enum_code, enum_name, alphabet_data) {
+  Alphabet.apply(this, [alphabet_data]);
+  this.enum_code = enum_code;
+  this.enum_name = enum_name;
+};
+StandardAlphabet.prototype = Alphabet.prototype;
+StandardAlphabet.prototype.constructor = StandardAlphabet;
+
+// A unique code for this standard alphabet.
+// This code will be a power of 2 to enable creation of bitsets for
+// a selection of standard alphabets.
+StandardAlphabet.prototype.get_code = function() {
+  return this.enum_code;
+};
+
+// A unique name for this standard alphabet.
+// this name will be all upper case and the same as the property that
+// refers to this alphabet in the AlphStd collection.
+StandardAlphabet.prototype.get_enum = function() {
+  return this.enum_name;
+};
+
+//======================================================================
+// end StandardAlphabet object
+//======================================================================
+
+// A collection of standard alphabets.
+var AlphStd = {
+  RNA: new StandardAlphabet(1, "RNA", {
+    "name": "RNA",
+    "ncore": 4,
+    "symbols": [
+      {"symbol": "A", "name": "Adenine", "colour": "CC0000"},
+      {"symbol": "C", "name": "Cytosine", "colour": "0000CC"},
+      {"symbol": "G", "name": "Guanine", "colour": "FFB300"},
+      {"symbol": "U", "name": "Uracil", "colour": "008000",
+        "aliases": "T"},
+      {"symbol": "N", "name": "Any base", "equals": "ACGT", "aliases": "X"},
+      {"symbol": "V", "name": "Not U", "equals": "ACG"},
+      {"symbol": "H", "name": "Not G", "equals": "ACU"},
+      {"symbol": "D", "name": "Not C", "equals": "AGU"},
+      {"symbol": "B", "name": "Not A", "equals": "CGU"},
+      {"symbol": "M", "name": "Amino", "equals": "AC"},
+      {"symbol": "R", "name": "Purine", "equals": "AG"},
+      {"symbol": "W", "name": "Weak", "equals": "AU"}, 
+      {"symbol": "S", "name": "Strong", "equals": "CG"},
+      {"symbol": "Y", "name": "Pyrimidine", "equals": "CU"},
+      {"symbol": "K", "name": "Keto", "equals": "GU"}
+    ]
+  }), 
+  DNA: new StandardAlphabet(2, "DNA", {
     "name": "DNA",
     "ncore": 4,
     "symbols": [
@@ -483,14 +733,10 @@ var DNA_ALPHABET = new Alphabet(
       {"symbol": "W", "name": "Weak", "equals": "AT"}, 
       {"symbol": "S", "name": "Strong", "equals": "CG"},
       {"symbol": "Y", "name": "Pyrimidine", "equals": "CT"},
-      {"symbol": "K", "name": "Keto", "equals": "GT"},
-      {"symbol": ".", "equals": ""}
+      {"symbol": "K", "name": "Keto", "equals": "GT"}
     ]
-  }
-);
-
-var PROTEIN_ALPHABET = new Alphabet(
-  {
+  }), 
+  PROTEIN: new StandardAlphabet(4, "PROTEIN", {
     "name": "Protein",
     "ncore": 20,
     "symbols": [
@@ -517,11 +763,10 @@ var PROTEIN_ALPHABET = new Alphabet(
       {"symbol": "X", "name": "Any amino acid", "equals": "ACDEFGHIKLMNPQRSTVWY"},
       {"symbol": "B", "name": "Asparagine or Aspartic acid", "equals": "DN"}, 
       {"symbol": "Z", "name": "Glutamine or Glutamic acid", "equals": "EQ"}, 
-      {"symbol": "J", "name": "Leucine or Isoleucine", "equals": "IL"},
-      {"symbol": "*", "aliases": ".", "equals": ""},
+      {"symbol": "J", "name": "Leucine or Isoleucine", "equals": "IL"}
     ]
-  }
-);
+  })
+};
 
 //======================================================================
 // start Symbol object

@@ -8,14 +8,12 @@
     <script src="../doc/js/utilities.js"></script>
     <script src="../doc/js/motif_logo.js"></script>
     <script src="../js/site.js"></script>
+    <script src="../js/alphabet_parser.js"></script>
     <script src="../js/motif_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
     <script>
       var XXXXoptionsXXXX = {
-        "alphabets": {
-          "DNA": true,
-          "PROTEIN": true
-        }
+        "alph_type": "ANY_ALPHABET"
       };
       function XXXXregister_componentXXXX(id, element, controler) {
 
@@ -308,11 +306,19 @@ TAGGTCACA</textarea>
                 <span class="indicator"></span>
                 <input type="file" class="meme" name="${prefix}_file"/>
                 <div class="popup"></div>
-              </span>              
+              </span>
               <select class="motif_text_alphabet meme" name="${prefix}_alphabet">
-                <option value="DNA">DNA / RNA</option>
+                <option value="DNA">DNA</option>
+                <option value="RNA">RNA</option>
                 <option value="PROTEIN">Protein</option>
+                <option value="custom">Custom</option>
               </select>
+              <span class="motif_text_alphabet_file motif_debug">
+                <span class="background"></span>
+                <span class="indicator" style="width: 100%"></span>
+                <input type="file" class="meme" name="${prefix}_alphabet_file"/>
+                <div class="popup"></div>
+              </span>
               <!--{embed_section}-->
               <span class="motif_embed">
                 <input type="hidden" class="name" name="${prefix}_name" value="${name}">

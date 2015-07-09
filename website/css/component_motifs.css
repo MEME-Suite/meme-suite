@@ -16,6 +16,7 @@
 }
 
 div.motif_input > select.motif_text_alphabet, 
+div.motif_input > span.motif_text_alphabet_file,
 div.motif_input > div.motif_text,
 div.motif_input > span.motif_file, 
 div.motif_input > div.motif_embed,
@@ -27,6 +28,10 @@ div.motif_input > div.motif_filter {
 
 div.motif_input.text > select.motif_text_alphabet {
   display: inline;
+}
+
+div.motif_input.text.custom > span.motif_text_alphabet_file {
+  display: inline-block;
 }
 
 div.motif_input.text > div.motif_text {
@@ -93,10 +98,12 @@ div.motif_input div.motif_text > div > textarea, div.motif_input > div.motif_tex
   padding-bottom: 13px;
   background: transparent;
   font: 400 13px/16px monospace;
-  text-transform: uppercase;
   /* turn off wrap as it doesn't make sense for motifs */
   white-space: pre;
   word-wrap: normal;
+}
+div.motif_input.caseinsensitive div.motif_text > div > textarea, div.motif_input.caseinsensitive > div.motif_text > div > pre {
+  text-transform: uppercase;
 }
 div.motif_input div.motif_text > div > textarea {
   /* The border-box box model is used to allow
