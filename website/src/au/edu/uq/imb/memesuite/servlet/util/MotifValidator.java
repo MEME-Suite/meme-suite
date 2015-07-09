@@ -971,7 +971,7 @@ public class MotifValidator {
     }
     
     public MotifStats getStats() {
-      if (this.stage != 2) return null;
+      if (this.stage != 3) return null;
       this.stats.freeze();
       return this.stats;
     }

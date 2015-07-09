@@ -4,6 +4,7 @@ import java.io.*;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.*;
@@ -310,4 +311,16 @@ public class MotifDBList extends DBList {
     }
   }
 
+
+  public static void main(String[] args) throws Exception{
+    MotifDBList db = new MotifDBList(new File("/opt/meme/db/motif_databases/motif_db.csv"), new File("/opt/meme/db/motif_databases"));
+    List<Category> categories = db.getCategories(false, EnumSet.allOf(AlphStd.class));
+    for (Category category : categories) {
+      List<Listing> listings = db.getListings(category.getID(), false, EnumSet.allOf(AlphStd.class));
+      for (Listing listing : listings) {
+        MotifDB motifDB = db.getMotifListing(listing.getID());
+        System.out.println(motifDB.getName());
+      }
+    }
+  }
 }

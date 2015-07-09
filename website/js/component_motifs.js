@@ -197,7 +197,7 @@ MotifInput.prototype.check = function(restrict_alphabets) {
         return false;
       }
     } else if (restrict_alphabets instanceof Alphabet) {
-      if (restrict_alphabets.equals(alphabet)) {
+      if (!restrict_alphabets.equals(alphabet)) {
         alert("The " + this.options.field + " uses the " + 
             alphabet + " alphabet but to be compatibile " +
             "with other inputs it should be " + 
