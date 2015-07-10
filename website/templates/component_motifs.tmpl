@@ -272,6 +272,11 @@ TAGGTCACA</textarea>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
       
+    <div class="pop_content" id="pop_input_motifs_xalph">
+      <p>Allows this motif input's alphabet to be expanded.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <!--{/help}-->
     <form>
     <!--{component}-->
@@ -351,6 +356,13 @@ TAGGTCACA</textarea>
               <div class="help" data-topic="pop_input_motifs_filter"></div>
               </div>
               <!--{/filter_section}-->
+              <!--{xalph_section}-->
+              <div class="motif_xalph">
+              <input type="checkbox" value="1" name="${prefix}_xalph" id="${prefix}_xalph">
+              <label for="${prefix}_xalph">Allow alphabet expansion</label>
+              <div class="help" data-topic="pop_input_motifs_xalph"></div>
+              </div>
+              <!--{/xalph_section}-->
               <script>
                 (function() {
                   "use strict";

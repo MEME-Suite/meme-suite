@@ -215,6 +215,28 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
     return symbol;
   }
 
+  public static int checkCoreSubset(Alph subAlph, Alph superAlph) {
+    boolean complementSame = true;
+    BitSet bitset = new BitSet(128);
+    for (int i = 0; i < subAlph.sizeCore(); i++) {
+      Symbol subSymbol = subAlph.index(i);
+      Symbol superSymbol = superAlph.find(subSymbol.sym);
+      if (superSymbol == null) return 0; // missing symbol so not a superset!
+      assert(superSymbol.index < 128); // there's only 127 ASCII letters
+      if (bitset.get(superSymbol.index)) return 0;
+      bitset.set(superSymbol.index);
+      // check complement
+      if (subSymbol.complement != null && superSymbol.complement != null) {
+        if (superAlph.find(subSymbol.complement.sym) != superSymbol.complement) {
+          complementSame = false;
+        }
+      } else if (subSymbol.complement != null || superSymbol.complement != null) {
+        complementSame = false;
+      }
+    }
+    return (complementSame ? 1 : -1);
+  }
+
   /**
    * Return the index of the best match to the alphabet by a frequency analysis of a map of ASCII characters to counts.
    * @param counts the characters and their counts.

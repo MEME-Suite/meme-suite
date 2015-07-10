@@ -180,7 +180,7 @@ public class AlphParser {
     char sym = symStr.charAt(0);
     SortedSet<Character> aliases = new TreeSet<Character>(Alph.SYM_COMPARATOR);
     if (aliasesStr != null) for (int i = 0; i < aliasesStr.length(); i++) aliases.add(aliasesStr.charAt(i));
-    String name = (nameStr.isEmpty() ? null : nameStr.replaceAll("\\p{C}", "")); // remove all control characters
+    String name = (nameStr == null || nameStr.isEmpty() ? null : nameStr.replaceAll("\\p{C}", "")); // remove all control characters
     int colour = (colourStr == null || colourStr.isEmpty() ? 0 : Integer.parseInt(colourStr, 16));
     Character complement = (complementStr == null || complementStr.isEmpty() ? null : complementStr.charAt(0));
     SortedSet<Character> comprise = null;

@@ -42,6 +42,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     public String description;
     public MotifDataSource queryMotifs;
     public MotifInfo targetMotifs;
+    public boolean xalph;
     public String comparisonFunction;
     public boolean isEvalueThreshold;
     public double threshold;
@@ -56,6 +57,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       out.property("comparisonFunction", comparisonFunction);
       out.property("isEvalueThreshold", isEvalueThreshold);
       out.property("threshold", threshold);
+      out.property("xalph", xalph);
       out.property("completeScoring", completeScoring);
       out.property("immediateRun", immediateRun);
       out.endObject();
@@ -109,6 +111,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       if (targetMotifs instanceof MotifDataSource) {
         addArgs(args, "-uptargets", ((MotifDataSource) targetMotifs).getName());
       }
+      if (xalph) addArgs(args, "-xalph");
       if (!completeScoring) addArgs(args, "-incomplete_scores");
       if (immediateRun) addArgs(args, "-niced");
       addArgs(args, queryMotifs.getName());
@@ -219,7 +222,6 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     FileCoord.Name targetName = namer.createName("target_motifs");
     namer.createName("description");
     namer.createName("uuid");
-    Alph alph = null;
     boolean error = true; // detect errors
     Data data = new Data();
     try {
@@ -230,9 +232,24 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       data.description = jobDetails.getDescription(request);
       // get the query motifs
       data.queryMotifs =  (MotifDataSource)query.getMotifs(queryName, request, feedback);
-      if (data.queryMotifs != null) alph = data.queryMotifs.getAlphabet();
+      Alph queryAlph = (data.queryMotifs != null ? data.queryMotifs.getAlphabet() : null);
       // get the target motifs
-      data.targetMotifs =  target.getMotifs(targetName, request, feedback); //TODO check alphabet
+      data.targetMotifs =  target.getMotifs(targetName, request, feedback);
+      data.xalph = target.isAlphabetExpansionAllowed(request);
+      Alph targetAlph = (data.targetMotifs != null ? data.targetMotifs.getAlphabet() : null);
+      if (data.targetMotifs != null) targetAlph = data.targetMotifs.getAlphabet();
+      // check the motif alphabet
+      if (queryAlph != null && targetAlph != null && !queryAlph.equals(targetAlph)) {
+        if (data.xalph) {
+          if (Alph.checkCoreSubset(targetAlph, queryAlph) == 0) {
+            feedback.whine("The target motifs have the " + targetAlph +
+                " alphabet which is not a subset of the " + queryAlph + " alphabet.");
+          }
+        } else {
+          feedback.whine("The target motifs have the " + targetAlph +
+              " alphabet which is not the same as the query motifs' " + queryAlph + " alphabet.");
+        }
+      }
       // get the comparison function
       data.comparisonFunction = paramChoice(request, "comparison_function", "pearson", "ed", "sandelin");
       // get the cut-off threshold

@@ -995,7 +995,7 @@ public class MotifValidator {
 
   public static void main(String[] args) throws IOException, MotifParseException {
     if (args.length == 1) {
-      MotifStats stats = validateAsHTML(new FileInputStream(args[0]));
+      MotifStats stats = validate(new File(args[0]));
       System.out.print(stats);
     }
   }

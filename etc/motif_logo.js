@@ -292,6 +292,28 @@ Alphabet.prototype.equals = function(other) {
   }
   return true;
 };
+Alphabet.prototype.check_core_subset = function(super_alph) {
+  var complement_same = true;
+  var seen_set = {};
+  var sub_i, sub_symbol, super_i, super_symbol;
+  for (sub_i = 0; sub_i < this.ncore; sub_i++) {
+    sub_symbol = this.symbols[sub_i];
+    super_i = super_alph.encode[sub_symbol.symbol]; 
+    if (super_i == null) return 0;
+    super_symbol = super_alph.symbols[super_i];
+    if (seen_set[super_i]) return 0;
+    seen_set[super_i] = true;
+    // check complement
+    if (sub_symbol.complement != null && super_symbol.complement != null) {
+      if (super_alph.encode[sub_symbol.complement] != super_alph.encode[super_symbol.complement]) {
+        complement_same = false;
+      }
+    } else if (sub_symbol.complement != null || super_symbol.complement != null) {
+      complement_same = false;
+    }
+  }
+  return (complement_same ? 1 : -1);
+};
 // convert a sequence to its reverse complement
 Alphabet.prototype.invcomp_seq = function(seq) {
   "use strict";
@@ -343,7 +365,7 @@ Alphabet.prototype.as_text = function() {
     }
     return out;
   }
-  var out, i, j, c;
+  var out, i, j, c, sym;
   out = "";
   // output core symbols with 2 way complements
   for (i = 0; i < this.ncore; i++) {
@@ -364,6 +386,7 @@ Alphabet.prototype.as_text = function() {
     out += symbol_as_text(this.symbols[i]) + " = " + this.symbols[i].equals + "\n";
     if (typeof this.symbols[i].aliases === "string") {
       for (j = 0; j < this.symbols[i].aliases.length; j++) {
+        if (this.symbols[i].aliases.charAt(j) == this.symbols[i].symbol) continue;
         out += this.symbols[i].aliases.charAt(j) + " = " + this.symbols[i].equals + "\n";
       }
     }
@@ -372,6 +395,7 @@ Alphabet.prototype.as_text = function() {
   for (i = 0; i < this.ncore; i++) {
     if (typeof this.symbols[i].aliases === "string") {
       for (j = 0; j < this.symbols[i].aliases.length; j++) {
+        if (this.symbols[i].aliases.charAt(j) == this.symbols[i].symbol) continue;
         out += this.symbols[i].aliases.charAt(j) + " = " + this.symbols[i].symbol + "\n";
       }
     }
@@ -382,6 +406,7 @@ Alphabet.prototype.as_text = function() {
     out += symbol_as_text(this.symbols[i]) + " =\n";
     if (typeof this.symbols[i].aliases === "string") {
       for (j = 0; j < this.symbols[i].aliases.length; j++) {
+        if (this.symbols[i].aliases.charAt(j) == this.symbols[i].symbol) continue;
         out += this.symbols[i].aliases.charAt(j) + " =\n";
       }
     }
@@ -701,7 +726,7 @@ var AlphStd = {
       {"symbol": "G", "name": "Guanine", "colour": "FFB300"},
       {"symbol": "U", "name": "Uracil", "colour": "008000",
         "aliases": "T"},
-      {"symbol": "N", "name": "Any base", "equals": "ACGT", "aliases": "X"},
+      {"symbol": "N", "name": "Any base", "equals": "ACGU", "aliases": "X"},
       {"symbol": "V", "name": "Not U", "equals": "ACG"},
       {"symbol": "H", "name": "Not G", "equals": "ACU"},
       {"symbol": "D", "name": "Not C", "equals": "AGU"},

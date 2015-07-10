@@ -32,6 +32,8 @@ var MotifInput = function(container, options) {
   this.db_motif_count = 0;
   // get the source selector
   this.source = this.container.querySelector("select.motif_source");
+  // get the xalph option if available
+  this.xalph_input = this.container.querySelector("div.motif_xalph input");
   // get the text related parts
   // this selects the alphabet of the text motif editor
   this.text_alphabet = this.container.querySelector("select.motif_text_alphabet");
@@ -136,13 +138,14 @@ var MotifInput = function(container, options) {
   }
 };
 
-MotifInput.prototype.check = function(restrict_alphabets) {
+MotifInput.prototype.check = function(expected_alphabet) {
   "use strict";
-  var source, i, j, tmotif, exists, warnings, errors, alphabet;
+  var source, i, j, tmotif, exists, warnings, errors, alphabet, xalph;
   source = this.source.value;
   warnings = false;
   errors = false;
   alphabet = null;
+  xalph = (this.xalph_input != null ? this.xalph_input.checked : false);
   if (source == "text") {
     exists = /\S/.test(this.text_area.value);
     // check for problems
@@ -157,8 +160,7 @@ MotifInput.prototype.check = function(restrict_alphabets) {
       }
     }
     if (this.text_alphabet.value == "custom") {
-      //TODO FIXME set the alphabet from somewhere!
-      alphabet = null;
+      alphabet = this.cust_alphabet;
     } else {
       alphabet = AlphStd[this.text_alphabet.value];
     }
@@ -182,26 +184,38 @@ MotifInput.prototype.check = function(restrict_alphabets) {
     alert("Please correct errors in the " + this.options.field + ".");
     return false;
   }
+  if (alphabet == null) {
+    alert("Please input " + this.options.field + " alphabet.");
+    return false;
+  }
   if (warnings) {
     if (!confirm("There are warnings for the " + this.options.field + ". Continue anyway?")) {
       return false;
     }
   }
-  if (restrict_alphabets != null && alphabet != null) {
-    if (restrict_alphabets instanceof AlphabetType) {
-      if (!restrict_alphabets.match(alphabet)) {
+  if (expected_alphabet != null && expected_alphabet instanceof Alphabet) {
+    if (!expected_alphabet.equals(alphabet)) {
+      if (xalph) {
+        switch (alphabet.check_core_subset(expected_alphabet)) {
+          case 0:
+            alert("The " + this.options.field + " uses the " + 
+                alphabet + " alphabet which is not an expandable subset " +
+                "of the " + expected_alphabet + " alphabet used by the other inputs.");
+            return false;
+          case -1:
+            if (!confirm("Warning: the alphabet expansion for the " +
+                  this.options.field + " converts " + alphabet + " to " +
+                  expected_alphabet + " and requires changing complementing " +
+                  "rules. Continue anyway?")) {
+              return false;
+            }
+            break;
+        }
+      } else {
         alert("The " + this.options.field + " uses the " + 
             alphabet + " alphabet but to be compatibile " +
-            "with other inputs it should be " + 
-            restrict_alphabets + ".");
-        return false;
-      }
-    } else if (restrict_alphabets instanceof Alphabet) {
-      if (!restrict_alphabets.equals(alphabet)) {
-        alert("The " + this.options.field + " uses the " + 
-            alphabet + " alphabet but to be compatibile " +
-            "with other inputs it should be " + 
-            restrict_alphabets + ".");
+            "with other inputs it should be the " + 
+            expected_alphabet + " alphabet.");
 
         return false;
       }

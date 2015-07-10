@@ -37,6 +37,7 @@ public class ComponentMotifs extends PageComponent {
   private String registerFn;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
+  private boolean enableXAlph;
   private boolean enableDB;
   private boolean enableFilter;
   private DefaultOption defaultOption;
@@ -109,6 +110,7 @@ public class ComponentMotifs extends PageComponent {
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphType = getEnum(info, "alph_type", AlphType.class, AlphType.ANY_ALPHABET);
+    enableXAlph = info.containsSubtemplate("enable_xalph");
     enableDB = info.containsSubtemplate("enable_db");
     enableFilter = info.containsSubtemplate("enable_filter");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
@@ -174,6 +176,11 @@ public class ComponentMotifs extends PageComponent {
     } else {
       motifs.empty("cat_options");
       motifs.empty("db_section");
+    }
+    if (enableXAlph) {
+      motifs.getSub("xalph_section").set("prefix", prefix);
+    } else {
+      motifs.empty("xalph_section");
     }
 
     StringWriter buf = new StringWriter();
@@ -296,6 +303,10 @@ public class ComponentMotifs extends PageComponent {
       }
       return motifDB;
     }
+  }
+
+  public boolean isAlphabetExpansionAllowed(HttpServletRequest request) {
+    return paramBool(request, prefix + "_xalph");
   }
 
 }

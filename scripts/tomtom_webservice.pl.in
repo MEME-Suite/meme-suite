@@ -14,6 +14,7 @@ tomtom_webservice [options] <query motifs> <motif databases>
     -m <name>                     filter query motifs by name (id); repeatable
     -mi <index>                   filter query motifs by file order; repeatable
     -uptargets <file>             uploaded target motifs
+    -xalph                        allow expansion of the target motifs alphabet
     -incomplete_scores            don't included unaligned parts of the motif in scoring
     -niced                        run tomtom niced
     -help                         brief help message
@@ -84,6 +85,7 @@ my $qv = undef;
 my $ev = undef;
 my @query_names = ();
 my @query_indexes = ();
+my $xalph = 0; #FALSE
 my $incomplete_scores = 0; #FALSE
 my $niced = 0; #FALSE
 my $help = 0; #FALSE
@@ -105,6 +107,7 @@ $opts_ok = GetOptions(
   'm=s' => \@query_names,
   'mi=i' => \@query_indexes,
   'uptargets=s' => \$uptargets,
+  'xalph' => \$xalph,
   'incomplete_scores' => \$incomplete_scores,
   'niced' => \$niced,
   'help|?' => \$help
@@ -222,6 +225,7 @@ my @tomtom_args = ( '-no-ssc', '-oc', '.', '-verbosity', 1, '-min-overlap', 5, @
 push(@tomtom_args, '-dist', $dist) if (defined($dist));
 push(@tomtom_args, '-evalue', '-thresh', $ev) if (defined($ev));
 push(@tomtom_args, '-thresh', $qv) if (defined($qv));
+push(@tomtom_args, '-xalph') if ($xalph);
 push(@tomtom_args, '-incomplete-scores') if ($incomplete_scores);
 push(@tomtom_args, $queries, @targets);
 add_status_msg('Starting tomtom<br><code>' . stringify_args('tomtom', @tomtom_args) . '</code>', $msg_list);
