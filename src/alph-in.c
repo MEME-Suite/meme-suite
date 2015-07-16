@@ -87,7 +87,7 @@ struct alph_reader {
 // match a space (POSIX regular expressions require this monstrosity)
 #define S "[[:space:]]"
 // match a symbol (only alphabetic)
-#define SYM "[A-Za-z1-9\\.\\*\\-]"
+#define SYM "[A-Za-z1-9\\?\\.\\*\\-]"
 // match a 6 digit hexadecimal number
 #define COLOUR "[0-9A-Fa-f]{6}"
 // match quoted text with backslash escapes (should match a JSON string)
@@ -605,6 +605,10 @@ static void process_core(ALPH_READER_T *reader, const int64_t line_num,
     char symbol, char* name, int colour, char complement) {
   ALPH_SYM_T *sym;
   char sym_str[2];
+  if (symbol == '?') {
+    add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
+          "symbol '?' is reserved as a wildcard and can not be defined to have any other meaning"));
+  }
   sym = alph_sym_create(symbol, name, colour, complement, NULL);
   sym_str[0] = symbol;
   sym_str[1] = '\0';
@@ -672,6 +676,13 @@ static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
     if (rbtree_find(reader->core, sym_str) == NULL) {
       add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
             "required core symbol %c has not been defined", *eq_sym));
+    }
+  }
+  if (symbol == '?') {
+    // check it is a wildcard
+    if (strlen(comprise) != rbtree_size(reader->core)) {
+      add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
+            "symbol '?' is reserved as a wildcard and can not be defined to have any other meaning"));
     }
   }
   sym_str[0] = symbol;
