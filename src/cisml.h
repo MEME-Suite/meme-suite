@@ -24,6 +24,7 @@
 #include "xml-util.h"
 
 typedef struct cisml CISML_T;
+typedef struct cisml_match_it CISML_MATCH_IT_T;
 typedef struct multi_pattern MULTI_PATTERN_T;
 typedef struct multi_pattern_match MULTI_PATTERN_MATCH_T;
 typedef struct pattern PATTERN_T;
@@ -254,6 +255,13 @@ int get_cisml_num_patterns(CISML_T *cisml);
 PATTERN_T **get_cisml_patterns(CISML_T *cisml);
 
 /**********************************************************************
+  get_cisml_num_stored_matches
+
+  Gets the number of stored matches for all patterns in a cisml object.
+**********************************************************************/
+int get_cisml_num_stored_matches(CISML_T *cisml);
+
+/**********************************************************************
   add_cisml_multi_pattern
 
   Adds a pattern to the array of pointers to patterns in a cisml object.
@@ -266,6 +274,30 @@ void add_cisml_multi_pattern(CISML_T *cisml, MULTI_PATTERN_T* multi_pattern);
   Adds a pattern to the array of pointers to patterns in a cisml object.
 **********************************************************************/
 void add_cisml_pattern(CISML_T *cisml, PATTERN_T* pattern);
+
+/**********************************************************************
+  allocate_cisml_match_iterator
+
+  Constructor for an iterator used to traverse all matched elements
+  in in a cisml object. It stores the current index into the array of 
+  matched elements for each of the patterns in the CisML object.
+**********************************************************************/
+CISML_MATCH_IT_T *allocate_cisml_match_iterator(CISML_T *cisml);
+
+/**********************************************************************
+  free_cisml_match_iterator
+
+  Destructor for the CisML match iterator.
+**********************************************************************/
+void free_cisml_match_iterator(CISML_MATCH_IT_T *it);
+
+/**********************************************************************
+  cisml_match_iterator_next
+
+  Returns the next matched element from the CisML object.
+  Matches are returned in order of ascending p-value.
+***********************************************************************/
+MATCHED_ELEMENT_T *cisml_match_iterator_next(CISML_MATCH_IT_T *it);
 
 /**********************************************************************
   allocate_multi_pattern
@@ -671,12 +703,28 @@ int get_pattern_num_scanned_sequences(PATTERN_T *pattern);
 long get_pattern_num_scanned_positions(PATTERN_T *pattern);
 
 /**********************************************************************
-  get_pattern_num_matched_elements
+  get_pattern_num_stored_matches
 
-  Gets the total number of matched_element objects contained in a cisml
+  Gets the total number of matched element objects stored in a cisml
   pattern object.
 **********************************************************************/
-int get_pattern_num_matched_elements(PATTERN_T *pattern);
+int get_pattern_num_stored_matches(PATTERN_T *pattern);
+
+/**********************************************************************
+  get_pattern_stored_matches
+
+  Gets the array of matched element objects stored in a cisml
+  pattern object.
+**********************************************************************/
+MATCHED_ELEMENT_T **get_pattern_stored_matches(PATTERN_T *pattern);
+
+/**********************************************************************
+  get_pattern_matched_elements
+
+  Gets the array of matched_element objects contained in a cisml
+  pattern object.
+**********************************************************************/
+MATCHED_ELEMENT_T **get_pattern_matched_elements(PATTERN_T *pattern);
 
 /*************************************************************************
  * Calculate the q-values for each matched-element in this pattern
@@ -1071,6 +1119,20 @@ BOOLEAN_T has_matched_element_pvalue(MATCHED_ELEMENT_T *element);
 double get_matched_element_pvalue(MATCHED_ELEMENT_T* element);
 
 /**********************************************************************
+  has_matched_element_qvalue
+
+  Does a matched_element object have a qvalue?
+**********************************************************************/
+BOOLEAN_T has_matched_element_qvalue(MATCHED_ELEMENT_T *element);
+
+/**********************************************************************
+  get_matched_element_qvalue
+
+  Gets the qvalue member from a cisml matched_element object.
+**********************************************************************/
+double get_matched_element_qvalue(MATCHED_ELEMENT_T* element);
+
+/**********************************************************************
   set_matched_element_clusterid
 
   Sets the clusterid member in a cisml matched_element object.
@@ -1109,7 +1171,14 @@ void set_matched_element_strand(MATCHED_ELEMENT_T* element, char strand);
 
   Gets the strand member in a cisml matched_element object.
 **********************************************************************/
-char get_matched_element_strand(MATCHED_ELEMENT_T* element, char strand);
+char get_matched_element_strand(MATCHED_ELEMENT_T* element);
+
+/**********************************************************************
+  get_matched_element_scanned_seq
+
+  Returns the parent_scanned_sequence member in a matched_element object.
+**********************************************************************/
+SCANNED_SEQUENCE_T *get_matched_element_scanned_seq(MATCHED_ELEMENT_T* element);
 
 /**********************************************************************
   set_matched_element_sequence
