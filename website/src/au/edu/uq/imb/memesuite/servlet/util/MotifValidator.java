@@ -14,7 +14,6 @@ import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.data.MotifStats;
 import au.edu.uq.imb.memesuite.io.alph.AlphParser;
 import au.edu.uq.imb.memesuite.io.html.HDataEventType;
-import au.edu.uq.imb.memesuite.io.html.HDataHandlerAdapter;
 import au.edu.uq.imb.memesuite.io.html.HDataParseException;
 import au.edu.uq.imb.memesuite.io.html.HDataPullParser;
 

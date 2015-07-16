@@ -28,7 +28,7 @@
  * everywhere else.
  *
  * The only other place that should access the guts is alph-in.c/h which is
- * responsible for loading the alphabet from files.
+ * responsible for loading the alphabet from files and the unit-tests.
  */
 typedef struct {
   // as this structure is shared widely it uses reference counting
@@ -61,8 +61,7 @@ typedef struct {
   // The complements of core symbols only. Ambiguous symbols and core symbols
   // without complements will return 0.
   uint8_t* complement;
-  // The index of the wildcard entry or 0 if there is no wildcard.
-  // If there are multiple wildcards then this is the one first in the alphabet.
+  // The index of the wildcard entry
   uint8_t wildcard;
   // Encode a unsigned char to the index in the symbol array for all symbols and their aliases.
   // If a character is not a symbol/alias then it will encode to 0 (error state).
@@ -254,7 +253,7 @@ int alph_size_pairs(const ALPH_T *a);
 
 
 /*
- * Get the alphabet index of the wildcard if one exists or -1 if there is no wildcard
+ * Get the alphabet index of the wildcard
  */
 #define alph_wild(alph) ((alph)->wildcard - 1)
 

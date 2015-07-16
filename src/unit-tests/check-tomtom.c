@@ -17,7 +17,6 @@
 #include "../motif-spec.h"
 #include "../simple-getopt.h"
 #include "../pssm.h"
-#include "../tomtom.h"
 #include "../fitevd.h"
 
 static ALPH_T* DNA_ALPH = NULL;
@@ -86,10 +85,12 @@ int test_allr(MOTIF_T* a_motif,
   MATRIX_T* scores;
   scores = allocate_matrix(a_motif->length,
 			   b_motif->length);
+  int offset = 0;
   allr_scores(
 	      a_motif,
 	      b_motif,
 	      bg_freqs,
+              offset,
 	      &scores
 	      );
 
@@ -110,10 +111,12 @@ int test_pearson(MOTIF_T* a_motif,
   MATRIX_T* scores;
   scores = allocate_matrix(a_motif->length,
 			   b_motif->length);
+  int offset = 0;
   pearson_scores(
 		 a_motif,
 		 b_motif,
 		 bg_freqs,
+                 offset,
 		 &scores
 		 );
 

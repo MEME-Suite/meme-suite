@@ -1,3 +1,4 @@
+#include <stdarg.h>
 #include <stdlib.h>
 
 #include <check.h>
@@ -27,6 +28,32 @@
 
 VERBOSE_T verbosity;
 
+/*****************************************************************************
+ * Print a usage message with an optional reason for failure.
+ *****************************************************************************/
+static void usage(char *format, ...) {
+  va_list argp;
+  char *usage = 
+    "\n"
+    "Usage:\n"
+    "  unittests [options] [<test suite> [<test case>]]\n"
+    "Options:\n"
+    "  -no_fork Makes the test case easier to run in a debugger at the\n"
+    "            downside of making it vunerable to crashes.\n"
+    ;
+  if (format) {
+    va_start(argp, format);
+    vfprintf(stderr, format, argp);
+    va_end(argp);
+    fprintf(stderr, "\n");
+    fputs(usage, stderr);
+    fflush(stderr);
+  } else {
+    fputs(usage, stderr);
+  }
+  exit(EXIT_FAILURE);
+}
+
 int main (int argc, char **argv) {
   bool no_fork;
   SRunner *sr;
@@ -35,6 +62,7 @@ int main (int argc, char **argv) {
   const char *tcase;
   struct option args[] = {
     {"no_fork", no_argument, NULL, 'f'},
+    {"help", no_argument, NULL, 'h'},
     {NULL, 0, NULL, 0} // boundary indicator
   };
   sr = srunner_create(NULL);
@@ -69,6 +97,9 @@ int main (int argc, char **argv) {
       case 'f':
         no_fork = true;
         break;
+      case 'h':
+      case '?':
+        usage(NULL);
     }
   }
   tcase = NULL;

@@ -220,6 +220,21 @@ int rbtree_strcasecmp(const void *p1, const void *p2);
 void* rbtree_strcpy(void *p);
 
 /*
+ * rbtree_charcmp
+ * Utility function for using the red-black tree with pointers to characters.
+ * Returns the result of comparing two characters based on numeric value.
+ */
+int rbtree_charcmp(const void *p1, const void *p2);
+
+/*
+ * rbtree_charcpy
+ * Utility function for using the red-black tree with pointers to characters.
+ * Note that the free function can be used as the counterpart.
+ * Returns a malloc'ed copy of the passed char.
+ */
+void* rbtree_charcpy(void *p);
+
+/*
  * rbtree_intcmp
  * Utility function for using the red-black tree with pointers to integers.
  * Returns -1, 0 or 1 respectively if ints p1 < p2, p1 == p2 or p1 > p2.

@@ -55,20 +55,12 @@ int test_get_info_content_position
    MOTIF_T*  a_motif, 
    int       expected_value)
 {
-  int position = get_info_content_position(from_start,
-					   threshold,
-					   background,
-					   a_motif);
-  fprintf(
-    stderr, 
-    "calculated position = %d, expected position = %d\n", 
-    position,
-    expected_value
-  );
-  fail_unless(
-    position == expected_value,
-	  "Failure in information content threshold calculation"
-  );
+  int position;
+  position = get_info_content_position(from_start, threshold, background, a_motif);
+  ck_assert_msg(expected_value == position,
+    "Failure in information content threshold calculation: "
+    "calculated position = %d, expected position = %d\n",
+    position, expected_value);
   return(0);
 }
 
