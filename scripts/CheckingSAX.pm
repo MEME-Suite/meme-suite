@@ -17,6 +17,8 @@ our $RPT_OPT = 1; # optionaly occur once
 our $RPT_ALO = 2; # repeat one or more times
 our $RPT_ANY = 3; # repeat any number of times
 
+my $SAX_DEBUG = !!($ENV{'SAX_DEBUG'});
+
 sub new {
   my $classname = shift;
   my $self = {};
@@ -273,8 +275,15 @@ sub _error {
 sub _call {
   my $self = shift;
   my ($call, @args) = @_;
-  #print "CALL $call\n";
-  #print Dumper(@args);
+  if ($SAX_DEBUG) {
+    print "CALL $_[0](";
+    {
+      local $Data::Dumper::Terse = 1;
+      local $Data::Dumper::Indent = 0;
+      print Dumper(@_[1 .. $#_]);
+    }
+    print ")\n";
+  }
   if (defined($self->{handlers}->{$call}) && !$self->has_errors()) {
     $self->{handlers}->{$call}($self->{userdata}, @args);
   }

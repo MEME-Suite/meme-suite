@@ -6,7 +6,6 @@ use strict;
 use warnings;
 
 use CheckingSAX;
-use Data::Dumper;
 
 my $num_re = qr/^((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)$/;
 my $num_trim_re = qr/^\s*((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)\s*$/;
@@ -101,21 +100,6 @@ my $ST_START = [
 sub _xml_def {
   return $ST_START;
 }
-
-#
-# hook '_call' to print some debugging information
-#
-#sub _call {
-#  my $self = shift;
-#  print "CALL $_[0](";
-#  {
-#    local $Data::Dumper::Terse = 1;
-#    local $Data::Dumper::Indent = 0;
-#    print Dumper(@_[1 .. $#_]);
-#  }
-#  print ")\n";
-#  $self->SUPER::_call(@_);
-#}
 
 sub _init {
   my $self = shift;

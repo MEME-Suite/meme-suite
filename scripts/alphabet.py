@@ -255,9 +255,9 @@ class AlphabetReader(object):
 
     def __init__(self):
         # define some regular expression parts
-        qr_sym = "[A-Za-z0-9\.\*\-]"
+        qr_sym = "[A-Za-z0-9?.*-]"
         qr_colour = "[0-9a-fA-F]{6}"
-        qr_name = '("(?:[^\\\\"]+|\\\\["\\/bfnrt]|\\\\u[0-9A-Fa-f]{4})*")'
+        qr_name = '("(?:[^\\\\"]+|\\\\["\\\\/bfnrt]|\\\\u[0-9A-Fa-f]{4})*")'
         qr_core = '(' + qr_sym + ')(?:\\s+' + qr_name + ')?(?:\\s+(' + qr_colour + '))?'
         # define some regular expressions
         self.header_re = re.compile('^\\s*ALPHABET\\s+v1(?:\\s+' + qr_name + ')?\\s*$')
@@ -323,6 +323,14 @@ class AlphabetReader(object):
         # sort the symbols
         self.core_syms.sort()
         self.ambig_syms.sort()
+
+    def _createWildcardIfMissing(self):
+        """Tries to find a wildcard but if none exists then creates one"""
+        if len(self.ambig_syms) == 0 or len(self.ambig_syms[0].comprise) != len(self.core_syms):
+            print >> sys.stderr, ("Warning: wildcard symbol automatically generated")
+            wildcard = AlphabetReaderSymbol('?', None, None, comprise = ''.join([sym.symbol for sym in self.core_syms]))
+            self.ambig_syms.insert(0, wildcard)
+            self.sym_lookup['?'] = wildcard
 
     def _setMissingColours(self):
         """Assigns colours to any core symbols that don't have one"""
@@ -429,7 +437,10 @@ class AlphabetReader(object):
         # check any comprising symbols are defined, 
         # we can do this because core symbols must be defined before ambiguous symbols
         if comprise != None:
-            comprise = ''.join(sorted(comprise, cmp=alphabetSymbolCompare))
+            # sort
+            compriseList = sorted(comprise, cmp=alphabetSymbolCompare)
+            # filter out duplicates
+            comprise = ''.join([e for i, e in enumerate(compriseList) if i == 0 or compriseList[i-1] != e])
             for sym in comprise:
                 comprise_obj = self.sym_lookup.get(sym)
                 if comprise_obj == None:
@@ -438,6 +449,11 @@ class AlphabetReader(object):
                     raise AlphabetParseError("referenced symbol " + sym + " is ambiguous")
         elif self.seen_ambig:
             raise AlphabetParseError("unexpected core symbol (as ambiguous symbols seen)")
+        # enforce the restriction that ? may only be a wildcard
+        if symbol == "?":
+            # check that this is the wildcard
+            if comprise == None or comprise != ''.join(sorted([sym.symbol for sym in self.core_syms], cmp=alphabetSymbolCompare)):
+                raise AlphabetParseError("symbol ? is reserved for wildcards only")
         # check for lower and upper case letters
         if symbol.islower():
             self.seen_lc = True
@@ -524,6 +540,7 @@ class AlphabetReader(object):
         if not(self.seen_ambig):
             self._checkComplements()
         self._mergeAliases()
+        self._createWildcardIfMissing()
         self._setMissingComplements()
         self._setMissingColours()
         self.parsed = True

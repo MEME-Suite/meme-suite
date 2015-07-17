@@ -250,6 +250,8 @@ class TestAlphabetFunctions(unittest.TestCase):
         self.assertEqual(alph.findSymbol("C"), 'C')
         self.assertEqual(alph.findSymbol("G"), 'G')
         self.assertEqual(alph.findSymbol("T"), 'T')
+        # test alias of core symbol
+        self.assertEqual(alph.findSymbol("U"), 'T')
         # test combining with ambiguity characters
         self.assertEqual(alph.findSymbol("MR"), 'V')
         self.assertEqual(alph.findSymbol("kA"), 'D')

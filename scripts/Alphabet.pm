@@ -10,7 +10,7 @@ require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT_OK = qw(dna protein);
 
-my $SYM_RE = qr/[A-Za-z0-9\.\*\-]/;
+my $SYM_RE = qr/[A-Za-z0-9\?\.\*\-]/;
 my $COLOUR_RE = qr/[0-9A-Fa-f]{6}/;
 my $NAME_RE = qr/"((?:[^\\"]+|\\["\/bfnrt]|\\u[0-9A-Fa-f]{4})*)"/;
 my $CORE_RE = qr/($SYM_RE)(?:\s+$NAME_RE)?(?:\s+($COLOUR_RE))?/;
@@ -75,6 +75,11 @@ sub parse_header {
   $self->{seen_header} = 1; #TRUE
 }
 
+sub uniq {
+  my %seen;
+  grep !$seen{$_}++, @_;
+}
+
 sub parse_symbol {
   my $self = shift;
   my ($sym, $name, $colour, $complement, $comprise, $aliases) = @_;
@@ -93,6 +98,7 @@ sub parse_symbol {
   if (defined($comprise)) { # ambiguous symbol
     my @equals = split //, $comprise;
     @equals = sort _symbol_cmp @equals;
+    @equals = &uniq(@equals);
     for (my $i = 0; $i < scalar(@equals); $i++) {
       my $csym = $self->{sym_lookup}->{$equals[$i]};
       if (!defined($csym)) {
@@ -104,7 +110,11 @@ sub parse_symbol {
     $symbol->{comprise} = join('', @equals);
     push(@{$self->{ambig_syms}}, $symbol);
     $self->{seen_ambig} = 1;
+    if ($sym eq '?' && length($symbol->{comprise}) < scalar(@{$self->{core_syms}})) {
+      $self->_error('symbol ? is reserved as a wildcard');
+    }
   } else { # core symbol
+    $self->_error('symbol ? is reserved as a wildcard') if ($sym eq '?');
     $self->_error('unexpected core symbol (as ambiguous symbols seen)') if ($self->{seen_ambig});
     $symbol->{complement} = $complement;
     push(@{$self->{core_syms}}, $symbol);
@@ -150,8 +160,17 @@ sub parse_done {
   my $self = shift;
   die("Already finished parsing") if $self->{parsed};
   # now sort the symbols
-  @{$self->{core_syms}} = sort { &_symbol_cmp($a->{sym}, $b->{sym}) } @{$self->{core_syms}};
-  @{$self->{ambig_syms}} = sort { &_symbol_cmp($a->{comprise}, $b->{comprise}) } @{$self->{ambig_syms}};
+  @{$self->{core_syms}} = sort _symobj_cmp @{$self->{core_syms}};
+  @{$self->{ambig_syms}} = sort _symobj_cmp @{$self->{ambig_syms}};
+  # check if there is a wildcard
+  if (scalar(@{$self->{ambig_syms}}) == 0 || length($self->{ambig_syms}->[0]->{comprise}) != scalar(@{$self->{core_syms}})) {
+    warn("Warning: wildcard symbol automatically generated\n");
+    my $wildcard_comprise = '';
+    for (my $i = 0; $i < scalar(@{$self->{core_syms}}); $i++) {
+      $wildcard_comprise .= $self->{core_syms}->[$i]->{sym};
+    }
+    unshift(@{$self->{ambig_syms}}, {sym => '?', aliases => [], comprise => $wildcard_comprise});
+  }
   # create the final list of symbols and determine aliases
   my %comprise_lookup = ();
   $self->{ncore} = scalar(@{$self->{core_syms}});
@@ -880,6 +899,59 @@ sub _symbol_cmp($$) {
   } else {
     return 1;
   }
+}
+
+sub _symobj_cmp($$) {
+  my ($sym1, $sym2) = @_;
+  my ($ret);
+  # compare comprise
+  if (defined($sym1->{comprise}) && defined($sym2->{comprise})) {
+    $ret = &_symbol_cmp($sym1->{comprise}, $sym2->{comprise});
+    return $ret if $ret != 0;
+  } elsif (defined($sym1->{comprise})) {
+    return 1; # sym2 first because it is a core symbol
+  } elsif (defined($sym2->{comprise})) {
+    return -1; # sym1 first because it is a core symbol
+  }
+  # compare symbol
+  $ret = &_symbol_cmp($sym1->{sym}, $sym2->{sym});
+  return $ret if $ret != 0;
+  # compare complement
+  if (defined($sym1->{complement}) && defined($sym2->{complement})) {
+    $ret = &_symbol_cmp($sym1->{complement}, $sym2->{complement});
+    return $ret if $ret != 0;
+  } elsif (defined($sym1->{complement})) {
+    return 1;
+  } elsif (defined($sym2->{complement})) {
+    return -1;
+  }
+  # compare aliases
+  if (scalar(@{$sym1->{aliases}}) != scalar(@{$sym2->{aliases}})) {
+    # sort length decending
+    return scalar(@{$sym2->{aliases}}) <=> scalar(@{$sym1->{aliases}});
+  }
+  for (my $i = 0; $i < scalar(@{$sym1->{aliases}}); $i++) {
+    $ret = &_symbol_cmp($sym1->{aliases}->[$i], $sym2->{aliases}->[$i]);
+    return $ret if $ret != 0;
+  }
+  # compare name
+  if (defined($sym1->{name}) && defined($sym2->{name})) {
+    $ret = $sym1->{name} cmp $sym2->{name};
+    return $ret if $ret != 0;
+  } elsif (defined($sym1->{name})) {
+    return 1;
+  } elsif (defined($sym2->{name})) {
+    return -1;
+  }
+  # compare colour
+  if (defined($sym1->{colour}) && defined($sym2->{colour})) {
+    return $sym1->{colour} <=> $sym2->{colour};
+  } elsif (defined($sym1->{colour})) {
+    return 1;
+  } elsif (defined($sym2->{colour})) {
+    return -1;
+  }
+  return 0;
 }
 
 #

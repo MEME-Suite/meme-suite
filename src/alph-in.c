@@ -1000,7 +1000,7 @@ static void create_wildcard_if_missing(ALPH_READER_T *reader) {
   // lookup/create the wildcard
   node = rbtree_lookup(reader->merged, core_syms, true, &created);
   if (created) {
-    sym = alph_sym_create('?', NULL, 0, '?', core_syms);
+    sym = alph_sym_create('?', NULL, -1, '\0', core_syms);
     rbtree_set(reader->merged, node, sym);
     add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, -1, -1, "wildcard symbol automatically generated"));
   } else {
@@ -1017,9 +1017,9 @@ void alph_reader_done(ALPH_READER_T *reader) {
   if (!reader->is_done) {
     if (reader->state != STATE_AMBIG) check_complements(reader);
     merge_aliases(reader);
+    create_wildcard_if_missing(reader);
     set_missing_colours(reader);
     set_missing_complements(reader);
-    create_wildcard_if_missing(reader);
   }
   reader->is_done = true;
 }

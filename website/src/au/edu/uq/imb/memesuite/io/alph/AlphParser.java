@@ -6,7 +6,6 @@ import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.text.ParseException;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -18,7 +17,7 @@ import java.util.regex.Pattern;
  * otherwise the more specific calls to parseHeader, parseSymbol and parseDone will be needed.
  */
 public class AlphParser {
-  private static final String SYMBOL_RX = "[A-Za-z0-9\\.\\*\\-]";
+  private static final String SYMBOL_RX = "[A-Za-z0-9\\?\\.\\*\\-]";
   private static final String COLOUR_RX = "[A-Fa-f0-9]{6}";
   private static final String NAME_RX = "\"((?:[^\\\\\"]+|\\\\[\"\\/bfnrt]|\\\\u[0-9A-Fa-f]{4})*)\"";
   private static final String CORE_RX = "(" + SYMBOL_RX + ")(?:\\s+" + NAME_RX + ")?(?:\\s+(" + COLOUR_RX + "))?";
@@ -37,7 +36,7 @@ public class AlphParser {
   private boolean seenUpperCase = false;
   private boolean seenLowerCase = false;
   private Set<Character> allSymbols = new TreeSet<Character>();
-  private Set<Character> coreSymbols = new TreeSet<Character>();
+  private SortedSet<Character> coreSymbols = new TreeSet<Character>(Alph.SYM_COMPARATOR);
   private Map<SortedSet<Character>,List<Symbol>> symbolMap = new TreeMap<SortedSet<Character>, List<Symbol>>(new SymSetComparator());
 
   /**
@@ -224,6 +223,10 @@ public class AlphParser {
       key.add(sym);
       key = Collections.unmodifiableSortedSet(key);
     }
+    if (sym == '?' && (comprise == null || comprise.size() != coreSymbols.size())) {
+      parseError(AlphParseExceptionType.RESERVED_SYMBOL, sym);
+      return;
+    }
     if (symbolMap.containsKey(key)) {
       List<Symbol> symbols = symbolMap.get(key);
       symbols.add(symbol);
@@ -312,6 +315,10 @@ public class AlphParser {
       }
       // the first symbol will define the core sym, the complement and for an ambiguous symbol the comprising symbols
       compriseMap.put(entry.getKey(), new Symbol(symbols.get(0), aliases, name, colour));
+    }
+    // add a wildcard if one is missing
+    if (!compriseMap.containsKey(coreSymbols)) {
+      compriseMap.put(coreSymbols, new Symbol('?', Collections.singleton('?'), null, null, null, coreSymbols));
     }
     // once we have merged all the aliases then complements need to be extended to the ambiguous symbols
     outer:
@@ -586,11 +593,22 @@ public class AlphParser {
   }
 
   public enum AlphParseExceptionType {
-    UNKNOWN_PATTERN,
-    HEADER_REDEFINED,
-    CORE_AFTER_AMBIG,
-    UNKNOWN_SYMBOL,
-    REDEFINED_SYMBOL
+    UNKNOWN_PATTERN("the text does not match a known pattern"),
+    HEADER_REDEFINED("the header has been listed more than once"),
+    CORE_AFTER_AMBIG("the core symbol must be listed before any ambiguous symbols"),
+    UNKNOWN_SYMBOL("the core symbol is unknown, all core symbols must be listed before ambiguous symbols"),
+    REDEFINED_SYMBOL("the symbol has already been defined"),
+    RESERVED_SYMBOL("the question mark '?' has been reserved for use as a wildcard only");
+
+    final String description;
+
+    private AlphParseExceptionType(String description) {
+      this.description = description;
+    }
+
+    public String toString() {
+      return description;
+    }
   }
 
   public class SymSetComparator implements Comparator<SortedSet<Character>> {

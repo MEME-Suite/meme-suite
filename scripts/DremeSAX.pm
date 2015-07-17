@@ -6,7 +6,6 @@ use strict;
 use warnings;
 
 use CheckingSAX;
-use Data::Dumper;
 
 my $num_re = qr/^((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)$/;
 my $num_trim_re = qr/^\s*((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)\s*$/;
@@ -17,7 +16,7 @@ my $float_trim_re = qr/^\s*(\d+(?:\.\d+)?)\s*$/;
 my $trim_re = qr/^\s*(.*?)\s*$/;
 my $text_re = qr/^(.*\S.*)$/;
 my $nospace_re = qr/^(\S+)$/;
-my $allowed_sym_re = qr/[A-Za-z0-9\.\*\-]/;
+my $allowed_sym_re = qr/[!-~]/; # Allow all visible ASCII
 my $sym_re = qr/^($allowed_sym_re)$/;
 my $syms_re = qr/^($allowed_sym_re+)$/;
 my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
@@ -110,21 +109,6 @@ sub _init {
   my $self = shift;
   $self->{alphabet_atrs} = [];
   $self->SUPER::_init(@_);
-}
-
-#
-# hook '_call' to print some debugging information
-#
-sub _call {
-  my $self = shift;
-  print "CALL $_[0](";
-  {
-    local $Data::Dumper::Terse = 1;
-    local $Data::Dumper::Indent = 0;
-    print Dumper(@_[1 .. $#_]);
-  }
-  print ")\n";
-  $self->SUPER::_call(@_);
 }
 
 sub _watch_ele_letter {

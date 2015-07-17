@@ -22,7 +22,7 @@ my $float_trim_re = qr/^\s*(\d+(?:\.\d+)?)\s*$/;
 my $trim_re = qr/^\s*(.*?)\s*$/;
 my $text_re = qr/^(.*\S.*)$/;
 my $nospace_re = qr/^(\S+)$/;
-my $sym_re = qr/[A-Za-z0-9\.\*\-]/;
+my $sym_re = qr/[A-Za-z0-9\?\.\*\-]/;
 my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
 
 my $ST_IN_SITE = [{ELE => 'letter_ref', RPT => $RPT_ALO, ATRS => [
