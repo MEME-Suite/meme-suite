@@ -413,28 +413,52 @@ void read_motifs(
    * READING THE MOTIFS
    **********************************************/
 
-  MREAD_T *mread = mread_create(
-      options->motif_filename, 
-      OPEN_MFILE | CALC_AMBIGS
-    );
-  mread_set_bg_source(mread, "motif-file");
-  mread_set_pseudocount(mread, pseudocount);
-  has_reverse_strand = (mread_get_strands(mread) == 2);
-  motifs = rbtree_create(motif_num_cmp, rbtree_intcpy, free, NULL, destroy_motif);
+  if (options->motif_format == MEME_FORMAT) {
+    MREAD_T *mread = mread_create(
+        options->motif_filename, 
+        OPEN_MFILE | CALC_AMBIGS
+      );
+    mread_set_bg_source(mread, "motif-file");
+    mread_set_pseudocount(mread, pseudocount);
+    has_reverse_strand = (mread_get_strands(mread) == 2);
+    motifs = rbtree_create(motif_num_cmp, rbtree_intcpy, free, NULL, destroy_motif);
 
-  int motif_i, rc_motif_i, strands;
-  for (motif_i = 1, rc_motif_i = -1; mread_has_motif(mread); ++motif_i, --rc_motif_i) {
-    motif = mread_next_motif(mread);
-    rbtree_make(motifs, &motif_i, motif);
-    if (has_reverse_strand) {
-      rbtree_make(motifs, &rc_motif_i, dup_rc_motif(motif));
+    int motif_i, rc_motif_i, strands;
+    for (motif_i = 1, rc_motif_i = -1; mread_has_motif(mread); ++motif_i, --rc_motif_i) {
+      motif = mread_next_motif(mread);
+      rbtree_make(motifs, &motif_i, motif);
+      if (has_reverse_strand) {
+        rbtree_make(motifs, &rc_motif_i, dup_rc_motif(motif));
+      }
     }
-  }
-  *background = mread_get_background(mread);
-  mread_destroy(mread);
+    *background = mread_get_background(mread);
+    mread_destroy(mread);
 
-  // Turn tree into simple array
-  motif_tree_to_array(motifs, motif_array, num_motifs);
+    // Turn tree into simple array
+    motif_tree_to_array(motifs, motif_array, num_motifs);
+    rbtree_destroy(motifs);
+  }
+  else if (options->motif_format == TRANSFAC_FORMAT) {
+    ARRAYLST_T *tfac_motifs = read_motifs_from_transfac_file(options->motif_filename);
+    *background = get_background(DNA_ALPH, options->bg_filename);
+    ARRAYLST_T *meme_motifs = convert_transfac_motifs_to_meme_motifs(
+        TRUE, 
+        pseudocount, 
+        *background, 
+        tfac_motifs
+      );
+    add_reverse_complements(meme_motifs);
+    motif_list_to_array(meme_motifs, motif_array, num_motifs);
+    arraylst_destroy(NULL, meme_motifs);
+    arraylst_destroy(free_transfac_motif, tfac_motifs);
+  }
+  else {
+    die("Unrecognized motif format. MCAST only support MEME and TRANSFAC");
+  }
+
+  if (*num_motifs <= 0) {
+    die("No motifs could be read from %s.", options->motif_filename);
+  }
 
   // Check the alphabet used by the motifs
   ALPH_T alphabet = get_motif_alph(motif_at(*motif_array, 0));
@@ -442,7 +466,6 @@ void read_motifs(
     die("The provided motifs don't seem to be from DNA.");
   }
 
-  rbtree_destroy(motifs);
 
 }
 
