@@ -130,6 +130,26 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
   }
 
   /**
+   * Returns the name of the alphabet or if a name is not given then the string of core symbols.
+   * @return a user readable representation of the alphabet.
+   */
+  public String toString() {
+    if (locked) {
+      if (name != null) {
+        return name;
+      } else {
+        StringBuilder builder = new StringBuilder();
+        for (Symbol symbol : symbols) {
+          if (symbol.isCore()) builder.append(symbol.sym);
+        }
+        return builder.toString();
+      }
+    } else {
+      return super.toString() + " (construction incomplete!)";
+    }
+  }
+
+  /**
    * Returns the symbol with the given index.
    * @return the symbol object.
    */
