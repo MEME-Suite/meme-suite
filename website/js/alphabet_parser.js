@@ -26,7 +26,7 @@ var AlphabetParser = function(handler) {
   this.allSymbols = {};
   this.symbolMap = {};
   // regular expressions
-  var SYMBOL_RX = "[A-Za-z0-9\\.\\*\\-]";
+  var SYMBOL_RX = "[A-Za-z0-9\\?\\.\\*\\-]";
   var COLOUR_RX = "[A-Fa-f0-9]{6}";
   var NAME_RX = function(group) {
     // This strange combinatination of lookahead and back-reference is designed
@@ -96,7 +96,9 @@ AlphabetParser.prototype.parse_symbol = function(sym, features) {
   var comprise = null;
   if (features.comprise != null && features.comprise != "") {
     if (!this.SYMBOLS_RE.test(features.comprise)) this._parse_error("Comprise invalid");
+    // sort and remove duplicates
     comprise = features.comprise.split("").sort(AlphabetParser.sym_compare);
+    comprise = comprise.filter(function (item, pos, ary) { return pos == 0 || item != ary[pos - 1]; });
   }
   var aliases = [];
   if (features.aliases != null && features.aliases != "") {
@@ -140,6 +142,10 @@ AlphabetParser.prototype.parse_symbol = function(sym, features) {
     }
     key = sym;
     this.ncore++;
+  }
+  if (sym == '?' && (comprise == null || comprise.length != this.ncore)) {
+    this._parse_error("Symbol '?' is reserved for use as a wildcard only.");
+    return;
   }
   if (this.symbolMap[key] == null) {
     this.symbolMap[key] = [];
@@ -215,6 +221,30 @@ AlphabetParser.prototype._parse_done_merge_aliases = function() {
   }
   // update the symbol map
   this.symbolMap = mergedSymbolMap;
+};
+
+AlphabetParser.prototype._parse_done_create_wildcard_if_missing = function() {
+  "use strict";
+  var sym;
+  var comprise = [];
+  for (sym in this.coreSymbols) {
+    if (!this.coreSymbols.hasOwnProperty(sym)) continue;
+    comprise.push(sym);
+  }
+  comprise.sort(AlphabetParser.sym_compare);
+  var key = comprise.join("");
+  if (this.symbolMap[key] == null) {
+    var symbol = {
+      "sym": '?',
+      "aliases": ['?'],
+      "name": null,
+      "colour": 0,
+      "complement": null,
+      "comprise": comprise
+    };
+    this.symbolMap[key] = symbol;
+    this.allSymbols['?'] = true;
+  }
 };
 
 //
@@ -295,6 +325,7 @@ AlphabetParser.prototype.parse_done = function() {
   if (this.error) throw new Error("An error occurred previously");
   var i, key, symbol;
   this._parse_done_merge_aliases();
+  this._parse_done_create_wildcard_if_missing();
   this._parse_done_set_missing_colours();
   // create the final variables which will actually be used
   var symbols = [];
@@ -314,7 +345,7 @@ AlphabetParser.prototype.parse_done = function() {
     var symObj = {"symbol": symbol.sym};
     if (symbol.aliases.length > 0) symObj.aliases = symbol.aliases.join("");
     if (symbol.name != null) symObj.name = symbol.name;
-    if (symbol.colour != 0) symObj.colour = ("000000" + symbol.colour.toString(16)).substr(-6);
+    if (symbol.colour != 0) symObj.colour = ("000000" + symbol.colour.toString(16)).substr(-6).toUpperCase();
     if (symbol.complement != null) symObj.complement = symbol.complement;
     if (symbol.comprise != null) symObj.equals = symbol.comprise.join("");
     obj.symbols.push(symObj);
