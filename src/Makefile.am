@@ -501,6 +501,8 @@ EXTRA_DIST = \
   empirical-qvalue.h \
   evomodel.h \
   fasta-io.h \
+  fimo.h \
+  fimo-html-string.h \
   fimo-output.h \
   fisher_exact.h \
   fcodon.h \
