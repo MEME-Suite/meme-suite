@@ -264,6 +264,7 @@ size_t get_mcast_match_stop(MCAST_MATCH_T *match);
  ***********************************************************************/
 MOTIF_HIT_T *allocate_motif_hit(
   char *motif_id, 
+  int motif_index,
   char *seq, 
   char strand, 
   size_t start, 
@@ -345,11 +346,11 @@ double get_motif_hit_pvalue(MOTIF_HIT_T* motif_hit);
 void print_mcast_match(FILE *output, void *m);
 
 /**********************************************************************
-  print_cisml_from_mcast_matches
+  print_mcast_results_as_cisml
 
-  Print a heap of mcast_matches asCisML XML
+  Print an array of mcast_matches as CisML XML
 **********************************************************************/
-void print_mcast_matches_as_cisml(
+void mcast_print_results_as_cisml(
   BOOLEAN_T stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
@@ -357,11 +358,41 @@ void print_mcast_matches_as_cisml(
 );
 
 /**********************************************************************
-  print_mcast_matches_as_text
+  print_mcast_results_as_gff
 
-  Print a heap of mcast_matches as plain text.
+  Print an array of mcast_matches as gff.
 **********************************************************************/
-void print_mcast_matches_as_text(
+void mcast_print_results_as_gff(
+  BOOLEAN_T stats_available,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
+  MHMMSCAN_OPTIONS_T *options
+);
+
+/**********************************************************************
+  print_mcast_results_as_html
+
+  Print an array of mcast_matches as HTML.
+**********************************************************************/
+void mcast_print_results_as_html(
+  MCAST_MATCH_T **mcast_matches,
+  int num_matches,
+  BOOLEAN_T stats_available,
+  ARRAY_T *bgfreq,
+  MOTIF_T *motifs,
+  int num_motifs,
+  int num_seqs, 
+  long num_residues,
+  double duration,
+  MHMMSCAN_OPTIONS_T *options
+);
+
+/**********************************************************************
+  print_mcast_results_as_text
+
+  Print an array of mcast_matches as plain text.
+**********************************************************************/
+void mcast_print_results_as_text(
   BOOLEAN_T stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,

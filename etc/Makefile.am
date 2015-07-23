@@ -78,11 +78,7 @@ NORMAL_ETC_FILES = \
   hmm-text.xsl \
   job_status.tmpl \
   mast-to-html.xsl \
-  mcast-to-gff3.xsl \
-  mcast-to-html.xsl \
-  mcast-to-text.xsl \
-  mcast-to-bed.xsl \
-  mcast-to-wiggle.xsl \
+	mcast.template.html \
   meme.css \
   meme_template.html \
   meme_template.css \

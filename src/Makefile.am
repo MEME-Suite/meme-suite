@@ -71,6 +71,7 @@ PROGS = \
   glam2scan \
   gomo \
   gomo_highlight \
+	import-html-template \
   llr \
   mast \
   mast2txt \
@@ -126,6 +127,7 @@ libcommon_la_SOURCES = \
   empirical-qvalue.c \
   evomodel.c \
   fasta-io.c \
+  fitevd.c \
   gendb.c \
   hash_alph.c \
   hash_table.c \
@@ -141,7 +143,7 @@ libcommon_la_SOURCES = \
   mast-util.c \
   match.c \
   matrix.c \
-  mcast_match.c \
+  mcast-match.c \
   meme-sax.c \
   metameme.c \
   mhmm.c \
@@ -264,9 +266,9 @@ fasta_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_io_LDADD = libcommon.la
 fasta_io_SOURCES = fasta-io.c
 
-fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
-fimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
-fimo_SOURCES = fimo.c
+fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+fimo_LDADD = libcommon.la $(LIBXML2_LIBS)
+fimo_SOURCES = fimo.c fimo-output.c
 
 fisher_exact_CFLAGS = -DFE_MAIN $(AM_CFLAGS)
 fisher_exact_LDADD = libcommon.la 
@@ -349,6 +351,10 @@ gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
 gomo_highlight_LDADD = libcommon.la
 gomo_highlight_SOURCES = gomo_highlight.c
 
+import_html_template_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+import_html_template_LDADD = libcommon.la $(LIBXML2_LIBS)
+import_html_template_SOURCES = import-html-template.c
+
 mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 mast_SOURCES = \
@@ -362,9 +368,7 @@ mast2txt_SOURCES = \
 
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
-mcast_SOURCES = \
-  mcast.c \
-  fitevd.c
+mcast_SOURCES = mcast.c mcast-html.c
 
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la
@@ -497,6 +501,7 @@ EXTRA_DIST = \
   empirical-qvalue.h \
   evomodel.h \
   fasta-io.h \
+  fimo-output.h \
   fisher_exact.h \
   fcodon.h \
   fitevd.h \
@@ -549,7 +554,9 @@ EXTRA_DIST = \
   mast.h \
   match.h \
   matrix.h \
-  mcast_match.h \
+  mcast-html.h \
+  mcast-html-string.h \
+  mcast-match.h \
   meme-dtd.h \
   meme.h \
   meme-sax.h \

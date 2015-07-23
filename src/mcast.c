@@ -29,7 +29,8 @@
 #include "heap.h"
 #include "io.h"
 #include "log-hmm.h"
-#include "mcast_match.h"
+#include "mcast-html.h"
+#include "mcast-match.h"
 #include "mhmm.h"
 #include "mhmms.h"
 #include "mhmm-state.h"
@@ -39,6 +40,7 @@
 #include "object-list.h"
 #include "prior-reader-from-psp.h"
 #include "prior-reader-from-wig.h"
+#include "qvalue.h"
 #include "red-black-tree.h"
 #include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
@@ -51,6 +53,8 @@ char *OUTPUT_DIRNAME;
 typedef enum { MEME_FORMAT, TRANSFAC_FORMAT } MOTIF_FORMAT_T;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+const int IGNORE_QUERY_LENGTH = 1;
 
 typedef struct mcast_options {
 
@@ -75,6 +79,7 @@ typedef struct mcast_options {
   double e_thresh;
   double p_thresh;
   double q_thresh;
+  OUTPUT_THRESH_TYPE_T output_thresh_type;
 
   MOTIF_FORMAT_T motif_format;
 
@@ -108,6 +113,7 @@ static void process_command_line(
   options->e_thresh = 10.0;
   options->p_thresh = 1.0;
   options->q_thresh = 1.0;
+  options->output_thresh_type = EVALUE;
   options->motif_pthresh = 0.0005;
   options->use_synth = FALSE;
 
@@ -214,6 +220,7 @@ static void process_command_line(
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
     } else if (strcmp(option_name, "output-ethresh") == 0) {
+      options->output_thresh_type = EVALUE;
       options->e_thresh = atof(option_value);
       if (options->e_thresh <= 0.0) {
         die("E-value threshold must be positve!");
@@ -221,6 +228,7 @@ static void process_command_line(
       options->p_thresh = 1.0;
       options->q_thresh = 1.0;
     } else if (strcmp(option_name, "output-pthresh") == 0) {
+      options->output_thresh_type = PVALUE;
       options->e_thresh = DBL_MAX;
       options->p_thresh = atof(option_value);
       if (options->p_thresh < 0.0 || options->p_thresh > 1.0) {
@@ -233,6 +241,7 @@ static void process_command_line(
         die("alpha must be between 0.0 and 1.0!");
       }
     } else if (strcmp(option_name, "output-qthresh") == 0) {
+      options->output_thresh_type = QVALUE;
       options->e_thresh = 1.0;
       options->p_thresh = 1.0;
       options->q_thresh = atof(option_value);
@@ -327,49 +336,12 @@ static void build_scan_options_from_mcast_options(
         scan_options->CISML_FILENAME
       );
   const char *etc_dir = get_meme_etc_dir();
-  const char* CSS_STYLESHEET = "meme.css.xsl";
-  scan_options->css_stylesheet_path 
-    = make_path_to_file(etc_dir, CSS_STYLESHEET);
-  scan_options->css_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, CSS_STYLESHEET);
-  const char* CONSTANTS_STYLESHEET = "constants.xsl";
-  scan_options->constants_stylesheet_path
-    = make_path_to_file(etc_dir, CONSTANTS_STYLESHEET);
-  scan_options->constants_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, CONSTANTS_STYLESHEET);
-  const char* BLOCK_DIAGRAM_STYLESHEET = "block-diagram.xsl";
-  scan_options->diagram_stylesheet_path 
-    = make_path_to_file(etc_dir, BLOCK_DIAGRAM_STYLESHEET);
-  scan_options->diagram_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, BLOCK_DIAGRAM_STYLESHEET);
   scan_options->html_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.html");
-  const char* HTML_STYLESHEET = "mcast-to-html.xsl";
-  scan_options->html_stylesheet_path 
-    = make_path_to_file(etc_dir, HTML_STYLESHEET);
-  scan_options->html_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, HTML_STYLESHEET);
-  const char* TEXT_STYLESHEET = "mcast-to-text.xsl";
-  scan_options->text_stylesheet_path 
-    = make_path_to_file(etc_dir, TEXT_STYLESHEET);
-  scan_options->text_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, TEXT_STYLESHEET);
+  scan_options->gff_path
+    = make_path_to_file(mcast_options->output_dirname, "mcast.gff");
   scan_options->text_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.txt");
-  const char* BED_STYLESHEET = "mcast-to-bed.xsl";
-  scan_options->bed_stylesheet_path 
-    = make_path_to_file(etc_dir, BED_STYLESHEET);
-  scan_options->bed_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, BED_STYLESHEET);
-  scan_options->bed_path
-    = make_path_to_file(mcast_options->output_dirname, "mcast.bed");
-  const char* WIGGLE_STYLESHEET = "mcast-to-wiggle.xsl";
-  scan_options->wiggle_stylesheet_path 
-    = make_path_to_file(etc_dir, WIGGLE_STYLESHEET);
-  scan_options->wiggle_stylesheet_local_path
-    = make_path_to_file(mcast_options->output_dirname, WIGGLE_STYLESHEET);
-  scan_options->wiggle_path
-    = make_path_to_file(mcast_options->output_dirname, "mcast.wig");
 
   scan_options->seq_filename = mcast_options->seq_filename;
   scan_options->allow_weak_motifs = TRUE;
@@ -382,6 +354,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
+  scan_options->output_thresh_type = mcast_options->output_thresh_type;
   scan_options->text_only = mcast_options->text_only;
   scan_options->use_pvalues = TRUE;
   scan_options->use_synth = mcast_options->use_synth;
@@ -598,7 +571,6 @@ BOOLEAN_T calc_init_distr(
     int num_matches = get_num_nodes(mcast_match_heap);
     MCAST_MATCH_T **mcast_matches = mm_malloc(num_matches * sizeof(MCAST_MATCH_T *));
     int i = 0;
-    const int IGNORE_QUERY_LENGTH = 1;
     for (i= 0; i < num_matches; ++i) {
       mcast_matches[i] = pop_heap_root(mcast_match_heap);
       double score = get_mcast_match_score(mcast_matches[i]) - dp_threshold;
@@ -857,8 +829,10 @@ static double mcast_read_and_score(
             char* hit_seq = mm_malloc((this_state->w_motif + 1) * sizeof(char));
             strncpy(hit_seq, raw_seq + i_match, this_state->w_motif);
             hit_seq[this_state->w_motif] = 0;
+            int motif_index = this_state->i_motif / 2 + 1;
             MOTIF_HIT_T *motif_hit = allocate_motif_hit(
               motif_id, 
+              motif_index,
               hit_seq, 
               strand, 
               start, 
@@ -975,9 +949,101 @@ static double mcast_read_and_score(
   free_matrix(trace_matrix);
   free_match(complete_match);
   free_match(partial_match);
+  myfree(evd_set.evds);
 
   return min_pvalue_discarded;
 } // mcast_read_and_score
+
+/*************************************************************************
+* Calculate the e,p, and q-values of sequence scores and store them in the
+* matches.
+*************************************************************************/
+void calc_pq_values (
+  int num_matches,   
+  MCAST_MATCH_T **matches, // Sorted array storing retained matches
+  EVD_SET *evd_set, 	  // EVD parameters.
+  SCORE_SET *score_set, // Score collection
+  double dp_thresh, // Mininum allowed score
+  int n  // Number of sequences or matches.
+)    
+{
+  int i;
+  double gc;
+
+  if (evd_set->n <= 0) return;			// no EVD available 
+
+  // Get min(E-value) and sum of log(E).
+  evd_set->outliers = 0;			// Number with E < 1.
+  evd_set->min_e = BIG;				// Smallest E-value.
+  evd_set->sum_log_e = 0;			// Sum of log(E < 1).
+
+  // Calculate p-values for the sampled scores.
+  // This array does not come to us sorted.
+  ARRAY_T *sampled_pvalues = allocate_array(score_set->n);
+  for (i = 0; i < score_set->n; ++i) {
+    double score = score_set->scores[i].s;
+    gc = score_set->scores[i].gc;
+    double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, *evd_set);
+    set_array_item(i, pvalue, sampled_pvalues);
+  }
+  sort_array(FALSE, sampled_pvalues);
+
+  // Calculate p-values for the stored scores.
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      // We fit the score distribution using (score - dp_thresh)
+      // but the scores reported in the match are not adusted,
+      // so when evaluating p-values and E-values we have
+      // subtract the dp_thresh (minimum allowed score).
+      double score = get_mcast_match_score(matches[i]) - dp_thresh;
+      double gc = get_mcast_match_gc(matches[i]);
+      int gc_bin = evd_set_bin(gc, *evd_set);
+      set_mcast_match_gc_bin(matches[i], gc_bin);
+      double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, *evd_set);
+      set_mcast_match_pvalue(matches[i], pvalue);
+      set_mcast_match_evalue(matches[i], n * pvalue);
+    }
+  }
+
+  // The match pvalues may have changed, so we need to resort them
+  qsort(matches, num_matches, sizeof(MCAST_MATCH_T*), compare_mcast_match_pvalues);
+
+  // Create a simple array of pvalues in the same order as the matches.
+  ARRAY_T *pvalues = allocate_array(num_matches);
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      double pvalue = get_mcast_match_pvalue(matches[i]);
+      set_array_item(i, pvalue, pvalues);
+    }
+  }
+
+  // Calculate q-values.
+  compute_qvalues(
+    FALSE, // Don't stop with FDR
+    TRUE, // Try to esimate pi0
+    NULL, // Don't store pi-zero in a file.
+    NUM_BOOTSTRAPS,
+    NUM_BOOTSTRAP_SAMPLES,
+    NUM_LAMBDA,
+    MAX_LAMBDA,
+    score_set->num_scores_seen,
+    pvalues,
+    sampled_pvalues
+  );
+
+  // The pvalues array now contains the qvalues
+  // Transfer them to the matches.
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      double qvalue = get_array_item(i, pvalues);
+      set_mcast_match_qvalue(matches[i], qvalue);
+    }
+  }
+
+  free_array(sampled_pvalues);
+  free_array(pvalues);
+
+} // calc_pq_values
 
 /**************************************************************************
  * calculate_statistics
@@ -997,9 +1063,9 @@ static EVD_SET calculate_statistics(
    * Calculate the E-values and store them as the keys.
    ***********************************************/
    EVD_SET evd_set = calc_distr(
-    *score_set,	// Set of scores.
+    *score_set, // Set of scores.
     D_GCEXP,
-    TRUE				// Use match E-values.
+    TRUE // Use match E-values.
   );
 
   // Distribution based on synthetic scores?
@@ -1067,13 +1133,11 @@ double get_min_max_pvalue(
 }
 
 /******************************************************************************
- * write_mcast_results
+ * mcast_print_results
  *
- * This function writes out the MCAST results as a pair of XML files and 
- * then uses XSLT to transform the XML files into HTML and text files.
+ * This function writes out the MCAST results as XML, text, gff, and HTML.
 ******************************************************************************/
-static void write_mcast_results(
-  MHMMSCAN_OPTIONS_T *options, 
+static void mcast_print_results(
   SCORE_SET *score_set, 
   EVD_SET evd_set,
   int num_matches,
@@ -1081,17 +1145,49 @@ static void write_mcast_results(
   MHMM_T *hmm, 
   int num_motifs, 
   MOTIF_T *motifs,
-  int num_seqs
+  int num_seqs,
+  double duration,
+  MHMMSCAN_OPTIONS_T *options 
 ) {
 
   BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
 
-  if (options->text_only == TRUE) {
-    print_mcast_matches_as_text(stats_available, num_matches, mcast_matches, options);
+  if (!options->text_only) {
+    // Create output directory
+    if (create_output_directory(
+         options->output_dirname,
+         options->allow_clobber,
+         FALSE /* Don't print warning messages */
+        )
+      ) {
+      // Failed to create output directory.
+      die("Couldn't create output directory %s.\n", options->output_dirname);
+    }
+  }
+
+  mcast_print_results_as_text(stats_available, num_matches, mcast_matches, options);
+  if (options->text_only) {
     return;
   }
 
-  // Open the MHMMSCAN XML file for output
+  // Output BED/GFF
+  mcast_print_results_as_gff(stats_available, num_matches, mcast_matches, options);
+
+  // Output HTML
+  mcast_print_results_as_html(
+    mcast_matches, 
+    num_matches,
+    stats_available,
+    hmm->background,
+    motifs, 
+    num_motifs, 
+    num_seqs,
+    (long) score_set->total_length,
+    duration,
+    options
+  );
+
+  // Output the  MHMMSCAN XML file for MCAST
   print_mhmmscan_xml_file(
     options,
     score_set,
@@ -1100,53 +1196,18 @@ static void write_mcast_results(
     num_motifs,
     motifs,
     hmm->background,
-    NULL,
     num_seqs,
     score_set->total_length
   );
 
-  // Print the CisML XML
-  print_mcast_matches_as_cisml(
+  // Output CisML XML
+  mcast_print_results_as_cisml(
     stats_available,
     num_matches,
     mcast_matches,
     options
   );
 
-  // Copy XML to HTML and CSS stylesheets to output directory
-  copy_file(options->html_stylesheet_path, options->html_stylesheet_local_path);
-  copy_file(options->bed_stylesheet_path, options->bed_stylesheet_local_path);
-  copy_file(options->text_stylesheet_path, options->text_stylesheet_local_path);
-  copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
-  copy_file(options->constants_stylesheet_path, options->constants_stylesheet_local_path);
-  copy_file(options->diagram_stylesheet_path, options->diagram_stylesheet_local_path);
-
-  // Output HTML
-  print_xml_filename_to_filename_using_stylesheet(
-    options->mhmmscan_path,
-    options->html_stylesheet_local_path,
-    options->html_path
-  );
-
-  // Copy CisML to text stylesheets to output directory
-  copy_file(options->text_stylesheet_path, options->text_stylesheet_local_path);
-
-  // Output text
-  print_xml_filename_to_filename_using_stylesheet(
-    options->cisml_path,
-    options->text_stylesheet_local_path,
-    options->text_path
-  );
-
-  // Copy CisML to text stylesheets to output directory
-  copy_file(options->bed_stylesheet_path, options->bed_stylesheet_local_path);
-
-  // Output BED
-  print_xml_filename_to_filename_using_stylesheet(
-    options->cisml_path,
-    options->bed_stylesheet_local_path,
-    options->bed_path
-  );
 }
 
 /******************************************************************************
@@ -1171,6 +1232,7 @@ static void mcast(
 
   MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
   EVD_SET   evd_set;                 // EVD data structure 
+  evd_set.evds = NULL;
   BOOLEAN_T got_evd = FALSE;         // no EVD found yet 
   SCORE_SET *score_set = NULL;       // Set of scores for computing distribution.
   SCORE_SET *synth_score_set = NULL; // Synthetic sequence scores.
@@ -1360,8 +1422,7 @@ static void mcast(
   fprintf(stderr, "System time for computation: %g seconds\n", duration);
   start_sys_time = end_sys_time;
 
-  write_mcast_results(
-    &scan_options, 
+  mcast_print_results(
     score_set, 
     evd_set,
     num_matches,
@@ -1369,7 +1430,9 @@ static void mcast(
     hmm, 
     num_motifs, 
     motifs, 
-    num_seqs
+    num_seqs,
+    duration,
+    &scan_options
   );
 
   // Print timing information
@@ -1394,6 +1457,7 @@ static void mcast(
   myfree(mcast_matches);
   myfree(score_set->scores);
   myfree(score_set);
+  myfree(evd_set.evds);
   free_mhmm(log_hmm);
   cleanup_mhmmscan_options(&scan_options);
 
