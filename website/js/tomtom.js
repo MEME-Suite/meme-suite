@@ -15,12 +15,11 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabet = AlphType.UNKNOWN;
+  var alphabet = null;
   if (query_motifs != null) {
     if (!query_motifs.check()) return false;
     alphabet = query_motifs.get_alphabet();
   }
-  if (alphabet == AlphType.UNKNOWN) alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
   if (target_motifs != null && !target_motifs.check(alphabet)) return false;
   if (!check_job_details($("instant_run").checked)) return false;
   if ($("thresh_type").value == "1") {

@@ -286,8 +286,7 @@ MotifInput.prototype.get_alphabet = function () {
   source = this.source.value;
   if (source == "text") {
     if (this.text_alphabet.value == "custom") {
-      // TODO FIXME load custom alphabet from file!
-      return null;
+      return (this.cust_alphabet != null ? this.cust_alphabet : this.alphabet);
     } else {
       return AlphStd[this.text_alphabet.value];
     }
