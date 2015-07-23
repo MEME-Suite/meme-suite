@@ -56,7 +56,9 @@ rna2meme [options] <filename or '-'>
   -logodds                      output the log-odds (PSSM) and frequency 
                                 (PSPM) motifs; default: PSPM motif only
   -url <website>                website for the motif; The FASTA ID is 
-                                substituted for MOTIF_NAME; default: no url
+                                substituted for MOTIF_NAME; The first word
+				after the FASTA ID is substituted for
+				MOTIF_AC; default: no url
 
   Convert an RNA sequence to its binding motif in MEME format.
 
@@ -171,6 +173,7 @@ sub process_seq {
   }
   my $url = $url_pattern;
   $url =~ s/MOTIF_NAME/$id/g;
+  $url =~ s/MOTIF_AC/$acc/g;
   my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'row', $sites, $pseudo_total, id => "$id $acc", url => $url, strands => 1);
   print(STDERR join("\n", @{$errors}), "\n") if @{$errors};
   print intern_to_meme($motif, $print_logodds, 1, !($num_motifs++)) if $motif;
