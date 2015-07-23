@@ -139,7 +139,7 @@ var BfileInput = function (container, options) {
   }
 };
 
-BfileInput.prototype.check = function(restrict_alphabets) {
+BfileInput.prototype.check = function(restrict_alphabet) {
   "use strict";
   var source, summary;
   // find out what source we're using.
@@ -149,14 +149,12 @@ BfileInput.prototype.check = function(restrict_alphabets) {
       alert("Please input " + this.options.field + ".");
       return false;
     }
-    if (typeof restrict_alphabets == "number") {
+    if (restrict_alphabet != null && restrict_alphabet instanceof Alphabet) {
       summary = this.file_handler.summary();
-      if ((summary.alphabet & restrict_alphabets) == 0) {
-        if (!confirm("The " + this.options.field + 
-              " appear to use a different alphabet to other inputs. " +
-              "Continue anyway?")) {
-          return false;
-        }
+      info = BgParserUtil.compare_alphabet(summary.syms, restrict_alphabet);
+      if (info.bad.length > 0 || info.missing.length > 0) {
+        alert("The " + this.options.field + " uses a different alphabet to other inputs.");
+        return false;
       }
     }
   }

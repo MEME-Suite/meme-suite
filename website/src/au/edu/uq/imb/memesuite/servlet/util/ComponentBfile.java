@@ -26,7 +26,6 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramRequire;
  */
 public class ComponentBfile extends PageComponent {
   private HTMLTemplate tmplBgFile;
-  private EnumSet<AlphStd> alphabets;
   private String prefix;
   private String fieldName; // for feedback
   private String registerFn;
@@ -43,7 +42,6 @@ public class ComponentBfile extends PageComponent {
     prefix = getText(info, "prefix", "bfile");
     fieldName = getText(info, "description", "background");
     registerFn = getText(info, "register", "nop");
-    alphabets = getEnums(info, "alphabets", AlphStd.class, EnumSet.of(AlphStd.DNA, AlphStd.PROTEIN));
     allowZeroOrderBackgrounds = info.containsSubtemplate("enable_zero_order");
     allowHighOrderBackgrounds = info.containsSubtemplate("enable_high_order");
     allowMemeBackgrounds = info.containsSubtemplate("enable_meme");
@@ -90,11 +88,6 @@ public class ComponentBfile extends PageComponent {
     try {
       jsonWr.start();
       jsonWr.property("field", fieldName);
-      jsonWr.property("alphabets");
-      jsonWr.startObject();
-      for (AlphStd alphabet : this.alphabets)
-        jsonWr.property(alphabet.name(), true);
-      jsonWr.endObject();
       jsonWr.property("file_max", 1 << 20);
       jsonWr.end();
     } catch (IOException e) {
