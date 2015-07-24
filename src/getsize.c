@@ -91,8 +91,8 @@ int main(
     FLAG_OPTN(1, x, \t\t\ttranslate DNA in six frames, xlate_dna = TRUE);
     FLAG_OPTN(1, codons, \t\tprint frame0 codon usage (implies -f xlate_dna), 
       print_codons = xlate_dna = print_frequencies = TRUE);
-    DATA_OPTN(1, alph, <alphabet file>, \tuse the specified alphabet, kmer = atoi(_OPTION_)); 
-    DATA_OPTN(1, shuf, <k-let>, \t\tshuffle sequences preserving <k-let> frequencies, alphfile = _OPTION_); 
+    DATA_OPTN(1, alph, <alphabet file>, \tuse the specified alphabet, alphfile = _OPTION_); 
+    DATA_OPTN(1, shuf, <k-let>, \t\tshuffle sequences preserving <k-let> frequencies, kmer = atoi(_OPTION_)); 
     DATA_OPTN(1, copies, <ncopies>, \tnumber of shuffled copies to make. WARNING: shuffling does not consider alphabet, n_copies = atoi(_OPTION_));
     USAGE(\n\tMeasure statistics of a FASTA file or (higher-order) shuffle its sequences.);
   )
