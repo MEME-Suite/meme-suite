@@ -361,7 +361,7 @@ sub handle_target {
   my $wr = $info->{wr};
   $wr->start_object_value();
   $wr->num_prop("idx", $idx);
-  $wr->bool_prop("rc", $rc eq 'y') if (defined($rc));
+  $wr->bool_prop("rc", $rc) if (defined($rc));
   $wr->num_prop("off", $off);
   $wr->str_prop("pv", $pvalue);
   $wr->str_prop("ev", $evalue);
