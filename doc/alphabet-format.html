@@ -11,6 +11,8 @@
     div.example {
       border: 1px solid black;
       padding: 5px;
+      margin-top: 0px;
+      margin-bottom: 10px;
     }
 
     span.info {
@@ -18,6 +20,13 @@
       font-size: small;
       border: 1px solid grey;
       color: grey;
+    }
+
+    p {
+      margin: 0;
+    }
+    p + p {
+      margin-top: 10px;
     }
     </style>
   </head>
@@ -41,89 +50,171 @@
     <div class="indent">
       <p>The alphabet definition contains the following sections:</p>
       <ol>
-        <li>Header</li>
-        <li>Core symbols</li>
-        <li>Ambiguous symbols</li>
+        <li><a href="spec_header">Header</a></li>
+        <li><a href="spec_core">Core symbols</a></li>
+        <li><a href="spec_ambig">Ambiguous symbols</a></li>
       </ol>
-      <p>Additionally comments indicated by a '#' can appear on any line and will continue to the end of the line.<p>
+      <p>Additionally comments indicated by a '#' can appear on any line and
+      will continue to the end of the line.<p>
 
       <h4 id="spec_header">Header</h4>
-      <p>The header line signals that the file is an alphabet definition and
-      gives the name of the alphabet.</p>
-      <div class="example">
-        ALPHABET &quot;<span class="pdat">name</span>&quot;
-      </div>
-      <p>The &quot;<span class="pdat">name</span>&quot; follows all the rules of <a href="#qstr">quoted text</a>.</p>
-
-      <h4 id="spec_core">Symbol Description</h4>
-      <p>Each symbol description can have 1 to 3 things defined for it as follows:</p>
-      <div class="example">
-        <span class="pdat">symbol</span> &quot;<span class="pdat">name</span>&quot; <span class="pdat">colour</span>
-      </div>
-
-      <h5>Symbol character</h5>
       <div class="indent">
-        <p>The <span class="pdat">symbol</span> is a single character that can be
-        any letter both upper and lower case, number or one of the symbols '.',
-        '-' or '*'.</p>
-        <p>The choosen symbol also defines the position in the alphabet as the
-        MEME Suite always sorts the core symbols so that the uppercase letters
-        A-Z come first, followed by the lowercase letters a-z, then by the
-        numbers 0-9 and finally by the symbols '*', '-' and '.' in that order.
-        The ordering of symbols defined by the alphabet is important because it
-        defines the ordering of the frequences or scores in MEME's output.</p>
-        <p>Specifically the <span class="pdat">symbol</span> can only be one of the following and will be positioned based on this ordering:
-        <textarea rows="1" style="width:100%" readonly>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z 0 1 2 3 4 5 6 7 8 9 * - .</textarea></p>
+        <p>The header line signals that the file is an alphabet definition and
+        gives the name of the alphabet.</p>
+        <div class="example">
+          ALPHABET &quot;<span class="pdat">name</span>&quot;
+        </div>
+        <p>The &quot;<span class="pdat">name</span>&quot; follows all the rules
+        of <a href="#qstr">quoted text</a>.</p>
+        <p>Note: if the name is not given then the alphabet will be referred to
+        by the list of core symbols.</p>
       </div>
 
-      <h5>Symbol Name</h5>
+
+      <h4 id="spec_core">Core Symbols</h4>
       <div class="indent">
-        <p>The symbol &quot;<span class="pdat">name</span>&quot; is optional but it will
-        make any outputs generated using this alphabet easier to understand by
-        providing a reference on the meaning of the symbols used.</p>
-        <p>The &quot;<span class="pdat">name</span>&quot; follows the rules of
-        <a href="qstr">quoted text</a>.</p>
-      </div>
-    
-      <h5>Symbol colour</h5>
-      <div class="indent">
-        <p>The symbol <span class="pdat">colour</span> is defined by a 6 digit hexadecimal number with
-        digits 1 &amp; 2 defining the red component, digits 3 &amp; 4 defining the
-        green component and digits 5 &amp; 6 defining the blue component.</p>
+        <p>The core symbols of an alphabet can either be defined on their own or
+        two per line with a '~' between them to show them as complements.</p>
+        <p>For example you can define the symbol 'A' and the symbol 'T' to be
+        complements of each other as follows:</p>
+        <div class="example">
+          A ~ T
+        </div>
+        <p>However if 'A' and 'T' do not have complements then you would define
+        them on separate lines:</p>
+        <div class="example">
+        A<br>
+        T
+        </div>
+        <p>Listing a letter like 'A' or 'T' is the simplest way to
+        define a symbol but you can also specify a
+        <a href="#spec_adv_sym">name and colour</a> for each symbol.</p>
       </div>
 
-      <h4 id="spec_ambig">Ambiguous symbols</h4>
+
+      <h4 id="spec_ambig">Ambiguous Symbols</h4>
+      <div class="indent">
+        <p>The ambiguous symbols of an alphabet are listed after all the core
+        symbols have been defined. An ambiguous symbol will have the symbol
+        definition on the left, followed by an equals '=' and a list of
+        core symbols on the right.</p>
+        <p>For example you can defined the symbol 'N' to represent 'A', 'C', 'G'
+        or 'T' as follows:</p>
+        <div class="example">
+          N = ACGT
+        </div>
+        <p>As with the core symbols you can also specify a
+        <a href="#spec_adv_sym">name and colour</a> for each ambiguous symbol.</p>
+      </div>
+    </div>
+
+
+    <h3>Additional Information</h3>
+    <div class="indent">
+
+      <h4 id="one_case">Symbol Case</h4>
+      <div class="indent">
+      <p>If symbols are only defined in upper case or only defined in lower case
+      then the program will ignore case when reading sequence.</p>
+      </div>
+
+      <h4 id="spec_wildcard">Wildcard Symbol</h4>
+      <div class="indent">
+        <p>A wildcard is an ambiguous symbol that lists all the core symbols
+        after the equals sign. It is frequently used for masking out parts
+        of sequence that have already been processed or which should not be
+        processed.</p>
+        <p>Many programs in the MEME Suite require that alphabets have a 
+        wildcard symbol in order for them to work correctly and so if one
+        is not defined then the loading program will automatically define one
+        with the symbol '?'.</p>
+        <p>If you wish you may manually define the wildcard as '?'.</p>
+      </div>
+
+      <h4 id="spec_adv_sym">Advanced Symbol Definition</h4>
+      <div class="indent">
+        <p>Each symbol definition can have 1 to 3 things defined for it as follows:</p>
+        <div class="example">
+          <span class="pdat">symbol</span> &quot;<span class="pdat">name</span>&quot; <span class="pdat">colour</span>
+        </div>
+
+        <h5>Symbol character</h5>
+        <div class="indent">
+          <p>The <span class="pdat">symbol</span> is a single character that can be
+          any letter both upper and lower case, number or one of the symbols '.',
+          '-' or '*'. In the special case of the
+          <a href="#spec_wildcard">wildcard</a> it may also be '?'.</p>
+          <p>The choosen symbol also defines the position in the alphabet as the
+          MEME Suite always sorts the core symbols so that the uppercase letters
+          A-Z come first, followed by the lowercase letters a-z, then by the
+          numbers 0-9 and finally by the symbols '*', '-' and '.' in that order.
+          The ordering of symbols defined by the alphabet is important because it
+          defines the ordering of the frequences or scores in MEME's output.</p>
+          <p>Specifically the <span class="pdat">symbol</span> can only be one of the following and will be positioned based on this ordering:</p>
+          <textarea rows="1" style="width:100%" readonly>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z 0 1 2 3 4 5 6 7 8 9 * - .</textarea>
+          <p>Note: '?' is not included in this list because it is never
+          allowed to be a core symbol.</p>
+        </div>
+
+        <h5>Symbol Name</h5>
+        <div class="indent">
+          <p>The symbol &quot;<span class="pdat">name</span>&quot; is optional but it will
+          make any outputs generated using this alphabet easier to understand by
+          providing a reference on the meaning of the symbols used.</p>
+          <p>The &quot;<span class="pdat">name</span>&quot; follows the rules of
+          <a href="qstr">quoted text</a>.</p>
+        </div>
+      
+        <h5>Symbol colour</h5>
+        <div class="indent">
+          <p>The symbol <span class="pdat">colour</span> is defined by a 6 digit hexadecimal number with
+          digits 1 &amp; 2 defining the red component, digits 3 &amp; 4 defining the
+          green component and digits 5 &amp; 6 defining the blue component.</p>
+          <p>Here are some example colours: 
+          <span style="color:#CC0000;">CC0000</span>, 
+          <span style="color:#008000;">008000</span>, 
+          <span style="color:#0000CC;">0000CC</span>, 
+          <span style="color:#FFB300;">FFB300</span>,
+          <span style="color:#FF00FF;">FF00FF</span>,
+          <span style="color:#FFCCCC;">FFCCCC</span>,
+          <span style="color:#FFFF00;">FFFF00</span> and
+          <span style="color:#33E6CC;">33E6CC</span>.
+        </div>
+      </div>
 
       <h4 id="qstr">Quoted Text</h4>
-      <p>Quoted text is used to describe things like the name
-      of a symbol or the name of the alphabet and will be displayed in outputs. 
-      They make the alphabet definition self documenting and while they aren't
-      required they are highly recommended.</p>
-      <p>There are a few restrictions on quoted text:</p>
-      <ul>
-        <li>Must begin and end with a double-quote character which designates the
-        bounds and is not considered part of the text</li>
-        <li>Must not contain control characters</li>
-        <li>Must not contain whitespace (ie tab, newline, ...) other than the
-        standard 'SPACE' (U+0020)</li>
-        <li>Contained double-quote characters must be escaped as \&quot;</li>
-        <li>Contained back-slash characters must be escaped as \\</li>
-        <li>Contained forward-slash characters may be optionally escaped as \/</li>
-        <li>Contained Unicode characters may be optionally escaped \u<span class="pdat">4
-          hexadecimal digits</span> although UTF-8 encoding is also fine</li>
-        <li>No other back-slash escape combinations are allowed although \b \f
-        \n \r and \t will be understood by the parser for the purpose of giving
-        a better error message.</li>
-        <li>Maximum length of 40 unicode characters (not bytes) after removing 
-        the surrounding double-quotes and converting all escape sequences</li>
-        <li>The comment character # will be ignored within quoted text</li>
-      </ul>
+      <div class="indent">
+        <p>Quoted text is used to describe things like the name
+        of a symbol or the name of the alphabet and will be displayed in outputs. 
+        They make the alphabet definition self documenting and while they aren't
+        required they are highly recommended.</p>
+        <p>There are a few restrictions on quoted text:</p>
+        <ul>
+          <li>Must begin and end with a double-quote character which designates the
+          bounds and is not considered part of the text</li>
+          <li>Must not contain control characters</li>
+          <li>Must not contain whitespace (ie tab, newline, ...) other than the
+          standard 'SPACE' (U+0020)</li>
+          <li>Contained double-quote characters must be escaped as \&quot;</li>
+          <li>Contained back-slash characters must be escaped as \\</li>
+          <li>Contained forward-slash characters may be optionally escaped as \/</li>
+          <li>Contained Unicode characters may be optionally escaped \u<span class="pdat">4
+            hexadecimal digits</span> although UTF-8 encoding is also fine</li>
+          <li>No other back-slash escape combinations are allowed although \b \f
+          \n \r and \t will be understood by the parser for the purpose of giving
+          a better error message.</li>
+          <li>Maximum length of 40 unicode characters (not bytes) after removing 
+          the surrounding double-quotes and converting all escape sequences</li>
+          <li>The comment character # will be ignored within quoted text</li>
+        </ul>
+      </div>
     </div>
 
 
     <h3>Examples</h3>
     <div class="indent">
       <h4>DNA alphabet</h4>
+      <div class="indent">
       <textarea rows="20" cols="100" readonly>ALPHABET "DNA"
 
 # Core symbols
@@ -144,8 +235,10 @@ H = ACT
 V = ACG
 N = ACGT # wildcard symbol
 X = ACGT # alias for wildcard symbol</textarea>
+    </div>
 
     <h4>Protein alphabet</h4>
+    <div class="indent">
 <textarea rows="32" cols="100" readonly>ALPHABET "Protein"
 
 # Core symbols
@@ -178,7 +271,41 @@ B = ND
 Z = QE
 J = LI
 X = ARNDCEQGHILKMFPSTWYVUO # wildcard symbol</textarea>
-    
+    </div>
+
+    <h4>DNA with covalent modifications alphabet</h4>
+    <div class="indent">
+
+<textarea rows="29" cols="100" readonly>ALPHABET "DNA with covalent modifications"
+# Core symbols
+A "Adenine" 8510A8 ~ T "Thymine" A89610
+C "Cytosine" A50026 ~ G "Guanine" 313695
+m "5-Methylcytosine" D73027 ~ 1 "Guanine:5-Methylcytosine" 4575B4
+h "5-Hydroxymethylcytosine" F46D43 ~ 2 "Guanine:5-Hydroxymethylcytosine" 74ADD1
+f "5-Formylcytosine" FDAE61 ~ 3 "Guanine:5-Formylcytosine" ABD9E9
+c "5-Carboxylcytosine" FEE090 ~ 4 "Guanine:5-Carboxylcytosine" E0F3F8
+
+# Ambiguous symbols
+z = Cmhfc
+9 = G1234
+y = Cfc
+8 = G34
+x = mh
+7 = 12
+R = AG
+Y = CT
+K = GT
+M = AC
+S = CG
+W = AT
+B = CGT
+D = GAT
+H = ACT
+V = ACG
+N = ACGT
+X = ACGT
+? = ACGTcfhm1234 # wildcard symbol</textarea>
+    </div>
 
   </div>
 
