@@ -395,12 +395,12 @@ class AlphabetReader(object):
                 component_obj = self.sym_lookup[sym]
                 if component_obj.complement == None:
                     break
-                complement_list.append(self.sym_lookup[component_obj.complement].symbol)
+                complement_list.append(component_obj.complement)
             else:
                 # all the symbols had complements
                 complement = ''.join(sorted(complement_list, cmp=alphabetSymbolCompare))
-                sym_complement = comprise_lookup[complement]
-                sym_obj.complement = sym_complement.symbol
+                if complement in comprise_lookup:
+                    sym_obj.complement = comprise_lookup[complement].symbol
 
     def parseHeader(self, name = None):
         if self.parsed:
