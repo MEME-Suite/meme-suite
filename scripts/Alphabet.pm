@@ -543,7 +543,7 @@ sub get_ambig_syms {
 sub get_syms {
     my $self = shift;
     my $res = '';
-    foreach my $symbol (values($self->{syms})) {
+    foreach my $symbol (@{$self->{syms}}) {
         $res .= $symbol->{sym};
     }
     return $res;
