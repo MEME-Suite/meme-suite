@@ -178,7 +178,21 @@
           <span style="color:#FF00FF;">FF00FF</span>,
           <span style="color:#FFCCCC;">FFCCCC</span>,
           <span style="color:#FFFF00;">FFFF00</span> and
-          <span style="color:#33E6CC;">33E6CC</span>.
+          <span style="color:#33E6CC;">33E6CC</span>.</p>
+          <p>Here you may test colours:
+          <input type="color" id="colour_picker" value="#000000"> = <span id="colour_value">000000</span>.</p>
+          <script>
+          (function() {
+           var input = document.getElementById("colour_picker");
+           var output = document.getElementById("colour_value");
+           output.textContent = input.value.substring(1).toUpperCase();
+           output.style.color = input.value;
+           input.addEventListener("change", function() {
+             output.textContent = input.value.substring(1).toUpperCase();
+             output.style.color = input.value;
+             }, false);
+           })();
+          </script>
         </div>
       </div>
 
