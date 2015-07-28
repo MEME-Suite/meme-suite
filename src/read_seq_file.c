@@ -350,7 +350,7 @@ static SAMPLE *create_sample(
     new1->log_psp = new1->log_psp_buf;
   }
   for (i = 0; i < length; i++) {
-    // ignore anything that's not a core alphabet symbol
+    // convert anything that's not a core alphabet symbol into wildcard
     int e = alph_encodec(alph, sequence[i]);
     new1->res[i] = e;
     // FIXME: make resic obsolete

@@ -327,7 +327,7 @@ class AlphabetReader(object):
     def _createWildcardIfMissing(self):
         """Tries to find a wildcard but if none exists then creates one"""
         if len(self.ambig_syms) == 0 or len(self.ambig_syms[0].comprise) != len(self.core_syms):
-            print >> sys.stderr, ("Warning: wildcard symbol automatically generated")
+            # print >> sys.stderr, ("Warning: wildcard symbol automatically generated")
             wildcard = AlphabetReaderSymbol('?', None, None, comprise = ''.join([sym.symbol for sym in self.core_syms]))
             self.ambig_syms.insert(0, wildcard)
             self.sym_lookup['?'] = wildcard

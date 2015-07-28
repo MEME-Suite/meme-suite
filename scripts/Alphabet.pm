@@ -164,7 +164,7 @@ sub parse_done {
   @{$self->{ambig_syms}} = sort _symobj_cmp @{$self->{ambig_syms}};
   # check if there is a wildcard
   if (scalar(@{$self->{ambig_syms}}) == 0 || length($self->{ambig_syms}->[0]->{comprise}) != scalar(@{$self->{core_syms}})) {
-    warn("Warning: wildcard symbol automatically generated\n");
+    #warn("Warning: wildcard symbol automatically generated\n");
     my $wildcard_comprise = '';
     for (my $i = 0; $i < scalar(@{$self->{core_syms}}); $i++) {
       $wildcard_comprise .= $self->{core_syms}->[$i]->{sym};

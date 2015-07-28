@@ -1002,7 +1002,7 @@ static void create_wildcard_if_missing(ALPH_READER_T *reader) {
   if (created) {
     sym = alph_sym_create('?', NULL, -1, '\0', core_syms);
     rbtree_set(reader->merged, node, sym);
-    add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, -1, -1, "wildcard symbol automatically generated"));
+    //add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, -1, -1, "wildcard symbol automatically generated"));
   } else {
     free(core_syms);
   }
