@@ -231,12 +231,12 @@
           (function() {
            var input = document.getElementById("colour_picker");
            var output = document.getElementById("colour_value");
-           output.textContent = input.value.substring(1).toUpperCase();
-           output.style.color = input.value;
-           input.addEventListener("change", function() {
+           var update = function() {
              output.textContent = input.value.substring(1).toUpperCase();
              output.style.color = input.value;
-             }, false);
+           };
+           update();
+           input.addEventListener((input.type == "color" ? "input" : "change"), update, false);
            })();
           </script>
           <p>If you do not specify the color of one or more symbols, the MEME Suite
