@@ -509,8 +509,8 @@ MotifInput.prototype._cust_error = function (is_error, message, reasons) {
   table = this.cust_popup.querySelector("table");
   if (table == null) {
     table = document.createElement("table");
-    this.file_popup.innerHTML = "";
-    this.file_popup.appendChild(table);
+    this.cust_popup.innerHTML = "";
+    this.cust_popup.appendChild(table);
   }
   row = table.insertRow(table.rows.length);
   row.className = (is_error ? "error" : "warning");

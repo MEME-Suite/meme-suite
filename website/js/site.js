@@ -3,6 +3,107 @@ var FileType = {ENCODING: 1, BINARY: 2, COMPRESSED: 3};
 var EncErrorType = {GENERIC: 1, ILLEGAL_BYTE: 2, INCOMPLETE_CODE_UNIT: 3,
   OVERLONG_ENCODING: 4, INVALID_CODE_POINT: 5, NULL_BYTE: 6};
 
+var AlphabetUtil = {};
+
+//
+// Utility function
+//
+AlphabetUtil.sym_compare = function(a, b) {
+  "use strict";
+  var a_letter = (a >= 'A' && a <= 'Z') || (a >= 'a' && a <= 'z');
+  var b_letter = (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z');
+  if (a_letter && b_letter) {
+    return (a < b ? -1 : (a == b ? 0 : 1));
+  } else if (a_letter) {
+    return -1;
+  } else if (b_letter) {
+    return 1;
+  }
+  var a_num = (a >= '0' && a <= '9');
+  var b_num = (b >= '0' && b <= '9');
+  if (a_num && b_num) {
+    return (a < b ? -1 : (a == b ? 0 : 1));
+  } else if (a_num) {
+    return -1;
+  } else if (b_num) {
+    return 1;
+  }
+  return (a < b ? -1 : (a == b ? 0 : 1));
+};
+
+AlphabetUtil.guess = function(alphabet_list, symbols, counts) {
+  var i, j, sym, idx, count, alphabet, valid_alphabets, seen, seen_size, prime_seen, prime_seen_size, prime_count, alt_count, other_count, total_count, score, prime_score;
+  // filter the list so it only contains alphabets for with all the symbols are valid
+  valid_alphabets = [];
+  for (i = 0; i < alphabet_list.length; i++) {
+    alphabet = alphabet_list[i];
+    for (j = 0; j < symbols.length; j++) {
+      if (alphabet.get_index(j) == -1) break;
+    }
+    if (j == symbols.length) {
+      valid_alphabets.push(alphabet);
+    }
+  }
+  if (valid_alphabets.length == 0) return [];
+  if (valid_alphabets.length == 1) return valid_alphabets;
+  // calculate a score for the remaining alphabets
+  var scored_alphabets = [];
+  for (i = 0; i < valid_alphabets.length; i++) {
+    alphabet = valid_alphabets[i];
+    seen = {};
+    seen_size = 0;
+    prime_seen = {};
+    prime_seen_size = 0;
+    prime_count = 0;
+    alt_count = 0;
+    other_count = 0;
+    unknown_count = 0;
+    for (j = 0; j < symbols.length; j++) {
+      sym = symbols.charAt(i);
+      count = counts[symbols.charCodeAt(i)];
+      idx = alphabet.get_index(sym);
+      if (idx != -1) {
+        if (idx < alphabet.get_size_core()) {
+          if (!seen[idx]) {
+            seen[idx] = true;
+            seen_size++;
+          }
+          if (alphabet.is_prime_symbol(sym)) {
+            if (!prime_seen[idx]) {
+              prime_seen[idx] = true;
+              prime_seen_size++;
+            }
+            prime_count += count;
+          } else {
+            alt_count += count;
+          }
+        } else if (idx == alphabet.get_size_core()) {
+          if (alphabet.is_prime_symbol(sym)) {
+            prime_count += count;
+          } else {
+            alt_count += count;
+          }
+        } else {
+          other_count += count;
+        }
+      } else {
+        unknown_count += count;
+      }
+    }
+    total_count = prime_count + alt_count + other_count + unknown_count;
+    score = ((prime_count + alt_count) / total_count) * (seen_size / alphabet.get_size_core());
+    prime_score = (prime_count / total_count) * (prime_seen_size / alphabet.get_size_core());
+    scored_alphabets.push({"alphabet": alphabet, "score": score, "prime_score": prime_score});
+  }
+  // sort the alphabets by score
+  scored_alphabets.sort(function (a, b) { return (a.score < b.score ? 1 : (a.score > b.score ? -1 : (a.prime_score < b.prime_score ? 1 : (a.prime_score > b.prime_score ? -1 : 0)))); });
+  var best_alphabets = [];
+  for (i = 0; i < scored_alphabets.length; i++) {
+    best_alphabets[i] = scored_alphabets[i].alphabet;
+  }
+  return best_alphabets;
+};
+
 var AlphabetType = function(code, name, alphabets, display_name, match_fn) {
   this.code = code;
   this.name = name;
@@ -49,8 +150,8 @@ AlphabetType.prototype.matches = function(alphabet) {
 AlphabetType.prototype.bitset = function() {
   var bits = 0;
   for (i = 0; i < this.alphabets.length; i++) {
-    if (this.alphabet[i] instanceof StandardAlphabet) {
-      bits |= this.alphabet[i].get_code();
+    if (this.alphabets[i] instanceof StandardAlphabet) {
+      bits |= this.alphabets[i].get_code();
     }
   }
   return bits;

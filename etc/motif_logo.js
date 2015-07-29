@@ -155,6 +155,15 @@ Alphabet.prototype.get_symbol = function(alph_index) {
   }
   return this.symbols[alph_index].symbol;
 };
+// return the aliases for the given alphabet index
+Alphabet.prototype.get_aliases = function(alph_index) {
+  "use strict";
+  if (alph_index < 0 || alph_index >= this.symbols.length) {
+    throw new Error("Alphabet index out of bounds");
+  }
+  var sym_obj = this.symbols[alph_index];
+  return (sym_obj.aliases != null ? sym_obj.aliases : "");
+};
 // return the name for the given alphabet index
 Alphabet.prototype.get_name = function(alph_index) {
   "use strict";
@@ -261,6 +270,13 @@ Alphabet.prototype.get_indexes = function(letter) {
     comprise_list.push(alph_index);
   }
   return comprise_list;
+};
+// check if a symbol is the primary way of representing the symbol in the alphabet
+Alphabet.prototype.is_prime_symbol = function(letter) {
+  var alph_index;
+  alph_index = this.encode[letter];
+  if (alph_index == null) return false;
+  return (this.symbols[alph_index].symbol == letter);
 };
 // compare 2 alphabets
 Alphabet.prototype.equals = function(other) {

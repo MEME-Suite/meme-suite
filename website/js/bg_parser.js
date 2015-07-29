@@ -75,29 +75,6 @@ BgParserUtil.compare_alphabet = function(syms, alph) {
   return {"bad": bad, "missing": missing};
 };
 
-BgParserUtil.sym_compare = function(a, b) {
-  "use strict";
-  var a_letter = (a >= 'A' && a <= 'Z') || (a >= 'a' && a <= 'z');
-  var b_letter = (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z');
-  if (a_letter && b_letter) {
-    return (a < b ? -1 : (a == b ? 0 : 1));
-  } else if (a_letter) {
-    return -1;
-  } else if (b_letter) {
-    return 1;
-  }
-  var a_num = (a >= '0' && a <= '9');
-  var b_num = (b >= '0' && b <= '9');
-  if (a_num && b_num) {
-    return (a < b ? -1 : (a == b ? 0 : 1));
-  } else if (a_num) {
-    return -1;
-  } else if (b_num) {
-    return 1;
-  }
-  return (a < b ? -1 : (a == b ? 0 : 1));
-};
-
 BgParserUtil.TYPE_MAP = BgParserUtil.make_type_map();
 
 var BgParser = function (handler) {
@@ -301,7 +278,7 @@ BgParser.prototype._validate_and_store_record = function() {
       for (i = 0; i < this.syms.length; i++) {
         bg.push({sym: this.syms.charAt(i), prob: this.background[i]});
       }
-      bg.sort(function (a, b) { return BgParserUtil.sym_compare(a.sym, b.sym); });
+      bg.sort(function (a, b) { return AlphabetUtil.sym_compare(a.sym, b.sym); });
       this.syms = "";
       for (i = 0; i < bg.length; i++) {
         this.syms += bg[i].sym;

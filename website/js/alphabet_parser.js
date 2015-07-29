@@ -97,13 +97,13 @@ AlphabetParser.prototype.parse_symbol = function(sym, features) {
   if (features.comprise != null && features.comprise != "") {
     if (!this.SYMBOLS_RE.test(features.comprise)) this._parse_error("Comprise invalid");
     // sort and remove duplicates
-    comprise = features.comprise.split("").sort(AlphabetParser.sym_compare);
+    comprise = features.comprise.split("").sort(AlphabetUtil.sym_compare);
     comprise = comprise.filter(function (item, pos, ary) { return pos == 0 || item != ary[pos - 1]; });
   }
   var aliases = [];
   if (features.aliases != null && features.aliases != "") {
     if (!this.SYMBOLS_RE.test(features.aliases)) this._parse_error("Aliases invalid");
-    aliases = features.aliases.split("").sort(AlphabetParser.sym_compare);
+    aliases = features.aliases.split("").sort(AlphabetUtil.sym_compare);
   }
   if (this.allSymbols[sym]) {
     this._parse_error("Symbol already defined");
@@ -207,7 +207,7 @@ AlphabetParser.prototype._parse_done_merge_aliases = function() {
       symbolAliases.push.apply(symbolAliases, symbol.aliases);
     }
     // ensure the aliases are sorted in a standard way
-    symbolAliases.sort(AlphabetParser.sym_compare);
+    symbolAliases.sort(AlphabetUtil.sym_compare);
     // create and store a new merged symbol object
     symbol = {
       "sym": symbolList[0].sym,
@@ -231,7 +231,7 @@ AlphabetParser.prototype._parse_done_create_wildcard_if_missing = function() {
     if (!this.coreSymbols.hasOwnProperty(sym)) continue;
     comprise.push(sym);
   }
-  comprise.sort(AlphabetParser.sym_compare);
+  comprise.sort(AlphabetUtil.sym_compare);
   var key = comprise.join("");
   if (this.symbolMap[key] == null) {
     var symbol = {
@@ -356,8 +356,8 @@ AlphabetParser.prototype.parse_done = function() {
 AlphabetParser.prototype.process_blob = function (blob) {
   "use strict";
   if (blob.size > 10000) {
-    if (typeof me.handler.error == "function") {
-      me.handler.error(true, "This file is too large to be an alphabet definition.");
+    if (typeof this.handler.error == "function") {
+      this.handler.error(true, "This file is too large to be an alphabet definition.");
     }
     return;
   }
@@ -485,32 +485,6 @@ AlphabetParser.parse_name = function(token) {
 //
 // Utility function
 //
-AlphabetParser.sym_compare = function(a, b) {
-  "use strict";
-  var a_letter = (a >= 'A' && a <= 'Z') || (a >= 'a' && a <= 'z');
-  var b_letter = (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z');
-  if (a_letter && b_letter) {
-    return (a < b ? -1 : (a == b ? 0 : 1));
-  } else if (a_letter) {
-    return -1;
-  } else if (b_letter) {
-    return 1;
-  }
-  var a_num = (a >= '0' && a <= '9');
-  var b_num = (b >= '0' && b <= '9');
-  if (a_num && b_num) {
-    return (a < b ? -1 : (a == b ? 0 : 1));
-  } else if (a_num) {
-    return -1;
-  } else if (b_num) {
-    return 1;
-  }
-  return (a < b ? -1 : (a == b ? 0 : 1));
-};
-
-//
-// Utility function
-//
 AlphabetParser.symbol_compare = function(symbol1, symbol2) {
   var i, cmp;
   // compare comprise
@@ -519,7 +493,7 @@ AlphabetParser.symbol_compare = function(symbol1, symbol2) {
       return symbol2.comprise.length - symbol1.comprise.length;
     }
     for (i = 0; i < symbol1.comprise.length; i++) {
-      cmp = AlphabetParser.sym_compare(symbol1.comprise[i], symbol2.comprise[i]);
+      cmp = AlphabetUtil.sym_compare(symbol1.comprise[i], symbol2.comprise[i]);
       if (cmp != 0) return cmp;
     }
   } else if (symbol1.comprise != null) {
@@ -528,11 +502,11 @@ AlphabetParser.symbol_compare = function(symbol1, symbol2) {
     return -1;
   }
   // compare sym
-  cmp = AlphabetParser.sym_compare(symbol1.sym, symbol2.sym);
+  cmp = AlphabetUtil.sym_compare(symbol1.sym, symbol2.sym);
   if (cmp != 0) return cmp;
   // compare complement
   if (symbol1.complement != null && symbol2.complement != null) {
-    cmp = AlphabetParser.sym_compare(symbol1.complement, symbol2.complement);
+    cmp = AlphabetUtil.sym_compare(symbol1.complement, symbol2.complement);
     if (cmp != 0) return cmp;
   } else if (symbol1.complement != null) {
     return 1;
@@ -544,7 +518,7 @@ AlphabetParser.symbol_compare = function(symbol1, symbol2) {
     return symbol2.aliases.length - symbol1.aliases.length;
   }
   for (i = 0; i < symbol1.aliases.length; i++) {
-    cmp = AlphabetParser.sym_compare(symbol1.aliases[i], symbol2.aliases[i]);
+    cmp = AlphabetUtil.sym_compare(symbol1.aliases[i], symbol2.aliases[i]);
     if (cmp != 0) return cmp;
   }
   // compare name

@@ -6,7 +6,9 @@
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/utilities.js"></script>
+    <script src="../doc/js/motif_logo.js"></script>
     <script src="../js/site.js"></script>
+    <script src="../js/alphabet_parser.js"></script>
     <script src="../js/fasta-debug.js"></script>
     <script src="../js/component_sequences.js"></script>
     <script>
@@ -26,8 +28,26 @@
         "max_seq_count": 1000,
         "max_seq_total": 60000 
       };
-      function XXXXregister_componentXXXX(id, element, controler) {
 
+      var alphabet_input = null;
+      var sequence_input = null;
+
+      function pass_alphabet_to_sequences(e) {
+        if (sequence_input != null) {
+          sequence_input.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+        }
+      }
+
+      function XXXXregister_componentXXXX(id, element, controler) {
+        if (id == "${prefix2}") {
+          alphabet_input = controler;
+          element.addEventListener("alphabet_changed", pass_alphabet_to_sequences, false);
+        } else if (id == "${prefix}") {
+          sequence_input = controler;
+        }
+        if (alphabet_input != null && sequence_input != null) {
+          sequence_input.set_custom_alphabet(alphabet_input.has_custom_alphabet(), alphabet_input.get_custom_alphabet());
+        }
       }
     </script>
   </head>
@@ -37,6 +57,10 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{help}-->
+    <div class="pop_content" id="pop_custom_alphabet">
+      <p>The alphabet can by specified by providing a custom alphabet definition.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_input_sequences">
       <b>Click on the menu at the left to see which of the following sequence input methods are available.</b>
       <dl>
@@ -69,6 +93,32 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{/help}-->
+    <!--{alphabet_selector}-->
+    <h2 class="meme"><!--{title}-->Select the sequence alphabet<!--{/title}--></h2>
+    <div class="subcontent">
+      <h4 class="meme"><!--{subtitle}-->Use sequences with a standard alphabet or specify a custom alphabet.<!--{/subtitle}-->
+        <div class="help" data-topic="pop_custom_alphabet"></div></h4>
+      <div id="${prefix2}">
+        <input type="radio" name="${prefix2}_custom" id="${prefix2}_custom_off" value="0" checked>
+        <label for="${prefix2}_custom_off">DNA, RNA or Protein</label>
+        <input type="radio" name="${prefix2}_custom" id="${prefix2}_custom_on" value="1">
+        <label for="${prefix2}_custom_on">Custom</label>
+        <span class="custom_alphabet fasta_debug">
+          <span class="background"></span>
+          <span class="indicator" style="width: 100%"></span>
+          <input type="file" class="meme" name="${prefix2}_alphabet_file"/>
+          <div class="popup"></div>
+        </span>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var element = document.getElementById("${prefix2}");
+      var controler = new AlphabetInput(element);
+      XXXXregister_componentXXXX("${prefix2}", element, controler);
+    })();
+    </script>
+    <!--{/alphabet_selector}-->
     <!--{component}-->
           <h2 class="meme"><!--{title}-->Input the sequences<!--{/title}--></h2>
           <div class="subcontent">
