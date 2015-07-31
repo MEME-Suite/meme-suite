@@ -2358,7 +2358,11 @@ static void print_meme_contributing_sites_xml(
       fprintf(outfile, "<left_flank>%s</left_flank>\n<site>\n", xmlify(pre, buffer, false));
       int j = 0;
       for(j = 0; j < motif_summary->width; j++) {
-        fprintf( outfile, "<letter_ref letter_id=\"letter_%c\"/>\n", site[j]);
+        if (site[j] == '*') {
+          fprintf( outfile, "<letter_ref letter_id=\"letter_star\"/>\n");
+        } else if (site[j] == '*') {
+          fprintf( outfile, "<letter_ref letter_id=\"letter_%c\"/>\n", site[j]);
+        }
       }
       fprintf(
         outfile,
