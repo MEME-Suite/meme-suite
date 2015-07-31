@@ -134,8 +134,7 @@ if ($#ARGV+1 < $nargs) { &print_usage("$usage", 1); }
 my ($pos_filename, $neg_filename);
 my ($priortype, $d_prior, $d_hyper_prior, $hypergeomtric_prior, $hamming_prior,
     $revcomp, $absolute, $maxrange, $raw, $report, $ambigs, $triples,
-    $fixed_start, $equivs);
-my $alph = dna();
+    $fixed_start, $equivs, $alph);
 my $verbose; # define to get stats out
 # get input arguments
 my $alph_file;
@@ -159,12 +158,16 @@ while ($#ARGV >= 0) {
   } elsif ($_ eq "-alpha") {
     $alph_file = shift;
     if (-f $alph_file) {
-        $alph = new Alphabet($alph_file);
-    } elsif(lc($alph_file) eq lc($_PROTEIN_ALPH_SPECIFIER)) {
-        $alph = protein();
+      $alph = new Alphabet($alph_file);
+    } elsif (lc($alph_file) eq 'rna') {
+      $alph = rna();
+    } elsif (lc($alph_file) eq 'dna') {
+      $alph = dna();
+    } elsif (lc($alph_file) eq 'protein' || lc($alph_file) eq 'prot') {
+      $alph = protein();
     } else {
-        &print_usage("$usage", 1) unless lc($alph_file) eq lc($_DNA_ALPH_SPECIFIER);
-    }  
+      &print_usage("$usage", 1);
+    }
   } elsif ($_ eq "-equiv") {
     $equivs = shift;
     &print_usage("$usage", 1) unless $equivs;
@@ -196,6 +199,8 @@ while ($#ARGV >= 0) {
     &print_usage("$usage", 1);
   }
 }
+# ensure default value for alphabet
+$alph = dna() unless defined $alph;
 
 # give up if any of the compulsory command line args is not set
 &print_usage("$usage", 1) unless (defined($pos_filename) && defined($neg_filename));

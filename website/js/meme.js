@@ -1,14 +1,27 @@
 
+var alphabet = null;
 var sequences = null;
 var control_sequences = null;
 var background = null;
 
 function register_component(id, element, controler) {
   "use strict";
-  if (id == "sequences") {
+  if (id == "alphabet") {
+    alphabet = controler;
+    element.addEventListener("alphabet_changed", function (e) {
+      if (sequences != null) sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+      if (control_sequences != null) control_sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+    }, false);
+  } else if (id == "sequences") {
     sequences = controler;
+    if (alphabet != null) {
+      sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
   } else if (id == "control_sequences") {
     control_sequences = controler;
+    if (alphabet != null) {
+      control_sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
   } else if (id == "background") {
     background = controler;
   }

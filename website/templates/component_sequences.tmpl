@@ -29,6 +29,10 @@
         "max_seq_total": 60000 
       };
 
+      var XXXXoptions2XXXX = {
+        "alph_type": "ANY_ALPHABET"
+      };
+
       var alphabet_input = null;
       var sequence_input = null;
 
@@ -56,11 +60,13 @@
       <p>Information about the sequences field would be displayed here.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <!--{help}-->
+    <!--{alphabet_selector_help}-->
     <div class="pop_content" id="pop_custom_alphabet">
       <p>The alphabet can by specified by providing a custom alphabet definition.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <!--{/alphabet_selector_help}-->
+    <!--{help}-->
     <div class="pop_content" id="pop_input_sequences">
       <b>Click on the menu at the left to see which of the following sequence input methods are available.</b>
       <dl>
@@ -106,13 +112,14 @@
         <span class="custom_alphabet fasta_debug">
           <span class="background"></span>
           <span class="indicator" style="width: 100%"></span>
-          <input type="file" class="meme" name="${prefix2}_alphabet_file"/>
+          <input type="file" class="meme" name="${prefix2}_file"/>
           <div class="popup"></div>
         </span>
       </div>
     </div>
     <script>
     (function () {
+      var options = XXXXoptions2XXXX;
       var element = document.getElementById("${prefix2}");
       var controler = new AlphabetInput(element);
       XXXXregister_componentXXXX("${prefix2}", element, controler);

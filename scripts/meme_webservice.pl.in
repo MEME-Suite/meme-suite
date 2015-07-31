@@ -8,7 +8,8 @@ meme_webservice - Run meme and mast in a restricted mode and create an index web
 meme_webservice [options] <sequences>
 
   Options: 
-    -alpha [dna|protein]      The alphabet of the sequences. Default: dna
+    -alpha [RNA|DNA|PROTEIN]  The standard alphabet of the sequences. Default: DNA
+    -alphf <file>             The alphabet definition of the sequences.
     -mod [oops|zoops|anr]     The expected number of motif repeats per sequence.
                               Default: zoops
     -nmotifs <count>          The number of motif to find. Default: 3
@@ -38,6 +39,7 @@ use Pod::Usage;
 
 use lib qw(@PERLLIBDIR@);
 
+use Alphabet qw(rna dna protein);
 use ExecUtils qw(stringify_args invoke);
 use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
 use Globals;
@@ -68,7 +70,9 @@ my $sequences;
 my $in_seqs;
 my $shuffled_seqs;
 # option defaults
-my $alphabet = 'dna';
+my $alpha = 'DNA';
+my $alphf = undef;
+my $alphabet = undef;
 my $mode = "zoops";
 my $nmotifs = 3;
 my $minw = 6;
@@ -91,7 +95,8 @@ $err_tmp = tempfile('GetOptions_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # mak
 open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
-  'alpha=s' => \$alphabet,
+  'alpha=s' => \$alpha,
+  'alphf=s' => \$alphf,
   'mod=s' => \$mode,
   'nmotifs=i' => \$nmotifs,
   'minw=i' => \$minw,
@@ -130,8 +135,20 @@ unless (defined($in_seqs)) {
     push(@arg_errors, "Sequences \"$in_seqs\" does not exist.");
   } 
 }
-unless ($alphabet eq 'dna' || $alphabet eq 'protein') {
-  push(@arg_errors, "Value \"$alphabet\" invalid for option alpha (dna or protein expected)");
+unless ($alpha eq 'RNA' || $alpha eq 'DNA' || $alpha eq 'PROTEIN') {
+  push(@arg_errors, "Value \"$alpha\" invalid for option alpha (RNA, DNA or PROTEIN expected)");
+}
+$alphabet = ($alpha eq 'RNA' ? rna() : ($alpha eq 'DNA' ? dna() : protein()));
+if (defined($alphf)) {
+  $alphf = fileparse($alphf);
+  if (not is_safe_name($alphf)) {
+    push(@arg_errors, "Alphabet definition \"$alphf\" does not fit allowed file name pattern.");
+  } elsif (not -e $alphf) {
+    push(@arg_errors, "Alphabet definition \"$alphf\" does not exist.");
+  } else {
+    eval { $alphabet = new Alphabet($alphf); };
+    push(@arg_errors, "Alphabet definition \"$alphf\" is not a valid alphabet file.\n" . $@) if ($@);
+  }
 }
 unless ($mode eq "zoops" or $mode eq "oops" or $mode eq "anr") {
   push(@arg_errors, "Value \"$mode\" invalid for option mod (zoops, oops or anr expected)");
@@ -223,7 +240,12 @@ if ($shuffle) {
 
 # Run PSPGen
 if (defined($negfile)) { 
-  my $psp_alph = ($alphabet eq 'protein' ? 'prot' : 'dna');
+  my @psp_alph_args;
+  if ($alphf) {
+    @psp_alph_args = ('-alpha', $alphf);
+  } else {
+    @psp_alph_args = ('-alpha', $alpha);
+  }
   # use the minw and maxw settings for MEME for finding the PSP but
   # trim to the allowed range for PSPs
   # the actual width set by the PSP finder is that with the highest
@@ -231,9 +253,9 @@ if (defined($negfile)) {
   # codes (but score any sites containing them as zero)
   my $psp_minw = $minw < $MINPSPW ? $MINPSPW : $minw;
   my $psp_maxw = $maxw > $MAXPSPW ? $MAXPSPW : $maxw;
-  my @pspgen_args = ('-pos', $sequences, '-neg', $negfile, '-alpha', $psp_alph, 
+  my @pspgen_args = ('-pos', $sequences, '-neg', $negfile, @psp_alph_args, 
     '-minw', $psp_minw, '-maxw', $psp_maxw);
-  push(@pspgen_args, '-maxrange', '-triples') if ($psp_alph eq 'prot');
+  push(@pspgen_args, '-maxrange', '-triples') if ($alphabet->equals(protein()));
   run_prog(
     PROG => 'psp-gen', 
     ARGS => \@pspgen_args,
@@ -244,11 +266,19 @@ if (defined($negfile)) {
 }
 
 # Run MEME
-my @meme_args = ($sequences, "-$alphabet", '-oc', '.', '-nostatus', '-time', $MAXTIME, '-maxsize', $MAXDATASET, 
+my @alph_args;
+if ($alphf) {
+  @alph_args = ('-alph', $alphf);
+} else {
+  @alph_args = ('-' . lc($alpha));
+}
+
+my @meme_args = ($sequences, @alph_args, '-oc', '.', '-nostatus',
+  '-time', $MAXTIME, '-maxsize', $MAXDATASET, 
   '-mod', $mode, '-nmotifs', $nmotifs, '-minw', $minw, '-maxw', $maxw);
 push(@meme_args, '-minsites', $minsites) if (defined($minsites));
 push(@meme_args, '-maxsites', $maxsites) if (defined($maxsites));
-if ($alphabet eq 'dna') {
+if ($alphabet->has_complement()) {
   push(@meme_args, '-revcomp') unless $norevcomp;
   push(@meme_args, '-pal') if $pal;
 }

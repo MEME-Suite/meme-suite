@@ -357,18 +357,17 @@ public class AlphParser {
     return alph;
   }
 
-  public Alph parseFile(Path file) throws IOException, AlphParseException {
-    Alph alph = null;
-    Charset charset = Charset.forName("UTF-8");
-    BufferedReader reader = null;
+  public static Alph parseFile(Path file) throws IOException, AlphParseException {  BufferedReader reader = null;
     try {
-      reader = Files.newBufferedReader(file, charset);
+      reader = Files.newBufferedReader(file, Charset.forName("UTF-8"));
+      AlphParser parser = new AlphParser();
       String line;
       while ((line = reader.readLine()) != null) {
-        parseLine(line);
+        parser.parseLine(line);
       }
-      alph = parseDone();
+      Alph alph = parser.parseDone();
       reader.close(); reader = null;
+      return alph;
     } finally {
       if (reader != null) {
         try {
@@ -376,7 +375,6 @@ public class AlphParser {
         } catch (IOException e) {/* ignore */}
       }
     }
-    return alph;
   }
 
   public static Alph standardDNA() {

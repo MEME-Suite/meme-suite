@@ -8,7 +8,7 @@ use Fcntl qw(O_RDONLY);
 
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT_OK = qw(dna protein);
+our @EXPORT_OK = qw(rna dna protein);
 
 my $SYM_RE = qr/[A-Za-z0-9\?\.\*\-]/;
 my $COLOUR_RE = qr/[0-9A-Fa-f]{6}/;
@@ -953,6 +953,35 @@ sub _symobj_cmp($$) {
   }
   return 0;
 }
+#
+# Return the DNA alphabet.
+#
+sub rna {
+  my $alph = new Alphabet();
+  $alph->parse_header('DNA');
+  # core symbols
+  $alph->parse_symbol('A', 'Adenine', 0xCC0000);
+  $alph->parse_symbol('C', 'Cytosine', 0x0000CC);
+  $alph->parse_symbol('G', 'Guanine', 0xFFB300);
+  $alph->parse_symbol('U', 'Uracil', 0x008000, undef, undef, 'T');
+  # ambiguous symbols
+  $alph->parse_symbol('W', 'Weak', undef, undef, 'AU');
+  $alph->parse_symbol('S', 'Strong', undef, undef, 'CG');
+  $alph->parse_symbol('M', 'Amino', undef, undef, 'AC');
+  $alph->parse_symbol('K', 'Keto', undef, undef, 'GU');
+  $alph->parse_symbol('R', 'Purine', undef, undef, 'AG');
+  $alph->parse_symbol('Y', 'Pyrimidine', undef, undef, 'CU');
+  $alph->parse_symbol('B', 'Not A', undef, undef, 'CGU');
+  $alph->parse_symbol('D', 'Not C', undef, undef, 'AGU');
+  $alph->parse_symbol('H', 'Not G', undef, undef, 'ACU');
+  $alph->parse_symbol('V', 'Not U', undef, undef, 'ACG');
+  $alph->parse_symbol('N', 'Any base', undef, undef, 'ACGU', 'X');
+  #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
+  # process
+  $alph->parse_done();
+  # return
+  return $alph;
+}
 
 #
 # Return the DNA alphabet.
@@ -964,9 +993,8 @@ sub dna {
   $alph->parse_symbol('A', 'Adenine', 0xCC0000, 'T');
   $alph->parse_symbol('C', 'Cytosine', 0x0000CC, 'G');
   $alph->parse_symbol('G', 'Guanine', 0xFFB300, 'C');
-  $alph->parse_symbol('T', 'Thymine', 0x008000, 'A');
+  $alph->parse_symbol('T', 'Thymine', 0x008000, 'A', undef, 'U');
   # ambiguous symbols
-  $alph->parse_symbol('U', undef, undef, undef, 'T');
   $alph->parse_symbol('W', 'Weak', undef, undef, 'AT');
   $alph->parse_symbol('S', 'Strong', undef, undef, 'CG');
   $alph->parse_symbol('M', 'Amino', undef, undef, 'AC');
@@ -977,8 +1005,7 @@ sub dna {
   $alph->parse_symbol('D', 'Not C', undef, undef, 'AGT');
   $alph->parse_symbol('H', 'Not G', undef, undef, 'ACT');
   $alph->parse_symbol('V', 'Not T', undef, undef, 'ACG');
-  $alph->parse_symbol('N', 'Any base', undef, undef, 'ACGT');
-  $alph->parse_symbol('X', undef, undef, undef, 'ACGT');
+  $alph->parse_symbol('N', 'Any base', undef, undef, 'ACGT', 'X');
   #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
   # process
   $alph->parse_done();
