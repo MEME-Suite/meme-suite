@@ -306,6 +306,7 @@ typedef struct Dataset {
 				// 0 means need to normalize first time
   double *res_freq;		/* average letter frequencies */
   /* *** MEME parameters *** */
+  BOOLEAN classic;     		/* use classic MEME algorithm */
   BOOLEAN dna;      		/* dataset used DNA alphabet */
   BOOLEAN pal;      		/* DNA palindrome flag:
   		        		0 : no palindromes

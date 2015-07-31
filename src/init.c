@@ -41,6 +41,7 @@
 
 /* User input parameters */
 static BOOLEAN check_syntax = FALSE;  /* exit after checking syntax if true */
+static BOOLEAN classic = FALSE;  /* use old MEME algorithm if TRUE */
 static char *datafile = NULL; /* positive examples */
 static char *sf = NULL;   /* name to print for datafile */
 static char *negfile = NULL;  /* negative examples */
@@ -189,6 +190,7 @@ void init_meme(
      DATA_OPTN(1, oc, <output dir>,
        \tname of directory for output files\n\t\t\t\twill replace existing directory,
        clobber=TRUE; *output_dirname = _OPTION_);
+     FLAG_OPTN(1, classic, \t\tuse classic MEME algorithm, classic = TRUE);
      FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
        TEXT_ONLY = TRUE);
      DATA_OPTN(EXP, objfun, ev|pv, \tobjective function (default: ev),
@@ -849,7 +851,10 @@ void init_meme(
 
   /* Initialize the probability tables for the objective function.  */
   /* Get for 2 and up because weighting may cause < min_nsites sites */
-  init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
+//FIXME
+  if (1 || classic) {
+    init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
+  }
 
   /* set up scratch models */
   model->pal = pal; //FIXME jj - this was uninitialised
@@ -862,6 +867,7 @@ void init_meme(
 
   /* put meme parameters in dataset */
   dataset->use_llr = 0; // FIXME jj: this wasn't defined
+  dataset->classic = classic; 
   dataset->priors = priors;
   dataset->p_point = p_point;
   dataset->wg = wg;

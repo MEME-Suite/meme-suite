@@ -599,7 +599,8 @@ static void init_theta_1(
      	Align the top nsites0 subsequences for each value
 	of nsites0 and save the alignments with the highest 
         product of p-values of log likelihood ratio of the columns.
-	Saves -log_pop as the score for the start.
+	Saves LLR or (-log_pop if classic and not use_llr) 
+        as the score for the start.
 
 	Returns number of values of nsites0 tried.
 */ 
@@ -628,8 +629,9 @@ static int score_llr_pop(
   SAMPLE **samples = dataset->samples;	/* the sequences */
   double counts[MAXSITE][MAXALPH];	/* array to hold observed counts */
   double wN;				/* weighted number of sites */
-  double log_pop;			/* log product of p-values */
+  double score;				/* score for start */
   double min_ic = dataset->min_ic;	/* min. per-column IC */
+  BOOLEAN classic = dataset->classic;	/* use classic MEME algorithm */
 
   /* initialize letter counts to 0 */
   wN = 0;				/* weighted number of sites */
@@ -697,7 +699,7 @@ static int score_llr_pop(
       /* 
 	convert COUNTS to FREQUENCIES and calculate log likelihood ratio
       */
-      log_pop = 0;				/* product of p-values */
+      score = 0;				/* score for start */
       for (i=0; i<w; i++) {			/* position in site */
 	double llr = 0;				/* log-like-ratio of column */
 	double log_pv;				/* log of column p-value */
@@ -715,18 +717,22 @@ static int score_llr_pop(
 	RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
 	llr *= wN;				/* convert entropy to ll */ 
 	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
-	log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); 
-	if (ic < min_ic) log_pv = 0; 		/* ignore low ic columns */
+        if (classic) {
+          log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); 
+          if (ic < min_ic) log_pv = 0;
+        } else {
+          log_pv = 0;				// ignore low IC columns
+        }
 
-	if (dataset->use_llr) {
+	if (!classic || dataset->use_llr) {
 	  // Using llr instead of pop:
 	  col_scores[i] = log_pv;
-	  log_pop -= llr;
+	  score -= llr;
 	} else {
-	  log_pop += col_scores[i] = log_pv;
+	  score += col_scores[i] = log_pv;
 	}
       } /* position in site */
-      RND(log_pop, RNDDIG, log_pop);
+      RND(score, RNDDIG, score);
 
       /* print the start sequence and other stuff */
       if (TRACE) {
@@ -734,24 +740,24 @@ static int score_llr_pop(
 	  char seq[MAXSITE+1];
 	  r2seq(seq, eseq, w);
 	  fprintf(stdout, 
-	    "( %3d %3d ) ( %*.*s ) %.*s logpop %8.3f nsites0 %6d\n",
-	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -log_pop, nsites0);
+	    "( %3d %3d ) ( %*.*s ) %.*s score %8.3f nsites0 %6d\n",
+	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -score, nsites0);
 	} else {
 	  fprintf(stdout, 
-	    "l_off %3d w %d logpop %8.3f nsites0 %6d\n",
-	    iseq, w, -log_pop, nsites0);
+	    "l_off %3d w %d score %8.3f nsites0 %6d\n",
+	    iseq, w, -score, nsites0);
 	}
       }
 
       /* save the best start */
-      if (-log_pop > s_points[i_nsites0].score) {
+      if (-score > s_points[i_nsites0].score) {
 	/* Save the starting point and offset so we can re-calculate
 	   eseq later. */
 	s_points[i_nsites0].iseq = iseq;
 	s_points[i_nsites0].ioff = ioff;
 	s_points[i_nsites0].e_cons0 = eseq;
 	s_points[i_nsites0].wgt_nsites = wN;
-	s_points[i_nsites0].score = -log_pop;
+	s_points[i_nsites0].score = -score;
       }
     } // Evaluating only if told to do so.
   } /* nsites0 */
