@@ -2360,7 +2360,7 @@ static void print_meme_contributing_sites_xml(
       for(j = 0; j < motif_summary->width; j++) {
         if (site[j] == '*') {
           fprintf( outfile, "<letter_ref letter_id=\"letter_star\"/>\n");
-        } else if (site[j] == '*') {
+        } else {
           fprintf( outfile, "<letter_ref letter_id=\"letter_%c\"/>\n", site[j]);
         }
       }
