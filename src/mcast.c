@@ -25,6 +25,7 @@
 #include "fasta-io.h"
 #include "fcodon.h"
 #include "fitevd.h"
+#include "gendb.h"
 #include "hash_alph.h"
 #include "heap.h"
 #include "io.h"
@@ -627,15 +628,14 @@ static double mcast_read_and_score(
   SCORE_SET *score_set, // Set of scores.
   DATA_BLOCK_READER_T *fasta_reader, // sequence source
   DATA_BLOCK_READER_T *psp_reader, // priors source
-  BOOLEAN_T negatives_only, // Stream contains only negative examples.
   MHMM_T*   log_hmm,    // The HMM, with probs converted to logs.
   MHMMSCAN_OPTIONS_T *options, // MHMMSCAN options
   double alpha, // Alpha parmeter for calculation of log ratio priors
-  BOOLEAN_T got_evd, // Have distribution?
-  EVD_SET   evd_set, // EVD data structure.
-  int       *num_seqs // Number of sequences read.
+  EVD_SET evd_set, // EVD data structure.
+  int *num_seqs // Number of sequences read.
 ) {
 
+  BOOLEAN_T got_evd = FALSE; // Have distribution?
   int num_segments = 0; // Number of sequence segments processed.
   int num_matches = 0;  // Number of matches found.
   int start_pos = 0;    // Search from here.
@@ -969,7 +969,11 @@ static double mcast_read_and_score(
   }
 
   free_matrix(dp_matrix);
+  dp_matrix = NULL;
+  dp_rows = 0;
+  dp_cols = 0;
   free_matrix(trace_matrix);
+  trace_matrix = NULL;
   free_match(complete_match);
   free_match(partial_match);
   myfree(evd_set.evds);
@@ -1077,8 +1081,6 @@ void calc_pq_values (
  **************************************************************************/
 static EVD_SET calculate_statistics(
   MHMMSCAN_OPTIONS_T *options,
-  int num_matches,
-  MCAST_MATCH_T **mcast_matches,
   SCORE_SET *score_set
 ) {
 
@@ -1092,7 +1094,7 @@ static EVD_SET calculate_statistics(
   );
 
   // Distribution based on synthetic scores?
-  evd_set.negatives_only = options->use_synth; 
+  evd_set.negatives_only = score_set->negatives_only; 
   if (evd_set.n >= 1) {      // Found a valid score distribution.
     int N;
     // Get p-value multiplier.
@@ -1106,14 +1108,6 @@ static EVD_SET calculate_statistics(
     // Record number of real scores in evd_set.
     evd_set.nscores = score_set->n;  
 
-    calc_pq_values(
-      num_matches, 
-      mcast_matches, 
-      &evd_set, 
-      score_set, 
-      options->dp_thresh,
-      N 
-    );
   }
 
   return evd_set;
@@ -1231,6 +1225,174 @@ static void mcast_print_results(
     options
   );
 
+}
+
+/**************************************************************************
+* Generate synthetic sequences and score them if fewer than
+* MIN_MATCHES matches was found.  Don't do this if no matches
+* were found (of course).
+*
+* Each sequence is 100000bp long.
+* Continues to generate sequences until enough matches are found
+* so that the standard error of mu1 will be 5% (std err = 100 * 1/sqrt(n))
+* or the maximum database size is reached.
+***************************************************************************/
+SCORE_SET *mcast_generate_synth_seq(
+  SCORE_SET *score_set, // Set of scores.
+  MHMM_T *log_hmm,
+  EVD_SET evd_set,
+  MCAST_OPTIONS_T *mcast_options,
+  MHMMSCAN_OPTIONS_T *scan_options // MHMMSCAN options
+) {
+
+  DATA_BLOCK_READER_T *synth_fasta_reader;
+  SCORE_SET *synth_score_set = NULL;
+  int i;
+  int want = 1e3;  // Desired number of matches (for mu1 std err= 3%).
+  double need = MIN_SCORES;  // Minimum number of matches (for mu1 std err= 5%).
+  int found = 0;  // Matches found.
+  double maxbp = 1e7;  // Maximum number of bp to generate.
+  int db_size = 0;  // Number of bp generated. 
+  int len = 1e5;  // Desired sequence length.
+  int nseqs = 0;  // Number of sequences generated.
+  SEQ_T *seq;    // Save time by not using tmpfile.
+  double min_gc, max_gc;   // Min and Max observed GC-contents.
+  double f[4];  // 0-order Markov model
+
+  // Get the minimum and maximum GC-contents of match regions.
+  min_gc = 1;
+  max_gc = 0;
+  for (i=0; i<score_set->n; i++) {
+    double gc = score_set->scores[i].gc;
+    if (gc < min_gc) min_gc = gc;
+    if (gc > max_gc) max_gc = gc;
+  }
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Generating and scoring synthetic sequences...\n");
+  }
+
+  // Local variables. 
+  ALPH_T    alph = log_hmm->alph; // Alphabet
+  int       num_seqs;    // Number of sequences processed. 
+  int       dummy;       // Throw away variable.
+  BOOLEAN_T use_synth;   // Distribution based on synthetic scores.
+
+  // Loop until enough matches found or we get tired.
+  char *synth_seq_filename = NULL;
+  FILE *synth_seq_file = NULL;
+  int round = 1;
+  while (found < want && db_size < maxbp) {  
+
+    if (synth_seq_file) {
+      fclose(synth_seq_file);
+    }
+    if (synth_seq_filename) {
+      unlink(synth_seq_filename);
+    }
+
+    // Set up temp file for writing synthetic sequences
+    char *tempname = strdup("synth-seq-XXXXXX");
+    errno = 0;
+    synth_seq_filename = mktemp(tempname);
+    if (!synth_seq_filename) {
+      die("Unable to create temp. file for synthetic sequences: %s", strerror(errno));
+    }
+    errno = 0;
+    synth_seq_file = fopen(synth_seq_filename, "w");    // Use file not seq variable.
+    if (!synth_seq_file) {
+      die("Unable to create temp. file for synthetic sequences: %s", strerror(errno));
+    }
+
+    // Select a GC content randomly and set f[].
+    double gc = min_gc + (drand48() * (max_gc-min_gc));
+    f[0] = f[3] = (1 - gc)/2;
+    f[1] = f[2] = gc/2;
+    seq = gendb(
+      synth_seq_file, // output
+      (alph == DNA_ALPH) ? 3 : 4,  // type
+      NULL, // Don't use external Markov model
+      -1, // use order in bg_file
+      f, // 0-order model.
+      1, // # of sequences
+      round * len, // min length
+      round * len, // max length
+      0 // no seed
+    );
+    nseqs++;          // seed
+    db_size += len;        // Size of db so far.
+    if (synth_seq_file) {
+      fflush(synth_seq_file);
+    }
+    if (verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "seqs: %d size: %d\r", nseqs, db_size);
+    }
+
+    DATA_BLOCK_READER_T *synth_fasta_reader = new_seq_reader_from_fasta(
+      FALSE, // no genomic coord
+      DNA_ALPH,
+      synth_seq_filename
+    );
+
+    HEAP *synth_match_heap = create_heap(
+      10000, // Max stored scores
+      compare_mcast_matches,
+      copy_mcast_match,
+      free_mcast_match,
+      NULL,
+      print_mcast_match
+    );
+
+    // Set up for computing score distribution.
+    synth_score_set = set_up_score_set(
+      scan_options->motif_pthresh, 
+      scan_options->dp_thresh, 
+      scan_options->max_gap, 
+      TRUE, // Negative examples only
+      log_hmm
+    );
+    // Set up storage for unscaled score and sequence length for calculating EVD.
+    mm_resize(synth_score_set->scores, mcast_options->max_stored_scores, SCORE);
+    synth_score_set->max_scores_saved = mcast_options->max_stored_scores;
+
+
+    // Read and scores synthetic sequences
+    double min_pvalue_discarded = mcast_read_and_score(
+      synth_match_heap,
+      synth_score_set,
+      synth_fasta_reader,
+      NULL, // No priors
+      log_hmm,
+      scan_options,
+      scan_options->alphabet,
+      evd_set,
+      &num_seqs
+    );
+
+    found = get_num_nodes(synth_match_heap);
+
+    // Quit if we're not getting there.
+    if (found/need < db_size/maxbp) {
+      fprintf(
+        stderr, 
+        "\nGiving up generating synthetic sequences: match probability too low!\n"
+      );
+      break;
+    }
+    destroy_heap(synth_match_heap);
+    ++round;
+  } // Generate synthetic scores.
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(
+      stderr, 
+      "Generated synthetic sequence (%d characters) with %d matches.\n",
+      db_size, 
+      found
+    );
+  }
+
+  return synth_score_set;
 }
 
 /******************************************************************************
@@ -1399,11 +1561,9 @@ static void mcast(
     score_set,
     fasta_reader,
     psp_reader,
-    FALSE,      // Positives and negatives.
     log_hmm,
     &scan_options,
     mcast_options->alpha,
-    got_evd,
     evd_set,
     &num_seqs
   );
@@ -1417,7 +1577,43 @@ static void mcast(
   }
   destroy_heap(mcast_match_heap);
 
-  evd_set = calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
+  // Try to calculate distribution from observed scores
+  if (score_set->num_scores_seen) {
+    evd_set = calculate_statistics(&scan_options, score_set);
+  }
+
+  if (mcast_options->use_synth == TRUE && evd_set.n <= 0) {  
+    // Generate and score synthetic sequences.
+    synth_score_set = mcast_generate_synth_seq(
+      score_set,
+      log_hmm,
+      evd_set,
+      mcast_options,
+      &scan_options
+    );
+  } 
+
+  if (synth_score_set) {
+    evd_set = calculate_statistics(&scan_options, synth_score_set);
+    calc_pq_values(
+      num_matches, 
+      mcast_matches, 
+      &evd_set, 
+      synth_score_set, 
+      scan_options.dp_thresh,
+      evd_set.N 
+    );
+  }
+  else {
+    calc_pq_values(
+      num_matches, 
+      mcast_matches, 
+      &evd_set, 
+      score_set, 
+      scan_options.dp_thresh,
+      evd_set.N 
+    );
+  }
 
   // If we've discarded any matches, we need to set the pvalue threshold
   // to the minimum of the maximum pvalue remaining for each GC bin.

@@ -1204,7 +1204,7 @@ EVD_SET calc_distr(
       break;
     case D_GCEXP:
       lspan = 101;
-      min_scores = 0;
+      min_scores = 1;
       break;
     default:
       die("Unknown distribution type.");

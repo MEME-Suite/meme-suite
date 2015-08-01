@@ -113,15 +113,16 @@ TRANSFAC_MOTIF_T *new_transfac_motif(
 /*******************************************************************************
  * Free TRANSFAC motif structure
  ******************************************************************************/
-void free_transfac_motif(TRANSFAC_MOTIF_T *motif) {
-  myfree(motif->accession);
-  myfree(motif->id);
-  myfree(motif->name);
-  myfree(motif->description);
-  myfree(motif->consensus);
-  free_string_list(motif->species_list);
-  free_matrix(motif->counts);
-  myfree(motif);
+void free_transfac_motif(void *motif) {
+  TRANSFAC_MOTIF_T *trans_motif = motif;
+  myfree(trans_motif->accession);
+  myfree(trans_motif->id);
+  myfree(trans_motif->name);
+  myfree(trans_motif->description);
+  myfree(trans_motif->consensus);
+  free_string_list(trans_motif->species_list);
+  free_matrix(trans_motif->counts);
+  myfree(trans_motif);
 }
 
 /*******************************************************************************
