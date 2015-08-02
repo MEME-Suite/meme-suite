@@ -209,25 +209,11 @@ bool mhtml2_alph_entry(void *user_data, void *list, const int *index, void *valu
   sym = (SYM_T*)value;
   if (index[0] < data->alph_ncore) {
     // core symbol
-    alph_reader_core(reader, sym->symbol, sym->name, sym->colour, sym->complement);
-    if (sym->aliases) {
-      sym_comprise[0] = sym->symbol;
-      sym_comprise[1] = '\0';
-      // process aliases
-      for (alias_p = sym->aliases; *alias_p != '\0'; alias_p++) {
-        alph_reader_ambig(reader, *alias_p, NULL, -1, sym_comprise);
-      }
-    }
+    alph_reader_core(reader, sym->symbol, sym->aliases, sym->name, sym->colour, sym->complement);
   } else {
     // ambiguous symbol
     if (sym->comprise != NULL) {
-      alph_reader_ambig(reader, sym->symbol, sym->name, sym->colour, sym->comprise);
-      if (sym->aliases) {
-        // process aliases
-        for (alias_p = sym->aliases; *alias_p != '\0'; alias_p++) {
-          alph_reader_ambig(reader, *alias_p, NULL, -1, sym->comprise);
-        }
-      }
+      alph_reader_ambig(reader, sym->symbol, sym->aliases, sym->name, sym->colour, sym->comprise);
     } else {
       error(data, "Alphabet ambiguous symbol %c requires attribute \"equals\".", sym->symbol);
       return false;

@@ -224,7 +224,7 @@ void mxml_start_alphabet(void *ctx, MEME_IO_XML_ALPH_T type, char *name) {
  * MEME > training_set > alphabet > letter
  * Read in a identifier and symbol pair for a letter.
  ****************************************************************************/
-void mxml_alphabet_letter(void *ctx, char *id, char symbol, char complement, char *equals, char *name, int colour) {
+void mxml_alphabet_letter(void *ctx, char *id, char symbol, char* aliases, char complement, char *equals, char *name, int colour) {
   CTX_T *data;
   char sym[2];
   data = (CTX_T*)ctx;
@@ -238,9 +238,9 @@ void mxml_alphabet_letter(void *ctx, char *id, char symbol, char complement, cha
     // Note: don't bother checking complement value as it will not be set
   } else {
     if (equals == NULL) {
-      alph_reader_core(data->alph_rdr, symbol, name, colour, complement);
+      alph_reader_core(data->alph_rdr, symbol, aliases, name, colour, complement);
     } else {
-      alph_reader_ambig(data->alph_rdr, symbol, name, colour, equals);
+      alph_reader_ambig(data->alph_rdr, symbol, aliases, name, colour, equals);
     }
   }
   // create a mapping from the id to the symbol

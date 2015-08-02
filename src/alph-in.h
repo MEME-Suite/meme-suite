@@ -31,13 +31,13 @@ void alph_reader_header(ALPH_READER_T *reader, int version, const char *name);
  * alph_reader_core
  * Adds a core symbol bypassing the text processing.
  */
-void alph_reader_core(ALPH_READER_T *reader, char symbol, const char* name, int colour, char complement);
+void alph_reader_core(ALPH_READER_T *reader, char symbol, const char* aliases, const char* name, int colour, char complement);
 
 /*
  * alph_reader_ambig
  * Adds a ambiguous symbol bypassing the text processing.
  */
-void alph_reader_ambig(ALPH_READER_T *reader, char symbol, const char* name, int colour, const char *comprise);
+void alph_reader_ambig(ALPH_READER_T *reader, char symbol, const char* aliases, const char* name, int colour, const char *comprise);
 
 /*
  * alph_reader_done

@@ -141,9 +141,9 @@ void dxml_alphabet_letter(void *ctx, char *id, char symbol, char *aliases, char 
   char sym[2];
   data = (CTX_T*)ctx;
   if (equals == NULL) {
-    alph_reader_core(data->alph_rdr, symbol, name, colour, complement);
+    alph_reader_core(data->alph_rdr, symbol, aliases, name, colour, complement);
   } else {
-    alph_reader_ambig(data->alph_rdr, symbol, name, colour, equals);
+    alph_reader_ambig(data->alph_rdr, symbol, aliases, name, colour, equals);
   }
 }
 

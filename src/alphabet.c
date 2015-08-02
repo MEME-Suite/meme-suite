@@ -38,26 +38,24 @@ ALPH_T* alph_dna() {
   ALPH_T *alphabet;
   factory = alph_reader_create();
   alph_reader_header(factory, 1, "DNA");
-  alph_reader_core(factory, 'A', "Adenine", 0xCC0000, 'T');
-  alph_reader_core(factory, 'C', "Cytosine", 0x0000CC, 'G');
-  alph_reader_core(factory, 'G', "Guanine", 0xFFB300, 'C');
-  alph_reader_core(factory, 'T', "Thymine", 0x008000, 'A');
+  alph_reader_core(factory, 'A', NULL, "Adenine", 0xCC0000, 'T');
+  alph_reader_core(factory, 'C', NULL, "Cytosine", 0x0000CC, 'G');
+  alph_reader_core(factory, 'G', NULL, "Guanine", 0xFFB300, 'C');
+  alph_reader_core(factory, 'T', "U", "Thymine", 0x008000, 'A');
   // Note that -1 signifies no assigned colour which allows the factory to choose.
   // Generally this means that ambiguous symbols will be black unless they
   // alias a core symbol like U which will take on the same colour as T.
-  alph_reader_ambig(factory, 'U', "Uracil", -1, "T");
-  alph_reader_ambig(factory, 'W', "Weak", -1, "AT");
-  alph_reader_ambig(factory, 'S', "Strong", -1, "CG");
-  alph_reader_ambig(factory, 'M', "Amino", -1, "AC");
-  alph_reader_ambig(factory, 'K', "Keto", -1, "GT");
-  alph_reader_ambig(factory, 'R', "Purine", -1, "AG");
-  alph_reader_ambig(factory, 'Y', "Pyrimidine", -1, "CT");
-  alph_reader_ambig(factory, 'B', "Not A", -1, "CGT");
-  alph_reader_ambig(factory, 'D', "Not C", -1, "AGT");
-  alph_reader_ambig(factory, 'H', "Not G", -1, "ACT");
-  alph_reader_ambig(factory, 'V', "Not T", -1, "ACG");
-  alph_reader_ambig(factory, 'N', "Any base", -1, "ACGT");
-  alph_reader_ambig(factory, 'X', "Any base", -1, "ACGT");
+  alph_reader_ambig(factory, 'W', NULL, "Weak", -1, "AT");
+  alph_reader_ambig(factory, 'S', NULL, "Strong", -1, "CG");
+  alph_reader_ambig(factory, 'M', NULL, "Amino", -1, "AC");
+  alph_reader_ambig(factory, 'K', NULL, "Keto", -1, "GT");
+  alph_reader_ambig(factory, 'R', NULL, "Purine", -1, "AG");
+  alph_reader_ambig(factory, 'Y', NULL, "Pyrimidine", -1, "CT");
+  alph_reader_ambig(factory, 'B', NULL, "Not A", -1, "CGT");
+  alph_reader_ambig(factory, 'D', NULL, "Not C", -1, "AGT");
+  alph_reader_ambig(factory, 'H', NULL, "Not G", -1, "ACT");
+  alph_reader_ambig(factory, 'V', NULL, "Not T", -1, "ACG");
+  alph_reader_ambig(factory, 'N', "X", "Any base", -1, "ACGT");
   //alph_reader_ambig(factory, '.', "", -1, ""); // gap not implemented
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
@@ -75,23 +73,23 @@ ALPH_T* alph_rna() {
   ALPH_T *alphabet;
   factory = alph_reader_create();
   alph_reader_header(factory, 1, "RNA");
-  alph_reader_core(factory, 'A', "Adenine", 0xCC0000, '\0');
-  alph_reader_core(factory, 'C', "Cytosine", 0x0000CC, '\0');
-  alph_reader_core(factory, 'G', "Guanine", 0xFFB300, '\0');
-  alph_reader_core(factory, 'U', "Uracil", 0x008000, '\0');
-  alph_reader_ambig(factory, 'T', "Thymine", -1, "U");
-  alph_reader_ambig(factory, 'W', "Weak", -1, "AU");
-  alph_reader_ambig(factory, 'S', "Strong", -1, "CG");
-  alph_reader_ambig(factory, 'M', "Amino", -1, "AC");
-  alph_reader_ambig(factory, 'K', "Keto", -1, "GU");
-  alph_reader_ambig(factory, 'R', "Purine", -1, "AG");
-  alph_reader_ambig(factory, 'Y', "Pyrimidine", -1, "CU");
-  alph_reader_ambig(factory, 'B', "Not A", -1, "CGU");
-  alph_reader_ambig(factory, 'D', "Not C", -1, "AGU");
-  alph_reader_ambig(factory, 'H', "Not G", -1, "ACU");
-  alph_reader_ambig(factory, 'V', "Not U", -1, "ACG");
-  alph_reader_ambig(factory, 'N', "Any base", -1, "ACGU");
-  alph_reader_ambig(factory, 'X', "Any base", -1, "ACGU");
+  // core symbols
+  alph_reader_core(factory, 'A', NULL, "Adenine", 0xCC0000, '\0');
+  alph_reader_core(factory, 'C', NULL, "Cytosine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'G', NULL, "Guanine", 0xFFB300, '\0');
+  alph_reader_core(factory, 'U', "T", "Uracil", 0x008000, '\0');
+  // ambiguous symbols
+  alph_reader_ambig(factory, 'W', NULL, "Weak", -1, "AU");
+  alph_reader_ambig(factory, 'S', NULL, "Strong", -1, "CG");
+  alph_reader_ambig(factory, 'M', NULL, "Amino", -1, "AC");
+  alph_reader_ambig(factory, 'K', NULL, "Keto", -1, "GU");
+  alph_reader_ambig(factory, 'R', NULL, "Purine", -1, "AG");
+  alph_reader_ambig(factory, 'Y', NULL, "Pyrimidine", -1, "CU");
+  alph_reader_ambig(factory, 'B', NULL, "Not A", -1, "CGU");
+  alph_reader_ambig(factory, 'D', NULL, "Not C", -1, "AGU");
+  alph_reader_ambig(factory, 'H', NULL, "Not G", -1, "ACU");
+  alph_reader_ambig(factory, 'V', NULL, "Not U", -1, "ACG");
+  alph_reader_ambig(factory, 'N', "X", "Any base", -1, "ACGU");
   //alph_reader_ambig(factory, '.', "", -1, ""); // gap not implemented
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
@@ -109,30 +107,30 @@ ALPH_T* alph_protein() {
   ALPH_T *alphabet;
   factory = alph_reader_create();
   alph_reader_header(factory, 1, "Protein");
-  alph_reader_core(factory, 'A', "Alanine", 0x0000CC, '\0');
-  alph_reader_core(factory, 'R', "Arginine", 0xCC0000, '\0');
-  alph_reader_core(factory, 'N', "Asparagine", 0x008000, '\0');
-  alph_reader_core(factory, 'D', "Aspartic acid", 0xFF00FF, '\0');
-  alph_reader_core(factory, 'C', "Cysteine", 0x0000CC, '\0');
-  alph_reader_core(factory, 'E', "Glutamic acid", 0xFF00FF, '\0');
-  alph_reader_core(factory, 'Q', "Glutamine", 0x008000, '\0');
-  alph_reader_core(factory, 'G', "Glycine", 0xFFB300, '\0');
-  alph_reader_core(factory, 'H', "Histidine", 0xFFCCCC, '\0');
-  alph_reader_core(factory, 'I', "Isoleucine", 0x0000CC, '\0');
-  alph_reader_core(factory, 'L', "Leucine", 0x0000CC, '\0');
-  alph_reader_core(factory, 'K', "Lysine", 0xCC0000, '\0');
-  alph_reader_core(factory, 'M', "Methionine", 0x0000CC, '\0');
-  alph_reader_core(factory, 'F', "Phenylalanine", 0x0000CC, '\0');
-  alph_reader_core(factory, 'P', "Proline", 0xFFFF00, '\0');
-  alph_reader_core(factory, 'S', "Serine", 0x008000, '\0');
-  alph_reader_core(factory, 'T', "Threonine", 0x008000, '\0');
-  alph_reader_core(factory, 'W', "Tryptophan", 0x0000CC, '\0');
-  alph_reader_core(factory, 'Y', "Tyrosine", 0x33E6CC, '\0');
-  alph_reader_core(factory, 'V', "Valine", 0x0000CC, '\0');
-  alph_reader_ambig(factory, 'B', "Asparagine or Aspartic acid", -1, "ND");
-  alph_reader_ambig(factory, 'Z', "Glutamine or Glutamic acid", -1, "QE");
-  alph_reader_ambig(factory, 'J', "Leucine or Isoleucine", -1, "LI");
-  alph_reader_ambig(factory, 'X', "Any amino acid", -1, "ARNDCEQGHILKMFPSTWYV");
+  alph_reader_core(factory, 'A', NULL, "Alanine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'R', NULL, "Arginine", 0xCC0000, '\0');
+  alph_reader_core(factory, 'N', NULL, "Asparagine", 0x008000, '\0');
+  alph_reader_core(factory, 'D', NULL, "Aspartic acid", 0xFF00FF, '\0');
+  alph_reader_core(factory, 'C', NULL, "Cysteine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'E', NULL, "Glutamic acid", 0xFF00FF, '\0');
+  alph_reader_core(factory, 'Q', NULL, "Glutamine", 0x008000, '\0');
+  alph_reader_core(factory, 'G', NULL, "Glycine", 0xFFB300, '\0');
+  alph_reader_core(factory, 'H', NULL, "Histidine", 0xFFCCCC, '\0');
+  alph_reader_core(factory, 'I', NULL, "Isoleucine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'L', NULL, "Leucine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'K', NULL, "Lysine", 0xCC0000, '\0');
+  alph_reader_core(factory, 'M', NULL, "Methionine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'F', NULL, "Phenylalanine", 0x0000CC, '\0');
+  alph_reader_core(factory, 'P', NULL, "Proline", 0xFFFF00, '\0');
+  alph_reader_core(factory, 'S', NULL, "Serine", 0x008000, '\0');
+  alph_reader_core(factory, 'T', NULL, "Threonine", 0x008000, '\0');
+  alph_reader_core(factory, 'W', NULL, "Tryptophan", 0x0000CC, '\0');
+  alph_reader_core(factory, 'Y', NULL, "Tyrosine", 0x33E6CC, '\0');
+  alph_reader_core(factory, 'V', NULL, "Valine", 0x0000CC, '\0');
+  alph_reader_ambig(factory, 'B', NULL, "Asparagine or Aspartic acid", -1, "ND");
+  alph_reader_ambig(factory, 'Z', NULL, "Glutamine or Glutamic acid", -1, "QE");
+  alph_reader_ambig(factory, 'J', NULL, "Leucine or Isoleucine", -1, "LI");
+  alph_reader_ambig(factory, 'X', NULL, "Any amino acid", -1, "ARNDCEQGHILKMFPSTWYV");
   //alph_reader_ambig(factory, '*', "", -1, ""); // stop codon (not implemented)
   //alph_reader_ambig(factory, '.', "", -1, ""); // gap (not implemented)
   alph_reader_done(factory);
@@ -153,11 +151,10 @@ ALPH_T* alph_generic(const char *core_symbols) {
   factory = alph_reader_create();
   alph_reader_header(factory, 1, "");
   for (s = core_symbols; *s; s++) {
-    alph_reader_core(factory, *s, "", 0x000000, '\0');
+    alph_reader_core(factory, *s, NULL, "", 0x000000, '\0');
   }
-  // we must have a wildcard even if we don't intend to use it,
-  // space is fairly safe because it can never appear in sequence
-  alph_reader_ambig(factory, ' ', "wildcard", -1, core_symbols);
+  // we must have a wildcard even if we don't intend to use it
+  alph_reader_ambig(factory, '?', NULL, "wildcard", -1, core_symbols);
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);

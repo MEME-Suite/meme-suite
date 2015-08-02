@@ -793,20 +793,31 @@ void alph_reader_header(ALPH_READER_T *reader, int version, const char *name) {
  * alph_reader_core
  * Adds a core symbol bypassing the text processing.
  */
-void alph_reader_core(ALPH_READER_T *reader, char symbol, const char* name, int colour, char complement) {
+void alph_reader_core(ALPH_READER_T *reader, char symbol, const char* aliases, const char* name, int colour, char complement) {
   if (reader->state != STATE_CORE) die("Alphabet core symbols must be specified before ambiguous symbols!");
   process_core(reader, -1, symbol, (name == NULL ? NULL : strdup(name)), colour, complement);
+  if (aliases != NULL) {
+    char comprise[2];
+    int i;
+    comprise[0] = symbol;
+    comprise[1] = '\0';
+    for (i = 0; aliases[i] != '\0'; i++) process_ambig(reader, -1, aliases[i], NULL, -1, strdup(comprise));
+  }
 }
 
 /*
  * alph_reader_ambig
  * Adds a ambiguous symbol bypassing the text processing.
  */
-void alph_reader_ambig(ALPH_READER_T *reader, char symbol, const char* name, int colour, const char *comprise) {
+void alph_reader_ambig(ALPH_READER_T *reader, char symbol, const char* aliases, const char* name, int colour, const char *comprise) {
   if (reader->state != STATE_CORE && reader->state != STATE_AMBIG) die("Alphabet header must be specified first!");
   if (reader->state == STATE_CORE) check_complements(reader);
   process_ambig(reader, -1, symbol, (name == NULL ? NULL : strdup(name)), colour, strdup(comprise));
   reader->state = STATE_AMBIG;
+  if (aliases != NULL) {
+    int i;
+    for (i = 0; aliases[i] != '\0'; i++) process_ambig(reader, -1, aliases[i], NULL, -1, strdup(comprise));
+  }
 }
 
 /*

@@ -25,7 +25,7 @@ struct meme_io_xml_callbacks {
   void (*start_alphabet)(void *, MEME_IO_XML_ALPH_T, char *); // alphabet type, name
   void (*end_alphabet)(void *);
   //start alphabet
-  void (*handle_alphabet_letter)(void *, char *, char, char, char *, char*, int); // id, symbol, complement, equals, name, colour
+  void (*handle_alphabet_letter)(void *, char *, char, char*, char, char *, char*, int); // id, symbol, aliases, complement, equals, name, colour
   //end alphabet
   // note that new meme outputs do not have the <ambigs><letter.../>...</ambigs> section
   void (*start_ambigs)(void *);
