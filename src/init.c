@@ -292,6 +292,7 @@ void init_meme(
      DATA_OPTN(EXP, objfun, ev|pv, \tobjective function (default: ev),
        obj = _OPTION_);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alpha = "DNA");
+     FLAG_OPTN(1, rna, \t\t\tsequences use RNA alphabet, alpha = "RNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alpha = "PROTEIN");
      DATA_OPTN(1, alph, <alph file>, \tsequences use custom alphabet,
@@ -492,6 +493,10 @@ void init_meme(
   // check the alphabet and set up default mappings and priors 
   if (strcmp(alpha, "DNA") == 0) {
     alph = alph_dna(); // builtin DNA alphabet
+    if (!mapname) mapname = "uni"; // uniform prior mapping 
+    if (!prior) prior = "dirichlet"; // simple dirichlet prior 
+  } else if (strcmp(alpha, "RNA") == 0) {
+    alph = alph_rna(); // builtin RNA alphabet
     if (!mapname) mapname = "uni"; // uniform prior mapping 
     if (!prior) prior = "dirichlet"; // simple dirichlet prior 
   } else if (strcmp(alpha, "PROTEIN") == 0) {
