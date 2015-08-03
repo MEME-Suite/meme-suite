@@ -11,6 +11,7 @@ import java.util.*;
 public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
   public static final Comparator<Character> SYM_COMPARATOR = new SymComparator();
   private boolean locked;
+  private Boolean caseInsensitive;
   private List<Symbol> symbols;
   private Map<Character,Symbol> lookup;
   private String name;
@@ -113,6 +114,42 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
   public int sizeCore() {
     assert(locked);
     return ncore;
+  }
+
+  public boolean isCaseInsensitive() {
+    assert(locked);
+    // cached result
+    if (caseInsensitive != null) return caseInsensitive;
+    // assume true and disprove
+    caseInsensitive = true;
+    for (Symbol symbol : symbols) {
+      if (symbol.sym >= 'A' || symbol.sym <= 'Z') {
+        if (lookup.get(Character.toLowerCase(symbol.sym)) != symbol) {
+          caseInsensitive = false;
+          break;
+        }
+      } else if (symbol.sym >= 'a' || symbol.sym <= 'z') {
+        if (lookup.get(Character.toUpperCase(symbol.sym)) != symbol) {
+          caseInsensitive = false;
+          break;
+        }
+      }
+      for (Character alias : symbol.aliases) {
+
+        if (alias >= 'A' || alias <= 'Z') {
+          if (lookup.get(Character.toLowerCase(alias)) != symbol) {
+            caseInsensitive = false;
+            break;
+          }
+        } else if (alias >= 'a' || alias <= 'z') {
+          if (lookup.get(Character.toUpperCase(alias)) != symbol) {
+            caseInsensitive = false;
+            break;
+          }
+        }
+      }
+    }
+    return caseInsensitive;
   }
 
   public boolean isComplementable() {
@@ -280,7 +317,7 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
       Alph alph = options.get(index);
       Set<Integer> seen = new TreeSet<Integer>();
       Set<Integer> primeSeen = new TreeSet<Integer>();
-      long primeCount = 0;
+      long primeCount = 1; // set count to 1 to avoid divide by zero
       long altCount = 0;
       long otherCount = 0;
       long unknownCount = 0;
@@ -311,11 +348,13 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
         }
       }
       long totalCount = primeCount + altCount + otherCount + unknownCount;
-      double score = ((primeCount + altCount) / totalCount) * (seen.size() / alph.sizeCore());
-      double primeScore = (primeCount / totalCount) * (primeSeen.size() / alph.sizeCore());
+      double score = ((double)(primeCount + altCount) / totalCount) * ((double)seen.size() / alph.sizeCore());
+      double primeScore = ((double)primeCount / totalCount) * ((double)primeSeen.size() / alph.sizeCore());
       if (score > bestScore || (score == bestScore && primeScore > bestPrimeScore)) {
         bestAlphabets.clear();
         bestAlphabets.add(index);
+        bestScore = score;
+        bestPrimeScore = primeScore;
       } else if (score == bestScore && primeScore == bestPrimeScore) {
         bestAlphabets.add(index);
       }
@@ -441,7 +480,7 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
 
     public boolean isPrimeSym(char sym) {
       assert(locked);
-      return this.sym == sym;
+      return isCaseInsensitive() ? Character.toLowerCase(this.sym) == Character.toLowerCase(sym) : this.sym == sym;
     }
 
     @Override

@@ -7,53 +7,86 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 
+import java.util.Arrays;
+
 @RunWith(JUnit4.class)
 public class TestAlphabet {
-  private static long[] noCounts = {
-    0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l, // A - J
-    0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l, // K - T
-    0l, 0l, 0l, 0l, 0l, 0l, // U - Z
-    0l // other
-  };
-  private static long[] rnaCounts = {
-    5l, 0l, 5l, 0l, 0l, 0l, 5l, 0l, 0l, 0l, // A - J (A = 5, C = 5, G = 5)
-    0l, 0l, 0l, 5l, 0l, 0l, 0l, 0l, 0l, 0l, // K - T (N = 5)
-    5l, 0l, 0l, 0l, 0l, 0l, // U - Z (U = 5)
-    0l // other
-  };
-  // counts from crp0.s
-  private static long[] dnaCounts = {
-    572l, 0l, 345l, 0l, 0l, 0l, 395l, 0l, 0l, 0l, // A - J
-    0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l, 0l, 578l, // K - T
-    0l, 0l, 0l, 0l, 0l, 0l, // U - Z
-    0l // other
-  };
-  // counts from lipocalin.s
-  private static long[] proteinCounts = {
-    65l, 0l, 26l, 62l, 70l, 39l, 52l, 23l, 43l, 0l, // A - J
-    78l, 79l, 16l, 48l, 0l, 29l, 26l, 28l, 53l, 43l, // K - T
-    0l, 63l, 15l, 0l, 45l, 0l, // U - Z
-    0l // other
-  };
-  
 
   @Test
   public void testNoCounts() {
-    assertSame(AlphStd.PROTEIN, AlphStd.guess(noCounts));
+    long[] counts = new long[129];
+    Arrays.fill(counts, 0l);
+    assertSame(AlphStd.RNA, AlphStd.guess(counts));
   }
 
   @Test
   public void testRNACounts() {
-    assertSame(AlphStd.RNA, AlphStd.guess(rnaCounts));
+    long[] counts = new long[129];
+    Arrays.fill(counts, 0l);
+    counts['A'] = 5;
+    counts['C'] = 5;
+    counts['G'] = 5;
+    counts['U'] = 5;
+    assertSame(AlphStd.RNA, AlphStd.guess(counts));
+  }
+
+  @Test
+  public void testRNA2Counts() {
+    long[] counts = new long[129];
+    Arrays.fill(counts, 0l);
+    counts['a'] = 5;
+    counts['c'] = 5;
+    counts['g'] = 5;
+    counts['u'] = 5;
+    assertSame(AlphStd.RNA, AlphStd.guess(counts));
   }
 
   @Test
   public void testDNACounts() {
-    assertSame(AlphStd.DNA, AlphStd.guess(dnaCounts));
+    long[] counts = new long[129];
+    Arrays.fill(counts, 0l);
+    counts['A'] = 5;
+    counts['C'] = 5;
+    counts['G'] = 5;
+    counts['T'] = 5;
+    assertSame(AlphStd.DNA, AlphStd.guess(counts));
+  }
+
+  @Test
+  public void testDNA2Counts() {
+    long[] counts = new long[129];
+    Arrays.fill(counts, 0l);
+    counts['a'] = 5;
+    counts['c'] = 5;
+    counts['g'] = 5;
+    counts['t'] = 5;
+    assertSame(AlphStd.DNA, AlphStd.guess(counts));
   }
 
   @Test
   public void testProteinCounts() {
-    assertSame(AlphStd.PROTEIN, AlphStd.guess(proteinCounts));
+    long[] counts = new long[129];
+    Arrays.fill(counts, 0l);
+    counts['A'] = 65l;
+    counts['C'] = 26l;
+    counts['D'] = 62l;
+    counts['E'] = 70l;
+    counts['F'] = 39l;
+    counts['G'] = 52l;
+    counts['H'] = 23l;
+    counts['I'] = 43l;
+    counts['K'] = 78l;
+    counts['L'] = 79l;
+    counts['M'] = 16l;
+    counts['N'] = 48l;
+    counts['P'] = 29l;
+    counts['Q'] = 26l;
+    counts['R'] = 28l;
+    counts['S'] = 53l;
+    counts['T'] = 43l;
+    counts['V'] = 63l;
+    counts['W'] = 15l;
+    counts['Y'] = 45l;
+    assertSame(AlphStd.PROTEIN, AlphStd.guess(counts));
   }
 }
