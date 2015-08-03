@@ -41,7 +41,7 @@ public class TestFastaParser {
     assertEquals(0l, stat.getMaxLength());
     assertEquals(0.0, stat.getAverageLength(), 0.0);
     assertEquals(0.0, stat.getStandardDeviationLength(), 0.0);
-    assertEquals(AlphStd.PROTEIN, stat.guessAlphabet());
+    assertEquals(AlphStd.RNA, stat.guessAlphabet());
     assertEquals(EMPTY_FASTA_OUT, sink.toString("UTF-8"));
   }
 
@@ -83,7 +83,7 @@ public class TestFastaParser {
       ">seq3\n" +
       "QKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQKW";
 
-  private final String WEIGHTED_FASTA_OUT = ">WEIGHTS 0.5 0.5 1\n" +
+  private final String WEIGHTED_FASTA_OUT = ">WEIGHTS 0.5 0.5 1.0\n" +
       "\n" +
       ">seq1\n" +
       "GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAK\n" +
