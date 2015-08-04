@@ -62,12 +62,14 @@ static void init_theta_1(
 );
 static int global_max(
   DATASET *dataset,	/* the dataset */
+  BOOLEAN negative,	// control dataset?
   int w,		/* length of sites */ 
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
   BOOLEAN ic 		/* use reverse complement, too */
 );
 static int local_max(
   DATASET *dataset,	/* the dataset */
+  BOOLEAN negative,	// control dataset?
   int w,		/* length of sites */ 
   P_PROB maxima,  	/* array of encoded site starts of local maxima */
   BOOLEAN ic 		/* use reverse complement, too */
@@ -244,7 +246,7 @@ void subseq7(
       }
 
       /* get a sorted list of the maxima of pY */
-      n_maxima = get_max(mtype, dataset, w, maxima, ic, TRUE);
+      n_maxima = get_max(mtype, dataset, FALSE, w, maxima, ic, TRUE);
 
       /* "fake out" align_top_subsequences by setting each of the scores in
          the s_points objects to LITTLE, thereby forcing
@@ -401,6 +403,7 @@ static void next_pY(
 int get_max(
   MOTYPE mtype,		/* the model type */
   DATASET *dataset,	/* the dataset */
+  BOOLEAN negative,	// control dataset?
   int w,		/* width of sites */ 
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
   BOOLEAN ic, 		/* use reverse complement, too */
@@ -411,9 +414,9 @@ int get_max(
 
   /* find the maxima */
   if (mtype == Oops || mtype == Zoops) {
-    n_maxima = global_max(dataset, w, maxima, ic);
+    n_maxima = global_max(dataset, negative, w, maxima, ic);
   } else {
-    n_maxima = local_max(dataset, w, maxima, ic);
+    n_maxima = local_max(dataset, negative, w, maxima, ic);
   }
 
   /* sort the local maxima of pY[1] */
@@ -435,6 +438,7 @@ int get_max(
 /**********************************************************************/
 static int global_max(
   DATASET *dataset,	/* the dataset */
+  BOOLEAN negative,	// control dataset?
   int w,		/* length of sites */ 
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
   BOOLEAN ic 		/* use reverse complement, too */
@@ -470,6 +474,8 @@ static int global_max(
     maxima[n_maxima].x = i;
     maxima[n_maxima].y = max_j;
     maxima[n_maxima].ic = ic && pYic[max_j];	/* on - strand */
+    maxima[n_maxima].negative = negative;
+    maxima[n_maxima].rank = -1;
     maxima[n_maxima].prob = max;
     n_maxima++;
   } /* sequence */
@@ -491,6 +497,7 @@ static int global_max(
 /**********************************************************************/
 static int local_max(
   DATASET *dataset,	/* the dataset */
+  BOOLEAN negative,	// control dataset?
   int w,		/* length of sites */ 
   P_PROB maxima,  	/* array of encoded site starts of local maxima */
   BOOLEAN ic		/* use reverse complement, too */
@@ -538,6 +545,8 @@ static int local_max(
     int j = maxima[k].y;			/* site position */
     SAMPLE *s = samples[i];			/* sequence record */
     maxima[k].ic = ic && s->pYic[j];		/* on - strand */
+    maxima[k].negative = negative;
+    maxima[k].rank = -1;
   } /* n_maxima */
 
   return n_maxima;
@@ -598,7 +607,8 @@ static void init_theta_1(
 
      	Align the top nsites0 subsequences for each value
 	of nsites0 and save the alignments with the highest 
-        product of p-values of log likelihood ratio of the columns.
+        product of p-values of log likelihood ratio (classic)
+        or highest LLR (non-classic) of the columns.
 	Saves LLR or (-log_pop if classic and not use_llr) 
         as the score for the start.
 
@@ -726,10 +736,10 @@ static int score_llr_pop(
 
 	if (!classic || dataset->use_llr) {
 	  // Using llr instead of pop:
-	  col_scores[i] = log_pv;
+	  col_scores[i] = llr;			// LLR of column
 	  score -= llr;
 	} else {
-	  score += col_scores[i] = log_pv;
+	  score += col_scores[i] = log_pv;	// log_pv of column
 	}
       } /* position in site */
       RND(score, RNDDIG, score);

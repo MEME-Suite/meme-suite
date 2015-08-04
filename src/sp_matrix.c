@@ -1024,7 +1024,7 @@ void reduce_across_heaps(
       char *seed_str = best_packets[i_packet].seed;
       SEED *best_seed = new_seed(seed_str, score);
       //SEED *bumped_seed = (SEED *)(add_node_heap(seed_heap, best_seed));
-      (void *)(add_node_heap(seed_heap, best_seed));
+      (void)(add_node_heap(seed_heap, best_seed));
     }
   } // end n_nsites0
 

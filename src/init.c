@@ -45,7 +45,6 @@ static BOOLEAN classic = FALSE;  /* use old MEME algorithm if TRUE */
 static char *datafile = NULL; /* positive examples */
 static char *sf = NULL;   /* name to print for datafile */
 static char *negfile = NULL;  /* negative examples */
-static char *ntype = "pair";  /* output two matrices per motif if negatives */
 static char *obj = "ev";  /* objective function */
 static char *bfile = NULL;  /* use default background Markov model file */
 static char *pspfile = NULL; /* use positional priors */
@@ -180,10 +179,8 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(0, neg, <negdataset>,
+     DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
-     DATA_OPTN(0, ntype, pair|blend, \thow to use negative examples,
-       ntype = _OPTION_);
      DATA_OPTN(1, o, <output dir>,
       \tname of directory for output files\n\t\t\t\twill not replace existing directory,
        *output_dirname = _OPTION_);
@@ -832,17 +829,15 @@ void init_meme(
   /* create the negative dataset and negative model if negative file given */
   if (negfile) {
     neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, seqfrac);
-    if (!strcmp(ntype, "pair")) {
-      neg_dataset->negtype = Pair;
-    } else if (!strcmp(ntype, "blend")) {
-      neg_dataset->negtype = Blend;
-    } else {
-      fprintf(stderr, "Unknown ntype %s. \n", ntype);
-      exit(1);
-    }
     neg_dataset->pal = dataset->pal;
     neg_dataset->back = dataset->back;
     neg_model = create_model(mtype, revcomp, max_w, alength);
+  }
+
+  // Create a control dataset if none provided.
+  if (! classic && ! negfile) {
+    fprintf(stderr, "FIXME: create a control dataset by shuffling.\n");
+    exit(0);
   }
 
   /* initialize log and exp lookup tables */
@@ -851,8 +846,7 @@ void init_meme(
 
   /* Initialize the probability tables for the objective function.  */
   /* Get for 2 and up because weighting may cause < min_nsites sites */
-//FIXME
-  if (1 || classic) {
+  if (classic) {
     init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
   }
 

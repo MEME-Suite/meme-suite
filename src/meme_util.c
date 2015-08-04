@@ -428,7 +428,7 @@ int get_pred_sites (
   }
 
   // The maxima in pY indicate the sites that would be predicted by the seed:
-  int n_maxima = get_max(mtype, dataset, w, psites, ic, TRUE);
+  int n_maxima = get_max(mtype, dataset, FALSE, w, psites, ic, TRUE);
 
   return n_maxima;
 }

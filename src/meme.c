@@ -89,7 +89,8 @@ static BOOLEAN save_candidate(
   DATASET *dataset,			/* the dataset */
   S_POINT *s_point,			/* starting point */
   CANDIDATE *candidates,		/* candidate for best model of width */
-  double best_sig			/* best significance */
+  double best_sig,			/* best significance */
+  double best_llr			/* best motif LLR */
 );
 static BOOLEAN init_model(
   S_POINT *s_point,			/* the starting point */
@@ -196,6 +197,7 @@ int main(
     char *e_cons = dataset->p_point->e_cons0[imotif-1];	/* consensus sequence */
     int best_w = 0;			/* best width */
     double best_sig;			/* motif significance */
+    double best_llr;			/* motif LLR */
     int iter = 0;                       /* total number of EM iterations */
 
     // 29-05-06: Also print motif number if printing of sites is requested:
@@ -227,6 +229,7 @@ int main(
 
     /* run EM on each start and save best final model for each final width */
     best_sig = BIG;				/* best motif significance */
+    best_llr = -BIG;				/* LLR of best motif */
 
     // psp_w set to min_w if no PSP file
     last_w = dataset->psp_w;
@@ -252,7 +255,7 @@ int main(
       model->iter = 0;
 
       /* Run EM from the starting model */
-      em(model, dataset);
+      em(model, dataset, neg_dataset);
 
       /* Keep track of the total number of EM iterations. */
       iter += model->iter;
@@ -273,10 +276,11 @@ int main(
 
       /* store model as a candidate for best model;
 	 save model if best so far */
-      if (save_candidate(model, dataset, s_point, candidates, best_sig)) {
+      if (save_candidate(model, dataset, s_point, candidates, best_sig, best_llr)) {
         best_w = model->w;			/* new best width */
         SWAP(MODEL*, model, best_model);	/* save model as best_model */
         best_sig = candidates[best_w].sig;	/* new best significance */
+        best_llr = candidates[best_w].llr;	/* new best LLR */
       }
     } /* starting point loop */
 
@@ -317,17 +321,6 @@ int main(
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);
 #endif 
-
-    /* calculate negative model by doing one EM iteration on negative ex's */
-    if (neg_model) {
-      /* copy motif model to negative model */
-      copy_model(model, neg_model, dataset->alength);
-      /* get negative model */
-      neg_dataset->maxiter = 1;			/* 1 iteration of em */
-      em(neg_model, neg_dataset);
-      /* ERASE the site and starts */
-      erase(neg_dataset, neg_model);
-    }
 
     /* print results */
 #ifdef DEBUG_PARALLEL
@@ -673,12 +666,16 @@ static BOOLEAN save_candidate(
   DATASET *dataset,			/* the dataset */
   S_POINT *s_point,			/* starting point */
   CANDIDATE *candidates,		/* candidate for best model of width */
-  double best_sig			/* best motif significance */
+  double best_sig,			/* best motif significance */
+  double best_llr			/* best motif LLR */
 )
 {
   int w = model->w;			/* final motif w */
+  BOOLEAN classic = dataset->classic;	// Classic meme
+
   /* objective function value */
   double sig = dataset->objfun==Pv ? model->logpv : model->logev;
+  double llr = model->llr;
 
   /* print the results for this w0, nsites0 and THETA */
   if (PRINT_STARTS) {
@@ -689,7 +686,10 @@ static BOOLEAN save_candidate(
   }
 
   /* save the results if best so far for this width */
-  if (sig < candidates[w].sig) {
+  // Break ties on significance using LLR
+  if (
+    (sig < candidates[w].sig) ||
+    (!classic && sig == candidates[w].sig && model->llr > candidates[w].llr) ) {
     candidates[w].s_point = s_point;
     candidates[w].w = w;
     candidates[w].pal = model->pal;
@@ -700,8 +700,10 @@ static BOOLEAN save_candidate(
     candidates[w].rel = model->rel;
     candidates[w].ll = model->ll;
     candidates[w].sig = sig;
+    candidates[w].llr = llr;
   }
 
-  return (sig < best_sig);
+//FIXME need to consider best_llr
+  return ((sig < best_sig) || (!classic && sig == best_sig && llr > best_llr)) ;
 } /* save candidates */
 

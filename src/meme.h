@@ -47,9 +47,6 @@ DEXTERN(int, TIMER, 0);     /* Type of timing:
 /* macro to write a line of asterisks */
 #define PSTARS(f) {int i; for (i=0;i<PAGEWIDTH;i++)fprintf(f, "*");fprintf(f, "\n");}
 
-/* type of negative motifs */
-typedef enum {Pair, Blend} NEGTYPE;
-
 /* type of sequence to theta mapping */
 typedef enum {Uni, Pam} MAP_TYPE;
 
@@ -149,6 +146,8 @@ typedef struct p_prob {
   int x;      /* sequence # */
   int y;      /* position # */
   BOOLEAN ic;     /* on inverse complement strand */
+  BOOLEAN negative;	// TRUE if from control dataset
+  int rank;	// rank when sorted with control sites
   double prob;      /* INT_LOG(probability of site) */
 } p_prob;
 
@@ -232,6 +231,7 @@ typedef struct candidate {
   double rel;     /* relative entropy per col of each motif */
   double ll;      /* log-likelihood */
   double sig;     /* likelihood ratio test significance */
+  double llr;		// LLR of model
 } CANDIDATE;
 
 /* summary of motif properties */
@@ -316,7 +316,6 @@ typedef struct Dataset {
   THETA lomap;			/* letter to logodds vector mapping */
   MOTIF motifs[NMOTIFS];	/* known motifs in dataset */
   int nkmotifs;			/* number of known motifs in dataset */
-  NEGTYPE negtype;		/* how to use negative examples */
   int back_order;		/* order of Markov background model */
   double *back;     		/* Markov background model: 
 					back[s2i(wa)] = log Pr(a | wa) */
@@ -565,6 +564,7 @@ extern LOGODDS make_log_odds(
 extern int get_max(
   MOTYPE mtype,    /* the model type */
   DATASET *dataset, /* the dataset */
+  BOOLEAN negative,	// control dataset?
   int w,    /* length of sites */
   P_PROB maxima,  /* array of encoded site starts of local maxima */
   BOOLEAN ic,     /* use inverse complement, too */

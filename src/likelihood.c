@@ -69,9 +69,15 @@ double get_log_sig(
   double log_pv;			/* log of p-value */
   double log_sig = 0;			/* return value */
 
-  log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
+  if (dataset->classic) {
+    log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
+  } else {
+    log_pv = -score;
+  }
 
-  if (N) {				/* use E-value of alignment */
+//FIXME
+  //if (N) {		/* use E-value of alignment */
+  if (N && dataset->classic) {		/* use E-value of alignment */
     log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
   } else { 				/* use p-value of alignment */
     log_sig = log_pv;
@@ -129,15 +135,19 @@ void calc_entropy (
     llr = N * rentropy[i];		/* log likelihood ratio */
     RND(llr, RNDDIG, llr);		/* round to RNDDIG places */
     model->llr += llr;                  /* llr for model */
-    log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alength, back);
+    if (dataset->classic) {
+      log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alength, back);
+    }
     rentropy[i] /= LOG(2);
     // ic += MAX(0, (max_ic - (H + e)));
     ic += max_ic - H;
   } /* position in motif */
 
   /* compute the log E-value of the motif */
-  model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
+  if (dataset->classic) {
+    model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
     model->pal, dataset);
+  }
 
   model->rel = (ent - rel)/w;		/* compute rel. entropy/col */
 

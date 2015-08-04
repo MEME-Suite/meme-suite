@@ -45,7 +45,8 @@ static BOOLEAN check_convergence(
 /**********************************************************************/
 void em(
   MODEL *model,			/* the model */
-  DATASET *dataset 		/* the dataset */
+  DATASET *dataset,		/* the dataset */
+  DATASET *neg_dataset 		/* the control dataset */
 )
 {
   MOTYPE mtype = model->mtype;		/* type of model */
@@ -148,10 +149,12 @@ void em(
   /* save the number of iterations (counting from zero)*/
   model->iter += iter;
 
-  /* discretize, 1 m_step, get relative entropy  */
-  (void) discretize(model, dataset);		
+  /* discretize and choose best motif */
+  (void) discretize(model, dataset, neg_dataset, E_STEP);
+
   /* use b=0 if using MegaP heuristic */
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
+  /* Run m_step, get relative entropy  */
   M_STEP(model, dataset, priors, wnsites);
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   
