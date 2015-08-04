@@ -1292,16 +1292,12 @@ SCORE_SET *mcast_generate_synth_seq(
     }
 
     // Set up temp file for writing synthetic sequences
-    char *tempname = strdup("synth-seq-XXXXXX");
+    synth_seq_filename = 
+      make_path_to_file(mcast_options->output_dirname, "synth-seq.fa");
     errno = 0;
-    synth_seq_filename = mktemp(tempname);
-    if (!synth_seq_filename) {
-      die("Unable to create temp. file for synthetic sequences: %s", strerror(errno));
-    }
-    errno = 0;
-    synth_seq_file = fopen(synth_seq_filename, "w");    // Use file not seq variable.
+    synth_seq_file = fopen(synth_seq_filename, "w");
     if (!synth_seq_file) {
-      die("Unable to create temp. file for synthetic sequences: %s", strerror(errno));
+      die("Unable to create file for synthetic sequences: %s", strerror(errno));
     }
 
     // Select a GC content randomly and set f[].
@@ -1314,12 +1310,12 @@ SCORE_SET *mcast_generate_synth_seq(
       NULL, // Don't use external Markov model
       -1, // use order in bg_file
       f, // 0-order model.
-      1, // # of sequences
-      round * len, // min length
-      round * len, // max length
+      round, // # of sequences
+      len, // min length
+      len, // max length
       0 // no seed
     );
-    nseqs++;          // seed
+    nseqs++;
     db_size += len;        // Size of db so far.
     if (synth_seq_file) {
       fflush(synth_seq_file);
@@ -1344,6 +1340,10 @@ SCORE_SET *mcast_generate_synth_seq(
     );
 
     // Set up for computing score distribution.
+    if (synth_score_set) {
+      myfree(synth_score_set->scores);
+      myfree(synth_score_set);
+    }
     synth_score_set = set_up_score_set(
       scan_options->motif_pthresh, 
       scan_options->dp_thresh, 
@@ -1591,10 +1591,10 @@ static void mcast(
       mcast_options,
       &scan_options
     );
+    evd_set = calculate_statistics(&scan_options, synth_score_set);
   } 
 
   if (synth_score_set) {
-    evd_set = calculate_statistics(&scan_options, synth_score_set);
     calc_pq_values(
       num_matches, 
       mcast_matches, 
@@ -1676,6 +1676,10 @@ static void mcast(
   myfree(mcast_matches);
   myfree(score_set->scores);
   myfree(score_set);
+  if (synth_score_set) {
+    myfree(synth_score_set->scores);
+    myfree(synth_score_set);
+  }
   myfree(evd_set.evds);
   free_mhmm(log_hmm);
   cleanup_mhmmscan_options(&scan_options);

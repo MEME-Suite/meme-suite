@@ -164,6 +164,7 @@ void mcast_print_motif_list(FILE * output, MOTIF_T* motifs, int num_motifs) {
     fprintf(output, "%s<td class=\"sequence\">%s</td>\n", indent, colored_best_possible_rc_match);
     fprintf(output, "%s</tr>\n", indent);
     myfree(best_possible_match);
+    myfree(best_possible_rc_match);
     myfree(colored_best_possible_match);
     myfree(colored_best_possible_rc_match);
   }

@@ -293,11 +293,13 @@ SEQ_T *print_random_seqs (
     } else {
       SEQ_T *seq = allocate_seq(id, "", 0, buffer);
       set_complete(TRUE, seq);
+      myfree(buffer);
       return(seq);
     }
 
   } /* sequence */
 
+  myfree(buffer);
   return(NULL);
 } // print_random_seqs
 
