@@ -343,7 +343,14 @@ SEQ_T *gendb(
   cum = get_cum_distr(bfile, f, alph, r, use_order, &order);
 
   // Print the random sequences.
-  return (print_random_seqs(out, seed, nseqs, min, max, letters, r, c, order, cum));
+  SEQ_T *seq = print_random_seqs(out, seed, nseqs, min, max, letters, r, c, order, cum);
+  if (out) {
+    fflush(out);
+  }
+  myfree(cum);
+  free_2array(letters, r);
+  myfree(def_f);
+  return(seq);
 } // gendb
 
 #ifdef MAIN

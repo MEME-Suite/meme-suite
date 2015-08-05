@@ -1254,7 +1254,6 @@ SCORE_SET *mcast_generate_synth_seq(
   double maxbp = 1e7;  // Maximum number of bp to generate.
   int db_size = 0;  // Number of bp generated. 
   int len = 1e5;  // Desired sequence length.
-  int nseqs = 0;  // Number of sequences generated.
   SEQ_T *seq;    // Save time by not using tmpfile.
   double min_gc, max_gc;   // Min and Max observed GC-contents.
   double f[4];  // 0-order Markov model
@@ -1278,28 +1277,23 @@ SCORE_SET *mcast_generate_synth_seq(
   int       dummy;       // Throw away variable.
   BOOLEAN_T use_synth;   // Distribution based on synthetic scores.
 
-  // Loop until enough matches found or we get tired.
-  char *synth_seq_filename = NULL;
+  // Create filename for recording synthetic sequences
+  char *synth_seq_filename =
+    make_path_to_file(mcast_options->output_dirname, "synth-seq.fa");
   FILE *synth_seq_file = NULL;
+
+  // Loop until enough matches found or we get tired.
   int round = 1;
   while (found < want && db_size < maxbp) {  
 
-    if (synth_seq_file) {
-      fclose(synth_seq_file);
-    }
-    if (synth_seq_filename) {
-      unlink(synth_seq_filename);
-    }
-
-    // Set up temp file for writing synthetic sequences
-    synth_seq_filename = 
-      make_path_to_file(mcast_options->output_dirname, "synth-seq.fa");
+    // Create file for recording synthetic sequences
     errno = 0;
     synth_seq_file = fopen(synth_seq_filename, "w");
     if (!synth_seq_file) {
       die("Unable to create file for synthetic sequences: %s", strerror(errno));
     }
 
+    // Generate synthetic sequences
     // Select a GC content randomly and set f[].
     double gc = min_gc + (drand48() * (max_gc-min_gc));
     f[0] = f[3] = (1 - gc)/2;
@@ -1315,14 +1309,18 @@ SCORE_SET *mcast_generate_synth_seq(
       len, // max length
       0 // no seed
     );
-    nseqs++;
+    fclose(synth_seq_file);
+
     db_size += len;        // Size of db so far.
-    if (synth_seq_file) {
-      fflush(synth_seq_file);
-    }
-    if (verbosity > NORMAL_VERBOSE) {
-      fprintf(stderr, "seqs: %d size: %d\r", nseqs, db_size);
-    }
+
+    // Read and score synthetic sequences
+    fprintf(
+      stderr, 
+      "Trying %d synthetic %s of length %d.\n",
+      round, 
+      round == 1 ? "sequence" : "sequences",
+      len
+    );
 
     DATA_BLOCK_READER_T *synth_fasta_reader = new_seq_reader_from_fasta(
       FALSE, // no genomic coord
@@ -1355,8 +1353,6 @@ SCORE_SET *mcast_generate_synth_seq(
     mm_resize(synth_score_set->scores, mcast_options->max_stored_scores, SCORE);
     synth_score_set->max_scores_saved = mcast_options->max_stored_scores;
 
-
-    // Read and scores synthetic sequences
     double min_pvalue_discarded = mcast_read_and_score(
       synth_match_heap,
       synth_score_set,
@@ -1370,6 +1366,9 @@ SCORE_SET *mcast_generate_synth_seq(
     );
 
     found = get_num_nodes(synth_match_heap);
+    free_data_block_reader(synth_fasta_reader);
+    destroy_heap(synth_match_heap);
+    ++round;
 
     // Quit if we're not getting there.
     if (found/need < db_size/maxbp) {
@@ -1379,9 +1378,9 @@ SCORE_SET *mcast_generate_synth_seq(
       );
       break;
     }
-    destroy_heap(synth_match_heap);
-    ++round;
   } // Generate synthetic scores.
+
+  myfree(synth_seq_filename);
 
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
@@ -1583,6 +1582,7 @@ static void mcast(
   }
 
   if (mcast_options->use_synth == TRUE && evd_set.n <= 0) {  
+    // Didn't find enough matches to compute E-values
     // Generate and score synthetic sequences.
     synth_score_set = mcast_generate_synth_seq(
       score_set,
@@ -1599,7 +1599,7 @@ static void mcast(
       num_matches, 
       mcast_matches, 
       &evd_set, 
-      synth_score_set, 
+      score_set, 
       scan_options.dp_thresh,
       evd_set.N 
     );
