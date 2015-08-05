@@ -324,7 +324,7 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
   int i, j, c;
   char *comprise;
   // Print header
-  if (header) alph_print_header(alpahbet, out);
+  if (header) alph_print_header(alphabet, out);
   // Print core symbols with 2 way complements
   for (i = 1; i <= alphabet->ncore; i++) {
     c = alphabet->complement[i];
@@ -436,7 +436,7 @@ void alph_print_json(ALPH_T *alph, JSONWR_T* jsonwr) {
   comprise[alph_size_core(alph)] = '\0';
   jsonwr_start_object_value(jsonwr);
   jsonwr_str_prop(jsonwr, "name", alph_name(alph));
-  if (alph_extends(alphabet)) jsonwr_str_prop(jsonwr, "like", alph_like(alph));
+  if (alph_extends(alph)) jsonwr_str_prop(jsonwr, "like", alph_like(alph));
   jsonwr_lng_prop(jsonwr, "ncore", alph_size_core(alph));
   jsonwr_property(jsonwr, "symbols");
   jsonwr_start_array_value(jsonwr);
