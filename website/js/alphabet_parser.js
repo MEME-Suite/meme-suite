@@ -17,6 +17,7 @@ AlphabetError.prototype.constructor = AlphabetError;
 var AlphabetParser = function(handler) {
   this.handler = (handler != null ? handler : {});
   this.name = null;
+  this.like = null;
   this.ncore = 0;
   this.error = false;
   this.lineNo = 0;
@@ -41,7 +42,7 @@ var AlphabetParser = function(handler) {
   this.COLOUR_RE = new RegExp(COLOUR_RX);
   this.SYMBOL_RE = new RegExp(SYMBOL_RX);
   this.SYMBOLS_RE = new RegExp(SYMBOL_RX + "+");
-  this.HEADER_RE = new RegExp("^\\s*ALPHABET(?:\\s+v1)?(?:\\s+" + NAME_RX(1) + ")?\\s*$");
+  this.HEADER_RE = new RegExp("^\\s*ALPHABET(?:\\s+v1)?(?:\\s+" + NAME_RX(1) + ")?(?:\\s+(RNA|DNA|PROTEIN)-LIKE)?\\s*$");
   this.CORE_SINGLE_RE = new RegExp("^\\s*" + CORE_RX(1) + "\\s*$");
   this.CORE_PAIR_RE = new RegExp("^\\s*" + CORE_RX(1) + "\\s*~\\s*" + CORE_RX(4) + "\\s*$");
   this.AMBIG_RE = new RegExp("^\\s*" + CORE_RX(1) + "\\s*=\\s*(" + SYMBOL_RX + "+)\\s*$");
@@ -59,12 +60,15 @@ AlphabetParser.prototype._parse_error = function(message) {
 //
 // Parse a header
 //
-AlphabetParser.prototype.parse_header = function(name) {
+AlphabetParser.prototype.parse_header = function(name, like) {
   "use strict";
   if (this.error) throw new Error("An error occurred previously");
+  if (like != null && !like.matches("^(?:RNA|DNA|PROTEIN)$"))
+      throw new Error("The like parameter must be RNA, DNA or PROTEIN");
   if (!this.seenHeader) {
     this.seenHeader = true;
     this.name = name;
+    this.like = like;
   } else {
     this._parse_error("Header already defined!");
   }
@@ -166,7 +170,7 @@ AlphabetParser.prototype.parse_line = function(line) {
   var line2 = AlphabetParser.strip_comments(line);
   var m;
   if ((m = this.HEADER_RE.exec(line2)) != null) {
-    this.parse_header(AlphabetParser.parse_name(m[1]));
+    this.parse_header(AlphabetParser.parse_name(m[1]), m[2]);
   } else if ((m = this.CORE_PAIR_RE.exec(line2)) != null) {
     this.parse_symbol(m[1], {name: AlphabetParser.parse_name(m[2]), colour: m[3], complement: m[4]});
     this.parse_symbol(m[4], {name: AlphabetParser.parse_name(m[5]), colour: m[6], complement: m[1]});
@@ -317,6 +321,44 @@ AlphabetParser.prototype._parse_done_set_missing_colours = function() {
   }
 };
 
+AlphabetParser.prototype._parse_done_check_like_alphabet = function() {
+  "use strict";
+  if (this.like != null) {
+    var core = null;
+    var comp = null;
+    if (this.like == "RNA") {
+      core = "ACGU";
+    } else if (this.like == "DNA") {
+      core = "ACGT";
+      comp = "TGCA";
+    } else if (this.like == "PROTEIN") {
+      core = "ACDEFGHIKLMNPQRSTVWY";
+    }
+    if (core != null) {
+      var i, sym, comp1, comp2;
+      for (i = 0; i < core.length; i++) {
+        sym_obj = this.symbolMap[core.charAt(i)];
+        if (sym_obj == null) {
+          this._parse_error("Not like " + this.like + " - missing symbol '" + core.charAt(i) + "'");
+          return;
+        }
+        if (sym_obj.comprise != null) {
+          this._parse_error("Not like " + this.like + " - expected core symbol '" + core.charAt(i) + "'");
+          return;
+        }
+        comp1 = null;
+        if (comp != null) comp1 = this.symbolMap[comp.charAt(i)];
+        comp2 = null;
+        if (sym_obj.complement != null) comp2 = this.symbolMap[sym_obj.complement];
+        if (comp1 != comp2) {
+          this._parse_error("Not like " + this.like + " - complement incorrect for '" + core.charAt(i) + "'");
+          return;
+        }
+      }
+    }
+  }
+};
+
 //
 // Finish the parsing
 //
@@ -327,6 +369,7 @@ AlphabetParser.prototype.parse_done = function() {
   this._parse_done_merge_aliases();
   this._parse_done_create_wildcard_if_missing();
   this._parse_done_set_missing_colours();
+  this._parse_done_check_like_alphabet();
   // create the final variables which will actually be used
   var symbols = [];
   for (key in this.symbolMap) {
@@ -340,6 +383,7 @@ AlphabetParser.prototype.parse_done = function() {
     "ncore": this.ncore,
     "symbols": []
   };
+  if (this.like != null) obj["like"] = this.like.toLowerCase();
   for (i = 0; i < symbols.length; i++) {
     var symbol = symbols[i];
     var symObj = {"symbol": symbol.sym};

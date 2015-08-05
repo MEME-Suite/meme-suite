@@ -134,7 +134,7 @@ static const char * ALPHABET_RE = "^[[:space:]]*ALPHABET[[:space:]]*="
     "[[:space:]]*([^[:space:]]*)[[:space:]]*$";
 // match: ALPHABET "name"
 static const char * ALPHABET_START_RE = "^[[:space:]]*ALPHABET([[:space:]]+"
-    "\"(([^\\\"]+|\\[\"\\/bfnrt]|\\u[0-9A-Fa-f]{4})*)\")?[[:space:]]*$";
+    "\"(([^\\\"]+|\\[\"\\/bfnrt]|\\u[0-9A-Fa-f]{4})*)\")?([[:space:]]+EXTENDS[[:space:]]+(RNA|DNA|PROTEIN))?[[:space:]]*$";
 static const char * ALPHABET_END_RE = "^[[:space:]]*END[[:space:]]+ALPHABET[[:space:]]*$";
 static const char * STRANDS_RE = "^[[:space:]]*strands[[:space:]]*:"
     "([-+[:space:]]*)$";
@@ -746,11 +746,11 @@ static BOOLEAN_T state_find_version(MTEXT_T *parser, const char *line) {
  * so the motif parsing code can read it in full.
  */
 static BOOLEAN_T state_pre_motif(MTEXT_T *parser, const char *line) {
-  regmatch_t matches[4];
+  regmatch_t matches[5];
   BOOLEAN_T pos, neg;
   const char *substr;
   char *temp;
-  int len;
+  int len, flags;
   ALPH_T *temp_alph;
   if (regexec_or_die("data file", &(parser->re.datafile), line, 2, matches, 0)) {
     parser->fscope.datafile = regex_str(matches+1, line);
@@ -775,10 +775,18 @@ static BOOLEAN_T state_pre_motif(MTEXT_T *parser, const char *line) {
             alph_name(temp_alph), alph_name(parser->fscope.alphabet));
       }
     }
-  } else if (regexec_or_die("alphabet start", &(parser->re.alphabet_start), line, 4, matches, 0)) {
+  } else if (regexec_or_die("alphabet start", &(parser->re.alphabet_start), line, 5, matches, 0)) {
     parser->alph_rdr = alph_reader_create();
+    flags = 0;
+    if (regex_casecmp(matches+4, line, "RNA") == 0) {
+      flags = ALPH_FLAG_EXTENDS_RNA;
+    } else if (regex_casecmp(matches+4, line, "DNA") == 0) {
+      flags = ALPH_FLAG_EXTENDS_DNA;
+    } else if (regex_casecmp(matches+4, line, "PROTEIN") == 0) {
+      flags = ALPH_FLAG_EXTENDS_PROTEIN;
+    }
     temp =  regex_str(matches+2, line);
-    alph_reader_header(parser->alph_rdr, 1, temp);
+    alph_reader_header(parser->alph_rdr, 1, temp, flags);
     free(temp);
     parser->state = MTEXT_IN_ALPHABET;
     parser->counter = 0;

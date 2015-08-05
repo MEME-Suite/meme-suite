@@ -25,6 +25,7 @@ struct meme_data {
   int version[3];
   int strands;
   int alph_ncore;
+  int alph_flags;
   char *alph_name;
   SYM_T alph_sym;
   char *release;
@@ -125,6 +126,22 @@ bool mhtml2_alph_name(void *user_data, void *owner, const char *property, const 
   return true;
 }
 
+bool mhtml2_alph_extends(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
+  DATA_T* data;
+  data = (DATA_T*)user_data;
+  if (strcmp("rna", value) == 0) {
+    data->alph_flags = ALPH_FLAG_EXTENDS_RNA;
+  } else if (strcmp("dna", value) == 0) {
+    data->alph_flags = ALPH_FLAG_EXTENDS_DNA;
+  } else if (strcmp("protein", value) == 0) {
+    data->alph_flags = ALPH_FLAG_EXTENDS_PROTEIN;
+  } else {
+    error(data, "The alphabet extends string is not a standard alphabet.");
+    return false;
+  }
+  return true;
+}
+
 bool mhtml2_alph_ncore(void *user_data, void *object, const char *property, long double value) {
   ((DATA_T*)user_data)->alph_ncore = (int)value;
   return true;
@@ -154,11 +171,7 @@ void* mhtml2_alph_start(void* user_data, void* owner, const int *index) {
     error(data, "The alphabet property ncore was not specified before the symbols.");
   }
   reader = alph_reader_create();
-  if (data->alph_name) {
-    alph_reader_header(reader, 1, data->alph_name);
-  } else {
-    alph_reader_header(reader, 1, NULL);
-  }
+  alph_reader_header(reader, 1, data->alph_name, data->alph_flags);
   return reader;
 }
 /*
@@ -650,8 +663,9 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
         )
       ),
       jd_pobj("alphabet", true, NULL,
-        jd_obj(NULL, NULL, NULL, false, 5,
+        jd_obj(NULL, NULL, NULL, false, 6,
           jd_pstr("name", false, mhtml2_alph_name),
+          jd_pstr("like", false, mhtml2_alph_extends),
           jd_pnum("ncore", false, mhtml2_alph_ncore),
           // originally the symbols were just a string with all the core symbols
           // of the alphabet but with the addition of custom alphabets it was

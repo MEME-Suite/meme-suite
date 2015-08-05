@@ -22,7 +22,7 @@ struct meme_io_xml_callbacks {
   void (*start_training_set)(void *, char *, int); // datafile, length
   void (*end_training_set)(void *);
   //start training_set
-  void (*start_alphabet)(void *, MEME_IO_XML_ALPH_T, char *); // alphabet type, name
+  void (*start_alphabet)(void *, MEME_IO_XML_ALPH_T, char *, int); // alphabet type, name, extends flag
   void (*end_alphabet)(void *);
   //start alphabet
   void (*handle_alphabet_letter)(void *, char *, char, char*, char, char *, char*, int); // id, symbol, aliases, complement, equals, name, colour

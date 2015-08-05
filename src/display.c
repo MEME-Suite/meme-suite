@@ -1303,7 +1303,9 @@ void print_dataset_summary (
   stars[PAGEWIDTH] = '\0';
 
   // print the alphabet
-  fprintf(outfile, "%s\nALPHABET \"%s\"\n%s\n", stars, alph_name(alph), stars);
+  fprintf(outfile, "%s\n", stars);
+  if (mpMyID() == 0) alph_print_header(alph, outfile);
+  fprintf(outfile, "%s\n", stars);
   if (mpMyID() == 0) alph_print(alph, false, outfile);
   fprintf(outfile, "%s\n\n", stars);
 

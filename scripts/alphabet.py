@@ -260,7 +260,7 @@ class AlphabetReader(object):
         qr_name = '("(?:[^\\\\"]+|\\\\["\\\\/bfnrt]|\\\\u[0-9A-Fa-f]{4})*")'
         qr_core = '(' + qr_sym + ')(?:\\s+' + qr_name + ')?(?:\\s+(' + qr_colour + '))?'
         # define some regular expressions
-        self.header_re = re.compile('^\\s*ALPHABET\\s+v1(?:\\s+' + qr_name + ')?\\s*$')
+        self.header_re = re.compile('^\\s*ALPHABET\\s+v1(?:\\s+' + qr_name + ')?(?:\\s+(DNA|RNA|PROTEIN)-LIKE)?\\s*$')
         self.core_single_re = re.compile('^\\s*' + qr_core + '\\s*$')
         self.core_pair_re = re.compile('^\\s*' + qr_core + '\\s*~\\s*' + qr_core + '\\s*$')
         self.ambig_re = re.compile('^\\s*' + qr_core + '\\s*=\\s*(' + qr_sym + '*)\\s*$')
@@ -273,6 +273,7 @@ class AlphabetReader(object):
         self.seen_uc = False
         self.fully_complementable = False
         self.name = None
+        self.like = None
         self.sym_lookup = {}
         self.core_syms = []
         self.ambig_syms = []
@@ -402,14 +403,45 @@ class AlphabetReader(object):
                 if complement in comprise_lookup:
                     sym_obj.complement = comprise_lookup[complement].symbol
 
-    def parseHeader(self, name = None):
+    def _checkLikeStandards(self):
+        """Confirms that an alphabet is an extension of a specified standard alphabet"""
+        if self.like != None:
+            required_symbols = None
+            required_complements = None
+            if self.like == "RNA":
+                required_symbols = "ACGU"
+            elif self.like == "DNA":
+                required_symbols = "ACGT"
+                required_complements = "TGCA"
+            elif self.like == "PROTEIN":
+                required_symbols = "ACDEFGHIKLMNPQRSTVWY"
+            if required_symbols != None:
+                for i, sym in enumerate(required_symbols):
+                    if not sym in self.sym_lookup:
+                        raise AlphabetParseError("alphabet is not " + self.like + "-like; missing symbol " + sym)
+                    sym_obj = self.sym_lookup[sym]
+                    if sym_obj.comprise != None:
+                        raise AlphabetParseError("alphabet is not " + self.like + "-like; symbol " + sym + " is ambiguous")
+                    comp1_obj = None
+                    if required_complements != None and required_complements[i] in self.sym_lookup:
+                        comp1_obj = self.sym_lookup[required_complements[i]]
+                    comp2_obj = None
+                    if sym_obj.complement != None:
+                        comp2_obj = self.sym_lookup[sym_obj.complement]
+                    if not (comp1_obj is comp2_obj):
+                        raise AlphabetParseError("alphabet is not " + self.like + "-like; symbol " + sym + " complement rules are incorrect")
+
+    def parseHeader(self, name = None, like = None):
         if self.parsed:
             raise RuntimeError("Parsing is already done!")
         if self.seen_header:
             raise AlphabetParseError("repeated header")
         if self.seen_symbol:
             raise AlphabetParseError("header after symbol")
+        if like != None and like != "DNA" and like != "RNA" and like != "PROTEIN":
+            raise RuntimeError("If defined then \"like\" must be DNA, RNA or PROTEIN")
         self.name = name
+        self.like = like
         self.seen_header = True
 
     def parseSymbol(self, symbol, name = None, colour = None, complement = None, comprise = None):
@@ -515,7 +547,7 @@ class AlphabetReader(object):
         # match the header
         match = self.header_re.match(line)
         if match != None:
-            self.parseHeader(decodeName(match.group(1)))
+            self.parseHeader(decodeName(match.group(1)), match.group(2))
             return
         # match a complementary pair of core symbols
         match = self.core_pair_re.match(line)
@@ -543,6 +575,7 @@ class AlphabetReader(object):
         self._createWildcardIfMissing()
         self._setMissingComplements()
         self._setMissingColours()
+        self._checkLikeStandards()
         self.parsed = True
 
     def parseFile(self, filename):
@@ -623,6 +656,7 @@ class Alphabet(object):
         self.lookup = {}
         self.find = {}
         self.name = reader.name
+        self.like = reader.like
         self.fully_complementable = reader.fully_complementable
         index = 0
         for sym_obj in itertools.chain(reader.core_syms, reader.ambig_syms):
@@ -945,7 +979,10 @@ class Alphabet(object):
     def asXML(self, pad="    ", indent="  "):
         """Create the XML representation of the alphabet"""
         out = []
-        out.append("{:s}<alphabet name={:s}>\n".format(pad, quoteattr(self.getName())))
+        out.append("{:s}<alphabet name={:s}".format(pad, quoteattr(self.getName())))
+        if self.like != None:
+            out.append(" like=\"{:s}\"".format(self.like.lower()))
+        out.append(">\n")
         for sym in self.symbols:
             out.append("{:s}{:s}<letter id=\"{:s}\" symbol={:s}".format(pad, indent, sym.xmlid(), quoteattr(sym.symbol)))
             if len(sym.aliases) > 0:
@@ -967,7 +1004,7 @@ class Alphabet(object):
 def dna():
     """Create a DNA alphabet"""
     factory = AlphabetReader()
-    factory.parseHeader("DNA")
+    factory.parseHeader("DNA", like="DNA")
     factory.parseSymbol('A', "Adenine", 0xCC0000, complement='T')
     factory.parseSymbol('C', "Cytosine", 0x0000CC, complement='G')
     factory.parseSymbol('G', "Guanine", 0xFFB300, complement='C')
@@ -991,7 +1028,7 @@ def dna():
 def rna():
     """Create a RNA alphabet"""
     factory = AlphabetReader()
-    factory.parseHeader("RNA")
+    factory.parseHeader("RNA", like="RNA")
     factory.parseSymbol('A', "Adenine", 0xCC0000)
     factory.parseSymbol('C', "Cytosine", 0x0000CC)
     factory.parseSymbol('G', "Guanine", 0xFFB300)
@@ -1015,7 +1052,7 @@ def rna():
 def protein():
     """Create a protein alphabet"""
     factory = AlphabetReader()
-    factory.parseHeader("Protein")
+    factory.parseHeader("Protein", like="PROTEIN")
     factory.parseSymbol('A', "Alanine", 0x0000CC)
     factory.parseSymbol('R', "Arginine", 0xCC0000)
     factory.parseSymbol('N', "Asparagine", 0x008000)

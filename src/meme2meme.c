@@ -434,10 +434,7 @@ static void generate_minimal_meme(OPTIONS_T *options, FILE *out) {
   }
   // output the motif file header
   fputs("MEME version " VERSION "\n\n", out);
-  fputs("ALPHABET ", out);
-  print_name(out, alph_name(alph));
-  fputs("\n", out);
-  alph_print(alph, false, out);
+  alph_print(alph, true, out);
   fputs("END ALPHABET\n\n", out);
   if (strands == 2) {
     fputs("strands: + -\n\n", out);

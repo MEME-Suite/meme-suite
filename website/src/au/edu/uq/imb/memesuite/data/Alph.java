@@ -15,6 +15,7 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
   private List<Symbol> symbols;
   private Map<Character,Symbol> lookup;
   private String name;
+  private Like like;
   private boolean seenUppercase;
   private boolean seenLowercase;
   private int ncore;
@@ -24,14 +25,16 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
    * Used for construction of the Alphabet object by the AlphParser!
    * Construct an empty unlocked Alphabet object.
    * @param name the name of the alphabet or null if not given.
+   * @param like the base alphabet or null if no base.
    * @param seenUppercase does the alphabet use upper case?
    * @param seenLowercase does the alphabet use lower case?
    */
-  public Alph(String name, boolean seenUppercase, boolean seenLowercase) {
+  public Alph(String name, Like like, boolean seenUppercase, boolean seenLowercase) {
     this.locked = false;
     this.symbols = new ArrayList<Symbol>();
     this.lookup = new TreeMap<Character, Symbol>();
     this.name = name;
+    this.like = like;
     this.seenUppercase = seenUppercase;
     this.seenLowercase = seenLowercase;
     this.ncore = 0;
@@ -164,6 +167,15 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
   public String getName() {
     assert(locked);
     return name;
+  }
+
+  /**
+   * Returns the classification of the alphabet.
+   * @return the alphabet name.
+   */
+  public Like getLikeAlphabet() {
+    assert(locked);
+    return like;
   }
 
   /**
@@ -414,7 +426,8 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
   @Override
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
-    if (name == null) out.property("name", name);
+    if (name != null) out.property("name", name);
+    if (like != null) out.property("like", like.name().toLowerCase());
     out.property("ncore", ncore);
     out.property("symbols");
     out.startArray();
@@ -422,6 +435,8 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
     out.endArray();
     out.endObject();
   }
+
+  public enum Like { RNA, DNA, PROTEIN }
 
   private static class SymComparator implements Comparator<Character> {
     @Override

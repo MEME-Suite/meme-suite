@@ -25,7 +25,7 @@ void alph_reader_destroy(ALPH_READER_T *reader);
  * alph_reader_header
  * Adds the header bypassing the text processing.
  */
-void alph_reader_header(ALPH_READER_T *reader, int version, const char *name);
+void alph_reader_header(ALPH_READER_T *reader, int version, const char *name, int flags);
 
 /*
  * alph_reader_core

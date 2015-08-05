@@ -202,8 +202,7 @@ int main(int argc, char** argv) {
   if (cols_used > 0) {
     fprintf(out, "# PRNG seed %" PRIu32 "\n", options.seed);
     fprintf(out, "MEME version %s\n\n", VERSION);
-    fprintf(out, "ALPHABET \"%s\"\n", alph_name(alph));
-    alph_print(alph, false, out);
+    alph_print(alph, true, out);
     fputs("END ALPHABET\n\n", out);
     fputs("Background letter frequencies\n", out);
     for (i = 0; i < alph_size_core(alph); i++) {

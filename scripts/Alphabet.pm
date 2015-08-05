@@ -15,7 +15,7 @@ my $COLOUR_RE = qr/[0-9A-Fa-f]{6}/;
 my $NAME_RE = qr/"((?:[^\\"]+|\\["\/bfnrt]|\\u[0-9A-Fa-f]{4})*)"/;
 my $CORE_RE = qr/($SYM_RE)(?:\s+$NAME_RE)?(?:\s+($COLOUR_RE))?/;
 my $COMMENT_RE = qr/^(\s*(?:[^#](?:[^"#]*|"(?:\\.|[^"\\]*)*")*)?)#.*$/;
-my $HEADER_RE = qr/^\s*ALPHABET\s+v1(?:\s+$NAME_RE)?\s*$/;
+my $HEADER_RE = qr/^\s*ALPHABET(?:\s+v1)?(?:\s+$NAME_RE)?(?:\s+(RNA|DNA|PROTEIN)-LIKE)?\s*$/;
 my $CORE_SINGLE_RE = qr/^\s*$CORE_RE\s*$/;
 my $CORE_PAIR_RE = qr/^\s*$CORE_RE\s*~\s*$CORE_RE\s*$/;
 my $AMBIG_RE = qr/^\s*$CORE_RE\s*=\s*($SYM_RE*)\s*$/;
@@ -67,11 +67,12 @@ sub _error {
 
 sub parse_header {
   my $self = shift;
-  my ($name) = @_;
+  my ($name, $like) = @_;
   die("Already finished parsing") if $self->{parsed};
   $self->_error('repeated header') if ($self->{seen_header});
   $self->_error('header after symbol') if ($self->{seen_symbol});
   $self->{name} = $name;
+  $self->{like} = $like;
   $self->{seen_header} = 1; #TRUE
 }
 
@@ -131,7 +132,7 @@ sub parse_line {
   $line =~ s/$COMMENT_RE/$1/;
   return unless ($line =~ m/\S/); # skip empty lines
   if ($line =~ m/$HEADER_RE/) {
-    $self->parse_header($1);
+    $self->parse_header($1, $2);
   } elsif ($line =~ m/$CORE_PAIR_RE/) {
     $self->parse_symbol($1, &_decode_JSON_string($2), &_decode_colour($3), $4);
     $self->parse_symbol($4, &_decode_JSON_string($5), &_decode_colour($6), $1);
@@ -373,6 +374,44 @@ sub parse_done {
   $tr_dst_unknown_to_wild = ($wildcard eq '-' || $wildcard eq '/' ? "\\" : "") .$wildcard; # tr will extend using the last character
   $self->{tr_src_unknown_to_wild} = $tr_src_unknown_to_wild;
   $self->{tr_dst_unknown_to_wild} = $tr_dst_unknown_to_wild;
+  # check 'like' a standard alphabet
+  if ($self->{like}) {
+    my ($req_core, $req_comp, $name);
+    if ($self->{like} eq 'RNA') {
+      $req_core = 'ACGU';
+      $name = 'RNA';
+    } elsif ($self->{like} eq 'DNA') {
+      $req_core = 'ACGT';
+      $req_comp = 'TGCA';
+      $name = 'DNA';
+    } elsif ($self->{like} eq 'PROTEIN') {
+      $req_core = 'ACDEFGHIKLMNPQRSTVWY';
+      $name = 'protein';
+    }
+    if (defined $req_core) {
+      for (my $i = 0; $i < length($req_core); $i++) {
+        my $sym = substr($req_core, $i, 1);
+        my $symobj = $self->{lookup}->{$sym};
+        unless (defined $symobj) {
+          $self->_error("not $name like - expected symbol '$sym'");
+        }
+        unless ($symobj->{index} < $self->{ncore}) {
+          $self->_error("not $name like - symbol '$sym' must be a core symbol");
+        }
+        if (defined $req_comp) {
+          my $comp = substr($req_comp, $i, 1);
+          my $compobj = $self->{lookup}->{$comp};
+          if (not defined $compobj || not defined $symobj->{complement} || $symobj->{complement} != $compobj) {
+            $self->_error("not $name like - symbol '$sym' complement must be '$comp'");
+          }
+        } else {
+          if (defined $symobj->{complement}) {
+            $self->_error("not $name like - symbol '$sym' must not have complement");
+          }
+        }
+      }
+    }
+  }
   # done
   $self->{parsed} = 1; # TRUE
 }
@@ -407,8 +446,17 @@ sub _sym_to_text {
 
 sub to_text {
   my $self = shift;
+  my %options = @_;
   my $out = '';
   my $gap = undef;
+  # set option defaults
+  $options{print_header} = 1 unless defined $options{print_header};
+  $options{print_footer} = 1 unless defined $options{print_footer};
+  # output header
+  if ($options{print_header}) {
+    $out .= "ALPHABET " . $self->name(1) . 
+        ($self->{like} ? ' ' . $self->{like} . '-LIKE' : '') . "\n";
+  }
   # output all paired core symbols
   for (my $i = 0; $i < $self->{ncore}; $i++) {
     my $sym = $self->{syms}->[$i];
@@ -454,6 +502,10 @@ sub to_text {
       $out .= $gap->{aliases}->[$j] . " =\n";
     }
   }
+  # output footer
+  if ($options{print_footer}) {
+    $out .= "END ALPHABET\n";
+  }
   return $out;
 }
 
@@ -462,6 +514,7 @@ sub to_json() {
   my ($jw) = @_;
   $jw->start_object_value();
   $jw->str_prop("name", $self->{name});
+  $jw->str_prop("like", lc($self->{like})) if ($self->{like});
   $jw->num_prop("ncore", $self->{ncore});
   $jw->property("symbols");
   $jw->start_array_value();
@@ -958,7 +1011,7 @@ sub _symobj_cmp($$) {
 #
 sub rna {
   my $alph = new Alphabet();
-  $alph->parse_header('DNA');
+  $alph->parse_header('RNA', 'RNA');
   # core symbols
   $alph->parse_symbol('A', 'Adenine', 0xCC0000);
   $alph->parse_symbol('C', 'Cytosine', 0x0000CC);
@@ -979,6 +1032,8 @@ sub rna {
   #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
   # process
   $alph->parse_done();
+  # error check
+  die("Uhoh, this shouldn't happen:\n" + join("\n", $alph->get_errors())) if ($alph->has_errors());
   # return
   return $alph;
 }
@@ -988,7 +1043,7 @@ sub rna {
 #
 sub dna {
   my $alph = new Alphabet();
-  $alph->parse_header('DNA');
+  $alph->parse_header('DNA', 'DNA');
   # core symbols
   $alph->parse_symbol('A', 'Adenine', 0xCC0000, 'T');
   $alph->parse_symbol('C', 'Cytosine', 0x0000CC, 'G');
@@ -1009,6 +1064,7 @@ sub dna {
   #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
   # process
   $alph->parse_done();
+  die("Uhoh, this shouldn't happen:\n" + join("\n", $alph->get_errors())) if ($alph->has_errors());
   # return
   return $alph;
 }
@@ -1018,7 +1074,7 @@ sub dna {
 #
 sub protein {
   my $alph = new Alphabet();
-  $alph->parse_header('Protein');
+  $alph->parse_header('Protein', 'PROTEIN');
   # core symbols
   $alph->parse_symbol('A', 'Alanine', 0x0000CC);
   $alph->parse_symbol('R', 'Arginine', 0xCC0000);
@@ -1049,6 +1105,8 @@ sub protein {
   #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
   # process
   $alph->parse_done();
+  # error check
+  die("Uhoh, this shouldn't happen:\n" + join("\n", $alph->get_errors())) if ($alph->has_errors());
   # return
   return $alph;
 }

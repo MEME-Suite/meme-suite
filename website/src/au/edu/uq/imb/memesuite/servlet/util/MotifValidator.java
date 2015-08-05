@@ -168,7 +168,8 @@ public class MotifValidator {
     cursor.nextTag();
     cursor.require(START_ELEMENT, null, "alphabet");
     Attr alphabetId = new AttrRegex("id", "^(amino-acid|nucleotide)$", true),
-        alphabetLength = new AttrRegex("length", "^(\\d+)$", true), alphabetName = new Attr("name", true);
+        alphabetLength = new AttrRegex("length", "^(\\d+)$", true), alphabetName = new Attr("name", true),
+        alphabetLike = new AttrRegex("like", "^(?:rna|dna|protein)$", true);
     tagAtrs(cursor, true, alphabetId, alphabetLength, alphabetName);
     Alph alph;
     AlphParser parser = null;
@@ -181,7 +182,7 @@ public class MotifValidator {
     } else {
       alph = null;
       parser = new AlphParser();
-      parser.parseHeader(alphabetName.getValue());
+      parser.parseHeader(alphabetName.getValue(), (alphabetLike.getValue() != null ? alphabetLike.getValue().toUpperCase() : null));
     }
     cursor.nextTag();
     while (!(cursor.isEndElement() && cursor.getLocalName().equals("alphabet"))) {
@@ -507,8 +508,9 @@ public class MotifValidator {
       AlphParser alphParser = new AlphParser();
       cursor.require(START_ELEMENT, null, "alphabet");
       Attr name = new Attr("name", true);
-      tagAtrs(cursor, true, name);
-      alphParser.parseHeader(name.getValue());
+      Attr like = new AttrRegex("like", "^(?:rna|dna|protein)$", true);
+      tagAtrs(cursor, true, name, like);
+      alphParser.parseHeader(name.getValue(), (like.getValue() != null ? like.getValue().toUpperCase() : null));
       cursor.nextTag();
       while (cursor.getLocalName().equals("letter")) {
         cursor.require(START_ELEMENT, null, "letter");
@@ -660,7 +662,9 @@ public class MotifValidator {
       stats.setAlphabet(AlphStd.fromCore((String) getEntry(alphabetObj, "symbols", String.class)));
     } else {
       AlphParser alphParser = new AlphParser();
-      alphParser.parseHeader((String) getEntry(alphabetObj, "name", String.class));
+      String alphName = (String) getEntry(alphabetObj, "name", String.class);
+      String alphLike = (String)getOptEntry(alphabetObj, null, "like", String.class);
+      alphParser.parseHeader(alphName, (alphLike != null ? alphLike.toUpperCase() : null));
       List symbolsObj = (List) getEntry(alphabetObj, "symbols", List.class);
       for (Object symbolObj : symbolsObj) {
         String sym = (String) getEntry(symbolObj, "symbol", String.class);

@@ -115,8 +115,9 @@ struct dreme_io_xml_callbacks {
  * dreme > model > alphabet
  *
  *  name            is the name of the alphabet
+ *  extends_flags   is the alphabet being extended or 0
  ****************************************************************************/
-  void (*start_alphabet) (void *ctx, char *name);
+  void (*start_alphabet) (void *ctx, char *name, int extends_flags);
 
 /*****************************************************************************
  * dreme > model > /alphabet

@@ -12,6 +12,7 @@ var Alphabet = function(alphabet, background) {
     throw new Error("The background length does not match the alphabet length.");
   }
   this.name = alphabet.name;
+  this.like = (alphabet.like != null ? alphabet.like : null);
   this.ncore = alphabet.ncore;
   this.symbols = alphabet.symbols;
   this.background = background;
@@ -455,7 +456,9 @@ Alphabet.prototype.as_meme = function() {
   } else if (this.equals(AlphStd.PROTEIN)) {
     return "ALPHABET= ACDEFGHIKLMNPQRSTVWY\n";
   } else {
-    return "ALPHABET " + name_as_text(this.name) + "\n" + this.as_text() + "END ALPHABET\n";
+    return "ALPHABET " + name_as_text(this.name) + 
+      (this.like != null ? " " + this.like + "-LIKE" : "") + "\n" +
+      this.as_text() + "END ALPHABET\n";
   }
 };
 // returns a dictionary of the colours for EPS

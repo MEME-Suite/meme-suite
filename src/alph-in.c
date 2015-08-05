@@ -74,6 +74,7 @@ struct alph_reader {
   STATE_EN state;
   int version;
   char* alph_name;
+  int flags;
   RBTREE_T* core;
   RBTREE_T* all;
   RBTREE_T* aliases;
@@ -99,7 +100,7 @@ struct alph_reader {
 // matches the alphabet header
 // match[1] = version number
 // match[3] = alphabet name (optional)
-static const char* HEADER_RE = "^"S"*ALPHABET("S"+v([1-9][0-9]*))?("S"+"NAME")?";
+static const char* HEADER_RE = "^"S"*ALPHABET("S"+v([1-9][0-9]*))?("S"+"NAME")?("S"+(RNA|DNA|PROTEIN)-LIKE)?";
 // matches a core symbol without complement
 // match[1] = symbol
 // match[3] = symbol name (optional)
@@ -591,9 +592,10 @@ static void track_alias(ALPH_READER_T *reader, ALPH_SYM_T *sym) {
  * process_header
  * Store the version
  */
-static void process_header(ALPH_READER_T *reader, const int64_t line_num, int version, char *name) {
+static void process_header(ALPH_READER_T *reader, const int64_t line_num, int version, char *name, int flags) {
   reader->version = version;
   reader->alph_name = name;
+  reader->flags = flags;
 }
 
 /*
@@ -783,9 +785,9 @@ void alph_reader_destroy(ALPH_READER_T *reader) {
  * alph_reader_header
  * Adds the header bypassing the text processing.
  */
-void alph_reader_header(ALPH_READER_T *reader, int version, const char *name) {
+void alph_reader_header(ALPH_READER_T *reader, int version, const char *name, int flags) {
   if (reader->state != STATE_HEADER) die("Alphabet header must be specified first!");
-  process_header(reader, -1, version, (name == NULL ? NULL : strdup(name)));
+  process_header(reader, -1, version, (name == NULL ? NULL : strdup(name)), flags);
   reader->state = STATE_CORE;
 }
 
@@ -1020,17 +1022,69 @@ static void create_wildcard_if_missing(ALPH_READER_T *reader) {
 }
 
 /*
+ * check_alphabet_extension
+ * If the alphabet is flagged as extending one of the standard alphabets then
+ * confirm that it contains all the core prime symbols and their complements.
+ */
+static void check_alphabet_extension(ALPH_READER_T *reader) {
+  char *ext_name, *req_syms, *req_comp;
+  char lookup[2];
+  ALPH_SYM_T *sym;
+  int i;
+  lookup[1] = '\0';
+  req_syms = NULL;
+  req_comp = NULL;
+  if ((reader->flags & ALPH_FLAG_EXTENDS_RNA) != 0) {
+    ext_name = "RNA";
+    req_syms = "ACGU";
+  } else if ((reader->flags & ALPH_FLAG_EXTENDS_DNA) != 0) {
+    ext_name = "DNA";
+    req_syms = "ACGT";
+    req_comp = "TGCA";
+  } else if ((reader->flags & ALPH_FLAG_EXTENDS_PROTEIN) != 0) {
+    ext_name = "protein";
+    req_syms = "ACDEFGHIKLMNPQRSTVWY";
+  }
+  if (req_syms != NULL) {
+    for (i = 0; req_syms[i] != '\0'; i++) {
+      lookup[0] = req_syms[i];
+      sym = (ALPH_SYM_T*)rbtree_get(reader->merged, lookup);
+      if (sym == NULL) {
+        add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, -1, -1, 
+              "not like %s alphabet as %c is not defined",
+              ext_name, req_syms[i]));
+      } else {
+        ALPH_SYM_T *comp1 = NULL, *comp2 = NULL;
+        if (req_comp != NULL) {
+          lookup[0] = req_comp[i];
+          comp1 = (ALPH_SYM_T*)rbtree_get(reader->merged, lookup);
+        }
+        if (sym.complement != '\0') {
+          lookup[0] = sym.complement;
+          comp1 = (ALPH_SYM_T*)rbtree_get(reader->merged, lookup);
+        }
+        if (comp1 != comp2) {
+          add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, -1, -1, 
+                "not like %s alphabet as %c complement rules are incorrect",
+                ext_name, req_syms[i]));
+        }
+      }
+    }
+  }
+}
+
+/*
  * alph_reader_done
  * Finalize the input.
  */
 void alph_reader_done(ALPH_READER_T *reader) {
-  RBNODE_T *node;
   if (!reader->is_done) {
     if (reader->state != STATE_AMBIG) check_complements(reader);
     merge_aliases(reader);
     create_wildcard_if_missing(reader);
     set_missing_colours(reader);
     set_missing_complements(reader);
+    check_alphabet_extension(reader);
   }
   reader->is_done = true;
 }
@@ -1048,9 +1102,10 @@ void alph_reader_line(ALPH_READER_T *reader, const char *line) {
   }
   switch (reader->state) {
     case STATE_HEADER:
-      if (regexec_or_die("header", &(reader->re.header), line, 5, matches, 0)) {
+      if (regexec_or_die("header", &(reader->re.header), line, 7, matches, 0)) {
         bool warn_length, warn_disallowed;
         char *name;
+        int flags;
         name = decode_string(regex_str(matches+4, line), &warn_length, &warn_disallowed);
         if (warn_length && warn_disallowed) {
           add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, reader->line_num, -1,
@@ -1062,7 +1117,15 @@ void alph_reader_line(ALPH_READER_T *reader, const char *line) {
           add_msg(reader, parmsg_create(SEVERITY_WARNING, -1, reader->line_num, -1,
               "name of alphabet contained disallowed characters"));
         }
-        process_header(reader, reader->line_num, regex_int(matches+2, line, 1), name);
+        flags = 0;
+        if (regex_cmp(matches+7, line, "RNA") == 0) {
+          flags = ALPH_FLAG_EXTENDS_RNA;
+        } else if (regex_cmp(matches+7, line, "DNA") == 0) {
+          flags = ALPH_FLAG_EXTENDS_DNA;
+        } else if (regex_cmp(matches+7, line, "PROTEIN") == 0) {
+          flags = ALPH_FLAG_EXTENDS_PROTEIN;
+        }
+        process_header(reader, reader->line_num, regex_int(matches+2, line, 1), name, flags);
         reader->state = STATE_CORE;
       } else {
         add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, reader->line_num, -1,
@@ -1263,8 +1326,8 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   memset(alphabet, 0, sizeof(ALPH_T));
   // initially there is one owner
   alphabet->references = 1;
-  // clear flags
-  alphabet->flags = 0;
+  // set flags
+  alphabet->flags = reader->flags;
   // set the number of core symbols
   alphabet->ncore = rbtree_size(reader->core);
   // set the total number of symbols

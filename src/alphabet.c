@@ -37,7 +37,7 @@ ALPH_T* alph_dna() {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "DNA");
+  alph_reader_header(factory, 1, "DNA", ALPH_FLAG_BUILTIN_DNA | ALPH_FLAG_EXTENDS_DNA);
   alph_reader_core(factory, 'A', NULL, "Adenine", 0xCC0000, 'T');
   alph_reader_core(factory, 'C', NULL, "Cytosine", 0x0000CC, 'G');
   alph_reader_core(factory, 'G', NULL, "Guanine", 0xFFB300, 'C');
@@ -60,7 +60,6 @@ ALPH_T* alph_dna() {
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
-  alphabet->flags |= ALPH_FLAG_BUILTIN_DNA;
   return alphabet;
 }
 
@@ -72,7 +71,7 @@ ALPH_T* alph_rna() {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "RNA");
+  alph_reader_header(factory, 1, "RNA", ALPH_FLAG_BUILTIN_RNA | ALPH_FLAG_EXTENDS_RNA);
   // core symbols
   alph_reader_core(factory, 'A', NULL, "Adenine", 0xCC0000, '\0');
   alph_reader_core(factory, 'C', NULL, "Cytosine", 0x0000CC, '\0');
@@ -94,7 +93,6 @@ ALPH_T* alph_rna() {
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
-  alphabet->flags |= ALPH_FLAG_BUILTIN_RNA;
   return alphabet;
 }
 
@@ -106,7 +104,7 @@ ALPH_T* alph_protein() {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "Protein");
+  alph_reader_header(factory, 1, "Protein", ALPH_FLAG_BUILTIN_PROTEIN | ALPH_FLAG_EXTENDS_PROTEIN);
   alph_reader_core(factory, 'A', NULL, "Alanine", 0x0000CC, '\0');
   alph_reader_core(factory, 'R', NULL, "Arginine", 0xCC0000, '\0');
   alph_reader_core(factory, 'N', NULL, "Asparagine", 0x008000, '\0');
@@ -136,7 +134,6 @@ ALPH_T* alph_protein() {
   alph_reader_done(factory);
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
-  alphabet->flags |= ALPH_FLAG_BUILTIN_PROTEIN;
   return alphabet;
 }
 
@@ -149,7 +146,7 @@ ALPH_T* alph_generic(const char *core_symbols) {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "");
+  alph_reader_header(factory, 1, "", 0);
   for (s = core_symbols; *s; s++) {
     alph_reader_core(factory, *s, NULL, "", 0x000000, '\0');
   }
@@ -301,6 +298,25 @@ static int comprise_cmp(const void *s1, const void *s2) {
 }
 
 /*
+ * alph_print_header
+ * Print the alphabet header to a file.
+ * This is separate mainly so MEME can make it look pretty
+ * by wrapping in lines of stars.
+ */
+void alph_print_header(ALPH_T *alphabet, FILE *out) {
+  fputs("ALPHABET ", out);
+  print_name(out, alphabet->alph_name);
+  if (alph_extends_rna(alphabet)) {
+    fputs(" RNA-LIKE", out);
+  } else if (alph_extends_dna(alphabet)) {
+    fputs(" DNA-LIKE", out);
+  } else if (alph_extends_protein(alphabet)) {
+    fputs(" PROTEIN-LIKE", out);
+  }
+  fputs("\n", out);
+}
+
+/*
  * alph_print
  * print the alphabet to a file.
  */
@@ -308,11 +324,7 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
   int i, j, c;
   char *comprise;
   // Print header
-  if (header) {
-    fputs("ALPHABET v1 ", out);
-    print_name(out, alphabet->alph_name);
-    fputs("\n", out);
-  }
+  if (header) alph_print_header(alpahbet, out);
   // Print core symbols with 2 way complements
   for (i = 1; i <= alphabet->ncore; i++) {
     c = alphabet->complement[i];
@@ -360,6 +372,15 @@ void alph_print(ALPH_T *alphabet, bool header, FILE *out) {
   }
 }
 
+static const char* alph_like(ALPH_T *alphabet) {
+  switch (alphabet->flags & ALPH_FLAG_EXTENDS) {
+    case ALPH_FLAG_EXTENDS_RNA: return "rna";
+    case ALPH_FLAG_EXTENDS_DNA: return "dna";
+    case ALPH_FLAG_EXTENDS_PROTEIN: return "protein";
+  }
+  return "";
+}
+
 /*
  * alph_print_xml
  * print the alphabet to a xml file.
@@ -368,7 +389,9 @@ void alph_print_xml(ALPH_T *alphabet, char *tag, char *pad, char *indent, FILE *
   int i, j;
   STR_T *b;
   b = str_create(10);
-  fprintf(out, "%s<%s name=\"%s\">\n", pad, tag, alph_name(alphabet));
+  fprintf(out, "%s<%s name=\"%s\"", pad, tag, alph_name(alphabet));
+  if (alph_extends(alphabet)) fprintf(out, " like=\"%s\"", alph_like(alphabet));
+  fprintf(out, ">\n");
   // Print alphabet
   for (i = 0; i < alph_size_full(alphabet); i++) {
     fprintf(out, "%s%s<letter id=\"%s\" symbol=\"%c\"", pad, indent,
@@ -413,6 +436,7 @@ void alph_print_json(ALPH_T *alph, JSONWR_T* jsonwr) {
   comprise[alph_size_core(alph)] = '\0';
   jsonwr_start_object_value(jsonwr);
   jsonwr_str_prop(jsonwr, "name", alph_name(alph));
+  if (alph_extends(alphabet)) jsonwr_str_prop(jsonwr, "like", alph_like(alph));
   jsonwr_lng_prop(jsonwr, "ncore", alph_size_core(alph));
   jsonwr_property(jsonwr, "symbols");
   jsonwr_start_array_value(jsonwr);

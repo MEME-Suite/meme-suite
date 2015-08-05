@@ -24,7 +24,7 @@ public class AlphParser {
   private static final Pattern COLOUR_RE = Pattern.compile(COLOUR_RX);
   private static final Pattern SYMBOL_RE = Pattern.compile(SYMBOL_RX);
   private static final Pattern SYMBOLS_RE = Pattern.compile(SYMBOL_RX + "+");
-  private static final Pattern HEADER_RE = Pattern.compile("^\\s*ALPHABET(?:\\s+v1)?(?:\\s+" + NAME_RX + ")?\\s*$");
+  private static final Pattern HEADER_RE = Pattern.compile("^\\s*ALPHABET(?:\\s+v1)?(?:\\s+" + NAME_RX + ")?(?:\\s+(RNA|DNA|PROTEIN)-LIKE)?\\s*$");
   private static final Pattern CORE_SINGLE_RE = Pattern.compile("^\\s*" + CORE_RX + "\\s*$");
   private static final Pattern CORE_PAIR_RE = Pattern.compile("^\\s*" + CORE_RX + "\\s*~\\s*" + CORE_RX + "\\s*$");
   private static final Pattern AMBIG_RE = Pattern.compile("^\\s*" + CORE_RX + "\\s*=\\s*(" + SYMBOL_RX + "*)\\s*$");
@@ -33,6 +33,7 @@ public class AlphParser {
   private boolean seenHeader = false;
   private boolean seenAmbiguous = false;
   private String name;
+  private Alph.Like like = null;
   private boolean seenUpperCase = false;
   private boolean seenLowerCase = false;
   private Set<Character> allSymbols = new TreeSet<Character>();
@@ -153,11 +154,15 @@ public class AlphParser {
   }
 
 
-  public void parseHeader(String name) throws AlphParseException {
+  public void parseHeader(String name, String like) throws AlphParseException {
     if (error) throw new IllegalStateException("An error occurred previously");
+    if (like != null && !like.matches("^(?:RNA|DNA|PROTEIN)$")) {
+      throw new IllegalArgumentException("Argument \"like\" must be RNA, DNA or PROTEIN");
+    }
     if (!seenHeader) {
       seenHeader = true;
       this.name = name;
+      this.like = (like != null ? Alph.Like.valueOf(like) : null);
     } else {
       parseError(AlphParseExceptionType.HEADER_REDEFINED, null);
     }
@@ -270,7 +275,7 @@ public class AlphParser {
     lineNo++;
     line = stripComments(line);
     if ((m = HEADER_RE.matcher(line)).matches()) {
-      parseHeader(parseNameOrError(m.group(1)));
+      parseHeader(parseNameOrError(m.group(1)), m.group(2));
     } else if ((m = CORE_PAIR_RE.matcher(line)).matches()) {
       parseSymbol(m.group(1), parseNameOrError(m.group(2)), m.group(3), m.group(4), null, null);
       parseSymbol(m.group(4), parseNameOrError(m.group(5)), m.group(6), m.group(1), null, null);
@@ -283,7 +288,7 @@ public class AlphParser {
     }
   }
 
-  public Alph parseDone() {
+  public Alph parseDone() throws AlphParseException {
     if (error) throw new IllegalStateException("An error occurred previously");
     // merge all the aliased symbols into a single symbol
     Map<SortedSet<Character>,Symbol> compriseMap = new TreeMap<SortedSet<Character>, Symbol>(new SymSetComparator());
@@ -338,8 +343,30 @@ public class AlphParser {
         }
       }
     }
+    // confirm that we are deriving the claimed alphabet (if any)
+    if (like != null) {
+      String core = null;
+      String comp = null;
+      switch (like) {
+        case RNA: core = "ACGU"; break;
+        case DNA: core = "ACGT"; comp = "TGCA"; break;
+        case PROTEIN: core = "ACDEFGHIKLMNPQRSTVWY"; break;
+      }
+      if (core != null) {
+        for (int i = 0; i < core.length(); i++) {
+          Symbol symbol = compriseMap.get(new TreeSet<Character>(Collections.singleton(core.charAt(i))));
+          Symbol symbolComplement = symbol != null && symbol.complement != null ?
+              compriseMap.get(new TreeSet<Character>(Collections.singleton(symbol.complement))) : null;
+          Symbol expectedComplement = comp != null ?
+              compriseMap.get(new TreeSet<Character>(Collections.singleton(comp.charAt(i)))) : null;
+          if (symbol == null || symbol.comprise != null || symbolComplement != expectedComplement) {
+            parseError(AlphParseExceptionType.NOT_LIKE, null);
+          }
+        }
+      }
+    }
     // finally we create the alphabet object
-    Alph alph = new Alph(this.name, false, false);
+    Alph alph = new Alph(this.name, this.like, false, false);
     // Add all the symbols
     for (Symbol symbol : compriseMap.values()) {
       alph.addSymbol(symbol.sym, symbol.aliases, symbol.name, symbol.colour);
@@ -380,7 +407,7 @@ public class AlphParser {
   public static Alph standardDNA() {
     try {
       AlphParser parser = new AlphParser();
-      parser.parseHeader("DNA");
+      parser.parseHeader("DNA", "DNA");
       // core symbols
       parser.parseCore("A", "Adenine", "CC0000", "T");
       parser.parseCore("C", "Cytosine", "0000CC", "G");
@@ -408,7 +435,7 @@ public class AlphParser {
   public static Alph standardRNA() {
     try {
       AlphParser parser = new AlphParser();
-      parser.parseHeader("RNA");
+      parser.parseHeader("RNA", "RNA");
       // core symbols
       parser.parseCore("A", "Adenine", "CC0000");
       parser.parseCore("C", "Cytosine", "0000CC");
@@ -436,7 +463,7 @@ public class AlphParser {
   public static Alph standardProtein() {
     try {
       AlphParser parser = new AlphParser();
-      parser.parseHeader("Protein");
+      parser.parseHeader("Protein", "PROTEIN");
       // core symbols
       parser.parseCore("A", "Alanine", "0000CC");
       parser.parseCore("R", "Arginine", "CC0000");
@@ -596,7 +623,8 @@ public class AlphParser {
     CORE_AFTER_AMBIG("the core symbol must be listed before any ambiguous symbols"),
     UNKNOWN_SYMBOL("the core symbol is unknown, all core symbols must be listed before ambiguous symbols"),
     REDEFINED_SYMBOL("the symbol has already been defined"),
-    RESERVED_SYMBOL("the question mark '?' has been reserved for use as a wildcard only");
+    RESERVED_SYMBOL("the question mark '?' has been reserved for use as a wildcard only"),
+    NOT_LIKE("the alphabet is not like the suggested standard alphabet");
 
     final String description;
 

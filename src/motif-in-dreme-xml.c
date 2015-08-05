@@ -126,10 +126,10 @@ void dxml_start_dreme(void *ctx, int major, int minor, int patch, char *release_
  * DREME > model > alphabet
  * Read in the alphabet name.
  ****************************************************************************/
-void dxml_start_alphabet(void *ctx, char *name) {
+void dxml_start_alphabet(void *ctx, char *name, int extends_flag) {
   CTX_T *data = (CTX_T*)ctx;
   data->alph_rdr = alph_reader_create();
-  alph_reader_header(data->alph_rdr, 1, name);
+  alph_reader_header(data->alph_rdr, 1, name, extends_flag);
 }
 
 /*****************************************************************************

@@ -93,9 +93,15 @@ typedef struct {
 // a background calculation object
 typedef struct bgcalc BGCALC_T;
 
-#define ALPH_FLAG_BUILTIN_DNA 1
-#define ALPH_FLAG_BUILTIN_RNA 2
-#define ALPH_FLAG_BUILTIN_PROTEIN 4
+#define ALPH_FLAG_BUILTIN 3
+#define ALPH_FLAG_BUILTIN_RNA 1
+#define ALPH_FLAG_BUILTIN_DNA 2
+#define ALPH_FLAG_BUILTIN_PROTEIN 3
+
+#define ALPH_FLAG_EXTENDS 12
+#define ALPH_FLAG_EXTENDS_RNA 4
+#define ALPH_FLAG_EXTENDS_DNA 8
+#define ALPH_FLAG_EXTENDS_PROTEIN 12
 
 /*
  * alph_dna
@@ -145,6 +151,14 @@ ALPH_T* alph_hold(ALPH_T *alphabet);
 void alph_release(ALPH_T *alphabet);
 
 /*
+ * alph_print_header
+ * Print the alphabet header to a file.
+ * This is separate mainly so MEME can make it look pretty
+ * by wrapping in lines of stars.
+ */
+void alph_print_header(ALPH_T *alphabet, FILE *out);
+
+/*
  * alph_print
  * print the alphabet to a file.
  */
@@ -182,9 +196,21 @@ int alph_core_subset(const ALPH_T *sub_alph, const ALPH_T *super_alph);
  * When the code is written in a dodgy way that requires the alphabet to be known
  * then you can use these tests. Avoid if possible!
  */
-#define alph_is_builtin_dna(alph) (((alph)->flags & ALPH_FLAG_BUILTIN_DNA) != 0)
-#define alph_is_builtin_rna(alph) (((alph)->flags & ALPH_FLAG_BUILTIN_RNA) != 0)
-#define alph_is_builtin_protein(alph) (((alph)->flags & ALPH_FLAG_BUILTIN_PROTEIN) != 0)
+#define alph_is_builtin(alph) (((alph)->flags & ALPH_FLAG_BUILTIN) != 0)
+#define alph_is_builtin_rna(alph) (((alph)->flags & ALPH_FLAG_BUILTIN) == ALPH_FLAG_BUILTIN_RNA)
+#define alph_is_builtin_dna(alph) (((alph)->flags & ALPH_FLAG_BUILTIN) == ALPH_FLAG_BUILTIN_DNA)
+#define alph_is_builtin_protein(alph) (((alph)->flags & ALPH_FLAG_BUILTIN) == ALPH_FLAG_BUILTIN_PROTEIN)
+
+/*
+ * alph_extends_x
+ * Allows an alphabet to specify one standard alphabet that it extends.
+ * The alphabet must contain all core symbols and complements of the alphabet
+ * being extended.
+ */
+#define alph_extends(alph) (((alph)->flags & ALPH_FLAG_EXTENDS) != 0)
+#define alph_extends_rna(alph) (((alph)->flags & ALPH_FLAG_EXTENDS) == ALPH_FLAG_EXTENDS_RNA)
+#define alph_extends_dna(alph) (((alph)->flags & ALPH_FLAG_EXTENDS) == ALPH_FLAG_EXTENDS_DNA)
+#define alph_extends_protein(alph) (((alph)->flags & ALPH_FLAG_EXTENDS) == ALPH_FLAG_EXTENDS_PROTEIN)
 
 /*
  * Get the name of the alphabet - useful for error messages.

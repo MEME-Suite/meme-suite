@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "alphabet.h"
 #include "linked-list.h"
 #include "meme-sax.h"
 #include "mtype.h"
@@ -441,23 +442,28 @@ static void end_ele_scanned_sites_summary(PS_T *ps) {
  * MEME > training_set > alphabet
  ****************************************************************************/
 static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
-  int length, type;
+  int length, type, extends;
   char *name;
+
+  char* extends_options[3] = {"dna", "protein", "rna"};
+  int extends_values[3] = {ALPH_FLAG_EXTENDS_DNA, ALPH_FLAG_EXTENDS_PROTEIN, ALPH_FLAG_EXTENDS_RNA};
+  MULTI_T extends_multi = {.count = 3, .options = extends_options, .outputs = extends_values, .target = &(extends)};
 
   char* type_options[2] = {"amino-acid", "nucleotide"};
   int type_values[2] = {MEME_IO_XML_ALPH_PROTEIN, MEME_IO_XML_ALPH_DNA};
   MULTI_T type_multi = {.count = 2, .options = type_options, .outputs = type_values, .target = &(type)};
 
-  char* names[3] = {"id", "length", "name"};
-  int (*parsers[3])(char*, void*) = {ld_multi, ld_int, ld_str};
-  void *data[3] = {&type_multi, &length, &name};
-  BOOLEAN_T required[3] = {FALSE, FALSE, FALSE};
-  BOOLEAN_T done[3];
+  char* names[4] = {"id", "length", "like", "name"};
+  int (*parsers[4])(char*, void*) = {ld_multi, ld_int, ld_multi, ld_str};
+  void *data[4] = {&type_multi, &length, &extends_multi, &name};
+  BOOLEAN_T required[4] = {FALSE, FALSE, FALSE, FALSE};
+  BOOLEAN_T done[4];
 
   // defaults
   type = MEME_IO_XML_ALPH_CUSTOM;
+  extends = 0;
   name = NULL;
-  parse_attributes(meme_attr_parse_error, ps, "alphabet", attrs, 3, names, parsers, data, required, done);
+  parse_attributes(meme_attr_parse_error, ps, "alphabet", attrs, 4, names, parsers, data, required, done);
   ps->reported_alen = (done[1] ? length : -1);
 
   if (ps->state != PS_ERROR) {
@@ -482,7 +488,7 @@ static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
   }
 
   if (ps->callbacks->start_alphabet && ps->state != PS_ERROR) {
-    ps->callbacks->start_alphabet(ps->user_data, (MEME_IO_XML_ALPH_T)type, name);
+    ps->callbacks->start_alphabet(ps->user_data, (MEME_IO_XML_ALPH_T)type, name, extends);
   }
   meme_push_es(ps, PS_IN_ALPHABET_LETTER, ES_ONE_OR_MORE);
 }

@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "alphabet.h"
 #include "dreme-sax.h"
 #include "linked-list.h"
 #include "red-black-tree.h"
@@ -417,21 +418,28 @@ static void start_ele_negatives(PS_T *ps, const xmlChar **attrs) {
  ****************************************************************************/
 static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
   char *name;
+  int extends;
 
-  char* names[1] = {"name"};
-  int (*parsers[1])(char*, void*) = {ld_str};
-  void *data[1] = {&name};
-  BOOLEAN_T required[1] = {FALSE};
-  BOOLEAN_T done[1];
+  char* extends_options[3] = {"dna", "protein", "rna"};
+  int extends_values[3] = {ALPH_FLAG_EXTENDS_DNA, ALPH_FLAG_EXTENDS_PROTEIN, ALPH_FLAG_EXTENDS_RNA};
+  MULTI_T extends_multi = {.count = 2, .options = extends_options, 
+    .outputs = extends_values, .target = &(extends)};
+
+  char* names[2] = {"like", "name"};
+  int (*parsers[2])(char*, void*) = {ld_multi, ld_str};
+  void *data[2] = {&name, &extends_multi};
+  BOOLEAN_T required[2] = {FALSE, FALSE};
+  BOOLEAN_T done[2];
   // just so we know later on when reading the background which used to set the alphabet
   ps->seen_alphabet = true;
 
   // defaults
   name = NULL;
-  parse_attributes(dreme_attr_parse_error, ps, "alphabet", attrs, 1, names, parsers, data, required, done);
+  extends = 0;
+  parse_attributes(dreme_attr_parse_error, ps, "alphabet", attrs, 2, names, parsers, data, required, done);
 
   if (ps->callbacks->start_alphabet && ps->state != PS_ERROR) {
-    ps->callbacks->start_alphabet(ps->user_data, name);
+    ps->callbacks->start_alphabet(ps->user_data, name, extends);
   }
   dreme_push_es(ps, PS_IN_ALPHABET_LETTER, ES_ONE_OR_MORE);
 }
@@ -485,7 +493,7 @@ static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
  * DREME > model > strands\
  ****************************************************************************/
 void end_ele_strands(PS_T *ps) {
-  DREME_STRANDS_EN strands;
+  DREME_STRANDS_EN strands = DREME_STRANDS_GIVEN; // stop compiler complaining
   if (strcmp("both", ps->characters.buffer) == 0) {
     strands = DREME_STRANDS_BOTH;
   } else if (strcmp("given", ps->characters.buffer) == 0) {
@@ -493,7 +501,7 @@ void end_ele_strands(PS_T *ps) {
   } else if (strcmp("none", ps->characters.buffer) == 0) {
     strands = DREME_STRANDS_NONE;
   } else {
-    error(ps, "All core symbols must appear before any ambigous symbols.\n");
+    error(ps, "Strands value must be both, given or none.\n");
   }
   if (ps->callbacks->handle_strands && ps->state != PS_ERROR) {
     ps->callbacks->handle_strands(ps->user_data, strands);
@@ -503,7 +511,7 @@ void end_ele_strands(PS_T *ps) {
  * DREME > model > norc\
  ****************************************************************************/
 void end_ele_norc(PS_T *ps) {
-  DREME_STRANDS_EN strands;
+  DREME_STRANDS_EN strands = DREME_STRANDS_GIVEN; // stop compiler complaining
   if (strcmp("FALSE", ps->characters.buffer) == 0) {
     strands = DREME_STRANDS_BOTH;
   } else if (strcmp("TRUE", ps->characters.buffer) == 0) {

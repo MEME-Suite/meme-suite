@@ -204,7 +204,7 @@ void mxml_start_meme(void *ctx, int major, int minor, int patch, char *release) 
  * MEME > training_set > alphabet
  * Read in the alphabet type and name.
  ****************************************************************************/
-void mxml_start_alphabet(void *ctx, MEME_IO_XML_ALPH_T type, char *name) {
+void mxml_start_alphabet(void *ctx, MEME_IO_XML_ALPH_T type, char *name, int extends_flag) {
   CTX_T *data = (CTX_T*)ctx;
   switch (type) {
     case MEME_IO_XML_ALPH_DNA:
@@ -215,7 +215,7 @@ void mxml_start_alphabet(void *ctx, MEME_IO_XML_ALPH_T type, char *name) {
       break;
     case MEME_IO_XML_ALPH_CUSTOM:
       data->alph_rdr = alph_reader_create();
-      alph_reader_header(data->alph_rdr, 1, name);
+      alph_reader_header(data->alph_rdr, 1, name, extends_flag);
       break;
   }
 }

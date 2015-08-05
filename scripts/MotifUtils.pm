@@ -566,7 +566,7 @@ sub meme_header {
   # Print the file MEME header.
   my $output;
   $output = "MEME version 4\n\n";
-  $output .= "ALPHABET " . $alph->name(1) . "\n" . $alph->to_text() . "END ALPHABET\n\n";
+  $output .= $alph->to_text() . "\n";
   if ($alph->has_complement()) {
     if ($strands == 2) {
       $output .= "strands: + -\n\n";
