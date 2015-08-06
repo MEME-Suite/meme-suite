@@ -747,7 +747,7 @@ void mcast_print_results_as_gff(
       int id = get_mcast_match_cluster_id(match);
       char *seq_name = get_mcast_match_seq_name(match);
       char *seq = get_mcast_match_sequence(match);
-      double score = get_mcast_match_score(match);
+      double score = MIN(1000.0, -4.342 * my_log(pvalue)); // -10 * log10(pvalue)
       size_t start = get_mcast_match_start(match);
       size_t stop = get_mcast_match_stop(match);
       fprintf(
