@@ -1034,16 +1034,20 @@ static void check_alphabet_extension(ALPH_READER_T *reader) {
   lookup[1] = '\0';
   req_syms = NULL;
   req_comp = NULL;
-  if ((reader->flags & ALPH_FLAG_EXTENDS_RNA) != 0) {
-    ext_name = "RNA";
-    req_syms = "ACGU";
-  } else if ((reader->flags & ALPH_FLAG_EXTENDS_DNA) != 0) {
-    ext_name = "DNA";
-    req_syms = "ACGT";
-    req_comp = "TGCA";
-  } else if ((reader->flags & ALPH_FLAG_EXTENDS_PROTEIN) != 0) {
-    ext_name = "protein";
-    req_syms = "ACDEFGHIKLMNPQRSTVWY";
+  switch (reader->flags & ALPH_FLAG_EXTENDS) {
+    case ALPH_FLAG_EXTENDS_RNA:
+      ext_name = "RNA";
+      req_syms = "ACGU";
+      break;
+    case ALPH_FLAG_EXTENDS_DNA:
+      ext_name = "DNA";
+      req_syms = "ACGT";
+      req_comp = "TGCA";
+      break;
+    case ALPH_FLAG_EXTENDS_PROTEIN:
+      ext_name = "protein";
+      req_syms = "ACDEFGHIKLMNPQRSTVWY";
+      break;
   }
   if (req_syms != NULL) {
     for (i = 0; req_syms[i] != '\0'; i++) {
