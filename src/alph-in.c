@@ -1065,7 +1065,7 @@ static void check_alphabet_extension(ALPH_READER_T *reader) {
         }
         if (sym->complement != '\0') {
           lookup[0] = sym->complement;
-          comp1 = (ALPH_SYM_T*)rbtree_get(reader->merged, lookup);
+          comp2 = (ALPH_SYM_T*)rbtree_get(reader->merged, lookup);
         }
         if (comp1 != comp2) {
           add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, -1, -1, 
