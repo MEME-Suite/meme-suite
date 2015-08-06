@@ -58,6 +58,16 @@ ALPH_T* alph_dna() {
   alph_reader_ambig(factory, 'N', "X", "Any base", -1, "ACGT");
   //alph_reader_ambig(factory, '.', "", -1, ""); // gap not implemented
   alph_reader_done(factory);
+  if (alph_reader_had_warning(factory) || alph_reader_had_error(factory)) {
+    while (alph_reader_has_message(factory)) {
+      PARMSG_T *msg;
+      msg = alph_reader_next_message(factory);
+      parmsg_print(msg, stderr);
+      parmsg_destroy(msg);
+    }
+    fprintf(stderr, "Standard DNA alphabet should not produce warnings or errors!");
+    abort();
+  }
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
   return alphabet;
@@ -91,6 +101,16 @@ ALPH_T* alph_rna() {
   alph_reader_ambig(factory, 'N', "X", "Any base", -1, "ACGU");
   //alph_reader_ambig(factory, '.', "", -1, ""); // gap not implemented
   alph_reader_done(factory);
+  if (alph_reader_had_warning(factory) || alph_reader_had_error(factory)) {
+    while (alph_reader_has_message(factory)) {
+      PARMSG_T *msg;
+      msg = alph_reader_next_message(factory);
+      parmsg_print(msg, stderr);
+      parmsg_destroy(msg);
+    }
+    fprintf(stderr, "Standard RNA alphabet should not produce warnings or errors!");
+    abort();
+  }
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
   return alphabet;
@@ -132,6 +152,16 @@ ALPH_T* alph_protein() {
   //alph_reader_ambig(factory, '*', "", -1, ""); // stop codon (not implemented)
   //alph_reader_ambig(factory, '.', "", -1, ""); // gap (not implemented)
   alph_reader_done(factory);
+  if (alph_reader_had_warning(factory) || alph_reader_had_error(factory)) {
+    while (alph_reader_has_message(factory)) {
+      PARMSG_T *msg;
+      msg = alph_reader_next_message(factory);
+      parmsg_print(msg, stderr);
+      parmsg_destroy(msg);
+    }
+    fprintf(stderr, "Standard protein alphabet should not produce warnings or errors!");
+    abort();
+  }
   alphabet = alph_reader_alphabet(factory);
   alph_reader_destroy(factory);
   return alphabet;
