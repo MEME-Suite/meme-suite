@@ -144,6 +144,7 @@ sub setup {
   eval { require DiffXML; DiffXML->import('diff_xml'); };
   $noxml = 1 if ($@);
   # set the environment so the programs can find their resources
+  $ENV{'PERL5LIB'} = $scripts_dir . (defined($ENV{'PERL5LIB'}) ? ':' . $ENV{'PERL5LIB'} : '');
   $ENV{'MEME_DIST_DIR'} = $dist_dir;
   $ENV{'MEME_ETC_DIR'} = $etc_dir;
   $ENV{'MEME_BIN_DIR'} = $src_dir;
