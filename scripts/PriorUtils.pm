@@ -22,7 +22,6 @@ our @EXPORT_OK = qw(normalize_size log_background make_background
     check_numeric reverse_complement roundup read_seq_file list_w_mers
     wmer2pspm read_prior_file);
 
-use List::Util qw(all);
 use Scalar::Util qw(looks_like_number);
 use Data::Dumper;
 
@@ -1455,10 +1454,10 @@ sub read_seq_file {
     $firsttime = undef; # tell read_fasta_sequence file not new anymore
     $_ = $seq[$SEQPOS];
     
-    die "sequence data `$seq[$SEQPOS]' not from alphabet `".$alphabet->name()."'"
-        unless (all {$alphabet->is_known($_)} (split //, $seq[$SEQPOS]));
-    
-    $seq[$SEQPOS] = $alphabet->translate_seq($seq[$SEQPOS]);
+    if (defined $alphabet) {
+      die("sequence data `$seq[$SEQPOS]' not from alphabet `".
+          $alphabet->name()."'") if ($alphabet->find_unknown($seq[$SEQPOS]));
+    }
     
     push (@$sequences, \@seq);
     # seq[0] is name, $seq[1] is sequence, $seq[2] is comment
