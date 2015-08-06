@@ -1,26 +1,43 @@
-
+var alphabet = null;
 var sequences = null;
 var control_sequences = null;
+var background = null;
 
 function register_component(id, element, controler) {
-  if (id == "sequences") {
+  "use strict";
+  if (id == "alphabet") {
+    alphabet = controler;
+    element.addEventListener("alphabet_changed", function (e) {
+      if (sequences != null) sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+      if (control_sequences != null) control_sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+    }, false);
+  } else if (id == "sequences") {
     sequences = controler;
+    if (alphabet != null) {
+      sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
   } else if (id == "control_sequences") {
     control_sequences = controler;
+    if (alphabet != null) {
+      control_sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
+  } else if (id == "background") {
+    background = controler;
   }
 }
 
 function check() {
   "use strict";
-  var alphabet;
+  var alph = null;
+  if (alphabet.has_custom_alphabet()) {
+    alph = alphabet.get_custom_alphabet();
+  }
   if (sequences != null) {
-    if (!sequences.check()) return false;
-    alphabet = sequences.get_alphabet();
-  } else {
-    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+    if (!sequences.check(alph)) return false;
+    if (alph == null) alph = sequences.get_alphabet();
   }
   if ($("discr_on").checked) {
-    if (control_sequences != null && !control_sequences.check(alphabet)) return false;
+    if (control_sequences != null && !control_sequences.check(alph)) return false;
   }
   if (!check_job_details()) return false;
   if (!check_num_value("E-value threshold", "ethresh", 0, 1, 0.05)) return false;

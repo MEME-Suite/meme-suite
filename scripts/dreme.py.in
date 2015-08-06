@@ -1474,6 +1474,7 @@ def main():
     max_time = None                 # no maximum running time
     pos_seq_file_name = None        # no positive sequence file specified
     neg_seq_file_name = None        # no negative sequence file specified
+    alph_name = None
     alph_file_name = None
     description = None              # description
     description_file = None         # description file
@@ -1503,6 +1504,9 @@ def main():
     -n <filename>           negative sequence file name (optional);
                             default: the positive sequences are shuffled
                             to create the negative set if -n is not used
+    -dna                    use the standard DNA alphabet; this is the default
+    -rna                    use the standard RNA alphabet
+    -protein                use the standard Protein alphabet (may not work well)
     -alph <filename>        use custom alphabet (some restrictions apply - see manual)
     -norc                   search given strand only for motifs (not reverse complement)
     -e <ethresh>            stop if motif E-value > <ethresh>;
@@ -1601,6 +1605,12 @@ def main():
             i += 1;
             try: outdir = sys.argv[i]
             except: print >> sys.stderr, usage; sys.exit(1)
+        elif (arg == "-dna"):
+            alph_name = "DNA"
+        elif (arg == "-rna"):
+            alph_name = "RNA"
+        elif (arg == "-protein"):
+            alph_name = "Protein"
         elif (arg == "-alph"):
             i += 1
             try: alph_file_name = sys.argv[i]
@@ -1703,6 +1713,8 @@ def main():
 
     if alph_file_name != None:
         alph = alphabet.loadFromFile(alph_file_name)
+    elif alph_name != None:
+        alph = alphabet.getByName(alph_name)
     else:
         alph = alphabet.getByName("DNA")
 
