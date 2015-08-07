@@ -652,12 +652,15 @@ static double mcast_read_and_score(
     psp_reader,
     options->max_chars
   );
+
+  // Track length of sequence
+  if (sequence != NULL) {
+    score_set->total_length += get_seq_length(sequence);
+  }
+
   while (sequence != NULL) {
 
     BOOLEAN_T is_complete_seq = is_complete(sequence);
-
-    // Keep track of total database size for E-value calculation.
-    score_set->total_length += get_seq_length(sequence);
 
     // Let the user know what's going on.
     if (verbosity > HIGHER_VERBOSE) {
@@ -926,9 +929,6 @@ static double mcast_read_and_score(
         fprintf(stderr, "Retained %d bases.\n", get_seq_length(sequence));
       }
 
-      // Remove the left-over portion from the total database size.
-      score_set->total_length += get_seq_length(sequence);
-
       // Next time, start looking for a match after the buffer.
       start_pos -= size_to_remove;
       if (start_pos < 0) {
@@ -941,6 +941,7 @@ static double mcast_read_and_score(
         OVERLAP_SIZE,
         sequence
       );
+      score_set->total_length += (get_seq_length(sequence) - OVERLAP_SIZE); 
       if (psp_reader) {
         read_one_priors_segment_from_reader(
           psp_reader,
@@ -952,6 +953,9 @@ static double mcast_read_and_score(
     } else {
       free_seq(sequence);
       sequence = get_next_seq_from_readers(fasta_reader, psp_reader, options->max_chars);
+      if (sequence != NULL) {
+        score_set->total_length += get_seq_length(sequence); 
+      }
       start_pos = 0;
       *num_seqs += 1;
     }
