@@ -173,7 +173,7 @@ static void process_command_line(
      "  [ --prior-dist <value> ]      File containing distribution of position specific priors (default none)\n"
      "  [--synth]                     Use synthetic scores for distribution\n"
      "  [--text]                      Plain text output only\n"
-     "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
+     "  [--transfac]                  Motif file is in TRANSFAC format (default: MEME format)\n"
      "  [--verbosity <value>]         Verbosity of error messagess, with <value> in the range 0-5.\n"
      "                                (default = 3).\n"
      "  [--version]                   Print version and exit.\n";
