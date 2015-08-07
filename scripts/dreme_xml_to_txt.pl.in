@@ -206,11 +206,9 @@ sub handle_description {
 sub start_motifs {
   my ($info) = @_;
   my $fh = $info->{fh};
-  print $fh "\nMEME version ", $info->{version}, "\n";
+  print $fh "\nMEME version ", $info->{version}, "\n\n";
   my $alph = $info->{alph};
-  print $fh "\nALPHABET ", $alph->name(1), "\n";
   print $fh $alph->to_text();
-  print $fh "END ALPHABET\n";
   if ($alph->has_complement()) {
     if ($info->{model}->{strands} eq 'both') {
       print $fh "\nstrands: + -\n";
@@ -237,8 +235,13 @@ sub start_motif {
   print $fh "\n\nMOTIF $seq DREME\n\n";
   my $alen = $info->{alph}->size_core();
   $info->{pssm} = "letter-probability matrix: alength= $alen w= $len nsites= $nsites E= $evalue\n";
-  $info->{words} = "#             Word    RC Word        Pos        Neg    P-value    E-value\n";
-  $info->{words} .= sprintf("# BEST  %10s %10s %10s %10s %10s %10s\n", $seq, $info->{alph}->rc_seq($seq), $p, $n, $pvalue, $evalue);
+  if ($info->{alph}->has_complement()) {
+    $info->{words} = "#             Word    RC Word        Pos        Neg    P-value    E-value\n";
+    $info->{words} .= sprintf("# BEST  %10s %10s %10s %10s %10s %10s\n", $seq, $info->{alph}->rc_seq($seq), $p, $n, $pvalue, $evalue);
+  } else {
+    $info->{words} = "#             Word        Pos        Neg    P-value    E-value\n";
+    $info->{words} .= sprintf("# BEST  %10s %10s %10s %10s %10s\n", $seq, $p, $n, $pvalue, $evalue);
+  }
 }
 
 sub end_motif {
@@ -255,7 +258,11 @@ sub handle_pos {
 
 sub handle_match {
   my ($info, $seq, $p, $n, $pvalue, $evalue) = @_;
-  $info->{words} .= sprintf("#       %10s %10s %10s %10s %10s %10s\n", $seq, $info->{alph}->rc_seq($seq), $p, $n, $pvalue, $evalue);
+  if ($info->{alph}->has_complement()) {
+    $info->{words} .= sprintf("#       %10s %10s %10s %10s %10s %10s\n", $seq, $info->{alph}->rc_seq($seq), $p, $n, $pvalue, $evalue);
+  } else {
+    $info->{words} .= sprintf("#       %10s %10s %10s %10s %10s\n", $seq, $p, $n, $pvalue, $evalue);
+  }
 }
 
 sub handle_run_time {

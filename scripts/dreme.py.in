@@ -303,18 +303,22 @@ def output_best_re(logo_out, xml_out, motif_num, re_pvalues, pos_seqs, minw, max
         write_xml_motif(xml_out, motif_num, best_re, pos, neg,
                 best_log_pvalue, best_log_Evalue, unerased_log_Evalue, pwm, 
                 get_matching_significant_components(best_re, re_pvalues, 
-                        log_add_pthresh, alph));
+                        log_add_pthresh, alph, given_only));
         # output a logo
         logo_out.output_logo(pwm, motif_num, best_re, False)
-        # make rc motif
-        pwm_rc = copy.deepcopy(pwm).reverseComplement()
-        # output a logo
-        logo_out.output_logo(pwm_rc, motif_num, get_rc(best_re, alph), True)
-    return (best_re, get_rc(best_re, alph), best_log_pvalue, best_log_Evalue, 
+        if not given_only:
+            # make rc motif
+            pwm_rc = copy.deepcopy(pwm).reverseComplement()
+            # output a logo
+            logo_out.output_logo(pwm_rc, motif_num, get_rc(best_re, alph), True)
+    rc_best_re = None
+    if not given_only:
+        rc_best_re = get_rc(best_re, alph)
+    return (best_re, rc_best_re, best_log_pvalue, best_log_Evalue, 
             unerased_log_Evalue)
 
 
-def get_matching_significant_components(best_re, re_pvalues, log_add_pthresh, alph):
+def get_matching_significant_components(best_re, re_pvalues, log_add_pthresh, alph, given_only):
     """ Print the words matching RE with significant p-values in order
     of significance.
     """
@@ -326,7 +330,7 @@ def get_matching_significant_components(best_re, re_pvalues, log_add_pthresh, al
         match_re = ""
         if m_given.search(re):
             match_re = re
-        else:
+        elif not given_only:
             rc_re = get_rc(re, alph)
             if m_given.search(rc_re):
                 match_re = rc_re
@@ -411,7 +415,10 @@ def print_words(word_pvalues, alph):
     for word in sorted_keys:
         r = word_pvalues[word]
         # get reverse complement of word
-        rc_word = get_rc(word, alph)
+        if alph.isComplementable():
+            rc_word = get_rc(word, alph)
+        else:
+            rc_word = ''.join([' ' for s in word]) # make some whitespace the same length
         # FIXME make ambiguous characters lower case for ease of viewing
         #word = word.translate(string.maketrans("RYKMBVDHSWN", "rykmbvdhswn"))
         #rc_word = rc_word.translate(string.maketrans("RYKMBVDHSWN", "rykmbvdhswn"))
@@ -817,7 +824,10 @@ def refine_from_consensus(re_pvalues, consensus, nref, pos_seqs, neg_seqs, alph,
 
     # Refine the consensus using heuristically estimated Hamming-1 neighbors
     candidate_pvalues = {}
-    candidate_pvalues[min(consensus, get_rc(consensus, alph))] = [p, P, n, N, log_pvalue, dist]
+    index = consensus
+    if not given_only:
+        index = min(consensus, get_rc(consensus, alph))
+    candidate_pvalues[index] = [p, P, n, N, log_pvalue, dist]
     re_refine_all(re_pvalues, candidate_pvalues, nref, pos_seqs, neg_seqs, alph, given_only, dist)
     (log_pvalue, consensus) = min([ (re_pvalues[cons][4], cons) for cons in re_pvalues] )
     if _verbosity >= NORMAL_VERBOSE:
@@ -849,7 +859,9 @@ def refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs, alph, given_only):
     # Refine the new RE allowing all replacements.
     #
     candidate_pvalues = {}
-    index = min(re, get_rc(re, alph))
+    index = re
+    if not given_only:
+        index = min(re, get_rc(re, alph))
     candidate_pvalues[index] = re_pvalues[index] = new_pvalue
     new_re_pvalues = re_refine_all(re_pvalues, candidate_pvalues, nref, pos_seqs, neg_seqs, alph, given_only)
     (new_pvalue, new_re) = min([ (new_re_pvalues[re][4],re) for re in new_re_pvalues] )
@@ -989,7 +1001,9 @@ def re_refine(re_pvalues, candidate_pvalues, done_re_list, pos_seqs, neg_seqs, a
                 if new_letter == old_letter:
                     continue
                 new_re = re[:i] + alph.getSymbol(new_letter) + re[i+1:]
-                index = min(new_re, get_rc(new_re, alph))
+                index = new_re
+                if not given_only:
+                    index = min(new_re, get_rc(new_re, alph))
                 # if this is a new RE, compute its p-value
                 if not re_pvalues.has_key(index):
                     # compute the p-value
@@ -1050,8 +1064,9 @@ def word_refine(re_pvalues, candidate_pvalues, done_list, pos_seqs, neg_seqs, al
             record = estimated_records[new_word]
             if record[4] < actual_record[4]:
                 #FIXME : this may never end if estimated pvalues are very low
-                rc_new_word = get_rc(new_word, alph)
-                index = min(new_word, rc_new_word)
+                index = new_word
+                if not given_only:
+                    index = min(new_word, get_rc(new_word, alph))
                 improved_word_pvalues[index] = record
 
     return improved_word_pvalues
@@ -1149,9 +1164,14 @@ def find_print(logo_out, xml_out, motif_num, pos_seqs, neg_seqs, ngen,
         pv_string = sprint_logx(best_pvalue, 1, _pv_format)
         ev_string = sprint_logx(best_Evalue, 1, _pv_format)
         unerased_ev_string = sprint_logx(unerased_log_Evalue, 1, _pv_format)
-        print(("Best RE was {0:s} {1:s} p-value= {2:s} E-value= {3:s} "
-               "Unerased_E-value= {4:s}").format(best_word, rc_best_word, 
-                        pv_string, ev_string, unerased_ev_string))
+        if given_only:
+            print(("Best RE was {0:s} p-value= {1:s} E-value= {2:s} "
+                   "Unerased_E-value= {3:s}").format(best_word, 
+                            pv_string, ev_string, unerased_ev_string))
+        else:
+            print(("Best RE was {0:s} {1:s} p-value= {2:s} E-value= {3:s} "
+                   "Unerased_E-value= {4:s}").format(best_word, rc_best_word, 
+                            pv_string, ev_string, unerased_ev_string))
 
     return(best_word, rc_best_word, best_pvalue, best_Evalue, re_pvalues)
 
@@ -1718,6 +1738,9 @@ def main():
     else:
         alph = alphabet.getByName("DNA")
 
+    if not alph.isComplementable():
+        given_only = True
+
     # check that required arguments given
     if (pos_seq_file_name == None):
         print >> sys.stderr, usage; sys.exit(1)
@@ -1843,8 +1866,11 @@ def main():
                 enable_timeout(max_time, start_time)
                 if (Evalue <= log(ethresh)):
                     if _verbosity >= NORMAL_VERBOSE:
-                        print(("Erasing best word ({0:s} {1:s})...").format(
-                                word, rc_word))
+                        if given_only:
+                            print(("Erasing best word ({0:s})...").format(word))
+                        else:
+                            print(("Erasing best word ({0:s} {1:s})...").format(
+                                    word, rc_word))
                     erase_re(word, pos_seqs, neg_seqs, alph, given_only)
                 disable_timeout()
             except TimeoutError:
