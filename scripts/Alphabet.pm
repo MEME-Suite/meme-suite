@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use feature 'unicode_strings';
 
+use Carp;
 use Fcntl qw(O_RDONLY);
 
 require Exporter;
@@ -50,7 +51,7 @@ sub _init {
       foreach my $error ( @{$self->{errors}} ) {
         warn($error);
       }
-      die("Invalid alphabet file \"$file\"\n");
+      croak("Invalid alphabet file \"$file\"\n");
     }
   }
 }
@@ -745,6 +746,7 @@ sub find_unknown {
 #
 sub rc_seq {
   my $self = shift;
+  croak("Alphabet does not allow complementing.") unless $self->has_complement();
   my ($sequence) = @_;
   my @seq = split //, $sequence;
   @seq = reverse @seq;
