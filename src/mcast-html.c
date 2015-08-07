@@ -183,7 +183,7 @@ void mcast_print_command_line(FILE *output, MHMMSCAN_OPTIONS_T *options) {
 };
 
 void mcast_print_duration(FILE *output, double duration) {
-  fprintf(output, "Result calculation took %.1g seconds.", duration);
+  fprintf(output, "Calculation took %g seconds.", duration);
 };
 
 void mcast_print_bg_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {

@@ -1654,7 +1654,7 @@ static void mcast(
     num_motifs, 
     motifs, 
     num_seqs,
-    duration,
+    total_sys_time + total_user_time,
     &scan_options
   );
 
