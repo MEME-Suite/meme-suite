@@ -52,7 +52,7 @@ tmp=$tmp/meme_examples_download.$RANDOM.$RANDOM.$RANDOM.$$
 }
 # Download example files
 echo "Downloading sample output files"
-wget -nv -P $tmp http://research.imb.uq.edu.au/~j.johnson/examples.tgz
+wget -nv -P $tmp http://meme-suite.org/meme-software/example-output/examples.tgz
 if [ $? != 0 ]; then
   echo "Failed to download sample output files! Skipping." 1>&2
   echo 'EXAMPLE_OUTPUT_FILES =  ' > doc/examples/examples.mk
