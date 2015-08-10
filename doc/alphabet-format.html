@@ -14,6 +14,11 @@
       margin-top: 0px;
       margin-bottom: 10px;
     }
+    span.example {
+      border: 1px solid black;
+      padding: 5px;
+      display: inline-block;
+    }
 
     span.info {
       font-variant: small-caps;
@@ -83,15 +88,34 @@
 
       <h4 id="spec_header">Header</h4>
       <div class="indent">
-        <p>The header line signals that the file is an alphabet definition and
-        gives the name of the alphabet.</p>
+        <p>The header line signals that the file is an alphabet definition,
+        gives the name of the alphabet and specifies if it is like a standard
+        alphabet.</p>
         <div class="example">
-          ALPHABET &quot;<span class="pdat">name</span>&quot;
+          ALPHABET &quot;<span class="pdat">name</span>&quot; <span class="pdat">standard</span>-LIKE
         </div>
-        <p>The &quot;<span class="pdat">name</span>&quot; follows all the rules
-        of <a href="#qstr">quoted text</a>.</p>
-        <p>Note: If the name is not given, then the alphabet will be referred to
+        
+        <p>The &quot;<span class="pdat">name</span>&quot; is optional and gives
+        the name that is used to refer to the alphabet in outputs. It follows
+        all the rules of <a href="#qstr">quoted text</a>.
+        If the name is not given, then the alphabet will be referred to
         by the list of its core symbols.</p>
+
+        <p>The <span class="pdat">standard</span>-LIKE is also optional and can be
+        used to specify a reference alphabet that this alphabet might be
+        sensibly compared to under most circumstances. Adding this optional flag
+        will require that the alphabet you are defining has the uppercase form of
+        all the reference alphabet's core symbols as well as their complements.
+        The possible values for <span class="pdat">standard</span> include DNA,
+        RNA and PROTEIN.</p>
+        <p>For example if you were creating an alphabet that extended the DNA
+        alphabet you might use a header like:</p>
+        <div class="example">
+          ALPHABET &quot;Extended DNA&quot; DNA-LIKE
+        </div>
+        <p>This would require that the alphabet you were defining contained A,
+        C, G and T and that A was the complement of T and C was the complement
+        of G.</p>
       </div>
 
 
@@ -131,8 +155,8 @@
         <p>As with the core symbols you can also specify a
         <a href="#spec_adv_sym">name and color</a> for each ambiguous symbol.</p>
         <p>How ambiguous symbols are handled differs for each
-	of the programs in the MEME Suite.  See the specific documentation
-	for each program for how they treat ambiguous symbols.
+        of the programs in the MEME Suite.  See the specific documentation
+        for each program for how they treat ambiguous symbols.
       </div>
     </div>
 
@@ -142,35 +166,35 @@
 
       <h4 id="allowed_chars">Allowed Symbol Characters</h4>
       <div class="indent">
-	<p>Each <span class="pdat">symbol</span> is a single letter, number or
-	one of the characters '.', '-', '*' or '?'.  Letters may be either
-	upper- or lowercase (see <a href="#one_case>Letter Case">Letter Case</a>
-	below on the interpretation of case by MEME Suite programs).
-	The '?' is a special <a href="#spec_wildcard">wildcard</a> character,
-	and if you use it you must define it to match all core symbols
+        <p>Each <span class="pdat">symbol</span> is a single letter, number or
+        one of the characters '.', '-', '*' or '?'.  Letters may be either
+        upper- or lowercase (see <a href="#one_case>Letter Case">Letter Case</a>
+        below on the interpretation of case by MEME Suite programs).
+        The '?' is a special <a href="#spec_wildcard">wildcard</a> character,
+        and if you use it you must define it to match all core symbols
         (see <a href="#spec_wildcard">Wildcard Symbol</a>, below).</p>
       </div>
 
       <h4 id="one_case">Letter Case</h4>
       <div class="indent">
-	<p>If all the letters you define as symbols are in a single case, 
+        <p>If all the letters you define as symbols are in a single case, 
         (al upper case or all lower case), the programs in the MEME Suite will 
         ignore case when reading sequences.
-	However, if you include both upper- and lowercase letters in your
-	alphabet definition, then upper- and lowercase letters will
+        However, if you include both upper- and lowercase letters in your
+        alphabet definition, then upper- and lowercase letters will
         be treated as distinct symbols.</p>
       </div>
 
       <h4 id="ordering">Core Symbol Ordering</h4>
       <div class="indent">
-	<p>MEME Suite programs internally order core symbols
-	so that the uppercase letters A-Z come first, followed by the 
-	lowercase letters a-z, then by the numbers 0-9 and finally by 
-	the symbols '*', '-' and '.' in that order.  
-	(Note that '?' is not included in this list because it is never
-	allowed to be a core symbol.)
-	This ordering is used to determine the order of the columns in 
-	motifs output by MEME Suite motif discovery programs.
+        <p>MEME Suite programs internally order core symbols
+        so that the uppercase letters A-Z come first, followed by the 
+        lowercase letters a-z, then by the numbers 0-9 and finally by 
+        the symbols '*', '-' and '.' in that order.  
+        (Note that '?' is not included in this list because it is never
+        allowed to be a core symbol.)
+        This ordering is used to determine the order of the columns in 
+        motifs output by MEME Suite motif discovery programs.
         Note: The order in which you specify symbols within the
         core symbol section of your alphabet file does not matter.</p>
       </div>
