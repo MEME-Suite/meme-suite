@@ -11,10 +11,10 @@ DEFAULT_TEMPLATE=memecluster
 # This is the AWS credentials section (required).
 # These settings apply to all clusters
 # replace these with your AWS keys
-AWS_ACCESS_KEY_ID =AKIAJOJA2RCFYQXAQ2GA 
+AWS_ACCESS_KEY_ID = 
 AWS_SECRET_ACCESS_KEY = 
 # replace this with your account number
-AWS_USER_ID= cegrant
+AWS_USER_ID= 
 AWS_REGION_NAME = us-west-2
 AWS_REGION_HOST = ec2.us-west-2.amazonaws.com
 
@@ -26,8 +26,6 @@ AWS_REGION_HOST = ec2.us-west-2.amazonaws.com
 # match your key name e.g.:
 [key meme-suite-uswest-2]
 KEY_LOCATION=~/.ssh/meme-suite-uswest-2.pem
-[key cegrant]
-KEY_LOCATION=~/.ssh/id_rsa
 
 ################################
 ## Defining Cluster Templates ##
@@ -59,8 +57,8 @@ VOLUMES = memedata, memeuser
 PLUGINS = 
 
 [cluster testmemecluster]
-KEYNAME = cegrant
-CLUSTER_SIZE = 1
+KEYNAME = meme-suite-uswest-2
+CLUSTER_SIZE = 2
 CLUSTER_SHELL = bash
 NODE_IMAGE_ID = ami-55ab8765
 NODE_INSTANCE_TYPE = m3.large
@@ -71,12 +69,12 @@ VOLUMES = memedata_test, memeuser_test
 PLUGINS = 
 
 [volume memedata]
-VOLUME_ID = vol-51e7765e
-MOUNT_PATH = /home/meme_data
+VOLUME_ID = vol-223e3e6c
+MOUNT_PATH = /home/meme-data
 
 [volume memedata_test]
 VOLUME_ID = vol-7b8b029c
-MOUNT_PATH = /home/meme_data
+MOUNT_PATH = /home/meme-data
 
 [volume memeuser]
 VOLUME_ID = vol-48225247
