@@ -281,6 +281,8 @@ int main(
         SWAP(MODEL*, model, best_model);	/* save model as best_model */
         best_sig = candidates[best_w].sig;	/* new best significance */
         best_llr = candidates[best_w].llr;	/* new best LLR */
+//FIXME
+        printf("best_w %d best_sig %g best_llr %g best_nsites_dis %d\n", best_w, best_sig, best_llr, best_model->nsites_dis);
       }
     } /* starting point loop */
 

@@ -124,20 +124,45 @@ MODEL *create_model(
   MODEL *model = (MODEL *) mymalloc(sizeof(MODEL));
 
   model->mtype = mtype;
+  model->min_w = 0;
+  model->max_w = max_w;
+  model->all_widths = FALSE;
+  model->pw = 0;
+  model->min_nsites = 0;
+  model->max_nsites = 0;
+  model->psites = 0;
+  model->maxima = NULL;
+  model->pal = FALSE;
   model->invcomp = invcomp;
-
+  model->imotif = 0;
+  model->w = 0;
   /* add one extra column in case model is a palindrome */
   create_2array(model->theta, double, max_w+1, alength+1);
   create_2array(model->logtheta, double, max_w+1, alength+1);
   create_2array(model->logtheta_rc, double, max_w+1, alength+1);
   create_2array(model->obs, double, max_w+1, alength);
-  model->maxima = NULL;
-  model->w = 0;
-  model->max_w = max_w;
+  model->lambda = 0;
+  model->lambda_obs = 0;
+  model->nsites = 0;
+  model->nsites_obs = 0;
+  model->nsites_dis = 0;
   model->cons[0] = 0;
   model->cons0[0] = 0;
-
+  // rentropy[]
+  model->rel = 0;
+  model->ic = 0;
+  model->ll = 0;
+  model->mll_0 = 0;
+  model->mll_1 = 0;
+  model->logpv = 0;
+  model->logev = 0;
+  model->llr = 0;
   model->iter = 0;
+  model->ID = 0;
+  model->iseq = 0;
+  model->ioff = 0;
+  model->pc = 0;
+
   return model;
 }
 
@@ -156,10 +181,10 @@ void copy_model(
 {
   int i;
 
-  m2->all_widths = m1->all_widths; // FIXME jj - this was left uncopied
   m2->mtype = m1->mtype;
   m2->min_w = m1->min_w;
   m2->max_w = m1->max_w;
+  m2->all_widths = m1->all_widths; // FIXME jj - this was left uncopied
   m2->pw = m1->pw;
   m2->min_nsites = m1->min_nsites;
   m2->max_nsites = m1->max_nsites;
@@ -174,6 +199,8 @@ void copy_model(
   m2->imotif = m1->imotif; 
   m2->w = m1->w;
   copy_theta(m1->theta, m2->theta, m1->w, alength);
+  copy_theta(m1->logtheta, m2->logtheta, m1->w, alength);
+  copy_theta(m1->logtheta_rc, m2->logtheta_rc, m1->w, alength);
   copy_theta(m1->obs, m2->obs, m1->w, alength);
   m2->lambda = m1->lambda;
   m2->lambda_obs = m1->lambda_obs;
@@ -192,10 +219,12 @@ void copy_model(
   m2->mll_1 = m1->mll_1;
   m2->logpv = m1->logpv;
   m2->logev = m1->logev; 
+  m2->llr = m1->llr;
+  m2->iter = m1->iter;
   m2->ID = m1->ID; 
-  m2->iter = m1->iter; 
   m2->iseq = m1->iseq;
   m2->ioff = m1->ioff;
+  m2->pc = m1->pc;
 } /* copy_model */
 
 /**********************************************************************/

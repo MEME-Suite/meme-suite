@@ -347,7 +347,7 @@ void init_meme(
   }
 
   /* check input arguments */
-  if (prob < 0 || prob > 1) {
+  if (prob <= 0 || prob > 1) {
     fprintf(stderr, "-prob <p>, <p> must be between 0 and 1\n");
     exit(1);
   }
@@ -443,9 +443,23 @@ void init_meme(
   /* setup hashing function for encoding strings as integers */
   alength = setup_hash_alph(alphabet);
 
-  /* read the samples and set up globals */
+  /* read the primary dataset and set up globals */
   dataset = read_seq_file(datafile, alphabet, revcomp, seqfrac);
   if (!dataset) exit(1);
+
+  /* read in the negative dataset and negative model if negative file given */
+  if (negfile) {
+    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, seqfrac);
+    neg_dataset->pal = dataset->pal;
+    neg_dataset->back = dataset->back;
+    neg_model = NULL;
+  }
+
+  // Create a control dataset if none provided.
+  if (! classic && ! negfile) {
+    fprintf(stderr, "FIXME: create a control dataset by shuffling.\n");
+    exit(0);
+  }
 
   // check we can actually use the dataset in this mode
   if (dataset->n_samples == 1 && mtype != Tcm) {
@@ -471,12 +485,15 @@ void init_meme(
 
   /* set dataset alphabet flag */
   dataset->dna = !strcmp(alph, "DNA");
+  if (negfile) neg_dataset->dna = !strcmp(alph, "DNA");
 
   /* set the dataset objfun */
   dataset->objfun = objfun;
+  if (negfile) neg_dataset->objfun = objfun;
 
   /* initialize the background model */
   init_meme_background(bfile, revcomp, dataset);
+  if (negfile) init_meme_background(bfile, revcomp, neg_dataset);
 
   /* reset the current alphabet since it may be clobbered by the above */
   (void) setup_hash_alph(alphabet);
@@ -825,20 +842,6 @@ void init_meme(
   /* create the model */
   model = create_model(mtype, revcomp, max_w, alength);
   best_model = create_model(mtype, revcomp, max_w, alength);
-
-  /* create the negative dataset and negative model if negative file given */
-  if (negfile) {
-    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, seqfrac);
-    neg_dataset->pal = dataset->pal;
-    neg_dataset->back = dataset->back;
-    neg_model = create_model(mtype, revcomp, max_w, alength);
-  }
-
-  // Create a control dataset if none provided.
-  if (! classic && ! negfile) {
-    fprintf(stderr, "FIXME: create a control dataset by shuffling.\n");
-    exit(0);
-  }
 
   /* initialize log and exp lookup tables */
   init_log();

@@ -30,6 +30,9 @@ static int pairCompare(PAIR *e1, PAIR *e2) {
   return (e1->re < e2->re) ? -1 : (e1->re > e2->re) ? 1 : e1->ind - e2->ind;
 }
 
+// Keep around between invocations.
+static THETA saved_theta = NULL;
+
 /***********************************************************************/
 /*
 	get_best_nsites
@@ -115,11 +118,12 @@ static int get_best_nsites (
         1 // skips expensive calculation for p-values > 0.5, just returns 0.
       );
 //FIXME
-      fprintf(stdout, "pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g\n",
-        pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score);
       log_ev = get_log_sig(-log_pv, model->mtype, w, wN, N, model->invcomp,
         model->pal, dataset);
+      //fprintf(stdout, "w %d pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g log_ev %g\n",
+     //   w, pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score, log_ev);
     }
+
     RND(log_ev, RNDDIG, log_ev);
 
     if (TRACE) printf("w %d N %d wN %f log_ev %f \n", w, N, wN, log_ev);
@@ -284,8 +288,6 @@ double discretize(
 )
 {
   int i, j;
-  int n_samples = dataset->n_samples;		/* number of sequences */
-  int n_neg_samples = neg_dataset->n_samples;	/* number of control sequences */
   BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
@@ -315,12 +317,12 @@ double discretize(
   w = 0;
 
   /* create space for the maxima from both datasets*/
-  n_maxima = (mtype==Tcm) ? ps(dataset, min_w) : n_samples;
-  if (!classic) n_maxima += (mtype==Tcm) ? ps(neg_dataset, min_w) : n_neg_samples;
+  n_maxima = (mtype==Tcm) ? ps(dataset, min_w) : dataset->n_samples;
+  if (!classic) n_maxima += (mtype==Tcm) ? ps(neg_dataset, min_w) : neg_dataset->n_samples;
   Resize(model->maxima, n_maxima, p_prob);
 
   /* 
-    initialize pY from z for both datasets
+    initialize pY from z (for both datasets if not in Classic mode)
   */
   if (classic) {
     set_pY(model->w, invcomp, pal, dataset, 0);
@@ -333,33 +335,86 @@ double discretize(
     PAIR *pairs = NULL;
     Resize(pairs, model->w, PAIR);
     // Set up the index/RE pairs for sorting.
-    for (i=0;i<model->w;i++) {
+    for (i=0; i< model->w; i++) {
       pairs[i].ind = i;
       pairs[i].re = model->rentropy[i];
     }
     // Sort column indices by increasing column RE.
     qsort((void *)pairs, model->w, sizeof(PAIR), (void *)pairCompare);
-    int n_mask = model->w - (6 + floor(model->w/3));
-    // Mask the n_mask lowest RE columns of the motif.
+    //int n_mask = model->w - (6 + floor((model->w-6)/3));
+    //int n_keep = ceil(2 * sqrt(model->w));
+    //int n_keep = model->min_w + ceil(sqrt(model->w));
+    //int n_keep = ceil(sqrt(model->w));
+    //int n_keep = model->min_w + 2*ceil(sqrt(model->w));
+    //int n_keep = model->min_w + ceil(sqrt(model->w - model->min_w));
+    int n_keep = model->min_w + floor((model->w - model->min_w)/3);
+    // Use sqrt(2) progression just like start widths in starts.c.
+    int prev_w = (int) (model->w/sqrt(2) + 0.5);	// prev w in progression
+    // Make sure all smaller widths are reachable.
+    if (n_keep > prev_w + 1) n_keep = prev_w + 1;
+    // Make sure not keeping too many.
+    if (n_keep > model->w) n_keep = model->w;
+    // Make sure not keeping too few.
+    if (n_keep < model->min_w) n_keep = model->min_w;	
+    // How many columns to mask:
+    int n_mask = model->w - n_keep;
+    //FIXME
+    printf("n_keep = %d n_mask = %d model->w %d\n", n_keep, n_mask, model->w);
+    // Save a copy of the motif.
     THETA theta = model->theta;			//theta of motif
+    if (saved_theta == NULL) {
+      create_2array(saved_theta, double, model->max_w+1, alength+1);
+    }
+    copy_theta(theta, saved_theta, model->w, alength);
     printf("\n");
-    char *consensus = NULL;
-    Resize(consensus, model->w+1, char);
-    strcpy(consensus, model->cons0);
+    // Mask non-selected, low-RE columns.
     for (i=0; i<n_mask; i++) {
       int index = pairs[i].ind;
       for (j=0; j<alength; j++) theta(index, j) = 1.0/alength;
-      consensus[index] = ' ';
     }
-    printf("consensus left: %s\n", consensus);
-    myfree(consensus);
+    // Get the start and end indices of the non-masked columns.
+    int small_index = model->w - 1;
+    int big_index = 0;
+    for (i=model->w-1; i>=n_mask; i--) {
+      int index = pairs[i].ind;
+      if (index < small_index) small_index = index;
+      if (index > big_index) big_index = index;
+    }
+    // Shift model and set new width (contains only non-masked columns).
+    if (n_mask > 0) {
+      int new_w = big_index - small_index + 1;
+      // Increase width of motif to at least min_w, centering.
+      if (new_w < min_w) {
+        int left_margin = small_index;
+        int right_margin = model->w - big_index - 1;
+        while (new_w < min_w) {
+          // Increase and center.
+          if (left_margin >= right_margin) {
+            left_margin = --small_index;
+          } else {
+            right_margin = model->w - (++big_index) - 1;
+          }
+          new_w++;
+        }
+      }
+      if (small_index > 0) copy_theta(model->theta+small_index, model->theta, new_w, alength);
+      best_w = model->w = new_w;
+    }
     myfree(pairs);
-    model->ll = E_STEP(model, dataset);		// set z using masked model
-    model->ll = E_STEP(model, neg_dataset);
-    set_pY(model->w, invcomp, pal, dataset, 0);
+
+    // E_STEP on the primary dataset.
+//FIXME : should get_not_o be after E_STEP or before?
     get_not_o(dataset, model->w);
+    model->ll = E_STEP(model, dataset);		// set z using masked model
+    set_pY(model->w, invcomp, pal, dataset, 0);
+
+    // E_STEP on the control dataset.
     get_not_o(neg_dataset, model->w);
+    E_STEP(model, neg_dataset);
     set_pY(model->w, invcomp, pal, neg_dataset, 0);
+
+    // Restore the unmasked span of the original model's theta matrix.
+    copy_theta(saved_theta+small_index, model->theta, model->w, alength);
   }
 
   /* 
@@ -368,6 +423,7 @@ double discretize(
   n_maxima = n_pos_maxima = get_max(mtype, dataset, FALSE, max_w, model->maxima, invcomp, FALSE);
   if (n_maxima < min_nsites) return nsites;
   if (!classic) n_maxima += get_max(mtype, neg_dataset, TRUE, max_w, (model->maxima)+n_pos_maxima, invcomp, FALSE);
+
 
   /* 
     sort all maxima (in both datasets together) by z 
@@ -379,7 +435,30 @@ double discretize(
     double *zi = s->z;				// Zi[j], j in [-lseq...+lseq]
     int y = model->maxima[i].y;
     int j = y + 1;				// Z_i = j
-    double z = invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
+    double z;
+    if (classic) {
+      z = invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
+    } else {
+      // Use the (erased) LLR of sites for sorting maxima.
+//FIXME: This should be used for Classic, too.
+// It fixes a bug in Oops and Zoops where no site was included when
+// a sequence has 2 or more good sites (since Z is then split across the sites).
+      // compute LLR of site
+      int w = model->w;
+      double *lcb = s->logcumback;		/* log cumulative bkg. probability */
+      THETA logtheta1 = model->logtheta;	/* motif log(theta) */
+      double *not_o = s->not_o;			/* Pr(V_ij = 1) */
+      double init = -Log_back(lcb, y, w) + LOG(not_o[y]);
+      z = init;
+      for (j=0; j<w; j++) z += logtheta1(j, (int) s->res[y+j]);
+      // negative strand
+      if (invcomp) {
+        double z_rc = init;
+        THETA logtheta1_rc = model->logtheta_rc;/* motif log(theta) rev. comp. */
+        for (j=0; j<w; j++) z_rc += logtheta1_rc(j, (int) s->res[y+j]);
+        z = MAX(z, z_rc);
+      }
+    }
     RND(z, 11, model->maxima[i].prob);
   }
   qsort((char *) model->maxima, n_maxima, sizeof(p_prob), pY_compare);
@@ -389,6 +468,8 @@ double discretize(
   */
   if (!classic) {
     for (i=j=0; i<n_maxima; i++) {
+//FIXME
+//printf("sorted maxima: i %d prob %g type %s\n", i, model->maxima[i].prob, model->maxima[i].negative ? "neg" : "pos") ;
       if (! model->maxima[i].negative) {
 	model->maxima[i].rank = i+1;
 	model->maxima[j++] = model->maxima[i];
@@ -423,46 +504,54 @@ double discretize(
 #endif
 
   /* 
-    get the best number of sites using the full motif width
+    get the best number of sites using the full motif width (Classic)
+    or the the high-RE span (discriminative mode)
   */
-  best_nsites = (min_nsites==max_nsites) ? min_nsites :
-    get_best_nsites(model, dataset, min_nsites, max_nsites,
-     max_w, n_maxima, n_neg_maxima, model->maxima, col_scores, &log_ev, &llr);
+  if (classic) {
+    best_nsites = (min_nsites==max_nsites) ? min_nsites :
+      get_best_nsites(model, dataset, min_nsites, max_nsites, 
+	max_w, n_maxima, n_neg_maxima, model->maxima, col_scores, &log_ev, &llr);
+  } else {
+    best_nsites = (min_nsites==max_nsites) ? min_nsites :
+      get_best_nsites(model, dataset, min_nsites, max_nsites, 
+	model->w, n_maxima, n_neg_maxima, model->maxima, col_scores, &log_ev, &llr);
+    best_log_pv = best_log_ev = log_ev;
+    best_llr = llr;
+  }
   if (best_nsites < min_nsites) return nsites;
 
-  /* trim the alignment to include the minimum possible number of gaps */
-  ma_w = ini_w;
-  if (classic && dataset->ma_adj) {
-    int flank = w/2;				/* amt. of flank for mult. a. */
-    ma_w = ma_adjust(model->maxima, best_nsites, max_w, flank, min_w, dataset, 
-      &ma_off);
-    max_w = ma_w;				/* new maximum width */
-    /*
-      update the maxima positions by shifting them
-    */
-    for (i=0; i<best_nsites; i++) {
-      BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
-      model->maxima[i].y += (ic ? ini_w-ma_w-ma_off : ma_off);
-    }
-  } /* ma_adj */
-
-  /* 
-    get the p-values of the columns given the best number of sites
-    and the gap-trimmed width
-  */
   if (classic) {
+    /* trim the alignment to include the minimum possible number of gaps */
+    ma_w = ini_w;
+    if (dataset->ma_adj) {
+      int flank = w/2;				/* amt. of flank for mult. a. */
+      ma_w = ma_adjust(model->maxima, best_nsites, max_w, flank, min_w, dataset, 
+	&ma_off);
+      max_w = ma_w;				/* new maximum width */
+      /*
+	update the maxima positions by shifting them
+      */
+      for (i=0; i<best_nsites; i++) {
+	BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
+	model->maxima[i].y += (ic ? ini_w-ma_w-ma_off : ma_off);
+      }
+    } /* ma_adj */
+
+    //
+    // Shorten the motif (Classic mode)
+    //
+    /* 
+      get the p-values of the columns given the best number of sites
+      and the gap-trimmed width
+    */
     (void) get_best_nsites(model, dataset, best_nsites, best_nsites,
       max_w, n_maxima, n_neg_maxima, model->maxima, col_scores, &log_ev, &llr);
-  }
 
-  /* 
-    shorten the motif: find subsequence of columns with best p-value
-  */
-  best_log_pv = best_log_ev = BIG;
-  best_off = 0;
-  //FIXME: Could we do this optimizing, say, average LLR?
-  //FIXME: Or by actually shortening the motif and computing the discriminative p-value
-  if (classic) {
+    /* 
+      find subsequence of columns with best p-value
+    */
+    best_log_pv = best_log_ev = BIG;
+    best_off = 0;
     for (w=min_w; w<=max_w; w++) {		/* width */
       int l_off;					/* left offset */
 
@@ -497,15 +586,15 @@ double discretize(
       BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
       model->maxima[i].y += (ic ? ma_w-best_w-best_off : best_off);
     }
-  } // Classic mode
     
-  /* 
-    get the best number of sites for the shortened motif and the final E-value 
-  */
-  best_nsites =
-    get_best_nsites(model, dataset, min_nsites, best_nsites,
-      best_w, n_maxima, n_neg_maxima, model->maxima, col_scores, &best_log_ev, 
-      &best_llr);
+    /* 
+      get the best number of sites for the shortened motif and the final E-value 
+    */
+    best_nsites =
+      get_best_nsites(model, dataset, min_nsites, best_nsites,
+	best_w, n_maxima, n_neg_maxima, model->maxima, col_scores, &best_log_ev, 
+	&best_llr);
+  } // Classic mode
 
   /* 
     set the best motif info in the model and
@@ -520,8 +609,8 @@ double discretize(
 
   if (TRACE) 
    printf( 
-   "ini_w %d ma_w %d w %d ma_off %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",
-    ini_w, ma_w, best_w, ma_off, best_off, best_nsites, exp(best_log_pv), 
+   "ini_w %d w %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",
+    ini_w, best_w, best_off, best_nsites, exp(best_log_pv), 
     exp(best_log_ev), best_w, best_w, (model->cons0)+best_off, model->cons0);
 
   return best_nsites; 

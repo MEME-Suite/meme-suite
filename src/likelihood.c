@@ -79,7 +79,7 @@ double get_log_sig(
   //if (N) {		/* use E-value of alignment */
   if (N && dataset->classic) {		/* use E-value of alignment */
     log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
-  } else { 				/* use p-value of alignment */
+  } else { 		/* use p-value of alignment */
     log_sig = log_pv;
   }
 
