@@ -430,7 +430,7 @@ void print_results(
     fprintf(stdout, "PREDICTED SITES AFTER MEME COMPLETION MOTIF %i\n",
             model->imotif);
     print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
-    double sig = dataset->objfun==Pv ? model->logpv : model->logev;
+    double sig = model->logev;
     fprintf(stdout, "FINAL MODEL SIGNIFICANCE = %f\n", sig);
   }
 
@@ -1433,9 +1433,10 @@ void print_command_summary(
     stars, stars,
     dataset->command,
     dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Pv ?
-       "P-value of product of p-values" :
-       "E-value of product of p-values"),
+    (dataset->objfun == Classic) ?  "E-value of product of p-values"
+      : (dataset->objfun == Differential) ? "mHG"
+        : (dataset->objfun == CVDifferential) ? "Cross-validated mHG"
+          : "Unknown objective function",
     model->min_w, model->max_w, dataset->min_ic);
   if (dataset->ma_adj) {
     fprintf(
@@ -1483,10 +1484,11 @@ void print_command_summary(
       fprintf(outfile, " -");
     }
   }
+//FIXME
   fprintf(outfile,
     "\n"
     "sample: seed=     %8d    seqfrac=  %8g\n",
-    dataset->seed, dataset->seqfrac
+    dataset->seed, dataset->cvfrac
   );
   if (dataset->plib_name) {
     fprintf(outfile, "Dirichlet mixture priors file: %s\n", dataset->plib_name);
@@ -2064,10 +2066,10 @@ static void print_meme_model_xml(
     "<minic>%8.2f</minic>\n",
     xmlify(hostname, buffer, false),
     dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Pv ?
-       "P-value of product of p-values" :
-       "E-value of product of p-values"
-    ),
+    (dataset->objfun == Classic) ?  "E-value of product of p-values"
+      : (dataset->objfun == Differential) ? "mHG"
+        : (dataset->objfun == CVDifferential) ? "Cross-validated mHG"
+          : "Unknown objective function",
     model->min_w, model->max_w, dataset->min_ic
   );
   if (dataset->ma_adj) {
@@ -2098,11 +2100,11 @@ static void print_meme_model_xml(
     "<num_sequences>%d</num_sequences>\n"
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
-    "<seqfrac>%8g</seqfrac>\n",
+    "<cvfrac>%8g</cvfrac>\n",
     dataset->map_scale,
     xmlify(dataset->priorname, buffer, false),
     dataset->beta, dataset->maxiter, dataset->distance,
-    dataset->n_samples, dataset->total_res, dataset->seed, dataset->seqfrac
+    dataset->n_samples, dataset->total_res, dataset->seed, dataset->cvfrac
   );
   fprintf(outfile, "<strands>");
   if (dataset->dna == TRUE) {

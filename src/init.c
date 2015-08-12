@@ -41,11 +41,10 @@
 
 /* User input parameters */
 static BOOLEAN check_syntax = FALSE;  /* exit after checking syntax if true */
-static BOOLEAN classic = FALSE;  /* use old MEME algorithm if TRUE */
 static char *datafile = NULL; /* positive examples */
 static char *sf = NULL;   /* name to print for datafile */
 static char *negfile = NULL;  /* negative examples */
-static char *obj = "ev";  /* objective function */
+static char *obj = "classic";  /* objective function */
 static char *bfile = NULL;  /* use default background Markov model file */
 static char *pspfile = NULL; /* use positional priors */
 static BOOLEAN psp2 = FALSE;  /* true if 2-stranded positional priors */
@@ -100,11 +99,9 @@ static BOOLEAN print_pred = FALSE; /* Print out the predicted sites after each
 static BOOLEAN print_pllr = FALSE;
                                 /* print the LLR of the aligned planted sites*/
 static int bfactor = BFACTOR;   /* branching factor for branching search */
-//static double param_V = 1;      /* Parameter used by the "deme" objective fn */
-//static double pseu = 1;         /* User-specified pseudo-count used in GLAM */
 static int maxsize= 100000;   /* dataset size limit */
 static int seed = 0;    /* random number seed */
-static double seqfrac = 1;  /* fraction of input dataset sequences to use */
+static double cvfrac = 0.5;  /* fraction of input dataset sequences to hold out for CV */
 static double max_time = 0; /* maximum allowed CPU time; ignore if 0 */
 
 /*
@@ -144,7 +141,7 @@ void init_meme(
 )
 {
   int i, j, cc=0, len, pos;
-  OBJTYPE objfun = Ev;    /* type of objective function */
+  OBJTYPE objfun = Classic;    /* type of objective function */
   MOTYPE mtype;      /* type of model */
   PTYPE ptype;      /* type of prior */
   PRIORS *priors;       /* the prior probabilities model */
@@ -179,6 +176,8 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
+     DATA_OPTN(1, objfun, classic|diff|cv, \tobjective function (default: classic),
+       obj = _OPTION_);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
      DATA_OPTN(1, o, <output dir>,
@@ -187,11 +186,8 @@ void init_meme(
      DATA_OPTN(1, oc, <output dir>,
        \tname of directory for output files\n\t\t\t\twill replace existing directory,
        clobber=TRUE; *output_dirname = _OPTION_);
-     FLAG_OPTN(1, classic, \t\tuse classic MEME algorithm, classic = TRUE);
      FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
        TEXT_ONLY = TRUE);
-     DATA_OPTN(EXP, objfun, ev|pv, \tobjective function (default: ev),
-       obj = _OPTION_);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");
@@ -282,8 +278,8 @@ void init_meme(
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
      DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers in sampling,
        seed = atoi(_OPTION_));
-     DATA_OPTN(EXP, seqfrac, <seqfrac>, \tfraction of sequences to use,
-  seqfrac= atof(_OPTION_));
+     DATA_OPTN(EXP, cvfrac, <cvfrac>, \tfraction of sequences to use for CV,
+       cvfrac= atof(_OPTION_));
      FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = TRUE);
      FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
        PRINTALL = TRUE);
@@ -358,12 +354,14 @@ void init_meme(
   }
 
   /* get the objective function type */
-  if (!strcmp(obj, "pv")) {
-    objfun = Pv;
-  } else if (!strcmp(obj, "ev")) {
-    objfun = Ev;
+  if (!strcmp(obj, "classic")) {
+    objfun = Classic;
+  } else if (!strcmp(obj, "diff")) {
+    objfun = Differential;
+  } else if (!strcmp(obj, "cv")) {
+    objfun = CVDifferential;
   } else {
-    printf("Unknown objective function type %s. \n", obj);
+    fprintf(stderr, "Unknown objective function type %s. \n", obj);
     exit(1);
   }
 
@@ -384,11 +382,12 @@ void init_meme(
     exit(1);
   }
 
-  /* check seqfrac */
-  if (seqfrac > 1 || seqfrac <=0) {
-    fprintf(stderr, "seqfrac must be in (0, 1]\n");
+  /* check cvfrac */
+  if (cvfrac < 0 || cvfrac > 1) {
+    fprintf(stderr, "cvfrac must be in (0, 1)\n");
     exit(1);
   }
+  if (objfun != CVDifferential) cvfrac = 1;
 
   /* check the alphabet and set up default mappings and priors */
   if (!strcmp(alph, "DNA")) {     /* DNA */
@@ -444,27 +443,31 @@ void init_meme(
   alength = setup_hash_alph(alphabet);
 
   /* read the primary dataset and set up globals */
-  dataset = read_seq_file(datafile, alphabet, revcomp, seqfrac);
+  dataset = read_seq_file(datafile, alphabet, revcomp, cvfrac);
   if (!dataset) exit(1);
 
   /* read in the negative dataset and negative model if negative file given */
   if (negfile) {
-    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, seqfrac);
+    if (objfun != Differential && objfun != CVDifferential) {
+      fprintf(stderr, "You must specify '-objfun diff' or '-objfun cv' with '-neg'.\n");
+      exit(1);
+    }
+    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, 0);
+    if (!neg_dataset) exit(1);
     neg_dataset->pal = dataset->pal;
     neg_dataset->back = dataset->back;
-    neg_model = NULL;
   }
 
   // Create a control dataset if none provided.
-  if (! classic && ! negfile) {
+  if (! objfun == Classic && ! negfile) {
     fprintf(stderr, "FIXME: create a control dataset by shuffling.\n");
-    exit(0);
+    exit(1);
   }
 
   // check we can actually use the dataset in this mode
   if (dataset->n_samples == 1 && mtype != Tcm) {
-    fprintf(stderr, "You must specify \"-mod anr\" to set the motif site model "
-        "to \"Any Number of Repetitions [per sequence]\" when only providing "
+    fprintf(stderr, "You must specify '-mod anr' to set the motif site model "
+        "to 'Any Number of Repetitions [per sequence]' when only providing "
         "one sequence\n");
     exit(1);
   }
@@ -738,8 +741,8 @@ void init_meme(
       char uc = (islower(cc) ? toupper(cc) : cc);
       e_cons[j] = (uc == 'X') ? alength : hash(uc);
       if (e_cons[j] > alength) {
-  fprintf(stderr, "Illegal letter %c in consensus string!\n", cc);
-  exit(1);
+        fprintf(stderr, "Illegal letter %c in consensus string!\n", cc);
+        exit(1);
       }
     }
     /* set width to length of consensus unless -w specified */
@@ -849,7 +852,7 @@ void init_meme(
 
   /* Initialize the probability tables for the objective function.  */
   /* Get for 2 and up because weighting may cause < min_nsites sites */
-  if (classic) {
+  if (dataset->objfun == Classic) {
     init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
   }
 
@@ -864,7 +867,6 @@ void init_meme(
 
   /* put meme parameters in dataset */
   dataset->use_llr = 0; // FIXME jj: this wasn't defined
-  dataset->classic = classic; 
   dataset->priors = priors;
   dataset->p_point = p_point;
   dataset->wg = wg;
@@ -883,7 +885,7 @@ void init_meme(
   dataset->priorname = prior;
   dataset->beta = beta;
   dataset->seed = seed;
-  dataset->seqfrac = seqfrac;
+  dataset->cvfrac = cvfrac;
   /* save name of prior library */
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name

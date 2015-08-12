@@ -125,7 +125,7 @@ DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
   char *alpha,			/* alphabet used in sequences */
   BOOLEAN use_comp,		/* use complementary strands, too */
-  double seqfrac 		/* fraction of input sequences to use */
+  double cvfrac 		/* hold-out fraction of input sequences for CV */
 )
 {
   int i, j;
@@ -212,32 +212,32 @@ DATASET *read_seq_file(
 
     n_samples++;
 
-    /* see if sequence will be used in random sample; store it if yes */
-    if (drand48() >= 1 - seqfrac) {
+    HASH_TABLE_ENTRY *hash_entry; // needed to add pointer to sample
 
-      HASH_TABLE_ENTRY *hash_entry; // needed to add pointer to sample
+    /* create the sample */
+    sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
+    if (sample == NULL) {error = TRUE; continue;}
 
-      /* create the sample */
-      sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
-      if (sample == NULL) {error = TRUE; continue;}
+    // Randomly decide whether sequence is in CV hold-out set.
+    sample->holdout = dataset->objfun==CVDifferential && (drand48() >= 1 - cvfrac); 
 
-      /* record maximum length of actual sequences */
-      dataset->max_slength = MAX(sample->length, dataset->max_slength);
-      dataset->min_slength = MIN(sample->length, dataset->min_slength);
+    /* record maximum length of actual sequences */
+    dataset->max_slength = MAX(sample->length, dataset->max_slength);
+    dataset->min_slength = MIN(sample->length, dataset->min_slength);
 
-      /* put the sample in the array of samples */
-      if ((dataset->n_samples % RCHUNK) == 0) {
-        Resize(dataset->samples, dataset->n_samples + RCHUNK, SAMPLE *);
-      }
-      dataset->samples[dataset->n_samples++] = sample;
-      hash_entry = hash_lookup_str (sample_name, ht_seq_names);
-      if (!hash_entry) {
-	fprintf(stderr, "hash error: added sample ID then failed to find it in read_seq_file ()\n");
-	error = TRUE;
-	break;
-      }
-      hash_set_entry_value(sample, hash_entry);
+    /* put the sample in the array of samples */
+    if ((dataset->n_samples % RCHUNK) == 0) {
+      Resize(dataset->samples, dataset->n_samples + RCHUNK, SAMPLE *);
     }
+    dataset->samples[dataset->n_samples++] = sample;
+    hash_entry = hash_lookup_str (sample_name, ht_seq_names);
+    if (!hash_entry) {
+      fprintf(stderr, "hash error: added sample ID then failed to find it in read_seq_file ()\n");
+      error = TRUE;
+      break;
+    }
+    hash_set_entry_value(sample, hash_entry);
+
     /* cleanup sequence (create_sample copies it) */
     myfree(sequence);
     

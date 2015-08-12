@@ -57,7 +57,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Protein} STYPE;
 
 /* type of objective function */
-typedef enum {Pv, Ev} OBJTYPE;
+typedef enum {Classic, Differential, CVDifferential} OBJTYPE;
 
 /* type of objective function for use during branching search */
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
@@ -126,6 +126,7 @@ typedef struct sample {
 			// P_i0: probability of not site in this sequence;
 			// normalized to width dataset->psp_current_w
   double max_log_psp;	// always equal to largest value in log_psp for sequence
+  BOOLEAN holdout;	// In hold-out set for CV?
 } SAMPLE;
 
 typedef double **THETA;
@@ -306,7 +307,6 @@ typedef struct Dataset {
 				// 0 means need to normalize first time
   double *res_freq;		/* average letter frequencies */
   /* *** MEME parameters *** */
-  BOOLEAN classic;     		/* use classic MEME algorithm */
   BOOLEAN dna;      		/* dataset used DNA alphabet */
   BOOLEAN pal;      		/* DNA palindrome flag:
   		        		0 : no palindromes
@@ -338,13 +338,13 @@ typedef struct Dataset {
   char *priorname;		/* name of type of prior */
   double beta;			/* beta for prior */
   int seed;			/* random seed */
-  double seqfrac;		/* fraction of sequences to use */
   char *plib_name;		/* name of file with prior library */
   char *bfile;			/* name of background model file */
   char *datafile;		/* name of the dataset file */
   char *negfile;		/* name of negative examples file */
   char *command;		/* command line */
   OBJTYPE objfun;		/* objective function */
+  double cvfrac;		/* hold-out fraction of sequences for CV */
   THETA pairwise;		/* contains score matrix for pairwise scores */
   double min_ic;		/* min per-column information content */
   char *output_directory;   	/* meme output directory */

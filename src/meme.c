@@ -270,7 +270,7 @@ int main(
                 "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
                 " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
         print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
-        double sig = dataset->objfun==Pv ? model->logpv : model->logev;
+        double sig = model->logev;
         fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", sig);
       } 
 
@@ -282,7 +282,7 @@ int main(
         best_sig = candidates[best_w].sig;	/* new best significance */
         best_llr = candidates[best_w].llr;	/* new best LLR */
 //FIXME
-        printf("best_w %d best_sig %g best_llr %g best_nsites_dis %d\n", best_w, best_sig, best_llr, best_model->nsites_dis);
+        //printf("best_w %d best_sig %g best_llr %g best_nsites_dis %d\n", best_w, best_sig, best_llr, best_model->nsites_dis);
       }
     } /* starting point loop */
 
@@ -673,10 +673,10 @@ static BOOLEAN save_candidate(
 )
 {
   int w = model->w;			/* final motif w */
-  BOOLEAN classic = dataset->classic;	// Classic meme
+  BOOLEAN classic = dataset->objfun == Classic;	// Classic meme
 
   /* objective function value */
-  double sig = dataset->objfun==Pv ? model->logpv : model->logev;
+  double sig = model->logev;
   double llr = model->llr;
 
   /* print the results for this w0, nsites0 and THETA */

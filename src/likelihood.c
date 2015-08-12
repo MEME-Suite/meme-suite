@@ -68,8 +68,9 @@ double get_log_sig(
 {
   double log_pv;			/* log of p-value */
   double log_sig = 0;			/* return value */
+  BOOLEAN classic = dataset->objfun == Classic;
 
-  if (dataset->classic) {
+  if (classic) {
     log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
   } else {
     log_pv = -score;
@@ -77,7 +78,7 @@ double get_log_sig(
 
 //FIXME
   //if (N) {		/* use E-value of alignment */
-  if (N && dataset->classic) {		/* use E-value of alignment */
+  if (N && classic) {		/* use E-value of alignment */
     log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
   } else { 		/* use p-value of alignment */
     log_sig = log_pv;
@@ -116,6 +117,7 @@ void calc_entropy (
   double max_ic = LOG(alength)/LOG(2);		// maximum IC per column
   //double e = (alength-1) / (2 * LOG(2) * N);	// small sample correction
   double ic = 0;				// "corrected" IC
+  BOOLEAN classic = dataset->objfun == Classic;
 
   /* calculate the relative entropy of each column in motif */
   model->llr = log_pop = 0;
@@ -135,7 +137,7 @@ void calc_entropy (
     llr = N * rentropy[i];		/* log likelihood ratio */
     RND(llr, RNDDIG, llr);		/* round to RNDDIG places */
     model->llr += llr;                  /* llr for model */
-    if (dataset->classic) {
+    if (classic) {
       log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alength, back);
     }
     rentropy[i] /= LOG(2);
@@ -144,7 +146,7 @@ void calc_entropy (
   } /* position in motif */
 
   /* compute the log E-value of the motif */
-  if (dataset->classic) {
+  if (classic) {
     model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
     model->pal, dataset);
   }

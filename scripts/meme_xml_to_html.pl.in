@@ -381,10 +381,10 @@ sub handle_seed {
   my ($info, $seed) = @_;
   $info->{model}->{seed} = $seed;
 }
-# handle_seqfrac
-sub handle_seqfrac {
-  my ($info, $seqfrac) = @_;
-  $info->{model}->{seqfrac} = $seqfrac;
+# handle_cvfrac
+sub handle_cvfrac {
+  my ($info, $cvfrac) = @_;
+  $info->{model}->{cvfrac} = $cvfrac;
 }
 # handle_strands
 sub handle_strands {
@@ -683,7 +683,7 @@ sub transform_data {
     handle_num_sequences => \&handle_num_sequences,
     handle_num_positions => \&handle_num_positions,
     handle_seed => \&handle_seed,
-    handle_seqfrac => \&handle_seqfrac,
+    handle_cvfrac => \&handle_cvfrac,
     handle_strands => \&handle_strands,
     handle_priors_file => \&handle_priors_file,
     handle_reason_for_stopping => \&handle_reason_for_stopping,
