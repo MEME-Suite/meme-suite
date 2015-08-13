@@ -127,9 +127,10 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
     "    [-m <order>]        order of Markov model to use; default 0\n\n"
     "    [-alph <alphabet file>] use the specified custom alphabet;\n"
     "                        default: guess alphabet\n\n"
-    "    [-n]                use DNA alphabet; default: guess alphabet\n\n"
-    "    [-p]                use protein alphabet; default: guess alphabet\n\n"
-    "    [-f]                use full list of seen symbols as the alphabet;\n"
+    "    [-dna]              use DNA alphabet; default: guess alphabet\n\n"
+    "    [-protein]          use protein alphabet; default: guess alphabet\n\n"
+    "    [-rna]              use rna alphabet; default: guess alphabet\n\n"
+    "    [-full]             use full list of seen symbols as the alphabet;\n"
     "                        default: guess alphabet\n\n"
     "    [-counts]           instead of a traditional markov model output counts\n"
     "                        and skip entries with no counts; implies \"-norc\";\n"
@@ -178,14 +179,18 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
 #define DNAB 10
 #define FULL 11
 #define COUN 12
+#define RNAB 13
 static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   struct option fmkv_options[] = {
     {"m", required_argument, NULL, MRKV}, // level of markov model
     {"seqc", required_argument, NULL, SEQC}, // sequence count, undocumented
     {"alph", required_argument, NULL, ALPH}, // Custom alphabet
+    {"dna", no_argument, NULL, DNAB}, // DNA alphabet
     {"n", no_argument, NULL, DNAB}, // DNA alphabet
+    {"protein", no_argument, NULL, PROT}, // Protein alphabet
     {"p", no_argument, NULL, PROT}, // Protein alphabet
-    {"f", no_argument, NULL, FULL}, // Alphabet from full list of seen symbols
+    {"rna", no_argument, NULL, RNAB}, // RNA alphabet
+    {"full", no_argument, NULL, FULL}, // Alphabet from full list of seen symbols
     {"counts", no_argument, NULL, COUN}, // output counts instead of frequencies
     {"norc", no_argument, NULL, NORC}, // average complementary chains
     {"pseudo", required_argument, NULL, PSDO}, // apply a pseudocount before calculation of frequencies
@@ -225,6 +230,9 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
         break;
       case DNAB: //-n
         options->atype = 'n';
+        break;
+      case RNAB: //-rna
+        options->atype = 'r';
         break;
       case PROT: //-p
         options->atype = 'p';
@@ -557,6 +565,8 @@ static ALPH_T* determine_alphabet(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
     switch (opts->atype) {
       case 'n':
         return alph_dna();
+      case 'r':
+        return alph_rna();
       case 'p':
         return alph_protein();
       case 'f':
