@@ -19,6 +19,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/time.h>
+#include <sys/types.h>
+#include <sys/select.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -480,6 +482,22 @@ static void process_fasta(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   off_t fasta_size;
   // get file handle
   if (strcmp(opts->fasta, "-") == 0) {
+    // As fasta-get-markov allows reading from stdin we can't just display
+    // an error message when no input file is given and so people who have never
+    // used it before may not know what is going on.
+    // So when we're reading from a terminal we try to read for half a second
+    // and if nothing happens we display the usage message.
+    if (isatty(STDIN_FILENO)) {
+      fd_set input_set;
+      struct timeval timeout;
+      FD_ZERO(&input_set);
+      FD_SET(STDIN_FILENO, &input_set);
+      timeout.tv_sec = 0;
+      timeout.tv_usec = 500000; // half a second
+      if (select(1, &input_set, NULL, NULL, &timeout) != 1) {
+        usage(opts, "No input was received after half a second."); // does not return
+      }
+    }
     // read from stdin
     fasta_fh = stdin;
     fasta_size = 0;
