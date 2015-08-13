@@ -388,6 +388,12 @@ const char* alph_string(ALPH_T *alph, STR_T *buffer);
  */
 #define alph_is_wildcard(alph, letter) ((alph)->encode[(uint8_t)(letter)] == (alph)->wildcard)
 
+
+/*
+ * Determine if a letter is the main way of representing the symbol.
+ */
+bool alph_is_prime(ALPH_T *alph, char letter);
+
 /*
  * Get the number of ambiguous letters in a string.
 */

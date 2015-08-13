@@ -571,6 +571,23 @@ int alph_core_subset(const ALPH_T *sub_alph, const ALPH_T *super_alph) {
 }
 
 /*
+ * Test if the symbol is the prime representation.
+ * When the alphabet is case insensitive the either case can be considered prime.
+ */
+bool alph_is_prime(ALPH_T *alph, char letter) {
+  int idx;
+  char sym;
+  idx = alph->encode[(uint8_t)(letter)];
+  if (idx == 0) return false;
+  sym = alph->symbols[idx];
+  if (alph_is_case_insensitive(alph)) {
+    return toupper(sym) == toupper(letter);
+  } else {
+    return sym == letter;
+  }
+}
+
+/*
  * Get the alphabet string
  */
 const char* alph_string(ALPH_T *alph, STR_T *buffer) {
