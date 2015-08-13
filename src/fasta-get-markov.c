@@ -543,24 +543,18 @@ static ALPH_T* determine_alphabet(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
         return alph_protein();
       case 'f':
         return alph_generic(str_internal(stats->symbols));
-      case 'u': // unknown if DNA or protein alphabet
-      default: {
+      case 'u':
+      default: { // unknown - pick best standard alphabet
+        ALPH_T *alph;
         int i;
-        int64_t count, dna_syms, total_syms;
-        // sum up counts for DNA core symbols + wildcard
-        for (i = 0, total_syms = 0, dna_syms = 0; i < str_len(stats->symbols); i++) {
-          count = stats->counts.counts[i]->count;
-          total_syms += count;
-          if (strchr("ACGTNacgtn", str_char(stats->symbols, i)) != NULL) {
-            dna_syms += count;
-          }
+        int64_t *counts;
+        counts = mm_malloc(sizeof(int64_t) * str_len(stats->symbols));
+        for (i = 0; i < str_len(stats->symbols); i++) {
+          counts[i] = stats->counts.counts[i]->count;
         }
-        // if more than 50% of the symbols are core DNA than assume it is
-        if (dna_syms > (total_syms / 2)) {
-          return alph_dna();
-        } else {
-          return alph_protein();
-        }
+        alph = alph_guess(str_internal(stats->symbols), counts);
+        free(counts);
+        return alph;
       }
     }
   }
