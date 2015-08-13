@@ -168,6 +168,88 @@ ALPH_T* alph_protein() {
 }
 
 /*
+ * alph_pick
+ * Evaluate a list of alphabets against a list of symbols and counts and
+ * return the index of the alphabet that best represents the counts.
+ */
+int alph_pick(int nalphs, ALPH_T **alphs, char* symbols, int64_t* counts) {
+  int i, j, idx, prime_seen, all_seen, best_index;
+  int64_t prime_count, alt_count, other_count, unknown_count, total_count;
+  uint32_t prime_set[4], all_set[4];
+  ALPH_T *alph;
+  double best_score, best_prime_score, score, prime_score;
+  best_index = 0;
+  best_score = 0.0;
+  best_prime_score = 0.0;
+  for (i = 0; i < nalphs; i++) {
+    alph = alphs[i];
+    prime_count = 0;
+    alt_count = 0;
+    other_count = 0;
+    unknown_count = 0;
+    prime_seen = 0; prime_set[0] = 0; prime_set[1] = 0; prime_set[2] = 0; prime_set[3] = 0;
+    all_seen = 0; all_set[0] = 0; all_set[1] = 0; all_set[2] = 0; all_set[3] = 0;
+    for (j = 0; symbols[j] != '\0'; j++) {
+      if (alph_is_known(alph, symbols[j])) {
+        idx = alph_index(alph, symbols[j]);
+        if ((all_set[idx / 32] & (1 << (idx % 32))) == 0) all_seen++;
+        all_set[idx / 32] |= (1 << (idx % 32));
+        if (alph_is_core(alph, symbols[j])) {
+          if (alph_is_prime(alph, symbols[j])) {
+            if ((prime_set[idx / 32] & (1 << (idx % 32))) == 0) prime_seen++;
+            prime_set[idx / 32] |= (1 << (idx % 32));
+            prime_count += counts[j];
+          } else {
+            alt_count += counts[j];
+          }
+        } else if (alph_is_wildcard(alph, symbols[j])) {
+          if (alph_is_prime(alph, symbols[j])) {
+            prime_count += counts[j];
+          } else {
+            alt_count += counts[j];
+          }
+        } else {
+          other_count += counts[j];
+        }
+      } else {
+        unknown_count += counts[j];
+      }
+    }
+    total_count = prime_count + alt_count + other_count + unknown_count;
+    score = ((double)(prime_count + alt_count) / total_count) * ((double)all_seen / alph_size_core(alph));
+    prime_score = ((double)prime_count / total_count) * ((double)prime_seen / alph_size_core(alph));
+    if (score > best_score || (score == best_score && prime_score > best_prime_score)) {
+      best_index = i;
+      best_score = score;
+      best_prime_score = prime_score;
+    }
+  }
+  return i;
+}
+
+/*
+ * alph_guess
+ * Evaluate the standard alphabets against a list of symbols and counts and
+ * return the alphabet that best represents the counts.
+ *
+ * Note that this method requires initilizing all the standard alphabets
+ * which means it should not be used in inner loops - consider using
+ * alph_pick instead.
+ */
+ALPH_T* alph_guess(char* symbols, int64_t* counts) {
+  int index;
+  ALPH_T* alphs[3];
+  alphs[0] = alph_rna();
+  alphs[1] = alph_dna();
+  alphs[2] = alph_protein();
+  index = alph_pick(3, alphs, symbols, counts);
+  if (index != 0) alph_release(alphs[0]);
+  if (index != 1) alph_release(alphs[1]);
+  if (index != 2) alph_release(alphs[2]);
+  return alphs[index];
+}
+
+/*
  * alph_generic
  * Get a alphabet with all the passed characters as core symbols.
  */

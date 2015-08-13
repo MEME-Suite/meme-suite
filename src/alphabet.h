@@ -136,6 +136,24 @@ ALPH_T* alph_generic(const char *core_symbols);
 ALPH_T* alph_load(const char *filename, bool verbose);
 
 /*
+ * alph_pick
+ * Evaluate a list of alphabets against a list of symbols and counts and
+ * return the index of the alphabet that best represents the counts.
+ */
+int alph_pick(int nalphs, ALPH_T **alphs, char* symbols, int64_t* counts);
+
+/*
+ * alph_guess
+ * Evaluate the standard alphabets against a list of symbols and counts and
+ * return the alphabet that best represents the counts.
+ *
+ * Note that this method requires initilizing all the standard alphabets
+ * which means it should not be used in inner loops - consider using
+ * alph_pick instead.
+ */
+ALPH_T* alph_guess(char* symbols, int64_t* counts);
+
+/*
  * alph_hold
  * Increment the reference count.
  * This should be paired with a call to alph_release to enable
