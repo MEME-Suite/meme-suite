@@ -103,6 +103,8 @@ typedef struct bgcalc BGCALC_T;
 #define ALPH_FLAG_EXTENDS_DNA 8
 #define ALPH_FLAG_EXTENDS_PROTEIN 12
 
+#define ALPH_CASE_INSENSITIVE 16
+
 /*
  * alph_dna
  * Get the built-in DNA alphabet.
@@ -242,6 +244,11 @@ int alph_size_pairs(const ALPH_T *a);
  * is complementable (need to refine this!).
  */
 #define alph_has_complement(alph) ((alph)->ncore > 0 && (alph)->complement[1] != 0)
+
+/*
+ * Check if the alphabet is case insensitive
+ */
+#define alph_is_case_insensitive(alph) (((alph)->flags & ALPH_CASE_INSENSITIVE) != 0)
 
 /*
  * Get the alphabet index of a letter. 

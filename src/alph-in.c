@@ -1021,6 +1021,45 @@ static void create_wildcard_if_missing(ALPH_READER_T *reader) {
   }
 }
 
+static void calculate_case_insensitivity(ALPH_READER_T *reader) {
+  RBNODE_T *node, *node2;
+  RBTREE_T *alias_set;
+  ALPH_SYM_T *sym;
+  char *alias, symbol;
+  bool case_insensitive;
+  case_insensitive = true;
+  alias_set = rbtree_create(rbtree_charcmp, NULL, NULL, NULL, NULL);
+  for (node = rbtree_first(reader->merged); node != NULL; node = rbtree_next(node)) {
+    sym = (ALPH_SYM_T*)rbtree_value(node);
+    // add all aliases to the set
+    rbtree_make(alias_set, &(sym->symbol), NULL);
+    for (alias = sym->aliases; *alias != '\0'; alias++) {
+      rbtree_make(alias_set, alias, NULL);
+    }
+    // check if all are case insensitive
+    for (node2 = rbtree_first(alias_set); node2 != NULL; node2 = rbtree_next(node2)) {
+      symbol = *((char*)rbtree_value(node));
+      if (symbol >= 'A' && symbol <= 'Z') {
+        symbol += 32;
+        if (rbtree_find(alias_set, &symbol) == NULL) {
+          case_insensitive = false;
+          break;
+        }
+      } else if (symbol >= 'a' && symbol <= 'z') {
+        symbol -= 32;
+        if (rbtree_find(alias_set, &symbol) == NULL) {
+          case_insensitive = false;
+          break;
+        }
+      }
+    }
+    if (!case_insensitive) break;
+    rbtree_clear(alias_set);
+  }
+  rbtree_destroy(alias_set);
+  reader->flags |= ALPH_CASE_INSENSITIVE;
+}
+
 /*
  * check_alphabet_extension
  * If the alphabet is flagged as extending one of the standard alphabets then
@@ -1088,6 +1127,7 @@ void alph_reader_done(ALPH_READER_T *reader) {
     create_wildcard_if_missing(reader);
     set_missing_colours(reader);
     set_missing_complements(reader);
+    calculate_case_insensitivity(reader);
     check_alphabet_extension(reader);
   }
   reader->is_done = true;
