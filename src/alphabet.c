@@ -224,7 +224,7 @@ int alph_pick(int nalphs, ALPH_T **alphs, char* symbols, int64_t* counts) {
       best_prime_score = prime_score;
     }
   }
-  return i;
+  return best_index;
 }
 
 /*
