@@ -666,8 +666,9 @@ static void output_stats(FMKV_OPTIONS_T *opts, ALPH_T *alph, FMKV_STATS_T *stats
     avg = 0;
   }
   fprintf(bg_fh, "# seqs: %" PRId64 "    min: %" PRId64 "    max: %"
-      PRId64 "    avg: %.1Lf    sum: %" PRId64"\n", stats->total_seqs,
-      stats->slen_min, stats->slen_max, avg, stats->total_slen);
+      PRId64 "    avg: %.1Lf    sum: %" PRId64"    alph: %s\n",
+      stats->total_seqs, stats->slen_min, stats->slen_max, avg,
+      stats->total_slen, alph_name(alph));
   // create a mapping from the alphabet core symbols to the positions in the stats
   mapping = mm_malloc(sizeof(int*) * alph_size_core(alph));
   for (i = 0; i < alph_size_core(alph); i++) {
