@@ -306,6 +306,9 @@ int main(
     fprintf(stderr, "%d: past few sites\n", mpMyID()); fflush(stderr);
 #endif 
 
+    // Multiply the E-value by the number of starts if needed.
+    if (dataset->objfun == CVDifferential) model->logev += log(n_starts);
+
     /* quit if model fails E-value test */
     if (model->logev > log(dataset->evt)) break;
 #ifdef DEBUG_PARALLEL

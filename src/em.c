@@ -154,8 +154,12 @@ void em(
 
   /* use b=0 if using MegaP heuristic */
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
-  /* Run m_step, get relative entropy  */
+  /* Run m_step, get relative entropy.  
+     Include all primary samples in this final M_STEP.
+  */
+  dataset->skip_holdout1 = FALSE; dataset->skip_holdout2 = FALSE;
   M_STEP(model, dataset, priors, wnsites);
+  dataset->skip_holdout1 = TRUE; dataset->skip_holdout2 = TRUE;
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   
   /* get the consensus of the model */

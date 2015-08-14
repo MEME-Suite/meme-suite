@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
+MEME version 4.10.1 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -49,7 +49,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/crp0.s -text -mod tcm -dna -revcomp -nostatus -nmotifs 2 -minw 8 
+command: meme common/crp0.s -oc results/meme3 -mod tcm -dna -revcomp -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -62,7 +62,7 @@ em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=            1890    N=              18
 strands: + -
-sample: seed=            0    seqfrac=         1
+sample: seed=            0    cvfrac=          0
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
 Background letter frequencies (from dataset with add-one prior applied):
@@ -240,7 +240,7 @@ letter-probability matrix: alength= 4 w= 19 nsites= 21 E= 4.6e-005
 
 
 
-Time  7.54 secs.
+Time  0.92 secs.
 
 ********************************************************************************
 
@@ -339,7 +339,7 @@ CGG[CT]GGGG
 
 
 
-Time 12.67 secs.
+Time  1.50 secs.
 
 ********************************************************************************
 
@@ -385,6 +385,6 @@ tdc                              3.09e-02  78_[+1(2.82e-05)]_8
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tbl-squirrel
+CPU: IMB12-009806-LT
 
 ********************************************************************************

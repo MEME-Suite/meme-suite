@@ -36,7 +36,7 @@ extern double like_e_step(
   MODEL *model,                 	 	/* the model */
   DATASET *dataset              		/* the dataset */
 );
-extern double discretize(
+extern void discretize(
   MODEL *model,					/* the model */
   DATASET *dataset,				/* the dataset */
   DATASET *neg_dataset,				/* the control dataset */

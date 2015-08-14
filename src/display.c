@@ -1487,7 +1487,7 @@ void print_command_summary(
 //FIXME
   fprintf(outfile,
     "\n"
-    "sample: seed=     %8d    seqfrac=  %8g\n",
+    "sample: seed=     %8d    cvfrac=   %8g\n",
     dataset->seed, dataset->cvfrac
   );
   if (dataset->plib_name) {

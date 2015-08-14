@@ -179,12 +179,15 @@ static double smooth(
 
   for (i=0; i<n_samples; i++) {		/* sequence */
     int ioff;
-    SAMPLE *sample = samples[i];	/* sample i */
-    int lseq = sample->length;
-    double *zi= sample->z;		/* z */
+    SAMPLE *s = samples[i];		/* sample i */
+    int lseq = s->length;
+    double *zi= s->z;			/* z */
     int max_o = lseq - w + 1;		/* largest possible offset */
 
     if (lseq < w) continue;		/* sequence too short for motif */
+    // Holdout sets are skipped during CV:
+    if (dataset->skip_holdout1 && s->holdout1) continue;
+    if (dataset->skip_holdout2 && s->holdout2) continue;
 
     /* normalize adjacent windows of length w, then shift and repeat */
     for (ioff = 0; ioff < MIN(w, max_o); ioff+=2) {	/* window start */

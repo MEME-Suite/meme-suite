@@ -278,7 +278,7 @@ void init_meme(
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
      DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers in sampling,
        seed = atoi(_OPTION_));
-     DATA_OPTN(EXP, cvfrac, <cvfrac>, \tfraction of sequences to use for CV,
+     DATA_OPTN(1, cvfrac, <cvfrac>, \tfraction of sequences to use for CV,
        cvfrac= atof(_OPTION_));
      FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = TRUE);
      FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
@@ -387,7 +387,7 @@ void init_meme(
     fprintf(stderr, "cvfrac must be in (0, 1)\n");
     exit(1);
   }
-  if (objfun != CVDifferential) cvfrac = 1;
+  if (objfun != CVDifferential) cvfrac = 0;
 
   /* check the alphabet and set up default mappings and priors */
   if (!strcmp(alph, "DNA")) {     /* DNA */
@@ -490,9 +490,9 @@ void init_meme(
   dataset->dna = !strcmp(alph, "DNA");
   if (negfile) neg_dataset->dna = !strcmp(alph, "DNA");
 
-  /* set the dataset objfun */
+  // Set the objective function.
   dataset->objfun = objfun;
-  if (negfile) neg_dataset->objfun = objfun;
+  if (neg_dataset)  neg_dataset->objfun = objfun;
 
   /* initialize the background model */
   init_meme_background(bfile, revcomp, dataset);

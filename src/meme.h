@@ -101,16 +101,23 @@ typedef struct sample {
   char *sample_name;    /* name of sample */
   char *descript;               /* description of sample */
   long length;      /* length of sequence */
+  double sw;      /* sequence weight */
   char *seq;      /* ascii sequence */
   char *res;      /* integer-coded sequence */
   char *resic;      /* integer-coded dna inverse complement */
-  double sw;      /* sequence weight */
   double *weights;    /* Pr[pos not contained in previous site] */
   double *not_o;    /* P[no site in [x_{i,j}...x_{i,j+w}] */
   int *log_not_o;   /* log (not_o) */
   int **pY;     /* p(Y_j | theta_g) scratch spaces */
   char *pYic;     /* pY2 > pY1 (site on ic strand if != 0) */
   double *z;      /* tlb 6-21-99; E[z_ij] */
+  double *psp_original;	// PSP for this sample; only used to set log_psp;
+			// derived for motif width: dataset->psp_w;
+			// NULL if using uniform priors in this sequence
+  double *log_psp;  	// P_ij: log PSP for this sequence, 1 <= i <= length;
+			// P_i0: probability of not site in this sequence;
+			// normalized to width dataset->psp_current_w
+  double max_log_psp;	// always equal to largest value in log_psp for sequence
   double *counts;   /* counts of each character (X causes frac.) */
   double *logcumback;   /* log cumulative background probabilities:
            logcumback[i] = 0, i=1
@@ -119,14 +126,8 @@ typedef struct sample {
   int nsites;     /* number of sites of current motif */
   int *sites;     /* list of sites of current motif */
   double minpv;     /* minimum p-value of sites of current motif */
-  double *psp_original;	// PSP for this sample; only used to set log_psp;
-			// derived for motif width: dataset->psp_w;
-			// NULL if using uniform priors in this sequence
-  double *log_psp;  	// P_ij: log PSP for this sequence, 1 <= i <= length;
-			// P_i0: probability of not site in this sequence;
-			// normalized to width dataset->psp_current_w
-  double max_log_psp;	// always equal to largest value in log_psp for sequence
-  BOOLEAN holdout;	// In hold-out set for CV?
+  BOOLEAN holdout1;	// In hold-out set 1 for CV?
+  BOOLEAN holdout2;	// In hold-out set 2 for CV?
 } SAMPLE;
 
 typedef double **THETA;
@@ -362,6 +363,11 @@ typedef struct Dataset {
   BOOLEAN print_pred;           /* Print the sites predicted by MEME */
   char *correct_seed;           /* motif known to be in all sequences */
   double pseu[MAXALPH];         /* letter pseudo-counts for use in GLAM fn */
+  // State variables.
+  BOOLEAN skip_main;		// Skip non-holdout samples in E_STEP 
+  BOOLEAN skip_holdout1;	// Skip holdout1 samples in EM
+  BOOLEAN skip_holdout2;	// Skip holdout2 samples in EM
+  double holdout1_thresh;	// optimal score (minimal LLR) for holdout1 samples
   int imotif;                   /* # of the current motif being elucidated */
 } DATASET;
 

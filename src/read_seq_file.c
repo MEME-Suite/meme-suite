@@ -218,8 +218,14 @@ DATASET *read_seq_file(
     sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
     if (sample == NULL) {error = TRUE; continue;}
 
-    // Randomly decide whether sequence is in CV hold-out set.
-    sample->holdout = dataset->objfun==CVDifferential && (drand48() >= 1 - cvfrac); 
+    // Randomly decide whether sequence is in a CV or p-value hold-out set.
+    if (cvfrac > 0 && drand48() <= cvfrac) {	// put cvfrac in holdout sets
+      if (drand48() <= 0.5) {			// put half in each set
+        sample->holdout1 = TRUE;
+      } else {
+        sample->holdout2 = TRUE;
+      }
+    }
 
     /* record maximum length of actual sequences */
     dataset->max_slength = MAX(sample->length, dataset->max_slength);
@@ -291,6 +297,12 @@ DATASET *read_seq_file(
   for (i=0; i<dataset->alength; i++)  
     dataset->res_freq[i] /= dataset->wgt_total_res;
 
+  // Set state variables.
+  dataset->skip_main = FALSE;		// EM uses main set
+  dataset->skip_holdout1 = TRUE;	// EM skips holdout sets
+  dataset->skip_holdout2 = TRUE;	// EM skips holdout sets
+  dataset->holdout1_thresh = BIG;	// optimal (min LLR) for holdout1
+
   return dataset;
 } /* read_seq_file */
 
@@ -329,29 +341,15 @@ static SAMPLE *create_sample(
 
   /* assign the name and sequence data */
   new1->sample_name = name;
-  new1->seq = strdup(sequence);
   new1->descript = descript;
+  new1->length = length;
+  new1->seq = strdup(sequence);
+  new1->sw = 1;
 
   /* set up encoded version of sequence and weights */
   new1->res = (char *) mymalloc(length * (int) sizeof(char));
   new1->resic = (char *) mymalloc(length * (int) sizeof(char));
-  new1->pYic = (char *) mymalloc(length * (int) sizeof(char));
   new1->weights = (double *) mymalloc(length * (int) sizeof(double));
-  new1->not_o = (double *) mymalloc(length * (int) sizeof(double));
-  new1->log_not_o = (int *) mymalloc(length * (int) sizeof(int));
-  new1->logcumback = (double *) mymalloc((length+1) * (int) sizeof(double));
-
-  new1->nsites = 0;
-  new1->sites = NULL;
-  new1->psp_original = NULL;
-  if (revcomp) {
-    // Offset pointer -lseq so that z[j], j in [-lseq...+lseq]
-    new1->z = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
-    new1->log_psp = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
-  } else {
-    new1->z = (double *) mymalloc((length+1) * (int) sizeof(double));
-    new1->log_psp = (double *) mymalloc((length+1) * (int) sizeof(double));
-  }
   for (i=0; i<length; i++) { 
     int c = (int) sequence[i];
     int e = hash(c);
@@ -361,13 +359,28 @@ static SAMPLE *create_sample(
     new1->weights[i] = 1.0;
   }
 
+  /* set up erasing arrays */
+  new1->not_o = (double *) mymalloc(length * (int) sizeof(double));
+  new1->log_not_o = (int *) mymalloc(length * (int) sizeof(int));
+
   /* set up arrays to hold posterior probabilities */
   create_2array(new1->pY, int, 3, length);
+  new1->pYic = (char *) mymalloc(length * (int) sizeof(char));
 
-  /* set up array to hold character counts) */
+  /* Set up Z array and log_psp arrays */
+  if (revcomp) {
+    // Offset pointer -lseq so that z[j], j in [-lseq...+lseq]
+    new1->z = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
+    new1->log_psp = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
+  } else {
+    new1->z = (double *) mymalloc((length+1) * (int) sizeof(double));
+    new1->log_psp = (double *) mymalloc((length+1) * (int) sizeof(double));
+  }
+  new1->psp_original = NULL;
+  new1->max_log_psp = LOG(0);
+
+  /* set up array to hold character counts and get character counts */
   new1->counts = (double *) calloc(alength, (int) sizeof(double));
-
-  /* get character counts */
   for (i=0; i<length; i++) {
     int c = new1->res[i];
     if (c<alength) {				/* normal letter */
@@ -377,8 +390,14 @@ static SAMPLE *create_sample(
     }
   }
 
-  /* record length of sequence */
-  new1->length = length;
+  new1->logcumback = (double *) mymalloc((length+1) * (int) sizeof(double));
+
+  new1->nsites = 0;
+  new1->sites = NULL;
+  new1->minpv = 1;
+  new1->holdout1 = FALSE;
+  new1->holdout2 = FALSE;
+
 
   return new1;
 } /* create_sample */

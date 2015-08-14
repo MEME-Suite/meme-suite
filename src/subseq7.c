@@ -174,6 +174,9 @@ void subseq7(
     int max_off, init_off;
 
     if (lseq < w) continue;			/* shorter than motif */
+    // Holdout sets are skipped during the search for starting points. 
+    if (dataset->skip_holdout1 && s->holdout1) continue;
+    if (dataset->skip_holdout2 && s->holdout2) continue;
 
 #ifdef PARALLEL
     if (mpMyID() == 0)
@@ -368,6 +371,9 @@ static void next_pY(
     int j, p;
 
     if (lseq < w) continue;		/* skip if sequence too short */
+    // Holdout sets are skipped during the search for starting points.
+    if (dataset->skip_holdout1 && s->holdout1) continue;
+    if (dataset->skip_holdout2 && s->holdout2) continue;
 
     /* calculate p(Y_ij | theta_1) */
     int *pY_shifted_1 = pY - 1;
@@ -461,6 +467,10 @@ static int global_max(
     int max = pY[0] + log_not_o[0]; 		/* initial maximum */
 
     if (lseq < w) continue;			/* skip if too short */
+    // Skip main or holdout samples as required by CV.
+    if (dataset->skip_main && !(s->holdout1 || s->holdout2)) continue;
+    if (dataset->skip_holdout1 && s->holdout1) continue;
+    if (dataset->skip_holdout2 && s->holdout2) continue;
 
     for (j=0; j<=last_j; j++) {			/* subsequence */
       if (pY[j] + log_not_o[j] > max) {		/* new maximum found */
@@ -518,6 +528,10 @@ static int local_max(
     int max = pY[0]+log_not_o[0]; 		/* initial maximum */
 
     if (lseq < w) continue;			/* skip if too short */
+    // Skip main or holdout samples as required by CV.
+    if (dataset->skip_main && !(s->holdout1 || s->holdout2)) continue;
+    if (dataset->skip_holdout1 && s->holdout1) continue;
+    if (dataset->skip_holdout2 && s->holdout2) continue;
 
     maxima[n_maxima].x = i;			/* candidate */
     maxima[n_maxima].y = 0;			/* candidate site */
