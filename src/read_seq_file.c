@@ -139,6 +139,8 @@ DATASET *read_seq_file(
   SAMPLE *sample;		/* sample created */
   DATASET *dataset;		/* dataset created */
   int n_samples=0;		/* number of samples read */
+  int n_samples1=0;		// number of group 1 samples 
+  int n_samples2=0;		// number of group 2 samples 
   double *seq_weights=NULL;	/* sequence weights */
   int n_wgts=0;			/* number of sequence weights given */
 
@@ -171,6 +173,9 @@ DATASET *read_seq_file(
   dataset->min_slength = 10000000;
 
   dataset->n_samples = 0;	/* no samples yet */
+  dataset->n_samples0 = 0;	/* no samples yet */
+  dataset->n_samples1 = 0;	/* no samples yet */
+  dataset->n_samples2 = 0;	/* no samples yet */
   dataset->samples = NULL;	/* no samples */
 
   while (read_sequence(data_file, &sample_name, &sample_de, &sequence, 
@@ -218,12 +223,14 @@ DATASET *read_seq_file(
     sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
     if (sample == NULL) {error = TRUE; continue;}
 
-    // Randomly decide whether sequence is in a CV or p-value hold-out set.
-    if (cvfrac > 0 && drand48() <= cvfrac) {	// put cvfrac in holdout sets
-      if (drand48() <= 0.5) {			// put half in each set
-        sample->holdout1 = TRUE;
-      } else {
-        sample->holdout2 = TRUE;
+    // Randomly decide whether sequence is in a CV hold-out set.
+    if (cvfrac > 0 && drand48() <= cvfrac) {	// put cvfrac in CV holdout sets
+      if (drand48() <= 0.5) {			// 1/2 for nsites
+        sample->group = 1;
+        n_samples1++;
+      } else {					// 1/2 for p-value
+        sample->group = 2;
+        n_samples2++;
       }
     }
 
@@ -269,6 +276,10 @@ DATASET *read_seq_file(
   /* exit if there was an error */
   if (error) exit(1);
 
+  // Set the numbers of samples in the different sequence groups.
+  dataset->n_samples0 = n_samples - n_samples1 - n_samples2;
+  dataset->n_samples1 = n_samples1;
+  dataset->n_samples2 = n_samples2;
   /* calculate the prior residue frequencies and entropies 
      and |D|, size of the dataset */
   /* tlb; 5/9/97 wgt_total_res and weighted res_freq */
@@ -298,10 +309,13 @@ DATASET *read_seq_file(
     dataset->res_freq[i] /= dataset->wgt_total_res;
 
   // Set state variables.
-  dataset->skip_main = FALSE;		// EM uses main set
-  dataset->skip_holdout1 = TRUE;	// EM skips holdout sets
-  dataset->skip_holdout2 = TRUE;	// EM skips holdout sets
-  dataset->holdout1_thresh = BIG;	// optimal (min LLR) for holdout1
+  if (dataset->objfun == CVDifferential) {
+    set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
+  } else if (dataset->objfun == NZDifferential) {
+    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+  } else {
+    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+  }
 
   return dataset;
 } /* read_seq_file */
@@ -395,9 +409,7 @@ static SAMPLE *create_sample(
   new1->nsites = 0;
   new1->sites = NULL;
   new1->minpv = 1;
-  new1->holdout1 = FALSE;
-  new1->holdout2 = FALSE;
-
+  new1->group = 0;
 
   return new1;
 } /* create_sample */

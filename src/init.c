@@ -176,7 +176,7 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(1, objfun, classic|diff|cv, \tobjective function (default: classic),
+     DATA_OPTN(1, objfun, classic|diff|cv|nz, \tobjective function (default: classic),
        obj = _OPTION_);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
@@ -280,7 +280,7 @@ void init_meme(
        seed = atoi(_OPTION_));
      DATA_OPTN(1, cvfrac, <cvfrac>, \tfraction of sequences to use for CV,
        cvfrac= atof(_OPTION_));
-     FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = TRUE);
+     FLAG_OPTN(1, trace, \t\ttrace starting points, TRACE = TRUE);
      FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
        PRINTALL = TRUE);
      FLAG_OPTN(EXP, print_w, \t\tprint erasure matrix, PRINT_W = TRUE);
@@ -360,6 +360,8 @@ void init_meme(
     objfun = Differential;
   } else if (!strcmp(obj, "cv")) {
     objfun = CVDifferential;
+  } else if (!strcmp(obj, "nz")) {
+    objfun = NZDifferential;
   } else {
     fprintf(stderr, "Unknown objective function type %s. \n", obj);
     exit(1);
@@ -448,8 +450,8 @@ void init_meme(
 
   /* read in the negative dataset and negative model if negative file given */
   if (negfile) {
-    if (objfun != Differential && objfun != CVDifferential) {
-      fprintf(stderr, "You must specify '-objfun diff' or '-objfun cv' with '-neg'.\n");
+    if (objfun != Differential && objfun != CVDifferential && objfun != NZDifferential) {
+      fprintf(stderr, "You must specify '-objfun diff' or '-objfun cv' or '-objfun nz' with '-neg'.\n");
       exit(1);
     }
     neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, 0);

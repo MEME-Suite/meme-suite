@@ -174,9 +174,7 @@ void subseq7(
     int max_off, init_off;
 
     if (lseq < w) continue;			/* shorter than motif */
-    // Holdout sets are skipped during the search for starting points. 
-    if (dataset->skip_holdout1 && s->holdout1) continue;
-    if (dataset->skip_holdout2 && s->holdout2) continue;
+    skip_sample_if_required(dataset, s);
 
 #ifdef PARALLEL
     if (mpMyID() == 0)
@@ -371,9 +369,7 @@ static void next_pY(
     int j, p;
 
     if (lseq < w) continue;		/* skip if sequence too short */
-    // Holdout sets are skipped during the search for starting points.
-    if (dataset->skip_holdout1 && s->holdout1) continue;
-    if (dataset->skip_holdout2 && s->holdout2) continue;
+    skip_sample_if_required(dataset, s);
 
     /* calculate p(Y_ij | theta_1) */
     int *pY_shifted_1 = pY - 1;
@@ -467,10 +463,7 @@ static int global_max(
     int max = pY[0] + log_not_o[0]; 		/* initial maximum */
 
     if (lseq < w) continue;			/* skip if too short */
-    // Skip main or holdout samples as required by CV.
-    if (dataset->skip_main && !(s->holdout1 || s->holdout2)) continue;
-    if (dataset->skip_holdout1 && s->holdout1) continue;
-    if (dataset->skip_holdout2 && s->holdout2) continue;
+    skip_sample_if_required(dataset, s);
 
     for (j=0; j<=last_j; j++) {			/* subsequence */
       if (pY[j] + log_not_o[j] > max) {		/* new maximum found */
@@ -528,10 +521,7 @@ static int local_max(
     int max = pY[0]+log_not_o[0]; 		/* initial maximum */
 
     if (lseq < w) continue;			/* skip if too short */
-    // Skip main or holdout samples as required by CV.
-    if (dataset->skip_main && !(s->holdout1 || s->holdout2)) continue;
-    if (dataset->skip_holdout1 && s->holdout1) continue;
-    if (dataset->skip_holdout2 && s->holdout2) continue;
+    skip_sample_if_required(dataset, s);
 
     maxima[n_maxima].x = i;			/* candidate */
     maxima[n_maxima].y = 0;			/* candidate site */
@@ -617,7 +607,7 @@ static void init_theta_1(
 
 /**********************************************************************/
 /*
-	score_llr_pop
+	align_top_subsequences
 
      	Align the top nsites0 subsequences for each value
 	of nsites0 and save the alignments with the highest 
@@ -629,7 +619,7 @@ static void init_theta_1(
 	Returns number of values of nsites0 tried.
 */ 
 /**********************************************************************/
-static int score_llr_pop(
+int align_top_subsequences(
   MOTYPE mtype,				/* type of model */
   int w,				/* width of motif */
   DATASET *dataset,			/* the dataset */
@@ -787,37 +777,6 @@ static int score_llr_pop(
   } /* nsites0 */
 
   return n_starts;
-} /* score_llr_pop */
-
-
-/**********************************************************************/
-/*
-	align_top_subsequences
-
-     	Align the top nsites0 subsequences for each value
-	of nsites0 and save the alignments with the best values
-	according to the objective function.
-
-	Returns number of values of nsites0 tried.
-*/ 
-/**********************************************************************/
-int align_top_subsequences(
-  MOTYPE mtype,				/* type of model */
-  int w,				/* width of motif */
-  DATASET *dataset,			/* the dataset */
-  int iseq,				/* sequence number of starting point */
-  int ioff,				/* sequence offset of starting point */
-  char *eseq,				/* integer encoded subsequence */
-  char *name,				/* name of sequence */
-  int n_nsites0,			/* number of nsites0 values to try */
-  int n_maxima,				/* number of local maxima */
-  P_PROB maxima,			/* sorted local maxima indices */
-  double *col_scores,			/* column scores for last start point */
-  S_POINT s_points[]			/* array of starting points */
-)
-{
-  return(score_llr_pop(mtype, w, dataset, iseq, ioff, eseq, name, 
-      n_nsites0, n_maxima, maxima, col_scores, s_points));
 } /* align_top_subsequences */
 
 /*

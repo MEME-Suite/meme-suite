@@ -155,11 +155,16 @@ void em(
   /* use b=0 if using MegaP heuristic */
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   /* Run m_step, get relative entropy.  
-     Include all primary samples in this final M_STEP.
+     Include all primary samples in this final M_STEP if doing CV.
+     Include only group 0 primary samples in this final M_STEP if doing NZ.
   */
-  dataset->skip_holdout1 = FALSE; dataset->skip_holdout2 = FALSE;
+  if (dataset->objfun == CVDifferential) {
+    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+  } else if (dataset->objfun == NZDifferential) {
+    set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
+  } 
   M_STEP(model, dataset, priors, wnsites);
-  dataset->skip_holdout1 = TRUE; dataset->skip_holdout2 = TRUE;
+  restore_seq_groups_to_skip(dataset);
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   
   /* get the consensus of the model */

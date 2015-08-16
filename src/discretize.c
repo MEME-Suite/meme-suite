@@ -581,12 +581,9 @@ static int meme_mHG(
   //
   // get the possible sites (maxima) in the primary and control datasets
   //
-  if (! main) dataset->skip_main = TRUE; 
-  if (holdout1) dataset->skip_holdout1 = FALSE;
-  if (holdout2) dataset->skip_holdout2 = FALSE; 
+  set_seq_groups_to_skip(dataset, !main, !holdout1, !holdout2);
   int n_pos_maxima = get_max(mtype, dataset, FALSE, model->w, model->maxima, invcomp, FALSE);
-  dataset->skip_main = FALSE; 
-  dataset->skip_holdout1 = dataset->skip_holdout2 = TRUE;
+  restore_seq_groups_to_skip(dataset);
   int n_neg_maxima = get_max(mtype, neg_dataset, TRUE, model->w, (model->maxima)+n_pos_maxima, invcomp, FALSE);
 
 //FIXME
@@ -786,11 +783,7 @@ static int diff_get_width_and_nsites(
 {
   int min_nsites = model->min_nsites;		/* minimum nsites */
   int max_nsites = model->max_nsites;		/* maximum nsites */
-  BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
-  MOTYPE mtype = model->mtype;			/* type of model */
-  double col_scores[MAXSITE];			/* column scores */
   double log_pv;				/* log p-value of score */
-  double log_ev;				/* log E-value of score */
   double llr;					// LLR of best E-value
 
   //
@@ -806,7 +799,7 @@ static int diff_get_width_and_nsites(
   //
   // Update the model.
   //
-  model->nsites_dis = nsites;			/* after discretization */
+  model->nsites_dis = (min_nsites==max_nsites) ? min_nsites : nsites;
   model->logpv = log_pv;			/* p-value */
   model->logev = log_pv;			/* E-value */
   model->llr = llr;				// LLR of best E-value
@@ -917,7 +910,6 @@ printf("FOUND W using holdout1: ini_w %d w %d offset %d logpv %g\n", ini_w, mode
   //
   (void) meme_mHG(model, dataset, neg_dataset, E_STEP, FALSE, FALSE, TRUE, &log_pv, &llr);
   model->logpv = log_pv;			/* p-value */
-//FIXME
   model->logev = log_pv;			/* E-value */
   model->llr = llr;				// LLR of best p-value
 //FIXME

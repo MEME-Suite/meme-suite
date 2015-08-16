@@ -185,9 +185,7 @@ static double smooth(
     int max_o = lseq - w + 1;		/* largest possible offset */
 
     if (lseq < w) continue;		/* sequence too short for motif */
-    // Holdout sets are skipped during CV:
-    if (dataset->skip_holdout1 && s->holdout1) continue;
-    if (dataset->skip_holdout2 && s->holdout2) continue;
+    skip_sample_if_required(dataset, s);
 
     /* normalize adjacent windows of length w, then shift and repeat */
     for (ioff = 0; ioff < MIN(w, max_o); ioff+=2) {	/* window start */

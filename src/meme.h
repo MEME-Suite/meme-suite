@@ -57,7 +57,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Protein} STYPE;
 
 /* type of objective function */
-typedef enum {Classic, Differential, CVDifferential} OBJTYPE;
+typedef enum {Classic, Differential, CVDifferential, NZDifferential} OBJTYPE;
 
 /* type of objective function for use during branching search */
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
@@ -96,6 +96,23 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
   }                 \
 }                 \
 
+// Macros to control skipping of samples in different groups.
+#define set_seq_groups_to_skip(dataset, skip0, skip1, skip2) \
+  dataset->save_skip[0] = dataset->skip[0]; \
+  dataset->save_skip[1] = dataset->skip[1]; \
+  dataset->save_skip[2] = dataset->skip[2]; \
+  dataset->skip[0] = skip0; \
+  dataset->skip[1] = skip1; \
+  dataset->skip[2] = skip2;
+
+#define restore_seq_groups_to_skip(dataset) \
+  dataset->skip[0] = dataset->save_skip[0]; \
+  dataset->skip[1] = dataset->save_skip[1]; \
+  dataset->skip[2] = dataset->save_skip[2];
+
+#define skip_sample_if_required(dataset, sample) \
+  if (dataset->skip[sample->group]) continue;
+
 /* dataset sample */
 typedef struct sample {
   char *sample_name;    /* name of sample */
@@ -126,8 +143,7 @@ typedef struct sample {
   int nsites;     /* number of sites of current motif */
   int *sites;     /* list of sites of current motif */
   double minpv;     /* minimum p-value of sites of current motif */
-  BOOLEAN holdout1;	// In hold-out set 1 for CV?
-  BOOLEAN holdout2;	// In hold-out set 2 for CV?
+  int group;	// sequence group: 0=main; 1=holdout1/noise1; 2=holdout2/noise2
 } SAMPLE;
 
 typedef double **THETA;
@@ -299,7 +315,10 @@ typedef struct Dataset {
   char *alphabet;		/* alphabet */
   int total_res;		/* total size of dataset */
   double wgt_total_res;		/* weighted (sw*slen) total size of dataset */
-  int n_samples;		/* number samples */
+  int n_samples;		/* total number samples */
+  int n_samples0;		/* number group 0 samples */
+  int n_samples1;		/* number group 1 samples */
+  int n_samples2;		/* number group 2 samples */
   SAMPLE **samples;		/* array of (pointers to) samples */
   long max_slength;		/* maximum length of sequences */
   long min_slength;		/* minimum length of sequences */
@@ -364,10 +383,8 @@ typedef struct Dataset {
   char *correct_seed;           /* motif known to be in all sequences */
   double pseu[MAXALPH];         /* letter pseudo-counts for use in GLAM fn */
   // State variables.
-  BOOLEAN skip_main;		// Skip non-holdout samples in E_STEP 
-  BOOLEAN skip_holdout1;	// Skip holdout1 samples in EM
-  BOOLEAN skip_holdout2;	// Skip holdout2 samples in EM
-  double holdout1_thresh;	// optimal score (minimal LLR) for holdout1 samples
+  BOOLEAN skip[3];		// Which sequence groups to skip (0=main; 1,2: holdout/noise).
+  BOOLEAN save_skip[3];		// Saves previous state of skip[].
   int imotif;                   /* # of the current motif being elucidated */
 } DATASET;
 

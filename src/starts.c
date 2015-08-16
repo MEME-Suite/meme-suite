@@ -90,10 +90,21 @@ S_POINT *get_starts(
   BOOLEAN pal = dataset->pal;	/* force DNA palindromes */
   int min_w = model->min_w;     // minimum width
   int max_w = model->max_w;     // maximum width
+  double sample_prob = dataset->prob; // sampling probability for subsequences
   double min_nsites = model->min_nsites;        // min. allowed sites
   double max_nsites = model->max_nsites;        // max. allowed sites
-  double sample_prob = dataset->prob; // sampling probability for subsequences
 
+  // Scale min/max nsites to reduce when doing CV to account for holdout sets.
+  if (dataset->objfun == CVDifferential) {
+    if (model->mtype == Oops) {
+      min_nsites = max_nsites = dataset->n_samples0;
+    } else {
+      double scale = (double) dataset->n_samples0/dataset->n_samples;
+      min_nsites = MAX(2, (int) (scale * min_nsites + 0.5));
+      max_nsites = MIN(max_nsites, (int) (scale * max_nsites + 0.5));
+    }
+  }
+  
   // Generate geometric progressions over width and nsites. Make these
   // progressions identical to those used in original meme:
   int n_ns;

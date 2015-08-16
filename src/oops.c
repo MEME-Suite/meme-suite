@@ -94,9 +94,7 @@ void m_step(
     int m = lseq - w + 1;		// number of positions for site
     double *zi = s->z;			// zi[j], j in [-lseq...+lseq]
     if (lseq < w) continue;		/* skip sequence; too short */
-    // Holdout sets are skipped during CV:
-    if (dataset->skip_holdout1 && s->holdout1) continue;
-    if (dataset->skip_holdout2 && s->holdout2) continue;
+    skip_sample_if_required(dataset, s);
 
     /* get the counts on the two strands (DNA) */
     for (k=0, j=1; k<m; k++,j++) {	// k=seq. pos., j: Z_ij = 1 (Z_i = j)
