@@ -95,7 +95,6 @@ logging.conf
 ^scripts/fasta-hamming-enrich(\.py)?$
 ^scripts/fasta-make-index$
 ^scripts/fasta-most$
-^scripts/fasta-shuffle-letters$
 ^scripts/fasta-subsample$
 ^scripts/fasta-unique-names$
 ^scripts/get_db_csv$
@@ -154,6 +153,7 @@ logging.conf
 ^src/create-priors$
 ^src/draw-mhmm$
 ^src/fasta-get-markov$
+^src/fasta-shuffle-letters$
 ^src/fasta-io$
 ^src/filters/dust/dust$
 ^src/filters/purge/purge$

@@ -61,6 +61,7 @@ PROGS = \
   compute-uniform-priors \
   create-priors \
   fasta-get-markov \
+  fasta-shuffle-letters \
   fimo \
   fisher_exact \
   fitevd \
@@ -268,6 +269,10 @@ draw_mhmm_SOURCES = \
 fasta_get_markov_CFLAGS = $(AM_CFLAGS)
 fasta_get_markov_LDADD = libcommon.la
 fasta_get_markov_SOURCES = fasta-get-markov.c
+
+fasta_shuffle_letters_CFLAGS = $(AM_CFLAGS)
+fasta_shuffle_letters_LDADD = libcommon.la
+fasta_shuffle_letters_SOURCES = fasta-shuffle-letters.c ushuffle.c
 
 fasta_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_io_LDADD = libcommon.la
