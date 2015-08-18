@@ -15,19 +15,166 @@
 
         Type "getsize" to see options.
 */
+
+#ifndef _LARGEFILE_SOURCE
+#define _LARGEFILE_SOURCE
+#endif
+#ifndef _LARGEFILE64_SOURCE
+#define _LARGEFILE64_SOURCE
+#endif
+#ifndef _FILE_OFFSET_BITS
+#define _FILE_OFFSET_BITS 64
+#endif
+
+#include <getopt.h>
         
 #include "alphabet.h"
+#include "config.h"
 #include "read_sequence.h"
-#include "general.h"
 #include "hash_table.h"
 #include "utils.h"
-#include "ushuffle.h"
 
 // JIJ: the hash size was 100000 but I changed it to 100003 to make it prime
 // as that should reduce hash collisions
 #define DATA_HASH_SIZE 100003
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+typedef struct options {
+  char *datafile;
+  char *alphfile;
+  int bfile;                        // do not print bfile format
+  bool l_only;
+  bool print_duplicates;
+  bool print_frequencies;
+  bool print_table;
+  bool xlate_dna;
+  bool print_codons;
+} OPTIONS_T;
+
+static void usage(char *format, ...) {
+  va_list argp;
+
+  char *usage = 
+"USAGE:\n"
+"        getsize <datafile> [options]\n"
+"\n"
+"        <datafile>              file containing sequences in FASTA format\n"
+"        [-l]                    just print the length of each sequence\n"
+"        [-nd]                   do not print warnings about duplicate sequences\n"
+"        [-dna]                  print dna frequencies in bfile format\n"
+"        [-prot]                 print protein frequencies in bfile format\n"
+"        [-rna]                  print rna frequencies in bfile format\n"
+"        [-f]                    print letter frequencies\n"
+"        [-ft]                   print letter frequencies as latex table\n"
+"        [-x]                    translate DNA in six frames\n"
+"        [-codons]               print frame0 codon usage (implies -f xlate_dna)\n"
+"        [-alph <alphabet file>] use the specified alphabet\n"
+"\n"
+"        Measure statistics of a FASTA file or (higher-order) shuffle its sequences.\n";
+  if (format) {
+    va_start(argp, format);
+    vfprintf(stderr, format, argp);
+    va_end(argp);
+    fprintf(stderr, "\n");
+    fputs(usage, stderr);
+    fflush(stderr);
+  } else {
+    puts(usage);
+  }
+  if (format) exit(EXIT_FAILURE);
+  exit(EXIT_SUCCESS);
+}
+
+// An easy way of assigning a number to each option.
+// Be careful that there are not more than 62 options as otherwise the value
+// of '?' will be used.
+enum Opts {OPT_LENGTH, OPT_NO_DUPLICATES, OPT_DNA, OPT_PROTEIN, OPT_RNA,
+  OPT_FREQUENCIES, OPT_FREQUENCIES_TABLE, OPT_TRANSLATE_DNA, OPT_CODONS,
+  OPT_ALPH, OPT_SHUFFLE, OPT_COPIES, OPT_VERSION};
+
+/***********************************************************************
+ Process command line options
+ ***********************************************************************/
+static void process_command_line(int argc, char* argv[], OPTIONS_T *options) {
+  struct option centrimo_options[] = {
+    {"length", no_argument, NULL, OPT_LENGTH},
+    {"nd", no_argument, NULL, OPT_NO_DUPLICATES},
+    {"dna", no_argument, NULL, OPT_DNA},
+    {"protein", no_argument, NULL, OPT_PROTEIN},
+    {"rna", no_argument, NULL, OPT_RNA},
+    {"f", no_argument, NULL, OPT_FREQUENCIES},
+    {"ft", no_argument, NULL, OPT_FREQUENCIES_TABLE},
+    {"x", no_argument, NULL, OPT_TRANSLATE_DNA},
+    {"codons", no_argument, NULL, OPT_CODONS},
+    {"alph", required_argument, NULL, OPT_ALPH},
+    {"version", no_argument, NULL, OPT_VERSION},
+    {NULL, 0, NULL, 0} //boundary indicator
+  };
+  // Make sure options are set to defaults.
+  memset(options, 0, sizeof(OPTIONS_T));
+  options->datafile = NULL;
+  options->alphfile = NULL;
+  options->bfile = 0; // not generating background
+  options->l_only = false;
+  options->print_duplicates = true;
+  options->print_frequencies = false;
+  options->print_table = false;
+  options->xlate_dna = false;
+  options->print_codons = false;
+  // process arguments
+  while (1) {
+    int opt = getopt_long_only(argc, argv, "", centrimo_options, NULL);
+    if (opt == -1) break;
+    switch (opt) {
+      case OPT_LENGTH:
+        options->l_only = true;
+        break;
+      case OPT_NO_DUPLICATES:
+        options->print_duplicates = false;
+        break;
+      case OPT_DNA:
+        options->bfile = 1;
+        break;
+      case OPT_PROTEIN:
+        options->bfile = 2;
+        break;
+      case OPT_RNA:
+        options->bfile = 3;
+        break;
+      case OPT_FREQUENCIES:
+        options->print_frequencies = true;
+        break;
+      case OPT_FREQUENCIES_TABLE:
+        options->print_table = true;
+        break;
+      case OPT_TRANSLATE_DNA:
+        options->xlate_dna = true;
+        break;
+      case OPT_CODONS:
+        options->xlate_dna = true;
+        options->print_frequencies = true;
+        options->print_codons = true;
+        break;
+      case OPT_ALPH:
+        options->alphfile = optarg;
+        break;
+      case OPT_VERSION:
+        fprintf(stdout, VERSION "\n");
+        exit(EXIT_SUCCESS);
+        break;
+      case '?':
+        usage(NULL);
+        break;
+      default: // just in case we forget to handle a option
+        die("Unhandled option %d", opt);
+    }
+  }
+  // Must have sequence and motif file names
+  if (optind >= argc) usage("Sequences not specified");
+  options->datafile = argv[optind++];
+  if (optind < argc) usage("Unused arguments provided");
+}
 
 /**********************************************************************/
 /*
@@ -40,20 +187,12 @@ int main(
   char *argv[]
 )
 {
+  OPTIONS_T options;
   long i, j, k, count;
-  char *datafile = NULL;
-  char *alphfile = NULL;
   FILE *data_file;
   int n_samples; 
   long max_slength, min_slength, length;
   char *sample_name, *id, *seq;
-  int bfile = 0;                        // do not print bfile format
-  BOOLEAN l_only = FALSE;               // do not print lengths only
-  BOOLEAN print_duplicates = TRUE;      // print names of duplicates
-  BOOLEAN print_frequencies = FALSE;    // do not print letter frequencies
-  BOOLEAN print_table = FALSE;          // do not print frequencies table
-  BOOLEAN xlate_dna = FALSE;            // do not translate DNA
-  BOOLEAN print_codons = FALSE;         // do not print codon usage
   HASH_TABLE ht_seq_names;              // hash of dataset seq names
   double *codons;                       // counts of used codons
   double **alphabet;                    // counts of used letters (per frame)
@@ -63,63 +202,34 @@ int main(
   XLATE_T *xlate = NULL;
   ALPH_T *src_alph, *dest_alph;
   bool is_generic;
-  int kmer = 0;
-  int n_copies = 1;
 
-  /* set name of command */
-  argv[0] = "getsize";
+  process_command_line(argc, argv, &options);
 
-  /* get the command line arguments */
-  i = 1;
-  DO_STANDARD_COMMAND_LINE(1,
-    USAGE(<datafile> [options]);
-    NON_SWITCH(1, \n\t<datafile>\t\tfile containing sequences in FASTA format\n,
-      switch (i++) {
-        case 1: datafile = _OPTION_; break;
-        default: COMMAND_LINE_ERROR;
-      });
-    FLAG_OPTN(1, l, \t\t\tjust print the length of each sequence, 
-      l_only = TRUE);
-    FLAG_OPTN(1, nd, \t\t\tdo not print warnings about duplicate sequences,
-      print_duplicates = FALSE);
-    FLAG_OPTN(1, dna, \t\t\tprint dna frequencies in bfile format, bfile = 1);
-    FLAG_OPTN(1, prot, \t\t\tprint protein frequencies in bfile format, 
-      bfile = 2);
-    FLAG_OPTN(1, f, \t\t\tprint letter frequencies, print_frequencies = TRUE);
-    FLAG_OPTN(1, ft, \t\t\tprint letter frequencies as latex table, 
-      print_table = TRUE);
-    FLAG_OPTN(1, x, \t\t\ttranslate DNA in six frames, xlate_dna = TRUE);
-    FLAG_OPTN(1, codons, \t\tprint frame0 codon usage (implies -f xlate_dna), 
-      print_codons = xlate_dna = print_frequencies = TRUE);
-    DATA_OPTN(1, alph, <alphabet file>, \tuse the specified alphabet, alphfile = _OPTION_); 
-    DATA_OPTN(1, shuf, <k-let>, \t\tshuffle sequences preserving <k-let> frequencies, kmer = atoi(_OPTION_)); 
-    DATA_OPTN(1, copies, <ncopies>, \tnumber of shuffled copies to make. WARNING: shuffling does not consider alphabet, n_copies = atoi(_OPTION_));
-    USAGE(\n\tMeasure statistics of a FASTA file or (higher-order) shuffle its sequences.);
-  )
-
-  /* 
-    Setup hashing function for encoding strings as integers.
-    If translating from DNA to protein, input alphabet must be DNAB;
-    otherwise it may be all 26 letters plus asterisk.
-  */
+  // Setup hashing function for encoding strings as integers.
+  // If translating from DNA to protein, input alphabet must be DNAB;
+  // otherwise it may be all 26 letters plus asterisk.
   alph = NULL;
   src_alph = NULL;
   dest_alph = NULL;
   is_generic = false;
-  if (xlate_dna) {
+  if (options.xlate_dna) {
     xlate = xlate_dna2protein();
     src_alph = xlate_src_alph(xlate);
     dest_alph = xlate_dest_alph(xlate);
-  } else if (bfile == 1) {                      /* get DNA frequencies */
+  } else if (options.bfile == 1) {// get DNA frequencies
     alph = alph_dna();
     src_alph = alph;
     dest_alph = alph;
-  } else if (bfile == 2) {                      /* get PROT frequencies */
+  } else if (options.bfile == 2) {// get protein frequencies
     alph = alph_protein();
     src_alph = alph;
     dest_alph = alph;
-  } else if (alphfile != NULL) {
-    alph = alph_load(alphfile, true);
+  } else if (options.bfile == 3) {// get RNA frequencies
+    alph = alph_rna();
+    src_alph = alph;
+    dest_alph = alph;
+  } else if (options.alphfile != NULL) {
+    alph = alph_load(options.alphfile, true);
     if (alph == NULL) exit(EXIT_FAILURE);
     src_alph = alph;
     dest_alph = alph;
@@ -131,20 +241,20 @@ int main(
   }
   Resize(letters, MAXASCII, char);
 
-  /* create a hash table of sequence names */
+  // create a hash table of sequence names
   ht_seq_names = hash_create(DATA_HASH_SIZE);
 
-  /* open data file */
-  if (datafile == NULL) {
+  // open data file
+  if (options.datafile == NULL) {
     fprintf(stderr, "You must specify a data file or 'stdin'\n");
     exit(1);
-  } else if ((strcmp(datafile, "stdin") == 0) || 
-             (strcmp(datafile, "-") == 0)) {
+  } else if ((strcmp(options.datafile, "stdin") == 0) || 
+             (strcmp(options.datafile, "-") == 0)) {
     data_file = stdin;
   } else {
-    data_file = fopen(datafile, "r");
+    data_file = fopen(options.datafile, "r");
     if (data_file == NULL) {
-      fprintf(stderr, "Cannot open file '%s'\n", datafile);
+      fprintf(stderr, "Cannot open file '%s'\n", options.datafile);
       exit(1);
     }
   }
@@ -178,60 +288,33 @@ int main(
     total_res[0] = 0;
   }
 
-  /* initialize maximum length of sequences */
+  // initialize maximum length of sequences
   max_slength = 0;
   min_slength = 10000000;
 
-  n_samples = 0;                        /* no samples yet */
-  unsigned long seed = 0; 
-  srandom(seed);
-  set_randfunc((randfunc_t) random);
-  int pad = log(n_copies)/log(10) + 1;
+  n_samples = 0; // no samples yet
 
   while (read_sequence(src_alph, data_file, &sample_name, &id, &seq, &length)) {
-    /* Skip weights */
+    // Skip weights
     if (strcmp(sample_name, "WEIGHTS")==0) continue;
 
-    if (kmer > 0) {
-      // Create space for shuffled copy of sequence.
-      char *shuf = NULL;
-      Resize(shuf, length+1, char);
-      shuf[length] = '\0';
-      ushuffle1(seq, length, kmer);     
-      int i_copy;
-      for (i_copy=0; i_copy<n_copies; i_copy++) {
-        // Create the new sample name.
-        char *name = NULL;
-        Resize(name, strlen(sample_name) + pad + 14, char);
-        sprintf(name, "%s_shuf_%d", sample_name, i_copy);
-        //printf(">%s\n%s\n", sample_name, seq);
-        // Create a shuffled copy of the sequence.
-        ushuffle2(shuf);
-        printf(">%s\n%s\n", name, shuf);
-        myfree(name);
-      } // copies
-      continue;
-    }    
-
-    if (print_duplicates) { /* ignore duplicate (same sample name) sequences */
+    if (options.print_duplicates) { // ignore duplicate (same sample name) sequences
       if (hash_lookup_str(sample_name, ht_seq_names) != NULL) {
         fprintf(stderr, "Duplicate sequence: %s.\n", 
           sample_name);
-        /* free up unneeded space */
+        // free up unneeded space
         myfree(sample_name);
         myfree(id);
         myfree(seq);
         continue;
       }
-      hash_insert_str(sample_name, ht_seq_names);       /* put name in table */
+      hash_insert_str(sample_name, ht_seq_names); // put name in table
     } else {
       myfree(sample_name);
     }
 
-    /*
-       Count letters used in sequence.
-    */
-    if (!l_only) { 
+    // Count letters used in sequence.
+    if (!options.l_only) { 
       if (xlate != NULL) { // translate 
         int end = length - (xlate_src_nsyms(xlate) - 1);
         int strands = (alph_has_complement(xlate_src_alph(xlate)) ? 2 : 1);
@@ -244,7 +327,7 @@ int main(
               int codon_pos = xlate_pos(xlate, false, seq+k);
               alphabet[f][xlate_index2(xlate, codon_pos) + 1]++;
               total_res[f]++;
-              if (print_codons && f == 0) { // frame 0
+              if (options.print_codons && f == 0) { // frame 0
                 codons[codon_pos]++;
               }
             }
@@ -256,25 +339,22 @@ int main(
       } // xlate_dna
     } // !l_only
 
-    /* free up unneeded space */
+    // free up unneeded space
     myfree(id);
     myfree(seq);
 
-    /* record maximum length of actual sequences */
+    // record maximum length of actual sequences
     max_slength = MAX(length, max_slength);
     min_slength = MIN(length, min_slength);
 
-    if (l_only) printf("%ld\n", length);
+    if (options.l_only) printf("%ld\n", length);
 
-    n_samples++;                                /* number of non-duplicate sequences */
-    if (print_frequencies && n_samples%1000 == 0) fprintf(stderr, "%d\r", n_samples);
-  } /* read_sequence */
-
-  // Done if shuffling.
-  if (kmer > 0) return(0);
+    n_samples++; // number of non-duplicate sequences
+    if (options.print_frequencies && n_samples%1000 == 0) fprintf(stderr, "%d\r", n_samples);
+  } // read_sequence
 
   /* print results */
-  if (!l_only) {
+  if (!options.l_only) {
 
     /* make string of letters used */
     if (xlate != NULL) {
@@ -298,7 +378,7 @@ int main(
       letters[j] = '\0';
     }
 
-    if (!bfile) {
+    if (!options.bfile) {
       printf("%d %ld %ld %10.1f %.0f %s\n", n_samples, min_slength, max_slength,
         total_res[0]/n_samples, total_res[0], letters);
     }
@@ -306,9 +386,9 @@ int main(
     /*
       Print frequencies in bfile format
     */
-    if (bfile) {
+    if (options.bfile) {
       double tot; // total for core letters
-      printf("# 0-order Markov frequencies from file %s\n", datafile);
+      printf("# 0-order Markov frequencies from file %s\n", options.datafile);
       for (i = 0, tot = 0; i < alph_size_core(dest_alph); i++) {
         tot += alphabet[0][i + 1];
       }
@@ -322,7 +402,7 @@ int main(
     /*
       Print letter frequencies as C arrays.
     */
-    if (print_frequencies) {
+    if (options.print_frequencies) {
       int nframes;
       if (xlate != NULL) {
         nframes = xlate_src_nsyms(xlate) * (alph_has_complement(src_alph) ? 2 : 1);
@@ -348,7 +428,7 @@ int main(
         }
         printf("  };\n");
       } /* frame */
-      if (print_codons) {
+      if (options.print_codons) {
         int *indexes;
         char *codon;
         indexes = mm_malloc(sizeof(int) * xlate_src_nsyms(xlate));
@@ -380,7 +460,7 @@ int main(
     /*
       Print letter frequencies as latex table.
     */
-    if (print_table) {
+    if (options.print_table) {
       ARRAY_T *freqs;
       int nframes; // number of frames
       if (xlate != NULL) {
@@ -397,7 +477,7 @@ int main(
         int k;
         c = letters[j]; // letter
         k = alph_index(dest_alph, c); // index
-        if (xlate_dna) {
+        if (options.xlate_dna) {
           printf("%c & %7.4f", c, get_array_item(k, freqs));
         } else {
           printf("%c", c);

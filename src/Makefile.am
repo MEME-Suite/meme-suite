@@ -291,9 +291,7 @@ gendb_SOURCES = gendb.c
 
 getsisze_CFLAGS = $(AM_CFLAGS)
 getsize_LDADD = libcommon.la
-getsize_SOURCES = \
-  getsize.c \
-  ushuffle.c
+getsize_SOURCES = getsize.c
 
 glam2_CFLAGS = $(AM_CFLAGS)
 glam2_LDADD = libcommon.la
