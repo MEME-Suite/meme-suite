@@ -143,10 +143,6 @@ public class JsonWr {
           substitute = "\\\"";
           cols += 2;
           break;
-        case 47: // slash (solidus)
-          substitute = "\\/";
-          cols += 2;
-          break;
         case 92: // backslash (reverse solidus)
           substitute = "\\\\";
           cols += 2;

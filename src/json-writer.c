@@ -186,9 +186,6 @@ static void convert_string(STR_T* storage, const char* string) {
     case 34: // double quote
       str_append(storage, "\\\"", 2);
       break;
-    case 47: // slash
-      str_append(storage, "\\/", 2);
-      break;
     case 92: // backslash
       str_append(storage, "\\\\", 2);
       break;
