@@ -954,7 +954,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   mlen = get_motif_length(motif);
   jsonwr_lng_prop(json, "len", mlen);
   jsonwr_log10num_prop(json, "motif_evalue", get_motif_log_evalue(motif), 1);
-  jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
+  if (get_motif_nsites(motif) > 0) jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
   jsonwr_lng_prop(json, "n_tested", stats->n_tests);
   //jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
   jsonwr_dbl_prop(json, "score_threshold", stats->score_threshold);
