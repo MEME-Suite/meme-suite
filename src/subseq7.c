@@ -463,6 +463,8 @@ static int global_max(
     int max = pY[0] + log_not_o[0]; 		/* initial maximum */
 
     if (lseq < w) continue;			/* skip if too short */
+//FIXME
+//printf("GLOBAL i %d group %d skip %d\n", i, s->group, dataset->skip[s->group]);
     skip_sample_if_required(dataset, s);
 
     for (j=0; j<=last_j; j++) {			/* subsequence */

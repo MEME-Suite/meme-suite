@@ -1377,7 +1377,9 @@ void print_dataset_summary (
 
   /*   print table columns */
   pcol = 0;
-  for (i=0; i<dataset->n_samples; i++) {
+//FIXME This is where we should use the original unsorted sample order.
+  int n_samples = (dataset->objfun == NZDifferential) ? dataset->n_group[0] : dataset->n_samples;
+  for (i=0; i<n_samples; i++) {
     SAMPLE *sample = dataset->samples[i];
     char *sample_name = sample->sample_name;
     double wgt = sample->sw;
@@ -1484,7 +1486,6 @@ void print_command_summary(
       fprintf(outfile, " -");
     }
   }
-//FIXME
   fprintf(outfile,
     "\n"
     "sample: seed=     %8d    cvfrac=   %8g\n",
@@ -1987,7 +1988,9 @@ static void print_meme_training_set_xml(
   }
   fprintf(outfile, "</ambigs>\n");
   // Print sequences in training set
-  for(i = 0; i < dataset->n_samples; i++) {
+//FIXME This is where we should use the original unsorted sample order.
+  int n_samples = (dataset->objfun == NZDifferential) ? dataset->n_group[0] : dataset->n_samples;
+  for(i = 0; i < n_samples; i++) {
     SAMPLE *s = dataset->samples[i];
     char *name = s->sample_name;
     fprintf(

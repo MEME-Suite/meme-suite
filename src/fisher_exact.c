@@ -293,18 +293,17 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
  Return log of hypergeometric pvalue of # pos successes >= p given marginals.
  */
 double getLogFETPvalue(
-    double p, // positive successes
-    double P, // positives
-    double n, // negative successes
-    double N, // negatives
-    int fast // if TRUE and p-value > 0.5, return log(1)
-    ) {
+  double p, // positive successes
+  double P, // positives
+  double n, // negative successes
+  double N, // negatives
+  int fast // if TRUE and p-value > 0.5, return log(1)
+) {
   double log_pvalue;
   // if doing fast, check if p-value is greater than 0.5
   if (fast && (p * N < n * P)) {
     log_pvalue = 0; // pvalue = 1
-  }
-  else {
+  } else {
     //  apply Fisher's Exact test (hypergeometric p-value)
     log_pvalue = log_getFETprob(N - n, n, P - p, p);
   }

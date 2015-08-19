@@ -79,6 +79,12 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 /* number of occurrences of a motif based on dataset, w, lambda */
 #define nsites(d, w, l) ((l) * ps(d, w))
 
+// scale min/max nsites based on dataset group; sets smin and smax
+#define scale_min_nsites_to_group(d, g, min) \
+  MAX(2, (int) (((double) (d)->n_group[g]/(d)->n_samples) * (min) + 0.5))
+#define scale_max_nsites_to_group(d, g, max) \
+  MIN(max, (int) (((double) (d)->n_group[g]/(d)->n_samples) * (max) + 0.5))
+
 /* number of independent columns in a model component */
 #define ind_cols(w, pal) ((pal) ? ((w) + 1)/2 : (w))
 
@@ -105,10 +111,16 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
   dataset->skip[1] = skip1; \
   dataset->skip[2] = skip2;
 
+#define set_seq_groups_to_include(dataset, inc0, inc1, inc2) \
+  set_seq_groups_to_skip(dataset, !(inc0), !(inc1), !(inc2))
+
 #define restore_seq_groups_to_skip(dataset) \
   dataset->skip[0] = dataset->save_skip[0]; \
   dataset->skip[1] = dataset->save_skip[1]; \
   dataset->skip[2] = dataset->save_skip[2];
+
+#define restore_seq_groups_to_include(dataset) \
+  restore_seq_groups_to_skip(dataset)
 
 #define skip_sample_if_required(dataset, sample) \
   if (dataset->skip[sample->group]) continue;
@@ -316,10 +328,10 @@ typedef struct Dataset {
   int total_res;		/* total size of dataset */
   double wgt_total_res;		/* weighted (sw*slen) total size of dataset */
   int n_samples;		/* total number samples */
-  int n_samples0;		/* number group 0 samples */
-  int n_samples1;		/* number group 1 samples */
-  int n_samples2;		/* number group 2 samples */
+  int n_group[3];		/* number samples in groups 0, 1, 2 */
   SAMPLE **samples;		/* array of (pointers to) samples */
+  double *seq_weights;		// array of sequence weights from input file
+  int n_wgts;			// number of sequence weights given
   long max_slength;		/* maximum length of sequences */
   long min_slength;		/* minimum length of sequences */
   int psp_w;			// w defined by PSP file; 0 means no PSP file

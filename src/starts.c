@@ -97,11 +97,13 @@ S_POINT *get_starts(
   // Scale min/max nsites to reduce when doing CV to account for holdout sets.
   if (dataset->objfun == CVDifferential) {
     if (model->mtype == Oops) {
-      min_nsites = max_nsites = dataset->n_samples0;
+      min_nsites = max_nsites = dataset->n_group[0];
     } else {
-      double scale = (double) dataset->n_samples0/dataset->n_samples;
-      min_nsites = MAX(2, (int) (scale * min_nsites + 0.5));
-      max_nsites = MIN(max_nsites, (int) (scale * max_nsites + 0.5));
+      // double scale = (double) dataset->n_group[0]/dataset->n_samples;
+      // min_nsites = MAX(2, (int) (scale * min_nsites + 0.5));
+      // max_nsites = MIN(max_nsites, (int) (scale * max_nsites + 0.5));
+      min_nsites = scale_min_nsites_to_group(dataset, 0, min_nsites);
+      max_nsites = scale_max_nsites_to_group(dataset, 0, max_nsites);
     }
   }
   

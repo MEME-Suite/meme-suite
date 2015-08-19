@@ -26,6 +26,7 @@
 #include "utils.h"
 #include "io.h"
 #include "psp.h"
+#include "ushuffle.h"
 
 #ifndef EXP
 #define EXP 0
@@ -276,7 +277,7 @@ void init_meme(
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
      FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = TRUE);
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
-     DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers in sampling,
+     DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers for shuffling and sampling,
        seed = atoi(_OPTION_));
      DATA_OPTN(1, cvfrac, <cvfrac>, \tfraction of sequences to use for CV,
        cvfrac= atof(_OPTION_));
@@ -309,8 +310,10 @@ void init_meme(
     exit(EXIT_SUCCESS);
   }
 
-  /* set random number generator */
+  /* set random number generators */
   srand48(seed);
+  srandom(seed);
+  set_randfunc((randfunc_t) random);
 
   if (TEXT_ONLY == TRUE) {
     // Legacy: plain text output to standard out.
@@ -444,26 +447,42 @@ void init_meme(
   /* setup hashing function for encoding strings as integers */
   alength = setup_hash_alph(alphabet);
 
-  /* read the primary dataset and set up globals */
-  dataset = read_seq_file(datafile, alphabet, revcomp, cvfrac);
+  // Read the primary dataset and set up globals.
+  dataset = read_seq_file(datafile, alphabet, revcomp, FALSE, cvfrac);
   if (!dataset) exit(1);
 
-  /* read in the negative dataset and negative model if negative file given */
+  /* read in the negative dataset if a negative file given */
   if (negfile) {
     if (objfun != Differential && objfun != CVDifferential && objfun != NZDifferential) {
       fprintf(stderr, "You must specify '-objfun diff' or '-objfun cv' or '-objfun nz' with '-neg'.\n");
       exit(1);
     }
-    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, 0);
+    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, TRUE, 0);
     if (!neg_dataset) exit(1);
     neg_dataset->pal = dataset->pal;
     neg_dataset->back = dataset->back;
   }
 
-  // Create a control dataset if none provided.
-  if (! objfun == Classic && ! negfile) {
-    fprintf(stderr, "FIXME: create a control dataset by shuffling.\n");
-    exit(1);
+  // Create a control dataset if none provided by reading
+  // in a new copy of the primary dataset and shuffling preserving 2-mers.
+  if (! objfun == Classic && ! neg_dataset) {
+    fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
+    neg_dataset = read_seq_file(datafile, alphabet, revcomp, TRUE, 0);
+    int kmer = 2;
+    shuffle_dataset_letters(neg_dataset, 2, revcomp);
+  }
+
+  // Set state variables in dataset(s).
+  if (dataset->objfun == CVDifferential) {
+    set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
+  } else if (dataset->objfun == NZDifferential) {
+    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+  } else {
+    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+  }
+//FIXME: I think this is unneeded.
+  if (neg_dataset) {
+    set_seq_groups_to_skip(neg_dataset, FALSE, FALSE, FALSE);
   }
 
   // check we can actually use the dataset in this mode
@@ -490,7 +509,7 @@ void init_meme(
 
   /* set dataset alphabet flag */
   dataset->dna = !strcmp(alph, "DNA");
-  if (negfile) neg_dataset->dna = !strcmp(alph, "DNA");
+  if (neg_dataset) neg_dataset->dna = !strcmp(alph, "DNA");
 
   // Set the objective function.
   dataset->objfun = objfun;
@@ -498,7 +517,7 @@ void init_meme(
 
   /* initialize the background model */
   init_meme_background(bfile, revcomp, dataset);
-  if (negfile) init_meme_background(bfile, revcomp, neg_dataset);
+  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset);
 
   /* reset the current alphabet since it may be clobbered by the above */
   (void) setup_hash_alph(alphabet);
@@ -605,6 +624,16 @@ void init_meme(
   /* check weight on prior on nsites */
   if (wnsites >= 1 || wnsites < 0) {
     fprintf(stderr, "<wnsites> must be in range [0..1).\n"); exit(1);
+  }
+
+  //
+  // Add the control sequences to the primary dataset if required.
+  // Note: this should be done after setting max_nsites.
+  //
+  if (objfun == NZDifferential) {
+    add_control_samples(dataset, neg_dataset, revcomp);
+//FIXME: should write a free method for datasets.
+    neg_dataset = NULL;		// Prevent it from ever being freed!
   }
 
   /* check that no sequence too short */

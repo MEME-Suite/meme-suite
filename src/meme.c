@@ -458,12 +458,16 @@ int main(
   /* Print results in XML and HTML format */
   if (!no_print && TEXT_ONLY == FALSE) {
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At make_path_to_file\n", mpMyID()); fflush(stderr);
+    fprintf(stderr, "%d: At make_path_to_file\n", mpMyID()); fflush(stderr);
 #endif
     char * xml_path = make_path_to_file(output_dirname, xml_filename);
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At print_meme_file_xml\n", mpMyID()); fflush(stderr);
+    fprintf(stderr, "%d: At print_meme_file_xml\n", mpMyID()); fflush(stderr);
 #endif
+
+    // Remove control samples from the primary dataset if needed.
+    if (dataset->objfun == NZDifferential) dataset->n_samples = dataset->n_group[0];
+
     print_meme_file_xml(
       model,
       dataset,
@@ -474,7 +478,7 @@ int main(
       xml_path
     );
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
+    fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(xml_path);
 

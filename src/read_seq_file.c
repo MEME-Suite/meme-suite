@@ -75,6 +75,19 @@ SWISSPROT Format
 */
 
 #include "meme.h"
+#include "ushuffle.h"
+
+static void parse_sequence_weights(
+  DATASET *dataset,
+  char *sample_name,
+  char *sample_de,
+  char *sequence
+);
+
+void set_database_freq_and_entropy(
+  DATASET *dataset,
+  BOOLEAN use_comp  		/* use complementary strands, too */
+);
 
 static SAMPLE *create_sample(
   char *alpha,		/* the alphabet */
@@ -125,36 +138,38 @@ DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
   char *alpha,			/* alphabet used in sequences */
   BOOLEAN use_comp,		/* use complementary strands, too */
-  double cvfrac 		/* hold-out fraction of input sequences for CV */
+  BOOLEAN ignore_dup,		// allow duplicate names
+  double cvfrac   		/* hold-out fraction of input sequences for CV */
 )
 {
   int i, j;
-  FILE *data_file;		/* file with samples to read */
-  FILE *prior_file=NULL;	/* file with positional priors to read */
   char *sample_name;		/* name of sample read */
   char *sample_de;		/* descriptor text for sample */
   char *sequence;		/* sequence read */
   long length;			/* length of sequence */
   BOOLEAN error=FALSE;		/* none yet */
-  SAMPLE *sample;		/* sample created */
-  DATASET *dataset;		/* dataset created */
-  int n_samples=0;		/* number of samples read */
-  int n_samples1=0;		// number of group 1 samples 
-  int n_samples2=0;		// number of group 2 samples 
-  double *seq_weights=NULL;	/* sequence weights */
-  int n_wgts=0;			/* number of sequence weights given */
 
   /* create a hash table of sequence names */
   if (!ht_seq_names) ht_seq_names = hash_create(DATA_HASH_SIZE);
 
   /* create a dataset */
-  dataset = (DATASET *) mymalloc(sizeof(DATASET));
+  DATASET *dataset = (DATASET *) mymalloc(sizeof(DATASET));
   dataset->alength = strlen(alpha);
   dataset->alphabet = alpha;
   dataset->psp_w = 0;			// indicates no PSP was read
   dataset->log_psp_w = 0;		// so log_psp will get initialized
+  dataset->samples = NULL;		/* no samples */
+  dataset->n_samples = 0;		/* no samples yet */
+  dataset->n_group[0] = dataset->n_group[1] = dataset->n_group[2] = 0;
+  dataset->seq_weights = NULL;		// user-proved sequence weights
+  dataset->n_wgts = 0;
+  /* initialize maximum length of sequences */
+  dataset->max_slength = 0;
+  dataset->min_slength = 10000000;
+
 
   /* open data file */
+  FILE *data_file;			/* file pointer */
   if (file_name == NULL) {
     fprintf(stderr, "You must specify a data file or `stdin'.\n");
     exit(1);
@@ -168,16 +183,7 @@ DATASET *read_seq_file(
     data_file = stdin;
   }
 
-  /* initialize maximum length of sequences */
-  dataset->max_slength = 0;
-  dataset->min_slength = 10000000;
-
-  dataset->n_samples = 0;	/* no samples yet */
-  dataset->n_samples0 = 0;	/* no samples yet */
-  dataset->n_samples1 = 0;	/* no samples yet */
-  dataset->n_samples2 = 0;	/* no samples yet */
-  dataset->samples = NULL;	/* no samples */
-
+  int n_samples=0;		/* number of samples read */
   while (read_sequence(data_file, &sample_name, &sample_de, &sequence, 
     &length)) {
 
@@ -186,52 +192,43 @@ DATASET *read_seq_file(
 
     /* parse weights if given; make (more than enough) room in array */
     if (strcmp(sample_name, "WEIGHTS")==0) {
-      double wgt; 
-      char *wgt_str = sample_de;
-      Resize(seq_weights, n_wgts+(int)strlen(wgt_str), double);
-      while (sscanf(wgt_str, "%lf", &wgt) == 1) {
-        if (wgt <= 0 || wgt > 1) {
-	  fprintf(stderr, 
-            "Weights must be larger than zero and no greater than 1.\n");
-	  exit(1);
-        }
-        seq_weights[n_wgts++] = wgt;			/* save weight */
-        wgt_str += strspn(wgt_str, "      ");		/* skip white */
-        wgt_str += strcspn(wgt_str, "     ");		/* skip token */
-      }
-      myfree(sample_name);
-      myfree(sample_de);
-      myfree(sequence);
+      parse_sequence_weights(dataset, sample_name, sample_de, sequence);
       continue;
     }
 
     /* ignore duplicate (same sample name) sequences */ 
     if (hash_lookup_str(sample_name, ht_seq_names) != NULL) {
-      fprintf(stderr, "Duplicate sequence name. Skipping '%s'.\n", sample_name);
-      myfree(sample_name);
-      myfree(sample_de);
-      myfree(sequence);
-      continue;
+      if (! ignore_dup) {
+	fprintf(stderr, "Duplicate sequence name. Skipping '%s'.\n", sample_name);
+	myfree(sample_name);
+	myfree(sample_de);
+	myfree(sequence);
+	continue;
+      }
+    } else {
+      hash_insert_str(sample_name, ht_seq_names);  /* put name in hash table */
     }
-    hash_insert_str(sample_name, ht_seq_names);  /* put name in hash table */
 
     n_samples++;
 
     HASH_TABLE_ENTRY *hash_entry; // needed to add pointer to sample
 
     /* create the sample */
-    sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
+    SAMPLE *sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
     if (sample == NULL) {error = TRUE; continue;}
 
     // Randomly decide whether sequence is in a CV hold-out set.
     if (cvfrac > 0 && drand48() <= cvfrac) {	// put cvfrac in CV holdout sets
       if (drand48() <= 0.5) {			// 1/2 for nsites
         sample->group = 1;
-        n_samples1++;
+        dataset->n_group[1]++;
       } else {					// 1/2 for p-value
         sample->group = 2;
-        n_samples2++;
+        dataset->n_group[2]++;
       }
+    } else {
+      sample->group = 0;
+      dataset->n_group[0]++;
     }
 
     /* record maximum length of actual sequences */
@@ -276,13 +273,123 @@ DATASET *read_seq_file(
   /* exit if there was an error */
   if (error) exit(1);
 
-  // Set the numbers of samples in the different sequence groups.
-  dataset->n_samples0 = n_samples - n_samples1 - n_samples2;
-  dataset->n_samples1 = n_samples1;
-  dataset->n_samples2 = n_samples2;
-  /* calculate the prior residue frequencies and entropies 
-     and |D|, size of the dataset */
-  /* tlb; 5/9/97 wgt_total_res and weighted res_freq */
+  // Set the frequencies and entropies of the database.
+  set_database_freq_and_entropy(dataset, use_comp);
+
+  return dataset;
+} /* read_seq_file */
+
+/**********************************************************************/
+/*
+	add_control_samples
+
+	Add the provided control samples to groups 1 and 2.
+
+	Do not free the control dataset after calling this.
+*/
+/**********************************************************************/
+void add_control_samples (
+  DATASET *dataset,
+  DATASET *control,
+  BOOLEAN use_comp
+)
+{
+  int i;
+
+  // Resize the samples array to make room.
+  int n_control = control->n_samples;
+//FIXME
+  //n_control = MIN(n_control, 10);
+  Resize(dataset->samples, dataset->n_samples + n_control, SAMPLE*);
+
+  // Add each control sample to group 1 or 2.
+  for (i=0; i<n_control; i++) {
+    // Copy the sample
+    SAMPLE *s = control->samples[i];
+    // FIXME: Because create_sample doesn't initialize log_cum_back
+    // we need to do a direct link.  That means never free the control dataset.
+    //SAMPLE *sample = create_sample(dataset->alphabet, s->length, 
+    //  s->sample_name, s->seq, s->descript, use_comp);
+    SAMPLE *sample = s;
+
+    // Randomly which group (1 or 2) sequence is in.
+    if (drand48() <= 0.5) {			// 1/2 for nsites
+      sample->group = 1;
+      dataset->n_group[1]++;
+    } else {					// 1/2 for p-value
+      sample->group = 2;
+      dataset->n_group[2]++;
+    }
+
+    /* record maximum length of actual sequences */
+    dataset->max_slength = MAX(sample->length, dataset->max_slength);
+    dataset->min_slength = MIN(sample->length, dataset->min_slength);
+
+    /* put the sample in the array of samples */
+    dataset->samples[dataset->n_samples++] = sample;
+  }
+
+  // Reset the frequencies and entropies of the database.
+  myfree(dataset->res_freq);
+  set_database_freq_and_entropy(dataset, use_comp);
+
+//FIXME
+printf("ADDED: group0 %d group1 %d group2 %d n %d\n", 
+  dataset->n_group[0], dataset->n_group[1], dataset->n_group[2], dataset->n_samples);
+} // add_control_samples
+
+/**********************************************************************/
+/*
+	parse_sequence_weights
+
+	Read sequence weights from a FASTA header:
+		>WEIGHTS w_1 w_2 ... w_n
+*/
+/**********************************************************************/
+static void parse_sequence_weights(
+  DATASET *dataset,
+  char *sample_name,
+  char *sample_de,
+  char *sequence
+)
+{
+  double wgt; 
+  char *wgt_str = sample_de;
+  Resize(dataset->seq_weights, dataset->n_wgts+(int)strlen(wgt_str), double);
+  while (sscanf(wgt_str, "%lf", &wgt) == 1) {
+    if (wgt <= 0 || wgt > 1) {
+      fprintf(stderr, 
+	"Weights must be larger than zero and no greater than 1.\n");
+      exit(1);
+    }
+    dataset->seq_weights[dataset->n_wgts++] = wgt;	/* save weight */
+    wgt_str += strspn(wgt_str, "      ");		/* skip white */
+    wgt_str += strcspn(wgt_str, "     ");		/* skip token */
+  }
+  myfree(sample_name);
+  myfree(sample_de);
+  myfree(sequence);
+} // parse_sequence_weights
+
+/**********************************************************************/
+/*
+	set_database_freq_and_entropy
+
+  	Calculate the prior residue frequencies and entropies 
+     	and |D|, size of the dataset
+  	tlb; 5/9/97 wgt_total_res and weighted res_freq
+*/
+/**********************************************************************/
+void set_database_freq_and_entropy(
+  DATASET *dataset,
+  BOOLEAN use_comp  		/* use complementary strands, too */
+)
+{
+  int i, j;
+  double *seq_weights = dataset->seq_weights;
+  int n_wgts = dataset->n_wgts;
+
+  // count residues
   dataset->res_freq = NULL;
   Resize(dataset->res_freq, dataset->alength, double);
   for (i=0; i<dataset->alength; i++) { dataset->res_freq[i] = 0; }
@@ -294,31 +401,68 @@ DATASET *read_seq_file(
     dataset->total_res += slen;
     dataset->wgt_total_res += slen*sw;
     for (j=0; j<dataset->alength; j++) {
-      if (use_comp) { 	/* using complementary strand as well */
+      if (use_comp) { 			/* using complementary strand as well */
         dataset->res_freq[j] += sw * dataset->samples[i]->counts[j]/2.0;
         dataset->res_freq[hash(comp_dna(unhash(j)))] += 
           sw * dataset->samples[i]->counts[j]/2.0;
-      } else {		/* not using complementary strands */
+      } else {				/* not using complementary strands */
         dataset->res_freq[j] += sw * dataset->samples[i]->counts[j];
       }
     }
   }
-
   /* convert counts to frequencies */
-  for (i=0; i<dataset->alength; i++)  
+  for (i=0; i<dataset->alength; i++) {
     dataset->res_freq[i] /= dataset->wgt_total_res;
-
-  // Set state variables.
-  if (dataset->objfun == CVDifferential) {
-    set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
-  } else if (dataset->objfun == NZDifferential) {
-    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
-  } else {
-    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
   }
+} // set_database_freq_and_entropy
 
-  return dataset;
-} /* read_seq_file */
+/**********************************************************************/
+/*
+        shuffle_dataset_letters
+
+        Shuffle the letters in each sequence in a dataset, preserving
+        the k-mer counts in each sequence.
+        Renames the sequences appending "_shuf_copy#".
+        Modifies the dataset in place.
+*/
+/**********************************************************************/
+void shuffle_dataset_letters(
+  DATASET *dataset,	// dataset to have sequences shuffled and replaced
+  int kmer,		// preserve k-mer counts in each sequence
+  int revcomp		// include reverse complements of sequences
+)
+{
+  int i,j,k;
+  int n_samples = dataset->n_samples;
+  SAMPLE **samples = dataset->samples;
+  int n_copies = 1;
+  int pad = log(n_copies)/log(10) + 1;
+  int i_copy = 1;
+
+  if (kmer > 0) {
+    for (i=0; i<n_samples; i++){		/* sequence */
+      SAMPLE *s = samples[i];
+      int length = s->length;
+      char *sample_name = s->sample_name;
+      char *de = s->descript;
+      char *seq = s->seq;
+      // Create space for shuffled copy of sequence.
+      char *shuf = NULL;
+      Resize(shuf, length+1, char);
+      shuf[length] = '\0';
+      ushuffle1(seq, length, kmer);
+      // Replace sample with a shuffled version.
+      // Create the new sample name.
+      char *name = NULL;
+      Resize(name, strlen(sample_name) + pad + 14, char);
+      sprintf(name, "%s_shuf_%d", sample_name, i_copy);
+      // Create a shuffled copy of the sequence.
+      ushuffle2(shuf);
+      // Create a new sample.
+      samples[i] = create_sample(dataset->alphabet, length, name, shuf, de, revcomp);
+    }
+  }
+} //shuffle_dataset_letters
 
 /**********************************************************************/
 /*
