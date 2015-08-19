@@ -231,6 +231,7 @@ sub invoke {
 #
 sub stringify_arg {
   my ($argcpy) = @_;
+  die("Undefined argument value!") unless defined $argcpy;
   # escape shell characters (Bourne shell specific)
   $argcpy =~ s/([;<>\*\|`&\$!#\(\)\[\]\{\}:'"])/\\$1/g;
   # quote string if it contains spaces
@@ -248,8 +249,9 @@ sub stringify_arg {
 #
 sub stringify_args {
   my @dest = ();
-  foreach my $arg (@_) {
-    push(@dest, &stringify_arg($arg));
+  for (my $i = 0; $i < scalar(@_); $i++) {
+    die("Undefined argument at position $i after \"" . ($i > 0 ? $_[$i-1] : '') . "\"") unless defined $_[$i];
+    push(@dest, &stringify_arg($_[$i]));
   }
   return join(' ', @dest);
 }
