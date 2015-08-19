@@ -336,7 +336,6 @@ sub _convert_string {
       } else {
         $storage .= "/";
       }
-      $storage .= "\\\\";
     } elsif ($num >= 0 && $num <= 0x1F || $num >= 0x7F && $num <= 0x9F ||
       $num == 0x2028 || $num == 0x2029) {
       # control character, so encode
