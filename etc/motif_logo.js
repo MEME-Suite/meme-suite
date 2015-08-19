@@ -884,7 +884,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
         this.pspm[row][col] = matrix.pspm[row][col];
       }
     }
-    if (typeof matrix.pssm !== "undefined") {
+    if (matrix.pssm != null) {
       this.pssm = [];
       for (row = 0; row < matrix.motif_length; row++) {
         this.pspm[row] = [];
@@ -895,22 +895,24 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
     }
   } else {
     // check parameters
-    if (typeof ltrim === "undefined") {
+    if (ltrim == null) {
       ltrim = 0;
     } else if (typeof ltrim !== "number" || ltrim % 1 !== 0 || ltrim < 0) {
       throw new Error("ltrim must be a non-negative integer, got: " + ltrim);
     }
-    if (typeof rtrim === "undefined") {
+    if (rtrim == null) {
       rtrim = 0;
     } else if (typeof rtrim !== "number" || rtrim % 1 !== 0 || rtrim < 0) {
       throw new Error("rtrim must be a non-negative integer, got: " + rtrim);
     }
-    if (typeof nsites !== "undefined") {
-      if (typeof nsites !== "number" || nsites <= 0) {
+    if (nsites != null) {
+      if (typeof nsites !== "number" || nsites < 0) {
         throw new Error("nsites must be a positive number, got: " + nsites);
+      } else if (nsites == 0) {
+        nsites = null;
       }
     }
-    if (typeof evalue !== "undefined") {
+    if (evalue != null) {
       if (typeof evalue === "number") {
         if (evalue < 0) {
           throw new Error("evalue must be a non-negative number, got: " + evalue);
@@ -936,14 +938,14 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
       this.alph_length = data["alph_length"];
       this.motif_length = data["motif_length"];
       this.pspm = data["pspm"];
-      if (typeof this.evalue === "undefined") {
-        if (typeof data["evalue"] !== "undefined") {
+      if (this.evalue == null) {
+        if (data["evalue"] != null) {
           this.evalue = data["evalue"];
         } else {
           this.evalue = 0;
         }
       }
-      if (typeof this.nsites === "undefined") {
+      if (this.nsites == null) {
         if (typeof data["nsites"] === "number") {
           this.nsites = data["nsites"];
         } else {
@@ -954,10 +956,10 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
       // assume pspm is a nested array
       this.motif_length = matrix.length;
       this.alph_length = (matrix.length > 0 ? matrix[0].length : 0);
-      if (typeof this.nsites === "undefined") {
+      if (this.nsites == null) {
         this.nsites = 20;
       }
-      if (typeof this.evalue === "undefined") {
+      if (this.evalue == null) {
         this.evalue = 0;
       }
       this.pspm = [];
@@ -979,7 +981,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
         }
       }
       // copy pssm
-      if (typeof pssm !== "undefined") {
+      if (pssm != null) {
         this.pssm = [];
         for (row = 0; row < this.motif_length; row++) {
           this.pssm[row] = [];
