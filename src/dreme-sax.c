@@ -427,7 +427,7 @@ static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
 
   char* names[2] = {"like", "name"};
   int (*parsers[2])(char*, void*) = {ld_multi, ld_str};
-  void *data[2] = {&name, &extends_multi};
+  void *data[2] = {&extends_multi, &name};
   BOOLEAN_T required[2] = {FALSE, FALSE};
   BOOLEAN_T done[2];
   // just so we know later on when reading the background which used to set the alphabet
