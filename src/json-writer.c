@@ -186,6 +186,15 @@ static void convert_string(STR_T* storage, const char* string) {
     case 34: // double quote
       str_append(storage, "\\\"", 2);
       break;
+    case 47: // forward slash
+      if (str_char(storage, -1) == '<') {
+        // escape forward slashes after a '<' because </ is not allowed
+        // within HTML script tags.
+        str_append(storage, "\\/", 2);
+      } else {
+        str_append(storage, "/", 1);
+      }
+      break;
     case 92: // backslash
       str_append(storage, "\\\\", 2);
       break;
