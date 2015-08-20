@@ -173,12 +173,13 @@ typedef double **THETA;
 /* a site */
 typedef struct p_prob *P_PROB;
 typedef struct p_prob {
-  int x;      /* sequence # */
-  int y;      /* position # */
-  BOOLEAN ic;     /* on inverse complement strand */
+  int x;      		/* sequence # */
+  int y;      		/* position # */
+  BOOLEAN ic;     	/* on inverse complement strand */
   BOOLEAN negative;	// TRUE if from control dataset
-  int rank;	// rank when sorted with control sites
-  double prob;      /* INT_LOG(probability of site) */
+  int rank;		// rank when sorted with control sites
+  double ranksum;	// sum of ranks of primary sites
+  double prob;      	/* INT_LOG(probability of site) */
 } p_prob;
 
 /* a model */

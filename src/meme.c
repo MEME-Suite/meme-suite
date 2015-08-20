@@ -307,7 +307,15 @@ int main(
 #endif 
 
     // Multiply the E-value by the number of starts if needed.
-    if (dataset->objfun == CVDifferential) model->logev += log(n_starts);
+    //if (dataset->objfun == CVDifferential) model->logev += log(n_starts);
+
+    // Set the E-value of the model to the unbiased p-value.
+    if (dataset->objfun == NZDifferential 
+      || dataset->objfun == CVDifferential) {
+      model->logev = model->logpv;
+    }
+//FIXME
+printf("FINAL pv: %g\n", exp(model->logpv));
 
     /* quit if model fails E-value test */
     if (model->logev > log(dataset->evt)) break;

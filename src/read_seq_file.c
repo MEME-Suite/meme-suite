@@ -334,8 +334,8 @@ void add_control_samples (
   set_database_freq_and_entropy(dataset, use_comp);
 
 //FIXME
-printf("ADDED: group0 %d group1 %d group2 %d n %d\n", 
-  dataset->n_group[0], dataset->n_group[1], dataset->n_group[2], dataset->n_samples);
+//printf("ADDED: group0 %d group1 %d group2 %d n %d\n", 
+//  dataset->n_group[0], dataset->n_group[1], dataset->n_group[2], dataset->n_samples);
 } // add_control_samples
 
 /**********************************************************************/
