@@ -148,7 +148,7 @@ if ($db_pattern) {
     # get the background file if it exists
     $bfile = $db . '.bfile' if (-e ($file . '.bfile'));
     # get the number of sequences if it exists
-    if (not defined($nseqs) && -e ($file . '.nseqs')) {
+    if (!defined($nseqs) && -e ($file . '.nseqs')) {
       my ($nseqs_fh, $content);
       sysopen($nseqs_fh, $file . '.nseqs', O_RDONLY);
       $content = do {local $/; <$nseqs_fh>}; #slurp file
