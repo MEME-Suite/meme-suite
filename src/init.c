@@ -46,6 +46,7 @@ static char *datafile = NULL; /* positive examples */
 static char *sf = NULL;   /* name to print for datafile */
 static char *negfile = NULL;  /* negative examples */
 static char *obj = "classic";  /* objective function */
+static char *stat = "mhg";	// statistical test
 static char *bfile = NULL;  /* use default background Markov model file */
 static char *pspfile = NULL; /* use positional priors */
 static BOOLEAN psp2 = FALSE;  /* true if 2-stranded positional priors */
@@ -143,6 +144,7 @@ void init_meme(
 {
   int i, j, cc=0, len, pos;
   OBJTYPE objfun = Classic;    /* type of objective function */
+  TESTTYPE test = mHG;		// use Fisher exact test
   MOTYPE mtype;      /* type of model */
   PTYPE ptype;      /* type of prior */
   PRIORS *priors;       /* the prior probabilities model */
@@ -179,6 +181,8 @@ void init_meme(
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      DATA_OPTN(1, objfun, classic|diff|cv|nz, \tobjective function (default: classic),
        obj = _OPTION_);
+     DATA_OPTN(1, test, mhg|mrs, \t\tstatistical test type (default: mhg),
+       stat = _OPTION_);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
      DATA_OPTN(1, o, <output dir>,
@@ -359,14 +363,24 @@ void init_meme(
   /* get the objective function type */
   if (!strcmp(obj, "classic")) {
     objfun = Classic;
-  } else if (!strcmp(obj, "diff")) {
-    objfun = Differential;
-  } else if (!strcmp(obj, "cv")) {
-    objfun = CVDifferential;
+  } else if (!strcmp(obj, "smhg")) {
+    objfun = SmHG;
   } else if (!strcmp(obj, "nz")) {
-    objfun = NZDifferential;
+    objfun = NZ;
+  } else if (!strcmp(obj, "cv")) {
+    objfun = CV;
   } else {
     fprintf(stderr, "Unknown objective function type %s. \n", obj);
+    exit(1);
+  }
+
+  // Get the statistical test type.
+  if (!strcmp(stat, "mhg")) {
+    test = mHG;
+  } else if (!strcmp(stat, "mrs")) {
+    test = mRS;
+  } else {
+    fprintf(stderr, "Unknown statistical test type %s. \n", obj);
     exit(1);
   }
 
@@ -392,7 +406,7 @@ void init_meme(
     fprintf(stderr, "cvfrac must be in (0, 1)\n");
     exit(1);
   }
-  if (objfun != CVDifferential) cvfrac = 0;
+  if (objfun != CV) cvfrac = 0;
 
   /* check the alphabet and set up default mappings and priors */
   if (!strcmp(alph, "DNA")) {     /* DNA */
@@ -453,8 +467,8 @@ void init_meme(
 
   /* read in the negative dataset if a negative file given */
   if (negfile) {
-    if (objfun != Differential && objfun != CVDifferential && objfun != NZDifferential) {
-      fprintf(stderr, "You must specify '-objfun diff' or '-objfun cv' or '-objfun nz' with '-neg'.\n");
+    if (objfun!=SmHG && objfun!=CV && objfun!=NZ) {
+      fprintf(stderr, "You must specify '-objfun smhg' or '-objfun nz' or '-objfun cv' with '-neg'.\n");
       exit(1);
     }
     neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, TRUE, 0);
@@ -473,9 +487,9 @@ void init_meme(
   }
 
   // Set state variables in dataset(s).
-  if (dataset->objfun == CVDifferential) {
+  if (objfun == CV) {
     set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
-  } else if (dataset->objfun == NZDifferential) {
+  } else if (objfun == NZ) {
     set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
   } else {
     set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
@@ -513,7 +527,9 @@ void init_meme(
 
   // Set the objective function.
   dataset->objfun = objfun;
-  if (neg_dataset)  neg_dataset->objfun = objfun;
+  dataset->test = test;
+  if (neg_dataset) neg_dataset->objfun = objfun;
+  if (neg_dataset) neg_dataset->test = test;
 
   /* initialize the background model */
   init_meme_background(bfile, revcomp, dataset);
@@ -630,7 +646,7 @@ void init_meme(
   // Add the control sequences to the primary dataset if required.
   // Note: this should be done after setting max_nsites.
   //
-  if (objfun == NZDifferential) {
+  if (objfun == NZ) {
     add_control_samples(dataset, neg_dataset, revcomp);
 //FIXME: should write a free method for datasets.
     neg_dataset = NULL;		// Prevent it from ever being freed!

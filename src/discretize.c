@@ -100,6 +100,7 @@ static int get_best_nsites (
   int nsites;					/* optimal number of sites */
   S_POINT *s_points = NULL;			/* for use with align_top...*/
   BOOLEAN classic = (dataset->objfun==Classic);	// Classic meme
+  BOOLEAN use_ranksum = (dataset->test==mRS);
 
   // Return p-value = 1 if min_nsites too large.
   if (min_nsites > n_maxima) {
@@ -152,11 +153,15 @@ static int get_best_nsites (
       RND(log_ev, RNDDIG, log_ev);
       log_pv = log_ev;				// Not real p-value.
     } else {
-      if (model->mtype == Oops) {
+      if (model->mtype == Oops || use_ranksum) {
         // OOPS model uses ranksum test
-        int n = n_maxima + n_neg_maxima;	// number of samples
-        int na = n_maxima;			// number of positives
+	int rank = model->maxima[N-1].rank;
         double ta_obs = model->maxima[N-1].ranksum;	// sum of positive ranks
+//FIXME
+        //int n = n_maxima + n_neg_maxima;	// number of samples
+        // int na = n_maxima;			// number of positives
+        int n = rank;				// number of samples
+        int na = N;				// number of positives
         RSR_T *r = ranksum_from_stats(n, na, ta_obs);
 //FIXME
 //printf("p_left %g p_right %g p_two_tailed %g\n", RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r));
@@ -164,9 +169,9 @@ static int get_best_nsites (
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;				// Not real E-value.
 //FIXME
-printf("w %d i %d n %d na %d ranksum %.0f log_pv %g pv %g LLR %g log_ev %g\n", w, i, n, na, ta_obs, log_pv, exp(log_pv), score, log_ev);
+//printf("w %d i %d n %d na %d ranksum %.0f log_pv %g pv %g LLR %g log_ev %g\n", w, i, n, na, ta_obs, log_pv, exp(log_pv), score, log_ev);
       } else {
-	// non-OOPS models use mHG
+	// non-OOPS models use mHG unless ranksum requested
 	int rank = model->maxima[N-1].rank;
 	int pos = n_maxima;
 	int neg = n_neg_maxima;
@@ -625,7 +630,7 @@ static int meme_mHG(
   restore_seq_groups_to_include(control);
 
 //FIXME
-printf ("\nmeme_mHG: min_nsites %d max_nsites %d n_pos_max %d n_neg_maxima %d\n", min_nsites, max_nsites, n_pos_maxima, n_neg_maxima);
+// printf ("\nmeme_mHG: min_nsites %d max_nsites %d n_pos_max %d n_neg_maxima %d\n", min_nsites, max_nsites, n_pos_maxima, n_neg_maxima);
 
   //
   // sort all maxima (in both datasets together) by site LLR (in Z)
@@ -888,7 +893,8 @@ static int nz_cv_get_width_and_nsites(
   BOOLEAN do_nz = (control == NULL);	// NZ or CV?
 
 //FIXME:
-BOOLEAN debug = TRUE;
+//BOOLEAN debug = TRUE;
+BOOLEAN debug = FALSE;
 
   // Save a copy of the motif.
   THETA theta = model->theta;			// theta of motif
@@ -947,7 +953,7 @@ if (debug) printf("NZ: FOUND_0 i %d  ini_w %d start %d end %d w %d nsites %d log
       double scale = (double) dataset->n_group[1]/dataset->n_samples;
       nsites = meme_mHG(model, dataset, control, E_STEP, 
         FALSE, TRUE, FALSE, TRUE, TRUE, TRUE,
-	scale*min_nsites, scale*max_nsites, &log_pv, &llr);
+	MAX(2,scale*min_nsites), MAX(2,scale*max_nsites), &log_pv, &llr);
 //FIXME:
 if (debug) printf("CV: FOUND_0 i %d  ini_w %d start %d end %d w %d nsites %d log_pv %g llr %g\n", 
   i, ini_w, small_index, big_index, new_w, nsites, log_pv, llr);
@@ -1006,7 +1012,7 @@ if (debug) printf("NZ: FOUND_2 p-value using noise2: ini_w %d w %d offset %d bes
     double scale = (double) dataset->n_group[2]/dataset->n_group[1];
     nsites = meme_mHG(model, dataset, control, E_STEP, 
       FALSE, FALSE, TRUE, TRUE, TRUE, TRUE,
-      scale*best_nsites, scale*best_nsites, &log_pv, &llr);
+      MAX(2,scale*best_nsites), MAX(2,scale*best_nsites), &log_pv, &llr);
     model->logpv = log_pv;			/* FINAL p-value */
 //FIXME
 if (debug) printf("CV: FOUND_2 p-value using holdout2: ini_w %d w %d offset %d best_nsites %d new_nsites %d logpv %g llr %g pv %g ev %g\n", ini_w, model->w, best_start, best_nsites, nsites, log_pv, llr, exp(log_pv), exp(model->logev));
@@ -1066,7 +1072,7 @@ void discretize(
   int i, j;
   MOTYPE mtype = model->mtype;			/* type of model */
   OBJTYPE objfun = dataset->objfun;		// objective function
-  BOOLEAN classic = (objfun==Classic);		// Classic meme
+  BOOLEAN classic = (objfun == Classic);	// Classic meme
 
   /* 
     set initial and minimum allowed widths
@@ -1078,7 +1084,7 @@ void discretize(
     create space for the maxima from both datasets
   */
   int n_maxima = (mtype==Tcm) ? ps(dataset, min_w) : dataset->n_samples;
-  if (objfun != Classic && objfun != NZDifferential) {
+  if (objfun != Classic && objfun != NZ) {
     n_maxima += (mtype==Tcm) ? ps(neg_dataset, min_w) : neg_dataset->n_samples;
   }
 //FIXME
@@ -1091,11 +1097,11 @@ void discretize(
   int best_off = 0;
   if (classic) {
     best_off = classic_get_width_and_nsites(model, dataset, E_STEP);
-  } else if (objfun==Differential) {
+  } else if (objfun==SmHG) {
     best_off = diff_get_width_and_nsites(model, dataset, neg_dataset, E_STEP);
-  } else if (objfun==CVDifferential) {
+  } else if (objfun==CV) {
     best_off = nz_cv_get_width_and_nsites(model, dataset, neg_dataset, E_STEP);
-  } else if (objfun==NZDifferential) {
+  } else if (objfun==NZ) {
     best_off = nz_cv_get_width_and_nsites(model, dataset, NULL, E_STEP);
   } else {
     fprintf(stderr, "\nUnknown type of objective function.\n");

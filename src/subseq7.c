@@ -647,7 +647,7 @@ int align_top_subsequences(
   double wN;				/* weighted number of sites */
   double score;				/* score for start */
   double min_ic = dataset->min_ic;	/* min. per-column IC */
-  BOOLEAN classic = dataset->objfun == Classic;	/* use classic MEME algorithm */
+  BOOLEAN classic = (dataset->objfun==Classic);	/* use classic MEME algorithm */
 
   /* initialize letter counts to 0 */
   wN = 0;				/* weighted number of sites */

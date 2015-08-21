@@ -57,7 +57,10 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Protein} STYPE;
 
 /* type of objective function */
-typedef enum {Classic, Differential, CVDifferential, NZDifferential} OBJTYPE;
+//FIXME
+//typedef enum {Classic, SmHG, CVmHG, NZmHG, CVmRS, NZmRS} OBJTYPE;
+typedef enum {Classic, SmHG, CV, NZ} OBJTYPE;
+typedef enum {mHG, mRS} TESTTYPE;
 
 /* type of objective function for use during branching search */
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
@@ -79,7 +82,7 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 /* number of occurrences of a motif based on dataset, w, lambda */
 #define nsites(d, w, l) ((l) * ps(d, w))
 
-// scale min/max nsites based on dataset group; sets smin and smax
+// scale min/max nsites based on dataset group
 #define scale_min_nsites_to_group(d, g, min) \
   MAX(2, (int) (((double) (d)->n_group[g]/(d)->n_samples) * (min) + 0.5))
 #define scale_max_nsites_to_group(d, g, max) \
@@ -377,6 +380,7 @@ typedef struct Dataset {
   char *negfile;		/* name of negative examples file */
   char *command;		/* command line */
   OBJTYPE objfun;		/* objective function */
+  TESTTYPE test;		/* type of statistical test: Fisher (mHG) or rank-sum (mRS). */
   double cvfrac;		/* hold-out fraction of sequences for CV */
   THETA pairwise;		/* contains score matrix for pairwise scores */
   double min_ic;		/* min per-column information content */

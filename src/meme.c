@@ -306,14 +306,8 @@ int main(
     fprintf(stderr, "%d: past few sites\n", mpMyID()); fflush(stderr);
 #endif 
 
-    // Multiply the E-value by the number of starts if needed.
-    //if (dataset->objfun == CVDifferential) model->logev += log(n_starts);
-
     // Set the E-value of the model to the unbiased p-value.
-    if (dataset->objfun == NZDifferential 
-      || dataset->objfun == CVDifferential) {
-      model->logev = model->logpv;
-    }
+    if (dataset->objfun==NZ || dataset->objfun==CV) model->logev = model->logpv;
 //FIXME
 printf("FINAL pv: %g\n", exp(model->logpv));
 
@@ -474,7 +468,7 @@ printf("FINAL pv: %g\n", exp(model->logpv));
 #endif
 
     // Remove control samples from the primary dataset if needed.
-    if (dataset->objfun == NZDifferential) dataset->n_samples = dataset->n_group[0];
+    if (dataset->objfun==NZ) dataset->n_samples = dataset->n_group[0];
 
     print_meme_file_xml(
       model,
@@ -688,7 +682,7 @@ static BOOLEAN save_candidate(
 )
 {
   int w = model->w;			/* final motif w */
-  BOOLEAN classic = dataset->objfun == Classic;	// Classic meme
+  BOOLEAN classic = (dataset->objfun==Classic);	// Classic meme
 
   /* objective function value */
   double sig = model->logev;

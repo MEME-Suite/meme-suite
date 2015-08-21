@@ -95,7 +95,7 @@ S_POINT *get_starts(
   double max_nsites = model->max_nsites;        // max. allowed sites
 
   // Scale min/max nsites to reduce when doing CV to account for holdout sets.
-  if (dataset->objfun == CVDifferential) {
+  if (dataset->objfun == CV) {
     if (model->mtype == Oops) {
       min_nsites = max_nsites = dataset->n_group[0];
     } else {

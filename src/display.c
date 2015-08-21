@@ -1378,7 +1378,7 @@ void print_dataset_summary (
   /*   print table columns */
   pcol = 0;
 //FIXME This is where we should use the original unsorted sample order.
-  int n_samples = (dataset->objfun == NZDifferential) ? dataset->n_group[0] : dataset->n_samples;
+  int n_samples = (dataset->objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
   for (i=0; i<n_samples; i++) {
     SAMPLE *sample = dataset->samples[i];
     char *sample_name = sample->sample_name;
@@ -1436,9 +1436,12 @@ void print_command_summary(
     dataset->command,
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Classic) ?  "E-value of product of p-values"
-      : (dataset->objfun == Differential) ? "mHG"
-        : (dataset->objfun == CVDifferential) ? "Cross-validated mHG"
-          : "Unknown objective function",
+      : (dataset->objfun == SmHG) ? "SmHG"
+        : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
+          : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
+	    : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
+	      : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
+                : "Unknown objective function",
     model->min_w, model->max_w, dataset->min_ic);
   if (dataset->ma_adj) {
     fprintf(
@@ -1989,7 +1992,8 @@ static void print_meme_training_set_xml(
   fprintf(outfile, "</ambigs>\n");
   // Print sequences in training set
 //FIXME This is where we should use the original unsorted sample order.
-  int n_samples = (dataset->objfun == NZDifferential) ? dataset->n_group[0] : dataset->n_samples;
+  int n_samples = (dataset->objfun==NZ) 
+    ? dataset->n_group[0] : dataset->n_samples;
   for(i = 0; i < n_samples; i++) {
     SAMPLE *s = dataset->samples[i];
     char *name = s->sample_name;
@@ -2070,9 +2074,12 @@ static void print_meme_model_xml(
     xmlify(hostname, buffer, false),
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Classic) ?  "E-value of product of p-values"
-      : (dataset->objfun == Differential) ? "mHG"
-        : (dataset->objfun == CVDifferential) ? "Cross-validated mHG"
-          : "Unknown objective function",
+      : (dataset->objfun == SmHG) ? "SmHG"
+        : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
+          : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
+	    : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
+	      : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
+                : "Unknown objective function",
     model->min_w, model->max_w, dataset->min_ic
   );
   if (dataset->ma_adj) {

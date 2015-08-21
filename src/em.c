@@ -158,9 +158,9 @@ void em(
      Include all primary samples in this final M_STEP if doing CV.
      Include only group 0 primary samples in this final M_STEP if doing NZ.
   */
-  if (dataset->objfun == CVDifferential) {
+  if (dataset->objfun==CV) {
     set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
-  } else if (dataset->objfun == NZDifferential) {
+  } else if (dataset->objfun==NZ) {
     set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
   } 
   M_STEP(model, dataset, priors, wnsites);
