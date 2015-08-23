@@ -334,6 +334,7 @@ typedef struct Dataset {
   int n_samples;		/* total number samples */
   int n_group[3];		/* number samples in groups 0, 1, 2 */
   SAMPLE **samples;		/* array of (pointers to) samples */
+  SAMPLE **input_order;		// samples in input order
   double *seq_weights;		// array of sequence weights from input file
   int n_wgts;			// number of sequence weights given
   long max_slength;		/* maximum length of sequences */

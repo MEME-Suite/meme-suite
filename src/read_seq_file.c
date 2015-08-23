@@ -1,12 +1,7 @@
-/*
- * $Id$
- * 
- */
-
 /***********************************************************************
 *								       *
 *	MEME++							       *
-*	Copyright 1994-2008, The Regents of the University of California    *
+*	Copyright 1994-2015, The Regents of the University of California    *
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/
@@ -89,6 +84,22 @@ void set_database_freq_and_entropy(
   BOOLEAN use_comp  		/* use complementary strands, too */
 );
 
+static inline int compare_samples_by_res (
+  const void *elem1,
+  const void *elem2
+);
+
+static inline int compare_res(
+  const char *res1,
+  int len1,
+  const char *res2,
+  int len2
+);
+
+static void free_sample(
+  SAMPLE *s			// sample to free
+);
+
 static SAMPLE *create_sample(
   char *alpha,		/* the alphabet */
   long length,		/* length of sequence */
@@ -167,7 +178,6 @@ DATASET *read_seq_file(
   dataset->max_slength = 0;
   dataset->min_slength = 10000000;
 
-
   /* open data file */
   FILE *data_file;			/* file pointer */
   if (file_name == NULL) {
@@ -183,7 +193,6 @@ DATASET *read_seq_file(
     data_file = stdin;
   }
 
-  int n_samples=0;		/* number of samples read */
   while (read_sequence(data_file, &sample_name, &sample_de, &sequence, 
     &length)) {
 
@@ -206,10 +215,9 @@ DATASET *read_seq_file(
 	continue;
       }
     } else {
+      // Don't fee sample_name since the hash table doesn't copy it.
       hash_insert_str(sample_name, ht_seq_names);  /* put name in hash table */
     }
-
-    n_samples++;
 
     HASH_TABLE_ENTRY *hash_entry; // needed to add pointer to sample
 
@@ -254,18 +262,11 @@ DATASET *read_seq_file(
   } /* sequences */
   if (length < 0) error = TRUE;			/* read_sequence error */
   
-  /* resize the array of samples */
-  if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
-
   /* check that datafile contained at least one sample */
   if (!error) {
-    if (n_samples == 0) {
+    if (dataset->n_samples == 0) {
       fprintf(stderr, "No sequences found in file `%s'.  Check file format.\n",
 	      file_name);
-      error = TRUE;
-    } else if (dataset->n_samples == 0) {
-      fprintf(stderr, 
-        "No sequences sampled.  Use different seed or higher seqfrac.\n");
       error = TRUE;
     }
   }
@@ -273,6 +274,29 @@ DATASET *read_seq_file(
   /* exit if there was an error */
   if (error) exit(1);
 
+  /* resize the array of samples */
+  if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
+
+  //
+  // Create an array containing pointers to the samples in their
+  // input order.  Sort the original samples.  
+  // Randomize the order of the samples after sorting to avoid artefacts.
+  //
+  int n = dataset->n_samples;
+  SAMPLE **samples = dataset->samples;
+  // Save a copy of the sample list in the input order.
+  dataset->input_order = NULL;
+  Resize(dataset->input_order, n, SAMPLE*);
+  memcpy(dataset->input_order, samples, n*sizeof(SAMPLE*));
+  // Sort the samples alphabetically by their integer-encoding,
+  // accounting for the possibility of two strands.
+  qsort(samples, n, sizeof(SAMPLE*), compare_samples_by_res);
+  // Shuffle the order of the sorted SAMPLE pointers using Fisher-Yates.
+  SAMPLE *tmp;
+  for (i = n - 1; i > 0; i--) {
+    j = drand48() * (i + 1);
+    tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; // swap 
+  }
   // Set the frequencies and entropies of the database.
   set_database_freq_and_entropy(dataset, use_comp);
 
@@ -443,26 +467,129 @@ void shuffle_dataset_letters(
     for (i=0; i<n_samples; i++){		/* sequence */
       SAMPLE *s = samples[i];
       int length = s->length;
-      char *sample_name = s->sample_name;
-      char *de = s->descript;
-      char *seq = s->seq;
-      // Create space for shuffled copy of sequence.
-      char *shuf = NULL;
-      Resize(shuf, length+1, char);
-      shuf[length] = '\0';
-      ushuffle1(seq, length, kmer);
-      // Replace sample with a shuffled version.
+      // Replace the sequence with its reverse complement if it is smaller.
+      // Need to do this on the integer-encoded sequence due to aliases.
+      if (revcomp && compare_res(s->resic, s->length, s->res, s->length) < 0) {
+	char *rc = NULL;
+	Resize(rc, length+1, char);
+        for (j=0, k=length-1; j<length; j++, k--) rc[j] = comp_dna(s->seq[k]);
+        rc[length] = '\0';
+        SAMPLE *new = create_sample(dataset->alphabet, s->length, s->sample_name, rc, s->descript, revcomp);
+        myfree(s);				// free larger sample
+        s = new;				// replace the sample
+      }
       // Create the new sample name.
-      char *name = NULL;
-      Resize(name, strlen(sample_name) + pad + 14, char);
-      sprintf(name, "%s_shuf_%d", sample_name, i_copy);
+      char *name = NULL; Resize(name, strlen(s->sample_name) + pad + 14, char);
+      sprintf(name, "%s_shuf_%d", s->sample_name, i_copy);
       // Create a shuffled copy of the sequence.
+      char *shuf = NULL; Resize(shuf, length+1, char);
+      shuf[length] = '\0';
+      ushuffle1(s->seq, length, kmer);
       ushuffle2(shuf);
       // Create a new sample.
-      samples[i] = create_sample(dataset->alphabet, length, name, shuf, de, revcomp);
+      SAMPLE *new = create_sample(dataset->alphabet, length, name, shuf, s->descript, revcomp);
+      // Replace sample with a shuffled version.
+      samples[i] = new;
+      free_sample(s);				// free old sample
     }
   }
-} //shuffle_dataset_letters
+} // shuffle_dataset_letters
+
+/**********************************************************************/
+/*
+	compare_res
+
+	Compare integer-encoded sequences.
+*/
+/**********************************************************************/
+static inline int compare_res(
+  const char *res1,
+  int len1,
+  const char *res2,
+  int len2
+)
+{
+  int i;
+  int len = MIN(len1, len2);
+  for (i=0; i<len; i++) {
+    if (res1[i] < res2[i]) {
+      return(-1);
+    } else if (res1[i] > res2[i]) {
+      return(+1);
+    }
+  }
+  // res1 == res2
+  if (len1 < len2) {
+    return(-1);
+  } else if (len1 > len2) {
+    return(+1);
+  } else {
+    return(res1 < res2);		// Break ties using address.
+  }
+} // compare_res
+
+/**********************************************************************/
+/*
+	compare_samples_by_res
+
+	Compare two samples based on their integer-coded sequences.
+*/
+/**********************************************************************/
+static inline int compare_samples_by_res (
+  const void *elem1,
+  const void *elem2
+)
+{
+  const char *res1 = (*(SAMPLE **)elem1)->res;
+  const char *resic1 = (*(SAMPLE **)elem1)->resic;
+  const int len1 = (*(SAMPLE **)elem1)->length;
+
+  const char *res2 = (*(SAMPLE **)elem2)->res;
+  const char *resic2 = (*(SAMPLE **)elem2)->resic;
+  const int len2 = (*(SAMPLE **)elem2)->length;
+
+  // Replace res with MIN(res, resic) to make 
+  // comparison insensitive to strand given.
+  if (resic1 && compare_res(resic1, len1, res1, len1) < 0) res1 = resic1;
+  if (resic2 && compare_res(resic2, len2, res2, len2) < 0) res2 = resic2;
+
+  // Now compare the integer-encoded sequences.
+  return (compare_res(res1, len1, res2, len2));
+} // compare_samples_by_res
+
+/**********************************************************************/
+/*
+	free_sample
+*/
+/**********************************************************************/
+static void free_sample(
+  SAMPLE *s			// sample to free
+)
+{
+  BOOLEAN revcomp = (s->resic != NULL);
+  myfree(s->sample_name);
+  myfree(s->descript);
+  myfree(s->seq);
+  myfree(s->res);
+  myfree(s->resic);
+  myfree(s->weights);
+  myfree(s->not_o);
+  myfree(s->log_not_o);
+  myfree(s->pY);
+  myfree(s->pYic);
+  if (revcomp) {
+    s->z -= s->length;
+    s->log_psp -= s->length;
+  }
+  myfree(s->z);
+  myfree(s->psp_original);
+  myfree(s->log_psp);
+  myfree(s->counts);
+  myfree(s->logcumback);
+  myfree(s->sites);
+
+  myfree(s);
+} // free_sample
 
 /**********************************************************************/
 /*
@@ -498,15 +625,19 @@ static SAMPLE *create_sample(
   new1 = (SAMPLE *) mymalloc(sizeof(SAMPLE));
 
   /* assign the name and sequence data */
-  new1->sample_name = name;
-  new1->descript = descript;
+  new1->sample_name = strdup(name);
+  new1->descript = strdup(descript);
   new1->length = length;
   new1->seq = strdup(sequence);
   new1->sw = 1;
 
   /* set up encoded version of sequence and weights */
   new1->res = (char *) mymalloc(length * (int) sizeof(char));
-  new1->resic = (char *) mymalloc(length * (int) sizeof(char));
+  if (revcomp) {
+    new1->resic = (char *) mymalloc(length * (int) sizeof(char));
+  } else {
+    new1->resic = NULL;
+  }
   new1->weights = (double *) mymalloc(length * (int) sizeof(double));
   for (i=0; i<length; i++) { 
     int c = (int) sequence[i];

@@ -1,12 +1,7 @@
-/*
- * $Id$
- * 
- */
-
 /***********************************************************************
 *								       *
 *	MEME++							       *
-*	Copyright 1994-2006, the Regents of the University of California*
+*	Copyright 1994-2015, the Regents of the University of California*
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/

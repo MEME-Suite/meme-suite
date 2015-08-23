@@ -545,9 +545,6 @@ void init_meme(
     exit(1);
   }
 
-  /* Calculate optimal split points for this dataset; no-op if non-parallel */
-  balance_loop(dataset->samples, dataset->n_samples);
-
   /* read in known motifs file */
   if (mfile) {
     FILE  *fdata = fopen(datafile, "r"); //FIXME CEG check for errors
@@ -651,6 +648,10 @@ void init_meme(
 //FIXME: should write a free method for datasets.
     neg_dataset = NULL;		// Prevent it from ever being freed!
   }
+
+  /* Calculate optimal split points for this dataset; no-op if non-parallel */
+  // Note: This must come after adding in control samples.
+  balance_loop(dataset->samples, dataset->n_samples);
 
   /* check that no sequence too short */
   if (dataset->min_slength < MIN_W) {
