@@ -462,7 +462,7 @@ void init_meme(
   alength = setup_hash_alph(alphabet);
 
   // Read the primary dataset and set up globals.
-  dataset = read_seq_file(datafile, alphabet, revcomp, FALSE, cvfrac);
+  dataset = read_seq_file(datafile, alphabet, revcomp, FALSE);
   if (!dataset) exit(1);
 
   /* read in the negative dataset if a negative file given */
@@ -471,20 +471,102 @@ void init_meme(
       fprintf(stderr, "You must specify '-objfun smhg' or '-objfun nz' or '-objfun cv' with '-neg'.\n");
       exit(1);
     }
-    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, TRUE, 0);
+    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, TRUE);
     if (!neg_dataset) exit(1);
-    neg_dataset->pal = dataset->pal;
-    neg_dataset->back = dataset->back;
   }
 
   // Create a control dataset if none provided by reading
   // in a new copy of the primary dataset and shuffling preserving 2-mers.
   if (! objfun == Classic && ! neg_dataset) {
     fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
-    neg_dataset = read_seq_file(datafile, alphabet, revcomp, TRUE, 0);
+    neg_dataset = read_seq_file(datafile, alphabet, revcomp, TRUE);
     int kmer = 2;
     shuffle_dataset_letters(neg_dataset, 2, revcomp);
   }
+
+  //
+  // Add the control sequences to the primary dataset if required.
+  // Note: this should be done after setting max_nsites.
+  //
+  if (objfun == NZ) {
+    add_control_samples(dataset, neg_dataset, revcomp);
+    neg_dataset = NULL;		// Prevent it from ever being freed!
+  }
+
+  /* initialize the background model */
+  init_meme_background(bfile, revcomp, dataset);
+  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset);
+
+  // Sort the samples alphabetically by their integer-encoding,
+  // accounting for the possibility of two strands.
+  SAMPLE **samples = dataset->samples;
+  qsort(samples, dataset->n_samples, sizeof(SAMPLE*), compare_samples_by_res);
+
+  // Shuffle the order of the sorted SAMPLE pointers using Fisher-Yates.
+  SAMPLE *tmp;
+  for (i=dataset->n_samples-1; i>0; i--) {
+    j = drand48() * (i + 1);
+    tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; // swap 
+  }
+
+  // Put the last (after shuffling order) samples in the hold-out groups for CV.
+  if (objfun == CV) {
+    int n = dataset->n_samples;
+    int h1 = (1-cvfrac) * n;		// split 50:50
+    int h2 = (1 - cvfrac/2) * n;
+    int c1 = h2-h1;
+    int c2 = n-h2;
+    // Check that there are enough samples left for CV.
+//FIXME: how large should the limit be?
+#define CVMIN 5
+    fprintf(stderr, "CV: n %d size1 %d size2 %d\n", n, c1, c2);
+    if (n < 3*CVMIN) {
+      fprintf(stderr, 
+        "You can only use '-cv' if the dataset has at least %d sequences.\n", 3*CVMIN);
+      exit(1);
+    }
+    if (c1 < CVMIN || c2 < CVMIN) {
+      double min_cvfrac = (2.0*CVMIN)/n;
+      fprintf(stderr, 
+        "You must specify '-cvfrac <cvfrac>' at least %g with this dataset.\n", min_cvfrac);
+      exit(1);
+    }
+    dataset->n_group[0] -= c1+c2;	// removed from Group 0
+    dataset->n_group[1] = c1;
+    dataset->n_group[2] = c2; 
+    for (i=h1; i<h2; i++) dataset->samples[i]->group = 1;
+    for (i=h2; i<n; i++) dataset->samples[i]->group = 2;
+  }
+
+  // Set the high-water mark for restricting the total number of seeds tested.
+  // Note: Does not include holdout sets in CV mode.
+  // Note: uses min_w as requested by user which may get reset below.
+//FIXME:
+#define MAX_SEEDS 6002
+  int n_seed_seqs = (objfun==CV) ? dataset->n_group[0] : dataset->n_samples;
+  dataset->last_seed_seq = n_seed_seqs - 1;
+  dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length;
+  if (dataset->total_res > MAX_SEEDS) {
+    // Find where the last seed of the minimum width would start.
+    int total_res = 0;
+    for (i=0; i<n_seed_seqs; i++) {
+      int slen = dataset->samples[i]->length;
+      if (total_res + slen > MAX_SEEDS) {
+        dataset->last_seed_seq = i;
+        dataset->last_seed_pos = MAX_SEEDS - total_res - 1;
+        break;
+      }
+      total_res += slen;
+    }
+    n_seed_seqs = dataset->last_seed_seq + 1;
+  }
+//FIXME
+  fprintf(stderr, "SEEDS: highwater mark: seq %d pos %d\n", 
+    dataset->last_seed_seq, dataset->last_seed_pos);
+
+  // Load balance the search for starting points in parallel mode.
+  // Note: This must come after adding in control samples.
+  balance_loop(dataset->samples, n_seed_seqs);
 
   // Set state variables in dataset(s).
   if (objfun == CV) {
@@ -530,10 +612,6 @@ void init_meme(
   dataset->test = test;
   if (neg_dataset) neg_dataset->objfun = objfun;
   if (neg_dataset) neg_dataset->test = test;
-
-  /* initialize the background model */
-  init_meme_background(bfile, revcomp, dataset);
-  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset);
 
   /* reset the current alphabet since it may be clobbered by the above */
   (void) setup_hash_alph(alphabet);
@@ -639,20 +717,6 @@ void init_meme(
     fprintf(stderr, "<wnsites> must be in range [0..1).\n"); exit(1);
   }
 
-  //
-  // Add the control sequences to the primary dataset if required.
-  // Note: this should be done after setting max_nsites.
-  //
-  if (objfun == NZ) {
-    add_control_samples(dataset, neg_dataset, revcomp);
-//FIXME: should write a free method for datasets.
-    neg_dataset = NULL;		// Prevent it from ever being freed!
-  }
-
-  /* Calculate optimal split points for this dataset; no-op if non-parallel */
-  // Note: This must come after adding in control samples.
-  balance_loop(dataset->samples, dataset->n_samples);
-
   /* check that no sequence too short */
   if (dataset->min_slength < MIN_W) {
     fprintf(stderr,
@@ -675,6 +739,7 @@ void init_meme(
       "maxw > length of shortest sequence (%ld).", dataset->min_slength);
     fprintf(stderr, "  Setting maxw to %d.\n", max_w);
   }
+
   /* all models: limit max_w to longest seq */
   if (max_w > dataset->max_slength) {
     max_w = dataset->max_slength;
@@ -741,6 +806,7 @@ void init_meme(
 
   /* flag search for palindromes */
   dataset->pal = pal;
+  if (neg_dataset) neg_dataset->pal = pal;
 
   /* get the type of mapping between sequences and thetas */
   if (!strcmp(mapname, "uni")) {

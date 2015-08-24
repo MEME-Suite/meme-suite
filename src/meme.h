@@ -403,6 +403,8 @@ typedef struct Dataset {
   // State variables.
   BOOLEAN skip[3];		// Which sequence groups to skip (0=main; 1,2: holdout/noise).
   BOOLEAN save_skip[3];		// Saves previous state of skip[].
+  int last_seed_seq;		// Last sequence to search for seeds.
+  int last_seed_pos;		// Last position to search for seeds.
   int imotif;                   /* # of the current motif being elucidated */
 } DATASET;
 

@@ -84,11 +84,6 @@ void set_database_freq_and_entropy(
   BOOLEAN use_comp  		/* use complementary strands, too */
 );
 
-static inline int compare_samples_by_res (
-  const void *elem1,
-  const void *elem2
-);
-
 static inline int compare_res(
   const char *res1,
   int len1,
@@ -149,8 +144,7 @@ DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
   char *alpha,			/* alphabet used in sequences */
   BOOLEAN use_comp,		/* use complementary strands, too */
-  BOOLEAN ignore_dup,		// allow duplicate names
-  double cvfrac   		/* hold-out fraction of input sequences for CV */
+  BOOLEAN ignore_dup 		// allow duplicate names
 )
 {
   int i, j;
@@ -225,19 +219,8 @@ DATASET *read_seq_file(
     SAMPLE *sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
     if (sample == NULL) {error = TRUE; continue;}
 
-    // Randomly decide whether sequence is in a CV hold-out set.
-    if (cvfrac > 0 && drand48() <= cvfrac) {	// put cvfrac in CV holdout sets
-      if (drand48() <= 0.5) {			// 1/2 for nsites
-        sample->group = 1;
-        dataset->n_group[1]++;
-      } else {					// 1/2 for p-value
-        sample->group = 2;
-        dataset->n_group[2]++;
-      }
-    } else {
-      sample->group = 0;
-      dataset->n_group[0]++;
-    }
+    // All samples are in Group 0 initially.
+    sample->group = 0;
 
     /* record maximum length of actual sequences */
     dataset->max_slength = MAX(sample->length, dataset->max_slength);
@@ -274,29 +257,20 @@ DATASET *read_seq_file(
   /* exit if there was an error */
   if (error) exit(1);
 
-  /* resize the array of samples */
+  /* resize the array of samples and intialize the size of Group 0*/
   if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
+  dataset->n_group[0] = dataset->n_samples;
 
   //
   // Create an array containing pointers to the samples in their
-  // input order.  Sort the original samples.  
-  // Randomize the order of the samples after sorting to avoid artefacts.
-  //
+  // input order.  
   int n = dataset->n_samples;
   SAMPLE **samples = dataset->samples;
   // Save a copy of the sample list in the input order.
   dataset->input_order = NULL;
   Resize(dataset->input_order, n, SAMPLE*);
   memcpy(dataset->input_order, samples, n*sizeof(SAMPLE*));
-  // Sort the samples alphabetically by their integer-encoding,
-  // accounting for the possibility of two strands.
-  qsort(samples, n, sizeof(SAMPLE*), compare_samples_by_res);
-  // Shuffle the order of the sorted SAMPLE pointers using Fisher-Yates.
-  SAMPLE *tmp;
-  for (i = n - 1; i > 0; i--) {
-    j = drand48() * (i + 1);
-    tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; // swap 
-  }
+
   // Set the frequencies and entropies of the database.
   set_database_freq_and_entropy(dataset, use_comp);
 
@@ -535,7 +509,7 @@ static inline int compare_res(
 	Compare two samples based on their integer-coded sequences.
 */
 /**********************************************************************/
-static inline int compare_samples_by_res (
+inline int compare_samples_by_res (
   const void *elem1,
   const void *elem2
 )
