@@ -679,8 +679,9 @@ static void print_block_diagrams(
   fprintf(outfile, f, MSN, "SEQUENCE NAME", "", "COMBINED P-VALUE", "MOTIF DIAGRAM");
   fprintf(outfile, f, MSN, "-------------", "", "----------------", "-------------");
 
-  for (i=0; i<dataset->n_samples; i++) {
-    //SAMPLE *s = dataset->samples[i];
+  // Handle noise samples in NZ mode.
+  int n = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
+  for (i=0; i<n; i++) {
     SAMPLE *s = dataset->input_order[i];
     char *name = s->sample_name;
     int lseq = s->length;
@@ -749,8 +750,9 @@ static void print_meme_scanned_sites_xml(
     "<scanned_sites_summary p_thresh=\"%.4f\">\n",
     m_thresh
   );
-  for (i_seq =0; i_seq <dataset->n_samples; i_seq ++) {
-    //SAMPLE *s = dataset->samples[i_seq ];
+  // Handle noise samples in NZ mode.
+  int n = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
+  for (i_seq=0; i_seq<n; i_seq++) {
     SAMPLE *s = dataset->input_order[i_seq ];
     char *name = s->sample_name;
     int lseq = s->length;
@@ -1101,8 +1103,7 @@ void print_zij(
 {
   int i, j;
   int n_samples = dataset->n_samples;
-  //SAMPLE **samples = dataset->samples;
-  SAMPLE **samples = dataset->input_order;
+  SAMPLE **samples = dataset->samples;
   FILE *out=stdout;
 
   fprintf(out, "z_ij: lambda=%f ll=%f\n", model->lambda, model->ll);
@@ -1150,8 +1151,7 @@ void print_wij(
 {
   int i,j;
   int n_samples = dataset->n_samples;
-  //SAMPLE **samples = dataset->samples;
-  SAMPLE **samples = dataset->input_order;
+  SAMPLE **samples = dataset->samples;
 
   printf("w_ij:\n");
   for (i=0; i<n_samples; i++) {               /* sequence */
@@ -1381,10 +1381,9 @@ void print_dataset_summary (
 
   /*   print table columns */
   pcol = 0;
-//FIXME This is where we should use the original unsorted sample order.
-  int n_samples = (dataset->objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
+  // Handle noise samples in NZ mode.
+  int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
   for (i=0; i<n_samples; i++) {
-    //SAMPLE *sample = dataset->samples[i];
     SAMPLE *sample = dataset->input_order[i];
     char *sample_name = sample->sample_name;
     double wgt = sample->sw;
@@ -1996,11 +1995,9 @@ static void print_meme_training_set_xml(
   }
   fprintf(outfile, "</ambigs>\n");
   // Print sequences in training set
-//FIXME This is where we should use the original unsorted sample order.
-  int n_samples = (dataset->objfun==NZ) 
-    ? dataset->n_group[0] : dataset->n_samples;
+  // Handle noise samples in NZ mode.
+  int n_samples = (dataset->objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
   for(i = 0; i < n_samples; i++) {
-    //SAMPLE *s = dataset->samples[i];
     SAMPLE *s = dataset->input_order[i];
     char *name = s->sample_name;
     fprintf(

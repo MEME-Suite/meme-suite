@@ -170,6 +170,7 @@ void subseq7(
 
     if (lseq < w) continue;			/* shorter than motif */
     skip_sample_if_required(dataset, s);
+    if (iseq > dataset->last_seed_seq) continue;	// limit seed words
 
 #ifdef PARALLEL
     if (mpMyID() == 0)
@@ -197,6 +198,8 @@ void subseq7(
       each as "starting points" (inital values) for theta
     */
     for (ioff = init_off; ioff <= max_off; ioff++) {/* subsequence */ 
+      // limit seed words
+      if (iseq == dataset->last_seed_seq && ioff > dataset->last_seed_pos) break; 
       /* warning: always do the next step; don't ever
          "continue" or the value of pY will not be correct since
          it is computed based the previous value 
@@ -558,7 +561,7 @@ static int local_max(
         pY_compare
 
         Compare the pY of two start sequences.  Return <0 0 >0
-        if the first pY is <, =, > the first pY.
+        if the second pY is <, =, > than the first pY.
 */
 /**********************************************************************/
 int pY_compare(

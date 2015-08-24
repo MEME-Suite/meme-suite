@@ -72,7 +72,8 @@ static void debug_print_maxima(
 
 	Find the value of nsites that minimizes the significance of the
 	log likelihood ratio (classic) or Fisher exact test.
-	If using Fisher exact test, choose largest LLR to break ties on
+	If using Fisher exact test, break ties using largest nsites, then
+        largest LLR.
 	significance.
 
 	Returns nsites; sets the column scores, best log p-value,
@@ -97,7 +98,8 @@ static int get_best_nsites (
   int i;
   MOTYPE mtype = model->mtype;			/* type of model */
   int n_nsites; 				/* number of different nsites */
-  int nsites;					/* optimal number of sites */
+  int nsites;					/* number of sites */
+  int best_nsites;				// best value of nsites
   S_POINT *s_points = NULL;			/* for use with align_top...*/
   BOOLEAN classic = (dataset->objfun==Classic);	// Classic meme
   BOOLEAN use_ranksum = (dataset->test==mRS);
@@ -141,8 +143,8 @@ static int get_best_nsites (
   */
   *best_llr = -BIG;
   *best_log_ev = BIG;
-  nsites = 0;
-  for (i=0; i<n_nsites; i++) {			/* nsites */
+  best_nsites = 0;
+  for (i=0; i<n_nsites; i++) {			/* starting points */
     double score = s_points[i].score;		/* Classic: -log_pop; Otherwise: llr */
     int N = s_points[i].nsites0;
     double wN = s_points[i].wgt_nsites; 
@@ -182,7 +184,7 @@ static int get_best_nsites (
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;				// Not real E-value.
 //FIXME
-//printf("w %d i %d rank %d pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g log_ev %g\n", w, i, rank, pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score, log_ev);
+printf("w %d nsites %d rank %d pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g log_ev %g\n", w, N, rank, pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score, log_ev);
       }
     }
 
@@ -192,8 +194,9 @@ static int get_best_nsites (
     if ( 
       (classic && RNDEPS < *best_log_ev - log_ev) ||
       (log_ev < *best_log_ev) ||
-      (log_ev == *best_log_ev && score > *best_llr) ) { 
-      nsites = N;				/* number of sites */
+      (log_ev == *best_log_ev && N > best_nsites) ||
+      (log_ev == *best_log_ev && N == best_nsites && score > *best_llr) ) { 
+      best_nsites = N;				/* number of sites */
       *best_log_pv = log_pv;
       *best_log_ev = log_ev;
       *best_llr = score;
@@ -203,7 +206,7 @@ static int get_best_nsites (
 
   myfree(s_points);
 
-  return nsites;
+  return best_nsites;
 } /* get_best_nsites */
 
 /***********************************************************************/
@@ -326,6 +329,36 @@ static void set_pY(
 
 /***********************************************************************/
 /*
+	maxima_compare
+
+	Compare maxima based on "prob".
+        Return >0 if second has the higher probability, then
+	>0 if second is a control and first is a positive, then
+	>0 if second has larger X, then
+	>0 if second has larger Y.
+*/
+/***********************************************************************/
+static int maxima_compare(
+  const void *v1,
+  const void *v2
+)
+{
+  const struct p_prob *s1 = (const struct p_prob *) v1;
+  const struct p_prob *s2 = (const struct p_prob *) v2;
+
+  if (s1->prob != s2->prob) {
+    return(s2->prob > s1->prob ? +1 : -1);
+  } else if (s1->negative != s2->negative) {
+    return(s2->negative ? +1 : -1);
+  } else if (s1->x != s2->x) {
+    return(s2->x - s1->x);
+  } else {
+    return(s2->y - s1->y);
+  }
+} // maxima_compare
+
+/***********************************************************************/
+/*
 	sort_maxima
 
 	The maxima are based on the Z array (probability that a position
@@ -388,8 +421,13 @@ static void sort_maxima(
 
   //
   // Sort the maxima by "prob" which contains Z or LLR of maxima.
+  // Break ties to sort negatives first.  That way the last
+  // positive tied with them will have the best p-value.
+  // This should make p-values (slightly) conservative if nsites is limited.
   //
-  qsort((char *) model->maxima, n_maxima, sizeof(p_prob), pY_compare);
+//FIXME
+  //qsort((char *) model->maxima, n_maxima, sizeof(p_prob), pY_compare);
+  qsort((char *) model->maxima, n_maxima, sizeof(p_prob), maxima_compare);
 
   //
   // Set the ranks of the positive maxima and remove the control maxima if any
@@ -406,6 +444,8 @@ static void sort_maxima(
 //printf("RANKS: i %d j %d rank %d ranksum %g\n", i, j, rank, model->maxima[i].ranksum);
 	model->maxima[j++] = model->maxima[i];
       }
+//FIXME
+      printf("sorted maxima: i %d nsites %d rank %d prob %g type %s =prev? %s\n", i, j, model->maxima[i].rank, model->maxima[i].prob, model->maxima[i].negative ? "neg" : "pos", (i>0 && model->maxima[i].prob==model->maxima[i-1].prob) ? "yes" : "no");
     }
   }
 
@@ -893,8 +933,8 @@ static int nz_cv_get_width_and_nsites(
   BOOLEAN do_nz = (control == NULL);	// NZ or CV?
 
 //FIXME:
-//BOOLEAN debug = TRUE;
-BOOLEAN debug = FALSE;
+BOOLEAN debug = TRUE;
+//BOOLEAN debug = FALSE;
 
   // Save a copy of the motif.
   THETA theta = model->theta;			// theta of motif
@@ -987,7 +1027,7 @@ if (debug) printf("CV: FOUND_0 i %d  ini_w %d start %d end %d w %d nsites %d log
   model->logev = best_log_pv;			// SCORE for comparing models
   model->llr = best_llr;			// LLR of best SCORE
 //FIXME
-if (debug) printf("FOUND_1 NSITES and W using noise1: ini_w %d w %d offset %d nsites %d logev %g llr %g\n", ini_w, model->w, best_start, best_nsites, model->logev, model->llr);
+if (debug) printf("FOUND_1 NSITES and W using noise1: ini_w %d w %d offset %d nsites %d logev %g ev %g llr %g\n", ini_w, model->w, best_start, best_nsites, model->logev, exp(model->logev), model->llr);
 
   if (do_nz) {
     // 
