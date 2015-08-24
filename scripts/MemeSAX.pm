@@ -91,6 +91,7 @@ my $ST_IN_MODEL = [
   {ELE => 'num_positions', CHARS => 1, END => \&_end_ele_num_positions},
   {ELE => 'seed', CHARS => 1, END => \&_end_ele_seed},
   {ELE => 'cvfrac', CHARS => 1, END => \&_end_ele_cvfrac},
+  {ELE => 'maxwords', CHARS => 1, END => \&_end_ele_maxwords},
   {ELE => 'strands', CHARS => 1, END => \&_end_ele_strands},
   {ELE => 'priors_file', CHARS => 1, END => \&_end_ele_priors_file},
   {ELE => 'reason_for_stopping', CHARS => 1, END => \&_end_ele_reason_for_stopping},
@@ -169,6 +170,7 @@ sub new {
 # handle_num_positions
 # handle_seed
 # handle_cvfrac
+# handle_maxwords
 # handle_strands
 # handle_priors_file
 # handle_reason_for_stopping
@@ -655,6 +657,12 @@ sub _end_ele_cvfrac {
   my ($state) = @_;
   my $value = $state->_valid(undef, 'cvfrac', 'value', $num_re);
   $state->_call('handle_cvfrac', $value);
+}
+
+sub _end_ele_maxwords {
+  my ($state) = @_;
+  my $value = $state->_valid(undef, 'maxwords', 'value', $num_re);
+  $state->_call('handle_maxwords', $value);
 }
 
 sub _end_ele_strands {

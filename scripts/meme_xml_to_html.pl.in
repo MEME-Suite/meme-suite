@@ -386,6 +386,11 @@ sub handle_cvfrac {
   my ($info, $cvfrac) = @_;
   $info->{model}->{cvfrac} = $cvfrac;
 }
+# handle_maxwords
+sub handle_maxwords {
+  my ($info, $maxwords) = @_;
+  $info->{model}->{maxwords} = $maxwords;
+}
 # handle_strands
 sub handle_strands {
   my ($info, $strands) = @_;
@@ -684,6 +689,7 @@ sub transform_data {
     handle_num_positions => \&handle_num_positions,
     handle_seed => \&handle_seed,
     handle_cvfrac => \&handle_cvfrac,
+    handle_maxwords => \&handle_maxwords,
     handle_strands => \&handle_strands,
     handle_priors_file => \&handle_priors_file,
     handle_reason_for_stopping => \&handle_reason_for_stopping,

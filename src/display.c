@@ -680,7 +680,8 @@ static void print_block_diagrams(
   fprintf(outfile, f, MSN, "-------------", "", "----------------", "-------------");
 
   for (i=0; i<dataset->n_samples; i++) {
-    SAMPLE *s = dataset->samples[i];
+    //SAMPLE *s = dataset->samples[i];
+    SAMPLE *s = dataset->input_order[i];
     char *name = s->sample_name;
     int lseq = s->length;
     char *sequence = s->seq;
@@ -749,7 +750,8 @@ static void print_meme_scanned_sites_xml(
     m_thresh
   );
   for (i_seq =0; i_seq <dataset->n_samples; i_seq ++) {
-    SAMPLE *s = dataset->samples[i_seq ];
+    //SAMPLE *s = dataset->samples[i_seq ];
+    SAMPLE *s = dataset->input_order[i_seq ];
     char *name = s->sample_name;
     int lseq = s->length;
     char *sequence = s->seq;
@@ -1099,7 +1101,8 @@ void print_zij(
 {
   int i, j;
   int n_samples = dataset->n_samples;
-  SAMPLE **samples = dataset->samples;
+  //SAMPLE **samples = dataset->samples;
+  SAMPLE **samples = dataset->input_order;
   FILE *out=stdout;
 
   fprintf(out, "z_ij: lambda=%f ll=%f\n", model->lambda, model->ll);
@@ -1147,7 +1150,8 @@ void print_wij(
 {
   int i,j;
   int n_samples = dataset->n_samples;
-  SAMPLE **samples = dataset->samples;
+  //SAMPLE **samples = dataset->samples;
+  SAMPLE **samples = dataset->input_order;
 
   printf("w_ij:\n");
   for (i=0; i<n_samples; i++) {               /* sequence */
@@ -1380,7 +1384,8 @@ void print_dataset_summary (
 //FIXME This is where we should use the original unsorted sample order.
   int n_samples = (dataset->objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
   for (i=0; i<n_samples; i++) {
-    SAMPLE *sample = dataset->samples[i];
+    //SAMPLE *sample = dataset->samples[i];
+    SAMPLE *sample = dataset->input_order[i];
     char *sample_name = sample->sample_name;
     double wgt = sample->sw;
     int lseq = sample->length;
@@ -1491,8 +1496,8 @@ void print_command_summary(
   }
   fprintf(outfile,
     "\n"
-    "sample: seed=     %8d    cvfrac=   %8g\n",
-    dataset->seed, dataset->cvfrac
+    "sample: seed=     %8d    cvfrac=   %8g    maxwords= %8d\n",
+    dataset->seed, dataset->cvfrac, dataset->max_words
   );
   if (dataset->plib_name) {
     fprintf(outfile, "Dirichlet mixture priors file: %s\n", dataset->plib_name);
@@ -1995,7 +2000,8 @@ static void print_meme_training_set_xml(
   int n_samples = (dataset->objfun==NZ) 
     ? dataset->n_group[0] : dataset->n_samples;
   for(i = 0; i < n_samples; i++) {
-    SAMPLE *s = dataset->samples[i];
+    //SAMPLE *s = dataset->samples[i];
+    SAMPLE *s = dataset->input_order[i];
     char *name = s->sample_name;
     fprintf(
       outfile,
@@ -2110,11 +2116,13 @@ static void print_meme_model_xml(
     "<num_sequences>%d</num_sequences>\n"
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
-    "<cvfrac>%8g</cvfrac>\n",
+    "<cvfrac>%g</cvfrac>\n"
+    "<maxwords>%d</maxwords>\n",
     dataset->map_scale,
     xmlify(dataset->priorname, buffer, false),
     dataset->beta, dataset->maxiter, dataset->distance,
-    dataset->n_samples, dataset->total_res, dataset->seed, dataset->cvfrac
+    dataset->n_samples, dataset->total_res, dataset->seed, 
+    dataset->cvfrac, dataset->max_words
   );
   fprintf(outfile, "<strands>");
   if (dataset->dna == TRUE) {

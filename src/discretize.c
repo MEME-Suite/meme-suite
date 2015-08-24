@@ -937,10 +937,10 @@ BOOLEAN debug = FALSE;
 
     if (do_nz) {
       // 
-      // Use mHG on primary group 0 vs primary group 1 to determine the score of the motif.
+      // Use mHG on primary group 0,2 vs primary group 1 to determine the score of the motif.
       //
       nsites = meme_mHG(model, dataset, dataset, E_STEP, 
-	TRUE, FALSE, FALSE, FALSE, TRUE, FALSE,
+	TRUE, FALSE, TRUE, FALSE, TRUE, FALSE,
 	min_nsites, max_nsites, &log_pv, &llr);
 //FIXME:
 if (debug) printf("NZ: FOUND_0 i %d  ini_w %d start %d end %d w %d nsites %d log_pv %g llr %g\n", 

@@ -618,7 +618,7 @@ static SAMPLE *create_sample(
     int e = hash(c);
     new1->res[i] = e;
     // FIXME: make resic obsolete
-    new1->resic[length-i-1] = hash(comp_dna(c));
+    if (new1->resic) new1->resic[length-i-1] = hash(comp_dna(c));
     new1->weights[i] = 1.0;
   }
 

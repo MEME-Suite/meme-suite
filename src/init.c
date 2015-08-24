@@ -105,6 +105,8 @@ static int maxsize= 100000;   /* dataset size limit */
 static int seed = 0;    /* random number seed */
 static double cvfrac = 0.5;  /* fraction of input dataset sequences to hold out for CV */
 static double max_time = 0; /* maximum allowed CPU time; ignore if 0 */
+//FIXME: what should the default be?
+static int max_words = -1;	// maximum number of words to test (no limit by default)
 
 /*
   subroutines
@@ -196,7 +198,7 @@ void init_meme(
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");
-     DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
+     DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs, mod = _OPTION_);
      DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find,
        nmotifs = atoi(_OPTION_));
      DATA_OPTN(1, evt, <ev>, \t\tstop if motif E-value greater than <evt>,
@@ -245,6 +247,8 @@ void init_meme(
      DATA_OPTN(1, b, <b>, \t\tstrength of the prior, beta = atof(_OPTION_));
      DATA_OPTN(1, plib, <plib>, \t\tname of Dirichlet prior file,
        plib_name = strdup(_OPTION_));
+     DATA_OPTN(1, maxwords, <maxwords>, \tmaximum number of words to test as EM starts, 
+       max_words = atoi(_OPTION_));
      DATA_OPTN(1, spfuzz, <spfuzz>, \tfuzziness of sequence to theta mapping,
   map_scale = atof(_OPTION_));
      DATA_OPTN(1, spmap, uni|pam, \tstarting point seq to theta mapping type,
@@ -542,18 +546,18 @@ void init_meme(
   // Note: Does not include holdout sets in CV mode.
   // Note: uses min_w as requested by user which may get reset below.
 //FIXME:
-#define MAX_SEEDS 6002
   int n_seed_seqs = (objfun==CV) ? dataset->n_group[0] : dataset->n_samples;
   dataset->last_seed_seq = n_seed_seqs - 1;
   dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length;
-  if (dataset->total_res > MAX_SEEDS) {
-    // Find where the last seed of the minimum width would start.
+  dataset->max_words = max_words;
+  if (max_words > 0 && dataset->total_res > max_words) {
+    // Find where the last seed word of the minimum width would start.
     int total_res = 0;
     for (i=0; i<n_seed_seqs; i++) {
       int slen = dataset->samples[i]->length;
-      if (total_res + slen > MAX_SEEDS) {
+      if (total_res + slen > max_words) {
         dataset->last_seed_seq = i;
-        dataset->last_seed_pos = MAX_SEEDS - total_res - 1;
+        dataset->last_seed_pos = max_words - total_res - 1;
         break;
       }
       total_res += slen;
@@ -577,9 +581,9 @@ void init_meme(
     set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
   }
 //FIXME: I think this is unneeded.
-  if (neg_dataset) {
-    set_seq_groups_to_skip(neg_dataset, FALSE, FALSE, FALSE);
-  }
+  //if (neg_dataset) {
+  //  set_seq_groups_to_skip(neg_dataset, FALSE, FALSE, FALSE);
+  //}
 
   // check we can actually use the dataset in this mode
   if (dataset->n_samples == 1 && mtype != Tcm) {

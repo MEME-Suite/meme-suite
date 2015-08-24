@@ -309,7 +309,8 @@ int main(
     // Set the E-value of the model to the unbiased p-value.
     if (dataset->objfun==NZ || dataset->objfun==CV) model->logev = model->logpv;
 //FIXME
-printf("FINAL pv: %g\n", exp(model->logpv));
+fprintf(stderr, "FINAL pv: %g\n", exp(model->logpv));
+//fprintf(stdout, "FINAL pv: %g\n", exp(model->logpv));
 
     /* quit if model fails E-value test */
     if (model->logev > log(dataset->evt)) break;
