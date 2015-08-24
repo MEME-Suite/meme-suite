@@ -34,7 +34,7 @@ test_driver [options] <TEST>+
       a trs file will be created based on the filename of the test.
 
     --color-tests={yes|no}
-      Should test console output be coloured (default no).
+      Should test console output be coloured (default yes when run in a terminal).
 
     --expect-failure={yes|no}
       Should the test be expected to fail (default no).
@@ -70,7 +70,7 @@ my $log_fh = undef;
 my $trs_fh = undef;
 my $test_log_fh = undef;
 my $test_trs_fh = undef;
-my $color_tests = 0; # FALSE
+my $color_tests = (-t STDOUT); # FALSE
 my $expect_failure = 0; # FALSE
 my $enable_hard_errors = 1; # TRUE
 my $cores = 1;
