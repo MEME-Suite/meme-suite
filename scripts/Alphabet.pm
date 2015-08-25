@@ -262,6 +262,7 @@ sub parse_done {
     }
   }
   $ambig_symbols = quotemeta($ambig_symbols);
+  $self->{re_ambig} = qr/[$ambig_symbols]/;
   $self->{re_ambig_only} = qr/^[$ambig_symbols]*$/;
 
   # create translatation strings
@@ -646,6 +647,16 @@ sub is_ambig_seq {
   my ($seq) = @_;
   my $ambig_only_re = $self->{re_ambig_only};
   return scalar($seq =~ m/$ambig_only_re/);
+}
+
+#
+# Does the sequence contain ambiguous symbols.
+#
+sub is_part_ambig_seq {
+  my $self = shift;
+  my ($seq) = @_;
+  my $ambig_re = $self->{re_ambig};
+  return scalar($seq =~ m/$ambig_re/);
 }
 
 sub char {
