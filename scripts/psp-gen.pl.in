@@ -125,7 +125,7 @@ my $d_prior = 1; # TRUE
 my $d_hyper_prior = 0; # FALSE
 my $hypergeomtric_prior = 0; # FALSE
 my $ham_prior = 0; # FALSE
-my $absolute; # NOT A BOOLEAN! (tests in PriorUtils check defined status so can't set to 0)
+my $absolute = 0; # FALSE
 
 # set option defaults
 my $pos_filename;
@@ -268,14 +268,12 @@ if (defined($scale_min) && defined($scale_max)) {
 #FIXME -- non-DNA not handled for all types yet
 die("only class and D priors implemented for protein") if (!$alph->is_dna() && ($d_hyper_prior || $hypergeomtric_prior));
 
-my $ambigs .= $alph->get_ambig_syms();
 # FIXME: to do this properly will blow up the number of options###############
 # for a word exponentially so easiest if we treat ambigs as if they###########
 # don't count, score them as if they occur once
 # FIXME: ############# NOT IMPLEMENTED YET
 # FIXME: actual matches score 0 for any word or triple containing an ambig
 # if you find one of the keys, check also if the stored value matches
-my %alternates = $alph->get_alternates_dict();
 
 my @pos_sequences;
 my @neg_sequences;
@@ -306,9 +304,9 @@ my ($last_min_score, $last_max_score, $max_score_w);
 # each adds up to N_neg, N_pos
 # absolute is an option for C priors, not settable from the command
 # line in this version
-my ($N_neg_normalized, $N_pos_normalized) =
-    defined ($absolute) || $d_prior ?
-        ($N_neg, $N_pos) :
+my ($N_neg_normalized, $N_pos_normalized) = 
+    ($absolute || $d_prior) ? 
+        ($N_neg, $N_pos) : 
         &normalize_size(\@neg_sequences, \@pos_sequences, $L_mean);
 
 # fixed endpoint triples must score every width from 3 up
@@ -324,17 +322,17 @@ for (my $width = $start; $width <= $max_w; $width++) {
     my $allscores;
     my ($min_score, $max_score) = (1, 0);
     if ($d_prior || $d_hyper_prior) {
-        &D_prior(\@pos_sequences, \@neg_sequences, $revcomp, $width,
-            \%pos_dictionary, \%neg_dictionary, $triples, \%alternates, $ambigs);
+        &D_prior(\@pos_sequences, \@neg_sequences, $alph, $revcomp, $width,
+            \%pos_dictionary, \%neg_dictionary, $triples);
     } elsif ($hypergeomtric_prior) {    # don't normalize for seq length
-        &class_prior_norm(\@pos_sequences, \@neg_sequences, $revcomp, $width, undef,
+        &class_prior_norm(\@pos_sequences, \@neg_sequences, $alph, $revcomp, $width, undef,
             \%pos_dictionary, \%neg_dictionary);
     } elsif ($ham_prior) {
         $allscores = &hamming_prior(\@pos_sequences, \@neg_sequences, $revcomp, $width, $L_mean,
-            \%pos_dictionary, \%neg_dictionary, $triples, \%alternates, \$min_score, \$max_score);
+            \%pos_dictionary, \%neg_dictionary, $triples, \$min_score, \$max_score);
     } else {
-        &class_prior_norm(\@pos_sequences, \@neg_sequences, $revcomp, $width, $L_mean,
-            \%pos_dictionary, \%neg_dictionary, $triples, \%alternates);
+        &class_prior_norm(\@pos_sequences, \@neg_sequences, $alph, $revcomp, $width, $L_mean,
+            \%pos_dictionary, \%neg_dictionary, $triples);
     }
 #print STDERR "min = $min_score max = $max_score\n";
     # do the classifier scores using the previously computed counts. Also O(LN)
@@ -353,7 +351,7 @@ for (my $width = $start; $width <= $max_w; $width++) {
     $allscores = &normalized_classifier_scores (\@pos_sequences, \%pos_dictionary,
             \%neg_dictionary, $width, $N_X, $N_Y, $N_pos_normalized, $N_neg_normalized,
             \$min_score, \$max_score, $scale, $absolute, $p_type, $triples, $fixed_start,
-            $ambigs, $lastscores)
+            $lastscores)
     unless ($ham_prior);
     # remember the last scores for the next iteration
     $lastscores = $allscores;
@@ -381,7 +379,7 @@ for (my $width = $start; $width <= $max_w; $width++) {
             $last_min_score = $min_score;
             $max_score_w = $width;
         }
-        if (defined ($report)) {
+        if ($report) {
             print STDERR $pos_filename."\t".$neg_filename."\t".$min_score."\t".$max_score."\t".
                 $width."\t".$max_score_w."\n";
         }
@@ -402,11 +400,11 @@ die "error finding best W" unless defined ($bestscores);
 #print STDERR "best scores: ".Dumper($bestscores);
 
 #rescale the scores linearly to standard range if required
-if (defined ($scale)) {
+if ($scale) {
     &scale_scores ($bestscores, $scale_min, $scale_max, $last_min_score, $last_max_score, $verbose);
 }
 # FIXME: model should be a variable; FIXME epsilon should be variable
-if (defined($raw)) {
+if ($raw) {
     &print_scores($bestscores, $scale_min, $scale_max, $last_min_score,
         $last_max_score, $max_score_w, $scale);
 } else {
