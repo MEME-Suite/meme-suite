@@ -28,6 +28,7 @@ fasta-center [options]
  Options:
   -dna              the sequences use the DNA alphabet
   -protein          the sequences use the protein alphabet
+  -rna              the sequences use the RNA alphabet
   -alph <file>      file with the alphabet definition
   -len <len>        length of sequences to output; default: 100
   -flank <file>     output flanking sequences to <file>
@@ -57,6 +58,7 @@ fasta-center [options]
 my $help = 0; # FALSE
 my $opt_dna = 0; # FALSE
 my $opt_protein = 0; # FALSE
+my $opt_rna = 0; # FALSE
 my $opt_alph_file = undef;
 my $center_size = 100;
 my $opt_flank_file = undef;
@@ -66,6 +68,7 @@ GetOptions(
   "help|?" => \$help,
   "dna" => \$opt_dna,
   "protein" => \$opt_protein,
+  "rna" => \$opt_rna,
   "alph=s" => \$opt_alph_file,
   "len=i" => \$center_size,
   "flank=s" => \$opt_flank_file,
@@ -96,6 +99,8 @@ if ($opt_dna) {
   $alph = dna();
 } elsif ($opt_protein) {
   $alph = protein();
+} elsif ($opt_rna) {
+  $alph = rna();
 } elsif (defined($opt_alph_file)) {
   $alph = new Alphabet($opt_alph_file);
 }
