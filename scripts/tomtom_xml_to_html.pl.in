@@ -128,7 +128,6 @@ sub end_model {
   $wr->str_prop("background_source", $info->{model}->{background}->{source});
   if (defined($info->{model}->{background}->{file})) {
     $wr->str_prop("background_file", $info->{model}->{background}->{file});
-    $wr->str_prop("background_last_mod", $info->{model}->{background}->{last_mod});
   }
   # more options to be put here
   $wr->end_object_value();
@@ -216,12 +215,11 @@ sub handle_strands {
 }
 
 sub handle_background {
-  my ($info, $source, $file, $file_last_mod, @probs) = @_;
+  my ($info, $source, $file, @probs) = @_;
   $info->{model}->{background} = {
     source => $source,
     probs => [@probs],
-    file => $file,
-    last_mod => $file_last_mod,
+    file => $file
   };
 }
 

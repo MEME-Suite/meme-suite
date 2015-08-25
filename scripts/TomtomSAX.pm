@@ -73,7 +73,6 @@ my $ST_IN_MODEL = [
   {ELE => 'background', ATRS => [
       {ATR => 'from', VAL => qr/^(first_target|file)$/},
       {ATR => 'file', OPT => $text_re},
-      {ATR => 'last_mod_date', OPT => $text_re},
       \&get_alphabet_atrs
     ], WATCH => \&_watch_ele_background},
   {ELE => 'host', VAL => $trim_re},
@@ -118,9 +117,8 @@ sub get_alphabet_atrs {
 }
 
 sub _watch_ele_background {
-  my ($self, $attrs, $from, $file, $last_mod, @probs) = @_;
+  my ($self, $attrs, $from, $file, @probs) = @_;
   if ($from eq 'file') {
     $self->_error('background/@file missing') unless defined $file;
-    $self->_error('background/@last_mod missing') unless defined $last_mod;
   }
 }
