@@ -16,6 +16,134 @@
     <h2>MEME Suite Release Notes</h2>
       <hr>
       <p>
+        <b>MEME version 4.10.2 -- Aug 11, 2015</b>
+      </p>
+      <ul>
+        <li><b>New Features and Enhancements</b></li>
+        <ul>
+          <li>General
+            <ul>
+              <li>Replaced use of system pseudo-random number generator
+              with an implementation of Mersenne Twister, providing
+              more consistent results across platforms</li>
+            </ul>
+          </li>
+          <li>File conversion utlities
+            <ul>
+              <li>Added <code>-seed_start</code>, <code>-seed_end</code>
+              and <code>-other_count</code> options to rna2meme</li>
+            </ul>
+          </li>
+          <li>FIMO
+            <ul>
+              <li>Eliminated dependency on XSLT for output</li>
+            </ul>
+          </li>
+          <li>MCAST
+          <ul>
+            <li>Added support for Position Specific Priors (PSP)</li>
+            <li>Improved modeling of p-value distribution: GC content added as a
+            parameter in EM estimation of exponential distribution.</li>
+            <li>Eliminated dependency on XSLT for output.</li>
+          </ul>
+          <li>Web pages
+            <ul>
+              <li>Added a job submission rate limiter to the web server</li>
+              <li>Added additional check to all job submission forms to ensure
+              the combined form input size is smaller than 80MB
+              </li>
+              <li>Added links for viewing the load on the alternative servers</li>
+              <li>Improvements to the display of sequence and motif databases</li>
+            </ul>
+          </li>
+          <li>sequence-update database utility
+          <ul>
+            <li>Numerous enhancements and fixes</li>
+          </ul>
+          </li>
+        </ul>
+        <li><b>Bug fixes</b></li>
+        <ul>
+          <li>Documentation
+            <ul>
+              <li>Numerous documentation fixes and improvements</li>
+            </ul>
+          </li>
+          <li>General
+          <ul>
+            <li>Added check for sequences shorter than the motif
+            used to scan them</li>
+            <li>
+              Fixed the parsing of MEME motif files to handle cases when the
+              E-values are written out in different formats
+            </li>
+            <li>Fixed the writing of MEME motif files so the 
+            E-values are written out using the same formatting in (hopefully) all circumstances
+            </li>
+          </ul> 
+          </li>
+          <li>Web pages
+            <ul>
+              <li>Fixed the logic used to display server news and notices
+               to take into account differences between the clock of the server
+              and the local computer's clock. </li>
+              <li>Fixed a bug where the webserver was not logging 
+              the job submission times </li>
+              <li>Fixed a bug in the website FASTA file validator
+              which was incorrectly rejecting sequence weights for being out of range</li>
+              <li>Added more obvious links to the motif database 
+              overview page from the job submission pages</li>
+              <li>Changed download page to prevent caching of the inner frame 
+              in the Safari web browser</li>
+              <li>Fixed handling of non-ASCII input on all web-forms</li>
+              <li>Fixed a server error caused by the absence of cookies.</li>
+              <li>Made disallowed alphabets for sequence inputs on web forms 
+              more obvious by using a red cross-out over the names
+              </li>
+              <li>Fixed inclusion of example files for GLAM2 and minimal
+               MEME motifs for the website install
+              </li>
+              <li>
+                Improved the error message the MEME reports 
+                when given a single sequence without using "any number of repeats" (ANR) mode
+              </li>
+              <li>Fixed incorrect URL in RSAT downloader configuration
+              </li>
+            </ul>
+          </li>
+          <li>AME
+            <ul>
+              <li>Fixed bug causing segfault</li>
+              <li>
+                  Fixed bug causing the maximum motif width to be incorrect
+                  resulting in a dependency on motif order
+              </li>
+              <li>Fixed failure to generate log files</li>
+            </ul>
+          </li>
+          <li>GLAM2
+            <ul>
+              <li>
+                Fixed generation of sequence logos for GLAM2 motifs with pure deletion columns
+              </li>
+            </ul>
+          </li>
+          <li>MAST
+            <ul>
+              <li>MAST now ignores WEIGHTS section in FASTA files</li>
+            </ul>
+          </li>
+          <li>Tomtom
+            <ul>
+              <li>
+                Fixed submission to Tomtom from GLAM2 DNA output
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </ul>
+      <hr>
+      <p>
         <b>MEME version 4.10.1 -- Mar 19, 2015</b>
       </p>
       <ul>

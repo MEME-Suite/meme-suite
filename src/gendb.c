@@ -160,13 +160,21 @@ double *get_cum_distr(
     cum = read_markov_model(bfile, NULL, alph, FALSE, FALSE, order);
 
     if (*order > MAX_ORDER) {
-      fprintf(stderr, "Order of Markov model %d exceeds MAX_ORDER %d.\n",
-	*order, MAX_ORDER);
+      fprintf(
+        stderr,
+        "Order of Markov model %d exceeds MAX_ORDER %d.\n",
+        *order,
+        MAX_ORDER
+      );
       exit(1);
     }
     if (*order < use_order) {
-      fprintf(stderr, "The <bfile> is only order %d so you can't use order %d.\n",
-	*order, use_order);
+      fprintf(
+        stderr,
+        "The <bfile> is only order %d so you can't use order %d.\n",
+        *order,
+        use_order
+      );
       exit(1);
     }
 
@@ -246,29 +254,29 @@ SEQ_T *print_random_seqs (
 
     /*
       Generate letters by
-	1) random x ~ [0,1)
+        1) random x ~ [0,1)
         2) binary search of cum for cum[i-1]<x<=cum[i]
-	3) letter/codon is letters[i-1]
+        3) letter/codon is letters[i-1]
     */
-    for (j=0; j<n; j++) {			/* generate letters/codons */
-      double x = drand48();			/* random number */
+    for (j=0; j<n; j++) {   // generate letters/codons
+      double x = drand48(); // random number
       int lo = 0;
       int hi = r;
-      int offset = 0;				// Offset into cum array.
+      int offset = 0; // Offset into cum array.
 
-      if (order >= 1) {				// Markov model.
+      if (order >= 1) { // Markov model.
         int start_ptr;
         // Find the offset into the cumulative prob array by looking
-	// for the offset of the preceeding "order" characters.
-        buffer[j] = first_letter;		// Now contains index into array.
+        // for the offset of the preceeding "order" characters.
+        buffer[j] = first_letter; // Now contains index into array.
         buffer[j+1] = '\0';
-        start_ptr = j > order ? j-order : 0;	// Start of index string.
+        start_ptr = j > order ? j-order : 0; // Start of index string.
         offset = s2i(buffer + start_ptr);
         //fprintf(stderr, "b: %s\n offset: %d x: %f\n", buffer+start_ptr, offset, x);
       }
 
-      while (hi-lo > 1) {			/* binary search */
-        int mid = (lo+hi)/2;			/* midpoint */
+      while (hi-lo > 1) {    // binary search
+        int mid = (lo+hi)/2; // midpoint
         if (x > cum[mid+offset]) { lo = mid; } else { hi = mid; }
       }
       //fprintf(stderr, "%11.8f %s r %d\n", x, letters[x<cum[lo+offset] ? lo : lo+1], r);
@@ -280,17 +288,18 @@ SEQ_T *print_random_seqs (
     // Print the sequence.
     if (out != NULL) {
       for (j=0; j<n; j+=50) {
-	fprintf(out, "%-50.50s\n", buffer+j);
+        fprintf(out, "%-50.50s\n", buffer+j);
       }
     } else {
       SEQ_T *seq = allocate_seq(id, "", 0, buffer);
       set_complete(TRUE, seq);
+      myfree(buffer);
       return(seq);
     }
 
-    if (i%100 == 0) fprintf(stderr, "%d\r", i);
   } /* sequence */
 
+  myfree(buffer);
   return(NULL);
 } // print_random_seqs
 
@@ -302,28 +311,28 @@ SEQ_T *print_random_seqs (
 */
 /**************************************************************************/
 SEQ_T *gendb(
-  FILE *out,			// Output stream; return output if null.
-  int type,			// Type of alphabet.
-				// 0: protein w/ambigs
-				// 1: dna w/ambigs
-				// 2: codons
-				// 3: dna w/o ambigs
-				// 4: protein w/o ambigs
-  char *bfile,      		// Name of Markov model file.
-  int use_order,		// Order of Markov model to use.
-  double *f,			// model; 0-order model used if bfile==NULL.
-  int nseqs,			// Number of sequences.
-  int min,			// Shortest sequence.
-  int max,			// Longest sequence.
-  int seed 			// Random seed.
+  FILE *out, // Output stream; return output if null.
+  int type,  // Type of alphabet.
+                // 0: protein w/ambigs
+                // 1: dna w/ambigs
+                // 2: codons
+                // 3: dna w/o ambigs
+                // 4: protein w/o ambigs
+  char *bfile,  // Name of Markov model file.
+  int use_order,// Order of Markov model to use.
+  double *f, // model; 0-order model used if bfile==NULL.
+  int nseqs, // Number of sequences.
+  int min,   // Shortest sequence.
+  int max,   // Longest sequence.
+  int seed   // Random seed.
 )
 {
-  char *alph;				/* alphabet */
-  double *def_f;			/* letter or codon frequencies */
-  double *cum;				/* letter/codon cumulative distr. */
-  char **letters;			/* letters/codons to print */
-  int r;				/* number of letters/codons */
-  int c;				/* length of letter/codon strings */
+  char *alph;     // alphabet
+  double *def_f;  // letter or codon frequencies
+  double *cum;    // letter/codon cumulative distr.
+  char **letters; // letters/codons to print
+  int r;          // number of letters/codons */
+  int c;          // length of letter/codon strings */
   int order;
 
   // Get the letters and alphabet stuff.
@@ -334,7 +343,14 @@ SEQ_T *gendb(
   cum = get_cum_distr(bfile, f, alph, r, use_order, &order);
 
   // Print the random sequences.
-  return (print_random_seqs(out, seed, nseqs, min, max, letters, r, c, order, cum));
+  SEQ_T *seq = print_random_seqs(out, seed, nseqs, min, max, letters, r, c, order, cum);
+  if (out) {
+    fflush(out);
+  }
+  myfree(cum);
+  free_2array(letters, r);
+  myfree(def_f);
+  return(seq);
 } // gendb
 
 #ifdef MAIN

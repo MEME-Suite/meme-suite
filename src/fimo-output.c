@@ -317,7 +317,7 @@ void print_fimo_gff_file(
             options.alphabet == DNA_ALPH ? "nucleotide_motif" : "polypeptide_motif",
             start,
             stop,
-            -4.342 * my_log(get_matched_element_pvalue(matches[k])), // -10 * log10(x)
+            MIN(1000.0, -4.342 * my_log(get_matched_element_pvalue(matches[k]))), // -10 * log10(x)
             get_matched_element_strand(matches[k]),
             get_pattern_name(patterns[i]),
             get_pattern_name(patterns[i]),
