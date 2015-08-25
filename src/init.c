@@ -103,7 +103,7 @@ static BOOLEAN print_pllr = FALSE;
 static int bfactor = BFACTOR;   /* branching factor for branching search */
 static int maxsize= 100000;   /* dataset size limit */
 static int seed = 0;    /* random number seed */
-static double cvfrac = 0.5;  /* fraction of input dataset sequences to hold out for CV */
+static double ctfrac = -1;  /* fraction of control sequences to use */
 static double max_time = 0; /* maximum allowed CPU time; ignore if 0 */
 //FIXME: what should the default be?
 static int max_words = -1;	// maximum number of words to test (no limit by default)
@@ -287,8 +287,8 @@ void init_meme(
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
      DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers for shuffling and sampling,
        seed = atoi(_OPTION_));
-     DATA_OPTN(1, cvfrac, <cvfrac>, \tfraction of sequences to use for CV,
-       cvfrac= atof(_OPTION_));
+     DATA_OPTN(1, ctfrac, <ctfrac>, \tfraction of control sequences to use,
+       ctfrac= atof(_OPTION_));
      FLAG_OPTN(1, trace, \t\ttrace starting points, TRACE = TRUE);
      FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
        PRINTALL = TRUE);
@@ -405,12 +405,19 @@ void init_meme(
     exit(1);
   }
 
-  /* check cvfrac */
-  if (cvfrac < 0 || cvfrac > 1) {
-    fprintf(stderr, "cvfrac must be in (0, 1)\n");
+  /* check ctfrac */
+  if (ctfrac == 0 || ctfrac > 1) {
+    fprintf(stderr, "ctfrac must be in (0, 1)\n");
     exit(1);
   }
-  if (objfun != CV) cvfrac = 0;
+  // ctfrac not given; set defaults
+  if (ctfrac == -1) {
+    if (objfun == CV) {
+      ctfrac = 0.5;
+    } else if (objfun == NZ) {
+      ctfrac = 1.0;
+    }
+  }
 
   /* check the alphabet and set up default mappings and priors */
   if (!strcmp(alph, "DNA")) {     /* DNA */
@@ -488,14 +495,8 @@ void init_meme(
     shuffle_dataset_letters(neg_dataset, 2, revcomp);
   }
 
-  //
-  // Add the control sequences to the primary dataset if required.
-  // Note: this should be done after setting max_nsites.
-  //
-  if (objfun == NZ) {
-    add_control_samples(dataset, neg_dataset, revcomp);
-    neg_dataset = NULL;		// Prevent it from ever being freed!
-  }
+  // Shuffle control dataset sequence order to make it order-independent.
+  if (neg_dataset) shuffle_dataset_order(neg_dataset);
 
   /* initialize the background model */
   init_meme_background(bfile, revcomp, dataset);
@@ -503,21 +504,13 @@ void init_meme(
 
   // Sort the samples alphabetically by their integer-encoding,
   // accounting for the possibility of two strands.
-  SAMPLE **samples = dataset->samples;
-  qsort(samples, dataset->n_samples, sizeof(SAMPLE*), compare_samples_by_res);
-
-  // Shuffle the order of the sorted SAMPLE pointers using Fisher-Yates.
-  SAMPLE *tmp;
-  for (i=dataset->n_samples-1; i>0; i--) {
-    j = drand48() * (i + 1);
-    tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; // swap 
-  }
+  shuffle_dataset_order(dataset);
 
   // Put the last (after shuffling order) samples in the hold-out groups for CV.
   if (objfun == CV) {
     int n = dataset->n_samples;
-    int h1 = (1-cvfrac) * n;		// split 50:50
-    int h2 = (1 - cvfrac/2) * n;
+    int h1 = (1-ctfrac) * n;		// split 50:50
+    int h2 = (1 - ctfrac/2) * n;
     int c1 = h2-h1;
     int c2 = n-h2;
     // Check that there are enough samples left for CV.
@@ -530,9 +523,9 @@ void init_meme(
       exit(1);
     }
     if (c1 < CVMIN || c2 < CVMIN) {
-      double min_cvfrac = (2.0*CVMIN)/n;
+      double min_ctfrac = (2.0*CVMIN)/n;
       fprintf(stderr, 
-        "You must specify '-cvfrac <cvfrac>' at least %g with this dataset.\n", min_cvfrac);
+        "You must specify '-ctfrac <ctfrac>' at least %g with this dataset.\n", min_ctfrac);
       exit(1);
     }
     dataset->n_group[0] -= c1+c2;	// removed from Group 0
@@ -540,37 +533,38 @@ void init_meme(
     dataset->n_group[2] = c2; 
     for (i=h1; i<h2; i++) dataset->samples[i]->group = 1;
     for (i=h2; i<n; i++) dataset->samples[i]->group = 2;
-  }
-
-  // Set the high-water mark for restricting the total number of seeds tested.
-  // Note: Does not include holdout sets in CV mode.
-  // Note: uses min_w as requested by user which may get reset below.
-//FIXME:
-  int n_seed_seqs = (objfun==CV) ? dataset->n_group[0] : dataset->n_samples;
-  dataset->last_seed_seq = n_seed_seqs - 1;
-  dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length;
-  dataset->max_words = max_words;
-  if (max_words > 0 && dataset->total_res > max_words) {
-    // Find where the last seed word of the minimum width would start.
-    int total_res = 0;
-    for (i=0; i<n_seed_seqs; i++) {
-      int slen = dataset->samples[i]->length;
-      if (total_res + slen > max_words) {
-        dataset->last_seed_seq = i;
-        dataset->last_seed_pos = max_words - total_res - 1;
-        break;
+  } else if (objfun == NZ) {
+    //
+    // Add the first ctfrac of the control sequences to the 
+    // primary dataset.
+    // Note: this should be done after setting max_nsites if we
+    // don't want to bias the search.  On the other hand? FIXME
+    //
+    int n = dataset->n_samples;
+    int nct = (ctfrac/2) * n;		// split 50:50
+    // Check that there are enough samples for NZ.
+//FIXME: how large should the limit be?
+#define NZMIN 5
+    fprintf(stderr, "NZ: n %d size %d\n", n, nct);
+    if (n < NZMIN) {
+      if (negfile) {
+	fprintf(stderr, 
+	  "You can only use '-nz' if the control dataset has at least %d sequences.\n", NZMIN);
+      } else {
+        fprintf(stderr, 
+	  "You can only use '-nz' if the dataset has at least %d sequences.\n", NZMIN);
       }
-      total_res += slen;
+      exit(1);
     }
-    n_seed_seqs = dataset->last_seed_seq + 1;
+    if (nct < NZMIN) {
+      double min_ctfrac = (2.0*CVMIN)/n;
+      fprintf(stderr, 
+        "You must specify '-ctfrac <ctfrac>' at least %g with this dataset.\n", min_ctfrac);
+      exit(1);
+    }
+    add_control_samples(dataset, neg_dataset, nct, nct, revcomp);
+    neg_dataset = NULL;		// Prevent it from ever being freed!
   }
-//FIXME
-  fprintf(stderr, "SEEDS: highwater mark: seq %d pos %d\n", 
-    dataset->last_seed_seq, dataset->last_seed_pos);
-
-  // Load balance the search for starting points in parallel mode.
-  // Note: This must come after adding in control samples.
-  balance_loop(dataset->samples, n_seed_seqs);
 
   // Set state variables in dataset(s).
   if (objfun == CV) {
@@ -974,6 +968,36 @@ void init_meme(
     init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
   }
 
+  // Set the high-water mark for restricting the total number of seeds tested.
+  // Note: Does not include holdout sets in CV mode.
+  // Note: uses min_w as requested by user which may get reset below.
+//FIXME:
+  int n_seed_seqs = (objfun==CV) ? dataset->n_group[0] : dataset->n_samples;
+  dataset->last_seed_seq = n_seed_seqs - 1;
+  dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length;
+  dataset->max_words = max_words;
+  if (max_words > 0 && dataset->total_res > max_words) {
+    // Find where the last seed word of the minimum width would start.
+    int total_res = 0;
+    for (i=0; i<n_seed_seqs; i++) {
+      int slen = dataset->samples[i]->length;
+      if (total_res + slen > max_words) {
+        dataset->last_seed_seq = i;
+        dataset->last_seed_pos = max_words - total_res - 1;
+        break;
+      }
+      total_res += slen-min_w+1;
+    }
+    n_seed_seqs = dataset->last_seed_seq + 1;
+  }
+//FIXME
+  fprintf(stderr, "SEEDS: highwater mark: seq %d pos %d\n", 
+    dataset->last_seed_seq, dataset->last_seed_pos);
+
+  // Load balance the search for starting points in parallel mode.
+  // Note: This must come after adding in control samples.
+  balance_loop(dataset->samples, n_seed_seqs);
+
   /* set up scratch models */
   model->pal = pal; //FIXME jj - this was uninitialised
   model->min_w = min_w;
@@ -1003,7 +1027,7 @@ void init_meme(
   dataset->priorname = prior;
   dataset->beta = beta;
   dataset->seed = seed;
-  dataset->cvfrac = cvfrac;
+  dataset->ctfrac = ctfrac;
   /* save name of prior library */
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name

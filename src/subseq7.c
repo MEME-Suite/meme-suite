@@ -204,6 +204,8 @@ void subseq7(
          "continue" or the value of pY will not be correct since
          it is computed based the previous value 
       */
+//FIXME
+//printf("SUBSEQ7: seq %d %s pos %d group %d\n", iseq, name, ioff, s->group); 
 
       /* convert subsequence in dataset to starting point for EM */
       init_theta_1(w, res+ioff, &ltheta[1][0], lmap);

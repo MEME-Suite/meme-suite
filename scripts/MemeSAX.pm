@@ -90,7 +90,7 @@ my $ST_IN_MODEL = [
   {ELE => 'num_sequences', CHARS => 1, END => \&_end_ele_num_sequences},
   {ELE => 'num_positions', CHARS => 1, END => \&_end_ele_num_positions},
   {ELE => 'seed', CHARS => 1, END => \&_end_ele_seed},
-  {ELE => 'cvfrac', CHARS => 1, END => \&_end_ele_cvfrac},
+  {ELE => 'ctfrac', CHARS => 1, END => \&_end_ele_ctfrac},
   {ELE => 'maxwords', CHARS => 1, END => \&_end_ele_maxwords},
   {ELE => 'strands', CHARS => 1, END => \&_end_ele_strands},
   {ELE => 'priors_file', CHARS => 1, END => \&_end_ele_priors_file},
@@ -169,7 +169,7 @@ sub new {
 # handle_num_sequences
 # handle_num_positions
 # handle_seed
-# handle_cvfrac
+# handle_ctfrac
 # handle_maxwords
 # handle_strands
 # handle_priors_file
@@ -653,10 +653,10 @@ sub _end_ele_seed {
   $state->_call('handle_seed', $value);
 }
 
-sub _end_ele_cvfrac {
+sub _end_ele_ctfrac {
   my ($state) = @_;
-  my $value = $state->_valid(undef, 'cvfrac', 'value', $num_re);
-  $state->_call('handle_cvfrac', $value);
+  my $value = $state->_valid(undef, 'ctfrac', 'value', $num_re);
+  $state->_call('handle_ctfrac', $value);
 }
 
 sub _end_ele_maxwords {

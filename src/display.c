@@ -1495,8 +1495,8 @@ void print_command_summary(
   }
   fprintf(outfile,
     "\n"
-    "sample: seed=     %8d    cvfrac=   %8g    maxwords= %8d\n",
-    dataset->seed, dataset->cvfrac, dataset->max_words
+    "sample: seed=     %8d    ctfrac=   %8g    maxwords= %8d\n",
+    dataset->seed, dataset->ctfrac, dataset->max_words
   );
   if (dataset->plib_name) {
     fprintf(outfile, "Dirichlet mixture priors file: %s\n", dataset->plib_name);
@@ -2113,13 +2113,13 @@ static void print_meme_model_xml(
     "<num_sequences>%d</num_sequences>\n"
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
-    "<cvfrac>%g</cvfrac>\n"
+    "<ctfrac>%g</ctfrac>\n"
     "<maxwords>%d</maxwords>\n",
     dataset->map_scale,
     xmlify(dataset->priorname, buffer, false),
     dataset->beta, dataset->maxiter, dataset->distance,
     dataset->n_samples, dataset->total_res, dataset->seed, 
-    dataset->cvfrac, dataset->max_words
+    dataset->ctfrac, dataset->max_words
   );
   fprintf(outfile, "<strands>");
   if (dataset->dna == TRUE) {

@@ -184,7 +184,7 @@ static int get_best_nsites (
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;				// Not real E-value.
 //FIXME
-printf("w %d nsites %d rank %d pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g log_ev %g\n", w, N, rank, pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score, log_ev);
+printf("meme_mHG: w %d nsites %d rank %d pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g log_ev %g\n", w, N, rank, pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score, log_ev);
       }
     }
 
@@ -445,7 +445,7 @@ static void sort_maxima(
 	model->maxima[j++] = model->maxima[i];
       }
 //FIXME
-      printf("sorted maxima: i %d nsites %d rank %d prob %g type %s =prev? %s\n", i, j, model->maxima[i].rank, model->maxima[i].prob, model->maxima[i].negative ? "neg" : "pos", (i>0 && model->maxima[i].prob==model->maxima[i-1].prob) ? "yes" : "no");
+//      printf("sorted maxima: i %d nsites %d rank %d prob %g type %s =prev? %s\n", i, j, model->maxima[i].rank, model->maxima[i].prob, model->maxima[i].negative ? "neg" : "pos", (i>0 && model->maxima[i].prob==model->maxima[i-1].prob) ? "yes" : "no");
     }
   }
 
@@ -933,8 +933,8 @@ static int nz_cv_get_width_and_nsites(
   BOOLEAN do_nz = (control == NULL);	// NZ or CV?
 
 //FIXME:
-BOOLEAN debug = TRUE;
-//BOOLEAN debug = FALSE;
+//BOOLEAN debug = TRUE;
+BOOLEAN debug = FALSE;
 
   // Save a copy of the motif.
   THETA theta = model->theta;			// theta of motif

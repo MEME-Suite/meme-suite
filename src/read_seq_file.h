@@ -20,18 +20,18 @@ extern SAMPLE *get_sample_by_name(
   char *sample_name
 );
 extern void add_control_samples (
-  DATASET *dataset,
-  DATASET *neg_dataset,
-  BOOLEAN use_comp
+  DATASET *dataset,                     // primary dataset
+  DATASET *control,                     // control dataset
+  int c1,                               // size of control group 1
+  int c2,                               // size of control group 2
+  BOOLEAN use_comp                      // consider both strands
 );
-void shuffle_dataset_letters(
+extern void shuffle_dataset_order(
+  DATASET *dataset              // dataset to shuffle
+);
+extern void shuffle_dataset_letters(
   DATASET *dataset,	// dataset to have sequences shuffled and replaced
   int kmer,		// preserve k-mer counts in each sequence
   int revcomp		// include reverse complements of sequences
 );
-extern inline int compare_samples_by_res (
-  const void *elem1,
-  const void *elem2
-);
-
 #endif

@@ -381,10 +381,10 @@ sub handle_seed {
   my ($info, $seed) = @_;
   $info->{model}->{seed} = $seed;
 }
-# handle_cvfrac
-sub handle_cvfrac {
-  my ($info, $cvfrac) = @_;
-  $info->{model}->{cvfrac} = $cvfrac;
+# handle_ctfrac
+sub handle_ctfrac {
+  my ($info, $ctfrac) = @_;
+  $info->{model}->{ctfrac} = $ctfrac;
 }
 # handle_maxwords
 sub handle_maxwords {
@@ -688,7 +688,7 @@ sub transform_data {
     handle_num_sequences => \&handle_num_sequences,
     handle_num_positions => \&handle_num_positions,
     handle_seed => \&handle_seed,
-    handle_cvfrac => \&handle_cvfrac,
+    handle_ctfrac => \&handle_ctfrac,
     handle_maxwords => \&handle_maxwords,
     handle_strands => \&handle_strands,
     handle_priors_file => \&handle_priors_file,

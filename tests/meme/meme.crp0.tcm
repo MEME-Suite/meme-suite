@@ -62,7 +62,7 @@ em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=            1890    N=              18
 strands: + -
-sample: seed=            0    cvfrac=          0    maxwords=       -1
+sample: seed=            0    ctfrac=         -1    maxwords=       -1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
 Background letter frequencies (from dataset with add-one prior applied):
@@ -240,7 +240,7 @@ letter-probability matrix: alength= 4 w= 19 nsites= 21 E= 4.6e-005
 
 
 
-Time  0.91 secs.
+Time  0.92 secs.
 
 ********************************************************************************
 
@@ -339,7 +339,7 @@ CGG[CT]GGGG
 
 
 
-Time  1.48 secs.
+Time  1.49 secs.
 
 ********************************************************************************
 

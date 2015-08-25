@@ -91,6 +91,11 @@ static inline int compare_res(
   int len2
 );
 
+extern inline int compare_samples_by_res (
+  const void *elem1,
+  const void *elem2
+);
+
 static void free_sample(
   SAMPLE *s			// sample to free
 );
@@ -261,15 +266,7 @@ DATASET *read_seq_file(
   if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
   dataset->n_group[0] = dataset->n_samples;
 
-  //
-  // Create an array containing pointers to the samples in their
-  // input order.  
-  int n = dataset->n_samples;
-  SAMPLE **samples = dataset->samples;
-  // Save a copy of the sample list in the input order.
   dataset->input_order = NULL;
-  Resize(dataset->input_order, n, SAMPLE*);
-  memcpy(dataset->input_order, samples, n*sizeof(SAMPLE*));
 
   // Set the frequencies and entropies of the database.
   set_database_freq_and_entropy(dataset, use_comp);
@@ -279,25 +276,61 @@ DATASET *read_seq_file(
 
 /**********************************************************************/
 /*
+	shuffle_dataset_order
+
+	Shuffle the order of the sequences in a dataset after
+	first ordering them alphabetically by integer-encoding.
+	(This makes sure the shuffled order
+	is independent of strand and input order.)
+
+*/
+/**********************************************************************/
+void shuffle_dataset_order(
+  DATASET *dataset		// dataset to shuffle
+)
+{
+  int i, j;
+  int n = dataset->n_samples;
+  SAMPLE **samples = dataset->samples;
+
+  // Save an array containing pointers to the samples in their
+  // input order.  
+  Resize(dataset->input_order, n, SAMPLE*);
+  memcpy(dataset->input_order, samples, n*sizeof(SAMPLE*));
+
+  // Sort the samples alphabetically by their integer-encoding,
+  // accounting for the possibility of two strands.
+  qsort(samples, dataset->n_samples, sizeof(SAMPLE*), compare_samples_by_res);
+
+  // Shuffle the order of the sorted SAMPLE pointers using Fisher-Yates.
+  for (i=n-1; i>0; i--) {
+    j = drand48() * (i + 1);
+    SAMPLE *tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; // swap 
+  }
+} // shuffle_dataset_order
+
+/**********************************************************************/
+/*
 	add_control_samples
 
-	Add the provided control samples to groups 1 and 2.
+	Add ctfrac fraction of the provided control samples 
+	to groups 1 and 2, split evenly.
 
 	Do not free the control dataset after calling this.
 */
 /**********************************************************************/
-void add_control_samples (
-  DATASET *dataset,
-  DATASET *control,
-  BOOLEAN use_comp
+extern void add_control_samples (
+  DATASET *dataset,			// primary dataset
+  DATASET *control,			// control dataset
+  int c1,				// size of control group 1
+  int c2,				// size of control group 2
+  BOOLEAN use_comp			// consider both strands
 )
 {
   int i;
 
   // Resize the samples array to make room.
-  int n_control = control->n_samples;
-//FIXME
-  //n_control = MIN(n_control, 10);
+  int n_control = c1 + c2;
   Resize(dataset->samples, dataset->n_samples + n_control, SAMPLE*);
 
   // Add each control sample to group 1 or 2.
@@ -309,19 +342,19 @@ void add_control_samples (
     //SAMPLE *sample = create_sample(dataset->alphabet, s->length, 
     //  s->sample_name, s->seq, s->descript, use_comp);
     SAMPLE *sample = s;
-
-    // Randomly which group (1 or 2) sequence is in.
-    if (drand48() <= 0.5) {			// 1/2 for nsites
+    
+    if (i < c1) {
       sample->group = 1;
       dataset->n_group[1]++;
-    } else {					// 1/2 for p-value
+    } else {
       sample->group = 2;
       dataset->n_group[2]++;
     }
 
     /* record maximum length of actual sequences */
-    dataset->max_slength = MAX(sample->length, dataset->max_slength);
-    dataset->min_slength = MIN(sample->length, dataset->min_slength);
+    // Not needed: these are only used in status reports.
+    //dataset->max_slength = MAX(sample->length, dataset->max_slength);
+    //dataset->min_slength = MIN(sample->length, dataset->min_slength);
 
     /* put the sample in the array of samples */
     dataset->samples[dataset->n_samples++] = sample;
