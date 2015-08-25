@@ -1,5 +1,6 @@
 
 #include <errno.h>
+#include <float.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -212,7 +213,9 @@ SECONDARY_MOTIF_T* create_secondary_motif(int margin, int bin,
   //and calculated the most significant spacings
   smotif->sigs = NULL;
   smotif->sig_count = 0;
-  smotif->min_pvalue = 1;
+  smotif->min_pvalue = DBL_MAX;
+  smotif->best_orient = 0;
+  smotif->best_bin = 0;
   smotif->seqs = NULL;
   smotif->seq_count = 0;
   return smotif;
