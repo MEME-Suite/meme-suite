@@ -55,8 +55,8 @@ ALPH_T* alph_dna() {
   alph_reader_ambig(factory, 'D', NULL, "Not C", -1, "AGT");
   alph_reader_ambig(factory, 'H', NULL, "Not G", -1, "ACT");
   alph_reader_ambig(factory, 'V', NULL, "Not T", -1, "ACG");
-  alph_reader_ambig(factory, 'N', "X", "Any base", -1, "ACGT");
-  //alph_reader_ambig(factory, '.', "", -1, ""); // gap not implemented
+  alph_reader_ambig(factory, 'N', "X.", "Any base", -1, "ACGT");
+  // for now treat '.' (aka a gap) as wildcard (though this is a bit odd)
   alph_reader_done(factory);
   if (alph_reader_had_warning(factory) || alph_reader_had_error(factory)) {
     while (alph_reader_has_message(factory)) {
@@ -98,8 +98,8 @@ ALPH_T* alph_rna() {
   alph_reader_ambig(factory, 'D', NULL, "Not C", -1, "AGU");
   alph_reader_ambig(factory, 'H', NULL, "Not G", -1, "ACU");
   alph_reader_ambig(factory, 'V', NULL, "Not U", -1, "ACG");
-  alph_reader_ambig(factory, 'N', "X", "Any base", -1, "ACGU");
-  //alph_reader_ambig(factory, '.', "", -1, ""); // gap not implemented
+  alph_reader_ambig(factory, 'N', "X.", "Any base", -1, "ACGU");
+  // for now treat '.' (aka a gap) as wildcard (though this is a bit odd)
   alph_reader_done(factory);
   if (alph_reader_had_warning(factory) || alph_reader_had_error(factory)) {
     while (alph_reader_has_message(factory)) {
@@ -148,9 +148,8 @@ ALPH_T* alph_protein() {
   alph_reader_ambig(factory, 'B', NULL, "Asparagine or Aspartic acid", -1, "ND");
   alph_reader_ambig(factory, 'Z', NULL, "Glutamine or Glutamic acid", -1, "QE");
   alph_reader_ambig(factory, 'J', NULL, "Leucine or Isoleucine", -1, "LI");
-  alph_reader_ambig(factory, 'X', NULL, "Any amino acid", -1, "ARNDCEQGHILKMFPSTWYV");
-  //alph_reader_ambig(factory, '*', "", -1, ""); // stop codon (not implemented)
-  //alph_reader_ambig(factory, '.', "", -1, ""); // gap (not implemented)
+  alph_reader_ambig(factory, 'X', "*.", "Any amino acid", -1, "ARNDCEQGHILKMFPSTWYV");
+  // for now treat '*' (stop codon) and '.' (gap) as a wildcard
   alph_reader_done(factory);
   if (alph_reader_had_warning(factory) || alph_reader_had_error(factory)) {
     while (alph_reader_has_message(factory)) {

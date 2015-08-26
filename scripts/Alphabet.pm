@@ -1041,8 +1041,8 @@ sub rna {
   $alph->parse_symbol('D', 'Not C', undef, undef, 'AGU');
   $alph->parse_symbol('H', 'Not G', undef, undef, 'ACU');
   $alph->parse_symbol('V', 'Not U', undef, undef, 'ACG');
-  $alph->parse_symbol('N', 'Any base', undef, undef, 'ACGU', 'X');
-  #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
+  $alph->parse_symbol('N', 'Any base', undef, undef, 'ACGU', 'X.');
+  # for now treat '.' (gap) as a wildcard
   # process
   $alph->parse_done();
   # error check
@@ -1073,8 +1073,8 @@ sub dna {
   $alph->parse_symbol('D', 'Not C', undef, undef, 'AGT');
   $alph->parse_symbol('H', 'Not G', undef, undef, 'ACT');
   $alph->parse_symbol('V', 'Not T', undef, undef, 'ACG');
-  $alph->parse_symbol('N', 'Any base', undef, undef, 'ACGT', 'X');
-  #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
+  $alph->parse_symbol('N', 'Any base', undef, undef, 'ACGT', 'X.');
+  # for now treat '.' (gap) as a wildcard
   # process
   $alph->parse_done();
   die("Uhoh, this shouldn't happen:\n" + join("\n", $alph->get_errors())) if ($alph->has_errors());
@@ -1113,9 +1113,8 @@ sub protein {
   $alph->parse_symbol('B', 'Asparagine or Aspartic acid', undef, undef, 'ND');
   $alph->parse_symbol('Z', 'Glutamine or Glutamic acid', undef, undef, 'QE');
   $alph->parse_symbol('J', 'Leucine or Isoleucine', undef, undef, 'LI');
-  $alph->parse_symbol('X', 'Any amino acid', undef, undef, 'ARNDCEQGHILKMFPSTWYV');
-  #$alph->parse_symbol('*', undef, undef, undef, ''); # codon stop not implemented
-  #$alph->parse_symbol('.', undef, undef, undef, ''); # gap not implemented
+  $alph->parse_symbol('X', 'Any amino acid', undef, undef, 'ARNDCEQGHILKMFPSTWYV', '*.');
+  # for now treat '*' (stop codon) and '.' (gap) as a wildcard
   # process
   $alph->parse_done();
   # error check

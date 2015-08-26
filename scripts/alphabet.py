@@ -1022,6 +1022,7 @@ def dna():
     factory.parseSymbol('V', "Not T", comprise="ACG")
     factory.parseSymbol('N', "Any base", comprise="ACGT")
     factory.parseSymbol('X', "Any base", comprise="ACGT")
+    factory.parseSymbol('.', "Any base", comprise="ACGT")
     factory.parseDone()
     return Alphabet(factory)
 
@@ -1046,6 +1047,7 @@ def rna():
     factory.parseSymbol('V', "Not U", comprise="ACG")
     factory.parseSymbol('N', "Any base", comprise="ACGU")
     factory.parseSymbol('X', "Any base", comprise="ACGU")
+    factory.parseSymbol('.', "Any base", comprise="ACGU")
     factory.parseDone()
     return Alphabet(factory)
 
@@ -1077,6 +1079,8 @@ def protein():
     factory.parseSymbol('Z', "Glutamine or Glutamic acid", comprise="QE")
     factory.parseSymbol('J', "Leucine or Isoleucine", comprise="LI")
     factory.parseSymbol('X', "Any amino acid", comprise="ARNDCEQGHILKMFPSTWYV")
+    factory.parseSymbol('*', "Any amino acid", comprise="ARNDCEQGHILKMFPSTWYV")
+    factory.parseSymbol('.', "Any amino acid", comprise="ARNDCEQGHILKMFPSTWYV")
     factory.parseDone()
     return Alphabet(factory)
 

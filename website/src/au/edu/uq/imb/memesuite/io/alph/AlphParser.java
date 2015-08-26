@@ -424,7 +424,7 @@ public class AlphParser {
       parser.parseAmbig("D", "Not C", "AGT");
       parser.parseAmbig("H", "Not G", "ACT");
       parser.parseAmbig("V", "Not T", "ACG");
-      parser.parseAmbig("N", "Any base", "ACGT", "X");
+      parser.parseAmbig("N", "Any base", "ACGT", "X.");
       // process
       return parser.parseDone();
     } catch (AlphParseException e) {
@@ -452,7 +452,7 @@ public class AlphParser {
       parser.parseAmbig("D", "Not C", "AGU");
       parser.parseAmbig("H", "Not G", "ACU");
       parser.parseAmbig("V", "Not U", "ACG");
-      parser.parseAmbig("N", "Any base", "ACGU", "X");
+      parser.parseAmbig("N", "Any base", "ACGU", "X.");
       // process
       return parser.parseDone();
     } catch (AlphParseException e) {
@@ -489,7 +489,7 @@ public class AlphParser {
       parser.parseAmbig("B", "Asparagine or Aspartic acid", "ND");
       parser.parseAmbig("Z", "Glutamine or Glutamic acid", "QE");
       parser.parseAmbig("J", "Leucine or Isoleucine", "LI");
-      parser.parseAmbig("X", "Any amino acid", "ARNDCEQGHILKMFPSTWYV");
+      parser.parseAmbig("X", "Any amino acid", "ARNDCEQGHILKMFPSTWYV", "*.");
       // process
       return parser.parseDone();
     } catch (AlphParseException e) {
