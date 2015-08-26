@@ -305,6 +305,7 @@ static void alph_sym_destroy(void* a_sym) {
   sym = (ALPH_SYM_T*)a_sym;
   free(sym->name);
   free(sym->comprise);
+  free(sym->aliases);
   memset(sym, 0, sizeof(ALPH_SYM_T));
   free(sym);
 }
