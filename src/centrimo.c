@@ -373,16 +373,16 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   // Make sure options are set to defaults.
   memset(options, 0, sizeof(CENTRIMO_OPTIONS_T));
   options->alphabet = NULL;
-  options->allow_clobber = TRUE;
-  options->scan_both_strands = TRUE;
-  options->scan_separately = FALSE;
-  options->flip = FALSE;
-  options->local = FALSE;
-  options->noseq = FALSE;
-  options->neg_sequences = FALSE;
-  options->disc = FALSE;
-  options->mcc = FALSE;
-  options->optimize_score = FALSE;
+  options->allow_clobber = true;
+  options->scan_both_strands = true;
+  options->scan_separately = false;
+  options->flip = false;
+  options->local = false;
+  options->noseq = false;
+  options->neg_sequences = false;
+  options->disc = false;
+  options->mcc = false;
+  options->optimize_score = false;
   options->description = NULL;
   options->desc_file = NULL;
   options->alph_file = NULL;
@@ -411,11 +411,11 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
         break;
       case OPT_O: // Set output directory with no clobber
         options->output_dirname = optarg;
-        options->allow_clobber = FALSE;
+        options->allow_clobber = false;
         break;
       case OPT_OC: // Set output directory with clobber
         options->output_dirname = optarg;
-        options->allow_clobber = TRUE;
+        options->allow_clobber = true;
         break;
       case OPT_SEQLEN:
         options->seq_len = atoi(optarg);
@@ -439,16 +439,16 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
         options->max_win = atoi(optarg);
         break;
       case OPT_NORC:
-        options->scan_both_strands = FALSE;
+        options->scan_both_strands = false;
         break;
       case OPT_SEP:
-        options->scan_separately = TRUE;
+        options->scan_separately = true;
         break;
       case OPT_FLIP:
-        options->flip = TRUE;
+        options->flip = true;
         break;
       case OPT_NOFLIP: // deprecated & intentionally undocumented
-        options->flip = FALSE;
+        options->flip = false;
         break;
       case OPT_DESC:
         options->description = optarg;
@@ -457,21 +457,21 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
         options->desc_file = optarg;
         break;
       case OPT_LOCAL:
-        options->local = TRUE;
+        options->local = true;
         break;
       case OPT_NOSEQ:
-        options->noseq = TRUE;
+        options->noseq = true;
         break;
       case OPT_NEG:
         options->negseq_source = optarg;
-        options->neg_sequences = TRUE;
+        options->neg_sequences = true;
         break;
       case OPT_DISC:
-        options->disc = TRUE;
-        options->mcc = TRUE;
+        options->disc = true;
+        options->mcc = true;
         break;
       case OPT_OPTIMIZE_SCORE:
-        options->optimize_score = TRUE;
+        options->optimize_score = true;
         break;
       case OPT_VERBOSITY:
         verbosity = atoi(optarg);
@@ -489,8 +489,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   }
   // Must have sequence and motif file names
   if (argc < optind + 2) usage("Sequences and motifs are both required");
-  if (options->scan_separately && options->scan_both_strands) 
-    usage("You must specify --norc when you specificify --sep.");
+  if (options->scan_separately) options->scan_both_strands = false;
   if (options->disc && !options->neg_sequences)
     usage("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
         " when you use discriminative mode (--disc).");
@@ -1290,7 +1289,7 @@ static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
       NULL, // prior distribution
       ALPHA, //non-motif specific scale factor
       PSSM_RANGE, 0, // no GC bins
-      FALSE // make log-likelihood pssm
+      false // make log-likelihood pssm
       );
   return pssm;
 }
@@ -1885,6 +1884,12 @@ int main(int argc, char *argv[]) {
   // Read all the alphabets and make sure they are the same.
   read_motif_alphabets(options.motif_sources, options.alph_file != NULL, &(options.alphabet));
 
+  if (!alph_has_complement(options.alphabet)) {
+    if (options.scan_separately)
+      usage("The option --sep can not be used with an unstranded alphabet.");
+    options.scan_both_strands = false;
+  }
+
   // calculate the background (if not provided)
   bg_freqs = NULL;
   if (!options.bg_source) {
@@ -1936,7 +1941,7 @@ int main(int argc, char *argv[]) {
   if (log_pvalue_thresh > 0) log_pvalue_thresh = 0;
 
   // Setup some things for double strand scanning
-  if (options.scan_both_strands == TRUE) {
+  if (options.scan_both_strands == true) {
     // Correct background by averaging on freq. for both strands.
     average_freq_with_complement(options.alphabet, bg_freqs);
     normalize_subarray(0, alph_size_core(options.alphabet), 0.0, bg_freqs);
