@@ -169,7 +169,9 @@ function make_clustered_motifs(container) {
     expandbox.addEventListener("MSTransitionEnd", logos_end_transition, true);
     expandbox.appendChild(tbl);
     motifbox.appendChild(expandbox);
-    motifbox.appendChild(make_flip(motifbox));
+    if (memechip_alphabet.has_complement()) {
+      motifbox.appendChild(make_flip(motifbox));
+    }
     if (alignment.length > 1) {
       motifbox.appendChild(make_expand(motifbox, alignment.length, expandbox, tbl));
       var btn = make_compact_btn(motifbox, alignment.length, expandbox, tbl);
@@ -210,16 +212,20 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
     unaligned.className = "unaligned";
     unaligned.appendChild(make_logo(alphabet, pspm, false, 
           0, "normal_logo"));
-    unaligned.appendChild(make_logo(alphabet, pspm, true, 
-        0, "flipped_logo"));
+    if (alphabet.has_complement()) {
+      unaligned.appendChild(make_logo(alphabet, pspm, true, 
+          0, "flipped_logo"));
+    }
     cell.appendChild(unaligned);
   }
   aligned = document.createElement("span");
   aligned.className = "aligned";
   aligned.appendChild(make_logo(alphabet, pspm, align["rc"], 
         align["offset"], "normal_logo"));
-  aligned.appendChild(make_logo(alphabet, pspm, !align["rc"], 
-      align_len - (align["offset"] + motif["len"]), "flipped_logo"));
+  if (alphabet.has_complement()) {
+    aligned.appendChild(make_logo(alphabet, pspm, !align["rc"], 
+        align_len - (align["offset"] + motif["len"]), "flipped_logo"));
+  }
   cell.appendChild(aligned);
   row.appendChild(cell);
   // Motif Source
@@ -409,24 +415,28 @@ function sig_name(sig_num) {
   }
 }
 
-function make_sequence_db_listing(container, db_name) {
+function make_sequence_db_listing(id, title) {
   "use strict";
-  var tbl, thead, tbody, row, db, link;
+  var container = document.getElementById(id);
   container.innerHTML = "";
-  tbl = document.createElement("table");
+  var db = data[id];
+  if (db == null) return;
+  var header = document.createElement("h4");
+  header.textContent = title;
+  container.appendChild(header);
+  var tbl = document.createElement("table");
   tbl.className = "inputs";
-  thead = document.createElement("thead");
+  var thead = document.createElement("thead");
   tbl.appendChild(thead);
+  var row;
   row = thead.insertRow(thead.rows.length);
   add_text_header_cell(row, "Database");
   add_text_header_cell(row, "Source");
   add_text_header_cell(row, "Sequence Count");
-  tbody = document.createElement("tbody");
+  var tbody = document.createElement("tbody");
   tbl.appendChild(tbody);
-  //db = data['sequence_db'];
-  db = data[db_name];
   row = tbody.insertRow(tbody.rows.length);
-  link = document.createElement("a");
+  var link = document.createElement("a");
   link.href = db["file"];
   link.appendChild(document.createTextNode(db["name"]));
   add_cell(row, link);

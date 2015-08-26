@@ -159,13 +159,11 @@
     <script>make_program_listing($("program_listing"));</script>
     <!-- write out input files -->
     <h2 id="input_sec" class="mainh pad2">Input Files</h2>
-    <div class="box">
-      <h4>Primary Sequences</h4>
+    <div id="input_files" class="box">
       <div id="sequence_db"></div>
-      <script>make_sequence_db_listing($("sequence_db"), 'sequence_db');</script>
-      <h4>Control Sequences</h4>
+      <script>make_sequence_db_listing('sequence_db', "Primary Sequences");</script>
       <div id="neg_sequence_db"></div>
-      <script>make_sequence_db_listing($("neg_sequence_db"), 'neg_sequence_db');</script>
+      <script>make_sequence_db_listing('neg_sequence_db', "Control Sequences");</script>
       <h4 id="motif_dbs_header">Motifs</h4>
       <div id="motif_dbs"></div>
       <script>make_motif_db_listing($("motif_dbs"));</script>
