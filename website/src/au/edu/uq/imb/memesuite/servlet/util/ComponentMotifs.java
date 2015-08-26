@@ -203,7 +203,7 @@ public class ComponentMotifs extends PageComponent {
     return this.tmplMotifs.getSubtemplate("help").toSub();
   }
 
-  public MotifInfo getMotifs(FileCoord.Name name, HttpServletRequest request,
+  public MotifInfo getMotifs(Set<Alph> restrictedAlphabets, FileCoord.Name name, HttpServletRequest request,
       FeedbackHandler feedback) throws ServletException, IOException {
     // determine the source
     String source = paramRequire(request, prefix + "_source");
@@ -303,6 +303,21 @@ public class ComponentMotifs extends PageComponent {
       }
       return motifDB;
     }
+  }
+
+  public MotifInfo getMotifs(AlphStd restrictedAlphabet, FileCoord.Name name, HttpServletRequest request,
+      FeedbackHandler feedback) throws ServletException, IOException {
+    return getMotifs(Collections.singleton(restrictedAlphabet.getAlph()), name, request, feedback);
+  }
+
+  public MotifInfo getMotifs(Alph restrictedAlphabet, FileCoord.Name name, HttpServletRequest request,
+      FeedbackHandler feedback) throws ServletException, IOException {
+    return getMotifs(Collections.singleton(restrictedAlphabet), name, request, feedback);
+  }
+
+  public MotifInfo getMotifs(FileCoord.Name name, HttpServletRequest request,
+      FeedbackHandler feedback) throws ServletException, IOException {
+    return getMotifs((Set<Alph>)null, name, request, feedback);
   }
 
   public boolean isAlphabetExpansionAllowed(HttpServletRequest request) {

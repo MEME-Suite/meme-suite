@@ -26,6 +26,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
   private ComponentMotifs motifs;
+  private ComponentSequenceAlphabet alphabet;
   private ComponentSequences sequences;
   private ComponentSequences control;
   private ComponentBfile background;
@@ -42,6 +43,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
+    public AlphabetDataSource alphabet;
     public SequenceDataSource sequences;
     public SequenceDataSource negSeq;
     public MotifInfo motifs;
@@ -112,6 +114,11 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
+      if (alphabet != null) {
+        addArgs(args, "-alphf", alphabet.getName());
+      } else {
+        addArgs(args, "-alpha", sequences.guessAlphabet().name());
+      }
       if (motifs instanceof MotifDataSource) {
         addArgs(args, "-upmotif", ((MotifDataSource) motifs).getName());
       }
@@ -154,6 +161,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     @Override
     public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
+      if (alphabet != null) list.add(alphabet);
       list.add(sequences);
       if (negSeq != null) list.add(negSeq);
       if (motifs instanceof MotifDataSource) {
@@ -167,6 +175,12 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   
     @Override
     public void cleanUp() {
+      if (alphabet != null) {
+        if (!alphabet.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              alphabet.getFile());
+        }
+      }
       if (sequences != null) {
         if (!sequences.getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
@@ -205,6 +219,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/meme-chip.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/meme-chip_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    alphabet = new ComponentSequenceAlphabet(context, tmplMain.getSubtemplate("alphabet"));
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
@@ -245,6 +260,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
         sequences.getHelp(), background.getHelp(), jobDetails.getHelp(),
         universalOpts.getHelp(), submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
+    main.set("alphabet", alphabet.getComponent());
     main.set("motifs", motifs.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("control", control.getComponent());
@@ -265,6 +281,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       HttpServletRequest request) throws IOException, ServletException {
     // setup default file names
     FileCoord namer = new FileCoord();
+    FileCoord.Name alphName = namer.createName("alphabet.alph");
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
@@ -276,16 +293,19 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
-    // get the motifs
-    data.motifs =  motifs.getMotifs(motifsName, request, feedback);
-    if (data.motifs != null) alph = data.motifs.getAlphabet();
+    // get the alphabet
+    data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
+    if (data.alphabet != null) alph = data.alphabet.getAlph();
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
     if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
     // get the discriminative sequences
     if (paramBool(request, "discr")) {
       data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
+      if (alph == null && data.negSeq != null) alph = data.negSeq.guessAlphabet().getAlph();
     }
+    // get the motifs
+    data.motifs =  motifs.getMotifs(alph, motifsName, request, feedback);
     // get the universal options
     data.norc = paramBool(request, "norc");
     data.norand = paramBool(request, "norand");
