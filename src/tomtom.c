@@ -2341,7 +2341,7 @@ int main(int argc, char *argv[]) {
     num_pv_lookup_array = (query_len * (query_len + 1))/2; // w * (w+1) / 2
     num_array_lookups = (BINS * query_len) + 1;
     // setup reference matrix
-    reference_matrix = allocate_matrix(query_len, targets_len);
+    reference_matrix = allocate_matrix(query_len, query_len);
     init_matrix(-1, reference_matrix);
     // setup pv lookup matrix
     pv_lookup_matrix = allocate_matrix(num_pv_lookup_array, num_array_lookups);
@@ -2468,10 +2468,14 @@ int main(int argc, char *argv[]) {
     free(query_consensus);
     // record that the query motif was used
     rbtree_put(query_db->matched_motifs, get_motif_id(query_motif), query_motif);
+    // clean up match list items but keep the list for reuse
+    for (j = 0; j < target_count; j++) {
+      free(match_list[j]);
+      match_list[j] = NULL;
+    }
   }
   // clean up
   rbtree_destroy(seen);
-  for (i = 0; i < target_count; i++) free(match_list[i]);
   free(match_list);
 
   // ********************************************
