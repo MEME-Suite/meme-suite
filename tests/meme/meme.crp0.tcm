@@ -60,7 +60,7 @@ theta:  prob=            1    spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
-data:   n=            1890    N=              18
+data:   n=            1890    N=              18    shuffle=        -1
 strands: + -
 sample: seed=            0    ctfrac=         -1    maxwords=       -1
 Letter frequencies in dataset:
@@ -240,7 +240,7 @@ letter-probability matrix: alength= 4 w= 19 nsites= 21 E= 4.6e-005
 
 
 
-Time  0.92 secs.
+Time  0.93 secs.
 
 ********************************************************************************
 
@@ -339,7 +339,7 @@ CGG[CT]GGGG
 
 
 
-Time  1.49 secs.
+Time  1.52 secs.
 
 ********************************************************************************
 

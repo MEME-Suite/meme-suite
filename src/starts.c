@@ -115,6 +115,13 @@ S_POINT *get_starts(
   int n_ws;
   int *central_ws =
     make_width_prog(min_w, max_w, sqrt(2), &n_ws, pal, model->all_widths);
+//FIXME
+{
+  int i;
+  fprintf(stderr, "SEED WIDTHS:");
+  for (i=0; i<n_ws; i++) fprintf(stderr, " %d", central_ws[i]);
+  fprintf(stderr, "\n");
+}
 
   // Create a matrix of S_POINTS over which global search will be performed.
   // Each S_POINT corresponds to a separate combination of n and w:

@@ -68,7 +68,7 @@ theta:  prob=            1    spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=        dmix    b=               0    maxiter=        50
         distance=    1e-05
-data:   n=            9996    N=              33
+data:   n=            9996    N=              33    shuffle=        -1
 
 sample: seed=            0    ctfrac=         -1    maxwords=       -1
 Dirichlet mixture priors file: prior30.plib
@@ -329,7 +329,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]GK[AE][TI]AKx[LF]A[AK]EGAKVV[LV]
 
 
 
-Time  2.51 secs.
+Time  2.47 secs.
 
 ********************************************************************************
 
@@ -556,7 +556,7 @@ YSASK[AF][AG][VL]xG[LF][TS][REK]S[LM][AR]x
 
 
 
-Time  4.69 secs.
+Time  4.61 secs.
 
 ********************************************************************************
 

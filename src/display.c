@@ -1484,8 +1484,8 @@ void print_command_summary(
 
   // print properties of the dataset
   fprintf(outfile,
-"data:   n=        %8d    N=        %8d\n", 
-    dataset->total_res, dataset->n_samples);
+"data:   n=        %8d    N=        %8d    shuffle=  %8d\n", 
+    dataset->total_res, dataset->n_samples, dataset->shuffle);
 
   if (!strcmp(dataset->alphabet, DNA0)) {
     fprintf(outfile, "strands: +");
@@ -2073,7 +2073,7 @@ static void print_meme_model_xml(
     "<object_function>%s</object_function>\n"
     "<min_width>%d</min_width>\n"
     "<max_width>%d</max_width>\n"
-    "<minic>%8.2f</minic>\n",
+    "<minic>%g</minic>\n",
     xmlify(hostname, buffer, false),
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Classic) ?  "E-value of product of p-values"

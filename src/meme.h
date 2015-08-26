@@ -383,6 +383,7 @@ typedef struct Dataset {
   OBJTYPE objfun;		/* objective function */
   TESTTYPE test;		/* type of statistical test: Fisher (mHG) or rank-sum (mRS). */
   double ctfrac;		/* fraction of control sequences to use */
+  int shuffle;			// preserve frequencies this size kmers when shuffling
   THETA pairwise;		/* contains score matrix for pairwise scores */
   double min_ic;		/* min per-column information content */
   char *output_directory;   	/* meme output directory */

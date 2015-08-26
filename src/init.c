@@ -104,6 +104,7 @@ static int bfactor = BFACTOR;   /* branching factor for branching search */
 static int maxsize= 100000;   /* dataset size limit */
 static int seed = 0;    /* random number seed */
 static double ctfrac = -1;  /* fraction of control sequences to use */
+static int kmer = 2;    /* size of kmer to preserve frequency of when shuffling */
 static double max_time = 0; /* maximum allowed CPU time; ignore if 0 */
 //FIXME: what should the default be?
 static int max_words = -1;	// maximum number of words to test (no limit by default)
@@ -285,8 +286,10 @@ void init_meme(
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
      FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = TRUE);
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
-     DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers for shuffling and sampling,
+     DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers for shuffling and \n\t\t\t\tsampling,
        seed = atoi(_OPTION_));
+     DATA_OPTN(1, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling,
+       kmer = atoi(_OPTION_));
      DATA_OPTN(1, ctfrac, <ctfrac>, \tfraction of control sequences to use,
        ctfrac= atof(_OPTION_));
      FLAG_OPTN(1, trace, \t\ttrace starting points, TRACE = TRUE);
@@ -491,8 +494,13 @@ void init_meme(
   if (! objfun == Classic && ! neg_dataset) {
     fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alphabet, revcomp, TRUE);
-    int kmer = 2;
-    shuffle_dataset_letters(neg_dataset, 2, revcomp);
+    // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
+    // sequences, messing up the statistics.
+    if (kmer < 2 || kmer > 6) {
+      fprintf(stderr, "-shuf <kmer> : <kmer> must be in the range [2,..,6].\n");
+      exit(1);
+    }
+    shuffle_dataset_letters(neg_dataset, kmer, revcomp);
   }
 
   // Shuffle control dataset sequence order to make it order-independent.
@@ -566,6 +574,9 @@ void init_meme(
     neg_dataset = NULL;		// Prevent it from ever being freed!
   }
 
+  // Set the number of primary samples.
+  int n_primary_samples = (objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
+
   // Set state variables in dataset(s).
   if (objfun == CV) {
     set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
@@ -580,7 +591,7 @@ void init_meme(
   //}
 
   // check we can actually use the dataset in this mode
-  if (dataset->n_samples == 1 && mtype != Tcm) {
+  if (n_primary_samples == 1 && mtype != Tcm) {
     fprintf(stderr, "You must specify '-mod anr' to set the motif site model "
         "to 'Any Number of Repetitions [per sequence]' when only providing "
         "one sequence\n");
@@ -671,22 +682,22 @@ void init_meme(
 
   /* set search range for nsites */
   if (mtype == Oops) {
-    min_nsites = max_nsites = dataset->n_samples;
+    min_nsites = max_nsites = n_primary_samples;
   } else if (mtype == Zoops) {
-    if (min_nsites > dataset->n_samples) {
+    if (min_nsites > n_primary_samples) {
       fprintf(stderr, "Minimum number of sites too large.  Setting to 2.\n");
       min_nsites = 2;
     }
     if (!min_nsites) min_nsites = 2;      /* default */
-    if (max_nsites > dataset->n_samples) {
+    if (max_nsites > n_primary_samples) {
       fprintf(stderr, "Maximum number of sites exceeded.  Setting to %d.\n",
-        dataset->n_samples);
-      max_nsites = dataset->n_samples;
+        n_primary_samples);
+      max_nsites = n_primary_samples;
     }
-    if (!max_nsites) max_nsites = dataset->n_samples; /* default */
+    if (!max_nsites) max_nsites = n_primary_samples; /* default */
   } else {            /* TCM model */
     if (min_nsites<2) min_nsites = 2;     /* default */
-    if (!max_nsites) max_nsites = MIN(5*dataset->n_samples, 50);
+    if (!max_nsites) max_nsites = MIN(5*n_primary_samples, 50);
   }
 
   /* check that max number of sites >= min number of sites */
@@ -779,7 +790,7 @@ void init_meme(
   }
 
   /* must use TCM if only one sequence */
-  if (mtype != Tcm && dataset->n_samples==1) {
+  if (mtype != Tcm && n_primary_samples==1) {
     fprintf(stderr,
 "You must specify '-mod anr' since your dataset contains only one sequence.\n"
     );
@@ -1028,6 +1039,7 @@ void init_meme(
   dataset->beta = beta;
   dataset->seed = seed;
   dataset->ctfrac = ctfrac;
+  dataset->shuffle = (! objfun == Classic && ! neg_dataset) ? kmer : -1;
   /* save name of prior library */
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name

@@ -60,7 +60,7 @@ theta:  prob=            1    spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
-data:   n=           11915    N=              17
+data:   n=           11915    N=              17    shuffle=        -1
 strands: + -
 sample: seed=            0    ctfrac=         -1    maxwords=       -1
 Letter frequencies in dataset:
@@ -210,7 +210,7 @@ GCTTATG[TG]AA
 
 
 
-Time  3.95 secs.
+Time  4.05 secs.
 
 ********************************************************************************
 
