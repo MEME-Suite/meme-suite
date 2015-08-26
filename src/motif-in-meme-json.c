@@ -698,8 +698,9 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
         )
       ),
       jd_pobj("sequence_db", true, NULL,
-        jd_obj(NULL, NULL, NULL, false, 3,
+        jd_obj(NULL, NULL, NULL, false, 4,
           jd_pstr("source", true, NULL),
+          jd_pstr("psp_source", false, NULL),
           jd_plst("freqs", true, NULL,
             jd_lnum(1, NULL, NULL, NULL, NULL)
           ),
