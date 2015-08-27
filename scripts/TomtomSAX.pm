@@ -31,7 +31,7 @@ my $ST_IN_MATCHES = [
       {ATR => 'idx', VAL => $int_re}]}
 ];
 my $ST_IN_MOTIF = [
-  {ELE => 'pos', RPT => $RPT_ALO, ATRS => [\&get_alphabet_atrs]}, 
+  {ELE => 'pos', RPT => $RPT_ALO, ATRS => [\&_get_alphabet_atrs]}, 
 ];
 my $ST_IN_MOTIFS = [
   {ELE => 'motif', RPT => $RPT_ANY, TO => $ST_IN_MOTIF, ATRS => [
@@ -51,29 +51,18 @@ my $ST_IN_DBS = [
       {ATR => 'excluded', VAL => $int_re},
       {ATR => 'last_mod_date', VAL => $text_re}]}
 ];
-my $ST_IN_ALPHABET = [
-  {ELE => 'letter', RPT => $RPT_ALO, ATRS => [
-      {ATR => 'id', VAL => qr/^([A-Za-z]|n[0-9]|x[A-Z0-9]{2})$/},
-      {ATR => 'symbol', VAL => qr/^([!-~])$/},
-      {ATR => 'aliases', OPT => qr/^([!-~]+)$/},
-      {ATR => 'complement', OPT => qr/^([!-~])$/},
-      {ATR => 'equals', OPT => qr/^((?:[!-~]{2,})?)$/},
-      {ATR => 'name', OPT => $text_re},
-      {ATR => 'colour', OPT => qr/^([A-F0-9]{6})$/}
-    ], WATCH => \&_watch_ele_letter}];
 my $ST_IN_MODEL = [
   {ELE => 'command_line', VAL => $text_re},
   {ELE => 'distance_measure', ATRS => [
       {ATR => 'value', VAL => qr/^(pearson|allr|ed|kullback|sandelin|blic1|blic5|llr1|llr5)$/}]},
   {ELE => 'threshold', VAL => \&_value_evalue, ATRS => [
       {ATR => 'type', VAL => qr/^(qvalue|evalue)$/}]},
-  {ELE => 'alphabet', TO => $ST_IN_ALPHABET, ATRS => [
-      {ATR => 'name', VAL => $text_re}]},
+  &_struc_alphabet(ATRS_AS => 'alphabet_atrs'),
   {ELE => 'strands', VAL => qr/^(both|forward|none)$/},
   {ELE => 'background', ATRS => [
       {ATR => 'from', VAL => qr/^(first_target|file)$/},
       {ATR => 'file', OPT => $text_re},
-      \&get_alphabet_atrs
+      \&_get_alphabet_atrs
     ], WATCH => \&_watch_ele_background},
   {ELE => 'host', VAL => $trim_re},
   {ELE => 'when', VAL => $trim_re},
@@ -106,13 +95,7 @@ sub _init {
   $self->SUPER::_init(@_);
 }
 
-sub _watch_ele_letter {
-  my ($self, $attrs, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  # store IDs of core alphabet
-  push(@{$self->{alphabet_atrs}}, {ATR => $id, VAL => $num_re}) unless (defined($equals));
-}
-
-sub get_alphabet_atrs {
+sub _get_alphabet_atrs {
   return @{$_[0]->{alphabet_atrs}};
 }
 

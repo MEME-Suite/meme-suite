@@ -59,9 +59,7 @@ sub _init {
   my $self = shift;
 
   my $sax = new DremeSAX($self, 
-    'start_alphabet' => \&_start_alphabet,
-    'handle_letter' => \&_handle_letter,
-    'end_alphabet' => \&_end_alphabet,
+    'handle_alphabet' => \&_handle_alphabet,
     'handle_strands' => \&_handle_strands,
     'handle_background' => \&_handle_background,
     'start_motif' => \&_start_motif,
@@ -71,28 +69,15 @@ sub _init {
   $self->{parser} = $sax;
   $self->{queue} = [];
   $self->{motif} = undef;
-  $self->{alph} = new Alphabet();
+  $self->{alph} = undef;
   $self->{strands} = undef;
   $self->{bg} = {};
 
 }
 
-sub _start_alphabet {
-  my $self = shift;
-  my ($name) = @_;
-  $self->{alph}->parse_header($name);
-}
-
-sub _handle_letter {
-  my $self = shift;
-  my ($id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  $colour = hex($colour) if defined $colour;
-  $self->{alph}->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
-}
-
-sub _end_alphabet {
-  my $self = shift;
-  $self->{alph}->parse_done();
+sub _handle_alphabet {
+  my ($self, $alphabet) = @_;
+  $self->{alph} = $alphabet;
   $self->{bg}->{alph} = $self->{alph};
 }
 

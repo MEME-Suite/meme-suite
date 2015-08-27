@@ -22,13 +22,13 @@ my $syms_re = qr/^($allowed_sym_re+)$/;
 my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
 
 my $ST_IN_MOTIF = [
-  {ELE => 'pos', RPT => $RPT_ALO, ATRS => [\&get_alphabet_atrs]}, 
+  {ELE => 'pos', RPT => $RPT_ALO, ATRS => [\&_get_alphabet_atrs]}, 
   {ELE => 'match', RPT => $RPT_ALO, ATRS => [
       {ATR => 'seq', VAL => $syms_re},
       {ATR => 'p', VAL => $int_re},
       {ATR => 'n', VAL => $int_re},
-      {ATR => 'pvalue', VAL => $num_re},
-      {ATR => 'evalue', VAL => $num_re}
+      {ATR => 'pvalue', VAL => \&_value_pvalue},
+      {ATR => 'evalue', VAL => \&_value_evalue}
     ]}
 ];
 my $ST_IN_MOTIFS = [
@@ -39,20 +39,10 @@ my $ST_IN_MOTIFS = [
       {ATR => 'nsites', VAL => $int_re},
       {ATR => 'p', VAL => $int_re},
       {ATR => 'n', VAL => $int_re},
-      {ATR => 'pvalue', VAL => $num_re},
-      {ATR => 'evalue', VAL => $num_re},
-      {ATR => 'unerased_evalue', VAL => $num_re}
+      {ATR => 'pvalue', VAL => \&_value_pvalue},
+      {ATR => 'evalue', VAL => \&_value_evalue},
+      {ATR => 'unerased_evalue', VAL => \&_value_evalue}
     ]}];
-my $ST_IN_ALPHABET = [
-  {ELE => 'letter', RPT => $RPT_ALO, ATRS => [
-    {ATR => 'id', VAL => $sym_id_re},
-    {ATR => 'symbol', VAL => $sym_re},
-    {ATR => 'aliases', OPT => $syms_re},
-    {ATR => 'complement', OPT => $sym_re},
-    {ATR => 'equals', OPT => $syms_re},
-    {ATR => 'name', OPT => $text_re},
-    {ATR => 'colour', OPT => qr/^([0-9A-F]{6})$/}
-  ], WATCH => \&_watch_ele_letter}];
 my $ST_IN_MODEL = [
   {ELE => 'command_line', VAL => $text_re},
   {ELE => 'positives', ATRS => [
@@ -68,16 +58,14 @@ my $ST_IN_MODEL = [
       {ATR => 'file', OPT => $text_re},
       {ATR => 'last_mod_date', OPT => $text_re},
     ], WATCH => \&_watch_ele_negatives},
-  {ELE => 'alphabet', TO => $ST_IN_ALPHABET, ATRS => [
-      {ATR => 'name', VAL => $text_re}
-    ]},
+  &_struc_alphabet(ATRS_AS => 'alphabet_atrs'),
   {ELE => 'strands', VAL => qr/^(both|given|none)$/},
   {ELE => 'background', ATRS => [
       {ATR => 'from', VAL => qr/^(dataset)$/, SILENT => 1},
-      \&get_alphabet_atrs
+      \&_get_alphabet_atrs
     ]},
   {ELE => 'stop', ATRS => [
-      {ATR => 'evalue', OPT => $num_re}, 
+      {ATR => 'evalue', OPT => \&_value_evalue}, 
       {ATR => 'count', OPT => $int_re}, 
       {ATR => 'time', OPT => $int_re}]},
   {ELE => 'ngen', VAL => $int_trim_re},
@@ -111,10 +99,8 @@ sub _init {
   $self->SUPER::_init(@_);
 }
 
-sub _watch_ele_letter {
-  my ($self, $attrs, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  # store IDs of core alphabet (assumes XML is sorted in alphabet order)
-  push(@{$self->{alphabet_atrs}}, {ATR => $id, VAL => $num_re}) unless (defined($equals));
+sub _get_alphabet_atrs {
+  return @{$_[0]->{alphabet_atrs}};
 }
 
 sub _watch_ele_negatives {
@@ -123,8 +109,4 @@ sub _watch_ele_negatives {
     $self->_error('negatives/@file missing') unless defined $file;
     $self->_error('negatives/@last_mod missing') unless defined $last_mod;
   }
-}
-
-sub get_alphabet_atrs {
-  return @{$_[0]->{alphabet_atrs}};
 }

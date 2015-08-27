@@ -138,25 +138,9 @@ sub handle_negatives {
   }
 }
 
-sub start_alphabet {
-  my ($info, $name) = @_;
-  my $alph = new Alphabet();
-  $alph->parse_header($name);
-  $info->{alph} = $alph;
-}
-
-sub end_alphabet {
-  my ($info) = @_;
-  my $alph = $info->{alph};
-  $alph->parse_done();
-}
-
-sub handle_letter {
-  my ($info, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  my $alph = $info->{alph};
-  my $num_colour;
-  $num_colour = hex($colour) if defined $colour;
-  $alph->parse_symbol($symbol, $name, $num_colour, $complement, $equals, $aliases);
+sub handle_alphabet {
+  my ($info, $alphabet) = @_;
+  $info->{alph} = $alphabet;
 }
 
 sub handle_strands {
@@ -291,9 +275,7 @@ sub transform_data {
     handle_command_line => \&handle_command_line,
     handle_positives => \&handle_positives,
     handle_negatives => \&handle_negatives,
-    start_alphabet => \&start_alphabet,
-    end_alphabet => \&end_alphabet,
-    handle_letter => \&handle_letter,
+    handle_alphabet => \&handle_alphabet,
     handle_strands => \&handle_strands,
     handle_background => \&handle_background,
     handle_stop => \&handle_stop,

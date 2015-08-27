@@ -6,6 +6,7 @@ use strict;
 use warnings;
 
 use CheckingSAX;
+use Data::Dumper;
 use Alphabet;
 
 my $any_re = qr/^(.*)$/;
@@ -13,33 +14,22 @@ my $any_multiline_re = qr/^([\S\s]*)$/;
 my $sci_re = qr/[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?/;
 my $sci_or_inf_re = qr/(?:$sci_re|inf)/;
 my $num_re = qr/^([+-]?$sci_or_inf_re)$/;
-my $num_trim_re = qr/^\s*([+-]?$sci_or_inf_re)\s*$/;
-my $pos_num_re = qr/^([+]?$sci_or_inf_re)$/;
-my $pos_num_trim_re = qr/^\s*([+]?$sci_or_inf_re)\s*$/;
 my $int_re = qr/^(\d+)$/;
-my $int_trim_re = qr/^\s*(\d+)\s*$/;
 my $float_re = qr/^(\d+(?:\.\d+)?)$/;
-my $float_trim_re = qr/^\s*(\d+(?:\.\d+)?)\s*$/;
-my $trim_re = qr/^\s*(.*?)\s*$/;
 my $text_re = qr/^(.*\S.*)$/;
 my $nospace_re = qr/^(\S+)$/;
-my $allowed_sym_re = qr/[!-~]/; # Allow all visible ASCII
-my $sym_re = qr/^($allowed_sym_re)$/;
-my $syms_re = qr/^($allowed_sym_re+)$/;
-my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
 
 my $ST_IN_SEG = [
-  {ELE => 'data', VAL => \&_sequence_seq},
+  {ELE => 'data', VAL => \&_value_sequence_seq},
   {ELE => 'hit', RPT => $RPT_ALO, ATRS => [
       {ATR => 'pos', VAL => $int_re},
       {ATR => 'idx', VAL => $int_re},
       {ATR => 'rc', OPT => \&_value_yn},
       {ATR => 'pvalue', VAL => \&_value_pvalue},
       {ATR => 'match', VAL => qr/^([\+ ]+)$/},
-      {ATR => 'translation', OPT => \&_motif_seq}
+      {ATR => 'translation', OPT => \&_value_motif_seq}
     ]}
 ];
-
 my $ST_IN_SEQUENCE = [
   # score appears once normaly and twice when strands are scanned separately
   {ELE => 'score', RPT => $RPT_ALO, ATRS => [
@@ -52,81 +42,57 @@ my $ST_IN_SEQUENCE = [
       {ATR => 'start', VAL => $int_re}
     ]}
 ];
-
-my $ST_IN_MOTIFS = [
-  {ELE => 'motif', RPT => $RPT_ANY, SILENT => 1,
-    START => \&_start_ele_motif, END => \&_end_ele_motif, ATRS => [
-      {ATR => 'db', VAL => $int_re},
-      {ATR => 'id', VAL => $nospace_re},
-      {ATR => 'alt', OPT => $nospace_re},
-      {ATR => 'length', VAL => $int_re},
-      {ATR => 'nsites', OPT => $int_re},
-      {ATR => 'evalue', OPT => $num_re},
-      {ATR => 'bad', OPT => \&_value_yn},
-      {ATR => 'url', OPT => $nospace_re}],
-    TO => [
-      {ELE => 'pos', RPT => $RPT_ALO, SILENT => 1, START => \&_start_ele_pos}, 
-    ]}
-];
-
-my $ST_IN_ALPHABET = [
-  {ELE => 'letter', RPT => $RPT_ALO, START => \&_alphabet_letter, SILENT => 1, ATRS => [
-      {ATR => 'id', VAL => $sym_id_re},
-      {ATR => 'symbol', VAL => $sym_re},
-      {ATR => 'aliases', OPT => $syms_re},
-      {ATR => 'complement', OPT => $sym_re},
-      {ATR => 'equals', OPT => $syms_re},
-      {ATR => 'name', OPT => $text_re},
-      {ATR => 'colour', OPT => \&_value_colour}
-    ]}
-];
-
-my $ST_IN_SEQUENCE_ALPHABET = [
-  {ELE => 'letter', NAME => 'sequence_letter', RPT => $RPT_ALO, START => \&_sequence_alphabet_letter, SILENT => 1, ATRS => [
-      {ATR => 'id', VAL => $sym_id_re},
-      {ATR => 'symbol', VAL => $sym_re},
-      {ATR => 'aliases', OPT => $syms_re},
-      {ATR => 'complement', OPT => $sym_re},
-      {ATR => 'equals', OPT => $syms_re},
-      {ATR => 'name', OPT => $text_re},
-      {ATR => 'colour', OPT => \&_value_colour}
-    ]}
-];
-
-my $ST_IN_CMD = [
-  {ELE => 'arg', RPT => $RPT_ALO, VAL => $any_multiline_re, SILENT => 1, END => \&_handle_command_line_arg}
-];
-
 my $ST_IN_MAST = [
-  {ELE => 'command_line', TO => $ST_IN_CMD, SILENT => 1, START => \&_start_command_line, END => \&_end_command_line},
+  &_struc_command_line(),
   {ELE => 'settings', ATRS => [
       {ATR => 'strand_handling', VAL => qr/(combine|separate|norc|unstranded)/},
-      {ATR => 'max_correlation', VAL => $num_trim_re},
+      {ATR => 'max_correlation', VAL => $num_re},
       {ATR => 'remove_correlated', VAL => \&_value_yn},
       {ATR => 'max_seq_evalue', VAL => \&_value_evalue},
       {ATR => 'adjust_hit', VAL => \&_value_yn},
       {ATR => 'max_hit_pvalue', VAL => \&_value_pvalue},
       {ATR => 'max_weak_pvalue', VAL => \&_value_pvalue}
     ]},
-  {ELE => 'alphabet', TO => $ST_IN_ALPHABET, START => \&_start_alphabet, END => \&_end_alphabet, SILENT => 1, ATRS => [
-      {ATR => 'name', VAL => $text_re}]},
-  {ELE => 'sequence_alphabet', RPT => $RPT_OPT, TO => $ST_IN_SEQUENCE_ALPHABET, START => \&_start_sequence_alphabet, END => \&_end_sequence_alphabet, SILENT => 1, ATRS => [
-      {ATR => 'name', VAL => $text_re}]},
+  &_struc_alphabet(ALPH_AS => 'alph', ATRS_AS => 'alph_atrs'),
+  &_struc_alphabet(ELE => 'sequence_alphabet', RPT => $RPT_OPT, ALPH_AS => 'seq_alph'),
   {ELE => 'translate', RPT => $RPT_OPT, ATRS => [
       {ATR => 'num_sequence', VAL => $int_re},
       {ATR => 'num_motif', VAL => $int_re}
     ]},
-  {ELE => 'background', START => \&_handle_ele_background},
+  {ELE => 'background', ATRS => [
+      {ATR => 'from', VAL => qr/^(sequence|file|preset)$/},
+      {ATR => 'file', OPT => $text_re},
+      \&_get_alphabet_atrs
+    ], WATCH => \&_watch_ele_background},
   {ELE => 'motif_dbs', TO => [
-    {ELE => 'motif_db', RPT => $RPT_ALO, SILENT => 1, END => \&_end_ele_motif_db, ATRS => [
+    {ELE => 'motif_db', RPT => $RPT_ALO, HANDLE => \&_handle_ele_motif_db,
+      ATRS => [
         {ATR => 'source', VAL => $text_re},
         {ATR => 'name', OPT => $text_re},
         {ATR => 'last_mod_date', VAL => $text_re}
       ], TO => [
-        {ELE => 'background', SILENT => 1, START => \&_handle_ele_motif_db_background},
+        {ELE => 'background', ATRS => [
+            \&_get_alphabet_atrs
+          ], WATCH => \&_watch_ele_motif_db_background},
       ]}
     ]},
-  {ELE => 'motifs', TO => $ST_IN_MOTIFS},
+  {ELE => 'motifs', TO => [
+    {ELE => 'motif', RPT => $RPT_ANY, HANDLE => \&_handle_ele_motif,
+      ATRS => [
+        {ATR => 'db', VAL => $int_re},
+        {ATR => 'id', VAL => $nospace_re},
+        {ATR => 'alt', OPT => $nospace_re},
+        {ATR => 'length', VAL => $int_re},
+        {ATR => 'nsites', OPT => $int_re},
+        {ATR => 'evalue', OPT => \&_value_evalue},
+        {ATR => 'bad', OPT => \&_value_yn},
+        {ATR => 'url', OPT => $nospace_re}
+      ], WATCH => \&_watch_ele_motif,
+      TO => [
+        {ELE => 'pos', RPT => $RPT_ALO, ATRS => [\&_get_alphabet_atrs], WATCH => \&_watch_ele_pos}, 
+      ]
+    }
+  ]},
   {ELE => 'correlations', TO => [
     {ELE => 'correlation', RPT => $RPT_ANY, ATRS => [
         {ATR => 'idx_a', VAL => $int_re},
@@ -177,168 +143,71 @@ sub _xml_def {
 
 sub _init {
   my $self = shift;
-  $self->{alphabet_ids} = [];
-  $self->{alphabet_symbols} = '';
-  $self->{sequence_alphabet_symbols} = '';
   $self->SUPER::_init(@_);
 }
 
-##############################################################################
-#                           HANDLE ELEMENTS
-##############################################################################
-
-sub _start_command_line {
+sub _get_alphabet_atrs {
   my ($self) = @_;
-  $self->{args} = [];
+  # return the ordered list of alphabet attributes
+  return @{$self->{alph_atrs}};
 }
 
-sub _end_command_line {
-  my ($self) = @_;
-  $self->_call('handle_command_line', @{$self->{args}});
-}
-
-sub _handle_command_line_arg {
-  my ($self, $arg) = @_;
-  push(@{$self->{args}}, $arg);
-}
-
-sub _start_alphabet {
-  my ($self, $attrs, $name) = @_;
-  $self->{alphabet} = new Alphabet();
-  $self->{alphabet}->parse_header($name);
-  return ();
-}
-
-sub _end_alphabet {
-  my ($self) = @_;
-  $self->{alphabet}->parse_done();
-  $self->_call('handle_alphabet', $self->{alphabet});
-  return ();
-}
-
-sub _alphabet_letter {
-  my ($self, $attrs, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  # store IDs of core alphabet
-  $self->{alphabet}->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
-  push(@{$self->{alphabet_ids}}, $id) unless (defined($equals));
-  $self->{alphabet_symbols} .= $symbol;
-  $self->{alphabet_symbols} .= $aliases if defined($aliases);
-  $self->{not_motif_sym_re} = undef;
-  return ();
-}
-
-sub _start_sequence_alphabet {
-  my ($self, $attrs, $name) = @_;
-  $self->{sequence_alphabet} = new Alphabet();
-  $self->{sequence_alphabet}->parse_header($name);
-  return ();
-}
-
-sub _end_sequence_alphabet {
-  my ($self) = @_;
-  $self->{sequence_alphabet}->parse_done();
-  $self->_call('handle_sequence_alphabet', $self->{sequence_alphabet});
-  return ();
-}
-
-sub _sequence_alphabet_letter {
-  my ($self, $attrs, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  # store IDs of sequence alphabet
-  $self->{sequence_alphabet}->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
-  $self->{sequence_alphabet_symbols} .= $symbol;
-  $self->{sequence_alphabet_symbols} .= $aliases if defined($aliases);
-  $self->{not_sequence_sym_re} = undef;
-  return ();
-}
-
-sub _handle_ele_background {
-  my ($self, $attrs) = @_;
-  my $from = $self->_valid($attrs, 'background', 'from', qr/^(sequence|file|preset)$/);
-  my $file;
-  $file = $self->_valid($attrs, 'background', 'file', qr/^(.*\S.*)$/) if ($from eq 'file');
-  my @probs = ();
-  for (my $i = 0; $i < scalar(@{$self->{alphabet_ids}}); $i++) {
-    my $prob = $self->_valid($attrs, 'background', $self->{alphabet_ids}->[$i], $num_re);
-    push(@probs, $prob);
+sub _watch_ele_background {
+  my ($self, $attrs, $from, $file, @probs) = @_;
+  # enforce the availabilty of the file attribute when the background is source from a file
+  if ($from eq 'file') {
+    $self->_error('background/@file missing') unless defined $file;
   }
-  return ($from, $file, @probs);
 }
 
-sub _handle_ele_motif_db_background {
-  my ($self, $attrs) = @_;
-  my @probs = ();
-  for (my $i = 0; $i < scalar(@{$self->{alphabet_ids}}); $i++) {
-    my $prob = $self->_valid($attrs, 'background', $self->{alphabet_ids}->[$i], $num_re);
-    push(@probs, $prob);
-  }
+sub _watch_ele_motif_db_background {
+  my ($self, $attrs, @probs) = @_;
   $self->{motif_bg} = \@probs;
 }
 
-sub _end_ele_motif_db {
+sub _handle_ele_motif_db {
   my ($self, $source, $name, $last_mod_date) = @_;
-  $self->_call('handle_motif_db', $source, $name, $last_mod_date, $self->{motif_bg});
+  return ($source, $name, $last_mod_date, $self->{motif_bg});
 }
 
-sub _start_ele_motif {
-  my ($self, $attrs, $db, $id, $alt, $length, $nsites, $evalue, $bad, $url) = @_;
+sub _watch_ele_motif {
+  my ($self) = @_;
   $self->{matrix} = [];
-  return ($db, $id, $alt, $length, $nsites, $evalue, $bad, $url);
 }
 
-sub _end_ele_motif {
-  my ($self, $db, $id, $alt, $length, $nsites, $evalue, $bad, $url) = @_;
-  $self->_call('handle_motif', $db, $id, $alt, $length, $nsites, $evalue, $bad, $url, $self->{matrix});
-  return ();
-}
-
-sub _start_ele_pos {
-  my ($self, $attrs) = @_;
-  my @probs = ();
-  for (my $i = 0; $i < scalar(@{$self->{alphabet_ids}}); $i++) {
-    my $prob = $self->_valid($attrs, 'pos', $self->{alphabet_ids}->[$i], $num_re);
-    push(@probs, $prob);
-  }
+sub _watch_ele_pos {
+  my ($self, $attrs, @probs) = @_;
   push(@{$self->{matrix}}, [@probs]);
-  return ();
 }
 
-sub _make_neg_sym_re {
-  my ($syms) = @_;
-  unless ($syms =~ m/[A-Z]/ && $syms =~ m/[a-z]/) {
-    my @symlist = split('', $syms);
-    $syms = '';
-    foreach my $sym (@symlist) {
-      $syms .= $sym;
-      if ($sym =~ m/[A-Za-z]/) {
-        my $copied = $sym;
-        $copied =~ tr/A-Za-z/a-zA-Z/;
-        $syms .= $copied;
-      }
-    }
-  }
-  return qr/([^\Q$syms\E])/;
+sub _handle_ele_motif {
+  my ($self, $db, $id, $alt, $length, $nsites, $evalue, $bad, $url) = @_;
+  return ($db, $id, $alt, $length, $nsites, $evalue, $bad, $url, $self->{matrix});
 }
 
-sub _motif_seq {
+#
+# Check value is valid sequence data according to the motif alphabet.
+# Whitespace is removed.
+#
+sub _value_motif_seq {
   my ($self, $value) = @_;
   my $seq = $value;
   $seq =~ s/\s//g;
-  $self->{not_motif_sym_re} = &_make_neg_sym_re($self->{alphabet_symbols}) unless (defined($self->{not_motif_sym_re}));
-  if ($seq =~ $self->{not_motif_sym_re}) {
-    die("contains non-alphabet symbol $1\n");
-  }
+  my ($pos, $sym) = $self->{alph}->find_unknown($seq);
+  die("contains non-alphabet symbol $sym\n") if $sym;
   return $seq;
 }
 
-sub _sequence_seq {
+#
+# Check value is valid sequence data according to the sequence alphabet (which may also be the motif alphabet).
+# Whitespace is removed.
+#
+sub _value_sequence_seq {
   my ($self, $value) = @_;
   my $seq = $value;
-  my $symbols = $self->{sequence_alphabet_symbols};
-  $symbols = $self->{alphabet_symbols} unless length($symbols) > 0;
   $seq =~ s/\s//g;
-  $self->{not_sequence_sym_re} = &_make_neg_sym_re($symbols) unless (defined($self->{not_sequence_sym_re}));
-  if ($seq =~ $self->{not_sequence_sym_re}) {
-    die("contains non-alphabet symbol $1\n");
-  }
+  my $alph = (defined($self->{seq_alph}) ? $self->{seq_alph} : $self->{alph});
+  my ($pos, $sym) = $alph->find_unknown($seq);
+  die("contains non-alphabet symbol $sym\n") if $sym;
   return $seq;
 }

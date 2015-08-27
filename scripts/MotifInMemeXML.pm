@@ -59,9 +59,7 @@ sub _init {
   my $self = shift;
 
   my $sax = new MemeSAX($self, 
-    start_alphabet => \&_alphabet,
-    handle_alphabet_letter => \&_alph_letter,
-    end_alphabet => \&_alphabet_done,
+    handle_alphabet => \&_alphabet,
     handle_sequence => \&_sequence,
     handle_strands => \&_strands,
     start_background_frequencies => \&_bg_source,
@@ -91,24 +89,8 @@ sub _init {
 }
 
 sub _alphabet {
-  my $self = shift;
-  my ($type, $name) = @_;
-  $self->{alph}->parse_header($name);
-  if ($self->{alph}->has_errors()) {
-
-  }
-}
-
-sub _alph_letter {
-  my $self = shift;
-  my ($id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  $self->{sym_map}->{$id} = $symbol;
-  $self->{alph}->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
-}
-
-sub _alphabet_done {
-  my $self = shift;
-  $self->{alph}->parse_done();
+  my ($self, $alphabet) = @_;
+  $self->{alph} = $alphabet;
   $self->{bg}->{alph} = $self->{alph};
 }
 

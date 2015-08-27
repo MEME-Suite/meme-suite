@@ -5,12 +5,13 @@ use warnings;
 
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT = qw($RPT_ONE $RPT_OPT $RPT_ALO $RPT_ANY _value_pvalue _value_evalue _value_yn _value_yesno _value_colour);
+our @EXPORT = qw($RPT_ONE $RPT_OPT $RPT_ALO $RPT_ANY _value_pvalue _value_evalue _value_yn _value_yesno _value_colour _struc_command_line _struc_alphabet);
 our @EXPORT_OK = qw();
 
 use Data::Dumper;
 use XML::Parser::Expat;
 use Carp;
+use Alphabet;
 
 our $RPT_ONE = 0; # occur once only (default)
 our $RPT_OPT = 1; # optionaly occur once
@@ -82,6 +83,7 @@ sub _init {
   $self->{expected} = [];
   $self->{errors} = [];
   $self->{text} = undef;
+  $self->{quiet} = 0;
   $self->_expand($self->_xml_def());
   $self->set_handlers(%handlers);
 }
@@ -201,7 +203,10 @@ sub _handle_start {
     $top->{WATCH}($self, \%attributes, @params);
   }
   $top->{PARAMS} = \@params;
-  unless ($top->{SILENT}) {
+  if ($top->{HANDLE} || $self->{quiet}) {
+    $self->{quiet} += 1;
+  }
+  unless ($top->{SILENT} || $self->{quiet}) {
     if (defined($top->{TO})) {
       #has sub states so need to call 'start_'
       my $call_name = 'start_' . (defined($top->{NAME}) ? $top->{NAME} : $element);
@@ -240,17 +245,20 @@ sub _handle_end {
   my @value_param = (defined($value) ? ($value) : ());
 
   my @params;
-  if (defined($top->{END})) {
-    @params = $top->{END}($self, @{$top->{PARAMS}}, @value_param);
+  my $processor = (defined($top->{HANDLE}) ? $top->{HANDLE} : $top->{END});
+  if (defined($processor)) {
+    @params = $processor->($self, @{$top->{PARAMS}}, @value_param);
   } elsif (defined($top->{TO})) {
     @params = @value_param;
   } else {
     @params = (@{$top->{PARAMS}}, @value_param)
   }
 
-  unless ($top->{SILENT}) {
+  $self->{quiet} -= 1 if ($self->{quiet});
+
+  unless ($top->{SILENT} || $self->{quiet}) {
     my $name = (defined($top->{NAME}) ? $top->{NAME} : $element);
-    if (defined($top->{TO})) {
+    if (defined($top->{TO}) && !defined($top->{HANDLE})) {
       #has sub states so need to call 'end_'
       $self->_call('end_' . $name, @params);
     } else {
@@ -258,6 +266,7 @@ sub _handle_end {
       $self->_call('handle_' . $name, @params);
     }
   }
+
 }
 
 sub _handle_char {
@@ -289,37 +298,15 @@ sub _call {
   }
 }
 
-sub _valid {
-  my $self = shift;
-  my ($attrs_or_value, $elem, $attr, $pattern, $optional) = @_;
-  my $value;
-  if (ref($attrs_or_value) eq 'HASH') {
-    $value = $attrs_or_value->{$attr};
-  } else {
-    $value = $attrs_or_value;
-  }
-  unless (defined($value)) {
-    $self->_error("$elem/\@$attr missing") unless $optional;
-    return undef;
-  }
-  if (defined($pattern)) {
-    unless ($value =~ m/$pattern/) {
-      $self->_error("$elem/\@$attr has invalid value \"$value\"");
-      return undef;
-    }
-    if (wantarray) {
-      return ($1, $2, $3, $4, $5, $6, $7, $8, $9);
-    } else {
-      return $1;
-    }
-  } else {
-    return $value;
-  }
-}
-
+my $attribute_re = qr/^([a-zA-Z_:][-a-zA-Z0-9_:.]*)$/;
+my $any_multiline_re = qr/^([\S\s]*)$/;
+my $text_re = qr/^(.*\S.*)$/;
 my $sci_re = qr/[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?/;
 my $sci_or_inf_re = qr/(?:$sci_re|inf)/;
 my $num_re = qr/^([+-]?$sci_or_inf_re)$/;
+my $allowed_sym_re = qr/[A-Za-z0-9\.\*\-]/;
+my $sym_re = qr/^($allowed_sym_re)$/;
+my $syms_re = qr/^($allowed_sym_re+)$/;
 
 #
 # Check value is a p-value.
@@ -397,4 +384,115 @@ sub _value_colour {
   confess("Value is undefined") unless defined $value;
   return hex($value) if ($value =~ m/^[0-9A-Fa-f]{6}$/);
   die("expected hexadecimal colour value\n");
+}
+
+sub _struc_command_line {
+  my %options = @_;
+  my $tag = (defined $options{ELE} ? $options{ELE} : 'command_line');
+  my $repeat = (defined $options{RPT} ? $options{RPT} : $RPT_ONE);
+  my @args; 
+  my $start_cmd = sub {
+    my ($self) = @_;
+    @args = ();
+  };
+  my $end_arg = sub {
+    my ($self, $arg) = @_;
+    push(@args, $arg);
+  };
+  my $end_cmd = sub {
+    my ($self) = @_;
+    return @args;
+  };
+  return (
+    {
+      ELE => $tag,
+      RPT => $repeat,
+      HANDLE => $end_cmd,
+      WATCH => $start_cmd, 
+      TO => [
+        {ELE => 'arg', RPT => $RPT_ALO, VAL => $any_multiline_re, END => $end_arg}
+      ]
+    }
+  );
+}
+
+sub _struc_alphabet {
+  my %options = @_;
+  my $tag = (defined $options{ELE} ? $options{ELE} : 'alphabet');
+  my $repeat = (defined $options{RPT} ? $options{RPT} : $RPT_ONE);
+  my $store_alph_as = (defined $options{ALPH_AS} ? $options{ALPH_AS} : '');
+  my $store_atrs_as = (defined $options{ATRS_AS} ? $options{ATRS_AS} : '');
+  my $store_id2sym_as = (defined $options{ID2SYM_AS} ? $options{ID2SYM_AS} : '');
+  my $store_sym2id_as = (defined $options{SYM2ID_AS} ? $options{SYM2ID_AS} : '');
+  my $alph;
+  my %sym_to_id;
+  my %id_to_sym;
+  # handle start tag of alphabet
+  my $fn_alphabet_start = sub {
+    my ($self, $attrs, $name) = @_;
+    $alph = new Alphabet();
+    %sym_to_id = ();
+    %id_to_sym = ();
+    $alph->parse_header($name);
+  };
+  # handle alphabet letter
+  my $fn_alphabet_letter = sub {
+    my ($self, $attrs, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
+    $alph->parse_symbol($symbol, $name, $colour, $complement, $equals, $aliases);
+    $id_to_sym{$id} = $symbol;
+    $sym_to_id{$symbol} = $id;
+  };
+  # handle end tag of alphabet
+  my $fn_alphabet_end = sub {
+    my ($self) = @_;
+    $alph->parse_done();
+    if ($store_alph_as) {
+      $self->{$store_alph_as} = $alph;
+    }
+    if ($store_atrs_as) {
+      my @atrs = ();
+      for (my $i = 0; $i < $alph->size_core(); $i++) {
+        my $symbol = $alph->char($i);
+        my $id = $sym_to_id{$symbol};
+        push(@atrs, {ATR => $id, VAL => $num_re});
+      }
+      $self->{$store_atrs_as} = \@atrs;
+    }
+    if ($store_id2sym_as) {
+      $self->{$store_id2sym_as} = \%id_to_sym;
+    }
+    if ($store_sym2id_as) {
+      $self->{$store_sym2id_as} = \%sym_to_id;
+    }
+    # return the alphabet
+    return ($alph);
+  };
+  # return the structure to parse an alphabet
+  return (
+    {
+      ELE => $tag,
+      RPT => $repeat,
+      HANDLE => $fn_alphabet_end,
+      ATRS => [
+        {ATR => 'name', VAL => $text_re}
+      ],
+      WATCH => $fn_alphabet_start,
+      TO => [
+        {
+          ELE => 'letter',
+          RPT => $RPT_ALO,
+          ATRS => [
+            {ATR => 'id', VAL => $attribute_re},
+            {ATR => 'symbol', VAL => $sym_re},
+            {ATR => 'aliases', OPT => $syms_re},
+            {ATR => 'complement', OPT => $sym_re},
+            {ATR => 'equals', OPT => $syms_re},
+            {ATR => 'name', OPT => $text_re},
+            {ATR => 'colour', OPT => \&_value_colour}
+          ],
+          WATCH => $fn_alphabet_letter
+        }
+      ]
+    }
+  );
 }

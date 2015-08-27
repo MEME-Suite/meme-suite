@@ -141,33 +141,7 @@ sub end_model {
   # more options to be put here
   $wr->end_object_value();
   $wr->property("alphabet");
-  $wr->start_object_value();
-  $wr->str_prop("name", $info->{alph_name});
-  $wr->num_prop("ncore", scalar(@{$info->{core_symbols}}));
-  $wr->property("symbols");
-  $wr->start_array_value();
-  foreach my $symbol (@{$info->{core_symbols}}) {
-    my $sym = $info->{symbols}->{$symbol};
-    $wr->start_object_value();
-    $wr->str_prop("symbol", $sym->{symbol});
-    $wr->str_prop("aliases", $sym->{aliases}) if (defined($sym->{aliases}));
-    $wr->str_prop("name", $sym->{name}) if (defined($sym->{name}));
-    $wr->str_prop("colour", $sym->{colour}) if (defined($sym->{colour}));
-    $wr->str_prop("complement", $sym->{complement}) if (defined($sym->{complement}));
-    $wr->end_object_value();
-  }
-  foreach my $symbol (@{$info->{ambig_symbols}}) {
-    my $sym = $info->{symbols}->{$symbol};
-    $wr->start_object_value();
-    $wr->str_prop("symbol", $sym->{symbol});
-    $wr->str_prop("aliases", $sym->{aliases}) if (defined($sym->{aliases}));
-    $wr->str_prop("name", $sym->{name}) if (defined($sym->{name}));
-    $wr->str_prop("colour", $sym->{colour}) if (defined($sym->{colour}));
-    $wr->str_prop("equals", $sym->{equals});
-    $wr->end_object_value();
-  }
-  $wr->end_array_value();
-  $wr->end_object_value();
+  $info->{alph}->to_json($wr);
   $wr->property("sequence_db");
   $wr->start_object_value();
   $wr->str_prop("name", $info->{model}->{positives}->{name});
@@ -207,36 +181,9 @@ sub handle_negatives {
     file => $file, last_mod_date => $last_mod};
 }
 
-sub start_alphabet {
-  my ($info, $name) = @_;
-  $info->{alph_name} = $name;
-  # these fields will be filled in
-  $info->{symbols} = {};
-  $info->{core_symbols} = [];
-  $info->{ambig_symbols} = [];
-}
-
-sub end_alphabet {
-  my ($info) = @_;
-  my $wr = $info->{wr};
-}
-
-sub handle_letter {
-  my ($info, $id, $symbol, $aliases, $complement, $equals, $name, $colour) = @_;
-  my $is_ambig = defined($equals);
-  my $sym = {symbol => $symbol, ambig => $is_ambig};
-  $sym->{aliases} = $aliases if (defined($aliases));
-  $sym->{complement} = $complement if (defined($complement));
-  $sym->{equals} = $equals if (defined($equals));
-  $sym->{name} = $name if (defined($name));
-  $sym->{colour} = $colour if (defined($colour));
-  $info->{symbols}->{$symbol} = $sym;
-  if ($is_ambig) {
-    push(@{$info->{ambig_symbols}}, $symbol);
-  } else {
-    push(@{$info->{core_symbols}}, $symbol);
-  }
-  $info->{id_to_symbol}->{$id} = $sym;
+sub handle_alphabet {
+  my ($info, $alphabet) = @_;
+  $info->{alph} = $alphabet;
 }
 
 sub handle_strands {
@@ -377,9 +324,7 @@ sub transform_data {
     handle_command_line => \&handle_command_line,
     handle_positives => \&handle_positives,
     handle_negatives => \&handle_negatives,
-    start_alphabet => \&start_alphabet,
-    end_alphabet => \&end_alphabet,
-    handle_letter => \&handle_letter,
+    handle_alphabet => \&handle_alphabet,
     handle_strands => \&handle_strands,
     handle_background => \&handle_background,
     handle_stop => \&handle_stop,
