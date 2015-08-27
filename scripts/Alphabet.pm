@@ -72,8 +72,9 @@ sub parse_header {
   die("Already finished parsing") if $self->{parsed};
   $self->_error('repeated header') if ($self->{seen_header});
   $self->_error('header after symbol') if ($self->{seen_symbol});
+  $self->_error('like must be "DNA", "RNA" or "PROTEIN" (ignoring case)') if ($like && $like !~ m/^(RNA|DNA|PROTEIN)$/i);
   $self->{name} = $name;
-  $self->{like} = $like;
+  $self->{like} = ($like ? uc($like) : '');
   $self->{seen_header} = 1; #TRUE
 }
 

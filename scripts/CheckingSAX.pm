@@ -429,11 +429,11 @@ sub _struc_alphabet {
   my %id_to_sym;
   # handle start tag of alphabet
   my $fn_alphabet_start = sub {
-    my ($self, $attrs, $name) = @_;
+    my ($self, $attrs, $name, $like) = @_;
     $alph = new Alphabet();
     %sym_to_id = ();
     %id_to_sym = ();
-    $alph->parse_header($name);
+    $alph->parse_header($name, $like);
   };
   # handle alphabet letter
   my $fn_alphabet_letter = sub {
@@ -474,7 +474,8 @@ sub _struc_alphabet {
       RPT => $repeat,
       HANDLE => $fn_alphabet_end,
       ATRS => [
-        {ATR => 'name', VAL => $text_re}
+        {ATR => 'name', VAL => $text_re},
+        {ATR => 'like', OPT => qr/^(rna|dna|protein)$/}
       ],
       WATCH => $fn_alphabet_start,
       TO => [
