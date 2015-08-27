@@ -168,9 +168,10 @@ public class MotifValidator {
     cursor.nextTag();
     cursor.require(START_ELEMENT, null, "alphabet");
     Attr alphabetId = new AttrRegex("id", "^(amino-acid|nucleotide)$", true),
-        alphabetLength = new AttrRegex("length", "^(\\d+)$", true), alphabetName = new Attr("name", true),
+        alphabetLength = new AttrRegex("length", "^(\\d+)$", true),
+        alphabetName = new Attr("name", true),
         alphabetLike = new AttrRegex("like", "^(?:rna|dna|protein)$", true);
-    tagAtrs(cursor, true, alphabetId, alphabetLength, alphabetName);
+    tagAtrs(cursor, true, alphabetId, alphabetLength, alphabetName, alphabetLike);
     Alph alph;
     AlphParser parser = null;
     if (alphabetId.getValue() != null) {
