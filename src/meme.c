@@ -308,9 +308,8 @@ int main(
 
     // Set the E-value of the model to the unbiased p-value.
 //FIXME
-fprintf(stderr, "SELECTION pv: %g FINAL pv: %g\n", exp(model->logev), exp(model->logpv));
-//fprintf(stdout, "FINAL pv: %g\n", exp(model->logpv));
-    if (dataset->objfun==NZ || dataset->objfun==CV) model->logev = model->logpv;
+fprintf(stderr, "SELECTION pv: %g FINAL pv: %g CONS: %s\n", exp(model->logev), exp(model->logpv), model->cons);
+    if (dataset->objfun==NZ || dataset->objfun==CV || dataset->objfun==LL) model->logev = model->logpv;
 
     /* quit if model fails E-value test */
     if (model->logev > log(dataset->evt)) break;

@@ -55,6 +55,8 @@ void balance_loop1(SAMPLE **samples, int n_samples)
   
   /* Calculate the number of residues per node. */
   residues_per_node = MAX(1, n_residues / mpNodes());
+//FIXME
+fprintf(stderr, "BALANCE: samples %d residues %d nodes %d residues/node %.0f\n", n_samples, n_residues, mpNodes(), residues_per_node);
   
   /*
   fprintf(stderr, "n_residues=%d residues_per_node=%g\n", n_residues,

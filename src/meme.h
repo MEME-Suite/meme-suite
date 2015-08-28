@@ -59,7 +59,7 @@ typedef enum {Combine, Separate, Norc, Protein} STYPE;
 /* type of objective function */
 //FIXME
 //typedef enum {Classic, SmHG, CVmHG, NZmHG, CVmRS, NZmRS} OBJTYPE;
-typedef enum {Classic, SmHG, CV, NZ} OBJTYPE;
+typedef enum {Classic, SmHG, CV, NZ, LL} OBJTYPE;
 typedef enum {mHG, mRS} TESTTYPE;
 
 /* type of objective function for use during branching search */

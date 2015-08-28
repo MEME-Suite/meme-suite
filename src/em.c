@@ -176,6 +176,8 @@ void em(
     strcpy(model->cons, cons);
     myfree(cons);   
   }
+//FIXME
+  fprintf(stderr, " cons: %s LLR %g\n", model->cons, model->llr);
 
   free_2array(theta_save, max_w);
 } /* em */

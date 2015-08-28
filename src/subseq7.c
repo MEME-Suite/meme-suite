@@ -723,7 +723,7 @@ int align_top_subsequences(
 
 	/* compute log likelihood for position i */
 	for (j=0; j<alength; j++) {		/* letter */
-	  double f = wN ? counts[i][j] / wN : 1; 	/* observed letter frequency */
+	  double f = wN ? counts[i][j] / wN : 1;/* observed letter frequency */
 	  double p = back[j];			/* backgrnd letter frequency */
 	  double log_f = LOGL(f);
 	  double log_p = LOGL(p);

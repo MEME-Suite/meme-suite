@@ -182,7 +182,7 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(1, objfun, classic|diff|cv|nz, \tobjective function (default: classic),
+     DATA_OPTN(1, objfun, classic|smhg|cv|nz|ll, \tobjective function (default: classic),
        obj = _OPTION_);
      DATA_OPTN(1, test, mhg|mrs, \t\tstatistical test type (default: mhg),
        stat = _OPTION_);
@@ -376,6 +376,9 @@ void init_meme(
     objfun = NZ;
   } else if (!strcmp(obj, "cv")) {
     objfun = CV;
+//FIXME
+  } else if (!strcmp(obj, "ll")) {
+    objfun = LL;
   } else {
     fprintf(stderr, "Unknown objective function type %s. \n", obj);
     exit(1);
@@ -415,7 +418,7 @@ void init_meme(
   }
   // ctfrac not given; set defaults
   if (ctfrac == -1) {
-    if (objfun == CV) {
+    if (objfun == CV || objfun == LL) {
       ctfrac = 0.5;
     } else if (objfun == NZ) {
       ctfrac = 1.0;
@@ -481,8 +484,8 @@ void init_meme(
 
   /* read in the negative dataset if a negative file given */
   if (negfile) {
-    if (objfun!=SmHG && objfun!=CV && objfun!=NZ) {
-      fprintf(stderr, "You must specify '-objfun smhg' or '-objfun nz' or '-objfun cv' with '-neg'.\n");
+    if (objfun!=SmHG && objfun!=CV && objfun!=NZ && objfun!=LL) {
+      fprintf(stderr, "You must specify '-objfun' with 'nz', 'cv' or 'll' with '-neg'.\n");
       exit(1);
     }
     neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, TRUE);
@@ -514,8 +517,8 @@ void init_meme(
   // accounting for the possibility of two strands.
   shuffle_dataset_order(dataset);
 
-  // Put the last (after shuffling order) samples in the hold-out groups for CV.
-  if (objfun == CV) {
+  // Put the last (after shuffling order) samples in the hold-out groups for CV and LL.
+  if (objfun == CV || objfun == LL) {
     int n = dataset->n_samples;
     int h1 = (1-ctfrac) * n;		// split 50:50
     int h2 = (1 - ctfrac/2) * n;
@@ -578,7 +581,7 @@ void init_meme(
   int n_primary_samples = (objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
 
   // Set state variables in dataset(s).
-  if (objfun == CV) {
+  if (objfun == CV || objfun == LL) {
     set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
   } else if (objfun == NZ) {
     set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
@@ -983,7 +986,7 @@ void init_meme(
   // Note: Does not include holdout sets in CV mode.
   // Note: uses min_w as requested by user which may get reset below.
 //FIXME:
-  int n_seed_seqs = (objfun==CV) ? dataset->n_group[0] : dataset->n_samples;
+  int n_seed_seqs = (objfun==CV || objfun==LL) ? dataset->n_group[0] : dataset->n_samples;
   dataset->last_seed_seq = n_seed_seqs - 1;
   dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length;
   dataset->max_words = max_words;
