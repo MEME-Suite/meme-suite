@@ -118,6 +118,7 @@ BUILT_UTILS = \
   uniprobe2meme
 
 UTILS = \
+	fasta-grep \
   plotgen \
   sd \
   $(BUILT_UTILS)

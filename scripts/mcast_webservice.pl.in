@@ -167,6 +167,7 @@ foreach my $arg_error (@arg_errors) {
 $file_list = [
     {file => 'mcast.html', desc => 'MCAST HTML output'},
     {file => 'mcast.txt', desc => 'MCAST text output'},
+    {file => 'mcast.gff', desc => 'MCAST GFF output'},
     {file => $motifs, desc => 'Input Motifs'},
     {file => $upseqs, desc => 'Uploaded Database'}
 ];
