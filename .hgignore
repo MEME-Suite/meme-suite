@@ -100,7 +100,6 @@ logging.conf
 ^scripts/hart2meme-bkg$
 ^scripts/hartemink2psp$
 ^scripts/lrun$
-^scripts/meme$
 ^scripts/meme-chip$
 ^scripts/meme-get-motif$
 ^scripts/meme-rename$
