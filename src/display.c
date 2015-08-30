@@ -2071,6 +2071,7 @@ static void print_meme_model_xml(
     "<nmotifs>%d</nmotifs>\n"
     "<evalue_threshold>%s</evalue_threshold>\n"
     "<object_function>%s</object_function>\n"
+    "<use_llr>%d</use_llr>\n"
     "<min_width>%d</min_width>\n"
     "<max_width>%d</max_width>\n"
     "<minic>%g</minic>\n",
@@ -2083,7 +2084,7 @@ static void print_meme_model_xml(
 	    : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
 	      : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
                 : "Unknown objective function",
-    model->min_w, model->max_w, dataset->min_ic
+    dataset->use_llr, model->min_w, model->max_w, dataset->min_ic
   );
   if (dataset->ma_adj) {
     fprintf(

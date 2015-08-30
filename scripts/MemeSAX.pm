@@ -65,6 +65,7 @@ my $ST_IN_MODEL = [
   {ELE => 'nmotifs', CHARS => 1, END => \&_end_ele_nmotifs},
   {ELE => 'evalue_threshold', CHARS => 1, END => \&_end_ele_evalue_threshold},
   {ELE => 'object_function', CHARS => 1, END => \&_end_ele_object_function},
+  {ELE => 'use_llr', CHARS => 1, END => \&_end_ele_use_llr},
   {ELE => 'min_width', CHARS => 1, END => \&_end_ele_min_width},
   {ELE => 'max_width', CHARS => 1, END => \&_end_ele_max_width},
   {ELE => 'minic', CHARS => 1, END => \&_end_ele_minic},
@@ -150,6 +151,7 @@ sub new {
 # handle_nmotifs
 # handle_evalue_threshold
 # handle_object_function
+# handle_use_llr
 # handle_min_width
 # handle_max_width
 # handle_minic
@@ -532,6 +534,12 @@ sub _end_ele_object_function {
   my ($state) = @_;
   my $ob = $state->_valid(undef, 'object_function', 'value', qr/^\s*(.+?)\s*$/);
   $state->_call('handle_object_function', $ob);
+}
+
+sub _end_ele_use_llr {
+  my ($state) = @_;
+  my $use_llr = $state->_valid(undef, 'use_llr', 'value', qr/\s*[01]\s*/);
+  $state->_call('handle_use_llr', $use_llr);
 }
 
 sub _end_ele_min_width {

@@ -185,7 +185,7 @@ void init_meme(
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      DATA_OPTN(1, objfun, classic|diff|cv|nz, \tobjective function (default: classic),
        obj = _OPTION_);
-     FLAG_OPTN(1, use_llr, \t\t\tuse LLR (not likelihood) in search for starts,
+     FLAG_OPTN(1, use_llr, \t\t\tuse LLR (POP) in search for starts,
        use_llr = TRUE);
      DATA_OPTN(1, test, mhg|mrs, \t\tstatistical test type (default: mhg),
        stat = _OPTION_);
