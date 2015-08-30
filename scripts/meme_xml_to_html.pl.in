@@ -286,6 +286,11 @@ sub handle_object_function {
   my ($info, $ob) = @_;
   $info->{model}->{object_function} = $ob;
 }
+# handle_use_llr
+sub handle_use_llr {
+  my ($info, $use_llr) = @_;
+  $info->{model}->{use_llr} = $use_llr;
+}
 # handle_min_width
 sub handle_min_width {
   my ($info, $min_width) = @_;
@@ -669,6 +674,7 @@ sub transform_data {
     handle_nmotifs => \&handle_nmotifs,
     handle_evalue_threshold => \&handle_evalue_threshold,
     handle_object_function => \&handle_object_function,
+    handle_use_llr => \&handle_use_llr,
     handle_min_width => \&handle_min_width,
     handle_max_width => \&handle_max_width,
     handle_minic => \&handle_minic,

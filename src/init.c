@@ -46,6 +46,7 @@ static char *datafile = NULL; /* positive examples */
 static char *sf = NULL;   /* name to print for datafile */
 static char *negfile = NULL;  /* negative examples */
 static char *obj = "classic";  /* objective function */
+static BOOLEAN use_llr = FALSE;	// use likelihood for starts in Classic mode
 static char *stat = "mhg";	// statistical test
 static char *bfile = NULL;  /* use default background Markov model file */
 static char *pspfile = NULL; /* use positional priors */
@@ -184,6 +185,8 @@ void init_meme(
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      DATA_OPTN(1, objfun, classic|smhg|cv|nz|ll, \tobjective function (default: classic),
        obj = _OPTION_);
+     FLAG_OPTN(1, use_llr, \t\t\tuse LLR (POP) in search for starts,
+       use_llr = TRUE);
      DATA_OPTN(1, test, mhg|mrs, \t\tstatistical test type (default: mhg),
        stat = _OPTION_);
      DATA_OPTN(1, neg, <negdataset>,
@@ -1022,7 +1025,7 @@ void init_meme(
   copy_model(model, best_model, alength);
 
   /* put meme parameters in dataset */
-  dataset->use_llr = 0; // FIXME jj: this wasn't defined
+  dataset->use_llr = use_llr;
   dataset->priors = priors;
   dataset->p_point = p_point;
   dataset->wg = wg;
