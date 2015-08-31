@@ -231,6 +231,7 @@ EXTRA_DIST = \
   $(OTHER_PERL_MOD) \
   $(NORMAL_PYTHON_LIB) \
   dependencies.pl \
+	fasta-grep \
   obo2dag.jar \
   plotgen \
   plot-usage \
