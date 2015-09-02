@@ -118,24 +118,26 @@ sub main {
 sub read_sites {
   my ($motif_file) = @_;
   local $/ = undef;
-  my $motif_fp;
-  sysopen($motif_fp, $motif_file, O_RDONLY) || die("Can't open $motif_file.\n");
-  my $sites = <$motif_fp>;
-  close($motif_fp);
+  my $motif_fh;
+  sysopen($motif_fh, $motif_file, O_RDONLY) || die("Can't open $motif_file.\n");
+  my $sites = <$motif_fh>;
+  close($motif_fh);
   return $sites;
 }
 
 sub read_map {
   my ($map_file) = @_;
   my %map = ();
-  my ($map_fp, $line);
-  sysopen($map_fp, $map_file, O_RDONLY) || die("Can't open $map_file.\n");
-  while ($line = <$map_fp>) {
-    if ($line =~ m/^\s*(\S+)\s+(\S+)\s*$/) {
-      $map{$1} = $2;
+  if (defined($map_file)) {
+    my ($map_fh, $line);
+    sysopen($map_fh, $map_file, O_RDONLY) || die("Can't open $map_file.\n");
+    while ($line = <$map_fh>) {
+      if ($line =~ m/^\s*(\S+)\s+(\S+)\s*$/) {
+        $map{$1} = $2;
+      }
     }
+    close($map_fh);
   }
-  close($map_fp);
   return \%map;
 }
 
