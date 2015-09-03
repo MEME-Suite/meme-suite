@@ -47,6 +47,7 @@ NORMAL_FILES = \
   dust.html \
   fasta-format.html \
   fasta-get-markov.html \
+  fasta-grep.html \
   fasta-io.html \
   fasta-subsample.html \
   fimo.html \
