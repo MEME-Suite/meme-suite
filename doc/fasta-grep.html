@@ -22,8 +22,10 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>fasta-grep displays the non-overlapping occurrences of a 
+      <p><code>fasta-grep</code> displays the non-overlapping occurrences of a 
       PERL regular expression in FASTA sequences. 
+      <code>fasta-grep</code> supports the <a href="alphabets.html">IUPAC
+      alphabets</a> for amino acids and nucleotides.
     </div>
 
     <h3>Input</h3>
@@ -155,10 +157,11 @@
     </div>
 
 
-    <h3>Example</h3>
+    <h3>Examples</h3>
     <div class="indent">
     <pre>
-    fasta-grep A[AT]G -dna < crp0.fasta 
+    fasta-grep WGATAAN -dna &lt; ~/crp0.s
+    fasta-grep A[AT]G -dna &lt; ~/crp0.fasta 
     </pre>
     </div>
   </body>
