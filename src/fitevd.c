@@ -812,7 +812,7 @@ static EVD_SET fitexp(
   score_set.n = valid_n;
 
   // Bail if not enough scores to do estimation.
-  if (valid_n < min_scores) {
+  if (valid_n == 0 || valid_n < min_scores) {
     sprintf( evd_set.msg, "Too few matches to estimate E-values." );
     fprintf(stderr, "%s\n", evd_set.msg);
     myfree(evds);

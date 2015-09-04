@@ -118,6 +118,7 @@ BUILT_UTILS = \
   uniprobe2meme
 
 UTILS = \
+	fasta-grep \
   plotgen \
   sd \
   $(BUILT_UTILS)
@@ -230,6 +231,7 @@ EXTRA_DIST = \
   $(OTHER_PERL_MOD) \
   $(NORMAL_PYTHON_LIB) \
   dependencies.pl \
+	fasta-grep \
   obo2dag.jar \
   plotgen \
   plot-usage \
