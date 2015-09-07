@@ -1027,6 +1027,10 @@ void print_hit_list(
     if (status && nseqs % 100 == 0) fprintf(stderr, "\rsequences: %6d ", nseqs);
     tiling = score_tile_diagram(mast_out, sequence, length, los, nmotifs, dna, stype, FALSE,
       translate_dna, best_motifs, FALSE, pv, m_thresh, w_thresh, FALSE, TRUE, sample_name);
+    if (stype == Separate) {
+      tiling = score_tile_diagram(mast_out, sequence, length, los, nmotifs, dna, stype, TRUE,
+        translate_dna, best_motifs, FALSE, pv, m_thresh, w_thresh, FALSE, TRUE, sample_name);
+    }
     myfree(sample_name);
     myfree(sequence);
     myfree(id);
