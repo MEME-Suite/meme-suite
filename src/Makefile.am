@@ -76,6 +76,7 @@ PROGS = \
   llr \
   mast \
   mcast \
+  meme2alph \
   meme2images \
   meme2meme \
   motif-shuffle-columns \
@@ -372,6 +373,10 @@ mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
 mcast_SOURCES = \
   mcast.c \
   fitevd.c
+
+meme2alph_CFLAGS = $(AM_CFLAGS)
+meme2alph_LDADD = libcommon.la
+meme2alph_SOURCES = meme2alph.c
 
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la
