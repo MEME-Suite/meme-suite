@@ -95,6 +95,9 @@ void em(
   // renormalize the PSP to the current motif width.
   if (model->mtype != Tcm) {
     psp_renormalize(dataset, model->w, model->invcomp, model->mtype);
+    if (neg_dataset) { // set PSP to uniform for control dataset
+      psp_renormalize(neg_dataset, model->w, model->invcomp, model->mtype);
+    }
   }
 
   /* Perform EM for number of iterations or until no improvement */
@@ -177,7 +180,7 @@ void em(
     myfree(cons);   
   }
 //FIXME
-  fprintf(stderr, " cons: %s LLR %g\n", model->cons, model->llr);
+//  fprintf(stderr, " cons: %s LLR %g\n", model->cons, model->llr);
 
   free_2array(theta_save, max_w);
 } /* em */

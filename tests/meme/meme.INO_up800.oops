@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
+MEME version 4.10.1 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/INO_up800.s -text -mod oops -dna -revcomp -bfile common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
+command: meme common/INO_up800.s -oc results/meme7 -mod oops -dna -revcomp -bfile common/yeast.nc.6.freq -x_branch -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -56,9 +56,9 @@ global: substring=     yes    branching=     yes    wbranch=        no
         bfactor=         3    heapsize=       64
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
-data:   n=            5600    N=               7
+data:   n=            5600    N=               7    shuffle=        -1
 strands: + -
-sample: seed=            0    seqfrac=         1
+sample: seed=            0    ctfrac=         -1    maxwords=       -1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
 Background letter frequencies (from common/yeast.nc.6.freq):
@@ -193,7 +193,7 @@ letter-probability matrix: alength= 4 w= 17 nsites= 7 E= 2.6e-002
 
 
 
-Time 21.19 secs.
+Time  8.64 secs.
 
 ********************************************************************************
 
@@ -311,7 +311,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 7 E= 1.1e+002
 
 
 
-Time 41.31 secs.
+Time 17.06 secs.
 
 ********************************************************************************
 
@@ -348,6 +348,6 @@ OPI3                             5.70e-07  185_[-2(3.28e-07)]_388_\
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tbl-squirrel
+CPU: unknown
 
 ********************************************************************************

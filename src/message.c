@@ -56,7 +56,7 @@ void balance_loop1(SAMPLE **samples, int n_samples)
   /* Calculate the number of residues per node. */
   residues_per_node = MAX(1, n_residues / mpNodes());
 //FIXME
-fprintf(stderr, "BALANCE: samples %d residues %d nodes %d residues/node %.0f\n", n_samples, n_residues, mpNodes(), residues_per_node);
+  if (!NO_STATUS) fprintf(stderr, "BALANCE: samples %d residues %d nodes %d residues/node %.0f\n", n_samples, n_residues, mpNodes(), residues_per_node);
   
   /*
   fprintf(stderr, "n_residues=%d residues_per_node=%g\n", n_residues,
@@ -267,29 +267,69 @@ void theta_packer(
  *
  * void max_packets
  *
- * Given two packets, select the best logev.
+ * Given two packets, select the one with the best sig.
  * Ties are resolved in favor of:
  *   1) lowest start width
  *   2) lowest start nsites
+ * in Classic mode.  Otherwise, we first break ties using
+ *   1) model width
+ *   2) model LLR
+ * and then the previous two rules are applied.
  * This function is used in the reduction across models.
  *
  **********************************************************************/
 void max_packets (void *f_data, void *f_result, int *f_length,
 		  MPI_Datatype *datatype)
 {
-  double rd = ((REDUCE_PACKET *)f_result)->data;
-  double dd = ((REDUCE_PACKET *)f_data)->data;
-  double rw = ((REDUCE_PACKET *)f_result)->s_width;
-  double dw = ((REDUCE_PACKET *)f_data)->s_width;
-  double rn = ((REDUCE_PACKET *)f_result)->s_nsites;
-  double dn = ((REDUCE_PACKET *)f_data)->s_nsites;
+  double r_sig = ((REDUCE_PACKET *)f_result)->sig;
+  double d_sig = ((REDUCE_PACKET *)f_data)->sig;
+  double r_sw = ((REDUCE_PACKET *)f_result)->s_width;
+  double d_sw = ((REDUCE_PACKET *)f_data)->s_width;
+  double r_sn = ((REDUCE_PACKET *)f_result)->s_nsites;
+  double d_sn = ((REDUCE_PACKET *)f_data)->s_nsites;
+  double r_w = ((REDUCE_PACKET *)f_result)->width;
+  double d_w = ((REDUCE_PACKET *)f_data)->width;
+  double r_llr = ((REDUCE_PACKET *)f_result)->llr;
+  double d_llr = ((REDUCE_PACKET *)f_data)->llr;
+  BOOLEAN classic = ((REDUCE_PACKET *)f_result)->classic == 1;
 
   /* Compare the data in the two packets. */
-  if ( dd < rd || (dd == rd && dw < rw) || (dd == rd && dw == rw && dn < rn) ) {
+  // These rules must agree with discretize() and
+  // the logic of save_candidate() or serial and
+  // parallel results can differ.
+  BOOLEAN data_wins;
+  if (!classic 				// not Classic
+    && (				// and data better
+      (d_sig < r_sig)
+      || (d_sig == r_sig && d_w < r_w)
+      || (d_sig == r_sig && d_w == r_w && d_llr > r_llr)
+    )
+  ) {
+    data_wins = TRUE;
+  } else {
+    data_wins = FALSE;
+  }
+
+  // Handle case where not Classic or tie needs to be broken still.
+  if (! data_wins		// not Classic or data didn't win yet
+    && ( 			// break tie based on order of starting points
+      (d_sig < r_sig)
+      || (d_sig == r_sig && d_sw < r_sw) 
+      || (d_sig == r_sig && d_sw == r_sw && d_sn < r_sn) 
+    )
+  ) {
+    data_wins = TRUE;
+  }
+
+  // Now do the reduction if data wins.
+  if (data_wins) {
     /* Put the data into the result position. */
-    ((REDUCE_PACKET *)f_result)->data = dd;
-    ((REDUCE_PACKET *)f_result)->s_width = dw;
-    ((REDUCE_PACKET *)f_result)->s_nsites = dn;
+    ((REDUCE_PACKET *)f_result)->sig = d_sig;
+    ((REDUCE_PACKET *)f_result)->s_width = d_sw;
+    ((REDUCE_PACKET *)f_result)->s_nsites = d_sn;
+    ((REDUCE_PACKET *)f_result)->width = d_w;
+    ((REDUCE_PACKET *)f_result)->llr = d_llr;
+    ((REDUCE_PACKET *)f_result)->classic = ((REDUCE_PACKET *)f_data)->classic;
     ((REDUCE_PACKET *)f_result)->ID = ((REDUCE_PACKET *)f_data)->ID;
   }
 }
@@ -322,18 +362,25 @@ void reduce_across_models(
   mpReduceAdd(&(model->iter));
 
   /* Package the best model's sig together with the processor ID. */
-  a_packet.data = model->logev;
+  // With the Classic objective function, ties are broken in
+  // by selecting the model that would be evaluated *first* in serial mode.
+  // For other objective functions, model width and LLR are used
+  // before that to break ties.
+  a_packet.sig = model->logev;
   a_packet.s_width = model->pw;
   a_packet.s_nsites = model->psites;
+  a_packet.width = (double)model->w;
+  a_packet.llr = model->llr;
+  a_packet.classic = model->objfun==Classic ? 1 : 0;
   a_packet.ID = (double)mpMyID();
     
-  /*fprintf(stdout, "%d: Prior score=%g\n", mpMyID(), a_packet.data);*/
+  /*fprintf(stdout, "%d: Prior score=%g\n", mpMyID(), a_packet.sig);*/
 
   /* Reduce across all the sig-ID pairs. */
   /* Make sure we have a handle for the reduction function. */
   if (init == 0) {
     init = 1;
-    MPI_Type_contiguous(4, MPI_DOUBLE, &reduction_packet_type);
+    MPI_Type_contiguous(7, MPI_DOUBLE, &reduction_packet_type);
     MPI_Type_commit(&reduction_packet_type);
     MPI_Op_create(max_packets, TRUE, &max_packets_op);
   }
@@ -343,7 +390,7 @@ void reduce_across_models(
 		reduction_packet_type, max_packets_op, MPI_COMM_WORLD);
 
   /*fprintf(stdout, "%d: Winner=%d score=%g\n", mpMyID(), (int)best_packet.ID,
-	  best_packet.data);*/
+	  best_packet.sig);*/
 
   /* The losers store their theta matrix and maxima pointers so they don't get
      overwritten in the upcoming broadcast. */

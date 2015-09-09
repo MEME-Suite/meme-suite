@@ -159,6 +159,7 @@ typedef struct sample {
   int *sites;     /* list of sites of current motif */
   double minpv;     /* minimum p-value of sites of current motif */
   int group;	// sequence group: 0=main; 1=holdout1/noise1; 2=holdout2/noise2
+  int orig_index;	// index of sample in input dataset (before shuffling)
 } SAMPLE;
 
 typedef double **THETA;
@@ -225,6 +226,7 @@ typedef struct Model {
   int iseq;     /* start sequence */
   int ioff;     /* start sequence offset */
   double pc;	// Performance coefficient
+  OBJTYPE objfun;/* objective function; needed for reduce_across_models() */
 } MODEL;
 
 /* user-input starting points */
@@ -574,7 +576,8 @@ extern MODEL *create_model(
   MOTYPE mtype,        /* type of model */
   BOOLEAN invcomp,      /* use inv comp strand  */
   int max_w,        /* maximum width of motif */
-  int alength       /* length of alphabet */
+  int alength,       /* length of alphabet */
+  OBJTYPE objfun	// MEME objective function
 );
 extern double min_sites(
   double nu,      /* degrees of freedom */

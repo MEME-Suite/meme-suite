@@ -90,6 +90,7 @@ static BOOLEAN save_candidate(
   S_POINT *s_point,			/* starting point */
   CANDIDATE *candidates,		/* candidate for best model of width */
   double best_sig,			/* best significance */
+  int best_w,				/* best width */
   double best_llr			/* best motif LLR */
 );
 static BOOLEAN init_model(
@@ -195,7 +196,7 @@ int main(
     S_POINT *s_points = NULL;		/* array of starting points */
     int i_start;			/* index in s_points */
     char *e_cons = dataset->p_point->e_cons0[imotif-1];	/* consensus sequence */
-    int best_w = 0;			/* best width */
+    int best_w = model->max_w;		/* best width */
     double best_sig;			/* motif significance */
     double best_llr;			/* motif LLR */
     int iter = 0;                       /* total number of EM iterations */
@@ -276,7 +277,7 @@ int main(
 
       /* store model as a candidate for best model;
 	 save model if best so far */
-      if (save_candidate(model, dataset, s_point, candidates, best_sig, best_llr)) {
+      if (save_candidate(model, dataset, s_point, candidates, best_sig, best_w, best_llr)) {
         best_w = model->w;			/* new best width */
         SWAP(MODEL*, model, best_model);	/* save model as best_model */
         best_sig = candidates[best_w].sig;	/* new best significance */
@@ -308,7 +309,7 @@ int main(
 
     // Set the E-value of the model to the unbiased p-value.
 //FIXME
-fprintf(stderr, "SELECTION pv: %g FINAL pv: %g CONS: %s\n", exp(model->logev), exp(model->logpv), model->cons);
+//fprintf(stderr, "SELECTION pv: %g FINAL pv: %g CONS: %s\n", exp(model->logev), exp(model->logpv), model->cons);
     if (dataset->objfun==NZ || dataset->objfun==CV || dataset->objfun==LL) model->logev = model->logpv;
 
     /* quit if model fails E-value test */
@@ -328,6 +329,12 @@ fprintf(stderr, "SELECTION pv: %g FINAL pv: %g CONS: %s\n", exp(model->logev), e
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);
 #endif 
+
+    // Translate sequence indices in maxima to original order
+    // so that output will preserve that.
+    for (i=0; i<model->nsites_dis; i++) {
+      model->maxima[i].x = dataset->samples[model->maxima[i].x]->orig_index;
+    }
 
     /* print results */
 #ifdef DEBUG_PARALLEL
@@ -678,6 +685,7 @@ static BOOLEAN save_candidate(
   S_POINT *s_point,			/* starting point */
   CANDIDATE *candidates,		/* candidate for best model of width */
   double best_sig,			/* best motif significance */
+  int best_w,				/* best motif width */
   double best_llr			/* best motif LLR */
 )
 {
@@ -696,8 +704,8 @@ static BOOLEAN save_candidate(
     fflush(stdout);
   }
 
-  /* save the results if best so far for this width */
-  // Break ties on significance using LLR
+  // save the results if best so far for this width.
+  // Break ties on significance using LLR.
   if (
     (sig < candidates[w].sig) ||
     (!classic && sig == candidates[w].sig && model->llr > candidates[w].llr) ) {
@@ -714,7 +722,16 @@ static BOOLEAN save_candidate(
     candidates[w].llr = llr;
   }
 
-//FIXME need to consider best_llr
-  return ((sig < best_sig) || (!classic && sig == best_sig && llr > best_llr)) ;
-} /* save candidates */
+  // Return TRUE if this model has the best significance,
+  // breaking ties with 1) width and 2) LLR.
+  return (
+    (sig < best_sig) 
+    || (!classic 
+      && (
+	(sig == best_sig && w < best_w)
+	|| (sig == best_sig && w == best_w && llr > best_llr)
+      )
+    )
+  );
+} /* save_candidate */
 

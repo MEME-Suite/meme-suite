@@ -326,8 +326,8 @@ void init_meme(
 
   /* set random number generators */
   srand48(seed);
-  srandom(seed);
-  set_randfunc((randfunc_t) random);
+  srandom(seed);			// for ushuffle
+  set_randfunc((randfunc_t) random);	// for ushuffle
 
   if (TEXT_ONLY == TRUE) {
     // Legacy: plain text output to standard out.
@@ -498,7 +498,7 @@ void init_meme(
   // Create a control dataset if none provided by reading
   // in a new copy of the primary dataset and shuffling preserving 2-mers.
   if (! objfun == Classic && ! neg_dataset) {
-    fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
+      if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alphabet, revcomp, TRUE);
     // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
     // sequences, messing up the statistics.
@@ -509,16 +509,21 @@ void init_meme(
     shuffle_dataset_letters(neg_dataset, kmer, revcomp);
   }
 
-  // Shuffle control dataset sequence order to make it order-independent.
+  // Sort the samples alphabetically by their integer-encoding,
+  // accounting for the possibility of two strands, then randomize the order.
   if (neg_dataset) shuffle_dataset_order(neg_dataset);
+//FIXME
+//for (i=0;i<neg_dataset->n_samples;i++) printf("neg: %s %s\n", neg_dataset->samples[i]->sample_name, neg_dataset->samples[i]->seq);
 
   /* initialize the background model */
   init_meme_background(bfile, revcomp, dataset);
   if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset);
 
   // Sort the samples alphabetically by their integer-encoding,
-  // accounting for the possibility of two strands.
+  // accounting for the possibility of two strands, then randomize the order.
   shuffle_dataset_order(dataset);
+//FIXME
+//for (i=0;i<neg_dataset->n_samples;i++) printf("pos: %s %s\n", dataset->samples[i]->sample_name, dataset->samples[i]->seq);
 
   // Put the last (after shuffling order) samples in the hold-out groups for CV and LL.
   if (objfun == CV || objfun == LL) {
@@ -530,7 +535,7 @@ void init_meme(
     // Check that there are enough samples left for CV.
 //FIXME: how large should the limit be?
 #define CVMIN 5
-    fprintf(stderr, "CV: n %d size1 %d size2 %d\n", n, c1, c2);
+      if (!NO_STATUS) fprintf(stderr, "CV: n %d size1 %d size2 %d\n", n, c1, c2);
     if (n < 3*CVMIN) {
       fprintf(stderr, 
         "You can only use '-cv' if the dataset has at least %d sequences.\n", 3*CVMIN);
@@ -554,24 +559,24 @@ void init_meme(
     // Note: this should be done after setting max_nsites if we
     // don't want to bias the search.  On the other hand? FIXME
     //
-    int n = dataset->n_samples;
+    int n = negfile ? neg_dataset->n_samples : dataset->n_samples;
     int nct = (ctfrac/2) * n;		// split 50:50
     // Check that there are enough samples for NZ.
 //FIXME: how large should the limit be?
-#define NZMIN 5
-    fprintf(stderr, "NZ: n %d size %d\n", n, nct);
-    if (n < NZMIN) {
+#define NZMIN 2
+    if (!NO_STATUS) fprintf(stderr, "NZ: n %d size %d\n", n, nct);
+    if (n < 2*NZMIN) {
       if (negfile) {
 	fprintf(stderr, 
-	  "You can only use '-nz' if the control dataset has at least %d sequences.\n", NZMIN);
+	  "You can only use '-nz' if the control dataset has at least %d sequences.\n", 2*NZMIN);
       } else {
         fprintf(stderr, 
-	  "You can only use '-nz' if the dataset has at least %d sequences.\n", NZMIN);
+	  "You can only use '-nz' if the dataset has at least %d sequences.\n", 2*NZMIN);
       }
       exit(1);
     }
     if (nct < NZMIN) {
-      double min_ctfrac = (2.0*CVMIN)/n;
+      double min_ctfrac = (2.0*NZMIN)/n;
       fprintf(stderr, 
         "You must specify '-ctfrac <ctfrac>' at least %g with this dataset.\n", min_ctfrac);
       exit(1);
@@ -620,7 +625,7 @@ void init_meme(
 
   /* set dataset alphabet flag */
   dataset->dna = !strcmp(alph, "DNA");
-  if (neg_dataset) neg_dataset->dna = !strcmp(alph, "DNA");
+  if (neg_dataset) neg_dataset->dna = dataset->dna;
 
   // Set the objective function.
   dataset->objfun = objfun;
@@ -972,8 +977,8 @@ void init_meme(
   }
 
   /* create the model */
-  model = create_model(mtype, revcomp, max_w, alength);
-  best_model = create_model(mtype, revcomp, max_w, alength);
+  model = create_model(mtype, revcomp, max_w, alength, objfun);
+  best_model = create_model(mtype, revcomp, max_w, alength, objfun);
 
   /* initialize log and exp lookup tables */
   init_log();
@@ -981,7 +986,7 @@ void init_meme(
 
   /* Initialize the probability tables for the objective function.  */
   /* Get for 2 and up because weighting may cause < min_nsites sites */
-  if (dataset->objfun == Classic) {
+  if (objfun == Classic) {
     init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
   }
 
@@ -1008,7 +1013,7 @@ void init_meme(
     n_seed_seqs = dataset->last_seed_seq + 1;
   }
 //FIXME
-  fprintf(stderr, "SEEDS: highwater mark: seq %d pos %d\n", 
+  if (!NO_STATUS) fprintf(stderr, "SEEDS: highwater mark: seq %d pos %d\n", 
     dataset->last_seed_seq, dataset->last_seed_pos);
 
   // Load balance the search for starting points in parallel mode.

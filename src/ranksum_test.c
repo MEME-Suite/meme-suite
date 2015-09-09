@@ -232,7 +232,8 @@ int ranksum_data_cmp(const void *v1, const void *v2)
   } else if (diff > 0.0){
   	  return -1;
   } else {
-  	  return 0;
+  	  //return 0;
+  	  return(s1 < s2 ? 1 : 0);	// resolve ties
   }
 }
 

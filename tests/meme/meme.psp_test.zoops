@@ -104,12 +104,12 @@ sequence
 --------------------------------------------------------------------------------
 Sequence name            Strand  Start   P-value               Site 
 -------------            ------  ----- ---------            ----------
+iYFL005W                     +    480  1.97e-06 AACTACTTGC GCTTATGTAA GGTTCCTGTA
 iYDR338C                     +    104  1.97e-06 AAATATGCTT GCTTATGTAA AAATACAATC
 iYBR076W                     +    270  1.97e-06 GCGTAATCAA GCTTATGTAA ATGGCGTGTC
-iYFL005W                     +    480  1.97e-06 AACTACTTGC GCTTATGTAA GGTTCCTGTA
 iYBR008C                     -    238  5.39e-06 AAGGATATTT GCTTAGGTAA GGAGCAATAA
-iYDL037C-1                   -    152  8.98e-06 TTTAAACTTT GCTTATGTCA AATTTAAATT
 iYDR300C                     +    144  8.98e-06 GCATTAGTTC GCTGATGTAA TTTTTCATTT
+iYDL037C-1                   -    152  8.98e-06 TTTAAACTTT GCTTATGTCA AATTTAAATT
 iYER072W                     -    674  1.83e-05 TTTACATGGG GCTTATATAA TCGTGTTTTG
 iYDR505C                     -    423  2.32e-05 AACCCGCAAA GCTGACGGAA AAAGTATCGG
 iYDR441C                     -    294  2.91e-05 CTCCGTATAA GGTTATGTAA TCGGAAGTCG
@@ -127,12 +127,12 @@ iYCR021C                     +     72  2.00e-04 TTGTTGTTTT GTTTTTGTAA TTATAAATAA
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
+iYFL005W                            2e-06  479_[+1]_365
 iYDR338C                            2e-06  103_[+1]_350
 iYBR076W                            2e-06  269_[+1]_122
-iYFL005W                            2e-06  479_[+1]_365
 iYBR008C                          5.4e-06  237_[-1]_933
-iYDL037C-1                          9e-06  151_[-1]_761
 iYDR300C                            9e-06  143_[+1]_433
+iYDL037C-1                          9e-06  151_[-1]_761
 iYER072W                          1.8e-05  673_[-1]_161
 iYDR505C                          2.3e-05  422_[-1]_76
 iYDR441C                          2.9e-05  293_[-1]_267
@@ -149,12 +149,12 @@ iYCR021C                           0.0002  71_[+1]_244
 	Motif 1 in BLOCKS format
 --------------------------------------------------------------------------------
 BL   MOTIF 1 width=10 seqs=16
+iYFL005W                 (  480) GCTTATGTAA  1 
 iYDR338C                 (  104) GCTTATGTAA  1 
 iYBR076W                 (  270) GCTTATGTAA  1 
-iYFL005W                 (  480) GCTTATGTAA  1 
 iYBR008C                 (  238) GCTTAGGTAA  1 
-iYDL037C-1               (  152) GCTTATGTCA  1 
 iYDR300C                 (  144) GCTGATGTAA  1 
+iYDL037C-1               (  152) GCTTATGTCA  1 
 iYER072W                 (  674) GCTTATATAA  1 
 iYDR505C                 (  423) GCTGACGGAA  1 
 iYDR441C                 (  294) GGTTATGTAA  1 
@@ -210,7 +210,7 @@ GCTTATG[TG]AA
 
 
 
-Time  4.05 secs.
+Time  9.40 secs.
 
 ********************************************************************************
 
@@ -251,6 +251,6 @@ iYGR035C                         4.66e-02  215_[+1(6.30e-05)]_33_\
 Stopped because nmotifs = 1 reached.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

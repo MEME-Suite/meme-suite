@@ -214,7 +214,7 @@ DATASET *read_seq_file(
 	continue;
       }
     } else {
-      // Don't fee sample_name since the hash table doesn't copy it.
+      // Don't free sample_name since the hash table doesn't copy it.
       hash_insert_str(sample_name, ht_seq_names);  /* put name in hash table */
     }
 
@@ -223,6 +223,10 @@ DATASET *read_seq_file(
     /* create the sample */
     SAMPLE *sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
     if (sample == NULL) {error = TRUE; continue;}
+
+    // Record the original index of the sample so we can
+    // access it after the dataset is shuffled.
+    sample->orig_index = dataset->n_samples;
 
     // All samples are in Group 0 initially.
     sample->group = 0;
@@ -236,7 +240,7 @@ DATASET *read_seq_file(
       Resize(dataset->samples, dataset->n_samples + RCHUNK, SAMPLE *);
     }
     dataset->samples[dataset->n_samples++] = sample;
-    hash_entry = hash_lookup_str (sample_name, ht_seq_names);
+    hash_entry = hash_lookup_str(sample_name, ht_seq_names);
     if (!hash_entry) {
       fprintf(stderr, "hash error: added sample ID then failed to find it in read_seq_file ()\n");
       error = TRUE;

@@ -25,9 +25,12 @@
 /* To do a reduction, we first pass small packets around containing
    the discriminating information. */
 typedef struct reduction_packet {
-  double data;				/* logev */
+  double sig;				/* logev */
   double s_width;			/* starting width */
   double s_nsites;			/* starting nsites */
+  double width;				// width of motif
+  double llr;				// LLR of motif
+  double classic;			// TRUE if Classic objective function
   double ID; /* Use a double so the MPI type handle is simple. */
 } REDUCE_PACKET;
 

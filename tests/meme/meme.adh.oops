@@ -329,7 +329,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]GK[AE][TI]AKx[LF]A[AK]EGAKVV[LV]
 
 
 
-Time  2.47 secs.
+Time  2.48 secs.
 
 ********************************************************************************
 
@@ -411,8 +411,8 @@ HDHA_ECOLI                  159  1.10e-10 AENKNINMTS YASSKAAASHLVRNMAF DLGEKNIRV
 BPHB_PSEPS                  153  1.45e-10 GFYPNGGGPL YTAAKQAIVGLVRELAF ELAPYVRVNG
 BDH_HUMAN                   208  2.28e-10 GRMANPARSP YCITKFGVEAFSDCLRY EMYPLGVKVS
 MAS1_AGRRA                  392  2.72e-10 GQRVLNPLVG YNMTKHALGGLTKTTQH VGWDRRCAAI
-DHGB_BACME                  160  2.97e-10 WKIPWPLFVH YAASKGGMKLMTETLAL EYAPKGIRVN
 LIGD_PSEPA                  157  2.97e-10 GFMGSALAGP YSAAKAASINLMEGYRQ GLEKYGIGVS
+DHGB_BACME                  160  2.97e-10 WKIPWPLFVH YAASKGGMKLMTETLAL EYAPKGIRVN
 CSGA_MYXXA                   88  2.40e-09 AANTDGGAYA YRMSKAALNMAVRSMST DLRPEGFVTV
 ENTA_ECOLI                  144  4.16e-09 AHTPRIGMSA YGASKAALKSLALSVGL ELAGSGVRCN
 DHCA_HUMAN                  193  8.86e-09 HQKEGWPSSA YGVTKIGVTVLSRIHAR KLSEQRKGDK
@@ -451,8 +451,8 @@ HDHA_ECOLI                        1.1e-10  158_[2]_80
 BPHB_PSEPS                        1.4e-10  152_[2]_106
 BDH_HUMAN                         2.3e-10  207_[2]_119
 MAS1_AGRRA                        2.7e-10  391_[2]_68
-DHGB_BACME                          3e-10  159_[2]_86
 LIGD_PSEPA                          3e-10  156_[2]_132
+DHGB_BACME                          3e-10  159_[2]_86
 CSGA_MYXXA                        2.4e-09  87_[2]_62
 ENTA_ECOLI                        4.2e-09  143_[2]_88
 DHCA_HUMAN                        8.9e-09  192_[2]_67
@@ -490,8 +490,8 @@ HDHA_ECOLI               (  159) YASSKAAASHLVRNMAF  1
 BPHB_PSEPS               (  153) YTAAKQAIVGLVRELAF  1 
 BDH_HUMAN                (  208) YCITKFGVEAFSDCLRY  1 
 MAS1_AGRRA               (  392) YNMTKHALGGLTKTTQH  1 
-DHGB_BACME               (  160) YAASKGGMKLMTETLAL  1 
 LIGD_PSEPA               (  157) YSAAKAASINLMEGYRQ  1 
+DHGB_BACME               (  160) YAASKGGMKLMTETLAL  1 
 CSGA_MYXXA               (   88) YRMSKAALNMAVRSMST  1 
 ENTA_ECOLI               (  144) YGASKAALKSLALSVGL  1 
 DHCA_HUMAN               (  193) YGVTKIGVTVLSRIHAR  1 
@@ -556,7 +556,7 @@ YSASK[AF][AG][VL]xG[LF][TS][REK]S[LM][AR]x
 
 
 
-Time  4.61 secs.
+Time  4.64 secs.
 
 ********************************************************************************
 

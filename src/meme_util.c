@@ -118,7 +118,8 @@ MODEL *create_model(
   MOTYPE mtype,				/* type of model */
   BOOLEAN invcomp,			/* use inv comp strand  */
   int max_w,				/* maximum width of motif */
-  int alength				/* length of alphabet */
+  int alength,				/* length of alphabet */
+  OBJTYPE objfun			// MEME objective function
 )
 {
   MODEL *model = (MODEL *) mymalloc(sizeof(MODEL));
@@ -162,6 +163,7 @@ MODEL *create_model(
   model->iseq = 0;
   model->ioff = 0;
   model->pc = 0;
+  model->objfun = objfun;
 
   return model;
 }
@@ -225,6 +227,7 @@ void copy_model(
   m2->iseq = m1->iseq;
   m2->ioff = m1->ioff;
   m2->pc = m1->pc;
+  m2->objfun = m1->objfun;
 } /* copy_model */
 
 /**********************************************************************/

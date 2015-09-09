@@ -123,8 +123,11 @@ static int get_best_nsites (
     s_points[i].evaluate = TRUE;                /* Evaluate at every s_point */
   }
 
-  // Renormalize the prior.
+  /* get the probability that a site starting at position x_ij would
+     NOT overlap a previously found motif; used in E_STEP.
+  */
   get_not_o(dataset, model->w);
+
   // TLB: Works better without the following line on Yeast examples.
   //add_psp_to_log_not_o(dataset, model->w, model->invcomp, model->mtype);
 
@@ -164,12 +167,14 @@ static int get_best_nsites (
         // OOPS model uses ranksum test
 	int rank = model->maxima[N-1].rank;
         double ta_obs = model->maxima[N-1].ranksum;	// sum of positive ranks
-        int n = rank;				// number of samples
+        int n = n_maxima + n_neg_maxima;
         int na = N;				// number of positives
         RSR_T *r = ranksum_from_stats(n, na, ta_obs);
         log_pv = log(RSR_get_p_left(r));
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;				// Not real E-value.
+//FIXME
+//if (! NO_STATUS) printf("get_best_nsites: w %d n %d na %d ta_obs %g log_pv %g pv %g LLR %g log_ev %g\n", w, n, na, ta_obs, log_pv, exp(log_pv), score, log_ev);
       } else {
 	// non-OOPS models use mHG unless ranksum requested
 	int rank = model->maxima[N-1].rank;
@@ -182,13 +187,13 @@ static int get_best_nsites (
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;				// Not real E-value.
 //FIXME
-//printf("get_best_nsites: w %d nsites %d rank %d pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g log_ev %g\n", w, N, rank, pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score, log_ev);
+//if (! NO_STATUS) printf("get_best_nsites: w %d nsites %d rank %d pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g log_ev %g\n", w, N, rank, pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score, log_ev);
       }
     }
 
     if (TRACE) printf("w %d N %d wN %f log_ev %f \n", w, N, wN, log_ev);
 
-    /* save EV if best so far, breaking ties using LLR */
+    /* save EV if best so far, breaking ties using width then LLR */
     if ( 
       (classic && RNDEPS < *best_log_ev - log_ev) ||
       (log_ev < *best_log_ev) ||
@@ -430,6 +435,8 @@ static void sort_maxima(
   //
   if (n_neg_maxima > 0) {
     for (i=j=0; i<n_maxima; i++) {
+//FIXME
+//printf("maxima: i %d %s %s %d score %g\n", i, model->maxima[i].negative?"neg":"pos", dataset->samples[model->maxima[i].x]->sample_name, model->maxima[i].y, model->maxima[i].prob);
       if (! model->maxima[i].negative) {
         int rank = i+1;
 	model->maxima[i].rank = rank;
@@ -648,6 +655,8 @@ static int meme_mHG(
     get_not_o(control, model->w);		// Not set yet so initialize.
     E_STEP(model, control);
     set_pY(model->w, invcomp, pal, control, 0);
+//FIXME
+//for (i=0;i<control->n_samples;i++) {printf("%s ", control->samples[i]->sample_name); for(j=0;j<control->samples[i]->length-model->w+1;j++) printf("%d ", control->samples[i]->pY[0][j]); printf("\n");}
   }
 
   //
@@ -663,6 +672,8 @@ static int meme_mHG(
     set_seq_groups_to_include(control, control0, control1, control2);
     n_neg_maxima = get_max(mtype, control, TRUE, model->w, (model->maxima)+n_pos_maxima, invcomp, FALSE);
     restore_seq_groups_to_include(control);
+//FIXME
+//printf("n_neg_maxima: %d\n", n_neg_maxima);
   }
 
   //
@@ -988,6 +999,7 @@ BOOLEAN debug = FALSE;
   double best_log_pv = BIG;
   double best_llr = -BIG;
   double best_score = -BIG;
+  int best_w = model->w;
   int maxsites, minsites;
 
   //
@@ -1042,10 +1054,15 @@ BOOLEAN debug = FALSE;
 
     //
     // Save motif offset, nsites and p-value information if best found so far.
+    // Break ties using 1) width 2) LLR
     //
-    if (log_pv < best_log_pv) {
+    if (log_pv < best_log_pv
+      || (log_pv == best_log_pv && new_w < best_w) 
+      || (log_pv == best_log_pv && new_w == best_w && llr > best_llr) 
+    ) {
       best_start = small_index;
       best_end = big_index;
+      best_w = best_end - best_start + 1; 
       best_nsites = nsites;
       best_log_pv = log_pv;
       best_llr = llr;
@@ -1060,7 +1077,7 @@ BOOLEAN debug = FALSE;
   //
   // Extract the best columns from the motif and re-set its width.
   //
-  int best_w = model->w = best_end - best_start + 1; 
+  model->w = best_w;
   if (best_start > 0) copy_theta(saved_theta+best_start, model->theta, best_w, alength);
 
   //
@@ -1148,7 +1165,7 @@ if (debug) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsi
   maxsites = max_nsites;
   model->nsites_dis = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
 //FIXME
-if (1 || debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
+if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
 
   // Return offset of final motif from start of original motif.
   return(best_start);
@@ -1218,7 +1235,9 @@ void discretize(
     exit(1);
   }
 //FIXME
-printf("FINAL: ini_w %d w %d nsites %d pv %g ev %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logpv), exp(model->logev), model->llr);
+    if (!NO_STATUS) {
+      printf("\nFINAL: ini_w %d w %d nsites %d selection %g pv %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
+    }
 
   //
   // Discretize the sites in Z from the maxima stored in the model.

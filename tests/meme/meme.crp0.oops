@@ -111,13 +111,13 @@ tnaa                         +     75  3.95e-06 CCGAACGATT GTGATTCGATTCACA TTTAA
 cya                          -     53  4.88e-06 GGTCTAAAAC GTGATCAATTTAACA CCTTGCTGAT
 pbr322                       -     56  5.41e-06 TTACGCATCT GTGCGGTATTTCACA CCGCATATGG
 malk                         +     65  5.41e-06 AAGGAATTTC GTGATGTTGCTTGCA AAAATCGTGG
-bglr1                        -     79  9.67e-06 TGATAAAAAT ATGACCATGCTCACA GTTATTAACT
 deop2                        -     10  9.67e-06 TCACTGTAAT GCGATCTGGTTCAAA TAATTCACT 
+bglr1                        -     79  9.67e-06 TGATAAAAAT ATGACCATGCTCACA GTTATTAACT
 ce1cg                        +     65  1.07e-05 GACTGTTTTT TTGATCGTTTTCACA AAAATGGAAG
 malt                         +     45  1.17e-05 ATTTGGAATT GTGACACAGTGCAAA TTCAGACACA
 crp                          -     66  1.29e-05 GCACGGTAAT GTGACGTCCTTTGCA TACATGCAGT
-male                         -     17  1.54e-05 GTCGCTTTGT GTGATCTCTGTTACA GAATTGGCGG
 uxu1                         +     21  1.54e-05 TGAAATTGTT GTGATGTGGTTAACC CAATTAGAAT
+male                         -     17  1.54e-05 GTCGCTTTGT GTGATCTCTGTTACA GAATTGGCGG
 tdc                          +     82  1.84e-05 AAGTTAATTT GTGAGTGGTCGCACA TATCCTGTT 
 gale                         +     55  5.85e-05 TTTATTCCAT GTCACACTTTTCGCA TCTTTGTTAT
 ilv                          +     43  1.59e-04 AGTACAAAAC GTGATCAACCCCTCA ATTTTCCCTT
@@ -136,13 +136,13 @@ tnaa                                4e-06  74_[+1]_16
 cya                               4.9e-06  52_[-1]_38
 pbr322                            5.4e-06  55_[-1]_35
 malk                              5.4e-06  64_[+1]_26
-bglr1                             9.7e-06  78_[-1]_12
 deop2                             9.7e-06  9_[-1]_81
+bglr1                             9.7e-06  78_[-1]_12
 ce1cg                             1.1e-05  64_[+1]_26
 malt                              1.2e-05  44_[+1]_46
 crp                               1.3e-05  65_[-1]_25
-male                              1.5e-05  16_[-1]_74
 uxu1                              1.5e-05  20_[+1]_70
+male                              1.5e-05  16_[-1]_74
 tdc                               1.8e-05  81_[+1]_9
 gale                              5.9e-05  54_[+1]_36
 ilv                               0.00016  42_[+1]_48
@@ -160,13 +160,13 @@ tnaa                     (   75) GTGATTCGATTCACA  1
 cya                      (   53) GTGATCAATTTAACA  1 
 pbr322                   (   56) GTGCGGTATTTCACA  1 
 malk                     (   65) GTGATGTTGCTTGCA  1 
-bglr1                    (   79) ATGACCATGCTCACA  1 
 deop2                    (   10) GCGATCTGGTTCAAA  1 
+bglr1                    (   79) ATGACCATGCTCACA  1 
 ce1cg                    (   65) TTGATCGTTTTCACA  1 
 malt                     (   45) GTGACACAGTGCAAA  1 
 crp                      (   66) GTGACGTCCTTTGCA  1 
-male                     (   17) GTGATCTCTGTTACA  1 
 uxu1                     (   21) GTGATGTGGTTAACC  1 
+male                     (   17) GTGATCTCTGTTACA  1 
 tdc                      (   82) GTGAGTGGTCGCACA  1 
 gale                     (   55) GTCACACTTTTCGCA  1 
 ilv                      (   43) GTGATCAACCCCTCA  1 

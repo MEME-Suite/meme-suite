@@ -116,7 +116,7 @@ S_POINT *get_starts(
   int *central_ws =
     make_width_prog(min_w, max_w, sqrt(2), &n_ws, pal, model->all_widths);
 //FIXME
-{
+if (!NO_STATUS) {
   int i;
   fprintf(stderr, "SEED WIDTHS:");
   for (i=0; i<n_ws; i++) fprintf(stderr, " %d", central_ws[i]);

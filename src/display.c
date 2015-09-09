@@ -324,6 +324,7 @@ void record_results(
   MOTIF_SUMMARY *motif_summaries /* summaries of final motifs IN */
 )
 {
+  int i, j;
   int w = model->w;       /* width of last component */
   int nsites_dis = model->nsites_dis;   /* # of sites after discretiz.*/
   double m1, e1, m2, e2;      /* for printing significance */
@@ -359,8 +360,6 @@ void record_results(
   thresh = LOG2((1-lambda)/lambda); /* Bayes' threshold */
   motif_summaries[imotif].bayes = thresh;
   create_2array(motif_summaries[imotif].pssm, double, w + 1, alength + 1);
-  int i;
-  int j;
   for (i = 0; i < w; i++) {
     for (j = 0; j < alength; j++) {
       motif_summaries[imotif].pssm[i][j] = logodds(i, j);
@@ -753,7 +752,7 @@ static void print_meme_scanned_sites_xml(
   // Handle noise samples in NZ mode.
   int n = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
   for (i_seq=0; i_seq<n; i_seq++) {
-    SAMPLE *s = dataset->input_order[i_seq ];
+    SAMPLE *s = dataset->input_order[i_seq];
     char *name = s->sample_name;
     int lseq = s->length;
     char *sequence = s->seq;
@@ -1103,7 +1102,7 @@ void print_zij(
 {
   int i, j;
   int n_samples = dataset->n_samples;
-  SAMPLE **samples = dataset->samples;
+  SAMPLE **samples = dataset->input_order;
   FILE *out=stdout;
 
   fprintf(out, "z_ij: lambda=%f ll=%f\n", model->lambda, model->ll);
@@ -1151,7 +1150,7 @@ void print_wij(
 {
   int i,j;
   int n_samples = dataset->n_samples;
-  SAMPLE **samples = dataset->samples;
+  SAMPLE **samples = dataset->input_order;
 
   printf("w_ij:\n");
   for (i=0; i<n_samples; i++) {               /* sequence */
@@ -1612,7 +1611,7 @@ static ACCURACY *get_thresh(
   for (class=0, iseq = 0; class<2; class++) {
     if (class) dataset = pos; else dataset = neg;
     for (i=0; i<dataset->n_samples; i++) {
-      SAMPLE *s = dataset->samples[i];  /* sample */
+      SAMPLE *s = dataset->input_order[i];  /* sample */
       char *eseq = s->res;      /* integer-coded sequence */
       int lseq = s->length;     /* length of sequence */
       if (lseq < w) continue;     /* sequence too short */
@@ -1834,7 +1833,7 @@ static void print_sites(
     model->imotif, w, n);
   for (i=0; i<n; i++) {     /* print each site */
     int seqno = sites[i].x;   /* sequence number */
-    SAMPLE *s = dataset->samples[seqno];/* sequence */
+    SAMPLE *s = dataset->input_order[seqno];/* sequence */
     BOOLEAN ic = sites[i].ic;   /* strand direction */
     int y = sites[i].y;     /* location of site */
     int off = ic ? s->length-w-y : y; /* - strand offset from rgt. */
@@ -2010,8 +2009,8 @@ static void print_meme_training_set_xml(
       "/>\n",
       i,
       xmlify(name, buffer, true),
-      dataset->samples[i]->length,
-      dataset->samples[i]->sw
+      dataset->input_order[i]->length,
+      dataset->input_order[i]->sw
     );
   }
   fprintf(outfile, "<letter_frequencies>\n");
@@ -2340,7 +2339,7 @@ static void print_meme_contributing_sites_xml(
     int i = 0;
     for(i = 0; i < motif_summary->num_sites; i++) {
       int seqno = motif_summary->sites[i].x;
-      SAMPLE *s = dataset->samples[seqno];
+      SAMPLE *s = dataset->input_order[seqno];
       int lseq = s->length;   /* length of sequence */
       char *seq = s->seq;     /* the ascii sequence */
       BOOLEAN ic = motif_summary->sites[i].ic;
@@ -2477,7 +2476,7 @@ static void score_sites(
   for (isite=0; isite<n; isite++) { /* site */
     int seqno = sites[isite].x;   /* sequence number */
     int y = sites[isite].y;   /* location of site */
-    SAMPLE *s = dataset->samples[seqno];/* sequence */
+    SAMPLE *s = dataset->input_order[seqno];/* sequence */
     int lseq = s->length;   /* length of sequence */
     char *seq = s->seq;     /* the ascii sequence */
     double pvalue;      /* score p-value */
@@ -2534,7 +2533,7 @@ static void print_site_diagrams(
   int i, j, isite;
   P_PROB sites = model->maxima;   /* sites "defining" model */
   int n = model->nsites_dis;    /* number of sites */
-  int nseqs = dataset->n_samples; /* number of sequences in dataset */
+  int nseqs = dataset->objfun!=NZ ? dataset->n_samples : dataset->n_group[0]; /* number of sequences in dataset */
   BOOLEAN dna = dataset->dna;   /* dataset is DNA if true */
   BOOLEAN invcomp = model->invcomp; /* use reverse complement strand, too */
   BOOLEAN xlate_dna = FALSE;    /* don't translate */
@@ -2555,7 +2554,7 @@ static void print_site_diagrams(
   /*
     Clear list of sites for each sequence
   */
-  for (i=0; i<nseqs; i++) dataset->samples[i]->nsites = 0;
+  for (i=0; i<nseqs; i++) dataset->input_order[i]->nsites = 0;
 
   /*
     Find which sequences have sites and create list of sites for each
@@ -2564,7 +2563,7 @@ static void print_site_diagrams(
     int seqno = sites[isite].x;   /* sequence number */
     int y = sites[isite].y + 1;   /* location of site (plus 1) */
     int ic = sites[isite].ic;   /* site on reverse complement strand */
-    SAMPLE *s = dataset->samples[seqno];/* sequence */
+    SAMPLE *s = dataset->input_order[seqno];/* sequence */
 
     /* record the sequence as containing a site */
     if (!s->nsites) seqlist[nseqs_with_sites++] = seqno;
@@ -2585,7 +2584,7 @@ static void print_site_diagrams(
   */
   for (i=0; i<nseqs_with_sites; i++) {  /* sequence */
     int seqno = seqlist[i];   /* current sequence */
-    SAMPLE *s = dataset->samples[seqno];/* sequence */
+    SAMPLE *s = dataset->input_order[seqno];/* sequence */
     int lseq = s->length;   /* length of sequence */
     char *name = s->sample_name;  /* name of sequence */
     double minpv = s->minpv;    /* minimum p-value of sites */
@@ -2680,7 +2679,7 @@ static void align_sites(
     int y = sites[isite].y;   /* location of site */
     BOOLEAN ic = sites[isite].ic; /* strand direction */
     double pvalue = sites[isite].prob;  /* position p-value */
-    SAMPLE *s = dataset->samples[seqno];/* sequence */
+    SAMPLE *s = dataset->input_order[seqno];/* sequence */
     int lseq = s->length;   /* length of sequence */
     char *seq = s->seq;     /* the ascii sequence */
     char *sample_name = s->sample_name; /* name of sample */
@@ -2771,7 +2770,7 @@ static void calc_pllr (
     planted_sites[seq_idx].x = seq_idx;
     
     // Retrieve the expected position of the single site in the current seq:
-    SAMPLE *curr_seq = dataset->samples[seq_idx];
+    SAMPLE *curr_seq = dataset->input_order[seq_idx];
     char *descript = curr_seq->descript;
     int kpos = get_first_siteloc(descript);
 
