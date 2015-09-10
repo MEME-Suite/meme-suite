@@ -36,7 +36,8 @@ SEDSPEC = \
 
 BUILT_PERL_MOD = \
   Globals.pm \
-  MemeWebUtils.pm
+  MemeWebUtils.pm \
+  StatusPage.pm
 
 NORMAL_PERL_MOD = \
   Alphabet.pm \
@@ -191,6 +192,8 @@ endif
 
 # input files with unusual build names
 MemeWebUtils.pm: MemeWebUtils.pm.in Makefile
+	$(SED) $(SEDSPEC) $< > $@
+StatusPage.pm: StatusPage.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 Globals.pm: Globals.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@

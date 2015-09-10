@@ -29,50 +29,21 @@ meme_webservice [options] <sequences>
 
 use strict;
 use warnings;
-
-use Fcntl qw(SEEK_SET);
-use File::Basename qw(fileparse);
-use File::Spec::Functions qw(tmpdir);
-use File::Temp qw(tempfile);
-use Getopt::Long;
+# load standard perl libraries
+use Getopt::Long qw(:config permute auto_help);
 use Pod::Usage;
-
+# load custom perl libraries
 use lib qw(@PERLLIBDIR@);
-
 use Alphabet qw(rna dna protein);
-use ExecUtils qw(stringify_args invoke);
-use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
+use StatusPage qw(arg_checks arg_end opt_uploaded opt_choice opt_integer opt_evalue);
 use Globals;
-
 # constants
-my $tmpdir = '@TMP_DIR@';
-# use the perl default if none is supplied or the replace fails
-$tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
-
-# variables for the service invocation log
-my $log_args = stringify_args(@ARGV);
-my $log_date = loggable_date();
-my $log_file = 'meme-log';
-
-# error files
-my $messages = "messages.txt";
-
-#status page
-my $file_list;
-my @arg_errors = ();
-my $msg_list = [];
-my $program = 'MEME';
-my $page = 'index.html';
-my $refresh = 10;
-
+my $bin_dir = '@BINDIR@';
 # required parameters
-my $sequences;
 my $in_seqs;
-my $shuffled_seqs;
 # option defaults
 my $alpha = 'DNA';
 my $alphf = undef;
-my $alphabet = undef;
 my $mode = "zoops";
 my $nmotifs = 3;
 my $minw = 6;
@@ -84,168 +55,71 @@ my $negfile = undef;
 my $norevcomp = 0; #FALSE
 my $pal = 0; #FALSE
 my $shuffle = 0; #FALSE
-my $help = 0; # FALSE
-
-add_status_msg('Parsing arguments', $msg_list);
-
-# redirect stderr so we can get the error message from GetOpts
-my ($err_old, $err_tmp, $opts_ok, $opts_msg);
-open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
-$err_tmp = tempfile('GetOptions_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
+#status page
+my $status = new StatusPage('MEME', \@ARGV);
+$status->add_message('Parsing arguments');
 # parse options
-$opts_ok = GetOptions(
-  'alpha=s' => \$alpha,
-  'alphf=s' => \$alphf,
-  'mod=s' => \$mode,
-  'nmotifs=i' => \$nmotifs,
-  'minw=i' => \$minw,
-  'maxw=i' => \$maxw,
-  'minsites=i' => \$minsites,
-  'maxsites=i' => \$maxsites,
-  'bfile=s' => \$bfile,
-  'neg=s' => \$negfile,
+my @arg_errors = ();
+my $opts_ok = do {
+  local $SIG{__WARN__} = sub { my ($msg) = @_; chomp($msg); push(@arg_errors, $msg); };
+  GetOptions(
+  '<>' => arg_checks(opt_uploaded(\$in_seqs), arg_end()),
+  'alpha=s' => opt_choice(\$alpha, 'DNA', 'RNA', 'PROTEIN'),
+  'alphf=s' => opt_uploaded(\$alphf),
+  'mod=s' => opt_choice(\$mode, "zoops", "oops", "anr"),
+  'nmotifs=i' => opt_integer(\$nmotifs, 1),
+  'minw=i' => opt_integer(\$minw, 2, 300),
+  'maxw=i' => opt_integer(\$maxw, 2, 300),
+  'minsites=i' => opt_integer(\$minsites, 2, 600),
+  'maxsites=i' => opt_integer(\$maxsites, 2, 600),
+  'bfile=s' => opt_uploaded(\$bfile),
+  'neg=s' => opt_uploaded(\$negfile),
   'norevcomp' => \$norevcomp,
   'pal' => \$pal,
-  'shuffle' => \$shuffle,
-  'help|?' => \$help
-);
-($in_seqs) = @ARGV;
-$sequences = $in_seqs;
-$shuffled_seqs = 'shuffled_' . $in_seqs;
-# display help
-pod2usage(1) if $help;
-# reset stderr and get the error message if any
-open(STDERR, ">&", $err_old) or die("Can't reset STDERR: $!");
-seek($err_tmp, 0, SEEK_SET);
-while ($opts_msg = <$err_tmp>) {
-  chomp($opts_msg);
-  push(@arg_errors, $opts_msg);
-}
-close($err_tmp);
-
-# test the arguments
-unless (defined($in_seqs)) {
-  push(@arg_errors, "No sequences provided");
-} else {
-  $in_seqs = fileparse($in_seqs);
-  if (not is_safe_name($in_seqs)) {
-    push(@arg_errors, "Sequences \"$in_seqs\" does not fit allowed file name pattern.");
-  } elsif (not -e $in_seqs) {
-    push(@arg_errors, "Sequences \"$in_seqs\" does not exist.");
-  } 
-}
-unless ($alpha eq 'RNA' || $alpha eq 'DNA' || $alpha eq 'PROTEIN') {
-  push(@arg_errors, "Value \"$alpha\" invalid for option alpha (RNA, DNA or PROTEIN expected)");
-}
-$alphabet = ($alpha eq 'RNA' ? rna() : ($alpha eq 'DNA' ? dna() : protein()));
-if (defined($alphf)) {
-  $alphf = fileparse($alphf);
-  if (not is_safe_name($alphf)) {
-    push(@arg_errors, "Alphabet definition \"$alphf\" does not fit allowed file name pattern.");
-  } elsif (not -e $alphf) {
-    push(@arg_errors, "Alphabet definition \"$alphf\" does not exist.");
-  } else {
-    eval { $alphabet = new Alphabet($alphf); };
-    push(@arg_errors, "Alphabet definition \"$alphf\" is not a valid alphabet file.\n" . $@) if ($@);
-  }
-}
-unless ($mode eq "zoops" or $mode eq "oops" or $mode eq "anr") {
-  push(@arg_errors, "Value \"$mode\" invalid for option mod (zoops, oops or anr expected)");
-}
-unless ($nmotifs > 0) {
-  push(@arg_errors, "Value \"$nmotifs\" invalid for option nmotifs (positive number expected)");
-}
-unless ($minw >= 2) {
-  push(@arg_errors, "Value \"$minw\" invalid for option minw (minw >= 2 expected)");
-}
-unless ($maxw <= 300) {
-  push(@arg_errors, "Value \"$maxw\" invalid for option maxw (maxw <= 300 expected)");
-}
-if (defined($minsites)) {
-  unless ($minsites >= 2) {
-    push(@arg_errors, "Value \"$minsites\" invalid for option minsites (minsites >= 2 expected)");
-  }
-}
-if (defined($maxsites)) {
-  unless ($maxsites <= 300) {
-    push(@arg_errors, "Value \"$maxsites\" invalid for option maxsites (maxsites <= 300 expected");
-  }
-}
-if (defined($bfile)) {
-  $bfile = fileparse($bfile);
-  if (not is_safe_name($bfile)) {
-    push(@arg_errors, "Value \"$bfile\" invalid for option bfile (does not fit allowed file name pattern)");
-  } elsif (not -e $bfile) {
-    push(@arg_errors, "Value \"$bfile\" invalid for option bfile (file does not exist)");
-  } 
-}
-if (defined($negfile)) {
-  $negfile = fileparse($negfile);
-  if (not is_safe_name($negfile)) {
-    push(@arg_errors, "Value \"$negfile\" invalid for option neg (does not fit allowed file name pattern)");
-  } elsif (not -e $negfile) {
-    push(@arg_errors, "Value \"$negfile\" invalid for option neg (file does not exist)");
-  } 
-}
-$opts_ok = 0 if (scalar(@arg_errors) > 0);
+  'shuffle' => \$shuffle
+  );
+};
+# add additional error messages for missing sequences and motifs
+push(@arg_errors, "No sequences provided.") unless defined $in_seqs;
+# display the error messages both to the status page and stdout
 foreach my $arg_error (@arg_errors) {
   print STDERR $arg_error, "\n";
-  add_status_msg($arg_error, $msg_list);
+  $status->add_message($arg_error);
 }
-
+$opts_ok = 0 if (scalar(@arg_errors) > 0);
+# declare some derived file names
+my $sequences = $in_seqs;
+my $shuffled_seqs = 'shuffled_' . $in_seqs;
 # setup status page
-$file_list = [
-    {file => 'meme.html', desc => 'MEME html output'},
-    {file => 'meme.xml', desc => 'MEME xml output'}, 
-    {file => 'meme.txt', desc => 'MEME txt output'},
-    {file => 'mast.html', desc => 'MAST html output'},
-    {file => 'mast.xml', desc => 'MAST xml output'}, 
-    {file => 'mast.txt', desc => 'MAST txt output'},
-    {file => $in_seqs, desc => 'Input sequences'},
-    {file => $shuffled_seqs, desc => 'Shuffled sequences'},
-    {file => $bfile, desc => 'Background Markov model'},
-    {file => 'priors.psp', desc => 'Position-specific priors'},
-    {file => $negfile, desc => 'Negative sequences'}
-];
-
-
-if ($opts_ok) {
-  add_status_msg('Arguments ok', $msg_list);
-} else {
-  add_status_msg("Error parsing arguments", $msg_list);
-}
-
-update_status($page, $program, ($opts_ok ? $refresh : 0), $file_list, 
-    $msg_list, ($opts_ok ? "Starting" : "Error"));
-
+$status->add_file('meme_html', 'meme.html', 'MEME HTML output');
+$status->add_file('meme_xml', 'meme.xml', 'MEME XML output');
+$status->add_file('meme_text', 'meme.txt', 'MEME text output');
+$status->add_file('mast_html', 'mast.html', 'MAST HTML output');
+$status->add_file('mast_xml', 'mast.xml', 'MAST XML output');
+$status->add_file('mast_text', 'mast.txt', 'MAST text output');
+$status->add_file('pos_seqs', $in_seqs, 'Input sequences');
+$status->add_file('shu_seqs', $shuffled_seqs, 'Shuffled sequences');
+$status->add_file('bfile', $bfile, 'Uploaded Background');
+$status->add_file('neg_seqs', $negfile, 'Control sequences');
+$status->add_file('psp', 'priors.psp', 'Position-specific priors');
+$status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
+$status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments
 unless ($opts_ok) {
-  write_invocation_log($log_file, $log_date, $log_args);
+  $status->write_log();
   pod2usage(2);
 }
-
+# load the alphabet
+my $alphabet = $status->load_alphabet($alpha, $alphf);
+my @alph_args = (defined($alphf) ? ('-alph', $alphf) : ('-' . lc($alpha)));
 # Run fasta-shuffle-letters
 if ($shuffle) {
-  run_prog(
-    PROG => 'fasta-shuffle-letters', 
-    ARGS => ['-tod'],
-    BIN => '@BINDIR@', 
-    IN_FILE => $sequences,
-    OUT_FILE => $shuffled_seqs,
-    ERR_FILE => $messages
-  );
+  $status->run(PROG => 'fasta-shuffle-letters', BIN => $bin_dir,
+      ARGS => [$in_seqs, $shuffled_seqs]);
   $sequences = $shuffled_seqs;
 }
-
 # Run PSPGen
 if (defined($negfile)) { 
-  my @psp_alph_args;
-  if ($alphf) {
-    @psp_alph_args = ('-alpha', $alphf);
-  } else {
-    @psp_alph_args = ('-alpha', $alpha);
-  }
   # use the minw and maxw settings for MEME for finding the PSP but
   # trim to the allowed range for PSPs
   # the actual width set by the PSP finder is that with the highest
@@ -253,28 +127,15 @@ if (defined($negfile)) {
   # codes (but score any sites containing them as zero)
   my $psp_minw = $minw < $MINPSPW ? $MINPSPW : $minw;
   my $psp_maxw = $maxw > $MAXPSPW ? $MAXPSPW : $maxw;
-  my @pspgen_args = ('-pos', $sequences, '-neg', $negfile, @psp_alph_args, 
+  my @pspgen_args = ('-pos', $sequences, '-neg', $negfile, @alph_args, 
     '-minw', $psp_minw, '-maxw', $psp_maxw);
   push(@pspgen_args, '-maxrange', '-triples') if ($alphabet->equals(protein()));
-  run_prog(
-    PROG => 'psp-gen', 
-    ARGS => \@pspgen_args,
-    BIN => '@BINDIR@', 
-    OUT_FILE => 'priors.psp',
-    ERR_FILE => $messages
-  );
+  $status->run(PROG => 'psp-gen', BIN => $bin_dir,
+      ARGS => \@pspgen_args, OUT_FILE => 'priors.psp');
 }
-
-# Run MEME
-my @alph_args;
-if ($alphf) {
-  @alph_args = ('-alph', $alphf);
-} else {
-  @alph_args = ('-' . lc($alpha));
-}
-
+# Run MEME (let MEME manage the timeout)
 my @meme_args = ($sequences, @alph_args, '-oc', '.', '-nostatus',
-  '-time', $MAXTIME, '-maxsize', $MAXDATASET, 
+  '-time', $status->remaining_time(), '-maxsize', $MAXDATASET, 
   '-mod', $mode, '-nmotifs', $nmotifs, '-minw', $minw, '-maxw', $maxw);
 push(@meme_args, '-minsites', $minsites) if (defined($minsites));
 push(@meme_args, '-maxsites', $maxsites) if (defined($maxsites));
@@ -284,70 +145,13 @@ if ($alphabet->has_complement()) {
 }
 push(@meme_args, '-bfile', $bfile) if (defined($bfile));
 push(@meme_args, '-psp', 'priors.psp') if (defined($negfile));
-run_prog(
-  PROG => 'meme', 
-  ARGS => \@meme_args,
-  BIN => '@BINDIR@', 
-  ALL_FILE => $messages
-);
-
+$status->run(PROG => 'meme', BIN => $bin_dir, ARGS => \@meme_args, TIMEOUT => 0);
 # Run MAST
 my @mast_args = ('meme.xml', $sequences, '-oc', '.', '-nostatus');
 push(@mast_args, '-bfile', $bfile) if (defined($bfile));
-run_prog(
-  PROG => 'mast', 
-  ARGS => \@mast_args,
-  BIN => '@BINDIR@', 
-  ALL_FILE => $messages
-);
-
-# Finish up
-push(@{$file_list}, {file => $messages, desc => 'Warning Messages'});
-update_status($page, $program, 0, $file_list, $msg_list, "Done");
-write_invocation_log($log_file, $log_date, $log_args);
-
-exit(0);
-
-# Run the program and record if it succeeded to the status messages
-sub run_prog {
-  my (%options) = @_;
-
-  my $prog = $options{PROG};
-  my @args = @{$options{ARGS}};
-
-  add_status_msg('Starting '.$prog.'<br><code>' . stringify_args($prog, @args) . '</code>', $msg_list);
-
-  update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
-
-  my ($time, $status_code);
-  # run the program
-  $status_code = invoke(@_, TIME => \$time);
-  my $status_msg;
-  if ($status_code != 0) {
-    if ($status_code == -1) {
-      $status_msg = $prog . " failed to run";
-    } elsif ($status_code & 127) {
-      $status_msg = $prog . " process died with signal " . 
-          ($status_code & 127) . ", " . 
-          (($status_code & 128) ? 'with' : 'without') . " coredump";
-    } else {
-      $status_msg = $prog . " exited with error code " . ($status_code >> 8);
-    }
-    print STDERR $status_msg;
-    push(@{$file_list}, {file => $messages, desc => 'Error Messages'});
-  } else {
-    $status_msg = $prog . ' ran successfully in ' . 
-        (int($time * 100 + 0.5) / 100) . ' seconds';
-  }
-  add_status_msg($status_msg, $msg_list);
-
-  update_status($page, $program, 0, $file_list, $msg_list, 
-      ($status_code ? "Error" : ""));
-
-  if ($status_code) {
-    write_invocation_log($log_file, $log_date, $log_args);
-    exit(1);
-  }
-}
-
+$status->run(PROG => 'mast', BIN => $bin_dir, ARGS => \@mast_args);
+# done
+$status->add_message("Done");
+$status->update();
+$status->write_log();
 1;

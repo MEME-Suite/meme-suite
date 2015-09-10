@@ -36,9 +36,11 @@ use Time::HiRes qw(gettimeofday tv_interval);
 # OUT_FILE => file name or handle to store stdout
 # OUT_VAR => reference to variable to store stdout
 # OUT_NAME => the displayed name for the destination of stdout
+# OUT_TRUNCATE => true to truncate non-error output files (defaults to TRUNCATE setting)
 # ERR_FILE => file name or handle to store stderr
 # ERR_VAR => reference to variable to store stderr
 # ERR_NAME => the displayed name for the destination of stderr
+# ERR_TRUNCATE => true to truncate error output files (defaults to TRUNCATE setting)
 # TRUNCATE => true to truncate output files if they exist (default true!)
 # TMPDIR => directory to create temporary files
 # NICE => the level of nicing to use (niceing disabled by default)
@@ -83,7 +85,17 @@ sub invoke {
   my $temp_dir = ($opts{TMPDIR} ? $opts{TMPDIR} : &tmpdir());
   # should files be truncated before writing?
   my $truncate = (defined($opts{TRUNCATE}) ? $opts{TRUNCATE} : 1);
-  my $mode = ($truncate ? '>' : '>>');
+  my ($out_mode, $err_mode);
+  if (defined($opts{OUT_TRUNCATE})) {
+    $out_mode = ($opts{OUT_TRUNCATE} ? '>' : '>>');
+  } else {
+    $out_mode = ($truncate ? '>' : '>>');
+  }
+  if (defined($opts{ERR_TRUNCATE})) {
+    $err_mode = ($opts{ERR_TRUNCATE} ? '>' : '>>');
+  } else {
+    $err_mode = ($truncate ? '>' : '>>');
+  }
   # make a temporary file to hold the variable for standard input
   my ($in_var_fh, $in_var_fn);
   if (defined($opts{IN_VAR})) {
@@ -120,19 +132,20 @@ sub invoke {
     my $all_file = (defined($all_var_fh) ? $all_var_fh : $opts{ALL_FILE});
     if (defined($all_file) && $truncate) {
       # can not use the truncate mode (as file opened twice)
-      $mode = '>>';
+      $out_mode = '>>';
+      $err_mode = '>>';
       # so use the truncate method instead.
       truncate($all_file, 0);
     }
     # setup standard output redirect
     my $out_file = (defined($all_file) ? $all_file : (defined($out_var_fh) ? $out_var_fh : $opts{OUT_FILE}));
     if (defined($out_file)) {
-      open(STDOUT, (ref($out_file) ? $mode.'&' : $mode), $out_file) or die("Can't redirect STDOUT: $!");
+      open(STDOUT, (ref($out_file) ? $out_mode.'&' : $out_mode), $out_file) or die("Can't redirect STDOUT: $!");
     }
     # setup standard error redirect
     my $err_file = (defined($all_file) ? $all_file : (defined($err_var_fh) ? $err_var_fh : $opts{ERR_FILE}));
     if (defined($err_file)) {
-      open(STDERR, (ref($err_file) ? $mode.'&' : $mode), $err_file) or die("Can't redirect STDERR: $!");
+      open(STDERR, (ref($err_file) ? $err_mode.'&' : $err_mode), $err_file) or die("Can't redirect STDERR: $!");
     }
     # disable buffering if redirecting both to the same file so output order will remain the same
     if (defined($all_file)) {
