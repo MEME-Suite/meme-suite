@@ -81,6 +81,7 @@ logging.conf
 ^scripts/.*2meme$
 ^scripts/MemeWebUtils\.pm$
 ^scripts/Globals\.pm$
+^scripts/StatusPage\.pm$
 ^scripts/ama-qvalues$
 ^scripts/cat_max$
 ^scripts/centrimo-plots$
