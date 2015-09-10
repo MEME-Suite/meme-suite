@@ -298,27 +298,26 @@ void max_packets (void *f_data, void *f_result, int *f_length,
   // the logic of save_candidate() or serial and
   // parallel results can differ.
   BOOLEAN data_wins;
-  if (!classic 				// not Classic
-    && (				// and data better
-      (d_sig < r_sig)
-      || (d_sig == r_sig && d_w < r_w)
-      || (d_sig == r_sig && d_w == r_w && d_llr > r_llr)
+  if (
+    (d_sig < r_sig)
+    || (!classic 			// not Classic
+      && (				// and data better
+	(d_sig == r_sig && d_w < r_w)
+	|| (d_sig == r_sig && d_w == r_w && d_llr > r_llr)
+	|| (d_sig == r_sig && d_w == r_w && d_llr == r_llr && d_sw < r_sw)
+	|| (d_sig == r_sig && d_w == r_w && d_llr == r_llr && d_sw == r_sw && d_sn < r_sn)
+      )
+    )
+    || (classic				// Classic
+      && (				// and data better
+	(d_sig == r_sig && d_sw < r_sw) 
+	|| (d_sig == r_sig && d_sw == r_sw && d_sn < r_sn)
+      )
     )
   ) {
     data_wins = TRUE;
   } else {
     data_wins = FALSE;
-  }
-
-  // Handle case where not Classic or tie needs to be broken still.
-  if (! data_wins		// not Classic or data didn't win yet
-    && ( 			// break tie based on order of starting points
-      (d_sig < r_sig)
-      || (d_sig == r_sig && d_sw < r_sw) 
-      || (d_sig == r_sig && d_sw == r_sw && d_sn < r_sn) 
-    )
-  ) {
-    data_wins = TRUE;
   }
 
   // Now do the reduction if data wins.
@@ -380,7 +379,7 @@ void reduce_across_models(
   /* Make sure we have a handle for the reduction function. */
   if (init == 0) {
     init = 1;
-    MPI_Type_contiguous(7, MPI_DOUBLE, &reduction_packet_type);
+    MPI_Type_contiguous(8, MPI_DOUBLE, &reduction_packet_type);
     MPI_Type_commit(&reduction_packet_type);
     MPI_Op_create(max_packets, TRUE, &max_packets_op);
   }

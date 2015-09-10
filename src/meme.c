@@ -91,7 +91,7 @@ static BOOLEAN save_candidate(
   CANDIDATE *candidates,		/* candidate for best model of width */
   double best_sig,			/* best significance */
   int best_w,				/* best width */
-  double best_llr			/* best motif LLR */
+  double best_llr 			/* best motif LLR */
 );
 static BOOLEAN init_model(
   S_POINT *s_point,			/* the starting point */
@@ -361,7 +361,7 @@ int main(
 #ifdef PARALLEL
       /* use stop_time from process 0 to avoid it stopping while others continue*/
 #ifdef DEBUG_PARALLEL
-      fprintf(stderr, "%d: time broadcast size %d\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
+      fprintf(stderr, "%d: time broadcast size %d\n", mpMyID(),(int)sizeof(stop_time)); fflush(stderr);
 #endif 
       mpBroadcast((void *)&stop_time, sizeof(stop_time), 0);
 #ifdef DEBUG_PARALLEL
@@ -686,7 +686,7 @@ static BOOLEAN save_candidate(
   CANDIDATE *candidates,		/* candidate for best model of width */
   double best_sig,			/* best motif significance */
   int best_w,				/* best motif width */
-  double best_llr			/* best motif LLR */
+  double best_llr 			/* best motif LLR */
 )
 {
   int w = model->w;			/* final motif w */
@@ -698,17 +698,25 @@ static BOOLEAN save_candidate(
 
   /* print the results for this w0, nsites0 and THETA */
   if (PRINT_STARTS) {
+#if defined(PARALLEL) && defined(DEBUG_PARALLEL)
+    fprintf(stdout, "\nnode %d (start) %3d %6.1f %.*s --> %s ", mpMyID(),
+#else
     printf("\n(start) %3d %6.1f %.*s --> %s ",
+#endif
       s_point->w0, s_point->nsites0, s_point->w0, s_point->cons0, model->cons);
+#if defined(PARALLEL) && defined(DEBUG_PARALLEL)
+    fprintf(stdout, "w %3d nsites %4d sig %20.10g\n\n", w, model->nsites_dis, exp(sig));
+#else
     printf("w %3d nsites %4d sig %20.10g\n\n", w, model->nsites_dis, exp(sig));
+#endif
     fflush(stdout);
   }
 
   // save the results if best so far for this width.
   // Break ties on significance using LLR.
   if (
-    (sig < candidates[w].sig) ||
-    (!classic && sig == candidates[w].sig && model->llr > candidates[w].llr) ) {
+    (sig < candidates[w].sig)
+    || (!classic && sig == candidates[w].sig && llr > candidates[w].llr) ) {
     candidates[w].s_point = s_point;
     candidates[w].w = w;
     candidates[w].pal = model->pal;
@@ -724,6 +732,7 @@ static BOOLEAN save_candidate(
 
   // Return TRUE if this model has the best significance,
   // breaking ties with 1) width and 2) LLR.
+  // This rule must match that in max_packets().
   return (
     (sig < best_sig) 
     || (!classic 

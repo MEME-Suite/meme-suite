@@ -91,7 +91,7 @@ static int get_best_nsites (
   double *col_scores,				/* column scores */
   double *best_log_pv,				/* best p-value */
   double *best_log_ev,				/* best E-value */
-  double *best_llr 				/* LLR of best p-value */
+  double *best_llr  				/* LLR of best p-value */
 )
 {
   int i;
@@ -198,7 +198,7 @@ static int get_best_nsites (
       (classic && RNDEPS < *best_log_ev - log_ev) ||
       (log_ev < *best_log_ev) ||
       (log_ev == *best_log_ev && N > best_nsites) ||
-      (log_ev == *best_log_ev && N == best_nsites && score > *best_llr) ) { 
+      (log_ev == *best_log_ev && N == best_nsites && score > *best_llr) ) {
       best_nsites = N;				/* number of sites */
       *best_log_pv = log_pv;
       *best_log_ev = log_ev;
@@ -1056,9 +1056,10 @@ BOOLEAN debug = FALSE;
     // Save motif offset, nsites and p-value information if best found so far.
     // Break ties using 1) width 2) LLR
     //
-    if (log_pv < best_log_pv
+    if (
+      (log_pv < best_log_pv)
       || (log_pv == best_log_pv && new_w < best_w) 
-      || (log_pv == best_log_pv && new_w == best_w && llr > best_llr) 
+      || (log_pv == best_log_pv && new_w == best_w && llr > best_llr)
     ) {
       best_start = small_index;
       best_end = big_index;
@@ -1236,7 +1237,11 @@ void discretize(
   }
 //FIXME
     if (!NO_STATUS) {
+#if defined(PARALLEL) && defined(DEBUG_PARALLEL)
+      fprintf(stdout, "\nnode %d FINAL: ini_w %d w %d nsites %d selection %g pv %g llr %g\n", mpMyID(), ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
+#else
       printf("\nFINAL: ini_w %d w %d nsites %d selection %g pv %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
+#endif
     }
 
   //

@@ -57,7 +57,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme18 -mod tcm -protein -nmotifs 2 -objfun nz -maxw 30 -ctfrac 0.8 -maxwords 2000 -shuf 3 -nostatus 
+command: meme common/adh.s -oc results/meme27 -mod tcm -protein -nmotifs 2 -objfun nz -maxw 30 -ctfrac 0.8 -maxwords 2000 -shuf 3 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  Noise-injected mHG
@@ -320,7 +320,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 31 E= 1.7e-003
 
 
 
-Time  5.44 secs.
+Time 19.51 secs.
 
 ********************************************************************************
 
@@ -557,7 +557,7 @@ YS[AS][SA]K[AF][AG][VL]xG[LF][TS][ER]S[LM][AR]L[ED]LA[PK]Y[GN][IV]RVN
 
 
 
-Time 10.85 secs.
+Time 43.71 secs.
 
 ********************************************************************************
 
@@ -642,6 +642,6 @@ YURA_MYXXA                       3.46e-15  159_[2(1.29e-17)]_72
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

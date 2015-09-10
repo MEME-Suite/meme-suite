@@ -350,6 +350,10 @@ void init_meme(
       myfree(path);
     }
   }
+#ifdef PARALLEL
+  // Send all text_output text from non-main node to bit bucket.
+  if (mpMyID() != 0) *text_output = fopen("/dev/null", "w");
+#endif
 
   /* set all the print flags appropriately */
   if (PRINTALL) {
@@ -1093,6 +1097,8 @@ void init_meme(
   *neg_dataset_p = neg_dataset;
 
   /* announce meme */
+//FIXME
+  fprintf(stderr, "text_output= %d\n", (int)*text_output);
   banner("MEME", *text_output);
   fprintf(*text_output, "\n\n");
 
