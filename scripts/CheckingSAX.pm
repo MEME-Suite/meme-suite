@@ -304,7 +304,7 @@ my $text_re = qr/^(.*\S.*)$/;
 my $sci_re = qr/[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?/;
 my $sci_or_inf_re = qr/(?:$sci_re|inf)/;
 my $num_re = qr/^([+-]?$sci_or_inf_re)$/;
-my $allowed_sym_re = qr/[A-Za-z0-9\.\*\-]/;
+my $allowed_sym_re = qr/[A-Za-z0-9\.\*\?\-]/;
 my $sym_re = qr/^($allowed_sym_re)$/;
 my $syms_re = qr/^($allowed_sym_re+)$/;
 
