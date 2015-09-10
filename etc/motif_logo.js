@@ -163,6 +163,27 @@ Alphabet.prototype.get_aliases = function(alph_index) {
     throw new Error("Alphabet index out of bounds");
   }
   var sym_obj = this.symbols[alph_index];
+  if (sym_obj.aliases != null) {
+    var sym = sym_obj.symbol;
+    var aliases = sym_obj.aliases;
+    var seen = {};
+    var out = "";
+    if (this.is_case_insensitive()) {
+      sym = sym.toUpperCase();
+      aliases = aliases.toUpperCase();
+    }
+    seen[sym] = true;
+    var i;
+    for (i = 0; i < aliases.length; i++) {
+      if (!seen[aliases.charAt(i)]) {
+        seen[aliases.charAt(i)] = true;
+        out += aliases.charAt(i);
+      }
+    }
+    return out;
+  } else {
+    return "";
+  }
   return (sym_obj.aliases != null ? sym_obj.aliases : "");
 };
 // return the name for the given alphabet index
@@ -277,7 +298,11 @@ Alphabet.prototype.is_prime_symbol = function(letter) {
   var alph_index;
   alph_index = this.encode[letter];
   if (alph_index == null) return false;
-  return (this.symbols[alph_index].symbol == letter);
+  if (this.is_case_insensitive()) {
+    return (this.symbols[alph_index].symbol.toUpperCase() == letter.toUpperCase());
+  } else {
+    return (this.symbols[alph_index].symbol == letter);
+  }
 };
 // compare 2 alphabets
 Alphabet.prototype.equals = function(other) {
@@ -456,7 +481,8 @@ Alphabet.prototype.as_meme = function() {
   } else if (this.equals(AlphStd.PROTEIN)) {
     return "ALPHABET= ACDEFGHIKLMNPQRSTVWY\n";
   } else {
-    return "ALPHABET " + name_as_text(this.name) + 
+    return "ALPHABET" + 
+      (this.name != null ? " " + name_as_text(this.name) : "") + 
       (this.like != null ? " " + this.like + "-LIKE" : "") + "\n" +
       this.as_text() + "END ALPHABET\n";
   }
@@ -487,10 +513,15 @@ Alphabet.prototype._as_eps_dict = function() {
   out += ">> def\n";
   return out;
 };
-// return the alphabet name
+
+// return the alphabet name or a list of primary symbols
 Alphabet.prototype.toString = function() {
   "use strict";
-  return this.name;
+  if (this.name != null) {
+    return this.name;
+  } else {
+    return this.get_symbols();
+  }
 };
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -738,6 +769,7 @@ StandardAlphabet.prototype.get_enum = function() {
 var AlphStd = {
   RNA: new StandardAlphabet(1, "RNA", {
     "name": "RNA",
+    "like": "RNA",
     "ncore": 4,
     "symbols": [
       {"symbol": "A", "name": "Adenine", "colour": "CC0000"},
@@ -760,6 +792,7 @@ var AlphStd = {
   }), 
   DNA: new StandardAlphabet(2, "DNA", {
     "name": "DNA",
+    "like": "DNA",
     "ncore": 4,
     "symbols": [
       {"symbol": "A", "name": "Adenine", "colour": "CC0000", "complement": "T"},
@@ -782,6 +815,7 @@ var AlphStd = {
   }), 
   PROTEIN: new StandardAlphabet(4, "PROTEIN", {
     "name": "Protein",
+    "like": "PROTEIN",
     "ncore": 20,
     "symbols": [
       {"symbol": "A", "name": "Alanine", "colour": "0000CC"},
