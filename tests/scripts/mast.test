@@ -3,12 +3,9 @@ my @datasets = ('crp0', 'INO_up800', 'farntrans5', 'lipocalin', 'adh');
 my @models = ('oops', 'zoops', 'tcm');
 my $mast_ignore = [
   '^mast@(release|version)$',
-  '^mast:model:command_line#value$',
-  '^mast:model:host#value$',
-  '^mast:model:when#value$',
-  '^mast:runtime@(cycles|seconds)$',
-  '^mast:motifs@(source|name|last_mod_date)$',
-  '^mast:sequences:database@(source|name|last_mod_date)$'
+  '^mast:command_line:',
+  '^mast:runtime@(host|when|cycles|seconds)$',
+  '@last_mod_date$'
 ];
 my $counter = 1;
 foreach my $dset (@datasets) {
