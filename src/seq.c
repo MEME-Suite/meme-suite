@@ -197,7 +197,7 @@ int get_seq_int
 }
 
 bool has_seq_gc(SEQ_T* a_sequence) {
-  return (a_sequence != NULL);
+  return (a_sequence != NULL && a_sequence->gc != NULL);
 }
 
 int get_seq_gc

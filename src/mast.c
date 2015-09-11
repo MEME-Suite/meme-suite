@@ -1073,6 +1073,10 @@ static void print_db_hit_list(
     if (opts->status && nseqs % 100 == 0) fprintf(stderr, "\rsequences: %6d ", nseqs);
     tiling = score_tile_diagram(mast_out, alph, xlate, sequence, length, los, nmotifs, opts->stype, false,
       opts->best_motifs, false, pv, opts->m_thresh, opts->w_thresh, false, true, sample_name);
+    if (opts->stype == Separate) {
+      tiling = score_tile_diagram(mast_out, alph, xlate, sequence, length, los, nmotifs, opts->stype, true,
+        opts->best_motifs, false, pv, opts->m_thresh, opts->w_thresh, false, true, sample_name);
+    }
     myfree(sample_name);
     myfree(sequence);
     myfree(id);

@@ -79,11 +79,7 @@ NORMAL_ETC_FILES = \
   mast_template.css \
   mast_template.html \
   mast_template.js \
-  mcast-to-gff3.xsl \
-  mcast-to-html.xsl \
-  mcast-to-text.xsl \
-  mcast-to-bed.xsl \
-  mcast-to-wiggle.xsl \
+  mcast.template.html \
   meme.css \
   meme_icon.png \
   meme_template.html \

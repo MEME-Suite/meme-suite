@@ -108,40 +108,11 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   options->dp_thresh = DEFAULT_DP_THRESHOLD;
   options->e_thresh = DEFAULT_E_THRESHOLD;
 
-  // Set up path values for needed stylesheets and output files.
-  options->HTML_STYLESHEET = "mhmmscan-to-html.xsl";
-  options->CSS_STYLESHEET = "cisml.css";
-  options->BLOCK_DIAGRAM_STYLESHEET = "block-diagram.xsl";
-  options->GFF_STYLESHEET = "mhmmscan-to-gff3.xsl";
-  options->WIGGLE_STYLESHEET = "mhmmscan-to-wiggle.xsl";
-  options->TEXT_STYLESHEET = "mcast-to-text.xsl";
+  // Set up path values for output files.
   options->HTML_FILENAME = "mhmmscan.html";
   options->TEXT_FILENAME = "mhmmscan.txt";
-  options->BED_FILENAME = "mhmmscan.bed";
-  options->GFF_FILENAME = "mhmmscan.gff";
-  options->WIGGLE_FILENAME = "mhmmscan.wig";
   options->mhmmscan_filename = "mhmmscan.xml";
   options->CISML_FILENAME = "cisml.xml";
-
-  options->constants_stylesheet_path = NULL;
-  options->constants_stylesheet_local_path = NULL;
-  options->icons_stylesheet_path = NULL;
-  options->icons_stylesheet_local_path = NULL;
-  options->css_stylesheet_path = NULL;
-  options->css_stylesheet_local_path = NULL;
-  options->diagram_stylesheet_path = NULL;
-  options->diagram_stylesheet_local_path = NULL;
-  options->gff_path = NULL;
-  options->gff_stylesheet_path = NULL;
-  options->gff_stylesheet_local_path = NULL;
-  options->bed_stylesheet_path = NULL;
-  options->bed_stylesheet_local_path = NULL;
-  options->html_stylesheet_path = NULL;
-  options->html_stylesheet_local_path = NULL;
-  options->text_stylesheet_path = NULL;
-  options->text_stylesheet_local_path = NULL;
-  options->wiggle_stylesheet_path = NULL;
-  options->wiggle_stylesheet_local_path = NULL;
 }
 
 /***********************************************************************
@@ -152,29 +123,9 @@ void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   myfree(options->command_line);
   myfree(options->mhmmscan_path);
   myfree(options->cisml_path);
-  myfree(options->constants_stylesheet_path);
-  myfree(options->constants_stylesheet_local_path);
-  myfree(options->icons_stylesheet_path);
-  myfree(options->icons_stylesheet_local_path);
-  myfree(options->css_stylesheet_path);
-  myfree(options->css_stylesheet_local_path);
-  myfree(options->diagram_stylesheet_path);
-  myfree(options->diagram_stylesheet_local_path);
   myfree(options->html_path);
-  myfree(options->html_stylesheet_path);
-  myfree(options->html_stylesheet_local_path);
   myfree(options->text_path);
-  myfree(options->text_stylesheet_path);
-  myfree(options->text_stylesheet_local_path);
-  myfree(options->bed_path);
-  myfree(options->bed_stylesheet_path);
-  myfree(options->bed_stylesheet_local_path);
-  myfree(options->wiggle_path);
-  myfree(options->wiggle_stylesheet_path);
-  myfree(options->wiggle_stylesheet_local_path);
   myfree(options->gff_path);
-  myfree(options->gff_stylesheet_path);
-  myfree(options->gff_stylesheet_local_path);
 }
 
 /***********************************************************************
@@ -188,7 +139,6 @@ void print_mhmmscan_xml_file(
   int num_motifs,
   MOTIF_T *motifs,
   ARRAY_T *bgfreq,
-  char *stylesheet,
   int num_seqs,
   long num_residues
 ) {
@@ -201,9 +151,6 @@ void print_mhmmscan_xml_file(
     die("Couldn't open file %s for output.\n", options->mhmmscan_path);
   }
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
-  if (stylesheet != NULL) {
-    fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
-  }
   fputs("<!-- Begin document body -->\n", out);
   fprintf(out, "<%s version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n",
       options->program);

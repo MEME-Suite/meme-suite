@@ -169,6 +169,7 @@ logging.conf
 ^src/glam2scan$
 ^src/gomo$
 ^src/gomo_highlight$
+^src/import-html-template$
 ^src/llr$
 ^src/log-hmm$
 ^src/mast$

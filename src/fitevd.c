@@ -812,12 +812,8 @@ static EVD_SET fitexp(
   score_set.n = valid_n;
 
   // Bail if not enough scores to do estimation.
-  if (valid_n < min_scores) {
-    (void) sprintf(
-       evd_set.msg,
-       "Too few (%d < %d) scores from matches with short enough spans to estimate E-values.", 
-        valid_n, min_scores
-    );
+  if (valid_n == 0 || valid_n < min_scores) {
+    sprintf( evd_set.msg, "Too few matches to estimate E-values." );
     fprintf(stderr, "%s\n", evd_set.msg);
     myfree(evds);
     myfree(score_set.scores);
@@ -1868,7 +1864,7 @@ EVD_SET fit_score_distribution(
 
   // Fit the appropriate distribution to scores and lengths.
   if (dtype == D_EXP || dtype == D_GCEXP) {
-    int maxiter = 1000;        // Limit EM to this.
+    int maxiter = 20;        // Limit EM to this.
     evd_set = fitexp(dtype, score_set, maxiter, maxiter1, maxiter2, eps1, eps1, eps2, min_scores, lspan);
   } else {
     evd_set = ml_evd(score_set, H, maxiter1, maxiter2, eps1, eps2, 0, size, min_scores, lspan, 1);

@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <errno.h>
 #include <math.h>
 #include <stdio.h>
 #include "transfac.h"
@@ -70,16 +71,17 @@ TRANSFAC_MOTIF_T *new_transfac_motif(
 /*******************************************************************************
  * Free TRANSFAC motif structure
  ******************************************************************************/
-void free_transfac_motif(TRANSFAC_MOTIF_T *motif) {
-  myfree(motif->accession);
-  myfree(motif->id);
-  myfree(motif->name);
-  myfree(motif->description);
-  myfree(motif->consensus);
-  free_string_list(motif->species_list);
-  free_matrix(motif->counts);
-  alph_release(motif->alph);
-  myfree(motif);
+void free_transfac_motif(void *motif) {
+  TRANSFAC_MOTIF_T *trans_motif = motif;
+  myfree(trans_motif->accession);
+  myfree(trans_motif->id);
+  myfree(trans_motif->name);
+  myfree(trans_motif->description);
+  myfree(trans_motif->consensus);
+  free_string_list(trans_motif->species_list);
+  free_matrix(trans_motif->counts);
+  alph_release(trans_motif->alph);
+  myfree(trans_motif);
 }
 
 /*******************************************************************************
@@ -291,11 +293,49 @@ ARRAYLST_T *read_motifs_from_transfac_file (
         }
       }
 
-      // Read the motif.
-      int motif_position = 0;
+      // Check how many positions in the motif
+      // Mark current position in file
+      fpos_t file_position;
+      errno = 0;
+      int status = fgetpos(transfac_file, &file_position);
+      if (status) {
+        die("Error reading file %s: %s", transfac_filename, strerror(errno));
+      }
+
+      int num_motif_positions = 0;
+      while (TRUE) {
+
+        // Read till we reach the end of the counts or the end of the motif
+        line = getline2(transfac_file);
+        if (line == NULL) {
+          break;
+        }
+
+        char *data = split(line, ' ');
+        if (data != NULL) { 
+          trim(data); 
+        }
+        tag = line;
+
+        // Read till we reach the end of the counts or the end of the motif
+        if ((strcmp(tag, "XX\n") == 0) || (strcmp(tag, "//\n") == 0)) {
+         break;
+        }
+
+        ++num_motif_positions;
+      }
+      // Rewind file
+      errno = 0;
+      status = fsetpos(transfac_file, &file_position);
+      if (status) {
+        die("Error reading file %s: %s", transfac_filename, strerror(errno));
+      }
+
+      // Read the motif counts.
       int num_seqs = 0;
       this_consensus[0] = 0;
-      MATRIX_T *motif_counts = allocate_matrix(40,4);
+      MATRIX_T *motif_counts = allocate_matrix(num_motif_positions, 4);
+      int position = 0;
       while (TRUE) {
 
         line = getline2(transfac_file);
@@ -314,7 +354,13 @@ ARRAYLST_T *read_motifs_from_transfac_file (
          break;
         }
 
-        motif_position = atoi(tag);
+        position = atoi(tag);
+        if (position > num_motif_positions) {
+          die(
+            "Error reading motif counts at position %d of motif %s in file %s",
+            position,  this_accession, transfac_filename
+           );
+        }
 
         // Store the contents of this row.
         int count[4];
@@ -330,13 +376,13 @@ ARRAYLST_T *read_motifs_from_transfac_file (
         );
         int i_base;
         for (i_base = 0; i_base < num_bases; i_base++) {
-          set_matrix_cell(motif_position - 1, i_base, count[i_base], motif_counts);
+          set_matrix_cell(position - 1, i_base, count[i_base], motif_counts);
         }
-        this_consensus[motif_position - 1] = consensus;
+        this_consensus[position - 1] = consensus;
         
       }
 
-      this_consensus[motif_position] = 0;
+      this_consensus[position] = 0;
       TRANSFAC_MOTIF_T *motif = new_transfac_motif(
         alph,
         this_accession,
@@ -390,33 +436,14 @@ MOTIF_T *convert_transfac_motif_to_meme_motif(
     }
     for (i_base = 0; i_base < num_bases; i_base++) {
         double freq = 
-          get_matrix_cell(motif_position, i_base, counts) 
-          + (pseudocount * get_array_item(i_base, bg)) / (num_seqs + pseudocount);
+          (get_matrix_cell(motif_position, i_base, counts) 
+          + (pseudocount * get_array_item(i_base, bg))) / (num_seqs + pseudocount);
         set_matrix_cell(motif_position, i_base, freq, freqs); 
     }
   }
 
-  // Convert the motif counts to log-odds scores
-  MATRIX_T *log_odds = allocate_matrix(motif_width, num_bases);
-  for (motif_position = 0; motif_position < motif_width; motif_position++) {
-    int i_base = 0;
-    double p;
-    double f;
-    double lo;
-    int num_seqs = 0; // motif columns may have different counts
-    for (i_base = 0; i_base < num_bases; i_base++) {
-      num_seqs += get_matrix_cell(motif_position, i_base, counts);
-    }
-    for (i_base = 0; i_base < num_bases; i_base++) {
-      p = get_matrix_cell(motif_position, i_base, counts) / num_seqs;
-      f = get_array_item(i_base, bg);
-      lo = p > 0 ?  log(p/f)/log(2.0) : -100;
-      set_matrix_cell(motif_position, i_base, lo, log_odds); 
-    }
-  }
-
   MOTIF_T *meme_motif = allocate_motif(id, "", motif->alph, freqs, NULL);
-  meme_motif->scores = log_odds;
+  calc_motif_ambigs(meme_motif);
   return meme_motif;
 }
 

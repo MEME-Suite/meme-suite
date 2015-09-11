@@ -57,15 +57,30 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
+            <td class="popt">-seed_start</td><td><span class="pdat">offset</span></td>
+            <td>The starting offset of the seed in the (micro-)RNA sequence. If this
+              value is 0, the entire sequence is treated as the seed
+              (see <span class="popt">-other_count</span> below). </td>
+            <td>0: the entire RNA sequence is treated as the seed.</td>
+          </tr>
+          <tr>
+            <td class="popt">-seed_end</td><td><span class="pdat">offset</span></td>
+            <td>The ending offset of the seed in the (micro-)RNA sequence. 
+            This option is ignored if <span class="popt">-seed_start</span> is 0.
+            <td>0</td>
+          </tr>
+          <tr>
             <td class="popt">-start</td><td><span class="pdat">offset</span></td>
             <td>The starting offset in the RNA sequence (inclusive). Use
-              negative numbers to count from the end.</td>
+              negative numbers to count from the end.
+              Do not use this option in conjunction with <span class="popt">-seed_start</span>.</td>
             <td>No starting offset is used.</td>
           </tr>
           <tr>
             <td class="popt">-end</td><td><span class="pdat">offset</span></td>
             <td>The ending offset in RNA sequence (inclusive). Use negative
-              numbers to count from end.</td>
+              numbers to count from end.
+              Do not use this option in conjunction with <span class="popt">-seed_start</span>.</td>
             <td>No ending offset is used.</td>
           </tr>
           <tr>
@@ -82,6 +97,14 @@
             <td class="popt">-miss</td><td><span class="pdat">count</span></td>
             <td>The count to assign to a non-match non-wobble.</td>
             <td>A count of 0.01 is used.</td>
+          </tr>
+          <tr>
+            <td class="popt">-other_count</td><td><span class="pdat">count</span></td>
+            <td>Extra count to add to match, wobble and misses in the non-seed regions.
+            Setting this to a large value reduces the effect of poor matching
+	    in the non-seed regions; setting this to zero causes seed and non-seed
+	    regions to be weighted equally.
+            <td>0.5</td>
           </tr>
           <script>
             wropt("2meme-bg");
