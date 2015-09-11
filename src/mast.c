@@ -1565,7 +1565,7 @@ void output_mast_xml(
     fprintf(out, " %s=\"%g\"", alph_xml_id(alph, i, b), get_array_item(i, motif_bg));
   }
   fprintf(out, "/>\n");
-  fprintf(out, "\t\t</motif_db>");
+  fprintf(out, "\t\t</motif_db>\n");
   fprintf(out, "\t</motif_dbs>\n");
 
   // MOTIFS
