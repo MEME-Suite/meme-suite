@@ -365,8 +365,7 @@ static int maxima_compare(
 /*
 	sort_maxima
 
-	The maxima are based on the Z array (probability that a position
-	is a site.  In order to sort the maxima, we assign their "prob"
+	In order to sort the maxima, we assign their "prob"
 	field either Z (classic) or the LLR of the site (otherwise).
   	Break ties to sort negatives first.  That way the last
   	positive tied with them will yield the best p-value.
@@ -390,7 +389,7 @@ static void sort_maxima(
 
   //
   // Set the "prob" field in the maxima.  Use:
-  //   objfun == Classic or mtype == Tcm : z_i of site
+  //   objfun == Classic: z_i of site
   //   otherwise: erased LLR of the site
   //
   for (i=0; i<n_maxima; i++) {
@@ -402,7 +401,7 @@ static void sort_maxima(
 //FIXME: Classic might be improved if it used erased LLR, too.
 // TLB: I left this alone to keep Classic identical with v4.10.2
 // if sequence order shuffling is not done.
-    if (dataset->objfun == Classic || model->mtype == Tcm) {
+    if (dataset->objfun == Classic) {
       double *zi = s->z;			// Zi[j], j in [-lseq...+lseq]
       int j = y + 1;				// Z_i = j
       score = invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
