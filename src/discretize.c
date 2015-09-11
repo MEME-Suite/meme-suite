@@ -156,7 +156,7 @@ static int get_best_nsites (
     int N = s_points[i].nsites0;
     double wN = s_points[i].wgt_nsites; 
     double log_pv, log_ev;
-    if (classic) {
+    if (classic || dataset->objfun == NC) {
       log_ev = get_log_sig(score, model->mtype, w, wN, N, model->invcomp,
         model->pal, dataset);
       RND(log_ev, RNDDIG, log_ev);
@@ -168,13 +168,13 @@ static int get_best_nsites (
       if (model->mtype == Oops || use_ranksum) {
         // OOPS model uses ranksum test
 	int rank = model->maxima[N-1].rank;
-        double ta_obs = model->maxima[N-1].ranksum;	// sum of positive ranks
+        double ta_obs = model->maxima[N-1].ranksum;// sum of positive ranks
         int n = n_maxima + n_neg_maxima;
         int na = N;				// number of positives
         RSR_T *r = ranksum_from_stats(n, na, ta_obs);
         log_pv = log(RSR_get_p_left(r));
 	RND(log_pv, RNDDIG, log_pv);
-	log_ev = log_pv;				// Not real E-value.
+	log_ev = log_pv;			// Not real E-value.
 //FIXME
 //if (! NO_STATUS) printf("get_best_nsites: w %d n %d na %d ta_obs %g log_pv %g pv %g LLR %g log_ev %g\n", w, n, na, ta_obs, log_pv, exp(log_pv), score, log_ev);
       } else {
@@ -643,6 +643,7 @@ static int meme_mHG(
 )
 {
   int i, j;
+  int nsites;
   BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
@@ -702,17 +703,18 @@ static int meme_mHG(
       int mid = (lo+hi)/2;		// midpoint
       if (model->maxima[mid].prob >= score_thresh) { lo = mid; } else { hi = mid; }
     }
-    int nsites = model->maxima[hi].prob >= score_thresh ? hi+1 : lo+1;
+    nsites = model->maxima[hi].prob >= score_thresh ? hi+1 : lo+1;
     max_nsites = MIN(max_nsites, nsites);
     max_nsites = MAX(min_nsites, max_nsites);
     min_nsites = max_nsites;
   }
 
   //
-  // Get the best number of sites using the holdout positives vs control.
+  // Get the best number of sites (if score threshold not given) and get the p-value.
   //
-  return get_best_nsites(model, primary, min_nsites, max_nsites,
+  nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
       model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr);
+  return(nsites);
 } // meme_mHG
 
 /***********************************************************************/
@@ -742,7 +744,7 @@ static int classic_get_width_and_nsites(
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
   double col_scores[MAXSITE];			/* column scores */
-  double log_pop;				/* log product of p-values */
+  double score;					// score of motif (-log_pop or LLR)
   double log_pv, best_log_pv;			/* log p-value of motif */
   double log_ev;				/* log E-value of score */
   double llr;					// LLR of best E-value
@@ -821,11 +823,17 @@ static int classic_get_width_and_nsites(
     for (l_off=0; l_off<=max_w-w; l_off++) {	/* left edge */
 
       /* get the product of column p-values */
-      for (i=log_pop=0; i<w; i++) log_pop += col_scores[i+l_off];
+      for (i=score=0; i<w; i++) score += col_scores[i+l_off];
 
       /* get the p-value of the pop */
-      log_pv =
-	get_log_sig(-log_pop, mtype, w, best_nsites, 0, invcomp, pal, dataset);
+      if (dataset->objfun == Classic) {		// score is log(product of p-values)
+	log_pv = get_log_sig(-score, mtype, w, best_nsites, 0, invcomp, pal, dataset);
+      } else if (dataset->objfun == NC) {	// score is LLR
+	log_pv = get_log_sig(score, mtype, w, best_nsites, 0, invcomp, pal, dataset);
+      } else {
+	fprintf(stderr, "\nUnknown type of objective function.\n");
+	exit(1);
+      }
 
       if (TRACE) 
 	printf(
@@ -1221,7 +1229,7 @@ void discretize(
     Get best width and nsites for motif.
   */
   int best_off = 0;
-  if (classic) {
+  if (classic || objfun==NC) {
     best_off = classic_get_width_and_nsites(model, dataset, E_STEP);
   } else if (objfun==SmHG) {
     best_off = smhg_get_width_and_nsites(model, dataset, neg_dataset, E_STEP);

@@ -69,13 +69,19 @@ double get_log_sig(
   double log_pv;			/* log of p-value */
   double log_sig = 0;			/* return value */
   BOOLEAN classic = dataset->objfun == Classic;
+  int alength = dataset->alength;
+  double *back = dataset->back;
 
+  // Get the p-value.
   if (classic) {
     log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
+  } else if (dataset->objfun == NC) {
+    log_pv = get_llr_pv(score, wN, w, LLR_RANGE, 1, alength, back);
   } else {
     log_pv = -score;
   }
 
+  // Get the E-value.
   if (N) {		/* use E-value of alignment */
     log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
   } else { 		/* use p-value of alignment */

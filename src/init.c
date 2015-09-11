@@ -183,7 +183,7 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(1, objfun, classic|smhg|cv|nz|ll, \tobjective function (default: classic),
+     DATA_OPTN(1, objfun, classic|nc|smhg|cv|nz|ll, \tobjective function (default: classic),
        obj = _OPTION_);
      FLAG_OPTN(EXP, use_llr, \t\tuse LLR (POP) in search for starts,
        use_llr = TRUE);
@@ -377,6 +377,8 @@ void init_meme(
   /* get the objective function type */
   if (!strcmp(obj, "classic")) {
     objfun = Classic;
+  } else if (!strcmp(obj, "nc")) {
+    objfun = NC;
   } else if (!strcmp(obj, "smhg")) {
     objfun = SmHG;
   } else if (!strcmp(obj, "nz")) {
@@ -1097,8 +1099,6 @@ void init_meme(
   *neg_dataset_p = neg_dataset;
 
   /* announce meme */
-//FIXME
-  fprintf(stderr, "text_output= %d\n", (int)*text_output);
   banner("MEME", *text_output);
   fprintf(*text_output, "\n\n");
 
