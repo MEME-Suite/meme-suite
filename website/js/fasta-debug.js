@@ -67,6 +67,8 @@ var FastaChecker = function (handler, alphabets) {
   var i;
   // store a reference to the handler
   this.handler = handler;
+  // store the list of alphabets
+  this.alphabets = alphabets;
   // enable the MEME extension "WEIGHTS"
   this.enable_weights = (typeof this.handler.enable_weights == "boolean" ? this.handler.enable_weights : false);
   // allow sequence characters which are a wildcard and are commonly used for masking
@@ -358,18 +360,23 @@ FastaChecker.prototype.process_blob = function (blob, offset, chunk_size) {
   "use strict";
   var reader, me, alphabet;
   if (this.give_up) return;
+  me = this; // so we can access 'this' inside the closure
   // set default parameter values
   if (typeof offset === "undefined") offset = 0;
   if (typeof chunk_size === "undefined") chunk_size = 1 << 10;
   // update the progress
   if (offset === 0) {
-    if (typeof this.handler.begin == "function") this.handler.begin(blob.size);
+    if (typeof this.handler.begin == "function") {
+      this.handler.begin(
+          blob.size, 
+          function () { return me.guess_alphabets(); }
+      );
+    }
   }
   if (typeof this.handler.progress == "function") {
     this.handler.progress(offset / blob.size);
   }
   // setup the reader
-  me = this; // so we can access 'this' inside the closure
   reader = new FileReader();
   reader.onload = function(evt) {
     "use strict";
@@ -439,6 +446,11 @@ FastaChecker.prototype.cancel = function () {
   this.handler = {};
 };
 
+FastaChecker.prototype.guess_alphabets = function() {
+  "use strict";
+  return AlphabetUtil.guess(this.alphabets, this.file_symbols, this.file_counts, true);
+};
+
 
 //******************************************************************************
 // Fasta Handler
@@ -457,16 +469,6 @@ FastaHandler.prototype.configure = function (options) {
     this.max_file_size = options.file_max;
   } else {
     this.max_file_size = null; // 20 MB
-  }
-  // configure alphabets
-  if ((alphabets = options.alphabets) != null) {
-    this.allow_alphabets = 0;
-    for (alphabet_name in alphabets) {
-      if (!alphabets.hasOwnProperty(alphabet_name)) continue;
-      this.allow_alphabets |= AlphUtil.from_name(alphabet_name);
-    }
-  } else {
-    this.allow_alphabets = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
   }
   // enable MEME weights extension?
   if (typeof options.weights == "boolean") {
@@ -544,6 +546,8 @@ FastaHandler.prototype.configure = function (options) {
 FastaHandler.prototype.reset = function () {
   // have the file details changed?
   this.updated = false;
+  // what is the alphabet
+  this.fn_alphabets = function() { return []; };
   // the part of the file processed
   this.fraction = 0;
   // fasta details
@@ -828,8 +832,8 @@ FastaHandler.prototype.summary = function () {
   return {"error": error, "warning": warning, "messages": messages};
 };
 
-FastaHandler.prototype.guess_alphabet = function () {
-  return null;
+FastaHandler.prototype.guess_alphabets = function () {
+  return this.fn_alphabets();
 }
 
 // tracks the progress of reading the file
@@ -839,10 +843,11 @@ FastaHandler.prototype.progress = function (fraction) {
 };
 
 // Reading of the file has begun
-FastaHandler.prototype.begin = function (file_size) {
+FastaHandler.prototype.begin = function (file_size, fn_alphabets) {
   "use strict";
   this.reset();
   this.file_size = file_size;
+  this.fn_alphabets = fn_alphabets;
   this.updated = true;
 };
 

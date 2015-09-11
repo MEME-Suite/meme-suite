@@ -139,9 +139,9 @@ var BfileInput = function (container, options) {
   }
 };
 
-BfileInput.prototype.check = function(restrict_alphabet) {
+BfileInput.prototype.check = function(restrict_alphabets) {
   "use strict";
-  var source, summary;
+  var source, summary, i;
   // find out what source we're using.
   source = this.source.value;
   if (source == "file") {
@@ -149,10 +149,14 @@ BfileInput.prototype.check = function(restrict_alphabet) {
       alert("Please input " + this.options.field + ".");
       return false;
     }
-    if (restrict_alphabet != null && restrict_alphabet instanceof Alphabet) {
+    if (restrict_alphabets != null && restrict_alphabets.length > 0) {
       summary = this.file_handler.summary();
-      info = BgParserUtil.compare_alphabet(summary.syms, restrict_alphabet);
-      if (info.bad.length > 0 || info.missing.length > 0) {
+      var any_ok = false;
+      for (i = 0; i < restrict_alphabets.length; i++) {
+        info = BgParserUtil.compare_alphabet(summary.syms, restrict_alphabets[i]);
+        any_ok |= (info.bad.length == 0 && info.missing.length == 0);
+      }
+      if (!any_ok) {
         alert("The " + this.options.field + " uses a different alphabet to other inputs.");
         return false;
       }

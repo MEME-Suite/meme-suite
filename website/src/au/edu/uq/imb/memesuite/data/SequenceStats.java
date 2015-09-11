@@ -194,6 +194,15 @@ public final class SequenceStats implements SequenceInfo {
     for (Alph alphabet : alphabets) if (checkAlphabet(alphabet)) return true;
     return false;
   }
+  /**
+   * Check that one of the alphabets would be acceptable by checking the symbols used in the sequence.
+   * @param alphabets the alphabets to test.
+   * @return true if any of alphabets are acceptable.
+   */
+  public boolean checkAlphabetsEn(Collection<AlphStd> alphabets) {
+    for (AlphStd alphabet : alphabets) if (checkAlphabet(alphabet.getAlph())) return true;
+    return false;
+  }
 
   /**
    *
@@ -209,19 +218,8 @@ public final class SequenceStats implements SequenceInfo {
         }
       }
     } else {
-      for (AlphStd candidate : type.getStandardAlphabets()) {
-        if (checkAlphabet(candidate.getAlph())) return true;
-      }
+      return checkAlphabetsEn(type.getStandardAlphabets());
     }
-    return false;
-  }
-  /**
-   * Check that one of the alphabets would be acceptable by checking the symbols used in the sequence.
-   * @param alphabets the alphabets to test.
-   * @return true if any of alphabets are acceptable.
-   */
-  public boolean checkAlphabetsEn(Collection<AlphStd> alphabets) {
-    for (AlphStd alphabet : alphabets) if (checkAlphabet(alphabet.getAlph())) return true;
     return false;
   }
 

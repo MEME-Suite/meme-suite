@@ -28,16 +28,14 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alph = null;
-  if (alphabet.has_custom_alphabet()) {
-    alph = alphabet.get_custom_alphabet();
-  }
+  var alphs = null;
+  if (alphabet != null) alphs = alphabet.get_alphabets();
   if (sequences != null) {
-    if (!sequences.check(alph)) return false;
-    if (alph == null) alph = sequences.get_alphabet();
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
   }
-  if ($("discr_on").checked) {
-    if (control_sequences != null && !control_sequences.check(alph)) return false;
+  if ($("discr_on").checked && control_sequences != null) {
+    if (!control_sequences.check(alphs)) return false;
   }
   if (!check_job_details()) return false;
   if (!check_num_value("E-value threshold", "ethresh", 0, 1, 0.05)) return false;

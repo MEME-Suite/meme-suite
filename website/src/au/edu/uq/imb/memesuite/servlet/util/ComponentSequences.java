@@ -20,9 +20,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
 import java.io.*;
 import java.sql.SQLException;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Set;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -217,7 +215,7 @@ public class ComponentSequences extends PageComponent {
     return tmplSequences.getSubtemplate("help").toSub();
   }
 
-  private boolean checkSpec(Set<Alph> restrictedAlphabets, SequenceStats stats, FeedbackHandler feedback) {
+  private boolean checkSpec(Collection<Alph> restrictedAlphabets, SequenceStats stats, FeedbackHandler feedback) {
     boolean ok = true;
     if (minSeqCount != null && minSeqCount > stats.getSequenceCount()) {
       feedback.whine("Too few sequences for " + fieldName);
@@ -282,7 +280,7 @@ public class ComponentSequences extends PageComponent {
    * @throws ServletException if request details are incorrect (like missing form fields).
    * @throws IOException if storing a parsed version of the sequences to file fails.
    */
-  public SequenceInfo getSequences(Set<Alph> restrictedAlphabets, FileCoord.Name name,
+  public SequenceInfo getSequences(List<Alph> restrictedAlphabets, FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
     String source = paramRequire(request, prefix + "_source");
     if (source.equals("text") || source.equals("file") || source.equals("embed")) {
@@ -390,7 +388,7 @@ public class ComponentSequences extends PageComponent {
    * @throws IOException if storing a parsed version of the sequences to file fails.
    */
   public SequenceInfo getSequences(FileCoord.Name name, HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
-    return getSequences((Set<Alph>)null, name, request, feedback);
+    return getSequences((List<Alph>)null, name, request, feedback);
   }
 
   /**
@@ -409,7 +407,7 @@ public class ComponentSequences extends PageComponent {
    */
   public SequenceInfo getSequences(Alph restrictedAlphabet, FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
-    return getSequences((restrictedAlphabet != null ? Collections.singleton(restrictedAlphabet) : null), name, request, feedback);
+    return getSequences((restrictedAlphabet != null ? Collections.singletonList(restrictedAlphabet) : null), name, request, feedback);
   }
 
   /**
@@ -428,6 +426,6 @@ public class ComponentSequences extends PageComponent {
    */
   public SequenceInfo getSequences(AlphStd restrictedAlphabet, FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
-    return getSequences((restrictedAlphabet != null ? Collections.singleton(restrictedAlphabet.getAlph()) : null), name, request, feedback);
+    return getSequences((restrictedAlphabet != null ? Collections.singletonList(restrictedAlphabet.getAlph()) : null), name, request, feedback);
   }
 }

@@ -417,7 +417,7 @@ public class AlphParser {
       parser.parseAmbig("W", "Weak", "AT");
       parser.parseAmbig("S", "Strong", "CG");
       parser.parseAmbig("M", "Amino", "AC");
-      parser.parseAmbig("K", "Keto", "CT");
+      parser.parseAmbig("K", "Keto", "GT");
       parser.parseAmbig("R", "Purine", "AG");
       parser.parseAmbig("Y", "Pyrimidine", "CT");
       parser.parseAmbig("B", "Not A", "CGT");
@@ -445,7 +445,7 @@ public class AlphParser {
       parser.parseAmbig("W", "Weak", "AU");
       parser.parseAmbig("S", "Strong", "CG");
       parser.parseAmbig("M", "Amino", "AC");
-      parser.parseAmbig("K", "Keto", "CU");
+      parser.parseAmbig("K", "Keto", "GU");
       parser.parseAmbig("R", "Purine", "AG");
       parser.parseAmbig("Y", "Pyrimidine", "CU");
       parser.parseAmbig("B", "Not A", "CGU");

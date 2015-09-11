@@ -246,8 +246,15 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
                 " alphabet which is not a subset of the " + queryAlph + " alphabet.");
           }
         } else {
+          StringWriter infoBuf = new StringWriter();
+          JsonWr jsonWr = new JsonWr(infoBuf);
+          jsonWr.start();
+          jsonWr.property("query", queryAlph);
+          jsonWr.property("target", targetAlph);
+          jsonWr.end();
           feedback.whine("The target motifs have the " + targetAlph +
-              " alphabet which is not the same as the query motifs' " + queryAlph + " alphabet.");
+              " alphabet which is not the same as the query motifs' " + queryAlph + " alphabet.\n<pre>" + infoBuf.toString() + "</pre>");
+
         }
       }
       // get the comparison function

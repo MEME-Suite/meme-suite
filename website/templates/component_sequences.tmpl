@@ -104,7 +104,7 @@
     <div class="subcontent">
       <h4 class="meme"><!--{subtitle}-->Use sequences with a standard alphabet or specify a custom alphabet.<!--{/subtitle}-->
         <div class="help" data-topic="pop_custom_alphabet"></div></h4>
-      <div id="${prefix2}">
+      <div id="${prefix2}" class="alphabet_input">
         <input type="radio" name="${prefix2}_custom" id="${prefix2}_custom_off" value="0" checked>
         <label for="${prefix2}_custom_off">DNA, RNA or Protein</label>
         <input type="radio" name="${prefix2}_custom" id="${prefix2}_custom_on" value="1">
@@ -115,6 +115,7 @@
           <input type="file" class="meme" name="${prefix2}_file"/>
           <div class="popup"></div>
         </span>
+        <span class="alphabet_info"></span>
       </div>
     </div>
     <script>
@@ -158,7 +159,7 @@
                 <input type="file" class="meme" name="${prefix}_file"/>
                 <div class="popup"></div>
               </span>
-              <div class="dna alphainc">DNA<div class="mark">&#x2717;</div></div> <div class="protein alphainc disallowed">Protein<div class="mark">&#x2717;</div></div>
+              <span class="sequence_alphabet_info"></span>
               <div class="help" data-topic="pop_input_sequences"></div>
               <br>
               <div class="sequence_text fasta_debug">

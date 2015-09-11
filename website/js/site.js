@@ -31,14 +31,73 @@ AlphabetUtil.sym_compare = function(a, b) {
   return (a < b ? -1 : (a == b ? 0 : 1));
 };
 
-AlphabetUtil.guess = function(alphabet_list, symbols, counts) {
-  var i, j, sym, idx, count, alphabet, valid_alphabets, seen, seen_size, prime_seen, prime_seen_size, prime_count, alt_count, other_count, total_count, score, prime_score;
+AlphabetUtil.from_bitset = function(bitset) {
+  var key, alphabet;
+  var list = [];
+  for (key in AlphStd) {
+    if (!AlphStd.hasOwnProperty(key)) continue;
+    alphabet = AlphStd[key];
+    if (!(alphabet instanceof StandardAlphabet)) continue;
+    if ((alphabet.get_code() & bitset) != 0) {
+      list.push(alphabet);
+    }
+  }
+  list.sort(function (alph_a, alph_b) { return alph_a.get_code() - alph_b.get_code(); });
+  return list;
+};
+
+AlphabetUtil.to_bitset = function(list_of_alphabets) {
+  var bitset = 0;
+  var i, alphabet;
+  for (i = 0; i < list_of_alphabets.length; i++) {
+    alphabet = list_of_alphabets[i];
+    if (!(alphabet instanceof StandardAlphabet)) continue;
+    bitset |= alphabet.get_code();
+  }
+  return bitset;
+};
+
+AlphabetUtil.any_equal = function (list1, list2) {
+  var i, j;
+  if (list1 == null || list2 == null) return false;
+  for (i = 0; i < list1.length; i++) {
+    if (list1[i] == null) continue;
+    for (j = 0; j < list2.length; j++) {
+      if (list2[j] == null) continue;
+      if (list1[i].equals(list2[j])) return true;
+    }
+  }
+  return false;
+};
+
+AlphabetUtil.display = function (alphabets) {
+  var i;
+  display_name = "";
+  for (i = 0; i < alphabets.length -1; i++) {
+    if (i > 0) {
+      display_name += ", ";
+    }
+    display_name += alphabets[i].get_alphabet_name();
+  }
+  if (alphabets.length > 1) {
+    display_name += " or ";
+  }
+  if (alphabets.length >= 1) {
+    display_name += this.alphabets[this.alphabets.length - 1].get_alphabet_name() + " alphabet";
+  }
+};
+
+AlphabetUtil.guess = function(alphabet_list, symbols, counts, only_best) {
+  var i, j, sym, idx, count, alphabet, valid_alphabets, seen, seen_size, 
+      prime_seen, prime_seen_size, prime_count, alt_count, other_count,
+      total_count, score, prime_score;
+  if (typeof only_best != "boolean") only_best = false;
   // filter the list so it only contains alphabets for with all the symbols are valid
   valid_alphabets = [];
   for (i = 0; i < alphabet_list.length; i++) {
     alphabet = alphabet_list[i];
     for (j = 0; j < symbols.length; j++) {
-      if (alphabet.get_index(j) == -1) break;
+      if (alphabet.get_index(symbols.charAt(j)) == -1) break;
     }
     if (j == symbols.length) {
       valid_alphabets.push(alphabet);
@@ -59,8 +118,8 @@ AlphabetUtil.guess = function(alphabet_list, symbols, counts) {
     other_count = 0;
     unknown_count = 0;
     for (j = 0; j < symbols.length; j++) {
-      sym = symbols.charAt(i);
-      count = counts[symbols.charCodeAt(i)];
+      sym = symbols.charAt(j);
+      count = counts[symbols.charCodeAt(j)];
       idx = alphabet.get_index(sym);
       if (idx != -1) {
         if (idx < alphabet.get_size_core()) {
@@ -96,18 +155,37 @@ AlphabetUtil.guess = function(alphabet_list, symbols, counts) {
     scored_alphabets.push({"alphabet": alphabet, "score": score, "prime_score": prime_score});
   }
   // sort the alphabets by score
-  scored_alphabets.sort(function (a, b) { return (a.score < b.score ? 1 : (a.score > b.score ? -1 : (a.prime_score < b.prime_score ? 1 : (a.prime_score > b.prime_score ? -1 : 0)))); });
+  scored_alphabets.sort(
+    function (a, b) { 
+      if (a.score < b.score) {
+        return 1;
+      } else if (a.score > b.score) {
+        return -1;
+      } else if (a.prime_score < b.prime_score) {
+        return 1;
+      } else if (a.prime_score > b.prime_score) {
+        return -1;
+      } else {
+        return 0;
+      }
+    }
+  );
   var best_alphabets = [];
-  for (i = 0; i < scored_alphabets.length; i++) {
+  best_alphabets[0] = scored_alphabets[0].alphabet;
+  score = scored_alphabets[0].score;
+  prime_score = scored_alphabets[0].prime_score;
+  for (i = 1; i < scored_alphabets.length; i++) {
+    if (only_best && (scored_alphabets[i].score != score || scored_alphabets[i].prime_score != prime_score)) break;
     best_alphabets[i] = scored_alphabets[i].alphabet;
   }
   return best_alphabets;
 };
 
-var AlphabetType = function(code, name, alphabets, display_name, match_fn) {
+var AlphabetType = function(code, name, alphabets, custom, display_name, match_fn) {
   this.code = code;
   this.name = name;
   this.alphabets = alphabets;
+  this.custom = (typeof custom == "boolean" ? custom : false);
   this.display_name = display_name;
   this.match_fn = match_fn;
 };
@@ -116,22 +194,13 @@ AlphabetType.prototype.get_standard_alphabets = function() {
   return this.alphabets.slice();
 };
 
+AlphabetType.prototype.allow_custom_alphabets = function() {
+  return this.custom;
+};
+
 AlphabetType.prototype.toString = function() {
-  if (typeof this.display_name == "string")
-    return this.display_name;
-  var i;
-  this.display_name = "";
-  for (i = 0; i < this.alphabets.length -1; i++) {
-    if (i > 0) {
-      this.display_name += ", ";
-    }
-    this.display_name += this.alphabets[i].get_alphabet_name();
-  }
-  if (this.alphabets.length > 1) {
-    this.display_name += " or ";
-  }
-  if (this.alphabets.length >= 1) {
-    this.display_name += this.alphabets[this.alphabets.length - 1].get_alphabet_name() + " alphabet";
+  if (typeof this.display_name != "string") {
+    this.display_name = AlphabetUtil.display(this.alphabets);
   }
   return this.display_name;
 };
@@ -148,24 +217,19 @@ AlphabetType.prototype.matches = function(alphabet) {
 };
 
 AlphabetType.prototype.bitset = function() {
-  var bits = 0;
-  for (i = 0; i < this.alphabets.length; i++) {
-    if (this.alphabets[i] instanceof StandardAlphabet) {
-      bits |= this.alphabets[i].get_code();
-    }
-  }
-  return bits;
+  return AlphabetUtil.to_bitset(this.alphabets);
 };
 
 var AlphType = {
   ANY_ALPHABET: 
     new AlphabetType(1, "ANY_ALPHABET", [AlphStd.RNA, AlphStd.DNA, AlphStd.PROTEIN],
+        true,
         "any alphabet",
         function() {
           return true;
         }),
   COMPLEMENTABLE_ALPHABET: 
-    new AlphabetType(2, "COMPLEMENTABLE_ALPHABET", [AlphStd.DNA],
+    new AlphabetType(2, "COMPLEMENTABLE_ALPHABET", [AlphStd.DNA], true,
         "complementable alphabet",
         function(alphabet) {
           return alphabet.has_complement();

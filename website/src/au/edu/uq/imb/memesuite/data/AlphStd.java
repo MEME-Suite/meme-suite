@@ -95,9 +95,12 @@ public enum AlphStd {
    * @return the matching alphabet enum or null on failure.
    */
   public static AlphStd fromAlph(Alph alph) {
-    for (AlphStd alphStd : AlphStd.values()) {
-      if (alphStd.alph.equals(alph)) return alphStd;
-    }
+    Alph.Like like = alph.getLikeAlphabet();
+    if (like == null) return null;
+    // this assumes we name everything in the Like enum the same as in the AlphStd enum
+    AlphStd alphStd = AlphStd.valueOf(like.name());
+    assert(alphStd != null);
+    if (alphStd.alph.equals(alph)) return alphStd;
     return null;
   }
 

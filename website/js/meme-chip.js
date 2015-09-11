@@ -32,29 +32,28 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alph = null;
-  if (alphabet != null && alphabet.has_custom_alphabet()) {
-    alph = alphabet.get_custom_alphabet();
-  }
+  var alphs = null;
+  if (alphabet != null) alphs = alphabet.get_alphabets();
   if (sequences != null) {
-    if (!sequences.check(alph)) return false;
-    if (alph == null) alph = sequences.get_alphabet();
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
   }
   if ($("discr_on").checked && control_sequences != null) {
-    if (!control_sequences.check(alph)) return false;
-    if (alph == null) alph = control_sequences.get_alphabet();
+    if (!control_sequences.check(alphs)) return false;
+    if (alphs == null) alphs = control_sequences.get_alphabets();
   }
   if (motifs != null) {
-    if (!motifs.check(alph)) return false;
+    if (!motifs.check(alphs)) return false;
+    if (alphs == null) alphs = motifs.get_alphabets();
   }
   if (!check_job_details()) return false;
-  return (general_check(alph) && meme_check(alph) && 
-      dreme_check(alph) && centrimo_check(alph));
+  return (general_check(alphs) && meme_check(alphs) && 
+      dreme_check(alphs) && centrimo_check(alphs));
 }
 
-function general_check(alph) {
+function general_check(alphs) {
   "use strict";
-  if (background != null && !background.check(alph)) return false;
+  if (background != null && !background.check(alphs)) return false;
   return true;
 }
 
@@ -73,7 +72,7 @@ function general_reset(evt) {
   $("norand").checked = false;
 }
 
-function meme_check(alph) {
+function meme_check(alphs) {
   "use strict";
   if (!check_int_value("MEME number of motifs", "meme_nmotifs", 0, null, 3)) return false;
   if (!check_int_range("MEME minimum motif width", "meme_minw", 6,
@@ -114,7 +113,7 @@ function meme_reset(evt) {
   $("meme_pal").checked = false;
 }
 
-function dreme_check(alph) {
+function dreme_check(alphs) {
   "use strict";
   if (!check_num_value("DREME E-value threshold", "dreme_ethresh", 0, 1, 0.05)) return false;
   if (!check_int_value("DREME motif count", "dreme_nmotifs", 0, null, 10)) return false;
@@ -136,7 +135,7 @@ function dreme_reset(evt) {
   $("dreme_nmotifs").disabled = true;
 }
 
-function centrimo_check(alph) {
+function centrimo_check(alphs) {
   "use strict";
   if (!check_num_value("CentriMo minimum site score", "centrimo_score", null, null, 5)) return false;
   if (!check_int_value("CentriMo maximum region width", "centrimo_maxreg", 1, null, 200)) return false;

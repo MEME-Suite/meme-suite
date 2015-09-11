@@ -400,12 +400,20 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
   public int compareTo(Alph other) {
     if (this == other) return 0;
     if (other == null) return -1;
-    if (symbols.size() != other.symbols.size()) return symbols.size() - other.symbols.size();
-    for (int i = 0; i < symbols.size(); i++) {
-      int cmp = symbols.get(i).compareTo(other.symbols.get(i));
-      if (cmp != 0) return cmp;
+    if (this.like == other.like) {
+      if (symbols.size() != other.symbols.size()) return symbols.size() - other.symbols.size();
+      for (int i = 0; i < symbols.size(); i++) {
+        int cmp = symbols.get(i).compareTo(other.symbols.get(i));
+        if (cmp != 0) return cmp;
+      }
+      return name.compareTo(other.name);
+    } else if (this.like == null) {
+      return 1; // put new alphabets after ones based on existing alphabets
+    } else if (other.like == null) {
+      return -1; // put new alphabets after ones based on existing alphabets
+    } else {
+      return (this.like.ordinal() < other.like.ordinal() ? -1 : 1);
     }
-    return name.compareTo(other.name);
   }
 
   @Override
@@ -413,13 +421,14 @@ public final class Alph implements JsonWr.JsonValue, Comparable<Alph> {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
     Alph other = (Alph) o;
-    return !(name != null ? !name.equals(other.name) : other.name != null) && symbols.equals(other.symbols);
+    return like == other.like && !(name != null ? !name.equals(other.name) : other.name != null) && symbols.equals(other.symbols);
   }
 
   @Override
   public int hashCode() {
     int result = symbols.hashCode();
     result = 31 * result + (name != null ? name.hashCode() : 0);
+    result = 31 * result + (like != null ? like.hashCode() : 0);
     return result;
   }
 

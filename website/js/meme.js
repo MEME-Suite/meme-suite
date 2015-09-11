@@ -29,19 +29,19 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabet;
+  var alphs = null;
+  if (alphabet != null) alphs = alphabet.get_alphabets();
   if (sequences != null) {
-    if (!sequences.check()) return false;
-    alphabet = sequences.get_alphabet();
-  } else {
-    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+    if (!sequences.check(alphs)) return false;
+    if (alphs != null) alphs = sequences.get_alphabets();
   }
-  if ($("discr_on").checked) {
-    if (control_sequences != null && !control_sequences.check(alphabet)) return false;
+  if ($("discr_on").checked && control_sequences != null) {
+    if (!control_sequences.check(alphs)) return false;
+    if (alphs != null) alphs = control_sequences.get_alphabets();
   }
   if (!check_int_value("number of motifs", "nmotifs", 1, null, 3)) return false;
   if (!check_job_details()) return false;
-  if (background != null && !background.check(alphabet)) return false;
+  if (background != null && !background.check(alphs)) return false;
   if (!check_int_range("minimum motif width", "minw", 6,
         "maximum motif width", "maxw", 30, 2, 300)) return false;
   if ($("dist").value !== "oops") {

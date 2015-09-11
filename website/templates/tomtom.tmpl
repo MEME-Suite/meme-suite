@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
+    <link href="../css/tomtom.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/motif_logo.js"></script>
@@ -17,34 +18,6 @@
     <script src="../js/component_motifs.js"></script>
     <script src="../js/tomtom.js"></script>
     <style>
-      label.h4equiv {
-        font-size: 1em;
-        font-weight: normal;
-        font-style: normal;
-        margin: 2px 0;
-      }
-
-      div.overlay {
-        position:fixed; 
-        z-index: 8;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        background-color: #000;
-        -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=50)";
-        opacity: 0.5;
-      }
-      div.banner {
-        position:fixed;
-        left: 0;
-        top: 0;
-        width: 100%;
-        z-index: 9;
-        background-color: #008F8F;
-        color: white;
-        text-align: center;
-      }
     </style>
   </head>
   <body>
@@ -90,7 +63,7 @@
       method="POST" action="tomtom" id="tomtom_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Search one or more DNA motifs against a DNA motif database.</p> 
+          <p class="meme">Search one or more motifs against a motif database.</p> 
           <!--{query_motifs}-->
           <!--{prefix}-->query_motifs<!--{/prefix}-->
           <!--{description}-->query motifs<!--{/description}-->
