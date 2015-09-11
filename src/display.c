@@ -1302,18 +1302,29 @@ void print_dataset_summary (
   }
   stars[PAGEWIDTH] = '\0';
 
-  // print the alphabet
-  fprintf(outfile, "%s\n", stars);
-  if (mpMyID() == 0) alph_print_header(alph, outfile);
-  fprintf(outfile, "%s\n", stars);
-  if (mpMyID() == 0) alph_print(alph, false, outfile);
-  fprintf(outfile, "%s\n\n", stars);
+  // new-style alphabet declaration
+  if (!alph_is_builtin(alph)) {
+    fprintf(outfile, "%s\n", stars);
+    if (mpMyID() == 0) alph_print_header(alph, outfile);
+    fprintf(outfile, "%s\n", stars);
+    if (mpMyID() == 0) alph_print(alph, false, outfile);
+    fprintf(outfile, "%s\n\n", stars);
+  }
 
   // announce the training set 
   fprintf(outfile, "%s\nTRAINING SET\n%s\n", stars, stars);
 
   // print name of file and alphabet 
   fprintf(outfile, "DATAFILE= %s\n", datafile);
+
+  // old-style alphabet declaration
+  if (alph_is_builtin_dna(alph)) {
+    fprintf(outfile, "ALPHABET= ACGT\n");
+  } else if (alph_is_builtin_rna(alph)) {
+    fprintf(outfile, "ALPHABET= ACGU\n");
+  } else if (alph_is_builtin_protein(alph)) {
+    fprintf(outfile, "ALPHABET= ACDEFGHIKLMNPQRSTVWY\n");
+  }
 
   // print name of negative dataset 
   if (negfile) {
