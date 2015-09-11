@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
+MEME version 4.10.2 (Release date: Fri Sep 11 13:36:30 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -43,15 +43,15 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/lipocalin.s -text -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
+command: meme common/lipocalin.s -oc results/meme14 -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=        5    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
-global: substring=     yes    branching=      no    wbranch=        no
+theta:  spmap=         pam    spfuzz=        120
+global: substring=     yes
 em:     prior=       megap    b=            4515    maxiter=        50
         distance=    1e-05
 data:   n=             903    N=               5
@@ -225,7 +225,7 @@ letter-probability matrix: alength= 20 w= 26 nsites= 5 E= 5.0e-006
 
 
 
-Time  2.21 secs.
+Time  0.56 secs.
 
 ********************************************************************************
 
@@ -374,7 +374,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 1.3e-004
 
 
 
-Time  3.92 secs.
+Time  0.98 secs.
 
 ********************************************************************************
 
@@ -401,9 +401,9 @@ MUP2_MOUSE                       5.29e-24  16_[1(6.60e-17)]_62_[2(5.47e-14)]_\
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: tbl-squirrel
+CPU: IMB12-010665
 
 ********************************************************************************

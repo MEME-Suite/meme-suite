@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
+MEME version 4.10.2 (Release date: Fri Sep 11 13:36:30 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -57,15 +57,15 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -text -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
+command: meme common/adh.s -oc results/meme5 -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       33    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
-global: substring=     yes    branching=      no    wbranch=        no
+theta:  spmap=         pam    spfuzz=        120
+global: substring=     yes
 em:     prior=       megap    b=           49980    maxiter=        50
         distance=    1e-05
 data:   n=            9996    N=              33
@@ -122,7 +122,7 @@ Entropy          3.4       **     *
                  0.7 *********************
                  0.0 ---------------------
 
-Multilevel           GKVALVTGAASGIGKATAKxL
+Multilevel           GKVALVTGAASGIGKATAKXL
 consensus               VII  GG  L   I   F
 sequence                      S           
                                           
@@ -301,13 +301,13 @@ letter-probability matrix: alength= 20 w= 21 nsites= 31 E= 7.1e-135
 --------------------------------------------------------------------------------
 	Motif 1 regular expression
 --------------------------------------------------------------------------------
-GKV[AV][LI][VI]TG[AG][AGS]SG[IL]GKA[TI]AKx[LF]
+GKV[AV][LI][VI]TG[AG][AGS]SG[IL]GKA[TI]AKX[LF]
 --------------------------------------------------------------------------------
 
 
 
 
-Time 53.12 secs.
+Time 14.11 secs.
 
 ********************************************************************************
 
@@ -351,7 +351,7 @@ Entropy          3.4   *   *
                  0.7 *****************************
                  0.0 -----------------------------
 
-Multilevel           SAYSASKAAVxGLTRSLAxELAPxGIRVN
+Multilevel           SAYSASKAAVXGLTRSLAXELAPXGIRVN
 consensus            A      FGL  FSE MR D     V   
 sequence                                          
                                                   
@@ -546,13 +546,13 @@ letter-probability matrix: alength= 20 w= 29 nsites= 31 E= 2.9e-168
 --------------------------------------------------------------------------------
 	Motif 2 regular expression
 --------------------------------------------------------------------------------
-[SA]AYSASK[AF][AG][VL]xG[LF][TS][RE]S[LM][AR]x[ED]LAPxG[IV]RVN
+[SA]AYSASK[AF][AG][VL]XG[LF][TS][RE]S[LM][AR]X[ED]LAPXG[IV]RVN
 --------------------------------------------------------------------------------
 
 
 
 
-Time 98.96 secs.
+Time 26.42 secs.
 
 ********************************************************************************
 
@@ -635,9 +635,9 @@ YURA_MYXXA                       6.41e-14  157_[2(1.46e-17)]_72
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: tbl-squirrel
+CPU: IMB12-010665
 
 ********************************************************************************

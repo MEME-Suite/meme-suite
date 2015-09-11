@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
+MEME version 4.10.2 (Release date: Fri Sep 11 13:36:30 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -44,15 +44,15 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/INO_up800.s -text -mod zoops -dna -revcomp -bfile common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
+command: meme common/INO_up800.s -oc results/meme8 -mod zoops -dna -revcomp -bfile common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=        7    wnsites=       0.8
-theta:  prob=            1    spmap=         uni    spfuzz=        0.5
-global: substring=     yes    branching=     yes    wbranch=        no
+theta:  spmap=         uni    spfuzz=        0.5
+global: substring=     yes
         bfactor=         3    heapsize=       64
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
@@ -193,7 +193,7 @@ letter-probability matrix: alength= 4 w= 17 nsites= 7 E= 2.6e-002
 
 
 
-Time 46.57 secs.
+Time 16.43 secs.
 
 ********************************************************************************
 
@@ -330,7 +330,7 @@ CA[AC]G[GC][CG]C[AC]CATC[AG]C[CT]ACT[GC]TC
 
 
 
-Time 92.43 secs.
+Time 32.82 secs.
 
 ********************************************************************************
 
@@ -363,9 +363,9 @@ OPI3                             1.90e-09  503_[-2(8.36e-10)]_59_\
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: tbl-squirrel
+CPU: IMB12-010665
 
 ********************************************************************************
