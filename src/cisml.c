@@ -3040,6 +3040,7 @@ void print_cisml_start(FILE* out, char *program_name, BOOLEAN_T print_header,
     "<program-name>%s</program-name>\n",
     xmlify(program_name, buffer, false)
   );
+  str_destroy(buffer, 0);
 }
 
 /**********************************************************************

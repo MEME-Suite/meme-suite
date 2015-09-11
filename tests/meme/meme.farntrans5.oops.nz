@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.1 (Release date: Wed Mar 25 11:40:43 2015 +1000)
+MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -199,7 +199,7 @@ R[PCES][NES]K[LF][PVA]D[GVT]CY[SA][FW]W
 
 
 
-Time  0.28 secs.
+Time  0.17 secs.
 
 ********************************************************************************
 
@@ -350,7 +350,7 @@ letter-probability matrix: alength= 20 w= 21 nsites= 5 E= 4.1e-002
 
 
 
-Time  0.54 secs.
+Time  0.31 secs.
 
 ********************************************************************************
 
@@ -383,6 +383,6 @@ CAL1_YEAST                       1.19e-22  209_[2(3.60e-16)]_49_[1(4.59e-14)]_\
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

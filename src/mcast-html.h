@@ -15,6 +15,7 @@ void mcast_print_motif_list(FILE * output, MOTIF_T* motifs, int num_motifs);
 void mcast_print_version(FILE *output);
 void mcast_print_release_date(FILE *output);
 void mcast_print_command_line(FILE *output, MHMMSCAN_OPTIONS_T *options);
+void mcast_print_duration(FILE *output, double duration);
 void mcast_print_bg_filename(FILE *output, MHMMSCAN_OPTIONS_T *options);
 void mcast_print_bg_freqs( FILE *output, ARRAY_T *bgfreqs, MHMMSCAN_OPTIONS_T *options);
 #endif

@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.1 (Release date: Wed Mar 25 11:40:43 2015 +1000)
+MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -251,7 +251,7 @@ letter-probability matrix: alength= 4 w= 30 nsites= 18 E= 5.6e-001
 
 
 
-Time  2.10 secs.
+Time  1.39 secs.
 
 ********************************************************************************
 
@@ -359,7 +359,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 3 E= 9.8e-001
 
 
 
-Time  3.77 secs.
+Time  2.53 secs.
 
 ********************************************************************************
 
@@ -405,6 +405,6 @@ tdc                              1.45e-03  70_[-1(1.04e-06)]_5
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

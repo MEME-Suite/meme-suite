@@ -62,9 +62,9 @@
 <!ELEMENT runtime EMPTY>
 <!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
 ]>
-<mast version="4.8.1" release="Mon Jun 25 12:20:25 EST 2012">
+<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
 	<model>
-		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.crp0.oops /home/james/meme/scripts/../tests/common/crp0.s -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus</command_line>
+		<command_line>mast meme/meme.crp0.oops common/crp0.s -oc results/mast1 -nohtml -nostatus</command_line>
 		<max_correlation>0.60</max_correlation>
 		<remove_correlated value="n"/>
 		<strand_handling value="combine"/>
@@ -73,8 +73,8 @@
 		<adj_hit_pvalue value="n"/>
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
-		<host>tbl-squirrel</host>
-		<when>Mon Jun 25 12:50:40 2012</when>
+		<host>IMB12-009806-LT</host>
+		<when>Fri Sep 11 11:27:47 2015</when>
 	</model>
 	<alphabet type="nucleotide" bg_source="preset">
 		<letter symbol="A" bg_value="0.274"/>
@@ -82,13 +82,13 @@
 		<letter symbol="G" bg_value="0.225"/>
 		<letter symbol="T" bg_value="0.274"/>
 	</alphabet>
-	<motifs source="/home/james/meme/scripts/../tests/meme/meme.crp0.oops" name="/home/james/meme/scripts/../tests/meme/meme.crp0.oops" last_mod_date="Fri Jun 22 17:44:15 2012">
+	<motifs source="meme/meme.crp0.oops" name="meme/meme.crp0.oops" last_mod_date="Fri Sep 11 11:27:47 2015">
 		<motif id="motif_1" num="1" name="1" width="15" best_f="GTGACCCGGTTCACA" best_r="TGTGAACCGGGTCAC"/>
 		<motif id="motif_2" num="2" name="2" width="11" best_f="CGCATAACAAA" best_r="TTTGTTATGCG"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.36"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="/home/james/meme/scripts/../tests/common/crp0.s" name="/home/james/meme/scripts/../tests/common/crp0.s" last_mod_date="Wed Nov  9 18:52:42 2011" seq_count="18" residue_count="1890" type="nucleotide"/>
+		<database id="db_1" num="1" source="common/crp0.s" name="common/crp0.s" last_mod_date="Fri Sep 11 11:27:47 2015" seq_count="18" residue_count="1890" type="nucleotide"/>
 		<sequence id="seq_1_2" db="db_1" num="2" name="ara" comment="17 55" length="105">
 			<score strand="both" combined_pvalue="1.96e-06" evalue="3.5e-05"/>
 			<seg start="1">
@@ -277,5 +277,5 @@ CCCATGAGAGTGAAATTGTTGTGATGTGGTTAACCCAATTAGAATTCGGGATTGACATGTCTTACCAAAAGGTAG
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="12000" seconds="0.012"/>
+	<runtime cycles="58385" seconds="0.058"/>
 </mast>

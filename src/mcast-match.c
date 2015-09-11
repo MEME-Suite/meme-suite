@@ -729,18 +729,8 @@ void mcast_print_results_as_gff(
   }
 
   // Print header line
-  fprintf(
-    out,
-    "#pattern name\t"
-    "sequence name\t"
-    "start\t"
-    "stop\t"
-    "score\t"
-    "p-value\t"
-    "E-value\t"
-    "q-value\t"
-    "matched sequence\n"
-  );
+  char *header = "##gff-version 3\n";
+  fprintf(out, "%s", header);
 
   int i = 0;
   for (i = 0; i < num_matches; ++i) {
@@ -757,21 +747,21 @@ void mcast_print_results_as_gff(
       int id = get_mcast_match_cluster_id(match);
       char *seq_name = get_mcast_match_seq_name(match);
       char *seq = get_mcast_match_sequence(match);
-      double score = get_mcast_match_score(match);
+      double score = MIN(1000.0, -4.342 * my_log(pvalue)); // -10 * log10(pvalue)
       size_t start = get_mcast_match_start(match);
       size_t stop = get_mcast_match_stop(match);
       fprintf(
         out,
-        "cluster-%d\t%s\t%zd\t%zd\t%g\t%.5g\t%.5g\t%.5g\t%s\n",
-        id,
+        "%s\tMCAST\ttranscriptional_cis_regulatory_region\t%zd\t%zd\t%3.3g\t.\t.\t"
+        "ID=cluster-%d;pvalue=%.3g;evalue=%3.3g;qvalue=%.3g\n",
         seq_name,
         start,
         stop,
         score,
+        id,
         pvalue,
         evalue,
-        qvalue,
-        seq+1
+        qvalue
       );
     }
   }

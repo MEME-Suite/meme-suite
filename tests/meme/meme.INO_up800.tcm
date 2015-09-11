@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.1 (Release date: Wed Mar 25 11:40:43 2015 +1000)
+MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -191,7 +191,7 @@ TTCACATG[CG][CA][GAC]C[CA]
 
 
 
-Time 21.65 secs.
+Time 11.62 secs.
 
 ********************************************************************************
 
@@ -386,7 +386,7 @@ T[TC][GT]TC[TA][TAC][TC][TG]TT[CT][TC]T[TAG][TC]T[GCT]TT[CTG]TT[CG][ATC][CGT][GT
 
 
 
-Time 42.52 secs.
+Time 22.78 secs.
 
 ********************************************************************************
 
@@ -424,6 +424,6 @@ OPI3                             9.38e-05  276_[+2(1.24e-06)]_93_\
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

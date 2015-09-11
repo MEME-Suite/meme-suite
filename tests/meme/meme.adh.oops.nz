@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.1 (Release date: Wed Mar 25 11:40:43 2015 +1000)
+MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -289,7 +289,7 @@ letter-probability matrix: alength= 20 w= 9 nsites= 33 E= 2.8e-005
 
 
 
-Time  1.20 secs.
+Time  0.60 secs.
 
 ********************************************************************************
 
@@ -536,7 +536,7 @@ YSASK[AF][AG][VL]xG[LF][TVS][RE]S[LM][AR]R[ED]LAPxG[IV]RVN
 
 
 
-Time  2.35 secs.
+Time  1.20 secs.
 
 ********************************************************************************
 
@@ -623,6 +623,6 @@ YURA_MYXXA                       8.68e-16  120_[1(8.09e-06)]_30_[2(4.70e-17)]_\
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

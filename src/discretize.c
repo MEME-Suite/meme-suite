@@ -14,6 +14,10 @@
 /* rounding stuff */
 #define RNDEPS 1e-12
 
+//FIXME:
+//BOOLEAN DEBUG = TRUE;
+BOOLEAN DEBUG = FALSE;
+
 static int ma_adjust(
   P_PROB sites,                                 /* the sites */
   int nsites,                                   /* the number of sites */
@@ -36,15 +40,14 @@ static THETA saved_theta = NULL;
 
 /***********************************************************************/
 /*
-	debug_print_maxima
+	print_maxima
 */
 /***********************************************************************/
-static void debug_print_maxima(
+static void print_maxima(
   int n_maxima,
   MODEL *model
 )
 {
-#ifdef DEBUG
 #ifdef PARALLEL
 #undef printf
 #endif
@@ -63,8 +66,7 @@ static void debug_print_maxima(
 #ifdef PARALLEL
 #define printf if (mpMyID() == 0) printf
 #endif
-#endif
-} // debug_print_maxima
+} // print_maxima
 
 /***********************************************************************/
 /*
@@ -388,7 +390,7 @@ static void sort_maxima(
 
   //
   // Set the "prob" field in the maxima.  Use:
-  //   mtype == Tcm : z_i of site
+  //   objfun == Classic or mtype == Tcm : z_i of site
   //   otherwise: erased LLR of the site
   //
   for (i=0; i<n_maxima; i++) {
@@ -397,7 +399,10 @@ static void sort_maxima(
     SAMPLE *s = neg ? control->samples[x] : dataset->samples[x];
     int y = model->maxima[i].y;
     double score;
-    if (model->mtype == Tcm) {
+//FIXME: Classic might be improved if it used erased LLR, too.
+// TLB: I left this alone to keep Classic identical with v4.10.2
+// if sequence order shuffling is not done.
+    if (dataset->objfun == Classic || model->mtype == Tcm) {
       double *zi = s->z;			// Zi[j], j in [-lseq...+lseq]
       int j = y + 1;				// Z_i = j
       score = invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
@@ -446,7 +451,7 @@ static void sort_maxima(
     }
   }
 
-  debug_print_maxima(n_pos_maxima, model);
+  if (DEBUG) print_maxima(n_pos_maxima, model);
 
 } // sort_maxima
 
@@ -970,10 +975,6 @@ static int nz_cv_ll_get_width_and_nsites(
   double thresh;				// score threshold
   double scale;					// for adjusing min and max nsites
 
-//FIXME:
-//BOOLEAN debug = TRUE;
-BOOLEAN debug = FALSE;
-
   // Save a copy of the motif.
   THETA theta = model->theta;			// theta of motif
   if (saved_theta == NULL) {
@@ -1099,7 +1100,7 @@ BOOLEAN debug = FALSE;
     thresh = best_score;
     scale = 1;
 //FIXME:
-if (debug) printf("Calling mHG with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
+if (DEBUG) printf("Calling mHG with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
   } else if (objfun == CV) {
     // Set up parameters to use the Fisher exact test on group 2 (holdout2) vs. control.
     control = neg_dataset;
@@ -1139,7 +1140,7 @@ if (debug) printf("Calling mHG with min_nsites %d max_nsites %d thresh %g p0 %d 
   model->logpv = log_pv;			/* FINAL p-value */
 
 //FIXME
-if (debug) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d final logpv %g final pv %g final llr %g selection pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, log_pv, exp(log_pv), llr, exp(model->logev));
+if (DEBUG) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d final logpv %g final pv %g final llr %g selection pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, log_pv, exp(log_pv), llr, exp(model->logev));
 
   //
   // Set up parameters to get the optimum value of nsites
@@ -1166,7 +1167,7 @@ if (debug) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsi
   maxsites = max_nsites;
   model->nsites_dis = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
 //FIXME
-if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
+if (DEBUG) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
 
   // Return offset of final motif from start of original motif.
   return(best_start);

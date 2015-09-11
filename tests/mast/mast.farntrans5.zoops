@@ -62,9 +62,9 @@
 <!ELEMENT runtime EMPTY>
 <!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
 ]>
-<mast version="4.8.1" release="Mon Jun 25 12:20:25 EST 2012">
+<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
 	<model>
-		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.farntrans5.zoops /home/james/meme/scripts/../tests/common/farntrans5.s -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus</command_line>
+		<command_line>mast meme/meme.farntrans5.zoops common/farntrans5.s -oc results/mast8 -nohtml -nostatus</command_line>
 		<max_correlation>0.60</max_correlation>
 		<remove_correlated value="n"/>
 		<strand_handling value="protein"/>
@@ -73,8 +73,8 @@
 		<adj_hit_pvalue value="n"/>
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
-		<host>tbl-squirrel</host>
-		<when>Mon Jun 25 12:50:41 2012</when>
+		<host>IMB12-009806-LT</host>
+		<when>Fri Sep 11 11:27:50 2015</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.073"/>
@@ -98,15 +98,15 @@
 		<letter symbol="W" bg_value="0.013"/>
 		<letter symbol="Y" bg_value="0.033"/>
 	</alphabet>
-	<motifs source="/home/james/meme/scripts/../tests/meme/meme.farntrans5.zoops" name="/home/james/meme/scripts/../tests/meme/meme.farntrans5.zoops" last_mod_date="Fri Jun 22 17:44:15 2012">
-		<motif id="motif_1" num="1" name="1" width="32" best_f="QQPEGGFNGRPNKLPDVCYSWWVLGSLPIIGR"/>
+	<motifs source="meme/meme.farntrans5.zoops" name="meme/meme.farntrans5.zoops" last_mod_date="Fri Sep 11 11:27:49 2015">
+		<motif id="motif_1" num="1" name="1" width="29" best_f="EGGFNGRPNKLPDVCYSWWVLGSLPIIGR"/>
 		<motif id="motif_2" num="2" name="2" width="50" best_f="GEVDTRFVYCALSVASLLNILTPELVEGAIEFVLRCQNFDGGFGCCPGAE"/>
-		<correlation motif_a="motif_1" motif_b="motif_2" value="0.30"/>
+		<correlation motif_a="motif_1" motif_b="motif_2" value="0.33"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="/home/james/meme/scripts/../tests/common/farntrans5.s" name="/home/james/meme/scripts/../tests/common/farntrans5.s" last_mod_date="Wed Nov  9 18:52:42 2011" seq_count="5" residue_count="1900" type="amino-acid"/>
+		<database id="db_1" num="1" source="common/farntrans5.s" name="common/farntrans5.s" last_mod_date="Fri Sep 11 11:27:50 2015" seq_count="5" residue_count="1900" type="amino-acid"/>
 		<sequence id="seq_1_3" db="db_1" num="3" name="BET2_YEAST" comment="YPT1/SEC4 PROTEINS GERANYLGERANYLTRANSFERASE BETA SUBUNIT (EC 2." length="325">
-			<score strand="both" combined_pvalue="4.46e-71" evalue="2.2e-70"/>
+			<score strand="both" combined_pvalue="3.93e-68" evalue="2e-67"/>
 			<seg start="1">
 				<data>
 MSGSLTLLKEKHIRYIESLDTNKHNFEYWLTEHLRLNGIYWGLTALCVLDSPETFVKEEVISFVLSCWDDKYGAF
@@ -116,28 +116,32 @@ NGRPSKLPDVCYSWWVLSSLAIIGRLDWINYEKLTEFILKCQDEKKGGISDRPENEVDVFHTVFGVAGLSLMGYD
 				</data>
 				<hit pos="32" gap="31" motif="motif_2" pvalue="2.3e-05" match="      +++  ++++  +      + + ++ +++++     +  +     "/>
 				<hit pos="132" gap="50" motif="motif_2" pvalue="9.3e-45" match="+++++++++ ++++++++++++++++ +++++++++++++++++++++++"/>
-				<hit pos="219" gap="37" motif="motif_1" pvalue="3.5e-34" match="++++++++++++++++++++++++++++++++"/>
-				<hit pos="268" gap="17" motif="motif_1" pvalue="1.0e-06" match="    ++   +++  +++  +    + + +++ "/>
+				<hit pos="222" gap="40" motif="motif_1" pvalue="3.2e-31" match="+++++++++++++++++++++++++++++"/>
+				<hit pos="271" gap="20" motif="motif_1" pvalue="4.0e-07" match=" ++   +++  +++  +    + + +++ "/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_4" db="db_1" num="4" name="RATRABGERB" comment="Rat rab geranylgeranyl transferase beta-subunit" length="331">
-			<score strand="both" combined_pvalue="3.29e-68" evalue="1.6e-67"/>
+			<score strand="both" combined_pvalue="2.55e-65" evalue="1.3e-64"/>
 			<seg start="1">
 				<data>
 MGTQQKDVTIKSDAPDTLLLEKHADYIASYGSKKDDYEYCMSEYLRMSGVYWGLTVMDLMGQLHRMNKEEILVFI
 KSCQHECGGVSASIGHDPHLLYTLSAVQILTLYDSIHVINVDKVVAYVQSLQKEDGSFAGDIWGEIDTRFSFCAV
 ATLALLGKLDAINVEKAIEFVLSCMNFDGGFGCRPGSESHAGQIYCCTGFLAITSQLHQVNSDLLGWWLCERQLP
-SGGLNGRPEKLPDVCYSWWVLASLKIIGRLHWIDREKLRSFILACQDEETGGFADRPGDMVDPFHTLFGIAGLSL
-LGEEQIKPVSPVFCMPEEVLQRVNVQPELVS
 				</data>
 				<hit pos="43" gap="42" motif="motif_2" pvalue="4.6e-09" match="      +++  +++  +++ +   + +  + ++++++   ++  +  +  "/>
 				<hit pos="139" gap="46" motif="motif_2" pvalue="3.2e-43" match="++++++++++++++++++++++++++++++++++++++++++++++++++"/>
-				<hit pos="223" gap="34" motif="motif_1" pvalue="7.6e-33" match="++++++++++++++++++++++++++++++++"/>
-				<hit pos="272" gap="17" motif="motif_1" pvalue="2.2e-07" match="  + +++  ++  +++   +    + + +++ "/>
+			</seg>
+			<seg start="226">
+				<data>
+SGGLNGRPEKLPDVCYSWWVLASLKIIGRLHWIDREKLRSFILACQDEETGGFADRPGDMVDPFHTLFGIAGLSL
+LGEEQIKPVSPVFCMPEEVLQRVNVQPELVS
+				</data>
+				<hit pos="226" gap="37" motif="motif_1" pvalue="6.1e-30" match="+++++++++++++++++++++++++++++"/>
+				<hit pos="275" gap="20" motif="motif_1" pvalue="1.6e-07" match=" +++  ++  +++   +    + + +++ "/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_2" db="db_1" num="2" name="PFTB_RAT" comment="PROTEIN FARNESYLTRANSFERASE BETA SUBUNIT (EC 2.5.1.-) (CAAX FARNES" length="437">
-			<score strand="both" combined_pvalue="1.88e-65" evalue="9.4e-65"/>
+			<score strand="both" combined_pvalue="1.70e-64" evalue="8.5e-64"/>
 			<seg start="76">
 				<data>
 EKHFHYLKRGLRQLTDAYECLDASRPWLCYWILHSLELLDEPIPQIVATDVCQFLELCQSPDGGFGGGPGQYPHL
@@ -145,14 +149,14 @@ APTYAAVNALCIIGTEEAYNVINREKLLQYLYSLKQPDGSFLMHVGGEVDVRSAYCAASVASLTNIITPDLFEGT
 AEWIARCQNWEGGIGGVPGMEAHGGYTFCGLAALVILKKERSLNLKSLLQWVTSRQMRFEGGFQGRCNKLVDGCY
 SFWQAGLLPLLHRALHAQGDPALSMSHWMFHQQALQEYILMCCQCPAGGLLDKPGKSRDFYHTCYCLSGLSIAQH
 				</data>
-				<hit pos="134" gap="133" motif="motif_1" pvalue="5.5e-09" match="+++++++ + +   +    ++   + + +++ "/>
+				<hit pos="137" gap="136" motif="motif_1" pvalue="2.4e-07" match="++++ + +   +    ++   + + +++ "/>
 				<hit pos="197" gap="31" motif="motif_2" pvalue="4.1e-44" match="++++++++++++++++++++++++++++++++++++++++++++++++++"/>
-				<hit pos="282" gap="35" motif="motif_1" pvalue="1.9e-29" match="+++++++++++++++++++++++++ ++++++"/>
-				<hit pos="344" gap="30" motif="motif_1" pvalue="6.6e-07" match="+ + +++   + +  +   +  +++ + +   "/>
+				<hit pos="285" gap="38" motif="motif_1" pvalue="1.7e-28" match="++++++++++++++++++++++ ++++++"/>
+				<hit pos="347" gap="33" motif="motif_1" pvalue="5.6e-06" match=" +++   + +  +   +  +++ + +   "/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_1" db="db_1" num="1" name="RAM1_YEAST" comment="PROTEIN FARNESYLTRANSFERASE BETA SUBUNIT (EC 2.5.1.-) (CAAX FARN" length="431">
-			<score strand="both" combined_pvalue="1.89e-64" evalue="9.4e-64"/>
+			<score strand="both" combined_pvalue="5.01e-64" evalue="2.5e-63"/>
 			<seg start="151">
 				<data>
 PGQLSHLASTYAAINALSLCDNIDGCWDRIDRKGIYQWLISLKEPNGGFKTCLEVGEVDTRGIYCALSIATLLNI
@@ -160,11 +164,11 @@ LTEELTEGVLNYLKNCQNYEGGFGSCPHVDEAHGGYTFCATASLAILRSMDQINVEKLLEWSSARQLQEERGFCG
 RSNKLVDGCYSFWVGGSAAILEAFGYGQCFNKHALRDYILYCCQEKEQPGLRDKPGAHSDFYHTNYCLLGLAVAE
 				</data>
 				<hit pos="206" gap="205" motif="motif_2" pvalue="3.2e-45" match="+++++++++++++++++++++++++++++++++++++++++++++++++ "/>
-				<hit pos="292" gap="36" motif="motif_1" pvalue="2.6e-27" match=" ++++++++++++++++++++++++++++++ "/>
+				<hit pos="295" gap="39" motif="motif_1" pvalue="6.8e-27" match="++++++++++++++++++++++++++++ "/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_5" db="db_1" num="5" name="CAL1_YEAST" comment="RAS PROTEINS GERANYLGERANYLTRANSFERASE (EC 2.5.1.-) (PROTEIN GER" length="376">
-			<score strand="both" combined_pvalue="1.41e-25" evalue="7e-25"/>
+			<score strand="both" combined_pvalue="6.83e-24" evalue="3.4e-23"/>
 			<seg start="151">
 				<data>
 DYKTNCGSSVDSDDLRFCYIAVAILYICGCRSKEDFDEYIDTEKLLGYIMSQQCYNGAFGAHNEPHSGYTSCALS
@@ -172,10 +176,10 @@ TLALLSSLEKLSDKFKEDTITWLLHRQVSSHGCMKFESELNASYDQSDDGGFQGRENKFADTCYAFWCLNSLHLL
 TKDWKMLCQTELVTNYLLDRTQKTLTGGFSKNDEEDADLYHSCLGSAALALIEGKFNGELCIPQEIFNDFSKRCC
 				</data>
 				<hit pos="213" gap="212" motif="motif_2" pvalue="7.2e-06" match=" +       +++++++++  +         + +           ++   +"/>
-				<hit pos="271" gap="8" motif="motif_1" pvalue="2.8e-27" match="++++++++++++++++++++++++++++++++"/>
-				<hit pos="323" gap="20" motif="motif_1" pvalue="6.2e-05" match="    +++    +  ++   +    + +++++ "/>
+				<hit pos="274" gap="11" motif="motif_1" pvalue="1.4e-25" match="+++++++++++++++++++++++++++++"/>
+				<hit pos="326" gap="23" motif="motif_1" pvalue="2.3e-05" match=" +++    +  ++   +    + +++++ "/>
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="176011" seconds="0.176"/>
+	<runtime cycles="1470558" seconds="1.471"/>
 </mast>

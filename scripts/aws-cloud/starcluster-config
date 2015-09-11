@@ -60,7 +60,7 @@ PLUGINS =
 KEYNAME = meme-suite-uswest-2
 CLUSTER_SIZE = 2
 CLUSTER_SHELL = bash
-NODE_IMAGE_ID = ami-53a28f63
+NODE_IMAGE_ID = ami-55ab8765
 NODE_INSTANCE_TYPE = m3.large
 MASTER_IMAGE_ID = ami-65a28f55
 MASTER_INSTANCE_TYPE = m3.large
@@ -68,28 +68,20 @@ PERMISSIONS = http
 VOLUMES = memedata_test, memeuser_test
 PLUGINS = 
 
-[volume memetools]
-VOLUME_ID = vol-ae5dd5a1
-MOUNT_PATH = /mnt/meme_tools
-
-[volume memetools_test]
-VOLUME_ID = vol-ae5dd5a1
-MOUNT_PATH = /mnt/meme_tools
-
 [volume memedata]
-VOLUME_ID = vol-51e7765e
-MOUNT_PATH = /home/meme_data
+VOLUME_ID = vol-223e3e6c
+MOUNT_PATH = /home/meme-data
 
 [volume memedata_test]
-VOLUME_ID = vol-46f6b949
-MOUNT_PATH = /home/meme_data
+VOLUME_ID = vol-7b8b029c
+MOUNT_PATH = /home/meme-data
 
 [volume memeuser]
 VOLUME_ID = vol-48225247
 MOUNT_PATH = /home/meme
 
 [volume memeuser_test]
-VOLUME_ID = vol-6df6b962
+VOLUME_ID = vol-0ff27be8
 MOUNT_PATH = /home/meme
 
 ############################################

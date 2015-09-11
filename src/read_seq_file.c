@@ -302,15 +302,22 @@ void shuffle_dataset_order(
   Resize(dataset->input_order, n, SAMPLE*);
   memcpy(dataset->input_order, samples, n*sizeof(SAMPLE*));
 
-  // Sort the samples alphabetically by their integer-encoding,
-  // accounting for the possibility of two strands.
-  qsort(samples, dataset->n_samples, sizeof(SAMPLE*), compare_samples_by_res);
+  // With shuffling turned on, Classic sometimes gives different results
+  // than <= v4.10.2 due to its previous (unintended) dependency on sequence order.
+  if (1) {
+    // Sort the samples alphabetically by their integer-encoding,
+    // accounting for the possibility of two strands.
+    qsort(samples, dataset->n_samples, sizeof(SAMPLE*), compare_samples_by_res);
 
-  // Shuffle the order of the sorted SAMPLE pointers using Fisher-Yates.
-  for (i=n-1; i>0; i--) {
-    j = drand48() * (i + 1);
-    SAMPLE *tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; // swap 
+    // Shuffle the order of the sorted SAMPLE pointers using Fisher-Yates.
+    for (i=n-1; i>0; i--) {
+      j = drand48() * (i + 1);
+      SAMPLE *tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; // swap 
+    } 
+  } else {
+    fprintf(stderr, "Shuffling is SUPPRESSED.  FIXME!!!\n");
   }
+
 } // shuffle_dataset_order
 
 /**********************************************************************/

@@ -24,7 +24,7 @@ TRANSFAC_MOTIF_T *new_transfac_motif(
 /*******************************************************************************
  * Free TRANSFAC motif structure
  ******************************************************************************/
-void free_transfac_motif(TRANSFAC_MOTIF_T *motif);
+void free_transfac_motif(void *motif);
 
 /***********************************************************************
  * Read motifs from a TRANSFAC file.

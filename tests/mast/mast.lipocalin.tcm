@@ -62,9 +62,9 @@
 <!ELEMENT runtime EMPTY>
 <!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
 ]>
-<mast version="4.8.1" release="Mon Jun 25 12:20:25 EST 2012">
+<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
 	<model>
-		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.lipocalin.tcm /home/james/meme/scripts/../tests/common/lipocalin.s -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus</command_line>
+		<command_line>mast meme/meme.lipocalin.tcm common/lipocalin.s -oc results/mast12 -nohtml -nostatus</command_line>
 		<max_correlation>0.60</max_correlation>
 		<remove_correlated value="n"/>
 		<strand_handling value="protein"/>
@@ -73,8 +73,8 @@
 		<adj_hit_pvalue value="n"/>
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
-		<host>tbl-squirrel</host>
-		<when>Mon Jun 25 12:50:41 2012</when>
+		<host>IMB12-009806-LT</host>
+		<when>Fri Sep 11 11:27:54 2015</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.073"/>
@@ -98,13 +98,13 @@
 		<letter symbol="W" bg_value="0.013"/>
 		<letter symbol="Y" bg_value="0.033"/>
 	</alphabet>
-	<motifs source="/home/james/meme/scripts/../tests/meme/meme.lipocalin.tcm" name="/home/james/meme/scripts/../tests/meme/meme.lipocalin.tcm" last_mod_date="Fri Jun 22 17:44:15 2012">
+	<motifs source="meme/meme.lipocalin.tcm" name="meme/meme.lipocalin.tcm" last_mod_date="Fri Sep 11 11:27:53 2015">
 		<motif id="motif_1" num="1" name="1" width="28" best_f="HDGRCPDVKPVDNFDWSRFAGTWWEIAK"/>
 		<motif id="motif_2" num="2" name="2" width="42" best_f="VFWVLATDNKNYIIGYNCDYDPDKKGHQDHVWILSRSKVLEG"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.23"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="/home/james/meme/scripts/../tests/common/lipocalin.s" name="/home/james/meme/scripts/../tests/common/lipocalin.s" last_mod_date="Wed Nov  9 18:52:42 2011" seq_count="5" residue_count="903" type="amino-acid"/>
+		<database id="db_1" num="1" source="common/lipocalin.s" name="common/lipocalin.s" last_mod_date="Fri Sep 11 11:27:54 2015" seq_count="5" residue_count="903" type="amino-acid"/>
 		<sequence id="seq_1_3" db="db_1" num="3" name="BBP_PIEBR" comment="" length="173">
 			<score strand="both" combined_pvalue="1.06e-73" evalue="5.3e-73"/>
 			<seg start="1">
@@ -157,5 +157,5 @@ MKCLLLALALTCGAQALIVTQTMKGLDIQKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQ
 			<score strand="both" combined_pvalue="5.98e-02" evalue="0.3"/>
 		</sequence>
 	</sequences>
-	<runtime cycles="152009" seconds="0.152"/>
+	<runtime cycles="1307801" seconds="1.308"/>
 </mast>

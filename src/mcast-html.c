@@ -164,6 +164,7 @@ void mcast_print_motif_list(FILE * output, MOTIF_T* motifs, int num_motifs) {
     fprintf(output, "%s<td class=\"sequence\">%s</td>\n", indent, colored_best_possible_rc_match);
     fprintf(output, "%s</tr>\n", indent);
     myfree(best_possible_match);
+    myfree(best_possible_rc_match);
     myfree(colored_best_possible_match);
     myfree(colored_best_possible_rc_match);
   }
@@ -182,7 +183,7 @@ void mcast_print_command_line(FILE *output, MHMMSCAN_OPTIONS_T *options) {
 };
 
 void mcast_print_duration(FILE *output, double duration) {
-  fprintf(output, "Result calculation took %.1g seconds.", duration);
+  fprintf(output, "Calculation took %g seconds.", duration);
 };
 
 void mcast_print_bg_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {

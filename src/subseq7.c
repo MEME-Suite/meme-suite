@@ -678,6 +678,8 @@ int align_top_subsequences(
       int off = ic ? s->length-w-y : y;		/* - strand offset from rgt. */
       char *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
       double sw = s->sw;			/* sequence weight */
+//FIXME
+//printf("site: %*.*s score: %g\n", w, w, s->seq+y, maxima[k].prob);
       //
       // TLB: Note that log_not_o contains Pr(site) scaled to have max=1
       // when called from subseq7() but not when called from discretize().

@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.1 (Release date: Wed Mar 25 11:40:43 2015 +1000)
+MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -49,7 +49,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/crp0.s -oc results/meme3 -mod tcm -dna -revcomp -nostatus -nmotifs 2 -minw 8 
+command: meme common/crp0.s -oc results/meme3 -mod tcm -dna -revcomp -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -240,7 +240,7 @@ letter-probability matrix: alength= 4 w= 19 nsites= 21 E= 4.6e-005
 
 
 
-Time  0.98 secs.
+Time  0.47 secs.
 
 ********************************************************************************
 
@@ -339,7 +339,7 @@ CGG[CT]GGGG
 
 
 
-Time  1.59 secs.
+Time  0.82 secs.
 
 ********************************************************************************
 
@@ -385,6 +385,6 @@ tdc                              3.09e-02  78_[+1(2.82e-05)]_8
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

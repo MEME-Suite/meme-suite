@@ -62,9 +62,9 @@
 <!ELEMENT runtime EMPTY>
 <!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
 ]>
-<mast version="4.8.1" release="Mon Jun 25 12:20:25 EST 2012">
+<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
 	<model>
-		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.adh.zoops - -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus -df stdin -dna -seqp</command_line>
+		<command_line>mast meme/meme.adh.zoops - -oc results/mast16 -nohtml -nostatus -df stdin -dna -seqp</command_line>
 		<max_correlation>0.60</max_correlation>
 		<remove_correlated value="n"/>
 		<strand_handling value="combine"/>
@@ -73,8 +73,8 @@
 		<adj_hit_pvalue value="y"/>
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
-		<host>tbl-squirrel</host>
-		<when>Mon Jun 25 12:50:44 2012</when>
+		<host>IMB12-009806-LT</host>
+		<when>Fri Sep 11 11:27:58 2015</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.070"/>
@@ -98,42 +98,42 @@
 		<letter symbol="W" bg_value="0.016"/>
 		<letter symbol="Y" bg_value="0.022"/>
 	</alphabet>
-	<motifs source="/home/james/meme/scripts/../tests/meme/meme.adh.zoops" name="/home/james/meme/scripts/../tests/meme/meme.adh.zoops" last_mod_date="Fri Jun 22 17:44:15 2012">
-		<motif id="motif_1" num="1" name="1" width="21" best_f="GKVVLITGCSSGIGKATAKHL"/>
+	<motifs source="meme/meme.adh.zoops" name="meme/meme.adh.zoops" last_mod_date="Fri Sep 11 11:27:57 2015">
+		<motif id="motif_1" num="1" name="1" width="29" best_f="KVVLITGCSSGIGKATAKHLHKEGAKVVV"/>
 		<motif id="motif_2" num="2" name="2" width="29" best_f="SVYCASKFAVRMLTRSMAMEYAPHGIRVN"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.30"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="-" name="stdin" last_mod_date="Mon Jun 25 12:50:44 2012" seq_count="4" residue_count="499297" type="nucleotide"/>
+		<database id="db_1" num="1" source="-" name="stdin" last_mod_date="Fri Sep 11 11:27:58 2015" seq_count="4" residue_count="499297" type="nucleotide"/>
 		<sequence id="seq_1_3" db="db_1" num="3" name="gi|7296683|gb|AE003602.1|AE003602" comment="Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, complete sequence" length="297266">
-			<score strand="both" combined_pvalue="2.10e-22" evalue="8.4e-22" frame="b"/>
+			<score strand="both" combined_pvalue="3.54e-23" evalue="1.4e-22" frame="b"/>
 			<seg start="101626">
 				<data>
 CCCTTACATAATTCTGGATCGGATCATGAATTTCGCGGGCAAAGTGGTCCTTATTACGGGAGCAAGCTCCGGAAT
 CGGAGCTGCAACCGCCATTAAGTTTGCCAAGTACGGCGCCTGTCTGGCTCTCAATGGACGCAATGTGGAGAACCT
 				</data>
-				<hit pos="101663" gap="101662" motif="motif_1" pvalue="1.5e-12" strand="forward" match="++++++++++++++ ++++ +" translation="GKVVLITGASSGIGAATAIKF"/>
+				<hit pos="101666" gap="101665" motif="motif_1" pvalue="2.4e-13" strand="forward" match="+++++++++++++ ++++ ++++++   +" translation="KVVLITGASSGIGAATAIKFAKYGACLAL"/>
 			</seg>
 			<seg start="102076">
 				<data>
 CAATGGGATTCGCTCCTTCCCTGGCGTTCTGGCCTACAACATATCCAAAATGGGAGTGGATCAGTTCACCCGCTG
 TGTGGCGTTGGAGCTGGCTGCCAAGGGTGTGCGCGTGAACTGCGTGAATCCCGGCGTGACGGTCACCAATCTGCA
 				</data>
-				<hit pos="102104" gap="378" motif="motif_2" pvalue="4.1e-08" strand="forward" match=" ++  ++ +++ ++++ +++++ ++++++" translation="LAYNISKMGVDQFTRCVALELAAKGVRVN"/>
+				<hit pos="102104" gap="351" motif="motif_2" pvalue="4.1e-08" strand="forward" match=" ++  ++ +++ ++++ +++++ ++++++" translation="LAYNISKMGVDQFTRCVALELAAKGVRVN"/>
 			</seg>
 			<seg start="102901">
 				<data>
 GCAAGGGCAAGGCTGGTCTGGACTTCTCCGGCAAAGTGGTGCTTATCACGGGCGCAGCCTCCGGGATCGGGGCCG
 CCGCGGCGGAGATGTTCTCGAAGCTGGGTGCCTGCCTGGCCCTGGTGGATCGGGAGGAGGAGGGCCTCATATGTG
 				</data>
-				<hit pos="102930" gap="739" motif="motif_1" pvalue="2.7e-10" strand="forward" match="++++++++++++++ + ++ +" translation="GKVVLITGAASGIGAAAAEMF"/>
+				<hit pos="102933" gap="742" motif="motif_1" pvalue="8.1e-11" strand="forward" match="+++++++++++++ + ++ + + ++   +" translation="KVVLITGAASGIGAAAAEMFSKLGACLAL"/>
 			</seg>
 			<seg start="103351">
 				<data>
 TTCGCGCTTTTCCCAATCTGGTGGCCTACAACATGTCCAAGGCGGCGGTGGACCAGTTTACCCGCTCCCTTGCCC
 TGGATCTGGGTCCCCAGGGTGTTCGGGTGAATGCGGTCAATCCGGGTGTGATTCGCACCAATCTGCAAAAGGCGG
 				</data>
-				<hit pos="103371" gap="378" motif="motif_2" pvalue="6.5e-13" strand="forward" match=" ++ +++++++ +++++++++++++++++" translation="VAYNMSKAAVDQFTRSLALDLGPQGVRVN"/>
+				<hit pos="103371" gap="351" motif="motif_2" pvalue="6.5e-13" strand="forward" match=" ++ +++++++ +++++++++++++++++" translation="VAYNMSKAAVDQFTRSLALDLGPQGVRVN"/>
 			</seg>
 			<seg start="104176">
 				<data>
@@ -147,7 +147,7 @@ CCAGAGCCACGCACCTGGTGAACTGATCCACGGCAGCCTTGGAAACATTGTATGCTAAGACTCCGGGAAAGGAAC
 CGGTCTCGTTGAGCTTATCCAAATTCCTGCCCACGATGGTGAGCAGGCCTCCCAGTTTAGCCAAGAGCACCGAAG
 TACCCGCTCCAATTCCCGAACTGGCTCCGGTCACGATTATAACTTTATCCTTGAAACTGGGCATGTTGAAGTGAT
 				</data>
-				<hit pos="104687" gap="378" motif="motif_1" pvalue="2.2e-08" strand="reverse" match="+  ++  ++++++++++++++" translation="LLVSTGAGIGSSAGTVIIVKD"/>
+				<hit pos="104660" gap="351" motif="motif_1" pvalue="5.0e-09" strand="reverse" match="++   + +++  ++  +++++++++++++" translation="ITLLGGLKALLVSTGAGIGSSAGTVIIVK"/>
 			</seg>
 			<seg start="105451">
 				<data>
@@ -155,17 +155,18 @@ CATAGGTCTCCTCGTCCATGCCGCCACGCTTGTGAATGTCAGTCACAATCACGCCGGGATTCACGGCGTTTACGC
 GGACTCCTTTGGGGGCCAGTTCCAGGGCTATGCAGGCCGTGAACTGGTCCACCGCTGCCTTAGACACATTGTAGG
 CCAGGACACCAGGAAAGGCACGCAGTCCACAGACACTGGATACGTTTACGATATTGCCCTTGGTCTTGACTAGCT
 				</data>
-				<hit pos="105518" gap="768" motif="motif_2" pvalue="1.5e-09" strand="reverse" match="++++++++++++ + ++ ++++++  ++ " translation="NVRVGKPALELAICATFQDVAAKSVNYAL"/>
+				<hit pos="105518" gap="771" motif="motif_2" pvalue="1.5e-09" strand="reverse" match="++++++++++++ + ++ ++++++  ++ " translation="NVRVGKPALELAICATFQDVAAKSVNYAL"/>
 			</seg>
-			<seg start="105976">
+			<seg start="105901">
 				<data>
+CGGCCGCCACAATGTTGTCGGCCGTCTCCTTCAGCTTCTCCTCGTTGCGACCCACGATGACCAGGAGCCCTCCGA
 GTTTCGCCAAATGGACGGCGGCACTTGCTCCGATGCCGGAGCTGGCGCCGGTAACAATAATCACTTTGTCCTTGA
 				</data>
-				<hit pos="105983" gap="378" motif="motif_1" pvalue="8.7e-10" strand="reverse" match="++ + + ++++++++++++++" translation="LHVAASAGIGSSAGTVIIVKD"/>
+				<hit pos="105956" gap="351" motif="motif_1" pvalue="5.9e-11" strand="reverse" match="++   + ++++ + + +++++++++++++" translation="IVLLGGLKALHVAASAGIGSSAGTVIIVK"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_4" db="db_1" num="4" name="gi|7295475|gb|AE003567.1|AE003567" comment="Drosophila melanogaster genomic scaffold 142000013386050 section 54 of 54, complete sequence" length="104808">
-			<score strand="both" combined_pvalue="1.07e-11" evalue="4.3e-11" frame="c"/>
+			<score strand="both" combined_pvalue="1.06e-12" evalue="4.3e-12" frame="c"/>
 			<seg start="87151">
 				<data>
 CCTGGAGCCAGGCAGTTGACGCGAATGCCCTCGGGCGCCAGATCCTTGGCGGCTGCCTTGGTCAAGCCAATCAGC
@@ -175,11 +176,11 @@ GCGGTCTTGCTGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAAC
 			</seg>
 		</sequence>
 		<sequence id="seq_1_2" db="db_1" num="2" name="gi|7289065|gb|AE002569.1|AE002569" comment="Drosophila melanogaster genomic scaffold 142000013385354, complete sequence" length="12850">
-			<score strand="both" combined_pvalue="3.48e-02" evalue="0.14" frame="a"/>
+			<score strand="both" combined_pvalue="8.21e-02" evalue="0.33" frame="a"/>
 		</sequence>
 		<sequence id="seq_1_1" db="db_1" num="1" name="gi|7289301|gb|AE002567.1|AE002567" comment="Drosophila melanogaster genomic scaffold 142000013385554, complete sequence" length="84373">
-			<score strand="both" combined_pvalue="6.97e-01" evalue="2.8" frame="a"/>
+			<score strand="both" combined_pvalue="6.34e-01" evalue="2.5" frame="a"/>
 		</sequence>
 	</sequences>
-	<runtime cycles="1592099" seconds="1.592"/>
+	<runtime cycles="1548973" seconds="1.549"/>
 </mast>

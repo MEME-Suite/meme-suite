@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.1 (Release date: Wed Mar 25 11:40:43 2015 +1000)
+MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -57,7 +57,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme6 -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
+command: meme common/adh.s -oc results/meme6 -mod tcm -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -322,7 +322,7 @@ KV[AV][LI][VI]TG[AG][GAS]SG[IL]GKA[TI]AKx[LF]A[KA]EGAKVV[LV]
 
 
 
-Time 10.28 secs.
+Time  4.21 secs.
 
 ********************************************************************************
 
@@ -568,7 +568,7 @@ letter-probability matrix: alength= 20 w= 30 nsites= 31 E= 2.9e-137
 
 
 
-Time 19.22 secs.
+Time  7.53 secs.
 
 ********************************************************************************
 
@@ -652,6 +652,6 @@ YURA_MYXXA                       4.19e-12  149_[2(8.77e-15)]_79
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

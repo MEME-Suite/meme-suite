@@ -62,9 +62,9 @@
 <!ELEMENT runtime EMPTY>
 <!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
 ]>
-<mast version="4.8.1" release="Mon Jun 25 12:20:25 EST 2012">
+<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
 	<model>
-		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.lipocalin.zoops /home/james/meme/scripts/../tests/common/lipocalin.s -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus</command_line>
+		<command_line>mast meme/meme.lipocalin.zoops common/lipocalin.s -oc results/mast11 -nohtml -nostatus</command_line>
 		<max_correlation>0.60</max_correlation>
 		<remove_correlated value="n"/>
 		<strand_handling value="protein"/>
@@ -73,8 +73,8 @@
 		<adj_hit_pvalue value="n"/>
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
-		<host>tbl-squirrel</host>
-		<when>Mon Jun 25 12:50:41 2012</when>
+		<host>IMB12-009806-LT</host>
+		<when>Fri Sep 11 11:27:53 2015</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.073"/>
@@ -98,13 +98,13 @@
 		<letter symbol="W" bg_value="0.013"/>
 		<letter symbol="Y" bg_value="0.033"/>
 	</alphabet>
-	<motifs source="/home/james/meme/scripts/../tests/meme/meme.lipocalin.zoops" name="/home/james/meme/scripts/../tests/meme/meme.lipocalin.zoops" last_mod_date="Fri Jun 22 17:44:15 2012">
+	<motifs source="meme/meme.lipocalin.zoops" name="meme/meme.lipocalin.zoops" last_mod_date="Fri Sep 11 11:27:52 2015">
 		<motif id="motif_1" num="1" name="1" width="26" best_f="GACPAVRPMRNFDIQKFAGTWHEIAK"/>
 		<motif id="motif_2" num="2" name="2" width="20" best_f="NNVFWILDTDYKNYLIQYMC"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.25"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="/home/james/meme/scripts/../tests/common/lipocalin.s" name="/home/james/meme/scripts/../tests/common/lipocalin.s" last_mod_date="Wed Nov  9 18:52:42 2011" seq_count="5" residue_count="903" type="amino-acid"/>
+		<database id="db_1" num="1" source="common/lipocalin.s" name="common/lipocalin.s" last_mod_date="Fri Sep 11 11:27:53 2015" seq_count="5" residue_count="903" type="amino-acid"/>
 		<sequence id="seq_1_1" db="db_1" num="1" name="ICYA_MANSE" comment="" length="189">
 			<score strand="both" combined_pvalue="3.19e-37" evalue="1.6e-36"/>
 			<seg start="1">
@@ -181,5 +181,5 @@ TVRDEECSELSMVADKTEKAGEYSVTYDGFNTFTIPKTDYDNFLMAHLINEKDGETFQLMGLYGREPDLSSDIKE
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="112007" seconds="0.112"/>
+	<runtime cycles="878048" seconds="0.878"/>
 </mast>
