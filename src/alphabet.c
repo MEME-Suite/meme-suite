@@ -1559,6 +1559,37 @@ void complement_swap_freqs(ALPH_T *alph, ARRAY_T* a1, ARRAY_T* a2) {
 }
 
 /*
+ * translate_seq
+ * Converts a sequence in place to a more restricted form:
+ * ALPH_NO_ALIASES - convert any alias symbols into the primary representation.
+ * ALPH_NO_AMBIGS - convert any ambiguous symbols into the main wildcard symbol.
+ * ALPH_NO_UNKNOWN - convert any unknown symbols into the main wildcard symbol.
+ *
+ * TODO - this could possibly be made faster by the use of the other encode arrays.
+ */
+void translate_seq(ALPH_T *alph, char *sequence, int flags) {
+  char *s;
+  uint8_t idx;
+  char wildcard;
+  bool no_aliases, no_ambigs, no_unknown;
+  no_aliases = ((flags & ALPH_NO_ALIASES) != 0);
+  no_ambigs = ((flags & ALPH_NO_AMBIGS) != 0);
+  no_unknown = ((flags & ALPH_NO_UNKNOWN) != 0);
+  wildcard = alph_wildcard(alph);
+  for (s = sequence; *s != '\0'; s++) {
+    idx = alph->encode[(uint8_t)(*s)];
+    if (idx == 0) {
+      if (no_unknown) *s = wildcard;
+    } else if (no_ambigs && idx > alph->ncore) {
+      *s = wildcard;
+    } else if (no_aliases) {
+      // simply overwrite with the primary symbol
+      *s = alph->symbols[idx];
+    }
+  }
+}
+
+/*
  * invcomp_seq
  * Converts a sequence in place to its reverse complement.
  */
