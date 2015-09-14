@@ -23,11 +23,11 @@
     <h3>Description</h3>
     <div class="indent">
       <p>
-    Reads DNA sequences in FASTA format.  For each sequence, it
-    outputs the central portion of the sequence.  
-    The flanking regions can also be output to a separate file.
-    If the central portion of a sequence consists  of nothing but 'N's,
-    it is not output.
+      Reads sequences in FASTA format.  For each sequence, it
+      outputs the central portion of the sequence.  
+      The flanking regions can also be output to a separate file.
+      When the alphabet is specified and the central portion of a
+      sequence consists of nothing but the wildcard it is not output.
       </p>
     </div>
 
@@ -54,21 +54,61 @@
         </thead>
         <tbody>
           <tr>
+            <th colspan="4">Alphabet Options</th>
+          </tr>
+          <tr>
+            <td class="popt">-dna</td><td></td>
+            <td>Specifiy the alphabet as DNA. Incompatible with options
+              -protein, -rna or -alph.</td>
+            <td>When no alphabet is specified the sequence content is
+              ignored.</td>
+          </tr>
+          <tr>
+            <td class="popt">-protein</td><td></td>
+            <td>Specifiy the alphabet as protein. Incompatible with options
+              -dna, -rna or -alph.</td>
+            <td>When no alphabet is specified the sequence content is
+              ignored.</td>
+          </tr>
+          <tr>
+            <td class="popt">-rna</td><td></td>
+            <td>Specifiy the alphabet as RNA. Incompatible with options
+              -dna, -protein, or -alph.</td>
+            <td>When no alphabet is specified the sequence content is
+              ignored.</td>
+          </tr>
+          <tr>
+            <td class="popt">-alph</td><td><span class="pdat">filename</span></td>
+            <td>Specify the alphabet as <a href="alphabet-format.html">defined</a>
+              in the file <span class="pdat">filename</span>.
+              Incompatible with options -dna, -protein, or -rna.</td>
+            <td>When no alphabet is specified the sequence content is
+              ignored.</td>
+          </tr>
+          </tbody>
+          <tbody>
+          <tr>
             <th colspan="4">General Options</th>
           </tr>
           <tr>
             <td class="popt">-len</td><td><span class="pdat">len</span></td>
             <td>Length of central region to output.  If this is larger than
-	    the length of a sequence, the entire sequence is output.</td>
+            the length of a sequence, the entire sequence is output.</td>
             <td>100</td>
           </tr>
           <tr>
             <td class="popt">-flank</td><td><span class="pdat">filename</span></td>
             <td>Output the regions flanking the central regions to a file
-		named <span class="pdat">filename</span>.  
-		The FASTA IDs of the flanking regions on the left (right) 
-		are the original FASTA ID with '-L' ('-R') appended.</td>
+                named <span class="pdat">filename</span>.  
+                The FASTA IDs of the flanking regions on the left (right) 
+                are the original FASTA ID with '-L' ('-R') appended.</td>
             <td>Flanking regions are not output.</td>
+          </tr>
+          <tr>
+            <td class="popt">-reject</td><td><span class="pdat">filename</span></td>
+            <td>Output any rejected central regions to a file
+                named <span class="pdat">filename</span>.</td>
+            <td>Rejected central regions are not output.</td>
           </tr>
           <tr>
             <td class="popt">-h</td><td>&nbsp;</td>
