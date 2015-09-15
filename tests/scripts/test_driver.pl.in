@@ -143,6 +143,8 @@ sub setup {
   require ExecUtils; ExecUtils->import('invoke');
   eval { require DiffXML; DiffXML->import('diff_xml'); };
   $noxml = 1 if ($@);
+  require DiffJSON;
+  DiffJSON->import('diff_json');
   # set the environment so the programs can find their resources
   $ENV{'PERL5LIB'} = $scripts_dir . (defined($ENV{'PERL5LIB'}) ? ':' . $ENV{'PERL5LIB'} : '');
   $ENV{'MEME_DIST_DIR'} = $dist_dir;
@@ -379,6 +381,8 @@ sub test {
       unless ($noxml) {
         $diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
       }
+    } elsif ($type eq 'json') {
+      $diff = &DiffJSON::diff_json($reference, $output, @{$ignore});
     } else { # $type eq 'text'
       # Build the string describing patterns to ignore in diff.
       my $ignore_string = "";
