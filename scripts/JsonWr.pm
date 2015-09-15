@@ -3,6 +3,10 @@ package JsonWr;
 use strict;
 use warnings;
 
+require Exporter;
+our @ISA = qw(Exporter);
+our @EXPORT_OK = qw(convert_string);
+
 use Carp qw(cluck confess);
 use Data::Dumper;
 use Scalar::Util qw(looks_like_number);
@@ -46,7 +50,7 @@ sub property {
     print $dest ',';
   }
   $self->_write_nl_indent();
-  print $dest $self->_convert_string($property), ': ';
+  print $dest &convert_string($property), ': ';
   push(@{$self->{stack}}, $STATE_OBJECT);
   $self->{state} = $STATE_PROPERTY;
 }
@@ -122,7 +126,7 @@ sub str_value {
     cluck("JSON string value was not defined!");
     $value = "";
   }
-  $self->_write_value($self->_convert_string($value));
+  $self->_write_value(&convert_string($value));
 }
 
 sub nstr_value {
@@ -130,7 +134,7 @@ sub nstr_value {
   $self->{logger}->trace("call JsonWr::nstr_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value) = @_;
   if (defined($value)) {
-    $self->_write_value($self->_convert_string($value));
+    $self->_write_value(&convert_string($value));
   } else {
     $self->null_value();
   }
@@ -316,9 +320,7 @@ sub _unwind_stack {
   }
 }
 
-sub _convert_string {
-  my $self = shift;
-  $self->{logger}->trace("call JsonWr::_convert_string( ". Dumper(@_).' )') if $self->{logger};
+sub convert_string {
   my ($string) = @_;
   my $storage = '"';
   for (my $i = 0; $i < length($string); $i++) {
