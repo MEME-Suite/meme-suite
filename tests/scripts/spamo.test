@@ -1,10 +1,9 @@
 #!/usr/bin/perl test_driver
-# xml parts to ignore in SpaMo output
-my $spamo_xml_ignore = [
-    '^spamo@(release|version)$', '^spamo:model:command_line#value$', 
-    '^spamo:model:host#value$', '^spamo:model:when#value$',
-    '^spamo:files:(sequence_db|motif_db)@(source|last_modified)$',
-    '^spamo:run_time@.*$'
+# parts to ignore in SpaMo output
+my $spamo_json_ignore = [
+    '^data:(version|revision|release|host|when|cmd)',
+    ':last_modified',
+    '^data:run_time:(cpu|real)'
   ];
 # test spamo with data at the limits of the scan
 &test('spamo1', 'limits test',
@@ -13,9 +12,9 @@ my $spamo_xml_ignore = [
     'spamo/limits.fasta', 'spamo/primary.meme', 'spamo/secondary.meme'],
   [
     {
-      output => 'results/spamo1/spamo.xml',
-      reference => 'spamo/limits.xml',
-      type => 'xml', ignore => $spamo_xml_ignore
+      output => 'results/spamo1/spamo.html',
+      reference => 'spamo/limits.html',
+      type => 'json', ignore => $spamo_json_ignore
     }
   ],
   'results/spamo1'
@@ -27,9 +26,9 @@ my $spamo_xml_ignore = [
     'spamo/random.fasta', 'spamo/primary.meme', 'spamo/secondary.meme'],
   [
     {
-      output => 'results/spamo2/spamo.xml',
-      reference => 'spamo/random.xml',
-      type => 'xml', ignore => $spamo_xml_ignore
+      output => 'results/spamo2/spamo.html',
+      reference => 'spamo/random.html',
+      type => 'json', ignore => $spamo_json_ignore
     }
   ],
   'results/spamo2'
