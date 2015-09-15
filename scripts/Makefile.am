@@ -58,6 +58,7 @@ NORMAL_PERL_MOD = \
 
 OTHER_PERL_MOD = \
   CombDynProg.pm \
+  DiffJSON.pm \
   DiffXML.pm \
   HypergeometricDynProg.pm
 
