@@ -32,14 +32,10 @@
 #include "xml-util.h"
 
 // default file names
-#define SPAMO_XML_FILE "spamo.xml"
-#define SPAMO_XSL_FILE "spamo-to-html.xsl"
-#define SPAMO_HTML_FILE "spamo.html"
-#define SPAMO_TXT_FILE "spamo.tsv"
-
 #define TEMPLATE_FILENAME "spamo_template.html"
 #define DATA_FILENAME "spamo_data.js"
 #define HTML_FILENAME "spamo.html"
+#define TEXT_FILENAME "spamo.tsv"
 
 // default verbosity
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -1279,7 +1275,7 @@ static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
   char *file_path;
   FILE *text_file;
 // open centrimo text file
-  file_path = make_path_to_file(options->outdir, SPAMO_TXT_FILE);
+  file_path = make_path_to_file(options->outdir, TEXT_FILENAME);
   text_file = fopen(file_path, "w");
   free(file_path);
   fputs( //"# WARNING: this file is not sorted!\n"
