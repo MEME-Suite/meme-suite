@@ -2214,7 +2214,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Initialize the random number generator.
-  my_srand(seed);
+  srand_mt(seed);
 
   if (text_only == TRUE) {
     // Legacy: plain text output to standard out.

@@ -1289,7 +1289,7 @@ void calculate_scores_and_bin(
     for (species_index = 0; species_index < m_scores->species_count && score > 0; ++species_index) {
       //Note: if their was no information to calculate the p-value it will have been estimated to be 
       //0.5 if it was a real sample or 
-      //drand48 if it was a null model sample (which will average out to 0.5 over many tests)
+      //drand_mt if it was a null model sample (which will average out to 0.5 over many tests)
       score *= go_scores[species_index][go_load_num];
     }
     score = pow(score, 1.0 / m_scores->species_count);// take nth root

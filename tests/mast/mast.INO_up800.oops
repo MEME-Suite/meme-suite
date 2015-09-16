@@ -74,7 +74,7 @@
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
 		<host>IMB12-009806-LT</host>
-		<when>Fri Sep 11 11:27:47 2015</when>
+		<when>Wed Sep 16 19:47:56 2015</when>
 	</model>
 	<alphabet type="nucleotide" bg_source="preset">
 		<letter symbol="A" bg_value="0.274"/>
@@ -82,13 +82,13 @@
 		<letter symbol="G" bg_value="0.225"/>
 		<letter symbol="T" bg_value="0.274"/>
 	</alphabet>
-	<motifs source="meme/meme.INO_up800.oops" name="meme/meme.INO_up800.oops" last_mod_date="Fri Sep 11 11:27:47 2015">
+	<motifs source="meme/meme.INO_up800.oops" name="meme/meme.INO_up800.oops" last_mod_date="Wed Sep 16 19:42:15 2015">
 		<motif id="motif_1" num="1" name="1" width="17" best_f="GGCGGCATGTGAAAAGT" best_r="ACTTTTCACATGCCGCC"/>
 		<motif id="motif_2" num="2" name="2" width="10" best_f="TCTGGCACAG" best_r="CTGTGCCAGA"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.26"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="common/INO_up800.s" name="common/INO_up800.s" last_mod_date="Fri Sep 11 11:27:47 2015" seq_count="7" residue_count="5600" type="nucleotide"/>
+		<database id="db_1" num="1" source="common/INO_up800.s" name="common/INO_up800.s" last_mod_date="Fri Jul 31 14:51:11 2015" seq_count="7" residue_count="5600" type="nucleotide"/>
 		<sequence id="seq_1_6" db="db_1" num="6" name="INO1" comment="sequence of the region upstream from YJL153C" length="800">
 			<score strand="both" combined_pvalue="8.79e-07" evalue="6.2e-06"/>
 			<seg start="226">
@@ -214,5 +214,5 @@ GCTTAGCAAAATCCAACCATTTTTTTTTTATCTCCCGCGTTTTCACATGCTACCTCATTCGCCTCGTAACGTTAC
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="54738" seconds="0.055"/>
+	<runtime cycles="51783" seconds="0.052"/>
 </mast>

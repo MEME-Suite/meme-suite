@@ -311,7 +311,7 @@ void shuffle_dataset_order(
 
     // Shuffle the order of the sorted SAMPLE pointers using Fisher-Yates.
     for (i=n-1; i>0; i--) {
-      j = drand48() * (i + 1);
+      j = drand_mt() * (i + 1);
       SAMPLE *tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; // swap 
     } 
   } else {

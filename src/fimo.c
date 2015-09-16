@@ -617,7 +617,7 @@ static long fimo_score_sequence(
       if (rev_match && options.max_strand) {
         // Report the larger of the two scores for this site or choose 
         // randomly if tied..
-        if (rev_score > fwd_score || (rev_score == fwd_score && my_drand()>0.5)) {
+        if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
           rev_match_recorded = 
             fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
         }

@@ -74,7 +74,7 @@
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
 		<host>IMB12-009806-LT</host>
-		<when>Fri Sep 11 11:27:47 2015</when>
+		<when>Wed Sep 16 19:47:56 2015</when>
 	</model>
 	<alphabet type="nucleotide" bg_source="preset">
 		<letter symbol="A" bg_value="0.274"/>
@@ -82,187 +82,173 @@
 		<letter symbol="G" bg_value="0.225"/>
 		<letter symbol="T" bg_value="0.274"/>
 	</alphabet>
-	<motifs source="meme/meme.crp0.tcm" name="meme/meme.crp0.tcm" last_mod_date="Fri Sep 11 11:27:47 2015">
-		<motif id="motif_1" num="1" name="1" width="19" best_f="TGTGAGCGACGTCACACTT" best_r="AAGTGTGACGTCGCTCACA"/>
+	<motifs source="meme/meme.crp0.tcm" name="meme/meme.crp0.tcm" last_mod_date="Wed Sep 16 19:41:27 2015">
+		<motif id="motif_1" num="1" name="1" width="20" best_f="AATATGTGAACGACGTCACA" best_r="TGTGACGTCGTTCACATATT"/>
 		<motif id="motif_2" num="2" name="2" width="8" best_f="CGGCGGGG" best_r="CCCCGCCG"/>
-		<correlation motif_a="motif_1" motif_b="motif_2" value="0.31"/>
+		<correlation motif_a="motif_1" motif_b="motif_2" value="0.33"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="common/crp0.s" name="common/crp0.s" last_mod_date="Fri Sep 11 11:27:47 2015" seq_count="18" residue_count="1890" type="nucleotide"/>
+		<database id="db_1" num="1" source="common/crp0.s" name="common/crp0.s" last_mod_date="Fri Jul 31 14:51:11 2015" seq_count="18" residue_count="1890" type="nucleotide"/>
 		<sequence id="seq_1_8" db="db_1" num="8" name="ilv" comment="39" length="105">
-			<score strand="both" combined_pvalue="2.22e-05" evalue="0.0004"/>
+			<score strand="both" combined_pvalue="1.68e-05" evalue="0.0003"/>
 			<seg start="1">
 				<data>
 GCTCCGGCGGGGTTTTTTGTTATCTGCAATTCAGTACAAAACGTGATCAACCCCTCAATTTTCCCTTTGCTGAAA
 				</data>
 				<hit pos="5" gap="4" motif="motif_2" pvalue="6.6e-06" strand="forward" match="++++++++"/>
-				<hit pos="42" gap="29" motif="motif_1" pvalue="6.8e-06" strand="forward" match="+++++++ ++  + +++++"/>
+				<hit pos="38" gap="25" motif="motif_1" pvalue="5.1e-06" strand="forward" match="+++++++++ + ++  + ++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_10" db="db_1" num="10" name="male" comment="14" length="105">
-			<score strand="both" combined_pvalue="2.52e-05" evalue="0.00045"/>
+			<score strand="both" combined_pvalue="2.17e-05" evalue="0.00039"/>
 			<seg start="1">
 				<data>
 ACATTACCGCCAATTCTGTAACAGAGATCACACAAAGCGACGGTGGGGCGTAGGGGCAAGGAGGATGGAAAGAGG
 				</data>
-				<hit pos="17" gap="16" motif="motif_1" pvalue="3.5e-06" strand="forward" match="+++ +  +++ ++++++++"/>
-				<hit pos="41" gap="5" motif="motif_2" pvalue="1.5e-05" strand="forward" match="++++++++"/>
+				<hit pos="13" gap="12" motif="motif_1" pvalue="3.1e-06" strand="forward" match="+++ +++ ++ +++ +++++"/>
+				<hit pos="41" gap="8" motif="motif_2" pvalue="1.5e-05" strand="forward" match="++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_2" db="db_1" num="2" name="ara" comment="17 55" length="105">
-			<score strand="both" combined_pvalue="7.50e-05" evalue="0.0013"/>
+			<score strand="both" combined_pvalue="8.30e-05" evalue="0.0015"/>
 			<seg start="1">
 				<data>
 GACAAAAACGCGTAACAAAAGTGTCTATAATCACGGCAGAAAAGTCCACATTGATTATTTGCACGGCGTCACACT
-TTGCTATGCCATAGCATTTTTATCCATAAG
 				</data>
-				<hit pos="58" gap="57" motif="motif_1" pvalue="3.4e-08" strand="forward" match="+++++ ++ ++++++++++"/>
+				<hit pos="54" gap="53" motif="motif_1" pvalue="3.8e-08" strand="forward" match="++++++++++++ +++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_6" db="db_1" num="6" name="deop2" comment="7 60" length="105">
-			<score strand="both" combined_pvalue="1.49e-03" evalue="0.027"/>
+			<score strand="both" combined_pvalue="7.86e-04" evalue="0.014"/>
 			<seg start="1">
 				<data>
 AGTGAATTATTTGAACCAGATCGCATTACAGTGATGCAAACTTGTAAGTAGATTTCCTTAATTGTGATGTGTATC
-GAAGTGTGTTGCGGAGTAGATGTTAGAATA
 				</data>
-				<hit pos="10" gap="9" motif="motif_1" pvalue="2.1e-06" strand="forward" match="+++++ ++++ ++ ++ ++"/>
-				<hit pos="60" gap="31" motif="motif_1" pvalue="1.1e-06" strand="reverse" match="++++++++ +++ ++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_1" db="db_1" num="1" name="ce1cg" comment="17 61" length="105">
-			<score strand="both" combined_pvalue="1.65e-03" evalue="0.03"/>
-			<seg start="1">
-				<data>
-TAATGTTTGTGCTGGTTTTTGTGGCATCGGGCGAGAATAGCGCGTGGTGTGAAAGACTGTTTTTTTGATCGTTTT
-CACAAAAATGGAAGTCCACAGTCTTGACAG
-				</data>
-				<hit pos="17" gap="16" motif="motif_1" pvalue="4.3e-06" strand="reverse" match="+++++++ +++++ +++++"/>
-				<hit pos="64" gap="28" motif="motif_1" pvalue="1.2e-06" strand="forward" match="++++++++ + ++++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_12" db="db_1" num="12" name="malt" comment="41" length="105">
-			<score strand="both" combined_pvalue="1.97e-03" evalue="0.036"/>
-			<seg start="1">
-				<data>
-GATCAGCGTCGTTTTAGGTGAGTTGTTAATAAAGATTTGGAATTGTGACACAGTGCAAATTCAGACACATAAAAA
-				</data>
-				<hit pos="41" gap="40" motif="motif_1" pvalue="1.2e-06" strand="reverse" match="++++++++++  + +++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_13" db="db_1" num="13" name="ompa" comment="48" length="105">
-			<score strand="both" combined_pvalue="1.97e-03" evalue="0.036"/>
-			<seg start="1">
-				<data>
-GCTGACAAAAAAGATTAAACATACCTTATACAAGACTTTTTTTTCATATGCCTGACGGAGTTCACACTTGTAAGT
-				</data>
-				<hit pos="51" gap="50" motif="motif_1" pvalue="1.2e-06" strand="forward" match="+ +++  +++ ++++++++"/>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="5.5e-07" strand="forward" match="++++++++++++++ ++ ++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_4" db="db_1" num="4" name="crp" comment="63" length="105">
-			<score strand="both" combined_pvalue="2.40e-03" evalue="0.043"/>
+			<score strand="both" combined_pvalue="1.15e-03" evalue="0.021"/>
 			<seg start="1">
 				<data>
 CACAAAGCGAAAGCTATGCTAAAACAGTCAGGATGCTACAGTAATACATTGATGTACTGCATGTATGCAAAGGAC
 GTCACATTACCGTGCAGTACAGTTGATAGC
 				</data>
-				<hit pos="66" gap="65" motif="motif_1" pvalue="1.5e-06" strand="forward" match="+++ +  +++++++++ ++"/>
+				<hit pos="62" gap="61" motif="motif_1" pvalue="6.9e-07" strand="forward" match="+ +++++ ++ +++++++++"/>
 			</seg>
 		</sequence>
-		<sequence id="seq_1_7" db="db_1" num="7" name="gale" comment="42" length="105">
-			<score strand="both" combined_pvalue="2.48e-03" evalue="0.045"/>
+		<sequence id="seq_1_1" db="db_1" num="1" name="ce1cg" comment="17 61" length="105">
+			<score strand="both" combined_pvalue="1.17e-03" evalue="0.021"/>
 			<seg start="1">
 				<data>
-GCGCATAAAAAACGGCTAAATTCTTGTGTAAACGATTCCACTAATTTATTCCATGTCACACTTTTCGCATCTTTG
+TAATGTTTGTGCTGGTTTTTGTGGCATCGGGCGAGAATAGCGCGTGGTGTGAAAGACTGTTTTTTTGATCGTTTT
+CACAAAAATGGAAGTCCACAGTCTTGACAG
 				</data>
-				<hit pos="45" gap="44" motif="motif_1" pvalue="1.5e-06" strand="forward" match="+++  ++++++++++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_11" db="db_1" num="11" name="malk" comment="29 61" length="105">
-			<score strand="both" combined_pvalue="8.72e-03" evalue="0.16"/>
-			<seg start="1">
-				<data>
-GGAGGAGGCGGGAGGATGAGAACACGGCTTCTGTGAACTAAACCGAGGTCATGTAAGGAATTTCGTGATGTTGCT
-TGCAAAAATCGTGGCGATTTTATGTGCGCA
-				</data>
-				<hit pos="61" gap="60" motif="motif_1" pvalue="1.7e-05" strand="reverse" match="+++ ++++ ++ +++ +++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_5" db="db_1" num="5" name="cya" comment="50" length="105">
-			<score strand="both" combined_pvalue="8.94e-03" evalue="0.16"/>
-			<seg start="1">
-				<data>
-ACGGTGCTACACTTGTATGTAGCGCATCTTTCTTTACGGTCAATCAGCAAGGTGTTAAATTGATCACGTTTTAGA
-				</data>
-				<hit pos="50" gap="49" motif="motif_1" pvalue="6.8e-06" strand="reverse" match="+ ++++ + ++ +++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_3" db="db_1" num="3" name="bglr1" comment="76" length="105">
-			<score strand="both" combined_pvalue="9.18e-03" evalue="0.17"/>
-			<seg start="76">
-				<data>
-AACTGTGAGCATGGTCATATTTTTATCAAT
-				</data>
-				<hit pos="79" gap="78" motif="motif_1" pvalue="6.8e-06" strand="forward" match="+++++++  +++++ + ++"/>
+				<hit pos="20" gap="19" motif="motif_1" pvalue="8.5e-07" strand="reverse" match="++++ +++++++++++ +++"/>
+				<hit pos="60" gap="20" motif="motif_1" pvalue="1.3e-06" strand="forward" match="+++ +++++ ++ + +++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_16" db="db_1" num="16" name="pbr322" comment="53" length="105">
-			<score strand="both" combined_pvalue="9.63e-03" evalue="0.17"/>
+			<score strand="both" combined_pvalue="1.67e-03" evalue="0.03"/>
 			<seg start="1">
 				<data>
 CTGGCTTAACTATGCGGCATCAGAGCAGATTGTACTGAGAGTGCACCATATGCGGTGTGAAATACCGCACAGATG
 				</data>
-				<hit pos="53" gap="52" motif="motif_1" pvalue="1.3e-05" strand="reverse" match="  ++++++ ++  ++++++"/>
+				<hit pos="56" gap="55" motif="motif_1" pvalue="1.7e-06" strand="reverse" match="+++++ ++   +++++ ++ "/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_12" db="db_1" num="12" name="malt" comment="41" length="105">
+			<score strand="both" combined_pvalue="2.43e-03" evalue="0.044"/>
+			<seg start="1">
+				<data>
+GATCAGCGTCGTTTTAGGTGAGTTGTTAATAAAGATTTGGAATTGTGACACAGTGCAAATTCAGACACATAAAAA
+				</data>
+				<hit pos="44" gap="43" motif="motif_1" pvalue="1.6e-06" strand="reverse" match="+++++++  +++++++++ +"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_13" db="db_1" num="13" name="ompa" comment="48" length="105">
+			<score strand="both" combined_pvalue="2.65e-03" evalue="0.048"/>
+			<seg start="1">
+				<data>
+GCTGACAAAAAAGATTAAACATACCTTATACAAGACTTTTTTTTCATATGCCTGACGGAGTTCACACTTGTAAGT
+				</data>
+				<hit pos="47" gap="46" motif="motif_1" pvalue="1.7e-06" strand="forward" match="+++ + ++++ +++ +++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_15" db="db_1" num="15" name="uxu1" comment="17" length="105">
-			<score strand="both" combined_pvalue="1.36e-02" evalue="0.25"/>
+			<score strand="both" combined_pvalue="3.38e-03" evalue="0.061"/>
 			<seg start="1">
 				<data>
 CCCATGAGAGTGAAATTGTTGTGATGTGGTTAACCCAATTAGAATTCGGGATTGACATGTCTTACCAAAAGGTAG
 				</data>
-				<hit pos="17" gap="16" motif="motif_1" pvalue="1.4e-05" strand="reverse" match="+ ++++++ ++++ + ++ "/>
+				<hit pos="20" gap="19" motif="motif_1" pvalue="2.8e-06" strand="reverse" match="+++++ ++++++ ++  +++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_5" db="db_1" num="5" name="cya" comment="50" length="105">
+			<score strand="both" combined_pvalue="3.71e-03" evalue="0.067"/>
+			<seg start="1">
+				<data>
+ACGGTGCTACACTTGTATGTAGCGCATCTTTCTTTACGGTCAATCAGCAAGGTGTTAAATTGATCACGTTTTAGA
+				</data>
+				<hit pos="53" gap="52" motif="motif_1" pvalue="2.5e-06" strand="reverse" match="+++ + ++ + +++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_9" db="db_1" num="9" name="lac" comment="9 80" length="105">
+			<score strand="both" combined_pvalue="4.99e-03" evalue="0.09"/>
+			<seg start="1">
+				<data>
+AACGCAATTAATGTGAGTTAGCTCACTCATTAGGCACCCCAGGCTTTACACTTTATGCTTCCGGCTCGTATGTTG
+				</data>
+				<hit pos="12" gap="11" motif="motif_1" pvalue="4.3e-06" strand="reverse" match="+++++  + + ++++  +++"/>
+			</seg>
+			<seg start="76">
+				<data>
+TGTGGAATTGTGAGCGGATAACAATTTCAC
+				</data>
+				<hit pos="76" gap="44" motif="motif_1" pvalue="6.1e-06" strand="reverse" match="++++  ++ +++ +++ +++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_14" db="db_1" num="14" name="tnaa" comment="71 " length="105">
-			<score strand="both" combined_pvalue="1.56e-02" evalue="0.28"/>
+			<score strand="both" combined_pvalue="5.06e-03" evalue="0.091"/>
 			<seg start="1">
 				<data>
 TTTTTTAAACATTAAAATTCTTACGTAATTTATAATCTTTAAAAAAAGCATTTAATATTGCTCCCCGAACGATTG
 TGATTCGATTCACATTTAAACAATTTCAGA
 				</data>
-				<hit pos="74" gap="73" motif="motif_1" pvalue="2.2e-05" strand="forward" match="++++++ +   +++++ ++"/>
+				<hit pos="74" gap="73" motif="motif_1" pvalue="6.1e-06" strand="reverse" match="+++++   + ++++++++++"/>
 			</seg>
 		</sequence>
-		<sequence id="seq_1_17" db="db_1" num="17" name="trn9cat" comment="1 84" length="105">
-			<score strand="both" combined_pvalue="1.62e-02" evalue="0.29"/>
-			<seg start="76">
-				<data>
-TTTGGCGAAAATGAGACGTTGATCGGCACG
-				</data>
-				<hit pos="84" gap="83" motif="motif_1" pvalue="1.4e-05" strand="reverse" match="++ ++ +++++ +++++  "/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_9" db="db_1" num="9" name="lac" comment="9 80" length="105">
-			<score strand="both" combined_pvalue="2.63e-02" evalue="0.47"/>
+		<sequence id="seq_1_11" db="db_1" num="11" name="malk" comment="29 61" length="105">
+			<score strand="both" combined_pvalue="5.97e-03" evalue="0.11"/>
 			<seg start="1">
 				<data>
-AACGCAATTAATGTGAGTTAGCTCACTCATTAGGCACCCCAGGCTTTACACTTTATGCTTCCGGCTCGTATGTTG
-TGTGGAATTGTGAGCGGATAACAATTTCAC
+GGAGGAGGCGGGAGGATGAGAACACGGCTTCTGTGAACTAAACCGAGGTCATGTAAGGAATTTCGTGATGTTGCT
+TGCAAAAATCGTGGCGATTTTATGTGCGCA
 				</data>
-				<hit pos="12" gap="11" motif="motif_1" pvalue="3.2e-05" strand="forward" match="++++++  ++ ++++ +++"/>
-				<hit pos="73" gap="42" motif="motif_1" pvalue="2.9e-05" strand="reverse" match="+++++++  ++ + + +++"/>
+				<hit pos="64" gap="63" motif="motif_1" pvalue="1.1e-05" strand="reverse" match=" ++++ ++ + + +++ +++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_3" db="db_1" num="3" name="bglr1" comment="76" length="105">
+			<score strand="both" combined_pvalue="7.62e-03" evalue="0.14"/>
+			<seg start="76">
+				<data>
+AACTGTGAGCATGGTCATATTTTTATCAAT
+				</data>
+				<hit pos="79" gap="78" motif="motif_1" pvalue="5.6e-06" strand="reverse" match="+++++ +  +++++ +++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_7" db="db_1" num="7" name="gale" comment="42" length="105">
+			<score strand="both" combined_pvalue="1.70e-02" evalue="0.31"/>
+			<seg start="1">
+				<data>
+GCGCATAAAAAACGGCTAAATTCTTGTGTAAACGATTCCACTAATTTATTCCATGTCACACTTTTCGCATCTTTG
+				</data>
+				<hit pos="41" gap="40" motif="motif_1" pvalue="1.4e-05" strand="forward" match=" ++++++   ++++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_18" db="db_1" num="18" name="tdc" comment="78" length="105">
-			<score strand="both" combined_pvalue="3.20e-02" evalue="0.58"/>
-			<seg start="76">
-				<data>
-TAATTTGTGAGTGGTCGCACATATCCTGTT
-				</data>
-				<hit pos="79" gap="78" motif="motif_1" pvalue="2.9e-05" strand="forward" match="++++ + + ++++ +++++"/>
-			</seg>
+			<score strand="both" combined_pvalue="1.49e-01" evalue="2.7"/>
 		</sequence>
 	</sequences>
-	<runtime cycles="58287" seconds="0.058"/>
+	<runtime cycles="57311" seconds="0.057"/>
 </mast>

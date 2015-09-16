@@ -198,6 +198,8 @@ extern void print_sp_matrix (
 typedef struct seed_packet {
   double score;         // the score for the seed       
   int width;            // width of the seed
+  int iseq;		// index of seed sequence
+  int ipos;		// offset into seed sequence
   int num_seed_packets; // the total number of seeds
   char seed[MAXSITE];   // the seed sequence
 } SEED_PACKET;

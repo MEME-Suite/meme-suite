@@ -665,7 +665,7 @@ void shuffle_cols(
 {
   int i, j, imotif;
 
-  srand48(0);
+  srand_mt(0);
 
   for (imotif=0; imotif<nmotifs; imotif++) {
     double tmp[MAXSITE+1][MAXALPH+1];	/* temporary logodds matrix */
@@ -681,8 +681,8 @@ void shuffle_cols(
 
     /* do 50 random swaps to permute list */
     for (i=0; i < 50; i++) {
-      int c1 = (int) (w * drand48());
-      int c2 = (int) (w * drand48());
+      int c1 = (int) (w * drand_mt());
+      int c2 = (int) (w * drand_mt());
       SWAP(int, permute[c1], permute[c2]);
     }
 

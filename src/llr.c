@@ -81,6 +81,7 @@ typedef struct distr {
 } DISTR;
 static int ndistrs = -1;	/* largest N for which distr known */
 static DISTR *distrs = NULL;	/* array of distributions for N = [1..ndistrs]*/
+static double *dd = NULL;		// alphabet distribution
 
 /************************************************************************/
 /*
@@ -182,7 +183,6 @@ double *llr_distr(
   int n;				/* index over samples */
   int k;				/* other index */
   int I;				/* LLR */
-  double dd_sum;			/* sum of dd */
   int **IP;				/* I'_i[n] */
   int *minI=NULL;			/* minimum intermediate value of I */
   int *maxI=NULL;			/* maximum intermediate value of I */
@@ -198,10 +198,6 @@ double *llr_distr(
   create_2array(logP, double, A, N+1);
   Resize(minI, N+1, int);
   Resize(maxI, N+1, int);
-
-  /* make sure distribution sums to 1.0 and has no 0's */
-  for (i=dd_sum=0; i<A; i++) dd_sum += dd[i] + EPSILON;
-  for (i=0; i<A; i++) dd[i] = (dd[i]+EPSILON)/dd_sum;
 
   /* compute N! */
   logNfact = 0;
@@ -483,7 +479,7 @@ double *brute(
 		range 	desired number of values in range
 		frac	speedup factor
 		alength	number of letters in alphabet
-		dd[]	alphabet frequency distribution
+		back[]	alphabet frequency distribution
 
 	Computes the distributions on the fly only as needed.
 	Range should be the same each time get_llr_pv is called.
@@ -499,7 +495,7 @@ double get_llr_pv(
   int range,				/* desired range for resolution */
   double frac,				/* speedup factor */
   int alength,				/* length of alphabet */
-  double *dd 				/* alphabet frequency distribution */
+  double *back				/* alphabet frequency distribution */
 )
 {
   int i, N;
@@ -510,6 +506,15 @@ double get_llr_pv(
   double alpha;				/* scale factor used */
 
   if (n<=1) return 0.0;			/* only one site p-value = 1.0 */
+
+  // Adjust the background distribution to make sure it
+  // sums to 1 and has no 0's if first time called.
+  if (ndistrs == -1) {
+    double dd_sum;			/* sum of dd */
+    Resize(dd, alength, double);	// adjusted distribution
+    for (i=dd_sum=0; i<alength; i++) dd_sum += back[i] + EPSILON;
+    for (i=0; i<alength; i++) dd[i] = (back[i]+EPSILON)/dd_sum;
+  }
 
   /* return geometric mean if N is not integral */
   if ( (n0=floor(n)) != (n1=ceil(n)) )

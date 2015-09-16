@@ -74,7 +74,7 @@
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
 		<host>IMB12-009806-LT</host>
-		<when>Fri Sep 11 11:27:47 2015</when>
+		<when>Wed Sep 16 19:47:55 2015</when>
 	</model>
 	<alphabet type="nucleotide" bg_source="preset">
 		<letter symbol="A" bg_value="0.274"/>
@@ -82,13 +82,13 @@
 		<letter symbol="G" bg_value="0.225"/>
 		<letter symbol="T" bg_value="0.274"/>
 	</alphabet>
-	<motifs source="meme/meme.crp0.oops" name="meme/meme.crp0.oops" last_mod_date="Fri Sep 11 11:27:47 2015">
+	<motifs source="meme/meme.crp0.oops" name="meme/meme.crp0.oops" last_mod_date="Wed Sep 16 19:41:23 2015">
 		<motif id="motif_1" num="1" name="1" width="15" best_f="GTGACCCGGTTCACA" best_r="TGTGAACCGGGTCAC"/>
 		<motif id="motif_2" num="2" name="2" width="11" best_f="CGCATAACAAA" best_r="TTTGTTATGCG"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.36"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="common/crp0.s" name="common/crp0.s" last_mod_date="Fri Sep 11 11:27:47 2015" seq_count="18" residue_count="1890" type="nucleotide"/>
+		<database id="db_1" num="1" source="common/crp0.s" name="common/crp0.s" last_mod_date="Fri Jul 31 14:51:11 2015" seq_count="18" residue_count="1890" type="nucleotide"/>
 		<sequence id="seq_1_2" db="db_1" num="2" name="ara" comment="17 55" length="105">
 			<score strand="both" combined_pvalue="1.96e-06" evalue="3.5e-05"/>
 			<seg start="1">
@@ -277,5 +277,5 @@ CCCATGAGAGTGAAATTGTTGTGATGTGGTTAACCCAATTAGAATTCGGGATTGACATGTCTTACCAAAAGGTAG
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="58385" seconds="0.058"/>
+	<runtime cycles="57157" seconds="0.057"/>
 </mast>

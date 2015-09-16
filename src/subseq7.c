@@ -331,7 +331,7 @@ void subseq7(
 
   if (TRACE){
     printf("Tested %d possible starts...\n", n_starts);
-    }
+  }
 
   myfree(maxima);
 } // subseq7
@@ -758,11 +758,11 @@ int align_top_subsequences(
 	  char seq[MAXSITE+1];
 	  r2seq(seq, eseq, w);
 	  fprintf(stdout, 
-	    "( %3d %3d ) ( %*.*s ) %.*s score %8.3f nsites0 %6d\n",
+	    "( %3d %3d ) ( %*.*s ) %.*s score %.17f nsites0 %6d\n",
 	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -score, nsites0);
 	} else {
 	  fprintf(stdout, 
-	    "l_off %3d w %d score %8.3f nsites0 %6d\n",
+	    "l_off %3d w %d score %.17f nsites0 %6d\n",
 	    iseq, w, -score, nsites0);
 	}
       }

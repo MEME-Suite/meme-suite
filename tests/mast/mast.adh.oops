@@ -74,7 +74,7 @@
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
 		<host>IMB12-009806-LT</host>
-		<when>Fri Sep 11 11:27:55 2015</when>
+		<when>Wed Sep 16 19:48:04 2015</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.073"/>
@@ -98,541 +98,538 @@
 		<letter symbol="W" bg_value="0.013"/>
 		<letter symbol="Y" bg_value="0.033"/>
 	</alphabet>
-	<motifs source="meme/meme.adh.oops" name="meme/meme.adh.oops" last_mod_date="Fri Sep 11 11:27:54 2015">
-		<motif id="motif_1" num="1" name="1" width="15" best_f="KVVLITGCSCGIGKA"/>
-		<motif id="motif_2" num="2" name="2" width="16" best_f="SVYSASKFAVRMLTRS"/>
-		<correlation motif_a="motif_1" motif_b="motif_2" value="0.21"/>
+	<motifs source="meme/meme.adh.oops" name="meme/meme.adh.oops" last_mod_date="Wed Sep 16 19:41:33 2015">
+		<motif id="motif_1" num="1" name="1" width="21" best_f="GKVVLITGCSSGIGKATAKHL"/>
+		<motif id="motif_2" num="2" name="2" width="29" best_f="MPWPGYSPYSASKFAVRMLTRSMQHEYRP"/>
+		<correlation motif_a="motif_1" motif_b="motif_2" value="0.28"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="common/adh.s" name="common/adh.s" last_mod_date="Fri Sep 11 11:27:55 2015" seq_count="33" residue_count="9996" type="amino-acid"/>
-		<sequence id="seq_1_22" db="db_1" num="22" name="YRTP_BACSU" comment="HYPOTHETICAL 25.3 KD PROTEIN IN RTP 5'REGION (ORF238)" length="238">
-			<score strand="both" combined_pvalue="4.72e-23" evalue="1.6e-21"/>
-			<seg start="1">
-				<data>
-MQSLQHKTALITGGGRGIGRATALALAKEGVNIGLIGRTSANVEKVAEEVKALGVKAAFAAADVKDADQVNQAVA
-				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="3.7e-14" match="+++++++++++++++"/>
-			</seg>
-			<seg start="151">
-				<data>
-VTSAYSASKFAVLGLTESLMQEVRKHNIRVSALTPSTVASDMSIELNLTDGNPEKVMQPEDLAEYMVAQLKLDPR
-				</data>
-				<hit pos="153" gap="131" motif="motif_2" pvalue="4.5e-16" match="++++++++++ +++++"/>
-			</seg>
-		</sequence>
+		<database id="db_1" num="1" source="common/adh.s" name="common/adh.s" last_mod_date="Fri Jul 31 14:51:11 2015" seq_count="33" residue_count="9996" type="amino-acid"/>
 		<sequence id="seq_1_8" db="db_1" num="8" name="BUDC_KLETE" comment="ACETOIN(DIACETYL) REDUCTASE (EC 1.1.1.5) (ACETOIN DEHYDROGENASE)" length="241">
-			<score strand="both" combined_pvalue="3.14e-22" evalue="1e-20"/>
+			<score strand="both" combined_pvalue="1.12e-32" evalue="3.7e-31"/>
 			<seg start="1">
 				<data>
 MQKVALVTGAGQGIGKAIALRLVKDGFAVAIADYNDATATAVAAEINQAGGRAVAIKVDVSRRDQVFAAVEQARK
 				</data>
-				<hit pos="3" gap="2" motif="motif_1" pvalue="1.9e-15" match="+++++++++++++++"/>
+				<hit pos="2" gap="1" motif="motif_1" pvalue="1.2e-18" match="+++++++++++++++++++++"/>
 			</seg>
 			<seg start="76">
 				<data>
 ALGGFNVIVNNAGIAPSTPIESITEEIVDRVYNINVKGVIWGMQAAVEAFKKEGHGGKIVNACSQAGHVGNPELA
 VYSSSKFAVRGLTQTAARDLAPLGITVNGFCPGIVKTPMWAEIDRQCRKRRANRWATARLNLPNASPLAACRSLK
 				</data>
-				<hit pos="150" gap="132" motif="motif_2" pvalue="5.9e-14" match="++++++++++++++++"/>
+				<hit pos="144" gap="121" motif="motif_2" pvalue="2.4e-21" match="+++++++++++++++++++++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_22" db="db_1" num="22" name="YRTP_BACSU" comment="HYPOTHETICAL 25.3 KD PROTEIN IN RTP 5'REGION (ORF238)" length="238">
+			<score strand="both" combined_pvalue="1.03e-27" evalue="3.4e-26"/>
+			<seg start="1">
+				<data>
+MQSLQHKTALITGGGRGIGRATALALAKEGVNIGLIGRTSANVEKVAEEVKALGVKAAFAAADVKDADQVNQAVA
+				</data>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="5.5e-17" match="+++++++++++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+QVKEQLGDIDILINNAGISKFGGFLDLSADEWENIIQVNLMGVYHVTRAVLPEMIERKAGDIINISSTAGQRGAA
+VTSAYSASKFAVLGLTESLMQEVRKHNIRVSALTPSTVASDMSIELNLTDGNPEKVMQPEDLAEYMVAQLKLDPR
+				</data>
+				<hit pos="147" gap="120" motif="motif_2" pvalue="6.1e-18" match="++ + +++++++++++ ++++++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_21" db="db_1" num="21" name="YINL_LISMO" comment="HYPOTHETICAL 26.8 KD PROTEIN IN INLA 5'REGION (ORFA)" length="248">
-			<score strand="both" combined_pvalue="1.59e-19" evalue="5.2e-18"/>
+			<score strand="both" combined_pvalue="5.28e-27" evalue="1.7e-25"/>
 			<seg start="1">
 				<data>
 MTIKNKVIIITGASSGIGKATALLLAEKGAKLVLAARRVEKLEKIVQIIKANSGEAIFAKTDVTKREDNKKLVEL
 				</data>
-				<hit pos="6" gap="5" motif="motif_1" pvalue="8.1e-16" match="+++++++++++++++"/>
+				<hit pos="5" gap="4" motif="motif_1" pvalue="2.0e-18" match="+++++++++++++++++++ +"/>
 			</seg>
-			<seg start="151">
+			<seg start="76">
 				<data>
+AIERYGKVDAIFLNAGIMPNSPLSALKEDEWEQMIDINIKGVLNGIAAVLPSFIAQKSGHIIATSSVAGLKAYPG
 GAVYGATKWAVRDLMEVLRMESAQEGTNIRTATIYPAAINTELLETITDKETEQGMTSLYKQYGITPDRIASIVA
 				</data>
-				<hit pos="152" gap="131" motif="motif_2" pvalue="7.5e-11" match="+++++++++++ +++ "/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_2" db="db_1" num="2" name="3BHD_COMTE" comment="3-BETA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.51)" length="253">
-			<score strand="both" combined_pvalue="9.82e-19" evalue="3.2e-17"/>
-			<seg start="1">
-				<data>
-TNRLQGKVALVTGGASGVGLEVVKLLLGEGAKVAFSDINEAAGQQLAAELGERSMFVRHDVSSEADWTLVMAAVQ
-				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="1.5e-12" match="+++++++++++ +++"/>
-			</seg>
-			<seg start="76">
-				<data>
-RRLGTLNVLVNNAGILLPGDMETGRLEDFSRLLKINTESVFIGCQQGIAAMKETGGSIINMASVSSWLPIEQYAG
-YSASKAAVSALTRAAALSCRKQGYAIRVNSIHPDGIYTPMMQASLPKGVSKEMVLHDPKLNRAGRAYMPERIAQL
-				</data>
-				<hit pos="149" gap="127" motif="motif_2" pvalue="2.5e-13" match="++++++++++++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_11" db="db_1" num="11" name="DHII_HUMAN" comment="CORTICOSTEROID 11-BETA-DEHYDROGENASE (EC 1.1.1.146) (11-DH) (11-BETA- HYDROXYSTEROID DEHYDROGENASE) (11-BETA-HSD)" length="292">
-			<score strand="both" combined_pvalue="1.06e-18" evalue="3.5e-17"/>
-			<seg start="1">
-				<data>
-MAFMKKYLLPILGLFMAYYYYSANEEFRPEMLQGKKVIVTGASKGIGREMAYHLAKMGAHVVVTARSKETLQKVV
-				</data>
-				<hit pos="35" gap="34" motif="motif_1" pvalue="1.3e-13" match="+++++++++++++++"/>
-			</seg>
-			<seg start="151">
-				<data>
-TVAALPMLKQSNGSIVVVSSLAGKVAYPMVAAYSASKFALDGFFSSIRKEYSVSRVNVSITLCVLGLIDTETAMK
-				</data>
-				<hit pos="181" gap="131" motif="motif_2" pvalue="2.2e-12" match="+++++++++++++ ++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_9" db="db_1" num="9" name="DHES_HUMAN" comment="ESTRADIOL 17 BETA-DEHYDROGENASE (EC 1.1.1.62) (20 ALPHA-HYDROXYSTEROID DEHYDROGENASE) (E2DH) (17-BETA-HSD) (PLACENTAL 17-BETA-HYDROXYSTEROID DEHYDROGENASE)" length="327">
-			<score strand="both" combined_pvalue="1.71e-18" evalue="5.7e-17"/>
-			<seg start="1">
-				<data>
-ARTVVLITGCSSGIGLHLAVRLASDPSQSFKVYATLRDLKTQGRLWEAARALACPPGSLETLQLDVRDSKSVAAA
-				</data>
-				<hit pos="3" gap="2" motif="motif_1" pvalue="2.1e-12" match=" +++++++++++++ "/>
-			</seg>
-			<seg start="76">
-				<data>
-RERVTEGRVDVLVCNAGLGLLGPLEALGEDAVASVLDVNVVGTVRMLQAFLPDMKRRGSGRVLVTGSVGGLMGLP
-				</data>
-				<hit pos="135" gap="117" motif="motif_1" pvalue="3.1e-05" match=" +++++++ +++   "/>
-			</seg>
-			<seg start="151">
-				<data>
-FNDVYCASKFALEGLCESLAVLLLPFGVHLSLIECGPVHTAFMEKVLGSPEEVLDRTDIHTFHRFYQYLAHSKQV
-				</data>
-				<hit pos="153" gap="3" motif="motif_2" pvalue="1.8e-13" match=" +++++++++++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_25" db="db_1" num="25" name="DHB3_HUMAN" comment="no comment" length="310">
-			<score strand="both" combined_pvalue="1.88e-17" evalue="6.2e-16"/>
-			<seg start="1">
-				<data>
-MGDVLEQFFILTGLLVCLACLAKCVRFSRCVLLNYYKVLPKSFLRSMGQWAVITGAGDGIGKAYSFELAKRGLNV
-				</data>
-				<hit pos="49" gap="48" motif="motif_1" pvalue="1.5e-12" match="+++++++++ +++++"/>
-			</seg>
-			<seg start="151">
-				<data>
-QSLIHCNITSVVKMTQLILKHMESRQKGLILNISSGIALFPWPLYSMYSASKAFVCAFSKALQEEYKAKEVIIQV
-				</data>
-				<hit pos="196" gap="132" motif="motif_2" pvalue="3.3e-12" match="++++++++++++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_20" db="db_1" num="20" name="RIDH_KLEAE" comment="RIBITOL 2-DEHYDROGENASE (EC 1.1.1.56) (RDH)" length="249">
-			<score strand="both" combined_pvalue="2.40e-17" evalue="7.9e-16"/>
-			<seg start="1">
-				<data>
-MKHSVSSMNTSLSGKVAAITGAASGIGLECARTLLGAGAKVVLIDREGEKLNKLVAELGENAFALQVDLMQADQV
-				</data>
-				<hit pos="15" gap="14" motif="motif_1" pvalue="1.9e-12" match="+++ +++++++++++"/>
-			</seg>
-			<seg start="151">
-				<data>
-VVPVIWEPVYTASKFAVQAFVHTTRRQVAQYGVRVGAVLPGPVVTALLDDWPKAKMDEALANGSLMQPIEVAESV
-				</data>
-				<hit pos="158" gap="128" motif="motif_2" pvalue="5.3e-12" match="++++++++++++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_13" db="db_1" num="13" name="ENTA_ECOLI" comment="2,3-DIHYDRO-2,3-DIHYDROXYBENZOATE DEHYDROGENASE (EC 1.3.1.28)" length="248">
-			<score strand="both" combined_pvalue="3.92e-17" evalue="1.3e-15"/>
-			<seg start="1">
-				<data>
-MDFSGKNVWVTGAGKGIGYATALAFVEAGAKVTGFDQAFTQEQYPFATEVMDVADAAQVAQVCQRLLAETERLDA
-				</data>
-				<hit pos="6" gap="5" motif="motif_1" pvalue="7.7e-14" match="+++++++++++++++"/>
-			</seg>
-			<seg start="76">
-				<data>
-LVNAAGILRMGATDQLSKEDWQQTFAVNVGGAFNLFQQTMNQFRRQRGGAIVTVASDAAHTPRIGMSAYGASKAA
-LKSLALSVGLELAGSGVRCNVVSPGSTDTDMQRTLWVSDDAEEQRIRGFGEQFKLGIPLGKIARPQEIANTILFL
-				</data>
-				<hit pos="142" gap="121" motif="motif_2" pvalue="2.2e-10" match="+++++++++++++  +"/>
+				<hit pos="146" gap="120" motif="motif_2" pvalue="7.9e-16" match=" ++++++++ +++++++ +++ ++++ ++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_28" db="db_1" num="28" name="FVT1_HUMAN" comment="no comment" length="332">
-			<score strand="both" combined_pvalue="7.40e-17" evalue="2.4e-15"/>
+			<score strand="both" combined_pvalue="3.04e-26" evalue="1e-24"/>
 			<seg start="1">
 				<data>
 MLLLAAAFLVAFVLLLYMVSPLISPKPLALPGAHVVVTGGSSGIGKCIAIECYKQGAFITLVARNEDKLLQAKKE
 				</data>
-				<hit pos="33" gap="32" motif="motif_1" pvalue="1.0e-11" match=" ++++++++++++++"/>
+				<hit pos="32" gap="31" motif="motif_1" pvalue="7.5e-15" match="+ +++++++++++++++++++"/>
 			</seg>
 			<seg start="151">
 				<data>
 YPSRAVITTMKERRVGRIVFVSSQAGQLGLFGFTAYSASKFAIRGLAEALQMEVKPYNVYITVAYPPDTDTPGFA
 				</data>
-				<hit pos="184" gap="136" motif="motif_2" pvalue="1.7e-12" match="+++++++++++++ ++"/>
+				<hit pos="178" gap="125" motif="motif_2" pvalue="6.7e-19" match=" ++++++++++++++++++ +++++++++"/>
 			</seg>
 		</sequence>
-		<sequence id="seq_1_1" db="db_1" num="1" name="2BHD_STREX" comment="20-BETA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.53)" length="255">
-			<score strand="both" combined_pvalue="1.17e-16" evalue="3.9e-15"/>
+		<sequence id="seq_1_11" db="db_1" num="11" name="DHII_HUMAN" comment="CORTICOSTEROID 11-BETA-DEHYDROGENASE (EC 1.1.1.146) (11-DH) (11-BETA- HYDROXYSTEROID DEHYDROGENASE) (11-BETA-HSD)" length="292">
+			<score strand="both" combined_pvalue="3.25e-26" evalue="1.1e-24"/>
 			<seg start="1">
 				<data>
-MNDLSGKTVIITGGARGLGAEAARQAVAAGARVVLADVLDEEGAATARELGDAARYQHLDVTIEEDWQRVVAYAR
+MAFMKKYLLPILGLFMAYYYYSANEEFRPEMLQGKKVIVTGASKGIGREMAYHLAKMGAHVVVTARSKETLQKVV
 				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="9.2e-12" match="+++++++++++++ +"/>
-			</seg>
-			<seg start="76">
-				<data>
-EEFGSVDGLVNNAGISTGMFLETESVERFRKVVDINLTGVFIGMKTVIPAMKDAGGGSIVNISSAAGLMGLALTS
-SYGASKWGVRGLSKLAAVELGTDRIRVNSVHPGMTYTPMTAETGIRQGEGNYPNTPMGRVGNEPGEIAGAVVKLL
-				</data>
-				<hit pos="150" gap="128" motif="motif_2" pvalue="5.3e-12" match="+++++++++++++++ "/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_32" db="db_1" num="32" name="RFBB_NEIGO" comment="no comment" length="346">
-			<score strand="both" combined_pvalue="2.92e-16" evalue="9.6e-15"/>
-			<seg start="1">
-				<data>
-MQTEGKKNILVTGGAGFIGSAVVRHIIQNTRDSVVNLDKLTYAGNLESLTDIADNPRYAFEQVDICDRAELDRVF
-				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="2.9e-11" match="++++++++++ ++ +"/>
+				<hit pos="34" gap="33" motif="motif_1" pvalue="2.1e-17" match="+++++++++++++++++++++"/>
 			</seg>
 			<seg start="151">
 				<data>
-DLFTETTPYAPSSPYSASKAAADHLVRAWQRTYRLPSIVSNCSNNYGPRQFPEKLIPLMILNALSGKPLPVYGDG
+TVAALPMLKQSNGSIVVVSSLAGKVAYPMVAAYSASKFALDGFFSSIRKEYSVSRVNVSITLCVLGLIDTETAMK
 				</data>
-				<hit pos="163" gap="141" motif="motif_2" pvalue="2.2e-12" match="+++++++++ ++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_24" db="db_1" num="24" name="DHB2_HUMAN" comment="no comment" length="387">
-			<score strand="both" combined_pvalue="3.66e-16" evalue="1.2e-14"/>
-			<seg start="76">
-				<data>
-ELLPVDQKAVLVTGGDCGLGHALCKYLDELGFTVFAGVLNENGPGAEELRRTCSPRLSVLQMDITKPVQIKDAYS
-				</data>
-				<hit pos="83" gap="82" motif="motif_1" pvalue="3.3e-13" match="+++++++++++++++"/>
-			</seg>
-			<seg start="226">
-				<data>
-MERLASYGSSKAAVTMFSSVMRLELSKWGIKVASIQPGGFLTNIAGTSDKWEKLEKDILDHLPAEVQEDYGQDYI
-				</data>
-				<hit pos="230" gap="132" motif="motif_2" pvalue="2.0e-10" match="+++++++++++++++ "/>
+				<hit pos="175" gap="120" motif="motif_2" pvalue="3.3e-16" match="+++++++++++++++++++ ++ +++++ "/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_16" db="db_1" num="16" name="HDE_CANTR" comment="HYDRATASE-DEHYDROGENASE-EPIMERASE (HDE)" length="906">
-			<score strand="both" combined_pvalue="6.05e-16" evalue="2e-14"/>
+			<score strand="both" combined_pvalue="8.76e-26" evalue="2.9e-24"/>
 			<seg start="1">
 				<data>
 MSPVDFKDKVVIITGAGGGLGKYYSLEFAKLGAKVVVNDLGGALNGQGGNSKAADVVVDEIVKNGGVAVADYNNV
 				</data>
-				<hit pos="9" gap="8" motif="motif_1" pvalue="2.7e-11" match="++++++++++++++ "/>
+				<hit pos="8" gap="7" motif="motif_1" pvalue="3.5e-13" match="+++++++++++++++ + +++"/>
 			</seg>
 			<seg start="151">
 				<data>
 PAGLYGNFGQANYASAKSALLGFAETLAKEGAKYNIKANAIAPLARSRMTESILPPPMLEKLGPEKVAPLVLYLS
 				</data>
-				<hit pos="161" gap="137" motif="motif_2" pvalue="1.7e-07" match="+++ +++ ++ ++ ++"/>
+				<hit pos="155" gap="126" motif="motif_2" pvalue="7.7e-13" match="+++++++++ +++ ++ ++ ++++++ ++"/>
 			</seg>
 			<seg start="301">
 				<data>
 TNEARKLPANDASGAPTVSLKDKVVLITGAGAGLGKEYAKWFAKYGAKVVVNDFKDATKTVDEIKAAGGEAWPDQ
 				</data>
-				<hit pos="323" gap="146" motif="motif_1" pvalue="4.7e-13" match="+++++++++ +++++"/>
+				<hit pos="322" gap="138" motif="motif_1" pvalue="4.2e-17" match="++++++++++ ++++++++++"/>
 			</seg>
 			<seg start="451">
 				<data>
 NITSTSGIYGNFGQANYSSSKAGILGLSKTMAIEGAKNNIKVNIVAPHAETAMTLTIFREQDKNLYHADQVAPLL
 				</data>
-				<hit pos="465" gap="127" motif="motif_2" pvalue="4.0e-11" match="++++++++++ +++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_12" db="db_1" num="12" name="DHMA_FLAS1" comment="N-ACYLMANNOSAMINE 1-DEHYDROGENASE (EC 1.1.1.233) (NAM-DH) " length="270">
-			<score strand="both" combined_pvalue="7.02e-16" evalue="2.3e-14"/>
-			<seg start="1">
-				<data>
-TTAGVSRRPGRLAGKAAIVTGAAGGIGRATVEAYLREGASVVAMDLAPRLAATRYEEPGAIPIACDLADRAAIDA
-				</data>
-				<hit pos="15" gap="14" motif="motif_1" pvalue="2.9e-13" match="+++++++++++++++"/>
-			</seg>
-			<seg start="151">
-				<data>
-GSVNSFMAEPEAAAYVAAKGGVAMLTRAMAVDLARHGILVNMIAPGPVDVTGNNTGYSEPRLAEQVLDEVALGRP
-				</data>
-				<hit pos="163" gap="133" motif="motif_2" pvalue="9.4e-10" match="+++ ++++++ +++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_5" db="db_1" num="5" name="BA72_EUBSP" comment="7-ALPHA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.159) (BILE ACID 7-DEHYDROXYLASE) (BILE ACID-INDUCIBLE PROTEIN)" length="249">
-			<score strand="both" combined_pvalue="8.25e-16" evalue="2.7e-14"/>
-			<seg start="1">
-				<data>
-MNLVQDKVTIITGGTRGIGFAAAKIFIDNGAKVSIFGETQEEVDTALAQLKELYPEEEVLGFAPDLTSRDAVMAA
-				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="1.1e-12" match="++++++++ ++++++"/>
-			</seg>
-			<seg start="76">
-				<data>
-VGQVAQKYGRLDVMINNAGITSNNVFSRVSEEEFKHIMDINVTGVFNGAWCAYQCMKDAKKGVIINTASVTGIFG
-SLSGVGYPASKASVIGLTHGLGREIIRKNIRVVGVAPGVVNTDMTNGNPPEIMEGYLKALPMKRMLEPEEIANVY
-				</data>
-				<hit pos="144" gap="122" motif="motif_1" pvalue="4.7e-05" match=" ++ + ++ ++ ++ "/>
-				<hit pos="160" gap="1" motif="motif_1" pvalue="4.4e-06" match=" ++ + +   +++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_17" db="db_1" num="17" name="HDHA_ECOLI" comment="7-ALPHA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.159) (HSDH)" length="255">
-			<score strand="both" combined_pvalue="1.11e-15" evalue="3.7e-14"/>
-			<seg start="1">
-				<data>
-MFNSDNLRLDGKCAIITGAGAGIGKEIAITFATAGASVVVSDINADAANHVVDEIQQLGGQAFACRCDITSEQEL
-				</data>
-				<hit pos="12" gap="11" motif="motif_1" pvalue="6.8e-13" match="+++++++++ +++++"/>
-			</seg>
-			<seg start="151">
-				<data>
-NKNINMTSYASSKAAASHLVRNMAFDLGEKNIRVNGIAPGAILTDALKSVITPEIEQKMLQHTPIRRLGQPQDIA
-				</data>
-				<hit pos="157" gap="130" motif="motif_2" pvalue="7.2e-10" match="+++ +++++ +++++ "/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_14" db="db_1" num="14" name="FIXR_BRAJA" comment="FIXR PROTEIN" length="278">
-			<score strand="both" combined_pvalue="1.16e-15" evalue="3.8e-14"/>
-			<seg start="1">
-				<data>
-MGLDLPNDNLIRGPLPEAHLDRLVDAVNARVDRGEPKVMLLTGASRGIGHATAKLFSEAGWRIISCARQPFDGER
-				</data>
-				<hit pos="37" gap="36" motif="motif_1" pvalue="1.2e-12" match="++++ ++++++++++"/>
-			</seg>
-			<seg start="151">
-				<data>
-APILLAQGLFDELRAASGSIVNVTSIAGSRVHPFAGSAYATSKAALASLTRELAHDYAPHGIRVNAIAPGEIRTD
-				</data>
-				<hit pos="187" gap="135" motif="motif_2" pvalue="3.5e-10" match="+++  +++++ +++++"/>
+				<hit pos="459" gap="116" motif="motif_2" pvalue="4.3e-17" match="++++++++++++++++ +++++++ + ++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_19" db="db_1" num="19" name="NODG_RHIME" comment="NODULATION PROTEIN G (HOST-SPECIFICITY OF NODULATION PROTEIN C)" length="245">
-			<score strand="both" combined_pvalue="1.55e-15" evalue="5.1e-14"/>
+			<score strand="both" combined_pvalue="2.58e-25" evalue="8.5e-24"/>
 			<seg start="1">
 				<data>
 MFELTGRKALVTGASGAIGGAIARVLHAQGAIVGLHGTQIEKLETLATELGDRVKLFPANLANRDEVKALGQRAE
 				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="1.1e-09" match=" +++++++++ ++ +"/>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="1.0e-12" match="+ +++++++++ ++ ++++ +"/>
 			</seg>
 			<seg start="76">
 				<data>
 ADLEGVDILVNNAGITKDGLFLHMADPDWDIVLEVNLTAMFRLTREITQQMIRRRNGRIINVTSVAGAIGNPGQT
 NYCASKAGMIGFSKSLAQEIATRNITVNCVAPGFIESAMTDKLNHKQKEKIMVAIPIHRMGTGTEVASAVAYLAS
 				</data>
-				<hit pos="150" gap="128" motif="motif_2" pvalue="6.7e-13" match="++++++++++++++++"/>
+				<hit pos="144" gap="117" motif="motif_2" pvalue="8.2e-20" match="+++++++++++++++++++++++++++++"/>
 			</seg>
 		</sequence>
-		<sequence id="seq_1_26" db="db_1" num="26" name="DHCA_HUMAN" comment="no comment" length="276">
-			<score strand="both" combined_pvalue="1.21e-14" evalue="4e-13"/>
+		<sequence id="seq_1_9" db="db_1" num="9" name="DHES_HUMAN" comment="ESTRADIOL 17 BETA-DEHYDROGENASE (EC 1.1.1.62) (20 ALPHA-HYDROXYSTEROID DEHYDROGENASE) (E2DH) (17-BETA-HSD) (PLACENTAL 17-BETA-HYDROXYSTEROID DEHYDROGENASE)" length="327">
+			<score strand="both" combined_pvalue="2.70e-25" evalue="8.9e-24"/>
 			<seg start="1">
 				<data>
-SSGIHVALVTGGNKGIGLAIVRDLCRLFSGDVVLTARDVTRGQAAVQQLQAEGLSPRFHQLDIDDLQSIRALRDF
+ARTVVLITGCSSGIGLHLAVRLASDPSQSFKVYATLRDLKTQGRLWEAARALACPPGSLETLQLDVRDSKSVAAA
 				</data>
-				<hit pos="5" gap="4" motif="motif_1" pvalue="4.2e-13" match="+++++++++++++++"/>
+				<hit pos="2" gap="1" motif="motif_1" pvalue="2.5e-14" match="  +++++++++++++ ++ ++"/>
+			</seg>
+			<seg start="76">
+				<data>
+RERVTEGRVDVLVCNAGLGLLGPLEALGEDAVASVLDVNVVGTVRMLQAFLPDMKRRGSGRVLVTGSVGGLMGLP
+FNDVYCASKFALEGLCESLAVLLLPFGVHLSLIECGPVHTAFMEKVLGSPEEVLDRTDIHTFHRFYQYLAHSKQV
+				</data>
+				<hit pos="147" gap="124" motif="motif_2" pvalue="1.9e-18" match="++++ + ++++++++++++++++++ + +"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_25" db="db_1" num="25" name="DHB3_HUMAN" comment="no comment" length="310">
+			<score strand="both" combined_pvalue="3.04e-25" evalue="1e-23"/>
+			<seg start="1">
+				<data>
+MGDVLEQFFILTGLLVCLACLAKCVRFSRCVLLNYYKVLPKSFLRSMGQWAVITGAGDGIGKAYSFELAKRGLNV
+				</data>
+				<hit pos="48" gap="47" motif="motif_1" pvalue="1.1e-14" match="++++++++++ ++++++  ++"/>
 			</seg>
 			<seg start="151">
 				<data>
-PELQQKFRSETITEEELVGLMNKFVEDTKKGVHQKEGWPSSAYGVTKIGVTVLSRIHARKLSEQRKGDKILLNAC
+QSLIHCNITSVVKMTQLILKHMESRQKGLILNISSGIALFPWPLYSMYSASKAFVCAFSKALQEEYKAKEVIIQV
 				</data>
-				<hit pos="191" gap="171" motif="motif_2" pvalue="1.2e-08" match="++++ ++ +++ +++ "/>
+				<hit pos="190" gap="121" motif="motif_2" pvalue="5.4e-18" match="++++++++++++++++++++++++ +++ "/>
 			</seg>
 		</sequence>
-		<sequence id="seq_1_7" db="db_1" num="7" name="BPHB_PSEPS" comment="BIPHENYL-CIS-DIOL DEHYDROGENASE (EC 1.3.1.-)" length="275">
-			<score strand="both" combined_pvalue="1.25e-14" evalue="4.1e-13"/>
+		<sequence id="seq_1_10" db="db_1" num="10" name="DHGB_BACME" comment="GLUCOSE 1-DEHYDROGENASE B (EC 1.1.1.47)" length="262">
+			<score strand="both" combined_pvalue="1.61e-24" evalue="5.3e-23"/>
 			<seg start="1">
 				<data>
-MKLKGEAVLITGGASGLGRALVDRFVAEAKVAVLDKSAERLAELETDLGDNVLGIVGDVRSLEDQKQAASRCVAR
+MYKDLEGKVVVITGSSTGLGKSMAIRFATEKAKVVVNYRSKEDEANSVLEEEIKKVGGEAIAVKGDVTVESDVIN
 				</data>
-				<hit pos="6" gap="5" motif="motif_1" pvalue="2.9e-12" match=" ++++++++++++++"/>
+				<hit pos="7" gap="6" motif="motif_1" pvalue="5.5e-15" match="++++++++++ ++++++++++"/>
 			</seg>
 			<seg start="151">
 				<data>
-PLYTAAKQAIVGLVRELAFELAPYVRVNGVGPGGMNSDMRGPSSLGMGSKAISTVPLADMLKSVLPIGRMPEVEE
+KIPWPLFVHYAASKGGMKLMTETLALEYAPKGIRVNNIGPGAINTPINAEKFADPEQRADVESMIPMGYIGEPEE
 				</data>
-				<hit pos="151" gap="130" motif="motif_2" pvalue="1.7e-09" match="+ ++++++++++++++"/>
+				<hit pos="152" gap="124" motif="motif_2" pvalue="8.6e-17" match="+++++++++ +++++++ +++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_2" db="db_1" num="2" name="3BHD_COMTE" comment="3-BETA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.51)" length="253">
+			<score strand="both" combined_pvalue="2.94e-24" evalue="9.7e-23"/>
+			<seg start="1">
+				<data>
+TNRLQGKVALVTGGASGVGLEVVKLLLGEGAKVAFSDINEAAGQQLAAELGERSMFVRHDVSSEADWTLVMAAVQ
+				</data>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="5.0e-15" match="++++++++++++ +++ ++ +"/>
+			</seg>
+			<seg start="76">
+				<data>
+RRLGTLNVLVNNAGILLPGDMETGRLEDFSRLLKINTESVFIGCQQGIAAMKETGGSIINMASVSSWLPIEQYAG
+YSASKAAVSALTRAAALSCRKQGYAIRVNSIHPDGIYTPMMQASLPKGVSKEMVLHDPKLNRAGRAYMPERIAQL
+				</data>
+				<hit pos="143" gap="116" motif="motif_2" pvalue="1.9e-16" match=" + ++++++++++++++++++++++ +++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_14" db="db_1" num="14" name="FIXR_BRAJA" comment="FIXR PROTEIN" length="278">
+			<score strand="both" combined_pvalue="6.34e-24" evalue="2.1e-22"/>
+			<seg start="1">
+				<data>
+MGLDLPNDNLIRGPLPEAHLDRLVDAVNARVDRGEPKVMLLTGASRGIGHATAKLFSEAGWRIISCARQPFDGER
+				</data>
+				<hit pos="36" gap="35" motif="motif_1" pvalue="1.7e-15" match=" ++++ +++++++++++++ +"/>
+			</seg>
+			<seg start="151">
+				<data>
+APILLAQGLFDELRAASGSIVNVTSIAGSRVHPFAGSAYATSKAALASLTRELAHDYAPHGIRVNAIAPGEIRTD
+				</data>
+				<hit pos="181" gap="124" motif="motif_2" pvalue="9.8e-16" match="++++ ++++  +++++ ++++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_20" db="db_1" num="20" name="RIDH_KLEAE" comment="RIBITOL 2-DEHYDROGENASE (EC 1.1.1.56) (RDH)" length="249">
+			<score strand="both" combined_pvalue="1.15e-23" evalue="3.8e-22"/>
+			<seg start="1">
+				<data>
+MKHSVSSMNTSLSGKVAAITGAASGIGLECARTLLGAGAKVVLIDREGEKLNKLVAELGENAFALQVDLMQADQV
+				</data>
+				<hit pos="14" gap="13" motif="motif_1" pvalue="6.3e-16" match="++++ ++++++++++++++++"/>
+			</seg>
+			<seg start="151">
+				<data>
+VVPVIWEPVYTASKFAVQAFVHTTRRQVAQYGVRVGAVLPGPVVTALLDDWPKAKMDEALANGSLMQPIEVAESV
+				</data>
+				<hit pos="152" gap="117" motif="motif_2" pvalue="6.3e-15" match="++ ++ +++++++++++++++++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_6" db="db_1" num="6" name="BDH_HUMAN" comment="D-BETA-HYDROXYBUTYRATE DEHYDROGENASE PRECURSOR (EC 1.1.1.30) (BDH) (3-HYDROXYBUTYRATE DEHYDROGENASE) (FRAGMENT)" length="343">
-			<score strand="both" combined_pvalue="1.44e-14" evalue="4.7e-13"/>
+			<score strand="both" combined_pvalue="1.51e-23" evalue="5e-22"/>
 			<seg start="1">
 				<data>
 GLRPPPPGRFSRLPGKTLSACDRENGARRPLLLGSTSFIPIGRRTYASAAEPVGSKAVLVTGCDSGFGFSLAKHL
 				</data>
-				<hit pos="56" gap="55" motif="motif_1" pvalue="2.2e-11" match="+++++++++++ +++"/>
+				<hit pos="55" gap="54" motif="motif_1" pvalue="3.6e-15" match="++ +++++++++ ++++++++"/>
 			</seg>
 			<seg start="151">
 				<data>
 GEVEFTSLETYKQVAEVNLWGTVRMTKSFLPLIRRAKGRVVNISSMLGRMANPARSPYCITKFGVEAFSDCLRYE
+MYPLGVKVSVVEPGNFIAATSLYNPESIQAIAKKMWEELPEVVRKDYGKKYFDEKIAKMETYCSSGSTDTSPVID
 				</data>
-				<hit pos="206" gap="135" motif="motif_2" pvalue="1.7e-10" match="++++ +++++++++++"/>
+				<hit pos="200" gap="124" motif="motif_2" pvalue="7.1e-16" match="++++  ++++ ++++++++++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_7" db="db_1" num="7" name="BPHB_PSEPS" comment="BIPHENYL-CIS-DIOL DEHYDROGENASE (EC 1.3.1.-)" length="275">
+			<score strand="both" combined_pvalue="1.55e-23" evalue="5.1e-22"/>
+			<seg start="1">
+				<data>
+MKLKGEAVLITGGASGLGRALVDRFVAEAKVAVLDKSAERLAELETDLGDNVLGIVGDVRSLEDQKQAASRCVAR
+				</data>
+				<hit pos="5" gap="4" motif="motif_1" pvalue="8.3e-15" match="+  ++++++++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+FGKIDTLIPNAGIWDYSTALVDLPEESLDAAFDEVFHINVKGYIHAVKALPALVASRGNVIFTISNAGFYPNGGG
+PLYTAAKQAIVGLVRELAFELAPYVRVNGVGPGGMNSDMRGPSSLGMGSKAISTVPLADMLKSVLPIGRMPEVEE
+				</data>
+				<hit pos="145" gap="119" motif="motif_2" pvalue="5.1e-16" match="+++ +++ ++++++++ ++++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_13" db="db_1" num="13" name="ENTA_ECOLI" comment="2,3-DIHYDRO-2,3-DIHYDROXYBENZOATE DEHYDROGENASE (EC 1.3.1.28)" length="248">
+			<score strand="both" combined_pvalue="1.58e-23" evalue="5.2e-22"/>
+			<seg start="1">
+				<data>
+MDFSGKNVWVTGAGKGIGYATALAFVEAGAKVTGFDQAFTQEQYPFATEVMDVADAAQVAQVCQRLLAETERLDA
+				</data>
+				<hit pos="5" gap="4" motif="motif_1" pvalue="5.5e-17" match="+++++++++++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+LVNAAGILRMGATDQLSKEDWQQTFAVNVGGAFNLFQQTMNQFRRQRGGAIVTVASDAAHTPRIGMSAYGASKAA
+LKSLALSVGLELAGSGVRCNVVSPGSTDTDMQRTLWVSDDAEEQRIRGFGEQFKLGIPLGKIARPQEIANTILFL
+				</data>
+				<hit pos="136" gap="110" motif="motif_2" pvalue="1.0e-13" match="++ ++++++ +++++++++  +  ++++ "/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_17" db="db_1" num="17" name="HDHA_ECOLI" comment="7-ALPHA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.159) (HSDH)" length="255">
+			<score strand="both" combined_pvalue="1.90e-23" evalue="6.3e-22"/>
+			<seg start="1">
+				<data>
+MFNSDNLRLDGKCAIITGAGAGIGKEIAITFATAGASVVVSDINADAANHVVDEIQQLGGQAFACRCDITSEQEL
+				</data>
+				<hit pos="11" gap="10" motif="motif_1" pvalue="2.8e-16" match="++++++++++ ++++++++++"/>
+			</seg>
+			<seg start="151">
+				<data>
+NKNINMTSYASSKAAASHLVRNMAFDLGEKNIRVNGIAPGAILTDALKSVITPEIEQKMLQHTPIRRLGQPQDIA
+				</data>
+				<hit pos="151" gap="119" motif="motif_2" pvalue="2.2e-14" match="+ +++++++ +++++ +++++ +++++ +"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_4" db="db_1" num="4" name="AP27_MOUSE" comment="ADIPOCYTE P27 PROTEIN (AP27)" length="244">
-			<score strand="both" combined_pvalue="2.33e-14" evalue="7.7e-13"/>
+			<score strand="both" combined_pvalue="3.83e-23" evalue="1.3e-21"/>
 			<seg start="1">
 				<data>
 MKLNFSGLRALVTGAGKGIGRDTVKALHASGAKVVAVTRTNSDLVSLAKECPGIEPVCVDLGDWDATEKALGGIG
 				</data>
-				<hit pos="8" gap="7" motif="motif_1" pvalue="5.6e-11" match=" +++++++++++++ "/>
+				<hit pos="7" gap="6" motif="motif_1" pvalue="2.7e-14" match="+ +++++++++++++ +++++"/>
 			</seg>
 			<seg start="76">
 				<data>
 PVDLLVNNAALVIMQPFLEVTKEAFDRSFSVNLRSVFQVSQMVARDMINRGVPGSIVNVSSMVAHVTFPNLITYS
 STKGAMTMLTKAMAMELGPHKIRVNSVNPTVVLTDMGKKVSADPEFARKLKERHPLRKFAEVEDVVNSILFLLSD
 				</data>
-				<hit pos="147" gap="124" motif="motif_2" pvalue="2.2e-10" match="  ++++++++++++++"/>
+				<hit pos="141" gap="113" motif="motif_2" pvalue="5.1e-16" match="++ +++  +++++++++++++++++++ +"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_24" db="db_1" num="24" name="DHB2_HUMAN" comment="no comment" length="387">
+			<score strand="both" combined_pvalue="1.17e-22" evalue="3.9e-21"/>
+			<seg start="76">
+				<data>
+ELLPVDQKAVLVTGGDCGLGHALCKYLDELGFTVFAGVLNENGPGAEELRRTCSPRLSVLQMDITKPVQIKDAYS
+				</data>
+				<hit pos="82" gap="81" motif="motif_1" pvalue="7.9e-16" match="++ ++++++++++++++++++"/>
+			</seg>
+			<seg start="151">
+				<data>
+KVAAMLQDRGLWAVINNAGVLGFPTDGELLLMTDYKQCMAVNFFGTVEVTKTFLPLLRKSKGRLVNVSSMGGGAP
+MERLASYGSSKAAVTMFSSVMRLELSKWGIKVASIQPGGFLTNIAGTSDKWEKLEKDILDHLPAEVQEDYGQDYI
+				</data>
+				<hit pos="224" gap="121" motif="motif_2" pvalue="2.0e-14" match=" +++ ++++ +++++++++++ +++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_12" db="db_1" num="12" name="DHMA_FLAS1" comment="N-ACYLMANNOSAMINE 1-DEHYDROGENASE (EC 1.1.1.233) (NAM-DH) " length="270">
+			<score strand="both" combined_pvalue="1.91e-22" evalue="6.3e-21"/>
+			<seg start="1">
+				<data>
+TTAGVSRRPGRLAGKAAIVTGAAGGIGRATVEAYLREGASVVAMDLAPRLAATRYEEPGAIPIACDLADRAAIDA
+				</data>
+				<hit pos="14" gap="13" motif="motif_1" pvalue="6.8e-15" match="++ +++++++++++++++++ "/>
+			</seg>
+			<seg start="151">
+				<data>
+GSVNSFMAEPEAAAYVAAKGGVAMLTRAMAVDLARHGILVNMIAPGPVDVTGNNTGYSEPRLAEQVLDEVALGRP
+				</data>
+				<hit pos="157" gap="122" motif="motif_2" pvalue="8.5e-15" match="++ ++++++ ++++++ ++++++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_29" db="db_1" num="29" name="HMTR_LEIMA" comment="no comment" length="287">
-			<score strand="both" combined_pvalue="2.40e-14" evalue="7.9e-13"/>
+			<score strand="both" combined_pvalue="2.17e-22" evalue="7.1e-21"/>
 			<seg start="1">
 				<data>
 MTAPTVPVALVTGAAKRLGRSIAEGLHAEGYAVCLHYHRSAAEANALSATLNARRPNSAITVQADLSNVATAPVS
 				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="1.5e-10" match="++++++++++ ++++"/>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="1.3e-12" match=" ++++++++++ +++++++ +"/>
 			</seg>
 			<seg start="151">
 				<data>
 PYFLIKAFAHRSRHPSQASRTNYSIINMVDAMTNQPLLGYTIYTMAKGALEGLTRSAALELAPLQIRVNGVGPGL
 				</data>
-				<hit pos="191" gap="169" motif="motif_2" pvalue="6.1e-11" match="+ ++++++++++++++"/>
+				<hit pos="185" gap="158" motif="motif_2" pvalue="4.3e-17" match="+++ +++ +++++++++++++++++++++"/>
 			</seg>
 		</sequence>
-		<sequence id="seq_1_10" db="db_1" num="10" name="DHGB_BACME" comment="GLUCOSE 1-DEHYDROGENASE B (EC 1.1.1.47)" length="262">
-			<score strand="both" combined_pvalue="1.69e-13" evalue="5.6e-12"/>
+		<sequence id="seq_1_1" db="db_1" num="1" name="2BHD_STREX" comment="20-BETA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.53)" length="255">
+			<score strand="both" combined_pvalue="2.43e-21" evalue="8e-20"/>
 			<seg start="1">
 				<data>
-MYKDLEGKVVVITGSSTGLGKSMAIRFATEKAKVVVNYRSKEDEANSVLEEEIKKVGGEAIAVKGDVTVESDVIN
+MNDLSGKTVIITGGARGLGAEAARQAVAAGARVVLADVLDEEGAATARELGDAARYQHLDVTIEEDWQRVVAYAR
 				</data>
-				<hit pos="8" gap="7" motif="motif_1" pvalue="1.7e-11" match="+++++++++ +++++"/>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="5.8e-13" match="++++++++++++++ + +++ "/>
+			</seg>
+			<seg start="76">
+				<data>
+EEFGSVDGLVNNAGISTGMFLETESVERFRKVVDINLTGVFIGMKTVIPAMKDAGGGSIVNISSAAGLMGLALTS
+SYGASKWGVRGLSKLAAVELGTDRIRVNSVHPGMTYTPMTAETGIRQGEGNYPNTPMGRVGNEPGEIAGAVVKLL
+				</data>
+				<hit pos="144" gap="117" motif="motif_2" pvalue="1.5e-15" match="+++++++++ +++++++++++ +++++ +"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_5" db="db_1" num="5" name="BA72_EUBSP" comment="7-ALPHA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.159) (BILE ACID 7-DEHYDROXYLASE) (BILE ACID-INDUCIBLE PROTEIN)" length="249">
+			<score strand="both" combined_pvalue="2.06e-20" evalue="6.8e-19"/>
+			<seg start="1">
+				<data>
+MNLVQDKVTIITGGTRGIGFAAAKIFIDNGAKVSIFGETQEEVDTALAQLKELYPEEEVLGFAPDLTSRDAVMAA
+				</data>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="7.5e-15" match="+++++++++ ++++++ ++ +"/>
+			</seg>
+			<seg start="76">
+				<data>
+VGQVAQKYGRLDVMINNAGITSNNVFSRVSEEEFKHIMDINVTGVFNGAWCAYQCMKDAKKGVIINTASVTGIFG
+SLSGVGYPASKASVIGLTHGLGREIIRKNIRVVGVAPGVVNTDMTNGNPPEIMEGYLKALPMKRMLEPEEIANVY
+				</data>
+				<hit pos="149" gap="122" motif="motif_2" pvalue="1.1e-12" match="+++ +++++ ++++ ++++++ + +++ +"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_32" db="db_1" num="32" name="RFBB_NEIGO" comment="no comment" length="346">
+			<score strand="both" combined_pvalue="3.74e-20" evalue="1.2e-18"/>
+			<seg start="1">
+				<data>
+MQTEGKKNILVTGGAGFIGSAVVRHIIQNTRDSVVNLDKLTYAGNLESLTDIADNPRYAFEQVDICDRAELDRVF
+				</data>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="2.4e-12" match="+++++++++++ ++ + +++ "/>
 			</seg>
 			<seg start="151">
 				<data>
-KIPWPLFVHYAASKGGMKLMTETLALEYAPKGIRVNNIGPGAINTPINAEKFADPEQRADVESMIPMGYIGEPEE
+DLFTETTPYAPSSPYSASKAAADHLVRAWQRTYRLPSIVSNCSNNYGPRQFPEKLIPLMILNALSGKPLPVYGDG
 				</data>
-				<hit pos="158" gap="135" motif="motif_2" pvalue="4.9e-09" match="+++ +++++++ ++++"/>
+				<hit pos="157" gap="130" motif="motif_2" pvalue="3.1e-15" match="+++++ +++++++++ +++++++++ ++ "/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_15" db="db_1" num="15" name="GUTD_ECOLI" comment="SORBITOL-6-PHOSPHATE 2-DEHYDROGENASE (EC 1.1.1.140) (GLUCITOL-6- PHOSPHATE DEHYDROGENASE) (KETOSEPHOSPHATE REDUCTASE)" length="259">
-			<score strand="both" combined_pvalue="1.04e-12" evalue="3.4e-11"/>
+			<score strand="both" combined_pvalue="1.10e-19" evalue="3.6e-18"/>
 			<seg start="1">
 				<data>
 MNQVAVVIGGGQTLGAFLCHGLAAEGYRVAVVDIQSDKAANVAQEINAEYGESMAYGFGADATSEQSCLALSRGV
 				</data>
-				<hit pos="3" gap="2" motif="motif_1" pvalue="3.2e-08" match="+++++ ++++ ++  "/>
+				<hit pos="2" gap="1" motif="motif_1" pvalue="2.7e-10" match="++++++ ++++ ++  +++ +"/>
 			</seg>
-			<seg start="151">
+			<seg start="76">
 				<data>
+DEIFGRVDLLVYSAGIAKAAFISDFQLGDFDRSLQVNLVGYFLCAREFSRLMIRDGIQGRIIQINSKSGKVGSKH
 NSGYSAAKFGGVGLTQSLALDLAEYGITVHSLMLGNLLKSPMFQSLLPQYATKLGIKPDQVEQYYIDKVPLKRGC
 				</data>
-				<hit pos="152" gap="134" motif="motif_2" pvalue="1.7e-11" match="+++++++++ ++++++"/>
+				<hit pos="146" gap="123" motif="motif_2" pvalue="1.5e-16" match="+++++++++++++++  ++++++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_18" db="db_1" num="18" name="LIGD_PSEPA" comment="C ALPHA-DEHYDROGENASE (EC -.-.-.-)" length="305">
-			<score strand="both" combined_pvalue="5.45e-12" evalue="1.8e-10"/>
+			<score strand="both" combined_pvalue="2.56e-18" evalue="8.5e-17"/>
 			<seg start="1">
 				<data>
 MKDFQDQVAFITGGASGAGFGQAKVFGQAGAKIVVADVRAEAVEKAVAELEGLGITAHGIVLDIMDREAYARAAD
 				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="7.6e-10" match="+++ +++++++ ++ "/>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="1.7e-12" match="++++ +++++++ ++  ++ +"/>
 			</seg>
-			<seg start="151">
+			<seg start="76">
 				<data>
+EVEAVFGQAPTLLSNTAGVNSFGPIEKTTYDDFDWIIGVNLNGVINGMVTFVPRMIASGRPGHIVTVSSLGGFMG
 SALAGPYSAAKAASINLMEGYRQGLEKYGIGVSVCTPANIKSNIAEASRLRPAKYGTSGYVENEESIASLHSIHQ
 				</data>
-				<hit pos="155" gap="133" motif="motif_2" pvalue="2.8e-09" match=" ++++++++ +++++ "/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_30" db="db_1" num="30" name="MAS1_AGRRA" comment="no comment" length="476">
-			<score strand="both" combined_pvalue="5.62e-12" evalue="1.9e-10"/>
-			<seg start="226">
-				<data>
-GRVLHFRRGFSHWTVEIHQSPVILVSGSNRGVGKAIAEDLIAHGYRLSLGARKVKDLEVAFGPQDEWLHYARFDA
-				</data>
-				<hit pos="246" gap="245" motif="motif_1" pvalue="5.1e-10" match="+++++++++++ +++"/>
-			</seg>
-			<seg start="301">
-				<data>
-EDHGTMAAWVTAAVEKFGRIDGLVNNAGYGEPVNLDKHVDYQRFHLQWYINCVAPLRMTELCLPHLYETGSGRIV
-				</data>
-				<hit pos="306" gap="45" motif="motif_1" pvalue="8.4e-05" match=" +++++ +    ++ "/>
-			</seg>
-			<seg start="376">
-				<data>
-NINSMSGQRVLNPLVGYNMTKHALGGLTKTTQHVGWDRRCAAIDICLGFVATDMSAWTDLIASKDMIQPEDIAKL
-				</data>
-				<hit pos="390" gap="69" motif="motif_2" pvalue="1.7e-09" match="+++ ++++++ +++++"/>
+				<hit pos="149" gap="122" motif="motif_2" pvalue="4.2e-13" match="++++++ ++++++++ +++++ +++ + +"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_31" db="db_1" num="31" name="PCR_PEA" comment="no comment" length="399">
-			<score strand="both" combined_pvalue="2.94e-11" evalue="9.7e-10"/>
+			<score strand="both" combined_pvalue="1.80e-16" evalue="5.9e-15"/>
 			<seg start="1">
 				<data>
 MALQTASMLPASFSIPKEGKIGASLKDSTLFGVSSLSDSLKGDFTSSALRCKELRQKVGAVRAETAAPATPAVNK
 				</data>
-				<hit pos="24" gap="23" motif="motif_2" pvalue="6.2e-07" match="+   ++ +++++++++"/>
+				<hit pos="18" gap="17" motif="motif_2" pvalue="1.2e-08" match=" + ++++   ++ ++++++++++  ++  "/>
 			</seg>
 			<seg start="76">
 				<data>
 SSSEGKKTLRKGNVVITGASSGLGLATAKALAESGKWHVIMACRDYLKAARAAKSAGLAKENYTIMHLDLASLDS
 				</data>
-				<hit pos="87" gap="47" motif="motif_1" pvalue="1.1e-11" match=" ++++++++++++++"/>
+				<hit pos="86" gap="39" motif="motif_1" pvalue="2.6e-15" match="+ +++++++++++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_26" db="db_1" num="26" name="DHCA_HUMAN" comment="no comment" length="276">
+			<score strand="both" combined_pvalue="6.20e-16" evalue="2e-14"/>
+			<seg start="1">
+				<data>
+SSGIHVALVTGGNKGIGLAIVRDLCRLFSGDVVLTARDVTRGQAAVQQLQAEGLSPRFHQLDIDDLQSIRALRDF
+				</data>
+				<hit pos="4" gap="3" motif="motif_1" pvalue="2.9e-15" match=" ++++++++++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+LRKEYGGLDVLVNNAGIAFKVADPTPFHIQAEVTMKTNFFGTRDVCTELLPLIKPQGRVVNVSSIMSVRALKSCS
+PELQQKFRSETITEEELVGLMNKFVEDTKKGVHQKEGWPSSAYGVTKIGVTVLSRIHARKLSEQRKGDKILLNAC
+				</data>
+				<hit pos="144" gap="119" motif="motif_2" pvalue="8.4e-08" match="++++++++    ++  ++ +++  + ++ "/>
+				<hit pos="185" gap="12" motif="motif_2" pvalue="2.1e-05" match="    + +++  ++ +++ +++  ++ +++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_30" db="db_1" num="30" name="MAS1_AGRRA" comment="no comment" length="476">
+			<score strand="both" combined_pvalue="1.60e-15" evalue="5.3e-14"/>
+			<seg start="226">
+				<data>
+GRVLHFRRGFSHWTVEIHQSPVILVSGSNRGVGKAIAEDLIAHGYRLSLGARKVKDLEVAFGPQDEWLHYARFDA
+				</data>
+				<hit pos="245" gap="244" motif="motif_1" pvalue="1.8e-12" match="++++++ +++++ ++++++++"/>
+			</seg>
+			<seg start="376">
+				<data>
+NINSMSGQRVLNPLVGYNMTKHALGGLTKTTQHVGWDRRCAAIDICLGFVATDMSAWTDLIASKDMIQPEDIAKL
+				</data>
+				<hit pos="384" gap="118" motif="motif_2" pvalue="1.1e-10" match="+ + +++++ ++++++ ++++++++  + "/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_3" db="db_1" num="3" name="ADH_DROME" comment="ALCOHOL DEHYDROGENASE (EC 1.1.1.1)" length="255">
-			<score strand="both" combined_pvalue="3.16e-11" evalue="1e-09"/>
+			<score strand="both" combined_pvalue="3.15e-15" evalue="1e-13"/>
 			<seg start="1">
 				<data>
 SFTLTNKNVIFVAGLGGIGLDTSKELLKRDLKNLVILDRIENPAAIAELKAINPKVTVTFYPYDVTVPIAETTKL
 				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="1.9e-07" match="++++   + +++++ "/>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="3.5e-10" match="+++++   + +++++ + +++"/>
 			</seg>
 			<seg start="76">
 				<data>
 LKTIFAQLKTVDVLINGAGILDDHQIERTIAVNYTGLVNTTTAILDFWDKRKGGPGGIICNIGSVTGFNAIYQVP
 VYSGTKAAVVNFTSSLAKLAPITGVTAYTVNPGITRTTLVHKFNSWLDVEPQVAEKLLAHPTQPSLACAENFVKA
 				</data>
-				<hit pos="150" gap="128" motif="motif_2" pvalue="1.0e-10" match="++++ +++++++++++"/>
+				<hit pos="144" gap="117" motif="motif_2" pvalue="4.4e-12" match="++ +++++++ +++++ ++++++++    "/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_33" db="db_1" num="33" name="YURA_MYXXA" comment="no comment" length="258">
-			<score strand="both" combined_pvalue="7.63e-11" evalue="2.5e-09"/>
+			<score strand="both" combined_pvalue="9.21e-15" evalue="3e-13"/>
 			<seg start="76">
 				<data>
 TLERIRALDAEAGGLDLVVANAGVGGTTNAKRLPWERVRGIIDTNVTGAAATLSAVLPQMVERKRGHLVGVSSLA
 				</data>
-				<hit pos="117" gap="116" motif="motif_1" pvalue="2.0e-06" match="  + +++++  +   "/>
+				<hit pos="116" gap="115" motif="motif_1" pvalue="1.1e-06" match="   + +++++  +   + ++ "/>
 			</seg>
 			<seg start="151">
 				<data>
 GFRGLPATRYSASKAFLSTFMESLRVDLRGTGVRVTCIYPGFVKSELTATNNFPMPFLMETHDAVELMGKGIVRG
 				</data>
-				<hit pos="158" gap="26" motif="motif_2" pvalue="2.4e-11" match="+ +++++++++ ++++"/>
+				<hit pos="152" gap="15" motif="motif_2" pvalue="4.2e-15" match="+   +++ ++++++++++++++++++++ "/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_23" db="db_1" num="23" name="CSGA_MYXXA" comment="no comment" length="166">
-			<score strand="both" combined_pvalue="1.44e-09" evalue="4.8e-08"/>
+			<score strand="both" combined_pvalue="2.88e-13" evalue="9.5e-12"/>
 			<seg start="1">
 				<data>
 MRAFATNVCTGPVDVLINNAGVSGLWCALGDVDYADMARTFTINALGPLRVTSAMLPGLRQGALRRVAHVTSRMG
 				</data>
-				<hit pos="18" gap="17" motif="motif_1" pvalue="9.1e-07" match=" ++ +++ ++ ++  "/>
+				<hit pos="13" gap="12" motif="motif_1" pvalue="4.3e-07" match="  + +   + +++++++ +  "/>
 			</seg>
 			<seg start="76">
 				<data>
 SLAANTDGGAYAYRMSKAALNMAVRSMSTDLRPEGFVTVLLHPGWVQTDMGGPDATLPAPDSVRGMLRVIDGLNP
 				</data>
-				<hit pos="86" gap="53" motif="motif_2" pvalue="2.8e-09" match="+++ ++++++ + +++"/>
+				<hit pos="80" gap="46" motif="motif_2" pvalue="9.9e-13" match="++  +++++ ++++++ + ++++  ++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_27" db="db_1" num="27" name="FABI_ECOLI" comment="no comment" length="262">
-			<score strand="both" combined_pvalue="4.57e-08" evalue="1.5e-06"/>
+			<score strand="both" combined_pvalue="2.33e-11" evalue="7.7e-10"/>
 			<seg start="1">
 				<data>
 MGFLSGKRILVTGVASKLSIAYGIAQAMHREGAELAFTYQNDKLKGRVEEFAAQLGSDIVLQCDVAEDASIDTMF
 				</data>
-				<hit pos="7" gap="6" motif="motif_1" pvalue="1.2e-08" match="+++++++ ++ +  +"/>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="4.6e-10" match="++++++++ ++ +  ++ ++ "/>
 			</seg>
 			<seg start="151">
 				<data>
 RAIPNYNVMGLAKASLEANVRYMANAMGPEGVRVNAISAGPIRTLAASGIKDFRKMLAHCEAVTPIRRTVTIEDV
 				</data>
-				<hit pos="157" gap="135" motif="motif_2" pvalue="2.9e-06" match=" +++ +++++++ +++"/>
+				<hit pos="177" gap="150" motif="motif_2" pvalue="3.1e-08" match="++++++ +   + + ++++  +  +++++"/>
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="625554" seconds="0.626"/>
+	<runtime cycles="975039" seconds="0.975"/>
 </mast>

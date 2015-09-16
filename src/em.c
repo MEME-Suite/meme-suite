@@ -108,7 +108,8 @@ void em(
     if (iter > 0 && dataset->nkmotifs > 0) E_STEP = E_STEP0;
 
     if (PRINTALL) { printf("\niter %d\n", iter); }
-    if ((!NO_STATUS) && ((iter % 10) == 0)) {
+    //if ((!NO_STATUS) && ((iter % 10) == 0)) {
+    if ((!NO_STATUS) && ((iter % 1) == 0)) {
       fprintf(stderr, 
         "\rem: w=%4d, psites=%4.0f, iter=%4d ", w, model->psites, iter);
     }

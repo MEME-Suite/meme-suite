@@ -208,7 +208,7 @@ int main
   char* null_filename = argv[option_index + 1];
 
   // Initialize the random number generator.
-  my_srand(seed);
+  srand_mt(seed);
 
   // Make a string list to store the file contents.
   STRING_LIST_T* input_lines = NULL;

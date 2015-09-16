@@ -74,7 +74,7 @@
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
 		<host>IMB12-009806-LT</host>
-		<when>Fri Sep 11 11:27:52 2015</when>
+		<when>Wed Sep 16 19:48:00 2015</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.073"/>
@@ -98,88 +98,88 @@
 		<letter symbol="W" bg_value="0.013"/>
 		<letter symbol="Y" bg_value="0.033"/>
 	</alphabet>
-	<motifs source="meme/meme.lipocalin.oops" name="meme/meme.lipocalin.oops" last_mod_date="Fri Sep 11 11:27:51 2015">
-		<motif id="motif_1" num="1" name="1" width="19" best_f="PMRNFDIQKFAGTWHEIAK"/>
-		<motif id="motif_2" num="2" name="2" width="20" best_f="NNVFWILDTDYKNYLIQYMC"/>
-		<correlation motif_a="motif_1" motif_b="motif_2" value="0.23"/>
+	<motifs source="meme/meme.lipocalin.oops" name="meme/meme.lipocalin.oops" last_mod_date="Wed Sep 16 19:43:21 2015">
+		<motif id="motif_1" num="1" name="1" width="26" best_f="GACPAVRPMRNFDIQKFAGTWHEIAK"/>
+		<motif id="motif_2" num="2" name="2" width="11" best_f="FWILDTDYKNY"/>
+		<correlation motif_a="motif_1" motif_b="motif_2" value="0.31"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="common/lipocalin.s" name="common/lipocalin.s" last_mod_date="Fri Sep 11 11:27:52 2015" seq_count="5" residue_count="903" type="amino-acid"/>
+		<database id="db_1" num="1" source="common/lipocalin.s" name="common/lipocalin.s" last_mod_date="Fri Jul 31 14:51:12 2015" seq_count="5" residue_count="903" type="amino-acid"/>
 		<sequence id="seq_1_1" db="db_1" num="1" name="ICYA_MANSE" comment="" length="189">
-			<score strand="both" combined_pvalue="1.02e-31" evalue="5.1e-31"/>
+			<score strand="both" combined_pvalue="1.06e-30" evalue="5.3e-30"/>
 			<seg start="1">
 				<data>
 GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAKLPLENENQGKCTIAEYKYDGKKASVYNSFVSNGVKEYMEGDLE
 				</data>
-				<hit pos="14" gap="13" motif="motif_1" pvalue="9.8e-19" match="+++++++++++++++++++"/>
+				<hit pos="7" gap="6" motif="motif_1" pvalue="2.7e-24" match="++++++++++++++++++++++++++"/>
 			</seg>
 			<seg start="76">
 				<data>
 IAPDAKYTKQGKYVMTFKFGQRVVNLVPWVLATDYKNYAINYNCDYHPDKKAHSIHAWILSKSKVLEGNTKEVVD
 				</data>
-				<hit pos="100" gap="67" motif="motif_2" pvalue="4.7e-20" match="+ ++++++++++++++++++"/>
+				<hit pos="103" gap="70" motif="motif_2" pvalue="1.8e-13" match="+++++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_3" db="db_1" num="3" name="BBP_PIEBR" comment="" length="173">
-			<score strand="both" combined_pvalue="2.02e-30" evalue="1e-29"/>
+			<score strand="both" combined_pvalue="1.39e-28" evalue="7e-28"/>
 			<seg start="1">
 				<data>
 NVYHDGACPEVKPVDNFDWSNYHGKWWEVAKYPNSVEKYGKCGWAEYTPEGKSVKVSNYHVIHGKEYFIEGTAYP
 				</data>
-				<hit pos="13" gap="12" motif="motif_1" pvalue="9.2e-18" match="+++++++++++++++++++"/>
+				<hit pos="6" gap="5" motif="motif_1" pvalue="2.1e-24" match="++++++++++++++++++++++++++"/>
 			</seg>
 			<seg start="76">
 				<data>
 VGDSKIGKIYHKLTYGGVTKENVFNVLSTDNKNYIIGYYCKYDEDKKGHQDFVWVLSRSKVLTGEAKTAVENYLI
 				</data>
-				<hit pos="96" gap="64" motif="motif_2" pvalue="1.2e-19" match="++++++++++++++++++++"/>
+				<hit pos="99" gap="67" motif="motif_2" pvalue="3.9e-11" match="+++++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_4" db="db_1" num="4" name="RETB_BOVIN" comment="" length="183">
-			<score strand="both" combined_pvalue="9.62e-27" evalue="4.8e-26"/>
+			<score strand="both" combined_pvalue="7.80e-24" evalue="3.9e-23"/>
 			<seg start="1">
 				<data>
 ERDCRVSSFRVKENFDKARFAGTWYAMAKKDPEGLFLQDNIVAEFSVDENGHMSATAKGRVRLLNNWDVCADMVG
 				</data>
-				<hit pos="11" gap="10" motif="motif_1" pvalue="1.5e-16" match="++++++ ++++++++++++"/>
+				<hit pos="4" gap="3" motif="motif_1" pvalue="2.3e-19" match="+++++++++++++ ++++++++++++"/>
 			</seg>
 			<seg start="76">
 				<data>
 TFTDTEDPAKFKMKYWGVASFLQKGNDDHWIIDTDYETFAVQYSCRLLNLDGTCADSYSFVFARDPSGFSPEVQK
 				</data>
-				<hit pos="101" gap="71" motif="motif_2" pvalue="3.7e-17" match="+ ++++++++++++++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_5" db="db_1" num="5" name="MUP2_MOUSE" comment="" length="180">
-			<score strand="both" combined_pvalue="4.84e-22" evalue="2.4e-21"/>
-			<seg start="1">
-				<data>
-MKMLLLLCLGLTLVCVHAEEASSTGRNFNVEKINGEWHTIILASDKREKIEDNGNFRLFLEQIHVLEKSLVLKFH
-				</data>
-				<hit pos="24" gap="23" motif="motif_1" pvalue="3.2e-14" match="+++++ +++++++++++++"/>
-			</seg>
-			<seg start="76">
-				<data>
-TVRDEECSELSMVADKTEKAGEYSVTYDGFNTFTIPKTDYDNFLMAHLINEKDGETFQLMGLYGREPDLSSDIKE
-				</data>
-				<hit pos="105" gap="62" motif="motif_2" pvalue="1.1e-14" match="+++++++++++++++++++ "/>
+				<hit pos="104" gap="74" motif="motif_2" pvalue="2.1e-11" match="+++++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_2" db="db_1" num="2" name="LACB_BOVIN" comment="" length="178">
-			<score strand="both" combined_pvalue="1.15e-21" evalue="5.8e-21"/>
+			<score strand="both" combined_pvalue="2.85e-21" evalue="1.4e-20"/>
 			<seg start="1">
 				<data>
 MKCLLLALALTCGAQALIVTQTMKGLDIQKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQ
 				</data>
-				<hit pos="22" gap="21" motif="motif_1" pvalue="6.0e-15" match="++++ ++++++++++++++"/>
+				<hit pos="15" gap="14" motif="motif_1" pvalue="3.5e-18" match="+++++++++++ ++++++++++++++"/>
 			</seg>
 			<seg start="76">
 				<data>
 KWENGECAQKKIIAEKTKIPAVFKIDALNENKVLVLDTDYKKYLLFCMENSAEPEQSLACQCLVRTPEVDDEALE
 				</data>
-				<hit pos="105" gap="64" motif="motif_2" pvalue="1.4e-13" match="++++ +++++++ ++++++ "/>
+				<hit pos="108" gap="67" motif="motif_2" pvalue="6.1e-10" match="+ +++++++ +"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_5" db="db_1" num="5" name="MUP2_MOUSE" comment="" length="180">
+			<score strand="both" combined_pvalue="1.38e-20" evalue="6.9e-20"/>
+			<seg start="1">
+				<data>
+MKMLLLLCLGLTLVCVHAEEASSTGRNFNVEKINGEWHTIILASDKREKIEDNGNFRLFLEQIHVLEKSLVLKFH
+				</data>
+				<hit pos="17" gap="16" motif="motif_1" pvalue="7.8e-17" match="++++++++++++ +++++++++++++"/>
+			</seg>
+			<seg start="76">
+				<data>
+TVRDEECSELSMVADKTEKAGEYSVTYDGFNTFTIPKTDYDNFLMAHLINEKDGETFQLMGLYGREPDLSSDIKE
+				</data>
+				<hit pos="108" gap="65" motif="motif_2" pvalue="1.3e-10" match="+++++++++++"/>
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="753556" seconds="0.754"/>
+	<runtime cycles="702578" seconds="0.703"/>
 </mast>

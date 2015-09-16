@@ -636,7 +636,7 @@ int main
   char* pvalue_filename = argv[option_index];
 
   // Initialize the random number generator.
-  my_srand(seed);
+  srand_mt(seed);
 
   // Make a string list to store the file contents.
   STRING_LIST_T* input_lines = NULL;

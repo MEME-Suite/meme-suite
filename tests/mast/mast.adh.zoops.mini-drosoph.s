@@ -74,7 +74,7 @@
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
 		<host>IMB12-009806-LT</host>
-		<when>Fri Sep 11 11:27:58 2015</when>
+		<when>Wed Sep 16 19:48:08 2015</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.070"/>
@@ -98,13 +98,13 @@
 		<letter symbol="W" bg_value="0.016"/>
 		<letter symbol="Y" bg_value="0.022"/>
 	</alphabet>
-	<motifs source="meme/meme.adh.zoops" name="meme/meme.adh.zoops" last_mod_date="Fri Sep 11 11:27:57 2015">
+	<motifs source="meme/meme.adh.zoops" name="meme/meme.adh.zoops" last_mod_date="Wed Sep 16 19:41:47 2015">
 		<motif id="motif_1" num="1" name="1" width="29" best_f="KVVLITGCSSGIGKATAKHLHKEGAKVVV"/>
 		<motif id="motif_2" num="2" name="2" width="29" best_f="SVYCASKFAVRMLTRSMAMEYAPHGIRVN"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.30"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="-" name="stdin" last_mod_date="Fri Sep 11 11:27:58 2015" seq_count="4" residue_count="499297" type="nucleotide"/>
+		<database id="db_1" num="1" source="-" name="stdin" last_mod_date="Wed Sep 16 19:48:07 2015" seq_count="4" residue_count="499297" type="nucleotide"/>
 		<sequence id="seq_1_3" db="db_1" num="3" name="gi|7296683|gb|AE003602.1|AE003602" comment="Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, complete sequence" length="297266">
 			<score strand="both" combined_pvalue="3.54e-23" evalue="1.4e-22" frame="b"/>
 			<seg start="101626">
@@ -182,5 +182,5 @@ GCGGTCTTGCTGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAAC
 			<score strand="both" combined_pvalue="6.34e-01" evalue="2.5" frame="a"/>
 		</sequence>
 	</sequences>
-	<runtime cycles="1548973" seconds="1.549"/>
+	<runtime cycles="1406512" seconds="1.407"/>
 </mast>

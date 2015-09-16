@@ -71,31 +71,31 @@ A 0.304 C 0.196 G 0.196 T 0.304
 
 
 ********************************************************************************
-MOTIF  1 MEME	width =  18  sites =  16  llr = 140  E-value = 3.8e-002
+MOTIF  1 MEME	width =  18  sites =   7  llr = 90  E-value = 2.0e-001
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 1 Description
 --------------------------------------------------------------------------------
-Simplified        A  2::185614341:94a45
-pos.-specific     C  131:2124144:6:6::1
-probability       G  16:8:2:23215:11:31
-matrix            T  61911234221441::34
+Simplified        A  16::::361:6:3::7:a
+pos.-specific     C  1133117471:4:391a:
+probability       G  :1::19::143361:1::
+matrix            T  71777::::413161:::
 
-         bits    2.4                   
-                 2.1                   
-                 1.9                   
-                 1.6                *  
-Relative         1.4   **           *  
-Entropy          1.2  ***        ** *  
-(12.6 bits)      0.9  ***        ****  
-                 0.7  ****      *****  
-                 0.5  **** *    ****** 
-                 0.2 ******** *********
+         bits    2.4                 * 
+                 2.1                 * 
+                 1.9                 * 
+                 1.6      *        * **
+Relative         1.4      **       * **
+Entropy          1.2      ** *     * **
+(18.5 bits)      0.9   ** ****     * **
+                 0.7 * ******** *******
+                 0.5 * ****************
+                 0.2 ******************
                  0.0 ------------------
 
-Multilevel           TGTGAAACACAGCACAAA
-consensus             C    TTGACTT A GT
-sequence                             T 
+Multilevel           TATTTGCACGACGTCACA
+consensus              CC  AC TGGAC    
+sequence                        T      
                                        
 --------------------------------------------------------------------------------
 
@@ -104,22 +104,13 @@ sequence                             T
 --------------------------------------------------------------------------------
 Sequence name            Strand  Start   P-value                   Site     
 -------------            ------  ----- ---------            ------------------
-pbr322                       +     56  2.70e-10 CCATATGCGG TGTGAAATACCGCACAGA TGCGTAAGGA
-tnaa                         -     72  1.67e-07 ATTGTTTAAA TGTGAATCGAATCACAAT CGTTCGGGGA
-tdc                          +     81  8.18e-07 AAAGTTAATT TGTGAGTGGTCGCACATA TCCTGTT   
-ilv                          +     23  1.87e-06 TTTTTTGTTA TCTGCAATTCAGTACAAA ACGTGATCAA
-malt                         +     44  6.21e-06 GATTTGGAAT TGTGACACAGTGCAAATT CAGACACATA
-lac                          -     10  1.06e-05 GTGCCTAATG AGTGAGCTAACTCACATT AATTGCGTT 
-ce1cg                        -     62  1.06e-05 CTTCCATTTT TGTGAAAACGATCAAAAA AACAGTCTTT
-cya                          -     31  2.56e-05 TTAACACCTT GCTGATTGACCGTAAAGA AAGATGCGCT
-gale                         -     43  4.01e-05 ATGCGAAAAG TGTGACATGGAATAAATT AGTGGAATCG
-ara                          -     58  7.15e-05 GGCATAGCAA AGTGTGACGCCGTGCAAA TAATCAATGT
-male                         -     15  7.74e-05 CGTCGCTTTG TGTGATCTCTGTTACAGA ATTGGCGGTA
-deop2                        -     61  8.36e-05 CGCAACACAC TTCGATACACATCACAAT TAAGGAAATC
-uxu1                         -     18  9.03e-05 ATTCTAATTG GGTTAACCACATCACAAC AATTTCACTC
-bglr1                        +     54  4.68e-04 TTTATAAATT CCTAAAATTACACAAAGT TAATAACTGT
-crp                          +     56  5.22e-04 ACATTGATGT ACTGCATGTATGCAAAGG ACGTCACATT
-ompa                         -     76  9.61e-04 CGATGTAAAG TCTACAACGTAGTTGAAA ACTTACAAGT
+ara                          +     56  6.48e-11 CCACATTGAT TATTTGCACGGCGTCACA CTTTGCTATG
+malt                         -     44  4.69e-08 TATGTGTCTG AATTTGCACTGTGTCACA ATTCCAAATC
+ce1cg                        -     20  1.46e-07 CCACGCGCTA TTCTCGCCCGATGCCACA AAAACCAGCA
+deop2                        +      8  5.97e-07    AGTGAAT TATTTGAACCAGATCGCA TTACAGTGAT
+ompa                         +     49  2.78e-06 TTTTTTCATA TGCCTGACGGAGTTCACA CTTGTAAGTT
+male                         -     44  2.78e-06 TTTCCATCCT CCTTGCCCCTACGCCCCA CCGTCGCTTT
+ilv                          +     21  8.49e-06 GGTTTTTTGT TATCTGCAATTCAGTACA AAACGTGATC
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -127,44 +118,26 @@ ompa                         -     76  9.61e-04 CGATGTAAAG TCTACAACGTAGTTGAAA AC
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-pbr322                            2.7e-10  55_[+1]_32
-tnaa                              1.7e-07  71_[-1]_16
-tdc                               8.2e-07  80_[+1]_7
-ilv                               1.9e-06  22_[+1]_65
-malt                              6.2e-06  43_[+1]_44
-lac                               1.1e-05  9_[-1]_78
-ce1cg                             1.1e-05  61_[-1]_26
-cya                               2.6e-05  30_[-1]_57
-gale                                4e-05  42_[-1]_45
-ara                               7.1e-05  57_[-1]_30
-male                              7.7e-05  14_[-1]_73
-deop2                             8.4e-05  60_[-1]_27
-uxu1                                9e-05  17_[-1]_70
-bglr1                             0.00047  53_[+1]_34
-crp                               0.00052  55_[+1]_32
-ompa                              0.00096  75_[-1]_12
+ara                               6.5e-11  55_[+1]_32
+malt                              4.7e-08  43_[-1]_44
+ce1cg                             1.5e-07  19_[-1]_68
+deop2                               6e-07  7_[+1]_80
+ompa                              2.8e-06  48_[+1]_39
+male                              2.8e-06  43_[-1]_44
+ilv                               8.5e-06  20_[+1]_67
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
 	Motif 1 in BLOCKS format
 --------------------------------------------------------------------------------
-BL   MOTIF 1 width=18 seqs=16
-pbr322                   (   56) TGTGAAATACCGCACAGA  1 
-tnaa                     (   72) TGTGAATCGAATCACAAT  1 
-tdc                      (   81) TGTGAGTGGTCGCACATA  1 
-ilv                      (   23) TCTGCAATTCAGTACAAA  1 
-malt                     (   44) TGTGACACAGTGCAAATT  1 
-lac                      (   10) AGTGAGCTAACTCACATT  1 
-ce1cg                    (   62) TGTGAAAACGATCAAAAA  1 
-cya                      (   31) GCTGATTGACCGTAAAGA  1 
-gale                     (   43) TGTGACATGGAATAAATT  1 
-ara                      (   58) AGTGTGACGCCGTGCAAA  1 
-male                     (   15) TGTGATCTCTGTTACAGA  1 
-deop2                    (   61) TTCGATACACATCACAAT  1 
-uxu1                     (   18) GGTTAACCACATCACAAC  1 
-bglr1                    (   54) CCTAAAATTACACAAAGT  1 
-crp                      (   56) ACTGCATGTATGCAAAGG  1 
-ompa                     (   76) TCTACAACGTAGTTGAAA  1 
+BL   MOTIF 1 width=18 seqs=7
+ara                      (   56) TATTTGCACGGCGTCACA  1 
+malt                     (   44) AATTTGCACTGTGTCACA  1 
+ce1cg                    (   20) TTCTCGCCCGATGCCACA  1 
+deop2                    (    8) TATTTGAACCAGATCGCA  1 
+ompa                     (   49) TGCCTGACGGAGTTCACA  1 
+male                     (   44) CCTTGCCCCTACGCCCCA  1 
+ilv                      (   21) TATCTGCAATTCAGTACA  1 
 //
 
 --------------------------------------------------------------------------------
@@ -172,91 +145,91 @@ ompa                     (   76) TCTACAACGTAGTTGAAA  1
 --------------------------------------------------------------------------------
 	Motif 1 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 7.94544 E= 3.8e-002 
-   -70   -165    -65    104 
- -1064     67    167   -228 
- -1064   -165  -1064    162 
-  -128  -1064    205   -228 
-   130     -6  -1064   -228 
-    72    -65     -6    -70 
-    89     -6  -1064    -28 
-  -228     94     -6     30 
-    30    -65     67    -70 
-   -28     94     -6    -70 
-    52     94   -165   -128 
-  -128  -1064    135     30 
- -1064    167  -1064     30 
-   152  -1064   -165   -228 
-    30    152   -165  -1064 
-   172  -1064  -1064  -1064 
-    52  -1064     67    -28 
-    72   -165   -165     30 
+log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 7.81561 E= 2.0e-001 
+  -109    -45   -945    123 
+    91    -45    -45   -109 
+  -945     54   -945    123 
+  -945     54   -945    123 
+  -945    -45    -45    123 
+  -945    -45    213   -945 
+    -9    187   -945   -945 
+    91    113   -945   -945 
+  -109    187    -45   -945 
+  -945    -45    113     49 
+    91   -945     54   -109 
+  -945    113     54     -9 
+    -9   -945    154   -109 
+  -945     54    -45     91 
+  -945    213   -945   -109 
+   123    -45    -45   -945 
+  -945    235   -945   -945 
+   172   -945   -945   -945 
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
 	Motif 1 position-specific probability matrix
 --------------------------------------------------------------------------------
-letter-probability matrix: alength= 4 w= 18 nsites= 16 E= 3.8e-002 
- 0.187500  0.062500  0.125000  0.625000 
- 0.000000  0.312500  0.625000  0.062500 
- 0.000000  0.062500  0.000000  0.937500 
- 0.125000  0.000000  0.812500  0.062500 
- 0.750000  0.187500  0.000000  0.062500 
- 0.500000  0.125000  0.187500  0.187500 
- 0.562500  0.187500  0.000000  0.250000 
- 0.062500  0.375000  0.187500  0.375000 
- 0.375000  0.125000  0.312500  0.187500 
- 0.250000  0.375000  0.187500  0.187500 
- 0.437500  0.375000  0.062500  0.125000 
- 0.125000  0.000000  0.500000  0.375000 
- 0.000000  0.625000  0.000000  0.375000 
- 0.875000  0.000000  0.062500  0.062500 
- 0.375000  0.562500  0.062500  0.000000 
+letter-probability matrix: alength= 4 w= 18 nsites= 7 E= 2.0e-001 
+ 0.142857  0.142857  0.000000  0.714286 
+ 0.571429  0.142857  0.142857  0.142857 
+ 0.000000  0.285714  0.000000  0.714286 
+ 0.000000  0.285714  0.000000  0.714286 
+ 0.000000  0.142857  0.142857  0.714286 
+ 0.000000  0.142857  0.857143  0.000000 
+ 0.285714  0.714286  0.000000  0.000000 
+ 0.571429  0.428571  0.000000  0.000000 
+ 0.142857  0.714286  0.142857  0.000000 
+ 0.000000  0.142857  0.428571  0.428571 
+ 0.571429  0.000000  0.285714  0.142857 
+ 0.000000  0.428571  0.285714  0.285714 
+ 0.285714  0.000000  0.571429  0.142857 
+ 0.000000  0.285714  0.142857  0.571429 
+ 0.000000  0.857143  0.000000  0.142857 
+ 0.714286  0.142857  0.142857  0.000000 
+ 0.000000  1.000000  0.000000  0.000000 
  1.000000  0.000000  0.000000  0.000000 
- 0.437500  0.000000  0.312500  0.250000 
- 0.500000  0.062500  0.062500  0.375000 
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
 	Motif 1 regular expression
 --------------------------------------------------------------------------------
-T[GC]TGAA[AT][CT][AG][CA][AC][GT][CT]A[CA]A[AGT][AT]
+TA[TC][TC]TG[CA][AC]C[GT][AG][CGT][GA][TC]CACA
 --------------------------------------------------------------------------------
 
 
 
 
-Time  0.03 secs.
+Time  0.04 secs.
 
 ********************************************************************************
 
 
 ********************************************************************************
-MOTIF  2 MEME	width =  18  sites =  17  llr = 116  E-value = 3.7e-002
+MOTIF  2 MEME	width =  18  sites =  18  llr = 120  E-value = 5.9e-002
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 2 Description
 --------------------------------------------------------------------------------
-Simplified        A  6685741:1421422521
-pos.-specific     C  141122556318521418
-probability       G  :1:::1231:41154:5:
-matrix            T  2:241422144:113122
+Simplified        A  212562847711228284
+pos.-specific     C  431314:6111:65:513
+probability       G  4461:41:11211111:1
+matrix            T  :22141112268221223
 
          bits    2.4                   
                  2.1                   
                  1.9                   
                  1.6                   
 Relative         1.4                   
-Entropy          1.2            *     *
-(9.8 bits)       0.9            *     *
-                 0.7  ** *  **  **    *
-                 0.5 *****  **  *** * *
-                 0.2 ***** ******** ***
+Entropy          1.2                   
+(9.6 bits)       0.9        *          
+                 0.7 * *   **   *  * * 
+                 0.5 * * *********** * 
+                 0.2 ******************
                  0.0 ------------------
 
-Multilevel           AAAAAACCCAGCCGGAGC
-consensus            TC T TTG TT A TCA 
-sequence                    T C    A   
+Multilevel           CGGAACACAATTCCACAA
+consensus            GC CTG A  G AA T C
+sequence                          T   T
                                        
 --------------------------------------------------------------------------------
 
@@ -265,23 +238,24 @@ sequence                    T C    A
 --------------------------------------------------------------------------------
 Sequence name            Strand  Start   P-value                   Site     
 -------------            ------  ----- ---------            ------------------
-ilv                          -      1  4.19e-11 TGCAGATAAC AAAAAACCCCGCCGGAGC           
-pbr322                       +     86  4.63e-08 CGTAAGGAGA AAATACCGCATCAGGCGC TC        
-male                         -     37  2.53e-05 CCTCCTTGCC CCTACGCCCCACCGTCGC TTTGTGTGAT
-ce1cg                        -      5  2.84e-05 GCCCGATGCC ACAAAAACCAGCACAAAC ATTA      
-tnaa                         +     53  3.55e-05 AAAAAGCATT TAATATTGCTCCCCGAAC GATTGTGATT
-ompa                         +     44  6.76e-05 GACTTTTTTT TCATATGCCTGACGGAGT TCACACTTGT
-lac                          +     50  8.29e-05 CAGGCTTTAC ACTTTATGCTTCCGGCTC GTATGTTGTG
-malk                         -      2  1.98e-04 AGCCGTGTTC TCATCCTCCCGCCTCCTC C         
-deop2                        -     83  1.98e-04      TATTC TAACATCTACTCCGCAAC ACACTTCGAT
-malt                         +     73  4.01e-04 AGACACATAA AAAAACGTCATCGCTTGC ATTAGAAAGG
-gale                         -     75  6.05e-04 TTATGGTATG AAATAACCATAGCATAAC AAAGATGCGA
-trn9cat                      +     29  7.09e-04 TCGCAGAATA AATAAATCCTGGTGTCCC TGTTGATACC
-crp                          +     79  1.38e-03 AAAGGACGTC ACATTACCGTGCAGTACA GTTGATAGC 
-bglr1                        -     82  1.38e-03     ATTGAT AAAAATATGACCATGCTC ACAGTTATTA
-uxu1                         +     84  1.83e-03 AGAACTTATA CGCCATCTCATCCGATGC AAGC      
-ara                          +      5  2.87e-03       GACA AAAACGCGTAACAAAAGT GTCTATAATC
-cya                          -     66  3.89e-03 TTCACGACGA AAAAATGGTCTAAAACGT GATCAATTTA
+lac                          -     75  7.84e-10 AAATTGTTAT CCGCTCACAATTCCACAC AACATACGAG
+ara                          +     34  1.73e-08 TCTATAATCA CGGCAGAAAAGTCCACAT TGATTATTTG
+ompa                         -     87  5.54e-06          G GCGATGTAAAGTCTACAA CGTAGTTGAA
+gale                         +     26  6.19e-05 CTAAATTCTT GTGTAAACGATTCCACTA ATTTATTCCA
+tnaa                         +     81  1.11e-04 GATTGTGATT CGATTCACATTTAAACAA TTTCAGA   
+deop2                        -     71  1.46e-04 ACATCTACTC CGCAACACACTTCGATAC ACATCACAAT
+ilv                          -     77  2.10e-04 CAGCTTTACA GGGGAGACAATGGAAAAT TTTTCAGCAA
+uxu1                         -     49  2.72e-04 TCTACCTTTT GGTAAGACATGTCAATCC CGAATTCTAA
+pbr322                       +     79  3.82e-04 ACAGATGCGT AAGGAGAAAATACCGCAT CAGGCGCTC 
+crp                          +      7  3.82e-04     CACAAA GCGAAAGCTATGCTAAAA CAGTCAGGAT
+tdc                          -     72  4.14e-04 ATATGTGCGA CCACTCACAAATTAACTT TCAATACTTT
+malk                         -     53  4.88e-04 TTGCAAGCAA CATCACGAAATTCCTTAC ATGACCTCGG
+male                         -     14  6.20e-04 GTCGCTTTGT GTGATCTCTGTTACAGAA TTGGCGGTAA
+malt                         -     69  9.79e-04 TCTAATGCAA GCGATGACGTTTTTTTAT GTGTCTGAAT
+cya                          -     69  1.05e-03 AGTTTCACGA CGAAAAAATGGTCTAAAA CGTGATCAAT
+ce1cg                        -     55  1.99e-03 TTTTGTGAAA ACGATCAAAAAAACAGTC TTTCACACCA
+bglr1                        +     51  2.43e-03 AACTTTATAA ATTCCTAAAATTACACAA AGTTAATAAC
+trn9cat                      +      7  3.56e-03     CTGTGA CGGAAGATCACTTCGCAG AATAAATAAA
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -289,46 +263,48 @@ cya                          -     66  3.89e-03 TTCACGACGA AAAAATGGTCTAAAACGT GA
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-ilv                               4.2e-11  [-2]_87
-pbr322                            4.6e-08  85_[+2]_2
-male                              2.5e-05  36_[-2]_51
-ce1cg                             2.8e-05  4_[-2]_83
-tnaa                              3.6e-05  52_[+2]_35
-ompa                              6.8e-05  43_[+2]_44
-lac                               8.3e-05  49_[+2]_38
-malk                               0.0002  1_[-2]_86
-deop2                              0.0002  82_[-2]_5
-malt                               0.0004  72_[+2]_15
-gale                              0.00061  74_[-2]_13
-trn9cat                           0.00071  28_[+2]_59
-crp                                0.0014  78_[+2]_9
-bglr1                              0.0014  81_[-2]_6
-uxu1                               0.0018  83_[+2]_4
-ara                                0.0029  4_[+2]_83
-cya                                0.0039  65_[-2]_22
+lac                               7.8e-10  74_[-2]_13
+ara                               1.7e-08  33_[+2]_54
+ompa                              5.5e-06  86_[-2]_1
+gale                              6.2e-05  25_[+2]_62
+tnaa                              0.00011  80_[+2]_7
+deop2                             0.00015  70_[-2]_17
+ilv                               0.00021  76_[-2]_11
+uxu1                              0.00027  48_[-2]_39
+pbr322                            0.00038  78_[+2]_9
+crp                               0.00038  6_[+2]_81
+tdc                               0.00041  71_[-2]_16
+malk                              0.00049  52_[-2]_35
+male                              0.00062  13_[-2]_74
+malt                              0.00098  68_[-2]_19
+cya                                0.0011  68_[-2]_19
+ce1cg                               0.002  54_[-2]_33
+bglr1                              0.0024  50_[+2]_37
+trn9cat                            0.0036  6_[+2]_81
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
 	Motif 2 in BLOCKS format
 --------------------------------------------------------------------------------
-BL   MOTIF 2 width=18 seqs=17
-ilv                      (    1) AAAAAACCCCGCCGGAGC  1 
-pbr322                   (   86) AAATACCGCATCAGGCGC  1 
-male                     (   37) CCTACGCCCCACCGTCGC  1 
-ce1cg                    (    5) ACAAAAACCAGCACAAAC  1 
-tnaa                     (   53) TAATATTGCTCCCCGAAC  1 
-ompa                     (   44) TCATATGCCTGACGGAGT  1 
-lac                      (   50) ACTTTATGCTTCCGGCTC  1 
-malk                     (    2) TCATCCTCCCGCCTCCTC  1 
-deop2                    (   83) TAACATCTACTCCGCAAC  1 
-malt                     (   73) AAAAACGTCATCGCTTGC  1 
-gale                     (   75) AAATAACCATAGCATAAC  1 
-trn9cat                  (   29) AATAAATCCTGGTGTCCC  1 
-crp                      (   79) ACATTACCGTGCAGTACA  1 
-bglr1                    (   82) AAAAATATGACCATGCTC  1 
-uxu1                     (   84) CGCCATCTCATCCGATGC  1 
-ara                      (    5) AAAACGCGTAACAAAAGT  1 
-cya                      (   66) AAAAATGGTCTAAAACGT  1 
+BL   MOTIF 2 width=18 seqs=18
+lac                      (   75) CCGCTCACAATTCCACAC  1 
+ara                      (   34) CGGCAGAAAAGTCCACAT  1 
+ompa                     (   87) GCGATGTAAAGTCTACAA  1 
+gale                     (   26) GTGTAAACGATTCCACTA  1 
+tnaa                     (   81) CGATTCACATTTAAACAA  1 
+deop2                    (   71) CGCAACACACTTCGATAC  1 
+ilv                      (   77) GGGGAGACAATGGAAAAT  1 
+uxu1                     (   49) GGTAAGACATGTCAATCC  1 
+pbr322                   (   79) AAGGAGAAAATACCGCAT  1 
+crp                      (    7) GCGAAAGCTATGCTAAAA  1 
+tdc                      (   72) CCACTCACAAATTAACTT  1 
+malk                     (   53) CATCACGAAATTCCTTAC  1 
+male                     (   14) GTGATCTCTGTTACAGAA  1 
+malt                     (   69) GCGATGACGTTTTTTTAT  1 
+cya                      (   69) CGAAAAAATGGTCTAAAA  1 
+ce1cg                    (   55) ACGATCAAAAAAACAGTC  1 
+bglr1                    (   51) ATTCCTAAAATTACACAA  1 
+trn9cat                  (    7) CGGAAGATCACTTCGCAG  1 
 //
 
 --------------------------------------------------------------------------------
@@ -336,61 +312,61 @@ cya                      (   66) AAAAATGGTCTAAAACGT  1
 --------------------------------------------------------------------------------
 	Motif 2 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 8.30287 E= 3.7e-002 
-   109    -73  -1073    -37 
-    95     85   -173  -1073 
-   133   -173  -1073    -78 
-    63    -73  -1073     44 
-   121    -15  -1073   -137 
-    21    -15    -73     21 
-  -137    126    -15    -37 
- -1073    126     59    -37 
-  -137    172    -73   -137 
-    21     59  -1073     21 
-   -78    -73     85     21 
-  -137    196    -73  -1073 
-    21    143   -173   -237 
-   -78    -15    143   -137 
-   -37    -73     85     -5 
-    63    107  -1073   -137 
-   -37    -73    126    -78 
-  -237    196  -1073    -78 
+log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 8.2461 E= 5.9e-002 
+   -87    118     99  -1081 
+  -145     77     99    -87 
+   -87   -182    164    -87 
+    72     50    -82   -145 
+    87   -182  -1081     35 
+   -87     99     99   -245 
+   135  -1081    -82   -145 
+    35    150  -1081   -245 
+   113   -182    -82    -87 
+   113   -182    -82    -87 
+  -145   -182     18    101 
+  -145  -1081    -82    135 
+   -45    150   -182    -87 
+   -45    135   -182    -45 
+   135  -1081    -82   -145 
+   -87    135    -82    -45 
+   135   -182  -1081    -87 
+    35     50   -182    -13 
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
 	Motif 2 position-specific probability matrix
 --------------------------------------------------------------------------------
-letter-probability matrix: alength= 4 w= 18 nsites= 17 E= 3.7e-002 
- 0.647059  0.117647  0.000000  0.235294 
- 0.588235  0.352941  0.058824  0.000000 
- 0.764706  0.058824  0.000000  0.176471 
- 0.470588  0.117647  0.000000  0.411765 
- 0.705882  0.176471  0.000000  0.117647 
- 0.352941  0.176471  0.117647  0.352941 
- 0.117647  0.470588  0.176471  0.235294 
- 0.000000  0.470588  0.294118  0.235294 
- 0.117647  0.647059  0.117647  0.117647 
- 0.352941  0.294118  0.000000  0.352941 
- 0.176471  0.117647  0.352941  0.352941 
- 0.117647  0.764706  0.117647  0.000000 
- 0.352941  0.529412  0.058824  0.058824 
- 0.176471  0.176471  0.529412  0.117647 
- 0.235294  0.117647  0.352941  0.294118 
- 0.470588  0.411765  0.000000  0.117647 
- 0.235294  0.117647  0.470588  0.176471 
- 0.058824  0.764706  0.000000  0.176471 
+letter-probability matrix: alength= 4 w= 18 nsites= 18 E= 5.9e-002 
+ 0.166667  0.444444  0.388889  0.000000 
+ 0.111111  0.333333  0.388889  0.166667 
+ 0.166667  0.055556  0.611111  0.166667 
+ 0.500000  0.277778  0.111111  0.111111 
+ 0.555556  0.055556  0.000000  0.388889 
+ 0.166667  0.388889  0.388889  0.055556 
+ 0.777778  0.000000  0.111111  0.111111 
+ 0.388889  0.555556  0.000000  0.055556 
+ 0.666667  0.055556  0.111111  0.166667 
+ 0.666667  0.055556  0.111111  0.166667 
+ 0.111111  0.055556  0.222222  0.611111 
+ 0.111111  0.000000  0.111111  0.777778 
+ 0.222222  0.555556  0.055556  0.166667 
+ 0.222222  0.500000  0.055556  0.222222 
+ 0.777778  0.000000  0.111111  0.111111 
+ 0.166667  0.500000  0.111111  0.222222 
+ 0.777778  0.055556  0.000000  0.166667 
+ 0.388889  0.277778  0.055556  0.277778 
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
 	Motif 2 regular expression
 --------------------------------------------------------------------------------
-[AT][AC]A[AT]A[AT][CT][CGT]C[ATC][GT]C[CA]G[GTA][AC][GA]C
+[CG][GC]G[AC][AT][CG]A[CA]AA[TG]T[CA][CAT]A[CT]A[ACT]
 --------------------------------------------------------------------------------
 
 
 
 
-Time  0.05 secs.
+Time  0.06 secs.
 
 ********************************************************************************
 
@@ -404,29 +380,27 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-ce1cg                            1.17e-04  4_[-2(2.84e-05)]_39_[-1(1.06e-05)]_\
+ce1cg                            9.71e-05  19_[-1(1.46e-07)]_24_[+1(7.29e-05)]_\
     26
-ara                              1.87e-02  57_[-1(7.15e-05)]_30
-bglr1                            8.67e-02  105
-crp                              9.44e-02  105
-cya                              1.59e-02  30_[-1(2.56e-05)]_57
-deop2                            4.30e-03  60_[-1(8.36e-05)]_27
-gale                             5.86e-03  42_[-1(4.01e-05)]_45
-ilv                              6.72e-11  [-2(4.19e-11)]_4_[+1(1.87e-06)]_65
-lac                              3.12e-04  9_[-1(1.06e-05)]_22_[+2(8.29e-05)]_\
-    38
-male                             6.45e-04  14_[-1(7.74e-05)]_4_[-2(2.53e-05)]_\
-    51
-malk                             1.21e-01  105
-malt                             7.83e-04  43_[+1(6.21e-06)]_44
-ompa                             1.34e-02  43_[+2(6.76e-05)]_44
-tnaa                             3.02e-06  52_[+2(3.55e-05)]_1_[-1(1.67e-07)]_\
-    16
-uxu1                             2.79e-02  17_[-1(9.03e-05)]_70
-pbr322                           1.15e-11  55_[+1(2.70e-10)]_12_[+2(4.63e-08)]_\
-    2
-trn9cat                          2.19e-01  105
-tdc                              5.38e-04  80_[+1(8.18e-07)]_7
+ara                              1.11e-12  33_[+2(1.73e-08)]_4_[+1(6.48e-11)]_\
+    32
+bglr1                            4.45e-01  105
+crp                              3.86e-02  105
+cya                              1.72e-01  105
+deop2                            3.70e-05  7_[+1(5.97e-07)]_80
+gale                             9.26e-03  25_[+2(6.19e-05)]_62
+ilv                              5.85e-04  20_[+1(8.49e-06)]_67
+lac                              1.06e-06  74_[-2(7.84e-10)]_13
+male                             5.51e-04  43_[-1(2.78e-06)]_44
+malk                             1.91e-01  105
+malt                             1.90e-05  43_[-1(4.69e-08)]_44
+ompa                             7.42e-06  48_[+1(2.78e-06)]_20_[-2(5.54e-06)]_\
+    1
+tnaa                             6.30e-02  105
+uxu1                             1.27e-01  105
+pbr322                           4.48e-02  105
+trn9cat                          5.60e-01  105
+tdc                              2.74e-02  105
 --------------------------------------------------------------------------------
 
 ********************************************************************************
@@ -436,6 +410,6 @@ tdc                              5.38e-04  80_[+1(8.18e-07)]_7
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: unknown
+CPU: IMB12-009806-LT
 
 ********************************************************************************

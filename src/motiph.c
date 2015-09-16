@@ -347,7 +347,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Initialize random number generator
-  my_srand(seed);
+  srand_mt(seed);
 
   // Check that the qvalue options are consistent
   if (compute_qvalues == FALSE && output_qthresh_set == TRUE) {

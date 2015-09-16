@@ -325,9 +325,8 @@ void init_meme(
   }
 
   /* set random number generators */
-  srand48(seed);
-  srandom(seed);			// for ushuffle
-  set_randfunc((randfunc_t) random);	// for ushuffle
+  srand_mt(seed);
+  set_randfunc((randfunc_t) random_mt);	// for ushuffle
 
   if (TEXT_ONLY == TRUE) {
     // Legacy: plain text output to standard out.

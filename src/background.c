@@ -12,6 +12,7 @@
 *                                                                           *
 ****************************************************************************/
 
+#include "message.h"
 #include "macros.h"
 #include "background.h"
 #include "hash_alph.h"
@@ -138,7 +139,9 @@ double *read_markov_model(
   /* use the frequencies if given */
   if (freq) {                                        /* frequencies given */
     Resize(a_cp, alen, double);
-    for (i=0; i<alen-add_x; i++) RND(freq[i], 8, a_cp[i]);
+    for (i=0; i<alen-add_x; i++) {
+      RND(freq[i], 8, a_cp[i]);
+    }
     if (add_x) a_cp[i] = 1.0;                        /* Pr(X) */
     /* average reverse complement probabilities together if requested */
     if (rc) average_rc(add_x, a_cp, 1, "", 0, alpha); 

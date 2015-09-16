@@ -278,7 +278,7 @@ void theta_packer(
  * This function is used in the reduction across models.
  *
  **********************************************************************/
-void max_packets (void *f_data, void *f_result, int *f_length,
+void max_packets(void *f_data, void *f_result, int *f_length,
 		  MPI_Datatype *datatype)
 {
   double r_sig = ((REDUCE_PACKET *)f_result)->sig;
@@ -302,7 +302,7 @@ void max_packets (void *f_data, void *f_result, int *f_length,
     (d_sig < r_sig)
     || (!classic 			// not Classic
       && (				// and data better
-	(d_sig == r_sig && d_w < r_w)
+	(d_sig == r_sig && d_w < r_w) 
 	|| (d_sig == r_sig && d_w == r_w && d_llr > r_llr)
 	|| (d_sig == r_sig && d_w == r_w && d_llr == r_llr && d_sw < r_sw)
 	|| (d_sig == r_sig && d_w == r_w && d_llr == r_llr && d_sw == r_sw && d_sn < r_sn)
@@ -311,7 +311,7 @@ void max_packets (void *f_data, void *f_result, int *f_length,
     || (classic				// Classic
       && (				// and data better
 	(d_sig == r_sig && d_sw < r_sw) 
-	|| (d_sig == r_sig && d_sw == r_sw && d_sn < r_sn)
+	|| (d_sig == r_sig && d_sw == r_sw && d_sn < r_sn )
       )
     )
   ) {
@@ -370,7 +370,7 @@ void reduce_across_models(
   a_packet.s_nsites = model->psites;
   a_packet.width = (double)model->w;
   a_packet.llr = model->llr;
-  a_packet.classic = model->objfun==Classic ? 1 : 0;
+  a_packet.classic = model->objfun==Classic ? 1.0 : 0.0;
   a_packet.ID = (double)mpMyID();
     
   /*fprintf(stdout, "%d: Prior score=%g\n", mpMyID(), a_packet.sig);*/
@@ -445,28 +445,32 @@ void max_s_packets(void *f_data, void *f_result, int *f_length,
 
     /* Get the two scores. */
     rs = ((S_POINT_PACKET *)f_result + i_nsites0)->score;
-    ri = ((S_POINT_PACKET *)f_result + i_nsites0)->iseq;
-    rj = ((S_POINT_PACKET *)f_result + i_nsites0)->ioff;
     ds = ((S_POINT_PACKET *)f_data + i_nsites0)->score;
+    ri = ((S_POINT_PACKET *)f_result + i_nsites0)->iseq;
     di = ((S_POINT_PACKET *)f_data + i_nsites0)->iseq;
+    rj = ((S_POINT_PACKET *)f_result + i_nsites0)->ioff;
     dj = ((S_POINT_PACKET *)f_data + i_nsites0)->ioff;
 
-    /* Compare the two scores. */
+    /* Compare the two scores breaking ties so that starting points
+       tested first in serial mode win. */
+    int data_wins = FALSE;
     if (ds > rs || (ds == rs && di < ri) || (ds == rs && di == ri && dj < rj)) {
       /* Copy the new data into the result location. */
       ((S_POINT_PACKET *)f_result + i_nsites0)->score = ds;
       ((S_POINT_PACKET *)f_result + i_nsites0)->iseq = di;
       ((S_POINT_PACKET *)f_result + i_nsites0)->ioff = dj;
+      data_wins = TRUE;
     }
+
   }
-}
+} // max_s_packets
 
 /**********************************************************************
  *
  * void reduce_across_s_points
  *
  * Do a reduction across an array of starting points. For each
- * position in the array, the starting point with the lowest value in
+ * position in the array, the starting point with the largest value in
  * the 'score' field gets propagated to every node.
  *
  * This function is called by subseq7.c.

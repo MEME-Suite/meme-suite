@@ -809,7 +809,7 @@ ARRAY_T* bootstrap_array
   int i_item;
   int num_inputs = get_array_length(source_array);
   for (i_item = 0; i_item < num_items; i_item++) {
-    int random_index = (int)(my_drand() * (double)(num_inputs));
+    int random_index = (int)(drand_mt() * (double)(num_inputs));
     ATYPE random_item = get_array_item(random_index, source_array);
     set_array_item(i_item, random_item, return_array);
   }
@@ -1160,7 +1160,7 @@ void randomize_array
 
   num_items = get_array_length(array);
   for (i_item = 0; i_item < num_items; i_item++) {
-    set_array_item(i_item, my_drand() * magnitude, array);
+    set_array_item(i_item, drand_mt() * magnitude, array);
   }
 }
 
@@ -1179,7 +1179,7 @@ void add_noise
 
   num_items = get_array_length(array);
   for (i_item = 0; i_item < num_items; i_item++) {
-    noise = magnitude * (2 * my_drand() - 1);
+    noise = magnitude * (2 * drand_mt() - 1);
     incr_array_item(i_item, noise, array);
   }
 }

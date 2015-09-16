@@ -77,11 +77,6 @@ static char *stars = NULL;
 /* number of different integral score values for computing p-values */
 #define PVAL_RANGE 100
 
-/* stepsize and size of smoothing window for get_q */
-#define NSTEPS 100
-/*#define WINDOW (NSTEPS/10)*/
-#define WINDOW 0
-
 /* round double to integer; round up if half way between */
 /* only works for positive numbers */
 #ifndef NINT
@@ -161,14 +156,6 @@ static void print_candidates(
   int max_w,             /* maximum width for motifs IN */
   FILE *outfile          /* stream for output IN */
 );
-static ACCURACY *get_thresh(
-  int w,        /* width of motif */
-  LOGODDS logodds1,     /* log-odds matrix: LOG2(m_ij/b_j) */
-  LOGODDS logodds2,     /* log-odds matrix: LOG2(m_ij/a_ij) */
-  DATASET *pos,       /* positive examples */
-  DATASET *neg,       /* negative examples */
-  BOOLEAN print_scores      /* print sorted scores */
-);
 static double meme_score_sequence(
   char *eseq,   /* integer-coded sequence to score */
   int length,   /* length of the sequence */
@@ -183,17 +170,6 @@ static int s_compare(
 static int lv_compare(
   const void *v1,
   const void *v2
-);
-static double get_q(
-  int nsteps,         /* try nsteps from 0 to 1 */
-  int window,         /* smoothing window radius */
-  int w,          /* width of motif */
-  THETA theta,          /* motif theta */
-  THETA neg_theta,        /* anti-motif theta */
-  double *back,         /* background motif */
-  DATASET *dataset,       /* the dataset */
-  DATASET *neg_dataset,       /* negative examples */
-  char *str_space   /* space for printing strand direction */
 );
 static LO *create_lo(
   int imotif,       /* load number of motif */
@@ -314,6 +290,32 @@ static char *get_regexp(
 
 /**********************************************************************/
 /*
+	get_total_res
+
+	Get the total size of the dataset ignoring noise sequences.
+*/
+/**********************************************************************/
+static int get_total_res(
+  DATASET *dataset    /* the dataset */
+) 
+{
+  int i;
+  // Get size of dataset if NZ is objective function.
+  int total_res = 0;
+  if (dataset->objfun == NZ) {
+    int n_samples = dataset->n_group[0];
+    for(i = 0; i < n_samples; i++) {
+      SAMPLE *s = dataset->input_order[i];
+      total_res += s->length;
+    }
+  } else {
+    total_res = dataset->total_res;
+  }
+  return(total_res);
+} // get_total_res 
+
+/**********************************************************************/
+/*
   Record the results of EM
   Doesn't support negative datasets.
 */
@@ -353,7 +355,6 @@ void record_results(
   motif_summaries[imotif].sites = mymalloc(model->nsites_dis * sizeof(p_prob));
   memcpy(motif_summaries[imotif].sites, model->maxima, model->nsites_dis * sizeof(p_prob));
 
-  /* Negative sample sets are not supported */
   /* make the log-odds matrices */
   logodds = make_log_odds(theta, NULL, back, 0, w, alength);
   /* calculate the optimal threshold (min classification error or Bayes' */
@@ -1482,9 +1483,10 @@ void print_command_summary(
     dataset->distance);
 
   // print properties of the dataset
+  int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
   fprintf(outfile,
 "data:   n=        %8d    N=        %8d    shuffle=  %8d\n", 
-    dataset->total_res, dataset->n_samples, dataset->shuffle);
+    get_total_res(dataset), n_samples, dataset->shuffle);
 
   if (!strcmp(dataset->alphabet, DNA0)) {
     fprintf(outfile, "strands: +");
@@ -1564,130 +1566,6 @@ static double meme_score_sequence(
 
 /**********************************************************************/
 /*
-  get_thresh
-
-  Get the optimal threshold for minimizing classification error
-  by classifying positive and negative data using the motif,
-  sorting and finding the minimum error.
-
-  Returns optimal threshold, error rate and ROC.
-*/
-/**********************************************************************/
-static ACCURACY *get_thresh(
-  int w,        /* width of motif */
-  LOGODDS logodds1,     /* log-odds matrix: LOG2(m_ij/b_j) */
-  LOGODDS logodds2,     /* log-odds matrix: LOG2(m_ij/a_ij) */
-  DATASET *pos,       /* positive examples */
-  DATASET *neg,       /* negative examples */
-  BOOLEAN print_scores      /* print sorted scores */
-)
-{
-  int i, class, iseq;
-  int err;        /* sum of false pos. and false neg. */
-  int min_pos, max_pos;     /* best cutoff index in sorted list */
-  int best_err;       /* best classification error */
-  double thresh;      /* best threshold */
-  SORTED_SCORE *scores=NULL;    /* array of class/score */
-  int npos = pos->n_samples;
-  int nneg = neg->n_samples;
-  int nseqs = npos + nneg;    /* number of sequences */
-  DATASET *dataset;
-  /* for ROC */
-  double roc;       /* receiver operating characteristic */
-  double tpp, fpp;      /* true, false positive proportions */
-  double tp, fp;      /* true, false positives so far */
-  double newtpp, newfpp;
-  ACCURACY *acc = NULL;
-  double minposscore;     /* minimum score of a positive */
-  double maxnegscore;     /* maximum score of a negative */
-
-  /* allocate space for accuracy record */
-  Resize(acc, 1, ACCURACY);
-
-  /* allocate space for scores */
-  Resize(scores, nseqs, SORTED_SCORE);
-
-  /* score sequences */
-  for (class=0, iseq = 0; class<2; class++) {
-    if (class) dataset = pos; else dataset = neg;
-    for (i=0; i<dataset->n_samples; i++) {
-      SAMPLE *s = dataset->input_order[i];  /* sample */
-      char *eseq = s->res;      /* integer-coded sequence */
-      int lseq = s->length;     /* length of sequence */
-      if (lseq < w) continue;     /* sequence too short */
-      scores[iseq].class = class;
-      scores[iseq].score = meme_score_sequence(eseq, lseq, w, logodds1,
-        logodds2);
-      scores[iseq].id = s->sample_name;
-      iseq++;
-    }
-  }
-
-  /* sort sequences by score in descending order */
-  qsort(scores, nseqs, sizeof(SORTED_SCORE), s_compare);
-
-  /*
-    get threshold with minimum classification error
-    If a range of thresholds give the same error, choose the average.
-  */
-  roc = tpp = fpp = tp = fp = 0 ; /* for ROC */
-  best_err = err = pos->n_samples;  /* all false negatives */
-  min_pos = 0;        /* threshold must be below this */
-  max_pos = 0;        /* threshold must be above this */
-  minposscore = BIG;      /* smallest score of positives */
-  maxnegscore = -BIG;     /* smallest score of negatives */
-  for (i=0; i<nseqs; i++) {
-    if (scores[i].class) {      /* positive */
-      err--;          /* one fewer fn */
-      tp++;
-      minposscore = scores[i].score;
-    } else {          /* negative */
-      err++;          /* one more fp */
-      fp++;
-      maxnegscore = MAX(maxnegscore, scores[i].score);
-    }
-    if (err < best_err) {       /* start new range */
-      best_err = err;
-      min_pos = max_pos = i;
-    } else if (err == best_err) {   /* extend current range */
-      max_pos = i;
-    }
-    /* ROC trapezoidal rule : (y2 - y1)/2 dx */
-    newtpp = tp / npos;
-    newfpp = fp / nneg;
-    roc += .5 * (newtpp + tpp) * (newfpp - fpp);
-    tpp = newtpp;
-    fpp = newfpp;
-  }
-  max_pos = MIN(max_pos+1, nseqs-1);
-  thresh = (scores[min_pos].score + scores[max_pos].score)/2;
-
-  /* normalize by fpp to get ROC */
-  if (fpp == 0) {
-    roc = 1.0;
-  } else {
-    roc /= fpp;
-  }
-
-  /* add difference between positives and negatives if ROC is 1.0 */
-  if (roc == 1.0) roc += minposscore - maxnegscore;
-
-  /* print the sorted list */
-  if (print_scores) {
-    printf("ROC= %f\n", roc);
-    for (i=0; i<nseqs; i++) printf("%-*.*s %1d %g\n",
-      MSN, MSN, scores[i].id, scores[i].class, scores[i].score);
-  }
-
-  acc->thresh = thresh;
-  acc->err = best_err;
-  acc->roc = roc;
-
-  return acc;
-} /* get_thresh */
-
-/**********************************************************************/
-/*
         s_compare
 
         Compare two scores in descending order.  Return <0 >0
@@ -1730,77 +1608,6 @@ static int lv_compare(
   // letter is equal
   return 0;
 } /* lv_compare */
-
-
-/**********************************************************************/
-/*
-  get_q
-
-  Get the value of q which gives the optimal ROC on the training
-  set.
-*/
-/**********************************************************************/
-static double get_q(
-  int nsteps,         /* try nsteps from 0 to 1 */
-  int window,         /* smoothing window radius */
-  int w,          /* width of motif */
-  THETA theta,          /* motif theta */
-  THETA neg_theta,        /* anti-motif theta */
-  double *back,         /* background motif */
-  DATASET *dataset,       /* the dataset */
-  DATASET *neg_dataset,       /* negative examples */
-  char *str_space     /* space for printing strand direction */
-)
-{
-  int i, j;
-  double *roc = NULL;       /* array to hold roc(q) */
-  double smooth_roc;        /* smoothed value of roc */
-  double best_roc;        /* maximum roc */
-  double q=0;         /* mixing parameter */
-  double incr = 1.0/nsteps;     /* increment for q */
-  LOGODDS logodds;        /* motif log-odds matrix */
-  ACCURACY *acc;        /* get_thresh struct */
-  int alength = dataset->alength;   /* length of alphabet */
-
-  /* create ROC array */
-  Resize(roc, nsteps+1, double);
-
-  /*
-    get roc for different values of q
-  */
-  for (i=0; i<=nsteps; i++) {
-    q = i * incr;
-    logodds = make_log_odds(theta, neg_theta, back, q, w, alength);
-    acc = get_thresh(w, logodds, NULL, dataset, neg_dataset, FALSE);
-    roc[i] = acc->roc;        /* save roc for this q */
-    myfree(acc);        /* free up space */
-  } /* get roc */
-
-  /*
-    smooth ROC and find q that gives maximum
-  */
-  best_roc = 0;
-  for (i=0; i<=nsteps; i++) {
-    double avg = 0;
-    int cnt = 0;
-    for (j=MAX(0,i-window); j<=MIN(nsteps, i+window); j++) {
-      avg += roc[j];
-      cnt++;
-    }
-    smooth_roc = avg/cnt;
-    if (smooth_roc > best_roc) {
-      best_roc = smooth_roc;
-      q = i * incr;
-    }
-    /*printf("q= %8.3f smoothed_roc= %8.5f\n", i*incr, smooth_roc);*/
-  } /* smooth ROC and get max */
-
-  myfree(roc);          /* release space */
-
-  printf("Q= %8.3f ROC= %8.3f\n", q, best_roc);
-
-  return q;
-}
 
 /**********************************************************************/
 /*
@@ -2118,7 +1925,7 @@ static void print_meme_model_xml(
     dataset->map_scale,
     xmlify(dataset->priorname, buffer, false),
     dataset->beta, dataset->maxiter, dataset->distance,
-    dataset->n_samples, dataset->total_res, dataset->seed, 
+    dataset->n_samples, get_total_res(dataset), dataset->seed, 
     dataset->ctfrac, dataset->max_words
   );
   fprintf(outfile, "<strands>");

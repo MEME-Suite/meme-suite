@@ -638,7 +638,7 @@ SCORE_SET *generate_synth_seq(
   while (found < want && db_size < maxbp) {  
     FILE* synth_seq_file = tmpfile();    // Use file not seq variable.
     if (use_obs_gc) {   // Select a GC content randomly and set f[].
-      double gc = min_gc + (drand48() * (max_gc-min_gc));
+      double gc = min_gc + (drand_mt() * (max_gc-min_gc));
       f[0] = f[3] = (1 - gc)/2;
       f[1] = f[2] = gc/2;
       fprintf(stderr, "gc = %f\r", gc);

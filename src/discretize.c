@@ -15,8 +15,8 @@
 #define RNDEPS 1e-12
 
 //FIXME:
-//BOOLEAN DEBUG = TRUE;
-BOOLEAN DEBUG = FALSE;
+//BOOLEAN debug = TRUE;
+BOOLEAN debug = FALSE;
 
 static int ma_adjust(
   P_PROB sites,                                 /* the sites */
@@ -197,10 +197,16 @@ static int get_best_nsites (
 
     /* save EV if best so far, breaking ties using width then LLR */
     if ( 
-      (classic && RNDEPS < *best_log_ev - log_ev) ||
-      (log_ev < *best_log_ev) ||
-      (log_ev == *best_log_ev && N > best_nsites) ||
-      (log_ev == *best_log_ev && N == best_nsites && score > *best_llr) ) {
+      (classic 
+        && RNDEPS < *best_log_ev - log_ev)
+      || (! classic
+        && (
+	  (log_ev < *best_log_ev)
+	  || (log_ev == *best_log_ev && N > best_nsites)
+	  || (log_ev == *best_log_ev && N == best_nsites && score > *best_llr)
+        )
+      )
+    ) {
       best_nsites = N;				/* number of sites */
       *best_log_pv = log_pv;
       *best_log_ev = log_ev;
@@ -450,7 +456,7 @@ static void sort_maxima(
     }
   }
 
-  if (DEBUG) print_maxima(n_pos_maxima, model);
+  if (debug) print_maxima(n_pos_maxima, model);
 
 } // sort_maxima
 
@@ -639,7 +645,7 @@ static int meme_mHG(
 					// with scores >= score_thresh
 					// set to -BIG to ignore
   double *log_pv,			/* log p-value of score */
-  double *llr 				// LLR of best p-value
+  double *llr  				// LLR of best p-value
 )
 {
   int i, j;
@@ -1107,7 +1113,7 @@ static int nz_cv_ll_get_width_and_nsites(
     thresh = best_score;
     scale = 1;
 //FIXME:
-if (DEBUG) printf("Calling mHG with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
+if (debug) printf("Calling mHG with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
   } else if (objfun == CV) {
     // Set up parameters to use the Fisher exact test on group 2 (holdout2) vs. control.
     control = neg_dataset;
@@ -1147,7 +1153,7 @@ if (DEBUG) printf("Calling mHG with min_nsites %d max_nsites %d thresh %g p0 %d 
   model->logpv = log_pv;			/* FINAL p-value */
 
 //FIXME
-if (DEBUG) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d final logpv %g final pv %g final llr %g selection pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, log_pv, exp(log_pv), llr, exp(model->logev));
+if (debug) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d final logpv %g final pv %g final llr %g selection pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, log_pv, exp(log_pv), llr, exp(model->logev));
 
   //
   // Set up parameters to get the optimum value of nsites
@@ -1174,7 +1180,7 @@ if (DEBUG) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsi
   maxsites = max_nsites;
   model->nsites_dis = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
 //FIXME
-if (DEBUG) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
+if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
 
   // Return offset of final motif from start of original motif.
   return(best_start);
@@ -1243,10 +1249,11 @@ void discretize(
     fprintf(stderr, "\nUnknown type of objective function.\n");
     exit(1);
   }
+  
 //FIXME
     if (!NO_STATUS) {
 #if defined(PARALLEL) && defined(DEBUG_PARALLEL)
-      fprintf(stdout, "\nnode %d FINAL: ini_w %d w %d nsites %d selection %g pv %g llr %g\n", mpMyID(), ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
+      fprintf(stdout, "\nnode %d FINAL: ini_w %d w %d nsites %d selection %.17g pv %g llr %g\n", mpMyID(), ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
 #else
       printf("\nFINAL: ini_w %d w %d nsites %d selection %g pv %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
 #endif

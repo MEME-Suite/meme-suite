@@ -59,6 +59,10 @@ EXTERN SEQ_PARAMS *start_n_end;
 
 /* Macros  */
 
+#ifndef PARALLEL
+#define mpMyID() 0
+#endif
+
 /***************************************************************************/
 /*
 	llr_node(nsites, pal)

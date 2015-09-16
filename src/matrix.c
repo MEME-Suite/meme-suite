@@ -1297,7 +1297,7 @@ void shuffle_matrix
       for (i_col = 0; i_col < num_cols; i_col++)
   {
     /* Call pseudo random number generator only once per entry. */
-    entry = my_drand() * num_entries;
+    entry = drand_mt() * num_entries;
     i_row_rand = entry / num_cols;
     i_col_rand = entry % num_cols;
 
@@ -1331,7 +1331,7 @@ void shuffle_matrix_cols
   if (cols){
     /* Call pseudo random number generator only once per entry. */
     for (i_col = 0; i_col < num_cols; i_col++){
-      i_col_rand = my_drand() * (num_cols-1);
+      i_col_rand = drand_mt() * (num_cols-1);
       /* Swap the columns */
       ARRAY_T* temp_array = NULL;
       temp_array = get_matrix_column(i_col, matrix);
@@ -1350,7 +1350,7 @@ void shuffle_matrix_cols
   else{
     /* Call pseudo random number generator only once per entry. */
     for (i_row = 0; i_row < num_rows; i_row++){
-      i_row_rand = my_drand() * (num_rows-1);
+      i_row_rand = drand_mt() * (num_rows-1);
       /*       Swap the rows */
       int temp_index;
       for (temp_index = 0; temp_index < num_cols; temp_index++){

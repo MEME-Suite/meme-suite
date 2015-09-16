@@ -30,7 +30,7 @@ static double choose
   double total;          // Total of all bins so far.
 
   // Choose a random number between 0 and 1.
-  random_number = my_drand();
+  random_number = drand_mt();
 
   // Compute cumulative total of distribution.
   total = 0.0;
@@ -75,7 +75,7 @@ static void emit_sequence
     /* Emit a character.
      *
      * N.B. We must do this even with print_motifs=TRUE, so that the
-     * number of calls to my_drand() is the same.  Otherwise, two
+     * number of calls to drand_mt() is the same.  Otherwise, two
      * different runs with the same random seed but with and without
      * print_motifs turned on would not yield the same results.
      */
@@ -186,7 +186,7 @@ int main(int argc, char *argv[])
    **********************************************/
 
   // Initialize the random number generator.
-  my_srand(seed);
+  srand_mt(seed);
 
   int i_seq;
   for (i_seq = 0; i_seq < num_seqs; i_seq++) {

@@ -27,7 +27,7 @@ extern double get_llr_pv(
   int range,				/* desired range of scaled LLR */
   double frac,				/* speedup factor */
   int alength,				/* length of alphabet */
-  double *dd 				/* alphabet frequency distribution */
+  double *back 				/* alphabet frequency distribution */
 );
 
 extern double get_llr_mean(

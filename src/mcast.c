@@ -782,7 +782,7 @@ static double mcast_read_and_score(
         }
         else {
           // Now we're sampling
-          score_index = score_set->num_scores_seen * my_drand();
+          score_index = score_set->num_scores_seen * drand_mt();
           if (score_index < score_set->max_scores_saved) {
             sample_score = TRUE;
           }
@@ -1299,7 +1299,7 @@ SCORE_SET *mcast_generate_synth_seq(
 
     // Generate synthetic sequences
     // Select a GC content randomly and set f[].
-    double gc = min_gc + (drand48() * (max_gc-min_gc));
+    double gc = min_gc + (drand_mt() * (max_gc-min_gc));
     f[0] = f[3] = (1 - gc)/2;
     f[1] = f[2] = gc/2;
     seq = gendb(
@@ -1702,7 +1702,7 @@ int main(int argc, char* argv[]) {
   MCAST_OPTIONS_T options;
   process_command_line(argc, argv, &options);
 
-  my_srand(100);
+  srand_mt(100);
 
   // Read the motifs from the file.
   ARRAY_T *background;

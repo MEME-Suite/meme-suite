@@ -441,63 +441,6 @@ void * mm_realloc
   return(temp_ptr);
 }
 
-#ifdef MYRAND
-#define MY_RAND_MAX 4096
-
-/********************************************************************
- * Primary function for the built-in random number generator.
- ********************************************************************/
-static double my_rand
-  (long seed)
-{
-  static long stored_seed = 0;
-
-  /* If this is the first call, just set the seed. */
-  if (stored_seed == 0) {
-    stored_seed = seed;
-  }
-
-  /* Otherwise, create a new pseudorandom number. */
-  else {
-    stored_seed = abs((stored_seed / 3) * stored_seed + 7718);
-  }
-
-  /* Make sure the pseudorandom number is in the right range. */
-  return((double)(stored_seed % MY_RAND_MAX) / (double)MY_RAND_MAX);
-}
-#else
-/* The stupid include file doesn't have these prototypes. */
-void srand48();
-double drand48();
-
-#endif
-
-/********************************************************************
- * See .h file for description.
- ********************************************************************/
-void my_srand
-  (long seed)
-{
-#ifdef MYRAND
-  my_rand(seed);
-#else
-  srand48(seed);
-#endif
-}
-
-/********************************************************************
- * See .h file for description.
- ********************************************************************/
-double my_drand
-  (void)
-{
-#ifdef MYRAND
-  return(my_rand(0));
-#else
-  return(drand48());
-#endif
-}
-
 /* The lookup table. */
 #define LOG_PRECISION 1.0e5
 static PROB_T log_table[(int) LOG_PRECISION + 2];
@@ -1387,8 +1330,31 @@ char *get_job_description(const char* desc_file, const char* desc_message) {
   return desc;
 }
 
+/* Initialize Mersenne Twist random number generator. */
+void srand_mt(
+  uint32_t seed
+) {
+  mt_seed32new(seed);
+}
+
+/* Random double in [0.0, 1.0); Mersenne Twist */
+/* Uses program-wide state. */
+double drand_mt() {
+  return mt_ldrand();
+}
+
+/* Random integer between 0 (inclusive) and 2^31-1; Mersenne Twist */
+/* Uses program-wide state. */
+long random_mt() {
+  long value;
+  // get unsigned value and convert to positive signed by zeroing the top bit
+  value = mt_lrand() & 0x7FFFFFFF;
+  return value;
+}
+
 /* Random integer between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 and <= RAND_MAX+1 */
+/* n must be > 0 and <= RAND_MAX+1; Mersenne Twist */
+/* Uses program-wide state. */
 int rand_int(const unsigned n) {  /* from C FAQ */
   assert(n > 0);
   assert(n <= RAND_MAX + 1u);
@@ -1397,7 +1363,8 @@ int rand_int(const unsigned n) {  /* from C FAQ */
 }
 
 /* Random double between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 */
+/* n must be > 0; Mersenne Twist */
+/* Uses program-wide state. */
 double rand_dbl(const double n) {
   assert(n == n);  /* check for NaN */
   assert(n > 0);

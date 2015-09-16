@@ -192,12 +192,12 @@ void set_seed_tests() {
   fprintf(stderr, "STARTING SET_SEED TESTS...\n");
   
   // Generate a new seed and print it out:
-  SEED *test_seed = new_seed("ACGTACGT", 2.846);
+  SEED *test_seed = new_seed("ACGTACGT", 2.846, 1, 37);
   print_seed(test_seed);
 
   /* Set the new seed and print it out, TO CHECK THAT IT HAS BEEN RE-SET
      CORRECTLY: */
-  set_seed(test_seed, "AAAAA", 0.293810);
+  set_seed(test_seed, "AAAAA", 0.293810, 4, 44);
   print_seed(test_seed);
 
   fprintf(stderr, "FINISHED SET_SEED TESTS.\n");

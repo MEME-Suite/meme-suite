@@ -74,7 +74,7 @@
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
 		<host>IMB12-009806-LT</host>
-		<when>Fri Sep 11 11:27:57 2015</when>
+		<when>Wed Sep 16 19:48:06 2015</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.073"/>
@@ -98,13 +98,13 @@
 		<letter symbol="W" bg_value="0.013"/>
 		<letter symbol="Y" bg_value="0.033"/>
 	</alphabet>
-	<motifs source="meme/meme.adh.zoops" name="meme/meme.adh.zoops" last_mod_date="Fri Sep 11 11:27:56 2015">
+	<motifs source="meme/meme.adh.zoops" name="meme/meme.adh.zoops" last_mod_date="Wed Sep 16 19:41:47 2015">
 		<motif id="motif_1" num="1" name="1" width="29" best_f="KVVLITGCSSGIGKATAKHLHKEGAKVVV"/>
 		<motif id="motif_2" num="2" name="2" width="29" best_f="SVYCASKFAVRMLTRSMAMEYAPHGIRVN"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.30"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="common/adh.s" name="common/adh.s" last_mod_date="Fri Sep 11 11:27:57 2015" seq_count="33" residue_count="9996" type="amino-acid"/>
+		<database id="db_1" num="1" source="common/adh.s" name="common/adh.s" last_mod_date="Fri Jul 31 14:51:11 2015" seq_count="33" residue_count="9996" type="amino-acid"/>
 		<sequence id="seq_1_22" db="db_1" num="22" name="YRTP_BACSU" comment="HYPOTHETICAL 25.3 KD PROTEIN IN RTP 5'REGION (ORF238)" length="238">
 			<score strand="both" combined_pvalue="7.60e-37" evalue="2.5e-35"/>
 			<seg start="1">
@@ -618,5 +618,5 @@ SLAANTDGGAYAYRMSKAALNMAVRSMSTDLRPEGFVTVLLHPGWVQTDMGGPDATLPAPDSVRGMLRVIDGLNP
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="1116261" seconds="1.116"/>
+	<runtime cycles="1118384" seconds="1.118"/>
 </mast>

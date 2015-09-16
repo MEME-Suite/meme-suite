@@ -136,7 +136,7 @@ void reservoir_sample(RESERVOIR_SAMPLER_T *reservoir, double sample) {
   }
   else {
     ++reservoir->num_samples_seen;
-    int r = reservoir->num_samples_seen * my_drand();
+    int r = reservoir->num_samples_seen * drand_mt();
     if (r < reservoir->size) {
       (reservoir->samples)[r] = sample;
       ++reservoir->num_samples_swapped;
@@ -160,7 +160,7 @@ void reservoir_sample_pointer(RESERVOIR_SAMPLER_T *reservoir, void *sample) {
   }
   else {
     ++reservoir->num_samples_seen;
-    int r = reservoir->num_samples_seen * my_drand();
+    int r = reservoir->num_samples_seen * drand_mt();
     if (r < reservoir->size) {
       reservoir->free_sample(reservoir->sample_pointers[r]);
       (reservoir->sample_pointers)[r] = sample;
