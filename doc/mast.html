@@ -212,7 +212,7 @@
               motif file, not by their name. For example, if motifs number 1 and 2 typically occur separated
               gap of 5, with motif 2 site preceeding the motif 1 site, 
               the diagram would be <code>[2]-5-[1]</code>.  Each input motif may be specified
-	      at most once in the diagram.</td>
+	      at most once in the diagram.  Any leading and trailing gaps are ignored.</td>
               <td>Sequence <i>E</i>-values ignore motif order and spacing.</td>
             </tr>
           </tbody>
@@ -602,7 +602,8 @@
       </li>
       <li>Include a nominal order and spacing of the first three motifs
       in the calculation of the sequence <i>p</i>-values to increase the
-      sensitivity of the search for matching sequences:
+      sensitivity of the search for matching sequences.  Note that the
+      leading and trailing gaps are ignored ("9-" and "-91" in the example):
       <pre>
         mast meme.results SwissProt -diag "9-[2]-61-[1]-62-[3]-91"
       </pre>
