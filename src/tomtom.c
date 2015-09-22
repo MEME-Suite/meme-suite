@@ -2437,7 +2437,7 @@ int main(int argc, char *argv[]) {
       // record that the motif was used so we can output it later
       rbtree_put(match->db->matched_motifs, get_motif_id(match->original), match->original);
       // generate a consensus for the target motif
-      target_consensus = get_cons(target_motif);
+      target_consensus = get_cons(match->target);
       // Print text output. 
       // Note that this doesn't record the target database of the match so
       // it could be ambiguous.
