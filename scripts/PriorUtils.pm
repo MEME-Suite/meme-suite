@@ -1376,12 +1376,28 @@ sub read_seq_file {
       $sequences,    # reference to array to contain the result (uppercased)
       $total_length, # reference to scalar to contain length of new sequence
       $verbose,      # if true print stats to STDERR
-      $alphabet      # if defined used to check for valid letters
+      $alphabet,     # if defined used to check for valid letters
+      $equiv_groups  # convert groups of letters into the first letter
   ) = @_;
   $$total_length = 0;
   if ($verbose) { print STDERR "$infilename: "; }
   open(INFILE, "<$infilename") or die ("failed to open $infilename\n");
   my $firsttime = 1; # tell read_fasta_sequence new file started
+
+  # create a translator for the equiv groups
+  my $translator;
+  if (defined($equiv_groups)) {
+    my $tr_in = '';
+    my $tr_out = '';
+    foreach my $equiv_group (@$equiv_groups) {
+      my $group_in = substr($equiv_group, 1);
+      my $group_out = substr($equiv_group, 0, 1) x length($group_in);
+      $tr_in .= $group_in;
+      $tr_out .= $group_out;
+    }
+    $translator = eval "sub { tr/\Q$tr_in\E/\Q$tr_out\E/ }" or die $@;
+  }
+
 
   while (my @seq = read_fasta_sequence(\*INFILE, $firsttime)) {
     $firsttime = 0; # tell read_fasta_sequence file not new anymore
@@ -1393,6 +1409,7 @@ sub read_seq_file {
       # convert aliases to their core symbol
       $seq[$SEQPOS] = $alphabet->translate_seq($seq[$SEQPOS], NO_ALIASES => 1);
     }
+    &$translator($seq[$SEQPOS]) if (defined $translator);
     
     push (@$sequences, \@seq);
     # seq[0] is name, $seq[1] is sequence, $seq[2] is comment
