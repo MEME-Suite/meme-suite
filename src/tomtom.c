@@ -127,9 +127,9 @@ typedef struct {
   MOTIF_T *original; // the non reverse complemented motif
   int offset;
   int overlap;
-  float pvalue;
-  float evalue;
-  float qvalue;
+  double pvalue;
+  double evalue;
+  double qvalue;
 } TOMTOM_MATCH_T;
 
 /**************************************************************************
@@ -145,7 +145,7 @@ typedef struct {
  * Initially, there is no q-value.
  **************************************************************************/
 TOMTOM_MATCH_T* new_tomtom_match (MOTIF_DB_T *target_db, MOTIF_T *target,
-    MOTIF_T *original, int offset, int overlap, float pvalue, float evalue) {
+    MOTIF_T *original, int offset, int overlap, double pvalue, double evalue) {
   TOMTOM_MATCH_T *match;
   match = mm_malloc(sizeof(TOMTOM_MATCH_T));
   match->db = target_db;
@@ -463,7 +463,8 @@ static char* get_cons(MOTIF_T *motif) {
   MATRIX_T *freqs;
   char *cons;
   int i, j, len;
-  double max;
+  // use float to maintain old rounding behaviour
+  float max;
   alph = get_motif_alph(motif);
   freqs = get_motif_freqs(motif);
   len = get_motif_length(motif);
@@ -1695,8 +1696,10 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
     match = match_list[i];
     score = rint(match->pvalue - query_len * scores_offset * scores_scale);
     len = get_motif_length(match->target);
-    match->pvalue =  get_matrix_cell(tlen->lookup[len], score, pv_of_max_algn_matrix);
-    match->evalue = match->pvalue * target_count / norient;
+    // copy the double into a float to replicate the old rounding behaviour
+    float truncated_pvalue = get_matrix_cell(tlen->lookup[len], score, pv_of_max_algn_matrix);
+    match->pvalue =  truncated_pvalue;
+    match->evalue = truncated_pvalue * target_count / norient;
   }
 
   free_matrix(pv_of_max_algn_matrix);
@@ -2428,6 +2431,11 @@ int main(int argc, char *argv[]) {
     for (j = 0; j < target_count; j++) {
       TOMTOM_ID_T id;
       match = match_list[j];
+      // copy the doubles into floats to try to replicate the old rounding behaviour
+      float match_pvalue, match_evalue, match_qvalue;
+      match_pvalue = match->pvalue;
+      match_evalue = match->evalue;
+      match_qvalue = match->qvalue;
       // only output significant matches
       if ((opts.sig_type_q ? match->qvalue : match->evalue) > opts.sig_thresh) break;
       // skip matches where we've already seen the opposite strand
@@ -2446,9 +2454,9 @@ int main(int argc, char *argv[]) {
           get_motif_id(query_motif),
           get_motif_id(match->target),
           match->offset,
-          match->pvalue,
-          match->evalue,
-          match->qvalue,
+          match_pvalue,
+          match_evalue,
+          match_qvalue,
           match->overlap,
           query_consensus,
           target_consensus,
