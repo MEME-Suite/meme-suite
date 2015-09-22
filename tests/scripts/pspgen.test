@@ -10,7 +10,7 @@
 # Test psp-gen on protein
 &test('psp-gen2', 'protein sequences',
   'psp-gen', '',
-  ['-alpha', 'prot', '-maxrange', '-triples', 
+  ['-protein', '-maxrange', '-triples', 
     '-pos', 'psp-gen/one-peak-protein.fasta',
     '-neg', 'psp-gen/all-A.fasta'],
   [{output => '-', reference => 'psp-gen/one-peak-protein.psp', type => 'text'}],
