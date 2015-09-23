@@ -44,12 +44,13 @@ OBSOLETE_PROGS = \
   tree
 
 USELESS_PROGS = \
+  alph-in \
   clustalw-io \
   fasta-io \
-  mhmm-io
+  mhmm-io \
+  xlate-in
 
 PROGS = \
-  alph-in \
   alphtype \
   ama \
   ame \
@@ -92,7 +93,6 @@ PROGS = \
   reconcile-tree-alignment \
   reduce-alignment \
   remove-alignment-gaps \
-  xlate-in \
   xsltproc_lite
 
 bin_PROGRAMS = $(PROGS)
