@@ -2043,26 +2043,6 @@ double rsc_bonferroni_correction(double p, double numtests) {
   return exp(LOGEV(log(numtests), log(p)));
 }
 
-double rsc_get_motif_evalue(MOTIF_T* m, ARRAY_T* bg_freqs) {
-  int i;
-  double eval = 1;
-  ALPH_T *alph;
-
-  alph = get_motif_alph(m);
-
-  for (i=0;i<get_motif_length(m);i++) {
-    eval *=  (get_matrix_cell(i, alph_index(alph, 'A'), get_motif_freqs(m))
-        * get_array_item(alph_index(alph, 'A'), bg_freqs)
-        + get_matrix_cell(i, alph_index(alph, 'C'), get_motif_freqs(m))
-        * get_array_item(alph_index(alph, 'C'), bg_freqs)
-        + get_matrix_cell(i, alph_index(alph, 'G'), get_motif_freqs(m))
-        * get_array_item(alph_index(alph, 'G'), bg_freqs)
-        + get_matrix_cell(i, alph_index(alph, 'T'), get_motif_freqs(m)))
-      * get_array_item(alph_index(alph, 'T'), bg_freqs);
-  }
-  return eval;
-}
-
 // copy a string into new memory of exactly the right size; create a "" string
 // if the original is a NULL pointer
 char * my_strdup(const char *s1) {
