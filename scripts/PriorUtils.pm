@@ -1386,16 +1386,19 @@ sub read_seq_file {
 
   # create a translator for the equiv groups
   my $translator;
-  if (defined($equiv_groups)) {
+  if (defined($equiv_groups) && scalar(@{$equiv_groups}) > 0) {
     my $tr_in = '';
     my $tr_out = '';
     foreach my $equiv_group (@$equiv_groups) {
+      next unless (length($equiv_group) >= 2);
       my $group_in = substr($equiv_group, 1);
       my $group_out = substr($equiv_group, 0, 1) x length($group_in);
       $tr_in .= $group_in;
       $tr_out .= $group_out;
     }
-    $translator = eval "sub { tr/\Q$tr_in\E/\Q$tr_out\E/ }" or die $@;
+    if (length($tr_in) > 0) {
+      $translator = eval "sub { tr/\Q$tr_in\E/\Q$tr_out\E/ }" or die $@;
+    }
   }
 
 
