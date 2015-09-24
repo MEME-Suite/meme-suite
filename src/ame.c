@@ -686,9 +686,10 @@ void rsc_load_motifs() {
   alph = (arraylst_size(read_motifs) > 0 ? 
       get_motif_alph((MOTIF_T*)arraylst_get(0, read_motifs)) : 
       NULL);
+  jsonwr_property(args.json_output, "alphabet");
+  alph_print_json(alph, args.json_output);
   jsonwr_property(args.json_output, "background");
   jsonwr_start_object_value(args.json_output);
-  jsonwr_str_prop(args.json_output, "alphabet", alph_name(alph));
   jsonwr_str_prop(args.json_output, "source", bg_format_names[args.bg_format]);
   if (args.bg_format == FILE_BG)
     jsonwr_str_prop(args.json_output, "file", args.bg_filename);
