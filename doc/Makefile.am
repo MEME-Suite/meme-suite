@@ -37,6 +37,7 @@ NORMAL_FILES = \
   clustalw2phylip.html \
   clustalw-format.html \
   compute-prior-dist.html \
+  compute-uniform-priors.html \
   copyright.html \
   create-priors.html \
   dmix-format.html \
