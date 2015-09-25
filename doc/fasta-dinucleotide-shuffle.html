@@ -23,10 +23,13 @@
     <h3>Description</h3>
     <div class="indent">
       <p>The program fasta-dinucleotide-shuffle creates a shuffled version
-	of a FASTA file of nucleotide sequences. The letters in each sequence 
-	in the input file are shuffled in such a way that dinucleotide 
-	frequencies are exactly preserved.
-      </p>
+      of a FASTA file of nucleotide sequences (other alphabets may be specified).
+      The letters in each sequence in the input file are shuffled in such a way
+      that dinucleotide frequencies are exactly preserved.</p>
+      <p>Note that the other shuffling program provided with the MEME Suite,
+      <a href="fasta-shuffle-letters.html">fasta-shuffle-letters</a>,
+      supports all the features that fasta-dinucleotide-shuffle has and runs 
+      faster so it should be used in preference.</p>
     </div>
 
     <h3>Input</h3>
@@ -62,20 +65,26 @@
           <tr>
             <td class="popt">-t</td><td><span class="pdat">tag</span></td>
             <td>The letters in <span class="pdat">tag</span> are appended to the
-		FASTA identifier of each shuffled sequence.</td>
+                FASTA identifier of each shuffled sequence.</td>
             <td>Each shuffled sequence has the same name as the original.</td>
           </tr>
           </tr>
           <tr>
             <td class="popt">-s</td><td><span class="pdat">seed</span></td>
             <td>Use <span class="pdat">seed</span> as the starting seed
-		for the random number generator.  </td>
+                for the random number generator.  </td>
             <td>1</td>
           </tr>
           <tr>
             <td class="popt">-c</td><td><span class="pdat">n</span></td>
             <td>Make <span class="pdat">n</span> shuffled copies of each original sequence.</td>
             <td>Make 1 shuffled copy.</td>
+          </tr>
+          <tr>
+            <td class="popt">-a</td><td><span class="pdat">filename</span></td>
+            <td>Provide the <a href="alphabet-format.html">alphabet definition</a>
+              to use for non-DNA alphabets.</td>
+            <td>Use the DNA alphabet.</td>
           </tr>
           <tr>
             <td class="popt">-h</td><td>&nbsp;</td>
