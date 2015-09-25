@@ -542,17 +542,23 @@ static int diff_set_pY(
   //
   // Decide how many hi-RE columns to keep and hence the motif width.
   //
-  //int n_mask = model->w - (6 + floor((model->w-6)/3));
-  //int n_keep = ceil(2 * sqrt(model->w));
-  //int n_keep = min_w + ceil(sqrt(model->w));
-  //int n_keep = ceil(sqrt(model->w));
-  //int n_keep = min_w + 2*ceil(sqrt(model->w));
-  //int n_keep = min_w + ceil(sqrt(model->w - min_w));
-  int n_keep = min_w + floor((model->w - min_w)/3);
+  int n_keep;
+  // Tanaka 2014 code
+  n_keep = 6 + floor((model->w-6)/3);
+  //
+  //n_keep = ceil(2 * sqrt(model->w));
+  //n_keep = min_w + ceil(sqrt(model->w));
+  //n_keep = ceil(sqrt(model->w));
+  //n_keep = min_w + 2*ceil(sqrt(model->w));
+  //n_keep = min_w + ceil(sqrt(model->w - min_w));
+  //
+  // Progression code:
   // Use sqrt(2) progression just like start widths in starts.c.
-  int prev_w = (int) (model->w/sqrt(2) + 0.5);	// prev w in progression
+  // n_keep = min_w + floor((model->w - min_w)/3);
+  // int prev_w = (int) (model->w/sqrt(2) + 0.5);	// prev w in progression
   // Make sure all smaller widths are reachable.
-  if (n_keep > prev_w + 1) n_keep = prev_w + 1;
+  // if (n_keep > prev_w + 1) n_keep = prev_w + 1;
+  //
   // Make sure not keeping too many.
   if (n_keep > model->w) n_keep = model->w;
   // Make sure not keeping too few.
@@ -974,7 +980,7 @@ static int nz_cv_ll_get_width_and_nsites(
 {
   int i, w;
   int ini_w = model->w;				// initial motif width
-  DATASET *control;
+  DATASET *control = NULL;
   OBJTYPE objfun = dataset->objfun;		// objective function
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
@@ -984,9 +990,9 @@ static int nz_cv_ll_get_width_and_nsites(
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best p-value
   int nsites;
-  BOOLEAN p0, p1, p2, c0, c1, c2;		// skip flags for primary/control
+  BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
   double thresh;				// score threshold
-  double scale;					// for adjusing min and max nsites
+  double scale=0;				// for adjusing min and max nsites
 
   // Save a copy of the motif.
   THETA theta = model->theta;			// theta of motif
@@ -1014,7 +1020,7 @@ static int nz_cv_ll_get_width_and_nsites(
   double best_llr = -BIG;
   double best_score = -BIG;
   int best_w = model->w;
-  int maxsites, minsites;
+  int maxsites=0, minsites=0;
 
   //
   // Add motif columns in order of decreasing relative entropy.
