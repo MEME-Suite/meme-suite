@@ -26,10 +26,24 @@ elm2meme - Converts ELM motifs into MEME motifs.
 elm2meme [options] <ELM file>+
 
  Options: 
+  -bg <background file>         file with background frequencies of letters; 
+                                default: uniform background
+  -pseudo <total pseudocounts>  add <total pseudocounts> times letter 
+                                background to each frequency; default: 0
+  -logodds                      print log-odds matrix, too; 
+                                default: print frequency matrix only
+  -url <website>                website for the motif; The motif name
+                                is substituted for MOTIF_NAME;
+  -h                            print usage message
+
+ Converts ELM motifs into MEME motifs
+
+ Writes to standard output.
 
 =cut
 
 # Set option defaults
+my $help = 0;
 my $bg_file;
 my $pseudo_total = 0;
 my $print_logodds = 0;
@@ -38,8 +52,11 @@ my @files = ();
 
 GetOptions(
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total,
-  "logodds" => \$print_logodds, "url=s" => \$url_pattern) or pod2usage(2);
+  "logodds" => \$print_logodds, "url=s" => \$url_pattern, "?|help" => \$help) or pod2usage(2);
+#output help if requested
+pod2usage(1) if $help;
 @files = @ARGV;
+pod2usage("Missing ELM files") unless @files;
 
 # get the background model
 my %bg = &read_background_file(&protein(), $bg_file);
