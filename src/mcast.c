@@ -13,6 +13,7 @@
 #include <assert.h>
 #include <errno.h>
 #include <float.h>
+#include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "../config.h"
@@ -823,7 +824,7 @@ static double mcast_read_and_score(
         );
       }
 
-      double pvalue = NaN();
+      double pvalue = NAN;
       int gc_bin = -1;
       if (got_evd == TRUE) {
         gc_bin = evd_set_bin(gc, evd_set);

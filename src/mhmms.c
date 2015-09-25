@@ -1053,7 +1053,7 @@ void sort_and_print_scores
     }
 
     // Format the ID, scores and description. 
-    evalue = got_evd ? score : NaN();
+    evalue = got_evd ? score : NAN;
     sprintf(
       tosort[i_tosort].out_string,
       "%-*.*s %*.2e %*.*s\n",
