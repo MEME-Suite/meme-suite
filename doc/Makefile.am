@@ -51,6 +51,7 @@ NORMAL_FILES = \
   fasta-format.html \
   fasta-get-markov.html \
   fasta-grep.html \
+  fasta-hamming-enrich.html \
   fasta-io.html \
   fasta-make-index.html \
   fasta-shuffle-letters.html \
