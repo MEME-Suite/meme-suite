@@ -74,6 +74,7 @@ my $color_tests = 0; # FALSE
 my $expect_failure = 0; # FALSE
 my $enable_hard_errors = 1; # TRUE
 my $cores = 1;
+my $debug = "";
 my $update = undef;
 my $comprehensive = 0; # FALSE
 my $noclean = 0; # FALSE
@@ -106,6 +107,7 @@ sub setup {
     "enable-hard-errors=s" => sub {$enable_hard_errors = &yn2bool(@_);},
     "update=s" => \$update,
     "cores=i" => \$cores,
+    "debug=s" => \$debug,
     "comprehensive" => \$comprehensive,
     "noclean" =>\$noclean,
     "status" => sub { $report_status = 0; },
@@ -429,6 +431,10 @@ sub is_comprehensive {
 
 sub num_cores {
   return $cores;
+}
+
+sub debug {
+  return "-$debug";
 }
 
 &setup();

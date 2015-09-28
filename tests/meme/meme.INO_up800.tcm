@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
+MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/INO_up800.s -text -mod tcm -dna -revcomp -bfile common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
+command: meme common/INO_up800.s -oc results/meme9 -mod tcm -dna -revcomp -bfile common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -191,7 +191,7 @@ TTCACATG[CG][CA][GAC]C[CA]
 
 
 
-Time 132.20 secs.
+Time 45.48 secs.
 
 ********************************************************************************
 
@@ -386,7 +386,7 @@ T[TC][GT]TC[TA][TAC][TC][TG]TT[CT][TC]T[TAG][TC]T[GCT]TT[CTG]TT[CG][ATC][CGT][GT
 
 
 
-Time 263.79 secs.
+Time 89.53 secs.
 
 ********************************************************************************
 
@@ -424,6 +424,6 @@ OPI3                             9.38e-05  276_[+2(1.24e-06)]_93_\
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tbl-squirrel
+CPU: unknown
 
 ********************************************************************************

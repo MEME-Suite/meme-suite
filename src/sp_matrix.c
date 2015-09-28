@@ -16,8 +16,8 @@
 #endif
 
 
-#define NODE_NO 0
-//#define NODE_NO 1
+//#define NODE_NO 0
+#define NODE_NO 1
 
 
 static void create_partitions (
@@ -357,8 +357,10 @@ void transfer_final_scores (
       if (get_num_nodes(sp_heap) >= 1) {
         SEED *best_seed = (SEED *)(get_node(sp_heap, get_best_node(sp_heap)));
         curr_sp->score = get_seed_score(best_seed);
-        curr_sp->iseq = -1; // Seed does not correspond to a location in the dataset.
-        curr_sp->ioff = -1; // Seed does not correspond to a location in the dataset.
+        //curr_sp->iseq = -1; // Seed does not correspond to a location in the dataset.
+        //curr_sp->ioff = -1; // Seed does not correspond to a location in the dataset.
+        curr_sp->iseq = best_seed->iseq;
+        curr_sp->ioff = best_seed->ipos;
         curr_sp->e_cons0 = get_e_seed(best_seed);
         free(curr_sp->cons0);
         curr_sp->cons0 = strdup(get_str_seed(best_seed));
@@ -620,7 +622,7 @@ void update_s_point_heaps(
 
     if (curr_sp.score > LITTLE) {
       // Construct a new seed from the score and the seed's string:
-      SEED *seed_for_heap = new_seed(str_seed, curr_sp.score);
+      SEED *seed_for_heap = new_seed(str_seed, curr_sp.score, curr_sp.iseq, curr_sp.ioff);
 
       // Add the node to the current heap:
       SEED *bumped_node = (SEED *)(add_node_heap(curr_sp.seed_heap,
@@ -820,8 +822,10 @@ static S_POINT *search_matrix_partition (
 ) {
   // Consider each S_POINT in the partition. Find the S_POINT with the
   // smallest significance value...
-  double curr_best_sig = BIG;
-  S_POINT *curr_best_sp = NULL;
+  double best_sig = BIG;
+  double best_iseq = 0;
+  double best_ioff = 0;
+  S_POINT *best_sp = NULL;
   
   int curr_w, curr_n;
   for (curr_w = part->min_w; curr_w <= part->max_w; curr_w++) {
@@ -851,15 +855,22 @@ static S_POINT *search_matrix_partition (
 
         curr_sp->sig = curr_sig;
 
-        if (curr_sig <= curr_best_sig) {
-          curr_best_sig = curr_sig;
-          curr_best_sp = curr_sp;
+        if (
+          (curr_sig < best_sig) 
+	    || (curr_sig == best_sig && curr_sp->iseq < best_iseq) 
+	    || (curr_sig == best_sig && curr_sp->iseq == best_iseq && curr_sp->ioff < best_ioff) 
+          )
+        {
+          best_sig = curr_sig;
+          best_iseq = curr_sp->iseq;
+          best_ioff = curr_sp->ioff;
+          best_sp = curr_sp;
         }
       } // Only considering s_point if initialised
     } // curr_n
   } // curr_w
 
-  return curr_best_sp;
+  return best_sp;
 } // search_matrix_partition
 
 
@@ -919,34 +930,44 @@ void reduce_across_heaps(
   if (init==0){
     init = 1;
     SEED_PACKET seed_packet;
-    int block_lengths[4];
-    MPI_Aint displacements[4];
-    MPI_Aint address[4]; 
-    MPI_Datatype typelist[4];
+    int block_lengths[6];
+    MPI_Aint displacements[6];
+    MPI_Aint address[6]; 
+    MPI_Datatype typelist[6];
 
     // Build the derived datatype
     // set the types
     typelist[0]=MPI_DOUBLE;
     typelist[1]=MPI_INT;
     typelist[2]=MPI_INT;
-    typelist[3]=MPI_CHAR;
+    typelist[3]=MPI_INT;
+    typelist[4]=MPI_INT;
+    typelist[5]=MPI_CHAR;
 
     // set number of elements of each type
-    block_lengths[0] = block_lengths[1] = block_lengths[2] = 1;
-    block_lengths[3] = MAXSITE;	// the maximum length of a seed
+    block_lengths[0] = 
+      block_lengths[1] = 
+      block_lengths[2] = 
+      block_lengths[3] = 
+      block_lengths[4] = 1;
+    block_lengths[5] = MAXSITE;	// the maximum length of a seed
 
     // calculate the displacements
     MPI_Get_address(&seed_packet.score, &address[0]);
     MPI_Get_address(&seed_packet.width, &address[1]);
-    MPI_Get_address(&seed_packet.num_seed_packets, &address[2]);
-    MPI_Get_address(&seed_packet.seed, &address[3]);
+    MPI_Get_address(&seed_packet.iseq, &address[2]);
+    MPI_Get_address(&seed_packet.ipos, &address[3]);
+    MPI_Get_address(&seed_packet.num_seed_packets, &address[4]);
+    MPI_Get_address(&seed_packet.seed, &address[5]);
     displacements[0]=0;
     displacements[1]=address[1]-address[0];
     displacements[2]=address[2]-address[0];
     displacements[3]=address[3]-address[0];
+    displacements[4]=address[4]-address[0];
+    displacements[5]=address[5]-address[0];
 
     // create the derived type
-    MPI_Type_create_struct(4, block_lengths, displacements, typelist, &seed_packet_type);
+    MPI_Type_create_struct(6, block_lengths, displacements, typelist, &seed_packet_type);
 
     // commit the derived type
     MPI_Type_commit(&seed_packet_type);
@@ -980,6 +1001,10 @@ void reduce_across_heaps(
       packets[i_packet].score = get_seed_score(curr_seed);
       // set the width of the string
       packets[i_packet].width = get_width(curr_seed);
+      // set the iseq of the string
+      packets[i_packet].iseq= curr_seed->iseq;
+      // set the ipos of the string
+      packets[i_packet].ipos = curr_seed->ipos;
       // set the seed
       char *seed_str = get_str_seed(curr_seed);
       strcpy(packets[i_packet].seed, seed_str); 
@@ -990,9 +1015,9 @@ void reduce_across_heaps(
     if (mpMyID() == NODE_NO){
       fprintf(stdout, "BEFORE\n");
       for (i_packet = 0; i_packet < max_heap_size; i_packet++)
-      fprintf(stdout, "node %d packet %d score= %g width= %i seed= %s\n",
+        fprintf(stdout, "BEFORE node %d packet %d score= %g width= %i seed= %s n= %g\n",
                        mpMyID(), i_packet, packets[i_packet].score,
-                       packets[i_packet].width, packets[i_packet].seed);
+                       packets[i_packet].width, packets[i_packet].seed, s_points[sp_idx].nsites0);
       fflush(stdout);
     }
 */
@@ -1006,9 +1031,9 @@ void reduce_across_heaps(
     if (mpMyID() == NODE_NO){
       fprintf(stdout, "AFTER\n");
       for (i_packet = 0; i_packet < max_heap_size; i_packet++)
-      fprintf(stdout, "node %d packet %d score= %g width= %i seed= %s\n",
+        fprintf(stdout, "AFTER node %d packet %d score= %g width= %i seed= %s iseq %d ioff %d n= %g\n",
                        mpMyID(), i_packet, best_packets[i_packet].score,
-                       best_packets[i_packet].width, best_packets[i_packet].seed);
+                       best_packets[i_packet].width, best_packets[i_packet].seed, best_packets[i_packet].iseq, best_packets[i_packet].ipos, s_points[sp_idx].nsites0);
       fflush(stdout);
     }
 */
@@ -1020,11 +1045,13 @@ void reduce_across_heaps(
 
     // Add the best seeds to the heap
     for (i_packet = 0; i_packet < num_seed_packets; i_packet++){
-      double score =  best_packets[i_packet].score;
+      double score = best_packets[i_packet].score;
       char *seed_str = best_packets[i_packet].seed;
-      SEED *best_seed = new_seed(seed_str, score);
+      int iseq = best_packets[i_packet].iseq;
+      int ipos = best_packets[i_packet].ipos;
+      SEED *best_seed = new_seed(seed_str, score, iseq, ipos);
       //SEED *bumped_seed = (SEED *)(add_node_heap(seed_heap, best_seed));
-      (void *)(add_node_heap(seed_heap, best_seed));
+      (void)(add_node_heap(seed_heap, best_seed));
     }
   } // end n_nsites0
 
@@ -1065,7 +1092,9 @@ void union_seed_packets(void *f_data, void *f_result, int *f_length,
     // get the data seed
     char *data_seed_str = ((SEED_PACKET *)f_data + i)->seed;
     double data_score = ((SEED_PACKET *)f_data + i)->score;
-    SEED *data_seed = new_seed(data_seed_str, data_score);
+    int iseq = ((SEED_PACKET *)f_data + i)->iseq;
+    int ipos = ((SEED_PACKET *)f_data + i)->ipos;
+    SEED *data_seed = new_seed(data_seed_str, data_score, iseq, ipos);
     // add the seeds to the heap
     bumped_seed = (SEED *)(add_node_heap(heap, data_seed)); 
   } 
@@ -1076,7 +1105,9 @@ void union_seed_packets(void *f_data, void *f_result, int *f_length,
     // get the result seed
     char *result_seed_str = ((SEED_PACKET *)f_result + i)->seed;
     double result_score = ((SEED_PACKET *)f_result + i)->score;
-    SEED *result_seed = new_seed(result_seed_str, result_score);
+    int iseq = ((SEED_PACKET *)f_result + i)->iseq;
+    int ipos = ((SEED_PACKET *)f_result + i)->ipos;
+    SEED *result_seed = new_seed(result_seed_str, result_score, iseq, ipos);
     // add the seeds to the heap
     bumped_seed = (SEED *)(add_node_heap(heap, result_seed)); 
   }
@@ -1095,6 +1126,8 @@ void union_seed_packets(void *f_data, void *f_result, int *f_length,
     SEED *curr_seed = get_node(heap, heap_idx);
     //double score = get_seed_score(curr_seed);
     ((SEED_PACKET *)f_result + i)->score = get_seed_score(curr_seed);
+    ((SEED_PACKET *)f_result + i)->iseq = curr_seed->iseq;
+    ((SEED_PACKET *)f_result + i)->ipos = curr_seed->ipos;
     char *seed_str = get_str_seed(curr_seed);
     strcpy(((SEED_PACKET *)f_result + i)->seed, seed_str);
   }

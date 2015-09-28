@@ -274,7 +274,7 @@ void evaluate_seed_DP (
   myfree(maxima);
   
   // Update the heap in each of the relevant S_POINTs, adding a new "SEED"
-  // object with the appropriate score the the S_POINT's heap in each case:
+  // object with the appropriate score to the S_POINT's heap in each case:
   update_s_point_heaps(sp_arr, new_seed, n_nsites);
 
 } // evaluate_seed_DP
