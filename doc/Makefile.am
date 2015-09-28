@@ -57,6 +57,7 @@ NORMAL_FILES = \
   fasta-most.html \
   fasta-shuffle-letters.html \
   fasta-subsample.html \
+  fasta-unique-names.html \
   fimo.html \
   fitevd.html \
   gendb.html \
