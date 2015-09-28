@@ -54,6 +54,7 @@ NORMAL_FILES = \
   fasta-hamming-enrich.html \
   fasta-io.html \
   fasta-make-index.html \
+  fasta-most.html \
   fasta-shuffle-letters.html \
   fasta-subsample.html \
   fimo.html \
