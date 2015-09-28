@@ -47,10 +47,12 @@ NORMAL_FILES = \
   dreme-tutorial.html \
   dust.html \
   elm2meme.html \
+  fasta-fetch.html \
   fasta-format.html \
   fasta-get-markov.html \
   fasta-grep.html \
   fasta-io.html \
+  fasta-make-index.html \
   fasta-shuffle-letters.html \
   fasta-subsample.html \
   fimo.html \
