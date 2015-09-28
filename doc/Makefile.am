@@ -59,6 +59,7 @@ NORMAL_FILES = \
   fasta-subsample.html \
   fasta-unique-names.html \
   fimo.html \
+  fisher_exact.html \
   fitevd.html \
   gendb.html \
   general-faq.html \
