@@ -575,7 +575,7 @@ static long fimo_score_sequence(
         die("Unable to allocate memory for RC sequence string.\n");
       }
       invcomp_dna(invcomp_seq, get_motif_length(motif));
-      set_matched_element_sequence(rev_match, raw_seq);
+      set_matched_element_sequence(rev_match, invcomp_seq);
       set_matched_element_strand(rev_match, '-');
     }
 
