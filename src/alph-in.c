@@ -1147,7 +1147,7 @@ void alph_reader_line(ALPH_READER_T *reader, const char *line) {
   }
   switch (reader->state) {
     case STATE_HEADER:
-      if (regexec_or_die("header", &(reader->re.header), line, 7, matches, 0)) {
+      if (regexec_or_die("header", &(reader->re.header), line, 8, matches, 0)) {
         bool warn_length, warn_disallowed;
         char *name;
         int flags;

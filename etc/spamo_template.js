@@ -417,7 +417,8 @@ function make_sdb_table() {
 
 function update_sequence_list(manager) {
   "use strict";
-  var textarea, format, seqs, mimetype, filename, desc, seqs_desc;
+  var csc_span, textarea, format, seqs, mimetype, filename, desc, seqs_desc;
+  csc_span = manager.block.querySelector(".sa_contr_seq_count");
   textarea = manager.block.querySelector(".sa_contr_seqs");
   format = manager.block.querySelector(".sa_contr_seqs_format").value;
   seqs = manager.spacing.seqs;
@@ -431,6 +432,7 @@ function update_sequence_list(manager) {
     mimetype = "text/x-bed";
     filename = "seqs_" + seqs_desc + ".bed";
   }
+  csc_span.textContent = seqs.length;
   textarea.value = seqs.join("\n");
   prepare_download(textarea.value, mimetype, filename,
       manager.block.querySelector(".sa_contr_seqs_dl"));
