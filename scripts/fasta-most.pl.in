@@ -13,7 +13,7 @@ fasta-most - finds the most frequently occuring sequence length
 
 =head1 SYNOPSIS
 
-fasta-filter [options]
+fasta-most [options]
 
  Options:
   -min        <length>  minimum length to accept
