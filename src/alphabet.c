@@ -1257,7 +1257,7 @@ static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, int 
     for (symbol = symbols; *symbol; symbol++) {
       symbol_index = alph->encode2core[(uint8_t)*symbol];
       if (symbol_index == 0) {
-        die("The background file lists the symbol %c which is not "
+        die("The background file lists the symbol '%c' which is not "
             "a core symbol of the %s alphabet.", *symbol, alph->alph_name);
       }
       index = (alph->ncore * index) + symbol_index;
