@@ -760,7 +760,7 @@ double* get_model_param_values(const EVOMODEL_T* model) {
 
 double get_model_equil_freq(char base, const EVOMODEL_T* model) {
 
-  double value = NaN();
+  double value = NAN;
   int aindex = alph_index(DNA_ALPH, base);
 
   assert(model != NULL);

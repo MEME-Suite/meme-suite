@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <math.h>
 #include <string.h>
 #include "mcast-html-string.h"
 #include "mcast-html.h"
@@ -49,10 +50,10 @@ MCAST_MATCH_T *allocate_mcast_match() {
   mcast_match->sequence = NULL;
   mcast_match->gc_bin = -1;
   mcast_match->score = -1.0;
-  mcast_match->gc = NaN();
-  mcast_match->evalue = NaN();
-  mcast_match->pvalue = NaN();
-  mcast_match->qvalue = NaN();
+  mcast_match->gc = NAN;
+  mcast_match->evalue = NAN;
+  mcast_match->pvalue = NAN;
+  mcast_match->qvalue = NAN;
   mcast_match->start = -1;
   mcast_match->stop = -1;
 
@@ -833,7 +834,7 @@ void count_passing_matches(
       die("Unrecognized output threshold type.");
       break;
   }
-  double value = NaN();
+  double value = NAN;
   int i;
   for (i = 0; i < num_matches; ++i) {
     switch(options->output_thresh_type) {
@@ -875,7 +876,7 @@ void mcast_print_matches(
 
   int num_passing_matches = num_matches;
   if (stats_available) {
-    double output_thresh = NaN();
+    double output_thresh = NAN;
     count_passing_matches(
       mcast_matches,
       num_matches, 
