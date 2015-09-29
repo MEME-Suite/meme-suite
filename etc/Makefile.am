@@ -20,6 +20,7 @@ SOURCE_CONFIG_FILES = \
   MCAST_config.xml.in \
   MEMECHIP_config.xml.in \
   MEME_config.xml.in \
+  PTM_config.xml.in \
   SPAMO_config.xml.in \
   TOMTOM_config.xml.in
 
@@ -35,6 +36,7 @@ BUILT_CONFIG_FILES = \
   MCAST_$(VERSION).xml \
   MEMECHIP_$(VERSION).xml \
   MEME_$(VERSION).xml \
+  PTM_$(VERSION).xml \
   SPAMO_$(VERSION).xml \
   TOMTOM_$(VERSION).xml
 
