@@ -1,0 +1,140 @@
+#!@WHICHPERL@
+=head1 NAME
+
+ptm_webservice - Run PTM program
+
+=head1 SYNOPSIS
+
+ptm_webservice [options] [-psm <psm file> 
+                            [ -filter_field <encoded field name> 
+                              -filter_type lt|lteq|eq|gteq|gt 
+                              -filter_thresh <threshold> ]? ]+
+
+  PSM arguments:
+    -psm <psm file>                       Specify a PSM file for processing
+    -filter_field <encoded field name>    Specify a field of the previously
+                                           specified PSM file to filter on.
+    -filter_type lt|lteq|eq|gteq|gt       Specify the filtering type for the
+                                           previously specified PSM file as: 
+                                            lt   - less than,
+                                            le   - less than or equal,
+                                            eq   - equal,
+                                            ge   - greater than or equal, or
+                                            gt   - greater than.
+    -filter_thresh <threshold>            Specify the number used to filter the
+                                           previously specified PSM file.
+
+  Flank Sequence arguments:
+    -flank <FASTA file>                   Specify a protein FASTA file
+                                           containing flanking sequence;
+                                           any paths begining with db/ are
+                                           pre-existing databases.
+    -purge <score>                        Run purge on an uploaded flanking
+                                           sequence with the given threshold.
+  
+  Options: 
+    -occurs <num>     Set the minimum number of occurences.
+    -minw <width>     Set the minimum width of the motif.
+    -maxw <width>     Set the maximum width of the motif.
+    -single_per_mass  A single motif will be generated for each distinct
+                       modification mass.
+    -help             Show this brief help message.
+
+=cut
+
+use strict;
+use warnings;
+# load standard perl libraries
+use Getopt::Long qw(:config permute auto_help);
+use Pod::Usage;
+# load custom perl libraries
+use lib qw(@PERLLIBDIR@);
+use StatusPage qw(arg_checks arg_end parse_uploaded parse_encoded parse_choice opt_db_or_uploaded opt_integer);
+# constants
+my $bin_dir = '@BINDIR@';
+my $fasta_db_dir = '@MEMEDB@/fasta_databases';
+# required parameters
+my @psms = (); # list of PSM objects with optional filters
+# Flank arguments
+my ($flank_file, $flank_purge);
+# option defaults
+my ($minw, $maxw);
+my $occurs = 5;
+my $single_per_mass = 0; # FALSE
+#status page
+my $status = new StatusPage('MEME', \@ARGV);
+$status->add_message('Parsing arguments');
+# parse options
+my @arg_errors = ();
+my $opts_ok = do {
+  local $SIG{__WARN__} = sub { my ($msg) = @_; chomp($msg); push(@arg_errors, $msg); };
+  GetOptions(
+  '<>' => arg_checks(arg_end()),
+  'psm=s' => sub {
+    my ($opt, $value) = @_; my $file;
+    parse_uploaded($opt, $value, \$file);
+    push(@psms, {file => $file, field => undef, type => undef, thresh => undef});
+  },
+  'filter_field=s' => sub {
+    my ($opt, $value) = @_;
+    die("Option -$opt must only appear after a -psm option.") unless (@psms);
+    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{field}));
+    parse_encoded($opt, $value, \$psms[-1]->{field});
+  },
+  'filter_type=s' => sub {
+    my ($opt, $value) = @_;
+    die("Option -$opt must only appear after a -psm option.") unless (@psms);
+    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{type}));
+    parse_choice($opt, $value, \$psms[-1]->{type}, 'lt', 'le', 'eq', 'ge', 'gt');
+  },
+  'filter_thresh=f' => sub {
+    my ($opt, $value) = @_;
+    die("Option -$opt must only appear after a -psm option.") unless (@psms);
+    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{thresh}));
+    $psms[-1]->{thresh} = $value;
+  },
+  'flank=s' => opt_db_or_uploaded(\$flank_file, $fasta_db_dir, 'db'),
+  'purge=f' => \$flank_purge,
+  'occurs=i' => opt_integer(\$occurs, 1),
+  'minw=i' => opt_integer(\$minw, 1, 50),
+  'maxw=i' => opt_integer(\$maxw, 1, 50),
+  'single_per_mass' => \$single_per_mass
+  );
+};
+# add additional error messages for missing sequences and motifs
+push(@arg_errors, "No PSMs provided.") unless @psms;
+for (my $i = 0; $i < scalar(@psms); $i++) {
+  my $psm = $psms[$i];
+  if (defined($psm->{field}) || defined($psm->{type}) || defined($psm->{thresh})) {
+    unless (defined($psm->{field}) && defined($psm->{type}) && defined($psm->{thresh})) {
+      die("Missing filter fields for \"" . $psm->{file} . "\".");
+    }
+  }
+}
+# display the error messages both to the status page and stdout
+foreach my $arg_error (@arg_errors) {
+  print STDERR $arg_error, "\n";
+  $status->add_message($arg_error);
+}
+$opts_ok = 0 if (scalar(@arg_errors) > 0);
+# setup status page
+for (my $i = 0; $i < scalar(@psms); $i++) {
+  $status->add_file('psm'.$i, $psms[$i]->{file}, 'Peptide-spectrum matches file ' . ($i + 1));
+}
+$status->add_file('flank', $flank_file, 'Match flanks');
+$status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
+$status->update($opts_ok ? 'Starting' : 'Error');
+# exit if there was an error reading the arguments
+unless ($opts_ok) {
+  $status->write_log();
+  pod2usage(2);
+}
+
+#TODO put call to actual PTM program here
+
+# done
+$status->add_message("Done");
+$status->update();
+$status->write_log();
+1;
+
