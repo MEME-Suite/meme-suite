@@ -17,6 +17,7 @@ PROGRAM_ICONS = \
   mcast_icon.png \
   meme_icon.png \
   memechip_icon.png \
+  ptm_icon.png \
   spamo_icon.png \
   tomtom_icon.png
 
