@@ -358,7 +358,6 @@ for (my $width = $start; $width <= $max_w; $width++) {
         &class_prior_norm(\@pos_sequences, \@neg_sequences, $alph, $revcomp, $width, $L_mean,
             \%pos_dictionary, \%neg_dictionary, $triples);
     }
-#print STDERR "min = $min_score max = $max_score\n";
     # do the classifier scores using the previously computed counts. Also O(LN)
     # normalized Ns = unnormalized for D-prior
     my ($N_X, $N_Y, $p_type);

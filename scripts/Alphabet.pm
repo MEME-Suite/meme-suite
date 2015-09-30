@@ -262,9 +262,11 @@ sub parse_done {
       }
     }
   }
-  $ambig_symbols = quotemeta($ambig_symbols);
-  $self->{re_ambig} = qr/[$ambig_symbols]/;
-  $self->{re_ambig_only} = qr/^[$ambig_symbols]*$/;
+  $self->{re_ambig} = qr/[\Q$ambig_symbols\E]/;
+  $self->{re_ambig_only} = qr/^[\Q$ambig_symbols\E]*$/;
+  #$ambig_symbols = quotemeta($ambig_symbols);
+  #$self->{re_ambig} = qr/[$ambig_symbols]/;
+  #$self->{re_ambig_only} = qr/^[$ambig_symbols]*$/;
 
   # create translatation strings
   # Strings to translate aliases of core symbols to prime representation
