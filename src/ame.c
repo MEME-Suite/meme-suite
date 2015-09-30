@@ -2015,25 +2015,6 @@ long double logchoose(unsigned n, unsigned k) {
   return accum; // avoid rounding error
 }
 
-
-/* Arrange the N elements of ARRAY in random order.
-   Only effective if N is much smaller than RAND_MAX;
-   if this may not be the case, use a better random
-   number generator. */
-void ame_shuffle(void** array, size_t n)
-{
-  void *t;
-  if (n > 1) {
-    size_t i;
-    for (i = 0; i < n - 1; i++) {
-      size_t j = i + rand() / (RAND_MAX / (n - i) + 1);
-      t = (void*)array[j];
-      array[j] = array[i];
-      array[i] = t;
-    }
-  }
-}
-
 // if p too small, the power forumula rounds to 0
 double rsc_bonferroni_correction(double p, double numtests) {
   /* double correction = 1 - pow(1-p, numtests);
