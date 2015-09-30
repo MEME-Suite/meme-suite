@@ -455,6 +455,45 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     return value.toString();
   }
 
+  private String describePSMs(List<PsmDataSource> psms) {
+    StringBuilder value = new StringBuilder();
+    value.append("<ul>");
+    for (PsmDataSource psm : psms) {
+      value.append("<li>Matches from the file <span class=\"file\">");
+      value.append(WebUtils.escapeForXML(psm.getOriginalName()));
+      value.append("</span>");
+      if (!psm.getOriginalName().equals(psm.getName())) {
+        value.append(", which was renamed to <span class=\"file\">");
+        value.append(WebUtils.escapeForXML(psm.getName()));
+        value.append("</span>");
+      }
+      if (psm.hasFilter()) {
+        value.append("; filtered on <span class=\"filter_field\">");
+        value.append(WebUtils.escapeForXML(psm.getField()));
+        value.append("</span> ");
+        String op = psm.getType();
+        if (op.equals("lt")) {
+          value.append("&lt;");
+        } else if (op.equals("le")) {
+          value.append("&le;");
+        } else if (op.equals("eq")) {
+          value.append("=");
+        } else if (op.equals("ge")) {
+          value.append("&ge;");
+        } else if (op.equals("gt")) {
+          value.append("&gt;");
+        } else {
+          value.append("ERROR");
+        }
+        value.append(" ");
+        value.append(psm.getThreshold());
+      }
+      value.append("</li>");
+    }
+    value.append("</ul>");
+    return value.toString();
+  }
+
   protected HTMLSub makeVerificationEmail(HTMLTemplate template, E data,
       String jobID, Date submitted, Date expires) throws ServletException {
     HTMLSub email = template.toSub();
@@ -524,6 +563,11 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
           boolean same_name = file.getName().equals(file.getOriginalName());
           String text = (String) item.get(same_name ? "normal" : "rename");
           value = describeFile(file, text);
+        } else if (type.equals("psms")) {
+          @SuppressWarnings("unchecked")
+          List<PsmDataSource> psms = (List<PsmDataSource>) data.getClass().
+              getDeclaredField((String) item.get("key")).get(data);
+          value = describePSMs(psms);
         } else if (type.equals("choice")) {
           String choice = (String) data.getClass().
               getDeclaredField((String) item.get("key")).get(data);
