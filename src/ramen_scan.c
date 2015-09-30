@@ -113,7 +113,7 @@ static double score_sequence(
       //TODO: This next call is very expensive - it takes up approx. 10% of a
       //      programme's running time. It should be fixed up somehow.
       int aindex = alph_index(get_motif_alph(motif), c);
-      if (aindex > asize) {
+      if (aindex >= asize) {
         break;
       }
       if (method == TOTAL_HITS) {
