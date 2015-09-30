@@ -25,12 +25,17 @@ use warnings;
 $SIG{'INT'} = \&cleanup;  # interrupt handler
 $| = 1; # flush after all prints
 
-use lib ('@PERLLIBDIR@');
-
 use Cwd qw(abs_path);
 use File::Basename qw(fileparse);
 use Getopt::Long;
 use Pod::Usage;
+
+use lib ('@PERLLIBDIR@');
+
+use Alphabet qw(dna protein);
+use PriorUtils qw(normalize_size normalized_classifier_scores printScoreAsPrior
+    print_scores scale_scores D_prior class_prior_norm hamming_prior
+    extend_w_mer check_numeric read_seq_file);
 
 =head1 NAME
 
@@ -54,6 +59,14 @@ USAGE: psp-gen [options] -pos <filename> -neg <filename>
      -fixedstart    for triples, anchor the start when scoring
                     triples of width < w
                     default: allow start to move
+     -equiv <sets>  specifiy sets of symbols that should be considered
+                     equalivent; sets should be separated with a '-',
+                     unless the alphabet contains a dash in which case
+                     the option may be specified multiple times;
+                     eg. for protein -equiv "IVL-HKR" means treat all
+                     occurrences of I, V or L (or any of their aliases
+                     in the alphabet) as the same and all occurrences of
+                     H, K, R as the same
      -revcomp       count reverse complements in computing scores
                     default: only count forward matches
      -scalemin <number>
@@ -99,23 +112,6 @@ USAGE: psp-gen [options] -pos <filename> -neg <filename>
 
 =cut
 
-# find the location of the script
-my ($script_name, $scripts_dir) = fileparse(__FILE__);
-$scripts_dir = abs_path($scripts_dir);
-
-# add script location to search path
-unshift(@INC, $scripts_dir);
-
-# runtime library imports
-require Alphabet;
-Alphabet->import(qw(dna protein));
-require PriorUtils;
-PriorUtils->import(
-  qw(normalize_size normalized_classifier_scores printScoreAsPrior
-    print_scores scale_scores D_prior class_prior_norm hamming_prior
-    extend_w_mer check_numeric read_seq_file)
-);
-
 # set constants
 my $scale = 1; # turn off to stop scaling (DEBUG)
 my $min_triple = 3; # for fixed endpoint triples, start counting loop uses this instead of min_w
@@ -135,6 +131,7 @@ my $max_w = 20;
 my $scale_max; # used to scale if -scale set to min..max
 my $scale_min;
 my $alph;
+my @equiv_groups = ();
 my $revcomp = 0; # FALSE
 my $triples = 0; # FALSE
 my $fixed_start = 0; # FALSE
@@ -214,9 +211,7 @@ GetOptions(
       die('Option -alpha must be "dna", "protein", "rna" or the path to an alphabet definition file.');
     }
   },
-  "equiv=s" => sub {
-    die("Option -equiv is not supported any more. A custom alphabet may be used to achieve an equivalent result.");
-  },
+  "equiv=s" => \@equiv_groups,
   "revcomp" => \$revcomp,
   "triples" => \$triples,
   "fixedstart" => \$fixed_start,
@@ -265,6 +260,35 @@ if (defined($scale_min) && defined($scale_max)) {
   $scale_max = 0.9;
 }
 
+# process the equalivence groups
+# first check if '-' is in the alphabet
+unless ($alph->is_known('-')) {
+  # '-' is not in the alphabet so we can use it to split groups
+  my @groups = ();
+  foreach my $joined_groups (@equiv_groups) {
+    push(@groups, split('-', $joined_groups));
+  }
+  @equiv_groups = @groups;
+}
+# convert each group into the primary symbols it represents,
+# check for cross-group contamination
+{
+  my @groups = ();
+  my %all_sym_idx = ();
+  foreach my $group (@equiv_groups) {
+    my %sym_idx = ();
+    foreach my $sym (split //, $group) {
+      $sym_idx{$alph->index($sym)} = 1;
+    }
+    foreach my $idx (keys %sym_idx) {
+      die("Symbol " . $alph->char($idx) . " in multiple equalivence groups.") if ($all_sym_idx{$idx});
+      $all_sym_idx{$idx} = 1;
+    }
+    push(@groups, join('', (map { $alph->char($_) } (keys %sym_idx))));
+  }
+  @equiv_groups = @groups;
+}
+
 #FIXME -- non-DNA not handled for all types yet
 die("only class and D priors implemented for protein") if (!$alph->is_dna() && ($d_hyper_prior || $hypergeomtric_prior));
 
@@ -282,9 +306,9 @@ my ($L_pos, $L_neg);
 # when file is read, if equivalent sets specified, the returned sequences are translated to
 # render all the alternatives as one of the equivalent letters
 # read positive file storing names and FASTA comments and returning total sequence length
-&read_seq_file ($pos_filename, \@pos_sequences, \$L_pos, $verbose, $alph);
+&read_seq_file ($pos_filename, \@pos_sequences, \$L_pos, $verbose, $alph, \@equiv_groups);
 # read negative file the same way
-&read_seq_file ($neg_filename, \@neg_sequences, \$L_neg, $verbose, $alph);
+&read_seq_file ($neg_filename, \@neg_sequences, \$L_neg, $verbose, $alph, \@equiv_groups);
 
 my $N_pos  = @pos_sequences;
 my $N_neg  = @neg_sequences;
@@ -334,7 +358,6 @@ for (my $width = $start; $width <= $max_w; $width++) {
         &class_prior_norm(\@pos_sequences, \@neg_sequences, $alph, $revcomp, $width, $L_mean,
             \%pos_dictionary, \%neg_dictionary, $triples);
     }
-#print STDERR "min = $min_score max = $max_score\n";
     # do the classifier scores using the previously computed counts. Also O(LN)
     # normalized Ns = unnormalized for D-prior
     my ($N_X, $N_Y, $p_type);

@@ -37,6 +37,7 @@ NORMAL_FILES = \
   clustalw2phylip.html \
   clustalw-format.html \
   compute-prior-dist.html \
+  compute-uniform-priors.html \
   copyright.html \
   create-priors.html \
   dmix-format.html \
@@ -45,12 +46,20 @@ NORMAL_FILES = \
   dreme.html \
   dreme-tutorial.html \
   dust.html \
+  elm2meme.html \
+  fasta-fetch.html \
   fasta-format.html \
   fasta-get-markov.html \
   fasta-grep.html \
+  fasta-hamming-enrich.html \
   fasta-io.html \
+  fasta-make-index.html \
+  fasta-most.html \
+  fasta-shuffle-letters.html \
   fasta-subsample.html \
+  fasta-unique-names.html \
   fimo.html \
+  fisher_exact.html \
   fitevd.html \
   gendb.html \
   general-faq.html \

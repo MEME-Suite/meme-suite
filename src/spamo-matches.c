@@ -12,7 +12,6 @@
 #include "alignment.h"
 #include "motif.h"
 #include "motif-spec.h"
-#include "hash_alph.h"
 
 #define min(a,b)      ((a)<(b))?(a):(b)
 #define max(a,b)      ((a)>(b))?(a):(b)

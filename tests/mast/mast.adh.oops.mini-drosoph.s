@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.10.2" release="Fri Sep 11 13:36:30 2015 +1000">
+<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast14</arg><arg>-nohtml</arg><arg>-nostatus</arg><arg>-df</arg><arg>stdin</arg><arg>-dna</arg><arg>-seqp</arg><arg>meme/meme.adh.oops</arg><arg>-</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="y" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
@@ -48,7 +48,7 @@
 	<translate num_sequence="3" num_motif="1"/>
 	<background from="preset" A="0.0699546" C="0.0239885" D="0.03951" E="0.0519956" F="0.0395555" G="0.0736341" H="0.0291186" I="0.0409276" K="0.0518764" L="0.0956673" M="0.0174783" N="0.0321645" P="0.0650602" Q="0.0418006" R="0.0674894" S="0.083534" T="0.0523138" V="0.0592708" W="0.0158565" Y="0.0215879"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.adh.oops" last_mod_date="Fri Sep 11 19:24:41 2015">
+		<motif_db source="meme/meme.adh.oops" last_mod_date="Mon Sep 28 16:47:31 2015">
 			<background A="0.110889" C="0.011988" D="0.04995" E="0.0549451" F="0.035964" G="0.0899101" H="0.017982" I="0.0569431" K="0.0519481" L="0.0919081" M="0.026973" N="0.040959" P="0.040959" Q="0.028971" R="0.048951" S="0.0639361" T="0.0569431" V="0.0829171" W="0.00999001" Y="0.026973"/>
 		</motif_db>
 	</motif_dbs>
@@ -84,53 +84,53 @@
 			<pos A="6" C="273" D="-480" E="-92" F="-230" G="26" H="-297" I="77" K="-371" L="-32" M="33" N="44" P="-403" Q="-310" R="-372" S="80" T="13" V="130" W="-270" Y="-259"/>
 			<pos A="-80" C="124" D="-493" E="-417" F="-13" G="-162" H="-302" I="218" K="-384" L="94" M="-169" N="-50" P="-406" Q="-320" R="-380" S="-96" T="-66" V="176" W="-270" Y="-259"/>
 		</motif>
-		<motif db="0" id="2" alt="MEME" length="29" nsites="33" evalue="9.6e-161">
-			<pos A="-144" C="-324" D="-214" E="-30" F="-362" G="-151" H="75" I="-366" K="324" L="-150" M="5" N="-176" P="41" Q="159" R="36" S="-192" T="-61" V="-358" W="-336" Y="-285"/>
-			<pos A="4" C="111" D="-244" E="-174" F="-318" G="-153" H="71" I="-277" K="38" L="-303" M="-249" N="142" P="-319" Q="-124" R="79" S="-211" T="12" V="212" W="142" Y="-278"/>
-			<pos A="184" C="-336" D="-698" E="-644" F="-426" G="-685" H="-583" I="121" K="-625" L="-341" M="17" N="-604" P="-625" Q="-579" R="-642" S="-554" T="-86" V="223" W="-541" Y="-505"/>
-			<pos A="-166" C="-213" D="-95" E="-431" F="65" G="-485" H="-320" I="175" K="-400" L="235" M="-158" N="-395" P="-418" Q="-328" R="-391" S="-339" T="-271" V="79" W="144" Y="-278"/>
-			<pos A="-183" C="-360" D="-736" E="-694" F="-27" G="-753" H="-669" I="277" K="-681" L="-131" M="-362" N="-659" P="-674" Q="-647" R="-712" S="-633" T="-456" V="260" W="-606" Y="-561"/>
-			<pos A="-390" C="-252" D="-435" E="-464" F="-435" G="-535" H="-367" I="-108" K="-378" L="-461" M="-321" N="-260" P="-439" Q="-320" R="-392" S="-27" T="390" V="-151" W="-408" Y="-456"/>
-			<pos A="-204" C="-337" D="-316" E="-378" F="-487" G="331" H="-341" I="-506" K="-141" L="-550" M="-452" N="-92" P="-427" Q="-375" R="-365" S="-296" T="-413" V="-492" W="-378" Y="-430"/>
-			<pos A="202" C="229" D="-657" E="-649" F="-614" G="197" H="-575" I="-627" K="-664" L="-641" M="-566" N="-533" P="-494" Q="-531" R="-613" S="5" T="-376" V="-46" W="-590" Y="-635"/>
-			<pos A="124" C="125" D="85" E="-329" F="-517" G="135" H="-306" I="-527" K="-332" L="-161" M="-470" N="66" P="-435" Q="-292" R="-392" S="187" T="-76" V="-488" W="-501" Y="-451"/>
-			<pos A="-30" C="108" D="-48" E="-140" F="-359" G="22" H="-152" I="-364" K="148" L="-350" M="-283" N="-172" P="-299" Q="112" R="146" S="204" T="13" V="-356" W="-334" Y="-282"/>
+		<motif db="0" id="2" alt="MEME" length="29" nsites="33" evalue="2.3e-159">
+			<pos A="-143" C="-322" D="-212" E="-29" F="-360" G="-150" H="75" I="-97" K="323" L="-150" M="-283" N="-174" P="41" Q="159" R="-35" S="-190" T="12" V="-356" W="-334" Y="-283"/>
+			<pos A="4" C="107" D="-49" E="-143" F="-348" G="-361" H="74" I="-334" K="44" L="-337" M="-274" N="142" P="-299" Q="-96" R="33" S="-62" T="12" V="208" W="139" Y="-279"/>
+			<pos A="184" C="-329" D="-685" E="-629" F="-415" G="-668" H="-559" I="121" K="-607" L="-334" M="17" N="-588" P="-610" Q="-559" R="-621" S="-535" T="7" V="212" W="-519" Y="-487"/>
+			<pos A="-171" C="-214" D="-505" E="-425" F="-20" G="-485" H="-317" I="170" K="-395" L="240" M="30" N="-63" P="-411" Q="-320" R="-383" S="-339" T="-272" V="73" W="137" Y="-277"/>
+			<pos A="-550" C="-379" D="-769" E="-729" F="-25" G="-791" H="-713" I="277" K="-720" L="-45" M="-344" N="-697" P="-701" Q="-671" R="-752" S="-680" T="-481" V="260" W="-602" Y="-574"/>
+			<pos A="-390" C="-251" D="-433" E="-462" F="-434" G="-534" H="-365" I="-109" K="-376" L="-462" M="-320" N="-258" P="-80" Q="-318" R="-390" S="-26" T="386" V="-153" W="-406" Y="-454"/>
+			<pos A="-198" C="-346" D="-337" E="-399" F="-504" G="336" H="-361" I="-524" K="-381" L="-566" M="-470" N="-293" P="-442" Q="-394" R="-385" S="-309" T="-423" V="-506" W="-397" Y="-450"/>
+			<pos A="205" C="225" D="-615" E="-593" F="-555" G="193" H="-535" I="-551" K="-602" L="-163" M="-503" N="-510" P="-489" Q="-500" R="-570" S="4" T="-361" V="-138" W="-540" Y="-582"/>
+			<pos A="131" C="-370" D="36" E="-219" F="-442" G="128" H="-213" I="-456" K="-212" L="-158" M="-382" N="70" P="-370" Q="-181" R="-55" S="181" T="-71" V="-445" W="-421" Y="-359"/>
+			<pos A="-30" C="108" D="-48" E="-141" F="-360" G="23" H="-153" I="-364" K="148" L="-351" M="-284" N="-173" P="-299" Q="159" R="146" S="204" T="-60" V="-357" W="-335" Y="-283"/>
 			<pos A="-204" C="-337" D="-316" E="-378" F="-112" G="323" H="-341" I="-505" K="-141" L="-549" M="-452" N="-272" P="-427" Q="-375" R="-136" S="-296" T="-74" V="-492" W="-378" Y="-430"/>
-			<pos A="-204" C="-278" D="-502" E="-471" F="-49" G="-547" H="-405" I="331" K="-433" L="136" M="-167" N="-427" P="-90" Q="-394" R="-456" S="-399" T="-323" V="12" W="-351" Y="-334"/>
-			<pos A="-325" C="-337" D="-317" E="-151" F="-487" G="331" H="-342" I="-506" K="-361" L="-550" M="-452" N="-273" P="-427" Q="-376" R="-365" S="-144" T="-412" V="-220" W="-379" Y="-431"/>
-			<pos A="-76" C="-307" D="-49" E="-145" F="109" G="-150" H="159" I="-92" K="206" L="76" M="-270" N="-177" P="-301" Q="-98" R="190" S="-62" T="-211" V="-335" W="-327" Y="7"/>
-			<pos A="245" C="85" D="-61" E="76" F="-96" G="-160" H="-13" I="-141" K="-318" L="-320" M="-259" N="-331" P="-424" Q="-288" R="-334" S="22" T="-233" V="-124" W="-310" Y="-352"/>
-			<pos A="-79" C="126" D="-495" E="-417" F="-229" G="-460" H="-301" I="182" K="-384" L="95" M="114" N="-373" P="-406" Q="-2" R="-75" S="-314" T="194" V="-15" W="-269" Y="160"/>
-			<pos A="263" C="159" D="-395" E="-348" F="-326" G="-159" H="-332" I="-142" K="-349" L="-326" M="-265" N="-353" P="-438" Q="-318" R="-354" S="-10" T="-239" V="38" W="-315" Y="-364"/>
-			<pos A="-270" C="-310" D="-49" E="76" F="-38" G="-361" H="75" I="86" K="236" L="51" M="-273" N="-16" P="-299" Q="-96" R="145" S="-189" T="-211" V="-137" W="-328" Y="6"/>
-			<pos A="55" C="-317" D="75" E="77" F="-354" G="-68" H="212" I="-96" K="-120" L="-18" M="-278" N="-14" P="-296" Q="44" R="117" S="-186" T="13" V="-57" W="140" Y="6"/>
-			<pos A="-48" C="109" D="-528" E="-448" F="245" G="-512" H="-337" I="-47" K="-418" L="257" M="-149" N="-419" P="-432" Q="-15" R="-403" S="-367" T="-300" V="-225" W="-293" Y="2"/>
-			<pos A="149" C="122" D="-87" E="-90" F="-239" G="-71" H="249" I="71" K="-337" L="39" M="-179" N="-344" P="-396" Q="-284" R="-351" S="-89" T="-243" V="56" W="-274" Y="12"/>
-			<pos A="93" C="-318" D="-47" E="137" F="-355" G="-68" H="-150" I="-360" K="189" L="-347" M="5" N="-170" P="-295" Q="112" R="34" S="6" T="13" V="-140" W="-331" Y="-279"/>
-			<pos A="55" C="-318" D="27" E="179" F="-355" G="-150" H="159" I="-360" K="46" L="-69" M="5" N="59" P="-295" Q="112" R="34" S="51" T="-209" V="-352" W="-331" Y="6"/>
-			<pos A="-204" C="-337" D="-127" E="-378" F="-113" G="321" H="-341" I="-505" K="-141" L="-549" M="-452" N="-272" P="-122" Q="-375" R="-136" S="-296" T="-161" V="-492" W="-378" Y="-430"/>
-			<pos A="196" C="-180" D="-330" E="-78" F="106" G="-367" H="-238" I="-218" K="11" L="24" M="-211" N="-275" P="-366" Q="-206" R="-71" S="-6" T="-232" V="-102" W="135" Y="145"/>
-			<pos A="-75" C="-318" D="27" E="-137" F="-40" G="-68" H="75" I="-97" K="236" L="-150" M="-279" N="59" P="-295" Q="44" R="117" S="6" T="-59" V="-140" W="237" Y="-279"/>
-			<pos A="-115" C="27" D="-188" E="-332" F="-282" G="-444" H="-54" I="60" K="-339" L="-97" M="-226" N="-162" P="-322" Q="-310" R="-314" S="-128" T="-177" V="303" W="-341" Y="-382"/>
+			<pos A="-95" C="-361" D="-674" E="-630" F="-24" G="-694" H="-553" I="323" K="-601" L="166" M="-253" N="-591" P="-613" Q="-535" R="-612" S="-561" T="-440" V="-15" W="-460" Y="-460"/>
+			<pos A="-327" C="-337" D="-324" E="-386" F="-492" G="331" H="-348" I="-511" K="-368" L="-235" M="-458" N="-280" P="-431" Q="-382" R="-372" S="-66" T="-413" V="-495" W="-385" Y="-437"/>
+			<pos A="-30" C="-269" D="-258" E="-186" F="113" G="-153" H="158" I="-74" K="206" L="81" M="-239" N="-213" P="-326" Q="-135" R="191" S="-71" T="-224" V="-281" W="-312" Y="9"/>
+			<pos A="237" C="89" D="-43" E="92" F="-86" G="-158" H="5" I="-315" K="-262" L="-325" M="-263" N="-290" P="-394" Q="-233" R="-114" S="27" T="-229" V="-127" W="-314" Y="-339"/>
+			<pos A="-79" C="126" D="-496" E="-418" F="-229" G="-460" H="-302" I="183" K="-384" L="95" M="114" N="-373" P="-406" Q="-2" R="-380" S="-314" T="194" V="28" W="-269" Y="160"/>
+			<pos A="260" C="176" D="-421" E="-376" F="-354" G="-156" H="-357" I="-340" K="-377" L="-354" M="-293" N="-375" P="-108" Q="-342" R="-381" S="-7" T="-258" V="55" W="-342" Y="-391"/>
+			<pos A="-270" C="-314" D="-48" E="76" F="-39" G="-361" H="159" I="86" K="236" L="21" M="-276" N="-175" P="-299" Q="43" R="146" S="-189" T="-211" V="-138" W="-330" Y="6"/>
+			<pos A="56" C="-302" D="25" E="75" F="-339" G="-68" H="212" I="-90" K="-130" L="-15" M="8" N="-180" P="-302" Q="41" R="116" S="-193" T="13" V="-2" W="141" Y="7"/>
+			<pos A="-177" C="105" D="-501" E="-421" F="238" G="-487" H="-316" I="-44" K="-391" L="257" M="-134" N="-393" P="-406" Q="-19" R="-377" S="-340" T="-87" V="-96" W="-279" Y="-4"/>
+			<pos A="151" C="121" D="-87" E="-90" F="-241" G="-159" H="248" I="70" K="-331" L="38" M="-181" N="-340" P="-395" Q="-280" R="-347" S="-10" T="-242" V="54" W="-276" Y="11"/>
+			<pos A="75" C="-319" D="-47" E="137" F="-356" G="-68" H="-150" I="-361" K="189" L="-347" M="5" N="-170" P="-296" Q="112" R="117" S="5" T="13" V="-353" W="-332" Y="-279"/>
+			<pos A="55" C="-318" D="27" E="179" F="-355" G="-357" H="159" I="-360" K="88" L="-69" M="94" N="59" P="-295" Q="112" R="34" S="6" T="-209" V="-352" W="-331" Y="6"/>
+			<pos A="-204" C="-337" D="-127" E="-377" F="-112" G="318" H="-341" I="-505" K="-141" L="-549" M="-452" N="-272" P="-122" Q="-374" R="-52" S="-296" T="-161" V="-492" W="-378" Y="-430"/>
+			<pos A="225" C="-108" D="-325" E="-105" F="68" G="-158" H="-257" I="-288" K="-22" L="-98" M="-250" N="-282" P="-384" Q="-221" R="-102" S="31" T="-229" V="-121" W="98" Y="106"/>
+			<pos A="-75" C="-318" D="-47" E="-137" F="-40" G="-68" H="159" I="-97" K="236" L="-69" M="-279" N="59" P="-295" Q="44" R="117" S="6" T="-59" V="-140" W="140" Y="-279"/>
+			<pos A="-87" C="-128" D="-183" E="-333" F="-280" G="-444" H="-48" I="62" K="-340" L="-91" M="-224" N="-156" P="-324" Q="-310" R="-315" S="-121" T="-179" V="302" W="-338" Y="-375"/>
 			<pos A="-24" C="87" D="-419" E="-130" F="75" G="-116" H="-283" I="-16" K="-360" L="-127" M="-194" N="-363" P="-359" Q="-314" R="-344" S="-55" T="-19" V="271" W="-299" Y="-305"/>
-			<pos A="6" C="-192" D="-496" E="-418" F="-11" G="-160" H="-302" I="78" K="-81" L="186" M="-170" N="-374" P="-406" Q="-320" R="-380" S="-94" T="-247" V="176" W="-269" Y="-259"/>
+			<pos A="6" C="-192" D="-493" E="-415" F="-11" G="-69" H="-301" I="78" K="-81" L="174" M="-170" N="-49" P="-406" Q="-318" R="-378" S="-94" T="-246" V="162" W="-269" Y="-259"/>
 		</motif>
 	</motifs>
 	<correlations>
-		<correlation idx_a="0" idx_b="1" value="0.30"/>
+		<correlation idx_a="0" idx_b="1" value="0.29"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="-" name="stdin" last_mod_date="Fri Sep 11 22:24:07 2015" seq_count="4" residue_count="499297"/>
+		<sequence_db source="-" name="stdin" last_mod_date="Mon Sep 28 17:39:49 2015" seq_count="4" residue_count="499297"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="gi|7296683|gb|AE003602.1|AE003602" comment="Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, complete sequence" length="297266">
-			<score strand="both" combined_pvalue="1.21e-23" evalue="4.8e-23" frame="b"/>
+			<score strand="both" combined_pvalue="6.68e-24" evalue="2.7e-23" frame="b"/>
 			<seg start="101626">
 				<data>
 CCCTTACATAATTCTGGATCGGATCATGAATTTCGCGGGCAAAGTGGTCCTTATTACGGGAGCAAGCTCCGGAAT
 CGGAGCTGCAACCGCCATTAAGTTTGCCAAGTACGGCGCCTGTCTGGCTCTCAATGGACGCAATGTGGAGAACCT
 				</data>
-				<hit pos="101666" idx="1" rc="n" pvalue="4.4e-13" match="+++++++++++++ ++++ ++++++   +" translation="KVVLITGASSGIGAATAIKFAKYGACLAL"/>
+				<hit pos="101666" idx="1" rc="n" pvalue="2.4e-13" match="+++++++++++++ ++++ ++++++   +" translation="KVVLITGASSGIGAATAIKFAKYGACLAL"/>
 			</seg>
 			<seg start="102076">
 				<data>
@@ -144,7 +144,7 @@ TGTGGCGTTGGAGCTGGCTGCCAAGGGTGTGCGCGTGAACTGCGTGAATCCCGGCGTGACGGTCACCAATCTGCA
 GCAAGGGCAAGGCTGGTCTGGACTTCTCCGGCAAAGTGGTGCTTATCACGGGCGCAGCCTCCGGGATCGGGGCCG
 CCGCGGCGGAGATGTTCTCGAAGCTGGGTGCCTGCCTGGCCCTGGTGGATCGGGAGGAGGAGGGCCTCATATGTG
 				</data>
-				<hit pos="102933" idx="1" rc="n" pvalue="2.3e-10" match="+++++++++++++ + ++ + + ++   +" translation="KVVLITGAASGIGAAAAEMFSKLGACLAL"/>
+				<hit pos="102933" idx="1" rc="n" pvalue="1.2e-11" match="+++++++++++++ + ++++ + ++   +" translation="KVVLITGAASGIGAAAAEMFSKLGACLAL"/>
 			</seg>
 			<seg start="103351">
 				<data>
@@ -165,7 +165,7 @@ CCAGAGCCACGCACCTGGTGAACTGATCCACGGCAGCCTTGGAAACATTGTATGCTAAGACTCCGGGAAAGGAAC
 CGGTCTCGTTGAGCTTATCCAAATTCCTGCCCACGATGGTGAGCAGGCCTCCCAGTTTAGCCAAGAGCACCGAAG
 TACCCGCTCCAATTCCCGAACTGGCTCCGGTCACGATTATAACTTTATCCTTGAAACTGGGCATGTTGAAGTGAT
 				</data>
-				<hit pos="104660" idx="1" rc="y" pvalue="3.1e-08" match="+    + +++   +  +++++++++++++" translation="ITLLGGLKALLVSTGAGIGSSAGTVIIVK"/>
+				<hit pos="104660" idx="1" rc="y" pvalue="3.3e-09" match="+    + +++   +  +++++++++++++" translation="ITLLGGLKALLVSTGAGIGSSAGTVIIVK"/>
 			</seg>
 			<seg start="105451">
 				<data>
@@ -179,11 +179,11 @@ GGACTCCTTTGGGGGCCAGTTCCAGGGCTATGCAGGCCGTGAACTGGTCCACCGCTGCCTTAGACACATTGTAGG
 CGGCCGCCACAATGTTGTCGGCCGTCTCCTTCAGCTTCTCCTCGTTGCGACCCACGATGACCAGGAGCCCTCCGA
 GTTTCGCCAAATGGACGGCGGCACTTGCTCCGATGCCGGAGCTGGCGCCGGTAACAATAATCACTTTGTCCTTGA
 				</data>
-				<hit pos="105956" idx="1" rc="y" pvalue="2.5e-10" match="++   + ++++ + + +++++++++++++" translation="IVLLGGLKALHVAASAGIGSSAGTVIIVK"/>
+				<hit pos="105956" idx="1" rc="y" pvalue="2.7e-11" match="++   + ++++ + + +++++++++++++" translation="IVLLGGLKALHVAASAGIGSSAGTVIIVK"/>
 			</seg>
 		</sequence>
 		<sequence db="0" name="gi|7295475|gb|AE003567.1|AE003567" comment="Drosophila melanogaster genomic scaffold 142000013386050 section 54 of 54, complete sequence" length="104808">
-			<score strand="both" combined_pvalue="4.34e-13" evalue="1.7e-12" frame="c"/>
+			<score strand="both" combined_pvalue="2.03e-13" evalue="8.1e-13" frame="c"/>
 			<seg start="87151">
 				<data>
 CCTGGAGCCAGGCAGTTGACGCGAATGCCCTCGGGCGCCAGATCCTTGGCGGCTGCCTTGGTCAAGCCAATCAGC
@@ -193,11 +193,11 @@ GCGGTCTTGCTGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAAC
 			</seg>
 		</sequence>
 		<sequence db="0" name="gi|7289065|gb|AE002569.1|AE002569" comment="Drosophila melanogaster genomic scaffold 142000013385354, complete sequence" length="12850">
-			<score strand="both" combined_pvalue="3.01e-02" evalue="0.12" frame="a"/>
+			<score strand="both" combined_pvalue="4.10e-02" evalue="0.16" frame="a"/>
 		</sequence>
 		<sequence db="0" name="gi|7289301|gb|AE002567.1|AE002567" comment="Drosophila melanogaster genomic scaffold 142000013385554, complete sequence" length="84373">
-			<score strand="both" combined_pvalue="1.19e-01" evalue="0.48" frame="a"/>
+			<score strand="both" combined_pvalue="1.53e-01" evalue="0.61" frame="a"/>
 		</sequence>
 	</sequences>
-	<runtime host="IMB12-010665" when="Fri Sep 11 22:24:07 2015" cycles="464639" seconds="0.465"/>
+	<runtime host="IMB12-009806-LT" when="Mon Sep 28 17:39:48 2015" cycles="1407638" seconds="1.408"/>
 </mast>

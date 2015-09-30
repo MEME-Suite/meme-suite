@@ -574,13 +574,14 @@ sub D_prior {
     # count the number of times each w-mer occurs first in the positive
     # then in the negative sequences
     &count_all_w_mers($pos_sequences, $alph, $revcomp, $width, $pos_dictionary, $triples);
-#    print STDERR "pos counts including ambigs: ".Dumper(\$pos_dictionary);
-    &uncount_ambigs  ($pos_dictionary, $alph, $revcomp);
-#    print STDERR "pos counts excluding ambigs: ".Dumper(\$pos_dictionary);
+#FIXME
+    #print STDERR "pos counts including ambigs: ".Dumper(\$pos_dictionary);
+    &uncount_ambigs  ($pos_dictionary, $alph, $revcomp, $triples);
+    #print STDERR "pos counts excluding ambigs: ".Dumper(\$pos_dictionary);
     &count_all_w_mers($neg_sequences, $alph, $revcomp, $width, $neg_dictionary, $triples);
-#    print STDERR "neg counts including ambigs: ".Dumper(\$neg_dictionary);
-    &uncount_ambigs  ($neg_dictionary, $alph, $revcomp);
-#    print STDERR "neg counts excluding ambigs: ".Dumper(\$neg_dictionary);
+    #print STDERR "neg counts including ambigs: ".Dumper(\$neg_dictionary);
+    &uncount_ambigs  ($neg_dictionary, $alph, $revcomp, $triples);
+    #print STDERR "neg counts excluding ambigs: ".Dumper(\$neg_dictionary);
 } # D_prior
 
 
@@ -734,15 +735,25 @@ sub hamming_prior {
 sub uncount_ambigs {
   my ($dictionary,    # count of sequences where each w-mer seen
       $alph,          # alphabet
-      $revcomp        # if true fix both strands
+      $revcomp,       # if true fix both strands
+      $triples	      # if true words are format: "i,j:x.y.z"
   ) = @_;
   foreach my $word (keys %$dictionary) {
+    my $key = $word;
+    my ($i, $j);
+    if ($triples) { 
+      $word =~ m/(\d+),(\d+):(.)\.(.)\.(.)/;
+      $word = "$3$4$5";
+      $i = $1;
+      $j = $2;
+    }
     if ($alph->is_part_ambig_seq($word)) {
-      $dictionary->{$word}->{"count"} = 1;
+      $dictionary->{$key}->{"count"} = 1;
       if ($revcomp) {
         my $reverse = $alph->rc_seq($word);
         if (exists ($dictionary->{$reverse})) {
-           $dictionary->{$reverse}->{"count"} = 1;
+          my $rev_key = $triples ? "$j,$i:$reverse" : $reverse;
+          $dictionary->{$rev_key}->{"count"} = 1;
         }
       }
     }
@@ -1376,12 +1387,31 @@ sub read_seq_file {
       $sequences,    # reference to array to contain the result (uppercased)
       $total_length, # reference to scalar to contain length of new sequence
       $verbose,      # if true print stats to STDERR
-      $alphabet      # if defined used to check for valid letters
+      $alphabet,     # if defined used to check for valid letters
+      $equiv_groups  # convert groups of letters into the first letter
   ) = @_;
   $$total_length = 0;
   if ($verbose) { print STDERR "$infilename: "; }
   open(INFILE, "<$infilename") or die ("failed to open $infilename\n");
   my $firsttime = 1; # tell read_fasta_sequence new file started
+
+  # create a translator for the equiv groups
+  my $translator;
+  if (defined($equiv_groups) && scalar(@{$equiv_groups}) > 0) {
+    my $tr_in = '';
+    my $tr_out = '';
+    foreach my $equiv_group (@$equiv_groups) {
+      next unless (length($equiv_group) >= 2);
+      my $group_in = substr($equiv_group, 1);
+      my $group_out = substr($equiv_group, 0, 1) x length($group_in);
+      $tr_in .= $group_in;
+      $tr_out .= $group_out;
+    }
+    if (length($tr_in) > 0) {
+      $translator = eval "sub { tr/\Q$tr_in\E/\Q$tr_out\E/ }" or die $@;
+    }
+  }
+
 
   while (my @seq = read_fasta_sequence(\*INFILE, $firsttime)) {
     $firsttime = 0; # tell read_fasta_sequence file not new anymore
@@ -1393,6 +1423,7 @@ sub read_seq_file {
       # convert aliases to their core symbol
       $seq[$SEQPOS] = $alphabet->translate_seq($seq[$SEQPOS], NO_ALIASES => 1);
     }
+    &$translator($seq[$SEQPOS]) if (defined $translator);
     
     push (@$sequences, \@seq);
     # seq[0] is name, $seq[1] is sequence, $seq[2] is comment

@@ -15,13 +15,10 @@
  *
  */
 
+#include "alphabet.h"
 #include "calculate_p_y.h"
 #include "meme.h"
-#include "background.h"
-#include "hash_alph.h"
-#include "branching_search_tests.h"
 #include "read_seq_file.h"
-#include "hash_alph.h"
 
 #define trace(Y)     fprintf(stderr,Y)
 
@@ -54,9 +51,6 @@ int main(
   char *argv[]  ///< Not used.
 )
 {
-  // hashing is used => need to initialise hashalph:
-  int alength = setup_hash_alph(DNA0);
-
   next_pY_branching_tests();
   create_diff_cols_tests();
   return (0);
@@ -76,7 +70,8 @@ static void next_pY_branching_tests() {
  */
 static void npyb_tests_basic() {
   trace("Started basic tests...\n");
-
+  ALPH_T *alph;
+  alph = alph_dna();
   // Objects required during tests...
   DATASET *test_ds = (DATASET *) mymalloc(sizeof(DATASET));
   test_ds->samples = NULL;
@@ -91,7 +86,7 @@ static void npyb_tests_basic() {
   int i;
   for (i=0; i<length; i++) { 
     int c = (int) test_s->seq[i];
-    int e = hash(c);
+    int e = alph_index(alph, c);
     test_s->res[i] = e;
   }
   create_2array(test_s->pY, int, 3, length);

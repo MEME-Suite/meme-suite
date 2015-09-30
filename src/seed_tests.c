@@ -19,7 +19,6 @@
  */
 
 #include "seed.h"
-#include "hash_alph.h"
 
 #define trace(Y)     fprintf(stderr,Y)
 
@@ -43,9 +42,6 @@ int main(
   char *argv[]  ///< Not used.
 )
 {
-  // hashing is used in seed.c => need to initialise hashalph:
-  int alength = setup_hash_alph(DNA0);
-
   new_seed_tests();
   compare_seed_tests();
   get_seed_score_tests();

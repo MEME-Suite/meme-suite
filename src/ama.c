@@ -714,8 +714,8 @@ ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
   if (opts->scan_both_strands && !alph_has_complement(alph)) {
     opts->scan_both_strands = false;
   }
-  if (opts->num_gc_bins > 1 && alph_size_pairs(alph) != 2) {
-    fprintf(stderr, "Warning: The motif alphabet can does not have exactly 2 complementary pairs so \"GC binning\" will be disabled.\n");
+  if (opts->num_gc_bins > 1 && alph_size_core(alph) != 4 && alph_size_pairs(alph) != 2) {
+    fprintf(stderr, "Warning: The motif alphabet does not have exactly 2 complementary pairs so \"GC binning\" will be disabled.\n");
     opts->num_gc_bins = 1;
   }
 
@@ -834,7 +834,7 @@ int main(int argc, char **argv) {
   PATTERN_T** patterns;
   PATTERN_T *pattern;
   FILE *fasta_file, *text_output, *cisml_output;
-  int i, seq_loading_num, seq_counter, unique_seqs, seq_len, scan_len;
+  int i, seq_loading_num, seq_counter, unique_seqs, seq_len, scan_len, x1, x2, y1, y2;
   char *seq_name, *path;
   bool need_postprocessing, created;
   SEQ_T *sequence;
@@ -855,6 +855,16 @@ int main(int argc, char **argv) {
     alph = alph_hold(get_motif_alph(combo->motif));
   } else {
     alph = alph_dna();
+  }
+
+  // pick columns for GC operations
+  x1 = -1; x2 = -1; y1 = -1; y2 = -1;
+  if (alph_size_core(alph) == 4 && alph_size_pairs(alph) == 2) {
+    x1 = 0; // A
+    x2 = alph_complement(alph, x1); // T
+    y1 = (x2 == 1 ? 2 : 1); // C
+    y2 = alph_complement(alph, y1); // G
+    assert(x1 != x2 && y1 != y2 && x1 != y1 && x2 != y2 && x1 != y2 && x2 != y1);
   }
 
   // record starting time
@@ -926,9 +936,7 @@ int main(int argc, char **argv) {
     // and store it in the sequence object.
     if (options.num_gc_bins > 1) {
       ARRAY_T *freqs = get_sequence_freqs(sequence, alph);
-      set_total_gc_sequence(sequence,
-        get_array_item(alph_index(alph, 'C'), freqs) +
-        get_array_item(alph_index(alph, 'G'),freqs));     // f(C) + f(G)
+      set_total_gc_sequence(sequence, get_array_item(y1, freqs) + get_array_item(y2, freqs)); // f(C) + f(G)
       free_array(freqs);                        // clean up
     } else {
       set_total_gc_sequence(sequence, -1);      // flag ignore

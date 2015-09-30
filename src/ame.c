@@ -686,9 +686,10 @@ void rsc_load_motifs() {
   alph = (arraylst_size(read_motifs) > 0 ? 
       get_motif_alph((MOTIF_T*)arraylst_get(0, read_motifs)) : 
       NULL);
+  jsonwr_property(args.json_output, "alphabet");
+  alph_print_json(alph, args.json_output);
   jsonwr_property(args.json_output, "background");
   jsonwr_start_object_value(args.json_output);
-  jsonwr_str_prop(args.json_output, "alphabet", alph_name(alph));
   jsonwr_str_prop(args.json_output, "source", bg_format_names[args.bg_format]);
   if (args.bg_format == FILE_BG)
     jsonwr_str_prop(args.json_output, "file", args.bg_filename);
@@ -2014,25 +2015,6 @@ long double logchoose(unsigned n, unsigned k) {
   return accum; // avoid rounding error
 }
 
-
-/* Arrange the N elements of ARRAY in random order.
-   Only effective if N is much smaller than RAND_MAX;
-   if this may not be the case, use a better random
-   number generator. */
-void ame_shuffle(void** array, size_t n)
-{
-  void *t;
-  if (n > 1) {
-    size_t i;
-    for (i = 0; i < n - 1; i++) {
-      size_t j = i + rand() / (RAND_MAX / (n - i) + 1);
-      t = (void*)array[j];
-      array[j] = array[i];
-      array[i] = t;
-    }
-  }
-}
-
 // if p too small, the power forumula rounds to 0
 double rsc_bonferroni_correction(double p, double numtests) {
   /* double correction = 1 - pow(1-p, numtests);
@@ -2041,26 +2023,6 @@ double rsc_bonferroni_correction(double p, double numtests) {
      else
      return p*numtests; */
   return exp(LOGEV(log(numtests), log(p)));
-}
-
-double rsc_get_motif_evalue(MOTIF_T* m, ARRAY_T* bg_freqs) {
-  int i;
-  double eval = 1;
-  ALPH_T *alph;
-
-  alph = get_motif_alph(m);
-
-  for (i=0;i<get_motif_length(m);i++) {
-    eval *=  (get_matrix_cell(i, alph_index(alph, 'A'), get_motif_freqs(m))
-        * get_array_item(alph_index(alph, 'A'), bg_freqs)
-        + get_matrix_cell(i, alph_index(alph, 'C'), get_motif_freqs(m))
-        * get_array_item(alph_index(alph, 'C'), bg_freqs)
-        + get_matrix_cell(i, alph_index(alph, 'G'), get_motif_freqs(m))
-        * get_array_item(alph_index(alph, 'G'), bg_freqs)
-        + get_matrix_cell(i, alph_index(alph, 'T'), get_motif_freqs(m)))
-      * get_array_item(alph_index(alph, 'T'), bg_freqs);
-  }
-  return eval;
 }
 
 // copy a string into new memory of exactly the right size; create a "" string

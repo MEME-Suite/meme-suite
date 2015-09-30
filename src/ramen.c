@@ -545,17 +545,16 @@ double** ramen_scan_sequences(ramen_motifs_t *motifs, ARRAY_T **seq_fscores_p) {
       if (TRUE == args.linreg_normalise) {
         int k;
         double maxscore = 1;
-        motif = motif_at(motifs->motifs,motifindex); 
-        for (k=0;k<get_motif_length(motif);k++) {
-          double maxprob = 0;
-          if (maxprob < get_matrix_cell(k, alph_index(motifs->alph, 'A'), get_motif_freqs(motif)))
-            maxprob = get_matrix_cell(k, alph_index(motifs->alph, 'A'), get_motif_freqs(motif));
-          if (maxprob < get_matrix_cell(k, alph_index(motifs->alph, 'C'), get_motif_freqs(motif)))
-            maxprob = get_matrix_cell(k, alph_index(motifs->alph, 'C'), get_motif_freqs(motif));
-          if (maxprob < get_matrix_cell(k, alph_index(motifs->alph, 'G'), get_motif_freqs(motif)))
-            maxprob = get_matrix_cell(k, alph_index(motifs->alph, 'G'), get_motif_freqs(motif));
-          if (maxprob < get_matrix_cell(k, alph_index(motifs->alph, 'T'), get_motif_freqs(motif)))
-            maxprob = get_matrix_cell(k, alph_index(motifs->alph, 'T'), get_motif_freqs(motif));
+        motif = motif_at(motifs->motifs, motifindex);
+        for (k = 0; k < get_motif_length(motif); k++) {
+          int a;
+          double maxprob;
+          maxprob = get_matrix_cell(k, 0, get_motif_freqs(motif));
+          for (a = 1; a < alph_size_core(motifs->alph); a++) {
+            if (maxprob < get_matrix_cell(k, a, get_motif_freqs(motif))) {
+              maxprob = get_matrix_cell(k, a, get_motif_freqs(motif));
+            }
+          }
           maxscore *= maxprob;
         }
         results[i][j] /= maxscore;
@@ -841,7 +840,17 @@ int main(int argc, char *argv[]) {
 
   ramen_set_defaults(); //Set default cmd line args
   ramen_getopt(argc, argv); //Get command line args
-  alph = alph_dna();
+  // determine the alphabet
+  {
+    ARRAYLST_T *motif_sources;
+    int i;
+    motif_sources = arraylst_create_sized(args.number_motif_files);
+    for (i = 0; i < args.number_motif_files; i++) {
+      arraylst_add(args.motif_filenames[i], motif_sources);
+    }
+    read_motif_alphabets(motif_sources, false, &alph);
+    arraylst_destroy(NULL, motif_sources);
+  }
 
   motifs = ramen_load_motifs(alph, ramen_load_background(alph)); //Load the motifs from the file
 

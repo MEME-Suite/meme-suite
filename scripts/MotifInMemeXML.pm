@@ -61,95 +61,100 @@ sub _init {
   my $sax = new MemeSAX($self, 
     handle_alphabet => \&_alphabet,
     handle_sequence => \&_sequence,
-    handle_strands => \&_strands,
-    start_background_frequencies => \&_bg_source,
-    handle_bf_aa_value => \&_bg_value,
+    handle_background_frequencies => \&_background,
+    handle_settings => \&_settings,
     start_motif => \&_start_motif,
+    handle_site => \&_site,
     end_motif => \&_end_motif,
-    start_scores => \&_start_matrix,
-    handle_sc_am_aa_value => \&_score_value,
-    end_sc_am_alphabet_array => \&_end_row,
-    start_probabilities => \&_start_matrix,
-    handle_pr_am_aa_value => \&_prob_value,
-    end_pr_am_alphabet_array => \&_end_row,
-    start_contributing_site => \&_contr_site,
-    handle_left_flank => \&_contr_lflank,
-    handle_right_flank => \&_contr_rflank,
-    handle_letter_ref => \&_contr_letter
   );
   $self->{parser} = $sax;
   $self->{queue} = [];
   $self->{strands} = undef;
   $self->{motif} = undef;
-  $self->{sym_map} = {}; # maps letter_id to symbol
-  $self->{seq_map} = {}; # maps sequence ids to sequences
-  $self->{bg} = {};
-  $self->{alph} = new Alphabet();
+  $self->{seq_names} = []; # maps sequence indexes to names
+  $self->{bg} = undef;
+  $self->{alph} = undef;
   $self->{counter} = undef;
 }
 
 sub _alphabet {
-  my ($self, $alphabet) = @_;
+  my $self = shift;
+  my ($alphabet) = @_;
   $self->{alph} = $alphabet;
-  $self->{bg}->{alph} = $self->{alph};
 }
 
 sub _sequence {
   my $self = shift;
-  my ($sequence_id, $name, $length, $weight) = @_;
-  die("No seq id") unless $sequence_id;
-  $self->{seq_map}->{$sequence_id} = $name;
+  my ($idx, $name, $width, $weight) = @_;
+  $self->{seq_names}->[$idx] = $name;
 }
 
-sub _strands {
+sub _settings {
   my $self = shift;
-  my ($strands) = @_;
-  $self->{strands} = ($strands eq 'both' ? 2 : ($strands eq 'forward' ? 1 : 0));
+  my (%settings) = @_;
+  $self->{strands} = ($settings{strands} eq 'both' ? 2 : ($settings{strands} eq 'forward' ? 1 : 0));
 }
 
-sub _bg_source {
+sub _background {
   my $self = shift;
-  my ($source) = @_;
-  $self->{bg}->{source} = $source;
+  my ($source, $freqs) = @_;
+  my %bg = (alph => $self->{alph}, source => $source);
+  for (my $i = 0; $i < $self->{alph}->size_core(); $i++) {
+    $bg{$self->{alph}->char($i)} = $freqs->[$i];
+  }
+  $self->{bg} = \%bg;
 }
 
-sub _bg_value {
-  my $self = shift;
-  my ($letter_id, $frequency) = @_;
-  my $sym = $self->{sym_map}->{$letter_id};
-  $self->{bg}->{$sym} = $frequency;
+sub _remap_matrix {
+  my ($alph, $matrix) = @_;
+  my $len = scalar(@{$matrix});
+  my %out = ();
+  for (my $a = 0; $a < $alph->size_core(); $a++) {
+    my @values = ();
+    $out{$alph->char($a)} = \@values;
+    for (my $c = 0; $c < $len; $c++) {
+      $values[$c] = $matrix->[$c]->[$a];
+    }
+  }
+  return \%out;
 }
 
 sub _start_motif {
   my $self = shift;
-  my ($id, $name, $width, $sites, $llr, $ic, $re, 
-    $bayes_threshold, $e_value, $elapsed_time, $url) = @_;
+  my (%values) = @_;
 
   my $alph = $self->{alph};
-  my %pspm = ();
-  my %pssm = ();
-  for (my $i = 0; $i < $alph->size_core(); $i++) {
-    my $sym = $alph->char($i);
-    $pspm{$sym} = [];
-    $pssm{$sym} = [];
-  }
 
   my $motif = {
     bg => $self->{bg},
     strands => $self->{strands},
-    id => $name, 
+    id => $values{NAME}, 
     alt => 'MEME',
-    url => $url, 
-    width => $width, 
-    sites => $sites,
+    url => $values{URL}, 
+    width => $values{WIDTH}, 
+    sites => $values{SITES},
     pseudo => 0,
-    evalue => $e_value,
-    pspm => \%pspm,
-    pssm => \%pssm,
+    evalue => $values{EVALUE},
+    pspm => &_remap_matrix($alph, $values{PWM}),
+    pssm => &_remap_matrix($alph, $values{PSM}),
     contributing_sites => []
   };
 
   $self->{motif} = $motif;
+}
+
+sub _site {
+  my $self = shift;
+  my ($seq_idx, $pos, $is_rc, $pvalue, $lflank, $site, $rflank) = @_;
+  push(@{$self->{motif}->{contributing_sites}}, {
+    sequence => $self->{seq_names}->[$seq_idx],
+    pos => $pos,
+    strand => ($self->{alph}->has_complement() ? ($is_rc ? -1 : 1) : 0),
+    pvalue => $pvalue,
+    lflank => $lflank,
+    site => $site,
+    rflank => $rflank
+  });
 }
 
 sub _end_motif {
@@ -158,64 +163,5 @@ sub _end_motif {
   $self->{motif} = undef;
 }
 
-sub _start_matrix {
-  my $self = shift;
-  $self->{counter} = 0;
-}
-
-sub _end_row {
-  my $self = shift;
-  $self->{counter} += 1;
-}
-
-sub _score_value {
-  my $self = shift;
-  my ($letter_id, $score) = @_;
-  my $sym = $self->{sym_map}->{$letter_id};
-  my $pos = $self->{counter};
-  $self->{motif}->{pssm}->{$sym}->[$pos] = $score;
-}
-
-sub _prob_value {
-  my $self = shift;
-  my ($letter_id, $prob) = @_;
-  my $sym = $self->{sym_map}->{$letter_id};
-  my $pos = $self->{counter};
-  $self->{motif}->{pspm}->{$sym}->[$pos] = $prob;
-}
-
-sub _contr_site {
-  my $self = shift;
-  my ($seqid, $pos, $strand, $pvalue) = @_;
-  my %site = ();
-  $site{sequence} = $self->{seq_map}->{$seqid};
-  $site{pos} = $pos;
-  $site{strand} = ($strand eq 'plus' ? 1 : ($strand eq 'minus' ? -1 : 0));
-  $site{pvalue} = $pvalue;
-  $site{lflank} = '';
-  $site{rflank} = '';
-  $site{site} = '';
-
-  push(@{$self->{motif}->{contributing_sites}}, \%site); 
-}
-
-sub _contr_lflank {
-  my $self = shift;
-  my ($left_flank) = @_;
-  $self->{motif}->{contributing_sites}->[-1]->{lflank} = $left_flank;
-}
-
-sub _contr_rflank {
-  my $self = shift;
-  my ($right_flank) = @_;
-  $self->{motif}->{contributing_sites}->[-1]->{rflank} = $right_flank;
-}
-
-sub _contr_letter {
-  my $self = shift;
-  my ($letter_id) = @_;
-  my $sym = $self->{sym_map}->{$letter_id};
-  $self->{motif}->{contributing_sites}->[-1]->{site} .= $sym;
-}
 
 1;

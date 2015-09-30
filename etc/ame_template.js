@@ -1,4 +1,5 @@
 pre_load_setup();
+var ame_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 
 
 /*
@@ -146,8 +147,7 @@ function make_results_table() {
     var canvas = document.createElement('canvas');
     var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
         motif['motif_nsites'], motif['motif_evalue']);
-    // TODO FIXME alphabet should be stored in data
-    var logo = logo_1(AlphStd.DNA, '', pspm);
+    var logo = logo_1(ame_alphabet, '', pspm);
     draw_logo_on_canvas(logo, canvas, false, 0.5);
     add_cell(row, canvas, 'col_logo');
     add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');

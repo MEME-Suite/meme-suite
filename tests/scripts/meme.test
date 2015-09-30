@@ -17,6 +17,7 @@ my $meme = 'meme';
 my $meme_dir = 'src/parallel';
 my @pargs = ();
 @pargs = ('-p', &num_cores()) if (&num_cores() > 1);
+push(@pargs, &debug()) if (&debug() ne "-");
 
 my $counter = 1;
 foreach my $dset (@datasets) {

@@ -44,12 +44,13 @@ OBSOLETE_PROGS = \
   tree
 
 USELESS_PROGS = \
+  alph-in \
   clustalw-io \
   fasta-io \
-  mhmm-io
+  mhmm-io \
+  xlate-in
 
 PROGS = \
-  alph-in \
   alphtype \
   ama \
   ame \
@@ -92,7 +93,6 @@ PROGS = \
   reconcile-tree-alignment \
   reduce-alignment \
   remove-alignment-gaps \
-  xlate-in \
   xsltproc_lite
 
 bin_PROGRAMS = $(PROGS)
@@ -500,7 +500,6 @@ EXTRA_DIST = \
   ame.h \
   array.h \
   array-list.h \
-  background.h \
   banner.h \
   beadstring.h \
   beadstring-xml.h \
@@ -556,7 +555,6 @@ EXTRA_DIST = \
   glam2_util.h \
   glam2_version.h \
   gomo_highlight.h \
-  hash_alph.h \
   hash.h \
   hash_table.h \
   hash_table_string.h \

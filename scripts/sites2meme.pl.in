@@ -37,6 +37,9 @@ sites2meme [options] <directory>
   -protein                      Sets the expected alphabet to protein;
                                  default: the expected alphabet is DNA
 
+  -alph <alphabet file>         Set the expected alphabet to the defintion
+                                 in the file; default: DNA
+
   -bg <background file>         file with background frequencies of letters; 
                                  default: use uniform background
 
