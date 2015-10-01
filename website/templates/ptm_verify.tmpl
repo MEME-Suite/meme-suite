@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>PTM Portal verification</title>
+<link href="../css/status.css" rel="stylesheet" type="text/css" />
+<script src="../doc/js/utilities.js"></script>
+<script src="../js/status.js"></script>
+<script>
+
+var verify = 
+<!--{message}-->
+{
+  "items": [
+    {
+      "type": "psms",
+      "name": "Peptide-spectrum Matches",
+      "key": "psms"
+    },
+    {
+      "type": "sequences",
+      "name": "Match Flanks",
+      "key": "flank"
+    },
+    {
+      "type": "count",
+      "name": "Occurrences",
+      "key": "occurs",
+      "one": "Motifs only need one occurrence.",
+      "any": "Motifs must have at least !!VALUE!! occurrences."
+    },
+    {
+      "type": "range",
+      "name": "Motif Width",
+      "keyLow": "minw",
+      "keyHigh": "maxw",
+      "same": "Exactly !!LOW!! wide.",
+      "low": "At least !!LOW!! wide.",
+      "high": "At most !!HIGH!! wide.",
+      "both": "Between !!LOW!! wide and !!HIGH!! wide (inclusive)."
+    },
+    {
+      "type": "flag",
+      "name": "Splitting",
+      "key": "single_per_mass",
+      "on": "A motif will be created per mass.",
+      "off": "A motif will be created per mass and central amino acid."
+    }
+  ]
+}<!--{/message}-->;
+
+var data = {
+  "service": "PTM",
+  "id": "appPTM_4.12.01381207214457-2050656034",
+  "when":1381207216291,
+  "expiry": 1381812016291,
+  "description": "This is a test of the PTM portal",
+  "inputs": {
+    "psms": [
+      {
+        "safe-file": "percolatorTab.txt",
+        "orig-file": "percolatorTab.txt",
+        "filter-field": "sp_score",
+        "filter-type": "gt",
+        "filter-thresh": 400
+      },
+      {
+        "safe-file": "Sequest_example_ver1.1.mzid",
+        "orig-file": "Sequest_example_ver1.1.mzid",
+        "filter-field": "pvalue",
+        "filter-type": "lt",
+        "filter-thresh": 0.05
+      }
+    ],
+    "flank": {
+      "source": "file",
+      "safe-file": "blah.fna",
+      "orig-file": "blah.fna",
+      "alphabet": {
+        "name": "Protein",
+        "like": "protein",
+        "ncore": 20,
+        "symbols": [
+          {
+            "symbol": "A",
+            "name": "Alanine",
+            "colour": "0000CC"
+          }, {
+            "symbol": "C",
+            "name": "Cysteine",
+            "colour": "0000CC"
+          }, {
+            "symbol": "D",
+            "name": "Aspartic acid",
+            "colour": "FF00FF"
+          }, {
+            "symbol": "E",
+            "name": "Glutamic acid",
+            "colour": "FF00FF"
+          }, {
+            "symbol": "F",
+            "name": "Phenylalanine",
+            "colour": "0000CC"
+          }, {
+            "symbol": "G",
+            "name": "Glycine",
+            "colour": "FFB300"
+          }, {
+            "symbol": "H",
+            "name": "Histidine",
+            "colour": "FFCCCC"
+          }, {
+            "symbol": "I",
+            "name": "Isoleucine",
+            "colour": "0000CC"
+          }, {
+            "symbol": "K",
+            "name": "Lysine",
+            "colour": "CC0000"
+          }, {
+            "symbol": "L",
+            "name": "Leucine",
+            "colour": "0000CC"
+          }, {
+            "symbol": "M",
+            "name": "Methionine",
+            "colour": "0000CC"
+          }, {
+            "symbol": "N",
+            "name": "Asparagine",
+            "colour": "008000"
+          }, {
+            "symbol": "P",
+            "name": "Proline",
+            "colour": "FFFF00"
+          }, {
+            "symbol": "Q",
+            "name": "Glutamine",
+            "colour": "008000"
+          }, {
+            "symbol": "R",
+            "name": "Arginine",
+            "colour": "CC0000"
+          }, {
+            "symbol": "S",
+            "name": "Serine",
+            "colour": "008000"
+          }, {
+            "symbol": "T",
+            "name": "Threonine",
+            "colour": "008000"
+          }, {
+            "symbol": "V",
+            "name": "Valine",
+            "colour": "0000CC"
+          }, {
+            "symbol": "W",
+            "name": "Tryptophan",
+            "colour": "0000CC"
+          }, {
+            "symbol": "Y",
+            "name": "Tyrosine",
+            "colour": "33E6CC"
+          }, {
+            "symbol": "X",
+            "aliases": "*.",
+            "name": "Any amino acid",
+            "equals": "ACDEFGHIKLMNPQRSTVWY"
+          }, {
+            "symbol": "B",
+            "name": "Asparagine or Aspartic acid",
+            "equals": "DN"
+          }, {
+            "symbol": "Z",
+            "name": "Glutamine or Glutamic acid",
+            "equals": "EQ"
+          }, {
+            "symbol": "J",
+            "name": "Leucine or Isoleucine",
+            "equals": "IL"
+          }
+        ]
+      },
+      "count": 102,
+      "min": 50,
+      "max": 50,
+      "avg": 50,
+      "total": 5100
+    },
+    "purge": 150,
+    "occurs": 5,
+    "minw": 7,
+    "maxw": 7,
+    "single_per_mass": false
+  }
+};
+</script>
+</head>
+<body>
+<!--{title}-->PTM Portal<!--{/title}--> - <!--{subtitle}-->Motifs of Post-translational Modifications<!--{/subtitle}--><br>
+<!--{logo}-->doc/images/ptm_icon.png<!--{/logo}-->: <!--{alt}-->PTM Logo<!--{/alt}--><br>
+<div id="info"></div>
+<script>display_job_information($("info"), verify["items"], data);</script>
+</body>
+</html>

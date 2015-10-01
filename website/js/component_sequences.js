@@ -471,6 +471,7 @@ SequenceInput.prototype.check = function(restrict_alphabets) {
   var source, id, exists, handler, summary, alphabet;
   // find out what source we're using
   source = this.source.value;
+  if (source == "noseq") return true;
   if (/^\d+$/.test(source)) {
     id = parseInt(source, 10);
     source = "db";
@@ -627,7 +628,7 @@ SequenceInput.prototype._source_update = function() {
     id = parseInt(source, 10);
     source = "db";
   }
-  substitute_classes(this.container, ["text", "file", "embed", "db"], [source]);
+  substitute_classes(this.container, ["noseq", "text", "file", "embed", "db"], [source]);
   for (i = 0; i < this.submittables.length; i++) {
     this.submittables[i].disabled = true;
   }

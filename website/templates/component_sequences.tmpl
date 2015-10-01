@@ -133,62 +133,69 @@
             <h4 class="meme"><!--{subtitle}-->Enter sequences or select the <a href="../db/sequences">database</a> you want to scan for matches to motifs.<!--{/subtitle}-->
             <div class="help" data-topic="pop_${prefix}"></div></h4>
             <div class="sequence_input" id="${prefix}">
-              <select class="sequence_source meme" name="${prefix}_source">
-                <optgroup label="User supplied">
-                  <!--{text_option}-->
-                  <option value="text" XXXXselectedXXXX>Type in sequences</option>
-                  <!--{/text_option}-->
-                  <!--{file_option}-->
-                  <option value="file" XXXXselectedXXXX>Upload sequences</option>
-                  <!--{/file_option}-->
-                  <!--{embed_option}-->
-                  <option value="embed" XXXXselectedXXXX>Submitted sequences</option>
-                  <!--{/embed_option}-->
-                </optgroup>
-                <!--{cat_options}-->
-                <optgroup label="Databases (select category)">
-                  <!--{cat_option}-->
-                  <option value="${id}" XXXXselectedXXXX>${name}</option>
-                  <!--{/cat_option}-->
-                </optgroup>
-                <!--{/cat_options}-->
-              </select>
-              <span class="sequence_file fasta_debug">
-                <span class="background"></span>
-                <span class="indicator"></span>
-                <input type="file" class="meme" name="${prefix}_file"/>
-                <div class="popup"></div>
-              </span>
-              <span class="sequence_alphabet_info"></span>
-              <div class="help" data-topic="pop_input_sequences"></div>
-              <br>
-              <div class="sequence_text fasta_debug">
-                <span class="background"></span>
-                <span class="indicator"></span>
-                <div class="editor">
-                  <div>
-                    <pre><span></span><br></pre>
-                    <textarea name="${prefix}_text" spellcheck="false"></textarea>
-                  </div>
-                </div>
-                <div class="popup"></div>
+              <div>
+                <select class="sequence_source meme" name="${prefix}_source">
+                  <!--{noseq_option}-->
+                  <optgroup label="Skip input">
+                    <option value="noseq" XXXXselectedXXXX>No sequences</option>
+                  </optgroup>
+                  <!--{/noseq_option}-->
+                  <optgroup label="User supplied">
+                    <!--{text_option}-->
+                    <option value="text" XXXXselectedXXXX>Type in sequences</option>
+                    <!--{/text_option}-->
+                    <!--{file_option}-->
+                    <option value="file" XXXXselectedXXXX>Upload sequences</option>
+                    <!--{/file_option}-->
+                    <!--{embed_option}-->
+                    <option value="embed" XXXXselectedXXXX>Submitted sequences</option>
+                    <!--{/embed_option}-->
+                  </optgroup>
+                  <!--{cat_options}-->
+                  <optgroup label="Databases (select category)">
+                    <!--{cat_option}-->
+                    <option value="${id}" XXXXselectedXXXX>${name}</option>
+                    <!--{/cat_option}-->
+                  </optgroup>
+                  <!--{/cat_options}-->
+                </select>
+                <span class="sequence_file fasta_debug">
+                  <span class="background"></span>
+                  <span class="indicator"></span>
+                  <input type="file" class="meme" name="${prefix}_file"/>
+                  <div class="popup"></div>
+                </span>
+                <span class="sequence_alphabet_info"></span>
+                <div class="help" data-topic="pop_input_sequences"></div>
               </div>
-              <!--{db_section}-->
-              <select class="sequence_db listing meme" name="${prefix}_db_listing" disabled>
-                <optgroup label="Databases">
-                <option value="">...</option>
-                </optgroup>
-              </select>
-              <div class="help sequence_db" data-topic="pop_sequence_databases"></div>
-              <br>
+              <div>
+                <div class="sequence_text fasta_debug">
+                  <span class="background"></span>
+                  <span class="indicator"></span>
+                  <div class="editor">
+                    <div>
+                      <pre><span></span><br></pre>
+                      <textarea name="${prefix}_text" spellcheck="false"></textarea>
+                    </div>
+                  </div>
+                  <div class="popup"></div>
+                </div>
+                <!--{db_section}-->
+                <select class="sequence_db listing meme" name="${prefix}_db_listing" disabled>
+                  <optgroup label="Databases">
+                  <option value="">...</option>
+                  </optgroup>
+                </select>
+                <div class="help sequence_db" data-topic="pop_sequence_databases"></div>
+              </div>
+              <div>
               <select class="sequence_db version meme" name="${prefix}_db_version" disabled>
                 <optgroup label="Versions">
                   <option value="">...</option>
                 </optgroup>
               </select>
               <div class="help sequence_db" data-topic="pop_sequence_database_versions"></div>
-              <br>
-             
+              </div>
               <!--{/db_section}-->
               <!--{embed_section}-->
               <span class="sequence_embed">
