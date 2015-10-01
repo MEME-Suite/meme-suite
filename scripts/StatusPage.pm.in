@@ -10,6 +10,7 @@ our @EXPORT_OK = qw(arg_checks arg_end opt_uploaded opt_db opt_db_or_uploaded op
 
 use Carp qw(croak);
 use Cwd qw(getcwd);
+use Encode qw(decode);
 use Fcntl qw(O_APPEND O_CREAT O_WRONLY O_TRUNC);
 use File::Basename qw(fileparse);
 use File::Spec::Functions qw(catfile splitdir splitpath tmpdir);
