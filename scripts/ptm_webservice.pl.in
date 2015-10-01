@@ -62,7 +62,7 @@ my ($minw, $maxw);
 my $occurs = 5;
 my $single_per_mass = 0; # FALSE
 #status page
-my $status = new StatusPage('MEME', \@ARGV);
+my $status = new StatusPage('PTM', \@ARGV);
 $status->add_message('Parsing arguments');
 # parse options
 my @arg_errors = ();
@@ -107,7 +107,7 @@ for (my $i = 0; $i < scalar(@psms); $i++) {
   my $psm = $psms[$i];
   if (defined($psm->{field}) || defined($psm->{type}) || defined($psm->{thresh})) {
     unless (defined($psm->{field}) && defined($psm->{type}) && defined($psm->{thresh})) {
-      die("Missing filter fields for \"" . $psm->{file} . "\".");
+      push(@arg_errors, "Missing filter fields for \"" . $psm->{file} . "\".");
     }
   }
 }
