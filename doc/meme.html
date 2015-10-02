@@ -61,7 +61,8 @@
           or the word <span class="pdat">stdin</span> to indicate that the sequences should be read from
           standard input. Note that MEME does not attempt to detect the alphabet
           from the sequences so you should specify it with the
-          <span class="popt">-dna</span> or <span class="popt">-protein</span>
+          <span class="popt">-dna</span>, <span class="popt">-rna</span>,
+          <span class="popt">-protein</span> or <span class="popt">-alph</span>
           options.
           MEME also supports a modification to the FASTA format for
           <a href="fasta-format.html#weights">weighting the sequences</a>. Large
@@ -120,7 +121,17 @@
               <td>MEME will expect that the sequences use the DNA alphabet. This
                 means that the sequence may contain the letters
                 "<code>ACGT</code>" and the ambiguous letters
-                "<code>BDHKMNRSUVWY*-</code>". All ambiguous characters will be
+                "<code>BDHKMNRSVWY*-</code>". All ambiguous characters will be
+                treated as unknown.
+              </td>
+              <td>MEME assumes that the sequences are protein.</td>
+            </tr>
+            <tr>
+              <td class="popt">-rna</td><td></td>
+              <td>MEME will expect that the sequences use the RNA alphabet. This
+                means that the sequence may contain the letters
+                "<code>ACGU</code>" and the ambiguous letters
+                "<code>BDHKMNRSVWY*-</code>". All ambiguous characters will be
                 treated as unknown.
               </td>
               <td>MEME assumes that the sequences are protein.</td>
@@ -132,6 +143,15 @@
                 "<code>ACDEFGHIKLMNPQRSTVWY</code>" and the ambiguous letters
                 "<code>BUXZ*-</code>". All ambiguous letters will be treated as
                 unknown.</td>
+              <td>MEME assumes that the sequences are protein.</td>
+            </tr>
+            <tr>
+              <td class="popt">-alph</td><td><span class="pdat">file</span></td>
+              <td>MEME will expect that the sequences use the <a
+                  href="alphabet-format.html">alphabet defintion</a> in the
+                <span class="pdat">file</span>.
+                All ambiguous letters will be treated as unknown.
+              </td>
               <td>MEME assumes that the sequences are protein.</td>
             </tr>
           </tbody>
@@ -356,23 +376,23 @@
 
           <tbody>
             <tr>
-              <th colspan="4">DNA Palindromes &amp; Strands</th>
+              <th colspan="4">Palindromes &amp; Strands</th>
             </tr>
             <tr>
               <td class="popt">-revcomp</td><td></td>
               <td>Consider both the given strand and the reverse complement
-                strand when searching for DNA motifs.</td>
-              <td>Search for DNA motifs on the given strand only.</td>
+                strand when searching for motifs in a complementable alphabet (ie DNA).</td>
+              <td>Search for motifs of complementable alphabets on the given strand only.</td>
             </tr>
             <tr>
               <td class="popt">-pal</td><td></td>
-              <td>This causes MEME to only look for palindromes in DNA datasets.
-                MEME averages the letter frequencies in corresponding columns of
+              <td>This causes MEME to only look for palindromes in complementable datasets.
+                MEME averages the letter frequencies in complementary columns of
                 the motif (PSPM) together. For instance, if the width of the
                 motif is 10, columns 1 and 10, 2 and 9, 3 and 8, etc., are
-                averaged together. The averaging combines the frequency of A
-                in one column with T in the other, and the frequency of C in one
-                column with G in the other.</td>
+                averaged together. For DNA the averaging would combines the
+                frequency of A in one column with T in the other,
+                and the frequency of C in one column with G in the other.</td>
               <td>MEME won't specifically look for palindromes.</td>
             </tr>
           </tbody>
