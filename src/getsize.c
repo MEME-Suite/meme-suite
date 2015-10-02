@@ -71,7 +71,7 @@ static void usage(char *format, ...) {
 "        [-codons]               print frame0 codon usage (implies -f xlate_dna)\n"
 "        [-alph <alphabet file>] use the specified alphabet\n"
 "\n"
-"        Measure statistics of a FASTA file or (higher-order) shuffle its sequences.\n";
+"        Measure statistics of a FASTA file.\n";
   if (format) {
     va_start(argp, format);
     vfprintf(stderr, format, argp);
