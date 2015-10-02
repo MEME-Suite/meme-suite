@@ -496,6 +496,7 @@ EXTRA_DIST = \
   aa.h \
   align.h \
   alignment.h \
+	alph-in.h \
   alphabet.h \
   ame.h \
   array.h \
@@ -618,6 +619,7 @@ EXTRA_DIST = \
   prior-dist.h \
   data-block.h \
   data-block-reader.h \
+	parser-message.h \
   prior-reader-from-psp.h \
   prior-reader-from-wig.h \
   psp.h \
@@ -657,7 +659,6 @@ EXTRA_DIST = \
   strlcpy.h \
   subst-matrix.h \
   substmatrix-table.h \
-  tomtom.h \
   transfac.h \
   tree.h \
   ureadseq.h \
@@ -667,6 +668,7 @@ EXTRA_DIST = \
   utils.h \
   wiggle-reader.h \
   write-mhmm.h \
+	xlate-in.h \
   xml-out.h \
   xml-util.h \
   zscore.h
