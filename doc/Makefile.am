@@ -81,7 +81,6 @@ NORMAL_FILES = \
   jaspar2meme.html \
   log-hmm.html \
   mast.html \
-  mast2txt.html \
   mcast.html \
   meme.html \
   meme-chip.html \
