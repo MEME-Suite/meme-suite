@@ -707,11 +707,11 @@ static int score_llr_pop(
           }
           seq[i] = '\0';
           fprintf(stdout, 
-            "( %3d %3d ) ( %*.*s ) %.*s logpop %8.3f nsites0 %6d\n",
+            "( %3d %3d ) ( %*.*s ) %.*s score %8.3f nsites0 %6d\n",
             iseq+1, ioff+1, MSN, MSN, name, w, seq, -log_pop, nsites0);
         } else {
           fprintf(stdout, 
-            "l_off %3d w %d logpop %8.3f nsites0 %6d\n",
+            "l_off %3d w %d score %8.3f nsites0 %6d\n",
             iseq, w, -log_pop, nsites0);
         }
       }

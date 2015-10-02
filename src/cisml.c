@@ -8,6 +8,7 @@
 
 #include <assert.h>
 #include <float.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
@@ -960,7 +961,7 @@ MULTI_PATTERN_MATCH_T *allocate_multi_pattern_match(
   match->start = start;
   match->stop = stop;
   match->evalue = evalue;
-  match->qvalue = NaN();
+  match->qvalue = NAN;
 
   return match;
 }

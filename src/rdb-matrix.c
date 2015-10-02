@@ -12,6 +12,7 @@
 #include "matrix.h"
 #include "array.h"
 #include "utils.h"
+#include <math.h>
 #include <string.h>
 #include <stdio.h>
 #include <assert.h>
@@ -418,7 +419,7 @@ RDB_MATRIX_T* read_rdb_matrix
           failed = TRUE;
           break;
         }
-	one_value = NaN();
+	one_value = NAN;
       }
 
       /* Store the value. */
