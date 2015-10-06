@@ -74,13 +74,14 @@ PROGS = \
   glam2scan \
   gomo \
   gomo_highlight \
-	import-html-template \
+  import-html-template \
   llr \
   mast \
   mcast \
   meme2alph \
   meme2images \
   meme2meme \
+  meme-get-motif \
   motif-shuffle-columns \
   motiph \
   pmp_bf \
@@ -389,6 +390,10 @@ meme2images_SOURCES = meme2images.c
 meme2meme_CFLAGS = $(AM_CFLAGS)
 meme2meme_LDADD = libcommon.la
 meme2meme_SOURCES = meme2meme.c
+
+meme_get_motif_CFLAGS = $(AM_CFLAGS)
+meme_get_motif_LDADD = libcommon.la
+meme_get_motif_SOURCES = meme-get-motif.c
 
 mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmm_LDADD = libcommon.la 

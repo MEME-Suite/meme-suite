@@ -109,7 +109,6 @@ logging.conf
 ^scripts/mast_xml_to_txt$
 ^scripts/meme$
 ^scripts/meme-chip$
-^scripts/meme-get-motif$
 ^scripts/meme-rename$
 ^scripts/meme_xml_to_html$
 ^scripts/mhmm2html$
@@ -175,6 +174,7 @@ logging.conf
 ^src/mast$
 ^src/mast2txt$
 ^src/mcast$
+^src/meme-get-motif$
 ^src/meme-xml-html$
 ^src/meme2alph$
 ^src/meme2meme$
