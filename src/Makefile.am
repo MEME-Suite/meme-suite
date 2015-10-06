@@ -86,7 +86,6 @@ PROGS = \
   motiph \
   pmp_bf \
   ramen \
-  readseq \
   spamo \
   tomtom \
   qvalue \
@@ -431,11 +430,6 @@ ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ramen_SOURCES = ramen.c ramen_scan.c
 ramen_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
-readseq_CFLAGS =$(AM_CFLAGS)
-readseq_SOURCES = \
-  readseq.c \
-  ureadseq.c
-
 shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
 shadow_SOURCES = shadow.c
@@ -665,7 +659,6 @@ EXTRA_DIST = \
   tomtom.h \
   transfac.h \
   tree.h \
-  ureadseq.h \
   user.h \
   ushuffle.h \
   utest.h \
