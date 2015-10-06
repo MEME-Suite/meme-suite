@@ -84,6 +84,7 @@ NORMAL_FILES = \
   matrix2meme.html \
   mcast.html \
   meme.html \
+  meme2alph.html \
   meme-chip.html \
   meme-format.html \
   meme-get-motif.html \

@@ -28,7 +28,7 @@ static void usage(char *format, ...) {
     "Options:\n"
     "    -help            print this usage message\n"
     "Description:\n"
-    "    Creates motif logos from any MEME or DREME motif format.\n";
+    "    Extracts the motif alphabet and prints it to standard output or the <alphabet file>.\n";
 
   if (format) {
     va_start(argp, format);
