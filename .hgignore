@@ -191,7 +191,6 @@ logging.conf
 ^src/qvalue$
 ^src/ramen$
 ^src/ranksum_test$
-^src/readseq$
 ^src/reconcile-tree-alignment$
 ^src/reduce-alignment$
 ^src/remove-alignment-gaps$

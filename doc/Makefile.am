@@ -108,7 +108,6 @@ NORMAL_FILES = \
   psp-gen.html \
   purge.html \
   qvalue.html \
-  readseq.html \
   reconcile-tree-alignment.html \
   reduce-alignment.html \
   release-notes.html \
