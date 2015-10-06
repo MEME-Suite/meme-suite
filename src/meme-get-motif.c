@@ -87,7 +87,7 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
   options->match_alternate = false;
   options->match_id_or_alternate = false;
   options->reverse_complement = false;
-  options->motif_file = NULL;
+  options->motif_file = "-";
 
   // parse optional arguments
   while (1) {
@@ -120,10 +120,11 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
     }
   }
   // get the motif file
-  if (optind >= argc) usage("No motif file!");
-  options->motif_file = argv[optind];
-  if (!file_exists(options->motif_file)) {
-    usage("Motif file \"%s\" does not exist!", options->motif_file);
+  if (optind < argc) {
+    options->motif_file = argv[optind];
+    if (!file_exists(options->motif_file)) {
+      usage("Motif file \"%s\" does not exist!", options->motif_file);
+    }
   }
 }
 /**************************************************************************
