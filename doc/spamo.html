@@ -181,10 +181,10 @@
         <span class='popt'><b>&lt;primary motif&gt;</b></span>
         <div class="indent">
           <p>The name of a file containing at least one <a href="meme-format.html">MEME formatted motif</a>.
-	  Outputs from MEME and DREME are supported, as well as Minimal MEME
-	  Format. You can convert many other motif formats to MEME format
-	  using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
-	  available with the MEME Suite.
+          Outputs from MEME and DREME are supported, as well as Minimal MEME
+          Format. You can convert many other motif formats to MEME format
+          using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
+          available with the MEME Suite.
           The primary motif is the motif for which you are trying to find cofactors. If the file
           contains more than one motif then the first will be selected by default
           or another can be selected using the <span class='popt'>-primary</span> or <span class='popt'>-primaryi</span> options.</p>
@@ -260,7 +260,7 @@
             <td>&nbsp;</td>
             <td>Write space separated values in columns, describing the motif 
               matches used to make the histograms, to output files named 
-	      <code>seqs_&lt;primary_motif&gt;_&lt;secondary_db&gt;_&lt;secondary_motif&gt;.txt</code>. 
+              <code>seqs_&lt;primary_motif&gt;_&lt;secondary_db&gt;_&lt;secondary_motif&gt;.txt</code>. 
               The rows are initially in sequence name order but various command-line tools can
               be used to sort them on other values. The columns contain:
               <table class="dark" style="width:100%">
@@ -497,6 +497,14 @@
             option keeps it.</td>
             <td>The primary motif is excluded from the secondaries if the same
             file is used for the primary and secondary motifs.</td>
+          </tr>
+          <tr>
+            <td class='popt'>-xalph</td><td>&nbsp;</td>
+            <td>Convert the alphabet of the scondary motif databases to the
+              alphabet of the primary motif assuming the core symbols of the
+              secondary motif alphabet are a subset.</td>
+            <td>The primary motif alphabet must be identical to the secondary
+              motif alphabet.</td>
           </tr>
           <tr>
             <td class='popt'>-inc</td><td><span class="pdat">pattern</span></td>
