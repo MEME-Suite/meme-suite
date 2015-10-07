@@ -9,7 +9,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
-use Alphabet qw(dna);
+use Alphabet qw(dna rna);
 use MotifUtils qw(matrix_to_intern intern_to_meme read_background_file);
 
 use Fcntl qw(O_RDONLY);
@@ -26,11 +26,12 @@ rna2meme - takes a FASTA file with short RNA sequences and creates MEME motifs.
 rna2meme [options] <filename or '-'>
 
  Options:
+  -rna                          Output RNA motifs instead of DNA motifs
   -seed_start <offset>          starting offset of seed in RNA sequence,
-				set to 0 to treat entire sequence as seed;
-				default: 0
+                                set to 0 to treat entire sequence as seed;
+                                default: 0
   -seed_end <offset>            ending offset of seed in RNA sequence;
-				default: 0 
+                                default: 0 
   -start <offset>               starting offset in RNA sequence (inclusive);
                                 use negative numbers to count from end;
                                 default: 1
@@ -38,18 +39,18 @@ rna2meme [options] <filename or '-'>
                                 use negative numbers to count from end;
                                 default: -1
   -match <count>                count to assign to a match (complement)
-				in the seed region
+                                in the seed region
                                 default: 1
   -wobble <count>               count to assign to a U for a G, or a G for a U
-				in the seed region
+                                in the seed region
                                 default: 0.1
   -miss <count>                 count to assign to a non-match non-wobble
-				in the seed region
+                                in the seed region
                                 default: 0.01
-  -other_count <count>		extra count added to match, wobble 
-				and misses in non-seed positions to reduce
-				their contribution to the score;
-				default: 0.5
+  -other_count <count>          extra count added to match, wobble 
+                                and misses in non-seed positions to reduce
+                                their contribution to the score;
+                                default: 0.5
   -bg <background file>         file with background frequencies of letters; 
                                 default: uniform background
   -pseudo <total pseudocounts>  add <total pseudocounts> times letter 
@@ -58,8 +59,8 @@ rna2meme [options] <filename or '-'>
                                 (PSPM) motifs; default: PSPM motif only
   -url <website>                website for the motif; The FASTA ID is 
                                 substituted for MOTIF_NAME; The first word
-				after the FASTA ID is substituted for
-				MOTIF_AC; default: no url
+                                after the FASTA ID is substituted for
+                                MOTIF_AC; default: no url
 
   Convert an RNA sequence to its binding motif in MEME format.
 
@@ -71,6 +72,7 @@ rna2meme [options] <filename or '-'>
 my $sites = 20;
 
 # Set option defaults
+my $is_rna = 0;
 my $start = 1;
 my $end = -1;
 my $seed_start = 0;
@@ -85,7 +87,9 @@ my $print_logodds = 0;
 my $url_pattern = "";
 my $fasta_file;
 
-GetOptions("seed_start=i" => \$seed_start, "seed_end=i" => \$seed_end,
+GetOptions(
+  "rna" => \$is_rna,
+  "seed_start=i" => \$seed_start, "seed_end=i" => \$seed_end,
   "other_count=f" => \$other_count,
   "start=i" => \$start, "end=i" => \$end,
   "match=f" => \$match, 
@@ -105,7 +109,7 @@ $fasta_file = shift(@ARGV);
 pod2usage("Only one FASTA file may be specified.") if @ARGV;
 
 # read the background file
-my %bg = &read_background_file(&dna(), $bg_file); #should this be ACGU ?
+my %bg = &read_background_file($is_rna ? &rna() : &dna(), $bg_file);
 
 my $fasta_fp;
 if ($fasta_file eq "-") {
