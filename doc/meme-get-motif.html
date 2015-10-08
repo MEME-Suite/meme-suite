@@ -22,19 +22,19 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Extract specified motifs from a MEME text (.txt) format file.
+      <p>Extract specified motifs from a <a href="meme-format.html">MEME format</a> file.
       </p>
     </div>
 
     <h3>Input</h3>
     <div class="indent">
-      <p>The program reads a file in MEME text format from standard input.
+      <p>The program reads a file in <a href="meme-format.html">MEME format</a> from standard input.
       </p>
     </div>
 
     <h3>Output</h3>
     <div class="indent">
-      <p>The program writes a MEME text format file to standard output.
+      <p>The program writes a <a href="meme-format.html">MEME text format</a> file to standard output.
       </p>
     </div>
     <h3>Options</h3>
@@ -53,25 +53,25 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
-            <td class="popt">-id</td><td><span class="pdat">motif id +</span></td>
+            <td class="popt">-id</td><td><span class="pdat">motif id</span></td>
             <td>Extract the motif with ID <span class="pdat">motif id</span>. This
-	    switch may be repeated.</td>
+            switch may be repeated.</td>
             <td>Outputs nothing.</td>
           </tr>
           <tr>
             <td class="popt">-a</td> 
-	    <td></td>
+            <td></td>
             <td>Check the alternate ID instead of the ID of the motif for matches
-	    in conjunction with the <span class="popt">-id</span> option.  (The alternate
-	    ID is the first word, if any, occurring after the ID on the MOTIF line in the
-	    MEME .txt file.)</td>
+            in conjunction with the <span class="popt">-id</span> option.  (The alternate
+            ID is the first word, if any, occurring after the ID on the MOTIF line in the
+            MEME .txt file.)</td>
             <td>Only the motif ID is used.</td>
           </tr>
           <tr>
             <td class="popt">-ia</td>
-	    <td></td>
+            <td></td>
             <td>Check both the alternate ID and the ID of the motif for matches
-	    in conjunction with the <span class="popt">-id</span> option.</td>
+            in conjunction with the <span class="popt">-id</span> option.</td>
             <td>Only the motif ID is used.</td>
           </tr>
           <tr>
@@ -81,7 +81,7 @@
           </tr>
           <tr>
             <td class="popt">-rc</td><td></td>
-            <td>Reverse-complement each extracted DNA motif before outputing.</td>
+            <td>Reverse-complement each extracted motif before outputing. This requires a complementable alphabet.</td>
             <td>Do not reverse-complement the motifs.
           </tr>
           <tr>

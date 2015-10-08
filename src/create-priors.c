@@ -7,6 +7,7 @@
 
 #include <errno.h>
 #include <float.h>
+#include <math.h>
 #include <stdio.h>
 
 #include "../config.h"
@@ -191,7 +192,7 @@ static double sum_priors(
   size_t step = 0;
   size_t span = 0;
   size_t chrom_max_position = 0;
-  double value = NaN();
+  double value = NAN;
   double prior_sum = 0.0;
 
   reset_wiggle_reader(reader);
@@ -287,7 +288,7 @@ static void get_score_stats(
   size_t step = 0;
   size_t span = 0;
   size_t chrom_max_position = 0;
-  double value = NaN();
+  double value = NAN;
 
   const size_t MAX_SAMPLES = 10000;
 
@@ -423,7 +424,7 @@ static void create_priors(
   size_t start = 0;
   size_t step = 0;
   size_t span = 0;
-  double value = NaN();
+  double value = NAN;
   double sum_normalized_priors = 0.0;
   
   reset_wiggle_reader(reader);
@@ -592,9 +593,9 @@ int main(int argc, char *argv[]) {
   // Open the wiggle file as a wiggle file reader
   WIGGLE_READER_T *reader = new_wiggle_reader(options.wiggle_filename);
 
-  double min_value = NaN();
-  double max_value = NaN();
-  double median_value = NaN();
+  double min_value = NAN;
+  double max_value = NAN;
+  double median_value = NAN;
   double score_sum = 0.0;
   size_t seq_covered = 0;
   size_t step_size = 0;

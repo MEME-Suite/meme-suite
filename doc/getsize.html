@@ -23,8 +23,8 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>The program getsize prints statistics about or (higher-order) shuffles sequences read from a FASTA file.
-      <a href="fasta-format.html">FASTA sequences</a>.</p>
+      <p>The program getsize prints statistics about sequences read from a
+      <a href="fasta-format.html">FASTA file</a>.</p>
     </div>
 
     <h3>Input</h3>
@@ -56,13 +56,25 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
-            <td class="popt">-codons</td><td>&nbsp;</td>
-            <td>Print frame 0 codon usage.</td>
+            <td class="popt">-dna</td><td>&nbsp;</td>
+            <td>Print DNA frequencies in <a href="bfile-format.html">background file format</a>.</td>
             <td></td>
           </tr>
           <tr>
-            <td class="popt">-dna</td><td>&nbsp;</td>
-            <td>Print DNA frequencies in <a href="bfile-format.html">background file format</a>.</td>
+            <td class="popt">-prot</td><td>&nbsp;</td>
+            <td>Print protein frequencies in <a href="bfile-format.html">background file format</a>.</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="popt">-rna</td><td>&nbsp;</td>
+            <td>Print RNA frequencies in <a href="bfile-format.html">background file format</a>.</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="popt">-alph</td><td><span class="pdat">file</span></td>
+            <td>Use the <a href="alphabet-format.html">alphabet defintion</a>
+              in the specified <span class="pdat">file</span> and print
+              frequencies in <a href="bfile-format.html">background file format</a>.</td>
             <td></td>
           </tr>
           <tr>
@@ -81,13 +93,8 @@
             <td></td>
           </tr>
           <tr>
-            <td class="popt">-f</td><td>&nbsp;</td>
+            <td class="popt">-nd</td><td>&nbsp;</td>
             <td>Do not print warnings about duplicate sequences.</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="popt">-prot</td><td>&nbsp;</td>
-            <td>Print protein frequencies in <a href="bfile-format.html">background file format</a>.</td>
             <td></td>
           </tr>
           <tr>
@@ -96,19 +103,9 @@
             <td></td>
           </tr>
           <tr>
-            <td class="popt">-shuf</td><td class="pdata">k-let</td>
-            <td>Shuffle and print sequences preserving 
-              <span class="pdata">k-let</span> frequencies.
-              Based on the ushuffle algorithm of Jiang, Anderson
-              Gillespie and Mayne (c) 2007.</td>
-            <td>Do not shuffle or print sequences.</td>
-          </tr>
-          <tr>
-            <td class="popt">-copies</td><td class="pdata">k-let</td>
-            <td>Print <span class="pdata">ncopies</span>
-              shuffled copies of each sequence. Requires 
-              <span class="popt">-shuf</span>.</td>
-            <td>Print only one shuffled copy of each sequence.</td>
+            <td class="popt">-codons</td><td>&nbsp;</td>
+            <td>Print frame 0 codon usage.</td>
+            <td></td>
           </tr>
         </tbody>
       </table>

@@ -671,12 +671,13 @@ void reverse_complement_motif
 
   assert(alph_has_complement(a_motif->alph));
 
-  // Allocate space.
-  // Consider each row (position) in the motif.
-  for (i = 0; i < (int)((a_motif->length + 1) / 2); i++) {
-    left_freqs = get_matrix_row(i, a_motif->freqs);
-    right_freqs = get_matrix_row(a_motif->length - (i + 1), a_motif->freqs);
-    complement_swap_freqs(a_motif->alph, left_freqs, right_freqs);
+  if (a_motif->freqs) {
+    // Consider each row (position) in the motif.
+    for (i = 0; i < (int)((a_motif->length + 1) / 2); i++) {
+      left_freqs = get_matrix_row(i, a_motif->freqs);
+      right_freqs = get_matrix_row(a_motif->length - (i + 1), a_motif->freqs);
+      complement_swap_freqs(a_motif->alph, left_freqs, right_freqs);
+    }
   }
   if (a_motif->scores) {
     // Consider each row (position) in the motif.

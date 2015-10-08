@@ -29,6 +29,36 @@ static int ma_adjust(
 
 /***********************************************************************/
 /*
+        print_maxima
+*/
+/***********************************************************************/
+static void print_maxima(
+  int n_maxima,
+  MODEL *model
+)
+{
+#ifdef PARALLEL
+#undef printf
+#endif
+  int i;
+  printf("\n");
+  for (i=0; i<n_maxima; i++) {
+    int x = model->maxima[i].x;
+    int y = model->maxima[i].y;
+    BOOLEAN neg = FALSE;
+    int rank = -1;
+    double prob = model->maxima[i].prob;
+    printf("max %d %15.12f x %d y %d set %s rank %d\n",
+      i+1, prob, x, y, neg ? "control" : "primary", rank);
+  }
+  fflush(stdout);
+#ifdef PARALLEL
+#define printf if (mpMyID() == 0) printf
+#endif
+} // print_maxima
+
+/***********************************************************************/
+/*
 	get_best_nsites
 
 	Find the value of nsites that minimizes the significance of the
@@ -307,25 +337,9 @@ double discretize(
   qsort((char *) model->maxima, n_maxima, sizeof(p_prob), pY_compare);
 
 #ifdef DEBUG
-#ifdef PARALLEL
-#undef printf
+  print_maxima(n_maxima, model);
 #endif
-  //printf("nmax = %d start %d %d %3.0f %3.0f %s\n", n_maxima, 
-  //   model->iseq, model->ioff, model->pw, model->psites, model->cons0);
-  //print_theta(1000*model->iseq+model->ioff, 1, model->nsites_dis,
-  //  model->theta, model->w, 0, "", dataset, stdout);
-  for (i=0; i<n_maxima; i++) {
-    int x = model->maxima[i].x;
-    int y = model->maxima[i].y;
-    double prob = model->maxima[i].prob;
-    SAMPLE *s = dataset->samples[x];
-    printf("max %d %15.12f x %d y %d psp %.4g\n", i, prob, x, y);
-  }
-  fflush(stdout);
-#ifdef PARALLEL
-#define printf if (mpMyID() == 0) printf
-#endif
-#endif
+  
 
   /* 
     get the best number of sites using the full motif width
@@ -417,8 +431,8 @@ double discretize(
 
   if (TRACE) 
    printf( 
-   "ini_w %d ma_w %d w %d ma_off %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",
-    ini_w, ma_w, best_w, ma_off, best_off, best_nsites, exp(best_log_pv), 
+   "ini_w %d w %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",
+    ini_w, best_w, best_off, best_nsites, exp(best_log_pv), 
     exp(best_log_ev), best_w, best_w, (model->cons0)+best_off, model->cons0);
 
   return best_nsites; 

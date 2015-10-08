@@ -545,7 +545,7 @@ static long fimo_score_sequence(
 
   while (fasta_reader->get_next_block(fasta_reader, seq_block) != FALSE) {
 
-    double prior = NaN();
+    double prior = NAN;
     ++num_positions;
 
     int fwd_start = get_start_pos_for_data_block(seq_block);
@@ -587,10 +587,10 @@ static long fimo_score_sequence(
     }
 
     BOOLEAN_T scoreable_site = FALSE;
-    double fwd_score = NaN();
-    double fwd_pvalue = NaN();
-    double rev_score = NaN();
-    double rev_pvalue = NaN();
+    double fwd_score = NAN;
+    double fwd_pvalue = NAN;
+    double rev_score = NAN;
+    double rev_pvalue = NAN;
 
     // Always score forward strand
     scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, &fwd_pvalue, &fwd_score);

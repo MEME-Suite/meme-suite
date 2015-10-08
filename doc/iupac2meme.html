@@ -79,9 +79,21 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
-            <td class="popt">-alpha</td><td><span class="popt">DNA</span>|<span class="popt">PROTEIN</span></td>
-            <td>The IUPAC alphabet to use.</td>
-            <td>The DNA IUPAC alphabet is used.</td>
+            <td class="popt">-dna</td><td>&nbsp;</td>
+            <td>Use the DNA alphabet. Note that this is actually the
+              default.</td>
+            <td>The DNA alphabet is used.</td>
+          </tr>
+          <tr>
+            <td class="popt">-protein</td><td>&nbsp;</td>
+            <td>Use the protein alphabet.</td>
+            <td>The DNA alphabet is used.</td>
+          </tr>
+          <tr>
+            <td class="popt">-alph</td><td><span class="pdat">alphabet file</span></td>
+            <td>Use the <a href="alphabet-format.html">alphabet defined</a> in
+              the <span class="pdat">file</span>.</td>
+            <td>The DNA alphabet is used.</td>
           </tr>
           <tr>
             <td class="popt">-numseqs</td><td><span class="pdat">count</span></td>
@@ -95,6 +107,16 @@
             wropt("2meme-logodds");
             wropt("2meme-url", {"type": "IUPAC code", "example": "ATGATG"});
           </script>
+          <tr>
+            <td class="popt">-nosort</td><td>&nbsp;</td>
+            <td>Don't change the order of the motifs.</td>
+            <td>Sort the motifs alphabetically</td>
+          </tr>
+          <tr>
+            <td class="popt">-named</td><td>&nbsp;</td>
+            <td>The program will expect the name of each motif to follow the regular expression.</td>
+            <td>The motifs will be named based on the regular expression used to create them.</td>
+          </tr>
         </tbody>
       </table>
     </div>

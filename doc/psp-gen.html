@@ -88,12 +88,24 @@
             <td>The maximum width is set to 20.</td>
           </tr>
           <tr>
-            <td class="popt">-alpha</td><td><span 
-                class="popt">dna</span>|&#8203;<span 
-                class="popt">prot</td>
-              <td>Specify the alphabet of the input sequences as DNA
-                (<span class="popt">dna</span>) or protein 
-                (<span class="popt">prot</span>).</td>
+            <td class="popt">-dna</td><td>&nbsp;</td>
+            <td>Use the DNA alphabet.</td>
+            <td>The DNA alphabet is assumed.</td>
+          </tr>
+          <tr>
+            <td class="popt">-protein</td><td>&nbsp;</td>
+            <td>Use the protein alphabet.</td>
+            <td>The DNA alphabet is assumed.</td>
+          </tr>
+          <tr>
+            <td class="popt">-rna</td><td>&nbsp;</td>
+            <td>Use the RNA alphabet.</td>
+            <td>The DNA alphabet is assumed.</td>
+          </tr>
+          <tr>
+            <td class="popt">-alph</td><td><span class="pdat">file</span></td>
+            <td>Use the <a href="alphabet-format.html">alphabet defined</a> in
+              the <span class="pdat">file</span>.</td>
             <td>The DNA alphabet is assumed.</td>
           </tr>
           <tr>
@@ -113,12 +125,14 @@
               as equal. Separate letter groups using "-", e.g.
               <span class="popt">-equiv "IVL-HKR"</span> means treat all
               occurrences of I, V or L as the same, and all occurrences of H, K or R as
-              the same.</td>
+              the same. Note that in alphabets where '-' is an allowed symbol
+              separate groups may be specified by repeating the
+              <span class="popt">-equiv</span> option for each group.</td>
             <td>No letter groups are used.</td>
           </tr>
           <tr>
             <td class="popt">-revcomp</td><td></td>
-            <td>Both strands are considered when calculating PSPs for DNA.</td>
+            <td>Both strands are considered when calculating PSPs for complementable alphabets.</td>
             <td>Only the given strand is considered.</td>
           </tr>
           <tr>
@@ -189,7 +203,7 @@
       (<code>pos-prot.fasta</code>) associated with a specific function, given
       another protein sequence set unlikely to relate to that function
       (<code>neg-prot.fasta</code>): <br />
-      <code>psp-gen -pos pos-prot.fasta -neg neg-prot.fasta -alpha prot
+      <code>psp-gen -pos pos-prot.fasta -neg neg-prot.fasta -protein
       -triples -maxrange &gt; prot.psp</code>
       </p>
 
@@ -435,9 +449,9 @@ D_{i,j} = \frac {X_{i,j}(w)} {X_{i,j}(w) + Y_{i,j}(w)}.
       command-line switch to turn on that setting.</p>
 
       <ul>
-        <li><i>sequence alphabet</i>: choose <span class="popt">-alpha DNA</span>
-        (default) or <span class="popt">-alpha prot</span> (protein). For DNA, you also
-        have the option to score matches on both strands:
+        <li><i>sequence alphabet</i>: choose <span class="popt">-dna</span>
+        (default), <span class="popt">-rna</span> or <span class="popt">-protein</span>.
+        For DNA, you also have the option to score matches on both strands:
            <ul>
              <li><code>-revcomp</code> (the default is to score only the given
              strand). This setting applies to both the primary and control 
@@ -592,7 +606,7 @@ D_{i,j} = \frac {X_{i,j}(w)} {X_{i,j}(w) + Y_{i,j}(w)}.
       command line reproduces this run:
       </p>
       <pre>
-      time psp-gen -neg pos60k.fasta -pos neg60k.fasta -alpha prot -minw 3 -maxw 50 -triples &gt; priors60kmaxw50.psp
+      time psp-gen -neg pos60k.fasta -pos neg60k.fasta -protein -minw 3 -maxw 50 -triples &gt; priors60kmaxw50.psp
       </pre>
     </div>
 
