@@ -33,10 +33,6 @@ MotifUtils.DEFAULT_SITECOUNT = 20;
 
 MotifUtils.DEFAULT_PSEUDOCOUNT = 0.01;
 
-MotifUtils.DNA_LEN = 4;
-
-MotifUtils.CODON_LEN = 20;
-
 MotifUtils.uniform_freqs = function (length) {
   "use strict";
   var i, freq, freqs;
@@ -125,29 +121,6 @@ MotifUtils._code_freqs = function(alphabet) {
     cols.push({"code": sym, "freqs": freqs});
   }
   return cols;
-};
-
-/*
- * Static Constant
- * A mapping of DNA codes to their alphabet indexes.
- */
-MotifUtils.DNA_MAP = {
-  "A": [0], "C": [1], "G": [2], "T": [3], "U": [3],
-  "W": [0,3], "S": [1,2], "M": [0,1], "K": [2,3], "R": [0,2], "Y": [1,3],
-  "B": [1,2,3], "D": [0,2,3], "H": [0,1,3], "V": [0,1,2],
-  "N": [0,1,2,3]
-};
-
-/*
- * Static Constant
- * A mapping of Protein codes to their alphabet indexes
- */
-MotifUtils.CODON_MAP = {
-  "A": [0], "C": [1], "D": [2], "E": [3], "F": [4], "G": [5], "H": [6],
-  "I": [7], "K": [8], "L": [9], "M": [10], "N": [11], "P": [12], "Q": [13],
-  "R": [14], "S": [15], "T": [16], "V": [17], "W": [18], "Y": [19],
-  "B": [2,11], "Z": [3,13], "J": [7,9],
-  "X": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
 };
 
 /*
