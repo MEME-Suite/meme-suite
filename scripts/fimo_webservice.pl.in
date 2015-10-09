@@ -23,7 +23,7 @@ use Getopt::Long qw(:config permute auto_help);
 use Pod::Usage;
 # load custom perl libraries
 use lib qw(@PERLLIBDIR@);
-use StatusPage qw(arg_checks opt_uploaded opt_db opt_integer opt_evalue);
+use StatusPage qw(arg_checks opt_uploaded opt_db opt_number);
 # constants
 my $bin_dir = '@BINDIR@';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases';
