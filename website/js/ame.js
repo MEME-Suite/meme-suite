@@ -19,22 +19,26 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabet;
+  var alphabets = null;
   if (sequences != null) {
     if (!sequences.check()) return false;
-    alphabet = sequences.get_alphabet();
-  } else {
-    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+    alphabets = sequences.get_alphabets();
   }
   if ($("generate_off").checked) {
-    if (control_sequences != null && !control_sequences.check(alphabet)) return false;
+    if (control_sequences != null) {
+      if(!control_sequences.check(alphabets)) return false;
+      if (alphabets != null) alphabets = control_sequences.get_alphabets();
+    }
   }
-  if (motifs != null && !motifs.check(alphabet)) return false;
+  if (motifs != null) {
+    if(!motifs.check(alphabets)) return false;
+    if (alphabets != null) alphabets = motifs.get_alphabets();
+  }
   if (!check_num_value("sequence match threshold", "pwm_threshold", null, null, 1)) return false;
   if (!check_num_value("motif match threshold", "pvalue_threshold", 0, 1, 0.0002)) return false;
   if (!check_num_value("p-value report threshold", "pvalue_report_threshold", 0, 1, 0.05)) return false;
   if (!check_job_details()) return false;
-  if (background != null && !background.check(alphabet)) return false;
+  if (background != null && !background.check(alphabets)) return false;
   return true;
 }
 
