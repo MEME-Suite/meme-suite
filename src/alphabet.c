@@ -1756,8 +1756,16 @@ XLATE_T* xlate_dna2protein() {
   xlate_reader_add(reader, "GGG", "G");
   // do final calcualtions
   xlate_reader_done(reader);
+  // print warnings and errors
+  while (xlate_reader_has_message(reader)) {
+    PARMSG_T *msg;
+    msg = xlate_reader_next_message(reader);
+    parmsg_print(msg, stderr);
+    parmsg_destroy(msg);
+  }
   // get the translator
   translator = xlate_reader_translator(reader);
+  if (translator == NULL) die("Failed to create DNA to protein translator!");
   xlate_reader_destroy(reader);
   alph_release(dna_alph);
   alph_release(protein_alph);
