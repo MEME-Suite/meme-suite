@@ -83,8 +83,9 @@ AlphabetUtil.display = function (alphabets) {
     display_name += " or ";
   }
   if (alphabets.length >= 1) {
-    display_name += this.alphabets[this.alphabets.length - 1].get_alphabet_name() + " alphabet";
+    display_name += alphabets[alphabets.length - 1].get_alphabet_name() + " alphabet";
   }
+  return display_name;
 };
 
 AlphabetUtil.guess = function(alphabet_list, symbols, counts, only_best) {
