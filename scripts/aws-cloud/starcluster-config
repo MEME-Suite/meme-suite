@@ -11,11 +11,11 @@ DEFAULT_TEMPLATE=memecluster
 # This is the AWS credentials section (required).
 # These settings apply to all clusters
 # replace these with your AWS keys
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
+AWS_ACCESS_KEY_ID=AKIAJBGPR6PO4HBCZEGA
+AWS_SECRET_ACCESS_KEY=8Dq/SUSa7HyzbMw3ASCBaYpU95uisaMgUBSp0NdG
 
 # replace this with your account number
-AWS_USER_ID=
+AWS_USER_ID=6225-2629-3612
 AWS_REGION_NAME=us-west-2
 AWS_REGION_HOST=ec2.us-west-2.amazonaws.com
 
@@ -49,9 +49,9 @@ KEY_LOCATION=~/.ssh/meme-suite-uswest-2.pem
 KEYNAME = meme-suite-uswest-2
 CLUSTER_SIZE = 3
 CLUSTER_SHELL = bash
-NODE_IMAGE_ID = ami-55ab8765
+NODE_IMAGE_ID=ami-1007e023
 NODE_INSTANCE_TYPE = m3.large
-MASTER_IMAGE_ID = ami-85aa86b5
+MASTER_IMAGE_ID=ami-3c07e00f
 MASTER_INSTANCE_TYPE = m3.medium
 PERMISSIONS = http
 VOLUMES = memedata, memeuser
@@ -61,9 +61,9 @@ PLUGINS =
 KEYNAME = meme-suite-uswest-2
 CLUSTER_SIZE = 2
 CLUSTER_SHELL = bash
-NODE_IMAGE_ID = ami-55ab8765
+NODE_IMAGE_ID=ami-1007e023
 NODE_INSTANCE_TYPE = m3.large
-MASTER_IMAGE_ID = ami-85aa86b5
+MASTER_IMAGE_ID=ami-3c07e00f
 MASTER_INSTANCE_TYPE = m3.large
 PERMISSIONS = http
 VOLUMES = memedata_test, memeuser_test
