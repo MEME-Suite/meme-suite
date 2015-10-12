@@ -496,7 +496,7 @@
       </table>
       <script>
       {
-        $("opt_strand").className = (dreme_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
+        $("opt_strand").className = (dreme_alphabet.has_complement() ? (data.options.revcomp ? "both" : "given") : "none");
         $("opt_ngen").innerHTML = data.options.ngen;
         $("opt_seed").innerHTML = data.options.seed;
         $("opt_stop_evalue").innerHTML = data.options.stop.evalue;
