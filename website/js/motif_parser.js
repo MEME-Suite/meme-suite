@@ -1124,6 +1124,8 @@ TextMotifParser.prototype._pre_motif = function (line) {
     var alphabet;
     if (match[1] == "ACGT") {
       alphabet = AlphStd.DNA;
+    } else if (match[1] == "ACGU") {
+      alphabet = AlphStd.RNA;
     } else if (match[1] == "ACDEFGHIKLMNPQRSTVWY") {
       alphabet = AlphStd.PROTEIN;
     } else {
