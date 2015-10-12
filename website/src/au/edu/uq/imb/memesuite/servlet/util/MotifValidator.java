@@ -644,21 +644,17 @@ public class MotifValidator {
 
   public static MotifStats parseJson(HDataPullParser cursor) throws IOException, AlphParser.AlphParseException, HDataParseException {
     MotifStats stats = new MotifStats();
-    cursor.expect(JSON_START_DATA);
-    cursor.next();
-    cursor.expect(JSON_START_OBJECT);
-    cursor.next();
-    cursor.nextStringProperty("program");
+    cursor.next(JSON_START_DATA);
+    cursor.next(JSON_START_OBJECT);
+    boolean isMeme = cursor.nextStringProperty("program").equalsIgnoreCase("meme");
     cursor.nextStringProperty("version");
     cursor.nextStringProperty("release");
-    if (cursor.getEventType() == JSON_START_PROPERTY && "stop_reason".equals(cursor.getName())) {
+    if (cursor.isProperty("stop_reason")) {
       cursor.nextStringProperty("stop_reason");
     }
     cursor.nextListProperty("cmd", String.class);
-    cursor.expect(JSON_START_PROPERTY, "options");
-    cursor.nextProperty(); // skip over options
-    cursor.expect(JSON_START_PROPERTY, "alphabet");
-    Object alphabetObj = cursor.nextProperty();
+    cursor.skipProperty("options"); // skip over options
+    Object alphabetObj = cursor.nextProperty("alphabet");
     if (hasEntry(alphabetObj, "symbols", String.class)) {
       stats.setAlphabet(AlphStd.fromCore((String) getEntry(alphabetObj, "symbols", String.class)));
     } else {
@@ -678,136 +674,121 @@ public class MotifValidator {
       }
       stats.setAlphabet(alphParser.parseDone());
     }
-    if (cursor.getEventType() == JSON_START_PROPERTY && "background".equals(cursor.getName())) {
-      cursor.expect(JSON_START_PROPERTY, "background");
+    if (cursor.isProperty("background")) { // start background
       cursor.next();
-      cursor.expect(JSON_START_OBJECT);
-      cursor.next();
-      if (cursor.getEventType() == JSON_START_PROPERTY && "source".equals(cursor.getName())) {
-        cursor.nextStringProperty("source");
-      }
+      cursor.next(JSON_START_OBJECT);
+      if (cursor.isProperty("source")) cursor.nextStringProperty("source");
       cursor.nextListProperty("freqs", Number.class);
-      cursor.expect(JSON_END_OBJECT);
-      cursor.next();
-      cursor.expect(JSON_END_PROPERTY);
-      cursor.next();
+      cursor.next(JSON_END_OBJECT);
+      cursor.next(JSON_END_PROPERTY); // end background
     }
-    cursor.expect(JSON_START_PROPERTY, "sequence_db"); // 1
-    cursor.next();
-    cursor.expect(JSON_START_OBJECT); // 2
-    cursor.next();
-    cursor.nextStringProperty("source");
-    if (cursor.getEventType() == JSON_START_PROPERTY && "psp_source".equals(cursor.getName())) {
-      cursor.nextStringProperty("psp_source");
+    if (isMeme) {
+      cursor.next("sequence_db"); // start sequence_db
+      cursor.next(JSON_START_OBJECT);
+      cursor.nextStringProperty("source");
+      if (cursor.isProperty("psp_source")) cursor.nextStringProperty("psp_source");
+      cursor.nextListProperty("freqs", Number.class);
+      cursor.next("sequences"); // start sequences
+      cursor.next(JSON_START_LIST);
+      while (cursor.getEventType() != JSON_END_LIST) {
+        cursor.next(JSON_START_OBJECT);
+        cursor.nextStringProperty("name");
+        cursor.nextIntegerProperty("length");
+        cursor.nextNumberProperty("weight");
+        cursor.next(JSON_END_OBJECT);
+      }
+      cursor.next(JSON_END_LIST);
+      cursor.next(JSON_END_PROPERTY); // end sequences
+      cursor.next(JSON_END_OBJECT);
+      cursor.next(JSON_END_PROPERTY); // end sequence_db
+    } else {
+      cursor.skipProperty("sequence_db");
+      cursor.skipProperty("control_db");
     }
-    cursor.nextListProperty("freqs", Number.class);
-    cursor.expect(JSON_START_PROPERTY, "sequences"); // 3
-    cursor.next();
-    cursor.expect(JSON_START_LIST); // 4
-    cursor.next();
-    while (cursor.getEventType() != JSON_END_LIST) {
-      cursor.expect(JSON_START_OBJECT);
-      cursor.next();
-      cursor.nextStringProperty("name");
-      cursor.nextIntegerProperty("length");
-      cursor.nextNumberProperty("weight");
-      cursor.expect(JSON_END_OBJECT);
-      cursor.next();
-    }
-    cursor.expect(JSON_END_LIST); // 4
-    cursor.next();
-    cursor.expect(JSON_END_PROPERTY); // 3
-    cursor.next();
-    cursor.expect(JSON_END_OBJECT); // 2
-    cursor.next();
-    cursor.expect(JSON_END_PROPERTY); // 1
-    cursor.next();
 
-    cursor.expect(JSON_START_PROPERTY, "motifs"); // 1
-    cursor.next();
-    cursor.expect(JSON_START_LIST); // 2
-    cursor.next();
+    cursor.next("motifs"); // start motifs
+    cursor.next(JSON_START_LIST);
     while (cursor.getEventType() != JSON_END_LIST) {
-      cursor.expect(JSON_START_OBJECT);
-      cursor.next();
+      cursor.next(JSON_START_OBJECT);
       cursor.nextIntegerProperty("db");
       cursor.nextStringProperty("id");
       cursor.nextStringProperty("alt");
       int motifLen = (int)cursor.nextIntegerProperty("len");
       cursor.nextIntegerProperty("nsites");
       cursor.nextStringProperty("evalue");
-      cursor.nextNumberProperty("ic");
-      cursor.nextNumberProperty("re");
-      cursor.nextNumberProperty("llr");
-      cursor.nextNumberProperty("bt");
-      cursor.nextNumberProperty("time");
-      cursor.nextMatrixProperty("psm", Number.class);
-      cursor.nextMatrixProperty("pwm", Number.class);
-      cursor.expect(JSON_START_PROPERTY, "sites");
-      cursor.next();
-      cursor.expect(JSON_START_LIST);
-      cursor.next();
-      while (cursor.getEventType() != JSON_END_LIST) {
-        cursor.expect(JSON_START_OBJECT);
-        cursor.next();
-        cursor.nextIntegerProperty("seq");
-        cursor.nextIntegerProperty("pos");
-        cursor.nextBooleanProperty("rc");
-        cursor.nextNumberProperty("pvalue");
-        cursor.nextStringProperty("lflank");
-        cursor.nextStringProperty("match");
-        cursor.nextStringProperty("rflank");
-        cursor.expect(JSON_END_OBJECT);
-        cursor.next();
+      if (isMeme) {
+        cursor.nextNumberProperty("ic");
+        cursor.nextNumberProperty("re");
+        cursor.nextNumberProperty("llr");
+        cursor.nextNumberProperty("bt");
+        cursor.nextNumberProperty("time");
+        cursor.nextMatrixProperty("psm", Number.class);
+      } else {
+        cursor.nextNumberProperty("p");
+        cursor.nextNumberProperty("n");
+        cursor.nextStringProperty("pvalue");
+        cursor.nextStringProperty("unerased_evalue");
       }
-      cursor.expect(JSON_END_LIST);
-      cursor.next();
-      cursor.expect(JSON_END_PROPERTY);
-      cursor.next();
-      cursor.expect(JSON_END_OBJECT);
-      cursor.next();
+      cursor.nextMatrixProperty("pwm", Number.class);
+      if (isMeme) {
+        cursor.next("sites"); // start sites
+        cursor.next(JSON_START_LIST);
+        while (cursor.getEventType() != JSON_END_LIST) {
+          cursor.next(JSON_START_OBJECT);
+          cursor.nextIntegerProperty("seq");
+          cursor.nextIntegerProperty("pos");
+          cursor.nextBooleanProperty("rc");
+          cursor.nextNumberProperty("pvalue");
+          cursor.nextStringProperty("lflank");
+          cursor.nextStringProperty("match");
+          cursor.nextStringProperty("rflank");
+          cursor.next(JSON_END_OBJECT);
+        }
+        cursor.next(JSON_END_LIST);
+        cursor.next(JSON_END_PROPERTY); // end sites
+      } else {
+        cursor.skipProperty("matches");
+      }
+      cursor.next(JSON_END_OBJECT);
       stats.addMotif(motifLen);
     }
-    cursor.expect(JSON_END_LIST); // 2
-    cursor.next();
-    cursor.expect(JSON_END_PROPERTY); // 1
-    cursor.next();
+    cursor.next(JSON_END_LIST);
+    cursor.next(JSON_END_PROPERTY); // end motifs
 
-    cursor.expect(JSON_START_PROPERTY, "scan");
-    cursor.next();
-    cursor.expect(JSON_START_LIST);
-    cursor.next();
-    while (cursor.getEventType() != JSON_END_LIST) {
-      cursor.expect(JSON_START_OBJECT);
-      cursor.next();
-      cursor.nextNumberProperty("pvalue");
-      cursor.expect(JSON_START_PROPERTY, "sites");
-      cursor.next();
-      cursor.expect(JSON_START_LIST);
-      cursor.next();
+    if (isMeme) {
+      cursor.next("scan"); // start scan
+      cursor.next(JSON_START_LIST);
       while (cursor.getEventType() != JSON_END_LIST) {
-        cursor.expect(JSON_START_OBJECT);
-        cursor.next();
-        cursor.nextIntegerProperty("motif");
-        cursor.nextIntegerProperty("pos");
-        cursor.nextBooleanProperty("rc");
+        cursor.next(JSON_START_OBJECT);
         cursor.nextNumberProperty("pvalue");
-        cursor.expect(JSON_END_OBJECT);
-        cursor.next();
+        cursor.next("sites"); // start scan_sites
+        cursor.next(JSON_START_LIST);
+        while (cursor.getEventType() != JSON_END_LIST) {
+          cursor.next(JSON_START_OBJECT);
+          cursor.nextIntegerProperty("motif");
+          cursor.nextIntegerProperty("pos");
+          cursor.nextBooleanProperty("rc");
+          cursor.nextNumberProperty("pvalue");
+          cursor.next(JSON_END_OBJECT);
+        }
+        cursor.next(JSON_END_LIST);
+        cursor.next(JSON_END_PROPERTY); // end scan_sites
+        cursor.next(JSON_END_OBJECT);
       }
-      cursor.expect(JSON_END_LIST);
-      cursor.next();
-      cursor.expect(JSON_END_PROPERTY);
-      cursor.next();
-      cursor.expect(JSON_END_OBJECT);
-      cursor.next();
+      cursor.next(JSON_END_LIST);
+      cursor.next(JSON_END_PROPERTY); // end scan
+    } else {
+      cursor.next("runtime"); // start runtime
+      cursor.next(JSON_START_OBJECT);
+      cursor.nextStringProperty("host");
+      cursor.nextStringProperty("when");
+      cursor.nextNumberProperty("cpu");
+      cursor.nextNumberProperty("real");
+      cursor.nextStringProperty("stop");
+      cursor.next(JSON_END_OBJECT);
+      cursor.next(JSON_END_PROPERTY); // end runtime
     }
-    cursor.expect(JSON_END_LIST);
-    cursor.next();
-    cursor.expect(JSON_END_PROPERTY);
-    cursor.next();
-    cursor.expect(JSON_END_OBJECT);
-    cursor.next();
+    cursor.next(JSON_END_OBJECT);
     cursor.expect(JSON_END_DATA);
     return stats;
   }

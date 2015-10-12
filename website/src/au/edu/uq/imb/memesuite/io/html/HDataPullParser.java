@@ -92,6 +92,10 @@ public class HDataPullParser {
     return current.getValue();
   }
 
+  public boolean isProperty(String name) {
+    return getEventType() == HDataEventType.JSON_START_PROPERTY && !(name != null && !name.equals(getName()));
+  }
+
   public void expect(HDataEventType type, String name, Class valueClass) throws HDataParseException {
     if (getEventType() != type) throw new HDataParseException("Expected state to be " + type.name() + " but actual state was " + getEventType().name());
     if (name != null && !name.equals(getName())) throw new HDataParseException("Expected " + type.name() + " to have name " + name + " however actual name was " + getName());
@@ -99,8 +103,8 @@ public class HDataPullParser {
         " to have a value that is an instance of class " + valueClass.getCanonicalName());
   }
 
-  public void expect(HDataEventType type, String name) throws HDataParseException {
-    expect(type, name, null);
+  public void expect(String name) throws HDataParseException {
+    expect(HDataEventType.JSON_START_PROPERTY, name, null);
   }
 
   public void expect(HDataEventType type, Class valueClass) throws HDataParseException {
@@ -137,24 +141,67 @@ public class HDataPullParser {
     return (current != null ? current.getType() : HDataEventType.FILE_END);
   }
 
+  public HDataEventType next(HDataEventType type, String name, Class valueClass) throws HDataParseException, IOException {
+    expect(type, name, valueClass);
+    return next();
+  }
+
+  public HDataEventType next(String name) throws HDataParseException, IOException {
+    expect(name);
+    return next();
+  }
+
+  public HDataEventType next(HDataEventType type, Class valueClass) throws HDataParseException, IOException {
+    expect(type, valueClass);
+    return next();
+  }
+
+  public HDataEventType next(HDataEventType type) throws HDataParseException, IOException {
+    expect(type);
+    return next();
+  }
+
+  public void skipObject() throws IOException, HDataParseException {
+    next(HDataEventType.JSON_START_OBJECT);
+    while (getEventType() == HDataEventType.JSON_START_PROPERTY) skipProperty();
+    next(HDataEventType.JSON_END_OBJECT);
+  }
+
   public Map<String,Object> nextObject() throws IOException, HDataParseException {
     Map<String,Object> properties = new TreeMap<String, Object>();
-    expect(HDataEventType.JSON_START_OBJECT);
-    next();
+    next(HDataEventType.JSON_START_OBJECT);
     while (getEventType() == HDataEventType.JSON_START_PROPERTY) {
       String name = getName();
       Object value = nextProperty();
       properties.put(name, value);
     }
-    expect(HDataEventType.JSON_END_OBJECT);
-    next();
+    next(HDataEventType.JSON_END_OBJECT);
     return properties;
+  }
+
+  public void skipList() throws IOException, HDataParseException {
+    next(HDataEventType.JSON_START_LIST);
+    while (getEventType() != HDataEventType.JSON_END_LIST) {
+      switch (getEventType()) {
+        case JSON_VALUE:
+          next();
+          break;
+        case JSON_START_OBJECT:
+          skipObject();
+          break;
+        case JSON_START_LIST:
+          skipList();
+          break;
+        default:
+          throw new HDataParseException("Expected state to be either JSON_VALUE, JSON_START_OBJECT, or JSON_START_LIST");
+      }
+    }
+    next(HDataEventType.JSON_END_LIST);
   }
 
   public List<Object> nextList() throws IOException, HDataParseException {
     List<Object> values = new ArrayList<Object>();
-    expect(HDataEventType.JSON_START_LIST);
-    next();
+    next(HDataEventType.JSON_START_LIST);
     while (getEventType() != HDataEventType.JSON_END_LIST) {
       switch (getEventType()) {
         case JSON_VALUE:
@@ -171,9 +218,31 @@ public class HDataPullParser {
           throw new HDataParseException("Expected state to be either JSON_VALUE, JSON_START_OBJECT, or JSON_START_LIST");
       }
     }
-    expect(HDataEventType.JSON_END_LIST);
-    next();
+    next(HDataEventType.JSON_END_LIST);
     return values;
+  }
+
+  public void skipProperty() throws IOException, HDataParseException {
+    expect(HDataEventType.JSON_START_PROPERTY);
+    switch (next()) {
+      case JSON_VALUE:
+        next();
+        break;
+      case JSON_START_OBJECT:
+        skipObject();
+        break;
+      case JSON_START_LIST:
+        skipList();
+        break;
+      default:
+        throw new HDataParseException("Expected state to be either JSON_VALUE, JSON_START_OBJECT, or JSON_START_LIST");
+    }
+    next(HDataEventType.JSON_END_PROPERTY);
+  }
+
+  public void skipProperty(String name) throws IOException, HDataParseException {
+    expect(name);
+    skipProperty();
   }
 
   public Object nextProperty() throws IOException, HDataParseException {
@@ -193,45 +262,43 @@ public class HDataPullParser {
       default:
         throw new HDataParseException("Expected state to be either JSON_VALUE, JSON_START_OBJECT, or JSON_START_LIST");
     }
-    expect(HDataEventType.JSON_END_PROPERTY);
-    next();
+    next(HDataEventType.JSON_END_PROPERTY);
     return value;
+  }
+
+  public Object nextProperty(String name) throws IOException, HDataParseException {
+    expect(name);
+    return nextProperty();
   }
 
   public <T> List<T> nextList(Class<T> listType) throws IOException, HDataParseException {
     List<T> list = new ArrayList<T>();
-    expect(HDataEventType.JSON_START_LIST);
-    next();
+    next(HDataEventType.JSON_START_LIST);
     while (getEventType() != HDataEventType.JSON_END_LIST) {
       expect(HDataEventType.JSON_VALUE, listType);
       list.add(listType.cast(getValue()));
       next();
     }
-    expect(HDataEventType.JSON_END_LIST);
-    next();
+    next(HDataEventType.JSON_END_LIST);
     return list;
   }
 
   public <T> List<List<T>> nextMatrix(Class<T> listType) throws IOException, HDataParseException {
     List<List<T>> matrix = new ArrayList<List<T>>();
-    expect(HDataEventType.JSON_START_LIST);
-    next();
+    next(HDataEventType.JSON_START_LIST);
     while (getEventType() != HDataEventType.JSON_END_LIST) {
       matrix.add(nextList(listType));
     }
-    expect(HDataEventType.JSON_END_LIST);
-    next();
+    next(HDataEventType.JSON_END_LIST);
     return matrix;
   }
 
   public <T> T nextProperty(String propertyName, Class<T> type) throws IOException, HDataParseException {
-    expect(HDataEventType.JSON_START_PROPERTY, propertyName);
-    next();
+    next(propertyName);
     expect(HDataEventType.JSON_VALUE, type);
     Object value = getValue();
     next();
-    expect(HDataEventType.JSON_END_PROPERTY);
-    next();
+    next(HDataEventType.JSON_END_PROPERTY);
     return type.cast(value);
   }
 
@@ -253,21 +320,17 @@ public class HDataPullParser {
 
   public <T> List<T> nextListProperty(String propertyName, Class<T> listType) throws IOException, HDataParseException {
     List<T> list;
-    expect(HDataEventType.JSON_START_PROPERTY, propertyName);
-    next();
+    next(propertyName);
     list = nextList(listType);
-    expect(HDataEventType.JSON_END_PROPERTY);
-    next();
+    next(HDataEventType.JSON_END_PROPERTY);
     return list;
   }
 
   public <T> List<List<T>> nextMatrixProperty(String propertyName, Class<T> listType) throws IOException, HDataParseException {
     List<List<T>> matrix;
-    expect(HDataEventType.JSON_START_PROPERTY, propertyName);
-    next();
+    next(propertyName);
     matrix = nextMatrix(listType);
-    expect(HDataEventType.JSON_END_PROPERTY);
-    next();
+    next(HDataEventType.JSON_END_PROPERTY);
     return matrix;
   }
 
