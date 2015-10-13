@@ -422,7 +422,7 @@ static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
 
   char* extends_options[3] = {"dna", "protein", "rna"};
   int extends_values[3] = {ALPH_FLAG_EXTENDS_DNA, ALPH_FLAG_EXTENDS_PROTEIN, ALPH_FLAG_EXTENDS_RNA};
-  MULTI_T extends_multi = {.count = 2, .options = extends_options, 
+  MULTI_T extends_multi = {.count = 3, .options = extends_options, 
     .outputs = extends_values, .target = &(extends)};
 
   char* names[2] = {"like", "name"};
