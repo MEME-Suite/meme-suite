@@ -120,9 +120,6 @@ typedef struct SPAMO_OPTIONS {
   bool text_only;
   // Only dump sequences significant matches.
   bool dump_sig_only;
-  //DEVELOPER ONLY OPTIONS
-  bool output_peak_sets;
-  bool xslt;
   // Control sampling for speedup of sequence similarity check.
   double odds;
 } SPAMO_OPTIONS_T;
@@ -263,9 +260,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define PRIMARY_INDEX 504
 #define PSEUDOCOUNT 505
 #define ARG_BACKGROUND 506
-#define DEV_PEAKS 507
 #define MINSCORE 508
-#define DEV_NOXSLT 509
 #define SHOW_VERSION 510
 #define ODDS_RATIO 511
 #define TEXT_ONLY 512
@@ -308,8 +303,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"exclude", required_argument, NULL, 'x'},
     {"help", no_argument, NULL, 'h'},
     {"verbosity", required_argument, NULL, 'v'},
-    {"znoxslt", no_argument, NULL, DEV_NOXSLT},
-    {"zpeaks", no_argument, NULL, DEV_PEAKS},
     {"version", no_argument, NULL, SHOW_VERSION},
     {"odds", required_argument, NULL, ODDS_RATIO},
     {"text", no_argument, NULL, TEXT_ONLY},
@@ -352,10 +345,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   //meme file loading defaults (same as FIMO)
   options->pseudocount = 0.1;
   options->bg_filename = NULL;
-  
-  // developer options
-  options->xslt = true;
-  options->output_peak_sets = false;
 
   // parse optional arguments
   while (1) {
@@ -462,12 +451,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         if (verbosity < 1 || verbosity > 5) {
           usage(options, "Verbosity must be between 1 and 5 inclusive. Got \"%s\".", optarg);
         }
-        break;
-      case DEV_NOXSLT:
-        options->xslt = false;
-        break;
-      case DEV_PEAKS:     //-zpeaks
-        options->output_peak_sets = true;
         break;
       case SHOW_VERSION:
         fprintf(stdout, VERSION "\n");
@@ -1343,52 +1326,6 @@ void group_secondary_motifs(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondar
   }
 }
 
-
-/**************************************************************************
- * Debugging
- * Outputs a grid of similarity information. Currently not finished...
- **************************************************************************/
-void output_similarity_grid(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondary_motifs) {
-  char *sim_file;
-  FILE *sim_output;
-  LINK_T *node1, *node2;
-  SECONDARY_MOTIF_T *smot1, *smot2;
-  int i, j;
-
-  //make output file
-  sim_file = make_path_to_file(options->outdir, "similarity_grid.txt");
-  if ((sim_output = fopen(sim_file, "w")) == NULL) {
-    die("Could not open similarity file \"%s\" for writing.\n", sim_file);
-  }
-
-  //print the position, strand, and extent of the peak, print the set of sequences (by id)
-  for (j = 0, node1 = linklst_first(sorted_secondary_motifs); 
-      node1 != NULL; j++, node1 = linklst_next(node1)) {
-    smot1 = (SECONDARY_MOTIF_T*)linklst_get(node1);
-    fprintf(sim_output, "%3d %50s len=%2d side=%s bin=%3d set:", j, get_motif_id(smot1->motif), get_motif_length(smot1->motif), 
-        (SIDE(smot1->sigs->orient) ? "d" : "u"), smot1->sigs->bin);
-    for (i = 0; i < smot1->seq_count; i++) {
-      fprintf(sim_output, " %6d", smot1->seqs[i]); 
-    }
-    fputs("\n", sim_output);
-  }
-
-
-  for (node1 = linklst_first(sorted_secondary_motifs); 
-      node1 != NULL; node1 = linklst_next(node1)) {
-    smot1 = (SECONDARY_MOTIF_T*)linklst_get(node1);
-    for (node2 = linklst_first(sorted_secondary_motifs);
-        node2 != NULL; node2 = linklst_next(node2)) {
-      smot2 = (SECONDARY_MOTIF_T*)linklst_get(node2);
-
-    }
-  }
-
-
-  fclose(sim_output);
-  free(sim_file);
-}
-
 /**************************************************************************
  * Outputs txt for the results
  **************************************************************************/
@@ -1777,11 +1714,6 @@ int main(int argc, char **argv) {
   sorted_secondary_motifs = sort_secondary_motifs(secondary_motifs);
 
   bin_max = calculate_bin_max(sorted_secondary_motifs);
-
-  //debugging
-  if (options.output_peak_sets) {
-    output_similarity_grid(&options, sorted_secondary_motifs);
-  }
 
   group_secondary_motifs(&options, sorted_secondary_motifs);
 
