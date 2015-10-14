@@ -668,8 +668,6 @@ static void calculate_trimmed_filtered_sequences(
       bg_match_prob += (bgfreq * bgfreq);
     }
 
-    //FIXME
-    //printf("bg_match_prob %f sequence_similarity %f\n", bg_match_prob, options->sequence_similarity);
     if (bg_match_prob >= options->sequence_similarity) 
       die("Value of -shared (%.2f) must be greater than expected similarity (%.2f).\n", options->sequence_similarity, bg_match_prob);
     // Lookup-table for the mininum number of matches required at each length to be too similar.
@@ -867,8 +865,6 @@ static void calculate_trimmed_filtered_sequences(
     } // node1
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Similar Sequences\n", duplicate_count);
     (*sequence_db)->excluded_similar = duplicate_count;
-    //FIXME
-    //printf("n_comp = %.0f j_sum %.0f avg %.0f\n", n_comp, j_sum, j_sum/n_comp);
   } // eliminate similar sequences
 
   DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
@@ -1203,8 +1199,6 @@ static inline int peak_overlap(int bin_size, SECONDARY_MOTIF_T *smot1, SECONDARY
   } else {
     overlap = mot2_furthest - mot1_closest + 1;
   }
-//FIXME
-//fprintf(stderr, "mot1 %d %d mot2 %d %d overlap %d\n", mot1_closest, mot1_furthest, mot2_closest, mot2_furthest, overlap);
   return overlap;
 }
 
@@ -1239,21 +1233,20 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
   int same, overlap, i;
   double joint;
 
-//FIXME
-//fprintf(stderr, "mot1 %s %d mot2 %s %d\n", get_motif_id(best->motif), best->seq_count, get_motif_id(other->motif),  other->seq_count);
-
   // Return if either motif has no significant spacing
   if (best->sigs == NULL || other->sigs == NULL) return false;
 
   // Return if either has seq_count set to zero.
   if (best->seq_count == 0 || other->seq_count == 0) return false;
 
-  //calculate the overlap
-  //check that they're on the same side
-//FIXME: how do we do this with the other 5 orientations/
+  // calculate the overlap
+  // check that they're on the same side
   int orient_best = best->sigs->orient;
   int orient_other = other->sigs->orient;
-  if (orient_best < 4 && orient_other < 4 && (SIDE(orient_best) != SIDE(orient_other))) return false;//different side
+  if (!(
+        (LEFT_SIDE(orient_best) && LEFT_SIDE(orient_other)) || 
+        (RIGHT_SIDE(orient_best) && RIGHT_SIDE(orient_other))
+      )) return false; //different side
 
   //check that the overlap is large enough
   overlap = peak_overlap(options->bin, best, other);
@@ -1266,8 +1259,6 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
   } else {
     joint = (double)same / other->seq_count;
   }
-//FIXME
-//fprintf(stderr, "intersection %d best %d other %d joint %f\n", same, best->seq_count, other->seq_count, joint);
   return joint > options->joint;
 }
 

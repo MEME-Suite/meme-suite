@@ -16,6 +16,17 @@
 #define min(a,b)      ((a)<(b))?(a):(b)
 #define max(a,b)      ((a)>(b))?(a):(b)
 
+const uint8_t orient2set[] = {
+  Q_TOP_LEFT, // upstream same strand
+  Q_TOP_RIGHT, // downstream same strand
+  Q_BOTTOM_LEFT, // upstream opposite strand
+  Q_BOTTOM_RIGHT,  // downstream opposite strand
+  Q_TOP_LEFT | Q_BOTTOM_LEFT, // upstream with a palindromic secondary motif
+  Q_TOP_LEFT | Q_BOTTOM_RIGHT, // upstream with a palindromic primary motif
+  Q_TOP_RIGHT | Q_BOTTOM_LEFT, // downstream with a palindromic primary motif
+  Q_TOP_RIGHT | Q_BOTTOM_RIGHT, // downstream with a palindromic secondary motif
+  Q_TOP_LEFT | Q_TOP_RIGHT | Q_BOTTOM_LEFT | Q_BOTTOM_RIGHT // both motifs are palindromic
+};
 // Initialize logo motif names.
 static char* LOGO_NAME[NQUADS] = {
   " Upstream, Same Strand",
