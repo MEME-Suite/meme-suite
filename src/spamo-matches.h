@@ -6,9 +6,21 @@
 #include "motif.h"
 
 #define SAME 0
-#define OPPO 1
+#define OPPO 2
 #define LEFT 0
-#define RIGHT 2
+#define RIGHT 1
+#define UP_SEC_PAL 4
+#define UP_PRI_PAL 5
+#define DOWN_PRI_PAL 6
+#define DOWN_SEC_PAL 7
+#define BOTH_PAL 8
+
+#define QUADRANT_CONTRIBUTES(quad, orient) ((orient) == BOTH_PAL \
+|| (quad) == (orient) \
+|| ((quad) == (LEFT | SAME) && ((orient) == UP_SEC_PAL || (orient) == UP_PRI_PAL)) \
+|| ((quad) == (LEFT | OPPO) && ((orient) == UP_SEC_PAL || (orient) == DOWN_PRI_PAL)) \
+|| ((quad) == (RIGHT | SAME) && ((orient) == DOWN_PRI_PAL || (orient) == DOWN_SEC_PAL)) \
+|| ((quad) == (RIGHT | OPPO) && ((orient) == UP_PRI_PAL || (orient) == DOWN_SEC_PAL)))
 
 #define STRAND(quad) ((quad) & OPPO)
 #define SIDE(quad) ((quad) & RIGHT)

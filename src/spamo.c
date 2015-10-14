@@ -626,9 +626,11 @@ static void calculate_trimmed_filtered_sequences(
   int count, i, j, trim_len, comp_len, match, match2, similarity, 
    pos_similarity, neg_similarity, name_len, duplicate_id_count,
    tooshort_count, nomatch_count, duplicate_count, width, margin;
-  char *seq_dest, *p1, *p2, *n1, *name;
+  char *seq_dest, *p1, *p2, *n1, *name, *revcomp1, *revcomp2;
   FILE *fasta_fp;
-  bool created;
+  bool created, revcomp;
+  
+  revcomp = alph_has_complement(alph);
 
   *sequence_db = create_sequence_db(options->sequences_file);
 
@@ -639,8 +641,13 @@ static void calculate_trimmed_filtered_sequences(
   trim_len = 2 * margin + width;
 
   // Create reverse complement of sequence for similarity check.
-  char *revcomp1 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
-  char *revcomp2 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
+  if (revcomp) {
+    revcomp1 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
+    revcomp2 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
+  } else {
+    revcomp1 = NULL;
+    revcomp2 = NULL;
+  }
 
   // Create a permutation of the integers [0..trim_len-1] for similarity check.
   // Note: the primary motif positions are not included for speed.
@@ -808,7 +815,7 @@ static void calculate_trimmed_filtered_sequences(
 
       // Create reverse complement of sequence for similarity check.
       p1 = sequence->data+(match - margin - 1);
-      copy_string_with_rc(alph, p1, revcomp1, trim_len, true);
+      if (revcomp) copy_string_with_rc(alph, p1, revcomp1, trim_len, true);
 
       // Compare with second sequence on both strands.
       for (node2=rbtree_next(node); node2 != NULL; node2=rbtree_next(node2)) {
@@ -828,7 +835,7 @@ static void calculate_trimmed_filtered_sequences(
           if (p1[i] == p2[i]) {
             ++pos_similarity;
           } 
-          if (n1[i] == p2[i]) {
+          if (revcomp && n1[i] == p2[i]) {
             ++neg_similarity;
           } 
 
@@ -841,6 +848,7 @@ static void calculate_trimmed_filtered_sequences(
         // Remove second sequence if too similar to either strand of first sequence.
         if (j == comp_len && (double)similarity/comp_len > seq_similarity) {
           if (verbosity == DUMP_VERBOSE && neg_similarity > pos_similarity) {   // create reverse complement string
+            assert(revcomp);
             char *seq2 = sequence2->data+(match2 - margin - 1);
             copy_string_with_rc(alph, seq2, revcomp2, trim_len, true);
           }
@@ -1082,13 +1090,9 @@ static void load_secondary_matches(
   ARRAY_T **matches = NULL;
 
   test_max = (int)(options->test_range / options->bin) + (options->test_range % options->bin ? 1 : 0);
-  //calculate the total tests (used for p-value correction later)
-  //int total_tests = calculate_test_count(options->margin, options->bin, test_max, secondary_motifs);
-  int total_tests = 0;
   int n_secondary_motifs = rbtree_size(secondary_motifs);
 
   DEBUG_MSG(NORMAL_VERBOSE, "Scanning For Secondary Matches\n");
-  //any motifs without data are scanned with FIMO
   matches = (ARRAY_T**)mm_malloc(sizeof(ARRAY_T*) * rbtree_size(sequences));
   hits_size = 4 * options->margin;
   hits = (int*)mm_malloc(sizeof(int) * hits_size);
@@ -1494,17 +1498,20 @@ void output_spacings_json(JSONWR_T *json, SECONDARY_MOTIF_T* smotif) {
   SIGSPACE_T *sigspace;
   LINKLST_T *sigseqs;
   LINK_T *node;
-  int quad, i;
+  int quad, i, nquads;
+  bool revcomp;
   if (smotif->sig_count < 1) {
     fprintf(stderr, "WARNING: Skipping motif because it has no significant spacings.\n");
     fprintf(stderr, "This shouldn't happen so please report.\n");
     return;
   }
+  revcomp = alph_has_complement(get_motif_alph(smotif->motif));
+  nquads = (revcomp ? NQUADS : 2);
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "idx", smotif->idx);
   jsonwr_property(json, "counts");
   jsonwr_start_array_value(json);
-  for (quad = 0; quad < NQUADS; quad++) {
+  for (quad = 0; quad < nquads; quad++) {
     spacings = &(smotif->spacings[quad]);
     jsonwr_start_array_value(json);
     for (i = 0; i < spacings->bin_count; i++) {
@@ -1525,7 +1532,7 @@ void output_spacings_json(JSONWR_T *json, SECONDARY_MOTIF_T* smotif) {
     output_pwm_json(json, sigspace->inferred_motif);
     jsonwr_property(json, "alignment_pwm");
     jsonwr_start_array_value(json);
-    for (quad = 0; quad < NQUADS; quad++) {
+    for (quad = 0; quad < nquads; quad++) {
       if (sigspace->alignment_motif[quad] != NULL) {
         output_pwm_json(json, sigspace->alignment_motif[quad]);
       } else {
@@ -1807,10 +1814,6 @@ int main(int argc, char **argv) {
   free(primary_motif);
   free_array(background);
   destroy_motif_db(primary_db);
-
-  //create the html
-  //if (! options.text_only) output_html(&options);
-
   alph_release(alph);
   //free the command line options information
   cleanup_options(&options);

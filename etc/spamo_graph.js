@@ -138,6 +138,8 @@ var SpamoQuadGraphMetrics = function(spamo, target_width, target_height, ctx) {
   this.width = target_width;
   this.height = target_height;
 
+  this.revcomp = (spamo.bins.length == 4);
+
   //count axis numbers width
   this.count_width = 0;
   ctx.font = SpamoConst1.font_label;
@@ -177,13 +179,13 @@ var SpamoQuadGraphMetrics = function(spamo, target_width, target_height, ctx) {
   if (spamo.graph_has_stream_label) {
     this.quad_height -= SpamoConst1.size_axis;
   }
-  this.quad_height -= SpamoConst1.spacer_base * 2;
+  this.quad_height -= SpamoConst1.spacer_base * (this.revcomp ? 2 : 1);
   this.quad_height -= this.spacing_width;
   if (spamo.graph_has_x_axis_label) {
     this.quad_height -= SpamoConst1.spacer_axis + SpamoConst1.size_axis;
   }
   this.quad_height -= SpamoConst1.spacer_bottom;
-  this.quad_height /= 2;
+  if (this.revcomp) this.quad_height /= 2;
   this.quad_height = Math.floor(this.quad_height);
 
   //calculate the max width of a quadrant
@@ -245,7 +247,11 @@ var SpamoQuadGraphMetrics = function(spamo, target_width, target_height, ctx) {
   }
 
   //calculate the top quad
-  this.top_quad = this.bottom_quad + this.quad_height + (2 * SpamoConst1.spacer_base) + this.spacing_width;
+  if (this.revcomp) {
+    this.top_quad = this.bottom_quad + this.quad_height + (2 * SpamoConst1.spacer_base) + this.spacing_width;
+  } else {
+    this.top_quad = this.bottom_quad + this.spacing_width +  SpamoConst1.spacer_base;
+  }
 };
 
 var SpamoQuadGraph = function (margin, bin_size, bin_max_count, secondary_motif_length, counts, highlights) {
@@ -283,8 +289,8 @@ var SpamoQuadGraph = function (margin, bin_size, bin_max_count, secondary_motif_
 };
 
 SpamoQuadGraph.OPPOSITE_RIGHT = 3;
-SpamoQuadGraph.OPPOSITE_LEFT = 1;
-SpamoQuadGraph.SAME_RIGHT = 2;
+SpamoQuadGraph.OPPOSITE_LEFT = 2;
+SpamoQuadGraph.SAME_RIGHT = 1;
 SpamoQuadGraph.SAME_LEFT = 0;
 
 
@@ -347,7 +353,7 @@ SpamoQuadGraph.prototype.draw_x_axis_label = function(metrics, ctx) {
   ctx.fillText(SpamoConst1.x_axis_label, x, metrics.height - y);
 };
 
-SpamoQuadGraph.prototype.draw_strand_labels = function(metrics, ctx) {
+SpamoQuadGraph.prototype.draw_stream_labels = function(metrics, ctx) {
   ctx.font = SpamoConst1.font_axis;
   var upstream_width = ctx.measureText(SpamoConst1.upstream_label).width;
   var downstream_width = ctx.measureText(SpamoConst1.downstream_label).width;
@@ -358,10 +364,9 @@ SpamoQuadGraph.prototype.draw_strand_labels = function(metrics, ctx) {
   ctx.fillText(SpamoConst1.downstream_label, x, metrics.height - y);
 };
 
-SpamoQuadGraph.prototype.draw_stream_labels = function(metrics, ctx) {
+SpamoQuadGraph.prototype.draw_strand_labels = function(metrics, ctx) {
   ctx.font = SpamoConst1.font_axis;
   var same_strand_width = ctx.measureText(SpamoConst1.same_strand_label).width;
-  var oppo_strand_width = ctx.measureText(SpamoConst1.oppo_strand_label).width;
   var x = metrics.right_quad + metrics.quad_width + SpamoConst1.spacer_axis + SpamoConst1.size_axis;
   var y = metrics.top_quad + (metrics.quad_height / 2) - (same_strand_width / 2);
   ctx.save();
@@ -369,12 +374,15 @@ SpamoQuadGraph.prototype.draw_stream_labels = function(metrics, ctx) {
   ctx.rotate(-(Math.PI / 2));
   ctx.fillText(SpamoConst1.same_strand_label, 0, 0);
   ctx.restore();
-  y = metrics.bottom_quad + (metrics.quad_height / 2) - (oppo_strand_width / 2);
-  ctx.save();
-  ctx.translate(x, metrics.height - y);
-  ctx.rotate(-(Math.PI / 2));
-  ctx.fillText(SpamoConst1.oppo_strand_label, 0, 0);
-  ctx.restore();
+  if (metrics.revcomp) {
+    var oppo_strand_width = ctx.measureText(SpamoConst1.oppo_strand_label).width;
+    y = metrics.bottom_quad + (metrics.quad_height / 2) - (oppo_strand_width / 2);
+    ctx.save();
+    ctx.translate(x, metrics.height - y);
+    ctx.rotate(-(Math.PI / 2));
+    ctx.fillText(SpamoConst1.oppo_strand_label, 0, 0);
+    ctx.restore();
+  }
 };
 
 SpamoQuadGraph.prototype.draw_y_axis_part = function(metrics, ctx, start_y, height) {
@@ -412,7 +420,9 @@ SpamoQuadGraph.prototype.draw_y_axis_part = function(metrics, ctx, start_y, heig
 
 SpamoQuadGraph.prototype.draw_y_axis = function(metrics, ctx) {
   this.draw_y_axis_part(metrics, ctx, metrics.top_quad, metrics.quad_height);  
-  this.draw_y_axis_part(metrics, ctx, metrics.bottom_quad + metrics.quad_height, -metrics.quad_height);  
+  if (metrics.revcomp) {
+    this.draw_y_axis_part(metrics, ctx, metrics.bottom_quad + metrics.quad_height, -metrics.quad_height);  
+  }
 };
 
 SpamoQuadGraph.prototype.draw_divider_part = function(metrics, ctx, x, y, len, dir) {
@@ -430,11 +440,13 @@ SpamoQuadGraph.prototype.draw_divider = function(metrics, ctx) {
   this.draw_divider_part(metrics, ctx, metrics.right_quad - 1, 
       metrics.height - metrics.top_quad, metrics.quad_height, -1);
 
-  this.draw_divider_part(metrics, ctx, metrics.left_quad + metrics.quad_width, 
-      metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+  if (metrics.revcomp) {
+    this.draw_divider_part(metrics, ctx, metrics.left_quad + metrics.quad_width, 
+        metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
 
-  this.draw_divider_part(metrics, ctx, metrics.right_quad - 1, 
-      metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+    this.draw_divider_part(metrics, ctx, metrics.right_quad - 1, 
+        metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+  }
 };
 
 SpamoQuadGraph.prototype.draw_motif_boundary = function(metrics, ctx) {
@@ -447,11 +459,13 @@ SpamoQuadGraph.prototype.draw_motif_boundary = function(metrics, ctx) {
   this.draw_divider_part(metrics, ctx, metrics.right_quad + metrics.quad_width - offset, 
       metrics.height - metrics.top_quad, metrics.quad_height, -1);
 
-  this.draw_divider_part(metrics, ctx, metrics.left_quad + offset - 1, 
-      metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+  if (metrics.revcomp) {
+    this.draw_divider_part(metrics, ctx, metrics.left_quad + offset - 1, 
+        metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
 
-  this.draw_divider_part(metrics, ctx, metrics.right_quad + metrics.quad_width - offset, 
-      metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+    this.draw_divider_part(metrics, ctx, metrics.right_quad + metrics.quad_width - offset, 
+        metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+  }
 };
 
 SpamoQuadGraph.prototype.draw_ender = function(metrics, ctx) {
@@ -463,10 +477,12 @@ SpamoQuadGraph.prototype.draw_ender = function(metrics, ctx) {
   ctx.lineTo(left, metrics.height - (metrics.top_quad + metrics.quad_height));
   ctx.stroke();
 
-  ctx.beginPath();
-  ctx.moveTo(left, metrics.height - (metrics.bottom_quad + metrics.quad_height));
-  ctx.lineTo(left, metrics.height - metrics.bottom_quad);
-  ctx.stroke();
+  if (metrics.revcomp) {
+    ctx.beginPath();
+    ctx.moveTo(left, metrics.height - (metrics.bottom_quad + metrics.quad_height));
+    ctx.lineTo(left, metrics.height - metrics.bottom_quad);
+    ctx.stroke();
+  }
 
   ctx.restore();
 };
@@ -484,7 +500,7 @@ SpamoQuadGraph.prototype.draw_x_axis_num = function(metrics, ctx, num) {
 
 SpamoQuadGraph.prototype.draw_x_axis = function(metrics, ctx) {
   var x = metrics.left_quad + metrics.quad_width;
-  var y = metrics.bottom_quad + metrics.quad_height + SpamoConst1.spacer_base + metrics.spacing_width;
+  var y = metrics.top_quad - SpamoConst1.spacer_base;
   var skip = Math.ceil(SpamoConst1.size_label / metrics.unit_width);
   if (skip == 0) skip = 1;
   if (skip % 10 > 0) {
@@ -539,18 +555,20 @@ SpamoQuadGraph.prototype.draw_bars_part = function(metrics, ctx, bins, highlight
 };
 
 SpamoQuadGraph.prototype.draw_bars = function(metrics, ctx) {
-  // bottom right
-  ctx.save();
-  ctx.translate(metrics.right_quad + metrics.quad_width, metrics.height - (metrics.bottom_quad + metrics.quad_height));
-  ctx.scale(-1, -1);
-  this.draw_bars_part(metrics, ctx, this.bins[SpamoQuadGraph.OPPOSITE_RIGHT], this.highlights[SpamoQuadGraph.OPPOSITE_RIGHT]);
-  ctx.restore();
-  // bottom left
-  ctx.save();
-  ctx.translate(metrics.left_quad, metrics.height - (metrics.bottom_quad + metrics.quad_height));
-  ctx.scale(1, -1);
-  this.draw_bars_part(metrics, ctx, this.bins[SpamoQuadGraph.OPPOSITE_LEFT], this.highlights[SpamoQuadGraph.OPPOSITE_LEFT]);
-  ctx.restore();
+  if (metrics.revcomp) {
+    // bottom right
+    ctx.save();
+    ctx.translate(metrics.right_quad + metrics.quad_width, metrics.height - (metrics.bottom_quad + metrics.quad_height));
+    ctx.scale(-1, -1);
+    this.draw_bars_part(metrics, ctx, this.bins[SpamoQuadGraph.OPPOSITE_RIGHT], this.highlights[SpamoQuadGraph.OPPOSITE_RIGHT]);
+    ctx.restore();
+    // bottom left
+    ctx.save();
+    ctx.translate(metrics.left_quad, metrics.height - (metrics.bottom_quad + metrics.quad_height));
+    ctx.scale(1, -1);
+    this.draw_bars_part(metrics, ctx, this.bins[SpamoQuadGraph.OPPOSITE_LEFT], this.highlights[SpamoQuadGraph.OPPOSITE_LEFT]);
+    ctx.restore();
+  }
   // top right
   ctx.save();
   ctx.translate(metrics.right_quad + metrics.quad_width, metrics.height - metrics.top_quad);

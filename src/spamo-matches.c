@@ -196,8 +196,13 @@ static void destroy_spacings(SPACING_T *frequencies) {
  **************************************************************************/
 SECONDARY_MOTIF_T* create_secondary_motif(int margin, int bin, 
     MOTIF_DB_T *db, MOTIF_T *motif) {
-  int bin_count, i;
+  int bin_count, i, norients;
   SECONDARY_MOTIF_T *smotif;
+  bool revcomp;
+  // check if reverse complement motifs are supported
+  revcomp = alph_has_complement(get_motif_alph(motif));
+  norients = (revcomp ? NORIENTS : 2);
+  // create the secondary motif
   smotif = mm_malloc(sizeof(SECONDARY_MOTIF_T));
   smotif->idx = -1; // not assigned until written out
   smotif->db = db;
@@ -205,7 +210,8 @@ SECONDARY_MOTIF_T* create_secondary_motif(int margin, int bin,
   //calculate the number of bins needed for this motif
   bin_count = (int)((margin - get_motif_trimmed_length(motif) + 1) / bin) + 1;
   //allocate spacings
-  for (i = 0; i < NORIENTS; ++i) init_spacings((smotif->spacings)+i, bin_count);
+  for (i = 0; i < norients; ++i) init_spacings((smotif->spacings)+i, bin_count);
+  for (; i < NORIENTS; ++i) memset((smotif->spacings)+i, 0, sizeof(SPACING_T));
   smotif->total_spacings = 0;
   smotif->max_in_one_bin = 0;
   //these will be allocated after we've filled the spacings tables
@@ -309,6 +315,9 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
   // for each sequence
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
+    // get the strand of the primary match
+    primary_rc = get_array_item(0, sequence->primary_matches) < 0;
+    // get the list of secondary matches
     secondary_array = matches[sequence->index];
     if (! secondary_array) continue;
     // process each secondary match
@@ -316,35 +325,22 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
     for (i=0; i<n_secondary_matches; i++) {
       secondary = get_array_item(i, secondary_array);
       // convert the encoded form into easier to use form
-      primary_rc = get_array_item(0, sequence->primary_matches) < 0;
       secondary_rc = secondary < 0;
       secondary_pos = (secondary_rc ? -secondary : secondary);
       // calculate the distance (counts from zero) and side
       if (secondary_pos <= margin) {
         distance = margin - secondary_pos - secondary_len + 1;
-        if (primary_rc) {//rotate reference direction
-          quad = RIGHT;
-        } else {
-          quad = LEFT;
-        }
+        quad = (primary_rc ? RIGHT : LEFT); //rotate reference direction
       } else {
         distance = secondary_pos - margin - primary_len - 1;
-        if (primary_rc) {//rotate reference direction
-          quad = LEFT;
-        } else {
-          quad = RIGHT;
-        }
+        quad = (primary_rc ? LEFT : RIGHT); //rotate reference direction
       }
       // check that we're within the acceptable range
       if (distance < 0 || distance > max_distance) {
         die("Secondary motif match not within margin as it should be due to prior checks!");
       }
       // calculate the strand
-      if (secondary_rc == primary_rc) {
-        quad |= SAME;
-      } else {
-        quad |= OPPO;
-      }
+      quad |= (secondary_rc == primary_rc ? SAME : OPPO);
       // add a count to the frequencies
       spacing = smotif->spacings+(quad);
       bin = distance / bin_size;
@@ -371,14 +367,7 @@ void mark_contributing_sequences(
   // Mark contributing sequences in each quadrant
   for (quad = 0; quad < NQUADS; quad++) { 
     // Skip non-contributing quadrants.
-    if (quad != orient && orient != 8) {
-       if ( (quad == 0 && (orient != 4 && orient != 5))
-         || (quad == 1 && (orient != 4 && orient != 6))
-         || (quad == 2 && (orient != 6 && orient != 7))
-         || (quad == 3 && (orient != 5 && orient != 7)) ) {
-         continue;
-       }
-    }
+    if (!QUADRANT_CONTRIBUTES(quad, orient)) continue;
     // now mark the sequences
     list = smotif->spacings[quad].sequences[bin];
     for (link = linklst_first(list); link != NULL; link = linklst_next(link)) {
@@ -389,10 +378,8 @@ void mark_contributing_sequences(
 }
 
 /**************************************************************************
-* Create alignments of the contributing sequences in each
-* contributing quadrant in the orientation.
-quad:   0       1       2       3       4 (0,1) 5 (0,3) 6 (1,2) 7 (2,3) 8 (all)
-orient: IV      III     I       II      III-IV  II-IV   I-III   I-II    all
+ * Create alignments of the contributing sequences in each
+ * contributing quadrant in the orientation.
  *************************************************************************/
 void create_alignment_motifs(
   int bin,
@@ -410,14 +397,9 @@ void create_alignment_motifs(
   for (quad = 0; quad < NQUADS; quad++) { 
 
     // Skip non-contributing quadrants.
-    if (quad != orient && orient != 8) {
-       if ( (quad == 0 && (orient != 4 && orient != 5))
-         || (quad == 1 && (orient != 4 && orient != 6))
-         || (quad == 2 && (orient != 6 && orient != 7))
-         || (quad == 3 && (orient != 5 && orient != 7)) ) {
-         alignment_motif[nquads++] = NULL;
-         continue;
-       }
+    if (!QUADRANT_CONTRIBUTES(quad, orient)) {
+       alignment_motif[nquads++] = NULL;
+       continue;
     }
 
     // Skip quadrant if it has no contributing sequences.
@@ -520,17 +502,10 @@ MOTIF_T *create_inferred_secondary_motif(
   }
 
   // Include segments from all contribution quadrants.
-  for (quad=0; quad<NQUADS; quad++) { 
+  for (quad=0; quad < NQUADS; quad++) { 
 
     // Skip non-contributing quadrants.
-    if (quad != orient && orient != 8) {
-       if ( (quad == 0 && (orient != 4 && orient != 5))
-         || (quad == 1 && (orient != 4 && orient != 6))
-         || (quad == 2 && (orient != 6 && orient != 7))
-         || (quad == 3 && (orient != 5 && orient != 7)) ) {
-         continue;
-       }
-    }
+    if (!QUADRANT_CONTRIBUTES(quad, orient)) continue;
 
     // Skip quadrant if it has no sequences.
     contr_seq_list = smotif->spacings[quad].sequences[bin];
@@ -639,11 +614,17 @@ static void compute_spacing_pvalue(
   double pvalue;
   int counts[NORIENTS];
   double probs[NORIENTS];
-  int quad, orient, i, total_spacings;
+  int quad, orient, i, total_spacings, nquads, norients;
   double log_tests = log(tests);
+  bool revcomp;
+
+  // check if the motifs have reverse complements
+  revcomp = alph_has_complement(get_motif_alph(smotif->motif));
+  nquads = (revcomp ? NQUADS : 2);
+  norients = (revcomp ? NORIENTS : 2);
  
   // Update the maximum counts in one bin
-  for (quad = 0; quad < NQUADS; quad++) {
+  for (quad = 0; quad < nquads; quad++) {
     if (smotif->spacings[quad].count[bin] > smotif->max_in_one_bin) {
       smotif->max_in_one_bin = smotif->spacings[quad].count[bin];
     }
@@ -653,39 +634,44 @@ static void compute_spacing_pvalue(
   if (bin < test_max) {
 
     // Initialize the counts to 0.
-    for(i = 0; i < NORIENTS; i++) counts[i] = 0;
+    for(i = 0; i < NORIENTS; i++) {
+      counts[i] = 0;
+      probs[i] = 0.0;
+    }
 
     // Number of observed occurrences of the given gap or range of gaps
     total_spacings = smotif->total_spacings;
 
     // Single quadrant counts and priors.
-    for (quad = 0; quad < NQUADS; quad++) {
+    for (quad = 0; quad < nquads; quad++) {
       counts[quad] = smotif->spacings[quad].count[bin];
       probs[quad] = prob;
     }
 
-    // Double quadrant counts and priors
-    smotif->spacings[4].count[bin] = counts[4] = counts[0] + counts[1];
-    smotif->spacings[4].sequences[bin] = linklst_plus(smotif->spacings[0].sequences[bin], smotif->spacings[1].sequences[bin]);
+    if (revcomp) {
+      // Double quadrant counts and priors
+      smotif->spacings[UP_SEC_PAL].count[bin] = counts[UP_SEC_PAL] = counts[LEFT | SAME] + counts[LEFT | OPPO];
+      smotif->spacings[UP_SEC_PAL].sequences[bin] = linklst_plus(smotif->spacings[LEFT | SAME].sequences[bin], smotif->spacings[LEFT | OPPO].sequences[bin]);
 
-    smotif->spacings[5].count[bin] = counts[5] = counts[0] + counts[3];
-    smotif->spacings[5].sequences[bin] = linklst_plus(smotif->spacings[0].sequences[bin], smotif->spacings[3].sequences[bin]);
+      smotif->spacings[UP_PRI_PAL].count[bin] = counts[UP_PRI_PAL] = counts[LEFT | SAME] + counts[RIGHT | OPPO];
+      smotif->spacings[UP_PRI_PAL].sequences[bin] = linklst_plus(smotif->spacings[LEFT | SAME].sequences[bin], smotif->spacings[RIGHT | OPPO].sequences[bin]);
 
-    smotif->spacings[6].count[bin] = counts[6] = counts[2] + counts[1];
-    smotif->spacings[6].sequences[bin] = linklst_plus(smotif->spacings[2].sequences[bin], smotif->spacings[1].sequences[bin]);
+      smotif->spacings[DOWN_PRI_PAL].count[bin] = counts[DOWN_PRI_PAL] = counts[RIGHT | SAME] + counts[LEFT | OPPO];
+      smotif->spacings[DOWN_PRI_PAL].sequences[bin] = linklst_plus(smotif->spacings[RIGHT | SAME].sequences[bin], smotif->spacings[LEFT | OPPO].sequences[bin]);
 
-    smotif->spacings[7].count[bin] = counts[7] = counts[2] + counts[3];
-    smotif->spacings[7].sequences[bin] = linklst_plus(smotif->spacings[2].sequences[bin], smotif->spacings[3].sequences[bin]);
+      smotif->spacings[DOWN_SEC_PAL].count[bin] = counts[DOWN_SEC_PAL] = counts[RIGHT | SAME] + counts[RIGHT | OPPO];
+      smotif->spacings[DOWN_SEC_PAL].sequences[bin] = linklst_plus(smotif->spacings[RIGHT | SAME].sequences[bin], smotif->spacings[RIGHT | OPPO].sequences[bin]);
 
-    probs[4] = probs[5] = probs[6] = probs[7] = 2 * prob;
+      probs[UP_SEC_PAL] = probs[UP_PRI_PAL] = probs[DOWN_PRI_PAL] = probs[DOWN_SEC_PAL] = 2 * prob;
 
-    // "All" quadrant counts and priors
-    smotif->spacings[8].count[bin] = counts[8] = counts[4] + counts[7];
-    smotif->spacings[8].sequences[bin] = linklst_plus(smotif->spacings[4].sequences[bin], smotif->spacings[7].sequences[bin]);
-    probs[8] = 4 * prob;
+      // "All" quadrant counts and priors
+      smotif->spacings[BOTH_PAL].count[bin] = counts[BOTH_PAL] = counts[UP_SEC_PAL] + counts[DOWN_SEC_PAL];
+      smotif->spacings[BOTH_PAL].sequences[bin] = linklst_plus(smotif->spacings[UP_SEC_PAL].sequences[bin], smotif->spacings[DOWN_SEC_PAL].sequences[bin]);
+      probs[BOTH_PAL] = 4 * prob;
+    }
 
     // Compute the unadjusted and adusted p-value for each orientation.
-    for (orient = 0; orient < NORIENTS; orient++) {
+    for (orient = 0; orient < norients; orient++) {
       // unadjusted p-value for a given gap and orientation
       pvalue = one_minus_binomial_cdf(probs[orient], counts[orient], total_spacings);
       // adjust p-value for the number of distances (gaps) being tested 
@@ -743,6 +729,9 @@ void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int
   double threshold, double motif_evalue_cutoff, MOTIF_T *pmotif, SECONDARY_MOTIF_T *smotif) {
   int quad_opt_count, quad_bin_count, quad_leftover, total_opt_count, i, j;
   double general_prob, leftover_prob;
+  bool revcomp;
+  // check if reverse complement motifs are available
+  revcomp = alph_has_complement(get_motif_alph(pmotif));
   //the number of possible values for spacings in one quadrant
   quad_opt_count = margin - get_motif_trimmed_length(smotif->motif) + 1;
   //the number of bins in one quadrant (excluding a possible leftover bin)
@@ -750,13 +739,13 @@ void compute_spacing_stats(int margin, int bin_size, int n_secondary_motifs, int
   //the number of spacings that don't fit in the full bins (the number that would go into the leftover bin)
   quad_leftover = quad_opt_count % bin_size;
   //the total number of possible values for spacings
-  total_opt_count = quad_opt_count * 4;
+  total_opt_count = quad_opt_count * (revcomp ? 4 : 2);
   //prior probability of a bin that has bin_size possible spacings that could go into it
   general_prob = (double)bin_size / total_opt_count;
   //prior probability of the final bin that has less than bin_size possible spacings that could go into it
   leftover_prob = (double)quad_leftover / total_opt_count;
   //calculate the number of independent tests for NORIENTS combinations of 4 quadrants
-  int tests = NORIENTS * (min(quad_bin_count,test_max) + (quad_leftover == 0 ? 0 : 1));
+  int tests = (revcomp ? NORIENTS : 2) * (min(quad_bin_count,test_max) + (quad_leftover == 0 ? 0 : 1));
   //calculate the significance of each bin
   for (j = 0; j < quad_bin_count; ++j) {
     compute_spacing_pvalue(tests, threshold, j, test_max, general_prob, pmotif, smotif);
@@ -811,24 +800,12 @@ void compute_idset(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *prima
         quad = RIGHT;
       }
       // calculate the strand
-      if (secondary_rc == primary_rc) {
-        quad |= SAME;
-      } else {
-        quad |= OPPO;
-      }
+      quad |= (secondary_rc == primary_rc ? SAME : OPPO);
       // add the sequence id to the set if the bin and quadrant matches    
       // the most significant bin and orientation
       int bin = secondary_motif->sigs[0].bin;
       int orient = secondary_motif->sigs[0].orient;
-      if ( ((distance / bin_size) == bin) &&
-           ( (orient<3 && quad == orient) ||
-            (orient==8) ||
-            (orient==4 && (quad == 0 || quad == 1)) ||
-            (orient==5 && (quad == 0 || quad == 3)) ||
-            (orient==6 && (quad == 1 || quad == 2)) ||
-            (orient==7 && (quad == 2 || quad == 3))
-           )
-        ) {
+      if ( ((distance / bin_size) == bin) && QUADRANT_CONTRIBUTES(quad, orient) ) {
         secondary_motif->seq_count += 1;
         secondary_motif->seqs = (int*)mm_realloc(secondary_motif->seqs, sizeof(int) * secondary_motif->seq_count);
         secondary_motif->seqs[secondary_motif->seq_count-1] = sequence->index;
@@ -836,29 +813,6 @@ void compute_idset(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *prima
     } // secondary match
   } // primary match
 } // compute_idset
-
-/**************************************************************************
- * Calculate the total number of pvalue calculations that will be done
- * by the program. This number is used to correct the pvalues for multiple
- * tests using a bonferoni correction.
- **************************************************************************/
-int calculate_test_count(int margin, int bin, int test_max, RBTREE_T *secondary_motifs) {
-  int total_tests, quad_opt_count, quad_bin_count;
-  SECONDARY_MOTIF_T *smotif;
-  RBNODE_T *node;
-
-  total_tests = 0;
-  for (node = rbtree_first(secondary_motifs); node != NULL; node = rbtree_next(node)) {
-    smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
-    //the number of possible values for spacings in one quadrant
-    quad_opt_count = margin - get_motif_trimmed_length(smotif->motif) + 1;
-    //the number of bins in one quadrant (excluding a possible leftover bin)
-    quad_bin_count = (int)(quad_opt_count / bin) + (quad_opt_count % bin ? 1 : 0);
-    //add the number of tested bins
-    total_tests += (test_max < quad_bin_count ? test_max : quad_bin_count) * NORIENTS;
-  }
-  return total_tests;
-}
 
 /**************************************************************************
  * This does most of the calculation steps after the matching
