@@ -107,6 +107,9 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
   BOOLEAN_T primary_rc, secondary_rc, downstream; 
   char *buffer, *seq, *primary_match, *secondary_match;
   ARRAY_T *secondary_array;
+  ALPH_T *alph;
+  // get the alphabet
+  alph = get_motif_alph(primary_motif);
   // allocate a buffer for copying the trimmed sequence into and modify it
   seqlen = margin * 2 + get_motif_trimmed_length(primary_motif);
   buffer = (char*)mm_malloc(sizeof(char) * (seqlen + 1));
@@ -146,7 +149,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
       // copy the trimmed sequence
       seq = sequence->data;
       for (i = 0; i < seqlen; ++i) {
-        buffer[i] = tolower(seq[i]); // FIXME can't assume alphabet ignores case!
+        buffer[i] = (alph_is_case_insensitive(alph) ? tolower(seq[i]) : seq[i]);
       }
       buffer[seqlen] = '\0';
 
@@ -154,7 +157,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
       start = margin;
       end = margin + primary_len;
       for (i = start, j = 0; i < end; ++i, ++j) {
-        buffer[i] = toupper(buffer[i]); // FIXME can't assume alphabet ignores case!
+        buffer[i] = (alph_is_case_insensitive(alph) ? toupper(buffer[i]) : buffer[i]);
         primary_match[j] = buffer[i];
       }
 
@@ -163,7 +166,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
       start = secondary_pos -1;
       end = start + secondary_len;
       for (i = start, j = 0; i < end; ++i, ++j) {
-        buffer[i] = toupper(buffer[i]); // FIXME can't assume alphabet ignores case!
+        buffer[i] = (alph_is_case_insensitive(alph) ? toupper(buffer[i]) : buffer[i]);
         secondary_match[j] = buffer[i];
       }
 
