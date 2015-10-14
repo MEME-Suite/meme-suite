@@ -1058,7 +1058,7 @@ static void calculate_case_insensitivity(ALPH_READER_T *reader) {
     rbtree_clear(alias_set);
   }
   rbtree_destroy(alias_set);
-  reader->flags |= ALPH_CASE_INSENSITIVE;
+  if (case_insensitive) reader->flags |= ALPH_CASE_INSENSITIVE;
 }
 
 /*
