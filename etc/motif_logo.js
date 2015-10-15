@@ -984,7 +984,7 @@ function compare_symbol(sym1, sym2) {
 //======================================================================
 // start Pspm object
 //======================================================================
-var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
+var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
   "use strict";
   var row, col, data, row_sum, delta, evalue_re;
   if (typeof name !== "string") {
@@ -997,6 +997,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
     this.alph_length = matrix.alph_length;
     this.motif_length = matrix.motif_length;
     this.name = matrix.name;
+    this.alt = matrix.alt;
     this.nsites = matrix.nsites;
     this.evalue = matrix.evalue;
     this.ltrim = matrix.ltrim;
@@ -1052,6 +1053,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
     }
     // set properties
     this.name = name;
+    this.alt = alt;
     this.nsites = nsites;
     this.evalue = evalue;
     this.ltrim = ltrim;
@@ -1449,7 +1451,7 @@ Pspm.prototype.as_meme = function(options) {
     }
   }
   out += "\n\n";
-  out += "MOTIF " + this.name;
+  out += "MOTIF " + this.name + (this.alt == null ? "" : " " + this.alt);
   if (with_pssm) {
     out += "\n\n";
     out += this.as_pssm(options["alphabet"], options["pseudocount"]);

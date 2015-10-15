@@ -165,7 +165,7 @@ MotifUtils.find_codes = function(matrix, search_space) {
 
 MotifUtils.as_pspm = function(motif) {
   "use strict";
-  return new Pspm(motif.pwm, motif.id, 0, 0, motif.nsites, motif.evalue);
+  return new Pspm(motif.pwm, motif.id, 0, 0, motif.nsites, motif.evalue, null, motif.alt);
 };
 
 
@@ -2149,13 +2149,25 @@ var SimpleMotif = function(text, alphabet, motif_num) {
   this.alphabet = alphabet;
   this.tokens = [];
   // generic motif values
-  this.id = "" + motif_num;
+  this.id = null;
   this.alt = null;
   this.len = null;
   this.nsites = null;
   this.evalue = 0; // we can't determine an E-value for a simple motif
   this.pwm = null;
   this.psm = null;
+
+  // separate off the first line and see if the user defined a name for the motif
+  var motif_text = text;
+  var name_tokens = [];
+  var first_line_end = text.indexOf("\n") + 1;
+  var first_line = text.substring(0, first_line_end);
+  if ((match = /^\s*>(\S+)(?:\s+(\S+))?/.exec(first_line)) != null) {
+    this.id = match[1];
+    this.alt = match[2];
+    name_tokens.push(new SimpleMotifToken(first_line, 0));
+    motif_text = text.substring(first_line_end);
+  }
 
   // RULES
   // What if an alphabet contains numbers?...
@@ -2173,7 +2185,7 @@ var SimpleMotif = function(text, alphabet, motif_num) {
   var iupac_errors = 0;
   var midline_gaps = 0;
   // parse the text attempting both possible ways, meanwhile collecting information
-  while ((match = word_re.exec(text)) != null) {
+  while ((match = word_re.exec(motif_text)) != null) {
     if (match[1] != null) { // space
       has_nl = (match[0].indexOf('\n') != -1);
       token = new SimpleMotifToken(match[0],
@@ -2214,18 +2226,22 @@ var SimpleMotif = function(text, alphabet, motif_num) {
   } else {
     is_iupac = (matrix_numbers == 0 || midline_gaps == 0);
   }
+  this.tokens.push.apply(this.tokens, name_tokens);
   if (is_iupac) {
-    this.tokens = iupac_tokens;
+    this.tokens.push.apply(this.tokens, iupac_tokens);
     pair = SimpleMotif._parse_iupac(alphabet, this.tokens);
   } else {
-    this.tokens = matrix_tokens;
+    this.tokens.push.apply(this.tokens, matrix_tokens);
     pair = SimpleMotif._parse_matrix(alphabet, this.tokens);
   }
 
   this.pwm = pair["pwm"];
   this.nsites = pair["nsites"];
   this.len = this.pwm.length;
-  this.alt = MotifUtils.find_codes(this.pwm, MotifUtils._code_freqs(alphabet));
+  if (this.id == null) {
+    this.id = "" + motif_num;
+    this.alt = MotifUtils.find_codes(this.pwm, MotifUtils._code_freqs(alphabet));
+  }
   this.psm = MotifUtils.freqs_to_scores(this.pwm, this.nsites);
 };
 
