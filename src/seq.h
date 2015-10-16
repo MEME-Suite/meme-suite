@@ -16,9 +16,6 @@
 // A sequence object.
 typedef struct seq SEQ_T;
 
-// A background calculation object.
-typedef struct bgcalc BGCALC_T;
-
 #define SEQ_KEEP 1
 #define SEQ_NOAMBIG 2
 
@@ -65,6 +62,8 @@ void set_seq_char
 int get_seq_int
   (int index,
    SEQ_T* a_sequence);
+bool has_seq_gc
+  (SEQ_T* a_sequence);
 int get_seq_gc
   (int index,
    SEQ_T* a_sequence);
@@ -119,7 +118,7 @@ SEQ_T* copy_sequence
  * Convert a sequence to an indexed version. This is a one-way conversion
  * but you can choose to keep the source sequence if you need it
  **************************************************************************/
-void index_sequence(SEQ_T* seq, ALPH_T alpha, int options);
+void index_sequence(SEQ_T* seq, ALPH_T* alpha, int options);
 
 /**************************************************************************
  * Sometimes a sequence object contains only a portion of the actual
@@ -151,7 +150,7 @@ void remove_flanking_xs
  * sequence will be represented by the index 2.
  **************************************************************************/
 void prepare_sequence
-  (SEQ_T* sequence, ALPH_T alph);
+  (SEQ_T* sequence, ALPH_T* alph);
 
 /***************************************************************************
  * Remove the first N bases of a given sequence.
@@ -191,28 +190,7 @@ void set_sequence_weights
  *  counted.
  ****************************************************************************/
 ARRAY_T* get_sequence_freqs
-  (SEQ_T* seq, ALPH_T alph);
-
-/****************************************************************************
- *  Return an array containing the frequencies in the sequences for each
- *  character of the alphabet. Characters not in the alphabet are not
- *  counted.
- *
- *  When seq is provided it returns null, otherwise it converts the accumulated 
- *  result in bgcalc into a background.
- *
- *  Pseudocode example:
- *    ALPH_T alph = ...
- *    BGCALC_T *bgcalc = NULL;
- *    for each seq:
- *      calculate_background(seq, &bgcalc);
- *    ARRAY_T *bg = calculate_background(NULL, &bgcalc);
- ****************************************************************************/
-ARRAY_T* calculate_background(
-  ALPH_T alph,
-  SEQ_T* seq,
-  BGCALC_T** bgcalc
-);
+  (SEQ_T* seq, ALPH_T* alph);
 
 /****************************************************************************
  * Extract a subsequence string from a seq object.

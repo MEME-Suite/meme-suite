@@ -1,5 +1,7 @@
 #include <assert.h>
+#include <math.h>
 #include <string.h>
+#include "alphabet.h"
 #include "mcast-html-string.h"
 #include "mcast-html.h"
 #include "mcast-match.h"
@@ -49,10 +51,10 @@ MCAST_MATCH_T *allocate_mcast_match() {
   mcast_match->sequence = NULL;
   mcast_match->gc_bin = -1;
   mcast_match->score = -1.0;
-  mcast_match->gc = NaN();
-  mcast_match->evalue = NaN();
-  mcast_match->pvalue = NaN();
-  mcast_match->qvalue = NaN();
+  mcast_match->gc = NAN;
+  mcast_match->evalue = NAN;
+  mcast_match->pvalue = NAN;
+  mcast_match->qvalue = NAN;
   mcast_match->start = -1;
   mcast_match->stop = -1;
 
@@ -833,7 +835,7 @@ void count_passing_matches(
       die("Unrecognized output threshold type.");
       break;
   }
-  double value = NaN();
+  double value = NAN;
   int i;
   for (i = 0; i < num_matches; ++i) {
     switch(options->output_thresh_type) {
@@ -875,7 +877,7 @@ void mcast_print_matches(
 
   int num_passing_matches = num_matches;
   if (stats_available) {
-    double output_thresh = NaN();
+    double output_thresh = NAN;
     count_passing_matches(
       mcast_matches,
       num_matches, 
@@ -1253,6 +1255,10 @@ void mcast_print_results_as_text(
       int id = get_mcast_match_cluster_id(match);
       char *seq_name = get_mcast_match_seq_name(match);
       char *seq = get_mcast_match_sequence(match);
+      // translate to primary symbols in matching sequence
+      // this has the effect of uppercasing the standard alphabets
+      char *seq_prime = strdup(seq);
+      translate_seq(options->alphabet, seq_prime, ALPH_NO_UNKNOWN | ALPH_NO_ALIASES);
       double score = get_mcast_match_score(match);
       size_t start = get_mcast_match_start(match);
       size_t stop = get_mcast_match_stop(match);
@@ -1267,8 +1273,9 @@ void mcast_print_results_as_text(
         pvalue,
         evalue,
         qvalue,
-        seq+1
+        seq_prime+1 // it would be nice to know why this +1 is here? Would someone in the know please add a comment?
       );
+      free(seq_prime);
     }
   }
 

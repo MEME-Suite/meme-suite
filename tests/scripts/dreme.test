@@ -9,27 +9,27 @@ my $dreme_xml_ignore = [
 # test DREME with both strands
 &test('dreme1', 'testing both strands',
   'dreme', '',
-  ['-oc', 'results/dreme', '-v', 1, '-noxslt', '-p', 'Klf1-200-100.s'],
+  ['-oc', 'results/dreme1', '-v', 1, '-p', 'Klf1-200-100.s'],
   [
     {
-      output => 'results/dreme/dreme.xml', 
+      output => 'results/dreme1/dreme.xml', 
       reference => 'dreme/basic.xml', 
       type => 'xml', ignore => $dreme_xml_ignore
     }
   ], 
-  'results/dreme', 'scripts'
+  'results/dreme1', 'scripts'
 );
 # test DREME with a single strand
 &test('dreme2', 'testing single strand',
   'dreme', '',
-  ['-norc', '-oc', 'results/dreme', '-v', 1, '-noxslt', '-p', 'Klf1-200-100.s'],
+  ['-norc', '-oc', 'results/dreme2', '-v', 1, '-p', 'Klf1-200-100.s'],
   [
     {
-      output => 'results/dreme/dreme.xml', 
+      output => 'results/dreme2/dreme.xml', 
       reference => 'dreme/norc.xml', 
       type => 'xml', ignore => $dreme_xml_ignore
     }
   ],
-  'results/dreme', 'scripts'
+  'results/dreme2', 'scripts'
 );
 

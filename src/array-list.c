@@ -257,6 +257,16 @@ void *arraylst_get(int index, ARRAYLST_T *arraylst) {
 }
 
 /*
+ * arraylst_peek
+ * Gets the item at the last index. Returns NULL if no items.
+ */
+void *arraylst_peek(ARRAYLST_T *arraylst) {
+  if (arraylst == NULL)                     die("arraylst_get: arraylst is NULL!\n");
+  if (arraylst->size == 0) return NULL;
+  return arraylst->array[arraylst->size - 1];
+}
+
+/*
  * arraylst_remove_range
  * The items in the range are removed from the list and if a destructor is specified they are destroyed.
  * If a destructor is not specified the item that was at index is returned otherwise NULL is returned.

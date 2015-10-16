@@ -33,14 +33,6 @@
 #define LOG_THETA_TYPE(V)		int *V[2][MAXSITE]
 #define LOG_THETAG_TYPE(V)		int *V[MAXSITE]
 
-/* print a subsequence from its integer encoded form */
-#define Print_res(out, res, w) 						\
-{									\
-  int i;								\
-  for (i=0; i<(w); i++) { fprintf(out, "%c", unhash((res)[i])); }	\
-  fprintf(out, "\n");							\
-}
-
 /* local functions */
 static void next_pY(
   DATASET *dataset,			/* the dataset */
@@ -51,7 +43,7 @@ static void next_pY(
 );
 static void init_theta_1(
   int w,			/* width of site */
-  char *res,			/* (encoded) letters of subsequence */
+  uint8_t *res,			/* (encoded) letters of subsequence */
   LOG_THETAG_TYPE(theta_1),	/* theta_1 */
   int lmap[MAXALPH][MAXALPH] 	/* matrix of frequency vectors */ 
 );
@@ -114,7 +106,6 @@ void subseq7(
   THETA map = dataset->map;		/* freq x letter map */
   LOG_THETA_TYPE(ltheta);		/* integer encoded log theta */
   int iseq, ioff;
-  int alength = dataset->alength;	/* length of alphabet */
   int n_samples = dataset->n_samples;	/* number of samples in dataset */
   SAMPLE **samples = dataset->samples;	/* samples in dataset */
   int n_starts = 0;			/* number of sampled start subseq */
@@ -135,7 +126,7 @@ void subseq7(
     assert(n_nsites0 == 1);
   }
 
-  convert_to_lmap(map, lmap, alength);
+  convert_to_lmap(map, lmap, dataset->alph);
 
   if (TRACE) { printf("w= %d\n", w); }
 
@@ -163,7 +154,7 @@ void subseq7(
 
     SAMPLE *s = samples[iseq];
     int lseq = s->length;
-    char *res = s->res;				/* left to right */
+    uint8_t *res = s->res;				/* left to right */
     char *name = s->sample_name;
     double *not_o = s->not_o;
     int max_off, init_off;
@@ -279,7 +270,7 @@ void subseq7(
 
       /* A string version of the current seed is required for updating the
          S_POINT heaps: */
-      str_seed = to_str_seed(res+ioff, w);
+      str_seed = to_str_seed(dataset->alph, res+ioff, w);
 
       /* For each of the S_POINT objects, add the current seed to that
          S_POINT'S heap.
@@ -362,10 +353,10 @@ static void next_pY(
   for (i=0; i < n_samples; i++) { 	/* sequence */
     SAMPLE *s = samples[i];		/* sequence */
     int lseq = s->length;		/* length of sequence */
-    char *res = pYindex<2 ? s->res : s->resic;	/* integer sequence */
+    uint8_t *res = pYindex<2 ? s->res : s->resic;	/* integer sequence */
     int *pY = s->pY[pYindex];		/* log p(Y_j | theta_1) */
-    char *r = res+lseq-1;		/* last position in sequence */
-    char *r0 = res+lseq-w-1;	        /* prior to start of last subsequence */
+    uint8_t *r = res+lseq-1;		/* last position in sequence */
+    uint8_t *r0 = res+lseq-w-1;	        /* prior to start of last subsequence */
     int j, p;
 
     if (lseq < w) continue;		/* skip if sequence too short */
@@ -374,14 +365,14 @@ static void next_pY(
     /* calculate p(Y_ij | theta_1) */
     int *pY_shifted_1 = pY - 1;
     for (j=lseq-w; j>0; j--) {
-      pY[j] = pY_shifted_1[j] + theta_last[(int)(*r--)] - theta_0[(int)(*r0--)];
+      pY[j] = pY_shifted_1[j] + theta_last[(*r--)] - theta_0[(*r0--)];
     }
 
     /* calculate log p(Y_i0 | theta_1) */
     p = 0;
     r = res;
     for (k=0; k<w; k++) {     		/* position in site */
-      p += theta_1[k][(int)(*r++)];
+      p += theta_1[k][(*r++)];
     }
     pY[0] = p;
   }
@@ -596,14 +587,14 @@ int pY_compare(
 /**********************************************************************/
 static void init_theta_1(
   int w,			/* width of site */
-  char *res,			/* (encoded) letters of subsequence */
+  uint8_t *res,			/* (encoded) letters of subsequence */
   LOG_THETAG_TYPE(theta_1),	/* theta_1 */
   int lmap[MAXALPH][MAXALPH]  	/* matrix of frequency vectors */ 
 )
 {
   int m;
   for (m=0; m<w; m++) {
-    theta_1[m] = lmap[(int)res[m]];
+    theta_1[m] = lmap[res[m]];
   }
 } /* init_theta_1 */
 
@@ -627,7 +618,7 @@ int align_top_subsequences(
   DATASET *dataset,			/* the dataset */
   int iseq,				/* sequence number of starting point */
   int ioff,				/* sequence offset of starting point */
-  char *eseq,				/* integer encoded subsequence */
+  uint8_t *eseq,			/* integer encoded subsequence */
   char *name,				/* name of sequence */
   int n_nsites0,			/* number of nsites0 values to try */
   int n_maxima,				/* number of local maxima */
@@ -640,18 +631,18 @@ int align_top_subsequences(
   int next_seq;				/* index of next subsequence to align */
   int n_starts = 0;			/* number of nsites0 tried */
   int nsites0;				/* starting nsites rounded down */
-  int alength = dataset->alength;	/* lenght of alphabet */
-  double *back = dataset->back;		/* background frequencies */
+  int alength = alph_size_core(dataset->alph);       /* length of alphabet */
+  ARRAY_T *back = dataset->back;	/* background frequencies */
   SAMPLE **samples = dataset->samples;	/* the sequences */
   double counts[MAXSITE][MAXALPH];	/* array to hold observed counts */
   double wN;				/* weighted number of sites */
   double score;				/* score for start */
-  double min_ic = dataset->min_ic;	/* min. per-column IC */
   BOOLEAN classic = (dataset->objfun==Classic);	/* use classic MEME algorithm */
 
   /* initialize letter counts to 0 */
   wN = 0;				/* weighted number of sites */
-  for (i=0; i<w; i++) for (j=0; j<alength; j++) { counts[i][j] = 0; }
+  for (i=0; i<w; i++) 
+    for (j=0; j < alength; j++) { counts[i][j] = 0; }
 
   /* calculate the product of p-values of information content
      of the top nsite0 probability positions 
@@ -676,10 +667,8 @@ int align_top_subsequences(
       int y = maxima[k].y;			/* position of site */
       SAMPLE *s = samples[maxima[k].x];		/* sequence */
       int off = ic ? s->length-w-y : y;		/* - strand offset from rgt. */
-      char *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
+      uint8_t *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
       double sw = s->sw;			/* sequence weight */
-//FIXME
-//printf("site: %*.*s score: %g\n", w, w, s->seq+y, maxima[k].prob);
       //
       // TLB: Note that log_not_o contains Pr(site) scaled to have max=1
       // when called from subseq7() but not when called from discretize().
@@ -695,10 +684,11 @@ int align_top_subsequences(
       /* residue counts */
       for (j=0; j<w; j++) {			/* position in sequence */
         int c = res[j];
-        if (c < alength) {			/* normal letter */
+        if (c < alength) {/* normal letter */
           counts[j][c] += esw;
-	} else {				/* 'X' : esw * back[letter] */
-          for (jj=0; jj<alength; jj++) counts[j][jj] += esw * back[jj];
+	} else {				/* wildcard : esw * back[letter] */
+          for (jj=0; jj < alength; jj++) 
+            counts[j][jj] += esw * get_array_item(jj, back);
 	}
         
       } /* position */
@@ -709,7 +699,7 @@ int align_top_subsequences(
     /* 
       For DNA palindromes, combine the counts in symmetrically opposing columns
     */
-    if (dataset->pal) palindrome(counts, counts, w, alength);
+    if (dataset->pal) palindrome(counts, counts, w, dataset->alph);
 
     // Updated on 13-12-06: Only calculate objective function score if the
     // current s_point is supposed to be evaluated:
@@ -724,9 +714,9 @@ int align_top_subsequences(
 	double ic;
 
 	/* compute log likelihood for position i */
-	for (j=0; j<alength; j++) {		/* letter */
+	for (j=0; j < alength; j++) {		/* letter */
 	  double f = wN ? counts[i][j] / wN : 1;/* observed letter frequency */
-	  double p = back[j];			/* backgrnd letter frequency */
+	  double p = get_array_item(j, back);	/* backgrnd letter frequency */
 	  double log_f = LOGL(f);
 	  double log_p = LOGL(p);
 	  double llr_ij = (f&&p) ? f*(log_f - log_p) : 0;
@@ -737,9 +727,8 @@ int align_top_subsequences(
 	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
         if (classic) {
           log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); 
-          if (ic < min_ic) log_pv = 0;
         } else {
-          log_pv = 0;				// ignore low IC columns
+          log_pv = 0;
         }
 
 	if (!classic || dataset->use_llr) {
@@ -756,7 +745,10 @@ int align_top_subsequences(
       if (TRACE) {
 	if (eseq) {
 	  char seq[MAXSITE+1];
-	  r2seq(seq, eseq, w);
+          for (i = 0; i < w; i++) {
+            seq[i] = alph_char(dataset->alph, eseq[i]);
+          }
+          seq[i] = '\0';
 	  fprintf(stdout, 
 	    "( %3d %3d ) ( %*.*s ) %.*s score %.17f nsites0 %6d\n",
 	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -score, nsites0);

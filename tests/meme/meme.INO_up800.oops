@@ -48,10 +48,10 @@ command: meme common/INO_up800.s -oc results/meme7 -mod oops -dna -revcomp -bfil
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        7    maxsites=        7    wnsites=       0.8
-theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+theta:  spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=     yes    wbranch=        no
         bfactor=         3    heapsize=       64
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
@@ -193,7 +193,7 @@ letter-probability matrix: alength= 4 w= 17 nsites= 7 E= 2.6e-002
 
 
 
-Time  3.56 secs.
+Time  3.70 secs.
 
 ********************************************************************************
 
@@ -311,7 +311,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 7 E= 1.1e+002
 
 
 
-Time  6.99 secs.
+Time  7.26 secs.
 
 ********************************************************************************
 
@@ -345,9 +345,9 @@ OPI3                             5.70e-07  185_[-2(3.28e-07)]_388_\
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

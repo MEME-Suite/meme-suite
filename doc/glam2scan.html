@@ -2,11 +2,12 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>glam2scan - MEME Suite</title>
+    <title>GLAM2Scan - MEME Suite</title>
     <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -62,10 +63,9 @@
 
       <h3>Output</h3>
       <div class="indent">
-        <p>
-        Outputs text format to the selected file.  (You can convert the text
-        format to HTML format using the command line program <b><code>glam2scan2html</code></b>.
-        The HTML format contains slightly less information but is easier to read.)
+        <p>Outputs <code>glam2scan.html</code> and <code>glam2scan.txt</code> to the
+        selected directory.
+        (The HTML format contains slightly less information but is easier to read.)
         </p>
         <p>
         Output begins with some general information
@@ -80,11 +80,29 @@
 
         <p>This is followed by motif matches, sorted in order of score. A
         motif match looks like this:</p>
-
-        <pre>
-                   **.****
-  SOS1_HUMAN   780 HPIE.IA 785 + 8.70
-        </pre>
+	<table>
+	  <tr>
+	  <th style="padding-right: 1em">NAME</th>
+	  <th style="padding-right: 1em">START</th>
+	  <th style="text-align: center">SITE</th>
+	  <th style="padding-left: 1em">END</th>
+	  <th style="padding-left: 1em">STRAND</th>
+	  <th style="padding-left: 1em">SCORE</th>
+	  </tr>
+	  <tr>
+	    <td></td><td></td>
+              <td style="text-align: center;font-family: monospace"> ****.*********..*********.*** </td>
+            </td><td></td><td></td>
+	  </tr>
+	  <tr>
+	    <td style="padding-right: 1em"> At1g01140.2_SnRK3.12 </td>
+	    <td style="padding-right: 1em;text-align: right"> 196 </td>
+	    <td style="text-align: center;font-family: monospace"> YDGAAADVWSCGVI.FVLMAGYLPFDEPN </td>
+	    <td style="padding-left: 1em;text-align: right"> 223 </td>
+	    <td style="padding-left: 1em;text-align: center"> + </td>
+	    <td style="padding-left: 1em"> 66.9 </td>
+	  </tr>
+        </table>
 
         <p>The name of the sequence with the match appears on the left; the
         start and end coordinates of the match appear on either side of the
@@ -110,10 +128,15 @@
             <tr>
               <th colspan="4">Basic Options</th>
             </tr>
+            <script>
+              wropt("all-o", {"dir": "glam2scan_out", "glam2": true});
+              wropt("all-oc", {"dir": "glam2scan_out", "glam2": true});
+            </script>
             <tr>
-              <td class="popt">-o</td><td><span class="pdat">file</span></td>
-              <td>Write the output to <span class="pdat">file</span>.</td>
-              <td>Write the output to standard output.</td>
+              <td class="popt">-t</td><td></td>
+              <td>Output in text format only to standard output.</td>
+              <td>The program behaves as if <code>-O&nbsp;glam2scan_out</code> had
+              been specified.</td>
             </tr>
             <tr>
               <td class="popt">-n</td><td><span class="pdat">n</span></td>
@@ -163,6 +186,11 @@
               file.</td>
               <td></td>
             </tr>
+            <tr>
+              <td class="popt">-version</td><td>&nbsp;</td>
+              <td>Display the version and exit.</td>
+              <td>Run as normal.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -195,7 +223,7 @@
       <div class="citation">
         MC Frith, NFW Saunders, B Kobe, TL Bailey,
         &quot;Discovering sequence motifs with arbitrary insertions and deletions&quot;,
-        PLoS Computational Biology, <b>4</b>(5), e1000071, 2008.
+        <i>PLoS Computational Biology</i>, <b>4</b>(5), e1000071, 2008.
         <a href="http://www.ploscompbiol.org/article/info:doi/10.1371/journal.pcbi.1000071">[full text]</a>
       </div>
     </div>

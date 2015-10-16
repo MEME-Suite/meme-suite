@@ -23,8 +23,13 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceI
   }
 
   @Override
-  public Alphabet guessAlphabet() {
+  public AlphStd guessAlphabet() {
     return this.stats.guessAlphabet();
+  }
+
+  @Override
+  public boolean checkAlphabet(Alph alph) {
+    return this.stats.checkAlphabet(alph);
   }
 
   @Override
@@ -67,7 +72,7 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceI
     } else {
       out.property("source", "text");
     }
-    out.property("alphabet", guessAlphabet().name());
+    out.property("alphabet", guessAlphabet().getAlph());
     out.property("count", getSequenceCount());
     out.property("min", getMinLength());
     out.property("max", getMaxLength());

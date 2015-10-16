@@ -5,7 +5,7 @@ use warnings;
 
 use lib qw(@PERLLIBDIR@);
 
-use MotifUtils qw(matrix_to_intern intern_to_meme intern_to_iupac read_background_file);
+use MotifUtils qw(matrix_to_intern intern_to_meme intern_to_iupac load_alphabet read_background_file);
 
 use Getopt::Long;
 use Pod::Usage;
@@ -19,7 +19,9 @@ matrix2meme - Converts count or probabilty matrix motifs into MEME motifs.
 matrix2meme [options]
 
  Options: 
-  -alpha DNA|PROTEIN            Alphabet; default: DNA
+  -dna
+  -protein
+  -alph <alphabet file>         Alphabet definition; default: DNA
   -orien auto|col|row           The matrix orientation; default: auto
   -numseqs <numseqs>            assume frequencies based on this many 
                                 sequences when probabilty matrix is used;
@@ -49,7 +51,8 @@ matrix2meme [options]
 =cut
 
 # Set option defaults
-my $alph_type = 'DNA';
+my $is_dna = 1;
+my $alph_file = undef;
 my $orient = 'auto';
 my $num_seqs = 20;
 my $bg_file;
@@ -58,22 +61,20 @@ my $print_logodds = 0;
 my $url_pattern = "";
 my $help = 0; #FALSE
 
-GetOptions("alpha=s" => \$alph_type, "orientation=s" => \$orient, "numseqs=i" => \$num_seqs, 
+GetOptions("dna" => \$is_dna, "protein" => sub {$is_dna = 0;},
+  "alph=s" => \$alph_file, "orientation=s" => \$orient, "numseqs=i" => \$num_seqs, 
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds,
   "url=s" => \$url_pattern, "help|?" => \$help) or pod2usage(2);
 
 pod2usage(1) if $help;
 
-#check alpha type
-$alph_type = uc($alph_type);
-pod2usage("Option -alpha must be either DNA or PROTEIN.") if ($alph_type !~ m/(DNA|PROTEIN)/);
 #check num seqs
 pod2usage("Option -numseqs must have a positive value.") if ($num_seqs < 0);
 #check pseudo total
 pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 
 # get the background model
-my %bg = &read_background_file($alph_type eq 'DNA', $bg_file);
+my %bg = &read_background_file(&load_alphabet($is_dna, $alph_file), $bg_file);
 
 # read the matrix motifs
 my $matrix = "";

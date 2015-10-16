@@ -91,17 +91,20 @@
 	Any existing output files in the directory will be overwritten. The
 	directory will contain:</p>
 	<ul>
-	  <li>An XML file named <code>gomo.xml</code> providing the results in a
-	  machine readable <a href="gomo-format.html">format</a>.</li>
 	  <li>An HTML file named <code>gomo.html</code> providing the results in a
-	  human readable format.</li>
+	  human-readable format.</li>
+	  <li>A TEXT file named <code>gomo.txt</code> providing the results in 
+	  a tab-separated values format.</li>
+	  <li>An XML file named <code>gomo.xml</code> providing the results in a
+	  machine-readable <a href="gomo-format.html">format</a>.</li>
 	</ul>
 	<p>The default output directory can be overridden using the
 	<span class="popt">--o</span> or <span class="popt">--oc</span> options
 	which are described below.</p>
 	<p>Additionally the user can override the creation of files altogether by
-	specifying the <span class="popt">--text</span> option which outputs to
-	standard out in a tab seperated values format:<br /></p>
+	specifying the <span class="popt">--text</span> option which causes GOMo to
+        output its tab-separated values format to standard output.  The tab-separated
+        values format contains the following columns:<br /></p>
         <pre>
 	"Motif Identifier" "GO Term Identifier" "GOMo Score" "<i>p</i>-value" "<i>q</i>-value"
         </pre>
@@ -204,7 +207,12 @@
 	      <td>Suppresses the progress information.</td>
 	      <td></td>
 	    </tr>
-	    <script>wropt("all-verbosity");</script>
+	    <script>wropt("all-verbosity", {"ddash": true});</script>
+            <tr>
+              <td class="popt">--version</td><td></td>
+              <td>Display the version and exit.</td>
+              <td>Run as normal.</td>
+            </tr>
 	  </tbody>
 	</table>
       </div>

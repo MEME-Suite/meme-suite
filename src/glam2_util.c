@@ -532,3 +532,24 @@ int put_pad(int c, int n, FILE *stream) {
       return EOF;
   return (unsigned char)c;  /* like fputc(?) */
 }
+
+inline void report_external_failure(const char *prog, int status) {
+  if (status == 0) {
+    // success
+  } if (status == -1) {
+    fprintf(stderr, "Program %s was not run due to a system error\n", prog);
+  } else if (WIFEXITED(status)) {
+    if (WEXITSTATUS(status) == 127) {
+      // shell error, maybe the program couldn't be found?
+      // the shell already prints out a message when this happens
+    } else {
+      fprintf(stderr, "Program %s exited with value %d\n", prog, WEXITSTATUS(status));
+    }
+  } else if (WIFSIGNALED(status)) {
+    fprintf(stderr, "Program %s died from signal %d, %s coredump\n", prog,
+        WTERMSIG(status), (WCOREDUMP(status) ? "with" : "without"));
+  } else {
+    fprintf(stderr, "Unknown error running %s, system returned status %d\n",
+        prog, status);
+  }
+}

@@ -75,10 +75,7 @@ struct mhmm {
   int            num_states;    // Total number of states. 
   int            num_spacers;   // Number of spacer states. 
   int            spacer_states; // Number of states per spacer. 
-  int            alph_size;     // Number of symbols in the alphabet. 
-  int            ambigs;        // Number of ambiguous symbols. 
-  ALPH_T         alph;          // The alphabet type
-  char*          alphabet;      // The alphabet without ambigs.
+  ALPH_T*        alph;          // The alphabet type
   ARRAY_T*       background;    // Background probability distribution.
   char*          description;   // Descriptive text.
   char*          motif_file;    // Name of motif file used in creation.
@@ -96,7 +93,7 @@ struct mhmm {
 /************************************************************************
  * Dynamically allocate memory for one motif-based HMM.
  ************************************************************************/
-MHMM_T* allocate_mhmm(ALPH_T alph, int num_states);
+MHMM_T* allocate_mhmm(ALPH_T* alph, int num_states);
 
 /************************************************************************
  * Get the motif ID, with or without strand info.
@@ -156,7 +153,7 @@ void compute_ins_and_outs
  *         emission distribution.
  *************************************************************************/
 char choose_consensus
-  (ALPH_T         alph,
+  (ALPH_T*        alph,
    BOOLEAN_T      log_space, /* Choose based on log-odds probs. */
    MHMM_STATE_T * a_state);  /* State to be analyzed. */
 

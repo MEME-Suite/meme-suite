@@ -1,7 +1,8 @@
 package au.edu.uq.imb.memesuite.db;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
+import au.edu.uq.imb.memesuite.data.Alph;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.IOException;
@@ -9,7 +10,7 @@ import java.io.IOException;
 public class MotifDBFile implements MotifInfo {
   private long id;
   private String fileName;
-  private Alphabet alphabet;
+  private AlphStd alphabet;
   private int motifCount;
   private int totalCols;
   private int minCols;
@@ -18,7 +19,7 @@ public class MotifDBFile implements MotifInfo {
   private double stdDCols;
 
   public MotifDBFile(long id, String fileName,
-      Alphabet alphabet, int motifCount, int totalCols,
+      AlphStd alphabet, int motifCount, int totalCols,
       int minCols, int maxCols, double avgCols, double stdDCols) {
     this.id = id;
     this.fileName = fileName;
@@ -39,8 +40,12 @@ public class MotifDBFile implements MotifInfo {
     return this.fileName;
   }
 
-  public Alphabet getAlphabet() {
+  public AlphStd getAlphabetEn() {
     return this.alphabet;
+  }
+
+  public Alph getAlphabet() {
+    return this.alphabet.getAlph();
   }
 
   public int getMotifCount() {
@@ -76,7 +81,7 @@ public class MotifDBFile implements MotifInfo {
   @Override
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
-    out.property("alphabet", getAlphabet().name());
+    out.property("alphabet", alphabet.name());
     out.property("count", getMotifCount());
     out.property("min", getMinCols());
     out.property("max", getMaxCols());

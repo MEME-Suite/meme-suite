@@ -16,6 +16,12 @@
 #ifndef __RSCLOVER_H__
 #define __RSCLOVER_H__
 
+#include <stdbool.h>
+#include "html-monolith.h"
+#include "motif.h"
+#include "pssm.h"
+#include "seq.h"
+
 /*
  * ame-specific macros
  */
@@ -71,13 +77,13 @@ typedef struct  {
   double fisher_fasta_threshold;
   double pvalue_threshold; //threshold for the mhg test with pwms.
   double pvalue_report_threshold; //threshold for reporting a motif in output.
-  BOOLEAN_T length_correction;
-  BOOLEAN_T log_fscores;
-  BOOLEAN_T log_pwmscores;
-  BOOLEAN_T linreg_normalise;
-  BOOLEAN_T linreg_switchxy;
-  BOOLEAN_T clobber; // TRUE if we can replace existing output directory
-  BOOLEAN_T silent; // suppress version and command line output; for testing: discourage in normal use
+  bool length_correction;
+  bool log_fscores;
+  bool log_pwmscores;
+  bool linreg_normalise;
+  bool linreg_switchxy;
+  bool clobber; // TRUE if we can replace existing output directory
+  bool silent; // suppress version and command line output; for testing: discourage in normal use
   char* linreg_dump_dir;
   int fix_partition;
   // derived from command line:
@@ -126,7 +132,6 @@ typedef struct {
 void rsc_getopt(int argc, char *argv[]);
 const char* rsc_get_usage();
 ARRAY_T* rsc_load_background();
-ARRAY_T* rsc_get_bg_freqs(SEQ_T* seq);
 void rsc_load_motifs();
 void rsc_scan_sequences();
 void rsc_get_scores();

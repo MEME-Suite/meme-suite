@@ -39,7 +39,7 @@ typedef struct pssm PSSM_T;
 //
 struct pssm {
   MATRIX_T *matrix;	// The PSSM score matrix.
-  ALPH_T alph;          // The alphabet of the pssm
+  ALPH_T* alph;          // The alphabet of the pssm
   int alphsize;         // The size of the alphabet after hashing
   int w;		// Width of PSSM.
   BOOLEAN_T matrix_is_log;	// True if matrix is log likelihood ratio.
@@ -94,11 +94,21 @@ void compute_motif_score_matrix(
   MATRIX_T** motif_score_matrix
 );
 
+void scale_score_matrix(
+  MATRIX_T *matrix, // The matrix (IN/OUT)
+  int rows, int cols, // Rows and columns to access in matrix (IN)
+  PRIOR_DIST_T *prior_dist, // Distribution of priors (OPTIONAL IN)
+  double alpha, // Fraction of all TFBS that are in the TFBS of interest (IN)
+  int range, // The desired range (IN)
+  double *offset_p, // Set to calculated range (OPTIONAL OUT)
+  double *scale_p // Set to calculated scale (OPTIONAL OUT)
+);
+
 void scale_pssm(
-  PSSM_T *pssm,		          // The PSSM. (IN/OUT)
+  PSSM_T *pssm, // The PSSM. (IN/OUT)
   PRIOR_DIST_T *prior_dist, // Distribution of priors (IN)
-  double alpha,             // Fraction of all TFBS that are the TFBS of interest
-  int range 			          // The desired range. (IN) 
+  double alpha, // Fraction of all TFBS that are the TFBS of interest (IN)
+  int range // The desired range. (IN) 
 );
 
 ARRAY_T *scale_prior_dist(
@@ -144,7 +154,7 @@ PSSM_T* build_motif_pssm(
 );
 
 PSSM_T* build_matrix_pssm(
-  ALPH_T alph, // alphabet (IN)
+  ALPH_T* alph, // alphabet (IN)
   MATRIX_T* matrix, // pssm matrix (IN)
   ARRAY_T* bg_freqs, // background frequencies b_a (IN)
   PRIOR_DIST_T *prior_dist, // Prior distribution
@@ -169,7 +179,7 @@ void free_pssm_pair(
 );
 
 PSSM_T* allocate_pssm(
-  ALPH_T alph,
+  ALPH_T* alph,
   int w, 
   int alphsize, // may be different from alph_size(alph, ALPH_SIZE) if PSSM is hashed
   int num_gc_bins

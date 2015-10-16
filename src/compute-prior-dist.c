@@ -13,7 +13,6 @@
 #include "prior-reader-from-psp.h"
 #include "array.h"
 
-
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 /********************************************************************

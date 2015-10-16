@@ -12,6 +12,7 @@
 #include "array-list.h"
 
 ARRAYLST_T* read_regexp_file(
+   ALPH_T *alph, // IN the alphabet
    char *filename, // IN Name of file containing regular expressions
    ARRAYLST_T *motifs // IN/OUT The retrieved motifs, allocated and returned if NULL
 ); 

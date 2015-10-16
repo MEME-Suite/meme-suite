@@ -23,11 +23,13 @@
 #include "../motif.h"
 #include "../motif-spec.h"
 
+static ALPH_T* DNA_ALPH = NULL;
+
 /*****************************************************************************
  * Allocate a new motif with the given contents.
  *****************************************************************************/
 MOTIF_T* new_motif
-  (ALPH_T alph, MATRIX_T* frequencies)
+  (ALPH_T *alph, MATRIX_T* frequencies)
 {
   MOTIF_T* a_motif;
   a_motif = mymalloc(sizeof(MOTIF_T));
@@ -53,20 +55,12 @@ int test_get_info_content_position
    MOTIF_T*  a_motif, 
    int       expected_value)
 {
-  int position = get_info_content_position(from_start,
-					   threshold,
-					   background,
-					   a_motif);
-  fprintf(
-    stderr, 
-    "calculated position = %d, expected position = %d\n", 
-    position,
-    expected_value
-  );
-  fail_unless(
-    position == expected_value,
-	  "Failure in information content threshold calculation"
-  );
+  int position;
+  position = get_info_content_position(from_start, threshold, background, a_motif);
+  ck_assert_msg(expected_value == position,
+    "Failure in information content threshold calculation: "
+    "calculated position = %d, expected position = %d\n",
+    position, expected_value);
   return(0);
 }
 
@@ -118,13 +112,16 @@ START_TEST(test_motif_functions) {
 END_TEST
 
 static void setup (void) {
+  DNA_ALPH = alph_dna();
 }
 
 static void teardown (void) {
+  alph_release(DNA_ALPH);
+  DNA_ALPH = NULL;
 }
 
 Suite *make_motif_suite (void) {
-  Suite *s = suite_create("\nUnit tests for motif\n");
+  Suite *s = suite_create("motif");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_motif_functions);

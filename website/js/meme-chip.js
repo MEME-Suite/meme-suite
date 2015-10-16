@@ -1,4 +1,5 @@
 
+var alphabet = null;
 var sequences = null;
 var control_sequences = null;
 var motifs = null;
@@ -6,10 +7,22 @@ var background = null;
 
 function register_component(id, element, controler) {
   "use strict";
-  if (id == "sequences") {
+  if (id == "alphabet") {
+    alphabet = controler;
+    element.addEventListener("alphabet_changed", function (e) {
+      if (sequences != null) sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+      if (control_sequences != null) control_sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+    }, false);
+  } else if (id == "sequences") {
     sequences = controler;
+    if (alphabet != null) {
+      sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
   } else if (id == "control_sequences") {
     control_sequences = controler;
+    if (alphabet != null) {
+      control_sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
   } else if (id == "motifs") {
     motifs = controler;
   } else if (id == "background") {
@@ -19,27 +32,28 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabet;
+  var alphs = null;
+  if (alphabet != null) alphs = alphabet.get_alphabets();
   if (sequences != null) {
-    if (!sequences.check()) return false;
-    alphabet = sequences.get_alphabet();
-  } else {
-    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
   }
-  if ($("discr_on").checked) {
-    if (control_sequences != null && !control_sequences.check(alphabet)) return false;
+  if ($("discr_on").checked && control_sequences != null) {
+    if (!control_sequences.check(alphs)) return false;
+    if (alphs == null) alphs = control_sequences.get_alphabets();
   }
   if (motifs != null) {
-    if (!motifs.check(alphabet)) return false;
+    if (!motifs.check(alphs)) return false;
+    if (alphs == null) alphs = motifs.get_alphabets();
   }
   if (!check_job_details()) return false;
-  return (general_check(alphabet) && meme_check(alphabet) && 
-      dreme_check(alphabet) && centrimo_check(alphabet));
+  return (general_check(alphs) && meme_check(alphs) && 
+      dreme_check(alphs) && centrimo_check(alphs));
 }
 
-function general_check(alphabet) {
+function general_check(alphs) {
   "use strict";
-  if (background != null && !background.check(alphabet)) return false;
+  if (background != null && !background.check(alphs)) return false;
   return true;
 }
 
@@ -58,7 +72,7 @@ function general_reset(evt) {
   $("norand").checked = false;
 }
 
-function meme_check(alphabet) {
+function meme_check(alphs) {
   "use strict";
   if (!check_int_value("MEME number of motifs", "meme_nmotifs", 0, null, 3)) return false;
   if (!check_int_range("MEME minimum motif width", "meme_minw", 6,
@@ -99,7 +113,7 @@ function meme_reset(evt) {
   $("meme_pal").checked = false;
 }
 
-function dreme_check(alphabet) {
+function dreme_check(alphs) {
   "use strict";
   if (!check_num_value("DREME E-value threshold", "dreme_ethresh", 0, 1, 0.05)) return false;
   if (!check_int_value("DREME motif count", "dreme_nmotifs", 0, null, 10)) return false;
@@ -121,7 +135,7 @@ function dreme_reset(evt) {
   $("dreme_nmotifs").disabled = true;
 }
 
-function centrimo_check(alphabet) {
+function centrimo_check(alphs) {
   "use strict";
   if (!check_num_value("CentriMo minimum site score", "centrimo_score", null, null, 5)) return false;
   if (!check_int_value("CentriMo maximum region width", "centrimo_maxreg", 1, null, 200)) return false;

@@ -47,10 +47,10 @@ command: meme common/farntrans5.s -oc results/meme10 -mod oops -protein -nmotifs
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        5    maxsites=        5    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
+theta:  spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=        dmix    b=               0    maxiter=        50
         distance=    1e-05
@@ -213,7 +213,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 2.3e-030
 
 
 
-Time  0.23 secs.
+Time  0.25 secs.
 
 ********************************************************************************
 
@@ -380,7 +380,7 @@ letter-probability matrix: alength= 20 w= 29 nsites= 5 E= 5.7e-016
 
 
 
-Time  0.43 secs.
+Time  0.45 secs.
 
 ********************************************************************************
 
@@ -410,9 +410,9 @@ CAL1_YEAST                       4.35e-30  273_[1(6.15e-20)]_27_[2(7.81e-18)]_\
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

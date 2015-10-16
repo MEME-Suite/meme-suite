@@ -13,39 +13,13 @@
 #include "utils.h"
 
 /********************************************************************
- * By default use double arrays.  Defining IARRAY, SARRAY, or LARRAY
- * changes their type.
- *
- * Note that there would be no sense in defining a float array, since
- * all floats get converted to doubles when they are passed.
+ * Use double arrays.
  ********************************************************************/
-#ifdef IARRAY
-#define ATYPE int
-#define ATYPENAME "int"
-#define ASCAN "%d"
-#define APRINT "%*.*d "
-#define APRINT "%*.*d "
-#else
-#ifdef SARRAY
-#define ATYPE short
-#define ATYPENAME "short"
-#define ASCAN "%hd"
-#define APRINT "%*.*d "
-#else
-#ifdef LARRAY
-#define ATYPE long
-#define ATYPENAME "long"
-#define ASCAN "%ld"
-#define APRINT "%*.*d "
-#else
 #define NOT_INT
 #define ATYPE double
 #define ATYPENAME "double"
 #define ASCAN "%lf"
 #define APRINT "%*.*f "
-#endif
-#endif
-#endif
 
 /***********************************************************************
  * Define the array type.  Include internal structure of the type here
@@ -71,6 +45,14 @@ ARRAY_T* resize_array
    const int num_items);
 
 /***********************************************************************
+ * Resize an array.  Allocates the array if it is null. Initilizes values.
+ ***********************************************************************/
+ARRAY_T* resize_init_array
+  (ARRAY_T* array,
+   const int num_items,
+   const ATYPE default_value);
+
+/***********************************************************************
  * Basic access routines.
  ***********************************************************************/
 int get_array_length
@@ -79,10 +61,11 @@ int get_array_length
 #ifdef BOUNDS_CHECK
 #define get_array_item(index,array) get_array_item_defcheck(index,array)
 #define set_array_item(index,value,array) set_array_item_defcheck(index,value,array)
+#define incr_array_item(index,value,array) incr_array_item_defcheck(index,value,array)
 #else
 #define get_array_item(index,array) ((ARRAY_T*)array)->items[index]
-#define set_array_item(index,value,array) ((ARRAY_T *)array)->items[index] \
-                                         = value
+#define set_array_item(index,value,array) ((ARRAY_T *)array)->items[index] = value
+#define incr_array_item(index,value,array) ((ARRAY_T *)array)->items[index] += value
 #endif 
 
 /* The following two functions are only used when array bounds
@@ -97,7 +80,7 @@ void set_array_item_defcheck
    ATYPE    value,
    ARRAY_T* array);
 
-void incr_array_item
+void incr_array_item_defcheck
   (int      index,
    ATYPE    value,
    ARRAY_T* array);
@@ -203,6 +186,11 @@ void scalar_mult
  ***********************************************************************/
 ATYPE array_total
   (ARRAY_T* array);
+
+/***********************************************************************
+ * Compute the sum of the elements in a subarray
+ ***********************************************************************/
+ATYPE total_subarray(int start_index, int length, ARRAY_T* array);
 
 /*************************************************************************
  * Test whether a given array is already sorted.

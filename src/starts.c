@@ -1,8 +1,3 @@
-/*
- * $Id$
- * 
- */
-
 /***********************************************************************
 *                                                                      *
 *       MEME++                                                         *
@@ -14,7 +9,7 @@
 /* 7-29-99 tlb; change MAX_NSITES to be sites/w */
 /* 6-29-99 tlb; add ic to subseq7 */
 /*
-	Routines to set up an array of starting points for EM.
+        Routines to set up an array of starting points for EM.
 */
 
 #include "meme.h"
@@ -22,45 +17,34 @@
 #include "sp_matrix.h"
 #include <assert.h>
 
-/* static int get_nsites0 ( */
-/*   int w,             ///< width of motif */
-/*   double min_nsites, ///< minimum nsites0 */
-/*   double max_nsites, ///< maximum nsites0 */
-/*   int heap_size,     ///< size of seed heap */
-/*   S_POINT *s_points  ///< array of starting points */
-/* ); */
-
-
 static void global_search (
-  SP_MATRIX *sp_matrix,///< Matrix of spoints each with different n and w
-                       ///< values
-  DATASET *dataset,    ///< Dataset containing (eg) substrings
-  MODEL *model         ///< The motif model (nascent)
+  // Matrix of spoints each with different n and w values
+  SP_MATRIX *sp_matrix,
+  DATASET *dataset, // Dataset containing (eg) substrings
+  MODEL *model // The motif model (nascent)
 );
-
 
 static void substring_search (
-  SP_MATRIX *sp_matrix, ///< Matrix of spoints each with different n and w
-                        ///< values
-  DATASET *dataset,    ///< Dataset containing sequences and parameters
-  HASH_TABLE evaluated_seed_ht, ///< A hash table for recording novel seeds
-  MODEL *model         ///< The motif model (nascent)
+  // Matrix of spoints each with different n and w values
+  SP_MATRIX *sp_matrix,
+  DATASET *dataset, // Dataset containing sequences and parameters
+  HASH_TABLE evaluated_seed_ht, // A hash table for recording novel seeds
+  MODEL *model // The motif model (nascent)
 );
-
 
 static int *make_width_prog (
-  int min_width,     ///< Minimum width value in the progression
-  int max_width,     ///< Maximum integer value in the progression
-  double factor,     ///< Factor specifying rate of increase in progression
-  int *n_vals,       ///< The final number of values in the progression - OUT
-  BOOLEAN pal,        ///< Indicates whether palindromes are being enforced
-  BOOLEAN all_widths  /// all widths between min and max
+  int min_width, // Minimum width value in the progression
+  int max_width, // Maximum integer value in the progression
+  double factor, // Factor specifying rate of increase in progression
+  int *n_vals, // The final number of values in the progression - OUT
+  bool pal, // Indicates whether palindromes are being enforced
+  bool all_widths // all widths between min and max
 );
 
-
 static void use_input_cons(
-  SP_MATRIX *sp_matrix, ///< The s_point matrix that will be filled up
-  char *e_cons          ///< This seed will be placed at every central s_point
+  ALPH_T *alph, // alphabet
+  SP_MATRIX *sp_matrix, // The s_point matrix that will be filled up
+  uint8_t *e_cons // This seed will be placed at every central s_point
 );
 
 /**
@@ -68,8 +52,7 @@ static void use_input_cons(
  *
  * Create a list of starting points for EM. 
  *
- * If dataset->prob > 0, samples subsequences in the input dataset for good
- * starting points. Otherwise, e_cons is specified as the starting point.
+ * e_cons is specified as the starting point.
  *
  * In order to generate starting points for EM, get_starts either performs
  * a "global search", or else uses a specified consensus string. Global search
@@ -80,17 +63,16 @@ static void use_input_cons(
  * Returns number of starting points in list.
  */
 S_POINT *get_starts(
-  DATASET *dataset,  ///< the dataset
-  MODEL *model,      ///< the model
-  char *e_cons,      ///< encoded consensus sequence
-  int *n_starts      ///< number of starting points
+  DATASET *dataset, // the dataset
+  MODEL *model, // the model
+  uint8_t *e_cons, // encoded consensus sequence
+  int *n_starts // number of starting points
 )
 {
   S_POINT *s_points = NULL;     // array of starting points to perform EM from
-  BOOLEAN pal = dataset->pal;	/* force DNA palindromes */
+  bool pal = dataset->pal;   /* force DNA palindromes */
   int min_w = model->min_w;     // minimum width
   int max_w = model->max_w;     // maximum width
-  double sample_prob = dataset->prob; // sampling probability for subsequences
   double min_nsites = model->min_nsites;        // min. allowed sites
   double max_nsites = model->max_nsites;        // max. allowed sites
 
@@ -129,7 +111,7 @@ if (!NO_STATUS) {
     create_spoint_matrix(central_ws, n_ws, central_ns, n_ns, dataset);
 
   // Fill in the starting points with the subsequence to use
-  if (!e_cons && sample_prob != 0) { // sample subsequences (and do branching)
+  if (!e_cons) { // sample subsequences (and do branching)
     // Perform "global search" in order to find starting points for EM.
     // global_search() will establish a string, from which EM will be
     // performed, for a number of S_POINT objects in the matrix (one string per
@@ -139,7 +121,7 @@ if (!NO_STATUS) {
   } else { // don't sample subsequences
     // Use the specified consensus sequence, "e_cons", in order to fill in
     // the sp_matrix:
-    use_input_cons(sp_matrix, e_cons);
+    use_input_cons(dataset->alph, sp_matrix, e_cons);
   }
 
   // Choose (from the matrix) which S_POINTS em will be executed from:
@@ -167,14 +149,14 @@ if (!NO_STATUS) {
  * addition to every width "w".
  *
  * \return the array of integers in the sequence
-  */
+ */
 static int *make_width_prog (
-  int min_width,     ///< Minimum width value in the progression
-  int max_width,     ///< Maximum integer value in the progression
-  double factor,     ///< Factor specifying rate of increase in progression
-  int *n_vals,       ///< The final number of values in the progression - OUT
-  BOOLEAN pal,        ///< Indicates whether palindromes are being enforced 
-  BOOLEAN all_widths  /// all widths between min and max
+  int min_width, // Minimum width value in the progression
+  int max_width, // Maximum integer value in the progression
+  double factor, // Factor specifying rate of increase in progression
+  int *n_vals, // The final number of values in the progression - OUT
+  bool pal, // Indicates whether palindromes are being enforced 
+  bool all_widths // all widths between min and max
 ) {
   assert (max_width >= min_width); // Precondition
 
@@ -184,7 +166,7 @@ static int *make_width_prog (
 
   for (curr_width = min_width; curr_width < max_width;
        curr_width = all_widths? curr_width+1 :
-	 (MAX(curr_width+2, (int)(curr_width*factor)))) {
+         (MAX(curr_width+2, (int)(curr_width*factor)))) {
     (*n_vals)++; // Adding an extra value to the progression.
     Resize(progression, *n_vals, int);
     progression[*n_vals - 1] = curr_width;
@@ -226,27 +208,26 @@ static int *make_width_prog (
  *
  */
 static void global_search (
-  SP_MATRIX *sp_matrix,///< Matrix of spoints each with different n and w
-                       ///< values
-  DATASET *dataset,    ///< Dataset containing (eg) substrings
-  MODEL *model         ///< The motif model (nascent)
+  // Matrix of spoints each with different n and w values
+  SP_MATRIX *sp_matrix,
+  DATASET *dataset, // Dataset containing (eg) substrings
+  MODEL *model // The motif model (nascent)
 ) {
   // Allocate memory for a hash table recording which seeds have already
   // been evaluated...
   HASH_TABLE evaluated_seed_ht = NULL;
 
-  /* Maximum number of entries in hash table (after branching search has
-     also been performed) is:
-     (Number of seeds evaluated in substring search) +
-     (Number of seeds evaluated during branching search).
+  // Maximum number of entries in hash table (after branching search has
+  // also been performed) is:
+  // (Number of seeds evaluated in substring search) +
+  // (Number of seeds evaluated during branching search).
+  //
+  // Calculate rough upper bound on the number of novel seeds that could be
+  // found by substring search and branching search...
 
-     Calculate rough upper bound on the number of novel seeds that could be
-     found by substring search and branching search...
-   */
-
-  /* NOTE: The same branching factor is currently used for width-branching and
-    x-branching alike. This was done because w-branching is not a default
-    parameter, and so its performance has not been optimised. */
+  // NOTE: The same branching factor is currently used for width-branching and
+  //  x-branching alike. This was done because w-branching is not a default
+  //  parameter, and so its performance has not been optimised.
   int bfactor = dataset->branch_params->bfactor;
   int n_central_w = get_num_central_widths(sp_matrix);
   int n_nsites = sp_get_num_cols(sp_matrix);
@@ -254,9 +235,9 @@ static void global_search (
   // branching:
   int point_br_alen;
   if (dataset->branch_params->point_branch == NORMAL) {
-    point_br_alen = dataset->alength;
+    point_br_alen = alph_size_core(dataset->alph);
   } else if (dataset->branch_params->point_branch == ALL) {
-    point_br_alen = dataset->alength + 1;
+    point_br_alen = alph_size_wild(dataset->alph);
   } else if (dataset->branch_params->point_branch == NO_POINT_B) {
     point_br_alen = 0;
   } else {
@@ -267,7 +248,7 @@ static void global_search (
     (((double)get_max_width(sp_matrix) + get_min_width(sp_matrix))/2);
   int seeds_per_branch = (avg_w*point_br_alen);
   if (dataset->branch_params->w_branch) {
-    seeds_per_branch = seeds_per_branch + 2*dataset->alength+2;
+    seeds_per_branch = seeds_per_branch + (2 * alph_size_wild(dataset->alph));
   }
 
   // Calculate approximate upper bound on number of novel seeds produced:
@@ -277,9 +258,9 @@ static void global_search (
   // make the number odd, in the hope of landing on a prime number
   // because prime numbers apparently cause less hash collisions
   if (max_novel % 2 == 0) max_novel += 1;
-  /* Placing an upper limit on the amount of memory used by the hashtable bins.
-   * Note that a dynamically-resized hashtable could also be used to deal with
-   * memory usage concerns. This did not appear necessary in our studies. */
+  // Placing an upper limit on the amount of memory used by the hashtable bins.
+  // Note that a dynamically-resized hashtable could also be used to deal with
+  // memory usage concerns. This did not appear necessary in our studies.
   int n_bins = MIN(max_novel, MAX_BINS);
   evaluated_seed_ht = hash_create(n_bins);
 
@@ -289,50 +270,47 @@ static void global_search (
   // Use a new BRANCH_PARAMS object to control branching:
   BRANCH_PARAMS branch_params;
 
-  if (dataset->branch_params->w_branch == TRUE) {
+  if (dataset->branch_params->w_branch == true) {
     // User requested width-branching => Set up branching parameters accordingly
     // and commence branching:
     branch_params.point_branch = NO_POINT_B;
-    branch_params.w_branch = TRUE;
+    branch_params.w_branch = true;
     branch_params.bfactor = dataset->branch_params->bfactor;
 
     branching_search(&branch_params, model, dataset,
                      sp_matrix, evaluated_seed_ht);
-    transfer_final_scores(sp_matrix);
+    transfer_final_scores(dataset->alph, sp_matrix);
   }
 
   if (dataset->branch_params->point_branch != NO_POINT_B) {
     // User requested point-wise branching => Set up branching parameters
     // accordingly and commence branching:
     branch_params.point_branch = dataset->branch_params->point_branch;
-    branch_params.w_branch = FALSE;
+    branch_params.w_branch = false;
     branch_params.bfactor = dataset->branch_params->bfactor;
 
     branching_search(&branch_params, model, dataset,
                      sp_matrix, evaluated_seed_ht);
-    transfer_final_scores(sp_matrix);
+    transfer_final_scores(dataset->alph, sp_matrix);
   }
 
   // Branching has finished => free the memory associated with the hash table.
   hash_destroy(evaluated_seed_ht);
 
-  /* At this stage, the top of each of the heaps of the s_points contains the
-     (hopefully) best starting point for the respective combination of w and
-     nsites0. Set the attributes in each of the s_point objects accordingly:
-  */
-  transfer_final_scores(sp_matrix);
+  // At this stage, the top of each of the heaps of the s_points contains the
+  // (hopefully) best starting point for the respective combination of w and
+  // nsites0. Set the attributes in each of the s_point objects accordingly:
+  transfer_final_scores(dataset->alph, sp_matrix);
 } // global_search
 
 
 /**
- * use_intput_cons
- * 
  * Use the specified consensus string as the EM seed, for all nsites values.
- * 
  */
 static void use_input_cons(
-  SP_MATRIX *sp_matrix, ///< The s_point matrix that will be filled up
-  char *e_cons          ///< This seed will be placed at every central s_point
+  ALPH_T *alph, // alphabet
+  SP_MATRIX *sp_matrix, // The s_point matrix that will be filled up
+  uint8_t *e_cons // This seed will be placed at every central s_point
 )
 {
   int w_idx, n_idx, lett_idx;
@@ -357,20 +335,21 @@ static void use_input_cons(
       // get the spoint with width=curr_w nsites=curr_ns
       S_POINT *curr_sp = get_s_point(sp_matrix, curr_w, curr_ns);
       // copy the spoint encoded consensus
-      curr_sp->e_cons0 =  mymalloc(MAXSITE);
-      memcpy(curr_sp->e_cons0, e_cons, MAXSITE);
+      curr_sp->e_cons0 = mm_malloc(sizeof(uint8_t) * MAXSITE);
+      // note that the consensus has been padded with alph_char(alph, 0)
+      memcpy(curr_sp->e_cons0, e_cons, sizeof(uint8_t) * MAXSITE);
       // set the score to an abitrary value
       curr_sp->score = 1.0;
       // set up human readable consensus sequence cons0
       for (lett_idx = 0; lett_idx < curr_w; lett_idx++){
         curr_sp->cons0[lett_idx] = 
-          (e_cons ? unhash(e_cons[lett_idx]) : 'x');
+          (e_cons ? alph_char(alph, e_cons[lett_idx]) : alph_wildcard(alph));
       } // lett_idx
       // add the final character to the string
       curr_sp->cons0[lett_idx] = '\0';
     } // n_idx
   } // w_idx
-} // use_input_cons
+}
 
 
 /**
@@ -382,10 +361,10 @@ static void use_input_cons(
  *
   */
 static void substring_search (
-  SP_MATRIX *sp_matrix, ///< Matrix of spoints each with different n and w values
-  DATASET *dataset,     ///< Dataset containing sequences and parameters
-  HASH_TABLE evaluated_seed_ht, ///< A hash table for recording novel seeds
-  MODEL *model          ///< The motif model (nascent)
+  SP_MATRIX *sp_matrix, // Matrix of spoints each with different n and w values
+  DATASET *dataset, // Dataset containing sequences and parameters
+  HASH_TABLE evaluated_seed_ht, // A hash table for recording novel seeds
+  MODEL *model // The motif model (nascent)
 ) {
 
   /* For each central width in the sp_matrix, perform substring search on the
@@ -406,11 +385,11 @@ static void substring_search (
     // set up human readable consensus sequence for starting point
     int sp_idx;
     for (sp_idx=0; sp_idx < n_nsites; sp_idx++) { // consensus
-      char *e_cons0 = curr_sp_row[sp_idx].e_cons0;
+      uint8_t *e_cons0 = curr_sp_row[sp_idx].e_cons0;
       int lett_idx;
       for (lett_idx=0; lett_idx<curr_w; lett_idx++) {
         curr_sp_row[sp_idx].cons0[lett_idx] =
-          (e_cons0 ? unhash(e_cons0[lett_idx]) : 'x');
+          (e_cons0 ? alph_char(dataset->alph, e_cons0[lett_idx]) : alph_wildcard(dataset->alph));
       }
       curr_sp_row[sp_idx].cons0[lett_idx] = 0;
       if (PRINT_STARTS) {

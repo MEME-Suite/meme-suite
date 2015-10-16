@@ -47,11 +47,34 @@ ARRAY_T* resize_array
 }
 
 /***********************************************************************
+ * Resize an array.  Allocates the array if it is null. Initilizes values.
+ ***********************************************************************/
+ARRAY_T* resize_init_array
+  (ARRAY_T* array,
+   const int num_items,
+   const ATYPE default_value)
+{
+  ARRAY_T* new_array;
+  int i;
+
+  if (array == NULL) {
+    new_array = allocate_array(num_items);
+  } else {
+    mm_resize(array->items, num_items, ATYPE);
+    for (i = array->num_items; i < num_items; i++) array->items[i] = default_value;
+    array->num_items = num_items;
+    new_array = array;
+  }
+  return(new_array);
+}
+
+/***********************************************************************
  * extract_subarray
  * Extract a sub-array.
  * Uses half-open, 0 based coordinates [0,num_items)
  ***********************************************************************/
 ARRAY_T* extract_subarray(ARRAY_T* array, const int start, const int end) {
+  int i, j;
   if (start >= array->num_items) {
     die(
       "Error in extract_array. The staring position (%d)\n"
@@ -78,9 +101,7 @@ ARRAY_T* extract_subarray(ARRAY_T* array, const int start, const int end) {
   }
 
   ARRAY_T* new_array = allocate_array(end - start);
-  int i = 0;
-  int j = 0;
-  for (i = start; i < end; ++i) {
+  for (i = start, j = 0; i < end; ++i) {
     set_array_item(j, get_array_item(i, array), new_array);
     ++j;
   }
@@ -180,7 +201,7 @@ void set_array_item_defcheck
   array->items[index] = value;
 }
 
-void incr_array_item
+void incr_array_item_defcheck
   (int      index,
    ATYPE    value,
    ARRAY_T* array)
@@ -465,6 +486,21 @@ ATYPE array_total
 
   for (i_item = 0; i_item < num_items; i_item++) {
     total += get_array_item(i_item, array);
+  }
+  return(total);
+}
+
+/***********************************************************************
+ * Compute the sum of the elements in a subarray
+ ***********************************************************************/
+ATYPE total_subarray(int start_index, int length, ARRAY_T* array) {
+  ATYPE total;
+  int i;
+
+  /* Compute the total. */
+  total = 0.0;
+  for (i = start_index; i < start_index + length; i++) {
+    total += get_array_item(i, array);
   }
   return(total);
 }

@@ -11,7 +11,6 @@
 #include <stdio.h>
 #include "check-cisml.h"
 #include "../cisml.h"
-#include "../hash_alph.h"
 
 /*******************************************************************
  * This functions tests the functions related to the cisml pattern
@@ -718,17 +717,13 @@ START_TEST(test_cisml_readwrite) {
 END_TEST
 
 static void setup (void) {
-  // Setup alphabet hash tables from MEME
-  // Needed for invcomp_dna()
-  setup_hash_alph(DNAB);
-  setalph(0);
 }
 
 static void teardown (void) {
 }
 
 Suite *make_cisml_suite (void) {
-  Suite *s = suite_create("\nUnit tests for cisml\n");
+  Suite *s = suite_create("cisml");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_pattern);

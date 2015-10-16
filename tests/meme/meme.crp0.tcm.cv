@@ -49,14 +49,14 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/crp0.s -oc results/meme18 -mod tcm -dna -revcomp -nmotifs 2 -objfun cv -w 18 -ctfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
+command: meme common/crp0.s -oc results/meme9 -mod tcm -dna -revcomp -nmotifs 2 -objfun cv -w 18 -ctfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  Cross-validated mHG
-width:  minw=           18    maxw=           18    minic=        0.00
+width:  minw=           18    maxw=           18
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       50    wnsites=       0.8
-theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+theta:  spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
@@ -348,7 +348,7 @@ G[CG]GCGT[AG]G[GT]G[GT][CG]AA[AG]GA[CG]
 
 
 
-Time  0.09 secs.
+Time  0.10 secs.
 
 ********************************************************************************
 
@@ -389,9 +389,9 @@ tdc                              1.38e-03  78_[+1(4.94e-06)]_9
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

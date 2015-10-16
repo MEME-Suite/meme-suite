@@ -16,6 +16,7 @@
  * gapless alignment of two sequences (ie two seeds). */
 
 static void create_diff_cols (
+  ALPH_T *alph, // alphabet
   char *seed1,     ///< A seed's string representation
   char *seed2,     ///< Another seed's string representation
   int offset,      ///< The number of characters that seed1 is shifted to the
@@ -60,6 +61,7 @@ static void create_diff_cols (
  * seeds under the implicit alignment determined by this function.
  */
 SEED_DIFFS *get_seed_diffs (
+  ALPH_T *alph,
   char *old_seed,    ///< String representation of the old seed
   char *new_seed,    ///< String representation of the new seed
   int lmap[MAXALPH][MAXALPH] ///< Log freq x letter map (used for generating
@@ -143,7 +145,7 @@ SEED_DIFFS *get_seed_diffs (
   int **diff_cols = NULL;
   int *diff_idxs = NULL;
   int n_diffs = 0;
-  create_diff_cols(new_seed, old_seed, new_seed_best_off, lmap,
+  create_diff_cols(alph, new_seed, old_seed, new_seed_best_off, lmap,
                    diff_cols, diff_idxs, &diff_cols, &diff_idxs, &n_diffs);
 
   assert(n_diffs == best_n_diffs);
@@ -288,6 +290,7 @@ void get_seed_lengths (
  * time.
  */
 static void create_diff_cols (
+  ALPH_T *alph, // alphabet
   char *new_seed,    ///< A seed's string representation
   char *old_seed,       ///< Another seed's string representation
   int offset,        ///< The number of characters that new_seed is shifted to the
@@ -326,8 +329,8 @@ static void create_diff_cols (
   // Get the integer-encoded representation of each of the seeds (offset and
   // non-offset):
   int non_off_len, off_len;
-  char *off_enc = to_e_seed(seed_off, &off_len);
-  char *non_off_enc = to_e_seed(seed_no_off, &non_off_len);
+  uint8_t *off_enc = to_e_seed(alph, seed_off, &off_len);
+  uint8_t *non_off_enc = to_e_seed(alph, seed_no_off, &non_off_len);
 
   // An array of zeros is required for generating "difference columns":
   static int zero_vector[MAXALPH];

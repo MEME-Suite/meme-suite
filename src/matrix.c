@@ -153,7 +153,7 @@ void remove_matrix_row
  * Remove one column from a matrix.
  **************************************************************************/
 void remove_matrix_col
-  (int        row_index,
+  (int        col_index,
    MATRIX_T*  matrix)
 {
   int i_row;
@@ -161,7 +161,7 @@ void remove_matrix_col
 
   num_rows = get_num_rows(matrix);
   for (i_row = 0; i_row < num_rows; i_row++) {
-    remove_array_item(row_index, get_matrix_row(i_row, matrix));
+    remove_array_item(col_index, get_matrix_row(i_row, matrix));
   }
 
   (matrix->num_cols)--;
@@ -357,6 +357,31 @@ ARRAY_T* get_matrix_column
 }
 
 /***********************************************************************
+ * Get a copy of a column from a matrix.
+ *
+ * Copies the column into the passed array resizing the array if needed.
+ ***********************************************************************/
+ARRAY_T* get_matrix_column2
+  (int       i_col,
+   ARRAY_T* buffer,
+   MATRIX_T* matrix)
+{
+  int i_row;
+  int num_rows;
+
+  /* Allocate space for the copy of the column. */
+  num_rows = get_num_rows(matrix);
+  if (get_array_length(buffer) != num_rows) resize_array(buffer, num_rows);
+
+  /* Copy elements of the column into an array. */
+  for (i_row = 0; i_row < num_rows; i_row++) {
+    set_array_item(i_row, get_matrix_cell(i_row, i_col, matrix), buffer);
+  }
+
+  return buffer;
+}
+
+/***********************************************************************
  * Set a column in a matrix.
  ***********************************************************************/
 void set_matrix_column
@@ -373,7 +398,6 @@ void set_matrix_column
     set_matrix_cell(i_row, i_col, get_array_item(i_row, column), matrix);
   }
 }
-
 
 
 /***********************************************************************
@@ -1312,7 +1336,66 @@ void shuffle_matrix
 }
 
 /*****************************************************************************
- * Randomly shuffle the rows or columns of a matrix. If the boolean cols is TRUE * shuffle the columns else shuffle the rows
+ * Swap two rows in the matrix.
+ *****************************************************************************/
+static inline void swap_rows(MATRIX_T *matrix, int row1, int row2) {
+  MTYPE temp;
+  int i;
+  if (row1 == row2) return;
+  for (i = 0; i < matrix->num_cols; i++) {
+    // swap matrix cells
+    temp = get_matrix_cell(row1, i, matrix);
+    set_matrix_cell(row1, i, get_matrix_cell(row2, i, matrix), matrix);
+    set_matrix_cell(row2, i, temp, matrix);
+  }
+}
+
+/*****************************************************************************
+ * Swap two columns in the matrix.
+ *****************************************************************************/
+static inline void swap_columns(MATRIX_T *matrix, int col1, int col2) {
+  MTYPE temp;
+  int i;
+  if (col1 == col2) return;
+  for (i = 0; i < matrix->num_rows; i++) {
+    // swap matrix cells
+    temp = get_matrix_cell(i, col1, matrix);
+    set_matrix_cell(i, col1, get_matrix_cell(i, col2, matrix), matrix);
+    set_matrix_cell(i, col2, temp, matrix);
+  }
+}
+
+/*****************************************************************************
+ * Rearrange the first count rows or columns to the ordering specified by
+ * permutation.
+ *
+ * Note that permutation is used temporarily to record which columns are in
+ * their correct position so it must be writeable.
+ *
+ *****************************************************************************/
+void permute_matrix(MATRIX_T *matrix, bool cols, int *permutation, int count) {
+  int i, pos;
+  for (i = 0; i < count; i++) {
+    // skip columns already in position
+    while (i < count && permutation[i] < 0) i++;
+    pos = i;
+    // swap columns in a chain
+    while (permutation[pos] != i) {
+      if (cols) swap_columns(matrix, pos, permutation[pos]);
+      else swap_rows(matrix, pos, permutation[pos]);
+      pos = permutation[pos];
+      permutation[pos] = -(permutation[pos] + 1); // mark column as correctly positioned
+    }
+  }
+  // undo the marking of the columns so permutation can be used again
+  for (i = 0; i < count; i++) {
+    if (permutation[i] < 0) permutation[i] = -(permutation[i] + 1);
+  }
+}
+
+/*****************************************************************************
+ * Randomly shuffle the rows or columns of a matrix. If the boolean cols is TRUE
+ * shuffle the columns else shuffle the rows
  *****************************************************************************/
 void shuffle_matrix_cols
   (MATRIX_T* matrix, BOOLEAN_T cols)

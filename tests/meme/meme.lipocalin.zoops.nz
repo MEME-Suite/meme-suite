@@ -47,10 +47,10 @@ command: meme common/lipocalin.s -oc results/meme35 -mod zoops -protein -nmotifs
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  Noise-injected mHG
-width:  minw=            8    maxw=           30    minic=        0.00
+width:  minw=            8    maxw=           30
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=        5    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
+theta:  spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=            8130    maxiter=        50
         distance=    1e-05
@@ -193,7 +193,7 @@ TD[YN][KDE][NKT][YF][ALI][ILMV][AFGNQ][YCH]
 
 
 
-Time  0.53 secs.
+Time  0.54 secs.
 
 ********************************************************************************
 
@@ -343,7 +343,7 @@ W[HWY][EAT][IMV][AI][KL][AKLY][PDS][DLNP][EKS][GNRV][EL][KFN][ILQY][GEQ][DK][CN]
 
 
 
-Time  0.91 secs.
+Time  0.92 secs.
 
 ********************************************************************************
 
@@ -372,9 +372,9 @@ MUP2_MOUSE                       1.72e-17  36_[2(1.48e-14)]_54_[1(9.80e-10)]_\
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

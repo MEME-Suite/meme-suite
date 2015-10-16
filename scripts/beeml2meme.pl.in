@@ -11,6 +11,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
+use Alphabet qw(dna);
 use MotifUtils qw(matrix_to_intern intern_to_meme read_background_file);
 
 use Fcntl qw(O_RDONLY);
@@ -53,7 +54,7 @@ pod2usage("A matrix file must be specified for the conversion.") unless @ARGV;
 pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 
 # read the background file
-my %bg = &read_background_file(1, $bg_file);
+my %bg = &read_background_file(&dna(), $bg_file);
 
 # load UNIPROBE IDs from scrape of http://the_brain.bwh.harvard.edu/uniprobe/browse.php
 my %id_index;

@@ -9,7 +9,7 @@
 
 
 #include "seed.h"
-#include "hash_alph.h"
+#include "alphabet.h"
 #include <assert.h>
 
 #define trace(Y)     fprintf(stderr,Y)
@@ -109,20 +109,21 @@ double get_seed_score(
  *
  * \return The e_seed for the input seed.
  */
-char *get_e_seed(
+uint8_t *get_e_seed(
+  ALPH_T *alph,
   SEED *seed         ///< The seed object whose e_seed is being retrieved.
 )
 {
   int w = get_width(seed);
   // Allocate memory:
-  char *e_seed = NULL;
-  Resize(e_seed, w, char);
+  uint8_t *e_seed = NULL;
+  Resize(e_seed, w, uint8_t);
 
   // Perform conversion:
   int seed_idx;
   for (seed_idx = 0; seed_idx < w; seed_idx++) {
     char lett = (seed->str_seed)[seed_idx];
-    char e_lett = (char)hash(lett);
+    uint8_t e_lett = alph_encode(alph, lett);
     e_seed[seed_idx] = e_lett;
   }
 
@@ -276,8 +277,9 @@ int get_width(
  * here, and it is the caller's responsibility to later free that memory.
  */
 char *to_str_seed(
-  char *e_seed,      ///< Integer encoded representation.
-  int w              ///< The length of the string.
+  ALPH_T *alph,      // alphabet
+  uint8_t *e_seed,   // Integer encoded representation.
+  int w              // The length of the string.
 )
 {
   char *str_seed = NULL;
@@ -285,7 +287,7 @@ char *to_str_seed(
 
   int seed_idx;
   for (seed_idx = 0; seed_idx < w; seed_idx++) {
-    str_seed[seed_idx] = unhash(e_seed[seed_idx]);
+    str_seed[seed_idx] = alph_char(alph, e_seed[seed_idx]);
   }
   str_seed[w] = '\0';
   return str_seed;
@@ -299,18 +301,19 @@ char *to_str_seed(
  * the length of the seed in the given parameter and returning the integer
  * array.
  */
-char *to_e_seed (
+uint8_t *to_e_seed (
+  ALPH_T *alph,
   char *str_seed,    ///< ASCII representation
   int *seed_len      ///< The length of the resulting e_seed
 )
 {
-  char *e_seed = NULL;
+  uint8_t *e_seed = NULL;
   *seed_len = strlen(str_seed);
-  Resize(e_seed, *seed_len, char);
+  Resize(e_seed, *seed_len, uint8_t);
 
   int seed_idx;
   for (seed_idx = 0; seed_idx < *seed_len; seed_idx++) {
-    e_seed[seed_idx] = hash(str_seed[seed_idx]);
+    e_seed[seed_idx] = alph_encode(alph, str_seed[seed_idx]);
   }
 
   return e_seed;

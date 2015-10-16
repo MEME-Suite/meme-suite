@@ -8,10 +8,13 @@ package MotifUtils;
 use strict;
 use warnings;
 
+
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT_OK = qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme intern_to_pspm read_background_file meme_header motif_id motif_width parse_double round motif_corr);
+our @EXPORT_OK = qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme load_alphabet read_background_file meme_header motif_id motif_width parse_double round);
 
+use Alphabet qw(dna protein);
+use Fcntl qw(O_RDONLY);
 use POSIX qw(strtod);
 
 ##############################################################################
@@ -71,37 +74,6 @@ use POSIX qw(strtod);
 #
 #
 
-
-##############################################################################
-# lookup tables
-##############################################################################
-my @dna_alphabet = qw(A C G T);
-my @dna_iupac = qw(A C M G R S V T W Y H K D B N); #ordered by bit value
-my %dna_bits = ('A' => 1, 'C' => 2, 'G' => 4, 'T' => 8, 'U' => 8, 'R' => 5, 
-  'Y' => 10, 'M' => 3, 'K' => 12, 'W' => 9, 'S' => 6, 'B' => 14, 'D' => 13, 
-  'H' => 11, 'V' => 7, 'N' => 15);
-my $dna_ic = 2;
-
-my @protein_alphabet = qw(A C D E F G H I K L M N P Q R S T V W Y);
-my @protein_iupac = qw(A C D E F G H I K L M N P Q R S T V W Y B Z X);
-my %protein_bits = ('A' => 1, 'C' => 2, 'D' => 4, 'E' => 8, 'F' => 16, 
-  'G' => 32, 'H' => 64, 'I' => 128, 'K' => 256, 'L' => 512, 'M' => 1024, 
-  'N' => 2048, 'P' => 4096, 'Q' => 8192, 'R' => 16384, 'S' => 32768, 
-  'T' => 65536, 'V' => 131072, 'W' => 262144, 'Y' => 524288, 
-  'B' => 2052, # D or N
-  'Z' => 8200, # E or Q
-  'X' => 1048575 # any
-);
-my %protein_lookup = (1 => 'A', 2 => 'C', 4 => 'D', 8 => 'E', 16 => 'F', 
-  32 => 'G', 64 => 'H', 128 => 'I', 256 => 'K', 512 => 'L', 1024 => 'M', 
-  2048 => 'N', 4097 => 'P', 8192 => 'Q', 16284 => 'R', 32768 => 'S', 
-  65536 => 'T', 131072 => 'V', 262144 => 'W', 524288 => 'Y', 2052 => 'B',
-  8200 => 'Z', 1048575 => 'X');
-
-my $protein_ic = log(20) / log(2);
-
-my $LN2 = log(2);
-
 ##############################################################################
 # public functions
 ##############################################################################
@@ -123,7 +95,7 @@ my $LN2 = log(2);
 #   );
 #
 # Parameters
-#  bg                 - a reference to the background model also defines if the motif is dna or protein
+#  bg                 - a reference to the background model also defines the alphabet
 #  sequence samples   - one or more iupac sequences seperated by newlines.
 #  sites per sample   - the number of sites attributed to each sample;
 #  pseudo total       - a pseudocount that is distributed according to the background model
@@ -138,21 +110,11 @@ my $LN2 = log(2);
 sub seq_to_intern {
   my ($bg, $seq_lines, $sites_per_sample, $pseudo_total, %opt) = @_;
   my ($id, $alt, $strands, $url, $also) = ($opt{id}, $opt{alt}, $opt{strands}, $opt{url}, $opt{also});
-  $strands = ($bg->{dna} ? 2 : 1) unless defined $strands;
+  my $alph = $bg->{alph};
+  $strands = ($alph->has_complement() ? 2 : 1) unless defined $strands;
   $alt = '' unless defined($alt);
   # split the sequence lines into many sequences
   my @seqs = split(/\n/, $seq_lines);
-
-  #lookups
-  my %nums = ($bg->{dna} ? %dna_bits : %protein_bits);
-  my $any_bits = ($bg->{dna} ? $dna_bits{N} : $protein_bits{X});
-  if (defined($also)) {
-    for (my $i = 0; $i < length($also); $i++) {
-      $nums{substr($also, $i, 1)} = $any_bits;
-    }
-  }
-  my @residues = ($bg->{dna} ? @dna_alphabet : @protein_alphabet);
-  my $alpha = join('', keys(%nums));
 
   #keep track of errors related to parsing seq
   my @errors = ();
@@ -162,35 +124,34 @@ sub seq_to_intern {
   my $name = '';
 
   # get the dimensions
-  my $asize = scalar(@residues);
   my $width = 0;
 
   my $sample_count = 0;
   for (my $line = 0; $line < scalar(@seqs); $line++) {
-    my ($bitfields, $convert_errors) = seq_to_bitfield($seqs[$line], $alpha, \%nums, $any_bits, $line + 1);
-    next if (scalar(@{$bitfields}) == 0 && !@{$convert_errors}); #skip empty lines
+    my ($sets, $convert_errors) = seq_to_sets($seqs[$line], $alph, $also, $line + 1);
+    next if (scalar(@{$sets}) == 0 && !@{$convert_errors}); #skip empty lines
     push(@errors, @{$convert_errors});
     if ($width == 0) {
-      $width = scalar(@{$bitfields});
+      $width = scalar(@{$sets});
       if ($width > 0) { #usable line found
         #initilize matrix to all zeros
-        my $matrix_size = $asize * $width;
+        my $matrix_size = $alph->size_core() * $width;
         for (my $i = 0; $i < $matrix_size; $i++) {
           $matrix[$i] = 0;
         }
         #create a name (more accurate than intern_to_iupac for protein)
-        $name = bitfield_to_seq($bg->{dna}, $bitfields) unless $id;
+        $name = sets_to_seq($alph, $sets) unless $id;
       }
     }
-    if ($width == 0 || scalar(@{$bitfields})  != $width) { #skip bad lines
+    if ($width == 0 || scalar(@{$sets}) != $width) { #skip bad lines
       push(@errors, errmsg($line + 1, $seqs[$line], "Bad width. Sample skipped.", 0));
       next;
     }
     for (my $pos = 0; $pos < $width; $pos++) {
-      my $bits = $bitfields->[$pos];
-      my $fract = $sites_per_sample / bits_set($bits);
-      for (my $a = 0; $a < $asize; $a++) {
-        $matrix[$pos * $asize + $a] += $fract if ($bits & (1 << $a)); # apply seq
+      my $set = $sets->[$pos];
+      my $fract = $sites_per_sample / scalar(keys %{$set});
+      foreach my $sym ( keys %{$set} ) {
+        $matrix[$pos * $alph->size_core() + $alph->index($sym)] += $fract;
       }
     }
     $sample_count++;
@@ -208,12 +169,12 @@ sub seq_to_intern {
   my $motif_pspm = $motif{pspm};
 
   my $total = $sites + $pseudo_total;
-  for (my $a = 0; $a < $asize; $a++) {
-    my $residue = $residues[$a];
+  for (my $a = 0; $a < $alph->size_core(); $a++) {
+    my $residue = $alph->char($a);
     my $pseudo_count = $bg->{$residue} * $pseudo_total;
     $motif_pspm->{$residue} = [];
     for (my $pos = 0; $pos < $width; $pos++) {
-      $motif_pspm->{$residue}->[$pos] = ($pseudo_count + $matrix[$pos * $asize + $a]) / $total;
+      $motif_pspm->{$residue}->[$pos] = ($pseudo_count + $matrix[$pos * $alph->size_core() + $a]) / $total;
     }
   }
 
@@ -258,7 +219,8 @@ sub seq_to_intern {
 sub matrix_to_intern {
   my ($bg, $matrix, $orientation, $site_count, $pseudo_total, %opt) = @_;
   my ($id, $alt, $strands, $url, $rescale) = ($opt{id}, $opt{alt}, $opt{strands}, $opt{url}, $opt{rescale});
-  $strands = ($bg->{dna} ? 2 : 1) unless defined $strands;
+  my $alph = $bg->{alph};
+  $strands = ($alph->has_complement() ? 2 : 1) unless defined $strands;
   $alt = '' unless defined($alt);
   $rescale = 0 unless defined($rescale);
 
@@ -269,8 +231,7 @@ sub matrix_to_intern {
   my $motif_pspm = $motif{pspm};
   
   # lookups
-  my @residues = ($bg->{dna} ? @dna_alphabet : @protein_alphabet);
-  my $asize = scalar(@residues);
+  my $asize = $alph->size_core();
 
   # dimensions (set defaults)
   my $height = 0; 
@@ -373,14 +334,6 @@ sub matrix_to_intern {
   $motif{sites} = $site_count;
   $motif{width} = $height;
 
-  # initialize the counts with the pseudocounts
-  foreach my $residue (@residues) {
-    my $pseudocount = $bg->{$residue} * $pseudo_total;
-    for (my $i = 0; $i < $height; $i++) {
-      $motif_pspm->{$residue}->[$i] = $pseudocount;
-    }
-  }
-
   # normalise each row individually
   my $row_total = $site_count + $pseudo_total;
   for (my $y = 0; $y < $height; ++$y) {
@@ -398,11 +351,11 @@ sub matrix_to_intern {
     }
     # copy to motif
     for (my $x = 0; $x < $width; ++$x) {
-      my $residue = $residues[$x];
-      # add counts
-      $motif_pspm->{$residue}->[$y] += $matrix_array[$y*$width + $x] * $site_count;
-      # convert to probabilities
-      $motif_pspm->{$residue}->[$y] /= $row_total;
+      my $residue = $alph->char($x);
+      # calculate probabilities
+      my $count = $matrix_array[$y*$width + $x] * $site_count;
+      my $pseudocount = $bg->{$residue} * $pseudo_total;
+      $motif_pspm->{$residue}->[$y] = ($count + $pseudocount) / $row_total;
     }
   }
 
@@ -420,77 +373,47 @@ sub matrix_to_intern {
 #   $motif
 #   );
 #
-# Measures the eucledian distance between each motif position and each iupac letter
+# Measures the eucledian distance between each motif position and each alphabet letter
 # and selects the closest letter.
 #
 sub intern_to_iupac {
   my ($motif) = @_;
-  my %bg = %{$motif->{bg}};
-  my $sites = $motif->{sites};
-  my $pseudo = $motif->{pseudo};
-  my @residues = ($bg{dna} ? @dna_alphabet : @protein_alphabet);
-  my @iupac = ($bg{dna} ? @dna_iupac : @protein_iupac);
-  my %bits = ($bg{dna} ? %dna_bits : %protein_bits);
-  my $alpha_ic = ($bg{dna} ? $dna_ic : $protein_ic);
-  # for protein allowing ambiguous characters tends to result
-  # in a IUPAC motif of all Xs which is not very informative.
-  my $disable_ambiguous = not $bg{dna};
-
-  
-  #calculate iupac code ic's assuming same sites and background as motif
-  my @iupac_data = ();
-  foreach my $code (@iupac) {
-    my $set = $bits{$code};
-    my $counts = $sites / &bits_set($set);
-    my $ic = $alpha_ic;
-    my %probs;
-    my %fractions;
-    next if $disable_ambiguous and &bits_set($set) > 1;
-    for (my $r = 0; $r < scalar(@residues); $r++) {
-      my $residue = $residues[$r];
-      my $p = (($set & 1<<$r ? $counts : 0) + $bg{$residue} * $pseudo) / ($sites + $pseudo);
-      $probs{$residue} = $p;
-      $ic -= ($p ? ($p * (log($p) / $LN2)) : 0);
-    }
-    foreach my $residue (@residues) {
-      $fractions{$residue} = $probs{$residue} * $ic;
-    }
-    push(@iupac_data, {code => $code, fractions => \%fractions});
-  }
-
-
+  my $alph = $motif->{bg}->{alph};
   my $out = '';
-  for (my $i = 0; $i < $motif->{width}; $i++) {
-
-    # calculate stack ic
-    my $stack_ic = $alpha_ic;
-    for (my $a = 0; $a < scalar(@residues); $a++) {
-      my $residue = $residues[$a];
-      my $p = $motif->{pspm}->{$residue}->[$i];
-      next if $p == 0;
-      $stack_ic -= ($p * (log($p) / $LN2));
+  # create a list of frequencies for each possible alphabet letter
+  my @sym_options = ();
+  for (my $i = 0; $i < $alph->size_full(); $i++) {
+    my $sym = $alph->char($i);
+    my $set = $alph->comprise($sym);
+    my $freq = (1.0 / scalar(keys %{$set}));
+    my %freqs = ();
+    for (my $j = 0; $j < $alph->size_core(); $j++) {
+      my $a = $alph->char($j);
+      $freqs{$a} = ($set->{$a} ? $freq : 0);
     }
-
-    my $stack_fraction = $stack_ic / $alpha_ic;
-    my $best_ed = 100;
-    my $best_code = '?';
-    foreach my $data (@iupac_data) {
-      my $fractions = $data->{fractions};
-      my $ed = 0;
-      foreach my $residue (@residues) {
-        my $f1 = $motif->{pspm}->{$residue}->[$i] * $stack_fraction;
-        my $f2 = $fractions->{$residue};
-        $ed += ($f1 -$f2) ** 2
-      }
-      $ed = $ed ** 0.5;
-      if ($ed < $best_ed) {
-        $best_ed = $ed;
-        $best_code = $data->{code};
-      }
-    }
-    $out .= $best_code;
+    push(@sym_options, {sym => $sym, freqs => \%freqs});
   }
 
+  # determine the best match to each position
+  for (my $i = 0; $i < $motif->{width}; $i++) {
+    my $best_dist = 'inf';
+    my $best_sym = '?';
+    for (my $j = 0; $j < scalar(@sym_options); $j++) {
+      my $sym_opt = $sym_options[$j];
+      my $freqs = $sym_opt->{freqs};
+      my $dist = 0;
+      for (my $k = 0; $k < $alph->size_core(); $k++) {
+        my $a = $alph->char($k);
+        $dist += ($freqs->{$a} - $motif->{pssm}->{$a}->[$i]) ** 2;
+      }
+      $dist = $dist ** 0.5;
+      if ($dist < $best_dist) {
+        $best_dist = $dist;
+        $best_sym = $sym_opt->{sym};
+      }
+    }
+    $out .= $best_sym;
+  }
   return $out;
 }
 
@@ -510,29 +433,30 @@ sub intern_to_meme {
   my ($motif, $add_pssm, $add_pspm, $add_header) = @_;
 
   my %bg = %{$motif->{bg}};
-  my @residues = ($bg{dna} ? @dna_alphabet : @protein_alphabet);
+  my $alph = $bg{alph};
 
   my $output = "";
 
   #
   # get the text for the PSPM (and PSSM)
   #
-  my $log_odds = "log-odds matrix: alength= ".scalar(@residues).
+  my $log_odds = "log-odds matrix: alength= ".$alph->size_core().
       " w= ".$motif->{width}." E= ".$motif->{evalue}."\n";
-  my $letter_prob = "letter-probability matrix: alength= ".scalar(@residues).
+  my $letter_prob = "letter-probability matrix: alength= ".$alph->size_core().
       " w= ".$motif->{width}." nsites= ".$motif->{sites}." E= ".$motif->{evalue}."\n";
   for (my $i = 0; $i < $motif->{width}; $i++) {
-    foreach my $residue (@residues) {
+    for (my $j = 0; $j < $alph->size_core(); $j++) {
+      my $a = $alph->char($j);
       #get the probability
-      my $prob = $motif->{pspm}->{$residue}->[$i];
+      my $prob = $motif->{pspm}->{$a}->[$i];
       #append to the letter probability matrix
       $letter_prob .= sprintf("%10.6f\t", $prob);
       my $score;
       if ($motif->{pssm}) {
-        $score = $motif->{pssm}->{$residue}->[$i];
+        $score = $motif->{pssm}->{$a}->[$i];
       } else {
         #calculate the log odds as log of zero is undefined give it a value of -10000 (TODO check does this make sense)
-        $score = $prob > 0 ? round((log($prob/$bg{$residue}) / log(2.0)) * 100) : -10000;
+        $score = $prob > 0 ? round((log($prob/$bg{$a}) / log(2.0)) * 100) : -10000;
       }
       #append to the log odds matrix
       $log_odds .= sprintf("%6d\t", $score);
@@ -545,7 +469,7 @@ sub intern_to_meme {
 
   # Print the motif.
   $output .= meme_header($motif->{bg}, $motif->{strands}) if $add_header;
-  $output .= "MOTIF ".$motif->{id}." ".$motif->{alt}."\n\n";
+  $output .= "MOTIF ".$motif->{id}.(defined($motif->{alt}) ? " ".$motif->{alt} : "")."\n\n";
   $output .= $log_odds if ($add_pssm);
   $output .= $letter_prob if ($add_pspm);
   $output .= "URL ".$motif->{url}."\n\n" if ($motif->{url});
@@ -553,54 +477,22 @@ sub intern_to_meme {
   return($output);
 }
 
-#
-# intern_to_pspm(
-#   $motif
-#   );
-#
-#   Returns a motif pspm section suitable for passing to javascript
-#
-sub intern_to_pspm {
-  my ($motif) = @_;
 
-  my %bg = %{$motif->{bg}};
-  my @residues = ($bg{dna} ? @dna_alphabet : @protein_alphabet);
-
-  my $letter_prob = "letter-probability matrix: alength= ".scalar(@residues).
-      " w= ".$motif->{width}." nsites= ".$motif->{sites}." E= ".$motif->{evalue}."\n";
-  for (my $i = 0; $i < $motif->{width}; $i++) {
-    foreach my $residue (@residues) {
-      #get the probability
-      my $prob = $motif->{pspm}->{$residue}->[$i];
-      #append to the letter probability matrix
-      $letter_prob .= sprintf("%10.6f\t", $prob);
-    }
-    $letter_prob .= "\n";
+#
+# load_alphabet()
+#
+# Loads an alphabet using the default to pick DNA or Protein when
+# no alphabet file is specified.
+#
+sub load_alphabet {
+  my ($default_dna, $file) = @_;
+  if (defined($file)) {
+    return new Alphabet($file);
+  } elsif ($default_dna) {
+    return dna();
+  } else {
+    return protein();
   }
-  $letter_prob .= "\n";
-
-  return $letter_prob;
-}
-
-#
-# intern_to_bg(
-#   $motif
-#   );
-#
-#   Return a motif background suitable for passing to javascript
-#
-sub intern_to_bg {
-  my ($motif) = @_;
-
-  my $output = '';
-  my %bg = %{$motif->{bg}};
-  my @residues = ($bg{dna} ? @dna_alphabet : @protein_alphabet);
-
-  foreach my $residue (@residues) {
-    $output .= sprintf("%s %.5f ", $residue, $bg{$residue});
-  }
-
-  return $output;
 }
 
 #
@@ -614,20 +506,19 @@ sub intern_to_bg {
 # Returns background as a hash.
 #
 sub read_background_file {
-  my ($is_dna, $bg_file) = @_;
+  my ($alph, $bg_file) = @_;
 
   # get the letters in the alphabet 
-  my @letters = ($is_dna ? @dna_alphabet : @protein_alphabet);
-  my $alph_length = scalar @letters;
-  my (%bg, $a, $f);
+  my (%bg);
 
-  $bg{dna} = $is_dna;
+  $bg{alph} = $alph;
 
   # initialize the background to uniform if no file given
   if (! defined $bg_file) {
     $bg{source} = "uniform background";
-    foreach $a (@letters) {
-      $bg{$a} = 1.0/$alph_length;
+    my $freq = 1.0 / $alph->size_core();
+    for (my $i = 0; $i < $alph->size_core(); $i++) {
+      $bg{$alph->char($i)} = $freq;
     }
     return(%bg);
   }
@@ -637,86 +528,26 @@ sub read_background_file {
   open(BG_FILE, $bg_file) || die("Can't open $bg_file.\n");
   my $total_bg = 0;
   while (<BG_FILE>) {
-    next if (/^#/);      		# skip comments
-    ($a, $f) = split;
-    next unless (length($a) == 1);	# skip higher order model
-    $a =~ y/a-z/A-Z/;
-    $bg{$a} = $f;
+    next if (/^#/); # skip comments
+    my ($a, $f) = split;
+    next unless (length($a) == 1); # skip higher order model
+    die("Symbol '$a' is not a core alphabet symbol") unless($alph->is_core($a));
+    my $real_a = $alph->encode($a);
+    die("Symbol '$a' equates to '$real_a' in this alphabet and another equalivent symbol has already been seen") if exists $bg{$real_a};
+    $bg{$real_a} = $f;
     $total_bg += $f;
   }
   close BG_FILE;
 
   # make sure they sum to 1 by normalizing
-  foreach my $key (@letters) {
-    die ("The letter '$key' was not given a value in the background file: $bg_file\n")
-      unless (defined $bg{$key});
-    $bg{$key} /= $total_bg;
+  for (my $i = 0; $i < $alph->size_core(); $i++) {
+    my $a = $alph->char($i);
+    die("The letter '$a' was not given a value in the background file: $bg_file\n") unless exists $bg{$a};
+    $bg{$a} /= $total_bg;
   }
 
   return(%bg);
 }  # background file
-
-#
-# motif_corr(
-#   @motifs
-#   );
-#
-#   Returns an array listing the correlation for each pair of 
-#   motifs. The correlation of the ith motif with the jth motif is at position
-#   i * nmotifs + j.
-#
-#   In scalar context returns the correlation between the first 2 motifs.
-#
-#   Assumes all motifs have the same alphabet.
-#
-sub motif_corr {
-  my (@motifs) = @_;
-  return () unless (@motifs);
-  my @letters = ($motifs[0]->{bg}->{dna} ? @dna_alphabet : @protein_alphabet);
-  my $alpha_mean = 1 / scalar(@letters);
-  my @PCC = ();
-  for (my $m1 = 0; $m1 < scalar(@motifs); $m1++) {
-    for (my $m2 = 0; $m2 < $m1; $m2++) {
-      my $best_score = -1;
-      for (my $order = 0; $order < 2; $order++) {
-        my $motif1 = $motifs[($order ? $m1 : $m2)];
-        my $motif2 = $motifs[($order ? $m2 : $m1)];
-        my $m1w = $motif1->{width};
-        my $m2w = $motif2->{width};
-        my $shortw = ($m1w < $m2w ? $m1w : $m2w);
-        for (my $alignment = 0; $alignment < $m1w; $alignment++) {
-          my $sum = 0;
-          for (my $a1 = 0, my $a2 = $alignment; $a1 < $m1w && $a2 < $m2w; $a1++, $a2++) {
-            my $top = 0;
-            my $low1 = 0;
-            my $low2 = 0;
-            for (my $l = 0; $l < scalar(@letters); $l++) {
-              my $letter = $letters[$l];
-              my $x = $motif1->{pspm}->{$letter}->[$a1] - $alpha_mean;
-              my $y = $motif2->{pspm}->{$letter}->[$a2] - $alpha_mean;
-              $top += $x * $y;
-              $low1 += $x * $x;
-              $low2 += $y * $y;
-            }
-            $sum += $top / sqrt($low1 * $low2);
-          }
-          my $score = $sum / $shortw;
-          $best_score = $score if ($score > $best_score);
-        }
-      }
-      $PCC[$m1 * scalar(@motifs) + $m2] = $best_score;
-      $PCC[$m2 * scalar(@motifs) + $m1] = $best_score;
-    }
-  }
-  for (my $m = 0; $m < scalar(@motifs); $m++) {
-    $PCC[$m * scalar(@motifs) + $m] = 1;
-  }
-  if (wantarray) {
-    return @PCC;
-  } else { # return the correleation between the first 2 motifs
-    return $PCC[1];
-  }
-}
 
 #
 # meme_header(
@@ -725,25 +556,28 @@ sub motif_corr {
 #   );
 #
 #   Returns the header part of minimal meme format.
-#   Strands is only used if the motif is dna and defaults to 2.
+#   Strands is only used if the alphabet is complementable and defaults to 2.
 #
 #
 sub meme_header {
   my ($bg, $strands) = @_;
-
-  $strands = 2 unless defined $strands and $strands == 1;
-
-  my @residues = ($bg->{dna} ? @dna_alphabet : @protein_alphabet);
-
+  my $alph = $bg->{alph};
+  $strands = 2 unless defined $strands;
   # Print the file MEME header.
   my $output;
-  $output = "MEME version 4.4\n\n";
-  $output .= "ALPHABET= ".join('',@residues)."\n\n";
-  $output .= "strands: +\n\n" if ($bg->{dna} && $strands == 1);
-  $output .= "strands: + -\n\n" if ($bg->{dna} && $strands == 2);
+  $output = "MEME version 4\n\n";
+  $output .= $alph->to_text() . "\n";
+  if ($alph->has_complement()) {
+    if ($strands == 2) {
+      $output .= "strands: + -\n\n";
+    } else {
+      $output .= "strands: +\n\n";
+    }
+  }
   $output .= "Background letter frequencies (from " . ($bg->{source} ? $bg->{source} : "unknown source") . "):\n";
-  foreach my $residue (@residues) {
-    $output .= sprintf("%s %.5f ", $residue, $bg->{$residue});
+  for (my $i = 0; $i < $alph->size_core(); $i++) {
+    my $a = $alph->char($i);
+    $output .= sprintf("%s %.5f ", $a, $bg->{$a});
   }
   $output .= "\n\n";
   return($output);
@@ -824,12 +658,12 @@ sub transpose_matrix {
 }
 
 #
-# seq_to_bitfield
+# seq_to_sets
 #
-# returns an array of bitfields representing the sequence.
+# returns an array of sets representing the sequence.
 #
-sub seq_to_bitfield {
-  my ($seq, $alpha, $nums, $any_bits, $lineno) = @_;
+sub seq_to_sets {
+  my ($seq, $alph, $also, $lineno) = @_;
 
   #error positions for making error msg
   my @unrecognised = ();
@@ -837,24 +671,27 @@ sub seq_to_bitfield {
   my @unexpected_close = ();
   my @nocontent = ();
 
-  #parse the iupac codes and bracket expressions into an array of bitfields
-  my @bitfields = ();
+  #parse the iupac codes and bracket expressions into an array of sets
+  my @sets = ();
 
   my @chars = split(//, $seq);
   my $inside_bracket = 0;
-  my $bracket_value;
+  my %bracket_value = ();
   my $bracket_start;
-  my $bracket_negate;
+  my $bracket_negate = 0;
+  my %empty_set = ();
   for (my $i = 0; $i < scalar(@chars); $i++) {
     my $char = $chars[$i];
     if (!$inside_bracket) { #not inside a bracket expression
       if ($char eq '[') { #found the start of a bracket expression
         $inside_bracket = 1;
-        $bracket_value = 0;
+        %bracket_value = ();
         $bracket_start = $i;
         $bracket_negate = 0;
-      } elsif ($char =~ m/^([\Q$alpha\E])$/i) { #found a normal character
-        push(@bitfields, $nums->{uc($1)}); #add it to the bitfields
+      } elsif (defined($also) && $char =~ m/^[\Q$also\E]$/) { # found an additional wildcard
+        push(@sets, $alph->negate_set(\%empty_set));
+      } elsif ($alph->is_known($char)) { #found a normal character
+        push(@sets, $alph->comprise($char)); #add it to the sets
       } elsif ($char =~ m/^\s$/i) { #found whitespace
          #ignore
       } elsif ($char eq ']') { #misplaced bracket 
@@ -863,18 +700,24 @@ sub seq_to_bitfield {
         push(@unrecognised, $i); #add error
       }
     } else { #inside a bracket expression
-      if ($char eq ']') { #found the end of a bracket expression
+      if ($bracket_start == ($i - 1) && $char eq '^') { #negate bracket expression
+        $bracket_negate = 1;
+      } elsif ($char eq ']') { #found the end of a bracket expression
         $inside_bracket = 0;
-        if ($bracket_value > 0) { #bracket had content so add it to the bitfields
-          $bracket_value = ~$bracket_value & $any_bits if ($bracket_negate); #negated class
-          push(@bitfields, $bracket_value);
+        %bracket_value = %{$alph->negate_set(\%bracket_value)} if ($bracket_negate);
+        if (%bracket_value) { #bracket had content so add it to the sets
+          my %copy = %bracket_value;
+          push(@sets, \%copy);
         } else { #no valid characters within the bracket expression
           push(@nocontent, $bracket_start);
         }
-      } elsif ($char eq '^' and $i==$bracket_start+1) { #negated character class
-        $bracket_negate = 1;
-      } elsif ($char =~ m/^([\Q$alpha\E])$/i) { #found a normal character
-        $bracket_value |= $nums->{uc($1)}; #add to the set of options that the bracket expression could equal
+      } elsif (defined($also) && $char =~ m/^[\Q$also\E]$/) { # found an additional wildcard
+        my $set = $alph->negate_set(\%empty_set);
+        @bracket_value{keys %{$set}} = values %{$set};
+      } elsif ($alph->is_known($char)) { #found a normal character
+        #add to the set of options that the bracket expression could equal
+        my $set = $alph->comprise($char);
+        @bracket_value{keys %{$set}} = values %{$set};
       } elsif ($char =~ m/^\s$/i) { #found whitespace
         #ignore
       } elsif ($char eq '[') { #misplaced bracket
@@ -885,8 +728,8 @@ sub seq_to_bitfield {
     }
   }
   if ($inside_bracket) { #missing close bracket
-    if ($bracket_value > 0) { #bracket had content so add it to the bitfields
-      push(@bitfields, $bracket_value);
+    if (%bracket_value) { #bracket had content so add it to the sets
+      push(@sets, \%bracket_value);
     } else { #no valid characters within the bracket expression
       push(@nocontent, $bracket_start); #add error
     }
@@ -897,7 +740,7 @@ sub seq_to_bitfield {
   push(@errors, errmsg($lineno, $seq, "Unexpected '['", @unexpected_open));
   push(@errors, errmsg($lineno, $seq, "No content in '[...]'", @nocontent));
   push(@errors, errmsg($lineno, $seq, "Missing ']'", $bracket_start)) if $inside_bracket;
-  return (\@bitfields, \@errors);
+  return (\@sets, \@errors);
 }
 
 #
@@ -923,56 +766,16 @@ sub errmsg {
 }
 
 #
-# bitfield_to_seq
+# sets_to_seq
 #
-# Converts an array of bitfields into a equalivent sequence making use of IUPAC codes and regular expression bracket expressions.
+# Converts an array of sets into a equalivent sequence making use of IUPAC codes and regular expression bracket expressions.
 #
-sub bitfield_to_seq {
-  my ($is_dna, $bitfields) = @_;
-  my $width = scalar(@{$bitfields});
+sub sets_to_seq {
+  my ($alph, $sets) = @_;
   # generate a seq
-  my $seq = "";
-  if ($is_dna) {
-    # it's easy for dna because there's an iupac code for every possible combination
-    for (my $i = 0; $i < $width; $i++) {
-      $seq .= $dna_iupac[$bitfields->[$i] - 1]; #arrays index from zero...
-    }
-  } else {
-    my $asize = scalar(@protein_alphabet);
-    # for protein there are only 3 special codes which do not cover every combination 
-    for (my $i = 0; $i < $width; $i++) {
-      my $bits = $bitfields->[$i];
-      my $guess = $protein_lookup{$bits}; # attempt to find a single code
-      if ($guess) {
-        $seq .= $guess;
-      } else { #some combination will be needed
-        my $hasB = !(~$bits & $protein_bits{'B'});
-        my $hasZ = !(~$bits & $protein_bits{'Z'});
-        $bits &= ~$protein_bits{'B'} if $hasB; #turn off bits for B
-        $bits &= ~$protein_bits{'Z'} if $hasZ; #turn off bits for Z
-        $seq .= '[';
-        for (my $j = 0; $j < $asize; $j++) {
-          $seq .= $protein_alphabet[$j] if ($bits & (1 << $j));
-        }
-        $seq .= 'B' if $hasB;
-        $seq .= 'Z' if $hasZ;
-        $seq .= ']';
-      }
-    }
+  my $seq = '';
+  for (my $i = 0; $i < scalar(@{$sets}); $i++) {
+    $seq .= $alph->regex($sets->[$i]);
   }
   return $seq;
-}
-
-#
-# bits
-#
-# returns the number of set bits
-#
-sub bits_set {
-  my $num = shift;
-  my $count = 0;
-  for (; $num > 0; $num = $num>>1) {
-    ++$count if ($num & 1);
-  }
-  return $count;
 }

@@ -44,9 +44,11 @@ OBSOLETE_PROGS = \
   tree
 
 USELESS_PROGS = \
+  alph-in \
   clustalw-io \
   fasta-io \
-  mhmm-io
+  mhmm-io \
+  xlate-in
 
 PROGS = \
   alphtype \
@@ -60,6 +62,7 @@ PROGS = \
   compute-uniform-priors \
   create-priors \
   fasta-get-markov \
+  fasta-shuffle-letters \
   fimo \
   fisher_exact \
   fitevd \
@@ -74,9 +77,11 @@ PROGS = \
 	import-html-template \
   llr \
   mast \
-  mast2txt \
   mcast \
+  meme2alph \
   meme2images \
+  meme2meme \
+  motif-shuffle-columns \
   motiph \
   pmp_bf \
   ramen \
@@ -109,10 +114,10 @@ libcommon_la_LIBADD = \
 
 libcommon_la_SOURCES = \
   alignment.c \
+  alph-in.c \
   alphabet.c \
   array.c \
   array-list.c \
-  background.c \
   binary-search.c \
   binomial.c \
   build-hmm.c \
@@ -129,13 +134,13 @@ libcommon_la_SOURCES = \
   fasta-io.c \
   fitevd.c \
   gendb.c \
-  hash_alph.c \
   hash_table.c \
   heap.c \
   html-data.c \
   io.c \
   json-checker.c \
   json-reader.c \
+  json-writer.c \
   karlin.c \
   linked-list.c \
   log-hmm.c \
@@ -166,6 +171,7 @@ libcommon_la_SOURCES = \
   order.c \
   data-block.c \
   data-block-reader.c \
+  parser-message.c \
   prior-reader-from-psp.c \
   prior-reader-from-wig.c \
   prior-dist.c \
@@ -199,12 +205,17 @@ libcommon_la_SOURCES = \
   utils.c \
   wiggle-reader.c \
   write-mhmm.c \
+  xlate-in.c \
   xml-out.c \
   xml-util.c
 
 alphtype_CFLAGS = $(AM_CFLAGS)
 alphtype_LDADD = libcommon.la
 alphtype_SOURCES = alphtype.c
+
+alph_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+alph_in_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+alph_in_SOURCES = alph-in.c parser-message.c
 
 # Describe the source files and build options for each executable
 ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
@@ -213,7 +224,7 @@ ama_SOURCES = \
   ama.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c ramen_scan.c html-monolith.c json-writer.c fisher_exact.c
+ame_SOURCES = ame.c ramen_scan.c html-monolith.c fisher_exact.c
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
@@ -222,7 +233,7 @@ beadstring_SOURCES = beadstring.c
 
 centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-centrimo_SOURCES = centrimo.c html-monolith.c json-writer.c fisher_exact.c
+centrimo_SOURCES = centrimo.c html-monolith.c fisher_exact.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -259,8 +270,12 @@ draw_mhmm_SOURCES = \
   read-mhmm.c
 
 fasta_get_markov_CFLAGS = $(AM_CFLAGS)
-fasta_get_markov_LDADD = 
+fasta_get_markov_LDADD = libcommon.la
 fasta_get_markov_SOURCES = fasta-get-markov.c
+
+fasta_shuffle_letters_CFLAGS = $(AM_CFLAGS)
+fasta_shuffle_letters_LDADD = libcommon.la
+fasta_shuffle_letters_SOURCES = fasta-shuffle-letters.c ushuffle.c
 
 fasta_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_io_LDADD = libcommon.la
@@ -284,9 +299,7 @@ gendb_SOURCES = gendb.c
 
 getsisze_CFLAGS = $(AM_CFLAGS)
 getsize_LDADD = libcommon.la
-getsize_SOURCES = \
-  getsize.c \
-  ushuffle.c
+getsize_SOURCES = getsize.c
 
 glam2_CFLAGS = $(AM_CFLAGS)
 glam2_LDADD = libcommon.la
@@ -361,18 +374,21 @@ mast_SOURCES = \
   diagram.c \
   mast.c
 
-mast2txt_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-mast2txt_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-mast2txt_SOURCES = \
-  mast2txt.c
-
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
 mcast_SOURCES = mcast.c mcast-html.c
 
+meme2alph_CFLAGS = $(AM_CFLAGS)
+meme2alph_LDADD = libcommon.la
+meme2alph_SOURCES = meme2alph.c
+
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la
 meme2images_SOURCES = meme2images.c
+
+meme2meme_CFLAGS = $(AM_CFLAGS)
+meme2meme_LDADD = libcommon.la
+meme2meme_SOURCES = meme2meme.c
 
 mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmm_LDADD = libcommon.la 
@@ -393,6 +409,10 @@ mhmms_SOURCES = mhmms.c
 mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mhmmscan_LDADD = libcommon.la
 mhmmscan_SOURCES = mhmmscan.c
+
+motif_shuffle_columns_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+motif_shuffle_columns_LDADD = libcommon.la 
+motif_shuffle_columns_SOURCES = motif-shuffle-columns.c
 
 motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motiph_LDADD = libcommon.la 
@@ -423,11 +443,12 @@ spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 spamo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 spamo_SOURCES = \
   cisml-sax.c \
+  html-monolith.c \
   spamo.c \
-  spamo-cisml.c \
   spamo-matches.c \
   spamo-output.c \
   spamo-scan.c
+  #spamo-cisml.c
 
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 tomtom_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -457,6 +478,10 @@ remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
 remove_alignment_gaps_LDADD = libcommon.la -lm
 remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
 
+xlate_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+xlate_in_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+xlate_in_SOURCES = xlate-in.c parser-message.c
+
 xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXSLT_CFLAGS)
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
@@ -475,7 +500,6 @@ EXTRA_DIST = \
   ame.h \
   array.h \
   array-list.h \
-  background.h \
   banner.h \
   beadstring.h \
   beadstring-xml.h \
@@ -505,7 +529,6 @@ EXTRA_DIST = \
   fimo-html-string.h \
   fimo-output.h \
   fisher_exact.h \
-  fcodon.h \
   fitevd.h \
   gendb.h \
   general.h \
@@ -532,7 +555,6 @@ EXTRA_DIST = \
   glam2_util.h \
   glam2_version.h \
   gomo_highlight.h \
-  hash_alph.h \
   hash.h \
   hash_table.h \
   hash_table_string.h \
@@ -602,7 +624,6 @@ EXTRA_DIST = \
   pssm-distr.h \
   pssm.h \
   qvalue.h \
-  ramen.h \
   ramen_scan.h \
   ranksum_test.h \
   reservoir.h \

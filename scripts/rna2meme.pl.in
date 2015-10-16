@@ -9,6 +9,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
+use Alphabet qw(dna);
 use MotifUtils qw(matrix_to_intern intern_to_meme read_background_file);
 
 use Fcntl qw(O_RDONLY);
@@ -104,7 +105,7 @@ $fasta_file = shift(@ARGV);
 pod2usage("Only one FASTA file may be specified.") if @ARGV;
 
 # read the background file
-my %bg = &read_background_file(1, $bg_file); #should this be ACGU ?
+my %bg = &read_background_file(&dna(), $bg_file); #should this be ACGU ?
 
 my $fasta_fp;
 if ($fasta_file eq "-") {

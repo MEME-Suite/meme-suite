@@ -5,6 +5,8 @@
     <meta name="description" content="Motif Cluster Alignment and Search Tool (MCAST) output."/>
     <title>MCAST</title>
     <script type="text/javascript">
+      var site_url = "";
+
       var motifs = new Array();
       @motif_array@
 
@@ -27,7 +29,16 @@
       var drag_is_rc = undefined;
       //container
       var cont = null;
-      
+
+      /*
+       * $
+       *
+       * Shorthand function for getElementById
+       */
+      function $(el) {
+        return document.getElementById(el);
+      }
+
       function mouseCoords(ev) {
         ev = ev || window.event;
         if(ev.pageX || ev.pageY){ 
@@ -1162,7 +1173,8 @@
     <a name="top"/>
     <div class="pad1">
       <div class="prog_logo big">
-        <img src="mcast_icon.png" alt="MCAST Logo"/>
+        <img src="" alt="MCAST Logo" id="title_icon">
+        <script>$("title_icon").src = site_url + "/doc/images/mcast_icon.png";</script>
         <h1>MCAST</h1>
         <h2>Motif Cluster Alignment and Search Tool</h2>
       </div>

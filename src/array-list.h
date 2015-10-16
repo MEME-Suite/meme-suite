@@ -114,6 +114,12 @@ void arraylst_swap(int index1, int index2, ARRAYLST_T *arraylst);
 void *arraylst_get(int index, ARRAYLST_T *arraylst);
 
 /*
+ * arraylst_peek
+ * Gets the item at the last index. Returns NULL if no items.
+ */
+void *arraylst_peek(ARRAYLST_T *arraylst);
+
+/*
  * arraylst_remove_range
  * The items in the range are removed from the list
  * and the item in the smallest index is returned.

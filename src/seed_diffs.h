@@ -38,6 +38,7 @@ typedef struct seed_diffs {
 
 
 extern SEED_DIFFS *get_seed_diffs (
+  ALPH_T *alph, // alphabet
   char *old_seed,    ///< String representation of the old seed
   char *new_seed,    ///< String representation of the new seed
   int lmap[MAXALPH][MAXALPH] ///< Log freq x letter map (used for generating

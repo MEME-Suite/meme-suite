@@ -57,14 +57,14 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme21 -mod tcm -protein -nmotifs 2 -objfun cv -w 18 -ctfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
+command: meme common/adh.s -oc results/meme12 -mod tcm -protein -nmotifs 2 -objfun cv -w 18 -ctfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  Cross-validated mHG
-width:  minw=           18    maxw=           18    minic=        0.00
+width:  minw=           18    maxw=           18
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       50    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
+theta:  spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=           49980    maxiter=        50
         distance=    1e-05
@@ -294,7 +294,7 @@ KV[AV][LI][IV]TG[AG][AGS]SG[IL]G[KR][AE][IT][AV]K
 
 
 
-Time  0.39 secs.
+Time  0.40 secs.
 
 ********************************************************************************
 
@@ -548,9 +548,9 @@ YURA_MYXXA                       1.62e-08  177_[2(5.63e-12)]_63
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

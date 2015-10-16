@@ -10,12 +10,11 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabet, initial_cols, min_cols, max_cols;
+  var alphs, initial_cols, min_cols, max_cols;
+  alphs = null;
   if (sequences != null) {
-    if (!sequences.check()) return false;
-    alphabet = sequences.get_alphabet();
-  } else {
-    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
   }
   if (!check_job_details()) return false;
   if (!check_int_value("minimum aligned sequences", "min_seqs", 2, null, 2)) return false;

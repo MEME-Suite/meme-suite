@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -96,7 +96,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
           "-no_del_pseudo", noDeletePseudo,
           "-ins_pseudo", insertPseudo,
           "-no_ins_pseudo", noInsertPseudo);
-      if (!norc && seq.guessAlphabet() != Alphabet.PROTEIN) {
+      if (!norc && seq.guessAlphabet() != AlphStd.PROTEIN) {
         addArgs(args, "-rev_comp");
       }
       if (embed) addArgs(args, "-embed");
@@ -261,7 +261,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     return data;
   }
 
-  private static String argAlpha(Alphabet alph) {
+  private static String argAlpha(AlphStd alph) {
     if (alph == null) throw new IllegalArgumentException("Alphabet should not be null");
     switch (alph) {
       case DNA:

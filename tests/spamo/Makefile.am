@@ -11,10 +11,10 @@
 # These files should be included with the distribution.
 DATAFILES = \
   limits.fasta \
-  limits.xml \
+  limits.html \
   primary.meme \
   random.fasta \
-  random.xml \
+  random.html \
   secondary.meme
 
 

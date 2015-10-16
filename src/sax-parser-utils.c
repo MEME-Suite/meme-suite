@@ -137,6 +137,26 @@ const xmlChar** translate_attributes(ATTRBUF_T *buf, const xmlChar **attrs) {
 }
 
 /*****************************************************************************
+ * Compare a program version and a constant version
+ ****************************************************************************/
+int prog_version_cmp(const struct prog_version *version, const int major, const int minor, const int patch) {
+  if (version->major > major) {
+    return 1;
+  } else if (version->major == major) {
+    if (version->minor > minor) {
+      return 1;
+    } else if (version->minor == minor) {
+      if (version->patch > patch) {
+        return 1;
+      } else if (version->patch == patch) {
+        return 0;
+      }
+    }
+  }
+  return -1;
+}
+
+/*****************************************************************************
  * Load a string attribute when used with parse attributes. 
  * Expects that the data attribute should be a pointer to a string.
  * Note that users will need to duplicate the string should they wish to 
@@ -168,6 +188,22 @@ int ld_char(char *value, void *data) {
   }
   //set the value
   *((char*)data) = c;
+  return 0;
+}
+
+/*****************************************************************************
+ * Use with parse attributes to load a hexadecimal integer attribute.
+ * Expects that the data attribute should be a pointer to an integer.
+ ****************************************************************************/
+int ld_hex(char *value, void *data) {
+  long parsed_value;
+  char *end_ptr;
+  errno = 0;
+  parsed_value = strtol(value, &end_ptr, 16);
+  if (end_ptr == value) return -1;
+  if (errno) return errno;
+  if (parsed_value > INT_MAX || parsed_value < INT_MIN) return ERANGE;
+  *((int*)data) = (int)parsed_value;
   return 0;
 }
 
@@ -325,7 +361,7 @@ int ld_version(char *value, void *data) {
  * booleans to indicate if the attribute is required and booleans to indicate
  * if the attribute was actually read.
  ****************************************************************************/
-void parse_attributes(void (*error)(void *, int, char*, char*, char*), 
+void parse_attributes(void (*error)(void *, int, const char*, const char*, const char*), 
     void *state, char *tag, const xmlChar **attrs, 
     int count, char **names, int (**parsers)(char*, void*), void **parser_data, 
     BOOLEAN_T *required, BOOLEAN_T *done) {
@@ -346,7 +382,7 @@ void parse_attributes(void (*error)(void *, int, char*, char*, char*),
       parser = parsers[found];
       data = parser_data[found];
       if (parser((char*)attrs[i+1], data)) {
-        error(state, PARSE_ATTR_BAD_VALUE, tag, names[found], (char*)attrs[i+1]);
+        error(state, PARSE_ATTR_BAD_VALUE, tag, names[found], (const char*)attrs[i+1]);
         continue;
       }
     }

@@ -101,7 +101,7 @@ struct CISML_PARSER {
 /*****************************************************************************
  * Report an attribute parse error to the user.
  ****************************************************************************/
-void cisml_attr_parse_error(void *state, int errcode, char *tag, char *attr, char *value) {
+void cisml_attr_parse_error(void *state, int errcode, const char *tag, const char *attr, const char *value) {
   CISML_PARSER_T *ps = (CISML_PARSER_T*)state;
   ps->state = PS_ERROR;
   if (errcode == PARSE_ATTR_DUPLICATE) {

@@ -136,7 +136,7 @@
         <td>Motif Enrichment Analysis: find known DNA or RNA motifs 
         that are relatively enriched in the input sequences compared to
         shuffled version of those sequences or control sequences.</td>
-        <td>&nbsp;</td>
+        <td><a href="examples/ame_example_output_files/ame.html">Sample</a></td>
       </tr>
 
       <tr>
@@ -161,7 +161,7 @@
         <td><a href="gomo.html">GOMO</a></td>
         <td>Genome Ontology Motif Enrichment: Identify possible roles (Gene Ontology terms) 
           for DNA binding motifs.</td>
-        <td>&nbsp;</td>
+        <td><a href="examples/gomo_example_output_files/gomo.html">Sample</a></td>
       </tr>
       </tbody>
 
@@ -219,6 +219,17 @@
       </tr>
 
       <tr>
+        <td><a href="motiph.html">MOTIPH</a></td>
+        <td>
+          Search a set of aligned sequences for <b>conservered</b> matches
+	  to motifs.  In addition to the aligned sequences and the motifs,
+	  this program requires a maximum likelihood phylogenetic tree estimating
+	  the evolutionary relationships and distances among the sequences.
+        </td>
+        <td><a href="examples/motiph_example_output_files/motiph.html">Sample</a></td>
+      </tr>
+
+      <tr>
         <td><a href="glam2scan.html">GLAM2Scan</a></td>
         <td>Search for occurences of gapped motifs, discovered by GLAM2.</td>
         <td><a href="examples/glam2scan_example_output_files/glam2scan.html">Sample</a></td>
@@ -265,12 +276,20 @@
           <td>Convert a CHEN matrix file to MEME format.</td>
         </tr>
         <tr>
+          <td><a href="elm2meme.html">elm2meme</a></td>                  
+          <td>Convert a ELM tab separated file to MEME format.</td>
+        </tr>
+        <tr>
           <td><a href="iupac2meme.html">iupac2meme</a></td>
           <td>Convert an IUPAC string to MEME format.</td>
         </tr>
         <tr>
           <td><a href="jaspar2meme.html">jaspar2meme</a></td>
           <td>Convert a directory of JASPAR files to MEME format.</td>
+        </tr>
+        <tr>
+          <td><a href="matrix2meme.html">matrix2meme</a></td>
+          <td>Convert count or frequency matrices to MEME format.</td>
         </tr>
         <tr>
           <td><a href="meme2meme.html">meme2meme</a></td>
@@ -366,12 +385,6 @@
         -->
 
         <tr>
-          <td><a href="mast2txt.html">mast2txt</a></td>
-          <td>Convert MAST XML output into plain text.</td>
-        </tr>
-
-
-        <tr>
           <td><a href="readseq.html">readseq</a></td>
           <td>Format conversion utility for sequence data.</td>
         </tr>
@@ -441,8 +454,20 @@
         </tr>
 
         <tr>
+          <td><a href="fasta-grep.html">fasta-grep</a></td>
+          <td>Find matches to a Perl regular expression in a FASTA file of sequences.</td>
+        </tr>
+
+        <tr>
           <td><a href="fasta-io.html">fasta-io</a></td>
           <td>Read and write FASTA files.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-shuffle-letters.html">fasta-shuffle-letters</a></td>
+          <td>Shuffle the letters in each sequence in a file of FASTA file
+            preserving k-mer frequencies. This makes use of
+            <a href="http://digital.cs.usu.edu/~mjiang/ushuffle/">uShuffle</a>.</td>
         </tr>
 
         <tr>
@@ -468,7 +493,7 @@
         <tr>
           <td><a href="glam2mask.html">glam2mask</a></td>
           <td>                    
-            Mask glam2 motifs out of sequences, so that weaker motifs can be
+            Mask glam2 motifs out of sequences so that weaker motifs can be
             found.
           </td>
         </tr>
@@ -607,6 +632,10 @@
         <tr>
           <td><a href="meme-format.html">MEME Motif</a></td>
           <td>The motif format which is supported by the MEME Suite.</td>
+        </tr>
+        <tr>
+          <td><a href="alphabet-format.html">Alphabet Definition</a></td>
+          <td>A method for defining custom alphabets.</td>
         </tr>
         <tr>
           <td><a href="bfile-format.html">Background Model</a></td>

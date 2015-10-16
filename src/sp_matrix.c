@@ -294,8 +294,8 @@ void copy_s_point (
   sp_copy->wgt_nsites = s_point->wgt_nsites;
   sp_copy->evaluate = s_point->evaluate;
   sp_copy->sig = s_point->sig;
-  char *e_cons_copy = NULL;
-  Resize(e_cons_copy, s_point->w0, char);
+  uint8_t *e_cons_copy = NULL;
+  Resize(e_cons_copy, s_point->w0, uint8_t);
   int char_idx;
   for(char_idx = 0; char_idx < s_point->w0; char_idx++) {
     e_cons_copy[char_idx] = (s_point->e_cons0)[char_idx];
@@ -342,6 +342,7 @@ void print_s_point (
  * S_POINTs themselves.
  */
 void transfer_final_scores (
+  ALPH_T *alph, // alphabet
   SP_MATRIX *sp_matrix ///< This object
 ) {
   // Proceed through the entire matrix, transfering the details for each
@@ -357,11 +358,9 @@ void transfer_final_scores (
       if (get_num_nodes(sp_heap) >= 1) {
         SEED *best_seed = (SEED *)(get_node(sp_heap, get_best_node(sp_heap)));
         curr_sp->score = get_seed_score(best_seed);
-        //curr_sp->iseq = -1; // Seed does not correspond to a location in the dataset.
-        //curr_sp->ioff = -1; // Seed does not correspond to a location in the dataset.
         curr_sp->iseq = best_seed->iseq;
         curr_sp->ioff = best_seed->ipos;
-        curr_sp->e_cons0 = get_e_seed(best_seed);
+        curr_sp->e_cons0 = get_e_seed(alph, best_seed);
         free(curr_sp->cons0);
         curr_sp->cons0 = strdup(get_str_seed(best_seed));
       }

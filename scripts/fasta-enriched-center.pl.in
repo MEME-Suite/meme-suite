@@ -12,6 +12,7 @@ use warnings;
 use Math::CDF qw(pbinom);
 
 use lib ('@PERLLIBDIR@');
+use Alphabet qw(dna);
 use PriorUtils qw(check_numeric read_seq_file);
 use HypergeometricDynProg qw(hypergeometric_dp);
 
@@ -23,16 +24,8 @@ my @args = ();
 #
 # defaults
 #
-# sequence alphabet choices
-#protein can include U (Sec) selenocysteine http://www.chem.qmul.ac.uk/iubmb/newsletter/1999/item3.html
-my $PROT_ALPHABET = "ACDEFGHIKLMNPQRSTUVWY"; 
-my $DNA_ALPHABET = "ACGT";    
-# set the alphabet: change if protein specified
-my $ALPHABET = $DNA_ALPHABET;
-my $DNAambigs = "URYKMSWBDHVN"; # IUPAC ambiguous letters
 
-# ambiguous characters: set to non-empty if allowed
-my $AMBIGS = $DNAambigs;
+my $ALPH = &Alphabet::dna();
 
 $| = 1;        # flush after all prints
 $SIG{'INT'} = \&cleanup;  # interrupt handler
@@ -182,7 +175,7 @@ my $LTHRESHOLD = $C_min*$THRESHOLD;
 my ($NAMEPOS, $SEQPOS, $COMMENTPOS) = (0, 1, 2); # order in read_fasta_sequence
 # reading from "-" = STDIN
 
-&read_seq_file ("-", \@sequences, \$totalN, $ALPHABET.$AMBIGS, undef, $verbose);
+&read_seq_file ("-", \@sequences, \$totalN, $verbose, $ALPH);
 
 my $N = @sequences;
 
@@ -660,48 +653,10 @@ sub pos_min_max {
 }
 
 ################################################################################
-#
-#       ambiguous
-#
-#       test if a letter is in a string of ambigs; note: replaced in code
-#         by simple on-liner
-#
-#       arguments:
-#        letter: string that should be one letter (not checked)
-#        ambigs: string that should be set of ambiguous chars
-#    returns boolean result of checking is letter is in ambigs set
-#
-################################################################################
-
-sub ambiguous {
-    my ($letter, $ambigs) = @_;
-    return ($letter =~ /[$ambigs]/i); # match case insensitive to any ambiguous character?
-} 
-
-################################################################################
-#	canonical_reverse
-#	
-#	return reverse complement or the original string, whichever
-#	sorts as <= ("le"); this makes it possible to use a single
-#       key to refer to the equivalent word on both strands
-#
-#       argument:
-#            word to be complemented
-#
-################################################################################
-sub canonical_reverse {
-  my ($word) = @_;
-  $_ = $word;
-  tr/ACGTacgt/TGCAtgca/; # &reverse_complement($word): translate ...
-  my $reverse = reverse; # ... and reverse
-  return $reverse le $word ? $reverse : $word;
-}
-
-################################################################################
 #	get_word
 #	
 #	return the next word unless it overlaps a location containing an
-#       ambiguous letter; uses global $AMBIGS.
+#       ambiguous letter; uses global $ALPH.
 #
 #       arguments:
 #            seq: sequence data string
@@ -714,13 +669,9 @@ sub canonical_reverse {
 sub get_word {
     my ($seq, $j, $width, $revcomp) = @_;
     my $word = substr($seq, $j, $width);
-    $_ = $word;
-    return "" if (/[$AMBIGS]/i);
-    #$word = &canonical_reverse($word) if ($revcomp);
-    #inlined for speed, only done here
+    return "" if ($ALPH->is_part_ambig_seq($word));
     if ($revcomp) {
-          tr/ACGTacgt/TGCAtgca/; # &reverse_complement($word)
-          my $reverse = reverse; # inline to save call overhead
+          my $reverse = $ALPH->rc_seq($word);
           $word = $reverse if $reverse le $word;
     }
     return $word;

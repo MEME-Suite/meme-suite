@@ -20,7 +20,7 @@
  *****************************************************************************/
 DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
   BOOLEAN_T parse_genomic_coord, 
-  ALPH_T alph, 
+  ALPH_T* alph, 
   const char *filename
 );
 

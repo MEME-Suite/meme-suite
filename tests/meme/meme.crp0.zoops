@@ -53,10 +53,10 @@ command: meme common/crp0.s -oc results/meme2 -mod zoops -dna -revcomp -nmotifs 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       18    wnsites=       0.8
-theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+theta:  spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
@@ -234,7 +234,7 @@ T[GT][TC][GA]A[AT][CA][GACT][AG][CGT][ACG]TCACA[ACT][TA][TA]
 
 
 
-Time  0.67 secs.
+Time  0.66 secs.
 
 ********************************************************************************
 
@@ -333,7 +333,7 @@ CGG[CT]GGGG
 
 
 
-Time  1.08 secs.
+Time  1.07 secs.
 
 ********************************************************************************
 
@@ -373,9 +373,9 @@ tdc                              4.86e-03  80_[+1(3.31e-06)]_6
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

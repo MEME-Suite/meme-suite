@@ -47,10 +47,10 @@ command: meme common/lipocalin.s -oc results/meme15 -mod tcm -protein -nmotifs 2
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       25    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
+theta:  spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=            4515    maxiter=        50
         distance=    1e-05
@@ -407,7 +407,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  1.40 secs.
+Time  1.42 secs.
 
 ********************************************************************************
 
@@ -432,9 +432,9 @@ MUP2_MOUSE                       5.12e-02  180
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

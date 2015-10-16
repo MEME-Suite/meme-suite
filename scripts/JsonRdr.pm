@@ -107,7 +107,12 @@ sub set_handlers {
     $self->{end_data} = $handlers{end_data};
   }
   if (defined($handlers{property})) {
-    $self->{property} = $handlers{property};
+    $self->{start_property} = $handlers{property};
+  } elsif (defined($handlers{start_property})) {
+    $self->{start_property} = $handlers{start_property};
+  }
+  if (defined($handlers{end_property})) {
+    $self->{end_property} = $handlers{end_property};
   }
   if (defined($handlers{atom})) {
     $self->{atom} = $handlers{atom};
@@ -265,7 +270,7 @@ sub _find_start {
 
 sub _next_token_debug {
   my $self = shift;
-  my $token = $self->_next_token2(@_);
+  my $token = $self->_next_token(@_);
   if ($token) {
     if ($token->{type} == $TOKEN_ILLEGAL) {
       print "Illegal data: " . $self->{buffer} . "\n";
@@ -519,7 +524,7 @@ sub _key_or_endobj {
   return unless $token;
   if ($token->{type} == $TOKEN_STRING) {
     # found property key
-    $self->_property($token->{value});
+    $self->_start_property($token->{value});
     $self->{state} = $STATE_COLON;
   } elsif ($token->{type} == $TOKEN_ENDOBJ) {
     $self->_end_object();
@@ -575,8 +580,10 @@ sub _comma_or_endobj {
   my $token = $self->_next_token();
   return unless $token;
   if ($token->{type} == $TOKEN_COMMA) {
+    $self->_end_property();
     $self->{state} = $STATE_PROPERTY;
   } elsif ($token->{type} == $TOKEN_ENDOBJ) {
+    $self->_end_property();
     $self->_end_object();
     $self->{state} = pop(@{$self->{stack}});
     $self->_end_data() if ($self->{state} == $STATE_FIND_LANDMARK);
@@ -591,7 +598,7 @@ sub _key {
   return unless $token;
   if ($token->{type} == $TOKEN_STRING) {
     # found property key
-    $self->_property($token->{value});
+    $self->_start_property($token->{value});
     $self->{state} = $STATE_COLON;
   } else {
     $self->{state} = $STATE_ERROR;
@@ -695,11 +702,11 @@ sub _end_data {
   }
 }
 
-sub _property {
+sub _start_property {
   my $self = shift;
   my ($name) = @_;
-  if (defined($self->{property})) {
-    $self->{property}($self->{userdata}, $name);
+  if (defined($self->{start_property})) {
+    $self->{start_property}($self->{userdata}, $name);
   }
   if ($self->{load}) {
     unless ($self->{filter_on}) {
@@ -713,6 +720,13 @@ sub _property {
       }
       $self->{lvar} = $name;
     }
+  }
+}
+
+sub _end_property {
+  my $self = shift;
+  if (defined($self->{end_property})) {
+    $self->{end_property}($self->{userdata});
   }
 }
 

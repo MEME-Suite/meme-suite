@@ -31,23 +31,20 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-#include "matrix.h"
 #include "alphabet.h"
+#include "array.h"
 #include "cisml.h"
+#include "config.h"
 #include "fasta-io.h"
-#include "motif-in.h"
 #include "io.h"
+#include "macros.h"
+#include "matrix.h"
+#include "motif.h"
+#include "motif-in.h"
+#include "pssm.h"
+#include "red-black-tree.h"
 #include "string-list.h"
 #include "simple-getopt.h"
-#include "array.h"
-#include "macros.h"
-#include "motif.h"
-#include "matrix.h"
-#include "gendb.h"
-#include "pssm.h"
-#include "background.h"
-#include "hash_alph.h"
-#include "red-black-tree.h"
 
 typedef enum {GFF_FORMAT, CISML_FORMAT, DIRECTORY_FORMAT} OUT_FORMAT_EN;
 typedef enum {AVG_ODDS, MAX_ODDS, SUM_ODDS} SCORING_EN;
@@ -70,10 +67,12 @@ const char * AMA_USAGE =
   "                                letter when creating the likelihood \n"
   "                                ratio matrix; default: %g\n"
   "     --norc                   Disables the scanning of the reverse\n"
-  "                                complement strand.\n"
+  "                                complement strand for complementable\n"
+  "                                alphabets. The switch is set automatically\n"
+  "                                for alphabets without complements.\n"
   "     --scoring [avg-odds|max-odds]\n"
   "                              Indicates whether the average or \n"
-  "                                the maximum odds should be calculated;\n"
+  "                                the maximum odds should be calculated\n"
   "                                default: avg-odds\n"
   "     --rma                    Scale motif scores to the range [0,1].\n"
   "                                (Relative Motif Affinity).\n"
@@ -83,11 +82,15 @@ const char * AMA_USAGE =
   "     --pvalues                Print p-value of avg-odds score in cisml\n"
   "                                output. Ignored for max-odds scoring;\n"
   "                                default: P-values are not printed.\n"
-  "     --gcbins <bins>          Compensate p-values for GC content of\n"
+  "     --gcbins <bins>          Compensate p-values for GC* content of\n"
   "                                each sequence using given number of \n"
-  "                                GC range bins. Recommended bins: 41;\n"
+  "                                GC range bins. Recommended bins: 41.\n"
+  "                                This option only works with complementable\n"
+  "                                alphabets with exactly 2 complement pairs;\n"
   "                                default: P-values are based on\n"
   "                                frequencies in background file.\n"
+  "                               * GC refers to any complement pair, not\n"
+  "                                actually G and C except for the case of DNA.\n"
   "     --cs                     Enable combining sequences with same\n"
   "                                identifier by taking the average score\n"
   "                                and the Sidac corrected p-value.\n"
@@ -100,7 +103,7 @@ const char * AMA_USAGE =
   "                                <directory>; give up if <directory>\n"
   "                                exists.\n"
   "     --oc <directory>         Output all available formats to\n"
-  "                                <directory>. If <directory> exists\n"
+  "                                <directory>; If <directory> exists\n"
   "                                overwrite contents.\n"
   "     --verbosity [1|2|3|4]    Controls amount of screen output;\n"
   "                                default: %d\n"
@@ -113,10 +116,7 @@ const char * AMA_USAGE =
 
 const char* PROGRAM_NAME = "ama";
 
-#define DEFAULTDIR "ama_out"
-#define sqrt2 sqrt(2.0)
-
-static char *default_output_dirname = DEFAULTDIR;  // default output directory name
+static char *default_output_dirname = "ama_out";  // default output directory name
 static const char *text_filename = "ama.txt";
 static const char *cisml_filename = "ama.xml";
 
@@ -162,7 +162,7 @@ typedef struct motif_and_pssm {
  * Scores sequence with up to two motifs.
  *************************************************************************/
 static double score_sequence(
-  ALPH_T        alph,         // alphabet (IN)
+  ALPH_T*       alph,         // alphabet (IN)
   SEQ_T*        seq,          // sequence to scan (IN)
   double        *logcumback,  // cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T   *pssm_pair,   // pos and neg pssms (IN)
@@ -181,7 +181,7 @@ static double score_sequence(
   assert(pssm_pair != NULL);
   assert(seq != NULL);
 
-  asize = alph_size(alph, ALPH_SIZE);
+  asize = alph_size_core(alph);
   pos_pssm = pssm_pair->pos_pssm;
   assert(pos_pssm != NULL);
   neg_pssm = pssm_pair->neg_pssm;
@@ -284,7 +284,7 @@ static double score_sequence(
   The result will be stored in the scanned_sequence parameter.
  **********************************************************************/
 void ama_sequence_scan(
-  ALPH_T      alph,         // alphabet
+  ALPH_T*     alph,         // alphabet
   SEQ_T       *sequence,    // the sequence to scan (IN)
   double      *logcumback,  // cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T *pssm_pair,   // the pos/neg pssms (IN)
@@ -441,7 +441,7 @@ void post_process(CISML_T* cisml, ARRAYLST_T* motifs, BOOLEAN_T normalize_scores
       for (k = 0; k < pssm->w; k++) {
         double maxprob = -BIG;    // These are scores, not probabilities!!!
         int a;
-        for (a = 0; a < alph_size(pssm->alph, ALPH_SIZE); a++) {
+        for (a = 0; a < alph_size_core(pssm->alph); a++) {
           double prob = get_matrix_cell(k, a, pssm->matrix);
           if (maxprob < prob) maxprob = prob;
         }
@@ -492,7 +492,6 @@ static void usage(char *format, ...) {
     vfprintf(stderr, format, argp);
     va_end(argp);
     fputs("\n", stderr);
-    //fputs(AMA_USAGE, stderr);
     fprintf(stderr, AMA_USAGE, DEFAULT_PSEUDOCOUNT, NORMAL_VERBOSE, MAX_SEQ);
     fflush(stderr);
   } else {
@@ -691,10 +690,7 @@ void motif_and_pssm_destroy(void *value) {
   free(motif_combo);
 }
 
-ARRAYLST_T* load_motifs(const char* motif_filename,
-    const char* bg_filename, const double pseudocount, 
-    RBTREE_T *selected_motifs,
-    const int num_gc_bins, const bool scan_both_strands) {
+ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
   ARRAYLST_T *motifs;
   ARRAY_T *pos_bg_freqs, *rev_bg_freqs;
   MREAD_T *mread;
@@ -702,24 +698,33 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
   double range;
   PSSM_T *pos_pssm, *neg_pssm;
   int total_motifs;
+  ALPH_T *alph;
 
   //
   // Read the motifs and background model.
   //
   //this reads any meme file, xml, txt and html
-  mread = mread_create(motif_filename, OPEN_MFILE);
-  mread_set_bg_source(mread, bg_filename);
-  mread_set_pseudocount(mread, pseudocount);
+  mread = mread_create(opts->motif_filename, OPEN_MFILE);
+  mread_set_bg_source(mread, opts->bg_filename);
+  mread_set_pseudocount(mread, opts->pseudocount);
 
-  // sanity check, since the rest of the code relies on the motifs being DNA
-  if (mread_get_alphabet(mread) != DNA_ALPH)
-    die("Expected motifs to use the DNA alphabet");
+  // sanity check, since the rest of the code relies on the motifs being complementable
+  alph = alph_hold(mread_get_alphabet(mread));
+  if (alph == NULL) die("Unable to determine alphabet from motifs");
+  if (opts->scan_both_strands && !alph_has_complement(alph)) {
+    opts->scan_both_strands = false;
+  }
+  if (opts->num_gc_bins > 1 && alph_size_core(alph) != 4 && alph_size_pairs(alph) != 2) {
+    fprintf(stderr, "Warning: The motif alphabet does not have exactly 2 complementary pairs so \"GC binning\" will be disabled.\n");
+    opts->num_gc_bins = 1;
+  }
 
   pos_bg_freqs = mread_get_background(mread);
   rev_bg_freqs = NULL;
-  if (scan_both_strands == true) {
+  if (opts->scan_both_strands) {
     rev_bg_freqs = allocate_array(get_array_length(pos_bg_freqs));
-    complement_dna_freqs(pos_bg_freqs, rev_bg_freqs);
+    copy_array(pos_bg_freqs, rev_bg_freqs);
+    complement_swap_freqs(alph, rev_bg_freqs, rev_bg_freqs);
   }
 
   // allocate memory for motifs
@@ -735,7 +740,7 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
   while (mread_has_motif(mread)) {
     motif = mread_next_motif(mread);
     total_motifs++;
-    if (rbtree_size(selected_motifs) == 0 || rbtree_find(selected_motifs, get_motif_id(motif)) != NULL) {
+    if (rbtree_size(opts->selected_motifs) == 0 || rbtree_find(opts->selected_motifs, get_motif_id(motif)) != NULL) {
       if (verbosity >= HIGH_VERBOSE) {
         fprintf(stderr, "Using motif %s of width %d.\n", get_motif_id(motif), get_motif_length(motif));
       }
@@ -747,7 +752,7 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
           NULL, // Priors not used
           0.0L, // alpha not used
           range, 
-          num_gc_bins, 
+          opts->num_gc_bins, 
           true 
         );
       //
@@ -759,7 +764,7 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
       //  the motif fixed, we would need to use the complemented frequencies
       //  in computing the p-values.  Is that any clearer?)
       //
-      if (scan_both_strands) {
+      if (opts->scan_both_strands) {
         motif_rc = dup_rc_motif(motif);
         neg_pssm =
           build_motif_pssm(
@@ -769,7 +774,7 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
             NULL, // Priors not used
             0.0L, // alpha not used
             range, 
-            num_gc_bins, 
+            opts->num_gc_bins, 
             true
           );
         destroy_motif(motif_rc);
@@ -784,23 +789,36 @@ ARRAYLST_T* load_motifs(const char* motif_filename,
   mread_destroy(mread);
   free_array(pos_bg_freqs);
   free_array(rev_bg_freqs);
+  alph_release(alph);
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Loaded %d/%d motifs from %s.\n", 
-        arraylst_size(motifs), total_motifs, motif_filename);
+        arraylst_size(motifs), total_motifs, opts->motif_filename);
   }
   return motifs;
 }
 
-double * log_cumulative_background(const int sdbg_order, SEQ_T *sequence) {
-  double *logcumback, *a_cp;
-  char *raw_seq;
+static double * log_cumulative_background(ALPH_T *alph, const int sdbg_order, SEQ_T *sequence) {
+  BGCALC_T *calc;
+  ARRAY_T *cp;
+  double *logcumback;
+  const char *raw_seq;
+  int i;
   if (sdbg_order < 0) die("No such thing as a negative background order");
-
   logcumback = mm_malloc(sizeof(double) * (get_seq_length(sequence)+1));
   raw_seq = get_raw_sequence(sequence);
-  a_cp = get_markov_from_sequence(raw_seq, alph_string(DNA_ALPH), false, sdbg_order, 0);
-  log_cum_back(raw_seq, a_cp, sdbg_order, logcumback);
-  myfree(a_cp);
+  calc = NULL;
+  // calculate background model
+  calculate_markov_model(alph, sdbg_order, 1.0, false, raw_seq, &calc);
+  cp = calculate_markov_model(alph, sdbg_order, 1.0, false, NULL, &calc);
+  // add x-tuples to model
+  extend_markov_model(alph, true, SUM_FREQS, cp);
+  // normalize for each prefix (convert to conditional probability)
+  for (i = 0; i < get_array_length(cp); i += alph_size_wild(alph)) {
+    normalize_subarray(i, alph_size_core(alph), 0, cp); 
+    set_array_item(i + alph_wild(alph), 1.0, cp);
+  }
+  calculate_log_cumulative_background(alph, true, sdbg_order, cp, raw_seq, logcumback);
+  free_array(cp);
   return logcumback;
 }
 
@@ -816,27 +834,41 @@ int main(int argc, char **argv) {
   PATTERN_T** patterns;
   PATTERN_T *pattern;
   FILE *fasta_file, *text_output, *cisml_output;
-  int i, seq_loading_num, seq_counter, unique_seqs, seq_len, scan_len;
+  int i, seq_loading_num, seq_counter, unique_seqs, seq_len, scan_len, x1, x2, y1, y2;
   char *seq_name, *path;
   bool need_postprocessing, created;
   SEQ_T *sequence;
   RBTREE_T *seq_ids;
   RBNODE_T *seq_node;
   double *logcumback;
+  ALPH_T *alph;
 
   // process the command
   process_command_line(argc, argv, &options);
 
   // load DNA motifs
-  motifs = load_motifs(options.motif_filename, options.bg_filename, 
-      options.pseudocount, options.selected_motifs,
-      options.num_gc_bins, options.scan_both_strands);
+  motifs = load_motifs(&options);
+
+  // get the alphabet
+  if (arraylst_size(motifs) > 0) {
+    combo = (MOTIF_AND_PSSM_T*)arraylst_get(0, motifs);
+    alph = alph_hold(get_motif_alph(combo->motif));
+  } else {
+    alph = alph_dna();
+  }
+
+  // pick columns for GC operations
+  x1 = -1; x2 = -1; y1 = -1; y2 = -1;
+  if (alph_size_core(alph) == 4 && alph_size_pairs(alph) == 2) {
+    x1 = 0; // A
+    x2 = alph_complement(alph, x1); // T
+    y1 = (x2 == 1 ? 2 : 1); // C
+    y2 = alph_complement(alph, y1); // G
+    assert(x1 != x2 && y1 != y2 && x1 != y1 && x2 != y2 && x1 != y2 && x2 != y1);
+  }
 
   // record starting time
   c0 = clock();
-
-  // Set up DNA hash tables for computing reverse complement if doing --sdbg
-  if (options.sdbg_order >= 0) setup_hash_alph(DNAB);
 
   // Create cisml data structure for recording results
   cisml = allocate_cisml(PROGRAM_NAME, options.motif_filename, options.fasta_filename);
@@ -871,7 +903,7 @@ int main(int argc, char **argv) {
   sequence = NULL;
   logcumback = NULL;
   seq_ids = rbtree_create(rbtree_strcasecmp,rbtree_strcpy,free,rbtree_intcpy,free);
-  while (read_one_fasta(DNA_ALPH, fasta_file, options.max_seq_length, &sequence)) {
+  while (read_one_fasta(alph, fasta_file, options.max_seq_length, &sequence)) {
     ++seq_loading_num;
     seq_name = get_seq_name(sequence);
     seq_len = get_seq_length(sequence);
@@ -895,18 +927,16 @@ int main(int argc, char **argv) {
     // This needs the sequence in raw format.
     //
     if (options.sdbg_order >= 0)
-      logcumback = log_cumulative_background(options.sdbg_order, sequence);
+      logcumback = log_cumulative_background(alph, options.sdbg_order, sequence);
 
     // Index the sequence, throwing away the raw format and ambiguous characters
-    index_sequence(sequence, DNA_ALPH, SEQ_NOAMBIG);
+    index_sequence(sequence, alph, SEQ_NOAMBIG);
 
     // Get the GC content of the sequence if binning p-values by GC
     // and store it in the sequence object.
     if (options.num_gc_bins > 1) {
-      ARRAY_T *freqs = get_sequence_freqs(sequence, DNA_ALPH);
-      set_total_gc_sequence(sequence,
-        get_array_item(alph_index(DNA_ALPH, 'C'), freqs) +
-        get_array_item(alph_index(DNA_ALPH, 'G'),freqs));     // f(C) + f(G)
+      ARRAY_T *freqs = get_sequence_freqs(sequence, alph);
+      set_total_gc_sequence(sequence, get_array_item(y1, freqs) + get_array_item(y2, freqs)); // f(C) + f(G)
       free_array(freqs);                        // clean up
     } else {
       set_total_gc_sequence(sequence, -1);      // flag ignore
@@ -952,7 +982,7 @@ int main(int argc, char **argv) {
         }
       } else {
         // scan the sequence using average/maximum motif affinity
-        ama_sequence_scan(DNA_ALPH, sequence, logcumback, combo->pssm_pair,
+        ama_sequence_scan(alph, sequence, logcumback, combo->pssm_pair,
             options.scoring, options.pvalues, options.last, scanned_seq,
             &need_postprocessing);
       }
@@ -1008,6 +1038,7 @@ int main(int argc, char **argv) {
   arraylst_destroy(motif_and_pssm_destroy, motifs);
   free_cisml(cisml);
   rbtree_destroy(options.selected_motifs);
+  alph_release(alph);
         
   // measure time
   if (verbosity >= NORMAL_VERBOSE) { // starting time

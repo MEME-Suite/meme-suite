@@ -351,17 +351,8 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     } else {
       value.append("One");
     }
-    switch (motif.getAlphabet()) {
-      case DNA:
-        value.append(" DNA");
-        break;
-      case RNA:
-        value.append(" RNA");
-        break;
-      case PROTEIN:
-        value.append(" protein");
-        break;
-    }
+    value.append(" ");
+    value.append(motif.getAlphabet().getName());
     if (motif.getMotifCount() > 1) {
       value.append(" motifs, ");
       if (motif.getMinCols() == motif.getMaxCols()) {

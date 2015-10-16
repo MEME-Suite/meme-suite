@@ -15,7 +15,7 @@
 #include "../tree.h"
 
 
-static const ALPH_T alph = DNA_ALPH;
+static ALPH_T* DNA_ALPH = NULL;
 
 /****************************************************************************
  * This function peforms basic testinng the build_substmatrix_table
@@ -45,7 +45,7 @@ START_TEST(test_build_substmatrix_table) {
   models[0] = make_model(JC_MODEL, 2.0, 0.5, 0.0, freqs, FALSE);
   models[1] = make_model(JC_MODEL, 1.0, 0.5, 0.0, freqs, FALSE);
   SUBSTMATRIX_TABLE_T* table;
-  table =  make_substmatrix_table(alph, tree, 2, models);
+  table =  make_substmatrix_table(DNA_ALPH, tree, 2, models);
   int table_length = get_substmatrix_table_length(table);
   fail_unless(table_length == 2);
 
@@ -60,7 +60,7 @@ START_TEST(test_build_substmatrix_table) {
     for (j = 0; j < array_length; j++) {
       double t = get_substmatrix_time(a, j);
       MATRIX_T* m = get_substmatrix_for_time(a, t);
-      MATRIX_T* n = get_model_prob_matrix(alph, t, models[i]);
+      MATRIX_T* n = get_model_prob_matrix(DNA_ALPH, t, models[i]);
       fail_unless(equal_matrices(0.001, m, n));
       free_matrix(m);
       free_matrix(n);
@@ -76,13 +76,16 @@ START_TEST(test_build_substmatrix_table) {
 END_TEST
 
 static void setup (void) {
+  DNA_ALPH = alph_dna();
 }
 
 static void teardown (void) {
+  alph_release(DNA_ALPH);
+  DNA_ALPH = NULL;
 }
 
 Suite *make_substmatrix_suite (void) {
-  Suite *s = suite_create("\nUnit tests for substitution matrix\n");
+  Suite *s = suite_create("substmatrix");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_build_substmatrix_table);

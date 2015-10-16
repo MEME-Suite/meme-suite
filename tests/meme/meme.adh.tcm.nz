@@ -57,14 +57,14 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme27 -mod tcm -protein -nmotifs 2 -objfun nz -maxw 30 -ctfrac 0.8 -maxwords 2000 -shuf 3 -nostatus 
+command: meme common/adh.s -oc results/meme18 -mod tcm -protein -nmotifs 2 -objfun nz -maxw 30 -ctfrac 0.8 -maxwords 2000 -shuf 3 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  Noise-injected mHG
-width:  minw=            8    maxw=           30    minic=        0.00
+width:  minw=            8    maxw=           30
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       50    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
+theta:  spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=           89095    maxiter=        50
         distance=    1e-05
@@ -122,7 +122,7 @@ Entropy          3.4 *   *
                  0.7 *****************************
                  0.0 -----------------------------
 
-Multilevel           YSASKAAVxGLTRSLAxELAPxGIRVNVV
+Multilevel           YSASKAAVXGLTRSLAXELAPXGIRVNVV
 consensus               A FGL  F E MR D    NV    I
 sequence                                          
                                                   
@@ -316,13 +316,13 @@ letter-probability matrix: alength= 20 w= 29 nsites= 31 E= 1.7e-005
 --------------------------------------------------------------------------------
 	Motif 1 regular expression
 --------------------------------------------------------------------------------
-YSA[SA]K[AF][AG][VL]xG[LF]T[RE]S[LM][AR]x[ED]LAPx[GN][IV]RVNV[VI]
+YSA[SA]K[AF][AG][VL]XG[LF]T[RE]S[LM][AR]X[ED]LAPX[GN][IV]RVNV[VI]
 --------------------------------------------------------------------------------
 
 
 
 
-Time  5.86 secs.
+Time  5.90 secs.
 
 ********************************************************************************
 
@@ -366,7 +366,7 @@ Entropy          3.4      **     *
                  0.7 ******************************
                  0.0 ------------------------------
 
-Multilevel           KVALVTGAGSGIGKATAKxLAKEGAKVVLx
+Multilevel           KVALVTGAGSGIGKATAKXLAKEGAKVVLX
 consensus              VII  GA  L   I   F A      V 
 sequence                     S                     
                                                    
@@ -562,13 +562,13 @@ letter-probability matrix: alength= 20 w= 30 nsites= 31 E= 5.6e-005
 --------------------------------------------------------------------------------
 	Motif 2 regular expression
 --------------------------------------------------------------------------------
-KV[AV][LI][VI]TG[AG][GAS]SG[IL]GKA[TI]AKx[LF]A[KA]EGAKVV[LV]x
+KV[AV][LI][VI]TG[AG][GAS]SG[IL]GKA[TI]AKX[LF]A[KA]EGAKVV[LV]X
 --------------------------------------------------------------------------------
 
 
 
 
-Time 11.50 secs.
+Time 11.54 secs.
 
 ********************************************************************************
 
@@ -650,9 +650,9 @@ YURA_MYXXA                       1.43e-16  159_[1(2.58e-19)]_70
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

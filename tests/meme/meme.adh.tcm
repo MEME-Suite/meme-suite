@@ -61,10 +61,10 @@ command: meme common/adh.s -oc results/meme6 -mod tcm -protein -nmotifs 2 -minw 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       50    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
+theta:  spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=           49980    maxiter=        50
         distance=    1e-05
@@ -122,7 +122,7 @@ Entropy          3.4      **     *
                  0.7 *****************************
                  0.0 -----------------------------
 
-Multilevel           KVALVTGAGSGIGKATAKxLAKEGAKVVL
+Multilevel           KVALVTGAGSGIGKATAKXLAKEGAKVVL
 consensus              VII  GA  L   I   F A      V
 sequence                     S                    
                                                   
@@ -316,13 +316,13 @@ letter-probability matrix: alength= 20 w= 29 nsites= 31 E= 1.7e-171
 --------------------------------------------------------------------------------
 	Motif 1 regular expression
 --------------------------------------------------------------------------------
-KV[AV][LI][VI]TG[AG][GAS]SG[IL]GKA[TI]AKx[LF]A[KA]EGAKVV[LV]
+KV[AV][LI][VI]TG[AG][GAS]SG[IL]GKA[TI]AKX[LF]A[KA]EGAKVV[LV]
 --------------------------------------------------------------------------------
 
 
 
 
-Time  9.99 secs.
+Time 10.12 secs.
 
 ********************************************************************************
 
@@ -366,7 +366,7 @@ Entropy          3.4           *   *
                  0.7 ********************************
                  0.0 --------------------------------
 
-Multilevel           GxxGNPGxAAYSASKAAVxGLTRSLAxELAPx
+Multilevel           GXXGNPGXAAYSASKAAVXGLTRSLAXELAPX
 consensus            A  P    S    A FGL  F E MR D    
 sequence                                             
                                                      
@@ -566,13 +566,13 @@ letter-probability matrix: alength= 20 w= 32 nsites= 31 E= 1.2e-144
 --------------------------------------------------------------------------------
 	Motif 2 regular expression
 --------------------------------------------------------------------------------
-[GA]xx[GP]NPGx[AS]AYSA[SA]K[AF][AG][VL]xG[LF]T[RE]S[LM][AR]x[ED]LAPx
+[GA]XX[GP]NPGX[AS]AYSA[SA]K[AF][AG][VL]XG[LF]T[RE]S[LM][AR]X[ED]LAPX
 --------------------------------------------------------------------------------
 
 
 
 
-Time 18.76 secs.
+Time 18.97 secs.
 
 ********************************************************************************
 
@@ -653,9 +653,9 @@ YURA_MYXXA                       5.76e-12  149_[2(1.23e-14)]_77
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

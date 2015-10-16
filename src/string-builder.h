@@ -11,6 +11,7 @@
 #ifndef STRING_BUILDER_H
 #define STRING_BUILDER_H
 
+#include <stdarg.h>
 #include <stdint.h>
 
 typedef struct str STR_T;
@@ -43,6 +44,12 @@ void str_append(STR_T *strb, const char *str, int len);
 void str_append2(STR_T *strb, const char *str);
 
 /*
+ * str_vappendf
+ * Appends a formatted string to the string builder.
+ */
+void str_vappendf(STR_T *strb, const char *fmt, va_list ap);
+
+/*
  * str_appendf
  * Appends a formatted string to the string builder.
  */
@@ -65,6 +72,12 @@ void str_insert(STR_T *strb, int offset, const char *str, int len);
  * Inserts a string at the offset to the string builder.
  */
 void str_insert2(STR_T *strb, int offset, const char *str);
+
+/*
+ * str_vinsertf
+ * Inserts a formatted string at the offset to the string builder.
+ */
+void str_vinsertf(STR_T *strb, int offset, const char *fmt, va_list ap); 
 
 /*
  * str_insertf
@@ -93,6 +106,13 @@ void str_replace(STR_T *strb, int start, int end, const char *str, int len);
 void str_replace2(STR_T *strb, int start, int end, const char *str);
 
 /*
+ * str_vreplacef
+ * Replaces a string in the range specified with a formatted string in 
+ * the string builder.
+ */
+void str_vreplacef(STR_T *strb, int start, int end, const char *fmt, va_list ap);
+
+/*
  * str_replacef
  * Replaces a string in the range specified with a formatted string in 
  * the string builder.
@@ -105,6 +125,13 @@ void str_replacef(STR_T *strb, int start, int end, const char *fmt, ...);
  * the string builder.
  */
 void str_set(STR_T *strb, const char *str, int len);
+
+/*
+ * str_vsetf
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_vsetf(STR_T *strb, const char *fmt, va_list ap);
 
 /*
  * str_setf
@@ -212,5 +239,17 @@ void str_ensure(STR_T *strb, int new_capacity);
  * Zero length segments are skipped.
  */
 void str_append_path(STR_T *strb, int segments, ...);
+
+/*
+ * str_append_evalue
+ * Appends a log10 evalue.
+ */
+void str_append_evalue(STR_T *strb, double log10_ev, int prec);
+
+/*
+ * str_evalue
+ * sets the string to the log10 evalue and returns the string.
+ */
+char* str_evalue(STR_T *strb, double log10_ev, int prec);
 
 #endif

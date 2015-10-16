@@ -14,7 +14,6 @@
 #include <macros.h>
 #include <user.h>
 #include <logodds.h>
-#include <hash_alph.h>
 
 extern int align(
   int imotif,                           /* motif number */

@@ -1,26 +1,23 @@
-
 var BgCharType = {
-  JUNK:         1<<0, 
-  WHITESPACE:   1<<1, 
-  DNA:          1<<2, 
-  PROTEIN:      1<<3, 
-  NUMBER_START: 1<<4,
-  NUMBER_MID:   1<<5,
-  COMMENT:      1<<6
+  JUNK:         0, 
+  WHITESPACE:   1<<0, 
+  COMMENT:      1<<1,
+  CHAIN:        1<<2,
+  NUMBER_START: 1<<3,
+  NUMBER_MID:   1<<4
 };
 
 var BgErrorType = {
   FORMAT: 1,
   ENCODING: 2,
   ALPHABET_MISMATCH: 3,
-  NUMBER_BEFORE_CHAIN: 4,
   JUNK: 5,
-  NO_GAP: 6,
   DUPLICATE: 7,
   MISSING_CHAIN: 8,
-  INCORRECT_SUM: 9,
-  BAD_PROBABILITY: 10,
-  MISSING_PROBABILITY: 11
+  MISSING_LENGTH: 9,
+  INCORRECT_SUM: 11,
+  BAD_PROBABILITY: 12,
+  MISSING_PROBABILITY: 13
 };
 
 var BgAbortError = function(message) {
@@ -34,15 +31,11 @@ BgAbortError.prototype.constructor = BgAbortError;
 
 var BgParserUtil = {};
 
-BgParserUtil.add_to_map = function (map, letters, flags) {
+BgParserUtil.add_map = function (map, letters, flags) {
   "use strict";
-  var i, lc_letters;
-  lc_letters = letters.toLowerCase();
+  var i;
   for (i = 0; i < letters.length; i++) {
-    map[letters.charCodeAt(i)] = flags;
-    if (letters[i] != lc_letters[i]) {
-      map[lc_letters.charCodeAt(i)] = flags;
-    }
+    map[letters.charCodeAt(i)] |= flags;
   }
 };
 
@@ -51,61 +44,75 @@ BgParserUtil.make_type_map = function () {
   var i, map;
   map = new Int16Array(128);
   for (i = 0; i < map.length; i++) map[i] = BgCharType.JUNK;
-  BgParserUtil.add_to_map(map, " \t\f\n\r", BgCharType.WHITESPACE);
-  BgParserUtil.add_to_map(map, "ACGT", BgCharType.DNA | BgCharType.PROTEIN);
-  BgParserUtil.add_to_map(map, "DFHIKLMNPQRSVWY", BgCharType.PROTEIN);
-  BgParserUtil.add_to_map(map, "0123456789.", BgCharType.NUMBER_START | BgCharType.NUMBER_MID);
-  BgParserUtil.add_to_map(map, "-+", BgCharType.NUMBER_MID);
-  BgParserUtil.add_to_map(map, "E", BgCharType.NUMBER_MID | BgCharType.PROTEIN);
-  BgParserUtil.add_to_map(map, "#", BgCharType.COMMENT);
+  BgParserUtil.add_map(map, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.*-?", BgCharType.CHAIN);
+  BgParserUtil.add_map(map, "0123456789.", BgCharType.NUMBER_START);
+  BgParserUtil.add_map(map, "0123456789.eE+-", BgCharType.NUMBER_MID);
+  BgParserUtil.add_map(map, " \t\f\n\r", BgCharType.WHITESPACE);
+  BgParserUtil.add_map(map, "#", BgCharType.COMMENT);
   return map;
 };
 
-BgParserUtil.make_alph_map = function (alphabet) {
-  "use strict";
-  var i, map, lc_alphabet;
-  lc_alphabet = alphabet.toLowerCase();
-  map = new Int16Array(128);
-  for (i = 0; i < map.length; i++) map[i] = 0;
-  for (i = 0; i < alphabet.length; i++) {
-    map[alphabet.charCodeAt(i)] = i + 1;
-    map[lc_alphabet.charCodeAt(i)] = i + 1;
+BgParserUtil.compare_alphabet = function(syms, alph) {
+  bad = [];
+  missing = [];
+  idxs = [];
+  for (i = 0; i < syms.length; i++) {
+    idxs[i] = alph.get_index(syms.charAt(i));
+    if (idxs[i] == -1) bad.push(syms.charAt(i));
   }
-  return map;
+  idxs.sort(function (a, b) { return a - b; });
+  for (i = 0; i < idxs.length; i++) {
+    if (idxs[i] != -1) break;
+  }
+  for (j = 0; i < idxs.length; i++, j++) {
+    for (; idxs[i] > j; j++) {
+      missing.push(alph.get_symbol(j));
+    }
+  }
+  for (; j < alph.get_size_core(); j++) {
+    missing.push(alph.get_symbol(j));
+  }
+  return {"bad": bad, "missing": missing};
 };
 
 BgParserUtil.TYPE_MAP = BgParserUtil.make_type_map();
-BgParserUtil.DNA_MAP = BgParserUtil.make_alph_map("ACGT");
-BgParserUtil.PROTEIN_MAP = BgParserUtil.make_alph_map("ACDEFGHIKLMNPQRSTVWY");
-
 
 var BgParser = function (handler) {
   "use strict";
-  var i;
+  // Handler for callbacks.
   this.handler = handler;
+  // Has the parser been told to stop parsing? We may be waiting on async processes so keep track.
   this.give_up = false;
-  this.alphabet = AlphType.UNKNOWN;
+  // Convert bytes into UTF-8 code points, track current line, column and byte offset.
   this.decoder = new LineDecoder();
+  // The current parsing method, this changes as new input is seen.
   this.process = this._process_start;
-  this.chain_type = BgCharType.DNA | BgCharType.PROTEIN;
+  // Tracks the current known symbols.
+  this.syms = "";
+  // Converts a known symbol code into the number choosen to represent it. This number will equal the position in the syms string.
+  this.sym_map = {};
+  // Stores the text making up the symbol chain.
   this.chain = "";
-  this.chain_index = 0;
-  this.chain_len = 1; // expected length of chains
-  this.probs_check_start = 0;
+  // Stores the text making up the probability of the symbol chain.
   this.prob = "";
-  // initially record as if protein, will re-adjust if it seems to be DNA
-  this.alen = 20;
-  this.amap = BgParserUtil.PROTEIN_MAP;
-  this.probs = new Float32Array(20);
-  for (i = 0; i < this.probs.length; i++) this.probs[i] = -1;
+  // Seen a chain of this length.
+  this.chain_len = 1;
+  // Store of all probabilities.
+  this.background = new Float64Array(1);
+  this.background[0] = -1;
 };
 
 BgParser.prototype._signal_stop = function () {
-  if (typeof this.handler.progress == "function") this.handler.progress(1.0, this.alphabet);
-  if (typeof this.handler.end == "function") this.handler.end(this.alphabet);
+  if (typeof this.handler.progress == "function") this.handler.progress(1.0, this.syms);
+  if (typeof this.handler.end == "function") this.handler.end(this.syms, this.background);
 };
 
 BgParser.prototype._error = function (offset, line, column, code, message, data) {
+  if (window.console && console.log) {
+    console.log("BG PARSER ERROR - offset: " + offset + "  line: " + line +
+        "  column: " + column + "  code: " + code + "  message: " + message +
+        "\ndata: " + JSON.stringify(data));
+  }
   if (typeof this.handler.error == "function") {
     this.handler.error(offset, line, column, code, message, data);
   }
@@ -127,20 +134,17 @@ BgParser.prototype._process_start = function (code, type) {
   } else if ((type & BgCharType.WHITESPACE) != 0) {
     // whitespace at the start of the line can be safely ignored
     return true;
-  } else if ((type & this.chain_type) != 0) {
+  } else if ((this.chain_len == 1 && (type & BgCharType.CHAIN) != 0) || this.sym_map[code] != null) {
     this.process = this._process_chain;
     this.chain = "";
-    this.chain_index = 0;
+    this.prob = "";
     return false;
   } else {
     // report error and treat as comment
-    if ((type & (BgCharType.DNA | BgCharType.PROTEIN)) != 0) { // not in alphabet
+    if ((type & BgCharType.CHAIN) != 0) { // not in alphabet
       this._error_here(BgErrorType.ALPHABET_MISMATCH,
           "Found a letter which does not match the previously established alphabet.",
           {"letter": String.fromCharCode(code)});
-    } else if ((type & (BgCharType.NUMBER_START | BgCharType.NUMBER_MID)) != 0) { // number in wrong place
-      this._error_here(BgErrorType.NUMBER_BEFORE_CHAIN, 
-          "Found a number before the letter chain was established.", {});
     } else { // junk
       this._error_here(BgErrorType.JUNK, 
           "Found a character that was not part of a state chain", {});
@@ -160,111 +164,25 @@ BgParser.prototype._process_comment = function (code, type) {
   return true;
 };
 
-BgParser.prototype._determine_alphabet = function () {
-  "use strict";
-  var is_dna, temp_probs, i;
-  if (this.chain_len == 1) {
-    // check to see if any protein-only letters were used
-    is_dna = true;
-    for (i = 0; i < 16; i++) {
-      if (this.probs[BgParserUtil.PROTEIN_MAP["DEFHIKLMNPQRSVWY".charCodeAt(i)]-1] != -1) {
-        is_dna = false;
-        break;
-      }
-    }
-    if (is_dna) {
-      this.chain_type = BgCharType.DNA;
-      this.amap = BgParserUtil.DNA_MAP;
-      this.alen = 4;
-      // recalculate the chain index for the DNA alphabet
-      this.chain_index = this.amap[this.chain.charCodeAt(0)] * this.alen + this.amap[this.chain.charCodeAt(1)];
-      // move the probabilities for ACGT to their normal position
-      temp_probs = new Float32Array(4);
-      for (i = 0; i < 4; i++) temp_probs[i] = this.probs[BgParserUtil.PROTEIN_MAP["ACGT".charCodeAt(i)]-1];
-      this.probs = temp_probs;
-      this.alphabet = AlphType.DNA;
-    } else {
-      this.chain_type = BgCharType.PROTEIN;
-      this.alphabet = AlphType.PROTEIN;
-    }
-  }
-};
-
-BgParser.prototype._check_probabilities = function (min_index) {
-  "use strict";
-  var sum, i, missing_list;
-  sum = 0;
-  missing_list = [];
-  for (i = min_index; i < this.probs.length; i++) {
-    if (this.probs[i] == -1) {
-      missing_list.push(i);
-      continue;
-    }
-    sum += this.probs[i];
-  }
-  if (missing_list.length > 0) {
-    this._error_here(BgErrorType.MISSING_CHAIN,
-        "Missing " + missing_list.length + " chain value(s).", {missing: missing_list});
-    if (missing_list.length == (this.probs.length - min_index)) {
-      throw new BgAbortError("Missing all entries for a chain length");
-    }
-  } else {
-    // check that the sum of all the states is 1
-    if (Math.abs(sum - 1.0) > 0.1) {
-      this._error_here(BgErrorType.INCORRECT_SUM,
-          "Summed probability of all length " + this.chain_len +
-          " chains was " + sum + " when it should have been 1.0",
-          {chain_length: this.chain_len, total: sum});
-    }
-  }
-};
-
 BgParser.prototype._process_chain = function (code, type) {
   "use strict";
-  var temp_probs, i;
   if ((type & BgCharType.WHITESPACE) != 0) {
-    if (this.probs[this.chain_index - 1] != -1) {
-      this._error_here(BgErrorType.DUPLICATE,
-          "Found a duplicated letter chain " +
-          this.chain + " = " + this.probs[this.chain_index - 1], {});
-      // continue anyway
-    }
+    // white space, so end of the chain
     this.process = this._process_gap;
     return true;
-  } else if ((type & this.chain_type) != 0) {
+  } else if ((type & BgCharType.CHAIN) != 0 && ((this.chain.length == 0 && this.chain_len == 1) || this.sym_map[code] != null)) {
     // extend the chain
     this.chain += String.fromCharCode(code);
-    this.chain_index = this.chain_index * this.alen + this.amap[code];
-    // check chain length is within expected
-    if (this.chain.length > this.chain_len) {
-      // looks like we're using longer chains (higher level markov model)
-      this._determine_alphabet();
-      // so check we actually set all values for the states
-      this._check_probabilities(this.probs_check_start);
-      // now extend the probs array to store the next larger chain length
-      this.probs_check_start = this.probs.length;
-      this.chain_len++;
-      temp_probs = new Float32Array(this.probs.length + Math.pow(this.alen, this.chain_len));
-      temp_probs.set(this.probs);
-      for (i = this.probs_check_start; i < temp_probs.length; i++) temp_probs[i] = -1;
-      this.probs = temp_probs;
-    }
     return true;
   } else {
     //error
-    if ((type & (BgCharType.DNA | BgCharType.PROTEIN)) != 0) {
+    if ((type & BgCharType.CHAIN) != 0) {
       this._error_here(BgErrorType.ALPHABET_MISMATCH,
-          "Found a letter which does not match the previously established alphabet.",
+          "Found a symbol which does not exist in the previously established alphabet.",
           {"letter": String.fromCharCode(code)});
-    } else if ((type & BgCharType.NUMBER_START) != 0) {
-      this._error_here(BgErrorType.NO_GAP, 
-          "There is no gap between the letter chain and the probability.", {});
-      this.process = this._process_number;
-      this.prob = "";
-      return false;
     } else {
       this._error_here(BgErrorType.JUNK, 
-          "Found a character that was not part of a state chain", {});
+          "Bad character", {});
     }
     this.process = this._process_comment;
     return true;
@@ -282,7 +200,6 @@ BgParser.prototype._process_gap = function (code, type) {
     return true;
   } else if ((type & BgCharType.NUMBER_START) != 0) {
     this.process = this._process_number;
-    this.prob = "";
     return false;
   } else {
     // error
@@ -293,10 +210,112 @@ BgParser.prototype._process_gap = function (code, type) {
   }
 };
 
-BgParser.prototype._store_number = function() {
+BgParser.prototype._idx_to_chain = function(idx) {
+  var value = idx + 1;
+  var chain = "";
+  while (value > 0) {
+    var sym_index = ((value - 1) % this.syms.length);
+    value -= (sym_index + 1);
+    value /= sym_index;
+    chain += this.syms.charAt(sym_index);
+  }
+  return chain;
+};
+
+BgParser.prototype._chain_to_idx = function(chain) {
+  var i, idx;
+  idx = this.sym_map[chain.charCodeAt(0)] + 1;
+  for (i = 1; i < chain.length; i++) {
+    idx = idx * this.syms.length + (this.sym_map[chain.charCodeAt(i)] + 1);
+  }
+  idx--; // index counts from 0 not 1;
+  return idx; 
+};
+
+
+BgParser.prototype._validate_and_store_record = function() {
   "use strict";
-  var prob;
-  if (!/^(?:0(?:\.[0-9]+)?|[1-9][0-9]*(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/.test(this.prob)) {
+  var i, index, prob, new_background;
+  // validate the chain
+  if (this.chain.length > this.chain_len) {
+    // check that all previous chains of smaller lengths have been declared
+    var start = this._chain_to_idx(string_mult(this.syms.charAt(0), this.chain_len));
+    var end = this._chain_to_idx(string_mult(this.syms.slice(-1), this.chain_len));
+    var missing_list = [];
+    var sum = 0;
+    for (i = start; i <= end; i++) {
+      if (this.background[i] == -1) {
+        // missing entry!
+        missing_list.push(this._idx_to_chain(i));
+      } else {
+        sum += this.background[i];
+      }
+    }
+    // report problems
+    if (missing_list.length > 0) {
+      // there are some missing entries for chain_len
+      this._error_here(BgErrorType.MISSING_CHAIN,
+          "Missing " + missing_list.length + " chain value(s) of length " +
+          this.chain_len + ".", {missing: missing_list});
+    } else if (Math.abs(sum - 1.0) > 0.1) {
+      // there are no missing entries but they don't sum to 1
+      this._error_here(BgErrorType.INCORRECT_SUM,
+          "Summed probability of all length " + this.chain_len +
+          " chains was " + sum + " when it should have been 1.0",
+          {chain_length: this.chain_len, total: sum});
+    }
+    if (this.chain.length > (this.chain_len + 1)) {
+      // we jumped by an increment of more than 1 so we are missing some
+      this._error_here(BgErrorType.MISSING_LENGTH,
+          "Missing chains for lengths " + (this.chain_len + 1) + " to " +
+          (this.chain.length - 1) + ".",
+          {start: (this.chain_len + 1), end: (this.chain.length - 1)});
+    }
+    // all core symbols should have been initilised by the first
+    // chain of length 2 so we need to ensure they are sorted correctly
+    if (this.chain_len == 1) {
+      var bg = [];
+      for (i = 0; i < this.syms.length; i++) {
+        bg.push({sym: this.syms.charAt(i), prob: this.background[i]});
+      }
+      bg.sort(function (a, b) { return AlphabetUtil.sym_compare(a.sym, b.sym); });
+      this.syms = "";
+      for (i = 0; i < bg.length; i++) {
+        this.syms += bg[i].sym;
+        this.background[i] = bg[i].prob;
+      }
+    }
+    // expand the background to fit
+    var size = 0;
+    for (i = 1; i <= this.chain.length; i++) size += Math.pow(this.syms.length, i);
+    if (this.background.length < size) {
+      new_background = new Float64Array(size);
+      new_background.set(this.background);
+      new_background.fill(-1, this.background.length);
+      this.background = new_background;
+    }
+    this.chain_len = this.chain.length;
+  }
+  // Add unknown symbols to the alphabet.
+  // Note that chains longer than 1 will not have got to this point if any of
+  // the symbols were unknown.
+  if (this.chain_len == 1 && this.chain.length == 1 && this.sym_map[this.chain.charCodeAt(0)] == null) {
+    this.sym_map[this.chain.charCodeAt(0)] = this.syms.length;
+    this.syms += this.chain;
+    // expand the background to fit
+    if (this.background.length < this.syms.length) {
+      new_background = new Float64Array(this.background.length * 2);
+      new_background.set(this.background);
+      new_background.fill(-1, this.background.length);
+      this.background = new_background;
+    }
+  }
+  // convert chain to a position
+  index = this._chain_to_idx(this.chain);
+  // validate the probability
+  if (this.prob == "") {
+    this._error_here(BgErrorType.MISSING_PROBABILITY, "Did not find a probability to go with the chain", {});
+  } else if (!/^(?:0(?:\.[0-9]+)?|[1-9][0-9]*(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/.test(this.prob)) {
     this._error_here(BgErrorType.BAD_PROBABILITY, "Number does not match expected format.", {});
     prob = 0;
   } else {
@@ -306,8 +325,15 @@ BgParser.prototype._store_number = function() {
       prob = 0;
     }
   }
-  this.probs[this.chain_index -1] = prob;
-  this.process = this._process_whitespace;
+  // check for duplicates
+  if (this.background[index] != -1) {
+    this._error_here(BgErrorType.DUPLICATE,
+        "Found a duplicated symbol chain " +
+        this.chain + " = " + this.background[index], {});
+  } else {
+    // store the probability
+    this.background[index] = prob;
+  }
 };
 
 BgParser.prototype._process_number = function (code, type) {
@@ -317,7 +343,8 @@ BgParser.prototype._process_number = function (code, type) {
     this.prob += String.fromCharCode(code);
     return true;
   } else if ((type & BgCharType.WHITESPACE) != 0) {
-    this._store_number();
+    this._validate_and_store_record();
+    this.process = this._process_whitespace;
     return false;
   } else {
     this._error_here(BgErrorType.JUNK, "Expected a number.", {});
@@ -334,8 +361,16 @@ BgParser.prototype._process_whitespace = function (code, type) {
   } else if ((type & BgCharType.WHITESPACE) != 0) {
     return true;
   } else {
-    this.error_here(BgErrorType.JUNK, "Expected whitespace", {});
+    this._error_here(BgErrorType.JUNK, "Expected whitespace", {});
     this.process = this._process_comment;
+  }
+};
+
+BgParser.prototype._process_finish = function() {
+  if (this.process == this._process_chain || 
+      this.process == this._process_gap || 
+      this.process == this._process_number) {
+    this._validate_and_store_record();
   }
 };
 
@@ -350,7 +385,7 @@ BgParser.prototype.process_blob = function (blob, offset, chunk_size) {
   if (offset === 0 && typeof this.handler.begin == "function")
     this.handler.begin(blob.size);
   if (typeof this.handler.progress == "function")
-    this.handler.progress(offset / blob.size, this.alphabet);
+    this.handler.progress(offset / blob.size, this.syms);
   // setup the reader
   me = this; // so we can access 'this' inside the closure
   reader = new FileReader();
@@ -394,25 +429,7 @@ BgParser.prototype.process_blob = function (blob, offset, chunk_size) {
       }
     }
     if ((offset + chunk_size) >= blob.size) {
-      if (me.process == me._process_chain) {
-        if (me.probs[me.chain_index - 1] != -1) {
-          me._error_here(BgErrorType.DUPLICATE,
-              "Found a duplicated letter chain " +
-              me.chain + " = " + me.probs[me.chain_index - 1], {});
-        }
-        me._error_here(BgErrorType.MISSING_PROBABILITY,
-            "Did not find a probability to go with the chain.", {});
-      } else if (me.process == me._process_number) {
-        me._store_number();
-      }
-      try {
-        me._determine_alphabet();
-        me._check_probabilities(me.probs_check_start);
-      } catch (e) {
-        if (!(e instanceof BgAbortError)) {
-          throw e;
-        }
-      }
+      me._process_finish();
       me._signal_stop();
     } else {
       // start loading the next chunk
@@ -429,13 +446,12 @@ BgParser.prototype.cancel = function () {
 };
 
 var BgHandler = function(options) {
-  this.configure(options);
   this.reset();
+  this.configure(options);
 };
 
 BgHandler.prototype.configure = function (options) {
   "use strict";
-  var alphabets, alphabet_name;
   if (typeof options != "object" || options == null) options = {};
   // configure file size
   if (typeof options.file_max == "number") {
@@ -443,17 +459,13 @@ BgHandler.prototype.configure = function (options) {
   } else {
     this.max_file_size = 1 << 20;
   }
-  // configure alphabets
-  if ((alphabets = options.alphabets) != null) {
-    this.allow_alphabets = 0;
-    for (alphabet_name in alphabets) {
-      if (!alphabets.hasOwnProperty(alphabet_name)) continue;
-      this.allow_alphabets |= AlphUtil.from_name(alphabet_name);
-    }
+  // configure expected alphabet
+  if (options.alphabet != null && options.alphabet instanceof Alphabet) {
+    this.expected_alphabet = options.alphabet;
   } else {
-    this.allow_alphabets = AlphType.DNA | AlphType.PROTEIN;
+    this.expected_alphabet = null;
   }
-
+  this._calc_alph();
 };
 
 BgHandler.prototype.reset = function () {
@@ -463,7 +475,8 @@ BgHandler.prototype.reset = function () {
   this.fraction = 0;
   // bg details
   this.file_size = 0;
-  this.alphabet = AlphType.UNKNOWN;
+  this.syms = "";
+  this.background = null;
   // these indicate when not UTF-8
   this.unusable_format_type = 0;
   this.unusable_format_name = null;
@@ -473,11 +486,38 @@ BgHandler.prototype.reset = function () {
   this.mismatches = new FileFaults();
   this.duplicates = new FileFaults();
   this.missing_chains = [];
+  this.missing_ranges = [];
   this.bad_sums = [];
+  // alphabet problems (updated when symbols change and expected_alphabet changes)
+  this.bad_syms = [];
+  this.missing_syms = [];
+  this.guess_alphabet = null;
+};
+
+BgHandler.prototype._calc_alph = function() {
+  "use strict";
+  var info;
+  if (this.expected_alphabet != null) {
+    info = BgParserUtil.compare_alphabet(this.syms, this.expected_alphabet);
+    this.bad_syms = info.bad;
+    this.missing_syms = info.missing;
+  } else {
+    this.bad_syms = [];
+    this.missing_syms = [];
+  }
+  if (this.expected_alphabet != null && this.bad_syms.length == 0 && this.missing_syms.length == 0) {
+    this.guess_alphabet = this.expected_alphabet;
+  } else if (this.syms == "ACGT") {
+    this.guess_alphabet = AlphStd.DNA;
+  } else if (this.syms == "ACGU") {
+    this.guess_alphabet = AlphStd.RNA;
+  } else if (this.syms == "ACDEFGHIKLMNPQRSTVWY") {
+    this.guess_alphabet = AlphStd.PROTEIN;
+  }
 };
 
 BgHandler.prototype.summary = function () {
-  var error, warning, messages, reason, reasons, letters, add, chain2str;
+  var error, warning, messages, reason, reasons, letters, add;
   var help;
   // setup
   error = false;
@@ -489,18 +529,6 @@ BgHandler.prototype.summary = function () {
     messages.push({"is_error": is_error, "message": message, "reasons": reasons});
     if (is_error) error = true;
     else warning = true;
-  };
-  chain2str = function(alphabet, chain) {
-    "use strict";
-    var str, index;
-    str = "";
-    chain += 1;
-    while (chain > 0) {
-      index = chain % (alphabet.length + 1);
-      str += alphabet.charAt(index - 1);
-      chain = (chain - index) / alphabet.length;
-    }
-    return str;
   };
   // file size warning
   if (this.max_file_size != null && this.file_size > this.max_file_size) {
@@ -537,11 +565,11 @@ BgHandler.prototype.summary = function () {
     letters = this.mismatches.letters_sep();
     if (this.mismatches.faults() == 1) {
       reason = "Found a character " + (letters.length > 0 ? letters + " " : "") +
-        "not in the detected " + AlphUtil.display(this.alphabet) + " alphabet on ";
+        "not in the detected alphabet on ";
     } else {
       reason = "Found " + this.mismatches.faults() + " characters " + 
         (letters.length > 0 ? "(including " + letters + ") " : "") + 
-        "not in the detected " + AlphUtil.display(this.alphabet) + " alphabet on ";
+        "not in the detected alphabet on ";
     }
     reason += (this.mismatches.line_count == 1 ? "line " : "lines ") +
       this.mismatches.lines_str();
@@ -549,7 +577,7 @@ BgHandler.prototype.summary = function () {
   }
   // report duplicated chains
   if (this.duplicates.faults() > 0) {
-    if (duplicates.faults() == 1) {
+    if (this.duplicates.faults() == 1) {
       reason = "Found a duplicated entry on line " + this.duplicates.lines_str();
     } else {
       reason = "Found " + this.duplicates.line_count +
@@ -558,26 +586,58 @@ BgHandler.prototype.summary = function () {
     add(true, "Duplicated entries", [reason]);
   }
   // report missing chains
+  reasons = []
   if (this.missing_chains.length > 0) {
-    letters = AlphUtil.letters(this.alphabet);
     if (this.missing_chains.length == 1) {
-      reason = "Did not find the entry for " + 
-        chain2str(letters, this.missing_chains[0]);
+      reason = "Did not find the entry for " + this.missing_chains[0];
     } else {
       reason = "Did not find " + this.missing_chains.length + " entries for ";
       var end = Math.min(10, this.missing_chains.length - 1);
       for (i = 0; i < end; i++) {
         if (i != 0) reason += ", ";
-        reason += chain2str(letters, this.missing_chains[i]);
+        reason += this.missing_chains[i];
       }
       if (i == (this.missing_chains.length - 1)) {
-        reason += " and " + chain2str(letters, this.missing_chains[i]);
+        reason += " and " + this.missing_chains[i];
       } else {
         reason += ", ...";
       }
     }
-    add(true, "Missing entries", [reason]);
+    reasons.push(reason);
   }
+  if (this.missing_ranges.length > 0) {
+    if (this.missing_ranges.length == 1) {
+      reason = "Did not find any entries of length ";
+      if (this.missing_ranges[0].start == this.missing_ranges[0].end) {
+        reason += this.missing_ranges[0].start;
+      } else {
+        reason += this.missing_ranges[0].start + " to " + this.missing_ranges[0].end;
+      }
+    } else {
+      reason = "Did not find any entries of length ";
+      end = Math.min(5, this.missing_ranges.length - 1);
+      for (i = 0; i < end; i++) {
+        if (i != 0) reason += ", ";
+        if (this.missing_ranges[i].start == this.missing_ranges[i].end) {
+          reason += this.missing_ranges[i].start;
+        } else {
+          reason += this.missing_ranges[i].start + " to " + this.missing_ranges[i].end;
+        }
+      }
+      if (i == (this.missing_ranges.length - 1)) {
+        reason += " or ";
+        if (this.missing_ranges[i].start == this.missing_ranges[i].end) {
+          reason += this.missing_ranges[i].start;
+        } else {
+          reason += this.missing_ranges[i].start + " to " + this.missing_ranges[i].end;
+        }
+      } else {
+        reason += ", ...";
+      }
+    }
+    reasons.push(reason);
+  }
+  if (reasons.length > 0) add(true, "Missing entries", reasons);
   // report incorrect sums
   if (this.bad_sums.length > 0) {
     if (this.bad_sums.length == 1) {
@@ -597,14 +657,17 @@ BgHandler.prototype.summary = function () {
     }
     add(true, "Probabilities should sum to 1", [reason]);
   }
-  if (this.alphabet != AlphType.UNKNOWN && ((this.alphabet & this.allow_alphabets) == 0)) {
-    reason = "The background was " + AlphUtil.display(this.alphabet) + " but " 
-      + AlphUtil.display(this.allow_alphabets) + " was expected";
+
+  if (this.bad_syms.length > 0 || (this.fraction == 1 && this.missing_syms > 0)) {
+    reason = "The background alphabet " + 
+      (this.guess_alphabet != null 
+       ? "seems to be " + this.guess_alphabet : "could not be determined (" + this.syms + ")") +
+      " but " + this.expected_alphabet + " was expected";
     add(true, "Background is wrong alphabet", [reason])
   }
 
-  return {"error": error, "warning": warning, 
-    "alphabet": this.alphabet, "messages": messages};
+  return {"error": error, "warning": warning, "messages": messages, 
+    "syms": this.syms, "guess_alphabet": this.guess_alphabet};
 };
 
 BgHandler.prototype.begin = function (file_size) {
@@ -613,16 +676,17 @@ BgHandler.prototype.begin = function (file_size) {
   this.updated = true;
 };
 
-BgHandler.prototype.end = function (alphabet) {
-  this.alphabet = alphabet;
+BgHandler.prototype.end = function (syms, background) {
   this.updated = true;
+  this.syms = syms;
+  this.background = background;
 };
 
-BgHandler.prototype.progress = function (fraction, alphabet) {
+BgHandler.prototype.progress = function (fraction, syms) {
   this.fraction = fraction;
-  if (this.alphabet != alphabet) {
-    this.alphabet = alphabet;
-    this.updated = true;
+  if (this.syms != syms) {
+    this.syms = syms;
+    this._calc_alph();
   }
 };
 
@@ -635,9 +699,7 @@ BgHandler.prototype.error = function (offset, line, column, code, message, data)
     case BgErrorType.ENCODING:
       this.encoding_error = data["enc_code"];
       break;
-    case BgErrorType.NUMBER_BEFORE_CHAIN:
     case BgErrorType.JUNK:
-    case BgErrorType.NO_GAP:
     case BgErrorType.BAD_PROBABILITY:
     case BgErrorType.MISSING_PROBABILITY:
       this.syntax_errors.add(line);
@@ -650,6 +712,9 @@ BgHandler.prototype.error = function (offset, line, column, code, message, data)
       break;
     case BgErrorType.MISSING_CHAIN:
       this.missing_chains.push.apply(this.missing_chains, data["missing"]);
+      break;
+    case BgErrorType.MISSING_LENGTH:
+      this.missing_ranges.push({start: data.start, end: data.end});
       break;
     case BgErrorType.INCORRECT_SUM:
       this.bad_sums.push(data["chain_length"]);

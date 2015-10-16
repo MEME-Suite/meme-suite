@@ -14,6 +14,7 @@
 #include "string-list.h"
 #include "seq.h"
 #include "object-list.h"
+#include "matrix.h"
 
 // An alignment object.
 typedef struct alignment ALIGNMENT_T;
@@ -69,7 +70,7 @@ void get_alignment_col(
  * consecutive n-digit base m numerals:
  *   AAAA = 0000, AAAC = 0001, ..., TTTG = 3332, TTTT = 3333.
  *************************************************************************/
-int hash_alignment_col(ALPH_T alph, char* alignment_col, int alignment_col_size); 
+int hash_alignment_col(ALPH_T* alph, char* alignment_col, int alignment_col_size); 
 
 /*************************************************************************
  * Convert an integer representing a column in a PSSM into the
@@ -83,7 +84,7 @@ int hash_alignment_col(ALPH_T alph, char* alignment_col, int alignment_col_size)
  * for the terminating null.
  *************************************************************************/
 void unhash_alignment_col(
-  ALPH_T alph,
+  ALPH_T* alph,
   int alignment_col_index,
   char *alignment_col,
   int alignment_col_size
@@ -93,14 +94,21 @@ void unhash_alignment_col(
  *  Return an array containing the frequencies in the alignment for each 
  *  character of the alphabet. Gaps not counted. 
  ****************************************************************************/
-ARRAY_T* get_alignment_freqs(ALPH_T alph, ALIGNMENT_T* an_alignment);
+ARRAY_T* get_alignment_freqs(ALPH_T* alph, ALIGNMENT_T* an_alignment);
+
+/****************************************************************************
+*  Return a frequency matrix for an alignment.
+*  Gaps and ambiguity characters other then
+*  ANY_BASE are not counted.
+****************************************************************************/
+MATRIX_T* get_freq_matrix_from_alignment(ALPH_T* alph, ALIGNMENT_T* alignment);
 
 /****************************************************************************
  *  Return an list containing the empirical column frequency distributions
  *  for all alignments in the input.
  ****************************************************************************/
 OBJECT_LIST_T* get_alignment_column_freqs_list
-  (ALPH_T alph, 
+  (ALPH_T* alph, 
    STRING_LIST_T* filenames,
   BOOLEAN_T remove_allgap_seqs);
 
@@ -118,7 +126,7 @@ BOOLEAN_T alignment_site_has_gaps(int index, ALIGNMENT_T* an_alignment);
 /****************************************************************************
  *  Does a column of an alignment contain any ambiguity codes?
  ****************************************************************************/
-BOOLEAN_T alignment_site_ambiguous(ALPH_T alph, int index, ALIGNMENT_T* alignment);
+BOOLEAN_T alignment_site_ambiguous(ALPH_T* alph, int index, ALIGNMENT_T* alignment);
 
 /****************************************************************************
  * Create a lookup table for converting an index into an alignment to an index

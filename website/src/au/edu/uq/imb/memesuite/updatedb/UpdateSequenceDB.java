@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.util.GlobFilter;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
@@ -306,7 +306,7 @@ public class UpdateSequenceDB {
       ResultSet rset = pstmt.executeQuery();
       while (rset.next()) {
         long fileID = rset.getLong(1);
-        Alphabet alphabet = Alphabet.fromInt(rset.getInt(2));
+        AlphStd alphabet = AlphStd.fromInt(rset.getInt(2));
         String seqFileName = rset.getString(3);
         String bgFileName = rset.getString(4);
         progress.setTask("Checking existence of " + seqFileName);
@@ -630,7 +630,7 @@ public class UpdateSequenceDB {
       out.append("#<db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>\n");
       try {
         progress.setTaskProgress(0, sequenceDB.countListings());
-        for (Category category : sequenceDB.getCategories(false, EnumSet.allOf(Alphabet.class))) {
+        for (Category category : sequenceDB.getCategories(false, EnumSet.allOf(AlphStd.class))) {
           logger.log(Level.FINE, "Writing category " + category.getName());
           out.append(",,,,-----").append(replaceComma(category.getName())).
               append("-----,,,\n");
@@ -638,8 +638,8 @@ public class UpdateSequenceDB {
           for (Listing listing : sequenceDB.getListings(category.getID())) {
             // list most recent version
             SequenceVersion version = sequenceDB.getVersions(listing.getID()).get(0);
-            SequenceDB dnaSeqs = version.getSequenceFile(Alphabet.DNA);
-            SequenceDB protSeqs = version.getSequenceFile(Alphabet.PROTEIN);
+            SequenceDB dnaSeqs = version.getSequenceFile(AlphStd.DNA);
+            SequenceDB protSeqs = version.getSequenceFile(AlphStd.PROTEIN);
             String name = null;
             if (dnaSeqs != null) {
               name = dnaSeqs.getSequenceName();
@@ -727,8 +727,8 @@ public class UpdateSequenceDB {
    */
   private static void writeBinListing(RandomAccessFile out, SequenceDBList sequenceDB, Listing listing) throws SQLException, IOException {
     SequenceVersion version = sequenceDB.getVersions(listing.getID()).get(0);
-    SequenceDB dnaSeqs = version.getSequenceFile(Alphabet.DNA);
-    SequenceDB protSeqs = version.getSequenceFile(Alphabet.PROTEIN);
+    SequenceDB dnaSeqs = version.getSequenceFile(AlphStd.DNA);
+    SequenceDB protSeqs = version.getSequenceFile(AlphStd.PROTEIN);
     String name = null;
     if (dnaSeqs != null) {
       name = dnaSeqs.getSequenceName();
@@ -778,13 +778,13 @@ public class UpdateSequenceDB {
       // skip over category and listing index and write the category names
       out.seek((3 + categoryCount + totalListingCount) * INT_SIZE);
       // write the category names
-      for (Category category : sequenceDB.getCategories(false, EnumSet.allOf(Alphabet.class))) {
+      for (Category category : sequenceDB.getCategories(false, EnumSet.allOf(AlphStd.class))) {
         writeBinString(out, category.getName());
         progress.addTaskPartDone();
       }
       // write the category listings
       int entryIndex = 0;
-      for (Category category : sequenceDB.getCategories(false, EnumSet.allOf(Alphabet.class))) {
+      for (Category category : sequenceDB.getCategories(false, EnumSet.allOf(AlphStd.class))) {
         long loc = out.getFilePointer();
         if (loc > Integer.MAX_VALUE) throw new Error("Indexes larger than 4 GB can't be created due to use of 4 byte offsets");
         out.seek(categoryLoc);

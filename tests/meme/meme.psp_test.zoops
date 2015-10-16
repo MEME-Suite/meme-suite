@@ -53,10 +53,10 @@ command: meme common/psp_test.s -psp common/psp_test.psp -minsites 5 -dna -revco
 
 model:  mod=         zoops    nmotifs=         1    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            7    maxw=           12    minic=        0.00
+width:  minw=            7    maxw=           12
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        5    maxsites=       17    wnsites=       0.8
-theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+theta:  spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
@@ -210,7 +210,7 @@ GCTTATG[TG]AA
 
 
 
-Time  3.99 secs.
+Time  3.98 secs.
 
 ********************************************************************************
 
@@ -248,9 +248,9 @@ iYGR035C                         4.66e-02  215_[+1(6.30e-05)]_33_\
 
 
 ********************************************************************************
-Stopped because nmotifs = 1 reached.
+Stopped because requested number of motifs (1) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

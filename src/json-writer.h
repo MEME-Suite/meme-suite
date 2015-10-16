@@ -9,6 +9,7 @@
  * VERSION: $Revision: 1.0 $
  * DESCRIPTION: Writes Javascript Object Notation.
  */
+#include <stdbool.h>
 #include <stdio.h>
 
 typedef struct json_writer JSONWR_T;
@@ -18,8 +19,9 @@ typedef struct json_writer JSONWR_T;
  * Opens a JSON writer which aims to make human readable JSON
  * indented min_cols with each sub-section indented another tab_cols
  * aiming for a maximum line length of line_cols.
+ * If you specifiy minimize it will remove all space.
  */
-JSONWR_T* jsonwr_open(FILE *dest, int min_cols, int tab_cols, int line_cols);
+JSONWR_T* jsonwr_open(FILE *dest, bool minimize, int min_cols, int tab_cols, int line_cols);
 
 /*
  * jsonwr_close
@@ -203,17 +205,25 @@ void jsonwr_log10num_array_prop(JSONWR_T* jsonwr, const char* property,
 void jsonwr_bool_array_prop(JSONWR_T* jsonwr, const char* property, int* values, int count);
 
 /*
- * jsonwr_arg_prop
+ * jsonwr_args_prop
  *
  * Outputs an argv array while removing the path from the program name
  */
 void jsonwr_args_prop(JSONWR_T* jsonwr, const char* property, int argc, char** argv);
 
 /*
- * jsonwr_arg_prop
+ * jsonwr_desc_prop
  *
  * Outputs a job description.
  */
 void jsonwr_desc_prop(JSONWR_T* jsonwr, const char* property, 
     const char* desc_file, const char* desc_message);
+
+/*
+ * jsonwr_time_prop
+ *
+ * Outputs a date and time.
+ */
+void jsonwr_time_prop(JSONWR_T* jsonwr, const char* property, time_t* when);
+
 #endif

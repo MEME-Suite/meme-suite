@@ -104,7 +104,7 @@ static void teardown (void) {
 }
 
 Suite *make_read_mhmm_suite (void) {
-  Suite *s = suite_create("\nUnit tests for read-mhmm\n");
+  Suite *s = suite_create("read-mhmm");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_read_write_mhmm_xml_file);

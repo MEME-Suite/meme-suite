@@ -57,14 +57,14 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme20 -mod zoops -protein -nmotifs 2 -objfun cv -w 18 -ctfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
+command: meme common/adh.s -oc results/meme11 -mod zoops -protein -nmotifs 2 -objfun cv -w 18 -ctfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  Cross-validated mHG
-width:  minw=           18    maxw=           18    minic=        0.00
+width:  minw=           18    maxw=           18
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       33    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
+theta:  spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=           49980    maxiter=        50
         distance=    1e-05
@@ -336,7 +336,7 @@ Entropy          3.4  *   *
                  0.7 ******************
                  0.0 ------------------
 
-Multilevel           AYSASKAAVxGLTRSLAL
+Multilevel           AYSASKAAVXGLTRSLAL
 consensus                  FGL  FSEAMR 
 sequence                          K    
                                        
@@ -506,13 +506,13 @@ letter-probability matrix: alength= 20 w= 18 nsites= 30 E= 1.8e-008
 --------------------------------------------------------------------------------
 	Motif 2 regular expression
 --------------------------------------------------------------------------------
-AYSASK[AF][AG][VL]xG[LF][TS][REK][SA][LM][AR]L
+AYSASK[AF][AG][VL]XG[LF][TS][REK][SA][LM][AR]L
 --------------------------------------------------------------------------------
 
 
 
 
-Time  0.53 secs.
+Time  0.54 secs.
 
 ********************************************************************************
 
@@ -594,9 +594,9 @@ YURA_MYXXA                       4.96e-09  158_[2(1.56e-12)]_82
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

@@ -17,8 +17,9 @@
 #include "../motif-spec.h"
 #include "../simple-getopt.h"
 #include "../pssm.h"
-#include "../tomtom.h"
 #include "../fitevd.h"
+
+static ALPH_T* DNA_ALPH = NULL;
 
 int unit_motif(double n, MOTIF_T* a_motif, int dist) {
   int asize;
@@ -84,10 +85,12 @@ int test_allr(MOTIF_T* a_motif,
   MATRIX_T* scores;
   scores = allocate_matrix(a_motif->length,
 			   b_motif->length);
+  int offset = 0;
   allr_scores(
 	      a_motif,
 	      b_motif,
 	      bg_freqs,
+              offset,
 	      &scores
 	      );
 
@@ -108,10 +111,12 @@ int test_pearson(MOTIF_T* a_motif,
   MATRIX_T* scores;
   scores = allocate_matrix(a_motif->length,
 			   b_motif->length);
+  int offset = 0;
   pearson_scores(
 		 a_motif,
 		 b_motif,
 		 bg_freqs,
+                 offset,
 		 &scores
 		 );
 
@@ -272,13 +277,16 @@ START_TEST(test_scores_distance_measures) {
 END_TEST
 
 static void setup (void) {
+  DNA_ALPH = alph_dna();
 }
 
 static void teardown (void) {
+  alph_release(DNA_ALPH);
+  DNA_ALPH = NULL;
 }
 
 Suite *make_tomtom_suite (void) {
-  Suite *s = suite_create("\nUnit tests for tomtom\n");
+  Suite *s = suite_create("tomtom");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_scores_distance_measures);

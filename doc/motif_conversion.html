@@ -76,6 +76,19 @@ T       0       0       1.67    1.62    0       0       0.59    0.52    0.04    
         </td>
       </tr>
 
+      <tr id="elm">
+        <td><a href="elm2meme.html">elm2meme</a></td>                  
+        <td><div class="motif"
+>#"Accession"	"ELMIdentifier"	"Description"	"Regex"	"Probability"	"#Instances"	"#Instances_in_PDB"
+"ELME000321"	"CLV_C14_Caspase3-7"	"Caspase-3 and Caspase-7 cleavage site."	"[DSTE][^P][^DEWHFYC]D[GSAN]"	"0.00309374033071"	"39"	"0"
+"ELME000172"	"CLV_MEL_PAP_1"	"Prophenoloxidase-activating proteinase (PAP) cleavage site ([ILV]-X-X-R-|-[FV]-[GS]-X)."	"[ILV]..R[VF][GS]."	"0.000105375572148"	"12"	"0"
+"ELME000102"	"CLV_NRD_NRD_1"	"N-Arg dibasic convertase (NRD/Nardilysin) cleavage site (X-|-R-K or R-|-R-X)."	"(.RK)|(RR[^KR])"	"0.00746473248158"	"2"	"0"
+"ELME000101"	"CLV_PCSK_FUR_1"	"Furin (PACE) cleavage site (R-X-[RK]-R-|-X)."	"R.[RK]R."	"0.000508722921034"	"13"	"0"
+"ELME000108"	"CLV_PCSK_KEX2_1"	"Yeast kexin 2 cleavage site (K-R-|-X or R-R-|-X)."	"[KR]R."	"0.007973463544"	"1"	"0"</div>
+
+        </td>
+      </tr>
+
       <tr id="iupac">
         <td><a href="iupac2meme.html">iupac2meme</a></td>
         <td>
@@ -105,14 +118,22 @@ T       0       0       1.67    1.62    0       0       0.59    0.52    0.04    
 
           <table class="inner_table">
             <tr>
-              <th colspan=3>Input is directory of files in .sites, .pfm or .cm format; motif names are taken from file names.</th>
+              <th colspan=4>Input is directory of files in .sites, .pfm or .cm format; motif names are taken from file names.</th>
             </tr>
             <tr>
-              <th>.pfm format</th> 
-              <th>.sites format</th> 
-              <th>.cm format</th> 
+              <th>New PFM format</th> 
+              <th>Old PFM format</th> 
+              <th>SITES format</th> 
+              <th>CM format</th> 
             </tr>
             <tr>
+              <td>
+                <div class="motif"
+>&gt;MA0002.1 RUNX1
+10 12  4  1  2  2  0  0  0  8 13
+ 2  2  7  1  0  8  0  0  1  2  2
+ 3  1  1  0 23  0 26 26  0  0  4
+11 11 14 24  1 16  0  0 25 16  7</div></td>
               <td>
                 <div class="motif"
 > 10   4   0   0   0   0   2  85
@@ -135,6 +156,16 @@ T|   19   4   0   0   0   0   2  10</div>
               </td>
             </tr>
           </table>
+        </td>
+      </tr>
+
+      <tr id="matrix">
+        <td><a href="matrix2meme.html">matrix2meme</a></td>
+        <td>
+          <div class="motif"
+> 1 5 6 3
+ 5 5 5 0
+12 1 1 1</div>
         </td>
       </tr>
 

@@ -40,6 +40,7 @@ public class Mast extends SubmitJob<Mast.Data> {
     public boolean translateDNA;
     public boolean useSeqComp;
     public boolean scaleM;
+    public boolean remCorr;
     public double seqEvalue;
     public Double motifEvalue;
 
@@ -52,6 +53,7 @@ public class Mast extends SubmitJob<Mast.Data> {
       out.property("strands", strands);
       out.property("use_seq_comp", useSeqComp);
       out.property("scale_m", scaleM);
+      out.property("rem_corr", remCorr);
       out.property("seq_evalue", seqEvalue);
       out.property("motif_evalue", motifEvalue);
       out.endObject();
@@ -84,6 +86,7 @@ public class Mast extends SubmitJob<Mast.Data> {
   //        -comp             Use individual sequence composition in E-value and p-value calculation
   //        -sep              treat the rc strand as a seperate sequence; not compatible with -norc
   //        -norc             don't process the rc strand; not compatible with -sep
+  //        -remcorr          remove redundant motifs
   //        -ev <thresh>      display sequences with evalue below this threshold
   //        -mev <thresh>     Ignore motifs with evalue above this threshold
   //        -upload_db <file> uploaded sequence database
@@ -94,6 +97,7 @@ public class Mast extends SubmitJob<Mast.Data> {
       StringBuilder args = new StringBuilder();
       if (translateDNA) addArgs(args, "-dna");
       if (scaleM) addArgs(args, "-seqp");
+      if (remCorr) addArgs(args, "-remcorr");
       if (useSeqComp) addArgs(args, "-comp");
       if (strands.equals("separate")) addArgs(args, "-sep");
       if (strands.equals("ignore")) addArgs(args, "-norc");
@@ -198,13 +202,13 @@ public class Mast extends SubmitJob<Mast.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    EnumSet<Alphabet> alpha = null;
     // setup default file names
     FileCoord namer = new FileCoord();
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     Data data = new Data();
     // translate dna
     data.translateDNA = WebUtils.paramBool(request, "translate_dna");
@@ -212,19 +216,19 @@ public class Mast extends SubmitJob<Mast.Data> {
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the motifs
-    data.motifs =  (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
+    data.motifs = (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
     if (data.motifs != null) {
       if (data.translateDNA) {
-        if (data.motifs.getAlphabet() != Alphabet.PROTEIN) {
+        if (!data.motifs.getAlphabet().equals(AlphStd.PROTEIN.getAlph())) {
           feedback.whine("The translate DNA option is set so protein motifs were expected.");
         }
-        alpha = EnumSet.of(Alphabet.DNA, Alphabet.RNA);
+        alph = AlphStd.DNA.getAlph();
       } else {
-        alpha = EnumSet.of(data.motifs.getAlphabet());
+        alph = data.motifs.getAlphabet();
       }
     }
     // get the sequences
-    data.sequences = sequences.getSequences(alpha, sequencesName, request, feedback);
+    data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
     // Options
     // strand handling
     data.strands = WebUtils.paramChoice(request, "strands", "combine", "separate", "ignore");
@@ -234,6 +238,8 @@ public class Mast extends SubmitJob<Mast.Data> {
     data.useSeqComp = WebUtils.paramBool(request, "use_seq_comp");
     // scale motif display threshold
     data.scaleM = WebUtils.paramBool(request, "scale_m");
+    // remove redundant motifs 
+    data.remCorr = WebUtils.paramBool(request, "rem_corr");
     // filter motifs by E-value
     if (WebUtils.paramBool(request, "motif_evalue_enable")) {
       data.motifEvalue = WebUtils.paramNumber(feedback, "motif E-value", request, "motif_evalue", 0.0, null, 0.05);

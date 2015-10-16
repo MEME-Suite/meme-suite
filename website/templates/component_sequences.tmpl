@@ -6,16 +6,15 @@
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/utilities.js"></script>
+    <script src="../doc/js/motif_logo.js"></script>
     <script src="../js/site.js"></script>
+    <script src="../js/alphabet_parser.js"></script>
     <script src="../js/fasta-debug.js"></script>
     <script src="../js/component_sequences.js"></script>
     <script>
       var XXXXoptionsXXXX = {
         "file_max": (1<<20) * 20, // 20 MB
-        "alphabets": {
-          "DNA": false,
-          "PROTEIN": true
-        },
+        "alph_type": "ANY_ALPHABET",
         "short": false,
         "weights": true,
         "mask": true,
@@ -29,8 +28,30 @@
         "max_seq_count": 1000,
         "max_seq_total": 60000 
       };
-      function XXXXregister_componentXXXX(id, element, controler) {
 
+      var XXXXoptions2XXXX = {
+        "alph_type": "ANY_ALPHABET"
+      };
+
+      var alphabet_input = null;
+      var sequence_input = null;
+
+      function pass_alphabet_to_sequences(e) {
+        if (sequence_input != null) {
+          sequence_input.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+        }
+      }
+
+      function XXXXregister_componentXXXX(id, element, controler) {
+        if (id == "${prefix2}") {
+          alphabet_input = controler;
+          element.addEventListener("alphabet_changed", pass_alphabet_to_sequences, false);
+        } else if (id == "${prefix}") {
+          sequence_input = controler;
+        }
+        if (alphabet_input != null && sequence_input != null) {
+          sequence_input.set_custom_alphabet(alphabet_input.has_custom_alphabet(), alphabet_input.get_custom_alphabet());
+        }
       }
     </script>
   </head>
@@ -39,6 +60,12 @@
       <p>Information about the sequences field would be displayed here.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <!--{alphabet_selector_help}-->
+    <div class="pop_content" id="pop_custom_alphabet">
+      <p>The alphabet can by specified by providing a custom alphabet definition.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!--{/alphabet_selector_help}-->
     <!--{help}-->
     <div class="pop_content" id="pop_input_sequences">
       <b>Click on the menu at the left to see which of the following sequence input methods are available.</b>
@@ -72,6 +99,34 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{/help}-->
+    <!--{alphabet_selector}-->
+    <h2 class="meme"><!--{title}-->Select the sequence alphabet<!--{/title}--></h2>
+    <div class="subcontent">
+      <h4 class="meme"><!--{subtitle}-->Use sequences with a standard alphabet or specify a custom alphabet.<!--{/subtitle}-->
+        <div class="help" data-topic="pop_custom_alphabet"></div></h4>
+      <div id="${prefix2}" class="alphabet_input">
+        <input type="radio" name="${prefix2}_custom" id="${prefix2}_custom_off" value="0" checked>
+        <label for="${prefix2}_custom_off">DNA, RNA or Protein</label>
+        <input type="radio" name="${prefix2}_custom" id="${prefix2}_custom_on" value="1">
+        <label for="${prefix2}_custom_on">Custom</label>
+        <span class="custom_alphabet fasta_debug">
+          <span class="background"></span>
+          <span class="indicator" style="width: 100%"></span>
+          <input type="file" class="meme" name="${prefix2}_file"/>
+          <div class="popup"></div>
+        </span>
+        <span class="alphabet_info"></span>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var options = XXXXoptions2XXXX;
+      var element = document.getElementById("${prefix2}");
+      var controler = new AlphabetInput(element);
+      XXXXregister_componentXXXX("${prefix2}", element, controler);
+    })();
+    </script>
+    <!--{/alphabet_selector}-->
     <!--{component}-->
           <h2 class="meme"><!--{title}-->Input the sequences<!--{/title}--></h2>
           <div class="subcontent">
@@ -104,7 +159,7 @@
                 <input type="file" class="meme" name="${prefix}_file"/>
                 <div class="popup"></div>
               </span>
-              <div class="dna alphainc">DNA<div class="mark">&#x2717;</div></div> <div class="protein alphainc disallowed">Protein<div class="mark">&#x2717;</div></div>
+              <span class="sequence_alphabet_info"></span>
               <div class="help" data-topic="pop_input_sequences"></div>
               <br>
               <div class="sequence_text fasta_debug">

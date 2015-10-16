@@ -15,7 +15,7 @@
  * Converts the motif frequency matrix into a odds matrix: taken from old ama-scan.c
  *************************************************************************/
 void convert_to_odds_matrix(MOTIF_T* motif, ARRAY_T* bg_freqs){
-  const int asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
+  const int asize = alph_size_core(get_motif_alph(motif));
   int motif_position_index,alph_index;
   MATRIX_T *freqs;
   freqs = get_motif_freqs(motif);
@@ -32,7 +32,7 @@ void convert_to_odds_matrix(MOTIF_T* motif, ARRAY_T* bg_freqs){
  * Copies the motif frequency matrix and converts it into a odds matrix
  *************************************************************************/
 MATRIX_T* create_odds_matrix(MOTIF_T *motif, ARRAY_T* bg_freqs){
-  const int asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
+  const int asize = alph_size_core(get_motif_alph(motif));
   int pos, aidx;
   MATRIX_T *odds;
   
@@ -88,7 +88,7 @@ static double score_sequence(
 
   int max_index = seq_length - get_motif_length(motif);
   if (max_index < 0) max_index = 0;
-  const int asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
+  const int asize = alph_size_core(get_motif_alph(motif));
   double* odds =  (double*) mm_malloc(sizeof(double)*max_index);
   double* scaled_log_odds =  (double*) mm_malloc(sizeof(double)*max_index);
 
@@ -113,13 +113,15 @@ static double score_sequence(
       //TODO: This next call is very expensive - it takes up approx. 10% of a
       //      programme's running time. It should be fixed up somehow.
       int aindex = alph_index(get_motif_alph(motif), c);
-      if (aindex > asize) {
+      if (aindex >= asize) {
         break;
       }
       if (method == TOTAL_HITS) {
         //If we're in this mode, then we're using LOG ODDS.
         //scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, get_motif_freqs(motif));
         scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, m_pssm->matrix);
+if (scaled_log_odds[seq_index] < 0) 
+printf("seq_index %d motif_position %d aindex %d scaled_log_odds %g\n", seq_index, motif_position, aindex, scaled_log_odds[seq_index]);
       } else {
         odd *= get_matrix_cell(motif_position, aindex, m_odds);
       }

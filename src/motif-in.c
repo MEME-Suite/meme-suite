@@ -16,8 +16,9 @@ typedef struct mformat MFORMAT_T;
  * Motif Reader
  */
 struct mread {
-  char *filename;       // The optional motif filename (may be "-" for stdin)
+  char *filename;             // The optional motif filename (may be "-" for stdin)
   int options;                // The options enabled
+  ALPH_T *conv_alph;          // Convert the motifs to this alphabet
   double pseudo_total;        // The pseudocount to be added to the motifs
   ARRAY_T *pseudo_bg;         // The background to use to apply the pseudocount
   ARRAY_T *motif_bg;          // The background read from the motifs
@@ -30,6 +31,7 @@ struct mread {
   FILE *fp;                   // Optional file to read from
   double trim_bits;           // Trim the motifs from the edges
   BOOLEAN_T trim;             // Should the motif be trimmed
+  int count;                  // The current count of processed motifs
 };
 
 /*
@@ -42,11 +44,13 @@ struct mformat {
   void (*destroy)(void *data);
   void (*update)(void *data, const char *buffer, size_t size, short end);
   short (*match_score)(void *data); // larger number means better match
+  short (*has_warning)(void *data);
+  char* (*next_warning)(void *data);
   short (*has_error)(void *data);
   char* (*next_error)(void *data);
   short (*has_motif)(void *data);
   MOTIF_T* (*next_motif)(void *data);
-  ALPH_T (*get_alphabet)(void *data);
+  ALPH_T* (*get_alphabet)(void *data);
   int (*get_strands)(void *data);
   BOOLEAN_T (*get_bg)(void *data, ARRAY_T **bg);
   void* (*motif_optional)(void *data, int option); // optional component at motif scope
@@ -73,11 +77,13 @@ void add_format(
   void (*destroy)(void *data),
   void (*update)(void *data, const char *buffer, size_t size, short end),
   short (*match_score)(void *data),
+  short (*has_warning)(void *data),
+  char* (*next_warning)(void *data),
   short (*has_error)(void *data),
   char* (*next_error)(void *data),
   short (*has_motif)(void *data),
   MOTIF_T* (*next_motif)(void *data),
-  ALPH_T (*get_alphabet)(void *data),
+  ALPH_T* (*get_alphabet)(void *data),
   int (*get_strands)(void *data),
   BOOLEAN_T (*get_bg)(void *data, ARRAY_T **bg),
   void* (*motif_optional)(void *data, int option), // optional component at motif scope
@@ -95,6 +101,8 @@ void add_format(
   format->destroy = destroy;
   format->update = update;
   format->match_score = match_score;
+  format->has_warning = has_warning;
+  format->next_warning = next_warning;
   format->has_error = has_error;
   format->next_error = next_error;
   format->has_motif = has_motif;
@@ -111,9 +119,9 @@ void add_format(
  * but requires the alphabet to do it.
  */
 static void set_pseudo_bg(MREAD_T *mread) {
-  ALPH_T alph;
+  ALPH_T* alph;
   alph = mread->formats->get_alphabet(mread->formats->data);
-  assert(alph != INVALID_ALPH);
+  assert(alph != NULL);
   if (!mread->other_bg) {
     // no change to other_bg
     if (mread->other_bg_src == NULL || 
@@ -125,7 +133,7 @@ static void set_pseudo_bg(MREAD_T *mread) {
         strcmp(mread->other_bg_src, "motif-file") == 0) {
       // motif_bg is loaded elsewhere
     } else {
-      mread->other_bg = get_file_frequencies(&(alph), mread->other_bg_src, NULL);
+      mread->other_bg = get_file_frequencies(alph, mread->other_bg_src);
     }
   }
   if (mread->other_bg) mread->pseudo_bg = mread->other_bg;
@@ -137,16 +145,14 @@ static void set_pseudo_bg(MREAD_T *mread) {
  * When the parser has been selected do some processing
  */
 static void parser_selected(MREAD_T *mread) {
-  ALPH_T alph;
+  ALPH_T* alph;
   MFORMAT_T* format;
   format = mread->formats;
   // get the alphabet
   alph = format->get_alphabet(mread->formats->data);
   // get the background
   if (format->get_bg(format->data, &(mread->motif_bg))) {
-    normalize_subarray(0, alph_size(alph, ALPH_SIZE), 0.0, mread->motif_bg);
-    resize_array(mread->motif_bg, alph_size(alph, ALL_SIZE));
-    calc_ambigs(alph, FALSE, mread->motif_bg);
+    normalize_subarray(0, alph_size_core(alph), 0.0, mread->motif_bg);
   } else {
     mread->motif_bg = get_uniform_frequencies(alph, mread->motif_bg);
   }
@@ -191,6 +197,24 @@ static void update_parser(MREAD_T *mread, MFORMAT_T *format,
 }
 
 /*
+ * loop through all the warnings in the format
+ * and print them to stderr.
+ */
+static void print_parser_warnings(MFORMAT_T *format) {
+  char *warning;
+  size_t len;
+  // skip any format that does not support warnings
+  if (format->has_warning == NULL || format->next_warning == NULL) return;
+  while (format->has_warning(format->data)) {
+    warning = format->next_warning(format->data);
+    len = strlen(warning);
+    fputs(warning, stderr);
+    if (len > 0 && warning[len - 1] != '\n') fputs("\n", stderr);
+    free(warning);
+  }
+}
+
+/*
  * loop through all the errors in the format
  * and print them to stderr.
  */
@@ -219,6 +243,7 @@ static void output_errors(MREAD_T *mread, short end) {
   if (mread->success) {
     // a single parser has been selected so output
     // any errors that it has produced
+    print_parser_warnings(mread->formats);
     print_parser_errors(mread->formats);
   } else if (end) {
     // no parsers were selected so try to print the most relevant errors
@@ -232,10 +257,14 @@ static void output_errors(MREAD_T *mread, short end) {
           "format.\n", stderr);
       return;
     }
-    // print out the errors for the best matching formats
+    // print out the warnings and errors for the best matching formats
     for (i = 0; i < mread->total; i++) {
       format = mread->formats+i;
       if (format->match_score(format->data) < best) break;
+      if (format->has_warning != NULL && format->has_warning(format->data)) {
+        fprintf(stderr, "Warnings from %s parser:\n", format->name);
+        print_parser_warnings(format);
+      }
       if (format->has_error(format->data)) {
         fprintf(stderr, "Errors from %s parser:\n", format->name);
         print_parser_errors(format);
@@ -252,9 +281,10 @@ static void output_errors(MREAD_T *mread, short end) {
 #define DEFAULT_SITES 100
 static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   ARRAY_T *bg;
+  MATRIX_T *temp_freqs;
   int site_count;
   if (motif == NULL) return NULL;
-  assert(motif->alph != INVALID_ALPH);
+  assert(motif->alph != NULL);
   if (motif->freqs) normalize_motif(motif, 0.00001);
   site_count = (motif->num_sites > 0 ? motif->num_sites : DEFAULT_SITES);
   if (motif->freqs != NULL && motif->scores != NULL) {
@@ -270,9 +300,21 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   } else {
     die("Motif with no PSPM or PSSM should not get here!\n");
   }
-
+  // if requested we convert the alphabet
+  if (mread->conv_alph) {
+    temp_freqs = motif->freqs;
+    motif->freqs = convert_matrix_alphabet(temp_freqs, 0.0, motif->alph, mread->conv_alph);
+    free_matrix(temp_freqs);
+    alph_release(motif->alph);
+    motif->alph = alph_hold(mread->conv_alph);
+    free_matrix(motif->scores);
+    // can't use motif_bg here because it is for the old alphabet
+    motif->scores = convert_freqs_into_scores(motif->alph, motif->freqs,
+        mread->pseudo_bg, site_count, PSEUDO);
+  }
   apply_pseudocount_to_motif(motif, mread->pseudo_bg, mread->pseudo_total);
   motif->complexity = compute_motif_complexity(motif);
+  motif->idx = ++(mread->count);
   if (mread->options & CALC_AMBIGS) calc_motif_ambigs(motif);
   if (mread->trim) trim_motif_by_bit_threshold(motif, mread->trim_bits);
   return motif;
@@ -298,34 +340,70 @@ MREAD_T* mread_create(const char *filename, int options) {
   mread->options = options;
   mread->valid = 0;
   mread->total = 0;
+  mread->count = 0;
+  mread->conv_alph = NULL;
   mread->pseudo_total = 0;
   mread->other_bg_src = strdup("--motif--");
-  //TODO create readers of each format
+  // create readers of each format
   add_format(mread, "MEME XML", mxml_create, mxml_destroy, mxml_update,
-      mxml_has_format_match, mxml_has_error, mxml_next_error, 
+      mxml_has_format_match, mxml_has_warning, mxml_next_warning,
+      mxml_has_error, mxml_next_error, 
       mxml_has_motif, mxml_next_motif, mxml_get_alphabet, mxml_get_strands, 
       mxml_get_bg, mxml_motif_optional, mxml_file_optional);
   add_format(mread, "MEME HTML", mhtml_create, mhtml_destroy, mhtml_update,
-      mhtml_has_format_match, mhtml_has_error, mhtml_next_error, 
+      mhtml_has_format_match, NULL, NULL, mhtml_has_error, mhtml_next_error, 
       mhtml_has_motif, mhtml_next_motif, mhtml_get_alphabet, mhtml_get_strands,
       mhtml_get_bg, mhtml_motif_optional, mhtml_file_optional);
   add_format(mread, "MEME HTML+JSON", mhtml2_create, mhtml2_destroy, mhtml2_update,
-      mhtml2_has_format_match, mhtml2_has_error, mhtml2_next_error, 
+      mhtml2_has_format_match, mhtml2_has_warning, mhtml2_next_warning,
+      mhtml2_has_error, mhtml2_next_error, 
       mhtml2_has_motif, mhtml2_next_motif, mhtml2_get_alphabet, mhtml2_get_strands,
       mhtml2_get_bg, mhtml2_motif_optional, mhtml2_file_optional);
   add_format(mread, "MEME text", mtext_create, mtext_destroy, mtext_update,
-      mtext_has_format_match, mtext_has_error, mtext_next_error, 
+      mtext_has_format_match, mtext_has_warning, mtext_next_warning, mtext_has_error, mtext_next_error,
       mtext_has_motif, mtext_next_motif, mtext_get_alphabet, mtext_get_strands,
       mtext_get_bg, mtext_motif_optional, mtext_file_optional);
   add_format(mread, "DREME XML", dxml_create, dxml_destroy, dxml_update,
-      dxml_has_format_match, dxml_has_error, dxml_next_error, 
+      dxml_has_format_match, dxml_has_warning, dxml_next_warning, dxml_has_error, dxml_next_error, 
       dxml_has_motif, dxml_next_motif, dxml_get_alphabet, dxml_get_strands,
       dxml_get_bg, dxml_motif_optional, dxml_file_optional);
   return mread;
 }
 
 /*
+ * Convert the motifs to the given alphabet (or die trying).
+ *
+ * This cancels any previously set background option.
+ */
+void mread_set_conversion(MREAD_T *mread, ALPH_T *alph, const ARRAY_T *bg) {
+  // clean up old bg
+  if (mread->other_bg != NULL) free_array(mread->other_bg);
+  mread->other_bg = NULL;
+  if (mread->other_bg_src != NULL) free(mread->other_bg_src);
+  mread->other_bg_src = NULL;
+  // copy bg
+  if (bg != NULL) {
+    if (get_array_length(bg) < alph_size_core(alph)) {
+      die("Background too short for alphabet %s. "
+          "Has %d entries but needs at least %d.", alph_name(alph),
+          get_array_length(bg), alph_size_core(alph));
+    }
+    mread->other_bg = allocate_array(get_array_length(bg));
+    copy_array(bg, mread->other_bg);
+  } else {
+    // no background so generate one based on the alphabet
+    mread->other_bg = get_uniform_frequencies(alph, NULL);
+  }
+  // copy alphabet
+  mread->conv_alph = alph_hold(alph);
+  // check if we've chosen a parser already
+  if (mread->success) set_pseudo_bg(mread);
+}
+
+/*
  * Set the background to be used for pseudocounts.
+ *
+ * This cancels a conversion alphabet.
  */
 void mread_set_background(MREAD_T *mread, const ARRAY_T *bg) {
   // clean up old bg
@@ -333,6 +411,9 @@ void mread_set_background(MREAD_T *mread, const ARRAY_T *bg) {
   mread->other_bg = NULL;
   if (mread->other_bg_src != NULL) free(mread->other_bg_src);
   mread->other_bg_src = NULL;
+  // clean up conversion alphabet
+  if (mread->conv_alph != NULL) alph_release(mread->conv_alph);
+  mread->conv_alph = NULL;
   // copy the passed background
   if (bg != NULL) {
     mread->other_bg = allocate_array(get_array_length(bg));
@@ -350,6 +431,8 @@ void mread_set_background(MREAD_T *mread, const ARRAY_T *bg) {
  *   "--uniform--"            use uniform frequencies
  *   "motif-file"             use frequencies in motif file
  *   file name                read frequencies from bg file
+ *
+ *   This cancels a conversion alphabet.
  */
 void mread_set_bg_source(MREAD_T *mread, const char *source) {
   // clean up old bg
@@ -357,6 +440,9 @@ void mread_set_bg_source(MREAD_T *mread, const char *source) {
   mread->other_bg = NULL;
   if (mread->other_bg_src != NULL) free(mread->other_bg_src);
   mread->other_bg_src = NULL;
+  // clean up conversion alphabet
+  if (mread->conv_alph != NULL) alph_release(mread->conv_alph);
+  mread->conv_alph = NULL;
   // copy the passed source
   if (source != NULL) {
     mread->other_bg_src = strdup(source);
@@ -406,6 +492,7 @@ void mread_destroy(MREAD_T *mread) {
   if (mread->options & OPEN_MFILE && mread->fp != stdin) {
     fclose(mread->fp);
   }
+  if (mread->conv_alph) alph_release(mread->conv_alph);
   if (mread->other_bg) free_array(mread->other_bg);
   if (mread->other_bg_src) free(mread->other_bg_src);
   if (mread->motif_bg) free_array(mread->motif_bg);
@@ -494,16 +581,17 @@ ARRAYLST_T* mread_load(MREAD_T *mread, ARRAYLST_T *motifs) {
 }
 
 /*
- * Get the alphabet. If the alphabet is unknown then returns
- * INVALID_ALPH.
+ * Get the alphabet. If the alphabet is unknown then returns NULL.
+ * WARNING: does not automatically prevent the alphabet from being deallocated.
+ * If users wish to keep the alphabet they must call alph_hold on it themselves.
  */
-ALPH_T mread_get_alphabet(MREAD_T *mread) {
+ALPH_T* mread_get_alphabet(MREAD_T *mread) {
   attempt_read_motif(mread);
   if (mread->valid == 1) {
     MFORMAT_T *format = mread->formats;
     return format->get_alphabet(format->data);
   }
-  return INVALID_ALPH;
+  return NULL;
 }
 
 /*
@@ -526,11 +614,12 @@ int mread_get_strands(MREAD_T *mread) {
  */
 ARRAY_T *mread_get_background(MREAD_T *mread) {
   ARRAY_T *bg;
-  ALPH_T alph;
-  attempt_read_motif(mread);
+  ALPH_T *alph;
+  alph = mread_get_alphabet(mread);
   if (mread->pseudo_bg) {
     bg = allocate_array(get_array_length(mread->pseudo_bg));
     copy_array(mread->pseudo_bg, bg);
+    if (mread->options & CALC_AMBIGS) calc_ambigs(alph, FALSE, bg);
     return bg;
   }
   return NULL;

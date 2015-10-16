@@ -16,6 +16,7 @@
 }
 
 div.motif_input > select.motif_text_alphabet, 
+div.motif_input > span.motif_text_alphabet_file,
 div.motif_input > div.motif_text,
 div.motif_input > span.motif_file, 
 div.motif_input > div.motif_embed,
@@ -27,6 +28,10 @@ div.motif_input > div.motif_filter {
 
 div.motif_input.text > select.motif_text_alphabet {
   display: inline;
+}
+
+div.motif_input.text.custom > span.motif_text_alphabet_file {
+  display: inline-block;
 }
 
 div.motif_input.text > div.motif_text {
@@ -93,10 +98,12 @@ div.motif_input div.motif_text > div > textarea, div.motif_input > div.motif_tex
   padding-bottom: 13px;
   background: transparent;
   font: 400 13px/16px monospace;
-  text-transform: uppercase;
   /* turn off wrap as it doesn't make sense for motifs */
   white-space: pre;
   word-wrap: normal;
+}
+div.motif_input.caseinsensitive div.motif_text > div > textarea, div.motif_input.caseinsensitive > div.motif_text > div > pre {
+  text-transform: uppercase;
 }
 div.motif_input div.motif_text > div > textarea {
   /* The border-box box model is used to allow
@@ -288,4 +295,57 @@ div.motif_input div.motif_text > div > pre div.motif_box span.token > div.indica
   margin-bottom: 0;
 }
 
+/* the little indicator that shows the alphabet name */
+div.alph_info {
+  position: relative;
+  display: inline-block;
+}
 
+div.alph_name {
+  position: relative;
+  display: inline-block;
+  font-variant: small-caps;
+  font-weight: bold;
+  padding: 2px;
+  color: DarkGreen;
+  border: 1px solid DarkGreen;
+  vertical-align: middle;
+  cursor: default;
+  font-size: x-small;
+  white-space: nowrap;
+  max-width: 5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+div.alph_info div.popup {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  max-height: 300px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 5px;
+  padding-right: 20px;
+  border-style: double;
+  border-width: 3px;
+  background: white;
+}
+
+div.alph_info:hover div.popup {
+  display: block;
+}
+
+div.alph_info div.popup h4 {
+  padding-top: 0;
+  margin-top: 0;
+  text-align: center;
+  text-decoration: underline;
+}
+
+div.motif_input.text:not(.custom) div.alph_info {
+  /*display: none;*/
+}

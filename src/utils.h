@@ -42,12 +42,6 @@ extern VERBOSE_T verbosity;
 #define inline
 #endif
 
-/***********************************************************************
- * Return a not-a-number.
- ***********************************************************************/
-double NaN
-  (void);
-
 /********************************************************************
  * double myclock
  *
@@ -357,11 +351,11 @@ double log10_evalue_from_string(const char *str);
  * This function writes the E-value to a string buffer in scientific
  * notation.
  *
- * When the number fits in the buffer it returns the buffer, otherwise
- * it returns NULL and sets extra to the extra space required.
+ * This returns the number of characters printed (excluding the nul byte).
+ * If the returned value is larger than or equal to size then it has
+ * been truncated and not nul terminated.
  *************************************************************************/
-char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
-    int buffer_size, int *extra);
+int log10_evalue_to_string(double log10_ev, int prec, char *buffer, int size);
 
 /*************************************************************************
  * MEME and DREME motifs can have very small E-values which are impossible

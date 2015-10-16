@@ -114,6 +114,7 @@ public class JsonWr {
   private static int writeString(Writer out, CharSequence str) throws IOException {
     int cols = 2;
     int start = 0;
+    boolean escapeForwardSlash = false;
     out.append('"');
     for (int offset = 0; offset < str.length();) {
       String substitute = null;
@@ -143,14 +144,16 @@ public class JsonWr {
           substitute = "\\\"";
           cols += 2;
           break;
-        case 47: // slash (solidus)
-          substitute = "\\/";
-          cols += 2;
-          break;
         case 92: // backslash (reverse solidus)
           substitute = "\\\\";
           cols += 2;
           break;
+        case 47: // forward slash (solidus) - only escape when preceeded by "<"
+          if (escapeForwardSlash) {
+            substitute = "\\/";
+            cols += 2;
+            break;
+          }
         default:
           // check if a control character
           // or if line separator (U+2028) or if paragraph separator (U+2029)
@@ -171,6 +174,9 @@ public class JsonWr {
       } else {
         offset += Character.charCount(codepoint);
       }
+      // check for a '<' so we know when we need to escape forward slashes
+      // this is because the character combination </ is not allowed within a HTML script tag
+      escapeForwardSlash = (codepoint == 60);
     }
     if (start < str.length()) {
       out.append(str, start, str.length());

@@ -1,6 +1,7 @@
 
-
-
+/******************************************************************************
+ * Create a FASTA indicator handler.
+ ******************************************************************************/
 var FIH = function (container, indicator, popup, options, change_handler) {
   "use strict";
   this.container = container;
@@ -16,6 +17,9 @@ FIH.prototype = Object.create(FastaHandler.prototype);
 FIH.prototype.constructor = FIH;
 
 
+/******************************************************************************
+ * Clears all the indicators.
+ ******************************************************************************/
 FIH.prototype.clear_indicators = function() {
   "use strict";
   if (this.update_timer) {
@@ -28,6 +32,9 @@ FIH.prototype.clear_indicators = function() {
   this.display_type = 0;
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 FIH.prototype._update_display = function () {
   "use strict";
   var table, summary, i, j, msg;
@@ -78,12 +85,18 @@ FIH.prototype._update_display = function () {
 
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 FIH.prototype.reset = function () {
   "use strict";
   FastaHandler.prototype.reset.apply(this, arguments);
   this.clear_indicators();
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 FIH.prototype.begin = function () {
   "use strict";
   var me;
@@ -93,6 +106,9 @@ FIH.prototype.begin = function () {
   this.update_timer = setInterval(function () { me._update_display();}, 100);
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 FIH.prototype.end = function () {
   "use strict";
   FastaHandler.prototype.end.apply(this, arguments);
@@ -105,7 +121,234 @@ FIH.prototype.end = function () {
   this.change_handler();
 };
 
+/******************************************************************************
+ * Construct the manager of the alphabet input.
+ ******************************************************************************/
+var AlphabetInput = function(container) {
+  "use strict";
+  var me;
+  // make 'this' accessable in inner scopes
+  me = this;
+  // get the parts
+  this.container = container;
+  // get radio buttons
+  this.radio_custom_on = this.container.querySelector("input[type='radio'][value='1']");
+  this.radio_custom_off = this.container.querySelector("input[type='radio'][value='0']");
+  this.last_radio = null;
+  // get the custom alphabet related parts
+  this.cust_surround = this.container.querySelector("span.custom_alphabet");
+  this.cust_input = this.cust_surround.querySelector("input");
+  this.cust_popup = this.cust_surround.querySelector("div.popup");
+  this.cust_error = false;
+  this.cust_alphabet = null;
+  // get the area used to display the alphabet
+  this.alph_info = this.container.querySelector("span.alphabet_info");
+  // set state
+  this.cust_input.disabled = !this.radio_custom_on.checked;
+  toggle_class(this.container, "custom", this.radio_custom_on.checked);
+  this._alphabet_update();
+  // detect radio button changes
+  this.radio_custom_on.addEventListener("click", function(e) { me._radio_update(this); }, false);
+  this.radio_custom_off.addEventListener("click", function(e) { me._radio_update(this); }, false);
+  // detect changes in the custom alphabet
+  this.cust_input.addEventListener("change", function(e) { me._alphabet_update() }, false);
+  // detect form resets and reset properly
+  if (this.radio_custom_on.form != null) {
+    this.radio_custom_on.form.addEventListener("reset", function() {
+      window.setTimeout(function () {
+        me.reset();
+      }, 50);
+    }, false);
+  }
+};
 
+/******************************************************************************
+ * Resets the alphabet input to the default state.
+ ******************************************************************************/
+AlphabetInput.prototype.reset = function() {
+  this.cust_input.value = "";
+  this.cust_popup.innerHTML = "";
+  substitute_classes(this.cust_surround, ["good", "error", "warning"], []);
+  this.cust_error = false;
+  this.cust_alphabet = null;
+  this.radio_custom_on.checked = false;
+  this.radio_custom_off.checked = true;
+  this.cust_input.disabled = true;
+  toggle_class(this.container, "custom", false);
+  this._fire_alphabet_event();
+};
+
+/******************************************************************************
+ * Returns the alphabet loaded from the file.
+ ******************************************************************************/
+AlphabetInput.prototype.get_custom_alphabet = function() {
+  return this.cust_alphabet;
+};
+
+/******************************************************************************
+ * Returns true if the option of a custom alphabet has been selected.
+ ******************************************************************************/
+AlphabetInput.prototype.has_custom_alphabet = function() {
+  return this.radio_custom_on.checked;
+};
+
+/******************************************************************************
+ * Returns the custom alphabet in a single element list or null.
+ ******************************************************************************/
+AlphabetInput.prototype.get_alphabets = function() {
+  if (this.radio_custom_on.checked && this.cust_alphabet != null) {
+    return [this.cust_alphabet];
+  }
+  return null;
+};
+
+/******************************************************************************
+ * Fires an alphabet_changed event with the current status.
+ ******************************************************************************/
+AlphabetInput.prototype._fire_alphabet_event = function() {
+  "use strict";
+  try {
+    // IE sometimes has problems with these lines.
+    // I think they are related to the page not being fully loaded.
+    var data = {"has_custom": this.radio_custom_on.checked, "alphabet": this.cust_alphabet};
+    this.container.dispatchEvent(
+        new CustomEvent("alphabet_changed", {detail: data}));
+  } catch (e) {
+    if (e.message && e.name && window.console) {
+      console.log("Suppressed exception " + e.name + ": " + e.message);
+    }
+  }
+};
+
+/******************************************************************************
+ * Displays the name of an alphabet truncated to 5em width with the details
+ * shown on mouseover within a popup.
+ ******************************************************************************/
+AlphabetInput.prototype._show_alph_name = function() {
+  "use strict";
+  this.alph_info.innerHTML = "";
+  var alphabet = this.cust_alphabet;
+  if (alphabet != null) {
+    var name = document.createElement("div");
+    name.className = "alph_name";
+    name.appendChild(document.createTextNode(alphabet.toString()));
+    var title = document.createElement("h4");
+    title.appendChild(document.createTextNode(alphabet.toString()));
+    var popup = document.createElement("div");
+    popup.className = "popup";
+    popup.appendChild(title);
+    popup.appendChild(alphabet.as_table());
+    var info = document.createElement("div");
+    info.className = "alph_info";
+    info.appendChild(name);
+    info.appendChild(popup);
+    this.alph_info.appendChild(info);
+  }
+}
+
+/******************************************************************************
+ * CALLBACK HANDLER
+ * Called when a problem is found with an alphabet file being parsed.
+ * Creates an entry in the popup used to display warnings and errors.
+ * Updates the error status.
+ ******************************************************************************/
+AlphabetInput.prototype._parse_error = function(is_error, message, reasons) {
+  "use strict";
+  var table, row, cell, i, ul, li;
+  table = this.cust_popup.querySelector("table");
+  if (table == null) {
+    table = document.createElement("table");
+    this.cust_popup.innerHTML = "";
+    this.cust_popup.appendChild(table);
+  }
+  row = table.insertRow(table.rows.length);
+  row.className = (is_error ? "error" : "warning");
+  cell = row.insertCell(row.cells.length);
+  cell.appendChild(document.createTextNode(is_error ? "\u2718" : "\u26A0"));
+  cell = row.insertCell(row.cells.length);
+  cell.appendChild(document.createTextNode(message));
+  if (typeof reasons !== "undefined") {
+    ul = document.createElement("ul");
+    for (i = 0; i < reasons.length; i++) {
+      li = document.createElement("li");
+      li.appendChild(document.createTextNode(reasons[i]));
+      ul.appendChild(li);
+    }
+    cell.appendChild(ul);
+  }
+  this.cust_error |= is_error;
+  if (this.cust_error) {
+    substitute_classes(this.cust_surround, ["good", "warning"], ["error"]);
+  } else {
+    substitute_classes(this.cust_surround, ["good"], ["warning"]);
+  }
+};
+
+/******************************************************************************
+ * CALLBACK HANDLER
+ * Called when an alphabet file has been successfully parsed.
+ * Stores the alphabet and fires an alphabet event to notify listeners.
+ ******************************************************************************/
+AlphabetInput.prototype._parse_data = function(alphabet_data) {
+  this.cust_alphabet = new Alphabet(alphabet_data);
+  substitute_classes(this.cust_surround, ["good"], []);
+  this._show_alph_name();
+  this._fire_alphabet_event();
+};
+
+/******************************************************************************
+ * EVENT HANDLER
+ * Fires when the custom alphabet file is changed.
+ * Parses any supplied alphabet file.
+ ******************************************************************************/
+AlphabetInput.prototype._alphabet_update = function() {
+  var file, me;
+  // reset before parsing
+  this.cust_popup.innerHTML = "";
+  this.cust_error = false;
+  this.cust_alphabet = null;
+  this._show_alph_name();
+  // check for a file to load
+  if (!(file = this.cust_input.files[0])) {
+    // no file to load! Clear the status. 
+    substitute_classes(this.cust_surround, ["good", "warning", "error"], []);
+    this._fire_alphabet_event();
+  } else {
+    // set the status to "good"
+    substitute_classes(this.cust_surround, ["warning", "error"], ["good"]);
+    // start parsing
+    me = this;
+    var parser = new AlphabetParser({
+      "error": function(is_error, message, reasons) {
+        me._parse_error(is_error, message, reasons);
+      },
+      "data": function(alphabet_data) {
+        me._parse_data(alphabet_data);
+      }
+    });
+    parser.process_blob(file);
+  }
+};
+
+/******************************************************************************
+ * EVENT HANDLER
+ * Fires when an alphabet source option is clicked.
+ * Detects when the click actually changed the source between a standard
+ * alphabet and a custom alphabet.
+ * Ensures the alphabet file input is only enabled for custom alphabets.
+ ******************************************************************************/
+AlphabetInput.prototype._radio_update = function(radio_button) {
+  if (this.last_radio !== radio_button) {
+    this._fire_alphabet_event();
+  }
+  this.last_radio = radio_button;
+  this.cust_input.disabled = !this.radio_custom_on.checked;
+  toggle_class(this.container, "custom", this.radio_custom_on.checked);
+};
+
+/******************************************************************************
+ * Construct the manager of the sequence input.
+ ******************************************************************************/
 var SequenceInput = function(container, options) {
   "use strict";
   var me;
@@ -115,12 +358,12 @@ var SequenceInput = function(container, options) {
   // store the parameters
   this.container = container;
   this.options = options;
+  this.alph_type = AlphType[options.alph_type];
+  if (this.alph_type == null) throw new Error("Unknown alphabet type");
+  this.custom_alphabet = null;
   // for making XMLHttpRequests
-  this._xml_alph = (options.alphabets.RNA ? 1 : 0) + (options.alphabets.DNA ? 2 : 0) + (options.alphabets.PROTEIN ? 4 : 0);
+  this._xml_alph = this.alph_type.bitset();
   this._xml_short = (options.short_only ? 1 : 0);
-  // make obvious DNA, Protein allowed / disallowed
-  toggle_class(container.querySelector("div.alphainc.dna"), "disallowed", !options.alphabets.DNA);
-  toggle_class(container.querySelector("div.alphainc.protein"), "disallowed", !options.alphabets.PROTEIN);
   // lookup relevent components
   this.source = this.container.querySelector("select.sequence_source");
   // get the text related parts
@@ -156,6 +399,8 @@ var SequenceInput = function(container, options) {
       me._fire_sequences_checked_event();
     };
   }
+  // get the area used to display the alphabet
+  this.alph_info = this.container.querySelector("span.sequence_alphabet_info");
   // create a list of submittable fields so we can disable the ones we are not using
   this.submittables = [this.text_area, this.file_input];
   if (this.db_listing != null) this.submittables.push(this.db_listing);
@@ -167,10 +412,10 @@ var SequenceInput = function(container, options) {
   // other things
   this.parser = null;
   this.timer = null;
-  this.db_alphabets = 0;
+  this.db_alphabets = [];
   // parse the embeded motifs
   if (this.embed_surround != null) {
-    (new FastaChecker(this.embed_handler)).process_blob(
+    (new FastaChecker(this.embed_handler, this.alph_type.get_standard_alphabets())).process_blob(
         new Blob([this.embed_data.value], {"type": "text\/plain"}));
   }
   // initialise
@@ -210,6 +455,17 @@ var SequenceInput = function(container, options) {
   }
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype.set_custom_alphabet = function(use_custom, alphabet) {
+  this.custom_alphabet = (use_custom ? alphabet : null);
+  this._source_update();
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype.check = function(restrict_alphabets) {
   "use strict";
   var source, id, exists, handler, summary, alphabet;
@@ -218,9 +474,9 @@ SequenceInput.prototype.check = function(restrict_alphabets) {
   if (/^\d+$/.test(source)) {
     id = parseInt(source, 10);
     source = "db";
-    if (typeof restrict_alphabets == "number") {
-      if ((this.db_alphabets & restrict_alphabets) == 0) {
-        alert("Please select a " + AlphUtil.display(restrict_alphabets) + 
+    if (restrict_alphabets != null) {
+      if (!AlphabetUtil.any_equal(this.db_alphabets, restrict_alphabets)) {
+        alert("Please select a " + AlphabetUtil.display(restrict_alphabets) + 
             " database for the " + this.options.field + ".");
         return false;
       }
@@ -253,8 +509,8 @@ SequenceInput.prototype.check = function(restrict_alphabets) {
         return false;
       }
     }
-    if (typeof restrict_alphabets == "number") {
-      if ((summary.alphabet & restrict_alphabets) == 0) {
+    if (restrict_alphabets != null) {
+      if (!AlphabetUtil.any_equal(handler.guess_alphabets(), restrict_alphabets)) {
         if (!confirm("The " + this.options.field + 
               " appear to use a different alphabet to other inputs. " +
               "Continue anyway?")) {
@@ -266,6 +522,9 @@ SequenceInput.prototype.check = function(restrict_alphabets) {
   }
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 // Has this field changed from the default "reset" state.
 SequenceInput.prototype.changed = function() {
   "use strict";
@@ -284,6 +543,9 @@ SequenceInput.prototype.changed = function() {
   return false;
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 // reset the fields to a consistant state
 SequenceInput.prototype.reset = function() {
   "use strict";
@@ -305,25 +567,58 @@ SequenceInput.prototype.reset = function() {
   this._source_update();
 };
 
-SequenceInput.prototype.get_alphabet = function() {
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype.get_alphabets = function() {
   "use strict";
-  var source, id;
+  var source, alphabet;
   source = this.source.value;
-  if (/^\d+$/.test(source)) {
-    id = parseInt(source, 10);
-    source = "db";
-  }
+  if (/^\d+$/.test(source)) source = "db";
   if (source == "text") {
-    return this.text_dbh.guess_alphabet();
+    return this.text_dbh.guess_alphabets();
   } else if (source == "file") {
-    return this.file_dbh.guess_alphabet();
+    return this.file_dbh.guess_alphabets();
   } else if (source == "db") {
     return this.db_alphabets;
   } else if (source == "embed") {
-    return this.embed_handler.guess_alphabet();
+    return this.embed_handler.guess_alphabets();
   }
+  return [];
 };
 
+
+/******************************************************************************
+ * Displays the name of an alphabet truncated to 5em width with the details
+ * shown on mouseover within a popup.
+ ******************************************************************************/
+SequenceInput.prototype._show_alph_name = function() {
+  "use strict";
+  var i, alphabet;
+  this.alph_info.innerHTML = "";
+  var alphabets = this.get_alphabets();
+  for (i = 0; i < alphabets.length; i++) {
+    alphabet = alphabets[i];
+    var name = document.createElement("div");
+    name.className = "alph_name";
+    name.appendChild(document.createTextNode(alphabet.toString()));
+    var title = document.createElement("h4");
+    title.appendChild(document.createTextNode(alphabet.toString()));
+    var popup = document.createElement("div");
+    popup.className = "popup";
+    popup.appendChild(title);
+    popup.appendChild(alphabet.as_table());
+    var info = document.createElement("div");
+    info.className = "alph_info";
+    info.appendChild(name);
+    info.appendChild(popup);
+    this.alph_info.appendChild(info);
+  }
+}
+
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._source_update = function() {
   "use strict";
   var source, id, i;
@@ -353,14 +648,14 @@ SequenceInput.prototype._source_update = function() {
   this._fire_sequences_checked_event();
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._fire_sequences_checked_event = function() {
   "use strict";
-  var me, alphabet;
+  var me;
+  this._show_alph_name();
   me = this;
-  alphabet = this.get_alphabet();
-  toggle_class(this.container, "dna", (alphabet & AlphType.DNA) != 0);
-  toggle_class(this.container, "rna", (alphabet & AlphType.RNA) != 0);
-  toggle_class(this.container, "protein", (alphabet & AlphType.PROTEIN) != 0);
   try {
     // IE sometimes has problems with this line.
     // I think they are related to the page not being fully loaded.
@@ -372,12 +667,9 @@ SequenceInput.prototype._fire_sequences_checked_event = function() {
   }
 };
 
-SequenceInput.prototype._embed_process = function() {
-  file = new Blob([this.text_area.value], {"type": "text\/plain"});
-  this.parser = new FastaChecker({});
-  this.parser.process_blob(file);
-};
-
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._text_validate = function() {
   var file;
   if (this.parser) this.parser.cancel();
@@ -388,10 +680,14 @@ SequenceInput.prototype._text_validate = function() {
   }
   file = new Blob([this.text_area.value], {"type": "text\/plain"});
   this.text_dbh.configure(this.options);
-  this.parser = new FastaChecker(this.text_dbh);
+  var alphabets = (this.custom_alphabet != null ? [this.custom_alphabet] : this.alph_type.get_standard_alphabets());
+  this.parser = new FastaChecker(this.text_dbh, alphabets);
   this.parser.process_blob(file);
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._text_update = function() {
   "use strict";
   var nodes, me;
@@ -411,6 +707,9 @@ SequenceInput.prototype._text_update = function() {
   }
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._file_validate = function() {
   var file;
   if (this.parser) this.parser.cancel();
@@ -420,10 +719,14 @@ SequenceInput.prototype._file_validate = function() {
     return;
   }
   this.file_dbh.configure(this.options);
-  this.parser = new FastaChecker(this.file_dbh);
+  var alphabets = (this.custom_alphabet != null ? [this.custom_alphabet] : this.alph_type.get_standard_alphabets());
+  this.parser = new FastaChecker(this.file_dbh, alphabets);
   this.parser.process_blob(file);
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._file_update = function() {
   "use strict";
   if (this.source.value == "file") {
@@ -431,6 +734,9 @@ SequenceInput.prototype._file_update = function() {
   }
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._clear_select = function(list) {
   "use strict";
   var optgroup;
@@ -443,6 +749,9 @@ SequenceInput.prototype._clear_select = function(list) {
   }
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._load_listings = function(category_id) {
   "use strict";
   var request, url, i, self, list, optgroup;
@@ -477,6 +786,9 @@ SequenceInput.prototype._load_listings = function(category_id) {
   request.send();
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._load_versions = function(listing_id) {
   "use strict";
   var me, request, url, i, list, optgroup;
@@ -511,14 +823,17 @@ SequenceInput.prototype._load_versions = function(listing_id) {
   request.send();
 };
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._update_db_alphabets = function() {
   "use strict";
   var opt;
   opt = this.db_version.options[this.db_version.selectedIndex];
   if (opt != null) {
-    this.db_alphabets = +(opt.getAttribute("data-alphabets"));
+    this.db_alphabets = AlphabetUtil.from_bitset(+(opt.getAttribute("data-alphabets")));
   } else {
-    this.db_alphabets = 0;
+    this.db_alphabets = [];
   }
   this._fire_sequences_checked_event();
 };

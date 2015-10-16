@@ -4,6 +4,8 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.SampleStats;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collection;
 
 /**
  * Calculate statistics on the sequences
@@ -12,8 +14,8 @@ public final class SequenceStats implements SequenceInfo {
   private boolean frozen;
   private SampleStats stats;
   private long seqLength;
-  private long[] lnum;
-  private Alphabet alphabetGuess;
+  private long[] asciiCounts;
+  private AlphStd alphabetGuess;
 
   /**
    * Class constructor
@@ -21,7 +23,8 @@ public final class SequenceStats implements SequenceInfo {
   public SequenceStats() {
     this.stats = new SampleStats(true);
     this.seqLength = 0;
-    this.lnum = new long[27];
+    this.asciiCounts = new long[129];
+    Arrays.fill(this.asciiCounts, 0);
   }
 
   /**
@@ -57,14 +60,13 @@ public final class SequenceStats implements SequenceInfo {
   public void addSeqPart(CharSequence sequencePart) {
     if (this.frozen) throw new IllegalStateException("SequenceStats is frozen.");
     this.seqLength += sequencePart.length();
-    for (int i = 0; i < sequencePart.length(); i++) {
-      char l = sequencePart.charAt(i);
-      if (l >= 'A' && l <= 'Z') {
-        this.lnum[l - 'A']++;
-      } else if (l >= 'a' && l <= 'z') {
-        this.lnum[l - 'a']++;
+    int codepoint;
+    for (int i = 0; i < sequencePart.length(); i += Character.charCount(codepoint)) {
+      codepoint = Character.codePointAt(sequencePart, i);
+      if (codepoint >= 0 && codepoint <= 127) {
+        this.asciiCounts[codepoint]++;
       } else {
-        this.lnum[26]++;
+        this.asciiCounts[128]++;
       }
     }
   }
@@ -82,13 +84,11 @@ public final class SequenceStats implements SequenceInfo {
     this.seqLength += length;
     int end = start + length;
     for (int i = start; i < end; i++) {
-      byte l = data[i];
-      if (l >= 'A' && l <= 'Z') {
-        this.lnum[l - 'A']++;
-      } else if (l >= 'a' && l <= 'z') {
-        this.lnum[l - 'a']++;
-      } else {
-        this.lnum[26]++;
+      byte codepoint = data[i];
+      if (codepoint >= 0 && codepoint <= 127) {
+        this.asciiCounts[codepoint]++;
+      } else if ((codepoint & 0xC0) != 0x80) { // skip continuation bytes
+        this.asciiCounts[128]++;
       }
     }
   }
@@ -110,7 +110,7 @@ public final class SequenceStats implements SequenceInfo {
   public void freeze() {
     if (!this.frozen) {
       this.frozen = true;
-      this.alphabetGuess = Alphabet.guess(this.lnum);
+      this.alphabetGuess = AlphStd.guess(this.asciiCounts);
     }
   }
 
@@ -169,9 +169,58 @@ public final class SequenceStats implements SequenceInfo {
    *
    * @return The most likely alphabet of the sequences
    */
-  public Alphabet guessAlphabet() {
+  public AlphStd guessAlphabet() {
     if (this.frozen) return this.alphabetGuess;
-    return Alphabet.guess(this.lnum);
+    return AlphStd.guess(this.asciiCounts);
+  }
+
+  /**
+   * Check that the alphabet would be acceptable by checking the symbols used in the sequence.
+   *
+   * @param alphabet the alphabet to test.
+   * @return true if all symbols in the sequence are valid for the given alphabet.
+   */
+  @Override
+  public boolean checkAlphabet(Alph alphabet) {
+    return alphabet.isValidSymSet(this.asciiCounts);
+  }
+
+  /**
+   * Check that one of the alphabets would be acceptable by checking the symbols used in the sequence.
+   * @param alphabets the alphabets to test.
+   * @return true if any of alphabets are acceptable.
+   */
+  public boolean checkAlphabets(Collection<Alph> alphabets) {
+    for (Alph alphabet : alphabets) if (checkAlphabet(alphabet)) return true;
+    return false;
+  }
+  /**
+   * Check that one of the alphabets would be acceptable by checking the symbols used in the sequence.
+   * @param alphabets the alphabets to test.
+   * @return true if any of alphabets are acceptable.
+   */
+  public boolean checkAlphabetsEn(Collection<AlphStd> alphabets) {
+    for (AlphStd alphabet : alphabets) if (checkAlphabet(alphabet.getAlph())) return true;
+    return false;
+  }
+
+  /**
+   *
+   * @param type the type of alphabet that should be accepted.
+   * @param restriction a specific restriction on the type of alphabet if specified.
+   * @return true if a standard alphabet specified by the type matches or if an alphabet specified by the restriction matches.
+   */
+  public boolean checkAlphabets(AlphType type, Collection<Alph> restriction) {
+    if (restriction != null && restriction.size() > 0) {
+      for (Alph candidate : restriction) {
+        if (AlphType.matches(type, candidate)) {
+          if (checkAlphabet(candidate)) return true;
+        }
+      }
+    } else {
+      return checkAlphabetsEn(type.getStandardAlphabets());
+    }
+    return false;
   }
 
   @Override

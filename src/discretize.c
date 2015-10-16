@@ -524,14 +524,14 @@ static int diff_set_pY(
   int min_w = model->min_w;			/* minimum width */
   BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
-  int alength = dataset->alength;		// alphabet length
+  ALPH_T *alph = dataset->alph;			// alphabet
 
   // Save a copy of the motif.
   THETA theta = model->theta;			//theta of motif
   if (saved_theta == NULL) {
-    create_2array(saved_theta, double, model->max_w+1, alength+1);
+    create_2array(saved_theta, double, model->max_w+1, alph_size_wild(alph));
   }
-  copy_theta(theta, saved_theta, model->w, alength);
+  copy_theta(theta, saved_theta, model->w, alph_size_wild(alph));
 
   //
   // Get a list of (col_num, col_re) ordered by col_re,
@@ -569,9 +569,11 @@ static int diff_set_pY(
   //printf("n_keep = %d n_mask = %d model->w %d\n", n_keep, n_mask, model->w);
 
   // Mask non-selected, low-RE columns.
+  double f = 1.0/alph_size_core(alph);		// uniform frequency
   for (i=0; i<n_mask; i++) {
     int index = pairs[i].ind;
-    for (j=0; j<alength; j++) theta(index, j) = 1.0/alength;
+    for (j=0; j<alph_size_core(alph); j++) theta(index, j) = f;
+    theta(index, j) = 0;			// not sure if necessary
   }
 
   // Get the start and end indices of the non-masked columns.
@@ -601,7 +603,7 @@ static int diff_set_pY(
 	new_w++;
       }
     }
-    if (small_index > 0) copy_theta(model->theta+small_index, model->theta, new_w, alength);
+    if (small_index > 0) copy_theta(model->theta+small_index, model->theta, new_w, alph_size_wild(alph));
     model->w = new_w;
   }
 
@@ -616,7 +618,7 @@ static int diff_set_pY(
   set_pY(model->w, invcomp, pal, neg_dataset, 0);
 
   // Restore the unmasked span of the original model's theta matrix.
-  copy_theta(saved_theta+small_index, model->theta, model->w, alength);
+  copy_theta(saved_theta+small_index, model->theta, model->w, alph_size_wild(alph));
 
   return(small_index);
 } // diff_set_pY
@@ -659,7 +661,6 @@ static int meme_mHG(
   BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
-  int alength = primary->alength;		// alphabet length
   double col_scores[MAXSITE];			/* column scores */
 
   // E_STEP on primary dataset.
@@ -986,7 +987,7 @@ static int nz_cv_ll_get_width_and_nsites(
   MOTYPE mtype = model->mtype;			/* type of model */
   int min_nsites = model->min_nsites;		/* minimum nsites */
   int max_nsites = model->max_nsites;		/* maximum nsites */
-  int alength = dataset->alength;		// alphabet length
+  ALPH_T *alph = dataset->alph;			// alphabet
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best p-value
   int nsites;
@@ -997,9 +998,9 @@ static int nz_cv_ll_get_width_and_nsites(
   // Save a copy of the motif.
   THETA theta = model->theta;			// theta of motif
   if (saved_theta == NULL) {
-    create_2array(saved_theta, double, model->max_w+1, alength+1);
+    create_2array(saved_theta, double, model->max_w+1, alph_size_wild(alph));
   }
-  copy_theta(theta, saved_theta, model->w, alength);
+  copy_theta(theta, saved_theta, model->w, alph_size_wild(alph));
 
   //
   // Get a list of (col_num, col_re) ordered by increasing col_re,
@@ -1036,7 +1037,7 @@ static int nz_cv_ll_get_width_and_nsites(
     if (new_w < model->min_w) continue;
 
     // Replace the motif with the new span of high-RE columns.
-    if (small_index > 0) copy_theta(saved_theta+small_index, model->theta, new_w, alength);
+    if (small_index > 0) copy_theta(saved_theta+small_index, model->theta, new_w, alph_size_wild(alph));
     model->w = new_w;
 
     //
@@ -1099,7 +1100,7 @@ static int nz_cv_ll_get_width_and_nsites(
   // Extract the best columns from the motif and re-set its width.
   //
   model->w = best_w;
-  if (best_start > 0) copy_theta(saved_theta+best_start, model->theta, best_w, alength);
+  if (best_start > 0) copy_theta(saved_theta+best_start, model->theta, best_w, alph_size_wild(alph));
 
   //
   // Store the SCORE and LLR of the best motif found above.
@@ -1261,7 +1262,7 @@ void discretize(
 #if defined(PARALLEL) && defined(DEBUG_PARALLEL)
       fprintf(stdout, "\nnode %d FINAL: ini_w %d w %d nsites %d selection %.17g pv %g llr %g\n", mpMyID(), ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
 #else
-      printf("\nFINAL: ini_w %d w %d nsites %d selection %g pv %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
+      //printf("\nFINAL: ini_w %d w %d nsites %d selection %g pv %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
 #endif
     }
 

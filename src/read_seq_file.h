@@ -12,7 +12,7 @@
 
 extern DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
-  char *alpha,			/* alphabet used in sequences */
+  ALPH_T *alph,			/* alphabet used in sequences */
   BOOLEAN use_comp,		/* use complementary strands, too */
   BOOLEAN ignore_dup 		// allow duplicate names
 );
@@ -34,4 +34,5 @@ extern void shuffle_dataset_letters(
   int kmer,		// preserve k-mer counts in each sequence
   int revcomp		// include reverse complements of sequences
 );
+extern void destroy_sample(SAMPLE *sample);
 #endif

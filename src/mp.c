@@ -29,7 +29,7 @@
 /***********************************************************************/
 void mpInit(
   int *argc,
-  char **argv[]
+  char ***argv
 )
 {
   MPI_Init(argc, argv);

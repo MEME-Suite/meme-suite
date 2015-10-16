@@ -24,8 +24,8 @@
     <div class="indent">
       <p>The program fasta-get-markov estimates a Markov model from a FASTA
       file of sequences. It ignores (removes) ambiguous characters before
-      computing the model. The model is based on both DNA strands unless
-      you specify <span class="popt">-norc</span>.</p>
+      computing the model. The model is based on both strands when using a
+      complementable alphabet unless you specify <span class="popt">-norc</span>.</p>
     </div>
 
     <h3>Input</h3>
@@ -61,14 +61,43 @@
             <td>A 0-order Markov model is used.</td>
           </tr>
           <tr>
-            <td class="popt">-norc</td><td>&nbsp;</td>
-            <td>Do not combine forward and reverse complement frequencies.</td>
-            <td></td>
+            <td class="popt">-alph</td><td><span class="pdat">alphabet file</span></td>
+            <td>Use the specified custom alphabet.</td>
+            <td>Autodetect DNA or protein alphabet.</td>
           </tr>
           <tr>
-            <td class="popt">-p</td><td>&nbsp;</td>
-            <td>Use protein alphabet.</td>
+            <td class="popt">-dna</td><td>&nbsp;</td>
             <td>Use DNA alphabet.</td>
+            <td>Autodetect DNA, protein or RNA alphabet.</td>
+          </tr>
+          <tr>
+            <td class="popt">-protein</td><td>&nbsp;</td>
+            <td>Use protein alphabet.</td>
+            <td>Autodetect DNA, protein or RNA alphabet.</td>
+          </tr>
+          <tr>
+            <td class="popt">-rna</td><td>&nbsp;</td>
+            <td>Use RNA alphabet.</td>
+            <td>Autodetect DNA, protein or RNA alphabet.</td>
+          </tr>
+          <tr>
+            <td class="popt">-full</td><td>&nbsp;</td>
+            <td>Use full list of seen symbols as the alphabet.</td>
+            <td>Autodetect DNA or protein alphabet.</td>
+          </tr>
+          <tr>
+            <td class="popt">-counts</td><td>&nbsp;</td>
+            <td>Output counts instead of probabilities and skip
+              writing entries with no counts. Options 
+              <span class="popt">-norc</span> and 
+              <span class="popt">-pseudo</span> are ignored.</td>
+            <td>Output probabilities as normal.</td>
+          </tr>
+          <tr>
+            <td class="popt">-norc</td><td>&nbsp;</td>
+            <td>Do not combine forward and reverse complement frequencies for
+              complementable alphabets.</td>
+            <td></td>
           </tr>
           <tr>
             <td class="popt">-pseudo</td><td><span class="pdat">count</span></td>
@@ -79,6 +108,13 @@
             <td class="popt">-nostatus</td><td>&nbsp;</td>
             <td>Do not display progress messages to standard error.</td>
             <td>Displays a progress message every half a second.</td>
+          </tr>
+          <tr>
+            <td class="popt">-nosummary</td><td>&nbsp;</td>
+            <td>Do not display a summary report after completion even when a 
+              output background file is specified.</td>
+            <td>Display a summary report to standard output after the program
+              has finished when a output background file has been specified.</td>
           </tr>
           <tr>
             <td class="popt">-help</td><td>&nbsp;</td>

@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.db.SQL;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.net.ftp.FTPClient;
@@ -41,7 +41,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
     retain = getConfInt(conf, "retain", 1, null, 1);
   }
 
-  private void downloadSource(CsvEntry entry, Alphabet alphabet)
+  private void downloadSource(CsvEntry entry, AlphStd alphabet)
       throws ExecutionException, InterruptedException, SQLException {
     String source;
     switch (alphabet) {
@@ -192,8 +192,8 @@ public class FtpFileListUpdater extends SequenceUpdater {
         reader = new SeqSourceReader(csv);
         while ((entry = reader.next()) != null) {
           logger.log(Level.INFO, "Downloading entry " + entry.name);
-          downloadSource(entry, Alphabet.DNA);
-          downloadSource(entry, Alphabet.PROTEIN);
+          downloadSource(entry, AlphStd.DNA);
+          downloadSource(entry, AlphStd.PROTEIN);
           checkWorkerTasks();
         }
         reader.close(); reader = null;
@@ -301,7 +301,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
 
   private class CsvSource extends AbstractFtpSource {
     private final CsvEntry entry;
-    private final Alphabet alphabet;
+    private final AlphStd alphabet;
     private final String host;
     private final String dir;
     private final String name;
@@ -319,7 +319,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
     private double stdDLen;
     private long totalLen;
 
-    public CsvSource(CsvEntry entry, Alphabet alphabet, String host, String dir,
+    public CsvSource(CsvEntry entry, AlphStd alphabet, String host, String dir,
         String name, long size, Calendar timestamp) {
       this.entry = entry;
       this.alphabet = alphabet;
@@ -453,7 +453,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
      */
 
     @Override
-    public Alphabet guessAlphabet() {
+    public AlphStd guessAlphabet() {
       return alphabet;
     }
 

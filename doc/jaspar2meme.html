@@ -19,21 +19,29 @@
     
     <div class="usage">
       <h3>Usage:</h3>
-      <code>jaspar2meme [options] &lt;jaspar directory&gt;</code>
+      <code>jaspar2meme [options] &lt;file_name | directory_name&gt;</code>
     </div>
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Convert a directory of JASPAR files into a MEME motif suitable for
-      use with MEME Suite programs.</p>
+      <p>Convert a file of motifs in new JASPAR PFM format or a
+      directory of JASPAR files in one of the three old JASPAR formats
+      (SITES, PFM or CM) into a MEME motif suitable for use with 
+      MEME Suite programs.</p>
     </div>
 
     <h3>Inputs</h3>
     <div class="indent">
-      <h4>JASPAR Directory</h4>
+      <h4><code>file_name</code></h4>
+        <p>The file contains motifs in new JASPAR PFM format. In this format,
+	each motif is preceded by a header line that begins with '&gt;'
+        and is followed by a unique identfier (e.g., 'MA0001.1').
+	An optional second identifier can follow the first (e.g., 'SEP4').
+        </p>
+      <h4><code>directory_name</code></h4>
       <div class="indent">
         <p>A directory containing one or more JASPAR motif files in one of
-        three formats.</p>
+        the following three formats.</p>
         <h5>JASPAR Sites Format</h5>
         <p>This format describes a motif in terms of a multiple alignment of
         sites. It contains a multiple alignment in modified
@@ -41,12 +49,12 @@
         sequence letters are part of the alignment. The sites formatted files
         are expected to end with the <code>.sites</code> extension.</p>
 
-        <h5>JASPAR Count Format</h5>
+        <h5>JASPAR PFM Format</h5>
         <p>This format describes a motif in terms of a count matrix where the
         rows correspond to A, C, G and T respectively. The JASPAR count
         files are expected to end with the <code>.pfm</code> extension.</p>
 
-        <h5>CM Count Format</h5>
+        <h5>CM Format</h5>
         <p>This format describes a motif in terms of a count matrix with each
         row preceeded by the letters <code>A|</code>, <code>C|</code>,
         <code>G|</code> and <code>T|</code>. The CM count files are expected
@@ -77,14 +85,21 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
+            <td class="popt">-bundle</td><td></td>
+            <td>Read motifs in new JASPAR PFM format from the file named <code>file_name</code>.</td>
+            <td>Read JASPAR SITES files (<code>.sites</code>) from <code>directory_name</code>.</td>
+          </tr>
+          <tr>
             <td class="popt">-pfm</td><td></td>
-            <td>Read JASPAR count files (<code>.pfm</code>).</td>
-            <td>Read JASPAR site files (<code>.sites</code>).</td>
+            <td>Read JASPAR PFM files (<code>.pfm</code>) from <code>directory_name</code>.</td>
+            <td>Read JASPAR SITES files (<code>.sites</code>) from <code>directory_name</code>.</td>
+          </tr>
           </tr>
           <tr>
             <td class="popt">-cm</td><td></td>
-            <td>Read count files (<code>.cm</code>) with line labels <code>A|</code> etc.</td>
-            <td>Read JASPAR site files (<code>.sites</code>).</td>
+            <td>Read JASPAR CM files (<code>.cm</code>) with line labels <code>A|</code> etc. 
+              from directory <code>directory_name</code>.</td>
+            <td>Read JASPAR SITES files (<code>.sites</code>) from <code>directory_name</code>.</td>
           </tr>
           <tr>
             <td class="popt">-strands</td><td><span class="popt">1</span>|<span class="popt">2</span></td>
@@ -105,7 +120,24 @@
     
     <h3>Example Input Formats</h3>
     <div class="indent" >
-      <h4>JASPAR Sites Format Example</h4>
+      <h4>New PFM Format Example</h4>
+      <pre>
+&gt;MA0002.1 RUNX1
+10   12    4    1    2    2    0    0    0    8   13
+ 2    2    7    1    0    8    0    0    1    2    2
+ 3    1    1    0   23    0   26   26    0    0    4
+11   11   14   24    1   16    0    0   25   16    7
+      </pre>
+
+      <h4>Old PFM Format Example</h4>
+      <pre>
+ 0  3 79 40 66 48 65 11 65  0
+94 75  4  3  1  2  5  2  3  3
+ 1  0  3  4  1  0  5  3 28 88
+ 2 19 11 50 29 47 22 81  1  6
+      </pre>
+    
+      <h4>SITES Format Example</h4>
       <pre>
 &gt;MA0024 E2F     1
 aTTTGGCGC
@@ -127,21 +159,9 @@ TTTGCCGC
 TTTCCCGC
 &gt;MA0024 E2F     10
 TTTGGCGG
+      </pre>
 
-A  [ 0  0  0  0  0  0  0  0 ]
-C  [ 0  0  0  4  2 10  0  9 ]
-G  [ 0  0  0  6  8  0 10  1 ]
-T  [10 10 10  0  0  0  0  0 ]
-      </pre>
-      <h4>JASPAR Count Format Example</h4>
-      <pre>
- 0  3 79 40 66 48 65 11 65  0
-94 75  4  3  1  2  5  2  3  3
- 1  0  3  4  1  0  5  3 28 88
- 2 19 11 50 29 47 22 81  1  6
-      </pre>
-    
-      <h4>CM Count Format Example</h4>
+      <h4>CM Format Example</h4>
       <pre>
 A|  0  3 79 40 66 48 65 11 65  0
 C| 94 75  4  3  1  2  5  2  3  3

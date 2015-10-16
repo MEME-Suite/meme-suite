@@ -26,6 +26,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
   private ComponentMotifs motifs;
+  private ComponentSequenceAlphabet alphabet;
   private ComponentSequences sequences;
   private ComponentSequences comparative;
   private ComponentBfile background;
@@ -41,6 +42,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     public String description;
     public boolean local;
     public boolean compare;
+    public AlphabetDataSource alphabet;
     public SequenceDataSource sequences;
     public SequenceDataSource comparative;
     public MotifInfo motifs;
@@ -57,6 +59,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       out.startObject();
       out.property("local", local);
       out.property("compare", compare);
+      if (alphabet != null) out.property("alphabet", alphabet);
       out.property("sequences", sequences);
       if (comparative != null) out.property("comparative", comparative);
       out.property("motifs", motifs);
@@ -121,6 +124,9 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       if (motifs instanceof MotifDataSource) {
         addArgs(args, "-upmotifs", ((MotifDataSource) motifs).getName());
       }
+      if (alphabet != null) {
+        addArgs(args, "-xalph", alphabet.getName());
+      }
       if (background.getSource() == Background.Source.FILE) {
         addArgs(args, "-bfile", background.getBfile().getName());
       }
@@ -128,7 +134,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
         addArgs(args, "-norc");
       } else if (strands.equals("both_separately")) {
         addArgs(args, "-sep");
-	addArgs(args, "-norc");
+	      addArgs(args, "-norc");
       } else if (strands.equals("both_flip")) {
         addArgs(args, "-flip");
       }
@@ -145,6 +151,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     @Override
     public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
+      if (alphabet != null) list.add(alphabet);
       if (sequences != null) list.add(sequences);
       if (comparative != null) list.add(comparative);
       if (motifs != null && motifs instanceof MotifDataSource)  {
@@ -157,6 +164,12 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
   
     @Override
     public void cleanUp() {
+      if (alphabet != null) {
+        if (!alphabet.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              alphabet.getFile());
+        }
+      }
       if (sequences != null) {
         if (!sequences.getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
@@ -195,6 +208,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/centrimo.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/centrimo_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    alphabet = new ComponentSequenceAlphabet(context, tmplMain.getSubtemplate("alphabet"));
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     comparative = new ComponentSequences(context, tmplMain.getSubtemplate("comparative"));
@@ -228,10 +242,11 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
-    main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
+    main.set("help", new HTMLSub[]{header.getHelp(), alphabet.getHelp(), motifs.getHelp(),
         sequences.getHelp(), background.getHelp(), jobDetails.getHelp(),
         advBtn.getHelp(), submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
+    main.set("alphabet", alphabet.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("comparative", comparative.getComponent());
     main.set("motifs", motifs.getComponent());
@@ -249,12 +264,14 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       HttpServletRequest request) throws IOException, ServletException {
     // setup default file names
     FileCoord namer = new FileCoord();
+    FileCoord.Name alphName = namer.createName("alphabet.alph");
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name comparativeName = namer.createName("comparative_sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
@@ -262,15 +279,20 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     // get important configuration
     data.local = paramBool(request, "local");
     data.compare = paramBool(request, "compare");
+    // get the alphabet
+    data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
+    if (data.alphabet != null) alph = data.alphabet.getAlph();
+    // get the motifs
+    data.motifs =  motifs.getMotifs(alph, motifsName, request, feedback);
+    if (alph == null && data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(sequencesName, request, feedback);
+    data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
+    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
     if (data.compare) {
-      data.comparative = (SequenceDataSource)comparative.getSequences(comparativeName, request, feedback);
+      data.comparative = (SequenceDataSource)comparative.getSequences(alph, comparativeName, request, feedback);
     } else {
       data.comparative = null;
     }
-    // get the motifs
-    data.motifs =  motifs.getMotifs(motifsName, request, feedback);
     // get advanced options
     data.strands = paramChoice(request, "strands", "both", "given", "both_separately", "both_flip");
     data.minScore = paramNumber(feedback, "minimum score", request, "min_score", null, null, 5.0);

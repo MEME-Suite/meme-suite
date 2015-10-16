@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.db.SQL;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import au.edu.uq.imb.memesuite.util.Progress;
@@ -271,7 +271,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
     return guessFileTypeFromSignature(file);
   }
 
-  private String ext(Alphabet alphabet) {
+  private String ext(AlphStd alphabet) {
     switch (alphabet) {
       case RNA:
         return ".fra";
@@ -463,15 +463,15 @@ public abstract class SequenceProcessor implements Callable<Void> {
     return true;
   }
   
-  public static FastaGetMarkovSummary generateBackground(File binDir, Alphabet alphabet, File sequence, File background, Progress progress) throws IOException, InterruptedException {
+  public static FastaGetMarkovSummary generateBackground(File binDir, AlphStd alphabet, File sequence, File background, Progress progress) throws IOException, InterruptedException {
     String exe = new File(binDir, "fasta-get-markov").getPath();
     // generate the command
     List<String> cmd = new ArrayList<String>();
     cmd.add(exe);
     cmd.add("-machine");
-    if (alphabet == Alphabet.PROTEIN) {
+    if (alphabet == AlphStd.PROTEIN) {
       cmd.add("-p");
-    } else if (alphabet != Alphabet.DNA && alphabet != Alphabet.RNA) {
+    } else if (alphabet != AlphStd.DNA && alphabet != AlphStd.RNA) {
       throw new RuntimeException("Unable to create a background for alphabet " + alphabet);
     }
     cmd.add("-m");
@@ -618,7 +618,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
     return new SequenceKeys(categoryId, listingId, fileId);
   }
 
-  public void obsoleteOldEditions(long listingId, Alphabet alphabet, int keep) throws SQLException {
+  public void obsoleteOldEditions(long listingId, AlphStd alphabet, int keep) throws SQLException {
     Connection conn = null;
     try {
       conn = dataSource.getConnection();

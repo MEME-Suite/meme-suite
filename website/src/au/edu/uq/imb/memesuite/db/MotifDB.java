@@ -1,7 +1,8 @@
 package au.edu.uq.imb.memesuite.db;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
+import au.edu.uq.imb.memesuite.data.Alph;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.IOException;
@@ -13,7 +14,7 @@ public class MotifDB implements MotifInfo {
   private String name;
   private String description;
   private List<MotifDBFile> files;
-  private Alphabet alphabet;
+  private AlphStd alphabet;
   private int motifCount;
   private int totalCols;
   private int minCols;
@@ -32,8 +33,8 @@ public class MotifDB implements MotifInfo {
     double sumVariance = 0;
     for (MotifDBFile file : files) {
       if (alphabet == null) {
-        alphabet = file.getAlphabet();
-      } else if (alphabet != file.getAlphabet()) {
+        alphabet = file.getAlphabetEn();
+      } else if (alphabet != file.getAlphabetEn()) {
         throw new IllegalArgumentException("Expected all files to have the same alphabet.");
       }
       motifCount += file.getMotifCount();
@@ -58,9 +59,13 @@ public class MotifDB implements MotifInfo {
     return this.files;
   }
 
-  @Override
-  public Alphabet getAlphabet() {
+  public AlphStd getAlphabetEn() {
     return alphabet;
+  }
+
+  @Override
+  public Alph getAlphabet() {
+    return alphabet.getAlph();
   }
 
   @Override
@@ -99,7 +104,7 @@ public class MotifDB implements MotifInfo {
     out.property("source", "db");
     out.property("db_name", getName());
     out.property("db_description", getDescription());
-    out.property("alphabet", getAlphabet().name());
+    out.property("alphabet", alphabet.name());
     out.property("count", getMotifCount());
     out.property("min", getMinCols());
     out.property("max", getMaxCols());

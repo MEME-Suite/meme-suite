@@ -144,7 +144,7 @@ void print_parameters(
   char* const argv[],				// command line
   int argc,				// number of fields in command line
   char* name,				// program name
-  ALPH_T alph,                          // alphabet
+  ALPH_T* alph,                          // alphabet
   char* hmm_filename,			// hmm input file name
   char* seq_filename,			// sequence file name
   BOOLEAN_T viterbi,			// Viterbi search?
@@ -207,7 +207,7 @@ void print_parameters(
   if (use_pvalues) {
     fprintf(out_stream, "  P-value threshold for motif hits: %g\n", p_threshold);
   }
-  if (alph == DNA_ALPH) {
+  if (alph_has_complement(alph)) {
     // FIXME: Add this if we ever implement scoring both strands.
     //fprintf(out_stream, "  Matches can be on: %s\n", 
     //	   both_strands ? "either strand" : "given strand only");
@@ -701,7 +701,7 @@ static void print_gff_entry
  * Also stores the score and length in score_set.
  *************************************************************************/
 void store_sequence
-  (ALPH_T    alph,           // Alphabet
+  (ALPH_T*   alph,           // Alphabet
    BOOLEAN_T motif_scoring,  // Motif-scoring being used.
    BOOLEAN_T mhmmscan,       // Print mhmmscan output (else mhmms output)?
    int       output_width,   // Width in chars of the output.
@@ -751,7 +751,7 @@ void store_sequence
     if (length > score_set->max_t) score_set->max_t = length;
     // FIXME:  Bill: do I need to worry about the sequence offset if
     // the match doesn't contain the whole sequence?
-    if (alph == DNA_ALPH) {		// save GC content
+    if (has_seq_gc(sequence)) { // save GC content
       // the GC count is (gc[match_end] - gc[match_start-1])
       int start = MAX(0, get_start_match(this_match)-GC_WIN_SIZE);
       int end = MIN(get_seq_length(sequence)-1, get_end_match(this_match)+GC_WIN_SIZE);
@@ -1053,7 +1053,7 @@ void sort_and_print_scores
     }
 
     // Format the ID, scores and description. 
-    evalue = got_evd ? score : NaN();
+    evalue = got_evd ? score : NAN;
     sprintf(
       tosort[i_tosort].out_string,
       "%-*.*s %*.2e %*.*s\n",
@@ -1323,7 +1323,7 @@ int main (int argc, char *argv[])
   SCORE_SET *score_set = NULL;// Set of scores/lengths for computing EVD.
 
   // Local variables. 
-  ALPH_T    alph;
+  ALPH_T*   alph;
   double    start_time;    // Time at start of sequence processing. 
   double    end_time;      // Time at end of sequence processing. 
   int       num_seqs;      // Number of sequences processed. 
@@ -1556,14 +1556,14 @@ int main (int argc, char *argv[])
 
   alph = the_hmm->alph;
 
-  if (!(alph == DNA_ALPH || alph == PROTEIN_ALPH)) 
-    die("%s alphabet not allowed.\n", alph_name(alph));
+  if (!(alph_is_builtin_dna(alph) || alph_is_builtin_protein(alph))) 
+    die("%s alphabet not allowed. Only builtin DNA or Protein alphabets accepted.\n", alph_name(alph));
 
   // Set the PAM distance.
   if (pam_distance == -1) {
-    pam_distance = (alph == DNA_ALPH ? DEFAULT_DNA_PAM : DEFAULT_PROTEIN_PAM);
+    pam_distance = (alph_is_builtin_dna(alph) ? DEFAULT_DNA_PAM : DEFAULT_PROTEIN_PAM);
   }
-  if (beta < 0) beta = (alph == PROTEIN_ALPH) ? 10 : 1;
+  if (beta < 0) beta = (alph_is_bultin_protein(alph) ? 10 : 1);
 
   // Read the background distribution.
   free_array(the_hmm->background);

@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.data.MotifStats;
 import au.edu.uq.imb.memesuite.io.html.HDataHandlerAdapter;
 import au.edu.uq.imb.memesuite.io.html.HDataParser;
@@ -132,20 +132,12 @@ public class Glam2Validator {
               return true;
             }
             if (this.stats.getAlphabet() != null) {
-              switch (this.stats.getAlphabet()) {
-                case RNA:
-                case DNA:
-                  if (alen != 4) return true;
-                  break;
-                case PROTEIN:
-                  if (alen != 20) return true;
-                  break;
-              }
+              if (this.stats.getAlphabet().sizeCore() != alen) return true;
             } else {
               if (alen == 4) {
-                this.stats.setAlphabet(Alphabet.DNA);
+                this.stats.setAlphabet(AlphStd.DNA.getAlph());
               } else if (alen == 20) {
-                this.stats.setAlphabet(Alphabet.PROTEIN);
+                this.stats.setAlphabet(AlphStd.PROTEIN.getAlph());
               }
             }
             if (currentMotifLength == null) {
@@ -234,9 +226,9 @@ public class Glam2Validator {
       } else if (name.equals("alphabet")) { // alphabet
         // can be n for DNA, p for PROTEIN or a file name, but we don't allow the file name!
         if (value.equals("n")) {
-          stats.setAlphabet(Alphabet.DNA);
+          stats.setAlphabet(AlphStd.DNA.getAlph());
         } else if (value.equals("p")) {
-          stats.setAlphabet(Alphabet.PROTEIN);
+          stats.setAlphabet(AlphStd.PROTEIN.getAlph());
         } else {
           error = true;
         }
@@ -307,7 +299,7 @@ public class Glam2Validator {
       reading_alignment = false;
       alignment_sites = 0;
       alignment_columns = 0;
-      ascii_counts = new long[128];
+      ascii_counts = new long[129];
       for (int i = 0; i < ascii_counts.length; i++) ascii_counts[i] = 0;
       utf8 = Charset.forName("UTF-8");
     }
@@ -328,7 +320,13 @@ public class Glam2Validator {
       } else if (reading_alignment && (m = alignmentLineRe.matcher(line)).matches()) {
         alignment_sites++;
         for (byte sym : m.group(3).getBytes(utf8)) {
-          if (sym != '.' && sym < 128) ascii_counts[sym]++;
+          if (sym != '.') { // GLAM2 uses '.' in alignments as a separator
+            if (sym < 128) {
+              ascii_counts[sym]++;
+            } else if ((sym & 0xC0) != 0x80) {
+              ascii_counts[128]++; // count multi-byte starts
+            }
+          }
         }
       } else {
         check_add_alignment();
@@ -337,11 +335,7 @@ public class Glam2Validator {
 
     public void done() throws ParseException {
       check_add_alignment();
-      long[] az_counts = new long[26];
-      for (int i = 0; i < 26; i++) {
-        az_counts[i] = ascii_counts['A' + i] + ascii_counts['a' + i];
-      }
-      stats.setAlphabet(Alphabet.guess(az_counts));
+      stats.setAlphabet(AlphStd.guess(ascii_counts).getAlph());
       stats.freeze();
     }
 

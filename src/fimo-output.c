@@ -25,7 +25,7 @@ void print_site_as_text(
     fprintf(stdout, "\tstrand");
     fprintf(stdout, "\tscore");
     fprintf(stdout, "\tp-value");
-    fprintf(stdout, "\tq-value");
+    //fprintf(stdout, "\tq-value");
     fprintf(stdout, "\tmatched sequence\n");
     print_header = FALSE;
   }
@@ -169,11 +169,7 @@ void print_fimo_xml_file(
     num_seqs,
     num_residues
   );
-  fprintf(
-    out,
-    "<alphabet>%s</alphabet>\n",
-    options.alphabet == DNA_ALPH ? "nucleotide" : "protein"
-  );
+  alph_print_xml(options.alphabet, "alphabet", "", "", out);
   int i;
   int num_motifs = arraylst_size(motifs);
   for (i = 0; i < num_motifs; i++) {
@@ -198,8 +194,7 @@ void print_fimo_xml_file(
     "<background source=\"%s\">\n",
     options.bg_filename ? options.bg_filename : "non-redundant database"
   );
-  int asize = alph_size(options.alphabet, ALPH_SIZE);
-  for (i = 0; i < asize; i++) {
+  for (i = 0; i < alph_size_core(options.alphabet); i++) {
     fprintf(
       out,
       "<value letter=\"%c\">%1.3f</value>\n",
@@ -314,7 +309,7 @@ void print_fimo_gff_file(
             "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
             "Name=%s;ID=%s-%d-%s;pvalue=%.3g;qvalue= %.3g;sequence=%s;\n",
             get_scanned_sequence_name(seqs[j]),
-            options.alphabet == DNA_ALPH ? "nucleotide_motif" : "polypeptide_motif",
+            alph_is_builtin_dna(options.alphabet) ? "nucleotide_motif" : "polypeptide_motif",
             start,
             stop,
             MIN(1000.0, -4.342 * my_log(get_matched_element_pvalue(matches[k]))), // -10 * log10(x)
@@ -334,7 +329,7 @@ void print_fimo_gff_file(
             "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
             "Name=%s;ID=%s-%d-%s;pvalue=%.3g;sequence=%s;\n",
             get_scanned_sequence_name(seqs[j]),
-            options.alphabet == DNA_ALPH ? "nucleotide_motif" : "polypeptide_motif",
+            alph_is_builtin_dna(options.alphabet) ? "nucleotide_motif" : "polypeptide_motif",
             start,
             stop,
             -4.342 * my_log(get_matched_element_pvalue(matches[k])), // -10 * log10(x)
@@ -392,7 +387,7 @@ void fimo_print_database_and_motifs(
     "    </thead>\n"
     "    <tbody>\n",
     options.meme_filename,
-    options.alphabet == DNA_ALPH ?  "nucleotide" : "protein"
+    alph_name(options.alphabet)
   );
   int i;
   int num_motifs = arraylst_size(motifs);
@@ -429,8 +424,7 @@ void fimo_print_database_and_motifs(
     "<br/>\n",
     options.bg_filename ? options.bg_filename : "from non-redundant database"
   );
-  int asize = alph_size(options.alphabet, ALPH_SIZE);
-  for (i = 0; i < asize; i++) {
+  for (i = 0; i < alph_size_core(options.alphabet); i++) {
     if (i % 9 == 0) {
       fputc('\n', fimo_file);
     }
@@ -621,7 +615,7 @@ void fimo_print_parameters(FILE *fimo_file, FIMO_OPTIONS_T options) {
     "    <td style=\"padding-left: 5em; padding-right: 2em\">max stored scores = %d</td>\n"
     "  </tr>",
     options.bg_filename ? options.bg_filename : "non-redundant database",
-    options.alphabet == DNA_ALPH ?  "nucleotide" : "protein acid",
+    alph_name(options.alphabet),
     options.max_stored_scores
   );
   fprintf(
@@ -790,13 +784,15 @@ void print_fimo_results(
   print_fimo_text_file(fimo_file, cisml, options);
   fclose(fimo_file);
 
-  // Print GFF
-  fimo_file = fopen(options.gff_path, "w");
-  if (!fimo_file) {
-    die("Couldn't open file %s for output.\n", options.gff_path);
+  // Print GFF (for DNA or PROTEIN only!)
+  if (alph_is_builtin_dna(options.alphabet) || alph_is_builtin_protein(options.alphabet)) {
+    fimo_file = fopen(options.gff_path, "w");
+    if (!fimo_file) {
+      die("Couldn't open file %s for output.\n", options.gff_path);
+    }
+    print_fimo_gff_file(fimo_file, cisml, options);
+    fclose(fimo_file);
   }
-  print_fimo_gff_file(fimo_file, cisml, options);
-  fclose(fimo_file);
 
   // Print HTML
   fimo_file = fopen(options.html_path, "w");

@@ -209,7 +209,7 @@ void mcast_print_bg_freqs(
   ARRAY_T *bgfreqs,
   MHMMSCAN_OPTIONS_T *options
 ) {
-  int asize = alph_size(options->alphabet, ALPH_SIZE);
+  int asize = alph_size_core(options->alphabet);
   int i;
   for (i = 0; i < asize; i++) {
     if (i % 9 == 0) {

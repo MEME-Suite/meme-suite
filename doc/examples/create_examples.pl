@@ -31,6 +31,7 @@ create_examples [options] [list of examples to generate]
     mcast
     meme
     meme-chip
+    motiph
     spamo
     tomtom
 
@@ -53,6 +54,7 @@ my @example_dirs = (
   'mcast_example_output_files',
   'meme_example_output_files',
   'memechip_example_output_files',
+  'motiph_example_output_files',
   'spamo_example_output_files',
   'tomtom_example_output_files'
 );
@@ -128,8 +130,8 @@ sub create_examples {
         {method => "wget", url => $data."some_vertebrates.meme"}],
       [\&test_html, "fimo.html", \&test_exists, "fimo.txt",
         \&test_exists, "fimo.gff", \&test_exists, "fimo.xml",
-        \&test_exists, "fimo-to-html.xsl", \&test_exists, "cisml.xml",
-        \&test_exists, "cisml.css"]);
+        \&test_exists, "cisml.xml"
+      ]);
   }
   # glam2
   if ($negate_list xor $listed_examples->{"glam2"}) {
@@ -213,6 +215,20 @@ sub create_examples {
         {method => "wget", url => $data."Klf1.fna"}],
       [\&test_html, "index.html"]);
   }
+  # motiph
+  if ($negate_list xor $listed_examples->{"motiph"}) {
+    print "Creating MOTIPH example\n";
+    create_example(
+      ['motiph', "-oc", "motiph_example_output_files", 
+        '--seed', 0, '--bg', 2.0, '--pseudocount', 0.01,
+        'spiked.aln', 'yeast.tree', 'MCM1.meme.html'],
+      "motiph_example_output_files",
+      [{method => "wget", url => $data."spiked.aln"},
+        {method => "wget", url => $data."yeast.tree"},
+        {method => "wget", url => $data."MCM1.meme.html"}],
+      [\&test_html, "motiph.html", \&test_exists, "motiph.txt",
+        \&test_exists, "motiph.xml", \&test_exists, "motiph.gff"]);
+  }
   # spamo
   if ($negate_list xor $listed_examples->{"spamo"}) {
     print "Creating SpaMo example\n";
@@ -223,7 +239,7 @@ sub create_examples {
       [{method => "wget", url => $data."Klf1.fna"},
         {method => "wget", url => $data."Klf1.meme"},
         {method => "wget", url => $data."JASPAR_CORE_2014.meme"}],
-      [\&test_html, "spamo.html", \&test_exists, "spamo.xml"]);
+      [\&test_html, "spamo.html", \&test_exists, "spamo.tsv"]);
   }
   # tomtom
   if ($negate_list xor $listed_examples->{"tomtom"}) {

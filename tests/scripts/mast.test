@@ -3,12 +3,9 @@ my @datasets = ('crp0', 'INO_up800', 'farntrans5', 'lipocalin', 'adh');
 my @models = ('oops', 'zoops', 'tcm');
 my $mast_ignore = [
   '^mast@(release|version)$',
-  '^mast:model:command_line#value$',
-  '^mast:model:host#value$',
-  '^mast:model:when#value$',
-  '^mast:runtime@(cycles|seconds)$',
-  '^mast:motifs@(source|name|last_mod_date)$',
-  '^mast:sequences:database@(source|name|last_mod_date)$'
+  '^mast:command_line:',
+  '^mast:runtime@(host|when|cycles|seconds)$',
+  '@last_mod_date$'
 ];
 my $counter = 1;
 foreach my $dset (@datasets) {
@@ -19,7 +16,7 @@ foreach my $dset (@datasets) {
     &test('mast'.$counter, '',
       'mast', '',
       [$meme_file, $database, 
-        '-oc', $out_dir, '-nohtml', '-nostatus'],
+        '-oc', $out_dir, '-nostatus'],
       [
         {
           output => catfile($out_dir, 'mast.xml'),
@@ -35,7 +32,7 @@ foreach my $dset (@datasets) {
       $out_dir = catdir('results', 'mast'.$counter);
       &test('mast'.$counter, '',
         'mast', catfile('common', $seq),
-        [$meme_file, '-', '-oc', $out_dir, '-nohtml', '-nostatus', 
+        [$meme_file, '-', '-oc', $out_dir, '-nostatus', 
           '-df', 'stdin', '-dna', '-seqp'],
         [
           {
@@ -50,4 +47,3 @@ foreach my $dset (@datasets) {
     }
   }
 }
-

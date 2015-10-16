@@ -243,6 +243,7 @@ void scan_seq(data *d, int strand) {
 int main(int argc, char **argv) {
   data d;
   FILE *fp;
+  bool output_error = false;
 
   prog_name = "glam2scan";  /* for error messages */
   getargs(&d.a, argc, argv);
@@ -275,5 +276,34 @@ int main(int argc, char **argv) {
 
   SORT(d.hits, d.hit_num, cmp_alignment);
   print_hits(d.out, d.hits, &d);
-  return 0;
+
+
+  // Create the HTML output unless text-only
+  if (! d.a.text_only) {
+    xfclose(d.out); // close text output file unless text-only to stdout
+    char *glam2scan2html, *command;
+    int glam2scan2htmllen, command_length, command_ret;
+    // create the paths to the programs
+    glam2scan2html = get_meme_bin_file("glam2scan2html");
+    // allocate memory for the command
+    glam2scan2htmllen = (glam2scan2html != NULL ? strlen(glam2scan2html) : 0);
+    command_length = glam2scan2htmllen + strlen(d.txt_filename) + strlen(d.html_filename) + 50;
+    command = xmalloc(command_length);
+    if (glam2scan2html != NULL) {
+      // run glam2scan2html
+      sprintf(command, "%s < %s > %s",  glam2scan2html, d.txt_filename, d.html_filename);
+      if ((command_ret = system(command)) != 0) {
+	output_error = true;
+	report_external_failure("glam2scan2html", command_ret);
+	fprintf(stderr, "Warning: failed to convert output to HTML!\n");
+      }
+    } else {
+      output_error = true;
+      fprintf(stderr, "Warning: could not find glam2scan2html script! Failed to convert output to HTML!\n");
+    }
+    free(command);
+    free(glam2scan2html);
+  }
+
+  return (output_error ? 1 : 0);
 }

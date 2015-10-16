@@ -19,7 +19,7 @@ our @EXPORT_OK = qw(normalize_size log_background make_background
     uncount_ambigs count_all_w_mers count_all_norm count_w_mer
     count_w_mer_triples count_w_wide_triples count_present
     score_w_mer_hypergeometric extend_w_mer score_discrim_w_mer score_w_mer
-    check_numeric reverse_complement roundup read_seq_file list_w_mers
+    check_numeric roundup read_seq_file list_w_mers
     wmer2pspm read_prior_file);
 
 use Scalar::Util qw(looks_like_number);
@@ -65,7 +65,7 @@ sub normalize_size {
 #
 #  log_background
 #
-#  convert background model to logs and as a bonus return and array of the
+#  convert background model to logs and as a bonus return an array of the
 #  minimum and maximum letter probabilies
 #
 ################################################################################
@@ -163,12 +163,11 @@ sub normalized_classifier_scores {
         $N_neg_normalized,  # normalized size of negative set
         $min_score,         # ref to scalar: to return min score from score_w_mer
         $max_score,         # ref to scalar: to return max score from score_w_mer
-        $scale,             # if defined scale value to standard range
-        $absolute,          # if defined, don't weight for number of sequences
-        $type,              # if defined, score discriminative or hypergeometric prior
-        $triples,           # if defined score spaced triples rather than w-mers
-        $fixed_start,       # if defined score spaced triples with start position fixed
-        $ambigs,            # ambiguous characters: score any subsequence with these as 0
+        $scale,             # if true scale value to standard range
+        $absolute,          # if true, don't weight for number of sequences
+        $type,              # if true, score discriminative or hypergeometric prior
+        $triples,           # if true score spaced triples rather than w-mers
+        $fixed_start,       # if true score spaced triples with start position fixed
         $lastscores         # scores for $width-1 used to avoid recomputing triples scores
     ) = @_;
     
@@ -184,8 +183,8 @@ sub normalized_classifier_scores {
       if ($type && $type eq "D") { # FIXME: only D priors work for protein
           score_discrim_w_mer (\@scores, @$seq_data[$SEQPOS], $pos_dictionary, $neg_dictionary, $width,
             $N_pos, $N_neg, $N_pos_normalized, $N_neg_normalized, $min_score, $max_score, $scale,
-            $absolute, $triples, $fixed_start, $ambigs, $last_i_scores, \%score_cache);
-      } elsif (defined ($type) && $type eq "hyper") { # also covers case of D-hyper 
+            $absolute, $triples, $fixed_start, $last_i_scores, \%score_cache);
+      } elsif ($type && $type eq "hyper") { # also covers case of D-hyper 
           &score_w_mer_hypergeometric (\@scores, @$seq_data[$SEQPOS], $pos_dictionary,
             $neg_dictionary, $width,
             $N_pos, $N_neg, $N_pos_normalized, $N_neg_normalized, $min_score, $max_score, $scale,
@@ -243,7 +242,7 @@ sub printScoreAsPrior {
         $names) = @_;
     my $alpha = 0;    # for TCM, don't reset in counting loop
     my %allK;         # only used for TCM
-    my $OK;    # test if model string OK:
+    my $OK = 0;    # test if model string OK:
     foreach my $m (@ALLOWED_MODELS) {
         if ($m eq $model) {
             $OK = 1;
@@ -252,7 +251,7 @@ sub printScoreAsPrior {
     }
     $outfile = "-" unless ($outfile); # STDOUT if not defined
     open(OUTFILE, ">$outfile") or die ("failed to open $outfile\n");
-    die "invalid model `$model' in printScoreAsPrior" unless defined $OK;
+    die "invalid model `$model' in printScoreAsPrior" unless $OK;
     $names = [sort keys %$allscores] if !$names;
     foreach my $name (@$names) {
       if ($model ne 'tcm') {    # keep accumulating over all seqs for TCM
@@ -340,7 +339,7 @@ sub print_scores {
         $min_score,
         $max_score,
         $width,         # width of motif
-        $scale          # if defined, scaled to standard range
+        $scale          # if true, scaled to standard range
     ) = @_;
 
     # sort the names here to ensure output is in a consistent order
@@ -348,7 +347,7 @@ sub print_scores {
       print ">".$name."\n";
       my $scores = $$allscores{$name};
       foreach my $sc (@$scores) {
-        if (defined($scale) && $sc > $scale_max) {
+        if ($scale && $sc > $scale_max) {
           print STDERR "printing $sc > $scale_max max_score = $max_score; min_score = $min_score\n";
         }
         printf "%.19G ", $sc;
@@ -376,7 +375,7 @@ sub scale_scores {
         $scale_max,     # max scaled value
         $min_score,     # previously determined minimum score
         $max_score,     # previously determined maximum score
-        $verbose        # if defined, stats to STDERR
+        $verbose        # if true, stats to STDERR
     ) = @_;
 
     my %scorestats;
@@ -394,7 +393,7 @@ sub scale_scores {
           }
           die "scaled score $sc out of range [$scale_min..$scale_max]"
               unless ($sc >= $scale_min && $sc <= $scale_max);
-        if (defined $verbose) {
+        if ($verbose) {
           if (exists $scorestats{$sc}) {
             $scorestats{$sc}++;
             } else {
@@ -405,7 +404,7 @@ sub scale_scores {
       }
     }
     
-    if (defined $verbose) {
+    if ($verbose) {
       print STDERR "\n";
       foreach my $sc (sort keys(%scorestats)) {
         print STDERR "score $sc occurred $scorestats{$sc} times\n";
@@ -426,8 +425,7 @@ sub scale_scores {
 #          element a string of letters of the allowed alphabet
 #          $neg_sequences: same type as $pos_sequences representing negative
 #          sequences
-#          $revcomp: undef if reverse complement not required, any other
-#          value otherwise
+#          $revcomp: true if reverse complement required
 #          $width: width of motif under consideration
 #          normalizing not required
 #  output: $pos_dictionary: reference to hash indexed on w-mer, with entries
@@ -444,7 +442,8 @@ sub scale_scores {
 sub class_prior_prob {
   my ($pos_sequences,   # reference to array of positive sequence data
       $neg_sequences,   # reference to array of negative sequence data
-      $revcomp,         # if defined, also count reverse complement of w-mer
+      $alph,            # alphabet
+      $revcomp,         # if true, also count reverse complement of w-mer
       $width,           # motif width
       $pos_dictionary,  # ref to hash count positive seqs where each w-mer seen
       $neg_dictionary,  # ref to hash count negative seqs where each w-mer seen
@@ -455,9 +454,9 @@ sub class_prior_prob {
     # count the number of sequences in which a w-mer occurs first in the positive
     # then in the negative sequences; the count is weighted for the probabilty
     # of not finding the w-mer based on the background model
-    return (&count_all_prob($pos_sequences, $revcomp, $width, $pos_dictionary,
+    return (&count_all_prob($pos_sequences, $alph, $revcomp, $width, $pos_dictionary,
         $pos_log_cuml_bg, $min_bg_prob),
-        &count_all_prob($neg_sequences, $revcomp, $width, $neg_dictionary,
+        &count_all_prob($neg_sequences, $alph, $revcomp, $width, $neg_dictionary,
         $neg_log_cuml_bg, $min_bg_prob));
 }
 
@@ -473,8 +472,7 @@ sub class_prior_prob {
 #  Datatypes:
 #  input:  $sequences: reference to array of sequences, each a string
 #          of letters of the allowed alphabet
-#          $revcomp: undef if reverse complement not required, any other
-#          value otherwise
+#          $revcomp: true if reverse complement required
 #  output: $dictionary: reference to hash indexed on w-mer, with entries
 #          each also a hash containing values indexed on "count" (count
 #          of that w-mer) and "last" (index of previous place w-mer seen)
@@ -495,7 +493,8 @@ sub class_prior_prob {
 
 sub count_all_prob {
   my ($sequences,     # reference to array of sequence data
-      $revcomp,       # if defined, also count reverse complement of w-mer
+      $alph,          # alphabet
+      $revcomp,       # if true, also count reverse complement of w-mer
       $width,         # motif width
       $dictionary,    # count of sequences where each w-mer seen
       $log_cuml_bg,   # log cumulative bg for all sequences in this set
@@ -522,7 +521,7 @@ sub count_all_prob {
       my $count = (1-$prob) ** $L_w_1;
       # print STDERR "p = $prob, '(1-$prob)' = (1-$prob), L-w+1 = $L_w_1, s = $count;";
       my $w_mer = substr($seq, $j, $width);
-      &count_w_mer ($w_mer, $revcomp, $i, $count, $dictionary);
+      &count_w_mer ($w_mer, $alph, $revcomp, $i, $count, $dictionary);
     }
     # probability for 
     $maxscore += $min_prob_for_w ** $L_w_1;
@@ -544,8 +543,7 @@ sub count_all_prob {
 #          element a string of letters of the allowed alphabet
 #          $neg_sequences: same type as $pos_sequences representing negative
 #          sequences
-#          $revcomp: undef if reverse complement not required, any other
-#          value otherwise
+#          $revcomp: true if reverse complement required
 #          $meanL: number, mean over all sequence lengths (pos+neg); undef if
 #          normalizing not required
 #  output: $pos_dictionary: reference to hash indexed on w-mer, with entries
@@ -565,25 +563,25 @@ sub count_all_prob {
 sub D_prior {
   my ($pos_sequences,   # reference to array of positive sequence data
       $neg_sequences,   # reference to array of negative sequence data
-      $revcomp,         # if defined, also count reverse complement of w-mer
+      $alph,            # alphabet
+      $revcomp,         # if true, also count reverse complement of w-mer
       $width,           # motif width
       $pos_dictionary,  # ref to hash count positive seqs where each w-mer seen
       $neg_dictionary,  # ref to hash count negative seqs where each w-mer seen
-      $triples,         # if defined score spaced triples rather than w-mers
-      $alternates,      # if defined dictionary of alternatives for given character
-      $ambigs           # ambiguous characters: count any word containing these once
+      $triples          # if true score spaced triples rather than w-mers
   ) = @_;
 
     # count the number of times each w-mer occurs first in the positive
     # then in the negative sequences
-    &count_all_w_mers($pos_sequences, $revcomp, $width, $pos_dictionary, $triples, $alternates);
-#    print STDERR "pos counts including ambigs: ".Dumper(\$pos_dictionary);
-    &uncount_ambigs  ($pos_dictionary, $ambigs, $revcomp);
-#    print STDERR "pos counts excluding ambigs: ".Dumper(\$pos_dictionary);
-    &count_all_w_mers($neg_sequences, $revcomp, $width, $neg_dictionary, $triples, $alternates);
-#    print STDERR "neg counts including ambigs: ".Dumper(\$neg_dictionary);
-    &uncount_ambigs  ($neg_dictionary, $ambigs, $revcomp);
-#    print STDERR "neg counts excluding ambigs: ".Dumper(\$neg_dictionary);
+    &count_all_w_mers($pos_sequences, $alph, $revcomp, $width, $pos_dictionary, $triples);
+#FIXME
+    #print STDERR "pos counts including ambigs: ".Dumper(\$pos_dictionary);
+    &uncount_ambigs  ($pos_dictionary, $alph, $revcomp, $triples);
+    #print STDERR "pos counts excluding ambigs: ".Dumper(\$pos_dictionary);
+    &count_all_w_mers($neg_sequences, $alph, $revcomp, $width, $neg_dictionary, $triples);
+    #print STDERR "neg counts including ambigs: ".Dumper(\$neg_dictionary);
+    &uncount_ambigs  ($neg_dictionary, $alph, $revcomp, $triples);
+    #print STDERR "neg counts excluding ambigs: ".Dumper(\$neg_dictionary);
 } # D_prior
 
 
@@ -599,8 +597,7 @@ sub D_prior {
 #          element a string of letters of the allowed alphabet
 #          $neg_sequences: same type as $pos_sequences representing negative
 #          sequences
-#          $revcomp: undef if reverse complement not required, any other
-#          value otherwise
+#          $revcomp: true if reverse complement required
 #          $meanL: number, mean over all sequence lengths (pos+neg); undef if
 #          normalizing not required
 #  output: $pos_dictionary: reference to hash indexed on w-mer, with entries
@@ -617,32 +614,31 @@ sub D_prior {
 sub class_prior_norm {
   my ($pos_sequences,   # reference to array of positive sequence data
       $neg_sequences,   # reference to array of negative sequence data
-      $revcomp,         # if defined, also count reverse complement of w-mer
+      $alph,            # alphabet
+      $revcomp,         # if true, also count reverse complement of w-mer
       $width,           # motif width
       $meanL,           # previously computed average sequence length
       $pos_dictionary,  # ref to hash count positive seqs where each w-mer seen
       $neg_dictionary,  # ref to hash count negative seqs where each w-mer seen
-      $triples,         # if defined score spaced triples rather than w-mers
-      $alternates       # if defined dictionary of alternatives for given character
+      $triples          # if true score spaced triples rather than w-mers
   ) = @_;
 
     # count the number of sequences in which a w-mer occurs first in the positive
     # then in the negative sequences; the count is weighted for the length of the
     # sequence in which the w-mer is found
-    &count_all_norm($pos_sequences, $revcomp, $width, $meanL, $pos_dictionary, $triples, $alternates);
-    &count_all_norm($neg_sequences, $revcomp, $width, $meanL, $neg_dictionary, $triples, $alternates);
+    &count_all_norm($pos_sequences, $alph, $revcomp, $width, $meanL, $pos_dictionary, $triples);
+    &count_all_norm($neg_sequences, $alph, $revcomp, $width, $meanL, $neg_dictionary, $triples);
 }
 
 sub hamming_prior {
   my ($pos_sequences,   # reference to array of positive sequence data
       $neg_sequences,   # reference to array of negative sequence data
-      $revcomp,         # if defined, also count reverse complement of w-mer
+      $revcomp,         # if true, also count reverse complement of w-mer
       $width,           # motif width
       $meanL,           # previously computed average sequence length
       $pos_dictionary,  # ref to hash count positive seqs where each w-mer seen
       $neg_dictionary,  # ref to hash count negative seqs where each w-mer seen
-      $triples,         # if defined score spaced triples rather than w-mers
-      $alternates,      # if defined dictionary of alternatives for given character
+      $triples,         # if true score spaced triples rather than w-mers
       $min_score,       # reference: return value through this
       $max_score        # reference: return value through this
   ) = @_;
@@ -729,29 +725,35 @@ sub hamming_prior {
 # true as we should give it the highest possible count in the negative set for that
 # to be literally true).
 # input:  $ambigs: letters in the ambiguous set (string)
-#          $revcomp: undef if reverse complement not required, any other
-#          value otherwise
+#          $revcomp: true if reverse complement required
 # output: $dictionary: reference to hash indexed on w-mer, with entries
 #          each also a hash containing values indexed on "count" (count
 #          of that w-mer) and "last" (index of previous place w-mer seen)
-# NOTE: reverse_complement doesn't correctly reverse ambiguous letters but presence
-# of any one of these should make the count go to 1 so it doesn't matter
 #
 ################################################################################
 
 sub uncount_ambigs {
   my ($dictionary,    # count of sequences where each w-mer seen
-      $ambigs,        # srting of ambiguous characters
-      $revcomp        # if defined fix both strands
+      $alph,          # alphabet
+      $revcomp,       # if true fix both strands
+      $triples	      # if true words are format: "i,j:x.y.z"
   ) = @_;
-  my $ambigsset = "[".$ambigs."]";
   foreach my $word (keys %$dictionary) {
-    if ($word =~ /$ambigsset/) {
-      $dictionary->{$word}->{"count"} = 1;
-      if (defined($revcomp)) {
-        my $reverse = &reverse_complement($word);
+    my $key = $word;
+    my ($i, $j);
+    if ($triples) { 
+      $word =~ m/(\d+),(\d+):(.)\.(.)\.(.)/;
+      $word = "$3$4$5";
+      $i = $1;
+      $j = $2;
+    }
+    if ($alph->is_part_ambig_seq($word)) {
+      $dictionary->{$key}->{"count"} = 1;
+      if ($revcomp) {
+        my $reverse = $alph->rc_seq($word);
         if (exists ($dictionary->{$reverse})) {
-           $dictionary->{$reverse}->{"count"} = 1;
+          my $rev_key = $triples ? "$j,$i:$reverse" : $reverse;
+          $dictionary->{$rev_key}->{"count"} = 1;
         }
       }
     }
@@ -767,8 +769,7 @@ sub uncount_ambigs {
 #  Datatypes:
 #  input:  $sequences: reference to array of sequences, each a string
 #          of letters of the allowed alphabet
-#          $revcomp: undef if reverse complement not required, any other
-#          value otherwise
+#          $revcomp: true if reverse complement required
 #          $meanL: number, mean over all sequence lengths (pos+neg)
 #  output: $dictionary: reference to hash indexed on w-mer, with entries
 #          each also a hash containing values indexed on "count" (count
@@ -784,11 +785,11 @@ sub uncount_ambigs {
 
 sub count_all_w_mers {
   my ($sequences,     # reference to array of sequence data
-      $revcomp,       # if defined, also count reverse complement of w-mer
+      $alph,          # alphabet
+      $revcomp,       # if true, also count reverse complement of w-mer
       $width,         # motif width
       $dictionary,    # count of sequences where each w-mer seen
-      $triples,       # if defined score spaced triples rather than w-mers
-      $alternates     # alternatives for ambiguous characters
+      $triples        # if true score spaced triples rather than w-mers
   ) = @_;
 
   my $i = 0; # used to ensure we only count a w-mer once per sequence
@@ -799,10 +800,9 @@ sub count_all_w_mers {
     for (my $j = 0; $j < $L_wP1; $j++) {
       my $w_mer = substr($seq, $j, $width);
       if ($triples) {
-          # FIXME: counting alternative representations not yet implemented
-          &count_w_wide_triples ($w_mer, $i, $count, $dictionary, undef);# $alternates
-      } else { # count_w_mer_triples for don't cares in any position FIXME: put in alternates
-          &count_w_mer ($w_mer, $revcomp, $i, $count, $dictionary);
+        &count_w_wide_triples ($w_mer, $i, $count, $dictionary);
+      } else { # count_w_mer_triples for don't cares in any position
+        &count_w_mer ($w_mer, $alph, $revcomp, $i, $count, $dictionary);
       }
       $i++;    # finagle the "last seen" index so we count every instance
     }
@@ -818,8 +818,7 @@ sub count_all_w_mers {
 #  Datatypes:
 #  input:  $sequences: reference to array of sequences, each a string
 #          of letters of the allowed alphabet
-#          $revcomp: undef if reverse complement not required, any other
-#          value otherwise
+#          $revcomp: true if reverse complement required
 #          $meanL: number, mean over all sequence lengths (pos+neg)
 #  output: $dictionary: reference to hash indexed on w-mer, with entries
 #          each also a hash containing values indexed on "count" (count
@@ -839,12 +838,12 @@ sub count_all_w_mers {
 
 sub count_all_norm {
   my ($sequences,     # reference to array of sequence data
-      $revcomp,       # if defined, also count reverse complement of w-mer
+      $alph,
+      $revcomp,       # if true, also count reverse complement of w-mer
       $width,         # motif width
       $meanL,         # previously computed average sequence length
       $dictionary,    # count of sequences where each w-mer seen
-      $triples,       # if defined count spaced triples rather than w-mers
-      $alternates     # alternatives for ambiguous characters
+      $triples        # if true count spaced triples rather than w-mers
   ) = @_;
 
   my $i = 0; # used to ensure we only count a w-mer once per sequence
@@ -854,10 +853,9 @@ sub count_all_norm {
     for (my $j = 0; $j < length($seq) - $width + 1; $j++) {
       my $w_mer = substr($seq, $j, $width);
       if ($triples) {
-          # FIXME: counting alternative representations not yet implemented
-          &count_w_wide_triples ($w_mer, $i, $count, $dictionary, undef);# $alternates
-      } else { # count_w_mer_triples for don't cares in any position FIXME: put in alternates
-          &count_w_mer ($w_mer, $revcomp, $i, $count, $dictionary);
+          &count_w_wide_triples ($w_mer, $i, $count, $dictionary);
+      } else { # count_w_mer_triples for don't cares in any position
+          &count_w_mer ($w_mer, $alph, $revcomp, $i, $count, $dictionary);
       }
     }
     $i++;
@@ -874,8 +872,7 @@ sub count_all_norm {
 #  sequence: relies on processing the sequences in order. 
 #  Datatypes:
 #  input:  $w_mer: string containing w-mer to be counted
-#          $revcomp: undef if reverse complement not required, any other
-#          value otherwise
+#          $revcomp: true if reverse complement required
 #          $i: index of current sequence to avoid double-counting
 #          $count: amount to increment score
 #  output: $dictionary: reference to hash indexed on w-mer, with entries
@@ -885,40 +882,35 @@ sub count_all_norm {
 #  by seq length.
 #  Whichever of the w-mer or reverse complement of a w-mer is found first
 #  will set the dictionary entry; from there on, only that entry will be
-#  the same (if $revcomp defined) because it is stored as a reference in
-#  bother entries each time (again if $revcomp defined).
+#  the same (if $revcomp) because it is stored as a reference in
+#  bother entries each time (again if $revcomp).
 #
 ################################################################################
 
 sub count_w_mer {
   my (
       $w_mer,        # the w_mer we are currently counting
-      $revcomp,      # if defined, also count if revcomp($w_mer present)
+      $alph,
+      $revcomp,      # if true, also count if revcomp($w_mer present)
       $i,            # index unique to a sequence to enforce single counts
       $count,        # 1 or scaled score depending on score method
       $dictionary    # indexed on w-mer, score and last i per entry
   ) = @_;
   my $entry;
-  my $found;
-  my $reverse = &reverse_complement($w_mer);
+  my $reverse;
+  if ($revcomp) {
+    $reverse = $alph->rc_seq($w_mer);
+  }
   # score 1 or scaled score for each time present in $seq
   if (exists ($dictionary->{$w_mer})) {
     $entry = $dictionary->{$w_mer};
-    &count_present ($entry, $i, $count);
-    $found = 1;
-  # for revcomp case count if exists as reverse complement
-  } elsif (defined($revcomp)) {
-    if (exists ($dictionary->{$reverse})) {
-      $entry = $dictionary->{$reverse};
-      &count_present ($entry, $i, $count);
-      $found = 1;
-    }
+  } elsif ($revcomp && exists ($dictionary->{$reverse})) {
+    $entry = $dictionary->{$reverse};
   }
-  if (!defined($found)) {
-    my %new_entry;
-    $new_entry{"count"} = $count;
-    $new_entry{"last"} = $i;
-    $entry = \%new_entry;
+  if (defined($entry)) {
+    &count_present ($entry, $i, $count);
+  } else {
+    $entry = {count => $count, last => $i};
   }
   # here we don't care if we found it as forward or revcomp;
   # store a reference to the entry, so it's updated in either
@@ -927,8 +919,8 @@ sub count_w_mer {
   # scores. When we hit the first revcomp instance it will be
   # copied there too.
   $dictionary->{$w_mer} = $entry;
-  if (defined($revcomp)) {
-      $dictionary->{$reverse} = $entry;
+  if ($revcomp) {
+    $dictionary->{$reverse} = $entry;
   }
 }
 
@@ -954,8 +946,8 @@ sub count_w_mer {
 #  by seq length.
 #  Whichever of the w-mer or reverse complement of a w-mer is found first
 #  will set the dictionary entry; from there on, only that entry will be
-#  the same (if $revcomp defined) because it is stored as a reference in
-#  bother entries each time (again if $revcomp defined).
+#  the same (if $revcomp) because it is stored as a reference in
+#  bother entries each time (again if $revcomp).
 #
 ################################################################################
 
@@ -973,7 +965,8 @@ sub count_w_mer_triples {
   for (my $i = 0; $i < $w_2; $i++) {
     for (my $j = $i+1; $j < $w_1; $j++) {
         for (my $k = $j+1; $k < $width; $k++) {
-            my ($entry, $found);
+            my $entry;
+            my $found = 0;
             # separate i,j,k with "," to avoid need to worry about digits/number
             my $key = $i.",".$j.",".$k.":$letters[$i].$letters[$j].$letters[$k]";
             if (exists($dictionary->{$key})) {
@@ -981,7 +974,7 @@ sub count_w_mer_triples {
                 &count_present ($entry, $last, $count);
                 $found = 1;          
             }
-            if (!defined($found)) {
+            if (!$found) {
               my %new_entry;
               $new_entry{"count"} = $count;
               $new_entry{"last"} = $last;
@@ -1016,8 +1009,8 @@ sub count_w_mer_triples {
 #  by seq length.
 #  Whichever of the w-mer or reverse complement of a w-mer is found first
 #  will set the dictionary entry; from there on, only that entry will be
-#  the same (if $revcomp defined) because it is stored as a reference in
-#  bother entries each time (again if $revcomp defined).
+#  the same (if $revcomp) because it is stored as a reference in
+#  bother entries each time (again if $revcomp).
 #
 ################################################################################
 
@@ -1026,42 +1019,22 @@ sub count_w_wide_triples {
       $w_mer,        # the w_mer we are currently counting
       $last,         # index unique to a sequence to enforce single counts
       $count,        # 1 or scaled score depending on score method
-      $dictionary,   # indexed on w-mer, score and last i per entry
-      $alternates    # alternative representations for some characters
+      $dictionary    # indexed on w-mer, score and last i per entry
   ) = @_;
   
-  # FIXME: handling alternates not yet in place: changes them to an X
-  # an X also should be handled as something other than an exact match
   my @letters = split(//,$w_mer);
   my $w_1 = @letters-1;
   my ($start, $end) = ($letters[0], $letters[-1]);
   for (my $j = 1; $j < $w_1; $j++) {
-      my ($entry, $found);
-      my $middle = $letters[$j];
-      if ($alternates) {
-           if(exists $$alternates{$start}) {
-               $start = "X"; # FIXME $$alternates{$start};
-           }
-           if (exists $$alternates{$end}) {
-               $end = "X"; # FIXME $$alternates{$end};
-           }
-           if (exists $$alternates{$middle}) {
-               $middle = "X"; # FIXME $$alternates{$middle};
-           }
-      }
-      my $key = "$j,$w_1:$start.$letters[$j].$end";
-      if (exists($dictionary->{$key})) {
-          $entry = $dictionary->{$key};
-          &count_present ($entry, $last, $count);
-          $found = 1;          
-      }
-      if (!defined($found)) {
-        my %new_entry;
-        $new_entry{"count"} = $count;
-        $new_entry{"last"} = $last;
-        $entry = \%new_entry;
-      }
-      $dictionary->{$key} = $entry;
+    my $entry;
+    my $key = "$j,$w_1:$start.$letters[$j].$end";
+    if (exists($dictionary->{$key})) {
+      $entry = $dictionary->{$key};
+      &count_present ($entry, $last, $count);
+    } else {
+      $entry = {count => $count, last => $last};
+    }
+    $dictionary->{$key} = $entry;
   }
 }
 
@@ -1127,10 +1100,10 @@ sub extend_w_mer {
       $N_neg_normalized, # number of negative sequences normalized for maximum total count
       $min_score,        # reference to scalar: highest score calculated here
       $max_score,        # reference to scalar: lowest score calculated here
-      $scale,            # if defined, calculate $min_score, $max_score
-      $absolute,         # if defined, don't weight for number of sequences
-      $triples,          # if defined score spaced triples rather than w-mers
-      $fixed_start       # if defined score spaced triples with start position fixed
+      $scale,            # if true, calculate $min_score, $max_score
+      $absolute,         # if true, don't weight for number of sequences
+      $triples,          # if true score spaced triples rather than w-mers
+      $fixed_start       # if true score spaced triples with start position fixed
     ) = @_;
 
     my %part_dictionary;
@@ -1181,18 +1154,16 @@ sub score_discrim_w_mer {
       $N_neg_normalized, # number of negative sequences normalized for maximum total count
       $min_score,        # reference to scalar: highest score calculated here
       $max_score,        # reference to scalar: lowest score calculated here
-      $scale,            # if defined, calculate $min_score, $max_score
-      $absolute,         # if defined, don't weight for number of sequences
-      $triples,          # if defined score spaced triples rather than w-mers
-      $fixed_start,      # if defined score spaced triples with start position fixed
-      $ambigs,           # ambiguous characters: if any score subsequence as 0
+      $scale,            # if true, calculate $min_score, $max_score
+      $absolute,         # if true, don't weight for number of sequences
+      $triples,          # if true score spaced triples rather than w-mers
+      $fixed_start,      # if true score spaced triples with start position fixed
       $last_i_scores,    # scores for $width-1 for this sequence
       $score_cache       # previous scores for triples of this width (ref to hash)
     ) = @_;
 
   my $L_wP1 = length($seq) - $width + 1; # L-w+1
   my ($pseudocount_enum, $pseudocount_denom) = (1, 1 + $N_neg/$N_pos);
-  my $ambigsset = "[".$ambigs."]";
   for (my $j = 0; $j < $L_wP1 ; $j++) {
     my $w_mer = substr($seq, $j, $width);
     my @letters = split(//,$w_mer);
@@ -1241,7 +1212,7 @@ print STDERR "score $score > 1 : pce = $pseudocount_enum, pcd = $pseudocount_den
         # add pseudocounts to the pos_total / ($pos_total + $neg_total) score here
         $score =  ($pos_total + $pseudocount_enum) / ($pos_total + $neg_total + $pseudocount_denom);
     }
-    if (1) { #defined ($scale)
+    if (1) { #($scale)
       if ((! defined($$min_score)) || $score < $$min_score) {
           $$min_score = $score;
       }
@@ -1280,17 +1251,17 @@ sub score_w_mer {
       $N_neg_normalized, # number of negative sequences normalized for maximum total count
       $min_score,        # reference to scalar: highest score calculated here
       $max_score,        # reference to scalar: lowest score calculated here
-      $scale,            # if defined, calculate $min_score, $max_score
-      $absolute,         # if defined, don't weight for number of sequences
-      $triples,          # if defined score spaced triples rather than w-mers
-      $fixed_start,      # if defined score spaced triples with start position fixed
+      $scale,            # if true, calculate $min_score, $max_score
+      $absolute,         # if true, don't weight for number of sequences
+      $triples,          # if true score spaced triples rather than w-mers
+      $fixed_start,      # if true score spaced triples with start position fixed
       $last_i_scores,    # FIXME: not used here: needed to speed up triples
       $score_cache       # FIXME: check if all OK
     ) = @_;
 
   my $Neg_weight = $N_pos/$N_neg;
 
-  if (defined($absolute)) {
+  if ($absolute) {
     $Neg_weight = 1;
   }
   my $L = length($seq);
@@ -1338,7 +1309,7 @@ sub score_w_mer {
             ($N_pos_normalized + $N_neg_normalized*$Neg_weight);
 
     }
-    if (defined ($scale)) {
+    if ($scale) {
       if (! defined($$min_score) || $w_mer_max_score < $$min_score) {
           $$min_score = $w_mer_max_score;
       }
@@ -1389,33 +1360,6 @@ sub check_numeric {
 
 ################################################################################
 #
-#  reverse_complement
-#
-#  return reverse complement of DNA string: assumes from right alphabet
-#  and all in caps.
-#
-#  IUPAC extended alphabet:
-#    W=A|T, S=C|G, N=all not translated
-#    M=A|C   => T|G=K
-#    K=T|G   => A|C=M
-#    R=A|G   => T|C=Y
-#    Y=C|T   => G|A=R
-#    B=C|G|T => G|C|A=V
-#    D=A|G|T => T|C|A=H
-#    H=A|C|T => T|G|A=D
-#    V=A|C|G => T|G|C=B
-#
-################################################################################
-
-sub reverse_complement {
-  ($_) = @_;
-  tr/ACGTMKRYBDHV/TGCAKMYRVHDB/;
-  $_ = reverse;
-  return $_;
-}
-
-################################################################################
-#
 #  roundup
 #
 #  return smallest integer >= given value
@@ -1442,71 +1386,86 @@ sub read_seq_file {
   my ($infilename,   # string containing path to file
       $sequences,    # reference to array to contain the result (uppercased)
       $total_length, # reference to scalar to contain length of new sequence
+      $verbose,      # if true print stats to STDERR
       $alphabet,     # if defined used to check for valid letters
-      $translations, # if each item in array ref a translation
-      $verbose       # if defined print stats to STDERR
+      $equiv_groups  # convert groups of letters into the first letter
   ) = @_;
   $$total_length = 0;
-  if (defined $verbose) { print STDERR "$infilename: "; }
+  if ($verbose) { print STDERR "$infilename: "; }
   open(INFILE, "<$infilename") or die ("failed to open $infilename\n");
   my $firsttime = 1; # tell read_fasta_sequence new file started
 
+  # create a translator for the equiv groups
+  my $translator;
+  if (defined($equiv_groups) && scalar(@{$equiv_groups}) > 0) {
+    my $tr_in = '';
+    my $tr_out = '';
+    foreach my $equiv_group (@$equiv_groups) {
+      next unless (length($equiv_group) >= 2);
+      my $group_in = substr($equiv_group, 1);
+      my $group_out = substr($equiv_group, 0, 1) x length($group_in);
+      $tr_in .= $group_in;
+      $tr_out .= $group_out;
+    }
+    if (length($tr_in) > 0) {
+      $translator = eval "sub { tr/\Q$tr_in\E/\Q$tr_out\E/ }" or die $@;
+    }
+  }
+
+
   while (my @seq = read_fasta_sequence(\*INFILE, $firsttime)) {
-    $firsttime = undef; # tell read_fasta_sequence file not new anymore
-    $_ = $seq[$SEQPOS];
-    $seq[$SEQPOS] = uc;
+    $firsttime = 0; # tell read_fasta_sequence file not new anymore
+    
     if (defined $alphabet) {
-      die "sequence data `$seq[$SEQPOS]' not from alphabet `$alphabet'"
-        unless ($seq[$SEQPOS] =~ m/^[$alphabet]+$/);
+      # check sequence
+      die("sequence data `$seq[$SEQPOS]' not from alphabet `".
+          $alphabet->name()."'") if ($alphabet->find_unknown($seq[$SEQPOS]));
+      # convert aliases to their core symbol
+      $seq[$SEQPOS] = $alphabet->translate_seq($seq[$SEQPOS], NO_ALIASES => 1);
     }
-    if ($translations && @$translations) { # array ref points to nonempty array
-   	    $_ = $seq[$SEQPOS];
-        foreach my $translation (@$translations) {
-    	    eval "tr/$$translation[0]/$$translation[1]/";
-    	}
-   	    $seq[$SEQPOS] = $_;
-    }
+    &$translator($seq[$SEQPOS]) if (defined $translator);
+    
     push (@$sequences, \@seq);
     # seq[0] is name, $seq[1] is sequence, $seq[2] is comment
     $$total_length += length($seq[$SEQPOS]);
   }
   die "no sequence data in $infilename" unless $$total_length > 0;
   close INFILE or die "failed to close $infilename";
-  if (defined $verbose) { print STDERR "$$total_length bases or amino acids\n"; }
+  if ($verbose) { print STDERR "$$total_length bases or amino acids\n"; }
 }
 
 
 ################################################################################
 #
-#		list_w_mers
+#               list_w_mers
 #
 #       return all unique w_mers in a set of sequences as a list
-#		optionally including reverse complements
+#               optionally including reverse complements
 #
 ################################################################################
 
 sub list_w_mers {
-	my ($sequences, $revcomp, $width) = @_;
-	my %dictionary;
-	my $N = @$sequences;
-	my @w_mers;
-	foreach my $seq (@$sequences) {
-		my $reverse;
-		if (defined($revcomp)) {
-			$reverse = reverse_complement($seq);
-		}
-		my $M = length($seq);
-		for (my $j = 0; $j < $M-$width+1; $j++) {
-			$dictionary{substr($seq, $j, $width)} = 1;
-			if (defined($revcomp)) {
-				$dictionary{substr($reverse, $j, $width)} = 1;
-			}
-		}
-	}
-	for my $name (keys %dictionary) {
-		push (@w_mers, $name);
-	}
-	return \@w_mers;
+  my ($sequences, $alph, $revcomp, $width) = @_;
+  my %dictionary;
+  my $N = @$sequences;
+  my @w_mers;
+  foreach my $seq (@$sequences) {
+    my $reverse;
+    if ($revcomp) {
+      $reverse = $alph->rc_seq($seq);
+    }
+    my $M = length($seq);
+    for (my $j = 0; $j < $M-$width+1; $j++) {
+      $dictionary{substr($seq, $j, $width)} = 1;
+      if ($revcomp) {
+        $dictionary{substr($reverse, $j, $width)} = 1;
+      }
+    }
+  }
+  for my $name (keys %dictionary) {
+    push (@w_mers, $name);
+  }
+  return \@w_mers;
 }
 
 ################################################################################
@@ -1545,7 +1504,7 @@ sub wmer2pspm {
 #  sequence of values that may contain spaces (unlike read_fasta_file, which
 #  edits out spaces)
 #
-#  if $keepcomments is defined then return a hash containing references
+#  if $keepcomments is true then return a hash containing references
 #  to arrays of references to arrays of PSP, comments (from end of name line)
 #
 #  $file    open file pointer

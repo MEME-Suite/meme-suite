@@ -49,14 +49,14 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/crp0.s -oc results/meme24 -mod tcm -dna -revcomp -nmotifs 2 -objfun nz -maxw 30 -ctfrac 0.8 -maxwords 2000 -shuf 3 -nostatus 
+command: meme common/crp0.s -oc results/meme15 -mod tcm -dna -revcomp -nmotifs 2 -objfun nz -maxw 30 -ctfrac 0.8 -maxwords 2000 -shuf 3 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  Noise-injected mHG
-width:  minw=            8    maxw=           30    minic=        0.00
+width:  minw=            8    maxw=           30
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       50    wnsites=       0.8
-theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+theta:  spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
@@ -230,7 +230,7 @@ TGTGA[CTAG][GAC]T[CTG]G[TA]TC
 
 
 
-Time  2.14 secs.
+Time  2.12 secs.
 
 ********************************************************************************
 
@@ -363,7 +363,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 13 E= 8.3e-001
 
 
 
-Time  3.91 secs.
+Time  3.86 secs.
 
 ********************************************************************************
 
@@ -406,9 +406,9 @@ tdc                              1.80e-01  105
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

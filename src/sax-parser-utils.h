@@ -80,6 +80,12 @@ void attrbuf_free(ATTRBUF_T *buf);
 const xmlChar** translate_attributes(ATTRBUF_T *buf, const xmlChar **attrs);
 
 /*****************************************************************************
+ * Compare a program version and a constant version
+ ****************************************************************************/
+int prog_version_cmp(const struct prog_version *version,
+    const int major, const int minor, const int patch);
+
+/*****************************************************************************
  * Load a string attribute when used with parse attributes. 
  * Expects that the data attribute should be a pointer to a string.
  * Note that users will need to duplicate the string should they wish to 
@@ -92,6 +98,12 @@ int ld_str(char *value, void *data);
  * Expects that the data attribute should be a pointer to a character.
  ****************************************************************************/
 int ld_char(char *value, void *data);
+
+/*****************************************************************************
+ * Use with parse attributes to load a hexadecimal integer attribute.
+ * Expects that the data attribute should be a pointer to an integer.
+ ****************************************************************************/
+int ld_hex(char *value, void *data);
 
 /*****************************************************************************
  * Use with parse attributes to load a integer attribute.
@@ -158,7 +170,7 @@ int ld_version(char *value, void *data);
  * booleans to indicate if the attribute is required and booleans to indicate
  * if the attribute was actually read.
  ****************************************************************************/
-void parse_attributes(void (*error)(void *, int, char*, char*, char*), 
+void parse_attributes(void (*error)(void *, int, const char*, const char*, const char*), 
     void *state, char *tag, const xmlChar **attrs, 
     int count, char **names, int (**parsers)(char*, void*), void **parser_data, 
     BOOLEAN_T *required, BOOLEAN_T *done);

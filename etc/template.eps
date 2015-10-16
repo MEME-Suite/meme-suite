@@ -7,19 +7,9 @@
 %%DocumentFonts: 
 %%EndComments
 
-
-
-
-% ---- COLOR DEFINTIONS ----
-
-{$COLORDEF}
-
-
 % ---- CONSTANTS ----
 /cmfactor 72 2.54 div def % defines points -> cm conversion
 /cm {cmfactor mul} bind def % defines centimeters
-
-
 
 % ---- VARIABLES ----
 
@@ -63,12 +53,11 @@
 /topMargin      {$TOPMARGIN} cm def
 /bottomMargin   {$BOTTOMMARGIN} cm def
 
-/defaultColor /black def 
+/defaultColor [0 0 0] def 
 
 {$COLORDICT}
 
-
-
+/colorDict fullColourDict def
 
 % ---- DERIVED PARAMETERS ----
 

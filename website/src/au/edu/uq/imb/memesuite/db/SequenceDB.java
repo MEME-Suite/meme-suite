@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.db;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.Alph;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
@@ -15,7 +16,7 @@ public class SequenceDB implements SequenceInfo {
   private long id;
   private long edition;
   private String version;
-  private Alphabet alphabet;
+  private AlphStd alphabet;
   private String description;
   private String fileSeq;
   private String fileBg;
@@ -27,7 +28,7 @@ public class SequenceDB implements SequenceInfo {
   private double stdDLen;
 
   public SequenceDB(String listingName, String listingDescription,
-      long id, Alphabet alphabet, long edition, String version,
+      long id, AlphStd alphabet, long edition, String version,
       String description, String fileSeq, String fileBg, long sequenceCount,
       long totalLen, long minLen, long maxLen, double avgLen, double stdDLen) {
     this.listingName = listingName;
@@ -80,8 +81,13 @@ public class SequenceDB implements SequenceInfo {
   }
 
   @Override
-  public Alphabet guessAlphabet() {
+  public AlphStd guessAlphabet() {
     return alphabet;
+  }
+
+  @Override
+  public boolean checkAlphabet(Alph alph) {
+    return alphabet.getAlph().equals(alph);
   }
 
   @Override

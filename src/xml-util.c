@@ -71,8 +71,8 @@ xmlChar* read_xml_node_property(
 /***********************************************************************
  * Read and set the alphabet from a parsed XML document.
  ***********************************************************************/
-ALPH_T read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
-  ALPH_T alph;
+ALPH_T* read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
+  ALPH_T* alph;
 
   xmlXPathObjectPtr xpathObj = NULL;
   xmlChar* property = NULL;
@@ -116,13 +116,13 @@ ALPH_T read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
  * Read the background letter frequencies from XML.
  * Caller is responsible for freeing the returned array.
  ***********************************************************************/
-ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt, ALPH_T alph) {
+ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt, ALPH_T* alph) {
 
   xmlXPathObjectPtr xpathObj = NULL;
   ATYPE    value;
   ARRAY_T* bg_freqs;
 
-  int a_size = alph_size(alph, ALPH_SIZE);
+  int a_size = alph_size_core(alph);
 
   // Use XPATH to get the background frequencies from XML
   xpathObj = xpath_query(
@@ -136,7 +136,7 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt, ALPH_T alph) {
   assert(num_values == a_size);
 
   // Allocate the array.
-  bg_freqs= allocate_array(alph_size(alph, ALL_SIZE));
+  bg_freqs= allocate_array(alph_size_full(alph));
 
   // XML doesn't enforce any order on the emission probability values,
   // so force reading bg frequency values in alphabet order.

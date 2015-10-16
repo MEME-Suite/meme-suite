@@ -47,10 +47,10 @@ command: meme common/farntrans5.s -oc results/meme12 -mod tcm -protein -nmotifs 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       25    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
+theta:  spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=            9500    maxiter=        50
         distance=    1e-05
@@ -274,7 +274,7 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 
 
 
-Time  2.02 secs.
+Time  2.12 secs.
 
 ********************************************************************************
 
@@ -318,7 +318,7 @@ Entropy          2.9         *
                  0.6 **************
                  0.0 --------------
 
-Multilevel           INKEKLIxYILSCQ
+Multilevel           INKEKLIXYILSCQ
 consensus            L R   L FV    
 sequence                           
                                    
@@ -437,13 +437,13 @@ letter-probability matrix: alength= 20 w= 14 nsites= 21 E= 6.1e-021
 --------------------------------------------------------------------------------
 	Motif 2 regular expression
 --------------------------------------------------------------------------------
-[IL]N[KR]EKL[IL]x[YF][IV]LSCQ
+[IL]N[KR]EKL[IL]X[YF][IV]LSCQ
 --------------------------------------------------------------------------------
 
 
 
 
-Time  3.04 secs.
+Time  3.18 secs.
 
 ********************************************************************************
 
@@ -477,9 +477,9 @@ CAL1_YEAST                       5.59e-23  35_[2(5.20e-07)]_76_[2(1.06e-08)]_\
 
 
 ********************************************************************************
-Stopped because nmotifs = 2 reached.
+Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-009806-LT
+CPU: unknown
 
 ********************************************************************************

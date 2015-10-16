@@ -13,12 +13,12 @@ var shared_doc = {
   "all-verbosity-opt": ["verbosity"],
   "all-verbosity-itm": [{"lst": ["1", "2", "3", "4", "5"]}],
   "all-verbosity-desc": ["A number that regulates the verbosity level of the ",
-    "output information messages. If set to <span class=\"popt\">1</span> ",
+    "output information messages. If set to <span class=\"pdat\">1</span> ",
     "(quiet) then it will only output error messages whereas the other ",
-    "extreme <span class=\"popt\">5</span> (dump) outputs lots of mostly ",
+    "extreme <span class=\"pdat\">5</span> (dump) outputs lots of mostly ",
     "useless information."],
   "all-verbosity-def": ["The verbosity level is set to ",
-    "<span class=\"popt\">2</span> (normal)."],
+    "<span class=\"pdat\">2</span> (normal)."],
 
 
   /* output without clobber */
@@ -167,7 +167,7 @@ function wrdoc2(doc, subs) {
         var list, lside, rside, sep, j;
         // set defaults
         list = [];
-        lside = "<span class=\"popt\">";
+        lside = "<span class=\"pdat\">";
         rside = "</span>";
         sep = "|&#8203;";
         if (typeof part["lst"] === "string") {

@@ -51,6 +51,8 @@
 #ifndef SEED_H
 #define SEED_H
 #include "macros.h"
+#include "stdint.h"
+#include "alphabet.h"
 #ifdef DMALLOC
 #include "dmalloc.h"
 #endif
@@ -127,7 +129,8 @@ double get_seed_score(
  *
  * \return The e_seed for the input seed.
  */
-char *get_e_seed(
+uint8_t *get_e_seed(
+  ALPH_T *alph,
   SEED *seed
 );
 
@@ -206,16 +209,17 @@ int get_width(
  * here, and it is the caller's responsibility to later free that memory.
  */
 char *to_str_seed(
-  char *e_seed,      ///< Integer encoded representation.
+  ALPH_T *alph,
+  uint8_t *e_seed,      ///< Integer encoded representation.
   int w              ///< The length of the string.
 );
 
 
-extern char *to_e_seed (
+uint8_t *to_e_seed (
+  ALPH_T *alph,
   char *str_seed,    ///< ASCII representation
   int *seed_len      ///< The length of the resulting e_seed
 );
-
 
 #endif
 

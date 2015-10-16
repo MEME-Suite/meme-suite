@@ -28,17 +28,19 @@
     <h3>Description</h3>
     <div class="indent">
       <p>The name AMA stands for "Average Motif Affinity". The program scores
-      a set of DNA sequences given a DNA-binding motif, treating each position
+      a set of sequences given a binding motif, treating each position
       in the sequence as a possible binding event. The score is calculated by
       averaging the likelihood ratio scores for all feasible binding events to
-      the given sequence and to its reverse strand. The binding strength at
+      the given sequence (and to its reverse strand for complentable alphabets).
+      The binding strength at
       each potential site is defined as the likelihood ratio of the site under
       the motif versus under a zero-order background model provided by the
       user.</p>
       <p>By default, AMA reports the average motif affinity score. It can also
       report <i>p</i>-values, which are estimated analytically using the given
       zero-order background model or using the GC-content of each
-      sequence.</p>
+      sequence. The GC-content options are restricted to alphabets with 4
+      symbols in 2 complementary pairs, like DNA.</p>
       <p>AMA can also compute the sequence-dependent likelihood ratio score
       used by Clover. The denominator of this score depends on the sequence
       being scored, and is the likelihood of the site under a Markov model
@@ -124,8 +126,8 @@
           </tr>
           <tr>
             <td class="popt">--norc</td><td>&nbsp;</td>
-            <td>Do not score the reverse complement DNA strand.</td>
-            <td>Both strands are scored.</td>
+            <td>Do not score the reverse complement strand (when using a complementable alphabet).</td>
+            <td>All strands are scored.</td>
           </tr>
           <tr>
             <td class="popt">--scoring</td><td><span class="popt">avg-odds</span>|<span class="popt">max-odds</span></td>
@@ -154,11 +156,13 @@
           </tr>
           <tr>
             <td class="popt">--gcbins</td><td><span class="pdat">bins</span></td>
-            <td>Compensate <i>p</i>-values for the GC content of each sequence
-            independently. This is done by computing the score distributions
-            for a range of GC values.  Using 41 bins (recommended) computes
+            <td>Compensate <i>p</i>-values for the complementary pair content
+            (aka GC content) of each sequence independently. This is done by
+            computing the score distributions for a range of complementary pair
+            frequency values.  Using 41 bins (recommended) computes
             distributions at intervals of 2.5% GC content. The computation
-            assumes that the ratios of G to C and A to T are both equal to 1.
+            assumes that the ratios of the two complementary pairs (ie A &amp;
+            T or G &amp; C for the DNA alphabet) are both equal to 1.
             This assumption will fail if a sequence contains far more of a
             letter than its complement. This option sets the
             <span class="popt">--pvalues</span> option. This option is ignored

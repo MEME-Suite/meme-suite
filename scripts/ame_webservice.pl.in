@@ -9,6 +9,7 @@ ame_webservice [options] <sequences> <motifs>+
 
   Options: 
     -control <control sequences>  Use the specified control sequences.
+    -xalph <alphabet file>        Translate the motifs to the alphabet.
     -method 
     -scoring
     -pvalue_threshold
@@ -24,292 +25,109 @@ ame_webservice [options] <sequences> <motifs>+
 
 use strict;
 use warnings;
-
-use Fcntl qw(:DEFAULT SEEK_SET);
-use File::Basename qw(fileparse);
-use File::Spec::Functions qw(tmpdir);
-use File::Temp qw(tempfile);
-use Getopt::Long;
+# load standard perl libraries
+use Getopt::Long qw(:config permute auto_help);
 use Pod::Usage;
-
+# load custom perl libraries
 use lib qw(@PERLLIBDIR@);
-
-use ExecUtils qw(stringify_args invoke);
-use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log find_in_dir);
+use Alphabet qw(rna dna protein);
+use StatusPage qw(arg_checks arg_end opt_uploaded opt_db_or_uploaded opt_choice opt_integer opt_number);
 use Globals;
-
 # constants
-my $tmp_dir = '@TMP_DIR@';
-# use the perl default if none is supplied or the replace fails
-$tmp_dir = &tmpdir() if ($tmp_dir eq '' || $tmp_dir =~ m/^\@TMP[_]DIR\@$/);
-my $dbdir = '@MEMEDB@/motif_databases';
-
-# variables for the service invocation log
-my $log_args = stringify_args(@ARGV);
-my $log_date = loggable_date();
-my $log_file = 'ame-log';
-
-# error files
-my $messages = "messages.txt";
-
-#status page
-my $file_list;
-my @arg_errors = ();
-my $msg_list = [];
-my $program = 'AME';
-my $page = 'index.html';
-my $refresh = 60;
-
-
+my $bin_dir = '@BINDIR@';
+my $motif_db_dir = '@MEMEDB@/motif_databases';
 # Required parameters
 my $sequences;
-my @motif_patterns;
-
+my @motifs;
 # Optional parameters
-my $control = undef;
-my $bgfile = undef;
+my ($control, $xalph_file, $bgfile, $bgformat,
+  $pvalue_threshold, $pwm_threshold, $pvalue_report_threshold);
 my $method = "ranksum";
 my $scoring = "avg";
-my $pvalue_threshold = undef;
-my $pwm_threshold = undef;
-my $pvalue_report_threshold = undef;
-my $bgformat = undef;
-my $help = 0; # FALSE
-
-# derivative parameters
-my $shuffled_control = undef;
-
-# make a symbolic link to the motif databases
-symlink($dbdir, 'db');
-
-add_status_msg('Parsing arguments', $msg_list);
-
-# redirect stderr so we can get the error message from GetOpts
-my ($err_old, $err_tmp, $opts_ok, $opts_msg);
-open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
-$err_tmp = tempfile('GetOptions_XXXXXXXXXX', DIR => $tmp_dir, UNLINK => 1); # make a temporary file
-open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
+#status page
+my $status = new StatusPage('AME', \@ARGV);
+$status->add_message('Parsing arguments');
 # parse options
-$opts_ok = GetOptions(
-  'control=s' => \$control,
-  'method=s' => \$method,
-  'scoring=s' => \$scoring,
-  'pvalue-threshold=f' => \$pvalue_threshold,
+my @arg_errors = ();
+my $opts_ok = do {
+  local $SIG{__WARN__} = sub { my ($msg) = @_; chomp($msg); push(@arg_errors, $msg); };
+  GetOptions(
+  '<>' => arg_checks(
+      opt_uploaded(\$sequences),
+      opt_db_or_uploaded(\@motifs, $motif_db_dir, 'db')),
+  'control=s' => opt_uploaded(\$control),
+  'method=s' => opt_choice(\$method, 'ranksum', 'fisher'),
+  'scoring=s' => opt_choice(\$scoring, 'avg', 'max', 'sum', 'totalhits'),
+  'pvalue-threshold=f' => opt_number(\$pvalue_threshold, '>', 0, '<=', 1),
   'pwm-threshold=f' => \$pwm_threshold,
-  'pvalue-report-threshold=f' => \$pvalue_report_threshold,
-  'bgformat=f' => \$bgformat,
-  'bgfile=s' => \$bgfile,
-  'help|?' => \$help
-);
-($sequences, @motif_patterns) = @ARGV;
-# display help
-pod2usage(1) if $help;
-# reset stderr and get the error message if any
-open(STDERR, ">&", $err_old) or die("Can't reset STDERR: $!");
-seek($err_tmp, 0, SEEK_SET);
-while ($opts_msg = <$err_tmp>) {
-  chomp($opts_msg);
-  push(@arg_errors, $opts_msg);
-}
-close($err_tmp);
-
-unless ($method eq "ranksum" || $method eq "fisher") {
-  push(@arg_errors, "Illegal value for parameter --method.");
-}
-
-unless ($scoring eq "avg" || $scoring eq "max" || $scoring eq "sum" || $scoring eq "totalhits") {
-  push(@arg_errors, "Illegal value for parameter --scoring.");
-}
-
-if (defined$pvalue_threshold) {
-  unless ($pvalue_threshold > 0 && $pvalue_threshold <= 1) {
-    push(@arg_errors, "Illegal value for parameter --pvalue-threshold.");
-  }
-}
-
-# pwm_threshold: no illegal values?
-
-if (defined$pvalue_report_threshold) {
-  unless ($pvalue_report_threshold > 0 && $pvalue_report_threshold <= 1) {
-    push(@arg_errors, "Illegal value for parameter --pvalue-report-threshold.");
-  }
-}
-
-# remove any path from the files to ensure they are in this directory
-if (defined($control)) {
-  $control = fileparse($control);
-  if (not is_safe_name($control)) {
-    push(@arg_errors, "Value \"$control\" invalid for option control (does not fit allowed file name pattern)");
-  } elsif (not -e $control) {
-    push(@arg_errors, "Value \"$control\" invalid for option control (file does not exist)");
-  }
-} elsif (defined($sequences)) {
-  $shuffled_control = 'shuffled_' . $sequences;
-}
-
-if (defined($bgformat)) {
-  if ($bgformat != 0 && $bgformat != 1 && $bgformat != 2) {
-    push(@arg_errors, "Value \"$bgformat\" invalid for option bgformat");
-  }
-}
-
-if (defined($bgfile)) {
-  $bgfile = fileparse($bgfile);
-  if (not is_safe_name($bgfile)) {
-    push(@arg_errors, "Value \"$bgfile\" invalid for option bgfile (does not fit allowed file name pattern)");
-  } elsif (not -e $bgfile) {
-    push(@arg_errors, "Value \"$bgfile\" invalid for option bgfile (file does not exist)");
-  }
-}
-
-unless (defined($sequences)) {
-  push(@arg_errors, "No sequences provided.");
-} else {
-  $sequences = fileparse($sequences);
-  if (not is_safe_name($sequences)) {
-    push(@arg_errors, "Sequences \"$sequences\" does not fit allowed file name pattern.");
-  } elsif (not -e $sequences) {
-    push(@arg_errors, "Sequences \"$sequences\" does not exist.");
-  } 
-}
-
-my $upmotif;
-my @motifs = ();
-unless (scalar(@motif_patterns)) {
-  push(@arg_errors, "No motifs provided.");
-} else {
-  for (my $i = 0; $i < scalar(@motif_patterns); $i++) {
-    if ($motif_patterns[$i] =~ m/^db\//) {
-      my @dbmotifs = find_in_dir($dbdir, $motif_patterns[$i]);
-      if (@dbmotifs) {
-        push(@motifs, @dbmotifs);
-      } else {
-        push(@arg_errors, "Motif database \"" . $motif_patterns[$i] . "\" does not exist.");
-      }
-    } else {
-      my ($name, $path) = fileparse($motif_patterns[$i]);
-      if (not is_safe_name($name)) {
-        push(@arg_errors, "Motifs \"". $name . "\" does not fit allowed file name pattern.");
-      } elsif (not -e $name) {
-        push(@arg_errors, "Motifs \"". $name . "\" does not exist.");
-      } else {
-        push(@motifs, $name);
-      }
-    }
-  }
-}
-
-$opts_ok = 0 if (scalar(@arg_errors) > 0);
+  'pvalue-report-threshold=f' => opt_number(\$pvalue_report_threshold, '>', 0, '<=', 1),
+  'bgformat=s' => opt_choice(\$bgformat, '0', '1', '2'),
+  'bgfile=s' => opt_uploaded(\$bgfile),
+  'xalph=s' => opt_uploaded(\$xalph_file)
+  );
+};
+# add additional error messages for missing sequences and motifs
+push(@arg_errors, "No sequences provided.") unless defined $sequences;
+push(@arg_errors, "No motifs provided.") unless @motifs;
+# display the error messages both to the status page and stdout
 foreach my $arg_error (@arg_errors) {
   print STDERR $arg_error, "\n";
-  add_status_msg($arg_error, $msg_list);
+  $status->add_message($arg_error);
 }
-
-# setup error page
-$file_list = [
-    {file => 'ame.html', desc => 'AME HTML Output'},
-    {file => 'ame.txt', desc => 'AME TXT Output'},
-    {file => $sequences, desc => 'Uploaded Sequences'},
-    {file => $control, desc => 'Uploaded Control Sequences'},
-    {file => $shuffled_control, desc => 'Shuffled Sequences'},
-    {file => $bgformat, desc => 'Background Model Format'},
-    {file => $bgfile, desc => 'Uploaded Background Model'},
-    {file => $upmotif, desc => 'Uploaded Motifs'},
-];
-
-if ($opts_ok) {
-  add_status_msg('Arguments ok', $msg_list);
-} else {
-  # exit if there was an error reading the arguments
-  add_status_msg("Error parsing arguments", $msg_list);
-  update_status($page, $program, 0, $file_list, $msg_list, "Error");
-  write_invocation_log($log_file, $log_date, $log_args);
-  unlink('db') if (-e 'db');
+$opts_ok = 0 if (scalar(@arg_errors) > 0);
+# declare some derived file names
+# setup status page
+$status->add_file('html', 'ame.html', 'AME HTML output');
+$status->add_file('text', 'ame.txt', 'AME text output');
+$status->add_file('pos', $sequences, 'Uploaded Sequences');
+$status->add_file('neg', $control, 'Uploaded Control Sequences');
+$status->add_file('alph', $xalph_file, 'Uploaded Alphabet');
+$status->add_file('bg', $bgfile, 'Uploaded Background');
+$status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
+$status->update($opts_ok ? 'Starting' : 'Error');
+# exit if there was an error reading the arguments
+unless ($opts_ok) {
+  $status->write_log();
   pod2usage(2);
 }
-
-my $prog;
-my $status;
-my @args = ();
-my $bin_dir = '@BINDIR@';
-
+# create the symlink to the databases
+symlink($motif_db_dir, 'db');
+# ensure it will be removed on completion (when the log is written)
+$status->set_cleanup( sub { unlink('db'); } );
 # if a control is not supplied then shuffle the sequences to create a control
 unless (defined($control)) {
-  $control = $shuffled_control;
-  $prog = 'fasta-dinucleotide-shuffle';
-  @args = ('-f', $sequences, '-t', '-dinuc');
-  run_prog(
-    PROG => $prog,
-    BIN => $bin_dir, 
-    ARGS => \@args,
-    OUT_FILE => $control,
-    TMPDIR => $tmp_dir
-  );
-}
-
-# run AME
-$prog = 'ame';
-@args = ('--verbose', 1, '--oc', '.', '--control', $control);
-push(@args, '--bgformat', $bgformat) unless defined ($bgfile);
-push(@args, '--bgformat', 2, '--bgfile', $bgfile) if defined($bgfile);
-push(@args, '--scoring', $scoring, '--method', $method);
-push(@args, '--pvalue-threshold', $pvalue_threshold) if defined $pvalue_threshold;
-push(@args, '--pwm-threshold', $pwm_threshold) if defined $pwm_threshold;
-push(@args, '--pvalue-report-threshold', $pvalue_report_threshold) if defined $pvalue_report_threshold;
-push(@args, $sequences, @motifs);
-run_prog(
-  PROG => $prog,
-  BIN => $bin_dir,
-  ARGS => \@args,
-  ALL_FILE => $messages,
-  TMPDIR => $tmp_dir
-);
-
-# Finish up
-write_invocation_log($log_file, $log_date, $log_args);
-
-exit(0);
-
-# Run the program and record if it succeeded to the status messages
-sub run_prog {
-  my (%options) = @_;
-
-  my $prog = $options{PROG};
-  my @args = @{$options{ARGS}};
-
-  add_status_msg('Starting '.$prog.'<br><code>' . stringify_args($prog, @args) . '</code>', $msg_list);
-
-  update_status($page, $program, $refresh, $file_list, $msg_list, "In Progress");
-
-  my ($time, $status_code);
-  # run the program
-  $status_code = invoke(@_, TIME => \$time);
-  my $status_msg;
-  if ($status_code != 0) {
-    if ($status_code == -1) {
-      $status_msg = $prog . " failed to run";
-    } elsif ($status_code & 127) {
-      $status_msg = $prog . " process died with signal " . 
-          ($status_code & 127) . ", " . 
-          (($status_code & 128) ? 'with' : 'without') . " coredump";
-    } else {
-      $status_msg = $prog . " exited with error code " . ($status_code >> 8);
-    }
-    print STDERR "$status_msg\n";
-    push(@{$file_list}, {file => $messages, desc => 'Error Messages'});
-  } else {
-    $status_msg = $prog . ' ran successfully in ' . 
-        (int($time * 100 + 0.5) / 100) . ' seconds';
+  # when no alphabet is provided extract one from the motifs
+  my $afile = $xalph_file;
+  unless (defined($afile)) {
+    # Run meme2alph
+    $afile = 'alphabet.txt';
+    $status->update_file('alph', FILE => $afile, DESC => 'Calculated Alphabet');
+    $status->run(PROG => 'meme2alph', BIN => $bin_dir,
+      ARGS => [$motifs[0], $afile], REASON => 'to extract alphabet');
   }
-  add_status_msg($status_msg, $msg_list);
-
-  update_status($page, $program, 0, $file_list, $msg_list, 
-      ($status_code ? "Error" : ""));
-
-  if ($status_code) {
-    write_invocation_log($log_file, $log_date, $log_args);
-    unlink('db') if (-e 'db');
-  }
+  # Run fasta-shuffle-letters
+  $control = 'shuffled_' . $sequences;
+  $status->update_file('neg', FILE => $control, DESC => 'Shuffled Control Sequences');
+  $status->run(PROG => 'fasta-shuffle-letters', BIN => $bin_dir,
+    ARGS => ['-alph', $afile, '-kmer', 2, '-tag', '-dinuc', '-seed', 1,
+      $sequences, $control]);
 }
-
+# Run AME
+my @ame_args = ('--verbose', 1, '--oc', '.', '--control', $control);
+if (defined($bgfile)) {
+  push(@ame_args, '--bgformat', 2, '--bgfile', $bgfile);
+} elsif (defined($bgformat)) {
+  push(@ame_args, '--bgformat', $bgformat);
+}
+push(@ame_args, '--scoring', $scoring, '--method', $method);
+push(@ame_args, '--pvalue-threshold', $pvalue_threshold) if defined $pvalue_threshold;
+push(@ame_args, '--pwm-threshold', $pwm_threshold) if defined $pwm_threshold;
+push(@ame_args, '--pvalue-report-threshold', $pvalue_report_threshold) if defined $pvalue_report_threshold;
+push(@ame_args, '--xalph', $xalph_file) if defined $xalph_file;
+push(@ame_args, $sequences, @motifs);
+$status->run(PROG => 'ame', BIN => $bin_dir, ARGS => \@ame_args);
+# done
+$status->add_message("Done");
+$status->update();
+$status->write_log();
 1;

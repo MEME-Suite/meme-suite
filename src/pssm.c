@@ -27,19 +27,19 @@
 // 2 gives the best speed.
 static int hash_n = 1;  // The number of characters to hash into 1 for efficiency.
 
-#define get_gc_bin_value(n, i) (((double) (i)) / ((n) - 1))
-#define get_gc_bin(n, gc) (((n)-1) * (gc))
-#define get_gc_bin_lower(n, gc) floor(((n)-1) * (gc))
-#define get_gc_bin_delta(n) (1.0/((n) - 1))
+#define get_pair_bin_value(n, i) (((double) (i)) / ((n) - 1))
+#define get_pair_bin(n, gc) (((n)-1) * (gc))
+#define get_pair_bin_lower(n, gc) floor(((n)-1) * (gc))
+#define get_pair_bin_delta(n) (1.0/((n) - 1))
 
 /***********************************************************************
  * allocate memory for a pssm
  ***********************************************************************/
-PSSM_T* allocate_pssm(ALPH_T alph, int w, int alphsize, int num_gc_bins){
+PSSM_T* allocate_pssm(ALPH_T* alph, int w, int alphsize, int num_gc_bins){
   PSSM_T* pssm = mm_malloc(sizeof(PSSM_T));
 
   pssm->matrix = allocate_matrix(w, alphsize);
-  pssm->alph = alph;
+  pssm->alph = alph_hold(alph);
   pssm->w = w;
   pssm->alphsize = alphsize;
   pssm->matrix_is_log = FALSE;
@@ -217,14 +217,14 @@ void hash_pssm(
 *
  *************************************************************************/
 static int* hash_sequence(
-  ALPH_T alph,
+  ALPH_T *alph,
   int *int_sequence,                            // Sequence in integer format.
   int seq_length,                               // Length of sequence.
   int hash_n                                    // Number of letters to compress to 1.
 )
 {
   int i, j;
-  int base = alph_size(alph, ALL_SIZE) + 1;     // Base to hash to.
+  int base = alph_size_full(alph) + 1;     // Base to hash to.
   int* hashed_sequence = NULL;
 
   // Allocate the hashed sequence.
@@ -257,33 +257,82 @@ static int* hash_sequence(
 *
  *************************************************************************/
 static void reverse_complement_pssm (
-  ALPH_T alph,
+  ALPH_T* alph,
   MATRIX_T* pssm_matrix
 )
 {
   int i;
   ARRAY_T* left_scores;
   ARRAY_T* right_scores;
-  ARRAY_T* temp_scores;   // Temporary space during swap.
   int length = get_num_rows(pssm_matrix);
-
-  // Allocate space.
-  temp_scores = allocate_array(alph_size(alph, ALL_SIZE));
 
   // Consider each row (position) in the motif.
   for (i = 0; i < (int)((length+1) / 2); i++) {
     left_scores = get_matrix_row(i, pssm_matrix);
     right_scores = get_matrix_row(length - (i + 1), pssm_matrix);
 
-    // Make a temporary copy of one row.
-    copy_array(left_scores, temp_scores);
-
     // Compute reverse complements in both directions.
-    complement_dna_freqs(right_scores, left_scores);
-    complement_dna_freqs(temp_scores, right_scores);
+    complement_swap_freqs(alph, left_scores, right_scores);
   }
-  free_array(temp_scores);
 } // reverse_complement_pssm_matrix
+
+/**************************************************************************
+*       scale_score_matrix
+*
+*       Scale and round the scores in a matrix so that the score of a word
+*       is in the range [0..w*range].
+*
+**************************************************************************/
+void scale_score_matrix(MATRIX_T *matrix, int rows, int cols,
+    PRIOR_DIST_T *prior_dist, double alpha, int range,
+    double *offset_p, double *scale_p) {
+  int i, j;
+  double small, large, scale, offset;
+
+  // Get the largest and smallest scores in the PSSM.
+  small = BIG;
+  large = -BIG;
+  for (i = 0; i < rows; i++) {
+    for (j = 0; j < cols; j++) {
+      double x;
+      x = get_matrix_cell(i, j, matrix);
+      small = MIN(small, x);
+      large = MAX(large, x);
+    }
+  }
+
+  // Get the smallest and largest prior log-odds from the prior distribution
+  // and use them to adjust small and large.
+  if (prior_dist != NULL) {
+    double min_lo_prior, max_lo_prior;
+    min_lo_prior = get_min_lo_prior(prior_dist, alpha);
+    max_lo_prior = get_max_lo_prior(prior_dist, alpha);
+    small = MIN(small, min_lo_prior);
+    large = MAX(large, max_lo_prior);
+  }
+  
+  // Find offset and scale factors so that PSSM scores for words is in the 
+  // range: [0..w*range]
+  // To make LO=0 map back to 0, need offset*scale to be an integer.
+  // So we make offset and scale integers. (TLB 31 May 2013)
+  if (large == small) { small = large - 1; }    // In case all motif entries are the same.
+  offset = small = floor(small);                // Make offset an integer.
+  scale = floor(range/(large-small));           // Ensure scaled scores are <= range.
+
+  // Scale and round the PSSM entries.
+  for (i = 0; i < rows; i++) {
+    for (j = 0; j < cols; j++) {
+      double raw_score, scaled_score;
+      raw_score = get_matrix_cell(i, j, matrix);
+      scaled_score = raw_to_scaled(raw_score, 1, scale, offset);
+      set_matrix_cell(i, j, scaled_score, matrix);
+    }
+  }
+
+  // Record scale and offset of scores
+  if (scale_p) *scale_p = scale;
+  if (offset_p) *offset_p = offset;
+}
 
 /**************************************************************************
 *       scale_pssm
@@ -301,52 +350,8 @@ void scale_pssm(
   int range                               // The desired range. (IN) 
 )
 {
-  int i, j;
-  MATRIX_T* matrix = pssm->matrix;
-  int r = pssm->w;
-  int c = pssm->alphsize;
-  double small = BIG;
-  double large = -BIG;
-  double scale, offset;
-
-  // Get the largest and smallest scores in the PSSM.
-  for (i=0; i<r; i++) {
-    for (j=0; j<c; j++) {
-      double x = get_matrix_cell(i, j, matrix);
-      small = MIN(small, x);
-      large = MAX(large, x);
-    }
-  }
-
-  // Get the smallest and largest prior log-odds from the prior distribution
-  // and use them to adjust small and large.
-  if (prior_dist != NULL) {
-    double min_lo_prior = get_min_lo_prior(prior_dist, alpha);
-    double max_lo_prior = get_max_lo_prior(prior_dist, alpha);
-    small = MIN(small, min_lo_prior);
-    large = MAX(large, max_lo_prior);
-  }
-  
-  // Find offset and scale factors so that PSSM scores for words is in the 
-  // range: [0..w*range]
-  // To make LO=0 map back to 0, need offset*scale to be an integer.
-  // So we make offset and scale integers. (TLB 31 May 2013)
-  if (large == small) { small = large - 1; }    // In case all motif entries are the same.
-  offset = small = floor(small);                // Make offset an integer.
-  scale = floor(range/(large-small));           // Ensure scaled scores are <= range.
-
-  // Scale and round the PSSM entries.
-  for (i=0; i<r; i++) {
-    for (j=0; j<c; j++) {
-      double raw_score = get_matrix_cell(i, j, matrix);
-      double scaled_score = raw_to_scaled(raw_score, 1, scale, offset);
-      set_matrix_cell(i, j, scaled_score, matrix);
-    }
-  }
-
-  // Record scale and offset of scores
-  pssm->scale = scale;
-  pssm->offset = offset;
+  scale_score_matrix(pssm->matrix, pssm->w, pssm->alphsize,
+      prior_dist, alpha, range, &(pssm->offset), &(pssm->scale));
   pssm->range = range;
   pssm->matrix_is_scaled = TRUE;
 
@@ -445,15 +450,15 @@ static ARRAY_T* get_pdf_table(
   MATRIX_T* matrix = pssm->matrix;// The PSSM matrix.
   int w = pssm->w;// PSSM width.
   int alen = pssm->alphsize;
-  if (alen == alph_size(pssm->alph, ALL_SIZE)) { 
+  if (alen == alph_size_full(pssm->alph)) { 
     // CONSIDER We need to review how ambiguity characters are used 
     // in probability calculation throughout the code.
     // We don't want to include the background probabilities for ambiguity 
     // characters in this calculation, only the primary charcters of the alphabet.
     // However, Motiph the motiph 'alphabet' actually includes all possible
     // columns of the mutiple alignment, so we skip this clause if 
-    // pssm->alphsize > get_alph_size(ALL_SIZE)
-    alen = alph_size(pssm->alph, ALPH_SIZE);
+    // pssm->alphsize > alph_size_full(alph)
+    alen = alph_size_core(pssm->alph);
   }
   int range = pssm->range;// Maximum score in PSSM.
   int size = w * range + 1;
@@ -616,7 +621,7 @@ static void set_up_pssm_and_pvalue(
   int i, len;
   int i_motif = the_hmm->states[i_state].i_motif;       // Name of motif.
   MHMM_STATE_T *start_state = the_hmm->states + i_state;// Starting state of motif.
-  ALPH_T alph = the_hmm->alph;
+  ALPH_T *alph = the_hmm->alph;
   //
   // Create the PSSM for the motif, storing it in the first state.
   //
@@ -624,7 +629,7 @@ static void set_up_pssm_and_pvalue(
   for (i=0; i<the_hmm->num_states; i++) {       // state
     MHMM_STATE_T* state = the_hmm->states + i;  // Current state.
     if (state->type == START_MOTIF_STATE && state->i_motif == i_motif) {
-      pssm_matrix = allocate_matrix(state->w_motif, alph_size(alph, ALL_SIZE));
+      pssm_matrix = allocate_matrix(state->w_motif, alph_size_full(alph));
       set_matrix_row(state->i_position, state->emit_odds, pssm_matrix);
     } else if (state->type == MID_MOTIF_STATE && state->i_motif == i_motif) {
       set_matrix_row(state->i_position, state->emit_odds, pssm_matrix);
@@ -949,16 +954,18 @@ void compute_motif_score_matrix(
  *  Caller is responsible for freeing the PSSM.
  *************************************************************************/
 PSSM_T* build_motif_pssm(
-  MOTIF_T* motif,             // motif frequencies p_ia (IN)
-  ARRAY_T* bg_freqs,      // background frequencies b_a for pssm (IN)
+  MOTIF_T* motif, // motif frequencies p_ia (IN)
+  ARRAY_T* bg_freqs, // background frequencies b_a for pssm (IN)
   ARRAY_T* pv_bg_freqs, // background frequencies b_a for p-values (IN)
-  PRIOR_DIST_T* prior_dist,  // Distribution of priors. May be NULL (IN)
-  double alpha,         // Scale factor for non-specific priors. 
-                        // Unused if prior_dist is NULL.
-  int range,                    // range of scaled scores is [0..w*range]
-  int num_gc_bins,          // create pv tables for this number of GC bins
-                                          // instead of using the pv_bg_freqs
-  BOOLEAN_T no_log        // make likelihood ratio pssm
+  PRIOR_DIST_T* prior_dist, // Distribution of priors. May be NULL (IN)
+  // Scale factor for non-specific priors. 
+  // Unused if prior_dist is NULL.
+  double alpha, 
+  int range, // range of scaled scores is [0..w*range]
+  // create pv tables for this number of GC bins
+  // instead of using the pv_bg_freqs
+  int num_gc_bins, 
+  BOOLEAN_T no_log // make likelihood ratio pssm
 )
 {
   assert(motif != NULL);
@@ -966,8 +973,8 @@ PSSM_T* build_motif_pssm(
   assert(pv_bg_freqs != NULL);
   assert (range > 0);
 
-  ALPH_T alph = get_motif_alph(motif);
-  const int a_size = alph_size(alph, ALPH_SIZE);
+  ALPH_T *alph = get_motif_alph(motif);
+  const int a_size = alph_size_core(alph);
   const int trim_left = get_motif_trim_left(motif);
   const int trim_right = get_motif_trim_right(motif);
   const int w = get_motif_length(motif) - trim_left - trim_right;
@@ -1019,19 +1026,24 @@ PSSM_T* build_motif_pssm(
   // Get the p-value lookup table for the scaled, log version of the PSSM. 
   if (num_gc_bins <= 1) {                       // not using GC binning
     get_pv_lookup(pssm, pv_bg_freqs, scaled_lo_prior_dist);
-  } else {                                      // using GC binning
-    // create pv tables for different GC backgrounds
-    assert(pssm->alphsize == 4);
-    int i_gc_bin;
+  } else { // using complementary pair binning (aka "GC binning")
+    // create pv tables for different complementary pair backgrounds
+    assert(alph_size_pairs(alph) == 2);
+    int i, i_gc_bin, x1, x2, y1, y2;
+    // determine complementary pairs
+    x1 = 0;
+    x2 = alph_complement(alph, x1);
+    y1 = (x2 == 1 ? 2 : 1);
+    y2 = alph_complement(alph, y1);
     // Allocate the background array big enough to include ambigs.
-    ARRAY_T *bg = allocate_array(alph_size(alph, ALL_SIZE));
-    for (i_gc_bin=0; i_gc_bin<num_gc_bins; i_gc_bin++) {        // GC bin
+    ARRAY_T *bg = allocate_array(alph_size_full(alph));
+    for (i_gc_bin=0; i_gc_bin < num_gc_bins; i_gc_bin++) { // GC bin
       // Create background model with given GC content
-      double gc = get_gc_bin_value(num_gc_bins, i_gc_bin);
-      set_array_item(0, (1-gc)/2.0, bg);        // f(A)  
-      set_array_item(1, gc/2.0, bg);            // f(C)  
-      set_array_item(2, gc/2.0, bg);            // f(G)  
-      set_array_item(3, (1-gc)/2.0, bg);        // f(T)  
+      double pair_prob = get_pair_bin_value(num_gc_bins, i_gc_bin);
+      set_array_item(x1, (1-pair_prob)/2.0, bg);
+      set_array_item(x2, (1-pair_prob)/2.0, bg);
+      set_array_item(y1, pair_prob/2.0, bg);
+      set_array_item(y2, pair_prob/2.0, bg);
       // Extend the distribution to account for ambiguous characters.
       calc_ambigs(alph, FALSE, bg);
       int min_score = i_gc_bin==0 ? 0 : pssm->min_score;
@@ -1052,7 +1064,7 @@ PSSM_T* build_motif_pssm(
   }
 
   return pssm;
-} // build_motif_pssm
+}
 
 /***********************************************************************
  * create pssm from a scoring matrix
@@ -1063,7 +1075,7 @@ PSSM_T* build_motif_pssm(
  *
  ***********************************************************************/
 PSSM_T* build_matrix_pssm(
-  ALPH_T alphabet,          // alphabet (IN)
+  ALPH_T *alphabet,          // alphabet (IN)
   MATRIX_T* matrix,     // pssm matrix (IN)
   ARRAY_T* bg_freqs,    // background frequencies b_a (IN)
   PRIOR_DIST_T *prior_dist, // Prior distribution
@@ -1074,7 +1086,7 @@ PSSM_T* build_matrix_pssm(
   assert(matrix != NULL);
 
   int w = get_num_rows(matrix);
-  int asize = get_num_cols(matrix);// could be hashed so no guarentee that it's the same size as alph_size(alph, ALPH_SIZE)
+  int asize = get_num_cols(matrix);// could be hashed so no guarentee that it's the same size as alph_size_core(alph)
 
   // create the pssm
   PSSM_T* pssm = allocate_pssm(alphabet, w, asize, 0);
@@ -1234,8 +1246,8 @@ double get_ama_pv(
     seq_gc_bin = 0;
     gc_1 = gc_2 = 0;
   } else {                              // using GC binning
-    seq_gc_bin = get_gc_bin(num_gc_bins, seq_gc);
-    gc_1 = get_gc_bin_lower(num_gc_bins, seq_gc);
+    seq_gc_bin = get_pair_bin(num_gc_bins, seq_gc);
+    gc_1 = get_pair_bin_lower(num_gc_bins, seq_gc);
     gc_2 = gc_1 == seq_gc_bin ? gc_1 : gc_1 + 1;        // avoid bin for gc > 1.0
   }
 
@@ -1372,6 +1384,7 @@ void free_pssm(
   int i;
   for (i=0; i<pssm->num_gc_bins; i++) free_array(pssm->gc_pv[i]);
   myfree(pssm->gc_pv);
+  alph_release(pssm->alph);
 
   myfree(pssm);
 } // free_pssm

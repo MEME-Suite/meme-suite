@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.tests;
 
 import static org.junit.Assert.*;
 
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
@@ -11,7 +12,6 @@ import java.util.List;
 import java.util.ArrayList;
 
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.io.fasta.FastaException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
 import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
@@ -41,7 +41,7 @@ public class TestFastaParser {
     assertEquals(0l, stat.getMaxLength());
     assertEquals(0.0, stat.getAverageLength(), 0.0);
     assertEquals(0.0, stat.getStandardDeviationLength(), 0.0);
-    assertEquals(Alphabet.PROTEIN, stat.guessAlphabet());
+    assertEquals(AlphStd.RNA, stat.guessAlphabet());
     assertEquals(EMPTY_FASTA_OUT, sink.toString("UTF-8"));
   }
 
@@ -71,7 +71,7 @@ public class TestFastaParser {
     assertEquals(105l, stat.getMaxLength());
     assertEquals(105.0, stat.getAverageLength(), 0.0);
     assertEquals(0.0, stat.getStandardDeviationLength(), 0.0);
-    assertEquals(Alphabet.DNA, stat.guessAlphabet());
+    assertEquals(AlphStd.DNA, stat.guessAlphabet());
     assertEquals(SINGLE_FASTA_OUT, sink.toString("UTF-8"));
   }
 
@@ -83,7 +83,7 @@ public class TestFastaParser {
       ">seq3\n" +
       "QKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQKW";
 
-  private final String WEIGHTED_FASTA_OUT = ">WEIGHTS 0.5 0.5 1\n" +
+  private final String WEIGHTED_FASTA_OUT = ">WEIGHTS 0.5 0.5 1.0\n" +
       "\n" +
       ">seq1\n" +
       "GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAK\n" +
@@ -111,7 +111,7 @@ public class TestFastaParser {
     assertEquals(49l, stat.getMaxLength());
     assertEquals(37.6667, stat.getAverageLength(), 0.001);
     assertEquals(9.81495457622364, stat.getStandardDeviationLength(), 1.0e-10);
-    assertEquals(Alphabet.PROTEIN, stat.guessAlphabet());
+    assertEquals(AlphStd.PROTEIN, stat.guessAlphabet());
     assertEquals(WEIGHTED_FASTA_OUT, sink.toString("UTF-8"));
   }
 

@@ -49,7 +49,9 @@
 */
 /**********************************************************************/
 
+#include "alphabet.h"
 #include "meme.h"
+#include "read_sequence.h"
 // these were both 100,000 but I change them to 100,003 to make them prime
 // as prime numbers provide better resistance to hash collisions
 #define MOTIF_HASH_SIZE 100003
@@ -57,6 +59,7 @@
 #define RCHUNK 100
 
 int read_motifs (
+  ALPH_T *alph,
   FILE *fdata,                          /* opened dataset file */
   char *filename,                       /* motif file */
   MOTIF motif[NMOTIFS],                 /* motif info */
@@ -71,6 +74,7 @@ int read_motifs (
   char *sample_name;                    /* name of sample from dataset */
   char *id;                             /* id of sample from dataset */
   char *sequence;                       /* sample from dataset */
+  uint8_t *eseq;
   long length;                          /* length of sample from dataset */
   int seq_no = 0;                       /* number of sequences in dataset */
 
@@ -80,7 +84,7 @@ int read_motifs (
   /* hash the names in the dataset 
      so that motif files can be checked for bad ones; column is set to 0 
   */
-  while (read_sequence(fdata, &sample_name, &id, &sequence, &length)) {//FIXME this is incompatible with stdin! This looks like a bug
+  while (read_sequence(alph, fdata, &sample_name, &id, &sequence, &length)) {//FIXME this is incompatible with stdin! This looks like a bug
     /* skip sequence if there was an error */
     if (length < 0) continue;
 
@@ -107,17 +111,23 @@ int read_motifs (
       dataset->samples[seq_no]->log_psp = NULL;
 
       /* encode the sequence as integers */
+      if (sizeof(char) == sizeof(uint8_t)) {
+        eseq = (uint8_t*)sequence; // reuse the memory
+      } else {
+        eseq = mm_malloc(sizeof(uint8_t) * length);
+      }
       for (i=0; i < length; ++i) {
-        int c = (int) sequence[i];
-        int e = hash(c);
+        char c = sequence[i];
+        int e = alph_index(alph, c);
         if (e == -1) {
           printf("\nIllegal character %c in sequence %s.  ", c, sample_name);
           printf("Change alphabet or fix data file.\n");
           return 0;
         }
-        sequence[i] = e;
+        eseq[i] = e;
       }
-      dataset->samples[seq_no]->res = sequence;
+      if (sizeof(char) != sizeof(uint8_t)) free(sequence);
+      dataset->samples[seq_no]->res = eseq;
       dataset->n_samples = ++seq_no;
       /*printf("\r%s", sample_name);*/
     } else {
