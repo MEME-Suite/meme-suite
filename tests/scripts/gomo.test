@@ -15,7 +15,7 @@
   ['--gs', '--seed', 1, '--nostatus', '--verbosity', 1, '--oc', 'results/gomo2', 
     '--motifs', 'gomo/motif.meme', 'gomo/GO2Gene.map.csv', 
     'gomo/ama.zscoring.xml', 'gomo/ama.nozscoring.xml'],
-  [{output => 'results/gomo2/gomo.txt', reference => 'gomo/gomo.multipeSpecies.tXt', type => 'text'}],
+  [{output => 'results/gomo2/gomo.txt', reference => 'gomo/gomo.multipeSpecies.txt', type => 'text'}],
   'results/gomo2'
 );
 

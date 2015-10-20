@@ -6,6 +6,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include <sys/wait.h>
 #include "mtwist.h"	// Must come before glam2_util.h or duplicate
 			// symbol error at link time.
 #include "glam2_util.h"

@@ -766,6 +766,7 @@ static void calculate_trimmed_filtered_sequences(
   // Remove sequences that have ambigs in margins if we are removing
   // overly-similar sequences.  This is necessary since sequences
   // for the ambiguity heuristic to work correctly.
+  (*sequence_db)->excluded_ambigs = 0;
   if (options->sequence_similarity > 0 && options->sequence_similarity < 1 ) {
     DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences With Ambiguous Characters in Margins\n");
     nomatch_count = 0;

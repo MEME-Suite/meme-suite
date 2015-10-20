@@ -89,6 +89,8 @@ void m_step(
     double *zi = s->z;                  // zi[j], j in [-lseq...+lseq]
     if (lseq < w) continue; // skip sequence; too short 
     skip_sample_if_required(dataset, s);
+//FIXME
+//printf("m_step: %s lseq %d group %d skip %d\n", s->sample_name, lseq, s->group, dataset->skip[s->group]);
 
     // get the counts on the two strands (DNA) 
     for (k=0, j=1; k<m; k++,j++) {      // k=seq. pos., j: Z_ij = 1 (Z_i = j)
@@ -109,6 +111,8 @@ void m_step(
       } // sequence position 
       loglike0 += z * Log_back(lcb, k, w);      // Pr(sites | \theta0)
       qi += z; // sum of z_ij 
+//FIXME:
+//if (k==0) printf("m_step: %s qi: %g\n", s->sample_name, qi);
 
       // negative strand contribution
       if (invcomp) {

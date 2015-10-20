@@ -152,7 +152,9 @@ void em(
     set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
   } else if (dataset->objfun==NZ) {
     set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
-  } 
+  } else {
+    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+  }
   M_STEP(model, dataset, priors, wnsites);
   restore_seq_groups_to_skip(dataset);
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
