@@ -32,7 +32,7 @@ function motif_minimal_meme(motif) {
     "with_pssm": false,
     "version": data["version"],
     "alphabet": dreme_alphabet,
-    "strands": (data.options.strands == "both" ? 2 : 1)
+    "strands": (data.options.revcomp ? 2 : 1)
   });
 }
 
@@ -156,7 +156,7 @@ function make_motif_header() {
   add_text_header_cell(row, "", "", "motif_ordinal");
   add_text_header_cell(row, "Motif", "pop_motifs_word", "motif_word");
   add_text_header_cell(row, "Logo", "pop_motifs_logo", "motif_logo");
-  if (data.options.strands == "both") {
+  if (data.options.revcomp) {
     add_text_header_cell(row, "RC Logo", "pop_motifs_rc_logo", "motif_logo");
   }
   add_text_header_cell(row, "E-value", "pop_motifs_evalue", "motif_evalue");
@@ -175,7 +175,7 @@ function make_motif_row(tbody, ordinal, motif) {
   add_text_cell(row, "" + ordinal + ".", "motif_ordinal");
   add_text_cell(row, motif["id"], "motif_word");
   add_cell(row, make_logo(motif, 50, false), "motif_logo");
-  if (data.options.strands == "both") {
+  if (data.options.revcomp) {
     add_cell(row, make_logo(motif, 50, true), "motif_logo");
   }
   add_text_cell(row, motif["evalue"], "motif_evalue");
@@ -225,7 +225,7 @@ function make_motif_exp(tbody, ordinal, motif) {
   toggle_class(box, "template", false);
   box.id = "";
   find_child(box, "tvar_logo").appendChild(make_logo(motif, 150, false));
-  if (data.options.strands == "both") {
+  if (data.options.revcomp) {
     find_child(box, "tvar_rclogo").appendChild(make_logo(motif, 150, true));
   }
   set_tvar(box, "tvar_p", motif["p"]);
@@ -384,7 +384,7 @@ function update_outpop_motif(index) {
   draw_logo_on_canvas(logo, canvas, false);
   canvas = $("outpop_logo_rc");
   canvas.width = canvas.width; // clear rc canvas
-  if (data.options.strands == "both") {
+  if (data.options.revcomp) {
     pspm.reverse_complement(dreme_alphabet);
     logo = new Logo(dreme_alphabet, "");
     logo.add_pspm(pspm, 0);

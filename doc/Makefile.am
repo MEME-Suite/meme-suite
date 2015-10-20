@@ -84,6 +84,7 @@ NORMAL_FILES = \
   matrix2meme.html \
   mcast.html \
   meme.html \
+  meme2alph.html \
   meme-chip.html \
   meme-format.html \
   meme-get-motif.html \
@@ -97,6 +98,7 @@ NORMAL_FILES = \
   mhmmscan.html \
   mhmmscan-format.html \
   mhmms.html \
+  motif-shuffle-columns.html \
   motif_conversion.html \
   motiph.html \
   nmica2meme.html \
@@ -107,7 +109,6 @@ NORMAL_FILES = \
   psp-gen.html \
   purge.html \
   qvalue.html \
-  readseq.html \
   reconcile-tree-alignment.html \
   reduce-alignment.html \
   release-notes.html \

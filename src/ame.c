@@ -634,7 +634,7 @@ void rsc_load_motifs() {
   int *db_sizes;
   char *bg_src;
   ALPH_T *alph;
-  BOOLEAN_T use_rc = FALSE;
+  BOOLEAN_T use_rc;
 
   db_sizes = malloc(sizeof(int) * args.number_motif_files);
   before_count = 0;
@@ -706,7 +706,7 @@ void rsc_load_motifs() {
 
   // Add reverse complement motifs, interleaving with originals.
   // Check if alphabet uses RCs:
-  use_rc = TRUE; 	// FIXME for alphabet handling
+  use_rc = alph_has_complement(alph);
   if (use_rc) {
     add_reverse_complements(read_motifs);        
     motifs.revcomp = TRUE;
@@ -946,7 +946,7 @@ void rsc_scan_sequences() {
             &motifs.pssms[adj_motif_index],
             use_rc ? &motifs.pssms[adj_motif_index+1] : NULL,
             NULL, NULL, //no need to pass odds
-            args.scoring, 0, TRUE,
+            args.scoring, 0, use_rc,
             scaled_pvalue_threshold, motifs.bg_freqs);
       } else { 
         results[i][j] = ramen_sequence_scan(sequence, 
@@ -955,7 +955,7 @@ void rsc_scan_sequences() {
             NULL, NULL, //no need to pass pssm	
             motifs.odds[adj_motif_index],
             use_rc ? motifs.odds[adj_motif_index+1] : NULL,
-            args.scoring, 0, TRUE,
+            args.scoring, 0, use_rc,
             0, motifs.bg_freqs);
 
         if (TRUE == args.linreg_normalise) {

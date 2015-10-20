@@ -74,18 +74,18 @@ PROGS = \
   glam2scan \
   gomo \
   gomo_highlight \
-	import-html-template \
+  import-html-template \
   llr \
   mast \
   mcast \
   meme2alph \
   meme2images \
   meme2meme \
+  meme-get-motif \
   motif-shuffle-columns \
   motiph \
   pmp_bf \
   ramen \
-  readseq \
   spamo \
   tomtom \
   qvalue \
@@ -390,6 +390,10 @@ meme2meme_CFLAGS = $(AM_CFLAGS)
 meme2meme_LDADD = libcommon.la
 meme2meme_SOURCES = meme2meme.c
 
+meme_get_motif_CFLAGS = $(AM_CFLAGS)
+meme_get_motif_LDADD = libcommon.la
+meme_get_motif_SOURCES = meme-get-motif.c
+
 mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmm_LDADD = libcommon.la 
 mhmm_SOURCES = mhmm.c
@@ -425,11 +429,6 @@ pmp_bf_SOURCES = pmp_bf.c
 ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ramen_SOURCES = ramen.c ramen_scan.c
 ramen_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
-
-readseq_CFLAGS =$(AM_CFLAGS)
-readseq_SOURCES = \
-  readseq.c \
-  ureadseq.c
 
 shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
@@ -660,7 +659,6 @@ EXTRA_DIST = \
   tomtom.h \
   transfac.h \
   tree.h \
-  ureadseq.h \
   user.h \
   ushuffle.h \
   utest.h \

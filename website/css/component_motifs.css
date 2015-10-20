@@ -103,7 +103,8 @@ div.motif_input div.motif_text > div > textarea, div.motif_input > div.motif_tex
   word-wrap: normal;
 }
 div.motif_input.caseinsensitive div.motif_text > div > textarea, div.motif_input.caseinsensitive > div.motif_text > div > pre {
-  text-transform: uppercase;
+  /* Sadly this feature means that the IDs are also uppercased hence why it is disabled */
+  /* text-transform: uppercase; */
 }
 div.motif_input div.motif_text > div > textarea {
   /* The border-box box model is used to allow
@@ -144,22 +145,22 @@ div.motif_input div.motif_text > div > pre div.motif_box {
 
 div.motif_input div.motif_text > div > pre div.motif_box > div.motif_bracket_left {
   position: absolute;
-  top: -1px;
+  top: 3px;
   padding: 1px;
   left: -6px;
   width: 3px;
-  height: 100%;
+  height: calc(100% - 6px);
   border: 1px solid #008F8F;
   border-right-style: none;
 }
 
 div.motif_input div.motif_text > div > pre div.motif_box > div.motif_bracket_right {
   position: absolute;
-  top: -1px;
+  top: 3px;
   padding: 1px;
   right: -10px;
   width: 3px;
-  height: 100%;
+  height: calc(100% - 6px);
   border: 1px solid #008F8F;
   border-left-style: none;
 }

@@ -76,35 +76,35 @@
       </div>
       <h3>Options</h3>
       <div class="indent">
-	<table class="options">
-	  <thead>
-	    <tr>
-	      <th>Option</th><th>Parameter</th><th>Description</th><th>Default Behaviour</th>
-	    </tr>
-	  </thead>
-	  <tbody>
-	    <tr>
-	      <th colspan="4">General Options</th>
-	    </tr>
-	    <script>
-	      wropt("all-o", {"dir": "memechip_out"});
-	      wropt("all-oc", {"dir": "memechip_out"});
-	    </script>
-	    <tr>
-	      <td class="popt">-index-name</td><td><span class="pdat">name</span></td>
-	      <td>Set the file name for the output summary to <span class="pdat"
-	      >name</span>.</td>
-	      <td>The output summary is named <tt>index.html</tt>.</td>
-	    </tr>
-	    <tr>
-	      <td class="popt">-db</td><td><span class="pdat">file</span></td>
-	      <td>Use <span class="pdat">file</span> containing a database of DNA
-	      motifs in <a href="meme-format.html">MEME format</a>.
-	      This database will used by Tomtom and CentriMo.
-	      This option may be used multiple times to pass multiple databases.</td>
-	      <td>When no databases are provided Tomtom can't suggest similar motifs
-	      and CentriMo is limited to the discovered motifs.</td>
-	    </tr>
+        <table class="options">
+          <thead>
+            <tr>
+              <th>Option</th><th>Parameter</th><th>Description</th><th>Default Behaviour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th colspan="4">General Options</th>
+            </tr>
+            <script>
+              wropt("all-o", {"dir": "memechip_out"});
+              wropt("all-oc", {"dir": "memechip_out"});
+            </script>
+            <tr>
+              <td class="popt">-index-name</td><td><span class="pdat">name</span></td>
+              <td>Set the file name for the output summary to <span class="pdat"
+              >name</span>.</td>
+              <td>The output summary is named <tt>index.html</tt>.</td>
+            </tr>
+            <tr>
+              <td class="popt">-db</td><td><span class="pdat">file</span></td>
+              <td>Use <span class="pdat">file</span> containing a database of DNA
+              motifs in <a href="meme-format.html">MEME format</a>.
+              This database will used by Tomtom and CentriMo.
+              This option may be used multiple times to pass multiple databases.</td>
+              <td>When no databases are provided Tomtom can't suggest similar motifs
+              and CentriMo is limited to the discovered motifs.</td>
+            </tr>
             </tr>
               <td class="popt">-neg</td><td><span class="pdat">file</span></td>
               <td>MEME-ChIP will look for motifs enriched in the primary
@@ -126,7 +126,32 @@
               For DREME, the positive sequences are shuffled to create the control set.</td>
             </tr>
             <tr>
-	      <td class="popt">-[x]alph</td><td><span class="pdat">file</span></td>
+              <td class="popt">-dna</td><td>&nbsp;</td>
+              <td>Use the standard DNA alphabet. Any motif databases provided 
+                must use the DNA alphabet.</td>
+              <td>The standard DNA alphabet is used.
+                  Motif databases retain their native alphabet.</td>
+            </tr>
+            <tr>
+              <td class="popt">-rna</td><td>&nbsp;</td>
+              <td>Use the standard RNA alphabet. Any motif databases provided
+                must use the RNA alphabet.</td>
+              <td>The standard DNA alphabet is used.
+                  Motif databases retain their native alphabet.</td>
+            </tr>
+            <tr>
+              <td class="popt">-protein</td><td>&nbsp;</td>
+              <td><span class="experimental">Not recommended</span>
+                Use the standard Protein alphabet. Any motif databases provided
+                must use the Protein alphabet. Note that while MEME-ChIP does
+                work with protein sequences it was not originally designed to and
+                some of the called programs like DREME don't work well with the
+                protein alphabet.</td>
+              <td>The standard DNA alphabet is used.
+                  Motif databases retain their native alphabet.</td>
+            </tr>
+            <tr>
+              <td class="popt">-[x]alph</td><td><span class="pdat">file</span></td>
               <td>Use <span class="pdat">file</span> specifying the alphabet.
                   The provided <span class="pdat">file</span> must conform to the
                   <a href=custom-alphabet-spec.html>custom alphabet specification</a>.
@@ -134,18 +159,18 @@
                   are converted to the specified alphabet.</td>
               <td>The standard DNA alphabet is used.
                   Motif databases retain their native alphabet.</td>
-	    </tr>
+            </tr>
             <tr>
-	      <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
-	      <td>Use <span class="pdat">file</span> specifying background frequencies
-	      with programs that support a background (MEME, Tomtom and CentriMo).</td>
-	      <td>A background file is calculated from the input sequences and
-	      passed to the programs which support it.</td>
-	    </tr>
-	    <tr>
-	      <td class="popt">-order</td><td><span class="pdat">order</span></td>
-	      <td>Set the order of the Markov background model that is generated
-	      from the input sequences when a background model is not specified
+              <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
+              <td>Use <span class="pdat">file</span> specifying background frequencies
+              with programs that support a background (MEME, Tomtom and CentriMo).</td>
+              <td>A background file is calculated from the input sequences and
+              passed to the programs which support it.</td>
+            </tr>
+            <tr>
+              <td class="popt">-order</td><td><span class="pdat">order</span></td>
+              <td>Set the order of the Markov background model that is generated
+              from the input sequences when a background model is not specified
               via <span class="popt">-bfile</span>.</td>
               <td>A Markov background model of order 1 is generated and passed
                 to the programs that support it.</td>

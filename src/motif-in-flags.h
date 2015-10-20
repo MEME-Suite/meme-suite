@@ -5,5 +5,6 @@
 #define OPEN_MFILE 1
 #define CALC_AMBIGS 2
 #define SCANNED_SITES 4
+#define SKIP_POST_PROCESSING 8
 
 #endif

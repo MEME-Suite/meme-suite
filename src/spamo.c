@@ -120,9 +120,6 @@ typedef struct SPAMO_OPTIONS {
   bool text_only;
   // Only dump sequences significant matches.
   bool dump_sig_only;
-  //DEVELOPER ONLY OPTIONS
-  bool output_peak_sets;
-  bool xslt;
   // Control sampling for speedup of sequence similarity check.
   double odds;
 } SPAMO_OPTIONS_T;
@@ -263,9 +260,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define PRIMARY_INDEX 504
 #define PSEUDOCOUNT 505
 #define ARG_BACKGROUND 506
-#define DEV_PEAKS 507
 #define MINSCORE 508
-#define DEV_NOXSLT 509
 #define SHOW_VERSION 510
 #define ODDS_RATIO 511
 #define TEXT_ONLY 512
@@ -308,8 +303,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"exclude", required_argument, NULL, 'x'},
     {"help", no_argument, NULL, 'h'},
     {"verbosity", required_argument, NULL, 'v'},
-    {"znoxslt", no_argument, NULL, DEV_NOXSLT},
-    {"zpeaks", no_argument, NULL, DEV_PEAKS},
     {"version", no_argument, NULL, SHOW_VERSION},
     {"odds", required_argument, NULL, ODDS_RATIO},
     {"text", no_argument, NULL, TEXT_ONLY},
@@ -352,10 +345,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   //meme file loading defaults (same as FIMO)
   options->pseudocount = 0.1;
   options->bg_filename = NULL;
-  
-  // developer options
-  options->xslt = true;
-  options->output_peak_sets = false;
 
   // parse optional arguments
   while (1) {
@@ -462,12 +451,6 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         if (verbosity < 1 || verbosity > 5) {
           usage(options, "Verbosity must be between 1 and 5 inclusive. Got \"%s\".", optarg);
         }
-        break;
-      case DEV_NOXSLT:
-        options->xslt = false;
-        break;
-      case DEV_PEAKS:     //-zpeaks
-        options->output_peak_sets = true;
         break;
       case SHOW_VERSION:
         fprintf(stdout, VERSION "\n");
@@ -626,9 +609,11 @@ static void calculate_trimmed_filtered_sequences(
   int count, i, j, trim_len, comp_len, match, match2, similarity, 
    pos_similarity, neg_similarity, name_len, duplicate_id_count,
    tooshort_count, nomatch_count, duplicate_count, width, margin;
-  char *seq_dest, *p1, *p2, *n1, *name;
+  char *seq_dest, *p1, *p2, *n1, *name, *revcomp1, *revcomp2;
   FILE *fasta_fp;
-  bool created;
+  bool created, revcomp;
+  
+  revcomp = alph_has_complement(alph);
 
   *sequence_db = create_sequence_db(options->sequences_file);
 
@@ -639,8 +624,13 @@ static void calculate_trimmed_filtered_sequences(
   trim_len = 2 * margin + width;
 
   // Create reverse complement of sequence for similarity check.
-  char *revcomp1 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
-  char *revcomp2 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
+  if (revcomp) {
+    revcomp1 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
+    revcomp2 = (char*)mm_malloc(sizeof(char) * (trim_len+1));
+  } else {
+    revcomp1 = NULL;
+    revcomp2 = NULL;
+  }
 
   // Create a permutation of the integers [0..trim_len-1] for similarity check.
   // Note: the primary motif positions are not included for speed.
@@ -661,8 +651,6 @@ static void calculate_trimmed_filtered_sequences(
       bg_match_prob += (bgfreq * bgfreq);
     }
 
-    //FIXME
-    //printf("bg_match_prob %f sequence_similarity %f\n", bg_match_prob, options->sequence_similarity);
     if (bg_match_prob >= options->sequence_similarity) 
       die("Value of -shared (%.2f) must be greater than expected similarity (%.2f).\n", options->sequence_similarity, bg_match_prob);
     // Lookup-table for the mininum number of matches required at each length to be too similar.
@@ -809,7 +797,7 @@ static void calculate_trimmed_filtered_sequences(
 
       // Create reverse complement of sequence for similarity check.
       p1 = sequence->data+(match - margin - 1);
-      copy_string_with_rc(alph, p1, revcomp1, trim_len, true);
+      if (revcomp) copy_string_with_rc(alph, p1, revcomp1, trim_len, true);
 
       // Compare with second sequence on both strands.
       for (node2=rbtree_next(node); node2 != NULL; node2=rbtree_next(node2)) {
@@ -829,7 +817,7 @@ static void calculate_trimmed_filtered_sequences(
           if (p1[i] == p2[i]) {
             ++pos_similarity;
           } 
-          if (n1[i] == p2[i]) {
+          if (revcomp && n1[i] == p2[i]) {
             ++neg_similarity;
           } 
 
@@ -842,6 +830,7 @@ static void calculate_trimmed_filtered_sequences(
         // Remove second sequence if too similar to either strand of first sequence.
         if (j == comp_len && (double)similarity/comp_len > seq_similarity) {
           if (verbosity == DUMP_VERBOSE && neg_similarity > pos_similarity) {   // create reverse complement string
+            assert(revcomp);
             char *seq2 = sequence2->data+(match2 - margin - 1);
             copy_string_with_rc(alph, seq2, revcomp2, trim_len, true);
           }
@@ -860,8 +849,6 @@ static void calculate_trimmed_filtered_sequences(
     } // node1
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Similar Sequences\n", duplicate_count);
     (*sequence_db)->excluded_similar = duplicate_count;
-    //FIXME
-    //printf("n_comp = %.0f j_sum %.0f avg %.0f\n", n_comp, j_sum, j_sum/n_comp);
   } // eliminate similar sequences
 
   DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
@@ -1083,13 +1070,9 @@ static void load_secondary_matches(
   ARRAY_T **matches = NULL;
 
   test_max = (int)(options->test_range / options->bin) + (options->test_range % options->bin ? 1 : 0);
-  //calculate the total tests (used for p-value correction later)
-  //int total_tests = calculate_test_count(options->margin, options->bin, test_max, secondary_motifs);
-  int total_tests = 0;
   int n_secondary_motifs = rbtree_size(secondary_motifs);
 
   DEBUG_MSG(NORMAL_VERBOSE, "Scanning For Secondary Matches\n");
-  //any motifs without data are scanned with FIMO
   matches = (ARRAY_T**)mm_malloc(sizeof(ARRAY_T*) * rbtree_size(sequences));
   hits_size = 4 * options->margin;
   hits = (int*)mm_malloc(sizeof(int) * hits_size);
@@ -1200,8 +1183,6 @@ static inline int peak_overlap(int bin_size, SECONDARY_MOTIF_T *smot1, SECONDARY
   } else {
     overlap = mot2_furthest - mot1_closest + 1;
   }
-//FIXME
-//fprintf(stderr, "mot1 %d %d mot2 %d %d overlap %d\n", mot1_closest, mot1_furthest, mot2_closest, mot2_furthest, overlap);
   return overlap;
 }
 
@@ -1236,21 +1217,20 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
   int same, overlap, i;
   double joint;
 
-//FIXME
-//fprintf(stderr, "mot1 %s %d mot2 %s %d\n", get_motif_id(best->motif), best->seq_count, get_motif_id(other->motif),  other->seq_count);
-
   // Return if either motif has no significant spacing
   if (best->sigs == NULL || other->sigs == NULL) return false;
 
   // Return if either has seq_count set to zero.
   if (best->seq_count == 0 || other->seq_count == 0) return false;
 
-  //calculate the overlap
-  //check that they're on the same side
-//FIXME: how do we do this with the other 5 orientations/
+  // calculate the overlap
+  // check that they're on the same side
   int orient_best = best->sigs->orient;
   int orient_other = other->sigs->orient;
-  if (orient_best < 4 && orient_other < 4 && (SIDE(orient_best) != SIDE(orient_other))) return false;//different side
+  if (!(
+        (LEFT_SIDE(orient_best) && LEFT_SIDE(orient_other)) || 
+        (RIGHT_SIDE(orient_best) && RIGHT_SIDE(orient_other))
+      )) return false; //different side
 
   //check that the overlap is large enough
   overlap = peak_overlap(options->bin, best, other);
@@ -1263,8 +1243,6 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
   } else {
     joint = (double)same / other->seq_count;
   }
-//FIXME
-//fprintf(stderr, "intersection %d best %d other %d joint %f\n", same, best->seq_count, other->seq_count, joint);
   return joint > options->joint;
 }
 
@@ -1347,52 +1325,6 @@ void group_secondary_motifs(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondar
     }
     linklst_set(group, best_node);
   }
-}
-
-
-/**************************************************************************
- * Debugging
- * Outputs a grid of similarity information. Currently not finished...
- **************************************************************************/
-void output_similarity_grid(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondary_motifs) {
-  char *sim_file;
-  FILE *sim_output;
-  LINK_T *node1, *node2;
-  SECONDARY_MOTIF_T *smot1, *smot2;
-  int i, j;
-
-  //make output file
-  sim_file = make_path_to_file(options->outdir, "similarity_grid.txt");
-  if ((sim_output = fopen(sim_file, "w")) == NULL) {
-    die("Could not open similarity file \"%s\" for writing.\n", sim_file);
-  }
-
-  //print the position, strand, and extent of the peak, print the set of sequences (by id)
-  for (j = 0, node1 = linklst_first(sorted_secondary_motifs); 
-      node1 != NULL; j++, node1 = linklst_next(node1)) {
-    smot1 = (SECONDARY_MOTIF_T*)linklst_get(node1);
-    fprintf(sim_output, "%3d %50s len=%2d side=%s bin=%3d set:", j, get_motif_id(smot1->motif), get_motif_length(smot1->motif), 
-        (SIDE(smot1->sigs->orient) ? "d" : "u"), smot1->sigs->bin);
-    for (i = 0; i < smot1->seq_count; i++) {
-      fprintf(sim_output, " %6d", smot1->seqs[i]); 
-    }
-    fputs("\n", sim_output);
-  }
-
-
-  for (node1 = linklst_first(sorted_secondary_motifs); 
-      node1 != NULL; node1 = linklst_next(node1)) {
-    smot1 = (SECONDARY_MOTIF_T*)linklst_get(node1);
-    for (node2 = linklst_first(sorted_secondary_motifs);
-        node2 != NULL; node2 = linklst_next(node2)) {
-      smot2 = (SECONDARY_MOTIF_T*)linklst_get(node2);
-
-    }
-  }
-
-
-  fclose(sim_output);
-  free(sim_file);
 }
 
 /**************************************************************************
@@ -1495,17 +1427,20 @@ void output_spacings_json(JSONWR_T *json, SECONDARY_MOTIF_T* smotif) {
   SIGSPACE_T *sigspace;
   LINKLST_T *sigseqs;
   LINK_T *node;
-  int quad, i;
+  int quad, i, nquads;
+  bool revcomp;
   if (smotif->sig_count < 1) {
     fprintf(stderr, "WARNING: Skipping motif because it has no significant spacings.\n");
     fprintf(stderr, "This shouldn't happen so please report.\n");
     return;
   }
+  revcomp = alph_has_complement(get_motif_alph(smotif->motif));
+  nquads = (revcomp ? NQUADS : 2);
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "idx", smotif->idx);
   jsonwr_property(json, "counts");
   jsonwr_start_array_value(json);
-  for (quad = 0; quad < NQUADS; quad++) {
+  for (quad = 0; quad < nquads; quad++) {
     spacings = &(smotif->spacings[quad]);
     jsonwr_start_array_value(json);
     for (i = 0; i < spacings->bin_count; i++) {
@@ -1526,7 +1461,7 @@ void output_spacings_json(JSONWR_T *json, SECONDARY_MOTIF_T* smotif) {
     output_pwm_json(json, sigspace->inferred_motif);
     jsonwr_property(json, "alignment_pwm");
     jsonwr_start_array_value(json);
-    for (quad = 0; quad < NQUADS; quad++) {
+    for (quad = 0; quad < nquads; quad++) {
       if (sigspace->alignment_motif[quad] != NULL) {
         output_pwm_json(json, sigspace->alignment_motif[quad]);
       } else {
@@ -1781,11 +1716,6 @@ int main(int argc, char **argv) {
 
   bin_max = calculate_bin_max(sorted_secondary_motifs);
 
-  //debugging
-  if (options.output_peak_sets) {
-    output_similarity_grid(&options, sorted_secondary_motifs);
-  }
-
   group_secondary_motifs(&options, sorted_secondary_motifs);
 
   output_txt(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs));
@@ -1808,10 +1738,6 @@ int main(int argc, char **argv) {
   free(primary_motif);
   free_array(background);
   destroy_motif_db(primary_db);
-
-  //create the html
-  //if (! options.text_only) output_html(&options);
-
   alph_release(alph);
   //free the command line options information
   cleanup_options(&options);

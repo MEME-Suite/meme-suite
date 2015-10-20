@@ -63,7 +63,7 @@ AlphabetParser.prototype._parse_error = function(message) {
 AlphabetParser.prototype.parse_header = function(name, like) {
   "use strict";
   if (this.error) throw new Error("An error occurred previously");
-  if (like != null && !like.matches("^(?:RNA|DNA|PROTEIN)$"))
+  if (like != null && !like.match("^(?:RNA|DNA|PROTEIN)$"))
       throw new Error("The like parameter must be RNA, DNA or PROTEIN");
   if (!this.seenHeader) {
     this.seenHeader = true;
@@ -335,7 +335,7 @@ AlphabetParser.prototype._parse_done_check_like_alphabet = function() {
       core = "ACDEFGHIKLMNPQRSTVWY";
     }
     if (core != null) {
-      var i, sym, comp1, comp2;
+      var i, sym_obj, comp1, comp2;
       for (i = 0; i < core.length; i++) {
         sym_obj = this.symbolMap[core.charAt(i)];
         if (sym_obj == null) {

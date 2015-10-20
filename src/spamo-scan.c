@@ -35,12 +35,14 @@ static inline ARRAY_T* best_in_region(
   ATYPE best_lo;
   ALPH_T *alph;
   MATRIX_T *pssm_matrix, *pssm_rc_matrix;
+  bool revcomp;
   //basic checks on parameters
   assert(pssm != NULL);
-  assert(pssm_rc != NULL);
-  assert(get_pssm_w(pssm) == get_pssm_w(pssm_rc));
+  assert(pssm_rc == NULL || get_pssm_w(pssm) == get_pssm_w(pssm_rc));
   assert(seq != NULL);
   assert(regions != NULL);
+  // check if we're scanning revcomp
+  revcomp = (pssm_rc != NULL);
   // init hits list
   hits_lo = best_hit_only ? (double *)mm_malloc(hits_size * sizeof(double)) : NULL;
   //get the alphabet
@@ -53,7 +55,7 @@ static inline ARRAY_T* best_in_region(
   motif_length = get_pssm_w(pssm);
   // get the pssm matrixes
   pssm_matrix = pssm->matrix;
-  pssm_rc_matrix = pssm_rc->matrix;
+  pssm_rc_matrix = (revcomp ? pssm_rc->matrix : NULL);
   //scan regions, check for overlaps and those not in sorted order
   for (region_index = 0; regions[region_index] != -1; region_index += 2) {
     //error checks, so nothing is too suprising
@@ -70,26 +72,26 @@ static inline ARRAY_T* best_in_region(
         c = seq[position_index+motif_offset];
 
         // Check for gaps and ambiguity codes at this site
-        if(!alph_is_concrete(alph, c)) {
+        if(!alph_is_core(alph, c)) {
           success = FALSE;
           break;
         }
         //note these scores are scaled
         aindex = alph_index(alph, c);
         lo += get_matrix_cell(motif_offset, aindex, pssm_matrix);
-        lo_rc += get_matrix_cell(motif_offset, aindex, pssm_rc_matrix); 
+        if (revcomp) lo_rc += get_matrix_cell(motif_offset, aindex, pssm_rc_matrix); 
       }
       if (success) {
         // now revert the scaled lo scores to unscaled
         lo = get_unscaled_pssm_score(lo, pssm);
-        lo_rc = get_unscaled_pssm_score(lo_rc, pssm);
+        if (revcomp) lo_rc = get_unscaled_pssm_score(lo_rc, pssm);
 
         // Save hit if it meets threshold.
         double hit_lo;
         int position;
-        if (lo >= score_threshold || lo_rc >= score_threshold) {
+        if (lo >= score_threshold || (revcomp && lo_rc >= score_threshold)) {
           // Determine score and the strand; break ties randomly; negative means reverse strand.
-          if (lo_rc > lo || (lo_rc == lo && ( ((double)rand()/RAND_MAX) > 0.5) ))  {
+          if (revcomp && (lo_rc > lo || (lo_rc == lo && ( ((double)rand()/RAND_MAX) > 0.5) )))  {
             hit_lo = lo_rc;
             position = -(position_index + 1);   // negative strand
           } else {
@@ -97,11 +99,12 @@ static inline ARRAY_T* best_in_region(
             position = position_index + 1;      // positive strand
           }
           // Save all hits, keeping track of index of best one.
-          hits[hit_count++] = position;         // Save hit.
-          if (best_hit_only) hits_lo[hit_count-1] = hit_lo;     // Save hit logodds if necessary.
+          hits[hit_count] = position;         // Save hit.
+          if (best_hit_only) hits_lo[hit_count] = hit_lo;     // Save hit logodds if necessary.
           if (hit_lo > best_lo) {
             best_lo = hit_lo;
           }
+          hit_count++;
         } // score above threshold
       } // found hit (no ambigs)
     } // position
@@ -178,7 +181,9 @@ void scan_spamo_primary(
   SEQUENCE_T *sequence;
   int regions[3];
   int *hits, hits_size;
+  bool revcomp;
   if ((node = rbtree_first(sequences)) == NULL) return;
+  revcomp = alph_has_complement(get_motif_alph(motif));
   sequence = (SEQUENCE_T*)rbtree_value(node);
   hits_size = (sequence->length - 2 * margin) * 2;
   hits = mm_malloc(sizeof(int) * hits_size);
@@ -186,10 +191,10 @@ void scan_spamo_primary(
   regions[0] = margin; // first valid index to scan
   regions[2] = -1; //terminate list with negative 1
   //prepare a reverse complement of the motif
-  motif_rc = dup_rc_motif(motif);
+  motif_rc = (revcomp ? dup_rc_motif(motif) : NULL);
   //convert the motif and the reverse complement into PSSMs
   pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
-  pssm_rc = build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
+  pssm_rc = (revcomp ? build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE) : NULL);
   // if the score threshold is between 0 and -1 then compute a threshold from the pssm
   if (score_threshold < 0 && score_threshold >= -1) {
     score_threshold = pssm_best_match_score(pssm) * (-score_threshold);
@@ -213,8 +218,7 @@ void scan_spamo_primary(
   free_pssm(pssm);
   free_pssm(pssm_rc);
   //clean up the motif
-  free_motif(motif_rc);
-  free(motif_rc);
+  destroy_motif(motif_rc);
   //clean up the hits
   free(hits);
 }
@@ -239,6 +243,8 @@ void scan_spamo_secondary(
   RBNODE_T *node;
   SEQUENCE_T *sequence;
   int regions[5];
+  bool revcomp;
+  revcomp = alph_has_complement(get_motif_alph(motif));
   if ((node = rbtree_first(sequences)) == NULL) return;
   sequence = (SEQUENCE_T*)rbtree_value(node);
   // set up the two regions flanking the primary motif
@@ -248,10 +254,10 @@ void scan_spamo_secondary(
   regions[3] = sequence->length - 1;
   regions[4] = -1; // terminate list with negative 1
   // prepare a reverse complement of the motif
-  motif_rc = dup_rc_motif(motif);
+  motif_rc = (revcomp ? dup_rc_motif(motif) : NULL);
   // convert the motif and the reverse complement into PSSMs
   pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
-  pssm_rc = build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
+  pssm_rc = (revcomp ? build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE) : NULL);
   // if the score threshold is between 0 and -1 then compute a threshold from the pssm
   if (score_threshold < 0 && score_threshold >= -1) {
     score_threshold = pssm_best_match_score(pssm) * (-score_threshold);
@@ -265,6 +271,5 @@ void scan_spamo_secondary(
   free_pssm(pssm);
   free_pssm(pssm_rc);
   //clean up the motif
-  free_motif(motif_rc);
-  free(motif_rc);
+  destroy_motif(motif_rc);
 }

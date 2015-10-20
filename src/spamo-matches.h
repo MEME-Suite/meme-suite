@@ -5,11 +5,33 @@
 #include "linked-list.h"
 #include "motif.h"
 
-#define SAME 0
-#define OPPO 1
+// constants that can be ORd together to create the 4 quadrants
 #define LEFT 0
-#define RIGHT 2
+#define RIGHT 1
+#define SAME 0
+#define OPPO 2
 
+// constants for the orientations that combine quadrants
+#define UP_SEC_PAL 4
+#define UP_PRI_PAL 5
+#define DOWN_PRI_PAL 6
+#define DOWN_SEC_PAL 7
+#define BOTH_PAL 8
+
+// constants used for constructing an quadrant set from an orient
+#define Q_TOP_LEFT 1
+#define Q_TOP_RIGHT 2
+#define Q_BOTTOM_LEFT 4
+#define Q_BOTTOM_RIGHT 8
+extern const uint8_t orient2set[];
+
+#define QUADRANT_CONTRIBUTES(quad, orient) ((orient2set[orient] & (1 << (quad)))  != 0)
+
+// These macros work for quads or orients. Note that a orient can be both left and right!
+#define LEFT_SIDE(orient) ((orient2set[orient] & (Q_TOP_LEFT | Q_BOTTOM_LEFT)) != 0)
+#define RIGHT_SIDE(orient) ((orient2set[orient] & (Q_TOP_RIGHT | Q_BOTTOM_RIGHT)) != 0)
+
+// These macros only work with quads, do not use them for orients
 #define STRAND(quad) ((quad) & OPPO)
 #define SIDE(quad) ((quad) & RIGHT)
 

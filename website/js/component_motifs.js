@@ -818,6 +818,12 @@ MotifInput.prototype._text_update = function() {
         groups.push({"start": line_starts[last], "end": line_starts[i] - 1});
         last = -1;
       }
+    } else if (/^\s*>/.test(part)) {
+      // begining of a new motif
+      if (last != -1) {
+        groups.push({"start": line_starts[last], "end": line_starts[i] - 1});
+      }
+      last = i;
     } else {
       //non-empty line
       if (last == -1) {
@@ -837,7 +843,7 @@ MotifInput.prototype._text_update = function() {
       if (groups[0].start > 0) {
         nodes.appendChild(document.createTextNode(text.substring(0, groups[0].start)));
       }
-    } else  {
+    } else if (groups[i-1].end < groups[i].start)  {
       nodes.appendChild(document.createTextNode(text.substring(groups[i-1].end, groups[i].start)));
     }
     // parse the motif according to the current alphabet

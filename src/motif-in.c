@@ -283,6 +283,7 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   ARRAY_T *bg;
   MATRIX_T *temp_freqs;
   int site_count;
+  if (mread->options & SKIP_POST_PROCESSING) return motif;
   if (motif == NULL) return NULL;
   assert(motif->alph != NULL);
   if (motif->freqs) normalize_motif(motif, 0.00001);
