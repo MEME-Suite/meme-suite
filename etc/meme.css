@@ -149,6 +149,19 @@ div.pop_close_sec {
   margin-top: 5px;
 }
 
+table.hide_advanced tr.advanced {
+  display: none;
+}
+span.show_more {
+  display: none;
+}
+table.hide_advanced span.show_more {
+  display: inline;
+}
+table.hide_advanced span.show_less {
+  display: none;
+}
+
 
 /*****************************************************************************
  * Program logo styling

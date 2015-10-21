@@ -599,7 +599,7 @@ int main(int argc, char *argv[])
 
   // Define the usage message.
   char      usage[1100] = "";
-  strcat(usage, "USAGE: fasta-io [options] <sequences>\n");
+  strcat(usage, "Usage: fasta-io [options] <sequences>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     -seq-reader\n");

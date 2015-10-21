@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
   ALPH_T *dna_alph, *protein_alph;
 
   if (argc < 2) {
-    printf("USAGE:\n\talphtype <alphabet>\n");
+    printf("Usage:\n\talphtype <alphabet>\n");
     return 0;
   }
 

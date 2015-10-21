@@ -138,7 +138,7 @@ int main(int argc, char *argv[]) {
 
   // Define the usage message.
   char *usage = 
-  "USAGE: motiph [options] <alignment> <tree> <motif>\n"
+  "Usage: motiph [options] <alignment> <tree> <motif>\n"
   "\n"
   "   Options:\n"
 

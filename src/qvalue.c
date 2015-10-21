@@ -562,7 +562,7 @@ int main
 
   // Define the usage message.
   char      usage[400] = "";
-  strcat(usage, "USAGE: qvalue [options] <pvalues>\n");
+  strcat(usage, "Usage: qvalue [options] <pvalues>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --null <file>\n");

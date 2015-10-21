@@ -5,10 +5,10 @@
     <title>SpaMo - Spaced Motif Analysis</title>
     <script type="text/javascript">
       //@JSON_VAR data
-      var data = {"program":"SpaMo","version":"4.10.2","revision":"19bf2e57d384ff240ddd59f1a2ec187521c0e454","release":"Thu Sep 03 15:00:54 2015 -0700","host":"IMB12-010665","when":"Tue Oct 13 17:42:36 2015","cmd":["spamo","-oc","results/spamo2","-verbosity","1","-znoxslt","-margin","20","-shared","1","spamo/random.fasta","spamo/primary.meme","spamo/secondary.meme"],"options":{"seed":1,"margin":20,"bin_size":1,"bin_pvalue_calc_range":150,"bin_pvalue_cutoff":0.05,"motif_evalue_cutoff":10,"seq_max_shared_fract":1,"seq_odds_ratio":20,"seq_min_hit_score":7,"redundant_overlap":2,"redundant_joint":0.5,"motif_pseudocount":0.1,"motif_trim":0.25,"bin_max":14},"alphabet":{"name":"DNA","like":"dna","ncore":4,"symbols":[{"symbol":"A","name":"Adenine","colour":"CC0000","complement":"T"},{"symbol":"C","name":"Cytosine","colour":"0000CC","complement":"G"},{"symbol":"G","name":"Guanine","colour":"FFB300","complement":"C"},{"symbol":"T","aliases":"U","name":"Thymine","colour":"008000","complement":"A"},{"symbol":"N","aliases":"X.","name":"Any base","equals":"ACGT"},{"symbol":"V","name":"Not T","equals":"ACG"},{"symbol":"H","name":"Not G","equals":"ACT"},{"symbol":"D","name":"Not C","equals":"AGT"},{"symbol":"B","name":"Not A","equals":"CGT"},{"symbol":"M","name":"Amino","equals":"AC"},{"symbol":"R","name":"Purine","equals":"AG"},{"symbol":"W","name":"Weak","equals":"AT"},{"symbol":"S","name":"Strong","equals":"CG"},{"symbol":"Y","name":"Pyrimidine","equals":"CT"},{"symbol":"K","name":"Keto","equals":"GT"}]},"background":[0.307204,0.194541,0.199619,0.298635],"sequence_dbs":[{"source":"spamo/random.fasta","name":"random","last_modified":"Fri May  2 13:01:55 2014","loaded":210,"excluded_too_short":0,"excluded_no_match":0,"excluded_ambigs":0,"excluded_similar":0,"erased_primary_matches":0}],"primary_dbs":[{"source":"spamo/primary.meme","name":"primary","last_modified":"Fri May  2 13:01:55 2014","loaded":1,"excluded":0}],"secondary_dbs":[{"source":"spamo/secondary.meme","name":"secondary","last_modified":"Fri May  2 13:01:55 2014","loaded":1,"excluded":0}],"secondary_motifs":[{"db":0,"id":"CAAATTTC","len":8,"ltrim":0,"rtrim":0,"nsites":20,"pwm":[[0.00152838,0.995993,0.00099313,0.00148575],[0.996553,0.000967868,0.00099313,0.00148575],[0.996553,0.000967868,0.00099313,0.00148575],[0.996553,0.000967868,0.00099313,0.00148575],[0.00152838,0.000967868,0.00099313,0.996511],[0.00152838,0.000967868,0.00099313,0.996511],[0.00152838,0.000967868,0.00099313,0.996511],[0.00152838,0.995993,0.00099313,0.00148575]]}],"sequence_names":["seq001","seq002","seq003","seq004","seq005","seq006","seq007","seq008","seq009","seq010","seq012","seq022","seq024","seq029","seq048","seq050","seq074","seq093","seq135","seq138","seq173","seq197"],"primaries":[{"motif":{"db":0,"id":"GATATATG","len":8,"ltrim":0,"rtrim":0,"nsites":20,"pwm":[[0.00152838,0.000967868,0.996018,0.00148575],[0.996553,0.000967868,0.00099313,0.00148575],[0.00152838,0.000967868,0.00099313,0.996511],[0.996553,0.000967868,0.00099313,0.00148575],[0.00152838,0.000967868,0.00099313,0.996511],[0.996553,0.000967868,0.00099313,0.00148575],[0.00152838,0.000967868,0.00099313,0.996511],[0.00152838,0.000967868,0.996018,0.00148575]]},"secondaries":[[{"idx":0,"counts":[[2,4,1,1,4,3,4,3,3,3,14,8,2,0],[3,3,4,3,2,3,5,4,8,6,4,4,6,0],[1,5,4,6,3,4,5,4,3,3,8,1,4,0],[5,5,2,2,4,4,4,7,7,1,3,7,1,0]],"spacings":[{"orient":4,"bin":10,"pvalue":2.39369e-05,"inferred_pwm":[[0,1,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,1,0,0]],"alignment_pwm":[[[0.285714,0.0714286,0.285714,0.357143],[0.428571,0.285714,0,0.285714],[0,1,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,1,0,0],[0.285714,0.357143,0.0714286,0.285714],[0.285714,0.142857,0.357143,0.214286],[0.285714,0.214286,0.0714286,0.428571],[0.214286,0.285714,0.142857,0.357143],[0.285714,0.0714286,0.285714,0.357143],[0.214286,0.142857,0.214286,0.428571],[0.357143,0.214286,0.357143,0.0714286],[0.357143,0.214286,0.142857,0.285714],[0.357143,0.285714,0.214286,0.142857],[0.214286,0.0714286,0.214286,0.5],[0,0,1,0],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[0,0,1,0],[0.0714286,0.428571,0.142857,0.357143],[0.285714,0.214286,0.428571,0.0714286],[0.142857,0.285714,0.357143,0.214286],[0.428571,0.214286,0.214286,0.142857],[0.5,0.142857,0,0.357143],[0.357143,0.285714,0,0.357143],[0.214286,0.357143,0.214286,0.214286],[0.0714286,0.285714,0.0714286,0.571429],[0.0714286,0.214286,0.285714,0.428571],[0.214286,0.214286,0.142857,0.428571],[0.214286,0.142857,0.214286,0.428571],[0.214286,0.142857,0.142857,0.5],[0.357143,0.0714286,0.285714,0.285714],[0.285714,0.142857,0.214286,0.357143],[0.428571,0,0.214286,0.357143],[0.214286,0.428571,0.285714,0.0714286],[0.285714,0.285714,0.285714,0.142857],[0.142857,0.285714,0.142857,0.428571],[0.428571,0.0714286,0.285714,0.214286],[0.5,0.0714286,0.142857,0.285714]],null,[[0.125,0.25,0.375,0.25],[0.125,0.375,0.375,0.125],[0,0,1,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,0,1,0],[0.125,0.25,0.375,0.25],[0.25,0.375,0.125,0.25],[0.25,0.125,0.375,0.25],[0.25,0.25,0.375,0.125],[0.75,0,0,0.25],[0.375,0.25,0.375,0],[0.5,0.125,0.25,0.125],[0.125,0.5,0.125,0.25],[0.25,0.25,0.25,0.25],[0.375,0.125,0.125,0.375],[0,0,1,0],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[0,0,1,0],[0.25,0.375,0.125,0.25],[0.125,0,0.375,0.5],[0.375,0.125,0.375,0.125],[0.625,0.125,0,0.25],[0.625,0,0.25,0.125],[0.25,0,0.5,0.25],[0.125,0.125,0.375,0.375],[0.125,0.25,0.125,0.5],[0.5,0.125,0,0.375],[0.25,0.25,0.25,0.25],[0.125,0.25,0.375,0.25],[0.25,0.125,0,0.625],[0.125,0.25,0.125,0.5],[0.375,0.125,0.125,0.375],[0.125,0.125,0.25,0.5],[0,0.75,0,0.25],[0.125,0.5,0.25,0.125],[0.375,0.25,0.25,0.125],[0.75,0.125,0,0.125],[0.375,0.125,0.25,0.25]],null],"seqs":[0,1,2,3,4,5,6,7,8,9,14,17,19,20,10,11,12,13,15,16,18,21]},{"orient":0,"bin":10,"pvalue":6.71029e-05,"inferred_pwm":[[0,1,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,1,0,0]],"alignment_pwm":[[[0.285714,0.0714286,0.285714,0.357143],[0.428571,0.285714,0,0.285714],[0,1,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,1,0,0],[0.285714,0.357143,0.0714286,0.285714],[0.285714,0.142857,0.357143,0.214286],[0.285714,0.214286,0.0714286,0.428571],[0.214286,0.285714,0.142857,0.357143],[0.285714,0.0714286,0.285714,0.357143],[0.214286,0.142857,0.214286,0.428571],[0.357143,0.214286,0.357143,0.0714286],[0.357143,0.214286,0.142857,0.285714],[0.357143,0.285714,0.214286,0.142857],[0.214286,0.0714286,0.214286,0.5],[0,0,1,0],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[0,0,1,0],[0.0714286,0.428571,0.142857,0.357143],[0.285714,0.214286,0.428571,0.0714286],[0.142857,0.285714,0.357143,0.214286],[0.428571,0.214286,0.214286,0.142857],[0.5,0.142857,0,0.357143],[0.357143,0.285714,0,0.357143],[0.214286,0.357143,0.214286,0.214286],[0.0714286,0.285714,0.0714286,0.571429],[0.0714286,0.214286,0.285714,0.428571],[0.214286,0.214286,0.142857,0.428571],[0.214286,0.142857,0.214286,0.428571],[0.214286,0.142857,0.142857,0.5],[0.357143,0.0714286,0.285714,0.285714],[0.285714,0.142857,0.214286,0.357143],[0.428571,0,0.214286,0.357143],[0.214286,0.428571,0.285714,0.0714286],[0.285714,0.285714,0.285714,0.142857],[0.142857,0.285714,0.142857,0.428571],[0.428571,0.0714286,0.285714,0.214286],[0.5,0.0714286,0.142857,0.285714]],null,null,null],"seqs":[0,1,2,3,4,5,6,7,8,9,14,17,19,20]}]}]]}],"run_time":{"cpu":0.020735,"real":1}};
+      var data = {"program":"SpaMo","version":"4.10.2","revision":"f6dd7bd068d04e321eaa87f5c003b6d3063f574f","release":"Wed Mar 25 11:40:43 2015 +1000","host":"IMB12-009806-LT","when":"Wed Oct 21 15:54:03 2015","cmd":["spamo","-oc","results/spamo2","-verbosity","1","-margin","20","-shared","1","spamo/random.fasta","spamo/primary.meme","spamo/secondary.meme"],"options":{"seq_min_hit_score":7,"margin":20,"bin_size":1,"bin_pvalue_calc_range":150,"use_best_secondary":0,"seq_max_shared_fract":1,"seq_odds_ratio":20,"bin_pvalue_cutoff":0.05,"motif_evalue_cutoff":10,"redundant_overlap":2,"redundant_joint":0.5,"motif_pseudocount":0.1,"bgfile":"","motif_trim":0.25,"xalph":0,"seed":1,"bin_max":14},"alphabet":{"name":"DNA","like":"dna","ncore":4,"symbols":[{"symbol":"A","name":"Adenine","colour":"CC0000","complement":"T"},{"symbol":"C","name":"Cytosine","colour":"0000CC","complement":"G"},{"symbol":"G","name":"Guanine","colour":"FFB300","complement":"C"},{"symbol":"T","aliases":"U","name":"Thymine","colour":"008000","complement":"A"},{"symbol":"N","aliases":"X.","name":"Any base","equals":"ACGT"},{"symbol":"V","name":"Not T","equals":"ACG"},{"symbol":"H","name":"Not G","equals":"ACT"},{"symbol":"D","name":"Not C","equals":"AGT"},{"symbol":"B","name":"Not A","equals":"CGT"},{"symbol":"M","name":"Amino","equals":"AC"},{"symbol":"R","name":"Purine","equals":"AG"},{"symbol":"W","name":"Weak","equals":"AT"},{"symbol":"S","name":"Strong","equals":"CG"},{"symbol":"Y","name":"Pyrimidine","equals":"CT"},{"symbol":"K","name":"Keto","equals":"GT"}]},"background":[0.307204,0.194541,0.199619,0.298635],"sequence_dbs":[{"source":"spamo/random.fasta","name":"random","last_modified":"Fri Jul 31 14:51:14 2015","loaded":210,"excluded_too_short":0,"excluded_no_match":0,"excluded_ambigs":0,"excluded_similar":0,"erased_primary_matches":0}],"primary_dbs":[{"source":"spamo/primary.meme","name":"primary","last_modified":"Fri Jul 31 14:51:14 2015","loaded":1,"excluded":0}],"secondary_dbs":[{"source":"spamo/secondary.meme","name":"secondary","last_modified":"Fri Jul 31 14:51:15 2015","loaded":1,"excluded":0}],"secondary_motifs":[{"db":0,"id":"CAAATTTC","len":8,"ltrim":0,"rtrim":0,"nsites":20,"pwm":[[0.00152838,0.995993,0.00099313,0.00148575],[0.996553,0.000967868,0.00099313,0.00148575],[0.996553,0.000967868,0.00099313,0.00148575],[0.996553,0.000967868,0.00099313,0.00148575],[0.00152838,0.000967868,0.00099313,0.996511],[0.00152838,0.000967868,0.00099313,0.996511],[0.00152838,0.000967868,0.00099313,0.996511],[0.00152838,0.995993,0.00099313,0.00148575]]}],"sequence_names":["seq001","seq002","seq003","seq004","seq005","seq006","seq007","seq008","seq009","seq010","seq012","seq022","seq024","seq029","seq048","seq050","seq074","seq093","seq135","seq138","seq173","seq197"],"primaries":[{"motif":{"db":0,"id":"GATATATG","len":8,"ltrim":0,"rtrim":0,"nsites":20,"pwm":[[0.00152838,0.000967868,0.996018,0.00148575],[0.996553,0.000967868,0.00099313,0.00148575],[0.00152838,0.000967868,0.00099313,0.996511],[0.996553,0.000967868,0.00099313,0.00148575],[0.00152838,0.000967868,0.00099313,0.996511],[0.996553,0.000967868,0.00099313,0.00148575],[0.00152838,0.000967868,0.00099313,0.996511],[0.00152838,0.000967868,0.996018,0.00148575]]},"secondaries":[[{"idx":0,"counts":[[2,4,1,1,4,3,4,3,3,3,14,8,2,0],[3,3,4,3,2,3,5,4,8,6,4,4,6,0],[1,5,4,6,3,4,5,4,3,3,8,1,4,0],[5,5,2,2,4,4,4,7,7,1,3,7,1,0]],"spacings":[{"orient":4,"bin":10,"pvalue":2.39369e-05,"inferred_pwm":[[0,1,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,1,0,0]],"alignment_pwm":[[[0.285714,0.0714286,0.285714,0.357143],[0.428571,0.285714,0,0.285714],[0,1,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,1,0,0],[0.285714,0.357143,0.0714286,0.285714],[0.285714,0.142857,0.357143,0.214286],[0.285714,0.214286,0.0714286,0.428571],[0.214286,0.285714,0.142857,0.357143],[0.285714,0.0714286,0.285714,0.357143],[0.214286,0.142857,0.214286,0.428571],[0.357143,0.214286,0.357143,0.0714286],[0.357143,0.214286,0.142857,0.285714],[0.357143,0.285714,0.214286,0.142857],[0.214286,0.0714286,0.214286,0.5],[0,0,1,0],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[0,0,1,0],[0.0714286,0.428571,0.142857,0.357143],[0.285714,0.214286,0.428571,0.0714286],[0.142857,0.285714,0.357143,0.214286],[0.428571,0.214286,0.214286,0.142857],[0.5,0.142857,0,0.357143],[0.357143,0.285714,0,0.357143],[0.214286,0.357143,0.214286,0.214286],[0.0714286,0.285714,0.0714286,0.571429],[0.0714286,0.214286,0.285714,0.428571],[0.214286,0.214286,0.142857,0.428571],[0.214286,0.142857,0.214286,0.428571],[0.214286,0.142857,0.142857,0.5],[0.357143,0.0714286,0.285714,0.285714],[0.285714,0.142857,0.214286,0.357143],[0.428571,0,0.214286,0.357143],[0.214286,0.428571,0.285714,0.0714286],[0.285714,0.285714,0.285714,0.142857],[0.142857,0.285714,0.142857,0.428571],[0.428571,0.0714286,0.285714,0.214286],[0.5,0.0714286,0.142857,0.285714]],null,[[0.125,0.25,0.375,0.25],[0.125,0.375,0.375,0.125],[0,0,1,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,0,1,0],[0.125,0.25,0.375,0.25],[0.25,0.375,0.125,0.25],[0.25,0.125,0.375,0.25],[0.25,0.25,0.375,0.125],[0.75,0,0,0.25],[0.375,0.25,0.375,0],[0.5,0.125,0.25,0.125],[0.125,0.5,0.125,0.25],[0.25,0.25,0.25,0.25],[0.375,0.125,0.125,0.375],[0,0,1,0],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[0,0,1,0],[0.25,0.375,0.125,0.25],[0.125,0,0.375,0.5],[0.375,0.125,0.375,0.125],[0.625,0.125,0,0.25],[0.625,0,0.25,0.125],[0.25,0,0.5,0.25],[0.125,0.125,0.375,0.375],[0.125,0.25,0.125,0.5],[0.5,0.125,0,0.375],[0.25,0.25,0.25,0.25],[0.125,0.25,0.375,0.25],[0.25,0.125,0,0.625],[0.125,0.25,0.125,0.5],[0.375,0.125,0.125,0.375],[0.125,0.125,0.25,0.5],[0,0.75,0,0.25],[0.125,0.5,0.25,0.125],[0.375,0.25,0.25,0.125],[0.75,0.125,0,0.125],[0.375,0.125,0.25,0.25]],null],"seqs":[0,1,2,3,4,5,6,7,8,9,14,17,19,20,10,11,12,13,15,16,18,21]},{"orient":0,"bin":10,"pvalue":6.71029e-05,"inferred_pwm":[[0,1,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,1,0,0]],"alignment_pwm":[[[0.285714,0.0714286,0.285714,0.357143],[0.428571,0.285714,0,0.285714],[0,1,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,1,0,0],[0.285714,0.357143,0.0714286,0.285714],[0.285714,0.142857,0.357143,0.214286],[0.285714,0.214286,0.0714286,0.428571],[0.214286,0.285714,0.142857,0.357143],[0.285714,0.0714286,0.285714,0.357143],[0.214286,0.142857,0.214286,0.428571],[0.357143,0.214286,0.357143,0.0714286],[0.357143,0.214286,0.142857,0.285714],[0.357143,0.285714,0.214286,0.142857],[0.214286,0.0714286,0.214286,0.5],[0,0,1,0],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[1,0,0,0],[0,0,0,1],[0,0,1,0],[0.0714286,0.428571,0.142857,0.357143],[0.285714,0.214286,0.428571,0.0714286],[0.142857,0.285714,0.357143,0.214286],[0.428571,0.214286,0.214286,0.142857],[0.5,0.142857,0,0.357143],[0.357143,0.285714,0,0.357143],[0.214286,0.357143,0.214286,0.214286],[0.0714286,0.285714,0.0714286,0.571429],[0.0714286,0.214286,0.285714,0.428571],[0.214286,0.214286,0.142857,0.428571],[0.214286,0.142857,0.214286,0.428571],[0.214286,0.142857,0.142857,0.5],[0.357143,0.0714286,0.285714,0.285714],[0.285714,0.142857,0.214286,0.357143],[0.428571,0,0.214286,0.357143],[0.214286,0.428571,0.285714,0.0714286],[0.285714,0.285714,0.285714,0.142857],[0.142857,0.285714,0.142857,0.428571],[0.428571,0.0714286,0.285714,0.214286],[0.5,0.0714286,0.142857,0.285714]],null,null,null],"seqs":[0,1,2,3,4,5,6,7,8,9,14,17,19,20]}]}]]}],"run_time":{"cpu":0.043106,"real":1}};
     </script>
     <script type="text/javascript">
-var site_url = "http://10.30.97.88:8080/meme_4.10.2";
+var site_url = "http://localhost:8080/meme_4.10.2";
 
     </script>
     <script type="text/javascript">
@@ -3144,7 +3144,7 @@ function compare_symbol(sym1, sym2) {
 //======================================================================
 // start Pspm object
 //======================================================================
-var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
+var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
   "use strict";
   var row, col, data, row_sum, delta, evalue_re;
   if (typeof name !== "string") {
@@ -3157,6 +3157,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
     this.alph_length = matrix.alph_length;
     this.motif_length = matrix.motif_length;
     this.name = matrix.name;
+    this.alt = matrix.alt;
     this.nsites = matrix.nsites;
     this.evalue = matrix.evalue;
     this.ltrim = matrix.ltrim;
@@ -3212,6 +3213,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
     }
     // set properties
     this.name = name;
+    this.alt = alt;
     this.nsites = nsites;
     this.evalue = evalue;
     this.ltrim = ltrim;
@@ -3609,7 +3611,7 @@ Pspm.prototype.as_meme = function(options) {
     }
   }
   out += "\n\n";
-  out += "MOTIF " + this.name;
+  out += "MOTIF " + this.name + (this.alt == null ? "" : " " + this.alt);
   if (with_pssm) {
     out += "\n\n";
     out += this.as_pssm(options["alphabet"], options["pseudocount"]);
@@ -4996,6 +4998,8 @@ var SpamoQuadGraphMetrics = function(spamo, target_width, target_height, ctx) {
   this.width = target_width;
   this.height = target_height;
 
+  this.revcomp = (spamo.bins.length == 4);
+
   //count axis numbers width
   this.count_width = 0;
   ctx.font = SpamoConst1.font_label;
@@ -5035,13 +5039,13 @@ var SpamoQuadGraphMetrics = function(spamo, target_width, target_height, ctx) {
   if (spamo.graph_has_stream_label) {
     this.quad_height -= SpamoConst1.size_axis;
   }
-  this.quad_height -= SpamoConst1.spacer_base * 2;
+  this.quad_height -= SpamoConst1.spacer_base * (this.revcomp ? 2 : 1);
   this.quad_height -= this.spacing_width;
   if (spamo.graph_has_x_axis_label) {
     this.quad_height -= SpamoConst1.spacer_axis + SpamoConst1.size_axis;
   }
   this.quad_height -= SpamoConst1.spacer_bottom;
-  this.quad_height /= 2;
+  if (this.revcomp) this.quad_height /= 2;
   this.quad_height = Math.floor(this.quad_height);
 
   //calculate the max width of a quadrant
@@ -5103,7 +5107,11 @@ var SpamoQuadGraphMetrics = function(spamo, target_width, target_height, ctx) {
   }
 
   //calculate the top quad
-  this.top_quad = this.bottom_quad + this.quad_height + (2 * SpamoConst1.spacer_base) + this.spacing_width;
+  if (this.revcomp) {
+    this.top_quad = this.bottom_quad + this.quad_height + (2 * SpamoConst1.spacer_base) + this.spacing_width;
+  } else {
+    this.top_quad = this.bottom_quad + this.spacing_width +  SpamoConst1.spacer_base;
+  }
 };
 
 var SpamoQuadGraph = function (margin, bin_size, bin_max_count, secondary_motif_length, counts, highlights) {
@@ -5205,7 +5213,7 @@ SpamoQuadGraph.prototype.draw_x_axis_label = function(metrics, ctx) {
   ctx.fillText(SpamoConst1.x_axis_label, x, metrics.height - y);
 };
 
-SpamoQuadGraph.prototype.draw_strand_labels = function(metrics, ctx) {
+SpamoQuadGraph.prototype.draw_stream_labels = function(metrics, ctx) {
   ctx.font = SpamoConst1.font_axis;
   var upstream_width = ctx.measureText(SpamoConst1.upstream_label).width;
   var downstream_width = ctx.measureText(SpamoConst1.downstream_label).width;
@@ -5216,10 +5224,9 @@ SpamoQuadGraph.prototype.draw_strand_labels = function(metrics, ctx) {
   ctx.fillText(SpamoConst1.downstream_label, x, metrics.height - y);
 };
 
-SpamoQuadGraph.prototype.draw_stream_labels = function(metrics, ctx) {
+SpamoQuadGraph.prototype.draw_strand_labels = function(metrics, ctx) {
   ctx.font = SpamoConst1.font_axis;
   var same_strand_width = ctx.measureText(SpamoConst1.same_strand_label).width;
-  var oppo_strand_width = ctx.measureText(SpamoConst1.oppo_strand_label).width;
   var x = metrics.right_quad + metrics.quad_width + SpamoConst1.spacer_axis + SpamoConst1.size_axis;
   var y = metrics.top_quad + (metrics.quad_height / 2) - (same_strand_width / 2);
   ctx.save();
@@ -5227,12 +5234,15 @@ SpamoQuadGraph.prototype.draw_stream_labels = function(metrics, ctx) {
   ctx.rotate(-(Math.PI / 2));
   ctx.fillText(SpamoConst1.same_strand_label, 0, 0);
   ctx.restore();
-  y = metrics.bottom_quad + (metrics.quad_height / 2) - (oppo_strand_width / 2);
-  ctx.save();
-  ctx.translate(x, metrics.height - y);
-  ctx.rotate(-(Math.PI / 2));
-  ctx.fillText(SpamoConst1.oppo_strand_label, 0, 0);
-  ctx.restore();
+  if (metrics.revcomp) {
+    var oppo_strand_width = ctx.measureText(SpamoConst1.oppo_strand_label).width;
+    y = metrics.bottom_quad + (metrics.quad_height / 2) - (oppo_strand_width / 2);
+    ctx.save();
+    ctx.translate(x, metrics.height - y);
+    ctx.rotate(-(Math.PI / 2));
+    ctx.fillText(SpamoConst1.oppo_strand_label, 0, 0);
+    ctx.restore();
+  }
 };
 
 SpamoQuadGraph.prototype.draw_y_axis_part = function(metrics, ctx, start_y, height) {
@@ -5270,7 +5280,9 @@ SpamoQuadGraph.prototype.draw_y_axis_part = function(metrics, ctx, start_y, heig
 
 SpamoQuadGraph.prototype.draw_y_axis = function(metrics, ctx) {
   this.draw_y_axis_part(metrics, ctx, metrics.top_quad, metrics.quad_height);  
-  this.draw_y_axis_part(metrics, ctx, metrics.bottom_quad + metrics.quad_height, -metrics.quad_height);  
+  if (metrics.revcomp) {
+    this.draw_y_axis_part(metrics, ctx, metrics.bottom_quad + metrics.quad_height, -metrics.quad_height);  
+  }
 };
 
 SpamoQuadGraph.prototype.draw_divider_part = function(metrics, ctx, x, y, len, dir) {
@@ -5288,11 +5300,13 @@ SpamoQuadGraph.prototype.draw_divider = function(metrics, ctx) {
   this.draw_divider_part(metrics, ctx, metrics.right_quad - 1, 
       metrics.height - metrics.top_quad, metrics.quad_height, -1);
 
-  this.draw_divider_part(metrics, ctx, metrics.left_quad + metrics.quad_width, 
-      metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+  if (metrics.revcomp) {
+    this.draw_divider_part(metrics, ctx, metrics.left_quad + metrics.quad_width, 
+        metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
 
-  this.draw_divider_part(metrics, ctx, metrics.right_quad - 1, 
-      metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+    this.draw_divider_part(metrics, ctx, metrics.right_quad - 1, 
+        metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+  }
 };
 
 SpamoQuadGraph.prototype.draw_motif_boundary = function(metrics, ctx) {
@@ -5305,11 +5319,13 @@ SpamoQuadGraph.prototype.draw_motif_boundary = function(metrics, ctx) {
   this.draw_divider_part(metrics, ctx, metrics.right_quad + metrics.quad_width - offset, 
       metrics.height - metrics.top_quad, metrics.quad_height, -1);
 
-  this.draw_divider_part(metrics, ctx, metrics.left_quad + offset - 1, 
-      metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+  if (metrics.revcomp) {
+    this.draw_divider_part(metrics, ctx, metrics.left_quad + offset - 1, 
+        metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
 
-  this.draw_divider_part(metrics, ctx, metrics.right_quad + metrics.quad_width - offset, 
-      metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+    this.draw_divider_part(metrics, ctx, metrics.right_quad + metrics.quad_width - offset, 
+        metrics.height - (metrics.bottom_quad + metrics.quad_height), metrics.quad_height, 1);
+  }
 };
 
 SpamoQuadGraph.prototype.draw_ender = function(metrics, ctx) {
@@ -5321,10 +5337,12 @@ SpamoQuadGraph.prototype.draw_ender = function(metrics, ctx) {
   ctx.lineTo(left, metrics.height - (metrics.top_quad + metrics.quad_height));
   ctx.stroke();
 
-  ctx.beginPath();
-  ctx.moveTo(left, metrics.height - (metrics.bottom_quad + metrics.quad_height));
-  ctx.lineTo(left, metrics.height - metrics.bottom_quad);
-  ctx.stroke();
+  if (metrics.revcomp) {
+    ctx.beginPath();
+    ctx.moveTo(left, metrics.height - (metrics.bottom_quad + metrics.quad_height));
+    ctx.lineTo(left, metrics.height - metrics.bottom_quad);
+    ctx.stroke();
+  }
 
   ctx.restore();
 };
@@ -5342,7 +5360,7 @@ SpamoQuadGraph.prototype.draw_x_axis_num = function(metrics, ctx, num) {
 
 SpamoQuadGraph.prototype.draw_x_axis = function(metrics, ctx) {
   var x = metrics.left_quad + metrics.quad_width;
-  var y = metrics.bottom_quad + metrics.quad_height + SpamoConst1.spacer_base + metrics.spacing_width;
+  var y = metrics.top_quad - SpamoConst1.spacer_base;
   var skip = Math.ceil(SpamoConst1.size_label / metrics.unit_width);
   if (skip == 0) skip = 1;
   if (skip % 10 > 0) {
@@ -5397,18 +5415,20 @@ SpamoQuadGraph.prototype.draw_bars_part = function(metrics, ctx, bins, highlight
 };
 
 SpamoQuadGraph.prototype.draw_bars = function(metrics, ctx) {
-  // bottom right
-  ctx.save();
-  ctx.translate(metrics.right_quad + metrics.quad_width, metrics.height - (metrics.bottom_quad + metrics.quad_height));
-  ctx.scale(-1, -1);
-  this.draw_bars_part(metrics, ctx, this.bins[SpamoQuadGraph.OPPOSITE_RIGHT], this.highlights[SpamoQuadGraph.OPPOSITE_RIGHT]);
-  ctx.restore();
-  // bottom left
-  ctx.save();
-  ctx.translate(metrics.left_quad, metrics.height - (metrics.bottom_quad + metrics.quad_height));
-  ctx.scale(1, -1);
-  this.draw_bars_part(metrics, ctx, this.bins[SpamoQuadGraph.OPPOSITE_LEFT], this.highlights[SpamoQuadGraph.OPPOSITE_LEFT]);
-  ctx.restore();
+  if (metrics.revcomp) {
+    // bottom right
+    ctx.save();
+    ctx.translate(metrics.right_quad + metrics.quad_width, metrics.height - (metrics.bottom_quad + metrics.quad_height));
+    ctx.scale(-1, -1);
+    this.draw_bars_part(metrics, ctx, this.bins[SpamoQuadGraph.OPPOSITE_RIGHT], this.highlights[SpamoQuadGraph.OPPOSITE_RIGHT]);
+    ctx.restore();
+    // bottom left
+    ctx.save();
+    ctx.translate(metrics.left_quad, metrics.height - (metrics.bottom_quad + metrics.quad_height));
+    ctx.scale(1, -1);
+    this.draw_bars_part(metrics, ctx, this.bins[SpamoQuadGraph.OPPOSITE_LEFT], this.highlights[SpamoQuadGraph.OPPOSITE_LEFT]);
+    ctx.restore();
+  }
   // top right
   ctx.save();
   ctx.translate(metrics.right_quad + metrics.quad_width, metrics.height - metrics.top_quad);
@@ -5637,6 +5657,10 @@ var orient_desc = ["upstream / same strand", "downstream / same strand",
     "upstream / secondary palindromic", "upstream / primary palindromic", 
     "downstream / primary palindromic", "downstream / secondary palindromic", 
     "all / both palindromic"];
+if (!alphabet.has_complement()) {
+  orient_names = ["up", "dn"];
+  orient_desc = ["upstream", "downstream"];
+}
 
 var DelayLogoTask = function(logo, canvas) {
   "use strict";
@@ -5651,10 +5675,9 @@ DelayLogoTask.prototype.run = function () {
   draw_logo_on_canvas(this.logo, this.canvas);
 };
 
-function make_logo(canvas, motif, rc) {
+function make_logo(canvas, motif) {
   var pspm;
   pspm = new Pspm(motif.pwm, motif.id, motif.ltrim, motif.rtrim, motif.nsites);
-  if (rc) pspm.reverse_complement(alphabet);
   var logo = new Logo(alphabet);
   logo.add_pspm(pspm, 0);
   canvas.width = 0; // allow any width
@@ -5957,7 +5980,7 @@ function make_pri_table() {
     row = pri_row.cloneNode(true);
     row.querySelector(".pri_db").appendChild(document.createTextNode(data.primary_dbs[primary.db].name));
     row.querySelector(".pri_name").appendChild(make_name(primary, false, true));
-    make_logo(row.querySelector(".pri_logo"), primary, false);
+    make_logo(row.querySelector(".pri_logo"), primary);
     row.querySelector(".pri_nlist").appendChild(document.createTextNode(secondaries.length));
     row_mlist = row.querySelector(".pri_list");
     for (j = 0; j < secondaries.length; j++) {
@@ -6153,7 +6176,7 @@ function update_selected_secondary(manager) {
   _set_text(manager.block.querySelector(".sa_gap"), best_sp.bin);
   _set_text(manager.block.querySelector(".sa_orient"), orient_desc[best_sp.orient]);
   // fill in the secondary logo
-  make_logo(manager.block.querySelector(".sa_slogo_in"), manager.secondary.motif, false);
+  make_logo(manager.block.querySelector(".sa_slogo_in"), manager.secondary.motif);
   // get the spacings table
   table = manager.block.querySelector(".sa_spacings");
   // clear the table
@@ -6216,10 +6239,14 @@ function make_hover_handler(secondary) {
         logo = logo_1(alphabet, "", pspm);
         draw_logo_on_canvas(logo, canvas, false, 0.5);
         // draw RC motif
-        pspm.reverse_complement(alphabet);
         canvas = $("logo_popup_canvas_rc");
-        logo = logo_1(alphabet, "", pspm);
-        draw_logo_on_canvas(logo, canvas, false, 0.5);
+        if (alphabet.has_complement()) {
+          pspm.reverse_complement(alphabet);
+          logo = logo_1(alphabet, "", pspm);
+          draw_logo_on_canvas(logo, canvas, false, 0.5);
+        } else {
+          canvas.style.display = "none"; 
+        }
         // record the displayed motif
         make_hover_handler.motif_idx = secondary.idx;
         make_hover_handler.timer = null;
@@ -6546,6 +6573,10 @@ function make_spacing_analysis() {
   var template, container, block, checkbox, label;
   var primary, orient, i, nmotifs;
   var manager;
+  // hide things when no reverse complement avaliable
+  if (alphabet.has_complement()) {
+    document.getElementsByTagName('body')[0].className += " revcomp";
+  }
   // count total motifs so we can do E-value conversions
   nmotifs = 0;
   for (i = 0; i < data.secondary_dbs.length; i++) {
@@ -6588,7 +6619,7 @@ function make_spacing_analysis() {
     // set the name
     block.querySelector(".sa_primary_name").appendChild(make_name(primary.motif));
     // make the logo
-    make_logo(block.querySelector(".sa_plogo_in"), primary.motif, false);
+    make_logo(block.querySelector(".sa_plogo_in"), primary.motif);
     // setup options
     setup_filter_sort(manager, i);
     setup_highlight(manager, i);
@@ -7039,6 +7070,19 @@ div.pop_close_sec {
   margin-top: 5px;
 }
 
+table.hide_advanced tr.advanced {
+  display: none;
+}
+span.show_more {
+  display: none;
+}
+table.hide_advanced span.show_more {
+  display: inline;
+}
+table.hide_advanced span.show_less {
+  display: none;
+}
+
 
 /*****************************************************************************
  * Program logo styling
@@ -7121,7 +7165,7 @@ table.th_ul th {
   font-family: Georgia, "Times New Roman", Times, serif;
 }
 
-table.th_ul th > span {
+table.th_ul th > span.th_ul {
   display: block;
   border-bottom: 1px solid #CCCCCC;
   margin-right: 3px;
@@ -7134,6 +7178,10 @@ div.ml {
   line-height: 1.8em;
   height: 3.6em;
   overflow-y: auto;
+}
+
+body:not(.revcomp) .revcomp {
+  visibility: hidden;
 }
 
 
@@ -7331,6 +7379,20 @@ table.sa_summary tr td {
  overflow-x: hidden
 }
 
+span.sec_best, span.sec_all {
+  display: none;
+}
+td.best span.sec_best, td.all span.sec_all {
+  display: inline;
+}
+
+span.xalph_true, span.xalph_false {
+  display: none;
+}
+td.convert span.xalph_true, td.no_convert span.xalph_false {
+  display: inline;
+}
+
     </style>
   </head>
   <body data-scrollpad="true">
@@ -7488,6 +7550,24 @@ table.sa_summary tr td {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_sa_minscore">
+      <p>The minimum score accepted as a match to either the primary or secondary motif.  This value
+        can greatly affect the results of SpaMo.  If it is too high, there will be no
+        matches to the primary motif.  If too low, sequences with non-significant matches
+        to the primary and/or secondary motif will reduce the effectiveness of the spacing analysis.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sa_margin">
+      <p> The distance either side of the primary motif site which makes up the region that 
+        can contain the secondary motif site. Additionally it is the minimum gap between 
+        the primary motif site and the edge of the sequence. These constraints mean that 
+        input sequences shorter than the trimmed length of the primary motif plus two 
+        times the margin size can not be used by SpaMo.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_sa_spacings">
       <p>A histogram showing the counts for the orientation with the best spacing.</p>
       <p>The significant spacings are highlighted in red.</p>
@@ -7550,7 +7630,9 @@ table.sa_summary tr td {
     </div>
 
     <div class="pop_content" id="pop_spacings">
-      <p>The details of the significant spacings.</p>
+      <p>This table shows the details of the significant spacings between the primary motif
+      and the secondary motif currently selected in the "Secondaries" section, below.
+      Click on a row in this table to select a particular spacing for detailed analysis.</p>
       <dl>
       <dt>Gap</dt> 
       <dd>is the space between the primary and secondary motifs where a value 
@@ -7618,6 +7700,31 @@ table.sa_summary tr td {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_secondaries">
+      <p>Click on a row in this table to select one of the significant
+      secondary motifs for detailed analysis.
+      The details of the significant spacings between the primary motif
+      and the secondary motif you select here will be displayed in the
+      table and plots above.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_filter">
+      <p>Specify which secondary motifs to display in the Secondaries table
+	by checking one or more of the tick boxes below and then entering
+        filter criteria.  Then click "Update" to refresh the view of the
+        Secondaries table.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sort">
+      <p>Specify the order in which secondary motifs are displayed in the Secondaries table
+	by selecting a sorting criteria in the menu below.
+        Then click "Update" to refresh the view of the
+        Secondaries table.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- }}} -->
 
     <!-- logo popup -->
@@ -7654,6 +7761,7 @@ table.sa_summary tr td {
         class="jump" href="#sequence_dbs">Sequence Database</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#secondary_dbs">Secondary Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#spacings">Spacing Analysis</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="#inputs_sec">Inputs and Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#program">Program information</a>
     </div>
 
@@ -7721,7 +7829,7 @@ table.sa_summary tr td {
 
     <div id="secondary_dbs" class="header">
       <h2>Secondary Motif Databases</h2>
-      <span><a href="#spacings">Next</a> <a href="#sequence_dbs">Previous</a> <a href="#">Top</a></span>
+      <span><a href="#inputs_sec">Next</a> <a href="#sequence_dbs">Previous</a> <a href="#">Top</a></span>
     </div>
     <div class="box">
       <table id="sdb_tbl" class="th_ul">
@@ -7747,17 +7855,121 @@ table.sa_summary tr td {
     </div>
     <script>make_sdb_table();</script>
 
+    <div id="inputs_sec" class="header">
+      <h2>Settings</h2>
+      <span><a href="#spacings">Next</a> <a href="#secondary_dbs">Previous</a> <a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <table id="tbl_settings" class="inputs hide_advanced">
+	<tr>
+	  <th>Match Score Threshold <div class="help" data-topic="pop_sa_minscore"></div> &nbsp;&nbsp;</th>
+	  <td id="opt_minscore"></td>
+	</tr>
+	<tr>
+	  <th>Margin size <div class="help" data-topic="pop_sa_margin"></div> </th>
+	  <td id="opt_margin"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Width of histogram bins</th>
+	  <td id="opt_bin"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Significance computed up to this distance &nbsp;&nbsp;</th>
+	  <td id="opt_range"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Secondary match handling</th>
+	  <td id="opt_usebestsec">
+	    <span class="sec_best">Count only the best secondary match above the score threshold</span>
+	    <span class="sec_all">Count all secondary matches above the match score threshold</span>
+	  </td>
+	</tr>
+	<tr class="advanced">
+	  <th>Maximum allowed sequence identity</th>
+	  <td id="opt_shared"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Odds ratio for redundancy heuristic</th>
+	  <td id="opt_odds"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Bin <i>p</i>-value cutoff</th>
+	  <td id="opt_cutoff"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Secondary motif <i>E</i>-value cutoff</th>
+	  <td id="opt_evalue"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Overlapping bases for redundancy check</th>
+	  <td id="opt_overlap"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Fraction of sites for redundancy check</th>
+	  <td id="opt_joint"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Pseudocount added to motifs</th>
+	  <td id="opt_pseudo"></td>
+	</tr>
+	<!-- bgfile -->
+	<tr class="advanced">
+	  <th>Bit threshold for trimming motif edges</th>
+	  <td id="opt_trim"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Primary and secondary motif alphabets</th>
+	  <td id="opt_xalph">
+	    <span class="xalph_true">Converting secondary alphabet to primary</span>
+	    <span class="xalph_false">Primary and secondary alphabets must match</span>
+	  </td>
+	</tr>
+	<tr class="advanced">
+	  <th>Random number seed</th>
+	  <td id="opt_numgen"></td>
+	</tr>
+	<tr>
+	  <td colspan="2" style="text-align: center">
+	    <a href="javascript:toggle_class(document.getElementById('tbl_settings'), 'hide_advanced')">
+	      <span class="show_more">Show Advanced Settings</span>
+	      <span class="show_less">Hide Advanced Settings</span>
+	    </a>
+	  </td>
+	</tr>
+      </table>
+      <script>
+      {
+	$("opt_minscore").textContent = data.options.seq_min_hit_score + " (bits)";
+	$("opt_margin").textContent = data.options.margin;
+	$("opt_bin").textContent = data.options.bin_size;
+	$("opt_range").textContent = data.options.bin_pvalue_calc_range;
+	$("opt_usebestsec").className = data.options.use_best_secondary ? "best" : "all";
+	$("opt_shared").textContent = data.options.seq_max_shared_fract;
+	$("opt_odds").textContent = data.options.seq_odds_ratio;
+	$("opt_cutoff").textContent = data.options.bin_pvalue_cutoff;
+	$("opt_evalue").textContent = data.options.motif_evalue_cutoff;
+	$("opt_overlap").textContent = data.options.redundant_overlap;
+	$("opt_joint").textContent = data.options.redundant_joint;
+	$("opt_pseudo").textContent = data.options.motif_pseudocount;
+	// bgfile
+	$("opt_trim").textContent = data.options.motif_trim;
+	$("opt_xalph").className = data.options.xalph ? "convert" : "no_convert";
+	$("opt_numgen").textContent = data.options.seed;
+      }
+      </script>
+    </div>
+
     <div id="spacings">
       <div id="tmpl_primary">
         <div class="header">
           <h2>Spacing Analysis for <span class="sa_primary_name"></span></h2>
-          <span><a href="#program">Next</a> <a href="#secondary_dbs">Previous</a> <a href="#">Top</a></span>
+          <span><a href="#program">Next</a> <a href="#inputs_sec">Previous</a> <a href="#">Top</a></span>
         </div>
         <div class="box">
           <div>
             <table class="sa_summary">
               <tr>
-                <th>Name:</th>
+                <th>Primary Motif:</th>
                 <td><span class="sa_name"></span> <div class="help" data-topic="pop_sa_name"></div></td>
                 <th>Cluster:</th>
                 <td><span class="sa_cluster"></span> <div class="help" data-topic="pop_sa_cluster"></div></td>
@@ -7796,12 +8008,12 @@ table.sa_summary tr td {
               <thead>
                 <tr>
                   <th></th>
-                  <th><span>Alignment <div class="help" data-topic="pop_alignment_logos"></div></span></th>
+                  <th><span class="th_ul">Alignment <div class="help" data-topic="pop_alignment_logos"></div></span></th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th>Up+</th>
+                  <th>Up<span class="revcomp">+</span></th>
                   <td>
                     <div class="overlink">
                       <span class="top"><a class="sa_align_up_pos_eps">Download as EPS</a></span>
@@ -7812,7 +8024,7 @@ table.sa_summary tr td {
                     </div>
                   </td>
                 </tr>
-                <tr>
+                <tr class="revcomp">
                   <th>Up-</th>
                   <td>
                     <div class="overlink">
@@ -7825,7 +8037,7 @@ table.sa_summary tr td {
                   </td>
                 </tr>
                 <tr>
-                  <th>Dn+</th>
+                  <th style="white-space:nowrap">Dn<span class="revcomp">+</span></th>
                   <td>
                     <div class="overlink">
                       <span class="top"><a class="sa_align_dn_pos_eps">Download as EPS</a></span>
@@ -7836,7 +8048,7 @@ table.sa_summary tr td {
                     </div>
                   </td>
                 </tr>
-                <tr>
+                <tr class="revcomp">
                   <th>Dn-</th>
                   <td>
                     <div class="overlink">
@@ -7912,10 +8124,10 @@ table.sa_summary tr td {
             </select>
             <a href="#" class="sa_contr_seqs_dl">Download</a>
           </div>
-          <h3>Secondaries</h3>
+          <h3>Secondaries <div class="help" data-topic="pop_secondaries"></div></h3>
           <div>
             <div class="box" style="float:right">
-              <h4>Filter</h4>
+              <h4>Filter <div class="help" data-topic="pop_filter"></div></h4>
               <div>
                 <input type="checkbox" class="sa_filter_chk_top">
                 <label class="sa_filter_lbl_top">Top</label>
@@ -7947,7 +8159,7 @@ table.sa_summary tr td {
                 <input type="text" class="sa_filter_ipt_gap" size="4" value="0-10" disabled>
               </div>
 
-              <h4>Sort</h4>
+              <h4>Sort <div class="help" data-topic="pop_sort"></div></h4>
               <div>
                 <label class="sa_sort_lbl">Sort by</label>
                 <select class="sa_sort">
@@ -7966,14 +8178,14 @@ table.sa_summary tr td {
             <table class="sa_table th_ul">
               <thead>
                 <tr>
-                  <th><span>Lock <div class="help" data-topic="pop_sa_lock"></div></span></th>
-                  <th><span>ID <div class="help" data-topic="pop_sa_id"></div></span></th>
-                  <th><span>Name <div class="help" data-topic="pop_sa_alt"></div></span></th>
-                  <th><span>Cluster <div class="help" data-topic="pop_sa_cluster"></div></span></th>
-                  <th><span>E-value <div class="help" data-topic="pop_sa_evalue"></div></span></th>
-                  <th><span>Best Gap <div class="help" data-topic="pop_sa_gap"></div></span></th>
-                  <th><span>Best Orientation <div class="help" data-topic="pop_sa_orient"></div></span></th>
-                  <th><span>Spacings <div class="help" data-topic="pop_sa_spacings"></div></span></th>
+                  <th><span class="th_ul">Lock <div class="help" data-topic="pop_sa_lock"></div></span></th>
+                  <th><span class="th_ul">ID <div class="help" data-topic="pop_sa_id"></div></span></th>
+                  <th><span class="th_ul">Name <div class="help" data-topic="pop_sa_alt"></div></span></th>
+                  <th><span class="th_ul">Cluster <div class="help" data-topic="pop_sa_cluster"></div></span></th>
+                  <th><span class="th_ul">E-value <div class="help" data-topic="pop_sa_evalue"></div></span></th>
+                  <th><span class="th_ul">Best Gap <div class="help" data-topic="pop_sa_gap"></div></span></th>
+                  <th><span class="th_ul">Best Orientation <div class="help" data-topic="pop_sa_orient"></div></span></th>
+                  <th><span class="th_ul">Spacings <div class="help" data-topic="pop_sa_spacings"></div></span></th>
                 </tr>
               </thead>
             </table>

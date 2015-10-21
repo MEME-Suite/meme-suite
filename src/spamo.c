@@ -146,92 +146,92 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    spamo [options] <sequences> <primary motif> <secondary motifs>+\n"
     "Options:\n"
     "    -o <directory>   create the directory and write output files in it;\n"
-    "                      not compatible with -oc\n\n"
+    "                       not compatible with -oc\n"
     "    -oc <directory>  create the directory but if it already exists allow\n"
-    "                      overwriting the contents; default: spamo_out\n\n"
-    "    -eps             output histograms in eps format; usable with -png\n\n"
-    "    -png             output histograms in png format; usable with -eps\n\n"
-    "    -dumpseqs        dump matching trimmed sequences to output files;\n"
-    "                      matches are initially in sequence name order;\n"
-    "                      see documentation for column descriptions\n\n"
-    "    -dumpsigs        same as above except only secondary matches in\n"
-    "                      in significant bins are dumped\n"
-    "                      matches are initially in sequence name order;\n"
-    "                      see documentation for column descriptions\n\n"
-    "    -numgen <seed>   specify the random seed for initializing the pseudo-\n"
-    "                      random number generator used in breaking ties;\n"
-    "                      the seed is included in the output so experiments\n"
-    "                      can be repeated; special value 'time' seeds to the\n"
-    "                      system clock; default: 1\n\n"
-    "    -margin <size>   edge margin excluded for primary motif matches and\n"
-    "                      the maximum distance from the primary motif to the\n"
-    "                      secondary motif; default: 150\n\n"
+    "                       overwriting the contents; default: spamo_out\n"
     "    -minscore <valu> the minimum score (bits) to accept as a motif match;\n"
-    "                      default: 7\n"
-    "                      Note: if <valu> is between 0 and -1, then the\n"
-    "                      minimum score is set to: -<valu>*pwm_maximum_score\n\n"
-    "    -usebestsec      use only the best match of the secondary motif;\n"
-    "                      default: count all secondary matches above the\n"
-    "                      score match threshold in the margins around the\n"
-    "                      primary motif match\n\n"
-    "    -bin <size>      size of bins used for output; default: 1\n\n"
+    "                       default: 7\n"
+    "                       Note: if <valu> is in the range [-1, 0), then the\n"
+    "                       minimum score is set to: -<valu>*pwm_maximum_score\n"
+    "    -margin <size>   edge margin excluded for primary motif matches and\n"
+    "                       the maximum distance from the primary motif to the\n"
+    "                       secondary motif; default: 150\n"
+    "    -bin <size>      size of bins used for output; default: 1\n"
     "    -range <size>    the range from the primary to include in significance\n"
-    "                      tests; default: 150\n\n"
+    "                       tests; default: 150\n"
+    "    -usebestsec      use only the best match of the secondary motif;\n"
+    "                       default: count all secondary matches above the\n"
+    "                       score match threshold in the margins around the\n"
+    "                       primary motif match\n"
     "    -shared <fract>  fraction of shared trimmed sequence content that\n"
-    "                      is required to exclude the sequence as redundant;\n"
-    "                      set <fract> to 0 to skip sequence redundancy check;\n"
-    "                      default: 0.5\n\n"
+    "                       is required to exclude the sequence as redundant;\n"
+    "                       set <fract> to 0 to skip sequence redundancy check;\n"
+    "                       default: 0.5\n"
     "    -odds <odds>     odds ratio used for speedup of the redundant\n"
-    "                      sequence check; low values may cause some \n"
-    "                      redundant sequences to be missed; set <odds>\n"
-    "                      to 0 to do full-length check;\n"
-    "                      default: 20\n\n"
+    "                       sequence check; low values may cause some \n"
+    "                       redundant sequences to be missed; set <odds>\n"
+    "                       to 0 to do full-length check;\n"
+    "                       default: 20\n"
     "    -cutoff <pvalue> cutoff for spacings to be considered significant;\n"
-    "                      default: 0.05\n\n"
+    "                       default: 0.05\n"
     "    -evalue <evalue> minimum E-value for printing secondary motifs;\n"
-    "                      default: 10\n\n"
+    "                       default: 10\n"
     "    -overlap <size>  number of bases that the most significant spacing\n"
-    "                      must overlap before further redundancy testing is\n"
-    "                      done; default: 2\n\n"
+    "                       must overlap before further redundancy testing is\n"
+    "                       done; default: 2\n"
     "    -joint <fract>   fraction of sites making up the most significant\n"
-    "                      spacing that must be in both sets for the less\n"
-    "                      significant motif to be considered redundant;\n "
-    "                      default: 0.5\n\n"
+    "                       spacing that must be in both sets for the less\n"
+    "                       significant motif to be considered redundant;\n"
+    "                       default: 0.5\n"
     "    -pseudo <count>  pseudocount added to loaded motifs;\n"
-    "                      default: 0.1\n\n"
+    "                       default: 0.1\n"
     "    -bgfile <file>   file containing background frequency information\n"
-    "                      used to apply pseudocounts to motifs and create the\n"
-    "                      scoring matricies; default: calculate from sequences\n"
+    "                       used to apply pseudocounts to motifs and create the\n"
+    "                       scoring matricies; default: calculate from sequences\n"
     "    -trim <bits>     trim the edges of motifs based on the information\n"
-    "                      content; positions on the edges with information\n"
-    "                      content less than bits will not be used in\n"
-    "                      scanning\n"
-    "                      default: 0.25\n\n"
-    "    -primary <name>  name of motif to select as the primary motif;\n"
-    "                      overrides -primaryi\n\n"
-    "    -primaryi <num>  index of motif to select as the primary motif\n"
-    "                      counting from 1; default: 1\n\n"
-    "    -keepprimary     by default all occurrences of the primary other\n"
-    "                      than the chosen one are erased to reduce the\n"
-    "                      number of motifs whose apparent enrichment is due\n"
-    "                      to multiple occurrences of the primary motif. If\n"
-    "                      the same file is specified for the primary and\n"
-    "                      secondary motifs, then this option will override\n"
-    "                      erasing and primary-primary spacings will be\n"
-    "                      analyzed.\n\n"
+    "                       content; positions on the edges with information\n"
+    "                       content less than bits will not be used in\n"
+    "                       scanning\n"
+    "                       default: 0.25\n"
     "    -xalph           Convert the alphabet of the secondary motif databases\n"
-    "                      to the alphabet of the primary motif\n"
-    "                      assuming the core symbols of the secondaries motif\n"
-    "                      alphabet are a subset; default: reject differences\n\n"
+    "                       to the alphabet of the primary motif\n"
+    "                       assuming the core symbols of the secondaries motif\n"
+    "                       alphabet are a subset; default: reject differences\n"
+    "    -numgen <seed>   specify the random seed for initializing the pseudo-\n"
+    "                       random number generator used in breaking ties;\n"
+    "                       the seed is included in the output so experiments\n"
+    "                       can be repeated; special value 'time' seeds to the\n"
+    "                       system clock; default: 1\n"
+    "    -primary <name>  name of motif to select as the primary motif;\n"
+    "                       overrides -primaryi\n"
+    "    -primaryi <num>  index of motif to select as the primary motif\n"
+    "                       counting from 1; default: 1\n"
+    "    -keepprimary     by default all occurrences of the primary other\n"
+    "                       than the chosen one are erased to reduce the\n"
+    "                       number of motifs whose apparent enrichment is due\n"
+    "                       to multiple occurrences of the primary motif. If\n"
+    "                       the same file is specified for the primary and\n"
+    "                       secondary motifs, then this option will override\n"
+    "                       erasing and primary-primary spacings will be\n"
+    "                       analyzed.\n"
     "    -inc <pattern>   name pattern to select as secondary motif; may be\n"
-    "                      repeated; default: all motifs are used\n\n"
+    "                       repeated; default: all motifs are used\n"
     "    -exc <pattern>   name pattern to exclude as secondary motif; may be\n"
-    "                      repeated; default: all motifs are used\n\n"
-    "    -text            output text file only (no HTML or XML)\n\n"
-    "    -help            print this usage message\n\n"
+    "                       repeated; default: all motifs are used\n"
+    "    -text            output text file only (no HTML or XML)\n"
+    "    -eps             output histograms in eps format; usable with -png\n"
+    "    -png             output histograms in png format; usable with -eps\n"
+    "    -dumpseqs        dump matching trimmed sequences to output files;\n"
+    "                       matches are initially in sequence name order;\n"
+    "                       see documentation for column descriptions\n"
+    "    -dumpsigs        same as above except only secondary matches in\n"
+    "                       in significant bins are dumped\n"
+    "                       matches are initially in sequence name order;\n"
+    "                       see documentation for column descriptions\n"
+    "    -help            print this usage message\n"
     "    -verbosity <v>   set the verbosity of the output: 1 (quiet) - 5 (dump);\n"
-    "                      default: 2 (normal)\n\n"
-    "    -version         print the version and exit\n\n"
+    "                       default: 2 (normal)\n"
+    "    -version         print the version and exit\n"
     "Description:\n"
     "    SpaMo looks for significant spacings between a primary motif and\n"
     "    each motif in a library of secondary motifs.\n";
@@ -653,6 +653,7 @@ static void calculate_trimmed_filtered_sequences(
 
     if (bg_match_prob >= options->sequence_similarity) 
       die("Value of -shared (%.2f) must be greater than expected similarity (%.2f).\n", options->sequence_similarity, bg_match_prob);
+
     // Lookup-table for the mininum number of matches required at each length to be too similar.
     // Value is the number of minimum number matching positions for the desired odds ratio.
     double p1 = bg_match_prob;
@@ -1530,20 +1531,25 @@ void output_html(
   // output options
   jsonwr_property(json, "options");
   jsonwr_start_object_value(json);
-  jsonwr_lng_prop(json, "seed", options->prng_seed);
+  jsonwr_dbl_prop(json, "seq_min_hit_score", options->score_threshold);
   jsonwr_lng_prop(json, "margin", options->margin);
   jsonwr_lng_prop(json, "bin_size", options->bin);
   jsonwr_lng_prop(json, "bin_pvalue_calc_range", options->test_range);
-  jsonwr_dbl_prop(json, "bin_pvalue_cutoff", options->pvalue_cutoff);
-  jsonwr_dbl_prop(json, "motif_evalue_cutoff", options->motif_evalue_cutoff);
+  jsonwr_lng_prop(json, "use_best_secondary", options->use_best_secondary);
   jsonwr_dbl_prop(json, "seq_max_shared_fract", options->sequence_similarity);
   jsonwr_dbl_prop(json, "seq_odds_ratio", options->odds);
-  jsonwr_dbl_prop(json, "seq_min_hit_score", options->score_threshold);
+  jsonwr_dbl_prop(json, "bin_pvalue_cutoff", options->pvalue_cutoff);
+  jsonwr_dbl_prop(json, "motif_evalue_cutoff", options->motif_evalue_cutoff);
   jsonwr_lng_prop(json, "redundant_overlap", options->overlap);
   jsonwr_dbl_prop(json, "redundant_joint", options->joint);
   jsonwr_dbl_prop(json, "motif_pseudocount", options->pseudocount);
+  jsonwr_str_prop(json, "bgfile", options->bg_filename ? options->bg_filename : "");
   jsonwr_dbl_prop(json, "motif_trim", options->trim_bit_threshold);
+  jsonwr_lng_prop(json, "xalph", options->xalph);
+  jsonwr_dbl_prop(json, "seed", options->prng_seed);
+  // Not an input 
   jsonwr_lng_prop(json, "bin_max", bin_max);
+  //
   jsonwr_end_object_value(json);
   // output alphabet
   alph = get_motif_alph(primary_motif);

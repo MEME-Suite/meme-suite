@@ -1935,7 +1935,7 @@ int main(int argc, char **argv)
     usage:
     fprintf(
       stderr,
-      "USAGE: fitevd <q> [options]\n\n"
+      "Usage: fitevd <q> [options]\n\n"
     );
     fprintf(stderr, "\t<q>\t\tquery length; ignored for EXP and GCEXP\n");
     fprintf(

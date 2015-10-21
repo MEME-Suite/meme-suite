@@ -2504,7 +2504,8 @@ function draw_logo_on_canvas(logo, canvas, show_names, scale) {
         }
       }
       var right_end = (offset + pspm.get_motif_length()) * logo.get_xlate_nsyms();
-      var right_start = right_end - (pspm.get_left_trim() * logo.get_xlate_nsyms());
+      //var right_start = right_end - (pspm.get_left_trim() * logo.get_xlate_nsyms());
+      var right_start = right_end - (pspm.get_right_trim() * logo.get_xlate_nsyms());
       var right_divider = true;
       if (right_end < logo.get_xlate_start() || right_start > logo.get_xlate_end()) {
         // no overlap
@@ -2520,7 +2521,7 @@ function draw_logo_on_canvas(logo, canvas, show_names, scale) {
           right_end = logo.get_xlate_end();
         }
         right_start -= logo.get_xlate_start();
-        right_end -= logo.get_xlate_end();
+        right_end -= logo.get_xlate_start();
         if (right_end < right_start) {
           right_start = 0;
           right_end = 0;

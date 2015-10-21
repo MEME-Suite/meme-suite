@@ -274,7 +274,7 @@ void init_meme(
  // print the command line 
   argv[0] = "";
   DO_STANDARD_COMMAND_LINE(1,
-    USAGE(USAGE:\n\tmeme\t<dataset> [optional arguments]\n);
+    USAGE(Usage:\tmeme\t<dataset> [optional arguments]\n);
     NON_SWITCH(1, <dataset> \t\tfile containing sequences in FASTA format\n,
       switch (i++) {
         case 1: datafile = _OPTION_; break;

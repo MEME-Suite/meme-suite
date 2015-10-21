@@ -146,7 +146,7 @@ int main
 
   // Define the usage message.
   char      usage[400] = "";
-  strcat(usage, "USAGE: empirical-qvalue [options] <observed scores> <null scores>\n");
+  strcat(usage, "Usage: empirical-qvalue [options] <observed scores> <null scores>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --good-score high|low (default=high)\n");

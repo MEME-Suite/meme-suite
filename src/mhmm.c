@@ -97,7 +97,7 @@ static void process_command_line(
 
   // Define the usage message.
   char *usage = 
-    "USAGE: mhmm [options] <MEME file>\n"
+    "Usage: mhmm [options] <MEME file>\n"
     "\n"
     "   Options:\n"
     "     --type [linear|complete|star] (default=linear)\n"

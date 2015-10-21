@@ -69,7 +69,7 @@ static void process_command_line(
 
   // Define the usage message.
   options->usage =
-    "USAGE: create-priors [options] --seq-size <size> <wiggle file>\n"
+    "Usage: create-priors [options] --seq-size <size> <wiggle file>\n"
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"

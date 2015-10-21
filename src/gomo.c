@@ -1566,7 +1566,7 @@ void process_cmd_line(
 
   // Define the usage message.
   char usage[] =
-    "USAGE: gomo [options] <GO-term database> <scoring file>+\n"
+    "Usage: gomo [options] <GO-term database> <scoring file>+\n"
     "\n"
     "   Options:\n"
     "     --o <output dir>      name of the directory for output. Will not replace\n" 

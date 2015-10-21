@@ -247,3 +247,17 @@ table.sa_summary tr td {
  width: 500px;
  overflow-x: hidden
 }
+
+span.sec_best, span.sec_all {
+  display: none;
+}
+td.best span.sec_best, td.all span.sec_all {
+  display: inline;
+}
+
+span.xalph_true, span.xalph_false {
+  display: none;
+}
+td.convert span.xalph_true, td.no_convert span.xalph_false {
+  display: inline;
+}

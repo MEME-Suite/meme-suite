@@ -24,7 +24,7 @@ int main
 
   // Parse the command line.
   if (argc != 4) {
-    fprintf(stderr, "USAGE: reduce-alignment <start> <width> <alignment>\n");
+    fprintf(stderr, "Usage: reduce-alignment <start> <width> <alignment>\n");
     exit(1);
   }
   int start_position = atoi(argv[1]);

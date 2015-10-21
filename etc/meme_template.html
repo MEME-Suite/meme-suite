@@ -713,21 +713,21 @@
       {
         $("opt_mod").className = data.options.mod;
         $("opt_strand").className = (meme_alphabet.has_complement() ? (data.options.revcomp ? "both" : "given") : "none");
-        $("opt_nmotifs").innerHTML = data.options.nmotifs;
-        $("opt_evt").innerHTML = (typeof data.options.evt === "number" ? data.options.evt : "no limit");
-        $("opt_minw").innerHTML = data.options.minw;
-        $("opt_maxw").innerHTML = data.options.maxw;
-        $("opt_minsites").innerHTML = data.options.minsites;
-        $("opt_maxsites").innerHTML = data.options.maxsites;
-        $("opt_wnsites").innerHTML = data.options.wnsites;
+        $("opt_nmotifs").textContent = data.options.nmotifs;
+        $("opt_evt").textContent = (typeof data.options.evt === "number" ? data.options.evt : "no limit");
+        $("opt_minw").textContent = data.options.minw;
+        $("opt_maxw").textContent = data.options.maxw;
+        $("opt_minsites").textContent = data.options.minsites;
+        $("opt_maxsites").textContent = data.options.maxsites;
+        $("opt_wnsites").textContent = data.options.wnsites;
         $("opt_spmap").className = data.options.spmap;
-        $("opt_spfuzz").innerHTML = data.options.spfuzz;
+        $("opt_spfuzz").textContent = data.options.spfuzz;
         $("opt_prior").className = data.options.prior;
-        $("opt_b").innerHTML = data.options.b;
-        $("opt_maxiter").innerHTML = data.options.maxiter;
-        $("opt_distance").innerHTML = data.options.distance;
-        $("opt_wg").innerHTML = data.options.wg;
-        $("opt_ws").innerHTML = data.options.ws;
+        $("opt_b").textContent = data.options.b;
+        $("opt_maxiter").textContent = data.options.maxiter;
+        $("opt_distance").textContent = data.options.distance;
+        $("opt_wg").textContent = data.options.wg;
+        $("opt_ws").textContent = data.options.ws;
         $("opt_noendgaps").className = (data.options.noendgaps ? "on" : "off");
         $("opt_substring").className = (data.options.substring ? "on" : "off");
       }

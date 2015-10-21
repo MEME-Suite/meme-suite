@@ -897,7 +897,7 @@ static void process_command_line(
 
   // Define the usage message.
   char usage[] =
-    "USAGE: beadstring [options] <motif file> <sequence file>\n"
+    "Usage: beadstring [options] <motif file> <sequence file>\n"
      "\n"
      "   Options related to input and output:\n"
      "     --bgfile <background file>\n"

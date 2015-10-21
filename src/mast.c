@@ -1802,7 +1802,7 @@ static void usage(char *format, ...) {
   va_list argp;
   char *usage = 
     "\n"
-    "USAGE: mast [options] <motif file> <sequence file>\n"
+    "Usage: mast [options] <motif file> <sequence file>\n"
     "\n"
     "   Options:\n"
     "     -bfile <bf>    read background frequencies from <bf>\n"
@@ -1810,7 +1810,7 @@ static void usage(char *format, ...) {
     "     -o <dir>       directory to output mast results\n"
     "     -oc <dir>      directory to output mast results with overwriting allowed\n"
     "     -hit_list      print only a list of non-overlapping hits to stdout\n"
-    "     -remcorr      remove highly correlated motifs from query\n"
+    "     -remcorr       remove highly correlated motifs from query\n"
     "     -m <id>        use only motif(s) named <id> (overrides -mev);\n"
     "                      can be repeated\n"
     "     -mi <m>        use only motif(s) numbered <m> (overrides -mev);\n"

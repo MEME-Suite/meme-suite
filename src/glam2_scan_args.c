@@ -31,7 +31,7 @@ Main options (default settings):\n\
 }
 
 static void help(void) {
-  die("\
+  fprintf(stderr, "\
 Usage: glam2scan [options] alphabet my_motif.glam2 my_seqs.fa\n\
 Alphabets: p = proteins, n = nucleotides, other = alphabet file\n\
 Options (default settings):\n\
@@ -48,6 +48,7 @@ Options (default settings):\n\
 -d: Dirichlet mixture file\n\
 -v: print version and exit (also accepts --version)\n\
 ", default_output_dirname, n_def, D_def, E_def, I_def, J_def);
+  exit(0);
 }
 
 void getargs(args *a, int argc, char **argv) {

@@ -341,9 +341,14 @@
           <tr>
             <td class='popt'>-minscore</td> 
             <td><span class="pdat">value</span></td>   
-            <td>The minimum score (bits) to accept as a motif match.
-            <b>Note:</b> If <span class="pdat">value</span> is between 0
-            and -1, then the minimum score is set to the absolute value
+            <td> The minimum score accepted as a match to either the primary or 
+             secondary motif.  This value can greatly affect the results of SpaMo.  
+             If it is too high, there will be no matches to the primary motif.  
+             If too low, sequences with non-significant matches
+             to the primary and/or secondary motif will reduce the effectiveness 
+             of the spacing analysis.
+            <b>Note:</b> If <span class="pdat">value</span> is in the range [-1,0)
+            then the minimum score is set to the absolute value
             of <span class="pdat">value</span> times
             the maximum possible match score.</td>
             <td>A minimum score of 7 bits is used.</td>

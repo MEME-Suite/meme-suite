@@ -31,11 +31,11 @@ static void usage(char *format, ...) {
 
   char *usage = 
     "Usage:\n" 
-    "    motif-shuffle-columns [options] <motif db>+\n"
+    "    motif-shuffle-columns [options] <motif db>+\n\n"
     "Options:\n"
     "    -o <file name>   output file name\n"
     "    -seed <seed>     pseudo-random number generator seed\n"
-    "    -help            print this usage message\n"
+    "    -help            print this usage message\n\n"
     "Description:\n"
     "    Creates motifs from the shuffled columns of the input motifs.\n";
 

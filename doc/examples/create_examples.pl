@@ -233,8 +233,8 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"spamo"}) {
     print "Creating SpaMo example\n";
     create_example(
-      ["spamo", "-oc", "spamo_example_output_files", "-png", "Klf1.fna", 
-        "Klf1.meme", "JASPAR_CORE_2014.meme"],
+      ["spamo", "-oc", "spamo_example_output_files", "-png", 
+        "Klf1.fna", "Klf1.meme", "JASPAR_CORE_2014.meme"],
       "spamo_example_output_files",
       [{method => "wget", url => $data."Klf1.fna"},
         {method => "wget", url => $data."Klf1.meme"},

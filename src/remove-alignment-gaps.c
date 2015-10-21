@@ -25,7 +25,7 @@ int main
 
   // Parse the command line.
   if (argc != 3) {
-    fprintf(stderr, "USAGE: remove-alignment-gaps <species> <alignment>\n");
+    fprintf(stderr, "Usage: remove-alignment-gaps <species> <alignment>\n");
     exit(1);
   }
   char* species = argv[1];

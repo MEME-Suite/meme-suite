@@ -1114,7 +1114,7 @@ void process_command_line(
 
     // Define the usage message.
     char *usage = 
-      "USAGE: mhmmscan [options] <HMM> <database>\n"
+      "Usage: mhmmscan [options] <HMM> <database>\n"
       "\n"
       "   Options:\n"
       "     --allow-weak-motifs\n"

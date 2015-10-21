@@ -125,7 +125,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
 
   // Define the usage message.
   options.usage =
-    "USAGE: fimo [options] <motif file> <sequence file>\n"
+    "Usage: fimo [options] <motif file> <sequence file>\n"
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"

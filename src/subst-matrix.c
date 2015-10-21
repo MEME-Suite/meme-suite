@@ -527,7 +527,7 @@ main(int argc, char **argv) {
   alph = alph_protein();
 
   // Define the usage message.
-  strcat(usage, "USAGE: subst_matrix [options] <score file>\n");
+  strcat(usage, "Usage: subst_matrix [options] <score file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --dna\n");

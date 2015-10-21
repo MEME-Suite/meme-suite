@@ -626,7 +626,7 @@ int main
 
   // Define the usage message.
   char      usage[400] = "";
-  strcat(usage, "USAGE: ranksum_test [options] <n> <p> <r>\n");
+  strcat(usage, "Usage: ranksum_test [options] <n> <p> <r>\n");
   strcat(usage, "\n");
   strcat(usage, "   <n> number of samples \n");
   strcat(usage, "   <p> number of positives\n");

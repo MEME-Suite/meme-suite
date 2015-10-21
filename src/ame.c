@@ -588,7 +588,7 @@ const char* rsc_get_usage() {
   // Define the usage message.
   //TODO: sprintf in default values
   return
-    "USAGE: ame [options] <sequence file> <motif file>+\n"
+    "Usage: ame [options] <sequence file> <motif file>+\n"
     "	  <sequence file> sorted sequences in FASTA format\n"
     "	  <motif> 	  motifs in MEME format\n"
     "\n"

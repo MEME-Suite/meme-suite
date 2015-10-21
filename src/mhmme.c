@@ -130,7 +130,7 @@ int main(int argc, char *argv[])
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcat(usage, "USAGE: mhmme [options] <HMM file>\n");
+  strcat(usage, "Usage: mhmme [options] <HMM file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --numseq <n>\n");
