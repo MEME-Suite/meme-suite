@@ -311,69 +311,6 @@ static void alph_sym_destroy(void* a_sym) {
 }
 
 /*
- * Compare 2 pointers to single symbols.
- * Order: letters < numbers < symbols
- */
-static int symbol_cmp(const void *v1, const void *v2) {
-  char c1, c2;
-  bool is_letter_1, is_letter_2, is_num_1, is_num_2;
-  c1 = *((const char*)v1);
-  c2 = *((const char*)v2);
-  // Are they letters? We want letters listed first!
-  is_letter_1 = ((c1 >= 'A' && c1 <= 'Z') || (c1 >= 'a' && c1 <= 'z'));
-  is_letter_2 = ((c2 >= 'A' && c2 <= 'Z') || (c2 >= 'a' && c2 <= 'z'));
-  if (is_letter_1) {
-    if (is_letter_2) {
-      return c1 - c2; // both are letters
-    } else {
-      return -1; // v1 is a letter (v2 is not)
-    }
-  } else if (is_letter_2) {
-    return 1; // v2 is a letter (v1 is not)
-  }
-  // Neither are letters, are they numbers? We want numbers listed before symbols!
-  is_num_1 = (c1 >= '0' && c1 <= '9');
-  is_num_2 = (c2 >= '0' && c2 <= '9');
-  if (is_num_1) {
-    if (is_num_2) {
-      return c1 - c2; // both are numbers
-    } else {
-      return -1; // v1 is a number (v2 must be a symbol)
-    }
-  } else if (is_num_2) {
-    return 1; // v2 is a number (v1 must be a symbol)
-  }
-  // both must be a symbol
-  return c1 - c2;
-}
-
-/*
- * Compare NUL terminated symbol strings.
- * Order: length=1 < longest < shortest,  letters < numbers < symbols
- */
-static int symbol_str_cmp(const void *v1, const void *v2) {
-  int len1, len2, i;
-  len1 = strlen((const char*)v1);
-  len2 = strlen((const char*)v2);
-  if (len1 != len2) {
-    // we want core symbols to go first, followed by ambiguous, longest to shortest
-    if (len1 == 1) {
-      return -1;
-    } else if (len2 == 1) {
-      return 1;
-    } else {
-      return len2 - len1;
-    }
-  }
-  for (i = 0; i < len1; i++) {
-    if (((const char*)v1)[i] != ((const char*)v2)[i]) {
-      return symbol_cmp(((const char*)v1)+i, ((const char*)v2)+i);
-    }
-  }
-  return 0;
-}
-
-/*
  * alph_sym_p_compare
  * This compares 2 pointers to ALPH_SYM_T*.
  */
@@ -389,7 +326,7 @@ static int alph_sym_p_compare(const void *sym1_p, const void *sym2_p) {
     sym2_comprise_len = strlen(sym2->comprise);
     if (sym1_comprise_len == sym2_comprise_len) {
       for (i = 0; i < sym1_comprise_len; i++) {
-        cmp = symbol_cmp(sym1->comprise+i, sym2->comprise+i);
+        cmp = alph_sym_cmp(sym1->comprise+i, sym2->comprise+i);
         if (cmp != 0) return cmp;
       }
     } else if (sym1_comprise_len < sym2_comprise_len) {
@@ -403,11 +340,11 @@ static int alph_sym_p_compare(const void *sym1_p, const void *sym2_p) {
     return -1;
   }
   // compare symbol
-  cmp = symbol_cmp(&(sym1->symbol), &(sym2->symbol));
+  cmp = alph_sym_cmp(&(sym1->symbol), &(sym2->symbol));
   if (cmp != 0) return cmp;
   // compare complement
   if (sym1->complement != '\0' && sym2->complement != '\0') {
-    cmp = symbol_cmp(&(sym1->complement), &(sym2->complement));
+    cmp = alph_sym_cmp(&(sym1->complement), &(sym2->complement));
     if (cmp != 0) return cmp;
   } else if (sym1->complement != '\0') {
     return 1;
@@ -637,7 +574,7 @@ static bool sort_and_remove_duplicates(char *syms) {
   bool duplicate;
   nsyms = strlen(syms);
   if (nsyms <= 1) return false;
-  qsort(syms, nsyms, sizeof(char), symbol_cmp);
+  qsort(syms, nsyms, sizeof(char), alph_sym_cmp);
   duplicate = false;
   a = syms;
   b = syms+1;
@@ -755,10 +692,10 @@ ALPH_READER_T* alph_reader_create() {
   reader->state = STATE_HEADER;
   reader->version = 0;
   reader->alph_name = NULL;
-  reader->core = rbtree_create(symbol_str_cmp, rbtree_strcpy, free, NULL, NULL);
-  reader->all = rbtree_create(symbol_str_cmp, rbtree_strcpy, free, NULL, NULL);
-  reader->aliases = rbtree_create(symbol_str_cmp, rbtree_strcpy, free, NULL, cleanup_alias_list);
-  reader->merged = rbtree_create(symbol_str_cmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
+  reader->core = rbtree_create(alph_str_cmp, rbtree_strcpy, free, NULL, NULL);
+  reader->all = rbtree_create(alph_str_cmp, rbtree_strcpy, free, NULL, NULL);
+  reader->aliases = rbtree_create(alph_str_cmp, rbtree_strcpy, free, NULL, cleanup_alias_list);
+  reader->merged = rbtree_create(alph_str_cmp, rbtree_strcpy, free, NULL, alph_sym_destroy);
   reader->seen_lower_case = false;
   reader->seen_upper_case = false;
   reader->messages = linklst_create();
@@ -867,7 +804,7 @@ static void merge_aliases(ALPH_READER_T *reader) {
     }
     sym->aliases[j] = '\0';
     // sort the alt symbols
-    qsort(sym->aliases, rbtree_size(alts), sizeof(char), symbol_cmp);
+    qsort(sym->aliases, rbtree_size(alts), sizeof(char), alph_sym_cmp);
     // finally put the merged symbol into the lookup
     rbtree_put(reader->merged, rbtree_key(node), sym);
   }

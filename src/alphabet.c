@@ -30,6 +30,70 @@ const char *BGFREQ_RE = "^[[:space:]]*([a-zA-Z])[[:space:]]+"
     "([+]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)[[:space:]]*$";
 
 /*
+ * Compare two symbol characters.
+ * Takes in pointers to the symbols characters.
+ * Order: letters < numbers < symbols
+ */
+int alph_sym_cmp(const void *v1, const void *v2) {
+  char c1, c2;
+  bool is_letter_1, is_letter_2, is_num_1, is_num_2;
+  c1 = *((const char*)v1);
+  c2 = *((const char*)v2);
+  // Are they letters? We want letters listed first!
+  is_letter_1 = ((c1 >= 'A' && c1 <= 'Z') || (c1 >= 'a' && c1 <= 'z'));
+  is_letter_2 = ((c2 >= 'A' && c2 <= 'Z') || (c2 >= 'a' && c2 <= 'z'));
+  if (is_letter_1) {
+    if (is_letter_2) {
+      return c1 - c2; // both are letters
+    } else {
+      return -1; // v1 is a letter (v2 is not)
+    }
+  } else if (is_letter_2) {
+    return 1; // v2 is a letter (v1 is not)
+  }
+  // Neither are letters, are they numbers? We want numbers listed before symbols!
+  is_num_1 = (c1 >= '0' && c1 <= '9');
+  is_num_2 = (c2 >= '0' && c2 <= '9');
+  if (is_num_1) {
+    if (is_num_2) {
+      return c1 - c2; // both are numbers
+    } else {
+      return -1; // v1 is a number (v2 must be a symbol)
+    }
+  } else if (is_num_2) {
+    return 1; // v2 is a number (v1 must be a symbol)
+  }
+  // both must be a symbol
+  return c1 - c2;
+}
+
+/*
+ * Compare two NUL terminated symbol strings.
+ * Order: length=1 < longest < shortest,  letters < numbers < symbols
+ */
+int alph_str_cmp(const void *v1, const void *v2) {
+  int len1, len2, i;
+  len1 = strlen((const char*)v1);
+  len2 = strlen((const char*)v2);
+  if (len1 != len2) {
+    // we want core symbols to go first, followed by ambiguous, longest to shortest
+    if (len1 == 1) {
+      return -1;
+    } else if (len2 == 1) {
+      return 1;
+    } else {
+      return len2 - len1;
+    }
+  }
+  for (i = 0; i < len1; i++) {
+    if (((const char*)v1)[i] != ((const char*)v2)[i]) {
+      return alph_sym_cmp(((const char*)v1)+i, ((const char*)v2)+i);
+    }
+  }
+  return 0;
+}
+
+/*
  * alph_dna
  * Get the built-in DNA alphabet.
  */

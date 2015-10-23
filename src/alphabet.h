@@ -106,6 +106,18 @@ typedef struct bgcalc BGCALC_T;
 #define ALPH_CASE_INSENSITIVE 16
 
 /*
+ * Compare 2 pointers to single symbols.
+ * Order: letters < numbers < symbols
+ */
+int alph_sym_cmp(const void *v1, const void *v2);
+
+/*
+ * Compare two NUL terminated symbol strings.
+ * Order: length=1 < longest < shortest,  letters < numbers < symbols
+ */
+int alph_str_cmp(const void *v1, const void *v2);
+
+/*
  * alph_dna
  * Get the built-in DNA alphabet.
  */
