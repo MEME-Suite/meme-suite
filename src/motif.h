@@ -192,6 +192,13 @@ void clear_motif_trim
   (MOTIF_T *motif);
 
 /***********************************************************************
+ * Check the motif to see it it has any probabilities that are zero.
+ * Some algorithms can not handle motifs with probabilities that are zero.
+ ***********************************************************************/
+bool has_motif_zeros
+  (MOTIF_T *motif);
+
+/***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
 BOOLEAN_T have_motif

@@ -414,6 +414,25 @@ void clear_motif_trim
 }
 
 /***********************************************************************
+ * Check the motif to see it it has any probabilities that are zero.
+ * Some algorithms can not handle motifs with probabilities that are zero.
+ ***********************************************************************/
+bool has_motif_zeros
+  (MOTIF_T *motif)
+{
+  int row, col;
+  for (row = 0; row < get_num_rows(motif->freqs); row++) {
+    for (col = 0; col < get_num_cols(motif->freqs); col++) {
+      if (get_matrix_cell(row, col, motif->freqs) == 0) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+
+/***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
 BOOLEAN_T have_motif
