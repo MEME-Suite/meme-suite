@@ -18,20 +18,22 @@
     <h3>Description</h3>
     <div class="indent">
       <p>Various MEME Suite programs require as input a file containing
-      protein or DNA sequences. These data in the input files must be in FASTA format.
-      The files must be <b>plain text</b> files, not WORD, .doc, .docx, .rtf or any other 
-      word-processor format. </p>
+      sequences of <a href="alphabets.html#protein">protein</a>, 
+      <a href="alphabets.html#dna">DNA</a>, <a href="alphabets.html#rna">RNA</a>
+      or potentially some other <a href="alphabet-format.html">custom alphabet</a>.
+      These input files must be in FASTA format which must be <b>plain text</b>,
+      not WORD, .doc, .docx, .rtf or any other word-processor format.</p>
     </div>
 
     <h3>Format Specification</h3>
     <div class="indent">
       <p>Each FASTA entry consists of a sequence identifier line followed by
-	one or more sequence lines.  The sequence identifier line begins with 
-	the "&gt;" character in column 1, which must be immediately followed 
-	by a sequence identifier (ID). The
-	ID may be followed by an (optional) sequence description (COMMENT).
-	There may be no whitespace between the "&gt;" and the ID, and whitespace
-	must separate the end of the ID from the COMMENT.  The format looks like this:
+        one or more sequence lines.  The sequence identifier line begins with 
+        the "&gt;" character in column 1, which must be immediately followed 
+        by a sequence identifier (ID). The
+        ID may be followed by an (optional) sequence description (COMMENT).
+        There may be no whitespace between the "&gt;" and the ID, and whitespace
+        must separate the end of the ID from the COMMENT.  The format looks like this:
       <pre class="indent">
 &gt;ID1 COMMENT
 SEQUENCE
@@ -44,11 +46,15 @@ SEQUENCE
       
       <p>Some rules about the sequence lines that follow the sequence identifier line:</p>
       <ul>
-        <li>Case doesn't matter. MEME Suite converts everything to uppercase.</li>
+        <li>For the built-in alphabets like <a href="alphabets.html#dna">DNA</a>,
+        <a href="alphabets.html#rna">RNA</a> and
+        <a href="alphabets.html#protein">protein</a> case doesn't matter.</li>
         <li>White space (spaces and newlines) within the sequence are ignored.</li>
-        <li>Characters should be from a valid <a href="./alphabets.html">alphabet</a>.</li>
+        <li>Characters should be from the alphabet in use which may be a
+        <a href="alphabets.html">built-in standard</a> or be
+        <a href="alphabet-format.html">custom defined</a>.</li>
         <li>The end of a FASTA entry is indicated by the next sequence identifier line
-	(starting with the "&gt;" character in column 1), or by the end of the file.</li>
+        (starting with the "&gt;" character in column 1), or by the end of the file.</li>
       </ul>
       <p>Here is an example of three protein sequences in FASTA format:</p>
       <pre class="indent">
