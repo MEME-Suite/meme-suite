@@ -78,10 +78,10 @@ typedef struct {
   char *dist_name;
   void (*dist_func)(MOTIF_T *, MOTIF_T *, ARRAY_T *, int, MATRIX_T **);
   bool dist_dna_only;
+  bool dist_allow_zeros;
   bool internal;
   int min_overlap;
-  double q_pseudo; // currently unused
-  double t_pseudo; // currently unused
+  double pseudo;
   bool rc;
   bool xalph;
   bool png;
@@ -1776,7 +1776,7 @@ static void destroy_mlen(MLEN_T *mlen) {
  * Store/check alphabet with alph.
  * Optionally store first motif db background in bg.
  *****************************************************************************/
-static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, bool xalph, ALPH_T **alph, ARRAY_T **bg) {
+static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, bool allow_zeros, double pseudocount, bool xalph, ALPH_T **alph, ARRAY_T **bg) {
   ARRAYLST_T *motifs;
   MOTIF_DB_T *db;
   MREAD_T *mread;
@@ -1784,7 +1784,9 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
   RBTREE_T *dups;
   ALPH_T *db_alph;
   int i, idx;
-  bool printed_warning;
+  bool printed_id_warn, printed_zeros_warn;
+  printed_id_warn = false;
+  printed_zeros_warn = false;
   // create motif array
   motifs = arraylst_create();
   for (i = 0; i < arraylst_size(dbs); i++) {
@@ -1794,11 +1796,16 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
     db->list_index = arraylst_size(motifs);
     // now start reading
     mread = mread_create(db->source, OPEN_MFILE);
+    mread_set_pseudocount(mread, pseudocount);
+    if (*bg != NULL) mread_set_background(mread, *bg);
     // check the alphabet
     db_alph = mread_get_alphabet(mread);
     if (*alph != NULL) {
+      // check if the target motif has an alphabet that matches the query motif
       if (mread_has_motif(mread) && !alph_equal(*alph, db_alph)) {
         if (xalph) {
+          // the alphabet does not match but we have been told to convert it so
+          // we must check that such a thing is possible
           switch(alph_core_subset(db_alph, *alph)) {
             case 0:
               die("The motifs in \"%s\" have the %s alphabet which is not "
@@ -1811,9 +1818,7 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
                   alph_name(db_alph), alph_name(*alph));
               break;
           }
-          // since we're not applying pseudocounts the background doesn't matter
-          // so we use the uniform background
-          mread_set_conversion(mread, *alph, NULL);
+          mread_set_conversion(mread, *alph, *bg);
         } else {
           die("The motifs in \"%s\" have the %s alphabet which is not "
               "the same as the expected %s alphabet.", db->name, 
@@ -1821,11 +1826,14 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
         }
       }
     } else {
+      // store the alphabet of the query motif
       *alph = alph_hold(db_alph);
     }
+    // store the background (should happen on query motif)
+    if (*bg == NULL) *bg = mread_get_background(mread);
     // create lookup for duplicate checking within the database
     dups = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
-    printed_warning = false;
+    printed_id_warn = false;
     // now read each motif
     while (mread_has_motif(mread)) {
       // read one motif
@@ -1834,14 +1842,16 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
       // check that this motif has a unique identifier
       if (!rbtree_make(dups, get_motif_id(motif), NULL)) {
         // duplicate motif ID!
-        if (verbosity >= NORMAL_VERBOSE) {
-          if (!printed_warning) {
-            fprintf(stderr, "Warning, the following duplicate "
-                "motif IDs in \"%s\" were removed:", db->name);
-            printed_warning = true;
-          }
-          fprintf(stderr, " %s", get_motif_id(motif));
+        if (printed_zeros_warn) {
+          fprintf(stderr, "\n");
+          printed_zeros_warn = false;
         }
+        if (!printed_id_warn) {
+          fprintf(stderr, "Warning, the following motifs in \"%s\" were "
+              "removed because they had a duplicate name:", db->name);
+          printed_id_warn = true;
+        }
+        fprintf(stderr, " %s", get_motif_id(motif));
         destroy_motif(motif);
         db->excluded += 1;
         continue;
@@ -1860,17 +1870,32 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
           continue;
         }
       }
+      if (!allow_zeros && has_motif_zeros(motif)) {
+        if (printed_id_warn) {
+          fprintf(stderr, "\n");
+          printed_id_warn = false;
+        }
+        if (!printed_zeros_warn) {
+          fprintf(stderr, "Warning, the following motifs in \"%s\" were "
+              "removed because they contained probabilities of zero in some "
+              "columns (add pseudocounts and rerun!):", db->name);
+          printed_zeros_warn = true;
+        }
+        fprintf(stderr, " %s", get_motif_id(motif));
+        destroy_motif(motif);
+        db->excluded += 1;
+        continue;
+      }
       // add the motif to the list
       arraylst_add(motif, motifs);
+    }
+    if (printed_zeros_warn || printed_id_warn) {
+      fprintf(stderr, "\n");
     }
     db->list_entries = db->loaded - db->excluded;
     if (db->list_entries == 0) {
       fprintf(stderr, "Warning: the database \"%s\" did not contain ANY "
           "loadable motifs!\n", db->name);
-    }
-    // if the caller wants to know the background, get the background of the first motif database
-    if (bg != NULL && *bg == NULL) {
-      *bg = mread_get_background(mread);
     }
     //destroy the set of ids for this database
     rbtree_destroy(dups);
@@ -1910,6 +1935,9 @@ static void usage(char *format, ...) {
     "                   Name of background file;\n"
     "                    default: use the background from the first query\n"
     "                    motif database\n\n"
+    "  -motif-pseudo <pseudo count>\n"
+    "                   Apply the pseudocount to the query and target motifs;\n"
+    "                    default: apply a pseudocount of 0.1\n\n"
     "  -m <id>          Use only query motifs with a specified id;\n"
     "                    may be repeated\n\n"
     "  -mi <index>      Use only query motifs with a specifed index;\n"
@@ -1953,8 +1981,8 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {OPT_O, OPT_OC, OPT_BFILE, OPT_M, OPT_MI, OPT_TEXT, OPT_THRESH, 
-  OPT_QTHRESH, OPT_EVALUE, OPT_DIST, OPT_INTERNAL, OPT_OVERLAP, OPT_Q_PSEUDO,
-  OPT_T_PSEUDO, OPT_COLSCORES, OPT_PNG, OPT_EPS, OPT_NO_SSC, OPT_SEED,
+  OPT_QTHRESH, OPT_EVALUE, OPT_DIST, OPT_INTERNAL, OPT_OVERLAP, OPT_PSEUDO,
+  OPT_COLSCORES, OPT_PNG, OPT_EPS, OPT_NO_SSC, OPT_SEED,
   OPT_IC_SCORES, OPT_NO_RC, OPT_XALPH, OPT_VERBOSITY, OPT_VERSION};
 
 /*****************************************************************************
@@ -1976,8 +2004,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
     {"dist", required_argument, NULL, OPT_DIST},
     {"internal", no_argument, NULL, OPT_INTERNAL},
     {"min-overlap", required_argument, NULL, OPT_OVERLAP},
-    //{"query-pseudo", required_argument, NULL, OPT_Q_PSEUDO},
-    //{"target-pseudo", required_argument, NULL, OPT_T_PSEUDO},
+    {"motif-pseudo", required_argument, NULL, OPT_PSEUDO},
     {"column-scores", required_argument, NULL, OPT_COLSCORES},
     {"png", no_argument, NULL, OPT_PNG},
     {"eps", no_argument, NULL, OPT_EPS},
@@ -2006,10 +2033,10 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
   config->dist_name = "ed";
   config->dist_func = ed_scores;
   config->dist_dna_only = false;
+  config->dist_allow_zeros = true;
   config->internal = false;
   config->min_overlap = 1;
-  config->q_pseudo = 0;
-  config->t_pseudo = 0;
+  config->pseudo = 0.1;
   config->cs_file = NULL;
   config->rc = true;
   config->xalph = false;
@@ -2069,6 +2096,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         config->dist_dna_only = false;
         if (strcmp(optarg, "allr") == 0) {
           config->dist_func = allr_scores;
+          config->dist_allow_zeros = false;
         } else if (strcmp(optarg, "ed") == 0) {
           config->dist_func = ed_scores;
         } else if (strcmp(optarg, "kullback") == 0) {
@@ -2105,20 +2133,12 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         }
         config->min_overlap = num;
         break;
-      case OPT_Q_PSEUDO: // currently disabled
-        config->q_pseudo = strtod(optarg, &endptr);
+      case OPT_PSEUDO:
+        config->pseudo = strtod(optarg, &endptr);
         if (*endptr != '\0') {
-          usage("Option -query-pseudo \"%s\" was not a number", optarg);
-        } else if (config->q_pseudo < 0) {
-          usage("Option -query-pseudo \"%s\" can not be negative", optarg);
-        }
-        break;
-      case OPT_T_PSEUDO: // currently disabled
-        config->t_pseudo = strtod(optarg, &endptr);
-        if (*endptr != '\0') {
-          usage("Option -target-pseudo \"%s\" was not a number", optarg);
-        } else if (config->t_pseudo < 0) {
-          usage("Option -target-pseudo \"%s\" can not be negative", optarg);
+          usage("Option -motif-pseudo \"%s\" was not a number", optarg);
+        } else if (config->pseudo < 0) {
+          usage("Option -motif-pseudo \"%s\" can not be negative", optarg);
         }
         break;
       case OPT_COLSCORES: // DEV only option
@@ -2196,7 +2216,7 @@ int main(int argc, char *argv[]) {
   FILE *text_output; // where to write legacy output
   FILE *match_tmp = NULL;
   ALPH_T *alph;
-  ARRAY_T *query_bg, *bg;
+  ARRAY_T *bg;
   bool stdin_used;
   int i, j, query_count, target_count, targets_len, qdb_i, qdb_remain;
   TOMTOM_MATCH_T *match, **match_list;
@@ -2211,6 +2231,15 @@ int main(int argc, char *argv[]) {
   // **********************************************
   process_arguments(argc, argv, &opts);
   // **********************************************
+  // load background from a file
+  // **********************************************
+  bg = NULL;
+  if (opts.bg_file != NULL && strcmp(opts.bg_file, "--motif--") != 0 && strcmp(opts.bg_file, "motif-file") != 0) {
+    int order = 0;
+    char *syms = NULL;
+    bg = load_markov_model_without_alph(opts.bg_file, &order, &syms); // load 0-order bg
+  }
+  // **********************************************
   // check databases
   // **********************************************
   stdin_used = false;
@@ -2219,10 +2248,9 @@ int main(int argc, char *argv[]) {
   // **********************************************
   // load motifs
   // **********************************************
-  query_bg = NULL;
   alph = (opts.dist_dna_only ? alph_dna() : NULL);
-  query_motifs = load_motifs(query_dbs, opts.ids, opts.idxs, false, &alph, &query_bg);
-  target_motifs = load_motifs(target_dbs, NULL, NULL, opts.xalph, &alph, &query_bg);
+  query_motifs = load_motifs(query_dbs, opts.ids, opts.idxs, opts.dist_allow_zeros, opts.pseudo, false, &alph, &bg);
+  target_motifs = load_motifs(target_dbs, NULL, NULL, opts.dist_allow_zeros, opts.pseudo, opts.xalph, &alph, &bg);
   // check that the target motif count is large enough
   if (arraylst_size(target_motifs) < MIN_TARGET_DATABASE_SIZE) {
     fprintf(stderr,
@@ -2241,17 +2269,6 @@ int main(int argc, char *argv[]) {
       db->list_index *= 2;
       db->list_entries *= 2;
     }
-  }
-  // **********************************************
-  // load background
-  // **********************************************
-  if (opts.bg_file == NULL || strcmp(opts.bg_file, "--motif--") == 0 ||
-      strcmp(opts.bg_file, "motif-file") == 0) {
-    bg = query_bg;
-  } else {
-    int order = 0;
-    bg = load_markov_model(alph, &order, opts.bg_file); // load 0-order bg
-    free_array(query_bg); query_bg = NULL; // cleanup unneeded query bg
   }
   // *********************************************
   // Calculate motif length stats
