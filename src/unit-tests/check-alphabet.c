@@ -108,6 +108,38 @@ START_TEST(test_load_mm_1) {
 }
 END_TEST
 
+START_TEST(test_load_mm_2) {
+  ARRAY_T *result;
+  int order = 1;
+  char *syms = NULL;
+  result = load_markov_model_without_alph("data/bg_ord1_dna.txt", &order, &syms);
+  ck_assert_msg(strcmp("ACGT", syms) == 0, "Assertion 'strcmp(\"ACGT\", syms) == 0' failed: syms = \"%s\"", syms);
+  ck_assert_int_eq(get_array_length(result), 20);
+  ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'A'), result), 2.548e-01, SLOP);
+  ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'C'), result), 2.446e-01, SLOP);
+  ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'G'), result), 2.433e-01, SLOP);
+  ckext_assert_dbl_eq(get_array_item(alph_index(DNA_ALPH, 'T'), result), 2.572e-01, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'A') + 1) * 4) + alph_index(DNA_ALPH, 'A'), result), 6.871e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'A') + 1) * 4) + alph_index(DNA_ALPH, 'C'), result), 5.377e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'A') + 1) * 4) + alph_index(DNA_ALPH, 'G'), result), 8.067e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'A') + 1) * 4) + alph_index(DNA_ALPH, 'T'), result), 5.167e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'C') + 1) * 4) + alph_index(DNA_ALPH, 'A'), result), 7.538e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'C') + 1) * 4) + alph_index(DNA_ALPH, 'C'), result), 7.034e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'C') + 1) * 4) + alph_index(DNA_ALPH, 'G'), result), 1.667e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'C') + 1) * 4) + alph_index(DNA_ALPH, 'T'), result), 8.227e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'G') + 1) * 4) + alph_index(DNA_ALPH, 'A'), result), 6.285e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'G') + 1) * 4) + alph_index(DNA_ALPH, 'C'), result), 5.698e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'G') + 1) * 4) + alph_index(DNA_ALPH, 'G'), result), 6.961e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'G') + 1) * 4) + alph_index(DNA_ALPH, 'T'), result), 5.383e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'T') + 1) * 4) + alph_index(DNA_ALPH, 'A'), result), 4.786e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'T') + 1) * 4) + alph_index(DNA_ALPH, 'C'), result), 6.356e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'T') + 1) * 4) + alph_index(DNA_ALPH, 'G'), result), 7.636e-02, SLOP);
+  ckext_assert_dbl_eq(get_array_item(((alph_index(DNA_ALPH, 'T') + 1) * 4) + alph_index(DNA_ALPH, 'T'), result), 6.946e-02, SLOP);
+  free_array(result);
+  free(syms);
+}
+END_TEST
+
 START_TEST(test_resize_mm_1) {
   ARRAY_T *target;
   int order;
@@ -324,6 +356,7 @@ Suite *make_alphabet_suite (void) {
   load_mm = tcase_create("load_mm");
   suite_add_tcase(s, load_mm);
   tcase_add_test(load_mm, test_load_mm_1);
+  tcase_add_test(load_mm, test_load_mm_2);
   tcase_add_checked_fixture(load_mm, setup, teardown);
 
   resize_mm = tcase_create("resize_mm");
