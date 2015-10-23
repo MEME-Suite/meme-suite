@@ -486,6 +486,11 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename);
 ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename);
 
 /*
+ * Load background file frequencies into the array.
+ */
+ARRAY_T* load_markov_model_without_alph(const char *bg_filename, int *order, char **syms);
+
+/*
  * Calculates a markov model from sequence data.
  *
  * When *save is NULL then it will be initialised.
