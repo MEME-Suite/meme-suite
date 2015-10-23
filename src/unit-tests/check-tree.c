@@ -15,16 +15,17 @@
 /*******************************************************************
  * This functions tests reading an alignment into memory from a
  * clustalw file.
+ * FIXME this doesn't appear to actually test anything?!
  ********************************************************************/
 START_TEST(test_get_leaf_distances) {
   TREE_T *tree = read_tree_from_file("yeast.tree");
   RDB_MATRIX_T *matrix = get_leaf_distances(tree);
-  print_rdb_matrix(matrix, FALSE, 10, 2, stdout);
+  //print_rdb_matrix(matrix, FALSE, 10, 2, stdout);
   free_tree(TRUE, tree);
   free_rdb_matrix(matrix);
   tree = read_tree_from_file("test.tree");
   matrix = get_leaf_distances(tree);
-  print_rdb_matrix(matrix, FALSE, 10, 2, stdout);
+  //print_rdb_matrix(matrix, FALSE, 10, 2, stdout);
   free_tree(TRUE, tree);
   free_rdb_matrix(matrix);
 }
