@@ -1,4 +1,10 @@
 
+span.example {
+  display: inline-block;
+  padding: 0px 3px;
+  background: #DDD;
+  border: 1px solid #666;
+}
 /* motif input rules */
 
 .pop_logo {
