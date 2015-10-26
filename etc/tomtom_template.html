@@ -6,6 +6,7 @@
     <script src="tomtom_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
+    <script src="alphabet_utilities.js"></script>
     <script src="delay_draw.js"></script>
     <script src="motif_logo.js"></script>
     <script src="tomtom_template.js"></script>
@@ -237,7 +238,7 @@
             </td>
           </tr>
         </table>
-        <input type="submit" id="download_submit" value="download"/><input type="button" id="download_cancel" value="cancel"/>
+        <input type="submit" id="download_submit" value="download"/>&nbsp;&nbsp;<input type="button" id="download_cancel" value="cancel"/>
       </form>
       <script>make_logo_form()</script>
     </div>
@@ -265,6 +266,7 @@
       <a class="jump" href="#query_motifs">Query Motifs</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#target_dbs">Target Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#matches">Matches</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="#settings">Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#program">Program information</a>
     </div>
 
@@ -379,12 +381,13 @@
                       </tr>
                     </tbody>
                   </table>
+                  <a class="download_text" href="#">Show logo download options</a>
                 </td>
                 <td>
                   <div class="logo_container">
-                    <div class="message">Click to download a custom logo &gt;&gt;</div>
-                    <a title="Top of query" class="prev_query">&#x2912;</a>
+                    <a title="Previous query" class="prev_query">&#x2912;</a>
                     <a title="Previous match" class="prev_target">&#x21A5;</a>
+                    <a title="Show logo download options" class="download_btn">&#x21D8;</a>
                     <a title="Next match" class="next_target">&#x21A7;</a>
                     <a title="Next query" class="next_query">&#x2913;</a>
                   </div>
@@ -397,8 +400,61 @@
     </div>
     <script>make_matches();</script>
 
+    <div id="settings" class="header">
+      <h2>Settings</h2>
+      <span><a id="link_before_program" href="#">Previous</a>&nbsp;<a href="#program">Next</a>&nbsp;<a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <h4>Background</h4>
+      <span id="alpha_bg"></span>
+      <script>
+      {
+        $("alpha_bg").appendChild(make_alpha_bg_table(tomtom_alphabet));
+      }
+      </script>
+      <h4>Other Settings</h4>
+      <table id="tbl_settings" class="inputs hide_advanced">
+        <tr>
+          <th>Strand Handling</th>
+          <td id="opt_strand">
+            <span class="strand_none">Reverse complements are not possible so motifs are compared as they are provided.</span>
+            <span class="strand_given">Motifs are compared as they are provided.</span>
+            <span class="strand_both">Motifs may be reverse complemented before comparison to find a better match.</span>
+          </td>
+        </tr>
+        <tr>
+          <th>Distance Measure</th>
+          <td id="opt_dist">
+            <span class="dist_allr">Average log-likelihood ratio</span>
+            <span class="dist_ed">Euclidian distance</span>
+            <span class="dist_kullback">Kullback-Leibler divergence</span>
+            <span class="dist_pearson">Pearson correlation coefficient</span>
+            <span class="dist_sandelin">Sandelin-Wasserman function</span>
+            <span class="dist_blic1">Bayesian Likelihood 2-Components score (from 1-component Dirichlet prior)</span>
+            <span class="dist_blic5">Bayesian Likelihood 2-Components score (from 5-component Dirichlet prior)</span>
+            <span class="dist_llr1">Log likelihood Ratio score (from 1-component Dirichlet prior)</span>
+            <span class="dist_llr5">Log likelihood Ratio score (from 5-component Dirichlet prior)</span>
+          </td>
+        </tr>
+        <tr>
+          <th>Match Threshold</th>
+          <td id="opt_ttype">
+            Matches must have a <span class="ttype_evalue">E-value</span><span class="ttype_qvalue">q-value</span> of <span id="opt_thresh"></span> or smaller.
+          </td>
+        </tr>
+      </table>
+      <script>
+      {
+        $("opt_strand").className = (tomtom_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
+        $("opt_dist").className = data.options.distance_measure;
+        $("opt_ttype").className = data.options.threshold_type;
+        $("opt_thresh").textContent = data.options.threshold_value;
+      }
+      </script>
+    </div>
+
     <div id="program" class="bar">
-      <div style="text-align:right;"><a id="link_before_program" href="#">Previous</a> <a href="#">Top</a></div>
+      <div style="text-align:right;"><a href="#settings">Previous</a> <a href="#">Top</a></div>
       <div class="subsection">
         <h5>TOMTOM version</h5>
         <span id="version"></span> (Release date: <span id="release"></span>)

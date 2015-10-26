@@ -39,15 +39,9 @@ function make_logo_form() {
   $("logo_form").action = site_url + "/utilities/generate_logo";
   $("download_submit").addEventListener("click", function() {
     toggle_class(document.getElementById("download"), "hidden", true);
-    if (typeof custom_logo.previous !== "undefined") {
-      toggle_class(custom_logo.previous, "hide_message", false);
-    }
   }, false);
   $("download_cancel").addEventListener("click", function() {
     toggle_class(document.getElementById("download"), "hidden", true);
-    if (typeof custom_logo.previous !== "undefined") {
-      toggle_class(custom_logo.previous, "hide_message", false);
-    }
   }, false);
 }
 
@@ -62,6 +56,7 @@ function make_alignment(query, target, rc, offset) {
   var canvas = document.createElement('canvas');
   canvas.height = 300;
   canvas.width = 0;
+  canvas.title = "Click to show download options";
   size_logo_on_canvas(logo, canvas);
   add_draw_task(canvas, new DelayLogoTask(logo, canvas));
   return canvas;
@@ -70,14 +65,19 @@ function make_alignment(query, target, rc, offset) {
 function make_preview() {
   var i, j, qidx, tidx, query, target, match, matches, pview_table, pview_tbody, pview_row;
   var row, row_mlist, mlink;
+  // scan the matches make a lookup from query index to matches index
+  var lookup = {};
+  for (i = 0; i < data.all_matches.length; i++) {
+    lookup[data.all_matches[i].idx] = i;
+  }
+
   pview_table = $("preview");
   pview_row = pview_table.querySelector(".pview_row");
   pview_tbody = pview_row.parentNode;
   pview_tbody.removeChild(pview_row);
-  for (i = 0; i < data.all_matches.length; i++) {
-    qidx = data.all_matches[i].idx;
+  for (qidx = 0; qidx < data.queries.length; qidx++) {
     query = data.queries[qidx];
-    matches = data.all_matches[i].matches;
+    matches = (lookup[qidx] != null ? data.all_matches[lookup[qidx]].matches : []);
     row = pview_row.cloneNode(true);
     row.querySelector(".pview_db").appendChild(document.createTextNode(data.query_dbs[query.db].name));
     row.querySelector(".pview_name").appendChild(document.createTextNode(query.id));
@@ -91,7 +91,7 @@ function make_preview() {
       tidx = match.idx;
       target = data.targets[tidx];
       mlink = document.createElement("a");
-      mlink.className = (i % 2 == 0 ? "ml1" : "ml2");
+      mlink.className = (qidx % 2 == 0 ? "ml1" : "ml2");
       mlink.appendChild(document.createTextNode(target.id));
       if (typeof target.alt === "string") mlink.appendChild(document.createTextNode("\u00A0(" + target.alt + ")"));
       mlink.href = "#match_" + qidx + "_" + tidx;
@@ -121,10 +121,10 @@ function make_target_dbs() {
     row.querySelector(".db_matched").appendChild(document.createTextNode(match_count[i]));
     tdb_tbody.appendChild(row);
   }
-  $("link_after_target_db").href = (data.all_matches.length > 0 ? "#query_" + data.all_matches[0].idx : "#program");
+  $("link_after_target_db").href = (data.all_matches.length > 0 ? "#query_" + data.all_matches[0].idx : "#settings");
 }
 
-function custom_logo(evt) {
+function custom_logo(elem, qidx, tidx, rc, offset) {
   "use strict";
   function helper(qidx, tidx, rc, offset) {
     "use strict";
@@ -141,22 +141,11 @@ function custom_logo(evt) {
     };
   }
   var download_prompt, qidx, tidx, rc, offset, query, target, qmotif, tmotif;
-  var flip_handler, targ;
-  // determine if we clicked on a link (because we want to ignore that click)
-  if (evt.target) targ = evt.target;
-  else if (evt.srcElement) targ = evt.srcElement;
-  if (targ.nodeType == 3) targ = targ.parentNode; // defeat Safari bug
-  if (targ.tagName == "A") {
-    evt.stopPropagation();
-    return;
-  }
+  var flip_handler;
   // get the download prompt
   download_prompt = document.getElementById("download");
   // hide previous showing of the download prompt
   toggle_class(download_prompt, "hidden", true);
-  if (typeof custom_logo.previous !== "undefined") {
-    toggle_class(custom_logo.previous, "hide_message", false);
-  }
   if (typeof custom_logo.flip_handler !== "undefined") {
     $("dl_flip").removeEventListener("change", custom_logo.flip_handler, false);
   }
@@ -165,12 +154,8 @@ function custom_logo(evt) {
   $("dl_width").value = "";
   $("dl_height").value = "";
   // configure download prompt to the selected logo
-  qidx = parseInt(this.getAttribute("data-qidx"), 10);
   query = data.queries[qidx];
-  tidx = parseInt(this.getAttribute("data-tidx"), 10);
   target = data.targets[tidx];
-  rc = (this.getAttribute("data-rc") == "true");
-  offset = parseInt(this.getAttribute("data-offset"), 10);
   tmotif = new Pspm(target.pwm, "1", 0, 0, target.nsites, target.evalue);
   qmotif = new Pspm(query.pwm, "2", 0, 0, query.nsites, query.evalue);
   $("dl_motifs").value = tmotif.as_meme({"with_header": true, "alphabet": tomtom_alphabet}) + qmotif.as_meme();
@@ -181,10 +166,17 @@ function custom_logo(evt) {
   custom_logo.flip_handler = flip_handler;
   flip_handler();
   // position and display the download prompt
-  position_popup(this.querySelector("canvas"), download_prompt, 1);
+  position_popup(elem, download_prompt, 1);
   toggle_class(download_prompt, "hidden", false);
-  toggle_class(this, "hide_message", true);
-  custom_logo.previous = this;
+  // focus the download button
+  $("download_submit").focus();
+}
+
+function make_custom_logo_handler(elem, qidx, tidx, rc, offset) {
+  return function(evt) {
+    custom_logo(elem, qidx, tidx, rc, offset);
+    evt.preventDefault();
+  };
 }
 
 function make_matches() {
@@ -203,7 +195,7 @@ function make_matches() {
     box.querySelector(".query_name").appendChild(make_name(query, false));
     links = box.querySelector(".links");
     prev_query_link = (i == 0 ? "#target_dbs" : "#query_" + data.all_matches[i-1].idx);
-    next_query_link = ((i + 1) >= data.all_matches.length ? "#program" : "#query_" + data.all_matches[i+1].idx);
+    next_query_link = ((i + 1) >= data.all_matches.length ? "#settings" : "#query_" + data.all_matches[i+1].idx);
     links.querySelector(".prev").href = prev_query_link;
     links.querySelector(".next").href = next_query_link;
     match_entry = box.querySelector(".match_entry");
@@ -232,16 +224,31 @@ function make_matches() {
       entry.querySelector(".match_orientation").appendChild(document.createTextNode(rc ? "Reverse Complement" : "Normal"));
       logo_container = entry.querySelector(".logo_container");
       logo_container.appendChild(make_alignment(query, target, rc, matches[j].off));
-      logo_container.setAttribute("data-qidx", qidx);
-      logo_container.setAttribute("data-tidx", tidx);
-      logo_container.setAttribute("data-rc", rc);
-      logo_container.setAttribute("data-offset", matches[j].off);
-      logo_container.addEventListener("click", custom_logo, false);
       entries.appendChild(entry);
-      entry.querySelector(".prev_query").href = "#query_" + qidx;
+      var custom_logo_handler = make_custom_logo_handler(logo_container.querySelector("canvas"), qidx, tidx, rc, matches[j].off);
+      entry.querySelector(".download_btn").addEventListener("click", custom_logo_handler, false);
+      entry.querySelector(".download_text").addEventListener("click", custom_logo_handler, false);
+      entry.querySelector("canvas").addEventListener("click", custom_logo_handler, false);
+      if (i != 0) entry.querySelector(".prev_query").href = prev_query_link;
       if ((i + 1) < data.all_matches.length) entry.querySelector(".next_query").href = next_query_link;
-      if (j != 0) entry.querySelector(".prev_target").href = "#match_" + qidx + "_" + matches[j-1].idx;
-      if ((j + 1) < matches.length) entry.querySelector(".next_target").href = "#match_" + qidx + "_" + matches[j+1].idx;
+      if (j != 0) {
+        entry.querySelector(".prev_target").href = "#match_" + qidx + "_" + matches[j-1].idx;
+      } else if (i != 0) {
+        var prev_query =  data.all_matches[i-1];
+        var prev_qidx = prev_query.idx;
+        var prev_matches = prev_query.matches;
+        var prev_tidx = prev_matches[prev_matches.length - 1].idx;
+        entry.querySelector(".prev_target").href = "#match_" + prev_qidx + "_" + prev_tidx;
+      }
+      if ((j + 1) < matches.length) {
+        entry.querySelector(".next_target").href = "#match_" + qidx + "_" + matches[j+1].idx;
+      } else if ((i + 1) < data.all_matches.length) {
+        var next_query = data.all_matches[i+1];
+        var next_qidx = next_query.idx;
+        var next_matches = next_query.matches;
+        var next_tidx = next_matches[0].idx;
+        entry.querySelector(".next_target").href = "#match_" + next_qidx + "_" + next_tidx;
+      }
     }
 
     matches_box.appendChild(box);

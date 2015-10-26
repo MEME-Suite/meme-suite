@@ -2089,7 +2089,7 @@ RasterizedAlphabet.prototype.draw_scale_num = function(ctx, font, num) {
 // start LogoMetrics object
 //======================================================================
 
-var LogoMetrics = function(ctx, logo_columns, logo_rows, has_finetext, has_names, x_axis, y_axis) {
+var LogoMetrics = function(ctx, logo_columns, logo_rows, has_names, has_finetext, x_axis, y_axis) {
   "use strict";
   var i, row_height;
   //variable prototypes

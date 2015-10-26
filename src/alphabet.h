@@ -106,6 +106,18 @@ typedef struct bgcalc BGCALC_T;
 #define ALPH_CASE_INSENSITIVE 16
 
 /*
+ * Compare 2 pointers to single symbols.
+ * Order: letters < numbers < symbols
+ */
+int alph_sym_cmp(const void *v1, const void *v2);
+
+/*
+ * Compare two NUL terminated symbol strings.
+ * Order: length=1 < longest < shortest,  letters < numbers < symbols
+ */
+int alph_str_cmp(const void *v1, const void *v2);
+
+/*
  * alph_dna
  * Get the built-in DNA alphabet.
  */
@@ -472,6 +484,11 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename);
  * Loads a markov model from a background file.
  */
 ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename);
+
+/*
+ * Load background file frequencies into the array.
+ */
+ARRAY_T* load_markov_model_without_alph(const char *bg_filename, int *order, char **syms);
 
 /*
  * Calculates a markov model from sequence data.

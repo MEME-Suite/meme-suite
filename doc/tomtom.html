@@ -110,8 +110,10 @@
               <td><span class="pdat">background file</span></td>
               <td>Load the background frequencies from the file named
               <span class="pdat">background file</span>.</td>
-              <td>Background frequencies will be derived from the first target
-                database.</td>
+              <td>Background frequencies will be loaded from the query motifs.
+              Note this was changed from previous versions that used the first
+              target motif database because that design choice could not work
+              with the <span class="popt">-xalph</span> option.</td>
             </tr>
             <tr>
               <td class="popt">-m</td><td><span class="pdat">id</span></td>
@@ -128,16 +130,16 @@
               is unused then all motifs in the query file will be used.</td>
             </tr>
             <tr>
-              <td class="popt">-query-pseudo</td><td><span class="pdat">count</span></td>
-              <td>This option adds the specified pseudocount to each count in the
-              each query matrix.</td>
-              <td>No pseudocount is added to the query matricies.</td>
-            </tr>
-            <tr>
-              <td class="popt">-target-pseudo</td><td><span class="pdat">count</span></td>
-              <td>This option adds the specified pseudocount to each count in the
-              each query matrix.</td>
-              <td>No pseudocount is added to the target matrices.</td>
+              <td class="popt">-motif-pseudo</td><td><span class="pdat">count</span></td>
+              <td>This option adds the specified pseudocount to the motifs.
+                The pseudocount is distributed taking into account the
+                background.
+                Note that some comparison algorithms require motif probabilities
+                to not contain zeros. If you choose to set a pseudocount of
+                zero with those comparison algorithms then any motifs
+                containing a probability of zero will be discarded and
+                a warning will be emitted.</td>
+              <td>A pseudocount of 0.1 is added to the motifs.</td>
             </tr>
             <tr>
               <td class="popt">-xalph</td><td>&nbsp;</td>
@@ -237,29 +239,54 @@
                 <table class="dark">
                   <thead>
                     <tr>
-                      <th>Code</th><th>Name</th>
+                      <th>Code</th><th>Name</th><th>Restrictions</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td>allr</td>
                       <td>Average log-likelihood ratio</td>
+                      <td>Non-zero probabilities</td>
                     </tr>
                     <tr>
                       <td>ed</td>
                       <td>Euclidian distance</td>
+                      <td></td>
                     </tr>
                     <tr>
                       <td>kullback</td>
                       <td>Kullback-Leibler divergence</td>
+                      <td></td>
                     </tr>
                     <tr>
                       <td>pearson</td>
                       <td>Pearson correlation coefficient</td>
+                      <td></td>
                     </tr>
                     <tr>
                       <td>sandelin</td>
                       <td>Sandelin-Wasserman function</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td>blic1</td>
+                      <td>Bayesian Likelihood 2-Components (1 Dirichlet)</td>
+                      <td>DNA only</td>
+                    </tr>
+                    <tr>
+                      <td>blic5</td>
+                      <td>Bayesian Likelihood 2-Components (5 Dirichlet)</td>
+                      <td>DNA only</td>
+                    </tr>
+                    <tr>
+                      <td>llr1</td>
+                      <td>Log likelihood ratio (1 Dirichlet)</td>
+                      <td>DNA only</td>
+                    </tr>
+                    <tr>
+                      <td>llr5</td>
+                      <td>Log likelihood ratio (5 Dirichlet)</td>
+                      <td>DNA only</td>
                     </tr>
                   </tbody>
                 </table>

@@ -863,6 +863,12 @@ sub is_dna {
   return $self->{cached_is_dna};
 }
 
+sub is_rna {
+  my $self = shift;
+  $self->{cached_is_rna} = $self->equals(&rna()) unless defined $self->{cached_is_rna};
+  return $self->{cached_is_rna};
+}
+
 sub is_protein {
   my $self = shift;
   $self->{cached_is_protein} = $self->equals(&protein()) unless defined $self->{cached_is_protein};

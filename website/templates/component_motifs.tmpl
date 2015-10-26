@@ -33,14 +33,19 @@
         <dd>When this option is available you may directly input multiple motifs
         by typing them (or using "cut-and-paste").&ensp;
         First select the desired motif alphabet using the menu 
-        immediately to the left. You can then enter motifs as either <a 
+        immediately to the left. If you select the &quot;Custom&quot; option then
+        you must provide an <a href="../doc/alphabet-format.html">alphabet definition</a>
+        in the file input that immediately follows.&ensp;
+        You may optionally give each motif an identifier and alternate name by
+        inputting a line like <span class="example">&gt;Identifer Alternate-Name</span> preceeding the motif.&ensp;
+        You can then enter each motif as either <a 
         href="javascript:help_popup(help_popup.activator, 'pop_input_motifs_text_matrix')"
         >matrices</a>, <a 
         href="javascript:help_popup(help_popup.activator, 'pop_input_motifs_text_sites')"
         >sequence sites</a> or <a
         href="javascript:help_popup(help_popup.activator, 'pop_input_motifs_text_sites')"
         >regular expressions</a>.&ensp;
-        You can enter multiple motifs by typing an empty line after each motif.
+        You can enter multiple motifs by typing an empty line after each motif.&ensp;
         Individual motifs will be shown in square brackets, and errors in your
         motifs will be highlighted in red while warnings will be highlighted in
         yellow.&ensp;
@@ -77,7 +82,9 @@
       <h4>Alphabet Order</h4>
       <p>The counts/probabilities are expected to be ordered based on the 
       alphabetical ordering of their codes.&ensp; So DNA is ordered ACGT and
-      protein is ordered ACDEFGHIKLMNPQRSTVWY.</p>
+      protein is ordered ACDEFGHIKLMNPQRSTVWY. For custom alphabets the ordering
+      goes uppercase letters (A-Z), lowercase letters (a-z), numbers (0-9) and
+      finally the symbols '*', '-' and '.'.</p>
       <h4>Matrix Orientation</h4>
       <p>Matrix motifs may be input with either one position per row (preferred)
       which is called row orientation, or one position per column which is
@@ -152,7 +159,7 @@
       the following ambiguity codes.</p>
       <table>
         <tr><th>Description</th><th>Code</th><th>Bases</th></tr>
-        <tr><td><b>U</b>racil</td><td>U</td><td>T*</td></tr>
+        <tr><td><b>U</b>racil</td><td>U</td><td>T</td></tr>
         <tr><td><b>W</b>eak</td><td>W</td><td>A, T</td></tr>
         <tr><td><b>S</b>trong</td><td>S</td><td>C, G</td></tr>
         <tr><td>A<b>m</b>ino</td><td>M</td><td>A, C</td></tr>
@@ -165,8 +172,6 @@
         <tr><td>Not T</td><td>V</td><td>A, C, G</td></tr>
         <tr><td>Any</td><td>N</td><td>A,&nbsp;C,&nbsp;G,&nbsp;T</td></tr>
       </table>
-      <p style="font-size:smaller">* Currently the MEME Suite handles RNA 
-      by converting U to T.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" style="width:400px;" id="pop_input_motifs_protein_alphabet">
@@ -248,6 +253,24 @@ TAGGTCACA</textarea>
 14  0  9 27 26  4  3  0  4
  3 25  0  0  1 23  0  1  4</textarea>
       </div>
+      <p>Note that all of these can be used with an identifier and alternate name like these 3 count matrix motifs from Jaspar.
+      <div>
+        <textarea rows=6" cols="45" readonly>&gt;MA0001.1 SEP4
+0   3   79  40  66  48  65  11  65  0
+94  75  4   3   1   2   5   2   3   3
+1   0   3   4   1   0   5   3   28  88
+2   19  11  50  29  47  22  81  1   6
+&gt;MA0002.1 RUNX1
+10  12  4   1   2   2   0   0   0   8   13
+2   2   7   1   0   8   0   0   1   2   2
+3   1   1   0   23  0   26  26  0   0   4
+11  11  14  24  1   16  0   0   25  16  7
+&gt;MA0003.1 TFAP2A
+0   0   0   22  19  55  53  19  9
+0   185 185 71  57  44  30  16  78
+185 0   0   46  61  67  91  137 79
+0   0   0   46  48  19  11  13  19</textarea>
+      </div>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -273,7 +296,17 @@ TAGGTCACA</textarea>
     </div>
       
     <div class="pop_content" id="pop_input_motifs_xalph">
-      <p>Allows this motif input's alphabet to be expanded.</p>
+      <p>This option can help change the alphabet of motifs from
+      a base alphabet to a derived alphabet.</p>
+      <p>This might be useful if you need to compare an extended DNA motif with
+      a library of DNA motifs, or if you wish to compare RNA motifs to DNA motifs.&ensp;
+      Note that this option will also let you do nonsensical things like compare
+      Protein motifs to DNA motifs so use it with care.</p>
+      <p>The derived alphabet must have all the core symbols of the alphabet
+      that it is derived from. For example if the alphabet is derived from DNA
+      it must have ACGT as core symbols. Expanding the alphabet adds frequencies
+      of zero for every symbol in the derived alphabet that did not exist in the
+      base alphabet.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
