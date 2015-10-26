@@ -346,8 +346,8 @@ MemeMenu.data = {
           "info": "MEME motif format is the main motif format read by tools in the MEME Suite.",
           "url": "doc/meme-format.html"
         }, {
-          "title": "Alphabet Definition",
-          "info": "A custom alphabet can be specified to MEME Suite tools using this alphabet definition format.",
+          "title": "Custom Alphabet",
+          "info": "A custom alphabet can be specified to MEME Suite tools using this custom alphabet definition format.",
           "url": "doc/alphabet-format.html"
         }, {
           "title": "Markov Background Model",
