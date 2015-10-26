@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
@@ -12,8 +12,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
 import java.util.EnumSet;
-import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -99,7 +97,7 @@ public class ComponentGomo extends PageComponent {
   private class AllCategories extends HTMLSubGenerator<Category> {
     private GomoDBList db;
     private AllCategories(GomoDBList db) throws SQLException {
-      super(db.getCategories(false, EnumSet.allOf(Alphabet.class)));
+      super(db.getCategories(false, EnumSet.allOf(AlphStd.class)));
       this.db = db;
     }
     @Override

@@ -1304,7 +1304,7 @@ void print_cisml_scanned_sequence_end(FILE *out);
  *   print_namespace will determine whether or not the standard name
  *   				space will be written
  *********************************************************************/
-void print_full_results(
+bool print_full_results(
   CISML_T *cisml,
   char *output_dirname,
   char *xml_filename,
@@ -1322,7 +1322,7 @@ void print_full_results(
  *   fimo.txt which uses plain text with tab-delimited columns
  *   fimo.gff which uses the gff file format.
  *********************************************************************/
-void print_cisml_as_text(CISML_T *cisml);
+bool print_cisml_as_text(CISML_T *cisml);
 
 /**********************************************************************
   read_cisml

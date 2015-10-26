@@ -13,6 +13,7 @@ DATA_FILES = \
   adh.s \
   At.s \
   crp0.s \
+  extended_dna.alph \
   farntrans5.s \
   INO_up800.s \
   Jaspar-subset.meme \

@@ -1,0 +1,15 @@
+ALPHABET v1
+A "Adenine" CC0000 ~ T "Thymine" 008000
+C "Cytosine" 0000CC ~ G "Guanine" FFB300
+R = AG
+Y = CT
+K = GT
+M = AC
+S = CG
+W = AT
+B = CGT
+D = AGT
+H = ACT
+V = ACG
+N = ACGT
+X = ACGT

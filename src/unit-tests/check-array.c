@@ -41,7 +41,7 @@ static void teardown (void) {
 }
 
 Suite *make_array_suite (void) {
-  Suite *s = suite_create("\nUnit tests for arrays\n");
+  Suite *s = suite_create("arrays");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_read_array_from_file);

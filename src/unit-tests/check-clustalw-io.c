@@ -39,7 +39,7 @@ static void teardown (void) {
 }
 
 Suite *make_clustalw_io_suite (void) {
-  Suite *s = suite_create("\nUnit tests for clustalw-io\n");
+  Suite *s = suite_create("clustalw-io");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_read_alignment_from_clustalw_file);

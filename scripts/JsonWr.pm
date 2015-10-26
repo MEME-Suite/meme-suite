@@ -3,6 +3,10 @@ package JsonWr;
 use strict;
 use warnings;
 
+require Exporter;
+our @ISA = qw(Exporter);
+our @EXPORT_OK = qw(convert_string);
+
 use Carp qw(cluck confess);
 use Data::Dumper;
 use Scalar::Util qw(looks_like_number);
@@ -46,7 +50,7 @@ sub property {
     print $dest ',';
   }
   $self->_write_nl_indent();
-  print $dest $self->_convert_string($property), ': ';
+  print $dest &convert_string($property), ': ';
   push(@{$self->{stack}}, $STATE_OBJECT);
   $self->{state} = $STATE_PROPERTY;
 }
@@ -71,7 +75,7 @@ sub end_object_value {
   }
   print $dest '}';
   $self->{column} += 1;
-  die("Empty state stack") unless @{$self->{stack}};
+  confess("Empty state stack") unless @{$self->{stack}};
   $self->{state} = pop(@{$self->{stack}});
 }
 
@@ -104,7 +108,7 @@ sub end_array_value {
   }
   print $dest ']';
   $self->{column} += 1;
-  die("Empty state stack") unless @{$self->{stack}};
+  confess("Empty state stack") unless @{$self->{stack}};
   $self->{state} = pop(@{$self->{stack}});
 }
 
@@ -122,7 +126,7 @@ sub str_value {
     cluck("JSON string value was not defined!");
     $value = "";
   }
-  $self->_write_value($self->_convert_string($value));
+  $self->_write_value(&convert_string($value));
 }
 
 sub nstr_value {
@@ -130,7 +134,7 @@ sub nstr_value {
   $self->{logger}->trace("call JsonWr::nstr_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value) = @_;
   if (defined($value)) {
-    $self->_write_value($self->_convert_string($value));
+    $self->_write_value(&convert_string($value));
   } else {
     $self->null_value();
   }
@@ -140,9 +144,9 @@ sub num_value {
   my $self = shift;
   $self->{logger}->trace("call JsonWr::num_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value, %options) = @_;
-  die("Value $value is not a number!") unless looks_like_number($value);
+  confess("Value $value is not a number!") unless looks_like_number($value);
   if ($value =~ m/Inf(inity)?/i) {
-    die("Infinity is not allowed unless specifically requested as it must".
+    confess("Infinity is not allowed unless specifically requested as it must".
       " be represented as a string.") unless $options{ALLOW_INF};
     $value = '"inf"';
   }
@@ -295,7 +299,7 @@ sub _enforce_state {
   for (my $i = 0; $i < scalar(@states); $i++) {
     return if ($self->{state} == $states[$i]);
   }
-  die("Illegal state");
+  confess("Illegal state");
 }
 
 sub _unwind_stack {
@@ -311,14 +315,12 @@ sub _unwind_stack {
     } elsif ($self->{state} == $STATE_PROPERTY) {
       $self->null_value();
     } else {
-      die("Illegal state");
+      confess("Illegal state");
     }
   }
 }
 
-sub _convert_string {
-  my $self = shift;
-  $self->{logger}->trace("call JsonWr::_convert_string( ". Dumper(@_).' )') if $self->{logger};
+sub convert_string {
   my ($string) = @_;
   my $storage = '"';
   for (my $i = 0; $i < length($string); $i++) {
@@ -328,8 +330,14 @@ sub _convert_string {
       $storage .= "\\\"";
     } elsif ($letter eq "\\") {
       $storage .= "\\\\";
-    } elsif ($letter eq '/') {
-      $storage .= "\\/";
+    } elsif ($letter eq "/") {
+      # check for </ combination as it is not allowed within HTML
+      # script tags and must be escaped
+      if (substr($storage, -1) eq "<") {
+        $storage .= "\\/";
+      } else {
+        $storage .= "/";
+      }
     } elsif ($num >= 0 && $num <= 0x1F || $num >= 0x7F && $num <= 0x9F ||
       $num == 0x2028 || $num == 0x2029) {
       # control character, so encode
@@ -439,7 +447,7 @@ sub _write_value {
   print $dest $value;
   $self->{column} += length($value);
   if ($self->{state} == $STATE_PROPERTY) {
-    die("Empty state stack") unless @{$self->{stack}};
+    confess("Empty state stack") unless @{$self->{stack}};
     $self->{state} = pop(@{$self->{stack}});
   } else { # ARRAY
     $self->{state} = $STATE_ML_ARRAY;

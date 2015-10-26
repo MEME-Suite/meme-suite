@@ -4,9 +4,8 @@
 #include "glam2_output.h"
 #include "motif.h"
 #include "motif-spec.h"
-#include "user.h"		// for LOGOS
+#include "user.h"               // for LOGOS
 #include "ceqlogo.h"
-#include "hash_alph.h"		// for DNA0
 
 static const int name_width = 12;
 
@@ -18,7 +17,7 @@ static int max_right_insert(const glam2_aln *aln, const int col) {
     if (ALIGNED(aln, i)) {
       int ins = RIGHT_INSERT(aln, col, i);
       if (ins > max)
-	max = ins;
+        max = ins;
     }
   return max;
 }
@@ -59,19 +58,19 @@ void print_aln(FILE *fp, glam2_aln *aln, data *d) {
     for (j = 0; j < width; ++j) {
       int pos = LEFT_POS(&cols[j], i);
       if (cols[j].matches[i])
-	putc(d->alph.decode[seq[pos++]], fp);
+        putc(d->alph.decode[seq[pos++]], fp);
       else
-	putc('.', fp);
+        putc('.', fp);
 
       for (k = 0; k < RIGHT_INSERT(aln, j, i); ++k)
-	putc(d->alph.decode[seq[pos++]], fp);
+        putc(d->alph.decode[seq[pos++]], fp);
       put_pad('.', max_insert[j] - k, fp);
     }
 
     fprintf(fp, " %*d ", coord_width, coord2);
     fprintf(fp, "%c ", strand);
     fprintf(fp, "%#.3g\n",
-	    marginal_score(&d->scorer, aln, i, &seqs[i]) / xlog(2));
+            marginal_score(&d->scorer, aln, i, &seqs[i]) / xlog(2));
   }
 
   free(max_insert);
@@ -99,7 +98,7 @@ void print_consensus(FILE *fp, const glam2_aln *aln, const data *d) {
     for (j = 0; j < width; ++j) {
       const int *m = max_int(counts[j], alph_size);
       if (*m * 5 >= cols[j].match_count && *m > 0)
-	  end_flag = 0;
+          end_flag = 0;
     }
     if (end_flag)
       break;
@@ -109,9 +108,9 @@ void print_consensus(FILE *fp, const glam2_aln *aln, const data *d) {
     for (j = 0; j < width; ++j) {
       int *m = max_int(counts[j], alph_size);
       if (*m * 5 >= cols[j].match_count && *m > 0)
-	putc(d->alph.decode[m - counts[j]], fp);
+        putc(d->alph.decode[m - counts[j]], fp);
       else
-	putc(' ', fp);
+        putc(' ', fp);
       *m = 0;
 
       put_pad(' ', max_insert[j], fp);
@@ -152,8 +151,8 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
   int num_sites = aln->seq_num;
   int width = aln->width;
   int asize = aln->cols[0].alph_size;
-  ALPH_T alphabet = asize == 4 ? DNA_ALPH : PROTEIN_ALPH;
-  int both_strands = (alphabet == DNA_ALPH && d->a.two_strands);
+  ALPH_T *alphabet = (asize == 4 ? alph_dna() : alph_protein());
+  int both_strands = (alph_has_complement(alphabet) && d->a.two_strands);
 
   /* convert alignment to motif struct */
   MOTIF_T motif;
@@ -176,7 +175,7 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
     double uniform = 1.0/asize;
     for (j = 0; j < asize; ++j) {
       set_matrix_cell(i, j, 
-	// should give a different "n" for each row when making logo
+        // should give a different "n" for each row when making logo
         //aln->cols[i].emission_counts[j]/((double) aln->cols[i].match_count),
         (match_count != 0 ? aln->cols[i].emission_counts[j]/match_count : uniform),
         motif.freqs
@@ -212,6 +211,7 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
     TRUE                      // output png
   );
 
+  alph_release(alphabet);
   free_matrix(motif.freqs);
   myfree(path);
 } // print_logo

@@ -41,35 +41,35 @@ BUILT_CONFIG_FILES = \
 SOURCE_ETC_FILES = \
   constants.js.in \
   constants.xsl.in \
-  dreme-to-html.css \
-  dreme-to-html.js \
   logging.conf.in \
-  mast-to-html.css \
-  mast-to-html.js \
-  spamo-to-html.css \
-  spamo-to-html.js \
-  spamo_graph.js \
-  tomtom-to-html.css \
-  tomtom-to-html.js \
   xsl-wrapper.in
 
+
 NORMAL_ETC_FILES = \
+  alphabet_utilities.js \
+  ame_icon.png \
   ame_template.html \
   ame_template.css \
   ame_template.js \
   beadstring.xsl \
   block-diagram.xsl \
+  block_diagram.css \
+  block_diagram.js \
   centrimo_graph.js \
+  centrimo_icon.png \
   centrimo_template.html \
   centrimo_template.css \
   centrimo_template.js \
   cisml.css \
+  cisml-to-gff.xsl \
   cisml-to-gff3.xsl \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
   delay_draw.js \
-  dreme-to-html.xsl \
-  dreme-to-text.xsl \
+  dreme_icon.png \
+  dreme_template.html \
+  dreme_template.css \
+  dreme_template.js \
   eps_context.js \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
@@ -77,40 +77,44 @@ NORMAL_ETC_FILES = \
   gomo-to-html.xsl \
   hmm-text.xsl \
   job_status.tmpl \
-  mast-to-html.xsl \
-	mcast.template.html \
+  mast_icon.png \
+  mast_template.css \
+  mast_template.html \
+  mast_template.js \
+  mcast.template.html \
   meme.css \
+  meme_icon.png \
   meme_template.html \
   meme_template.css \
   meme_template.js \
+  memechip_icon.png \
   meme-chip_template.html \
   meme-chip_template.css \
   meme-chip_template.js \
   motif_logo.js \
   prior1.plib \
   prior30.plib \
-  spamo_template.eps \
-  spamo-to-html.xsl \
+  spamo_graph.js \
+  spamo_icon.png \
+  spamo_template.html \
+  spamo_template.css \
+  spamo_template.js \
   template.eps \
-  tomtom-to-html.xsl \
+  tomtom_icon.png \
+  tomtom_template.html \
+  tomtom_template.css \
+  tomtom_template.js \
   utilities.js
 
 BUILT_ETC_FILES = \
   constants.js \
   constants.xsl \
   delay_draw.js.xsl \
-  dreme-to-html.css.xsl \
-  dreme-to-html.js.xsl \
+  icons.xsl \
   logging.conf \
-  mast-to-html.css.xsl \
-  mast-to-html.js.xsl \
   meme.css.xsl \
   motif_logo.js.xsl \
-  spamo-to-html.css.xsl \
-  spamo-to-html.js.xsl \
-  spamo_graph.js.xsl \
-  tomtom-to-html.css.xsl \
-  tomtom-to-html.js.xsl \
+  motif_logo_template.js \
   utilities.js.xsl
 
 %.xsl: %
@@ -126,6 +130,12 @@ constants.js: constants.js.in
 
 constants.xsl: constants.xsl.in
 	$(SED) $(SED_URLS) $? > $@
+
+icons.xsl: ../doc/images/gomo_icon.png ../doc/images/mcast_icon.png
+	$(PERL) generate_xsl_icons.pl $? > $@
+
+motif_logo_template.js: template.eps
+	$(PERL) generate_js_wrapped_template.pl motif_logo_template $? > $@
 
 logging.conf: logging.conf.in 
 	$(SED) $(SED_URLS) $? > $@

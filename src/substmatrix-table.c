@@ -191,7 +191,7 @@ MATRIX_T* get_substmatrix_for_time(
   added to the substmatrix_array structure.
  *************************************************************************/
 static int populate_substmatrix_array(
-  ALPH_T alph, // IN
+  ALPH_T* alph, // IN
   EVOMODEL_T* model, // IN
   TREE_T* tree, // IN
   int current_position, // IN
@@ -261,7 +261,7 @@ SUBSTMATRIX_TABLE_T* allocate_substmatrix_table(int length) {
   The table is indexed by the edge number of the tree and the evo model.
  *************************************************************************/
 SUBSTMATRIX_TABLE_T* make_substmatrix_table(
-  ALPH_T alph,
+  ALPH_T* alph,
   TREE_T* tree, 
   int num_models, 
   EVOMODEL_T** models

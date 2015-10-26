@@ -95,11 +95,14 @@
     <jar destfile="updatedb.jar">
       <fileset file="MemeSuite.properties"/>
       <fileset dir="website/src">
-        <include name="au/edu/uq/imb/memesuite/data/Alphabet.class"/>
-        <include name="au/edu/uq/imb/memesuite/data/Alphabet$*.class"/>
+        <include name="au/edu/uq/imb/memesuite/data/Alph.class"/>
+        <include name="au/edu/uq/imb/memesuite/data/Alph$*.class"/>
+        <include name="au/edu/uq/imb/memesuite/data/AlphStd.class"/>
+        <include name="au/edu/uq/imb/memesuite/data/AlphStd$*.class"/>
         <include name="au/edu/uq/imb/memesuite/data/SequenceInfo.class"/>
         <include name="au/edu/uq/imb/memesuite/data/SequenceInfo$*.class"/>
         <include name="au/edu/uq/imb/memesuite/db/*.class"/>
+        <include name="au/edu/uq/imb/memesuite/io/alph/*.class"/>
         <include name="au/edu/uq/imb/memesuite/updatedb/*.class"/>
         <include name="au/edu/uq/imb/memesuite/updatedb/*.properties"/>
         <include name="au/edu/uq/imb/memesuite/util/GlobFilter.class"/>

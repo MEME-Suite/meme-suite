@@ -39,6 +39,11 @@ void linklst_destroy_all(LINKLST_T *linklst, void(*free_item)(void *));
 void linklst_destroy(LINKLST_T *linklst);
 
 /*
+ * Return a copy of a linked list.
+ */
+LINKLST_T *linklst_copy(LINKLST_T *linklst);
+
+/*
  * linklst_size
  * returns the number of items in the list
  */
@@ -73,6 +78,18 @@ LINK_T *linklst_add_before(void *item, LINK_T *after, LINKLST_T *linklst);
  * adds an item at the end of the list
  */
 LINK_T *linklst_add(void *item, LINKLST_T *linklst);
+
+/*
+ * Add the elements in the second list to the first list
+ * and return first list.
+ */
+LINKLST_T *linklst_plus_equals(LINKLST_T *linklst, LINKLST_T *linklst2);
+
+/*
+ * Return a new list consisting of the elements
+ * of the first list followed by those of the second list.
+ */
+LINKLST_T *linklst_plus(LINKLST_T *linklst, LINKLST_T *linklst2);
 
 /*
  * linklst_take

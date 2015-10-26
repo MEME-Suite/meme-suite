@@ -18,13 +18,13 @@ my $__fasta_eof__;
 #        File handle passed by reference.
 #        Returns (name, seq, comment) where comment is anything after the name
 #   on the same line; can call ignore the comment value on return. To start
-#        a new file, on the first call add a parameter of any defined value at end
+#        a new file, on the first call add a parameter of any true value at end
 ################################################################################
 sub read_fasta_sequence {
   my ($fh, $newfile) = @_;
   my ($name, $seq, $comment);
 
-  if (defined $newfile) {
+  if ($newfile) {
     $__fasta_next_seq_name__ = $__fasta_next_comment__ = undef;
     $__fasta_eof__ = 0;
   } else {

@@ -34,7 +34,7 @@ test_driver [options] <TEST>+
       a trs file will be created based on the filename of the test.
 
     --color-tests={yes|no}
-      Should test console output be coloured (default no).
+      Should test console output be coloured (default yes when run in a terminal).
 
     --expect-failure={yes|no}
       Should the test be expected to fail (default no).
@@ -48,6 +48,9 @@ test_driver [options] <TEST>+
 
     --update=NAME
       Only run the test with the given name. Update the test result to match the program output.
+
+    --update_all
+      Update all test results to match the program output.
 
    --comprehensive 
       Run slow tests.
@@ -70,12 +73,13 @@ my $log_fh = undef;
 my $trs_fh = undef;
 my $test_log_fh = undef;
 my $test_trs_fh = undef;
-my $color_tests = 0; # FALSE
+my $color_tests = (-t STDOUT); # FALSE
 my $expect_failure = 0; # FALSE
 my $enable_hard_errors = 1; # TRUE
 my $cores = 1;
 my $debug = "";
 my $update = undef;
+my $update_all = undef;
 my $comprehensive = 0; # FALSE
 my $noclean = 0; # FALSE
 my $report_status = 0; # FALSE
@@ -106,6 +110,7 @@ sub setup {
     "expect-failure=s" => sub {$expect_failure = &yn2bool(@_);},
     "enable-hard-errors=s" => sub {$enable_hard_errors = &yn2bool(@_);},
     "update=s" => \$update,
+    "update_all" => \$update_all,
     "cores=i" => \$cores,
     "debug=s" => \$debug,
     "comprehensive" => \$comprehensive,
@@ -145,7 +150,10 @@ sub setup {
   require ExecUtils; ExecUtils->import('invoke');
   eval { require DiffXML; DiffXML->import('diff_xml'); };
   $noxml = 1 if ($@);
+  require DiffJSON;
+  DiffJSON->import('diff_json');
   # set the environment so the programs can find their resources
+  $ENV{'PERL5LIB'} = $scripts_dir . (defined($ENV{'PERL5LIB'}) ? ':' . $ENV{'PERL5LIB'} : '');
   $ENV{'MEME_DIST_DIR'} = $dist_dir;
   $ENV{'MEME_ETC_DIR'} = $etc_dir;
   $ENV{'MEME_BIN_DIR'} = $src_dir;
@@ -215,7 +223,6 @@ sub run_tests {
       &process_result('ERROR', $test_filename, undef, 'FAULT IN TEST!')
     }
     close($test_trs_fh) unless (defined($trs_fh));
-    $test_trs_fh = undef;
     close($test_log_fh) unless (defined($log_fh));
     $test_log_fh = undef;
   }
@@ -262,7 +269,6 @@ sub test {
     SIGUSR1 => "user-defined signal 1",
     SIGUSR2 => "user-defined signal 2"
   );
-
 
   if (defined($program_dir)) {
     unless (file_name_is_absolute($program_dir)) {
@@ -380,6 +386,8 @@ sub test {
       unless ($noxml) {
         $diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
       }
+    } elsif ($type eq 'json') {
+      $diff = &DiffJSON::diff_json($reference, $output, @{$ignore});
     } else { # $type eq 'text'
       # Build the string describing patterns to ignore in diff.
       my $ignore_string = "";
@@ -397,7 +405,7 @@ sub test {
     }
   }
   # update
-  if (defined($update) && $updatable) {
+  if ((defined($update) || defined($update_all)) && $updatable) {
     print $test_log_fh "Updating reference files.\n";
     for (my $i = 0; $i < $comparison_count; $i++) {
       $comparison = @{$comparisons}[$i];

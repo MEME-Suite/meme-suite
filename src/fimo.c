@@ -12,16 +12,16 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-#include "matrix.h"
 #include "alphabet.h"
 #include "cisml.h"
+#include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
 #include "fimo.h"
 #include "fimo-output.h"
-#include "hash_alph.h"
 #include "heap.h"
 #include "io.h"
+#include "matrix.h"
 #include "motif-in.h"
 #include "pssm.h"
 #include "prior-reader-from-psp.h"
@@ -86,6 +86,7 @@ static void cleanup_options(FIMO_OPTIONS_T options) {
   myfree(options.xml_path);
   myfree(options.cisml_path);
   free_string_list(options.selected_motifs);
+  alph_release(options.alphabet);
 }
 
 /***********************************************************************
@@ -124,7 +125,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
 
   // Define the usage message.
   options.usage =
-    "USAGE: fimo [options] <motif file> <sequence file>\n"
+    "Usage: fimo [options] <motif file> <sequence file>\n"
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
@@ -345,7 +346,7 @@ static void fimo_read_motifs(
   mread_set_pseudocount(mread, options->pseudocount);
 
   *motifs = mread_load(mread, NULL);
-  options->alphabet = mread_get_alphabet(mread);
+  options->alphabet = alph_hold(mread_get_alphabet(mread));
   *bg_freqs = mread_get_background(mread);
   mread_destroy(mread);
 
@@ -356,18 +357,14 @@ static void fimo_read_motifs(
   }
 
   // If motifs use protein alphabet we will not scan both strands
-  if (options->alphabet == PROTEIN_ALPH) {
+  if (!alph_has_complement(options->alphabet)) {
     options->scan_both_strands = FALSE;
   }
 
   if (options->scan_both_strands == TRUE) {
-    // Set up hash tables for computing reverse complement
-    setup_hash_alph(DNAB);
-    setalph(0);
     // Correct background by averaging on freq. for both strands.
-    average_freq_with_complement(DNA_ALPH, *bg_freqs);
-    int asize = alph_size(options->alphabet, ALPH_SIZE);
-    normalize_subarray(0, asize, 0.0, *bg_freqs);
+    average_freq_with_complement(options->alphabet, *bg_freqs);
+    normalize_subarray(0, alph_size_core(options->alphabet), 0.0, *bg_freqs);
     // Make reverse complement motifs.
     add_reverse_complements(*motifs);
   }
@@ -418,7 +415,6 @@ static inline BOOLEAN_T fimo_score_site(
 
   ARRAY_T* pv_lookup = pssm->pv;
   MATRIX_T* pssm_matrix = pssm->matrix;
-  int asize = alph_size(options.alphabet, ALPH_SIZE);
   BOOLEAN_T scorable_site = TRUE;
   double scaled_log_odds = 0.0;
 
@@ -426,12 +422,12 @@ static inline BOOLEAN_T fimo_score_site(
   int motif_position;
   for (motif_position = 0; motif_position < pssm->w; motif_position++) {
     char c = seq[motif_position];
-    int aindex = alph_index(options.alphabet, c);
+    int aindex = alph_indexc(options.alphabet, c);
 
     // Check for gaps and ambiguity codes at this site
-    if(aindex == -1 || aindex >= asize) {
-        scorable_site = FALSE;
-        break;
+    if (aindex == -1) {
+      scorable_site = FALSE;
+      break;
     }
     scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
   }
@@ -500,7 +496,7 @@ static long fimo_score_sequence(
 
   long num_positions = 0L;
 
-  char strand = (options.alphabet == PROTEIN_ALPH ? '.' : '+');
+  char strand = (!alph_has_complement(options.alphabet) ? '.' : '+');
   char *fasta_seq_name = NULL;
   BOOLEAN_T fasta_result 
     = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
@@ -566,16 +562,16 @@ static long fimo_score_sequence(
     char *raw_seq = get_sequence_from_data_block(seq_block);
     set_matched_element_sequence(fwd_match, raw_seq);
     set_matched_element_strand(fwd_match, '+');
-    char *invcomp_seq = NULL;
+    char *rc_seq = NULL;
     if (rev_pssm) {
       // Since we're using the reverse complemment motif
       // convert sequence to reverse complment for output.
-      invcomp_seq = strdup(raw_seq);
-      if (!invcomp_seq) {
+      rc_seq = strdup(raw_seq);
+      if (!rc_seq) {
         die("Unable to allocate memory for RC sequence string.\n");
       }
-      invcomp_dna(invcomp_seq, get_motif_length(motif));
-      set_matched_element_sequence(rev_match, invcomp_seq);
+      invcomp_seq(options.alphabet, rc_seq, get_motif_length(motif));
+      set_matched_element_sequence(rev_match, rc_seq);
       set_matched_element_strand(rev_match, '-');
     }
 
@@ -617,7 +613,7 @@ static long fimo_score_sequence(
       if (rev_match && options.max_strand) {
         // Report the larger of the two scores for this site or choose 
         // randomly if tied..
-        if (rev_score > fwd_score || (rev_score == fwd_score && my_drand()>0.5)) {
+        if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
           rev_match_recorded = 
             fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
         }
@@ -647,7 +643,7 @@ static long fimo_score_sequence(
     }
 
     if (rev_pssm != NULL) {
-      myfree(invcomp_seq);
+      myfree(rc_seq);
     }
   }
 

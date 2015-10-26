@@ -3,7 +3,7 @@ package au.edu.uq.imb.memesuite.data;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
 public interface MotifInfo extends JsonWr.JsonValue {
-  Alphabet getAlphabet();
+  Alph getAlphabet();
   int getMotifCount();
   int getTotalCols();
   int getMinCols();

@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.FTPClient;
@@ -71,9 +71,9 @@ public class EnsemblUpdater extends SequenceUpdater {
         String dnaPath = new URL(rowItems.get(2).select("a").attr("href")).getPath();
         String proteinPath = new URL(rowItems.get(6).select("a").attr("href")).getPath();
         logger.log(Level.FINE, "Adding Ensembl DNA and protein genomes for " + commonName + " " + scientificName);
-        genomes.add(new EnsemblGenome(commonName, scientificName, Alphabet.DNA, false, dnaPath, dnaFilePattern1, dnaFilePattern2));
-        genomes.add(new EnsemblGenome(commonName, scientificName, Alphabet.PROTEIN, false, proteinPath, aaFilePattern));
-        genomes.add(new EnsemblGenome(commonName, scientificName, Alphabet.PROTEIN, true, proteinPath, abinitioFilePattern));
+        genomes.add(new EnsemblGenome(commonName, scientificName, AlphStd.DNA, false, dnaPath, dnaFilePattern1, dnaFilePattern2));
+        genomes.add(new EnsemblGenome(commonName, scientificName, AlphStd.PROTEIN, false, proteinPath, aaFilePattern));
+        genomes.add(new EnsemblGenome(commonName, scientificName, AlphStd.PROTEIN, true, proteinPath, abinitioFilePattern));
       }
     } catch (IOException e) {
       logger.log(Level.SEVERE, "Unable to get species listing");
@@ -213,7 +213,7 @@ public class EnsemblUpdater extends SequenceUpdater {
   private class EnsemblGenome extends AbstractFtpSource {
     private String commonName;
     private String scientificName;
-    private Alphabet alphabet;
+    private AlphStd alphabet;
     private boolean abinitio;
     private String ftpDir;
     private String ftpName;
@@ -235,7 +235,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     private long seqTotalLen;
 
     public EnsemblGenome(String commonName, String scientificName,
-        Alphabet alphabet, boolean abinitio, String path, Pattern... filePattern) {
+        AlphStd alphabet, boolean abinitio, String path, Pattern... filePattern) {
       Matcher m = releasePattern.matcher(path);
       if (!m.find()) throw new IllegalArgumentException("Path does not include release version!");
       this.commonName = commonName;
@@ -313,7 +313,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     }
 
     @Override
-    public Alphabet guessAlphabet() {
+    public AlphStd guessAlphabet() {
       return alphabet;
     }
 

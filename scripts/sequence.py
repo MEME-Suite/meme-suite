@@ -2,117 +2,7 @@
 
 from __future__ import with_statement
 import copy, string, sys
-
-#------------------ Alphabet -------------------
-
-class Alphabet(object):
-    """Biological alphabet class.
-    This defines the set of symbols from which various objects can be built, e.g. sequences and motifs.
-    The symbol set is immutable and accessed as a tuple.
-    symstr: symbols in alphabet as either a tuple or string
-    complement: dictionary defining letters and their complement
-    """
-    def __init__(self, symstr, complement = None):
-        """Construct an alphabet from a string or tuple of characters.
-        Lower case characters will be converted to upper case.
-        An optional mapping for complements may be provided.
-        Example:
-        >>> alpha = sequence.Alphabet('ACGTttga', {'A':'C', 'G':'T'})
-        >>> alpha.getSymbols()
-        will construct the DNA alphabet and output:
-        ('A', 'C', 'G', 'T')
-        """
-        symlst = []
-        for s in [str(sym).upper()[0] for sym in symstr]:
-            if not s in symlst:
-                symlst.append(s)
-        self.symbols = tuple(symlst)
-        if complement != None:
-            # expand the mapping and check for contradictions
-            cmap = {}
-            for s in self.symbols:
-                c = complement.get(s, None)
-                if c != None:
-                    if s in cmap and cmap[s] != c:
-                        raise RuntimeError("Alphabet complement map "
-                                "contains contradictory mapping")
-                    cmap[s] = c
-                    cmap[c] = s
-            # replace mapping with indicies
-            cimap = {}
-            for idx in range (len(self.symbols)):
-                s = self.symbols[idx]
-                if s in cmap:
-                    cimap[cmap[s]] = idx
-            # create tuple
-            cidxlst = []
-            for idx in range (len(self.symbols)):
-                cidxlst.append(cimap.get(self.symbols[idx], None))
-            self.complements = tuple(cidxlst)
-        else:
-            self.complements = None
-
-    def getSymbols(self):
-        """Retrieve a tuple with all symbols, immutable membership and order"""
-        return self.symbols
-
-    def getComplements(self):
-        """Retrieve a tuple with all complement indicies, immutable"""
-        return self.complements
-
-    def isValidSymbol(self, sym):
-        """Check if the symbol is a member of alphabet"""
-        return any([s==sym for s in self.symbols])
-
-    def getIndex(self, sym):
-        """Retrieve the index of the symbol (immutable)"""
-        for idx in range (len(self.symbols)):
-            if self.symbols[idx] == sym:
-                return idx
-        raise RuntimeError("Symbol " + sym + " does not exist in alphabet")
-
-    def isComplementable(self):
-        return self.complements != None
-
-    def getComplement(self, sym):
-        """Retrieve the complement of the symbol (immutable)"""
-        return self.symbols[self.complements[self.getIndex(sym)]];
-
-    def isValidString(self, symstr):
-        """Check if the string contains only symbols that belong to the alphabet"""
-        found = True
-        for sym in symstr:
-            if self.isValidSymbol(sym) == False:
-                return False
-        return True
-
-    def getLen(self):
-        """Retrieve the number of symbols in (the length of) the alphabet"""
-        return len(self.symbols)
-
-# pre-defined alphabets that can be specified by their name
-predefAlphabets = [
-    ("DNA"                , Alphabet('ACGT', {'A':'T', 'G':'C'})),
-    ("RNA"                , Alphabet('ACGU')),
-    ("Extended DNA"       , Alphabet('ACGTYRN')),
-    ("Protein"            , Alphabet('ACDEFGHIKLMNPQRSTVWY')),
-    ("Extended Protein"   , Alphabet('ACDEFGHIKLMNPQRSTVWYX')),
-    ("TM Labels"          , Alphabet('MIO'))
-]
-
-def getAlphabet(name):
-    """Retrieve a pre-defined alphabet by name.
-    Currently, "Protein", "DNA", "RNA", "Extended DNA", "Extended Protein" and "TM Labels" are available.
-    Example:
-    >>> alpha = sequence.getAlphabet('Protein')
-    >>> alpha.getSymbols()
-    will retrieve the 20 amino acid alphabet and output the tuple:
-    ('A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'Y')
-    """
-    for (xname, xalpha) in predefAlphabets:
-        if xname == name:
-            return xalpha
-    return None
+import alphabet
 
 #------------------ Sequence -------------------
 
@@ -134,37 +24,34 @@ class Sequence(object):
         will most likely output the standard protein alphabet:
         ('A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'Y')
         """
+        self.name = name
+        self.info = seqinfo
         if type(sequence) is str:
-            self.data = tuple(sequence.upper())
+            self.data = tuple(sequence)
         elif type(sequence) is tuple:
             self.data = sequence
         elif type(sequence) is list:
-            self.data = tuple([s.upper() for s in sequence])
+            self.data = tuple(sequence)
         else:
             raise RuntimeError("Sequence data is not specified correctly: must be string or tuple")
         # Resolve choice of alphabet
-        validAlphabet = False
-        if alpha == None:                                   # Alphabet is not set, attempt to set it automatically...
-            for (xname, xalpha) in predefAlphabets:         # Iterate through each predefined alphabet, in order
-                if xalpha.isValidString( self.data ):        # This alphabet works, go with it
-                    self.alpha = alpha = xalpha
-                    validAlphabet = True
-                    break
-        self.name = name
-        self.info = seqinfo
-        if validAlphabet == False:            # we were either unsuccessful above or the alphabet was specified so test it
-            if type(alpha) is str:            # check if name is a predefined alphabet
-                for (xname, xalpha) in predefAlphabets:   # Iterate through each predefined alphabet, check for name
-                    if (xname == alpha):
-                        alpha = xalpha
-                        break
-            if type(alpha) is Alphabet:       # the alphabet is specified
-                if alpha.isValidString(self.data) == False:
-                    raise RuntimeError("Invalid alphabet specified: "+"".join(alpha.getSymbols())+" is not compatible with sequence '"+"".join(self.data)+"'")
-                else:
-                    self.alpha = alpha
-            else:
+        if alpha == None:
+            # Alphabet is not set, attempt to set it automatically...
+            alpha = alphabet.getBySeq(self.data)
+            if alpha == None:
                 raise RuntimeError("Could not identify alphabet from sequence")
+        elif isinstance(alpha, basestring):
+            alphaname = alpha
+            alpha = alphabet.getByName(alphaname)
+            if alpha == None:
+                raise RuntimeError("No predefined alphabet with name \"" + alphaname + "\"")
+            if not(alpha.isValidString(self.data)):
+                raise RuntimeError("Invalid alphabet specified: "+"".join(alpha.getSymbols())+" is not compatible with sequence '"+"".join(self.data)+"'")
+        elif isinstance(alpha, alphabet.Alphabet):
+            if not(alpha.isValidString(self.data)):
+                raise RuntimeError("Invalid alphabet specified: "+"".join(alpha.getSymbols())+" is not compatible with sequence '"+"".join(self.data)+"'")
+        else:
+            raise RuntimeError("Unexpected type for alpha")
 
     #basic getters and setters for the class
     def getName(self):
@@ -181,9 +68,11 @@ class Sequence(object):
         self.name = name
     def setAlphabet(self, alpha):
         """Set the alphabet, throws an exception if it is not compatible with the sequence data"""
-        if type(alpha) is Alphabet:
-            if alpha.isValid( sequence ) == False:
+        if isinstance(alpha, alphabet.Alphabet):
+            if not(alpha.isValidString(self.data)):
                 raise RuntimeError( "Invalid alphabet specified" )
+        else:
+            raise RuntimeError("Unexpected type for alpha")
     #sequence functions
     def getSequence(self):
         """Retrieve the sequence data (a tuple of symbols)"""
@@ -412,46 +301,6 @@ class RegExp(Motif):
 
 import math, time
 
-# Variables used by the PWM for creating an EPS file
-_colour_def = (
-    "/black [0 0 0] def\n"
-    "/red [0.8 0 0] def\n"
-    "/green [0 0.5 0] def\n"
-    "/blue [0 0 0.8] def\n"
-    "/yellow [1 1 0] def\n"
-    "/purple [0.8 0 0.8] def\n"
-    "/magenta [1.0 0 1.0] def\n"
-    "/cyan [0 1.0 1.0] def\n"
-    "/pink [1.0 0.8 0.8] def\n"
-    "/turquoise [0.2 0.9 0.8] def\n"
-    "/orange [1 0.7 0] def\n"
-    "/lightred [0.8 0.56 0.56] def\n"
-    "/lightgreen [0.35 0.5 0.35] def\n"
-    "/lightblue [0.56 0.56 0.8] def\n"
-    "/lightyellow [1 1 0.71] def\n"
-    "/lightpurple [0.8 0.56 0.8] def\n"
-    "/lightmagenta [1.0 0.7 1.0] def\n"
-    "/lightcyan [0.7 1.0 1.0] def\n"
-    "/lightpink [1.0 0.9 0.9] def\n"
-    "/lightturquoise [0.81 0.9 0.89] def\n"
-    "/lightorange [1 0.91 0.7] def\n")
-_colour_dict = (
-    "/fullColourDict <<\n"
-    " (G)  orange\n"
-    " (T)  green\n"
-    " (C)  blue\n"
-    " (A)  red\n"
-    " (U)  green\n"
-    ">> def\n"
-    "/mutedColourDict <<\n"
-    " (G)  lightorange\n"
-    " (T)  lightgreen\n"
-    " (C)  lightblue\n"
-    " (A)  lightred\n"
-    " (U)  lightgreen\n"
-    ">> def\n"
-    "/colorDict fullColourDict def\n")
-
 _eps_defaults = {
     'LOGOTYPE': 'NA',
     'FONTSIZE': '12',
@@ -467,8 +316,6 @@ _eps_defaults = {
     'SHOWINGBOX': 'false',
     'BARBITS': '2.0',
     'TICBITS': '1',
-    'COLORDEF': _colour_def,
-    'COLORDICT': _colour_dict,
     'SHOWENDS': 'false',
     'NUMBERING': 'true',
     'OUTLINE': 'false',
@@ -667,7 +514,7 @@ class PWM(Motif):
                         prev = line[last:match.start()]
                         eps_fh.write(prev)
                     key = match.group(1)
-                    if (key == "DATA"):
+                    if key == "DATA":
                         eps_fh.write("\nStartLine\n")
                         for pos in range(self.getLen()):
                             eps_fh.write("({0:d}) startstack\n".format(pos+1))
@@ -694,7 +541,25 @@ class PWM(Motif):
                                         symh, sym))
                             eps_fh.write("endstack\n\n")
                         eps_fh.write("EndLine\n")
-                    elif (key in defaults):
+                    elif key == "COLORDICT":
+                        eps_fh.write("/fullColourDict <<\n")
+                        for sym in self.getAlphabet().getSymbols():
+                            rgb = self.getAlphabet().getColour(sym)
+                            r = round((rgb >> 16) & 0xFF) / 255.0
+                            g = round((rgb >> 8) & 0xFF) / 255.0
+                            b = round(rgb & 0xFF) / 255.0
+                            eps_fh.write(" ({0:s})  [{1:f} {2:f} {3:f}]\n".format(
+                                sym, r, g, b))
+                        eps_fh.write(">> def\n/mutedColourDict <<\n")
+                        for sym in self.getAlphabet().getSymbols():
+                            rgb = self.getAlphabet().getMutedColour(sym)
+                            r = round((rgb >> 16) & 0xFF) / 255.0
+                            g = round((rgb >> 8) & 0xFF) / 255.0
+                            b = round(rgb & 0xFF) / 255.0
+                            eps_fh.write(" ({0:s})  [{1:.4f} {2:.4f} {3:.4f}]\n".format(
+                                sym, r, g, b))
+                        eps_fh.write(">> def\n")
+                    elif key in defaults:
                         eps_fh.write(defaults[key])
                     else:
                         raise RuntimeError('Unknown variable "' + key + 
@@ -704,16 +569,13 @@ class PWM(Motif):
                 if (last < len(line)):
                     eps_fh.write(line[last:])
 
-def convert_ambigs(strings):
-    """Convert U->T and DNA IUPAC-->N
+def convert_ambigs(strings, alph):
+    """Convert aliases to prime symbol and ambiguous to wildcard
        in each of a list of strings.  Changes are made in place.
     """
-    ms = string.maketrans("URYKMBVDHSW", "TNNNNNNNNNN")
+    ms = alph.translator(False)
     for i in range(len(strings)):
-	# make upper case and replace all DNA IUPAC characters with N
-	# replace U with T
-	strings[i] = strings[i].upper()
-	strings[i] = strings[i].translate(ms)
+        strings[i] = strings[i].translate(ms)
     return(strings)
 
 
@@ -722,7 +584,7 @@ def convert_ambigs(strings):
 # > python sequence.py
 
 if __name__=='__main__':
-    alpha = getAlphabet('Extended DNA')
+    alpha = alphabet.getByName('DNA')
     #seqs = readFASTA('pos.fasta')
     seqs = []
     aln = readStrings('tmp0')

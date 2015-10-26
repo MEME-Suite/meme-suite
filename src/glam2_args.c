@@ -49,7 +49,7 @@ Main options (default settings):\n\
 }
 
 static void help(void) {
-  die("\
+  fprintf(stderr, "\
 Usage: glam2 [options] alphabet my_seqs.fa\n\
 Alphabets: p = proteins, n = nucleotides, other = alphabet file\n\
 Options (default settings):\n\
@@ -85,6 +85,7 @@ Options (default settings):\n\
 ",  default_output_dirname,
    r_def, n_def, z_def, a_def, b_def, w_def, D_def, E_def, I_def, J_def, q_def,
    t_def, c_def, u_def, m_def, x_def, s_def);
+  exit(0);
 }
 
 void getargs(args *a, int argc, char **argv) {

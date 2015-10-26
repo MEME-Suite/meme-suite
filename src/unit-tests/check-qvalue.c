@@ -174,7 +174,7 @@ START_TEST(test_qvalue) {
 				    MAX_LAMBDA,
 				    pvalues);
 
-  fprintf(stderr, "pi_zero=%g\n", pi_zero);
+  //fprintf(stderr, "pi_zero=%g\n", pi_zero);
   fail_if(!almost_equal(pi_zero, 0.821918, 0.00001));
   free_array(pvalues);
 
@@ -199,8 +199,8 @@ START_TEST(test_qvalue) {
 
   convert_scores_to_pvalues(FALSE /* good score is high */, 
 			    observed_scores, null_scores);
-  fprintf(stderr, "p-values: ");
-  print_array(observed_scores, 6, 3, TRUE, stderr);
+  //fprintf(stderr, "p-values: ");
+  //print_array(observed_scores, 6, 3, TRUE, stderr);
 
   fail_if(!almost_equal(get_array_item(0, observed_scores),
 			1.0 / 11.0,
@@ -230,7 +230,7 @@ static void teardown (void) {
 }
 
 Suite *make_qvalue_suite (void) {
-  Suite *s = suite_create("\nUnit tests for qvalue\n");
+  Suite *s = suite_create("qvalue");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_qvalue);

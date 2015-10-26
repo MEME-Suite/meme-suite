@@ -36,24 +36,29 @@ SEDSPEC = \
 
 BUILT_PERL_MOD = \
   Globals.pm \
-  MemeWebUtils.pm
+  MemeWebUtils.pm \
+  StatusPage.pm
 
 NORMAL_PERL_MOD = \
-  CatList.pm \
+  Alphabet.pm \
+  CheckingSAX.pm \
   DremeSAX.pm \
   ExecUtils.pm \
   HtmlMonolithWr.pm \
   JsonRdr.pm \
   JsonWr.pm \
+  MastSAX.pm \
   MemeSAX.pm \
   MotifInDremeXML.pm \
   MotifInMemeXML.pm \
   MotifUtils.pm \
   PriorUtils.pm \
-  ReadFastaFile.pm 
+  ReadFastaFile.pm \
+  TomtomSAX.pm
 
 OTHER_PERL_MOD = \
   CombDynProg.pm \
+  DiffJSON.pm \
   DiffXML.pm \
   HypergeometricDynProg.pm
 
@@ -67,6 +72,7 @@ BUILT_PYTHON_LIB = \
   fasta-hamming-enrich.py
 
 NORMAL_PYTHON_LIB = \
+  alphabet.py \
   hypergeometric.py \
   sequence.py
 
@@ -81,13 +87,15 @@ BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
   dreme \
+  dreme_xml_to_html \
+  dreme_xml_to_txt \
+  elm2meme \
   fasta-center \
   fasta-dinucleotide-shuffle \
   fasta-fetch \
   fasta-hamming-enrich \
   fasta-make-index \
   fasta-most \
-  fasta-shuffle-letters \
   fasta-subsample \
   fasta-unique-names \
   glam2html \
@@ -98,12 +106,12 @@ BUILT_UTILS = \
   hart2meme-bkg \
   hartemink2psp \
   iupac2meme \
+  mast_xml_to_html \
+  mast_xml_to_txt \
   matrix2meme \
   meme-chip \
-  meme-get-motif \
   meme-rename \
   meme_xml_to_html \
-  meme2meme \
   nmica2meme \
   priority2meme \
   psp-gen \
@@ -114,6 +122,7 @@ BUILT_UTILS = \
   sites2meme \
   taipale2meme \
   tamo2meme \
+  tomtom_xml_to_html \
   transfac2meme \
   uniprobe2meme
 
@@ -184,6 +193,8 @@ endif
 
 # input files with unusual build names
 MemeWebUtils.pm: MemeWebUtils.pm.in Makefile
+	$(SED) $(SEDSPEC) $< > $@
+StatusPage.pm: StatusPage.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 Globals.pm: Globals.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@

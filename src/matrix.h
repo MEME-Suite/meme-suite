@@ -10,32 +10,8 @@
 #ifndef MATRIX_H
 #define MATRIX_H
 
-#ifdef ARRAY_H
-#warning "array.h included before matrix.h"
-#warning "Matrix type may be ignored"
-#endif
-
-#ifdef IMATRIX
-#define IARRAY
-#else
-#ifdef SMATRIX
-#define SARRAY
-#else
-#ifdef LMATRIX
-#define LARRAY
-#else
-#define NOT_INT
-#endif
-#endif
-#endif
-
 #include "array.h"
 #include <stdio.h>
-
-/**************************************************************************
- * Uses floats by default.  Defining IMATRIX, SMATRIX, LMATRIX or
- * DMATRIX changes the type.
- **************************************************************************/
 
 #define MTYPE ATYPE
 #define MSCAN ASCAN
@@ -157,6 +133,16 @@ void incr_matrix_cell_defcheck
  ***********************************************************************/
 ARRAY_T* get_matrix_column
   (int       i_col,
+   MATRIX_T* matrix);
+
+/***********************************************************************
+ * Get a copy of a column from a matrix.
+ *
+ * Copies the column into the passed array resizing the array if needed.
+ ***********************************************************************/
+ARRAY_T* get_matrix_column2
+  (int       i_col,
+   ARRAY_T* buffer,
    MATRIX_T* matrix);
 
 /***********************************************************************
@@ -399,7 +385,18 @@ void sort_matrix_rows
    MATRIX_T* matrix);
 
 /*****************************************************************************
- * Randomly shuffle the rows or columns of a matrix. If the boolean cols is TRUE * shuffle the columns else shuffle the rows
+ * Rearrange the first count rows or columns to the ordering specified by
+ * permutation.
+ *
+ * Note that permutation is used temporarily to record which columns are in
+ * their correct position so it must be writeable.
+ *
+ *****************************************************************************/
+void permute_matrix(MATRIX_T *matrix, bool cols, int *permutation, int count);
+
+/*****************************************************************************
+ * Randomly shuffle the rows or columns of a matrix. If the boolean cols is TRUE
+ * shuffle the columns else shuffle the rows
  *****************************************************************************/
 void shuffle_matrix_cols
 (MATRIX_T* matrix, BOOLEAN_T cols);
@@ -410,20 +407,19 @@ void shuffle_matrix_cols
 void shuffle_matrix
   (MATRIX_T* matrix);
 
-#endif
-
 /***********************************************************************
  * Get a selection of the matrix rows from index_start to index_stop
  * (including both indices).
   ***********************************************************************/
 /* Gets a selection of columns from a given matrix */
 void get_matrix_rows(
-     int,//Start column index
-     int,//End column index
-     MATRIX_T*,//Input matrix
-     MATRIX_T**//Output matrix
-     );
+  int, //Start column index
+  int, //End column index
+  MATRIX_T*, //Input matrix
+  MATRIX_T** //Output matrix
+);
 
+#endif
 
 /*
  * Local Variables:

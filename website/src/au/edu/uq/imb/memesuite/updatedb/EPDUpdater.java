@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.FTPClient;
@@ -287,8 +287,8 @@ public class EPDUpdater extends SequenceUpdater {
      */
 
     @Override
-    public Alphabet guessAlphabet() {
-      return Alphabet.DNA;
+    public AlphStd guessAlphabet() {
+      return AlphStd.DNA;
     }
 
     @Override

@@ -1,5 +1,7 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.Alph;
+import au.edu.uq.imb.memesuite.data.AlphabetDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -21,6 +23,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
+  private ComponentSequenceAlphabet alphabet;
   private ComponentSequences sequences;
   private ComponentSequences control;
   private ComponentJobDetails jobDetails;
@@ -31,6 +34,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
+    public AlphabetDataSource alphabet;
     public SequenceDataSource posSeq;
     public SequenceDataSource negSeq;
     public double ethresh;
@@ -40,6 +44,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
+      if (alphabet != null) out.property("alphabet", alphabet);
       out.property("posSeq", posSeq);
       if (negSeq != null) out.property("negSeq", negSeq);
       out.property("ethresh", ethresh);
@@ -66,6 +71,11 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
+      if (alphabet != null) {
+        addArgs(args, "-alphf", alphabet.getName());
+      } else {
+        addArgs(args, "-alpha", posSeq.guessAlphabet().name());
+      }
       if (norc) addArgs(args, "-norc");
       addArgs(args, "-e", ethresh);
       if (nMotifs != null) addArgs(args, "-m", nMotifs);
@@ -77,6 +87,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     @Override
     public List<DataSource> files() {
       List<DataSource> sources = new ArrayList<DataSource>();
+      if (alphabet != null) sources.add(alphabet);
       if (posSeq != null) sources.add(posSeq);
       if (negSeq != null) sources.add(negSeq);
       return sources;
@@ -84,6 +95,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   
     @Override
     public void cleanUp() {
+      if (alphabet != null) alphabet.getFile().delete();
       if (posSeq != null) posSeq.getFile().delete();
       if (negSeq != null) negSeq.getFile().delete();
     }
@@ -100,6 +112,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/dreme.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/dreme_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    alphabet = new ComponentSequenceAlphabet(context, tmplMain.getSubtemplate("alphabet"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
     jobDetails = new ComponentJobDetails(cache);
@@ -135,6 +148,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
         jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
         footer.getHelp()});
     main.set("header", header.getComponent());
+    main.set("alphabet", alphabet.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("control", control.getComponent());
     main.set("job_details", jobDetails.getComponent());
@@ -150,10 +164,12 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       HttpServletRequest request) throws IOException, ServletException {
     // setup default file names
     FileCoord namer = new FileCoord();
+    FileCoord.Name alphName = namer.createName("alphabet.alph");
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     // create the job data
     Data data =  new Data();
     boolean error = true;
@@ -162,11 +178,15 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       data.email = jobDetails.getEmail(request, feedback);
       // get the description
       data.description = jobDetails.getDescription(request);
+      // get the alphabet
+      data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
+      if (data.alphabet != null) alph = data.alphabet.getAlph();
       // get the positive sequences
-      data.posSeq = (SequenceDataSource)sequences.getSequences(posSeqName, request, feedback);
+      data.posSeq = (SequenceDataSource)sequences.getSequences(alph, posSeqName, request, feedback);
+      if (alph == null && data.posSeq != null) alph = data.posSeq.guessAlphabet().getAlph();
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
-        data.negSeq = (SequenceDataSource)control.getSequences(negSeqName, request, feedback);
+        data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
       }
       // E-value threshold
       data.ethresh = paramNumber(feedback, "<i>E</i>-value threshold", request,

@@ -63,7 +63,16 @@ Glam2Input.prototype.reset = function() {
 Glam2Input.prototype.get_alphabet = function () {
   "use strict";
   //TODO when we read the file get the alphabet
-  return AlphType.UNKNOWN;
+  return null;
+};
+
+/******************************************************************************
+ * Get the alphabet used for the motifs. Returns in array form.
+ ******************************************************************************/
+Glam2Input.prototype.get_alphabets = function() {
+  var alph = this.get_alphabet();
+  if (alph != null) return [alph];
+  return null;
 };
 
 Glam2Input.prototype._source_update = function() {

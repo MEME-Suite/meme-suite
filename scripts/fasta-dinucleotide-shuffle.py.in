@@ -1,131 +1,110 @@
 #!@WHICHPYTHON@
 
-import sys, string, random
+import copy, random, string, sys
 # MEME Suite libraries
 sys.path.append('@PYTHONLIBDIR@')
+import alphabet
 import sequence
 
 # altschulEriksonDinuclShuffle.py
 # P. Clote, Oct 2003
 
-def computeCountAndLists(s):
+def computeCounts(s, alph):
+    alen = alph.getFullLen()
+    nuclCnt = [0 for i in xrange(alen)]
+    dinuclCnt = [[0 for i in xrange(alen)] for j in xrange(alen)]
+    # compute counts
+    if len(s) > 0:
+        y = alph.getIndex(s[0])
+        nuclCnt[y] = 1
+        for i in xrange(len(s) - 1):
+            x = y
+            y = alph.getIndex(s[i + 1])
+            nuclCnt[y] += 1
+            dinuclCnt[x][y] += 1
+    return nuclCnt, dinuclCnt
 
-    #Initialize lists and mono- and dinucleotide dictionaries
-    List = {} #List is a dictionary of lists
-    List['A'] = []; List['C'] = []
-    List['G'] = []; List['T'] = []
-    # FIXME: is this ok?
-    List['N'] = []
-    nuclList   = ["A","C","G","T","N"]
-    s       = s.upper()
-    #s       = s.replace("U","T")
-    nuclCnt    = {}  #empty dictionary
-    dinuclCnt  = {}  #empty dictionary
-    for x in nuclList:
-        nuclCnt[x]=0
-        dinuclCnt[x]={}
-        for y in nuclList:
-            dinuclCnt[x][y]=0
-
-    #Compute count and lists
-    nuclCnt[s[0]] = 1
-    nuclTotal     = 1
-    dinuclTotal   = 0
-    for i in range(len(s)-1):
-        x = s[i]; y = s[i+1]
-        List[x].append( y )
-        nuclCnt[y] += 1; nuclTotal  += 1
-        dinuclCnt[x][y] += 1; dinuclTotal += 1
-    assert (nuclTotal==len(s))
-    assert (dinuclTotal==len(s)-1)
-    return nuclCnt,dinuclCnt,List
-
-
-def chooseEdge(x,dinuclCnt):
+def chooseEdge(x, dinuclCnt, alph):
     z = random.random()
-    denom=dinuclCnt[x]['A']+dinuclCnt[x]['C']+dinuclCnt[x]['G']+dinuclCnt[x]['T']+dinuclCnt[x]['N']
-    numerator = dinuclCnt[x]['A']
-    if z < float(numerator)/float(denom):
-        dinuclCnt[x]['A'] -= 1
-        return 'A'
-    numerator += dinuclCnt[x]['C']
-    if z < float(numerator)/float(denom):
-        dinuclCnt[x]['C'] -= 1
-        return 'C'
-    numerator += dinuclCnt[x]['G']
-    if z < float(numerator)/float(denom):
-        dinuclCnt[x]['G'] -= 1
-        return 'G'
-    numerator += dinuclCnt[x]['T']
-    if z < float(numerator)/float(denom):
-        dinuclCnt[x]['T'] -= 1
-        return 'T'
-    dinuclCnt[x]['N'] -= 1
-    return 'N'
+    denom = sum(dinuclCnt[x])
+    numerator = 0
+    for y in xrange(len(dinuclCnt[x]) - 1):
+        numerator += dinuclCnt[x][y]
+        if z < float(numerator)/float(denom):
+            dinuclCnt[x][y] -= 1
+            return y
+    y = len(dinuclCnt[x]) - 1
+    dinuclCnt[x][y] -= 1
+    return y
 
-def connectedToLast(edgeList,nuclList,lastCh):
+def connectedToLast(edgeList, usedSymI, lastSymI):
     D = {}
-    for x in nuclList: D[x]=0
-    for edge in edgeList:
-        a = edge[0]; b = edge[1]
-        if b==lastCh: D[a]=1
-    for i in range(3):
-        for edge in edgeList:
-            a = edge[0]; b = edge[1]
-            if D[b]==1: D[a]=1
-    ok = 0
-    for x in nuclList:
-        if x!=lastCh and D[x]==0: return 0
-    return 1
+    for x in usedSymI:
+        D[x] = 0
+    for a, b in edgeList:
+        if b == lastSymI:
+            D[a] = 1
+    for i in xrange(len(usedSymI) - 1):
+        for a, b in edgeList:
+            if D[b] == 1:
+                D[a] = 1
+    for x in usedSymI:
+        if x != lastSymI and D[x] == 0:
+            return False
+    return True
 
-def eulerian(s):
-    nuclCnt,dinuclCnt,List = computeCountAndLists(s)
+def eulerian(s, alph):
+    nuclCnt, dinuclCnt = computeCounts(s, alph)
     #compute nucleotides appearing in s
-    nuclList = []
-    for x in ["A","C","G","T","N"]:
-        if x in s: nuclList.append(x)
+    usedSymI = [x for x in xrange(len(nuclCnt)) if nuclCnt[x] > 0]
     #create dinucleotide shuffle L
-    firstCh = s[0]  #start with first letter of s
-    lastCh  = s[-1]
-    edgeList = []
-    for x in nuclList:
-        if x!= lastCh: edgeList.append( [x,chooseEdge(x,dinuclCnt)] )
-    ok = connectedToLast(edgeList,nuclList,lastCh)
-    return ok,edgeList,nuclList,lastCh
-
-
-def shuffleEdgeList(L):
-    n = len(L); barrier = n
-    for i in range(n-1):
-        z = int(random.random() * barrier)
-        tmp = L[z]
-        L[z]= L[barrier-1]
-        L[barrier-1] = tmp
-        barrier -= 1
-    return L
-
-def dinuclShuffle(s):
-    ok = 0
+    lastSymI = alph.getIndex(s[-1])
+    ok = False
     while not ok:
-        ok,edgeList,nuclList,lastCh = eulerian(s)
-    nuclCnt,dinuclCnt,List = computeCountAndLists(s)
+        counts = copy.deepcopy(dinuclCnt)
+        edgeList = []
+        for x in usedSymI:
+            if x != lastSymI:
+                edgeList.append( (x, chooseEdge(x, counts, alph)) )
+        ok = connectedToLast(edgeList, usedSymI, lastSymI)
+    return edgeList
 
-    #remove last edges from each vertex list, shuffle, then add back
-    #the removed edges at end of vertex lists.
-    for [x,y] in edgeList: List[x].remove(y)
-    for x in nuclList: shuffleEdgeList(List[x])
-    for [x,y] in edgeList: List[x].append(y)
+def computeList(s, alph):
+    out = [[] for i in xrange(alph.getFullLen())]
+    if len(s) > 0:
+        y = alph.getIndex(s[0])
+        for i in xrange(len(s) - 1):
+            x = y
+            y = alph.getIndex(s[i + 1])
+            out[x].append(y)
+    return out
 
+def dinuclShuffle(s, alph = alphabet.dna()):
+    # check we can actually shuffle it
+    if len(s) <= 2:
+        return s
+    # determine how to end the sequence
+    edgeList = eulerian(s, alph)
+    # turn the sequence into lists of following symbols
+    symIList = computeList(s, alph)
+    # remove last edges from each vertex list, shuffle, then add back
+    # the removed edges at end of vertex lists.
+    for [x,y] in edgeList:
+        symIList[x].remove(y)
+    for x in xrange(len(symIList)):
+        random.shuffle(symIList[x])
+    for [x,y] in edgeList:
+        symIList[x].append(y)
     #construct the eulerian path
-    L = [s[0]]; prevCh = s[0]
-    for i in range(len(s)-2):
-        ch = List[prevCh][0]
-        L.append( ch )
-        del List[prevCh][0]
-        prevCh = ch
-    L.append(s[-1])
-    t = string.join(L,"")
-    return t
+    prevSymI = alph.getIndex(s[0])
+    L = [alph.getSymbol(prevSymI)]
+    for i in xrange(len(s)-2):
+        symI = symIList[prevSymI].pop(0)
+        L.append(alph.getSymbol(symI))
+        prevSymI = symI
+    symI = alph.getIndex(s[-1])
+    L.append(alph.getSymbol(symI))
+    return string.join(L,"")
 
 def main():
 
@@ -133,6 +112,7 @@ def main():
     # defaults
     #
     file_name = None
+    alphabet_file_name = None
     seed = 1
     copies = 1
 
@@ -146,7 +126,10 @@ def main():
     -t <tag>        added to shuffled sequence names
     -s <seed>       random seed; default: %d
     -c <n>          make <n> shuffled copies of each sequence; default: %d
+    -a <filename>   alphabet file to use non-DNA alphabets
     -h              print this usage message
+
+    Note that fasta-shuffle-letters also supports dinucleotide shuffling and is faster.
     """ % (sys.argv[0], seed, copies)
 
     # no arguments: print usage
@@ -175,6 +158,10 @@ def main():
             i += 1
             try: copies = string.atoi(sys.argv[i])
             except: print >> sys.stderr, usage; sys.exit(1)
+        elif (arg == "-a"):
+            i += 1
+            try: alphabet_file_name = sys.argv[i]
+            except: print >> sys.stderr, usage; sys.exit(1)
         elif (arg == "-h"):
             print >> sys.stderr, usage; sys.exit(1)
         else:
@@ -186,22 +173,22 @@ def main():
     if (file_name == None):
         print >> sys.stderr, usage; sys.exit(1)
 
+    # get the alphabet, defaulting to DNA if it is not provided
+    if alphabet_file_name != None:
+        alph = alphabet.loadFromFile(alphabet_file_name)
+    else:
+        alph = alphabet.dna()
+
     random.seed(seed)
 
     # read sequences
-    seqs = sequence.readFASTA(file_name,'Extended DNA')
+    seqs = sequence.readFASTA(file_name, alph)
 
     for s in seqs:
-        str = s.getString()
-        #FIXME altschul can't handle ambigs
+        seq = s.getString()
         name = s.getName()
-
-        #print >> sys.stderr, ">%s" % name
-
         for i in range(copies):
-
-            shuffledSeq = dinuclShuffle(str)
-
+            shuffledSeq = dinuclShuffle(seq, alph)
             if (copies == 1):
                 print >> sys.stdout, ">%s\n%s" % (name+tag, shuffledSeq)
             else:

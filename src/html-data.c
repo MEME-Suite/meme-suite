@@ -853,7 +853,6 @@ void hdata_update(HDATA_T *ctxt, const char *chunk, size_t size, short end) {
   // end debugging code
   */
   assert(ctxt != NULL);
-  assert(size >= 0);
   int offset, consumed, prior_state;
   rbtree_clear(ctxt->prior_states);
   if (size > 0) {

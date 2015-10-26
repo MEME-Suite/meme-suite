@@ -15,7 +15,8 @@
 
 extern void em(
   MODEL *model,			/* the model */
-  DATASET *dataset 		/* the dataset */
+  DATASET *dataset, 		/* the dataset */
+  DATASET *neg_dataset 		/* the control dataset */
 );
 extern void m_step(
   MODEL *model,			/* the model */
@@ -35,9 +36,11 @@ extern double like_e_step(
   MODEL *model,                 	 	/* the model */
   DATASET *dataset              		/* the dataset */
 );
-extern double discretize(
+extern void discretize(
   MODEL *model,					/* the model */
-  DATASET *dataset				/* the dataset */
+  DATASET *dataset,				/* the dataset */
+  DATASET *neg_dataset,				/* the control dataset */
+  double (*E_STEP)(MODEL *, DATASET *)		// E_STEP function
 );
 extern void set_z (
   MODEL *model,					/* the model */

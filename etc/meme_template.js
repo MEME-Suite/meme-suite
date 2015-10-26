@@ -1,4 +1,5 @@
 var current_motif = 0;
+var meme_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 
 var DelayLogoTask = function(logo, canvas) {
   this.logo = logo;
@@ -9,33 +10,17 @@ DelayLogoTask.prototype.run = function () {
   draw_logo_on_canvas(this.logo, this.canvas, false);
 };
 
-function rc_seq(seq) {
-  var i, letters, mapping, comp;
-  // ACGT MKRY BDHV becomes TGCA KMYR VHDB;
-  mapping = {
-    "A":"T", "C":"G", "G":"C", "T":"A",
-    "M":"K", "K":"M", "R":"Y", "Y":"R",
-    "B":"V", "D":"H", "H":"D", "V":"B"
-  };
-  letters = seq.toUpperCase().split("");
-  for (i = 0; i < letters.length; i++) {
-    comp = mapping[letters[i]];
-    if (comp) {
-      letters[i] = comp;
-    }
-  }
-  return letters.reverse().join("");
-}
-
 function motif_pspm(index) {
-  var motif, pwm, name, ltrim, rtrim, nsites, evalue;
+  var motif, pwm, psm, name, ltrim, rtrim, nsites, evalue;
   // get motif
   motif = data["motifs"][index];
   // get motif paramters
-  pwm = motif["pwm"]; name = "" + (index + 1); ltrim = 0; rtrim = 0; 
+  pwm = motif["pwm"]; 
+  psm = motif["psm"];
+  name = "" + (index + 1); ltrim = 0; rtrim = 0; 
   nsites = motif["nsites"]; evalue = motif["evalue"];
   // make pspm
-  return new Pspm(pwm, name, ltrim, rtrim, nsites, evalue);
+  return new Pspm(pwm, name, ltrim, rtrim, nsites, evalue, psm);
 }
 
 function motif_count_matrix(index) {
@@ -47,11 +32,14 @@ function motif_prob_matrix(index) {
 }
 
 function motif_minimal_meme(index) {
-  var version, alphabet, options;
-  version = data["version"];
-  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
-  options = {"scores": data["motifs"][index]["psm"]};
-  return motif_pspm(index).as_minimal_meme(version, alphabet, options);
+  return motif_pspm(index).as_meme({
+    "with_header": true, 
+    "with_pspm": true,
+    "with_pssm": true,
+    "version": data["version"],
+    "alphabet": meme_alphabet,
+    "strands": (meme_alphabet.has_complement() && data.options.revcomp ? 2 : 1)
+  });
 }
 
 function motif_fasta(index) {
@@ -132,15 +120,20 @@ function make_logo(alphabet, pspm, rc, offset, className) {
   return canvas;
 }
 
-function make_small_logo(alphabet, pspm, rc, offset, className) {
-  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
-  var logo = new Logo(alphabet, "");
-  logo.add_pspm(pspm, offset);
+function make_small_logo(alphabet, pspm, options) {
+  if (typeof options === "undefined") options = {};
+  if (options.rc) pspm = pspm.copy().reverse_complement(alphabet);
+  var logo = new Logo(alphabet, {x_axis: false, y_axis: false});
+  logo.add_pspm(pspm, (typeof options.offset === "number" ? options.offset : 0));
   var canvas = document.createElement('canvas');
-  canvas.height = 38;
-  canvas.width = 0;
-  canvas.className = className;
-  draw_logo_on_canvas(logo, canvas, false);
+  if (typeof options.className === "string") canvas.className = options.className;
+  if (typeof options.width === "number" && options.width > 0) {
+    canvas.height = 0;
+    canvas.width = options.width;
+    draw_logo_on_canvas(logo, canvas, false);
+  } else {
+    draw_logo_on_canvas(logo, canvas, false, 1/3);
+  }
   return canvas;
 }
 
@@ -205,12 +198,11 @@ function make_pv_text() {
 function append_site_entries(tbody, motif, site_index, count) {
   "use strict";
   var i, end;
-  var alphabet, sites, site, sequences, sequence;
+  var sites, site, sequences, sequence;
   var rbody;
   if (typeof count !== "number") {
     count = 20;
   }
-  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
   sequences = data["sequence_db"]["sequences"];
   sites = motif["sites"];
   end = Math.min(site_index + count, sites.length);
@@ -224,9 +216,9 @@ function append_site_entries(tbody, motif, site_index, count) {
     add_text_cell(rbody, site["rc"] ? "-" : "+", "site_strand");
     add_text_cell(rbody, site["pos"] + 1, "site_start");
     add_text_cell(rbody, site["pvalue"].toExponential(2), "site_pvalue");
-    add_text_cell(rbody, site["lflank"], "site_lflank");
-    add_cell(rbody, make_seq(alphabet, site["match"]), "site_seq");
-    add_text_cell(rbody, site["rflank"], "site_rflank");
+    add_text_cell(rbody, site["lflank"], "site lflank");
+    add_cell(rbody, make_seq(meme_alphabet, site["match"]), "site match");
+    add_text_cell(rbody, site["rflank"], "site rflank");
   }
   return i;
 }
@@ -344,7 +336,7 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
       pspm = new Pspm(motif["pwm"]);
       preview = make_logo(alphabet, pspm);
       motif["preview_logo"] = preview;
-      if (alphabet.is_dna()) {
+      if (alphabet.has_complement()) {
         preview_rc = make_logo(alphabet, pspm, true, 0, "logo_rc");
         motif["preview_logo_rc"] = preview_rc;
       }
@@ -410,9 +402,9 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
   }
 }
 
-function make_motifs_table(alphabet, start_ordinal, motifs, colw) {
+function make_motifs_table(alphabet, start_ordinal, motifs, colw, stop_reason) {
   var i, j;
-  var tbl, thead, tbody, row, preview;
+  var tbl, thead, tbody, tfoot, row, preview;
   var motif, pspm;
 
   tbl = document.createElement("table");
@@ -421,6 +413,8 @@ function make_motifs_table(alphabet, start_ordinal, motifs, colw) {
   tbl.appendChild(thead);
   tbody = document.createElement("tbody");
   tbl.appendChild(tbody);
+  tfoot = document.createElement("tfoot");
+  tbl.appendChild(tfoot);
 
   row = thead.insertRow(thead.rows.length);
   add_text_header_cell(row, "", "", "motif_ordinal");
@@ -431,11 +425,13 @@ function make_motifs_table(alphabet, start_ordinal, motifs, colw) {
   add_text_header_cell(row, "More", "pop_more", "motif_more");
   add_text_header_cell(row, "Submit/Download", "pop_submit_dl", "motif_submit");
 
-
   for (i = 0; i < motifs.length; i++) {
     row = tbody.insertRow(tbody.rows.length);
     make_motif_table_entry(row, alphabet, start_ordinal + i, motifs[i], colw);
   }
+
+  row = tfoot.insertRow(tfoot.rows.length);
+  add_text_header_cell(row, stop_reason, "", "stop_reason", "", 6);
 
   return tbl;
 }
@@ -459,7 +455,7 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   } else {
     large_logo = make_large_logo(alphabet, pspm, false, 0);
     motif["large_logo"] = large_logo;
-    if (alphabet.is_dna()) {
+    if (alphabet.has_complement()) {
       large_logo_rc = make_large_logo(alphabet, pspm, true, 0, "logo_rc");
       motif["large_logo_rc"] = large_logo_rc;
     }
@@ -521,15 +517,14 @@ function make_motifs() {
     }
     return 0;
   }
-  var container, alphabet, tbl;
+  var container, tbl;
   var colw, r, row, c, cell, cell_style, pad_left, pad_right;
 
   // make the motifs table
   container = $("motifs");
   container.innerHTML = ""; // clear content
 
-  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
-  tbl = make_motifs_table(alphabet, 1, data["motifs"]);
+  tbl = make_motifs_table(meme_alphabet, 1, data["motifs"], colw, data["stop_reason"]);
   container.appendChild(tbl);
 
   // measure table column widths
@@ -566,110 +561,46 @@ function make_motifs() {
   draw_on_screen();
 }
 
-function make_block(block_container, max_pvalue, max_block_height, max_seq_len,
-    alphabet, sequence, site, is_scanned_site) {
+function make_meme_block(container, max_seq_len, is_scan, site) {
   "use strict";
-  var motif;
-  var block_height, block, block_region;
-  motif = data["motifs"][site["motif"]];
-  // calculate the height of the block
-  block_height = (site["pvalue"] < max_pvalue ? max_block_height : 
-      (Math.log(site["pvalue"]) / Math.log(max_pvalue)) * max_block_height);
-  // create a block to represent the motif
-  block = document.createElement("div");
-  block.className = "block_motif" + (is_scanned_site ? " scanned_site" : "");
-  block.style.left = ((site["pos"] / max_seq_len) * 100) + "%";
-  block.style.top = (!site["rc"] ? max_block_height - block_height : 
-      max_block_height + 1) + "px";
-  block.style.width = ((motif["len"] / max_seq_len) * 100) + "%";
-  block.style.height = block_height + "px";
-  block.style.backgroundColor = motif["colour"];
-  // add to container
-  block_container.appendChild(block);
-  // create a larger region to detect mouseover for the block
-  block_region = document.createElement("div");
-  block_region.className = "block_region";
-  if (is_scanned_site) {
-    // reduce z-index so it doesn't take priority
-    block_region.style.zIndex = 6;
-    block_region.className += " scanned_site";
-  }
-  block_region.style.left = block.style.left;
-  block_region.style.width = block.style.width;
-  // store related data
-  block_region.data_block = block;
-  block_region.data_alphabet = alphabet;
-  block_region.data_sequence = sequence;
-  block_region.data_motif = motif;
-  block_region.data_site = site;
-  // activate mouse over detection
-  if (is_scanned_site) {
-    block_region.addEventListener('mouseover', scan_popup, false);
-    block_region.addEventListener('mouseout', scan_popup, false);
-  } else {
-    block_region.addEventListener('mouseover', block_popup, false);
-    block_region.addEventListener('mouseout', block_popup, false);
-  }
-  // add to container
-  block_container.appendChild(block_region);
+  var motif = data.motifs[site.motif];
+  var block = make_block(container, max_seq_len, site.pos, motif.len,
+      site.pvalue, site.rc, site.motif, is_scan);
+  var handler = (is_scan ?
+      make_scan_popup(site, motif, block) :
+      make_block_popup(site, motif, block));
+  block.addEventListener("mouseover", handler, false);
+  block.addEventListener("mouseout", handler, false);
 }
 
 function append_blocks_entries(tbody, seq_index, count) {
   "use strict";
   var i, end, j;
-  var max_pvalue, max_block_height, max_seq_len, sequences, alphabet;
-  var sequence, sites, scans, scan, scan_sites;
-  var container, plus, minus, rule, row, show_strands;
+  var max_pvalue, max_block_height, max_seq_len, sequences;
+  var sequence, sites, scans, scan;
+  var container, plus, minus, rule, row;
   // define some constants
-  max_pvalue = 1e-10;
-  max_block_height = 12;
-  max_seq_len = data["sequence_db"]["max_length"];
-  sequences = data["sequence_db"]["sequences"];
-  scans = data["scan"];
-  show_strands = data["alphabet"]["strands"];
-  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
+  max_seq_len = data.sequence_db.max_length;
   // determine how many to load
-  end = Math.min(seq_index + count, sequences.length);
+  end = Math.min(seq_index + count, data.sequence_db.sequences.length);
   for (i = seq_index; i < end; i++) {
     // get the sequence
-    sequence = sequences[i];
-    sites = sequence["sites"];
-    // get the scan for the sequence
-    scan = scans[i];
-    scan_sites = scan["sites"];
+    sequence = data.sequence_db.sequences[i];
     // make the containers for the block diagram
-    container = document.createElement("div");
-    container.className = "block_container";
-    if (show_strands != "none") {
-      plus = document.createElement("div");
-      plus.appendChild(document.createTextNode("+"));
-      plus.className = "block_plus_sym";
-      container.appendChild(plus);
-      if (show_strands == "both") {
-        minus = document.createElement("div");
-        minus.appendChild(document.createTextNode("-"));
-        minus.className = "block_minus_sym";
-        container.appendChild(minus);
-      }
-    }
-    rule = document.createElement("div");
-    rule.className = "block_rule";
-    rule.style.width = ((sequence["length"] / max_seq_len) * 100) + "%";
-    container.appendChild(rule);
+    container = make_block_container(meme_alphabet.has_complement(),
+        data.options.revcomp, max_seq_len, sequence.length);
     // create blocks for the motif sites
-    for (j = 0; j < sites.length; j++) {
-      make_block(container, max_pvalue, max_block_height, max_seq_len,
-          alphabet, sequence, sites[j], false);
-    }
+    sites = sequence["sites"];
+    for (j = 0; j < sites.length; j++)
+      make_meme_block(container, max_seq_len, false, sites[j]);
     // create blocks for the scanned sites
-    for (j = 0; j < scan_sites.length; j++) {
-      make_block(container, max_pvalue, max_block_height, max_seq_len,
-          alphabet, sequence, scan_sites[j], true);
-    }
+    scan = data.scan[i];
+    for (j = 0; j < scan.sites.length; j++)
+      make_meme_block(container, max_seq_len, true, scan.sites[j]);
     // create a row for the sequence
     row = tbody.insertRow(tbody.rows.length);
-    toggle_class(row, "empty_seq", sites.length == 0 && scan_sites.length == 0);
-    toggle_class(row, "only_scan", sites.length == 0 && scan_sites.length > 0);
+    toggle_class(row, "empty_seq", sites.length == 0 && scan.sites.length == 0);
+    toggle_class(row, "only_scan", sites.length == 0 && scan.sites.length > 0);
     add_text_cell(row, (i + 1) + ".", "blockdiag_num");
     add_text_cell(row, sequence["name"], "blockdiag_name");
     add_text_cell(row, scan["pvalue"].toExponential(2), "blockdiag_pvalue");
@@ -700,7 +631,7 @@ function make_blocks_entries() {
 
 function make_blocks() {
   "use strict";
-  function add_seqs_filter(container, id, checked, label_text) {
+  function add_seqs_filter(container, id, checked, label_text, help_topic) {
     "use strict";
     var label, radio;
     radio = document.createElement("input");
@@ -714,6 +645,10 @@ function make_blocks() {
     label.htmlFor = id;
     container.appendChild(radio);
     container.appendChild(label);
+    if (help_topic) {
+      container.appendChild(document.createTextNode("\xA0"));
+      container.appendChild(help_button(help_topic));
+    }
   }
   function add_blocks_header(row, title, nopad, help_topic) {
     "use strict";
@@ -749,9 +684,9 @@ function make_blocks() {
   toggle_class(container, "hide_empty_seqs", true);
   toggle_class(container, "hide_only_scan", true);
   container.innerHTML = "";
-  add_seqs_filter(container, "rdo_sites_only", true, "Only Motif Sites");
-  add_seqs_filter(container, "rdo_sites_and_scan", false, "Motif Sites/Scan");
-  add_seqs_filter(container, "rdo_all_seqs", false, "All Sequences");
+  add_seqs_filter(container, "rdo_sites_only", true, "Only Motif Sites", "pop_motif_sites");
+  add_seqs_filter(container, "rdo_sites_and_scan", false, "Motif Sites+Scanned Sites", "pop_scanned_sites");
+  add_seqs_filter(container, "rdo_all_seqs", false, "All Sequences", "pop_all_sequences");
 
   outer_tbl = document.createElement("div");
   outer_tbl.className = "blocks_outer";
@@ -793,77 +728,83 @@ function make_blocks() {
   }
 }
 
-function scan_popup(e) {
-  "use strict";
-  var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
-  var lflank, match, rflank, pspm;
-  if (!e) var e = window.event;
-  pop = scan_popup.pop;
-  if (e.type === "mouseover") {
-    toggle_class(this.data_block, "active", 1);
-    if (pop) return;
-    pop = clone_template("tmpl_scan_info");
-    pspm = new Pspm(this.data_motif["pwm"]);
-    if (this.data_site["rc"]) { // must be dna
-      pspm.reverse_complement(this.data_alphabet);
-    }
-    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm));
-    set_tvar(pop, "tvar_motif", this.data_motif["id"]);
-    set_tvar(pop, "tvar_pvalue", this.data_site["pvalue"].toExponential(2));
-    set_tvar(pop, "tvar_start", this.data_site["pos"] + 1);
-    set_tvar(pop, "tvar_end", this.data_site["pos"] + this.data_motif["len"]);
+function make_scan_popup(site, motif) {
+  return function (e) {
+    "use strict";
+    var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
+    var lflank, match, rflank, pspm;
+    if (!e) var e = window.event;
+    pop = make_scan_popup.pop;
+    if (e.type === "mouseover") {
+      if (pop) return;
+      pop = clone_template("tmpl_scan_info");
+      pspm = new Pspm(motif.pwm);
+      if (site.rc) pspm.reverse_complement(meme_alphabet);
+      set_tvar(pop, "tvar_logo", make_small_logo(meme_alphabet, pspm, {"className": "scan_logo"}));
+      set_tvar(pop, "tvar_motif", motif.id);
+      set_tvar(pop, "tvar_pvalue", site.pvalue.toExponential(2));
+      set_tvar(pop, "tvar_start", site.pos + 1);
+      set_tvar(pop, "tvar_end", site.pos + motif.len);
 
-    document.body.appendChild(pop);
-    position_popup(this.data_block, pop);
-    scan_popup.pop = pop;
-  } else if (e.type === "mouseout") {
-    toggle_class(this.data_block, "active", 0);
-    if (pop) {
-      pop.parentNode.removeChild(pop);
-      scan_popup.pop = null;
+      document.body.appendChild(pop);
+      position_popup(this, pop);
+      make_scan_popup.pop = pop;
+    } else if (e.type === "mouseout") {
+      if (pop) {
+        pop.parentNode.removeChild(pop);
+        make_scan_popup.pop = null;
+      }
     }
-  }
+  };
 }
 
-function block_popup(e) {
-  "use strict";
-  var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
-  var lflank, match, rflank, pspm;
-  if (!e) var e = window.event;
-  pop = block_popup.pop;
-  if (e.type === "mouseover") {
-    if (pop) return;
-    pop = clone_template("tmpl_block_info");
-    pspm = new Pspm(this.data_motif["pwm"]);
-    if (this.data_site["rc"]) { // must be dna
-      pspm.reverse_complement(this.data_alphabet);
-      lflank = rc_seq(this.data_site["rflank"]);
-      match = rc_seq(this.data_site["match"]);
-      rflank = rc_seq(this.data_site["lflank"]);
-    } else {
-      lflank = this.data_site["lflank"];
-      match = this.data_site["match"];
-      rflank = this.data_site["rflank"];
-    }
-    set_tvar(pop, "tvar_logo_pad", lflank);
-    set_tvar(pop, "tvar_logo", make_small_logo(this.data_alphabet, pspm));
-    set_tvar(pop, "tvar_lflank", lflank);
-    set_tvar(pop, "tvar_match", make_seq(this.data_alphabet, match));
-    set_tvar(pop, "tvar_rflank", rflank);
-    set_tvar(pop, "tvar_motif", this.data_motif["id"]);
-    set_tvar(pop, "tvar_pvalue", this.data_site["pvalue"].toExponential(2));
-    set_tvar(pop, "tvar_start", this.data_site["pos"] + 1);
-    set_tvar(pop, "tvar_end", this.data_site["pos"] + this.data_motif["len"]);
+function make_block_popup(site, motif, block) {
+  return function (e) {
+    "use strict";
+    var pop;
+    var lflank, match, rflank, pspm, ruler, match_seq, match_width;
+    if (!e) var e = window.event;
+    pop = make_block_popup.pop;
+    if (e.type === "mouseover") {
+      if (pop) return;
+      pop = clone_template("tmpl_block_info");
+      pspm = new Pspm(motif.pwm);
+      if (site.rc) { // must be dna
+        pspm.reverse_complement(meme_alphabet);
+        lflank = meme_alphabet.invcomp_seq(site.rflank);
+        match = meme_alphabet.invcomp_seq(site.match);
+        rflank = meme_alphabet.invcomp_seq(site.lflank);
+      } else {
+        lflank = site.lflank;
+        match = site.match;
+        rflank = site.rflank;
+      }
+      ruler = document.getElementById("measure_match");
+      match_seq = make_seq(meme_alphabet, match);
+      ruler.innerHTML = "";
+      ruler.appendChild(match_seq);
+      match_width = ruler.clientWidth;
+      ruler.removeChild(match_seq);
+      set_tvar(pop, "tvar_lflank", lflank);
+      set_tvar(pop, "tvar_match", match_seq);
+      set_tvar(pop, "tvar_rflank", rflank);
+      set_tvar(pop, "tvar_logo_pad", lflank);
+      set_tvar(pop, "tvar_logo", make_small_logo(meme_alphabet, pspm, {"width": match_width}));
+      set_tvar(pop, "tvar_motif", motif.id);
+      set_tvar(pop, "tvar_pvalue", site.pvalue.toExponential(2));
+      set_tvar(pop, "tvar_start", site.pos + 1);
+      set_tvar(pop, "tvar_end", site.pos + motif.len);
 
-    document.body.appendChild(pop);
-    position_popup(this.data_block, pop);
-    block_popup.pop = pop;
-  } else if (e.type === "mouseout") {
-    if (pop) {
-      pop.parentNode.removeChild(pop);
-      block_popup.pop = null;
+      document.body.appendChild(pop);
+      position_popup(block, pop);
+      make_block_popup.pop = pop;
+    } else if (e.type === "mouseout") {
+      if (pop) {
+        pop.parentNode.removeChild(pop);
+        make_block_popup.pop = null;
+      }
     }
-  }
+  };
 }
 
 function update_outpop_format(index) {
@@ -895,21 +836,20 @@ function update_outpop_format(index) {
 
 function update_outpop_motif(index) {
   "use strict";
-  var motifs, motif, alphabet, pspm, logo, canvas, num;
+  var motifs, motif, pspm, logo, canvas, num;
   motifs = data["motifs"];
   if (index < 0 || index >= motifs.length) {return;}
   current_motif = index;
   motif = motifs[index];
-  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
   pspm = new Pspm(motif["pwm"]);
-  logo = new Logo(alphabet, "");
+  logo = new Logo(meme_alphabet, "");
   logo.add_pspm(pspm, 0);
   canvas = $("outpop_logo");
   canvas.width = canvas.width; // clear canvas
   draw_logo_on_canvas(logo, canvas, false);
-  if (alphabet.is_dna()) {
-    pspm.reverse_complement(alphabet);
-    logo = new Logo(alphabet, "");
+  if (meme_alphabet.has_complement()) {
+    pspm.reverse_complement(meme_alphabet);
+    logo = new Logo(meme_alphabet, "");
     canvas = $("outpop_logo_rc");
     canvas.width = canvas.width; // clear canvas
     draw_logo_on_canvas(logo, canvas, false);
@@ -926,7 +866,7 @@ function update_outpop_motif(index) {
 // Show more information on the motif.
 ///
 function action_show_more(e) {
-  var node, tr, tbody, table, container, alphabet, motif, ordinal;
+  var node, tr, tbody, table, container, motif, ordinal;
   var expanded_motif;
   if (!e) e = window.event;
   if (e.type === "keydown") {
@@ -936,8 +876,6 @@ function action_show_more(e) {
     // stop a submit or something like that
     e.preventDefault();
   }
-  // get the alphabet
-  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
   // find the row that contains the cell
   node = this;
   do {
@@ -964,7 +902,7 @@ function action_show_more(e) {
   container = node.parentNode;
   // make a expanded motif
   motif["expanded"] = true;
-  expanded_motif = make_expanded_motif(alphabet, ordinal, motif, 
+  expanded_motif = make_expanded_motif(meme_alphabet, ordinal, motif, 
       container.data_more_x, container.data_submit_x);
   // now determine how to place it
   if (tbody.rows.length === 1) {
@@ -1016,8 +954,6 @@ function action_show_less(e) {
     e.preventDefault();
   }
   btn = this;
-  // get the alphabet
-  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
   // find expanded motif
   expanded_motif = find_parent(btn, "expanded_motif");
   if (!expanded_motif) throw new Error("Expected expanded motif.");
@@ -1044,7 +980,7 @@ function action_show_less(e) {
   if (table_before && table_after) {
     tbody = table_before.tBodies[0];
     row = tbody.insertRow(tbody.rows.length);
-    make_motif_table_entry(row, alphabet, ordinal, motif, colw);
+    make_motif_table_entry(row, meme_alphabet, ordinal, motif, colw);
     focus_target = find_child(row.cells[5], "sym_btn");
     container.removeChild(expanded_motif);
     tbody2 = table_after.tBodies[0];
@@ -1057,19 +993,19 @@ function action_show_less(e) {
   } else if (table_before) {
     tbody = table_before.tBodies[0];
     row = tbody.insertRow(tbody.rows.length);
-    make_motif_table_entry(row, alphabet, ordinal, motif, colw);
+    make_motif_table_entry(row, meme_alphabet, ordinal, motif, colw);
     focus_target = find_child(row.cells[5], "sym_btn");
     container.removeChild(expanded_motif);
   } else if (table_after) {
     tbody = table_after.tBodies[0];
     row = tbody.insertRow(0);
-    make_motif_table_entry(row, alphabet, ordinal, motif, colw);
+    make_motif_table_entry(row, meme_alphabet, ordinal, motif, colw);
     focus_target = find_child(row.cells[5], "sym_btn");
     container.removeChild(expanded_motif);
   } else {
     //no table above or below!
     // make a new table
-    table = make_motifs_table(alphabet, ordinal, [motif], colw);
+    table = make_motifs_table(meme_alphabet, ordinal, [motif], colw, data["stop_reason"]);
     focus_target = find_child(table.tBodies[0].rows[0].cells[5], "sym_btn");
     container.replaceChild(table, expanded_motif);
   }
@@ -1084,7 +1020,6 @@ function action_show_outpop(e) {
     var tab1, tab2, tab3;
     var pnl1, pnl2, pnl3;
     var format_list;
-    var alphabet;
     var tbl_submit, inputs, i, default_prog;
     close_btn = $("outpop_close");
     close_btn.addEventListener("click", action_hide_outpop, false);
@@ -1123,21 +1058,20 @@ function action_show_outpop(e) {
     format_list = $("text_format");
     format_list.addEventListener("change", action_outpop_format, false);
     // setup program selection
-    alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
     tbl_submit = $("programs");
     // when not dna, hide the inputs for programs that require dna motifs
-    toggle_class(tbl_submit, "alphabet_dna", alphabet.is_dna());
+    toggle_class(tbl_submit, "alphabet_dna", meme_alphabet.has_complement());//TODO FIXME alphabet_dna is a bad name for a field when allowing custom alphabets
     // add a click listener for the radio buttons
     inputs = tbl_submit.querySelectorAll("input[type='radio']");
     for (i = 0; i < inputs.length; i++) {
       inputs[i].addEventListener("click", action_outpop_program, false);
     }
     // ensure that a default program option is selected for DNA and Protein
-    default_prog = document.getElementById(alphabet.is_dna() ? "submit_tomtom" : "submit_fimo");
+    default_prog = document.getElementById(meme_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO FIXME Tomtom might require a more strict definition of DNA
     default_prog.checked = true;
     action_outpop_program.call(default_prog);
     // disable reverse-complement when not DNA
-    $("logo_rc_option").disabled = !alphabet.is_dna(); 
+    $("logo_rc_option").disabled = !meme_alphabet.has_complement(); 
     // set errorbars on when ssc is on
     $("logo_ssc").addEventListener("change", action_outpop_ssc, false);
   }
@@ -1463,8 +1397,9 @@ function post_load_setup() {
     make_motifs();
     make_blocks();
   } else {
-    $("motifs").innerHTML = "<p>No motifs found!</p>"; // clear content
-    $("blocks").innerHTML = "<p>No motifs found!</p>";
+    $("motifs").innerHTML = "<p>No significant motifs found!</p>"; // clear content
+    $("motifs").innerHTML += "<p><b>" + data["stop_reason"] + "</b></p>";
+    $("blocks").innerHTML = "<p>No significant motifs found!</p>";
   }
 }
 

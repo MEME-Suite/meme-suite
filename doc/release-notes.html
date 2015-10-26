@@ -16,6 +16,84 @@
     <h2>MEME Suite Release Notes</h2>
       <hr>
       <p>
+        <b>MEME version 4.XX -- </b>
+      </p>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>taipale2meme
+               <ul>
+                 <li>Changed naming of multiple motifs for
+		same TF to start with _1 (rather than no _).
+		 <li>Fixed bug that was giving motifs duplicate
+		names when _2 was reached.
+               </ul>
+            </li>
+            <li>getsize
+               <ul>
+                 <li>Added capacity to perform efficient, higher-order
+		  shuffling of FASTA sequences.
+               </ul>
+            </li>
+            <li>Build and installation
+              <ul>
+                <li>
+                  <code>--enable-opt</code>
+                  now enables aggressive optimization (<code>-O3</code>)
+                  when compiling with <code>gcc</code>
+                </li>
+              </ul>
+            </ul>
+            <li>SpaMo
+               <ul>
+                 <li>Sensitivity is improved by combining the counts for secondary motif sites in each
+			of the four possible orientations in 9 ways corresponding to patterns
+			expected when the primary and/or secondary motif is palindromic.
+                 <li>Sensitivity is improved by using all secondary motif sites scoring above the score threshold 
+			in the analysis rather than just the best-scoring site.  The old SpaMo approach
+			can still be used by specifying the new "-usebestsec" switch.
+		 <li>False positives are reduced because, by default, all occurrences
+			of the primary motif are "erased" (other than the central one).
+			This reduces the tendency of motifs similar to the primary
+			motif to appear enriched.  The -keepprimay switch can be used
+			to override this behavior so that spacings between multiple
+			occurrences of the primary motif can be observed.
+                 <li>The sequence identifiers for the sequences with the significant spacing
+			are now displayed to allow further downstream analysis (e.g., GO or pathway analysis).
+                 <li>The actual secondary sites are combined into an "inferred motif" and displayed
+			as a sequence logo in order to
+			make clearer what the putative sites look like.  This allows cases where
+			the significant secondary motif in the database is similar, but not the same,
+			as the motif actually present in the sequences.
+                 <li>The inferred motif is displayed as a frequency matrix to allow further
+			downstream analysis (e.g., using Tomtom to search other motif databases
+			to identify motifs more similar to the inferred motif.
+                 <li>Alignments of the sequences with the significant spacing are displayed as 
+			sequence logos.  Among other purposes, this can allow cases where the
+			sequence similarity extends beyond or between the primary and secondary sites,
+			suggesting either 1) the regions are repetitive or 2) the actual secondary
+			or primary motif sites are distinct from the respective primary and secondary
+			motifs used in the analysis.
+                 <li>The elimination of overly similar sequences has been sped up using a 
+			heuristic optimization.  A bug was also eliminated that caused the
+			comparison to involve only the given strands of DNA sequences rather
+			than both strands.
+		 <li>By default, all sequences containing ambiguous characters in the margins
+			around the primary motif are now removed. This is necessary for the 
+			new heuristic similarity search.  It also helps insure that the 
+			uniformity assumption of random motif occurrences since sites with
+			ambiguous characters are not scored.  This check is turned off when
+			the similarity search is disabled using the "-shared" switch.
+		  <li>A tab-delimitted text output file "spamo.txt" is now created for
+			easy parsing by other programs.
+                  <li>The new -text switch causes SpaMo to create <b>only</b> the text
+			file "spamo.txt", skipping the creation of the HTML output file.
+                   <li>Changed handling of duplicate sequence IDs from 'die' to 'skip'.
+               </ul>
+            </li>
+          </ul>
+      <hr>
+      <p>
         <b>MEME version 4.10.2 -- Aug 11, 2015</b>
       </p>
       <ul>

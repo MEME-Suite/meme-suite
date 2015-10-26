@@ -14,7 +14,7 @@
   <xsl:template match="cis:cis-element-search">
     <html>
       <head>
-        <title>Sequence Analysis with <xsl:value-of select="cis:program-name"/></title>
+        <title><xsl:value-of select="cis:program-name"/></title>
         <link href="cisml.css" rel="stylesheet" type="text/css"></link>
       </head> 
       <body>

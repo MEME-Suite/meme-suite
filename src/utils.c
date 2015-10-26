@@ -432,63 +432,6 @@ void * mm_realloc
   return(temp_ptr);
 }
 
-#ifdef MYRAND
-#define MY_RAND_MAX 4096
-
-/********************************************************************
- * Primary function for the built-in random number generator.
- ********************************************************************/
-static double my_rand
-  (long seed)
-{
-  static long stored_seed = 0;
-
-  /* If this is the first call, just set the seed. */
-  if (stored_seed == 0) {
-    stored_seed = seed;
-  }
-
-  /* Otherwise, create a new pseudorandom number. */
-  else {
-    stored_seed = abs((stored_seed / 3) * stored_seed + 7718);
-  }
-
-  /* Make sure the pseudorandom number is in the right range. */
-  return((double)(stored_seed % MY_RAND_MAX) / (double)MY_RAND_MAX);
-}
-#else
-/* The stupid include file doesn't have these prototypes. */
-void srand48();
-double drand48();
-
-#endif
-
-/********************************************************************
- * See .h file for description.
- ********************************************************************/
-void my_srand
-  (long seed)
-{
-#ifdef MYRAND
-  my_rand(seed);
-#else
-  srand48(seed);
-#endif
-}
-
-/********************************************************************
- * See .h file for description.
- ********************************************************************/
-double my_drand
-  (void)
-{
-#ifdef MYRAND
-  return(my_rand(0));
-#else
-  return(drand48());
-#endif
-}
-
 /* The lookup table. */
 #define LOG_PRECISION 1.0e5
 static PROB_T log_table[(int) LOG_PRECISION + 2];
@@ -752,11 +695,12 @@ double log10_evalue_from_string(const char *str) {
  * This function writes the E-value to a string buffer in scientific
  * notation.
  *
- * When the number fits in the buffer it returns the buffer, otherwise
- * it returns NULL and sets extra to the extra space required.
+ * This returns the number of letters that would be written (not including
+ * the nul byte) if the buffer was large enough, thus if it returns a number
+ * larger than or equal to size it has been truncated and is not nul
+ * terminated.
  *************************************************************************/
-char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
-    int buffer_size, int *extra) {
+int log10_evalue_to_string(double log10_ev, int prec, char *buffer, int size) {
   int size_req;
   double m, e;
   if (log10_ev > -HUGE_VAL && log10_ev < HUGE_VAL) { // normal value
@@ -767,20 +711,14 @@ char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
       m = 1;
       e += 1;
     }
-    size_req = snprintf(buffer, buffer_size, "%.*fe%+04.0f", prec, m, e);
+    size_req = snprintf(buffer, size, "%.*fe%+04.0f", prec, m, e);
   } else if (log10_ev >= HUGE_VAL) { // infinity
-    strncpy(buffer, "inf", buffer_size);
+    strncpy(buffer, "inf", size);
     size_req = 3;
   } else { // negative infinity
-    size_req = snprintf(buffer, buffer_size, "%.*fe+000", prec, 0.0);
+    size_req = snprintf(buffer, size, "%.*fe+000", prec, 0.0);
   }
-  if (size_req < buffer_size) {
-    if (extra) *extra = 0;
-    return buffer;
-  } else {
-    if (extra) *extra = (size_req + 1) - buffer_size;
-    return NULL;
-  }
+  return size_req;
 }
 
 /*************************************************************************
@@ -796,30 +734,34 @@ char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
  *************************************************************************/
 char* log10_evalue_to_string2(double log10_ev, int prec,
     char **expandable_buffer, int *buffer_size, int offset) {
-  char *expanded_buffer, *out;
-  int extra;
+  char *buffer, *expanded_buffer;
+  int space, written, needed;
   assert(*buffer_size >= 0);
   assert(offset >= 0);
-  extra = 0;
-  out = log10_evalue_to_string(log10_ev, prec, (*expandable_buffer)+offset,
-      *buffer_size - offset, &extra);
-  if (extra) {
-    expanded_buffer = realloc(*expandable_buffer,
-        sizeof(char) * (*buffer_size + extra));
+  // calculate the size of the buffer
+  buffer = (*expandable_buffer)+offset;
+  space = *buffer_size - offset;
+  // attempt to write the E-value
+  written = log10_evalue_to_string(log10_ev, prec, buffer, space);
+  // check for success
+  if (written >= space) {
+    needed = *buffer_size + (written - space) + 1;
+    expanded_buffer = realloc(*expandable_buffer, sizeof(char) * needed);
     if (expanded_buffer) {
       *expandable_buffer = expanded_buffer;
-      *buffer_size += extra;
+      *buffer_size = needed;
     } else {
       //memory allocation failure
       fprintf(stderr, "FATAL: log10_evalue_to_string2 - realloc failed to "
-          "expand buffer by %d bytes.\n", extra);
+          "expand buffer by %d bytes.\n", (written - space) + 1);
       exit(1);
     }
-    out = log10_evalue_to_string(log10_ev, prec, (*expandable_buffer)+offset, 
-        *buffer_size - offset, &extra);
+    // calculate the new size of the buffer
+    buffer = (*expandable_buffer)+offset;
+    space = *buffer_size - offset;
+    written = log10_evalue_to_string(log10_ev, prec, buffer, space);
   }
-  assert(extra == 0);
-  return out;
+  return buffer;
 }
 
 /**************************************************************************
@@ -1378,8 +1320,31 @@ char *get_job_description(const char* desc_file, const char* desc_message) {
   return desc;
 }
 
+/* Initialize Mersenne Twist random number generator. */
+void srand_mt(
+  uint32_t seed
+) {
+  mt_seed32new(seed);
+}
+
+/* Random double in [0.0, 1.0); Mersenne Twist */
+/* Uses program-wide state. */
+double drand_mt() {
+  return mt_ldrand();
+}
+
+/* Random integer between 0 (inclusive) and 2^31-1; Mersenne Twist */
+/* Uses program-wide state. */
+long random_mt() {
+  long value;
+  // get unsigned value and convert to positive signed by zeroing the top bit
+  value = mt_lrand() & 0x7FFFFFFF;
+  return value;
+}
+
 /* Random integer between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 and <= RAND_MAX+1 */
+/* n must be > 0 and <= RAND_MAX+1; Mersenne Twist */
+/* Uses program-wide state. */
 int rand_int(const unsigned n) {  /* from C FAQ */
   assert(n > 0);
   assert(n <= RAND_MAX + 1u);
@@ -1388,7 +1353,8 @@ int rand_int(const unsigned n) {  /* from C FAQ */
 }
 
 /* Random double between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 */
+/* n must be > 0; Mersenne Twist */
+/* Uses program-wide state. */
 double rand_dbl(const double n) {
   assert(n == n);  /* check for NaN */
   assert(n > 0);

@@ -1,7 +1,7 @@
 package au.edu.uq.imb.memesuite.db;
 
+import java.util.Collection;
 import java.util.EnumSet;
-import java.util.Set;
 
 public final class SQL {
   // DB version queries
@@ -302,15 +302,15 @@ public final class SQL {
     ")";
 
   /**
-   * Converts a EnumSet into a integer bitmask suitable for storing in a database.
+   * Converts a Collection of Enums into a integer bitmask suitable for storing in a database.
    * Uses the ordinal position of each enum as the bit position.
-   * @param set the EnumSet to convert.
+   * @param enums the Collection of Enum to convert (could be an EnumSet for example).
    * @return a bitmask with a 1 set at the ordinal of each enum in the set.
    * @see Enum#ordinal() ordinal
    */
-  public static <E extends Enum<E>> int enumsToInt(Set<E> set) {
+  public static <E extends Enum<E>> int enumsToInt(Collection<E> enums) {
     int bitmask = 0;
-    for (Enum e : set) {
+    for (Enum e : enums) {
       if (e.ordinal() > 31) throw new IndexOutOfBoundsException(
           "Can not set more than 31 bits in an integer bitmask");
       bitmask |= (1 << e.ordinal());

@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.db;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 
 import java.util.*;
 
@@ -8,12 +8,12 @@ import java.util.*;
  * Object to store information related to a sequence database version.
  */
 public class SequenceVersion {
-  private EnumMap<Alphabet,SequenceDB> sequenceFileMap;
+  private EnumMap<AlphStd,SequenceDB> sequenceFileMap;
   private long edition;
   private String version;
 
   public SequenceVersion(long edition, String version, Collection<SequenceDB> sequenceDBs) {
-    this.sequenceFileMap = new EnumMap<Alphabet, SequenceDB>(Alphabet.class);
+    this.sequenceFileMap = new EnumMap<AlphStd, SequenceDB>(AlphStd.class);
     this.edition = edition;
     this.version = version;
     for (SequenceDB file : sequenceDBs) {
@@ -29,7 +29,7 @@ public class SequenceVersion {
     return sequenceFileMap.values().iterator().next().getListingDescription();
   }
 
-  public Set<Alphabet> getAlphabets() {
+  public Set<AlphStd> getAlphabets() {
     return sequenceFileMap.keySet();
   }
 
@@ -41,7 +41,7 @@ public class SequenceVersion {
     return version;
   }
 
-  public SequenceDB getSequenceFile(Alphabet alphabet) {
+  public SequenceDB getSequenceFile(AlphStd alphabet) {
     return sequenceFileMap.get(alphabet);
   }
 

@@ -20,73 +20,53 @@
 use strict;
 use warnings;
 
-#use Data::Dumper;
-
-use lib ('@PERLLIBDIR@');
+# Note: so that interrupts work, always use for system calls:
+#   if ($status = system("$command")) {&cleanup($status)}
+$SIG{'INT'} = \&cleanup;  # interrupt handler
+$| = 1; # flush after all prints
 
 use Cwd qw(abs_path);
 use File::Basename qw(fileparse);
+use Getopt::Long;
+use Pod::Usage;
 
-# find the location of the script
-my ($script_name, $scripts_dir) = fileparse(__FILE__);
-$scripts_dir = abs_path($scripts_dir);
+use lib ('@PERLLIBDIR@');
 
-# add script location to search path
-unshift(@INC, $scripts_dir);
-
-require PriorUtils;
-PriorUtils->import(qw(normalize_size normalized_classifier_scores printScoreAsPrior
+use Alphabet qw(dna protein);
+use PriorUtils qw(normalize_size normalized_classifier_scores printScoreAsPrior
     print_scores scale_scores D_prior class_prior_norm hamming_prior
-    extend_w_mer check_numeric read_seq_file));
+    extend_w_mer check_numeric read_seq_file);
 
+=head1 NAME
 
-my $PGM = $script_name;
-my @args = ("-pos filename", "-neg filename");
+psp-gen - Creates position specific priors for use by MEME.
 
-#
-# defaults
-#
-# sequence alphabet choices
-#protein can include U (Sec) selenocysteine http://www.chem.qmul.ac.uk/iubmb/newsletter/1999/item3.html
-my $PROT_ALPHABET = "ACDEFGHIKLMNPQRSTUVWY"; 
-my $DNA_ALPHABET = "ACGT";    
-# set the alphabet: change if protein specified
-my $ALPHABET = $DNA_ALPHABET;
+=head1 SYNOPSIS
 
-my $scale_max; # used to scale if -scale set to min..max
-my $scale_min;
-my $scale = 1; # turn off to stop scaling (DEBUG)
-
-my $min_triple = 3; # for fixed endpoint triples, start counting loop uses this instead of min_w
-
-$| = 1;        # flush after all prints
-$SIG{'INT'} = \&cleanup;  # interrupt handler
-# Note: so that interrupts work, always use for system calls:
-#   if ($status = system("$command")) {&cleanup($status)}
-
-my ($min_w, $max_w) = (4,20); # defaults
-
-my $usage = <<USAGE;    # usage message
-USAGE: $PGM @args [options]
+USAGE: psp-gen [options] -pos <filename> -neg <filename>
 
   Options:
      -minw W        minimum width of motif to consider
-                    default: $min_w
+                    default: 4
      -maxw W        maximum width of motif to consider
-                    default: $max_w
-     -alpha DNA|prot
-                    choose whether DNA or protein sequences
-                    default: DNA
+                    default: 20
+     -dna           use DNA alphabet; this is the default
+     -protein       use protein alphabet
+     -rna           use RNA alphabet
+     -alph <file>   use the alphabet defined in the file
      -triples       use spaced triples for matches
                     default: do exact matches of w-mers
      -fixedstart    for triples, anchor the start when scoring
                     triples of width < w
                     default: allow start to move
-     -equiv "letters{-letters}"
-                    each set of letters separated by a dash is
-                    treated as equivalent in searches; sets
-                    may not overlap
-                    default: no letters treated as equivalent
+     -equiv <sets>  specifiy sets of symbols that should be considered
+                     equalivent; sets should be separated with a '-',
+                     unless the alphabet contains a dash in which case
+                     the option may be specified multiple times;
+                     eg. for protein -equiv "IVL-HKR" means treat all
+                     occurrences of I, V or L (or any of their aliases
+                     in the alphabet) as the same and all occurrences of
+                     H, K, R as the same
      -revcomp       count reverse complements in computing scores
                     default: only count forward matches
      -scalemin <number>
@@ -129,161 +109,206 @@ USAGE: $PGM @args [options]
         (2009) The University of Queensland
         All Rights Reserved.
         Author: Philip Machanick
-USAGE
 
-my $nargs = @args;      # number of required args
-if ($#ARGV+1 < $nargs) { &print_usage("$usage", 1); }
+=cut
 
-my ($pos_filename, $neg_filename);
-my ($priortype, $d_prior, $d_hyper_prior, $hypergeomtric_prior, $hamming_prior,
-   $revcomp, $absolute, $maxrange, $raw, $report, $ambigs, $triples, $fixed_start, $equivs);
-my $verbose; # define to get stats out
-# get input arguments
-my $alpha_choice;
-
+# set constants
+my $scale = 1; # turn off to stop scaling (DEBUG)
+my $min_triple = 3; # for fixed endpoint triples, start counting loop uses this instead of min_w
 # if allowing a -type flag, set these based on command line
-$d_prior = 1;
-$priortype = "D";
+my $priortype = "D";
+my $d_prior = 1; # TRUE
+my $d_hyper_prior = 0; # FALSE
+my $hypergeomtric_prior = 0; # FALSE
+my $ham_prior = 0; # FALSE
+my $absolute = 0; # FALSE
 
-while ($#ARGV >= 0) {
-  $_ = shift;
-  if ($_ eq "-h") {        # help
-    &print_usage("$usage", 0);
-  } elsif ($_ eq "-minw") {
-    $min_w = shift; # smallest window size
-    &print_usage("$usage", 1) unless (check_numeric($min_w, "int", 0));
-  } elsif ($_ eq "-revcomp") {
-    $revcomp = 1;
-  } elsif ($_ eq "-maxw") {
-    $max_w = shift; # biggest window size
-    &print_usage("$usage", 1) unless (check_numeric($max_w, "int", 0));
-  } elsif ($_ eq "-alpha") {
-    $alpha_choice = shift; # alphabet type
-    $alpha_choice = uc $alpha_choice; # don't care about capitalization
-    if ($alpha_choice eq "PROT") {
-        $ALPHABET = $PROT_ALPHABET;
-    } elsif ($alpha_choice ne "DNA") {
-        &print_usage("$usage", 1);
+# set option defaults
+my $pos_filename;
+my $neg_filename;
+my $min_w = 4;
+my $max_w = 20;
+my $scale_max; # used to scale if -scale set to min..max
+my $scale_min;
+my $alph;
+my @equiv_groups = ();
+my $revcomp = 0; # FALSE
+my $triples = 0; # FALSE
+my $fixed_start = 0; # FALSE
+my $maxrange = 0; # FALSE
+my $raw = 0; # FALSE
+my $report = 0; # FALSE
+my $verbose = 0; # FALSE
+my $help = 0; # FALSE
+
+
+# parse command line arguments
+GetOptions(
+  "pos=s" => sub {
+    my ($opt_name, $opt_value) = @_;
+    die("Option -pos did not specify an existing file") unless (-f $opt_value);
+    $pos_filename = $opt_value;
+  },
+  "neg=s" => sub {
+    my ($opt_name, $opt_value) = @_;
+    die("Option -neg did not specify an existing file") unless (-f $opt_value);
+    $neg_filename = $opt_value;
+  },
+  "minw=i" => sub {
+    my ($opt_name, $opt_value) = @_;
+    die("Option -minw must be larger than 0.") unless ($opt_value > 0);
+    $min_w = $opt_value;
+  },
+  "maxw=i" => sub {
+    my ($opt_name, $opt_value) = @_;
+    die("Option -maxw must be larger than 0.") unless ($opt_value > 0);
+    $max_w = $opt_value;
+  },
+  "scalemin=f" => sub {
+    my ($opt_name, $opt_value) = @_;
+    die("Option -scalemin must be in the range 0 to 1.") unless ($opt_value > 0 && $opt_value < 1);
+    $scale_min = $opt_value;
+  },
+  "scalemax=f" => sub {
+    my ($opt_name, $opt_value) = @_;
+    die("Option -scalemax must be in the range 0 to 1.") unless ($opt_value > 0 && $opt_value < 1);
+    $scale_max = $opt_value;
+  },
+  "rna" => sub {
+    die("Alphabet specified multple times.") if (defined($alph));
+    $alph = rna(); 
+  },
+  "dna" => sub {
+    die("Alphabet specified multple times.") if (defined($alph));
+    $alph = dna();
+  },
+  "protein" => sub {
+    die("Alphabet specified multple times.") if (defined($alph));
+    $alph = protein();
+  },
+  "alph=s" => sub {
+    die("Alphabet specified multple times.") if (defined($alph));
+    my ($opt_name, $opt_value) = @_;
+    if (-f $opt_value) {
+      $alph = new Alphabet($opt_value);
+    } else {
+      die('Option -alph must be the path to an alphabet definition file.');
     }
-  } elsif ($_ eq "-equiv") {
-    $equivs = shift;
-    &print_usage("$usage", 1) unless $equivs;
-  } elsif ($_ eq "-triples") {
-    $triples = 1;
-  } elsif ($_ eq "-fixedstart") {
-    $fixed_start = 1;
-  } elsif ($_ eq "-pos") {
-    $pos_filename = shift;
-    &print_usage("$usage", 1) unless $pos_filename;
-  } elsif ($_ eq "-neg") {
-    $neg_filename = shift;
-    &print_usage("$usage", 1) unless $neg_filename;
-  } elsif ($_ eq "-scalemin") {
-      $scale_min = shift;
-      &print_usage("$usage", 1) unless (check_numeric($scale_min, "", 0,1));
-  } elsif ($_ eq "-scalemax") {
-      $scale_max = shift;
-      &print_usage("$usage", 1) unless (check_numeric($scale_max, "", 0,1));
-  } elsif ($_ eq "-maxrange") {
-    $maxrange = 1;
-  } elsif ($_ eq "-raw") {
-    $raw = 1;
-  } elsif ($_ eq "-reportscores") {
-    $report = 1;
-  } elsif ($_ eq "-verbose") {
-    $verbose = 1;
-  } else {
-    &print_usage("$usage", 1);
-  }
-}
-# give up if any of the compulsory command line args is not set
-&print_usage("$usage", 1) unless (defined($pos_filename) && defined($neg_filename));
-# check that W values make sense
-&print_usage("$usage", 1) unless ($min_w <= $max_w);
-## reverse complement and protein don't mix
-&print_usage("$usage", 1) if (defined($revcomp) && $ALPHABET eq $PROT_ALPHABET);
-# give up if any of the compulsory command line args is not set
-&print_usage("$usage", 1) unless (defined($pos_filename) && defined($neg_filename));
-# check that W values make sense
-&print_usage("$usage", 1) unless ($min_w <= $max_w);
-## reverse complement and protein don't mix
-&print_usage("$usage", 1) if (defined($revcomp) && $ALPHABET eq $PROT_ALPHABET);
+  },
+  "alpha=s" => sub {
+    # kept for backwards compatibility
+    die("Alphabet specified multple times.") if (defined($alph));
+    my ($opt_name, $opt_value) = @_;
+    if (-f $opt_value) {
+      $alph = new Alphabet($opt_value);
+    } elsif (lc($opt_value) eq 'rna') {
+      $alph = rna();
+    } elsif (lc($opt_value) eq 'dna') {
+      $alph = dna();
+    } elsif (lc($opt_value) eq 'protein' || lc($opt_value) eq 'prot') {
+      $alph = protein();
+    } else {
+      die('Option -alpha must be "dna", "protein", "rna" or the path to an alphabet definition file.');
+    }
+  },
+  "equiv=s" => \@equiv_groups,
+  "revcomp" => \$revcomp,
+  "triples" => \$triples,
+  "fixedstart" => \$fixed_start,
+  "maxrange" => \$maxrange,
+  "raw" => \$raw,
+  "reportscores" => \$report,
+  "verbose" => \$verbose,
+  "help|?" => \$help
+) or pod2usage(2);
 
-# give up if any of the compulsory command line args is not set
-&print_usage("$usage", 1) unless (defined($pos_filename) && defined($neg_filename));
-# check that W values make sense
-&print_usage("$usage", 1) unless ($min_w <= $max_w);
-# reverse complement and protein don't mix
-&print_usage("$usage", 1) if (defined($revcomp) && $ALPHABET eq $PROT_ALPHABET);
-# fixed_start only makes sense for triples
-&print_usage("$usage", 1) if ($fixed_start && !$triples);
+pod2usage(0) if $help;
 
-# defaults for scaling: if one not set but other is, set by
+# ensure default value for alphabet
+$alph = dna() unless defined $alph;
+
+# check that compulsory command line arguments were given
+pod2usage('Options -pos <filename> and -neg <filename> must be specified') unless (defined($pos_filename) && defined($neg_filename));
+# check that W values make sense
+pod2usage('Minimum width (-minw) must be smaller than or equal to maximum width (-maxw).') unless ($min_w <= $max_w);
+# check that the alphabet can be complemented if requested
+pod2usage('Option -revcomp requires a complementable alphabet') if ($revcomp && !$alph->has_complement());
+# fixed start only makes sense for tripples
+pod2usage('Option -fixedstart requires option -triples') if ($fixed_start && !$triples);
+# check that scale_min and scale_max are correct and try
+# to give them values when they are unspecified.
+# Defaults for scaling: if one not set but other is, set by
 # scale_max = 1 - scale_min, otherwise default to [0.1..0.9]
-if (!$scale_min && $scale_max) {
-  $scale_min = 1 - $scale_max;
+if (defined($scale_min) && defined($scale_max)) {
+  if ($scale_min >= $scale_max) {
+    pod2usage('Value specified for option -scalemin must be smaller than the value specified for option -scalemax.');
+  }
+} elsif (defined($scale_min)) {
+  if ($scale_min < 0.5) {
+    $scale_max = 1 - $scale_min;
+  } else {
+    pod2usage('Option -scalemax must be set when option -scalemin has value >= 0.5.');
+  }
+} elsif (defined($scale_max)) {
+  if ($scale_max > 0.5) {
+    $scale_min = 1 - $scale_max;
+  } else {
+    pod2usage('Option -scalemin must be set when option -scalemax has value <= 0.5.');
+  }
+} else {
+  $scale_min = 0.1;
+  $scale_max = 0.9;
 }
-if (!$scale_max && $scale_min) {
-  $scale_max = 1 - $scale_min;
+
+# process the equalivence groups
+# first check if '-' is in the alphabet
+unless ($alph->is_known('-')) {
+  # '-' is not in the alphabet so we can use it to split groups
+  my @groups = ();
+  foreach my $joined_groups (@equiv_groups) {
+    push(@groups, split('-', $joined_groups));
+  }
+  @equiv_groups = @groups;
 }
-$scale_min = 0.1 unless $scale_min;
-$scale_max = 0.9 unless $scale_max;
-die "invalid scale min,max: ($scale_min,$scale_max)"
-    unless $scale_min > 0 && $scale_max < 1 && $scale_min < $scale_max;
+# convert each group into the primary symbols it represents,
+# check for cross-group contamination
+{
+  my @groups = ();
+  my %all_sym_idx = ();
+  foreach my $group (@equiv_groups) {
+    my %sym_idx = ();
+    foreach my $sym (split //, $group) {
+      $sym_idx{$alph->index($sym)} = 1;
+    }
+    foreach my $idx (keys %sym_idx) {
+      die("Symbol " . $alph->char($idx) . " in multiple equalivence groups.") if ($all_sym_idx{$idx});
+      $all_sym_idx{$idx} = 1;
+    }
+    push(@groups, join('', (map { $alph->char($_) } (keys %sym_idx))));
+  }
+  @equiv_groups = @groups;
+}
 
-die "only class and D priors implemented for protein" #FIXME -- protein not handled for all types yet
-    if ($ALPHABET eq $PROT_ALPHABET && defined ($d_hyper_prior) ||
-    defined ($hypergeomtric_prior));
+#FIXME -- non-DNA not handled for all types yet
+die("only class and D priors implemented for protein") if (!$alph->is_dna() && ($d_hyper_prior || $hypergeomtric_prior));
 
-$alpha_choice = "DNA" unless (defined ($alpha_choice));
-my %alternates;
-$ambigs .= $alpha_choice eq "DNA"?"WSMKRYBDHVN":"BJZX";
 # FIXME: to do this properly will blow up the number of options###############
 # for a word exponentially so easiest if we treat ambigs as if they###########
 # don't count, score them as if they occur once
 # FIXME: ############# NOT IMPLEMENTED YET
-# FIXME: should also do alternates for DNA
 # FIXME: actual matches score 0 for any word or triple containing an ambig
 # if you find one of the keys, check also if the stored value matches
-if ($alpha_choice eq "PROT") {
-    $alternates{"B"} = "DN";
-    $alternates{"J"} = "IL";
-    $alternates{"Z"} = "QE";
-}
-
-# the alphabet set from the command line or defaults to DNA
-my @LETTERS = split(//, $ALPHABET);  # array of letters
-my $ALENGTH = length($ALPHABET);  # length of alphabet
 
 my @pos_sequences;
 my @neg_sequences;
 my ($L_pos, $L_neg);
 
-my @translations;
-if ($equivs) {
-    my %equivsets;
-    my @equivalents = split(/-/, $equivs);
-    # check no duplicates within or accross equivalent sets
-    foreach $_ (@equivalents) {
-	my @letters = split(//);
-	die "equivalent set `@letters' size < 2" if @letters < 2;
-	foreach my $letter (@letters) {
-	    die "`$letter' duplicated" if exists $equivsets{$letter};
-	    $equivsets{$letter} = 1;
-	}
-	my $trtarget = pop(@letters);
-	my $trsource = join("",@letters);
-	
-	push (@translations, [$trsource,$trtarget]);
-    }
-}
-
 # when file is read, if equivalent sets specified, the returned sequences are translated to
 # render all the alternatives as one of the equivalent letters
 # read positive file storing names and FASTA comments and returning total sequence length
-&read_seq_file ($pos_filename, \@pos_sequences, \$L_pos, $ALPHABET.$ambigs, \@translations, $verbose);
+&read_seq_file ($pos_filename, \@pos_sequences, \$L_pos, $verbose, $alph, \@equiv_groups);
 # read negative file the same way
-&read_seq_file ($neg_filename, \@neg_sequences, \$L_neg, $ALPHABET.$ambigs, \@translations, $verbose);
+&read_seq_file ($neg_filename, \@neg_sequences, \$L_neg, $verbose, $alph, \@equiv_groups);
 
 my $N_pos  = @pos_sequences;
 my $N_neg  = @neg_sequences;
@@ -303,9 +328,9 @@ my ($last_min_score, $last_max_score, $max_score_w);
 # each adds up to N_neg, N_pos
 # absolute is an option for C priors, not settable from the command
 # line in this version
-my ($N_neg_normalized, $N_pos_normalized) =
-    defined ($absolute) || defined ($d_prior) ?
-        ($N_neg, $N_pos) :
+my ($N_neg_normalized, $N_pos_normalized) = 
+    ($absolute || $d_prior) ? 
+        ($N_neg, $N_pos) : 
         &normalize_size(\@neg_sequences, \@pos_sequences, $L_mean);
 
 # fixed endpoint triples must score every width from 3 up
@@ -321,19 +346,18 @@ for (my $width = $start; $width <= $max_w; $width++) {
     my $allscores;
     my ($min_score, $max_score) = (1, 0);
     if ($d_prior || $d_hyper_prior) {
-        &D_prior(\@pos_sequences, \@neg_sequences, $revcomp, $width,
-            \%pos_dictionary, \%neg_dictionary, $triples, \%alternates, $ambigs);
+        &D_prior(\@pos_sequences, \@neg_sequences, $alph, $revcomp, $width,
+            \%pos_dictionary, \%neg_dictionary, $triples);
     } elsif ($hypergeomtric_prior) {    # don't normalize for seq length
-        &class_prior_norm(\@pos_sequences, \@neg_sequences, $revcomp, $width, undef,
+        &class_prior_norm(\@pos_sequences, \@neg_sequences, $alph, $revcomp, $width, undef,
             \%pos_dictionary, \%neg_dictionary);
-    } elsif ($hamming_prior) {
+    } elsif ($ham_prior) {
         $allscores = &hamming_prior(\@pos_sequences, \@neg_sequences, $revcomp, $width, $L_mean,
-            \%pos_dictionary, \%neg_dictionary, $triples, \%alternates, \$min_score, \$max_score);
+            \%pos_dictionary, \%neg_dictionary, $triples, \$min_score, \$max_score);
     } else {
-        &class_prior_norm(\@pos_sequences, \@neg_sequences, $revcomp, $width, $L_mean,
-            \%pos_dictionary, \%neg_dictionary, $triples, \%alternates);
+        &class_prior_norm(\@pos_sequences, \@neg_sequences, $alph, $revcomp, $width, $L_mean,
+            \%pos_dictionary, \%neg_dictionary, $triples);
     }
-#print STDERR "min = $min_score max = $max_score\n";
     # do the classifier scores using the previously computed counts. Also O(LN)
     # normalized Ns = unnormalized for D-prior
     my ($N_X, $N_Y, $p_type);
@@ -350,8 +374,8 @@ for (my $width = $start; $width <= $max_w; $width++) {
     $allscores = &normalized_classifier_scores (\@pos_sequences, \%pos_dictionary,
             \%neg_dictionary, $width, $N_X, $N_Y, $N_pos_normalized, $N_neg_normalized,
             \$min_score, \$max_score, $scale, $absolute, $p_type, $triples, $fixed_start,
-            $ambigs, $lastscores)
-    unless ($hamming_prior);
+            $lastscores)
+    unless ($ham_prior);
     # remember the last scores for the next iteration
     $lastscores = $allscores;
     # min_score, max_score now known for this w
@@ -378,7 +402,7 @@ for (my $width = $start; $width <= $max_w; $width++) {
             $last_min_score = $min_score;
             $max_score_w = $width;
         }
-        if (defined ($report)) {
+        if ($report) {
             print STDERR $pos_filename."\t".$neg_filename."\t".$min_score."\t".$max_score."\t".
                 $width."\t".$max_score_w."\n";
         }
@@ -399,11 +423,11 @@ die "error finding best W" unless defined ($bestscores);
 #print STDERR "best scores: ".Dumper($bestscores);
 
 #rescale the scores linearly to standard range if required
-if (defined ($scale)) {
+if ($scale) {
     &scale_scores ($bestscores, $scale_min, $scale_max, $last_min_score, $last_max_score, $verbose);
 }
 # FIXME: model should be a variable; FIXME epsilon should be variable
-if (defined($raw)) {
+if ($raw) {
     &print_scores($bestscores, $scale_min, $scale_max, $last_min_score,
         $last_max_score, $max_score_w, $scale);
 } else {
@@ -417,28 +441,6 @@ if (defined($raw)) {
 ################################################################################
 #                       Subroutines                                            #
 ################################################################################
-
-
-################################################################################
-#
-#       print_usage
-#
-#  Print the usage message and exit.
-#
-################################################################################
-sub print_usage {
-  my($usage, $status) = @_;
- 
-  if (-c STDOUT) {      # standard output is a terminal
-    open(C, "| more");
-    print C $usage;
-    close C;
-  } else {        # standard output not a terminal
-    print STDERR $usage;
-  }
-
-  exit $status;
-}
  
 ################################################################################
 #       cleanup

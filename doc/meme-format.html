@@ -58,7 +58,7 @@
     <h3>Description</h3>
     <div class="indent">
       <p> A motif is a sequence pattern that occurs repeatedly in a group
-      of related protein or DNA sequences. Motifs in the MEME Suite are represented as
+      of related sequences. Motifs in the MEME Suite are represented as
       position-dependent letter-probability matrices that describe the
       probability of each possible letter at each position in the pattern.
       Individual MEME motifs do not contain gaps. Patterns with
@@ -98,8 +98,8 @@
 
       <p>A text file in MEME minimal motif format can contain more than one motif, 
       and also (optionally) specifies the motif alphabet, background frequencies of the letters 
-      in the alphabet, and strand information (for DNA motifs), as illustrated in the 
-      example files below.</p> 
+      in the alphabet, and strand information (for motifs of complementable
+      alphabets like DNA), as illustrated in the example files below.</p> 
       <ul>
         <li><a href="examples/sample-dna-motif.meme">Example DNA minimal motif format file</a></li>
         <li><a href="examples/sample-protein-motif.meme">Example PROTEIN minimal motif format file</a></li>
@@ -141,24 +141,38 @@
         <div class="meme_line">MEME version 4</div>
       </div>
 
-      <h4 class="more_gap" id="min_alph">Alphabet line (recommended)</h4>
+      <h4 class="more_gap" id="min_alph">Alphabet (recommended)</h4>
       <div class="indent compact">
         <p>The alphabet line tells the MEME Suite what alphabet to expect the
         motifs to be in. If this line is not present then the MEME Suite can 
         attempt to detect this from the background or the motifs themselves.</p>
         <div class="meme_line">ALPHABET= <span class="meme_var">alphabet</span></div>
-        <p>The <span class="meme_var">alphabet</span> can be ACGT for DNA or 
-        ACDEFGHIKLMNPQRSTVWY for protein.</p>
+        <p>The <span class="meme_var">alphabet</span> can be ACGT for DNA,
+        ACGU for RNA or ACDEFGHIKLMNPQRSTVWY for protein.</p>
         <p>For example using a DNA alphabet:</p>
         <div class="meme_line">ALPHABET= ACGT</div>
+        <p>If you are using a custom alphabet instead of the alphabet line you
+        can also supply the complete
+        <a href="alphabet-format.html">alphabet definition</a> followed by a
+        line containing just &quot;END ALPHABET&quot; (without the quotes).</p>
+        <p>For example a simplified RNA alphabet:</p>
+        <div class="meme_line" style="white-space:pre-line"
+          >ALPHABET "Basic RNA" RNA-LIKE
+          A
+          C
+          G
+          U
+          N = ACGU
+          END ALPHABET</div>
       </div>
 
       <h4 class="more_gap" id="min_strands">Strands line (optional)</h4>
       <div class="indent compact">
-        <p>The strands line only has meaning for DNA motifs and indicates if
-        motifs were created from sites on both the given and the reverse complement
-        strands of the DNA sequences. If this line is not supplied then the MEME
-        Suite will assume that DNA motifs were created from both strands.</p>
+        <p>The strands line only has meaning for motifs of complementable
+        alphabets like DNA and indicates if motifs were created from sites on
+        both the given and the reverse complement strands of the sequences.
+        If this line is not supplied then the MEME Suite will assume that motifs
+        of complementable alphabets were created from both strands.</p>
         <div class="meme_line">strands: <span class="meme_var">which strands</span></div>
         <p>The <span class="meme_var">which strands</span> can be replaced with + 
         to indicate only the given strand and + - to indicate both strands.</p>
@@ -185,7 +199,9 @@
         wish you can leave off then end of the first line after &quot;Background 
         letter frequencies&quot;. On the next line is listed each letter in the
         alphabet followed by its frequency. The letters must be listed in the same
-        order as in the alphabet line and the frequencies should sum to 1.</p>
+        order as in the alphabet line (see also  
+        <a href="alphabet-format.html#ordering">custom alphabet ordering</a>)
+        and the frequencies should sum to 1.</p>
         <p>An example of uniform DNA frequencies:</p>
         <div class="meme_line" style="white-space:pre-line"
           >Background letter frequencies
@@ -205,7 +221,7 @@
         <p>The motif name line indicates the start of a new motif and designates
         an identifier for it that must be unique to the file. It also allows for
         an alternate name that does not have to be unique.  Neither the identifier
-	nor the alternate name may contain spaces or equal signs (=).</p>
+        nor the alternate name may contain spaces or equal signs (=).</p>
         <div class="meme_line">MOTIF <span class="meme_var">identifier</span> <span class="meme_var">alternate name</span></div>
         <p>For example:</p>
         <div class="meme_line">MOTIF MA0002.1 RUNX1</div>
@@ -218,9 +234,10 @@
         alphabet. The columns are ordered alphabetically so for DNA the first 
         column is A, the second is C, the third is G and the last is T. For 
         protein motifs the columns come in the order A, C, D, E, F, G, H, I,
-        K, L, M, N, P, Q, R, S, T, V, W and Y. As each row contains the
-        probability of each letter in the alphabet the probabilities in the
-        row must sum to 1.</p>
+        K, L, M, N, P, Q, R, S, T, V, W and Y (see also  
+        <a href="alphabet-format.html#ordering">custom alphabet ordering</a>).
+        As each row contains the probability of each letter in the alphabet the
+        probabilities in the row must sum to 1.</p>
         <div class="meme_line">
           letter-probability matrix: 
           alength= <span class="meme_var">alphabet length</span> 

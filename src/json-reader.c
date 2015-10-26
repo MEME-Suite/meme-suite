@@ -989,7 +989,6 @@ void jsonrd_destroy(JSONRD_T *jsonrd) {
  ****************************************************************************/
 void jsonrd_update(JSONRD_T *jsonrd, const char *chunk, size_t size, bool end) {
   assert(jsonrd != NULL);
-  assert(size >= 0);
   int offset, consumed;
   PS_EN prior_state;
   rbtree_clear(jsonrd->prior_states);

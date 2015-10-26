@@ -13,7 +13,7 @@ short mhtml_has_error(void *data);
 char* mhtml_next_error(void *data);
 short mhtml_has_motif(void *data);
 MOTIF_T* mhtml_next_motif(void *data);
-ALPH_T mhtml_get_alphabet(void *data);
+ALPH_T* mhtml_get_alphabet(void *data);
 int mhtml_get_strands(void *data);
 BOOLEAN_T mhtml_get_bg(void *data, ARRAY_T **bg);
 void* mhtml_motif_optional(void *data, int option);

@@ -19,7 +19,6 @@
  */
 
 #include "seed.h"
-#include "hash_alph.h"
 
 #define trace(Y)     fprintf(stderr,Y)
 
@@ -43,9 +42,6 @@ int main(
   char *argv[]  ///< Not used.
 )
 {
-  // hashing is used => need to initialise hashalph:
-  int alength = setup_hash_alph(DNA0);
-
   new_seed_tests();
   compare_seed_tests();
   get_seed_score_tests();
@@ -192,12 +188,12 @@ void set_seed_tests() {
   fprintf(stderr, "STARTING SET_SEED TESTS...\n");
   
   // Generate a new seed and print it out:
-  SEED *test_seed = new_seed("ACGTACGT", 2.846);
+  SEED *test_seed = new_seed("ACGTACGT", 2.846, 1, 37);
   print_seed(test_seed);
 
   /* Set the new seed and print it out, TO CHECK THAT IT HAS BEEN RE-SET
      CORRECTLY: */
-  set_seed(test_seed, "AAAAA", 0.293810);
+  set_seed(test_seed, "AAAAA", 0.293810, 4, 44);
   print_seed(test_seed);
 
   fprintf(stderr, "FINISHED SET_SEED TESTS.\n");

@@ -1,20 +1,74 @@
+var FCharType = {
+  JUNK:         0,    // anything that does not fit in another category
+  DISALLOWED:   1<<0, // any character that is not allowed in a background file (ie NUL)
+  WHITESPACE:   1<<1, // any space, tab or newline
+  NEWLINE:      1<<2, // any newline
+  COMMENT:      1<<3, // a comment (';')
+  CHEVRON:      1<<4, // a cheveron ('>')
+  SEQUENCE:     1<<5, // a character that might be in a alphabet
+  ALPHA:        1<<6  // a character that is in an allowed alphabet
+};
+
+var FastaCheckerUtil = {};
+
+FastaCheckerUtil.add_map = function (map, letters, flags) {
+  "use strict";
+  var i;
+  for (i = 0; i < letters.length; i++) map[letters.charCodeAt(i)] |= flags;
+};
+
+FastaCheckerUtil.make_map = function (alphabets) {
+  "use strict";
+  var a, alphabet, i, j, aliases, map, sym;
+  map = new Int16Array(128);
+  for (i = 0; i < map.length; i++) map[i] = FCharType.JUNK;
+  map[0x0] = FCharType.DISALLOWED;
+  FastaCheckerUtil.add_map(map, " \t\f\n\r", FCharType.WHITESPACE);
+  FastaCheckerUtil.add_map(map, "\n\r", FCharType.NEWLINE);
+  FastaCheckerUtil.add_map(map, ";", FCharType.COMMENT);
+  FastaCheckerUtil.add_map(map, ">", FCharType.CHEVRON);
+  FastaCheckerUtil.add_map(map, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.*-?", FCharType.SEQUENCE);
+  for (a = 0; a < alphabets.length; a++) {
+    alphabet = alphabets[a];
+    for (i = 0; i < alphabet.get_size_full(); i++) {
+      sym = alphabet.get_symbol(i);
+      map[sym.charCodeAt(0)] |= FCharType.ALPHA;
+      if (alphabet.is_case_insensitive()) {
+        if (sym >= 'A' && sym <= 'Z') {
+          map[sym.toLowerCase().charCodeAt(0)] |= FCharType.ALPHA;
+        } else if (sym >= 'a' && sym <= 'z') {
+          map[sym.toUpperCase().charCodeAt(0)] |= FCharType.ALPHA;
+        }
+      }
+      aliases = alphabet.get_aliases(i);
+      for (j = 0; j < aliases.length; j++) {
+        sym = aliases.charAt(j);
+        map[sym.charCodeAt(0)] |= FCharType.ALPHA;
+        if (alphabet.is_case_insensitive()) {
+          if (sym >= 'A' && sym <= 'Z') {
+            map[sym.toLowerCase().charCodeAt(0)] |= FCharType.ALPHA;
+          } else if (sym >= 'a' && sym <= 'z') {
+            map[sym.toUpperCase().charCodeAt(0)] |= FCharType.ALPHA;
+          }
+        }
+      }
+    }
+  }
+  return map;
+};
+
 
 //******************************************************************************
 // Fasta Checker
 //******************************************************************************
-var FastaChecker = function (handler) {
+var FastaChecker = function (handler, alphabets) {
   "use strict";
-  var a, dna_only, protein_only;
+  if (alphabets == null) alphabets = [AlphStd.RNA, AlphStd.DNA, AlphStd.PROTEIN];
+  var i;
   // store a reference to the handler
   this.handler = handler;
-  // check if only one alphabet is allowed (count RNA & DNA as one)
-  if (typeof this.handler.allow_alphabets == "number") {
-    a = this.handler.allow_alphabets;
-    dna_only = (a == AlphType.DNA || a == AlphType.RNA || a == (AlphType.DNA | AlphType.RNA));
-    protein_only = (a == AlphType.PROTEIN);
-  } else {
-    dna_only = false; protein_only = false;
-  }
+  // store the list of alphabets
+  this.alphabets = alphabets;
   // enable the MEME extension "WEIGHTS"
   this.enable_weights = (typeof this.handler.enable_weights == "boolean" ? this.handler.enable_weights : false);
   // allow sequence characters which are a wildcard and are commonly used for masking
@@ -22,24 +76,26 @@ var FastaChecker = function (handler) {
   // allow ambiguous sequence characters
   this.allow_ambigs = (typeof this.handler.allow_ambigs == "boolean" ? this.handler.allow_ambigs : true);
   if (this.allow_ambigs) this.allow_sequence_masking = true;
-  // allow characters which indicate a gap inserted for the purpose of alignment
-  this.allow_gaps = (typeof this.handler.allow_gaps == "boolean" ? this.handler.allow_gaps : false);
   // only allow the sequence to be represented with uppercase letters
+  // this is ignored for alphabets that are case-sensitive
   this.only_uppercase = (typeof this.handler.only_uppercase == "boolean" ? this.handler.only_uppercase : false);
+  for (i = 0; i < alphabets.length; i++) {
+    if (!alphabets[i].is_case_insensitive()) {
+      this.only_uppercase = false;
+      break;
+    }
+  }
   // setup a charCode mapping for the allowed characters in the sequence
-  this.alpha_map = FastaChecker.make_alpha_map(dna_only, protein_only);
-  // allow_sequence_masking the allowed bit-set for alphabet characters
-  this.alpha_bitmask = (this.allow_sequence_masking ? 0 : FastaChecker.FASTA_MASK) |
-      (this.allow_ambigs ? 0 : FastaChecker.FASTA_AMBIG) | 
-      (this.allow_gaps ? 0 : FastaChecker.FASTA_GAP) | 
-      (this.only_uppercase ? FastaChecker.FASTA_LC : 0);
-  this.letter_map = FastaChecker.make_letter_map();
-  this.letter_counts = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  this.type_map = FastaCheckerUtil.make_map(alphabets);
   // UTF-8 reader
   this.decoder = new LineDecoder();
   // current parsing function
   this.process = this._process_start;
   // other stuff
+  this.line_byte_offset = 0;
+  this.file_symbols = "";
+  this.file_counts = new Uint32Array(128);
+  this.file_counts.fill(0);
   this.seq_byte_offset = 0;
   this.seq_line = 0;
   this.seq_name = "";
@@ -54,308 +110,246 @@ var FastaChecker = function (handler) {
   this.give_up = false;
 };
 
-//******************************************************************************
-// Static variables used by the FastaChecker object
-//******************************************************************************
-FastaChecker.FASTA_UNDEFINED = 0; // Undefined or unset
-FastaChecker.FASTA_NON_ALPHA = 1; // A character not in the alphabet and not whitespace
-FastaChecker.FASTA_ALPHA = 2; // A character that is in the current alphabet
-FastaChecker.FASTA_NUL = 3; // A character that should never appear (eg NUL)
-// the following 4 can be combined (OR-ed) with FASTA_ALPHA
-FastaChecker.FASTA_LC = 4; // In the alphabet but lowercase
-FastaChecker.FASTA_MASK = 8; // Ambiguous catch all character, used for masking.
-FastaChecker.FASTA_AMBIG = 16; // In the alphabet but ambiguous
-FastaChecker.FASTA_GAP = 32; // In the alphabet but gap, not valid with UC or AMBIG
-// other characters
-FastaChecker.FASTA_CHEVRON = 64; // NB a cheveron ('>') is also a FASTA_NON_ALPHA
-FastaChecker.FASTA_COMMENT = 128; // NB a comment (';') is also a FASTA_NON_ALPHA
-FastaChecker.FASTA_WHITESPACE = 256;
-FastaChecker.FASTA_NEWLINE = 512;
-
-// constants representing encoding errors
-FastaChecker.ENCODE_MISSING = 1; // missing an expected continuation character
-FastaChecker.ENCODE_NOT_COMPACT = 2; // code point uses more bytes than required
-FastaChecker.ENCODE_ILLEGAL = 3; // a byte of FE or FF
-FastaChecker.ENCODE_NUL = 4; // a NUL strongly suggests that it's not UTF-8
-
-//******************************************************************************
-// Static functions used by the FastaChecker object
-//******************************************************************************
-FastaChecker.add_to_letter_map = function (map, letters, flags) {
-  "use strict";
-  var i, lc_letters;
-  lc_letters = letters.toLowerCase();
-  for (i = 0; i < letters.length; i++) {
-    map[letters.charCodeAt(i)] = flags;
-    if (letters[i] != lc_letters[i]) {
-      map[lc_letters.charCodeAt(i)] = flags | FastaChecker.FASTA_LC;
-    }
-  }
-};
-
-FastaChecker.make_alpha_map = function (only_allow_dna, only_allow_protein) {
-  "use strict";
-  var i, alpha_map;
-  alpha_map = new Int16Array(128);
-  for (i = 0; i < alpha_map.length; i++) alpha_map[i] = FastaChecker.FASTA_NON_ALPHA;
-  // mark some characters as illegal
-  alpha_map[0x0] = FastaChecker.FASTA_NUL; // NUL should not appear in UTF-8 FASTA files
-  if (only_allow_dna) {
-    // allow U for RNA as that's how the MEME Suite does it.
-    FastaChecker.add_to_letter_map(alpha_map, "ACGTU", FastaChecker.FASTA_ALPHA);
-    FastaChecker.add_to_letter_map(alpha_map, "N", FastaChecker.FASTA_ALPHA | FastaChecker.FASTA_MASK);
-    FastaChecker.add_to_letter_map(alpha_map, "RYKMSWBDHV", FastaChecker.FASTA_ALPHA | FastaChecker.FASTA_AMBIG);
-  } else if (only_allow_protein) {
-    //technically O and U are also in the protein alphabet, 
-    //but they are unsupported by the MEME Suite.
-    FastaChecker.add_to_letter_map(alpha_map, "ACDEFGHIKLMNPQRSTVWY", FastaChecker.FASTA_ALPHA);
-    FastaChecker.add_to_letter_map(alpha_map, "X", FastaChecker.FASTA_ALPHA | FastaChecker.FASTA_MASK);
-    FastaChecker.add_to_letter_map(alpha_map, "BZ", FastaChecker.FASTA_ALPHA | FastaChecker.FASTA_AMBIG);
-  } else {
-    // J is the only character not in the combined DNA + protein
-    // the proteins O and U are not supported by the MEME Suite
-    // but U stays because it's in RNA
-    FastaChecker.add_to_letter_map(alpha_map, "ABCDEFGHIKLMNPQRSTUVWXYZ", FastaChecker.FASTA_ALPHA);
-  }
-  FastaChecker.add_to_letter_map(alpha_map, ".-", FastaChecker.FASTA_ALPHA | FastaChecker.FASTA_GAP);
-  FastaChecker.add_to_letter_map(alpha_map, " \t\f", FastaChecker.FASTA_WHITESPACE);
-  FastaChecker.add_to_letter_map(alpha_map, "\n\r", FastaChecker.FASTA_NEWLINE);
-  alpha_map[">".charCodeAt(0)] = FastaChecker.FASTA_CHEVRON | FastaChecker.FASTA_NON_ALPHA;
-  alpha_map[";".charCodeAt(0)] = FastaChecker.FASTA_COMMENT | FastaChecker.FASTA_NON_ALPHA;
-  return alpha_map;
-};
-
-FastaChecker.make_letter_map = function () {
-  "use strict";
-  var i, start_lc, start_uc, index_map;
-  index_map = new Int8Array(128);
-  for (i = 0; i < index_map.length; i++) index_map[i] = 0;
-  start_lc = "a".charCodeAt(0);
-  start_uc = "A".charCodeAt(0);
-  for (i = 0; i < 26; i++) {
-    index_map[i + start_lc] = i+1;
-    index_map[i + start_uc] = i+1;
-  }
-  return index_map;
-};
-
-//******************************************************************************
-// Private functions
-//******************************************************************************
-
 // 
 // Reports the sequence name, description length and sequence length to the handler.
 //
 FastaChecker.prototype._report_seq_info = function () {
   "use strict";
+  // report
   if (typeof this.handler.info_seq == "function") {
     this.handler.info_seq(this.seq_byte_offset, this.seq_line, this.seq_name,
         this.seq_desc_len, this.seq_offset);
   }
 };
 
-FastaChecker.prototype._process_start = function (char_code, char_type) {
+// 
+// Resets the sequence information to the defaults
+//
+FastaChecker.prototype._reset_seq_info = function() {
+  this.seq_name = "";
+  this.seq_desc_len = 0;
+  this.seq_offset = 0;
+  this.seq_byte_offset = this.decoder.offset();
+  this.seq_line = this.decoder.line();
+};
+
+FastaChecker.prototype._process_start = function (code, type) {
   "use strict";
-  if (this.decoder.column() === 0 && ((char_type & FastaChecker.FASTA_CHEVRON) != 0)) {
+  if (this.decoder.column() == 0 && (type & FCharType.CHEVRON) != 0) {
+    this._reset_seq_info();
     this.process = this._process_name;
-    this.seq_name = "";
-    this.seq_offset = 0;
-    this.seq_byte_offset = this.decoder.offset();
-    this.seq_line = this.decoder.line();
-  } else if (this.decoder.column() === 0 && ((char_type & FastaChecker.FASTA_COMMENT) != 0)) {
+  } else if (this.decoder.column() == 0 && (type & FCharType.COMMENT) != 0) {
     this.after_comment = this._process_start;
     this.process = this._process_comment;
     if (typeof this.handler.info_comment == "function") {
       this.handler.info_comment(this.decoder.offset(), this.decoder.line());
     }
-  } else if ((char_type & (FastaChecker.FASTA_ALPHA | FastaChecker.FASTA_NON_ALPHA)) != 0) {
-    if ((char_type & FastaChecker.FASTA_CHEVRON) != 0) {
+  } else if (!((type & FCharType.WHITESPACE) != 0)) {
+    // text before sequence
+    if ((type & FCharType.CHEVRON) != 0) {
       // possible misplaced sequence start
       if (typeof this.handler.warn_chevron == "function") {
-        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(), this.decoder.column());
+        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(),
+            this.decoder.column());
       }
     }
     if (typeof this.handler.warn_junk == "function") {
-      this.handler.warn_junk(this.decoder.offset(), this.decoder.line(), this.decoder.column(), 
-          char_type, String.fromCharCode(char_code));
+      this.handler.warn_junk(this.decoder.offset(), this.decoder.line(),
+          this.decoder.column(), String.fromCharCode(code));
     }
   }
+  return true;
 };
 
-FastaChecker.prototype._process_comment = function (char_code, char_type) {
-  if ((char_type & FastaChecker.FASTA_NEWLINE) != 0) {
+FastaChecker.prototype._process_comment = function (code, type) {
+  if (this.decoder.column() == 0) {
     this.process = this.after_comment;
+    return false;
+  } else if ((type & FCharType.DISALLOWED) != 0) {
+    if (typeof this.handler.warn_junk == "function") {
+      this.handler.warn_junk(this.decoder.offset(), this.decoder.line(),
+          this.decoder.column(), String.fromCharCode(code));
+    }
   }
+  return true;
 };
 
-FastaChecker.prototype._process_name = function (char_code, char_type) {
+FastaChecker.prototype._process_name = function (code, type) {
   "use strict";
-  if ((char_type & (FastaChecker.FASTA_WHITESPACE | FastaChecker.FASTA_NEWLINE)) != 0) {
+  if ((type & FCharType.WHITESPACE) != 0) {
     // end of the sequence name
     if (this.enable_weights && this.seq_name == "WEIGHTS") {
-      if ((char_type & FastaChecker.FASTA_NEWLINE) != 0) {
-        if (typeof this.handler.info_weights == "function") {
-          this.handler.info_weights(this.seq_byte_offset, this.seq_line, 0);
-        }
-        this.process = this._process_post_weights;
-      } else {
-        this.process = this._process_weights;
-        this.weight = "";
-        this.weight_byte_offset = this.decoder.offset() + 1;
-        this.weight_column = this.decoder.column() + 1;
-        this.weight_count = 0;
-      }
-      return;
-    }
-    if ((char_type & FastaChecker.FASTA_WHITESPACE) != 0) {
-      this.seq_desc_len = 0;
+      this.process = this._process_weights;
+      this.weight = "";
+      this.weight_byte_offset = this.decoder.offset() + 1;
+      this.weight_column = this.decoder.column() + 1;
+      this.weight_count = 0;
+    } else {
       this.process = this._process_description;
-    } else { //newline!
-      this.process = this._process_sequence;
+      this.seq_desc_len = 0;
     }
-  } else {
-    if ((char_type & FastaChecker.FASTA_CHEVRON) != 0) {
+    return false;
+  } else if (!((type & FCharType.DISALLOWED) != 0)) {
+    if ((type & FCharType.CHEVRON) != 0) {
       // possible misplaced sequence start
       if (typeof this.handler.warn_chevron == "function") {
-        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(), this.decoder.column());
+        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(),
+            this.decoder.column());
       }
     }
-    this.seq_name += String.fromCharCode(char_code);
+    this.seq_name += String.fromCharCode(code);
+  } else {
+    if (typeof this.handler.warn_junk == "function") {
+      this.handler.warn_junk(this.decoder.offset(), this.decoder.line(),
+          this.decoder.column(), String.fromCharCode(code));
+    }
   }
+  return true;
 };
 
-FastaChecker.prototype._process_description = function (char_code, char_type) {
+FastaChecker.prototype._process_description = function (code, type) {
   "use strict";
-  if ((char_type & FastaChecker.FASTA_NEWLINE) != 0) {
+  if ((type & FCharType.NEWLINE) != 0) {
     // end of the description
     this.process = this._process_sequence;
-  } else {
+  } else if (!((type & FCharType.DISALLOWED) != 0)) {
     this.seq_desc_len++;
-    if ((char_type & FastaChecker.FASTA_CHEVRON) != 0) {
+    if ((type & FCharType.CHEVRON) != 0) {
       // possible misplaced sequence start
       if (typeof this.handler.warn_chevron == "function") {
-        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(), this.decoder.column());
+        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(),
+            this.decoder.column());
       }
     }
+  } else {
+    if (typeof this.handler.warn_junk == "function") {
+      this.handler.warn_junk(this.decoder.offset(), this.decoder.line(),
+          this.decoder.column(), String.fromCharCode(code));
+    }
   }
+  return true;
 };
 
-FastaChecker.prototype._process_weights = function (char_code, char_type) {
+FastaChecker.prototype._process_weights = function (code, type) {
   "use strict";
-  if ((char_type & (FastaChecker.FASTA_WHITESPACE | FastaChecker.FASTA_NEWLINE)) != 0) {
-    this.weight_count++;
-    var is_weight = /^(:?[10](?:\.\d*)?)?$/;
-    var weight = parseFloat(this.weight);
-    if (!is_weight.test(this.weight) || weight > 1 || weight == 0) {
-      if (typeof this.handler.warn_weight == "function") {
-        this.handler.warn_weight(this.weight_byte_offset, this.decoder.line(), this.weight_column, this.weight);
+  if ((type & FCharType.WHITESPACE) != 0) {
+    if (this.weight.length > 0) {
+      var is_weight = /^[10](?:\.\d+)?$/;
+      var weight = parseFloat(this.weight);
+      if (!is_weight.test(this.weight) || !isFinite(weight) || weight > 1 || weight <= 0) {
+        if (typeof this.handler.warn_weight == "function") {
+          this.handler.warn_weight(this.weight_byte_offset, this.decoder.line(), this.weight_column, this.weight);
+        }
       }
+      this.weight_count++;
     }
     this.weight = "";
     this.weight_byte_offset = this.byte_offst + 1;
     this.weight_column = this.decoder.column() + 1;
-    if ((char_type & FastaChecker.FASTA_NEWLINE) != 0) {
+    if ((type & FCharType.NEWLINE) != 0) {
       if (typeof this.handler.info_weights == "function") {
         this.handler.info_weights(this.seq_byte_offset, this.seq_line, this.weight_count);
       }
       this.process = this._process_post_weights;
     }
+  } else if (!((type & FCharType.DISALLOWED) != 0)) {
+    this.weight += String.fromCharCode(code);
   } else {
-    this.weight += String.fromCharCode(char_code);
+    if (typeof this.handler.warn_junk == "function") {
+      this.handler.warn_junk(this.decoder.offset(), this.decoder.line(),
+          this.decoder.column(), String.fromCharCode(code));
+    }
   }
+  return true;
 };
 
-FastaChecker.prototype._process_post_weights = function (char_code, char_type) {
+FastaChecker.prototype._process_post_weights = function (code, type) {
   "use strict";
-  if (this.decoder.column() === 0 && (char_type & FastaChecker.FASTA_CHEVRON) != 0) {
+  if (this.decoder.column() == 0 && (type & FCharType.CHEVRON) != 0) {
     // new sequence
+    this._reset_seq_info();
     this.process = this._process_name;
-    this.seq_name = "";
-    this.seq_offset = 0;
-    this.seq_byte_offset = this.decoder.offset();
-    this.seq_line = this.decoder.line();
-  } else if (this.decoder.column() === 0 && (char_type & FastaChecker.FASTA_COMMENT) != 0) {
+  } else if (this.decoder.column() == 0 && (type & FCharType.COMMENT) != 0) {
     // comment
     this.after_comment = this._process_post_weights;
     this.process = this._process_comment;
     if (typeof this.handler.info_comment == "function") {
       this.handler.info_comment(this.decoder.offset(), this.decoder.line());
     }
-  } else if ((char_type & (FastaChecker.FASTA_ALPHA | FastaChecker.FASTA_NON_ALPHA)) != 0) {
+  } else if (!((type & FCharType.WHITESPACE) != 0)) {
     // text before sequence
-    if ((char_type & FastaChecker.FASTA_CHEVRON) != 0) {
+    if ((type & FCharType.CHEVRON) != 0) {
       // possible misplaced sequence start
       if (typeof this.handler.warn_chevron == "function") {
-        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(), this.decoder.column());
+        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(),
+            this.decoder.column());
       }
     }
     if (typeof this.handler.warn_junk == "function") {
-      this.handler.warn_junk(this.decoder.offset(), this.decoder.line(), this.decoder.column(), 
-          char_type, String.fromCharCode(char_code));
+      this.handler.warn_junk(this.decoder.offset(), this.decoder.line(),
+          this.decoder.column(), String.fromCharCode(code));
     }
   }
+  return true;
 };
 
 //
 // This is used when reading sequence data and hence only valid sequence
 // data or the start of a new sequence is allowed.
 //
-FastaChecker.prototype._process_sequence = function (char_code, char_type) {
+FastaChecker.prototype._process_sequence = function (code, type) {
   "use strict";
-  if ((char_type & FastaChecker.FASTA_ALPHA) != 0) { // An alphabet character
-    if ((char_type & this.alpha_bitmask) != 0) {
-      // though not allowed by current settings
-      if (typeof this.handler.warn_seq == "function") {
-        this.handler.warn_seq(this.decoder.offset(), this.decoder.line(), this.decoder.column(), 
-            this.seq_offset, this.seq_line, this.seq_name, char_type,
-            String.fromCharCode(char_code));
+  var i;
+  if (this.decoder.column() == 0) {
+    if ((type & FCharType.CHEVRON) != 0) {
+      // new sequence
+      this._report_seq_info();
+      this._reset_seq_info();
+      this.process = this._process_name;
+      return true;
+    } else if ((type & FCharType.COMMENT) != 0) {
+      // comment
+      this.after_comment = this._process_sequence;
+      this.process = this._process_comment;
+      if (typeof this.handler.info_comment == "function") {
+        this.handler.info_comment(this.decoder.offset(), this.decoder.line());
       }
+      return true;
     }
+  }
+
+  // track potential alphabet symbols 
+  if ((type & FCharType.SEQUENCE) != 0) {
+    if ((this.file_counts[code] += 1) == 1) {
+      this.file_symbols += String.fromCharCode(code);
+    }
+  }
+
+  if ((type & FCharType.ALPHA) != 0) {
     this.seq_offset++;
-    this.letter_counts[this.letter_map[char_code]]++;
-  } else if (this.decoder.column() === 0 && (char_type & FastaChecker.FASTA_CHEVRON) != 0) {
-    // new sequence
-    this._report_seq_info();
-    this.process = this._process_name;
-    this.seq_name = "";
-    this.seq_offset = 0;
-    this.seq_byte_offset = this.decoder.offset();
-    this.seq_line = this.decoder.line();
-  } else if (this.decoder.column() === 0 && (char_type & FastaChecker.FASTA_COMMENT) != 0) {
-    // comment
-    this.after_comment = this._process_sequence;
-    this.process = this._process_comment;
-    if (typeof this.handler.info_comment == "function") {
-      this.handler.info_comment(this.decoder.offset(), this.decoder.line());
-    }
-  } else if ((char_type & FastaChecker.FASTA_NON_ALPHA) != 0) {
-    // non-alpha character, should not be in a sequence!
-    if ((char_type & FastaChecker.FASTA_CHEVRON) != 0) {
+  } else if (!((type & FCharType.WHITESPACE) != 0)) {
+    // non whitespace
+    if ((type & FCharType.CHEVRON) != 0) {
       // possible misplaced sequence start
       if (typeof this.handler.warn_chevron == "function") {
-        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(), this.decoder.column());
+        this.handler.warn_chevron(this.decoder.offset(), this.decoder.line(),
+            this.decoder.column());
       }
     }
     if (typeof this.handler.warn_seq == "function") {
-      this.handler.warn_seq(this.decoder.offset(), this.decoder.line(), this.decoder.column(),
-          this.seq_offset, this.seq_line, this.seq_name, char_type,
-          String.fromCharCode(char_code));
+      this.handler.warn_seq(this.decoder.offset(), this.decoder.line(),
+          this.decoder.column(), this.seq_offset, this.seq_line, this.seq_name,
+          type, String.fromCharCode(code));
     }
     this.seq_offset++;
-    if (char_code < 128) {
-      this.letter_counts[this.letter_map[char_code]]++;
-    } else {
-      this.letter_counts[0]++;
-    }
   }
-  // white space is ignored...
+  return true;
 };
 
 // When we're done, call the approprate functions on the handler
 FastaChecker.prototype._signal_stop = function() {
-  alphabet = this.guess_alphabet();
-  if (typeof this.handler.progress == "function") this.handler.progress(1.0, alphabet);
-  if (typeof this.handler.end == "function") this.handler.end(alphabet);
+  if (typeof this.handler.progress == "function") this.handler.progress(1.0);
+  if (typeof this.handler.end == "function") this.handler.end();
 };
 
 //******************************************************************************
@@ -366,22 +360,27 @@ FastaChecker.prototype.process_blob = function (blob, offset, chunk_size) {
   "use strict";
   var reader, me, alphabet;
   if (this.give_up) return;
+  me = this; // so we can access 'this' inside the closure
   // set default parameter values
   if (typeof offset === "undefined") offset = 0;
   if (typeof chunk_size === "undefined") chunk_size = 1 << 10;
   // update the progress
   if (offset === 0) {
-    if (typeof this.handler.begin == "function") this.handler.begin(blob.size);
+    if (typeof this.handler.begin == "function") {
+      this.handler.begin(
+          blob.size, 
+          function () { return me.guess_alphabets(); }
+      );
+    }
   }
   if (typeof this.handler.progress == "function") {
-    this.handler.progress(offset / blob.size, this.guess_alphabet());
+    this.handler.progress(offset / blob.size);
   }
   // setup the reader
-  me = this; // so we can access 'this' inside the closure
   reader = new FileReader();
   reader.onload = function(evt) {
     "use strict";
-    var chunk, format, code_data, code_type;
+    var i, chunk, format, code, type, consumed;
     if (me.give_up) return;
     // process the loaded chunk
     chunk = new Uint8Array(reader.result);
@@ -397,9 +396,13 @@ FastaChecker.prototype.process_blob = function (blob, offset, chunk_size) {
     try {
       // validate the loaded chunk
       me.decoder.set_source(chunk, (offset + chunk_size) >= blob.size);
-      while ((code_data = me.decoder.next()) != null) {
-        code_type = code_data < 128 ? me.alpha_map[code_data] : FastaChecker.FASTA_NON_ALPHA;
-        me.process(code_data, code_type);
+      while ((code = me.decoder.next()) != null) {
+        type = code < 128 ? me.type_map[code] : FastaCheckerUtil.JUNK;
+        for (i = 0; i < 20; i++) {
+          consumed = me.process(code, type);
+          if (consumed) break;
+        }
+        if (i == 20) throw new Error("Infinite loop protection activated!");
       }
     } catch (e) {
       if (e instanceof EncodingError) {
@@ -417,7 +420,7 @@ FastaChecker.prototype.process_blob = function (blob, offset, chunk_size) {
       if (me.process === me._process_name) {
         if (me.enable_weights && me.seq_name == "WEIGHTS") {
           if (typeof me.handler.info_weights == "function") {
-            me.handler.info_weights(me.seq_byte_offset, me.seq_line, 0);
+            me.handler.info_weights(me.seq_byte_offset, me.seq_line, this.weight_count);
           }
           me.process = me._process_post_weights;
         }
@@ -443,35 +446,9 @@ FastaChecker.prototype.cancel = function () {
   this.handler = {};
 };
 
-FastaChecker.prototype.guess_alphabet = function () {
+FastaChecker.prototype.guess_alphabets = function() {
   "use strict";
-  var i, count_total, count_ACGTUN;
-  // sum up all counts to get a total
-  count_total = 0;
-  for (i = 0; i < this.letter_counts.length; i++) {
-    count_total += this.letter_counts[i];
-  }
-  if (count_total == 0) {
-    return AlphType.UNKNOWN;
-  }
-  //sum up counts for A, C, G, T, N and U
-  count_ACGTUN = this.letter_counts[1] + this.letter_counts[3] + 
-    this.letter_counts[7] + this.letter_counts[20] + this.letter_counts[14] + 
-    this.letter_counts[21];
-  // if the fraction of ACGTU and N is larger than 90 percent assume DNA, otherwise protein
-  if ((count_ACGTUN / count_total) > 0.9) {
-    return AlphType.DNA;
-    /*
-    // check if T is more common than U, prefer DNA when equal
-    if (this.letter_counts[20] >= this.letter_counts[21]) {
-      return AlphType.DNA;
-    } else {
-      return AlphType.RNA;
-    }
-    */
-  } else {
-    return AlphType.PROTEIN;
-  }
+  return AlphabetUtil.guess(this.alphabets, this.file_symbols, this.file_counts, true);
 };
 
 
@@ -492,16 +469,6 @@ FastaHandler.prototype.configure = function (options) {
     this.max_file_size = options.file_max;
   } else {
     this.max_file_size = null; // 20 MB
-  }
-  // configure alphabets
-  if ((alphabets = options.alphabets) != null) {
-    this.allow_alphabets = 0;
-    for (alphabet_name in alphabets) {
-      if (!alphabets.hasOwnProperty(alphabet_name)) continue;
-      this.allow_alphabets |= AlphUtil.from_name(alphabet_name);
-    }
-  } else {
-    this.allow_alphabets = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
   }
   // enable MEME weights extension?
   if (typeof options.weights == "boolean") {
@@ -579,10 +546,13 @@ FastaHandler.prototype.configure = function (options) {
 FastaHandler.prototype.reset = function () {
   // have the file details changed?
   this.updated = false;
+  // what is the alphabet
+  this.fn_alphabets = function() { return []; };
   // the part of the file processed
   this.fraction = 0;
   // fasta details
   this.file_size = 0;
+  this.file_symbols = "";
   // these indicate when not UTF-8
   this.unusable_format_type = 0;
   this.unusable_format_name = null;
@@ -658,11 +628,6 @@ FastaHandler.prototype.summary = function () {
   // alphabet warning
   if (this.sequence_count === 0) {
     add(true, "No sequences found");
-  } else if (this.alphabet != AlphType.UNKNOWN &&
-      (this.allow_alphabets & this.alphabet) == 0) {
-    add(false, "Sequences look like " +
-        AlphUtil.display(this.alphabet) + " but " + 
-        AlphUtil.display(this.allow_alphabets) + " was expected.");
   }
   // junk
   if (this.junk.faults() > 0) {
@@ -794,11 +759,11 @@ FastaHandler.prototype.summary = function () {
       letters = this.seq_non_alpha.letters_sep();
       if (this.seq_non_alpha.faults() == 1) {
         reason = "Found a character " + (letters.length > 0 ? letters + " " : "") +
-          "not in the " + AlphUtil.display(this.allow_alphabets) + " alphabet on ";
+          "not in the alphabet on ";
       } else {
         reason = "Found " + this.seq_non_alpha.faults() + " characters " + 
           (letters.length > 0 ? "(including " + letters + ") " : "") + 
-          "not in the " + AlphUtil.display(this.allow_alphabets) + " alphabet on ";
+          "not in the alphabet on ";
       }
       reason += (this.seq_non_alpha.line_count == 1 ? "line " : "lines ") +
         this.seq_non_alpha.lines_str();
@@ -864,35 +829,31 @@ FastaHandler.prototype.summary = function () {
   // clear updated state
   this.updated = false;
   // return state
-  return {"error": error, "warning": warning, "alphabet": this.alphabet, "messages": messages};
+  return {"error": error, "warning": warning, "messages": messages};
 };
 
-FastaHandler.prototype.guess_alphabet = function () {
-  return this.alphabet;
+FastaHandler.prototype.guess_alphabets = function () {
+  return this.fn_alphabets();
 }
 
 // tracks the progress of reading the file
-FastaHandler.prototype.progress = function (fraction, alphabet) {
+FastaHandler.prototype.progress = function (fraction) {
   "use strict";
   this.fraction = fraction;
-  if (this.alphabet != alphabet) {
-    this.alphabet = alphabet;
-    this.updated = true;
-  }
 };
 
 // Reading of the file has begun
-FastaHandler.prototype.begin = function (file_size) {
+FastaHandler.prototype.begin = function (file_size, fn_alphabets) {
   "use strict";
   this.reset();
   this.file_size = file_size;
+  this.fn_alphabets = fn_alphabets;
   this.updated = true;
 };
 
 // Reading of the file has finished (perhaps early due to an error)
-FastaHandler.prototype.end = function (alphabet) {
+FastaHandler.prototype.end = function () {
   "use strict";
-  this.alphabet = alphabet;
   this.updated = true;
 };
 
@@ -955,7 +916,7 @@ FastaHandler.prototype.info_weights = function (offset, line, num_weights) {
 };
 
 // Warns about a character not associated with a sequence, comment or weights
-FastaHandler.prototype.warn_junk = function (offset, line, column, type, character) {
+FastaHandler.prototype.warn_junk = function (offset, line, column, character) {
   "use strict";
   this.junk.add(line);
   this.updated = true;
@@ -967,21 +928,7 @@ FastaHandler.prototype.warn_seq = function (offset, line, column,
   "use strict";
   var param, lines;
   this.seq_errors++;
-  if ((type & FastaChecker.FASTA_ALPHA) !== 0) {
-    if (!this.allow_gap && (type & FastaChecker.FASTA_GAP) != 0) {
-      seq_gap.add(line, character);
-    } else if (!this.allow_ambig && (type & FastaChecker.FASTA_AMBIG) != 0) {
-      seq_ambig.add(line, character);
-    } else if (!this.allow_mask && (type & FastaChecker.FASTA_MASK) != 0) {
-      seq_mask.add(line, character);
-    } else if (!this.allow_lc && (type & FastaChecker.FASTA_LC) != 0) {
-      seq_lc.add(line, character);
-    } else {
-      throw new Error("Should not get here");
-    }
-  } else {
-    this.seq_non_alpha.add(line, character);
-  }
+  this.seq_non_alpha.add(line, character);
   // count the number of sequences with errors
   if (this.last_seq_error_line != seq_line) {
     this.count_seqs_with_error++;

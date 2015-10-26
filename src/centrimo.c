@@ -8,6 +8,7 @@
 
 #define DEFINE_GLOBALS
 #include <assert.h>
+#include <getopt.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>
@@ -19,17 +20,14 @@
 #include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
-#include "hash_alph.h"
 #include "html-monolith.h"
 #include "io.h"
 #include "motif-in.h"
 #include "projrel.h"
 #include "pssm.h"
 #include "seq-reader-from-fasta.h"
-#include "simple-getopt.h"
 #include "string-list.h"
 #include "utils.h"
-#include "background.h"
 #include "seq.h"
 #include "fisher_exact.h"
 
@@ -44,62 +42,6 @@ const char* TEMPLATE_FILENAME = "centrimo_template.html";
 const char* SITES_FILENAME = "site_counts.txt"; // Name of plain-text sites
 const char* TEXT_FILENAME = "centrimo.txt"; // Name of plain-text centrimo output
 const char* HTML_FILENAME = "centrimo.html"; // Name of HTML centrimo output
-const char* CENTRIMO_USAGE = 
-  "USAGE: centrimo [options] <sequence file> <motif file>+\n"
-  "\n"
-  "   Options:\n"
-  "     --o <output dir>         output directory; default: 'centrimo_out'\n"
-  "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n"
-  "     --neg <fasta file>       plot motif distributions in this set as well\n"
-  "                                and compare enrichment of the best regions\n"
-  "                                in the <sequence file> (positive sequences) with\n"
-  "                                the same regions in these sequences\n"
-  "                                (negative sequences) using Fisher's exact test\n"
-  "     --bgfile <background>    background frequency model for PWMs;\n"
-  "                                default: base frequencies in input sequences\n"
-  "     --local                  compute the enrichment of all regions;\n"
-  "                                default: enrichment of central regions only\n"
-  "     --maxreg <maxreg>        maximum width of any region to consider;\n"
-  "                                default: use the sequence length\n"
-  "     --minreg <minreg>        minimum width of any region to consider;\n"
-  "                                must be less than <maxreg>;\n"
-  "                                default: 1 bp\n"
-  "     --score <S>              score threshold for PWMs, in bits;\n"
-  "                                sequences without a site with score >= <S>\n"
-  "                                are ignored;\n"
-  "                                default: %.1g\n"
-  "     --optimize_score         search for optimized score above the threshold\n"
-  "                                given by '--score' argument. Slow computation\n"
-  "                                due to multiple tests.\n"
-  "                                default: use fixed score threshold\n"
-  "     --norc                   do not scan with the reverse complement motif\n"
-  "     --sep                    scan separately with reverse complement motif;\n"
-  "                                (requires --norc)\n"
-  "     --flip                   'flip' sequences so that matches on the \n"
-  "                                reverse strand are 'reflected' around center;\n"
-  "                                default: do not flip sequences\n"
-  "     --seqlen <length>        use sequences with this length; default: use\n"
-  "                                sequences with the same length as the first\n"
-  "     --motif <ID>             only scan with this motif; options may be\n"
-  "                                repeated to specify more than one motif;\n"
-  "                                default: scan with all motifs\n"
-  "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
-  "                                default: %.3g\n"
-  "     --ethresh <thresh>       evalue threshold for including in results;\n"
-  "                                default: %g\n"
-  "     --desc <description>     include the description in the output;\n"
-  "                                default: no description\n"
-  "     --dfile <desc file>      use the file content as the description;\n"
-  "                                default: no description\n"
-  "     --noseq                  do not store sequence IDs in HTML output;\n"
-  "                                default: IDs are stored in the HTML output\n"
-  "     --disc                   use Fisher's exact test instead of the\n"
-  "                                binomial test to compare the control and\n"
-  "                                the treatment (requires --neg <fasta file>)\n"
-  "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
-  "                                default: %d\n"
-  "     --version                print the version and exit\n"
-  "\n";
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 // output a message provided the verbosity is set appropriately
@@ -117,22 +59,23 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 // Structure for tracking centrimo command line parameters.
 typedef struct options {
-  ALPH_T alphabet; // Alphabet (DNA only for the moment)
+  ALPH_T* alphabet; // Alphabet
 
-  BOOLEAN_T allow_clobber; // Allow overwriting of files in output directory.
-  BOOLEAN_T scan_both_strands; // Scan forward and reverse strands.
-  BOOLEAN_T scan_separately; // Scan with reverse complement motif separately
-  BOOLEAN_T flip; // score given and RC strand with given motif
-  BOOLEAN_T local; // Compute the enrichment of all bins
-  BOOLEAN_T noseq; // Do not store sequences in HTML output
-  BOOLEAN_T neg_sequences; // Use a set of negative sequences
-  BOOLEAN_T disc; // Use Fisher's Exact Test
-  BOOLEAN_T mcc; // Calculate Matthews Corrlelation Coefficent
-  BOOLEAN_T optimize_score;
+  bool allow_clobber; // Allow overwriting of files in output directory.
+  bool scan_both_strands; // Scan forward and reverse strands.
+  bool scan_separately; // Scan with reverse complement motif separately
+  bool flip; // score given and RC strand with given motif
+  bool local; // Compute the enrichment of all bins
+  bool noseq; // Do not store sequences in HTML output
+  bool neg_sequences; // Use a set of negative sequences
+  bool disc; // Use Fisher's Exact Test
+  bool mcc; // Calculate Matthews Corrlelation Coefficent
+  bool optimize_score;
   RBTREE_T *selected_motifs; // IDs of requested motifs.
 
   char* description; // description of job
   char* desc_file; // file containing description
+  char* alph_file; // Name of file containing alphabet definition (for converting motifs)
   char* bg_source; // Name of file file containing background freq.
   char* output_dirname; // Name of the output directory
   char* seq_source; // Name of file containing sequences.
@@ -307,59 +250,142 @@ static int compare_best_site(const void *a, const void *b) {
  Free memory allocated in options processing
  ***********************************************************************/
 static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
+  alph_release(options->alphabet);
   rbtree_destroy(options->selected_motifs);
   arraylst_destroy(NULL, options->motif_sources);
 }
+
+/*****************************************************************************
+ * Print a usage message with an optional reason for failure.
+ *****************************************************************************/
+static void usage(char *format, ...) {
+  va_list argp;
+  char *usage = 
+    "\n"
+    "Usage: centrimo [options] <sequence file> <motif file>+\n"
+    "\n"
+    "   Options:\n"
+    "     --o <output dir>         output directory; default: 'centrimo_out'\n"
+    "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n"
+    "     --neg <fasta file>       plot motif distributions in this set as well\n"
+    "                               and compare enrichment of the best regions\n"
+    "                               in the <sequence file> (positive sequences) with\n"
+    "                               the same regions in these sequences\n"
+    "                               (negative sequences) using Fisher's exact test\n"
+    "     --xalph <alph file>     Name of the file containing a custom alphabet,\n"
+    "                              which specifies that motifs should be converted;\n"
+    "     --bfile <background>    background frequency model for PWMs;\n"
+    "                               default: base frequencies in input sequences\n"
+    "     --local                  compute the enrichment of all regions;\n"
+    "                               default: enrichment of central regions only\n"
+    "     --maxreg <maxreg>        maximum width of any region to consider;\n"
+    "                               default: use the sequence length\n"
+    "     --minreg <minreg>        minimum width of any region to consider;\n"
+    "                               must be less than <maxreg>;\n"
+    "                               default: 1 bp\n"
+    "     --score <S>              score threshold for PWMs, in bits;\n"
+    "                               sequences without a site with score >= <S>\n"
+    "                               are ignored;\n"
+    "                               default: %.1g\n"
+    "     --optimize_score         search for optimized score above the threshold\n"
+    "                               given by '--score' argument. Slow computation\n"
+    "                               due to multiple tests.\n"
+    "                               default: use fixed score threshold\n"
+    "     --norc                   do not scan with the reverse complement motif\n"
+    "     --sep                    scan separately with reverse complement motif;\n"
+    "                               (requires --norc)\n"
+    "     --flip                   'flip' sequences so that matches on the \n"
+    "                               reverse strand are 'reflected' around center;\n"
+    "                               default: do not flip sequences\n"
+    "     --seqlen <length>        use sequences with this length; default: use\n"
+    "                               sequences with the same length as the first\n"
+    "     --motif <ID>             only scan with this motif; options may be\n"
+    "                               repeated to specify more than one motif;\n"
+    "                               default: scan with all motifs\n"
+    "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
+    "                               default: %.3g\n"
+    "     --ethresh <thresh>       evalue threshold for including in results;\n"
+    "                               default: %g\n"
+    "     --desc <description>     include the description in the output;\n"
+    "                               default: no description\n"
+    "     --dfile <desc file>      use the file content as the description;\n"
+    "                               default: no descriptionn\n"
+    "     --noseq                  do not store sequence IDs in HTML output;\n"
+    "                               default: IDs are stored in the HTML output\n"
+    "     --disc                   use Fisher's exact test instead of the\n"
+    "                               binomial test to compare the control and\n"
+    "                               the treatment (requires --neg <fasta file>)\n"
+    "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
+    "                               default: %d\n"
+    "     --version                print the version and exit\n"
+    ;
+  if (format) {
+    va_start(argp, format);
+    vfprintf(stderr, format, argp);
+    va_end(argp);
+    fprintf(stderr, "\n");
+  }
+  fprintf(stderr, usage, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+      DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
+  fflush(stderr);
+  exit(EXIT_FAILURE);
+}
+
+// An easy way of assigning a number to each option.
+// Be careful that there are not more than 62 options as otherwise the value
+// of '?' will be used.
+enum Opts {OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF,
+  OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
+  OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
+  OPT_DISC, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION, OPT_XALPH};
 
 /***********************************************************************
  Process command line options
  ***********************************************************************/
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
-
-  // Define command line options.
-  const int num_options = 23;
-  cmdoption const centrimo_options[] = { 
-    {"bgfile", REQUIRED_VALUE}, 
-    {"o", REQUIRED_VALUE}, 
-    {"oc", REQUIRED_VALUE}, 
-    {"seqlen", REQUIRED_VALUE},
-    {"score", REQUIRED_VALUE}, 
-    {"motif", REQUIRED_VALUE}, 
-    {"motif-pseudo", REQUIRED_VALUE},
-    {"ethresh", REQUIRED_VALUE},
-    {"minreg", REQUIRED_VALUE},
-    {"maxreg", REQUIRED_VALUE},
-    {"norc", NO_VALUE},
-    {"sep", NO_VALUE},
-    {"flip", NO_VALUE},
-    {"noflip", NO_VALUE}, // do nothing, maintain backwards compatibility
-    {"desc", REQUIRED_VALUE},
-    {"dfile", REQUIRED_VALUE},
-    {"local", NO_VALUE},
-    {"noseq", NO_VALUE},
-    {"neg", REQUIRED_VALUE},
-    {"disc", NO_VALUE},
-    {"verbosity", REQUIRED_VALUE},
-    {"optimize_score", NO_VALUE},
-    {"version", NO_VALUE}
+  struct option centrimo_options[] = {
+    {"xalph", required_argument, NULL, OPT_XALPH},
+    {"bfile", required_argument, NULL, OPT_BFILE},
+    {"o", required_argument, NULL, OPT_O},
+    {"oc", required_argument, NULL, OPT_OC},
+    {"seqlen", required_argument, NULL, OPT_SEQLEN},
+    {"score", required_argument, NULL, OPT_SCORE},
+    {"motif", required_argument, NULL, OPT_MOTIF},
+    {"motif-pseudo", required_argument, NULL, OPT_MOTIF_PSEUDO},
+    {"ethresh", required_argument, NULL, OPT_ETHRESH},
+    {"minreg", required_argument, NULL, OPT_MINREG},
+    {"maxreg", required_argument, NULL, OPT_MAXREG},
+    {"norc", no_argument, NULL, OPT_NORC},
+    {"sep", no_argument, NULL, OPT_SEP},
+    {"flip", no_argument, NULL, OPT_FLIP},
+    {"noflip", no_argument, NULL, OPT_NOFLIP},
+    {"desc", required_argument, NULL, OPT_DESC},
+    {"dfile", required_argument, NULL, OPT_DFILE},
+    {"local", no_argument, NULL, OPT_LOCAL},
+    {"noseq", no_argument, NULL, OPT_NOSEQ},
+    {"neg", required_argument, NULL, OPT_NEG},
+    {"disc", no_argument, NULL, OPT_DISC},
+    {"optimize_score", no_argument, NULL, OPT_OPTIMIZE_SCORE},
+    {"verbosity", required_argument, NULL, OPT_VERBOSITY},
+    {"version", no_argument, NULL, OPT_VERSION},
+    {NULL, 0, NULL, 0} //boundary indicator
   };
-
-  int option_index = 0;
-
-  /* Make sure various options are set to NULL or defaults. */
-  options->alphabet = DNA_ALPH;
-  options->allow_clobber = TRUE;
-  options->scan_both_strands = TRUE;
-  options->scan_separately = FALSE;
-  options->flip = FALSE;
-  options->local = FALSE;
-  options->noseq = FALSE;
-  options->neg_sequences = FALSE;
-  options->disc = FALSE;
-  options->mcc = FALSE;
-  options->optimize_score = FALSE;
+  // Make sure options are set to defaults.
+  memset(options, 0, sizeof(CENTRIMO_OPTIONS_T));
+  options->alphabet = NULL;
+  options->allow_clobber = true;
+  options->scan_both_strands = true;
+  options->scan_separately = false;
+  options->flip = false;
+  options->local = false;
+  options->noseq = false;
+  options->neg_sequences = false;
+  options->disc = false;
+  options->mcc = false;
+  options->optimize_score = false;
   options->description = NULL;
   options->desc_file = NULL;
+  options->alph_file = NULL;
   options->bg_source = NULL;
   options->output_dirname = "centrimo_out";
   options->seq_source = NULL;
@@ -370,154 +396,113 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->evalue_thresh = DEFAULT_EVALUE_THRESH;
   options->min_win = 0;
   options->max_win = 0;
-
-  // no need to copy, as string is declared in argv array
   options->selected_motifs = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
-
   verbosity = NORMAL_VERBOSE;
-
-  simple_setopt(argc, argv, num_options, centrimo_options);
-
-  // Parse the command line.
-  while (TRUE) {
-    int c = 0;
-    char* option_name = NULL;
-    char* option_value = NULL;
-    const char * message = NULL;
-
-    // Read the next option, and break if we're done.
-    c = simple_getopt(&option_name, &option_value, &option_index);
-    if (c == 0) {
-      break;
-    }
-    else if (c < 0) {
-      (void) simple_getopterror(&message);
-      fprintf(stderr, "Error processing command line options (%s)\n", message);
-      fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-          DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-      exit(EXIT_FAILURE);
-    }
-    if (strcmp(option_name, "bgfile") == 0) {
-      options->bg_source = option_value;
-    }
-    else if (strcmp(option_name, "ethresh") == 0) {
-      options->evalue_thresh = atof(option_value);
-    }
-    else if (strcmp(option_name, "minreg") == 0) {
-      options->min_win = atoi(option_value);
-    }
-    else if (strcmp(option_name, "maxreg") == 0) {
-      // max_window is one less than the number of places a motif can align
-      // within the central window
-      options->max_win = atoi(option_value);
-    }
-    else if (strcmp(option_name, "motif") == 0) {
-      rbtree_put(options->selected_motifs, option_value, NULL);
-    }
-    else if (strcmp(option_name, "motif-pseudo") == 0) {
-      options->pseudocount = atof(option_value);
-    }
-    else if (strcmp(option_name, "norc") == 0) {
-      options->scan_both_strands = FALSE;
-    }
-    else if (strcmp(option_name, "sep") == 0) {
-      options->scan_separately = TRUE;
-    }
-    else if (strcmp(option_name, "flip") == 0) {
-      options->flip = TRUE;
-    }
-    else if (strcmp(option_name, "noflip") == 0) {
-      // this is default now, just leaving this
-      // to avoid error messages with people
-      // running old commands
-    }
-    else if (strcmp(option_name, "o") == 0) {
-      // Set output directory with no clobber
-      options->output_dirname = option_value;
-      options->allow_clobber = FALSE;
-    }
-    else if (strcmp(option_name, "oc") == 0) {
-      // Set output directory with clobber
-      options->output_dirname = option_value;
-      options->allow_clobber = TRUE;
-    }
-    else if (strcmp(option_name, "seqlen") == 0) {
-      options->seq_len = atoi(option_value);
-    }
-    else if (strcmp(option_name, "score") == 0) {
-      options->score_thresh = atof(option_value);
-    }
-    else if (strcmp(option_name, "optimize_score") == 0) {
-      options->optimize_score = TRUE;
-    }
-    else if (strcmp(option_name, "desc") == 0) {
-      options->description = option_value;
-    }
-    else if (strcmp(option_name, "dfile") == 0) {
-      options->desc_file = option_value;
-    }
-    else if (strcmp(option_name, "local") == 0) {
-      options->local = TRUE;
-    }
-    else if (strcmp(option_name, "noseq") == 0) {
-      options->noseq = TRUE;
-    }
-    else if (strcmp(option_name, "neg") == 0) {
-      options->negseq_source = option_value;
-      options->neg_sequences = TRUE;
-    }
-    else if (strcmp(option_name, "disc") == 0) {
-      options->disc = TRUE;
-      options->mcc = TRUE;
-    }
-    else if (strcmp(option_name, "verbosity") == 0) {
-      verbosity = atoi(option_value);
-    }
-    else if (strcmp(option_name, "version") == 0) {
-      fprintf(stdout, VERSION "\n");
-      exit(EXIT_SUCCESS);
+  // process arguments
+  while (1) {
+    int opt = getopt_long_only(argc, argv, "", centrimo_options, NULL);
+    if (opt == -1) break;
+    switch (opt) {
+      case OPT_XALPH:
+        options->alph_file = optarg;
+        break;
+      case OPT_BFILE:
+        options->bg_source = optarg;
+        break;
+      case OPT_O: // Set output directory with no clobber
+        options->output_dirname = optarg;
+        options->allow_clobber = false;
+        break;
+      case OPT_OC: // Set output directory with clobber
+        options->output_dirname = optarg;
+        options->allow_clobber = true;
+        break;
+      case OPT_SEQLEN:
+        options->seq_len = atoi(optarg);
+        break;
+      case OPT_SCORE:
+        options->score_thresh = atof(optarg);
+        break;
+      case OPT_MOTIF:
+        rbtree_put(options->selected_motifs, optarg, NULL);
+        break;
+      case OPT_MOTIF_PSEUDO:
+        options->pseudocount = atof(optarg);
+        break;
+      case OPT_ETHRESH:
+        options->evalue_thresh = atof(optarg);
+        break;
+      case OPT_MINREG:
+        options->min_win = atoi(optarg);
+        break;
+      case OPT_MAXREG:
+        options->max_win = atoi(optarg);
+        break;
+      case OPT_NORC:
+        options->scan_both_strands = false;
+        break;
+      case OPT_SEP:
+        options->scan_separately = true;
+        break;
+      case OPT_FLIP:
+        options->flip = true;
+        break;
+      case OPT_NOFLIP: // deprecated & intentionally undocumented
+        options->flip = false;
+        break;
+      case OPT_DESC:
+        options->description = optarg;
+        break;
+      case OPT_DFILE:
+        options->desc_file = optarg;
+        break;
+      case OPT_LOCAL:
+        options->local = true;
+        break;
+      case OPT_NOSEQ:
+        options->noseq = true;
+        break;
+      case OPT_NEG:
+        options->negseq_source = optarg;
+        options->neg_sequences = true;
+        break;
+      case OPT_DISC:
+        options->disc = true;
+        options->mcc = true;
+        break;
+      case OPT_OPTIMIZE_SCORE:
+        options->optimize_score = true;
+        break;
+      case OPT_VERBOSITY:
+        verbosity = atoi(optarg);
+        break;
+      case OPT_VERSION:
+        fprintf(stdout, VERSION "\n");
+        exit(EXIT_SUCCESS);
+        break;
+      case '?':
+        usage(NULL);
+        break;
+      default: // just in case we forget to handle a option
+        die("Unhandled option %d", opt);
     }
   }
   // Must have sequence and motif file names
-  if (argc < option_index + 2) {
-    fputs("Sequences and motifs are both required\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-  if (options->scan_separately && options->scan_both_strands) {
-    fputs("You must specify --norc when you specificify --sep.\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-  if (options->disc && !options->neg_sequences) {
-    fputs("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
-        " when you use discriminative mode (--disc).\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-  if (options->mcc && !options->neg_sequences) {
-    fputs("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
-        " to calculate Matthews correlation coefficient (--mcc).\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-  if (options->max_win && options->min_win >= options->max_win) {
-    fputs("You must specify --minreg smaller than --maxreg.\n", stderr);
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
-        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
-    exit(EXIT_FAILURE);
-  }
-
+  if (argc < optind + 2) usage("Sequences and motifs are both required");
+  if (options->scan_separately) options->scan_both_strands = false;
+  if (options->disc && !options->neg_sequences)
+    usage("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
+        " when you use discriminative mode (--disc).");
+  if (options->mcc && !options->neg_sequences)
+    usage("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
+        " to calculate Matthews correlation coefficient (--mcc).");
+  if (options->max_win && options->min_win >= options->max_win)
+    usage("You must specify --minreg smaller than --maxreg.");
   // Record the input file names
-  options->seq_source = argv[option_index++];
-  for (; option_index < argc; option_index++)
-    arraylst_add(argv[option_index], options->motif_sources);
+  options->seq_source = argv[optind++];
+  for (; optind < argc; optind++)
+    arraylst_add(argv[optind], options->motif_sources);
 
-  // Set up path values for needed stylesheets and output files.
 }
 
 /*************************************************************************
@@ -815,7 +800,7 @@ static void remove_redundant(ARRAYLST_T* windows) {
 /*************************************************************************
  * Output motif site counts
  *************************************************************************/
-static void output_site_counts(FILE* fh, BOOLEAN_T scan_separately,
+static void output_site_counts(FILE* fh, bool scan_separately,
     int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts,
     SITE_COUNTS_T* neg_counts) {
   // vars
@@ -841,7 +826,7 @@ static void output_site_counts(FILE* fh, BOOLEAN_T scan_separately,
  * Setup the JSON writer and output a lot of pre-calculation data
  *************************************************************************/
 static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv, 
-    SEQ_T** sequences, int seqN, int seq_skipped, int neg_seqN, 
+    ARRAY_T* bg_freqs, SEQ_T** sequences, int seqN, int seq_skipped, int neg_seqN, 
     int neg_seq_skipped, MOTIF_DB_T** dbs, int motifN, int seqlen,
     HTMLWR_T** html_out, JSONWR_T** json_out) {
   int i;
@@ -850,7 +835,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   JSONWR_T *json;
   // setup html monolith writer
   json = NULL;
-  if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME))) {
+  if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME, false))) {
     htmlwr_set_dest_name(html, options->output_dirname, HTML_FILENAME);
     htmlwr_replace(html, "centrimo_data.js", "data");
     json = htmlwr_output(html);
@@ -892,6 +877,17 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   // output size metrics
   jsonwr_lng_prop(json, "seqlen", seqlen);
   jsonwr_lng_prop(json, "tested", motifN);
+  // output alphabet
+  ALPH_T *alph = options->alphabet;
+  jsonwr_property(json, "alphabet");
+  alph_print_json(alph, json);
+  // output background
+  jsonwr_property(json, "background");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < alph_size_core(alph); i++) {
+    jsonwr_dbl_value(json, get_array_item(i, bg_freqs));
+  }
+  jsonwr_end_array_value(json);
   // output the fasta db
   jsonwr_property(json, "sequence_db");
   jsonwr_start_object_value(json);
@@ -940,8 +936,8 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
  *************************************************************************/
 static void output_motif_json(JSONWR_T* json, int sequence_length,
     MOTIF_STATS_T *stats, SITE_COUNTS_T* counts, SITE_COUNTS_T* neg_counts,
-    BOOLEAN_T store_sequences, BOOLEAN_T negative_sequences,
-    BOOLEAN_T discriminative, BOOLEAN_T mcc, BOOLEAN scan_separately) {
+    bool store_sequences, bool negative_sequences,
+    bool discriminative, bool mcc, bool scan_separately) {
   WIN_STATS_T *window;
   MOTIF_T *motif;
   MATRIX_T *freqs;
@@ -949,7 +945,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   RBNODE_T *seq;
   motif = stats->motif;
   freqs = get_motif_freqs(motif);
-  asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
+  asize = alph_size_core(get_motif_alph(motif));
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "db", stats->db->id);
   jsonwr_str_prop(json, "id", scan_separately ? get_motif_st_id(motif) : get_motif_id(motif));
@@ -957,7 +953,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   mlen = get_motif_length(motif);
   jsonwr_lng_prop(json, "len", mlen);
   jsonwr_log10num_prop(json, "motif_evalue", get_motif_log_evalue(motif), 1);
-  jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
+  if (get_motif_nsites(motif) > 0) jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
   jsonwr_lng_prop(json, "n_tested", stats->n_tests);
   //jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
   jsonwr_dbl_prop(json, "score_threshold", stats->score_threshold);
@@ -1090,8 +1086,8 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
 /*************************************************************************
  * CentriMo text (output motif stats)
  *************************************************************************/
-static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
-   BOOLEAN_T negative_sequences, MOTIF_STATS_T* stats, int motifN, int sequence_length) {
+static void output_centrimo_text(FILE* text_file, bool scan_separately,
+   bool negative_sequences, MOTIF_STATS_T* stats, int motifN, int sequence_length) {
   //vars
   MOTIF_DB_T *db;
   MOTIF_T *motif;
@@ -1156,7 +1152,7 @@ static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
 /*************************************************************************
  * Read all the sequences into an array of SEQ_T
  *************************************************************************/
-static void read_sequences(ALPH_T alph, char *seq_file_name,
+static void read_sequences(ALPH_T *alph, char *seq_file_name,
     SEQ_T ***sequences, int *seq_num, int *seq_skipped, int *seq_len) {
   const int max_sequence = 32768; // unlikely to be this big
   int i, move;
@@ -1193,9 +1189,9 @@ static void read_sequences(ALPH_T alph, char *seq_file_name,
 /*************************************************************************
  * Read a motif database
  *************************************************************************/
-static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
-    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph, 
-    BOOLEAN scan_separately) {
+static MOTIF_DB_T* read_motifs(int id, char* motif_source,
+    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T *alph, 
+    bool scan_separately) {
   // vars
   int read_motifs, i;
   MOTIF_DB_T* motifdb;
@@ -1203,12 +1199,17 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
   MOTIF_T *motif;
   ARRAYLST_T *motifs;
   RBTREE_T *seen;
+  ALPH_T *db_alph;
   // open the motif file for reading
   mread = mread_create(motif_source, OPEN_MFILE);
   mread_set_pseudocount(mread, pseudocount);
-  // determine background to use
-  if (*bg != NULL) mread_set_background(mread, *bg);
-  else mread_set_bg_source(mread, bg_source);
+  if (!alph_equal(alph, mread_get_alphabet(mread))) {
+    mread_set_conversion(mread, alph, *bg);
+  } else {
+    // determine background to use
+    if (*bg != NULL) mread_set_background(mread, *bg);
+    else mread_set_bg_source(mread, "--motif--");
+  }
   // load motifs
   read_motifs = 0;
   if (rbtree_size(selected) > 0) {
@@ -1247,7 +1248,7 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
   arraylst_fit(motifs);
   if (read_motifs > 0) {
     // check the alphabet
-    if (mread_get_alphabet(mread) != alph) {
+    if (!alph_equal(alph, get_motif_alph((MOTIF_T*)arraylst_peek(motifs)))) {
       die("Expected %s alphabet motifs\n", alph_name(alph));
     }
     // get the background
@@ -1288,7 +1289,7 @@ static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
       NULL, // prior distribution
       ALPHA, //non-motif specific scale factor
       PSSM_RANGE, 0, // no GC bins
-      FALSE // make log-likelihood pssm
+      false // make log-likelihood pssm
       );
   return pssm;
 }
@@ -1765,31 +1766,90 @@ void destroy_buffers(CENTRIMO_BUFFER_T* buffers) {
 /*************************************************************************
  * Writes documentation at end of text output file.
  *************************************************************************/
-void end_centrimo_text(FILE *text_file, BOOLEAN neg_sequences) {
-	fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
-		"# db:\tThe name of the database (file name) that contains the motif.\n"
-		"# id:\tA name for the motif that is unique in the motif database file.\n"
-		"# alt:\tAn alternate name of the motif that may be provided \n#\tin the motif database file.\n"
-		"# E-value:\tThe expected number motifs that would have least one \n#\tregion as enriched for best matches to the motif as the reported region.\n#\tThe E-value is the p-value multiplied by the number of motifs in the\n#\tinput database(s).\n"
-		"# adj_p-value:\tThe probability that any tested region would be as enriched for\n#\tbest matches to this motif as the reported region is.\n#\tBy default the p-value is calculated by using the one-tailed binomial\n#\ttest on the number of sequences with a match to the motif \n#\tthat have their best match in the reported region, corrected for\n#\tthe number of regions and score thresholds tested.\n#\tThe test assumes that the probability that the best match in a sequence\n#\tfalls in the region is the region width divided by the\n#\tnumber of places a motif\n#\tcan align in the sequence (sequence length minus motif width plus 1).\n#\tWhen CentriMo is run in discriminative mode with a negative\n#\tset of sequences, the p-value of a region is calculated\n#\tusing the Fisher exact test on the \n#\tenrichment of best matches in the positive sequences relative\n#\tto the negative sequences, corrected\n#\tfor the number of regions and score thresholds tested.\n#\tThe test assumes that the probability that the best match (if any)\n#\tfalls into a given region\n#\tis the same for all positive and negative sequences.\n"
-		"# log_adj_p-value:\tLog of adjusted p-value.\n"
-		"# bin_location:\tLocation of the center of the most enriched region.\n"
-		"# bin_width:\tThe width (in sequence positions) of the most enriched region.\n#\tA best match to the motif is counted as being in the region if the\n#\tcenter of the motif falls in the region.\n"
-		"# total_width:\tThe window maximal size which can be reached for this motif:\n#\t\trounded(sequence length - motif length +1)/2\n"
-		"# sites_in_bin:\tThe number of (positive) sequences whose best match to the motif\n#\tfalls in the reported region.\n#\tNote: This number may be less than the number of\n#\t(positive) sequences that have a best match in the region.\n#\tThe reason for this is that a sequence may have many matches that score\n#\tequally best.\n#\tIf n matches have the best score in a sequence, 1/n is added to the\n#\tappropriate bin for each match.\n"
-		"# total_sites:\tThe number of sequences containing a match to the motif\n#\tabove the score threshold.\n"
-		"# p_success:\tThe probability of falling in the enriched window:\n#\t\tbin width / total width\n"
-		"# p-value:\tThe uncorrected p-value before it gets adjusted to the\n#\tnumber of multiple tests to give the adjusted p-value.\n"
-		"# mult_tests:\tThis is the number of multiple tests (n) done for this motif.\n#\tIt was used to correct the original p-value of a region for\n#\tmultiple tests using the formula:\n#\t\tp' = 1 - (1-p)^n where p is the uncorrected p-value.\n#\tThe number of multiple tests is the number of regions\n#\tconsidered times the number of score thresholds considered.\n#\tIt depends on the motif length, sequence length, and the type of\n#\toptimizations being done (central enrichment, local enrichment,\n#\tscore optimization).\n",
-		text_file);
-		if (neg_sequences) {
-			fputs("# neg_sites_in_bin:\tThe number of negative sequences where the best\n#\tmatch to the motif falls in the reported region.\n#\tThis value is rounded but the underlying value may contain\n#\tfractional counts.\n#\tNote: This number may be less than the number of negative have a\n#\tbest match in the region.\n#\tThe reason for this is that a sequence may have many matches that\n#\tscore equally best.\n#\tIf n matches have the best score in a sequence, 1/n is added to the\n#\tappropriate bin for each match.\n"
-			"# neg_sites:\tThe number of negative sequences containing a match to the\n#\tmotif above the minimum score threshold.\n#\tWhen score optimization is enabled the score threshold may be raised\n#\thigher than the minimum.\n"
-			"# neg_adj_pvalue:\tThe probability that any tested region in the negative\n#\tsequences would be as enriched for best matches to this motif\n#\taccording to the Binomial test.\n"
-			"# log_neg_adj_pvalue:\tLog of negative adjusted p-value.\n"
-			"# fisher_adj_pvalue:\tFisher adjusted p-value before it gets adjusted to the\n#\tnumber of motifs in the input database(s).\n#\tRefers to the E-value definition using the discriminative mode.\n"
-			"# log_fisher_adj_pvalue:\tLog of Fisher adjusted p-value.\n",text_file);
-		}
+void end_centrimo_text(FILE *text_file, bool neg_sequences) {
+  fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
+      "# db:\tThe name of the database (file name) that contains the motif.\n"
+      "# id:\tA name for the motif that is unique in the motif database file.\n"
+      "# alt:\tAn alternate name of the motif that may be provided \n"
+      "#\tin the motif database file.\n"
+      "# E-value:\tThe expected number motifs that would have least one \n"
+      "#\tregion as enriched for best matches to the motif as the reported region.\n"
+      "#\tThe E-value is the p-value multiplied by the number of motifs in the\n"
+      "#\tinput database(s).\n"
+      "# adj_p-value:\tThe probability that any tested region would be as enriched for\n"
+      "#\tbest matches to this motif as the reported region is.\n"
+      "#\tBy default the p-value is calculated by using the one-tailed binomial\n"
+      "#\ttest on the number of sequences with a match to the motif \n"
+      "#\tthat have their best match in the reported region, corrected for\n"
+      "#\tthe number of regions and score thresholds tested.\n"
+      "#\tThe test assumes that the probability that the best match in a sequence\n"
+      "#\tfalls in the region is the region width divided by the\n"
+      "#\tnumber of places a motif\n"
+      "#\tcan align in the sequence (sequence length minus motif width plus 1).\n"
+      "#\tWhen CentriMo is run in discriminative mode with a negative\n"
+      "#\tset of sequences, the p-value of a region is calculated\n"
+      "#\tusing the Fisher exact test on the \n"
+      "#\tenrichment of best matches in the positive sequences relative\n"
+      "#\tto the negative sequences, corrected\n"
+      "#\tfor the number of regions and score thresholds tested.\n"
+      "#\tThe test assumes that the probability that the best match (if any)\n"
+      "#\tfalls into a given region\n"
+      "#\tis the same for all positive and negative sequences.\n"
+      "# log_adj_p-value:\tLog of adjusted p-value.\n"
+      "# bin_location:\tLocation of the center of the most enriched region.\n"
+      "# bin_width:\tThe width (in sequence positions) of the most enriched region.\n"
+      "#\tA best match to the motif is counted as being in the region if the\n"
+      "#\tcenter of the motif falls in the region.\n"
+      "# total_width:\tThe window maximal size which can be reached for this motif:\n"
+      "#\t\trounded(sequence length - motif length +1)/2\n"
+      "# sites_in_bin:\tThe number of (positive) sequences whose best match to the motif\n"
+      "#\tfalls in the reported region.\n"
+      "#\tNote: This number may be less than the number of\n"
+      "#\t(positive) sequences that have a best match in the region.\n"
+      "#\tThe reason for this is that a sequence may have many matches that score\n"
+      "#\tequally best.\n"
+      "#\tIf n matches have the best score in a sequence, 1/n is added to the\n"
+      "#\tappropriate bin for each match.\n"
+      "# total_sites:\tThe number of sequences containing a match to the motif\n"
+      "#\tabove the score threshold.\n"
+      "# p_success:\tThe probability of falling in the enriched window:\n"
+      "#\t\tbin width / total width\n"
+      "# p-value:\tThe uncorrected p-value before it gets adjusted to the\n"
+      "#\tnumber of multiple tests to give the adjusted p-value.\n"
+      "# mult_tests:\tThis is the number of multiple tests (n) done for this motif.\n"
+      "#\tIt was used to correct the original p-value of a region for\n"
+      "#\tmultiple tests using the formula:\n"
+      "#\t\tp' = 1 - (1-p)^n where p is the uncorrected p-value.\n"
+      "#\tThe number of multiple tests is the number of regions\n"
+      "#\tconsidered times the number of score thresholds considered.\n"
+      "#\tIt depends on the motif length, sequence length, and the type of\n"
+      "#\toptimizations being done (central enrichment, local enrichment,\n"
+      "#\tscore optimization).\n",
+      text_file);
+  if (neg_sequences) {
+    fputs("# neg_sites_in_bin:\tThe number of negative sequences where the best\n"
+        "#\tmatch to the motif falls in the reported region.\n"
+        "#\tThis value is rounded but the underlying value may contain\n"
+        "#\tfractional counts.\n"
+        "#\tNote: This number may be less than the number of negative have a\n"
+        "#\tbest match in the region.\n"
+        "#\tThe reason for this is that a sequence may have many matches that\n"
+        "#\tscore equally best.\n"
+        "#\tIf n matches have the best score in a sequence, 1/n is added to the\n"
+        "#\tappropriate bin for each match.\n"
+        "# neg_sites:\tThe number of negative sequences containing a match to the\n"
+        "#\tmotif above the minimum score threshold.\n"
+        "#\tWhen score optimization is enabled the score threshold may be raised\n"
+        "#\thigher than the minimum.\n"
+        "# neg_adj_pvalue:\tThe probability that any tested region in the negative\n"
+        "#\tsequences would be as enriched for best matches to this motif\n"
+        "#\taccording to the Binomial test.\n"
+        "# log_neg_adj_pvalue:\tLog of negative adjusted p-value.\n"
+        "# fisher_adj_pvalue:\tFisher adjusted p-value before it gets adjusted to the\n"
+        "#\tnumber of motifs in the input database(s).\n"
+        "#\tRefers to the E-value definition using the discriminative mode.\n"
+        "# log_fisher_adj_pvalue:\tLog of Fisher adjusted p-value.\n",text_file);
+  }
 }  // end_centrimo_text
 
 /*************************************************************************
@@ -1815,10 +1875,34 @@ int main(int argc, char *argv[]) {
   // command line processing
   process_command_line(argc, argv, &options);
 
+  options.alphabet = NULL;
+  if (options.alph_file != NULL) {
+    options.alphabet = alph_load(options.alph_file, true);
+    if (options.alphabet == NULL) exit(EXIT_FAILURE);
+  }
+
+  // Read all the alphabets and make sure they are the same.
+  read_motif_alphabets(options.motif_sources, options.alph_file != NULL, &(options.alphabet));
+
+  if (!alph_has_complement(options.alphabet)) {
+    if (options.scan_separately)
+      usage("The option --sep can not be used with an unstranded alphabet.");
+    options.scan_both_strands = false;
+  }
+
   // calculate the background (if not provided)
   bg_freqs = NULL;
   if (!options.bg_source) {
     bg_freqs = calc_bg_from_file(options.alphabet, options.seq_source, false);
+  } else {
+    if (strcmp("--nrdb--", options.bg_source) == 0) {
+      bg_freqs = get_nrdb_frequencies(options.alphabet, NULL);
+    } else if (strcmp("--uniform--", options.bg_source) == 0) {
+      bg_freqs = get_uniform_frequencies(options.alphabet, NULL);
+    } else if (strcmp("--motif--", options.bg_source) != 0 &&
+        strcmp("motif-file", options.bg_source) != 0) {
+      bg_freqs = get_file_frequencies(options.alphabet, options.bg_source);
+    }
   }
 
   // load the positive sequences
@@ -1842,7 +1926,7 @@ int main(int argc, char *argv[]) {
   for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
     char* db_source;
     db_source = (char*) arraylst_get(i, options.motif_sources);
-    dbs[i] = read_motifs(i, db_source, options.bg_source, &bg_freqs, 
+    dbs[i] = read_motifs(i, db_source, &bg_freqs, 
         options.pseudocount, options.selected_motifs, options.alphabet, options.scan_separately);
     motifN += arraylst_size(dbs[i]->motifs);
   }
@@ -1857,14 +1941,10 @@ int main(int argc, char *argv[]) {
   if (log_pvalue_thresh > 0) log_pvalue_thresh = 0;
 
   // Setup some things for double strand scanning
-  if (options.scan_both_strands == TRUE) {
-    // Set up hash tables for computing reverse complement
-    setup_hash_alph(DNAB);
-    setalph(0);
+  if (options.scan_both_strands == true) {
     // Correct background by averaging on freq. for both strands.
     average_freq_with_complement(options.alphabet, bg_freqs);
-    normalize_subarray(0, alph_size(options.alphabet, ALPH_SIZE), 0.0, bg_freqs);
-    calc_ambigs(options.alphabet, FALSE, bg_freqs);
+    normalize_subarray(0, alph_size_core(options.alphabet), 0.0, bg_freqs);
   }
 
   // Create output directory
@@ -1876,7 +1956,7 @@ int main(int argc, char *argv[]) {
   // open output files
   sites_file = start_centrimo_sites(&options);
   text_out = start_centrimo_text(&options);
-  start_json(&options, argc, argv, sequences, seqN, seq_skipped, neg_seqN, 
+  start_json(&options, argc, argv, bg_freqs, sequences, seqN, seq_skipped, neg_seqN, 
       neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
 
   // initialize local variables

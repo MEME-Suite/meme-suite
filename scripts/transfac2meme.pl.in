@@ -9,6 +9,7 @@ use warnings;
 
 use lib qw(@PERLLIBDIR@);
 
+use Alphabet qw(dna rna);
 use MotifUtils qw(matrix_to_intern intern_to_meme read_background_file);
 
 use Fcntl qw(O_RDONLY);
@@ -20,6 +21,7 @@ use Pod::Usage;
 transfac2meme [options] <matrix file>
 
  Options:
+  -rna                          output an RNA database instead of a DNA database.
   -numbers                      use numbers instead of strings as motif names
   -use_acc                      use accession names ("AC") instead of IDs
   -use_name                     use names ("NA") instead of IDs
@@ -54,6 +56,7 @@ transfac2meme [options] <matrix file>
 =cut
 
 # Set option defaults
+my $is_rna = 0;
 my $use_numbers = 0;
 my $id_type = "ID";
 my $species = "";
@@ -65,7 +68,9 @@ my $print_logodds = 0;
 my $url_pattern = "";
 my $matrix_file;
 
-GetOptions("numbers" => \$use_numbers, "use_acc" => sub {$id_type = "AC"},
+GetOptions("rna" => \$is_rna,
+  "numbers" => \$use_numbers,
+  "use_acc" => sub {$id_type = "AC"},
   "use_name" => sub {$id_type = "NA"},
   "species=s" => \$species, "skip=s" => sub {$skips{$_[1]} = 1},
   "ids=s" => \$id_file, "bg=s" => \$bg_file, "logodds" => \$print_logodds, 
@@ -78,7 +83,7 @@ pod2usage("Only one matrix file may be specified for the conversion.") if @ARGV;
 pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 
 # read the background file
-my %bg = &read_background_file(1, $bg_file);
+my %bg = &read_background_file($is_rna ? &rna() : &dna(), $bg_file);
 
 my $line;
 

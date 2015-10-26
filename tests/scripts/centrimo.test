@@ -13,6 +13,13 @@
       output => 'results/centrimo/centrimo.txt', 
       reference => 'centrimo/centrimo.txt', 
       type => 'text', ignore => ['^#']
+    },
+    {
+      output => 'results/centrimo/centrimo.html', 
+      reference => 'centrimo/centrimo.html', 
+      type => 'json', ignore => [
+        'data:(version|revision|release|cmd)'
+      ]
     }
   ],
   'results/centrimo'

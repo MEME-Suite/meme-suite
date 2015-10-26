@@ -25,7 +25,7 @@
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-static void print_col_frequencies(ALPH_T alph, ARRAY_T* alignment_col_freqs);
+static void print_col_frequencies(ALPH_T *alph, ARRAY_T* alignment_col_freqs);
 
 /*************************************************************************
  * Entry point for pmp_bf
@@ -74,7 +74,7 @@ int main(int argc, char *argv[]) {
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcat(usage, "USAGE: pmp [options] <tree file> <MEME file>\n");
+  strcat(usage, "Usage: pmp [options] <tree file> <MEME file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
 
@@ -209,7 +209,7 @@ int main(int argc, char *argv[]) {
   int num_motifs = 0; 
 
   MREAD_T *mread;
-  ALPH_T alph;
+  ALPH_T *alph;
   ARRAYLST_T *motifs;
   ARRAY_T *bg_freqs;
 
@@ -218,7 +218,7 @@ int main(int argc, char *argv[]) {
   mread_set_pseudocount(mread, pseudocount);
   // read motifs
   motifs = mread_load(mread, NULL);
-  alph = mread_get_alphabet(mread);
+  alph = alph_hold(mread_get_alphabet(mread));
   bg_freqs = mread_get_background(mread);
   // check
   if (arraylst_size(motifs) == 0) die("No motifs in %s.", meme_filename);
@@ -228,8 +228,7 @@ int main(int argc, char *argv[]) {
   // TLB; need to resize bg_freqs array to ALPH_SIZE items
   // or copy array breaks in HB mode.  This throws away
   // the freqs for the ambiguous characters;
-  int asize = alph_size(alph, ALPH_SIZE);
-  resize_array(bg_freqs, asize);
+  resize_array(bg_freqs, alph_size_core(alph));
 
   /**************************************************************
   * Compute probability distributions for each of the selected motifs.
@@ -300,9 +299,9 @@ int main(int argc, char *argv[]) {
       // and store it as the first evolutionary model.
       myfree(models[0]);
       // Use motif PSFM for equilibrium freqs. for model.
-      ARRAY_T* site_specific_freqs = allocate_array(asize);
+      ARRAY_T* site_specific_freqs = allocate_array(alph_size_core(alph));
       int j = 0;
-      for(j = 0; j < asize; j++) {
+      for(j = 0; j < alph_size_core(alph); j++) {
 	double value = get_matrix_cell(i, j, get_motif_freqs(motif));
 	set_array_item(j, value, site_specific_freqs);
       }
@@ -403,6 +402,7 @@ int main(int argc, char *argv[]) {
    **********************************************/
   // TLB may have encountered a memory corruption bug here
   // CEG has not been able to reproduce it. valgrind says all is well.
+  alph_release(alph);
   free_array(bg_freqs);
   free_tree(TRUE, tree);
   free_string_list(selected_motifs);
@@ -414,14 +414,13 @@ int main(int argc, char *argv[]) {
   Print the column frequency distribution.
  ********************************************************************/
 static void print_col_frequencies(
-  ALPH_T alph,
+  ALPH_T *alph,
   ARRAY_T* alignment_column_freqs
 )
 {
   int i;
   int num_freqs = get_array_length(alignment_column_freqs);
-  int asize = alph_size(alph, ALPH_SIZE);
-  int num_leaves = NINT(log(num_freqs)/log(asize));
+  int num_leaves = NINT(log(num_freqs)/log(alph_size_core(alph)));
   char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
   for (i=0; i<num_freqs; i++) {
     unhash_alignment_col(

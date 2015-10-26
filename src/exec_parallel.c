@@ -20,6 +20,7 @@
   Get the real path of the current executable.
 */
 char *get_exe_path(char *argv0) {
+  char path_buf[1024];
   char *path = NULL;
   size_t size = 0;
 
@@ -49,14 +50,13 @@ char *get_exe_path(char *argv0) {
   char *cmd = (void *) malloc(cmd_len+1);
   sprintf(cmd, "which %s", argv0);
   FILE *file = popen(cmd, "r");
-  size = 1024;
-  path = (void *) malloc(size);
-  path = fgets(path, size, file);
+  free(cmd);
+  path = fgets(path_buf, (sizeof(path_buf) / sizeof(char)), file);
   if (path) path[strlen(path)-1] = '\0'; // Remove the \n
   pclose(file);
 #else
   fputs("Not sure how to find path to current executable in exec_parallel.c. Using argv[0]...\n");
-  path = argv0;				// Might work sometimes!
+  path = argv0;                         // Might work sometimes!
 #endif
   //fputs("Executable path is: ", stderr); fputs(path, stderr); fputs("\n", stderr);
 
@@ -93,7 +93,7 @@ int exec_parallel(
   //fputs("Real path is: ", stderr); fputs(resolved_path, stderr); fputs("\n", stderr); 
 
   // Scan args for -p so we can launch using MPI.
-  char **args = (char **)calloc(argc, sizeof(char *));	// args to MPI run command
+  char **args = (char **)calloc(argc, sizeof(char *));  // args to MPI run command
   char *np = NULL;
   int iargs = 0;
   for (i=0; i<argc; i++) {
@@ -101,9 +101,9 @@ int exec_parallel(
     // If more than one -p given, last one counts.
     if (strcmp(argv[i], "-p") == 0) {
       if (++i == argc) die("Illegal use of `-p <np>': missing number of processors\n");
-      np = argv[i];			// set number of processes
+      np = argv[i];                     // set number of processes
     } else {
-      args[iargs++] = argv[i];		// add arguments (other than -p <np>) to MPI run args
+      args[iargs++] = argv[i];          // add arguments (other than -p <np>) to MPI run args
     }
   }
   //fputs("np is: ", stderr); fputs(np, stderr); fputs("\n", stderr); 
@@ -116,20 +116,20 @@ int exec_parallel(
     // Split MPI_CMD and np string on whitespace.
     if (mpi_cmd != NULL) {
       char **mpi_args = (char **)calloc(strlen(mpi_cmd), sizeof(char *));
-      char *token = strtok(mpi_cmd, "\t ");	// split on whitespace
-      int n = 0;				// number tokens in mpi_cmd
+      char *token = strtok(mpi_cmd, "\t ");     // split on whitespace
+      int n = 0;                                // number tokens in mpi_cmd
       while (token != NULL) {
-	mpi_args[n++] = token; 
-	token = strtok(NULL, "\t ");
+        mpi_args[n++] = token; 
+        token = strtok(NULL, "\t ");
       }
 
       // Increase the size of the args array and shift arguments down to make room for mpi_cmd
       int new_iargs = iargs+n;
       args = (char **) realloc(args, (new_iargs+1) * sizeof(char *));
-      for (i=iargs-1; i >= 0; i--) args[n+i] = args[i];	// shift n places down
-      args[n] = resolved_path;				// put real path to parallel program here
-      for (i=0; i < n; i++) args[i] = mpi_args[i];	// put in mpi_cmd arguments
-      args[iargs+n] = NULL;				// required by execvp
+      for (i=iargs-1; i >= 0; i--) args[n+i] = args[i]; // shift n places down
+      args[n] = resolved_path;                          // put real path to parallel program here
+      for (i=0; i < n; i++) args[i] = mpi_args[i];      // put in mpi_cmd arguments
+      args[iargs+n] = NULL;                             // required by execvp
       //for(i=0;i<new_iargs;i++){fputs(args[i], stderr); fputs("\n", stderr);}
     }
 
@@ -138,7 +138,11 @@ int exec_parallel(
       execvp(args[0], args);
       return(0);
     }
+    free(mpi_cmd);
   }
+  // cleanup
+  free(args);
+  free(resolved_path);
 
   return(0);
 } // exec_parallel

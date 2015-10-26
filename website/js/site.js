@@ -1,93 +1,255 @@
 // Enumerations
-var AlphType = {UNKNOWN: 0, RNA: 1, DNA : 2, PROTEIN: 4};
 var FileType = {ENCODING: 1, BINARY: 2, COMPRESSED: 3};
 var EncErrorType = {GENERIC: 1, ILLEGAL_BYTE: 2, INCOMPLETE_CODE_UNIT: 3,
   OVERLONG_ENCODING: 4, INVALID_CODE_POINT: 5, NULL_BYTE: 6};
 
-var AlphUtil = {};
-AlphUtil.size = function (alph_type) {
-  switch (alph_type) {
-    case AlphType.DNA:
-    case AlphType.RNA:
-      return 4;
-    case AlphType.PROTEIN:
-      return 20;
-    default:
-      throw new Error("Unknown alphabet type.");
-  }
-};
-AlphUtil.letters = function (alph_type) {
-  switch (alph_type) {
-    case AlphType.DNA:
-      return "ACGT";
-    case AlphType.RNA:
-      return "ACGU";
-    case AlphType.PROTEIN:
-      return "ACDEFGHIKLMNPQRSTVWY";
-    default:
-      throw new Error("Unknown alphabet type.");
-  }
-};
-AlphUtil.display = function (alph_type) {
+var AlphabetUtil = {};
+
+//
+// Utility function
+//
+AlphabetUtil.sym_compare = function(a, b) {
   "use strict";
-  var alphabets, i, output;
-  alphabets = [];
-  for (i = 1; i <= AlphType.PROTEIN; i *= 2) {
-    switch ((i & alph_type)) {
-      case AlphType.DNA: alphabets.push("DNA"); break;
-      case AlphType.RNA: alphabets.push("RNA"); break;
-      case AlphType.PROTEIN: alphabets.push("protein");
+  var a_letter = (a >= 'A' && a <= 'Z') || (a >= 'a' && a <= 'z');
+  var b_letter = (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z');
+  if (a_letter && b_letter) {
+    return (a < b ? -1 : (a == b ? 0 : 1));
+  } else if (a_letter) {
+    return -1;
+  } else if (b_letter) {
+    return 1;
+  }
+  var a_num = (a >= '0' && a <= '9');
+  var b_num = (b >= '0' && b <= '9');
+  if (a_num && b_num) {
+    return (a < b ? -1 : (a == b ? 0 : 1));
+  } else if (a_num) {
+    return -1;
+  } else if (b_num) {
+    return 1;
+  }
+  return (a < b ? -1 : (a == b ? 0 : 1));
+};
+
+AlphabetUtil.from_bitset = function(bitset) {
+  var key, alphabet;
+  var list = [];
+  for (key in AlphStd) {
+    if (!AlphStd.hasOwnProperty(key)) continue;
+    alphabet = AlphStd[key];
+    if (!(alphabet instanceof StandardAlphabet)) continue;
+    if ((alphabet.get_code() & bitset) != 0) {
+      list.push(alphabet);
     }
   }
-  if (alphabets.length == 0) {
-    return "unknown alphabet";
-  } else if (alphabets.length == 1) {
-    return alphabets[0];
-  } else {
-    output = "";
-    for (i = 0; i < alphabets.length - 2; i++) {
-      output += alphabets[i] + ", ";
+  list.sort(function (alph_a, alph_b) { return alph_a.get_code() - alph_b.get_code(); });
+  return list;
+};
+
+AlphabetUtil.to_bitset = function(list_of_alphabets) {
+  var bitset = 0;
+  var i, alphabet;
+  for (i = 0; i < list_of_alphabets.length; i++) {
+    alphabet = list_of_alphabets[i];
+    if (!(alphabet instanceof StandardAlphabet)) continue;
+    bitset |= alphabet.get_code();
+  }
+  return bitset;
+};
+
+AlphabetUtil.any_equal = function (list1, list2) {
+  var i, j;
+  if (list1 == null || list2 == null) return false;
+  for (i = 0; i < list1.length; i++) {
+    if (list1[i] == null) continue;
+    for (j = 0; j < list2.length; j++) {
+      if (list2[j] == null) continue;
+      if (list1[i].equals(list2[j])) return true;
     }
-    output += alphabets[i] + " or " + alphabets[i+1];
-    return output;
   }
+  return false;
 };
-AlphUtil.name = function (alph_type) {
-  switch (alph_type) {
-    case AlphType.DNA:
-      return "DNA";
-    case AlphType.RNA:
-      return "RNA";
-    case AlphType.PROTEIN:
-      return "PROTEIN";
-    case AlphType.UNKNOWN:
-      return "UNKNOWN";
-    default:
-      throw new Error("Invalid alphabet type.");
+
+AlphabetUtil.display = function (alphabets) {
+  var i;
+  display_name = "";
+  for (i = 0; i < alphabets.length -1; i++) {
+    if (i > 0) {
+      display_name += ", ";
+    }
+    display_name += alphabets[i].get_alphabet_name();
   }
-};
-AlphUtil.from_letters = function (alph_letters) {
-  if (alph_letters == "ACGT") {
-    return AlphType.DNA;
-  } else if (alph_letters == "ACGU") {
-    return AlphType.RNA;
-  } else if (alph_letters == "ACDEFGHIKLMNPQRSTVWY") {
-    return AlphType.PROTEIN;
-  } else {
-    return AlphType.UNKNOWN;
+  if (alphabets.length > 1) {
+    display_name += " or ";
   }
-};
-AlphUtil.from_name = function (alph_name) {
-  if (alph_name == "DNA") {
-    return AlphType.DNA;
-  } else if (alph_name == "RNA") {
-    return AlphType.RNA;
-  } else if (alph_name == "PROTEIN") {
-    return AlphType.PROTEIN;
-  } else {
-    return AlphType.UNKNOWN;
+  if (alphabets.length >= 1) {
+    display_name += alphabets[alphabets.length - 1].get_alphabet_name() + " alphabet";
   }
+  return display_name;
 };
+
+AlphabetUtil.guess = function(alphabet_list, symbols, counts, only_best) {
+  var i, j, sym, idx, count, alphabet, valid_alphabets, seen, seen_size, 
+      prime_seen, prime_seen_size, prime_count, alt_count, other_count,
+      total_count, score, prime_score;
+  if (typeof only_best != "boolean") only_best = false;
+  // filter the list so it only contains alphabets for with all the symbols are valid
+  valid_alphabets = [];
+  for (i = 0; i < alphabet_list.length; i++) {
+    alphabet = alphabet_list[i];
+    for (j = 0; j < symbols.length; j++) {
+      if (alphabet.get_index(symbols.charAt(j)) == -1) break;
+    }
+    if (j == symbols.length) {
+      valid_alphabets.push(alphabet);
+    }
+  }
+  if (valid_alphabets.length == 0) return [];
+  if (valid_alphabets.length == 1) return valid_alphabets;
+  // calculate a score for the remaining alphabets
+  var scored_alphabets = [];
+  for (i = 0; i < valid_alphabets.length; i++) {
+    alphabet = valid_alphabets[i];
+    seen = {};
+    seen_size = 0;
+    prime_seen = {};
+    prime_seen_size = 0;
+    prime_count = 0;
+    alt_count = 0;
+    other_count = 0;
+    unknown_count = 0;
+    for (j = 0; j < symbols.length; j++) {
+      sym = symbols.charAt(j);
+      count = counts[symbols.charCodeAt(j)];
+      idx = alphabet.get_index(sym);
+      if (idx != -1) {
+        if (idx < alphabet.get_size_core()) {
+          if (!seen[idx]) {
+            seen[idx] = true;
+            seen_size++;
+          }
+          if (alphabet.is_prime_symbol(sym)) {
+            if (!prime_seen[idx]) {
+              prime_seen[idx] = true;
+              prime_seen_size++;
+            }
+            prime_count += count;
+          } else {
+            alt_count += count;
+          }
+        } else if (idx == alphabet.get_size_core()) {
+          if (alphabet.is_prime_symbol(sym)) {
+            prime_count += count;
+          } else {
+            alt_count += count;
+          }
+        } else {
+          other_count += count;
+        }
+      } else {
+        unknown_count += count;
+      }
+    }
+    total_count = prime_count + alt_count + other_count + unknown_count;
+    score = ((prime_count + alt_count) / total_count) * (seen_size / alphabet.get_size_core());
+    prime_score = (prime_count / total_count) * (prime_seen_size / alphabet.get_size_core());
+    scored_alphabets.push({"alphabet": alphabet, "score": score, "prime_score": prime_score});
+  }
+  // sort the alphabets by score
+  scored_alphabets.sort(
+    function (a, b) { 
+      if (a.score < b.score) {
+        return 1;
+      } else if (a.score > b.score) {
+        return -1;
+      } else if (a.prime_score < b.prime_score) {
+        return 1;
+      } else if (a.prime_score > b.prime_score) {
+        return -1;
+      } else {
+        return 0;
+      }
+    }
+  );
+  var best_alphabets = [];
+  best_alphabets[0] = scored_alphabets[0].alphabet;
+  score = scored_alphabets[0].score;
+  prime_score = scored_alphabets[0].prime_score;
+  for (i = 1; i < scored_alphabets.length; i++) {
+    if (only_best && (scored_alphabets[i].score != score || scored_alphabets[i].prime_score != prime_score)) break;
+    best_alphabets[i] = scored_alphabets[i].alphabet;
+  }
+  return best_alphabets;
+};
+
+var AlphabetType = function(code, name, alphabets, custom, display_name, match_fn) {
+  this.code = code;
+  this.name = name;
+  this.alphabets = alphabets;
+  this.custom = (typeof custom == "boolean" ? custom : false);
+  this.display_name = display_name;
+  this.match_fn = match_fn;
+};
+
+AlphabetType.prototype.get_standard_alphabets = function() {
+  return this.alphabets.slice();
+};
+
+AlphabetType.prototype.allow_custom_alphabets = function() {
+  return this.custom;
+};
+
+AlphabetType.prototype.toString = function() {
+  if (typeof this.display_name != "string") {
+    this.display_name = AlphabetUtil.display(this.alphabets);
+  }
+  return this.display_name;
+};
+
+AlphabetType.prototype.matches = function(alphabet) {
+  if (typeof this.match_fn == "function") {
+    return this.match_fn(alphabet);
+  }
+  var i;
+  for (i = 0; i < this.alphabets.length; i++) {
+    if (this.alphabets[i].equals(alphabet)) return true;
+  }
+  return false;
+};
+
+AlphabetType.prototype.bitset = function() {
+  return AlphabetUtil.to_bitset(this.alphabets);
+};
+
+var AlphType = {
+  ANY_ALPHABET: 
+    new AlphabetType(1, "ANY_ALPHABET", [AlphStd.RNA, AlphStd.DNA, AlphStd.PROTEIN],
+        true,
+        "any alphabet",
+        function() {
+          return true;
+        }),
+  COMPLEMENTABLE_ALPHABET: 
+    new AlphabetType(2, "COMPLEMENTABLE_ALPHABET", [AlphStd.DNA], true,
+        "complementable alphabet",
+        function(alphabet) {
+          return alphabet.has_complement();
+        }),
+  STANDARD_ALPHABET:
+    new AlphabetType(3, "STANDARD_ALPHABET", [AlphStd.RNA, AlphStd.DNA, AlphStd.PROTEIN]),
+  RNA_OR_DNA_ALPHABET:
+    new AlphabetType(4, "RNA_OR_DNA_ALPHABET", [AlphStd.RNA, AlphStd.DNA]),
+  DNA_OR_PROTEIN_ALPHABET:
+    new AlphabetType(5, "DNA_OR_PROTEIN_ALPHABET", [AlphStd.DNA, AlphStd.PROTEIN]),
+  RNA_ALPHABET:
+    new AlphabetType(6, "RNA_ALPHABET", [AlphStd.RNA]),
+  DNA_ALPHABET:
+    new AlphabetType(7, "DNA_ALPHABET", [AlphStd.DNA]),
+  PROTEIN_ALPHABET:
+    new AlphabetType(8, "PROTEIN_ALPHABET", [AlphStd.PROTEIN])
+};
+
+
 
 /*
  * Allows searching a UTF-8 byte buffer (referred to as a haystack) with a
@@ -1262,29 +1424,6 @@ function validate_background(bg_str, delta) {
       (indexes.length - 1) + " markov model background"};
   }
   return {ok: true, alphabet: alphabet.join("")};
-}
-
-function setup_help() {
-  "use strict";
-  function _helper(button) {
-    "use strict";
-    var topic;
-    if (button.hasAttribute("data-topic")) {
-      topic = button.getAttribute("data-topic");
-      if (document.getElementById(topic) != null) {
-	button.addEventListener("click", function() {
-	  help_popup(button, topic);
-	}, false);
-      } else {
-        button.style.visibility = "hidden";
-      }
-    }
-  }
-  var help_buttons, i;
-  help_buttons = document.querySelectorAll(".help");
-  for (i = 0; i < help_buttons.length; i++) {
-    _helper(help_buttons[i]);
-  }
 }
 
 function setup_enabopt() {

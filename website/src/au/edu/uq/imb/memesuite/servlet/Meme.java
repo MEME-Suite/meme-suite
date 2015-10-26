@@ -1,8 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
-import au.edu.uq.imb.memesuite.data.Background;
-import au.edu.uq.imb.memesuite.data.SequenceDataSource;
+import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -22,6 +20,7 @@ public class Meme extends SubmitJob<Meme.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
+  private ComponentSequenceAlphabet alphabet;
   private ComponentSequences sequences;
   private ComponentSequences control;
   private ComponentBfile background;
@@ -33,6 +32,7 @@ public class Meme extends SubmitJob<Meme.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
+    public AlphabetDataSource alphabet;
     public SequenceDataSource posSeq;
     public SequenceDataSource negSeq;
     public Background background;
@@ -49,6 +49,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
+      if (alphabet != null) out.property("alphabet", alphabet);
       out.property("posSeq", posSeq);
       if (negSeq != null) out.property("negSeq", negSeq);
       out.property("background", background);
@@ -79,9 +80,12 @@ public class Meme extends SubmitJob<Meme.Data> {
   
     public String cmd() {
       StringBuilder args = new StringBuilder();
-      addArgs(args, "-alpha", argAlpha(posSeq.guessAlphabet()),
-          "-mod", mode, "-nmotifs", nMotifs, "-minw", minWidth,
-          "-maxw", maxWidth);
+      if (alphabet != null) {
+        addArgs(args, "-alphf", alphabet.getName());
+      } else {
+        addArgs(args, "-alpha", posSeq.guessAlphabet().name());
+      }
+      addArgs(args, "-mod", mode, "-nmotifs", nMotifs, "-minw", minWidth, "-maxw", maxWidth);
       if (minSites != null) addArgs(args, "-minsites", minSites);
       if (maxSites != null) addArgs(args, "-maxsites", maxSites);
       if (background.getSource() == Background.Source.FILE) {
@@ -97,6 +101,7 @@ public class Meme extends SubmitJob<Meme.Data> {
   
     public List<DataSource> files() {
       List<DataSource> sources = new ArrayList<DataSource>();
+      if (alphabet != null) sources.add(alphabet);
       if (posSeq != null) sources.add(posSeq);
       if (negSeq != null) sources.add(negSeq);
       if (background.getSource() == Background.Source.FILE) {
@@ -106,6 +111,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
   
     public void cleanUp() {
+      if (alphabet != null) alphabet.getFile().delete();
       if (posSeq != null) posSeq.getFile().delete();
       if (negSeq != null) negSeq.getFile().delete();
       if (background.getSource() == Background.Source.FILE) {
@@ -125,6 +131,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/meme.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/meme_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    alphabet = new ComponentSequenceAlphabet(context, tmplMain.getSubtemplate("alphabet"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
     background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
@@ -157,10 +164,11 @@ public class Meme extends SubmitJob<Meme.Data> {
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = this.tmplMain.toSub();
-    main.set("help", new HTMLSub[]{header.getHelp(), sequences.getHelp(),
+    main.set("help", new HTMLSub[]{header.getHelp(), alphabet.getHelp(), sequences.getHelp(),
         background.getHelp(), jobDetails.getHelp(), advancedOptions.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
+    main.set("alphabet", alphabet.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("control", control.getComponent());
     main.set("bfile", background.getComponent());
@@ -175,14 +183,15 @@ public class Meme extends SubmitJob<Meme.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    EnumSet<Alphabet> alph = null;
     // setup default file names
     FileCoord namer = new FileCoord();
+    FileCoord.Name alphName = namer.createName("alphabet.alph");
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     FileCoord.Name bfileName = namer.createName("background.bkg");
     namer.createName("description");
     namer.createName("uuid");
+    Alph alph = null;
     // create the job data
     Data data = new Data();
     boolean error = true;
@@ -191,14 +200,14 @@ public class Meme extends SubmitJob<Meme.Data> {
       data.email = jobDetails.getEmail(request, feedback);
       // get the description
       data.description = jobDetails.getDescription(request);
+      // get the alphabet
+      data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
+      if (data.alphabet != null) alph = data.alphabet.getAlph();
       // get the input sequences
-      data.posSeq = (SequenceDataSource)sequences.getSequences(posSeqName, request, feedback);
+      data.posSeq = (SequenceDataSource)sequences.getSequences(alph, posSeqName, request, feedback);
+      if (data.posSeq != null && alph == null) alph = data.posSeq.guessAlphabet().getAlph();
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
-        if (data.posSeq != null) {
-          alph = (data.posSeq.guessAlphabet() == Alphabet.PROTEIN ?
-              EnumSet.of(Alphabet.PROTEIN) : EnumSet.of(Alphabet.DNA, Alphabet.RNA));
-        }
         data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
       }
       // get the site distribution mode
@@ -249,18 +258,5 @@ public class Meme extends SubmitJob<Meme.Data> {
       if (error) data.cleanUp();
     }
     return data;
-  }
-
-  private static String argAlpha(Alphabet alph) {
-    if (alph == null) throw new IllegalArgumentException("Alphabet should not be null");
-    switch (alph) {
-      case DNA:
-      case RNA:
-        return "dna";
-      case PROTEIN:
-        return "protein";
-      default:
-        throw new Error("Unknown alphabet");
-    }
   }
 }

@@ -8,6 +8,53 @@ function $(el) {
   return document.getElementById(el);
 }
 
+
+/*
+ * See http://stackoverflow.com/a/5450113/66387
+ * Does string multiplication like the perl x operator.
+ */
+function string_mult(pattern, count) {
+    if (count < 1) return '';
+    var result = '';
+    while (count > 1) {
+        if (count & 1) result += pattern;
+        count >>= 1, pattern += pattern;
+    }
+    return result + pattern;
+}
+
+/*
+ * See http://stackoverflow.com/questions/814613/how-to-read-get-data-from-a-url-using-javascript
+ * Slightly modified with information from
+ * https://developer.mozilla.org/en/DOM/window.location
+ */
+function parse_params() {
+  "use strict";
+  var search, queryStart, queryEnd, query, params, nvPairs, i, nv, n, v;
+  search = window.location.search;
+  queryStart = search.indexOf("?") + 1;
+  queryEnd   = search.indexOf("#") + 1 || search.length + 1;
+  query      = search.slice(queryStart, queryEnd - 1);
+
+  if (query === search || query === "") return {};
+
+  params  = {};
+  nvPairs = query.replace(/\+/g, " ").split("&");
+
+  for (i = 0; i < nvPairs.length; i++) {
+    nv = nvPairs[i].split("=");
+    n  = decodeURIComponent(nv[0]);
+    v  = decodeURIComponent(nv[1]);
+    // allow a name to be used multiple times
+    // storing each value in the array
+    if (!(n in params)) {
+      params[n] = [];
+    }
+    params[n].push(nv.length === 2 ? v : null);
+  }
+  return params;
+}
+
 /*
  * coords
  *
@@ -80,11 +127,15 @@ function position_popup(anchor, popup, position) {
     page_w = document.body.clientWidth;
   }
   // check the position type is defined
-  if (typeof position !== "undefined") {
+  if (typeof position !== "number") {
     position = 0;
   }
   // calculate the popup position
   switch (position) {
+    case 1:
+      p_x = a_x + a_w + spacer;
+      p_y = a_y + (a_h / 2) - (p_h / 2);
+      break;
     case 0:
     default:
       p_x = a_x + (a_w / 2) - (p_w / 2);
@@ -105,30 +156,9 @@ function position_popup(anchor, popup, position) {
   popup.style.top = p_y + "px";
 }
 
-/*
- * help_popup
- *
- * Moves around help pop-ups so they appear
- * below an activator.
- */
-function help_popup(activator, popup_id) {
-  "use strict";
+function lookup_help_popup(popup_id) {
   var _body, pop, info;
-  // set default values
-  if (typeof help_popup.popup === "undefined") {
-    help_popup.popup = null;
-  }
-  if (typeof help_popup.activator === "undefined") {
-    help_popup.activator = null;
-  }
-  if (typeof(activator) == "undefined") { // no activator so hide
-    if (help_popup.popup) {
-      help_popup.popup.style.display = 'none';
-      help_popup.popup = null;
-    }
-    return;
-  }
-  pop = $(popup_id);
+  pop = document.getElementById(popup_id);
   if (pop == null) {
     _body = document.getElementsByTagName("body")[0];
     pop = document.createElement("div");
@@ -144,23 +174,119 @@ function help_popup(activator, popup_id) {
     // when something is already wrong I don't think that's too much of a problem
     _body.insertBefore(pop, _body.firstChild);
   }
-  if (pop == help_popup.popup) {
+  if (document.getElementsByTagName('body')[0].hasAttribute("data-autobtns")) {
+    if (!/\bauto_buttons\b/.test(pop.className)) {
+      pop.className += " auto_buttons";
+      var back_btn_sec = document.createElement("div");
+      back_btn_sec.className = "nested_only pop_back_sec";
+      var back_btn = document.createElement("span");
+      back_btn.className = "pop_back";
+      back_btn.appendChild(document.createTextNode("<< back"));
+      back_btn.addEventListener("click", function(e) {
+        help_return();
+      }, false);
+      back_btn_sec.appendChild(back_btn);
+      pop.insertBefore(back_btn_sec, pop.firstChild);
+      var close_btn_sec = document.createElement("div");
+      close_btn_sec.className = "pop_close_sec";
+      var close_btn = document.createElement("span");
+      close_btn.className = "pop_close";
+      close_btn.appendChild(document.createTextNode("close"));
+      close_btn.addEventListener("click", function(e) {
+        help_popup();
+      }, false);
+      close_btn_sec.appendChild(close_btn);
+      pop.appendChild(close_btn_sec);
+    }
+  }
+  return pop;
+}
+
+/*
+ * help_popup
+ *
+ * Moves around help pop-ups so they appear
+ * below an activator.
+ */
+function help_popup(activator, popup_id) {
+  "use strict";
+  var pop;
+  // set default values
+  if (typeof help_popup.popup === "undefined") {
+    help_popup.popup = [];
+  }
+  if (typeof help_popup.activator === "undefined") {
+    help_popup.activator = null;
+  }
+  var last_pop = (help_popup.popup.length > 0 ? help_popup.popup[help_popup.popup.length - 1] : null);
+  if (typeof(activator) == "undefined") { // no activator so hide
+    if (last_pop != null) {
+      last_pop.style.display = 'none';
+      help_popup.popup = [];
+    }
+    return;
+  }
+  pop = lookup_help_popup(popup_id);
+  if (pop == last_pop) {
     if (activator == help_popup.activator) {
       //hide popup (as we've already shown it for the current help button)
-      help_popup.popup.style.display = 'none';
-      help_popup.popup = null;
+      last_pop.style.display = 'none';
+      help_popup.popup = [];
       return; // toggling complete!
     }
-  } else if (help_popup.popup != null) {
+  } else if (last_pop != null) {
     //activating different popup so hide current one
-    help_popup.popup.style.display = 'none';
+    last_pop.style.display = 'none';
   }
-  help_popup.popup = pop;
+  help_popup.popup = [pop];
   help_popup.activator = activator;
-
+  toggle_class(pop, "nested", false);
   //must make the popup visible to measure it or it has zero width
   pop.style.display = 'block';
   position_popup(activator, pop);
+}
+
+/*
+ * help_refine
+ * 
+ * Intended for links within a help popup. Stores a stack of state so
+ * you can go back.
+ */
+function help_refine(popup_id) {
+  if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
+    throw new Error("Can not refine a help popup when one is not shown!");
+  }
+  var pop = lookup_help_popup(popup_id);
+  var last_pop = help_popup.popup[help_popup.popup.length - 1];
+  if (pop == last_pop) return; // slightly odd, but no real cause for alarm
+  help_popup.popup.push(pop);
+  toggle_class(pop, "nested", true);
+  last_pop.style.display = "none";
+  //must make the popup visible to measure it or it has zero width
+  pop.style.display = "block";
+  position_popup(help_popup.activator, pop);
+}
+
+/*
+ * help_return
+ * 
+ * Intended for links within a help popup. Stores a stack of state so
+ * you can go back.
+ */
+function help_return() {
+  if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
+    throw new Error("Can not return to a earlier help popup when one is not shown!");
+  }
+  var last_pop = help_popup.popup.pop();
+  last_pop.style.display = "none";
+  var pop = (help_popup.popup.length > 0 ? help_popup.popup[help_popup.popup.length - 1] : null);
+  if (pop != null) {
+    toggle_class(pop, "nested", help_popup.popup.length > 1);
+    pop.style.display = "block";
+    position_popup(help_popup.activator, pop);
+  } else {
+    help_popup.activator = null;
+  }
 }
 
 /*
@@ -314,6 +440,30 @@ function __toggle_help(e) {
   help_popup(this, this.getAttribute("data-topic"));
 }
 
+function setup_help_button(button) {
+  "use strict";
+  var topic;
+  if (button.hasAttribute("data-topic")) {
+    topic = button.getAttribute("data-topic");
+    if (document.getElementById(topic) != null) {
+      button.tabIndex = "0"; // make keyboard selectable
+      button.addEventListener("click", function() {
+        help_popup(button, topic);
+      }, false);
+      button.addEventListener("keydown", function(e) {
+        // toggle only on Enter or Spacebar, let other keys do their thing
+        if (e.keyCode !== 13 && e.keyCode !== 32) return;
+        // stop a submit or something like that
+        e.preventDefault();
+        help_popup(button, topic);
+      }, false);
+    } else {
+      button.style.visibility = "hidden";
+    }
+  }
+  button.className += " active";
+}
+
 /*
  * help_button
  *
@@ -323,10 +473,51 @@ function help_button(topic) {
   var btn = document.createElement("div");
   btn.className = "help";
   btn.setAttribute("data-topic", topic);
-  btn.tabIndex = "0";
-  btn.addEventListener("click", __toggle_help, false);
-  btn.addEventListener("keydown", __toggle_help, false);
+  setup_help_button(btn);
   return btn;
+}
+
+/*
+ * prepare_download
+ *
+ * Sets the attributes of a link to setup a file download using the given content.
+ * If no link is provided then create one and click it.
+ */
+function prepare_download(content, mimetype, filename, link) {
+  "use strict";
+  // if no link is provided then create one and click it
+  var click_link = false;
+  if (!link) {
+    link = document.createElement("a");
+    click_link = true;
+  }
+  try {
+    // Use a BLOB to convert the text into a data URL.
+    // We could do this manually with a base 64 conversion.
+    // This will only be supported on modern browsers,
+    // hence the try block.
+    var blob = new Blob([content], {type: mimetype});
+    var reader = new FileReader();
+    reader.onloadend = function() {
+      // If we're lucky the browser will also support the download
+      // attribute which will let us suggest a file name to save the link.
+      // Otherwise it is likely that the filename will be unintelligible. 
+      link.setAttribute("download", filename);
+      link.href = reader.result;
+      if (click_link) {
+        // must add the link to click it
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    }
+    reader.readAsDataURL(blob);
+  } catch (error) {
+    if (console && console.log) console.log(error);
+    // probably an old browser
+    link.href = "";
+    link.visible = false;
+  }
 }
 
 /*
@@ -338,7 +529,7 @@ function add_cell(row, node, cls, click_action) {
   var cell = row.insertCell(row.cells.length);
   if (node) cell.appendChild(node);
   if (cls && cls !== "") cell.className = cls;
-  if (click_action) cell.onclick = click_action;
+  if (click_action) cell.addEventListener("click", click_action, false);
 }
 
 /*
@@ -346,12 +537,13 @@ function add_cell(row, node, cls, click_action) {
  *
  * Add a header cell to the table row.
  */
-function add_header_cell(row, node, help_topic, cls) {
+function add_header_cell(row, node, help_topic, cls, colspan) {
   var th = document.createElement("th");
-  row.appendChild(th);
   if (node) th.appendChild(node);
   if (help_topic && help_topic !== "") th.appendChild(help_button(help_topic));
   if (cls && cls !== "") th.className = cls;
+  if (typeof colspan == "number" && colspan > 1) th.colSpan = colspan;
+  row.appendChild(th);
 }
 
 /*
@@ -359,10 +551,10 @@ function add_header_cell(row, node, help_topic, cls) {
  *
  * Add a text cell to the table row.
  */
-function add_text_cell(row, text, cls, click_action) {
+function add_text_cell(row, text, cls, action) {
   var node = null;
   if (typeof(text) != 'undefined') node = document.createTextNode(text);
-  add_cell(row, node, cls, click_action);
+  add_cell(row, node, cls, action);
 }
 
 /*
@@ -370,14 +562,19 @@ function add_text_cell(row, text, cls, click_action) {
  *
  * Add a text header cell to the table row.
  */
-function add_text_header_cell(row, text, help_topic, cls) {
+function add_text_header_cell(row, text, help_topic, cls, action, colspan) {
   var node = null;
   if (typeof(text) != 'undefined') {
     var nbsp = (help_topic ? "\u00A0" : "");
     var str = "" + text;
     var parts = str.split(/\n/);
     if (parts.length === 1) {
-      node = document.createTextNode(str + nbsp);
+      if (action) {
+        node = document.createElement("span");
+        node.appendChild(document.createTextNode(str + nbsp));
+      } else {
+        node = document.createTextNode(str + nbsp);
+      }
     } else {
       node = document.createElement("span");
       for (var i = 0; i < parts.length; i++) {
@@ -387,6 +584,37 @@ function add_text_header_cell(row, text, help_topic, cls) {
         node.appendChild(document.createTextNode(parts[i]));
       }
     }
+    if (action) {
+      node.addEventListener("click", action, false);
+      node.style.cursor = "pointer";
+    }
   }
-  add_header_cell(row, node, help_topic, cls);
+  add_header_cell(row, node, help_topic, cls, colspan);
 }
+
+function setup_help() {
+  "use strict";
+  var help_buttons, i;
+  help_buttons = document.querySelectorAll(".help:not(.active)");
+  for (i = 0; i < help_buttons.length; i++) {
+    setup_help_button(help_buttons[i]);
+  }
+}
+
+function setup_scrollpad() {
+  "use strict";
+  if (document.getElementsByTagName('body')[0].hasAttribute("data-scrollpad") && document.getElementById("scrollpad") == null) {
+    window.addEventListener("resize", update_scroll_pad, false);
+    update_scroll_pad();
+  }
+}
+
+// anon function to avoid polluting global scope
+(function() {
+  "use strict";
+  window.addEventListener("load", function load(evt) {
+    window.removeEventListener("load", load, false);
+    setup_help();
+    setup_scrollpad();
+  }, false);
+})();

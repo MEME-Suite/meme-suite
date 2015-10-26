@@ -92,7 +92,7 @@ int main(int argc, char *argv[]) {
 
   // Define the usage message.
   char usage[1000] = "";
-  strcat(usage, "USAGE: shadow [options] <alignment> <tree>\n");
+  strcat(usage, "Usage: shadow [options] <alignment> <tree>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
 

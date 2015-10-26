@@ -4,140 +4,178 @@
 #
 # centre sequences selected and trim the excess if they are
 # wider than a given threshold.  If string to be printed
-# contains only "n" and "N" characters, nothing is printed.
+# contains only ambiguous characters, nothing is printed.
 
-use strict;
 use warnings;
+use strict;
 
-use lib ('@PERLLIBDIR@');
+use lib qw(@PERLLIBDIR@);
 
-use Cwd qw(abs_path);
-use File::Basename qw(fileparse);
+use Fcntl qw(O_CREAT O_TRUNC O_WRONLY);
+use Getopt::Long;
+use Pod::Usage;
 
-# find the location of the script
-my ($script_name, $scripts_dir) = fileparse(__FILE__);
-$scripts_dir = abs_path($scripts_dir);
+use Alphabet qw(dna protein);
+use ReadFastaFile;
+=head1 NAME
 
-# add script location to search path
-unshift(@INC, $scripts_dir);
+fasta-center - Extracts the center of sequences.
 
-require PriorUtils;
-PriorUtils->import(qw(check_numeric read_seq_file));
+=head1 SYNOPSIS
 
-my $PGM = $script_name;
-my @args = ();
-#
-# defaults
-#
-# sequence alphabet choices
-#protein can include U (Sec) selenocysteine http://www.chem.qmul.ac.uk/iubmb/newsletter/1999/item3.html
-my $PROT_ALPHABET = "ACDEFGHIKLMNPQRSTUVWY"; 
-my $DNA_ALPHABET = "ACGT";    
-# set the alphabet: change if protein specified
-my $ALPHABET = $DNA_ALPHABET;
-my $DNAambigs = "URYKMSWBDHVN"; # IUPAC ambiguous letters
+fasta-center [options]
 
-# ambiguous characters: set to non-empty if allowed
-my $AMBIGS = $DNAambigs;
+ Options:
+  -dna              the sequences use the DNA alphabet
+  -protein          the sequences use the protein alphabet
+  -rna              the sequences use the RNA alphabet
+  -alph <file>      file with the alphabet definition
+  -len <len>        length of sequences to output; default: 100
+  -flank <file>     output flanking sequences to <file>
+  -reject <file>    output rejected sequences to <file>
+  -h                print this help message and exit
 
-$| = 1;        # flush after all prints
-$SIG{'INT'} = \&cleanup;  # interrupt handler
-# Note: so that interrupts work, always use for system calls:
-#   if ($status = system("$command")) {&cleanup($status)}
+  Reads sequences in FASTA format.  For each sequence, it
+  outputs the length <len> portion of the sequence
+  centred on the original sequence. If any sequence is less
+  than <len> long, it is output in its entirety.
+  
+  Flanking sequences, if output, each have a FASTA name starting
+  with the name of the original sequence, with "-L" appended for
+  the left flanking sequence and "-R" for the right flanking
+  sequence.  
+  
+  When an alphabet is specified the sequences are validated and
+  sequences consisting of nothing but ambiguous symbols are rejected
+  and optionally written to the reject file.
 
-my $centre_size = 100;
+  Reads from standard input.
+  Writes to standard output.
 
-my $usage = <<USAGE;    # usage message
-USAGE: $PGM @args [options]
-    options:
-        -len <len>  	  length of sequences to output
-                          default: $centre_size
-        -h                print this help message and exit
-        -flank <flank>    output flanking sequences to file <flank>
+=cut
 
-    Reads DNA sequences in FASTA format.  For each sequence, it
-    outputs the length-<len> portion of the sequence
-    centred on the original sequence. If any sequence is less
-    than <len> long, it is output in its entirety.
-    Flanking sequences, if output, each have a FASTA name starting
-    with the name of the original sequence, with "-L" appended for
-    the left flanking sequence and "-R" for the right flanking
-    sequence.  Sequences consisting of nothing but "N"s are not output.
-
-    Reads from standard input.
-    Writes to standard output.
-USAGE
-
-
-my $keepfile;
-
-while ($#ARGV >= 0) {
-  $_ = shift;
-  if ($_ eq "-h") {        # help
-    &print_usage("$usage", 0);
-  } elsif ($_ eq "-len") {
-    $centre_size = shift; # final trimmed width; check width later
-    &print_usage("$usage", 1) unless (check_numeric($centre_size, "int", 1));
-  } elsif ($_ eq "-flank") {
-    $keepfile = shift; # target p-value (reject if == 0 hence separate test)
-  } else {
-    &print_usage("bad arg: `$_'\n$usage", 1);
+# Set option defaults
+my $help = 0; # FALSE
+my $opt_dna = 0; # FALSE
+my $opt_protein = 0; # FALSE
+my $opt_rna = 0; # FALSE
+my $opt_alph_file = undef;
+my $center_size = 100;
+my $opt_flank_file = undef;
+my $opt_reject_file = undef;
+# read options
+GetOptions(
+  "help|?" => \$help,
+  "dna" => \$opt_dna,
+  "protein" => \$opt_protein,
+  "rna" => \$opt_rna,
+  "alph=s" => \$opt_alph_file,
+  "len=i" => \$center_size,
+  "flank=s" => \$opt_flank_file,
+  "reject=s" => \$opt_reject_file,
+) or pod2usage(2);
+# test for help message request
+pod2usage(1) if $help;
+# test that the alphabet is only set once
+if (($opt_dna and $opt_protein) or 
+    ($opt_dna and defined($opt_alph_file)) or 
+    ($opt_protein and defined($opt_alph_file))) {
+  pod2usage("Options -dna, -protein or -alph are mutually exclusive");
+}
+# test that the alphabet file is defined
+if (defined($opt_alph_file)) {
+  unless (-s $opt_alph_file) {
+    pod2usage("Option -alph requires an existing alphabet definition file");
   }
 }
+# test that the length is positive
+if ($center_size <= 0) {
+  pod2usage("Option -len only allows positive lengths");
+}
 
-my ($NAMEPOS, $SEQPOS, $COMMENTPOS) = (0, 1, 2); # order in read_fasta_sequence
-# reading from "-" = STDIN
+# load the alphabet
+my $alph = undef;
+if ($opt_dna) {
+  $alph = dna();
+} elsif ($opt_protein) {
+  $alph = protein();
+} elsif ($opt_rna) {
+  $alph = rna();
+} elsif (defined($opt_alph_file)) {
+  $alph = new Alphabet($opt_alph_file);
+}
 
-my @sequences;
-my $totalN;
+# open the flank file
+my $flank_fh = undef;
+if (defined($opt_flank_file)) {
+  sysopen($flank_fh, $opt_flank_file, O_CREAT | O_TRUNC | O_WRONLY) or die("Failed to open flank file \"$opt_flank_file\" for writing: $!");
+}
+# open the reject file
+my $reject_fh = undef;
+if (defined($opt_reject_file)) {
+  sysopen($reject_fh, $opt_reject_file, O_CREAT | O_TRUNC | O_WRONLY) or die("Failed to open reject file \"$opt_reject_file\" for writing: $!");
+}
 
-&read_seq_file ("-", \@sequences, \$totalN, $ALPHABET.$AMBIGS, undef, undef);
-
-open(F, ">$keepfile") || die("Can't open -keep file $keepfile\n") if $keepfile;
-
-my $N = @sequences;
-for (my $i = 0; $i < $N; $i++) {		# foreach sequence
-    my $seqdata = $sequences[$i];
-    my $seq = $seqdata->[$SEQPOS];
-    my $name = $seqdata->[$NAMEPOS];
-    my $comment = $seqdata->[$COMMENTPOS];
-    my $hdr = ">$name".($comment?" $comment":"");
-    my $M = length($seq);
-    if ($M <= $centre_size) {
-        print "$hdr\n$seq\n" unless $seq =~ /^[nN]*$/;
-    } else {
-        my $offset = ($M - $centre_size) / 2;
-        my $out_str = substr($seq, $offset, $centre_size);
-        unless ($out_str =~ /^[nN]*$/) {
-            print "$hdr\n$out_str\n";
-        	  if ($keepfile) {
-        	      print F ">$name-L\n".substr($seq, 0, $offset)."\n";
-        	      print F ">$name-R\n".substr($seq, $offset+$centre_size)."\n";
-        	  }
-   	    }
+# read each sequence
+my $line;
+my $header = undef;
+my $name = undef;
+my $seq = undef;
+my $warned = 0; #FALSE
+while ($line = <STDIN>) {
+  chomp $line;
+  if ($line =~ m/^>(\S+)/) { # sequence start
+    &process_sequence($header, $name, $seq) if defined $name;
+    $header = $line;
+    $name = $1;
+    $seq = '';
+  } elsif (defined($seq)) { # sequence content
+    $line =~ s/\s//g; # remove space from sequence
+    # test sequence is valid in the alphabet
+    if (defined($alph)) {
+      my ($pos, $sym) = $alph->find_unknown($line);
+      die("Sequence $name contains unknown symbol $sym\n") if (defined($pos));
     }
-}
-
-close(F) if $keepfile;
-
-################################################################################
-#
-#       print_usage
-#
-#  Print the usage message and exit.
-#
-################################################################################
-sub print_usage {
-  my($usage, $status) = @_;
- 
-  if (-c STDOUT) {      # standard output is a terminal
-    open(C, "| more");
-    print C $usage;
-    close C;
-  } else {        # standard output not a terminal
-    print STDERR $usage;
+    $seq .= $line unless $line eq "";
+  } else { # don't know what this is...
+    warn("Content preceeds the sequences!\n") unless $warned;
+    $warned = 1; #TRUE
   }
+}
+&process_sequence($header, $name, $seq) if defined $name;
 
-  exit $status;
+# close files
+close($flank_fh) if defined $flank_fh;
+close($reject_fh) if defined $reject_fh;
+
+# process each sequence and output the central part
+sub process_sequence {
+  my ($header, $name, $seq) = @_;
+  # get the center of the sequence
+  my $seq_len = length($seq);
+  if ($seq_len <= $center_size) { # sequence is smaller than the central size
+    # check sequence contains some useful content and is not just ambiguity characters
+    unless (defined($alph) && $alph->is_ambig_seq($seq)) {
+      print $header, "\n", $seq, "\n";
+    } elsif (defined($reject_fh)) {
+      print $reject_fh $header, "\n", $seq, "\n";
+    }
+  } else { # sequence is larger than the central size
+    # calculate the offset of the central portion and extract it
+    my $offset = int(($seq_len - $center_size) / 2);
+    my $seq_center = substr($seq, $offset, $center_size);
+    # check central sequence contains some useful content and is not just ambiguity characters
+    unless (defined($alph) && $alph->is_ambig_seq($seq_center)) {
+      print $header, "\n", $seq_center, "\n";
+      if (defined($flank_fh)) {
+        # print the flanking regions
+        print $flank_fh ">", $name, "-L\n", substr($seq, 0, $offset), "\n";
+        print $flank_fh ">", $name, "-R\n", substr($seq, $offset + $center_size), "\n";
+      }
+    } elsif (defined($reject_fh)) {
+      print $reject_fh $header, "\n", $seq, "\n";
+    }
+  }
 }
 
+1;

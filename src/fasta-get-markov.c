@@ -11,6 +11,7 @@
 #include <errno.h>
 #include <getopt.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -18,53 +19,44 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/time.h>
+#include <sys/types.h>
+#include <sys/select.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
 
-#define BAD -1
-#define SPECIAL -2
-#define NEWLINE -3
-#define WHITESPACE -4
+#include "alphabet.h"
+#include "string-builder.h"
 
-// GLOBAL CONSTANTS
-int ALEN_DNA = 4;
-int ALEN_PROT = 20;
-char * ALPHA_DNA[] = {"Aa", "Cc", "Gg", "TtUu"};
-char * ALPHA_PROT[] = {"Aa", "Cc", "Dd", "Ee", "Ff", "Gg", "Hh",
-  "Ii", "Kk", "Ll", "Mm", "Nn", "Pp", "Qq", "Rr", "Ss", "Tt", "Vv", "Ww", "Yy"};
-char * SPECIAL_DNA = "RrYyKkMmSsWwBbDdHhVvNnXx-";
-// note that O (Pyrrolysine) and U (Selenocysteine) are not supported by
-// MEME so I treat them as special characters 
-char * SPECIAL_PROT = "OoUuBbZzXx*-";
-int8_t ALPHA_RC_DNA[] = {3, 2, 1, 0};
+#define BAD -1
+#define NEWLINE -2
+#define WHITESPACE -3
 
 // GLOBAL VARIABLE
 volatile bool update_status = false;
 
 // STRUCTURES
 typedef struct fmkv_options {
+  char* alph; // alphabet file, if NULL then use atype
+  char atype; // alphabet type 'n' = DNA, 'p' = Protein, 'f' = Full list of seen symbols, 'u' = Unknown (guess DNA or Protein based on counts)
   char* fasta;
   char* bg;
   char* seqc; // sequence count output file
   int order;
   double pseudo;
-  bool prot;
   bool norc;
+  bool counts; // output sparse counts instead of frequencies
   bool status;
   bool machine;
   bool summary;
-  int alen; // number of entries in the alphabet
-  char **alpha; // array of strings, each string contains all the different symbols for one letter
-  char *special; // string containing valid special characters
-  int8_t *alpha_rc;
 } FMKV_OPTIONS_T;
 
 typedef struct fmkv_count FMKV_COUNT_T;
 
 struct fmkv_count {
   int64_t count;
-  FMKV_COUNT_T *letters;
+  int size;
+  FMKV_COUNT_T **counts;
 };
 
 typedef struct fmkv_stats {
@@ -74,41 +66,55 @@ typedef struct fmkv_stats {
   int64_t total_slen;
   int64_t slen_min;
   int64_t slen_max;
-  FMKV_COUNT_T *letters;
-  int64_t *totals; // totals for order groupings
-  bool bad; // bad characters detected
+  bool bad;
   off_t bad_pos;
+  STR_T *symbols; // all the symbols we've seen
+  off_t *symbols_offset;
+  FMKV_COUNT_T counts; // the counts of all the symbols we've seen
 } FMKV_STATS_T;
 
 typedef struct fmkv_state FMKV_STATE_T;
 
 struct fmkv_state {
+  // tracks if the previous letter was a newline
   bool nl;
+  // tracks the current sequence length
   int64_t slen;
+  // tracks the current method of processing the file
   size_t (*routine)(FMKV_OPTIONS_T*, FMKV_STATS_T*, FMKV_STATE_T*, char*, size_t);
-  int8_t hasher[128];
-  FMKV_COUNT_T **history; // pointers into the hierarchical letter counts, this is a circular buffer
-  int oldest; // history entry to overwrite next
+  // does quick mapping of a symbol to an index. All symbols out of range
+  // are mapped to index 1. Any unassigned symbols have the index 0 until they
+  // are seen and assigned an index.
+  int8_t hasher[UCHAR_MAX + 1];
+  // number of symbols seen since last reset, 
+  int64_t seen;
+  // pointers into the hierarchical letter counts
+  // history[0] == &(stats->counts)
+  // history[1] is the pointer to history[0]->counts[x] where x is the index
+  //    assigned to the last seen symbol
+  // To update the history we start at the end and work back to the start.
+  FMKV_COUNT_T **history;
 };
 
 static void cleanup_options(FMKV_OPTIONS_T *options) {
 }
 
-static void cleanup_counts(int alen, FMKV_COUNT_T *counts) {
+static void cleanup_counts(FMKV_COUNT_T *entry) {
   FMKV_COUNT_T *count;
   int i;
-  for (i = 0; i < alen; i++) {
-    count = counts+i;
-    if (count->letters != NULL) {
-      cleanup_counts(alen, count->letters);
+  for (i = 0; i < entry->size; i++) {
+    if (entry->counts[i] != NULL) {
+      cleanup_counts(entry->counts[i]);
+      free(entry->counts[i]);
+      entry->counts[i] = NULL;
     }
   }
-  free(counts);
+  free(entry->counts);
+  memset(entry, 0, sizeof(FMKV_COUNT_T));
 }
 
 static void cleanup_stats(FMKV_OPTIONS_T *options, FMKV_STATS_T *stats) {
-  free(stats->totals);
-  cleanup_counts(options->alen, stats->letters);
+  cleanup_counts(&(stats->counts));
 }
 
 static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
@@ -116,20 +122,31 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
 
   char *usage = 
     "Usage:\n"
-    "    fasta-get-markov [options] [sequence file] [background file]\n\n"
+    "    fasta-get-markov [options] [sequence file] [background file]\n"
     "Options:\n"
-    "    [-m <order>]        order of Markov model to use; default 0\n\n"
-    "    [-p]                use protein alphabet; default: use DNA alphabet\n\n"
+    "    [-m <order>]        order of Markov model to use; default 0\n"
+    "    [-alph <alphabet file>] use the specified custom alphabet;\n"
+    "                        default: guess alphabet\n"
+    "    [-dna]              use DNA alphabet; default: guess alphabet\n"
+    "    [-protein]          use protein alphabet; default: guess alphabet\n"
+    "    [-rna]              use rna alphabet; default: guess alphabet\n"
+    "    [-full]             use full list of seen symbols as the alphabet;\n"
+    "                        default: guess alphabet\n"
+    "    [-counts]           instead of a traditional markov model output counts\n"
+    "                        and skip entries with no counts; implies \"-norc\";\n"
+    "                        default: output frequencies\n"
     "    [-norc]             do not combine forward and reverse complement freqs;\n"
-    "                        this is highly recommended for RNA sequences.\n\n"
+    "                        this is highly recommended for RNA sequences.\n"
     "    [-pseudo <count>]   pseudocount added to avoid probabilities of zero;\n"
-    "                        default: use a pseudocount of 0.1 .\n\n"
-    "    [-nostatus]         do not print constant status messages.\n\n"
-    "    [-help]             display this help message.\n\n"
-    "    Estimate a Markov model from a FASTA file of sequences.\n\n"
-    "    Converts U to T for DNA alphabet for use with RNA sequences.\n"
-    "    Skips tuples containing ambiguous characters.\n"
-    "    Combines both strands of DNA unless -norc is set.\n\n"
+    "                        default: use a pseudocount of 0.1 .\n"
+    "    [-nostatus]         do not print status messages.\n"
+    "    [-nosummary]        do not print the summary report even when a\n"
+    "                        background file is specified.\n"
+    "    [-help]             display this help message.\n"
+    "Description:\n"
+    "    Estimate a Markov model from a FASTA file of sequences.\n"
+    "    Skips tuples containing ambiguous symbols.\n"
+    "    Combines both strands of complementable alphabets unless -norc is set.\n\n"
     "    Reads standard input if a sequence file is not specified.\n"
     "    Writes standard output if a background file is not specified.\n\n"
     "    When the background file is specified the following report is made:\n"
@@ -159,27 +176,41 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
 #define HELP 6
 #define SEQC 7
 #define MECH 8
+#define ALPH 9
+#define DNAB 10
+#define FULL 11
+#define COUN 12
+#define RNAB 13
 static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   struct option fmkv_options[] = {
-    {"m", required_argument, NULL, MRKV},
+    {"m", required_argument, NULL, MRKV}, // level of markov model
     {"seqc", required_argument, NULL, SEQC}, // sequence count, undocumented
-    {"p", no_argument, NULL, PROT},
-    {"norc", no_argument, NULL, NORC},
-    {"pseudo", required_argument, NULL, PSDO},
-    {"nostatus", no_argument, NULL, NSTA},
+    {"alph", required_argument, NULL, ALPH}, // Custom alphabet
+    {"dna", no_argument, NULL, DNAB}, // DNA alphabet
+    {"n", no_argument, NULL, DNAB}, // DNA alphabet
+    {"protein", no_argument, NULL, PROT}, // Protein alphabet
+    {"p", no_argument, NULL, PROT}, // Protein alphabet
+    {"rna", no_argument, NULL, RNAB}, // RNA alphabet
+    {"full", no_argument, NULL, FULL}, // Alphabet from full list of seen symbols
+    {"counts", no_argument, NULL, COUN}, // output counts instead of frequencies
+    {"norc", no_argument, NULL, NORC}, // average complementary chains
+    {"pseudo", required_argument, NULL, PSDO}, // apply a pseudocount before calculation of frequencies
+    {"nostatus", no_argument, NULL, NSTA}, // do not output status messages
     {"machine", no_argument, NULL, MECH}, // machine readable status, undocumented
-    {"nosummary", no_argument, NULL, NSUM},
-    {"help", no_argument, NULL, HELP},
+    {"nosummary", no_argument, NULL, NSUM}, // do not display a summary
+    {"help", no_argument, NULL, HELP}, // show the usages message
     {NULL, 0, NULL, 0} //boundary indicator
   };
   bool bad_argument = false;
 
   options->bg = "-";
   options->fasta = "-";
+  options->alph = NULL;
   options->seqc = NULL;
   options->order = 0;
   options->pseudo = 0.1;
-  options->prot = false;
+  options->atype = 'u'; // unknown
+  options->counts = false;
   options->norc = false;
   options->status = true;
   options->machine = false;
@@ -195,8 +226,23 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
       case SEQC: //-seqc <nseqs file>
         options->seqc = optarg;
         break;
+      case ALPH: //-alph <alphabet file>
+        options->alph = optarg;
+        break;
+      case DNAB: //-n
+        options->atype = 'n';
+        break;
+      case RNAB: //-rna
+        options->atype = 'r';
+        break;
       case PROT: //-p
-        options->prot = true;
+        options->atype = 'p';
+        break;
+      case FULL: //-f
+        options->atype = 'f';
+        break;
+      case COUN: //-counts
+        options->counts = true;
         break;
       case NORC: //-norc
         options->norc = true;
@@ -226,19 +272,6 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
 
   if (optind < argc) options->fasta = argv[optind++];
   if (optind < argc) options->bg = argv[optind++];
-
-  if (options->prot) {
-    options->alen = ALEN_PROT;
-    options->alpha = ALPHA_PROT;
-    options->special = SPECIAL_PROT;
-    options->alpha_rc = NULL;
-    options->norc = true;
-  } else {
-    options->alen = ALEN_DNA;
-    options->alpha = ALPHA_DNA;
-    options->special = SPECIAL_DNA;
-    options->alpha_rc = ALPHA_RC_DNA;
-  }
 }
 
 static void display_status_update(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
@@ -265,7 +298,8 @@ static size_t routine_find_start(FMKV_OPTIONS_T*, FMKV_STATS_T*, FMKV_STATE_T*, 
 static size_t routine_seq_data(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
     FMKV_STATE_T *state, char *buffer, size_t len) {
   size_t i, j, k, chain;
-  int pos, order_plus;
+  int pos, order_plus, ascii_sym;
+  FMKV_COUNT_T *now, *next;
   order_plus = opts->order + 1;
   if (state->nl) {
     state->nl = false;
@@ -278,24 +312,15 @@ static size_t routine_seq_data(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
     }
   }
   for (i = 0; i < len; i++) {
-    // check that byte is ASCII before using the hasher
-    switch ((pos = (buffer[i] & 0x80 ? -1 : state->hasher[buffer[i] - '\0']))) {
+    switch ((pos = state->hasher[(uint8_t)buffer[i]])) {
       case BAD: // illegal but just set flag and treat as a specal character
         if (!stats->bad) {
           // record the position of the first bad character sighted
           stats->bad_pos = stats->fasta_proc + i;
         }
         stats->bad = true;
-        // fall through
-      case SPECIAL: // special character
         // chain interrupted -> erase history
-        // oldest + 1 == newest, if newest is unset then no history to erase
-        if (state->history[(state->oldest + 1) % order_plus]) {
-          for (j = 0; j < order_plus; j++) {
-            state->history[j] = NULL;
-          }
-          state->oldest = opts->order;
-        }
+        state->seen = 0;
         state->slen++;
         break;
       case NEWLINE: // newline character
@@ -315,48 +340,40 @@ static size_t routine_seq_data(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
         // fall through
       case WHITESPACE: // whitespace charater
         break;
+      case 0: // unassigned symbol
+        ascii_sym = (buffer[i] & 0x7F);
+        str_append_code(stats->symbols, ascii_sym);
+        pos = str_len(stats->symbols);
+        state->hasher[ascii_sym] = pos;
+        stats->symbols_offset = mm_realloc(stats->symbols_offset, sizeof(off_t) * pos);
+        stats->symbols_offset[pos - 1] = stats->fasta_proc + i;
+        // fall through
       default:
-        // process the alphabet character
-        ( state->history[state->oldest] = stats->letters+pos )->count++;
-        stats->totals[0]++;
-        chain = 1;
-        for (j = state->oldest + 1; j < order_plus; j++, chain++) {
-          if (state->history[j] == NULL) goto done_extend_chain;
-          if (state->history[j]->letters == NULL) {
-            if ((state->history[j]->letters = malloc(sizeof(FMKV_COUNT_T) * opts->alen)) == NULL) {
-              fprintf(stderr, "Failed to allocate memory for letter counts"
-                  " at chain depth %d: ", (int)chain);
-              perror(NULL);
-              exit(EXIT_FAILURE);
-            }
-            for (k = 0; k < opts->alen; k++) {
-              state->history[j]->letters[k].count = 0;
-              state->history[j]->letters[k].letters = NULL;
-            }
+        // process the symbol
+        for (j = (state->seen < opts->order ? state->seen : opts->order) + 1; j > 0; j--) {
+          now = state->history[j - 1];
+          // extend the counts list to support the symbol
+          if (now->size < pos) {
+            int new_size;
+            new_size = str_len(stats->symbols);
+            now->counts = mm_realloc(now->counts, sizeof(FMKV_COUNT_T*) * new_size);
+            for (k = now->size; k < new_size; k++) now->counts[k] = NULL;
+            now->size = new_size;
           }
-          ( state->history[j] = state->history[j]->letters+pos )->count++;
-          stats->totals[chain]++;
-        }
-        for (j = 0; j < state->oldest; j++, chain++) {
-          if (state->history[j] == NULL) goto done_extend_chain;
-          if (state->history[j]->letters == NULL) {
-            if ((state->history[j]->letters = malloc(sizeof(FMKV_COUNT_T) * opts->alen)) == NULL) {
-              fprintf(stderr, "Failed to allocate memory for letter counts"
-                  " at chain depth %d: ", (int)chain);
-              perror(NULL);
-              exit(EXIT_FAILURE);
-            }
-            for (k = 0; k < opts->alen; k++) {
-              state->history[j]->letters[k].count = 0;
-              state->history[j]->letters[k].letters = NULL;
-            }
+          // get the next symbol counter
+          next = now->counts[pos - 1];
+          // allocate a counter for the symbol if we didn't find one
+          if (next == NULL) {
+            next = mm_malloc(sizeof(FMKV_COUNT_T));
+            next->count = 0;
+            next->size = 0;
+            next->counts = NULL;
+            now->counts[pos - 1] = next;
           }
-          ( state->history[j] = state->history[j]->letters+pos )->count++;
-          stats->totals[chain]++;
+          next->count++;
+          state->history[j] = next;
         }
-done_extend_chain:
-        state->oldest = state->oldest - 1;
-        if (state->oldest < 0) state->oldest = opts->order;
+        state->seen++;
         state->slen++;
         break;
     }
@@ -374,8 +391,7 @@ static size_t routine_seq_name(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
       state->routine = routine_seq_data;
       state->slen = 0;
       // reset history
-      for (j = 0; j <= opts->order; j++) state->history[j] = NULL;
-      state->oldest = opts->order;
+      state->seen = 0;
       // increment sequence count
       stats->total_seqs++;
       return i + 1;
@@ -407,45 +423,37 @@ static size_t routine_find_start(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
   return len;
 }
 
-// assume inputs are ASCII 7-bit in 8 bit bytes.
-static void setup_hasher(int8_t *hasher, int alen, char **alpha, char *special) {
-  int i;
-  char *c;
-  // set everything to illegal by default
-  for (i = 0; i < 128; i++) {
-    hasher[i] = BAD;
-  }
-  // add special
-  for (c = special; *c != '\0'; c++) {
-    hasher[*c -'\0'] = SPECIAL;
-  }
-  // add newlines
-  hasher['\r'] = NEWLINE;
-  hasher['\n'] = NEWLINE;
-  // add whitespace
-  hasher[' '] = WHITESPACE;
-  hasher['\t'] = WHITESPACE;
-  hasher['\v'] = WHITESPACE; //vertical tab, rather unlikely
-
-  // add alphabet
-  for (i = 0; i < alen; i++) {
-    for (c = alpha[i]; *c != '\0'; c++) {
-      hasher[*c - '\0'] = i;
-    }
-  }
-}
-
 static void process_fasta2(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats, FILE *fasta_fh, char *buffer, size_t buffer_len) {
-  size_t bytes_read, offset, consumed, i;
+  int i;
+  size_t bytes_read, offset, consumed;
   FMKV_STATE_T state;
   size_t (*prev_routine)(FMKV_OPTIONS_T*, FMKV_STATS_T*, FMKV_STATE_T*, char*, size_t);
   // init state
   state.nl = true;
+  state.slen = 0;
   state.routine = routine_find_start;
-  setup_hasher(state.hasher, opts->alen, opts->alpha, opts->special);
-  state.history = malloc(sizeof(FMKV_COUNT_T*) * (opts->order + 1));
-  for (i = 0; i <= opts->order; i++) state.history[i] = NULL;
-  state.oldest = opts->order;
+  // setup the hasher
+  for (i = 0; i <= UCHAR_MAX; i++) {
+    // set everything to the bad index
+    state.hasher[i] = BAD;
+  }
+  for (i = 33; i <= 126; i++) {
+    // zero the visible ascii to allow them to be used
+    state.hasher[i] = 0;
+  }
+  // add newlines
+  state.hasher['\r'] = NEWLINE;
+  state.hasher['\n'] = NEWLINE;
+  // add whitespace
+  state.hasher[' '] = WHITESPACE;
+  state.hasher['\t'] = WHITESPACE;
+  state.hasher['\v'] = WHITESPACE; //vertical tab, rather unlikely
+
+  // setup the history
+  state.seen = 0;
+  state.history = mm_malloc(sizeof(FMKV_COUNT_T*) * (opts->order + 2));
+  state.history[0] = &(stats->counts);
+  for (i = 1; i <= (opts->order + 1); i++) state.history[i] = NULL;
   //load data into buffer
   while ((bytes_read = fread(buffer, sizeof(char), buffer_len, fasta_fh)) > 0) {
     offset = 0;
@@ -460,6 +468,7 @@ static void process_fasta2(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats, FILE *fast
       stats->fasta_proc += consumed;
       if (update_status) display_status_update(opts, stats);
     }
+    if (feof(fasta_fh) || ferror(fasta_fh)) break;
   }
   if (state.routine == routine_seq_name) {
     stats->total_seqs++;
@@ -482,6 +491,22 @@ static void process_fasta(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   off_t fasta_size;
   // get file handle
   if (strcmp(opts->fasta, "-") == 0) {
+    // As fasta-get-markov allows reading from stdin we can't just display
+    // an error message when no input file is given and so people who have never
+    // used it before may not know what is going on.
+    // So when we're reading from a terminal we try to read for half a second
+    // and if nothing happens we display the usage message.
+    if (isatty(STDIN_FILENO)) {
+      fd_set input_set;
+      struct timeval timeout;
+      FD_ZERO(&input_set);
+      FD_SET(STDIN_FILENO, &input_set);
+      timeout.tv_sec = 0;
+      timeout.tv_usec = 500000; // half a second
+      if (select(1, &input_set, NULL, NULL, &timeout) != 1) {
+        usage(opts, "No input was received after half a second."); // does not return
+      }
+    }
     // read from stdin
     fasta_fh = stdin;
     fasta_size = 0;
@@ -504,10 +529,7 @@ static void process_fasta(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   }
   // allocate 1MB buffer
   buffer_len =  (1 << 20);
-  if ((buffer = malloc(sizeof(char) * buffer_len)) == NULL) {
-    perror("Memory allocation for 1MB buffer failed");
-    exit(EXIT_FAILURE);
-  }
+  buffer = mm_malloc(sizeof(char) * buffer_len);
   // init stats
   stats->fasta_size = fasta_size;
   stats->fasta_proc = 0;
@@ -516,16 +538,11 @@ static void process_fasta(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   stats->total_slen = 0;
   stats->slen_min = 0x7FFFFFFFFFFFFFFF;
   stats->slen_max = 0;
-  if ((stats->letters = malloc(sizeof(FMKV_COUNT_T) * opts->alen)) == NULL) {
-    perror("Memory allocation for top-level letter counts failed");
-    exit(EXIT_FAILURE);
-  }
-  for (i = 0; i < opts->alen; i++) {
-    stats->letters[i].count = 0;
-    stats->letters[i].letters = NULL;
-  }
-  stats->totals = malloc(sizeof(int64_t) * (opts->order + 1));
-  for (i = 0; i < (opts->order + 1); i++) stats->totals[i] = 0;
+  stats->symbols = str_create(10);
+  stats->symbols_offset = NULL;
+  stats->counts.count = 0;
+  stats->counts.size = 0;
+  stats->counts.counts = NULL;
   // read and process sequences
   process_fasta2(opts, stats, fasta_fh, buffer, buffer_len);
   if (opts->status) {
@@ -539,69 +556,97 @@ static void process_fasta(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   }
 }
 
-static int64_t get_chain_count(FMKV_COUNT_T *counts, int order, int8_t *chain) {
-  FMKV_COUNT_T *curr;
-  int j;
-  curr = counts+(chain[0]);
-  for (j = 1; j <= order; j++) {
-    if (curr->letters == NULL) return 0;
-    curr = curr->letters+(chain[j]);
-  }
-  return curr->count;
-}
-
-static void rc_chain(int8_t *alpha_rc, int8_t *chain, int8_t *chain_rc, int order) {
-  int i, j;
-  for (i = 0, j = order; i < j; i++, j--) {
-    chain_rc[i] = alpha_rc[chain[j]];
-    chain_rc[j] = alpha_rc[chain[i]];
-  }
-  if (i == j) {
-    chain_rc[i] = alpha_rc[chain[i]];
-  }
-}
-
-static void output_chains(FILE *out_fh, FMKV_COUNT_T *counts, int64_t total_counts, 
-    long double pseudo, long double pseudo_frac,
-    int alen, char **alpha, int8_t *alpha_rc, bool do_rc,
-    int order, int8_t *chain, int8_t *chain_rc_buf, char *tuple, int len) {
-  int i;
-  int64_t count, count_rc;
-  long double prob;
-  for (i = 0; i < alen; i++) {
-    tuple[len] = alpha[i][0];
-    chain[len] = i;
-    if (len == order) {
-      tuple[len+1] = '\0';
-      // calculate probability
-      count = get_chain_count(counts, order, chain);
-      if (do_rc) {
-        rc_chain(alpha_rc, chain, chain_rc_buf, order);
-        count_rc = get_chain_count(counts, order, chain_rc_buf);
-        prob = (pseudo_frac + count + count_rc) / (pseudo + (2 * total_counts));
-      } else {
-        count_rc = 0;
-        prob = (pseudo_frac + count) / (pseudo + total_counts);
+static ALPH_T* determine_alphabet(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
+  if (opts->alph) {
+    ALPH_T *alph;
+    alph = alph_load(opts->alph, true);
+    if (alph == NULL) exit(EXIT_FAILURE);
+    return alph;
+  } else {
+    switch (opts->atype) {
+      case 'n':
+        return alph_dna();
+      case 'r':
+        return alph_rna();
+      case 'p':
+        return alph_protein();
+      case 'f':
+        return alph_generic(str_internal(stats->symbols));
+      case 'u':
+      default: { // unknown - pick best standard alphabet
+        ALPH_T *alph;
+        int i;
+        int64_t *counts;
+        counts = mm_malloc(sizeof(int64_t) * str_len(stats->symbols));
+        for (i = 0; i < str_len(stats->symbols); i++) {
+          counts[i] = stats->counts.counts[i]->count;
+        }
+        alph = alph_guess(str_internal(stats->symbols), counts);
+        free(counts);
+        return alph;
       }
-#ifdef DEBUG
-      fprintf(out_fh, "# %15" PRId64 " %15" PRId64 "\n", count, count_rc);
-#endif
-      fprintf(out_fh, "%s %9.3Le\n", tuple, prob);
-    } else {
-      output_chains(out_fh, counts, total_counts, pseudo, pseudo_frac,
-          alen, alpha, alpha_rc, do_rc,
-          order, chain, chain_rc_buf, tuple, len + 1);
     }
   }
 }
 
-static void output_stats(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
-  int level;
-  int64_t total_chains;
-  int8_t *chain, *chain_rc_buf;
-  long double pseudo, pseudo_frac, avg;
-  char *buffer;
+static void rc_chain(ALPH_T *alph, int *chain, int *chain_rc, int len) {
+  int i, j;
+  for (i = 0, j = len - 1; i < j; i++, j--) {
+    chain_rc[i] = alph_complement(alph, chain[j]);
+    chain_rc[j] = alph_complement(alph, chain[i]);
+  }
+  if (i == j) {
+    chain_rc[i] = alph_complement(alph, chain[i]);
+  }
+}
+
+static int64_t chain_count(FMKV_STATS_T *stats, int **mapping, int len, int *chain, int *pos_buf) {
+  int64_t count;
+  int i, j, k, *pos;
+  FMKV_COUNT_T *lookup;
+  // initilize count
+  count = 0;
+  // use the passed in buffer
+  pos = pos_buf;
+  // check that at least one alias was seen for each symbol in this chain
+  for (j = 0; j < len; j++) {
+    if (mapping[chain[j]][0] == 0) break;
+  }
+  if (j == len) {
+    // iterate over every alias that was seen;
+    // we know there is at least one because we checked
+    for (j = 0; j < len; j++) pos[j] = 0;
+    j = len - 1;
+    while (j >= 0) {
+      // lookup the chain alias count
+      lookup = &(stats->counts);
+      for (k = 0; k < len; k++) {
+        i = mapping[chain[k]][pos[k]] - 1;
+        if (lookup->size <= i) break;
+        lookup = lookup->counts[i];
+        if (lookup == NULL) break;
+      }
+      if (k == len) count += lookup->count;
+      // next alias
+      for (j = len - 1; j >= 0; j--) {
+        pos[j]++;
+        if (mapping[chain[j]][pos[j]] != 0) {
+          break;
+        } else {
+          pos[j] = 0;
+        }
+      }
+    }
+  }
+  return count;
+}
+
+static void output_stats(FMKV_OPTIONS_T *opts, ALPH_T *alph, FMKV_STATS_T *stats) {
+  long double avg;
   FILE *bg_fh, *seqc_fh;
+  int i, j, len, **mapping, *chain, *chain_rc, *pos;
+  int64_t total, count, len_chains;
+  long double pseudo, pseudo_frac, prob;
   
   if (strcmp(opts->bg, "-") == 0) {
     // write to stdout
@@ -632,43 +677,96 @@ static void output_stats(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
     avg = 0;
   }
   fprintf(bg_fh, "# seqs: %" PRId64 "    min: %" PRId64 "    max: %"
-      PRId64 "    avg: %.1Lf    sum: %" PRId64"\n", stats->total_seqs,
-      stats->slen_min, stats->slen_max, avg, stats->total_slen);
-
-  if ((chain = malloc(sizeof(int8_t) * (opts->order + 1))) == NULL) {
-    perror("Memory allocation for chain failed");
-    exit(EXIT_FAILURE);
+      PRId64 "    avg: %.1Lf    sum: %" PRId64"    alph: %s\n",
+      stats->total_seqs, stats->slen_min, stats->slen_max, avg,
+      stats->total_slen, alph_name(alph));
+  // create a mapping from the alphabet core symbols to the positions in the stats
+  mapping = mm_malloc(sizeof(int*) * alph_size_core(alph));
+  for (i = 0; i < alph_size_core(alph); i++) {
+    mapping[i] = mm_malloc(sizeof(int));
+    mapping[i][0] = 0;
   }
-  if ((chain_rc_buf = malloc(sizeof(int8_t) * (opts->order + 1))) == NULL) {
-    perror("Memory allocation for chain rc buffer failed");
-    exit(EXIT_FAILURE);
+  for (i = 0; i < str_len(stats->symbols); i++) {
+    char sym;
+    int symi;
+    sym = str_char(stats->symbols, i);
+    symi = alph_index(alph, sym);
+    if (symi == -1) {
+      fprintf(bg_fh, "# Warning: unexpected '%c' first instance at byte offset %jd\n",
+          sym, (intmax_t) stats->symbols_offset[i]);
+      continue;
+    } else if (symi >= alph_size_core(alph)) {
+      continue;
+    }
+    for (len = 0; mapping[symi][len] != 0;) len++;
+    mapping[symi] == mm_realloc(mapping[symi], sizeof(int) * (len + 2));
+    mapping[symi][len] = i+1;
+    mapping[symi][len+1] = 0;
   }
-
-  if ((buffer = malloc(sizeof(char) * (opts->order + 2))) == NULL) {
-    perror("Memory allocation for buffer failed");
-    exit(EXIT_FAILURE);
+  // iterate over all chains
+  chain = mm_malloc(sizeof(int) * (opts->order + 1));
+  if (alph_has_complement(alph) && !opts->norc && !opts->counts) {
+    chain_rc = mm_malloc(sizeof(int) * (opts->order + 1));
+  } else {
+    chain_rc = NULL;
   }
-
-  total_chains = opts->alen;
-  for (level = 0; level <= opts->order; level++) {
-    fprintf(bg_fh, "# order %d\n", level);
-    // when there are no entries for this level, force a pseudocount to avoid divide by zero
-    pseudo = (stats->totals[level] == 0 ?  1.0 : opts->pseudo);
-    pseudo_frac = pseudo / total_chains;
-#ifdef DEBUG
-    fprintf(bg_fh, "# %" PRId64 " %Le\n", stats->totals[level], pseudo_frac);
-#endif
-    output_chains(bg_fh, stats->letters, stats->totals[level],
-        pseudo, pseudo_frac,
-        opts->alen, opts->alpha, opts->alpha_rc, !opts->norc, level,
-        chain, chain_rc_buf, buffer, 0);
-    total_chains *= opts->alen;
+  pos = mm_malloc(sizeof(int) * (opts->order + 1));
+  for (len = 1, len_chains = alph_size_core(alph); len <= (opts->order + 1); len++, len_chains *= alph_size_core(alph)) {
+    fprintf(bg_fh, "# order %d\n", len - 1);
+    total = 0;
+    pseudo = 0;
+    pseudo_frac = 0;
+    // calculate the total core symbol matches for this length
+    if (!opts->counts) {
+      // reset chain
+      for (i = 0; i < len; i++) chain[i] = 0;
+      // iterate over every combination of the core alphabet letters for this length
+      i = len - 1;
+      while (i >= 0) {
+        total += chain_count(stats, mapping, len, chain, pos);
+        // try next combination of the core symbols
+        for (i = len - 1; i >= 0; i--) {
+          chain[i]++;
+          if (chain[i] < alph_size_core(alph)) break;
+          chain[i] = 0;
+        }
+      }
+      // when there are no entries for this length, force a pseudocount to avoid divide by zero
+      pseudo = (total == 0 ?  1.0 : opts->pseudo);
+      pseudo_frac = pseudo / len_chains;
+      // when combining reverse complements double the total
+      if (chain_rc) total *= 2;
+    }
+    // reset chain
+    for (i = 0; i < len; i++) chain[i] = 0;
+    // iterate over every combination of the core alphabet letters for this length
+    i = len - 1;
+    while (i >= 0) {
+      count = chain_count(stats, mapping, len, chain, pos);
+      if (count == 0 && opts->counts) goto next_chain;
+      // write out the chain entry
+      for (j = 0; j < len; j++) fputc(alph_char(alph, chain[j]), bg_fh);
+      fputs(" ", bg_fh);
+      if (opts->counts) {
+        fprintf(bg_fh, "%" PRId64 "\n", count);
+      } else {
+        if (chain_rc) {
+          rc_chain(alph, chain, chain_rc, len);
+          count += chain_count(stats, mapping, len, chain_rc, pos);
+        }
+        prob = (pseudo_frac + count) / (pseudo + total);
+        fprintf(bg_fh, "%9.3Le\n", prob);
+      }
+next_chain:
+      // try next combination of the core symbols
+      for (i = len - 1; i >= 0; i--) {
+        chain[i]++;
+        if (chain[i] < alph_size_core(alph)) break;
+        chain[i] = 0;
+      }
+    }
   }
-
-  free(buffer);
-  free(chain_rc_buf);
-  free(chain);
-
+  // write out the sequence count
   if (opts->seqc != NULL) {
     // open file
     seqc_fh = fopen(opts->seqc, "w");
@@ -731,13 +829,16 @@ static void stop_status_update_alarm() {
 int main(int argc, char **argv) {
   FMKV_OPTIONS_T opts;
   FMKV_STATS_T stats;
-
+  ALPH_T *alph;
+  // run
   process_arguments(&opts, argc, argv);
   if (opts.status) start_status_update_alarm();
   process_fasta(&opts, &stats);
   if (opts.status) stop_status_update_alarm();
-  output_stats(&opts, &stats);
-  
+  alph = determine_alphabet(&opts, &stats);
+  output_stats(&opts, alph, &stats);
+  // cleanup
+  alph_release(alph);
   cleanup_stats(&opts, &stats);
   cleanup_options(&opts);
   return EXIT_SUCCESS;

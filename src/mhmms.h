@@ -36,7 +36,7 @@ void print_parameters(
   char* const argv[],                   // command line
   int argc,                             // number of fields in command line
   char* name,                           // program name
-  ALPH_T alph,                          // alphabet
+  ALPH_T* alph,                          // alphabet
   char* hmm_filename,                   // hmm input file name
   char* seq_filename,                   // sequence file name
   BOOLEAN_T viterbi,                    // Viterbi search?
@@ -119,7 +119,7 @@ void generate_match_sequence
  * Store a sequence's scores, ID and description for later printing.
  *************************************************************************/
 void store_sequence
-  (ALPH_T    alph,           // Alphabet
+  (ALPH_T*   alph,           // Alphabet
    BOOLEAN_T motif_scoring,  // Motif-scoring being used.
    BOOLEAN_T mhmmscan,       // Print mhmmscan output (else mhmms output)?
    int       output_width,   // Width in chars of the output.

@@ -10,6 +10,8 @@
 #include "check-fasta-block-reader.h"
 #include "../seq-reader-from-fasta.h"
 
+static ALPH_T* DNA_ALPH = NULL;
+
 /*******************************************************************
  * This function tests reading of prior blocks from PSP files
  ********************************************************************/
@@ -19,8 +21,7 @@ START_TEST(test_seq_reader) {
   int status = 0;
   BOOLEAN_T result = FALSE;
   BOOLEAN_T parse_genomic_coord = FALSE;
-  ALPH_T alph = DNA_ALPH;
-  DATA_BLOCK_READER_T *reader = new_seq_reader_from_fasta(parse_genomic_coord, alph, filename);
+  DATA_BLOCK_READER_T *reader = new_seq_reader_from_fasta(parse_genomic_coord, DNA_ALPH, filename);
   DATA_BLOCK_T *data_block = new_sequence_block(5);
   char *seq_name = NULL;
   fail_if((result = reader->go_to_next_sequence(reader)) != TRUE);
@@ -64,13 +65,16 @@ START_TEST(test_seq_reader) {
 END_TEST
 
 static void setup (void) {
+  DNA_ALPH = alph_dna();
 }
 
 static void teardown (void) {
+  alph_release(DNA_ALPH);
+  DNA_ALPH = NULL;
 }
 
 Suite *make_data_block_reader_from_fasta_suite (void) {
-  Suite *s = suite_create("\nUnit tests for data-block-reader-from-fasta\n");
+  Suite *s = suite_create("data-block-reader-from-fasta");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_seq_reader);

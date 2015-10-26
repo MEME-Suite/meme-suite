@@ -8,6 +8,12 @@
 
 typedef struct meme_io_xml_callbacks MEME_IO_XML_CALLBACKS_T;
 
+typedef enum {
+  MEME_IO_XML_ALPH_DNA,
+  MEME_IO_XML_ALPH_PROTEIN,
+  MEME_IO_XML_ALPH_CUSTOM
+} MEME_IO_XML_ALPH_T;
+
 struct meme_io_xml_callbacks {
   void (*error)(void *, char *, va_list);
   void (*start_meme)(void *, int, int, int, char *); //major version, minor version, patch version, release date
@@ -16,11 +22,12 @@ struct meme_io_xml_callbacks {
   void (*start_training_set)(void *, char *, int); // datafile, length
   void (*end_training_set)(void *);
   //start training_set
-  void (*start_alphabet)(void *, int, int); // is nucleotide, length
+  void (*start_alphabet)(void *, MEME_IO_XML_ALPH_T, char *, int); // alphabet type, name, extends flag
   void (*end_alphabet)(void *);
   //start alphabet
-  void (*handle_alphabet_letter)(void *, char *, char); // id, symbol
+  void (*handle_alphabet_letter)(void *, char *, char, char*, char, char *, char*, int); // id, symbol, aliases, complement, equals, name, colour
   //end alphabet
+  // note that new meme outputs do not have the <ambigs><letter.../>...</ambigs> section
   void (*start_ambigs)(void *);
   void (*end_ambigs)(void *);
   //start ambigs
@@ -52,6 +59,7 @@ struct meme_io_xml_callbacks {
   void (*handle_wg)(void *, double); // wg - TODO investigate (guessing some kind of weight?)
   void (*handle_ws)(void *, double); // ws - TODO investigate (guessing some kind of weight?)
   void (*handle_endgaps)(void *, int); //allow gaps on end (boolean) 
+  void (*handle_substring)(void *, int); // EM starting points are substrings of data
   void (*handle_minsites)(void *, int); // minimum sites for motif
   void (*handle_maxsites)(void *, int); // maximum sites for motif
   void (*handle_wnsites)(void *, int); // wnsites - TODO

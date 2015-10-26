@@ -9,27 +9,20 @@ div.pop_block {
   background-color: white;
 }
 
+#measure_match {
+  position: absolute;
+  visibility: hidden;
+  height: auto;
+  width: auto;
+  white-space: nowrap;
+}
+
 div.template {
   position: absolute;
   z-index: 1;
   left: 0;
   top: 0;
   visibility: hidden;
-}
-div.block_region {
-  position:absolute; 
-  z-index:7; 
-  height:25px; 
-  top:0px; 
-}
-
-div.block_motif.scanned_site {
-  opacity: 0.3;
-}
-
-div.block_motif.scanned_site.active {
-  opacity: 0.9;
-  border: 1px solid black;
 }
 
 table.block_information {
@@ -174,28 +167,30 @@ table.sites_tbl {
   text-align:right;
   white-space: nowrap;
 }
-.site_lflank {
+.lflank, .rflank, .match, .alpha_symbol {
+  font-weight:bold; 
+  font-size:15px; 
+  font-family: 'Courier New', Courier, monospace;
+  color:gray; 
+}
+
+.site.lflank {
   text-align:right; 
   padding-right:5px; 
-  font-weight:bold; 
-  font-size:large; 
-  font-family: 'Courier New', Courier, monospace; 
   color:gray;
 }
-.site_seq {
+.site.match {
   text-align:center; 
-  font-weight:bold; 
-  font-size:large; 
-  font-family: 'Courier New', Courier, monospace;
 }
-.site_rflank {
+.site.rflank {
   text-align:left; 
   padding-left:5px; 
-  font-weight:bold; 
-  font-size:large; 
-  font-family: 'Courier New', Courier, monospace; 
-  color:gray; 
   padding-right: 20px;
+}
+
+th.stop_reason {
+  text-align: left;
+  padding-right: 10px;
 }
 
 th.motif_ordinal {
@@ -326,6 +321,10 @@ canvas.logo_rc {
 }
 .show_rc_logo > canvas.logo_rc {
   display: block;
+}
+
+canvas.scan_logo {
+  margin-left: 10px;
 }
 
 div.blocks_outer {
@@ -548,4 +547,57 @@ div.programs_scroll {
   overflow-y: auto; 
   overflow-x: hidden;
   margin: 0 auto; 
+}
+table.inputs, table.alpha_bg_table {
+  margin-top: 20px;
+  border-collapse:collapse;
+}
+table.inputs * td, table.inputs * th, table.alpha_bg_table * td, table.alpha_bg_table * th {
+  padding-left: 15px;
+  padding-right: 15px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+table.hide_psp td.col_psp, table.hide_psp th.col_psp {
+  display: none;
+}
+
+/* program settings */
+span.mod_oops, span.mod_zoops, span.mod_anr {
+  display: none;
+}
+td.oops span.mod_oops,td.zoops span.mod_zoops, td.anr span.mod_anr  {
+  display: inline;
+}
+span.strand_none, span.strand_given, span.strand_both {
+  display: none;
+}
+td.none span.strand_none, td.given span.strand_given, td.both span.strand_both {
+  display: inline;
+}
+span.spmap_uni, span.spmap_pam {
+  display: none;
+}
+td.uni span.spmap_uni, td.pam span.spmap_pam {
+  display: inline;
+}
+span.prior_dirichlet, span.prior_dmix, span.prior_mega, span.prior_megap, span.prior_addone {
+  display: none;
+}
+td.dirichlet span.prior_dirichlet, td.dmix span.prior_dmix, td.mega span.prior_mega,
+td.megap span.prior_megap, td.addone span.prior_addone {
+  display: inline;
+}
+span.noendgaps_on, span.noendgaps_off {
+  display: none;
+}
+td.on span.noendgaps_on, td.off span.noendgaps_off {
+  display: inline;
+}
+span.substring_on, span.substring_off {
+  display: none;
+}
+td.on span.substring_on, td.off span.substring_off {
+  display: inline;
 }

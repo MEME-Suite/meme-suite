@@ -11,6 +11,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
+use Alphabet qw(dna);
 use MotifUtils qw(matrix_to_intern intern_to_meme read_background_file);
 
 use Getopt::Long;
@@ -50,7 +51,6 @@ taipale2meme [options]
 =cut
 
 # Constants
-my $is_dna = 1;
 my $sites = 20;
 
 # set option defaults
@@ -93,7 +93,7 @@ my $matchT = qr/^(["']?)[tT]\1\t/;
 
 
 # get the background model
-my %bg = &read_background_file($is_dna, $bg_file);
+my %bg = &read_background_file(&dna(), $bg_file);
 
 my %dup_check = ();
 my %base_name = ();

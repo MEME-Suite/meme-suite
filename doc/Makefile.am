@@ -37,6 +37,7 @@ NORMAL_FILES = \
   clustalw2phylip.html \
   clustalw-format.html \
   compute-prior-dist.html \
+  compute-uniform-priors.html \
   copyright.html \
   create-priors.html \
   dmix-format.html \
@@ -45,12 +46,20 @@ NORMAL_FILES = \
   dreme.html \
   dreme-tutorial.html \
   dust.html \
+  elm2meme.html \
+  fasta-fetch.html \
   fasta-format.html \
   fasta-get-markov.html \
   fasta-grep.html \
+  fasta-hamming-enrich.html \
   fasta-io.html \
+  fasta-make-index.html \
+  fasta-most.html \
+  fasta-shuffle-letters.html \
   fasta-subsample.html \
+  fasta-unique-names.html \
   fimo.html \
+  fisher_exact.html \
   fitevd.html \
   gendb.html \
   general-faq.html \
@@ -72,9 +81,10 @@ NORMAL_FILES = \
   jaspar2meme.html \
   log-hmm.html \
   mast.html \
-  mast2txt.html \
+  matrix2meme.html \
   mcast.html \
   meme.html \
+  meme2alph.html \
   meme-chip.html \
   meme-format.html \
   meme-get-motif.html \
@@ -88,6 +98,7 @@ NORMAL_FILES = \
   mhmmscan.html \
   mhmmscan-format.html \
   mhmms.html \
+  motif-shuffle-columns.html \
   motif_conversion.html \
   motiph.html \
   nmica2meme.html \
@@ -98,7 +109,6 @@ NORMAL_FILES = \
   psp-gen.html \
   purge.html \
   qvalue.html \
-  readseq.html \
   reconcile-tree-alignment.html \
   reduce-alignment.html \
   release-notes.html \
@@ -115,7 +125,8 @@ NORMAL_FILES = \
   transfac2meme.html \
   transfac-format.html \
   uniprobe2meme.html \
-  update-sequence-db.html
+  update-sequence-db.html \
+  ismb94.pdf
 
 if ! WEBSITE
 memedocdir = $(prefix)/doc

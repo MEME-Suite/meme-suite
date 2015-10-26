@@ -193,18 +193,6 @@ void * mm_realloc
 }
 
 /********************************************************************
- * Set the seed for the random number generator.
- ********************************************************************/
-void my_srand
-  (long seed);
-
-/********************************************************************
- * Get a random number X such that 0 <= X < 1.
- ********************************************************************/
-double my_drand
-  (void);
-
-/********************************************************************
  * Math macros.
  ********************************************************************/
 /* Note that the following type must be the  same as the MTYPE and ATYPE
@@ -363,11 +351,11 @@ double log10_evalue_from_string(const char *str);
  * This function writes the E-value to a string buffer in scientific
  * notation.
  *
- * When the number fits in the buffer it returns the buffer, otherwise
- * it returns NULL and sets extra to the extra space required.
+ * This returns the number of characters printed (excluding the nul byte).
+ * If the returned value is larger than or equal to size then it has
+ * been truncated and not nul terminated.
  *************************************************************************/
-char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
-    int buffer_size, int *extra);
+int log10_evalue_to_string(double log10_ev, int prec, char *buffer, int size);
 
 /*************************************************************************
  * MEME and DREME motifs can have very small E-values which are impossible
@@ -554,12 +542,24 @@ char *get_job_description(const char* desc_file, const char* desc_message);
 ******************************************************************/
 void shuffle(void *base, size_t n, size_t size);
 
+/* Initialize Mersenne Twist random number generator. */
+void srand_mt(
+  uint32_t seed
+);
+
+/* Random double in [0.0, 1.0); Mersenne Twist */
+/* Uses program-wide state. */
+double drand_mt();
+
+/* Random integer between 0 (inclusive) and 2^31-1; Mersenne Twist */
+long random_mt();
+
 /* Random integer between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 and <= RAND_MAX+1 */
+/* n must be > 0 and <= RAND_MAX+1; Mersenne Twist */
 int rand_int(const unsigned n);
 
 /* Random double between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 */
+/* n must be > 0; Mersenne Twist */
 double rand_dbl(const double n);
 
 

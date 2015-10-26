@@ -76,7 +76,7 @@ int main(int argc, char *argv[]) {
   char usage[1000];
   strcpy(
     usage, 
-    "USAGE: select-star-species [options] <star-size> <tree filename>\n"
+    "Usage: select-star-species [options] <star-size> <tree filename>\n"
   );
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");

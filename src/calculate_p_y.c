@@ -44,23 +44,23 @@ void get_pY(
   int n_samples = dataset->n_samples;
   SAMPLE **samples = dataset->samples;
   
-  for (i=0; i<n_samples; i++) {         /* sequence */
+  for (i=0; i<n_samples; i++) { // sequence 
     SAMPLE *s = samples[i];
     int lseq = s->length;
-    char *res = pYindex<2 ? s->res : s->resic;  /* integer sequence */
-    int *pY = s->pY[pYindex];           /* log p(Y_j | theta_1) */
+    uint8_t *res = (pYindex < 2 ? s->res : s->resic); // integer sequence 
+    int *pY = s->pY[pYindex]; // log p(Y_j | theta_1) 
 
-    if (lseq < w) continue;             /* skip if sequence too short */
+    if (lseq < w) continue; // skip if sequence too short 
 
-    for (j=0; j<=lseq-w; j++) {         /* site start */
-      char *r = res + j;
+    for (j=0; j<=lseq-w; j++) { // site start 
+      uint8_t *r = res + j;
       int p = 0;
-      for (k=0; k<w; k++) {             /* position in site */
-        p += theta_1[k][(int) (*r++)];
+      for (k=0; k<w; k++) { // position in site 
+        p += theta_1[k][(*r++)];
       }
       pY[j] = p;
     }
-    for (j=lseq-w+1; j<lseq; j++) pY[j] = 0;    /* impossible positions */
+    for (j=lseq-w+1; j<lseq; j++) pY[j] = 0; // impossible positions 
   }
 } // get_pY
 
@@ -82,26 +82,26 @@ void combine_strands(
 )
 {
   int i;
-  for (i=0; i<n_samples; i++) { /* sequence */
+  for (i=0; i<n_samples; i++) { // sequence 
     SAMPLE *s = samples[i];
     int lseq = s->length;
-    int *pY = s->pY[0];                 	/* log p(Y_j | theta_1) both */
-    int *pY1 = s->pY[1];                        /* log p(Y_j | theta_1) + strand */
-    int *pY2 = s->pY[2];                        /* log p(Y_j | theta_1) - strand */
-    char *pYic = s->pYic;                       /* site on - strand */
-    int last_j = lseq-w;                        /* last possible site */
+    int *pY = s->pY[0]; // log p(Y_j | theta_1) both 
+    int *pY1 = s->pY[1]; // log p(Y_j | theta_1) + strand 
+    int *pY2 = s->pY[2]; // log p(Y_j | theta_1) - strand 
+    char *pYic = s->pYic; // site on - strand 
+    int last_j = lseq-w; // last possible site 
     
-    if (lseq < w) continue;             /* skip if sequence too short */
+    if (lseq < w) continue; // skip if sequence too short 
     
     int j, k;
-    for (j=0, k=last_j; j<=last_j; j++, k--) {  /* site start */
-      if (pY2[k] > pY1[j]) {            /* site on - strand */
+    for (j=0, k=last_j; j<=last_j; j++, k--) { // site start 
+      if (pY2[k] > pY1[j]) { // site on - strand 
         pYic[j] = '\1'; pY[j] = pY2[k];
-      } else {                          /* site on + strand */
+      } else { // site on + strand 
         pYic[j] = '\0'; pY[j] = pY1[j]; 
       }
-    } /* site start */
-  } /* sequence */
+    } // site start 
+  } // sequence 
 } // Combine strands
 
 
@@ -122,25 +122,26 @@ void combine_strands(
  *
  */
 void create_lmotif (
+  ALPH_T *alph,
   char *seed_str,    ///< The seed as a string
   int lmap[MAXALPH][MAXALPH], ///< Matrix representing a seq-to-theta mapping fn
   int *lmotif[MAXSITE], ///< The resulting lmotif - OUT
   int *mot_width     ///< The width of the motif - OUT
 ) {
   // Retrieve the integer-encoded representation of the seed:
-  char *seed_enc = NULL;
+  uint8_t *seed_enc = NULL;
   int seed_len;
-  seed_enc = to_e_seed(seed_str, &seed_len);
+  seed_enc = to_e_seed(alph, seed_str, &seed_len);
 
   // Allocate space for the lmotif data structure:
 /*   int **columns = NULL; */
 /*   Resize(columns, seed_len, int *); */
-/*   int col_idx; */
-/*   for (col_idx = 0; col_idx < seed_len; col_idx++) { */
+ // int col_idx; 
+ // for (col_idx = 0; col_idx < seed_len; col_idx++) { 
 /*     int *curr_col; */
-/*     Resize(curr_col, ALPH, int); */
-/*     columns[col_idx] = curr_col; */
-/*   } */
+ // Resize(curr_col, ALPH, int); 
+ // columns[col_idx] = curr_col; 
+ // } 
 
   // Convert the encoded seed to an lmotif, thus filling in the memory
   // allocated for the "lmotif" data structure:
@@ -162,13 +163,13 @@ void create_lmotif (
  */
 void init_lmotif (
   int w,             ///< width of site
-  char *res,         ///< Integer encoded letters of subsequence
+  uint8_t *res,         ///< Integer encoded letters of subsequence
   int *theta_1[MAXSITE], ///< theta_1
   int lmap[MAXALPH][MAXALPH] ///< matrix of frequency vectors
 ) {
   int m;
   for (m=0; m<w; m++) {
-    theta_1[m] = lmap[(int)res[m]];
+    theta_1[m] = lmap[res[m]];
   }
 } // init_lmotif
 
@@ -210,7 +211,7 @@ void evaluate_seed_DP (
   // next_pY_branching => Obtain it now:
   int *lmotif[MAXSITE];
   int mot_width;
-  create_lmotif(new_seed, lmap, lmotif, &mot_width);
+  create_lmotif(dataset->alph, new_seed, lmap, lmotif, &mot_width);
   assert(mot_width == new_seed_len);
 
   // Update the array of pY values given the new seed. This is where the
@@ -235,7 +236,7 @@ void evaluate_seed_DP (
   // will indicate where the pY values are highest:
   int n_maxima = ps(dataset, new_seed_len); // upper bound on # maxima
   P_PROB maxima = (P_PROB) mymalloc(n_maxima * sizeof(p_prob));
-  n_maxima = get_max(mtype, dataset, new_seed_len, maxima, ic, TRUE);
+  n_maxima = get_max(mtype, dataset, FALSE, new_seed_len, maxima, ic, TRUE);
   
   // Obtain the S_POINT array of the new seed's length, from the s_point matrix:
   S_POINT *sp_arr = get_sp_arr(sp_mat, new_seed_len);
@@ -246,7 +247,7 @@ void evaluate_seed_DP (
      array... */
   int iseq = -1;     // Dummy
   int ioff = -1;     // Dummy
-  char *eseq = NULL; // Dummy
+  uint8_t *eseq = NULL; // Dummy
   char *name = NULL; // Dummy
   double col_scores[MAXSITE]; // Dummy
   // Force align_top_subsequences to set the score of every s_point:
@@ -361,7 +362,7 @@ void next_pY_branching(
       SAMPLE *curr_seq = samples[seq_idx]; // The current sequence
       int lseq = curr_seq->length; // Length of current sequence
       // Integer encoding of the sequence:
-      char *res = pYindex<2 ? curr_seq->res : curr_seq->resic;
+      uint8_t *res = (pYindex < 2 ? curr_seq->res : curr_seq->resic);
       int *pY = curr_seq->pY[pYindex]; // log p(Y_j | theta_1)
       
       if (lseq < new_seed_len) continue; // Skip if sequence is too short
@@ -372,8 +373,8 @@ void next_pY_branching(
 
       // Residues - for the current sequence position - at which the new and old
       // seeds differ:
-      char *diff_1 = res+diff_idx1;
-      char *diff_2 = NULL;
+      uint8_t *diff_1 = res+diff_idx1;
+      uint8_t *diff_2 = NULL;
       if (n_diffs == 2) {
         diff_2 = res+diff_idx2;
       }
@@ -388,7 +389,7 @@ void next_pY_branching(
            * pY value by the amount indicated in the difference column for the
            * letter at that column in the current subsequence...
            */
-          pY[lett_idx] = pY[lett_idx] + diff_col1[(int)(*diff_1++)];
+          pY[lett_idx] = pY[lett_idx] + diff_col1[(*diff_1++)];
         } else {
           /* There are two columns differing between this motif and the previous
            * motif evaluated. Evaluate each pY taking this into consideration.
@@ -398,8 +399,8 @@ void next_pY_branching(
            */
           pY[lett_idx] =
             pY[lett_idx] +
-            diff_col1[(int)(*diff_1++)] +
-            diff_col2[(int)(*diff_2++)];
+            diff_col1[(*diff_1++)] +
+            diff_col2[(*diff_2++)];
         } // examining col_b_idx
       } // offset lett_idx
     } // sequence seq_idx
@@ -413,7 +414,7 @@ void next_pY_branching(
       SAMPLE *curr_seq = samples[seq_idx]; // The current sequence
       int lseq = curr_seq->length; // Length of current sequence
       // Integer encoding of the sequence:
-      char *res = pYindex<2 ? curr_seq->res : curr_seq->resic;
+      uint8_t *res = (pYindex < 2 ? curr_seq->res : curr_seq->resic);
       int *pY = curr_seq->pY[pYindex]; // p(Y_j | theta_1)
       
       if (lseq < new_seed_len) continue; // Skip if sequence is too short
@@ -424,8 +425,8 @@ void next_pY_branching(
 
       // Residues - for the current sequence position - at which the new and old
       // seeds differ:
-      char *diff_1 = res+diff_idx1;
-      char *diff_2 = NULL;
+      uint8_t *diff_1 = res+diff_idx1;
+      uint8_t *diff_2 = NULL;
       if (n_diffs == 2) {
         diff_2 = res+diff_idx2;
       }
@@ -443,7 +444,7 @@ void next_pY_branching(
            */
           // (n_diffs == 1) && (shift < 0) => The difference is the single
           // shift. pY[ij] is set using pY[i(j+1)] under the old seed:
-          pY[lett_idx] = pY_shifted[lett_idx] + diff_col1[(int)(*diff_1++)];
+          pY[lett_idx] = pY_shifted[lett_idx] + diff_col1[(*diff_1++)];
         } else {
           /* There are two columns differing between this motif and the previous
            * motif evaluated. Evaluate each pY taking this into consideration.
@@ -455,8 +456,8 @@ void next_pY_branching(
           // (between seeds) are accounted for by the shift:
           pY[lett_idx] =
             pY_shifted[lett_idx] +
-            diff_col1[(int)(*diff_1++)] +
-            diff_col2[(int)(*diff_2++)];
+            diff_col1[(*diff_1++)] +
+            diff_col2[(*diff_2++)];
         } // examining n_diffs
       } // offset lett_idx
     } // sequence seq_idx
@@ -471,7 +472,7 @@ void next_pY_branching(
       SAMPLE *curr_seq = samples[seq_idx]; // The current sequence
       int lseq = curr_seq->length; // Length of current sequence
       // Integer encoding of the sequence:
-      char *res = pYindex<2 ? curr_seq->res : curr_seq->resic;
+      uint8_t *res = (pYindex < 2 ? curr_seq->res : curr_seq->resic);
       int *pY = curr_seq->pY[pYindex]; // p(Y_j | theta_1)
       
       if (lseq < new_seed_len) continue; // Skip if sequence is too short
@@ -483,8 +484,8 @@ void next_pY_branching(
       int first_char_pos = (lseq-new_seed_len-n_end_pos);
       // Residues - for the current sequence position - at which the new and old
       // seeds differ:
-      char *diff_1 = res+diff_idx1+first_char_pos;
-      char *diff_2 = NULL;
+      uint8_t *diff_1 = res+diff_idx1+first_char_pos;
+      uint8_t *diff_2 = NULL;
       if (n_diffs == 2) {
         diff_2 = res+diff_idx2+first_char_pos;
       }
@@ -497,12 +498,12 @@ void next_pY_branching(
           lett_idx--) {
         if (n_diffs == 1) {
           // Only 1 column differs compared with the previous motif...
-          pY[lett_idx] = pY_shifted[lett_idx] + diff_col1[(int)(*diff_1--)];
+          pY[lett_idx] = pY_shifted[lett_idx] + diff_col1[(*diff_1--)];
         } else {
           pY[lett_idx] =
             pY_shifted[lett_idx] +
-            diff_col1[(int)(*diff_1--)] +
-            diff_col2[(int)(*diff_2--)];
+            diff_col1[(*diff_1--)] +
+            diff_col2[(*diff_2--)];
         } // examining n_diffs
       } // lett_idx
     } // seq_idx
@@ -521,7 +522,7 @@ void next_pY_branching(
     SAMPLE *curr_seq = samples[seq_idx]; // The current sequence
     int lseq = curr_seq->length; // Length of current sequence
     // Integer encoding of the sequence:
-    char *res = pYindex<2 ? curr_seq->res : curr_seq->resic;
+    uint8_t *res = (pYindex < 2 ? curr_seq->res : curr_seq->resic);
     int *pY = curr_seq->pY[pYindex]; // p(Y_j | theta_1)
     
     if (lseq < new_seed_len) continue; // Skip if sequence is too short
@@ -534,9 +535,9 @@ void next_pY_branching(
       int mot_idx; // Index within the lmotif for the new seed.
       // Retrieve the log prob from the letter for each position in the site:
       for (mot_idx = 0; mot_idx < new_seed_len; mot_idx++) {
-/*       for (mot_idx = 0; mot_idx < (lett_idx + new_seed_len); mot_idx++) { */
-        char curr_lett = res[lett_idx + mot_idx]; // Current letter in seq
-        extra_pY_value += lmotif_new[mot_idx][(int)curr_lett];
+      // for (mot_idx = 0; mot_idx < (lett_idx + new_seed_len); mot_idx++) { 
+        uint8_t curr_lett = res[lett_idx + mot_idx]; // Current letter in seq
+        extra_pY_value += lmotif_new[mot_idx][curr_lett];
       }
       pY[lett_idx] = extra_pY_value;
     } // lett_idx
@@ -550,8 +551,8 @@ void next_pY_branching(
       int mot_idx; // Index within the lmotif for the new seed.
       // Retrieve the log prob from the letter for each position in the site:
       for (mot_idx = 0; mot_idx < new_seed_len; mot_idx++) {
-        char curr_lett = res[lett_idx + mot_idx]; // Current letter in seq
-        extra_pY_value += lmotif_new[mot_idx][(int)curr_lett];
+        uint8_t curr_lett = res[lett_idx + mot_idx]; // Current letter in seq
+        extra_pY_value += lmotif_new[mot_idx][curr_lett];
       }
       pY[lett_idx] = extra_pY_value;
     } // lett_idx

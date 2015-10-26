@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <math.h>
 #include <string.h>
+#include "alphabet.h"
 #include "mcast-html-string.h"
 #include "mcast-html.h"
 #include "mcast-match.h"
@@ -1254,6 +1255,10 @@ void mcast_print_results_as_text(
       int id = get_mcast_match_cluster_id(match);
       char *seq_name = get_mcast_match_seq_name(match);
       char *seq = get_mcast_match_sequence(match);
+      // translate to primary symbols in matching sequence
+      // this has the effect of uppercasing the standard alphabets
+      char *seq_prime = strdup(seq);
+      translate_seq(options->alphabet, seq_prime, ALPH_NO_UNKNOWN | ALPH_NO_ALIASES);
       double score = get_mcast_match_score(match);
       size_t start = get_mcast_match_start(match);
       size_t stop = get_mcast_match_stop(match);
@@ -1268,8 +1273,9 @@ void mcast_print_results_as_text(
         pvalue,
         evalue,
         qvalue,
-        seq+1
+        seq_prime+1 // it would be nice to know why this +1 is here? Would someone in the know please add a comment?
       );
+      free(seq_prime);
     }
   }
 

@@ -39,7 +39,7 @@ void col_put_right(column_sampler *s, const glam2_aln *aln, const int col) {
 }
 
 /* Count residues in one column of an alignment */
-void count_residues(glam2_col *col, const glam2_aln *aln, const mfasta *m) {
+void glam2_count_residues(glam2_col *col, const glam2_aln *aln, const mfasta *m) {
   int i;
   ZERO(col->emission_counts, col->alph_size+1);
 
@@ -215,7 +215,7 @@ void col_scan_left(column_sampler *s, const glam2_aln *aln, data *d) {
 
     for (j = 0; j < s->fits[i]; ++j) {
       assert(score_ptr-s->scores < d->seqs.maxlen+d->a.max_width);
-      count_residues(&s->col, aln, &d->seqs);
+      glam2_count_residues(&s->col, aln, &d->seqs);
       *score_ptr = column_score(&d->scorer, &s->col)
 	+ insertion_score(&d->scorer, right_inserts, aligned_seq);
       if (i != 0)
@@ -248,7 +248,7 @@ void col_scan_right(column_sampler *s, const glam2_aln *aln, data *d) {
 
     for (j = 0; j < s->fits[i]; ++j) {
       assert(score_ptr-s->scores < d->seqs.maxlen+d->a.max_width);
-      count_residues(&s->col, aln, &d->seqs);
+      glam2_count_residues(&s->col, aln, &d->seqs);
       *score_ptr = column_score(&d->scorer, &s->col)
 	+ insertion_score(&d->scorer, left_inserts, aligned_seq);
       if (i != aln->width-1)
@@ -329,7 +329,7 @@ void sample_left(glam2_aln *aln, data *d, const double temperature) {
   if (new_col >= s->width)
     return;
   col_put_left(s, aln, new_col);
-  count_residues(&s->col, aln, &d->seqs);
+  glam2_count_residues(&s->col, aln, &d->seqs);
   col_copy(&aln->cols[aln->width], &s->col);
   rotate_in(aln, new_col);
 }
@@ -358,7 +358,7 @@ void sample_right(glam2_aln *aln, data *d, const double temperature) {
   if (new_col >= s->width)
     return;
   col_put_right(s, aln, new_col);
-  count_residues(&s->col, aln, &d->seqs);
+  glam2_count_residues(&s->col, aln, &d->seqs);
   col_copy(&aln->cols[aln->width], &s->col);
   rotate_in(aln, new_col+1);
 }

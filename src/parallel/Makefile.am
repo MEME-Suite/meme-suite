@@ -30,6 +30,7 @@ meme_SOURCES = \
   ../dpalign.c \
   ../em.c  \
   ../exec_parallel.c \
+  ../fisher_exact.c \
   ../init.c  \
   ../justlike.c \
   ../likelihood.c \
@@ -51,5 +52,6 @@ meme_SOURCES = \
   ../starts.c \
   ../subseq7.c \
   ../tcm.c \
+  ../ushuffle.c \
   ../verbosity.c
 

@@ -4,6 +4,7 @@
 
 #define NO_SCORE 1000000000
 
+#include "alph-in.h"
 #include "array-list.h"
 #include "motif-in-meme-xml.h"
 #include "motif-spec.h"
@@ -38,15 +39,18 @@ struct meme_ctx {
   struct fscope fscope;
   struct mscope mscope;
   int format_match;
+  LINKLST_T *warnings;
   LINKLST_T *errors;
   LINKLST_T *motif_queue;
-  ALPH_T alph;
+  ALPH_T* alph;
   RBTREE_T *letter_lookup;
   RBTREE_T *sequence_lookup;
   RBTREE_T *motif_lookup;
   int current_site;
   int current_pos;
   int current_motif;
+  ALPH_READER_T *alph_rdr;
+  ARRAY_T *nums;
 };
 
 typedef struct mxml MXML_T;
@@ -58,33 +62,10 @@ struct mxml {
   xmlParserCtxt *ctxt;
 };
 
-typedef struct letter LETTER_T;
-struct letter {
-  int order;
-  char symbol;
-  double freq;
-  double score;
-  double prob;
-};
-
 struct seqinfo {
   int length;
   char *name;
 };
-
-/*****************************************************************************
- * Create the datastructure for storing alphabet letters
- ****************************************************************************/
-static LETTER_T* letter_create(int order) {
-  LETTER_T *letter;
-
-  letter = mm_malloc(sizeof(LETTER_T));
-  memset(letter, 0, sizeof(LETTER_T));
-  letter->order = order;
-  letter->freq = -1;
-  letter->symbol = '\0';
-  return letter;
-}
 
 /*****************************************************************************
  * Create a seqinfo structure to keep track of the name and length of a 
@@ -119,10 +100,14 @@ static CTX_T* create_parser_data(int options, const char *optional_file_name) {
   data = (CTX_T*)mm_malloc(sizeof(CTX_T));
   memset(data, 0, sizeof(CTX_T));
   data->format_match = file_name_match("meme", "xml", optional_file_name);
+  data->warnings = linklst_create();
   data->errors = linklst_create();
   data->motif_queue = linklst_create();
   data->options = options;
-  data->letter_lookup = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
+  data->letter_lookup = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_strcpy, free);
+  data->alph = NULL;
+  data->alph_rdr = NULL;
+  data->nums = NULL;
   if (options & SCANNED_SITES) {
     data->sequence_lookup = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, destroy_seqinfo);
     data->motif_lookup = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_intcpy, free);
@@ -146,9 +131,12 @@ static void destroy_parser_data(CTX_T *data) {
     free(data->fscope.release);
   }
   if (data->sequence_lookup) rbtree_destroy(data->sequence_lookup);
+  linklst_destroy_all(data->warnings, free);
   linklst_destroy_all(data->errors, free);
   linklst_destroy_all(data->motif_queue, destroy_motif);
   rbtree_destroy(data->letter_lookup);
+  if (data->alph) alph_release(data->alph);
+  if (data->alph_rdr) alph_reader_destroy(data->alph_rdr);
   memset(data, 0, sizeof(CTX_T));
   free(data);
 }
@@ -182,6 +170,23 @@ static void local_error(CTX_T *data, char *format, ...) {
 }
 
 /*****************************************************************************
+ * Stores a parser warning message for return
+ ****************************************************************************/
+static void local_warning(CTX_T *data, char *format, ...) {
+  va_list  argp;
+  int len;
+  char dummy[1], *msg;
+  va_start(argp, format);
+  len = vsnprintf(dummy, 1, format, argp);
+  va_end(argp);
+  msg = mm_malloc(sizeof(char) * (len + 1));
+  va_start(argp, format);
+  vsnprintf(msg, len + 1, format, argp);
+  va_end(argp);
+  linklst_add(msg, data->warnings);
+}
+
+/*****************************************************************************
  * MEME
  * Copy the version and release date of the meme file. 
  * At this point I'm not sure if this information will be used.
@@ -196,86 +201,125 @@ void mxml_start_meme(void *ctx, int major, int minor, int patch, char *release) 
 }
 
 /*****************************************************************************
- * MEME > alphabet
- * Read in the  alphabet type and setup the letter lookup.
+ * MEME > training_set > alphabet
+ * Read in the alphabet type and name.
  ****************************************************************************/
-void mxml_start_alphabet(void *ctx, int is_nucleotide, int alength) {
+void mxml_start_alphabet(void *ctx, MEME_IO_XML_ALPH_T type, char *name, int extends_flag) {
   CTX_T *data = (CTX_T*)ctx;
-  data->alph = (is_nucleotide ? DNA_ALPH : PROTEIN_ALPH);
-  switch (data->alph) {
-    case DNA_ALPH:
-      rbtree_put(data->letter_lookup, "letter_A", letter_create(0));
-      rbtree_put(data->letter_lookup, "letter_C", letter_create(1));
-      rbtree_put(data->letter_lookup, "letter_G", letter_create(2));
-      rbtree_put(data->letter_lookup, "letter_T", letter_create(3));
+  switch (type) {
+    case MEME_IO_XML_ALPH_DNA:
+      data->alph = alph_dna();
       break;
-    case PROTEIN_ALPH:
-      rbtree_put(data->letter_lookup, "letter_A", letter_create(0));
-      rbtree_put(data->letter_lookup, "letter_C", letter_create(1));
-      rbtree_put(data->letter_lookup, "letter_D", letter_create(2));
-      rbtree_put(data->letter_lookup, "letter_E", letter_create(3));
-      rbtree_put(data->letter_lookup, "letter_F", letter_create(4));
-      rbtree_put(data->letter_lookup, "letter_G", letter_create(5));
-      rbtree_put(data->letter_lookup, "letter_H", letter_create(6));
-      rbtree_put(data->letter_lookup, "letter_I", letter_create(7));
-      rbtree_put(data->letter_lookup, "letter_K", letter_create(8));
-      rbtree_put(data->letter_lookup, "letter_L", letter_create(9));
-      rbtree_put(data->letter_lookup, "letter_M", letter_create(10));
-      rbtree_put(data->letter_lookup, "letter_N", letter_create(11));
-      rbtree_put(data->letter_lookup, "letter_P", letter_create(12));
-      rbtree_put(data->letter_lookup, "letter_Q", letter_create(13));
-      rbtree_put(data->letter_lookup, "letter_R", letter_create(14));
-      rbtree_put(data->letter_lookup, "letter_S", letter_create(15));
-      rbtree_put(data->letter_lookup, "letter_T", letter_create(16));
-      rbtree_put(data->letter_lookup, "letter_V", letter_create(17));
-      rbtree_put(data->letter_lookup, "letter_W", letter_create(18));
-      rbtree_put(data->letter_lookup, "letter_Y", letter_create(19));
+    case MEME_IO_XML_ALPH_PROTEIN:
+      data->alph = alph_protein();
       break;
-    default:
-      die("Impossible state");
+    case MEME_IO_XML_ALPH_CUSTOM:
+      data->alph_rdr = alph_reader_create();
+      alph_reader_header(data->alph_rdr, 1, name, extends_flag);
+      break;
   }
 }
 
 /*****************************************************************************
- * MEME > alphabet > letter
+ * MEME > training_set > alphabet > letter
  * Read in a identifier and symbol pair for a letter.
  ****************************************************************************/
-void mxml_letter(void *ctx, char *id, char symbol) {
-  LETTER_T *letter;
+void mxml_alphabet_letter(void *ctx, char *id, char symbol, char* aliases, char complement, char *equals, char *name, int colour) {
   CTX_T *data;
-
+  char sym[2];
   data = (CTX_T*)ctx;
-  letter = (LETTER_T*)rbtree_get(data->letter_lookup, id);
-  if (letter == NULL) { 
-    local_error(data, "\"%s\" is not a recognised "
-        "letter identifier for the %s alphabet! "
-        "The associated symbol can't be stored.\n", id, 
-         alph_name(data->alph));
-    return;
+  if (data->alph != NULL) {
+    // check that the symbol exists in the alphabet
+    if (!alph_is_concrete(data->alph, symbol)) {
+      local_error(data, "The symbol %c does not exist in the built-in alphabet %s.\n",
+          symbol, alph_name(data->alph));
+      return;
+    }
+    // Note: don't bother checking complement value as it will not be set
+  } else {
+    if (equals == NULL) {
+      alph_reader_core(data->alph_rdr, symbol, aliases, name, colour, complement);
+    } else {
+      alph_reader_ambig(data->alph_rdr, symbol, aliases, name, colour, equals);
+    }
   }
-  letter->symbol = symbol;
+  // create a mapping from the id to the symbol
+  sym[0] = symbol;
+  sym[1] = '\0';
+  if (!rbtree_make(data->letter_lookup, id, sym)) {
+    local_error(data, "The letter identifier %s has been used before.\n", id);
+  }
 }
 
 /*****************************************************************************
- * MEME > alphabet
+ * MEME > training_set > /alphabet
  * Read in the number of symbols in the alphabet and if it is nucleotide or 
  * amino-acid (RNA is apparently classed as nucleotide).
  ****************************************************************************/
 void mxml_end_alphabet(void *ctx) {
+  PARMSG_T *message;
   CTX_T *data;
   RBNODE_T *node;
-  LETTER_T *letter;
-  char *id;
+  char *id, symbol;
+  bool *exists;
+  int i;
 
   data = (CTX_T*)ctx;
-  for (node = rbtree_first(data->letter_lookup); node != NULL; node = rbtree_next(node)) {
-    id = (char*)rbtree_key(node);
-    letter = (LETTER_T*)rbtree_value(node);
-    if (letter->symbol == '\0') {
-      local_error(data, "No alphabet letter entry for \"%s\".\n", id);
+  if (data->alph == NULL) { // Custom alphabet
+    alph_reader_done(data->alph_rdr);
+    // report any errors that the alphabet reader found
+    while (alph_reader_has_message(data->alph_rdr)) {
+      message = alph_reader_next_message(data->alph_rdr);
+      if (message->severity == SEVERITY_ERROR) {
+        local_error(data, "Alphabet error: %s.\n", message->message);
+      } else {
+        local_warning(data, "Alphabet warning: %s.\n", message->message);
+      }
+      parmsg_destroy(message);
     }
+    // try to get an alphabet
+    data->alph = alph_reader_alphabet(data->alph_rdr);
+    alph_reader_destroy(data->alph_rdr);
+    data->alph_rdr = NULL;
+  } else { // legacy alphabet
+    exists = mm_malloc(sizeof(bool) * alph_size_core(data->alph));
+    // set list to false
+    for (i = 0; i < alph_size_core(data->alph); i++) exists[i] = false;
+    // check that id's were defined for all the core alphabet symbols
+    for (node = rbtree_first(data->letter_lookup); node != NULL; node = rbtree_next(node)) {
+      id = (char*)rbtree_key(node);
+      symbol = ((char*)rbtree_value(node))[0];
+      if (exists[alph_indexc(data->alph, symbol)]) {
+        // duplicate!
+        local_error(data, "The letter identifier %s is not the first to refer to symbol %c.\n", id, symbol);
+      }
+      exists[alph_indexc(data->alph, symbol)] = true;
+    }
+    // now check for missing identifiers
+    for (i = 0; i < alph_size_core(data->alph); i++) {
+      if (!exists[i]) {
+        // missing id for symbol
+        local_error(data, "The symbol %c does not have an assigned identifier.\n", alph_char(data->alph, i));
+      }
+    }
+    free(exists);
   }
+}
 
+/*****************************************************************************
+ * MEME > training_set > ambigs > letter
+ * not used in modern meme outputs
+ ****************************************************************************/
+void mxml_ambigs_letter(void *ctx, char *id, char symbol) {
+  CTX_T *data;
+  char sym[2];
+  data = (CTX_T*)ctx;
+  // create a mapping from the id to the symbol
+  sym[0] = symbol;
+  sym[1] = '\0';
+  if (!rbtree_make(data->letter_lookup, id, sym)) {
+    local_error(data, "The letter identifier %s has been used before.\n", id);
+  }
 }
 
 /*****************************************************************************
@@ -292,48 +336,58 @@ void mxml_handle_strands(void *ctx, int strands) {
  * MEME > model > background_frequencies > alphabet_array > value
  ****************************************************************************/
 void mxml_background_value(void *ctx, char *id, double freq) {
-  LETTER_T *letter;
   CTX_T *data;
+  char *symbol;
+  int index;
 
   data = (CTX_T*)ctx;
-  letter = (LETTER_T*)rbtree_get(data->letter_lookup, id);
-  if (letter == NULL) { 
-    local_error(data, "\"%s\" is not a recognised "
-        "letter identifier for the %s alphabet! "
-        "The associated background frequency can't be stored.\n", id, 
-        alph_name(data->alph));
+  symbol = (char*)rbtree_get(data->letter_lookup, id);
+  if (symbol == NULL) {
+    local_error(data, "Background for unknown letter identifier \"%s\".\n", id);
     return;
   }
-  letter->freq = freq;
+  index = alph_indexc(data->alph, symbol[0]);
+  if (index < 0) {
+    local_error(data, "Background for non-core letter %c.\n", symbol[0]);
+    return;
+  }
+  if (data->nums == NULL) {
+    data->nums = allocate_array(alph_size_core(data->alph));
+    init_array(-1, data->nums);
+  }
+  set_array_item(index, freq, data->nums); 
 }
 
 /*****************************************************************************
  * MEME > model > /background_frequencies
  ****************************************************************************/
 void mxml_end_background(void *ctx) {
-  RBNODE_T *node;
   CTX_T *data;
-  ARRAY_T *bg;
-  BOOLEAN_T missing;
-  char *id;
-  LETTER_T *letter;
-
+  int i;
+  bool error;
+  double sum, delta;
   data = (CTX_T*)ctx;
-  missing = FALSE;
-  bg = allocate_array(rbtree_size(data->letter_lookup));
-  for (node = rbtree_first(data->letter_lookup); node != NULL; node = rbtree_next(node)) {
-    id = rbtree_key(node);
-    letter = rbtree_value(node);
-    if (letter->freq == -1) {
-      local_error(data, "No alphabet letter frequency for \"%s\".\n", id);
-      missing = TRUE;
+  sum = 0;
+  error = false;
+  for (i = 0; i < get_array_length(data->nums); i++) {
+    if (get_array_item(i, data->nums) == -1) {
+      local_error(data, "Background frequency was not provided for letter %c.\n", alph_char(data->alph, i));
+      error = true;
+    } else {
+      sum += get_array_item(i, data->nums);
     }
-    set_array_item(letter->order, letter->freq, bg);
   }
-  if (missing) {
-    free_array(bg);
+  delta = sum - 1.0;
+  if (delta < 0) delta = -delta;
+  if (delta > 0.01) {
+    local_error(data, "The background frequencies summed to %f but they should sum to 1.0.\n", sum);
+    error = true;
+  }
+  if (error) {
+    free_array(data->nums);
   } else {
-    data->fscope.background = bg;
+    data->fscope.background = data->nums;
+    data->nums = NULL;
   }
 }
 
@@ -360,11 +414,13 @@ void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites,
   motif->log_evalue = log10_evalue;
   motif->evalue = pow(10.0, log10_evalue);
   // calculate alphabet size
-  motif->alph = data->alph;
+  motif->alph = alph_hold(data->alph);
   motif->flags = (data->fscope.strands == 2 ? MOTIF_BOTH_STRANDS : 0);
   // allocate matricies
-  motif->freqs = allocate_matrix(motif->length, alph_size(motif->alph, ALPH_SIZE));
-  motif->scores = allocate_matrix(motif->length, alph_size(motif->alph, ALPH_SIZE));
+  motif->freqs = allocate_matrix(motif->length, alph_size_core(motif->alph));
+  init_matrix(-1, motif->freqs);
+  motif->scores = allocate_matrix(motif->length, alph_size_core(motif->alph));
+  init_matrix(NO_SCORE, motif->scores);
   // should be set by a post processing method
   motif->complexity = -1;
   motif->trim_left = 0;
@@ -397,26 +453,8 @@ void mxml_end_motif(void *ctx) {
  ****************************************************************************/
 void mxml_start_scores(void *ctx) {
   CTX_T *data;
-  
   data = (CTX_T*)ctx;
   data->current_pos = 0;
-}
-
-/*****************************************************************************
- * MEME > motifs > motif > scores > alphabet_matrix > alphabet_array
- * Set all the scores to infinity which should be an impossible score under
- * normal circumstances. 
- ****************************************************************************/
-void mxml_start_score_pos(void *ctx) {
-  CTX_T *data;
-  RBNODE_T *node;
-  LETTER_T *letter;
-
-  data = (CTX_T*)ctx;
-  for (node = rbtree_first(data->letter_lookup); node != NULL; node = rbtree_next(node)) {
-    letter = (LETTER_T*)rbtree_value(node);
-    letter->score = NO_SCORE;
-  }
 }
 
 /*****************************************************************************
@@ -426,19 +464,27 @@ void mxml_start_score_pos(void *ctx) {
  ****************************************************************************/
 void mxml_score_value(void *ctx, char *letter_id, double score) {
   CTX_T *data;
-  LETTER_T *letter;
-
+  MATRIX_T *scores;
+  char *symbol;
+  int index;
   data = (CTX_T*)ctx;
-  letter = (LETTER_T*)rbtree_get(data->letter_lookup, letter_id);
-  if (letter == NULL) {
-    local_error(data, "Score for unknown letter identifier \"%s\".\n", letter_id);
+  scores = data->mscope.motif->scores;
+  // lookup letter ID
+  symbol = (char*)rbtree_get(data->letter_lookup, letter_id);
+  if (symbol == NULL) {
+    local_error(data, "Score is not allowed for unknown letter identifier \"%s\".\n", letter_id);
     return;
   }
-  if (letter->score != NO_SCORE) {
-    local_error(data, "Score for \"%s\" has already been set.\n", letter_id);
+  index = alph_indexc(data->alph, symbol[0]);
+  if (index < 0) {
+    local_error(data, "Score is not allowed for non-core letter %c.\n", symbol[0]);
     return;
   }
-  letter->score = score;
+  if (get_matrix_cell(data->current_pos, index, scores) != NO_SCORE) {
+    local_error(data, "Score for letter %c in position %d has already been set.\n", symbol[0], data->current_pos + 1);
+    return;
+  }
+  set_matrix_cell(data->current_pos, index, score, scores);
 }
 
 /*****************************************************************************
@@ -447,21 +493,14 @@ void mxml_score_value(void *ctx, char *letter_id, double score) {
  ****************************************************************************/
 void mxml_end_score_pos(void *ctx) {
   CTX_T *data;
-  RBNODE_T *node;
-  LETTER_T *letter;
   ARRAY_T *pos;
-  char *id;
-
+  int i;
   data = (CTX_T*)ctx;
   pos = get_matrix_row(data->current_pos, data->mscope.motif->scores);
-  for (node = rbtree_first(data->letter_lookup); node != NULL; node = rbtree_next(node)) {
-    letter = (LETTER_T*)rbtree_value(node);
-    letter = rbtree_value(node);
-    id = rbtree_key(node);
-    if (letter->score == NO_SCORE) {
-      local_error(data, "Missing score for \"%s\".\n", id);
+  for (i = 0; i < get_array_length(pos); i++) {
+    if (get_array_item(i, pos) == NO_SCORE) {
+      local_error(data, "Score for letter %c in position %d is missing.\n", alph_char(data->alph, i), i + 1);
     }
-    set_array_item(letter->order, letter->score, pos);
   }
   data->current_pos++;
 }
@@ -472,25 +511,8 @@ void mxml_end_score_pos(void *ctx) {
  ****************************************************************************/
 void mxml_start_probabilities(void *ctx) {
   CTX_T *data;
-  
   data = (CTX_T*)ctx;
   data->current_pos = 0;
-}
-
-/*****************************************************************************
- * MEME > motifs > motif > probabilities > alphabet_matrix > alphabet_array
- * Set all the probabilities to -1 to flag them as unset.
- ****************************************************************************/
-void mxml_start_probability_pos(void *ctx) {
-  CTX_T *data;
-  RBNODE_T *node;
-  LETTER_T *letter;
-
-  data = (CTX_T*)ctx;
-  for (node = rbtree_first(data->letter_lookup); node != NULL; node = rbtree_next(node)) {
-    letter = (LETTER_T*)rbtree_value(node);
-    letter->prob = -1;
-  }
 }
 
 /*****************************************************************************
@@ -500,19 +522,27 @@ void mxml_start_probability_pos(void *ctx) {
  ****************************************************************************/
 void mxml_probability_value(void *ctx, char *letter_id, double probability) {
   CTX_T *data;
-  LETTER_T *letter;
-
+  MATRIX_T *freqs;
+  char *symbol;
+  int index;
   data = (CTX_T*)ctx;
-  letter = (LETTER_T*)rbtree_get(data->letter_lookup, letter_id);
-  if (letter == NULL) {
-    local_error(data, "Probability for unknown letter identifier \"%s\".\n", letter_id);
+  freqs = data->mscope.motif->freqs;
+  // lookup letter ID
+  symbol = (char*)rbtree_get(data->letter_lookup, letter_id);
+  if (symbol == NULL) {
+    local_error(data, "Probability is not allowed for unknown letter identifier \"%s\".\n", letter_id);
     return;
   }
-  if (letter->prob != -1) {
-    local_error(data, "Probability for \"%s\" has already been set.\n", letter_id);
+  index = alph_indexc(data->alph, symbol[0]);
+  if (index < 0) {
+    local_error(data, "Probability is not allowed for non-core letter %c.\n", symbol[0]);
     return;
   }
-  letter->prob = probability;
+  if (get_matrix_cell(data->current_pos, index, freqs) != -1) {
+    local_error(data, "Probability for letter %c in position %d has already been set.\n", symbol[0], data->current_pos + 1);
+    return;
+  }
+  set_matrix_cell(data->current_pos, index, probability, freqs);
 }
 
 /*****************************************************************************
@@ -521,21 +551,14 @@ void mxml_probability_value(void *ctx, char *letter_id, double probability) {
  ****************************************************************************/
 void mxml_end_probability_pos(void *ctx) {
   CTX_T *data;
-  RBNODE_T *node;
-  LETTER_T *letter;
   ARRAY_T *pos;
-  char *id;
-
+  int i;
   data = (CTX_T*)ctx;
   pos = get_matrix_row(data->current_pos, data->mscope.motif->freqs);
-  for (node = rbtree_first(data->letter_lookup); node != NULL; node = rbtree_next(node)) {
-    letter = (LETTER_T*)rbtree_value(node);
-    letter = rbtree_value(node);
-    id = rbtree_key(node);
-    if (letter->prob == -1) {
-      local_error(data, "Missing probability for \"%s\".\n", id);
+  for (i = 0; i < get_array_length(pos); i++) {
+    if (get_array_item(i, pos) == -1) {
+      local_error(data, "Probability for letter %c in position %d is missing.\n", alph_char(data->alph, i), i + 1);
     }
-    set_array_item(letter->order, letter->prob, pos);
   }
   data->current_pos++;
 }
@@ -629,19 +652,18 @@ void* mxml_create(const char *optional_filename, int options) {
   parser->callbacks->error = mxml_error;
   parser->callbacks->start_meme = mxml_start_meme;
   parser->callbacks->start_alphabet = mxml_start_alphabet;
-  parser->callbacks->handle_alphabet_letter = mxml_letter;
+  parser->callbacks->handle_alphabet_letter = mxml_alphabet_letter;
   parser->callbacks->end_alphabet = mxml_end_alphabet;
+  parser->callbacks->handle_ambigs_letter = mxml_ambigs_letter;
   parser->callbacks->handle_strands = mxml_handle_strands;
   parser->callbacks->handle_bf_aa_value = mxml_background_value;
   parser->callbacks->end_background_frequencies = mxml_end_background;
   parser->callbacks->start_motif = mxml_start_motif;
   parser->callbacks->end_motif = mxml_end_motif;
   parser->callbacks->start_scores = mxml_start_scores;
-  parser->callbacks->start_sc_am_alphabet_array = mxml_start_score_pos;
   parser->callbacks->end_sc_am_alphabet_array = mxml_end_score_pos;
   parser->callbacks->handle_sc_am_aa_value = mxml_score_value;
   parser->callbacks->start_probabilities = mxml_start_probabilities;
-  parser->callbacks->start_pr_am_alphabet_array = mxml_start_probability_pos;
   parser->callbacks->end_pr_am_alphabet_array = mxml_end_probability_pos;
   parser->callbacks->handle_pr_am_aa_value = mxml_probability_value;
   if (options & SCANNED_SITES) {
@@ -716,6 +738,26 @@ short mxml_has_format_match(void *data) {
  * Check if the parser has found a problem with the file that has not already
  * been returned.
  ****************************************************************************/
+short mxml_has_warning(void *data) {
+  MXML_T *parser;
+  parser = (MXML_T*)data;
+  return linklst_size(parser->data->warnings) > 0;
+}
+
+/*****************************************************************************
+ * Get the next human readable warning message detailing the 
+ * problem with the file. The caller is responsible for freeing the memory.
+ ****************************************************************************/
+char* mxml_next_warning(void *data) {
+  MXML_T *parser;
+  parser = (MXML_T*)data;
+  return (char*)linklst_pop(parser->data->warnings);
+}
+
+/*****************************************************************************
+ * Check if the parser has found a problem with the file that has not already
+ * been returned.
+ ****************************************************************************/
 short mxml_has_error(void *data) {
   MXML_T *parser;
   parser = (MXML_T*)data;
@@ -743,8 +785,10 @@ MOTIF_T* mxml_next_motif(void *data) {
 
 /*****************************************************************************
  * Get the motif alphabet
+ * WARNING, does not "hold" alphabet. If users wish to keep the alphabet they
+ * must call alph_hold on it themselves.
  ****************************************************************************/
-ALPH_T mxml_get_alphabet(void *data) {
+ALPH_T* mxml_get_alphabet(void *data) {
   MXML_T *parser;
   parser = (MXML_T*)data;
   return parser->data->alph;

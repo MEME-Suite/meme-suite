@@ -409,7 +409,7 @@ int main (int argc, char *argv[])
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcat(usage, "USAGE: draw-mhmm [options] <HMM file>\n");
+  strcat(usage, "Usage: draw-mhmm [options] <HMM file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --mintrans <prob> (default=0.0)\n");

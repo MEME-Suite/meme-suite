@@ -33,7 +33,7 @@ int main (int argc, char *argv[])
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcat(usage, "USAGE: mhmm-io [options] <HMM>\n");
+  strcat(usage, "Usage: mhmm-io [options] <HMM>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     -verbosity 1|2|3|4|5 (default=2)\n");

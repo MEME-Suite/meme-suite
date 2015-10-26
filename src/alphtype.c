@@ -1,56 +1,53 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.1  2005/07/29 18:22:22  nadya
- * Initial revision
- *
- */
-
 /***********************************************************************
-*								       *
-*	MEME++							       *
-*	Copyright 1994, The Regents of the University of California    *
-*	Author: Timothy L. Bailey				       *
-*								       *
+*                                                                      *
+*       MEME++                                                         *
+*       Copyright 1994, The Regents of the University of California    *
+*       Author: Timothy L. Bailey                                      *
+*                                                                      *
 ***********************************************************************/
 
-/*	
-	alphtype <alphabet>
+/*      
+        alphtype <alphabet>
 
-	<alphabet>	MAST alphabet string
+        <alphabet>      MAST alphabet string
 
-	Prints "DNA" or "PROTEIN" if the alphabet is one of the
-	recognized ones.  Prints an error message to standard error
-	otherwise.
+        Prints "DNA" or "PROTEIN" if the alphabet is one of the
+        recognized ones.  Prints an error message to standard error
+        otherwise.
 */
-	
-#define DEFINE_GLOBALS 
-#include "macros.h"
-#include "hash_alph.h"
+        
+#include "alphabet.h"
 
-int main(
-  int argc,
-  char **argv
-)
-{
-  char *oldalph = argv[1];			/* old alphabet */
+static inline __attribute__((always_inline)) bool all_in_alph(ALPH_T *alph, const char *symbols) {
+  const char *s;
+  for (s = symbols; *s; s++) {
+    if (!alph_is_known(alph, *s)) return false;
+  }
+  return true;
+}
+
+int main(int argc, char **argv) {
+  char *symbols;
+  ALPH_T *dna_alph, *protein_alph;
 
   if (argc < 2) {
-    printf("USAGE:\n\talphtype <alphabet>\n");
+    printf("Usage:\n\talphtype <alphabet>\n");
     return 0;
   }
 
-  int *dummy[MAXASCII];
-  char *newalph = get_blast_alphabet(oldalph, dummy);
+  symbols = argv[1];
+  dna_alph = alph_dna();
+  protein_alph = alph_protein();
 
-  if (strcmp(newalph, DNAB) == 0) {
+  if (all_in_alph(dna_alph, symbols)) {
     printf("DNA\n");
-  } else if (strcmp(newalph, PROTEINB) == 0) {
+  } else if (all_in_alph(protein_alph, symbols)) {
     printf("PROTEIN\n");
   } else {
     return 1;
   }
+  alph_release(dna_alph);
+  alph_protein(protein_alph);
   return 0;
 }
   

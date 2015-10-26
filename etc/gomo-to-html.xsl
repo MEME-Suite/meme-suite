@@ -17,6 +17,7 @@
   />
   <!-- contains constant site_url and amigo_url -->
   <xsl:include href="constants.xsl"/>
+  <xsl:include href="icons.xsl"/>
   <xsl:include href="meme.css.xsl"/>
   <xsl:include href="utilities.js.xsl"/>
   <xsl:variable name="amigo_url_before" select="substring-before($amigo_url, 'GO_TERM_ID')"/>
@@ -184,7 +185,7 @@
   <xsl:template name="top">
     <div class="pad1">
       <div class="prog_logo big">
-        <img src="{$site_url}/doc/images/gomo_icon.png" alt="GOMo Logo"/>
+        <img src="{$gomo_icon.png}" alt="GOMo Logo"/>
         <h1>GOMo</h1>
         <h2>Gene Ontology for Motifs</h2>
       </div>

@@ -31,8 +31,7 @@
     <div class="indent">
       <h4>MEME Motif File</h4>
       <div class="indent">
-        <p>A motif file in one of the formats output by MEME. The MEME
-        HTML format for versions &lt; 4.4.0 is not supported.</p>
+        <p>A motif file in one of the formats output by MEME or DREME.</p>
       </div>
     </div>
 
@@ -74,6 +73,14 @@
               causes them to be replaced by the URL passed to
               <span class="popt">-url</span>.</td>
             <td>Existing URLs are kept.</td>
+          </tr>
+          <tr>
+            <td class="popt">-xalph</td><td></td>
+            <td>Convert all motifs to use the same alphabet as specified in the
+              first motif file. The alphabet specifed in the first motif file
+              must contain a superset of all the core symbols in the other
+              motif file alphabets.</td>
+            <td>All motif files must use the same alphabet.</td>
           </tr>
         </tbody>
       </table>

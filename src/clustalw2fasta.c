@@ -69,7 +69,7 @@ int main(int argc, char* argv[]) {
 
   // Define the usage message.
   char      usage[400] = "";
-  strcat(usage, "USAGE: clustalw2fasta [options] <alignment file>\n");
+  strcat(usage, "Usage: clustalw2fasta [options] <alignment file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     -nogap\n");

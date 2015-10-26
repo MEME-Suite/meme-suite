@@ -105,7 +105,7 @@ static void process_command_line(
 
   // Define the usage message.
   char *usage = 
-    "USAGE: transfac2meme [options] <matrix file>\n\n"
+    "Usage: transfac2meme [options] <matrix file>\n\n"
     "Options:\n" 
     "  -numbers print numbers instead of names as motif IDs\n"
     "  -use_acc use and print accession names instead of ID\n"
@@ -195,14 +195,6 @@ int main(int argc, char* argv[]) {
   STRING_LIST_T *id_list = NULL;
   if (options.ids_filename != NULL) {
     id_list = read_string_list_from_file(options.ids_filename);
-  }
-
-  // Read the background file
-  // TODO check default behavior
-  ARRAY_T *background = NULL;
-  if (options.bg_filename != NULL) {
-    ALPH_T alph = INVALID_ALPH;
-    background = get_file_frequencies(&alph, options.bg_filename, NULL);
   }
 
   // Open the matrix file for reading.

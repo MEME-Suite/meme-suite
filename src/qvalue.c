@@ -562,7 +562,7 @@ int main
 
   // Define the usage message.
   char      usage[400] = "";
-  strcat(usage, "USAGE: qvalue [options] <pvalues>\n");
+  strcat(usage, "Usage: qvalue [options] <pvalues>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --null <file>\n");
@@ -636,7 +636,7 @@ int main
   char* pvalue_filename = argv[option_index];
 
   // Initialize the random number generator.
-  my_srand(seed);
+  srand_mt(seed);
 
   // Make a string list to store the file contents.
   STRING_LIST_T* input_lines = NULL;

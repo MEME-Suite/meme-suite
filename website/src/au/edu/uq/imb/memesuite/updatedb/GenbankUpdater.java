@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.Alph;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.net.PrintCommandListener;
@@ -95,8 +96,8 @@ public class GenbankUpdater extends SequenceUpdater {
         if (!genomeDir.isDirectory() || genomeDir.getName().equals(".") || genomeDir.getName().equals("..")) continue;
         String id = genomeDir.getName();
         String genomePath = genomesPath + "/" + id + "/";
-        genomes.add(new GenbankGenome(releaseNumber, group, id, Alphabet.DNA, genomePath, dna));
-        genomes.add(new GenbankGenome(releaseNumber, group, id, Alphabet.PROTEIN, genomePath, protein));
+        genomes.add(new GenbankGenome(releaseNumber, group, id, AlphStd.DNA, genomePath, dna));
+        genomes.add(new GenbankGenome(releaseNumber, group, id, AlphStd.PROTEIN, genomePath, protein));
       }
     }
     return genomes;
@@ -239,7 +240,7 @@ public class GenbankUpdater extends SequenceUpdater {
     private int version;
     private String group;
     private String id;
-    private Alphabet alphabet;
+    private AlphStd alphabet;
     private String ftpPath;
     private Pattern[] ftpPattern;
     private List<RemoteSource> ftpSources;
@@ -254,7 +255,7 @@ public class GenbankUpdater extends SequenceUpdater {
     private long seqTotalLen;
 
     public GenbankGenome(int version, String group, String id,
-        Alphabet alphabet, String path, Pattern ftpPattern) {
+        AlphStd alphabet, String path, Pattern ftpPattern) {
       this.version = version;
       this.group = group;
       this.id = id;
@@ -307,8 +308,13 @@ public class GenbankUpdater extends SequenceUpdater {
     }
 
     @Override
-    public Alphabet guessAlphabet() {
+    public AlphStd guessAlphabet() {
       return alphabet;  //To change body of implemented methods use File | Settings | File Templates.
+    }
+
+    @Override
+    public boolean checkAlphabet(Alph alph) {
+      return guessAlphabet().getAlph().equals(alph);
     }
 
     @Override

@@ -35,7 +35,7 @@ typedef struct options {
   double pseudocount; // Pseudocount added to Motif PSFM.
   double output_threshold; // Maximum p-value/q-value to report.
 
-  ALPH_T alphabet;    // Alphabet specified by MEME file.
+  ALPH_T *alphabet;    // Alphabet specified by MEME file.
   THRESHOLD_TYPE threshold_type;  // Type of output threshold.
   STRING_LIST_T* selected_motifs; // Indices of requested motifs.
 

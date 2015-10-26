@@ -280,7 +280,7 @@ static void convert_to_fims
  * Set up one state in a linear HMM, given the appropriate data.
  *************************************************************************/
 static void build_linear_state
-  (ALPH_T   alph,           // alphabet
+  (ALPH_T*  alph,           // alphabet
    STATE_T  state_type,     // Type of state (START, SPACER,...)
    int      i_state,        // The state index.
    int      expected_length,// For spacers, expected length of output.
@@ -325,12 +325,12 @@ static void build_linear_state
   }
   
   /* Set up the emission distribution and a few other tidbits. */
-  a_state->emit = allocate_array(alph_size(alph, ALL_SIZE));
-  a_state->emit_odds = allocate_array(alph_size(alph, ALL_SIZE));
+  a_state->emit = allocate_array(alph_size_full(alph));
+  a_state->emit_odds = allocate_array(alph_size_full(alph));
   if (state_type == START_STATE || state_type == END_STATE) { 
     /* Start and end don't have emissions. */
     int i_alph;
-    for (i_alph = 0; i_alph < alph_size(alph, ALL_SIZE); i_alph++) {
+    for (i_alph = 0; i_alph < alph_size_full(alph); i_alph++) {
       set_array_item(i_alph, 1.0, a_state->emit);
     }
   }
@@ -440,7 +440,7 @@ void build_linear_hmm
    BOOLEAN_T fim,
    MHMM_T**  the_hmm)
 {
-  ALPH_T    alph;
+  ALPH_T*   alph;
   int       model_length; // Total number of states in the model.
   int       i_state;      // Index of the current state.
   int       i_order;      // Index within the order and spacing.
@@ -704,7 +704,7 @@ static int motif_index
   int return_value;
 
   assert(motif_num >= 0);
-  assert(motif_num <= (nmotifs + 1));
+  assert((motif_num - 1) <= nmotifs);
 
   if (motif_num == 0) return START_INDEX;
 
@@ -733,7 +733,7 @@ static int motif_index
 static void build_complete_state
   (STATE_T state_type,    // Type of state (START, SPACER,..)
    int i_state,           // State index.
-   ALPH_T alph,           // alphabet
+   ALPH_T* alph,          // alphabet
    int expected_length,   // For spacers, the expected length of output.
    ARRAY_T *freqs,        // Emission probability distrib.
    double num_sites,      // Number of sites for this emission.
@@ -793,7 +793,7 @@ static void build_complete_state
 
   // Set up the emission distribution and a few other tidbits.
   if (freqs != NULL) { // Start and end states have no emissions.
-    a_state->emit = allocate_array(alph_size(alph, ALL_SIZE));
+    a_state->emit = allocate_array(alph_size_full(alph));
     copy_array(freqs, a_state->emit);
   }
   a_state->num_sites = num_sites;
@@ -950,7 +950,7 @@ void build_complete_hmm
    BOOLEAN_T fim,
    MHMM_T **the_hmm)
 {
-  ALPH_T    alph;
+  ALPH_T*   alph;
   int motif_states; // Total length of the motifs.
   int num_spacers;  // Total number of spacer states.
   int num_states;   // Total number of states in the model.
@@ -1105,7 +1105,7 @@ void build_complete_hmm
  * Set up one state in a star HMM, given the appropriate data.
  *************************************************************************/
 static void build_star_state (
-   ALPH_T    alph,            // Type of alphabet
+   ALPH_T*   alph,            // Type of alphabet
    int       state_type,      // Type of state (START, SPACER,..)
    STATE_T   i_state,         // State index.
    int       expected_length, /* For spacers, the expected length of output. */
@@ -1124,7 +1124,7 @@ static void build_star_state (
   double in_p;			    // Probability of transition into a state 
 
   // Size of the alphabet, including ambiguity codes.
-  int full_alph_size = alph_size(alph, ALL_SIZE);
+  int full_alph_size = alph_size_full(alph);
 
   MOTIF_T *motif = NULL;
   if (i_motif != NON_MOTIF_INDEX) {
@@ -1330,7 +1330,7 @@ void build_star_hmm
    BOOLEAN_T fim,
    MHMM_T**  the_hmm)
 {
-  ALPH_T alph;
+  ALPH_T*   alph;
   int       motif_states; /* Total length of the motifs. */
   int       num_spacers;  /* Total number of spacer states. */
   int       num_states;   /* Total number of states in the model. */

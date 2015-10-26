@@ -27,223 +27,81 @@ glam2_webservice [options] <sequences>
 
 use strict;
 use warnings;
-
-use Fcntl qw(SEEK_SET);
-use File::Basename qw(fileparse);
-use File::Spec::Functions qw(tmpdir);
-use File::Temp qw(tempfile);
-use Getopt::Long;
+# load standard perl libraries
+use Getopt::Long qw(:config permute auto_help);
 use Pod::Usage;
-use Time::HiRes qw(gettimeofday tv_interval);
-
+# load custom perl libraries
 use lib qw(@PERLLIBDIR@);
-
-use ExecUtils qw(stringify_args invoke);
-use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
+use Alphabet qw(rna dna protein);
+use StatusPage qw(arg_checks arg_end opt_uploaded opt_choice opt_integer opt_number);
 use Globals;
-
-# Globals
-my $t0 = [&gettimeofday()];
 # constants
-my $tmpdir = '@TMP_DIR@';
-# use the perl default if none is supplied or the replace fails
-$tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
-
-# variables for the service invocation log
-my $log_args = stringify_args(@ARGV);
-my $log_date = loggable_date();
-my $log_file = 'glam2-log';
-
-# timeout vars
-my $timeout = $Globals::MAXTIME; # updated just before use
-my $oot = 0; #FALSE
-
-# error files
-my $messages = "messages.txt";
-
-#status page
-my $file_list;
-my @arg_errors = ();
-my $msg_list = [];
-my $program = 'GLAM2';
-my $page = 'index.html';
-my $refresh = 10;
-
+my $bin_dir = '@BINDIR@';
 # required parameters
 my $sequences;
 # option defaults
 my $alpha = 'DNA';
-my $min_seqs = undef;
-my $min_cols = undef;
-my $max_cols = undef;
-my $initial_cols = undef;
-my $runs = undef;
-my $run_no_impr = undef;
-my $del_pseudo = undef;
-my $no_del_pseudo = undef;
-my $ins_pseudo = undef;
-my $no_ins_pseudo = undef;
-my $rev_comp = 0; #FALSE
-my $embed = 0; #FALSE
-my $help = 0; #FALSE
-
-# derived defaults
-
-add_status_msg('Parsing arguments', $msg_list);
-
-# redirect stderr so we can get the error message from GetOpts
-my ($err_old, $err_tmp, $opts_ok, $opts_msg);
-open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
-$err_tmp = tempfile('GetOptions_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
+my ($min_seqs, $min_cols, $max_cols, $initial_cols, $runs, $run_no_impr,
+    $del_pseudo, $no_del_pseudo, $ins_pseudo, $no_ins_pseudo);
+my ($rev_comp, $embed) = (0, 0); #FALSE
+#status page
+my $status = new StatusPage('GLAM2', \@ARGV);
+$status->add_message('Parsing arguments');
 # parse options
-$opts_ok = GetOptions(
-  'alpha=s' => \$alpha,
-  'min_seqs=i' => \$min_seqs,
-  'min_cols=i' => \$min_cols,
-  'max_cols=i' => \$max_cols,
-  'initial_cols=i' => \$initial_cols,
-  'runs=i' => \$runs,
-  'run_no_impr=i' => \$run_no_impr,
-  'del_pseudo=f' => \$del_pseudo,
-  'no_del_pseudo=f' => \$no_del_pseudo,
-  'ins_pseudo=f' => \$ins_pseudo,
-  'no_ins_pseudo=f' => \$no_ins_pseudo,
+my @arg_errors = ();
+my $opts_ok = do {
+  local $SIG{__WARN__} = sub { push(@arg_errors, chomp($_[0])); };
+  GetOptions(
+  '<>' => arg_checks(opt_uploaded(\$sequences), arg_end()),
+  'alpha=s' => opt_choice(\$alpha, 'DNA', 'PROTEIN'),
+  'min_seqs=i' => opt_integer(\$min_seqs, 2),
+  'min_cols=i' => opt_integer(\$min_cols, 2, 300),
+  'max_cols=i' => opt_integer(\$max_cols, 2, 300),
+  'initial_cols=i' => opt_integer(\$initial_cols, 2, 300),
+  'runs=i' => opt_integer(\$runs, 1, 100),
+  'run_no_impr=i' => opt_integer(\$run_no_impr, 1, 1000000),
+  'del_pseudo=f' => opt_number(\$del_pseudo, '>', 0),
+  'no_del_pseudo=f' => opt_number(\$no_del_pseudo, '>', 0),
+  'ins_pseudo=f' => opt_number(\$ins_pseudo, '>', 0),
+  'no_ins_pseudo=f' => opt_number(\$no_ins_pseudo, '>', 0),
   'rev_comp' => \$rev_comp,
   'embed' => \$embed,
-  'help|?' => \$help
-);
-($sequences) = @ARGV;
-# display help
-pod2usage(1) if $help;
-# reset stderr and get the error message if any
-open(STDERR, ">&", $err_old) or die("Can't reset STDERR: $!");
-seek($err_tmp, 0, SEEK_SET);
-while ($opts_msg = <$err_tmp>) {
-  chomp($opts_msg);
-  push(@arg_errors, $opts_msg);
-}
-close($err_tmp);
-
-# remove any path from the files to ensure they are in this directory
-if (defined($sequences)) {
-  $sequences = fileparse($sequences);
-}
-
-# test the arguments
-if ($alpha ne 'DNA' && $alpha ne 'PROTEIN') {
-  push(@arg_errors, "Value \"$alpha\" invalid for option alpha (must be DNA or PROTEIN)");
-}
-if (defined($min_seqs)) {
-  if ($min_seqs < 2) {
-    push(@arg_errors, "Value \"$min_seqs\" invalid for option min_seqs (must be >= 2)");
-  }
-}
-if (defined($min_cols)) {
-  if ($min_cols < 2) {
-    push(@arg_errors, "Value \"$min_cols\" invalid for option min_cols (must be >= 2)");
-  } elsif ($min_cols > 300) {
-    push(@arg_errors, "Value \"$min_cols\" invalid for option min_cols (must be <= 300)");
-  }
-}
-if (defined($max_cols)) {
-  if ($max_cols > 300) {
-    push(@arg_errors, "Value \"$max_cols\" invalid for option max_cols (must be <= 300)");
-  } elsif ($max_cols < 2) {
-    push(@arg_errors, "Value \"$max_cols\" invalid for option max_cols (must be >= 2)");
-  }
-}
-if (defined($min_cols) && defined($max_cols)) {
-  if ($min_cols > $max_cols) {
-    push(@arg_errors, "Value \"$min_cols\" invalid for option min_cols (must <= max_cols $max_cols)");
-  }
+  );
+};
+# add additional error messages
+if (defined($min_cols) && defined($max_cols) && $min_cols > $max_cols) {
+  push(@arg_errors, "Value of option min_cols ($min_cols) must be <= value of option max_cols ($max_cols)");
 }
 if (defined($initial_cols)) {
-  if ($initial_cols < 2 || (defined($min_cols) && $initial_cols < $min_cols)) {
-    push(@arg_errors, "Value \"$initial_cols\" invalid for option initial_cols ".
-      "(must be >= the minimum columns or 2 if that is unset)");
-  } elsif ($initial_cols > 300 || (defined($max_cols) && $initial_cols > $max_cols)) {
-    push(@arg_errors, "Value \"$initial_cols\" invalid for option initial_cols ".
-      "(must be <= the maximum columns or 300 if that is unset)");
+  if (defined($min_cols) && $initial_cols < $min_cols) {
+    push(@arg_errors, "Value of option initial_cols ($initial_cols) must be >= value of option min_cols ($min_cols)") ;
+  } elsif (defined($max_cols) && $initial_cols > $max_cols) {
+    push(@arg_errors, "Value of option initial_cols ($initial_cols) must be <= value of option max_cols ($max_cols)");
   }
 }
-if (defined($runs)) {
-  if ($runs < 1) {
-    push(@arg_errors, "Value \"$runs\" invalid for option runs (must be >= 1)");
-  } elsif ($runs > 100) {
-    push(@arg_errors, "Value \"$runs\" invalid for option runs (must be <= 100)");
-  }
-}
-if (defined($run_no_impr)) {
-  if ($run_no_impr < 1) {
-    push(@arg_errors, "Value \"$run_no_impr\" invalid for option runs_no_impr (must be >= 1)");
-  } elsif ($run_no_impr > 1000000) {
-    push(@arg_errors, "Value \"$run_no_impr\" invalid for option runs_no_impr (must be <= 1000000)");
-  }
-}
-if (defined($del_pseudo)) {
-  if ($del_pseudo <= 0) {
-    push(@arg_errors, "Value \"$del_pseudo\" invalid for option del_pseudo (must be > 0)");
-  }
-}
-if (defined($no_del_pseudo)) {
-  if ($no_del_pseudo <= 0) {
-    push(@arg_errors, "Value \"$no_del_pseudo\" invalid for option no_del_pseudo (must be > 0)");
-  }
-}
-if (defined($ins_pseudo)) {
-  if ($ins_pseudo <= 0) {
-    push(@arg_errors, "Value \"$ins_pseudo\" invalid for option ins_pseudo (must be > 0)");
-  }
-}
-if (defined($no_ins_pseudo)) {
-  if ($no_ins_pseudo <= 0) {
-    push(@arg_errors, "Value \"$no_ins_pseudo\" invalid for option no_ins_pseudo (must be > 0)");
-  }
-}
-
-unless (defined($sequences)) {
-  push(@arg_errors, "No sequences provided");
-} elsif (not is_safe_name($sequences)) {
-  push(@arg_errors, "Sequences file \"$sequences\" does not fit allowed file name pattern.");
-} elsif (not -e $sequences) {
-  push(@arg_errors, "Sequences file \"$sequences\" does not exist");
-}
-
-$opts_ok = 0 if (scalar(@arg_errors) > 0);
+push(@arg_errors, "No sequences provided.") unless defined $sequences;
+# display the error messages both to the status page and stdout
 foreach my $arg_error (@arg_errors) {
   print STDERR $arg_error, "\n";
-  add_status_msg($arg_error, $msg_list);
+  $status->add_message($arg_error);
 }
-
+$opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
-$file_list = [
-    {file => 'glam2.html', desc => 'GLAM2 html output'},
-    {file => 'glam2.txt', desc => 'GLAM2 txt output'},
-    {file => 'glam2.meme', desc => 'GLAM2 output as MEME text format'}, 
-    {file => $sequences, desc => 'Input sequences'}, 
-];
-
-if ($opts_ok) {
-  add_status_msg('Arguments ok', $msg_list);
-} else {
-  add_status_msg("Error parsing arguments", $msg_list);
-}
-
-update_status($page, $program, ($opts_ok ? $refresh : 0), $file_list, 
-    $msg_list, ($opts_ok ? "Starting" : "Error"));
-
+$status->add_file('html', 'glam2.html', 'GLAM2 HTML output');
+$status->add_file('text', 'glam2.txt', 'GLAM2 text output');
+$status->add_file('meme', 'glam2.meme', 'GLAM2 output as MEME text format');
+$status->add_file('seqs', $sequences, 'Input sequences');
+$status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
+$status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments
 unless ($opts_ok) {
-  write_invocation_log($log_file, $log_date, $log_args);
+  $status->write_log();
   pod2usage(2);
 }
-
 # Run GLAM2
 my @glam2_args = ('-Q', '-O', '.');
 push(@glam2_args, '-M') if $embed;
-# TODO embed address and description
-push(@glam2_args, '-2') if ($rev_comp);
+push(@glam2_args, '-2') if ($alpha eq 'DNA' && $rev_comp);
 push(@glam2_args, '-z', $min_seqs) if (defined($min_seqs));
 push(@glam2_args, '-a', $min_cols) if (defined($min_cols));
 push(@glam2_args, '-b', $max_cols) if (defined($max_cols));
@@ -255,53 +113,9 @@ push(@glam2_args, '-E', $no_del_pseudo) if (defined($no_del_pseudo));
 push(@glam2_args, '-I', $ins_pseudo) if (defined($ins_pseudo));
 push(@glam2_args, '-J', $no_ins_pseudo) if (defined($no_ins_pseudo));
 push(@glam2_args, ($alpha eq 'DNA' ? 'n' : 'p'), $sequences);
-
-add_status_msg('Starting glam2<br><code>' . stringify_args('glam2', @glam2_args) . '</code>', $msg_list);
-
-update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
-
-my ($time, $status_code);
-# run the program
-$timeout = $Globals::MAXTIME - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
-$status_code = invoke(
-  PROG => 'glam2', 
-  ARGS => \@glam2_args, 
-  BIN => '@BINDIR@', 
-  ALL_FILE => $messages, 
-  TIME => \$time,
-  TIMEOUT => $timeout,
-  OOT => \$oot);
-
-my $status_msg;
-if ($oot) {
-  $status_msg = "Ran out of time! Stopping glam2.";
-  add_status_msg($status_msg, $msg_list);
-  print STDERR $status_msg;
-}
-if ($status_code != 0 || $oot) {
-  if ($status_code == -1) {
-    $status_msg = "glam2 failed to run";
-  } elsif ($status_code & 127) {
-    $status_msg = "glam2 process died with signal " . 
-        ($status_code & 127) . ", " . 
-        (($status_code & 128) ? 'with' : 'without') . " coredump";
-  } else {
-    $status_msg = "glam2 exited with error code " . ($status_code >> 8);
-  }
-  print STDERR $status_msg;
-  push(@{$file_list}, {file => $messages, desc => 'Error Messages'});
-} else {
-  $status_msg = 'glam2 ran successfully in ' . 
-      (int($time * 100 + 0.5) / 100) . ' seconds';
-  push(@{$file_list}, {file => $messages, desc => 'Warning Messages'});
-}
-add_status_msg($status_msg, $msg_list);
-
-update_status($page, $program, 0, $file_list, $msg_list, 
-    ($status_code ? "Error" : "Done"));
-
-
-write_invocation_log($log_file, $log_date, $log_args);
-exit(1) if ($status_code || $oot);
+$status->run(PROG => 'glam2', BIN => $bin_dir, ARGS => \@glam2_args);
+# done
+$status->add_message("Done");
+$status->update();
+$status->write_log();
 1;
-

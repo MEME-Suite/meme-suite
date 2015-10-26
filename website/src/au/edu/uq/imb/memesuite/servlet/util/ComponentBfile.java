@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.data.Background;
 import au.edu.uq.imb.memesuite.data.NamedFileDataSource;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -26,7 +26,6 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramRequire;
  */
 public class ComponentBfile extends PageComponent {
   private HTMLTemplate tmplBgFile;
-  private EnumSet<Alphabet> alphabets;
   private String prefix;
   private String fieldName; // for feedback
   private String registerFn;
@@ -43,7 +42,6 @@ public class ComponentBfile extends PageComponent {
     prefix = getText(info, "prefix", "bfile");
     fieldName = getText(info, "description", "background");
     registerFn = getText(info, "register", "nop");
-    alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.of(Alphabet.DNA, Alphabet.PROTEIN));
     allowZeroOrderBackgrounds = info.containsSubtemplate("enable_zero_order");
     allowHighOrderBackgrounds = info.containsSubtemplate("enable_high_order");
     allowMemeBackgrounds = info.containsSubtemplate("enable_meme");
@@ -90,11 +88,6 @@ public class ComponentBfile extends PageComponent {
     try {
       jsonWr.start();
       jsonWr.property("field", fieldName);
-      jsonWr.property("alphabets");
-      jsonWr.startObject();
-      for (Alphabet alphabet : this.alphabets)
-        jsonWr.property(alphabet.name(), true);
-      jsonWr.endObject();
       jsonWr.property("file_max", 1 << 20);
       jsonWr.end();
     } catch (IOException e) {
@@ -111,7 +104,7 @@ public class ComponentBfile extends PageComponent {
     return tmplBgFile.getSubtemplate("help").toSub();  // generated code
   }
 
-  public Background getBfile(EnumSet<Alphabet> restrictedAlphabets, FileCoord.Name name,
+  public Background getBfile(EnumSet<AlphStd> restrictedAlphabets, FileCoord.Name name,
         HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
     // first determine if we're using a file, a generated background or the pre-generated background from the NRDB
     String source = paramRequire(request, prefix + "_source");

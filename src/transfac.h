@@ -12,6 +12,7 @@ typedef struct transfac_motif TRANSFAC_MOTIF_T;
  * Allocate memory for a transfac motif
  ***********************************************************************/
 TRANSFAC_MOTIF_T *new_transfac_motif(
+  ALPH_T *alph,
   const char *accession,
   const char *id,
   const char *name,

@@ -13,10 +13,11 @@
 #define MOTIF_SPEC_H
 
 struct motif_t {
+  int idx; // The motif loading index.
   char id[MAX_MOTIF_ID_LENGTH+2]; // The motif ID. First character is strand [+-?]
   char id2[MAX_MOTIF_ID_LENGTH+1]; // The motif secondary ID (for Tomtom).
   int length;         // The length of the motif.
-  ALPH_T alph;        // The alphabet of the motif.
+  ALPH_T* alph;       // The alphabet of the motif.
   int flags;          // A bitfield of flags
   double evalue;      // E-value associated with this motif.
   double log_evalue;  // log of E-value associated with this motif.
@@ -31,6 +32,14 @@ struct motif_t {
 
 #define MOTIF_HAS_AMBIGS 1
 #define MOTIF_BOTH_STRANDS 2
+#define MOTIF_RESERVED_FLAGS 2
+
+/***********************************************************************
+ * Allocate memory for a MEME motif and initialize from score and
+ * frequency matrices.
+ ***********************************************************************/
+MOTIF_T* allocate_motif
+  (char *id, char *id2, ALPH_T *alph, MATRIX_T* freqs, MATRIX_T* scores);
 
 /***********************************************************************
  * Set the motif id.
@@ -52,6 +61,11 @@ void set_motif_id2
 void set_motif_strand
   (char strand,
    MOTIF_T *motif);
+
+/***********************************************************************
+ * Set the site count of a motif
+ ***********************************************************************/
+void set_motif_nsites(MOTIF_T* motif, int num_sites);
 
 /***********************************************************************
  * Set the url of a motif

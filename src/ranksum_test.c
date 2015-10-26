@@ -232,7 +232,8 @@ int ranksum_data_cmp(const void *v1, const void *v2)
   } else if (diff > 0.0){
   	  return -1;
   } else {
-  	  return 0;
+  	  //return 0;
+  	  return(s1 < s2 ? 1 : 0);	// resolve ties
   }
 }
 
@@ -625,7 +626,7 @@ int main
 
   // Define the usage message.
   char      usage[400] = "";
-  strcat(usage, "USAGE: ranksum_test [options] <n> <p> <r>\n");
+  strcat(usage, "Usage: ranksum_test [options] <n> <p> <r>\n");
   strcat(usage, "\n");
   strcat(usage, "   <n> number of samples \n");
   strcat(usage, "   <p> number of positives\n");

@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.Alph;
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.io.IOUtils;
@@ -475,8 +476,13 @@ public class RsatUpdater extends SequenceUpdater {
     }
 
     @Override
-    public Alphabet guessAlphabet() {
-      return Alphabet.DNA;
+    public AlphStd guessAlphabet() {
+      return AlphStd.DNA;
+    }
+
+    @Override
+    public boolean checkAlphabet(Alph alph) {
+      return guessAlphabet().getAlph().equals(alph);
     }
 
     @Override

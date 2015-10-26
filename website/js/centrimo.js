@@ -1,4 +1,5 @@
 
+var alphabet = null;
 var sequences = null;
 var control_sequences = null;
 var motifs = null;
@@ -6,10 +7,22 @@ var background = null;
 
 function register_component(id, element, controler) {
   "use strict";
-  if (id == "sequences") {
+  if (id == "alphabet") {
+    alphabet = controler;
+    element.addEventListener("alphabet_changed", function (e) {
+      if (sequences != null) sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+      if (control_sequences != null) control_sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+    }, false);
+  } else if (id == "sequences") {
     sequences = controler;
+    if (alphabet != null) {
+      sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
   } else if (id == "control_sequences") {
     control_sequences = controler;
+    if (alphabet != null) {
+      control_sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
   } else if (id == "motifs") {
     motifs = controler;
   } else if (id == "background") {
@@ -19,22 +32,24 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabet;
+  var alphs = null;
+  if (alphabet != null) {
+    alphs = alphabet.get_alphabets();
+  }
   if (sequences != null) {
-    if (!sequences.check()) return false;
-    alphabet = sequences.get_alphabet();
-  } else {
-    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
   }
-  if ($("compare_on").checked) {
-    if (control_sequences != null && !control_sequences.check(alphabet)) return false;
+  if ($("compare_on").checked && control_sequences != null) {
+    if (!control_sequences.check(alphs)) return false;
+    if (alphs == null) alphs = control_sequences.get_alphabets();
   }
-  if (motifs != null && !motifs.check(alphabet)) return false;
+  if (motifs != null && !motifs.check(alphs)) return false;
   if (!check_job_details()) return false;
   if (!check_num_value("minimum score threshold", "min_score", null, null, 5)) return false;
   if (!check_int_value("maximum region width", "max_region", 0, null, 200)) return false;
   if (!check_num_value("E-value threshold", "evalue_threshold", 0, null, 10)) return false;
-  if (background != null && !background.check(alphabet)) return false;
+  if (background != null && !background.check(alphs)) return false;
   return true;
 }
 

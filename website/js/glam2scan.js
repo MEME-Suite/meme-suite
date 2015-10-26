@@ -14,13 +14,13 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabet = AlphType.UNKNOWN;
-  if (glam2motifs != null) {
-    if (!glam2motifs.check()) return false;
-    alphabet = glam2motifs.get_alphabet();
+  if (glam2motifs == null || sequences == null) {
+    alert("A Javascript error occurred - please try clearing the cache and refreshing the page." +
+        " If the problem persists then contact the support email for a solution.");
+    return false;
   }
-  if (alphabet == AlphType.UNKNOWN) alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
-  if (sequences != null && !sequences.check(alphabet)) return false;
+  if (!glam2motifs.check()) return false;
+  if (!sequences.check(glam2motifs.get_alphabets())) return false;
   if (!check_job_details()) return false;
   if (!check_int_value("number of alignments", "alignments", 1, 200, 25)) return false;
   return true;

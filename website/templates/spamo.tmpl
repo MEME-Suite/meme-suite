@@ -13,6 +13,7 @@
     <script src="../doc/js/motif_logo.js"></script>
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/site.js"></script>
+    <script src="../js/alphabet_parser.js"></script>
     <script src="../js/fasta-debug.js"></script>
     <script src="../js/motif_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
@@ -25,16 +26,21 @@
       <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
       DNA sequences or paste in actual <a href="../doc/fasta-format.html"
       >FASTA formatted</a> DNA sequences to analyse motif spacings.</p>
+      <p>For ChIP-seq peaks, the best approach is 500bp sequences centered
+	on the peak summit (or on the peak center if the peak-caller does not
+	report the peak summit.)</p>
       <p>The sequences you input should all be the same length.
         The sequences should be at least 400bp long, and 500bp is recommended.
         See the <a href="http://meme-suite.org/meme-software/example-datasets/Klf1.fna"
         >example DNA sequences</a> which were used to create the <a
         href="../doc/examples/spamo_example_output_files/spamo.html">sample output</a>
       to get an idea of input that works well for SpaMo.</p>
-      <p>It is highly recommended that you mask repeats in your DNA sequences
-      by converting them to the letter 'N'.  This can be done using the 
-      <a href='http://www.repeatmasker.org'>repeat-masker program</a> and can
-      also be requested when genomic sequences are downloaded using the
+      <p>Sometimes it is helpful if you mask repeats in your DNA sequences
+      by converting them to the letter 'N', but SpaMo will also automatically remove
+      sequences that are too similar to each other.  You can repeat-mask
+      your sequences by using the 
+      <a href='http://www.repeatmasker.org'>repeat-masker program</a> or you can
+      request repeat-masked sequences when you download genomic sequences using the
       <a href="http://genome.ucsc.edu">UCSC Genome Table Browser</a> or 
       <a href="https://main.g2.bx.psu.edu">Galaxy</a>.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
@@ -97,7 +103,7 @@
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
           <!--{title}-->Input the sequences<!--{/title}-->
-          <!--{subtitle}-->Enter repeat-masked DNA sequences in which you want to analyse motif spacings.<!--{/subtitle}-->
+          <!--{subtitle}-->Enter DNA sequences in which you want to analyze motif spacings.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{register}-->register_component<!--{/register}-->

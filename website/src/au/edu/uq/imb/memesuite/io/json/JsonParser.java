@@ -151,11 +151,7 @@ public class JsonParser {
         if (data.charAt(i) != word.charAt(i)) return false;
       }
       char c = data.charAt(word.length());
-      if (Character.isWhitespace(c) || c == ',' || c == ']' || c == '}') {
-        return true;
-      } else {
-        return false;
-      }
+      return Character.isWhitespace(c) || c == ',' || c == ']' || c == '}';
     }
     public void process(CharBuffer data) {
       while (data.hasRemaining()) {
@@ -203,9 +199,9 @@ public class JsonParser {
    * Parse a JSON number token.
    */
   private class NumberTokenizer implements Tokenizer {
-    private Pattern numberEnd = Pattern.compile("[\\s,\\]\\}]");
+    private Pattern numberEnd = Pattern.compile("[]},]|\\s");
     private Pattern numberPattern = Pattern.compile(
-        "^(-?(?:0|[1-9]\\d*)(\\.\\d+)?(?:[eE][\\+\\-]?\\d+)?)[\\s,\\]\\}]");
+        "^(-?(?:0|[1-9]\\d*)(\\.\\d+)?([eE][+-]?\\d+)?)(?:[]},]|\\s)");
     public void process(CharBuffer data) {
       // look to see if there is something that could end a number in the buffer
       if (numberEnd.matcher(data).find()) {
@@ -213,7 +209,7 @@ public class JsonParser {
         if (m.find()) {
           JsonToken token;
           // found the complete number! Read it!
-          if (m.group(2) == null) {
+          if (m.group(2) == null && m.group(3) == null) {
             long value = Long.parseLong(m.group(1));
             token = new JsonToken(value);
           } else {
@@ -251,6 +247,7 @@ public class JsonParser {
           return;
         } else if (c == '\\') {
           JsonParser.this.tokenizer = JsonParser.this.STRING_ESCAPE;
+          return;
         } else {
           JsonParser.this.store.append(c);
         }

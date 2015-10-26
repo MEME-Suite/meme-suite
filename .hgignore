@@ -44,7 +44,7 @@ syntax: regexp
 
 # dir: doc/examples
 ^doc/examples/examples\.mk$
-^doc/examples/(ame|centrimo|dreme|fimo|glam2|glam2scan|gomo|mast|mcast|meme|memechip|spamo|tomtom)_example_output_files/.*$
+^doc/examples/(ame|centrimo|dreme|fimo|glam2|glam2scan|gomo|mast|mcast|meme|memechip|motiph|spamo|tomtom)_example_output_files/.*$
 ^doc/examples/examples\.tgz$
 
 # dir: doc/js
@@ -62,6 +62,7 @@ syntax: regexp
 ^etc/constants\.js$
 # generated XSL files
 ^etc/constants\.xsl$
+^etc/icons\.xsl$
 # wrapped XSL files
 ^etc/.*\.(js|css)\.xsl$
 # generated webservice configs
@@ -70,6 +71,8 @@ syntax: regexp
 ^etc/meme\.doc$
 # testing data files
 ^etc/.*_data.js$
+# generated from template.eps
+^etc/motif_logo_template\.js$
 # logging configuration
 logging.conf
 
@@ -78,19 +81,21 @@ logging.conf
 ^scripts/.*2meme$
 ^scripts/MemeWebUtils\.pm$
 ^scripts/Globals\.pm$
+^scripts/StatusPage\.pm$
 ^scripts/ama-qvalues$
 ^scripts/cat_max$
 ^scripts/centrimo-plots$
 ^scripts/compare_dates$
 ^scripts/convert2html\.pl$
 ^scripts/dreme$
+^scripts/dreme_xml_to_html$
+^scripts/dreme_xml_to_txt$
 ^scripts/fasta-center$
 ^scripts/fasta-dinucleotide-shuffle(\.py)?$
 ^scripts/fasta-fetch$
 ^scripts/fasta-hamming-enrich(\.py)?$
 ^scripts/fasta-make-index$
 ^scripts/fasta-most$
-^scripts/fasta-shuffle-letters$
 ^scripts/fasta-subsample$
 ^scripts/fasta-unique-names$
 ^scripts/get_db_csv$
@@ -100,9 +105,9 @@ logging.conf
 ^scripts/hart2meme-bkg$
 ^scripts/hartemink2psp$
 ^scripts/lrun$
-^scripts/meme$
+^scripts/mast_xml_to_html$
+^scripts/mast_xml_to_txt$
 ^scripts/meme-chip$
-^scripts/meme-get-motif$
 ^scripts/meme-rename$
 ^scripts/meme_xml_to_html$
 ^scripts/mhmm2html$
@@ -110,6 +115,7 @@ logging.conf
 ^scripts/rsat-retrieve-seq$
 ^scripts/rsat-supported-organisms$
 ^scripts/texit$
+^scripts/tomtom_xml_to_html$
 ^scripts/update-plot-usage$
 ^scripts/update-sequence-db$
 
@@ -125,7 +131,13 @@ logging.conf
 ^src/.*\.o$
 ^src/.*\.Po$
 ^src/.*\.Plo$
+# tests
+^src/unit-tests/check-hmm-convert\.txt$
+^src/unit-tests/check-hmm\.txt$
+^src/unit-tests/check-hmm\.xml$
+^src/unit-tests/unittests
 # programs
+^src/alph-in$
 ^src/alphtype$
 ^src/ama$
 ^src/ame$
@@ -140,6 +152,7 @@ logging.conf
 ^src/create-priors$
 ^src/draw-mhmm$
 ^src/fasta-get-markov$
+^src/fasta-shuffle-letters$
 ^src/fasta-io$
 ^src/filters/dust/dust$
 ^src/filters/purge/purge$
@@ -160,20 +173,23 @@ logging.conf
 ^src/mast$
 ^src/mast2txt$
 ^src/mcast$
+^src/meme-get-motif$
 ^src/meme-xml-html$
+^src/meme2alph$
+^src/meme2meme$
 ^src/meme2images$
 ^src/mhmm$
 ^src/mhmm-io$
 ^src/mhmme$
 ^src/mhmms$
 ^src/mhmmscan$
+^src/motif-shuffle-columns$
 ^src/motiph$
 ^src/parallel/meme$
 ^src/pmp_bf$
 ^src/qvalue$
 ^src/ramen$
 ^src/ranksum_test$
-^src/readseq$
 ^src/reconcile-tree-alignment$
 ^src/reduce-alignment$
 ^src/remove-alignment-gaps$
@@ -181,6 +197,7 @@ logging.conf
 ^src/spamo$
 ^src/tomtom$
 ^src/tree$
+^src/xlate-in$
 ^src/xsltproc_lite$
 
 # dir: tests

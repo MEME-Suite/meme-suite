@@ -53,6 +53,7 @@ void combine_strands(
 
 
 extern void create_lmotif (
+  ALPH_T *alph,
   char *seed_str,    ///< The seed as a string
   int lmap[MAXALPH][MAXALPH], ///< Matrix representing a seq-to-theta mapping fn
   int *lmotif[MAXSITE], ///< The resulting lmotif - OUT
@@ -62,7 +63,7 @@ extern void create_lmotif (
 
 extern void init_lmotif(
   int w,             ///< width of site
-  char *res,         ///< (encoded) letters of subsequence
+  uint8_t *res,         ///< (encoded) letters of subsequence
   int *theta_1[MAXSITE], ///< theta_1
   int lmap[MAXALPH][MAXALPH] ///< matrix of frequency vectors
 );

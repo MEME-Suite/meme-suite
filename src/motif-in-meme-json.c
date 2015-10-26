@@ -1,11 +1,21 @@
 
 
 #include "json-checker.h"
+#include "alph-in.h"
 #include "linked-list.h"
 #include "motif-in-flags.h"
 #include "motif-in-meme-json.h"
 #include "motif-spec.h"
 #include "string-builder.h"
+
+typedef struct {
+  char symbol;
+  char complement;
+  char *comprise;
+  char *name;
+  int colour;
+  char *aliases;
+} SYM_T;
 
 typedef struct meme_data DATA_T;
 struct meme_data {
@@ -14,11 +24,16 @@ struct meme_data {
   int options_returned;
   int version[3];
   int strands;
+  int alph_ncore;
+  int alph_flags;
+  char *alph_name;
+  SYM_T alph_sym;
   char *release;
-  ALPH_T alphabet;
+  ALPH_T* alphabet;
   ARRAY_T *background;
   ARRAYLST_T *scanned_sites;
   int format_match;
+  LINKLST_T *warnings;
   LINKLST_T *errors;
   LINKLST_T *motifs;
 };
@@ -53,17 +68,33 @@ static void error(void *user_data, char *format, ...) {
   va_end(ap);
 }
 
+static void warning(void *user_data, char *format, ...) {
+  DATA_T *data;
+  va_list  argp;
+  int len;
+  char dummy[1], *msg;
+  data = (DATA_T*)user_data;
+  va_start(argp, format);
+  len = vsnprintf(dummy, 1, format, argp);
+  va_end(argp);
+  msg = mm_malloc(sizeof(char) * (len + 1));
+  va_start(argp, format);
+  vsnprintf(msg, len + 1, format, argp);
+  va_end(argp);
+  linklst_add(msg, data->warnings);
+}
+
 /*****************************************************************************
  * callbacks
  ****************************************************************************/
 bool mhtml2_program(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
-  if (strcmp(value, "MEME") != 0) {
-    error(user_data, "Property \"program\" is not set to MEME.");
-    return false;
-  } else {
+  if (strcmp(value, "MEME") == 0 || strcmp(value, "dreme") == 0) {
     // by this point we're pretty sure we've got the right parser
     ((DATA_T*)user_data)->format_match = 3;
     return true;
+  } else {
+    error(user_data, "Property \"program\" is not set to MEME or dreme.");
+    return false;
   }
 }
 
@@ -90,11 +121,188 @@ bool mhtml2_release(void *user_data, void *owner, const char *property, const ch
   return true;
 }
 
+bool mhtml2_alph_name(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
+  ((DATA_T*)user_data)->alph_name = strdup(value);
+  return true;
+}
+
+bool mhtml2_alph_extends(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
+  DATA_T* data;
+  data = (DATA_T*)user_data;
+  if (strcmp("rna", value) == 0) {
+    data->alph_flags = ALPH_FLAG_EXTENDS_RNA;
+  } else if (strcmp("dna", value) == 0) {
+    data->alph_flags = ALPH_FLAG_EXTENDS_DNA;
+  } else if (strcmp("protein", value) == 0) {
+    data->alph_flags = ALPH_FLAG_EXTENDS_PROTEIN;
+  } else {
+    error(data, "The alphabet extends string is not a standard alphabet.");
+    return false;
+  }
+  return true;
+}
+
+bool mhtml2_alph_ncore(void *user_data, void *object, const char *property, long double value) {
+  ((DATA_T*)user_data)->alph_ncore = (int)value;
+  return true;
+}
+
 bool mhtml2_alph_symbols(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
   DATA_T* data;
   data = (DATA_T*)owner;
   data->alphabet = alph_type(value, value_len);
-  return data->alphabet != INVALID_ALPH;
+  return data->alphabet != NULL;
+}
+bool mhtml2_alph_symbols2(void *user_data, void *object, const char *property, void *value) {
+  DATA_T* data;
+  data = (DATA_T*)user_data;
+  data->alphabet = (ALPH_T*)value;
+  return data->alphabet != NULL;
+}
+
+/*
+ * Create the alphabet reader
+ */
+void* mhtml2_alph_start(void* user_data, void* owner, const int *index) {
+  DATA_T *data;
+  ALPH_READER_T *reader;
+  data = (DATA_T*)user_data;
+  if (data->alph_ncore == 0) {
+    error(data, "The alphabet property ncore was not specified before the symbols.");
+  }
+  reader = alph_reader_create();
+  alph_reader_header(reader, 1, data->alph_name, data->alph_flags);
+  return reader;
+}
+/*
+ * Finish with the alphabet reader and return the ALPH_T
+ */
+void* mhtml2_alph_end(void* user_data, void* owner, void* self) {
+  ALPH_T *alph;
+  ALPH_READER_T *reader;
+  DATA_T* data;
+  PARMSG_T *msg;
+  data = (DATA_T*)owner;
+  reader = (ALPH_READER_T*)self;
+  alph_reader_done(reader);
+  while (alph_reader_has_message(reader)) {
+    msg = alph_reader_next_message(reader);
+    if (msg->severity == SEVERITY_ERROR) {
+      error(data, "Alphabet error: %s.", msg->message);
+    } else {
+      warning(data, "Alphabet warning: %s.", msg->message);
+    }
+    parmsg_destroy(msg);
+  }
+  alph = alph_reader_alphabet(reader);
+  if (alph == NULL) {
+    error(data, "Failed to determine the alphabet.");
+  }
+  alph_reader_destroy(reader);
+  return alph;
+}
+
+/*
+ * Free the alphabet reader.
+ */
+void mhtml2_alph_abort(void* self) {
+  alph_reader_destroy((ALPH_READER_T*)self);
+}
+
+/*
+ * Add a symbol entry to the alphabet
+ */
+bool mhtml2_alph_entry(void *user_data, void *list, const int *index, void *value) {
+  DATA_T *data;
+  ALPH_READER_T *reader;
+  SYM_T *sym;
+  char *alias_p, sym_comprise[2];
+  data = (DATA_T*)user_data;
+  reader = (ALPH_READER_T*)list;
+  sym = (SYM_T*)value;
+  if (index[0] < data->alph_ncore) {
+    // core symbol
+    alph_reader_core(reader, sym->symbol, sym->aliases, sym->name, sym->colour, sym->complement);
+  } else {
+    // ambiguous symbol
+    if (sym->comprise != NULL) {
+      alph_reader_ambig(reader, sym->symbol, sym->aliases, sym->name, sym->colour, sym->comprise);
+    } else {
+      error(data, "Alphabet ambiguous symbol %c requires attribute \"equals\".", sym->symbol);
+      return false;
+    }
+  }
+  return true;
+}
+
+void* mhtml2_alph_sym_reset(void* user_data, void* owner, const int *index) {
+  DATA_T *data;
+  SYM_T *sym;
+  data = (DATA_T*)user_data;
+  sym = &(data->alph_sym);
+  sym->symbol = '\0';
+  sym->complement = '\0';
+  if (sym->comprise) free(sym->comprise);
+  sym->comprise = NULL;
+  if (sym->name) free(sym->name);
+  sym->name = NULL;
+  sym->colour = -1;
+  if (sym->aliases) free(sym->aliases);
+  sym->aliases = NULL;
+  return sym;
+}
+
+bool mhtml2_alph_sym_symbol(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
+  DATA_T *data;
+  SYM_T *sym;
+  data = (DATA_T*)user_data;
+  sym = (SYM_T*)owner;
+  if (value_len == 1) {
+    sym->symbol = value[0];
+    return true;
+  } else {
+    error(data, "The alphabet symbol should be exactly one character.");
+    return false;
+  }
+}
+bool mhtml2_alph_sym_name(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
+  ((SYM_T*)owner)->name = strdup(value);
+  return true;
+}
+bool mhtml2_alph_sym_colour(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
+  DATA_T *data;
+  SYM_T *sym;
+  char *end;
+  data = (DATA_T*)user_data;
+  sym = (SYM_T*)owner;
+  sym->colour = strtol(value, &end, 16);
+  if (value_len == 6 && value != end && *end == '\0') {
+    return true;
+  } else {
+    error(data, "The alphabet symbol colour must be 6 hexadecimal digits.");
+    return false;
+  }
+}
+bool mhtml2_alph_sym_complement(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
+  DATA_T *data;
+  SYM_T *sym;
+  data = (DATA_T*)user_data;
+  sym = (SYM_T*)owner;
+  if (value_len == 1) {
+    sym->complement = value[0];
+    return true;
+  } else {
+    error(data, "The alphabet symbol complement should be exactly one character.");
+    return false;
+  }
+}
+bool mhtml2_alph_sym_equals(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
+  ((SYM_T*)owner)->comprise = strdup(value);
+  return true;
+}
+bool mhtml2_alph_sym_aliases(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
+  ((SYM_T*)owner)->aliases = strdup(value);
+  return true;
 }
 
 bool mhtml2_alph_strands(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
@@ -107,14 +315,21 @@ bool mhtml2_alph_strands(void *user_data, void *owner, const char *property, con
   } else if (strcmp("none", value) == 0) {
     data->strands = 0;
   } else {
-    error(data, "The alphabet strands value should be either \"both\", "
+    error(data, "The strands value should be either \"both\", "
         "\"forward\" or \"none\".");
     return false;
   }
   return true;
 }
 
-bool mhtml2_freqs(void *user_data, void *owner, const char *property, void *value) {
+bool mhtml2_alph_revcomp(void *user_data, void *owner, const char *property, bool value) {
+  DATA_T* data;
+  data = (DATA_T*)owner;
+  data->strands = (value ? 2 : 1);
+  return true;
+}
+
+bool mhtml2_bgfreqs(void *user_data, void *owner, const char *property, void *value) {
   DATA_T* data;
   data = (DATA_T*)owner;
   data->background = (ARRAY_T*)value;
@@ -124,14 +339,11 @@ bool mhtml2_freqs(void *user_data, void *owner, const char *property, void *valu
 void* mhtml2_freqs_create(void *user_data, void *owner, const int *index) {
   DATA_T* data;
   data = (DATA_T*)user_data;
-  switch (data->alphabet) {
-    case DNA_ALPH:
-    case PROTEIN_ALPH:
-      return allocate_array(alph_size(data->alphabet, ALPH_SIZE));
-    default:
-      error(data, "The alphabet should be listed in the file before any frequencies");
-      return NULL;
+  if (data->alphabet != NULL) {
+    return allocate_array(alph_size_core(data->alphabet));
   }
+  error(data, "The alphabet should be listed in the file before any frequencies");
+  return NULL;
 }
 
 void* mhtml2_freqs_finalize(void *user_data, void *owner, void *value) {
@@ -183,8 +395,8 @@ void* mhtml2_motif_create(void *user_data, void *owner, const int *index) {
   // setup motif
   motif = mm_malloc(sizeof(MOTIF_T));
   memset(motif, 0, sizeof(MOTIF_T));
-  motif->alph = data->alphabet;
-  motif->flags = (data->strands == 2 ? MOTIF_BOTH_STRANDS : 0);
+  motif->alph = alph_hold(data->alphabet);
+  motif->flags = (alph_has_complement(data->alphabet) && data->strands == 2 ? MOTIF_BOTH_STRANDS : 0);
   set_motif_strand('+', motif);
   motif->url = strdup("");
   return motif;
@@ -255,7 +467,7 @@ void* mhtml2_matrix_setup(void *user_data, void *owner, const int *index) {
   MOTIF_T *motif;
   data = (DATA_T*)user_data;
   motif = (MOTIF_T*)owner;
-  if (data->alphabet == INVALID_ALPH) {
+  if (data->alphabet == NULL) {
     error(data, "The alphabet should be listed in the file before any motifs.");
     return false;
   }
@@ -265,7 +477,7 @@ void* mhtml2_matrix_setup(void *user_data, void *owner, const int *index) {
     return false;
   }
   return allocate_matrix(motif->length,
-      alph_size(data->alphabet, ALPH_SIZE));
+      alph_size_core(data->alphabet));
 }
 
 void* mhtml2_matrix_finalize(void *user_data, void *owner, void *value) {
@@ -438,7 +650,7 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
   }
 
   return 
-    jd_obj(NULL, NULL, NULL, true, 9,
+    jd_obj(NULL, NULL, NULL, true, 10,
       jd_pstr("program", true, mhtml2_program),
       jd_pstr("version", true, mhtml2_version),
       jd_pstr("release", true, mhtml2_release),
@@ -446,31 +658,48 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
         jd_lstr(1, NULL, NULL, NULL, NULL)
       ),
       jd_pobj("options", true, NULL, 
-        jd_obj(NULL, NULL, NULL, true, 2,
-          jd_pstr("distribution", true, NULL),
-          jd_pobj("stop_conditions", true, NULL,
-            jd_obj(NULL, NULL, NULL, false, 1,
-              jd_pnum("count", false, NULL)
-            )
-          )
+        jd_obj(NULL, NULL, NULL, true, 1, // there are lots of other options but they're not important for reading motifs
+          jd_pbool("revcomp", false, mhtml2_alph_revcomp)
         )
       ),
       jd_pobj("alphabet", true, NULL,
-        jd_obj(NULL, NULL, NULL, false, 3,
-          jd_pstr("symbols", true, mhtml2_alph_symbols),
-          jd_pstr("strands", true, mhtml2_alph_strands),
-          jd_plst("freqs", true, mhtml2_freqs,
+        jd_obj(NULL, NULL, NULL, false, 6,
+          jd_pstr("name", false, mhtml2_alph_name),
+          jd_pstr("like", false, mhtml2_alph_extends),
+          jd_pnum("ncore", false, mhtml2_alph_ncore),
+          // originally the symbols were just a string with all the core symbols
+          // of the alphabet but with the addition of custom alphabets it was
+          // changed to a list of objects
+          jd_pcust("symbols", true, JSON_STRING | JSON_LIST, mhtml2_alph_symbols,
+            mhtml2_alph_symbols2, 
+            jd_lobj(1, mhtml2_alph_start, mhtml2_alph_end, mhtml2_alph_abort, mhtml2_alph_entry,
+              jd_obj(mhtml2_alph_sym_reset, NULL, NULL, false, 6,
+                jd_pstr("symbol", true, mhtml2_alph_sym_symbol),
+                jd_pstr("name", false, mhtml2_alph_sym_name),
+                jd_pstr("colour", false, mhtml2_alph_sym_colour),
+                jd_pstr("complement", false, mhtml2_alph_sym_complement),
+                jd_pstr("equals", false, mhtml2_alph_sym_equals),
+                jd_pstr("aliases", false, mhtml2_alph_sym_aliases)
+              )
+            )  
+          ),
+          jd_pstr("strands", false, mhtml2_alph_strands), // removed, now served by combination of alphabet and revcomp
+          jd_plst("freqs", false, mhtml2_bgfreqs, // moved outsize alphabet and turned into object
+            jd_lnum(1, mhtml2_freqs_create, mhtml2_freqs_finalize, mhtml2_freqs_abort, mhtml2_freqs_set)
+          )
+        )
+      ),
+      jd_pobj("background", false, NULL,
+        jd_obj(NULL, NULL, NULL, false, 2,
+          jd_pstr("source", false, NULL),
+          jd_plst("freqs", true, mhtml2_bgfreqs,
             jd_lnum(1, mhtml2_freqs_create, mhtml2_freqs_finalize, mhtml2_freqs_abort, mhtml2_freqs_set)
           )
         )
       ),
       jd_pobj("sequence_db", true, NULL,
-        jd_obj(NULL, NULL, NULL, false, 3,
-          jd_pstr("source", true, NULL),
-          jd_plst("freqs", true, NULL,
-            jd_lnum(1, NULL, NULL, NULL, NULL)
-          ),
-          jd_plst("sequences", true, NULL,
+        jd_obj(NULL, NULL, NULL, true, 1,
+          jd_plst("sequences", false, NULL,
             jd_lobj(1, sseqs_create, NULL, NULL, NULL,
               jd_obj(sseq_create, NULL, NULL, false, 3,
                 jd_pstr("name", true, sseq_name),
@@ -483,41 +712,24 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
       ),  
       jd_plst("motifs", true, NULL,
         jd_lobj(1, NULL, NULL, NULL, mhtml2_motif_set,
-          jd_obj(mhtml2_motif_create, mhtml2_motif_finalize, mhtml2_motif_abort, true, 14,
+          jd_obj(mhtml2_motif_create, mhtml2_motif_finalize, mhtml2_motif_abort, true, 9,
             jd_pnum("db", true, NULL),
             jd_pstr("id", true, mhtml2_motif_id),
             jd_pstr("alt", true, mhtml2_motif_alt),
             jd_pnum("len", true, mhtml2_motif_len),
             jd_pnum("nsites", true, mhtml2_motif_nsites),
             jd_pstr("evalue", true, mhtml2_motif_evalue),
-            jd_pnum("ic", true, mhtml2_motif_ic),
-            jd_pnum("re", true, NULL),
-            jd_pnum("llr", true, NULL),
-            jd_pnum("bt", true, NULL),
-            jd_pnum("time", true, NULL),
-            jd_plst("psm", true, mhtml2_psm_set,
+            jd_pnum("ic", false, mhtml2_motif_ic),
+            jd_plst("psm", false, mhtml2_psm_set,
               jd_lnum(2, mhtml2_matrix_setup, mhtml2_matrix_finalize, mhtml2_matrix_abort, mhtml2_matrix_set)
             ),
             jd_plst("pwm", true, mhtml2_pwm_set,
               jd_lnum(2, mhtml2_matrix_setup, mhtml2_matrix_finalize, mhtml2_matrix_abort, mhtml2_matrix_set)
-            ),
-            jd_plst("sites", true, NULL,
-              jd_lobj(1, NULL, NULL, NULL, NULL,
-                jd_obj(NULL, NULL, NULL, false, 7,
-                  jd_pnum("seq", true, NULL),
-                  jd_pnum("pos", true, NULL),
-                  jd_pbool("rc", true, NULL),
-                  jd_pnum("pvalue", true, NULL),
-                  jd_pstr("lflank", true, NULL),
-                  jd_pstr("match", true, NULL),
-                  jd_pstr("rflank", true, NULL)
-                )
-              )
             )
           )
         )
       ),
-      jd_plst("scan", true, scan_ready,
+      jd_plst("scan", false, scan_ready,
         jd_lobj(1, NULL, NULL, NULL, NULL,
           jd_obj(sseq_select, NULL, NULL, true, 2,
             jd_pnum("pvalue", true, sseq_pv),
@@ -546,6 +758,7 @@ static DATA_T* create_parser_data(int options, const char *optional_filename) {
   memset(data, 0, sizeof(DATA_T));
   data->options = options;
   data->format_match = file_name_match("meme", "html", optional_filename);
+  data->warnings = linklst_create();
   data->errors = linklst_create();
   data->motifs = linklst_create();
   return data;
@@ -555,7 +768,7 @@ static DATA_T* create_parser_data(int options, const char *optional_filename) {
  * Destroy the parser data structure
  ****************************************************************************/
 static void destroy_parser_data(DATA_T *data) {
-  //TODO FIXME
+  SYM_T *sym;
   if (data->scanned_sites) {
     if (!(data->options_returned & SCANNED_SITES)) {
       arraylst_destroy(sseq_destroy, data->scanned_sites);
@@ -567,8 +780,16 @@ static void destroy_parser_data(DATA_T *data) {
   if (data->release) {
     free(data->release);
   }
+  linklst_destroy_all(data->warnings, free);
   linklst_destroy_all(data->errors, free);
   linklst_destroy_all(data->motifs, destroy_motif);
+  // free alphabet related allocations
+  if (data->alphabet) alph_release(data->alphabet);
+  if (data->alph_name) free(data->alph_name);
+  sym = &(data->alph_sym);
+  if (sym->comprise) free(sym->comprise);
+  if (sym->name) free(sym->name);
+  if (sym->aliases) free(sym->aliases);
   memset(data, 0, sizeof(DATA_T));
   free(data);
 }
@@ -615,6 +836,20 @@ short mhtml2_has_format_match(void *data) {
 /*****************************************************************************
  * 
  ****************************************************************************/
+short mhtml2_has_warning(void *data) {
+  return linklst_size(((MHTML2_T*)data)->data->warnings) > 0;
+}
+
+/*****************************************************************************
+ * 
+ ****************************************************************************/
+char* mhtml2_next_warning(void *data) {
+  return linklst_pop(((MHTML2_T*)data)->data->warnings);
+}
+
+/*****************************************************************************
+ * 
+ ****************************************************************************/
 short mhtml2_has_error(void *data) {
   return linklst_size(((MHTML2_T*)data)->data->errors) > 0;
 }
@@ -642,8 +877,10 @@ MOTIF_T* mhtml2_next_motif(void *data) {
 
 /*****************************************************************************
  * 
+ * WARNING, does not "hold" alphabet. If users wish to keep the alphabet they
+ * must call alph_hold on it themselves.
  ****************************************************************************/
-ALPH_T mhtml2_get_alphabet(void *data) {
+ALPH_T* mhtml2_get_alphabet(void *data) {
   return ((MHTML2_T*)data)->data->alphabet;
 }
 
@@ -651,7 +888,10 @@ ALPH_T mhtml2_get_alphabet(void *data) {
  * 
  ****************************************************************************/
 int mhtml2_get_strands(void *data) {
-  return ((MHTML2_T*)data)->data->strands;
+  MHTML2_T *parser;
+  parser = ((MHTML2_T*)data);
+  if (parser->data->alphabet == NULL) return 0;
+  return (alph_has_complement(parser->data->alphabet) ? parser->data->strands : 0);
 }
 
 /*****************************************************************************

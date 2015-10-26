@@ -31,6 +31,7 @@ static char * model_names[] = {
 };
 
 static  MATRIX_T* make_rate_matrix(
+  ALPH_T* dna_alph,
   ARRAY_T* equil_freqs,
   const double non_specific_rate,
   const double pur_pur_rate,
@@ -84,6 +85,7 @@ static double tamura_nei_evaluator(
   * nucleotide substitution
   ****************************************************************************/
 struct evomodel {
+  ALPH_T*        alph;
   MODEL_TYPE_T   type;
   BOOLEAN_T      use_halpern_bruno;
   int            num_params;   // Number of model parameters
@@ -126,7 +128,7 @@ EVOMODEL_T** make_motif_models(
   BOOLEAN_T use_halpern_bruno
 ) 
 {
-  int asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
+  int asize = alph_size_core(get_motif_alph(motif));
   int num_models = get_motif_length(motif) + 1;
   EVOMODEL_T** models = mm_malloc(num_models * sizeof(EVOMODEL_T*));
 
@@ -266,6 +268,7 @@ EVOMODEL_T* make_model(
 EVOMODEL_T* make_psfm_model(ARRAY_T* equil_freqs) {
 
   EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
+  model->alph = alph_dna();
   model->type = SINGLE_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -289,6 +292,7 @@ EVOMODEL_T* make_avg_psfm_model (ARRAY_T* equil_freqs) {
   EVOMODEL_T* model = NULL;
 
   model = mm_malloc(sizeof(EVOMODEL_T));
+  model->alph = alph_dna();
   model->type = AVERAGE_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -319,6 +323,7 @@ EVOMODEL_T* make_jc_model (
   ARRAY_T* jc_freqs = NULL;
 
   model = mm_malloc(sizeof(EVOMODEL_T));
+  model->alph = alph_dna();
   model->type = JC_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -340,7 +345,7 @@ EVOMODEL_T* make_jc_model (
   }
 
   // Make rate matrix from equivalent Tamura-Nei model.
-  model->rate_matrix = make_rate_matrix(jc_freqs, 4 * rate / 3, 0.0, 0.0);
+  model->rate_matrix = make_rate_matrix(model->alph, jc_freqs, 4 * rate / 3, 0.0, 0.0);
   free_array(jc_freqs);
 
   return model;
@@ -360,6 +365,7 @@ EVOMODEL_T* make_k2_model(
 ) 
 {
   EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
+  model->alph = alph_dna();
   model->type = K2_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -398,6 +404,7 @@ EVOMODEL_T* make_k2_model(
     / ( 2.0 * Pr * Py * (1.0 + transition_transversion));
   // Build rate matrix based on equivalent Tamura-Nei model
   model->rate_matrix = make_rate_matrix(
+    model->alph, 
     k2_freqs,
     non_specific_rate,
     pur_pur_rate, 
@@ -419,6 +426,7 @@ EVOMODEL_T* make_f81_model(
 ) 
 {
   EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
+  model->alph = alph_dna();
   model->type = F81_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -435,10 +443,11 @@ EVOMODEL_T* make_f81_model(
   (model->param_names)[4] = "T frequency";
   model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
-  double Pa = get_array_item(alph_index(DNA_ALPH, 'A'), model->equil_freqs);
-  double Pc = get_array_item(alph_index(DNA_ALPH, 'C'), model->equil_freqs);
-  double Pg = get_array_item(alph_index(DNA_ALPH, 'G'), model->equil_freqs);
-  double Pt = get_array_item(alph_index(DNA_ALPH, 'T'), model->equil_freqs);
+  // TODO investigate alphabet use, hardcoding of symbols should be avoided if possible
+  double Pa = get_array_item(alph_index(model->alph, 'A'), model->equil_freqs);
+  double Pc = get_array_item(alph_index(model->alph, 'C'), model->equil_freqs);
+  double Pg = get_array_item(alph_index(model->alph, 'G'), model->equil_freqs);
+  double Pt = get_array_item(alph_index(model->alph, 'T'), model->equil_freqs);
   double Pr = Pa + Pg;
   double Py = Pc + Pt;
   (model->param_values)[1] = Pa;
@@ -453,6 +462,7 @@ EVOMODEL_T* make_f81_model(
 
   // Build rate matrix from equivalent Tamura-Nei model
   model->rate_matrix = make_rate_matrix(
+    model->alph, 
     model->equil_freqs, 
     non_specific_rate,
     pyr_pyr_rate, 
@@ -475,6 +485,7 @@ EVOMODEL_T* make_f84_model(
 ) 
 {
   EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
+  model->alph = alph_dna();
   model->type = F84_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -493,10 +504,11 @@ EVOMODEL_T* make_f84_model(
   (model->param_names)[5] = "ratio of transition/transversion rates ";
   model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
-  double Pa = get_array_item(alph_index(DNA_ALPH, 'A'), model->equil_freqs);
-  double Pc = get_array_item(alph_index(DNA_ALPH, 'C'), model->equil_freqs);
-  double Pg = get_array_item(alph_index(DNA_ALPH, 'G'), model->equil_freqs);
-  double Pt = get_array_item(alph_index(DNA_ALPH, 'T'), model->equil_freqs);
+  // TODO investigate further, hard coding of symbols should be avoided if possible
+  double Pa = get_array_item(alph_index(model->alph, 'A'), model->equil_freqs);
+  double Pc = get_array_item(alph_index(model->alph, 'C'), model->equil_freqs);
+  double Pg = get_array_item(alph_index(model->alph, 'G'), model->equil_freqs);
+  double Pt = get_array_item(alph_index(model->alph, 'T'), model->equil_freqs);
   (model->param_values)[1] = Pa;
   (model->param_values)[2] = Pc;
   (model->param_values)[3] = Pg;
@@ -513,6 +525,7 @@ EVOMODEL_T* make_f84_model(
   double non_specific_rate = 
     rate / ( 2.0 * Pr * Py * (1.0 + transition_transversion));
   model->rate_matrix = make_rate_matrix(
+    model->alph, 
     model->equil_freqs,
     non_specific_rate,
     pur_pur_rate, 
@@ -535,6 +548,7 @@ EVOMODEL_T* make_hky_model(
 ) 
 {
   EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
+  model->alph = alph_dna();
   model->type = HKY_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -555,10 +569,11 @@ EVOMODEL_T* make_hky_model(
     " rates";
   model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
-  double Pa = get_array_item(alph_index(DNA_ALPH, 'A'), model->equil_freqs);
-  double Pc = get_array_item(alph_index(DNA_ALPH, 'C'), model->equil_freqs);
-  double Pg = get_array_item(alph_index(DNA_ALPH, 'G'), model->equil_freqs);
-  double Pt = get_array_item(alph_index(DNA_ALPH, 'T'), model->equil_freqs);
+  // TODO investigate further, hardcoding of symbols should be avoided if possible
+  double Pa = get_array_item(alph_index(model->alph, 'A'), model->equil_freqs);
+  double Pc = get_array_item(alph_index(model->alph, 'C'), model->equil_freqs);
+  double Pg = get_array_item(alph_index(model->alph, 'G'), model->equil_freqs);
+  double Pt = get_array_item(alph_index(model->alph, 'T'), model->equil_freqs);
   (model->param_values)[1] = Pa;
   (model->param_values)[2] = Pc;
   (model->param_values)[3] = Pg;
@@ -575,6 +590,7 @@ EVOMODEL_T* make_hky_model(
   double non_specific_rate = 
     rate / ( 2.0 * Pr * Py * (1.0 + transition_transversion));
   model->rate_matrix = make_rate_matrix(
+    model->alph, 
     model->equil_freqs,
     non_specific_rate,
     pur_pur_rate, 
@@ -598,6 +614,7 @@ EVOMODEL_T* make_tamura_nei_model(
   const double purine_pyrimidine) 
 {
   EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
+  model->alph = alph_dna();
   model->type = TAMURA_NEI_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -619,10 +636,11 @@ EVOMODEL_T* make_tamura_nei_model(
   (model->param_names)[6] = "ratio of R/R to Y/Y transitions";
   model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
-  double Pa = get_array_item(alph_index(DNA_ALPH, 'A'), model->equil_freqs);
-  double Pc = get_array_item(alph_index(DNA_ALPH, 'C'), model->equil_freqs);
-  double Pg = get_array_item(alph_index(DNA_ALPH, 'G'), model->equil_freqs);
-  double Pt = get_array_item(alph_index(DNA_ALPH, 'T'), model->equil_freqs);
+  // TODO investigate further, hardcoding of symbols should be avoided
+  double Pa = get_array_item(alph_index(model->alph, 'A'), model->equil_freqs);
+  double Pc = get_array_item(alph_index(model->alph, 'C'), model->equil_freqs);
+  double Pg = get_array_item(alph_index(model->alph, 'G'), model->equil_freqs);
+  double Pt = get_array_item(alph_index(model->alph, 'T'), model->equil_freqs);
   (model->param_values)[1] = Pa;
   (model->param_values)[2] = Pc;
   (model->param_values)[3] = Pg;
@@ -641,6 +659,7 @@ EVOMODEL_T* make_tamura_nei_model(
   double non_specific_rate = 
     rate / ( 2.0 * Pr * Py * (1.0 + transition_transversion));
   model->rate_matrix = make_rate_matrix(
+    model->alph, 
     model->equil_freqs,
     non_specific_rate,
     pur_pur_rate, 
@@ -717,6 +736,7 @@ void free_model(EVOMODEL_T* model) {
   myfree(model->param_names);
   myfree(model->param_values);
   free_matrix(model->rate_matrix);
+  alph_release(model->alph);
   myfree(model);
 }
 
@@ -761,10 +781,10 @@ double* get_model_param_values(const EVOMODEL_T* model) {
 double get_model_equil_freq(char base, const EVOMODEL_T* model) {
 
   double value = NAN;
-  int aindex = alph_index(DNA_ALPH, base);
+  int aindex = alph_index(model->alph, base);
 
   assert(model != NULL);
-  assert(aindex != -1 && aindex < alph_size(DNA_ALPH, ALPH_SIZE));
+  assert(aindex != -1 && aindex < alph_size_core(model->alph));
 
   base = toupper(base);
   value = get_array_item(aindex, model->equil_freqs);
@@ -798,7 +818,7 @@ MATRIX_T* get_model_rate_matrix(EVOMODEL_T* model) {
   return rate_matrix;
 }
 
-MATRIX_T* get_model_prob_matrix(ALPH_T alph, double t, const EVOMODEL_T* model) {
+MATRIX_T* get_model_prob_matrix(ALPH_T* alph, double t, const EVOMODEL_T* model) {
 
   assert(model != NULL);
 
@@ -807,7 +827,7 @@ MATRIX_T* get_model_prob_matrix(ALPH_T alph, double t, const EVOMODEL_T* model) 
   if (model->use_halpern_bruno == TRUE) {
     prob_matrix = matrix_exponential(t, model->rate_matrix);
   } else {
-    int asize = alph_size(alph, ALPH_SIZE);
+    int asize = alph_size_core(alph);
     prob_matrix = allocate_matrix(4, 4);
     int i;
     for (i = 0; i < asize; i++) {
@@ -825,7 +845,7 @@ MATRIX_T* get_model_prob_matrix(ALPH_T alph, double t, const EVOMODEL_T* model) 
   return prob_matrix;
 }
 
-MATRIX_T* old_get_model_prob_matrix(ALPH_T alph, const EVOMODEL_T* model, double t) {
+MATRIX_T* old_get_model_prob_matrix(ALPH_T* alph, const EVOMODEL_T* model, double t) {
 
   assert(model != NULL);
 
@@ -834,7 +854,7 @@ MATRIX_T* old_get_model_prob_matrix(ALPH_T alph, const EVOMODEL_T* model, double
   if (model->use_halpern_bruno == TRUE) {
     prob_matrix = matrix_exponential(t, model->rate_matrix);
   } else {
-    int asize = alph_size(alph, ALPH_SIZE);
+    int asize = alph_size_core(alph);
     prob_matrix = allocate_matrix(4, 4);
     int i;
     for (i = 0; i < asize; i++) {
@@ -865,6 +885,7 @@ BOOLEAN_T uses_halpern_bruno(const EVOMODEL_T* model) {
   * page 203.
   ****************************************************************************/
 static double inner_tamura_nei_evaluator(
+    ALPH_T *dna_alph, //TODO this looks like it could benefit from further investigation
     const char old_base, 
     const char new_base, 
     const double t,
@@ -879,8 +900,8 @@ static double inner_tamura_nei_evaluator(
 {
 
   // Check that both bases are in the alphabet.
-  assert(alph_is_concrete(DNA_ALPH, old_base));
-  assert(alph_is_concrete(DNA_ALPH, new_base));
+  assert(alph_is_concrete(dna_alph, old_base));
+  assert(alph_is_concrete(dna_alph, new_base));
 
   // Derive intermediate values used by model.
   const double Pr = Pa + Pg;  // Pyrimidine freq.
@@ -981,6 +1002,7 @@ static double jc_evaluator(
   double non_specific_rate = 4.0 * rate / 3.0;
 
   return inner_tamura_nei_evaluator(
+    model->alph,
     old_base, 
     new_base, 
     t, 
@@ -1029,6 +1051,7 @@ static double k2_evaluator(
     / ( 2.0 * Pr * Py * (1.0 + transition_transversion));
 
   return inner_tamura_nei_evaluator(
+    model->alph,
     old_base,
     new_base,
     t,
@@ -1073,6 +1096,7 @@ static double f81_evaluator(
   double non_specific_rate = rate / (3.0 * Pr * Py);
 
   return inner_tamura_nei_evaluator(
+    model->alph,
     old_base, 
     new_base, 
     t, 
@@ -1126,6 +1150,7 @@ static double f84_evaluator(
     rate / ( 2.0 * Pr * Py * (1.0 + transition_transversion));
 
   return inner_tamura_nei_evaluator(
+    model->alph,
     old_base, 
     new_base, 
     t, 
@@ -1177,6 +1202,7 @@ static double hky_evaluator(
     rate / ( 2.0 * Pr * Py * (1.0 + transition_transversion));
 
   return inner_tamura_nei_evaluator(
+    model->alph,
     old_base, 
     new_base, 
     t, 
@@ -1229,6 +1255,7 @@ static double tamura_nei_evaluator(
     = rate / ( 2.0 * Pr * Py * (1.0 + transition_transversion));
 
   return inner_tamura_nei_evaluator(
+    model->alph,
     new_base, 
     old_base, 
     t,
@@ -1249,6 +1276,7 @@ static double tamura_nei_evaluator(
   * "Inferring Phylogenies", page 201.
   ****************************************************************************/
 static  MATRIX_T* make_rate_matrix(
+  ALPH_T* dna_alph,
   ARRAY_T* equil_freqs,
   const double B,  // non-specific rate
   const double Ar, // purine-purine rate
@@ -1257,10 +1285,11 @@ static  MATRIX_T* make_rate_matrix(
 {
   // Turn parameters into intermediate values
   // used by model
-  double Pa = get_array_item(alph_index(DNA_ALPH, 'A'), equil_freqs);
-  double Pc = get_array_item(alph_index(DNA_ALPH, 'C'), equil_freqs);
-  double Pg = get_array_item(alph_index(DNA_ALPH, 'G'), equil_freqs);
-  double Pt = get_array_item(alph_index(DNA_ALPH, 'T'), equil_freqs);
+  // TODO investigate further, hardcoding of symbols should be avoided if possible
+  double Pa = get_array_item(alph_index(dna_alph, 'A'), equil_freqs);
+  double Pc = get_array_item(alph_index(dna_alph, 'C'), equil_freqs);
+  double Pg = get_array_item(alph_index(dna_alph, 'G'), equil_freqs);
+  double Pt = get_array_item(alph_index(dna_alph, 'T'), equil_freqs);
   double Pr = Pa + Pg;
   double Py = Pc + Pt;
 

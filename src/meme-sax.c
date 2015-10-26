@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "alphabet.h"
 #include "linked-list.h"
 #include "meme-sax.h"
 #include "mtype.h"
@@ -113,7 +114,8 @@ struct ps {
 #define PS_IN_SC_AM_AA_VALUE 62
 #define PS_IN_PR_AM_AA_VALUE 63
 #define PS_IN_LETTER_REF 64
-#define PS_END 65
+#define PS_IN_SUBSTRING 65
+#define PS_END 66
 
 /*****************************************************************************
  * Parser State Names (for error messages)
@@ -184,6 +186,7 @@ static char const * const state_names[] = {
   "IN_SC_AM_AA_VALUE",
   "IN_PR_AM_AA_VALUE",
   "IN_LETTER_REF",
+  "IN_SUBSTRING",
   "END"
 };
 
@@ -203,7 +206,7 @@ static void error(PS_T *ps, char *fmt, ...) {
 /*****************************************************************************
  * Report an attribute parse error to the user.
  ****************************************************************************/
-void meme_attr_parse_error(void *state, int errcode, char *tag, char *attr, char *value) {
+void meme_attr_parse_error(void *state, int errcode, const char *tag, const char *attr, const char *value) {
   PS_T *ps = (PS_T*)state;
   if (errcode == PARSE_ATTR_DUPLICATE) {
     error(ps, "MEME IO XML parser error: Duplicate attribute %s::%s.\n", tag, attr);
@@ -325,7 +328,7 @@ static void start_ele_training_set(PS_T *ps, const xmlChar **attrs) {
   }
   meme_push_es(ps, PS_IN_LETTER_FREQUENCIES, ES_ONCE);
   meme_push_es(ps, PS_IN_SEQUENCE, ES_ONE_OR_MORE);
-  meme_push_es(ps, PS_IN_AMBIGS, ES_ONCE);
+  meme_push_es(ps, PS_IN_AMBIGS, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_ALPHABET, ES_ONCE);
 }
 
@@ -359,14 +362,15 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_PRIOR, ES_ONCE);
   meme_push_es(ps, PS_IN_SPFUZZ, ES_ONCE);
   meme_push_es(ps, PS_IN_SPMAP, ES_ONCE);
-  meme_push_es(ps, PS_IN_PROB, ES_ONCE);
+  meme_push_es(ps, PS_IN_PROB, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_WNSITES, ES_ONCE);
   meme_push_es(ps, PS_IN_MAXSITES, ES_ONCE);
   meme_push_es(ps, PS_IN_MINSITES, ES_ONCE);
+  meme_push_es(ps, PS_IN_SUBSTRING, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_ENDGAPS, ES_ONCE);
   meme_push_es(ps, PS_IN_WS, ES_ONCE);
   meme_push_es(ps, PS_IN_WG, ES_ONCE);
-  meme_push_es(ps, PS_IN_MINIC, ES_ONCE);
+  meme_push_es(ps, PS_IN_MINIC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAX_WIDTH, ES_ONCE);
   meme_push_es(ps, PS_IN_MIN_WIDTH, ES_ONCE);
   meme_push_es(ps, PS_IN_OBJECT_FUNCTION, ES_ONCE);
@@ -438,35 +442,53 @@ static void end_ele_scanned_sites_summary(PS_T *ps) {
  * MEME > training_set > alphabet
  ****************************************************************************/
 static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
-  int is_dna, length;
+  int length, type, extends;
+  char *name;
+
+  char* extends_options[3] = {"dna", "protein", "rna"};
+  int extends_values[3] = {ALPH_FLAG_EXTENDS_DNA, ALPH_FLAG_EXTENDS_PROTEIN, ALPH_FLAG_EXTENDS_RNA};
+  MULTI_T extends_multi = {.count = 3, .options = extends_options, .outputs = extends_values, .target = &(extends)};
 
   char* type_options[2] = {"amino-acid", "nucleotide"};
-  int type_values[2] = {FALSE, TRUE};
-  MULTI_T type_multi = {.count = 2, .options = type_options, .outputs = type_values, .target = &(is_dna)};
+  int type_values[2] = {MEME_IO_XML_ALPH_PROTEIN, MEME_IO_XML_ALPH_DNA};
+  MULTI_T type_multi = {.count = 2, .options = type_options, .outputs = type_values, .target = &(type)};
 
-  char* names[2] = {"id", "length"};
-  int (*parsers[2])(char*, void*) = {ld_multi, ld_int};
-  void *data[2] = {&type_multi, &length};
-  BOOLEAN_T required[2] = {TRUE, TRUE};
-  BOOLEAN_T done[2];
+  char* names[4] = {"id", "length", "like", "name"};
+  int (*parsers[4])(char*, void*) = {ld_multi, ld_int, ld_multi, ld_str};
+  void *data[4] = {&type_multi, &length, &extends_multi, &name};
+  BOOLEAN_T required[4] = {FALSE, FALSE, FALSE, FALSE};
+  BOOLEAN_T done[4];
 
-  parse_attributes(meme_attr_parse_error, ps, "alphabet", attrs, 2, names, parsers, data, required, done);
-  ps->reported_alen = length;
+  // defaults
+  type = MEME_IO_XML_ALPH_CUSTOM;
+  extends = 0;
+  name = NULL;
+  parse_attributes(meme_attr_parse_error, ps, "alphabet", attrs, 4, names, parsers, data, required, done);
+  ps->reported_alen = (done[1] ? length : -1);
 
   if (ps->state != PS_ERROR) {
-    if (is_dna) {
-      if (length != 4) 
-        error(ps, "DNA or RNA has an alphabet length of 4 but "
-            "the file reported a length of %d.\n", length);
-    } else {
-      if (length != 20)
-        error(ps, "Amino acid has an alphabet length of 20 but "
-            "the file reported a  length of %d.\n", length);
+    if (done[0] && done[1]) {
+      switch ((MEME_IO_XML_ALPH_T)type) {
+        case MEME_IO_XML_ALPH_DNA:
+          if (length != 4) 
+            error(ps, "DNA or RNA has an alphabet length of 4 but "
+                "the file reported a length of %d.\n", length);
+          break;
+        case MEME_IO_XML_ALPH_PROTEIN:
+          if (length != 20)
+            error(ps, "Amino acid has an alphabet length of 20 but "
+                "the file reported a  length of %d.\n", length);
+          break;
+        case MEME_IO_XML_ALPH_CUSTOM:
+          if (length < 2)
+            error(ps, "The alphabet length of %d does not make sense.\n", length);
+          break; 
+      }
     }
   }
 
   if (ps->callbacks->start_alphabet && ps->state != PS_ERROR) {
-    ps->callbacks->start_alphabet(ps->user_data, is_dna, length);
+    ps->callbacks->start_alphabet(ps->user_data, (MEME_IO_XML_ALPH_T)type, name, extends);
   }
   meme_push_es(ps, PS_IN_ALPHABET_LETTER, ES_ONE_OR_MORE);
 }
@@ -475,7 +497,7 @@ static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
  * MEME > training_set > /alphabet
  ****************************************************************************/
 static void end_ele_alphabet(PS_T *ps) {
-  if (ps->reported_alen != ps->seen_alen) {
+  if (ps->reported_alen != -1 && ps->reported_alen != ps->seen_alen) {
     error(ps, "Alphabet did not contain the number of letters reported. "
         "Reported %d but saw %d.\n", ps->reported_alen, ps->seen_alen);
   }
@@ -570,7 +592,7 @@ static void end_ele_type(PS_T *ps) {
   int endgaps_values[4] = {Tcm, Oops, Tcm, Zoops}; 
   MULTI_T endgaps_multi = {.count = 4, .options = endgaps_options, .outputs = endgaps_values, .target = &(type)};
   if (ld_multi(ps->characters.buffer, &endgaps_multi)) {
-    error(ps, "Couldn't parse endgaps from \"%s\"\n", ps->characters.buffer);
+    error(ps, "Couldn't parse type from \"%s\"\n", ps->characters.buffer);
   }
   if (ps->callbacks->handle_type && ps->state != PS_ERROR) {
     ps->callbacks->handle_type(ps->user_data, type); 
@@ -690,6 +712,22 @@ static void end_ele_endgaps(PS_T *ps) {
   }
   if (ps->callbacks->handle_endgaps && ps->state != PS_ERROR) {
     ps->callbacks->handle_endgaps(ps->user_data, use_endgaps);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /substring
+ ****************************************************************************/
+static void end_ele_substring(PS_T *ps) {
+  int use_substring;
+  char* substring_options[2] = {"no", "yes"};
+  int substring_values[2] = {FALSE, TRUE}; 
+  MULTI_T substring_multi = {.count = 2, .options = substring_options, .outputs = substring_values, .target = &(use_substring)};
+  if (ld_multi(ps->characters.buffer, &substring_multi)) {
+    error(ps, "Couldn't parse substring from \"%s\"\n", ps->characters.buffer);
+  }
+  if (ps->callbacks->handle_substring && ps->state != PS_ERROR) {
+    ps->callbacks->handle_substring(ps->user_data, use_substring);
   }
 }
 
@@ -1024,20 +1062,26 @@ static void end_ele_scanned_sites(PS_T *ps) {
  * MEME > training_set > alphabet > letter
  ****************************************************************************/
 static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
-  char *id, symbol;
+  char *aliases, *id, *name, *equals, symbol, complement;
+  int colour;
 
-  char* names[2] = {"id", "symbol"};
-  int (*parsers[2])(char*, void*) = {ld_str, ld_char};
-  void *data[2] = {&id, &symbol};
-  BOOLEAN_T required[2] = {TRUE, TRUE};
-  BOOLEAN_T done[2];
+  char* names[7] = {"aliases", "colour", "complement", "equals", "id", "name", "symbol"};
+  int (*parsers[7])(char*, void*) = {ld_str, ld_hex, ld_char, ld_str, ld_str, ld_str, ld_char};
+  void *data[7] = {&aliases, &colour, &complement, &equals, &id, &name, &symbol};
+  BOOLEAN_T required[7] = {FALSE, FALSE, FALSE, FALSE, TRUE, FALSE, TRUE};
+  BOOLEAN_T done[7];
 
-  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 2, names, parsers, data, required, done);
+  aliases = NULL;
+  name = NULL;
+  equals = NULL;
+  complement = '\0';
+  colour = -1;
+  parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 7, names, parsers, data, required, done);
 
-  ps->seen_alen++;
+  if (equals == NULL) ps->seen_alen++;
 
   if (ps->callbacks->handle_alphabet_letter && ps->state != PS_ERROR) {
-    ps->callbacks->handle_alphabet_letter(ps->user_data, id, symbol);
+    ps->callbacks->handle_alphabet_letter(ps->user_data, id, symbol, aliases, complement, equals, name, colour);
   }
 }
 
@@ -1559,6 +1603,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(wg, PS_IN_WG, ALL_BUT_SPACE);
         CHECK_START_ELE(ws, PS_IN_WS, ALL_BUT_SPACE);
         CHECK_START_ELE(endgaps, PS_IN_ENDGAPS, ALL_BUT_SPACE);
+        CHECK_START_ELE(substring, PS_IN_SUBSTRING, ALL_BUT_SPACE);
         CHECK_START_ELE(minsites, PS_IN_MINSITES, ALL_BUT_SPACE);
         CHECK_START_ELE(maxsites, PS_IN_MAXSITES, ALL_BUT_SPACE);
         CHECK_START_ELE(wnsites, PS_IN_WNSITES, ALL_BUT_SPACE);
@@ -1739,6 +1784,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(wg, end_ele_wg, PS_IN_WG, PS_IN_MODEL);
       DO_END_ELE(ws, end_ele_ws, PS_IN_WS, PS_IN_MODEL);
       DO_END_ELE(endgaps, end_ele_endgaps, PS_IN_ENDGAPS, PS_IN_MODEL);
+      DO_END_ELE(substring, end_ele_substring, PS_IN_SUBSTRING, PS_IN_MODEL);
       DO_END_ELE(minsites, end_ele_minsites, PS_IN_MINSITES, PS_IN_MODEL);
       DO_END_ELE(maxsites, end_ele_maxsites, PS_IN_MAXSITES, PS_IN_MODEL);
       DO_END_ELE(wnsites, end_ele_wnsites, PS_IN_WNSITES, PS_IN_MODEL);

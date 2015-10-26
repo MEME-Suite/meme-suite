@@ -15,6 +15,7 @@
 #include "array-list.h"
 #include "red-black-tree.h"
 #include "utils.h"
+#include "mtwist.h"
 
 // For reading and writing, store null ID chars as this.
 #define NON_MOTIF_ID_CHAR '.'
@@ -24,6 +25,33 @@
 #define MAX_MOTIF_URL_LENGTH 500
 
 typedef struct motif_t MOTIF_T;
+
+/***********************************************************************
+ * Set a boolean to true on the motif object.
+ * This exists to allow applications to store simple state on a motif.
+ ***********************************************************************/
+void set_motif_mark
+  (MOTIF_T* motif, int mark_no);
+
+/***********************************************************************
+ * Set a boolean to false on the motif object.
+ * This exists to allow applications to store simple state on a motif.
+ ***********************************************************************/
+void clear_motif_mark
+  (MOTIF_T* motif, int mark_no);
+
+/***********************************************************************
+ * Test a boolean on the motif object.
+ * This exists to allow applications to store simple state on a motif.
+ ***********************************************************************/
+bool test_motif_mark
+  (MOTIF_T* motif, int mark_no);
+
+/***********************************************************************
+ * Get the index of the motif in the file. The first motif is indexed 1.
+ ***********************************************************************/
+int get_motif_idx
+  (MOTIF_T* motif);
 
 /***********************************************************************
  * Get the motif id.
@@ -74,7 +102,7 @@ int get_motif_trimmed_length
 /***********************************************************************
  * Get the motif alphabet
  ***********************************************************************/
-int get_motif_alph
+ALPH_T* get_motif_alph
   (MOTIF_T* motif);
 
 /***********************************************************************
@@ -164,6 +192,13 @@ void clear_motif_trim
   (MOTIF_T *motif);
 
 /***********************************************************************
+ * Check the motif to see it it has any probabilities that are zero.
+ * Some algorithms can not handle motifs with probabilities that are zero.
+ ***********************************************************************/
+bool has_motif_zeros
+  (MOTIF_T *motif);
+
+/***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
 BOOLEAN_T have_motif
@@ -179,22 +214,23 @@ void copy_motif
    MOTIF_T* dest);
 
 /***********************************************************************
- * Compute the reverse complement of one DNA frequency distribution.
+ * Allocates a new matrix with the columns rearranged to suite the target
+ * alphabet. Any missing columns are filled in with the specified value.
  *
- * Assumes DNA alphabet in order ACGT.
+ * Note that the target alphabet must have all the primary core symbols
+ * of the source alphabet defined as a core symbol.
  ***********************************************************************/
-void complement_dna_freqs
-  (ARRAY_T* source,
-   ARRAY_T* dest);
-
+MATRIX_T* convert_matrix_alphabet
+  (MATRIX_T *in, 
+   MTYPE value, 
+   ALPH_T *source_alph, 
+   ALPH_T *target_alph);
 
 /***********************************************************************
- * Convert array by compute the average of complementary dna frequencies.
- *
- * Assumes DNA alphabet in order ACGT.
+ * Shuffle the positions of the motif
  ***********************************************************************/
-void balance_complementary_dna_freqs
-  (ARRAY_T* source);
+void shuffle_motif
+  (MOTIF_T* motif, mt_state* prng);
 
 /***********************************************************************
  * Takes a matrix of letter probabilities and converts them into meme
@@ -205,7 +241,7 @@ void balance_complementary_dna_freqs
  *
  ***********************************************************************/
 MATRIX_T* convert_freqs_into_scores
-  (ALPH_T alph,
+  (ALPH_T *alph,
    MATRIX_T *freqs,
    ARRAY_T *bg,
    int site_count,
@@ -221,7 +257,7 @@ MATRIX_T* convert_freqs_into_scores
  *
  ***********************************************************************/
 MATRIX_T* convert_scores_into_freqs
-  (ALPH_T alph,
+  (ALPH_T *alph,
    MATRIX_T *scores,
    ARRAY_T *bg,
    int site_count,
@@ -350,6 +386,21 @@ void free_motifs(ARRAYLST_T *motif_list);
  * The reverse complement is always listed directly after the original.
  ***********************************************************************/
 void add_reverse_complements(ARRAYLST_T* motifs);
+
+/***********************************************************************
+*
+* Dump the frequencies of the motif to the output.
+*
+ ***********************************************************************/
+void dump_motif_freqs(FILE *out, MOTIF_T* m);
+
+/***********************************************************************
+ *
+ * Check that all alphabets are the same or convertible in a set of
+ * motif files
+ *
+ ***********************************************************************/
+void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph);
 
 #endif
 

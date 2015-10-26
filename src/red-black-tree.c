@@ -416,9 +416,9 @@ RBNODE_T* rbtree_find(RBTREE_T *tree, const void *key) {
  * rbtree_get
  * Gets the value for a key. If the key doesn't exist then NULL is returned.
  */
-void *rbtree_get(RBTREE_T *tree, void *key) {
+void *rbtree_get(RBTREE_T *tree, const void *key) {
   RBNODE_T *node;
-  node = rbtree_lookup(tree, key, FALSE, NULL);
+  node = rbtree_lookup(tree, (void*)key, FALSE, NULL);
   if (node == NULL) return NULL;
   return node->value;
 }
@@ -800,12 +800,61 @@ void* rbtree_strcpy(void *p) {
 }
 
 /*
+ * rbtree_charcmp
+ * Utility function for using the red-black tree with pointers to characters.
+ * Returns the result of comparing two characters based on numeric value.
+ */
+int rbtree_charcmp(const void *p1, const void *p2) {
+  char i1, i2;
+  i1 = *((char*)p1);
+  i2 = *((char*)p2);
+  if (i1 < i2) {
+    return -1;
+  } else if (i1 == i2) {
+    return 0;
+  } else {
+    return 1;
+  }
+}
+
+/*
+ * rbtree_charcpy
+ * Utility function for using the red-black tree with pointers to characters.
+ * Note that the free function can be used as the counterpart.
+ * Returns a malloc'ed copy of the passed char.
+ */
+void* rbtree_charcpy(void *p) {
+  char *copy = (char*)mm_malloc(sizeof(char));
+  *copy = *((char*)p);
+  return copy;
+}
+
+
+/*
  * rbtree_intcmp
  * Utility function for using the red-black tree with pointers to integers.
  * Returns -1, 0 or 1 respectively if ints p1 < p2, p1 == p2 or p1 > p2.
  */
 int rbtree_intcmp(const void *p1, const void *p2) {
   int i1, i2;
+  i1 = *((int*)p1);
+  i2 = *((int*)p2);
+  if (i1 < i2) {
+    return -1;
+  } else if (i1 == i2) {
+    return 0;
+  } else {
+    return 1;
+  }
+}
+
+/*
+ * rbtree_longcmp
+ * Utility function for using the red-black tree with pointers to integers.
+ * Returns -1, 0 or 1 respectively if ints p1 < p2, p1 == p2 or p1 > p2.
+ */
+int rbtree_longcmp(const void *p1, const void *p2) {
+  long i1, i2;
   i1 = *((int*)p1);
   i2 = *((int*)p2);
   if (i1 < i2) {
@@ -826,6 +875,18 @@ int rbtree_intcmp(const void *p1, const void *p2) {
 void* rbtree_intcpy(void *p) {
   int *copy = (int*)mm_malloc(sizeof(int));
   *copy = *((int*)p);
+  return copy;
+}
+
+/*
+ * rbtree_longcpy
+ * Utility function for using the red-black tree with pointers to integers.
+ * Note that the free function can be used as the counterpart.
+ * Returns a malloc'ed copy of the passed int.
+ */
+void* rbtree_longcpy(void *p) {
+  long *copy = (long*)mm_malloc(sizeof(long));
+  *copy = *((long*)p);
   return copy;
 }
 
