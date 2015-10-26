@@ -11,7 +11,7 @@ use strict;
 
 use lib qw(@PERLLIBDIR@);
 
-use Alphabet qw(dna);
+use Alphabet qw(dna rna);
 use MotifUtils qw(matrix_to_intern intern_to_meme read_background_file);
 
 use Fcntl qw(O_RDONLY);
@@ -23,6 +23,7 @@ use Pod::Usage;
 uniprobe2meme [options]
 
  Options: 
+  -rna                          output an RNA database instead of a DNA database.
   -skip <ID>                    skip this ID (may be repeated)
   -numseqs <numseqs>            assume frequencies based on this many
                                 sequences; default: 20
@@ -57,8 +58,10 @@ my $print_logodds = 0;
 my $url_pattern = '';
 my $sg_file_name = '';
 my $help;
+my $is_rna = 0;
 
-GetOptions("skip=s" => sub {$skips{$_[1]} = 1}, "numseqs=i" => \$num_seqs,
+GetOptions("rna" => \$is_rna, 
+  "skip=s" => sub {$skips{$_[1]} = 1}, "numseqs=i" => \$num_seqs,
   "truncate_names" => \$truncate_names, "numbers" => \$use_numbers, 
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds,
   "url=s" => \$url_pattern, "sg=s" => \$sg_file_name, "h" => \$help) or pod2usage(2);
@@ -71,7 +74,7 @@ pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 pod2usage(1) if $help;
 
 # Get the background model.
-my %bg = &read_background_file(&dna(), $bg_file); #DNA background file
+my %bg = &read_background_file($is_rna ? &rna() : &dna(), $bg_file); #DNA background file
 
 # Get a dictionary of UniPROBE IDs indexed by motif name.
 my %name_id_dict = get_name_id_dict($sg_file_name);
