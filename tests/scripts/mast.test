@@ -28,10 +28,10 @@ foreach my $dset (@datasets) {
     );
     $counter++;
     if ($dset eq 'adh') {
-      my $seq = 'mini-drosoph.s';
+      my $seq = 'mini-drosoph';
       $out_dir = catdir('results', 'mast'.$counter);
       &test('mast'.$counter, '',
-        'mast', catfile('common', $seq),
+        'mast', catfile('common', $seq . '.s'),
         [$meme_file, '-', '-oc', $out_dir, '-nostatus', 
           '-df', 'stdin', '-dna', '-seqp'],
         [
