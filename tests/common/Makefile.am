@@ -17,18 +17,29 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 DATAFILES = \
-	INO_up800.s \
 	adh.s \
+	At.s \
+	chr22.fasta \
 	crp0.fasta \
-	crp0-test.fasta \
 	crp0.meme.html \
 	crp0.s \
+	crp0-test.fasta \
+	dros.fasta \
+	dros.oops.html \
+	extended_dna.alph \
 	farntrans5.s \
+	INO_up800.s \
+	Jaspar-subset.meme \
+	Klf1-200-100.s \
+	Klf1-200-100-shuffled.s \
+	Klf1-200.s \
+	Klf1.s \
 	lex0.s \
 	lipocalin.s \
 	lipo.fasta \
-	lipo-test.fasta \
 	lipo.meme.html \
+	lipo.meme.old.html \
+	lipo-test.fasta \
 	mini-drosoph.s \
 	noq.s \
 	nr.freq \
@@ -37,6 +48,8 @@ DATAFILES = \
 	psp_test.s \
 	sample.meme \
 	simple.aln \
+	simple.meme \
+	test.aln \
 	test_tree.txt \
 	uprot.freq \
 	yeast.nc.1.freq \
