@@ -4,6 +4,8 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+SUBDIRS = motif.crp0 motif.Puf3p
+
 DATAFILES = \
 	adh.s \
 	At.s \
