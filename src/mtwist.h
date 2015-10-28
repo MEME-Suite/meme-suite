@@ -405,7 +405,7 @@ extern double		mt_64_to_double;
  * given the information, trust it.
  */
 #ifndef MT_GENERATE_CODE_IN_HEADER
-#if defined (__GNUC__) && ! defined (__clang__)
+#if defined (__GNUC__)
 #define MT_GENERATE_CODE_IN_HEADER 1
 #endif /* __GNUC__ */
 #if defined(__INTEL_COMPILER)  ||  defined(_MSC_VER)
