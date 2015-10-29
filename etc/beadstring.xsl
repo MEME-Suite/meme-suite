@@ -253,8 +253,8 @@
         <xsl:value-of select="/beadstring/settings/setting[@name='output q-value threshold']"/>
       </xsl:when>
       <xsl:otherwise>
-        p-value less then 
-        <xsl:value-of select="/beadstring/settings/setting[@name='output p-value threshold']"/>
+        E-value less then 
+        <xsl:value-of select="/beadstring/settings/setting[@name='e-threshold']"/>
       </xsl:otherwise>
     </xsl:choose>
     </li>

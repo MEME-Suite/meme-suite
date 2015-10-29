@@ -656,7 +656,7 @@ void load_filter_process_motifs_for_hmm
   double trans_pseudo,  // IN pseudocount applied to transitions
   double spacer_pseudo, // IN pseudocount applied to spacers
   BOOLEAN_T keep_unused, // IN keep the unused motifs
-  ALPH_T *alphabet, // OUT alphabet of the motifs
+  ALPH_T **alphabet, // OUT alphabet of the motifs
   RBTREE_T **motifs, // OUT motifs with file position as key
   ARRAY_T **background, // OUT background from motif file
   ORDER_T **order_spacing, // OUT order and spacing (uses motif key as identifiers)
@@ -742,6 +742,7 @@ void load_filter_process_motifs_for_hmm
   }
 
   *background = mread_get_background(mread);
+  *alphabet = alph_hold(mread_get_alphabet(mread));
   motif_occurrences = mread_get_motif_occurrences(mread);
 
   mread_destroy(mread);

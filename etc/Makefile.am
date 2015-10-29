@@ -71,6 +71,7 @@ NORMAL_ETC_FILES = \
   dreme_template.css \
   dreme_template.js \
   eps_context.js \
+  fimo_icon.png \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
   fimo-to-text.xsl \
@@ -81,6 +82,7 @@ NORMAL_ETC_FILES = \
   mast_template.css \
   mast_template.html \
   mast_template.js \
+  mcast_icon.png \
   mcast.template.html \
   meme.css \
   meme_icon.png \
