@@ -1040,10 +1040,11 @@ void mcast_print_matches(
   );
 };
 
-void mcast_print_mcast_match_data(
+void mcast_print_match_data(
   FILE *output,
   MCAST_MATCH_T **mcast_matches,
   int num_matches,
+  bool stats_available,
   MHMMSCAN_OPTIONS_T *options
 ) {
   int i = 0;
@@ -1055,9 +1056,11 @@ void mcast_print_mcast_match_data(
     double pvalue = mcast_matches[i]->pvalue;
     double evalue = mcast_matches[i]->evalue;
     double qvalue = mcast_matches[i]->qvalue;
-    if (pvalue <= options->p_thresh 
-        && qvalue <= options->q_thresh
-        && evalue <= options->e_thresh
+    if (!stats_available ||
+        (pvalue <= options->p_thresh 
+          && qvalue <= options->q_thresh
+          && evalue <= options->e_thresh
+        )
     ) {
       fprintf(
         output,
@@ -1186,10 +1189,11 @@ void mcast_print_results_as_html(
         mcast_print_bg_freqs(mcast_file, bgfreqs, options);
       }
       else if (strcmp("mcast_match_data", buffer) == 0) {
-        mcast_print_mcast_match_data(
+        mcast_print_match_data(
           mcast_file, 
           mcast_matches,
           num_matches,
+          stats_available,
           options
         );
       }
