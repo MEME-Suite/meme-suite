@@ -37,6 +37,7 @@ DATAFILES = \
 	psp_test.psp \
 	psp_test.s \
 	Puf3p-200.s \
+	Puf3p-20.s \
 	Puf3p.s \
 	sample.meme \
 	simple.aln \
