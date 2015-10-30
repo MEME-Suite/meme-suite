@@ -590,6 +590,10 @@ sub is_comprehensive {
   return $comprehensive;
 }
 
+sub get_log_fh {
+  return $test_log_fh;
+}
+
 sub num_cores {
   return $cores;
 }
