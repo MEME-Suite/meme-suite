@@ -656,7 +656,6 @@ EXTRA_DIST = \
   strlcpy.h \
   subst-matrix.h \
   substmatrix-table.h \
-  tomtom.h \
   transfac.h \
   tree.h \
   user.h \
