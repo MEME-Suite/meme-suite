@@ -42,7 +42,7 @@ typedef struct options {
   double  trans_pseudo;  /* Transition pseudocount. */
   double  progress;      /* interval between progress reports */
 
-  ALPH_T alphabet;    // Alphabet specified by MEME file.
+  ALPH_T *alphabet;    // Alphabet specified by MEME file.
   RBTREE_T *request_nums; // Indices of requested motifs.
   RBTREE_T *request_ids; // IDs of requested motifs
 } OPTIONS_T;

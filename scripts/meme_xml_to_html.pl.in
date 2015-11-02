@@ -384,12 +384,12 @@ sub end_scanned_sites {
 }
 # handle_scanned_site
 sub handle_scanned_site {
-  my ($info, $motif_num, $rc , $pos, $pvalue) = @_;
+  my ($info, $motif_num, $strand, $pos, $pvalue) = @_;
   my $wr = $info->{wr};
   $wr->start_object_value();
   $wr->num_prop("motif", $motif_num - 1); # convert to index
   $wr->num_prop("pos", $pos); # TODO check is zero based.
-  $wr->bool_prop("rc", $rc);
+  $wr->bool_prop("rc", $strand eq 'minus');
   $wr->num_prop("pvalue", $pvalue);
   $wr->end_object_value();
 }

@@ -534,6 +534,8 @@ AC_CONFIG_FILES([Makefile \
     tests/centrimo/Makefile \
     tests/clustalw2fasta/Makefile \
     tests/common/Makefile \
+    tests/common/motif.crp0/Makefile \
+    tests/common/motif.Puf3p/Makefile \
     tests/create-priors/Makefile \
     tests/draw-mhmm/Makefile \
     tests/dreme/Makefile \

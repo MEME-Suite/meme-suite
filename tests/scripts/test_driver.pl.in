@@ -43,6 +43,11 @@ test_driver [options] <TEST>+
       Should hard error be treated differently from normal errors (default yes).
       I have no idea what a "hard error" is so I just ignore this option.
 
+    --args=TEST ONE_OR_MORE_ARGS \;
+      Add all the arguments specified between the --args=TEST and ; to the end
+      of the program arguments of TEST before running. If the test is not specified
+      then the arguments are added to all tests.
+
     --cores=NUM
       How many cores should multi-threaded programs use.
 
@@ -61,6 +66,12 @@ test_driver [options] <TEST>+
     --status
       Test status will be reported as an exit code: 0 = success, 1 = failure, 77 = skipped, 99 = error
 
+    --debug
+      Print out detailed meta information on the test.
+
+    --dry-run
+      Only print the meta information. Do not actually run the test.
+
     --help|?
       Display this help message
 
@@ -77,14 +88,16 @@ my $color_tests = (-t STDOUT); # FALSE
 my $expect_failure = 0; # FALSE
 my $enable_hard_errors = 1; # TRUE
 my $cores = 1;
-my $debug = "";
 my $update = undef;
 my $update_all = undef;
 my $comprehensive = 0; # FALSE
 my $noclean = 0; # FALSE
 my $report_status = 0; # FALSE
+my $debug = 0; # FALSE
+my $dry_run = 0; # FALSE
 my $noxml = 0; # FALSE
 my @tests = ();
+my %targs = ();
 my %results = (PASS => 0, FAIL => 0, XPASS => 0, XFAIL => 0, SKIP => 0, ERROR => 0);
 
 sub yn2bool {
@@ -98,6 +111,33 @@ sub yn2bool {
 }
 
 sub setup {
+  # find all argument sets --args=TESTNAME TEST_SPECIFIC_ARGS+ \;
+  my @ranges;
+  my $test = '';
+  my $start = -1;
+  for (my $i = 0; $i < scalar @ARGV; $i++) {
+    # match --args=TESTNAME
+    if ($start == -1 && $ARGV[$i] =~ m/^--?a(?:r(?:gs?)?)?(?:=?(\S*))?$/) {
+      $test = (defined $1 && $1 ne '' ? $1 : 'ALL');
+      $start = $i;
+    } elsif ($ARGV[$i] eq ';') {
+      # store the arguments with the test name (or ALL if none is specified)
+      $targs{$test} = [@ARGV[$start+1..$i-1]];
+      # store the range to remove later
+      push(@ranges, {start => $start, len => $i - $start + 1});
+      $start = -1;
+    }
+  }
+  if ($start != -1) {
+    # store the arguments with the test name (or ALL if none is specified)
+    $targs{$test} = [@ARGV[$start+1..$#ARGV]];
+    # store the range to remove later
+    push(@ranges, {start => $start, len => 0 + @ARGV - $start});
+  }
+  # delete the ranges from ARGV
+  foreach my $range (reverse @ranges) {
+    splice @ARGV, $range->{start}, $range->{len};
+  }
   # check options
   my $help = 0; # FALSE
   my $log_filename = undef;
@@ -112,7 +152,8 @@ sub setup {
     "update=s" => \$update,
     "update_all" => \$update_all,
     "cores=i" => \$cores,
-    "debug=s" => \$debug,
+    "debug" => \$debug,
+    "dry-run" => sub {$dry_run = 1; $debug = 1; },
     "comprehensive" => \$comprehensive,
     "noclean" =>\$noclean,
     "status" => sub { $report_status = 0; },
@@ -235,6 +276,105 @@ sub test {
     $comparisons,
     $work_dir, $program_dir
   ) = @_;
+  if ($debug) {
+    print "TEST INFORMATION\n";
+    print " name        = " . (defined $name ? (ref($name) eq '' ? "\"$name\"" : "NOT A SCALAR!") : "UNDEFINED!") . "\n";
+    print " description = " . (defined $description ? (ref($description) eq '' ? "\"$description\"" : "NOT A SCALAR!") : "Not set") . "\n";
+    print " work dir    = " . (defined $work_dir ? (ref($work_dir) eq '' ? "\"$work_dir\"" : "NOT A SCALAR!") : "UNDEFINED!") . "\n";
+    print " program dir = " . (defined $program_dir ? (ref($program_dir) eq '' ? "\"$program_dir\"" : "NOT A SCALAR!") : "Will use default") . "\n";
+    print " program     = " . (defined $program ? (ref($program) eq '' ? "\"$program\"" : "NOT A SCALAR!") : "UNDEFINED!") . "\n";
+    print " stdin       = ";
+    if (defined $stdin) {
+      if (ref($stdin) eq '') {
+        if ($stdin ne '') {
+          print "\"$stdin\"" . (-e $stdin ? "" : " (FILE MISSING!)") . "\n";
+        } else {
+          print "Not set\n";
+        }
+      } else {
+        print "NOT A SCALAR!\n";
+      }
+    } else {
+      print "Not set\n";
+    }
+    print " arguments   = ";
+    if (defined $arguments) {
+      if (ref($arguments) eq 'ARRAY') {
+        print "[";
+        my $i = 0;
+        foreach my $arg (@{$arguments}) {
+          print ", " if ($i != 0);
+          if (defined $arg) {
+            if (ref($arg) eq '') {
+              print "\"$arg\"";
+            } else {
+              print "NON-SCALAR";
+            }
+          } else {
+            print "UNDEFINED";
+          }
+          $i++;
+        }
+        print "]\n";
+      } else {
+        print "NOT AN ARRAY!\n";
+      }
+    } else {
+      print "UNDEFINED!\n";
+    }
+    print " comparisons = ";
+    if (defined $comparisons) {
+      if (ref($comparisons) eq 'ARRAY') {
+        print "[\n";
+        my $i = 0;
+        foreach my $comparison (@{$comparisons}) {
+          print ",\n" if ($i != 0);
+          if (ref($comparison) eq 'HASH') {
+            print "   {\n";
+            print "     output => " . (defined($comparison->{output}) ? (ref($comparison->{output}) eq '' ? "\"" . $comparison->{output} . "\"" : "NOT_A_SCALAR") : "UNDEFINED") . ",\n";
+            print "     reference => " . (defined($comparison->{reference}) ? (ref($comparison->{reference}) eq '' ? "\"" . $comparison->{reference} . "\"" : "NOT_A_SCALAR") : "UNDEFINED") . ",\n";
+            print "     type => " . (defined($comparison->{type}) ? (ref($comparison->{type}) eq '' ? "\"" . $comparison->{type} . "\"" : "NOT_A_SCALAR") : "UNDEFINED") . ",\n";
+            print "     ignore => ";
+            if (defined($comparison->{ignore})) {
+              if (ref($comparison->{ignore}) eq 'ARRAY') {
+                print "[\n";
+                my $j = 0;
+                foreach my $ignore_str (@{$comparison->{ignore}}) {
+                  print ",\n" if ($j != 0);
+                  if (defined $ignore_str) {
+                    if (ref($ignore_str) eq '') {
+                      print "       \"$ignore_str\"";
+                    } else {
+                      print "       NOT_A_SCALAR!"
+                    }
+                  } else {
+                    print "       UNDEFINED!"
+                  }
+                  $j++;
+                }
+                print "\n     ]\n"
+              } else {
+                print "NOT ARRAY!\n";
+              }
+            } else {
+              print "[ ]\n";
+            }
+            print "   }";
+          } else {
+            print "   NOT A HASH!"
+          }
+          $i++;
+        }
+        print "\n ]\n";
+      } else {
+        print "NOT AN ARRAY!\n";
+      }
+    } else {
+      print "UNDEFINED!\n";
+    }
+    # don't actually do anything on a dry run.
+    return 1 if ($dry_run);
+  }
   return 1 if (defined($update) && $name ne $update);
   my ($status, $stdout_fh, $stdout_fn);
   my $failed = 1; #TRUE
@@ -290,7 +430,10 @@ sub test {
   $with_stdin = defined($stdin) && -e $stdin;
   # create file to store stdout
   if ($with_stdout) {
-    mkpath($work_dir) unless (-e $work_dir);
+    # clean out existing files from previous run
+    rmtree($work_dir) if (-e $work_dir);
+    # create file to write standard output to
+    mkpath($work_dir);
     ($stdout_fh, $stdout_fn) = tempfile(
       $program . '_XXXXX', SUFFIX => '_stdout', DIR => $work_dir, UNLINK => 0);
   } else {
@@ -301,11 +444,20 @@ sub test {
       mkpath(catdir($work_dir, updir()));
     }
   }
+  my $real_arguments;
+  if (exists $targs{$name}) {
+    $real_arguments = [@{$arguments}, @{$targs{$name}}];
+  } elsif (exists $targs{ALL}) {
+    $real_arguments = [@{$arguments}, @{$targs{ALL}}];
+  } else {
+    $real_arguments = $arguments;
+  }
+
   # put together options
   my $messages = '';
   %opts = (
-    PROG => $program, BIN => $program_dir, ARGS => $arguments,
-    ($with_stdin  ? (IN_FILE => $stdin)                               : ()),
+    PROG => $program, BIN => $program_dir, ARGS => $real_arguments,
+    ($with_stdin  ? (IN_FILE => $stdin) : ()),
     ($with_stdout ? 
       (OUT_FILE => $stdout_fh, OUT_NAME => $stdout_fn,
         ERR_VAR => \$messages, ERR_NAME => 'log') :
@@ -319,6 +471,7 @@ sub test {
     printf($test_log_fh "Program %s not found!\n", $program);
     $failed = 0;
     $skipped = 1;
+    close($stdout_fh) if ($with_stdout);
     goto CLEANUP;
   }
   # Run the command
@@ -437,12 +590,12 @@ sub is_comprehensive {
   return $comprehensive;
 }
 
-sub num_cores {
-  return $cores;
+sub get_log_fh {
+  return $test_log_fh;
 }
 
-sub debug {
-  return "-$debug";
+sub num_cores {
+  return $cores;
 }
 
 &setup();

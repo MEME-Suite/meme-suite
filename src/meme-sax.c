@@ -20,102 +20,84 @@
 #define ES_ONCE 2
 #define ES_ONE_OR_MORE 3
 #define ES_ANY 4
-typedef struct es ES_T;
-struct es {
-  int state;    // the element that is expected
-  int expected; // the number of times the element is expected (see ES codes)
-  int found;    // the number of times the element has been found already
-};
-
-/*****************************************************************************
- * Stores the parser state.
- ****************************************************************************/
-typedef struct ps PS_T;
-struct ps {
-  int state;                // the state code (see PS codes)
-  int udepth;               // the depth of unknown tags (disabled)
-  CHARBUF_T characters;     // a buffer to store characters between elements
-  ATTRBUF_T attrbuf;
-  char *letter_id_buf;      // a buffer to store the current letter id 
-  int letter_id_buf_len;    // the length of the letter id buffer
-  int reported_alen;        // reported length of the alphabet, to confirm
-  int seen_alen;            // number of alphabet entries seen
-  LINKLST_T *expected_stack;// a queue of expected states
-  MEME_IO_XML_CALLBACKS_T *callbacks; // callbacks to the user
-  void *user_data;          // the user data
-};
 
 
 /*****************************************************************************
  * Parser State Constants 
  ****************************************************************************/
-#define PS_ERROR 0
-#define PS_START 1
-#define PS_IN_MEME 2
-#define PS_IN_TRAINING_SET 3
-#define PS_IN_MODEL 4
-#define PS_IN_MOTIFS 5
-#define PS_IN_SCANNED_SITES_SUMMARY 6
-#define PS_IN_ALPHABET 7
-#define PS_IN_AMBIGS 8
-#define PS_IN_SEQUENCE 9
-#define PS_IN_LETTER_FREQUENCIES 10
-#define PS_IN_COMMAND_LINE 11
-#define PS_IN_HOST 12
-#define PS_IN_TYPE 13
-#define PS_IN_NMOTIFS 14
-#define PS_IN_EVALUE_THRESHOLD 15
-#define PS_IN_OBJECT_FUNCTION 16
-#define PS_IN_MIN_WIDTH 17
-#define PS_IN_MAX_WIDTH 18
-#define PS_IN_MINIC 19
-#define PS_IN_WG 20
-#define PS_IN_WS 21
-#define PS_IN_ENDGAPS 22
-#define PS_IN_MINSITES 23
-#define PS_IN_MAXSITES 24
-#define PS_IN_WNSITES 25
-#define PS_IN_PROB 26
-#define PS_IN_SPMAP 27
-#define PS_IN_SPFUZZ 28
-#define PS_IN_PRIOR 29
-#define PS_IN_BETA 30
-#define PS_IN_MAXITER 31
-#define PS_IN_DISTANCE 32
-#define PS_IN_NUM_SEQUENCES 33
-#define PS_IN_NUM_POSITIONS 34
-#define PS_IN_SEED 35
-#define PS_IN_SEQFRAC 36
-#define PS_IN_STRANDS 37
-#define PS_IN_PRIORS_FILE 38
-#define PS_IN_REASON_FOR_STOPPING 39
-#define PS_IN_BACKGROUND_FREQUENCIES 40
-#define PS_IN_MOTIF 41
-#define PS_IN_SCANNED_SITES 42
-#define PS_IN_ALPHABET_LETTER 43
-#define PS_IN_AMBIGS_LETTER 44
-#define PS_IN_LF_ALPHABET_ARRAY 45
-#define PS_IN_BF_ALPHABET_ARRAY 46
-#define PS_IN_SCORES 47
-#define PS_IN_PROBABILITIES 48
-#define PS_IN_REGULAR_EXPRESSION 49
-#define PS_IN_CONTRIBUTING_SITES 50
-#define PS_IN_SCANNED_SITE 51
-#define PS_IN_LF_AA_VALUE 52
-#define PS_IN_BF_AA_VALUE 53
-#define PS_IN_SC_ALPHABET_MATRIX 54
-#define PS_IN_PR_ALPHABET_MATRIX 55
-#define PS_IN_CONTRIBUTING_SITE 56
-#define PS_IN_SC_AM_ALPHABET_ARRAY 57
-#define PS_IN_PR_AM_ALPHABET_ARRAY 58
-#define PS_IN_LEFT_FLANK 59
-#define PS_IN_SITE 60
-#define PS_IN_RIGHT_FLANK 61
-#define PS_IN_SC_AM_AA_VALUE 62
-#define PS_IN_PR_AM_AA_VALUE 63
-#define PS_IN_LETTER_REF 64
-#define PS_IN_SUBSTRING 65
-#define PS_END 66
+enum parser_state {
+  PS_ERROR,
+  PS_START,
+  PS_IN_MEME,
+  PS_IN_TRAINING_SET,
+  PS_IN_MODEL,
+  PS_IN_MOTIFS,
+  PS_IN_SCANNED_SITES_SUMMARY,
+  PS_IN_ALPHABET,
+  PS_IN_AMBIGS,
+  PS_IN_SEQUENCE,
+  PS_IN_LETTER_FREQUENCIES,
+  PS_IN_COMMAND_LINE,
+  PS_IN_HOST,
+  PS_IN_TYPE,
+  PS_IN_NMOTIFS,
+  PS_IN_EVALUE_THRESHOLD,
+  PS_IN_OBJECT_FUNCTION,
+  PS_IN_USE_LLR,
+  PS_IN_MIN_WIDTH,
+  PS_IN_MAX_WIDTH,
+  PS_IN_MINIC,
+  PS_IN_WG,
+  PS_IN_WS,
+  PS_IN_ENDGAPS,
+  PS_IN_MINSITES,
+  PS_IN_MAXSITES,
+  PS_IN_WNSITES,
+  PS_IN_PROB,
+  PS_IN_SPMAP,
+  PS_IN_SPFUZZ,
+  PS_IN_PRIOR,
+  PS_IN_BETA,
+  PS_IN_MAXITER,
+  PS_IN_DISTANCE,
+  PS_IN_NUM_SEQUENCES,
+  PS_IN_NUM_POSITIONS,
+  PS_IN_SEED,
+  PS_IN_SEQFRAC,
+  PS_IN_CTFRAC,
+  PS_IN_MAXWORDS,
+  PS_IN_STRANDS,
+  PS_IN_PRIORS_FILE,
+  PS_IN_REASON_FOR_STOPPING,
+  PS_IN_BACKGROUND_FREQUENCIES,
+  PS_IN_MOTIF,
+  PS_IN_SCANNED_SITES,
+  PS_IN_ALPHABET_LETTER,
+  PS_IN_AMBIGS_LETTER,
+  PS_IN_LF_ALPHABET_ARRAY,
+  PS_IN_BF_ALPHABET_ARRAY,
+  PS_IN_SCORES,
+  PS_IN_PROBABILITIES,
+  PS_IN_REGULAR_EXPRESSION,
+  PS_IN_CONTRIBUTING_SITES,
+  PS_IN_SCANNED_SITE,
+  PS_IN_LF_AA_VALUE,
+  PS_IN_BF_AA_VALUE,
+  PS_IN_SC_ALPHABET_MATRIX,
+  PS_IN_PR_ALPHABET_MATRIX,
+  PS_IN_CONTRIBUTING_SITE,
+  PS_IN_SC_AM_ALPHABET_ARRAY,
+  PS_IN_PR_AM_ALPHABET_ARRAY,
+  PS_IN_LEFT_FLANK,
+  PS_IN_SITE,
+  PS_IN_RIGHT_FLANK,
+  PS_IN_SC_AM_AA_VALUE,
+  PS_IN_PR_AM_AA_VALUE,
+  PS_IN_LETTER_REF,
+  PS_IN_SUBSTRING,
+  PS_END
+};
+typedef enum parser_state PS_EN;
 
 /*****************************************************************************
  * Parser State Names (for error messages)
@@ -191,6 +173,34 @@ static char const * const state_names[] = {
 };
 
 /*****************************************************************************
+ * Stores the expected state
+ ****************************************************************************/
+typedef struct es ES_T;
+struct es {
+  PS_EN state;    // the element that is expected
+  int expected; // the number of times the element is expected (see ES codes)
+  int found;    // the number of times the element has been found already
+};
+
+/*****************************************************************************
+ * Stores the parser state.
+ ****************************************************************************/
+typedef struct ps PS_T;
+struct ps {
+  PS_EN state;                // the state code (see PS codes)
+  int udepth;               // the depth of unknown tags (disabled)
+  CHARBUF_T characters;     // a buffer to store characters between elements
+  ATTRBUF_T attrbuf;
+  char *letter_id_buf;      // a buffer to store the current letter id 
+  int letter_id_buf_len;    // the length of the letter id buffer
+  int reported_alen;        // reported length of the alphabet, to confirm
+  int seen_alen;            // number of alphabet entries seen
+  LINKLST_T *expected_stack;// a queue of expected states
+  MEME_IO_XML_CALLBACKS_T *callbacks; // callbacks to the user
+  void *user_data;          // the user data
+};
+
+/*****************************************************************************
  * Report an error to the user.
  ****************************************************************************/
 static void error(PS_T *ps, char *fmt, ...) {
@@ -220,7 +230,7 @@ void meme_attr_parse_error(void *state, int errcode, const char *tag, const char
 /*****************************************************************************
  * Push an expected state on the stack
  ****************************************************************************/
-void meme_push_es(PS_T *ps, int expected_state, int expected_occurances) {
+void meme_push_es(PS_T *ps, PS_EN expected_state, int expected_occurances) {
   ES_T *es;
   if (expected_state < PS_ERROR ||  expected_state > PS_END) {
     die("Bad state code!\n");
@@ -237,7 +247,7 @@ void meme_push_es(PS_T *ps, int expected_state, int expected_occurances) {
  * have been found and that the current element hasn't been repeated too 
  * many times.
  ****************************************************************************/
-int meme_update_es(PS_T *ps, int next_state) {
+int meme_update_es(PS_T *ps, PS_EN next_state) {
   ES_T *es, old_es;
   if (next_state < PS_ERROR ||  next_state > PS_END) {
     die("Bad state code!\n");
@@ -352,7 +362,9 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_REASON_FOR_STOPPING, ES_ONCE);
   meme_push_es(ps, PS_IN_PRIORS_FILE, ES_ONCE);
   meme_push_es(ps, PS_IN_STRANDS, ES_ONCE);
-  meme_push_es(ps, PS_IN_SEQFRAC, ES_ONCE);
+  meme_push_es(ps, PS_IN_MAXWORDS, ES_ZERO_OR_ONE);
+  meme_push_es(ps, PS_IN_CTFRAC, ES_ZERO_OR_ONE);
+  meme_push_es(ps, PS_IN_SEQFRAC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_SEED, ES_ONCE);
   meme_push_es(ps, PS_IN_NUM_POSITIONS, ES_ONCE);
   meme_push_es(ps, PS_IN_NUM_SEQUENCES, ES_ONCE);
@@ -373,6 +385,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_MINIC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAX_WIDTH, ES_ONCE);
   meme_push_es(ps, PS_IN_MIN_WIDTH, ES_ONCE);
+  meme_push_es(ps, PS_IN_USE_LLR, ES_ZERO_OR_ONE); // new
   meme_push_es(ps, PS_IN_OBJECT_FUNCTION, ES_ONCE);
   meme_push_es(ps, PS_IN_EVALUE_THRESHOLD, ES_ONCE);
   meme_push_es(ps, PS_IN_NMOTIFS, ES_ONCE);
@@ -631,6 +644,19 @@ static void end_ele_evalue_threshold(PS_T *ps) {
 static void end_ele_object_function(PS_T *ps) {
   if (ps->callbacks->handle_object_function && ps->state != PS_ERROR) {
     ps->callbacks->handle_object_function(ps->user_data, ps->characters.buffer);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /use_llr
+ ****************************************************************************/
+static void end_ele_use_llr(PS_T *ps) {
+  int use_llr_val;
+  if (ld_int(ps->characters.buffer, &use_llr_val)) {
+    error(ps, "Couldn't parse use_llr from \"%s\"\n", ps->characters.buffer);
+  }
+  if (ps->callbacks->handle_use_llr && ps->state != PS_ERROR) {
+    ps->callbacks->handle_use_llr(ps->user_data, use_llr_val != 0);
   }
 }
 
@@ -914,10 +940,36 @@ static void end_ele_seed(PS_T *ps) {
 static void end_ele_seqfrac(PS_T *ps) {
   double seqfrac;
   if (ld_double(ps->characters.buffer, &seqfrac)) {
-    error(ps, "Couldn't parse seed from \"%s\"\n", ps->characters.buffer);
+    error(ps, "Couldn't parse seqfrac from \"%s\"\n", ps->characters.buffer);
   }
   if (ps->callbacks->handle_seqfrac && ps->state != PS_ERROR) {
     ps->callbacks->handle_seqfrac(ps->user_data, seqfrac);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /ctfrac
+ ****************************************************************************/
+static void end_ele_ctfrac(PS_T *ps) {
+  double ctfrac;
+  if (ld_double(ps->characters.buffer, &ctfrac)) {
+    error(ps, "Couldn't parse ctfrac from \"%s\"\n", ps->characters.buffer);
+  }
+  if (ps->callbacks->handle_ctfrac && ps->state != PS_ERROR) {
+    ps->callbacks->handle_ctfrac(ps->user_data, ctfrac);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /maxwords
+ ****************************************************************************/
+static void end_ele_maxwords(PS_T *ps) {
+  double maxwords;
+  if (ld_double(ps->characters.buffer, &maxwords)) {
+    error(ps, "Couldn't parse maxwords from \"%s\"\n", ps->characters.buffer);
+  }
+  if (ps->callbacks->handle_maxwords && ps->state != PS_ERROR) {
+    ps->callbacks->handle_maxwords(ps->user_data, maxwords);
   }
 }
 
@@ -1597,6 +1649,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(nmotifs, PS_IN_NMOTIFS, ALL_BUT_SPACE);
         CHECK_START_ELE(evalue_threshold, PS_IN_EVALUE_THRESHOLD, ALL_BUT_SPACE);
         CHECK_START_ELE(object_function, PS_IN_OBJECT_FUNCTION, ALL_CHARS);
+        CHECK_START_ELE(use_llr, PS_IN_USE_LLR, ALL_BUT_SPACE);
         CHECK_START_ELE(min_width, PS_IN_MIN_WIDTH, ALL_BUT_SPACE);
         CHECK_START_ELE(max_width, PS_IN_MAX_WIDTH, ALL_BUT_SPACE);
         CHECK_START_ELE(minic, PS_IN_MINIC, ALL_BUT_SPACE);
@@ -1618,6 +1671,8 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(num_positions, PS_IN_NUM_POSITIONS, ALL_BUT_SPACE);
         CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
         CHECK_START_ELE(seqfrac, PS_IN_SEQFRAC, ALL_BUT_SPACE);
+        CHECK_START_ELE(ctfrac, PS_IN_CTFRAC, ALL_BUT_SPACE);
+        CHECK_START_ELE(maxwords, PS_IN_MAXWORDS, ALL_BUT_SPACE);
         CHECK_START_ELE(strands, PS_IN_STRANDS, ALL_BUT_SPACE);
         CHECK_START_ELE(priors_file, PS_IN_PRIORS_FILE, ALL_CHARS);
         CHECK_START_ELE(reason_for_stopping, PS_IN_REASON_FOR_STOPPING, ALL_CHARS);
@@ -1778,6 +1833,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(nmotifs, end_ele_nmotifs, PS_IN_NMOTIFS, PS_IN_MODEL);
       DO_END_ELE(evalue_threshold, end_ele_evalue_threshold, PS_IN_EVALUE_THRESHOLD, PS_IN_MODEL);
       DO_END_ELE(object_function, end_ele_object_function, PS_IN_OBJECT_FUNCTION, PS_IN_MODEL);
+      DO_END_ELE(use_llr, end_ele_use_llr, PS_IN_USE_LLR, PS_IN_MODEL);
       DO_END_ELE(min_width, end_ele_min_width, PS_IN_MIN_WIDTH, PS_IN_MODEL);
       DO_END_ELE(max_width, end_ele_max_width, PS_IN_MAX_WIDTH, PS_IN_MODEL);
       DO_END_ELE(minic, end_ele_minic, PS_IN_MINIC, PS_IN_MODEL);
@@ -1799,6 +1855,8 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(num_positions, end_ele_num_positions, PS_IN_NUM_POSITIONS, PS_IN_MODEL);
       DO_END_ELE(seed, end_ele_seed, PS_IN_SEED, PS_IN_MODEL);
       DO_END_ELE(seqfrac, end_ele_seqfrac, PS_IN_SEQFRAC, PS_IN_MODEL);
+      DO_END_ELE(ctfrac, end_ele_ctfrac, PS_IN_CTFRAC, PS_IN_MODEL);
+      DO_END_ELE(maxwords, end_ele_maxwords, PS_IN_MAXWORDS, PS_IN_MODEL);
       DO_END_ELE(strands, end_ele_strands, PS_IN_STRANDS, PS_IN_MODEL);
       DO_END_ELE(priors_file, end_ele_priors_file, PS_IN_PRIORS_FILE, PS_IN_MODEL);
       DO_END_ELE(reason_for_stopping, end_ele_reason_for_stopping, PS_IN_REASON_FOR_STOPPING, PS_IN_MODEL);
@@ -1827,6 +1885,10 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(value, end_ele_sc_am_aa_value, PS_IN_SC_AM_AA_VALUE, PS_IN_SC_AM_ALPHABET_ARRAY);
       DO_END_ELE(value, end_ele_pr_am_aa_value, PS_IN_PR_AM_AA_VALUE, PS_IN_PR_AM_ALPHABET_ARRAY);
       CHECK_END_ELE(letter_ref, PS_IN_LETTER_REF, PS_IN_SITE);
+      case PS_START: // satisify compiler
+      case PS_END:
+      case PS_ERROR:
+      break;
     }
     if (!known) {
       error(ps, "MEME IO XML parser error: unexpected end tag %s in state %s\n", (char*)name, state_names[ps->state]);
