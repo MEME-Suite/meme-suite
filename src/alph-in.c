@@ -1288,7 +1288,7 @@ static inline void add_encodings(uint8_t* encode, bool both_case, char symbol, c
  * This will return NULL if the parser is not done or there are errors.
  */
 ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
-  ALPH_T *alphabet;
+  ALPH_T *alphabet, *reference;
   RBNODE_T *node;
   ALPH_SYM_T *sym;
   char symbol[2];
@@ -1401,6 +1401,23 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
     alphabet->encodesafe[i] = (alphabet->encode[i] ? alphabet->encode[i] : alphabet->wildcard) - 1;
     alphabet->encodesafe2core[i] = (alphabet->encode2core[i] ? alphabet->encode2core[i] : alphabet->wildcard) - 1;
   }
+  // finally if the built-in flag is not set but the alphabet is
+  // extending one of the built-in alphabets check if it actually
+  // is one of the built in alphabets.
+  if (!alph_is_builtin(alphabet) && alph_extends(alphabet)) {
+    if (alph_extends_dna(alphabet)) {
+      reference = alph_dna();
+    } else if (alph_extends_rna(alphabet)) {
+      reference = alph_rna();
+    } else {
+      reference = alph_protein();
+    }
+    if (alph_equal(reference, alphabet)) {
+      alphabet->flags |= (reference->flags & ALPH_FLAG_BUILTIN);
+    }
+    alph_release(reference);
+  }
+
   return alphabet;
 }
 
