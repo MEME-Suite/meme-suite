@@ -481,18 +481,6 @@ MemeMenu.data = {
           "absolute": true
         },
         {
-          "title": "EBI (Australia)",
-          "info": "Go to the Australian MEME Suite site.",
-          "url": "http://meme.ebi.edu.au",
-          "absolute": true
-        },
-        {
-          "title": "->View Current Load",
-          "info": "View the current load at the Australian MEME Suite site.",
-          "url": "http://meme.ebi.edu.au/opal2/dashboard?command=statistics",
-          "absolute": true
-        },
-        {
           "title": "GenQuest (France)",
           "url": "http://tools.genouest.org/tools/meme/",
           "absolute": true
