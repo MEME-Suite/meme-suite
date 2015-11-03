@@ -1380,8 +1380,6 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   }
   // null terminate symbols
   alphabet->symbols[i] = '\0';
-  // set the wildcard to be the symbol that equals the most core symbols
-  alphabet->wildcard = alphabet->ncore + 1;
   // set the complements
   for (i = 1; i <= nfull; i++) {
     alphabet->complement[i] = alphabet->encode[(uint8_t)temp_complements[i]];
@@ -1398,8 +1396,8 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
   }
   // create safe encoding arrays
   for (i = 0; i <= UCHAR_MAX; i++) {
-    alphabet->encodesafe[i] = (alphabet->encode[i] ? alphabet->encode[i] : alphabet->wildcard) - 1;
-    alphabet->encodesafe2core[i] = (alphabet->encode2core[i] ? alphabet->encode2core[i] : alphabet->wildcard) - 1;
+    alphabet->encodesafe[i] = (alphabet->encode[i] ? alphabet->encode[i] : alphabet->ncore + 1) - 1;
+    alphabet->encodesafe2core[i] = (alphabet->encode2core[i] ? alphabet->encode2core[i] : alphabet->ncore + 1) - 1;
   }
   // finally if the built-in flag is not set but the alphabet is
   // extending one of the built-in alphabets check if it actually
@@ -1413,7 +1411,7 @@ ALPH_T* alph_reader_alphabet(ALPH_READER_T *reader) {
       reference = alph_protein();
     }
     if (alph_equal(reference, alphabet)) {
-      alphabet->flags |= (reference->flags & ALPH_FLAG_BUILTIN);
+      alphabet->flags |= ALPH_FLAG_BUILTIN;
     }
     alph_release(reference);
   }

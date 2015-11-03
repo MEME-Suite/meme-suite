@@ -102,7 +102,7 @@ ALPH_T* alph_dna() {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "DNA", ALPH_FLAG_BUILTIN_DNA | ALPH_FLAG_EXTENDS_DNA);
+  alph_reader_header(factory, 1, "DNA", ALPH_FLAG_BUILTIN | ALPH_FLAG_EXTENDS_DNA);
   alph_reader_core(factory, 'A', NULL, "Adenine", 0xCC0000, 'T');
   alph_reader_core(factory, 'C', NULL, "Cytosine", 0x0000CC, 'G');
   alph_reader_core(factory, 'G', NULL, "Guanine", 0xFFB300, 'C');
@@ -146,7 +146,7 @@ ALPH_T* alph_rna() {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "RNA", ALPH_FLAG_BUILTIN_RNA | ALPH_FLAG_EXTENDS_RNA);
+  alph_reader_header(factory, 1, "RNA", ALPH_FLAG_BUILTIN | ALPH_FLAG_EXTENDS_RNA);
   // core symbols
   alph_reader_core(factory, 'A', NULL, "Adenine", 0xCC0000, '\0');
   alph_reader_core(factory, 'C', NULL, "Cytosine", 0x0000CC, '\0');
@@ -189,7 +189,7 @@ ALPH_T* alph_protein() {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "Protein", ALPH_FLAG_BUILTIN_PROTEIN | ALPH_FLAG_EXTENDS_PROTEIN);
+  alph_reader_header(factory, 1, "Protein", ALPH_FLAG_BUILTIN | ALPH_FLAG_EXTENDS_PROTEIN);
   alph_reader_core(factory, 'A', NULL, "Alanine", 0x0000CC, '\0');
   alph_reader_core(factory, 'R', NULL, "Arginine", 0xCC0000, '\0');
   alph_reader_core(factory, 'N', NULL, "Asparagine", 0x008000, '\0');
@@ -668,20 +668,30 @@ bool alph_equal(const ALPH_T *a1, const ALPH_T *a2) {
   if (a1 == NULL || a2 == NULL) return false;
   // An alphabet is equal to itself!
   if (a1 == a2) return true;
-  // now check that all the symbols match exactly, ignore names and colours.
+  // check that the flags are the same while ignoring the built-in flag
+  if ((a1->flags & ~ALPH_FLAG_BUILTIN) != (a2->flags & ~ALPH_FLAG_BUILTIN)) return false;
+  // check the alphabet name
+  if (strcmp(a1->alph_name, a2->alph_name) != 0) return false;
+  // now check that all the symbols match exactly
   if (a1->ncore != a2->ncore) return false;
   if (a1->nfull != a2->nfull) return false;
   if (strcmp(a1->symbols, a2->symbols) != 0) return false;
-  for (i = 1; i <= a1->ncore; i++) {
+  for (i = 0; i <= a1->nfull; i++) {
+    // check the aliases match
+    if (strcmp(a1->aliases[i], a2->aliases[i]) != 0) return false;
+    // check the names match
+    if (strcmp(a1->names[i], a2->names[i]) != 0) return false;
+    // check the colours match
+    if (a1->colours[i] != a2->colours[i]) return false;
+    // check the number of comprising symbols match
+    if (a1->ncomprise[i] != a2->ncomprise[i]) return false;
+    // check the comprising symbols match
+    for (j = 0; j < a1->ncomprise[i]; j++) {
+      if (a1->ncomprise[j] != a2->ncomprise[j]) return false;
+    }
+    // check the complement matches
     if (a1->complement[i] != a2->complement[i]) return false;
   }
-  for (; i <= a1->nfull; i++) {
-    if (a1->ncomprise[i] != a2->ncomprise[i]) return false;
-    for (j = 0; j < a1->ncomprise[i]; j++) {
-      if (a1->comprise[i][j] != a2->comprise[i][j]) return false;
-    }
-  }
-  // TODO check symbol aliases when I implement them
   return true;
 }
 
