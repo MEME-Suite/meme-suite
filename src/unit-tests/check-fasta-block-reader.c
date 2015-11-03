@@ -17,7 +17,7 @@ static ALPH_T* DNA_ALPH = NULL;
  ********************************************************************/
 START_TEST(test_seq_reader) {
     
-  char *filename = "../../tests/common/crp0.fasta";
+  char *filename = "../../tests/common/crp0.s";
   int status = 0;
   BOOLEAN_T result = FALSE;
   BOOLEAN_T parse_genomic_coord = FALSE;
