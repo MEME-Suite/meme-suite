@@ -83,6 +83,12 @@ meme-chip [options] <sequences>
   -centrimo-ethresh <num>   : set the E-value threshold for reporting
   -centrimo-noseq           : don't store sequence IDs in the output
   -centrimo-flip            : reflect matches on reverse strand around center
+
+ SpaMo Specific Options:
+  -spamo-skip               : don't run SpaMo
+
+ FIMO Specific Options:
+  -fimo-skip                : don't run FIMO
 =cut
 
 use strict;
@@ -313,7 +319,9 @@ sub arguments {
     'centrimo-maxreg=i' => \$options->{CENTRIMO_MAXREG},
     'centrimo-ethresh=f'=> \$options->{CENTRIMO_ETHRESH},
     'centrimo-noseq'    => \$options->{CENTRIMO_NOSEQ},
-    'centrimo-flip'     => \$options->{CENTRIMO_FLIP}
+    'centrimo-flip'     => \$options->{CENTRIMO_FLIP},
+    'spamo-skip'        => \$options->{SPAMO_SKIP},
+    'fimo-skip'        => \$options->{FIMO_SKIP}
   );
   ($options->{SEQUENCES}) = @ARGV;
   # display version
@@ -1607,8 +1615,10 @@ sub main {
   my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
   @motifs = grep {$_->{sig} < $log10_thresh} @motifs;
   my $align = &align($opts, $registry, \@motifs);
-  &spamo($opts, $registry, $background, $seqs, \@motifs, $align);
-  &fimo($opts, $registry, $background, $seqs, \@motifs, $align);
+  &spamo($opts, $registry, $background, $seqs, \@motifs, $align) 
+    unless (defined($opts->{SPAMO_SKIP}));
+  &fimo($opts, $registry, $background, $seqs, \@motifs, $align)
+    unless (defined($opts->{FIMO_SKIP}));
   &output($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, \@db_counts, \@motifs, $align);
   print $progress_log "Done\n";
   close($progress_log);
