@@ -33,7 +33,6 @@ typedef struct options {
   size_t num_bins;
   char *command_line;
   char *output_dirname;
-  BOOLEAN_T output_bigwig;
   BOOLEAN_T output_psp;
   BOOLEAN_T output_version;
   char *usage;
@@ -54,7 +53,6 @@ static void process_command_line(
   cmdoption const createpriors_options[] = {
     {"alpha", REQUIRED_VALUE},
     {"beta", REQUIRED_VALUE},
-    {"bigiwg", NO_VALUE},
     {"seq-size", REQUIRED_VALUE},
     {"num-bins", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
@@ -74,7 +72,6 @@ static void process_command_line(
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
     "     --beta <double> (default 10000.0)\n"
-    "     --bigwig\n"
     "     --num-bins <int> (default 100)\n"
     "     --o <output dir> (default=createpriors_out)\n"
     "     --oc <output dir> (default=createpriors_out)\n"
@@ -90,7 +87,6 @@ static void process_command_line(
   options->seq_size = -1;
   options->num_bins = 100;
   options->output_dirname = "create-priors_out";
-  options->output_bigwig = FALSE;
   options->output_psp = FALSE;
   options->output_version = FALSE;
   verbosity = NORMAL_VERBOSE;
@@ -118,9 +114,6 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "beta") == 0) {
       options->beta = strtod(option_value, NULL);
-    }
-    else if (strcmp(option_name, "bigwig") == 0){
-      options->output_bigwig = TRUE;
     }
     else if (strcmp(option_name, "seq-size") == 0){
       options->seq_size = strtol(option_value, NULL, 10);
@@ -187,6 +180,7 @@ static double sum_priors(
   double beta
 ) {
 
+  BOOLEAN_T found_format_line;
   char *chrom = NULL;
   size_t start = 0;
   size_t step = 0;
@@ -209,7 +203,8 @@ static double sum_priors(
         &start,
         &step,
         &span,
-        &value
+        &value,
+        &found_format_line
       ) == TRUE
     ) {
       double prior = score_to_prior_transform(value, y_min, y_max, seq_size, beta);
@@ -283,6 +278,7 @@ static void get_score_stats(
   *max_value = -DBL_MAX;
   *seq_covered = 0;
 
+  BOOLEAN_T found_format_line;
   char *chrom = NULL;
   size_t start = 0;
   size_t step = 0;
@@ -305,7 +301,8 @@ static void get_score_stats(
         &start,
         &step,
         &span,
-        &value
+        &value,
+        &found_format_line
       ) == TRUE
     ) {
 
@@ -418,6 +415,8 @@ static void create_priors(
     }
   }
 
+  BOOLEAN_T first_line = TRUE;
+  BOOLEAN_T found_format_line;
   char *chrom = NULL;
   char *prev_chrom = NULL;
   size_t num_priors = 0;
@@ -436,26 +435,9 @@ static void create_priors(
     chrom = get_wiggle_seq_name(reader);
     span = get_wiggle_span(reader);
     step = get_wiggle_step(reader);
-
-    // Print wiggle format line
-    format = get_wiggle_format(reader);
-    if (format == VAR_WIGGLE_FMT) {
-      fprintf(wig_out, "variableStep chrom=%s", chrom);
-      if (span != WIGGLE_DEFAULT_SPAN) {
-        fprintf(wig_out, " span=%zd", span);
-      }
-      fprintf(wig_out, "\n");
-    }
-    else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
-      fprintf(wig_out, "fixedStep chrom=%s start=%zd step=%zd", chrom, start, step);
-      if (span != WIGGLE_DEFAULT_SPAN) {
-        fprintf(wig_out, " span=%zd", span);
-      }
-      fprintf(wig_out, "\n");
-    }
-    else {
-      die("Found unrecongized wiggle format when reading priors\n");
-    }
+    
+    size_t old_span = 0;
+    size_t old_step = 0;
 
     if (produce_psp == TRUE) {
       // PSP requires a prior for each position so
@@ -479,9 +461,33 @@ static void create_priors(
         &start,
         &step,
         &span,
-        &value
+        &value,
+        &found_format_line
       ) == TRUE
     ) {
+
+      // Print wiggle format line as needed
+      if (first_line || found_format_line) {
+        format = get_wiggle_format(reader);
+        if (format == VAR_WIGGLE_FMT) {
+          fprintf(wig_out, "variableStep chrom=%s", chrom);
+          if (span != WIGGLE_DEFAULT_SPAN) {
+            fprintf(wig_out, " span=%zd", span);
+          }
+          fprintf(wig_out, "\n");
+        }
+        else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
+          fprintf(wig_out, "fixedStep chrom=%s start=%zd step=%zd", chrom, start, step);
+          if (span != WIGGLE_DEFAULT_SPAN) {
+            fprintf(wig_out, " span=%zd", span);
+          }
+          fprintf(wig_out, "\n");
+        }
+        else {
+          die("Found unrecongized wiggle format when reading priors\n");
+        }
+      }
+
 
       prior = score_to_prior_transform(value, min_value, max_value, seq_length, beta);
       normalized_prior = (prior * beta) / sum_priors;
@@ -512,6 +518,7 @@ static void create_priors(
         fputc('\n', psp_out);
       }
 
+      first_line = FALSE;
     }
 
   }
