@@ -502,29 +502,37 @@ static long fimo_score_sequence(
     = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
 
   if (psp_reader != NULL) {
-    // Go to what should be the corresponding sequence in the PSP
-    BOOLEAN_T psp_result = psp_reader->go_to_next_sequence(psp_reader);
-    if (psp_result == FALSE) {
-      die(
-        "Reached end of sequences in prior file %s before reaching end of\n"
-        "sequences in fasta file %s.\n",
-        options.psp_filename,
-        options.seq_filename
-      );
-    }
+
+    // Check current seq in psp_reader
+    BOOLEAN_T psp_result = FALSE;
     char *psp_seq_name = NULL;
     psp_result = psp_reader->get_seq_name(psp_reader, &psp_seq_name);
+    if (!psp_seq_name || strcmp(fasta_seq_name, psp_seq_name) != 0) {
+      // The seq name for the seq reader doesn't match the seq name for the psp reader.
+      // Try moving to the next sequence in the psp reader
+      psp_result = psp_reader->go_to_next_sequence(psp_reader);
+      if (psp_result) {
+        // Replace old seq name with new seq name
+        myfree(psp_seq_name); 
+        psp_result = psp_reader->get_seq_name(psp_reader, &psp_seq_name);
+        if (!psp_result) {
+          die("Unable to read sequence name from psp reader");
+        }
+      }
 
-    // Sequences must be in the same order in the FASTA file and PSP file.
-    if (strcmp(fasta_seq_name, psp_seq_name) != 0) {
-      die(
-        "Sequence name %s from PSP file %s doesn't match\n"
-        "sequence name %s from FASTA file %s.\n",
-        psp_seq_name,
-        options.psp_filename,
-        fasta_seq_name,
-        options.seq_filename
-      );
+      // Sequences must be in the same order in the FASTA file and PSP file.
+      // So the seq names from the psp reader and seq reader had better match
+      // now
+      if (!psp_result || strcmp(fasta_seq_name, psp_seq_name) != 0) {
+        die(
+          "Sequence name %s from PSP file %s doesn't match\n"
+          "sequence name %s from FASTA file %s.\n",
+          psp_seq_name,
+          options.psp_filename,
+          fasta_seq_name,
+          options.seq_filename
+        );
+      }
     }
     myfree(psp_seq_name);
 
