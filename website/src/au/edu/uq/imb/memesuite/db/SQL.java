@@ -8,7 +8,7 @@ public final class SQL {
   /** max length allowed in short sequence category */
   private static final int SML = 100000;
   /** the version of the database schema */
-  public static final int SCHEMA_VERSION = 2;
+  public static final int SCHEMA_VERSION = 3;
   /** Set the database version */
   public static final String DECLARE_VERSION =
     "PRAGMA user_version = " + SCHEMA_VERSION;
@@ -72,6 +72,18 @@ public final class SQL {
     "  obsolete INTEGER DEFAULT 0,\n" +
     "  UNIQUE (listingId, alphabet, edition)\n" +
     ")";
+  /** Create a table to store information about a prior file */
+  public static final String CREATE_TBL_PRIOR_FILE =
+    "CREATE TABLE tblPriorFile (\n" +
+    "  id INTEGER PRIMARY KEY,\n" +
+    "  sequenceId INTEGER NOT NULL REFERENCES tblSequenceFile (id) ON DELETE CASCADE,\n" +
+    "  filePrior TEXT UNIQUE NOT NULL,\n" +
+    "  biosample TEXT NOT NULL,\n" +
+    "  assay TEXT NOT NULL,\n" +
+    "  source TEXT NOT NULL,\n" +
+    "  url TEXT NOT NULL,\n" +
+    "  description TEXT NOT NULL\n" +
+    ")";
 
   /** Create a table to store information about a GOMO database */
   public static final String CREATE_TBL_GOMO_PRIMARY =
@@ -121,6 +133,10 @@ public final class SQL {
     "      fileSeq, fileBg, sequenceCount, totalLen, minLen, maxLen,\n" +
     "      avgLen, stdDLen)\n" +
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+  public static final String INSERT_PRIOR_FILE =
+    "INSERT INTO tblPriorFile\n" +
+    "  (sequenceId, filePrior, biosample, assay, source, url, description)\n" +
+    "VALUES (?, ?, ?, ?, ?, ?, ?)";
   /** Insert a row describing gomo input files */
   public static final String INSERT_GOMO_PRIMARY =
     "INSERT INTO tblGomoPrimary\n" +
@@ -230,6 +246,9 @@ public final class SQL {
   public static final String SELECT_MOTIF_FILE_ID = 
     "SELECT id FROM tblMotifFile WHERE fileName = ?";
 
+  public static final String SELECT_SEQUENCE_FILE_ID =
+    "SELECT id FROM tblSequenceFile WHERE fileSeq = ?";
+
   public static final String SELECT_SEQUENCE_FILES_OF_LISTING =
     "SELECT id, alphabet, edition, version, description, fileSeq, fileBg,\n" +
     "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
@@ -262,9 +281,18 @@ public final class SQL {
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_SEQUENCE_FILES =
      "SELECT id, alphabet, fileSeq, fileBg FROM tblSequenceFile";
+
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_OBSOLETE_SEQUENCE_FILES =
      "SELECT fileSeq, fileBg FROM tblSequenceFile WHERE obsolete != 0";
+
+  public static final String SELECT_PRIORS_OF_SEQUENCE =
+    "SELECT id, filePrior, biosample, assay, source, url, description\n" +
+    "FROM tblPriorFile WHERE sequenceId = ?";
+
+  public static final String SELECT_PRIOR_BY_ID =
+    "SELECT sequenceId, filePrior, biosample, assay, source, url, description\n" +
+     "FROM tblPriorFile WHERE id = ?";
 
   public static final String SELECT_GOMO_PRIMARY_OF_LISTING =
     "SELECT l.name, l.description, g.promoterStart, g.promoterStop,\n" +
@@ -300,6 +328,8 @@ public final class SQL {
     "  SELECT DISTINCT categoryId\n" +
     "  FROM tblListing\n" +
     ")";
+
+  public static final String DROP_TBL_PRIOR_FILE = "DROP TABLE tblPriorFile";
 
   /**
    * Converts a Collection of Enums into a integer bitmask suitable for storing in a database.

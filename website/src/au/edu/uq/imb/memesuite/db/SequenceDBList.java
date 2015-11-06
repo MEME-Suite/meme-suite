@@ -4,6 +4,8 @@ import au.edu.uq.imb.memesuite.data.AlphStd;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.File;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -171,5 +173,85 @@ public class SequenceDBList extends DBList {
       }
     }
     return sequenceDB;
+  }
+
+  public List<SequencePrior> getPriors(long sequenceId) throws SQLException {
+    List<SequencePrior> priors = new ArrayList<SequencePrior>();
+    Connection conn = null;
+    try {
+      conn = ds.getConnection();
+      PreparedStatement pstmt = conn.prepareStatement(SQL.SELECT_PRIORS_OF_SEQUENCE);
+      pstmt.setLong(1, sequenceId);
+      ResultSet rset = pstmt.executeQuery();
+      while (rset.next()) {
+        long id = rset.getLong(1);
+        String filePrior = rset.getString(2);
+        String biosample = rset.getString(3);
+        String assay = rset.getString(4);
+        String source = rset.getString(5);
+        String urlText = rset.getString(6);
+        String description = rset.getString(7);
+        URL url = null;
+        if (urlText != null && urlText.length() > 0) {
+          try {
+            url = new URL(urlText);
+          } catch (MalformedURLException e) {
+            throw new SQLException("url column contained malformed URL", e);
+          }
+        }
+        priors.add(new SequencePrior(id, sequenceId, filePrior, biosample, assay, source, url, description));
+      }
+      rset.close();
+      pstmt.close();
+      conn.close();
+      conn = null;
+    } finally {
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+    }
+    return priors;
+  }
+
+  public SequencePrior getPrior(long priorId) throws SQLException {
+    SequencePrior prior = null;
+    Connection conn = null;
+    try {
+      conn = ds.getConnection();
+      PreparedStatement pstmt = conn.prepareStatement(SQL.SELECT_PRIOR_BY_ID);
+      pstmt.setLong(1, priorId);
+      ResultSet rset = pstmt.executeQuery();
+      if (rset.next()) {
+        long sequenceId = rset.getLong(1);
+        String filePrior = rset.getString(2);
+        String biosample = rset.getString(3);
+        String assay = rset.getString(4);
+        String source = rset.getString(5);
+        String urlText = rset.getString(6);
+        String description = rset.getString(7);
+        URL url = null;
+        if (urlText != null && urlText.length() > 0) {
+          try {
+            url = new URL(urlText);
+          } catch (MalformedURLException e) {
+            throw new SQLException("url column contained malformed URL", e);
+          }
+        }
+        prior = new SequencePrior(priorId, sequenceId, filePrior, biosample, assay, source, url, description);
+      }
+      rset.close();
+      pstmt.close();
+      conn.close();
+      conn = null;
+    } finally {
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+    }
+    return prior;
   }
 }

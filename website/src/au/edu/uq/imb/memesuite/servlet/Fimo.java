@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
+import au.edu.uq.imb.memesuite.db.SequencePrior;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -36,6 +37,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     public String description;
     public MotifDataSource motifs;
     public SequenceInfo sequences;
+    public SequencePrior priors;
     public double pthresh;
     public boolean norc;
 
@@ -44,6 +46,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
       out.startObject();
       out.property("motifs", motifs);
       out.property("sequences", sequences);
+      out.property("priors", priors);
       out.property("pthresh", pthresh);
       out.property("norc", norc);
       out.endObject();
@@ -78,6 +81,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
       }
+      if (priors != null) addArgs(args, "-priors", priors.getPriorsName());
       addArgs(args, "-pvthresh", pthresh);
       if (norc) addArgs(args, "-norc");
       addArgs(args, motifs.getName());
@@ -189,6 +193,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     if (data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
     data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
+    data.priors = sequences.getPrior(request);
     // other options
     data.pthresh = WebUtils.paramNumber(feedback, "output p-value threshold",
         request, "output_pv", 0.0, 1.0, 1e-4);

@@ -361,6 +361,7 @@ var SequenceInput = function(container, options) {
   this.alph_type = AlphType[options.alph_type];
   if (this.alph_type == null) throw new Error("Unknown alphabet type");
   this.custom_alphabet = null;
+  this.expected_atype = null;
   // for making XMLHttpRequests
   this._xml_alph = this.alph_type.bitset();
   this._xml_short = (options.short_only ? 1 : 0);
@@ -387,6 +388,7 @@ var SequenceInput = function(container, options) {
   // get the database related parts
   this.db_listing = container.querySelector("select.sequence_db.listing");
   this.db_version = container.querySelector("select.sequence_db.version");
+  this.db_priors = container.querySelector("select.sequence_db.priors");
   // get the embed related parts
   this.embed_surround = this.container.querySelector("span.sequence_embed");
   if (this.embed_surround != null) {
@@ -405,6 +407,7 @@ var SequenceInput = function(container, options) {
   this.submittables = [this.text_area, this.file_input];
   if (this.db_listing != null) this.submittables.push(this.db_listing);
   if (this.db_version != null) this.submittables.push(this.db_version);
+  if (this.db_priors != null) this.submittables.push(this.db_priors);
   if (this.embed_surround != null) {
     this.submittables.push(this.embed_name);
     this.submittables.push(this.embed_data);
@@ -462,6 +465,26 @@ SequenceInput.prototype.set_custom_alphabet = function(use_custom, alphabet) {
   this.custom_alphabet = (use_custom ? alphabet : null);
   this._source_update();
 };
+
+/******************************************************************************
+ * This is used by the database lookup to determine which sequence is used
+ * and display the priors for it. If it is not set then priors will not be
+ * available.
+ ******************************************************************************/
+SequenceInput.prototype.set_expected_alphabet = function(alphabet) {
+  var alph_names, i;
+  if (alphabet != null && typeof alphabet == "object" && alphabet instanceof Alphabet) {
+    alph_names = ["DNA", "RNA", "PROTEIN"];
+    for (i = 0; i < alph_names.length; i++) {
+      if (AlphStd[alph_names[i]].equals(alphabet)) {
+        this.expected_atype = alph_names[i];
+      }
+    }
+  } else {
+    this.expected_atype = null;
+  }
+  this._load_priors();
+}
 
 /******************************************************************************
  *
@@ -764,17 +787,12 @@ SequenceInput.prototype._load_listings = function(category_id) {
   url = "../db/sequences?category=" + category_id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
   request = new XMLHttpRequest();
   request.addEventListener("load", function(evt) {
-    var xml_doc, listings, all_l, listing, i, id, name, alphabets;
-    xml_doc = request.responseXML;
-    listings = xml_doc.firstChild;
+    var data, listing, i;
+    data = JSON.parse(request.responseText);
     // add the other options
-    all_l = listings.getElementsByTagName("l");
-    for (i = 0; i < all_l.length; i++) {
-      listing = all_l[i];
-      id = listing.getAttribute("i");
-      name = listing.getAttribute("n");
-      //alphabets = listing.getAttribute("a");
-      optgroup.appendChild(new Option(name, id));
+    for (i = 0; i < data.listings.length; i++) {
+      listing = data.listings[i];
+      optgroup.appendChild(new Option(listing.name, listing.id));
     }
     // re-enable the list
     list.disabled = false;
@@ -801,23 +819,20 @@ SequenceInput.prototype._load_versions = function(listing_id) {
   url = "../db/sequences?listing=" + listing_id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
   request = new XMLHttpRequest();
   request.addEventListener("load", function(evt) {
-    var xml_doc, versions, all_v, version, i, opt, id, name, alphabets;
-    xml_doc = request.responseXML;
-    versions = xml_doc.firstChild;
+    var data, version, i, opt;
+    data = JSON.parse(request.responseText);
     // add the other options
-    all_v = versions.getElementsByTagName("version");
-    for (i = 0; i < all_v.length; i++) {
-      version = all_v[i];
-      id = version.getAttribute("id");
-      name = version.getAttribute("name");
-      alphabets = version.getAttribute("alphabets"); // Bitset where RNA = 1, DNA = 2, PROTEIN = 4
-      opt = new Option(name, id);
-      opt.setAttribute("data-alphabets", alphabets);
+    for (i = 0; i < data.versions.length; i++) {
+      version = data.versions[i];
+      opt = new Option(version.name, version.id);
+      opt.setAttribute("data-alphabets", JSON.stringify(version.alphabets));
+      opt.setAttribute("data-sequences", JSON.stringify(version.sequences));
       optgroup.appendChild(opt);
     }
     // re-enable the list
     list.disabled = false;
     me._update_db_alphabets();
+    me._load_priors();
   }, false);
   request.open("GET", url, true);
   request.send();
@@ -831,9 +846,52 @@ SequenceInput.prototype._update_db_alphabets = function() {
   var opt;
   opt = this.db_version.options[this.db_version.selectedIndex];
   if (opt != null) {
-    this.db_alphabets = AlphabetUtil.from_bitset(+(opt.getAttribute("data-alphabets")));
+    this.db_alphabets = JSON.parse(opt.getAttribute("data-alphabets")).map(function (value) { return AlphStd[value]; });
   } else {
     this.db_alphabets = [];
   }
   this._fire_sequences_checked_event();
 };
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._load_priors = function() {
+  "use strict";
+  var optgroup, version_opt, sequences, sequence_id, me, url, request;
+  // check that priors are enabled
+  if (this.db_priors == null) return;
+  // disable until update completes
+  this.db_priors.disabled = true;
+  optgroup = this.db_priors.getElementsByTagName("optgroup")[0];
+  // clear all but the first value
+  while (optgroup.childNodes.length > 0) {
+    optgroup.removeChild(optgroup.lastChild);
+  }
+  optgroup.appendChild(new Option("Not using priors", ""));
+  // get the currently selected version
+  version_opt = this.db_version.options[this.db_version.selectedIndex];
+  // assuming there was a selected version then get the sequences associated with it
+  sequences = (version_opt != null ? JSON.parse(version_opt.getAttribute("data-sequences")) : {});
+  // check if there is a sequence for the currently expected alphabet
+  if (this.expected_atype != null && sequences[this.expected_atype] != null) {
+    sequence_id = sequences[this.expected_atype].id;
+    me = this;
+    url = "../db/sequences?sequence=" + sequence_id;
+    request = new XMLHttpRequest();
+    request.addEventListener("load", function() {
+      var data, i, prior;
+      data = JSON.parse(request.responseText);
+      // add the other options
+      for (i = 0; i < data.priors.length; i++) {
+        prior = data.priors[i];
+        optgroup.appendChild(new Option(prior.biosample + "; " + prior.assay + "; " + prior.source, prior.id));
+      }
+      me.db_priors.disabled = false;
+    }, false);
+    request.open("GET", url, true);
+    request.send();
+  } else {
+    this.db_priors.disabled = false;
+  }
+}

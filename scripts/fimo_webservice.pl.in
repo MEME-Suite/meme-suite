@@ -10,6 +10,7 @@ fimo_webservice [options] <motifs> <db seqs>
   Options:
     -upseqs <file>    uploaded sequences
     -bfile <file>     background file (0-order)
+    -priors <db>      database containg prior probabilities.
     -pvthresh <pv>    output p-value threshold
     -norc             scan given strand only
     -help             brief help message
@@ -19,6 +20,8 @@ fimo_webservice [options] <motifs> <db seqs>
 use strict;
 use warnings;
 # load standard perl libraries
+use File::Basename qw(fileparse);
+use File::Copy qw(copy);
 use Getopt::Long qw(:config permute auto_help);
 use Pod::Usage;
 # load custom perl libraries
@@ -32,6 +35,7 @@ my $motifs;
 my $sequences;
 # option defaults
 my $bfile;
+my $priors;
 my $pvthresh;
 my $norc = 0; #FALSE
 #status page
@@ -45,6 +49,7 @@ my $opts_ok = do {
   '<>' => arg_checks(opt_uploaded(\$motifs), opt_db(\$sequences, $fasta_db_dir, 'db')),
   'upseqs=s' => opt_uploaded(\$sequences),
   'bfile=s' => opt_uploaded(\$bfile),
+  'priors=s' => opt_db(\$priors, $fasta_db_dir, 'db'),
   'pvthresh=f' => opt_number(\$pvthresh, '>', 0, '<=', 1),
   'norc' => \$norc
   );
@@ -77,9 +82,22 @@ unless ($opts_ok) {
 symlink($fasta_db_dir, 'db');
 # ensure it will be removed on completion (when the log is written)
 $status->set_cleanup( sub { unlink('db'); } );
+# prepare priors if they are gziped
+if ($priors && $priors =~ m/\.gz$/) {
+  # make a local copy
+  my $local_priors = fileparse($priors);
+  copy($priors, $local_priors);
+  # unzip (note this removes the .gz extension from the file)
+  $status->run(PROG => 'gunzip', ARGS => [$local_priors]);
+  # remove gz extension from the stored file name
+  $local_priors =~ s/\.gz$//;
+  # update priors var
+  $priors = $local_priors;
+}
 # Run FIMO
 my @fimo_args = ('--oc', '.', '--verbosity', 1);
 push(@fimo_args, '--bgfile', $bfile) if (defined($bfile));
+push(@fimo_args, '--psp', $priors) if (defined($priors));
 push(@fimo_args, '--thresh', $pvthresh) if (defined($pvthresh));
 push(@fimo_args, '--norc') if ($norc);
 push(@fimo_args, $motifs, $sequences);

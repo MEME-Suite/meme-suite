@@ -102,6 +102,10 @@
       <p>Select an available version of the sequence database from this menu.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_sequence_database_priors">
+      <p>Optionally select a prior.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!--{/help}-->
     <!--{alphabet_selector}-->
     <h2 class="meme"><!--{title}-->Select the sequence alphabet<!--{/title}--></h2>
@@ -192,7 +196,15 @@
               </select>
               <div class="help sequence_db" data-topic="pop_sequence_database_versions"></div>
               <br>
-             
+              <!--{priors_section}-->
+              <select class="sequence_db priors meme" name="${prefix}_db_priors">
+                <optgroup label="Priors">
+                  <option value="">Not Using Priors</option>
+                </optgroup>
+              </select>
+              <div class="help sequence_db" data-topic="pop_sequence_database_priors"></div>
+              <br>
+              <!--{/priors_section}-->
               <!--{/db_section}-->
               <!--{embed_section}-->
               <span class="sequence_embed">

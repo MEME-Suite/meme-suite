@@ -1,10 +1,7 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
 import au.edu.uq.imb.memesuite.data.*;
-import au.edu.uq.imb.memesuite.db.Category;
-import au.edu.uq.imb.memesuite.db.DBList;
-import au.edu.uq.imb.memesuite.db.SequenceDBList;
-import au.edu.uq.imb.memesuite.db.SequenceDB;
+import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.io.fasta.FastaException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -42,6 +39,7 @@ public class ComponentSequences extends PageComponent {
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private boolean loadDBs;
+  private boolean loadPriors;
   private String registerFn;
   private DefaultOption defaultOption;
   // sequence options
@@ -111,6 +109,7 @@ public class ComponentSequences extends PageComponent {
     type = getEnum(info, "alph_type", AlphType.class, AlphType.ANY_ALPHABET);
     shortOnly = info.containsSubtemplate("short_only");
     loadDBs = info.containsSubtemplate("enable_db");
+    loadPriors = loadDBs && info.containsSubtemplate("enable_priors");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
     // sequence options
     mask = !info.containsSubtemplate("disable_masking");
@@ -173,6 +172,11 @@ public class ComponentSequences extends PageComponent {
         sequences.getSub("cat_options").set("cat_option",
             new CategoryTemplate(db, cat_opt, selectFirstDB, shortOnly, type.getStandardAlphabets()));
         sequences.getSub("db_section").set("prefix", prefix);
+        if (loadPriors) {
+          sequences.getSub("db_section").getSub("priors_section").set("prefix", prefix);
+        } else {
+          sequences.getSub("db_section").empty("priors_section");
+        }
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error loading sequence categories", e);
         sequences.empty("cat_options");
@@ -427,5 +431,33 @@ public class ComponentSequences extends PageComponent {
   public SequenceInfo getSequences(AlphStd restrictedAlphabet, FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
     return getSequences((restrictedAlphabet != null ? Collections.singletonList(restrictedAlphabet.getAlph()) : null), name, request, feedback);
+  }
+
+  /**
+   * Load the selected prior.
+   * @param request all the information sent to the webserver.
+   * @return a sequence prior if a database was selected and a prior was selected.
+   * @throws ServletException if request details are incorrect or there are problems accessing the database.
+   */
+  public SequencePrior getPrior(HttpServletRequest request) throws ServletException {
+    String source = paramRequire(request, prefix + "_source");
+    if (!loadPriors || source.equals("text") || source.equals("file") || source.equals("embed")) {
+      return null; // only databases have priors currently
+    } else {
+      String priorId = paramRequire(request, prefix + "_db_priors");
+      if (priorId.isEmpty()) return null;
+      // now get a prior for the id
+      SequenceDBList db = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
+      if (db == null) {
+        throw new ServletException("Unable to access the sequence database.");
+      }
+      SequencePrior prior;
+      try {
+        prior = db.getPrior(Integer.parseInt(priorId));
+      } catch (SQLException e) {
+        throw new ServletException(e);
+      }
+      return prior;
+    }
   }
 }

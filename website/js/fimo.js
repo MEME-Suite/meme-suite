@@ -6,8 +6,16 @@ function register_component(id, element, controler) {
   "use strict";
   if (id == "motifs") {
     motifs = controler;
+    element.addEventListener("motifs_loaded", function() {
+      if (sequences != null) {
+        sequences.set_expected_alphabet(motifs.get_alphabet());
+      }
+    }, false);
   } else if (id == "sequences") {
     sequences = controler;
+    if (motifs != null) {
+      sequences.set_expected_alphabet(motifs.get_alphabet());
+    }
   }
 }
 
