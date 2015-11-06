@@ -359,23 +359,31 @@ public class UpdateSequenceDB {
         // split into fields
         String[] fields = splitter.split(line, -1);
         // skip when there are not enough fields or too many fields
-        if (fields.length != 7) {
-          logger.log(Level.WARNING, "Skipping line " + lineNo + " in priors configuration because it does not list exactly 7 fields");
+        if (fields.length != 8) {
+          logger.log(Level.WARNING, "Skipping line " + lineNo + " in priors configuration because it does not list exactly 8 fields");
           continue;
         }
         // assign the fields to nicer names
         String sequenceFileName = fields[0];
         String priorsFileName = fields[1];
-        String biosample = fields[2];
-        String assay = fields[3];
-        String source = fields[4];
-        String url = fields[5];
-        String description = fields[6];
+        String priorsDistFileName = fields[2];
+        String biosample = fields[3];
+        String assay = fields[4];
+        String source = fields[5];
+        String url = fields[6];
+        String description = fields[7];
         // check for existence of the priors file
         File priorsFile = new File(dbDir, priorsFileName);
         if (!priorsFile.exists()) {
           logger.log(Level.WARNING, "Skipping line " + lineNo + " in priors configuration because the priors file \"" +
               priorsFileName + "\" does not exist in the database directory");
+          continue;
+        }
+        // check for existence of the priors-dist file
+        File priorsDistFile = new File(dbDir, priorsDistFileName);
+        if (!priorsDistFile.exists()) {
+          logger.log(Level.WARNING, "Skipping line " + lineNo + " in priors configuration because the priors-dist file \"" +
+              priorsDistFileName + "\" does not exist in the database directory");
           continue;
         }
         // lookup the sequence ID
@@ -392,11 +400,12 @@ public class UpdateSequenceDB {
         // insert a new entry into the database
         insertPriorFile.setLong(1, sequenceId);
         insertPriorFile.setString(2, priorsFileName);
-        insertPriorFile.setString(3, biosample);
-        insertPriorFile.setString(4, assay);
-        insertPriorFile.setString(5, source);
-        insertPriorFile.setString(6, url);
-        insertPriorFile.setString(7, description);
+        insertPriorFile.setString(3, priorsDistFileName);
+        insertPriorFile.setString(4, biosample);
+        insertPriorFile.setString(5, assay);
+        insertPriorFile.setString(6, source);
+        insertPriorFile.setString(7, url);
+        insertPriorFile.setString(8, description);
         insertPriorFile.execute();
         logger.log(Level.INFO, "Created prior for sequence file " + sequenceFileName);
       }

@@ -91,7 +91,10 @@ public class Mcast extends SubmitJob<Mcast.Data> {
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
       }
-      if (priors != null) addArgs(args, "-priors", priors.getPriorsName());
+      if (priors != null) {
+        addArgs(args, "-psp", priors.getPriorsName());
+        addArgs(args, "-prior-dist", priors.getPriorsDistName());
+      }
       addArgs(args, "-bgweight", pseudocount);
       addArgs(args, "-motif_pvthresh", motifPv);
       addArgs(args, "-max_gap", maxGap);

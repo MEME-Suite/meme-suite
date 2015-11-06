@@ -186,11 +186,12 @@ public class SequenceDBList extends DBList {
       while (rset.next()) {
         long id = rset.getLong(1);
         String filePrior = rset.getString(2);
-        String biosample = rset.getString(3);
-        String assay = rset.getString(4);
-        String source = rset.getString(5);
-        String urlText = rset.getString(6);
-        String description = rset.getString(7);
+        String fileDist = rset.getString(3);
+        String biosample = rset.getString(4);
+        String assay = rset.getString(5);
+        String source = rset.getString(6);
+        String urlText = rset.getString(7);
+        String description = rset.getString(8);
         URL url = null;
         if (urlText != null && urlText.length() > 0) {
           try {
@@ -199,7 +200,7 @@ public class SequenceDBList extends DBList {
             throw new SQLException("url column contained malformed URL", e);
           }
         }
-        priors.add(new SequencePrior(id, sequenceId, filePrior, biosample, assay, source, url, description));
+        priors.add(new SequencePrior(id, sequenceId, filePrior, fileDist, biosample, assay, source, url, description));
       }
       rset.close();
       pstmt.close();
@@ -226,11 +227,12 @@ public class SequenceDBList extends DBList {
       if (rset.next()) {
         long sequenceId = rset.getLong(1);
         String filePrior = rset.getString(2);
-        String biosample = rset.getString(3);
-        String assay = rset.getString(4);
-        String source = rset.getString(5);
-        String urlText = rset.getString(6);
-        String description = rset.getString(7);
+        String fileDist = rset.getString(3);
+        String biosample = rset.getString(4);
+        String assay = rset.getString(5);
+        String source = rset.getString(6);
+        String urlText = rset.getString(7);
+        String description = rset.getString(8);
         URL url = null;
         if (urlText != null && urlText.length() > 0) {
           try {
@@ -239,7 +241,7 @@ public class SequenceDBList extends DBList {
             throw new SQLException("url column contained malformed URL", e);
           }
         }
-        prior = new SequencePrior(priorId, sequenceId, filePrior, biosample, assay, source, url, description);
+        prior = new SequencePrior(priorId, sequenceId, filePrior, fileDist, biosample, assay, source, url, description);
       }
       rset.close();
       pstmt.close();

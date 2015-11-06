@@ -81,7 +81,10 @@ public class Fimo extends SubmitJob<Fimo.Data> {
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
       }
-      if (priors != null) addArgs(args, "-priors", priors.getPriorsName());
+      if (priors != null) {
+        addArgs(args, "-psp", priors.getPriorsName());
+        addArgs(args, "-prior-dist", priors.getPriorsDistName());
+      }
       addArgs(args, "-pvthresh", pthresh);
       if (norc) addArgs(args, "-norc");
       addArgs(args, motifs.getName());

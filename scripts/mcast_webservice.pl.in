@@ -10,7 +10,8 @@ mcast_webservice [options] <motifs> <sequence db>
       Options:
         -upseqs <file>        Uploaded sequences
         -bfile <file>         background file (0-order)
-        -priors <prior db>    database containg prior probabilities.
+        -psp <db>             database containing priors
+        -prior-dist <db>      database containing priors
         -bgweight <b>         Add b * background frequency to each count in query
         -motif_pvthresh <pv>  p-value threshold for motif hits
         -max_gap  <gap>       Maximum allowed distance between adjacent hits
@@ -28,14 +29,14 @@ use Getopt::Long qw(:config permute auto_help);
 use Pod::Usage;
 # load custom perl libraries
 use lib qw(@PERLLIBDIR@);
-use StatusPage qw(arg_checks opt_uploaded opt_db opt_integer opt_evalue);
+use StatusPage qw(arg_checks opt_uploaded opt_db opt_number opt_integer opt_evalue);
 # constants
 my $bin_dir = '@BINDIR@';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 # required parameters
 my ($motifs, $sequences);
 # option defaults
-my ($bfile, $priors, $bgweight, $motif_pvthresh, $max_gap, $output_evthresh);
+my ($bfile, $psp, $pdist, $bgweight, $motif_pvthresh, $max_gap, $output_evthresh);
 #status page
 my $status = new StatusPage('MCAST', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -47,7 +48,8 @@ my $opts_ok = do {
   '<>' => arg_checks(opt_uploaded(\$motifs), opt_db(\$sequences, $fasta_db_dir, 'db')),
   'upseqs=s' => opt_uploaded(\$sequences),
   'bfile=s' => opt_uploaded(\$bfile),
-  'priors=s' => opt_db(\$priors, $fasta_db_dir, 'db'),
+  'psp=s' => opt_db(\$psp, $fasta_db_dir, 'db'),
+  'prior-dist=s' => opt_db(\$pdist, $fasta_db_dir, 'db'),
   'bgweight=f' => opt_number(\$bgweight, '>=', 0),
   'motif_pvthresh=f' => opt_number(\$motif_pvthresh, '>', 0, '<=', 1),
   'max_gap=i' => opt_integer(\$max_gap, 0),
@@ -79,23 +81,50 @@ unless ($opts_ok) {
 # create the symlink to the databases
 symlink($fasta_db_dir, 'db');
 # ensure it will be removed on completion (when the log is written)
-$status->set_cleanup( sub { unlink('db'); } );
-# prepare priors if they are gziped
-if ($priors && $priors =~ m/\.gz$/) {
+my @cleanup_files = ('db');
+$status->set_cleanup(
+  sub {
+    foreach my $file (@cleanup_files) {
+      unlink($file);
+    }
+  } 
+);
+if (($psp && $psp =~ m/\.gz$/) || ($pdist && $pdist =~ m/\.gz$/)) {
+  $status->add_message("Preparing priors for use");
+}
+# prepare psp if gziped
+if ($psp && $psp =~ m/\.gz$/) {
   # make a local copy
-  my $local_priors = fileparse($priors);
-  copy($priors, $local_priors);
+  my $local_psp = fileparse($psp);
+  copy($psp, $local_psp);
   # unzip (note this removes the .gz extension from the file)
-  $status->run(PROG => 'gunzip', ARGS => [$local_priors]);
+  $status->run(PROG => 'gunzip', ARGS => [$local_psp]);
   # remove gz extension from the stored file name
-  $local_priors =~ s/\.gz$//;
-  # update priors var
-  $priors = $local_priors;
+  $local_psp =~ s/\.gz$//;
+  # update psp var
+  $psp = $local_psp;
+  # update the cleanup function to remove the psp
+  push(@cleanup_files, $local_psp);
+}
+# prepare pdist if gziped
+if ($pdist && $pdist =~ m/\.gz$/) {
+  # make a local copy
+  my $local_pdist = fileparse($pdist);
+  copy($pdist, $local_pdist);
+  # unzip (note this removes the .gz extension from the file)
+  $status->run(PROG => 'gunzip', ARGS => [$local_pdist]);
+  # remove gz extension from the stored file name
+  $local_pdist =~ s/\.gz$//;
+  # update pdist var
+  $pdist = $local_pdist;
+  # update the cleanup function to remove the pdist
+  push(@cleanup_files, $local_pdist);
 }
 # Run MCAST
 my @mcast_args = ('--oc', '.', '--verbosity', 1);
 push(@mcast_args, '--bgfile', $bfile) if (defined($bfile));
-push(@mcast_args, '--psp', $priors) if (defined($priors));
+push(@mcast_args, '--psp', $psp) if (defined($psp));
+push(@mcast_args, '--prior-dist', $pdist) if (defined($pdist));
 push(@mcast_args, '--bgweight', $bgweight) if (defined($bgweight));
 push(@mcast_args, '--output-ethresh', $output_evthresh) if (defined($output_evthresh));
 push(@mcast_args, '--max-gap', $max_gap) if (defined($max_gap));

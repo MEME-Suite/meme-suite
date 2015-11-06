@@ -12,16 +12,18 @@ public class SequencePrior implements JsonWr.JsonValue {
   private long id;
   private long sequenceId;
   private String filePrior;
+  private String fileDist;
   private String biosample;
   private String assay;
   private String source;
   private URL url;
   private String description;
 
-  public SequencePrior(long id, long sequenceId, String filePrior, String biosample, String assay, String source, URL url, String description) {
+  public SequencePrior(long id, long sequenceId, String filePrior, String fileDist, String biosample, String assay, String source, URL url, String description) {
     this.id = id;
     this.sequenceId = sequenceId;
     this.filePrior = filePrior;
+    this.fileDist = fileDist;
     this.biosample = biosample;
     this.assay = assay;
     this.source = source;
@@ -39,6 +41,10 @@ public class SequencePrior implements JsonWr.JsonValue {
 
   public String getPriorsName() {
     return filePrior;
+  }
+
+  public String getPriorsDistName() {
+    return fileDist;
   }
 
   public String getBiosample() {

@@ -78,6 +78,7 @@ public final class SQL {
     "  id INTEGER PRIMARY KEY,\n" +
     "  sequenceId INTEGER NOT NULL REFERENCES tblSequenceFile (id) ON DELETE CASCADE,\n" +
     "  filePrior TEXT UNIQUE NOT NULL,\n" +
+    "  fileDist TEXT UNIQUE NOT NULL,\n" +
     "  biosample TEXT NOT NULL,\n" +
     "  assay TEXT NOT NULL,\n" +
     "  source TEXT NOT NULL,\n" +
@@ -135,8 +136,8 @@ public final class SQL {
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
   public static final String INSERT_PRIOR_FILE =
     "INSERT INTO tblPriorFile\n" +
-    "  (sequenceId, filePrior, biosample, assay, source, url, description)\n" +
-    "VALUES (?, ?, ?, ?, ?, ?, ?)";
+    "  (sequenceId, filePrior, fileDist, biosample, assay, source, url, description)\n" +
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
   /** Insert a row describing gomo input files */
   public static final String INSERT_GOMO_PRIMARY =
     "INSERT INTO tblGomoPrimary\n" +
@@ -287,11 +288,11 @@ public final class SQL {
      "SELECT fileSeq, fileBg FROM tblSequenceFile WHERE obsolete != 0";
 
   public static final String SELECT_PRIORS_OF_SEQUENCE =
-    "SELECT id, filePrior, biosample, assay, source, url, description\n" +
+    "SELECT id, filePrior, fileDist, biosample, assay, source, url, description\n" +
     "FROM tblPriorFile WHERE sequenceId = ?";
 
   public static final String SELECT_PRIOR_BY_ID =
-    "SELECT sequenceId, filePrior, biosample, assay, source, url, description\n" +
+    "SELECT sequenceId, filePrior, fileDist, biosample, assay, source, url, description\n" +
      "FROM tblPriorFile WHERE id = ?";
 
   public static final String SELECT_GOMO_PRIMARY_OF_LISTING =
