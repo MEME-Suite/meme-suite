@@ -241,7 +241,7 @@ MotifInput.prototype.check = function(restrict_alphabets) {
               return false;
             }
           } else {
-            alert("The " + this.options.field + " uses the " + 
+            alert("The " + this.options.field + " use(s) the " + 
                 alphabet + " alphabet which is not an expandable subset " +
                 "of the " + AlphabetUtil.display(restrict_alphabets) +
                 " used by the other inputs.");
@@ -249,9 +249,9 @@ MotifInput.prototype.check = function(restrict_alphabets) {
           }
         }
       } else {
-        alert("The " + this.options.field + " uses the " + 
+        alert("The " + this.options.field + " use(s) the " + 
             alphabet + " alphabet but to be compatibile " +
-            "with other inputs it should be the " + 
+            "with other inputs it should use the " + 
             AlphabetUtil.display(restrict_alphabets) + ".");
 
         return false;
