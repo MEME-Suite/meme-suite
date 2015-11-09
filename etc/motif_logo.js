@@ -507,7 +507,9 @@ Alphabet.prototype.as_table = function() {
   th.appendChild(document.createTextNode("Name"));
   row.appendChild(th);
   th = document.createElement("th");
-  th.appendChild(document.createTextNode("Complement"));
+  if (this.has_complement()) {
+    th.appendChild(document.createTextNode("Complement"));
+  }
   row.appendChild(th);
   // list the core symbols
   for (i = 0; i < this.ncore; i++) {
