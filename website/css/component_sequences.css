@@ -226,6 +226,10 @@ div.alph_info {
   display: inline-block;
 }
 
+div.alph_info + div.alph_info {
+  margin-left: 2px;
+}
+
 div.alph_name {
   position: relative;
   display: inline-block;
