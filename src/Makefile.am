@@ -495,6 +495,7 @@ EXTRA_DIST = \
   aa.h \
   align.h \
   alignment.h \
+	alph-in.h \
   alphabet.h \
   ame.h \
   array.h \
@@ -612,6 +613,7 @@ EXTRA_DIST = \
   object-list.h \
   order.h \
   params.h \
+	parser-message.h \
   partition.h \
   prior.h \
   prior-dist.h \
@@ -664,6 +666,7 @@ EXTRA_DIST = \
   utils.h \
   wiggle-reader.h \
   write-mhmm.h \
+	xlate-in.h \
   xml-out.h \
   xml-util.h \
   zscore.h
