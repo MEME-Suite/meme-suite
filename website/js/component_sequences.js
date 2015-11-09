@@ -446,6 +446,7 @@ var SequenceInput = function(container, options) {
   if (this.db_version != null) {
     this.db_version.addEventListener('change', function() {
       me._update_db_alphabets();
+      me._load_priors();
     },false);
   }
   // detect form resets and reset properly
