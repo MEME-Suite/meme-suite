@@ -869,13 +869,13 @@ SequenceInput.prototype._load_priors = function() {
   while (optgroup.childNodes.length > 0) {
     optgroup.removeChild(optgroup.lastChild);
   }
-  optgroup.appendChild(new Option("Not using priors", ""));
   // get the currently selected version
   version_opt = this.db_version.options[this.db_version.selectedIndex];
   // assuming there was a selected version then get the sequences associated with it
   sequences = (version_opt != null ? JSON.parse(version_opt.getAttribute("data-sequences")) : {});
   // check if there is a sequence for the currently expected alphabet
   if (this.expected_atype != null && sequences[this.expected_atype] != null) {
+    optgroup.appendChild(new Option("Not using priors", ""));
     sequence_id = sequences[this.expected_atype].id;
     me = this;
     url = "../db/sequences?sequence=" + sequence_id;
@@ -893,6 +893,6 @@ SequenceInput.prototype._load_priors = function() {
     request.open("GET", url, true);
     request.send();
   } else {
-    this.db_priors.disabled = false;
+    optgroup.appendChild(new Option("Awaiting motifs with matching alphabet...", ""));
   }
 }
