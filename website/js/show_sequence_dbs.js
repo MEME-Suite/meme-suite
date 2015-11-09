@@ -1,15 +1,112 @@
 "use strict";
 
+/*****************************************************************************
+ * 
+ ****************************************************************************/
+function make_priors_info(data) {
+  var box, desc, table, tbody, tr, th, td, link;
+  box = document.createElement("div");
+  box.className = "priors_info";
+  table = document.createElement("table");
+  tbody = document.createElement("tbody");
+  tr = document.createElement("tr");
+  th = document.createElement("th");
+  th.appendChild(document.createTextNode("Sample"));
+  tr.appendChild(th);
+  td = document.createElement("td");
+  td.appendChild(document.createTextNode(data.biosample));
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+  tr = document.createElement("tr");
+  th = document.createElement("th");
+  th.appendChild(document.createTextNode("Assay"));
+  tr.appendChild(th);
+  td = document.createElement("td");
+  td.appendChild(document.createTextNode(data.assay));
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+  tr = document.createElement("tr");
+  th = document.createElement("th");
+  th.appendChild(document.createTextNode("Source"));
+  tr.appendChild(th);
+  td = document.createElement("td");
+  td.appendChild(document.createTextNode(data.source));
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+  tr = document.createElement("tr");
+  th = document.createElement("th");
+  th.appendChild(document.createTextNode("URL"));
+  tr.appendChild(th);
+  td = document.createElement("td");
+  link = document.createElement("a");
+  link.href = data.url;
+  link.appendChild(document.createTextNode(data.url));
+  td.appendChild(link);
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+  table.appendChild(tbody);
+  box.appendChild(table);
+  desc = document.createElement("div");
+  desc.innerHTML = data.description;
+  box.appendChild(desc);
+  return box;
+}
+
+
+/*****************************************************************************
+ * 
+ ****************************************************************************/
+function make_priors_section(container, data) {
+  var hdr, i;
+  container.innerHTML = "";
+  if (data.priors.length > 0) {
+    hdr = document.createElement("h4");
+    hdr.appendChild(document.createTextNode("Available Priors"));
+    container.appendChild(hdr);
+    for (i = 0; i < data.priors.length; i++) {
+      container.appendChild(make_priors_info(data.priors[i]));
+    }
+  }
+}
+
+/*****************************************************************************
+ * 
+ ****************************************************************************/
+function load_priors(container, sequence_id) {
+  "use strict";
+  // now send the request
+  var url = "sequences?sequence=" + sequence_id;
+  var request = new XMLHttpRequest();
+  request.addEventListener("load", function(evt) {
+    make_priors_section(container, JSON.parse(request.responseText));
+  }, false);
+  request.open("GET", url, true);
+  request.send();
+}
+
+/*****************************************************************************
+ * Called when an alphabet or version button is clicked.
+ * This checks to see that the currently selected opposite button (ie alphabet
+ * for the version or vice-versa) can remain selected and if not it selects
+ * one that can. It also toggles the look of the buttons to highlight the
+ * selected one and gray out any options that aren't possible in combination
+ * with the selected opposite.
+ ****************************************************************************/
 function update_selected_db(container, button, data) {
   var i, version, alphabet, active;
   // make sure the button we clicked is the active one
   if (!/\bactive\b/.test(button.className)) {
+    // find existing active button
     active = container.querySelector("div.button.active." + (/\bversion\b/.test(button.className) ? "version" : "alphabet"));
+    // deactivate existing active button
     if (active != null) toggle_class(active, "active", false);
+    // make our button active
     toggle_class(button, "active", true);
   }
+  // get a list of all the buttons
   var version_buttons = container.querySelectorAll("div.button.version");
   var alphabet_buttons = container.querySelectorAll("div.button.alphabet");
+  // test if the currently selected opposite button can stay selected
   if (/\bversion\b/.test(button.className)) {
     version = data.versions[button.getAttribute("data-version")];
     // see if we can use the currently selected alphabet
@@ -57,6 +154,10 @@ function update_selected_db(container, button, data) {
       }
     }
   }
+  // Now go over all the buttons and grey them out if they can't be used with
+  // the currently selected opposite. Note that this is a purely visual effect,
+  // they can still be selected but will of course deselect the currently
+  // selected opposite.
   var btn, ver, alph;
   for (i = 0; i < version_buttons.length; i++) {
     btn = version_buttons[i];
@@ -68,11 +169,17 @@ function update_selected_db(container, button, data) {
     alph = btn.getAttribute("data-alphabet");
     toggle_class(btn, "deactivated", (version.sequences[alph] == null));
   }
+  // Set the description to match the current combination of version and alphabet
   container.querySelector("div.out").innerHTML = version.sequences[alphabet].description;
+  // load priors
+  load_priors(container.querySelector("div.priors"), version.sequences[alphabet].id);
 }
 
+/*****************************************************************************
+ * Create the version info section.
+ ****************************************************************************/
 function make_version_info(container, data) {
-  var i, j, version, alph, file, btn, out;
+  var i, j, version, alph, file, btn, out, priors;
   var make_db_handler = function(container, button, data) {
     return function (evt) {
       update_selected_db(container, button, data);
@@ -111,9 +218,16 @@ function make_version_info(container, data) {
   out = document.createElement("div");
   out.className = "out";
   container.appendChild(out);
+  // create the priors section
+  priors = document.createElement("div");
+  priors.className = "priors";
+  container.appendChild(priors);
   update_selected_db(container, container.querySelector("div.button.version"), data);
 }
 
+/*****************************************************************************
+ * Called when the versions of a listing need to be loaded.
+ ****************************************************************************/
 function load_versions(container, listing_id) {
   "use strict";
   // now send the request
@@ -126,6 +240,11 @@ function load_versions(container, listing_id) {
   request.send();
 }
 
+/*****************************************************************************
+ * Called when a listing is clicked.
+ * This will expand/collapse the listing.
+ * If it hasn't been loaded already it will do so.
+ ****************************************************************************/
 function toggle_listing(listing, button) {
   toggle_class(button, 'expanded');
   if (!/\bloading\b/.test(listing.className)) {
@@ -135,6 +254,9 @@ function toggle_listing(listing, button) {
   }
 }
 
+/*****************************************************************************
+ * Creates a listing.
+ ****************************************************************************/
 function create_listing(id, name) {
   var listing = document.createElement("div");
   listing.className = "listing";
@@ -169,6 +291,11 @@ function create_listing(id, name) {
   return listing;
 }
 
+/*****************************************************************************
+ * Called when the listings of a category need to be loaded after the
+ * category has been expanded.
+ *
+ ****************************************************************************/
 function load_listings(container, category_id) {
   "use strict";
   // now send the request
@@ -191,6 +318,11 @@ function load_listings(container, category_id) {
 
 }
 
+/*****************************************************************************
+ * Called when a category is clicked.
+ * This loads the category or if it is already loaded it just toggles the
+ * expanded state.
+ ****************************************************************************/
 function toggle_category(category, button) {
   toggle_class(button, 'expanded');
   if (!/\bloading\b/.test(category.className)) {
