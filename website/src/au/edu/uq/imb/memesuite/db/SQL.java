@@ -188,34 +188,31 @@ public final class SQL {
   // SELECT things
   /** Select all categories */
   public static final String SELECT_UNSORTED_CATEGORIES =
-    //"SELECT id, name FROM tblCategory";
-    "SELECT categoryId, c.name, count(l.id) FROM tblCategory AS c INNER JOIN tblListing AS l WHERE c.id = categoryId GROUP BY categoryId";
+    "SELECT categoryId, c.name, COUNT(l.id), 0 AS has_priors\n" +
+    "FROM tblCategory AS c\n" +
+    "  INNER JOIN tblListing AS l\n" +
+    "WHERE c.id = l.categoryId\n" +
+    "GROUP BY c.id";
   /* the sequence databases sort the categories by name and filter by obsolete */
   public static final String SELECT_SEQUENCE_CATEGORIES =
-    //"SELECT id, name FROM tblCategory WHERE id IN (\n" +
-    // "  SELECT DISTINCT categoryId FROM tblListing WHERE id IN (\n" +
-    // "    SELECT DISTINCT listingId FROM tblSequenceFile\n" +
-    // "    WHERE obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
-    // "  )\n" +
-    // ") ORDER BY name ASC";
-    "SELECT d.id, d.name, cnt FROM \n" +
-    "  (SELECT c.id, c.name, count(l.id) AS cnt FROM \n" +
-    "    tblCategory AS c INNER JOIN tblListing AS l WHERE c.id = categoryId GROUP BY categoryId) AS d \n" +
-    "  WHERE d.id IN ( \n" +
-    "    SELECT DISTINCT categoryId FROM tblListing WHERE id IN ( \n" +
-    "      SELECT DISTINCT listingId FROM tblSequenceFile \n" +
-    "      WHERE obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
-    "    ) \n" +
-    "  ) ORDER BY d.name ASC";
+      "SELECT c.id, c.name, COUNT(DISTINCT l.id), MAX(p.id) IS NOT NULL AS has_priors\n" +
+      "FROM tblCategory AS c\n" +
+      "  INNER JOIN tblListing AS l ON c.id = l.categoryId\n" +
+      "  INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
+      "  OUTER LEFT JOIN tblPriorFile as p ON s.id = p.sequenceId\n" +
+      "WHERE s.obsolete = 0 AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < " + SML + ")\n" +
+      "GROUP BY c.id\n" +
+      "ORDER BY c.name ASC";
+
   public static final String SELECT_CATEGORY_BY_NAME =
      "SELECT id FROM tblCategory WHERE name = ?";
   /** Select listings of a sequence category */
   public static final String SELECT_LISTINGS_OF_CATEGORY =
-      "SELECT id, name, description, 7 AS alphabets FROM tblListing WHERE categoryId = ?";
+      "SELECT id, name, description, 7 AS alphabets, 0 AS has_priors FROM tblListing WHERE categoryId = ?";
   /** Select listings of a motif category */
   public static final String SELECT_MOTIF_LISTINGS_OF_CATEGORY =
     "SELECT l.id, l.name, l.description,\n" +
-    "    MAX(m.alphabet & 1) + MAX(m.alphabet & 2) + MAX(m.alphabet & 4) AS alphabets\n" +
+    "    MAX(m.alphabet & 1) + MAX(m.alphabet & 2) + MAX(m.alphabet & 4) AS alphabets, 0 AS has_priors\n" +
     "FROM tblListing AS l\n" +
     "  INNER JOIN tblListingMotif AS lm ON l.id = lm.listingId\n" +
     "  INNER JOIN tblMotifFile AS m ON m.id = lm.motifFileId\n" +
@@ -224,9 +221,11 @@ public final class SQL {
   /** Select listings of a sequence category */
   public static final String SELECT_SEQUENCE_LISTINGS_OF_CATEGORY =
     "SELECT l.id, l.name, l.description,\n" +
-    "    MAX(s.alphabet & 1) + MAX(s.alphabet & 2) + MAX(s.alphabet & 4) AS alphabets\n" +
+    "    MAX(s.alphabet & 1) + MAX(s.alphabet & 2) + MAX(s.alphabet & 4) AS alphabets,\n" +
+    "    MAX(p.id) IS NOT NULL AS has_priors\n" +
     "FROM tblListing AS l\n" +
     "  INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
+    "  OUTER LEFT JOIN tblPriorFile as p ON s.id = p.sequenceId\n" +
     "WHERE l.categoryId = ? AND s.obsolete = 0 AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
     "  GROUP BY l.id\n" +
     "ORDER BY ltrim(l.name) COLLATE NOCASE ASC";
@@ -251,17 +250,21 @@ public final class SQL {
     "SELECT id FROM tblSequenceFile WHERE fileSeq = ?";
 
   public static final String SELECT_SEQUENCE_FILES_OF_LISTING =
-    "SELECT id, alphabet, edition, version, description, fileSeq, fileBg,\n" +
-    "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
-    "FROM tblSequenceFile\n" +
+    "SELECT s.id, s.alphabet, s.edition, s.version, s.description, s.fileSeq, s.fileBg,\n" +
+    "    s.sequenceCount, s.totalLen, s.minLen, s.maxLen, s.avgLen, s.stdDLen, COUNT(p.id) AS priors_count\n" +
+    "FROM tblSequenceFile AS s\n" +
+    "  OUTER LEFT JOIN tblPriorFile AS p ON s.id = p.sequenceId\n" +
     "WHERE listingId = ? AND obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
-    "  ORDER BY edition DESC, alphabet ASC";
+    "GROUP BY s.id\n" +
+    "ORDER BY edition DESC, alphabet ASC";
   /* used to return a sequence file result */
   public static final String SELECT_SEQUENCE_FILE_OF_LISTING =
-      "SELECT id, alphabet, edition, version, description, fileSeq, fileBg,\n" +
-      "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
-      "FROM tblSequenceFile\n" +
-      "WHERE listingId = ? AND edition = ? AND (alphabet & ?) != 0";
+      "SELECT s.id, s.alphabet, s.edition, s.version, s.description, s.fileSeq, s.fileBg,\n" +
+      "    s.sequenceCount, s.totalLen, s.minLen, s.maxLen, s.avgLen, s.stdDLen, COUNT(p.id) AS priors_count\n" +
+      "FROM tblSequenceFile AS s\n" +
+      "  OUTER LEFT JOIN tblPriorFile AS p ON s.id = p.sequenceId\n" +
+      "WHERE s.listingId = ? AND s.edition = ? AND (s.alphabet & ?) != 0" +
+      "GROUP BY s.id";
 
   /* Only used for an existence check currently */
   public static final String SELECT_SEQUENCE_FILE_BY_INFO =

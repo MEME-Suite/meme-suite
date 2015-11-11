@@ -98,3 +98,6 @@ div.button + div.button {
 div.priors_info {
   margin-left: 10px;
 }
+div.filter_priors .no_priors {
+  display:none;
+}

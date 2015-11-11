@@ -10,12 +10,14 @@ public class Listing {
   private String name;
   private String description;
   private EnumSet<AlphStd> alphabets;
+  private boolean priors;
 
-  public Listing(long id, String name, String description, EnumSet<AlphStd> alphabets) {
+  public Listing(long id, String name, String description, EnumSet<AlphStd> alphabets, boolean priors) {
     this.id = id;
     this.name = name;
     this.description = description;
     this.alphabets = alphabets;
+    this.priors = priors;
   }
 
   public long getID() {
@@ -32,5 +34,9 @@ public class Listing {
 
   public EnumSet<AlphStd> getAlphabets() {
     return this.alphabets;
+  }
+
+  public boolean hasPriors() {
+    return priors;
   }
 }

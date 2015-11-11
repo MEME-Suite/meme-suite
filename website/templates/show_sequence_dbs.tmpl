@@ -31,12 +31,14 @@
         <h2>Motif-based sequence analysis tools</h2>
       </div>
       <h1>Sequence Databases</h1>
-      <div class="subcontent">
-        <p>[Click a category to show its available databases. Within a category click a database to see details.]</p>
+      <div class="subcontent" id="all_categories">
+        <input type="checkbox" value="1" id="filter_priors">
+        <label for="filter_priors">Filter to show only sequence databases with priors.</label>
+        <p>Click a category to show its available databases. Within a category click a database to see details.</p>
         <!--{category}-->
-        <div class="category" data-id="XXXXidXXXX">
+        <div class="category XXXXno_priorsXXXX" data-id="XXXXidXXXX">
           <div class="btn" tabindex="0">
-            <h3><!--{name}-->A Category<!--{/name}--> (<!--{cnt}-->Count of Databases<!--{/cnt}--> databases)</h3>
+            <h3><!--{name}-->A Category<!--{/name}--><span class="no_priors"> (<!--{count}-->Count of Databases<!--{/count}--> databases)</span></h3>
             &ensp;
             <span class="collapsed">...</span>
             <span class="expanded">&#x25BC;</span>
@@ -58,6 +60,11 @@
                 }
               }, false);
             }
+            var filter = document.getElementById("filter_priors");
+            filter.addEventListener("click", function() {
+              toggle_class(document.getElementById("all_categories"), "filter_priors", filter.checked);
+              update_all_selected_dbs();
+            }, false);
             var i; var categories = document.querySelectorAll(".category");
             for (i = 0; i < categories.length; i++) activate_button(categories[i]);
           })();

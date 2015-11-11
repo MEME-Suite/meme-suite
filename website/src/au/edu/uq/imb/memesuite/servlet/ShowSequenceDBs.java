@@ -148,6 +148,7 @@ public class ShowSequenceDBs extends HttpServlet {
         out.property("id", listing.getID());
         out.property("name", listing.getName());
         outputEnumSetAsArray(out, "alphabets", listing.getAlphabets());
+        out.property("hasPriors", listing.hasPriors());
         out.endObject();
       }
       out.endArray();
@@ -202,6 +203,7 @@ public class ShowSequenceDBs extends HttpServlet {
           out.property("avg", file.getAverageLength());
           out.property("total", file.getTotalLength());
           out.property("description", file.getDescription());
+          out.property("priorCount", file.getPriorCount());
           out.endObject();
         }
         out.endObject();
@@ -252,7 +254,8 @@ public class ShowSequenceDBs extends HttpServlet {
       HTMLSub out = categoryTemplate.toSub();
       out.set("id", item.getID());
       out.set("name", item.getName());
-      out.set("cnt", item.getCnt());
+      out.set("count", item.getCount());
+      out.set("no_priors", item.hasPriors() ? "" : "no_priors");
       return out;
     }
   }

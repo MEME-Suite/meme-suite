@@ -63,9 +63,10 @@ public class SequenceDBList extends DBList {
     long maxLen = rset.getLong(11);
     double avgLen = rset.getDouble(12);
     double stdDLen = rset.getDouble(13);
+    int priorCount = rset.getInt(14);
     return new SequenceDB(listingName, listingDescription, id, alphabet,
         edition, version, description, fileSeq, fileBg, sequenceCount,
-        totalLen, minLen, maxLen, avgLen, stdDLen);
+        totalLen, minLen, maxLen, avgLen, stdDLen, priorCount);
   }
 
   public List<SequenceVersion> getVersions(long listingId) throws SQLException {

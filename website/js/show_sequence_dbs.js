@@ -94,6 +94,7 @@ function load_priors(container, sequence_id) {
  ****************************************************************************/
 function update_selected_db(container, button, data) {
   var i, version, alphabet, active;
+  var filter = document.getElementById("filter_priors").checked;
   // make sure the button we clicked is the active one
   if (!/\bactive\b/.test(button.className)) {
     // find existing active button
@@ -113,7 +114,7 @@ function update_selected_db(container, button, data) {
     var active = container.querySelector("div.button.alphabet.active");
     if (active != null) {
       alphabet = active.getAttribute("data-alphabet");
-      if (version.sequences[alphabet] == null) {
+      if (version.sequences[alphabet] == null || (filter && version.sequences[alphabet].priorCount == 0)) {
         // can not use this alphabet, so deselect it
         toggle_class(active, "active", false);
         active = null;
@@ -124,7 +125,7 @@ function update_selected_db(container, button, data) {
       for (i = 0; i < alphabet_buttons.length; i++) {
         active = alphabet_buttons[i];
         alphabet = active.getAttribute("data-alphabet");
-        if (version.sequences[alphabet] != null) {
+        if (version.sequences[alphabet] != null && (!filter || version.sequences[alphabet].priorCount > 0)) {
           toggle_class(active, "active", true);
           break;
         }
@@ -136,7 +137,7 @@ function update_selected_db(container, button, data) {
     var active = container.querySelector("div.button.version.active");
     if (active != null) {
       version = data.versions[active.getAttribute("data-version")];
-      if (version.sequences[alphabet] == null) {
+      if (version.sequences[alphabet] == null || (filter && version.sequences[alphabet].priorCount == 0)) {
         // can not use this alphabet, so deselect it
         toggle_class(active, "active", false);
         active = null;
@@ -147,7 +148,7 @@ function update_selected_db(container, button, data) {
       for (i = 0; i < version_buttons.length; i++) {
         active = version_buttons[i];
         version = data.versions[active.getAttribute("data-version")];
-        if (version.sequences[alphabet] != null) {
+        if (version.sequences[alphabet] != null && (!filter || version.sequences[alphabet].priorCount > 0)) {
           toggle_class(active, "active", true);
           break;
         }
@@ -162,12 +163,12 @@ function update_selected_db(container, button, data) {
   for (i = 0; i < version_buttons.length; i++) {
     btn = version_buttons[i];
     ver = data.versions[btn.getAttribute("data-version")];
-    toggle_class(btn, "deactivated", (ver.sequences[alphabet] == null));
+    toggle_class(btn, "deactivated", (ver.sequences[alphabet] == null || (filter && ver.sequences[alphabet].priorCount == 0)));
   }
   for (i = 0; i < alphabet_buttons.length; i++) {
     btn = alphabet_buttons[i];
     alph = btn.getAttribute("data-alphabet");
-    toggle_class(btn, "deactivated", (version.sequences[alph] == null));
+    toggle_class(btn, "deactivated", (version.sequences[alph] == null || (filter && version.sequences[alph].priorCount == 0)));
   }
   // Set the description to match the current combination of version and alphabet
   container.querySelector("div.out").innerHTML = version.sequences[alphabet].description;
@@ -176,10 +177,35 @@ function update_selected_db(container, button, data) {
 }
 
 /*****************************************************************************
+ * When the filter is turned on update the selected entries of any listings
+ * that are still visible.
+ ****************************************************************************/
+function update_all_selected_dbs() {
+  var i, container, data, btn;
+  var filter = document.getElementById("filter_priors").checked;
+  // get all the listings that haven't been hidden
+  var db_btn_containers = document.querySelectorAll(".listing" + (filter ? ":not(.no_priors)" : "") + " .info");
+  for (i = 0; i < db_btn_containers.length; i++) {
+    container = db_btn_containers[i];
+    btn = container.querySelector(".button.version.active");
+    if (btn != null) {
+      // check that the currently selected button can remain selected
+      if (filter && /\bno_priors\b/.test(btn.className)) {
+        // select an alternative button
+        btn = container.querySelector(".button.version:not(.no_priors)");
+      }
+      data = JSON.parse(container.getAttribute("data-info"));
+      // update the state of the buttons
+      update_selected_db(container, btn, data);
+    }
+  }
+}
+
+/*****************************************************************************
  * Create the version info section.
  ****************************************************************************/
 function make_version_info(container, data) {
-  var i, j, version, alph, file, btn, out, priors;
+  var i, j, version, alph, file, btn, out, hasPriors, priors;
   var make_db_handler = function(container, button, data) {
     return function (evt) {
       update_selected_db(container, button, data);
@@ -187,6 +213,7 @@ function make_version_info(container, data) {
   }
   // clear the container
   container.innerHTML = "";
+  container.setAttribute("data-info", JSON.stringify(data));
   var overview = document.createElement("p");
   overview.innerHTML = data.description;
   container.appendChild(overview);
@@ -195,8 +222,15 @@ function make_version_info(container, data) {
   container.appendChild(hdr);
   for (i = 0; i < data.versions.length; i++) {
     version = data.versions[i];
+    hasPriors = false;
+    for (j = 0; j < data.alphabets.length; j++) {
+      if (version.sequences[data.alphabets[j]] != null && version.sequences[data.alphabets[j]].priorCount > 0) {
+        hasPriors = true;
+        break;
+      }
+    }
     btn = document.createElement("div");
-    btn.className = "button version";
+    btn.className = "button version" + (hasPriors ? "" : " no_priors");
     btn.setAttribute("data-version", i);
     btn.appendChild(document.createTextNode(version.name));
     btn.addEventListener("click", make_db_handler(container, btn, data), false);
@@ -207,9 +241,17 @@ function make_version_info(container, data) {
   container.appendChild(hdr);
   var has_active = false;
   for (i = 0; i < data.alphabets.length; i++) {
+    hasPriors = false;
+    for (j = 0; j < data.versions.length; j++) {
+      version = data.versions[j];
+      if (version.sequences[data.alphabets[i]] != null && version.sequences[data.alphabets[i]].priorCount > 0) {
+        hasPriors = true;
+        break;
+      }
+    }
     alph = AlphStd[data.alphabets[i]];
     btn = document.createElement("div");
-    btn.className = "button alphabet";
+    btn.className = "button alphabet" + (hasPriors ? "" : " no_priors");
     btn.setAttribute("data-alphabet", data.alphabets[i]);
     btn.appendChild(document.createTextNode(alph.get_alphabet_name()));
     btn.addEventListener("click", make_db_handler(container, btn, data), false);
@@ -257,9 +299,9 @@ function toggle_listing(listing, button) {
 /*****************************************************************************
  * Creates a listing.
  ****************************************************************************/
-function create_listing(id, name) {
+function create_listing(id, name, hasPriors) {
   var listing = document.createElement("div");
-  listing.className = "listing";
+  listing.className = "listing" + (hasPriors ? "" : " no_priors");
   listing.setAttribute("data-id", id);
   var button = document.createElement("div");
   button.className = "btn";
@@ -309,7 +351,7 @@ function load_listings(container, category_id) {
     // add the other options
     for (i = 0; i < data.listings.length; i++) {
       listing = data.listings[i];
-      container.appendChild(create_listing(listing.id, listing.name));
+      container.appendChild(create_listing(listing.id, listing.name, listing.hasPriors));
     }
     // re-enable the list
   }, false);
