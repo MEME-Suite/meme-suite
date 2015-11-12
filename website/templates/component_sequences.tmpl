@@ -141,6 +141,9 @@
             <h4 class="meme"><!--{subtitle}-->Enter sequences or select the <a href="../db/sequences">database</a> you want to scan for matches to motifs.<!--{/subtitle}-->
             <div class="help" data-topic="pop_${prefix}"></div></h4>
             <div class="sequence_input" id="${prefix}">
+              <!--{priors_section_1}-->
+              <div><label><input type="checkbox" class="prior_filter" value="1"> Enable priors (filters databases)</label></div>
+              <!--{/priors_section_1}-->
               <select class="sequence_source meme" name="${prefix}_source">
                 <optgroup label="User supplied">
                   <!--{text_option}-->
@@ -154,9 +157,9 @@
                   <!--{/embed_option}-->
                 </optgroup>
                 <!--{cat_options}-->
-                <optgroup label="Databases (select category)">
+                <optgroup class="db_options" label="Databases (select category)">
                   <!--{cat_option}-->
-                  <option value="${id}" XXXXselectedXXXX>${name}</option>
+                  <option class="XXXXno_priorsXXXX" value="${id}" XXXXselectedXXXX>${name}</option>
                   <!--{/cat_option}-->
                 </optgroup>
                 <!--{/cat_options}-->
@@ -196,15 +199,16 @@
               </select>
               <div class="help sequence_db" data-topic="pop_sequence_database_versions"></div>
               <br>
-              <!--{priors_section}-->
+              <!--{priors_section_2}-->
+              <div class="priors">
               <select class="sequence_db priors meme" name="${prefix}_db_priors">
                 <optgroup label="Priors">
                   <option value="">Not Using Priors</option>
                 </optgroup>
               </select>
               <div class="help sequence_db" data-topic="pop_sequence_database_priors"></div>
-              <br>
-              <!--{/priors_section}-->
+              </div>
+              <!--{/priors_section_2}-->
               <!--{/db_section}-->
               <!--{embed_section}-->
               <span class="sequence_embed">

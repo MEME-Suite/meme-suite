@@ -92,6 +92,7 @@ public class ComponentSequences extends PageComponent {
       if (selectable && selectFirst && first) category.set("selected", "selected");
       if (identifiable) category.set("id", item.getID());
       if (nameable) category.set("name", item.getName());
+      category.set("no_priors", item.hasPriors() ? "" : "no_priors");
       first = false;
       return category;
     }
@@ -173,16 +174,19 @@ public class ComponentSequences extends PageComponent {
             new CategoryTemplate(db, cat_opt, selectFirstDB, shortOnly, type.getStandardAlphabets()));
         sequences.getSub("db_section").set("prefix", prefix);
         if (loadPriors) {
-          sequences.getSub("db_section").getSub("priors_section").set("prefix", prefix);
+          sequences.getSub("db_section").getSub("priors_section_2").set("prefix", prefix);
         } else {
-          sequences.getSub("db_section").empty("priors_section");
+          sequences.empty("priors_section_1");
+          sequences.getSub("db_section").empty("priors_section_2");
         }
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error loading sequence categories", e);
+        sequences.empty("priors_section_1");
         sequences.empty("cat_options");
         sequences.empty("db_section");
       }
     } else {
+      sequences.empty("priors_section_1");
       sequences.empty("cat_options");
       sequences.empty("db_section");
     }
@@ -444,8 +448,8 @@ public class ComponentSequences extends PageComponent {
     if (!loadPriors || source.equals("text") || source.equals("file") || source.equals("embed")) {
       return null; // only databases have priors currently
     } else {
-      String priorId = paramRequire(request, prefix + "_db_priors");
-      if (priorId.isEmpty()) return null;
+      String priorId = request.getParameter(prefix + "_db_priors");
+      if (priorId == null || priorId.isEmpty()) return null;
       // now get a prior for the id
       SequenceDBList db = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
       if (db == null) {

@@ -1,9 +1,11 @@
 
-div.sequence_input > div.sequence_text,
-div.sequence_input > span.sequence_file,
-div.sequence_input > select.sequence_db, 
-div.sequence_input > div.help.sequence_db {
-  /* hide until active */
+div.sequence_input:not(.text) > div.sequence_text,
+div.sequence_input:not(.file) > span.sequence_file,
+div.sequence_input:not(.db) > select.sequence_db, 
+div.sequence_input:not(.db) > div.help.sequence_db,
+div.sequence_input:not(.db) > div.priors,
+div.sequence_input.db:not(.filter_priors) div.priors,
+div.sequence_input.filter_priors .no_priors {
   display: none;
 }
 

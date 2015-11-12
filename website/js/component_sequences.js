@@ -366,6 +366,7 @@ var SequenceInput = function(container, options) {
   this._xml_alph = this.alph_type.bitset();
   this._xml_short = (options.short_only ? 1 : 0);
   // lookup relevent components
+  this.prior_filter = this.container.querySelector("input.prior_filter");
   this.source = this.container.querySelector("select.sequence_source");
   // get the text related parts
   this.text_surround = this.container.querySelector("div.sequence_text");
@@ -422,10 +423,16 @@ var SequenceInput = function(container, options) {
         new Blob([this.embed_data.value], {"type": "text\/plain"}));
   }
   // initialise
+  this._priors_filter_update();
   this._source_update();
   this._text_update();
   this._file_update();
   // add listeners
+  if (this.prior_filter != null) {
+    this.prior_filter.addEventListener('click', function() {
+      me._priors_filter_update();
+    }, false);
+  }
   this.source.addEventListener('change', function() {
     me._source_update();
   }, false);
@@ -645,7 +652,17 @@ SequenceInput.prototype._show_alph_name = function() {
  ******************************************************************************/
 SequenceInput.prototype._source_update = function() {
   "use strict";
-  var source, id, i;
+  var filter, source, opt, id, i;
+  filter = this.prior_filter != null && this.prior_filter.checked;
+  if (filter && /\bno_priors\b/.test(this.source.options[this.source.selectedIndex].className)) {
+    // we can't keep the currently selected item so scan the other database entries looking for one we can select
+    opt = this.source.querySelector("optgroup.db_options option:not(.no_priors)");
+    if (opt == null) {
+      // apparently there are no priors, oh well fallback on some other input
+      opt = this.source.querySelector("option:not(.no_priors)");
+    }
+    this.source.selectedIndex = opt.index;
+  }
   source = this.source.value;
   if (/^\d+$/.test(source)) {
     id = parseInt(source, 10);
@@ -788,12 +805,14 @@ SequenceInput.prototype._load_listings = function(category_id) {
   url = "../db/sequences?category=" + category_id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
   request = new XMLHttpRequest();
   request.addEventListener("load", function(evt) {
-    var data, listing, i;
+    var data, listing, i, opt;
     data = JSON.parse(request.responseText);
     // add the other options
     for (i = 0; i < data.listings.length; i++) {
       listing = data.listings[i];
-      optgroup.appendChild(new Option(listing.name, listing.id));
+      opt = new Option(listing.name, listing.id);
+      opt.className = (listing.hasPriors ? "" : "no_priors");
+      optgroup.appendChild(opt);
     }
     // re-enable the list
     list.disabled = false;
@@ -820,14 +839,22 @@ SequenceInput.prototype._load_versions = function(listing_id) {
   url = "../db/sequences?listing=" + listing_id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
   request = new XMLHttpRequest();
   request.addEventListener("load", function(evt) {
-    var data, version, i, opt;
+    var data, version, i, j, hasPriors, opt;
     data = JSON.parse(request.responseText);
     // add the other options
     for (i = 0; i < data.versions.length; i++) {
       version = data.versions[i];
+      hasPriors = false;
+      for (j = 0; j < version.alphabets.length; j++) {
+        if (version.sequences[version.alphabets[j]].priorCount > 0) {
+          hasPriors = true;
+          break;
+        }
+      }
       opt = new Option(version.name, version.id);
       opt.setAttribute("data-alphabets", JSON.stringify(version.alphabets));
       opt.setAttribute("data-sequences", JSON.stringify(version.sequences));
+      opt.className = (hasPriors ? "" : "no_priors");
       optgroup.appendChild(opt);
     }
     // re-enable the list
@@ -844,14 +871,29 @@ SequenceInput.prototype._load_versions = function(listing_id) {
  ******************************************************************************/
 SequenceInput.prototype._update_db_alphabets = function() {
   "use strict";
-  var opt;
+  var filter, opt, sequences;
+  filter = this.prior_filter != null && this.prior_filter.checked;
   opt = this.db_version.options[this.db_version.selectedIndex];
   if (opt != null) {
-    this.db_alphabets = JSON.parse(opt.getAttribute("data-alphabets")).map(function (value) { return AlphStd[value]; });
+    sequences = JSON.parse(opt.getAttribute("data-sequences"));
+    this.db_alphabets = JSON.parse(opt.getAttribute("data-alphabets")).filter(
+          function (value) { return !filter || sequences[value].priorCount > 0; }
+        ).map(
+          function (value) { return AlphStd[value]; }
+        );
   } else {
     this.db_alphabets = [];
   }
   this._fire_sequences_checked_event();
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._priors_filter_update = function() {
+  "use strict";
+  toggle_class(this.container, "filter_priors", this.prior_filter != null && this.prior_filter.checked);
+  this._source_update();
 };
 
 /******************************************************************************
@@ -869,13 +911,14 @@ SequenceInput.prototype._load_priors = function() {
   while (optgroup.childNodes.length > 0) {
     optgroup.removeChild(optgroup.lastChild);
   }
+  // only bother loading if the field is actually displayed
+  if (this.prior_filter == null || !this.prior_filter.checked) return;
   // get the currently selected version
   version_opt = this.db_version.options[this.db_version.selectedIndex];
   // assuming there was a selected version then get the sequences associated with it
   sequences = (version_opt != null ? JSON.parse(version_opt.getAttribute("data-sequences")) : {});
   // check if there is a sequence for the currently expected alphabet
-  if (this.expected_atype != null && sequences[this.expected_atype] != null) {
-    optgroup.appendChild(new Option("Not using priors", ""));
+  if (this.expected_atype != null && sequences[this.expected_atype] != null && sequences[this.expected_atype].priorCount > 0) {
     sequence_id = sequences[this.expected_atype].id;
     me = this;
     url = "../db/sequences?sequence=" + sequence_id;

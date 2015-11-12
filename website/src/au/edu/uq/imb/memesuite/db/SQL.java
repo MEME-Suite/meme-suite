@@ -263,7 +263,7 @@ public final class SQL {
       "    s.sequenceCount, s.totalLen, s.minLen, s.maxLen, s.avgLen, s.stdDLen, COUNT(p.id) AS priors_count\n" +
       "FROM tblSequenceFile AS s\n" +
       "  OUTER LEFT JOIN tblPriorFile AS p ON s.id = p.sequenceId\n" +
-      "WHERE s.listingId = ? AND s.edition = ? AND (s.alphabet & ?) != 0" +
+      "WHERE s.listingId = ? AND s.edition = ? AND (s.alphabet & ?) != 0\n" +
       "GROUP BY s.id";
 
   /* Only used for an existence check currently */
