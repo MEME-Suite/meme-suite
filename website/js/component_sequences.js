@@ -351,7 +351,7 @@ AlphabetInput.prototype._radio_update = function(radio_button) {
  ******************************************************************************/
 var SequenceInput = function(container, options) {
   "use strict";
-  var me;
+  var me, box;
   // make 'this' accessable in inner scopes
   me = this;
   // default fasta options
@@ -404,6 +404,12 @@ var SequenceInput = function(container, options) {
   }
   // get the area used to display the alphabet
   this.alph_info = this.container.querySelector("span.sequence_alphabet_info");
+  // disable the prior filter if no priors were provided
+  if (this.source.querySelector("option:not(.no_priors)") == null) {
+    box = container.querySelector("div.prior_filter_section");
+    if (box != null) box.style.display = "none";
+  }
+
   // create a list of submittable fields so we can disable the ones we are not using
   this.submittables = [this.text_area, this.file_input];
   if (this.db_listing != null) this.submittables.push(this.db_listing);
@@ -652,16 +658,21 @@ SequenceInput.prototype._show_alph_name = function() {
  ******************************************************************************/
 SequenceInput.prototype._source_update = function() {
   "use strict";
-  var filter, source, opt, id, i;
-  filter = this.prior_filter != null && this.prior_filter.checked;
-  if (filter && /\bno_priors\b/.test(this.source.options[this.source.selectedIndex].className)) {
+  var source, opt, id, i;
+  if (this.prior_filter != null && this.prior_filter.checked &&
+      /\bno_priors\b/.test(this.source.options[this.source.selectedIndex].className)) {
     // we can't keep the currently selected item so scan the other database entries looking for one we can select
     opt = this.source.querySelector("optgroup.db_options option:not(.no_priors)");
     if (opt == null) {
       // apparently there are no priors, oh well fallback on some other input
       opt = this.source.querySelector("option:not(.no_priors)");
     }
-    this.source.selectedIndex = opt.index;
+    if (opt != null) {
+      this.source.selectedIndex = opt.index;
+    } else {
+      // our only choice is to turn off the filter
+      this.prior_filter.checked = false;
+    }
   }
   source = this.source.value;
   if (/^\d+$/.test(source)) {

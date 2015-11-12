@@ -142,18 +142,19 @@
             <div class="help" data-topic="pop_${prefix}"></div></h4>
             <div class="sequence_input" id="${prefix}">
               <!--{priors_section_1}-->
-              <div><label><input type="checkbox" class="prior_filter" value="1"> Enable priors (filters databases)</label></div>
+              <div class="prior_filter_section"><label><input type="checkbox" class="prior_filter" value="1"> Enable tissue/cell-specific scanning (filters databases)</label></div>
               <!--{/priors_section_1}-->
+              <div>
               <select class="sequence_source meme" name="${prefix}_source">
-                <optgroup label="User supplied">
+                <optgroup class="no_priors" label="User supplied">
                   <!--{text_option}-->
-                  <option value="text" XXXXselectedXXXX>Type in sequences</option>
+                  <option class="no_priors" value="text" XXXXselectedXXXX>Type in sequences</option>
                   <!--{/text_option}-->
                   <!--{file_option}-->
-                  <option value="file" XXXXselectedXXXX>Upload sequences</option>
+                  <option class="no_priors" value="file" XXXXselectedXXXX>Upload sequences</option>
                   <!--{/file_option}-->
                   <!--{embed_option}-->
-                  <option value="embed" XXXXselectedXXXX>Submitted sequences</option>
+                  <option class="no_priors" value="embed" XXXXselectedXXXX>Submitted sequences</option>
                   <!--{/embed_option}-->
                 </optgroup>
                 <!--{cat_options}-->
@@ -172,7 +173,7 @@
               </span>
               <span class="sequence_alphabet_info"></span>
               <div class="help" data-topic="pop_input_sequences"></div>
-              <br>
+              </div>
               <div class="sequence_text fasta_debug">
                 <span class="background"></span>
                 <span class="indicator"></span>
@@ -185,28 +186,30 @@
                 <div class="popup"></div>
               </div>
               <!--{db_section}-->
+              <div>
               <select class="sequence_db listing meme" name="${prefix}_db_listing" disabled>
                 <optgroup label="Databases">
                 <option value="">...</option>
                 </optgroup>
               </select>
               <div class="help sequence_db" data-topic="pop_sequence_databases"></div>
-              <br>
+              </div>
+              <div>
               <select class="sequence_db version meme" name="${prefix}_db_version" disabled>
                 <optgroup label="Versions">
                   <option value="">...</option>
                 </optgroup>
               </select>
               <div class="help sequence_db" data-topic="pop_sequence_database_versions"></div>
-              <br>
+              </div>
               <!--{priors_section_2}-->
-              <div class="priors">
+              <div>
               <select class="sequence_db priors meme" name="${prefix}_db_priors">
                 <optgroup label="Priors">
                   <option value="">Not Using Priors</option>
                 </optgroup>
               </select>
-              <div class="help sequence_db" data-topic="pop_sequence_database_priors"></div>
+              <div class="help sequence_db priors" data-topic="pop_sequence_database_priors"></div>
               </div>
               <!--{/priors_section_2}-->
               <!--{/db_section}-->
