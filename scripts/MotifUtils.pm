@@ -566,12 +566,9 @@ sub meme_header {
   # Print the file MEME header.
   my $output;
   $output = "MEME version 4\n\n";
-  if ($alph->is_dna()) {
-    $output .= "ALPHABET= ACGT\n\n";
-  } elsif ($alph->is_rna()) {
-    $output .= "ALPHABET= ACGU\n\n";
-  } elsif ($alph->is_protein()) {
-    $output .= "ALPHABET= ACDEFGHIKLMNPQRSTVWY\n\n";
+  if ($alph->is_dna() || $alph->is_rna() || $alph->is_protein()) {
+    my $core = $alph->get_core();
+    $output .= "ALPHABET= $core\n\n";
   } else {
     $output .= $alph->to_text() . "\n";
   }
