@@ -901,7 +901,7 @@ SequenceInput.prototype._priors_filter_update = function() {
  ******************************************************************************/
 SequenceInput.prototype._load_priors = function() {
   "use strict";
-  var optgroup, version_opt, sequences, sequence_id, me, url, request;
+  var optgroup, version_opt, sequences, alph, alphs, key, sequence_id, me, url, request;
   // check that priors are enabled
   if (this.db_priors == null) return;
   // disable until update completes
@@ -917,9 +917,22 @@ SequenceInput.prototype._load_priors = function() {
   version_opt = this.db_version.options[this.db_version.selectedIndex];
   // assuming there was a selected version then get the sequences associated with it
   sequences = (version_opt != null ? JSON.parse(version_opt.getAttribute("data-sequences")) : {});
+  alph = this.expected_atype;
+  if (alph == null) {
+    // see if there is a single alphabet and automatically select it if there is
+    alphs = [];
+    for (key in sequences) {
+      if (sequences.hasOwnProperty(key)) {
+        if (sequences[key].priorCount > 0) {
+          alphs.push(key);
+        }
+      }
+    }
+    if (alphs.length == 1) alph = alphs[0];
+  }
   // check if there is a sequence for the currently expected alphabet
-  if (this.expected_atype != null && sequences[this.expected_atype] != null && sequences[this.expected_atype].priorCount > 0) {
-    sequence_id = sequences[this.expected_atype].id;
+  if (alph != null && sequences[alph] != null && sequences[alph].priorCount > 0) {
+    sequence_id = sequences[alph].id;
     me = this;
     url = "../db/sequences?sequence=" + sequence_id;
     request = new XMLHttpRequest();
