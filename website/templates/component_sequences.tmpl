@@ -103,7 +103,13 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sequence_database_priors">
-      <p>Optionally select a prior.</p>
+      <p>Select an available tissue/cell-specificity from this menu.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sequence_database_prior_filter">
+      <p>Selecting this option will filter the sequence menu to only contain
+      databases that have additional information that is specific to a tissue 
+      or cell line.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{/help}-->
@@ -142,7 +148,10 @@
             <div class="help" data-topic="pop_${prefix}"></div></h4>
             <div class="sequence_input" id="${prefix}">
               <!--{priors_section_1}-->
-              <div class="prior_filter_section"><label><input type="checkbox" class="prior_filter" value="1"> Enable tissue/cell-specific scanning (filters databases)</label></div>
+              <div class="prior_filter_section"><label>
+              <input type="checkbox" class="prior_filter" value="1"> Enable
+              tissue/cell-specific scanning</label>
+              <div class="help" data-topic="pop_sequence_database_prior_filter"></div></div>
               <!--{/priors_section_1}-->
               <div>
               <select class="sequence_source meme" name="${prefix}_source">
