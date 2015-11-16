@@ -755,11 +755,11 @@ MemeMenu.make_notification = function(last_updated_date, message, cookie_name, i
   notice_area.setAttribute("data-cookie-name", cookie_name);
   _body.appendChild(notice_area);
   notice_box = document.createElement("div");
-  notice_box.className = "notice";
+  notice_box.className = "notice_box";
   notice_area.appendChild(notice_box);
   dismiss_button = document.createElement("div");
   dismiss_button.className = "notice_dismiss_button";
-  dismiss_button.appendChild(document.createTextNode("Hide this message"));
+  dismiss_button.appendChild(document.createTextNode("\u2715"));
   dismiss_button.addEventListener("click", MemeMenu.remove_notification, false);
   notice_box.appendChild(dismiss_button);
   timestamp = document.createElement("div");
@@ -768,7 +768,8 @@ MemeMenu.make_notification = function(last_updated_date, message, cookie_name, i
   timestamp.appendChild(document.createTextNode(last_updated_date.toLocaleString()));
   notice_box.appendChild(timestamp);
   converter = new Markdown.Converter();
-  notice = document.createElement("span");
+  notice = document.createElement("div");
+  notice.className = "notice";
   notice.innerHTML = converter.makeHtml(message);
   notice_box.appendChild(notice);
 }
@@ -791,7 +792,7 @@ MemeMenu.remove_notification = function(e) {
   // Calculate a date when unimportant messages are shown again.
   // This is calculated relative to the time we think it is, as it
   // is our browser which will be throwing away the cookies.
-  expiry = new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000)); // 1 month
+  expiry = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000)); // 1 week
   // note that cookies for important messages always expire with the session
   document.cookie = cookie_name + "=" + timestamp.getTime() + 
     (important ? "" : "; expires=" + expiry.toGMTString()) +  "; path=/";
