@@ -1024,20 +1024,28 @@
       </tr>
 
       <tr>
-        <td><span class="popt">--with-notices=</span>&#8203;<span class="pdat">notice file url</span></td>
-        <td>Sets the URL of the notice file relative to the top directory of the
+        <td><span class="popt">--with-notices=</span>&#8203;<span class="pdat">notices file name</span></td>
+        <td>Sets the URL of the notices file relative to the top directory of the
           webapp.
           <div class="command_list"
-            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">notice file url</span>
+            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">notices file name</span>
           </div>
-          The notice file is intended to contain important information and is
+          The notices file is intended to contain important information and is
           displayed to users when they visit the MEME Suite
-          site. The user can click a button to hide the notice until the next
-          session or until the notice is updated.
-          The notice file is written in the dialect of
+          site. The user can click a button to hide the notices until the next
+          session or until the notices file is updated.
+	  The default location for the notices file is in the top directory of
+	  the installation, but any file placed there will be deleted if
+	  the MEME Suite is reinstalled.  To prevent this, you can instead place it
+          in another servable directory (e.g, <code>webapps/messages</code>)
+	  and specify <code>../messages/notices.txt</code> as the notices file name.
+          If you have more than one version of MEME Suite
+	  installed, you can specify a different notices file for each one (e.g., 
+	  <code>../messages/notices_<script>version_string("VERSION");</script>.txt</code>).
+          The notices file is written in the dialect of
           <a href="http://en.wikipedia.org/wiki/Markdown">Markdown</a> known as
           <a href="http://code.google.com/p/pagedown/wiki/PageDown">PageDown</a>.</td>
-        <td>The notice file is expected to be called <code>notices.txt</code>
+        <td>The notices file is expected to be called <code>notices.txt</code>
           and is in the top directory of the webapp.
           <div class="command_list"
             >http://host/meme_<script>version_string("VERSION");</script>/notices.txt
@@ -1046,16 +1054,26 @@
       </tr>
 
       <tr>
-        <td><span class="popt">--with-news=</span>&#8203;<span class="pdat">news file url</span></td>
+        <td><span class="popt">--with-news=</span>&#8203;<span class="pdat">news file name</span></td>
         <td>Sets the URL of the news file relative to the top directory of the
           webapp.
           <div class="command_list"
-            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">news file url</span>
+            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">news file name</span>
           </div>
           The news file is intended to contain non-essential news and is
           displayed to users when they visit the MEME Suite
           site and there are no notices to display. The user can click a button
           to hide the news until it is updated.
+
+	  The default location for the news file is in the top directory of
+	  the installation, but any file placed there will be deleted if
+	  the MEME Suite is reinstalled.  To prevent this, you can instead place it
+          in another servable directory (e.g, <code>webapps/messages</code>)
+	  and specify <code>../messages/news.txt</code> as the news file name.
+          If you have more than one version of MEME Suite
+	  installed, you can specify a different news file for each one (e.g., 
+	  <code>../messages/news_<script>version_string("VERSION");</script>.txt</code>).
+
           The news file is written in the dialect of
           <a href="http://en.wikipedia.org/wiki/Markdown">Markdown</a> known as
           <a href="http://code.google.com/p/pagedown/wiki/PageDown">PageDown</a>.</td>
