@@ -17,7 +17,7 @@
     <h2>create-priors</h2>
     <div class="usage">
       <h3>Usage:</h3>
-      <code>create-priors [options] --seq-size &lt;int&gt; &lt;wiggle file&gt;</code>
+      <code>create-priors [options] &lt;FASTA file&gt; &lt;wiggle file&gt;</code>
     </div>
     <h3>Description</h3>
     <div class="indent">
@@ -41,11 +41,8 @@
 
     <h3>Input</h3>
     <div class="indent">
-      <h4><code>--seq-size &lt;int&gt;</code></h4>
-      <p>Estimated length of the full sequence represented by the
-      wiggle input file. The wiggle file may not contain scores for
-      every position in the underlying sequence. The sequence size is
-      used to estimate the amount of missing data.
+      <h4>FASTA file</h4>
+      This file should contain all the sequences that the priors will be applied to.
       <h4>Wiggle File</h4>
       <p>A file in <a
       href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
@@ -53,6 +50,12 @@
       or 
       <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>.</p>
       -->
+      containing the scores that will be converted to priors.
+      <p/>
+      The sequences in the wiggle file should be a subset of the sequences included
+      in the FASTA file, and the wiggle file need not contain scores for every
+      position in the sequence. Any positions missing from the input wiggle file
+      will be assigned the median prior computed from the observed positions.
     </div>
 
     <h3>Output</h3>
