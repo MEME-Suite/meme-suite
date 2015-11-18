@@ -75,8 +75,8 @@ NORMAL_ETC_FILES = \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
   fimo-to-text.xsl \
-	generate_js_wrapped_template.pl \
-	generate_xsl_icons.pl \
+  generate_js_wrapped_template.pl \
+  generate_xsl_icons.pl \
   gomo-to-html.xsl \
   hmm-text.xsl \
   job_status.tmpl \
@@ -85,7 +85,9 @@ NORMAL_ETC_FILES = \
   mast_template.html \
   mast_template.js \
   mcast_icon.png \
-  mcast.template.html \
+  mcast_template.css \
+  mcast_template.html \
+  mcast_template.js \
   meme.css \
   meme_icon.png \
   meme_template.html \

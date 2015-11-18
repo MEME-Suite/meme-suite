@@ -137,6 +137,7 @@ libcommon_la_SOURCES = \
   hash_table.c \
   heap.c \
   html-data.c \
+  html-monolith.c \
   io.c \
   json-checker.c \
   json-reader.c \
@@ -224,7 +225,7 @@ ama_SOURCES = \
   ama.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c ramen_scan.c html-monolith.c fisher_exact.c
+ame_SOURCES = ame.c ramen_scan.c fisher_exact.c
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
@@ -233,7 +234,7 @@ beadstring_SOURCES = beadstring.c
 
 centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-centrimo_SOURCES = centrimo.c html-monolith.c fisher_exact.c
+centrimo_SOURCES = centrimo.c fisher_exact.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -442,7 +443,6 @@ spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 spamo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 spamo_SOURCES = \
   cisml-sax.c \
-  html-monolith.c \
   spamo.c \
   spamo-matches.c \
   spamo-output.c \

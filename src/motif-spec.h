@@ -20,7 +20,7 @@ struct motif_t {
   ALPH_T* alph;       // The alphabet of the motif.
   int flags;          // A bitfield of flags
   double evalue;      // E-value associated with this motif.
-  double log_evalue;  // log of E-value associated with this motif.
+  double log_evalue;  // log (base 10) of E-value associated with this motif.
   double num_sites;   // Number of sites associated with this motif.
   double complexity;  // Complexity of this motif.
   MATRIX_T* freqs;    // The frequency matrix. [length by (alph_size + ambigs)] 

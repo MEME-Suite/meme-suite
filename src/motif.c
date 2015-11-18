@@ -239,7 +239,7 @@ double get_motif_evalue
 }
 
 /***********************************************************************
- * Get the log E-value of a motif.
+ * Get the log (base 10) E-value of a motif.
  ***********************************************************************/
 double get_motif_log_evalue
   (MOTIF_T* motif)

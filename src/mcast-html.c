@@ -7,6 +7,7 @@
 #include "motif.h"
 #include "projrel.h"
 
+/*
 const char *pick_color(int index) {
     const char *colors[] = {
       "aqua",
@@ -28,6 +29,7 @@ const char *pick_color(int index) {
 
     return colors[index % 15];
 }
+*/
 
 /******************************************************************************
  * This function expects as input a string contain a sequence of DNA bases [ACGT]
@@ -36,6 +38,7 @@ const char *pick_color(int index) {
  * The returned string must be freed by the caller.
  * Characters not in [ACGT] will be colored black.
  *****************************************************************************/
+/*
 char *color_dna_sequence(char *sequence) {
 
   // Each base will be converted to a longer string
@@ -73,11 +76,13 @@ char *color_dna_sequence(char *sequence) {
   }
   return colored_sequence;
 }
+*/
 
 /******************************************************************************
   Print JavaScript code defining an array of motifs 
   and their best possible matches.
  *****************************************************************************/
+/*
 void mcast_print_motif_array(FILE *output, MOTIF_T *motifs, int num_motifs) {
    int i;
    fputs("\n", output);
@@ -117,23 +122,33 @@ void mcast_print_motif_array(FILE *output, MOTIF_T *motifs, int num_motifs) {
      myfree(best_possible_match);
    }
 };
+*/
 
+/*
 void mcast_print_sequence_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {
   fputs(options->seq_filename, output);
 };
+*/
 
+/*
 void mcast_print_num_sequences(FILE *output, int num_seqs) {
   fprintf(output, "%d", num_seqs);
 };
+*/
 
+/*
 void mcast_print_num_residues(FILE *output, long num_residues) {
   fprintf(output, "%ld", num_residues);
 };
+*/
 
+/*
 void mcast_print_pattern_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {
   fputs(options->motif_filename, output);
 };
+*/
 
+/*
 void mcast_print_motif_list(FILE * output, MOTIF_T* motifs, int num_motifs) {
   fputs("\n", output);
   int i;
@@ -169,23 +184,33 @@ void mcast_print_motif_list(FILE * output, MOTIF_T* motifs, int num_motifs) {
     myfree(colored_best_possible_rc_match);
   }
 };
+*/
  
+/*
 void mcast_print_version(FILE *output) {
   fprintf(output, "%s %s", VERSION, REVISION);
 };
+*/
 
+/*
 void mcast_print_release_date(FILE *output) {
   fputs(ARCHIVE_DATE, output);
 };
+*/
 
+/*
 void mcast_print_command_line(FILE *output, MHMMSCAN_OPTIONS_T *options) {
   fputs(options->command_line, output);
 };
+*/
 
+/*
 void mcast_print_duration(FILE *output, double duration) {
   fprintf(output, "Calculation took %g seconds.", duration);
 };
+*/
 
+/*
 void mcast_print_bg_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {
     if (options->bg_filename == NULL) {
       fputs("non-redundant database", output);
@@ -203,7 +228,9 @@ void mcast_print_bg_filename(FILE *output, MHMMSCAN_OPTIONS_T *options) {
       fputs(options->bg_filename, output);
     }
 };
+*/
 
+/*
 void mcast_print_bg_freqs(
   FILE *output,
   ARRAY_T *bgfreqs,
@@ -223,5 +250,6 @@ void mcast_print_bg_freqs(
     );
   }
 };
+*/
 
 

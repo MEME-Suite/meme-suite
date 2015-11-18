@@ -209,8 +209,8 @@ function _update_block_needle_drag(e, data, done) {
   "use strict";
   var pos = _calculate_block_needle_drag_pos(e, data);
   // read the needle positions
-  var left = parseInt(data.llabel.textContent, 10) - 1;
-  var right = parseInt(data.rlabel.textContent, 10);
+  var left = parseInt(data.llabel.textContent, 10) - data.off - 1;
+  var right = parseInt(data.rlabel.textContent, 10) - data.off;
   // validate needle positions
   if (left >= data.len) left = data.len - 1;
   if (left < 0) left = 0;
@@ -239,9 +239,9 @@ function _update_block_needle_drag(e, data, done) {
   }
   // update the needle positions
   data.lneedle.style.left = "" + (left / data.max * 100) + "%";
-  data.llabel.textContent = "" + (left + 1);
+  data.llabel.textContent = "" + (left + data.off + 1);
   data.rneedle.style.left = "" + (right / data.max * 100) + "%";
-  data.rlabel.textContent = "" + right;
+  data.rlabel.textContent = "" + (right + data.off);
   data.handler(left, right, done);
 }
 
@@ -278,7 +278,7 @@ function _make_block_needle(isleft, value, data) {
   // The needles sit between the sequence positions, so the left one sits at the
   // start and the right at the end. This is why 1 is added to the displayed
   // value for a left handle as the user doesn't need to know about this detail
-  label.textContent = "" + (isleft ? value + 1 : value);
+  label.textContent = "" + (isleft ? value + data.off + 1 : value + data.off);
   label.unselectable = "on"; // so IE and Opera don't select the text, others are done in css
   label.title = "Drag to move the displayed range. Hold shift and drag to change " + (isleft ? "lower" : "upper") + " bound of the range.";
   vbar.appendChild(label);
@@ -293,10 +293,12 @@ function _make_block_needle(isleft, value, data) {
   return vbar;
 }
 
-function make_block_container(is_stranded, has_both_strands, max_seq_len, seq_len, range_handler, start, end) {
+function make_block_container(is_stranded, has_both_strands, max_seq_len, seq_len, seq_genomic_coord, range_handler, start, end) {
   // make the container for the block diagram
   var container = document.createElement("div");
   container.className = "block_container";
+  container.setAttribute("data-max", max_seq_len);
+  container.setAttribute("data-off", (seq_genomic_coord != null ? seq_genomic_coord : 0));
   if (is_stranded) {
     var plus = document.createElement("div");
     plus.appendChild(document.createTextNode("+"));
@@ -330,6 +332,7 @@ function make_block_container(is_stranded, has_both_strands, max_seq_len, seq_le
     var range_data = {
       "max": max_seq_len,
       "len": seq_len,
+      "off": (seq_genomic_coord != null ? seq_genomic_coord : 0),
       "handler": range_handler,
       "container": container,
       "lneedle": null, "llabel": null,
@@ -405,22 +408,28 @@ function make_block(container, max_seq_len,
   return block;
 }
 
-function set_block_needle_positions(containingNode, max, start, end) {
-  var lneedle, llabel, rneedle, rlabel;
+function set_block_needle_positions(containingNode, start, end) {
+  var container, lneedle, llabel, rneedle, rlabel, max, off;
+  container = (/\bblock_container\b/.test(containingNode.className) ? containingNode : containingNode.querySelector(".block_container"));
+  max = parseInt(container.getAttribute("data-max"), 10);
+  off = parseInt(container.getAttribute("data-off"), 10);
   lneedle = containingNode.querySelector(".block_needle.left");
   llabel = lneedle.querySelector(".block_handle.left");
   rneedle = containingNode.querySelector(".block_needle.right");
   rlabel = rneedle.querySelector(".block_handle.right");
   // update the needle positions
   lneedle.style.left = "" + (start / max * 100) + "%";
-  llabel.textContent = "" + (start + 1);
+  llabel.textContent = "" + (start + off + 1);
   rneedle.style.left = "" + (end / max * 100) + "%";
-  rlabel.textContent = "" + end;
+  rlabel.textContent = "" + (end + off);
 }
 
 function get_block_needle_positions(containingNode) {
-  var llabel, rlabel;
+  var container, llabel, rlabel, max, off;
+  container = (/\bblock_container\b/.test(containingNode.className) ? containingNode : containingNode.querySelector(".block_container"));
+  max = parseInt(container.getAttribute("data-max"), 10);
+  off = parseInt(container.getAttribute("data-off"), 10);
   llabel = containingNode.querySelector(".block_needle.left > .block_handle.left");
   rlabel = containingNode.querySelector(".block_needle.right > .block_handle.right");
-  return {"start": parseInt(llabel.textContent, 10) - 1, "end": parseInt(rlabel.textContent, 10)};
+  return {"start": parseInt(llabel.textContent, 10) - off - 1, "end": parseInt(rlabel.textContent, 10) - off};
 }

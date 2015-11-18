@@ -108,6 +108,38 @@ void set_mcast_match_seq_name(MCAST_MATCH_T *match, char *name);
 char *get_mcast_match_seq_name(MCAST_MATCH_T *match);
 
 /***********************************************************************
+ * set_mcast_match_seq_length
+ *
+ * This function sets the seq_length for an MCAST match object.
+ *
+ ***********************************************************************/
+void set_mcast_match_seq_length(MCAST_MATCH_T *match, size_t length);
+
+/***********************************************************************
+ * get_mcast_match_seq_length
+ *
+ * This function returns the seq_length from an MCAST match object.
+ *
+ ***********************************************************************/
+size_t get_mcast_match_seq_length(MCAST_MATCH_T *match);
+
+/***********************************************************************
+ * set_mcast_match_seq_start
+ *
+ * This function sets the seq_start for an MCAST match object.
+ *
+ ***********************************************************************/
+void set_mcast_match_seq_start(MCAST_MATCH_T *match, size_t start);
+
+/***********************************************************************
+ * get_mcast_match_seq_start
+ *
+ * This function returns the seq_start from an MCAST match object.
+ *
+ ***********************************************************************/
+size_t get_mcast_match_seq_start(MCAST_MATCH_T *match);
+
+/***********************************************************************
  * set_mcast_match_sequence
  *
  * This function sets the sequence for an MCAST match object.
@@ -128,6 +160,50 @@ void set_mcast_match_sequence(MCAST_MATCH_T *match, char *sequence);
  *
  ***********************************************************************/
 char *get_mcast_match_sequence(MCAST_MATCH_T *match);
+
+/***********************************************************************
+ * set_mcast_match_lflank
+ *
+ * This function sets the lflank for an MCAST match object.
+ *
+ * The string will be duplicated and freed when the mcatch object 
+ * is destroyed.
+ *
+ ***********************************************************************/
+void set_mcast_match_lflank(MCAST_MATCH_T *match, char *lflank);
+
+/***********************************************************************
+ * get_mcast_match_lflank
+ *
+ * This function returns the lflank from an MCAST match object.
+ *
+ * The caller should NOT free the returned string. It will be freed
+ * when the match object is destroyed.
+ *
+ ***********************************************************************/
+char *get_mcast_match_lflank(MCAST_MATCH_T *match);
+
+/***********************************************************************
+ * set_mcast_match_rflank
+ *
+ * This function sets the rflank for an MCAST match object.
+ *
+ * The string will be duplicated and freed when the mcatch object 
+ * is destroyed.
+ *
+ ***********************************************************************/
+void set_mcast_match_rflank(MCAST_MATCH_T *match, char *rflank);
+
+/***********************************************************************
+ * get_mcast_match_rflank
+ *
+ * This function returns the rflank from an MCAST match object.
+ *
+ * The caller should NOT free the returned string. It will be freed
+ * when the match object is destroyed.
+ *
+ ***********************************************************************/
+char *get_mcast_match_rflank(MCAST_MATCH_T *match);
 
 /***********************************************************************
  * set_mcast_match_gc_bin
@@ -375,9 +451,13 @@ void mcast_print_results_as_gff(
   Print an array of mcast_matches as HTML.
 **********************************************************************/
 void mcast_print_results_as_html(
+  int argc,
+  char **argv,
+  time_t *start,
   MCAST_MATCH_T **mcast_matches,
   int num_matches,
-  BOOLEAN_T stats_available,
+  bool stats_available,
+  bool genome_coords,
   ARRAY_T *bgfreq,
   MOTIF_T *motifs,
   int num_motifs,

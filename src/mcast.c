@@ -651,6 +651,8 @@ static double mcast_read_and_score(
   double min_pvalue_discarded = 1.0; // Threshold of scores to retain.
 
   // Allocate memory.
+  // Note these are GLOBALS decared in mhmmscan.c however 
+  // I have no idea why it was done this way...
   complete_match = allocate_match();
   partial_match = allocate_match();
 
@@ -773,6 +775,7 @@ static double mcast_read_and_score(
       int span = get_end_match(partial_match) - get_start_match(partial_match) + 1;
       int nhits = get_nhits(partial_match);
       char *seq_name = get_seq_name(sequence);
+      size_t seq_length = get_seq_length(sequence);
       //
       // Save the score and sequence length.  Keep track of maximum length
       // and smallest score.
@@ -848,7 +851,7 @@ static double mcast_read_and_score(
         // Find all the motif hits in the match
         int i_match = 0;
         int start_match = get_start_match(partial_match);
-        int end_match = get_end_match(partial_match) + 1;
+        int end_match = get_end_match(partial_match);
         for (i_match = start_match; i_match < end_match; i_match++) {
 
           int i_state = get_trace_item(i_match, partial_match);
@@ -857,7 +860,7 @@ static double mcast_read_and_score(
           // Are we at the start of a motif?
           if (this_state->type == START_MOTIF_STATE) {
             char *motif_id = get_state_motif_id(FALSE, this_state);
-            int start = seq_offset + i_match + 1;
+            int start = seq_offset + i_match - 1; // subtract 1 to account for the X added at the front of the sequence
             int stop = start + this_state->w_motif - 1;
             char strand = get_strand(this_state);
             double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
@@ -882,23 +885,39 @@ static double mcast_read_and_score(
 
         // Extract the matched sub-sequence
         // from the full sequence.
+        const int preferred_flank_size = 10;
         int match_length = end_match - start_match + 1;
         char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
-        strncpy(match_seq, raw_seq + start_match - 1, match_length);
-        match_seq[match_length] = 0;
-
+        strncpy(match_seq, raw_seq + start_match, match_length);
+        match_seq[match_length] = '\0';
+        // adjust the length to avoid the X at the start
+        int lflank_length = ((start_match - 1) >= preferred_flank_size ? preferred_flank_size : (start_match - 1));
+        char* lflank_seq = mm_malloc((lflank_length + 1) * sizeof(char));
+        strncpy(lflank_seq, raw_seq + (start_match - lflank_length), lflank_length);
+        lflank_seq[lflank_length] = '\0';
+        // adjust the length to avoid the X at the end
+        int rflank_length = ((seq_length - end_match - 2) >= preferred_flank_size ? preferred_flank_size : (seq_length - end_match - 2));
+        char* rflank_seq = mm_malloc((rflank_length + 1) * sizeof(char));
+        strncpy(rflank_seq, raw_seq + (end_match + 1), rflank_length); 
+        rflank_seq[rflank_length] = '\0';
         // Build the mcast match object
         set_mcast_match_seq_name(mcast_match, seq_name);
+        set_mcast_match_seq_length(mcast_match, seq_length - 2); // subtract 2 to account for the Xs added at the ends of the sequence
+        set_mcast_match_seq_start(mcast_match, seq_offset);
         set_mcast_match_sequence(mcast_match, match_seq);
+        set_mcast_match_lflank(mcast_match, lflank_seq);
+        set_mcast_match_rflank(mcast_match, rflank_seq);
         // Add the minimum score back into the viterbi score
         set_mcast_match_score(mcast_match, viterbi_score + options->dp_thresh);
         set_mcast_match_pvalue(mcast_match, pvalue);
         set_mcast_match_gc(mcast_match, gc);
         set_mcast_match_gc_bin(mcast_match, gc_bin);
-        set_mcast_match_start(mcast_match, seq_offset + start_match);
-        set_mcast_match_stop(mcast_match, seq_offset + end_match);
+        set_mcast_match_start(mcast_match, seq_offset + start_match - 1); // subtract 1 to account for the X added at the front of the sequence
+        set_mcast_match_stop(mcast_match, seq_offset + end_match - 1); // subtract 1 to account for the X added at the front of the sequence
         add_node_heap(mcast_match_heap, mcast_match);
         myfree(match_seq);
+        myfree(lflank_seq);
+        myfree(rflank_seq);
 
         int num_nodes = get_num_nodes(mcast_match_heap);
         int max_nodes = get_max_size(mcast_match_heap);
@@ -1169,6 +1188,9 @@ double get_min_max_pvalue(
  * This function writes out the MCAST results as XML, text, gff, and HTML.
 ******************************************************************************/
 static void mcast_print_results(
+  int argc,
+  char **argv,
+  time_t *start,
   SCORE_SET *score_set, 
   EVD_SET evd_set,
   int num_matches,
@@ -1178,10 +1200,12 @@ static void mcast_print_results(
   MOTIF_T *motifs,
   int num_seqs,
   double duration,
+  MCAST_OPTIONS_T *mcast_options,
   MHMMSCAN_OPTIONS_T *options 
 ) {
 
-  BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
+  bool stats_available = evd_set.n > 0 ? TRUE : FALSE;
+  bool genome_coords = mcast_options->parse_genomic_coord;
 
   if (!options->text_only) {
     // Create output directory
@@ -1206,9 +1230,13 @@ static void mcast_print_results(
 
   // Output HTML
   mcast_print_results_as_html(
+    argc,
+    argv,
+    start,
     mcast_matches, 
     num_matches,
     stats_available,
+    genome_coords,
     hmm->background,
     motifs, 
     num_motifs, 
@@ -1446,6 +1474,7 @@ static void mcast(
   DATA_BLOCK_READER_T *psp_reader,
   PRIOR_DIST_T *prior_dist
 ) {
+  time_t start;
   mt_state prng;
   MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
   EVD_SET   evd_set;                 // EVD data structure 
@@ -1456,6 +1485,7 @@ static void mcast(
 
   // Set the mhmmscan options from the mcast options
   MHMMSCAN_OPTIONS_T scan_options;
+  start = time(NULL);
   build_scan_options_from_mcast_options(argc, argv, mcast_options, alph, &scan_options);
   mts_seed32new(&prng, mcast_options->seed);
 
@@ -1676,6 +1706,9 @@ static void mcast(
   start_sys_time = end_sys_time;
 
   mcast_print_results(
+    argc,
+    argv,
+    &start,
     score_set, 
     evd_set,
     num_matches,
@@ -1685,6 +1718,7 @@ static void mcast(
     motifs, 
     num_seqs,
     total_sys_time + total_user_time,
+    mcast_options,
     &scan_options
   );
 

@@ -2,10 +2,14 @@
 #include <math.h>
 #include <string.h>
 #include "alphabet.h"
+#include "config.h"
+#include "html-monolith.h"
+#include "json-writer.h"
 #include "mcast-html-string.h"
 #include "mcast-html.h"
 #include "mcast-match.h"
 #include "object-list.h"
+#include "projrel.h"
 #include "utils.h"
 #include "cisml.h"
 
@@ -23,7 +27,11 @@ struct mcast_match_t {
   int cluster_id;
   OBJECT_LIST_T *motif_hits;
   char *seq_name;
-  char *sequence;
+  size_t seq_length; // length of the input sequence
+  size_t seq_start; // starting position of the sequence (normally 0 unless parse-genomic-coords used).
+  char *sequence; // the smallest sequence segment that includes all the motif hits
+  char *lflank; // a small piece of sequence on the left flank of the matching sequence
+  char *rflank; // a small piece of sequence on the right flank of the matching sequence
   int gc_bin;
   double score;
   double gc;
@@ -48,7 +56,11 @@ MCAST_MATCH_T *allocate_mcast_match() {
   mcast_match->motif_hits
     = new_object_list(NULL, NULL, NULL, free_motif_hit);
   mcast_match->seq_name = NULL;
+  mcast_match->seq_length = 0;
+  mcast_match->seq_start = 0;
   mcast_match->sequence = NULL;
+  mcast_match->lflank = NULL;
+  mcast_match->rflank = NULL;
   mcast_match->gc_bin = -1;
   mcast_match->score = -1.0;
   mcast_match->gc = NAN;
@@ -80,7 +92,11 @@ void *copy_mcast_match(void *m) {
   }
 
   new_mcast_match->seq_name = strdup(mcast_match->seq_name);
+  new_mcast_match->seq_length = mcast_match->seq_length;
+  new_mcast_match->seq_start = mcast_match->seq_start;
   new_mcast_match->sequence = strdup(mcast_match->sequence);
+  new_mcast_match->lflank = strdup(mcast_match->lflank);
+  new_mcast_match->rflank = strdup(mcast_match->rflank);
   new_mcast_match->gc_bin = mcast_match->gc_bin;
   new_mcast_match->score = mcast_match->score;
   new_mcast_match->gc = mcast_match->gc;
@@ -103,6 +119,8 @@ void free_mcast_match(void* m) {
   free_object_list(mcast_match->motif_hits);
   myfree(mcast_match->seq_name);
   myfree(mcast_match->sequence);
+  myfree(mcast_match->lflank);
+  myfree(mcast_match->rflank);
   myfree(mcast_match);
 }
 
@@ -215,6 +233,46 @@ char *get_mcast_match_seq_name(MCAST_MATCH_T *match) {
 }
 
 /***********************************************************************
+ * set_mcast_match_seq_length
+ *
+ * This function sets the seq_length for an MCAST match object.
+ *
+ ***********************************************************************/
+void set_mcast_match_seq_length(MCAST_MATCH_T *match, size_t length) {
+  match->seq_length = length;
+}
+
+/***********************************************************************
+ * get_mcast_match_seq_length
+ *
+ * This function returns the seq_length from an MCAST match object.
+ *
+ ***********************************************************************/
+size_t get_mcast_match_seq_length(MCAST_MATCH_T *match) {
+  return match->seq_length;
+}
+
+/***********************************************************************
+ * set_mcast_match_seq_start
+ *
+ * This function sets the seq_start for an MCAST match object.
+ *
+ ***********************************************************************/
+void set_mcast_match_seq_start(MCAST_MATCH_T *match, size_t start) {
+  match->seq_start = start;
+}
+
+/***********************************************************************
+ * get_mcast_match_seq_start
+ *
+ * This function returns the seq_start from an MCAST match object.
+ *
+ ***********************************************************************/
+size_t get_mcast_match_seq_start(MCAST_MATCH_T *match) {
+  return match->seq_start;
+}
+
+/***********************************************************************
  * set_mcast_match_sequence
  *
  * This function sets the sequence for an MCAST match object.
@@ -238,6 +296,58 @@ void set_mcast_match_sequence(MCAST_MATCH_T *match, char *sequence) {
  ***********************************************************************/
 char *get_mcast_match_sequence(MCAST_MATCH_T *match) {
   return match->sequence;
+}
+
+/***********************************************************************
+ * set_mcast_match_lflank
+ *
+ * This function sets the lflank for an MCAST match object.
+ *
+ * The string will be duplicated and freed when the mcatch object 
+ * is destroyed.
+ *
+ ***********************************************************************/
+void set_mcast_match_lflank(MCAST_MATCH_T *match, char *lflank) {
+  match->lflank = strdup(lflank);
+}
+
+/***********************************************************************
+ * get_mcast_match_lflank
+ *
+ * This function returns the lflank from an MCAST match object.
+ *
+ * The caller should NOT free the returned string. It will be freed
+ * when the match object is destroyed.
+ *
+ ***********************************************************************/
+char *get_mcast_match_lflank(MCAST_MATCH_T *match) {
+  return match->lflank;
+}
+
+/***********************************************************************
+ * set_mcast_match_rflank
+ *
+ * This function sets the rflank for an MCAST match object.
+ *
+ * The string will be duplicated and freed when the mcatch object 
+ * is destroyed.
+ *
+ ***********************************************************************/
+void set_mcast_match_rflank(MCAST_MATCH_T *match, char *rflank) {
+  match->rflank = strdup(rflank);
+}
+
+/***********************************************************************
+ * get_mcast_match_rflank
+ *
+ * This function returns the rflank from an MCAST match object.
+ *
+ * The caller should NOT free the returned string. It will be freed
+ * when the match object is destroyed.
+ *
+ ***********************************************************************/
+char *get_mcast_match_rflank(MCAST_MATCH_T *match) {
+  return match->rflank;
 }
 
 /***********************************************************************
@@ -524,7 +634,9 @@ void add_mcast_match_motif_hit(
 /***********************************************************************
  * print_mcast_match
  *
- * This function prints the data from mcast_match object
+ * This function prints the data from mcast_match object.
+ *
+ * This is used for debugging.
  *
  ***********************************************************************/
 void print_mcast_match(FILE *output, void *m) {
@@ -536,8 +648,8 @@ void print_mcast_match(FILE *output, void *m) {
     mcast_match->score,
     mcast_match->pvalue,
     mcast_match->evalue,
-    mcast_match->start,
-    mcast_match->stop
+    mcast_match->start + 1, // convert to 1-indexed
+    mcast_match->stop + 1 // convert to 1-indexed
   );
   MOTIF_HIT_T *motif_hit = retrieve_next_object(mcast_match->motif_hits);
   while(motif_hit != NULL) {
@@ -547,8 +659,8 @@ void print_mcast_match(FILE *output, void *m) {
       motif_hit->motif_id,
       motif_hit->pvalue,
       motif_hit->strand,
-      motif_hit->start,
-      motif_hit->stop
+      motif_hit->start + 1, // convert to 1-indexed
+      motif_hit->stop + 1 // convert to 1-indexed
     );
     motif_hit = retrieve_next_object(mcast_match->motif_hits);
   }
@@ -609,8 +721,8 @@ void print_mcast_match_as_cisml(
     fprintf(
       out,
       "<matched-element start=\"%zd\" stop=\"%zd\" pvalue=\"%.5g\">\n",
-      hit_start,
-      hit_stop,
+      hit_start + 1, // convert to 1-indexed
+      hit_stop + 1, // convert to 1-indexed
       hit_pvalue
     );
     fprintf(out, "<sequence>%s</sequence>\n", hit_seq);
@@ -627,8 +739,8 @@ void print_mcast_match_as_cisml(
     ">",
     cluster_id,
     seq_name,
-    match_start,
-    match_stop,
+    match_start + 1, // convert to 1-indexed
+    match_stop + 1, // convert to 1-indexed
     match_evalue,
     match_qvalue
   );
@@ -748,7 +860,6 @@ void mcast_print_results_as_gff(
      ) {
       int id = get_mcast_match_cluster_id(match);
       char *seq_name = get_mcast_match_seq_name(match);
-      char *seq = get_mcast_match_sequence(match);
       double score = MIN(1000.0, -4.342 * my_log(pvalue)); // -10 * log10(pvalue)
       size_t start = get_mcast_match_start(match);
       size_t stop = get_mcast_match_stop(match);
@@ -757,8 +868,8 @@ void mcast_print_results_as_gff(
         "%s\tMCAST\ttranscriptional_cis_regulatory_region\t%zd\t%zd\t%3.3g\t.\t.\t"
         "ID=cluster-%d;pvalue=%.3g;evalue=%3.3g;qvalue=%.3g\n",
         seq_name,
-        start,
-        stop,
+        start + 1, // convert to 1-indexed
+        stop + 1, // convert to 1-indexed
         score,
         id,
         pvalue,
@@ -771,6 +882,7 @@ void mcast_print_results_as_gff(
   fclose(out);
 }
 
+/*
 void mcast_print_longest_seq_name(
   FILE *output,
   MCAST_MATCH_T **mcast_matches,
@@ -786,7 +898,9 @@ void mcast_print_longest_seq_name(
   }
   fprintf(output, "%gem", 0.8 * max_length);
 }
+*/
 
+/*
 size_t get_mcast_matches_max_match_length(
   MCAST_MATCH_T **mcast_matches,
   int num_matches
@@ -802,7 +916,9 @@ size_t get_mcast_matches_max_match_length(
 
   return max_length;
 }
+*/
 
+/*
 void mcast_print_max_match_length(
   FILE *output,
   MCAST_MATCH_T **mcast_matches,
@@ -811,8 +927,10 @@ void mcast_print_max_match_length(
   size_t max_length = get_mcast_matches_max_match_length(mcast_matches, num_matches);
   fprintf(output, "%ld", max_length);
 }
+*/
 
 // Requires that statistics are available
+/*
 void count_passing_matches(
   MCAST_MATCH_T **mcast_matches,
   int num_matches,
@@ -858,7 +976,9 @@ void count_passing_matches(
 
 
 }
+*/
 
+/*
 void mcast_print_matches(
   FILE *output,
   MCAST_MATCH_T **mcast_matches,
@@ -986,8 +1106,8 @@ void mcast_print_matches(
       "<td class=\"col_qv\">%.3g</td>\n"
       "</tr>\n",
       seq_name,
-      start,
-      stop,
+      start + 1, // convert to 1-indexed
+      stop + 1, // convert to 1-indexed
       score,
       pvalue,
       evalue,
@@ -1023,8 +1143,8 @@ void mcast_print_matches(
         pick_color(motif_hit->motif_index),
         motif_hit->motif_id,
         motif_hit->pvalue,
-        motif_hit->start,
-        motif_hit->stop
+        motif_hit->start + 1, // convert to 1-indexed
+        motif_hit->stop + 1 // convert to 1-indexed
       );
       motif_hit = retrieve_next_object(mcast_matches[i]->motif_hits);
     }
@@ -1039,7 +1159,9 @@ void mcast_print_matches(
     output
   );
 };
+*/
 
+/*
 void mcast_print_match_data(
   FILE *output,
   MCAST_MATCH_T **mcast_matches,
@@ -1075,7 +1197,7 @@ void mcast_print_match_data(
         pvalue,
         cluster_id,
         cluster_id,
-        start,
+        start + 1, // convert to 1-indexed
         sequence,
         cluster_id
       );
@@ -1084,7 +1206,7 @@ void mcast_print_match_data(
         fprintf(
           output,
           "%ld\t%s\t%c\t%3.1g\t%s\n",
-          motif_hit->start,
+          motif_hit->start + 1, // convert to 1-indexed
           motif_hit->motif_id,
           motif_hit->strand,
           motif_hit->pvalue,
@@ -1096,6 +1218,7 @@ void mcast_print_match_data(
     }
   }
 }
+*/
 
 /**********************************************************************
   mcast_print_results_as_html
@@ -1103,6 +1226,231 @@ void mcast_print_match_data(
   Print an array of mcast_matches as HTML.
 **********************************************************************/
 void mcast_print_results_as_html(
+  int argc,
+  char **argv,
+  time_t *start,
+  MCAST_MATCH_T **mcast_matches,
+  int num_matches,
+  bool stats_available,
+  bool genome_coords,
+  ARRAY_T *bgfreqs,
+  MOTIF_T *motifs,
+  int num_motifs,
+  int num_seqs, 
+  long num_residues,
+  double duration,
+  MHMMSCAN_OPTIONS_T *options
+) {
+  HTMLWR_T *html;
+  JSONWR_T *json;
+  MOTIF_T *motif;
+  int i, j, k;
+  bool norc;
+  assert(options != NULL);
+  assert(mcast_matches != NULL);
+  // Check if the alphabet has a complement and the motifs were created with both strands
+  // if both conditions are true then MAST searched with the reverse complement, otherwise norc is true.
+  // TODO maybe add a norc option?
+  norc = !(alph_has_complement(options->alphabet) && get_motif_strands(motif_at(motifs, 0)));
+  // setup html monolith writer
+  json = NULL;
+  if ((html = htmlwr_create(get_meme_etc_dir(), "mcast_template.html", false))) {
+    htmlwr_set_dest_name(html, options->output_dirname, "mcast.html");
+    htmlwr_replace(html, "mcast_data.js", "data");
+    json = htmlwr_output(html);
+    if (json == NULL) die("Template does not contain data section.\n");
+  } else {
+    if (verbosity >= QUIET_VERBOSE) fprintf(stderr, "Failed to open html template file.\n");
+    return;
+  }
+  // now output some json
+  // output some top level variables
+  jsonwr_str_prop(json, "program", "MCAST");
+  jsonwr_str_prop(json, "version", VERSION);
+  jsonwr_str_prop(json, "release", ARCHIVE_DATE);
+  jsonwr_str_prop(json, "revision", REVISION);
+  
+  // output command line
+  jsonwr_str_array_prop(json, "cmd", argv, argc);
+
+  // output settings
+  jsonwr_property(json, "settings");
+  jsonwr_start_object_value(json);
+  // general settings
+  jsonwr_dbl_prop(json, "min_match_score", options->dp_thresh);
+  switch (options->output_thresh_type) {
+    case PVALUE:
+      jsonwr_dbl_prop(json, "p_thresh", options->p_thresh);
+      break;
+    case EVALUE:
+      jsonwr_dbl_prop(json, "e_thresh", options->e_thresh);
+      break;
+    case QVALUE:
+      jsonwr_dbl_prop(json, "q_thresh", options->q_thresh);
+      break;
+  }
+  jsonwr_lng_prop(json, "max_gap", options->max_gap);
+  jsonwr_dbl_prop(json, "cost_factor", options->egcost);
+  jsonwr_dbl_prop(json, "gap_open_cost", options->gap_open);
+  jsonwr_dbl_prop(json, "gap_extend_cost", options->gap_extend);
+  jsonwr_bool_prop(json, "norc", norc);
+  jsonwr_bool_prop(json, "stats", stats_available);
+  jsonwr_bool_prop(json, "genomic_coord", genome_coords);
+  // end of settings
+  jsonwr_end_object_value(json);
+
+  // alphabet
+  jsonwr_property(json, "alphabet");
+  alph_print_json(options->alphabet, json);
+
+  // determine background source
+  char *bg_source;
+  bool bg_file = false;
+  if (options->bg_filename == NULL || strcmp(options->bg_filename, "--nrdb--") == 0) {
+    bg_source = "nrdb";
+  } else if (strcmp(options->bg_filename, "--uniform--") == 0) {
+    bg_source = "uniform";
+  } else if (strcmp(options->bg_filename, "--motif--") == 0) {
+    bg_source = "motif";
+  } else {
+    bg_source = "file";
+    bg_file = true;
+  }
+  // background
+  jsonwr_property(json, "background");
+  jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "source", bg_source);
+  if (bg_file) jsonwr_str_prop(json, "file", options->bg_filename);
+  jsonwr_property(json, "freqs");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < alph_size_core(options->alphabet); i++) {
+    jsonwr_dbl_value(json, get_array_item(i, bgfreqs));
+  }
+  jsonwr_end_array_value(json);
+  jsonwr_end_object_value(json);
+
+  // motif dbs
+  jsonwr_property(json, "motif_dbs");
+  jsonwr_start_array_value(json);
+  jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "file", options->motif_filename);
+  jsonwr_end_object_value(json);
+  jsonwr_end_array_value(json);
+  
+  // sequence dbs (currently there is only one but I use an array for future expansion)
+  jsonwr_property(json, "sequence_dbs");
+  jsonwr_start_array_value(json);
+  jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "file", options->seq_filename);
+  jsonwr_lng_prop(json, "sequence_count", num_seqs);
+  jsonwr_lng_prop(json, "residue_count", num_residues);
+  jsonwr_end_object_value(json);
+  jsonwr_end_array_value(json);
+
+  // motifs
+  jsonwr_property(json, "motifs");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < num_motifs; i += (norc ? 1 : 2)) {
+    motif = motif_at(motifs, i);
+    jsonwr_start_object_value(json);
+    jsonwr_lng_prop(json, "db", 0);
+    jsonwr_str_prop(json, "id", get_motif_id(motif));
+    jsonwr_str_prop(json, "alt", get_motif_id2(motif));
+    jsonwr_lng_prop(json, "len", get_motif_length(motif));
+    jsonwr_dbl_prop(json, "nsites", get_motif_nsites(motif));
+    jsonwr_log10num_prop(json, "evalue", get_motif_log_evalue(motif), 1);
+    jsonwr_str_prop(json, "url", get_motif_url(motif));
+    jsonwr_property(json, "pwm");
+    jsonwr_start_array_value(json);
+    for (j = 0; j < get_motif_length(motif); j++) {
+      jsonwr_start_array_value(json);
+      for (k = 0; k < get_motif_alph_size(motif); k++) {
+        jsonwr_dbl_value(json, get_matrix_cell(j, k, get_motif_freqs(motif)));
+      }
+      jsonwr_end_array_value(json);
+    }
+    jsonwr_end_array_value(json);
+    jsonwr_end_object_value(json);
+  }
+  jsonwr_end_array_value(json);
+
+  // sequences with hits
+  jsonwr_property(json, "sequences");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < num_matches; i++) {
+    MCAST_MATCH_T *match;
+    MOTIF_HIT_T *hit;
+    size_t lflank_len, rflank_len, match_len;
+    char* match_with_flanks;
+    match = mcast_matches[i];
+    // concat the match with flanks
+    lflank_len = strlen(match->lflank);
+    rflank_len = strlen(match->rflank);
+    match_len = strlen(match->sequence);
+    match_with_flanks = mm_malloc(sizeof(char) * (lflank_len + match_len + rflank_len + 1));
+    strncpy(match_with_flanks, match->lflank, lflank_len);
+    strncpy(match_with_flanks+lflank_len, match->sequence, match_len);
+    strncpy(match_with_flanks+(lflank_len + match_len), match->rflank, rflank_len);
+    match_with_flanks[lflank_len + match_len + rflank_len] = '\0';
+    // output
+    jsonwr_start_object_value(json);
+    jsonwr_lng_prop(json, "db", 0); // currently only one DB
+    jsonwr_str_prop(json, "name", match->seq_name);
+    jsonwr_lng_prop(json, "start", match->seq_start);
+    jsonwr_lng_prop(json, "length", match->seq_length);
+    jsonwr_dbl_prop(json, "score", match->score);
+    // as MCAST allows NAN values which can't be represented in JSON we check that the number is not NaN first
+    if (!isnan(match->pvalue)) jsonwr_dbl_prop(json, "pvalue", match->pvalue);
+    if (!isnan(match->evalue)) jsonwr_dbl_prop(json, "evalue", match->evalue);
+    if (!isnan(match->qvalue)) jsonwr_dbl_prop(json, "qvalue", match->qvalue);
+    // output segments
+    jsonwr_property(json, "segs");
+    jsonwr_start_array_value(json);
+    jsonwr_start_object_value(json); //start seg - currently MCAST only outputs one segment
+    jsonwr_lng_prop(json, "pos", match->start - match->seq_start - lflank_len); // zero-indexed relative to scanned sequence
+    jsonwr_str_prop(json, "data", match_with_flanks); // a sequence segment
+
+    jsonwr_property(json, "hits");
+    jsonwr_start_array_value(json);
+    // WARNING, object-list uses internal state to do the iteration and there is
+    // no way to reset the damn thing so if this starts misbehaving check that
+    // the internal state isn't being set elsewhere... Sigh.
+    while ((hit = retrieve_next_object(match->motif_hits)) != NULL) {
+      jsonwr_start_object_value(json); // start hit
+      jsonwr_lng_prop(json, "idx", hit->motif_index - 1); // convert to zero-indexed
+      jsonwr_lng_prop(json, "pos", hit->start - match->seq_start); // zero-indexed relative to scanned sequence
+      jsonwr_bool_prop(json, "rc", hit->strand == '-'); // strand can be '+', '-' or '.'
+      // as MCAST allows NAN values which can't be represented in JSON we check that the number is not NaN first
+      if (!isnan(hit->pvalue)) jsonwr_dbl_prop(json, "pvalue", hit->pvalue);
+      jsonwr_end_object_value(json); // end hit
+    }
+    jsonwr_end_array_value(json); // end hits
+
+    jsonwr_end_object_value(json); // end seg
+    jsonwr_end_array_value(json); // end segs
+
+    jsonwr_end_object_value(json); // end sequence
+    free(match_with_flanks);
+  }
+  jsonwr_end_array_value(json); // end sequences
+  
+  // output runtime
+  jsonwr_property(json, "runtime");
+  jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "host", hostname());
+  jsonwr_time_prop(json, "when", start);
+  jsonwr_dbl_prop(json, "seconds", duration);
+  jsonwr_end_object_value(json); // runtime
+
+  // finish writing html file
+  if (htmlwr_output(html) != NULL) {
+    die("Found another JSON replacement!\n");
+  }
+  htmlwr_destroy(html);
+}
+
+/*
+void mcast_print_results_as_html_old(
   MCAST_MATCH_T **mcast_matches,
   int num_matches,
   BOOLEAN stats_available,
@@ -1203,6 +1551,7 @@ void mcast_print_results_as_html(
     }
   }
 }
+*/
 
 /**********************************************************************
   mcast_print_results_as_text
@@ -1271,13 +1620,13 @@ void mcast_print_results_as_text(
         "cluster-%d\t%s\t%zd\t%zd\t%g\t%.5g\t%.5g\t%.5g\t%s\n",
         id,
         seq_name,
-        start,
-        stop,
+        start + 1, // convert to 1-indexed
+        stop + 1, // convert to 1-indexed
         score,
         pvalue,
         evalue,
         qvalue,
-        seq_prime+1 // it would be nice to know why this +1 is here? Would someone in the know please add a comment?
+        seq_prime
       );
       free(seq_prime);
     }
