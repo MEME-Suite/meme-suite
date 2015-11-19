@@ -756,6 +756,9 @@ static void fimo_score_each_motif(
   int motif_index = 0;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
+    *num_scanned_sequences = 0;
+    *num_scanned_positions = 0;
+
     MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
     char* motif_id = get_motif_st_id(motif);
     char* bare_motif_id = get_motif_id(motif);
