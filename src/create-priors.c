@@ -381,7 +381,15 @@ static int generate_priors_for_missing_seqs(
 
     INPUT_FMT_T format = get_wiggle_format(reader);
     // Look up chrom in the list of sequences found in the fasta file
-    int fasta_seq_index = get_index_in_string_list(chrom, seq_names);
+    int fasta_seq_index;
+    if (chrom) { 
+      fasta_seq_index = get_index_in_string_list(chrom, seq_names);
+    }
+    else {
+      // chrom is null so we must have already processed
+      // all the sequences in the input wiggle file
+      fasta_seq_index = get_num_strings(seq_names);
+    }
     if (fasta_seq_index < 0) {
       die(
         "Sequence %s in the input wiggle file is not present "
@@ -615,6 +623,18 @@ static void create_priors(
     myfree(chrom);
 
   }
+
+  // Generate priors for any sequences in the FASTA file that
+  // still haven't been encountered in the wiggle file
+  prev_fasta_seq_index = generate_priors_for_missing_seqs(
+    reader,
+    wig_out,
+    median_normalized_prior,
+    chrom, 
+    prev_fasta_seq_index,
+    seq_names,
+    seq_info
+  );
 
   // Update prior distribution for missing data
   // assign median prior to all missing positions
