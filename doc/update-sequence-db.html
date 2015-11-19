@@ -63,12 +63,12 @@
     <h3>Output</h3>
     <div class="indent">
       <p>By default, all of the standard sequence databases supported by the
-	MEME Suite will be updated.  Specifying one or more specific types
-	of databases overrides this default, and then only the specified types
-	of sequence database will be updated.  You can also specify individual
-	types of database to omit using the <code>--no_X</code>
+        MEME Suite will be updated.  Specifying one or more specific types
+        of databases overrides this default, and then only the specified types
+        of sequence database will be updated.  You can also specify individual
+        types of database to omit using the <code>--no_X</code>
         options, where <code>X</code> is one of the allowed database types (see
-	the section "Select Databases to Update", below).
+        the section "Select Databases to Update", below).
       </p>
       <p>The program creates a folder called <code>downloads</code> and a folder
       called <code>logs</code>. It also creates a SQLite database called
@@ -152,9 +152,9 @@
           <tr>
             <td class="popt">--[no_]misc</td><td></td>
             <td>[Do not] update the miscellaneous sequence databases specified
-		in <code>.csv</code> files in the database subdirectory <code>conf/</code>.
+                in <code>.csv</code> files in the database subdirectory <code>conf/</code>.
                 There are two example <code>.csv</code> files in the MEME Suite <code>etc/</code>
-		directory.
+                directory.
             </td>
             <td>Update all sequence databases.</td>
           </tr>
@@ -226,8 +226,57 @@
             <td>A default logging level of 3 is used which outputs errors,
               warnings and summary information.</td>
           </tr>
+          <tr>
+            <td class="popt">--priors</td><td><span class="pdat">tsv file</span></td>
+            <td>Specify a tab separated values file listing all the priors that
+              should be listed in the database. The updater will exit after
+              changing the priors. Note that pre-existing priors will be removed!</td>
+            <td>Run as normal.</td>
+          </tr>
         </tbody>
       </table>
+    </div>
+
+    <h3 id="priors">Adding Priors</h3>
+    <div class="indent">
+      <p>MCAST and FIMO support priors for sequence databases but adding them is
+      still a manual process. The process will probably be automated in future
+      however until then this is how you add priors.</p>
+      <ol>
+        <li>Create priors with prior sources like DNase1 hypersensitivity
+        sequence tag counts using <a href="create-priors.html">create-priors</a>.
+        This will create two files: <code>priors.wig</code> and <code>priors.dist</code>
+        which you should rename in a way that makes sense.</li>
+
+        <li>Run <code>gzip</code> on each of the files. This should leave them 
+        with the extension &quot;.gz&quot; - it is important that you leave this
+        extension so they can be ungzip-ed by the webservice script later.</li>
+
+        <li>Move the gzip-ed &quot;.wig&quot; and &quot;.dist&quot; files into
+        the sequence database directory. They may be at the top level or nested
+        within folders however they must be accessible by a relative path without
+        any &quot;..&quot; elements.</li>
+
+        <li>Create a file listing all the priors one per line with the fields separated by tabs.
+          <table>
+            <tr><th>Field</th><th>Description</th></tr>
+            <tr><td>Sequence File</td><td>The path to the sequence file relative to the sequence database directory.</td></tr>
+            <tr><td>Wig File</td><td>The path to the gzip-ed &quot;.wig&quot; file relative to the sequence database directory.</td></tr>
+            <tr><td>Dist File</td><td>The path to the gzip-ed &quot;.dist&quot; file relative to the sequence database directory.</td></tr>
+            <tr><td>Biosample</td><td>A short descriptive name for the sample used in the experiment that the priors were derived from.</td></tr>
+            <tr><td>Assay</td><td>A short descriptive name for the experiment that the priors were derived from.</td></tr>
+            <tr><td>Source</td><td>A short descriptive name of the lab or group that performed the experiment that the priors were derived from.</td></tr>
+            <tr><td>URL</td><td>A URL linking to further information on the experiment.</td></tr>
+            <tr><td>Description</td><td>A description of the experiment which may contain HTML.</td></tr>
+          </table>
+        </li>
+
+        <li>Finally run 
+        <div><span class="popt">update-sequence-db --priors</span> <span class="pdat">priors tsv</span> <span class="pdat">sequence database directory</span></div>
+        which will replace the existing priors in the database with those listed
+        in the TSV file. Check the log file generated by update-sequence-db to ensure that all the priors were added without error.</li>
+
+      </ol>
     </div>
 
     <h3>Database Schema</h3>
@@ -332,6 +381,40 @@
         </tr>
       </table>
       <p>The combination of the fields <code>listingId</code>, <code>alphabet</code> and <code>edition</code> is unique.</p>
+
+      <h4 class="db_table_name">tblPriorFile</h4>
+      <table class="db_schema">
+        <tr>
+          <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
+        </tr>
+        <tr>
+          <td>id</td><td>INTEGER</td><td>PRIMARY KEY</td><td>A auto-generated unique identifier for the prior.</td>
+        </tr>
+        <tr>
+          <td>sequenceId</td><td>INTEGER</td><td>NOT NULL REFERENCES tblSequenceFile (id)</td><td>The identifier of the sequence that is associated with this prior.</td>
+        </tr>
+        <tr>
+          <td>filePrior</td><td>TEXT</td><td>UNIQUE NOT NULL</td><td>The relative path to the wig file (which may be gzipped).</td>
+        </tr>
+        <tr>
+          <td>fileDist</td><td>TEXT</td><td>UNIQUE NOT NULL</td><td>The relative path to the dist file (which may be gzipped).</td>
+        </tr>
+        <tr>
+          <td>biosample</td><td>TEXT</td><td>NOT NULL</td><td>A short descriptive name for the sample used in the experiment that the priors were derived from.</td>
+        </tr>
+        <tr>
+          <td>assay</td><td>TEXT</td><td>NOT NULL</td><td>A short descriptive name for the experiment that the priors were derived from.</td>
+        </tr>
+        <tr>
+          <td>source</td><td>TEXT</td><td>NOT NULL</td><td>A short descriptive name of the lab or group that performed the experiment that the priors were derived from.</td>
+        </tr>
+        <tr>
+          <td>url</td><td>TEXT</td><td>NOT NULL</td><td>A URL linking to further information on the experiment.</td>
+        </tr>
+        <tr>
+          <td>description</td><td>TEXT</td><td>NOT NULL</td><td>A description of the experiment which may contain HTML.</td>
+        </tr>
+      </table>
 
     </div>
 
