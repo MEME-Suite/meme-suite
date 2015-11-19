@@ -154,10 +154,14 @@ void print_mhmmscan_xml_file(
   fputs("<!-- Begin document body -->\n", out);
   fprintf(out, "<%s version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n",
       options->program);
+  /*
+  // TODO This namespace stuff has been in the XML since 4.8.0 but it
+  // breaks XML parsing so I'm going to assume it was unintentional
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
   fputs("\n", out);
   fputs("  xsi:schemaLocation=", out);
   fputs("  xmlns:mhmmscan=\"http://noble.gs.washington.edu/schema/fimo\"\n>\n", out);
+  */
   fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
   fprintf(
     out, 
