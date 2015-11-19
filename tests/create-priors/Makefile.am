@@ -9,6 +9,6 @@
 ## Automake uses this file to generate a Makefile
 
 # These files should be included with the distribution.
-DATAFILES = DNaseHS_gm12878.wig priors.dist priors.wig
+DATAFILES = chrX.fa DNaseHS_gm12878.wig priors.dist priors.wig
 
 EXTRA_DIST = $(DATAFILES)
