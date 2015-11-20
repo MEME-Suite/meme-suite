@@ -393,9 +393,9 @@ function make_seq_header() {
     add_text_header_cell(row, "Sequence", "pop_seq_id");
   }
   if (data.settings.stats) {
-    add_text_header_cell(row, "E-value", "pop_seq_evalue", "number");
+    add_text_header_cell(row, "E-value", "pop_cluster_evalue", "number");
   } else {
-    add_text_header_cell(row, "Score", "pop_seq_score", "number");
+    add_text_header_cell(row, "Score", "pop_cluster_score", "number");
   }
   add_text_header_cell(row, ""); // header for the arrow
   add_text_header_cell(row, "Block Diagram", "pop_diagram");

@@ -34,22 +34,64 @@
     <div class="pop_content" id="pop_sdb_count">
       <p>The number of sequences in the database.</p>
     </div>
-    <div class="pop_content" id="pop_sdb_residues">
-      <p>The number of residues in the sequence database.</p>
+    <div class="pop_content" id="pop_sdb_letters">
+      <p>The number of letters in the sequence database.</p>
     </div>
     <div class="pop_content" id="pop_mdb_name">
       <p>The name of the file containing the (MEME-formatted) motifs used in the search.</p>
     </div>
     <div class="pop_content" id="pop_diagram" style="width:500px;">
+      <p>The block diagram shows the motif matches comprising a motif cluster detected by MCAST.
+      <ul style="padding-left: 1em; margin-top:5px;">
+         <li><b>Hovering the mouse cursor over a motif match causes the display of the motif name,
+         position <i>p</i>-value of the match and other details in the hovering text.</b></p>
+        <li><b>Click the small blue arrow on the left of the diagram to see more detail for 
+	  a given motif cluster.</b>
+        <li>A block is shown where the motif is on the
+          highest-scoring (Viterbi) path of the hidden Markov model
+	  constructed by MCAST contains the motif.
+        <li>All motif matches have <a href="javascript:help_refine('pop_motif_match_pvalue')" >match <i>p</i>-value</a>
+          less (more significant) than the significance threshold, which is 0.0005 by default.</li>
+        <li>The position of a block shows where a motif has matched the sequence.</li>
+        <li><b>Complementable alphabets (like DNA) only:</b> Blocks displayed above the line are a 
+          match on the given sequence, whereas blocks displayed below the line are matches 
+          to the reverse-complement of the given sequence.</li>
+        <li><b>Complementable alphabets (like DNA) only:</b> When strands are scored separately, 
+          then blocks may overlap on opposing strands.</li>
+        <li>The width of a block shows the width of the motif relative to the length of the 
+          displayed portion of the input sequence.</li>
+        <li>The color and border of a block identifies the matching motif as in the legend.
+          <b>Note: You can change the color of a motif by clicking on the motif in the legend.</b></li>
+        <li>The height of a block gives an indication of the significance of the match as
+          taller blocks are more significant. The height is calculated to be proportional
+          to the negative logarithm of the motif match
+          <a href="javascript:help_refine('pop_motif_match_pvalue')" ><i>p</i>-value</a>,
+          truncated at the height for a <i>p</i>-value of 1e-10.</li>
+      </ul>
+    </div>
+    <div class="pop_content" id="pop_motif_match_score">
+      <p>The score for the match of a position in a sequence to a motif is
+      computed by by summing the appropriate entry from each column of the
+      position-dependent scoring matrix that represents the motif. Sequences
+      shorter than one or more of the motifs are skipped.</p>
+    </div>
+    <div class="pop_content" id="pop_motif_match_pvalue">
+      <p>The <i>p</i>-value of a motif match is the probability of a single random
+      subsequence of the length of the motif 
+      <a href="javascript:help_refine('pop_motif_match_score')">scoring</a> at least as
+      well as the observed match.</p>
     </div>
     <div class="pop_content" id="pop_annotated_sequence">
-      <p>The annotated sequence shows a portion of the sequence with the
-      matching motif displayed above.</p>
-      <p>The displayed portion of the sequence can be modified by sliding the
+      <p>A selected portion of the input sequence with the matching motifs displayed above it.</p>
+      <p>For each matching motif the strand of the match (+/-),
+      the consensus sequence of the motif, the <i>p</i>-value of the
+      individual motif match (see also help button for "Cluster Score") and
+      the sequence logo of the motif is shown.</p>
+      <p>You can select the portion of the sequence to be displayed by sliding the
       two buttons below the sequence block diagram so that the portion you want
       to see is between the two needles attached to the buttons. By default the
-      two buttons move together but you can drag one individually by holding
-      shift before you start the drag.<p>
+      two buttons move together, but you can drag one individually by 
+      <b>holding shift</b> before you start the drag.<p>
     </div>
     <div class="pop_content" id="pop_alph_name">
       <p>The name of the alphabet symbol.</p>
@@ -62,38 +104,55 @@
       <p>The full sequence identifier.</p>
     </div>
     <div class="pop_content" id="pop_seq_name">
-      <p>This lists the name of the sequence.</p>
+      <p>This lists the name of the sequence, typically the chromosome or contig name.</p>
       <p>MCAST was run with <code>--parse-genomic-coord</code> specified and
-      has split the sequence identifier into the comprising parts.</p>
+      has split the sequence identifier into sequence name, sequence start and sequence end.</p>
     </div>
     <div class="pop_content" id="pop_seq_start">
-      <p>This lists the first genomic offset of the included subset.</p>
+      <p>This lists the first genomic offset (1-based) of the displayed region.</p>
       <p>MCAST was run with <code>--parse-genomic-coord</code> specified and
-      has split the sequence identifier into the comprising parts.</p>
+      has split the sequence identifier into sequence name, sequence start and sequence end in genome coordinates.</p>
     </div>
     <div class="pop_content" id="pop_seq_stop">
-      <p>This lists the last genomic offset of the included subset.</p>
+      <p>This lists the last genomic offset (1-based) of the displayed region.</p>
       <p>MCAST was run with <code>--parse-genomic-coord</code> specified and
-      has split the sequence identifier into the comprising parts.</p>
+      has split the sequence identifier into sequence name, sequence start and sequence end in genome coordinates.</p>
     </div>
 
-    <div class="pop_content" id="pop_match_start">
-      <p>The first position of the complete match.</p>
+    <div class="pop_content" id="pop_cluster_start">
+      <p>The start of the motif cluster relative to the start of the sequence (1-based).</p>
     </div>
-    <div class="pop_content" id="pop_match_stop">
-      <p>The last position of the complete match.</p>
+    <div class="pop_content" id="pop_cluster_stop">
+      <p>The last position of the motif cluster relative to the start of the sequence (1-based).</p>
     </div>
-    <div class="pop_content" id="pop_seq_score">
-      <p>The score the hidden markov model assigned to the match.</p>
+    <div class="pop_content" id="pop_cluster_score">
+      <p>The score that the hidden Markov model created by MCAST assigned to the motif cluster.</p> 
+      <p>This is the sum of the scores of the individual motif matches in the cluster, plus a
+      gap penalty, <i>g</i>, multiplied by the total size of the inter-motif gaps 
+      in the cluster.  Individual motif match scores are log2(<i>P(s)/p</i>), where 
+      <i>s</i> is the <a href="javascript:help_refine('pop_motif_match_score')" >log-odds score</a> 
+      of the motif match, <i>P(s)</i> is the 
+      <a href="javascript:help_refine('pop_motif_match_pvalue')" ><i>p</i>-value</a> 
+      of the motif match, and <i>p</i> is the user-specified 
+      <i>p</i>-value threshold (default: 0.0005).</p>
     </div>
-    <div class="pop_content" id="pop_seq_pvalue">
-      <p>The p-value of the match.</p>
+    <div class="pop_content" id="pop_cluster_pvalue">
+      <p>The <i>p</i>-value of the motif cluster score.</p>
+      <p>MCAST estimates <i>p</i>-values by fitting an exponential distribution
+      the observed motif cluster scores.</p>
     </div>
-    <div class="pop_content" id="pop_seq_evalue">
-      <p>The E-value of the match.</p>
+    <div class="pop_content" id="pop_cluster_evalue">
+      <p>The <i>E</i>-value of the motif cluster score.</p>
+      <p>MCAST estimates this by multiplying the
+        <a href="javascript:help_refine('pop_cluster_pvalue')"><i>p</i>-value</a>
+        of the <a href="javascript:help_refine('pop_cluster_score')">motif cluster score</a>
+	times the (estimated) number of random matches found in the search. </p>
     </div>
-    <div class="pop_content" id="pop_seq_qvalue">
-      <p>The q-value of the match.</p>
+    <div class="pop_content" id="pop_cluster_qvalue">
+      <p>The <i>q</i>-value of the motif cluster score.</p>
+      <p>MCAST estimates <i>q</i>-values from the motif cluster score <i>p</i>-values
+      using the method of Benjamini and Hochberg 
+      (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).</p>
     </div>
 
     <!-- TEMPLATES -->
@@ -125,18 +184,18 @@
 
     <div class="template box infobox" id="t_infobox">
       <div class="inline_headers">
-        <h5>Match Start:</h5> <span class="tvar_start"></span>
-        <div class="help" data-topic="pop_match_start"></div>&emsp;
-        <h5>Match Stop:</h5> <span class="tvar_stop"></span>
-        <div class="help" data-topic="pop_match_stop"></div>&emsp;
-        <h5>Score:</h5> <span class="tvar_score"></span>
-        <div class="help" data-topic="pop_seq_score"></div>&emsp;
+        <h5>Cluster Start:</h5> <span class="tvar_start"></span>
+        <div class="help" data-topic="pop_cluster_start"></div>&emsp;
+        <h5>Cluster Stop:</h5> <span class="tvar_stop"></span>
+        <div class="help" data-topic="pop_cluster_stop"></div>&emsp;
+        <h5>Cluster Score:</h5> <span class="tvar_score"></span>
+        <div class="help" data-topic="pop_cluster_score"></div>&emsp;
         <h5><i>p</i>-value:</h5> <span class="tvar_pvalue"></span>
-        <div class="help" data-topic="pop_seq_pvalue"></div>&emsp;
+        <div class="help" data-topic="pop_cluster_pvalue"></div>&emsp;
         <h5><i>E</i>-value:</h5> <span class="tvar_evalue"></span>
-        <div class="help" data-topic="pop_seq_evalue"></div>&emsp;
+        <div class="help" data-topic="pop_cluster_evalue"></div>&emsp;
         <h5><i>q</i>-value:</h5> <span class="tvar_qvalue"></span>
-        <div class="help" data-topic="pop_seq_qvalue"></div>
+        <div class="help" data-topic="pop_cluster_qvalue"></div>
       </div>
       <h5>Annotated Sequence <div class="help" data-topic="pop_annotated_sequence"></div></h5>
       <p>Change the portion of annotated sequence by <b>dragging the buttons</b>; hold shift to drag them individually.</p>
@@ -221,7 +280,7 @@
               <th class="priors">PSP/Wig file <div class="help" data-topic="pop_sdb_psp"></div></th>
               <th class="priors">PSP Distribution file <div class="help" data-topic="pop_sdb_dist"></div></th>
               <th>Sequence Count <div class="help" data-topic="pop_sdb_count"></div></th>
-              <th>Residue Count <div class="help" data-topic="pop_sdb_residues"></div></th>
+              <th>Letter Count <div class="help" data-topic="pop_sdb_letters"></div></th>
             </tr>
           </thead>
           <tbody id="sequence_db_stats"></tbody>
