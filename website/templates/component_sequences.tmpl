@@ -109,7 +109,16 @@
     <div class="pop_content" id="pop_sequence_database_prior_filter">
       <p>Selecting this option will filter the sequence menu to only contain
       databases that have additional information that is specific to a tissue 
-      or cell line.</p>
+      or cell line.</p>  
+      <p>This option causes MEME Suite to use tissue/cell-specific information
+	(typically from DNase I or histone modification ChIP-seq data) encoded
+	as a <a href="../doc/psp-format.html">position specific prior</a> that
+        has been created by the MEME Suite <a href="../doc/create-priors.html">create-priors</a>
+        utility.  You can see a description of the sequence databases
+	for which we provide tissue/cell-specific priors 
+        <a href="../doc/fasta-format.html">here</a>.</p>
+      <p><b>Note that you cannot upload or type in your own sequences
+      when tissue/cell-specific scanning is selected.</b></p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{/help}-->

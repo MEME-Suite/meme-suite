@@ -19,7 +19,7 @@
       reference => 'mcast/lex0.zoops.xml', 
       type => 'xml', ignore => [
         '^mcast@(release|version)$',
-        '^mcast:command_line#value$'
+        '^mcast:command-line#value$'
       ]
     },
     {
