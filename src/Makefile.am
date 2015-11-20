@@ -377,7 +377,7 @@ mast_SOURCES = \
 
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
-mcast_SOURCES = mcast.c mcast-html.c
+mcast_SOURCES = mcast.c
 
 meme2alph_CFLAGS = $(AM_CFLAGS)
 meme2alph_LDADD = libcommon.la
@@ -578,8 +578,6 @@ EXTRA_DIST = \
   mast.h \
   match.h \
   matrix.h \
-  mcast-html.h \
-  mcast-html-string.h \
   mcast-match.h \
   meme-dtd.h \
   meme.h \
