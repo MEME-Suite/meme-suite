@@ -105,15 +105,20 @@ function make_sequence_databases_table() {
     seq_sum += db.sequence_count;
     res_sum += db.residue_count;
     add_text_cell(row, name);
+    add_text_cell(row, db.psp_file || "-", "priors");
+    add_text_cell(row, db.dist_file || "-", "priors");
     add_text_cell(row, db.sequence_count);
     add_text_cell(row, db.residue_count);
     db_stats.appendChild(row);
   }
   row = document.createElement("tr");
   add_text_header_cell(row, "Total");
+  add_text_cell(row, "", "priors");
+  add_text_cell(row, "", "priors");
   add_text_cell(row, seq_sum);
   add_text_cell(row, res_sum);
   db_summary.appendChild(row);
+  toggle_class($("sequence_db"), "has_priors", data.sequence_dbs.some(function (db) { return db.psp_file != null || db.dist_file != null; }));
 }
 
 function make_motif_databases_table() {
@@ -226,7 +231,10 @@ function make_motifs_table() {
 }
 
 function make_other_settings() {
-  $("opt_min_match_score").textContent = data.settings.min_match_score;
+  $("opt_alpha").textContent = data.settings.alpha;
+  $("opt_max_gap").textContent = data.settings.max_gap;
+  $("opt_max_stored_scores").textContent = data.settings.max_stored_scores;
+  $("opt_motif_p_thresh").textContent = data.settings.motif_p_thresh;
   var thresh_type, thresh_value;
   if (data.settings.p_thresh != null) {
     thresh_type = "p-value";
@@ -240,7 +248,11 @@ function make_other_settings() {
   }
   $("opt_threshold_type").textContent = thresh_type;
   $("opt_threshold_value").textContent = thresh_value;
-  $("opt_max_gap").textContent = data.settings.max_gap;
+  $("opt_parse_genomic_coord").textContent = (data.settings.genomic_coord ? "Yes" : "No");
+  $("opt_synth").textContent = (data.settings.synth ? "Yes with seed " + data.settings.seed : "No");
+
+  // adv opts (no way of setting via mcast command line)
+  $("opt_min_match_score").textContent = data.settings.min_match_score;
   $("opt_cost_factor").textContent = data.settings.cost_factor;
   $("opt_gap_open_cost").textContent = data.settings.gap_open_cost;
   $("opt_gap_extend_cost").textContent = data.settings.gap_extend_cost;

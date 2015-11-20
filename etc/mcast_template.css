@@ -34,12 +34,17 @@ div.header > span {
   bottom: 0;
 }
 
-table.seqs_table, table.nos_table {
+table.seqs_table {
   width: 100%;
+  border-collapse: collapse;
 }
 
 table.seqs_table th {
   white-space: nowrap;
+}
+
+table.seqs_table tbody tr:first-of-type:hover {
+  background-color: #EEE;
 }
 
 tbody:not(.more) .more, tbody:not(.more) .block_handle, tbody:not(.more) .block_needle, tbody:not(.more) .more_arrow .up, tbody.more .more_arrow .down {
@@ -140,6 +145,9 @@ table.padded-table td {
 }
 table.padded-table th { 
   padding:0px 5px; 
+}
+table:not(.has_priors) .priors {
+  display: none;
 }
 td.tnum {
   text-align:right;

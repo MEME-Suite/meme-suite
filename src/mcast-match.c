@@ -889,16 +889,23 @@ void mcast_print_results_as_html(
   int argc,
   char **argv,
   time_t *start,
-  MCAST_MATCH_T **mcast_matches,
-  int num_matches,
-  bool stats_available,
-  bool genome_coords,
+  double duration,
   ARRAY_T *bgfreqs,
-  MOTIF_T *motifs,
+  char *psp_file,
+  char *prior_dist_file,
   int num_motifs,
+  MOTIF_T *motifs,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
   int num_seqs, 
   long num_residues,
-  double duration,
+  long max_stored_scores,
+  double motif_pthresh,
+  double alpha,
+  bool synth,
+  uint32_t seed,
+  bool genome_coords,
+  bool stats_available,
   MHMMSCAN_OPTIONS_T *options
 ) {
   HTMLWR_T *html;
@@ -937,7 +944,8 @@ void mcast_print_results_as_html(
   jsonwr_property(json, "settings");
   jsonwr_start_object_value(json);
   // general settings
-  jsonwr_dbl_prop(json, "min_match_score", options->dp_thresh);
+  jsonwr_lng_prop(json, "max_stored_scores", max_stored_scores);
+  jsonwr_dbl_prop(json, "motif_p_thresh", motif_pthresh);
   switch (options->output_thresh_type) {
     case PVALUE:
       jsonwr_dbl_prop(json, "p_thresh", options->p_thresh);
@@ -949,13 +957,17 @@ void mcast_print_results_as_html(
       jsonwr_dbl_prop(json, "q_thresh", options->q_thresh);
       break;
   }
+  jsonwr_dbl_prop(json, "alpha", alpha);
+  jsonwr_dbl_prop(json, "min_match_score", options->dp_thresh);
   jsonwr_lng_prop(json, "max_gap", options->max_gap);
   jsonwr_dbl_prop(json, "cost_factor", options->egcost);
   jsonwr_dbl_prop(json, "gap_open_cost", options->gap_open);
   jsonwr_dbl_prop(json, "gap_extend_cost", options->gap_extend);
   jsonwr_bool_prop(json, "norc", norc);
-  jsonwr_bool_prop(json, "stats", stats_available);
+  jsonwr_bool_prop(json, "synth", synth);
   jsonwr_bool_prop(json, "genomic_coord", genome_coords);
+  jsonwr_bool_prop(json, "stats", stats_available);
+  jsonwr_lng_prop(json, "seed", seed);
   // end of settings
   jsonwr_end_object_value(json);
 
@@ -1002,6 +1014,10 @@ void mcast_print_results_as_html(
   jsonwr_start_array_value(json);
   jsonwr_start_object_value(json);
   jsonwr_str_prop(json, "file", options->seq_filename);
+  if (psp_file != NULL && prior_dist_file != NULL) {
+    jsonwr_str_prop(json, "psp_file", psp_file);
+    jsonwr_str_prop(json, "dist_file", prior_dist_file);
+  }
   jsonwr_lng_prop(json, "sequence_count", num_seqs);
   jsonwr_lng_prop(json, "residue_count", num_residues);
   jsonwr_end_object_value(json);

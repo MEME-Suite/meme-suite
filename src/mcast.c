@@ -124,9 +124,7 @@ static void process_command_line(
 
   cmdoption const mcast_options[] = {
     {"bgfile", REQUIRED_VALUE},
-    {"bgweight", REQUIRED_VALUE},
     {"max-gap", REQUIRED_VALUE},
-    {"max-ratio", REQUIRED_VALUE}, // FIXME CEG
     {"max-stored-scores", REQUIRED_VALUE},
     {"motif-pthresh", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
@@ -1204,7 +1202,6 @@ static void mcast_print_results(
 ) {
 
   bool stats_available = evd_set.n > 0 ? TRUE : FALSE;
-  bool genome_coords = mcast_options->parse_genomic_coord;
 
   if (!options->text_only) {
     // Create output directory
@@ -1232,16 +1229,23 @@ static void mcast_print_results(
     argc,
     argv,
     start,
-    mcast_matches, 
-    num_matches,
-    stats_available,
-    genome_coords,
+    duration,
     hmm->background,
-    motifs, 
+    mcast_options->psp_filename,
+    mcast_options->prior_distribution_filename,
     num_motifs, 
+    motifs, 
+    num_matches,
+    mcast_matches, 
     num_seqs,
     (long) score_set->total_length,
-    duration,
+    mcast_options->max_stored_scores,
+    mcast_options->motif_pthresh,
+    mcast_options->alpha,
+    mcast_options->use_synth,
+    mcast_options->seed,
+    mcast_options->parse_genomic_coord,
+    stats_available,
     options
   );
 

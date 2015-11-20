@@ -214,10 +214,12 @@
       <div class="pad">
         <p>The following sequence database<span id="sdb_plural">s were</span> supplied to MAST.</p>
         <script> (function() { $("sdb_plural").textContent = (data.sequence_dbs.length > 1 ? "s were" : " was"); })(); </script>
-        <table class="padded-table" border="0" >
+        <table id="sequence_db" class="padded-table" border="0" >
           <thead>
             <tr>
               <th style="text-align:left;" >Database <div class="help" data-topic="pop_sdb_name"></div></th>
+              <th class="priors">PSP/Wig file <div class="help" data-topic="pop_sdb_psp"></div></th>
+              <th class="priors">PSP Distribution file <div class="help" data-topic="pop_sdb_dist"></div></th>
               <th>Sequence Count <div class="help" data-topic="pop_sdb_count"></div></th>
               <th>Residue Count <div class="help" data-topic="pop_sdb_residues"></div></th>
             </tr>
@@ -248,26 +250,46 @@
       <h4>Other Settings</h4>
       <table id="tbl_settings" class="inputs hide_advanced">
         <tr>
-          <th>Min Match Score</th>
-          <td id="opt_min_match_score"></td>
-        </tr>
-        <tr>
-          <th>Match Threshold</th>
-          <td><span id="opt_threshold_type"></span> &le; <span id="opt_threshold_value"></span></td>
+          <th>Alpha</th>
+          <td id="opt_alpha"></td>
         </tr>
         <tr>
           <th>Max Gap</th>
           <td id="opt_max_gap"></td>
         </tr>
         <tr>
+          <th>Max Stored Scores</th>
+          <td id="opt_max_stored_scores"></td>
+        </tr>
+        <tr>
+          <th>Motif <i>p</i>-value threshold</th>
+          <td id="opt_motif_p_thresh"></td>
+        </tr>
+        <tr>
+          <th>Output Threshold</th>
+          <td><span id="opt_threshold_type"></span> &le; <span id="opt_threshold_value"></span></td>
+        </tr>
+        <tr>
+          <th>Parse Genomic Coordinates</th>
+          <td id="opt_parse_genomic_coord"></td>
+        </tr>
+        <tr>
+          <th>Synthetic Scores</th>
+          <td id="opt_synth"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Min Match Score</th>
+          <td id="opt_min_match_score"></td>
+        </tr>
+        <tr class="advanced">
           <th>Cost Factor</th>
           <td id="opt_cost_factor"></td>
         </tr>
-        <tr>
+        <tr class="advanced">
           <th>Gap Open Cost</th>
           <td id="opt_gap_open_cost"></td>
         </tr>
-        <tr>
+        <tr class="advanced">
           <th>Gap Extend Cost</th>
           <td id="opt_gap_extend_cost"></td>
         </tr>
