@@ -187,10 +187,10 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"mcast"}) {
     print "Creating MCAST example\n";
     create_example(
-      ["mcast", "-oc", "mcast_example_output_files", "crp0.meme", "crp0.fna"],
+      ["mcast", "-oc", "mcast_example_output_files", "-parse-genomic-coord", "Klf1.dreme", "Klf1.fna"],
       "mcast_example_output_files",
-      [{method => "wget", url => $data."crp0.meme"},
-        {method => "wget", url => $data."crp0.fna"}],
+      [{method => "wget", url => $data."Klf1.dreme"},
+      {method => "wget", url => $data."Klf1.fna"}],
       [\&test_html, "mcast.html", \&test_exists, "mcast.txt",
         \&test_exists, "mcast.xml", \&test_exists, "cisml.xml"]);
   }
