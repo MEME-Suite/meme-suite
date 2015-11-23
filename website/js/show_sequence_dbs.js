@@ -94,6 +94,7 @@ function load_priors(container, sequence_id) {
  ****************************************************************************/
 function update_selected_db(container, button, data) {
   var i, version, alphabet, active;
+  if (button == null) return;
   var filter = document.getElementById("filter_priors").checked;
   // make sure the button we clicked is the active one
   if (!/\bactive\b/.test(button.className)) {
@@ -264,7 +265,7 @@ function make_version_info(container, data) {
   priors = document.createElement("div");
   priors.className = "priors";
   container.appendChild(priors);
-  update_selected_db(container, container.querySelector("div.button.version"), data);
+  update_selected_db(container, container.querySelector("div.button.version" + (hasPriors ? ":not(.no_priors)" : "")), data);
 }
 
 /*****************************************************************************

@@ -825,6 +825,12 @@ SequenceInput.prototype._load_listings = function(category_id) {
       opt.className = (listing.hasPriors ? "" : "no_priors");
       optgroup.appendChild(opt);
     }
+    // check if we can keep the selected index
+    if (this.prior_filter != null && this.prior_filter.checked &&
+        /\bno_priors\b/.test(list.options[list.selectedIndex].className)) {
+      opt = list.querySelector("option:not(.no_priors)");
+      if (opt != null) list.selectedIndex = opt.index;
+    }
     // re-enable the list
     list.disabled = false;
     if (list.value) {
@@ -867,6 +873,12 @@ SequenceInput.prototype._load_versions = function(listing_id) {
       opt.setAttribute("data-sequences", JSON.stringify(version.sequences));
       opt.className = (hasPriors ? "" : "no_priors");
       optgroup.appendChild(opt);
+    }
+    // check if we can keep the selected index
+    if (this.prior_filter != null && this.prior_filter.checked &&
+        /\bno_priors\b/.test(list.options[list.selectedIndex].className)) {
+      opt = list.querySelector("option:not(.no_priors)");
+      if (opt != null) list.selectedIndex = opt.index;
     }
     // re-enable the list
     list.disabled = false;
