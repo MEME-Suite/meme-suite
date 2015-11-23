@@ -437,6 +437,7 @@ var SequenceInput = function(container, options) {
   if (this.prior_filter != null) {
     this.prior_filter.addEventListener('click', function() {
       me._priors_filter_update();
+      me._source_update();
     }, false);
   }
   this.source.addEventListener('change', function() {
@@ -818,6 +819,8 @@ SequenceInput.prototype._load_listings = function(category_id) {
   request.addEventListener("load", function(evt) {
     var data, listing, i, opt;
     data = JSON.parse(request.responseText);
+    // ensure the list is empty
+    me._clear_select(list);
     // add the other options
     for (i = 0; i < data.listings.length; i++) {
       listing = data.listings[i];
@@ -858,6 +861,8 @@ SequenceInput.prototype._load_versions = function(listing_id) {
   request.addEventListener("load", function(evt) {
     var data, version, i, j, hasPriors, opt;
     data = JSON.parse(request.responseText);
+    // ensure the list is empty
+    me._clear_select(list);
     // add the other options
     for (i = 0; i < data.versions.length; i++) {
       version = data.versions[i];
@@ -916,7 +921,6 @@ SequenceInput.prototype._update_db_alphabets = function() {
 SequenceInput.prototype._priors_filter_update = function() {
   "use strict";
   toggle_class(this.container, "filter_priors", this.prior_filter != null && this.prior_filter.checked);
-  this._source_update();
 };
 
 /******************************************************************************
@@ -927,13 +931,7 @@ SequenceInput.prototype._load_priors = function() {
   var optgroup, version_opt, sequences, alph, alphs, key, sequence_id, me, url, request;
   // check that priors are enabled
   if (this.db_priors == null) return;
-  // disable until update completes
-  this.db_priors.disabled = true;
-  optgroup = this.db_priors.getElementsByTagName("optgroup")[0];
-  // clear all but the first value
-  while (optgroup.childNodes.length > 0) {
-    optgroup.removeChild(optgroup.lastChild);
-  }
+  this._clear_select(this.db_priors);
   // only bother loading if the field is actually displayed
   if (this.prior_filter == null || !this.prior_filter.checked) return;
   // get the currently selected version
@@ -962,6 +960,8 @@ SequenceInput.prototype._load_priors = function() {
     request.addEventListener("load", function() {
       var data, i, prior;
       data = JSON.parse(request.responseText);
+      // clear the list
+      me._clear_select(me.db_priors);
       // add the other options
       for (i = 0; i < data.priors.length; i++) {
         prior = data.priors[i];
