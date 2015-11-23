@@ -33,11 +33,11 @@ function check() {
   if (alphabet != null) alphs = alphabet.get_alphabets();
   if (sequences != null) {
     if (!sequences.check(alphs)) return false;
-    if (alphs != null) alphs = sequences.get_alphabets();
+    if (alphs == null) alphs = sequences.get_alphabets();
   }
   if ($("discr_on").checked && control_sequences != null) {
     if (!control_sequences.check(alphs)) return false;
-    if (alphs != null) alphs = control_sequences.get_alphabets();
+    if (alphs == null) alphs = control_sequences.get_alphabets();
   }
   if (!check_int_value("number of motifs", "nmotifs", 1, null, 3)) return false;
   if (!check_job_details()) return false;
