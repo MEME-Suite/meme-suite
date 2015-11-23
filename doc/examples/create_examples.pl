@@ -146,7 +146,7 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"glam2scan"}) {
     print "Creating GLAM2Scan example\n";
     create_example(
-      [\&glam2scan_runner, "p", "At.glam2", "At.faa"],
+      ["glam2scan", "-O", "glam2scan_example_output_files", "p", "At.glam2", "At.faa"],
       "glam2scan_example_output_files",
       [{method => "wget", url => $data."At.glam2"},
         {method => "wget", url => $data."At.faa"}],
@@ -343,16 +343,6 @@ sub update_makefile {
   system('automake doc/examples/Makefile');
   # change back to examples dir
   chdir($example_area);
-}
-
-sub glam2scan_runner {
-  my ($out, @args) = @_;
-  my $status;
-  mkdir($out);
-  $status = system(join(" ", "glam2scan", @args)." > ".catfile($out, "glam2scan.txt"));
-  return $status if $status;
-  $status = system("glam2scan2html ".catfile($out, "glam2scan.txt")." > ".catfile($out, "glam2scan.html"));
-  return $status;
 }
 
 sub gomo_runner {
