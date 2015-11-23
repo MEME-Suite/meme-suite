@@ -91,6 +91,6 @@ it is first in your path, and running create_examples.pl:
 5. To create a distribution tar ball meme_VERSION.tar.gz.
 > cd meme  
   hg purge --all  
-  ./bootstrap #  
+  ./bootstrap  
   ./configure --enable-web --enable-opt --enable-build-libxml2 --enable-build-libxslt  
   make dist
