@@ -234,9 +234,9 @@ MotifInput.prototype.check = function(restrict_alphabets) {
         if (expandable.length == 0) {
           if (expandable_with_warnings.length > 0) {
             if (!confirm("Warning: the alphabet expansion for the " +
-                  this.options.field + " converts " + alphabet + " to " +
+                  this.options.field + " converts the " + alphabet + " to the " +
                   AlphabetUtil.display(expandable_with_warnings) + 
-                  " and requires changing complementing " +
+                  " and requires changing the complementation " +
                   "rules. Continue anyway?")) {
               return false;
             }
@@ -249,10 +249,11 @@ MotifInput.prototype.check = function(restrict_alphabets) {
           }
         }
       } else {
-        alert("The " + this.options.field + " use(s) the " + 
-            alphabet + " alphabet but to be compatibile " +
-            "with other inputs it should use the " + 
-            AlphabetUtil.display(restrict_alphabets) + ".");
+        alert("The " + this.options.field + " are in the " + 
+            alphabet + " alphabet but to be compatible " +
+            "with other inputs they should be in the " + 
+            AlphabetUtil.display(restrict_alphabets) + 
+            ".  If available, you can check the 'Allow alphabet expansion' option.");
 
         return false;
       }
