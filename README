@@ -65,16 +65,32 @@ or for a website install see `<website>/meme_<version>/doc/release-notes.html`
 
 ***Developers Notes***
 
+To prepare a new release.
+
 1. Clone from bitbucket (you have to be granted access to this mercurial repository):  
 > hg clone ssh://hg@bitbucket.org/tlbailey/meme
 
-2. To create a distribution tar ball meme_VERSION.tar.gz.  (Note: the version number 
-is set in configure.ac using variable AM_INIT_AUTOMAKE.)
+2. Create a release branch (Note: the version number is set in configure.ac using variable AM_INIT_AUTOMAKE.):
+> hg branch meme_VERSION  
+  hg ci -m "Create release branch for VERSION"
+
+3. Once you are ready to create a release candidate tag the current revision
+(this is used to determine the release date and release revision):  
+> hg tag meme_VERSION_0  
+
+    3.1. If you later have to create another release candidate after applying some
+    patches then move the tag so that the release date and release revision are correct:  
+    > hg tag -f meme_VERSION_0
+
+4. Create the example output files by building a copy of the MEME Suite, ensuring
+it is first in your path, and running create_examples.pl:
+> cd meme/doc/examples  
+  ./create_examples.pl  
+  scp examples.tgz http://meme-suite.org/meme-software/example-output/examples.tgz # ok so this line doesn't really work but you should get the intent
+
+5. To create a distribution tar ball meme_VERSION.tar.gz.
 > cd meme  
-  hg purge --all
-  ./bootstrap  
+  hg purge --all  
+  ./bootstrap #  
   ./configure --enable-web --enable-opt --enable-build-libxml2 --enable-build-libxslt  
   make dist
-  cd doc/examples
-  create_examples.pl
-  scp examples.tgz FIXME
