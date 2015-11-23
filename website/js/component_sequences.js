@@ -931,6 +931,7 @@ SequenceInput.prototype._load_priors = function() {
   var optgroup, version_opt, sequences, alph, alphs, key, sequence_id, me, url, request;
   // check that priors are enabled
   if (this.db_priors == null) return;
+  optgroup = this.db_priors.getElementsByTagName("optgroup")[0];
   this._clear_select(this.db_priors);
   // only bother loading if the field is actually displayed
   if (this.prior_filter == null || !this.prior_filter.checked) return;
