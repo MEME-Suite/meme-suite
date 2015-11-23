@@ -806,9 +806,9 @@ SequenceInput.prototype._clear_select = function(list) {
  ******************************************************************************/
 SequenceInput.prototype._load_listings = function(category_id) {
   "use strict";
-  var request, url, i, self, list, optgroup;
+  var request, url, i, me, list, optgroup;
   // so we can access in the inner function
-  self = this;
+  me = this;
   list = this.db_listing;
   optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
@@ -826,7 +826,7 @@ SequenceInput.prototype._load_listings = function(category_id) {
       optgroup.appendChild(opt);
     }
     // check if we can keep the selected index
-    if (this.prior_filter != null && this.prior_filter.checked &&
+    if (me.prior_filter != null && me.prior_filter.checked &&
         /\bno_priors\b/.test(list.options[list.selectedIndex].className)) {
       opt = list.querySelector("option:not(.no_priors)");
       if (opt != null) list.selectedIndex = opt.index;
@@ -834,7 +834,7 @@ SequenceInput.prototype._load_listings = function(category_id) {
     // re-enable the list
     list.disabled = false;
     if (list.value) {
-      self._load_versions(parseInt(list.value, 10));
+      me._load_versions(parseInt(list.value, 10));
     }
   }, false);
   request.open("GET", url, true);
@@ -875,7 +875,7 @@ SequenceInput.prototype._load_versions = function(listing_id) {
       optgroup.appendChild(opt);
     }
     // check if we can keep the selected index
-    if (this.prior_filter != null && this.prior_filter.checked &&
+    if (me.prior_filter != null && me.prior_filter.checked &&
         /\bno_priors\b/.test(list.options[list.selectedIndex].className)) {
       opt = list.querySelector("option:not(.no_priors)");
       if (opt != null) list.selectedIndex = opt.index;
