@@ -1059,6 +1059,20 @@ void mcast_print_results_as_html(
     size_t lflank_len, rflank_len, match_len;
     char* match_with_flanks;
     match = mcast_matches[i];
+    // skip any matches that don't pass the threshold
+    if (stats_available) {
+      switch (options->output_thresh_type) {
+        case PVALUE:
+          if (match->pvalue > options->p_thresh) continue;
+          break;
+        case EVALUE:
+          if (match->evalue > options->e_thresh) continue;
+          break;
+        case QVALUE:
+          if (match->qvalue > options->q_thresh) continue;
+          break;
+      }
+    }
     // concat the match with flanks
     lflank_len = strlen(match->lflank);
     rflank_len = strlen(match->rflank);
