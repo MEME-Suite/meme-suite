@@ -43,7 +43,6 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     public double motifPv;
     public int maxGap;
     public double outputEv;
-    public double pseudocount;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -54,7 +53,6 @@ public class Mcast extends SubmitJob<Mcast.Data> {
       out.property("motifPv", motifPv);
       out.property("maxGap", maxGap);
       out.property("outputEv", outputEv);
-      out.property("pseudocount", pseudocount);
       out.endObject();
     }
 
@@ -209,8 +207,6 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
     data.priors = sequences.getPrior(request);
     // get the advanced options
-    data.pseudocount = WebUtils.paramNumber(feedback, "pseudocount",
-        request, "pseudocount", 0.0, null, 4.0);
     data.motifPv = WebUtils.paramNumber(feedback, "motif p-value",
         request, "motif_pv", 0.0, 1.0, 0.0005);
     data.maxGap = WebUtils.paramInteger(feedback, "max gap between hits",

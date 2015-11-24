@@ -23,12 +23,6 @@
   </head>
   <body>
     <!--{help/}-->
-    <div class="pop_content" id="pop_pseudocount">
-      <p>This pseudocount value is added to each of the motif's letter counts in
-      proportion to the background frequency before generating the
-      postion specific scoring matrices.</p>
-      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
     <div class="pop_content" id="pop_motif_pv">
       <p>This value sets the scale for calculating p-scores of motif hits. Hit
       <i>p</i>-values below this threshold get positive scores while hit
@@ -86,13 +80,6 @@
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
             <!--{advanced_options/}-->
             <div>
-              <!-- pseudocount -->
-              <h3 class="meme">What pseudocount should be added to motifs?</h3>
-              <label for="">Pseudocount:</label>
-              <input class="meme numonly sz2" type="text" id="pseudocount"
-              name="pseudocount" value="4" step="any" min="0" size="2">
-              <div class="help" data-topic="pop_pseudocount"></div>
-              <!-- /pseudocount -->
               <!-- hit pvalue -->
               <h3 class="meme">What <i>p</i>-value threshold should be used for scoring motif hits?</h3>
               <label for="motif_pv">Hit </i>p</i>-value &lt;</label>
