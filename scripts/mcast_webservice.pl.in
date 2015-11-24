@@ -12,7 +12,6 @@ mcast_webservice [options] <motifs> <sequence db>
         -bfile <file>         background file (0-order)
         -psp <db>             database containing priors
         -prior-dist <db>      database containing priors
-        -bgweight <b>         Add b * background frequency to each count in query
         -motif_pvthresh <pv>  p-value threshold for motif hits
         -max_gap  <gap>       Maximum allowed distance between adjacent hits
         -output_evthresh <ev> Print matches with E-values less than E
@@ -36,7 +35,7 @@ my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 # required parameters
 my ($motifs, $sequences);
 # option defaults
-my ($bfile, $psp, $pdist, $bgweight, $motif_pvthresh, $max_gap, $output_evthresh);
+my ($bfile, $psp, $pdist, $motif_pvthresh, $max_gap, $output_evthresh);
 #status page
 my $status = new StatusPage('MCAST', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -50,7 +49,6 @@ my $opts_ok = do {
   'bfile=s' => opt_uploaded(\$bfile),
   'psp=s' => opt_db(\$psp, $fasta_db_dir, 'db'),
   'prior-dist=s' => opt_db(\$pdist, $fasta_db_dir, 'db'),
-  'bgweight=f' => opt_number(\$bgweight, '>=', 0),
   'motif_pvthresh=f' => opt_number(\$motif_pvthresh, '>', 0, '<=', 1),
   'max_gap=i' => opt_integer(\$max_gap, 0),
   'output_evthresh=f' => opt_evalue(\$output_evthresh)
@@ -125,7 +123,6 @@ my @mcast_args = ('--oc', '.', '--verbosity', 1);
 push(@mcast_args, '--bgfile', $bfile) if (defined($bfile));
 push(@mcast_args, '--psp', $psp) if (defined($psp));
 push(@mcast_args, '--prior-dist', $pdist) if (defined($pdist));
-push(@mcast_args, '--bgweight', $bgweight) if (defined($bgweight));
 push(@mcast_args, '--output-ethresh', $output_evthresh) if (defined($output_evthresh));
 push(@mcast_args, '--max-gap', $max_gap) if (defined($max_gap));
 push(@mcast_args, '--motif-pthresh', $motif_pvthresh) if (defined($motif_pvthresh));

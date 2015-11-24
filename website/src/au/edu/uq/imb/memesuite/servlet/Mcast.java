@@ -95,7 +95,6 @@ public class Mcast extends SubmitJob<Mcast.Data> {
         addArgs(args, "-psp", priors.getPriorsName());
         addArgs(args, "-prior-dist", priors.getPriorsDistName());
       }
-      addArgs(args, "-bgweight", pseudocount);
       addArgs(args, "-motif_pvthresh", motifPv);
       addArgs(args, "-max_gap", maxGap);
       addArgs(args, "-output_evthresh", outputEv);
