@@ -362,3 +362,18 @@ td.spacer_num {
   font-weight: normal;
   font-size: 50%;
 }
+#more_results {
+  display: block;
+  text-align: center;
+  font-size: large;
+  border: 2px outset #EEE;
+  background-color: #CCC;
+  padding: 5px;
+  margin-top: 10px;
+  cursor: pointer;
+  color: #666;
+  font-weight: bold;
+}
+#more_results:active {
+  border-style: inset;
+}
