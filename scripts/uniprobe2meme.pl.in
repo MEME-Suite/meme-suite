@@ -37,7 +37,10 @@ uniprobe2meme [options]
                                 default: print frequency matrix only
   -url <website>                website for the motif; The untruncated ID is
                                 substituted for MOTIF_NAME; default: no url
-  -sg <sg_file_name>		file containing motif name and ID in 2 columns
+  -sg <sg_file_name>		TSV file with motif name, ID and source publication 
+				in columns 1, 2 & 6 (+1 to column# if first blank)
+  -sp <source_pub>		only consider lines in <sg_file_name> that match
+				this source publication; default: use all lines
   -h                            print usage message
 
   Read a UNIPROBE (concatenated) matrix file and convert to MEME format.
@@ -59,12 +62,14 @@ my $url_pattern = '';
 my $sg_file_name = '';
 my $help;
 my $is_rna = 0;
+my $source_pub = "";
 
 GetOptions("rna" => \$is_rna, 
   "skip=s" => sub {$skips{$_[1]} = 1}, "numseqs=i" => \$num_seqs,
   "truncate_names" => \$truncate_names, "numbers" => \$use_numbers, 
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds,
-  "url=s" => \$url_pattern, "sg=s" => \$sg_file_name, "h" => \$help) or pod2usage(2);
+  "url=s" => \$url_pattern, "sg=s" => \$sg_file_name, "sp=s" => \$source_pub, 
+  "h" => \$help) or pod2usage(2);
 #check num seqs
 pod2usage("Option -numseqs must have a positive value.") if ($num_seqs < 0);
 #check pseudo total
@@ -77,7 +82,7 @@ pod2usage(1) if $help;
 my %bg = &read_background_file($is_rna ? &rna() : &dna(), $bg_file); #DNA background file
 
 # Get a dictionary of UniPROBE IDs indexed by motif name.
-my %name_id_dict = get_name_id_dict($sg_file_name);
+my %name_id_dict = get_name_id_dict($sg_file_name, $source_pub);
 my %id_count = ();
 
 # Read the input file.
@@ -151,14 +156,28 @@ sub conditional_motif_output {
   }
 }
 
-# read a UniPROBE screen-grab and get the motif name and uniprobe ID from the first two columns.
+sub trim { 
+  my $s = shift; 
+  $s =~ s/^\s+|\s+$//g;
+  return $s;
+}
+
+# Read a UniPROBE screen-grab and get the motif name and uniprobe ID from the first two columns.
+# If source publication name is provided, only consider lines from screen grab for that paper. 
 sub get_name_id_dict {
-  my ($screen_grab_file_name) = @_;
+  my ($screen_grab_file_name, $source_pub) = @_;
   my %dict = ();
   if ($screen_grab_file_name) {
     open(SG, "<$screen_grab_file_name") || die("Can't open screen-grab file: $!\n");
     while(<SG>) {
-      my($name, $id, @rest) = split;
+      my @words = split '\t';
+      shift @words if ($words[0] eq "");	# new format has an empty first field
+      my $name = trim($words[0]);
+      my $id = trim($words[1]);
+      if (int(@words) >= 5) {
+	my $pub = trim($words[5]);
+	next if ($source_pub && $pub ne $source_pub);
+      }
       $dict{$name} = $id;
       #print stderr "$name $id\n";
     }
