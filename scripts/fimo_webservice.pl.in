@@ -123,6 +123,11 @@ if ($pdist && $pdist =~ m/\.gz$/) {
   # update the cleanup function to remove the pdist
   push(@cleanup_files, $local_pdist);
 }
+# if it is a sequence database then get the computed background
+if ($sequences =~ m/^db\// && -e ($sequences . '.bfile') && !defined($bfile)) {
+  $bfile = $sequences. '.bfile';
+}
+
 # Run FIMO
 my @fimo_args = ('--oc', '.', '--verbosity', 1);
 push(@fimo_args, '--bgfile', $bfile) if (defined($bfile));
