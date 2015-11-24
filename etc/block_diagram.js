@@ -126,42 +126,42 @@ function make_block_legend_entry(motif_name, motif_colour_index) {
   return entry;
 }
 
-function make_block_ruler(max_seq_len) {
+function make_block_ruler(max_len) {
   var container = document.createElement("div");
   container.className = "block_container";
   var step;
-  if (max_seq_len < 50) {
+  if (max_len < 50) {
     step = 1;
-  } else if (max_seq_len < 100) {
+  } else if (max_len < 100) {
     step = 2;
-  } else if (max_seq_len < 200) {
+  } else if (max_len < 200) {
     step = 4;
-  } else if (max_seq_len < 500) {
+  } else if (max_len < 500) {
     step = 10;
-  } else if (max_seq_len < 1000) {
+  } else if (max_len < 1000) {
     step = 20;
-  } else if (max_seq_len < 2000) {
+  } else if (max_len < 2000) {
     step = 40;
-  } else if (max_seq_len < 5000) {
+  } else if (max_len < 5000) {
     step = 100;
-  } else if (max_seq_len < 10000) {
+  } else if (max_len < 10000) {
     step = 200;
-  } else if (max_seq_len < 20000) {
+  } else if (max_len < 20000) {
     step = 400;
   } else {
-    step = Math.floor(max_seq_len / 20000) * 400;
+    step = Math.floor(max_len / 20000) * 400;
   }
   var peroid;
-  if (max_seq_len < 10) {
+  if (max_len < 10) {
     peroid = 1;
-  } else if (max_seq_len < 20) {
+  } else if (max_len < 20) {
     peroid = 2;
   } else {
     peroid = 5;
   }
   var i, cycle, offset, tic, label;
-  for (i = 0, cycle = 0; i < max_seq_len; i += step, cycle = (cycle + 1) % peroid) {
-    offset = "" + ((i / max_seq_len) * 100) + "%";
+  for (i = 0, cycle = 0; i < max_len; i += step, cycle = (cycle + 1) % peroid) {
+    offset = "" + ((i / max_len) * 100) + "%";
     tic = document.createElement("div");
     tic.style.left = offset;
     tic.className = (cycle == 0 ? "tic_major" : "tic_minor");
@@ -293,12 +293,13 @@ function _make_block_needle(isleft, value, data) {
   return vbar;
 }
 
-function make_block_container(is_stranded, has_both_strands, max_seq_len, seq_len, seq_genomic_coord, range_handler, start, end) {
+function make_block_container(is_stranded, has_both_strands, max_len, show_len, offset, range_handler) {
+  offset = (offset != null ? offset : 0);
   // make the container for the block diagram
   var container = document.createElement("div");
   container.className = "block_container";
-  container.setAttribute("data-max", max_seq_len);
-  container.setAttribute("data-off", (seq_genomic_coord != null ? seq_genomic_coord : 0));
+  container.setAttribute("data-max", max_len);
+  container.setAttribute("data-off", offset);
   if (is_stranded) {
     var plus = document.createElement("div");
     plus.appendChild(document.createTextNode("+"));
@@ -313,26 +314,13 @@ function make_block_container(is_stranded, has_both_strands, max_seq_len, seq_le
   }
   var rule = document.createElement("div");
   rule.className = "block_rule";
-  rule.style.width = ((seq_len / max_seq_len) * 100) + "%";
+  rule.style.width = ((show_len / max_len) * 100) + "%";
   container.appendChild(rule);
   if (range_handler != null) {
-    if (start == null) {
-      if (end == null) {
-        start = 0;
-        end = Math.min(100, max_seq_len);
-      } else {
-        start = Math.max(0, end - 100);
-      }
-    } else if (end == null) {
-      end = Math.min(start + 100, max_seq_len);
-    }
-    if (start < 0 || start >= end || end > max_seq_len) {
-      throw new Error("Invalid range " + start + " - " + end + " (Max: " + max_seq_len + ")");
-    }
     var range_data = {
-      "max": max_seq_len,
-      "len": seq_len,
-      "off": (seq_genomic_coord != null ? seq_genomic_coord : 0),
+      "max": max_len,
+      "len": show_len,
+      "off": offset,
       "handler": range_handler,
       "container": container,
       "lneedle": null, "llabel": null,
@@ -341,22 +329,22 @@ function make_block_container(is_stranded, has_both_strands, max_seq_len, seq_le
     };
     range_data.drag_during = _make_block_needle_drag_during_handler(range_data);
     range_data.drag_end = _make_block_needle_drag_end_handler(range_data);
-    container.appendChild(_make_block_needle(false, end, range_data)); // add right first so z-index works
-    container.appendChild(_make_block_needle(true, start, range_data));
+    container.appendChild(_make_block_needle(false, 1, range_data)); // add right first so z-index works
+    container.appendChild(_make_block_needle(true, 0, range_data));
   }
   return container;
 }
 
-function make_block_label(container, max_seq_len, pos, length, message) {
+function make_block_label(container, max_len, pos, length, message) {
   "use strict";
   var label = document.createElement("div");
   label.className = "block_label";
-  label.style.left = (((pos + (length / 2)) / max_seq_len) * 100) + "%";
+  label.style.left = (((pos + (length / 2)) / max_len) * 100) + "%";
   label.appendChild(document.createTextNode(message));
   container.appendChild(label);
 }
 
-function make_block(container, max_seq_len,
+function make_block(container, max_len,
     site_pos, site_len, site_pvalue, site_rc, site_colour_index, site_secondary) {
   "use strict";
   var block_height, block, block_region1, block_region2;
@@ -369,10 +357,10 @@ function make_block(container, max_seq_len,
   // create a block to represent the motif
   block = document.createElement("div");
   block.className = "block_motif" + (site_secondary ? " scanned_site" : "") + (site_rc ? " bottom" : " top");
-  block.style.left = ((site_pos / max_seq_len) * 100) + "%";
+  block.style.left = ((site_pos / max_len) * 100) + "%";
   block.style.top = (!site_rc ? max_block_height - block_height : 
       max_block_height + 1) + "px";
-  block.style.width = ((site_len / max_seq_len) * 100) + "%";
+  block.style.width = ((site_len / max_len) * 100) + "%";
   block.style.height = block_height + "px";
   block.style.backgroundColor = block_colour(site_colour_index);
   block.setAttribute("data-colour-index", site_colour_index);
@@ -409,27 +397,31 @@ function make_block(container, max_seq_len,
 }
 
 function set_block_needle_positions(containingNode, start, end) {
-  var container, lneedle, llabel, rneedle, rlabel, max, off;
+  var container, lneedle, llabel, rneedle, rlabel, max, off, left, right;
   container = (/\bblock_container\b/.test(containingNode.className) ? containingNode : containingNode.querySelector(".block_container"));
   max = parseInt(container.getAttribute("data-max"), 10);
   off = parseInt(container.getAttribute("data-off"), 10);
+  left = start - off;
+  right = end - off;
   lneedle = containingNode.querySelector(".block_needle.left");
   llabel = lneedle.querySelector(".block_handle.left");
   rneedle = containingNode.querySelector(".block_needle.right");
   rlabel = rneedle.querySelector(".block_handle.right");
   // update the needle positions
-  lneedle.style.left = "" + (start / max * 100) + "%";
-  llabel.textContent = "" + (start + off + 1);
-  rneedle.style.left = "" + (end / max * 100) + "%";
-  rlabel.textContent = "" + (end + off);
+  lneedle.style.left = "" + (left / max * 100) + "%";
+  llabel.textContent = "" + (left + off + 1);
+  rneedle.style.left = "" + (right / max * 100) + "%";
+  rlabel.textContent = "" + (right + off);
 }
 
 function get_block_needle_positions(containingNode) {
-  var container, llabel, rlabel, max, off;
+  var container, llabel, rlabel, max, off, left, right;
   container = (/\bblock_container\b/.test(containingNode.className) ? containingNode : containingNode.querySelector(".block_container"));
   max = parseInt(container.getAttribute("data-max"), 10);
   off = parseInt(container.getAttribute("data-off"), 10);
   llabel = containingNode.querySelector(".block_needle.left > .block_handle.left");
   rlabel = containingNode.querySelector(".block_needle.right > .block_handle.right");
-  return {"start": parseInt(llabel.textContent, 10) - off - 1, "end": parseInt(rlabel.textContent, 10) - off};
+  left = parseInt(llabel.textContent, 10) - off - 1;
+  right = parseInt(rlabel.textContent, 10) - off;
+  return {"start": left + off, "end": right + off};
 }

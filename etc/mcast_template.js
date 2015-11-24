@@ -11,16 +11,16 @@ function redraw_annotated_sequence(tbody, first_display) {
   seqidx = parseInt(annobox.getAttribute("data-seqidx"), 10);
   sequence = data.sequences[seqidx];
   if (first_display) {
-    var start = sequence.segs[0].pos;
+    var start = sequence.segs[0].pos + sequence.start;
     var last_seg = sequence.segs[sequence.segs.length - 1];
-    var end = last_seg.pos + last_seg.data.length;
+    var end = last_seg.pos + last_seg.data.length + sequence.start;
     range = {"start": start, "end": end};
     set_block_needle_positions(tbody, range.start, range.end);
   } else {
     range = get_block_needle_positions(tbody);
   }
   annobox.innerHTML = "";
-  annobox.appendChild(make_annotated_sequence(sequence, 0, range.start, range.end, linelen));
+  annobox.appendChild(make_annotated_sequence(sequence, 0, range.start - sequence.start, range.end - sequence.start, linelen));
   annoboxcont.style.height = (annobox.offsetHeight + 10) + "px";
 }
 
@@ -347,12 +347,14 @@ function make_hit_popup(container, block, sequence, seg, hit) {
   };
 }
 
-function make_seq_diagram(max_seq_len, sequence, range_handler) {
+function make_seq_diagram(max_cluster_len, display_len, display_offset, sequence, range_handler) {
   var seg_i, seg, hit_i, hit, motif, colour_i, hit_len, elems;
+
   var container = make_block_container(
       mcast_alphabet.has_complement(),
-      data.settings.strand_handling != "norc",
-      max_seq_len, sequence.length, sequence.start, range_handler
+      data.settings.norc,
+      max_cluster_len, display_len, sequence.start + display_offset,
+      range_handler
       );
   if (sequence.segs != null) {
     for (seg_i = 0; seg_i < sequence.segs.length; seg_i++) {
@@ -361,8 +363,8 @@ function make_seq_diagram(max_seq_len, sequence, range_handler) {
         hit = seg.hits[hit_i];
         motif = data.motifs[hit.idx];
         hit_len = motif.pwm.length;
-        block = make_block(container, max_seq_len,
-            hit.pos, hit_len, hit.pvalue, hit.rc, motif.colour_index, false);
+        block = make_block(container, max_cluster_len,
+            hit.pos - display_offset, hit_len, hit.pvalue, hit.rc, motif.colour_index, false);
         popup = make_hit_popup(container, block, sequence, seg, hit);
         block.addEventListener("mouseover", popup, false);
         block.addEventListener("mouseout", popup, false);
@@ -385,13 +387,9 @@ function make_seq_legend(container) {
 
 function make_seq_header() {
   var row = document.createElement("tr");
-  if (data.settings.genomic_coord) {
-    add_text_header_cell(row, "Name", "pop_seq_name");
-    add_text_header_cell(row, "Start", "pop_seq_start", "number");
-    add_text_header_cell(row, "Stop", "pop_seq_stop", "number");
-  } else {
-    add_text_header_cell(row, "Sequence", "pop_seq_id");
-  }
+  add_text_header_cell(row, "Name", "pop_seq_name");
+  add_text_header_cell(row, "Start", "pop_seq_start", "number");
+  add_text_header_cell(row, "Stop", "pop_seq_stop", "number");
   if (data.settings.stats) {
     add_text_header_cell(row, "E-value", "pop_cluster_evalue", "number");
   } else {
@@ -406,32 +404,47 @@ function make_seq_header() {
 }
 
 function make_seq_footer(max_seq_len) {
-  var row = document.createElement("tr");
+  var seqs_foot, row;
+  row = document.createElement("tr");
   add_text_cell(row, ""); // sequence
-  if (data.settings.genomic_coord) {
-    add_text_cell(row, ""); // start
-    add_text_cell(row, ""); // stop
-  }
+  add_text_cell(row, ""); // start
+  add_text_cell(row, ""); // stop
   add_text_cell(row, ""); // evalue/score
   add_text_cell(row, ""); // arrow
   add_cell(row, make_block_ruler(max_seq_len));
   add_text_cell(row, ""); // spacer
-  var seqs_foot = document.createElement("tfoot");
+  seqs_foot = document.createElement("tfoot");
   seqs_foot.appendChild(row);
   return seqs_foot;
 }
 
-function make_seq_row1(max_seq_len, sequence) {
+function make_seq_row1(max_cluster_len, sequence) {
   var ev1, ev2;
+
+  // calculate the cluster length of this sequence
+  var start, end, cluster_len, last_seg;
+  start = sequence.segs[0].pos;
+  last_seg = sequence.segs[sequence.segs.length - 1];
+  end = start + last_seg.data.length;
+  cluster_len = end - start;
+  
+  // determine the offset required
+  var padding, padding_left, padding_right;
+  padding = max_cluster_len - cluster_len;
+  padding_left = Math.min(Math.floor(padding/2), start);
+  padding_right = Math.min(padding - padding_left, sequence.length - end);
+  padding_left = Math.min(padding - padding_right, start);
+
+  var display_len = padding_left + cluster_len + padding_right;
+  var display_offset = start - padding_left;
+
   var row = document.createElement("tr");
   // name
   add_text_cell(row, sequence.name);
-  if (data.settings.genomic_coord) {
-    // start
-    add_text_cell(row, sequence.start + 1, "number");
-    // stop
-    add_text_cell(row, sequence.start + sequence.length, "number");
-  }
+  // start
+  add_text_cell(row, sequence.start + display_offset + 1, "number");
+  // stop
+  add_text_cell(row, sequence.start + display_offset + display_len, "number");
   if (data.settings.stats) {
     // evalue
     add_text_cell(row, sequence.evalue != null ? sequence.evalue.toExponential(1) : "", "number");
@@ -458,7 +471,7 @@ function make_seq_row1(max_seq_len, sequence) {
   }, false);
   add_cell(row, more);
   // block diagram
-  add_cell(row, make_seq_diagram(max_seq_len, sequence,
+  add_cell(row, make_seq_diagram(max_cluster_len, display_len, display_offset, sequence,
     function (start, end, done) {
       if (done) redraw_annotated_sequence(row.parentNode, false);
     }
@@ -468,7 +481,7 @@ function make_seq_row1(max_seq_len, sequence) {
   return row;
 }
 
-function make_seq_row2(maxlen, seqidx, sequence) {
+function make_seq_row2(seqidx, sequence) {
   var row = document.createElement("tr");
   row.className = "more";
   var infobox = clone_template("t_infobox");
@@ -484,38 +497,58 @@ function make_seq_row2(maxlen, seqidx, sequence) {
   infobox.querySelector(".tvar_qvalue").textContent = (sequence.qvalue != null ? sequence.qvalue.toExponential(1) : '-');
   
   var annoseq = infobox.querySelector(".annotated_sequence");
-  annoseq.setAttribute("data-maxlen", maxlen);
   annoseq.setAttribute("data-seqidx", seqidx);
   var container = document.createElement("td");
-  container.colSpan = 5 + (data.settings.genomic_coord ? 2 : 0);
+  container.colSpan = 7;
   container.appendChild(infobox);
   row.appendChild(container);
   return row;
 }
 
+function make_seq_row_group(maxlen, seqidx, sequence) {
+  var row_group;
+  row_group = document.createElement("tbody");
+  row_group.appendChild(make_seq_row1(maxlen, sequence));
+  row_group.appendChild(make_seq_row2(seqidx, sequence));
+  return row_group;
+}
+
 function make_seq_table() {
-  var i, row_group;
-  // calculate the maximum sequence length
-  var max_seq_len = 0;
+  var i;
+  // calculate the maximum cluster length
+  var max_cluster_len = 0;
+  var sequence, start, end, cluster_len, last_seg;
   for (i = 0; i < data.sequences.length; i++) {
-    if (data.sequences[i].length > max_seq_len) {
-      max_seq_len = data.sequences[i].length;
-    }
+    sequence = data.sequences[i];
+    start = sequence.segs[0].pos;
+    last_seg = sequence.segs[sequence.segs.length - 1];
+    end = start + last_seg.data.length; // position after the stop
+    cluster_len = end - start;
+    if (cluster_len > max_cluster_len) max_cluster_len = cluster_len;
   }
+
   // setup the sequence table
   var table = $("seqs_table");
   table.innerHTML = "";
   table.appendChild(make_seq_header());
-  table.appendChild(make_seq_footer(max_seq_len));
-  // create rows for each sequence
-  for (i = 0; i < data.sequences.length; i++) {
-    row_group = document.createElement("tbody");
-    row_group.appendChild(make_seq_row1(max_seq_len, data.sequences[i]));
-    row_group.appendChild(make_seq_row2(max_seq_len, i, data.sequences[i]));
-    table.appendChild(row_group);
-  }
+  table.appendChild(make_seq_footer(max_cluster_len));
   make_seq_legend($("seqs_legend_top"));
   make_seq_legend($("seqs_legend_bottom"));
+  // create rows for each sequence
+  var index = 0;
+  var more_results_btn = $("more_results");
+  var add_rows = function (count) {
+    var end = Math.min(index + count, data.sequences.length);
+    for (; index < end; index++) {
+      table.appendChild(make_seq_row_group(max_cluster_len, index, data.sequences[index]));
+    }
+    more_results_btn.textContent = "Display More Results ( " + end + " / " + data.sequences.length + " )";
+    if (end == data.sequences.length) {
+      more_results_btn.style.display = "none";
+    }
+  };
+  add_rows(100);
+  more_results_btn.addEventListener("click", function (e) { add_rows(100); }, false);
 
   window.addEventListener("resize", delayed_rewrap, false);
 }
@@ -563,7 +596,7 @@ function make_annoseq_label(sequence, strand, line_start, line_end, label_callba
 
 function make_annoseq_names(sequence, strand, line_start, line_end) {
   return make_annoseq_label(sequence, strand, line_start, line_end, function(hit, motif) {
-    var show_strand = data.settings.strand_handling != "unstranded";
+    var show_strand = mcast_alphabet.has_complement() && !data.settings.norc;
     return (show_strand ? "(" + (hit.rc ? "-" : "+") + ") " : "") + 
         (/^\d+$/.test(motif.id) ? "Motif " : "") + motif.id;
   });
