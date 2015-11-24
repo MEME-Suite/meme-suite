@@ -52,18 +52,16 @@
          <li><b>Hovering the mouse cursor over a motif match causes the display of the motif name,
          position <i>p</i>-value of the match and other details in the hovering text.</b></p>
         <li><b>Click the small blue arrow on the left of the diagram to see more detail for 
-	  a given motif cluster.</b>
+          a given motif cluster.</b>
         <li>A block is shown where the motif is on the
           highest-scoring (Viterbi) path of the hidden Markov model
-	  constructed by MCAST contains the motif.
+          constructed by MCAST contains the motif.
         <li>All motif matches have <a href="javascript:help_refine('pop_motif_match_pvalue')" >match <i>p</i>-value</a>
           less (more significant) than the significance threshold, which is 0.0005 by default.</li>
         <li>The position of a block shows where a motif has matched the sequence.</li>
         <li><b>Complementable alphabets (like DNA) only:</b> Blocks displayed above the line are a 
           match on the given sequence, whereas blocks displayed below the line are matches 
           to the reverse-complement of the given sequence.</li>
-        <li><b>Complementable alphabets (like DNA) only:</b> When strands are scored separately, 
-          then blocks may overlap on opposing strands.</li>
         <li>The width of a block shows the width of the motif relative to the length of the 
           displayed portion of the input sequence.</li>
         <li>The color and border of a block identifies the matching motif as in the legend.
@@ -114,15 +112,21 @@
       <p>MCAST was run with <code>--parse-genomic-coord</code> specified and
       has split the sequence identifier into sequence name, sequence start and sequence end.</p>
     </div>
-    <div class="pop_content" id="pop_seq_start">
+    <div class="pop_content" id="pop_genomic_start">
       <p>This lists the first genomic offset (1-based) of the displayed region.</p>
       <p>MCAST was run with <code>--parse-genomic-coord</code> specified and
       has split the sequence identifier into sequence name, sequence start and sequence end in genome coordinates.</p>
     </div>
-    <div class="pop_content" id="pop_seq_stop">
+    <div class="pop_content" id="pop_seq_start">
+      <p>This lists the first sequence offset (1-based) of the displayed region.</p>
+    </div>
+    <div class="pop_content" id="pop_genomic_stop">
       <p>This lists the last genomic offset (1-based) of the displayed region.</p>
       <p>MCAST was run with <code>--parse-genomic-coord</code> specified and
       has split the sequence identifier into sequence name, sequence start and sequence end in genome coordinates.</p>
+    </div>
+    <div class="pop_content" id="pop_seq_stop">
+      <p>This lists the last sequence offset (1-based) of the displayed region.</p>
     </div>
 
     <div class="pop_content" id="pop_cluster_start">
@@ -152,7 +156,7 @@
       <p>MCAST estimates this by multiplying the
         <a href="javascript:help_refine('pop_cluster_pvalue')"><i>p</i>-value</a>
         of the <a href="javascript:help_refine('pop_cluster_score')">motif cluster score</a>
-	times the (estimated) number of random matches found in the search. </p>
+        times the (estimated) number of random matches found in the search. </p>
     </div>
     <div class="pop_content" id="pop_cluster_qvalue">
       <p>The <i>q</i>-value of the motif cluster score.</p>
@@ -251,7 +255,7 @@
       <span><a href="#inputs">Next</a>&nbsp;<a href="#">Top</a></span>
     </div>
     <div class="box">
-      <h4>Top Scoring Sequences</h4>
+      <h4>Top Scoring Clusters</h4>
       <div class="pad">
         <div id="seqs_legend_top" class="legend_container"></div>
         <table id="seqs_table" class="seqs_table">

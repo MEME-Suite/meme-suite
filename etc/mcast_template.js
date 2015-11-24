@@ -387,9 +387,9 @@ function make_seq_legend(container) {
 
 function make_seq_header() {
   var row = document.createElement("tr");
-  add_text_header_cell(row, "Name", "pop_seq_name");
-  add_text_header_cell(row, "Start", "pop_seq_start", "number");
-  add_text_header_cell(row, "Stop", "pop_seq_stop", "number");
+  add_text_header_cell(row, "Name", (data.settings.genome_coord ? "pop_seq_name" : "pop_seq_id"));
+  add_text_header_cell(row, "Start", (data.settings.genome_coord ? "pop_genomic_start" : "pop_seq_start"), "number");
+  add_text_header_cell(row, "Stop", (data.settings.genome_coord ? "pop_genomic_stop" : "pop_seq_stop"), "number");
   if (data.settings.stats) {
     add_text_header_cell(row, "E-value", "pop_cluster_evalue", "number");
   } else {
