@@ -21,6 +21,7 @@ copyright.html: copyright.html.in ../COPYING Makefile
 NORMAL_FILES = \
   ../etc/prior30.plib \
   alphabets.html \
+	alphabet-format.html \
   alphtype.html \
   ama.html \
   ama-qvalues.html \
