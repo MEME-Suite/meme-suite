@@ -187,6 +187,18 @@
 	      non-redundant database.</td>
 	    </tr>
 	    <tr>
+	      <td class="popt">--hardmask</td><td></td>
+	      <td>
+        Nucleotides in lower case will be converted to the wildcard 'N'.
+        This prevents these positions from being considred in motif matches.
+        This is useful when the input sequence file has been soft-masked
+        for tandem repeats.
+        Without hard masking, MCAST may assign sequence segments containing tandem
+        repeats a highly significant score.
+        </td>
+	      <td>Nucleotides in lower case are converted to upper case.</td>
+	    </tr>
+	    <tr>
 	      <td class="popt">--max-gap</td><td><span class="pdat">max gap</span></td>
 	      <td>The value of <span class="pdat">max gap</span> specifies the
 	      longest distance allowed between two hits in a match. Hits

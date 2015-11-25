@@ -59,6 +59,7 @@ const int IGNORE_QUERY_LENGTH = 1;
 typedef struct mcast_options {
 
   BOOLEAN_T allow_clobber; // Allow overwritting of files in output directory.
+  BOOLEAN_T hard_mask; // Convert nucleotides in lower case to wildcard.
   BOOLEAN_T parse_genomic_coord; // Parse genomic coord. from seq. headers.
   BOOLEAN_T use_synth; // Generate synthetic sequence if needed to calc. E-values.
   BOOLEAN_T text_only; // Don't generate XML/HTML
@@ -100,6 +101,7 @@ static void process_command_line(
 
   // Set default values for command line arguments
   options->allow_clobber = TRUE;
+  options->hard_mask = FALSE;
   options->motif_format = MEME_FORMAT;
   options->parse_genomic_coord = FALSE;
   options->text_only = FALSE;
@@ -136,6 +138,7 @@ static void process_command_line(
     {"psp", REQUIRED_VALUE},
     {"prior-dist", REQUIRED_VALUE},
     {"alpha", REQUIRED_VALUE},
+    {"hardmask", NO_VALUE},
     {"synth", NO_VALUE},
     {"seed", REQUIRED_VALUE},
     {"text", NO_VALUE},
@@ -154,6 +157,8 @@ static void process_command_line(
      "                                  for the TF of interest. Used in the calculation of PSP.\n"
      "                                  (default 1.0)\n"
      "  --bgfile <file>               File containing n-order Markov background model\n"
+     "  --hardmask                    Nucleotides in lower case will be converted to 'N' \n"
+     "                                   preventing them from being considred in motif matches\n"
      "  --max-gap <value>             Maximum allowed distance between adjacent hits;\n"
      "                                  (default = 50)\n"
      "  --max-stored-scores <value>   Maximum number of matches that will be stored in memory;\n"
@@ -202,6 +207,8 @@ static void process_command_line(
     // Assign the parsed value to the appropriate variable
     if (strcmp(option_name, "bgfile") == 0) {
       options->bg_filename = option_value;
+    } else if (strcmp(option_name, "hardmask") == 0) {
+      options->hard_mask = TRUE;
     } else if (strcmp(option_name, "max-gap") == 0) {
       options->max_gap = atoi(option_value);
       if (options->max_gap < 0) {
@@ -358,6 +365,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->allow_weak_motifs = TRUE;
   scan_options->beta = 4.0;
   scan_options->egcost = 1;
+  scan_options->hard_mask = mcast_options->hard_mask;
   scan_options->max_gap = mcast_options->max_gap;
   scan_options->max_gap_set = TRUE;
   scan_options->motif_pthresh = mcast_options->motif_pthresh;
@@ -682,7 +690,7 @@ static double mcast_read_and_score(
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence, log_hmm->alph);
+    prepare_sequence(sequence, log_hmm->alph, options->hard_mask);
 
     // Compute the motif scoring matrix.
     MATRIX_T* motif_score_matrix = NULL;

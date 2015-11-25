@@ -232,6 +232,7 @@ function make_motifs_table() {
 
 function make_other_settings() {
   $("opt_alpha").textContent = data.settings.alpha;
+  $("opt_hard_mask").textContent = (data.settings.hard_mask ? "Yes" : "No");
   $("opt_max_gap").textContent = data.settings.max_gap;
   $("opt_max_stored_scores").textContent = data.settings.max_stored_scores;
   $("opt_motif_p_thresh").textContent = data.settings.motif_p_thresh;
