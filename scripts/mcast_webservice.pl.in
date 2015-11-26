@@ -15,6 +15,7 @@ mcast_webservice [options] <motifs> <sequence db>
         -motif_pvthresh <pv>  p-value threshold for motif hits
         -max_gap  <gap>       Maximum allowed distance between adjacent hits
         -output_evthresh <ev> Print matches with E-values less than E
+        -hardmask             Mask any lowercase sequence
         -help                 brief help message
 
 =cut
@@ -35,7 +36,7 @@ my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 # required parameters
 my ($motifs, $sequences);
 # option defaults
-my ($bfile, $psp, $pdist, $motif_pvthresh, $max_gap, $output_evthresh);
+my ($bfile, $hardmask, $psp, $pdist, $motif_pvthresh, $max_gap, $output_evthresh);
 #status page
 my $status = new StatusPage('MCAST', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -51,7 +52,8 @@ my $opts_ok = do {
   'prior-dist=s' => opt_db(\$pdist, $fasta_db_dir, 'db'),
   'motif_pvthresh=f' => opt_number(\$motif_pvthresh, '>', 0, '<=', 1),
   'max_gap=i' => opt_integer(\$max_gap, 0),
-  'output_evthresh=f' => opt_evalue(\$output_evthresh)
+  'output_evthresh=f' => opt_evalue(\$output_evthresh),
+  'hardmask' => \$hardmask
   );
 };
 # add additional error messages for missing sequences and motifs
@@ -119,11 +121,13 @@ if ($pdist && $pdist =~ m/\.gz$/) {
   push(@cleanup_files, $local_pdist);
 }
 # if it is a sequence database then get the computed background
-if ($sequences =~ m/^db\// && -e ($sequences . '.bfile') && !defined($bfile)) {
-  $bfile = $sequences. '.bfile';
+if ($sequences =~ m/^db\//) {
+  $bfile = $sequences . '.bfile' if (-e ($sequences . '.bfile') && !defined($bfile));
+  $hardmask = 1;
 }
 # Run MCAST
 my @mcast_args = ('--oc', '.', '--verbosity', 1);
+push(@mcast_args, '--hardmask') if ($hardmask);
 push(@mcast_args, '--bgfile', $bfile) if (defined($bfile));
 push(@mcast_args, '--psp', $psp) if (defined($psp));
 push(@mcast_args, '--prior-dist', $pdist) if (defined($pdist));
