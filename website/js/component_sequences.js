@@ -807,10 +807,11 @@ SequenceInput.prototype._clear_select = function(list) {
  ******************************************************************************/
 SequenceInput.prototype._load_listings = function(category_id) {
   "use strict";
-  var request, url, i, me, list, optgroup;
+  var request, url, i, me, list, optgroup, selected_listing_id;
   // so we can access in the inner function
   me = this;
   list = this.db_listing;
+  selected_listing_id = (list.value != null ? parseInt(list.value, 10) : null);
   optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
   // now send the request
@@ -827,6 +828,8 @@ SequenceInput.prototype._load_listings = function(category_id) {
       opt = new Option(listing.name, listing.id);
       opt.className = (listing.hasPriors ? "" : "no_priors");
       optgroup.appendChild(opt);
+      // try to retain old selection
+      if (listing.id === selected_listing_id) opt.selected = true;
     }
     // check if we can keep the selected index
     if (me.prior_filter != null && me.prior_filter.checked &&
@@ -849,10 +852,11 @@ SequenceInput.prototype._load_listings = function(category_id) {
  ******************************************************************************/
 SequenceInput.prototype._load_versions = function(listing_id) {
   "use strict";
-  var me, request, url, i, list, optgroup;
+  var me, request, url, i, list, optgroup, selected_version_id;
   // so we can access in the inner function
   me = this;
   list = this.db_version;
+  selected_version_id = (list.value != null ? parseInt(list.value, 10) : null);
   optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
   // now send the request
@@ -878,6 +882,8 @@ SequenceInput.prototype._load_versions = function(listing_id) {
       opt.setAttribute("data-sequences", JSON.stringify(version.sequences));
       opt.className = (hasPriors ? "" : "no_priors");
       optgroup.appendChild(opt);
+      // try to retain old selection
+      if (version.id === selected_version_id) opt.selected = true;
     }
     // check if we can keep the selected index
     if (me.prior_filter != null && me.prior_filter.checked &&
@@ -928,11 +934,13 @@ SequenceInput.prototype._priors_filter_update = function() {
  ******************************************************************************/
 SequenceInput.prototype._load_priors = function() {
   "use strict";
-  var optgroup, version_opt, sequences, alph, alphs, key, sequence_id, me, url, request;
+  var list, optgroup, selected_prior_id, version_opt, sequences, alph, alphs, key, sequence_id, me, url, request;
   // check that priors are enabled
-  if (this.db_priors == null) return;
-  optgroup = this.db_priors.getElementsByTagName("optgroup")[0];
-  this._clear_select(this.db_priors);
+  list = this.db_priors;
+  if (list == null) return;
+  selected_prior_id = (list.value != null ? parseInt(list.value, 10) : null);
+  optgroup = list.getElementsByTagName("optgroup")[0];
+  this._clear_select(list);
   // only bother loading if the field is actually displayed
   if (this.prior_filter == null || !this.prior_filter.checked) return;
   // get the currently selected version
@@ -959,16 +967,19 @@ SequenceInput.prototype._load_priors = function() {
     url = "../db/sequences?sequence=" + sequence_id;
     request = new XMLHttpRequest();
     request.addEventListener("load", function() {
-      var data, i, prior;
+      var data, i, prior, opt;
       data = JSON.parse(request.responseText);
       // clear the list
-      me._clear_select(me.db_priors);
+      me._clear_select(list);
       // add the other options
       for (i = 0; i < data.priors.length; i++) {
         prior = data.priors[i];
-        optgroup.appendChild(new Option(prior.biosample + "; " + prior.assay + "; " + prior.source, prior.id));
+        opt = new Option(prior.biosample + "; " + prior.assay + "; " + prior.source, prior.id);
+        optgroup.appendChild(opt);
+        // try to retain old selection
+        if (prior.id === selected_prior_id) opt.selected = true;
       }
-      me.db_priors.disabled = false;
+      list.disabled = false;
     }, false);
     request.open("GET", url, true);
     request.send();
