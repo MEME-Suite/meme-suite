@@ -991,20 +991,17 @@
         <td>Set location of Python interpreter.</td>
         <td>As found in PATH</td>
       </tr>
+<!--  Missing from configure script now.
       <tr>
         <td><span class="popt">--with-procs=</span>&#8203;<span class="pdat">processor count</span></td>
         <td>Set number of processors to use for parallel jobs.</td>
         <td class="popt">2</td>
       </tr>
+-->
       <tr>
         <td><span class="popt">--with-url=</span>&#8203;<span class="pdat">url</span></td>
         <td>Set URL for the MEME Suite web site used by buttons on the output of MEME Suite tools.</td>
         <td>No URL is used.</td>
-      </tr>
-      <tr>
-        <td><span class="popt">--with-goserver-url=</span>&#8203;<span class="pdat">url</span></td>
-        <td>Set URL for the GO term details page. The identifier will be substituted for GO_TERM_ID.</td>
-        <td class="popt long">http://amigo.geneontology.org/&#8203;cgi-bin/&#8203;amigo/&#8203;term_details?term=GO_TERM_ID</td>
       </tr>
       <tr>
         <td><span class="popt">--with-prev-url=</span>&#8203;<span class="pdat">url</span></td>
@@ -1021,6 +1018,18 @@
           previous release. The option <span class="popt">--with-prev-url</span>
           must also be provided.</td>
         <td>No link is created.</td>
+      </tr>
+      <tr>
+        <td><span class="popt">--with-goserver-url=</span>&#8203;<span class="pdat">url</span></td>
+        <td>Set URL for the GO term details page. The identifier will be substituted for GO_TERM_ID.</td>
+        <td class="popt long">http://amigo.geneontology.org/&#8203;cgi-bin/&#8203;amigo/&#8203;term_details?term=GO_TERM_ID</td>
+      </tr>
+      <tr>
+        <td><span class="popt">--with-quota=</span>&#8203;<span class="pdat">COUNT/TIME</span></td>
+        <td>Set the quota limit for job submissions through the website as a 
+          <span class="pdat">COUNT</span> of submissions during 
+          <span class="pdat">TIME</span> seconds.</td>
+        <td>No quota limits.</td>
       </tr>
 
       <tr>
