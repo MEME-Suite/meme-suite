@@ -16,7 +16,7 @@
   <body data-autobtns data-scrollpad>
     <span class="sequence ruler" id="ruler">ACGTN</span>
     <span class="line_num ruler" id="num_ruler">500</span>
-    <script>$("num_ruler").textContent = large_offset;</script>
+    <script>$("num_ruler").textContent = data.calc.max_display_num;</script>
     <!-- HELP POPUPS -->
     <div class="pop_content" id="pop_motif_id">
       <p>The name of the motif.</p>
@@ -261,9 +261,9 @@
         <table id="seqs_table" class="seqs_table">
         </table>
         <div id="seqs_legend_bottom" class="legend_container"></div>
-        <div id="more_results">Display More Results</div>
+        <div id="more_results">Please wait the page is still downloading.</div>
       </div>
-      <script>if (data.sequences.length > 0) { make_seq_table(); }</script>
+      <script>if (data.matches.length > 0) { make_seq_table(); }</script>
     </div>
 
     <div id="inputs" class="header">
@@ -282,7 +282,7 @@
       </script>
       <h4 id="sequence_databases">Sequences</h4>
       <div class="pad">
-        <p>The following sequence database<span id="sdb_plural">s were</span> supplied to MAST.</p>
+        <p>The following sequence database<span id="sdb_plural">s were</span> supplied to MCAST.</p>
         <script> (function() { $("sdb_plural").textContent = (data.sequence_dbs.length > 1 ? "s were" : " was"); })(); </script>
         <table id="sequence_db" class="padded-table" border="0" >
           <thead>
@@ -301,7 +301,7 @@
       </div>
       <h4 id="motif_databases">Motifs</h4>
       <div class="pad">
-        <p>The following motif database<span id="mdb_plural">s were</span> supplied to MAST.</p>
+        <p>The following motif database<span id="mdb_plural">s were</span> supplied to MCAST.</p>
         <script> (function() { $("mdb_plural").textContent = (data.motif_dbs.length > 1 ? "s were" : " was"); })(); </script>
         <table class="padded-table" border="0" >
           <thead>
@@ -322,6 +322,10 @@
         <tr>
           <th>Alpha</th>
           <td id="opt_alpha"></td>
+        </tr>
+        <tr>
+          <th>Hard mask</th>
+          <td id="opt_hard_mask"></td>
         </tr>
         <tr>
           <th>Max Gap</th>
@@ -399,5 +403,7 @@
         $("run_host").textContent = data.runtime.host;
       </script>
     </div>
+    <!-- allow the bulk of the sequence data to load after the page has displayed -->
+    <script src="mcast_data_aux.js"></script>
   </body>
 </html>

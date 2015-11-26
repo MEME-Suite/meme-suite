@@ -1629,7 +1629,7 @@ int main (int argc, char *argv[])
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence, alph);
+    prepare_sequence(sequence, alph, FALSE /* No hard masking */);
     assert(get_seq_char(get_seq_length(sequence), sequence) == '\0');
 
     /* Allocate the dynamic programming matrix. Rows correspond to

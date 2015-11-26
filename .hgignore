@@ -70,7 +70,7 @@ syntax: regexp
 # generated doc files
 ^etc/meme\.doc$
 # testing data files
-^etc/.*_data.js$
+^etc/.*_data(_aux)?\.js$
 # generated from template.eps
 ^etc/motif_logo_template\.js$
 # logging configuration

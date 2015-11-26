@@ -374,7 +374,7 @@ static SCORE_SET *read_and_score(
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence, alph);
+    prepare_sequence(sequence, alph, FALSE /* no hard masking */);
 
     /* Allocate the dynamic programming matrix. Rows correspond to
        states in the model, columns to positions in the sequence. */
