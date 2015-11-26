@@ -880,11 +880,69 @@ void mcast_print_results_as_gff(
   fclose(out);
 }
 
+static void mcast_print_match_as_json(
+  JSONWR_T *json,
+  MCAST_MATCH_T *match
+) {
+  MOTIF_HIT_T *hit;
+  size_t lflank_len, rflank_len, match_len;
+  char* match_with_flanks;
+  // concat the match with flanks
+  lflank_len = strlen(match->lflank);
+  rflank_len = strlen(match->rflank);
+  match_len = strlen(match->sequence);
+  match_with_flanks = mm_malloc(sizeof(char) * (lflank_len + match_len + rflank_len + 1));
+  strncpy(match_with_flanks, match->lflank, lflank_len);
+  strncpy(match_with_flanks+lflank_len, match->sequence, match_len);
+  strncpy(match_with_flanks+(lflank_len + match_len), match->rflank, rflank_len);
+  match_with_flanks[lflank_len + match_len + rflank_len] = '\0';
+  // output
+  jsonwr_start_object_value(json);
+  jsonwr_lng_prop(json, "db", 0); // currently only one DB
+  jsonwr_str_prop(json, "name", match->seq_name);
+  jsonwr_lng_prop(json, "start", match->seq_start);
+  jsonwr_lng_prop(json, "length", match->seq_length);
+  jsonwr_dbl_prop(json, "score", match->score);
+  // as MCAST allows NAN values which can't be represented in JSON we check that the number is not NaN first
+  if (!isnan(match->pvalue)) jsonwr_dbl_prop(json, "pvalue", match->pvalue);
+  if (!isnan(match->evalue)) jsonwr_dbl_prop(json, "evalue", match->evalue);
+  if (!isnan(match->qvalue)) jsonwr_dbl_prop(json, "qvalue", match->qvalue);
+  // output segments
+  jsonwr_property(json, "segs");
+  jsonwr_start_array_value(json);
+  jsonwr_start_object_value(json); //start seg - currently MCAST only outputs one segment
+  jsonwr_lng_prop(json, "pos", match->start - match->seq_start - lflank_len); // zero-indexed relative to scanned sequence
+  jsonwr_str_prop(json, "data", match_with_flanks); // a sequence segment
+
+  jsonwr_property(json, "hits");
+  jsonwr_start_array_value(json);
+  // WARNING, object-list uses internal state to do the iteration and there is
+  // no way to reset the damn thing so if this starts misbehaving check that
+  // the internal state isn't being set elsewhere... Sigh.
+  while ((hit = retrieve_next_object(match->motif_hits)) != NULL) {
+    jsonwr_start_object_value(json); // start hit
+    jsonwr_lng_prop(json, "idx", hit->motif_index - 1); // convert to zero-indexed
+    jsonwr_lng_prop(json, "pos", hit->start - match->seq_start); // zero-indexed relative to scanned sequence
+    jsonwr_bool_prop(json, "rc", hit->strand == '-'); // strand can be '+', '-' or '.'
+    // as MCAST allows NAN values which can't be represented in JSON we check that the number is not NaN first
+    if (!isnan(hit->pvalue)) jsonwr_dbl_prop(json, "pvalue", hit->pvalue);
+    jsonwr_end_object_value(json); // end hit
+  }
+  jsonwr_end_array_value(json); // end hits
+
+  jsonwr_end_object_value(json); // end seg
+  jsonwr_end_array_value(json); // end segs
+
+  jsonwr_end_object_value(json); // end sequence
+  free(match_with_flanks);
+}
+
 /**********************************************************************
   mcast_print_results_as_html
 
   Print an array of mcast_matches as HTML.
 **********************************************************************/
+#define TOP_RESULTS 100
 void mcast_print_results_as_html(
   int argc,
   char **argv,
@@ -924,8 +982,9 @@ void mcast_print_results_as_html(
   if ((html = htmlwr_create(get_meme_etc_dir(), "mcast_template.html", true))) {
     htmlwr_set_dest_name(html, options->output_dirname, "mcast.html");
     htmlwr_replace(html, "mcast_data.js", "data");
+    htmlwr_replace(html, "mcast_data_aux.js", "data_aux");
     json = htmlwr_output(html);
-    if (json == NULL) die("Template does not contain data section.\n");
+    if (json == NULL || strcmp("data", htmlwr_replacing(html)) != 0) die("Template does not contain data section.\n");
   } else {
     if (verbosity >= QUIET_VERBOSE) fprintf(stderr, "Failed to open html template file.\n");
     return;
@@ -1051,79 +1110,52 @@ void mcast_print_results_as_html(
   }
   jsonwr_end_array_value(json);
 
-  // sequences with hits
-  jsonwr_property(json, "sequences");
-  jsonwr_start_array_value(json);
+  // do some calculations needed by the HTML
+  // this enables us to split the data section in the HTML into 2.
+  long max_cluster_len = 0;
+  long max_display_num = 0;
   for (i = 0; i < num_matches; i++) {
     MCAST_MATCH_T *match;
-    MOTIF_HIT_T *hit;
-    size_t lflank_len, rflank_len, match_len;
-    char* match_with_flanks;
     match = mcast_matches[i];
     // skip any matches that don't pass the threshold
-    if (stats_available) {
-      switch (options->output_thresh_type) {
-        case PVALUE:
-          if (match->pvalue > options->p_thresh) continue;
-          break;
-        case EVALUE:
-          if (match->evalue > options->e_thresh) continue;
-          break;
-        case QVALUE:
-          if (match->qvalue > options->q_thresh) continue;
-          break;
-      }
+    if (!stats_available || (
+          match->evalue <= options->e_thresh &&
+          match->pvalue <= options->p_thresh &&
+          match->qvalue <= options->q_thresh)) {
+      size_t lflank_len, rflank_len, cluster_len, display_num;
+      lflank_len = strlen(match->lflank);
+      rflank_len = strlen(match->rflank);
+      cluster_len = lflank_len + (match->stop - match->start + 1) + rflank_len;
+      if (max_cluster_len < cluster_len) max_cluster_len = cluster_len;
+      display_num = match->stop + rflank_len;
+      if (max_display_num < display_num) max_display_num = display_num;
     }
-    // concat the match with flanks
-    lflank_len = strlen(match->lflank);
-    rflank_len = strlen(match->rflank);
-    match_len = strlen(match->sequence);
-    match_with_flanks = mm_malloc(sizeof(char) * (lflank_len + match_len + rflank_len + 1));
-    strncpy(match_with_flanks, match->lflank, lflank_len);
-    strncpy(match_with_flanks+lflank_len, match->sequence, match_len);
-    strncpy(match_with_flanks+(lflank_len + match_len), match->rflank, rflank_len);
-    match_with_flanks[lflank_len + match_len + rflank_len] = '\0';
-    // output
-    jsonwr_start_object_value(json);
-    jsonwr_lng_prop(json, "db", 0); // currently only one DB
-    jsonwr_str_prop(json, "name", match->seq_name);
-    jsonwr_lng_prop(json, "start", match->seq_start);
-    jsonwr_lng_prop(json, "length", match->seq_length);
-    jsonwr_dbl_prop(json, "score", match->score);
-    // as MCAST allows NAN values which can't be represented in JSON we check that the number is not NaN first
-    if (!isnan(match->pvalue)) jsonwr_dbl_prop(json, "pvalue", match->pvalue);
-    if (!isnan(match->evalue)) jsonwr_dbl_prop(json, "evalue", match->evalue);
-    if (!isnan(match->qvalue)) jsonwr_dbl_prop(json, "qvalue", match->qvalue);
-    // output segments
-    jsonwr_property(json, "segs");
-    jsonwr_start_array_value(json);
-    jsonwr_start_object_value(json); //start seg - currently MCAST only outputs one segment
-    jsonwr_lng_prop(json, "pos", match->start - match->seq_start - lflank_len); // zero-indexed relative to scanned sequence
-    jsonwr_str_prop(json, "data", match_with_flanks); // a sequence segment
-
-    jsonwr_property(json, "hits");
-    jsonwr_start_array_value(json);
-    // WARNING, object-list uses internal state to do the iteration and there is
-    // no way to reset the damn thing so if this starts misbehaving check that
-    // the internal state isn't being set elsewhere... Sigh.
-    while ((hit = retrieve_next_object(match->motif_hits)) != NULL) {
-      jsonwr_start_object_value(json); // start hit
-      jsonwr_lng_prop(json, "idx", hit->motif_index - 1); // convert to zero-indexed
-      jsonwr_lng_prop(json, "pos", hit->start - match->seq_start); // zero-indexed relative to scanned sequence
-      jsonwr_bool_prop(json, "rc", hit->strand == '-'); // strand can be '+', '-' or '.'
-      // as MCAST allows NAN values which can't be represented in JSON we check that the number is not NaN first
-      if (!isnan(hit->pvalue)) jsonwr_dbl_prop(json, "pvalue", hit->pvalue);
-      jsonwr_end_object_value(json); // end hit
-    }
-    jsonwr_end_array_value(json); // end hits
-
-    jsonwr_end_object_value(json); // end seg
-    jsonwr_end_array_value(json); // end segs
-
-    jsonwr_end_object_value(json); // end sequence
-    free(match_with_flanks);
   }
-  jsonwr_end_array_value(json); // end sequences
+  jsonwr_property(json, "calc");
+  jsonwr_start_object_value(json);
+  // used to scale the clusters
+  jsonwr_lng_prop(json, "max_cluster_len", max_cluster_len);
+  // used to provide accurate edge padding for the needles
+  jsonwr_lng_prop(json, "max_display_num", max_display_num);
+  jsonwr_end_object_value(json); // end calc
+
+
+  // write out the top matches
+  int top = (num_matches < TOP_RESULTS ? num_matches : TOP_RESULTS);
+  jsonwr_property(json, "matches");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < top; i++) {
+    MCAST_MATCH_T *match;
+    match = mcast_matches[i];
+    // skip any matches that don't pass the threshold
+    if (!stats_available || (
+          match->evalue <= options->e_thresh &&
+          match->pvalue <= options->p_thresh &&
+          match->qvalue <= options->q_thresh)) {
+      mcast_print_match_as_json(json, match);
+    }
+  }
+  jsonwr_end_array_value(json); // end matches
   
   // output runtime
   jsonwr_property(json, "runtime");
@@ -1132,6 +1164,24 @@ void mcast_print_results_as_html(
   jsonwr_time_prop(json, "when", start);
   jsonwr_dbl_prop(json, "seconds", duration);
   jsonwr_end_object_value(json); // runtime
+
+  // now write out aux matches
+  json = htmlwr_output(html);
+  if (json == NULL || strcmp("data_aux", htmlwr_replacing(html)) != 0) die("Template does not contain aux data section.\n");
+  jsonwr_property(json, "matches");
+  jsonwr_start_array_value(json);
+  for (i = top; i < num_matches; i++) {
+    MCAST_MATCH_T *match;
+    match = mcast_matches[i];
+    // skip any matches that don't pass the threshold
+    if (!stats_available || (
+          match->evalue <= options->e_thresh &&
+          match->pvalue <= options->p_thresh &&
+          match->qvalue <= options->q_thresh)) {
+      mcast_print_match_as_json(json, match);
+    }
+  }
+  jsonwr_end_array_value(json); // end matches
 
   // finish writing html file
   if (htmlwr_output(html) != NULL) {

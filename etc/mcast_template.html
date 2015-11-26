@@ -16,7 +16,7 @@
   <body data-autobtns data-scrollpad>
     <span class="sequence ruler" id="ruler">ACGTN</span>
     <span class="line_num ruler" id="num_ruler">500</span>
-    <script>$("num_ruler").textContent = large_offset;</script>
+    <script>$("num_ruler").textContent = data.calc.max_display_num;</script>
     <!-- HELP POPUPS -->
     <div class="pop_content" id="pop_motif_id">
       <p>The name of the motif.</p>
@@ -261,9 +261,9 @@
         <table id="seqs_table" class="seqs_table">
         </table>
         <div id="seqs_legend_bottom" class="legend_container"></div>
-        <div id="more_results">Display More Results</div>
+        <div id="more_results">Please wait the page is still downloading.</div>
       </div>
-      <script>if (data.sequences.length > 0) { make_seq_table(); }</script>
+      <script>if (data.matches.length > 0) { make_seq_table(); }</script>
     </div>
 
     <div id="inputs" class="header">
@@ -403,5 +403,7 @@
         $("run_host").textContent = data.runtime.host;
       </script>
     </div>
+    <!-- allow the bulk of the sequence data to load after the page has displayed -->
+    <script src="mcast_data_aux.js"></script>
   </body>
 </html>
