@@ -165,11 +165,13 @@ while ($opts_msg = <$err_tmp>) {
 close($err_tmp);
 
 # test the arguments
-unless ($alpha =~ m/^(?:RNA|DNA|PROTEIN)$/) {
-  push(@arg_errors, "Value \"$alpha\" invalid for option alpha (RNA, DNA or PROTEIN expected)");
-}
-$alphabet = ($alpha eq 'RNA' ? rna() : ($alpha eq 'DNA' ? dna() : protein()));
-if (defined($alphf)) {
+if (defined $alpha) {
+  if ($alpha =~ m/^(?:RNA|DNA|PROTEIN)$/) {
+    $alphabet = ($alpha eq 'RNA' ? rna() : ($alpha eq 'DNA' ? dna() : protein()));
+  } else {
+    push(@arg_errors, "Value \"$alpha\" invalid for option alpha (RNA, DNA or PROTEIN expected)");
+  }
+} elsif (defined($alphf)) {
   $alphf = fileparse($alphf);
   if (not is_safe_name($alphf)) {
     push(@arg_errors, "Alphabet definition \"$alphf\" does not fit allowed file name pattern.");
@@ -179,6 +181,8 @@ if (defined($alphf)) {
     eval { $alphabet = new Alphabet($alphf); };
     push(@arg_errors, "Alphabet definition \"$alphf\" is not a valid alphabet file.\n" . $@) if ($@);
   }
+} else {
+  $alphabet = dna();
 }
 # remove any path from the files to ensure they are in this directory
 unless (defined($sequences)) {
@@ -278,7 +282,7 @@ my @args = ('-oc', '.', '-index-name', $memechip_html,
   '-time', int($MAXTIME / 60));
 push(@args, '-fdesc', 'description') if (-e 'description');
 if (defined($alphf)) {
-  push(@args, '-alph', $alphf);
+  push(@args, '-xalph', $alphf);
 } elsif ($alpha ne 'DNA') {
   push(@args, '-'. lc($alpha));
 }
