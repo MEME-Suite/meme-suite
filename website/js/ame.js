@@ -47,7 +47,7 @@ function check() {
     }
   }
   if (motifs != null) {
-    if(!motifs.check(alphs, alphabet != null)) return false;
+    if(!motifs.check(alphs, alphabet != null && alphabet.get_alphabets() != null)) return false;
     if (alphs == null) alphs = motifs.get_alphabets();
   }
   if (!check_num_value("sequence match threshold", "pwm_threshold", null, null, 1)) return false;

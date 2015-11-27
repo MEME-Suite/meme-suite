@@ -44,7 +44,7 @@ function check() {
     if (!control_sequences.check(alphs)) return false;
     if (alphs == null) alphs = control_sequences.get_alphabets();
   }
-  if (motifs != null && !motifs.check(alphs, alphabet != null)) return false;
+  if (motifs != null && !motifs.check(alphs, alphabet != null && alphabet.get_alphabets() != null)) return false;
   if (!check_job_details()) return false;
   if (!check_num_value("minimum score threshold", "min_score", null, null, 5)) return false;
   if (!check_int_value("maximum region width", "max_region", 0, null, 200)) return false;
