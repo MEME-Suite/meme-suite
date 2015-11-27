@@ -134,7 +134,7 @@ static const char * ALPHABET_RE = "^[[:space:]]*ALPHABET[[:space:]]*="
     "[[:space:]]*([^[:space:]]*)[[:space:]]*$";
 // match: ALPHABET "name"
 static const char * ALPHABET_START_RE = "^[[:space:]]*ALPHABET([[:space:]]+"
-    "\"(([^\\\"]+|\\[\"\\/bfnrt]|\\u[0-9A-Fa-f]{4})*)\")?([[:space:]]+EXTENDS[[:space:]]+(RNA|DNA|PROTEIN))?[[:space:]]*$";
+    "\"(([^\\\"]+|\\[\"\\/bfnrt]|\\u[0-9A-Fa-f]{4})*)\")?([[:space:]]+(RNA|DNA|PROTEIN)-LIKE)?[[:space:]]*$";
 static const char * ALPHABET_END_RE = "^[[:space:]]*END[[:space:]]+ALPHABET[[:space:]]*$";
 static const char * STRANDS_RE = "^[[:space:]]*strands[[:space:]]*:"
     "([-+[:space:]]*)$";

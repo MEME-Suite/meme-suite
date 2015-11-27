@@ -104,6 +104,7 @@ static char * my_strdup(const char *s1); // returns "" string if passed a NULL p
  *************************************************************************/
 
 void rsc_set_defaults() {
+  default_args.alph_filename = NULL;
   default_args.bg_filename = NULL;
   default_args.outputdir = default_output_dirname;
   default_args.bg_format = MOTIF_BG;
@@ -260,8 +261,9 @@ static void final_print_results () {
 
 
 void rsc_getopt(int argc, char *argv[]) {
-  const int num_options = 25; // change this if the number of options changes
+  const int num_options = 26; // change this if the number of options changes
   cmdoption const motif_scan_options[] = {
+    {"xalph", REQUIRED_VALUE},
     {"control", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"bgformat", REQUIRED_VALUE},
@@ -309,7 +311,9 @@ void rsc_getopt(int argc, char *argv[]) {
     if (args.verbose >= HIGHER_VERBOSE) {
       fprintf(stderr, "ame Option: %s - %s\n",option_name, option_value);
     }
-    if (strcmp(option_name, "control") == 0) {
+    if (strcmp(option_name, "xalph") == 0) {
+      args.alph_filename = option_value;
+    } else if (strcmp(option_name, "control") == 0) {
       args.control_filename = option_value;
     } else if (strcmp(option_name, "bgfile") == 0) {
       args.bg_filename = option_value;
@@ -635,6 +639,11 @@ void rsc_load_motifs() {
   char *bg_src;
   ALPH_T *alph;
   BOOLEAN_T use_rc;
+
+  if (args.alph_filename != NULL) {
+    alph = alph_load(args.alph_filename, true);
+    if (alph == NULL) exit(EXIT_FAILURE);
+  }
 
   db_sizes = malloc(sizeof(int) * args.number_motif_files);
   before_count = 0;

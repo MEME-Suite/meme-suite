@@ -12,7 +12,7 @@ var Alphabet = function(alphabet, background) {
     throw new Error("The background length does not match the alphabet length.");
   }
   this.name = alphabet.name;
-  this.like = (alphabet.like != null ? alphabet.like : null);
+  this.like = (alphabet.like != null ? alphabet.like.toUpperCase() : null);
   this.ncore = alphabet.ncore;
   this.symbols = alphabet.symbols;
   this.background = background;
@@ -200,6 +200,11 @@ Alphabet.prototype.get_name = function(alph_index) {
   }
   sym = this.symbols[alph_index];
   return (typeof sym.name === "string" ? sym.name : sym.symbol);
+};
+// return the alphabet it is like or null
+Alphabet.prototype.get_like = function() {
+  "use strict";
+  return this.like;
 };
 // return the index of the complement for the given alphabet index
 Alphabet.prototype.get_complement = function(alph_index) {

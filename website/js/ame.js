@@ -1,4 +1,5 @@
 
+var alphabet = null;
 var sequences = null;
 var control_sequences = null;
 var motifs = null;
@@ -6,10 +7,22 @@ var background = null;
 
 function register_component(id, element, controler) {
   "use strict";
-  if (id == "sequences") {
+  if (id == "alphabet") {
+    alphabet = controler;
+    element.addEventListener("alphabet_changed", function (e) {
+      if (sequences != null) sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+      if (control_sequences != null) control_sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+    }, false);
+  } else if (id == "sequences") {
     sequences = controler;
+    if (alphabet != null) {
+      sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
   } else if (id == "control_sequences") {
     control_sequences = controler;
+    if (alphabet != null) {
+      control_sequences.set_custom_alphabet(alphabet.has_custom_alphabet(), alphabet.get_custom_alphabet());
+    }
   } else if (id == "motifs") {
     motifs = controler;
   } else if (id == "background") {
@@ -19,26 +32,29 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabets = null;
+  var alphs = null;
+  if (alphabet != null) {
+    alphs = alphabet.get_alphabets();
+  }
   if (sequences != null) {
-    if (!sequences.check()) return false;
-    alphabets = sequences.get_alphabets();
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
   }
   if ($("generate_off").checked) {
     if (control_sequences != null) {
-      if(!control_sequences.check(alphabets)) return false;
-      if (alphabets != null) alphabets = control_sequences.get_alphabets();
+      if(!control_sequences.check(alphs)) return false;
+      if (alphs == null) alphs = control_sequences.get_alphabets();
     }
   }
   if (motifs != null) {
-    if(!motifs.check(alphabets)) return false;
-    if (alphabets != null) alphabets = motifs.get_alphabets();
+    if(!motifs.check(alphs, alphabet != null)) return false;
+    if (alphs == null) alphs = motifs.get_alphabets();
   }
   if (!check_num_value("sequence match threshold", "pwm_threshold", null, null, 1)) return false;
   if (!check_num_value("motif match threshold", "pvalue_threshold", 0, 1, 0.0002)) return false;
   if (!check_num_value("p-value report threshold", "pvalue_report_threshold", 0, 1, 0.05)) return false;
   if (!check_job_details()) return false;
-  if (background != null && !background.check(alphabets)) return false;
+  if (background != null && !background.check(alphs)) return false;
   return true;
 }
 

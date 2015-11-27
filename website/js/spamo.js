@@ -16,17 +16,17 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabets = null;
-  if (sequences != null) {
-    if (!sequences.check()) return false;
-    alphabets = sequences.get_alphabets();
-  }
+  var alphs = null;
   if (primary_motif != null) {
-    if (!primary_motif.check(alphabets)) return false;
-    if (alphabets == null) alphabets = primary_motif.get_alphabets();
+    if (!primary_motif.check(alphs)) return false;
+    if (alphs == null) alphs = primary_motif.get_alphabets();
+  }
+  if (sequences != null) {
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
   }
   if (secondary_motifs != null) {
-    if (!secondary_motifs.check(alphabets)) return false;
+    if (!secondary_motifs.check(alphs, true)) return false;
   }
   if (!check_job_details()) return false;
   return true;

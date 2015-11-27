@@ -383,7 +383,7 @@ AlphabetParser.prototype.parse_done = function() {
     "ncore": this.ncore,
     "symbols": []
   };
-  if (this.like != null) obj["like"] = this.like.toLowerCase();
+  if (this.like != null) obj["like"] = this.like.toUpperCase();
   for (i = 0; i < symbols.length; i++) {
     var symbol = symbols[i];
     var symObj = {"symbol": symbol.sym};

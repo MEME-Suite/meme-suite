@@ -44,6 +44,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     public MotifDataSource primary;
     public MotifInfo secondaries;
     public boolean dumpseqs;
+    public boolean xalph;
     public Integer margin;
 
     @Override
@@ -53,6 +54,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
       out.property("primary", primary);
       out.property("secondaries", secondaries);
       out.property("dumpseqs", dumpseqs);
+      out.property("xalph", xalph);
       if (margin != null) out.property("margin", margin);
       out.endObject();
     }
@@ -88,6 +90,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
       }
       if (margin != null) addArgs(args, "-margin", margin);
       if (dumpseqs) addArgs(args, "-dumpseqs");
+      if (xalph) addArgs(args, "-xalph");
       addArgs(args, sequences.getName());
       addArgs(args, primary.getName());
       if (secondaries instanceof MotifDB) {
@@ -201,6 +204,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     namer.createName("description");
     namer.createName("uuid");
     Alph alph = null;
+    Alph secondaryAlph = null;
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
@@ -208,8 +212,17 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     // get the motifs
     data.primary =  (MotifDataSource)primary.getMotifs(primaryName, request, feedback);
     if (data.primary != null) alph = data.primary.getAlphabet();
-    data.secondaries = secondaries.getMotifs(secondariesName, request, feedback); //TODO check alphabet
-    if (alph == null && data.secondaries != null) alph = data.secondaries.getAlphabet();
+    data.secondaries = secondaries.getMotifs(secondariesName, request, feedback);
+    if (data.secondaries != null) secondaryAlph = data.secondaries.getAlphabet();
+    if (alph != null && secondaryAlph != null && !alph.equals(secondaryAlph)) {
+      if (Alph.checkCoreSubset(secondaryAlph, alph) == 0) {
+        feedback.whine("The target motifs have the " + secondaryAlph +
+            " alphabet which is not a subset of the " + alph + " alphabet.");
+      }
+      data.xalph = true;
+    } else {
+      data.xalph = false;
+    }
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
     // get the options
