@@ -1829,7 +1829,7 @@ static void print_meme_model_xml(
   if (dataset->evt == BIG) {
     strcpy(evt_string, "inf");
   } else {
-    sprintf(evt_string, "%8g", dataset->evt);
+    sprintf(evt_string, "%g", dataset->evt);
   }
 
   char *hostname;
