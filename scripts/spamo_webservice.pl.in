@@ -8,7 +8,7 @@ spamo_webservice - Run spamo in a restricted mode and create an index webpage.
 spamo_webservice [options] <sequences file> <primary motif> <secondary db patterns>
 
   Options:
-    -xalph <file>     use a different alphabet and force the expansion of the motif's alphabet.
+    -xalph            force expansion of the secondary db motif's alphabet to equal the primary.
     -uploaded <file>  file containing uploaded secondary motif database
     -margin <margin>  margin parameter passed to spamo
     -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
@@ -43,7 +43,7 @@ my @secondaries = ();
 # option defaults
 my $dumpseqs = 0; # FALSE
 my $margin = undef;
-my $xalph_file = undef;
+my $xalph = 0;
 my @up_secondaries = ();
 #status page
 my $status = new StatusPage('SPAMO', \@ARGV);
@@ -59,7 +59,7 @@ my $opts_ok = do {
       opt_db(\@secondaries, $motif_db_dir, 'db')),
   'margin=i' => opt_integer(\$margin, 0), 
   'uploaded=s' => opt_uploaded(\@up_secondaries),
-  'xalph=s' => opt_uploaded(\$xalph_file),
+  'xalph' => \$xalph,
   'dumpseqs' => \$dumpseqs
   );
 };
@@ -99,7 +99,7 @@ $status->set_cleanup( sub { unlink('db'); } );
 my @spamo_args = ('-verbosity', 1, '-oc', '.', '-numgen', 1);
 push(@spamo_args, ('-margin', $margin)) if $margin;
 push(@spamo_args, '-dumpseqs') if $dumpseqs;
-push(@spamo_args, '-xalph', $xalph_file) if defined $xalph_file;
+push(@spamo_args, '-xalph') if $xalph;
 push(@spamo_args, $sequences, $primary,  @secondaries);
 $status->run(PROG => 'spamo', BIN => $bin_dir, ARGS => \@spamo_args);
 

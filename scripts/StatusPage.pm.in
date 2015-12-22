@@ -178,7 +178,7 @@ sub opt_db_or_uploaded {
     my $desc = &_opt_desc($opt);
     my @files;
     if ($file_pattern =~ m/^db\//) {
-      @files = &find_in_dir($db_dir, substr($file_pattern, 3), $db_link);
+      @files = &find_in_dir($db_dir, substr("$file_pattern", 3), $db_link);
       unless (@files) {
         die("Value \"$file_pattern\" invalid for $desc (does not match any files)\n");
       }

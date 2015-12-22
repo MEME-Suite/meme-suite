@@ -100,14 +100,6 @@
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Discover enriched spacings between motifs.</p> 
-          <!--{sequences}-->
-          <!--{prefix}-->sequences<!--{/prefix}-->
-          <!--{title}-->Input the sequences<!--{/title}-->
-          <!--{subtitle}-->Enter DNA sequences in which you want to analyze motif spacings.<!--{/subtitle}-->
-          <!--{default}-->FILE<!--{/default}-->
-          <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
-          <!--{register}-->register_component<!--{/register}-->
-          <!--{/sequences}-->
           
           <!--{primary}-->
           <!--{prefix}-->primary<!--{/prefix}-->
@@ -115,9 +107,16 @@
           <!--{title}-->Input the primary motif<!--{/title}-->
           <!--{subtitle}-->Upload or enter a motif to use as the primary.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
-          <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/primary}-->
+
+          <!--{sequences}-->
+          <!--{prefix}-->sequences<!--{/prefix}-->
+          <!--{title}-->Input the sequences<!--{/title}-->
+          <!--{subtitle}-->Enter sequences in which you want to analyze motif spacings.<!--{/subtitle}-->
+          <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
+          <!--{/sequences}-->
 
           <!--{secondaries}-->
           <!--{prefix}-->secondaries<!--{/prefix}-->
@@ -125,7 +124,6 @@
           <!--{title}-->Input the secondary motifs.<!--{/title}-->
           <!--{subtitle}-->Select a <a href="../db/motifs">motif database</a> or enter motifs to test for preferred spacings relative to the primary motif.<!--{/subtitle}-->
           <!--{default}-->DATABASE<!--{/default}-->
-          <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{enable_db/}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/secondaries}-->

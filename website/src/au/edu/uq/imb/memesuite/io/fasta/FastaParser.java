@@ -440,7 +440,7 @@ public class FastaParser {
             FastaParser.this.out.sequence(buffer, segStart, i - segStart);
             segStart = -1;
           }
-        } else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '.' || c == '-') {
+        } else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '*') {
           // sequence data
           if (segStart == -1) {
             segStart = i;

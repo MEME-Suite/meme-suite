@@ -18,11 +18,13 @@ import javax.activation.DataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
+import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 public class Fimo extends SubmitJob<Fimo.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
+  private ComponentSequenceAlphabet alphabet;
   private ComponentMotifs motifs;
   private ComponentSequences sequences;
   private ComponentJobDetails jobDetails;
@@ -35,6 +37,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
+    public AlphabetDataSource alphabet;
     public MotifDataSource motifs;
     public SequenceInfo sequences;
     public SequencePrior priors;
@@ -44,6 +47,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
+      if (alphabet != null) out.property("alphabet", alphabet);
       out.property("motifs", motifs);
       out.property("sequences", sequences);
       out.property("priors", priors);
@@ -97,6 +101,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     @Override
     public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
+      if (alphabet != null) list.add(alphabet);
       if (motifs != null) list.add(motifs);
       if (sequences != null && sequences instanceof SequenceDataSource) {
         list.add((SequenceDataSource) sequences);
@@ -106,6 +111,12 @@ public class Fimo extends SubmitJob<Fimo.Data> {
   
     @Override
     public void cleanUp() {
+      if (alphabet != null) {
+        if (!alphabet.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              alphabet.getFile());
+        }
+      }
       if (sequences != null && sequences instanceof SequenceDataSource) {
         if (!((SequenceDataSource) sequences).getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
@@ -132,6 +143,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/fimo.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/fimo_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    alphabet = new ComponentSequenceAlphabet(context, tmplMain.getSubtemplate("alphabet"));
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     jobDetails = new ComponentJobDetails(cache);
@@ -163,10 +175,11 @@ public class Fimo extends SubmitJob<Fimo.Data> {
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
-    main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
+    main.set("help", new HTMLSub[]{header.getHelp(), alphabet.getHelp(), motifs.getHelp(),
         sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
+    main.set("alphabet", alphabet.getComponent());
     main.set("motifs", motifs.getComponent(request.getParameter("motifs_embed")));
     main.set("sequences", sequences.getComponent());
     main.set("job_details", jobDetails.getComponent());

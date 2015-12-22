@@ -153,7 +153,7 @@ var MotifInput = function(container, options) {
  * Check for constaint violations.
  * true = Ok, false = invalid.
  ******************************************************************************/
-MotifInput.prototype.check = function(restrict_alphabets) {
+MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
   "use strict";
   var source, i, j, tmotif, exists, warnings, errors, alphabet, xalph;
   source = this.source.value;
@@ -214,20 +214,31 @@ MotifInput.prototype.check = function(restrict_alphabets) {
   }
   if (restrict_alphabets != null && restrict_alphabets.length > 0 && alphabet != null) {
     if (!AlphabetUtil.any_equal([alphabet], restrict_alphabets)) {
+      var test_alphabets = restrict_alphabets;
+      // if we allow like alphabets then select them and try the expansion test
+      if (!xalph && allow_like && alphabet.get_like() != null) {
+        test_alphabets = [];
+        for (i = 0; i < restrict_alphabets.length; i++) {
+          if (alphabet.get_like() === restrict_alphabets[i].get_like()) {
+            test_alphabets.push(restrict_alphabets[i]);
+          }
+        }
+        xalph = true;
+      }
       if (xalph) {
         var expandable = [];
         var expandable_with_warnings = [];
         var nonexpandable = [];
-        for (i = 0; i < restrict_alphabets.length; i++) {
-          switch (alphabet.check_core_subset(restrict_alphabets[i])) {
+        for (i = 0; i < test_alphabets.length; i++) {
+          switch (alphabet.check_core_subset(test_alphabets[i])) {
             case 0:
-              nonexpandable.push(restrict_alphabets[i]);
+              nonexpandable.push(test_alphabets[i]);
               break;
             case -1:
-              expandable_with_warnings.push(restrict_alphabets[i]);
+              expandable_with_warnings.push(test_alphabets[i]);
               break;
             case 1:
-              expandable.push(restrict_alphabets[i]);
+              expandable.push(test_alphabets[i]);
               break;
           }
         }
@@ -252,8 +263,10 @@ MotifInput.prototype.check = function(restrict_alphabets) {
         alert("The " + this.options.field + " are in the " + 
             alphabet + " alphabet but to be compatible " +
             "with other inputs they should be in the " + 
-            AlphabetUtil.display(restrict_alphabets) + 
-            ".  If available, you can check the 'Allow alphabet expansion' option.");
+            AlphabetUtil.display(restrict_alphabets) + "." +
+            (this.xalph_input != null ?
+             "  If you think the two alphabets are compatible " +
+             "you can check the 'Allow alphabet expansion' option." : ""));
 
         return false;
       }
