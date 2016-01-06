@@ -52,7 +52,7 @@ my @files = ();
 
 GetOptions(
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total,
-  "logodds" => \$print_logodds, "url=s" => \$url_pattern, "?|help" => \$help) or pod2usage(2);
+  "logodds" => \$print_logodds, "url=s" => \$url_pattern, "help|?" => \$help) or pod2usage(2);
 #output help if requested
 pod2usage(1) if $help;
 @files = @ARGV;
