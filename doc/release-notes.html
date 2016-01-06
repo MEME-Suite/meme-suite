@@ -19,6 +19,44 @@
         <b>MEME version 4.11.0 -- Nov 23 2015</b>
       </p>
       <ul>
+        <li><b>Bug fixes</b>
+          <ul>
+            <li>
+            Script tag 'src' attributes for web applications now include
+            a 'version' parameter to prevent outdated scripts from being cached.
+            </li>
+            <li>
+              The C standard <code>gnu89</code> is specified for the build.
+              This resolves problems building the MEME Suite with GCC 5.1.
+              This was a common problem for users running the 
+              latest version of Ubuntu.
+            </li>
+            <li>
+              Fixed incorrect formatting of E-value threshold in MEME XML output.
+              The incorrect formatting caused failures in <code>meme_xml_to_html</code>.
+            </li>
+            <li>
+              Fixed error in TomTom web application when the RNA alphabet was
+              selected.
+            </li>
+            <li>
+              Fixed error in Javascript alphabet parser.
+              The parser was not allowing blank lines,
+              or lines consisting only of a comment.
+            </li>
+            <li>
+              Removed broken link to LAM MPI.
+              LAM MPI has been superceded by Open MPI,
+              and the host web site no longer exists.
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <hr>
+      <p>
+        <b>MEME version 4.11.0 -- Nov 23 2015</b>
+      </p>
+      <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
             <li>Custom alphabet support
