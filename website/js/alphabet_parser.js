@@ -168,6 +168,7 @@ AlphabetParser.prototype.parse_line = function(line) {
   if (this.error) throw new Error("An error occurred previously");
   this.lineNo++;
   var line2 = AlphabetParser.strip_comments(line);
+  if (line2 === "")  return;
   var m;
   if ((m = this.HEADER_RE.exec(line2)) != null) {
     this.parse_header(AlphabetParser.parse_name(m[1]), m[2]);
