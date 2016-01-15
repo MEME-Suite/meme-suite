@@ -19,7 +19,7 @@
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 
-SUBDIRS = filters libxml2 libxslt libexslt wiggle . parallel
+SUBDIRS = filters libxml2 libxslt libexslt . parallel
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -261,7 +261,7 @@ compute_uniform_priors_LDADD = libcommon.la
 compute_uniform_priors_SOURCES = compute-uniform-priors.c
 
 create_priors_CFLAGS = $(AM_CFLAGS)
-create_priors_LDADD = libcommon.la wiggle/libwiggle.la -lz
+create_priors_LDADD = libcommon.la -lz
 create_priors_SOURCES = create-priors.c
 
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)

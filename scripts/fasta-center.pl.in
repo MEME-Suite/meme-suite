@@ -15,7 +15,7 @@ use Fcntl qw(O_CREAT O_TRUNC O_WRONLY);
 use Getopt::Long;
 use Pod::Usage;
 
-use Alphabet qw(dna protein);
+use Alphabet qw(dna protein rna);
 use ReadFastaFile;
 =head1 NAME
 

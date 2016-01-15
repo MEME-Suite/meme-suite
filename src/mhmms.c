@@ -1190,7 +1190,7 @@ EVD_SET calc_distr(
   int maxiter1 = 10;			// max. iterations in L-H loop
   int maxiter2 = 20;			// max. iterations in N-R loop
   int size = 1000;			// size of length groups 
-  int min_scores;
+  int min_scores = 0;
   double lspan = 1.5;			// min. length ratio/group 
 
   switch(dtype) {

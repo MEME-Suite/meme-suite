@@ -52,7 +52,7 @@ my @files = ();
 
 GetOptions(
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total,
-  "logodds" => \$print_logodds, "url=s" => \$url_pattern, "?|help" => \$help) or pod2usage(2);
+  "logodds" => \$print_logodds, "url=s" => \$url_pattern, "help|?" => \$help) or pod2usage(2);
 #output help if requested
 pod2usage(1) if $help;
 @files = @ARGV;
@@ -70,18 +70,19 @@ foreach my $file (@files) {
   my $line;
   while ($line = <$fh>) {
     next if $line =~ m/^#/; #skip comments
+    next if $line =~ m/^\"Accession\"/; #skip field names
     my @parts = split /"\t"/, $line;
     if (@parts) {
       $parts[0] =~ s/^"//;
       $parts[scalar(@parts) -1] =~ s/"$//;
     }
     #Accession ELMIdentifier Description Regex Probability #Instances #Instances_in_PDB
-    my ($id, $alt, $desc, $regex, $prob, $nsites, $inst_in_pdb) = @parts;
+    my ($acc, $elmid, $func_site_name, $desc, $regex, $prob, $nsites, $inst_in_pdb) = @parts;
 
     # can not handle motifs that must be anchored or are of variable length
     if ($regex =~ m/(^|[^\[])\^/ || $regex =~ m/[\$\{\}\?\|\*\+]/) {
       $num_skipped++;
-      printf STDERR "Skipping %15s %25s     %s\n", $id, $alt, $regex;
+      printf STDERR "Skipping %15s %25s     %s\n", $acc, $elmid, $regex;
       next;
     }
     # remove unneeded brackets - 
@@ -92,10 +93,10 @@ foreach my $file (@files) {
     $nsites = 1 if $nsites <= 0;
 
     my $url = $url_pattern;
-    $url =~ s/MOTIF_NAME/$id/g;
+    $url =~ s/MOTIF_NAME/$acc/g;
 
     my ($motif, $errors) = seq_to_intern(\%bg, $regex, $nsites, 
-        $pseudo_total, url => $url, id => $id, alt => $alt, also => '.');
+        $pseudo_total, url => $url, id => $acc, alt => $elmid, also => '.');
 
     print STDERR join("\n", @{$errors}), "\n" if @{$errors};
     print intern_to_meme($motif, $print_logodds, 1, !($num_motifs++)) if $motif;
