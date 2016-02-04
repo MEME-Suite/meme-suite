@@ -47,9 +47,7 @@ DATA_BLOCK_T *new_sequence_block(size_t block_size) {
   data_block->position = 0;
   data_block->block_size = block_size;
   data_block->num_read = 0;
-  char *seq = mm_malloc(sizeof(char) * (block_size + 1));
-  memset(seq, 0, block_size + 1);
-  data_block->data = seq;
+  data_block->data = NULL;
   return data_block;
 }
 
@@ -57,7 +55,6 @@ DATA_BLOCK_T *new_sequence_block(size_t block_size) {
  * This function frees a data block structure
  *****************************************************************************/
 void free_data_block(DATA_BLOCK_T *data_block) {
-  myfree(data_block->data); 
   data_block->data = NULL;
   data_block->block_size = 0;
   data_block->num_read = 0;
@@ -106,11 +103,18 @@ void set_num_read_into_data_block(DATA_BLOCK_T *data_block, size_t num_read) {
  * This function returns an array of characters. The size of the array
  * can be found by calling get_num_read_into_data_block()
  *
- * The user should not free this array. It will be freed when the data block
+ * The user should not free this array. It will be freed when the data reader
  * is freed.
  *****************************************************************************/
 char *get_sequence_from_data_block(DATA_BLOCK_T *data_block) {
   return (char *) data_block->data;
+}
+
+/******************************************************************************
+  * This function sets the sequence string in a data_block
+ *****************************************************************************/
+void set_sequence_in_data_block(DATA_BLOCK_T *data_block, char* seq) {
+  data_block->data = seq;
 }
 
 /******************************************************************************

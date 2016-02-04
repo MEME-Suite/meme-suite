@@ -116,6 +116,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     {"prior-dist", REQUIRED_VALUE},
     {"qv-thresh", NO_VALUE},
     {"text", NO_VALUE},
+    {"skip-matched-sequence", NO_VALUE},
     {"thresh", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE},
@@ -142,6 +143,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "     --psp <PSP filename> (default none)\n"
     "     --prior-dist <PSP distribution filename> (default none)\n"
     "     --qv-thresh\n"
+    "     --skip-matched-sequence\n"
     "     --text\n"
     "     --thresh <float> (default = 1e-4)\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
@@ -162,6 +164,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
   options.threshold_type = PV_THRESH;
   options.text_only = FALSE;
   options.scan_both_strands = TRUE;
+  options.skip_matched_sequence = FALSE;
 
   options.bg_filename = NULL;
   options.command_line = NULL;
@@ -254,6 +257,10 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     }
     else if (strcmp(option_name, "no-qvalue") == 0){
       options.compute_qvalues = FALSE;
+    }
+    else if (strcmp(option_name, "skip-matched-sequence") == 0){
+      options.skip_matched_sequence = TRUE;
+      options.text_only = TRUE;
     }
     else if (strcmp(option_name, "text") == 0){
       options.text_only = TRUE;
@@ -551,6 +558,17 @@ static long fimo_score_sequence(
   DATA_BLOCK_T *seq_block = new_sequence_block(pssm->w);
   DATA_BLOCK_T  *prior_block = NULL;
 
+  MATCHED_ELEMENT_T *fwd_match = NULL;
+  MATCHED_ELEMENT_T *rev_match = NULL;
+
+  if (options.text_only) {
+    // In text only mode we only allocate one match and reuse it
+    fwd_match = allocate_matched_element(0, 0, scanned_seq);
+    if (rev_pssm) {
+      rev_match = allocate_matched_element(0, 0, scanned_seq);
+    }
+  }
+
   while (fasta_reader->get_next_block(fasta_reader, seq_block) != FALSE) {
 
     double prior = NAN;
@@ -560,26 +578,40 @@ static long fimo_score_sequence(
     int rev_stop = fwd_start;
     int fwd_stop = fwd_start + get_motif_length(motif) - 1;
     int rev_start = fwd_stop;
-    MATCHED_ELEMENT_T *fwd_match = allocate_matched_element(fwd_start, fwd_stop, scanned_seq);
-    MATCHED_ELEMENT_T *rev_match = NULL;
-    if (rev_pssm) {
-      rev_match = allocate_matched_element(rev_start, rev_stop, scanned_seq);
+    if (options.text_only) {
+      // Set the values for the current match
+      set_matched_element_start(fwd_match, fwd_start);
+      set_matched_element_stop(fwd_match, fwd_stop);
+      if (rev_pssm) {
+        set_matched_element_start(rev_match, rev_start);
+        set_matched_element_stop(rev_match, rev_stop);
+      }
+    }
+    else {
+      fwd_match = allocate_matched_element(fwd_start, fwd_stop, scanned_seq);
+      if (rev_pssm) {
+        rev_match = allocate_matched_element(rev_start, rev_stop, scanned_seq);
+      }
     }
 
     // Get sequence data
     char *raw_seq = get_sequence_from_data_block(seq_block);
-    set_matched_element_sequence(fwd_match, raw_seq);
+    if (!options.skip_matched_sequence) {
+      set_matched_element_sequence(fwd_match, raw_seq);
+    }
     set_matched_element_strand(fwd_match, '+');
     char *rc_seq = NULL;
     if (rev_pssm) {
       // Since we're using the reverse complemment motif
       // convert sequence to reverse complment for output.
-      rc_seq = strdup(raw_seq);
-      if (!rc_seq) {
-        die("Unable to allocate memory for RC sequence string.\n");
+      if (!options.skip_matched_sequence) {
+        rc_seq = strdup(raw_seq);
+        if (!rc_seq) {
+          die("Unable to allocate memory for RC sequence string.\n");
+        }
+        invcomp_seq(options.alphabet, rc_seq, get_motif_length(motif));
+        set_matched_element_sequence(rev_match, rc_seq);
       }
-      invcomp_seq(options.alphabet, rc_seq, get_motif_length(motif));
-      set_matched_element_sequence(rev_match, rc_seq);
       set_matched_element_strand(rev_match, '-');
     }
 
@@ -642,16 +674,22 @@ static long fimo_score_sequence(
       }
     }
 
-    if (!fwd_match_recorded) {
+
+    if (!options.text_only && !fwd_match_recorded) {
       free_matched_element(fwd_match);
     }
-
-    if (rev_match && !rev_match_recorded) {
-        free_matched_element(rev_match);
-    }
-
     if (rev_pssm != NULL) {
+      if (!options.text_only && !rev_match_recorded) {
+          free_matched_element(rev_match);
+      }
       myfree(rc_seq);
+    }
+  }
+
+  if (options.text_only) {
+    free_matched_element(fwd_match);
+    if (rev_match) {
+        free_matched_element(rev_match);
     }
   }
 
