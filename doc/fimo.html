@@ -68,7 +68,20 @@
         matches will also be discarded.</p>
         
         <p>FIMO can make use of position specific priors (PSPs) to improve its
-        identification of true motif occurrences. To take advantage of PSPs in
+        identification of true motif occurrences. 
+        When priors are provided
+        FIMO uses log-posterior odds scores instead of log-odds scores. 
+        The log-posterior odds score is described in this paper:
+
+        <div class="citation">
+          Gabriel Cuellar-Partida, Fabian A. Buske, Robert C. McLeay,
+          Tom Whitington, William Stafford Noble, and Timothy L. Bailey,<br />
+          "Epigenetic priors for identifying active transcription factor binding sites",<br />
+          <em>Bioinformatics</em> 28(1): 56-62, 2012
+          <a href="http://bioinformatics.oxfordjournals.org/content/28/1/56.full.pdf">[pdf]</a>
+        </div>
+        <p/>
+        To take advantage of PSPs in
         FIMO you use must provide two command line options. The
         <span class="popt">--psp</span> option is used to set the name of a
         file containing the PSP,
