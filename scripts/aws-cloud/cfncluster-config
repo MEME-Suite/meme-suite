@@ -1,7 +1,7 @@
 [aws]
 aws_region_name = us-west-2
-aws_access_key_id = AKIAIRQKUWS466WH5QWQ
-aws_secret_access_key = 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
+aws_access_key_id = 
+aws_secret_access_key = 
 
 [cluster meme-suite-web-server]
 vpc_settings = vpc-fdbca39f
