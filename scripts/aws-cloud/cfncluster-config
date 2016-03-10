@@ -1,0 +1,21 @@
+[aws]
+aws_region_name = us-west-2
+aws_access_key_id = AKIAIRQKUWS466WH5QWQ
+aws_secret_access_key = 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
+
+[cluster meme-suite-web-server]
+vpc_settings = vpc-fdbca39f
+key_name = meme-suite-uswest-2
+pre_install = https://meme-suite.s3.amazonaws.com/meme-suite-custom-boot.sh
+initial_queue_size = 1
+maintain_initial_size = true
+
+[vpc vpc-fdbca39f]
+master_subnet_id = subnet-6a44612c
+vpc_id = vpc-fdbca39f
+
+[global]
+update_check = true
+sanity_check = true
+cluster_template = meme-suite-web-server
+
