@@ -54,7 +54,6 @@ NODE_INSTANCE_TYPE = m3.large
 MASTER_IMAGE_ID = ami-6718f407
 MASTER_INSTANCE_TYPE = m3.large
 PERMISSIONS = http
-CLUSTER_USER = meme
 VOLUMES = memedata, memeuser
 
 [volume memedata]
@@ -62,7 +61,7 @@ VOLUME_ID = vol-ced51177
 MOUNT_PATH = /home/meme-data
 
 [volume memeuser]
-VOLUME_ID = vol-dfd61266
+VOLUME_ID = vol-7552ddcc
 MOUNT_PATH = /home/meme
 
 ############################################
