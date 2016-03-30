@@ -76,6 +76,19 @@ S_POINT *get_starts(
   double min_nsites = model->min_nsites;        // min. allowed sites
   double max_nsites = model->max_nsites;        // max. allowed sites
 
+  // Scale min/max nsites to reduce when doing CV to account for holdout sets.
+  if (dataset->objfun == CV) {
+    if (model->mtype == Oops) {
+      min_nsites = max_nsites = dataset->n_group[0];
+    } else {
+      // double scale = (double) dataset->n_group[0]/dataset->n_samples;
+      // min_nsites = MAX(2, (int) (scale * min_nsites + 0.5));
+      // max_nsites = MIN(max_nsites, (int) (scale * max_nsites + 0.5));
+      min_nsites = scale_min_nsites_to_group(dataset, 0, min_nsites);
+      max_nsites = scale_max_nsites_to_group(dataset, 0, max_nsites);
+    }
+  }
+  
   // Generate geometric progressions over width and nsites. Make these
   // progressions identical to those used in original meme:
   int n_ns;
@@ -84,6 +97,13 @@ S_POINT *get_starts(
   int n_ws;
   int *central_ws =
     make_width_prog(min_w, max_w, sqrt(2), &n_ws, pal, model->all_widths);
+//FIXME
+if (!NO_STATUS) {
+  int i;
+  fprintf(stderr, "SEED WIDTHS:");
+  for (i=0; i<n_ws; i++) fprintf(stderr, " %d", central_ws[i]);
+  fprintf(stderr, "\n");
+}
 
   // Create a matrix of S_POINTS over which global search will be performed.
   // Each S_POINT corresponds to a separate combination of n and w:

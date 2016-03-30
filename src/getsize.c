@@ -56,7 +56,7 @@ static void usage(char *format, ...) {
   va_list argp;
 
   char *usage = 
-"USAGE:\n"
+"Usage:\n"
 "        getsize <datafile> [options]\n"
 "\n"
 "        <datafile>              file containing sequences in FASTA format\n"

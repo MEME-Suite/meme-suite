@@ -26,7 +26,7 @@ int main
 
   // Parse the command line.
   if (argc != 5) {
-    fprintf(stderr, "USAGE: reconcile-tree-alignment <input tree> <input alignment> <output tree> <output alignment>\n");
+    fprintf(stderr, "Usage: reconcile-tree-alignment <input tree> <input alignment> <output tree> <output alignment>\n");
     exit(1);
   }
   char* in_tree_filename = argv[1];

@@ -1,22 +1,7 @@
-/*
- * $Id$
- *
- * $Log$
- * Revision 1.3  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.2  2005/10/02 00:20:33  nadya
- * update command line with a proper path
- *
- * Revision 1.1.1.1  2005/07/29 17:16:24  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /***********************************************************************
 *                                                                      *
 *       MEME++                                                         *
-*       Copyright 1994, The Regents of the University of California    *
+*       Copyright 1994-2015, The Regents of the University of California    *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
@@ -678,7 +663,7 @@ void shuffle_cols(
   int *permute;
   LO *lo;
 
-  srand48(0); // FIXME I don't think it makes sense to seed the RNG inside this function.
+  srand_mt(0); // FIXME I don't think it makes sense to seed the RNG inside this function.
   tmp = NULL;
   permute = NULL;
   maxlen = 0;
@@ -700,7 +685,7 @@ void shuffle_cols(
     // setup a permute list using an inside-out Fisher-Yates shuffle
     // http://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle#The_.22inside-out.22_algorithm
     for (i = 0;  i < w; i++) {
-      j = (int)(drand48() * (i + 1));
+      j = (int)(drand_mt() * (i + 1));
       if (j != i) {
         permute[i] = permute[j];
       }

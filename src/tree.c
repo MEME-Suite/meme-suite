@@ -1245,7 +1245,7 @@ int main
 
   // Define the usage message.
   char      usage[400] = "";
-  strcat(usage, "USAGE: tree [options] <tree file>\n");
+  strcat(usage, "Usage: tree [options] <tree file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     -verbosity 1|2|3|4 (default = 2)\n");

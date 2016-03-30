@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8"/>
 <title>MCAST verification</title>
-<link href="../css/status.css" rel="stylesheet" type="text/css" />
-<script src="../doc/js/utilities.js"></script>
-<script src="../js/status.js"></script>
+<link href="../css/status.css?version=4.11.1" rel="stylesheet" type="text/css" />
+<script src="../doc/js/utilities.js?version=4.11.1"></script>
+<script src="../js/status.js?version=4.11.1"></script>
 <script>
 var verify = 
 <!--{message}-->
@@ -20,12 +20,6 @@ var verify =
       "type": "sequences",
       "name": "Sequences",
       "key": "sequences"
-    },
-    {
-      "type": "number",
-      "name": "Motif pseudocount",
-      "key": "pseudocount",
-      "any": "A pseudocount of !!VALUE!! will be added to motifs."
     },
     {
       "type": "number",
@@ -77,8 +71,7 @@ var data = {
     },
     "motifPvThresh": 0.0005,
     "maxGap": 50,
-    "outputEvThresh": 10,
-    "pseudocountWeight": 4
+    "outputEvThresh": 10
   }
 };
 </script>

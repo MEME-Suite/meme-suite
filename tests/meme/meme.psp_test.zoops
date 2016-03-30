@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.2 (Release date: Fri Sep 11 13:36:30 2015 +1000)
+MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -57,12 +57,12 @@ width:  minw=            7    maxw=           12
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        5    maxsites=       17    wnsites=       0.8
 theta:  spmap=         uni    spfuzz=        0.5
-global: substring=     yes
+global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
-data:   n=           11915    N=              17
+data:   n=           11915    N=              17    shuffle=        -1
 strands: + -
-sample: seed=            0    seqfrac=         1
+sample: seed=            0    ctfrac=         -1    maxwords=       -1
 Letter frequencies in dataset:
 A 0.317 C 0.183 G 0.183 T 0.317 
 Background letter frequencies (from dataset with add-one prior applied):
@@ -210,7 +210,7 @@ GCTTATG[TG]AA
 
 
 
-Time  8.73 secs.
+Time  3.98 secs.
 
 ********************************************************************************
 
@@ -251,6 +251,6 @@ iYGR035C                         4.66e-02  215_[+1(6.30e-05)]_33_\
 Stopped because requested number of motifs (1) found.
 ********************************************************************************
 
-CPU: IMB12-010665
+CPU: unknown
 
 ********************************************************************************

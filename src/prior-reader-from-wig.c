@@ -173,6 +173,7 @@ BOOLEAN_T get_next_data_block_from_wig(
   WIG_PRIOR_BLOCK_READER_T *wig_reader 
     = (WIG_PRIOR_BLOCK_READER_T *) get_data_block_reader_data(reader);
 
+  BOOLEAN_T found_format_line;
   size_t step;
   size_t span;
   double value;
@@ -182,7 +183,8 @@ BOOLEAN_T get_next_data_block_from_wig(
     &(wig_reader->current_position),
     &step,
     &span,
-    &value
+    &value,
+    &found_format_line
   );
 
   if (result) {

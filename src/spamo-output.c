@@ -20,10 +20,22 @@ void output_secondary_motif_txt(FILE *txt_output,
   LINK_T *node;
   SIGSPACE_T sig;
   int i, quad;
+  char* orient_names[NORIENTS];
+  // this maintains the previous definition of orientation but actual names would be better
+  orient_names[LEFT | SAME] = "0";
+  orient_names[LEFT | OPPO] = "1";
+  orient_names[RIGHT | SAME] = "2";
+  orient_names[RIGHT | OPPO] = "3";
+  orient_names[UP_SEC_PAL] = "4";
+  orient_names[UP_PRI_PAL] = "5";
+  orient_names[DOWN_PRI_PAL] = "6";
+  orient_names[DOWN_SEC_PAL] = "7";
+  orient_names[BOTH_PAL] = "8";
+
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     // Output txt line.
-    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%d\t%d\t%d\t%.2e\t%.2e\n",
+    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%s\t%d\t%d\t%.2e\t%.2e\n",
       primary_db->name,
       get_motif_id(primary_motif),
       strcmp(get_motif_id2(primary_motif), "") ? get_motif_id2(primary_motif) : ".",
@@ -37,7 +49,7 @@ void output_secondary_motif_txt(FILE *txt_output,
       parent && strcmp(get_motif_id2(parent->motif), "") ? get_motif_id2(parent->motif) : ".",
       smotif->min_pvalue * n_secondary_motifs, // E-value
       sig.bin, // gap
-      sig.orient, // orientation
+      orient_names[sig.orient], // orientation
       smotif->spacings[sig.orient].count[sig.bin], // count
       smotif->total_spacings, // total occurrences of secondary in margins
       sig.pvalue < 1e-10 ? sig.pvalue/NORIENTS : 1-pow((1-sig.pvalue),1.0/NORIENTS),
@@ -95,6 +107,9 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
   BOOLEAN_T primary_rc, secondary_rc, downstream; 
   char *buffer, *seq, *primary_match, *secondary_match;
   ARRAY_T *secondary_array;
+  ALPH_T *alph;
+  // get the alphabet
+  alph = get_motif_alph(primary_motif);
   // allocate a buffer for copying the trimmed sequence into and modify it
   seqlen = margin * 2 + get_motif_trimmed_length(primary_motif);
   buffer = (char*)mm_malloc(sizeof(char) * (seqlen + 1));
@@ -134,7 +149,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
       // copy the trimmed sequence
       seq = sequence->data;
       for (i = 0; i < seqlen; ++i) {
-        buffer[i] = tolower(seq[i]);
+        buffer[i] = (alph_is_case_insensitive(alph) ? tolower(seq[i]) : seq[i]);
       }
       buffer[seqlen] = '\0';
 
@@ -142,7 +157,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
       start = margin;
       end = margin + primary_len;
       for (i = start, j = 0; i < end; ++i, ++j) {
-        buffer[i] = toupper(buffer[i]);
+        buffer[i] = (alph_is_case_insensitive(alph) ? toupper(buffer[i]) : buffer[i]);
         primary_match[j] = buffer[i];
       }
 
@@ -151,7 +166,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
       start = secondary_pos -1;
       end = start + secondary_len;
       for (i = start, j = 0; i < end; ++i, ++j) {
-        buffer[i] = toupper(buffer[i]);
+        buffer[i] = (alph_is_case_insensitive(alph) ? toupper(buffer[i]) : buffer[i]);
         secondary_match[j] = buffer[i];
       }
 

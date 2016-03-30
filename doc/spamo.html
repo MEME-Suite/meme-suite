@@ -155,6 +155,7 @@
         <h3>Usage:</h3>
         <code>spamo [options] &lt;sequences&gt; &lt;primary motif&gt; &lt;secondary motifs&gt;+</code>
       </div>
+    </div>
 
     <h3>Description</h3>
     <div class="indent">
@@ -208,16 +209,17 @@
         <code>spamo_out</code>, which it creates if necessary. You can change the
         output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.</p> 
         
-        <p>The main output file is named <code>spamo.html</code> and can be viewed
-        with a web browser. The <code>spamo.html</code> file is generated from the
-        <code>spamo.xml</code> file so using the xml file is recommended when
-        machine processing is required.</p> 
-        
-        <p>The histograms are only generated when the <span class='popt'>-eps</span>
-        and/or the <span class='popt'>-png</span> options
-        are specified. If you are viewing the output in older web-browsers you
-        will need to specify the <span class='popt'>-png</span> 
-        option so the histograms are viewable.</p>
+        <p>The main output file is an HTML file named <code>spamo.html</code>, and it can be viewed
+        with a web browser. A tab-separated values (TSV) output file named <code>spamo.tsv</code> 
+        is also generated that contains a single line for each significant 
+	primary-secondary motif spacing. Detailed documentation
+	on the meanings of the columns in the is provided at the bottom of the TSV file.
+        </p>
+        <p>
+        Additional outputs may be requested using the <span class='popt'>-dumpseqs</span>,
+        <span class='popt'>-dumpsigs</span>, <span class='popt'>-eps</span> and 
+        <span class='popt'>-png</span> options, as described below.  
+        </p>
       </div>
       <h3>Options</h3>
       <div class="indent">
@@ -340,9 +342,14 @@
           <tr>
             <td class='popt'>-minscore</td> 
             <td><span class="pdat">value</span></td>   
-            <td>The minimum score (bits) to accept as a motif match.
-            <b>Note:</b> If <span class="pdat">value</span> is between 0
-            and -1, then the minimum score is set to the absolute value
+            <td> The minimum score accepted as a match to either the primary or 
+             secondary motif.  This value can greatly affect the results of SpaMo.  
+             If it is too high, there will be no matches to the primary motif.  
+             If too low, sequences with non-significant matches
+             to the primary and/or secondary motif will reduce the effectiveness 
+             of the spacing analysis.
+            <b>Note:</b> If <span class="pdat">value</span> is in the range [-1,0)
+            then the minimum score is set to the absolute value
             of <span class="pdat">value</span> times
             the maximum possible match score.</td>
             <td>A minimum score of 7 bits is used.</td>

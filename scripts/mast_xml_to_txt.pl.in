@@ -1086,6 +1086,7 @@ sub make_block {
 sub make_diagram {
   my ($info, $seq, $score) = @_;
   my $out = '';
+  my $dash = "-";
   my $prev_hit = undef;
   for (my $i = 0; $i < scalar @{$seq->{hits}}; $i++) {
     my $hit = $seq->{hits}->[$i];
@@ -1093,10 +1094,14 @@ sub make_diagram {
     if (defined $prev_hit) {
       my $ws = $info->{motifs}->[$prev_hit->{motif}]->{len} * $info->{xnum};
       my $gap = $hit->{pos} - ($prev_hit->{pos} + $ws);
-      $out .= '-' . $gap . '-' if $gap > 0;
+      if ($gap > 0) {
+        $out .= $dash . $gap . $dash;
+      } else {
+        $out .= $dash;
+      }
     } else { # first hit
       my $gap = $hit->{pos};
-      $out .= $gap . '-' if $gap > 0;
+      $out .= $gap . $dash if $gap > 0;
     }
     $out .= &make_block($info, $hit, 0);
     $prev_hit = $hit;
@@ -1104,7 +1109,7 @@ sub make_diagram {
   if (defined $prev_hit) {
     my $ws = $info->{motifs}->[$prev_hit->{motif}]->{len} * $info->{xnum};
     my $gap = $seq->{length} - ($prev_hit->{pos} + $ws);
-    $out .= '-' . $gap if $gap > 0;
+    $out .= $dash . $gap if $gap > 0;
   } else {
     my $gap = $seq->{length};
     $out .= $seq->{length};

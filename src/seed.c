@@ -56,8 +56,6 @@ SEED *new_seed(
  *      else if iseq_1 == iseq_2 then
  *        Returns 1  if  ipos_1 < ipos_2
  *        Returns -1 if  ipos_1 > ipos_2
- *      else if ipos_1 == ipos_2
- *        Returns strcmp(s1->str_seed, s2->str_seed)
  *      else
  *        Returns 0
  *
@@ -279,9 +277,9 @@ int get_width(
  * here, and it is the caller's responsibility to later free that memory.
  */
 char *to_str_seed(
-  ALPH_T *alph, 	// alphabet
-  uint8_t *e_seed,      	///< Integer encoded representation.
-  int w              	///< The length of the string.
+  ALPH_T *alph,      // alphabet
+  uint8_t *e_seed,   // Integer encoded representation.
+  int w              // The length of the string.
 )
 {
   char *str_seed = NULL;

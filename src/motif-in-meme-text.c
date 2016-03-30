@@ -134,7 +134,7 @@ static const char * ALPHABET_RE = "^[[:space:]]*ALPHABET[[:space:]]*="
     "[[:space:]]*([^[:space:]]*)[[:space:]]*$";
 // match: ALPHABET "name"
 static const char * ALPHABET_START_RE = "^[[:space:]]*ALPHABET([[:space:]]+"
-    "\"(([^\\\"]+|\\[\"\\/bfnrt]|\\u[0-9A-Fa-f]{4})*)\")?([[:space:]]+EXTENDS[[:space:]]+(RNA|DNA|PROTEIN))?[[:space:]]*$";
+    "\"(([^\\\"]+|\\[\"\\/bfnrt]|\\u[0-9A-Fa-f]{4})*)\")?([[:space:]]+(RNA|DNA|PROTEIN)-LIKE)?[[:space:]]*$";
 static const char * ALPHABET_END_RE = "^[[:space:]]*END[[:space:]]+ALPHABET[[:space:]]*$";
 static const char * STRANDS_RE = "^[[:space:]]*strands[[:space:]]*:"
     "([-+[:space:]]*)$";
@@ -746,7 +746,7 @@ static BOOLEAN_T state_find_version(MTEXT_T *parser, const char *line) {
  * so the motif parsing code can read it in full.
  */
 static BOOLEAN_T state_pre_motif(MTEXT_T *parser, const char *line) {
-  regmatch_t matches[5];
+  regmatch_t matches[6];
   BOOLEAN_T pos, neg;
   const char *substr;
   char *temp;
@@ -775,14 +775,14 @@ static BOOLEAN_T state_pre_motif(MTEXT_T *parser, const char *line) {
             alph_name(temp_alph), alph_name(parser->fscope.alphabet));
       }
     }
-  } else if (regexec_or_die("alphabet start", &(parser->re.alphabet_start), line, 5, matches, 0)) {
+  } else if (regexec_or_die("alphabet start", &(parser->re.alphabet_start), line, 6, matches, 0)) {
     parser->alph_rdr = alph_reader_create();
     flags = 0;
-    if (regex_casecmp(matches+4, line, "RNA") == 0) {
+    if (regex_casecmp(matches+5, line, "RNA") == 0) {
       flags = ALPH_FLAG_EXTENDS_RNA;
-    } else if (regex_casecmp(matches+4, line, "DNA") == 0) {
+    } else if (regex_casecmp(matches+5, line, "DNA") == 0) {
       flags = ALPH_FLAG_EXTENDS_DNA;
-    } else if (regex_casecmp(matches+4, line, "PROTEIN") == 0) {
+    } else if (regex_casecmp(matches+5, line, "PROTEIN") == 0) {
       flags = ALPH_FLAG_EXTENDS_PROTEIN;
     }
     temp =  regex_str(matches+2, line);

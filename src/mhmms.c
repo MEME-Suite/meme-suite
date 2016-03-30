@@ -1190,7 +1190,7 @@ EVD_SET calc_distr(
   int maxiter1 = 10;			// max. iterations in L-H loop
   int maxiter2 = 20;			// max. iterations in N-R loop
   int size = 1000;			// size of length groups 
-  int min_scores;
+  int min_scores = 0;
   double lspan = 1.5;			// min. length ratio/group 
 
   switch(dtype) {
@@ -1398,7 +1398,7 @@ int main (int argc, char *argv[])
     int option_count = 24;
     int option_index = 0;
 
-    strcat(usage, "USAGE: mhmms [options] <HMM file> <FASTA file>\n");
+    strcat(usage, "Usage: mhmms [options] <HMM file> <FASTA file>\n");
     strcat(usage, "\n");
     strcat(usage, "   Options:\n");
     strcat(usage, "     --paths [single|all] (default=single)\n");
@@ -1629,7 +1629,7 @@ int main (int argc, char *argv[])
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence, alph);
+    prepare_sequence(sequence, alph, FALSE /* No hard masking */);
     assert(get_seq_char(get_seq_length(sequence), sequence) == '\0');
 
     /* Allocate the dynamic programming matrix. Rows correspond to

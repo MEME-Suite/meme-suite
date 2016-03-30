@@ -5,10 +5,10 @@
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
- // 6-22-99 tlb; combine OOPS and ZOOPS e_step 
- // 6-28-99 tlb; add weight on prior on nsites, wnsites 
- // 5-17-99 tlb; fix bug--strcpy cons to model->cons 
- // em.c 
+// 6-22-99 tlb; combine OOPS and ZOOPS e_step 
+// 6-28-99 tlb; add weight on prior on nsites, wnsites 
+// 5-17-99 tlb; fix bug--strcpy cons to model->cons 
+// em.c 
 
 #include "meme.h"
 #include "psp.h"
@@ -16,11 +16,11 @@
 static bool check_convergence(
   THETA old_theta, // before EM iteration 
   THETA new_theta, // after EM iteration 
-  int w, // width of motif 
+  int w,           // width of motif 
   double distance, // convergence radius 
-  int alength, // alphabet length 
-  int iter, // current iteration number 
-  int maxiter // maximum iterations 
+  int alength,     // alphabet length 
+  int iter,        // current iteration number 
+  int maxiter      // maximum iterations 
 );
 
 /**********************************************************************/
@@ -32,21 +32,22 @@ static bool check_convergence(
 */
 /**********************************************************************/
 void em(
-  MODEL *model, // the model 
-  DATASET *dataset // the dataset 
+  MODEL *model,                 // the model 
+  DATASET *dataset,             // the dataset 
+  DATASET *neg_dataset          // the control dataset
 )
 {
-  MOTYPE mtype = model->mtype; // type of model 
-  int max_w = model->w; // width of motif 
+  MOTYPE mtype = model->mtype;                 // type of model 
+  int max_w = model->w;                        // width of motif 
   int alength = alph_size_wild(dataset->alph); // length of alphabet 
-  PRIORS *priors = dataset->priors; // the priors 
-  double wnsites = dataset->wnsites; // weight on prior on nsites 
-  int maxiter = dataset->maxiter; // maximum number of iterations 
-  double distance = dataset->distance; // stopping criterion 
+  PRIORS *priors = dataset->priors;            // the priors 
+  double wnsites = dataset->wnsites;           // weight on prior on nsites 
+  int maxiter = dataset->maxiter;              // maximum number of iterations 
+  double distance = dataset->distance;         // stopping criterion 
   THETA theta_save;
-  int iter; // iteration number 
-  double (*E_STEP)(MODEL *, DATASET *); // expectation step 
-  double (*E_STEP0)(MODEL *, DATASET *); // expectation step 
+  int iter;                                    // iteration number 
+  double (*E_STEP)(MODEL *, DATASET *);        // expectation step 
+  double (*E_STEP0)(MODEL *, DATASET *);       // expectation step 
   // maximization step function 
   void (*M_STEP)(MODEL *, DATASET *, PRIORS *, double);
   bool converged = false; // EM has converged 
@@ -82,11 +83,14 @@ void em(
   // renormalize the PSP to the current motif width.
   if (model->mtype != Tcm) {
     psp_renormalize(dataset, model->w, model->invcomp, model->mtype);
+    if (neg_dataset) { // set PSP to uniform for control dataset
+      psp_renormalize(neg_dataset, model->w, model->invcomp, model->mtype);
+    }
   }
 
   // Perform EM for number of iterations or until no improvement 
   for (iter=0; iter < maxiter; iter++) {
-    int w = model->w; // width of motif 
+    int w = model->w;           // width of motif 
     THETA theta = model->theta; // final theta of motif 
 
     if (iter > 0 && dataset->nkmotifs > 0) E_STEP = E_STEP0;
@@ -137,10 +141,22 @@ void em(
   model->iter += iter;
 
   // discretize, 1 m_step, get relative entropy  
-  (void) discretize(model, dataset);            
+  (void) discretize(model, dataset, neg_dataset, E_STEP);            
   // use b=0 if using MegaP heuristic 
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
+  /* Run m_step, get relative entropy.  
+     Include all primary samples in this final M_STEP if doing CV.
+     Include only group 0 primary samples in this final M_STEP if doing NZ.
+  */
+  if (dataset->objfun==CV) {
+    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+  } else if (dataset->objfun==NZ) {
+    set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
+  } else {
+    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+  }
   M_STEP(model, dataset, priors, wnsites);
+  restore_seq_groups_to_skip(dataset);
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   
   // get the consensus of the model 
@@ -152,6 +168,8 @@ void em(
     strcpy(model->cons, cons);
     myfree(cons);   
   }
+//FIXME
+//  fprintf(stderr, " cons: %s LLR %g\n", model->cons, model->llr);
 
   free_2array(theta_save, max_w);
 } // em 
@@ -164,15 +182,15 @@ void em(
 static bool check_convergence(
   THETA old_theta, // before EM iteration 
   THETA new_theta, // after EM iteration 
-  int w, // width of motif 
+  int w,           // width of motif 
   double distance, // convergence radius 
-  int alength, // alphabet length 
-  int iter, // current iteration number 
-  int maxiter // maximum iterations 
+  int alength,     // alphabet length 
+  int iter,        // current iteration number 
+  int maxiter      // maximum iterations 
 )
 {
   int i, j;
-  double euclid; // distance between old_theta and new_theta 
+  double euclid;   // distance between old_theta and new_theta 
   bool converged;
 
   // calculate the euclidean change in theta 

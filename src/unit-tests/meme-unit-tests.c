@@ -65,6 +65,7 @@ int main (int argc, char **argv) {
     {"help", no_argument, NULL, 'h'},
     {NULL, 0, NULL, 0} // boundary indicator
   };
+  verbosity = QUIET_VERBOSE;
   sr = srunner_create(NULL);
   srunner_add_suite(sr, make_array_suite());
   srunner_add_suite(sr, make_alph_in_suite());

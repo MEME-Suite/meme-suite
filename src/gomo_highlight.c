@@ -930,7 +930,7 @@ int main(int argc, char** argv) {
   GODAG_T *godag;
   int i;
   if (argc < 2) {
-    printf("USAGE:\n\tgomo_highlight <GO DAG> <GOMO XML>+\n");
+    printf("Usage:\n\tgomo_highlight <GO DAG> <GOMO XML>+\n");
     return 0;
   }
   godag = load_go_dag(argv[1]);

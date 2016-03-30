@@ -51,7 +51,8 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
 // type of objective function 
-typedef enum {Pv, Ev} OBJTYPE;
+typedef enum {Classic, NC, SmHG, CV, NZ, LL} OBJTYPE;
+typedef enum {mHG, mRS} TESTTYPE;
 
 // type of objective function for use during branching search 
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
@@ -73,6 +74,12 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 // number of occurrences of a motif based on dataset, w, lambda 
 #define nsites(d, w, l) ((l) * ps(d, w))
 
+// scale min/max nsites based on dataset group
+#define scale_min_nsites_to_group(d, g, min) \
+  MAX(2, (int) (((double) (d)->n_group[g]/(d)->n_samples) * (min) + 0.5))
+#define scale_max_nsites_to_group(d, g, max) \
+  MIN(max, (int) (((double) (d)->n_group[g]/(d)->n_samples) * (max) + 0.5))
+
 // number of independent columns in a model component 
 #define ind_cols(w, pal) ((pal) ? ((w) + 1)/2 : (w))
 
@@ -90,6 +97,29 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
   }                 \
 }                 \
 
+// Macros to control skipping of samples in different groups.
+#define set_seq_groups_to_skip(dataset, skip0, skip1, skip2) \
+  dataset->save_skip[0] = dataset->skip[0]; \
+  dataset->save_skip[1] = dataset->skip[1]; \
+  dataset->save_skip[2] = dataset->skip[2]; \
+  dataset->skip[0] = skip0; \
+  dataset->skip[1] = skip1; \
+  dataset->skip[2] = skip2;
+
+#define set_seq_groups_to_include(dataset, inc0, inc1, inc2) \
+  set_seq_groups_to_skip(dataset, !(inc0), !(inc1), !(inc2))
+
+#define restore_seq_groups_to_skip(dataset) \
+  dataset->skip[0] = dataset->save_skip[0]; \
+  dataset->skip[1] = dataset->save_skip[1]; \
+  dataset->skip[2] = dataset->save_skip[2];
+
+#define restore_seq_groups_to_include(dataset) \
+  restore_seq_groups_to_skip(dataset)
+
+#define skip_sample_if_required(dataset, sample) \
+  if (dataset->skip[sample->group]) continue;
+
 // dataset sample 
 typedef struct sample {
   char *sample_name; // name of sample 
@@ -104,22 +134,31 @@ typedef struct sample {
   int *log_not_o; // log (not_o) 
   int **pY; // p(Y_j | theta_g) scratch spaces 
   char *pYic; // pY2 > pY1 (site on ic strand if != 0) 
-  double *z_buf; // memory allocated for z (as z can be offset)
   double *z; // tlb 6-21-99; E[z_ij] 
+  double *z_buf; // memory allocated for z (as z can be offset)
+  double *psp_original; // PSP for this sample; only used to set log_psp;
+                        // derived for motif width: dataset->psp_w;
+                        // NULL if using uniform priors in this sequence
+  double *log_psp; // P_ij: log PSP for this sequence, 1 <= i <= length;
+		   // P_i0: probability of not site in this sequence;
+		   // normalized to width dataset->psp_current_w
+  double max_log_psp; // always equal to largest value in log_psp for sequence
+  double *log_psp_buf; // memory allocated for log_psp (as log_psp can be offset)
   double *counts; // counts of each character (X causes frac.) 
-  double *logcumback; // log cumulative background probabilities
+  double *logcumback; /*  log cumulative background probabilities
+        logcumback[i] = 0 if i=1
+                      = log Pr(s_{i-1} | H_0) otherwise
+        */
   int nsites; // number of sites of current motif 
   int *sites; // list of sites of current motif 
   double minpv; // minimum p-value of sites of current motif 
-  double *psp_original; // PSP for this sample; only used to set log_psp;
- // derived for motif width: dataset->psp_w;
- // NULL if using uniform priors in this sequence
-  double *log_psp_buf; // memory allocated for log_psp (as log_psp can be offset)
-  double *log_psp; // P_ij: log PSP for this sequence, 1 <= i <= length;
- // P_i0: probability of not site in this sequence;
- // normalized to width dataset->psp_current_w
-  double max_log_psp; // always equal to largest value in log_psp for sequence
+  int group;	// sequence group: 0=main; 1=holdout1/noise1; 2=holdout2/noise2
+  int orig_index;	// index of sample in input dataset (before shuffling)
 } SAMPLE;
+
+// Macro to compute the log background probability of 
+// a subsequence from the log cumulative background probability array.
+#define Log_back(lcb, i, w) (lcb[(i)+w] - lcb[i])
 
 typedef double **THETA;
 #define theta_ref(a, b, c)  (a)[b][c]
@@ -139,6 +178,9 @@ typedef struct p_prob {
   int x; // sequence # 
   int y; // position # 
   bool ic; // on inverse complement strand 
+  BOOLEAN negative;	// TRUE if from control dataset
+  int rank;		// rank when sorted with control sites
+  double ranksum;	// sum of ranks of primary sites
   double prob; // INT_LOG(probability of site) 
 } p_prob;
 
@@ -182,6 +224,7 @@ typedef struct Model {
   int iseq; // start sequence 
   int ioff; // start sequence offset 
   double pc; // Performance coefficient
+  OBJTYPE objfun; // objective function; needed for reduce_across_models()
   int alength; // length of the alphabet
 } MODEL;
 
@@ -225,6 +268,7 @@ typedef struct candidate {
   double rel; // relative entropy per col of each motif 
   double ll; // log-likelihood 
   double sig; // likelihood ratio test significance 
+  double llr;           // LLR of model
 } CANDIDATE;
 
  // summary of motif properties 
@@ -288,9 +332,13 @@ typedef struct Dataset {
  // set by read_seq_file 
   ALPH_T *alph; // alphabet 
   int total_res; // total size of dataset 
-  double wgt_total_res;         /* weighted (sw*slen) total size of dataset */
+  double wgt_total_res; // weighted (sw*slen) total size of dataset
   int n_samples; // number samples 
+  int n_group[3]; // number samples in groups 0, 1, 2
   SAMPLE **samples; // array of (pointers to) samples 
+  SAMPLE **input_order; // samples in input order
+  double *seq_weights; // array of sequence weights from input file
+  int n_wgts; // number of sequence weights given
   long max_slength; // maximum length of sequences 
   long min_slength; // minimum length of sequences 
   int psp_w; // w defined by PSP file; 0 means no PSP file
@@ -335,10 +383,12 @@ typedef struct Dataset {
   char *command; // command line 
   OBJTYPE objfun; // objective function 
   THETA pairwise; // contains score matrix for pairwise scores 
-  //double min_ic; // min per-column information content 
   char *output_directory; // meme output directory 
   double max_time; // maximum allowed CPU time 
   int main_hs; // max size of heaps to be used throughout
+  TESTTYPE test;		/* type of statistical test: Fisher (mHG) or rank-sum (mRS). */
+  double ctfrac;		/* fraction of control sequences to use */
+  int shuffle;			// preserve frequencies this size kmers when shuffling
   double hs_decrease;           /* the rate at which heap size decreases off
                                    central s_points */
   BRANCH_PARAMS *branch_params; // The branching params requested by the user 
@@ -351,7 +401,12 @@ typedef struct Dataset {
   bool print_pred; // Print the sites predicted by MEME 
   char *correct_seed; // motif known to be in all sequences 
   double pseu[MAXALPH]; // letter pseudo-counts for use in GLAM fn 
-  int imotif; // # of the current motif being elucidated 
+  BOOLEAN skip[3];		// Which sequence groups to skip (0=main; 1,2: holdout/noise).
+  BOOLEAN save_skip[3];		// Saves previous state of skip[].
+  int last_seed_seq;		// Last sequence to search for seed words.
+  int last_seed_pos;		// Last position to search for seed words.
+  int max_words;		// Maximum number of seed words to test as EM starts.
+  int imotif;                   /* # of the current motif being elucidated */
 } DATASET;
 
 // motif occurrence in sequence 
@@ -494,7 +549,7 @@ void copy_theta(
 void copy_model(
   MODEL *m1, // source 
   MODEL *m2, // destination 
-  ALPH_T *alph // length of alphabet 
+  ALPH_T *alph // alphabet 
 );
 void free_model(
     MODEL *model // model 
@@ -521,7 +576,8 @@ MODEL *create_model(
   MOTYPE mtype, // type of model 
   bool invcomp, // use inv comp strand  
   int max_w, // maximum width of motif 
-  ALPH_T *alph// alphabet 
+  ALPH_T *alph, // alphabet 
+  OBJTYPE objfun // MEME objective function
 );
 double min_sites(
   double nu, // degrees of freedom 
@@ -557,6 +613,7 @@ double **make_log_odds(
 int get_max(
   MOTYPE mtype, // the model type 
   DATASET *dataset, // the dataset 
+  BOOLEAN negative,     // control dataset?
   int w, // length of sites 
   P_PROB maxima, // array of encoded site starts of local maxima 
   bool ic, // use inverse complement, too 

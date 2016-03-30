@@ -1312,7 +1312,7 @@ static void run_test() {
 */
 static void usage() {
   printf(
-   "USAGE: ceqlogo [-i <filename> -m <id/n> | -i<id/n> <filename>]+ [options]\n"
+   "Usage: ceqlogo [-i <filename> -m <id/n> | -i<id/n> <filename>]+ [options]\n"
    "  1. Example: Load a motif called MA0036.1 within a MEME motif file\n"
    "     ceqlogo -i meme.motifs -m MA0036.1 -o logo.eps\n"
    "  2. Example: Load second motif from each of two files and shift the first one\n"

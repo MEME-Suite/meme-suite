@@ -43,7 +43,7 @@ function check() {
     if (alphs == null) alphs = control_sequences.get_alphabets();
   }
   if (motifs != null) {
-    if (!motifs.check(alphs)) return false;
+    if (!motifs.check(alphs, alphabet != null && alphabet.get_alphabets() != null)) return false;
     if (alphs == null) alphs = motifs.get_alphabets();
   }
   if (!check_job_details()) return false;

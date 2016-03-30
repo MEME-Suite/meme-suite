@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.10.2" release="Fri Sep 11 13:36:30 2015 +1000">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast1</arg><arg>-nohtml</arg><arg>-nostatus</arg><arg>meme/meme.crp0.oops</arg><arg>common/crp0.s</arg></command_line>
+<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast1</arg><arg>-nostatus</arg><arg>meme/meme.crp0.oops</arg><arg>common/crp0.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
 		<letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background from="preset" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.crp0.oops" last_mod_date="Fri Sep 11 19:18:29 2015">
+		<motif_db source="meme/meme.crp0.oops" last_mod_date="Thu Oct  8 17:29:40 2015">
 			<background A="0.304" C="0.196" G="0.196" T="0.304"/>
 		</motif_db>
 	</motif_dbs>
@@ -61,7 +61,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.36"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/crp0.s" last_mod_date="Fri May  2 13:01:55 2014" seq_count="18" residue_count="1890"/>
+		<sequence_db source="common/crp0.s" last_mod_date="Fri Oct  9 11:50:30 2015" seq_count="18" residue_count="1890"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="ara" comment="17 55" length="105">
@@ -252,5 +252,5 @@ CCCATGAGAGTGAAATTGTTGTGATGTGGTTAACCCAATTAGAATTCGGGATTGACATGTCTTACCAAAAGGTAG
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="IMB12-010665" when="Fri Sep 11 22:05:29 2015" cycles="12284" seconds="0.012"/>
+	<runtime host="IMB12-009806-LT" when="Fri Oct  9 11:50:30 2015" cycles="63303" seconds="0.063"/>
 </mast>

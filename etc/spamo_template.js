@@ -2,14 +2,18 @@
 
 var MAX_INT = 9007199254740992;
 var alphabet = new Alphabet(data.alphabet, data.background);
-var orient_list = [[0],[1],[2],[3],[0, 1], [0, 3], [1, 2], [2, 3], [0, 1, 2, 3]];
-var orient_names = ["up+", "up-", "dn+", "dn-", 
+var orient_list = [[0],[1],[2],[3],[0, 2], [0, 3], [2, 1], [1, 3], [0, 2, 1, 3]];
+var orient_names = ["up+", "dn+", "up-", "dn-", 
     "up+/up-", "up+/dn-", "up-/dn+", "dn+/dn-", "all"];
-var orient_desc = ["upstream / same strand", "upstream / opposite strand", 
-    "downstream / same strand", "downstream / opposite strand", 
+var orient_desc = ["upstream / same strand", "downstream / same strand",
+    "upstream / opposite strand", "downstream / opposite strand", 
     "upstream / secondary palindromic", "upstream / primary palindromic", 
     "downstream / primary palindromic", "downstream / secondary palindromic", 
     "all / both palindromic"];
+if (!alphabet.has_complement()) {
+  orient_names = ["up", "dn"];
+  orient_desc = ["upstream", "downstream"];
+}
 
 var DelayLogoTask = function(logo, canvas) {
   "use strict";
@@ -24,10 +28,9 @@ DelayLogoTask.prototype.run = function () {
   draw_logo_on_canvas(this.logo, this.canvas);
 };
 
-function make_logo(canvas, motif, rc) {
+function make_logo(canvas, motif) {
   var pspm;
   pspm = new Pspm(motif.pwm, motif.id, motif.ltrim, motif.rtrim, motif.nsites);
-  if (rc) pspm.reverse_complement(alphabet);
   var logo = new Logo(alphabet);
   logo.add_pspm(pspm, 0);
   canvas.width = 0; // allow any width
@@ -330,7 +333,7 @@ function make_pri_table() {
     row = pri_row.cloneNode(true);
     row.querySelector(".pri_db").appendChild(document.createTextNode(data.primary_dbs[primary.db].name));
     row.querySelector(".pri_name").appendChild(make_name(primary, false, true));
-    make_logo(row.querySelector(".pri_logo"), primary, false);
+    make_logo(row.querySelector(".pri_logo"), primary);
     row.querySelector(".pri_nlist").appendChild(document.createTextNode(secondaries.length));
     row_mlist = row.querySelector(".pri_list");
     for (j = 0; j < secondaries.length; j++) {
@@ -452,22 +455,22 @@ function update_selected_spacing(manager) {
   lwidth = make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"),
       manager.block.querySelector(".sa_align_up_pos_meme"),
       manager.block.querySelector(".sa_align_up_pos_eps"),
-      manager.spacing.alignment_pwm[0], true,
+      manager.spacing.alignment_pwm[SpamoQuadGraph.SAME_LEFT], true,
       "alignseqs up+ " + seqs_desc);
   lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"),
       manager.block.querySelector(".sa_align_up_neg_meme"),
       manager.block.querySelector(".sa_align_up_neg_eps"),
-      manager.spacing.alignment_pwm[1], true,
+      manager.spacing.alignment_pwm[SpamoQuadGraph.OPPOSITE_LEFT], true,
       "alignseqs up- " + seqs_desc), lwidth);
   lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"),
       manager.block.querySelector(".sa_align_dn_pos_meme"),
       manager.block.querySelector(".sa_align_dn_pos_eps"),
-      manager.spacing.alignment_pwm[2], true,
+      manager.spacing.alignment_pwm[SpamoQuadGraph.SAME_RIGHT], true,
       "alignseqs dn+ " + seqs_desc), lwidth);
   lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"),
       manager.block.querySelector(".sa_align_dn_neg_meme"),
       manager.block.querySelector(".sa_align_dn_neg_eps"),
-      manager.spacing.alignment_pwm[3], true,
+      manager.spacing.alignment_pwm[SpamoQuadGraph.OPPOSITE_RIGHT], true,
       "alignseqs dn- " + seqs_desc), lwidth);
   manager.block.querySelector(".sa_align_scroll").style.width = lwidth + "px";
   var scroller = manager.block.querySelector(".sa_align_scrollbox");
@@ -526,7 +529,7 @@ function update_selected_secondary(manager) {
   _set_text(manager.block.querySelector(".sa_gap"), best_sp.bin);
   _set_text(manager.block.querySelector(".sa_orient"), orient_desc[best_sp.orient]);
   // fill in the secondary logo
-  make_logo(manager.block.querySelector(".sa_slogo_in"), manager.secondary.motif, false);
+  make_logo(manager.block.querySelector(".sa_slogo_in"), manager.secondary.motif);
   // get the spacings table
   table = manager.block.querySelector(".sa_spacings");
   // clear the table
@@ -589,10 +592,14 @@ function make_hover_handler(secondary) {
         logo = logo_1(alphabet, "", pspm);
         draw_logo_on_canvas(logo, canvas, false, 0.5);
         // draw RC motif
-        pspm.reverse_complement(alphabet);
         canvas = $("logo_popup_canvas_rc");
-        logo = logo_1(alphabet, "", pspm);
-        draw_logo_on_canvas(logo, canvas, false, 0.5);
+        if (alphabet.has_complement()) {
+          pspm.reverse_complement(alphabet);
+          logo = logo_1(alphabet, "", pspm);
+          draw_logo_on_canvas(logo, canvas, false, 0.5);
+        } else {
+          canvas.style.display = "none"; 
+        }
         // record the displayed motif
         make_hover_handler.motif_idx = secondary.idx;
         make_hover_handler.timer = null;
@@ -919,6 +926,10 @@ function make_spacing_analysis() {
   var template, container, block, checkbox, label;
   var primary, orient, i, nmotifs;
   var manager;
+  // hide things when no reverse complement avaliable
+  if (alphabet.has_complement()) {
+    document.getElementsByTagName('body')[0].className += " revcomp";
+  }
   // count total motifs so we can do E-value conversions
   nmotifs = 0;
   for (i = 0; i < data.secondary_dbs.length; i++) {
@@ -961,7 +972,7 @@ function make_spacing_analysis() {
     // set the name
     block.querySelector(".sa_primary_name").appendChild(make_name(primary.motif));
     // make the logo
-    make_logo(block.querySelector(".sa_plogo_in"), primary.motif, false);
+    make_logo(block.querySelector(".sa_plogo_in"), primary.motif);
     // setup options
     setup_filter_sort(manager, i);
     setup_highlight(manager, i);

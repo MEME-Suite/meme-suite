@@ -3,7 +3,7 @@
 //======================================================================
 var Alphabet = function(alphabet, background) {
   "use strict";
-  var i, j, aliases, complement, comp_e_sym, ambigs, generate_background;
+  var i, j, sym, aliases, complement, comp_e_sym, ambigs, generate_background;
   generate_background = (background == null);
   if (generate_background) {
     background = [];
@@ -12,7 +12,7 @@ var Alphabet = function(alphabet, background) {
     throw new Error("The background length does not match the alphabet length.");
   }
   this.name = alphabet.name;
-  this.like = (alphabet.like != null ? alphabet.like : null);
+  this.like = (alphabet.like != null ? alphabet.like.toUpperCase() : null);
   this.ncore = alphabet.ncore;
   this.symbols = alphabet.symbols;
   this.background = background;
@@ -37,14 +37,15 @@ var Alphabet = function(alphabet, background) {
     check_case(this.symbols[i].symbol);
     check_case(this.symbols[i].aliases);
   }
-  var both_case = (seen_uc != seen_lc);
+  // now map symbols to indexes
   var update_array = function(array, syms, index) {
     var s, sym;
     if (typeof syms === "string") {
       for (s = 0; s < syms.length; s++) {
         sym = syms.charAt(s);
         array[sym] = index;
-        if (both_case) {
+        // when only a single case is used, then encode as case insensitive
+        if (seen_uc != seen_lc) {
           if (sym >= 'a' && sym <= 'z') {
             array[sym.toUpperCase()] = index;
           } else if (sym >= 'A' && sym <= 'Z') {
@@ -88,6 +89,66 @@ var Alphabet = function(alphabet, background) {
       this.complement[i] = ambigs[complement];
     }
   }
+  // determine case insensitivity
+  this.case_insensitive = true;
+  if (seen_uc == seen_lc) {
+    // when there is a mixture of cases it probably won't
+    // be case insensitive but we still need to check
+    loop:
+    for (i = 0; i < this.symbols.length; i++) {
+      sym = this.symbols[i].symbol;
+      if (sym >= 'A' && sym <= 'Z') {
+        if (this.encode[sym.toLowerCase()] != i) {
+          this.case_insensitive = false;
+          break loop;
+        }
+      } else if (sym >= 'a' && sym <= 'z') {
+        if (this.encode[sym.toUpperCase()] != i) {
+          this.case_insensitive = false;
+          break loop;
+        }
+      }
+      aliases = this.symbols[i].aliases;
+      if (aliases != null) {
+        for (j = 0; j < aliases.length; j++) {
+          sym = aliases.charAt(j);
+          if (sym >= 'A' && sym <= 'Z') {
+            if (this.encode[sym.toLowerCase()] != i) {
+              this.case_insensitive = false;
+              break loop;
+            }
+          } else if (sym >= 'a' && sym <= 'z') {
+            if (this.encode[sym.toUpperCase()] != i) {
+              this.case_insensitive = false;
+              break loop;
+            }
+          }
+        }
+      }
+    }
+  }
+  // normalise aliases to remove the prime symbol and eliminate
+  // the alternate cases when the alphabet is case insensitive
+  var seen, out;
+  for (i = 0; i < this.symbols.length; i++) {
+    sym = this.symbols[i].symbol;
+    aliases = this.symbols[i].aliases;
+    if (typeof aliases != "string") aliases = "";
+    seen = {};
+    out = [];
+    if (this.case_insensitive) {
+      sym = sym.toUpperCase();
+      aliases = aliases.toUpperCase();
+    }
+    seen[sym] = true;
+    for (j = 0; j < aliases.length; j++) {
+      if (!seen[aliases.charAt(j)]) {
+        seen[aliases.charAt(j)] = true;
+        out.push(aliases.charAt(j));
+      }
+    }
+    this.symbols[i].aliases = out.sort().join("");
+  }
 };
 // return the name of the alphabet
 Alphabet.prototype.get_alphabet_name = function() {
@@ -99,41 +160,6 @@ Alphabet.prototype.has_complement = function() {
 };
 // return true if an uppercase letter has the same meaning as the lowercase form
 Alphabet.prototype.is_case_insensitive = function() {
-  if (typeof this.case_insensitive == "boolean") return this.case_insensitive;
-  // assume true and disprove...
-  this.case_insensitive = true;
-  var sym, aliases, i, j;
-  for (i = 0; i < this.symbols.length; i++) {
-    sym = this.symbols[i].symbol;
-    if (sym >= 'A' && sym <= 'Z') {
-      if (this.encode[sym.toLowerCase()] != i) {
-        this.case_insensitive = false;
-        break;
-      }
-    } else if (sym >= 'a' && sym <= 'z') {
-      if (this.encode[sym.toUpperCase()] != i) {
-        this.case_insensitive = false;
-        break;
-      }
-    }
-    aliases = this.symbols[i].aliases;
-    if (aliases != null) {
-      for (j = 0; j < aliases.length; j++) {
-        sym = aliases.charAt(j);
-        if (sym >= 'A' && sym <= 'Z') {
-          if (this.encode[sym.toLowerCase()] != i) {
-            this.case_insensitive = false;
-            break;
-          }
-        } else if (sym >= 'a' && sym <= 'z') {
-          if (this.encode[sym.toUpperCase()] != i) {
-            this.case_insensitive = false;
-            break;
-          }
-        }
-      }
-    }
-  }
   return this.case_insensitive;
 };
 // return the information content of an alphabet letter
@@ -163,27 +189,6 @@ Alphabet.prototype.get_aliases = function(alph_index) {
     throw new Error("Alphabet index out of bounds");
   }
   var sym_obj = this.symbols[alph_index];
-  if (sym_obj.aliases != null) {
-    var sym = sym_obj.symbol;
-    var aliases = sym_obj.aliases;
-    var seen = {};
-    var out = "";
-    if (this.is_case_insensitive()) {
-      sym = sym.toUpperCase();
-      aliases = aliases.toUpperCase();
-    }
-    seen[sym] = true;
-    var i;
-    for (i = 0; i < aliases.length; i++) {
-      if (!seen[aliases.charAt(i)]) {
-        seen[aliases.charAt(i)] = true;
-        out += aliases.charAt(i);
-      }
-    }
-    return out;
-  } else {
-    return "";
-  }
   return (sym_obj.aliases != null ? sym_obj.aliases : "");
 };
 // return the name for the given alphabet index
@@ -195,6 +200,11 @@ Alphabet.prototype.get_name = function(alph_index) {
   }
   sym = this.symbols[alph_index];
   return (typeof sym.name === "string" ? sym.name : sym.symbol);
+};
+// return the alphabet it is like or null
+Alphabet.prototype.get_like = function() {
+  "use strict";
+  return this.like;
 };
 // return the index of the complement for the given alphabet index
 Alphabet.prototype.get_complement = function(alph_index) {
@@ -502,7 +512,9 @@ Alphabet.prototype.as_table = function() {
   th.appendChild(document.createTextNode("Name"));
   row.appendChild(th);
   th = document.createElement("th");
-  th.appendChild(document.createTextNode("Complement"));
+  if (this.has_complement()) {
+    th.appendChild(document.createTextNode("Complement"));
+  }
   row.appendChild(th);
   // list the core symbols
   for (i = 0; i < this.ncore; i++) {
@@ -979,7 +991,7 @@ function compare_symbol(sym1, sym2) {
 //======================================================================
 // start Pspm object
 //======================================================================
-var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
+var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
   "use strict";
   var row, col, data, row_sum, delta, evalue_re;
   if (typeof name !== "string") {
@@ -992,6 +1004,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
     this.alph_length = matrix.alph_length;
     this.motif_length = matrix.motif_length;
     this.name = matrix.name;
+    this.alt = matrix.alt;
     this.nsites = matrix.nsites;
     this.evalue = matrix.evalue;
     this.ltrim = matrix.ltrim;
@@ -1047,6 +1060,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm) {
     }
     // set properties
     this.name = name;
+    this.alt = alt;
     this.nsites = nsites;
     this.evalue = evalue;
     this.ltrim = ltrim;
@@ -1444,7 +1458,7 @@ Pspm.prototype.as_meme = function(options) {
     }
   }
   out += "\n\n";
-  out += "MOTIF " + this.name;
+  out += "MOTIF " + this.name + (this.alt == null ? "" : " " + this.alt);
   if (with_pssm) {
     out += "\n\n";
     out += this.as_pssm(options["alphabet"], options["pseudocount"]);
@@ -2082,7 +2096,7 @@ RasterizedAlphabet.prototype.draw_scale_num = function(ctx, font, num) {
 // start LogoMetrics object
 //======================================================================
 
-var LogoMetrics = function(ctx, logo_columns, logo_rows, has_finetext, has_names, x_axis, y_axis) {
+var LogoMetrics = function(ctx, logo_columns, logo_rows, has_names, has_finetext, x_axis, y_axis) {
   "use strict";
   var i, row_height;
   //variable prototypes
@@ -2497,7 +2511,8 @@ function draw_logo_on_canvas(logo, canvas, show_names, scale) {
         }
       }
       var right_end = (offset + pspm.get_motif_length()) * logo.get_xlate_nsyms();
-      var right_start = right_end - (pspm.get_left_trim() * logo.get_xlate_nsyms());
+      //var right_start = right_end - (pspm.get_left_trim() * logo.get_xlate_nsyms());
+      var right_start = right_end - (pspm.get_right_trim() * logo.get_xlate_nsyms());
       var right_divider = true;
       if (right_end < logo.get_xlate_start() || right_start > logo.get_xlate_end()) {
         // no overlap
@@ -2513,7 +2528,7 @@ function draw_logo_on_canvas(logo, canvas, show_names, scale) {
           right_end = logo.get_xlate_end();
         }
         right_start -= logo.get_xlate_start();
-        right_end -= logo.get_xlate_end();
+        right_end -= logo.get_xlate_start();
         if (right_end < right_start) {
           right_start = 0;
           right_end = 0;

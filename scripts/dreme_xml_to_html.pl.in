@@ -124,7 +124,7 @@ sub end_model {
   $wr->str_array_prop("cmd", split(/\s+/, $info->{model}->{command_line}));
   $wr->property("options");
   $wr->start_object_value();
-  $wr->str_prop("strands", $info->{model}->{strands});
+  $wr->bool_prop("revcomp", $info->{model}->{strands} eq 'both');
   $wr->num_prop("ngen", $info->{model}->{ngen});
   $wr->num_prop("add_pv_thresh", $info->{model}->{pv_thresh});
   $wr->num_prop("seed", $info->{model}->{seed});
@@ -142,6 +142,10 @@ sub end_model {
   $wr->end_object_value();
   $wr->property("alphabet");
   $info->{alph}->to_json($wr);
+  $wr->property("background");
+  $wr->start_object_value();
+  $wr->num_array_prop("freqs", @{$info->{model}->{background}});
+  $wr->end_object_value();
   $wr->property("sequence_db");
   $wr->start_object_value();
   $wr->str_prop("name", $info->{model}->{positives}->{name});

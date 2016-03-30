@@ -5,19 +5,20 @@
     <title>Spamo - Submission form</title>
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
-    <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
-    <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
-    <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
-    <script src="../doc/js/menu-path.js"></script>
-    <script src="../doc/js/menu.js"></script>
-    <script src="../doc/js/motif_logo.js"></script>
-    <script src="../doc/js/utilities.js"></script>
-    <script src="../js/site.js"></script>
-    <script src="../js/fasta-debug.js"></script>
-    <script src="../js/motif_parser.js"></script>
-    <script src="../js/component_motifs.js"></script>
-    <script src="../js/component_sequences.js"></script>
-    <script src="../js/spamo.js"></script>
+    <link href="../doc/css/style.css?version=4.11.1" rel="stylesheet" type="text/css" />
+    <link href="../css/component_motifs.css?version=4.11.1" rel="stylesheet" type="text/css">
+    <link href="../css/component_sequences.css?version=4.11.1" rel="stylesheet" type="text/css">
+    <script src="../doc/js/menu-path.js?version=4.11.1"></script>
+    <script src="../doc/js/menu.js?version=4.11.1"></script>
+    <script src="../doc/js/motif_logo.js?version=4.11.1"></script>
+    <script src="../doc/js/utilities.js?version=4.11.1"></script>
+    <script src="../js/site.js?version=4.11.1"></script>
+    <script src="../js/alphabet_parser.js?version=4.11.1"></script>
+    <script src="../js/fasta-debug.js?version=4.11.1"></script>
+    <script src="../js/motif_parser.js?version=4.11.1"></script>
+    <script src="../js/component_motifs.js?version=4.11.1"></script>
+    <script src="../js/component_sequences.js?version=4.11.1"></script>
+    <script src="../js/spamo.js?version=4.11.1"></script>
   </head>
   <body>
 
@@ -99,14 +100,6 @@
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Discover enriched spacings between motifs.</p> 
-          <!--{sequences}-->
-          <!--{prefix}-->sequences<!--{/prefix}-->
-          <!--{title}-->Input the sequences<!--{/title}-->
-          <!--{subtitle}-->Enter DNA sequences in which you want to analyze motif spacings.<!--{/subtitle}-->
-          <!--{default}-->FILE<!--{/default}-->
-          <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
-          <!--{register}-->register_component<!--{/register}-->
-          <!--{/sequences}-->
           
           <!--{primary}-->
           <!--{prefix}-->primary<!--{/prefix}-->
@@ -114,9 +107,16 @@
           <!--{title}-->Input the primary motif<!--{/title}-->
           <!--{subtitle}-->Upload or enter a motif to use as the primary.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
-          <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/primary}-->
+
+          <!--{sequences}-->
+          <!--{prefix}-->sequences<!--{/prefix}-->
+          <!--{title}-->Input the sequences<!--{/title}-->
+          <!--{subtitle}-->Enter sequences in which you want to analyze motif spacings.<!--{/subtitle}-->
+          <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
+          <!--{/sequences}-->
 
           <!--{secondaries}-->
           <!--{prefix}-->secondaries<!--{/prefix}-->
@@ -124,7 +124,6 @@
           <!--{title}-->Input the secondary motifs.<!--{/title}-->
           <!--{subtitle}-->Select a <a href="../db/motifs">motif database</a> or enter motifs to test for preferred spacings relative to the primary motif.<!--{/subtitle}-->
           <!--{default}-->DATABASE<!--{/default}-->
-          <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{enable_db/}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/secondaries}-->

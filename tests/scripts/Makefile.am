@@ -12,7 +12,7 @@ TEST_FILES = ama.test ame.test centrimo.test \
   create_priors.test dreme.test fasta-center.test \
   fasta-dinucleotide-shuffle.test fimo.test glam2.test \
   glam2scan.test gomo.test mast.test \
-  mcast.test meme.test motiph.test pspgen.test \
+  mcast.test meme.test motif-in.test motiph.test pspgen.test \
   qvalue.test spamo.test tomtom.test
 
 # tests for programs that are not built by default

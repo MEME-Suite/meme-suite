@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.2 (Release date: Fri Sep 11 13:36:30 2015 +1000)
+MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/lipocalin.s -oc results/meme15 -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
+command: meme common/lipocalin.s -oc results/meme15 -mod tcm -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -51,12 +51,12 @@ width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       25    wnsites=       0.8
 theta:  spmap=         pam    spfuzz=        120
-global: substring=     yes
+global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=            4515    maxiter=        50
         distance=    1e-05
-data:   n=             903    N=               5
+data:   n=             903    N=               5    shuffle=        -1
 
-sample: seed=            0    seqfrac=         1
+sample: seed=            0    ctfrac=         -1    maxwords=       -1
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
 A 0.072 C 0.029 D 0.069 E 0.078 F 0.043 G 0.058 H 0.025 I 0.048 K 0.086 
@@ -223,7 +223,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  1.31 secs.
+Time  0.73 secs.
 
 ********************************************************************************
 
@@ -407,7 +407,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  2.19 secs.
+Time  1.42 secs.
 
 ********************************************************************************
 
@@ -435,6 +435,6 @@ MUP2_MOUSE                       5.12e-02  180
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: IMB12-010665
+CPU: unknown
 
 ********************************************************************************

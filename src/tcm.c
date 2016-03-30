@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
-*       MEME++                                                         *
-*       Copyright 1994, The Regents of the University of California    *
+*       MEME                                                           *
+*       Copyright 1994-2015, The Regents of the University of California    *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
@@ -16,7 +16,6 @@
 */
         
 #include "meme.h"
-#define Log_back(lcb, i, w) (lcb[(i)+w] - lcb[i])
 
 static double smooth(
   int w,                                /* width to smooth over */
@@ -181,6 +180,7 @@ static double smooth(
     int max_o = lseq - w + 1;           /* largest possible offset */
 
     if (lseq < w) continue;             /* sequence too short for motif */
+    skip_sample_if_required(dataset, sample);
 
     /* normalize adjacent windows of length w, then shift and repeat */
     for (ioff = 0; ioff < MIN(w, max_o); ioff+=2) {     /* window start */

@@ -193,18 +193,6 @@ void * mm_realloc
 }
 
 /********************************************************************
- * Set the seed for the random number generator.
- ********************************************************************/
-void my_srand
-  (long seed);
-
-/********************************************************************
- * Get a random number X such that 0 <= X < 1.
- ********************************************************************/
-double my_drand
-  (void);
-
-/********************************************************************
  * Math macros.
  ********************************************************************/
 /* Note that the following type must be the  same as the MTYPE and ATYPE
@@ -554,12 +542,24 @@ char *get_job_description(const char* desc_file, const char* desc_message);
 ******************************************************************/
 void shuffle(void *base, size_t n, size_t size);
 
+/* Initialize Mersenne Twist random number generator. */
+void srand_mt(
+  uint32_t seed
+);
+
+/* Random double in [0.0, 1.0); Mersenne Twist */
+/* Uses program-wide state. */
+double drand_mt();
+
+/* Random integer between 0 (inclusive) and 2^31-1; Mersenne Twist */
+long random_mt();
+
 /* Random integer between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 and <= RAND_MAX+1 */
+/* n must be > 0 and <= RAND_MAX+1; Mersenne Twist */
 int rand_int(const unsigned n);
 
 /* Random double between 0 (inclusive) and n (exclusive) */
-/* n must be > 0 */
+/* n must be > 0; Mersenne Twist */
 double rand_dbl(const double n);
 
 

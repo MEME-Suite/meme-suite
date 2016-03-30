@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.10.2" release="Fri Sep 11 13:36:30 2015 +1000">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast9</arg><arg>-nohtml</arg><arg>-nostatus</arg><arg>meme/meme.farntrans5.tcm</arg><arg>common/farntrans5.s</arg></command_line>
+<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast9</arg><arg>-nostatus</arg><arg>meme/meme.farntrans5.tcm</arg><arg>common/farntrans5.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
 		<letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -30,7 +30,7 @@
 	</alphabet>
 	<background from="preset" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.farntrans5.tcm" last_mod_date="Fri Sep 11 20:16:18 2015">
+		<motif_db source="meme/meme.farntrans5.tcm" last_mod_date="Tue Oct  6 14:42:25 2015">
 			<background A="0.0609391" C="0.036963" D="0.0609391" E="0.0599401" F="0.043956" G="0.0749251" H="0.02997" I="0.0529471" K="0.0509491" L="0.112887" M="0.020979" N="0.033966" P="0.040959" Q="0.038961" R="0.040959" S="0.0779221" T="0.045954" V="0.0569431" W="0.017982" Y="0.040959"/>
 		</motif_db>
 	</motif_dbs>
@@ -88,7 +88,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.27"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/farntrans5.s" last_mod_date="Fri May  2 13:01:55 2014" seq_count="5" residue_count="1900"/>
+		<sequence_db source="common/farntrans5.s" last_mod_date="Fri Oct  9 11:50:37 2015" seq_count="5" residue_count="1900"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="BET2_YEAST" comment="YPT1/SEC4 PROTEINS GERANYLGERANYLTRANSFERASE BETA SUBUNIT (EC 2." length="325">
@@ -210,5 +210,5 @@ SSYSCTPNDSPHNIKCTPDRLIGSSKLTDVNPVYGLPIENVRKIIHYFKSNLSSPS
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="IMB12-010665" when="Fri Sep 11 22:16:57 2015" cycles="34344" seconds="0.034"/>
+	<runtime host="IMB12-009806-LT" when="Fri Oct  9 11:50:36 2015" cycles="847346" seconds="0.847"/>
 </mast>

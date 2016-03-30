@@ -56,7 +56,7 @@ static inline __attribute__((always_inline)) bool check_symbols(
     *len = syms_len;
   }
   for (i = 0; i < syms_len; i++) {
-    if (!alph_is_concrete(alph, syms[i])) {
+    if (!alph_is_core(alph, syms[i])) {
       add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, -1, -1, 
             "%s symbol %c is not a core symbol for the %s alphabet",
             name, syms[i], alph_name(alph)));

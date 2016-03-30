@@ -15,12 +15,12 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabet = null;
+  var alphabets = null;
   if (query_motifs != null) {
     if (!query_motifs.check()) return false;
-    alphabet = query_motifs.get_alphabet();
+    alphabets = query_motifs.get_alphabets();
   }
-  if (target_motifs != null && !target_motifs.check(alphabet)) return false;
+  if (target_motifs != null && !target_motifs.check(alphabets)) return false;
   if (!check_job_details($("instant_run").checked)) return false;
   if ($("thresh_type").value == "1") {
     if (!check_num_value("E-value threshold", "thresh", 0, null, 10)) return false;

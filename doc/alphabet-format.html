@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>Alphabet Definition Format - MEME Suite</title>
+    <title>Custom Alphabet Definition Format - MEME Suite</title>
     <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
@@ -40,13 +40,15 @@
       <h1>The MEME Suite</h1>
       <h2>Motif-based sequence analysis tools</h2>
     </div>
-    <h2>Alphabet Definition Format</h2>
+    <h2>Custom Alphabet Definition Format</h2>
 
     <h3>Description</h3>
     <div class="indent">
       <p>Almost all MEME Suite programs make use of alphabets to understand the
       meaning of sequences or motifs. The MEME Suite programs support
-      two standard alphabets: the <a href="alphabets.html">DNA and protein alphabets</a>. 
+      three standard alphabets: the <a href="alphabets.html#dna">DNA</a>,
+      <a href="alphabets.html#rna">RNA</a> and
+      <a href="alphabets.html#protein">protein</a> alphabets. 
       The MEME Suite also allows you to define a custom
       alphabet to allow you to explore motifs containing, for example
       modified nucleotides (e.g., methylcytosines) or modified amino acids
@@ -358,7 +360,8 @@ V "Valine" 0000CC
 B = ND
 Z = QE
 J = LI
-X = ARNDCEQGHILKMFPSTWYVUO # wildcard symbol</textarea>
+#X = ARNDCEQGHILKMFPSTWYVUO # wildcard symbol including U and O
+X = ARNDCEQGHILKMFPSTWYV # wildcard symbol omitting U and O</textarea>
     </div>
 
     <h4 id="RNA">3) RNA Alphabet</h4>
@@ -393,7 +396,7 @@ N = ACGU # wildcard symbol</textarea>
     <div class="indent">
 
 <textarea rows="28" cols="100" readonly>
-ALPHABET "DNA with covalent modifications"
+ALPHABET "DNA with covalent modifications" DNA-LIKE
 
 # Core symbols
 A "Adenine" 8510A8 ~ T "Thymine" A89610

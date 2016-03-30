@@ -41,6 +41,7 @@ my $ST_IN_MODEL = [
   &_struc_setting('nmotifs', $int_trim_re),
   &_struc_setting('evalue_threshold', \&_value_evalue),
   &_struc_setting('object_function', $trim_re), #TODO stricter RE
+  &_struc_setting('use_llr', $trim_re),
   &_struc_setting('min_width', $int_trim_re),
   &_struc_setting('max_width', $int_trim_re),
   # These optional values were in Tim's experimental "new" MEME branch...
@@ -67,7 +68,8 @@ my $ST_IN_MODEL = [
   &_struc_setting('num_sequences', $int_trim_re),
   &_struc_setting('num_positions', $int_trim_re),
   &_struc_setting('seed', qr/^\s*(\-?\d+)\s*$/),
-  &_struc_setting('seqfrac', $num_trim_re),
+  &_struc_setting('ctfrac', $num_trim_re),
+  &_struc_setting('maxwords', qr/^\s*(\-?\d+)\s*$/),
   &_struc_setting('strands', qr/^\s*(both|forward|none)\s*$/),
   &_struc_setting('priors_file', $trim_re),
   &_struc_setting('reason_for_stopping', $trim_re),

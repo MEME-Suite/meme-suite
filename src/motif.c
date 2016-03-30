@@ -239,7 +239,7 @@ double get_motif_evalue
 }
 
 /***********************************************************************
- * Get the log E-value of a motif.
+ * Get the log (base 10) E-value of a motif.
  ***********************************************************************/
 double get_motif_log_evalue
   (MOTIF_T* motif)
@@ -412,6 +412,25 @@ void clear_motif_trim
   motif->trim_left = 0;
   motif->trim_right = 0;
 }
+
+/***********************************************************************
+ * Check the motif to see it it has any probabilities that are zero.
+ * Some algorithms can not handle motifs with probabilities that are zero.
+ ***********************************************************************/
+bool has_motif_zeros
+  (MOTIF_T *motif)
+{
+  int row, col;
+  for (row = 0; row < get_num_rows(motif->freqs); row++) {
+    for (col = 0; col < get_num_cols(motif->freqs); col++) {
+      if (get_matrix_cell(row, col, motif->freqs) == 0) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 
 /***********************************************************************
  * Determine whether a given motif is in a given list of motifs.

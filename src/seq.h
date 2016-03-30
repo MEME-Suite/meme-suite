@@ -139,18 +139,19 @@ void remove_flanking_xs
 
 /**************************************************************************
  * Prepare a sequence for recognition by
- *  - making sure it is uppercase,
  *  - making sure it doesn't contain illegal characters,
  *  - adding flanking Xs to match START/END states, and
  *  - converting it to an integer format
- *
+ *  - computing cumulative GC counts for alphabets with 2 complementary pairs
+ *  - if hard_mask is set, replace lower case characters with wildcard
  * In the integer form, each character in the sequence is replaced by
- * the index of that character in the alphabet array.  Thus, if the
- * alphabet is 'ACGT', every occurence of the letter 'G' in the
- * sequence will be represented by the index 2.
+ * the index of that character in the alphabet. 
  **************************************************************************/
-void prepare_sequence
-  (SEQ_T* sequence, ALPH_T* alph);
+void prepare_sequence (
+    SEQ_T* sequence, 
+    ALPH_T* alph,
+    BOOLEAN_T hard_mask
+);
 
 /***************************************************************************
  * Remove the first N bases of a given sequence.

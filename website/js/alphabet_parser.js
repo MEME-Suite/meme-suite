@@ -63,7 +63,7 @@ AlphabetParser.prototype._parse_error = function(message) {
 AlphabetParser.prototype.parse_header = function(name, like) {
   "use strict";
   if (this.error) throw new Error("An error occurred previously");
-  if (like != null && !like.matches("^(?:RNA|DNA|PROTEIN)$"))
+  if (like != null && !like.match("^(?:RNA|DNA|PROTEIN)$"))
       throw new Error("The like parameter must be RNA, DNA or PROTEIN");
   if (!this.seenHeader) {
     this.seenHeader = true;
@@ -168,6 +168,7 @@ AlphabetParser.prototype.parse_line = function(line) {
   if (this.error) throw new Error("An error occurred previously");
   this.lineNo++;
   var line2 = AlphabetParser.strip_comments(line);
+  if (line2 === "")  return;
   var m;
   if ((m = this.HEADER_RE.exec(line2)) != null) {
     this.parse_header(AlphabetParser.parse_name(m[1]), m[2]);
@@ -335,7 +336,7 @@ AlphabetParser.prototype._parse_done_check_like_alphabet = function() {
       core = "ACDEFGHIKLMNPQRSTVWY";
     }
     if (core != null) {
-      var i, sym, comp1, comp2;
+      var i, sym_obj, comp1, comp2;
       for (i = 0; i < core.length; i++) {
         sym_obj = this.symbolMap[core.charAt(i)];
         if (sym_obj == null) {
@@ -383,7 +384,7 @@ AlphabetParser.prototype.parse_done = function() {
     "ncore": this.ncore,
     "symbols": []
   };
-  if (this.like != null) obj["like"] = this.like.toLowerCase();
+  if (this.like != null) obj["like"] = this.like.toUpperCase();
   for (i = 0; i < symbols.length; i++) {
     var symbol = symbols[i];
     var symObj = {"symbol": symbol.sym};

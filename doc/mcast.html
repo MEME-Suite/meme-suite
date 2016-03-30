@@ -168,7 +168,7 @@
 	      <th colspan="4">General Options</th>
 	    </tr>
 	    <tr>
-	      <td class="popt">--alpha</td><td></td>
+	      <td class="popt">--alpha</td><td><span class="pdat">alpha</span></td>
 	      <td>
 		The fraction of all TF binding sites that are binding sites
 		for the TF of interest.
@@ -185,6 +185,18 @@
 	      specified in the motif file.</td>
 	      <td>Uses frequencies embedded in the application from the
 	      non-redundant database.</td>
+	    </tr>
+	    <tr>
+	      <td class="popt">--hardmask</td><td></td>
+	      <td>
+        Nucleotides in lower case will be converted to the wildcard 'N'.
+        This prevents these positions from being considred in motif matches.
+        This is useful when the input sequence file has been soft-masked
+        for tandem repeats.
+        Without hard masking, MCAST may assign sequence segments containing tandem
+        repeats a highly significant score.
+        </td>
+	      <td>Nucleotides in lower case are converted to upper case.</td>
 	    </tr>
 	    <tr>
 	      <td class="popt">--max-gap</td><td><span class="pdat">max gap</span></td>

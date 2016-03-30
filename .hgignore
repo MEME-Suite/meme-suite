@@ -44,7 +44,7 @@ syntax: regexp
 
 # dir: doc/examples
 ^doc/examples/examples\.mk$
-^doc/examples/(ame|centrimo|dreme|fimo|glam2|glam2scan|gomo|mast|mcast|meme|memechip|spamo|tomtom)_example_output_files/.*$
+^doc/examples/(ame|centrimo|dreme|fimo|glam2|glam2scan|gomo|mast|mcast|meme|memechip|motiph|spamo|tomtom)_example_output_files/.*$
 ^doc/examples/examples\.tgz$
 
 # dir: doc/js
@@ -70,7 +70,7 @@ syntax: regexp
 # generated doc files
 ^etc/meme\.doc$
 # testing data files
-^etc/.*_data.js$
+^etc/.*_data(_aux)?\.js$
 # generated from template.eps
 ^etc/motif_logo_template\.js$
 # logging configuration
@@ -107,7 +107,6 @@ logging.conf
 ^scripts/lrun$
 ^scripts/mast_xml_to_html$
 ^scripts/mast_xml_to_txt$
-^scripts/meme$
 ^scripts/meme-chip$
 ^scripts/meme-rename$
 ^scripts/meme_xml_to_html$

@@ -122,28 +122,29 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
 
   char *usage = 
     "Usage:\n"
-    "    fasta-get-markov [options] [sequence file] [background file]\n\n"
+    "    fasta-get-markov [options] [sequence file] [background file]\n"
     "Options:\n"
-    "    [-m <order>]        order of Markov model to use; default 0\n\n"
+    "    [-m <order>]        order of Markov model to use; default 0\n"
     "    [-alph <alphabet file>] use the specified custom alphabet;\n"
-    "                        default: guess alphabet\n\n"
-    "    [-dna]              use DNA alphabet; default: guess alphabet\n\n"
-    "    [-protein]          use protein alphabet; default: guess alphabet\n\n"
-    "    [-rna]              use rna alphabet; default: guess alphabet\n\n"
+    "                        default: guess alphabet\n"
+    "    [-dna]              use DNA alphabet; default: guess alphabet\n"
+    "    [-protein]          use protein alphabet; default: guess alphabet\n"
+    "    [-rna]              use rna alphabet; default: guess alphabet\n"
     "    [-full]             use full list of seen symbols as the alphabet;\n"
-    "                        default: guess alphabet\n\n"
+    "                        default: guess alphabet\n"
     "    [-counts]           instead of a traditional markov model output counts\n"
     "                        and skip entries with no counts; implies \"-norc\";\n"
-    "                        default: output frequencies\n\n"
+    "                        default: output frequencies\n"
     "    [-norc]             do not combine forward and reverse complement freqs;\n"
-    "                        this is highly recommended for RNA sequences.\n\n"
+    "                        this is highly recommended for RNA sequences.\n"
     "    [-pseudo <count>]   pseudocount added to avoid probabilities of zero;\n"
-    "                        default: use a pseudocount of 0.1 .\n\n"
-    "    [-nostatus]         do not print status messages.\n\n"
+    "                        default: use a pseudocount of 0.1 .\n"
+    "    [-nostatus]         do not print status messages.\n"
     "    [-nosummary]        do not print the summary report even when a\n"
-    "                        background file is specified.\n\n"
-    "    [-help]             display this help message.\n\n"
-    "    Estimate a Markov model from a FASTA file of sequences.\n\n"
+    "                        background file is specified.\n"
+    "    [-help]             display this help message.\n"
+    "Description:\n"
+    "    Estimate a Markov model from a FASTA file of sequences.\n"
     "    Skips tuples containing ambiguous symbols.\n"
     "    Combines both strands of complementable alphabets unless -norc is set.\n\n"
     "    Reads standard input if a sequence file is not specified.\n"
@@ -692,7 +693,7 @@ static void output_stats(FMKV_OPTIONS_T *opts, ALPH_T *alph, FMKV_STATS_T *stats
     symi = alph_index(alph, sym);
     if (symi == -1) {
       fprintf(bg_fh, "# Warning: unexpected '%c' first instance at byte offset %jd\n",
-          sym, stats->symbols_offset[i]);
+          sym, (intmax_t) stats->symbols_offset[i]);
       continue;
     } else if (symi >= alph_size_core(alph)) {
       continue;

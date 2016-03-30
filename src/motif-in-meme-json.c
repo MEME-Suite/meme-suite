@@ -88,13 +88,13 @@ static void warning(void *user_data, char *format, ...) {
  * callbacks
  ****************************************************************************/
 bool mhtml2_program(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
-  if (strcmp(value, "MEME") != 0) {
-    error(user_data, "Property \"program\" is not set to MEME.");
-    return false;
-  } else {
+  if (strcmp(value, "MEME") == 0 || strcmp(value, "dreme") == 0) {
     // by this point we're pretty sure we've got the right parser
     ((DATA_T*)user_data)->format_match = 3;
     return true;
+  } else {
+    error(user_data, "Property \"program\" is not set to MEME or dreme.");
+    return false;
   }
 }
 
@@ -698,13 +698,8 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
         )
       ),
       jd_pobj("sequence_db", true, NULL,
-        jd_obj(NULL, NULL, NULL, false, 4,
-          jd_pstr("source", true, NULL),
-          jd_pstr("psp_source", false, NULL),
-          jd_plst("freqs", true, NULL,
-            jd_lnum(1, NULL, NULL, NULL, NULL)
-          ),
-          jd_plst("sequences", true, NULL,
+        jd_obj(NULL, NULL, NULL, true, 1,
+          jd_plst("sequences", false, NULL,
             jd_lobj(1, sseqs_create, NULL, NULL, NULL,
               jd_obj(sseq_create, NULL, NULL, false, 3,
                 jd_pstr("name", true, sseq_name),
@@ -717,41 +712,24 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
       ),  
       jd_plst("motifs", true, NULL,
         jd_lobj(1, NULL, NULL, NULL, mhtml2_motif_set,
-          jd_obj(mhtml2_motif_create, mhtml2_motif_finalize, mhtml2_motif_abort, true, 14,
+          jd_obj(mhtml2_motif_create, mhtml2_motif_finalize, mhtml2_motif_abort, true, 9,
             jd_pnum("db", true, NULL),
             jd_pstr("id", true, mhtml2_motif_id),
             jd_pstr("alt", true, mhtml2_motif_alt),
             jd_pnum("len", true, mhtml2_motif_len),
             jd_pnum("nsites", true, mhtml2_motif_nsites),
             jd_pstr("evalue", true, mhtml2_motif_evalue),
-            jd_pnum("ic", true, mhtml2_motif_ic),
-            jd_pnum("re", true, NULL),
-            jd_pnum("llr", true, NULL),
-            jd_pnum("bt", true, NULL),
-            jd_pnum("time", true, NULL),
-            jd_plst("psm", true, mhtml2_psm_set,
+            jd_pnum("ic", false, mhtml2_motif_ic),
+            jd_plst("psm", false, mhtml2_psm_set,
               jd_lnum(2, mhtml2_matrix_setup, mhtml2_matrix_finalize, mhtml2_matrix_abort, mhtml2_matrix_set)
             ),
             jd_plst("pwm", true, mhtml2_pwm_set,
               jd_lnum(2, mhtml2_matrix_setup, mhtml2_matrix_finalize, mhtml2_matrix_abort, mhtml2_matrix_set)
-            ),
-            jd_plst("sites", true, NULL,
-              jd_lobj(1, NULL, NULL, NULL, NULL,
-                jd_obj(NULL, NULL, NULL, false, 7,
-                  jd_pnum("seq", true, NULL),
-                  jd_pnum("pos", true, NULL),
-                  jd_pbool("rc", true, NULL),
-                  jd_pnum("pvalue", true, NULL),
-                  jd_pstr("lflank", true, NULL),
-                  jd_pstr("match", true, NULL),
-                  jd_pstr("rflank", true, NULL)
-                )
-              )
             )
           )
         )
       ),
-      jd_plst("scan", true, scan_ready,
+      jd_plst("scan", false, scan_ready,
         jd_lobj(1, NULL, NULL, NULL, NULL,
           jd_obj(sseq_select, NULL, NULL, true, 2,
             jd_pnum("pvalue", true, sseq_pv),

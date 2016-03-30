@@ -91,6 +91,7 @@ int main(int argc, char *argv[]) {
   COLUMN_FREQS_TYPE_T column_freqs_type = SIMULATED_COL_FREQS;
   STRING_LIST_T* selected_motifs = NULL;
   OBJECT_LIST_T* alignment_col_freqs_list = NULL;
+  bool report_err = false;
 
   program_name = "motiph";
 
@@ -137,7 +138,7 @@ int main(int argc, char *argv[]) {
 
   // Define the usage message.
   char *usage = 
-  "USAGE: motiph [options] <alignment> <tree> <motif>\n"
+  "Usage: motiph [options] <alignment> <tree> <motif>\n"
   "\n"
   "   Options:\n"
 
@@ -347,7 +348,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Initialize random number generator
-  my_srand(seed);
+  srand_mt(seed);
 
   // Check that the qvalue options are consistent
   if (compute_qvalues == FALSE && output_qthresh_set == TRUE) {
@@ -891,7 +892,7 @@ int main(int argc, char *argv[]) {
     print_cisml_as_text(cisml);
   }
   else {
-    print_full_results(
+    if (! print_full_results(
       cisml,
       output_dirname,
       "motiph.xml",
@@ -900,7 +901,7 @@ int main(int argc, char *argv[]) {
       "motiph.gff",
       allow_clobber,
       TRUE
-    );
+    )) report_err = true;
   }
 
   /**********************************************
@@ -919,5 +920,5 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Total number of positions scored: %d\n", n_scored);
   }
 
-  return(0);
+  return(report_err ? 1 : 0);
 } // main

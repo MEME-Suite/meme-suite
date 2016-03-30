@@ -76,14 +76,11 @@ symlink($fasta_db_dir, 'db');
 # ensure it will be removed on completion (when the log is written)
 $status->set_cleanup( sub { unlink('db'); } );
 # Run GLAM2Scan
-my @glam2scan_args = ('-o', 'glam2scan.txt');
+my @glam2scan_args = ('-O', '.');
 push(@glam2scan_args, '-n', $aligns) if (defined($aligns));
 push(@glam2scan_args, '-2') if ($alpha eq 'DNA' && $revcomp);
 push(@glam2scan_args, ($alpha eq 'DNA' ? 'n' : 'p'), $motifs, $sequences);
 $status->run(PROG => 'glam2scan', BIN => $bin_dir, ARGS => \@glam2scan_args);
-# Run glam2scan2html
-$status->run(PROG => 'glam2scan2html', BIN => $bin_dir, ARGS => [],
-  IN_FILE => 'glam2scan.txt', OUT_FILE => 'glam2scan.html');
 # done
 $status->add_message("Done");
 $status->update();

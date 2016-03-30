@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.10.2" release="Fri Sep 11 13:36:30 2015 +1000">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast5</arg><arg>-nohtml</arg><arg>-nostatus</arg><arg>meme/meme.INO_up800.zoops</arg><arg>common/INO_up800.s</arg></command_line>
+<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast5</arg><arg>-nostatus</arg><arg>meme/meme.INO_up800.zoops</arg><arg>common/INO_up800.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
 		<letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background from="preset" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.INO_up800.zoops" last_mod_date="Fri Sep 11 19:58:17 2015">
+		<motif_db source="meme/meme.INO_up800.zoops" last_mod_date="Tue Oct  6 14:42:24 2015">
 			<background A="0.324" C="0.176" G="0.176" T="0.324"/>
 		</motif_db>
 	</motif_dbs>
@@ -73,7 +73,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.22"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/INO_up800.s" last_mod_date="Fri May  2 13:01:55 2014" seq_count="7" residue_count="5600"/>
+		<sequence_db source="common/INO_up800.s" last_mod_date="Fri Oct  9 11:50:32 2015" seq_count="7" residue_count="5600"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="INO1" comment="sequence of the region upstream from YJL153C" length="800">
@@ -180,5 +180,5 @@ ATATATATTTTTGCCTTGGTTTAAATTGGTCAAGACAGTCAATTGCCACACTTTTCTCATGCCGCATTCATTATT
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="IMB12-010665" when="Fri Sep 11 22:10:01 2015" cycles="15590" seconds="0.016"/>
+	<runtime host="IMB12-009806-LT" when="Fri Oct  9 11:50:32 2015" cycles="66530" seconds="0.067"/>
 </mast>

@@ -74,20 +74,20 @@ static void usage(char *format, ...) {
     "    meme2meme [options] <meme file>+\n"
     "Options:\n"
     "    -consensus     numeric names are swapped for an IUPAC\n"
-    "                    consensus; default: use existing names\n"
+    "                     consensus; default: use existing names\n"
     "    -numbers       use numbers instead of strings for motif names;\n"
-    "                    default: use existing ID\n"
+    "                     default: use existing ID\n"
     "    -bg <file>     file with background frequencies of letters;\n"
-    "                    default: use first file background\n"
+    "                     default: use first file background\n"
     "    -logodds       print log-odds matrix as well as frequency matrix;\n"
-    "                    default: frequency matrix only\n"
+    "                     default: frequency matrix only\n"
     "    -url <website> website for the motif if it doesn't have one\n"
-    "                    already; The motif name is substituted for\n"
-    "                    MOTIF_NAME; default: use existing url\n"
+    "                     already; The motif name is substituted for\n"
+    "                     MOTIF_NAME; default: use existing url\n"
     "    -forceurl      Existing urls are ignored\n"
     "    -xalph         Convert all motifs to use the same alphabet as\n"
-    "                    specified in the first file which must be a superset;\n"
-    "                    default: all alphabets must be identical\n"
+    "                     specified in the first file which must be a superset;\n"
+    "                     default: all alphabets must be identical\n"
     "Description:\n"
     "    Takes meme motifs in many forms and writes out a single database in\n"
     "    minimal meme format to standard output.\n";
@@ -434,8 +434,16 @@ static void generate_minimal_meme(OPTIONS_T *options, FILE *out) {
   }
   // output the motif file header
   fputs("MEME version " VERSION "\n\n", out);
-  alph_print(alph, true, out);
-  fputs("END ALPHABET\n\n", out);
+  if (alph_is_builtin_dna(alph)) {
+    fputs("ALPHABET= ACGT\n\n", out);
+  } else if (alph_is_builtin_rna(alph)) {
+    fputs("ALPHABET= ACGU\n\n", out);
+  } else if (alph_is_builtin_protein(alph)) {
+    fputs("ALPHABET= ACDEFGHIKLMNPQRSTVWY\n\n", out);
+  } else {
+    alph_print(alph, true, out);
+    fputs("END ALPHABET\n\n", out);
+  }
   if (strands == 2) {
     fputs("strands: + -\n\n", out);
   } else if (strands == 1) {

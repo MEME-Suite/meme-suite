@@ -112,46 +112,31 @@ div.logo_container {
   position: relative;
 }
 
-div.logo_container div.message {
-  position: absolute;
-  top: 140px;
-  left: 30px;
-  transform: translateY(-50%);
-  color: grey;
-  font-style: bold;
-  font-variant: small-caps;
-  font-size: x-large;
-  -moz-transition: opacity 0.5s;
-  -webkit-transition: opacity 0.5s;
-  -o-transition: opacity 0.5s;
-  transition: opacity 0.5s;
-  opacity: 0;
+div.logo_container canvas {
+  cursor: pointer;
 }
 
-div.logo_container:hover div.message {
-  -moz-transition: opacity 3.0s;
-  -webkit-transition: opacity 3.0s;
-  -o-transition: opacity 3.0s;
-  transition: opacity 3.0s;
-  opacity: 1.0;
+a.download_text {
+  display: block;
+  margin-top: 5px;
+  margin-bottom: 20px;
+  color: #00c;
+  text-align: center;
+}
+a.download_text:hover { 
+  color: #00c;
+}
+a.download_text:active {
+  color: #c00;
 }
 
-div.logo_container.hide_message div.message,
-div.logo_container.hide_message:hover div.message {
-  -moz-transition: opacity 0.5s;
-  -webkit-transition: opacity 0.5s;
-  -o-transition: opacity 0.5s;
-  transition: opacity 0.5s;
-  opacity: 0;
-}
-
-a.prev_query, a.prev_target, a.next_target, a.next_query {
+a.prev_query, a.prev_target, a.next_target, a.next_query, a.download_btn {
   font-family: arial;
   font-size: xx-large;
   text-decoration: none;
   color: #000;
 }
-a.prev_query:hover, a.prev_target:hover, a.next_target:hover, a.next_query:hover {
+a.prev_query:hover, a.prev_target:hover, a.next_target:hover, a.next_query:hover, a.download_btn:hover {
   background: #000;
   color: #FFF;
 }
@@ -166,14 +151,22 @@ a.prev_target {
   position: absolute;
   display: inline-block;
   right:0;
-  top: 33%;
+  top: 30%;
   transform: translateY(-50%);
+}
+a.download_btn {
+  position: absolute;
+  display: inline-block;
+  right:0;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
 }
 a.next_target {
   position: absolute;
   display: inline-block;
   right:0;
-  top: 66%;
+  top: 70%;
   transform: translateY(-50%);
 }
 a.next_query {
@@ -183,11 +176,37 @@ a.next_query {
   bottom:0;
 }
 
-a.prev_target:not([href]), a.next_target:not([href]), a.next_query:not([href]) {
+a.prev_target:not([href]), a.next_target:not([href]), a.prev_query:not([href]), a.next_query:not([href]) {
   color: #BBB;
   cursor: pointer;
 }
-a.prev_target:hover:not([href]), a.next_target:hover:not([href]), a.next_query:hover:not([href]) {
+a.prev_target:hover:not([href]), a.next_target:hover:not([href]), a.prev_query:hover:not([href]), a.next_query:hover:not([href]) {
   color: #FFF;
   background: #BBB;
+}
+
+table.inputs, table.alpha_bg_table {
+  margin-top: 20px;
+  border-collapse:collapse;
+}
+table.inputs * td, table.inputs * th, table.alpha_bg_table * td, table.alpha_bg_table * th {
+  padding-left: 15px;
+  padding-right: 15px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+span.strand_none, span.strand_given, span.strand_both, span.dist_allr,
+    span.dist_ed, span.dist_kullback, span.dist_pearson, span.dist_sandelin,
+    span.dist_blic1, span.dist_blic5, span.dist_llr1, span.dist_llr5,
+    span.ttype_evalue, span.ttype_qvalue {
+  display: none;
+}
+
+td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
+    td.allr span.dist_alr, td.ed span.dist_ed, td.kullback span.dist_kullback, 
+    td.pearson span.dist_pearson, td.sandelin span.dist_sandelin,
+    td.blic1 span.dist_blic1, td.blic5 span.dist_blic5, td.llr1 span.dist_llr1,
+    td.llr5 span.dist_llr5, td.evalue span.ttype_evalue, td.qvalue span.ttype_qvalue {
+  display: inline;
 }

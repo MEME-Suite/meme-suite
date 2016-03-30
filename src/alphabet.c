@@ -18,6 +18,7 @@
 
 #include <assert.h>
 #include <ctype.h>
+#include <limits.h>
 
 // The number of bytes to read per chunk of background file
 #define BG_CHUNK_SIZE 100
@@ -30,6 +31,70 @@ const char *BGFREQ_RE = "^[[:space:]]*([a-zA-Z])[[:space:]]+"
     "([+]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)[[:space:]]*$";
 
 /*
+ * Compare two symbol characters.
+ * Takes in pointers to the symbols characters.
+ * Order: letters < numbers < symbols
+ */
+int alph_sym_cmp(const void *v1, const void *v2) {
+  char c1, c2;
+  bool is_letter_1, is_letter_2, is_num_1, is_num_2;
+  c1 = *((const char*)v1);
+  c2 = *((const char*)v2);
+  // Are they letters? We want letters listed first!
+  is_letter_1 = ((c1 >= 'A' && c1 <= 'Z') || (c1 >= 'a' && c1 <= 'z'));
+  is_letter_2 = ((c2 >= 'A' && c2 <= 'Z') || (c2 >= 'a' && c2 <= 'z'));
+  if (is_letter_1) {
+    if (is_letter_2) {
+      return c1 - c2; // both are letters
+    } else {
+      return -1; // v1 is a letter (v2 is not)
+    }
+  } else if (is_letter_2) {
+    return 1; // v2 is a letter (v1 is not)
+  }
+  // Neither are letters, are they numbers? We want numbers listed before symbols!
+  is_num_1 = (c1 >= '0' && c1 <= '9');
+  is_num_2 = (c2 >= '0' && c2 <= '9');
+  if (is_num_1) {
+    if (is_num_2) {
+      return c1 - c2; // both are numbers
+    } else {
+      return -1; // v1 is a number (v2 must be a symbol)
+    }
+  } else if (is_num_2) {
+    return 1; // v2 is a number (v1 must be a symbol)
+  }
+  // both must be a symbol
+  return c1 - c2;
+}
+
+/*
+ * Compare two NUL terminated symbol strings.
+ * Order: length=1 < longest < shortest,  letters < numbers < symbols
+ */
+int alph_str_cmp(const void *v1, const void *v2) {
+  int len1, len2, i;
+  len1 = strlen((const char*)v1);
+  len2 = strlen((const char*)v2);
+  if (len1 != len2) {
+    // we want core symbols to go first, followed by ambiguous, longest to shortest
+    if (len1 == 1) {
+      return -1;
+    } else if (len2 == 1) {
+      return 1;
+    } else {
+      return len2 - len1;
+    }
+  }
+  for (i = 0; i < len1; i++) {
+    if (((const char*)v1)[i] != ((const char*)v2)[i]) {
+      return alph_sym_cmp(((const char*)v1)+i, ((const char*)v2)+i);
+    }
+  }
+  return 0;
+}
+
+/*
  * alph_dna
  * Get the built-in DNA alphabet.
  */
@@ -37,7 +102,7 @@ ALPH_T* alph_dna() {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "DNA", ALPH_FLAG_BUILTIN_DNA | ALPH_FLAG_EXTENDS_DNA);
+  alph_reader_header(factory, 1, "DNA", ALPH_FLAG_BUILTIN | ALPH_FLAG_EXTENDS_DNA);
   alph_reader_core(factory, 'A', NULL, "Adenine", 0xCC0000, 'T');
   alph_reader_core(factory, 'C', NULL, "Cytosine", 0x0000CC, 'G');
   alph_reader_core(factory, 'G', NULL, "Guanine", 0xFFB300, 'C');
@@ -81,7 +146,7 @@ ALPH_T* alph_rna() {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "RNA", ALPH_FLAG_BUILTIN_RNA | ALPH_FLAG_EXTENDS_RNA);
+  alph_reader_header(factory, 1, "RNA", ALPH_FLAG_BUILTIN | ALPH_FLAG_EXTENDS_RNA);
   // core symbols
   alph_reader_core(factory, 'A', NULL, "Adenine", 0xCC0000, '\0');
   alph_reader_core(factory, 'C', NULL, "Cytosine", 0x0000CC, '\0');
@@ -124,7 +189,7 @@ ALPH_T* alph_protein() {
   ALPH_READER_T *factory;
   ALPH_T *alphabet;
   factory = alph_reader_create();
-  alph_reader_header(factory, 1, "Protein", ALPH_FLAG_BUILTIN_PROTEIN | ALPH_FLAG_EXTENDS_PROTEIN);
+  alph_reader_header(factory, 1, "Protein", ALPH_FLAG_BUILTIN | ALPH_FLAG_EXTENDS_PROTEIN);
   alph_reader_core(factory, 'A', NULL, "Alanine", 0x0000CC, '\0');
   alph_reader_core(factory, 'R', NULL, "Arginine", 0xCC0000, '\0');
   alph_reader_core(factory, 'N', NULL, "Asparagine", 0x008000, '\0');
@@ -603,20 +668,30 @@ bool alph_equal(const ALPH_T *a1, const ALPH_T *a2) {
   if (a1 == NULL || a2 == NULL) return false;
   // An alphabet is equal to itself!
   if (a1 == a2) return true;
-  // now check that all the symbols match exactly, ignore names and colours.
+  // check that the flags are the same while ignoring the built-in flag
+  if ((a1->flags & ~ALPH_FLAG_BUILTIN) != (a2->flags & ~ALPH_FLAG_BUILTIN)) return false;
+  // check the alphabet name
+  if (strcmp(a1->alph_name, a2->alph_name) != 0) return false;
+  // now check that all the symbols match exactly
   if (a1->ncore != a2->ncore) return false;
   if (a1->nfull != a2->nfull) return false;
   if (strcmp(a1->symbols, a2->symbols) != 0) return false;
-  for (i = 1; i <= a1->ncore; i++) {
+  for (i = 0; i <= a1->nfull; i++) {
+    // check the aliases match
+    if (strcmp(a1->aliases[i], a2->aliases[i]) != 0) return false;
+    // check the names match
+    if (strcmp(a1->names[i], a2->names[i]) != 0) return false;
+    // check the colours match
+    if (a1->colours[i] != a2->colours[i]) return false;
+    // check the number of comprising symbols match
+    if (a1->ncomprise[i] != a2->ncomprise[i]) return false;
+    // check the comprising symbols match
+    for (j = 0; j < a1->ncomprise[i]; j++) {
+      if (a1->ncomprise[j] != a2->ncomprise[j]) return false;
+    }
+    // check the complement matches
     if (a1->complement[i] != a2->complement[i]) return false;
   }
-  for (; i <= a1->nfull; i++) {
-    if (a1->ncomprise[i] != a2->ncomprise[i]) return false;
-    for (j = 0; j < a1->ncomprise[i]; j++) {
-      if (a1->comprise[i][j] != a2->comprise[i][j]) return false;
-    }
-  }
-  // TODO check symbol aliases when I implement them
   return true;
 }
 
@@ -728,6 +803,21 @@ bool alph_test(ALPH_T **alpha, int position, char letter) {
     if (position > (*alpha)->ncore) return false; // position too big
     return ((*alpha)->encode2core[(uint8_t)letter] == position);
   }
+}
+
+/*
+ *  Checks the symbols against the core alphabet.
+ *  Returns true if it matches.
+ */
+bool alph_check(ALPH_T *alph, char *syms) {
+  int i, alen;
+  // test the alphabet
+  alen = strlen(syms);
+  if (alph_size_core(alph) != alen) return false;
+  for (i = 0; i < alen; i++) {
+    if (alph_index(alph, syms[i]) != i) return false;
+  }
+  return true;
 }
 
 /*
@@ -1235,148 +1325,376 @@ ARRAY_T* get_background(ALPH_T *alph, char* bg_filename) {
 }
 
 /*
- * Parse a line of the background file
+ * Create a list of symbols from an index.
  */
-static inline __attribute__((always_inline)) void bgfile_line(ALPH_T *alph, int order, STR_T *line, ARRAY_T *tuples) {
-  char *symbol;
-  char symbols[101];
-  double frequency;
-  int matches, index, symbol_index, i, ntuples;
-  // remove everything after a comment
-  for (i = 0; i < str_len(line); i++) {
-    if (str_char(line, i) == '#') {
-      str_truncate(line, i);
-      break;
+static inline __attribute__((always_inline)) char* index2chain(const char *alphabet, int index) {
+  static char *chain = NULL;
+  int i, alen, len;
+  char *sym;
+  // determine the alphabet size
+  alen = strlen(alphabet);
+  // count the length
+  len = 0;
+  for (i = index + 1; i > 0; i = (i - 1) / alen) len++;
+  // allocate space for the chain
+  chain = mm_realloc(chain, sizeof(char) * (len + 1));
+  // fill in the chain
+  for (i = index + 1, sym = chain+(len - 1); i > 0; i = ((i - 1) / alen), sym--) {
+    *sym = alphabet[(i - 1) % alen];
+  }
+  chain[len] = '\0';
+  return chain;
+}
+
+/*
+ * Constants and macros for load_markov_model_entry.
+ */
+typedef enum {
+  MKM_OK, MKM_EOF,
+  MKM_SYMS_LONG, MKM_SYMS_ERR,
+  MKM_NUM_MISSING, MKM_NUM_LONG, MKM_NUM_ERR, MKM_NUM_ZERO,
+  MKM_JUNK} MKM_RESULT;
+
+#define MKM_LOAD_MORE(eof_result) \
+    size = fread(buffer, sizeof(char), sizeof(buffer) / sizeof(char), fp); \
+    text = buffer; \
+    offset = 0; \
+    if (size == 0) { \
+      str_clear(storage); \
+      return eof_result; \
+    }
+
+/*
+ * Load the next entry from the markov model.
+ * This allows any amount of whitespace and comments of any length.
+ * Both symbols and number have a specifiable maximum buffer size.
+ * Symbols are restricted to visible ASCII.
+ * Numbers must be valid and satisify 0 <= value <= 1.
+ * There must be no trailing junk though comments are allowed at line end.
+ *
+ * Invariant:
+ * The file pointer is at the start of a line or the storage contains any
+ * characters needed for the start of the line.
+ */
+static MKM_RESULT load_markov_model_entry(FILE *fp, STR_T *storage,
+    size_t max_syms_len, STR_T *syms, size_t max_num_len, STR_T *num, double *value) {
+  char buffer[100];
+  char *text, *endptr;
+  size_t offset, size;
+  MKM_RESULT status;
+  // reset the outputs
+  str_clear(syms);
+  str_clear(num);
+  *value = -1;
+  status = MKM_OK;
+  // initially use the storage as the text source
+  size = str_len(storage);
+  text = str_internal(storage);
+  offset = 0;
+skip_whitespace:
+  // skip over whitespace
+  while (true) {
+    for (; offset < size; offset++) {
+      if (!isspace(text[offset])) {
+        if (text[offset] == '#') {
+          goto skip_comment;
+        } else {
+          goto read_syms;
+        }
+      }
+    }
+    MKM_LOAD_MORE(MKM_EOF)
+  }
+skip_comment:
+  // skip the comment
+  while (true) {
+    for (; offset < size; offset++) {
+      if (text[offset] == '\n' || text[offset] == '\r') {
+        goto skip_whitespace; // this is above
+      }
+    }
+    MKM_LOAD_MORE(MKM_EOF)
+  }
+read_syms:
+  // read symbols until whitespace, too long or an invalid symbol
+  while (true) {
+    for (; offset < size; offset++) {
+      if (isspace(text[offset])) {
+        // found the end of the symbols
+        goto skip_gap;
+      } else if (str_len(syms) >= max_syms_len) {
+        // the symbols go on for too long
+        status = MKM_SYMS_LONG;
+        goto skip_to_eol;
+      } else {
+        str_append(syms, text+offset, 1);
+        if (!(text[offset] >= '!' && text[offset] <= '~')) {
+          // Illegal symbol!
+          status = MKM_SYMS_ERR;
+          goto skip_to_eol;
+        }
+      }
+    }
+    MKM_LOAD_MORE(MKM_NUM_MISSING)
+  }
+skip_gap:
+  // skip over whitespace
+  while (true) {
+    for (; offset < size; offset++) {
+      if (!isspace(text[offset])) {
+        goto read_num;
+      } else if (text[offset] == '\n' || text[offset] == '\r') {
+        // number left unspecified!
+        status = MKM_NUM_MISSING;
+        goto skip_to_eol;
+      }
+    }
+    MKM_LOAD_MORE(MKM_NUM_MISSING)
+  }
+read_num:
+  // read number until whitespace, too long or invalid number
+  while (true) {
+    for (; offset < size; offset++) {
+      if (isspace(text[offset])) {
+        goto parse_num;
+      } else if (str_len(num) >= max_num_len) {
+        // the symbols go on for too long
+        status = MKM_NUM_LONG;
+        goto skip_to_eol;
+      } else {
+        str_append(num, text+offset, 1);
+        if (!((text[offset] >= '0' && text[offset] <= '9') ||
+              text[offset] == '.' ||
+              text[offset] == 'e' || text[offset] == 'E' ||
+              text[offset] == '+' || text[offset] == '-')) {
+          // Illegal number symbol!
+          status = MKM_NUM_ERR;
+          goto skip_to_eol;
+        }
+      }
+    }
+    // load more
+    size = fread(buffer, sizeof(char), sizeof(buffer) / sizeof(char), fp);
+    text = buffer;
+    offset = 0;
+    if (size == 0) {
+      str_clear(storage);
+      if (str_len(num) > 0) {
+        goto parse_num;
+      } else {
+        return MKM_NUM_MISSING;
+      }
     }
   }
-  // I did want to use %ms here but Mac OS doesn't support it
-  matches = sscanf(str_internal(line), " %100s %lf ", symbols, &frequency);
-  if (matches == 2) {
-    // convert the symbols into an index
-    index = 0;
-    for (symbol = symbols; *symbol; symbol++) {
-      symbol_index = alph->encode2core[(uint8_t)*symbol];
-      if (symbol_index == 0) {
-        die("The background file lists the symbol '%c' which is not "
-            "a core symbol of the %s alphabet.", *symbol, alph->alph_name);
+parse_num:
+  // found the end of the number so parse it
+  *value = strtod(str_internal(num), &endptr);
+  if (*endptr != '\0' || *value < 0 || *value > 1) {
+    status = MKM_NUM_ERR;
+    goto skip_to_eol;
+  } else if (*value == 0) {
+    status = MKM_NUM_ZERO;
+    goto skip_to_eol;
+  }
+  // check that we don't have junk before the end of line
+  while (true) {
+    for (; offset < size; offset++) {
+      if (text[offset] == '#' || text[offset] == '\n' || text[offset] == '\r') {
+        // found comment or eol
+        goto skip_to_eol;
+      } else if (!isspace(text[offset])) {
+        // found junk
+        status = MKM_JUNK;
+        goto skip_to_eol;
       }
-      index = (alph->ncore * index) + symbol_index;
     }
-    index -= 1;
-    if (frequency < 0 || frequency > 1) {
-      die("The background file lists the impossible probability %g for "
-        "the symbols %s.\n", frequency, symbols);
-    } else if (frequency == 0) {
-      die("The background file contains the symbols %s with a "
-          "probability of zero which is not supported. Regenerate your "
-          "background using pseudocounts to avoid this problem.", symbols);
-    }
-    if (index < get_array_length(tuples)) {
-      // check that we haven't already got a result for this sequence
-      if (get_array_item(index, tuples) != -1) {
-        die("The background file lists multiple entries for the same "
-            "sequence of core symbols %s.", symbols);
+    MKM_LOAD_MORE(MKM_OK)
+  }
+skip_to_eol:
+  // skip until the end of the line and return the status
+  while (true) {
+    for (; offset < size; offset++) {
+      if (text[offset] == '\n' || text[offset] == '\r') {
+        // store the unprocessed text in storage
+        // note that we have to be careful because text could point to storage!
+        if (text == buffer) {
+          str_set(storage, text+offset, size - offset);
+        } else {
+          str_delete(storage, 0, offset);
+        }
+        return status;
       }
-      set_array_item(index, frequency, tuples);
-    } else if (order < 0) {
-      // expand the tuples array to fit
-      for (ntuples = 0, i = 1; index >= ntuples; i++) {
-        ntuples += pow(alph->ncore, i);
-      }
-      resize_init_array(tuples, ntuples, -1);
-      // store the frequency
-      set_array_item(index, frequency, tuples);
     }
+    MKM_LOAD_MORE(status)
   }
 }
 
 /*
- * Create a list of symbols from an index.
+ * Load the next entry from the markov model.
+ * Exits if any errors occur.
+ * Returns true on success and false on EOF.
  */
-static inline __attribute__((always_inline)) char* bgfile_symbols(ALPH_T *alph, int index) {
-  static char *symbols = NULL;
-  int i, len, sym_index;
-  char *sym;
-  // count the length
-  len = 0;
-  for (i = index + 1; i > 0; i = (i - 1) / alph->ncore) len++;
-  // allocate space for the symbols
-  symbols = mm_realloc(symbols, sizeof(char) * (len + 1));
-  // fill in the symbols
-  for (i = index + 1, sym = symbols+(len - 1); i > 0; i = ((i - 1) / alph->ncore), sym--) {
-    sym_index = (i - 1) % alph->ncore;
-    *sym = alph_char(alph, sym_index);
+static bool load_markov_model_entry2(const char *bg_filename, FILE *fp, STR_T *storage,
+    size_t max_syms_len, STR_T *syms, size_t max_num_len, STR_T *num, double *value) {
+  switch (load_markov_model_entry(fp, storage, max_syms_len, syms, max_num_len, num, value)) {
+      case MKM_OK:
+        return true;
+      case MKM_SYMS_LONG:
+        die("Background file \"%s\" contained a symbol chain that "
+            "was excessively long.", bg_filename);
+      case MKM_SYMS_ERR:
+        die("Background file \"%s\" listed a symbol that is not in "
+            "the visible ASCII range.", bg_filename);
+      case MKM_NUM_MISSING:
+        die("Background file \"%s\" did not list a probability on "
+            "the line listing the symbol chain \"%s\".", 
+            bg_filename, str_internal(syms));
+      case MKM_NUM_LONG:
+        die("Background file \"%s\" has a probability string that "
+            "was excessively long for the symbol chain \"%s\".",
+            bg_filename, str_internal(syms));
+      case MKM_NUM_ERR:
+        die("Background file \"%s\" has a probability string "
+            "that could not be parsed as a probability for "
+            "the symbol chain \"%s\".",
+            bg_filename, str_internal(num), str_internal(syms));
+      case MKM_NUM_ZERO:
+        die("Background file \"%s\" has a probability of zero "
+            "for the symbol chain \"%s\" which is not supported. "
+            "Regenerate your background using pseudocounts to avoid "
+            "this problem.", bg_filename, str_internal(syms));
+      case MKM_JUNK:
+        die("Background file \"%s\" has junk text following the "
+            "entry for the symbol chain \"%s\".",
+            bg_filename, str_internal(syms));
+      case MKM_EOF:
+      default:
+        return false;
   }
-  symbols[len] = '\0';
-  return symbols;
+}
+
+/*
+ * Load background file frequencies into the array.
+ */
+ARRAY_T* load_markov_model_without_alph(const char *bg_filename, int *order, char **syms) {
+  FILE *fp;
+  STR_T *sym_buf, *num_buf, *line_buf;
+  double value;
+  RBTREE_T *symbols;
+  RBNODE_T *node;
+  ARRAY_T *tuples;
+  int i, alen, index, order_max, order_count;
+  uint8_t lookup[UCHAR_MAX + 1];
+  char *symbol;
+  // get the order value
+  order_max = (order != NULL ? *order: INT_MAX);
+  // setup buffers
+  sym_buf = str_create(10);
+  num_buf = str_create(50);
+  line_buf = str_create(100);
+  // open the background file
+  if (!(fp = fopen(bg_filename, "r"))) {
+    die("Unable to open background file \"%s\" for reading.\n", bg_filename);
+  }
+  // setup symbol map for order 0 bg
+  symbols = rbtree_create(alph_str_cmp, rbtree_strcpy, free, rbtree_dblcpy, free); // TODO FIXME use true alphabet symbol order
+  // read each entry of length 1
+  while (load_markov_model_entry2(bg_filename, fp, line_buf, 100, sym_buf, 100, num_buf, &value)) {
+    if (str_len(sym_buf) > 1) break;
+    if (!rbtree_make(symbols, str_internal(sym_buf), &value)) {
+      die("Background file \"%s\" contains more than one entry "
+          "for symbol chain \"%s\".", bg_filename, str_internal(sym_buf));
+    }
+  }
+  // rearrange the entries into normal alphabet order and setup the lookup
+  memset(lookup, 0, sizeof(lookup));
+  alen = rbtree_size(symbols);
+  tuples = allocate_array(alen);
+  *syms = mm_malloc(sizeof(char) * (alen + 1));
+  for (index = 0, node = rbtree_first(symbols); node != NULL; index++, node = rbtree_next(node)) {
+    char sym = ((char*)rbtree_key(node))[0];
+    (*syms)[index] = sym;
+    lookup[(uint8_t)sym] = index + 1;
+    set_array_item(index, *((double*)rbtree_value(node)), tuples);
+  }
+  (*syms)[alen] = '\0';
+  // set the order to zero so we can count it
+  if (order != NULL) *order = 0;
+  // clean up the unneeded order 0 symbol map
+  rbtree_destroy(symbols);
+  // process other entries
+  order_count = alen;
+  while (str_len(sym_buf) > 0 && (str_len(sym_buf) - 1) <= order_max) {
+    // convert the symbols into an index
+    index = 0;
+    for (symbol = str_internal(sym_buf); *symbol; symbol++) {
+      int symbol_index = lookup[(uint8_t)*symbol];
+      if (symbol_index == 0) {
+        die("Background file \"%s\" lists the symbol '%c' which is not "
+            "a previously defined symbol.", bg_filename, *symbol);
+      }
+      index = (alen * index) + symbol_index;
+    }
+    index -= 1;
+    // check if we need to expand the tuples to set the chain probability
+    if (index >= get_array_length(tuples)) {
+      // scan the last order to make sure it was all set
+      for (i = get_array_length(tuples) - order_count; i < get_array_length(tuples); i++) {
+        if (get_array_item(i, tuples) == -1) {
+          die("Background file \"%s\" does not list a probability for the "
+              "symbol chain \"%s\".", bg_filename,  index2chain(*syms, i));
+        }
+      }
+      // calculate how much we must expand the tuples by
+      order_count *= alen;
+      // check that the new item will fit in the expanded array
+      if (index >= (get_array_length(tuples) + order_count)) {
+        die("Background file \"%s\" does not list all shorter chains "
+            "before \"%s\".", bg_filename, str_internal(sym_buf));
+      }
+      // expand the array
+      resize_init_array(tuples, get_array_length(tuples) + order_count, -1);
+      // increment the order
+      if (order != NULL) *order += 1;
+    } else if (get_array_item(index, tuples) != -1) {
+      die("Background file \"%s\" has a repeated definition of the "
+          "symbol chain \"%s\".", bg_filename, str_internal(sym_buf));
+    }
+    // store the probability
+    set_array_item(index, value, tuples);
+    // read the next value
+    load_markov_model_entry2(bg_filename, fp, line_buf, 100, sym_buf, 100, num_buf, &value);
+  }
+  // scan the last order to make sure it was all set
+  for (i = get_array_length(tuples) - order_count; i < get_array_length(tuples); i++) {
+    if (get_array_item(i, tuples) == -1) {
+      die("Background file \"%s\" does not list a probability for the "
+          "symbol chain \"%s\".", bg_filename,  index2chain(*syms, i));
+    }
+  }
+  // clean up
+  str_destroy(line_buf, false);
+  str_destroy(sym_buf, false);
+  str_destroy(num_buf, false);
+  // return the background
+  return tuples;
 }
 
 /*
  * Load background file frequencies into the array.
  */
 ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename) {
+  char *syms;
   ARRAY_T *tuples;
-  int ntuples, i, offset, order_val;
-  size_t size;
-  FILE *fp;
-  char buffer[100];
-  STR_T *line;
-  // calculate how many different counts we need for this order model
-  order_val = (order != NULL ? *order : -1);
-  if (order_val >= 0) {
-    for (i = 0, ntuples = 0; i <= order_val; i++) ntuples += pow(alph->ncore, i+1);
+  syms = NULL;
+  tuples = load_markov_model_without_alph(bg_filename, order, &syms);
+  if (alph == NULL || alph_check(alph, syms)) {
+    free(syms);
+    return tuples;
   } else {
-    ntuples = alph->ncore;
+    die("Background file \"%s\" is not the %s alphabet as it contained the symbols \"%s\".", bg_filename, alph_name(alph), syms);
+    return NULL; // make the compiler happy.
   }
-  // allocate the storage for the tuples
-  tuples = allocate_array(ntuples);
-  // initialise the counts to -1 so we know if any are missing
-  init_array(-1, tuples);
-  // read lines from the file
-  if (!(fp = fopen(bg_filename, "r"))) {
-    die("Unable to open background file \"%s\" for reading.\n", bg_filename);
-  }
-  // allocate a line buffer
-  line = str_create(100);
-  while (!feof(fp)) {
-    size = fread(buffer, sizeof(char), sizeof(buffer) / sizeof(char), fp);
-    offset = 0;
-    while (offset < size) {
-      for (i = offset; i < size; i++) {
-        if (buffer[i] == '\n' || buffer[i] == '\r') break;
-      }
-      // append portion up to the new line or end of buffer 
-      str_append(line, buffer+offset, i - offset);
-      offset = i;
-      // read more if we haven't seen a newline
-      if (offset == size) break;
-      // skip over newline characters
-      for (; i < size; i++) {
-        if (buffer[i] != '\n' && buffer[i] != '\r') break;  
-      }
-      offset = i;
-      // process the line
-      bgfile_line(alph, order_val, line, tuples);
-      str_clear(line);
-    }
-  }
-  // process the final line
-  if (str_len(line) > 0) bgfile_line(alph, order_val, line, tuples);
-  str_clear(line);
-  str_destroy(line, false);
-  // check that all tuples were set
-  for (i = 0; i < get_array_length(tuples); i++) {
-    if (get_array_item(i, tuples) == -1) {
-      die("The background file does not contain an entry for the"
-          " symbol sequence %s.", bgfile_symbols(alph, i));
-    }
-  }
-  if (order_val < 0) {
-    // determine from the array size what order we actually used
-    for (i = get_array_length(tuples), order_val = -1; i > 0; i = (i - 1) / alph->ncore) order_val++;
-  }
-  if (order != NULL) *order = order_val;
-  return tuples;
 }
 
 /*
@@ -1713,7 +2031,9 @@ XLATE_T* xlate_dna2protein() {
   xlate_reader_add(reader, "TAT", "Y");
   xlate_reader_add(reader, "TAC", "Y");
   // Stop codon (Ochre) "TAA"
+  //xlate_reader_add(reader, "TAA", "*");
   // Stop codon (Amber) "TAG"
+  //xlate_reader_add(reader, "TAG", "*");
   // Histidine
   xlate_reader_add(reader, "CAT", "H");
   xlate_reader_add(reader, "CAC", "H");
@@ -1736,6 +2056,7 @@ XLATE_T* xlate_dna2protein() {
   xlate_reader_add(reader, "TGT", "C");
   xlate_reader_add(reader, "TGC", "C");
   // Stop codon (Opal) "TGA"
+  //xlate_reader_add(reader, "TGA", "*");
   // Tryptophan
   xlate_reader_add(reader, "TGG", "W");
   // Arginine
@@ -1756,8 +2077,16 @@ XLATE_T* xlate_dna2protein() {
   xlate_reader_add(reader, "GGG", "G");
   // do final calcualtions
   xlate_reader_done(reader);
+  // print warnings and errors
+  while (xlate_reader_has_message(reader)) {
+    PARMSG_T *msg;
+    msg = xlate_reader_next_message(reader);
+    parmsg_print(msg, stderr);
+    parmsg_destroy(msg);
+  }
   // get the translator
   translator = xlate_reader_translator(reader);
+  if (translator == NULL) die("Failed to create DNA to protein translator!");
   xlate_reader_destroy(reader);
   alph_release(dna_alph);
   alph_release(protein_alph);

@@ -27,8 +27,11 @@
       <p>Scan a DNA multiple sequence alignment for occurrences of given
       motifs, taking into account the phylogenetic tree relating the
       sequences. Any sequences containing nothing but gaps are removed from
-      the alignment. Read about the <a href="#algorithm">algorithm</a> for
-      more details.</p>
+      the alignment. 
+      <code>motiph</code> supports several evolutionary models that it uses to compute
+      the score for aligning the motif to each possible region of the
+      multiple alignment.
+      Read about the <a href="#algorithm">algorithm</a> for more details.</p>
     </div>
 
     <h3>Input</h3>
@@ -44,7 +47,7 @@
 
       <h4>Tree File</h4>
       <div class="indent">
-        <p>a phylogenetic tree in 
+        <p>A phylogenetic tree in 
         <a href="http://evolution.genetics.washington.edu/phylip/newicktree.html"
         >Phylip Newick</a> format. This tree may contain additional species
         not represented in the alignment.</p>
@@ -58,11 +61,19 @@
 
     <h3>Output</h3>
     <div class="indent">
-      <p>The output is in
-      <a href="http://www.sanger.ac.uk/resources/software/gff/spec.html">GFF</a> format
-      with the forward and reverse scores listed as separate features. The
-      scores are the <i>p</i>-values for the observed alignment columns in the
-      motif sized windows.</p>
+      <p>Output is created as a table in HTML (.html) and text (.txt) formats. 
+      Each line in the table represents a match of the motif to a "window" in the alignment.
+      Matches to the motif and its reverse complement are listed separately.
+      The output columns contain the motif name, the alignment name, the start position of the match
+      in the alignment, the end position of the match,
+      the match score, the match <i>p</i>-value, the match <i>q</i>-value, 
+      and the matched portion of the first sequence in the alignment, respectively.
+      </p>
+      <p>
+      Output is also created in 
+      <a href="http://www.sanger.ac.uk/resources/software/gff/spec.html">GFF</a> format (.gff)
+      and in CISML (.xml) format.
+      </p>
     </div>
     <h3>Options</h3>
     <div class="indent">

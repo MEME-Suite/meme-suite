@@ -28,16 +28,17 @@ MemeMenu.last_modified_timestamps = {};
 MemeMenu.base = (
   function (filename) {
     var scripts, i, src, src_l, script_l;
+    var parser = document.createElement('a');
     // get all the scripts
     scripts = document.getElementsByTagName('script');
     // try the last script first, as unless this is
     // deferred then it will be the correct one!
     for (i = scripts.length - 1; i >= 0; --i) {
-      src = scripts[i].src;
-      src_l = src.length;
+      parser.href = scripts[i].src;
+      src_l = parser.protocol.length + 2 + parser.host.length + parser.pathname.length;
       fn_l = filename.length;
-      if (src.substr(src_l - fn_l) === filename) {
-        return src.substr(0, src_l - fn_l);
+      if (parser.href.substr(src_l - fn_l, fn_l) === filename) {
+        return parser.href.substr(0, src_l - fn_l);
       }
     }
   }
@@ -75,7 +76,7 @@ MemeMenu.load = function (e) {
     // unlike the other files this is relative to the html file
     var path_script= document.createElement('script');
     path_script.type= 'text/javascript';
-    path_script.src= 'js/menu-path.js';
+    path_script.src= MemeMenu.base + 'menu-path.js';
     head.appendChild(path_script);
   }
 
@@ -755,20 +756,21 @@ MemeMenu.make_notification = function(last_updated_date, message, cookie_name, i
   notice_area.setAttribute("data-cookie-name", cookie_name);
   _body.appendChild(notice_area);
   notice_box = document.createElement("div");
-  notice_box.className = "notice";
+  notice_box.className = "notice_box";
   notice_area.appendChild(notice_box);
-  dismiss_button = document.createElement("div");
-  dismiss_button.className = "notice_dismiss_button";
-  dismiss_button.appendChild(document.createTextNode("Hide this message"));
-  dismiss_button.addEventListener("click", MemeMenu.remove_notification, false);
-  notice_box.appendChild(dismiss_button);
   timestamp = document.createElement("div");
   timestamp.className = "notice_timestamp";
   timestamp.appendChild(document.createTextNode("Posted: "));
   timestamp.appendChild(document.createTextNode(last_updated_date.toLocaleString()));
   notice_box.appendChild(timestamp);
+  dismiss_button = document.createElement("div");
+  dismiss_button.className = "notice_dismiss_button";
+  dismiss_button.appendChild(document.createTextNode("\u2715"));
+  dismiss_button.addEventListener("click", MemeMenu.remove_notification, false);
+  notice_box.appendChild(dismiss_button);
   converter = new Markdown.Converter();
-  notice = document.createElement("span");
+  notice = document.createElement("div");
+  notice.className = "notice";
   notice.innerHTML = converter.makeHtml(message);
   notice_box.appendChild(notice);
 }
@@ -791,7 +793,7 @@ MemeMenu.remove_notification = function(e) {
   // Calculate a date when unimportant messages are shown again.
   // This is calculated relative to the time we think it is, as it
   // is our browser which will be throwing away the cookies.
-  expiry = new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000)); // 1 month
+  expiry = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000)); // 1 week
   // note that cookies for important messages always expire with the session
   document.cookie = cookie_name + "=" + timestamp.getTime() + 
     (important ? "" : "; expires=" + expiry.toGMTString()) +  "; path=/";

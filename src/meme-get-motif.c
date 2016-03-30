@@ -34,8 +34,7 @@ static void usage(char *format, ...) {
   va_list argp;
 
   char *usage = 
-    "Usage:\n" 
-    "    meme-get-motif [options] [<MEME file>]\n"
+    "Usage: meme-get-motif [options] [<MEME file>]\n"
     "Options:\n"
     "    -id <id>       id of motif to extract from the MEME file\n"
     "    -a             match alternate id instead of id\n"

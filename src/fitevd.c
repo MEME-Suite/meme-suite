@@ -1127,9 +1127,9 @@ static EVD_SET ml_evd(
     double frac = 1.0-(maxscores+0.0)/n;  /* fraction to sample */
     score_set.n = 0;        /* empty list of scores */
     score_set.scores = NULL;      /* initialize score list */
-    srand48(0);          /* init rn generator */
+    srand_mt(0);          /* init rn generator */
     for (i=0; i<n; i++) {       /* subsample scores */
-      if (drand48() >= frac) {      /* use this score */
+      if (drand_mt() >= frac) {      /* use this score */
   if (score_set.n % BLKSIZ == 0) { 
     mm_resize(score_set.scores, score_set.n + BLKSIZ, SCORE);
   }
@@ -1935,7 +1935,7 @@ int main(int argc, char **argv)
     usage:
     fprintf(
       stderr,
-      "USAGE: fitevd <q> [options]\n\n"
+      "Usage: fitevd <q> [options]\n\n"
     );
     fprintf(stderr, "\t<q>\t\tquery length; ignored for EXP and GCEXP\n");
     fprintf(

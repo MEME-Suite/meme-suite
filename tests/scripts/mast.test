@@ -16,7 +16,7 @@ foreach my $dset (@datasets) {
     &test('mast'.$counter, '',
       'mast', '',
       [$meme_file, $database, 
-        '-oc', $out_dir, '-nohtml', '-nostatus'],
+        '-oc', $out_dir, '-nostatus'],
       [
         {
           output => catfile($out_dir, 'mast.xml'),
@@ -28,11 +28,11 @@ foreach my $dset (@datasets) {
     );
     $counter++;
     if ($dset eq 'adh') {
-      my $seq = 'mini-drosoph.s';
+      my $seq = 'mini-drosoph';
       $out_dir = catdir('results', 'mast'.$counter);
       &test('mast'.$counter, '',
-        'mast', catfile('common', $seq),
-        [$meme_file, '-', '-oc', $out_dir, '-nohtml', '-nostatus', 
+        'mast', catfile('common', $seq . '.s'),
+        [$meme_file, '-', '-oc', $out_dir, '-nostatus', 
           '-df', 'stdin', '-dna', '-seqp'],
         [
           {
@@ -47,4 +47,3 @@ foreach my $dset (@datasets) {
     }
   }
 }
-

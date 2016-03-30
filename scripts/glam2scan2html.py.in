@@ -32,8 +32,8 @@ print '</head>'
 print '<body>'
 print '<h1>GLAM2SCAN</h1>'
 print '<p style="font-family: monospace">', version, '<br><pre>', commandline, '</pre></p>'
-print '<p>If you use this program in your research, please cite:<b> \
-MC Frith, NFW Saunders, B Kobe, TL Bailey, &quot;Discovering sequence motifs with arbitrary insertions and deletions&quot;, PLoS Computational Biology, <b>4</b>(5):e1000071, 2008.\
+print '<p><b>If you use this program in your research, please cite:</b> \
+MC Frith, NFW Saunders, B Kobe, TL Bailey, &quot;Discovering sequence motifs with arbitrary insertions and deletions&quot;, <i>PLoS Computational Biology</i>, <b>4</b>(5):e1000071, 2008. \
 <a href="http://www.ploscompbiol.org/article/info:doi/10.1371/journal.pcbi.1000071">\
 [full text]</a></b></p>'
 print '<table>'

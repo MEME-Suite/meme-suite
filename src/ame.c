@@ -104,6 +104,7 @@ static char * my_strdup(const char *s1); // returns "" string if passed a NULL p
  *************************************************************************/
 
 void rsc_set_defaults() {
+  default_args.alph_filename = NULL;
   default_args.bg_filename = NULL;
   default_args.outputdir = default_output_dirname;
   default_args.bg_format = MOTIF_BG;
@@ -260,8 +261,9 @@ static void final_print_results () {
 
 
 void rsc_getopt(int argc, char *argv[]) {
-  const int num_options = 25; // change this if the number of options changes
+  const int num_options = 26; // change this if the number of options changes
   cmdoption const motif_scan_options[] = {
+    {"xalph", REQUIRED_VALUE},
     {"control", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"bgformat", REQUIRED_VALUE},
@@ -309,7 +311,9 @@ void rsc_getopt(int argc, char *argv[]) {
     if (args.verbose >= HIGHER_VERBOSE) {
       fprintf(stderr, "ame Option: %s - %s\n",option_name, option_value);
     }
-    if (strcmp(option_name, "control") == 0) {
+    if (strcmp(option_name, "xalph") == 0) {
+      args.alph_filename = option_value;
+    } else if (strcmp(option_name, "control") == 0) {
       args.control_filename = option_value;
     } else if (strcmp(option_name, "bgfile") == 0) {
       args.bg_filename = option_value;
@@ -588,7 +592,7 @@ const char* rsc_get_usage() {
   // Define the usage message.
   //TODO: sprintf in default values
   return
-    "USAGE: ame [options] <sequence file> <motif file>+\n"
+    "Usage: ame [options] <sequence file> <motif file>+\n"
     "	  <sequence file> sorted sequences in FASTA format\n"
     "	  <motif> 	  motifs in MEME format\n"
     "\n"
@@ -634,24 +638,44 @@ void rsc_load_motifs() {
   int *db_sizes;
   char *bg_src;
   ALPH_T *alph;
-  BOOLEAN_T use_rc = FALSE;
+  BOOLEAN_T use_rc;
 
   db_sizes = malloc(sizeof(int) * args.number_motif_files);
   before_count = 0;
 
-  switch (args.bg_format) {
-    case UNIFORM_BG:
-      bg_src = "--uniform--";
-      break;
-    case MOTIF_BG:
-      bg_src = "--motif--";
-      break;
-    case FILE_BG:
-      bg_src = args.bg_filename;
-      break;
-    default:
-      die("Illegal bg_format value.\n");
-      bg_src = NULL; // make compiler happy
+  if (args.alph_filename != NULL) {
+    alph = alph_load(args.alph_filename, true);
+    if (alph == NULL) exit(EXIT_FAILURE);
+    switch (args.bg_format) {
+      case MOTIF_BG:
+        fprintf(stderr, "Warning, can't use motif background when converting motif alphabet.\n");
+        args.bg_format = UNIFORM_BG; // can't use motif bg with alphabet
+      case UNIFORM_BG:
+        motifs.bg_freqs = get_uniform_frequencies(alph, NULL);
+        break;
+      case FILE_BG:
+        motifs.bg_freqs = get_file_frequencies(alph, args.bg_filename);
+        break;
+      default:
+        die("Illegal bg_format value.\n");
+    }
+    bg_src = NULL; // make compiler happy
+  } else {
+    alph = NULL;
+    switch (args.bg_format) {
+      case UNIFORM_BG:
+        bg_src = "--uniform--";
+        break;
+      case MOTIF_BG:
+        bg_src = "--motif--";
+        break;
+      case FILE_BG:
+        bg_src = args.bg_filename;
+        break;
+      default:
+        die("Illegal bg_format value.\n");
+        bg_src = NULL; // make compiler happy
+    }
   }
 
   // write motif dbs to html data section
@@ -662,12 +686,16 @@ void rsc_load_motifs() {
   read_motifs = arraylst_create();
   for (i = 0; i < args.number_motif_files; i++) {
     mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
-    if (i == 0) mread_set_bg_source(mread, bg_src);
-    else mread_set_background(mread, motifs.bg_freqs);
+    if (alph != NULL) {
+      mread_set_conversion(mread, alph, motifs.bg_freqs);
+    } else {
+      if (i == 0) mread_set_bg_source(mread, bg_src);
+      else mread_set_background(mread, motifs.bg_freqs);
+    }
     mread_set_pseudocount(mread, args.pseudocount);
 
     mread_load(mread, read_motifs);
-    if (i == 0) motifs.bg_freqs = mread_get_background(mread);
+    if (motifs.bg_freqs == NULL) motifs.bg_freqs = mread_get_background(mread);
 
     mread_destroy(mread);
     // keep track of the motif counts
@@ -683,9 +711,9 @@ void rsc_load_motifs() {
   // finish writing motif dbs
   jsonwr_end_array_value(args.json_output);
   // write background to json data
-  alph = (arraylst_size(read_motifs) > 0 ? 
-      get_motif_alph((MOTIF_T*)arraylst_get(0, read_motifs)) : 
-      NULL);
+  if (alph == NULL && arraylst_size(read_motifs) > 0) {
+    alph = get_motif_alph((MOTIF_T*)arraylst_get(0, read_motifs));
+  }
   jsonwr_property(args.json_output, "alphabet");
   alph_print_json(alph, args.json_output);
   jsonwr_property(args.json_output, "background");
@@ -706,7 +734,7 @@ void rsc_load_motifs() {
 
   // Add reverse complement motifs, interleaving with originals.
   // Check if alphabet uses RCs:
-  use_rc = TRUE; 	// FIXME for alphabet handling
+  use_rc = alph_has_complement(alph);
   if (use_rc) {
     add_reverse_complements(read_motifs);        
     motifs.revcomp = TRUE;
@@ -946,7 +974,7 @@ void rsc_scan_sequences() {
             &motifs.pssms[adj_motif_index],
             use_rc ? &motifs.pssms[adj_motif_index+1] : NULL,
             NULL, NULL, //no need to pass odds
-            args.scoring, 0, TRUE,
+            args.scoring, 0, use_rc,
             scaled_pvalue_threshold, motifs.bg_freqs);
       } else { 
         results[i][j] = ramen_sequence_scan(sequence, 
@@ -955,7 +983,7 @@ void rsc_scan_sequences() {
             NULL, NULL, //no need to pass pssm	
             motifs.odds[adj_motif_index],
             use_rc ? motifs.odds[adj_motif_index+1] : NULL,
-            args.scoring, 0, TRUE,
+            args.scoring, 0, use_rc,
             0, motifs.bg_freqs);
 
         if (TRUE == args.linreg_normalise) {

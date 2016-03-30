@@ -1,25 +1,6 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.2  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.1.1.1.4.2  2006/01/26 09:16:27  tbailey
- * Rename local function getline() to getline2() to avoid conflict with
- * function defined in stdio.h.
- *
- * Revision 1.1.1.1.4.1  2006/01/24 20:44:08  nadya
- * update copyright
- *
- * Revision 1.1.1.1  2005/07/29 00:22:18  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /************************************************************************
 *       Copyright                                                       *
-*       (1999-2006) The Regents of the University of California.        *
+*       (1999-2015) The Regents of the University of California.        *
 *       All Rights Reserved.                                            *
 *       Author: Timothy L. Bailey
 *                                                                       *
@@ -81,6 +62,7 @@ typedef struct distr {
 } DISTR;
 static int ndistrs = -1;        /* largest N for which distr known */
 static DISTR *distrs = NULL;    /* array of distributions for N = [1..ndistrs]*/
+static ARRAY_T *dd = NULL;      // alphabet distribution
 
 /************************************************************************/
 /*
@@ -97,7 +79,7 @@ void init_llr_pv_tables(
   int min,                              /* minimum number of sites */
   int max,                              /* maximum number of sites */
   int alength,                          /* alphabet length */
-  ARRAY_T *back,                         /* background frequencies */
+  ARRAY_T *back,                        /* background frequencies */
   BOOLEAN pal                           /* sites are palindromes */
 )
 {
@@ -169,7 +151,7 @@ void init_llr_pv_tables(
 /******************************************************************************/
 double *llr_distr(
   int A,                                /* dimension of discrete distribution */
-  ARRAY_T *dd,                           /* discrete distribution */
+  ARRAY_T *dd,                          /* discrete distribution */
   int N,                                /* number of samples */
   int desired_range,                    /* desired range for scaled LLR */
   double frac,                          /* fraction of scores to use */
@@ -182,7 +164,6 @@ double *llr_distr(
   int n;                                /* index over samples */
   int k;                                /* other index */
   int I;                                /* LLR */
-  double dd_sum;                        /* sum of dd */
   int **IP;                             /* I'_i[n] */
   int *minI=NULL;                       /* minimum intermediate value of I */
   int *maxI=NULL;                       /* maximum intermediate value of I */
@@ -198,10 +179,6 @@ double *llr_distr(
   create_2array(logP, double, A, N+1);
   Resize(minI, N+1, int);
   Resize(maxI, N+1, int);
-
-  /* make sure distribution sums to 1.0 and has no 0's */
-  for (i=dd_sum=0; i<A; i++) dd_sum += get_array_item(i, dd) + EPSILON;
-  for (i=0; i<A; i++) set_array_item(i, (get_array_item(i, dd) + EPSILON)/dd_sum, dd);
 
   /* compute N! */
   logNfact = 0;
@@ -499,7 +476,7 @@ double get_llr_pv(
   int range,                            /* desired range for resolution */
   double frac,                          /* speedup factor */
   int alength,                          /* length of alphabet */
-  ARRAY_T *dd                            /* alphabet frequency distribution */
+  ARRAY_T *back                            /* alphabet frequency distribution */
 )
 {
   int i, N;
@@ -510,6 +487,15 @@ double get_llr_pv(
   double alpha;                         /* scale factor used */
 
   if (n<=1) return 0.0;                 /* only one site p-value = 1.0 */
+
+  // Adjust the background distribution to make sure it
+  // sums to 1 and has no 0's if first time called.
+  if (ndistrs == -1) {
+    double dd_sum;			/* sum of dd */
+    dd = allocate_array(alength);	// adjusted distribution
+    for (i=dd_sum=0; i<alength; i++) dd_sum += get_array_item(i, back) + EPSILON;
+    for (i=0; i<alength; i++) set_array_item(i, (get_array_item(i, back) + EPSILON)/dd_sum, dd);
+  }
 
   /* return geometric mean if N is not integral */
   if ( (n0=floor(n)) != (n1=ceil(n)) )
@@ -627,7 +613,7 @@ int main(
   int A=0;                              /* length of alphabet */
   char *ffreq=NULL;                     /* name of frequency file */
   FILE *ffile;                          /* frequency file */
-  ARRAY_T *dd = NULL;                    /* discrete distribution */
+  ARRAY_T *back = NULL;                   /* discrete distribution */
   char *alphabet = NULL;                /* alphabet */
   int N=2, minN=0, maxN=0;              /* number of observations */
   int w=1;                              /* maximum width of alignment */
@@ -689,7 +675,7 @@ int main(
 
   /* get alphabet and frequencies */
   ffile = fopen(ffreq, "r"); 
-  dd = allocate_array(A);
+  back = allocate_array(A);
   Resize(alphabet, A, char);
   i = 0;
   while ((line = getline2(ffile))) {
@@ -698,17 +684,17 @@ int main(
     if (line[0] == '#') continue;               /* skip comments */
     if (sscanf(line, "%c %lf", &c, &f) != 2) break;
     alphabet[i] = c;
-    set_array_item(i, f, dd);
+    set_array_item(i, f, back);
     myfree(line);
     i++;
   }
   if (i != A) {
     fprintf(stderr, "%d frequencies were found; %d were expected.\n", i,A);
-    for (j=0; j<i; j++) printf("%c %f\n", alphabet[j], get_array_item(j, dd));
+    for (j=0; j<i; j++) printf("%c %f\n", alphabet[j], get_array_item(j, back));
     exit(1);
   }
   printf("# Alphabet frequency distribution:\n");
-  for (j=0; j<A; j++) printf("# %c %f\n", alphabet[j], get_array_item(j, dd));
+  for (j=0; j<A; j++) printf("# %c %f\n", alphabet[j], get_array_item(j, back));
 
   /* get distribution and print it */
   for (n=minN; n<=maxN; n++) {                  /* number of observations */
@@ -716,13 +702,13 @@ int main(
     printf("# desired range %d\n", range);
 
     /* get the distribution set */
-    get_llr_pv(0, (double) n, w, range, frac, A, dd);
+    get_llr_pv(0, (double) n, w, range, frac, A, back);
     double alpha = distrs[n].alpha;
     printf("# alpha %f\n", alpha);
 
     /* get the check distribution */
     if (n <= brute_maxN) { 
-      p2 = brute(A, dd, n, range, alpha); 
+      p2 = brute(A, back, n, range, alpha); 
       pv2 = cdf(p2, range);
     }
 

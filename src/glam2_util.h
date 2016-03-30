@@ -177,4 +177,6 @@ unsigned xatou(const char *s);
 /* Writes c to stream n times (n must be >= 0): returns c or EOF on error */
 int put_pad(int c, int n, FILE *stream);
 
+inline void report_external_failure(const char *prog, int status);
+
 #endif

@@ -3,8 +3,8 @@
         Likelihood and entropy functions.
 */
 /**********************************************************************/
- // 7-14-00 tlb; use back for rentropy 
- // 6-23-00 tlb; add Ev objective function 
+// 7-14-00 tlb; use back for rentropy 
+// 6-23-00 tlb; add Ev objective function 
 
 #ifdef lrt_standalone
 #define DEFINE_GLOBALS
@@ -52,9 +52,18 @@ double get_log_sig(
 {
   double log_pv; // log of p-value 
   double log_sig = 0; // return value 
+  ARRAY_T *back = dataset->back;
+  BOOLEAN classic = dataset->objfun == Classic;
 
-  log_pv = log_qfast(w, -score); // p-value of product of p-values 
+  if (classic) {
+    log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
+  } else if (dataset->objfun == NC) {
+    log_pv = get_llr_pv(score, wN, w, LLR_RANGE, 1, alph_size_core(dataset->alph), back);
+  } else {
+    log_pv = -score;
+  }
 
+  // Get the E-value.
   if (N) { // use E-value of alignment 
     log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
   } else { // use p-value of alignment 
@@ -93,8 +102,9 @@ void calc_entropy (
   double max_ic = log2(alph_size_core(dataset->alph)); // maximum IC per column
   //double e = (alength-1) / (2 * LOG(2) * N);  // small sample correction
   double ic = 0;                                // "corrected" IC
+  BOOLEAN classic = dataset->objfun == Classic;
 
- // calculate the relative entropy of each column in motif 
+  // calculate the relative entropy of each column in motif 
   model->llr = log_pop = 0;
   for (i=0; i<w; i++) { // position 
     double llr; // log likelihood ratio of column 
@@ -112,15 +122,19 @@ void calc_entropy (
     llr = N * rentropy[i]; // log likelihood ratio 
     RND(llr, RNDDIG, llr); // round to RNDDIG places 
     model->llr += llr; // llr for model 
-    log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alph_size_core(dataset->alph), back);
+    if (classic) {
+      log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alph_size_core(dataset->alph), back);
+    }
     rentropy[i] /= LOG(2);
     // ic += MAX(0, (max_ic - (H + e)));
     ic += max_ic - H;
   } // position in motif 
 
- // compute the log E-value of the motif 
-  model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
-    model->pal, dataset);
+  // compute the log E-value of the motif 
+  if (classic) {
+    model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
+      model->pal, dataset);
+  }
 
   model->rel = (ent - rel)/w; // compute rel. entropy/col 
 

@@ -2,7 +2,7 @@
 # Test mhmms with --maxseqs option (r1635)
 &test('mhmms1', 'test --maxseqs option',
   'mhmms', '',
-  ['--maxseqs', 3, '--quiet', 'mhmm/crp0.linear.mhmm', 'common/crp0.fasta'],
+  ['--maxseqs', 3, '--quiet', 'mhmm/crp0.linear.mhmm', 'common/crp0.s'],
   [{output => '-', reference => 'mhmms/r1635.maxseqs.mhmms', type => 'text'}],
   'results/mhmms1'
 );

@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
 *       MEME++                                                         *
-*       Copyright 1995, The Regents of the University of California    *
+*       Copyright 1995-2015, The Regents of the University of California    *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
@@ -111,7 +111,8 @@ MODEL *create_model(
   MOTYPE mtype, // type of model 
   bool invcomp, // use inv comp strand  
   int max_w, // maximum width of motif 
-  ALPH_T *alph // length of alphabet 
+  ALPH_T *alph, // alphabet 
+  OBJTYPE objfun // MEME objective function
 )
 {
   MODEL *model = (MODEL *) mymalloc(sizeof(MODEL));
@@ -132,6 +133,8 @@ MODEL *create_model(
   model->cons0[0] = 0;
 
   model->iter = 0;
+  model->objfun = objfun;
+
   return model;
 }
 
@@ -190,6 +193,7 @@ void copy_model(
   m2->iter = m1->iter; 
   m2->iseq = m1->iseq;
   m2->ioff = m1->ioff;
+  m2->objfun = m1->objfun;
 } // copy_model 
 
 /**********************************************************************/
@@ -418,7 +422,7 @@ int get_pred_sites (
   }
 
   // The maxima in pY indicate the sites that would be predicted by the seed:
-  int n_maxima = get_max(mtype, dataset, w, psites, ic, true);
+  int n_maxima = get_max(mtype, dataset, false, w, psites, ic, true);
 
   return n_maxima;
 }

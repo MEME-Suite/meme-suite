@@ -128,12 +128,12 @@ DEXTERN(char *, __crash_x__, NULL);
 */
 #define RNDDIG 14
 #define RND(x, d, y) {							\
-  if (x > 0) {								\
+  if ((x) > 0) {							\
     double _z_ = pow(10.0, ceil((d)-1-mylog10(x)));			\
     y = rint(_z_*(x))/_z_;						\
-  } else if (x < 0) {							\
-    double _z_ = pow(10.0, ceil((d)-1-mylog10(-x)));			\
-    y = -rint(_z_*(-x))/_z_;						\
+  } else if ((x) < 0) {							\
+    double _z_ = pow(10.0, ceil((d)-1-mylog10(-(x))));			\
+    y = -rint(_z_*(-(x)))/_z_;						\
   } else {								\
     y = 0;								\
   }									\

@@ -1071,6 +1071,13 @@ void set_matched_element_start(MATCHED_ELEMENT_T* matched_element, int newstart)
 int get_matched_element_stop(MATCHED_ELEMENT_T* matched_element);
 
 /**********************************************************************
+  set_matched_element_stop
+
+  sets the stop member from a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_stop(MATCHED_ELEMENT_T* element, int newstop);
+
+/**********************************************************************
   set_matched_element_score
 
   Sets the score member in a cisml matched_element object.
@@ -1304,7 +1311,7 @@ void print_cisml_scanned_sequence_end(FILE *out);
  *   print_namespace will determine whether or not the standard name
  *   				space will be written
  *********************************************************************/
-void print_full_results(
+bool print_full_results(
   CISML_T *cisml,
   char *output_dirname,
   char *xml_filename,
@@ -1322,7 +1329,7 @@ void print_full_results(
  *   fimo.txt which uses plain text with tab-delimited columns
  *   fimo.gff which uses the gff file format.
  *********************************************************************/
-void print_cisml_as_text(CISML_T *cisml);
+bool print_cisml_as_text(CISML_T *cisml);
 
 /**********************************************************************
   read_cisml

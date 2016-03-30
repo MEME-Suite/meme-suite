@@ -16,15 +16,18 @@ function register_component(id, element, controler) {
 
 function check() {
   "use strict";
-  var alphabet;
-  if (sequences != null) {
-    if (!sequences.check()) return false;
-    alphabet = sequences.get_alphabet();
-  } else {
-    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+  var alphs = null;
+  if (primary_motif != null) {
+    if (!primary_motif.check(alphs)) return false;
+    if (alphs == null) alphs = primary_motif.get_alphabets();
   }
-  if (primary_motif != null && !primary_motif.check(alphabet)) return false;
-  if (secondary_motifs != null && !secondary_motifs.check(alphabet)) return false;
+  if (sequences != null) {
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
+  }
+  if (secondary_motifs != null) {
+    if (!secondary_motifs.check(alphs, true)) return false;
+  }
   if (!check_job_details()) return false;
   return true;
 }

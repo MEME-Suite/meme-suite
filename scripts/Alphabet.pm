@@ -608,6 +608,19 @@ sub get_syms {
 }
 
 #
+# Returns a scalar, which is the concatenation of all the
+# core symbols of the alphabet.
+#
+sub get_core {
+    my $self = shift;
+    my $core_syms;
+    foreach my $sym (split(//, $self->get_syms())) {
+        $core_syms .= $sym if ($self->is_core($sym));
+    }
+    return $core_syms;
+}
+
+#
 # Returns a dictionary containing the core symbols that
 # each ambiguity code of the alphabet is composed of.
 #
@@ -863,6 +876,12 @@ sub is_dna {
   return $self->{cached_is_dna};
 }
 
+sub is_rna {
+  my $self = shift;
+  $self->{cached_is_rna} = $self->equals(&rna()) unless defined $self->{cached_is_rna};
+  return $self->{cached_is_rna};
+}
+
 sub is_protein {
   my $self = shift;
   $self->{cached_is_protein} = $self->equals(&protein()) unless defined $self->{cached_is_protein};
@@ -1023,7 +1042,7 @@ sub _symobj_cmp($$) {
   return 0;
 }
 #
-# Return the DNA alphabet.
+# Return the RNA alphabet.
 #
 sub rna {
   my $alph = new Alphabet();

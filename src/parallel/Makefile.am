@@ -18,8 +18,8 @@
 CC = $(MPICC)
 
 bin_PROGRAMS = meme
-meme_LDADD = ../libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) -DMPI_CMD="${MPI_CMD}"
+meme_LDADD = ../libcommon.la $(LIBXML2_LIBS)
+meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS)
 
 meme_SOURCES = \
   ../banner.c \
@@ -30,6 +30,7 @@ meme_SOURCES = \
   ../dpalign.c \
   ../em.c  \
   ../exec_parallel.c \
+  ../fisher_exact.c \
   ../init.c  \
   ../justlike.c \
   ../likelihood.c \
@@ -51,5 +52,6 @@ meme_SOURCES = \
   ../starts.c \
   ../subseq7.c \
   ../tcm.c \
+  ../ushuffle.c \
   ../verbosity.c
 

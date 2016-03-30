@@ -74,7 +74,7 @@ int main(int argc, char *argv[]) {
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcat(usage, "USAGE: pmp [options] <tree file> <MEME file>\n");
+  strcat(usage, "Usage: pmp [options] <tree file> <MEME file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
 

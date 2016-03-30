@@ -81,6 +81,7 @@ const char *program_name = "gomo"; /* the program name */
 static char *default_out_dir = "gomo_out";  /* default name of output */
 static const char *RES_DIRNAME = "res";
 static const char *XML_FILENAME = "gomo.xml";
+static const char *TXT_FILENAME = "gomo.txt";
 static const char *HTML_STYLESHEET = "gomo-to-html.xsl";
 static const char *HTML_FILENAME = "gomo.html";
 static const char *LOGO_PREFIX = "logo";
@@ -1277,7 +1278,9 @@ void calculate_scores_and_bin(
   double ** go_scores =  (double**)mm_malloc(sizeof(double*)*(m_scores->species_count));
   // loop on species
   for (species_index = 0; species_index < m_scores->species_count; ++species_index) {
-    go_scores[species_index] = calculate_ranksum_pvalues(go_ids, go_map, m_scores->species[species_index], shuffler, is_nmod);
+    AMA_LIST_T *seq_scores = m_scores->species[species_index];
+    go_scores[species_index] = seq_scores ? 
+      calculate_ranksum_pvalues(go_ids, go_map, seq_scores, shuffler, is_nmod) : NULL;
   }
   // loop on go ids
   for (node = rbtree_first(go_ids); node != NULL; node = rbtree_next(node)) {
@@ -1286,13 +1289,18 @@ void calculate_scores_and_bin(
     go_load_num = *((int*)rbtree_value(node));
     //calculate geometric mean
     double score = 1.0;
+    int count = 0;
     for (species_index = 0; species_index < m_scores->species_count && score > 0; ++species_index) {
       //Note: if their was no information to calculate the p-value it will have been estimated to be 
       //0.5 if it was a real sample or 
-      //drand48 if it was a null model sample (which will average out to 0.5 over many tests)
-      score *= go_scores[species_index][go_load_num];
+      //drand_mt if it was a null model sample (which will average out to 0.5 over many tests)
+      if (go_scores[species_index]) {
+        score *= go_scores[species_index][go_load_num];
+        count++;
+      }
     }
-    score = pow(score, 1.0 / m_scores->species_count);// take nth root
+    //score = pow(score, 1.0 / m_scores->species_count);// take nth root
+    score = count>1 ? pow(score, 1.0 / count) : score;// take nth root
     //add tuple
     int gene_count = go_map[go_load_num].length;
     if (is_nmod) {
@@ -1303,7 +1311,7 @@ void calculate_scores_and_bin(
   }
   // clean up
   for (species_index = 0; species_index < m_scores->species_count; ++species_index) {
-    free(go_scores[species_index]);
+    if (go_scores[species_index]) free(go_scores[species_index]);
   }
   free(go_scores);
 }
@@ -1339,6 +1347,7 @@ void calculate_qvalues_and_output(
     char *motif_id, 
     char *logo_path,
     BINS_T *bins, 
+    FILE *txt_output,
     FILE *xml_output,
     BOOLEAN_T text_only,
     double q_threshold,
@@ -1409,10 +1418,9 @@ void calculate_qvalues_and_output(
 
     if (qvalue > q_threshold) break;
 
-    if (text_only) {
-      fprintf(stdout, "%s\t%s\t%1.3e\t%1.3e\t%1.3e\n",
-          motif_id, term_id, score, pvalue, qvalue);
-    } else {
+    fprintf(txt_output, "%s\t%s\t%1.3e\t%1.3e\t%1.3e\n",
+	motif_id, term_id, score, pvalue, qvalue);
+    if (! text_only) {
       fprintf(xml_output,"\t\t<goterm id=\"%s\" score=\"%1.3e\" "
           "pvalue=\"%1.3e\" qvalue=\"%1.3e\" annotated=\"%d\" group=\"\" "
           "nabove=\"\" nbelow=\"\" implied=\"u\"\n"
@@ -1439,7 +1447,8 @@ void calculate_qvalues_and_output(
       }
     }
   }
-  if (!text_only) fprintf(xml_output,"\t</motif>\n");
+  if (! text_only) fprintf(xml_output,"\t</motif>\n");
+
   //clean up
   free_array(score_array);
   free(results);
@@ -1557,7 +1566,7 @@ void process_cmd_line(
 
   // Define the usage message.
   char usage[] =
-    "USAGE: gomo [options] <GO-term database> <scoring file>+\n"
+    "Usage: gomo [options] <GO-term database> <scoring file>+\n"
     "\n"
     "   Options:\n"
     "     --o <output dir>      name of the directory for output. Will not replace\n" 
@@ -1867,7 +1876,8 @@ int main(int argc, char *argv[])
 {
   int i, j, shuffle_scores, min_gene_count, map_seq_count;
   double score_E_thresh, q_threshold;
-  char *out_dir, *map_path, *xml_path, *res_dir, *dag_path, *motifs_path, *gene_url, *motif_id;
+  char *out_dir, *map_path, *txt_path, *xml_path, *res_dir, *dag_path, 
+    *motifs_path, *gene_url, *motif_id;
   STR_T *logo_name, *logo_path;
   BOOLEAN_T clobber, text_only, use_Evalues;
   RBTREE_T *go_ids, *seq_ids, *motif_scores;
@@ -1877,9 +1887,11 @@ int main(int argc, char *argv[])
   SHUFFLER_T *shuffler;
   BINS_T *bins;
   AMA_GROUP_T *m_scores;
+  FILE *txt_fp;
   FILE *xml_fp;
   clock_t c0, c1;
   uint32_t seed;
+  bool output_err = false;
 
   //set seeds on pseudo random number generators
   seed = mt_seed();
@@ -1930,10 +1942,14 @@ int main(int argc, char *argv[])
       // Failed to create resource directory
       exit(1);
     }
-    // Create the name of the text output file
+    // Create the name of the XML output file
     // "<dir>/XML_FILENAME" and open it for writing
     xml_path = make_path_to_file(out_dir, XML_FILENAME);
     xml_fp = fopen(xml_path, "w");
+    // Create the name of the text output file
+    // "<dir>/XML_FILENAME" and open it for writing
+    txt_path = make_path_to_file(out_dir, TXT_FILENAME);
+    txt_fp = fopen(txt_path, "w");
 
     //start output
     start_xml_output(xml_fp, seed, argc, argv, map_path, ama_paths, 
@@ -1941,6 +1957,7 @@ int main(int argc, char *argv[])
         min_gene_count, filter_motifs, shuffle_scores, q_threshold, 
         gene_url);
   } else {
+    txt_fp = stdout;
     xml_path = NULL;
     xml_fp = NULL;
     res_dir = NULL;
@@ -2001,7 +2018,7 @@ int main(int argc, char *argv[])
     }
 
     // calculate and output with qvalues
-    calculate_qvalues_and_output(motif_id, str_internal(logo_name), bins, xml_fp,
+    calculate_qvalues_and_output(motif_id, str_internal(logo_name), bins, txt_fp, xml_fp,
         text_only, q_threshold, map, m_scores->species[0], 10);
     // clean up
     bins_destroy(bins);
@@ -2014,6 +2031,7 @@ int main(int argc, char *argv[])
     // finish output
     fprintf(xml_fp,"</gomo>\n");
     fclose(xml_fp);
+    fclose(txt_fp);
   }
 
   DISPLAY_STATUS("Finished %s \n", program_name);
@@ -2053,12 +2071,14 @@ int main(int argc, char *argv[])
       stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
       html_path = make_path_to_file(out_dir, HTML_FILENAME);
       if (file_exists(stylesheet_path)) {
-        print_xml_filename_to_filename_using_stylesheet(
+        if (! print_xml_filename_to_filename_using_stylesheet(
             xml_path,         /* path to XML input file IN */
             stylesheet_path,  /* path to MEME XSL stylesheet IN */
             html_path       /* path to HTML output file IN */
-            );
+            ) 
+          ) output_err = true;
       } else {
+        output_err = true;
         if (verbosity >= NORMAL_VERBOSE) 
           fprintf(stderr, "Warning: could not find the stylesheet \"%s\" required for transformation of xml to html. Have you installed %s correctly?\n", 
             stylesheet_path, program_name);
@@ -2066,6 +2086,7 @@ int main(int argc, char *argv[])
       free(stylesheet_path);
       free(html_path);
     } else {
+      output_err = true;
       if (verbosity >= NORMAL_VERBOSE) 
         fprintf(stderr, "Warning: Reporting threshold for q-value (%g) is too permissive to allow HTML output due to size and memory constraints.\n",
             q_threshold);
@@ -2081,7 +2102,5 @@ int main(int argc, char *argv[])
     fprintf(stderr,"elapsed CPU time:        %f seconds\n", (float) (c1 - c0)/CLOCKS_PER_SEC);
   }
 
-  return(0);
+  return(output_err ? 1 : 0);
 }
-
-

@@ -2298,6 +2298,16 @@ int get_matched_element_stop(MATCHED_ELEMENT_T* element) {
 }
 
 /**********************************************************************
+  set_matched_element_stop
+
+  sets the stop member from a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_stop(MATCHED_ELEMENT_T* element, int newstop) {
+  assert(element != NULL);
+  element->stop = newstop;
+}
+
+/**********************************************************************
   set_matched_element_score
 
   Sets the score member in a cisml matched_element object.
@@ -2470,7 +2480,7 @@ void set_matched_element_sequence(MATCHED_ELEMENT_T* element, char *seq) {
   if (element->sequence != NULL) {
     myfree(element->sequence);
   }
-  element->sequence = strdup(seq);
+  element->sequence = strndup(seq, abs(element->stop - element->start) + 1);
 
 }
 
@@ -3332,7 +3342,7 @@ void multi_pattern_calculate_qvalues(
  *   print_namespace will determine whether or not the standard name
  *                              space will be written
  *********************************************************************/
-void print_full_results(
+bool print_full_results(
   CISML_T *cisml,
   char *output_dirname,
   char *xml_filename,
@@ -3342,6 +3352,8 @@ void print_full_results(
   BOOLEAN_T allow_clobber,
   BOOLEAN_T print_namespace
 ) {
+
+  bool success = true;
 
   // Create output directory
   if (create_output_directory(
@@ -3378,13 +3390,13 @@ void print_full_results(
   fclose(xml_file);
 
   // Output HTML
-  print_xml_filename_to_filename_using_stylesheet(xml_path, html_stylesheet_path, html_path);
+  success = print_xml_filename_to_filename_using_stylesheet(xml_path, html_stylesheet_path, html_path) && success;
 
   // Output text
-  print_xml_filename_to_filename_using_stylesheet(xml_path, text_stylesheet_path, text_path);
+  success = print_xml_filename_to_filename_using_stylesheet(xml_path, text_stylesheet_path, text_path) && success;
 
   // Output GFF
-  print_xml_filename_to_filename_using_stylesheet(xml_path, gff_stylesheet_path, gff_path);
+  success = print_xml_filename_to_filename_using_stylesheet(xml_path, gff_stylesheet_path, gff_path) && success;
 
   // Copy XML to HTML and CSS stylesheets to output directory
   copy_file(html_stylesheet_path, html_stylesheet_copy_path);
@@ -3400,14 +3412,17 @@ void print_full_results(
   myfree(html_path);
   myfree(text_path);
   myfree(gff_path);
+
+  return(success);
 }
 
 /**********************************************************************
  * This function saves the CisML results as a plain text to stdout.
  *********************************************************************/
-void print_cisml_as_text(CISML_T *cisml) {
+bool print_cisml_as_text(CISML_T *cisml) {
 
   const char* etc_dir = get_meme_etc_dir();
+  bool success = true;
 
   // Create temp file for CisML output.
   char tmp_filename[] = "CISMLXXXXXX";
@@ -3429,7 +3444,7 @@ void print_cisml_as_text(CISML_T *cisml) {
   // Output text using stylesheet that converts CisML temp file to text.
   const char* TEXT_STYLESHEET = "cisml-to-text.xsl";
   char *text_stylesheet_path = make_path_to_file(etc_dir, TEXT_STYLESHEET);
-  print_xml_filename_to_file_using_stylesheet(tmp_filename, text_stylesheet_path, stdout);
+  success = print_xml_filename_to_file_using_stylesheet(tmp_filename, text_stylesheet_path, stdout);
 
 
   myfree(text_stylesheet_path);
@@ -3437,8 +3452,10 @@ void print_cisml_as_text(CISML_T *cisml) {
   int result = remove(tmp_filename);
   if (result == -1) {
     fprintf(stderr, "Couldn't remove temporary file %s.\n", tmp_filename);
+    success = false;
   }
 
+  return(success);
 }
 
 /**********************************************************************

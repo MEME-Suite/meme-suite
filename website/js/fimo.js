@@ -4,22 +4,40 @@ var sequences = null;
 
 function register_component(id, element, controler) {
   "use strict";
-  if (id == "motifs") {
+  if (id == "alphabet") {
+    alphabet = controler;
+    element.addEventListener("alphabet_changed", function (e) {
+      if (sequences != null) sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+    }, false);
+  } else if (id == "motifs") {
     motifs = controler;
+    element.addEventListener("motifs_loaded", function() {
+      if (sequences != null) {
+        sequences.set_expected_alphabet(motifs.get_alphabet());
+      }
+    }, false);
   } else if (id == "sequences") {
     sequences = controler;
+    if (motifs != null) {
+      sequences.set_expected_alphabet(motifs.get_alphabet());
+    }
   }
 }
 
 function check() {
   "use strict";
-  if (motifs == null || sequences == null) {
-    alert("A Javascript error occurred - please try clearing the cache and refreshing the page." +
-        " If the problem persists then contact the support email for a solution.");
-    return false;
+  var alphs = null;
+  if (alphabet != null) {
+    alphs = alphabet.get_alphabets();
   }
-  if (!motifs.check()) return false;
-  if (!sequences.check(motifs.get_alphabets())) return false;
+  if (motifs != null) {
+    if (!motifs.check(alphs, alphabet != null && alphabet.get_alphabets() != null)) return false;
+    if (alphs == null) alphs = motifs.get_alphabets();
+  }
+  if (sequences != null) {
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
+  }
   if (!check_job_details()) return false;
   return true;
 }

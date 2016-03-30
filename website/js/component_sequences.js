@@ -351,7 +351,7 @@ AlphabetInput.prototype._radio_update = function(radio_button) {
  ******************************************************************************/
 var SequenceInput = function(container, options) {
   "use strict";
-  var me;
+  var me, box;
   // make 'this' accessable in inner scopes
   me = this;
   // default fasta options
@@ -361,10 +361,12 @@ var SequenceInput = function(container, options) {
   this.alph_type = AlphType[options.alph_type];
   if (this.alph_type == null) throw new Error("Unknown alphabet type");
   this.custom_alphabet = null;
+  this.expected_atype = null;
   // for making XMLHttpRequests
   this._xml_alph = this.alph_type.bitset();
   this._xml_short = (options.short_only ? 1 : 0);
   // lookup relevent components
+  this.prior_filter = this.container.querySelector("input.prior_filter");
   this.source = this.container.querySelector("select.sequence_source");
   // get the text related parts
   this.text_surround = this.container.querySelector("div.sequence_text");
@@ -387,6 +389,7 @@ var SequenceInput = function(container, options) {
   // get the database related parts
   this.db_listing = container.querySelector("select.sequence_db.listing");
   this.db_version = container.querySelector("select.sequence_db.version");
+  this.db_priors = container.querySelector("select.sequence_db.priors");
   // get the embed related parts
   this.embed_surround = this.container.querySelector("span.sequence_embed");
   if (this.embed_surround != null) {
@@ -401,10 +404,17 @@ var SequenceInput = function(container, options) {
   }
   // get the area used to display the alphabet
   this.alph_info = this.container.querySelector("span.sequence_alphabet_info");
+  // disable the prior filter if no priors were provided
+  if (this.source.querySelector("option:not(.no_priors)") == null) {
+    box = container.querySelector("div.prior_filter_section");
+    if (box != null) box.style.display = "none";
+  }
+
   // create a list of submittable fields so we can disable the ones we are not using
   this.submittables = [this.text_area, this.file_input];
   if (this.db_listing != null) this.submittables.push(this.db_listing);
   if (this.db_version != null) this.submittables.push(this.db_version);
+  if (this.db_priors != null) this.submittables.push(this.db_priors);
   if (this.embed_surround != null) {
     this.submittables.push(this.embed_name);
     this.submittables.push(this.embed_data);
@@ -419,10 +429,17 @@ var SequenceInput = function(container, options) {
         new Blob([this.embed_data.value], {"type": "text\/plain"}));
   }
   // initialise
+  this._priors_filter_update();
   this._source_update();
   this._text_update();
   this._file_update();
   // add listeners
+  if (this.prior_filter != null) {
+    this.prior_filter.addEventListener('click', function() {
+      me._priors_filter_update();
+      me._source_update();
+    }, false);
+  }
   this.source.addEventListener('change', function() {
     me._source_update();
   }, false);
@@ -443,6 +460,7 @@ var SequenceInput = function(container, options) {
   if (this.db_version != null) {
     this.db_version.addEventListener('change', function() {
       me._update_db_alphabets();
+      me._load_priors();
     },false);
   }
   // detect form resets and reset properly
@@ -462,6 +480,26 @@ SequenceInput.prototype.set_custom_alphabet = function(use_custom, alphabet) {
   this.custom_alphabet = (use_custom ? alphabet : null);
   this._source_update();
 };
+
+/******************************************************************************
+ * This is used by the database lookup to determine which sequence is used
+ * and display the priors for it. If it is not set then priors will not be
+ * available.
+ ******************************************************************************/
+SequenceInput.prototype.set_expected_alphabet = function(alphabet) {
+  var alph_names, i;
+  if (alphabet != null && typeof alphabet == "object" && alphabet instanceof Alphabet) {
+    alph_names = ["DNA", "RNA", "PROTEIN"];
+    for (i = 0; i < alph_names.length; i++) {
+      if (AlphStd[alph_names[i]].equals(alphabet)) {
+        this.expected_atype = alph_names[i];
+      }
+    }
+  } else {
+    this.expected_atype = null;
+  }
+  this._load_priors();
+}
 
 /******************************************************************************
  *
@@ -622,7 +660,22 @@ SequenceInput.prototype._show_alph_name = function() {
  ******************************************************************************/
 SequenceInput.prototype._source_update = function() {
   "use strict";
-  var source, id, i;
+  var source, opt, id, i;
+  if (this.prior_filter != null && this.prior_filter.checked &&
+      /\bno_priors\b/.test(this.source.options[this.source.selectedIndex].className)) {
+    // we can't keep the currently selected item so scan the other database entries looking for one we can select
+    opt = this.source.querySelector("optgroup.db_options option:not(.no_priors)");
+    if (opt == null) {
+      // apparently there are no priors, oh well fallback on some other input
+      opt = this.source.querySelector("option:not(.no_priors)");
+    }
+    if (opt != null) {
+      this.source.selectedIndex = opt.index;
+    } else {
+      // our only choice is to turn off the filter
+      this.prior_filter.checked = false;
+    }
+  }
   source = this.source.value;
   if (/^\d+$/.test(source)) {
     id = parseInt(source, 10);
@@ -755,32 +808,40 @@ SequenceInput.prototype._clear_select = function(list) {
  ******************************************************************************/
 SequenceInput.prototype._load_listings = function(category_id) {
   "use strict";
-  var request, url, i, self, list, optgroup;
+  var request, url, i, me, list, optgroup, selected_listing_id;
   // so we can access in the inner function
-  self = this;
+  me = this;
   list = this.db_listing;
+  selected_listing_id = (list.value != null ? parseInt(list.value, 10) : null);
   optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
   // now send the request
   url = "../db/sequences?category=" + category_id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
   request = new XMLHttpRequest();
   request.addEventListener("load", function(evt) {
-    var xml_doc, listings, all_l, listing, i, id, name, alphabets;
-    xml_doc = request.responseXML;
-    listings = xml_doc.firstChild;
+    var data, listing, i, opt;
+    data = JSON.parse(request.responseText);
+    // ensure the list is empty
+    me._clear_select(list);
     // add the other options
-    all_l = listings.getElementsByTagName("l");
-    for (i = 0; i < all_l.length; i++) {
-      listing = all_l[i];
-      id = listing.getAttribute("i");
-      name = listing.getAttribute("n");
-      //alphabets = listing.getAttribute("a");
-      optgroup.appendChild(new Option(name, id));
+    for (i = 0; i < data.listings.length; i++) {
+      listing = data.listings[i];
+      opt = new Option(listing.name, listing.id);
+      opt.className = (listing.hasPriors ? "" : "no_priors");
+      optgroup.appendChild(opt);
+      // try to retain old selection
+      if (listing.id === selected_listing_id) opt.selected = true;
+    }
+    // check if we can keep the selected index
+    if (me.prior_filter != null && me.prior_filter.checked &&
+        /\bno_priors\b/.test(list.options[list.selectedIndex].className)) {
+      opt = list.querySelector("option:not(.no_priors)");
+      if (opt != null) list.selectedIndex = opt.index;
     }
     // re-enable the list
     list.disabled = false;
     if (list.value) {
-      self._load_versions(parseInt(list.value, 10));
+      me._load_versions(parseInt(list.value, 10));
     }
   }, false);
   request.open("GET", url, true);
@@ -792,33 +853,49 @@ SequenceInput.prototype._load_listings = function(category_id) {
  ******************************************************************************/
 SequenceInput.prototype._load_versions = function(listing_id) {
   "use strict";
-  var me, request, url, i, list, optgroup;
+  var me, request, url, i, list, optgroup, selected_version_id;
   // so we can access in the inner function
   me = this;
   list = this.db_version;
+  selected_version_id = (list.value != null ? parseInt(list.value, 10) : null);
   optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
   // now send the request
   url = "../db/sequences?listing=" + listing_id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
   request = new XMLHttpRequest();
   request.addEventListener("load", function(evt) {
-    var xml_doc, versions, all_v, version, i, opt, id, name, alphabets;
-    xml_doc = request.responseXML;
-    versions = xml_doc.firstChild;
+    var data, version, i, j, hasPriors, opt;
+    data = JSON.parse(request.responseText);
+    // ensure the list is empty
+    me._clear_select(list);
     // add the other options
-    all_v = versions.getElementsByTagName("version");
-    for (i = 0; i < all_v.length; i++) {
-      version = all_v[i];
-      id = version.getAttribute("id");
-      name = version.getAttribute("name");
-      alphabets = version.getAttribute("alphabets"); // Bitset where RNA = 1, DNA = 2, PROTEIN = 4
-      opt = new Option(name, id);
-      opt.setAttribute("data-alphabets", alphabets);
+    for (i = 0; i < data.versions.length; i++) {
+      version = data.versions[i];
+      hasPriors = false;
+      for (j = 0; j < version.alphabets.length; j++) {
+        if (version.sequences[version.alphabets[j]].priorCount > 0) {
+          hasPriors = true;
+          break;
+        }
+      }
+      opt = new Option(version.name, version.id);
+      opt.setAttribute("data-alphabets", JSON.stringify(version.alphabets));
+      opt.setAttribute("data-sequences", JSON.stringify(version.sequences));
+      opt.className = (hasPriors ? "" : "no_priors");
       optgroup.appendChild(opt);
+      // try to retain old selection
+      if (version.id === selected_version_id) opt.selected = true;
+    }
+    // check if we can keep the selected index
+    if (me.prior_filter != null && me.prior_filter.checked &&
+        /\bno_priors\b/.test(list.options[list.selectedIndex].className)) {
+      opt = list.querySelector("option:not(.no_priors)");
+      if (opt != null) list.selectedIndex = opt.index;
     }
     // re-enable the list
     list.disabled = false;
     me._update_db_alphabets();
+    me._load_priors();
   }, false);
   request.open("GET", url, true);
   request.send();
@@ -829,12 +906,85 @@ SequenceInput.prototype._load_versions = function(listing_id) {
  ******************************************************************************/
 SequenceInput.prototype._update_db_alphabets = function() {
   "use strict";
-  var opt;
+  var filter, opt, sequences;
+  filter = this.prior_filter != null && this.prior_filter.checked;
   opt = this.db_version.options[this.db_version.selectedIndex];
   if (opt != null) {
-    this.db_alphabets = AlphabetUtil.from_bitset(+(opt.getAttribute("data-alphabets")));
+    sequences = JSON.parse(opt.getAttribute("data-sequences"));
+    this.db_alphabets = JSON.parse(opt.getAttribute("data-alphabets")).filter(
+          function (value) { return !filter || sequences[value].priorCount > 0; }
+        ).map(
+          function (value) { return AlphStd[value]; }
+        );
   } else {
     this.db_alphabets = [];
   }
   this._fire_sequences_checked_event();
 };
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._priors_filter_update = function() {
+  "use strict";
+  toggle_class(this.container, "filter_priors", this.prior_filter != null && this.prior_filter.checked);
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._load_priors = function() {
+  "use strict";
+  var list, optgroup, selected_prior_id, version_opt, sequences, alph, alphs, key, sequence_id, me, url, request;
+  // check that priors are enabled
+  list = this.db_priors;
+  if (list == null) return;
+  selected_prior_id = (list.value != null ? parseInt(list.value, 10) : null);
+  optgroup = list.getElementsByTagName("optgroup")[0];
+  this._clear_select(list);
+  // only bother loading if the field is actually displayed
+  if (this.prior_filter == null || !this.prior_filter.checked) return;
+  // get the currently selected version
+  version_opt = this.db_version.options[this.db_version.selectedIndex];
+  // assuming there was a selected version then get the sequences associated with it
+  sequences = (version_opt != null ? JSON.parse(version_opt.getAttribute("data-sequences")) : {});
+  alph = this.expected_atype;
+  if (alph == null) {
+    // see if there is a single alphabet and automatically select it if there is
+    alphs = [];
+    for (key in sequences) {
+      if (sequences.hasOwnProperty(key)) {
+        if (sequences[key].priorCount > 0) {
+          alphs.push(key);
+        }
+      }
+    }
+    if (alphs.length == 1) alph = alphs[0];
+  }
+  // check if there is a sequence for the currently expected alphabet
+  if (alph != null && sequences[alph] != null && sequences[alph].priorCount > 0) {
+    sequence_id = sequences[alph].id;
+    me = this;
+    url = "../db/sequences?sequence=" + sequence_id;
+    request = new XMLHttpRequest();
+    request.addEventListener("load", function() {
+      var data, i, prior, opt;
+      data = JSON.parse(request.responseText);
+      // clear the list
+      me._clear_select(list);
+      // add the other options
+      for (i = 0; i < data.priors.length; i++) {
+        prior = data.priors[i];
+        opt = new Option(prior.biosample + "; " + prior.assay + "; " + prior.source, prior.id);
+        optgroup.appendChild(opt);
+        // try to retain old selection
+        if (prior.id === selected_prior_id) opt.selected = true;
+      }
+      list.disabled = false;
+    }, false);
+    request.open("GET", url, true);
+    request.send();
+  } else {
+    optgroup.appendChild(new Option("Awaiting motifs with matching alphabet...", ""));
+  }
+}

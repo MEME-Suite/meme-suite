@@ -199,7 +199,7 @@ const char* ramen_get_usage() {
   // Define the usage message.
   //TODO: sprintf in default values
   return
-    "USAGE: ramen [options] <sequence file> <motif file>\n"
+    "Usage: ramen [options] <sequence file> <motif file>\n"
     "\n"
     "   Linear Regression Options:\n"
     "     --log-fscores [on|off] Regression on the log_e of the fluorescence scores\n"

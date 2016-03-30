@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
 *       MEME++                                                         *
-*       Copyright 1994-2008, The Regents of the University of California    *
+*       Copyright 1994-2015, The Regents of the University of California    *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
@@ -31,7 +31,6 @@
 #include "meme.h"
 #include "psp.h"
 
-#define Log_back(lcb, i, w) (lcb[(i)+w] - lcb[i])
 /**********************************************************************/
 /*
   m_step 
@@ -89,6 +88,9 @@ void m_step(
     int m = lseq - w + 1;               // number of positions for site
     double *zi = s->z;                  // zi[j], j in [-lseq...+lseq]
     if (lseq < w) continue; // skip sequence; too short 
+    skip_sample_if_required(dataset, s);
+//FIXME
+//printf("m_step: %s lseq %d group %d skip %d\n", s->sample_name, lseq, s->group, dataset->skip[s->group]);
 
     // get the counts on the two strands (DNA) 
     for (k=0, j=1; k<m; k++,j++) {      // k=seq. pos., j: Z_ij = 1 (Z_i = j)
@@ -109,6 +111,8 @@ void m_step(
       } // sequence position 
       loglike0 += z * Log_back(lcb, k, w);      // Pr(sites | \theta0)
       qi += z; // sum of z_ij 
+//FIXME:
+//if (k==0) printf("m_step: %s qi: %g\n", s->sample_name, qi);
 
       // negative strand contribution
       if (invcomp) {
@@ -255,6 +259,8 @@ double e_step(
       // with erasing, priors and probability outside of site
       double init = lcb[lseq] - Log_back(lcb, k, w) + LOG(not_o[k]) + log_gamma;
       log_pXijtheta1 = init + log_Pij[j];
+//FIXME:
+//if (k==0) printf("s: %s init %g log_pij %g log_pXijtheta1: %g\n", s->sample_name, init, log_Pij[j], log_pXijtheta1);
       // Initialize log Pr(X_i | Z_i=-j, \theta1)
       if (invcomp) log_pXijtheta1n = init + log_Pij[-j];
 

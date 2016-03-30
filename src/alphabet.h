@@ -58,11 +58,8 @@ typedef struct {
   uint8_t* ncomprise;
   // Zero terminated list of core symbols for each symbol (including core symbols)
   uint8_t** comprise;
-  // The complements of core symbols only. Ambiguous symbols and core symbols
-  // without complements will return 0.
+  // The complements of all symbols. Symbols without complements will return 0.
   uint8_t* complement;
-  // The index of the wildcard entry
-  uint8_t wildcard;
   // Encode a unsigned char to the index in the symbol array for all symbols and their aliases.
   // If a character is not a symbol/alias then it will encode to 0 (error state).
   uint8_t encode[UCHAR_MAX + 1];
@@ -93,17 +90,26 @@ typedef struct {
 // a background calculation object
 typedef struct bgcalc BGCALC_T;
 
-#define ALPH_FLAG_BUILTIN 3
-#define ALPH_FLAG_BUILTIN_RNA 1
-#define ALPH_FLAG_BUILTIN_DNA 2
-#define ALPH_FLAG_BUILTIN_PROTEIN 3
+#define ALPH_FLAG_BUILTIN 1
 
-#define ALPH_FLAG_EXTENDS 12
-#define ALPH_FLAG_EXTENDS_RNA 4
-#define ALPH_FLAG_EXTENDS_DNA 8
-#define ALPH_FLAG_EXTENDS_PROTEIN 12
+#define ALPH_FLAG_EXTENDS 6
+#define ALPH_FLAG_EXTENDS_RNA 2
+#define ALPH_FLAG_EXTENDS_DNA 4
+#define ALPH_FLAG_EXTENDS_PROTEIN 6
 
-#define ALPH_CASE_INSENSITIVE 16
+#define ALPH_CASE_INSENSITIVE 8
+
+/*
+ * Compare 2 pointers to single symbols.
+ * Order: letters < numbers < symbols
+ */
+int alph_sym_cmp(const void *v1, const void *v2);
+
+/*
+ * Compare two NUL terminated symbol strings.
+ * Order: length=1 < longest < shortest,  letters < numbers < symbols
+ */
+int alph_str_cmp(const void *v1, const void *v2);
 
 /*
  * alph_dna
@@ -212,16 +218,6 @@ bool alph_equal(const ALPH_T *a1, const ALPH_T *a2);
 int alph_core_subset(const ALPH_T *sub_alph, const ALPH_T *super_alph);
 
 /*
- * alph_is_builtin_x
- * When the code is written in a dodgy way that requires the alphabet to be known
- * then you can use these tests. Avoid if possible!
- */
-#define alph_is_builtin(alph) (((alph)->flags & ALPH_FLAG_BUILTIN) != 0)
-#define alph_is_builtin_rna(alph) (((alph)->flags & ALPH_FLAG_BUILTIN) == ALPH_FLAG_BUILTIN_RNA)
-#define alph_is_builtin_dna(alph) (((alph)->flags & ALPH_FLAG_BUILTIN) == ALPH_FLAG_BUILTIN_DNA)
-#define alph_is_builtin_protein(alph) (((alph)->flags & ALPH_FLAG_BUILTIN) == ALPH_FLAG_BUILTIN_PROTEIN)
-
-/*
  * alph_extends_x
  * Allows an alphabet to specify one standard alphabet that it extends.
  * The alphabet must contain all core symbols and complements of the alphabet
@@ -231,6 +227,16 @@ int alph_core_subset(const ALPH_T *sub_alph, const ALPH_T *super_alph);
 #define alph_extends_rna(alph) (((alph)->flags & ALPH_FLAG_EXTENDS) == ALPH_FLAG_EXTENDS_RNA)
 #define alph_extends_dna(alph) (((alph)->flags & ALPH_FLAG_EXTENDS) == ALPH_FLAG_EXTENDS_DNA)
 #define alph_extends_protein(alph) (((alph)->flags & ALPH_FLAG_EXTENDS) == ALPH_FLAG_EXTENDS_PROTEIN)
+
+/*
+ * alph_is_builtin_x
+ * When you really need to know if the alphabet is exactly one of the built-in
+ * alphabets then you can use these tests.
+ */
+#define alph_is_builtin(alph) (((alph)->flags & ALPH_FLAG_BUILTIN) != 0)
+#define alph_is_builtin_rna(alph) (alph_is_builtin(alph) && alph_extends_rna(alph))
+#define alph_is_builtin_dna(alph) (alph_is_builtin(alph) && alph_extends_dna(alph))
+#define alph_is_builtin_protein(alph) (alph_is_builtin(alph) && alph_extends_protein(alph))
 
 /*
  * Get the name of the alphabet - useful for error messages.
@@ -306,7 +312,7 @@ int alph_size_pairs(const ALPH_T *a);
 /*
  * Get the alphabet index of the wildcard
  */
-#define alph_wild(alph) ((alph)->wildcard - 1)
+#define alph_wild(alph) ((alph)->ncore)
 
 /*
  * Get the complement index of a index. 
@@ -383,7 +389,7 @@ const char* alph_string(ALPH_T *alph, STR_T *buffer);
 /*
  * Get the wildcard letter of the alphabet
  */
-#define alph_wildcard(alph) ((alph)->symbols[(alph)->wildcard])
+#define alph_wildcard(alph) ((alph)->symbols[(alph)->ncore + 1])
 
 /*
  * Determine if a letter is known in this alphabet
@@ -404,7 +410,7 @@ const char* alph_string(ALPH_T *alph, STR_T *buffer);
 /*
  * Determine if a letter is a wildcard for this alphabet
  */
-#define alph_is_wildcard(alph, letter) ((alph)->encode[(uint8_t)(letter)] == (alph)->wildcard)
+#define alph_is_wildcard(alph, letter) ((alph)->encode[(uint8_t)(letter)] == ((alph)->ncore + 1))
 
 
 /*
@@ -472,6 +478,11 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename);
  * Loads a markov model from a background file.
  */
 ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename);
+
+/*
+ * Load background file frequencies into the array.
+ */
+ARRAY_T* load_markov_model_without_alph(const char *bg_filename, int *order, char **syms);
 
 /*
  * Calculates a markov model from sequence data.

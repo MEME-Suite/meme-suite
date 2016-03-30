@@ -19,7 +19,7 @@
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 
-SUBDIRS = filters libxml2 libxslt libexslt wiggle . parallel
+SUBDIRS = filters libxml2 libxslt libexslt . parallel
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -137,6 +137,7 @@ libcommon_la_SOURCES = \
   hash_table.c \
   heap.c \
   html-data.c \
+  html-monolith.c \
   io.c \
   json-checker.c \
   json-reader.c \
@@ -213,30 +214,30 @@ alphtype_CFLAGS = $(AM_CFLAGS)
 alphtype_LDADD = libcommon.la
 alphtype_SOURCES = alphtype.c
 
-alph_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
-alph_in_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+alph_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(OPENMP_CFLAGS)
+alph_in_LDADD = libcommon.la $(LIBXML2_LIBS)
 alph_in_SOURCES = alph-in.c parser-message.c
 
 # Describe the source files and build options for each executable
-ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
-ama_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(OPENMP_CFLAGS)
+ama_LDADD = libcommon.la $(LIBXML2_LIBS)
 ama_SOURCES = \
   ama.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c ramen_scan.c html-monolith.c fisher_exact.c
-ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
+ame_SOURCES = ame.c ramen_scan.c fisher_exact.c
+ame_LDADD = libcommon.la $(LIBXML2_LIBS) -lm 
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 beadstring_SOURCES = beadstring.c
 
-centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-centrimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-centrimo_SOURCES = centrimo.c html-monolith.c fisher_exact.c
+centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+centrimo_LDADD = libcommon.la $(LIBXML2_LIBS)
+centrimo_SOURCES = centrimo.c fisher_exact.c
 
-ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS)
 ceqlogo_SOURCES = ceqlogo.c
 
 clustalw_io_CFLAGS = -DMAIN $(AM_CFLAGS)
@@ -260,10 +261,10 @@ compute_uniform_priors_LDADD = libcommon.la
 compute_uniform_priors_SOURCES = compute-uniform-priors.c
 
 create_priors_CFLAGS = $(AM_CFLAGS)
-create_priors_LDADD = libcommon.la wiggle/libwiggle.la -lz
+create_priors_LDADD = libcommon.la -lz
 create_priors_SOURCES = create-priors.c
 
-draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 draw_mhmm_LDADD = libcommon.la
 draw_mhmm_SOURCES = \
   draw-mhmm.c \
@@ -368,15 +369,15 @@ import_html_template_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 import_html_template_LDADD = libcommon.la $(LIBXML2_LIBS)
 import_html_template_SOURCES = import-html-template.c
 
-mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-mast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+mast_LDADD = libcommon.la $(LIBXML2_LIBS)
 mast_SOURCES = \
   diagram.c \
   mast.c
 
-mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
-mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
-mcast_SOURCES = mcast.c mcast-html.c
+mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+mcast_LDADD = libcommon.la $(LIBXML2_LIBS)
+mcast_SOURCES = mcast.c
 
 meme2alph_CFLAGS = $(AM_CFLAGS)
 meme2alph_LDADD = libcommon.la
@@ -398,19 +399,19 @@ mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmm_LDADD = libcommon.la 
 mhmm_SOURCES = mhmm.c
 
-mhmm_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mhmm_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mhmm_io_LDADD = libcommon.la 
 mhmm_io_SOURCES = mhmm-io.c
 
-mhmme_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mhmme_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mhmme_LDADD = libcommon.la 
 mhmme_SOURCES = mhmme.c
 
-mhmms_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mhmms_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mhmms_LDADD = libcommon.la 
 mhmms_SOURCES = mhmms.c
 
-mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mhmmscan_LDADD = libcommon.la
 mhmmscan_SOURCES = mhmmscan.c
 
@@ -428,7 +429,7 @@ pmp_bf_SOURCES = pmp_bf.c
 
 ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ramen_SOURCES = ramen.c ramen_scan.c
-ramen_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
+ramen_LDADD = libcommon.la $(LIBXML2_LIBS) -lm 
 
 shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
@@ -438,19 +439,18 @@ llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 
 llr_SOURCES = llr.c logs.c
 
-spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-spamo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+spamo_LDADD = libcommon.la $(LIBXML2_LIBS)
 spamo_SOURCES = \
   cisml-sax.c \
-  html-monolith.c \
   spamo.c \
   spamo-matches.c \
   spamo-output.c \
   spamo-scan.c
   #spamo-cisml.c
 
-tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-tomtom_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+tomtom_LDADD = libcommon.la $(LIBXML2_LIBS)
 tomtom_SOURCES = tomtom.c
 
 tree_CFLAGS = -DMAIN $(AM_CFLAGS)
@@ -477,8 +477,8 @@ remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
 remove_alignment_gaps_LDADD = libcommon.la -lm
 remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
 
-xlate_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
-xlate_in_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+xlate_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(OPENMP_CFLAGS)
+xlate_in_LDADD = libcommon.la $(LIBXML2_LIBS)
 xlate_in_SOURCES = xlate-in.c parser-message.c
 
 xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXSLT_CFLAGS)
@@ -578,8 +578,6 @@ EXTRA_DIST = \
   mast.h \
   match.h \
   matrix.h \
-  mcast-html.h \
-  mcast-html-string.h \
   mcast-match.h \
   meme-dtd.h \
   meme.h \
@@ -613,6 +611,7 @@ EXTRA_DIST = \
   object-list.h \
   order.h \
   params.h \
+	parser-message.h \
   partition.h \
   prior.h \
   prior-dist.h \

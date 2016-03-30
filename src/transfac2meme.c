@@ -105,7 +105,7 @@ static void process_command_line(
 
   // Define the usage message.
   char *usage = 
-    "USAGE: transfac2meme [options] <matrix file>\n\n"
+    "Usage: transfac2meme [options] <matrix file>\n\n"
     "Options:\n" 
     "  -numbers print numbers instead of names as motif IDs\n"
     "  -use_acc use and print accession names instead of ID\n"

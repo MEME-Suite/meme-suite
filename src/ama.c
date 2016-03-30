@@ -51,7 +51,7 @@ typedef enum {AVG_ODDS, MAX_ODDS, SUM_ODDS} SCORING_EN;
 
 const double DEFAULT_PSEUDOCOUNT = 0.01;
 const char * AMA_USAGE =
-  "USAGE: ama [options] <motif file> <sequence file> [<background file>]\n"
+  "Usage: ama [options] <motif file> <sequence file> [<background file>]\n"
   "\n"
   "   Options:\n"
   "     --sdbg <order>           Use Markov background model of order <order>\n"

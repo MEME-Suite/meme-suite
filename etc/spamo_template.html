@@ -170,6 +170,24 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_sa_minscore">
+      <p>The minimum score accepted as a match to either the primary or secondary motif.  This value
+        can greatly affect the results of SpaMo.  If it is too high, there will be no
+        matches to the primary motif.  If too low, sequences with non-significant matches
+        to the primary and/or secondary motif will reduce the effectiveness of the spacing analysis.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sa_margin">
+      <p> The distance either side of the primary motif site which makes up the region that 
+        can contain the secondary motif site. Additionally it is the minimum gap between 
+        the primary motif site and the edge of the sequence. These constraints mean that 
+        input sequences shorter than the trimmed length of the primary motif plus two 
+        times the margin size can not be used by SpaMo.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_sa_spacings">
       <p>A histogram showing the counts for the orientation with the best spacing.</p>
       <p>The significant spacings are highlighted in red.</p>
@@ -232,7 +250,9 @@
     </div>
 
     <div class="pop_content" id="pop_spacings">
-      <p>The details of the significant spacings.</p>
+      <p>This table shows the details of the significant spacings between the primary motif
+      and the secondary motif currently selected in the "Secondaries" section, below.
+      Click on a row in this table to select a particular spacing for detailed analysis.</p>
       <dl>
       <dt>Gap</dt> 
       <dd>is the space between the primary and secondary motifs where a value 
@@ -300,6 +320,31 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_secondaries">
+      <p>Click on a row in this table to select one of the significant
+      secondary motifs for detailed analysis.
+      The details of the significant spacings between the primary motif
+      and the secondary motif you select here will be displayed in the
+      table and plots above.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_filter">
+      <p>Specify which secondary motifs to display in the Secondaries table
+	by checking one or more of the tick boxes below and then entering
+        filter criteria.  Then click "Update" to refresh the view of the
+        Secondaries table.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sort">
+      <p>Specify the order in which secondary motifs are displayed in the Secondaries table
+	by selecting a sorting criteria in the menu below.
+        Then click "Update" to refresh the view of the
+        Secondaries table.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- }}} -->
 
     <!-- logo popup -->
@@ -336,6 +381,7 @@
         class="jump" href="#sequence_dbs">Sequence Database</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#secondary_dbs">Secondary Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#spacings">Spacing Analysis</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="#inputs_sec">Inputs and Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#program">Program information</a>
     </div>
 
@@ -403,7 +449,7 @@
 
     <div id="secondary_dbs" class="header">
       <h2>Secondary Motif Databases</h2>
-      <span><a href="#spacings">Next</a> <a href="#sequence_dbs">Previous</a> <a href="#">Top</a></span>
+      <span><a href="#inputs_sec">Next</a> <a href="#sequence_dbs">Previous</a> <a href="#">Top</a></span>
     </div>
     <div class="box">
       <table id="sdb_tbl" class="th_ul">
@@ -429,17 +475,126 @@
     </div>
     <script>make_sdb_table();</script>
 
+    <div id="inputs_sec" class="header">
+      <h2>Settings</h2>
+      <span><a href="#spacings">Next</a> <a href="#secondary_dbs">Previous</a> <a href="#">Top</a></span>
+    </div>
+    <div class="box">
+      <table id="tbl_settings" class="inputs hide_advanced">
+	<tr>
+	  <th>Match Score Threshold <div class="help" data-topic="pop_sa_minscore"></div> &nbsp;&nbsp;</th>
+	  <td id="opt_minscore"></td>
+	</tr>
+	<tr>
+	  <th>Margin size <div class="help" data-topic="pop_sa_margin"></div> </th>
+	  <td id="opt_margin"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Width of histogram bins</th>
+	  <td id="opt_bin"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Significance computed up to this distance &nbsp;&nbsp;</th>
+	  <td id="opt_range"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Secondary match handling</th>
+	  <td id="opt_usebestsec">
+	    <span class="sec_best">Count only the best secondary match above the score threshold</span>
+	    <span class="sec_all">Count all secondary matches above the match score threshold</span>
+	  </td>
+	</tr>
+	<tr class="advanced">
+	  <th>Maximum allowed sequence identity</th>
+	  <td id="opt_shared"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Odds ratio for redundancy heuristic</th>
+	  <td id="opt_odds"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Bin <i>p</i>-value cutoff</th>
+	  <td id="opt_cutoff"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Secondary motif <i>E</i>-value cutoff</th>
+	  <td id="opt_evalue"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Overlapping bases for redundancy check</th>
+	  <td id="opt_overlap"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Fraction of sites for redundancy check</th>
+	  <td id="opt_joint"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Pseudocount added to motifs</th>
+	  <td id="opt_pseudo"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Background model for motifs</th>
+	  <td id="opt_bgfile"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Bit threshold for trimming motif edges</th>
+	  <td id="opt_trim"></td>
+	</tr>
+	<tr class="advanced">
+	  <th>Primary and secondary motif alphabets</th>
+	  <td id="opt_xalph">
+	    <span class="xalph_true">Converting secondary alphabet to primary alphabet</span>
+	    <span class="xalph_false">Primary and secondary alphabets must match</span>
+	  </td>
+	</tr>
+	<tr class="advanced">
+	  <th>Random number seed</th>
+	  <td id="opt_numgen"></td>
+	</tr>
+	<tr>
+	  <td colspan="2" style="text-align: center">
+	    <a href="javascript:toggle_class(document.getElementById('tbl_settings'), 'hide_advanced')">
+	      <span class="show_more">Show Advanced Settings</span>
+	      <span class="show_less">Hide Advanced Settings</span>
+	    </a>
+	  </td>
+	</tr>
+      </table>
+      <script>
+      {
+	$("opt_minscore").textContent = (data.options.seq_min_hit_score >= 0)
+          ? data.options.seq_min_hit_score + " (bits)"
+          : -100 * data.options.seq_min_hit_score + "% of the maximum possible match score for the motif";
+	$("opt_margin").textContent = data.options.margin;
+	$("opt_bin").textContent = data.options.bin_size;
+	$("opt_range").textContent = data.options.bin_pvalue_calc_range;
+	$("opt_usebestsec").className = data.options.use_best_secondary ? "best" : "all";
+	$("opt_shared").textContent = data.options.seq_max_shared_fract;
+	$("opt_odds").textContent = data.options.seq_odds_ratio;
+	$("opt_cutoff").textContent = data.options.bin_pvalue_cutoff;
+	$("opt_evalue").textContent = data.options.motif_evalue_cutoff;
+	$("opt_overlap").textContent = data.options.redundant_overlap;
+	$("opt_joint").textContent = data.options.redundant_joint;
+	$("opt_pseudo").textContent = data.options.motif_pseudocount;
+	$("opt_bgfile").textContent = data.options.bgfile ? data.options.bgfile : "Computed from input sequences";
+	$("opt_trim").textContent = data.options.motif_trim;
+	$("opt_xalph").className = data.options.xalph ? "convert" : "no_convert";
+	$("opt_numgen").textContent = data.options.seed;
+      }
+      </script>
+    </div>
+
     <div id="spacings">
       <div id="tmpl_primary">
         <div class="header">
           <h2>Spacing Analysis for <span class="sa_primary_name"></span></h2>
-          <span><a href="#program">Next</a> <a href="#secondary_dbs">Previous</a> <a href="#">Top</a></span>
+          <span><a href="#program">Next</a> <a href="#inputs_sec">Previous</a> <a href="#">Top</a></span>
         </div>
         <div class="box">
           <div>
             <table class="sa_summary">
               <tr>
-                <th>Name:</th>
+                <th>Primary Motif:</th>
                 <td><span class="sa_name"></span> <div class="help" data-topic="pop_sa_name"></div></td>
                 <th>Cluster:</th>
                 <td><span class="sa_cluster"></span> <div class="help" data-topic="pop_sa_cluster"></div></td>
@@ -478,12 +633,12 @@
               <thead>
                 <tr>
                   <th></th>
-                  <th><span>Alignment <div class="help" data-topic="pop_alignment_logos"></div></span></th>
+                  <th><span class="th_ul">Alignment <div class="help" data-topic="pop_alignment_logos"></div></span></th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th>Up+</th>
+                  <th>Up<span class="revcomp">+</span></th>
                   <td>
                     <div class="overlink">
                       <span class="top"><a class="sa_align_up_pos_eps">Download as EPS</a></span>
@@ -494,7 +649,7 @@
                     </div>
                   </td>
                 </tr>
-                <tr>
+                <tr class="revcomp">
                   <th>Up-</th>
                   <td>
                     <div class="overlink">
@@ -507,7 +662,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <th>Dn+</th>
+                  <th style="white-space:nowrap">Dn<span class="revcomp">+</span></th>
                   <td>
                     <div class="overlink">
                       <span class="top"><a class="sa_align_dn_pos_eps">Download as EPS</a></span>
@@ -518,7 +673,7 @@
                     </div>
                   </td>
                 </tr>
-                <tr>
+                <tr class="revcomp">
                   <th>Dn-</th>
                   <td>
                     <div class="overlink">
@@ -594,10 +749,10 @@
             </select>
             <a href="#" class="sa_contr_seqs_dl">Download</a>
           </div>
-          <h3>Secondaries</h3>
+          <h3>Secondaries <div class="help" data-topic="pop_secondaries"></div></h3>
           <div>
             <div class="box" style="float:right">
-              <h4>Filter</h4>
+              <h4>Filter <div class="help" data-topic="pop_filter"></div></h4>
               <div>
                 <input type="checkbox" class="sa_filter_chk_top">
                 <label class="sa_filter_lbl_top">Top</label>
@@ -629,7 +784,7 @@
                 <input type="text" class="sa_filter_ipt_gap" size="4" value="0-10" disabled>
               </div>
 
-              <h4>Sort</h4>
+              <h4>Sort <div class="help" data-topic="pop_sort"></div></h4>
               <div>
                 <label class="sa_sort_lbl">Sort by</label>
                 <select class="sa_sort">
@@ -648,14 +803,14 @@
             <table class="sa_table th_ul">
               <thead>
                 <tr>
-                  <th><span>Lock <div class="help" data-topic="pop_sa_lock"></div></span></th>
-                  <th><span>ID <div class="help" data-topic="pop_sa_id"></div></span></th>
-                  <th><span>Name <div class="help" data-topic="pop_sa_alt"></div></span></th>
-                  <th><span>Cluster <div class="help" data-topic="pop_sa_cluster"></div></span></th>
-                  <th><span>E-value <div class="help" data-topic="pop_sa_evalue"></div></span></th>
-                  <th><span>Best Gap <div class="help" data-topic="pop_sa_gap"></div></span></th>
-                  <th><span>Best Orientation <div class="help" data-topic="pop_sa_orient"></div></span></th>
-                  <th><span>Spacings <div class="help" data-topic="pop_sa_spacings"></div></span></th>
+                  <th><span class="th_ul">Lock <div class="help" data-topic="pop_sa_lock"></div></span></th>
+                  <th><span class="th_ul">ID <div class="help" data-topic="pop_sa_id"></div></span></th>
+                  <th><span class="th_ul">Name <div class="help" data-topic="pop_sa_alt"></div></span></th>
+                  <th><span class="th_ul">Cluster <div class="help" data-topic="pop_sa_cluster"></div></span></th>
+                  <th><span class="th_ul">E-value <div class="help" data-topic="pop_sa_evalue"></div></span></th>
+                  <th><span class="th_ul">Best Gap <div class="help" data-topic="pop_sa_gap"></div></span></th>
+                  <th><span class="th_ul">Best Orientation <div class="help" data-topic="pop_sa_orient"></div></span></th>
+                  <th><span class="th_ul">Spacings <div class="help" data-topic="pop_sa_spacings"></div></span></th>
                 </tr>
               </thead>
             </table>

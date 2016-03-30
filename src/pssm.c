@@ -1406,9 +1406,9 @@ double pssm_best_match_score(
   alphabet_size = get_pssm_alphsize(pssm); 
   // get the largest score from every position of the motif
   for (motif_offset = 0; motif_offset < motif_length; ++motif_offset) {
-    best_score = get_matrix_cell(motif_offset, 0, pssm);
+    best_score = get_matrix_cell(motif_offset, 0, pssm->matrix);
     for (alphabet_index = 1; alphabet_index < alphabet_size; ++alphabet_index) {
-      position_score = get_matrix_cell(motif_offset, alphabet_index, pssm);
+      position_score = get_matrix_cell(motif_offset, alphabet_index, pssm->matrix);
       if (position_score > best_score) best_score = position_score;
     }
     score += best_score;

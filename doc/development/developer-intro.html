@@ -1,0 +1,62 @@
+<html>
+<head><title>Developer's Introduction to the MEME Suite</title></head>
+<body>
+<h1>Introduction</h1>
+The MEME Suite project is a collection of command line tools for motif analsyis,
+and a web site that allows users to run the main MEME Suite tools via a web interface.
+We maintain two publicly available instances of the web site:
+<a href="http://meme-suite.org">http://meme-suite.org</a>,
+hosted in the Amazon EC2 cloud,
+and
+<a href="http://alternate.meme-suite.org">http://alternate.meme-suite.org</a>,
+hosted in the Google Compute Engine cloud.
+<p/>
+Users may download the source for the MEME Suite from either web site.
+Generally users will only want to build the command line tools.
+We discourage inexperienced users from trying to build the web site.
+They're welcome to try,
+but we don't have the resources to teach basic web server adminstration.
+<h1>Source Code Repository</h1>
+The source code repository for the MEME Suite is on 
+<a href="https://bitbucket.org/tlbailey/meme">BitBucket</a>.
+The repository is owned by 
+<a href="mailto:timothybailey@unr.edu">Tim Bailey</a>, 
+and is private,
+so you'll need an invitation to get access.
+Send email to 
+<a href="mailto:cegrant@uw.edu">Charles Grant</a>,
+<a href="mailto:timothybailey@unr.edu">Tim Bailey</a>, 
+or
+<a href="mailto:wnoble@uw.edu">Bill Noble</a>
+to request an invitation.
+<p/>
+The repository uses Mercurial (Hg) for version control.
+If you are new to Mercurial this tutorial may be helpful:
+<a href="http://hginit.com">Hg Init: a Mercurial tutorial</a>
+<h1>Building</h1>
+The MEME Suite uses the 
+<a href="https://www.gnu.org/software/automake/manual/html_node/Autotools-Introduction.html">autools</a>
+to automate building the MEME Suite.
+Using the autotools make files can be generated for UNIX like systems.
+Most MEME Suite users will be building on Linux or OS X.
+We don't support building the MEME Suite directly on Windows,
+but it can be built using Cygin on Windows.
+<p/>
+The steps for building the MEME Suite:
+<ol>
+<li>Check out a working copy of the source code from the repository</li>
+<li>cd into the root of the working repository</li>
+<li>Run ./bootstrap (this step is only needed for the first build in a working copy)</li>
+<li>Run ./configure
+The configure command accepts multiple options.
+These are documented in the 
+<a href="http://alternate.meme-suite.org/doc/install.html">
+user installation guide
+</a>
+.</li>
+<li>Run make</li>
+<li>Run make test</li>
+<li>Run make install</li>
+</ol>
+</body>
+</html>

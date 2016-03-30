@@ -84,7 +84,7 @@ void fix_trans_in(MHMM_T* the_hmm) {
 /*************************************************************************
  *  Build a linear HMM model for the motifs
  *************************************************************************/
-MHMM_T* build_linear_model(struct options* options) {
+MHMM_T* build_linear_model(OPTIONS_T *options) {
 
   int num_motifs = 0;              // The number of motifs in the model.
   RBTREE_T  *motifs; // The motifs.
@@ -195,10 +195,11 @@ void search_with_model(
 
   // Set the PAM distance.
   if (options->pam_distance == -1) {
-    options->pam_distance = (options->alphabet == PROTEIN_ALPH)
-      ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM;
+    options->pam_distance = 
+       (alph_is_builtin_protein(the_mhmm->alph) ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM);
   }
-  int beta = (options->alphabet == PROTEIN_ALPH) ? 10 : 1;
+  //int beta = (options->alphabet == PROTEIN_ALPH) ? 10 : 1;
+  int beta = alph_is_builtin_protein(the_mhmm->alph) ? 10 : 1;
 
   // Convert the model to log space.
   MHMM_T* the_log_hmm = allocate_mhmm(the_mhmm->alph, the_mhmm->num_states);
@@ -223,7 +224,9 @@ void search_with_model(
     options->p_threshold,
     both_strands,
     options->allow_weak_motifs,
-    the_log_hmm
+    the_log_hmm,
+    NULL,	// PSP
+    1		// PSP alpha
   );
 
   //
@@ -325,6 +328,9 @@ void search_with_model(
         options->p_threshold,
         get_int_sequence(sequence),
         seq_length,
+        NULL,		// PSP
+        0,		// num_priors
+	0,		// PSP ALPHA
         the_log_hmm,
         &motif_score_matrix
       );
@@ -357,7 +363,6 @@ void search_with_model(
 
     // Store the score, ID, length and comment for later printing.
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
-    //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     store_sequence(
       options->alphabet,
       options->motif_scoring,
@@ -371,7 +376,8 @@ void search_with_model(
       score_set,
       *got_evd,
       evd_set,
-      FALSE, // print fancy
+      //FALSE, // store the Viterbi trace
+      TRUE, // store the Viterbi trace
       the_log_hmm,
       motif_score_matrix,
       FALSE, // Store GFF?,
@@ -570,17 +576,19 @@ static void print_beadstring_xml_file(
   fputs("  xmlns:bstr=\"http://noble.gs.washington.edu/schema/beadstring\"\n>\n", out);
   fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
   print_settings_xml(out, options);
+  //TODO FIXME make work with other alphabets
   fprintf(
     out,
     "<alphabet>%s</alphabet>\n",
-    options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
+    alph_is_builtin_dna(options->alphabet) ? "nucleotide" : "protein"
   );
   fprintf(
     out,
     "<background source=\"%s\">\n",
     options->bg_filename ? options->bg_filename : "non-redundant database"
   );
-  int asize = alph_size(options->alphabet, ALPH_SIZE);
+  //int asize = alph_size(options->alphabet, ALPH_SIZE);
+  int asize = alph_size_core(options->alphabet);
   for (i = 0; i < asize; i++) {
     fprintf(
       out,
@@ -728,7 +736,8 @@ void print_beadstring_results(
     // Create the paths to the output files
     const char *HTML_STYLESHEET = "beadstring.xsl";
     const char *CSS_STYLESHEET = "cisml.css";
-    const char *GFF_STYLESHEET = "cisml-to-gff.xsl";
+    //const char *GFF_STYLESHEET = "cisml-to-gff.xsl";
+    const char *GFF_STYLESHEET = "cisml-to-gff3.xsl";
     const char *TEXT_STYLESHEET = "cisml-to-text.xsl";
     const char *SEQUENCE_FILENAME = "matched_sequences.xml";
     const char *CISML_FILENAME = "cisml.xml";
@@ -897,7 +906,7 @@ static void process_command_line(
 
   // Define the usage message.
   char usage[] =
-    "USAGE: beadstring [options] <motif file> <sequence file>\n"
+    "Usage: beadstring [options] <motif file> <sequence file>\n"
      "\n"
      "   Options related to input and output:\n"
      "     --bgfile <background file>\n"
@@ -947,7 +956,8 @@ static void process_command_line(
   options->allow_clobber = TRUE;
   options->fim = FALSE;
   options->local_scoring = TRUE;
-  options->motif_scoring = TRUE; // Always do this (not really an option).
+  //options->motif_scoring = TRUE; // Always do this (not really an option).
+  options->motif_scoring = FALSE;
   options->synth = FALSE;
   options->zselo = FALSE;
   options->max_seq = -1;
@@ -1182,6 +1192,7 @@ int main(int argc, char *argv[]) {
       printf(" -%s", motif_id);
     }
   }
+  printf("\n");
   printf("  Model topology: linear\n");
   printf("  States per spacer: %d\n", options.spacer_states);
   printf(

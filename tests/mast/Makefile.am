@@ -21,11 +21,11 @@ DATAFILES = \
 	mast.INO_up800.tcm \
 	mast.INO_up800.zoops \
 	mast.adh.oops \
-	mast.adh.oops.mini-drosoph.s \
+	mast.adh.oops.mini-drosoph \
 	mast.adh.tcm \
-	mast.adh.tcm.mini-drosoph.s \
+	mast.adh.tcm.mini-drosoph \
 	mast.adh.zoops \
-	mast.adh.zoops.mini-drosoph.s \
+	mast.adh.zoops.mini-drosoph \
 	mast.crp0.oops \
 	mast.crp0.tcm \
 	mast.crp0.zoops \

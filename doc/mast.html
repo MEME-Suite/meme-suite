@@ -92,7 +92,7 @@
         spacing of occurrences of the motifs in the sequence.</p>
 
         <p>MAST outputs its results as HTML, XML and plain text.
-        The HTML file is designed for human viewing. 
+        The HTML file is designed for human viewing 
         and the XML file is designed for machine processing.
         The text format is available for backwards compatibility with earlier
         versions of MAST.</p>
@@ -486,7 +486,7 @@
       <i>E</i>-value. The value of <i>E</i> is set to 10 for the WEB server but
       is user-selectable in the downloadable version of MAST.</p>
 
-      <h3>Motif Diagrams (Plain text output only.)</h3>
+      <h3>Motif Diagrams (Plain text output and <span class="popt">-diag</span> input option only)</h3>
       <p>Motif diagrams show the order and spacing of non-overlapping matches to
       the motifs in each high-scoring sequence. Motif occurrences are determined
       based on the position <i>p</i>-value of matches to the motif. Strong
@@ -494,15 +494,26 @@
       square brackets (`[ ]'), weak matches (<span class="pdat">mt</span> &lt;
       <i>p</i>-value &lt; <span class="pdat">mt</span> * 10) are shown in angle
       brackets (`&lt; &gt;') and the length of non-motif sequence ("spacer") is
-      shown between underscores (`_'). For example,</p>
+      shown between hyphens (`-'). 
+      The value of <span class="pdat">mt</span> is 0.0001 for the WEB server but is
+      user-selectable in the downloadable version of the MEME Suite.
+      For example,</p>
       <pre>
-             27_[3]_44_&lt;4&gt;_99_[1]_7
+             27-[+3]-44-&lt;4&gt;-99-[-1]-7
       </pre>
       <p>shows an initial spacer of length 27, followed by a strong match to
-      motif 3, a spacer of length 44, a weak match to motif 4, a spacer of
-      length 99, a strong match to motif 1 and a final non-motif sequence of
-      length 7. The value of <i>M</i> is 0.0001 for the WEB server but is
-      user-selectable in the downloadable version of the MEME Suite.</p>
+      motif 3, a spacer of length 44, a weak match to motif 4 on the positive
+      strand, a spacer of length 99, a strong match to motif 1 on the negative
+      strand and a final non-motif sequence of length 7.
+      <p>Note that when scanning
+      DNA sequences with protein motifs (<span class="popt">-dna</span> command
+      line option), the frame of the match is indicated by one of the letters 
+      "a", "b" or "c" following the motif number.  For example
+      <pre>
+             27-[+3a]-44-&lt;4c&gt;-99-[-1b]-7
+      </pre>
+      indicates that the matches are in frames "a", "c" and "b", respectively.
+      </p>
 
       <h3>Annotated Sequences</h3>
       <p>MAST annotates each high-scoring sequence by printing the sequence

@@ -1,7 +1,7 @@
 #!/usr/bin/perl test_driver
 &test('create-priors1', '',
   'create-priors', '',
-  [ '--seq-size', '100007585', '-oc', 'results/create-priors1', 'create-priors/DNaseHS_gm12878.wig'],
+  [ '-oc', 'results/create-priors1', 'create-priors/chrX.fa', 'create-priors/DNaseHS_gm12878.wig'],
   [
     {
       output => 'results/create-priors1/priors.wig', 
@@ -14,7 +14,7 @@
 
 &test('create-priors2', '',
   'create-priors', '',
-  [ '--seq-size', '100007585', '-oc', 'results/create-priors2', 'create-priors/DNaseHS_gm12878.wig'],
+  [ '-oc', 'results/create-priors2', 'create-priors/chrX.fa', 'create-priors/DNaseHS_gm12878.wig'],
   [
     {
       output => 'results/create-priors2/priors.dist', 

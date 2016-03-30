@@ -153,7 +153,7 @@ var MotifInput = function(container, options) {
  * Check for constaint violations.
  * true = Ok, false = invalid.
  ******************************************************************************/
-MotifInput.prototype.check = function(restrict_alphabets) {
+MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
   "use strict";
   var source, i, j, tmotif, exists, warnings, errors, alphabet, xalph;
   source = this.source.value;
@@ -214,34 +214,45 @@ MotifInput.prototype.check = function(restrict_alphabets) {
   }
   if (restrict_alphabets != null && restrict_alphabets.length > 0 && alphabet != null) {
     if (!AlphabetUtil.any_equal([alphabet], restrict_alphabets)) {
+      var test_alphabets = restrict_alphabets;
+      // if we allow like alphabets then select them and try the expansion test
+      if (!xalph && allow_like && alphabet.get_like() != null) {
+        test_alphabets = [];
+        for (i = 0; i < restrict_alphabets.length; i++) {
+          if (alphabet.get_like() === restrict_alphabets[i].get_like()) {
+            test_alphabets.push(restrict_alphabets[i]);
+          }
+        }
+        xalph = true;
+      }
       if (xalph) {
         var expandable = [];
         var expandable_with_warnings = [];
         var nonexpandable = [];
-        for (i = 0; i < restrict_alphabets.length; i++) {
-          switch (alphabet.check_core_subset(restrict_alphabets[i])) {
+        for (i = 0; i < test_alphabets.length; i++) {
+          switch (alphabet.check_core_subset(test_alphabets[i])) {
             case 0:
-              nonexpandable.push(restrict_alphabets[i]);
+              nonexpandable.push(test_alphabets[i]);
               break;
             case -1:
-              expandable_with_warnings.push(restrict_alphabets[i]);
+              expandable_with_warnings.push(test_alphabets[i]);
               break;
             case 1:
-              expandable.push(restrict_alphabets[i]);
+              expandable.push(test_alphabets[i]);
               break;
           }
         }
         if (expandable.length == 0) {
           if (expandable_with_warnings.length > 0) {
             if (!confirm("Warning: the alphabet expansion for the " +
-                  this.options.field + " converts " + alphabet + " to " +
+                  this.options.field + " converts the " + alphabet + " to the " +
                   AlphabetUtil.display(expandable_with_warnings) + 
-                  " and requires changing complementing " +
+                  " and requires changing the complementation " +
                   "rules. Continue anyway?")) {
               return false;
             }
           } else {
-            alert("The " + this.options.field + " uses the " + 
+            alert("The " + this.options.field + " use(s) the " + 
                 alphabet + " alphabet which is not an expandable subset " +
                 "of the " + AlphabetUtil.display(restrict_alphabets) +
                 " used by the other inputs.");
@@ -249,10 +260,13 @@ MotifInput.prototype.check = function(restrict_alphabets) {
           }
         }
       } else {
-        alert("The " + this.options.field + " uses the " + 
-            alphabet + " alphabet but to be compatibile " +
-            "with other inputs it should be the " + 
-            AlphabetUtil.display(restrict_alphabets) + ".");
+        alert("The " + this.options.field + " are in the " + 
+            alphabet + " alphabet but to be compatible " +
+            "with other inputs they should be in the " + 
+            AlphabetUtil.display(restrict_alphabets) + "." +
+            (this.xalph_input != null ?
+             "  If you think the two alphabets are compatible " +
+             "you can check the 'Allow alphabet expansion' option." : ""));
 
         return false;
       }
@@ -818,6 +832,12 @@ MotifInput.prototype._text_update = function() {
         groups.push({"start": line_starts[last], "end": line_starts[i] - 1});
         last = -1;
       }
+    } else if (/^\s*>/.test(part)) {
+      // begining of a new motif
+      if (last != -1) {
+        groups.push({"start": line_starts[last], "end": line_starts[i] - 1});
+      }
+      last = i;
     } else {
       //non-empty line
       if (last == -1) {
@@ -837,7 +857,7 @@ MotifInput.prototype._text_update = function() {
       if (groups[0].start > 0) {
         nodes.appendChild(document.createTextNode(text.substring(0, groups[0].start)));
       }
-    } else  {
+    } else if (groups[i-1].end < groups[i].start)  {
       nodes.appendChild(document.createTextNode(text.substring(groups[i-1].end, groups[i].start)));
     }
     // parse the motif according to the current alphabet

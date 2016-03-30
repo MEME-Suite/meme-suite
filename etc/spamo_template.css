@@ -34,7 +34,7 @@ table.th_ul th {
   font-family: Georgia, "Times New Roman", Times, serif;
 }
 
-table.th_ul th > span {
+table.th_ul th > span.th_ul {
   display: block;
   border-bottom: 1px solid #CCCCCC;
   margin-right: 3px;
@@ -47,6 +47,10 @@ div.ml {
   line-height: 1.8em;
   height: 3.6em;
   overflow-y: auto;
+}
+
+body:not(.revcomp) .revcomp {
+  visibility: hidden;
 }
 
 
@@ -242,4 +246,18 @@ table.sa_summary tr td {
 .sa_scroll_up_pos, .sa_scroll_up_neg, .sa_scroll_dn_pos, .sa_scroll_dn_neg {
  width: 500px;
  overflow-x: hidden
+}
+
+span.sec_best, span.sec_all {
+  display: none;
+}
+td.best span.sec_best, td.all span.sec_all {
+  display: inline;
+}
+
+span.xalph_true, span.xalph_false {
+  display: none;
+}
+td.convert span.xalph_true, td.no_convert span.xalph_false {
+  display: inline;
 }
