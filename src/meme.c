@@ -378,7 +378,7 @@ int main(
 #ifdef PARALLEL
       // use stop_time from process 0 to avoid it stopping while others continue
 #ifdef DEBUG_PARALLEL
-      fprintf(stderr, "%d: time broadcast size %d\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
+      fprintf(stderr, "%d: time broadcast size %lu\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
 #endif 
       mpBroadcast((void *)&stop_time, sizeof(stop_time), 0);
 #ifdef DEBUG_PARALLEL
