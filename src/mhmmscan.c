@@ -876,6 +876,7 @@ void mhmmscan(
   //
   // Read and score the real sequences.
   //
+  evd_set.n = 0;			// prevent compiler warning
   score_set = read_and_score(
     alph,
     NULL,      // No score set yet.

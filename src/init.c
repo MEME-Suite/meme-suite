@@ -281,7 +281,7 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(1, objfun, classic|nc|smhg|cv|nz|ll, \tobjective function (default: classic),
+     DATA_OPTN(EXP, objfun, classic|nc|smhg|cv|nz|ll, \tobjective function (default: classic),
        obj = _OPTION_);
      FLAG_OPTN(EXP, use_llr, \t\tuse LLR (POP) in search for starts,
        use_llr = TRUE);
@@ -388,11 +388,11 @@ void init_meme(
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
      FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = TRUE);
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
-     DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers for shuffling and \n\t\t\t\tsampling,
+     DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers for shuffling and \n\t\t\t\tsampling,
        seed = atoi(_OPTION_));
-     DATA_OPTN(1, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling,
+     DATA_OPTN(EXP, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling,
        kmer = atoi(_OPTION_));
-     DATA_OPTN(1, ctfrac, <ctfrac>, \tfraction of control sequences to use,
+     DATA_OPTN(EXP, ctfrac, <ctfrac>, \tfraction of control sequences to use,
        ctfrac= atof(_OPTION_));
      FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = TRUE);
      FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
@@ -610,7 +610,7 @@ void init_meme(
 
  // Create a control dataset if none provided by reading
  // in a new copy of the primary dataset and shuffling preserving 2-mers.
-  if (! objfun == Classic && ! neg_dataset) {
+  if (! (objfun == Classic) && ! neg_dataset) {
       if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alph, revcomp, TRUE);
  // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
@@ -1136,7 +1136,7 @@ void init_meme(
   dataset->beta = beta;
   dataset->seed = seed;
   dataset->ctfrac = ctfrac;
-  dataset->shuffle = (! objfun == Classic && ! neg_dataset) ? kmer : -1;
+  dataset->shuffle = (! (objfun == Classic) && ! neg_dataset) ? kmer : -1;
  // save name of prior library 
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name
