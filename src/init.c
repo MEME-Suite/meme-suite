@@ -610,7 +610,7 @@ void init_meme(
 
  // Create a control dataset if none provided by reading
  // in a new copy of the primary dataset and shuffling preserving 2-mers.
-  if (! objfun == Classic && ! neg_dataset) {
+  if (! (objfun == Classic) && ! neg_dataset) {
       if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alph, revcomp, TRUE);
  // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
@@ -1136,7 +1136,7 @@ void init_meme(
   dataset->beta = beta;
   dataset->seed = seed;
   dataset->ctfrac = ctfrac;
-  dataset->shuffle = (! objfun == Classic && ! neg_dataset) ? kmer : -1;
+  dataset->shuffle = (! (objfun == Classic) && ! neg_dataset) ? kmer : -1;
  // save name of prior library 
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name
