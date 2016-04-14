@@ -558,7 +558,6 @@ EXTRA_DIST = \
   hash.h \
   hash_table.h \
   hash_table_string.h \
-  hashu.h \
   heap.h \
   histogram.h \
   html-data.h \
