@@ -280,7 +280,7 @@ sub _start_sequence_dbs {
 }
 
 sub _handle_sequence_db {
-  my ($info, $source, $name, $last_mod_date, $sequence_count, $residue_count) = @_;
+  my ($info, $source, $name, $last_mod_date, $sequence_count, $residue_count, $link) = @_;
   my $wr = $info->{wr};
   $wr->start_object_value();
   $wr->str_prop("source", $source);
@@ -288,6 +288,7 @@ sub _handle_sequence_db {
   $wr->str_prop("last_mod_date", $last_mod_date);
   $wr->num_prop("sequence_count", $sequence_count);
   $wr->num_prop("residue_count", $residue_count);
+  $wr->str_prop("link", $link) if defined $link;
   $wr->end_object_value();
 }
 
