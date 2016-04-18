@@ -85,6 +85,7 @@ PROGS = \
   motif-shuffle-columns \
   motiph \
   pmp_bf \
+  ptm \
   ramen \
   spamo \
   tomtom \
@@ -427,6 +428,10 @@ pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = libcommon.la 
 pmp_bf_SOURCES = pmp_bf.c
 
+ptm_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+ptm_LDADD = libcommon.la $(LIBXML2_LIBS)
+ptm_SOURCES = ptm.c ptm-output.c
+
 ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ramen_SOURCES = ramen.c ramen_scan.c
 ramen_LDADD = libcommon.la $(LIBXML2_LIBS) -lm 
@@ -623,6 +628,9 @@ EXTRA_DIST = \
   psp.h \
   pssm-distr.h \
   pssm.h \
+  ptm.h \
+  ptm-html-string.h \
+  ptm-output.h \
   qvalue.h \
   ramen_scan.h \
   ranksum_test.h \

@@ -198,10 +198,15 @@ public class Ptm extends SubmitJob<Ptm.Data> {
           continue;
         }
         String psmFilterField = null; String psmFilterType = null; Double psmFilterThreshold = null;
-        if (paramBool(request, "psm_" + i + "_filter_enable")) {
+/*        if (paramBool(request, "psm_" + i + "_filter_enable")) {
           psmFilterField = paramRequire(request, "psm_" + i + "_filter_field");
           psmFilterType = paramChoice(request, "psm_" + i + "_filter_type", "lt", "le", "eq", "ge", "gt");
           psmFilterThreshold = paramNumber(feedback, "psm " + i + " filter threshold", request, "psm_" + i + "_filter_thresh", null, null, 0.0);
+        }*/
+        if (paramBool(request, "filter_enable")) {
+          psmFilterField = paramRequire(request, "filter_field");
+          psmFilterType = paramChoice(request, "filter_type", "lt", "le", "eq", "ge", "gt");
+          psmFilterThreshold = paramNumber(feedback, "filter threshold", request, "filter_thresh", null, null, 0.0);
         }
         data.psms.add(new PsmDataSource(getPartTempFile(filePart), psmName, psmFilterField, psmFilterType, psmFilterThreshold));
       }

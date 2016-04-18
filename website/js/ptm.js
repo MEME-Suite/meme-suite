@@ -13,11 +13,11 @@ function add_psm() {
   var tbody = $("psm_rows");
   var main_row = $("psm_main_row");
   var new_row = main_row.cloneNode(true);
-  new_row.id = "";
   // reset inputs
   var inputs, options, i, j, groups;
   var num = tbody.rows.length + 1;
   var name_re = /^psm_1(.*)$/;
+  new_row.id = "psm_row_" + num;
   inputs = new_row.querySelectorAll("input");
   for (i = 0; i < inputs.length; i++) {
     if (inputs[i].type == "checkbox") {
@@ -39,8 +39,107 @@ function add_psm() {
       options[j].selected = options[j].defaultSelected;
     }
   }
+  
   // add the row
   tbody.appendChild(new_row);
+  
+  // add a anyFileChanged event to the the psm file selector psm_(num)
+  var selectFile = document.getElementsByName("psm_" + num)[0];
+  selectFile.addEventListener('change', calculateSummary, false);
+}
+
+function firstFileChanged(selectFile) {
+  var filter_enable = document.getElementsByName("filter_enable")[0];
+  var filter_field = document.getElementsByName("filter_field")[0];
+  
+  // Retrieve the first file from the FileList object
+  var f = selectFile.files[0];
+  
+  if (f) {
+    var r = new FileReader();
+    r.onload = function(e) {
+      var contents = e.target.result;
+      var header = contents.split('\n')[0].split('\t');
+      var firstline = contents.split('\n')[1].split('\t');
+      
+      filter_field.options.length=0;
+      
+      for (i = 0; i < header.length; i++) {
+        if (!isNaN(firstline[i])) {
+          filter_field.options.add(new Option(header[i], header[i], false, false));
+        }
+      }
+      
+      if (filter_field.options.length == 0) {
+        filter_enable.checked = false;
+      }
+      filter_enable.disabled = (filter_field.options.length == 0);
+      toggleFilter();
+    }
+    r.readAsText(f);
+  } else {
+    alert("Failed to load file");
+    filter_field.options.length=0;
+    filter_enable.checked = false;
+    filter_enable.disabled = (filter_field.options.length == 0);
+    toggleFilter();
+  }
+}
+
+function updateSummary(summary) {
+  var summaryTable = document.getElementById("summary_table");
+  summaryTable.rows[0].cells[1].innerHTML = summary[0];
+  summaryTable.rows[1].cells[1].innerHTML = summary[1];
+}
+
+function calculateSummary() {
+  var summary = [0, 0, 0, 0];
+  var modDict = {}
+  
+  var filter_enable = document.getElementsByName("filter_enable")[0];
+  var filter_field = document.getElementsByName("filter_field")[0];
+
+  var rows = document.getElementById("psm_table").rows;
+  
+  // for each row in the table of files, excluding the header
+  for (i=1; i < rows.length; i++) {
+    // get the file selector
+    selectFile = document.getElementsByName("psm_" + i)[0];
+    // Retrieve the first (and only!) File from the FileList object
+    var files = selectFile.files;
+    
+    if (files) {
+      for (var j=0, f; f=files[j]; j++) {
+        var r = new FileReader();
+        r.onload = (function(f) {
+                    return function(e) {
+                    var contents = e.target.result;
+                    var numOfPtms = 0;
+                    var fileLines = contents.split('\n');
+                    var headerArray = fileLines[0].split('\t');
+                    var indexOfSequence = headerArray.indexOf("sequence");
+                    var modPattern = /.\[.*?\]/g;
+                    // for each line in the file
+                    for (k=1; k < fileLines.length; k++) {
+                      sequence = fileLines[k].split('\t')[indexOfSequence];
+                      while (match = modPattern.exec(sequence)) {
+                        matchStr = match[0];
+                        modDict[matchStr] = (modDict[matchStr] == undefined) ? 1 : modDict[matchStr]+1;
+                      }
+                    }
+                    var totalMods = 0;
+                    for (var key in modDict) {
+                      totalMods += modDict[key];
+                    }
+                    summary[0] = totalMods;
+                    summary[1] = Object.keys(modDict).length;
+                    updateSummary(summary);
+                    };
+                    })(f);
+        r.readAsText(f);
+      }
+    }
+  }
 }
 
 function remove_psm() {
@@ -49,6 +148,19 @@ function remove_psm() {
   if (tbody.rows.length > 1) {
     tbody.deleteRow(-1);
   }
+}
+
+function toggleFilter() {
+  var colheader = document.getElementById("filter_table").rows[0].cells;
+  var colbody = document.getElementById("filter_table").rows[1].cells;
+  var do_show = document.getElementsByName("filter_enable")[0].checked;
+  colheader[1].style.display = do_show ? '' : 'none';
+  colheader[2].style.display = do_show ? '' : 'none';
+  colheader[3].style.display = do_show ? '' : 'none';
+  colbody[1].style.display = do_show ? '' : 'none';
+  colbody[2].style.display = do_show ? '' : 'none';
+  colbody[3].style.display = do_show ? '' : 'none';
+
 }
 
 function check() {
