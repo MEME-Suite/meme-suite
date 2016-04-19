@@ -469,8 +469,13 @@ function make_seq_footer(max_seq_len) {
 function make_seq_row1(max_seq_len, sequence) {
   var ev1, ev2;
   var row = document.createElement("tr");
+  var link = data.sequence_dbs[sequence.db].link;
   // name
-  add_text_cell(row, sequence.name);
+  if (link == null) {
+    add_text_cell(row, sequence.name);
+  } else {
+    add_cell(row, make_link(sequence.name, link.replace(/SEQUENCEID/, sequence.name)));
+  }
   // evalue
   if (data.settings.strand_handling != "separate") {
     add_text_cell(row, sequence.score[0].evalue.toExponential(1));
