@@ -28,7 +28,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * This updates the Ensembl Plants databases
+ * This updates the Ensembl Plant Genomes databases
  */
 public class EnsemblPlantsUpdater extends SequenceUpdater {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ensembl.plants");
@@ -36,7 +36,7 @@ public class EnsemblPlantsUpdater extends SequenceUpdater {
   private static Pattern dnaFilePattern2 = Pattern.compile("^.*\\.dna_sm\\.toplevel\\.fa\\.gz$");
   private static Pattern aaFilePattern = Pattern.compile("^.*\\.pep\\.all\\.fa\\.gz$");
   private static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
-  private static final String GENOMES = "Ensembl Plants Genomes";
+  private static final String GENOMES = "Ensembl Plant Genomes";
   private static final int ENSEMBL_RETRIEVER_ID = 3;
   private static final int RETRY_COUNT = 3;
   private static final int ERROR_COUNT = 10;
@@ -119,7 +119,7 @@ public class EnsemblPlantsUpdater extends SequenceUpdater {
     int errorCount = 0;
     FTPClient ftp = null;
     try {
-      logger.log(Level.INFO, "Starting Ensembl Plants update");
+      logger.log(Level.INFO, "Starting Ensembl Plant Genomes update");
       List<EnsemblGenome> genomes = scrapeAvailableGenomes();
       if (genomes.isEmpty()) {
         logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
@@ -160,7 +160,7 @@ public class EnsemblPlantsUpdater extends SequenceUpdater {
       ftp.disconnect();
       progress.complete();
       waitForWorkerTasks();
-      logger.log(Level.INFO, "Finished Ensembl Plants update");
+      logger.log(Level.INFO, "Finished Ensembl Plant Genomes update");
     } catch (ExecutionException e) { // only thrown by sequence processor
       cancelWorkerTasks();
       logger.log(Level.SEVERE, "Abandoning Ensembl Plants update due to failure to process sequences!", e);
@@ -341,7 +341,7 @@ public class EnsemblPlantsUpdater extends SequenceUpdater {
 
     @Override
     public String getListingDescription() {
-      return "Ensembl Plant Genome - " + commonName + " (<i>" + scientificName + "</i>) - " + version;
+      return "Ensembl Plant Genomes - " + commonName + " (<i>" + scientificName + "</i>) - " + version;
     }
 
 
