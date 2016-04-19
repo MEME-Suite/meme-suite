@@ -134,12 +134,9 @@ unless ($opts_ok) {
 
 #TODO put call to actual PTM program here
 # Run Purge
-my @ptm_args = ('-oc', '.', '--verbosity', 1, ($psms[0])->{file});
-$status->run(PROG => 'ptm', BIN => $bin_dir, ARGS => \@ptm_args);
-
-#TODO put call to actual PTM program here
-# Run PTM
-my @ptm_args = ('-oc', '.', '--verbosity', 1, ($psms[0])->{file});
+my @ptm_args = ('-oc', '.', '--verbosity', 1);
+push(@ptm_args, '--protein-database', $flank_file) if (defined($flank_file));
+push(@ptm_args, ($psms[0])->{file});
 $status->run(PROG => 'ptm', BIN => $bin_dir, ARGS => \@ptm_args);
 
 # done

@@ -212,8 +212,96 @@ static PTM_OPTIONS_T process_ptm_command_line(
   
 }
 
-static SUMMARY_T countMods(PTM_OPTIONS_T options, BOOLEAN_T clean) {
+static BOOLEAN_T checkFilterThreshold(char * valueStr, PTM_OPTIONS_T options) {
+  if (!options.filter) {
+    return true;
+  } else {
+    FILTERTYPE_T filter_type = options.filter_type;
+    double filter_threshold = options.filter_threshold;
+    double value = atof(valueStr);
+    if (filter_type == lteq) {
+      return (value <= filter_threshold);
+    } else if (filter_type == lt) {
+      return (value < filter_threshold);
+    } else if (filter_type == eq) {
+      return (value == filter_threshold);
+    } else if (filter_type == gt) {
+      return (value > filter_threshold);
+    } else { // filter_type = gteq
+      return (value >= filter_threshold);
+    }
+  }
+}
+
+static void printMod(FILE * tempfp, char * modless, int mod_index, char * mod_name, SEQ_T **all_sequences, int num_sequences, PTM_OPTIONS_T options) {
+  int motifWidth = 7;
+  int purgeWidth = 31;
+  
+  char * fasta = NULL;
+  char * result;
+  int i;
+  for (i = 0; i < num_sequences; i++) {
+    char * raw_sequence = get_raw_sequence(all_sequences[i]);
+    result = strstr(raw_sequence, modless);
+    if (result) {
+      fasta = raw_sequence;
+    }
+  }
+  if (!fasta) {
+    fasta = modless;
+  }
+  
+//  printf("fasta: %s\n", fasta);
+  
+  result = strstr(fasta, modless) + mod_index;
+  int pos = result - fasta;
+  int length = strlen(fasta) - pos;
+  
+  char purgeStr[purgeWidth];
+  char motifStr[motifWidth];
+  
+  for (i = 0; i < purgeWidth; i++) {
+    int idx = pos - ((purgeWidth / 2) - i);
+    if (idx < 0 || idx > strlen(fasta) - 1) {
+      purgeStr[i] = 'X';
+    } else {
+      purgeStr[i] = fasta[idx];
+    }
+  }
+  
+  for (i = 0; i < motifWidth; i++) {
+    int idx = pos - ((motifWidth / 2) - i);
+    if (idx < 0 || idx > strlen(fasta) - 1) {
+      motifStr[i] = 'X';
+    } else {
+      motifStr[i] = fasta[idx];
+    }
+  }
+  
+  fprintf(tempfp, ">%s,%s\n", mod_name, motifStr);
+  fprintf(tempfp, "%s\n\n", purgeStr);
+}
+
+static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   SUMMARY_T summary;
+  // Read the FASTA file into an array of sequences.
+  char* fasta_filename = options.protein_database_filename;
+  SEQ_T **all_sequences;
+  int num_sequences = 0;
+  if (fasta_filename) {
+    ALPH_T *alph = alph_protein();
+    FILE *fasta_fp;
+    fasta_fp = fopen(fasta_filename, "r");
+    read_many_fastas(alph, fasta_fp, MAX_SEQ, &num_sequences, &all_sequences);
+    
+    fclose(fasta_fp);
+  }
+/*  printf("num sequences in fasta: %d\n", num_sequences);
+  int i;
+  for (i = 0; i < num_sequences; i++) {
+    printf("seq: %s\n",get_raw_sequence(all_sequences[i]));
+  }*/
+  
   char* psm_filename = options.psm_filename;
   
   FILE * fp;
@@ -225,6 +313,7 @@ static SUMMARY_T countMods(PTM_OPTIONS_T options, BOOLEAN_T clean) {
   if (fp == NULL)
     exit(EXIT_FAILURE);
   
+  int index_of_filter = -1;   // the tab-delimited index of filter;
   int index_of_sequence = -1; // the tab-delimited index of column sequence
   read = getline(&line, &len, fp); // read the first line, this should be the header
   line = strtok(line, "\n"); // strip new line
@@ -237,36 +326,117 @@ static SUMMARY_T countMods(PTM_OPTIONS_T options, BOOLEAN_T clean) {
     if (strcmp(token, "sequence") == 0) {
       index_of_sequence = i;
     }
+    if (options.filter && strcmp(token, options.filter_field) == 0) {
+      index_of_filter = i;
+    }
     token = strtok(NULL, "\t");
     i++;
   }
   if (index_of_sequence == -1) {
     die("Could not find a sequence column inside the psm file.");
   }
+  if (options.filter && index_of_filter == -1) {
+    die("Could not find the filter column inside the psm file.");
+  }
   
-//  int num_mods = 0;
+  FILE * tempfp = fopen(options.text_path, "w");
   
-  HASH_TABLE mod_table = hash_create(DATA_HASH_SIZE);	// hash table of mods
-  ARRAYLST_T * mod_table_keys = arraylst_create(); // hash table keys
+  // initialize hash table for original file
+  HASH_TABLE original_mod_table = hash_create(DATA_HASH_SIZE);	// hash table of mods
+  ARRAYLST_T * original_mod_table_keys = arraylst_create(); // hash table keys
   
   // for each body line inside the file:
   while ((read = getline(&line, &len, fp)) != -1) {
-    // strip new line
+    // strip new line and make a copy
     line = strtok(line, "\n");
-    // obtain sequence
-    char* sequence = NULL;
-    char* sequence2 = NULL;
+    char *linecopy = strdup(line);
+    
+    // obtain sequence and filter value. Note that this destroys line/linecopy
+    char* sequence;
     sequence = strtok(line, "\t");
-    for (int i = 0; i < index_of_sequence; i++) {
+    for (i = 0; i < index_of_sequence; i++) {
       sequence = strtok(NULL, "\t");
     }
-    sequence2 = strtok(line, "\t");
-    for (i = 0; i < index_of_sequence; i++) {
-      sequence2 = strtok(NULL, "\t");
+    
+    char* filter_value;
+    if (options.filter) {
+      filter_value = strtok(linecopy, "\t");
+      for (i = 0; i < index_of_filter; i++) {
+        filter_value = strtok(NULL, "\t");
+      }
     }
     
-    // count the number of mods inside this sequence and add to hash table.
+    // check whether or not this psm passes the threshold.
+    BOOLEAN_T passesThreshold = checkFilterThreshold(filter_value, options);
+    
+    // NOTE: mod_name = X[mod_mass] when we create a mod per aminoacid + mod pair,
+    // and simply mod_mass when we create a single mod per mass.
+    
+    // we will now create a modless version of sequence, while:
+    // 1. update original_mod_table / original_mod_table_keys. This is a hash table
+    // mapping from mod_name => # of occurences.
+    // 2. create an arraylist: This stores the mod_name of mods that pass the threshold
+    // at the index they are located inside the modless string.
+    
+    size_t seq_len = strlen(sequence);
+    char * modless = malloc(seq_len + 1); // after the whileloop and final concatenation,
+                                      // this will hold the modless sequence
+    
+    // initialize the array list, we will treat this as an array.
+    ARRAYLST_T * mod_array = arraylst_create_sized(seq_len);
+    for (i = 0; i < seq_len; i++) {
+      arraylst_add(NULL, mod_array);
+    }
+    
     char *ptr1 = strchr(sequence, '[');
+    char *ptr2 = strchr(sequence, ']');
+    // while mod has been found
+    while (ptr1 && ptr2) {
+      // find the length of the mod_name
+      int mod_len = options.single_motif_per_mass ? ptr2-ptr1-1 : ptr2-ptr1+2;
+      
+      // create a copy of the mod_name
+      char * mod = malloc(mod_len + 1);
+      strncpy(mod, options.single_motif_per_mass ? ptr1+1 : ptr1-1, mod_len);
+      mod[mod_len] = '\0';
+      
+      // update the modless sequence
+      strncat(modless, sequence, ptr1-sequence);
+      
+      // update the original_mod_table
+      if (!hash_lookup_str(mod, original_mod_table)) {
+        hash_insert_str_value(mod, (void *) 1, original_mod_table);
+        // we are adding an entry to the hash table
+        HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(mod, original_mod_table);
+        arraylst_add(hash_entry, original_mod_table_keys);
+      } else {
+        HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(mod, original_mod_table);
+        hash_set_entry_value(hash_get_entry_value(hash_entry) + 1, hash_entry);
+      }
+      
+      // store the mod at its proper index.
+      arraylst_put(strlen(modless) - 1, mod, mod_array);
+      
+      //update
+      sequence = ptr2+1;
+      ptr1 = strchr(sequence, '[');
+      ptr2 = strchr(sequence, ']');
+    }
+    // add the end
+    strncat(modless, sequence, strlen(sequence));
+    
+    // print out each valid mod:
+    for (i = 0; i < seq_len; i++) {
+      if (arraylst_get(i, mod_array) != NULL) {
+        printMod(tempfp, modless, i, arraylst_get(i, mod_array), all_sequences, num_sequences, options);
+      }
+    }
+  }
+  
+    
+    
+    // count the number of mods inside this sequence and add to hash table.
+/*    char *ptr1 = strchr(sequence, '[');
     char *ptr2 = strchr(sequence, ']');
     while (ptr1 && ptr2) {
       int mod_len = options.single_motif_per_mass ? ptr2-ptr1-1 : ptr2-ptr1+2;
@@ -274,59 +444,35 @@ static SUMMARY_T countMods(PTM_OPTIONS_T options, BOOLEAN_T clean) {
       memcpy( mod, options.single_motif_per_mass ? ptr1+1 : ptr1-1, mod_len );
       mod[mod_len] = '\0';
       
-//      printf("mod: %s\n", mod);
+      //      printf("mod: %s\n", mod);
       
       if (!hash_lookup_str(mod, mod_table)) {
-        // create a new array list holding the sequence this mod is from.
-        ARRAYLST_T * origin_sequences = arraylst_create();
-        arraylst_add(sequence2, origin_sequences);
-        hash_insert_str_value(mod, (void *) origin_sequences, mod_table);
+        hash_insert_str_value(mod, (void *) 1, mod_table);
         
         // we are adding an entry to the hash table
         HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(mod, mod_table);
         arraylst_add(hash_entry, mod_table_keys);
       } else {
-        arraylst_add(sequence2, hash_get_entry_value(hash_lookup_str(mod, mod_table)));
+        HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(mod, mod_table);
+        hash_set_entry_value(hash_get_entry_value(hash_entry) + 1, hash_entry);
       }
-//      num_mods++;
       //update
       sequence = ptr2+1;
       ptr1 = strchr(sequence, '[');
       ptr2 = strchr(sequence, ']');
     }
-  }
+  }*/
   
   int num_mods = 0;
   int num_types = 0;
   
-  for (i = 0; i < arraylst_size(mod_table_keys); i++) {
-    ARRAYLST_T * origin_sequences = hash_get_entry_value(arraylst_get(i, mod_table_keys));
-    int occ = arraylst_size(origin_sequences);
-    // if this is a valid mod
-    if (clean || occ >= options.occurences) {
-      num_mods += occ;
-      num_types++;
-    }
+  for (i = 0; i < arraylst_size(original_mod_table_keys); i++) {
+    num_mods += (int) hash_get_entry_value(arraylst_get(i, original_mod_table_keys));
+//    printf("mod: %s", hash_get_entry_key(arraylst_get(i, original_mod_table_keys)));
+    num_types++;
   }
-  
-//  printf("number of mods in file: %d\n", num_mods);
-//  HASH_TABLE_ENTRY * hash_entry = hash_lookup_str("79.9", mod_table);
-//  printf("hash value obtained: %d\n", (int) hash_entry->value);
-//  printf("hash entries obtained: %d\n", arraylst_size(mod_table_keys));
-  
-//  printf("num mods: %d\n", num_mods);
-//  printf("num types: %d\n", num_types);
-  
-  
-//  HASH_TABLE_ENTRY **table = mod_table->table;
-//  HASH_TABLE_ENTRY hash_entry = (*table)[0];
-//  printf("value: %d\n", (int) hash_entry.value);
-  
-/*  for (i = 0; i < mod_table->n_entries; ++i) {
-    HASH_TABLE_ENTRY * hash_entry = mod_table->table[i];
-//    printf("key: %s, value: %d\n", hash_entry->key1, (int) hash_entry->value);
-    printf("value: %d\n", (int) hash_entry->value);
-  }*/
+
+  fclose(tempfp);
   
   fclose(fp);
   if (line)
@@ -335,33 +481,11 @@ static SUMMARY_T countMods(PTM_OPTIONS_T options, BOOLEAN_T clean) {
   summary.num_mod = num_mods;
   summary.num_modtype = num_types;
   
-  printf("num mods: %d\n", summary.num_mod);
-  printf("num types: %d\n", summary.num_modtype);
-  
-  return summary;
-}
-
-static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
-//  countMods(options, summary, TRUE);
-  
-  // purge protein database if required, note that this will overwrite the database file.
-  if (options.protein_database_filename && options.purge) {
-  }
-//  printf("protein database: %s\n", options.protein_database_filename ? "yes" : "no");
-//  printf("purge: %s\n", options.purge ? "yes" : "no");
-  
-  /*
-   int num_mod;                          // Number of Modifications
-   int num_modtype;                      // Number of Types of Modification
-   int num_mod_passing;                  // Number of Modifications After Filtering
-   int num_modtype_passing;              // Number of Types of Modifications After Filtering
-   */
-  
 //  printf("num mods: %d\n", summary.num_mod);
 //  printf("num types: %d\n", summary.num_modtype);
   
-  return countMods(options, TRUE);
-
+  return summary;
+  
 }
 
 /*************************************************************************
@@ -376,8 +500,8 @@ int main(int argc, char *argv[]) {
   
   print_ptm_results(options, summary);
   
-  printf("num mods: %d\n", summary.num_mod);
-  printf("num types: %d\n", summary.num_modtype);
+//  printf("num mods: %d\n", summary.num_mod);
+//  printf("num types: %d\n", summary.num_modtype);
   
 /*  char modarr[3];
   modarr[0] = 'A';

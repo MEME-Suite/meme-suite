@@ -66,8 +66,10 @@ void ptm_print_parameters(FILE *ptm_file, PTM_OPTIONS_T options) {
 void ptm_print_summary(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summary) {
   
   fprintf(ptm_file, "SUMMARY:\n");
-  fprintf(ptm_file, "Number of Mods: %d\n", summary.num_mod);
-  fprintf(ptm_file, "Number of Mod Types: %d\n", summary.num_modtype);
+  fprintf(ptm_file, "<ul>");
+  fprintf(ptm_file, "<li>Number of Mods: %d</li>", summary.num_mod);
+  fprintf(ptm_file, "<li>Number of Mod Types: %d</li>", summary.num_modtype);
+  fprintf(ptm_file, "</ul>");
   fprintf(ptm_file, "\n");
   
 };
@@ -138,15 +140,15 @@ void print_ptm_results(PTM_OPTIONS_T options, SUMMARY_T summary) {
   }
   
   // Print plain text.
-  FILE *ptm_file = fopen(options.text_path, "w");
+/*  FILE *ptm_file = fopen(options.text_path, "w");
   if (!ptm_file) {
     die("Couldn't open file %s for output.\n", options.text_path);
   }
   print_ptm_text_file(ptm_file, options);
-  fclose(ptm_file);
+  fclose(ptm_file);*/
   
   // Print HTML
-  ptm_file = fopen(options.html_path, "w");
+  FILE *ptm_file = fopen(options.html_path, "w");
   if (!ptm_file) {
     die("Couldn't open file %s for output.\n", options.html_path);
   }
