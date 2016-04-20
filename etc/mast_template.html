@@ -307,7 +307,9 @@
             string += '<p>Each of the following ' + data.sequences.length + ' sequences has an <i>E</i>-value less than\n';
             string += data.settings.max_seq_evalue + '.<br />\n';
             string += 'The motif matches shown have a position <i>p</i>-value less than ' + data.settings.max_weak_pvalue + '.<br />\n';
-            string += '<b>Click on the arrow</b> (&#8615;) next to the <i>E</i>-value to view more information about a sequence.</p>\n';
+            string += '<b>Hover the cursor</b> over the sequence name to view more information about a sequence.<br />\n';
+            string += '<b>Hover the cursor</b> over a motif for more information about the match.<br />\n';
+            string += '<b>Click on the arrow</b> (&#8615;) next to the <i>E</i>-value to see the sequence surrounding each match.</p>\n';
           }
           document.write(string);
         </script>
