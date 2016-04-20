@@ -19,6 +19,8 @@ mast_webservice [options] <motifs file> [<sequence database>]
     -nseqs <count>    Set the minimum sequence count for quick E-value calculation.
     -upload_db <file> uploaded sequence database
     -df <name>        Name to show for sequence database; encoded with modified URL encoding
+    -dl <dl>          in results use <dl> as link to search sequence 
+		      names; ignored when -dblist specified
     -help             brief help message
 
 =cut
@@ -38,7 +40,7 @@ my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 my $motifs;
 my $sequences;
 # option defaults
-my ($sequence_evalue_threshold, $motif_evalue_threshold, $database_name, $nseqs);
+my ($sequence_evalue_threshold, $motif_evalue_threshold, $database_name, $dblink, $nseqs);
 my ($translate, $remcorr, $seqp, $comp, $sep, $norc) = (0, 0, 0, 0, 0, 0); #FALSE
 #status page
 my $status = new StatusPage('MAST', \@ARGV);
@@ -54,6 +56,7 @@ my $opts_ok = do {
   'mev=f' => opt_evalue(\$motif_evalue_threshold),
   'nseqs=i' => opt_integer(\$nseqs, 1),
   'df=s' => opt_encoded(\$database_name),
+  'dl=s' => opt_encoded(\$dblink),
   'dna' => \$translate,
   'remcorr' => \$remcorr,
   'seqp' => \$seqp,
@@ -103,6 +106,7 @@ push(@mast_args, '-norc') if $norc;
 push(@mast_args, '-ev', $sequence_evalue_threshold) if defined($sequence_evalue_threshold);
 push(@mast_args, '-mev', $motif_evalue_threshold) if defined($motif_evalue_threshold);
 push(@mast_args, '-df', $database_name) if defined($database_name);
+push(@mast_args, '-dl', $dblink) if defined($dblink);
 push(@mast_args, $motifs, $sequences);
 $status->run(PROG => 'mast', BIN => $bin_dir, ARGS => \@mast_args);
 # done
