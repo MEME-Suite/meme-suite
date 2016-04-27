@@ -655,6 +655,7 @@ class Alphabet(object):
         self.symbols = []
         self.lookup = {}
         self.find = {}
+        self.comp_symbols = {}
         self.name = reader.name
         self.like = reader.like
         self.fully_complementable = reader.fully_complementable
@@ -695,6 +696,10 @@ class Alphabet(object):
             self.complements = tuple([sym.complement for sym in self.symbols if sym.index < self.ncore])
         else:
             self.complements = None
+        # make a lookup comprising all complements (for SPEED)
+        if self.fully_complementable:
+            for alph_sym in self.symbols:
+              self.comp_symbols[alph_sym.symbol] = self.getComplement(alph_sym.symbol)
         # try to determine a pair of symbols that make up each ambiguous symbol
         symbols_by_count = [[] for _ in xrange(self.ncore + 1)]
         for alph_sym in self.symbols:
@@ -862,7 +867,7 @@ class Alphabet(object):
         return self.fully_complementable
 
     def getComplementIndex(self, sym):
-        """Retrieve the complement of the symbol"""
+        """Retrieve the index of the complement of the symbol"""
         if isinstance(sym, (int, long)):
             if sym < len(self.symbols):
                 return self.symbols[sym].complement
@@ -878,6 +883,10 @@ class Alphabet(object):
         if complementi != None:
             return self.symbols[complementi].symbol
         return None
+
+    def getComplementFast(self, sym):
+        """Retrieve the complement of the symbol faster"""
+        return self.comp_symbols[sym]
 
     def isValidString(self, symstr):
         """Check if the string contains only symbols that belong to the alphabet"""

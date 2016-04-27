@@ -268,7 +268,8 @@ def get_strings_from_seqs(seqs, alph):
 def get_rc(word, alph):
     """ Return the reverse complement of a word.
     """
-    return "".join([alph.getComplement(sym) for sym in reversed(word)])
+    #return "".join([alph.getComplement(sym) for sym in reversed(word)])
+    return "".join([alph.getComplementFast(sym) for sym in reversed(word)])
 
 
 def output_best_re(logo_out, xml_out, motif_num, re_pvalues, pos_seqs, minw, maxw, 
