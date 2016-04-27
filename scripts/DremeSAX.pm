@@ -23,7 +23,8 @@ my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
 
 my $ST_IN_MOTIF = [
   {ELE => 'pos', RPT => $RPT_ALO, ATRS => [\&_get_alphabet_atrs]}, 
-  {ELE => 'match', RPT => $RPT_ALO, ATRS => [
+  #{ELE => 'match', RPT => $RPT_ALO, ATRS => [
+  {ELE => 'match', RPT => $RPT_ANY, ATRS => [
       {ATR => 'seq', VAL => $syms_re},
       {ATR => 'p', VAL => $int_re},
       {ATR => 'n', VAL => $int_re},
