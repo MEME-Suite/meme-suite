@@ -36,7 +36,7 @@ public class EnsemblFungiUpdater extends SequenceUpdater {
   private static Pattern dnaFilePattern2 = Pattern.compile("^.*\\.dna_sm\\.toplevel\\.fa\\.gz$");
   private static Pattern aaFilePattern = Pattern.compile("^.*\\.pep\\.all\\.fa\\.gz$");
   private static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
-  private static final String GENOMES = "Ensembl Fungi Genomes";
+  private static final String GENOMES = "Ensembl Fungi Genomes and Proteins";
   private static final int ENSEMBL_RETRIEVER_ID = 3;
   private static final int RETRY_COUNT = 3;
   private static final int ERROR_COUNT = 10;
