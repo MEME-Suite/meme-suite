@@ -50,7 +50,7 @@ public class EnsemblPlantsUpdater extends SequenceUpdater {
     super("Ensembl Plant Genomes Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
     Properties conf = loadConf(EnsemblPlantsUpdater.class, dbDir, "EnsemblPlantsUpdater.properties");
     scrape = conf.getProperty("scrape", "http://plants.ensembl.org/info/website/ftp/index.html").trim();
-    host = conf.getProperty("host", "ftp.ensembl.org").trim();
+    host = conf.getProperty("host", "ftp.ensembl.genomes.org").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
   }
 
@@ -169,7 +169,7 @@ public class EnsemblPlantsUpdater extends SequenceUpdater {
     } catch (IOException e) {
       logger.log(Level.SEVERE, "Abandoning Ensembl Plants update!", e);
     } catch (InterruptedException e) {
-      logger.log(Level.WARNING, "Ensembl update Plants interrupted!");
+      logger.log(Level.WARNING, "Ensembl Plants update interrupted!");
     } catch (RuntimeException e) {
       logger.log(Level.SEVERE, "RuntimeException!", e);
       throw e;
