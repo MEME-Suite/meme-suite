@@ -88,7 +88,7 @@ struct alph_reader {
 // match a space (POSIX regular expressions require this monstrosity)
 #define S "[[:space:]]"
 // match a symbol (only alphabetic)
-#define SYM "[A-Za-z1-9\\?\\.\\*\\-]"
+#define SYM "[A-Za-z0-9\\?\\.\\*\\-]"
 // match a 6 digit hexadecimal number
 #define COLOUR "[0-9A-Fa-f]{6}"
 // match quoted text with backslash escapes (should match a JSON string)
