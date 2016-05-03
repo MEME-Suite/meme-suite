@@ -37,7 +37,7 @@ public class EnsemblUpdater extends SequenceUpdater {
   private static Pattern aaFilePattern = Pattern.compile("^.*\\.pep\\.all\\.fa\\.gz$");
   private static Pattern abinitioFilePattern = Pattern.compile("^.*\\.pep\\.abinitio\\.fa\\.gz$");
   private static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
-  private static final String GENOMES = "Ensembl Genomes";
+  private static final String GENOMES = "Ensembl Genomes and Proteins";
   private static final String AB_INITIO = "Ensembl Ab Initio Predicted Proteins";
   private static final int ENSEMBL_RETRIEVER_ID = 2;
   private static final int RETRY_COUNT = 3;

@@ -80,7 +80,6 @@ public class Mast extends SubmitJob<Mast.Data> {
   
     @Override
     public String cmd() {
-  
   //    mast_webservice [options] <motifs file> [<sequence database>]
   //
   //      Options:
@@ -94,6 +93,8 @@ public class Mast extends SubmitJob<Mast.Data> {
   //        -mev <thresh>     Ignore motifs with evalue above this threshold
   //        -upload_db <file> uploaded sequence database
   //        -df <name>        Name to show for sequence database; underscores are converted to spaces
+  //        -dl <dl>          in results use <dl> as link to search sequence
+  //			      names; ignored when -dblist specified
   //        -help             brief help message
   
   
@@ -107,6 +108,12 @@ public class Mast extends SubmitJob<Mast.Data> {
       addArgs(args, "-ev", seqEvalue);
       if (motifEvalue != null) addArgs(args, "-mev", motifEvalue);
       addArgs(args, "-nseqs", sequences.getSequenceCount());
+      // Add URL for wrapping protein sequence IDs in output.
+      Alph alph = motifs.getAlphabet();
+      if (alph != null && alph.getLikeAlphabet().toString() == "PROTEIN") {
+        addArgs(args, "-dl", escapeOpal("http://www.uniprot.org/uniprot/?query=SEQUENCEID&sort=score"));
+        strands = null;		// Suppress strands in status message.
+      }
       if (sequences instanceof SequenceDB) {
         addArgs(args, "-df", escapeOpal(((SequenceDB) sequences).getSequenceName()));
       } else {
