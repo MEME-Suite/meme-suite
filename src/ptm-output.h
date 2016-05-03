@@ -28,6 +28,8 @@ void print_ptm_html_file(
                           SUMMARY_T summary
                           );
 
+void create_directory(PTM_OPTIONS_T options);
+
 /**********************************************************************
  * This function saves the PTM results as a set of files in a
  * directory:

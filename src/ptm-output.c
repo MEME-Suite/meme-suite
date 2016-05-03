@@ -51,7 +51,7 @@ void ptm_print_parameters(FILE *ptm_file, PTM_OPTIONS_T options) {
   fprintf(ptm_file, "max-width: %d\n", options.max_width);
   fprintf(ptm_file, "single-motif-per-mass: %s\n", (options.single_motif_per_mass ? "true" : "false"));
   fprintf(ptm_file, "purge: %s\n", (options.purge ? "true" : "false"));
-  fprintf(ptm_file, "purge threshold: %d\n", options.purge_threshold);
+  fprintf(ptm_file, "purge threshold: %s\n", options.purge_threshold);
   fprintf(ptm_file, "command line: %s\n", options.command_line);
   fprintf(ptm_file, "output dirname: %s\n", options.output_dirname);
   fprintf(ptm_file, "html path: %s\n", options.html_path);
@@ -67,8 +67,10 @@ void ptm_print_summary(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summary)
   
   fprintf(ptm_file, "SUMMARY:\n");
   fprintf(ptm_file, "<ul>");
-  fprintf(ptm_file, "<li>Number of Mods: %d</li>", summary.num_mod);
-  fprintf(ptm_file, "<li>Number of Mod Types: %d</li>", summary.num_modtype);
+  fprintf(ptm_file, "<li>Number of Mods: %ul</li>", summary.num_mod);
+  fprintf(ptm_file, "<li>Number of Mod Types: %ul</li>", summary.num_modtype);
+  fprintf(ptm_file, "<li>Number of Mods Passing Filters: %ul</li>", summary.num_mod_passing);
+  fprintf(ptm_file, "<li>Number of Mod Types Passing Filters: %ul</li>", summary.num_modtype_passing);
   fprintf(ptm_file, "</ul>");
   fprintf(ptm_file, "\n");
   
@@ -116,6 +118,20 @@ void print_ptm_html_file(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summar
   
 }
 
+void create_directory(PTM_OPTIONS_T options) {
+  
+  const BOOLEAN_T PRINT_WARNINGS = FALSE;
+  if (create_output_directory(
+                              options.output_dirname,
+                              options.allow_clobber,
+                              PRINT_WARNINGS
+                              )
+      ) {
+    // Failed to create output directory.
+    die("Couldn't create output directory %s.\n", options.output_dirname);
+  }
+}
+
 /**********************************************************************
  * This function saves the PTM results as a set of files in a
  * directory:
@@ -128,7 +144,7 @@ void print_ptm_html_file(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summar
  *********************************************************************/
 void print_ptm_results(PTM_OPTIONS_T options, SUMMARY_T summary) {
   
-  const BOOLEAN_T PRINT_WARNINGS = FALSE;
+/*  const BOOLEAN_T PRINT_WARNINGS = FALSE;
   if (create_output_directory(
                               options.output_dirname,
                               options.allow_clobber,
@@ -137,7 +153,7 @@ void print_ptm_results(PTM_OPTIONS_T options, SUMMARY_T summary) {
       ) {
     // Failed to create output directory.
     die("Couldn't create output directory %s.\n", options.output_dirname);
-  }
+  }*/
   
   // Print plain text.
 /*  FILE *ptm_file = fopen(options.text_path, "w");

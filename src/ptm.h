@@ -32,7 +32,7 @@ typedef struct options {
   int max_width;                        // Maximum Width
   BOOLEAN_T single_motif_per_mass;           // Create a single motif per mass ?
   BOOLEAN_T purge;                        // Purge?
-  int purge_threshold;                  // Purge Threshold
+  char* purge_threshold;                  // Purge Threshold
   
   char* command_line;                   // Full command line
   char* output_dirname;                 // Name of the output directory
@@ -49,10 +49,10 @@ typedef struct options {
 
 // Structure for tracking ptm command line parameters.
 typedef struct summary {
-  int num_mod;                          // Number of Modifications
-  int num_modtype;                      // Number of Types of Modification
-  int num_mod_passing;                  // Number of Modifications After Filtering
-  int num_modtype_passing;              // Number of Types of Modifications After Filtering
+  unsigned long num_mod;                          // Number of Modifications
+  unsigned long num_modtype;                      // Number of Types of Modification
+  unsigned long num_mod_passing;                  // Number of Modifications After Filtering
+  unsigned long num_modtype_passing;              // Number of Types of Modifications After Filtering
 } SUMMARY_T;
 
 
