@@ -111,6 +111,9 @@ void ptm_print_summary(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summary)
   fprintf(ptm_file, "<li>Number of Mods Passing Filters: %ul</li>", summary.num_mod_passing);
   fprintf(ptm_file, "<li>Number of Mod Types Passing Filters: %ul</li>", summary.num_modtype_passing);
   fprintf(ptm_file, "</ul>");
+  
+  fprintf(ptm_file, "<img src=\"%s\">", make_path_to_file(options.output_dirname, "S[79.9].txt"));
+  
   fprintf(ptm_file, "\n");
   
 };
@@ -203,10 +206,10 @@ void print_ptm_results(PTM_OPTIONS_T options, SUMMARY_T summary) {
   fclose(ptm_file);
   
   // Print HTML
-/*  FILE *ptm_file = fopen(options.html_path, "w");
+  ptm_file = fopen(options.html_path, "w");
   if (!ptm_file) {
     die("Couldn't open file %s for output.\n", options.html_path);
   }
   print_ptm_html_file(ptm_file, options, summary);
-  fclose(ptm_file);*/
+  fclose(ptm_file);
 }
