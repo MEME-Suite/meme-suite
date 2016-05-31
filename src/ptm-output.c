@@ -1,7 +1,7 @@
 #include "motif-in.h"
 #include "cisml.h"
 #include "config.h"
-#include "ptm.h"
+#include "make-ptm-motifs.h"
 #include "ptm-html-string.h"
 #include "io.h"
 
@@ -10,10 +10,50 @@ const int MAX_HTML_MATCHES = 1000;
 /**********************************************************************
  * This function saves PTM results as a tab-delimited text file
  *********************************************************************/
-void print_ptm_text_file(FILE *ptm_file, PTM_OPTIONS_T options) {
+void print_ptm_text_file(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summary) {
   
-  char *header = "Hello, World!";
-  fputs(header, ptm_file);
+//  fprintf(ptm_file, "Hello World! options: %lu %lu %lu %lu\n", summary.num_mod, summary.num_modtype, summary.num_mod_passing, summary.num_modtype_passing);
+  fprintf(ptm_file, "MEME version %s\n\n", VERSION);
+  fprintf(ptm_file, "Alphabet= %.*s\n\n", 20, summary.alph->symbols + 1);
+  fprintf(ptm_file, "Background letter frequencies\n", VERSION);
+  
+  char* alph_letters = summary.alph->symbols + 1;
+  ARRAY_T * bgfreqs = summary.bgfreqs;
+  
+  int i;
+  
+  for (i = 0; i < strlen(alph_letters) - 4; ++i) {
+    fprintf(ptm_file, "%c %f ", alph_letters[i], get_array_item_defcheck(i, bgfreqs));
+  }
+  fprintf(ptm_file, "\n\n");
+
+  ARRAYLST_T * mod_table_keys = summary.mod_table_keys;
+  
+  for (i = 0; i < arraylst_size(mod_table_keys); i++) {
+    HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
+    MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
+    unsigned long num_passing = arraylst_size(mod_entry->seq_array);
+    if (num_passing >= options.min_occurences) {
+      fprintf(ptm_file, "MOTIF %s\n", hash_get_entry_key(hash_entry));
+      fprintf(ptm_file, "letter-probability matrix: alength= %d w= %lu nsites= %d E= 0\n", strlen(alph_letters) - 4, options.width, num_passing);
+      
+      MATRIX_T * freqs = mod_entry->freqs;
+      int j;
+      int k;
+      for (j = 0; j < options.width; j++) {
+        for (k = 0; k < strlen(alph_letters) - 4; k++) {
+          fprintf(ptm_file, "%f\t", get_matrix_cell_defcheck(j, k, freqs));
+        }
+        fprintf(ptm_file, "\n");
+      }
+      fprintf(ptm_file, "\n");
+
+      
+    }
+  }
+
+  
+  
 };
 
 void ptm_print_version(FILE *ptm_file) {
@@ -30,6 +70,8 @@ void ptm_print_parameters(FILE *ptm_file, PTM_OPTIONS_T options) {
   fprintf(ptm_file, "allow clobber: %s\n", (options.allow_clobber ? "true" : "false"));
   fprintf(ptm_file, "psm filename: %s\n", options.psm_filename);
   fprintf(ptm_file, "protein database filename: %s\n", options.protein_database_filename);
+  fprintf(ptm_file, "eliminate-repeats: %s\n", (options.eliminate_repeats ? "true" : "false"));
+  fprintf(ptm_file, "eliminate repeat width: %s\n", options.eliminate_repeat_width);
   fprintf(ptm_file, "filter: %s\n", (options.filter ? "true" : "false"));
   fprintf(ptm_file, "filter field: %s\n", options.filter_field);
   if (options.filter_type == lteq) {
@@ -46,12 +88,9 @@ void ptm_print_parameters(FILE *ptm_file, PTM_OPTIONS_T options) {
     fprintf(ptm_file, "filter type is unknown!\n");
   }
   fprintf(ptm_file, "filter threshold: %f\n", options.filter_threshold);
-  fprintf(ptm_file, "occurences: %d\n", options.occurences);
-  fprintf(ptm_file, "min-width: %d\n", options.min_width);
-  fprintf(ptm_file, "max-width: %d\n", options.max_width);
+  fprintf(ptm_file, "min-occurences: %d\n", options.min_occurences);
+  fprintf(ptm_file, "width: %d\n", options.width);
   fprintf(ptm_file, "single-motif-per-mass: %s\n", (options.single_motif_per_mass ? "true" : "false"));
-  fprintf(ptm_file, "purge: %s\n", (options.purge ? "true" : "false"));
-  fprintf(ptm_file, "purge threshold: %s\n", options.purge_threshold);
   fprintf(ptm_file, "command line: %s\n", options.command_line);
   fprintf(ptm_file, "output dirname: %s\n", options.output_dirname);
   fprintf(ptm_file, "html path: %s\n", options.html_path);
@@ -156,19 +195,18 @@ void print_ptm_results(PTM_OPTIONS_T options, SUMMARY_T summary) {
   }*/
   
   // Print plain text.
-/*  FILE *ptm_file = fopen(options.text_path, "w");
+  FILE *ptm_file = fopen(options.text_path, "w");
   if (!ptm_file) {
     die("Couldn't open file %s for output.\n", options.text_path);
   }
-  print_ptm_text_file(ptm_file, options);
-  fclose(ptm_file);*/
+  print_ptm_text_file(ptm_file, options, summary);
+  fclose(ptm_file);
   
   // Print HTML
-  FILE *ptm_file = fopen(options.html_path, "w");
+/*  FILE *ptm_file = fopen(options.html_path, "w");
   if (!ptm_file) {
     die("Couldn't open file %s for output.\n", options.html_path);
   }
   print_ptm_html_file(ptm_file, options, summary);
-  fclose(ptm_file);
+  fclose(ptm_file);*/
 }
-

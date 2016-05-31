@@ -57,17 +57,16 @@ static PTM_OPTIONS_T process_ptm_command_line(
   
   // Define command line options.
   cmdoption const ptm_options[] = {
+    {"eliminate-repeats", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
-    {"min-width", REQUIRED_VALUE},
-    {"max-width", REQUIRED_VALUE},
+    {"min-occurences", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
-    {"occurences", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
-    {"purge", REQUIRED_VALUE},
     {"single-motif-per-mass", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE},
+    {"width", REQUIRED_VALUE},
   };
   const int num_options = sizeof(ptm_options) / sizeof(cmdoption);
   
@@ -76,17 +75,16 @@ static PTM_OPTIONS_T process_ptm_command_line(
   "Usage: ptm [options] <psm file>\n"
   "\n"
   "   Options:\n"
-  "     --filter [field],[<|<=|=|>=|>],[threshold] (default no filter)\n"
-  "     --min_width [positive odd integer <= max_width] (default 7)\n"
-  "     --max_width [positive odd integer >= min_width] (default 7)\n"
+  "     --eliminate-repeats [positive odd integer, 0 for no elimination] (default 7)\n"
+  "     --filter [field],lt|lteq|eq|gteq|gt,[threshold] (default no filter)\n"
+  "     --min-occurences [positive integer] (default 5)\n"
   "     --o <output dir> (default=ptm_out)\n"
   "     --oc <output dir> (default=ptm_out)\n"
-  "     --occurences [positive integer] (default 5)\n"
   "     --protein-database <protein fasta file> (default none)\n"
-  "     --purge [positive integer, 0 for no purge] (default 150)\n"
-  "     --single-motif-per-mass [T|F] (default F)\n"
-  "     --verbosity [1|2|3|4] (default 2)\n"
+  "     --single-motif-per-mass T|F (default F)\n"
+  "     --verbosity 1|2|3|4 (default 2)\n"
   "     --version (print the version and exit)\n"
+  "     --width [positive odd integer] (default 7)\n"
   "\n";
   
   int option_index = 0;
@@ -98,12 +96,11 @@ static PTM_OPTIONS_T process_ptm_command_line(
   options.output_dirname = "ptm_out";
   verbosity = 2;
   options.filter = FALSE;
-  options.purge = TRUE;
-  options.purge_threshold = "150";
+  options.eliminate_repeats = TRUE;
+  options.eliminate_repeat_width = 7;
   options.single_motif_per_mass = FALSE;
-  options.min_width = 7;
-  options.max_width = 7;
-  options.occurences = 5;
+  options.width = 7;
+  options.min_occurences = 5;
   
   simple_setopt(argc, argv, num_options, ptm_options);
   
@@ -123,21 +120,25 @@ static PTM_OPTIONS_T process_ptm_command_line(
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    if (strcmp(option_name, "filter") == 0){
+    if (strcmp(option_name, "eliminate-repeats") == 0){
+      options.eliminate_repeat_width = atoi(option_value);
+      options.eliminate_repeats = (atoi(options.eliminate_repeat_width) > 0);
+    }
+    else if (strcmp(option_name, "filter") == 0){
       options.filter = TRUE;
       char * value = strdup(option_value);
       char * pch = strtok(value, ",");
       options.filter_field = pch;
       pch = strtok(NULL, ",");
-      if (strcmp(pch, "<=") == 0) {
+      if (strcmp(pch, "lteq") == 0) {
         options.filter_type = lteq;
-      } else if (strcmp(pch, "<") == 0) {
+      } else if (strcmp(pch, "lt") == 0) {
         options.filter_type = lt;
-      } else if (strcmp(pch, "=") == 0) {
+      } else if (strcmp(pch, "eq") == 0) {
         options.filter_type = eq;
-      } else if (strcmp(pch, ">") == 0) {
+      } else if (strcmp(pch, "gt") == 0) {
         options.filter_type = gt;
-      } else if (strcmp(pch, ">=") == 0) {
+      } else if (strcmp(pch, "gteq") == 0) {
         options.filter_type = gteq;
       } else {
         die ("Error reading filter argument");
@@ -145,11 +146,8 @@ static PTM_OPTIONS_T process_ptm_command_line(
       pch = strtok(NULL, ",");
       options.filter_threshold = atof(pch);
     }
-    else if (strcmp(option_name, "min-width") == 0){
-      options.min_width = atoi(option_value);
-    }
-    else if (strcmp(option_name, "max-width") == 0){
-      options.max_width = atoi(option_value);
+    else if (strcmp(option_name, "min-occurences") == 0){
+      options.min_occurences = atoi(option_value);
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
@@ -161,15 +159,8 @@ static PTM_OPTIONS_T process_ptm_command_line(
       options.output_dirname = option_value;
       options.allow_clobber = TRUE;
     }
-    else if (strcmp(option_name, "occurences") == 0){
-      options.occurences = atoi(option_value);
-    }
     else if (strcmp(option_name, "protein-database") == 0){
       options.protein_database_filename = option_value;
-    }
-    else if (strcmp(option_name, "purge") == 0){
-      options.purge_threshold = option_value;
-      options.purge = (atoi(options.purge_threshold) > 0);
     }
     else if (strcmp(option_name, "single-motif-per-mass") == 0){
       if (!(strcmp(option_value, "T") == 0 || strcmp(option_value, "F") == 0)) {
@@ -183,6 +174,9 @@ static PTM_OPTIONS_T process_ptm_command_line(
     else if (strcmp(option_name, "version") == 0) {
       fprintf(stdout, VERSION "\n");
       exit(EXIT_SUCCESS);
+    }
+    else if (strcmp(option_name, "width") == 0){
+      options.width = atoi(option_value);
     }
   }
   
@@ -271,10 +265,15 @@ static void printMod(FILE * tempfp, char * modless, int mod_index, char * mod_na
       motifStr[i] = fasta[idx];
     }
   }
-  
+  if (strchr(motifStr, 'X') == NULL) {
     fprintf(tempfp, ">%s.%d.%s %s\n", protein_id, mod_index, scan, mod_name);
+    fprintf(tempfp, "%s\n", motifStr);
+  }
+  
+//    fprintf(tempfp, ">%s.%d.%s %s\n", protein_id, mod_index, scan, mod_name);
 //    fprintf(tempfp, ">%s.%d.%s %s\n", "a", "b", "c", mod_name);
-    fprintf(tempfp, "%s\n", purgeStr);
+//    fprintf(tempfp, "%s\n", purgeStr);
+//    fprintf(tempfp, "%s\n", motifStr);
 }
 
 static void setFastaSequences(PTM_OPTIONS_T options, SEQ_T*** all_sequences, ALPH_T* alph, int* num_sequences) {
@@ -339,11 +338,15 @@ static void generateFileForPurging(PTM_OPTIONS_T options, SUMMARY_T* summary, SE
     die("Could not find the filter column inside the psm file.");
   }
   
-  FILE * tempfp = fopen(options.text_path, "w");
-  
   // initialize hash table for original file
   HASH_TABLE original_mod_table = hash_create(DATA_HASH_SIZE);	// hash table of mods
   ARRAYLST_T * original_mod_table_keys = arraylst_create(); // hash table keys
+  
+  // If we are eliminating repeats, then we want a hash table mapping from unique char* to sequences.
+  // Otherwise, we simply need a list of sequences.
+  HASH_TABLE * hash_sequences = (options.eliminate_repeats) ? hash_create(DATA_HASH_SIZE) : NULL;
+  ARRAYLST_T * hash_sequences_keys = (options.eliminate_repeats) ? arraylst_create() : NULL;
+  ARRAYLST_T * array_sequences = (options.eliminate_repeats) ? NULL : arraylst_create();
   
   // for each body line inside the file:
   while ((read = getline(&line, &len, fp)) != -1) {
@@ -361,16 +364,16 @@ static void generateFileForPurging(PTM_OPTIONS_T options, SUMMARY_T* summary, SE
     i = 0;
     while (token != NULL) {
       if (i == index_of_sequence) {
-        sequence = strdup(token);
+        sequence = token;
       }
       if (i == index_of_scan) {
-        scan = strdup(token);
+        scan = token;
       }
       if (i == index_of_protein) {
-        protein_id = strdup(token);
+        protein_id = token;
       }
       if (options.filter && i == index_of_filter) {
-        filter_value = strdup(token);
+        filter_value = token;
       }
       token = strtok(NULL, "\t");
       i++;
@@ -481,23 +484,6 @@ static void generateFileForPurging(PTM_OPTIONS_T options, SUMMARY_T* summary, SE
   hash_destroy(original_mod_table);
 }
 
-static void generatePurgedFile(PTM_OPTIONS_T options){
-  char * exec_dir = get_meme_bin_dir(); // get the location of the executable files
-  char * purge_cmd = malloc(strlen(exec_dir) + strlen(options.purge_threshold) + strlen(options.text_path) + 9);
-  strncat(purge_cmd, exec_dir, strlen(exec_dir));
-  strncat(purge_cmd, "/purge ", 7);
-  strncat(purge_cmd, options.text_path, strlen(options.text_path));
-  strncat(purge_cmd, " ", 1);
-  strncat(purge_cmd, options.purge_threshold, strlen(options.purge_threshold));
-  purge_cmd[strlen(exec_dir) + strlen(options.purge_threshold) + strlen(options.text_path) + 9] = '\0';
-  
-  printf("purge cmd: %s\n", purge_cmd);
-  int purge_result = system(purge_cmd);
-  printf("purge result: %d\n", purge_result);
-  
-  free(purge_cmd);
-}
-
 static void createMotif(PTM_OPTIONS_T options, char* mod_name, SEQ_T** all_sequences, int num_sequences, ALPH_T* alph, char* aa_list) {
   MATRIX_T* freqs = allocate_matrix(7, strlen(aa_list));
   init_matrix(0.0, freqs);
@@ -565,7 +551,7 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   generateFileForPurging(options, &summary, all_sequences, num_sequences);
   
   // purge the file
-/*  generatePurgedFile(options);*/
+//  generatePurgedFile(options);
   
   int i;
 /*  for (i = 0; i < num_sequences; ++i) {
@@ -574,7 +560,7 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   free(all_sequences);*/
   
   // Read the mods back in after purging.
-  char * purge_file = malloc(strlen(options.text_path) + strlen(options.purge_threshold) + 3);
+/*  char * purge_file = malloc(strlen(options.text_path) + strlen(options.purge_threshold) + 3);
   strncat(purge_file, options.text_path, strlen(options.text_path));
   strncat(purge_file, ".b", 2);
   strncat(purge_file, options.purge_threshold, strlen(options.purge_threshold));
@@ -582,7 +568,7 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   
   FILE *purge_fp;
   num_sequences = 0;
-  purge_fp = fopen(options.text_path, "r");
+  purge_fp = fopen(purge_file, "r");
   read_many_fastas(alph, purge_fp, MAX_SEQ, &num_sequences, &all_sequences);
   fclose(purge_fp);
   free(purge_file);
@@ -615,7 +601,7 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   for (i = 0; i < arraylst_size(purge_mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, purge_mod_table_keys);
     unsigned long * num_occurences = hash_get_entry_value(hash_entry);
-    if (*num_occurences >= options.occurences) {
+    if (*num_occurences >= options.min_occurences) {
       num_passing_mods += *num_occurences;
       arraylst_add(hash_entry, passing_mod_keys);
       num_passing_types++;
@@ -644,7 +630,7 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   printf("num mod: %d\n", summary.num_mod);
   printf("num mod_type: %d\n", summary.num_modtype);
   printf("num mod_passing: %d\n", summary.num_mod_passing);
-  printf("num modtype_passing: %d\n", summary.num_modtype_passing);
+  printf("num modtype_passing: %d\n", summary.num_modtype_passing);*/
   
   return summary;
   
@@ -662,7 +648,7 @@ int main(int argc, char *argv[]) {
   
   SUMMARY_T summary = getSummary(options);
   
-  print_ptm_results(options, summary);
+//  print_ptm_results(options, summary);
   
 //  printf("num mods: %d\n", summary.num_mod);
 //  printf("num types: %d\n", summary.num_modtype);

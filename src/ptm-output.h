@@ -1,5 +1,5 @@
 #include "array-list.h"
-#include "ptm.h"
+#include "make-ptm-motifs.h"
 
 
 /**********************************************************************

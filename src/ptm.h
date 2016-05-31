@@ -27,12 +27,11 @@ typedef struct options {
   char* filter_field;                   // Field to filter on
   FILTERTYPE_T filter_type;             // Type to filter
   double filter_threshold;              // Threshold to Filter on
-  int occurences;                   // Number of Occurences
-  int min_width;                        // Minimum Width
-  int max_width;                        // Maximum Width
+  int min_occurences;                   // Number of Occurences
+  int width;                        // Motif Width
   BOOLEAN_T single_motif_per_mass;           // Create a single motif per mass ?
-  BOOLEAN_T purge;                        // Purge?
-  char* purge_threshold;                  // Purge Threshold
+  BOOLEAN_T eliminate_repeats;               // Eliminate Repeats ?
+  int eliminate_repeat_width;                // Eliminate Repeat length
   
   char* command_line;                   // Full command line
   char* output_dirname;                 // Name of the output directory

@@ -137,7 +137,7 @@ unless ($opts_ok) {
 my @ptm_args = ('-oc', '.', '--verbosity', 1);
 push(@ptm_args, '--protein-database', $flank_file) if (defined($flank_file));
 push(@ptm_args, ($psms[0])->{file});
-$status->run(PROG => 'ptm', BIN => $bin_dir, ARGS => \@ptm_args);
+$status->run(PROG => 'make-ptm-motifs', BIN => $bin_dir, ARGS => \@ptm_args);
 
 # done
 $status->add_message("Done");
