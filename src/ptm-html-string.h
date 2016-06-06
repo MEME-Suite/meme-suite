@@ -43,7 +43,7 @@ char *ptm_html_string  =
 "<li>\n"
 "The full set of motif occurences can be seen in the\n"
 "tab-delimited plain text output file\n"
-"<a href=\"fimo.txt\">fimo.txt</a>. \n"
+"<a href=\"ptm.txt\">ptm.txt</a>. \n"
 "</li>\n"
 "<li>\n"
 "@summary@\n"

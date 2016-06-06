@@ -68,6 +68,7 @@ typedef struct modinfo {
                                                   //   for sequences of length eliminate_repeats to respective
                                                   //   sequences.
   MATRIX_T * freqs;
+  char* motif_file_name;
 } MOD_INFO_T;
 
 
