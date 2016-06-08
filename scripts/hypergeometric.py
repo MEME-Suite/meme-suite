@@ -16,7 +16,7 @@ if __name__=='__main__':
         psyco_found = False
         pass
     if psyco_found:
-        print >> sys.stderr, "Using psyco..."
+        print("Using psyco...", file=sys.stderr)
 
 # global constants
 _log10 = log(10)
@@ -170,7 +170,7 @@ def lnfact(n):
         return 0.0
 
     key = str(n)
-    if _lnfact_hash.has_key(key):
+    if key in _lnfact_hash:
         return _lnfact_hash[key]
 
     result = lngamm(n+1.0)
@@ -230,29 +230,29 @@ def main():
 
     # no arguments: print usage
     if len(sys.argv) == 1:
-        print >> sys.stderr, usage; sys.exit(1)
+        print(usage, file=sys.stderr); sys.exit(1)
 
     # parse command line
     i = 1
     while i < len(sys.argv):
         arg = sys.argv[i]
         if (arg == "-h"):
-            print >> sys.stderr, usage; sys.exit(1)
+            print(usage, file=sys.stderr); sys.exit(1)
         else:
             if (i==1):
                 try: p = string.atoi(sys.argv[i])
-                except: print >> sys.stderr, usage; sys.exit(1)
+                except: print(usage, file=sys.stderr); sys.exit(1)
             elif (i==2):
                 try: P = string.atoi(sys.argv[i])
-                except: print >> sys.stderr, usage; sys.exit(1)
+                except: print(usage, file=sys.stderr); sys.exit(1)
             elif (i==3):
                 try: n = string.atoi(sys.argv[i])
-                except: print >> sys.stderr, usage; sys.exit(1)
+                except: print(usage, file=sys.stderr); sys.exit(1)
             elif (i==4):
                 try: N = string.atoi(sys.argv[i])
-                except: print >> sys.stderr, usage; sys.exit(1)
+                except: print(usage, file=sys.stderr); sys.exit(1)
             else:
-                print >> sys.stderr, usage; sys.exit(1)
+                print(usage, file=sys.stderr); sys.exit(1)
         i += 1
 
     # compute cumulative hypergeometric p-value
@@ -262,7 +262,7 @@ def main():
     pvalue = sprint_logx(log_pvalue, 3, "%6.3fe%-5.0f")
     #pvalue2 = sprint_logx(log_less, 3, "%6.3fe%-5.0f")
     #print >> sys.stdout, pvalue, pvalue2, p, P, n, N
-    print >> sys.stdout, pvalue, p, P, n, N
+    print(pvalue, p, P, n, N, file=sys.stdout)
 
     sys.exit(0)
 

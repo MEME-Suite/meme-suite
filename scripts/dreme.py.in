@@ -6,7 +6,7 @@
 #
 # DREME -- Discriminative Regular Expression Motif Elicitation
 #
-import commands, copy, errno, os, os.path, random, re, signal, socket, string 
+import subprocess, copy, errno, os, os.path, random, re, signal, socket, string 
 import subprocess, sys, time
 from re import findall, compile, finditer
 from math import log, pow, floor, exp
@@ -35,7 +35,7 @@ _convert_args = ['@WHICHCONVERT@']
 
 def search_dirs(string_of_dirs, target_filename):
     """Search a colon separated list of directories for a filename."""
-    return next(iter(filter(os.path.exists, map(lambda x: os.path.join(x, target_filename), string_of_dirs.split(':')))), None)
+    return next(iter(filter(os.path.exists, [os.path.join(x, target_filename) for x in string_of_dirs.split(':')])), None)
 
 def meme_bin(target_program):
     """Search the MEME_BIN_DIRS or MEME_BIN_DIR environment variable for the
@@ -71,7 +71,7 @@ _html_prog = meme_bin('dreme_xml_to_html')
 _txt_prog = meme_bin('dreme_xml_to_txt')
 
 # verbosity levels
-INVALID_VERBOSE, QUIET_VERBOSE, NORMAL_VERBOSE, HIGH_VERBOSE, HIGHER_VERBOSE, DUMP_VERBOSE = range(6)
+INVALID_VERBOSE, QUIET_VERBOSE, NORMAL_VERBOSE, HIGH_VERBOSE, HIGHER_VERBOSE, DUMP_VERBOSE = list(range(6))
 
 _verbosity = NORMAL_VERBOSE     # progress output, not debug output
 
@@ -170,11 +170,11 @@ class PNGLogoWriter(LogoWriter):
         try:
             png_maker = subprocess.Popen(args)
             if (png_maker.wait() != 0):
-                print >> sys.stderr, ("Failed to create PNG file. "
-                        "Have you got ghostscript installed?")
+                print(("Failed to create PNG file. "
+                        "Have you got ghostscript installed?"), file=sys.stderr)
         except OSError:
-            print >> sys.stderr, ("Failed to create PNG file. "
-                    "Have you got ghostscript installed?")
+            print(("Failed to create PNG file. "
+                    "Have you got ghostscript installed?"), file=sys.stderr)
 
         os.remove(eps_file)
 
@@ -202,11 +202,11 @@ class BothLogoWriter(LogoWriter):
         try:
             png_maker = subprocess.Popen(args)
             if (png_maker.wait() != 0):
-                print >> sys.stderr, ("Failed to create PNG file. "
-                        "Have you got ghostscript installed?")
+                print(("Failed to create PNG file. "
+                        "Have you got ghostscript installed?"), file=sys.stderr)
         except OSError:
-            print >> sys.stderr, ("Failed to create PNG file. "
-                    "Have you got ghostscript installed?")
+            print(("Failed to create PNG file. "
+                    "Have you got ghostscript installed?"), file=sys.stderr)
 
 # gets the version of the ghostscript program
 _gs_version = []
@@ -224,7 +224,7 @@ def gs_version():
             line = gs.stdout.readline()
             gs.stdout.close()
             gs.wait()
-            _gs_version = map(int, line.split('.'))
+            _gs_version = list(map(int, line.split('.')))
         except (OSError, TypeError, ValueError):
             _gs_version = [-1]
     return _gs_version
@@ -410,7 +410,7 @@ def print_words(word_pvalues, alph):
     """ Print out the significantly enriched words.
         Input is a dictionary produced by apply_fisher_test.
     """
-    print >> sys.stdout, "\n# ORIGINAL VALUES\n# WORD\tRC_WORD\tp\tP\tn\tN\tp-value\tE-value"
+    print("\n# ORIGINAL VALUES\n# WORD\tRC_WORD\tp\tP\tn\tN\tp-value\tE-value", file=sys.stdout)
 
     sorted_keys = sorted_re_pvalue_keys(word_pvalues)
     for word in sorted_keys:
@@ -430,8 +430,8 @@ def print_words(word_pvalues, alph):
         ev_string = sprint_logx(log_Evalue, 1, _pv_format)
         dist_str = ""
         if get_type(r) == "consensus": dist_str = "distance= " + str(r[5])
-        print >> sys.stdout, "%s %s %6d %6d %6d %6d %s %s %s" % \
-                (word, rc_word, r[0], r[1], r[2], r[3], pv_string, ev_string, dist_str)
+        print("%s %s %6d %6d %6d %6d %s %s %s" % \
+                (word, rc_word, r[0], r[1], r[2], r[3], pv_string, ev_string, dist_str), file=sys.stdout)
 
 
 def apply_fisher_test(pos_sequence_counts, neg_sequence_counts, P, N):
@@ -457,7 +457,7 @@ def apply_fisher_test(pos_sequence_counts, neg_sequence_counts, P, N):
     # loop over words in positive sequences
     for word in pos_sequence_counts:
         p = pos_sequence_counts[word][0]
-        if (neg_sequence_counts.has_key(word)):
+        if (word in neg_sequence_counts):
             n = neg_sequence_counts[word][0]
         else:
             n = 0
@@ -552,7 +552,7 @@ def update_seqs_with_words(seqs_with_words, word, seq_no, alph, given_only):
         word = min(word, get_rc(word, alph))
 
     # update count of sequences for this word
-    if (seqs_with_words.has_key(word)):
+    if (word in seqs_with_words):
         # old word
         if (seqs_with_words[word][1] < seq_no):
             # first time seen in this sequence
@@ -586,11 +586,11 @@ def re_generalize(re, re_pvalues, new_re_pvalues, log_add_pthresh, alph, given_o
             continue
 
         # This array has a key of one letter for speed
-        c_counts = [None for _ in xrange(alph.getFullLen())]
+        c_counts = [None for _ in range(alph.getFullLen())]
 
         # Get table of counts/p-value records for all identical
         # REs except for primary alphabet character in column "i"
-        for k in xrange(alph.getLen()):
+        for k in range(alph.getLen()):
             new_re = re[:i] + alph.getSymbol(k) + re[i+1:]
             if (given_only):
               # use RE as key if only searching given strand
@@ -600,14 +600,14 @@ def re_generalize(re, re_pvalues, new_re_pvalues, log_add_pthresh, alph, given_o
               index = min(new_re, get_rc(new_re, alph))
             # only add significant REs to current RE
             #if re_pvalues.has_key(index) and (re_pvalues[index][4] + log_adjust) < log_add_pthresh:
-            if re_pvalues.has_key(index) and re_pvalues[index][4] < log_add_pthresh:
+            if index in re_pvalues and re_pvalues[index][4] < log_add_pthresh:
                 c_counts[k] = (re_pvalues[index][0], re_pvalues[index][2])
 
         # Build up the table of c_count records for # REs that are
         # identical except have an ambiguous character in column "i".
         # The order is important because we are doing dynamic programming here.
         # so we go most specific to most general
-        for ambigi in reversed(range(alph.getLen(), alph.getFullLen())):
+        for ambigi in reversed(list(range(alph.getLen(), alph.getFullLen()))):
             pair = alph.getPairIndexes(ambigi)
             if pair != None and c_counts[pair[0]] != None and c_counts[pair[1]] != None:
                 # combine sequence counts for two REs:
@@ -621,7 +621,7 @@ def re_generalize(re, re_pvalues, new_re_pvalues, log_add_pthresh, alph, given_o
         # add the generalized REs to the positive and negative count arrays
         # Only generalize to ambiguous characters.  Want to always have one
         # more ambig after this function.
-        for k in xrange(alph.getLen(), alph.getFullLen()):
+        for k in range(alph.getLen(), alph.getFullLen()):
             if c_counts[k] == None:
                 continue
             # get counts for RE with new ambig "k"
@@ -647,7 +647,7 @@ def sorted_re_pvalue_keys(re_pvalues):
     """ Return the keys of a p-value dictionary, sorted by increasing p-value """
     if not re_pvalues:
         return []
-    keys = re_pvalues.keys()
+    keys = list(re_pvalues.keys())
     keys.sort( lambda x, y: cmp(re_pvalues[x][4], re_pvalues[y][4]) or cmp(x,y) )
     return keys
 
@@ -670,9 +670,9 @@ def re_generalize_all(re_pvalues, ngen, log_add_pthresh, maxw,
         if n_re == 0:
             break # All done if RE dictionary is empty
         if _verbosity >= NORMAL_VERBOSE:
-            print("Generalizing top {0:d} of {1:d} REs "
+            print(("Generalizing top {0:d} of {1:d} REs "
                     "to {2:d} ambiguous characters...".format(
-                            min(ngen, n_re), n_re, n_ambigs))
+                            min(ngen, n_re), n_re, n_ambigs)))
         new_re_pvalues = {}
         sorted_keys = sorted_re_pvalue_keys(old_re_pvalues)
         # generalize up to ngen REs
@@ -713,8 +713,8 @@ def re_extend_cores(re_pvalues, ngen, mink, maxk, maxw, log_add_pthresh,
     (prim_pvalue, prim_re) = min([ (re_pvalues[re][4], re) for re in re_pvalues] )
     if _verbosity >= NORMAL_VERBOSE:
         prim_pvalue_str = sprint_logx(prim_pvalue, 1, _pv_format)
-        print("Extending primary RE {0:s} (p={1:s}) to width {2:d}".format(
-                        prim_re, prim_pvalue_str, maxw))
+        print(("Extending primary RE {0:s} (p={1:s}) to width {2:d}".format(
+                        prim_re, prim_pvalue_str, maxw)))
 
     w = len(prim_re)
     pad = max(mink, maxw - w)
@@ -757,10 +757,10 @@ def find_best_secondary_re(prim_re, pad, mink, maxk, ngen, log_add_pthresh, use_
     neg_left_flank = [s[:pad] for s in neg_aln]
     neg_right_flank = [s[w+pad:] for s in neg_aln]
     if _verbosity >= NORMAL_VERBOSE:
-        print "Finding secondary RE in left flank..."
+        print("Finding secondary RE in left flank...")
     left_re_pvalues = re_find_cores(pos_left_flank, neg_left_flank, ngen, mink, maxk, log_add_pthresh, alph, given_only)
     if _verbosity >= NORMAL_VERBOSE:
-        print "Finding secondary RE in right flank..."
+        print("Finding secondary RE in right flank...")
     right_re_pvalues = re_find_cores(pos_right_flank, neg_right_flank, ngen, mink, maxk, log_add_pthresh, alph, given_only)
 
     #
@@ -771,24 +771,24 @@ def find_best_secondary_re(prim_re, pad, mink, maxk, ngen, log_add_pthresh, use_
     left_offset = get_best_offset(left_re, pos_left_flank, alph)
     left_pad = pad - len(left_re) - left_offset
     if _verbosity >= NORMAL_VERBOSE:
-        print "Best left p-value is %s (p=%s off=%d pad=%d)" % \
-            (sprint_logx(left_pvalue, 1, _pv_format), left_re, left_offset, left_pad)
+        print("Best left p-value is %s (p=%s off=%d pad=%d)" % \
+            (sprint_logx(left_pvalue, 1, _pv_format), left_re, left_offset, left_pad))
 
     # Try right:
     (right_pvalue, right_re) = min([ (right_re_pvalues[re][4],re) for re in right_re_pvalues] )
     right_offset = get_best_offset(right_re, pos_right_flank, alph)
     right_pad = right_offset
     if _verbosity >= NORMAL_VERBOSE:
-        print "Best right p-value is %s (p=%s off=%d pad=%d)" % \
-            (sprint_logx(right_pvalue, 1, _pv_format), right_re, right_offset, right_pad)
+        print("Best right p-value is %s (p=%s off=%d pad=%d)" % \
+            (sprint_logx(right_pvalue, 1, _pv_format), right_re, right_offset, right_pad))
 
     # Determine best secondary RE.
     (scnd_re, scnd_pad, scnd_pvalue, flank_seqs, scnd_side) = (left_re, left_pad, left_pvalue, pos_left_flank, 'left')
     if right_pvalue < left_pvalue:
         (scnd_re, scnd_pad, scnd_pvalue, flank_seqs, scnd_side) = (right_re, right_pad, right_pvalue, pos_right_flank, 'right')
     if _verbosity >= NORMAL_VERBOSE:
-        print "Best secondary RE %s (p=%s side= %s space= %d)" % \
-            (scnd_re, sprint_logx(scnd_pvalue, 1, _pv_format), scnd_side, scnd_pad)
+        print("Best secondary RE %s (p=%s side= %s space= %d)" % \
+            (scnd_re, sprint_logx(scnd_pvalue, 1, _pv_format), scnd_side, scnd_pad))
 
     # Combine the primary with the best secondary RE
     if (use_consensus):
@@ -812,16 +812,16 @@ def refine_from_consensus(re_pvalues, consensus, nref, pos_seqs, neg_seqs, alph,
     # get optimum Hamming distance from the consensus
     (dist, log_pvalue, p, P, n, N, aln) = hamming.get_best_hamming_alignment(consensus, pos_seqs, neg_seqs, alph, given_only)
     if _verbosity >= NORMAL_VERBOSE:
-        print "Best consensus %s distance %d (p=%s)" % \
-            (consensus, dist, sprint_logx(log_pvalue, 1, _pv_format))
+        print("Best consensus %s distance %d (p=%s)" % \
+            (consensus, dist, sprint_logx(log_pvalue, 1, _pv_format)))
 
     # Do one step of "EM-like" alignment to get rid of Ns in consensus
     # This step is IMPORTANT.  Without it, the refinement below may fail.
     consensus = get_consensus_from_aln(aln, alph)
     (dist, log_pvalue, p, P, n, N, aln) = hamming.get_best_hamming_alignment(consensus, pos_seqs, neg_seqs, alph, given_only)
     if _verbosity >= NORMAL_VERBOSE:
-        print "Best consensus after EM-like step %s distance %d (p=%s)" % \
-            (consensus, dist, sprint_logx(log_pvalue, 1, _pv_format))
+        print("Best consensus after EM-like step %s distance %d (p=%s)" % \
+            (consensus, dist, sprint_logx(log_pvalue, 1, _pv_format)))
 
     # Refine the consensus using heuristically estimated Hamming-1 neighbors
     candidate_pvalues = {}
@@ -832,8 +832,8 @@ def refine_from_consensus(re_pvalues, consensus, nref, pos_seqs, neg_seqs, alph,
     re_refine_all(re_pvalues, candidate_pvalues, nref, pos_seqs, neg_seqs, alph, given_only, dist)
     (log_pvalue, consensus) = min([ (re_pvalues[cons][4], cons) for cons in re_pvalues] )
     if _verbosity >= NORMAL_VERBOSE:
-        print "Best refined %s %s (p=%s)" % \
-            (get_type(re_pvalues[consensus]), consensus, sprint_logx(log_pvalue, 1, _pv_format))
+        print("Best refined %s %s (p=%s)" % \
+            (get_type(re_pvalues[consensus]), consensus, sprint_logx(log_pvalue, 1, _pv_format)))
 
 
 def refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs, alph, given_only):
@@ -854,7 +854,7 @@ def refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs, alph, given_only):
     #
     new_pvalue = compute_exact_re_enrichment(re, pos_seqs, neg_seqs, alph, given_only)
     if _verbosity >= NORMAL_VERBOSE:
-        print "Extended RE is %s (p=%s)..." % (re,  sprint_logx(new_pvalue[4], 1, _pv_format))
+        print("Extended RE is %s (p=%s)..." % (re,  sprint_logx(new_pvalue[4], 1, _pv_format)))
 
     #
     # Refine the new RE allowing all replacements.
@@ -867,7 +867,7 @@ def refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs, alph, given_only):
     new_re_pvalues = re_refine_all(re_pvalues, candidate_pvalues, nref, pos_seqs, neg_seqs, alph, given_only)
     (new_pvalue, new_re) = min([ (new_re_pvalues[re][4],re) for re in new_re_pvalues] )
     if _verbosity >= NORMAL_VERBOSE:
-        print "Refined RE is %s (p=%s)..." % (new_re,  sprint_logx(new_pvalue, 1, _pv_format))
+        print("Refined RE is %s (p=%s)..." % (new_re,  sprint_logx(new_pvalue, 1, _pv_format)))
 
 
 def get_type(pvalue_record):
@@ -934,12 +934,12 @@ def re_refine_all(re_pvalues, candidate_pvalues, nref, pos_seqs, neg_seqs, alph,
         step += 1
 
         if _verbosity >= NORMAL_VERBOSE:
-            print "%d: Sorting %d REs..." % (step, len(improved_re_pvalues))
+            print("%d: Sorting %d REs..." % (step, len(improved_re_pvalues)))
         sorted_keys = sorted_re_pvalue_keys(improved_re_pvalues)
         best_re = sorted_keys[0]
         best_pvalue = improved_re_pvalues[best_re][4]
         if _verbosity >= NORMAL_VERBOSE:
-            print "Best candidate p-value is %s (%s)" % (sprint_logx(best_pvalue, 1, _pv_format), best_re)
+            print("Best candidate p-value is %s (%s)" % (sprint_logx(best_pvalue, 1, _pv_format), best_re))
         # get the top nref REs
         candidate_pvalues = {}
         for re in sorted_keys[:nref]:
@@ -952,7 +952,7 @@ def re_refine_all(re_pvalues, candidate_pvalues, nref, pos_seqs, neg_seqs, alph,
         else:
             improved_re_pvalues = word_refine(re_pvalues, candidate_pvalues, done_re_list, pos_seqs, neg_seqs, alph, given_only)
         if _verbosity >= NORMAL_VERBOSE:
-            print "Improved %d REs..." % len(improved_re_pvalues)
+            print("Improved %d REs..." % len(improved_re_pvalues))
 
         # Add improved REs to list to return.
         for re in improved_re_pvalues:
@@ -977,19 +977,19 @@ def re_refine(re_pvalues, candidate_pvalues, done_re_list, pos_seqs, neg_seqs, a
 
     n_re = len(candidate_pvalues)
     if _verbosity >= NORMAL_VERBOSE:
-        print "Refining %d REs..." % (n_re)
+        print("Refining %d REs..." % (n_re))
 
     # Refine each RE in candidate list
     for re in candidate_pvalues:
 
         # skip if we've previously specialized this RE
-        if done_re_list.has_key(re):
+        if re in done_re_list:
             if _verbosity >= NORMAL_VERBOSE:
-                print "Already refined", re
+                print("Already refined", re)
             continue
         else:
             if _verbosity >= NORMAL_VERBOSE:
-                print "Refining RE", re
+                print("Refining RE", re)
             done_re_list[re] = 1
 
         w = len(re)
@@ -998,7 +998,7 @@ def re_refine(re_pvalues, candidate_pvalues, done_re_list, pos_seqs, neg_seqs, a
         for i in range(w):
             old_letter = alph.getIndex(re[i])
             # Try replacing this letter with each possible letter.
-            for new_letter in xrange(alph.getFullLen()):
+            for new_letter in range(alph.getFullLen()):
                 if new_letter == old_letter:
                     continue
                 new_re = re[:i] + alph.getSymbol(new_letter) + re[i+1:]
@@ -1006,7 +1006,7 @@ def re_refine(re_pvalues, candidate_pvalues, done_re_list, pos_seqs, neg_seqs, a
                 if not given_only:
                     index = min(new_re, get_rc(new_re, alph))
                 # if this is a new RE, compute its p-value
-                if not re_pvalues.has_key(index):
+                if index not in re_pvalues:
                     # compute the p-value
                     if hamming_dist == -1:
                         new_pvalue = compute_exact_re_enrichment(new_re, pos_seqs, neg_seqs, alph, given_only)
@@ -1036,19 +1036,19 @@ def word_refine(re_pvalues, candidate_pvalues, done_list, pos_seqs, neg_seqs, al
 
     n_words = len(candidate_pvalues)
     if _verbosity >= NORMAL_VERBOSE:
-        print "Refining %d words..." % (n_words)
+        print("Refining %d words..." % (n_words))
 
     # Refine each WORD in candidate list
     for word in candidate_pvalues:
 
         # skip if we've previously specialized this word
-        if done_list.has_key(word):
+        if word in done_list:
             if _verbosity >= NORMAL_VERBOSE:
-                print "Consensus", word, "already refined"
+                print("Consensus", word, "already refined")
             continue
         else:
             if _verbosity >= NORMAL_VERBOSE:
-                print "Refining consensus", word, "..."
+                print("Refining consensus", word, "...")
             done_list[word] = 1
 
         # get estimated refinements of this word
@@ -1058,7 +1058,7 @@ def word_refine(re_pvalues, candidate_pvalues, done_list, pos_seqs, neg_seqs, al
         # save the exact record in the real p-values dictionary
         re_pvalues[word] = actual_record
         if _verbosity >= NORMAL_VERBOSE:
-            print "Actual p-value is %s (%s)" % (sprint_logx(actual_record[4], 1, _pv_format), word)
+            print("Actual p-value is %s (%s)" % (sprint_logx(actual_record[4], 1, _pv_format), word))
 
         # add the records with estimated p-values better than current word's
         for new_word in estimated_records:
@@ -1080,8 +1080,8 @@ def compute_top_res(re_pvalues, ncomp, pos_seqs, neg_seqs, alph, given_only):
     """
 
     if _verbosity >= NORMAL_VERBOSE:
-        print("Computing exact p-values for {0:d} REs...".format(
-                min(ncomp, len(re_pvalues))))
+        print(("Computing exact p-values for {0:d} REs...".format(
+                min(ncomp, len(re_pvalues)))))
 
     # refine top final REs by actually scanning with the RE
     sorted_keys = sorted_re_pvalue_keys(re_pvalues)
@@ -1166,13 +1166,13 @@ def find_print(logo_out, xml_out, motif_num, pos_seqs, neg_seqs, ngen,
         ev_string = sprint_logx(best_Evalue, 1, _pv_format)
         unerased_ev_string = sprint_logx(unerased_log_Evalue, 1, _pv_format)
         if given_only:
-            print(("Best RE was {0:s} p-value= {1:s} E-value= {2:s} "
+            print((("Best RE was {0:s} p-value= {1:s} E-value= {2:s} "
                    "Unerased_E-value= {3:s}").format(best_word, 
-                            pv_string, ev_string, unerased_ev_string))
+                            pv_string, ev_string, unerased_ev_string)))
         else:
-            print(("Best RE was {0:s} {1:s} p-value= {2:s} E-value= {3:s} "
+            print((("Best RE was {0:s} {1:s} p-value= {2:s} E-value= {3:s} "
                    "Unerased_E-value= {4:s}").format(best_word, rc_best_word, 
-                            pv_string, ev_string, unerased_ev_string))
+                            pv_string, ev_string, unerased_ev_string)))
 
     return(best_word, rc_best_word, best_pvalue, best_Evalue, re_pvalues)
 
@@ -1201,10 +1201,10 @@ def re_find_cores(pos_seqs, neg_seqs, ngen, minw, maxw, log_add_pthresh, alph, g
     # in each of the two input sets of sequences.
     #
     if _verbosity >= NORMAL_VERBOSE:
-        print "Counting positive sequences with each word..."
+        print("Counting positive sequences with each word...")
     pos_seq_counts = count_seqs_with_words(pos_seqs, minw, maxw, alph, given_only)
     if _verbosity >= NORMAL_VERBOSE:
-        print "Counting negative sequences with each word..."
+        print("Counting negative sequences with each word...")
     neg_seq_counts = count_seqs_with_words(neg_seqs, minw, maxw, alph, given_only)
 
     #
@@ -1213,7 +1213,7 @@ def re_find_cores(pos_seqs, neg_seqs, ngen, minw, maxw, log_add_pthresh, alph, g
     #
     nwords = len(pos_seq_counts)
     if _verbosity >= NORMAL_VERBOSE:
-        print "Applying Fisher's Exact Test to {0:d} words...".format(nwords)
+        print("Applying Fisher's Exact Test to {0:d} words...".format(nwords))
     word_pvalues = apply_fisher_test(pos_seq_counts, neg_seq_counts, 
             len(pos_seqs), len(neg_seqs))
 
@@ -1236,7 +1236,7 @@ def get_probs(seqs, alph):
 
     alen = alph.getLen()
     # initialize with add-one count
-    freqs = [1 for _ in xrange(alen)]
+    freqs = [1 for _ in range(alen)]
     # get the frequencies of core symbols in the sequences
     for seq in seqs:
         for sym in seq:
@@ -1246,7 +1246,7 @@ def get_probs(seqs, alph):
     # get the total number of non-ambiguous letters
     n = sum(freqs)
     # normalize the probabilities
-    return [float(freqs[i]) / float(n) for i in xrange(alen)]
+    return [float(freqs[i]) / float(n) for i in range(alen)]
 
 def write_xml_dtd(fh):
     """ Write out the DTD. """
@@ -1341,7 +1341,7 @@ def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count,
             fh.write(" " + arg);
     fh.write('</command_line>\n');
     # write out the positives
-    pos_name = string.replace(os.path.splitext(
+    pos_name = str.replace(os.path.splitext(
             os.path.split(pos_seq_file)[1])[0], "_", " ")
     pos_lmod = time.strftime(dfmt, time.localtime(os.path.getmtime(pos_seq_file)))
     fh.write(in2 + '<positives name="' + pos_name + '" count="' + 
@@ -1373,7 +1373,7 @@ def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count,
     fh.write('</strands>\n')
     # write the background
     fh.write(in2 + '<background')
-    for symi in xrange(alph.getLen()):
+    for symi in range(alph.getLen()):
         fh.write(' {0:s}="{1:.3f}"'.format(alph.getXmlId(symi), alph_probs[symi]))
     fh.write(' from="dataset"/>\n')
     # write the stopping conditions
@@ -1417,7 +1417,7 @@ def write_xml_motif(fh, index, name, p, n, log_pv, log_ev, log_uev, pwm, matches
                     pwm.getNSites(), p, n, pv_str, ev_str, uev_str))
     for pos in range(pwm.getLen()):
         fh.write(in3 + '<pos');
-        for symi in xrange(alph.getLen()):
+        for symi in range(alph.getLen()):
             fh.write(' {:s}="{:8.6f}"'.format(alph.getXmlId(symi),
                                                pwm.getFreq(pos, alph.getSymbol(symi))))
         fh.write('/>\n');
@@ -1447,19 +1447,19 @@ def run_xml_transformations(outdir):
     text = os.path.join(outdir, 'dreme.txt')
     if _html_prog != None and os.access(_html_prog, os.X_OK):
         if _verbosity >= NORMAL_VERBOSE:
-            print "Creating HTML file."
+            print("Creating HTML file.")
         if (subprocess.call([_html_prog, xml, html]) != 0):
-            print >> sys.stderr, "Failed to create HTML file."
+            print("Failed to create HTML file.", file=sys.stderr)
     else:
-        print >> sys.stderr, "Failed to find program for transforming XML into HTML.\n"
+        print("Failed to find program for transforming XML into HTML.\n", file=sys.stderr)
 
     if _txt_prog != None and os.access(_txt_prog, os.X_OK):
         if _verbosity >= NORMAL_VERBOSE:
-            print "Creating text file."
+            print("Creating text file.")
         if (subprocess.call([_txt_prog, xml, text]) != 0):
-            print >> sys.stderr, "Failed to create text file."
+            print("Failed to create text file.", file=sys.stderr)
     else:
-        print >> sys.stderr, "Failed to find program for transforming XML into text.\n"
+        print("Failed to find program for transforming XML into text.\n", file=sys.stderr)
 
 
 def timeout_handler(signum, frame):
@@ -1610,7 +1610,7 @@ def main():
 
     # no arguments: print usage
     if len(sys.argv) == 1:
-        print >> sys.stderr, usage; sys.exit(1)
+        print(usage, file=sys.stderr); sys.exit(1)
 
     # parse command line
     i = 1
@@ -1620,12 +1620,12 @@ def main():
           clobber = False
           i += 1;
           try: outdir = sys.argv[i]
-          except: print >> sys.stderr, usage; sys.exit(1)
+          except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-oc"):
             clobber = True
             i += 1;
             try: outdir = sys.argv[i]
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-dna"):
             alph_name = "DNA"
         elif (arg == "-rna"):
@@ -1635,15 +1635,15 @@ def main():
         elif (arg == "-alph"):
             i += 1
             try: alph_file_name = sys.argv[i]
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-p"):
             i += 1
             try: pos_seq_file_name = sys.argv[i]
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-n"):
             i += 1
             try: neg_seq_file_name = sys.argv[i]
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-norc"):
             given_only = True
         elif (arg == "-c"):
@@ -1651,69 +1651,69 @@ def main():
         elif (arg == "-minw"):
             i += 1
             try: minw = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-maxw"):
             i += 1
             try: maxw = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-w"):
             i += 1
             try: minw = maxw = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-mink"):
             i += 1
             try: mink = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-maxk"):
             i += 1
             try: maxk = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-k"):
             i += 1
             try: mink = maxk = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-g"):
             i += 1
             try: ngen = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-r"):
             i += 1
             try: nref = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-e"):
             i += 1
             try: ethresh = float(sys.argv[i])
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-s"):
             i += 1
             try: seed = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-v"):
             i += 1
             try: _verbosity = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
             if not (_verbosity > 0 and _verbosity < 6) :
-                print >> sys.stderr, usage; sys.exit(1)
+                print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-a"):
             i += 1
             try: add_pthresh = float(sys.argv[i])
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-m"):
             i += 1
             try: max_motifs = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-t"):
             i += 1
             try: max_time = int(sys.argv[i], 10)
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-desc"):
             i += 1
             try: description = sys.argv[i]
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-dfile"):
             i += 1
             try: description_file = sys.argv[i]
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-png"):
             png_out = True
         elif (arg == "-eps"):
@@ -1723,12 +1723,12 @@ def main():
         elif (arg == "-l"):
             print_all = True
         elif (arg == "-h"):
-            print >> sys.stderr, usage; sys.exit(1)
+            print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-version"):
-            print >> sys.stdout, "@ARCHIVE_VERSION@";
+            print("@ARCHIVE_VERSION@", file=sys.stdout);
             sys.exit(0);
         else:
-            print >> sys.stderr, "Unknown command line argument: " + arg
+            print("Unknown command line argument: " + arg, file=sys.stderr)
             sys.exit(1)
         i += 1
 
@@ -1744,14 +1744,14 @@ def main():
 
     # check that required arguments given
     if (pos_seq_file_name == None):
-        print >> sys.stderr, usage; sys.exit(1)
+        print(usage, file=sys.stderr); sys.exit(1)
 
     # reset maxw to minw if maxw not given and minw is larger
     if minw > maxw:
         if maxw == -1:
             maxw = minw # FIXME jj - this assignment looks like a mistake. I suggest max(maxk, minw)
         else:
-            print >> sys.stderr, "minw (%d) must not be greater than maxw (%d)" % (minw, maxw); sys.exit(1)
+            print("minw (%d) must not be greater than maxw (%d)" % (minw, maxw), file=sys.stderr); sys.exit(1)
 
     # initialze width range
     if minw == -1:
@@ -1760,7 +1760,7 @@ def main():
         maxw = maxk
 
     if mink > maxk:
-        print >> sys.stderr, "mink (%d) must not be greater than maxk (%d)" % (mink, maxk); sys.exit(1)
+        print("mink (%d) must not be greater than maxk (%d)" % (mink, maxk), file=sys.stderr); sys.exit(1)
 
     # check that core size not larger than maxw
     maxk = min(maxw, maxk)
@@ -1776,8 +1776,8 @@ def main():
     except OSError as exc:
         if exc.errno == errno.EEXIST:
             if not clobber:
-                print >> sys.stderr, ("output directory (%s) already exists "
-                "but DREME was not told to clobber it") % (outdir); sys.exit(1)
+                print(("output directory (%s) already exists "
+                "but DREME was not told to clobber it") % (outdir), file=sys.stderr); sys.exit(1)
         else: raise
 
     #
@@ -1785,16 +1785,16 @@ def main():
     # returning a list of strings
     #
     if _verbosity >= NORMAL_VERBOSE:
-        print "Reading positive sequences", pos_seq_file_name, "..."
+        print("Reading positive sequences", pos_seq_file_name, "...")
     pos_seqs = sequence.convert_ambigs(sequence.readFASTA(pos_seq_file_name, None, True), alph)
     if neg_seq_file_name:
         if _verbosity >= NORMAL_VERBOSE:
-            print "Reading negative sequences", neg_seq_file_name, "..."
+            print("Reading negative sequences", neg_seq_file_name, "...")
         neg_seqs = sequence.convert_ambigs(sequence.readFASTA(neg_seq_file_name, None, True), alph)
     else:
         # use dinucleotide-shuffled positive sequences
         if _verbosity >= NORMAL_VERBOSE:
-            print "Shuffling positive sequences..."
+            print("Shuffling positive sequences...")
         random.seed(seed)               # so repeatable!
         neg_seqs = [ shuffle.dinuclShuffle(s, alph) for s in pos_seqs ]
 
@@ -1834,7 +1834,7 @@ def main():
             signal.signal(signal.SIGALRM, timeout_handler)
         while (True):
             if _verbosity >= NORMAL_VERBOSE:
-                print "Looking for motif {0:d}...".format(nmotifs+1)
+                print("Looking for motif {0:d}...".format(nmotifs+1))
             word = ""
             rc_word = ""
             pvalue = 0
@@ -1868,10 +1868,10 @@ def main():
                 if (Evalue <= log(ethresh)):
                     if _verbosity >= NORMAL_VERBOSE:
                         if given_only:
-                            print(("Erasing best word ({0:s})...").format(word))
+                            print((("Erasing best word ({0:s})...").format(word)))
                         else:
-                            print(("Erasing best word ({0:s} {1:s})...").format(
-                                    word, rc_word))
+                            print((("Erasing best word ({0:s} {1:s})...").format(
+                                    word, rc_word)))
                     erase_re(word, pos_seqs, neg_seqs, alph, given_only)
                 disable_timeout()
             except TimeoutError:
@@ -1879,11 +1879,11 @@ def main():
                 break
 
         if _verbosity >= NORMAL_VERBOSE:
-            print "Stopping due to hitting the maximum {0:s}.".format(
-                    stop_cause)
+            print("Stopping due to hitting the maximum {0:s}.".format(
+                    stop_cause))
             elapsed = time.time() - start_time;
-            print("{0:d} motifs with E-value < {1:g} found in "
-                    "{2:.1f} seconds.".format(nmotifs, ethresh, elapsed))
+            print(("{0:d} motifs with E-value < {1:g} found in "
+                    "{2:.1f} seconds.".format(nmotifs, ethresh, elapsed)))
 
         #
         # print the p-values for all words before any erasing

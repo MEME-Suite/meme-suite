@@ -1,6 +1,6 @@
 #!@WHICHPYTHON@
 
-from __future__ import with_statement
+
 import collections, itertools, json, math, re, string, sys
 from xml.sax.saxutils import quoteattr
 
@@ -9,7 +9,7 @@ LabColour = collections.namedtuple('LabColour', ['l', 'a', 'b'])
 def alphabetSymbolCompare(x, y):
     """Compares 2 strings of alphabet symbols"""
     if len(x) == len(y):
-        for a, b in itertools.izip(x, y):
+        for a, b in zip(x, y):
             # letters before numbers and symbols
             if a.isalpha():
                 if b.isalpha():
@@ -43,6 +43,25 @@ def alphabetSymbolCompare(x, y):
         return 0
     else:
         return len(y) - len(x)
+
+def compareToKey(cmp):
+    class K(object):
+        def __init__(self, obj, *args):
+          self.obj = obj
+        def __lt__(self, other):
+          return cmp(self.obj, other.obj) < 0
+        def __gt__(self, other):
+          return cmp(self.obj, other.obj) > 0
+        def __eq__(self, other):
+          return cmp(self.obj, other.obj) == 0
+        def __le__(self, other):
+          return cmp(self.obj, other.obj) <= 0  
+        def __ge__(self, other):
+          return cmp(self.obj, other.obj) >= 0
+        def __ne__(self, other):
+          return cmp(self.obj, other.obj) != 0
+    return K
+
 
 def _rgb2hsl(rgb):
     """Create HSL from an RGB integer"""
@@ -243,6 +262,8 @@ class AlphabetReaderSymbol(object):
             else:
                 return alphabetSymbolCompare(self.comprise, obj.comprise)
 
+    def __lt__(self, obj):
+        return self.__cmp__(obj) < 0
 
     def __str__(self):
         return repr(self.symbol)
@@ -302,7 +323,7 @@ class AlphabetReader(object):
                 comprise_lookup[sym.comprise].append(sym)
             else:
                 comprise_lookup[sym.comprise] = [sym]
-        for comprise, syms in comprise_lookup.iteritems():
+        for comprise, syms in comprise_lookup.items():
             if len(comprise) == 1:
                 # alias for a core symbol
                 core_sym = self.sym_lookup[comprise]
@@ -356,7 +377,7 @@ class AlphabetReader(object):
         value = 0.4
         step = 360 / ncolours
         colours = []
-        for i in xrange(ncolours):
+        for i in range(ncolours):
             rgb = _hsv2rgb(step * i, sat, value)
             colours.append((rgb, _rgb2lab(rgb)))
         # for each of the unique colours find the closest colour in the generated colours and remove it
@@ -364,8 +385,8 @@ class AlphabetReader(object):
             best_dist = None
             best_i = None
             best_j = None
-            for i in xrange(len(uniques)):
-                for j in xrange(len(colours)):
+            for i in range(len(uniques)):
+                for j in range(len(colours)):
                     dist = _lab_dist(uniques[i], colours[j][1])
                     if best_dist == None or dist < best_dist:
                         best_dist = dist
@@ -399,7 +420,7 @@ class AlphabetReader(object):
                 complement_list.append(component_obj.complement)
             else:
                 # all the symbols had complements
-                complement = ''.join(sorted(complement_list, cmp=alphabetSymbolCompare))
+                complement = ''.join(sorted(complement_list, key=compareToKey(alphabetSymbolCompare)))
                 if complement in comprise_lookup:
                     sym_obj.complement = comprise_lookup[complement].symbol
 
@@ -448,15 +469,15 @@ class AlphabetReader(object):
         # check assumptions
         if self.parsed:
             raise RuntimeError("Parsing is already done!")
-        if not(isinstance(symbol, basestring) and len(symbol) == 1):
+        if not(isinstance(symbol, str) and len(symbol) == 1):
             raise RuntimeError("Expected symbol to be a single character")
-        if name != None and not(isinstance(name, basestring)):
+        if name != None and not(isinstance(name, str)):
             raise RuntimeError("Expected name to be a string")
-        if colour != None and not(isinstance(colour, (int, long))):
+        if colour != None and not(isinstance(colour, int)):
             raise RuntimeError("Expected colour to be a unsigned 24 bit number")
-        if complement != None and not(isinstance(complement, basestring) and len(complement) == 1):
+        if complement != None and not(isinstance(complement, str) and len(complement) == 1):
             raise RuntimeError("Expected complement symbol to be a single character")
-        if comprise != None and not(isinstance(comprise, basestring)):
+        if comprise != None and not(isinstance(comprise, str)):
             raise RuntimeError("Expected name to be a string")
         if complement != None and comprise != None:
             raise RuntimeError("Expected only comprise or complement not both")
@@ -470,7 +491,7 @@ class AlphabetReader(object):
         # we can do this because core symbols must be defined before ambiguous symbols
         if comprise != None:
             # sort
-            compriseList = sorted(comprise, cmp=alphabetSymbolCompare)
+            compriseList = sorted(comprise, key=compareToKey(alphabetSymbolCompare))
             # filter out duplicates
             comprise = ''.join([e for i, e in enumerate(compriseList) if i == 0 or compriseList[i-1] != e])
             for sym in comprise:
@@ -677,7 +698,7 @@ class Alphabet(object):
                 alph_sym_1.complement = alph_sym_2.index
         # link comprising symbols
         # core symbols have themselves in the comprise list
-        for i in xrange(self.ncore):
+        for i in range(self.ncore):
             self.symbols[i].comprise = frozenset([i])
         # ambiguous symbols link to the core symbols
         for sym_obj in reader.ambig_syms:
@@ -701,11 +722,11 @@ class Alphabet(object):
             for alph_sym in self.symbols:
               self.comp_symbols[alph_sym.symbol] = self.getComplement(alph_sym.symbol)
         # try to determine a pair of symbols that make up each ambiguous symbol
-        symbols_by_count = [[] for _ in xrange(self.ncore + 1)]
+        symbols_by_count = [[] for _ in range(self.ncore + 1)]
         for alph_sym in self.symbols:
             symbols_by_count[len(alph_sym.comprise)].append(alph_sym)
         for alph_sym in self.symbols[self.ncore:]:
-            for j in xrange(1, len(alph_sym.comprise)):
+            for j in range(1, len(alph_sym.comprise)):
                 for part in symbols_by_count[j]:
                     if not(part.comprise < alph_sym.comprise):
                         continue
@@ -740,7 +761,7 @@ class Alphabet(object):
 
     def getColour(self, sym):
         """Get the colour for this symbol"""
-        if isinstance(sym, (int, long)):
+        if isinstance(sym, int):
             if sym < len(self.symbols):
                 return self.symbols[sym].colour
             raise RuntimeError("Symbol index " + sym + " does not exist in alphabet")
@@ -751,7 +772,7 @@ class Alphabet(object):
 
     def getMutedColour(self, sym):
         """Get the muted colour for this symbol"""
-        if isinstance(sym, (int, long)):
+        if isinstance(sym, int):
             if sym < len(self.symbols):
                 return _lighten(self.symbols[sym].colour)
             raise RuntimeError("Symbol index " + str(sym) + " does not exist in alphabet")
@@ -807,7 +828,7 @@ class Alphabet(object):
 
     def getComprisingIndexes(self, sym):
         """Retrieve the indexes of the comprising core symbols (immutable)"""
-        if isinstance(sym, (int, long)):
+        if isinstance(sym, int):
             if sym < len(self.symbols):
                 return self.symbols[sym].comprise
         else:
@@ -817,7 +838,7 @@ class Alphabet(object):
 
     def getPairIndexes(self, sym):
         """Retrieve the indexes of the comprising core symbols (immutable)"""
-        if isinstance(sym, (int, long)):
+        if isinstance(sym, int):
             if sym < len(self.symbols):
                 return self.symbols[sym].pair
         else:
@@ -868,7 +889,7 @@ class Alphabet(object):
 
     def getComplementIndex(self, sym):
         """Retrieve the index of the complement of the symbol"""
-        if isinstance(sym, (int, long)):
+        if isinstance(sym, int):
             if sym < len(self.symbols):
                 return self.symbols[sym].complement
         else:
@@ -934,14 +955,14 @@ class Alphabet(object):
                 if self.ignore_case and sym.isalpha():
                     src.append(sym.swapcase())
                     dest.append(dsym)
-        return string.maketrans("".join(src), "".join(dest))
+        return str.maketrans("".join(src), "".join(dest))
 
 
     def asText(self):
         """Create the text representation of the alphabet"""
         out = []
         # output core symbols with complements
-        for i in xrange(self.ncore):
+        for i in range(self.ncore):
             sym1 = self.symbols[i]
             # check symbol has a complement (which we assume is symetric)
             if sym1.complement == None:
@@ -954,14 +975,14 @@ class Alphabet(object):
             out.append(sym2.asText())
             out.append("\n")
         # output core symbols without complements
-        for i in xrange(self.ncore):
+        for i in range(self.ncore):
             sym = self.symbols[i]
             if sym.complement != None:
                 continue
             out.append(sym.asText())
             out.append("\n")
         # output ambiguous symbols
-        for i in xrange(self.ncore, len(self.symbols)):
+        for i in range(self.ncore, len(self.symbols)):
             sym = self.symbols[i]
             comprise_str = "".join(sorted([self.symbols[symi].symbol for symi in sym.comprise], cmp=alphabetSymbolCompare))
             out.append(sym.asText())
@@ -975,7 +996,7 @@ class Alphabet(object):
                     out.append(comprise_str)
                     out.append("\n")
         # output aliases for core symbols
-        for i in xrange(self.ncore):
+        for i in range(self.ncore):
             sym = self.symbols[i]
             if sym.aliases != None:
                 for alias in sym.aliases:
@@ -1139,7 +1160,7 @@ def getBySeq(seq, alphabets = predef):
         prime = 0
         alt = 0
         other = 0
-        for sym, count in counts.iteritems():
+        for sym, count in counts.items():
             if alphabet.isCoreSymbol(sym):
                 seen.add(alphabet.getIndex(sym))
                 if alphabet.isPrimeSymbol(sym):

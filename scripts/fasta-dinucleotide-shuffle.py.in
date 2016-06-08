@@ -11,13 +11,13 @@ import sequence
 
 def computeCounts(s, alph):
     alen = alph.getFullLen()
-    nuclCnt = [0 for i in xrange(alen)]
-    dinuclCnt = [[0 for i in xrange(alen)] for j in xrange(alen)]
+    nuclCnt = [0 for i in range(alen)]
+    dinuclCnt = [[0 for i in range(alen)] for j in range(alen)]
     # compute counts
     if len(s) > 0:
         y = alph.getIndex(s[0])
         nuclCnt[y] = 1
-        for i in xrange(len(s) - 1):
+        for i in range(len(s) - 1):
             x = y
             y = alph.getIndex(s[i + 1])
             nuclCnt[y] += 1
@@ -28,7 +28,7 @@ def chooseEdge(x, dinuclCnt, alph):
     z = random.random()
     denom = sum(dinuclCnt[x])
     numerator = 0
-    for y in xrange(len(dinuclCnt[x]) - 1):
+    for y in range(len(dinuclCnt[x]) - 1):
         numerator += dinuclCnt[x][y]
         if z < float(numerator)/float(denom):
             dinuclCnt[x][y] -= 1
@@ -44,7 +44,7 @@ def connectedToLast(edgeList, usedSymI, lastSymI):
     for a, b in edgeList:
         if b == lastSymI:
             D[a] = 1
-    for i in xrange(len(usedSymI) - 1):
+    for i in range(len(usedSymI) - 1):
         for a, b in edgeList:
             if D[b] == 1:
                 D[a] = 1
@@ -56,7 +56,7 @@ def connectedToLast(edgeList, usedSymI, lastSymI):
 def eulerian(s, alph):
     nuclCnt, dinuclCnt = computeCounts(s, alph)
     #compute nucleotides appearing in s
-    usedSymI = [x for x in xrange(len(nuclCnt)) if nuclCnt[x] > 0]
+    usedSymI = [x for x in range(len(nuclCnt)) if nuclCnt[x] > 0]
     #create dinucleotide shuffle L
     lastSymI = alph.getIndex(s[-1])
     ok = False
@@ -70,10 +70,10 @@ def eulerian(s, alph):
     return edgeList
 
 def computeList(s, alph):
-    out = [[] for i in xrange(alph.getFullLen())]
+    out = [[] for i in range(alph.getFullLen())]
     if len(s) > 0:
         y = alph.getIndex(s[0])
-        for i in xrange(len(s) - 1):
+        for i in range(len(s) - 1):
             x = y
             y = alph.getIndex(s[i + 1])
             out[x].append(y)
@@ -91,20 +91,20 @@ def dinuclShuffle(s, alph = alphabet.dna()):
     # the removed edges at end of vertex lists.
     for [x,y] in edgeList:
         symIList[x].remove(y)
-    for x in xrange(len(symIList)):
+    for x in range(len(symIList)):
         random.shuffle(symIList[x])
     for [x,y] in edgeList:
         symIList[x].append(y)
     #construct the eulerian path
     prevSymI = alph.getIndex(s[0])
     L = [alph.getSymbol(prevSymI)]
-    for i in xrange(len(s)-2):
+    for i in range(len(s)-2):
         symI = symIList[prevSymI].pop(0)
         L.append(alph.getSymbol(symI))
         prevSymI = symI
     symI = alph.getIndex(s[-1])
     L.append(alph.getSymbol(symI))
-    return string.join(L,"")
+    return "".join(L)
 
 def main():
 
@@ -134,7 +134,7 @@ def main():
 
     # no arguments: print usage
     if len(sys.argv) == 1:
-        print >> sys.stderr, usage; sys.exit(1)
+        print(usage, file=sys.stderr); sys.exit(1)
 
     tag = ""
 
@@ -145,33 +145,33 @@ def main():
         if (arg == "-f"):
             i += 1
             try: file_name = sys.argv[i]
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-t"):
             i += 1
             try: tag = sys.argv[i]
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-s"):
             i += 1
             try: seed = string.atoi(sys.argv[i])
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-c"):
             i += 1
             try: copies = string.atoi(sys.argv[i])
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-a"):
             i += 1
             try: alphabet_file_name = sys.argv[i]
-            except: print >> sys.stderr, usage; sys.exit(1)
+            except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-h"):
-            print >> sys.stderr, usage; sys.exit(1)
+            print(usage, file=sys.stderr); sys.exit(1)
         else:
-            print >> sys.stderr, "Unknown command line argument: " + arg
+            print("Unknown command line argument: " + arg, file=sys.stderr)
             sys.exit(1)
         i += 1
 
     # check that required arguments given
     if (file_name == None):
-        print >> sys.stderr, usage; sys.exit(1)
+        print(usage, file=sys.stderr); sys.exit(1)
 
     # get the alphabet, defaulting to DNA if it is not provided
     if alphabet_file_name != None:
@@ -190,8 +190,8 @@ def main():
         for i in range(copies):
             shuffledSeq = dinuclShuffle(seq, alph)
             if (copies == 1):
-                print >> sys.stdout, ">%s\n%s" % (name+tag, shuffledSeq)
+                print(">%s\n%s" % (name+tag, shuffledSeq), file=sys.stdout)
             else:
-                print >> sys.stdout, ">%s_%d\n%s" % (name+tag, i, shuffledSeq)
+                print(">%s_%d\n%s" % (name+tag, i, shuffledSeq), file=sys.stdout)
 
 if __name__ == '__main__': main()
