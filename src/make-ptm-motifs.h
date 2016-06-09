@@ -47,16 +47,16 @@ typedef struct options {
   
 } PTM_OPTIONS_T;
 
-// Structure for tracking ptm command line parameters.
+// Structure for tracking summary of results
 typedef struct summary {
   unsigned long num_mod;                          // Number of Modifications
   unsigned long num_modtype;                      // Number of Types of Modification
   unsigned long num_mod_passing;                  // Number of Modifications After Filtering
   unsigned long num_modtype_passing;              // Number of Types of Modifications After Filtering
-  HASH_TABLE mod_table;
-  ARRAYLST_T * mod_table_keys;
-  ALPH_T * alph;
-  ARRAY_T * bgfreqs;
+  HASH_TABLE mod_table;                           // Hashes mod name to a modinfo strcut
+  ARRAYLST_T * mod_table_keys;                    // Arraylist containing pointers to mod_table key entries
+  ALPH_T * alph;                                  // Alphabet Used
+  ARRAY_T * bgfreqs;                              // Background frequencies (from protein database if provided)
 } SUMMARY_T;
 
 // Structure containing information for a given mod type

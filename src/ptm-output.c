@@ -15,7 +15,7 @@ void print_ptm_text_file(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summar
 //  fprintf(ptm_file, "Hello World! options: %lu %lu %lu %lu\n", summary.num_mod, summary.num_modtype, summary.num_mod_passing, summary.num_modtype_passing);
   fprintf(ptm_file, "MEME version %s\n\n", VERSION);
   fprintf(ptm_file, "Alphabet= %.*s\n\n", 20, summary.alph->symbols + 1);
-  fprintf(ptm_file, "Background letter frequencies\n", VERSION);
+  fprintf(ptm_file, "Background letter frequencies\n");
   
   char* alph_letters = summary.alph->symbols + 1;
   ARRAY_T * bgfreqs = summary.bgfreqs;
@@ -32,10 +32,10 @@ void print_ptm_text_file(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summar
   for (i = 0; i < arraylst_size(mod_table_keys); i++) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    unsigned long num_passing = arraylst_size(mod_entry->seq_array);
+    unsigned long num_passing = (unsigned long) arraylst_size(mod_entry->seq_array);
     if (num_passing >= options.min_occurences) {
       fprintf(ptm_file, "MOTIF %s\n", hash_get_entry_key(hash_entry));
-      fprintf(ptm_file, "letter-probability matrix: alength= %d w= %lu nsites= %d E= 0\n", strlen(alph_letters) - 4, options.width, num_passing);
+      fprintf(ptm_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) ( strlen(alph_letters) - 4 ), options.width, num_passing);
       
       MATRIX_T * freqs = mod_entry->freqs;
       int j;
@@ -47,8 +47,6 @@ void print_ptm_text_file(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summar
         fprintf(ptm_file, "\n");
       }
       fprintf(ptm_file, "\n");
-
-      
     }
   }
 
@@ -73,19 +71,21 @@ void ptm_print_parameters(FILE *ptm_file, PTM_OPTIONS_T options) {
   fprintf(ptm_file, "eliminate-repeats: %s\n", (options.eliminate_repeats ? "true" : "false"));
   fprintf(ptm_file, "eliminate repeat width: %d\n", options.eliminate_repeat_width);
   fprintf(ptm_file, "filter: %s\n", (options.filter ? "true" : "false"));
-  fprintf(ptm_file, "filter field: %s\n", options.filter_field);
-  if (options.filter_type == lteq) {
-    fprintf(ptm_file, "filter type: <=\n");
-  } else if (options.filter_type == lt) {
-    fprintf(ptm_file, "filter type: <\n");
-  } else if (options.filter_type == eq) {
-    fprintf(ptm_file, "filter type: =\n");
-  } else if (options.filter_type == gt) {
-    fprintf(ptm_file, "filter type: >\n");
-  } else if (options.filter_type == gteq) {
-    fprintf(ptm_file, "filter type: >=\n");
-  } else {
-    fprintf(ptm_file, "filter type is unknown!\n");
+  if (options.filter) {
+    fprintf(ptm_file, "filter field: %s\n", options.filter_field);
+    if (options.filter_type == lteq) {
+      fprintf(ptm_file, "filter type: <=\n");
+    } else if (options.filter_type == lt) {
+      fprintf(ptm_file, "filter type: <\n");
+    } else if (options.filter_type == eq) {
+      fprintf(ptm_file, "filter type: =\n");
+    } else if (options.filter_type == gt) {
+      fprintf(ptm_file, "filter type: >\n");
+    } else if (options.filter_type == gteq) {
+      fprintf(ptm_file, "filter type: >=\n");
+    } else {
+      fprintf(ptm_file, "filter type is unknown!\n");
+    }
   }
   fprintf(ptm_file, "filter threshold: %f\n", options.filter_threshold);
   fprintf(ptm_file, "min-occurences: %d\n", options.min_occurences);
@@ -106,10 +106,10 @@ void ptm_print_summary(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summary)
   
   fprintf(ptm_file, "SUMMARY:\n");
   fprintf(ptm_file, "<ul>");
-  fprintf(ptm_file, "<li>Number of Mods: %ul</li>", summary.num_mod);
-  fprintf(ptm_file, "<li>Number of Mod Types: %ul</li>", summary.num_modtype);
-  fprintf(ptm_file, "<li>Number of Mods Passing Filters: %ul</li>", summary.num_mod_passing);
-  fprintf(ptm_file, "<li>Number of Mod Types Passing Filters: %ul</li>", summary.num_modtype_passing);
+  fprintf(ptm_file, "<li>Number of Mods: %lu</li>", summary.num_mod);
+  fprintf(ptm_file, "<li>Number of Mod Types: %lu</li>", summary.num_modtype);
+  fprintf(ptm_file, "<li>Number of Mods Passing Filters: %lu</li>", summary.num_mod_passing);
+  fprintf(ptm_file, "<li>Number of Mod Types Passing Filters: %lu</li>", summary.num_modtype_passing);
   fprintf(ptm_file, "</ul>");
   
   ARRAYLST_T * mod_table_keys = summary.mod_table_keys;

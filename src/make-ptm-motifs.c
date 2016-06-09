@@ -50,7 +50,7 @@ static void cleanup_options(PTM_OPTIONS_T options) {
 static void cleanup_summary(SUMMARY_T summary) {
   alph_release(summary.alph);
   free_array(summary.bgfreqs);
-/*  int i;
+  int i;
   int j;
   for (i = 0; i < arraylst_size(summary.mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary.mod_table_keys);
@@ -67,7 +67,7 @@ static void cleanup_summary(SUMMARY_T summary) {
       hash_destroy(mod_entry->seq_table);
     }
     free(mod_entry);
-  }*/
+  }
   arraylst_destroy(NULL, summary.mod_table_keys);
   hash_destroy(summary.mod_table);
 }
@@ -304,14 +304,18 @@ static void addMod(HASH_TABLE mod_table, char * modless, int mod_index, char * m
   SEQ_T * newsequence = allocate_seq("tempname", "tempdescription", 0, motifStr);
   if (options.eliminate_repeats) {
     if (!hash_lookup_str(eliminateRepeatStr, modinfo->seq_table)) {
-      hash_insert_str_value(eliminateRepeatStr, (void *) newsequence, modinfo->seq_table);
+      hash_insert_str_value(eliminateRepeatStr, newsequence, modinfo->seq_table);
       HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(eliminateRepeatStr, modinfo->seq_table);
       arraylst_add(hash_entry, modinfo->seq_array);
+    } else {
+      free_seq(newsequence);
     }
   } else {
     arraylst_add(newsequence, modinfo->seq_array);
-//    free(eliminateRepeatStr);
   }
+  
+  free(eliminateRepeatStr);
+  free(motifStr);
   
 //  printf(">%s.%d.%s %s\n", protein_id, mod_index, scan, mod_name);
 //  printf("motifstr: %s\n", motifStr);
@@ -340,7 +344,7 @@ static MATRIX_T* createMotif(PTM_OPTIONS_T options, char* mod_name, MOD_INFO_T *
   int i;
   for (i = 0; i < num_sequences; ++i) {
     SEQ_T * seqobject = options.eliminate_repeats ? hash_get_entry_value(arraylst_get(i, modinfo->seq_array)) : arraylst_get(i, modinfo->seq_array);
-    char * raw_sequence = strdup(get_raw_sequence(seqobject));
+    char * raw_sequence = get_raw_sequence(seqobject);
     
     int j;
     for (j = 0; j < options.width; j++) {
@@ -349,38 +353,22 @@ static MATRIX_T* createMotif(PTM_OPTIONS_T options, char* mod_name, MOD_INFO_T *
         set_matrix_cell_defcheck(j, aa_idx, get_matrix_cell_defcheck(j, aa_idx, freqs) + 1.0, freqs);
       }
     }
-    //    printf("%s\n", get_seq_name(all_sequences[i]));
-    //    printf("%s\n", get_seq_description(all_sequences[i]));
   }
   
   normalize_rows(0.0, freqs);
-  
-/*  printf("%s:\n", mod_name);
-  for (i = 0; i < strlen(aa_list); i++) {
-    printf("%c\t\t", aa_list[i]);
-  }
-  printf("\n");
-  
-  for (i = 0; i < 7; i++) {
-    int j;
-    for (j = 0; j < strlen(aa_list); j++) {
-      printf("%f\t", get_matrix_cell_defcheck(i, j, freqs));
-    }
-    printf("\n");
-  }
-  printf("\n\n");*/
   
   char* motif_file = malloc(strlen(options.output_dirname) + strlen(mod_name) + 2);
   motif_file[0] = '\0';
   strncat(motif_file, options.output_dirname, strlen(options.output_dirname));
   strncat(motif_file, "/", 1);
   strncat(motif_file, mod_name, strlen(mod_name));
-  motif_file[strlen(options.output_dirname) + strlen(mod_name) + 2] = '\0';
-  
+  motif_file[strlen(options.output_dirname) + strlen(mod_name) + 1] = '\0';
+
   MOTIF_T* motif = allocate_motif(mod_name, "", alph, freqs, NULL);
   CL_create1(motif, FALSE, FALSE, "PTM", motif_file, FALSE, TRUE);
+  destroy_motif(motif);
   
-//  free_motif(motif);
+  free(motif_file);
   
   return freqs;
 }
@@ -500,7 +488,8 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
       arraylst_add(NULL, mod_array);
     }
     
-    char* sequenceModIterator = strdup(sequence);
+    char* sequenceModCopy = strdup(sequence);
+    char* sequenceModIterator = sequenceModCopy;
     char *ptr1 = strchr(sequenceModIterator, '[');
     char *ptr2 = strchr(sequenceModIterator, ']');
     // while mod has been found
@@ -539,7 +528,6 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
       }
       
       // store the mod at its proper index.
-      //      printf("size: %d, index: %d, sequence: %s, modless: %s\n", arraylst_size(mod_array), strlen(modless) - 1, sequenceModIterator, modless);
       arraylst_put(strlen(modless) - 1, mod_name, mod_array);
       
       //update
@@ -556,13 +544,14 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
         addMod(mod_table, modless, i, arraylst_get(i, mod_array), protein_id, scan, all_sequences, num_sequences, options);
       }
     }
-    
-    arraylst_destroy(NULL, mod_array);
-//    free(modless);
+ 
+    arraylst_destroy(free, mod_array);
+    free(modless);
+    free(sequenceModCopy);
     
   }
   
-//  free(line);
+  free(line);
   fclose(fp);
 
   unsigned long num_mods = 0;
@@ -572,7 +561,7 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
   
   char* aa_list = malloc(strlen(alph->symbols) - 4);
   strncpy(aa_list, alph->symbols + 1, strlen(alph->symbols) - 5);
-  aa_list[strlen(alph->symbols) - 4] = '\0';
+  aa_list[strlen(alph->symbols) - 5] = '\0';
   
   for (i = 0; i < arraylst_size(mod_table_keys); i++) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
@@ -587,15 +576,18 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
       mod_entry->freqs = createMotif(options, hash_get_entry_key(hash_entry), mod_entry, num_passing, alph, aa_list);
       
       char * motif_file_name = malloc(sizeof(hash_get_entry_key(hash_entry)) + 5);
+      motif_file_name[0] = '\0';
       strncat(motif_file_name, hash_get_entry_key(hash_entry), strlen(hash_get_entry_key(hash_entry)));
       strncat(motif_file_name, ".png", 4);
-      motif_file_name[strlen(hash_get_entry_key(hash_entry)) + 5] = '\0';
+      motif_file_name[strlen(hash_get_entry_key(hash_entry)) + 4] = '\0';
       
       mod_entry->motif_file_name = motif_file_name;
 //      printf("mod name: %s, num sequences for this mod: %lu, num passing for this mod: %lu\n", hash_get_entry_key(hash_entry), num_occurences, num_passing);
 //      printf("path: %s\n", mod_entry->motif_file_name);
     }
   }
+  
+  free(aa_list);
   
 //  printf("num mods: %lu, num_types: %lu\n", num_mods, num_types);
 //  printf("pass mods: %lu, pass_types: %lu\n", pass_mods, pass_types);
@@ -639,10 +631,10 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   // Read in PSM file to generate file for purging, update summary.
   createMotifs(options, &summary, all_sequences, num_sequences, alph);
   
-/*  for (i = 0; i < num_sequences; ++i) {
+  for (i = 0; i < num_sequences; ++i) {
     free_seq(all_sequences[i]);
   }
-  free(all_sequences);*/
+  free(all_sequences);
   
   return summary;
   
@@ -664,7 +656,7 @@ int main(int argc, char *argv[]) {
 
   // Clean up.
   cleanup_options(options);
-//  cleanup_summary(summary);
+  cleanup_summary(summary);
   
   return 0;
 }
