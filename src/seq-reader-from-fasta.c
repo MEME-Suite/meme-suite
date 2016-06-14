@@ -690,14 +690,14 @@ BOOLEAN_T read_raw_sequence_from_reader(
     = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
 
   // Read sequence into temp. buffer from the sequence file.
-  char raw_buffer[max_chars];
+  char buffer[max_chars];
   long start_file_pos = ftell(fasta_reader->fasta_file);
   size_t seq_index = 0;
   size_t total_read = 0;
   while (seq_index < max_chars) {
 
     size_t num_char_read = fread(
-      raw_buffer,
+      buffer,
       sizeof(char), 
       max_chars - seq_index,
       fasta_reader->fasta_file
@@ -718,7 +718,7 @@ BOOLEAN_T read_raw_sequence_from_reader(
 
     size_t i;
     for(i = 0; i < num_char_read; ++i) {
-      char c = raw_buffer[i];
+      char c = buffer[i];
       assert(c != 0);
       if (isspace(c)) {
         // Skip over white space
