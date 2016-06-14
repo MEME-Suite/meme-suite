@@ -58,6 +58,7 @@ my @psms = (); # list of PSM objects with optional filters
 # Flank arguments
 my ($flank_file, $flank_purge);
 # option defaults
+my $eliminate_width = 0;
 my ($minw, $maxw);
 my $occurs = 5;
 my $single_per_mass = 0; # FALSE
@@ -77,25 +78,26 @@ my $opts_ok = do {
   },
   'filter_field=s' => sub {
     my ($opt, $value) = @_;
-    die("Option -$opt must only appear after a -psm option.") unless (@psms);
-    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{field}));
+#    die("Option -$opt must only appear after a -psm option.") unless (@psms);
+#    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{field}));
     parse_encoded($opt, $value, \$psms[-1]->{field});
   },
   'filter_type=s' => sub {
     my ($opt, $value) = @_;
-    die("Option -$opt must only appear after a -psm option.") unless (@psms);
-    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{type}));
+#    die("Option -$opt must only appear after a -psm option.") unless (@psms);
+#    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{type}));
     parse_choice($opt, $value, \$psms[-1]->{type}, 'lt', 'le', 'eq', 'ge', 'gt');
   },
   'filter_thresh=f' => sub {
     my ($opt, $value) = @_;
-    die("Option -$opt must only appear after a -psm option.") unless (@psms);
-    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{thresh}));
+#    die("Option -$opt must only appear after a -psm option.") unless (@psms);
+#    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{thresh}));
     $psms[-1]->{thresh} = $value;
   },
   'flank=s' => opt_db_or_uploaded(\$flank_file, $fasta_db_dir, 'db'),
   'purge=f' => \$flank_purge,
   'occurs=i' => opt_integer(\$occurs, 1),
+  'eliminate_width=i' => opt_integer(\$eliminate_width, 0, 50),
   'minw=i' => opt_integer(\$minw, 1, 50),
   'maxw=i' => opt_integer(\$maxw, 1, 50),
   'single_per_mass' => \$single_per_mass
@@ -105,11 +107,11 @@ my $opts_ok = do {
 push(@arg_errors, "No PSMs provided.") unless @psms;
 for (my $i = 0; $i < scalar(@psms); $i++) {
   my $psm = $psms[$i];
-  if (defined($psm->{field}) || defined($psm->{type}) || defined($psm->{thresh})) {
-    unless (defined($psm->{field}) && defined($psm->{type}) && defined($psm->{thresh})) {
-      push(@arg_errors, "Missing filter fields for \"" . $psm->{file} . "\".");
-    }
-  }
+#  if (defined($psm->{field}) || defined($psm->{type}) || defined($psm->{thresh})) {
+#    unless (defined($psm->{field}) && defined($psm->{type}) && defined($psm->{thresh})) {
+#      push(@arg_errors, "Missing filter fields for \"" . $psm->{file} . "\".");
+#    }
+#  }
 }
 # display the error messages both to the status page and stdout
 foreach my $arg_error (@arg_errors) {
@@ -136,6 +138,12 @@ unless ($opts_ok) {
 # Run Purge
 my @ptm_args = ('-oc', '.', '--verbosity', 1);
 push(@ptm_args, '--protein-database', $flank_file) if (defined($flank_file));
+push(@ptm_args, '--min-occurences', $occurs);
+push(@ptm_args, '--width', $minw);
+#my $filter_string = '$filter_field\|$filter_type\|$filter_thresh';
+#push(@ptm_args, '--filter', $filter_field) if (defined($filter_field));
+push(@ptm_args, '--eliminate-repeats', $eliminate_width) if ($eliminate_width != 0);
+push(@ptm_args, '--single-motif-per-mass', 'T') if ($single_per_mass != 0);
 push(@ptm_args, ($psms[0])->{file});
 $status->run(PROG => 'make-ptm-motifs', BIN => $bin_dir, ARGS => \@ptm_args);
 

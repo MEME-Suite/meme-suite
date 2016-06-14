@@ -39,7 +39,7 @@
     </div>
 
     <div class="pop_content" id="pop_occurs">
-      <p>Motif occurrences</p>
+      <p>Minimum occurrences of modification required to output a motif. This threshold is applied after filter and eliminate repeats (if applicable).</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_width">
@@ -50,8 +50,12 @@
       <p>Create one motif per mass instead of one motif per mass and central peptide.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_purge">
-      <p>Run purge on the uploaded flanking sequences.</p>
+    <div class="pop_content" id="pop_eliminate_repeats">
+      <p>Remove duplicate copies of modifications with identical flanking sequences for a user specified width.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_filter">
+      <p>Filter PSMs using for a field specified within the uploaded file.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -83,9 +87,11 @@
               <tbody id="psm_rows">
               <tr id="psm_main_row">
                 <td><input type="file" name="psm_1" multiple></td>
+<!--                <td><input type="file" name="psm_1" single></td>-->
               </tr>
               </tbody>
             </table>
+
             <input type="button" value="+" id="more_psms"><input type="button" value="-" id="less_psms">
             <script>
               // Add listening to the first file reader
@@ -154,7 +160,7 @@
                     </select>
                   </td>
                   <td><input type="text" class="numonly" name="filter_thresh" size="5"></td>
-                  <td>temphelp</td>
+                  <td><div class="help" data-topic="pop_filter"></div></td>
                 </tr>
               </tbody>
             </table>
@@ -173,15 +179,15 @@
             <div class="help" data-topic="pop_occurs"></div>
 
             <h3 class="meme">How wide can motifs be?</h3>
-            <span class="pad">
-            <label for="minw">Minimum width:</label>
+<!--            <span class="pad">-->
+            <label for="minw">Width:</label>
             <input class="meme intonly sz2" type="number" name="minw" value="7"
-            step="1" min="2" max="300" size="2" id="minw">
-            </span>
+            step="2" min="1" max="300" size="2" id="minw">
+<!--            </span>-->
 
-            <label for="maxw">Maximum width:</label>
+<!--            <label for="maxw">Maximum width:</label>
             <input class="meme intonly sz2" type="number" name="maxw" value="7"
-            step="1" min="2" max="300"  size="2" id="maxw">
+            step="1" min="2" max="300"  size="2" id="maxw">-->
             <div class="help" data-topic="pop_width"></div>
 
             <h3 class="meme top">Create single motif per mass?</h3>
@@ -189,14 +195,14 @@
             <label for="single_per_mass">Create a single motif per mass?</label>
             <div class="help" data-topic="pop_single_per_mass"></div>
 
-            <h3 class="meme">Run purge on flanks</h3>
+            <h3 class="meme">Eliminate repeats</h3>
             <span class="enabopt">
-            <input type="checkbox" value="1" name="purge_enable"
-            id="purge_enable" checked>
-            <label for="purge">Purge with threshold: </label>
-            <input class="meme numonly sz5" type="text" id="purge"
-            name="purge" value="150" size="5">
-            <div class="help" data-topic="pop_purge"></div>
+            <input type="checkbox" value="1" name="eliminate_enable"
+            id="eliminate_enable" checked>
+            <label for="purge">Eliminate repeats: </label>
+            <input class="meme intonly sz2" type="number" name="eliminate_width" value="7"
+              step="2" min="1" max="300" size="2" id="eliminate_width">
+            <div class="help" data-topic="pop_eliminate_repeats"></div>
             </span>
           </div>
           </div>

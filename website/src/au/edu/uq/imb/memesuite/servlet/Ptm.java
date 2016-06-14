@@ -39,10 +39,10 @@ public class Ptm extends SubmitJob<Ptm.Data> {
     public String description;
     public List<PsmDataSource> psms;
     public SequenceInfo flank;
-    public Double purge;
+    public Integer eliminate_width;
     public Integer occurs;
     public Integer minw;
-    public Integer maxw;
+//    public Integer maxw;
     public boolean singlePerMass;
 
     public Data() {
@@ -80,7 +80,7 @@ public class Ptm extends SubmitJob<Ptm.Data> {
       if (singlePerMass) addArgs(args, "-single_per_mass");
       if (occurs != null) addArgs(args, "-occurs", occurs);
       if (minw != null) addArgs(args, "-minw", minw);
-      if (maxw != null) addArgs(args, "-maxw", maxw);
+//      if (maxw != null) addArgs(args, "-maxw", maxw);
       if (flank != null) {
         if (flank instanceof SequenceDataSource) {
           addArgs(args, "-flank", ((SequenceDataSource) flank).getName());
@@ -89,8 +89,8 @@ public class Ptm extends SubmitJob<Ptm.Data> {
         } else {
           throw new Error("Unexpected sequence type!");
         }
-        if (purge != null) {
-          addArgs(args, "-purge", purge);
+        if (eliminate_width != null) {
+          addArgs(args, "-eliminate_width", eliminate_width);
         }
       }
       for (PsmDataSource psm : psms) {
@@ -123,11 +123,11 @@ public class Ptm extends SubmitJob<Ptm.Data> {
       out.propertyAny("psms", psms);
       if (flank != null) {
         out.property("flank", flank);
-        if (purge != null) out.property("purge", purge);
+        if (eliminate_width != null) out.property("eliminate_width", eliminate_width);
       }
       if (occurs != null) out.property("occurs", occurs);
       if (minw != null) out.property("minw", minw);
-      if (maxw != null) out.property("maxw", maxw);
+//      if (maxw != null) out.property("maxw", maxw);
       out.property("single_per_mass", singlePerMass);
       out.endObject();
     }
@@ -213,8 +213,8 @@ public class Ptm extends SubmitJob<Ptm.Data> {
       // get the flanking sequences for the PSMs
       data.flank = flanks.getSequences(flankName, request, feedback);
       // check if the flanking sequences need running through purge
-      if (paramBool(request, "purge_enable")) {
-        data.purge = paramNumber(feedback, "purge", request, "purge", null, null, 150.0);
+      if (paramBool(request, "eliminate_enable")) {
+        data.eliminate_width = paramInteger(feedback, "eliminate repeats width", request, "eliminate_width", 0, null, 7);
       }
       // get the minimum number of occurrences needed to turn something into a motif
       data.occurs = paramInteger(feedback, "occurrences", request, "occurs", 1, null, 5);
@@ -222,14 +222,14 @@ public class Ptm extends SubmitJob<Ptm.Data> {
       data.minw = paramInteger(feedback, "minimum width",
           request, "minw", 2, 300, 7);
       // get the maximum motif width
-      data.maxw = paramInteger(feedback, "maximum width",
+/*      data.maxw = paramInteger(feedback, "maximum width",
           request, "maxw", 2, 300, 7);
       // check min width is smaller than max width
       if (data.minw > data.maxw) {
         feedback.whine("The minimum width (" + data.minw + ") must be " +
             "less than or equal to the maximum motif width (" + data.maxw +
             ").");
-      }
+      }*/
       data.singlePerMass = paramBool(request, "single_per_mass");
       error = false;
     } finally {

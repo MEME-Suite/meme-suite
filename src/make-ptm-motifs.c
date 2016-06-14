@@ -316,15 +316,6 @@ static void addMod(HASH_TABLE mod_table, char * modless, int mod_index, char * m
   
   free(eliminateRepeatStr);
   free(motifStr);
-  
-//  printf(">%s.%d.%s %s\n", protein_id, mod_index, scan, mod_name);
-//  printf("motifstr: %s\n", motifStr);
-//  printf("elimstr: %s\n", eliminateRepeatStr);
-  
-  //    fprintf(tempfp, ">%s.%d.%s %s\n", protein_id, mod_index, scan, mod_name);
-  //    fprintf(tempfp, ">%s.%d.%s %s\n", "a", "b", "c", mod_name);
-  //    fprintf(tempfp, "%s\n", purgeStr);
-  //    fprintf(tempfp, "%s\n", motifStr);
 }
 
 static void setFastaSequences(PTM_OPTIONS_T options, SEQ_T*** all_sequences, ALPH_T* alph, int* num_sequences) {
@@ -438,7 +429,6 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
   while ((read = getline(&line, &len, fp)) != -1) {
     // strip new line and make a copy
     line = strtok(line, "\n");
-    //    char *linecopy = strdup(line);
     
     char* sequence;
     char* filter_value;
@@ -469,7 +459,7 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
     BOOLEAN_T passesThreshold = checkFilterThreshold(filter_value, options);
     
     // NOTE: mod_name = X[mod_mass] when we create a mod per aminoacid + mod pair,
-    // and simply mod_mass when we create a single mod per mass.
+    // and simply [mod_mass] when we create a single mod per mass.
     
     // we will now create a modless version of sequence, while:
     // 1. update original_mod_table / original_mod_table_keys. This is a hash table
@@ -582,15 +572,10 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
       motif_file_name[strlen(hash_get_entry_key(hash_entry)) + 4] = '\0';
       
       mod_entry->motif_file_name = motif_file_name;
-//      printf("mod name: %s, num sequences for this mod: %lu, num passing for this mod: %lu\n", hash_get_entry_key(hash_entry), num_occurences, num_passing);
-//      printf("path: %s\n", mod_entry->motif_file_name);
     }
   }
   
   free(aa_list);
-  
-//  printf("num mods: %lu, num_types: %lu\n", num_mods, num_types);
-//  printf("pass mods: %lu, pass_types: %lu\n", pass_mods, pass_types);
   
   summary->num_mod = num_mods;
   summary->num_modtype = num_types;
@@ -603,7 +588,7 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   
   // Read the FASTA file into an array of sequences.
   ALPH_T* alph = alph_protein();
-  SEQ_T** all_sequences;
+  SEQ_T** all_sequences = NULL;
   int num_sequences = 0;
   
   setFastaSequences(options, &all_sequences, alph, &num_sequences);
@@ -634,7 +619,9 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   for (i = 0; i < num_sequences; ++i) {
     free_seq(all_sequences[i]);
   }
-  free(all_sequences);
+  if (all_sequences) {
+    free(all_sequences);
+  }
   
   return summary;
   

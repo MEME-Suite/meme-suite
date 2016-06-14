@@ -12,7 +12,6 @@ const int MAX_HTML_MATCHES = 1000;
  *********************************************************************/
 void print_ptm_text_file(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summary) {
   
-//  fprintf(ptm_file, "Hello World! options: %lu %lu %lu %lu\n", summary.num_mod, summary.num_modtype, summary.num_mod_passing, summary.num_modtype_passing);
   fprintf(ptm_file, "MEME version %s\n\n", VERSION);
   fprintf(ptm_file, "Alphabet= %.*s\n\n", 20, summary.alph->symbols + 1);
   fprintf(ptm_file, "Background letter frequencies\n");
@@ -120,9 +119,6 @@ void ptm_print_summary(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summary)
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
     fprintf(ptm_file, "<img src=\"%s\">\n<br>\n", mod_entry->motif_file_name);
   }
-  
-//  fprintf(ptm_file, "<img src=\"%s\">", make_path_to_file(options.output_dirname, "S[79.9].png"));
-//  fprintf(ptm_file, "%s\n", options.output_dirname);
   
   fprintf(ptm_file, "\n");
   

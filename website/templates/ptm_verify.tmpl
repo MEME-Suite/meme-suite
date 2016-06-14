@@ -24,6 +24,14 @@ var verify =
     },
     {
       "type": "count",
+      "name": "Eliminate Repeats",
+      "key": "eliminate_width",
+      "zero": "Repeats will not be eliminated.",
+      "one": "Repeats of length !!VALUE!! will be removed.",
+      "any": "Repeats of length !!VALUE!! will be removed."
+    },
+    {
+      "type": "count",
       "name": "Occurrences",
       "key": "occurs",
       "one": "Motifs only need one occurrence.",
@@ -187,7 +195,7 @@ var data = {
       "avg": 50,
       "total": 5100
     },
-    "purge": 150,
+    "eliminate_width": 7,
     "occurs": 5,
     "minw": 7,
     "maxw": 7,
