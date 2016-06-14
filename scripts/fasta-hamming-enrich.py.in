@@ -64,7 +64,7 @@ def get_min_hamming_dists(seqs, word, alph, given_only):
     # get the encoded reverse complement of the word
     eword_rc = [alph.getComprisingIndexes(sym) for sym in get_rc(word, alph)] if use_rc else None
     # get minimum distances
-    counts = [0 for _ in range(w+1)]
+    counts = [0 for _ in xrange(w+1)]
     dists = []
     offsets = []
     for seq in seqs:
@@ -72,13 +72,13 @@ def get_min_hamming_dists(seqs, word, alph, given_only):
         # loop over all words in current sequence to get minimum distance
         min_dist = w
         best_offset = 0                 # no site in sequence
-        for i in range(0, len(s)-w+1):
+        for i in xrange(0, len(s)-w+1):
             # loop over strands
             for strand in [1, -1]:
                 eword = eword_given if strand == 1 else eword_rc
                 dist = 0
                 # loop over position in words
-                for j in range(w):
+                for j in xrange(w):
                     esyms = eword[j]
                     esym = s[i+j]
                     # don't allow ambiguous characters in match
@@ -159,7 +159,7 @@ def get_best_hamming_enrichment_from_counts(w, P, N, pos_counts, neg_counts, pri
             best_n = n
         if print_dists:
             pv_string = sprint_logx(log_pvalue, 1, _pv_format)
-            print("d %d : %d %d %d %d %s" % (i, p, P, n, N, pv_string))
+            print "d %d : %d %d %d %d %s" % (i, p, P, n, N, pv_string)
 
     return best_dist, best_log_pvalue, best_p, best_n
 
@@ -188,7 +188,7 @@ def get_enrichment_and_neighbors(word, min_log_pvalue, pos_seqs, neg_seqs, alph,
     # create p-value record
     pvalue_record = [p, P, n, N, log_pvalue, dist]
     neighbors = {}
-    print("Exact p-value of", word, "is", sprint_logx(log_pvalue, 1, _pv_format), pvalue_record, file=sys.stderr)
+    print >> sys.stderr, "Exact p-value of", word, "is", sprint_logx(log_pvalue, 1, _pv_format), pvalue_record
 
     # short-circuit
     if log_pvalue >= min_log_pvalue:
@@ -199,13 +199,13 @@ def get_enrichment_and_neighbors(word, min_log_pvalue, pos_seqs, neg_seqs, alph,
     (neg_freqs, neg_nsites) = get_freqs_and_nsites(w, neg_dists, neg_offsets, neg_seqs, alph)
 
     # get estimated counts of sequences at each Hamming distance for each possible Hamming-1 move.
-    print("Estimating Hamming distance counts in positive sequences...", file=sys.stderr)
+    print >> sys.stderr, "Estimating Hamming distance counts in positive sequences..."
     pos_neighbor_counts = estimate_new_hamming_counts(word, alph, pos_counts, pos_freqs, pos_nsites)
-    print("Estimating Hamming distance counts in negative sequences...", file=sys.stderr)
+    print >> sys.stderr, "Estimating Hamming distance counts in negative sequences..."
     neg_neighbor_counts = estimate_new_hamming_counts(word, alph, neg_counts, neg_freqs, neg_nsites)
 
     # compute the estimated enrichment p-value for each Hamming-1 move
-    print("Finding best neighbors...", file=sys.stderr)
+    print >> sys.stderr, "Finding best neighbors..."
     alen = alph.getFullLen()
     for col in range(w):
         for let in range(alen):
@@ -255,11 +255,11 @@ def estimate_new_hamming_counts(word, alph, counts, freqs, nsites):
     # [col][let] = counts
     neighbor_counts = []
     # column to change
-    for col in range(w):
+    for col in xrange(w):
         neighbor_counts.append([])
         old_comprise = alph.getComprisingIndexes(word[col])
         # new letter index
-        for symi in range(alph.getFullLen()):
+        for symi in xrange(alph.getFullLen()):
             new_comprise = alph.getComprisingIndexes(symi)
             neighbor_counts[col].append(
                 estimate_new_hamming_counts_col_let(
@@ -285,7 +285,7 @@ FIXME: could add columns on either side of freqs array so we can do "lengthen" a
     if old_comprise == new_comprise:
         return new_counts
 
-    for d in range(max_dist+1):
+    for d in xrange(max_dist+1):
         up = down = 0
         n = nsites[d]
         # no counts at this distance?
@@ -410,16 +410,16 @@ def print_meme_motif(word, nsites, ev_string, aln, alph):
     # print PWM in MEME format
     alen = alph.getLen()
     w = len(word)
-    print("\nMOTIF %s\nletter-probability matrix: alength= %d w= %d nsites= %d E= %s" % \
-            (word, alen, w, nsites, ev_string))
+    print "\nMOTIF %s\nletter-probability matrix: alength= %d w= %d nsites= %d E= %s" % \
+            (word, alen, w, nsites, ev_string)
     for row in pwm.pretty():
-        print(row)
-    print("")
+        print row
+    print ""
 
 def sorted_re_pvalue_keys(re_pvalues):
     """ Return the keys of a p-value dictionary, sorted by increasing p-value """
     if not re_pvalues: return []
-    keys = list(re_pvalues.keys())
+    keys = re_pvalues.keys()
     keys.sort( lambda x, y: cmp(re_pvalues[x][4], re_pvalues[y][4]) or cmp(x,y) )
     return keys
 
@@ -435,7 +435,7 @@ def get_best_neighbor(word, min_log_pvalue, pos_seqs, neg_seqs, alph, given_only
 
     # return the best neighbor (estimated)
     (best_pvalue, best_word) = min([ (neighbors[tmp][4],tmp) for tmp in neighbors] )
-    print("original", word, sprint_logx(pvalue_record[4], 1, _pv_format), "best neighbor (estimated)", best_word, sprint_logx(best_pvalue, 1, _pv_format))
+    print  "original", word, sprint_logx(pvalue_record[4], 1, _pv_format), "best neighbor (estimated)", best_word, sprint_logx(best_pvalue, 1, _pv_format)
     return pvalue_record[4], best_word
 
 def refine_consensus(word, pos_seqs, neg_seqs, alph, given_only):
@@ -484,7 +484,7 @@ def main():
 
     # no arguments: print usage
     if len(sys.argv) == 1:
-        print(usage, file=sys.stderr); sys.exit(1)
+        print >> sys.stderr, usage; sys.exit(1)
 
     # parse command line
     i = 1
@@ -493,31 +493,31 @@ def main():
         if (arg == "-w"):
             i += 1
             try: word = sys.argv[i]
-            except: print(usage, file=sys.stderr); sys.exit(1)
+            except: print >> sys.stderr, usage; sys.exit(1)
         elif (arg == "-p"):
             i += 1
             try: pos_seq_file_name = sys.argv[i]
-            except: print(usage, file=sys.stderr); sys.exit(1)
+            except: print >> sys.stderr, usage; sys.exit(1)
         elif (arg == "-n"):
             i += 1
             try: neg_seq_file_name = sys.argv[i]
-            except: print(usage, file=sys.stderr); sys.exit(1)
+            except: print >> sys.stderr, usage; sys.exit(1)
         elif (arg == "-a"):
             i += 1
             try: alphabet_file_name = sys.argv[i]
-            except: print(usage, file=sys.stderr); sys.exit(1)
+            except: print >> sys.stderr, usage; sys.exit(1)
         elif (arg == "-r"):
             try: refine = True
-            except: print(usage, file=sys.stderr); sys.exit(1)
+            except: print >> sys.stderr, usage; sys.exit(1)
         elif (arg == "-h"):
-            print(usage, file=sys.stderr); sys.exit(1)
+            print >> sys.stderr, usage; sys.exit(1)
         else:
-            print(usage, file=sys.stderr); sys.exit(1)
+            print >> sys.stderr, usage; sys.exit(1)
         i += 1
 
     # check that required arguments given
     if (pos_seq_file_name == None or neg_seq_file_name == None):
-        print(usage, file=sys.stderr); sys.exit(1)
+        print >> sys.stderr, usage; sys.exit(1)
 
     # keep track of time
     start_time = time.time()
@@ -530,7 +530,7 @@ def main():
         alph = alphabet.dna()
 
     # read sequences
-    print("Reading sequences...", file=sys.stderr)
+    print >> sys.stderr, "Reading sequences..."
     pos_seqs = get_strings_from_seqs(sequence.readFASTA(pos_seq_file_name, alph))
     neg_seqs = get_strings_from_seqs(sequence.readFASTA(neg_seq_file_name, alph))
 
@@ -542,20 +542,20 @@ def main():
     else:
         best_word = word
 
-    print("Computing Hamming alignment...", file=sys.stderr)
+    print >> sys.stderr, "Computing Hamming alignment..."
     (dist, log_pvalue, p, P, n, N, aln) = get_best_hamming_alignment(best_word, pos_seqs, neg_seqs, alph, given_only)
     pv_string = sprint_logx(log_pvalue, 1, _pv_format)
     nsites = len(aln)
-    print("[", p, P, n, N, dist, "]", file=sys.stderr)
-    print("Best ZOOPs alignment has %d sites / %d at distance %d with p-value %s" % (nsites, P, dist, pv_string), file=sys.stderr)
+    print >> sys.stderr, "[", p, P, n, N, dist, "]"
+    print >> sys.stderr, "Best ZOOPs alignment has %d sites / %d at distance %d with p-value %s" % (nsites, P, dist, pv_string)
     print_meme_header(alph)
     print_meme_motif(best_word, nsites, pv_string, aln, alph)
 
     # print elapsed time
     end_time = time.time()
     elapsed = end_time - start_time
-    print("elapsed time: %.2f seconds" % elapsed, file=sys.stderr)
-    print("#elapsed time: %.2f seconds" % elapsed, file=sys.stdout)
+    print >> sys.stderr, "elapsed time: %.2f seconds" % elapsed
+    print >> sys.stdout, "#elapsed time: %.2f seconds" % elapsed
 
 
 if __name__=='__main__': main()

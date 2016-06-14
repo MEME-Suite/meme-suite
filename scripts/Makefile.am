@@ -87,7 +87,6 @@ BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
   dreme \
-  dreme2.7 \
   dreme_xml_to_html \
   dreme_xml_to_txt \
   elm2meme \
