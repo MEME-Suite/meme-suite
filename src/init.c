@@ -767,10 +767,16 @@ void init_meme(
       if (alph_is_builtin_protein(alph)) { // default mixture prior for proteins
         plib_name = make_path_to_file(get_meme_etc_dir(), PROTEIN_PLIB);
       } else {
-        fprintf(stderr, "The prior library must be specified for DNA or custom "
-            "alphabets when specifiying a prior type of 'dmix', 'mega' "
-            "or 'megap'.");
-        exit(1);
+        fprintf(
+          stderr, 
+          "WARNING: When using DNA or a custom alphabet, "
+          "and specifiying a prior type of\n"
+          "'dmix', 'mega' or 'megap', a prior library must be provided.\n"
+          "No prior library was provided, so a simple Dirichlet prior will be used.\n"
+        );
+        prior = "dirichlet";
+        ptype = Dirichlet;
+        if (beta <= 0) beta = 0.01; // default b = 0.01 for simple Dirichlet
       }
     }
   }
