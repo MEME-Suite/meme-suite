@@ -72,7 +72,7 @@ void ptm_print_parameters(FILE *ptm_file, PTM_OPTIONS_T options) {
   fprintf(ptm_file, "filter: %s\n", (options.filter ? "true" : "false"));
   if (options.filter) {
     fprintf(ptm_file, "filter field: %s\n", options.filter_field);
-    if (options.filter_type == lteq) {
+    if (options.filter_type == le) {
       fprintf(ptm_file, "filter type: <=\n");
     } else if (options.filter_type == lt) {
       fprintf(ptm_file, "filter type: <\n");
@@ -80,7 +80,7 @@ void ptm_print_parameters(FILE *ptm_file, PTM_OPTIONS_T options) {
       fprintf(ptm_file, "filter type: =\n");
     } else if (options.filter_type == gt) {
       fprintf(ptm_file, "filter type: >\n");
-    } else if (options.filter_type == gteq) {
+    } else if (options.filter_type == ge) {
       fprintf(ptm_file, "filter type: >=\n");
     } else {
       fprintf(ptm_file, "filter type is unknown!\n");
@@ -117,7 +117,10 @@ void ptm_print_summary(FILE *ptm_file, PTM_OPTIONS_T options, SUMMARY_T summary)
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    fprintf(ptm_file, "<img src=\"%s\">\n<br>\n", mod_entry->motif_file_name);
+    unsigned long num_passing = arraylst_size(mod_entry->seq_array);
+    if (num_passing >= options.min_occurences) {
+      fprintf(ptm_file, "<img src=\"%s\">\n<br>\n", mod_entry->motif_file_name);
+    }
   }
   
   fprintf(ptm_file, "\n");

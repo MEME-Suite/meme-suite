@@ -49,12 +49,13 @@ use Getopt::Long qw(:config permute auto_help);
 use Pod::Usage;
 # load custom perl libraries
 use lib qw(@PERLLIBDIR@);
-use StatusPage qw(arg_checks arg_end parse_uploaded parse_encoded parse_choice opt_db_or_uploaded opt_integer);
+use StatusPage qw(arg_checks arg_end parse_uploaded parse_encoded parse_choice opt_number opt_encoded opt_choice opt_db_or_uploaded opt_integer);
 # constants
 my $bin_dir = '@BINDIR@';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 # required parameters
 my @psms = (); # list of PSM objects with optional filters
+my ($filter_field, $filter_type, $filter_thresh);
 # Flank arguments
 my ($flank_file, $flank_purge);
 # option defaults
@@ -76,26 +77,29 @@ my $opts_ok = do {
     parse_uploaded($opt, $value, \$file);
     push(@psms, {file => $file, field => undef, type => undef, thresh => undef});
   },
-  'filter_field=s' => sub {
-    my ($opt, $value) = @_;
+#  'filter_field=s' => sub {
+#    my ($opt, $value) = @_;
 #    die("Option -$opt must only appear after a -psm option.") unless (@psms);
 #    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{field}));
-    parse_encoded($opt, $value, \$psms[-1]->{field});
-  },
-  'filter_type=s' => sub {
-    my ($opt, $value) = @_;
+#    parse_encoded($opt, $value, \$psms[-1]->{field});
+#  },
+#  'filter_type=s' => sub {
+#    my ($opt, $value) = @_;
 #    die("Option -$opt must only appear after a -psm option.") unless (@psms);
 #    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{type}));
-    parse_choice($opt, $value, \$psms[-1]->{type}, 'lt', 'le', 'eq', 'ge', 'gt');
-  },
-  'filter_thresh=f' => sub {
-    my ($opt, $value) = @_;
+#    parse_choice($opt, $value, \$psms[-1]->{type}, 'lt', 'le', 'eq', 'ge', 'gt');
+#  },
+#  'filter_thresh=f' => sub {
+#    my ($opt, $value) = @_;
 #    die("Option -$opt must only appear after a -psm option.") unless (@psms);
 #    die("Option -$opt must only be listed once per -psm option.") if (defined($psms[-1]->{thresh}));
-    $psms[-1]->{thresh} = $value;
-  },
+#    $psms[-1]->{thresh} = $value;
+#  },
+  'filter_field=s' => opt_encoded(\$filter_field),
+  'filter_type=s' => opt_choice(\$filter_type, 'lt', 'le', 'eq', 'ge', 'gt'),
+  'filter_thresh=f' => opt_number(\$filter_thresh, '>', 0),
   'flank=s' => opt_db_or_uploaded(\$flank_file, $fasta_db_dir, 'db'),
-  'purge=f' => \$flank_purge,
+#  'purge=f' => \$flank_purge,
   'occurs=i' => opt_integer(\$occurs, 1),
   'eliminate_width=i' => opt_integer(\$eliminate_width, 0, 50),
   'minw=i' => opt_integer(\$minw, 1, 50),
@@ -140,8 +144,8 @@ my @ptm_args = ('-oc', '.', '--verbosity', 1);
 push(@ptm_args, '--protein-database', $flank_file) if (defined($flank_file));
 push(@ptm_args, '--min-occurences', $occurs);
 push(@ptm_args, '--width', $minw);
-#my $filter_string = '$filter_field\|$filter_type\|$filter_thresh';
-#push(@ptm_args, '--filter', $filter_field) if (defined($filter_field));
+my $filter_string = "$filter_field,$filter_type,$filter_thresh";
+push(@ptm_args, '--filter', $filter_string) if (defined($filter_field));
 push(@ptm_args, '--eliminate-repeats', $eliminate_width) if ($eliminate_width != 0);
 push(@ptm_args, '--single-motif-per-mass', 'T') if ($single_per_mass != 0);
 push(@ptm_args, ($psms[0])->{file});

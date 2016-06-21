@@ -10,11 +10,11 @@
 
 // Structure for tracking ptm command line parameters.
 typedef enum filtertype {
-  lteq,                                 // <=
+  le,                                 // <=
   lt,                                   // <
   eq,                                   // =
   gt,                                   // >
-  gteq                                  // >=
+  ge                                  // >=
 } FILTERTYPE_T;
 
 
@@ -29,7 +29,7 @@ typedef struct options {
   FILTERTYPE_T filter_type;             // Type to filter
   double filter_threshold;              // Threshold to Filter on
   int min_occurences;                   // Number of Occurences
-  int width;                        // Motif Width
+  int width;                            // Motif Width
   BOOLEAN_T single_motif_per_mass;           // Create a single motif per mass ?
   BOOLEAN_T eliminate_repeats;               // Eliminate Repeats ?
   int eliminate_repeat_width;                // Eliminate Repeat length

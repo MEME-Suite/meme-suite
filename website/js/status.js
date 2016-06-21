@@ -399,6 +399,45 @@ function create_job_detail_count_range(item, inputs, even) {
   return create_row(even, item["name"], replace_tokens(text, "!!LOW!!", low, "!!HIGH!!", high));
 }
 
+function create_job_detail_filter(item, inputs, even) {
+  var field, type, thresh, text;
+  if (typeof inputs[item["keyField"]] == "undefined" ||  inputs[item["keyField"]] == null) {
+    return null;
+  }
+  if (typeof inputs[item["keyType"]] == "undefined" ||  inputs[item["keyType"]] == null) {
+    return null;
+  }
+  if (typeof inputs[item["keyThresh"]] == "undefined" ||  inputs[item["keyThresh"]] == null) {
+    return null;
+  }
+  
+  field = inputs[item["keyField"]];
+  type = inputs[item["keyType"]];
+  thresh = inputs[item["keyThresh"]];
+
+  if (typeof field !== "string") throw new Error("Expected string for property value");
+  if (typeof type !== "string") throw new Error("Expected string for property value");
+  if (typeof thresh !== "number") throw new Error("Expected number for property value");
+  
+  text = item["any"];
+//  text = replace_tokens(text, "!!FIELD!!", field);
+//  text = replace_tokens(text, "!!TYPE!!", type);
+//  text = replace_tokens(text, "!!THRESH!!", thresh);
+  
+/*  if (input == 0 && typeof item["zero"] === "string") {
+    text = item["zero"];
+  } else if (input == 1 && typeof item["one"] === "string") {
+    text = item["one"];
+  } else if (typeof item["any"] === "string") {
+    text = item["any"];
+  } else {
+    text = "!!VALUE!!";
+  }
+  return create_row(even, item["name"], replace_tokens(text, "!!VALUE!!", input));*/
+  
+  return create_row(even, item["name"], replace_tokens(text, "!!FIELD!!", document.createTextNode(field), "!!TYPE!!", type, "!!THRESH!!", thresh));
+}
+
 function create_job_detail_flag(item, inputs, even) {
   var input;
   if (typeof inputs[item["key"]] != "boolean") return null;
@@ -430,6 +469,8 @@ function create_job_row(item, inputs, even) {
     return create_job_detail_count_range(item, inputs, even);
   } else if (type == "flag") {
     return create_job_detail_flag(item, inputs, even);
+  } else if (type == "filter") {
+    return create_job_detail_filter(item, inputs, even);
   }
   return null;
 }

@@ -42,6 +42,9 @@ public class Ptm extends SubmitJob<Ptm.Data> {
     public Integer eliminate_width;
     public Integer occurs;
     public Integer minw;
+    public String filter_field;
+    public String filter_type;
+    public Double filter_thresh;
 //    public Integer maxw;
     public boolean singlePerMass;
 
@@ -80,6 +83,12 @@ public class Ptm extends SubmitJob<Ptm.Data> {
       if (singlePerMass) addArgs(args, "-single_per_mass");
       if (occurs != null) addArgs(args, "-occurs", occurs);
       if (minw != null) addArgs(args, "-minw", minw);
+      if (eliminate_width != null) addArgs(args, "-eliminate_width", eliminate_width);
+      if (filter_field != null && filter_type != null && filter_thresh != null) {
+        addArgs(args, "-filter_field", escapeOpal(filter_field));
+        addArgs(args, "-filter_type", filter_type);
+        addArgs(args, "-filter_thresh", filter_thresh);
+      }
 //      if (maxw != null) addArgs(args, "-maxw", maxw);
       if (flank != null) {
         if (flank instanceof SequenceDataSource) {
@@ -89,9 +98,9 @@ public class Ptm extends SubmitJob<Ptm.Data> {
         } else {
           throw new Error("Unexpected sequence type!");
         }
-        if (eliminate_width != null) {
+/*        if (eliminate_width != null) {
           addArgs(args, "-eliminate_width", eliminate_width);
-        }
+        }*/
       }
       for (PsmDataSource psm : psms) {
         addArgs(args, "-psm", psm.getName());
@@ -121,10 +130,15 @@ public class Ptm extends SubmitJob<Ptm.Data> {
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
       out.propertyAny("psms", psms);
+      if (filter_field != null && filter_type != null && filter_thresh != null) {
+        out.property("filter_field", filter_field);
+        out.property("filter_type", filter_type);
+        out.property("filter_thresh", filter_thresh);
+      }
       if (flank != null) {
         out.property("flank", flank);
-        if (eliminate_width != null) out.property("eliminate_width", eliminate_width);
       }
+      if (eliminate_width != null) out.property("eliminate_width", eliminate_width);
       if (occurs != null) out.property("occurs", occurs);
       if (minw != null) out.property("minw", minw);
 //      if (maxw != null) out.property("maxw", maxw);
@@ -197,19 +211,20 @@ public class Ptm extends SubmitJob<Ptm.Data> {
           feedback.whine("PSM &quot;" + escapeForXML(fileName) + "&quot; is empty!");
           continue;
         }
-        String psmFilterField = null; String psmFilterType = null; Double psmFilterThreshold = null;
-/*        if (paramBool(request, "psm_" + i + "_filter_enable")) {
-          psmFilterField = paramRequire(request, "psm_" + i + "_filter_field");
-          psmFilterType = paramChoice(request, "psm_" + i + "_filter_type", "lt", "le", "eq", "ge", "gt");
-          psmFilterThreshold = paramNumber(feedback, "psm " + i + " filter threshold", request, "psm_" + i + "_filter_thresh", null, null, 0.0);
-        }*/
-        if (paramBool(request, "filter_enable")) {
-          psmFilterField = paramRequire(request, "filter_field");
-          psmFilterType = paramChoice(request, "filter_type", "lt", "le", "eq", "ge", "gt");
-          psmFilterThreshold = paramNumber(feedback, "filter threshold", request, "filter_thresh", null, null, 0.0);
-        }
-        data.psms.add(new PsmDataSource(getPartTempFile(filePart), psmName, psmFilterField, psmFilterType, psmFilterThreshold));
+        data.psms.add(new PsmDataSource(getPartTempFile(filePart), psmName, null, null, null));
       }
+      
+      if (paramBool(request, "filter_enable")) {
+        String psmFilterField = null; String psmFilterType = null; Double psmFilterThreshold = null;
+        psmFilterField = paramRequire(request, "filter_field");
+        psmFilterType = paramChoice(request, "filter_type", "lt", "le", "eq", "ge", "gt");
+        psmFilterThreshold = paramNumber(feedback, "filter threshold", request, "filter_thresh", null, null, 0.0);
+        data.filter_field = psmFilterField;
+        data.filter_type = psmFilterType;
+        data.filter_thresh = psmFilterThreshold;
+      }
+
+      
       // get the flanking sequences for the PSMs
       data.flank = flanks.getSequences(flankName, request, feedback);
       // check if the flanking sequences need running through purge

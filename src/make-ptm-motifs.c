@@ -55,8 +55,14 @@ static void cleanup_summary(SUMMARY_T summary) {
   for (i = 0; i < arraylst_size(summary.mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary.mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    free_matrix(mod_entry->freqs);
-    free(mod_entry->motif_file_name);
+    
+    unsigned long num_passing = arraylst_size(mod_entry->seq_array);
+    if (mod_entry->freqs) {
+      free_matrix(mod_entry->freqs);
+    }
+    if (mod_entry->motif_file_name) {
+      free(mod_entry->motif_file_name);
+    }
     
     for (j = 0; j < arraylst_size(mod_entry->seq_array); ++j) {
       free_seq(mod_entry->seq_table == NULL ? arraylst_get(j, mod_entry->seq_array) : hash_get_entry_value(arraylst_get(j, mod_entry->seq_array)));
@@ -103,7 +109,7 @@ static PTM_OPTIONS_T process_ptm_command_line(
   "\n"
   "   Options:\n"
   "     --eliminate-repeats [positive odd integer, 0 for no elimination] (default 7)\n"
-  "     --filter [field],lt|lteq|eq|gteq|gt,[threshold] (default no filter)\n"
+  "     --filter [field],lt|le|eq|ge|gt,[threshold] (default no filter)\n"
   "     --min-occurences [positive integer] (default 5)\n"
   "     --o <output dir> (default=ptm_out)\n"
   "     --oc <output dir> (default=ptm_out)\n"
@@ -157,16 +163,16 @@ static PTM_OPTIONS_T process_ptm_command_line(
       char * pch = strtok(value, ",");
       options.filter_field = pch;
       pch = strtok(NULL, ",");
-      if (strcmp(pch, "lteq") == 0) {
-        options.filter_type = lteq;
+      if (strcmp(pch, "le") == 0) {
+        options.filter_type = le;
       } else if (strcmp(pch, "lt") == 0) {
         options.filter_type = lt;
       } else if (strcmp(pch, "eq") == 0) {
         options.filter_type = eq;
       } else if (strcmp(pch, "gt") == 0) {
         options.filter_type = gt;
-      } else if (strcmp(pch, "gteq") == 0) {
-        options.filter_type = gteq;
+      } else if (strcmp(pch, "ge") == 0) {
+        options.filter_type = ge;
       } else {
         die ("Error reading filter argument");
       }
@@ -239,7 +245,7 @@ static BOOLEAN_T checkFilterThreshold(char * valueStr, PTM_OPTIONS_T options) {
     FILTERTYPE_T filter_type = options.filter_type;
     double filter_threshold = options.filter_threshold;
     double value = atof(valueStr);
-    if (filter_type == lteq) {
+    if (filter_type == le) {
       return (value <= filter_threshold);
     } else if (filter_type == lt) {
       return (value < filter_threshold);
@@ -247,13 +253,13 @@ static BOOLEAN_T checkFilterThreshold(char * valueStr, PTM_OPTIONS_T options) {
       return (value == filter_threshold);
     } else if (filter_type == gt) {
       return (value > filter_threshold);
-    } else { // filter_type = gteq
+    } else { // filter_type = ge
       return (value >= filter_threshold);
     }
   }
 }
 
-static void addMod(HASH_TABLE mod_table, char * modless, int mod_index, char * mod_name, char* protein_id, char* scan, SEQ_T **all_sequences, int num_sequences, PTM_OPTIONS_T options) {
+static void addMod(HASH_TABLE mod_table, char * modless, int mod_index, char * mod_name, char* protein_id, char* scan, SEQ_T **all_sequences, int num_sequences, PTM_OPTIONS_T options, BOOLEAN_T passesThreshold) {
   
   MOD_INFO_T * modinfo = hash_get_entry_value(hash_lookup_str(mod_name, mod_table));
   
@@ -303,7 +309,7 @@ static void addMod(HASH_TABLE mod_table, char * modless, int mod_index, char * m
   
   SEQ_T * newsequence = allocate_seq("tempname", "tempdescription", 0, motifStr);
   if (options.eliminate_repeats) {
-    if (!hash_lookup_str(eliminateRepeatStr, modinfo->seq_table)) {
+    if (!hash_lookup_str(eliminateRepeatStr, modinfo->seq_table) && passesThreshold) {
       hash_insert_str_value(eliminateRepeatStr, newsequence, modinfo->seq_table);
       HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(eliminateRepeatStr, modinfo->seq_table);
       arraylst_add(hash_entry, modinfo->seq_array);
@@ -311,7 +317,9 @@ static void addMod(HASH_TABLE mod_table, char * modless, int mod_index, char * m
       free_seq(newsequence);
     }
   } else {
-    arraylst_add(newsequence, modinfo->seq_array);
+    if (passesThreshold) {
+      arraylst_add(newsequence, modinfo->seq_array);
+    }
   }
   
   free(eliminateRepeatStr);
@@ -506,6 +514,8 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
         currmodinfo->mod_occurrences = 1;
         currmodinfo->seq_table = seq_table;
         currmodinfo->seq_array = seq_array;
+        currmodinfo->freqs = NULL;
+        currmodinfo->motif_file_name = NULL;
         
         // we are adding an entry to the hash table
         hash_insert_str_value(mod_name, (void *) currmodinfo, mod_table);
@@ -531,7 +541,7 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
     // update the tables for each valid mod:
     for (i = 0; i < seq_len; i++) {
       if (arraylst_get(i, mod_array) != NULL) {
-        addMod(mod_table, modless, i, arraylst_get(i, mod_array), protein_id, scan, all_sequences, num_sequences, options);
+        addMod(mod_table, modless, i, arraylst_get(i, mod_array), protein_id, scan, all_sequences, num_sequences, options, passesThreshold);
       }
     }
  
@@ -581,6 +591,7 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
   summary->num_modtype = num_types;
   summary->num_mod_passing = pass_mods;
   summary->num_modtype_passing = pass_types;
+  printf("num mod: %lu, num type: %lu, num pass: %lu, num passtype: %lu\n", num_mods, num_types, pass_mods, pass_types);
 }
 
 static SUMMARY_T getSummary(PTM_OPTIONS_T options) {

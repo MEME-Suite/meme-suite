@@ -31,6 +31,14 @@ var verify =
       "any": "Repeats of length !!VALUE!! will be removed."
     },
     {
+      "type": "filter",
+      "name": "Filter",
+      "keyField": "filter_field",
+      "keyType": "filter_type",
+      "keyThresh": "filter_thresh",
+      "any": "Only PSMs with !!FIELD!! !!TYPE!! !!THRESH!! will be used."
+    },
+    {
       "type": "count",
       "name": "Occurrences",
       "key": "occurs",
@@ -68,16 +76,10 @@ var data = {
       {
         "safe-file": "percolatorTab.txt",
         "orig-file": "percolatorTab.txt",
-        "filter-field": "sp_score",
-        "filter-type": "gt",
-        "filter-thresh": 400
       },
       {
         "safe-file": "Sequest_example_ver1.1.mzid",
         "orig-file": "Sequest_example_ver1.1.mzid",
-        "filter-field": "pvalue",
-        "filter-type": "lt",
-        "filter-thresh": 0.05
       }
     ],
     "flank": {
@@ -195,6 +197,9 @@ var data = {
       "avg": 50,
       "total": 5100
     },
+    "filter_field": "sp_score",
+    "filter_type": "gt",
+    "filter_thresh": 400,
     "eliminate_width": 7,
     "occurs": 5,
     "minw": 7,
