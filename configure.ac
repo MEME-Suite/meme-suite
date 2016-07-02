@@ -25,6 +25,7 @@ AC_PATH_PROG(SED, sed)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
 AC_PATH_PROG(PERL, perl)
 AC_PATH_PROG(PYTHON, python)
+AC_PATH_PROG(PYTHON, python3)
 AC_PATH_PROG(CONVERT, convert)
 AC_PATH_PROG(GHOSTSCRIPT, gs)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
@@ -435,6 +436,14 @@ AC_ARG_WITH(
     [AC_PATH_PROG(PYTHON, python)])
 AC_DEFINE_UNQUOTED(PYTHON, "$PYTHON", [Path to Python] )
 
+# set path to Python 3
+AC_ARG_WITH(
+    python3,
+    [  --with-python3=NAME     Set path to Python. Default is to take from user's PATH.],
+    [PYTHON3=$withval],
+    [AC_PATH_PROG(PYTHON3, python3)])
+AC_DEFINE_UNQUOTED(PYTHON3, "$PYTHON3", [Path to Python 3] )
+
 # set path to convert utility
 AC_ARG_WITH(
     convert,
@@ -606,6 +615,7 @@ echo \
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
+  PYTHON3:                    ${PYTHON3}
   CONVERT:                    ${CONVERT}
   GHOSTSCRIPT:                ${GHOSTSCRIPT}
   BUILD LIBXML2:              ${build_libxml2}

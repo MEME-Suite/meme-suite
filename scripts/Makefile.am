@@ -19,6 +19,7 @@ SEDSPEC = \
   -e 's%@TMP_DIR@%$(MEME_TEMP)%' \
   -e 's%@WHICHPERL@%$(PERL)%' \
   -e 's%@WHICHPYTHON@%$(PYTHON)%' \
+  -e 's%@WHICHPYTHON3@%$(PYTHON3)%' \
   -e 's%@WHICHJAVA@%$(JAVA)%' \
   -e 's%@WHICHCONVERT@%$(CONVERT)%' \
   -e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
@@ -69,12 +70,17 @@ perlmod_SCRIPTS = \
 
 BUILT_PYTHON_LIB = \
   fasta-dinucleotide-shuffle.py \
-  fasta-hamming-enrich.py
+  fasta-dinucleotide-shuffle-py3.py \
+  fasta-hamming-enrich.py \
+  fasta-hamming-enrich-py3.py
 
 NORMAL_PYTHON_LIB = \
   alphabet.py \
+  alphabet_py3.py \
   hypergeometric.py \
-  sequence.py
+  hypergeometric_py3.py \
+  sequence.py \
+  sequence_py3.py
 
 pythonlibdir=$(libdir)/python
 pythonlib_SCRIPTS = \
@@ -87,13 +93,16 @@ BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
   dreme \
+  dreme.py3 \
   dreme_xml_to_html \
   dreme_xml_to_txt \
   elm2meme \
   fasta-center \
   fasta-dinucleotide-shuffle \
+  fasta-dinucleotide-shuffle-py3 \
   fasta-fetch \
   fasta-hamming-enrich \
+  fasta-hamming-enrich-py3 \
   fasta-make-index \
   fasta-most \
   fasta-subsample \
@@ -225,6 +234,16 @@ fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 
+# python3 input files
+dreme.py3: dreme.py3.in alphabet_py3.py sequence_py3.py hypergeometric_py3.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+fasta-dinucleotide-shuffle-py3.py: fasta-dinucleotide-shuffle-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+fasta-hamming-enrich-py3.py: fasta-hamming-enrich-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
 
 # Set automake targets
 bin_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
