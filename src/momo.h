@@ -1,5 +1,5 @@
-#ifndef MAKE_PTM_MOTIFS_H
-#define MAKE_PTM_MOTIFS_H
+#ifndef MAKE_MOMO_MOTIFS_H
+#define MAKE_MOMO_MOTIFS_H
 
 #include "alphabet.h"
 #include "array-list.h"
@@ -8,7 +8,7 @@
 #include "utils.h"
 #include "hash_table.h"
 
-// Structure for tracking ptm command line parameters.
+// Structure for tracking momo command line parameters.
 typedef enum filtertype {
   le,                                 // <=
   lt,                                   // <
@@ -18,7 +18,7 @@ typedef enum filtertype {
 } FILTERTYPE_T;
 
 
-// Structure for tracking ptm command line parameters.
+// Structure for tracking momo command line parameters.
 typedef struct options {
   BOOLEAN_T allow_clobber;              // Allow overwritting of files in output directory.
   
@@ -28,7 +28,7 @@ typedef struct options {
   char* filter_field;                   // Field to filter on
   FILTERTYPE_T filter_type;             // Type to filter
   double filter_threshold;              // Threshold to Filter on
-  int min_occurences;                   // Number of Occurences
+  int min_occurrences;                   // Number of Occurrences
   int width;                            // Motif Width
   BOOLEAN_T single_motif_per_mass;           // Create a single motif per mass ?
   BOOLEAN_T eliminate_repeats;               // Eliminate Repeats ?
@@ -37,15 +37,18 @@ typedef struct options {
   char* command_line;                   // Full command line
   char* output_dirname;                 // Name of the output directory
   
-  char *html_path;                      // Path to PTM HTML output file
-  char *text_path;                      // Path to PTM plain-text output file
+  char *html_path;                      // Path to MOMO HTML output file
+  char *text_path;                      // Path to MOMO plain-text output file
   
   const char* HTML_FILENAME;            // Name of HTML output file.
   const char* TEXT_FILENAME;            // Name of plain-text output file.
   
   const char* usage; // Usage statment
   
-} PTM_OPTIONS_T;
+  BOOLEAN_T hash_fasta;
+  int hash_fasta_width;
+  
+} MOMO_OPTIONS_T;
 
 // Structure for tracking summary of results
 typedef struct summary {
@@ -57,6 +60,8 @@ typedef struct summary {
   ARRAYLST_T * mod_table_keys;                    // Arraylist containing pointers to mod_table key entries
   ALPH_T * alph;                                  // Alphabet Used
   ARRAY_T * bgfreqs;                              // Background frequencies (from protein database if provided)
+  HASH_TABLE hash_fasta_table;
+  ARRAYLST_T * hash_fasta_table_keys;
 } SUMMARY_T;
 
 // Structure containing information for a given mod type
@@ -71,6 +76,14 @@ typedef struct modinfo {
   char* motif_file_name;
 } MOD_INFO_T;
 
+typedef struct kmerloc {
+  int seqidx;                                     // Index of within FASTA file
+  int kmeridx;                                    // Index of the kmer within sequence
+} KMER_LOC_T;
 
+typedef struct kmerinfo {
+  char * fasta;
+  char * result;
+} KMER_INFO_T;
 
 #endif

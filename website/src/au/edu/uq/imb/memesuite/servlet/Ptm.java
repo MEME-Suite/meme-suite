@@ -98,15 +98,9 @@ public class Ptm extends SubmitJob<Ptm.Data> {
         } else {
           throw new Error("Unexpected sequence type!");
         }
-/*        if (eliminate_width != null) {
-          addArgs(args, "-eliminate_width", eliminate_width);
-        }*/
       }
       for (PsmDataSource psm : psms) {
         addArgs(args, "-psm", psm.getName());
-        if (psm.hasFilter()) {
-          addArgs(args, "-filter_field", escapeOpal(psm.getField()), "-filter_type", psm.getType(), "-filter_thresh", psm.getThreshold());
-        }
       }
       return args.toString();
     }
@@ -211,7 +205,7 @@ public class Ptm extends SubmitJob<Ptm.Data> {
           feedback.whine("PSM &quot;" + escapeForXML(fileName) + "&quot; is empty!");
           continue;
         }
-        data.psms.add(new PsmDataSource(getPartTempFile(filePart), psmName, null, null, null));
+        data.psms.add(new PsmDataSource(getPartTempFile(filePart), psmName));
       }
       
       if (paramBool(request, "filter_enable")) {

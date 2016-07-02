@@ -94,7 +94,8 @@
               <td>All modifications that are identical up to 7 amino acids long (3 on each side of the modification) are removed.</td>
             </tr>
             <tr>
-              <td class="popt">--filter</td><td><span class="popt">[field],lt|lteq|eq|gteq|gt,[threshold]</span></td>
+              <td class="popt">--filter</td><td><span class="popt">[field],lt|le|eq|ge|gt,[threshold]
+              </span></td>
               <td>Only PSMs with scores better than the specified
                 threshold are accepted for analysis. The "[field]"
                 component of the parameter specifies the name of the
@@ -104,6 +105,18 @@
                 third component is the threshold itself.
               </td>
               <td>No filter.</td>
+            </tr>
+            <tr>
+              <td class="popt">--hash-fasta</td><td><span class="popt">num</span></td>
+              <td>If a protein database is provided, the process of
+                finding the location of the peptide within the protein
+                can be sped up using an O(1) lookup table hashing from
+                each unique kmer to an arraylist of locations. The number
+                specified is used as an argument to the kmer length. If the
+                number specified is 0, then the program will proceed using
+                linear search instead of creating a lookup table.
+              </td>
+              <td>Create an O(1) lookup table with kmer length 6.</td>
             </tr>
             <tr>
               <td class="popt">--min-occurences</td><td><span class="popt">num</span></td>

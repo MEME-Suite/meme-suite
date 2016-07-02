@@ -1,5 +1,5 @@
 /********************************************************************
- * PTM Portal
+ * MOMO Portal
  ********************************************************************/
 
 #define DEFINE_GLOBALS
@@ -14,8 +14,8 @@
 #include "ceqlogo.h"
 #include "dir.h"
 #include "fasta-io.h"
-#include "make-ptm-motifs.h"
-#include "ptm-output.h"
+#include "momo.h"
+#include "momo-output.h"
 #include "array-list.h"
 #include "io.h"
 #include "matrix.h"
@@ -24,18 +24,20 @@
 #include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
 #include "utils.h"
+#include <time.h>
 
-char* program_name = "make-ptm-motifs";
+char* program_name = "make-momo-motifs";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 /* local variables */
 #define DATA_HASH_SIZE 100003
 
+int num_processed = 0;
 
 /***********************************************************************
  Free memory allocated in options processing
  ***********************************************************************/
-static void cleanup_options(PTM_OPTIONS_T options) {
+static void cleanup_options(MOMO_OPTIONS_T options) {
   myfree(options.command_line);
   myfree(options.html_path);
   myfree(options.text_path);
@@ -76,23 +78,33 @@ static void cleanup_summary(SUMMARY_T summary) {
   }
   arraylst_destroy(NULL, summary.mod_table_keys);
   hash_destroy(summary.mod_table);
+  if (summary.hash_fasta_table != NULL) {
+    for (i = 0; i < arraylst_size(summary.hash_fasta_table_keys); ++i) {
+      HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary.hash_fasta_table_keys);
+      ARRAYLST_T * currlist = (ARRAYLST_T *) hash_get_entry_value(hash_entry);
+      arraylst_destroy(free, currlist);
+    }
+    arraylst_destroy(NULL, summary.hash_fasta_table_keys);
+    hash_destroy(summary.hash_fasta_table);
+  }
 }
 
 /***********************************************************************
  Process command line options
  ***********************************************************************/
-static PTM_OPTIONS_T process_ptm_command_line(
+static MOMO_OPTIONS_T process_momo_command_line(
                                               int argc,
                                               char* argv[]
                                               ) {
   
-  PTM_OPTIONS_T options;
+  MOMO_OPTIONS_T options;
   
   // Define command line options.
-  cmdoption const ptm_options[] = {
+  cmdoption const momo_options[] = {
     {"eliminate-repeats", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
-    {"min-occurences", REQUIRED_VALUE},
+    {"hash-fasta", REQUIRED_VALUE},
+    {"min-occurrences", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
@@ -101,18 +113,19 @@ static PTM_OPTIONS_T process_ptm_command_line(
     {"version", NO_VALUE},
     {"width", REQUIRED_VALUE},
   };
-  const int num_options = sizeof(ptm_options) / sizeof(cmdoption);
+  const int num_options = sizeof(momo_options) / sizeof(cmdoption);
   
   // Define the usage message.
   options.usage =
-  "Usage: ptm [options] <psm file>\n"
+  "Usage: momo [options] <psm file>\n"
   "\n"
   "   Options:\n"
-  "     --eliminate-repeats [positive odd integer, 0 for no elimination] (default 7)\n"
+  "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default 7)\n"
   "     --filter [field],lt|le|eq|ge|gt,[threshold] (default no filter)\n"
-  "     --min-occurences [positive integer] (default 5)\n"
-  "     --o <output dir> (default=ptm_out)\n"
-  "     --oc <output dir> (default=ptm_out)\n"
+  "     --hash-fasta [positive integer. 0 for linear search] (default 6)\n"
+  "     --min-occurrences [positive integer] (default 5)\n"
+  "     --o <output dir> (default=momo_out)\n"
+  "     --oc <output dir> (default=momo_out)\n"
   "     --protein-database <protein fasta file> (default none)\n"
   "     --single-motif-per-mass T|F (default F)\n"
   "     --verbosity 1|2|3|4 (default 2)\n"
@@ -126,16 +139,18 @@ static PTM_OPTIONS_T process_ptm_command_line(
   options.protein_database_filename = NULL;
   options.command_line = NULL;
   options.psm_filename = NULL;
-  options.output_dirname = "ptm_out";
+  options.output_dirname = "momo_out";
   verbosity = 2;
   options.filter = FALSE;
   options.eliminate_repeats = TRUE;
   options.eliminate_repeat_width = 7;
   options.single_motif_per_mass = FALSE;
   options.width = 7;
-  options.min_occurences = 5;
+  options.min_occurrences = 5;
+  options.hash_fasta = TRUE;
+  options.hash_fasta_width = 6;
   
-  simple_setopt(argc, argv, num_options, ptm_options);
+  simple_setopt(argc, argv, num_options, momo_options);
   
   // Parse the command line.
   while (TRUE) {
@@ -153,9 +168,12 @@ static PTM_OPTIONS_T process_ptm_command_line(
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    if (strcmp(option_name, "eliminate-repeats") == 0){
+    if (strcmp(option_name, "eliminate-repeats") == 0) {
       options.eliminate_repeat_width = atoi(option_value);
       options.eliminate_repeats = (options.eliminate_repeat_width > 0);
+      if (options.eliminate_repeats && options.eliminate_repeat_width % 2 != 1) {
+        die("Eliminate-repeats must be odd or 0.");
+      }
     }
     else if (strcmp(option_name, "filter") == 0){
       options.filter = TRUE;
@@ -179,8 +197,12 @@ static PTM_OPTIONS_T process_ptm_command_line(
       pch = strtok(NULL, ",");
       options.filter_threshold = atof(pch);
     }
-    else if (strcmp(option_name, "min-occurences") == 0){
-      options.min_occurences = atoi(option_value);
+    else if (strcmp(option_name, "hash-fasta") == 0){
+      options.hash_fasta_width = atoi(option_value);
+      options.hash_fasta = (options.hash_fasta_width > 0) ? TRUE : FALSE;
+    }
+    else if (strcmp(option_name, "min-occurrences") == 0){
+      options.min_occurrences = atoi(option_value);
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
@@ -228,8 +250,8 @@ static PTM_OPTIONS_T process_ptm_command_line(
   options.psm_filename = argv[option_index];
   
   // Set up path values for needed stylesheets and output files.
-  options.HTML_FILENAME = "ptm.html";
-  options.TEXT_FILENAME = "ptm.txt";
+  options.HTML_FILENAME = "momo.html";
+  options.TEXT_FILENAME = "momo.txt";
   
   options.html_path = make_path_to_file(options.output_dirname, options.HTML_FILENAME);
   options.text_path = make_path_to_file(options.output_dirname, options.TEXT_FILENAME);
@@ -238,7 +260,7 @@ static PTM_OPTIONS_T process_ptm_command_line(
   
 }
 
-static BOOLEAN_T checkFilterThreshold(char * valueStr, PTM_OPTIONS_T options) {
+static BOOLEAN_T checkFilterThreshold(char * valueStr, MOMO_OPTIONS_T options) {
   if (!options.filter) {
     return true;
   } else {
@@ -259,17 +281,111 @@ static BOOLEAN_T checkFilterThreshold(char * valueStr, PTM_OPTIONS_T options) {
   }
 }
 
-static void addMod(HASH_TABLE mod_table, char * modless, int mod_index, char * mod_name, char* protein_id, char* scan, SEQ_T **all_sequences, int num_sequences, PTM_OPTIONS_T options, BOOLEAN_T passesThreshold) {
+static KMER_INFO_T* findFasta(SUMMARY_T* summary, MOMO_OPTIONS_T options, SEQ_T **all_sequences, int num_sequences, char* modless) {
+  KMER_INFO_T* kmerinfo = malloc(sizeof(KMER_INFO_T));
+  
+  if (num_processed % 1000 == 0) {
+//    printf("num processed: %d\n", num_processed);
+  }
+  num_processed++;
+  // Use the hash table
+    // 1. options.hash_fasta == true
+    // 2. length of modless >= hash_fasta_width
+  // Use linear search over all sequences
+    // 1.
+  // Use original sequence
+    // If still null after all of the above.
+  
+  int i;
+  int hash_fasta_width = options.hash_fasta_width;
+  char* result = NULL;
+  
+  HASH_TABLE hash_fasta_table = summary->hash_fasta_table;
+//  ARRAYLST_T hash_fasta_table_keys = summary->hash_fasta_table_keys;
+  
+//  printf("modless: %s\n", modless);
+  
+  if (options.hash_fasta && options.protein_database_filename && strlen(modless) >= hash_fasta_width) {
+    char* subseq = malloc(hash_fasta_width + 1);
+    strncpy(subseq, modless, hash_fasta_width);
+    subseq[hash_fasta_width] = '\0';
+//    printf("%s\n", subseq);
+    
+    HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(subseq, hash_fasta_table);
+//    free(subseq);
+    if (hash_entry) {
+      ARRAYLST_T * firstlist = (ARRAYLST_T*) hash_get_entry_value(hash_entry);
+      
+      int arrayidx;
+      for (arrayidx = 0; arrayidx < arraylst_size(firstlist); arrayidx++) {
+        KMER_LOC_T* firstkmer = (KMER_LOC_T*) arraylst_get(arrayidx, firstlist);
+        BOOLEAN_T correctKmer = TRUE;
+  //      printf("kmer: %d %d\n", firstkmer->seqidx, firstkmer->kmeridx);
+        
+        for (i = 1; i < strlen(modless) - hash_fasta_width + 1; ++i) {
+//          subseq = malloc(hash_fasta_width + 1);
+          strncpy(subseq, modless + i, hash_fasta_width);
+          subseq[hash_fasta_width] = '\0';
+          hash_entry = hash_lookup_str(subseq, hash_fasta_table);
+//          free(subseq);
+          if (hash_entry) {
+            ARRAYLST_T * currlist = (ARRAYLST_T*) hash_get_entry_value(hash_entry);
+    //        printf("%s\n", subseq);
+            int j;
+            BOOLEAN_T correctNextKmer = FALSE;
+            for (j = 0; j < arraylst_size(currlist); ++j) {
+              KMER_LOC_T* kmer = (KMER_LOC_T*) arraylst_get(j, currlist);
+              if (kmer->seqidx == firstkmer->seqidx || kmer->kmeridx == firstkmer->kmeridx + j) {
+                correctNextKmer = TRUE;
+              }
+    //          printf("kmer: %d %d\n", kmer->seqidx, kmer->kmeridx);
+            }
+            if (!correctNextKmer) {
+              correctKmer = FALSE;
+            }
+          } else {
+            correctKmer = FALSE;
+          }
+        }
+        
+        if (correctKmer) {
+          kmerinfo->fasta = get_raw_sequence(all_sequences[firstkmer->seqidx]);
+          kmerinfo->result = kmerinfo->fasta + firstkmer->kmeridx;
+          free(subseq);
+          return kmerinfo;
+        }
+      }
+    }
+    free(subseq);
+  }
+  
+  for (i = 0; i < num_sequences; i++) {
+    char * raw_sequence = get_raw_sequence(all_sequences[i]);
+    result = strstr(raw_sequence, modless);
+    if (result) {
+      kmerinfo->fasta = raw_sequence;
+      kmerinfo->result = strstr(kmerinfo->fasta, modless);
+      return kmerinfo;
+    }
+  }
+  
+  kmerinfo->fasta = modless;
+  kmerinfo->result = kmerinfo->fasta;
+  return kmerinfo;
+}
+
+static void addMod(HASH_TABLE mod_table, char* modless, int mod_index, char* mod_name, char* protein_id, char* scan, SEQ_T **all_sequences, int num_sequences, MOMO_OPTIONS_T options, SUMMARY_T* summary, BOOLEAN_T passesThreshold) {
   
   MOD_INFO_T * modinfo = hash_get_entry_value(hash_lookup_str(mod_name, mod_table));
   
   int motifWidth = options.width;
   int eliminateRepeatWidth = options.eliminate_repeat_width;
   
-  char * fasta = NULL;
-  char * result;
+  KMER_INFO_T* kmerinfo = findFasta(summary, options, all_sequences, num_sequences, modless);
+  char * fasta = kmerinfo->fasta;
+  char * result = kmerinfo->result + mod_index;
   int i;
-  for (i = 0; i < num_sequences; i++) {
+/*  for (i = 0; i < num_sequences; i++) {
     char * raw_sequence = get_raw_sequence(all_sequences[i]);
     result = strstr(raw_sequence, modless);
     if (result) {
@@ -278,9 +394,9 @@ static void addMod(HASH_TABLE mod_table, char * modless, int mod_index, char * m
   }
   if (!fasta) {
     fasta = modless;
-  }
+  }*/
   
-  result = strstr(fasta, modless) + mod_index;
+//  result = strstr(fasta, modless) + mod_index;
   int pos = result - fasta;
   int length = strlen(fasta) - pos;
   
@@ -326,17 +442,65 @@ static void addMod(HASH_TABLE mod_table, char * modless, int mod_index, char * m
   free(motifStr);
 }
 
-static void setFastaSequences(PTM_OPTIONS_T options, SEQ_T*** all_sequences, ALPH_T* alph, int* num_sequences) {
+static void setFastaSequences(MOMO_OPTIONS_T options, SEQ_T*** all_sequences, ALPH_T* alph, int* num_sequences) {
   char* fasta_filename = options.protein_database_filename;
   if (fasta_filename) {
     FILE *fasta_fp;
     fasta_fp = fopen(fasta_filename, "r");
     read_many_fastas(alph, fasta_fp, MAX_SEQ, num_sequences, all_sequences);
     fclose(fasta_fp);
+//    printf("number of sequences in protein database: %d\n", *num_sequences);
   }
 }
 
-static MATRIX_T* createMotif(PTM_OPTIONS_T options, char* mod_name, MOD_INFO_T * modinfo, unsigned long num_sequences, ALPH_T* alph, char* aa_list) {
+static void createHashFasta(MOMO_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_sequences, int num_sequences) {
+  HASH_TABLE hash_fasta_table = hash_create(DATA_HASH_SIZE);	// hash table of mods
+  ARRAYLST_T * hash_fasta_table_keys = arraylst_create(); // hash table keys
+  int hash_fasta_width = options.hash_fasta_width;
+  char * kmer = malloc(hash_fasta_width + 1);
+  int i;
+  for (i = 0; i < num_sequences; i++) {
+    char * raw_sequence = get_raw_sequence(all_sequences[i]);
+    int raw_sequence_length = strlen(raw_sequence);
+    int j;
+    for (j = 0; j < raw_sequence_length - hash_fasta_width + 1; ++j) {
+      int k;
+      for (k = 0; k < hash_fasta_width; ++k) {
+        kmer[k] = raw_sequence[k + j];
+      }
+      kmer[hash_fasta_width] = '\0';
+      KMER_LOC_T * kmerloc = malloc(sizeof(KMER_LOC_T));
+      kmerloc->seqidx = i;
+      kmerloc->kmeridx = j;
+      if (!hash_lookup_str(kmer, hash_fasta_table)) {
+        ARRAYLST_T * locations = arraylst_create();
+        arraylst_add(kmerloc, locations);
+        hash_insert_str_value(kmer, locations, hash_fasta_table);
+        HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(kmer, hash_fasta_table);
+        arraylst_add(hash_entry, hash_fasta_table_keys);
+      } else {
+        HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(kmer, hash_fasta_table);
+        ARRAYLST_T * locations = hash_get_entry_value(hash_entry);
+        arraylst_add(kmerloc, locations);
+      }
+    }
+  }
+  free(kmer);
+  summary->hash_fasta_table = hash_fasta_table;
+  summary->hash_fasta_table_keys = hash_fasta_table_keys;
+/*  for (i = 0; i < arraylst_size(hash_fasta_table_keys); ++i) {
+    HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, hash_fasta_table_keys);
+    printf("key: %s\n", hash_get_entry_key(hash_entry));
+    ARRAYLST_T * list = hash_get_entry_value(hash_entry);
+    int j;
+    for (j = 0; j < arraylst_size(list); ++j) {
+      KMER_LOC_T * kmer = arraylst_get(j, list);
+      printf("pair: %d,%d\n", kmer->seqidx, kmer->kmeridx);
+    }
+  }*/
+}
+
+static MATRIX_T* createMotif(MOMO_OPTIONS_T options, char* mod_name, MOD_INFO_T * modinfo, unsigned long num_sequences, ALPH_T* alph, char* aa_list) {
   MATRIX_T* freqs = allocate_matrix(options.width, strlen(aa_list));
   init_matrix(0.0, freqs);
   
@@ -364,7 +528,7 @@ static MATRIX_T* createMotif(PTM_OPTIONS_T options, char* mod_name, MOD_INFO_T *
   motif_file[strlen(options.output_dirname) + strlen(mod_name) + 1] = '\0';
 
   MOTIF_T* motif = allocate_motif(mod_name, "", alph, freqs, NULL);
-  CL_create1(motif, FALSE, FALSE, "PTM", motif_file, FALSE, TRUE);
+  CL_create1(motif, FALSE, FALSE, "MOMO", motif_file, FALSE, TRUE);
   destroy_motif(motif);
   
   free(motif_file);
@@ -372,7 +536,7 @@ static MATRIX_T* createMotif(PTM_OPTIONS_T options, char* mod_name, MOD_INFO_T *
   return freqs;
 }
 
-static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_sequences, int num_sequences, ALPH_T* alph) {
+static void createMotifs(MOMO_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_sequences, int num_sequences, ALPH_T* alph) {
   
   // open and prepare file for reading
   char* psm_filename = options.psm_filename;
@@ -471,7 +635,7 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
     
     // we will now create a modless version of sequence, while:
     // 1. update original_mod_table / original_mod_table_keys. This is a hash table
-    // mapping from mod_name => # of occurences.
+    // mapping from mod_name => # of occurrences.
     // 2. create an arraylist: This stores the mod_name of mods that pass the threshold
     // at the index they are located inside the modless string.
     
@@ -493,13 +657,18 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
     // while mod has been found
     while (ptr1 && ptr2) {
       // find the length of the mod_name
-      int mod_len = options.single_motif_per_mass ? ptr2-ptr1-1 : ptr2-ptr1+2;
+      int mod_len = options.single_motif_per_mass ? ptr2-ptr1-1 : ptr2-ptr1;
       
       // create a copy of the mod_name
       char * mod_name = malloc(mod_len + 1);
-      strncpy(mod_name, options.single_motif_per_mass ? ptr1+1 : ptr1-1, mod_len);
+      if (options.single_motif_per_mass) {
+        strncpy(mod_name, ptr1+1, mod_len);
+      } else {
+        strncpy(mod_name, ptr1-1, 1);
+        strncpy(mod_name+1, ptr1+1, mod_len - 1);
+      }
+//      strncpy(mod_name, options.single_motif_per_mass ? ptr1+1 : ptr1-1, mod_len);
       mod_name[mod_len] = '\0';
-      
       // update the modless sequence
       strncat(modless, sequenceModIterator, ptr1-sequenceModIterator);
       
@@ -541,7 +710,7 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
     // update the tables for each valid mod:
     for (i = 0; i < seq_len; i++) {
       if (arraylst_get(i, mod_array) != NULL) {
-        addMod(mod_table, modless, i, arraylst_get(i, mod_array), protein_id, scan, all_sequences, num_sequences, options, passesThreshold);
+        addMod(mod_table, modless, i, arraylst_get(i, mod_array), protein_id, scan, all_sequences, num_sequences, options, summary, passesThreshold);
       }
     }
  
@@ -566,11 +735,11 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
   for (i = 0; i < arraylst_size(mod_table_keys); i++) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    unsigned long num_occurences = mod_entry->mod_occurrences;
-    num_mods += num_occurences;
+    unsigned long num_occurrences = mod_entry->mod_occurrences;
+    num_mods += num_occurrences;
     num_types++;
     unsigned long num_passing = arraylst_size(mod_entry->seq_array);
-    if (num_passing >= options.min_occurences) {
+    if (num_passing >= options.min_occurrences) {
       pass_mods += num_passing;
       pass_types++;
       mod_entry->freqs = createMotif(options, hash_get_entry_key(hash_entry), mod_entry, num_passing, alph, aa_list);
@@ -591,11 +760,13 @@ static void createMotifs(PTM_OPTIONS_T options, SUMMARY_T* summary, SEQ_T** all_
   summary->num_modtype = num_types;
   summary->num_mod_passing = pass_mods;
   summary->num_modtype_passing = pass_types;
-  printf("num mod: %lu, num type: %lu, num pass: %lu, num passtype: %lu\n", num_mods, num_types, pass_mods, pass_types);
+//  printf("num mod: %lu, num type: %lu, num pass: %lu, num passtype: %lu\n", num_mods, num_types, pass_mods, pass_types);
 }
 
-static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
+static SUMMARY_T getSummary(MOMO_OPTIONS_T options) {
   SUMMARY_T summary;
+  summary.hash_fasta_table = NULL;
+  summary.hash_fasta_table_keys = NULL;
   
   // Read the FASTA file into an array of sequences.
   ALPH_T* alph = alph_protein();
@@ -603,25 +774,33 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
   int num_sequences = 0;
   
   setFastaSequences(options, &all_sequences, alph, &num_sequences);
+  if (options.hash_fasta && options.protein_database_filename) {
+    createHashFasta(options, &summary, all_sequences, num_sequences);
+  }
   summary.alph = alph;
   
   char* alph_letters = alph->symbols + 1;
-  ARRAY_T * bgfreqs = allocate_array(strlen(alph_letters) - 4);
-  init_array(0.0, bgfreqs);
-  
+  ARRAY_T * bgfreqs = NULL;
   int i;
   int j;
   
-  for (i = 0; i < num_sequences; ++i) {
-    char* currseq = get_raw_sequence(all_sequences[i]);
-    for (j = 0; j < strlen(currseq); ++j) {
-      int idx = strchr(alph_letters, currseq[j]) - alph_letters;
-      if (idx < strlen(alph_letters) - 4) {
-        set_array_item_defcheck(idx , get_array_item_defcheck(idx, bgfreqs) + 1, bgfreqs);
+  if (options.protein_database_filename) {
+    bgfreqs = allocate_array(strlen(alph_letters) - 4);
+    init_array(0.0, bgfreqs);
+    
+    for (i = 0; i < num_sequences; ++i) {
+      char* currseq = get_raw_sequence(all_sequences[i]);
+      for (j = 0; j < strlen(currseq); ++j) {
+        int idx = strchr(alph_letters, currseq[j]) - alph_letters;
+        if (idx < strlen(alph_letters) - 4) {
+          set_array_item_defcheck(idx , get_array_item_defcheck(idx, bgfreqs) + 1, bgfreqs);
+        }
       }
     }
+    normalize(0.0, bgfreqs);
+  } else {
+    bgfreqs = get_nrdb_frequencies(alph, bgfreqs);
   }
-  normalize(0.0, bgfreqs);
   summary.bgfreqs = bgfreqs;
   
   // Read in PSM file to generate file for purging, update summary.
@@ -639,22 +818,29 @@ static SUMMARY_T getSummary(PTM_OPTIONS_T options) {
 }
 
 /*************************************************************************
- * Entry point for ptm
+ * Entry point for momo
  *************************************************************************/
 int main(int argc, char *argv[]) {
+  clock_t start = clock(), diff;
   
   // Get command line arguments
-  PTM_OPTIONS_T options = process_ptm_command_line(argc, argv);
+  MOMO_OPTIONS_T options = process_momo_command_line(argc, argv);
+//  printf("hashing fasta: %s\n", options.hash_fasta ? "true" : "false");
   
   create_directory(options);
   
   SUMMARY_T summary = getSummary(options);
   
-  print_ptm_results(options, summary);
+  print_momo_results(options, summary);
 
   // Clean up.
   cleanup_options(options);
   cleanup_summary(summary);
+  
+  diff = clock() - start;
+  
+  int msec = diff * 1000 / CLOCKS_PER_SEC;
+//  printf("Time taken %d seconds %d milliseconds\n", msec/1000, msec%1000);
   
   return 0;
 }

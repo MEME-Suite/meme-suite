@@ -467,27 +467,6 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         value.append(WebUtils.escapeForXML(psm.getName()));
         value.append("</span>");
       }
-/*      if (psm.hasFilter()) {
-        value.append("; filtered on <span class=\"filter_field\">");
-        value.append(WebUtils.escapeForXML(psm.getField()));
-        value.append("</span> ");
-        String op = psm.getType();
-        if (op.equals("lt")) {
-          value.append("&lt;");
-        } else if (op.equals("le")) {
-          value.append("&le;");
-        } else if (op.equals("eq")) {
-          value.append("=");
-        } else if (op.equals("ge")) {
-          value.append("&ge;");
-        } else if (op.equals("gt")) {
-          value.append("&gt;");
-        } else {
-          value.append("ERROR");
-        }
-        value.append(" ");
-        value.append(psm.getThreshold());
-      }*/
       value.append("</li>");
     }
     value.append("</ul>");
