@@ -245,20 +245,7 @@ class AlphabetReaderSymbol(object):
         self.alias = False
 
     def __lt__(self, obj):
-        if obj == None:
-            return True
-        if not(isinstance(obj, AlphabetReaderSymbol)):
-            return True
-        if self.comprise == None or len(self.comprise) == 1:
-            if obj.comprise == None or len(obj.comprise) == 1:
-                return alphabetSymbolCompare(self.symbol, obj.symbol) == -1
-            else:
-                return False
-        else:
-            if obj.comprise == None or len(obj.comprise) == 1:
-                return True
-            else:
-                return alphabetSymbolCompare(self.comprise, obj.comprise) == -1
+        return self.__cmp__(obj) < 0
 
     def __cmp__(self, obj):
         if obj == None:
@@ -517,7 +504,7 @@ class AlphabetReader(object):
         # enforce the restriction that ? may only be a wildcard
         if symbol == "?":
             # check that this is the wildcard
-            if comprise == None or comprise != ''.join(sorted([sym.symbol for sym in self.core_syms], cmp=alphabetSymbolCompare)):
+            if comprise == None or comprise != ''.join(sorted([sym.symbol for sym in self.core_syms], key=cmp_to_key(alphabetSymbolCompare))):
                 raise AlphabetParseError("symbol ? is reserved for wildcards only")
         # check for lower and upper case letters
         if symbol.islower():
@@ -967,7 +954,7 @@ class Alphabet(object):
                 if self.ignore_case and sym.isalpha():
                     src.append(sym.swapcase())
                     dest.append(dsym)
-        return string.maketrans("".join(src), "".join(dest))
+        return str.maketrans("".join(src), "".join(dest))
 
 
     def asText(self):

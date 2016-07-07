@@ -13,8 +13,8 @@ from math import log, pow, floor, exp
 from xml.sax.saxutils import escape
 # MEME Suite libraries
 sys.path.append('@PYTHONLIBDIR@')
-import alphabet_py3
-import sequence_py3
+import alphabet_py3 as alphabet
+import sequence_py3 as sequence
 from hypergeometric_py3 import log_getFETprob
 # python doesn't support '-' characters in the name for
 # normal import statements, hence the __import__
@@ -92,6 +92,9 @@ class MotifComponent(object):
         self.n = n
         self.log_pv = log_pv
         self.log_ev = log_ev
+
+    def __lt__(self, other):
+        return self.__cmp__(other) < 0
 
     def __cmp__(self, other):
         if isinstance(other, MotifComponent):
@@ -421,8 +424,8 @@ def print_words(word_pvalues, alph):
         else:
             rc_word = ''.join([' ' for s in word]) # make some whitespace the same length
         # FIXME make ambiguous characters lower case for ease of viewing
-        #word = word.translate(string.maketrans("RYKMBVDHSWN", "rykmbvdhswn"))
-        #rc_word = rc_word.translate(string.maketrans("RYKMBVDHSWN", "rykmbvdhswn"))
+        #word = word.translate(str.maketrans("RYKMBVDHSWN", "rykmbvdhswn"))
+        #rc_word = rc_word.translate(str.maketrans("RYKMBVDHSWN", "rykmbvdhswn"))
         # print the values after erasing
         log_pvalue = r[4]
         log_Evalue = log_pvalue + log(len(word_pvalues))
@@ -648,7 +651,7 @@ def sorted_re_pvalue_keys(re_pvalues):
     if not re_pvalues:
         return []
     keys = list(re_pvalues.keys())
-    keys.sort( lambda x, y: cmp(re_pvalues[x][4], re_pvalues[y][4]) or cmp(x,y) )
+    keys.sort(key=lambda x: re_pvalues[x][4])
     return keys
 
 
@@ -1341,7 +1344,7 @@ def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count,
             fh.write(" " + arg);
     fh.write('</command_line>\n');
     # write out the positives
-    pos_name = string.replace(os.path.splitext(
+    pos_name = str.replace(os.path.splitext(
             os.path.split(pos_seq_file)[1])[0], "_", " ")
     pos_lmod = time.strftime(dfmt, time.localtime(os.path.getmtime(pos_seq_file)))
     fh.write(in2 + '<positives name="' + pos_name + '" count="' + 
@@ -1352,7 +1355,7 @@ def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count,
         fh.write(in2 + '<negatives name="shuffled positive sequences" count="' +
                  str(neg_count) + '" from="shuffled"/>\n')
     else:
-        neg_name = string.replace(os.path.splitext(
+        neg_name = str.replace(os.path.splitext(
                 os.path.split(neg_seq_file)[1])[0], "_", " ")
         neg_lmod = time.strftime(dfmt, time.localtime(
                 os.path.getmtime(neg_seq_file)))

@@ -170,7 +170,7 @@ def lnfact(n):
         return 0.0
 
     key = str(n)
-    if _lnfact_hash.has_key(key):
+    if key in _lnfact_hash:
         return _lnfact_hash[key]
 
     result = lngamm(n+1.0)

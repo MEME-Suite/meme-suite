@@ -5,8 +5,8 @@ from math import log, pow, floor, exp
 
 # MEME Suite libraries
 sys.path.append('@PYTHONLIBDIR@')
-import alphabet
-import sequence
+import alphabet_py3 as alphabet
+import sequence_py3 as sequence
 from hypergeometric import getLogFETPvalue
 
 # Format for printing very small numbers; used by sprint_logx

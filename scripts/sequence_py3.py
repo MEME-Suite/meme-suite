@@ -1,6 +1,6 @@
 
 import copy, string, sys
-import alphabet_py3
+import alphabet_py3 as alphabet
 
 #------------------ Sequence -------------------
 

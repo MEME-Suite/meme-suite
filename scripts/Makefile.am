@@ -238,12 +238,16 @@ fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
 dreme.py3: dreme.py3.in alphabet_py3.py sequence_py3.py hypergeometric_py3.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
-fasta-dinucleotide-shuffle-py3.py: fasta-dinucleotide-shuffle-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
+fasta-dinucleotide-shuffle-py3: fasta-dinucleotide-shuffle-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
-fasta-hamming-enrich-py3.py: fasta-hamming-enrich-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
+fasta-dinucleotide-shuffle-py3.py: fasta-dinucleotide-shuffle-py3
+	cp fasta-dinucleotide-shuffle-py3 fasta-dinucleotide-shuffle-py3.py
+fasta-hamming-enrich-py3: fasta-hamming-enrich-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
+fasta-hamming-enrich-py3.py: fasta-hamming-enrich-py3
+	cp  fasta-hamming-enrich-py3 fasta-hamming-enrich-py3.py
 
 # Set automake targets
 bin_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)

@@ -1,10 +1,10 @@
-#!@WHICHPYTHON@
+#!@WHICHPYTHON3@
 
-import copy, random, string, sys
+import copy, random, sys
 # MEME Suite libraries
 sys.path.append('@PYTHONLIBDIR@')
-import alphabet_py3
-import sequence_py3
+import alphabet_py3 as alphabet
+import sequence_py3 as sequence
 
 # altschulEriksonDinuclShuffle.py
 # P. Clote, Oct 2003
@@ -104,7 +104,7 @@ def dinuclShuffle(s, alph = alphabet.dna()):
         prevSymI = symI
     symI = alph.getIndex(s[-1])
     L.append(alph.getSymbol(symI))
-    return string.join(L,"")
+    return "".join(L)
 
 def main():
 
@@ -152,11 +152,11 @@ def main():
             except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-s"):
             i += 1
-            try: seed = string.atoi(sys.argv[i])
+            try: seed = int(sys.argv[i])
             except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-c"):
             i += 1
-            try: copies = string.atoi(sys.argv[i])
+            try: copies = int(sys.argv[i])
             except: print(usage, file=sys.stderr); sys.exit(1)
         elif (arg == "-a"):
             i += 1
