@@ -968,7 +968,6 @@ static double mcast_read_and_score(
       if (start_pos < 0) {
         start_pos = 0;
       }
-
       read_one_fasta_segment_from_reader(
         fasta_reader,
         options->max_chars, 

@@ -845,7 +845,7 @@ sub compare_scores {
 #     1) The current file position or undefined on failure.
 #
 sub systell {
-  return sysseek($_[0], 0, SEEK_CUR) or confess("sysseek (for systell implementation) failed!");
+  return (sysseek($_[0], 0, SEEK_CUR) or confess("sysseek (for systell implementation) failed!"));
 }
 
 #

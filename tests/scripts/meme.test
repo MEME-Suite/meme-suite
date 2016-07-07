@@ -1,5 +1,6 @@
 #!/usr/bin/perl test_driver
-my @objfuns = ('classic', 'cv', 'nz');
+#my @objfuns = ('classic', 'cv', 'nz');
+my @objfuns = ('classic');
 my @datasets = ('crp0', 'adh');
 my $n_basic_dsets = @datasets;
 if (&is_comprehensive()) {

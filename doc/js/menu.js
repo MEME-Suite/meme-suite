@@ -76,7 +76,8 @@ MemeMenu.load = function (e) {
     // unlike the other files this is relative to the html file
     var path_script= document.createElement('script');
     path_script.type= 'text/javascript';
-    path_script.src= MemeMenu.base + 'menu-path.js';
+    //path_script.src= MemeMenu.base + 'menu-path.js';
+    path_script.src= 'js/menu-path.js';
     head.appendChild(path_script);
   }
 

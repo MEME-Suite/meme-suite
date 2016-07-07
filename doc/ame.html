@@ -42,10 +42,23 @@
 
     <!-- Command Line Version Doc -->
     <div style='display:inline' id='man_cmd'>
+      <div class="indent">
+	 <p>The command-line version of AME supports a wide variety of methods for scoring motif enrichment and
+         many methods of testing the scored motif enrichment for significance.  
+         If a set of control sequences is provided, AME determines if each motif is 
+	 enriched in the primary set compared to the control set.
+         If no control sequence set is given, the primary sequences are assumed to be <b>sorted</b> 
+         in decreasing order of 'importance' according to some secondary criterion.  For each motif, 
+         AME determines if the sequences at the top of the list are significantly enriched for matches to it.  
+         With no control sequences, by default AME performs unconstrained partition maximization, 
+         looking for the pair of thresholds (on motif score and the secondary criterion, respectively) 
+         that yields the most significant result. 
+        <p>
+      </div>
       <h3>Input</h3>
       <div class="indent">
         <h4>Sequence File</h4>
-        <p>A collection of (primary) sequences in <a href="fasta-format.html">FASTA</a> format.  
+        <p>A set of (primary) sequences in <a href="fasta-format.html">FASTA</a> format.  
         The sequences must be sorted by <b>increasing</b> value of some secondary
         criterion (e.g., expression level, peak height, fluorescence score).  
         In this documentation, we refer to this secondary criterion as
@@ -89,13 +102,17 @@
             </script>
             <tr>
               <td class="popt">--control</td><td><span class="pdat">control file</span></td>
-              <td>A collection of control sequences in <a href="fasta-format.html">FASTA</a> format.  
+              <td>A set of control sequences in <a href="fasta-format.html">FASTA</a> format.  
                 If a set of control sequences is provided, AME determines if each motif 
-                is enriched in the primary set compared to the control set.
-                AME does this by appending the control sequence set to the primary sequence
-                set and sets <code>--fix-partition</code> to the number of primary sequences.
+                is enriched in the primary set compared to the control set.  
+		With this option, the <b>order</b> of the sequences in the primary and control 
+		sets <b>does not</b> affect the results.
+		Depending on the biological application, the control sequences might be, for example, 
+		randomly chosen genome regions or shuffled sequences (the utility 
+	        <a href=fasta-shuffle-letters.html>fasta-shuffle-letters</a> can be used to create these
+	        from the primary sequences).
               </td>
-              <td></td>
+              <td>The order of the sequences in the primary set matters.</td>
             </tr>
             <tr>
               <td class="popt">--method</td><td><span

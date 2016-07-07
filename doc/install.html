@@ -243,11 +243,12 @@
         exception of Math::CDF which is only needed for a script which
         probably won't be used anyway.</p>
         <p>To install any missing modules simply run Perl's cpan program with
-        the name of the module following. If this is a system installation of
-        Perl you will also need to use sudo.</p>
-        <div class="command_list">sudo cpan Math::CDF</div>
+	  the name of the module following. If this is a system installation of
+	  Perl you will also need to use sudo.
+	  <div class="command_list">sudo cpan Math::CDF</div>
+        </p>
 
-        <p><b>TROUBLESHOOTING:</b> On Linux the Perl modules related to XML
+        <p><b>TROUBLESHOOTING:</b> On Linux, the Perl modules related to XML
         parsing may also require a system library installed. The Debian package
         required is called <code>libexpat1-dev</code> so on Ubuntu and related
         distributions the install command is:</p>
@@ -274,11 +275,15 @@
       <h3 id="prereq_zlib" style="margin-top:10px">zlib</h3>
       <div class="indent">
         <p>The zlib library (<a href="http://www.zlib.net/">http://www.zlib.net/</a>)
-        is used to handle compressed files. It should already be installed on
-        OS X but may be required to be installed on some Linux distributions.</p>
-        <p>On Ubuntu and related distributions it can be installed with the command:</p>
-        <div class="command_list"
-         >sudo apt-get install zlib1g-dev</div>
+        is used to handle compressed files.
+        <p>On Apple computers if <a href="#prereq_macports">MacPorts</a> is
+        installed then the developer required tools can be installed
+        with the command:
+          <div class="command_list">sudo port install zlib</div>
+        </p>
+        <p>On Ubuntu and related distributions it can be installed with the command:
+          <div class="command_list" >sudo apt-get install zlib1g-dev</div>
+        </p>
       </div>
       
       <h3 id="prereq_commonutils" style="margin-top:10px">Assorted Common Utilities</h3>
@@ -313,12 +318,13 @@
          >sudo port install autoconf
           sudo port install automake
           sudo port install libtool</div>
-        <p>Ubuntu and related distributions can use the install commands:</p>
-        <div class="command_list"
-         >sudo apt-get install autoconf
-          sudo apt-get install automake
-          sudo apt-get install libtool</div>
-      </div>
+        <p>Ubuntu and related distributions can use the install commands:
+	  <div class="command_list"
+	   >sudo apt-get install autoconf
+	    sudo apt-get install automake
+	    sudo apt-get install libtool</div>
+	  </div>
+        </p>
 
       <h3 id="prereq_applecmdline" style="margin-top:10px">Installing command-line tools on OS X</h3>
       <div class="indent">
@@ -361,20 +367,24 @@
         from EPS to PNG format.</p>
       </div>
 
-      <h3 id="prereq_mpi">MPI [optional]</h3>
+      <h3 id="prereq_mpi">MPI [recommended]</h3>
       <div class="indent">
-        <p>If you want to run the high-speed, parallel version of MEME you will need an MPI
-          implementation.</p>
-          <p>For MPI, one of the following:</p>
+        <p>If you want to run the high-speed, parallel version of MEME you will need one of
+          the following MPI implementations:</p>
           <ul>
           <li>OpenMPI from <a href="http://www.open-mpi.org/">http://www.open-mpi.org</a></li>
           <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a></li>
           </ul>
         <p>
-        If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
-        to install OpenMPI you would simply use the following command and MacPorts
-        would do all the work:
-        <div class="command_list"> sudo port install openmpi </div>
+	  If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
+	  to install OpenMPI you would simply use the following command and MacPorts
+	  would do all the work:
+	  <div class="command_list"> sudo port install openmpi </div>
+        </p>
+        <p>
+	  Make sure you then execute the command printed out by the install command,
+	  which will look something like:
+	  <div class="command_list"> sudo port select --set mpi openmpi-mp-fortran</div>
         </p>
       </div>
 
@@ -400,8 +410,9 @@
         <a href="http://www.oracle.com/technetwork/java/javase/downloads/index.html"
           >Java downloads</a> website. Linux users can alternatively use the 
         <a href="http://openjdk.java.net/">OpenJDK</a>.</p>
-        <p>Ubuntu and related distributions can use the install command:</p>
-        <div class="command_list">sudo apt-get install default-jdk</div>
+        <p>Ubuntu and related distributions can use the install command:
+          <div class="command_list">sudo apt-get install default-jdk</div>
+        </p>
       </div>
 
       <h3 id="prereq_ant">Apache Ant [for web server or developer only]</h3>
@@ -410,8 +421,14 @@
         code used by the website. Additionally Ant is used to create a list
         of the website files when the developer only <code>bootstrap</code> 
         script is run.</p>
-        <p>Ubuntu and related distributions can use the install command:</p>
-        <div class="command_list">sudo apt-get install ant</div>
+        <p>On Apple computers if <a href="#prereq_macports">MacPorts</a> is
+        installed then the developer required tools can be installed
+        with the command:
+          <div class="command_list">sudo port install apache-ant</div>
+        </p>
+        <p>Ubuntu and related distributions can use the install command:
+          <div class="command_list">sudo apt-get install ant</div>
+        </p>
       </div>
 
       <h3 id="prereq_tomcat">Apache Tomcat (version 7 or higher) [for web server only]</h3>

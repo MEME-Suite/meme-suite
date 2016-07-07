@@ -177,7 +177,7 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"mast"}) {
     print "Creating MAST example\n";
     create_example(
-      ["mast", "-oc", "mast_example_output_files", "adh.meme", "adh.faa"],
+      ["mast", "-oc", "mast_example_output_files", "-dl", "http://www.uniprot.org/uniprot/?query=SEQUENCEID&sort=score", "adh.meme", "adh.faa"],
       "mast_example_output_files", [
         {method => "wget", url => $data."adh.meme"},
         {method => "wget", url => $data."adh.faa"}],

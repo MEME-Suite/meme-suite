@@ -19,7 +19,7 @@ CC = $(MPICC)
 
 bin_PROGRAMS = meme
 meme_LDADD = ../libcommon.la $(LIBXML2_LIBS)
-meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS)
+meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) -DMPI_CMD="${MPI_CMD}"
 
 meme_SOURCES = \
   ../banner.c \

@@ -469,8 +469,25 @@ function make_seq_footer(max_seq_len) {
 function make_seq_row1(max_seq_len, sequence) {
   var ev1, ev2;
   var row = document.createElement("tr");
-  // name
-  add_text_cell(row, sequence.name);
+  var link = data.sequence_dbs[sequence.db].link;
+  // Create name cell, wrapped in link to external DB, wrapped in span.
+  var name = null;
+  if (link == null) {
+    //add_text_cell(row, sequence.name);
+    name = document.createTextNode(sequence.name);
+  } else {
+    //add_cell(row, make_link(sequence.name, link.replace(/SEQUENCEID/, sequence.name)));
+    name = make_link(sequence.name, link.replace(/SEQUENCEID/, sequence.name));
+  }
+  var span = document.createElement("span");
+  if (sequence.comment == "") {
+    span.title = "No description available.";
+  } else {    
+    span.title = sequence.comment;
+  }
+  span.appendChild(name);
+  add_cell(row, span);
+
   // evalue
   if (data.settings.strand_handling != "separate") {
     add_text_cell(row, sequence.score[0].evalue.toExponential(1));
