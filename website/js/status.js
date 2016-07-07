@@ -434,8 +434,20 @@ function create_job_detail_filter(item, inputs, even) {
     text = "!!VALUE!!";
   }
   return create_row(even, item["name"], replace_tokens(text, "!!VALUE!!", input));*/
+  var typeString;
+  if (type == "lt") {
+    typeString = "\u003C";
+  } else if (type == "le") {
+    typeString = "\u2264";
+  } else if (type == "eq") {
+    typeString = "=";
+  } else if (type == "ge") {
+    typeString = "\u2265";
+  } else if (type == "gt") {
+    typeString = "\u003E";
+  }
   
-  return create_row(even, item["name"], replace_tokens(text, "!!FIELD!!", document.createTextNode(field), "!!TYPE!!", type, "!!THRESH!!", thresh));
+  return create_row(even, item["name"], replace_tokens(text, "!!FIELD!!", document.createTextNode(field), "!!TYPE!!", typeString, "!!THRESH!!", thresh));
 }
 
 function create_job_detail_flag(item, inputs, even) {

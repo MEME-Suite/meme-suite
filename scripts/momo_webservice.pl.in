@@ -1,11 +1,11 @@
 #!@WHICHPERL@
 =head1 NAME
 
-ptm_webservice - Run PTM program
+momo_webservice - Run MOMO program
 
 =head1 SYNOPSIS
 
-ptm_webservice [options] [-psm <psm file> 
+momo_webservice [options] [-psm <psm file> 
                             [ -filter_field <encoded field name> 
                               -filter_type lt|lteq|eq|gteq|gt 
                               -filter_thresh <threshold> ]? ]+
@@ -65,7 +65,7 @@ my ($minw, $maxw);
 my $occurs = 5;
 my $single_per_mass = 0; # FALSE
 #status page
-my $status = new StatusPage('PTM', \@ARGV);
+my $status = new StatusPage('MOMO', \@ARGV);
 $status->add_message('Parsing arguments');
 # parse options
 my @arg_errors = ();
@@ -139,18 +139,20 @@ unless ($opts_ok) {
   pod2usage(2);
 }
 
-#TODO put call to actual PTM program here
+#TODO put call to actual MOMO program here
 # Run Purge
-my @ptm_args = ('-oc', '.', '--verbosity', 1);
-push(@ptm_args, '--protein-database', $flank_file) if (defined($flank_file));
-push(@ptm_args, '--min-occurrences', $occurs);
-push(@ptm_args, '--width', $minw);
+my @momo_args = ('-oc', '.', '--verbosity', 1);
+push(@momo_args, '--protein-database', $flank_file) if (defined($flank_file));
+push(@momo_args, '--min-occurrences', $occurs);
+push(@momo_args, '--width', $minw);
 my $filter_string = "$filter_field,$filter_type,$filter_thresh";
-push(@ptm_args, '--filter', $filter_string) if (defined($filter_field));
-push(@ptm_args, '--eliminate-repeats', $eliminate_width);
-push(@ptm_args, '--single-motif-per-mass', 'T') if ($single_per_mass != 0);
-push(@ptm_args, ($psms[0])->{file});
-$status->run(PROG => 'momo', BIN => $bin_dir, ARGS => \@ptm_args);
+push(@momo_args, '--filter', $filter_string) if (defined($filter_field));
+push(@momo_args, '--eliminate-repeats', $eliminate_width);
+push(@momo_args, '--single-motif-per-mass', 'T') if ($single_per_mass != 0);
+for (my $i = 0; $i < scalar(@psms); $i++) {
+  push(@momo_args, ($psms[$i])->{file});
+}
+$status->run(PROG => 'momo', BIN => $bin_dir, ARGS => \@momo_args);
 
 # done
 $status->add_message("Done");

@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>MAKE PTM MOTIFS - MEME Suite</title>
+    <title>MOMO - MEME Suite</title>
     <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
@@ -15,8 +15,8 @@
       <h2>Motif-based sequence analysis tools</h2>
     </div>
     <div class="prog_logo">
-      <img src="images/ptm_icon.png" alt="PTM Logo">
-      <h1>PTM Portal</h1>
+      <img src="images/momo_icon.png" alt="MOMO Logo">
+      <h1>MOMO</h1>
       <h2>Motifs of Post-translational Modifications</h2>
     </div>
     
@@ -31,13 +31,13 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>make-ptm-motifs [options] &lt;PSM file&gt;</code>
+        <code>momo [options] &lt;PSM file&gt;</code>
       </div>
     </div>
 
     <h3>Description</h3>
     <div class="indent">
-       <span class="man blurb" data-id="make-ptm-motifs"></span>
+       <span class="man blurb" data-id="momo"></span>
     </div>
 
     <!-- Command Line Version Doc -->
@@ -58,13 +58,13 @@
       <h3>Output</h3>
       <div class="indent">
 
-        <p>MAKE-PTM-MOTIFS will create a directory, named <code>ptm_out</code> by default.
+        <p>MOMO will create a directory, named <code>momo_out</code> by default.
         Any existing output files in the directory will be overwritten. The
         directory will contain:</p>
         <ul>
-          <li>A file (<code>ptm.txt</code>) containing the PTM motifs in text format.</li>
+          <li>A file (<code>momo.txt</code>) containing the PTM motifs in text format.</li>
 
-          <li>A file (<code>ptm.html</code>) containing the same motifs in HTML format.</li>
+          <li>A file (<code>momo.html</code>) containing the same motifs in HTML format.</li>
 
         <p>The default output directory can be overridden using the
         <span class="popt">--o</span> or <span class="popt">--oc</span> options
@@ -127,8 +127,8 @@
               <td>Only print motif if pattern occurs at least 5 times.</td>
             </tr>
             <script>
-              wropt("all-o", {"ddash": true, "dir": "ptm_out"});
-              wropt("all-oc", {"ddash": true, "dir": "ptm_out"});
+              wropt("all-o", {"ddash": true, "dir": "momo_out"});
+              wropt("all-oc", {"ddash": true, "dir": "momo_out"});
             </script>
             <tr>
               <td class="popt">--protein-database</td><td><span class="popt">protein database file</span></td>
@@ -173,7 +173,7 @@
 
     <h3>Citing</h3>
     <div class="indent">
-      <p>If you use make-ptm-motifs in your research, please cite the following paper:
+      <p>If you use MOMO in your research, please cite the following paper:
     </p>
     </div>
 

@@ -65,7 +65,7 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   
   fprintf(momo_file, "PARAMETERS:\n");
   fprintf(momo_file, "allow clobber: %s\n", (options.allow_clobber ? "true" : "false"));
-  fprintf(momo_file, "psm filename: %s\n", options.psm_filename);
+//  fprintf(momo_file, "psm filename: %s\n", options.psm_filename);
   fprintf(momo_file, "protein database filename: %s\n", options.protein_database_filename);
   fprintf(momo_file, "eliminate-repeats: %s\n", (options.eliminate_repeats ? "true" : "false"));
   fprintf(momo_file, "eliminate repeat width: %d\n", options.eliminate_repeat_width);

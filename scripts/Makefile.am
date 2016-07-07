@@ -152,7 +152,7 @@ WEBSERVICE_SERVICES = \
   mcast_webservice \
   meme-chip_webservice \
   meme_webservice \
-  ptm_webservice \
+  momo_webservice \
   spamo_webservice
 
 #utilities

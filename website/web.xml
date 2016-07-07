@@ -179,8 +179,8 @@
   </servlet>
 
   <servlet>
-    <servlet-name>SubmitPtmJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.servlet.Ptm</servlet-class>
+    <servlet-name>SubmitMomoJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.Momo</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>83886080</max-file-size> <!-- 80MB -->
@@ -351,8 +351,8 @@
   </servlet-mapping>
 
   <servlet-mapping>
-    <servlet-name>SubmitPtmJob</servlet-name>
-    <url-pattern>/tools/ptm</url-pattern>
+    <servlet-name>SubmitMomoJob</servlet-name>
+    <url-pattern>/tools/momo</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>

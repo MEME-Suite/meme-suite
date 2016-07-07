@@ -22,7 +22,7 @@ import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
-public class Ptm extends SubmitJob<Ptm.Data> {
+public class Momo extends SubmitJob<Momo.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
@@ -32,7 +32,7 @@ public class Ptm extends SubmitJob<Ptm.Data> {
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
 
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.ptm");
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.Momo");
 
   protected class Data extends SubmitJob.JobData {
     public String email;
@@ -141,16 +141,16 @@ public class Ptm extends SubmitJob<Ptm.Data> {
     }
   }
 
-  public Ptm() {
-    super("PTM", "PTM");
+  public Momo() {
+    super("MOMO", "MOMO");
   }
 
   @Override
   public void init() throws ServletException {
     super.init();
     // load the template
-    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/ptm.tmpl");
-    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/ptm_verify.tmpl");
+    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/momo.tmpl");
+    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/momo_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     flanks = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     jobDetails = new ComponentJobDetails(cache);

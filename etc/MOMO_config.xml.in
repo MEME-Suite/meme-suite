@@ -1,9 +1,9 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <metadata appName="PTM @SERVICE_VERSION@">
-    <usage>PTM: post-translational modification motifs</usage>
+  <metadata appName="MOMO @SERVICE_VERSION@">
+    <usage>MOMO: post-translational modification motifs</usage>
     <info>
     <![CDATA[
-ptm_webservice [options] [-psm <psm file> 
+momo [options] [-psm <psm file>
                             [ -filter_field <encoded field name> 
                               -filter_type lt|lteq|eq|gteq|gt 
                               -filter_thresh <threshold> ]? ]+
@@ -40,6 +40,6 @@ ptm_webservice [options] [-psm <psm file>
     ]]>
     </info>
   </metadata>
-  <binaryLocation>@SERVICE_DIR@/ptm_webservice</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/momo_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>
