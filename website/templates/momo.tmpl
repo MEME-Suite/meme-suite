@@ -87,7 +87,6 @@
               <tbody id="psm_rows">
               <tr id="psm_main_row">
                 <td><input type="file" name="psm_1" multiple></td>
-<!--                <td><input type="file" name="psm_1" single></td>-->
               </tr>
               </tbody>
             </table>
@@ -98,6 +97,8 @@
               var selectFile = document.getElementsByName("psm_1")[0];
               selectFile.addEventListener('change', function(){firstFileChanged(selectFile)}, false);
               selectFile.addEventListener('change', calculateSummary, false);
+
+              $("momo_form").addEventListener('reset', reloadpage, false);
 
               $("more_psms").addEventListener("click", add_psm, false);
               $("less_psms").addEventListener("click", remove_psm, false);
@@ -170,6 +171,7 @@
               var filter_enable = document.getElementsByName("filter_enable")[0];
               filter_enable.disabled=true;
               filter_enable.addEventListener('change', toggleFilter, false);
+              document.getElementById("reset_btn").addEventListener('click', calculateSummary, false);
             </script>
 
             <h3 class="meme">How many occurrences are required?</h3>

@@ -93,7 +93,7 @@ function updateSummary(summary) {
 }
 
 function calculateSummary() {
-  var summary = [0, 0, 0, 0];
+  var summary = [0, 0];
   var modDict = {}
   
   var filter_enable = document.getElementsByName("filter_enable")[0];
@@ -148,6 +148,7 @@ function remove_psm() {
   if (tbody.rows.length > 1) {
     tbody.deleteRow(-1);
   }
+  calculateSummary();
 }
 
 function toggleFilter() {
@@ -178,25 +179,27 @@ function check() {
 function options_changed() {
   if (!/^\s*5\s*$/.test($("occurs").value)) return true;
   if (!/^\s*7\s*$/.test($("minw").value)) return true;
-  if (!/^\s*7\s*$/.test($("maxw").value)) return true;
+//  if (!/^\s*7\s*$/.test($("maxw").value)) return true;
   if ($("single_per_mass").checked) return true;
-  if (!$("purge_enable").checked) return true;
-  if (!/^\s*150\s*$/.test($("purge").value)) return true;
+  if (!$("eliminate_enable").checked) return true;
+  if (!/^\s*7\s*$/.test($("eliminate_width").value)) return true;
   return false;
 }
 
 function options_reset(evt) {
   $("occurs").value = 5;
   $("minw").value = 7;
-  $("maxw").value = 7;
+//  $("maxw").value = 7;
   $("single_per_mass").checked = false;
-  $("purge_enable").checked = true;
-  var purge = $("purge");
-  purge.disabled = false;
-  purge.value = 150;
+  $("eliminate_enable").checked = true;
+  $("eliminate_width").value = 7;
 }
 
 function fix_reset() {
+}
+
+function reloadpage() {
+  location.reload();
 }
 
 function on_form_submit(evt) {
