@@ -48,7 +48,7 @@ my ($xalph, $incomplete_scores, $niced) = (0, 0, 0); #FALSE
 my @query_names = ();
 my @query_indexes = ();
 #status page
-my $status = new StatusPage('CENTRIMO', \@ARGV);
+my $status = new StatusPage('TOMTOM', \@ARGV);
 $status->add_message('Parsing arguments');
 # parse options
 my @arg_errors = ();
