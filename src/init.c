@@ -842,19 +842,21 @@ void init_meme(
     fprintf(stderr, "<wnsites> must be in range [0..1).\n"); exit(1);
   }
 
-  // check that no sequence too short 
-  if (dataset->min_slength < MIN_W) {
-    fprintf(stderr,
-     "All sequences must be at least %d characters long.  Remove ",
-        MIN_W);
-    fprintf(stderr, "shorter sequences\nand rerun.\n");
-    exit(1);
-  }
-
   // set up globals 
   if (w != 0) { // w specified; set min_w and max_w 
     max_w = min_w = w;
     fprintf(stderr,"w set, setting max and min widths to %d\n",w);
+  }
+
+  // check that no sequence too short 
+  //if (dataset->min_slength < MIN_W) {
+  if (dataset->min_slength < min_w) {
+    fprintf(stderr,
+     "All sequences must be at least %d characters long.  Set -w or -minw or remove ",
+        //MIN_W);
+        min_w);
+    fprintf(stderr, "shorter sequences\nand rerun.\n");
+    exit(1);
   }
 
   // oops model: limit max_w to shortest seq 
