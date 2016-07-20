@@ -1,4 +1,5 @@
-
+from __future__ import with_statement
+from __future__ import print_function
 import copy, string, sys
 import alphabet_py3 as alphabet
 

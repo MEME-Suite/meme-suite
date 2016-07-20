@@ -93,7 +93,7 @@ BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
   dreme \
-  dreme.py3 \
+  dreme_py3 \
   dreme_xml_to_html \
   dreme_xml_to_txt \
   elm2meme \
@@ -235,7 +235,7 @@ fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
   chmod +x $@
 
 # python3 input files
-dreme.py3: dreme.py3.in alphabet_py3.py sequence_py3.py hypergeometric_py3.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
+dreme_py3: dreme_py3.py.in alphabet_py3.py sequence_py3.py hypergeometric_py3.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 fasta-dinucleotide-shuffle-py3: fasta-dinucleotide-shuffle-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION

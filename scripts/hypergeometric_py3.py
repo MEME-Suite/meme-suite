@@ -1,4 +1,4 @@
-#!@WHICHPYTHON@
+#!@WHICHPYTHON3@
 
 import sys, string
 from math import log, exp, pow, floor

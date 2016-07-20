@@ -731,7 +731,7 @@ def re_extend_cores(re_pvalues, ngen, mink, maxk, maxw, log_add_pthresh,
 
     # Pad RE out to maxw evenly on both sides.
     pad = maxw - len(re)
-    left_pad = pad/2
+    left_pad = pad // 2
     right_pad = pad - left_pad
     re = (left_pad * alph.getWildcard()) + re + (right_pad * alph.getWildcard())
 
@@ -1798,7 +1798,7 @@ def main():
         # use dinucleotide-shuffled positive sequences
         if _verbosity >= NORMAL_VERBOSE:
             print("Shuffling positive sequences...")
-        random.seed(seed)               # so repeatable!
+        random.seed(seed,version=2.7)               # so repeatable!
         neg_seqs = [ shuffle.dinuclShuffle(s, alph) for s in pos_seqs ]
 
     # get background frequencies of *negative* sequences for use in output
