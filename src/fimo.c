@@ -788,14 +788,12 @@ static void fimo_score_each_motif(
   }
 
   // Iterate over all motifs (including rev. comp).
+  bool first_motif = true;
   bool need_reset = false;
   int num_motifs = arraylst_size(motifs);
   int num_selected_motifs = get_num_strings(options.selected_motifs);
   int motif_index = 0;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-
-    *num_scanned_sequences = 0;
-    *num_scanned_positions = 0;
 
     MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
     char* motif_id = get_motif_st_id(motif);
@@ -809,6 +807,14 @@ static void fimo_score_each_motif(
         fprintf(stderr, "Skipping motif %s.\n", motif_id);
       }
       continue;
+    }
+
+    // Only count sequences and positions once.
+    if (first_motif) {
+      *num_scanned_sequences = 0;
+      *num_scanned_positions = 0;
+    } else {
+      first_motif = false;
     }
 
     if (verbosity >= NORMAL_VERBOSE) {
@@ -843,7 +849,7 @@ static void fimo_score_each_motif(
     PSSM_T* rev_pssm = NULL;
     fimo_build_pssms(motif, rev_motif, options, bg_freqs, prior_dist, &pos_pssm, &rev_pssm);
 
-    *num_scanned_sequences = 0;
+    //if (first_motif) *num_scanned_sequences = 0;
 
     // Create cisml pattern for this motif.
     PATTERN_T* pattern = allocate_pattern(bare_motif_id, bare_motif_id);
@@ -858,7 +864,7 @@ static void fimo_score_each_motif(
       fasta_reader->go_to_next_sequence(fasta_reader) != FALSE
     ) {
 
-      *num_scanned_positions += fimo_score_sequence(
+      long scanned_positions = fimo_score_sequence(
         options,
         reservoir,
         fasta_reader,
@@ -870,7 +876,10 @@ static void fimo_score_each_motif(
         rev_pssm,
         pattern
       );
-      ++(*num_scanned_sequences);
+      if (first_motif) {
+        ++(*num_scanned_sequences);
+        *num_scanned_positions += scanned_positions;
+      }
 
     }  // All sequences parsed
 
