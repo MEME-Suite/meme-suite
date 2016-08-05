@@ -96,6 +96,7 @@ BUILT_UTILS = \
   fasta-hamming-enrich \
   fasta-make-index \
   fasta-most \
+  fasta-re-match \
   fasta-subsample \
   fasta-unique-names \
   glam2html \
