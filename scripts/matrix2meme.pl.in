@@ -101,6 +101,13 @@ sub print_motif {
   my ($motif, $errors) = matrix_to_intern(
     \%bg, $text, $orient, $num_seqs, $pseudo_total,
     id => $num, url => $url);
+  # Check for errors
+  if (scalar @$errors > 0) {
+    for my $error (@$errors) {
+      print STDERR "$error\n";
+    }
+    die("");
+  }
   $motif->{alt} = intern_to_iupac($motif);
   print STDOUT intern_to_meme($motif, $print_logodds, 1, ($num == 1));
 }
