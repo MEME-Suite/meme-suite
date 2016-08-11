@@ -112,7 +112,8 @@ my $ST_IN_MAST = [
         {ATR => 'name', OPT => $text_re},
         {ATR => 'last_mod_date', VAL => $text_re},
         {ATR => 'seq_count', VAL => $int_re},
-        {ATR => 'residue_count', VAL => $int_re}
+        {ATR => 'residue_count', VAL => $int_re},
+        {ATR => 'link', OPT => $text_re},
       ]}
     ]},
   {ELE => 'sequences', TO => [

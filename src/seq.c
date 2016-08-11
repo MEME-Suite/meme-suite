@@ -10,6 +10,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include <string.h>
+#include "alphabet.h"
 #include "utils.h"
 #include "seq.h"
 
@@ -474,12 +475,15 @@ void remove_flanking_xs
  *  - adding flanking Xs to match START/END states, and
  *  - converting it to an integer format
  *  - computing cumulative GC counts for alphabets with 2 complementary pairs
- *
+ *  - if hard_mask is set, replace lower case characters with wildcard
  * In the integer form, each character in the sequence is replaced by
  * the index of that character in the alphabet. 
  **************************************************************************/
-void prepare_sequence
-  (SEQ_T* sequence, ALPH_T* alph)
+void prepare_sequence (
+    SEQ_T* sequence, 
+    ALPH_T* alph,
+    BOOLEAN_T hard_mask
+)
 {
   int i_seq;        // Index in the sequence.
   int badchar;      // Number of characters converted.
@@ -489,9 +493,13 @@ void prepare_sequence
   badchar = 0;
 
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
+
+    char c = sequence->sequence[i_seq];
     // Convert non-alphabetic characters to ambiguous.
-    if (!alph_is_known(alph, (sequence->sequence)[i_seq])) {
-      fprintf(stderr, "%c -> %c\n", (sequence->sequence)[i_seq], wildcard);
+    if (!alph_is_known(alph, c) || (hard_mask && islower(c)) ) {
+      if (! (hard_mask && islower(c))) {
+        fprintf(stderr, "%c -> %c\n", c, wildcard);
+      }
       (sequence->sequence)[i_seq] = wildcard;
       badchar++;
     }

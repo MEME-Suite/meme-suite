@@ -1071,6 +1071,13 @@ void set_matched_element_start(MATCHED_ELEMENT_T* matched_element, int newstart)
 int get_matched_element_stop(MATCHED_ELEMENT_T* matched_element);
 
 /**********************************************************************
+  set_matched_element_stop
+
+  sets the stop member from a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_stop(MATCHED_ELEMENT_T* element, int newstop);
+
+/**********************************************************************
   set_matched_element_score
 
   Sets the score member in a cisml matched_element object.

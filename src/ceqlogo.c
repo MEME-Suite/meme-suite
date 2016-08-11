@@ -44,6 +44,9 @@
 
 /* ----------------------- Global Types -------------------------------- */
 
+/** Scaling of logo stack height **/
+typedef enum {SHANNON, FREQUENCY} LOGOTYPE;
+
 /** Set of logo line specific parameters */
 typedef struct {
   MATRIX_T* mat;      /* PWM of the logo */
@@ -61,6 +64,7 @@ typedef struct {
   int shift; // shift added to the line's own shift to make it non-negative
   // parameters which will be converted to tokens for substitution
   ALPH_T* alphabet; // alphabet of logo
+  LOGOTYPE logotype;
   double logo_height;
   double logo_width;
   double error_bar_fraction;
@@ -753,7 +757,7 @@ static int LS_comp(const void *lstack1, const void *lstack2) {
   Return Values :
       lstack    : The content of the letter stack is filled.
 */
-static void LS_calc(ARRAY_T* items, ALPH_T* alph, size_t n, bool ssc, LSTACK_T* lstack) {
+static void LS_calc(ARRAY_T* items, ALPH_T* alph, size_t n, LOGOTYPE logotype, bool ssc, LSTACK_T* lstack) {
   int asize, col;
   double sum, stack_height;
   asize = alph_size_core(alph);
@@ -763,7 +767,7 @@ static void LS_calc(ARRAY_T* items, ALPH_T* alph, size_t n, bool ssc, LSTACK_T* 
   for (col = 0, sum = 0; col < asize; col++) sum += get_array_item(col, items);
   if ((sum > 1.0 ? sum - 1.0 : 1.0 - sum) > 0.1) E_system("Motif probabilities do not sum to 1.");
   // Over all letters of the alphabet
-  stack_height = LS_calc_R(items, asize, n, ssc);
+  stack_height = logotype == SHANNON ? LS_calc_R(items, asize, n, ssc) : 1;
   for (col = 0; col < asize; col++) {
     lstack[col].letter = alph_char(alph, col);
     lstack[col].height = get_array_item(col, items) * stack_height;
@@ -964,7 +968,7 @@ static char* EPS_data_token(LP_PARAMS_T* params) {
         str_appendf(data, "MuteColour\n%d DrawTrimBg\n", line->rtrim);
       }
       str_appendf(data, "(%d) startstack\n", pos+1);
-      LS_calc(get_matrix_row(pos, line->mat), params->alphabet, line->snum, params->ssc, lstack);
+      LS_calc(get_matrix_row(pos, line->mat), params->alphabet, line->snum, params->logotype, params->ssc, lstack);
       for (stack_pos = 0; stack_pos < asize; stack_pos++) {
         if (lstack[stack_pos].height <= 0) continue;
         str_appendf(data, " %f (%c) numchar\n", lstack[stack_pos].height, lstack[stack_pos].letter);
@@ -1039,7 +1043,7 @@ static RBTREE_T* EPS_tokens(LP_PARAMS_T* params) {
   rbtree_put(tokens, "$CHARSPERLINE", STR_int(stacks));
   // calculate alphabet specific tokens
   // calculate the bar height
-  rbtree_put(tokens, "$BARBITS", STR_dbl(log2(alph_size_core(params->alphabet))));
+  rbtree_put(tokens, "$BARBITS", params->logotype == SHANNON ? STR_dbl(log2(alph_size_core(params->alphabet))) : STR_dbl(1));
   // calculate if strandedness is referenced, ie 3' and 5' or N terminus and C terminus
   // FIXME this may have to be changed to support other alphabets?
   rbtree_put(tokens, "$LOGOTYPE", (alph_has_complement(params->alphabet) ? "NA" : "AA"));
@@ -1059,7 +1063,7 @@ static RBTREE_T* EPS_tokens(LP_PARAMS_T* params) {
   // Label for x-axis
   rbtree_put(tokens, "$XAXISLABEL", (params->x_axis_label != NULL ? params->x_axis_label : ""));
   // Label for y-axis
-  rbtree_put(tokens, "$YAXISLABEL", (params->y_axis_label != NULL ? params->y_axis_label : "bits"));
+  rbtree_put(tokens, "$YAXISLABEL", (params->y_axis_label != NULL ? params->y_axis_label : params->logotype == SHANNON ? "bits" : "frequency"));
   // Toggles small sample correction : "true" or "false"
   rbtree_put(tokens, "$SSC", STR_bool(params->ssc));
   // Toggles y-axis: "true" or "false"
@@ -1439,7 +1443,7 @@ static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
   LP_PARAMS_T *p;
   INPUT_T *c;
   char *file;
-  char *optstring = "-o:c:e:f:h:w:n:t:d:x:y:p:i::m:s:rlSBEONXY";
+  char *optstring = "-o:c:e:f:h:w:n:t:d:x:y:p:i::m:s:rlFSBEONXY";
   struct option longopts[] = {
     {"test", no_argument, NULL, '*'},
     {NULL, 0, NULL, 0} //boundary indicator
@@ -1465,6 +1469,7 @@ static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
       case 'c': p->tic_bits = num_arg("-c", optarg, 0.1, 4.3); break;
       case 'e': p->error_bar_fraction = num_arg("-e", optarg, 0.01, 1.0); break;
       case 'f': o->format = optarg; break; // EPS or PNG
+      case 'F': p->logotype = FREQUENCY; break; // create a frequency logo
       case 'h': p->logo_height = num_arg("-h", optarg, 0.01, 100.0); break;
       case 'w': p->logo_width = num_arg("-w", optarg, 0.01, 100.0); break;
       case 't': LP_set_title(p, optarg); break;

@@ -464,12 +464,14 @@ BOOLEAN_T get_next_data_line_from_wiggle(
   size_t *start,
   size_t *step,
   size_t *span,
-  double *value
+  double *value,
+  BOOLEAN_T *found_format_line
 ) {
 
   char *line = NULL;
   BOOLEAN_T done_looking = FALSE;
   BOOLEAN_T found_data = FALSE;
+  *found_format_line = FALSE;
 
   // Save current reader state
   INPUT_FMT_T prev_format = reader->format;
@@ -509,7 +511,7 @@ BOOLEAN_T get_next_data_line_from_wiggle(
       // If it's a new sequence we should just back up
       // and return FALSE since no more data blocs are
       // available for this sequence.
-      
+      *found_format_line = TRUE;
       parse_wiggle_format_line(reader, line);
 
       // Check to see if we've reached a new sequence 
@@ -539,6 +541,16 @@ BOOLEAN_T get_next_data_line_from_wiggle(
         reader->chrom = strdup(prev_chrom);
         found_data = FALSE;
         done_looking = TRUE;
+      }
+      else {
+        // Must be updating the step or span
+        if (*chrom) {
+          myfree(*chrom);
+        }
+        *chrom = strdup(reader->chrom);
+        *step = reader->step;
+        *span = reader->span;
+        reader->prev_line_position = save_pos;
       }
     }
     else {

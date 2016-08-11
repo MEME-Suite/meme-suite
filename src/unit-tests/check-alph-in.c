@@ -132,7 +132,6 @@ START_TEST(test_read_alphabet_from_file) {
         "Complement of %c does not match expected: %d != %d", 
         alphabet->symbols[i], expected_complement[i], alphabet->complement[i]);
   }
-  ck_assert_uint_eq(13, alphabet->wildcard);
 
   uint8_t expected_encode[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, /* control chars */
@@ -308,7 +307,6 @@ START_TEST(test_read_rna_alphabet_from_file) {
         "Complement of %c at index %d was %d but %d was expected", 
         alphabet->symbols[i], i, alphabet->complement[i], expected_complement[i]);
   }
-  ck_assert_uint_eq(5, alphabet->wildcard);
 
   uint8_t expected_encode[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, /* control chars */
@@ -488,7 +486,6 @@ START_TEST(test_read_dna_alphabet_from_file) {
         "Complement of %c at index %d was %d but %d was expected", 
         alphabet->symbols[i], i, alphabet->complement[i], expected_complement[i]);
   }
-  ck_assert_uint_eq(5, alphabet->wildcard);
 
   uint8_t expected_encode[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, /* control chars */
@@ -677,7 +674,6 @@ START_TEST(test_read_dna_alphabet_from_motif) {
         "Complement of %c at index %d was %d but %d was expected", 
         alphabet->symbols[i], i, alphabet->complement[i], expected_complement[i]);
   }
-  ck_assert_uint_eq(5, alphabet->wildcard);
 
   uint8_t expected_encode[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, /* control chars */

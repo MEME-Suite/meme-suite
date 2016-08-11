@@ -152,34 +152,34 @@
       shorter than one or more of the motifs are skipped.</p>
     </div>
     <div class="pop_content" id="pop_pos_pvalue">
-      <p>The position p-value of a match is the probability of a single random
+      <p>The position <i>p</i>-value of a match is the probability of a single random
       subsequence of the length of the motif <a 
         href="javascript:help_refine('pop_pos_score')">scoring</a> at least as
       well as the observed match.</p>
     </div>
     <div class="pop_content" id="pop_seq_pvalue">
-        <p>The sequence p-value of a score is defined as the probability of a
+        <p>The sequence <i>p</i>-value of a score is defined as the probability of a
         random sequence of the same length containing some match with as good or
         better a <a href="javascript:help_refine('pop_pos_score')">score</a>.</p>
     </div>
     <div class="pop_content" id="pop_seq_comb_pvalue">
-        <p>The combined p-value of a sequence measures the strength of the match
+        <p>The combined <i>p</i>-value of a sequence measures the strength of the match
         of the sequence to all the motifs and is calculated by</p>
         <ol>
           <li>finding the <a href="javascript:help_refine('pop_pos_score')">score</a>
           of the single best match of each motif to the sequence (best matches
           may overlap),</li>
-          <li>calculating the <a href="javascript:help_refine('pop_seq_pvalue')"
-            >sequence p-value</a> of each score,</li>
-          <li>forming the product of the p-values,</li>
-          <li>taking the p-value of the product.</li>
+          <li>calculating the <a href="javascript:help_refine('pop_seq_pvalue')">sequence <i>p</i>-value</a> 
+          of each score,</li>
+          <li>forming the product of the <i>p</i>-values,</li>
+          <li>taking the <i>p</i>-value of the product.</li>
         </ol>
     </div>
     <div class="pop_content" id="pop_sequence_evalue">
-      <p>The E-value of a sequence is the expected number of sequences in a
+      <p>The <i>E</i>-value of a sequence is the expected number of sequences in a
       random database of the same size that would match the motifs as well as
       the sequence does and is equal to the <a
-        href="javascript:help_refine('pop_seq_comb_pvalue')">combined p-value</a> of
+        href="javascript:help_refine('pop_seq_comb_pvalue')">combined <i>p</i>-value</a> of
       the sequence times the number of sequences in the database.</p>
     </div>
 
@@ -307,7 +307,9 @@
             string += '<p>Each of the following ' + data.sequences.length + ' sequences has an <i>E</i>-value less than\n';
             string += data.settings.max_seq_evalue + '.<br />\n';
             string += 'The motif matches shown have a position <i>p</i>-value less than ' + data.settings.max_weak_pvalue + '.<br />\n';
-            string += '<b>Click on the arrow</b> (&#8615;) next to the <i>E</i>-value to view more information about a sequence.</p>\n';
+            string += '<b>Hover the cursor</b> over the sequence name to view more information about a sequence.<br />\n';
+            string += '<b>Hover the cursor</b> over a motif for more information about the match.<br />\n';
+            string += '<b>Click on the arrow</b> (&#8615;) next to the <i>E</i>-value to see the sequence surrounding each match.</p>\n';
           }
           document.write(string);
         </script>
@@ -420,7 +422,7 @@
           <td id="opt_remove_correlated"></td>
         </tr>
         <tr>
-          <th>Max Sequence E-value</th>
+          <th>Max Sequence <i>E</i>-value</th>
           <td id="opt_seq_evalue"></td>
         </tr>
         <tr>

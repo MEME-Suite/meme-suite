@@ -48,7 +48,8 @@ BOOLEAN_T get_next_data_line_from_wiggle(
   size_t *start,
   size_t *step,
   size_t *span,
-  double *value
+  double *value,
+  BOOLEAN_T *found_format_line
 );
 
 /******************************************************************************

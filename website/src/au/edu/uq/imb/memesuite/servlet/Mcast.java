@@ -5,6 +5,7 @@ import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
+import au.edu.uq.imb.memesuite.db.SequencePrior;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -38,20 +39,20 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     public String description;
     public MotifDataSource motifs;
     public SequenceInfo sequences;
+    public SequencePrior priors;
     public double motifPv;
     public int maxGap;
     public double outputEv;
-    public double pseudocount;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
       out.property("motifs", motifs);
       out.property("sequences", sequences);
+      out.property("priors", priors);
       out.property("motifPv", motifPv);
       out.property("maxGap", maxGap);
       out.property("outputEv", outputEv);
-      out.property("pseudocount", pseudocount);
       out.endObject();
     }
 
@@ -88,7 +89,10 @@ public class Mcast extends SubmitJob<Mcast.Data> {
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
       }
-      addArgs(args, "-bgweight", pseudocount);
+      if (priors != null) {
+        addArgs(args, "-psp", priors.getPriorsName());
+        addArgs(args, "-prior-dist", priors.getPriorsDistName());
+      }
       addArgs(args, "-motif_pvthresh", motifPv);
       addArgs(args, "-max_gap", maxGap);
       addArgs(args, "-output_evthresh", outputEv);
@@ -201,9 +205,8 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     if (data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
     data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
+    data.priors = sequences.getPrior(request);
     // get the advanced options
-    data.pseudocount = WebUtils.paramNumber(feedback, "pseudocount",
-        request, "pseudocount", 0.0, null, 4.0);
     data.motifPv = WebUtils.paramNumber(feedback, "motif p-value",
         request, "motif_pv", 0.0, 1.0, 0.0005);
     data.maxGap = WebUtils.paramInteger(feedback, "max gap between hits",

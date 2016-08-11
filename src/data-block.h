@@ -70,6 +70,11 @@ void set_num_read_into_data_block(DATA_BLOCK_T *data_block, size_t num_read);
 char *get_sequence_from_data_block(DATA_BLOCK_T *data_block);
 
 /******************************************************************************
+  * This function sets the sequence string in a data_block
+ *****************************************************************************/
+void set_sequence_in_data_block(DATA_BLOCK_T *data_block, char* seq);
+
+/******************************************************************************
  * This function sets a single prior from a data block.
  *****************************************************************************/
 void set_prior_in_data_block(DATA_BLOCK_T *data_block, double prior);

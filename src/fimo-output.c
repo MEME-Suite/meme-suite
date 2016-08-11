@@ -18,21 +18,25 @@ void print_site_as_text(
   static BOOLEAN_T print_header = TRUE;
 
   if (print_header) {
-    fprintf(stdout, "#pattern name");
-    fprintf(stdout, "\tsequence name");
-    fprintf(stdout, "\tstart");
-    fprintf(stdout, "\tstop");
-    fprintf(stdout, "\tstrand");
-    fprintf(stdout, "\tscore");
-    fprintf(stdout, "\tp-value");
-    //fprintf(stdout, "\tq-value");
-    fprintf(stdout, "\tmatched sequence\n");
+    fprintf(
+      stdout, 
+      "#pattern name"
+      "\tsequence name"
+      "\tstart"
+      "\tstop"
+      "\tstrand"
+      "\tscore"
+      "\tp-value"
+      "\tq-value"
+      "\tmatched sequence\n"
+      );
     print_header = FALSE;
   }
 
   PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
   char *motif_name = get_pattern_name(pattern);
   char *seq_name = get_scanned_sequence_name(scanned_seq);
+  char *seq = get_matched_element_sequence(match);
   int start = get_matched_element_start(match);
   int stop = get_matched_element_stop(match);
   if (stop < start) {
@@ -48,7 +52,7 @@ void print_site_as_text(
     get_matched_element_strand(match),
     get_matched_element_score(match),
     get_matched_element_pvalue(match),
-    get_matched_element_sequence(match)
+    seq ? seq : ""
   );
 }
 

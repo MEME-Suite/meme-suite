@@ -274,6 +274,7 @@ public class AlphParser {
     Matcher m;
     lineNo++;
     line = stripComments(line);
+    if ("".equals(line)) return;
     if ((m = HEADER_RE.matcher(line)).matches()) {
       parseHeader(parseNameOrError(m.group(1)), m.group(2));
     } else if ((m = CORE_PAIR_RE.matcher(line)).matches()) {

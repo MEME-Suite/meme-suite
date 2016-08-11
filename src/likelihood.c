@@ -81,7 +81,7 @@ double get_log_sig(
         column of a motif.  Stores results in model.
                 model->rentropy
                 model->rel
-                model->logev
+                model->logev (Classic mode only)
                 model->ic
 */
 /**********************************************************************/

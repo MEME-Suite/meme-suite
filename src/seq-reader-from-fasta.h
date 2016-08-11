@@ -37,5 +37,30 @@ BOOLEAN_T parse_genomic_coordinates_helper(
   int * end_ptr           // end position of sequence (chr:\d+-(\d+))
 );
 
+/****************************************************************************
+ * Read raw sequence until a new sequence is encountered or too many letters
+ * are read.
+ *
+ * Return: Was the sequence read completely?
+ ****************************************************************************/
+BOOLEAN_T read_raw_sequence_from_reader(
+   DATA_BLOCK_READER_T *fasta_reader, // Sequence source
+   unsigned int max_chars, // Maximum chars in raw_sequence.
+   char* raw_sequence // Pre-allocated sequence.
+);
+
+/****************************************************************************
+ * Read up to max_chars letters of one sequence from a DATA_BLOCK_T readder
+ * and copy them in to the raw sequence in the SEQ_T object starting at the
+ * given buffer offset. 
+ ****************************************************************************/
+void read_one_fasta_segment_from_reader(
+   DATA_BLOCK_READER_T *reader,
+   size_t max_size,
+   size_t offset,
+   SEQ_T *sequence
+);
+
+
 size_t get_current_pos_from_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
 #endif

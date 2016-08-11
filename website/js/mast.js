@@ -4,34 +4,56 @@ var sequences = null;
 
 function register_component(id, element, controler) {
   "use strict";
-  if (id == "motifs") {
+  if (id == "alphabet") {
+    alphabet = controler;
+    element.addEventListener("alphabet_changed", function (e) {
+      if (sequences != null) sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
+    }, false);
+  } else if (id == "motifs") {
     motifs = controler;
+    element.addEventListener("motifs_loaded", function() {
+      if (sequences != null) {
+        sequences.set_expected_alphabet(motifs.get_alphabet());
+      }
+    }, false);
   } else if (id == "sequences") {
     sequences = controler;
+    if (motifs != null) {
+      sequences.set_expected_alphabet(motifs.get_alphabet());
+    }
   }
 }
 
 function check() {
   "use strict";
-  var seq_alphabet, translate_dna;
+  var alphs = null, seq_alphabet, translate_dna;
+  if (alphabet != null) {
+    alphs = alphabet.get_alphabets();
+  }
   translate_dna = $("translate_dna").checked;
   if (motifs == null || sequences == null) {
     alert("A Javascript error occurred - please try clearing the cache and refreshing the page." +
         " If the problem persists then contact the support email for a solution.");
     return false;
   }
-  if (!motifs.check()) return false;
-  if (translate_dna && AlphStd.PROTEIN.equals(motifs.get_alphabet())) {
-    alert("Please provide protein motifs when using the translate DNA option.");
-    return false;
+  if (motifs != null) {
+    if (!motifs.check(alphs, alphabet != null && alphabet.get_alphabets() != null)) return false;
+    if (alphs == null) alphs = motifs.get_alphabets();
   }
-  if (!sequences.check(translate_dna ? null : motifs.get_alphabets())) return false;
   if (translate_dna) {
+    if (!AlphStd.PROTEIN.equals(motifs.get_alphabet())) {
+      alert("Please provide protein motifs when using the translate DNA option.");
+      return false;
+    }
     var seq_alphabets = sequences.get_alphabets();
-    if (translate_dna && seq_alphabets != null && AlphabetUtil.any_equal(seq_alphabets, [AlphStd.DNA, AlphStd.RNA])) {
+    if (seq_alphabets != null && !AlphabetUtil.any_equal(seq_alphabets, [AlphStd.DNA, AlphStd.RNA])) {
       alert("Please provide DNA or RNA sequences when using the translate DNA option.");
       return false;
     }
+  }
+  else if (sequences != null) {
+    if (!sequences.check(alphs)) return false;
+    if (alphs == null) alphs = sequences.get_alphabets();
   }
   if (!check_job_details()) return false;
   if (!check_num_value("sequence E-value threshold", "seq_evalue", 0, null, 10)) return false;

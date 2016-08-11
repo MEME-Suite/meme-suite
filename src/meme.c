@@ -70,7 +70,6 @@
 #include "display_globals.h"
 #include "string-builder.h"
 
- // FIXME ??? 
 #ifndef PARALLEL
 #define mpMyID() 0
 #endif
@@ -209,6 +208,7 @@ int main(
   }
 
   // Find a concept and erase it loop 
+  BOOLEAN classic = (dataset->objfun==Classic); // Classic meme
   for (imotif=1; imotif<=nmotifs; imotif++) {
     S_POINT *s_points = NULL; // array of starting points 
     int i_start; // index in s_points 
@@ -278,6 +278,11 @@ int main(
       // Keep track of the total number of EM iterations. 
       iter += model->iter;
 
+      // Adjust the p-value by the number of tests and store in E-value of model.
+      if (!classic) {
+        model->logev = model->logpv + log(n_starts);
+      }
+
       // If requested, print the final MEME site predictions (for the "best"
       // starting point after EM has been completed)...
       // Retrieve the array of sites predicted by the model:
@@ -290,7 +295,7 @@ int main(
         print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
         double sig = model->logev;
         fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", sig);
-      } 
+      }
 
       /* store model as a candidate for best model;
          save model if best so far */
@@ -323,11 +328,6 @@ int main(
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past few sites\n", mpMyID()); fflush(stderr);
 #endif 
-
-    // Set the E-value of the model to the unbiased p-value.
-//FIXME
-//fprintf(stderr, "SELECTION pv: %g FINAL pv: %g CONS: %s\n", exp(model->logev), exp(model->logpv), model->cons);
-    if (dataset->objfun==NZ || dataset->objfun==CV || dataset->objfun==LL) model->logev = model->logpv;
 
     /* quit if model fails E-value test */
     if (model->logev > log(dataset->evt)) break;
@@ -378,7 +378,7 @@ int main(
 #ifdef PARALLEL
       // use stop_time from process 0 to avoid it stopping while others continue
 #ifdef DEBUG_PARALLEL
-      fprintf(stderr, "%d: time broadcast size %d\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
+      fprintf(stderr, "%d: time broadcast size %lu\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
 #endif 
       mpBroadcast((void *)&stop_time, sizeof(stop_time), 0);
 #ifdef DEBUG_PARALLEL
@@ -734,7 +734,7 @@ static bool save_candidate(
   }
 
   // save the results if best so far for this width.
-  // Break ties on significance using LLR.
+  // Break ties on significance using LLR except in classic mode.
   if (
     (sig < candidates[w].sig)
     || (!classic && sig == candidates[w].sig && llr > candidates[w].llr) ) {

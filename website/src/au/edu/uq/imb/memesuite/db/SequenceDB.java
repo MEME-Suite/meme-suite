@@ -26,11 +26,12 @@ public class SequenceDB implements SequenceInfo {
   private long maxLen;
   private double avgLen;
   private double stdDLen;
+  private int priorCount;
 
   public SequenceDB(String listingName, String listingDescription,
       long id, AlphStd alphabet, long edition, String version,
       String description, String fileSeq, String fileBg, long sequenceCount,
-      long totalLen, long minLen, long maxLen, double avgLen, double stdDLen) {
+      long totalLen, long minLen, long maxLen, double avgLen, double stdDLen, int priorCount) {
     this.listingName = listingName;
     this.listingDescription = listingDescription;
     this.id = id;
@@ -46,6 +47,7 @@ public class SequenceDB implements SequenceInfo {
     this.maxLen = maxLen;
     this.avgLen = avgLen;
     this.stdDLen = stdDLen;
+    this.priorCount = priorCount;
   }
 
   public String getListingName() {
@@ -118,6 +120,10 @@ public class SequenceDB implements SequenceInfo {
   @Override
   public double getStandardDeviationLength() {
     return stdDLen;
+  }
+
+  public int getPriorCount() {
+    return priorCount;
   }
 
   @Override

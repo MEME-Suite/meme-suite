@@ -2298,6 +2298,16 @@ int get_matched_element_stop(MATCHED_ELEMENT_T* element) {
 }
 
 /**********************************************************************
+  set_matched_element_stop
+
+  sets the stop member from a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_stop(MATCHED_ELEMENT_T* element, int newstop) {
+  assert(element != NULL);
+  element->stop = newstop;
+}
+
+/**********************************************************************
   set_matched_element_score
 
   Sets the score member in a cisml matched_element object.
@@ -2470,7 +2480,7 @@ void set_matched_element_sequence(MATCHED_ELEMENT_T* element, char *seq) {
   if (element->sequence != NULL) {
     myfree(element->sequence);
   }
-  element->sequence = strdup(seq);
+  element->sequence = strndup(seq, abs(element->stop - element->start) + 1);
 
 }
 

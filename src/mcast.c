@@ -30,7 +30,6 @@
 #include "heap.h"
 #include "io.h"
 #include "log-hmm.h"
-#include "mcast-html.h"
 #include "mcast-match.h"
 #include "mhmm.h"
 #include "mhmms.h"
@@ -60,6 +59,7 @@ const int IGNORE_QUERY_LENGTH = 1;
 typedef struct mcast_options {
 
   BOOLEAN_T allow_clobber; // Allow overwritting of files in output directory.
+  BOOLEAN_T hard_mask; // Convert nucleotides in lower case to wildcard.
   BOOLEAN_T parse_genomic_coord; // Parse genomic coord. from seq. headers.
   BOOLEAN_T use_synth; // Generate synthetic sequence if needed to calc. E-values.
   BOOLEAN_T text_only; // Don't generate XML/HTML
@@ -101,6 +101,7 @@ static void process_command_line(
 
   // Set default values for command line arguments
   options->allow_clobber = TRUE;
+  options->hard_mask = FALSE;
   options->motif_format = MEME_FORMAT;
   options->parse_genomic_coord = FALSE;
   options->text_only = FALSE;
@@ -125,9 +126,7 @@ static void process_command_line(
 
   cmdoption const mcast_options[] = {
     {"bgfile", REQUIRED_VALUE},
-    {"bgweight", REQUIRED_VALUE},
     {"max-gap", REQUIRED_VALUE},
-    {"max-ratio", REQUIRED_VALUE}, // FIXME CEG
     {"max-stored-scores", REQUIRED_VALUE},
     {"motif-pthresh", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
@@ -139,6 +138,7 @@ static void process_command_line(
     {"psp", REQUIRED_VALUE},
     {"prior-dist", REQUIRED_VALUE},
     {"alpha", REQUIRED_VALUE},
+    {"hardmask", NO_VALUE},
     {"synth", NO_VALUE},
     {"seed", REQUIRED_VALUE},
     {"text", NO_VALUE},
@@ -154,35 +154,39 @@ static void process_command_line(
     "Usage: mcast [options] <query> <database>\n"
      "\n"
      "  --alpha <value>               The fraction of all TF binding sites that are binding sites\n"
-     "                                  for the TF of interest. Used in the calculation of PSP. (default 1.0)\n"
+     "                                  for the TF of interest. Used in the calculation of PSP.\n"
+     "                                  (default 1.0)\n"
      "  --bgfile <file>               File containing n-order Markov background model\n"
-     "  --max-gap <value>             Maximum allowed distance between adjacent hits\n"
+     "  --hardmask                    Nucleotides in lower case will be converted to 'N' \n"
+     "                                   preventing them from being considred in motif matches\n"
+     "  --max-gap <value>             Maximum allowed distance between adjacent hits;\n"
      "                                  (default = 50)\n"
-     "  --max-stored-scores <value>   Maximum number of matches that will be stored in memory\n"
+     "  --max-stored-scores <value>   Maximum number of matches that will be stored in memory;\n"
      "                                  (default=100000)\n"
-     "  --motif-pthresh <value>       p-value threshold for motif hits\n"
-     "                                  (default = 0.0005).\n"
+     "  --motif-pthresh <value>       p-value threshold for motif hits; (default = 0.0005).\n"
      "  --o <output dir>              Name of output directory. Existing files will not be\n"
-     "                                  overwritten (default=mcast_out)\n"
+     "                                  overwritten. (default=mcast_out)\n"
      "  --oc <output dir>             Name of output directory. Existing files will be\n"
      "                                  overwritten.\n"
-     "  --output-ethresh <value>      Print only results with E-values less than <value>\n"
+     "  --output-ethresh <value>      Print only results with E-values less than <value>.\n"
      "                                  (default = 10.0).\n"
-     "  --output-pthresh <value>      Print only results with p-values less than <value>\n"
+     "  --output-pthresh <value>      Print only results with p-values less than <value>.\n"
      "                                  (default: not used).\n"
-     "  --output-qthresh <value>      Print only results with q-values less than <value>\n"
+     "  --output-qthresh <value>      Print only results with q-values less than <value>./\n"
      "                                  (default: not used).\n"
-     "   --parse-genomic-coord        Parse genomic coord. found in sequence headers\n"
-     "   --psp <value>                File containing position specific priors (default none)\n"
-     "   --prior-dist <value>         File containing distribution of position specific priors (default none)\n"
-     "    --synth                     Use synthetic scores for distribution\n"
-     "    --seed <value>              Use this seed for the generation of synthetic sequences which are in\n"
-     "                                  turn used to create synthetic scores; default: 42\n"
-     "    --text                      Plain text output only\n"
-     "    --transfac                  Motif file is in TRANSFAC format (default: MEME format)\n"
-     "    --verbosity <valu           Verbosity of error messagess, with <value> in the range 0-5.\n"
+     "  --parse-genomic-coord         Parse genomic coord. found in sequence headers\n"
+     "  --psp <value>                 File containing position specific priors; (default none)\n"
+     "  --prior-dist <value>          File containing distribution of position specific priors;\n"
+     "                                  (default none)\n"
+     "  --synth                       Use synthetic scores for distribution\n"
+     "  --seed <value>                Use this seed for the generation of synthetic sequences\n"
+     "                                  which are in turn used to create synthetic scores.\n"
+     "                                  (default: 42)\n"
+     "  --text                        Plain text output only\n"
+     "  --transfac                    Motif file is in TRANSFAC format. (default: MEME format)\n"
+     "  --verbosity <value>           Verbosity of error messagess, with <value> in the range 0-5;\n"
      "                                  (default = 3).\n"
-     "    --version                   Print version and exit.\n";
+     "  --version                     Print version and exit.\n";
 
   // Parse the command line.
   while (1) { 
@@ -203,6 +207,8 @@ static void process_command_line(
     // Assign the parsed value to the appropriate variable
     if (strcmp(option_name, "bgfile") == 0) {
       options->bg_filename = option_value;
+    } else if (strcmp(option_name, "hardmask") == 0) {
+      options->hard_mask = TRUE;
     } else if (strcmp(option_name, "max-gap") == 0) {
       options->max_gap = atoi(option_value);
       if (options->max_gap < 0) {
@@ -359,6 +365,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->allow_weak_motifs = TRUE;
   scan_options->beta = 4.0;
   scan_options->egcost = 1;
+  scan_options->hard_mask = mcast_options->hard_mask;
   scan_options->max_gap = mcast_options->max_gap;
   scan_options->max_gap_set = TRUE;
   scan_options->motif_pthresh = mcast_options->motif_pthresh;
@@ -649,6 +656,8 @@ static double mcast_read_and_score(
   double min_pvalue_discarded = 1.0; // Threshold of scores to retain.
 
   // Allocate memory.
+  // Note these are GLOBALS decared in mhmmscan.c however 
+  // I have no idea why it was done this way...
   complete_match = allocate_match();
   partial_match = allocate_match();
 
@@ -681,7 +690,7 @@ static double mcast_read_and_score(
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence, log_hmm->alph);
+    prepare_sequence(sequence, log_hmm->alph, options->hard_mask);
 
     // Compute the motif scoring matrix.
     MATRIX_T* motif_score_matrix = NULL;
@@ -771,6 +780,7 @@ static double mcast_read_and_score(
       int span = get_end_match(partial_match) - get_start_match(partial_match) + 1;
       int nhits = get_nhits(partial_match);
       char *seq_name = get_seq_name(sequence);
+      size_t seq_length = get_seq_length(sequence);
       //
       // Save the score and sequence length.  Keep track of maximum length
       // and smallest score.
@@ -846,7 +856,7 @@ static double mcast_read_and_score(
         // Find all the motif hits in the match
         int i_match = 0;
         int start_match = get_start_match(partial_match);
-        int end_match = get_end_match(partial_match) + 1;
+        int end_match = get_end_match(partial_match);
         for (i_match = start_match; i_match < end_match; i_match++) {
 
           int i_state = get_trace_item(i_match, partial_match);
@@ -855,7 +865,7 @@ static double mcast_read_and_score(
           // Are we at the start of a motif?
           if (this_state->type == START_MOTIF_STATE) {
             char *motif_id = get_state_motif_id(FALSE, this_state);
-            int start = seq_offset + i_match + 1;
+            int start = seq_offset + i_match - 1; // subtract 1 to account for the X added at the front of the sequence
             int stop = start + this_state->w_motif - 1;
             char strand = get_strand(this_state);
             double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
@@ -880,23 +890,39 @@ static double mcast_read_and_score(
 
         // Extract the matched sub-sequence
         // from the full sequence.
+        const int preferred_flank_size = 10;
         int match_length = end_match - start_match + 1;
         char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
-        strncpy(match_seq, raw_seq + start_match - 1, match_length);
-        match_seq[match_length] = 0;
-
+        strncpy(match_seq, raw_seq + start_match, match_length);
+        match_seq[match_length] = '\0';
+        // adjust the length to avoid the X at the start
+        int lflank_length = ((start_match - 1) >= preferred_flank_size ? preferred_flank_size : (start_match - 1));
+        char* lflank_seq = mm_malloc((lflank_length + 1) * sizeof(char));
+        strncpy(lflank_seq, raw_seq + (start_match - lflank_length), lflank_length);
+        lflank_seq[lflank_length] = '\0';
+        // adjust the length to avoid the X at the end
+        int rflank_length = ((seq_length - end_match - 2) >= preferred_flank_size ? preferred_flank_size : (seq_length - end_match - 2));
+        char* rflank_seq = mm_malloc((rflank_length + 1) * sizeof(char));
+        strncpy(rflank_seq, raw_seq + (end_match + 1), rflank_length); 
+        rflank_seq[rflank_length] = '\0';
         // Build the mcast match object
         set_mcast_match_seq_name(mcast_match, seq_name);
+        set_mcast_match_seq_length(mcast_match, seq_length - 2); // subtract 2 to account for the Xs added at the ends of the sequence
+        set_mcast_match_seq_start(mcast_match, seq_offset);
         set_mcast_match_sequence(mcast_match, match_seq);
+        set_mcast_match_lflank(mcast_match, lflank_seq);
+        set_mcast_match_rflank(mcast_match, rflank_seq);
         // Add the minimum score back into the viterbi score
         set_mcast_match_score(mcast_match, viterbi_score + options->dp_thresh);
         set_mcast_match_pvalue(mcast_match, pvalue);
         set_mcast_match_gc(mcast_match, gc);
         set_mcast_match_gc_bin(mcast_match, gc_bin);
-        set_mcast_match_start(mcast_match, seq_offset + start_match);
-        set_mcast_match_stop(mcast_match, seq_offset + end_match);
+        set_mcast_match_start(mcast_match, seq_offset + start_match - 1); // subtract 1 to account for the X added at the front of the sequence
+        set_mcast_match_stop(mcast_match, seq_offset + end_match - 1); // subtract 1 to account for the X added at the front of the sequence
         add_node_heap(mcast_match_heap, mcast_match);
         myfree(match_seq);
+        myfree(lflank_seq);
+        myfree(rflank_seq);
 
         int num_nodes = get_num_nodes(mcast_match_heap);
         int max_nodes = get_max_size(mcast_match_heap);
@@ -942,7 +968,6 @@ static double mcast_read_and_score(
       if (start_pos < 0) {
         start_pos = 0;
       }
-
       read_one_fasta_segment_from_reader(
         fasta_reader,
         options->max_chars, 
@@ -1167,6 +1192,9 @@ double get_min_max_pvalue(
  * This function writes out the MCAST results as XML, text, gff, and HTML.
 ******************************************************************************/
 static void mcast_print_results(
+  int argc,
+  char **argv,
+  time_t *start,
   SCORE_SET *score_set, 
   EVD_SET evd_set,
   int num_matches,
@@ -1176,10 +1204,11 @@ static void mcast_print_results(
   MOTIF_T *motifs,
   int num_seqs,
   double duration,
+  MCAST_OPTIONS_T *mcast_options,
   MHMMSCAN_OPTIONS_T *options 
 ) {
 
-  BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
+  bool stats_available = evd_set.n > 0 ? TRUE : FALSE;
 
   if (!options->text_only) {
     // Create output directory
@@ -1204,15 +1233,26 @@ static void mcast_print_results(
 
   // Output HTML
   mcast_print_results_as_html(
-    mcast_matches, 
-    num_matches,
-    stats_available,
+    argc,
+    argv,
+    start,
+    duration,
     hmm->background,
-    motifs, 
+    mcast_options->psp_filename,
+    mcast_options->prior_distribution_filename,
     num_motifs, 
+    motifs, 
+    num_matches,
+    mcast_matches, 
     num_seqs,
     (long) score_set->total_length,
-    duration,
+    mcast_options->max_stored_scores,
+    mcast_options->motif_pthresh,
+    mcast_options->alpha,
+    mcast_options->use_synth,
+    mcast_options->seed,
+    mcast_options->parse_genomic_coord,
+    stats_available,
     options
   );
 
@@ -1444,6 +1484,7 @@ static void mcast(
   DATA_BLOCK_READER_T *psp_reader,
   PRIOR_DIST_T *prior_dist
 ) {
+  time_t start;
   mt_state prng;
   MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
   EVD_SET   evd_set;                 // EVD data structure 
@@ -1454,6 +1495,7 @@ static void mcast(
 
   // Set the mhmmscan options from the mcast options
   MHMMSCAN_OPTIONS_T scan_options;
+  start = time(NULL);
   build_scan_options_from_mcast_options(argc, argv, mcast_options, alph, &scan_options);
   mts_seed32new(&prng, mcast_options->seed);
 
@@ -1674,6 +1716,9 @@ static void mcast(
   start_sys_time = end_sys_time;
 
   mcast_print_results(
+    argc,
+    argv,
+    &start,
     score_set, 
     evd_set,
     num_matches,
@@ -1683,6 +1728,7 @@ static void mcast(
     motifs, 
     num_seqs,
     total_sys_time + total_user_time,
+    mcast_options,
     &scan_options
   );
 

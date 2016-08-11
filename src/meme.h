@@ -50,7 +50,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 // type of handling of DNA strands in MAST 
 typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
-// type of objective function 
+// type of objective function for MEME
 typedef enum {Classic, NC, SmHG, CV, NZ, LL} OBJTYPE;
 typedef enum {mHG, mRS} TESTTYPE;
 

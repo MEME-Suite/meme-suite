@@ -2,7 +2,7 @@
 &test('centrimo1', 'centrimo with flip',
   'centrimo', '',
   ['-verbosity', 1, '-oc', 'results/centrimo', '-flip',
-    'Klf1.s', 'centrimo/dreme-Klf1.txt'],
+    'common/Klf1.s', 'centrimo/dreme-Klf1.txt'],
   [
     {
       output => 'results/centrimo/site_counts.txt', 
@@ -18,7 +18,8 @@
       output => 'results/centrimo/centrimo.html', 
       reference => 'centrimo/centrimo.html', 
       type => 'json', ignore => [
-        'data:(version|revision|release|cmd)'
+        'data:(version|revision|release|cmd)',
+        'data:sequence_db:source'
       ]
     }
   ],

@@ -124,11 +124,19 @@
             <td></td>
           </tr>
           <tr>
+            <td class="popt">-r</td><td></td>
+            <td>Reverse-complement the logo for the previous <span class="popt">-i</span> or <span class="popt">-m</span> option.</td>
+            <td></td>
+          <tr>
+          <tr>
+            <td class="popt">-l</td><td></td>
+            <td>Load motifs by IDs, preferentially.</td>
+            <td>Load motifs in input order, preferentially.</td>
+          <tr>
             <td class="popt">-s</td><td><span class="pdat">shift</span></td>
             <td>Offset the previously loaded motif by <span class="pdat">shift</span>.</td>
             <td></td>
           </tr>
-          <tr>
             <td class="popt">-b</td><td><span class="pdat">bar bits</span></td>
             <td>Number of bits in bar (real # &gt; 0).</td>
             <td>DNA motifs have a default height of 2 bits and protein motifs
@@ -148,6 +156,12 @@
             <td class="popt">-f</td><td><span class="popt">EPS</span>|<span class="popt">PNG</span></td>
             <td>Set the format of the output.</td>
             <td>The output is created in EPS.</td>
+          </tr>
+          <tr>
+            <td class="popt">-F</td>
+            <td></td>
+	    <td>Create a frequency logo with stack height 1.</td>
+            <td>Height of stack is information content of motif column.</td>
           </tr>
           <tr>
             <td class="popt">-h</td><td><span class="pdat">logo height</span></td>
@@ -193,7 +207,12 @@
             <td>A pseudocount value of 1 is used.</td>
           </tr>
           <tr>
-            <td class="popt">-test</td><td><span class="pdat">verbosity level</span></td>
+            <td class="popt">-d</td><td><span class="pdat">fineprint</span></td>
+            <td>Print <span class="pdat">fineprint</span> in small font at bottom of logo.</td>
+            <td>"Ceqlogo <date> <time>" is printed.</td>
+          <tr>
+          <tr>
+            <td class="popt">--test</td><td><span class="pdat">verbosity level</span></td>
             <td>Runs a self test, ignoring all other options. The 
             <span class="pdat">verbosity level</span> [0..3] is optional.</td>
             <td></td>
@@ -202,6 +221,11 @@
         <tbody>
           <tr>
             <th colspan="4">Toggles</th>
+          </tr>
+          <tr>
+            <td class="popt">-S</td><td>&nbsp;</td>
+            <td>Turn off small sample correction.</td>
+            <td>Small sample correction is used.</td>
           </tr>
           <tr>
             <td class="popt">-B</td><td>&nbsp;</td>
@@ -216,11 +240,6 @@
           <tr>
             <td class="popt">-O</td><td>&nbsp;</td>
             <td>Toggle outlining of characters.</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="popt">-P</td><td>&nbsp;</td>
-            <td>Toggle fineprint.</td>
             <td></td>
           </tr>
           <tr>

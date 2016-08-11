@@ -21,6 +21,7 @@ typedef struct options {
   BOOLEAN_T max_strand;         // When scores available for both strands
                                 // print only the max of the two strands.
   BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands
+  BOOLEAN_T skip_matched_sequence;  // Don't report matched sequence in --text mode
 
   char* bg_filename;            // Name of file file containg background freq.
   char* command_line;           // Full command line

@@ -154,10 +154,14 @@ void print_mhmmscan_xml_file(
   fputs("<!-- Begin document body -->\n", out);
   fprintf(out, "<%s version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n",
       options->program);
+  /*
+  // TODO This namespace stuff has been in the XML since 4.8.0 but it
+  // breaks XML parsing so I'm going to assume it was unintentional
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
   fputs("\n", out);
   fputs("  xsi:schemaLocation=", out);
   fputs("  xmlns:mhmmscan=\"http://noble.gs.washington.edu/schema/fimo\"\n>\n", out);
+  */
   fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
   fprintf(
     out, 
@@ -370,7 +374,7 @@ static SCORE_SET *read_and_score(
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence, alph);
+    prepare_sequence(sequence, alph, FALSE /* no hard masking */);
 
     /* Allocate the dynamic programming matrix. Rows correspond to
        states in the model, columns to positions in the sequence. */
@@ -872,6 +876,7 @@ void mhmmscan(
   //
   // Read and score the real sequences.
   //
+  evd_set.n = 0;			// prevent compiler warning
   score_set = read_and_score(
     alph,
     NULL,      // No score set yet.

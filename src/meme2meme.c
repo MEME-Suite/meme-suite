@@ -434,8 +434,16 @@ static void generate_minimal_meme(OPTIONS_T *options, FILE *out) {
   }
   // output the motif file header
   fputs("MEME version " VERSION "\n\n", out);
-  alph_print(alph, true, out);
-  fputs("END ALPHABET\n\n", out);
+  if (alph_is_builtin_dna(alph)) {
+    fputs("ALPHABET= ACGT\n\n", out);
+  } else if (alph_is_builtin_rna(alph)) {
+    fputs("ALPHABET= ACGU\n\n", out);
+  } else if (alph_is_builtin_protein(alph)) {
+    fputs("ALPHABET= ACDEFGHIKLMNPQRSTVWY\n\n", out);
+  } else {
+    alph_print(alph, true, out);
+    fputs("END ALPHABET\n\n", out);
+  }
   if (strands == 2) {
     fputs("strands: + -\n\n", out);
   } else if (strands == 1) {

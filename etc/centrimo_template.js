@@ -1173,29 +1173,6 @@ function evstr(peak, type) {
 }
 
 /*
- *  make_link
- *
- *  Creates a text node and if a URL is specified it surrounds it with a link. 
- *  If the URL doesn't begin with "http://" it automatically adds it, as 
- *  relative links don't make much sense in this context.
- */
-function make_link(text, url) {
-  var textNode = null;
-  var link = null;
-  if (typeof text !== "undefined" && text !== null) textNode = document.createTextNode(text);
-  if (typeof url === "string") {
-    if (url.indexOf("//") == -1) {
-      url = "http://" + url;
-    }
-    link = document.createElement('a');
-    link.href = url;
-    if (textNode) link.appendChild(textNode);
-    return link;
-  } 
-  return textNode;
-}
-
-/*
  * make_swatch
  *
  * Make a swatch block.

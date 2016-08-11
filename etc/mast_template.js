@@ -13,8 +13,7 @@ function redraw_annotated_sequence(tbody, first_display) {
   if (first_display) {
     var start = 0;
     range = {"start": start, "end": Math.min(start + linelen, sequence.length)};
-    maxlen = parseInt(annobox.getAttribute("data-maxlen"), 10);
-    set_block_needle_positions(tbody, maxlen, range.start, range.end);
+    set_block_needle_positions(tbody, range.start, range.end);
   } else {
     range = get_block_needle_positions(tbody);
   }
@@ -406,10 +405,11 @@ function make_hit_popup(container, block, sequence, seg, hit) {
 
 function make_seq_diagram(max_seq_len, sequence, range_handler) {
   var seg_i, seg, hit_i, hit, motif, colour_i, hit_len, elems;
+  var genomic_coord = null;
   var container = make_block_container(
       mast_seq_alphabet.has_complement(),
       data.settings.strand_handling != "norc",
-      max_seq_len, sequence.length, range_handler
+      max_seq_len, sequence.length, genomic_coord, range_handler
       );
   if (sequence.segs != null) {
     for (seg_i = 0; seg_i < sequence.segs.length; seg_i++) {
@@ -469,8 +469,25 @@ function make_seq_footer(max_seq_len) {
 function make_seq_row1(max_seq_len, sequence) {
   var ev1, ev2;
   var row = document.createElement("tr");
-  // name
-  add_text_cell(row, sequence.name);
+  var link = data.sequence_dbs[sequence.db].link;
+  // Create name cell, wrapped in link to external DB, wrapped in span.
+  var name = null;
+  if (link == null) {
+    //add_text_cell(row, sequence.name);
+    name = document.createTextNode(sequence.name);
+  } else {
+    //add_cell(row, make_link(sequence.name, link.replace(/SEQUENCEID/, sequence.name)));
+    name = make_link(sequence.name, link.replace(/SEQUENCEID/, sequence.name));
+  }
+  var span = document.createElement("span");
+  if (sequence.comment == "") {
+    span.title = "No description available.";
+  } else {    
+    span.title = sequence.comment;
+  }
+  span.appendChild(name);
+  add_cell(row, span);
+
   // evalue
   if (data.settings.strand_handling != "separate") {
     add_text_cell(row, sequence.score[0].evalue.toExponential(1));

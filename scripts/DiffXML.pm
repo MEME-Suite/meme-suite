@@ -95,7 +95,7 @@ sub diff_xml {
           $message = "A difference was detected between the reference " . 
               "and tested xml files.\n" .
               "The element attribute named " . $e1->{name} . 
-              " is not consistant.\n" .
+              " is not consistent.\n" .
               "The reference xml at line " . $e1->{line} . ", column " . 
               ($e1->{column} + 1) . " has the value \"" . $e1->{data} . "\".\n".
               "But the tested xml at line " . $e2->{line} . ", column ". 
@@ -154,9 +154,9 @@ sub diff_xml_chars {
           $message = "A difference was detected between the reference " . 
               "and tested xml files.\n" .
               "The element text content named " . $e1->{name} . 
-              " is not consistant.\n" .
+              " is not consistent.\n" .
               "The reference xml at line " . $line1 . ", column " . 
-              ($col1 + 1) . " is not consistant with " .
+              ($col1 + 1) . " is not consistent with " .
               "the tested xml at line " . $line2 . ", column ". 
               ($col2 + 1) . ".\n";
           last;
@@ -194,9 +194,9 @@ sub diff_xml_chars {
         $message = "A difference was detected between the reference " . 
             "and tested xml files.\n" .
             "The element text content named " . $event->{name} . 
-            " is not consistant.\n" .
+            " is not consistent.\n" .
             "The reference xml at line " . $line1 . ", column " . 
-            ($col1 + 1) . " is not consistant with " .
+            ($col1 + 1) . " is not consistent with " .
             "the tested xml at line " . $line2 . ", column ". 
             ($col2 + 1) . ".\n";
         last;

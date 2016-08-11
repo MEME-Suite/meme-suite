@@ -234,19 +234,27 @@ div.notice_area {
   width: 100%;
   padding: 0;
   margin: 0;
-  z-index: 10; // in front of everything
+  z-index: 10;
 }
 
-div.notice {
+div.notice_box {
+  position: relative;
   margin: 1px;
-  padding: 10px;
-  padding-bottom: 1.5em;
   border: 3px double black;
   background-color: #E4ECEC;
 }
 
-div.notice_area.important div.notice {
+div.notice_area.important div.notice_box {
   background-color: #FFC;
+}
+
+div.notice {
+  max-height: 10em;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 5px;
+  margin-top: calc(0.8em + 4px);
+  border-top: 1px solid grey;
 }
 
 div.notice p {
@@ -258,11 +266,17 @@ div.notice p + p {
 }
 
 div.notice_dismiss_button {
-  border-radius: 5px;
-  margin: -5px;
-  padding: 5px;
+  display: inline-block;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 0.8em;
+  height: 0.8em;
+  text-align: center;
+  line-height: 0.8em;
+  border-radius: 3px;
+  padding: 2px;
   color: white;
-  float: right;
   cursor: pointer;
   background-color: #02656A;
 }
@@ -280,10 +294,15 @@ div.notice_area.important div.notice_dismiss_button:hover {
 }
 
 div.notice_timestamp {
+  display: block;
   position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
+  height: 0.8em;
   text-align:center;
-  bottom: 5px;
+  line-height: 0.8em;
+  padding: 5px;
   font-size:smaller;
   font-family:monospace;
   color:gray;

@@ -1430,7 +1430,9 @@ void print_command_summary(
           : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
 	    : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
 	      : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
-                : "Unknown objective function",
+	        : (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
+	          : (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
+                    : "Unknown objective function",
     model->min_w, model->max_w);
   if (dataset->ma_adj) {
     fprintf(
@@ -1829,7 +1831,7 @@ static void print_meme_model_xml(
   if (dataset->evt == BIG) {
     strcpy(evt_string, "inf");
   } else {
-    sprintf(evt_string, "%8g", dataset->evt);
+    sprintf(evt_string, "%g", dataset->evt);
   }
 
   char *hostname;
