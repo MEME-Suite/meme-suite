@@ -175,8 +175,6 @@ static int get_best_nsites (
         log_pv = log(RSR_get_p_left(r));
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
-//FIXME
-//if (! NO_STATUS) printf("get_best_nsites: w %d n %d na %d ta_obs %g log_pv %g pv %g LLR %g log_ev %g\n", w, n, na, ta_obs, log_pv, exp(log_pv), score, log_ev);
       } else {
 	// non-OOPS models use mHG unless ranksum requested
 	int rank = model->maxima[N-1].rank;
@@ -188,8 +186,6 @@ static int get_best_nsites (
 	log_pv = getLogFETPvalue(pos_succ, pos, neg_succ, neg, FALSE);
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
-//FIXME
-//if (! NO_STATUS) printf("get_best_nsites: w %d nsites %d rank %d pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g log_ev %g\n", w, N, rank, pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score, log_ev);
       }
     }
 
@@ -544,7 +540,7 @@ static int diff_set_pY(
   //
   int n_keep;
   // Tanaka 2014 code
-  n_keep = 6 + floor((model->w-6)/3);
+  n_keep = model->w > 6 ? 6 + floor((model->w-6)/3) : model->w;
   //
   //n_keep = ceil(2 * sqrt(model->w));
   //n_keep = min_w + ceil(sqrt(model->w));
@@ -625,18 +621,20 @@ static int diff_set_pY(
 
 /***********************************************************************/
 /*
-	meme_mHG
+	meme_mHG_mRS
 
-	Do an E_STEP on both a holdout set.
-	Do an E_STEP on the control set.
+	Do an E_STEP on the primary and control sets (unless
+	objective function is SmHG).
 	Initialize pY from Z for both datasets.
-	Find the best number of sites.
+	Find the best number of sites using the minimum of
+	either the Fisher exact test or the rank-sum test.
+	(Choice of test set by dataset->test.)
 
 	Returns the best number of sites and the log(p-value)
 	and LLR of that p-value.
 */
 /***********************************************************************/
-static int meme_mHG(
+static int meme_mHG_mRS(
   MODEL *model,				/* the model */
   DATASET *primary,			/* the primary dataset */
   DATASET *control,			/* the control dataset */
@@ -663,18 +661,21 @@ static int meme_mHG(
   MOTYPE mtype = model->mtype;			/* type of model */
   double col_scores[MAXSITE];			/* column scores */
 
-  // E_STEP on primary dataset.
-  get_not_o(primary, model->w);
-  model->ll = E_STEP(model, primary);		// set z using masked model
-  set_pY(model->w, invcomp, pal, primary, 0);
+  //
+  // Do an E_STEP on the primary and control sets (except for SmHG function).
+  //
+  if (primary->objfun != SmHG) {
+    // E_STEP on primary dataset.
+    get_not_o(primary, model->w);
+    model->ll = E_STEP(model, primary);		// set z using masked model
+    set_pY(model->w, invcomp, pal, primary, 0);
 
-  // E_STEP on the control dataset.
-  if (control && control != primary) {
-    get_not_o(control, model->w);		// Not set yet so initialize.
-    E_STEP(model, control);
-    set_pY(model->w, invcomp, pal, control, 0);
-//FIXME
-//for (i=0;i<control->n_samples;i++) {printf("%s ", control->samples[i]->sample_name); for(j=0;j<control->samples[i]->length-model->w+1;j++) printf("%d ", control->samples[i]->pY[0][j]); printf("\n");}
+    // E_STEP on the control dataset.
+    if (control && control != primary) {
+      get_not_o(control, model->w);		// Not set yet so initialize.
+      E_STEP(model, control);
+      set_pY(model->w, invcomp, pal, control, 0);
+    }
   }
 
   //
@@ -728,7 +729,7 @@ static int meme_mHG(
 //FIXME
   //if (score_thresh != -BIG) printf("score_thresh %g min_nsites %d maxnsites %d pv %.1g\n", score_thresh, min_nsites, max_nsites, exp(*log_pv));
   return(nsites);
-} // meme_mHG
+} // meme_mHG_mRS
 
 /***********************************************************************/
 /*
@@ -926,16 +927,21 @@ static int smhg_get_width_and_nsites(
   BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
 
   //
-  // Initialize pY (and set best motif width in model).
+  // Initialize pY (and set best motif width in model).  
+  // This is where the "selective" part is implemented.
   //
+printf("b4: w = %d\n", model->w);
   int offset = diff_set_pY(model, dataset, neg_dataset, E_STEP);
+//FIXME:
+printf("after: w = %d\n", model->w);
+
 
   //
   // Use the mHG test to determine the best number of sites.
   //
   p0=TRUE; p1=TRUE; p2=TRUE;
   c0=TRUE; c1=TRUE; c2=TRUE;
-  int nsites = meme_mHG(model, dataset, neg_dataset, E_STEP, 
+  int nsites = meme_mHG_mRS(model, dataset, neg_dataset, E_STEP, 
     p0, p1, p2, c0, c1, c2,
     min_nsites, max_nsites, -BIG, &log_pv, &llr);
 
@@ -1082,7 +1088,7 @@ static int nz_cv_ll_get_width_and_nsites(
     // Adjust nsites range for sequences added to (NZ) or removed from (CV) primary sequences.
     minsites = MAX(2,scale*min_nsites);
     maxsites = MAX(2,scale*max_nsites);
-    nsites = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
+    nsites = meme_mHG_mRS(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
 
     //
     // Save motif offset, nsites and p-value information if best found so far.
@@ -1152,8 +1158,8 @@ static int nz_cv_ll_get_width_and_nsites(
   minsites = MAX(2, scale*min_nsites);
   maxsites = MAX(2, scale*max_nsites);
   // FIXME
-  if (debug) printf("Calling mHG with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
-  nsites = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
+  if (debug) printf("Calling mHG_mRS with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
+  nsites = meme_mHG_mRS(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
   model->logpv = log_pv;			/* FINAL p-value */
 
   //FIXME
@@ -1185,7 +1191,7 @@ static int nz_cv_ll_get_width_and_nsites(
   } else {
     minsites = min_nsites;
     maxsites = max_nsites;
-    model->nsites_dis = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
+    model->nsites_dis = meme_mHG_mRS(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
   //FIXME
   if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
   }

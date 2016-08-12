@@ -259,8 +259,6 @@ double e_step(
       // with erasing, priors and probability outside of site
       double init = lcb[lseq] - Log_back(lcb, k, w) + LOG(not_o[k]) + log_gamma;
       log_pXijtheta1 = init + log_Pij[j];
-//FIXME:
-//if (k==0) printf("s: %s init %g log_pij %g log_pXijtheta1: %g\n", s->sample_name, init, log_Pij[j], log_pXijtheta1);
       // Initialize log Pr(X_i | Z_i=-j, \theta1)
       if (invcomp) log_pXijtheta1n = init + log_Pij[-j];
 
