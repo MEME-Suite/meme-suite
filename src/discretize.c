@@ -734,6 +734,12 @@ static int meme_mHG(
 /*
 	classic_get_width_and_nsites
 
+	Old documentation:
+		1) get best nsites using E-value
+		2) calculate p-value of each column of motif
+		3) shorten using p-value
+		4) get best nsites using E-value
+
 	Adjust the width of the motif by
 		1) using the multiple alignment trim procedure	
 		2) optimizing E-value over all subsets of columns
@@ -1013,8 +1019,7 @@ static int nz_cv_ll_get_width_and_nsites(
   PAIR *pairs = get_column_re_list(model, dataset);
 
   //
-  // Find the best motif using mHG applied to each span of
-  // high-RE columns and the holdout1 + control sets.
+  // Find the best motif using mHG applied to each span of high-RE columns.
   //
   int small_index = model->w - 1;
   int big_index = 0;
@@ -1095,8 +1100,6 @@ static int nz_cv_ll_get_width_and_nsites(
       best_log_pv = log_pv;
       best_llr = llr;
       best_score = model->maxima[nsites-1].prob;
-//FIXME
-      //printf("w %d nsites %d log_pv %g best_log_pv %g llr %g best_llr %g\n", best_w, nsites, log_pv, best_log_pv, llr, best_llr);
     }
 
     // Done if span is same as initial motif width;
@@ -1153,7 +1156,7 @@ static int nz_cv_ll_get_width_and_nsites(
   nsites = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
   model->logpv = log_pv;			/* FINAL p-value */
 
-//FIXME
+  //FIXME
   if (debug) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d final logpv %g final pv %g final llr %g selection pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, log_pv, exp(log_pv), llr, exp(model->logev));
 
   //
@@ -1195,13 +1198,8 @@ static int nz_cv_ll_get_width_and_nsites(
 /*
 	discretize	
 
-	Search over width and offset of motif to minimize E-value of
-	log likelihood ratio.  
-
-		1) get best nsites using E-value
-		2) calculate p-value of each column of motif
-		3) shorten using p-value
-		4) get best nsites using E-value
+	Search over width and offset of motif to minimize the E-value
+	of the chosen statistic.
 
 	Sets z to 1.0 for sites, 0 for non-sites in dataset.
 	Sets w, nsites_dis, maxima and sig in model.

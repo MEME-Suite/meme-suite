@@ -600,7 +600,7 @@ void init_meme(
   // read in the negative dataset if a negative file given 
   if (negfile) {
     if (objfun!=SmHG && objfun!=CV && objfun!=NZ && objfun!=LL) {
-      fprintf(stderr, "You must specify '-objfun' as 'nz', 'cv' or 'll' with '-neg'.\n");
+      fprintf(stderr, "You must specify '-objfun' as 'nz', 'cv', 'smhg' or 'll' with '-neg'.\n");
       exit(1);
     }
     neg_dataset = read_seq_file(negfile, alph, revcomp, TRUE);
@@ -624,8 +624,6 @@ void init_meme(
   // Sort the samples alphabetically by their integer-encoding,
   // accounting for the possibility of two strands, then randomize the order.
   if (neg_dataset) shuffle_dataset_order(neg_dataset);
-//FIXME
-//for (i=0;i<neg_dataset->n_samples;i++) printf("neg: %s %s\n", neg_dataset->samples[i]->sample_name, neg_dataset->samples[i]->seq);
 
   // initialize the background model 
   init_meme_background(bfile, revcomp, dataset);
@@ -634,8 +632,6 @@ void init_meme(
    // Sort the samples alphabetically by their integer-encoding,
    // accounting for the possibility of two strands, then randomize the order.
   shuffle_dataset_order(dataset);
-//FIXME
-//for (i=0;i<neg_dataset->n_samples;i++) printf("pos: %s %s\n", dataset->samples[i]->sample_name, dataset->samples[i]->seq);
 
   // Put the last (after shuffling order) samples in the hold-out groups for CV.
   if (objfun == CV) {
