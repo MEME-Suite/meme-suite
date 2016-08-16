@@ -435,14 +435,16 @@ AC_ARG_WITH(
     [PYTHON=$withval],
     [AC_PATH_PROG(PYTHON, python)])
 AC_DEFINE_UNQUOTED(PYTHON, "$PYTHON", [Path to Python] )
+AM_CONDITIONAL([HAVE_PYTHON], test ["x$PYTHON" != "x"])
 
 # set path to Python 3
 AC_ARG_WITH(
     python3,
-    [  --with-python3=NAME     Set path to Python. Default is to take from user's PATH.],
+    [  --with-python3=NAME     Set path to Python3. Default is to take from user's PATH.],
     [PYTHON3=$withval],
     [AC_PATH_PROG(PYTHON3, python3)])
-AC_DEFINE_UNQUOTED(PYTHON3, "$PYTHON3", [Path to Python 3] )
+AC_DEFINE_UNQUOTED(PYTHON3, "$PYTHON3", [Path to Python 3])
+AM_CONDITIONAL([HAVE_PYTHON3], test ["x$PYTHON3" != "x"])
 
 # set path to convert utility
 AC_ARG_WITH(

@@ -1,4 +1,4 @@
-#!@WHICHPYTHON@
+#!@WHICHPYTHON3@
 
 import json, sys, string, copy, time
 from math import log, pow, floor, exp
