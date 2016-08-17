@@ -281,17 +281,17 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(EXP, objfun, classic|nc|smhg|cv|nz|ll, \tobjective function (default: classic),
+     DATA_OPTN(1, objfun, classic|nc|smhg|cv|nz|ll, \tobjective function (default: classic),
        obj = _OPTION_);
-     FLAG_OPTN(EXP, use_llr, \t\tuse LLR (POP) in search for starts,
+     FLAG_OPTN(1, use_llr, \t\tuse LLR (POP) in search for starts,
        use_llr = TRUE);
-     DATA_OPTN(EXP, test, mhg|mrs, \t\tstatistical test type (default: mhg),
+     DATA_OPTN(1, test, mhg|mrs, \t\tstatistical test type (default: mhg),
        stat = _OPTION_);
-     DATA_OPTN(EXP, neg, <negdataset>,
+     DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
-     DATA_OPTN(EXP, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling,
+     DATA_OPTN(1, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling,
        kmer = atoi(_OPTION_));
-     DATA_OPTN(EXP, ctfrac, <ctfrac>, \tfraction of control sequences to use,
+     DATA_OPTN(1, ctfrac, <ctfrac>, \tfraction of control sequences to use,
        ctfrac= atof(_OPTION_));
      DATA_OPTN(1, o, <output dir>,
       \tname of directory for output files\n\t\t\t\twill not replace existing directory,
