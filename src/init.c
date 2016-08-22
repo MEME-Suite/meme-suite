@@ -41,8 +41,10 @@ static char *sf = NULL; // name to print for datafile
 static char *negfile = NULL; // negative examples 
 static char *obj = "classic"; // objective function 
 static BOOLEAN use_llr = FALSE; // use likelihood for starts in Classic mode
+static BOOLEAN use_markov_llr = FALSE; // use 0-order likelihood ratio for starts in other modes
 static char *stat = "mhg"; // statistical test
 static char *bfile = NULL; // use default background Markov model file 
+static int markov_order = -1;	// use highest-order background Markov model in bfile
 static char *pspfile = NULL; // use positional priors 
 static BOOLEAN psp2 = FALSE; // true if 2-stranded positional priors 
 static char *default_output_dirname = "meme_out";  /* default name of output
@@ -128,12 +130,12 @@ static void init_meme_background (
   SAMPLE **samples = dataset->samples; // the sequences 
   int n_samples = dataset->n_samples; // # of sequences in dataset 
   ARRAY_T *back; // freq. of tuples 
-  int order; // order of background model 
+  int order = markov_order; // (maximum) order of background model 
 
   // read in background Markov model or use dataset frequencies (0-order) 
   if (bfile) {
     // read in background model
-    order = -1; // get the highest order available
+    //order = -1; // get the highest order available
     back = load_markov_model(dataset->alph, &order, bfile);
   } else {
     // use dataset frequencies + 1 as background model
@@ -283,8 +285,10 @@ void init_meme(
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      DATA_OPTN(1, objfun, classic|nc|smhg|cv|nz|ll, \tobjective function (default: classic),
        obj = _OPTION_);
-     FLAG_OPTN(1, use_llr, \t\tuse LLR (POP) in search for starts,
+     FLAG_OPTN(1, use_llr, \t\tuse LLR in search for starts,
        use_llr = TRUE);
+     FLAG_OPTN(1, use_markov, \t\tuse Markov LLR search for starts,
+       use_markov_llr = TRUE);
      DATA_OPTN(1, test, mhg|mrs, \t\tstatistical test type (default: mhg),
        stat = _OPTION_);
      DATA_OPTN(1, neg, <negdataset>,
@@ -337,6 +341,8 @@ void init_meme(
        endgaps = FALSE);
      DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file,
        bfile = _OPTION_);
+     DATA_OPTN(1, markov_order, <order>, \t(maximum) order of Markov model to use,
+       markov_order = atoi(_OPTION_));
      FLAG_OPTN(1, revcomp, \t\tallow sites on + or - DNA strands,
        revcomp = TRUE);
      FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
@@ -1119,6 +1125,7 @@ void init_meme(
 
  // put meme parameters in dataset 
   dataset->use_llr = use_llr;
+  dataset->use_markov_llr = use_markov_llr;
   dataset->priors = priors;
   dataset->p_point = p_point;
   dataset->wg = wg;

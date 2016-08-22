@@ -92,8 +92,8 @@ void calc_entropy (
 {
   int i, j;
   double *rentropy = model->rentropy; // IC of each column 
-  double ent = 0; // entropy per column 
-  double rel = 0; // relative entropy per col. 
+  double ent = 0; // entropy of model
+  double rel = 0; // relative entropy of model
   ARRAY_T *back = dataset->back; // background model freqs 
   THETA obs = model->obs; // observed frequencies 
   int w = model->w; // width of motif 
@@ -104,8 +104,9 @@ void calc_entropy (
   double ic = 0;                                // "corrected" IC
   BOOLEAN classic = dataset->objfun == Classic;
 
+  // Calculate the LLR of the alignment.
+  model->llr = log_pop = 0;	// log likelihood using 0-order background model.
   // calculate the relative entropy of each column in motif 
-  model->llr = log_pop = 0;
   for (i=0; i<w; i++) { // position 
     double llr; // log likelihood ratio of column 
     rentropy[i] = 0.0; 
