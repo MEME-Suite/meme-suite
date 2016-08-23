@@ -32,7 +32,7 @@ use Pod::Usage;
 
 use lib ('@PERLLIBDIR@');
 
-use Alphabet qw(dna protein);
+use Alphabet qw(dna protein rna);
 use PriorUtils qw(normalize_size normalized_classifier_scores printScoreAsPrior
     print_scores scale_scores D_prior class_prior_norm hamming_prior
     extend_w_mer check_numeric read_seq_file);

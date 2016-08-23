@@ -43,19 +43,6 @@ BOOLEAN_T read_one_fasta_segment(
 );
 
 /****************************************************************************
- * Read up to max_chars letters of one sequence from a DATA_BLOCK_T readder
- * and copy them in to the raw sequence in the SEQ_T object starting at the
- * given buffer offset. 
- ****************************************************************************/
-void read_one_fasta_segment_from_reader(
-  DATA_BLOCK_READER_T *fasta_reader,
-  size_t max_size,
-  size_t buffer_offset,
-  SEQ_T* sequence
-);
-
-
-/****************************************************************************
  * Read all the sequences from a file in Fasta format.
  ****************************************************************************/
 void read_many_fastas

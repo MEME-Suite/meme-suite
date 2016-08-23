@@ -2,11 +2,11 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.db.*;
-import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
@@ -14,12 +14,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.sql.SQLException;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -50,11 +46,13 @@ public class ShowSequenceDBs extends HttpServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
     if (request.getParameter("category") != null) {
-      outputXmlListingsOfCategory(response, getId(request, "category"),
+      outputJsonListingsOfCategory(response, getId(request, "category"),
           isShortOnly(request), allowedAlphabets(request));
     } else if (request.getParameter("listing") != null) {
-      outputXmlVersionsOfListing(response, getId(request, "listing"),
+      outputJsonVersionsOfListing(response, getId(request, "listing"),
           isShortOnly(request), allowedAlphabets(request));
+    } else if (request.getParameter("sequence") != null) {
+      outputJsonPriorsOfSequence(response, getId(request, "sequence"));
     } else {
       display(response);
     }
@@ -124,44 +122,50 @@ public class ShowSequenceDBs extends HttpServlet {
     return allowedAlphabets;
   }
 
-  private void outputXmlListingsOfCategory(HttpServletResponse response,
+  private <E extends Enum> void outputEnumSetAsArray(JsonWr out, String property, Set<E> set) throws IOException{
+    out.property(property);
+    out.startArray();
+    for (E value : set) {
+      out.value(value.name());
+    }
+    out.endArray();
+  }
+
+  private void outputJsonListingsOfCategory(HttpServletResponse response,
       long categoryId, boolean shortOnly, EnumSet<AlphStd> allowedAlphabets)
       throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("application/xml; charset=UTF-8");
-    // turn off caching
-//    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
-//    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
-//    response.setDateHeader("Expires", 0); // Proxies.
-    PrintWriter out = null;
+    response.setContentType("application/json; charset=UTF-8");
     try {
       Iterator<Listing> listingView = sequenceDBList.getListings(categoryId, shortOnly, allowedAlphabets).iterator();
-      out = response.getWriter();
-      out.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-      out.println("<listings category=\"" + categoryId + "\" short=\"" +
-          (shortOnly ? "1" : "0") +"\" alphabets=\"" +
-          SQL.enumsToInt(allowedAlphabets) + "\">");
+      JsonWr out = new JsonWr(response.getWriter());
+      out.start();
+      out.property("listings");
+      out.startArray();
       while (listingView.hasNext()) {
         Listing listing = listingView.next();
-        out.println("<l i=\"" + listing.getID() + "\" n=\"" + WebUtils.escapeForXML(listing.getName()) +
-            "\" a=\"" + SQL.enumsToInt(listing.getAlphabets()) + "\"/>");
+        out.startObject();
+        out.property("id", listing.getID());
+        out.property("name", listing.getName());
+        outputEnumSetAsArray(out, "alphabets", listing.getAlphabets());
+        out.property("hasPriors", listing.hasPriors());
+        out.endObject();
       }
-      out.println("</listings>");
+      out.endArray();
+      out.end();
     } catch (SQLException e) {
       throw new ServletException(e);
-    } finally {
-      if (out != null) out.close();
     }
   }
 
-  private void outputXmlVersionsOfListing(HttpServletResponse response,
+  private void outputJsonVersionsOfListing(HttpServletResponse response,
       long listingId, boolean shortOnly, EnumSet<AlphStd> allowedAlphabets)
       throws IOException, ServletException {
     SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
-    response.setContentType("application/xml; charset=UTF-8");
-    PrintWriter out = null;
+    response.setContentType("application/json; charset=UTF-8");
     try {
       List<SequenceVersion> versions = sequenceDBList.getVersions(listingId, shortOnly, allowedAlphabets);
+      JsonWr out = new JsonWr(response.getWriter());
       String listingName = "";
       String listingDescription = "";
       if (!versions.isEmpty()) {
@@ -169,31 +173,73 @@ public class ShowSequenceDBs extends HttpServlet {
         listingName = ver.getListingName();
         listingDescription = ver.getListingDescription();
       }
-      out = response.getWriter();
-      out.println("<versions listing=\"" + listingId + "\" name=\"" + WebUtils.escapeForXML(listingName) +
-          "\" description=\"" + WebUtils.escapeForXML(listingDescription) + "\" short=\"" +
-          (shortOnly ? "1" : "0") + "\" alphabets=\"" + SQL.enumsToInt(allowedAlphabets) + "\">");
+      // calculate the combined alphabets of the versions
+      EnumSet<AlphStd> availableAlphabets = EnumSet.noneOf(AlphStd.class);
       for (SequenceVersion version : versions) {
-        out.println("<version id=\"" + version.getEdition() + "\" name=\"" +
-            version.getVersion() + "\" alphabets=\"" +
-            SQL.enumsToInt(version.getAlphabets()) + "\">");
+        availableAlphabets.addAll(version.getAlphabets());
+      }
+
+      out.start();
+      out.property("name", listingName);
+      out.property("description", listingDescription);
+      outputEnumSetAsArray(out, "alphabets", availableAlphabets);
+      out.property("versions");
+      out.startArray();
+      for (SequenceVersion version : versions) {
+        out.startObject();
+        out.property("id", version.getEdition());
+        out.property("name", version.getVersion());
+        outputEnumSetAsArray(out, "alphabets", version.getAlphabets());
+        out.property("sequences");
+        out.startObject();
         for (AlphStd alphabet : version.getAlphabets()) {
           SequenceDB file = version.getSequenceFile(alphabet);
-          out.println("<file" +
-              " alphabet=\"" + SQL.enumsToInt(Collections.singleton(file.guessAlphabet())) + "\"" +
-              " count=\"" + file.getSequenceCount() + "\"" + " min=\"" + file.getMinLength() + "\"" +
-              " max=\"" + file.getMaxLength() + "\"" + " avg=\"" + file.getAverageLength() + "\"" +
-              " total=\"" + file.getTotalLength() + "\"" +
-              " description=\"" + WebUtils.escapeForXML(file.getDescription()) + "\"" +
-              "/>");
+          out.property(alphabet.name());
+          out.startObject();
+          out.property("id", file.getId());
+          out.property("count", file.getSequenceCount());
+          out.property("min", file.getMinLength());
+          out.property("max", file.getMaxLength());
+          out.property("avg", file.getAverageLength());
+          out.property("total", file.getTotalLength());
+          out.property("description", file.getDescription());
+          out.property("priorCount", file.getPriorCount());
+          out.endObject();
         }
-        out.println("</version>");
+        out.endObject();
+        out.endObject();
       }
-      out.println("</versions>");
+      out.endArray();
+      out.end();
     } catch (SQLException e) {
       throw new ServletException(e);
-    } finally {
-      if (out != null) out.close();
+    }
+  }
+
+  private void outputJsonPriorsOfSequence(HttpServletResponse response, long sequenceId) throws IOException, ServletException {
+    SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
+    response.setContentType("application/json; charset=UTF-8");
+    try {
+      List<SequencePrior> priors = sequenceDBList.getPriors(sequenceId);
+      JsonWr out = new JsonWr(response.getWriter());
+      out.start();
+      out.property("sequence", sequenceId);
+      out.property("priors");
+      out.startArray();
+      for (SequencePrior prior : priors) {
+        out.startObject();
+        out.property("id", prior.getId());
+        out.property("biosample", prior.getBiosample());
+        out.property("assay", prior.getAssay());
+        out.property("source", prior.getSource());
+        out.property("url", prior.getUrl().toString());
+        out.property("description", prior.getDescription());
+        out.endObject();
+      }
+      out.endArray();
+      out.end();
+    } catch (SQLException e) {
+      throw new ServletException(e);
     }
 
   }
@@ -208,7 +254,8 @@ public class ShowSequenceDBs extends HttpServlet {
       HTMLSub out = categoryTemplate.toSub();
       out.set("id", item.getID());
       out.set("name", item.getName());
-      out.set("cnt", item.getCnt());
+      out.set("count", item.getCount());
+      out.set("no_priors", item.hasPriors() ? "" : "no_priors");
       return out;
     }
   }

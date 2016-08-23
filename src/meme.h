@@ -15,7 +15,7 @@
 //  Vname   enum type value
 //  name()    macro
 
- // globals 
+// globals 
 DEXTERN(int, PAGEWIDTH, 80); // page width for printing must be > MSN + 40 (see user.h) 
 DEXTERN(bool, VERBOSE, false); // turn on verbose output mode 
 DEXTERN(bool, TRACE, false); // print each start tried 
@@ -50,7 +50,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 // type of handling of DNA strands in MAST 
 typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
-// type of objective function 
+// type of objective function for MEME
 typedef enum {Classic, NC, SmHG, CV, NZ, LL} OBJTYPE;
 typedef enum {mHG, mRS} TESTTYPE;
 
@@ -271,7 +271,7 @@ typedef struct candidate {
   double llr;           // LLR of model
 } CANDIDATE;
 
- // summary of motif properties 
+// summary of motif properties 
 typedef struct motif_summary {
   int width; // width of motif 
   int num_sites; // num of sites of motif 
@@ -289,7 +289,7 @@ typedef struct motif_summary {
   P_PROB sites; // Pointer to array of motif sites 
 } MOTIF_SUMMARY;
 
- // prior probabilities 
+// prior probabilities 
 typedef struct Priors {
   PTYPE ptype; // type of prior to use 
   double prior_count[MAXALPH]; // ptype = Dirichlet: pseudo counts/letter 
@@ -297,7 +297,7 @@ typedef struct Priors {
   PriorLib *plib0; // ptype = MegaP: b=0 dirichlet mixture 
 } PRIORS;
 
- // a known motif 
+// a known motif 
 typedef struct motif {
   char name[MNAME]; // names of motif 
   int width; // (known) width of motif 
@@ -392,7 +392,8 @@ typedef struct Dataset {
   double hs_decrease;           /* the rate at which heap size decreases off
                                    central s_points */
   BRANCH_PARAMS *branch_params; // The branching params requested by the user 
-  bool use_llr; // use true LLR fn during meme, cf POP 
+  bool use_llr; // use true LLR fn during search for starts, not POP 
+  bool use_markov_llr; // use true higher order LLR during search for starts, not LLR
   bool print_heaps; // print seed heap after each branch round 
   bool print_pllr; // print the LLR of the aligned planted sites 
   double pllr; // the LLR of the aligned planted sites 
@@ -429,7 +430,7 @@ typedef struct {
   char *diagram;
 } TILING;
 
- // subroutines 
+// subroutines 
 
 double exp(double x);
 int em_subseq(

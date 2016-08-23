@@ -397,6 +397,41 @@
               <td>Matches on the reverse strand are counted where they occur in the sequence.</td>
             </tr>
           </tbody>
+          <tbody>
+            <tr>
+              <th colspan="4">SpaMo Specific Options</th>
+            </tr>
+            <tr>
+              <td class="popt">-spamo-skip</td><td>&nbsp;</td>
+            <td>Do not run SpaMo.  Can be combined with 
+               <span class="popt">-meme-nmotifs</span>
+               <span class="pdat">0</span>,
+               <span class="popt">-dreme-m</span>
+               <span class="pdat">0</span>, and
+               <span class="popt">-fimo-skip</span>
+               to use MEME-ChIP to run CentriMo and cluster
+	       the significant motifs.</td>
+               <td>Run SpaMo using most significant motif from each cluster as primary.</td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr>
+              <th colspan="4">FIMO Specific Options</th>
+            </tr>
+            <tr>
+              <td class="popt">-fimo-skip</td><td>&nbsp;</td>
+            <td>Do not run FIMO.  Can be combined with 
+               <span class="popt">-meme-nmotifs</span>
+               <span class="pdat">0</span>,
+               <span class="popt">-dreme-m</span>
+               <span class="pdat">0</span>, and
+               <span class="popt">-spamo-skip</span>
+               to use MEME-ChIP to run CentriMo and cluster
+	       the significant motifs.</td>
+               <td>Run FIMO using most significant motif from each cluster to scan
+               input sequences.</td>
+            </tr>
+          </tbody>
         </table>
       </div>
 

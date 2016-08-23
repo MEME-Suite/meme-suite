@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[4.10.2])
+AC_INIT([meme],[4.11.2])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -86,7 +86,7 @@ if test "${GCC}" = "yes"; then
   if `gcc --version |grep llvm >/dev/null`; then
     ac_cc_debug="-g"
   fi
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+  CFLAGS="-std=gnu89 $ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
 else
   ac_cc_opt="-O"
   ac_cc_debug_opt=""
@@ -528,7 +528,6 @@ AC_CONFIG_FILES([Makefile \
     src/libxslt/Makefile \
     src/libexslt/Makefile \
     src/parallel/Makefile \
-    src/wiggle/Makefile \
     tests/Makefile \
     tests/ame/Makefile \
     tests/centrimo/Makefile \

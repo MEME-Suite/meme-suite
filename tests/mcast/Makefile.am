@@ -6,5 +6,10 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 DATAFILES = \
-  lex0.zoops.mcast
+  lex0.zoops.cisml \
+  lex0.zoops.gff \
+  lex0.zoops.html \
+  lex0.zoops.txt \
+  lex0.zoops.xml
+
 EXTRA_DIST = $(DATAFILES)

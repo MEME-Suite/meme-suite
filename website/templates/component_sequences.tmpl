@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8">
     <title>Sequence Input Template</title>
-    <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
-    <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
-    <script src="../doc/js/utilities.js"></script>
-    <script src="../doc/js/motif_logo.js"></script>
-    <script src="../js/site.js"></script>
-    <script src="../js/alphabet_parser.js"></script>
-    <script src="../js/fasta-debug.js"></script>
-    <script src="../js/component_sequences.js"></script>
+    <link href="../doc/css/style.css?version=4.11.1" rel="stylesheet" type="text/css">
+    <link href="../css/component_sequences.css?version=4.11.1" rel="stylesheet" type="text/css">
+    <script src="../doc/js/utilities.js?version=4.11.1"></script>
+    <script src="../doc/js/motif_logo.js?version=4.11.1"></script>
+    <script src="../js/site.js?version=4.11.1"></script>
+    <script src="../js/alphabet_parser.js?version=4.11.1"></script>
+    <script src="../js/fasta-debug.js?version=4.11.1"></script>
+    <script src="../js/component_sequences.js?version=4.11.1"></script>
     <script>
       var XXXXoptionsXXXX = {
         "file_max": (1<<20) * 20, // 20 MB
@@ -102,6 +102,25 @@
       <p>Select an available version of the sequence database from this menu.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_sequence_database_priors">
+      <p>Select an available tissue/cell-specificity from this menu.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sequence_database_prior_filter">
+      <p>Selecting this option will filter the sequence menu to only contain
+      databases that have additional information that is specific to a tissue 
+      or cell line.</p>  
+      <p>This option causes MEME Suite to use tissue/cell-specific information
+	(typically from DNase I or histone modification ChIP-seq data) encoded
+	as a <a href="../doc/psp-format.html">position specific prior</a> that
+        has been created by the MEME Suite <a href="../doc/create-priors.html">create-priors</a>
+        utility.  You can see a description of the sequence databases
+	for which we provide tissue/cell-specific priors 
+        <a href="../doc/fasta-format.html">here</a>.</p>
+      <p><b>Note that you cannot upload or type in your own sequences
+      when tissue/cell-specific scanning is selected.</b></p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!--{/help}-->
     <!--{alphabet_selector}-->
     <h2 class="meme"><!--{title}-->Select the sequence alphabet<!--{/title}--></h2>
@@ -137,22 +156,29 @@
             <h4 class="meme"><!--{subtitle}-->Enter sequences or select the <a href="../db/sequences">database</a> you want to scan for matches to motifs.<!--{/subtitle}-->
             <div class="help" data-topic="pop_${prefix}"></div></h4>
             <div class="sequence_input" id="${prefix}">
+              <!--{priors_section_1}-->
+              <div class="prior_filter_section"><label>
+              <input type="checkbox" class="prior_filter" value="1"> Enable
+              tissue/cell-specific scanning</label>
+              <div class="help" data-topic="pop_sequence_database_prior_filter"></div></div>
+              <!--{/priors_section_1}-->
+              <div>
               <select class="sequence_source meme" name="${prefix}_source">
-                <optgroup label="User supplied">
+                <optgroup class="no_priors" label="User supplied">
                   <!--{text_option}-->
-                  <option value="text" XXXXselectedXXXX>Type in sequences</option>
+                  <option class="no_priors" value="text" XXXXselectedXXXX>Type in sequences</option>
                   <!--{/text_option}-->
                   <!--{file_option}-->
-                  <option value="file" XXXXselectedXXXX>Upload sequences</option>
+                  <option class="no_priors" value="file" XXXXselectedXXXX>Upload sequences</option>
                   <!--{/file_option}-->
                   <!--{embed_option}-->
-                  <option value="embed" XXXXselectedXXXX>Submitted sequences</option>
+                  <option class="no_priors" value="embed" XXXXselectedXXXX>Submitted sequences</option>
                   <!--{/embed_option}-->
                 </optgroup>
                 <!--{cat_options}-->
-                <optgroup label="Databases (select category)">
+                <optgroup class="db_options" label="Databases (select category)">
                   <!--{cat_option}-->
-                  <option value="${id}" XXXXselectedXXXX>${name}</option>
+                  <option class="XXXXno_priorsXXXX" value="${id}" XXXXselectedXXXX>${name}</option>
                   <!--{/cat_option}-->
                 </optgroup>
                 <!--{/cat_options}-->
@@ -165,7 +191,7 @@
               </span>
               <span class="sequence_alphabet_info"></span>
               <div class="help" data-topic="pop_input_sequences"></div>
-              <br>
+              </div>
               <div class="sequence_text fasta_debug">
                 <span class="background"></span>
                 <span class="indicator"></span>
@@ -178,21 +204,32 @@
                 <div class="popup"></div>
               </div>
               <!--{db_section}-->
+              <div>
               <select class="sequence_db listing meme" name="${prefix}_db_listing" disabled>
                 <optgroup label="Databases">
                 <option value="">...</option>
                 </optgroup>
               </select>
               <div class="help sequence_db" data-topic="pop_sequence_databases"></div>
-              <br>
+              </div>
+              <div>
               <select class="sequence_db version meme" name="${prefix}_db_version" disabled>
                 <optgroup label="Versions">
                   <option value="">...</option>
                 </optgroup>
               </select>
               <div class="help sequence_db" data-topic="pop_sequence_database_versions"></div>
-              <br>
-             
+              </div>
+              <!--{priors_section_2}-->
+              <div>
+              <select class="sequence_db priors meme" name="${prefix}_db_priors">
+                <optgroup label="Priors">
+                  <option value="">Not Using Priors</option>
+                </optgroup>
+              </select>
+              <div class="help sequence_db priors" data-topic="pop_sequence_database_priors"></div>
+              </div>
+              <!--{/priors_section_2}-->
               <!--{/db_section}-->
               <!--{embed_section}-->
               <span class="sequence_embed">

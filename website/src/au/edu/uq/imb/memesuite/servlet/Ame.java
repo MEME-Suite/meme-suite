@@ -25,6 +25,7 @@ public class Ame extends SubmitJob<Ame.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
+  private ComponentSequenceAlphabet alphabet;
   private ComponentSequences sequences;
   private ComponentSequences control;
   private ComponentBfile background;
@@ -34,7 +35,7 @@ public class Ame extends SubmitJob<Ame.Data> {
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
 
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.mast");
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.ame");
   
   protected class Data extends SubmitJob.JobData {
     public String email;
@@ -44,6 +45,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     public Double pvalue_threshold;
     public Double pwm_threshold;
     public Double pvalue_report_threshold;
+    public AlphabetDataSource alphabet;
     public SequenceDataSource sequences;
     public SequenceDataSource control;
     public Background background;
@@ -52,6 +54,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
+      if (alphabet != null) out.property("alphabet", alphabet);
       out.property("sequences", sequences);
       if (control != null) out.property("control", control);
       out.property("motifs", motifs);
@@ -83,6 +86,9 @@ public class Ame extends SubmitJob<Ame.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
+      if (alphabet != null) {
+        addArgs(args, "-xalph", alphabet.getName());
+      }
       if (control != null) {
         addArgs(args, "-control", control.getName());
       }
@@ -119,6 +125,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     @Override
     public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
+      if (alphabet != null) list.add(alphabet);
       list.add(sequences);
       if (control != null) list.add(control);
       if (motifs instanceof MotifDataSource) {
@@ -132,6 +139,12 @@ public class Ame extends SubmitJob<Ame.Data> {
   
     @Override
     public void cleanUp() {
+      if (alphabet != null) {
+        if (!alphabet.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              alphabet.getFile());
+        }
+      }
       if (sequences != null) {
         if (!sequences.getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
@@ -170,6 +183,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/ame.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/ame_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    alphabet = new ComponentSequenceAlphabet(context, tmplMain.getSubtemplate("alphabet"));
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
@@ -203,10 +217,11 @@ public class Ame extends SubmitJob<Ame.Data> {
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
-    main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
+    main.set("help", new HTMLSub[]{header.getHelp(), alphabet.getHelp(), motifs.getHelp(),
         sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(), background.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
+    main.set("alphabet", alphabet.getComponent());
     main.set("motifs", motifs.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("control", control.getComponent());
@@ -224,6 +239,7 @@ public class Ame extends SubmitJob<Ame.Data> {
       HttpServletRequest request) throws IOException, ServletException {
     // setup default file names
     FileCoord namer = new FileCoord();
+    FileCoord.Name alphName = namer.createName("alphabet.alph");
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name controlName = namer.createName("control.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
@@ -235,9 +251,12 @@ public class Ame extends SubmitJob<Ame.Data> {
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
+    // get the alphabet
+    data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
+    if (data.alphabet != null) alph = data.alphabet.getAlph();
     // get the motifs
-    data.motifs = motifs.getMotifs(motifsName, request, feedback);
-    if (data.motifs != null) alph = data.motifs.getAlphabet();
+    data.motifs = motifs.getMotifs(alph, motifsName, request, feedback);
+    if (alph == null && data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
     if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();

@@ -86,29 +86,6 @@ function add_text_cell(row, text, cls) {
   add_cell(row, node, cls);
 }
 
-/*
- *  make_link
- *
- *  Creates a text node and if a URL is specified it surrounds it with a link. 
- *  If the URL doesn't begin with "http://" it automatically adds it, as 
- *  relative links don't make much sense in this context.
- */
-function make_link(text, url) {
-  var textNode = null;
-  var link = null;
-  if (text) textNode = document.createTextNode(text);
-  if (url) {
-    if (url.indexOf("//") == -1) {
-      url = "http://" + url;
-    }
-    link = document.createElement('a');
-    link.href = url;
-    if (textNode) link.appendChild(textNode);
-    return link;
-  } 
-  return textNode;
-}
-
 function toExp(num, prec) {
   if (typeof(num) === "number") return num.toExponential(prec);
   return "";

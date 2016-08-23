@@ -294,7 +294,7 @@ public class GenbankUpdater extends SequenceUpdater {
 
     @Override
     public String getCategoryName() {
-      return "GenBank " + group + " Genomes";
+      return "GenBank " + group + " Genomes and Proteins";
     }
 
     @Override

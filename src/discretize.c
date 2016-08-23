@@ -73,8 +73,8 @@ static void print_maxima(
 	get_best_nsites
 
 	Find the value of nsites that minimizes the significance of the
-	log likelihood ratio (classic) or Fisher exact test.
-	If using Fisher exact test, break ties using largest nsites, then
+	log likelihood ratio (classic), Fisher exact test or rank-sum test.
+	If using a test, break ties using largest nsites, then
         largest LLR.
 
 	Returns nsites; sets the column scores, best log p-value,
@@ -161,8 +161,7 @@ static int get_best_nsites (
         model->pal, dataset);
       RND(log_ev, RNDDIG, log_ev);
       log_pv = log_ev;				// Not real p-value.
-//FIXME
-    } else if (dataset->objfun == LL && n_neg_maxima == 0) { 
+    } else if (dataset->objfun == LL && n_neg_maxima == 0) { 	// Calc. p-value if there are negative maxima
       log_pv = log_ev = -s_points[i].score;	// -LLR
     } else {
       if (model->mtype == Oops || use_ranksum) {
@@ -171,12 +170,11 @@ static int get_best_nsites (
         double ta_obs = model->maxima[N-1].ranksum;// sum of positive ranks
         int n = n_maxima + n_neg_maxima;
         int na = N;				// number of positives
+        // Rank-sum test.
         RSR_T *r = ranksum_from_stats(n, na, ta_obs);
         log_pv = log(RSR_get_p_left(r));
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
-//FIXME
-//if (! NO_STATUS) printf("get_best_nsites: w %d n %d na %d ta_obs %g log_pv %g pv %g LLR %g log_ev %g\n", w, n, na, ta_obs, log_pv, exp(log_pv), score, log_ev);
       } else {
 	// non-OOPS models use mHG unless ranksum requested
 	int rank = model->maxima[N-1].rank;
@@ -187,15 +185,13 @@ static int get_best_nsites (
 	// Fisher Exact test.  Use slow version to get p-values close to 1.
 	log_pv = getLogFETPvalue(pos_succ, pos, neg_succ, neg, FALSE);
 	RND(log_pv, RNDDIG, log_pv);
-	log_ev = log_pv;				// Not real E-value.
-//FIXME
-//if (! NO_STATUS) printf("get_best_nsites: w %d nsites %d rank %d pos_succ %d pos %d neg_succ %d neg %d log_pv %g pv %g LLR %g log_ev %g\n", w, N, rank, pos_succ, pos, neg_succ, neg, log_pv, exp(log_pv), score, log_ev);
+	log_ev = log_pv;			// Not real E-value.
       }
     }
 
     if (TRACE) printf("w %d N %d wN %f log_ev %f \n", w, N, wN, log_ev);
 
-    /* save EV if best so far, breaking ties using width then LLR */
+    /* Save EV if best so far, breaking ties using width then LLR */
     if ( 
       (classic 
         && RNDEPS < *best_log_ev - log_ev)
@@ -544,7 +540,7 @@ static int diff_set_pY(
   //
   int n_keep;
   // Tanaka 2014 code
-  n_keep = 6 + floor((model->w-6)/3);
+  n_keep = model->w > 6 ? 6 + floor((model->w-6)/3) : model->w;
   //
   //n_keep = ceil(2 * sqrt(model->w));
   //n_keep = min_w + ceil(sqrt(model->w));
@@ -625,18 +621,20 @@ static int diff_set_pY(
 
 /***********************************************************************/
 /*
-	meme_mHG
+	meme_mHG_mRS
 
-	Do an E_STEP on both a holdout set.
-	Do an E_STEP on the control set.
+	Do an E_STEP on the primary and control sets (unless
+	objective function is SmHG).
 	Initialize pY from Z for both datasets.
-	Find the best value of sites.
+	Find the best number of sites using the minimum of
+	either the Fisher exact test or the rank-sum test.
+	(Choice of test set by dataset->test.)
 
 	Returns the best number of sites and the log(p-value)
 	and LLR of that p-value.
 */
 /***********************************************************************/
-static int meme_mHG(
+static int meme_mHG_mRS(
   MODEL *model,				/* the model */
   DATASET *primary,			/* the primary dataset */
   DATASET *control,			/* the control dataset */
@@ -663,18 +661,21 @@ static int meme_mHG(
   MOTYPE mtype = model->mtype;			/* type of model */
   double col_scores[MAXSITE];			/* column scores */
 
-  // E_STEP on primary dataset.
-  get_not_o(primary, model->w);
-  model->ll = E_STEP(model, primary);		// set z using masked model
-  set_pY(model->w, invcomp, pal, primary, 0);
+  //
+  // Do an E_STEP on the primary and control sets (except for SmHG function).
+  //
+  if (primary->objfun != SmHG) {
+    // E_STEP on primary dataset.
+    get_not_o(primary, model->w);
+    model->ll = E_STEP(model, primary);		// set z using masked model
+    set_pY(model->w, invcomp, pal, primary, 0);
 
-  // E_STEP on the control dataset.
-  if (control && control != primary) {
-    get_not_o(control, model->w);		// Not set yet so initialize.
-    E_STEP(model, control);
-    set_pY(model->w, invcomp, pal, control, 0);
-//FIXME
-//for (i=0;i<control->n_samples;i++) {printf("%s ", control->samples[i]->sample_name); for(j=0;j<control->samples[i]->length-model->w+1;j++) printf("%d ", control->samples[i]->pY[0][j]); printf("\n");}
+    // E_STEP on the control dataset.
+    if (control && control != primary) {
+      get_not_o(control, model->w);		// Not set yet so initialize.
+      E_STEP(model, control);
+      set_pY(model->w, invcomp, pal, control, 0);
+    }
   }
 
   //
@@ -690,8 +691,6 @@ static int meme_mHG(
     set_seq_groups_to_include(control, control0, control1, control2);
     n_neg_maxima = get_max(mtype, control, TRUE, model->w, (model->maxima)+n_pos_maxima, invcomp, FALSE);
     restore_seq_groups_to_include(control);
-//FIXME
-//printf("n_neg_maxima: %d\n", n_neg_maxima);
   }
 
   //
@@ -719,7 +718,7 @@ static int meme_mHG(
     nsites = model->maxima[hi].prob >= score_thresh ? hi+1 : lo+1;
     max_nsites = MIN(max_nsites, nsites);
     max_nsites = MAX(min_nsites, max_nsites);
-    min_nsites = max_nsites;
+    min_nsites = max_nsites;		// force this number of sites in get_best_nsites()
   }
 
   //
@@ -727,12 +726,20 @@ static int meme_mHG(
   //
   nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
       model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr);
+//FIXME
+  //if (score_thresh != -BIG) printf("score_thresh %g min_nsites %d maxnsites %d pv %.1g\n", score_thresh, min_nsites, max_nsites, exp(*log_pv));
   return(nsites);
-} // meme_mHG
+} // meme_mHG_mRS
 
 /***********************************************************************/
 /*
 	classic_get_width_and_nsites
+
+	Old documentation:
+		1) get best nsites using E-value
+		2) calculate p-value of each column of motif
+		3) shorten using p-value
+		4) get best nsites using E-value
 
 	Adjust the width of the motif by
 		1) using the multiple alignment trim procedure	
@@ -917,17 +924,25 @@ static int smhg_get_width_and_nsites(
   int max_nsites = model->max_nsites;		/* maximum nsites */
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best E-value
+  BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
 
   //
-  // Initialize pY (and set best motif width in model).
+  // Initialize pY (and set best motif width in model).  
+  // This is where the "selective" part is implemented.
   //
+printf("b4: w = %d\n", model->w);
   int offset = diff_set_pY(model, dataset, neg_dataset, E_STEP);
+//FIXME:
+printf("after: w = %d\n", model->w);
+
 
   //
   // Use the mHG test to determine the best number of sites.
   //
-  int nsites = meme_mHG(model, dataset, neg_dataset, E_STEP, 
-    TRUE, TRUE, TRUE, TRUE, TRUE, TRUE,
+  p0=TRUE; p1=TRUE; p2=TRUE;
+  c0=TRUE; c1=TRUE; c2=TRUE;
+  int nsites = meme_mHG_mRS(model, dataset, neg_dataset, E_STEP, 
+    p0, p1, p2, c0, c1, c2,
     min_nsites, max_nsites, -BIG, &log_pv, &llr);
 
   //
@@ -947,9 +962,9 @@ static int smhg_get_width_and_nsites(
 
 	Find the optimal number of sites and widths for the motif by
 	optimizing:
-		NZ: mHG on groups 0,2 vs. 1
-		CV: mHG on group 1 vs. control
-		LL: LLR on primary sequences (groups 1,2,3)
+		NZ: mHG (or mRS) on groups 0,2 vs. 1
+		CV: mHG (or mRS) on group 1 vs. control
+		LL: LLR on primary sequences (groups 0,1,2)
 	Note: In OOPS mode, the Wilcoxon rank-sum test replaces
 	mHG.
 
@@ -957,16 +972,17 @@ static int smhg_get_width_and_nsites(
 	spanned by the first 2, 3, ..., w highest-RE columns.
 	The optimal score threshold is the one that gives the
 	best value of the objective function (mHG, or LLR).
-	Sets the best score (mHG or LLR) in model->logev, 
+	Sets the best score (mHG, mRS or LLR) in model->logev, 
         sets the best LLR in model->llr, and the best nsites
-	in model->nsites_dis. These are to be used for optimization 
-	over starting points.
+	in model->nsites_dis. 
+
+	These valuds are to be used for optimization over starting points.
 
 	Find the final p-value for the motif using the optimal
 	score threshold determined above and:
-		NZ: Fisher exact test on group 0 vs. 2 
-		CV: Fisher exact test on group 2 vs. control
-		LL: Fisher exact test on primary vs. control
+		NZ: Fisher exact (or rank-sum) test on group 0 vs. 2 
+		CV: Fisher exact (or rank-sum) test on group 2 vs. control
+		LL: Fisher exact (or rank-sum) test on primary vs. control
 	Sets that p-value in model->logpv.
 
 	Returns the best starting offset.
@@ -1009,8 +1025,7 @@ static int nz_cv_ll_get_width_and_nsites(
   PAIR *pairs = get_column_re_list(model, dataset);
 
   //
-  // Find the best motif using mHG applied to each span of
-  // high-RE columns and the holdout1 + control sets.
+  // Find the best motif using mHG applied to each span of high-RE columns.
   //
   int small_index = model->w - 1;
   int big_index = 0;
@@ -1050,6 +1065,7 @@ static int nz_cv_ll_get_width_and_nsites(
       c0=FALSE; c1=TRUE; c2=FALSE;
       thresh = -BIG;
       scale = (double) (dataset->n_group[0] + dataset->n_group[2])/dataset->n_group[0];
+      //scale = (double) (dataset->n_group[0] + dataset->n_group[2])/dataset->n_samples;
     } else if (objfun == CV) {
       // Set parameters to score motif using mHG on group 1 (holdout 1) vs. control.
       control = neg_dataset;
@@ -1058,20 +1074,21 @@ static int nz_cv_ll_get_width_and_nsites(
       thresh = -BIG;
       scale = (double) dataset->n_group[1]/dataset->n_samples;
     } else if (objfun == LL) {
-      // Set parameters to score motif by computing its optimum LLR on group 0.
+      // Set parameters to score motif by computing its optimum LLR on primary (groups 0, 1, 2)
       control = NULL;
-      p0=TRUE; p1=FALSE; p2=FALSE;
+      p0=TRUE; p1=TRUE; p2=TRUE;
       c0=FALSE; c1=FALSE; c2=FALSE;
       thresh = -BIG;
-      scale = (double) dataset->n_group[0]/dataset->n_samples;
+      scale = 1;
     }
 
     //
     // Score motif using the parameters set above.
     //
+    // Adjust nsites range for sequences added to (NZ) or removed from (CV) primary sequences.
     minsites = MAX(2,scale*min_nsites);
     maxsites = MAX(2,scale*max_nsites);
-    nsites = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
+    nsites = meme_mHG_mRS(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
 
     //
     // Save motif offset, nsites and p-value information if best found so far.
@@ -1112,55 +1129,41 @@ static int nz_cv_ll_get_width_and_nsites(
   // Set up parameters for estimating the final p-value of the motif.
   //
   if (objfun == NZ) {
-    // Set up parameters to use the Fisher exact test with best_score threshold on group 0 vs. 2.
+    // Set up parameters to use the Fisher exact (or rank-sum) test with best_score threshold on group 0 vs. 2.
     control = dataset;
     p0=TRUE; p1=FALSE; p2=FALSE;
     c0=FALSE;c1=FALSE; c2=TRUE;
     //FIXME: test1 on crp0.s with 20 runs with seeds [0,..,19] showed using best_score rather than best_nsites has 15 wins, 3 ties, 2 losses.
     thresh = best_score;
     scale = 1;
-//FIXME:
-if (debug) printf("Calling mHG with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
   } else if (objfun == CV) {
-    // Set up parameters to use the Fisher exact test on group 2 (holdout2) vs. control.
+    // Set up parameters to use the Fisher exact (or rank-sum) test on group 2 (holdout2) vs. control.
     control = neg_dataset;
     p0=FALSE; p1=FALSE; p2=TRUE;
     c0=TRUE; c1=TRUE; c2=TRUE;
     scale = (double) dataset->n_group[2]/dataset->n_samples;
     thresh = best_score;
   } else if (objfun == LL) {
-    // Use mHG on group 1 vs. control to get best_score.
-    // Then set up parameters to use mHG on group 2 vs. control.
-    // 1) Get best_score threshold using mHG (group 1 vs. control):
+    // Use FET (or RS) on primary vs. control.
     control = neg_dataset;
-    p0=FALSE; p1=TRUE; p2=FALSE;
-    c0=TRUE; c1=TRUE; c2=TRUE;
-    thresh = -BIG;
-    scale = (double) dataset->n_group[1]/dataset->n_samples;
-    minsites = MAX(2, scale*min_nsites);
-    maxsites = MAX(2, scale*max_nsites);
-    nsites = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
-    best_score = model->maxima[nsites-1].prob;
-    // 2) Set up to get final p-value using Fisher exact test (group 2 vs. control):
-    control = neg_dataset;
-    p0=FALSE; p1=TRUE; p2=FALSE;
-    p0=FALSE; p1=FALSE; p2=TRUE;
+    p0=TRUE; p1=TRUE; p2=TRUE;
     c0=TRUE; c1=TRUE; c2=TRUE;
     thresh = best_score;
-    scale = (double) dataset->n_group[2]/dataset->n_samples;
+    scale = 1;
   }
 
   //
-  // Get the final p-value using type of test determined
-  // by the values set above.
+  // Get the final p-value using type of test determined by the values set above.
   //
   minsites = MAX(2, scale*min_nsites);
   maxsites = MAX(2, scale*max_nsites);
-  nsites = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
+  // FIXME
+  if (debug) printf("Calling mHG_mRS with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
+  nsites = meme_mHG_mRS(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
   model->logpv = log_pv;			/* FINAL p-value */
 
-//FIXME
-if (debug) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d final logpv %g final pv %g final llr %g selection pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, log_pv, exp(log_pv), llr, exp(model->logev));
+  //FIXME
+  if (debug) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d final logpv %g final pv %g final llr %g selection pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, log_pv, exp(log_pv), llr, exp(model->logev));
 
   //
   // Set up parameters to get the optimum value of nsites
@@ -1172,8 +1175,8 @@ if (debug) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsi
     p0=TRUE; p1=FALSE; p2=FALSE;
     c0=FALSE; c1=TRUE; c2=TRUE;
     thresh = -BIG;
-  } else if (objfun == CV || objfun == LL) {
-    // Set up to use mHG on group 0,1,2 vs. control.
+  } else if (objfun == CV) {
+    // Set up to use mHG on groups 0,1,2 vs. control.
     control = neg_dataset;
     p0=TRUE; p1=TRUE ; p2=TRUE;
     c0=TRUE; c1=TRUE; c2=TRUE;
@@ -1183,11 +1186,15 @@ if (debug) printf("FINAL p-value: ini_w %d w %d offset %d best_nsites %d new_nsi
   //
   // Get the final nsites and set the maxima using the parameters set above.
   //
-  minsites = min_nsites;
-  maxsites = max_nsites;
-  model->nsites_dis = meme_mHG(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
-//FIXME
-if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
+  if (objfun == LL) {
+    model->nsites_dis = nsites;
+  } else {
+    minsites = min_nsites;
+    maxsites = max_nsites;
+    model->nsites_dis = meme_mHG_mRS(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
+  //FIXME
+  if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
+  }
 
   // Return offset of final motif from start of original motif.
   return(best_start);
@@ -1197,13 +1204,8 @@ if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection 
 /*
 	discretize	
 
-	Search over width and offset of motif to minimize E-value of
-	log likelihood ratio.  
-
-		1) get best nsites using E-value
-		2) calculate p-value of each column of motif
-		3) shorten using p-value
-		4) get best nsites using E-value
+	Search over width and offset of motif to minimize the E-value
+	of the chosen statistic.
 
 	Sets z to 1.0 for sites, 0 for non-sites in dataset.
 	Sets w, nsites_dis, maxima and sig in model.
@@ -1260,7 +1262,7 @@ void discretize(
 //FIXME
     if (!NO_STATUS) {
 #if defined(PARALLEL) && defined(DEBUG_PARALLEL)
-      fprintf(stdout, "\nnode %d FINAL: ini_w %d w %d nsites %d selection %.17g pv %g llr %g\n", mpMyID(), ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
+      printf("\nnode %d FINAL: ini_w %d w %d nsites %d selection %.17g pv %g llr %g\n", mpMyID(), ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
 #else
       //printf("\nFINAL: ini_w %d w %d nsites %d selection %g pv %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
 #endif

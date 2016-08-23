@@ -52,7 +52,6 @@ NORMAL_ETC_FILES = \
   ame_template.css \
   ame_template.js \
   beadstring.xsl \
-  block-diagram.xsl \
   block_diagram.css \
   block_diagram.js \
   centrimo_graph.js \
@@ -75,6 +74,8 @@ NORMAL_ETC_FILES = \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
   fimo-to-text.xsl \
+  generate_js_wrapped_template.pl \
+  generate_xsl_icons.pl \
   gomo-to-html.xsl \
   hmm-text.xsl \
   job_status.tmpl \
@@ -83,7 +84,9 @@ NORMAL_ETC_FILES = \
   mast_template.html \
   mast_template.js \
   mcast_icon.png \
-  mcast.template.html \
+  mcast_template.css \
+  mcast_template.html \
+  mcast_template.js \
   meme.css \
   meme_icon.png \
   meme_template.html \
@@ -111,11 +114,9 @@ NORMAL_ETC_FILES = \
 BUILT_ETC_FILES = \
   constants.js \
   constants.xsl \
-  delay_draw.js.xsl \
   icons.xsl \
   logging.conf \
   meme.css.xsl \
-  motif_logo.js.xsl \
   motif_logo_template.js \
   utilities.js.xsl
 
@@ -133,7 +134,7 @@ constants.js: constants.js.in
 constants.xsl: constants.xsl.in
 	$(SED) $(SED_URLS) $? > $@
 
-icons.xsl: ../doc/images/gomo_icon.png ../doc/images/mcast_icon.png
+icons.xsl: ../doc/images/gomo_icon.png
 	$(PERL) generate_xsl_icons.pl $? > $@
 
 motif_logo_template.js: template.eps

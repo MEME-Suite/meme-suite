@@ -68,6 +68,12 @@ void jsonwr_null_value(JSONWR_T* jsonwr);
 void jsonwr_str_value(JSONWR_T* jsonwr, const char* value);
 
 /*
+ * jsonwr_strn_value
+ * Write a string value of a specific length (may include nuls)
+ */
+void jsonwr_strn_value(JSONWR_T* jsonwr, const char* value, size_t len);
+
+/*
  * jsonwr_nstr_value
  * Write a string or a null value.
  */
@@ -146,6 +152,11 @@ void jsonwr_null_prop(JSONWR_T* jsonwr, const char* property);
  * jsonwr_str_prop
  */
 void jsonwr_str_prop(JSONWR_T* jsonwr, const char* property, const char* value);
+
+/*
+ * jsonwr_strn_prop
+ */
+void jsonwr_strn_prop(JSONWR_T* jsonwr, const char* property, const char* value, size_t len);
 
 /*
  * jsonwr_nstr_prop

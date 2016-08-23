@@ -59,6 +59,7 @@
  */
 
 typedef struct  {
+  char* alph_filename; // file containing xalph
   char* bg_filename; //file to get base freqs from
   char* outputdir; // where to send outputs
   int bg_format; //whether it's fasta, meme, etc.

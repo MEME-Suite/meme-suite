@@ -110,7 +110,7 @@ static void unwind_stack(JSONWR_T *jsonwr) {
  * converts a string into a JSON allowed string and stores it
  * in the storage string builder. The string may be UTF-8 or ASCII.
  */
-static void convert_string(STR_T* storage, const char* string) {
+static void convert_string(STR_T* storage, const char* string, size_t len) {
   const char *c;
   unsigned char byte;
   uint32_t codepoint;
@@ -118,7 +118,7 @@ static void convert_string(STR_T* storage, const char* string) {
   assert(storage != NULL);
   str_clear(storage);
   str_append(storage, "\"", 1);
-  for (c = string; *c != '\0'; c += bytes) {
+  for (c = string; c < string+len; c += bytes) {
     byte = *c;
     // check if the high bit is set
     if (byte & 0x80) {// UTF-8 multibyte
@@ -212,6 +212,10 @@ static void convert_string(STR_T* storage, const char* string) {
     }
   }
   str_append(storage, "\"", 1);
+}
+
+static void convert_nul_terminated_string(STR_T* storage, const char* string) {
+  convert_string(storage, string, strlen(string));
 }
 
 /*
@@ -393,7 +397,7 @@ void jsonwr_close(JSONWR_T* jsonwr) {
 static inline __attribute__((always_inline)) void jsonwr_property_spaced(JSONWR_T* jsonwr, const char* property) {
   if (jsonwr->state != JSON_EMPTY_OBJECT) fputs(",", jsonwr->file);
   write_nl_indent(jsonwr);
-  convert_string(jsonwr->value_buf, property);
+  convert_nul_terminated_string(jsonwr->value_buf, property);
   fputs(str_internal(jsonwr->value_buf), jsonwr->file);
   fputs(": ", jsonwr->file);
   push_state(jsonwr->stack, JSON_OBJECT);
@@ -402,7 +406,7 @@ static inline __attribute__((always_inline)) void jsonwr_property_spaced(JSONWR_
 
 static inline __attribute__((always_inline)) void jsonwr_property_minimal(JSONWR_T* jsonwr, const char* property) {
   if (jsonwr->state != JSON_EMPTY_OBJECT) fputs(",", jsonwr->file);
-  convert_string(jsonwr->value_buf, property);
+  convert_nul_terminated_string(jsonwr->value_buf, property);
   fputs(str_internal(jsonwr->value_buf), jsonwr->file);
   fputs(":", jsonwr->file);
   push_state(jsonwr->stack, JSON_OBJECT);
@@ -518,7 +522,16 @@ void jsonwr_null_value(JSONWR_T* jsonwr) {
  * Write a string value.
  */
 void jsonwr_str_value(JSONWR_T* jsonwr, const char* value) {
-  convert_string(jsonwr->value_buf, value);
+  convert_nul_terminated_string(jsonwr->value_buf, value);
+  write_value(jsonwr);
+}
+
+/*
+ * jsonwr_strn_value
+ * Write a string value of a specific length (may include nuls)
+ */
+void jsonwr_strn_value(JSONWR_T* jsonwr, const char* value, size_t len) {
+  convert_string(jsonwr->value_buf, value, len);
   write_value(jsonwr);
 }
 
@@ -682,6 +695,14 @@ void jsonwr_null_prop(JSONWR_T* jsonwr, const char* property) {
 void jsonwr_str_prop(JSONWR_T* jsonwr, const char* property, const char* value) {
   jsonwr_property(jsonwr, property);
   jsonwr_str_value(jsonwr, value);
+}
+
+/*
+ * jsonwr_strn_prop
+ */
+void jsonwr_strn_prop(JSONWR_T* jsonwr, const char* property, const char* value, size_t len) {
+  jsonwr_property(jsonwr, property);
+  jsonwr_strn_value(jsonwr, value, len);
 }
 
 /*

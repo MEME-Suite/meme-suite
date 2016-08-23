@@ -112,6 +112,7 @@ int exec_parallel(
     // Convert MPI_CMD and np to a string. 
     char *mpi_cmd = (char*) malloc(strlen(xstr(MPI_CMD))+strlen(np)+2);
     sprintf(mpi_cmd, "%s %s", xstr(MPI_CMD), np);
+    //fputs("MPI_CMD is: ", stderr); fputs(mpi_cmd, stderr); fputs("\n", stderr);
 
     // Split MPI_CMD and np string on whitespace.
     if (mpi_cmd != NULL) {

@@ -168,6 +168,7 @@ AlphabetParser.prototype.parse_line = function(line) {
   if (this.error) throw new Error("An error occurred previously");
   this.lineNo++;
   var line2 = AlphabetParser.strip_comments(line);
+  if (line2 === "")  return;
   var m;
   if ((m = this.HEADER_RE.exec(line2)) != null) {
     this.parse_header(AlphabetParser.parse_name(m[1]), m[2]);
@@ -383,7 +384,7 @@ AlphabetParser.prototype.parse_done = function() {
     "ncore": this.ncore,
     "symbols": []
   };
-  if (this.like != null) obj["like"] = this.like.toLowerCase();
+  if (this.like != null) obj["like"] = this.like.toUpperCase();
   for (i = 0; i < symbols.length; i++) {
     var symbol = symbols[i];
     var symObj = {"symbol": symbol.sym};

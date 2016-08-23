@@ -644,9 +644,9 @@ int align_top_subsequences(
   for (i=0; i<w; i++) 
     for (j=0; j < alength; j++) { counts[i][j] = 0; }
 
-  /* calculate the product of p-values of information content
-     of the top nsite0 probability positions 
+  /* calculate the objective function for the top nsite0 probability positions 
   */
+  double loglike0 = 0;			// probability of sites given (higher-order) background model
   for (i_nsites0=0, next_seq=0; i_nsites0 < n_nsites0; i_nsites0++) {
 
     /* don't score this start if not enough maxima found */
@@ -669,13 +669,14 @@ int align_top_subsequences(
       int off = ic ? s->length-w-y : y;		/* - strand offset from rgt. */
       uint8_t *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
       double sw = s->sw;			/* sequence weight */
+      double *lcb = s->logcumback;		// cumulative backgnd. prob.
       //
       // TLB: Note that log_not_o contains Pr(site) scaled to have max=1
       // when called from subseq7() but not when called from discretize().
       //
       // Why not revert to not_o[y] here?  TLB: Because the other one works
       // much better, although its kind of a hack.
-      //double esw = sw * s->not_o[y];		// Pr(site not overlapped)
+      // double esw = sw * s->not_o[y];		// Pr(site not overlapped)
       //
       // FIXME: We are assumming that priors are always symmetrical here.
       double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
@@ -690,9 +691,9 @@ int align_top_subsequences(
           for (jj=0; jj < alength; jj++) 
             counts[j][jj] += esw * get_array_item(jj, back);
 	}
-        
       } /* position */
-
+      //loglike0 += esw * Log_back(lcb, off, w);
+      loglike0 += esw * Log_back(lcb, y, w);
     } /* site */
     next_seq = k;				/* next site to align */
     
@@ -710,10 +711,10 @@ int align_top_subsequences(
       score = 0;				/* score for start */
       for (i=0; i<w; i++) {			/* position in site */
 	double llr = 0;				/* log-like-ratio of column */
-	double log_pv;				/* log of column p-value */
 	double ic;
+        double ent = 0; 			// entropy of column
 
-	/* compute log likelihood for position i */
+	/* compute log likelihood ratio for position i */
 	for (j=0; j < alength; j++) {		/* letter */
 	  double f = wN ? counts[i][j] / wN : 1;/* observed letter frequency */
 	  double p = get_array_item(j, back);	/* backgrnd letter frequency */
@@ -721,24 +722,33 @@ int align_top_subsequences(
 	  double log_p = LOGL(p);
 	  double llr_ij = (f&&p) ? f*(log_f - log_p) : 0;
 	  llr += llr_ij;
+          double h = f ? f * log_f : 0;		// entropy of current letter
+          ent += h; 				// entropy of column
 	} /* letter */
 	RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
-	llr *= wN;				/* convert entropy to ll */ 
-	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
-        if (classic) {
-          log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); 
-        } else {
-          log_pv = 0;
-        }
 
-	if (!classic || dataset->use_llr) {
+        // Select type of LLR to use: 0-order or higher order.
+        if (dataset->use_markov_llr) {
+	  llr = wN * ent;			// Pr(sites | alignment column)
+        } else {
+	  llr *= wN;				/* convert entropy to LLR */ 
+        }
+	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
+
+	// Set the score depending on objective function.
+	if (!classic || dataset->use_llr || dataset->use_markov_llr) {
 	  // Using llr instead of pop:
-	  col_scores[i] = llr;			// LLR of column
 	  score -= llr;
 	} else {
+          double log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); /* log of column p-value */
 	  score += col_scores[i] = log_pv;	// log_pv of column
 	}
       } /* position in site */
+
+      // Finish computing LLR if using higher Markov background
+      if (dataset->use_markov_llr) {
+        score += loglike0; 		// -1 * log [Pr(sites|alignment) / Pr(sites | Markov background)]
+      }
       RND(score, RNDDIG, score);
 
       /* print the start sequence and other stuff */
@@ -750,11 +760,11 @@ int align_top_subsequences(
           }
           seq[i] = '\0';
 	  fprintf(stdout, 
-	    "( %3d %3d ) ( %*.*s ) %.*s score %.17f nsites0 %6d\n",
+	    "( %3d %3d ) ( %*.*s ) %.*s score %.2f nsites0 %6d\n",
 	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -score, nsites0);
 	} else {
 	  fprintf(stdout, 
-	    "l_off %3d w %d score %.17f nsites0 %6d\n",
+	    "l_off %3d w %d score %.2f nsites0 %6d\n",
 	    iseq, w, -score, nsites0);
 	}
       }

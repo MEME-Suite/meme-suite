@@ -279,8 +279,9 @@ public class DBList {
     protected Category constructData(ResultSet rset) throws SQLException {
       long id = rset.getLong(1);
       String name = rset.getString(2);
-      long cnt = rset.getLong(3);
-      return new Category(id, name, cnt);
+      long count = rset.getLong(3);
+      boolean priors = rset.getBoolean(4);
+      return new Category(id, name, count, priors);
     }
   }
 
@@ -305,7 +306,8 @@ public class DBList {
       String name = rset.getString(2);
       String description = rset.getString(3);
       EnumSet<AlphStd> alphabets = SQL.intToEnums(AlphStd.class, rset.getInt(4));
-      return new Listing(id, name, description, alphabets);
+      boolean priors = rset.getBoolean(5);
+      return new Listing(id, name, description, alphabets, priors);
     }
   }
 

@@ -14,6 +14,7 @@
 #include "alphabet.h"
 #include "fasta-io.h"
 #include "io.h"
+#include "seq-reader-from-fasta.h"
 #include "prior-reader-from-psp.h"
 #include "seq.h"
 
@@ -159,61 +160,6 @@ static BOOLEAN_T read_raw_sequence
 }
 
 /****************************************************************************
- * Read raw sequence until a new sequence is encountered or too many letters
- * are read.  The new sequence is appended to the end of the given
- * sequence.
- *
- * Return: Was the sequence read completely?
- ****************************************************************************/
-static BOOLEAN_T read_raw_sequence_from_reader(
-   DATA_BLOCK_READER_T *fasta_reader, // Sequence source
-   char* name, // Sequence ID (used in error messages).
-   ALPH_T* alph, // Alphabet in use
-   unsigned int offset, // Current position in raw_sequence.
-   unsigned int max_chars, // Maximum chars in raw_sequence.
-   char* raw_sequence // Pre-allocated sequence.
-) {
-  // tlb; change a_char to integer so it will compile on SGI
-  int a_char;
-  int start_update;
-  BOOLEAN_T return_value = TRUE;
-
-  // Start at the end of the given sequence.
-  assert(offset < max_chars);
-
-  DATA_BLOCK_T *seq_block = new_sequence_block(max_chars - offset);
-  return_value = !fasta_reader->get_next_block(fasta_reader, seq_block);
-
-  char *seq_buffer = get_sequence_from_data_block(seq_block);
-  size_t seq_buffer_size = get_num_read_into_data_block(seq_block);
-  int i;
-  for (i = 0; i < seq_buffer_size; ++i) {
-    a_char = seq_buffer[i];
-    // Skip non-alphabetic characters.
-    if (!isalnum(a_char) && a_char != '-' && a_char != '*' && a_char != '.') {
-      if ((a_char != ' ') && (a_char != '\t') && (a_char != '\n') && (a_char != '\r')) {
-        fprintf(stderr, "Warning: Skipping character %c in sequence %s.\n",
-                a_char, name);
-      }
-    } else {
-      // skip check if unknown alph
-      if (alph != NULL && !alph_is_known(alph, a_char)) {
-        fprintf(stderr, "Warning: Converting illegal character %c to %c ",
-                a_char, alph_wildcard(alph));
-        fprintf(stderr, "in sequence %s.\n", name);
-        a_char = alph_wildcard(alph);
-      }
-      raw_sequence[offset] = (char) a_char;
-      ++offset;
-    }
-  }
-
-  raw_sequence[offset] = '\0';
-  free_data_block(seq_block);
-  return(return_value);
-}
-
-/****************************************************************************
  * Read one sequence from a file in Fasta format.
  *
  * Return: Was a sequence successfully read?
@@ -317,44 +263,6 @@ BOOLEAN_T read_one_fasta_segment
   myfree(new_sequence);
 
   return(TRUE);
-}
-
-/****************************************************************************
- * Read up to max_chars letters of one sequence from a DATA_BLOCK_T readder
- * and copy them in to the raw sequence in the SEQ_T object starting at the
- * given buffer offset. 
- ****************************************************************************/
-void read_one_fasta_segment_from_reader(
-   DATA_BLOCK_READER_T *fasta_reader,
-   size_t max_size,
-   size_t buffer_offset,
-   SEQ_T *sequence
-) {
-
-  assert(sequence != NULL);
-  assert(get_seq_length(sequence) <= max_size);
-
-  // Get the raw sequence buffer from the SEQ_T
-  char *raw_sequence = get_raw_sequence(sequence);
-  if (raw_sequence == NULL) {
-    // Allocate space for raw sequence if not done yet.
-    raw_sequence = mm_malloc(sizeof(char) * max_size + 1);
-    raw_sequence[0] = 0;
-  }
-
-  // Read a block of sequence charaters into the
-  // raw sequence buffer for the SEQ_T.
-  char *name = get_seq_name(sequence);
-  BOOLEAN_T is_complete = read_raw_sequence_from_reader(
-    fasta_reader,
-    name,
-    NULL, //FIXME this is dodgy, need a proper way of getting the alphabet. The fasta_reader has it but it is not accessable!
-    buffer_offset,
-    max_size,
-    raw_sequence
-  );
-  set_raw_sequence(raw_sequence, is_complete, sequence);
-
 }
 
 /****************************************************************************

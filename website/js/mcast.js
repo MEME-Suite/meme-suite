@@ -6,8 +6,16 @@ function register_component(id, element, controler) {
   "use strict";
   if (id == "motifs") {
     motifs = controler;
+    element.addEventListener("motifs_loaded", function() {
+      if (sequences != null) {
+        sequences.set_expected_alphabet(motifs.get_alphabet());
+      }
+    }, false);
   } else if (id == "sequences") {
     sequences = controler;
+    if (motifs != null) {
+      sequences.set_expected_alphabet(motifs.get_alphabet());
+    }
   } 
 }
 
@@ -21,18 +29,15 @@ function check() {
   if (!motifs.check()) return false;
   if (!sequences.check(motifs.get_alphabets())) return false;
   if (!check_job_details()) return false;
-  if (!check_num_value("pseudocount", "pseudocount", 0, null, 4)) return false;
   if (!check_num_value("minimum hit p-value", "motif_pv", 0, 1, 0.0005)) return false;
   if (!check_int_value("spacing", "max_gap", 0, null, 50)) return false;
   return true;
 }
 
 function options_changed() {
-  var pseudocount = +($("pseudocount").value);
   var motif_pv = +($("motif_pv").value);
   var spacing = +($("max_gap").value);
   var output_ev = +($("output_ev").value);
-  if (typeof pseudocount !== "number" || isNaN(pseudocount) || pseudocount != 4) return true;
   if (typeof motif_pv !== "number" || isNaN(motif_pv) || motif_pv != 0.0005) return true;
   if (typeof spacing !== "number" || isNaN(spacing) || spacing != 50) return true;
   if (typeof output_ev !== "number" || isNaN(output_ev) || output_ev != 10.0) return true;
@@ -40,7 +45,6 @@ function options_changed() {
 }
 
 function options_reset(evt) {
-  $("pseudocount").value = 4;
   $("motif_pv").value = 0.0005;
   $("max_gap").value = 50;
   $("output_ev").value = 10.0;

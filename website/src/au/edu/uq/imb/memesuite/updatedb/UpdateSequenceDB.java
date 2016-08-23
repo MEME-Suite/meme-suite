@@ -71,6 +71,8 @@ public class UpdateSequenceDB {
       statement.executeUpdate(CREATE_TBL_LISTING);
       logger.log(Level.INFO, "Creating sequence table");
       statement.executeUpdate(CREATE_TBL_SEQUENCE_FILE);
+      logger.log(Level.INFO, "Creating priors table");
+      statement.executeUpdate(CREATE_TBL_PRIOR_FILE);
       logger.log(Level.INFO, "Declaring the schema version");
       statement.executeUpdate(DECLARE_VERSION);
       statement.close();
@@ -165,23 +167,54 @@ public class UpdateSequenceDB {
   }
 
   private static void upgradeV1ToV2(SQLiteDataSource ds) throws SQLException {
-    logger.log(Level.INFO, "Updating table schema from version 1.0.0 to version 1.1.0");
+    logger.log(Level.INFO, "Updating table schema from version 1 to version 2");
      // need to add the obsolete column
     Connection conn = null;
     try {
       conn = ds.getConnection();
       conn.setAutoCommit(false);
       // alter tblSequenceFile to add obsolete column
-      PreparedStatement pstmt = conn.prepareStatement("ALTER TABLE tblSequenceFile ADD COLUMN obsolete INTEGER DEFAULT 0");
-      pstmt.executeUpdate();
-      pstmt = conn.prepareStatement(SQL.DECLARE_VERSION);
-      pstmt.executeUpdate();
+      Statement stmt = conn.createStatement();
+      stmt.executeUpdate("ALTER TABLE tblSequenceFile ADD COLUMN obsolete INTEGER DEFAULT 0");
+      stmt.executeUpdate(SQL.DECLARE_VERSION);
+      stmt.close();
       conn.commit();
       conn.close();
       conn = null;
-      logger.log(Level.INFO, "Successfully updated table schema from version 1.0.0 to version 1.1.0");
+      logger.log(Level.INFO, "Successfully updated table schema from version 1 to version 2");
     } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Failed to update table schema from version 1.0.0 to version 1.1.0");
+      logger.log(Level.SEVERE, "Failed to update table schema from version 1 to version 2");
+      throw e;
+    } finally {
+      if (conn != null) {
+        try {
+          conn.rollback();
+        } catch (SQLException e) {/* ignore */}
+        try {
+          conn.close();
+        } catch (SQLException e) {/* ignore */}
+      }
+    }
+  }
+
+  private static void upgradeV2ToV3(SQLiteDataSource ds) throws SQLException {
+    logger.log(Level.INFO, "Updating table schema from version 2 to version 3");
+    // need to add the obsolete column
+    Connection conn = null;
+    try {
+      conn = ds.getConnection();
+      conn.setAutoCommit(false);
+      // alter tblSequenceFile to add obsolete column
+      Statement stmt = conn.createStatement();
+      stmt.executeUpdate(SQL.CREATE_TBL_PRIOR_FILE);
+      stmt.executeUpdate(SQL.DECLARE_VERSION);
+      stmt.close();
+      conn.commit();
+      conn.close();
+      conn = null;
+      logger.log(Level.INFO, "Successfully updated table schema from version 2 to version 3");
+    } catch (SQLException e) {
+      logger.log(Level.SEVERE, "Failed to update table schema from version 2 to version 3");
       throw e;
     } finally {
       if (conn != null) {
@@ -216,7 +249,11 @@ public class UpdateSequenceDB {
             addCol("sequenceCount", "INTEGER").addCol("totalLen", "INTEGER").
             addCol("minLen", "INTEGER").addCol("maxLen", "INTEGER").
             addCol("avgLen", "REAL").addCol("stdDLen", "REAL").
-            addCol("obsolete", "INTEGER")
+            addCol("obsolete", "INTEGER"),
+        new TableSchema("tblPriorFile").addCol("id", "INTEGER").
+            addCol("sequenceId", "INTEGER").addCol("biosample", "TEXT").
+            addCol("assay", "TEXT").addCol("source", "TEXT").
+            addCol("description", "TEXT").addCol("filePrior", "TEXT")
     };
     Connection connection = null;
     try {
@@ -226,11 +263,16 @@ public class UpdateSequenceDB {
         logger.log(Level.SEVERE, "The database schema version is missing.");
         ok = false;
       } else if (version < SCHEMA_VERSION) {
-        if (version == 1) {
-          upgradeV1ToV2(ds);
-        } else {
-          logger.log(Level.SEVERE, "The database schema is older than handled by this program.");
-        ok = false;
+        switch (version) {
+          case 1:
+            upgradeV1ToV2(ds);
+          case 2:
+            upgradeV2ToV3(ds);
+          case 3:
+            break;
+          default:
+            logger.log(Level.SEVERE, "The database schema is older than handled by this program.");
+            ok = false;
         }
       } else if (version > SCHEMA_VERSION) {
         logger.log(Level.SEVERE, "The database schema is newer than handled by this program.");
@@ -278,6 +320,128 @@ public class UpdateSequenceDB {
       }
     }
     return ds;
+  }
+
+  public static void loadPriors(SQLiteDataSource ds, File dbDir, File priorsTsv, MultiSourceStatus status) {
+    Connection conn = null;
+    BufferedReader reader = null;
+    Pattern splitter = Pattern.compile("\t");
+    Pattern entry = Pattern.compile("\\S");
+    Progress progress = new Progress(status, "Loading Priors");
+    try {
+      conn = ds.getConnection();
+      conn.setAutoCommit(false);
+      // Drop and recreate priors table
+      Statement stmt = conn.createStatement();
+      stmt.executeUpdate(SQL.DROP_TBL_PRIOR_FILE);
+      stmt.executeUpdate(SQL.CREATE_TBL_PRIOR_FILE);
+      stmt.close();
+      // Prepare to load the prior files
+      PreparedStatement querySeqId = conn.prepareStatement(SQL.SELECT_SEQUENCE_FILE_ID);
+      PreparedStatement insertPriorFile = conn.prepareStatement(SQL.INSERT_PRIOR_FILE);
+      // open the file
+      reader = new BufferedReader(new InputStreamReader(new FileInputStream(priorsTsv)));
+      String line;
+      int lineNo = 0;
+      while ((line = reader.readLine()) != null) {
+        logger.log(Level.INFO, "Read line\n" + line);
+        lineNo++;
+        // skip empty lines
+        if (!entry.matcher(line).find()) {
+          logger.log(Level.INFO, "Skipping empty line");
+          continue;
+        }
+        // skip comments
+        if (line.charAt(0) == '#') {
+          logger.log(Level.INFO, "Skipping comment line");
+          continue;
+        }
+        // split into fields
+        String[] fields = splitter.split(line, -1);
+        // skip when there are not enough fields or too many fields
+        if (fields.length != 8) {
+          logger.log(Level.WARNING, "Skipping line " + lineNo + " in priors configuration because it does not list exactly 8 fields");
+          continue;
+        }
+        // assign the fields to nicer names
+        String sequenceFileName = fields[0];
+        String priorsFileName = fields[1];
+        String priorsDistFileName = fields[2];
+        String biosample = fields[3];
+        String assay = fields[4];
+        String source = fields[5];
+        String url = fields[6];
+        String description = fields[7];
+        // check for existence of the priors file
+        File priorsFile = new File(dbDir, priorsFileName);
+        if (!priorsFile.exists()) {
+          logger.log(Level.WARNING, "Skipping line " + lineNo + " in priors configuration because the priors file \"" +
+              priorsFileName + "\" does not exist in the database directory");
+          continue;
+        }
+        // check for existence of the priors-dist file
+        File priorsDistFile = new File(dbDir, priorsDistFileName);
+        if (!priorsDistFile.exists()) {
+          logger.log(Level.WARNING, "Skipping line " + lineNo + " in priors configuration because the priors-dist file \"" +
+              priorsDistFileName + "\" does not exist in the database directory");
+          continue;
+        }
+        // lookup the sequence ID
+        querySeqId.setString(1, sequenceFileName);
+        ResultSet rset = querySeqId.executeQuery();
+        if (!rset.next()) {
+          logger.log(Level.INFO, "Skipping line " + lineNo + " in priors configuration because the sequence file \"" +
+              sequenceFileName + "\" is not listed in the database");
+          rset.close();
+          continue;
+        }
+        long sequenceId = rset.getLong(1);
+        rset.close();
+        // insert a new entry into the database
+        insertPriorFile.setLong(1, sequenceId);
+        insertPriorFile.setString(2, priorsFileName);
+        insertPriorFile.setString(3, priorsDistFileName);
+        insertPriorFile.setString(4, biosample);
+        insertPriorFile.setString(5, assay);
+        insertPriorFile.setString(6, source);
+        insertPriorFile.setString(7, url);
+        insertPriorFile.setString(8, description);
+        insertPriorFile.execute();
+        logger.log(Level.INFO, "Created prior for sequence file " + sequenceFileName);
+      }
+      reader.close();
+      reader = null;
+      // close statements
+      insertPriorFile.close();
+      querySeqId.close();
+      // all done, commit changes
+      progress.setTask("Commiting changes");
+      conn.commit();
+      conn.close();
+      conn = null;
+      logger.log(Level.INFO, "Finished loading priors.");
+    } catch (SQLException e) {
+      progress.setTask("Error - check logs!");
+      logger.log(Level.SEVERE, "Failed to load priors", e);
+    } catch (IOException e) {
+      progress.setTask("Error - check logs!");
+      logger.log(Level.SEVERE, "Failed to load priors", e);
+    } finally {
+      if (reader != null) {
+        try {
+          reader.close();
+        } catch (IOException e) { /* ignore */ }
+      }
+      if (conn != null) {
+        try {
+          conn.rollback();
+        } catch (SQLException e) {/* ignore */}
+        try {
+          conn.close();
+        } catch (SQLException e) {/* ignore */}
+      }
+      progress.complete();
+    }
   }
 
   /**
@@ -983,6 +1147,11 @@ public class UpdateSequenceDB {
             .setHelp("Mark all sequence databases matching the GLOB pattern file name(s) as obsolete and exit.")
     );
     parameters.add(
+        new FlaggedOption("load_priors").setStringParser(FILE_PARSER)
+            .setLongFlag("priors")
+            .setHelp("Add priors to the database for the entries mentioned in the tab separated file and exit.")
+    );
+    parameters.add(
       new Switch("remove_obsolete")
           .setLongFlag("delete_old").setShortFlag('d')
           .setHelp("Sequence databases marked as obsolete (on a previous update) will be deleted.")
@@ -1093,6 +1262,7 @@ public class UpdateSequenceDB {
       SQLiteDataSource ds = getInitialisedDatabase(dbDir);
       // are we marking obsolete databases?
       String[] obsoleteGlobs = config.getStringArray("obsolete");
+      File priorsFile = config.getFile("load_priors");
       if (obsoleteGlobs != null && obsoleteGlobs.length > 0) {
         Progress progress = new Progress(status, "Marking files obsolete");
         for (String obsoleteGlob : obsoleteGlobs) {
@@ -1100,6 +1270,8 @@ public class UpdateSequenceDB {
           markFilesObsolete(ds, obsoleteGlob);
         }
         progress.complete();
+      } else if (priorsFile != null) {
+        loadPriors(ds, dbDir, priorsFile, status);
       } else {
         // purge missing databases
         purge(ds, binDir, dbDir, config.getBoolean("retain_missing", false), status);

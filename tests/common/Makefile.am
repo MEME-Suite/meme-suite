@@ -10,7 +10,6 @@ DATAFILES = \
 	adh.s \
 	At.s \
 	chr22.fasta \
-	crp0.fasta \
 	crp0.meme.html \
 	crp0.s \
 	crp0-test.fasta \

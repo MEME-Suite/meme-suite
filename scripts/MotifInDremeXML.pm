@@ -30,7 +30,7 @@ sub parse_done {
 
 sub has_errors {
   my $self = shift;
-  return $self->{parser}->has_errors() or $self->{alph}->has_errors();
+  return ($self->{parser}->has_errors() or $self->{alph}->has_errors());
 }
 
 sub get_errors {
