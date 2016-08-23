@@ -1,5 +1,3 @@
-#!/usr/bin/perl test_driver
-
 use File::Which;
 my %paths;
 
