@@ -289,7 +289,7 @@ void init_meme(
        use_llr = TRUE);
      FLAG_OPTN(1, use_markov, \t\tuse Markov LLR search for starts,
        use_markov_llr = TRUE);
-     DATA_OPTN(1, test, mhg|mrs, \t\tstatistical test type (default: mhg),
+     DATA_OPTN(1, test, mhg|mrs|msn, \t\tstatistical test type (default: mhg),
        stat = _OPTION_);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
@@ -501,8 +501,10 @@ void init_meme(
     test = mHG;
   } else if (!strcmp(stat, "mrs")) {
     test = mRS;
+  } else if (!strcmp(stat, "msn")) {
+    test = mSN;
   } else {
-    fprintf(stderr, "Unknown statistical test type %s. \n", obj);
+    fprintf(stderr, "Unknown statistical test type %s. \n", stat);
     exit(1);
   }
 
