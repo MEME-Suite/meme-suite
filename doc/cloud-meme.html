@@ -49,6 +49,13 @@ The existing systems are available as bootable machine images in both
 the GCE and AWS clouds.
 Regular snapshots of the systems and data are also taken and can be used to
 regenerate the system.
+<p/>
+The master node also acts as the Tomcat server and runs any TomTom jobs are
+submitted in 'immediate' mode. For that reason it's best to disble the master
+mode as an execution host. On AWS this is done using the command:
+<pre>
+qmod -d all.q@master
+</pre>
 
 <h2>Accounts</h2>
 <p/>
