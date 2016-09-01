@@ -74,7 +74,8 @@ static void print_maxima(
 	get_best_nsites
 
 	Find the value of nsites that minimizes the significance of the
-	log likelihood ratio (classic), Fisher exact test or rank-sum test.
+	log likelihood ratio (classic), Fisher exact test, sign test
+	or rank-sum test.
 	If using a test, break ties using largest nsites, then
         largest LLR.
 
@@ -104,6 +105,7 @@ static int get_best_nsites (
   int best_nsites;				// best value of nsites
   S_POINT *s_points = NULL;			/* for use with align_top...*/
   BOOLEAN classic = (dataset->objfun==Classic);	// Classic meme
+  BOOLEAN nc = (dataset->objfun==NC);		// numerical p-value
   BOOLEAN use_ranksum = (dataset->test==mRS);
   BOOLEAN use_sign = (dataset->test==mSN);
 
@@ -161,7 +163,7 @@ static int get_best_nsites (
     int N = s_points[i].nsites0;
     double wN = s_points[i].wgt_nsites; 
     double log_pv, log_ev;
-    if (classic || dataset->objfun == NC) {
+    if (classic || nc) {
       log_ev = get_log_sig(score, model->mtype, w, wN, N, model->invcomp,
         model->pal, dataset);
       RND(log_ev, RNDDIG, log_ev);

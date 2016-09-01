@@ -738,7 +738,7 @@ int align_top_subsequences(
 	// Set the score depending on objective function.
 	if (!classic || dataset->use_llr || dataset->use_markov_llr) {
 	  // Using llr instead of pop:
-	  score -= llr;
+	  score -= col_scores[i] = llr;
 	} else {
           double log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); /* log of column p-value */
 	  score += col_scores[i] = log_pv;	// log_pv of column

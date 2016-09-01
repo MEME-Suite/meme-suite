@@ -54,17 +54,18 @@ double get_log_sig(
   double log_sig = 0; // return value 
   ARRAY_T *back = dataset->back;
   BOOLEAN classic = dataset->objfun == Classic;
+  BOOLEAN nc = dataset->objfun == NC;
 
   if (classic) {
     log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
-  } else if (dataset->objfun == NC) {
+  } else if (nc) {
     log_pv = get_llr_pv(score, wN, w, LLR_RANGE, 1, alph_size_core(dataset->alph), back);
   } else {
     log_pv = -score;
   }
 
   // Get the E-value.
-  if (N) { // use E-value of alignment 
+  if (N && (classic || nc)) { // use E-value of alignment 
     log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
   } else { // use p-value of alignment 
     log_sig = log_pv;

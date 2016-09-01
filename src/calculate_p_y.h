@@ -43,7 +43,7 @@ void get_pY(
  * the positive and negative strands.
  *
  */
-void combine_strands(
+void inline combine_strands(
   SAMPLE **samples,  ///< An array of pointers to SAMPLE objects, whose first
                      ///< scratch pY arrays will be modified.
   int n_samples,     ///< The length of the array of SAMPLE pointers.
