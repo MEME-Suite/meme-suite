@@ -199,7 +199,10 @@
                       computer time than the first option (about ten times as
                       much) and is somewhat less sensitive to weak motifs which
                       do not repeat within a single sequence than the other two
-                      options.</td>
+                      options.
+			<b>FIXME: Update this for new objective functions. May only be
+			40% slower.</b>
+		    </td>
                   </tr>
                   <tr>
                     <td><span class="pdat">tcm</span></td><td>Any Number of Repetitions</td>
@@ -277,6 +280,7 @@
                 number of sequences, however when it is ANR this is set to
                 <code style="white-space:nowrap">min(5 &times; 
                   <span class="pdat">sequence count</span>, 600)</code>.</td>
+		<b>FIXME: Only true for Classic and NC.  Otherwise 5 x sequence couunt.</b>
             </tr>
             <tr>
               <td class="popt">-wnsites</td><td><span class="pdat">weight</span></td>
@@ -808,7 +812,7 @@
 
       <h3 id="running_time">Running time on large inputs</h3>
       <div class="indent">
-        <p>MEME's run time is <b>cubic</b> with respect to the number of input
+        <p>MEME's running time is <b>cubic</b> with respect to the number of input
         sequences. Datasets with more than 1000 input sequences in OOPS mode
         or 1000+ sites in ZOOPS and ANR mode are intractable in terms
         of run time. For example, on a 3 GHz CPU, initialization of the
@@ -816,6 +820,7 @@
         about a day for 5000 sites, and about 1 week for 10,000 sites. Then
         the quadratic run time with respect to the total number of characters
         kicks in next.</p>
+	<b>FIXME: Update this for new objective functions.</b>
 
         <p>MEME's run time is <b>quadratic</b> with respect to the number of 
         characters. So when the input dataset size doubles, the run time

@@ -812,9 +812,15 @@ void init_meme(
       max_nsites = n_primary_samples;
     }
     if (!max_nsites) max_nsites = n_primary_samples; // default 
-  } else { // TCM model 
+  } else { // ANR/TCM model 
     if (min_nsites<2) min_nsites = 2; // default 
-    if (!max_nsites) max_nsites = MIN(5*n_primary_samples, 50);
+    if (!max_nsites) {
+      if (objfun == Classic || objfun == NC) {
+        max_nsites = MIN(5*n_primary_samples, 600);
+      } else {
+        max_nsites = 5*n_primary_samples;
+      }
+    }
   }
 
   // check that max number of sites >= min number of sites 

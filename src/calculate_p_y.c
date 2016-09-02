@@ -96,9 +96,11 @@ void inline combine_strands(
     int j, k;
     for (j=0, k=last_j; j<=last_j; j++, k--) { // site start 
       if (pY2[k] > pY1[j]) { // site on - strand 
-        pYic[j] = '\1'; pY[j] = pY2[k];
+        pYic[j] = '\1'; 
+        pY[j] = pY2[k];
       } else { // site on + strand 
-        pYic[j] = '\0'; pY[j] = pY1[j]; 
+        pYic[j] = '\0'; 
+        pY[j] = pY1[j]; 
       }
     } // site start 
   } // sequence 
