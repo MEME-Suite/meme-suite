@@ -321,6 +321,8 @@ void record_results(
   motif_summaries[imotif].ic = model->ic;
   motif_summaries[imotif].re = w * model->rel;
   motif_summaries[imotif].llr = model->llr;
+  motif_summaries[imotif].p_value_mant = m1;
+  motif_summaries[imotif].p_value_exp = e1;
   motif_summaries[imotif].e_value_mant = m2;
   motif_summaries[imotif].e_value_exp = e2;
   // motif_summaries[imotif].sites = model->maxima; //FIXME CEG Copy this memory properly
@@ -426,11 +428,20 @@ void print_results(
     stars, model->imotif, w, nsites_dis
   );
 
-  fprintf(
-    outfile,
-    "llr = %.0f  E-value = %3.1fe%+04.0f\n%s\n",
-    model->llr, m2, e2, stars
-  );
+  if (dataset->objfun == Classic || dataset->objfun == NC) {
+    // E-value independent of number of starts
+    fprintf(
+      outfile,
+      "llr = %.0f  E-value = %3.1fe%+04.0f\n%s\n",
+      model->llr, m2, e2, stars
+    );
+  } else {			// E-value depends on number of starts
+    fprintf(
+      outfile,
+      "llr = %.0f  p-value = %3.1fe%+04.0f  E-value = %3.1fe%+04.0f\n%s\n",
+      model->llr, m1, e1, m2, e2, stars
+    );
+  }
 
   if (VERBOSE) {
     fprintf(
@@ -1970,7 +1981,7 @@ static void print_meme_motifs_xml(
       outfile,
       "<motif id=\"motif_%d\" name=\"%d\" width=\"%d\" sites=\"%d\""
       " ic=\"%.1f\" re=\"%.1f\""
-      " llr=\"%.0f\" e_value=\"%3.1fe%+04.0f\" bayes_threshold=\"%g\""
+      " llr=\"%.0f\" p_value=\"%3.1fe%+04.0f\" e_value=\"%3.1fe%+04.0f\" bayes_threshold=\"%g\""
       " elapsed_time=\"%f\">\n",
       i + 1,
       i + 1,
@@ -1979,6 +1990,8 @@ static void print_meme_motifs_xml(
       motif_summaries[i].ic,
       motif_summaries[i].re,
       motif_summaries[i].llr,
+      motif_summaries[i].p_value_mant,
+      motif_summaries[i].p_value_exp,
       motif_summaries[i].e_value_mant,
       motif_summaries[i].e_value_exp,
       motif_summaries[i].bayes,

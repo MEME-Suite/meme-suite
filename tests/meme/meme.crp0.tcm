@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
+MEME version 4.11.2 (Release date: Thu Aug 25 14:29:20 2016 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -55,7 +55,7 @@ model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
-nsites: minsites=        2    maxsites=       50    wnsites=       0.8
+nsites: minsites=        2    maxsites=       90    wnsites=       0.8
 theta:  spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
@@ -234,7 +234,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 18 E= 4.8e-004
 
 
 
-Time  0.91 secs.
+Time  0.80 secs.
 
 ********************************************************************************
 
@@ -333,7 +333,7 @@ CGG[CT]GGGG
 
 
 
-Time  1.50 secs.
+Time  1.31 secs.
 
 ********************************************************************************
 
@@ -378,6 +378,6 @@ tdc                              1.63e-01  105
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: unknown
+CPU: Timothys-MacBook-Pro.local
 
 ********************************************************************************

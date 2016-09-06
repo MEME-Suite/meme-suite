@@ -279,6 +279,8 @@ typedef struct motif_summary {
   double ic; // information content 
   double re; // relative entropy of motif 
   double llr; // log-likelihood ratio 
+  double p_value_exp; // Exponent of p-value of motif 
+  double p_value_mant; // Mantissa of p-value of motif 
   double e_value_exp; // Exponent of E-value of motif 
   double e_value_mant; // Mantissa of E-value of motif 
   double bayes; // bayes threshold 

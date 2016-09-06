@@ -209,6 +209,7 @@ int main(
 
   // Find a concept and erase it loop 
   BOOLEAN classic = (dataset->objfun==Classic); // Classic meme
+  BOOLEAN nc = (dataset->objfun==NC); 		// Exact LLR p-value
   for (imotif=1; imotif<=nmotifs; imotif++) {
     S_POINT *s_points = NULL; // array of starting points 
     int i_start; // index in s_points 
@@ -279,7 +280,7 @@ int main(
       iter += model->iter;
 
       // Adjust the p-value by the number of tests and store in E-value of model.
-      if (!classic) {
+      if (!classic && !nc) {
         model->logev = model->logpv + log(n_starts);
       }
 

@@ -816,6 +816,7 @@ void init_meme(
     if (min_nsites<2) min_nsites = 2; // default 
     if (!max_nsites) {
       if (objfun == Classic || objfun == NC) {
+        //max_nsites = MIN(5*n_primary_samples, 50);
         max_nsites = MIN(5*n_primary_samples, 600);
       } else {
         max_nsites = 5*n_primary_samples;
