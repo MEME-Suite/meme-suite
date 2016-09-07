@@ -936,7 +936,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
 /*************************************************************************
  * Output JSON data for a set of sequences.
  *************************************************************************/
-static void json_output_seqs(JSONWR_T* json, RBTREE_T *seq_ids,
+static void json_output_seqs(JSONWR_T* json, RBTREE_T* seq_ids,
                              const char* name, bool store_sequences) {
   jsonwr_property(json, name);
   jsonwr_start_array_value(json);
