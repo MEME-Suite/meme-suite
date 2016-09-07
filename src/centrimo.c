@@ -162,6 +162,7 @@ typedef struct motif_stats {
   MOTIF_T* motif;
   ARRAYLST_T *windows;
   RBTREE_T* seq_ids;
+  RBTREE_T* neg_seq_ids;
   // how many tests have been done?
   int n_tests;
   // how many bins could this motif land in
@@ -202,6 +203,7 @@ static void destroy_stats(void *s) {
   stats = (MOTIF_STATS_T*)s;
   arraylst_destroy(destroy_window, stats->windows);
   if (stats->seq_ids) rbtree_destroy(stats->seq_ids);
+  if (stats->neg_seq_ids) rbtree_destroy(stats->neg_seq_ids);
   memset(stats, 0, sizeof(MOTIF_STATS_T));
   free(stats);
 }
@@ -932,6 +934,22 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
 }
 
 /*************************************************************************
+ * Output JSON data for a set of sequences.
+ *************************************************************************/
+static void json_output_seqs(JSONWR_T* json, RBTREE_T *seq_ids,
+                             const char* name, bool store_sequences) {
+  jsonwr_property(json, name);
+  jsonwr_start_array_value(json);
+  if (store_sequences) {
+    RBNODE_T *seq;
+    for (seq = rbtree_first(seq_ids); seq; seq = rbtree_next(seq)) {
+      jsonwr_lng_value(json, (long)(*((int*)rbtree_key(seq))));
+    }
+  }
+  jsonwr_end_array_value(json);
+}
+
+/*************************************************************************
  * Output JSON data for a motif.
  *************************************************************************/
 static void output_motif_json(JSONWR_T* json, int sequence_length,
@@ -942,7 +960,6 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   MOTIF_T *motif;
   MATRIX_T *freqs;
   int i, j, mlen, asize, end, index;
-  RBNODE_T *seq;
   motif = stats->motif;
   freqs = get_motif_freqs(motif);
   asize = alph_size_core(get_motif_alph(motif));
@@ -986,14 +1003,13 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
     }
     jsonwr_end_array_value(json);
   }
-  jsonwr_property(json, "seqs");
-  jsonwr_start_array_value(json);
-  if (store_sequences) {
-    for (seq = rbtree_first(stats->seq_ids); seq; seq = rbtree_next(seq)) {
-      jsonwr_lng_value(json, (long)(*((int*)rbtree_key(seq))));
-    }
+
+  json_output_seqs(json, stats->seq_ids, "seqs", store_sequences);
+
+  if (negative_sequences) {
+    json_output_seqs(json, stats->neg_seq_ids, "neg_seqs", store_sequences);
   }
-  jsonwr_end_array_value(json);
+
   jsonwr_property(json, "peaks"); // There are several possible peaks for LocoMo output
   jsonwr_start_array_value(json);
   for (index = 0; index < arraylst_size(stats->windows); index++) {
@@ -1692,11 +1708,19 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   motif_stats->db = db;
   motif_stats->motif = motif;
   motif_stats->windows = best_windows;
+
   if (!options->noseq) { 
     win_stats = arraylst_get(0, best_windows);
+
     motif_stats->seq_ids = all_sequences_in_window(win_stats->center,
         win_stats->spread, best_score_thresh, pve_scores);
+
+    if (options->neg_sequences) {
+        motif_stats->neg_seq_ids = all_sequences_in_window(win_stats->center,
+            win_stats->spread, best_score_thresh, neg_scores);
+    }
   }
+
   motif_stats->n_tests = n_tests;
   motif_stats->n_bins = n_bins;
   motif_stats->score_threshold = options->optimize_score ? best_score_thresh : options->score_thresh;
