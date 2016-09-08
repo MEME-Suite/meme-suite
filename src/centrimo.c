@@ -827,8 +827,8 @@ static void output_site_counts(FILE* fh, bool scan_separately,
 /*************************************************************************
  * Output JSON data for input sequences.
  *************************************************************************/
-static void output_sequences(JSONWR_T* json, const char* name,
-                             SEQ_T **sequences, int seqN) {
+static void json_output_sequences(JSONWR_T* json, const char* name,
+                                  SEQ_T **sequences, int seqN) {
   jsonwr_property(json, name);
   jsonwr_start_array_value(json);
 
@@ -934,10 +934,10 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_end_array_value(json);
 
   if (!options->noseq) {
-    output_sequences(json, "sequences", sequences, seqN);
+    json_output_sequences(json, "sequences", sequences, seqN);
 
     if (options->neg_sequences) {
-        output_sequences(json, "neg_sequences", neg_sequences, neg_seqN);
+        json_output_sequences(json, "neg_sequences", neg_sequences, neg_seqN);
     }
   }
 
@@ -952,8 +952,8 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
 /*************************************************************************
  * Output JSON data for a set of sequence indices, per motif.
  *************************************************************************/
-static void json_output_seqs(JSONWR_T* json, RBTREE_T* seq_ids,
-                             const char* name, bool store_sequences) {
+static void json_output_seq_indices(JSONWR_T* json, RBTREE_T* seq_ids,
+                                    const char* name, bool store_sequences) {
   jsonwr_property(json, name);
   jsonwr_start_array_value(json);
   if (store_sequences) {
@@ -1020,10 +1020,10 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
     jsonwr_end_array_value(json);
   }
 
-  json_output_seqs(json, stats->seq_ids, "seqs", store_sequences);
+  json_output_seq_indices(json, stats->seq_ids, "seqs", store_sequences);
 
   if (negative_sequences) {
-    json_output_seqs(json, stats->neg_seq_ids, "neg_seqs", store_sequences);
+    json_output_seq_indices(json, stats->neg_seq_ids, "neg_seqs", store_sequences);
   }
 
   jsonwr_property(json, "peaks"); // There are several possible peaks for LocoMo output
