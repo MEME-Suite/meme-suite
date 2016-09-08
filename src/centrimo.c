@@ -825,12 +825,28 @@ static void output_site_counts(FILE* fh, bool scan_separately,
 }
 
 /*************************************************************************
+ * Output JSON data for input sequences.
+ *************************************************************************/
+static void output_sequences(JSONWR_T* json, const char* name,
+                             SEQ_T **sequences, int seqN) {
+  jsonwr_property(json, name);
+  jsonwr_start_array_value(json);
+
+  int i;
+  for (i = 0; i < seqN; i++) {
+    jsonwr_str_value(json, get_seq_name(sequences[i]));
+  }
+
+  jsonwr_end_array_value(json);
+}
+
+/*************************************************************************
  * Setup the JSON writer and output a lot of pre-calculation data
  *************************************************************************/
 static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv, 
-    ARRAY_T* bg_freqs, SEQ_T** sequences, int seqN, int seq_skipped, int neg_seqN, 
-    int neg_seq_skipped, MOTIF_DB_T** dbs, int motifN, int seqlen,
-    HTMLWR_T** html_out, JSONWR_T** json_out) {
+    ARRAY_T* bg_freqs, SEQ_T** sequences, SEQ_T** neg_sequences, int seqN,
+    int seq_skipped, int neg_seqN, int neg_seq_skipped, MOTIF_DB_T** dbs,
+    int motifN, int seqlen, HTMLWR_T** html_out, JSONWR_T** json_out) {
   int i;
   MOTIF_DB_T* db;
   HTMLWR_T *html;
@@ -916,15 +932,15 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
     jsonwr_end_object_value(json);
   }
   jsonwr_end_array_value(json);
+
   if (!options->noseq) {
-    // output the sequences ID
-    jsonwr_property(json, "sequences");
-    jsonwr_start_array_value(json);
-      for (i = 0; i < seqN; i++) {
-        jsonwr_str_value(json, get_seq_name(sequences[i]));
-      }
-    jsonwr_end_array_value(json);
+    output_sequences(json, "sequences", sequences, seqN);
+
+    if (options->neg_sequences) {
+        output_sequences(json, "neg_sequences", neg_sequences, neg_seqN);
+    }
   }
+
   // start the motif array
   jsonwr_property(json, "motifs");
   jsonwr_start_array_value(json);
@@ -934,7 +950,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
 }
 
 /*************************************************************************
- * Output JSON data for a set of sequences.
+ * Output JSON data for a set of sequence indices, per motif.
  *************************************************************************/
 static void json_output_seqs(JSONWR_T* json, RBTREE_T* seq_ids,
                              const char* name, bool store_sequences) {
@@ -1980,8 +1996,9 @@ int main(int argc, char *argv[]) {
   // open output files
   sites_file = start_centrimo_sites(&options);
   text_out = start_centrimo_text(&options);
-  start_json(&options, argc, argv, bg_freqs, sequences, seqN, seq_skipped, neg_seqN, 
-      neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
+  start_json(&options, argc, argv, bg_freqs, sequences, neg_sequences,
+             seqN, seq_skipped, neg_seqN, neg_seq_skipped, dbs, motifN,
+             seqlen, &html, &json);
 
   // initialize local variables
   create_buffers(&options, &buffers, seqlen, seqN, neg_seqN);
