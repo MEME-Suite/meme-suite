@@ -325,7 +325,7 @@ static void usage(char *format, ...) {
     va_end(argp);
     fprintf(stderr, "\n");
   }
-  fprintf(stderr, usage, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+  fprintf(stderr, usage, DEFAULT_SCORE_THRESH, DEFAULT_PSEUDOCOUNT,
       DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
   fflush(stderr);
   exit(EXIT_FAILURE);
