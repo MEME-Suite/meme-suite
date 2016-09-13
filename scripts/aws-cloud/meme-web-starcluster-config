@@ -68,6 +68,8 @@ MASTER_IMAGE_ID = ami-f0c72d90
 MASTER_INSTANCE_TYPE = m3.large
 PERMISSIONS = http
 VOLUMES = memedata, memeuser
+disable_queue = True
+plugins = sge
 
 [volume testdata]
 VOLUME_ID = vol-014bd4a6a7dcf76e2
