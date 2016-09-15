@@ -1075,6 +1075,7 @@ static int nz_cv_ll_get_width_and_nsites(
     //
     if (objfun == NZ) {
       // Set parameters to score motif using mHG on primary group 0,2 vs primary group 1.
+      // Note that group 0 are positive sequences, and groups 1 and 2 are negative sequences.
       control = dataset;
       p0=TRUE; p1=FALSE; p2=TRUE;
       c0=FALSE; c1=TRUE; c2=FALSE;

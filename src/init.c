@@ -642,7 +642,7 @@ void init_meme(
   shuffle_dataset_order(dataset);
 
   // Put the last (after shuffling order) samples in the hold-out groups for CV.
-  if (objfun == CV) {
+  if (objfun == CV || objfun == SmHG) {
     int n = dataset->n_samples;
     int h1 = (1-ctfrac) * n; // split 50:50
     int h2 = (1 - ctfrac/2) * n;
@@ -651,10 +651,10 @@ void init_meme(
     // Check that there are enough samples left for CV.
 //FIXME: how large should the limit be?
 #define CVMIN 5
-    if (!NO_STATUS) fprintf(stderr, "CV: n %d size1 %d size2 %d (ctfrac %.2f)\n", n, c1, c2, ctfrac);
+    if (!NO_STATUS) fprintf(stderr, "%s: n %d size1 %d size2 %d (ctfrac %.2f)\n", obj, n, c1, c2, ctfrac);
     if (n < 3*CVMIN) {
       fprintf(stderr, 
-        "You can only use '-cv' if the dataset has at least %d sequences.\n", 3*CVMIN);
+        "You can only use '-%' if the dataset has at least %d sequences.\n", obj, 3*CVMIN);
       exit(1);
     }
     if (c1 < CVMIN || c2 < CVMIN) {
