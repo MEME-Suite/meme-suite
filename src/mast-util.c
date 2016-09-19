@@ -740,14 +740,14 @@ ARRAY_T *get_seq_comp(ALPH_T *alph, XLATE_T *xlate, char *sequence) {
 
   // create the frequency array  
   alph = xlate ? xlate_dest_alph(xlate) : alph;
-  freq = allocate_array(alph_size_core(alph));
+  freq = allocate_array(alph_size_full(alph));
   init_array(0, freq);
 
   // count the number of letters of each type 
   if (xlate) {
     for (n=0; sequence[n]; n++) {
       i = xlate_index(xlate, false, sequence+n);
-      if (i > 0 && i < alph_size_core(alph)) incr_array_item(i, 1, freq);
+      if (i > 0 && i < alph_size_full(alph)) incr_array_item(i, 1, freq);
     }
   } else {
     for (n=0; sequence[n]; n++) {
