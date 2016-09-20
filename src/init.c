@@ -525,19 +525,29 @@ void init_meme(
     exit(1);
   }
 
- // check ctfrac 
-  if (ctfrac == 0 || ctfrac > 1) {
-    fprintf(stderr, "ctfrac must be in (0, 1)\n");
-    exit(1);
-  }
  // ctfrac not given; set defaults
   if (ctfrac == -1) {
     if (objfun == CV) {
+      ctfrac = 0.5;
+    } else if (objfun == SmHG) {
       ctfrac = 0.5;
     } else if (objfun == NZ) {
       ctfrac = 1.0;
     }
   }
+
+ // check ctfrac 
+  if (ctfrac == 0 && objfun != SmHG) {
+    fprintf(stderr, "ctfrac must be > 0\n");
+    exit(1);
+  } else if (ctfrac < 0 && objfun == SmHG) {
+    fprintf(stderr, "ctfrac must be >= 0\n");
+    exit(1);
+  } else if (ctfrac > 1) {
+    fprintf(stderr, "ctfrac must be <= 1\n");
+    exit(1);
+  }
+
 
   // check the alphabet and set up default mappings and priors 
   if (strcmp(alpha, "DNA") == 0) {
@@ -649,19 +659,21 @@ void init_meme(
     int c1 = h2-h1;
     int c2 = n-h2;
     // Check that there are enough samples left for CV.
+    if (!NO_STATUS) fprintf(stderr, "%s: n %d holdout1 %d holdout2 %d (ctfrac %.2f)\n", obj, n, c1, c2, ctfrac);
+    if (ctfrac != 0) {
 //FIXME: how large should the limit be?
 #define CVMIN 5
-    if (!NO_STATUS) fprintf(stderr, "%s: n %d size1 %d size2 %d (ctfrac %.2f)\n", obj, n, c1, c2, ctfrac);
-    if (n < 3*CVMIN) {
-      fprintf(stderr, 
-        "You can only use '-%' if the dataset has at least %d sequences.\n", obj, 3*CVMIN);
-      exit(1);
-    }
-    if (c1 < CVMIN || c2 < CVMIN) {
-      double min_ctfrac = (2.0*CVMIN)/n;
-      fprintf(stderr, 
-        "You must specify '-ctfrac <ctfrac>' at least %g with this dataset.\n", min_ctfrac);
-      exit(1);
+      if (n < 3*CVMIN) {
+	fprintf(stderr, 
+	  "You can only use '-%s' if the dataset has at least %d sequences.\n", obj, 3*CVMIN);
+	exit(1);
+      }
+      if (c1 < CVMIN || c2 < CVMIN) {
+	double min_ctfrac = (2.0*CVMIN)/n;
+	fprintf(stderr, 
+	  "You must specify '-ctfrac <ctfrac>' at least %g with this dataset.\n", min_ctfrac);
+	exit(1);
+      }
     }
     dataset->n_group[0] -= c1+c2; // removed from Group 0
     dataset->n_group[1] = c1;
@@ -680,7 +692,7 @@ void init_meme(
     // Check that there are enough samples for NZ.
     // FIXME: how large should the limit be?
 #define NZMIN 2
-    if (!NO_STATUS) fprintf(stderr, "NZ: n %d size %d\n", n, nct);
+    if (!NO_STATUS) fprintf(stderr, "NZ: n %d holdout %d\n", n, nct);
     if (n < 2*NZMIN) {			// not enough sequences
       if (negfile) {
 	fprintf(stderr, 
@@ -705,7 +717,7 @@ void init_meme(
   int n_primary_samples = (objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
 
  // Set state variables in dataset(s).
-  if (objfun == CV) {
+  if (objfun == CV || objfun == SmHG) {
     set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
   } else {
     set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);

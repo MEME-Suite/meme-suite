@@ -507,135 +507,6 @@ static void sort_maxima(
 
 /***********************************************************************/
 /*
-	diff_set_pY
-
-	Determine the set of columns to mask, masking
-	some number of lowest relative entropy columns
-	to the uniform distribution.
-	Shift the motif (and shorten it) so that 
-	there are no masked columns on the flanks.
-	Do an E_STEP on both the primary and control datasets.
-	Initialize pY from Z for both datasets.
-
-	Sets model->theta to the selected range of columns
-	with masked internal columns containing their original values.
-	Sets model->w to the new width.
-
-	Returns the best offset of the original motif.
-*/
-/***********************************************************************/
-static int diff_set_pY(
-  MODEL *model,				/* the model */
-  DATASET *dataset,			/* the dataset */
-  DATASET *neg_dataset,			/* the control dataset */
-  double (*E_STEP)(MODEL *, DATASET *)	// E_STEP function
-)
-{
-  int i, j;
-  int min_w = model->min_w;			/* minimum width */
-  BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
-  BOOLEAN pal = model->pal;     		/* force DNA palindromes */
-  ALPH_T *alph = dataset->alph;			// alphabet
-
-  // Save a copy of the motif.
-  THETA theta = model->theta;			//theta of motif
-  if (saved_theta == NULL) {
-    create_2array(saved_theta, double, model->max_w+1, alph_size_wild(alph));
-  }
-  copy_theta(theta, saved_theta, model->w, alph_size_wild(alph));
-
-  //
-  // Get a list of (col_num, col_re) ordered by col_re,
-  // where col_re is the relative entropy of the motif column.
-  //
-  PAIR *pairs = get_column_re_list(model, dataset);
-
-  //
-  // Decide how many hi-RE columns to keep and hence the motif width.
-  //
-  int n_keep;
-  // Tanaka 2014 code
-  n_keep = model->w > 6 ? 6 + floor((model->w-6)/3) : model->w;
-  //
-  //n_keep = ceil(2 * sqrt(model->w));
-  //n_keep = min_w + ceil(sqrt(model->w));
-  //n_keep = ceil(sqrt(model->w));
-  //n_keep = min_w + 2*ceil(sqrt(model->w));
-  //n_keep = min_w + ceil(sqrt(model->w - min_w));
-  //
-  // Progression code:
-  // Use sqrt(2) progression just like start widths in starts.c.
-  // n_keep = min_w + floor((model->w - min_w)/3);
-  // int prev_w = (int) (model->w/sqrt(2) + 0.5);	// prev w in progression
-  // Make sure all smaller widths are reachable.
-  // if (n_keep > prev_w + 1) n_keep = prev_w + 1;
-  //
-  // Make sure not keeping too many.
-  if (n_keep > model->w) n_keep = model->w;
-  // Make sure not keeping too few.
-  if (n_keep < model->min_w) n_keep = model->min_w;	
-  // How many columns to mask:
-  int n_mask = model->w - n_keep;
-  //FIXME
-  //printf("n_keep = %d n_mask = %d model->w %d\n", n_keep, n_mask, model->w);
-
-  // Mask non-selected, low-RE columns.
-  double f = 1.0/alph_size_core(alph);		// uniform frequency
-  for (i=0; i<n_mask; i++) {
-    int index = pairs[i].ind;
-    for (j=0; j<alph_size_core(alph); j++) theta(index, j) = f;
-    theta(index, j) = 0;			// not sure if necessary
-  }
-
-  // Get the start and end indices of the non-masked columns.
-  int small_index = model->w - 1;
-  int big_index = 0;
-  for (i=model->w-1; i>=n_mask; i--) {
-    int index = pairs[i].ind;
-    if (index < small_index) small_index = index;
-    if (index > big_index) big_index = index;
-  }
-  myfree(pairs);
-
-  // Shift model and set new width (contains only non-masked columns).
-  if (n_mask > 0) {
-    int new_w = big_index - small_index + 1;
-    // Increase width of motif to at least min_w, centering.
-    if (new_w < min_w) {
-      int left_margin = small_index;
-      int right_margin = model->w - big_index - 1;
-      while (new_w < min_w) {
-	// Increase and center.
-	if (left_margin >= right_margin) {
-	  left_margin = --small_index;
-	} else {
-	  right_margin = model->w - (++big_index) - 1;
-	}
-	new_w++;
-      }
-    }
-    if (small_index > 0) copy_theta(model->theta+small_index, model->theta, new_w, alph_size_wild(alph));
-    model->w = new_w;
-  }
-
-  // E_STEP on the primary dataset.
-  get_not_o(dataset, model->w);			// Already set during EM.
-  model->ll = E_STEP(model, dataset);		// set z using masked model
-  set_pY(model->w, invcomp, pal, dataset, 0);
-
-  // E_STEP on the control dataset.
-  get_not_o(neg_dataset, model->w);		// Not set yet so initialize.
-  E_STEP(model, neg_dataset);
-  set_pY(model->w, invcomp, pal, neg_dataset, 0);
-
-  // Restore the unmasked span of the original model's theta matrix.
-  copy_theta(saved_theta+small_index, model->theta, model->w, alph_size_wild(alph));
-
-  return(small_index);
-} // diff_set_pY
-
-/***********************************************************************/
-/*
 	meme_mHG_mRS_mSN
 
 	Do an E_STEP on the primary and control sets (unless
@@ -677,7 +548,8 @@ static int meme_mHG_mRS_mSN(
   double col_scores[MAXSITE];			/* column scores */
 
   //
-  // Do an E_STEP on the primary and control sets (except for SmHG function).
+  // Do an E_STEP on the primary and control sets (except for SmHG function
+  // for which smhg_get_width does the E_STEP).
   //
   if (primary->objfun != SmHG) {
     // E_STEP on primary dataset.
@@ -748,7 +620,7 @@ static int meme_mHG_mRS_mSN(
 
 /***********************************************************************/
 /*
-	classic_get_width_and_nsites
+	classic_get_width_nsites_pvalue
 
 	Old documentation:
 		1) get best nsites using E-value
@@ -765,7 +637,7 @@ static int meme_mHG_mRS_mSN(
 	Returns the best starting offset.
 */
 /***********************************************************************/
-static int classic_get_width_and_nsites(
+static int classic_get_width_nsites_pvalue(
   MODEL *model,				/* the model */
   DATASET *dataset, 			/* the dataset */
   double (*E_STEP)(MODEL *, DATASET *)	// E_STEP function
@@ -910,106 +782,179 @@ static int classic_get_width_and_nsites(
   model->llr = llr;				// LLR of best E-value
 
   return(best_off);
-} // classic_get_width_and_nsites
+} // classic_get_width_nsites_pvalue
 
 /***********************************************************************/
 /*
 	smhg_get_width_and_nsites
 
-	Adjust the width of the motif by using a number
-	of high relative entropy columns determined based
-	on motif width.
-	Determine the optimal nsites using the selective mHG test,
-	which masks non-selected columns within the window
-	spanned by the selected high-RE columns.
+	Determine the set of columns to mask, masking
+	some number of lowest relative entropy columns
+	to the uniform distribution.
+	Shift the motif (and shorten it) so that 
+	there are no masked columns on the flanks.
+	Do an E_STEP on both the primary and control datasets.
+	Initialize pY from Z for both datasets.
 
-	Updates the best motif information into the model.
+	Sets model->theta to the selected range of columns
+	with masked internal columns containing their original values.
+	Sets model->w to the new width.
 
-	Returns the best starting offset.
+	Returns the best offset of the original motif.
 */
 /***********************************************************************/
 static int smhg_get_width_and_nsites(
   MODEL *model,				/* the model */
   DATASET *dataset,			/* the dataset */
   DATASET *neg_dataset,			/* the control dataset */
-  double (*E_STEP)(MODEL *, DATASET *)	// E_STEP function
+  double (*E_STEP)(MODEL *, DATASET *),	// E_STEP function
+  double *score,			// best score threshold
+  int *nsites				// best value of nsites
 )
 {
+  int i, j;
+  int min_w = model->min_w;			/* minimum width */
+  BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
+  BOOLEAN pal = model->pal;     		/* force DNA palindromes */
+  ALPH_T *alph = dataset->alph;			// alphabet
+  BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
   int min_nsites = model->min_nsites;		/* minimum nsites */
   int max_nsites = model->max_nsites;		/* maximum nsites */
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best E-value
-  BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
+
+  // Save a copy of the motif.
+  THETA theta = model->theta;			//theta of motif
+  if (saved_theta == NULL) {
+    create_2array(saved_theta, double, model->max_w+1, alph_size_wild(alph));
+  }
+  copy_theta(theta, saved_theta, model->w, alph_size_wild(alph));
 
   //
-  // Initialize pY (and set best motif width in model).  
-  // This is where the "selective" part is implemented.
+  // Get a list of (col_num, col_re) ordered by col_re,
+  // where col_re is the relative entropy of the motif column.
   //
-printf("b4: w = %d\n", model->w);
-  int offset = diff_set_pY(model, dataset, neg_dataset, E_STEP);
-//FIXME:
-printf("after: w = %d\n", model->w);
+  PAIR *pairs = get_column_re_list(model, dataset);
 
+  //
+  // Decide how many hi-RE columns to keep and hence the motif width.
+  //
+  int n_keep;
+  // Tanaka 2014 code
+  n_keep = model->w > 6 ? 6 + floor((model->w-6)/3) : model->w;
+  //
+  //n_keep = ceil(2 * sqrt(model->w));
+  //n_keep = min_w + ceil(sqrt(model->w));
+  //n_keep = ceil(sqrt(model->w));
+  //n_keep = min_w + 2*ceil(sqrt(model->w));
+  //n_keep = min_w + ceil(sqrt(model->w - min_w));
+  //
+  // Progression code:
+  // Use sqrt(2) progression just like start widths in starts.c.
+  // n_keep = min_w + floor((model->w - min_w)/3);
+  // int prev_w = (int) (model->w/sqrt(2) + 0.5);	// prev w in progression
+  // Make sure all smaller widths are reachable.
+  // if (n_keep > prev_w + 1) n_keep = prev_w + 1;
+  //
+  // Make sure not keeping too many.
+  if (n_keep > model->w) n_keep = model->w;
+  // Make sure not keeping too few.
+  if (n_keep < model->min_w) n_keep = model->min_w;	
+  // How many columns to mask:
+  int n_mask = model->w - n_keep;
+  //FIXME
+  //printf("n_keep = %d n_mask = %d model->w %d\n", n_keep, n_mask, model->w);
+
+  // Mask non-selected, low-RE columns.
+  double f = 1.0/alph_size_core(alph);		// uniform frequency
+  for (i=0; i<n_mask; i++) {
+    int index = pairs[i].ind;
+    for (j=0; j<alph_size_core(alph); j++) theta(index, j) = f;
+    theta(index, j) = 0;			// not sure if necessary
+  }
+
+  // Get the start and end indices of the non-masked columns.
+  int small_index = model->w - 1;
+  int big_index = 0;
+  for (i=model->w-1; i>=n_mask; i--) {
+    int index = pairs[i].ind;
+    if (index < small_index) small_index = index;
+    if (index > big_index) big_index = index;
+  }
+  myfree(pairs);
+
+  // Shift model and set new width (contains only non-masked columns).
+  if (n_mask > 0) {
+    int new_w = big_index - small_index + 1;
+    // Increase width of motif to at least min_w, centering.
+    if (new_w < min_w) {
+      int left_margin = small_index;
+      int right_margin = model->w - big_index - 1;
+      while (new_w < min_w) {
+	// Increase and center.
+	if (left_margin >= right_margin) {
+	  left_margin = --small_index;
+	} else {
+	  right_margin = model->w - (++big_index) - 1;
+	}
+	new_w++;
+      }
+    }
+    if (small_index > 0) copy_theta(model->theta+small_index, model->theta, new_w, alph_size_wild(alph));
+    model->w = new_w;
+  }
+
+  // E_STEP on the primary dataset.
+  get_not_o(dataset, model->w);			// Already set during EM.
+  model->ll = E_STEP(model, dataset);		// set z using masked model
+  set_pY(model->w, invcomp, pal, dataset, 0);
+
+  // E_STEP on the control dataset.
+  get_not_o(neg_dataset, model->w);		// Not set yet so initialize.
+  E_STEP(model, neg_dataset);
+  set_pY(model->w, invcomp, pal, neg_dataset, 0);
+
+  // Restore the unmasked span of the original model's theta matrix.
+  copy_theta(saved_theta+small_index, model->theta, model->w, alph_size_wild(alph));
 
   //
   // Use the mHG test to determine the best number of sites.
   //
-  p0=TRUE; p1=TRUE; p2=TRUE;
+  //p0=TRUE; p1=TRUE; p2=TRUE;
+  p0=TRUE; p1=FALSE; p2=FALSE;
   c0=TRUE; c1=TRUE; c2=TRUE;
-  int nsites = meme_mHG_mRS_mSN(model, dataset, neg_dataset, E_STEP, 
+  double thresh = -BIG;
+  int best_nsites = meme_mHG_mRS_mSN(model, dataset, neg_dataset, E_STEP, 
     p0, p1, p2, c0, c1, c2,
-    min_nsites, max_nsites, -BIG, &log_pv, &llr);
+    min_nsites, max_nsites, thresh, &log_pv, &llr);
+  double best_score = model->maxima[best_nsites-1].prob;
 
   //
   // Update the model.
   //
-  model->nsites_dis = (min_nsites==max_nsites) ? min_nsites : nsites;
+  model->nsites_dis = (min_nsites==max_nsites) ? min_nsites : best_nsites;
   model->logpv = log_pv;			/* p-value */
   model->logev = log_pv;			/* E-value */
   model->llr = llr;				// LLR of best E-value
 
-  return(offset);
+  *score = best_score;
+  *nsites = best_nsites;
+  return(small_index);
 } // smhg_get_width_and_nsites
 
 /***********************************************************************/
 /*
-	nz_cv_ll_get_width_and_nsites
-
-	Find the optimal number of sites and widths for the motif by
-	optimizing:
-		NZ: mHG (or mRS or mSN) on groups 0,2 vs. 1
-		CV: mHG (or mRS or mSN) on group 1 vs. control
-		LL: LLR on primary sequences (groups 0,1,2)
-	Note: In OOPS mode, the Wilcoxon rank-sum test replaces
-	mHG.
-
-	Widths are searched by using the motif columns
-	spanned by the first 2, 3, ..., w highest-RE columns.
-	The optimal score threshold is the one that gives the
-	best value of the objective function (mHG, or LLR).
-	Sets the best score (mHG, mRS, mSN or LLR) in model->logev, 
-        sets the best LLR in model->llr, and the best nsites
-	in model->nsites_dis. 
-
-	These valuds are to be used for optimization over starting points.
-
-	Find the final p-value for the motif using the optimal
-	score threshold determined above and:
-		NZ: Fisher exact (or rank-sum) test on group 0 vs. 2 
-		CV: Fisher exact (or rank-sum) test on group 2 vs. control
-		LL: Fisher exact (or rank-sum) test on primary vs. control
-	Sets that p-value in model->logpv.
-
-	Returns the best starting offset.
+	get_width
 */
 /***********************************************************************/
-static int nz_cv_ll_get_width_and_nsites(
+static int get_width_and_nsites(
   MODEL *model,				/* the model */
-  DATASET *dataset,			/* the dataset (including noise) */
-  DATASET *neg_dataset,			// the control dataset
-  double (*E_STEP)(MODEL *, DATASET *)	// E_STEP function
-)
-{
+  DATASET *dataset,			/* the dataset */
+  DATASET *neg_dataset,			/* the control dataset */
+  double (*E_STEP)(MODEL *, DATASET *),	// E_STEP function
+  double *score,			// best score threshold
+  int *final_nsites			// best value of nsites
+) {
   int i, w;
   int ini_w = model->w;				// initial motif width
   DATASET *control = NULL;
@@ -1141,6 +1086,78 @@ static int nz_cv_ll_get_width_and_nsites(
   model->logev = best_log_pv;			// SCORE for comparing models
   model->llr = best_llr;			// LLR of best SCORE
 
+  *score = best_score;
+  *final_nsites = best_nsites;
+  return(best_start);
+
+} // get_width_and_nsites
+
+/***********************************************************************/
+/*
+	get_width_nsites_pvalue
+
+	Find the optimal number of sites and widths for the motif by
+	optimizing:
+		NZ: mHG (or mRS or mSN) on groups 0,2 vs. 1
+		CV: mHG (or mRS or mSN) on group 1 vs. control
+		LL: LLR on primary sequences (groups 0,1,2)
+	Note: In OOPS mode, the Wilcoxon rank-sum test replaces
+	mHG.
+
+	Widths are searched by using the motif columns
+	spanned by the first 2, 3, ..., w highest-RE columns.
+	The optimal score threshold is the one that gives the
+	best value of the objective function (mHG, or LLR).
+	Sets the best score (mHG, mRS, mSN or LLR) in model->logev, 
+        sets the best LLR in model->llr, and the best nsites
+	in model->nsites_dis. 
+
+	These valuds are to be used for optimization over starting points.
+
+	Find the final p-value for the motif using the optimal
+	score threshold determined above and:
+		NZ: Fisher exact (or rank-sum) test on group 0 vs. 2 
+		CV: Fisher exact (or rank-sum) test on group 2 vs. control
+		LL: Fisher exact (or rank-sum) test on primary vs. control
+	Sets that p-value in model->logpv.
+
+	Returns the best starting offset.
+*/
+/***********************************************************************/
+static int get_width_nsites_pvalue(
+  MODEL *model,				/* the model */
+  DATASET *dataset,			/* the dataset (including noise) */
+  DATASET *neg_dataset,			// the control dataset
+  double (*E_STEP)(MODEL *, DATASET *)	// E_STEP function
+)
+{
+  int i, w;
+  int ini_w = model->w;				// initial motif width
+  DATASET *control = NULL;
+  OBJTYPE objfun = dataset->objfun;		// objective function
+  BOOLEAN pal = model->pal;     		/* force DNA palindromes */
+  MOTYPE mtype = model->mtype;			/* type of model */
+  int min_nsites = model->min_nsites;		/* minimum nsites */
+  int max_nsites = model->max_nsites;		/* maximum nsites */
+  ALPH_T *alph = dataset->alph;			// alphabet
+  double log_pv;				/* log p-value of score */
+  double llr;					// LLR of best p-value
+  int nsites;
+  BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
+  double thresh = -BIG;				// score threshold
+  double scale=0;				// for adjusing min and max nsites
+  double best_score = 0;			// best score threshold
+  int best_nsites = 0;				// best value of nsites
+  int best_start = 0;				// best offset into original motif
+
+  if (objfun == SmHG) {
+    best_start = smhg_get_width_and_nsites(model, dataset, neg_dataset, E_STEP, &best_score, &best_nsites);
+    // Done if not using CV to get an unbiased p-value for SmHG.
+    if (dataset->ctfrac==0) return(best_start);
+  } else {
+    best_start = get_width_and_nsites(model, dataset, neg_dataset, E_STEP, &best_score, &best_nsites);
+  }
+
   //
   // Set up parameters for estimating the final p-value of the motif.
   //
@@ -1159,6 +1176,15 @@ static int nz_cv_ll_get_width_and_nsites(
     c0=TRUE; c1=TRUE; c2=TRUE;
     scale = (double) dataset->n_group[2]/dataset->n_samples;
     thresh = best_score;
+  } else if (objfun == SmHG) {
+    // Set up parameters to use the Fisher exact (or rank-sum) test on groups 1&2 (holdout1+holdout2) vs. control.
+    control = neg_dataset;
+    p0=FALSE; p1=TRUE; p2=TRUE;
+    c0=TRUE; c1=TRUE; c2=TRUE;
+    scale = (double) (dataset->n_group[1]+dataset->n_group[2])/dataset->n_samples;
+    thresh = best_score;
+    // Fake out meme_mHG_mRS_mSN
+    dataset->objfun = CV;
   } else if (objfun == LL) {
     // Use FET (or RS) on primary vs. control.
     control = neg_dataset;
@@ -1171,8 +1197,8 @@ static int nz_cv_ll_get_width_and_nsites(
   //
   // Get the final p-value using type of test determined by the values set above.
   //
-  minsites = MAX(2, scale*min_nsites);
-  maxsites = MAX(2, scale*max_nsites);
+  int minsites = MAX(2, scale*min_nsites);
+  int maxsites = MAX(2, scale*max_nsites);
   // FIXME
   if (debug) printf("Calling mHG_mRS_mSN with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
   nsites = meme_mHG_mRS_mSN(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
@@ -1191,7 +1217,7 @@ static int nz_cv_ll_get_width_and_nsites(
     p0=TRUE; p1=FALSE; p2=FALSE;
     c0=FALSE; c1=TRUE; c2=TRUE;
     thresh = -BIG;
-  } else if (objfun == CV) {
+  } else if (objfun == CV || objfun == SmHG) {
     // Set up to use mHG on groups 0,1,2 vs. control.
     control = neg_dataset;
     p0=TRUE; p1=TRUE ; p2=TRUE;
@@ -1212,9 +1238,14 @@ static int nz_cv_ll_get_width_and_nsites(
   if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
   }
 
+  //
+  // Restore objfun (if needed).
+  //
+  dataset->objfun = objfun;
+
   // Return offset of final motif from start of original motif.
   return(best_start);
-} // nz_cv_ll_get_width_and_nsites
+} // get_width_nsites_pvalue
 
 /***********************************************************************/
 /*
@@ -1261,15 +1292,11 @@ void discretize(
   */
   int best_off = 0;
   if (classic || objfun==NC) {
-    best_off = classic_get_width_and_nsites(model, dataset, E_STEP);
-  } else if (objfun==SmHG) {
-    best_off = smhg_get_width_and_nsites(model, dataset, neg_dataset, E_STEP);
-  } else if (objfun==CV) {
-    best_off = nz_cv_ll_get_width_and_nsites(model, dataset, neg_dataset, E_STEP);
-  } else if (objfun==NZ) {
-    best_off = nz_cv_ll_get_width_and_nsites(model, dataset, NULL, E_STEP);
-  } else if (objfun==LL) {
-    best_off = nz_cv_ll_get_width_and_nsites(model, dataset, neg_dataset, E_STEP);
+    best_off = classic_get_width_nsites_pvalue(model, dataset, E_STEP);
+  } else if (objfun==CV || objfun==NZ || objfun==LL || objfun==SmHG) {
+    DATASET *primary = dataset;
+    DATASET *control = (objfun==NZ) ? NULL : neg_dataset;
+    best_off = get_width_nsites_pvalue(model, primary, control, E_STEP);
   } else {
     fprintf(stderr, "\nUnknown type of objective function.\n");
     exit(1);
