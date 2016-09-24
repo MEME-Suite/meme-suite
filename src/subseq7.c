@@ -628,7 +628,7 @@ int align_top_subsequences(
 )
 {
   int i, j, k, i_nsites0;
-  int next_seq;				/* index of next subsequence to align */
+  int next_site;			/* index of next site to align */
   int n_starts = 0;			/* number of nsites0 tried */
   int nsites0;				/* starting nsites rounded down */
   int alength = alph_size_core(dataset->alph);       /* length of alphabet */
@@ -637,7 +637,8 @@ int align_top_subsequences(
   double counts[MAXSITE][MAXALPH];	/* array to hold observed counts */
   double wN;				/* weighted number of sites */
   double score;				/* score for start */
-  BOOLEAN classic = (dataset->objfun==Classic);	/* use classic MEME algorithm */
+  OBJTYPE objfun = dataset->objfun;	// objective function
+
 
   /* initialize letter counts to 0 */
   wN = 0;				/* weighted number of sites */
@@ -647,7 +648,7 @@ int align_top_subsequences(
   /* calculate the objective function for the top nsite0 probability positions 
   */
   double loglike0 = 0;			// probability of sites given (higher-order) background model
-  for (i_nsites0=0, next_seq=0; i_nsites0 < n_nsites0; i_nsites0++) {
+  for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
 
     /* don't score this start if not enough maxima found */
     nsites0 = (int) s_points[i_nsites0].nsites0;	/* round down */
@@ -661,7 +662,7 @@ int align_top_subsequences(
 	   of the motif and, 
         2) compute the log likelihood of the sites under the background model
     */
-    for (k=next_seq; k<nsites0; k++) {		/* site */
+    for (k=next_site; k<nsites0; k++) {		/* site */
       int jj;
       BOOLEAN ic = maxima[k].ic;		/* on - strand */
       int y = maxima[k].y;			/* position of site */
@@ -695,7 +696,7 @@ int align_top_subsequences(
       //loglike0 += esw * Log_back(lcb, off, w);
       loglike0 += esw * Log_back(lcb, y, w);
     } /* site */
-    next_seq = k;				/* next site to align */
+    next_site = k;				/* next site to align */
     
     /* 
       For DNA palindromes, combine the counts in symmetrically opposing columns
@@ -736,7 +737,7 @@ int align_top_subsequences(
 	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
 
 	// Set the score depending on objective function.
-	if (!classic || dataset->use_llr || dataset->use_markov_llr) {
+	if ((objfun!=Classic && objfun!=sPOP) || dataset->use_llr || dataset->use_markov_llr) {
 	  // Using llr instead of pop:
 	  score -= col_scores[i] = llr;
 	} else {

@@ -208,8 +208,7 @@ int main(
   }
 
   // Find a concept and erase it loop 
-  BOOLEAN classic = (dataset->objfun==Classic); // Classic meme
-  BOOLEAN nc = (dataset->objfun==NC); 		// Exact LLR p-value
+  OBJTYPE objfun = dataset->objfun;
   for (imotif=1; imotif<=nmotifs; imotif++) {
     S_POINT *s_points = NULL; // array of starting points 
     int i_start; // index in s_points 
@@ -280,7 +279,7 @@ int main(
       iter += model->iter;
 
       // Adjust the p-value by the number of tests and store in E-value of model.
-      if (!classic && !nc) {
+      if (objfun != Classic && objfun != NC && objfun != sPOP && objfun != sNC) {
         model->logev = model->logpv + log(n_starts);
       }
 
@@ -493,7 +492,7 @@ int main(
 #endif
 
     // Remove control samples from the primary dataset if needed.
-    if (dataset->objfun==NZ) dataset->n_samples = dataset->n_group[0];
+    if (objfun==NZ) dataset->n_samples = dataset->n_group[0];
 
     print_meme_file_xml(
       model,

@@ -456,6 +456,7 @@ typedef bool BOOLEAN;
 #define print_once(msg) {}
 #endif
 
+/* Turn of printing except on node 0 in parallel. */
 #ifdef PARALLEL
 #include "mp.h"
 // #define printf printf("node %d: ", mpMyID()); fflush(stdout); printf
@@ -465,6 +466,7 @@ typedef bool BOOLEAN;
 #define fprintf if (mpMyID() == 0) fprintf
 #else
 #endif
+
 
 #define exit(x) {mpFinalize(); exit(x);}
 #endif

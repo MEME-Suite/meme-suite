@@ -270,7 +270,7 @@ draw_mhmm_SOURCES = \
   draw-mhmm.c \
   read-mhmm.c
 
-fasta_get_markov_CFLAGS = $(AM_CFLAGS)
+fasta_get_markov_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_get_markov_LDADD = libcommon.la
 fasta_get_markov_SOURCES = fasta-get-markov.c
 

@@ -53,19 +53,18 @@ double get_log_sig(
   double log_pv; // log of p-value 
   double log_sig = 0; // return value 
   ARRAY_T *back = dataset->back;
-  BOOLEAN classic = dataset->objfun == Classic;
-  BOOLEAN nc = dataset->objfun == NC;
+  OBJTYPE objfun = dataset->objfun;
 
-  if (classic) {
+  if (objfun==Classic || objfun==sPOP) {
     log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
-  } else if (nc) {
+  } else if (objfun==NC || objfun==sNC) {
     log_pv = get_llr_pv(score, wN, w, LLR_RANGE, 1, alph_size_core(dataset->alph), back);
   } else {
     log_pv = -score;
   }
 
   // Get the E-value.
-  if (N && (classic || nc)) { // use E-value of alignment 
+  if (N && (objfun==Classic || objfun==NC || objfun==sPOP || objfun==sNC)) { // use E-value of alignment 
     log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
   } else { // use p-value of alignment 
     log_sig = log_pv;
@@ -103,7 +102,7 @@ void calc_entropy (
   double max_ic = log2(alph_size_core(dataset->alph)); // maximum IC per column
   //double e = (alength-1) / (2 * LOG(2) * N);  // small sample correction
   double ic = 0;                                // "corrected" IC
-  BOOLEAN classic = dataset->objfun == Classic;
+  OBJTYPE objfun = dataset->objfun;
 
   // Calculate the LLR of the alignment.
   model->llr = log_pop = 0;	// log likelihood using 0-order background model.
@@ -124,7 +123,7 @@ void calc_entropy (
     llr = N * rentropy[i]; // log likelihood ratio 
     RND(llr, RNDDIG, llr); // round to RNDDIG places 
     model->llr += llr; // llr for model 
-    if (classic) {
+    if (objfun==Classic) {
       log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alph_size_core(dataset->alph), back);
     }
     rentropy[i] /= LOG(2);
@@ -133,7 +132,7 @@ void calc_entropy (
   } // position in motif 
 
   // compute the log E-value of the motif 
-  if (classic) {
+  if (objfun==Classic) {
     model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
       model->pal, dataset);
   }

@@ -755,7 +755,13 @@ static void output_stats(FMKV_OPTIONS_T *opts, ALPH_T *alph, FMKV_STATS_T *stats
           count += chain_count(stats, mapping, len, chain_rc, pos);
         }
         prob = (pseudo_frac + count) / (pseudo + total);
+#ifdef PARALLEL
+        char prob_str[100];
+        sprintf(prob_str, "%9.3Le\n", prob);
+	for (j = 0; j < strlen(prob_str); j++) fputc(prob_str[j], bg_fh);
+#else
         fprintf(bg_fh, "%9.3Le\n", prob);
+#endif
       }
 next_chain:
       // try next combination of the core symbols
@@ -826,7 +832,7 @@ static void stop_status_update_alarm() {
   setitimer(ITIMER_REAL, &msg, NULL);
 }
 
-int main(int argc, char **argv) {
+void fasta_get_markov(int argc, char **argv) {
   FMKV_OPTIONS_T opts;
   FMKV_STATS_T stats;
   ALPH_T *alph;
@@ -841,5 +847,11 @@ int main(int argc, char **argv) {
   alph_release(alph);
   cleanup_stats(&opts, &stats);
   cleanup_options(&opts);
+}
+
+#ifdef MAIN
+int main(int argc, char **argv) {
+  fasta_get_markov(argc, argv);
   return EXIT_SUCCESS;
 }
+#endif

@@ -69,6 +69,45 @@ static void print_maxima(
 #endif
 } // print_maxima
 
+
+/***********************************************************************/
+/*
+	shuffle_integers
+
+	Returns a shuffled list of the integers from 0 to n-1.
+*/
+/***********************************************************************/
+static int *shuffle_integers(
+  int n
+)
+{
+  int i, j;
+  // Create the list of integers [0, n-1].
+  int *list = NULL;
+  Resize(list, n, int);
+  for (i=0; i<n; i++) list[i] = i;
+
+  // Fisher-Yates shuffle the list.
+  for (i=n-1; i>0; i--) {
+    j = drand_mt() * (i + 1);
+    int tmp = list[i]; list[i] = list[j]; list[j] = tmp; // swap
+  } 
+  return(list);
+} // shuffle_integers
+
+/***********************************************************************/
+/*
+	int_cmp
+*/
+/***********************************************************************/
+int int_cmp(const void *a, const void *b) 
+{ 
+  const int *ia = (const int *)a; // casting pointer types 
+  const int *ib = (const int *)b;
+  return *ia  - *ib; 
+} 
+ 
+
 /***********************************************************************/
 /*
 	get_best_nsites
@@ -83,7 +122,7 @@ static void print_maxima(
         best log e-value and its LLR.
 */
 /***********************************************************************/
-static int get_best_nsites (
+static int get_best_nsites(
   MODEL *model,					/* the model */
   DATASET *dataset,				/* the dataset */
   int min_nsites,				/* minimum sites */
@@ -98,21 +137,40 @@ static int get_best_nsites (
   double *best_llr  				/* LLR of best p-value */
 )
 {
-  int i;
+  int i, j;
   MOTYPE mtype = model->mtype;			/* type of model */
   int n_nsites; 				/* number of different nsites */
   int nsites;					/* number of sites */
   int best_nsites;				// best value of nsites
   S_POINT *s_points = NULL;			/* for use with align_top...*/
-  BOOLEAN classic = (dataset->objfun==Classic);	// Classic meme
-  BOOLEAN nc = (dataset->objfun==NC);		// numerical p-value
+  OBJTYPE objfun = dataset->objfun;		// objective function
   BOOLEAN use_ranksum = (dataset->test==mRS);
   BOOLEAN use_sign = (dataset->test==mSN);
+  int sample_maxima = (objfun==sPOP || objfun==sNC) ? dataset->sampled_nsites : 0;
+  P_PROB save_maxima = NULL;			// All maxima if sampling
+  int save_n_maxima = 0;
 
   // Return p-value = 1 if min_nsites too large.
   if (min_nsites > n_maxima) {
     *best_log_pv = *best_log_ev = *best_llr = 0;
     return min_nsites;
+  }
+
+  // Are we sampling maxima and there are too many?
+  // Randomly sample sample_maxima of the maxima.
+  if (sample_maxima > 0 && sample_maxima < n_maxima) {
+    // Shuffle the integers [0, n_maxima-1].
+    srand_mt(0);		// Need to set or serial and parallel will differ.
+    int *shuffled_indices = shuffle_integers(n_maxima);
+    // Sort the first "sample_maxima" indices so that the order is conserved.
+    qsort(shuffled_indices, sample_maxima, sizeof(int), int_cmp);
+    // Sample saving all the original maxima for later.
+    save_maxima = maxima;		// save all maxima
+    save_n_maxima = n_maxima;		// number of maxima
+    n_maxima = sample_maxima;		// number of sampled maxima
+    maxima = NULL; Resize(maxima, n_maxima, p_prob); 	// sampled maxima
+    for (i=0; i<n_maxima; i++) maxima[i] = save_maxima[shuffled_indices[i]];
+    myfree(shuffled_indices);
   }
 
   /* limit maximum nsites */
@@ -145,11 +203,11 @@ static int get_best_nsites (
   BOOLEAN orig_use_llr = dataset->use_llr;	// What to compute on alignment?
   BOOLEAN orig_use_markov_llr = dataset->use_markov_llr;
   dataset->use_llr = FALSE;			// Causes log_pop to be used in Classic mode.
-  dataset->use_markov_llr = FALSE;			// Causes log_pop to be used in Classic mode.
+  dataset->use_markov_llr = FALSE;		// Causes log_pop to be used in Classic mode.
   (void) align_top_subsequences(mtype, w, dataset, 0, 0, 0, 0, n_nsites, 
     n_maxima, maxima, col_scores, s_points);
   dataset->use_llr = orig_use_llr;		// Restore setting.
-  dataset->use_markov_llr = orig_use_markov_llr;		// Restore setting.
+  dataset->use_markov_llr = orig_use_markov_llr;// Restore setting.
 
   /* 
      determine the significance of the score for each number of 
@@ -163,12 +221,11 @@ static int get_best_nsites (
     int N = s_points[i].nsites0;
     double wN = s_points[i].wgt_nsites; 
     double log_pv, log_ev;
-    if (classic || nc) {
-      log_ev = get_log_sig(score, model->mtype, w, wN, N, model->invcomp,
-        model->pal, dataset);
+    if (objfun==Classic || objfun==NC || objfun==sPOP || objfun==sNC) {
+      log_ev = get_log_sig(score, model->mtype, w, wN, N, model->invcomp, model->pal, dataset);
       RND(log_ev, RNDDIG, log_ev);
       log_pv = log_ev;				// Not real p-value.
-    } else if (dataset->objfun == LL && n_neg_maxima == 0) { 	// Calc. p-value if there are negative maxima
+    } else if (objfun == LL && n_neg_maxima == 0) { 	// Calc. p-value if there are negative maxima
       log_pv = log_ev = -s_points[i].score;	// -LLR
     } else {
       if (model->mtype == Oops || use_ranksum) {
@@ -206,15 +263,15 @@ static int get_best_nsites (
 
     if (TRACE) printf("w %d N %d wN %f log_ev %f \n", w, N, wN, log_ev);
 
-    /* Save EV if best so far, breaking ties using width then LLR */
+    /* Save EV if best so far, breaking ties using LLR then nsites */
     if ( 
-      (classic 
+      (objfun==Classic 
         && RNDEPS < *best_log_ev - log_ev)
-      || (! classic
+      || (objfun!=Classic
         && (
 	  (log_ev < *best_log_ev)
-	  || (log_ev == *best_log_ev && N > best_nsites)
-	  || (log_ev == *best_log_ev && N == best_nsites && score > *best_llr)
+	  || (log_ev == *best_log_ev && score > *best_llr )
+	  || (log_ev == *best_log_ev && score == *best_llr && N > best_nsites) 
         )
       )
     ) {
@@ -225,6 +282,27 @@ static int get_best_nsites (
     }
 
   } /* nsites */
+
+  // If sampling, set best_nsites to number with equal or better score of last sampled maxima.
+  if (save_maxima) {
+    // Save score of selected worst sampled maximum.
+    double thresh = maxima[best_nsites-1].prob;
+    myfree(maxima);
+    maxima = save_maxima;
+    // Binary search for first maxima with score < thresh.
+    int low = best_nsites-1;
+    int hi = save_n_maxima-1;
+    while (hi - low > 1) {
+      int mid = low + (hi-low)/2;
+      if (maxima[mid].prob >= thresh) {
+	low = mid;
+      } else {
+	hi = mid;
+      }
+    }
+    // Set new value of best_nsites depending on whether there was a maximum with a worse score or not.
+    best_nsites = maxima[hi].prob < thresh ? hi : hi+1;
+  } 
 
   myfree(s_points);
 
@@ -513,7 +591,7 @@ static void sort_maxima(
 	objective function is SmHG).
 	Initialize pY from Z for both datasets.
 	Find the best number of sites using the minimum of
-	either the Fisher exact test or the rank-sum test.
+	either the Fisher exact test, sign test or the rank-sum test.
 	(Choice of test set by dataset->test.)
 
 	Returns the best number of sites and the log(p-value)
@@ -613,8 +691,7 @@ static int meme_mHG_mRS_mSN(
   //
   nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
       model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr);
-//FIXME
-  //if (score_thresh != -BIG) printf("score_thresh %g min_nsites %d maxnsites %d pv %.1g\n", score_thresh, min_nsites, max_nsites, exp(*log_pv));
+
   return(nsites);
 } // meme_mHG_mRS_mSN
 
@@ -655,6 +732,7 @@ static int classic_get_width_nsites_pvalue(
   double log_pv, best_log_pv;			/* log p-value of motif */
   double log_ev;				/* log E-value of score */
   double llr;					// LLR of best E-value
+  OBJTYPE objfun = dataset->objfun;		// objective function
 
   //
   // initialize pY from Z
@@ -733,9 +811,9 @@ static int classic_get_width_nsites_pvalue(
       for (i=score=0; i<w; i++) score += col_scores[i+l_off];
 
       /* get the p-value of the pop */
-      if (dataset->objfun == Classic) {		// score is log(product of p-values)
+      if (objfun == Classic) {			// score is log(product of p-values)
 	log_pv = get_log_sig(-score, mtype, w, best_nsites, 0, invcomp, pal, dataset);
-      } else if (dataset->objfun == NC) {	// score is LLR
+      } else if (objfun == NC) {		// score is LLR
 	log_pv = get_log_sig(score, mtype, w, best_nsites, 0, invcomp, pal, dataset);
       } else {
 	fprintf(stderr, "\nUnknown type of objective function.\n");
@@ -942,9 +1020,14 @@ static int smhg_get_width_and_nsites(
   return(small_index);
 } // smhg_get_width_and_nsites
 
+
 /***********************************************************************/
 /*
-	get_width
+	get_width_and_nsites
+
+	Sort the columns in order of decreasing RE.
+	Get score for each motif consisiting of the first i sorted columns
+	such that the spanned width is within the allowed range.
 */
 /***********************************************************************/
 static int get_width_and_nsites(
@@ -985,7 +1068,7 @@ static int get_width_and_nsites(
   PAIR *pairs = get_column_re_list(model, dataset);
 
   //
-  // Find the best motif using mHG applied to each span of high-RE columns.
+  // Find the best motif using mHG, mSN or mRS applied to each span of high-RE columns.
   //
   int small_index = model->w - 1;
   int big_index = 0;
@@ -1041,6 +1124,12 @@ static int get_width_and_nsites(
       c0=FALSE; c1=FALSE; c2=FALSE;
       thresh = -BIG;
       scale = 1;
+    } else if (objfun == sPOP || objfun == sNC) {
+      control = NULL;
+      p0=TRUE; p1=TRUE; p2=TRUE;
+      c0=FALSE; c1=FALSE; c2=FALSE;
+      thresh = -BIG;
+      scale = 1;
     }
 
     //
@@ -1053,7 +1142,7 @@ static int get_width_and_nsites(
 
     //
     // Save motif offset, nsites and p-value information if best found so far.
-    // Break ties using 1) width 2) LLR
+    // Break ties using 1) width 2) LLR.
     //
     if (
       (log_pv < best_log_pv)
@@ -1112,7 +1201,7 @@ static int get_width_and_nsites(
         sets the best LLR in model->llr, and the best nsites
 	in model->nsites_dis. 
 
-	These valuds are to be used for optimization over starting points.
+	These values are to be used for optimization over starting points.
 
 	Find the final p-value for the motif using the optimal
 	score threshold determined above and:
@@ -1156,6 +1245,18 @@ static int get_width_nsites_pvalue(
     if (dataset->ctfrac==0) return(best_start);
   } else {
     best_start = get_width_and_nsites(model, dataset, neg_dataset, E_STEP, &best_score, &best_nsites);
+    // Done if using sampled POP or NC objective function.
+    if (objfun==sPOP || objfun==sNC) {
+      model->nsites_dis = (min_nsites==max_nsites) ? min_nsites : best_nsites;
+      // Run an E-step using the best model.
+      model->logpv = model->logev;
+      get_not_o(dataset, model->w);			// Already set during EM.
+      model->ll = E_STEP(model, dataset);		// set z using masked model
+      set_pY(model->w, model->invcomp, model->pal, dataset, 0);
+      // Set the maxima in the best model.
+      int n_pos_maxima = get_max(mtype, dataset, FALSE, model->w, model->maxima, model->invcomp, FALSE);
+      return(best_start);
+    }
   }
 
   //
@@ -1270,7 +1371,6 @@ void discretize(
   int i, j;
   MOTYPE mtype = model->mtype;			/* type of model */
   OBJTYPE objfun = dataset->objfun;		// objective function
-  BOOLEAN classic = (objfun == Classic);	// Classic meme
 
   /* 
     set initial and minimum allowed widths
@@ -1282,7 +1382,8 @@ void discretize(
     create space for the maxima from both datasets
   */
   int n_maxima = (mtype==Tcm) ? ps(dataset, min_w) : dataset->n_samples;
-  if (objfun != Classic && objfun != NZ) {
+  //if (objfun != Classic && objfun != NZ) {
+  if (objfun == CV || objfun == SmHG || objfun == LL) {
     n_maxima += (mtype==Tcm) ? ps(neg_dataset, min_w) : neg_dataset->n_samples;
   }
   Resize(model->maxima, n_maxima, p_prob);
@@ -1291,8 +1392,12 @@ void discretize(
     Get best width and nsites for motif.
   */
   int best_off = 0;
-  if (classic || objfun==NC) {
+  if (objfun==Classic || objfun==NC) {
     best_off = classic_get_width_nsites_pvalue(model, dataset, E_STEP);
+  } else if (objfun==sPOP || objfun==sNC) {
+    DATASET *primary = dataset;
+    DATASET *control = NULL;
+    best_off = get_width_nsites_pvalue(model, primary, control, E_STEP);
   } else if (objfun==CV || objfun==NZ || objfun==LL || objfun==SmHG) {
     DATASET *primary = dataset;
     DATASET *control = (objfun==NZ) ? NULL : neg_dataset;
@@ -1316,7 +1421,7 @@ void discretize(
   //
   set_z(model, dataset);
 
-  if (TRACE) {
+  if (1 || TRACE) {
     int w = model->w;
     printf( 
       "ini_w %d w %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",

@@ -40,11 +40,13 @@ static char *datafile = NULL; // positive examples
 static char *sf = NULL; // name to print for datafile 
 static char *negfile = NULL; // negative examples 
 static char *obj = "classic"; // objective function 
-static BOOLEAN use_llr = FALSE; // use likelihood for starts in Classic mode
-static BOOLEAN use_markov_llr = FALSE; // use 0-order likelihood ratio for starts in other modes
+static int sampled_nsites = 1000; // maximum sites in sPOP and sNC modes
+static BOOLEAN use_llr = FALSE; // use POP for starts in Classic mode
+static BOOLEAN use_markov_llr = TRUE; // use Markov likelihood ratio for starts in other modes
 static char *stat = "mhg"; // statistical test
 static char *bfile = NULL; // use default background Markov model file 
-static int markov_order = -1;	// use highest-order background Markov model in bfile
+static int markov_order = -1;	// use highest-order background Markov model in bfile 
+				// or 0-order model (add-1 prior) if no bfile given
 static char *pspfile = NULL; // use positional priors 
 static BOOLEAN psp2 = FALSE; // true if 2-stranded positional priors 
 static char *default_output_dirname = "meme_out";  /* default name of output
@@ -109,8 +111,9 @@ static int max_words = -1; // maximum number of words to test (no limit by defau
 /*
         init_meme_background
 
-        Read in the background Markov model or use the residue
-        frequencies adjusted by add-one prior.
+        Read in the background Markov model (-bfile given), 
+	or estimate a higher-order model from the dataset (-markov_order given), 
+	or use the residue frequencies adjusted by add-one prior.
 
         Precalculate the log cumulative background probabilities.
 
@@ -123,7 +126,8 @@ static int max_words = -1; // maximum number of words to test (no limit by defau
 static void init_meme_background (
   char *bfile, // background model file 
   BOOLEAN rc, // average reverse comps 
-  DATASET *dataset // the dataset 
+  DATASET *dataset, // the dataset 
+  char *seqfile
 )
 {
   int i, j;
@@ -131,12 +135,39 @@ static void init_meme_background (
   int n_samples = dataset->n_samples; // # of sequences in dataset 
   ARRAY_T *back; // freq. of tuples 
   int order = markov_order; // (maximum) order of background model 
+  char *tmp_bfile = NULL;
 
   // read in background Markov model or use dataset frequencies (0-order) 
-  if (bfile) {
+  if (bfile) {				// -bfile given
     // read in background model
     //order = -1; // get the highest order available
     back = load_markov_model(dataset->alph, &order, bfile);
+  } else if (seqfile && order != -1) {	// -markov_order given
+    char template[100]; sprintf(template, "/tmp/bfile.XXXXXX");
+    tmp_bfile = mktemp(template);
+    int argc = 0;
+    char *argv[10];
+    argv[argc++] = "fasta-get-markov";
+    argv[argc++] = "-m";
+    char order_str[10]; sprintf(order_str, "%d", order);
+    argv[argc++] = order_str;
+    argv[argc++] = "-pseudo";
+    argv[argc++] = "0.1";
+    if (alph_file) {
+      argv[argc++] = "-alph";
+      argv[argc++] = alph_file;
+    }
+    if (strcmp(alpha, "DNA") == 0) argv[argc++] = "-dna";
+    if (strcmp(alpha, "RNA") == 0) argv[argc++] = "-rna";
+    if (strcmp(alpha, "PROTEIN") == 0) argv[argc++] = "-protein";
+    if (! rc) argv[argc++] = "-norc";
+    argv[argc++] = seqfile;
+    argv[argc++] = tmp_bfile;
+    fasta_get_markov(argc, argv);
+    back = load_markov_model(dataset->alph, &order, tmp_bfile);
+    char cmd[100]; 
+    //sprintf(cmd, "cat %s\n", tmp_bfile); system(cmd);
+    sprintf(cmd, "rm -f %s\n", tmp_bfile); system(cmd);
   } else {
     // use dataset frequencies + 1 as background model
     double *res_freq, wtr;
@@ -283,13 +314,16 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(1, objfun, classic|nc|smhg|cv|nz|ll, \tobjective function (default: classic),
+     DATA_OPTN(1, objfun, classic|nc|smhg|cv|nz|ll|spop|snc, \tobjective function (default: classic),
        obj = _OPTION_);
-     FLAG_OPTN(1, use_llr, \t\tuse LLR in search for starts,
+     DATA_OPTN(1, sampled_nsites, <sn>, 
+       \tmaximum number of sites to sample with sPOP and sNC\n\t\t\t\tobjective functions (default: 1000), 
+       sampled_nsites = atoi(_OPTION_));
+     FLAG_OPTN(EXP, use_llr, \t\tuse LLR in search for starts in classic mode,
        use_llr = TRUE);
-     FLAG_OPTN(1, use_markov, \t\tuse Markov LLR search for starts,
+     FLAG_OPTN(0, use_markov, \t\tuse Markov LLR in search for starts,
        use_markov_llr = TRUE);
-     DATA_OPTN(1, test, mhg|mrs|msn, \t\tstatistical test type (default: mhg),
+     DATA_OPTN(1, test, mhg|mrs|msn, \tstatistical test type (default: mhg),
        stat = _OPTION_);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
@@ -341,7 +375,7 @@ void init_meme(
        endgaps = FALSE);
      DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file,
        bfile = _OPTION_);
-     DATA_OPTN(1, markov_order, <order>, \t(maximum) order of Markov model to use,
+     DATA_OPTN(1, markov_order, <order>, \t(maximum) order of Markov model to use or create,
        markov_order = atoi(_OPTION_));
      FLAG_OPTN(1, revcomp, \t\tallow sites on + or - DNA strands,
        revcomp = TRUE);
@@ -491,9 +525,19 @@ void init_meme(
     objfun = CV;
   } else if (!strcmp(obj, "ll")) {
     objfun = LL;
+  } else if (!strcmp(obj, "spop")) {
+    objfun = sPOP;
+  } else if (!strcmp(obj, "snc")) {
+    objfun = sNC;
   } else {
     fprintf(stderr, "Unknown objective function type %s. \n", obj);
     exit(1);
+  }
+
+  // check the maximum number of sampled sites (only used by sPOP and sNC)
+  if (sampled_nsites < 2) {
+      fprintf (stderr, "-sampled_nsites must be greater than 2 (%d given)\n", sampled_nsites);
+      exit(1);
   }
 
  // Get the statistical test type.
@@ -627,8 +671,10 @@ void init_meme(
 
  // Create a control dataset if none provided by reading
  // in a new copy of the primary dataset and shuffling preserving 2-mers.
-  if (! (objfun == Classic) && ! neg_dataset) {
-      if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
+  //if (objfun!=Classic && ! neg_dataset) {
+  //if (objfun!=Classic && objfun!=NC && objfun!=sPOP && objfun!=sNC && ! neg_dataset) {
+  if (!neg_dataset && (objfun==CV || objfun==NZ || objfun==SmHG || objfun==LL)) {
+    if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alph, revcomp, TRUE);
  // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
  // sequences, messing up the statistics.
@@ -644,8 +690,8 @@ void init_meme(
   if (neg_dataset) shuffle_dataset_order(neg_dataset);
 
   // initialize the background model 
-  init_meme_background(bfile, revcomp, dataset);
-  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset);
+  init_meme_background(bfile, revcomp, dataset, datafile);
+  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, negfile);
 
    // Sort the samples alphabetically by their integer-encoding,
    // accounting for the possibility of two strands, then randomize the order.
@@ -1100,9 +1146,10 @@ void init_meme(
 
   // Initialize the probability tables for the objective function.  
   // Get for 2 and up because weighting may cause < min_nsites sites 
-  if (objfun == Classic) {
+  if (objfun == Classic || objfun == sPOP) {
     // Initialize the probability tables for the objective function.
-    init_llr_pv_tables(2, max_nsites, alph_size_core(alph), dataset->back, dataset->pal);
+    int nsites = objfun==Classic ? max_nsites : sampled_nsites;
+    init_llr_pv_tables(2, nsites, alph_size_core(alph), dataset->back, dataset->pal);
   }
 
   // Set the high-water mark for restricting the total number of seeds tested.
@@ -1145,6 +1192,7 @@ void init_meme(
   copy_model(model, best_model, alph);
 
  // put meme parameters in dataset 
+  dataset->sampled_nsites = sampled_nsites;
   dataset->use_llr = use_llr;
   dataset->use_markov_llr = use_markov_llr;
   dataset->priors = priors;
@@ -1165,7 +1213,7 @@ void init_meme(
   dataset->beta = beta;
   dataset->seed = seed;
   dataset->ctfrac = ctfrac;
-  dataset->shuffle = (! (objfun == Classic) && ! neg_dataset) ? kmer : -1;
+  dataset->shuffle = (objfun != Classic && ! neg_dataset) ? kmer : -1;
  // save name of prior library 
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name

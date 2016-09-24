@@ -30,6 +30,7 @@ meme_SOURCES = \
   ../dpalign.c \
   ../em.c  \
   ../exec_parallel.c \
+  ../fasta-get-markov.c \
   ../fisher_exact.c \
   ../init.c  \
   ../justlike.c \

@@ -51,7 +51,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
 // type of objective function for MEME
-typedef enum {Classic, NC, SmHG, CV, NZ, LL} OBJTYPE;
+typedef enum {Classic, NC, SmHG, CV, NZ, LL, sPOP, sNC} OBJTYPE;
 typedef enum {mHG, mRS, mSN} TESTTYPE;
 
 // type of objective function for use during branching search 
@@ -384,6 +384,7 @@ typedef struct Dataset {
   char *negfile; // name of negative examples file 
   char *command; // command line 
   OBJTYPE objfun; // objective function 
+  int sampled_nsites;		// maximum number of sampled sites for sPOP and sNC
   THETA pairwise; // contains score matrix for pairwise scores 
   char *output_directory; // meme output directory 
   double max_time; // maximum allowed CPU time 
@@ -701,6 +702,8 @@ void renormalize (
   bool invcomp, // reverse complement? 
   MOTYPE mtype // OOPS, ZOOPS or TCM? 
 );
+
+void fasta_get_markov(int argc, char **argv);
 
 #include "star.h"
 #include "llr.h"
