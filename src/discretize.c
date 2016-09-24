@@ -113,8 +113,8 @@ int int_cmp(const void *a, const void *b)
 	get_best_nsites
 
 	Find the value of nsites that minimizes the significance of the
-	log likelihood ratio (classic), Fisher exact test, sign test
-	or rank-sum test.
+	chosen objective function.
+
 	If using a test, break ties using largest nsites, then
         largest LLR.
 
@@ -585,20 +585,21 @@ static void sort_maxima(
 
 /***********************************************************************/
 /*
-	meme_mHG_mRS_mSN
+	estep_sort_best_nsites
 
-	Do an E_STEP on the primary and control sets (unless
+	1) Do an E_STEP on the primary and control sets (unless
 	objective function is SmHG).
-	Initialize pY from Z for both datasets.
-	Find the best number of sites using the minimum of
-	either the Fisher exact test, sign test or the rank-sum test.
-	(Choice of test set by dataset->test.)
+	2) Get the maxima for one or both datasets.
+	3) Sort all maxima together.
+	4) Find the value of nsites corresponding to score threshold
+	if one given (except for OOPS model, of course).
+	5) Call get_best_nsites to find optimum nsites and its p-value.
 
 	Returns the best number of sites and the log(p-value)
 	and LLR of that p-value.
 */
 /***********************************************************************/
-static int meme_mHG_mRS_mSN(
+static int estep_sort_best_nsites(
   MODEL *model,				/* the model */
   DATASET *primary,			/* the primary dataset */
   DATASET *control,			/* the control dataset */
@@ -687,13 +688,13 @@ static int meme_mHG_mRS_mSN(
   }
 
   //
-  // Get the best number of sites (if score threshold not given) and get the p-value.
+  // Get the best number of sites and get the p-value.
   //
   nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
       model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr);
 
   return(nsites);
-} // meme_mHG_mRS_mSN
+} // estep_sort_best_nsites
 
 /***********************************************************************/
 /*
@@ -864,7 +865,7 @@ static int classic_get_width_nsites_pvalue(
 
 /***********************************************************************/
 /*
-	smhg_get_width_and_nsites
+	smhg_trim_motif
 
 	Determine the set of columns to mask, masking
 	some number of lowest relative entropy columns
@@ -878,10 +879,11 @@ static int classic_get_width_nsites_pvalue(
 	with masked internal columns containing their original values.
 	Sets model->w to the new width.
 
-	Returns the best offset of the original motif.
+	Returns the best offset of the original motif, and
+	sets score (threshold) and nsites.
 */
 /***********************************************************************/
-static int smhg_get_width_and_nsites(
+static int smhg_trim_motif(
   MODEL *model,				/* the model */
   DATASET *dataset,			/* the dataset */
   DATASET *neg_dataset,			/* the control dataset */
@@ -1002,7 +1004,7 @@ static int smhg_get_width_and_nsites(
   p0=TRUE; p1=FALSE; p2=FALSE;
   c0=TRUE; c1=TRUE; c2=TRUE;
   double thresh = -BIG;
-  int best_nsites = meme_mHG_mRS_mSN(model, dataset, neg_dataset, E_STEP, 
+  int best_nsites = estep_sort_best_nsites(model, dataset, neg_dataset, E_STEP, 
     p0, p1, p2, c0, c1, c2,
     min_nsites, max_nsites, thresh, &log_pv, &llr);
   double best_score = model->maxima[best_nsites-1].prob;
@@ -1018,19 +1020,27 @@ static int smhg_get_width_and_nsites(
   *score = best_score;
   *nsites = best_nsites;
   return(small_index);
-} // smhg_get_width_and_nsites
+} // smhg_trim_motif
 
 
 /***********************************************************************/
 /*
-	get_width_and_nsites
+	greedy_trim_motif
 
 	Sort the columns in order of decreasing RE.
 	Get score for each motif consisiting of the first i sorted columns
 	such that the spanned width is within the allowed range.
+
+	Sets model->theta to the selected range of columns
+	containing their original values.
+	Sets model->w to the new width.
+        Sets model->logev to best log_pv.
+	Sets model->llr to best llr.
+
+	Returns the best offset and sets score (threshold) and final_nsites.
 */
 /***********************************************************************/
-static int get_width_and_nsites(
+static int greedy_trim_motif(
   MODEL *model,				/* the model */
   DATASET *dataset,			/* the dataset */
   DATASET *neg_dataset,			/* the control dataset */
@@ -1068,7 +1078,7 @@ static int get_width_and_nsites(
   PAIR *pairs = get_column_re_list(model, dataset);
 
   //
-  // Find the best motif using mHG, mSN or mRS applied to each span of high-RE columns.
+  // Find the best motif using the objective function applied to each span of high-RE columns.
   //
   int small_index = model->w - 1;
   int big_index = 0;
@@ -1138,7 +1148,7 @@ static int get_width_and_nsites(
     // Adjust nsites range for sequences added to (NZ) or removed from (CV) primary sequences.
     minsites = MAX(2,scale*min_nsites);
     maxsites = MAX(2,scale*max_nsites);
-    nsites = meme_mHG_mRS_mSN(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
+    nsites = estep_sort_best_nsites(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
 
     //
     // Save motif offset, nsites and p-value information if best found so far.
@@ -1179,7 +1189,7 @@ static int get_width_and_nsites(
   *final_nsites = best_nsites;
   return(best_start);
 
-} // get_width_and_nsites
+} // greedy_trim_motif
 
 /***********************************************************************/
 /*
@@ -1239,24 +1249,32 @@ static int get_width_nsites_pvalue(
   int best_nsites = 0;				// best value of nsites
   int best_start = 0;				// best offset into original motif
 
+  //
+  // Determine the best width and nsites for the motif.
+  // Returns trimmed motif.
+  //
   if (objfun == SmHG) {
-    best_start = smhg_get_width_and_nsites(model, dataset, neg_dataset, E_STEP, &best_score, &best_nsites);
+    best_start = smhg_trim_motif(model, dataset, neg_dataset, E_STEP, &best_score, &best_nsites);
     // Done if not using CV to get an unbiased p-value for SmHG.
     if (dataset->ctfrac==0) return(best_start);
   } else {
-    best_start = get_width_and_nsites(model, dataset, neg_dataset, E_STEP, &best_score, &best_nsites);
-    // Done if using sampled POP or NC objective function.
-    if (objfun==sPOP || objfun==sNC) {
-      model->nsites_dis = (min_nsites==max_nsites) ? min_nsites : best_nsites;
-      // Run an E-step using the best model.
-      model->logpv = model->logev;
-      get_not_o(dataset, model->w);			// Already set during EM.
-      model->ll = E_STEP(model, dataset);		// set z using masked model
-      set_pY(model->w, model->invcomp, model->pal, dataset, 0);
-      // Set the maxima in the best model.
-      int n_pos_maxima = get_max(mtype, dataset, FALSE, model->w, model->maxima, model->invcomp, FALSE);
-      return(best_start);
-    }
+    best_start = greedy_trim_motif(model, dataset, neg_dataset, E_STEP, &best_score, &best_nsites);
+  }
+
+  // 
+  // Set the new sorted maxima in the model and exit if doing sPOP or sNC.
+  //
+  if (objfun==sPOP || objfun==sNC) {
+    model->nsites_dis = (min_nsites==max_nsites) ? min_nsites : best_nsites;
+    // Run an E-step using the best model.
+    model->logpv = model->logev;
+    get_not_o(dataset, model->w);		// Already set during EM.
+    model->ll = E_STEP(model, dataset);		// set z using masked model
+    // Set the sorted maxima in the best model.
+    set_pY(model->w, model->invcomp, model->pal, dataset, 0);
+    int n_pos_maxima = get_max(mtype, dataset, FALSE, model->w, model->maxima, model->invcomp, FALSE);
+    sort_maxima(model, dataset, NULL, n_pos_maxima, 0);
+    return(best_start);
   }
 
   //
@@ -1284,7 +1302,7 @@ static int get_width_nsites_pvalue(
     c0=TRUE; c1=TRUE; c2=TRUE;
     scale = (double) (dataset->n_group[1]+dataset->n_group[2])/dataset->n_samples;
     thresh = best_score;
-    // Fake out meme_mHG_mRS_mSN
+    // Fake out estep_sort_best_nsites
     dataset->objfun = CV;
   } else if (objfun == LL) {
     // Use FET (or RS) on primary vs. control.
@@ -1302,7 +1320,7 @@ static int get_width_nsites_pvalue(
   int maxsites = MAX(2, scale*max_nsites);
   // FIXME
   if (debug) printf("Calling mHG_mRS_mSN with min_nsites %d max_nsites %d thresh %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d\n", minsites, maxsites, thresh, p0, p1, p2, c0, c1, c2);
-  nsites = meme_mHG_mRS_mSN(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
+  nsites = estep_sort_best_nsites(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
   model->logpv = log_pv;			/* FINAL p-value */
 
   //FIXME
@@ -1334,7 +1352,7 @@ static int get_width_nsites_pvalue(
   } else {
     minsites = min_nsites;
     maxsites = max_nsites;
-    model->nsites_dis = meme_mHG_mRS_mSN(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
+    model->nsites_dis = estep_sort_best_nsites(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, minsites, maxsites, thresh, &log_pv, &llr);
   //FIXME
   if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
   }
@@ -1421,12 +1439,13 @@ void discretize(
   //
   set_z(model, dataset);
 
-  if (1 || TRACE) {
+  if (TRACE) {
     int w = model->w;
     printf( 
       "ini_w %d w %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",
       ini_w, w, best_off, model->nsites_dis, exp(model->logpv), 
       exp(model->logev), w, w, (model->cons0)+best_off, model->cons0);
+      //print_theta(0, 2, model->nsites_dis, model->theta, model->w, 0, "", dataset, stdout);
   }
 
 } /* discretize */

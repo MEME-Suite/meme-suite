@@ -670,8 +670,6 @@ static bool init_model(
   // initialize prior estimate of number of sites 
   model->psites = s_point->nsites0;
 
-//FIXME:
-//  printf("start_point: score %f cons %s\n", s_point->score, s_point->cons0);
   if (PRINTALL) {
     printf("component %2d: lambda= %8.6f ps= %8.0f\n",
       1, model->lambda, wps(dataset, w0));
