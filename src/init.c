@@ -42,7 +42,7 @@ static char *negfile = NULL; // negative examples
 static char *obj = "classic"; // objective function 
 static int sampled_nsites = 1000; // maximum sites in sPOP and sNC modes
 static BOOLEAN use_llr = FALSE; // use POP for starts in Classic mode
-static BOOLEAN use_markov_llr = TRUE; // use Markov likelihood ratio for starts in other modes
+static BOOLEAN use_markov_llr = FALSE; // use Markov likelihood ratio for starts in other modes
 static char *stat = "mhg"; // statistical test
 static char *bfile = NULL; // use default background Markov model file 
 static int markov_order = -1;	// use highest-order background Markov model in bfile 
@@ -143,10 +143,11 @@ static void init_meme_background (
     //order = -1; // get the highest order available
     back = load_markov_model(dataset->alph, &order, bfile);
   } else if (seqfile && order != -1) {	// -markov_order given
+    char cmd[100]; 
     char template[100]; sprintf(template, "/tmp/bfile.XXXXXX");
     tmp_bfile = mktemp(template);
     int argc = 0;
-    char *argv[10];
+    char *argv[20];
     argv[argc++] = "fasta-get-markov";
     argv[argc++] = "-m";
     char order_str[10]; sprintf(order_str, "%d", order);
@@ -161,12 +162,12 @@ static void init_meme_background (
     if (strcmp(alpha, "RNA") == 0) argv[argc++] = "-rna";
     if (strcmp(alpha, "PROTEIN") == 0) argv[argc++] = "-protein";
     if (! rc) argv[argc++] = "-norc";
+    argv[argc++] = "-nosummary";
     argv[argc++] = seqfile;
     argv[argc++] = tmp_bfile;
     fasta_get_markov(argc, argv);
+    //sprintf(cmd, "echo tmp_bfile=%s; cat %s\n", tmp_bfile, tmp_bfile); system(cmd);
     back = load_markov_model(dataset->alph, &order, tmp_bfile);
-    char cmd[100]; 
-    //sprintf(cmd, "cat %s\n", tmp_bfile); system(cmd);
     sprintf(cmd, "rm -f %s\n", tmp_bfile); system(cmd);
   } else {
     // use dataset frequencies + 1 as background model
@@ -189,7 +190,7 @@ static void init_meme_background (
   if (rc) average_rc_markov_model(dataset->alph, order, back);
   // add x-tuples to model
   extend_markov_model(dataset->alph, true, SUM_FREQS, back);
-  // normalize for each prefix if a bfile was used
+  // normalize for each prefix if the model is higher order
   for (i = 0; i < get_array_length(back); i += alph_size_wild(dataset->alph)) {
     normalize_subarray(i, alph_size_core(dataset->alph), 1e-7, back); 
     set_array_item(i + alph_wild(dataset->alph), 1.0, back);
@@ -321,7 +322,7 @@ void init_meme(
        sampled_nsites = atoi(_OPTION_));
      FLAG_OPTN(EXP, use_llr, \t\tuse LLR in search for starts in classic mode,
        use_llr = TRUE);
-     FLAG_OPTN(0, use_markov, \t\tuse Markov LLR in search for starts,
+     FLAG_OPTN(1, use_markov, \t\tuse Markov LLR in search for starts,
        use_markov_llr = TRUE);
      DATA_OPTN(1, test, mhg|mrs|msn, \tstatistical test type (default: mhg),
        stat = _OPTION_);
@@ -691,7 +692,9 @@ void init_meme(
 
   // initialize the background model 
   init_meme_background(bfile, revcomp, dataset, datafile);
-  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, negfile);
+  // Note: use primary sequences to insure that both background models are the
+  // same or spurious motifs will be found.
+  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, datafile);  // not negfile!
 
    // Sort the samples alphabetically by their integer-encoding,
    // accounting for the possibility of two strands, then randomize the order.

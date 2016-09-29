@@ -216,6 +216,7 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   options->machine = false;
   options->summary = true;
 
+  optind = 0;			// Force state to zero in case called more than once.
   while (1) {
     int opt = getopt_long_only(argc, argv, "", fmkv_options, NULL);
     if (opt == -1) break;
@@ -790,13 +791,15 @@ next_chain:
   }
 
   if (strcmp(opts->bg, "-") != 0 && opts->summary) {
-    fclose(bg_fh);
     // when we don't have to print the background to stdout
     // print a report like getsize except without the alphabet
     printf("%" PRId64 " %" PRId64 " %" PRId64 " %.1Lf %" PRId64 "\n", 
       stats->total_seqs, stats->slen_min, stats->slen_max, avg,
       stats->total_slen);
   }
+
+  // Close the output file unless it is stdout.
+  if (strcmp(opts->bg, "-") != 0) fclose(bg_fh);
 }
 
 void status_update_alarm(int signum) {
@@ -851,6 +854,7 @@ void fasta_get_markov(int argc, char **argv) {
 
 #ifdef MAIN
 int main(int argc, char **argv) {
+  update_status = false;
   fasta_get_markov(argc, argv);
   return EXIT_SUCCESS;
 }
