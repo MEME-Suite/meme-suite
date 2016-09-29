@@ -541,6 +541,9 @@ void init_meme(
       exit(1);
   }
 
+  // set sampled_nsites to 0 unless sampling
+  if (objfun != sPOP && objfun != sNC) sampled_nsites = 0;
+
  // Get the statistical test type.
   if (!strcmp(stat, "mhg")) {
     test = mHG;
