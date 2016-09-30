@@ -686,7 +686,6 @@ static int estep_maxima_nsites(
   //
   // Get the best number of sites and get the p-value.
   //
-printf ("3 min_nsites %d max_nsites %d\n", min_nsites, max_nsites);
   nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
       model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr);
 
