@@ -257,6 +257,10 @@ MemeMenu.data = {
           "url": "http://www.nature.com/nprot/journal/v9/n6/full/nprot.2014.083.html",
           "absolute": true
         }, {
+          "title": "GLAM2",
+          "info": "Learn how to use GLAM2 to find GAPPED motifs.",
+          "url": "doc/glam2_tut.html"
+        }, {
           "title": "GT-Scan",
           "info": "Learn how to use GT-Scan to identify good targets for CRISPR/Cas and other genome targeting technologies.",
           "url": "http://bioinformatics.csiro.au/gt-scan/docs/manual",

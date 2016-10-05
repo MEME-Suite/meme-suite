@@ -1,4 +1,3 @@
-#!/usr/bin/perl test_driver
 # This smoke test is special because it doesn't use the convience method "test".
 # This test runs MEME and DREME to generate text, XML and HTML outputs and then
 # attempts to parse them. 

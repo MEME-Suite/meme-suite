@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!@WHICHPERL@
 
 use strict;
 use warnings;

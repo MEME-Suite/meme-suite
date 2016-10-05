@@ -30,14 +30,22 @@
 
     <div style='display:inline' id='man_usage'>
       <div class="usage">
-        <h3>Usage:</h3>
+        <h3>Usage (Python 2.7):</h3>
         <code>dreme [options] -p &lt;primary sequence file&gt; [-n &lt;control sequence file&gt;]</code>
+        <p />
+        <h3>Usage (Python 3.x):</h3>
+        <code>dreme-py3 [options] -p &lt;primary sequence file&gt; [-n &lt;control sequence file&gt;]</code>
       </div>
     </div>
 
     <h3>Description</h3>
     <div class="indent">
        <span class="man blurb" data-id="dreme"></span>
+       <p />
+       Two different versions of Dreme are provided: <code>dreme</code> for Python 2.7 and
+       <code>dreme-py3</code> for Python 3.x. The random number generator has changed between Python
+       2.7 and Python 3.x, so results between the two verisons may differ if
+       you don't explicitly provide a control sequence file.
     </div>
 
     <!-- Command Line Version Doc -->

@@ -1,0 +1,3 @@
+30 01 * * 1 /home/meme/meme_4.11.2/bin/update-sequence-db /home/meme-data/fasta_databases
+0 0 * * *  find /home/meme/tomcat/webapps/opal-jobs/ -type d -mtime +4 -execdir /bin/rm -r {} \;
+30 02 * * *  find /home/meme/tomcat/webapps/opal-jobs/ -name core -exec /bin/rm {} \;
