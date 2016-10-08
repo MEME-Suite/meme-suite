@@ -145,18 +145,16 @@ void em(
   // use b=0 if using MegaP heuristic 
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   /* Run m_step, get relative entropy.  
-     Include all primary samples in this final M_STEP if doing CV.
      Include only group 0 primary samples in this final M_STEP if doing NZ.
+     Otherwise, include all primary samples in this final M_STEP.
   */
-  if (dataset->objfun==CV) {
-    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
-  } else if (dataset->objfun==NZ) {
-    set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
+  if (dataset->objfun==NZ) {
+    set_seq_groups_to_include(dataset, TRUE, FALSE, FALSE);
   } else {
-    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+    set_seq_groups_to_include(dataset, TRUE, TRUE, TRUE);
   }
   M_STEP(model, dataset, priors, wnsites);
-  restore_seq_groups_to_skip(dataset);
+  restore_seq_groups_to_include(dataset);
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   
   // get the consensus of the model 
@@ -168,8 +166,6 @@ void em(
     strcpy(model->cons, cons);
     myfree(cons);   
   }
-//FIXME
-//  fprintf(stderr, " cons: %s LLR %g\n", model->cons, model->llr);
 
   free_2array(theta_save, max_w);
 } // em 

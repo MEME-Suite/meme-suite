@@ -1437,16 +1437,17 @@ void print_command_summary(
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Classic) ?  "E-value of product of p-values"
       : (dataset->objfun == SmHG) ? "SmHG"
-        : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-          : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
-	    : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-	      : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
-		: (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
-		  : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
-		    : (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
-		      : (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
-		        : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
-		  	  : "Unknown objective function",
+        : (dataset->objfun == CE) ? "Central Enrichment"
+	  : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
+	    : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
+	      : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
+		: (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
+		  : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
+		    : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
+		      : (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
+			: (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
+			  : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
+		  	    : "Unknown objective function",
     model->min_w, model->max_w);
   if (dataset->ma_adj) {
     fprintf(
@@ -1874,16 +1875,17 @@ static void print_meme_model_xml(
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Classic) ?  "E-value of product of p-values"
       : (dataset->objfun == SmHG) ? "SmHG"
-        : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-          : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
-	    : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-	      : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
-		: (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
-		  : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
-		    : (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
-		      : (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
-		        : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
-		          : "Unknown objective function",
+        : (dataset->objfun == CE) ? "Central Enrichment"
+	  : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
+	    : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
+	      : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
+		: (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
+		  : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
+		    : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
+		      : (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
+			: (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
+			  : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
+			    : "Unknown objective function",
     dataset->use_llr, model->min_w, model->max_w
   );
   if (dataset->ma_adj) {

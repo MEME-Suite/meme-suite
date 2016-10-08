@@ -159,9 +159,9 @@ void subseq7(
     double *not_o = s->not_o;
     int max_off, init_off;
 
-    if (lseq < w) continue;			/* shorter than motif */
-    skip_sample_if_required(dataset, s);
-    if (iseq > dataset->last_seed_seq) continue;	// limit seed words
+    if (lseq < w) continue;				/* shorter than motif */
+    skip_group_if_required(dataset, s, iseq);		// don't score holdout groups
+    if (iseq > dataset->last_seed_seq) break;		// limit seed words
 
 #ifdef PARALLEL
     if (mpMyID() == 0)
@@ -188,20 +188,20 @@ void subseq7(
       Loop over all subsequences in the current sequence testing them
       each as "starting points" (inital values) for theta
     */
+    BOOLEAN new_seq = TRUE;
     for (ioff = init_off; ioff <= max_off; ioff++) {/* subsequence */ 
-      // limit seed words
-      if (iseq == dataset->last_seed_seq && ioff > dataset->last_seed_pos) break; 
+      if (iseq == dataset->last_seed_seq && ioff > dataset->last_seed_pos) break; // limit seed words
+      skip_region_if_required(dataset, ioff, new_seq);	// Skip non-scored sequence regions.
+
       /* warning: always do the next step; don't ever
          "continue" or the value of pY will not be correct since
          it is computed based the previous value 
       */
-//FIXME
-//printf("SUBSEQ7: seq %d %s pos %d group %d\n", iseq, name, ioff, s->group); 
 
       /* convert subsequence in dataset to starting point for EM */
       init_theta_1(w, res+ioff, &ltheta[1][0], lmap);
 
-      if (ioff == init_off) { 			/* new sequence */
+      if (new_seq) { 			/* new sequence */
 
         /* Compute p(Y_ij | theta_1^0) */
         if (!ic) {
@@ -210,6 +210,7 @@ void subseq7(
           get_pY(dataset, &ltheta[1][0], w, 1);
           get_pY(dataset, &ltheta[1][0], w, 2);
         }
+        new_seq = FALSE;
 
       } else {					/* same sequence */
         
@@ -230,12 +231,10 @@ void subseq7(
       */
       if (not_o[ioff] < MIN_NOT_O) continue;
 
-      /*fprintf(stderr, "subseq: %d %d\r", iseq+1, ioff+1);*/
-
       // Put highest pY into first scratch array if using both DNA strands:
-      if (ic) {
-        combine_strands(samples, n_samples, w);
-      }
+//printf("%d %d combine_strands... ", iseq, ioff);
+      if (ic) combine_strands(dataset, w);
+//printf("DONE\n");
 
       /* get a sorted list of the maxima of pY */
       n_maxima = get_max(mtype, dataset, FALSE, w, maxima, ic, TRUE);
@@ -360,7 +359,7 @@ static void next_pY(
     int j, p;
 
     if (lseq < w) continue;		/* skip if sequence too short */
-    skip_sample_if_required(dataset, s);
+    skip_group_if_required(dataset, s, i);	// don't score holdout groups
 
     /* calculate p(Y_ij | theta_1) */
     int *pY_shifted_1 = pY - 1;
@@ -441,6 +440,7 @@ static int global_max(
   SAMPLE **samples = dataset->samples;		/* datset samples */
   int n_samples = dataset->n_samples;		/* number samples in dataset */
   int n_maxima = 0;				/* number of maxima found */
+  BOOLEAN dummy;				// required by skip_region_if_required macro
 
   /* find the position with maximum pY in each sequence */
   for (i=0; i<n_samples; i++) {			/* sequence */
@@ -454,9 +454,7 @@ static int global_max(
     int max = pY[0] + log_not_o[0]; 		/* initial maximum */
 
     if (lseq < w) continue;			/* skip if too short */
-//FIXME
-//printf("GLOBAL i %d group %d skip %d\n", i, s->group, dataset->skip[s->group]);
-    skip_sample_if_required(dataset, s);
+    skip_group_if_required(dataset, s, i);	// don't score holdout groups
 
     for (j=0; j<=last_j; j++) {			/* subsequence */
       if (pY[j] + log_not_o[j] > max) {		/* new maximum found */
@@ -514,7 +512,7 @@ static int local_max(
     int max = pY[0]+log_not_o[0]; 		/* initial maximum */
 
     if (lseq < w) continue;			/* skip if too short */
-    skip_sample_if_required(dataset, s);
+    skip_group_if_required(dataset, s, i);	// don't score holdout groups
 
     maxima[n_maxima].x = i;			/* candidate */
     maxima[n_maxima].y = 0;			/* candidate site */
@@ -603,11 +601,17 @@ static void init_theta_1(
 	align_top_subsequences
 
      	Align the top nsites0 subsequences for each value
-	of nsites0 and save the alignments with the highest 
+	of nsites0 and save the alignments with the lowest
         product of p-values of log likelihood ratio (classic)
         or highest LLR (non-classic) of the columns.
 	Saves LLR or (-log_pop if classic and not use_llr) 
         as the score for the start.
+
+	If objective function is central enrichment (CE/CD),
+	it instead gets the average distance from the center AND
+	counts the number of times the top nsite0 
+	subsequences are in the central region and uses ONE OF THOSE 
+	as the score for the start (former if ce_frac==0).
 
 	Returns number of values of nsites0 tried.
 */ 
@@ -645,6 +649,17 @@ int align_top_subsequences(
   for (i=0; i<w; i++) 
     for (j=0; j < alength; j++) { counts[i][j] = 0; }
 
+  // Set up parameters for CE/CD.
+  double dist = 0;				// weighted average distance between site and sequence centers
+  double ce_success_prob = 0;			// prior probability of site being in central region
+  double in_region = 0;				// weighted sum of sites in central region
+  if (objfun == CE || objfun == CD) {
+    int len = dataset->min_slength;
+    ce_success_prob = 2 * dataset->ce_max_dist;	// Number of positions for motif center in central region.
+    if (len+w % 2 == 0) ce_success_prob += 1;	// Centers can align perfectly gives an extra position.
+    ce_success_prob /= len - w + 1;		// Divide by total possible positions for motif.
+   }
+
   /* calculate the objective function for the top nsite0 probability positions 
   */
   double loglike0 = 0;			// probability of sites given (higher-order) background model
@@ -671,6 +686,7 @@ int align_top_subsequences(
       uint8_t *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
       double sw = s->sw;			/* sequence weight */
       double *lcb = s->logcumback;		// cumulative backgnd. prob.
+
       //
       // TLB: Note that log_not_o contains Pr(site) scaled to have max=1
       // when called from subseq7() but not when called from discretize().
@@ -683,6 +699,11 @@ int align_top_subsequences(
       double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
       wN += esw;				/* total sequence wgt */
 
+      // For CE/CD objfun:
+      double d = fabs((y+w/2) - (s->length/2.0));	// distance between site-center and sequence-center
+      dist += esw * d;					// (weighted) sum of site distances from center
+      if (d <= dataset->ce_max_dist) in_region += esw;	// (weighted) number of sites in central region
+
       /* residue counts */
       for (j=0; j<w; j++) {			/* position in sequence */
         int c = res[j];
@@ -693,7 +714,6 @@ int align_top_subsequences(
             counts[j][jj] += esw * get_array_item(jj, back);
 	}
       } /* position */
-      //loglike0 += esw * Log_back(lcb, off, w);
       loglike0 += esw * Log_back(lcb, y, w);
     } /* site */
     next_site = k;				/* next site to align */
@@ -750,6 +770,15 @@ int align_top_subsequences(
       if (dataset->use_markov_llr) {
         score += loglike0; 		// -1 * log [Pr(sites|alignment) / Pr(sites | Markov background)]
       }
+
+      // CD objfun: replace score with (weighted) mean of distances from center of sequence.
+      // CE objfun: replace score with (weighted) number of sites in the central region.
+      if (dataset->ce_frac == 0) {
+        if (objfun == CE || objfun == CD) score = wN ? dist/wN : dist;	// small is good
+      } else {
+        if (objfun == CE || objfun == CD) score = -in_region;		// small is good
+      }
+
       RND(score, RNDDIG, score);
 
       /* print the start sequence and other stuff */

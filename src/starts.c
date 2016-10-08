@@ -75,15 +75,13 @@ S_POINT *get_starts(
   int max_w = model->max_w;     // maximum width
   double min_nsites = model->min_nsites;        // min. allowed sites
   double max_nsites = model->max_nsites;        // max. allowed sites
+  OBJTYPE objfun = dataset->objfun;
 
-  // Scale min/max nsites to reduce when doing CV to account for holdout sets.
-  if (dataset->objfun == CV) {
+  // Scale min/max nsites to reduce to account for holdout sets.
+  if (objfun == CV || objfun == SmHG || objfun == CE || objfun == CD) {
     if (model->mtype == Oops) {
       min_nsites = max_nsites = dataset->n_group[0];
     } else {
-      // double scale = (double) dataset->n_group[0]/dataset->n_samples;
-      // min_nsites = MAX(2, (int) (scale * min_nsites + 0.5));
-      // max_nsites = MIN(max_nsites, (int) (scale * max_nsites + 0.5));
       min_nsites = scale_min_nsites_to_group(dataset, 0, min_nsites);
       max_nsites = scale_max_nsites_to_group(dataset, 0, max_nsites);
     }
@@ -383,21 +381,19 @@ static void substring_search (
     subseq7(model, dataset, curr_w, n_nsites, curr_sp_row, evaluated_seed_ht);
 
     // set up human readable consensus sequence for starting point
-    int sp_idx;
-    for (sp_idx=0; sp_idx < n_nsites; sp_idx++) { // consensus
-      uint8_t *e_cons0 = curr_sp_row[sp_idx].e_cons0;
-      int lett_idx;
-      for (lett_idx=0; lett_idx<curr_w; lett_idx++) {
-        curr_sp_row[sp_idx].cons0[lett_idx] =
-          (e_cons0 ? alph_char(dataset->alph, e_cons0[lett_idx]) : alph_wildcard(dataset->alph));
-      }
-      curr_sp_row[sp_idx].cons0[lett_idx] = 0;
-      if (PRINT_STARTS) {
-        printf("s=%d, score=%6.0f, w0=%3d, nsites0=%5.0f, cons=%s\n",
-               sp_idx, curr_sp_row[sp_idx].score, curr_sp_row[sp_idx].w0,
-               curr_sp_row[sp_idx].nsites0, curr_sp_row[sp_idx].cons0);
-      }
-    } // consensus
+    if (PRINT_STARTS) {
+      int sp_idx;
+      for (sp_idx=0; sp_idx < n_nsites; sp_idx++) { 	// best seed
+	// Retrieve the best seed, from the heap:
+	HEAP *heap = curr_sp_row[sp_idx].seed_heap;
+	// Only print sites for the s_point if its heap was non-empty:
+	if (get_num_nodes(heap) > 0) {
+	  SEED *best_seed = (SEED *)get_node(heap, get_best_node(heap));
+	  printf("w0=%3d, nsites0=%5.0f\n", curr_sp_row[sp_idx].w0, curr_sp_row[sp_idx].nsites0);
+	  print_seed(stdout, best_seed);
+	}
+      } // best seed
+    } // print
   } // w_idx
 } // substring_search
 

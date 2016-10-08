@@ -76,6 +76,7 @@ double tcm_e_step(
     double log_pXi = 0;                 // log Pr(X_i | \phi)
 
     if (lseq < w) continue;             /* sequence too short for motif */
+    skip_group_if_required(dataset, s, i);	// skip holdout groups
 
     int m = lseq - w + 1;               /* number of possible sites */
     for (k=0; k<m; k++) {               // position in sequence
@@ -180,7 +181,7 @@ static double smooth(
     int max_o = lseq - w + 1;           /* largest possible offset */
 
     if (lseq < w) continue;             /* sequence too short for motif */
-    skip_sample_if_required(dataset, sample);
+    skip_group_if_required(dataset, sample, i);	// skip holdout groups
 
     /* normalize adjacent windows of length w, then shift and repeat */
     for (ioff = 0; ioff < MIN(w, max_o); ioff+=2) {     /* window start */

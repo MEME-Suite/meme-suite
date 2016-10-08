@@ -83,6 +83,7 @@ void get_not_o(
     int *log_not_o = s->log_not_o; // log prb not overlapping a site 
 
     if (lseq < w) continue; // sequence to short for motif 
+    skip_group_if_required(dataset, s, i);	// ignore holdout groups
 
     for (j=0; j <= lseq - w; j++) { // site start 
       not_o[j] = 1.0; // assume not overlapping 
@@ -189,6 +190,8 @@ void copy_model(
   m2->mll_1 = m1->mll_1;
   m2->logpv = m1->logpv;
   m2->logev = m1->logev; 
+  m2->llr = m1->llr;
+  m2->site_threshold = m1->site_threshold;
   m2->ID = m1->ID; 
   m2->iter = m1->iter; 
   m2->iseq = m1->iseq;
@@ -417,9 +420,7 @@ int get_pred_sites (
   }
 
   // Put highest pY into first scratch array if using both DNA strands:
-  if (ic) {
-    combine_strands(dataset->samples, dataset->n_samples, w);
-  }
+  if (ic) combine_strands(dataset, w);
 
   // The maxima in pY indicate the sites that would be predicted by the seed:
   int n_maxima = get_max(mtype, dataset, false, w, psites, ic, true);

@@ -268,6 +268,11 @@ DATASET *read_seq_file(
   if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
   dataset->n_group[0] = dataset->n_samples;
 
+  // set the left flank region to be the entire sequence
+  dataset->n_region[0] = dataset->max_slength;
+  dataset->n_group[1] = dataset->n_group[2] = 0;
+  dataset->region_last_pos[0] = dataset->region_last_pos[1] = dataset->region_last_pos[2] = dataset->max_slength - 1;
+
   dataset->input_order = NULL;
 
   // Set the frequencies and entropies of the database.
@@ -348,10 +353,10 @@ extern void add_control_samples (
     SAMPLE *s = control->samples[i];
     // FIXME: Because create_sample doesn't initialize log_cum_back
     // we need to do a direct link.  That means never free the control dataset.
-    //SAMPLE *sample = create_sample(dataset->alphabet, s->length, 
-    //  s->sample_name, s->seq, s->descript, use_comp);
     SAMPLE *sample = s;
     
+    // Add samples; note that size of group 0 doesn't change since
+    // these are from a different (negative) dataset.
     if (i < c1) {
       sample->group = 1;
       dataset->n_group[1]++;
@@ -359,11 +364,6 @@ extern void add_control_samples (
       sample->group = 2;
       dataset->n_group[2]++;
     }
-
-    /* record maximum length of actual sequences */
-    // Not needed: these are only used in status reports.
-    //dataset->max_slength = MAX(sample->length, dataset->max_slength);
-    //dataset->min_slength = MIN(sample->length, dataset->min_slength);
 
     /* put the sample in the array of samples */
     dataset->samples[dataset->n_samples++] = sample;
@@ -373,9 +373,6 @@ extern void add_control_samples (
   myfree(dataset->res_freq);
   set_database_freq_and_entropy(dataset, use_comp);
 
-//FIXME
-//printf("ADDED: group0 %d group1 %d group2 %d n %d\n", 
-//  dataset->n_group[0], dataset->n_group[1], dataset->n_group[2], dataset->n_samples);
 } // add_control_samples
 
 /**********************************************************************/

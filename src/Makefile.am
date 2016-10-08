@@ -61,6 +61,7 @@ PROGS = \
   compute-prior-dist \
   compute-uniform-priors \
   create-priors \
+  dtc \
   fasta-get-markov \
   fasta-shuffle-letters \
   fimo \
@@ -439,6 +440,10 @@ llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 
 llr_SOURCES = llr.c logs.c
 
+dtc_CFLAGS = -DMAIN $(AM_CFLAGS)
+dtc_LDADD = libcommon.la 
+dtc_SOURCES = dtc.c logs.c
+
 spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 spamo_LDADD = libcommon.la $(LIBXML2_LIBS)
 spamo_SOURCES = \
@@ -519,6 +524,7 @@ EXTRA_DIST = \
   display.h \
   dpalign.h \
   dp.h \
+  dtc.h \
   dreme-sax.h \
   eps2png.h \
   em.h \

@@ -51,7 +51,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
 // type of objective function for MEME
-typedef enum {Classic, NC, SmHG, CV, NZ, LL, sPOP, sNC} OBJTYPE;
+typedef enum {Classic, NC, SmHG, CV, NZ, LL, sPOP, sNC, CE, CD} OBJTYPE;
 typedef enum {mHG, mRS, mSN} TESTTYPE;
 
 // type of objective function for use during branching search 
@@ -85,40 +85,58 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 
 // DNA palindrome enforcer: combine columns and complementary residues 
 #define palindrome(theta1, theta2, w, alph)        \
-{                   \
-  int i, j;               \
-  for (i=0; i<=(w+1)/2; i++) { /* create the palindrome */  \
-    for (j=0; j< alph_size_core(alph); j++) {         \
-      int ii = (w)-i-1;             \
-      int jj = alph_complement((alph), (j));       \
-      theta2[i][j] = (theta1[i][j] + theta1[ii][jj])/2;     \
-      theta2[ii][jj] = MAX(0, theta2[i][j] - 1e-6);     \
-    }                 \
-  }                 \
-}                 \
+{                   						\
+  int i, j;               					\
+  for (i=0; i<=(w+1)/2; i++) { /* create the palindrome */  	\
+    for (j=0; j< alph_size_core(alph); j++) {         		\
+      int ii = (w)-i-1;             				\
+      int jj = alph_complement((alph), (j));       		\
+      theta2[i][j] = (theta1[i][j] + theta1[ii][jj])/2;     	\
+      theta2[ii][jj] = MAX(0, theta2[i][j] - 1e-6);     	\
+    }                 						\
+  }                 						\
+}                 						\
 
-// Macros to control skipping of samples in different groups.
-#define set_seq_groups_to_skip(dataset, skip0, skip1, skip2) \
-  dataset->save_skip[0] = dataset->skip[0]; \
-  dataset->save_skip[1] = dataset->skip[1]; \
-  dataset->save_skip[2] = dataset->skip[2]; \
-  dataset->skip[0] = skip0; \
-  dataset->skip[1] = skip1; \
-  dataset->skip[2] = skip2;
-
-#define set_seq_groups_to_include(dataset, inc0, inc1, inc2) \
-  set_seq_groups_to_skip(dataset, !(inc0), !(inc1), !(inc2))
-
-#define restore_seq_groups_to_skip(dataset) \
-  dataset->skip[0] = dataset->save_skip[0]; \
-  dataset->skip[1] = dataset->save_skip[1]; \
-  dataset->skip[2] = dataset->save_skip[2];
+// Macros to control inclusion of samples in different groups.
+#define set_seq_groups_to_include(dataset, incl0, incl1, incl2) \
+  dataset->save_include_group[0] = dataset->include_group[0]; \
+  dataset->save_include_group[1] = dataset->include_group[1]; \
+  dataset->save_include_group[2] = dataset->include_group[2]; \
+  dataset->include_group[0] = incl0; \
+  dataset->include_group[1] = incl1; \
+  dataset->include_group[2] = incl2;
 
 #define restore_seq_groups_to_include(dataset) \
-  restore_seq_groups_to_skip(dataset)
+  dataset->include_group[0] = dataset->save_include_group[0]; \
+  dataset->include_group[1] = dataset->save_include_group[1]; \
+  dataset->include_group[2] = dataset->save_include_group[2];
 
-#define skip_sample_if_required(dataset, sample) \
-  if (dataset->skip[sample->group]) continue;
+// Advance s_idx to just before next group if samples's group is to be skipped.
+#define skip_group_if_required(dataset, sample, s_idx) \
+  if (! dataset->include_group[sample->group]) {s_idx = dataset->group_last_idx[sample->group]; continue;}
+
+// Macros to control inclusion of different sequence regions.
+#define set_seq_regions_to_include(dataset, incl0, incl1, incl2) \
+  dataset->save_include_region[0] = dataset->include_region[0]; \
+  dataset->save_include_region[1] = dataset->include_region[1]; \
+  dataset->save_include_region[2] = dataset->include_region[2]; \
+  dataset->include_region[0] = incl0; \
+  dataset->include_region[1] = incl1; \
+  dataset->include_region[2] = incl2;
+
+#define restore_seq_regions_to_include(dataset) \
+  dataset->include_region[0] = dataset->save_include_region[0]; \
+  dataset->include_region[1] = dataset->save_include_region[1]; \
+  dataset->include_region[2] = dataset->save_include_region[2];
+
+// Advance s_pos to just before next region if current region is to be skipped.
+#define skip_region_if_required(dataset, s_pos, new_seq) \
+  { \
+     int region = (s_pos <= dataset->region_last_pos[0]) ? 0 : ( (s_pos <= dataset->region_last_pos[1]) ? 1 : 2 ); 	\
+     if (! dataset->include_region[region]) {s_pos = dataset->region_last_pos[region]; new_seq = TRUE; continue;}			\
+  }
+#define regions_are_skipped(dataset) \
+  (dataset->n_region[0] != dataset->max_slength)
 
 // dataset sample 
 typedef struct sample {
@@ -179,9 +197,12 @@ typedef struct p_prob {
   int y; // position # 
   bool ic; // on inverse complement strand 
   BOOLEAN negative;	// TRUE if from control dataset
-  int rank;		// rank when sorted with control sites
+  int rank;		// rank when sorted with control sites; or weighted rank for objfun==CE
   double ranksum;	// sum of ranks of primary sites
-  double prob; // INT_LOG(probability of site) 
+  double dist;		// (weighted) average distance to center up to this rank
+  double in_region;	// (weighted) count of sites in central region up to rank
+  double wN;		// weighted rank
+  double prob; 		// INT_LOG(probability of site) 
 } p_prob;
 
 // a model 
@@ -219,6 +240,7 @@ typedef struct Model {
   double logpv; // log likelihood ratio of discrete motif 
   double logev; // log E-value of motif 
   double llr; // log likelihood ratio of motif 
+  double site_threshold; // best site threshold
   int iter; // number of EM iterations used 
   int ID; // processor id 
   int iseq; // start sequence 
@@ -337,12 +359,17 @@ typedef struct Dataset {
   double wgt_total_res; // weighted (sw*slen) total size of dataset
   int n_samples; // number samples 
   int n_group[3]; // number samples in groups 0, 1, 2
+  int group_last_idx[3]; // index of last sample in groups 0, 1, 2
   SAMPLE **samples; // array of (pointers to) samples 
   SAMPLE **input_order; // samples in input order
   double *seq_weights; // array of sequence weights from input file
   int n_wgts; // number of sequence weights given
   long max_slength; // maximum length of sequences 
   long min_slength; // minimum length of sequences 
+  double ce_frac;	// fraction of sequence length for central region
+  int n_region[3]; // number positions in regions 0, 1, 2 (l_flank, center, r_flank)
+  int region_last_pos[3]; // index of last position in regions 0, 1, 2 (l_flank, center, r_flank)
+  int ce_max_dist;	// maximum distance between motif and sequence centers for central region
   int psp_w; // w defined by PSP file; 0 means no PSP file
   int log_psp_w; // log_psp is normalized for this width
   // 0 means need to normalize first time
@@ -405,8 +432,11 @@ typedef struct Dataset {
   bool print_pred; // Print the sites predicted by MEME 
   char *correct_seed; // motif known to be in all sequences 
   double pseu[MAXALPH]; // letter pseudo-counts for use in GLAM fn 
-  BOOLEAN skip[3];		// Which sequence groups to skip (0=main; 1,2: holdout/noise).
-  BOOLEAN save_skip[3];		// Saves previous state of skip[].
+  BOOLEAN include_group[3];		// Which sequence groups to skip (0=main; 1,2: holdout/noise).
+  BOOLEAN save_include_group[3];	// Saves previous state of skip[].
+  BOOLEAN include_region[3];		// Which sequence regions to include in search for stats and EM 
+					// (0:l_flank, 1:center, 2:r_flank)
+  BOOLEAN save_include_region[3];	// Saves previous state of include_region
   int last_seed_seq;		// Last sequence to search for seed words.
   int last_seed_pos;		// Last position to search for seed words.
   int max_words;		// Maximum number of seed words to test as EM starts.

@@ -44,9 +44,7 @@ void get_pY(
  *
  */
 void inline combine_strands(
-  SAMPLE **samples,  ///< An array of pointers to SAMPLE objects, whose first
-                     ///< scratch pY arrays will be modified.
-  int n_samples,     ///< The length of the array of SAMPLE pointers.
+  DATASET *dataset,
   int w              ///< The length of the motifs under which the pY
                      ///< arrays were initially instaniated.
 );

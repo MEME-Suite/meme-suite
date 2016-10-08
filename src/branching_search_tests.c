@@ -266,7 +266,7 @@ static void npyb_tests_realistic() {
 
   // Instantiate a realistic dataset from the file "../tests/crp0.s":
   DATASET *test_ds = read_seq_file("../tests/crp0.s", DNA0, FALSE);
-  set_seq_groups_to_skip(test_ds, FALSE, FALSE, FALSE);
+  set_seq_groups_to_include(test_ds, TRUE, TRUE, TRUE);
 
   // Setup some other variables required by both get_pY and npyb:
   int test_w = 15;
