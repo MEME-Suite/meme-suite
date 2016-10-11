@@ -246,7 +246,7 @@ static int get_best_nsites(
         // Get p-value of average distance less or equal to that observed.
 //FIXME: move out of loop for speed?
 	double a = (w + len) % 2 ? 0.5 : 0;	// minimum distance between site and sequence centers
-	double b = (len/2.0 - w/2.0);		// maximum distance between site and sequence centers
+	int b = (len/2.0 - w/2.0) + 0.5;	// maximum distance between site and sequence centers
 	double mu = (a + b)/2;			// mean of Bates distribution
 	double sd = wN ? sqrt( ((b-a)*(b-a)) / (12*wN) ) : 100;	// standard deviation of Bates distribution
 	double z = (x - mu) / sd;
