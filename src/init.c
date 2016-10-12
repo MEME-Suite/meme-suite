@@ -100,9 +100,10 @@ static BOOLEAN print_pllr = FALSE;
  // print the LLR of the aligned planted sites
 static int bfactor = BFACTOR; // branching factor for branching search 
 static int maxsize= 100000; // dataset size limit 
+static int classic_max_nsites = 1000; // limit number of sites for Classic and NC
 static int seed = 0; // random number seed 
 static double ctfrac = -1; // fraction of control sequences to use 
-static double cefrac = 0.25; // fraction of sequence length for central region
+static double cefrac = -1; // fraction of sequence length for central region
 static int kmer = 2; // size of kmer to preserve frequency of when shuffling 
 static double max_time = 0; // maximum allowed CPU time; ignore if 0 
 //FIXME: what should the default be?
@@ -425,6 +426,8 @@ void init_meme(
        print_pllr = TRUE);
      DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size for EM in characters,
        maxsize = atoi(_OPTION_));
+     DATA_OPTN(1, csites, <csites>, \tmaximum number of sites for EM in Classic and NC modes,
+       classic_max_nsites = atoi(_OPTION_));
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
        NO_STATUS = TRUE);
      DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, np = _OPTION_);
@@ -584,16 +587,19 @@ void init_meme(
   }
 
  // ctfrac not given; set defaults
+//FIXME-- add defaults for other objective functions
   if (ctfrac == -1) {
     if (objfun==CV || objfun==SmHG || objfun==CE || objfun==CD) {
       ctfrac = 0.5;
     } else if (objfun == NZ) {
       ctfrac = 1.0;
+    } else if (objfun == Classic || objfun == NC) {
+      ctfrac = 0;
     }
   }
 
  // check ctfrac 
-  if (ctfrac == 0 && objfun != SmHG) {
+  if (ctfrac == 0 && !(objfun == Classic || objfun == NC || objfun == SmHG)) {
     fprintf(stderr, "ctfrac must be > 0\n");
     exit(1);
   } else if (ctfrac < 0 && objfun == SmHG) {
@@ -673,21 +679,25 @@ void init_meme(
   // Check that all sequences have same length if doing central enrichment and set
   // the central region distance threshold and prior probabilities.
   if (objfun == CE || objfun == CD) {
+    if (cefrac == -1) {
+       cefrac = 0.25;
+    } else if (cefrac <= 0 || cefrac >= 1) {
+      fprintf(stderr, "You must specify a value between 0 and 1 with '-cefrac'.\n");
+      exit(1);
+    }
     if (dataset->min_slength != dataset->max_slength) {
       fprintf(stderr, "All sequences must have the same length with '-objfun' as 'ce'.\n");
       exit(1);
     }
-    if (cefrac <= 0 || cefrac >= 1) {
-      fprintf(stderr, "You must specify a value between 0 and 1 with '-cefrac'.\n");
-      exit(1);
-    }
     dataset->ce_frac = cefrac;
-    dataset->ce_max_dist = 0.5*cefrac*dataset->min_slength;
+    dataset->ce_max_dist = 0.5*cefrac*dataset->min_slength;	// max possible distance to center
     if (!NO_STATUS) fprintf(stderr, "CE/CD: cefrac %.2f length %ld central region %d\n", 
       cefrac, dataset->min_slength, 2*dataset->ce_max_dist);
+  } else if (cefrac != -1) {
+    fprintf(stderr, "You may not use '-cefrac' with the selected objective function.\n");
   } else {
-    cefrac = 1;				// for use with maxsize and in setting highwater mark
-  }
+    cefrac = 1; // so maxsize and highwater mark work
+  } 
 
   // read in the negative dataset if a negative file given 
   if (negfile) {
@@ -727,20 +737,25 @@ void init_meme(
   // accounting for the possibility of two strands, then randomize the order.
   shuffle_dataset_order(dataset);
 
-  // Find out the index of the last sequence where maxsize is reached.
+  // Find out the index of the last sequence where maxsize is reached or exceeded.
   // It and all following sequences will be put in group 2 for speed reasons.
+  int maxsize_nseqs = 0;					// move from here to group 2
   int nseqs = dataset->n_samples;
   int slen = 0;
   for (i=0; i<nseqs; i++) {
     slen += dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE mode
+    // Get sequence index where maxsize is reached or exceeded.
     if (slen > maxsize) break;
   }
-  int maxsize_nseqs = i;					// move from here to group 2
-  printf("maxsize %d maxsize_nseqs = %d\n", maxsize, maxsize_nseqs);
+  maxsize_nseqs = i;						// move from here to holdout group(s)
+  // Limit the number of sequences in group 0 for Classic and NC with non-TCM models.
+  if (mtype != Tcm && (objfun == Classic || objfun == NC) && maxsize_nseqs > classic_max_nsites) maxsize_nseqs = classic_max_nsites;
+  fprintf(stderr, "maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
 
   // Put the last (after shuffling order) samples in the hold-out groups for CV, SmHG, CE and CD.
-  if (objfun == CV || objfun == SmHG || objfun == CE || objfun == CD) {
-    int c0 = (1-ctfrac) * maxsize_nseqs;// put non-control sequences in group 0 limiting to maxsize
+//FIXME: Handle for all objfun!!
+  if (objfun == Classic || objfun == NC || objfun == CV || objfun == SmHG || objfun == CE || objfun == CD) {
+    int c0 = MIN(maxsize_nseqs, (1-ctfrac)*nseqs);
     // split control sequences 50:50
     int c1 = (nseqs - c0)/2;	
     int c2 = nseqs-c0-c1;
@@ -757,7 +772,6 @@ void init_meme(
     dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
     dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
     dataset->group_last_idx[2] = dataset->n_samples-1; // index of last sequence in group 2
-    if (!NO_STATUS) fprintf(stderr, "%s: n %d group0 %d group1 %d group2 %d (ctfrac %.2f)\n", obj, dataset->n_samples, c0, c1, c2, ctfrac);
     // Check that the groups are large enough
     if (ctfrac != 0) {
 //FIXME: how large should the limit be?
@@ -808,11 +822,14 @@ void init_meme(
     // FIXME-- need to handle maxsize here!
   }
 
+  if (!NO_STATUS) fprintf(stderr, "%s: n %d group0 %d group1 %d group2 %d (ctfrac %.2f)\n", obj, dataset->n_samples, c0, c1, c2, ctfrac);
+
   // Set the number of primary samples.
   int n_primary_samples = (objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
 
   // Initialize which sequence groups to use for starts and EM.
-  if (objfun == CV || objfun == SmHG || objfun == CE || objfun == CD) {
+//FXIME
+  if (objfun == Classic || objfun == NC || objfun == CV || objfun == SmHG || objfun == CE || objfun == CD) {
     set_seq_groups_to_include(dataset, TRUE, FALSE, FALSE);
   } else {
     set_seq_groups_to_include(dataset, TRUE, TRUE, TRUE);
@@ -826,7 +843,6 @@ void init_meme(
   } else {
     set_seq_regions_to_include(dataset, TRUE, TRUE, TRUE);
   }
-
 
  // check we can actually use the dataset in this mode
   if (n_primary_samples == 1 && mtype != Tcm) {
@@ -932,7 +948,7 @@ void init_meme(
     if (!max_nsites) {
       if (objfun == Classic || objfun == NC) {
         //max_nsites = MIN(5*n_primary_samples, 50);
-        max_nsites = MIN(5*n_primary_samples, 600);
+        max_nsites = MIN(5*n_primary_samples, classic_max_nsites);
       } else {
         max_nsites = 5*n_primary_samples;
       }
@@ -1205,33 +1221,34 @@ void init_meme(
   // Get for 2 and up because weighting may cause < min_nsites sites 
   if (objfun == Classic || objfun == sPOP) {
     // Initialize the probability tables for the objective function.
-    int nsites = objfun==Classic ? max_nsites : sampled_nsites;
+    int max = (mtype == Oops || mtype == Zoops) ? MIN(dataset->n_group[0], max_nsites) : max_nsites;
+    nsites = objfun==Classic ? max : sampled_nsites;
     init_llr_pv_tables(2, nsites, alph_size_core(alph), dataset->back, dataset->pal);
   }
 
   // Set the high-water mark for restricting the total number of seeds tested.
-  // Note: Does not include holdout sets in CV, SmHG or CE modes.
+  // Note: Does not include holdout sets in CV, SmHG, CE or CD modes.
   // Note: uses min_w as requested by user which may get reset below.
-//FIXME:
+//FIXME: Should be "exclude holdout sets except for NZ", I think.
   int n_seed_seqs = (objfun==CV || objfun==SmHG || objfun==CE || objfun == CD) ? dataset->n_group[0] : dataset->n_samples;
   dataset->last_seed_seq = n_seed_seqs - 1;
-  dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length;
+  dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length - min_w;
   dataset->max_words = max_words;
   if (max_words > 0 && dataset->total_res > max_words) {
-  // Find where the last seed word of the minimum width would start.
+    // Find where the last seed word of the minimum width would start.
     int total_res = 0;
     for (i=0; i<n_seed_seqs; i++) {
       int slen = dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE/CD mode
-      if (total_res + slen > max_words) {
+      if (total_res + slen - min_w + 1 > max_words) {
+        int start_of_central_region = (dataset->samples[i]->length - slen)/2;
         dataset->last_seed_seq = i;
-        dataset->last_seed_pos = max_words - total_res - 1;
+        dataset->last_seed_pos = start_of_central_region + (max_words - total_res - min_w);
         break;
       }
       total_res += slen-min_w+1;
     }
     n_seed_seqs = dataset->last_seed_seq + 1;
   }
-//FIXME
   if (!NO_STATUS) fprintf(stderr, "SEEDS: highwater mark: seq %d pos %d\n", 
     dataset->last_seed_seq, dataset->last_seed_pos);
 

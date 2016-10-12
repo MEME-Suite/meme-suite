@@ -607,11 +607,12 @@ static void init_theta_1(
 	Saves LLR or (-log_pop if classic and not use_llr) 
         as the score for the start.
 
-	If objective function is central enrichment (CE/CD),
-	it instead gets the average distance from the center AND
-	counts the number of times the top nsite0 
-	subsequences are in the central region and uses ONE OF THOSE 
-	as the score for the start (former if ce_frac==0).
+	If objective function is central enrichment (CE)
+        the objective function is number of times the top nsites0 
+	sites are in the central region.
+	If objective function is central distance (CD)
+	the objective function is the average distance from the center 
+	of the top nsites0 sites.
 
 	Returns number of values of nsites0 tried.
 */ 
@@ -650,15 +651,8 @@ int align_top_subsequences(
     for (j=0; j < alength; j++) { counts[i][j] = 0; }
 
   // Set up parameters for CE/CD.
-  double dist = 0;				// weighted average distance between site and sequence centers
-  double ce_success_prob = 0;			// prior probability of site being in central region
+  double dist_sum = 0;				// weighted sum of distance between site and sequence centers
   double in_region = 0;				// weighted sum of sites in central region
-  if (objfun == CE || objfun == CD) {
-    int len = dataset->min_slength;
-    ce_success_prob = 2 * dataset->ce_max_dist;	// Number of positions for motif center in central region.
-    if (len+w % 2 == 0) ce_success_prob += 1;	// Centers can align perfectly gives an extra position.
-    ce_success_prob /= len - w + 1;		// Divide by total possible positions for motif.
-   }
 
   /* calculate the objective function for the top nsite0 probability positions 
   */
@@ -700,9 +694,9 @@ int align_top_subsequences(
       wN += esw;				/* total sequence wgt */
 
       // For CE/CD objfun:
-      double d = fabs((y+w/2) - (s->length/2.0));	// distance between site-center and sequence-center
-      dist += esw * d;					// (weighted) sum of site distances from center
-      if (d <= dataset->ce_max_dist) in_region += esw;	// (weighted) number of sites in central region
+      double dist = fabs((y+w/2.0) - (s->length/2.0));	// distance between site-center and sequence-center
+      dist_sum += esw * dist;				// (weighted) sum of site distances from center
+      if (dist <= dataset->ce_max_dist) in_region += esw;	// (weighted) number of sites in central region
 
       /* residue counts */
       for (j=0; j<w; j++) {			/* position in sequence */
@@ -771,12 +765,12 @@ int align_top_subsequences(
         score += loglike0; 		// -1 * log [Pr(sites|alignment) / Pr(sites | Markov background)]
       }
 
-      // CD objfun: replace score with (weighted) mean of distances from center of sequence.
+      // CD objfun: replace score with (weighted) mean of site distance from center of sequence.
       // CE objfun: replace score with (weighted) number of sites in the central region.
-      if (dataset->ce_frac == 0) {
-        if (objfun == CE || objfun == CD) score = wN ? dist/wN : dist;	// small is good
-      } else {
-        if (objfun == CE || objfun == CD) score = -in_region;		// small is good
+      if (objfun == CD) {
+        score = wN ? dist_sum/wN : dist_sum;		// small is good
+      } if (objfun == CE) {
+        score = -in_region;				// small is good
       }
 
       RND(score, RNDDIG, score);

@@ -106,8 +106,28 @@ int int_cmp(const void *a, const void *b)
   const int *ib = (const int *)b;
   return *ia  - *ib; 
 } 
- 
 
+/***********************************************************************/
+/*
+	get_dtc_log_pv
+*/
+/***********************************************************************/
+static inline double get_dtc_log_pv(
+  double dtc, 				// (weighted) average distance to center
+  double wN, 				// (weighted) number of sites
+  int w, 				// motif width
+  int slen				// sequence length
+) {
+  BOOLEAN has_zero = (w+slen) % 2 ? FALSE : TRUE;	// 0 dist possible if motif & sequence both odd or even length
+  int a = has_zero ? 0 : 1;	// minimum distance between site and sequence centers; rounded up if not has_zero
+  int b = (slen - w)/2.0 + 0.5;	// maximum distance between site and sequence centers
+  double mu = (a + b)/2.0;					// mean of Bates distribution
+  double sd = wN ? sqrt( ((b-a)*(b-a)) / (12*wN) ) : 100;	// standard deviation of Bates distribution
+  double z = (dtc - mu) / sd;		// Z-score of dtc
+  double log_pv = log(0.5*erfc(-z/sqrt(2.0)));	// Pr(avg_dist <= dtc)
+  return(log_pv);
+} // get_dtc_log_pv
+ 
 /***********************************************************************/
 /*
 	get_best_nsites
@@ -233,28 +253,22 @@ static int get_best_nsites(
     double prob = model->maxima[N-1].prob;	// site probability score
     double log_pv, log_ev;
     if (objfun==Classic || objfun==NC || objfun==sPOP || objfun==sNC) {
+      wN = s_points[i].wgt_nsites; 
       log_ev = get_log_sig(score, model->mtype, w, wN, N, model->invcomp, model->pal, dataset);
       RND(log_ev, RNDDIG, log_ev);
       log_pv = log_ev;				// Not real p-value.
     } else if (objfun == LL && n_neg_maxima == 0) { 	// Calc. p-value if there are negative maxima
       log_pv = log_ev = -score;			// -LLR
     } else if (objfun == CE || objfun == CD) {
-      double x = model->maxima[N-1].dist;
-      int len = dataset->min_slength;		// FIXME: All sequences should be same lenght for CE.
+      wN = model->maxima[N-1].wN;
       if (objfun == CD) {
-//FIXME	: make more accurate p-value
         // Get p-value of average distance less or equal to that observed.
-//FIXME: move out of loop for speed?
-	double a = (w + len) % 2 ? 0.5 : 0;	// minimum distance between site and sequence centers
-	int b = (len/2.0 - w/2.0) + 0.5;	// maximum distance between site and sequence centers
-	double mu = (a + b)/2;			// mean of Bates distribution
-	double sd = wN ? sqrt( ((b-a)*(b-a)) / (12*wN) ) : 100;	// standard deviation of Bates distribution
-	double z = (x - mu) / sd;
-	log_pv = log(0.5*erfc(-z/sqrt(2.0)));	// Pr(avg_dist <= x)
-//fprintf(stdout, "avg dist %.2f wN %.1f mu %.2f sd %.2f Z %.2f pv %.2e\n", x, wN, mu, sd, z, pv);
+        double dtc = model->maxima[N-1].dist;
+        int slen = dataset->min_slength;		// All sequences should be same lenght for CE.
+        log_pv = get_dtc_log_pv(dtc, wN, w, slen);
       } else {
 	// Sign test on the number of sites in the central region.
-	int n_trials = model->maxima[N-1].wN;		// Round down (weighted) rank.
+	int n_trials = wN;				// Round down (weighted) rank.
 	int n_successes = model->maxima[N-1].in_region;	// Round down (weighted) number of sites in central region.
 	double p_success = ce_success_prob;
 	log_pv = log_betai(n_successes, n_trials - n_successes + 1, p_success);
@@ -663,7 +677,8 @@ static void sort_maxima(
 	3) Sort all maxima together.
 	4) Find the value of nsites corresponding to score threshold
 	if one given (except for OOPS model, of course).
-	5) Call get_best_nsites to find optimum nsites and its p-value.
+	5) Call get_best_nsites to find optimum nsites and its p-value
+	unless the objfun is Classic or NC.
 
 	Returns the best number of sites, and sets the log(p-value)
 	and LLR of that p-value and the site probability threshold.
@@ -691,17 +706,18 @@ static int estep_maxima_nsites(
 )
 {
   int i, j;
-  int nsites;
+  int nsites = 0;
   BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
+  OBJTYPE objfun = primary->objfun;		// objective function
   double col_scores[MAXSITE];			/* column scores */
   int n_pos_maxima = 0;
   int n_neg_maxima = 0;
 
   // Do an E_STEP and get the maxima on the primary dataset.
   set_seq_groups_to_include(primary, primary0, primary1, primary2);
-    set_seq_regions_to_include(primary, TRUE, TRUE, TRUE);	// Include all sequence regions
+  set_seq_regions_to_include(primary, TRUE, TRUE, TRUE);	// Include all sequence regions
   get_not_o(primary, model->w);
   model->ll = E_STEP(model, primary);		// set z using model
   set_pY(model->w, invcomp, pal, primary, 0);
@@ -752,8 +768,10 @@ static int estep_maxima_nsites(
   //
   // Get the best number of sites and get the p-value.
   //
-  nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
-    model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr, thresh_out);
+  if (! (objfun == Classic || objfun == NC) ) {
+    nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
+      model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr, thresh_out);
+  }
 
   return(nsites);
 } // estep_maxima_nsites
@@ -904,12 +922,15 @@ static int classic_get_width_nsites_pvalue(
     //model->nsites_dis = (min_nsites==max_nsites) ? min_nsites : best_nsites;
     // Run an E-step using the best model.
     //model->logpv = model->logev;
+    set_seq_groups_to_include(dataset, TRUE, TRUE, TRUE);
     get_not_o(dataset, model->w);		// Already set during EM.
-    model->ll = E_STEP(model, dataset);		// set z using masked model
+    model->ll = E_STEP(model, dataset);		// set z using model
     // Set the sorted maxima in the best model.
     set_pY(model->w, model->invcomp, model->pal, dataset, 0);
-    int n_pos_maxima = get_max(mtype, dataset, FALSE, model->w, model->maxima, model->invcomp, FALSE);
-    sort_maxima(model, dataset, NULL, n_pos_maxima, 0);
+    n_maxima = get_max(mtype, dataset, FALSE, model->w, model->maxima, model->invcomp, FALSE);
+    sort_maxima(model, dataset, NULL, n_maxima, 0);
+    //best_nsites = max_nsites;
+    restore_seq_groups_to_include(dataset);
   } else {
     /*
       update the maxima positions by shifting them
@@ -923,9 +944,24 @@ static int classic_get_width_nsites_pvalue(
   /* 
     get the best number of sites for the shortened motif and the final E-value 
   */
+
   best_nsites =
     get_best_nsites(model, dataset, min_nsites, best_nsites,
       best_w, n_maxima, 0, model->maxima, col_scores, &log_ev, &log_ev, &llr, &thresh);
+
+  //
+  // If some sequences were held out due to maxsize, put them back in
+  // and get a better value of nsites using the score threshold found above.
+  //
+  if (dataset->n_group[1] > 0 || dataset->n_group[2] > 0) {
+    BOOLEAN p0, p1, p2, c0, c1, c2; 
+    p0 = TRUE; p1 = TRUE; p2 = TRUE;
+    c0 = FALSE; c1 = FALSE; c2 = FALSE;
+    double dummy;
+    model->w = best_w;				// needs to be set for estep_...
+    best_nsites = estep_maxima_nsites(model, dataset, NULL, E_STEP, p0, p1, p2, c0, c1, c2,
+      min_nsites, max_nsites, thresh, &dummy, &llr, &dummy);
+   }
 
   /* 
     set the best motif info in the model
@@ -1404,9 +1440,8 @@ static int get_width_nsites_pvalue(
     minsites, maxsites, thresh_in, &log_pv, &llr, &thresh_out);
   model->logpv = log_pv;			/* FINAL p-value */
 
-  if (0) {
-    print_theta(0, 2, nsites, model->theta, model->w, 0, "", dataset, stdout);
-  }
+//FIXME
+  if (0) { print_theta(0, 2, nsites, model->theta, model->w, 0, "", dataset, stdout); }
   if (1 || debug) printf("p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d llr %g final logpv %g cons0 %s selection pv %g final pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, llr, log_pv, model->cons0, exp(model->logev), exp(log_pv));
 
   //
