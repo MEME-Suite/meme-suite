@@ -70,14 +70,3 @@ char *momo_html_string  =
 "</body>\n"
 "</html>\n"
 "";
-
-/******************
- void fimo_print_version();
- void fimo_print_database_and_motifs();
- void fimo_print_counts();
- void fimo_print_match_table();
- void fimo_print_command_line();
- void fimo_print_parameters();
- ******************/
-
-

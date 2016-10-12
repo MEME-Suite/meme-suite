@@ -64,7 +64,7 @@ static void cleanup_summary(SUMMARY_T summary) {
       free_matrix(mod_entry->freqs);
     }
     if (mod_entry->motif_file_name) {
-      free(mod_entry->motif_file_name);
+      myfree(mod_entry->motif_file_name);
     }
     
     for (j = 0; j < arraylst_size(mod_entry->seq_array); ++j) {
@@ -75,7 +75,7 @@ static void cleanup_summary(SUMMARY_T summary) {
     if (mod_entry->seq_table != NULL) {
       hash_destroy(mod_entry->seq_table);
     }
-    free(mod_entry);
+    myfree(mod_entry);
   }
   arraylst_destroy(NULL, summary.mod_table_keys);
   hash_destroy(summary.mod_table);
@@ -239,7 +239,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     }
   }
   
-  // Must have psm file name
+  // Must have peptide-spectrum-match (psm) file name
   if (argc < option_index + 1) {
     fprintf(stderr, "%s", options.usage);
     exit(EXIT_FAILURE);
@@ -268,14 +268,14 @@ static MOMO_OPTIONS_T process_momo_command_line(
  * Returns whether the given value in the filter field passes
  * the filter threshold specified by the user
  */
-static BOOLEAN_T checkFilterThreshold(char * valueStr,
+static BOOLEAN_T check_filter_threshold(char * value_str,
                                       MOMO_OPTIONS_T options) {
   if (!options.filter) {
     return true;
   } else {
     FILTERTYPE_T filter_type = options.filter_type;
     double filter_threshold = options.filter_threshold;
-    double value = atof(valueStr);
+    double value = atof(value_str);
     if (filter_type == le) {
       return (value <= filter_threshold);
     } else if (filter_type == lt) {
@@ -293,27 +293,21 @@ static BOOLEAN_T checkFilterThreshold(char * valueStr,
 /**
  * Returns a kmer info object for a given mod.
  */
-static KMER_INFO_T* findFasta(SUMMARY_T* summary,
+static KMER_INFO_T* find_fasta(SUMMARY_T* summary,
                               MOMO_OPTIONS_T options,
                               SEQ_T **all_sequences,
                               int num_sequences,
                               char* modless) {
   int i;
-  KMER_INFO_T* kmerinfo = malloc(sizeof(KMER_INFO_T));
+  KMER_INFO_T* kmerinfo = mm_malloc(sizeof(KMER_INFO_T));
   int hash_fasta_width = options.hash_fasta_width;
   char* result = NULL;
   HASH_TABLE hash_fasta_table = summary->hash_fasta_table;
   
-/*  // Print progress
-  if (num_processed % 1000 == 0) {
-    printf("num processed: %d\n", num_processed);
-  }
-  num_processed++;*/
- 
   // Use the O(1) lookup table to find the location of the peptide within the protein database.
   // Returns a kmer info object if found.
   if (options.hash_fasta && options.protein_database_filename && strlen(modless) >= hash_fasta_width) {
-    char* subseq = malloc(hash_fasta_width + 1);
+    char* subseq = mm_malloc(hash_fasta_width + 1);
     strncpy(subseq, modless, hash_fasta_width);
     subseq[hash_fasta_width] = '\0';
     
@@ -324,7 +318,7 @@ static KMER_INFO_T* findFasta(SUMMARY_T* summary,
       int arrayidx;
       for (arrayidx = 0; arrayidx < arraylst_size(firstlist); arrayidx++) {
         KMER_LOC_T* firstkmer = (KMER_LOC_T*) arraylst_get(arrayidx, firstlist);
-        BOOLEAN_T correctKmer = TRUE;
+        BOOLEAN_T correctkmer = TRUE;
         
         for (i = 1; i < strlen(modless) - hash_fasta_width + 1; ++i) {
           strncpy(subseq, modless + i, hash_fasta_width);
@@ -333,30 +327,30 @@ static KMER_INFO_T* findFasta(SUMMARY_T* summary,
           if (hash_entry) {
             ARRAYLST_T * currlist = (ARRAYLST_T*) hash_get_entry_value(hash_entry);
             int j;
-            BOOLEAN_T correctNextKmer = FALSE;
+            BOOLEAN_T correct_next_kmer = FALSE;
             for (j = 0; j < arraylst_size(currlist); ++j) {
               KMER_LOC_T* kmer = (KMER_LOC_T*) arraylst_get(j, currlist);
               if (kmer->seqidx == firstkmer->seqidx || kmer->kmeridx == firstkmer->kmeridx + j) {
-                correctNextKmer = TRUE;
+                correct_next_kmer = TRUE;
               }
             }
-            if (!correctNextKmer) {
-              correctKmer = FALSE;
+            if (!correct_next_kmer) {
+              correctkmer = FALSE;
             }
           } else {
-            correctKmer = FALSE;
+            correctkmer = FALSE;
           }
         }
         
-        if (correctKmer) {
+        if (correctkmer) {
           kmerinfo->protein = get_raw_sequence(all_sequences[firstkmer->seqidx]);
           kmerinfo->peptide = kmerinfo->protein + firstkmer->kmeridx;
-          free(subseq);
+          myfree(subseq);
           return kmerinfo;
         }
       }
     }
-    free(subseq);
+    myfree(subseq);
   }
   
   // Use linear search to find the location of a peptide within
@@ -381,7 +375,7 @@ static KMER_INFO_T* findFasta(SUMMARY_T* summary,
 /**
  * Add a single mod with its flanking amino acids to the mod table
  */
-static void addMod(HASH_TABLE mod_table,
+static void add_mod(HASH_TABLE mod_table,
                    char* modless,
                    int mod_index,
                    char* mod_name,
@@ -391,16 +385,16 @@ static void addMod(HASH_TABLE mod_table,
                    int num_sequences,
                    MOMO_OPTIONS_T options,
                    SUMMARY_T* summary,
-                   BOOLEAN_T passesThreshold) {
+                   BOOLEAN_T passes_threshold) {
   int i;
   
   // Set up variables
   MOD_INFO_T * modinfo = hash_get_entry_value(hash_lookup_str(mod_name, mod_table));
-  int motifWidth = options.width;
-  int eliminateRepeatWidth = options.eliminate_repeat_width;
+  int motif_width = options.width;
+  int eliminate_repeat_width = options.eliminate_repeat_width;
   
   // For this mod, we will create a kmerinfo object.
-  KMER_INFO_T* kmerinfo = findFasta(summary, options, all_sequences, num_sequences, modless);
+  KMER_INFO_T* kmerinfo = find_fasta(summary, options, all_sequences, num_sequences, modless);
   char * protein = kmerinfo->protein;
   char * start_of_mod = kmerinfo->peptide + mod_index;
 
@@ -409,54 +403,54 @@ static void addMod(HASH_TABLE mod_table,
   
   // Create eliminateRepeatStr and motifStr. This is the mod
   // along with its flanking amino acids for the respective length.
-  char * eliminateRepeatStr = malloc(eliminateRepeatWidth + 1);
-  char * motifStr = malloc(motifWidth + 1);
+  char * eliminate_repeat_str = mm_malloc(eliminate_repeat_width + 1);
+  char * motif_str = mm_malloc(motif_width + 1);
   
-  for (i = 0; i < eliminateRepeatWidth; i++) {
-    int idx = pos - ((eliminateRepeatWidth / 2) - i);
+  for (i = 0; i < eliminate_repeat_width; i++) {
+    int idx = pos - ((eliminate_repeat_width / 2) - i);
     if (idx < 0 || idx > strlen(protein) - 1) {
-      eliminateRepeatStr[i] = 'X';
+      eliminate_repeat_str[i] = 'X';
     } else {
-      eliminateRepeatStr[i] = protein[idx];
+      eliminate_repeat_str[i] = protein[idx];
     }
   }
-  eliminateRepeatStr[eliminateRepeatWidth] = '\0';
+  eliminate_repeat_str[eliminate_repeat_width] = '\0';
   
-  for (i = 0; i < motifWidth; i++) {
-    int idx = pos - ((motifWidth / 2) - i);
+  for (i = 0; i < motif_width; i++) {
+    int idx = pos - ((motif_width / 2) - i);
     if (idx < 0 || idx > strlen(protein) - 1) {
-      motifStr[i] = 'X';
+      motif_str[i] = 'X';
     } else {
-      motifStr[i] = protein[idx];
+      motif_str[i] = protein[idx];
     }
   }
-  motifStr[motifWidth] = '\0';
+  motif_str[motif_width] = '\0';
   
   // Store the sequence.
-  SEQ_T * newsequence = allocate_seq("tempname", "tempdescription", 0, motifStr);
+  SEQ_T * newsequence = allocate_seq("tempname", "tempdescription", 0, motif_str);
   if (options.eliminate_repeats) {
-    if (!hash_lookup_str(eliminateRepeatStr, modinfo->seq_table) && passesThreshold) {
-      hash_insert_str_value(eliminateRepeatStr, newsequence, modinfo->seq_table);
-      HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(eliminateRepeatStr, modinfo->seq_table);
+    if (!hash_lookup_str(eliminate_repeat_str, modinfo->seq_table) && passes_threshold) {
+      hash_insert_str_value(eliminate_repeat_str, newsequence, modinfo->seq_table);
+      HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(eliminate_repeat_str, modinfo->seq_table);
       arraylst_add(hash_entry, modinfo->seq_array);
     } else {
       free_seq(newsequence);
     }
   } else {
-    if (passesThreshold) {
+    if (passes_threshold) {
       arraylst_add(newsequence, modinfo->seq_array);
     }
   }
   
   // Clean Up
-  free(eliminateRepeatStr);
-  free(motifStr);
+  myfree(eliminate_repeat_str);
+  myfree(motif_str);
 }
 
 /**
  * If a protein database is provided, we will parse the sequences
  */
-static void setFastaSequences(MOMO_OPTIONS_T options,
+static void set_fasta_sequences(MOMO_OPTIONS_T options,
                               SEQ_T*** all_sequences,
                               ALPH_T* alph,
                               int* num_sequences) {
@@ -473,7 +467,7 @@ static void setFastaSequences(MOMO_OPTIONS_T options,
  * Sets the O(1) lookup table. This hashes from every unique kmer within
  * the protein database to an arraylist of KMER_LOC_T objects.
  */
-static void createHashFasta(MOMO_OPTIONS_T options,
+static void create_hash_fasta(MOMO_OPTIONS_T options,
                             SUMMARY_T* summary,
                             SEQ_T** all_sequences,
                             int num_sequences) {
@@ -483,7 +477,7 @@ static void createHashFasta(MOMO_OPTIONS_T options,
   HASH_TABLE hash_fasta_table = hash_create(DATA_HASH_SIZE);	// hash table of mods
   ARRAYLST_T * hash_fasta_table_keys = arraylst_create(); // hash table keys
   int hash_fasta_width = options.hash_fasta_width;
-  char * kmer = malloc(hash_fasta_width + 1);
+  char * kmer = mm_malloc(hash_fasta_width + 1);
   for (i = 0; i < num_sequences; i++) {
     char * raw_sequence = get_raw_sequence(all_sequences[i]);
     int raw_sequence_length = strlen(raw_sequence);
@@ -492,7 +486,7 @@ static void createHashFasta(MOMO_OPTIONS_T options,
         kmer[k] = raw_sequence[k + j];
       }
       kmer[hash_fasta_width] = '\0';
-      KMER_LOC_T * kmerloc = malloc(sizeof(KMER_LOC_T));
+      KMER_LOC_T * kmerloc = mm_malloc(sizeof(KMER_LOC_T));
       kmerloc->seqidx = i;
       kmerloc->kmeridx = j;
       if (!hash_lookup_str(kmer, hash_fasta_table)) {
@@ -512,18 +506,18 @@ static void createHashFasta(MOMO_OPTIONS_T options,
   summary->hash_fasta_table_keys = hash_fasta_table_keys;
 
   // Clean up
-  free(kmer);
+  myfree(kmer);
 }
 
 /**
  * Sets the frequency matrix and creates a motif for a given mod.
  */
-static MATRIX_T* createMotif(MOMO_OPTIONS_T options,
+static MATRIX_T* create_motif(MOMO_OPTIONS_T options,
                              char* mod_name,
                              MOD_INFO_T * modinfo,
                              unsigned long num_sequences,
                              ALPH_T* alph,
-                             char* aa_list) {
+                             const char* aa_list) {
   int i;
   int j;
   
@@ -546,7 +540,7 @@ static MATRIX_T* createMotif(MOMO_OPTIONS_T options,
   normalize_rows(0.0, freqs);
   
   // Create the motif
-  char* motif_file = malloc(strlen(options.output_dirname) + strlen(mod_name) + 2);
+  char* motif_file = mm_malloc(strlen(options.output_dirname) + strlen(mod_name) + 2);
   motif_file[0] = '\0';
   strncat(motif_file, options.output_dirname, strlen(options.output_dirname));
   strncat(motif_file, "/", 1);
@@ -558,16 +552,16 @@ static MATRIX_T* createMotif(MOMO_OPTIONS_T options,
   
   // Cleanup
   destroy_motif(motif);
-  free(motif_file);
+  myfree(motif_file);
   
   return freqs;
 }
 
 /**
- * For a given PSM file, we will add all the modifications and respective flanking acid
- * information into the mod table.
+ * For a given Peptide-Spectrum Match (PSM) file, we will add all the modifications 
+ * and respective flanking acid information into the mod table.
  */
-static void addPSMFileToTable(char* psm_filename,
+static void add_PSM_file_to_table(char* psm_filename,
                               MOMO_OPTIONS_T options,
                               SUMMARY_T* summary,
                               SEQ_T** all_sequences,
@@ -661,7 +655,7 @@ static void addPSMFileToTable(char* psm_filename,
     }
     
     // check whether or not this psm passes the filter threshold.
-    BOOLEAN_T passesThreshold = checkFilterThreshold(filter_value, options);
+    BOOLEAN_T passes_threshold = check_filter_threshold(filter_value, options);
     
     // NOTE: mod_name = X[mod_mass] when we create a mod per aminoacid + mod pair,
     // and simply [mod_mass] when we create a single mod per mass.
@@ -673,7 +667,7 @@ static void addPSMFileToTable(char* psm_filename,
     // at the index they are located inside the modless string.
     
     size_t seq_len = strlen(sequence);
-    char * modless = malloc(seq_len + 1); // after the whileloop and final concatenation,
+    char * modless = mm_malloc(seq_len + 1); // after the whileloop and final concatenation,
                                           // this will hold the modless sequence
     modless[0] = '\0';
     
@@ -683,10 +677,10 @@ static void addPSMFileToTable(char* psm_filename,
       arraylst_add(NULL, mod_array);
     }
     
-    char* sequenceModCopy = strdup(sequence);
-    char* sequenceModIterator = sequenceModCopy;
-    char *ptr1 = strchr(sequenceModIterator, '[');
-    char *ptr2 = strchr(sequenceModIterator, ']');
+    char* sequence_mod_copy = strdup(sequence);
+    char* sequence_mod_iterator = sequence_mod_copy;
+    char *ptr1 = strchr(sequence_mod_iterator, '[');
+    char *ptr2 = strchr(sequence_mod_iterator, ']');
     
     // while mod has been found
     while (ptr1 && ptr2) {
@@ -694,7 +688,7 @@ static void addPSMFileToTable(char* psm_filename,
       int mod_len = options.single_motif_per_mass ? ptr2-ptr1-1 : ptr2-ptr1;
       
       // create a copy of the mod_name
-      char * mod_name = malloc(mod_len + 1);
+      char * mod_name = mm_malloc(mod_len + 1);
       if (options.single_motif_per_mass) {
         strncpy(mod_name, ptr1+1, mod_len);
       } else {
@@ -704,12 +698,12 @@ static void addPSMFileToTable(char* psm_filename,
       mod_name[mod_len] = '\0';
       
       // update the modless sequence
-      strncat(modless, sequenceModIterator, ptr1-sequenceModIterator);
+      strncat(modless, sequence_mod_iterator, ptr1-sequence_mod_iterator);
       
       // update the mod_table
       if (!hash_lookup_str(mod_name, mod_table)) {
         
-        MOD_INFO_T * currmodinfo = malloc(sizeof(MOD_INFO_T));
+        MOD_INFO_T * currmodinfo = mm_malloc(sizeof(MOD_INFO_T));
         
         // Create and init an entry inside the mod table
         HASH_TABLE seq_table = (options.eliminate_repeats) ? hash_create(DATA_HASH_SIZE) : NULL;
@@ -735,29 +729,29 @@ static void addPSMFileToTable(char* psm_filename,
       arraylst_put(strlen(modless) - 1, mod_name, mod_array);
       
       //update
-      sequenceModIterator = ptr2+1;
-      ptr1 = strchr(sequenceModIterator, '[');
-      ptr2 = strchr(sequenceModIterator, ']');
+      sequence_mod_iterator = ptr2+1;
+      ptr1 = strchr(sequence_mod_iterator, '[');
+      ptr2 = strchr(sequence_mod_iterator, ']');
     }
     // add the remaining amino acids to the end of modless
-    strncat(modless, sequenceModIterator, strlen(sequenceModIterator));
+    strncat(modless, sequence_mod_iterator, strlen(sequence_mod_iterator));
     
     // update the tables for each valid mod:
     for (i = 0; i < seq_len; i++) {
       if (arraylst_get(i, mod_array) != NULL) {
-        addMod(mod_table, modless, i, arraylst_get(i, mod_array), protein_id, scan, all_sequences, num_sequences, options, summary, passesThreshold);
+        add_mod(mod_table, modless, i, arraylst_get(i, mod_array), protein_id, scan, all_sequences, num_sequences, options, summary, passes_threshold);
       }
     }
 
     // clean up
     arraylst_destroy(free, mod_array);
-    free(modless);
-    free(sequenceModCopy);
+    myfree(modless);
+    myfree(sequence_mod_copy);
     
   }
   
   // clean up
-  free(line);
+  myfree(line);
   fclose(fp);
 
 }
@@ -766,7 +760,7 @@ static void addPSMFileToTable(char* psm_filename,
  * For each mod inside the mod table that passes all the
  * filters specified by the user, create a motif.
  */
-static void createMotifs(MOMO_OPTIONS_T options,
+static void create_motifs(MOMO_OPTIONS_T options,
                          SUMMARY_T* summary,
                          SEQ_T** all_sequences,
                          int num_sequences,
@@ -785,9 +779,8 @@ static void createMotifs(MOMO_OPTIONS_T options,
   unsigned long pass_types = 0;
   
   // Get list of amino acids
-  char* aa_list = malloc(strlen(alph->symbols) - 4);
-  strncpy(aa_list, alph->symbols + 1, strlen(alph->symbols) - 5);
-  aa_list[strlen(alph->symbols) - 5] = '\0';
+  STR_T* alph_letters_string = str_create(100);
+  const char* alph_letters = alph_string(summary->alph, alph_letters_string);
   
   // For each mod inside the mod table
   for (i = 0; i < arraylst_size(mod_table_keys); i++) {
@@ -807,10 +800,10 @@ static void createMotifs(MOMO_OPTIONS_T options,
       pass_types++;
       
       // Create motif
-      mod_entry->freqs = createMotif(options, hash_get_entry_key(hash_entry), mod_entry, num_passing, alph, aa_list);
+      mod_entry->freqs = create_motif(options, hash_get_entry_key(hash_entry), mod_entry, num_passing, alph, alph_letters);
       
       // Store the png filename for the motif.
-      char * motif_file_name = malloc(sizeof(hash_get_entry_key(hash_entry)) + 5);
+      char * motif_file_name = mm_malloc(sizeof(hash_get_entry_key(hash_entry)) + 5);
       motif_file_name[0] = '\0';
       strncat(motif_file_name, hash_get_entry_key(hash_entry), strlen(hash_get_entry_key(hash_entry)));
       strncat(motif_file_name, ".png", 4);
@@ -819,38 +812,39 @@ static void createMotifs(MOMO_OPTIONS_T options,
     }
   }
   
-  free(aa_list);
+  myfree(alph_letters);
   
   summary->num_mod = num_mods;
   summary->num_modtype = num_types;
   summary->num_mod_passing = pass_mods;
   summary->num_modtype_passing = pass_types;
-//  printf("num mod: %lu, num type: %lu, num pass: %lu, num passtype: %lu\n", num_mods, num_types, pass_mods, pass_types);
 }
 
 /**
  * Sets the background frequencies. If protein database is provided, will count the number of 
  * occurrences of each amino acid and normalize. Otherwise will use NRDB frequencies.
  */
-static void initializeBackgroundFrequencies(MOMO_OPTIONS_T options,
+static void initialize_background_frequencies(MOMO_OPTIONS_T options,
                                             SUMMARY_T* summary,
                                             SEQ_T** all_sequences,
                                             int num_sequences) {
   int i;
   int j;
   
-  char* alph_letters = (summary->alph)->symbols + 1;
+  STR_T* alph_letters_string = str_create(100);
+  const char* alph_letters = alph_string(summary->alph, alph_letters_string);
+  
   ARRAY_T * bgfreqs = NULL;
   
   if (options.protein_database_filename) {
-    bgfreqs = allocate_array(strlen(alph_letters) - 4);
+    bgfreqs = allocate_array(strlen(alph_letters));
     init_array(0.0, bgfreqs);
     
     for (i = 0; i < num_sequences; ++i) {
       char* currseq = get_raw_sequence(all_sequences[i]);
       for (j = 0; j < strlen(currseq); ++j) {
         int idx = strchr(alph_letters, currseq[j]) - alph_letters;
-        if (idx < strlen(alph_letters) - 4) {
+        if (idx < strlen(alph_letters)) {
           set_array_item_defcheck(idx , get_array_item_defcheck(idx, bgfreqs) + 1, bgfreqs);
         }
       }
@@ -863,10 +857,10 @@ static void initializeBackgroundFrequencies(MOMO_OPTIONS_T options,
 }
 
 /**
- * Analyzes the PSM files, create motifs, and returns a summary
+ * Analyzes the Peptide-Spectrum Match (PSM) files, create motifs, and returns a summary
  * on the results
  */
-static SUMMARY_T getSummary(MOMO_OPTIONS_T options) {
+static SUMMARY_T get_summary(MOMO_OPTIONS_T options) {
   int i;
   
   // Initialize the summary object
@@ -886,33 +880,33 @@ static SUMMARY_T getSummary(MOMO_OPTIONS_T options) {
   // an array of sequences.
   SEQ_T** all_sequences = NULL;
   int num_sequences = 0;
-  setFastaSequences(options, &all_sequences, alph, &num_sequences);
+  set_fasta_sequences(options, &all_sequences, alph, &num_sequences);
   
   // If a protein database is provided and the user specified to use
   // an O(1) lookup table to speed up the process of finding a peptide
   // within the protein database, we initialize the O(1) lookup table.
   if (options.hash_fasta && options.protein_database_filename) {
-    createHashFasta(options, &summary, all_sequences, num_sequences);
+    create_hash_fasta(options, &summary, all_sequences, num_sequences);
   }
   
   // Initialize background frequencies
-  initializeBackgroundFrequencies(options, &summary, all_sequences, num_sequences);
+  initialize_background_frequencies(options, &summary, all_sequences, num_sequences);
   
   // For each psm file, we will add the information to a mod table. Each mod is hashed
   // to its mod entry.
   for (i = 0; i < arraylst_size(options.psm_filenames); ++i) {
-    addPSMFileToTable((char*) arraylst_get(i, options.psm_filenames), options, &summary, all_sequences, num_sequences, alph);
+    add_PSM_file_to_table((char*) arraylst_get(i, options.psm_filenames), options, &summary, all_sequences, num_sequences, alph);
   }
   
   // Using the mod table, we will generate frequencies and create motifs for each mod.
-  createMotifs(options, &summary, all_sequences, num_sequences, alph);
+  create_motifs(options, &summary, all_sequences, num_sequences, alph);
   
   // Free up the memory used by sequences
   for (i = 0; i < num_sequences; ++i) {
     free_seq(all_sequences[i]);
   }
   if (all_sequences) {
-    free(all_sequences);
+    myfree(all_sequences);
   }
   
   return summary;
@@ -933,7 +927,7 @@ int main(int argc, char *argv[]) {
   create_directory(options);
   
   // Create motifs and obtain summary
-  SUMMARY_T summary = getSummary(options);
+  SUMMARY_T summary = get_summary(options);
   
   // Print results
   print_momo_results(options, summary);

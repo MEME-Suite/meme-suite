@@ -16,12 +16,14 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
   fprintf(momo_file, "Alphabet= %.*s\n\n", 20, summary.alph->symbols + 1);
   fprintf(momo_file, "Background letter frequencies\n");
   
-  char* alph_letters = summary.alph->symbols + 1;
+  STR_T* alph_letters_string = str_create(100);
+  char* alph_letters = alph_string(summary.alph, alph_letters_string);
+
   ARRAY_T * bgfreqs = summary.bgfreqs;
   
   int i;
   
-  for (i = 0; i < strlen(alph_letters) - 4; ++i) {
+  for (i = 0; i < strlen(alph_letters); ++i) {
     fprintf(momo_file, "%c %f ", alph_letters[i], get_array_item_defcheck(i, bgfreqs));
   }
   fprintf(momo_file, "\n\n");
@@ -34,13 +36,13 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
     unsigned long num_passing = (unsigned long) arraylst_size(mod_entry->seq_array);
     if (num_passing >= options.min_occurrences) {
       fprintf(momo_file, "MOTIF %s\n", hash_get_entry_key(hash_entry));
-      fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) ( strlen(alph_letters) - 4 ), options.width, num_passing);
+      fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) ( strlen(alph_letters)), options.width, num_passing);
       
       MATRIX_T * freqs = mod_entry->freqs;
       int j;
       int k;
       for (j = 0; j < options.width; j++) {
-        for (k = 0; k < strlen(alph_letters) - 4; k++) {
+        for (k = 0; k < strlen(alph_letters); k++) {
           fprintf(momo_file, "%f\t", get_matrix_cell_defcheck(j, k, freqs));
         }
         fprintf(momo_file, "\n");
@@ -194,17 +196,6 @@ void create_directory(MOMO_OPTIONS_T options) {
  * be overwritten.
  *********************************************************************/
 void print_momo_results(MOMO_OPTIONS_T options, SUMMARY_T summary) {
-  
-/*  const BOOLEAN_T PRINT_WARNINGS = FALSE;
-  if (create_output_directory(
-                              options.output_dirname,
-                              options.allow_clobber,
-                              PRINT_WARNINGS
-                              )
-      ) {
-    // Failed to create output directory.
-    die("Couldn't create output directory %s.\n", options.output_dirname);
-  }*/
   
   // Print plain text.
   FILE *momo_file = fopen(options.text_path, "w");
