@@ -733,7 +733,7 @@ void init_meme(
   maxsize_nseqs = i;						// move from here to holdout group(s)
   // Limit the number of sequences in group 0 for Classic and NC with non-TCM models.
   if (mtype != Tcm && (objfun == Classic || objfun == NC) && maxsize_nseqs > classic_max_nsites) maxsize_nseqs = classic_max_nsites;
-  fprintf(stderr, "maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
+  if (!NO_STATUS)fprintf(stderr, "maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
 
   // Put the last (after shuffling order) samples in the hold-out groups for CV, SmHG, CE and CD.
 //FIXME: Handle for all objfun!!

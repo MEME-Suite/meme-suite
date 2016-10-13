@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
+MEME version 4.11.2 (Release date: Thu Sep 03 15:00:54 2015 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -58,7 +58,7 @@ em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=            5600    N=               7    shuffle=        -1
 strands: + -
-sample: seed=            0    ctfrac=         -1    maxwords=       -1
+sample: seed=            0    ctfrac=          0    maxwords=       -1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
 Background letter frequencies (from common/yeast.nc.6.freq):
@@ -213,7 +213,7 @@ letter-probability matrix: alength= 4 w= 21 nsites= 13 E= 2.7e-003
 
 
 
-Time 35.89 secs.
+Time 10.30 secs.
 
 ********************************************************************************
 
@@ -364,7 +364,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 14 E= 2.7e+000
 
 
 
-Time 71.96 secs.
+Time 20.37 secs.
 
 ********************************************************************************
 
@@ -403,6 +403,6 @@ OPI3                             1.20e-06  89_[+2(1.14e-06)]_60_[-2(2.47e-07)]_\
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: unknown
+CPU: Timothys-iMac.rd.unr.edu
 
 ********************************************************************************

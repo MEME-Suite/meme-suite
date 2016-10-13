@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.10.2 (Release date: Wed Mar 25 11:40:43 2015 +1000)
+MEME version 4.11.2 (Release date: Thu Sep 03 15:00:54 2015 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -70,7 +70,7 @@ em:     prior=       megap    b=           49980    maxiter=        50
         distance=    1e-05
 data:   n=            9996    N=              33    shuffle=        -1
 
-sample: seed=            0    ctfrac=         -1    maxwords=       -1
+sample: seed=            0    ctfrac=          0    maxwords=       -1
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
 A 0.111 C 0.012 D 0.050 E 0.055 F 0.036 G 0.090 H 0.018 I 0.057 K 0.052 
@@ -320,7 +320,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]G[KLR][AE][TI][AV]KX[LF]A[AK][EA]GAKVV[LV]
 
 
 
-Time  6.83 secs.
+Time  3.83 secs.
 
 ********************************************************************************
 
@@ -565,7 +565,7 @@ letter-probability matrix: alength= 20 w= 29 nsites= 31 E= 2.9e-168
 
 
 
-Time 13.14 secs.
+Time  7.39 secs.
 
 ********************************************************************************
 
@@ -650,6 +650,6 @@ YURA_MYXXA                       9.94e-15  157_[2(1.46e-17)]_72
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: unknown
+CPU: Timothys-iMac.rd.unr.edu
 
 ********************************************************************************
