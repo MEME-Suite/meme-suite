@@ -369,6 +369,12 @@ extern void add_control_samples (
     dataset->samples[dataset->n_samples++] = sample;
   }
 
+  int h1 = dataset->n_group[0];	// index of first sample in group 1
+  int h2 = h1 + c1;		// index of first sample in group 2
+  dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
+  dataset->group_last_idx[1] = h2-1;  	// index of last sequence in group 1
+  dataset->group_last_idx[2] = h2+c2-1; // index of last sequence in group 2
+
   // Reset the frequencies and entropies of the database.
   myfree(dataset->res_freq);
   set_database_freq_and_entropy(dataset, use_comp);

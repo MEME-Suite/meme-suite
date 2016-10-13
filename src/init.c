@@ -40,7 +40,6 @@ static char *datafile = NULL; // positive examples
 static char *sf = NULL; // name to print for datafile 
 static char *negfile = NULL; // negative examples 
 static char *obj = "classic"; // objective function 
-static int sampled_nsites = 1000; // maximum sites in sPOP and sNC modes
 static BOOLEAN use_llr = FALSE; // use POP for starts in Classic mode
 static BOOLEAN use_markov_llr = FALSE; // use Markov likelihood ratio for starts in other modes
 static char *stat = "mhg"; // statistical test
@@ -319,9 +318,6 @@ void init_meme(
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      DATA_OPTN(1, objfun, classic|nc|smhg|cv|nz|ll|spop|snc|ce|cd, \tobjective function (default: classic),
        obj = _OPTION_);
-     DATA_OPTN(1, sampled_nsites, <sn>, 
-       \tmaximum number of sites to sample with sPOP and sNC\n\t\t\t\tobjective functions (default: 1000), 
-       sampled_nsites = atoi(_OPTION_));
      FLAG_OPTN(EXP, use_llr, \t\tuse LLR in search for starts in classic mode,
        use_llr = TRUE);
      FLAG_OPTN(1, use_markov, \t\tuse Markov LLR in search for starts,
@@ -532,10 +528,6 @@ void init_meme(
     objfun = CV;
   } else if (!strcmp(obj, "ll")) {
     objfun = LL;
-  } else if (!strcmp(obj, "spop")) {
-    objfun = sPOP;
-  } else if (!strcmp(obj, "snc")) {
-    objfun = sNC;
   } else if (!strcmp(obj, "ce")) {
     objfun = CE;
   } else if (!strcmp(obj, "cd")) {
@@ -544,15 +536,6 @@ void init_meme(
     fprintf(stderr, "Unknown objective function type %s. \n", obj);
     exit(1);
   }
-
-  // check the maximum number of sampled sites (only used by sPOP and sNC)
-  if (sampled_nsites < 2) {
-      fprintf (stderr, "-sampled_nsites must be greater than 2 (%d given)\n", sampled_nsites);
-      exit(1);
-  }
-
-  // set sampled_nsites to 0 unless sampling
-  if (objfun != sPOP && objfun != sNC) sampled_nsites = 0;
 
  // Get the statistical test type.
   if (!strcmp(stat, "mhg")) {
@@ -589,7 +572,7 @@ void init_meme(
  // ctfrac not given; set defaults
 //FIXME-- add defaults for other objective functions
   if (ctfrac == -1) {
-    if (objfun==CV || objfun==SmHG || objfun==CE || objfun==CD) {
+    if (objfun==CV || objfun==SmHG || objfun==CE || objfun==CD || objfun==LL) {
       ctfrac = 0.5;
     } else if (objfun == NZ) {
       ctfrac = 1.0;
@@ -691,8 +674,8 @@ void init_meme(
     }
     dataset->ce_frac = cefrac;
     dataset->ce_max_dist = 0.5*cefrac*dataset->min_slength;	// max possible distance to center
-    if (!NO_STATUS) fprintf(stderr, "CE/CD: cefrac %.2f length %ld central region %d\n", 
-      cefrac, dataset->min_slength, 2*dataset->ce_max_dist);
+    if (!NO_STATUS) fprintf(stderr, "%s: cefrac %.2f length %ld central region %d\n", 
+      obj, cefrac, dataset->min_slength, 2*dataset->ce_max_dist);
   } else if (cefrac != -1) {
     fprintf(stderr, "You may not use '-cefrac' with the selected objective function.\n");
   } else {
@@ -754,7 +737,7 @@ void init_meme(
 
   // Put the last (after shuffling order) samples in the hold-out groups for CV, SmHG, CE and CD.
 //FIXME: Handle for all objfun!!
-  if (objfun == Classic || objfun == NC || objfun == CV || objfun == SmHG || objfun == CE || objfun == CD) {
+  if (objfun != NZ) {				// objfun != NZ
     int c0 = MIN(maxsize_nseqs, (1-ctfrac)*nseqs);
     // split control sequences 50:50
     int c1 = (nseqs - c0)/2;	
@@ -772,6 +755,7 @@ void init_meme(
     dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
     dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
     dataset->group_last_idx[2] = dataset->n_samples-1; // index of last sequence in group 2
+    if (!NO_STATUS) fprintf(stderr, "%s: n %d group0 %d group1 %d group2 %d (ctfrac %.2f)\n", obj, dataset->n_samples, c0, c1, c2, ctfrac);
     // Check that the groups are large enough
     if (ctfrac != 0) {
 //FIXME: how large should the limit be?
@@ -788,7 +772,7 @@ void init_meme(
 	exit(1);
       }
     }
-  } else if (objfun == NZ) {
+  } else {			// objfun == NZ
     //
     // Add the first ctfrac of the control sequences to the 
     // primary dataset.
@@ -822,15 +806,14 @@ void init_meme(
     // FIXME-- need to handle maxsize here!
   }
 
-  if (!NO_STATUS) fprintf(stderr, "%s: n %d group0 %d group1 %d group2 %d (ctfrac %.2f)\n", obj, dataset->n_samples, c0, c1, c2, ctfrac);
-
   // Set the number of primary samples.
   int n_primary_samples = (objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
 
   // Initialize which sequence groups to use for starts and EM.
-//FXIME
   if (objfun == Classic || objfun == NC || objfun == CV || objfun == SmHG || objfun == CE || objfun == CD) {
     set_seq_groups_to_include(dataset, TRUE, FALSE, FALSE);
+  } else if (objfun == NZ) {
+    set_seq_groups_to_include(dataset, TRUE, FALSE, TRUE);
   } else {
     set_seq_groups_to_include(dataset, TRUE, TRUE, TRUE);
   }
@@ -1219,10 +1202,9 @@ void init_meme(
 
   // Initialize the probability tables for the objective function.  
   // Get for 2 and up because weighting may cause < min_nsites sites 
-  if (objfun == Classic || objfun == sPOP) {
+  if (objfun == Classic) {
     // Initialize the probability tables for the objective function.
-    int max = (mtype == Oops || mtype == Zoops) ? MIN(dataset->n_group[0], max_nsites) : max_nsites;
-    nsites = objfun==Classic ? max : sampled_nsites;
+    nsites = (mtype == Oops || mtype == Zoops) ? MIN(dataset->n_group[0], max_nsites) : max_nsites;
     init_llr_pv_tables(2, nsites, alph_size_core(alph), dataset->back, dataset->pal);
   }
 
@@ -1242,7 +1224,7 @@ void init_meme(
       if (total_res + slen - min_w + 1 > max_words) {
         int start_of_central_region = (dataset->samples[i]->length - slen)/2;
         dataset->last_seed_seq = i;
-        dataset->last_seed_pos = start_of_central_region + (max_words - total_res - min_w);
+        dataset->last_seed_pos = MAX(0, start_of_central_region + (max_words - total_res - min_w));
         break;
       }
       total_res += slen-min_w+1;
@@ -1266,7 +1248,6 @@ void init_meme(
   copy_model(model, best_model, alph);
 
  // put meme parameters in dataset 
-  dataset->sampled_nsites = sampled_nsites;
   dataset->use_llr = use_llr;
   dataset->use_markov_llr = use_markov_llr;
   dataset->priors = priors;

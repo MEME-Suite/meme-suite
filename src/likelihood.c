@@ -55,21 +55,17 @@ double get_log_sig(
   ARRAY_T *back = dataset->back;
   OBJTYPE objfun = dataset->objfun;
 
-  if (objfun==Classic || objfun==sPOP) {
+  if (objfun==Classic) {
     log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
-  } else if (objfun==NC || objfun==sNC) {
-    // Reset wN if sampling sites.
-    int nsites = (objfun==sNC && wN > dataset->sampled_nsites) ? dataset->sampled_nsites : wN;
-    log_pv = get_llr_pv(score, nsites, w, LLR_RANGE, 1, alph_size_core(dataset->alph), back);
+  } else if (objfun==NC) {
+    log_pv = get_llr_pv(score, wN, w, LLR_RANGE, 1, alph_size_core(dataset->alph), back);
   } else {
     log_pv = -score;
   }
 
   // Get the E-value.
-  if (N && (objfun==Classic || objfun==NC || objfun==sPOP || objfun==sNC)) { // use E-value of alignment 
-    // Reset N if sampling sites.
-    int nsites = ((objfun==sPOP || objfun==sNC) && N > dataset->sampled_nsites) ? dataset->sampled_nsites : N;
-    log_sig = log_pv + get_log_nalign(mtype, w, nsites, invcomp && !pal, dataset);
+  if (N && (objfun==Classic || objfun==NC)) { // use E-value of alignment 
+    log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
   } else { // use p-value of alignment 
     log_sig = log_pv;
   }
@@ -242,18 +238,11 @@ double get_log_nalign(
         log_nalign = BIG;
       } else {
         for (i=0; i<N; i++) log_nalign += log(icfactor*(len[i]-w+1.0));
-        // If sampling sites there are effectively sampled_nsites sequences.
-        if (dataset->sampled_nsites > 0) nseqs = dataset->sampled_nsites;
         if (N < nseqs) log_nalign += log_comb(nseqs, N);
       }
       break;
     case Tcm:
-      // If sampling sites there are effectively sampled_nsites potential sites.
-      if (dataset->sampled_nsites > 0) {
-        t = dataset->sampled_nsites;
-      } else {
-        for (i=t=0; i<nseqs; i++) t += len[i] - w + 1; // # starts 
-      }
+      for (i=t=0; i<nseqs; i++) t += len[i] - w + 1; // # starts 
       if (N > t) { // impossible w & N 
         log_nalign = BIG;
       } else { // remove 1 site per site 

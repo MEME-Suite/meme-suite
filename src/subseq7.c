@@ -751,7 +751,7 @@ int align_top_subsequences(
 	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
 
 	// Set the score depending on objective function.
-	if ((objfun!=Classic && objfun!=sPOP) || dataset->use_llr || dataset->use_markov_llr) {
+	if (objfun!=Classic || dataset->use_llr || dataset->use_markov_llr) {
 	  // Using llr instead of pop:
 	  score -= col_scores[i] = llr;
 	} else {

@@ -167,31 +167,11 @@ static int get_best_nsites(
   OBJTYPE objfun = dataset->objfun;		// objective function
   BOOLEAN use_ranksum = (dataset->test==mRS);
   BOOLEAN use_sign = (dataset->test==mSN);
-  int sample_maxima = (objfun==sPOP || objfun==sNC) ? dataset->sampled_nsites : 0;
-  P_PROB save_maxima = NULL;			// All maxima if sampling
-  int save_n_maxima = 0;
 
   // Return p-value = 1 if min_nsites too large.
   if (min_nsites > n_maxima) {
     *best_log_pv = *best_log_ev = *best_llr = 0;
     return min_nsites;
-  }
-
-  // Are we sampling maxima and there are too many?
-  // Randomly sample sample_maxima of the maxima.
-  if (sample_maxima > 0 && sample_maxima < n_maxima) {
-    // Shuffle the integers [0, n_maxima-1].
-    srand_mt(0);		// Need to set or serial and parallel will differ.
-    int *shuffled_indices = shuffle_integers(n_maxima);
-    // Sort the first "sample_maxima" indices so that the order is conserved.
-    qsort(shuffled_indices, sample_maxima, sizeof(int), int_cmp);
-    // Sample saving all the original maxima for later.
-    save_maxima = maxima;		// save all maxima
-    save_n_maxima = n_maxima;		// number of maxima
-    n_maxima = sample_maxima;		// number of sampled maxima
-    maxima = NULL; Resize(maxima, n_maxima, p_prob); 	// sampled maxima
-    for (i=0; i<n_maxima; i++) maxima[i] = save_maxima[shuffled_indices[i]];
-    myfree(shuffled_indices);
   }
 
   /* limit maximum nsites */
@@ -252,7 +232,7 @@ static int get_best_nsites(
     double wN = s_points[i].wgt_nsites; 
     double prob = model->maxima[N-1].prob;	// site probability score
     double log_pv, log_ev;
-    if (objfun==Classic || objfun==NC || objfun==sPOP || objfun==sNC) {
+    if (objfun==Classic || objfun==NC) {
       wN = s_points[i].wgt_nsites; 
       log_ev = get_log_sig(score, model->mtype, w, wN, N, model->invcomp, model->pal, dataset);
       RND(log_ev, RNDDIG, log_ev);
@@ -307,6 +287,8 @@ static int get_best_nsites(
 	int neg_succ = rank - N;
 	// Fisher Exact test.  Use slow version to get p-values close to 1.
 	double log_pv = getLogFETPvalue(pos_succ, pos, neg_succ, neg, FALSE);
+//FIXME
+//printf("get_nsites: rank %d pos %d neg %d pos_succ %d neg_succ %d log_pv %.1e\n", rank, pos, neg, pos_succ, neg_succ, log_pv);
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
       }
@@ -334,28 +316,6 @@ static int get_best_nsites(
     }
 
   } /* nsites */
-
-  // If sampling, set best_nsites to number with equal or better score of last sampled maxima.
-  if (save_maxima) {
-    // Save score of selected worst sampled maximum.
-//FIXME: is this the correct way to get the thresh?
-    double thresh = maxima[best_nsites-1].prob;
-    myfree(maxima);
-    maxima = save_maxima;
-    // Binary search for first maxima with score < thresh.
-    int low = best_nsites-1;
-    int hi = save_n_maxima-1;
-    while (hi - low > 1) {
-      int mid = low + (hi-low)/2;
-      if (maxima[mid].prob >= thresh) {
-	low = mid;
-      } else {
-	hi = mid;
-      }
-    }
-    // Set new value of best_nsites depending on whether there was a maximum with a worse score or not.
-    best_nsites = maxima[hi].prob < thresh ? hi : hi+1;
-  }
 
   myfree(s_points);
 
@@ -589,7 +549,7 @@ static void sort_maxima(
   if (n_neg_maxima > 0) {
     for (i=j=0; i<n_maxima; i++) {
 //FIXME
-//printf("maxima: i %d %s %s %d score %g\n", i, model->maxima[i].negative?"neg":"pos", dataset->samples[model->maxima[i].x]->sample_name, model->maxima[i].y, model->maxima[i].prob);
+//printf("maxima: np %d nn %d i %d %s %s %d score %g\n", n_pos_maxima, n_neg_maxima, i, model->maxima[i].negative?"neg":"pos", dataset->samples[model->maxima[i].x]->sample_name, model->maxima[i].y, model->maxima[i].prob);
       if (! model->maxima[i].negative) {
         int rank = i+1;
 	model->maxima[i].rank = rank;
@@ -728,11 +688,13 @@ static int estep_maxima_nsites(
   // Do an E_STEP and get the maxima on the control dataset.
   if (control) {
     set_seq_groups_to_include(control, control0, control1, control2);
+    set_seq_regions_to_include(control, TRUE, TRUE, TRUE);	// Include all sequence regions
     get_not_o(control, model->w);		// Not set yet so initialize.
     E_STEP(model, control);
     set_pY(model->w, invcomp, pal, control, 0);
     n_neg_maxima = get_max(mtype, control, TRUE, model->w, (model->maxima)+n_pos_maxima, invcomp, FALSE);
     restore_seq_groups_to_include(control);
+    restore_seq_regions_to_include(control);
   }
 
   //
@@ -769,6 +731,8 @@ static int estep_maxima_nsites(
   // Get the best number of sites and get the p-value.
   //
   if (! (objfun == Classic || objfun == NC) ) {
+//FIXME
+//printf("estep: min_nsites %d max_nsites %d n_pos_maxima %d n_neg_maxima %d\n", min_nsites, max_nsites, n_pos_maxima, n_neg_maxima);
     nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
       model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr, thresh_out);
   }
@@ -893,9 +857,9 @@ static int classic_get_width_nsites_pvalue(
       for (i=score=0; i<w; i++) score += col_scores[i+l_off];
 
       /* get the p-value of the pop */
-      if (objfun==Classic || objfun==sPOP) {	// score is log(product of p-values)
+      if (objfun==Classic) {			// score is log(product of p-values)
 	log_pv = get_log_sig(-score, mtype, w, best_nsites, 0, invcomp, pal, dataset);
-      } else if (objfun==NC || objfun==sNC) {	// score is LLR
+      } else if (objfun==NC) {			// score is LLR
 	log_pv = get_log_sig(score, mtype, w, best_nsites, 0, invcomp, pal, dataset);
       } else {
 	fprintf(stderr, "\nUnknown type of objective function.\n");
@@ -917,28 +881,12 @@ static int classic_get_width_nsites_pvalue(
     } /* l_off */
   } /* w  */
 
-  // Get the maxima for ALL possible sites if sampling.
-  if (objfun==sPOP || objfun==sNC) {
-    //model->nsites_dis = (min_nsites==max_nsites) ? min_nsites : best_nsites;
-    // Run an E-step using the best model.
-    //model->logpv = model->logev;
-    set_seq_groups_to_include(dataset, TRUE, TRUE, TRUE);
-    get_not_o(dataset, model->w);		// Already set during EM.
-    model->ll = E_STEP(model, dataset);		// set z using model
-    // Set the sorted maxima in the best model.
-    set_pY(model->w, model->invcomp, model->pal, dataset, 0);
-    n_maxima = get_max(mtype, dataset, FALSE, model->w, model->maxima, model->invcomp, FALSE);
-    sort_maxima(model, dataset, NULL, n_maxima, 0);
-    //best_nsites = max_nsites;
-    restore_seq_groups_to_include(dataset);
-  } else {
-    /*
-      update the maxima positions by shifting them
-    */
-    for (i=0; i<best_nsites; i++) {
-      BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
-      model->maxima[i].y += (ic ? ma_w-best_w-best_off : best_off);
-    }
+  /*
+    update the maxima positions by shifting them
+  */
+  for (i=0; i<best_nsites; i++) {
+    BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
+    model->maxima[i].y += (ic ? ma_w-best_w-best_off : best_off);
   }
   
   /* 
@@ -1240,12 +1188,6 @@ static int greedy_trim_motif(
       c0=FALSE; c1=FALSE; c2=FALSE;
       thresh_in = -BIG;
       scale = 1;
-    } else if (objfun == sPOP || objfun == sNC) {
-      control = NULL;
-      p0=TRUE; p1=TRUE; p2=TRUE;
-      c0=FALSE; c1=FALSE; c2=FALSE;
-      thresh_in = -BIG;
-      scale = 1;
     } else if (objfun == CE || objfun == CD) {
       // Set parameters to score motif using CE on group 0.
       control = NULL;
@@ -1279,6 +1221,8 @@ static int greedy_trim_motif(
       best_log_pv = log_pv;
       best_llr = llr;
       best_threshold = thresh_out;
+//FIXME
+//printf("nsites = %d best_score = %.1f best_threshold %.1f\n", nsites, model->maxima[nsites-1].prob, thresh_out);
     }
 
     // Done if span is same as initial motif width;
@@ -1442,7 +1386,7 @@ static int get_width_nsites_pvalue(
 
 //FIXME
   if (0) { print_theta(0, 2, nsites, model->theta, model->w, 0, "", dataset, stdout); }
-  if (1 || debug) printf("p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d llr %g final logpv %g cons0 %s selection pv %g final pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, llr, log_pv, model->cons0, exp(model->logev), exp(log_pv));
+  if (0 || debug) printf("p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d llr %g final logpv %g cons0 %s selection pv %g final pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, llr, log_pv, model->cons0, exp(model->logev), exp(log_pv));
 
   //
   // Set up parameters to get the optimum value of nsites and to set the maxima for use by em().
@@ -1478,7 +1422,7 @@ static int get_width_nsites_pvalue(
     model->nsites_dis = estep_maxima_nsites(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2,
       minsites, maxsites, thresh_in, &log_pv, &llr, &thresh_out);
   //FIXME
-  if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
+  if (0 || debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
   }
 
   //
@@ -1533,7 +1477,7 @@ void discretize(
     Get best width and nsites for motif.
   */
   int best_off = 0;
-  if (objfun==Classic || objfun==NC || objfun==sPOP || objfun==sNC) {
+  if (objfun==Classic || objfun==NC) {
     best_off = classic_get_width_nsites_pvalue(model, dataset, E_STEP);
   } else if (objfun==NZ) {
     DATASET *primary = dataset;

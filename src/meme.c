@@ -279,7 +279,7 @@ int main(
       iter += model->iter;
 
       // Adjust the p-value by the number of tests and store in E-value of model.
-      if (objfun != Classic && objfun != NC && objfun != sPOP && objfun != sNC) {
+      if (objfun != Classic && objfun != NC) {
         model->logev = model->logpv + log(n_starts);
       }
 
