@@ -915,7 +915,9 @@ static int classic_get_width_nsites_pvalue(
     set the best motif info in the model
   */
   model->w = best_w;				/* best width */
-  model->nsites_dis = best_nsites;		/* after discretization */
+  //model->nsites_dis = best_nsites;		/* after discretization */
+  //FIXME: put in for testing
+  model->nsites_dis = MAX(MINSITES, best_nsites);		/* after discretization */
   model->logpv = best_log_pv;			/* p-value */
   model->logev = log_ev;			/* E-value */
   model->llr = llr;				// LLR of best E-value
