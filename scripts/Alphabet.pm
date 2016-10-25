@@ -410,9 +410,9 @@ sub parse_done {
             $self->_error("not $name like - symbol '$sym' complement must be '$comp'");
           }
         } else {
-          if (defined $symobj->{complement}) {
-            $self->_error("not $name like - symbol '$sym' must not have complement");
-          }
+          #if (defined $symobj->{complement}) {
+          #  $self->_error("not $name like - symbol '$sym' must not have complement");
+          #}
         }
       }
     }
