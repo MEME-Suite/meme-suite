@@ -351,7 +351,7 @@ AlphabetParser.prototype._parse_done_check_like_alphabet = function() {
         if (comp != null) comp1 = this.symbolMap[comp.charAt(i)];
         comp2 = null;
         if (sym_obj.complement != null) comp2 = this.symbolMap[sym_obj.complement];
-        if (comp1 != comp2) {
+        if (comp1 && comp1 != comp2) {
           this._parse_error("Not like " + this.like + " - complement incorrect for '" + core.charAt(i) + "'");
           return;
         }
