@@ -513,10 +513,10 @@ void print_results(
   score_sites(dataset, model, los[imotif], pv[imotif]);
 
   // print alignment of the sites 
-  align_sites(dataset, model, los[imotif], pv[imotif], outfile);
+  if (!dataset->brief) align_sites(dataset, model, los[imotif], pv[imotif], outfile);
 
   // print diagrams of the sites 
-  print_site_diagrams(dataset, model, model->imotif, los, outfile);
+  if (!dataset->brief) print_site_diagrams(dataset, model, model->imotif, los, outfile);
 
   // print the sites "making up" the model 
 #ifdef PARALLEL
@@ -524,7 +524,7 @@ void print_results(
   fprintf(stderr, "%d: at print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
 #endif
-  print_sites(dataset, model, PRINT_FASTA, "", outfile);
+  if (!dataset->brief) print_sites(dataset, model, PRINT_FASTA, "", outfile);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: past print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
@@ -1353,49 +1353,51 @@ void print_dataset_summary (
     fprintf(outfile, "NEGATIVES= %s\n", negfile);
   }
 
-  //
-  //  print a table of sequence lengths
-  //
+  if (!dataset->brief) {
+    //
+    //  print a table of sequence lengths
+    //
 
-  // print table header 
-  for (pcol = w; pcol < 80; pcol += w) {
-    fprintf(
-      outfile,
-      "%-*.*s %6s %6s%2s",
-      MSN, MSN, "Sequence name", "Weight", "Length", " "
-    );
-  }
-  fprintf(outfile, "\n");
-  for (pcol = w; pcol < 80; pcol += w) {
-    fprintf(
-      outfile,
-      "%-*.*s %6s %6s%2s",
-      MSN, MSN, "-------------", "------", "------", " "
-    );
-  }
-  fprintf(outfile, "\n");
-
-  // print table columns 
-  pcol = 0;
-  // Handle noise samples in NZ mode.
-  int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
-  for (i=0; i<n_samples; i++) {
-    SAMPLE *sample = dataset->input_order[i];
-    char *sample_name = sample->sample_name;
-    double wgt = sample->sw;
-    int lseq = sample->length;
-    // print the sample name and its length 
-    pcol += w;          // new line for print out? 
-    if (pcol >= 80) {
-      fprintf(outfile, "\n");
-      pcol = w;
+    // print table header 
+    for (pcol = w; pcol < 80; pcol += w) {
+      fprintf(
+	outfile,
+	"%-*.*s %6s %6s%2s",
+	MSN, MSN, "Sequence name", "Weight", "Length", " "
+      );
     }
-    fprintf(
-      outfile,
-      "%-*.*s %6.4f %6d%2s",
-      MSN, MSN, sample_name, wgt, lseq, " "
-    );
-  }
+    fprintf(outfile, "\n");
+    for (pcol = w; pcol < 80; pcol += w) {
+      fprintf(
+	outfile,
+	"%-*.*s %6s %6s%2s",
+	MSN, MSN, "-------------", "------", "------", " "
+      );
+    }
+    fprintf(outfile, "\n");
+
+    // print table columns 
+    pcol = 0;
+    // Handle noise samples in NZ mode.
+    int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
+    for (i=0; i<n_samples; i++) {
+      SAMPLE *sample = dataset->input_order[i];
+      char *sample_name = sample->sample_name;
+      double wgt = sample->sw;
+      int lseq = sample->length;
+      // print the sample name and its length 
+      pcol += w;          // new line for print out? 
+      if (pcol >= 80) {
+	fprintf(outfile, "\n");
+	pcol = w;
+      }
+      fprintf(
+	outfile,
+	"%-*.*s %6.4f %6d%2s",
+	MSN, MSN, sample_name, wgt, lseq, " "
+      );
+    }
+  } // sequence lengths
 
   // finish section 
   fprintf(outfile, "\n%s\n\n", stars);

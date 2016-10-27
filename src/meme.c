@@ -408,7 +408,7 @@ int main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print summary\n", mpMyID()); fflush(stderr);
 #endif
-  if (!no_print && imotif)
+  if (!no_print && imotif && !dataset->brief)
      print_summary(model, dataset, los, imotif, pv, text_output);
 
   // Record the reason for stopping

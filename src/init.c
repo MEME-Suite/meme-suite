@@ -96,6 +96,7 @@ static BOOLEAN print_heaps = FALSE; // Print heaps after branching rounds
 static BOOLEAN print_pred = FALSE; /* Print out the predicted sites after each
                                    round of MEME search (eg subsequence, EM) */
 static BOOLEAN print_pllr = FALSE;
+static BOOLEAN brief = FALSE;	// print seq lengths and sites in .txt output
  // print the LLR of the aligned planted sites
 static int bfactor = BFACTOR; // branching factor for branching search 
 static int maxsize= 100000; // dataset size limit 
@@ -424,6 +425,8 @@ void init_meme(
        maxsize = atoi(_OPTION_));
      DATA_OPTN(1, csites, <csites>, \tmaximum number of sites for EM in Classic and NC modes,
        classic_max_nsites = atoi(_OPTION_));
+     FLAG_OPTN(1,brief, \t\tomit large tables of sites and sequences in .txt output,
+       brief = TRUE);
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
        NO_STATUS = TRUE);
      DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, np = _OPTION_);
@@ -1174,6 +1177,9 @@ void init_meme(
 
   // Record whether heaps are to be printed:
   dataset->print_heaps = print_heaps;
+
+  // Omit large tables of sites and sequences in .txt output?
+  dataset->brief = brief;
 
   // Record whether llr is to be printed for the alignment of planted sites:
   if (print_pllr) {
