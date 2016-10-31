@@ -762,7 +762,7 @@ void init_meme(
     // Check that the groups are large enough
     if (ctfrac != 0) {
 //FIXME: how large should the limit be?
-#define CVMIN 5
+#define CVMIN 2
       if (nseqs < 3*CVMIN) {
 	fprintf(stderr, 
 	  "You can only use '-%s' if the dataset has at least %d sequences.\n", obj, 3*CVMIN);
