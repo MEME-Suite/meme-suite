@@ -425,6 +425,8 @@ void init_meme(
        maxsize = atoi(_OPTION_));
      DATA_OPTN(1, csites, <csites>, \tmaximum number of sites for EM in Classic and NC modes,
        classic_max_nsites = atoi(_OPTION_));
+     DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers for shuffling and \n\t\t\t\tsampling,
+       seed = atoi(_OPTION_));
      FLAG_OPTN(1,brief, \t\tomit large tables of sites and sequences in .txt output,
        brief = TRUE);
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
@@ -438,8 +440,6 @@ void init_meme(
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
      FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = TRUE);
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
-     DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers for shuffling and \n\t\t\t\tsampling,
-       seed = atoi(_OPTION_));
      FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = TRUE);
      FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
        PRINTALL = TRUE);
