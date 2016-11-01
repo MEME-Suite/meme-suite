@@ -198,6 +198,8 @@ sub handle_settings {
   $wr->str_prop("spmap", $settings{spmap});
   $wr->num_prop("spfuzz", $settings{spfuzz});
   $wr->num_prop("maxwords", $settings{maxwords});
+  $wr->num_prop("maxsites", $settings{maxsites});
+  $wr->num_prop("ctfrac", $settings{ctfrac});
   # EM algorithm
   $wr->str_prop("prior", $settings{prior});
   $wr->num_prop("b", $settings{beta});

@@ -724,8 +724,8 @@ void init_meme(
   shuffle_dataset_order(dataset);
 
   // Find out the index of the last sequence where maxsize is reached or exceeded.
-  // It and all following sequences will be put in group 2 for speed reasons.
-  int maxsize_nseqs = 0;					// move from here to group 2
+  // It and all following sequences will be put in groups 1&2 for speed reasons.
+  int maxsize_nseqs = 0;					// move from here to groups 1&2
   int nseqs = dataset->n_samples;
   int slen = 0;
   for (i=0; i<nseqs; i++) {
@@ -738,8 +738,8 @@ void init_meme(
   if (mtype != Tcm && (objfun == Classic || objfun == NC) && maxsize_nseqs > classic_max_nsites) maxsize_nseqs = classic_max_nsites;
   if (!NO_STATUS)fprintf(stderr, "maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
 
-  // Put the last (after shuffling order) samples in the hold-out groups for CV, SmHG, CE and CD.
-//FIXME: Handle for all objfun!!
+  // Put the last (after shuffling order) samples in the hold-out groups for 
+  // for all objective functions except NZ.
   if (objfun != NZ) {				// objfun != NZ
     int c0 = MIN(maxsize_nseqs, (1-ctfrac)*nseqs);
     // split control sequences 50:50
@@ -860,6 +860,7 @@ void init_meme(
 
   // prevent too long jobs 
   // FIXME-- Document new use of maxsize.
+  dataset->max_size = maxsize;
   if (0){
     if (dataset->total_res > maxsize) {
       fprintf(stderr, "Dataset too large (> %d).  Rerun with larger -maxsize.\n",

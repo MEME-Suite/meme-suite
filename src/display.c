@@ -1437,19 +1437,20 @@ void print_command_summary(
     stars, stars,
     dataset->command,
     dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Classic) ?  "E-value of product of p-values"
-      : (dataset->objfun == SmHG) ? "SmHG"
-        : (dataset->objfun == CE) ? "Central Enrichment"
-	  : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-	    : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
-	      : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-		: (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
-		  : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
-		    : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
-		      : (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
-			: (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
-			  : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
-		  	    : "Unknown objective function",
+    (dataset->objfun == Classic) ? "E-value of product of p-values"
+      : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
+	: (dataset->objfun == SmHG) ? "SmHG"
+	  : (dataset->objfun == CE) ? "Central Enrichment"
+	    : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
+	      : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
+		: (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
+		  : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
+		    : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
+		      : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
+			: (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
+			  : (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
+			    : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
+			      : "Unknown objective function",
     model->min_w, model->max_w);
   if (dataset->ma_adj) {
     fprintf(
@@ -1500,8 +1501,10 @@ void print_command_summary(
   }
   fprintf(outfile,
     "\n"
-    "sample: seed=     %8d    ctfrac=   %8g    maxwords= %8d\n",
-    dataset->seed, dataset->ctfrac, dataset->max_words
+    "sample: seed=     %8d    ctfrac=   %8g    maxwords= %8d\n"
+    "        maxsize=  %8d\n",
+    dataset->seed, dataset->ctfrac, dataset->max_words, 
+    dataset->max_size
   );
   if (dataset->plib_name) {
     fprintf(outfile, "Dirichlet mixture priors file: %s\n", dataset->plib_name);
@@ -1875,19 +1878,20 @@ static void print_meme_model_xml(
     "<max_width>%d</max_width>\n",
     xmlify(hostname, b, false),
     dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Classic) ?  "E-value of product of p-values"
-      : (dataset->objfun == SmHG) ? "SmHG"
-        : (dataset->objfun == CE) ? "Central Enrichment"
-	  : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-	    : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
-	      : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-		: (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
-		  : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
-		    : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
-		      : (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
-			: (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
-			  : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
-			    : "Unknown objective function",
+    (dataset->objfun == Classic) ? "E-value of product of p-values"
+      : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
+	: (dataset->objfun == SmHG) ? "SmHG"
+	  : (dataset->objfun == CE) ? "Central Enrichment"
+	    : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
+	      : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
+		: (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
+		  : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
+		    : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
+		      : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
+			: (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
+			  : (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
+			    : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
+			      : "Unknown objective function",
     dataset->use_llr, model->min_w, model->max_w
   );
   if (dataset->ma_adj) {
@@ -1922,12 +1926,13 @@ static void print_meme_model_xml(
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
     "<ctfrac>%g</ctfrac>\n"
-    "<maxwords>%d</maxwords>\n",
+    "<maxwords>%d</maxwords>\n"
+    "<maxsize>%d</maxsize>\n",
     dataset->map_scale,
     xmlify(dataset->priorname, b, false),
     dataset->beta, dataset->maxiter, dataset->distance,
     dataset->n_samples, dataset->total_res, dataset->seed, 
-    dataset->ctfrac, dataset->max_words
+    dataset->ctfrac, dataset->max_words, dataset->max_size
   );
   fprintf(outfile, "<strands>%s</strands>\n", 
       (alph_has_complement(dataset->alph) ? (model->invcomp ? "both" : "forward") : "none"));
