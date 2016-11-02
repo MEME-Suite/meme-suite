@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset='utf-8'>
+    <title>MEME Suite 4.9.0 Patches</title>
+    <style>
+      textarea {
+        width: 100%;
+        display: block;
+      }
+      table, th, td {
+        border: 1px solid black;
+        border-collapse: collapse;
+      }
+      td, th {
+        padding: 0 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>MEME Suite 4.11.2 Patches</h3>
+    <p>This file gives notes and installation instructions for patches of
+    the <a href="meme_4.11.2.tar.gz">MEME Suite version 4.11.2</a>. For new
+    installations you can skip the patching steps by using the
+    <a href="meme_4.11.2_2.tar.gz">pre-patched distribution</a>.</p>
+    
+    <p>The patches should always be installed in order because
+    later patches may depend on changes made in earlier patches.</p>
+    <table>
+      <tr>
+        <th>Patch</th><th>Notes</th><th>Download</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><a href="#patch1">notes</a></td>
+        <td><a href="patch_4.11.2_1">download</a></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><a href="#patch2">notes</a></td>
+        <td><a href="patch_4.11.2_2">download</a></td>
+      </tr>
+    </table>
+    <p>If you're patching a completely unpatched MEME install then all the
+    patches can be installed by:
+    <ol>
+      <li>Downloading all the patch files (linked above) to the root of the
+      MEME Suite source distribution</li>
+    <li>Changing your working directory to the root of the MEME Suite source distribution</li>
+    <li>Running the command
+    <textarea rows="3" readonly>
+    patch -p0 -i patch_4.11.2_1
+    patch -p0 -i patch_4.11.2_2
+    </textarea>
+    </li>
+    <li>If nothing went wrong then install the changes with the command
+    <textarea rows="1" readonly>make install</textarea></li>
+    </ol>
+
+<p>Contact <a href="mailto:MEME Support<meme@nbcr.net>">meme@nbcr.net</a>
+if you run into problems.</p>
+<hr>
+
+<h4 id="patch1">Patch 1</h4>
+<a href="patch_4.11.2_1">Download</a>
+
+<p>This patch fixes the following:
+<ul>
+  <li>MCAST prematurely truncated reading the sequence file.</li>
+  <li>If MEME was run using a DNA or custom alphabet using the <code>dmix</code>,
+<code>mega</code>, or <code>megap</code> priors but without providing a prior
+library, it would print an error message and terminate. Now MEME will fall back
+to a simple Dirichlet prior.</li>
+</ul>
+<h4 id="patch2">Patch 2</h4>
+<a href="patch_4.11.2_2">Download</a>
+
+<p>This patch fixes the following:
+<ul>
+  <li>
+  Fixed bug in handling of RNA-like custom alphabets.
+  </li>
+  <li>
+  Fixed bug in MAST -comp option.
+  </li>
+</ul
+
+<p>Contact <a href="mailto:MEME Support<meme@nbcr.net>">meme@nbcr.net</a>
+if you run into problems.</p>
+
+<hr>
+  </body>
+</html>
