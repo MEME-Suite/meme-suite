@@ -67,6 +67,7 @@ enum parser_state {
   PS_IN_CTFRAC,
   PS_IN_MAXWORDS,
   PS_IN_MAXSIZE,
+  PS_IN_CSITES,
   PS_IN_STRANDS,
   PS_IN_PRIORS_FILE,
   PS_IN_REASON_FOR_STOPPING,
@@ -365,6 +366,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_STRANDS, ES_ONCE);
   meme_push_es(ps, PS_IN_MAXWORDS, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAXSIZE, ES_ZERO_OR_ONE);
+  meme_push_es(ps, PS_IN_CSITES, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_CTFRAC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_SEQFRAC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_SEED, ES_ONCE);
@@ -972,6 +974,19 @@ static void end_ele_maxwords(PS_T *ps) {
   }
   if (ps->callbacks->handle_maxwords && ps->state != PS_ERROR) {
     ps->callbacks->handle_maxwords(ps->user_data, maxwords);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /csites
+ ****************************************************************************/
+static void end_ele_csites(PS_T *ps) {
+  double csites;
+  if (ld_double(ps->characters.buffer, &csites)) {
+    error(ps, "Couldn't parse csites from \"%s\"\n", ps->characters.buffer);
+  }
+  if (ps->callbacks->handle_csites&& ps->state != PS_ERROR) {
+    ps->callbacks->handle_csites(ps->user_data, csites);
   }
 }
 
@@ -1689,6 +1704,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(ctfrac, PS_IN_CTFRAC, ALL_BUT_SPACE);
         CHECK_START_ELE(maxwords, PS_IN_MAXWORDS, ALL_BUT_SPACE);
         CHECK_START_ELE(maxsize, PS_IN_MAXSIZE, ALL_BUT_SPACE);
+        CHECK_START_ELE(csites, PS_IN_CSITES, ALL_BUT_SPACE);
         CHECK_START_ELE(strands, PS_IN_STRANDS, ALL_BUT_SPACE);
         CHECK_START_ELE(priors_file, PS_IN_PRIORS_FILE, ALL_CHARS);
         CHECK_START_ELE(reason_for_stopping, PS_IN_REASON_FOR_STOPPING, ALL_CHARS);
@@ -1874,6 +1890,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(ctfrac, end_ele_ctfrac, PS_IN_CTFRAC, PS_IN_MODEL);
       DO_END_ELE(maxwords, end_ele_maxwords, PS_IN_MAXWORDS, PS_IN_MODEL);
       DO_END_ELE(maxsize, end_ele_maxsize, PS_IN_MAXSIZE, PS_IN_MODEL);
+      DO_END_ELE(csites, end_ele_csites, PS_IN_CSITES, PS_IN_MODEL);
       DO_END_ELE(strands, end_ele_strands, PS_IN_STRANDS, PS_IN_MODEL);
       DO_END_ELE(priors_file, end_ele_priors_file, PS_IN_PRIORS_FILE, PS_IN_MODEL);
       DO_END_ELE(reason_for_stopping, end_ele_reason_for_stopping, PS_IN_REASON_FOR_STOPPING, PS_IN_MODEL);

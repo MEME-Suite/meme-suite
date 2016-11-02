@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.2 (Release date: Wed Apr 20 18:32:06 2016 +1000)
+MEME version 4.11.2 (Release date: Thu Oct 20 11:38:46 2016 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -63,7 +63,7 @@ em:     prior=   dirichlet    b=            0.01    maxiter=        50
 data:   n=           11915    N=              17    shuffle=        -1
 strands: + -
 sample: seed=            0    ctfrac=          0    maxwords=       -1
-        maxsize=    100000
+        maxsize=    100000    csites=       1000
 Letter frequencies in dataset:
 A 0.317 C 0.183 G 0.183 T 0.317 
 Background letter frequencies (from dataset with add-one prior applied):
@@ -211,7 +211,7 @@ GCTTATG[TG]AA
 
 
 
-Time  3.67 secs.
+Time  4.19 secs.
 
 ********************************************************************************
 
@@ -252,6 +252,6 @@ iYGR035C                         4.66e-02  215_[+1(6.30e-05)]_33_\
 Stopped because requested number of motifs (1) found.
 ********************************************************************************
 
-CPU: Timothys-MacBook-Air.local
+CPU: fos-sciit-102
 
 ********************************************************************************

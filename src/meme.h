@@ -441,6 +441,7 @@ typedef struct Dataset {
   int last_seed_pos;		// Last position to search for seed words.
   int max_words;		// Maximum number of seed words to test as EM starts.
   int max_size;			// Sequences beyond this point put in groups 1&2 for speed.
+  int classic_max_nsites;	// Limit number of sites in Classic & NC for speed
   int imotif;                   /* # of the current motif being elucidated */
 } DATASET;
 

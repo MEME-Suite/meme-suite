@@ -861,6 +861,7 @@ void init_meme(
   // prevent too long jobs 
   // FIXME-- Document new use of maxsize.
   dataset->max_size = maxsize;
+  dataset->classic_max_nsites = (objfun == Classic || objfun == NC) ? classic_max_nsites : -1;
   if (0){
     if (dataset->total_res > maxsize) {
       fprintf(stderr, "Dataset too large (> %d).  Rerun with larger -maxsize.\n",

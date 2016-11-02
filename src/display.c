@@ -1502,9 +1502,9 @@ void print_command_summary(
   fprintf(outfile,
     "\n"
     "sample: seed=     %8d    ctfrac=   %8g    maxwords= %8d\n"
-    "        maxsize=  %8d\n",
+    "        maxsize=  %8d    csites=   %8d\n",
     dataset->seed, dataset->ctfrac, dataset->max_words, 
-    dataset->max_size
+    dataset->max_size, dataset->classic_max_nsites
   );
   if (dataset->plib_name) {
     fprintf(outfile, "Dirichlet mixture priors file: %s\n", dataset->plib_name);
@@ -1927,12 +1927,14 @@ static void print_meme_model_xml(
     "<seed>%d</seed>\n"
     "<ctfrac>%g</ctfrac>\n"
     "<maxwords>%d</maxwords>\n"
-    "<maxsize>%d</maxsize>\n",
+    "<maxsize>%d</maxsize>\n"
+    "<csites>%d</csites>\n",
     dataset->map_scale,
     xmlify(dataset->priorname, b, false),
     dataset->beta, dataset->maxiter, dataset->distance,
     dataset->n_samples, dataset->total_res, dataset->seed, 
-    dataset->ctfrac, dataset->max_words, dataset->max_size
+    dataset->ctfrac, dataset->max_words, dataset->max_size,
+    dataset->classic_max_nsites
   );
   fprintf(outfile, "<strands>%s</strands>\n", 
       (alph_has_complement(dataset->alph) ? (model->invcomp ? "both" : "forward") : "none"));

@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.2 (Release date: Wed Apr 20 18:32:06 2016 +1000)
+MEME version 4.11.2 (Release date: Thu Oct 20 11:38:46 2016 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -57,7 +57,7 @@ em:     prior=       megap    b=            9500    maxiter=        50
 data:   n=            1900    N=               5    shuffle=        -1
 
 sample: seed=            0    ctfrac=          0    maxwords=       -1
-        maxsize=    100000
+        maxsize=    100000    csites=       1000
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
 A 0.061 C 0.037 D 0.062 E 0.061 F 0.044 G 0.075 H 0.030 I 0.053 K 0.051 
@@ -214,7 +214,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 2.3e-030
 
 
 
-Time  0.58 secs.
+Time  0.61 secs.
 
 ********************************************************************************
 
@@ -420,7 +420,7 @@ GE[VI]D[TV]R[FGS][AISV][YF][CT]A[LAV][SA][AITV][AL][SAT][LI][LT][GN][IEK][LI][TD
 
 
 
-Time  1.20 secs.
+Time  1.24 secs.
 
 ********************************************************************************
 
@@ -453,6 +453,6 @@ CAL1_YEAST                       1.49e-18  212_[2(4.52e-06)]_11_[1(6.15e-20)]_\
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: Timothys-MacBook-Air.local
+CPU: fos-sciit-102
 
 ********************************************************************************
