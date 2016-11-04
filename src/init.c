@@ -316,6 +316,14 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
+     DATA_OPTN(1, o, <output dir>,
+      \tname of directory for output files\n\t\t\t\twill not replace existing directory,
+       *output_dirname = _OPTION_);
+     DATA_OPTN(1, oc, <output dir>,
+       \tname of directory for output files\n\t\t\t\twill replace existing directory,
+       clobber=TRUE; *output_dirname = _OPTION_);
+     FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
+       TEXT_ONLY = TRUE);
      DATA_OPTN(1, objfun, classic|hs|smhg|ce, \tobjective function (default: classic),
        obj = _OPTION_);
      DATA_OPTN(1, test, mhg|mrs|msn, \ths/smhg statistical test type (default: mhg),
@@ -333,14 +341,6 @@ void init_meme(
        ctfrac= atof(_OPTION_));
      DATA_OPTN(1, cefrac, <cefrac>, \tfraction sequence length for CE region \n\t\t\t\t(default: 0.25),
        cefrac= atof(_OPTION_));
-     DATA_OPTN(1, o, <output dir>,
-      \tname of directory for output files\n\t\t\t\twill not replace existing directory,
-       *output_dirname = _OPTION_);
-     DATA_OPTN(1, oc, <output dir>,
-       \tname of directory for output files\n\t\t\t\twill replace existing directory,
-       clobber=TRUE; *output_dirname = _OPTION_);
-     FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
-       TEXT_ONLY = TRUE);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alpha = "DNA");
      FLAG_OPTN(1, rna, \t\t\tsequences use RNA alphabet, alpha = "RNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,

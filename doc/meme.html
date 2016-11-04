@@ -206,11 +206,13 @@
               </td>
               <td>If the objective function requires control sequences and none are
 		  provided, MEME creates a set of control sequences by shuffling a copy
-		  of each primary sequence while preserving the frequencies of k-mers. 
+		  of each primary sequence while preserving the frequencies of k-mers 
+		  (see next option.)
               <td>
             </tr>
             <tr>
-              <td class="popt">-shuf</td><td></td>
+              <td class="popt">-shuf</td>
+	      <td><span class="pdat">kmer</class></td>
               <td>Preserve the frequencies of words of this size when shuffling primary sequences
 		  to create control sequences.
               <td>MEME preserves the frequencies of words of length 2.
