@@ -36,7 +36,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>meme &lt;sequence file&gt; [options]</code>
+        <code>meme &lt;primary sequences&gt; [options]</code>
       </div>
     </div>
 
@@ -55,17 +55,17 @@
 
       <h3>Input</h3>
       <div class="indent">
-        <span class='popt'><b>&lt;sequence file&gt;</b></span>
+        <span class='popt'><b>&lt;primary sequences&gt;</b></span>
         <div class="indent">
-          <p>The name of a file containing <a href="fasta-format.html">FASTA sequences</a>
-          or the word <span class="pdat">stdin</span> to indicate that the sequences should be read from
+          <p>The name of a file containing the primary sequences in <a href="fasta-format.html">FASTA format</a>,
+          or the word <span class="pdat">stdin</span> to indicate that the primary sequences should be read from
           standard input. Note that MEME does not attempt to detect the alphabet
-          from the sequences so you should specify it with the
+          from the primary sequences so you should specify it with the
           <span class="popt">-dna</span>, <span class="popt">-rna</span>,
           <span class="popt">-protein</span> or <span class="popt">-alph</span>
           options.
           MEME also supports a modification to the FASTA format for
-          <a href="fasta-format.html#weights">weighting the sequences</a>. Large
+          <a href="fasta-format.html#weights">weighting the primary sequences</a>. Large
           datasets will need to be <a href="fasta-subsample.html">sub-sampled</a>
           to allow MEME to run in <a href="#running_time">reasonable times</a>.</p>
         </div>
@@ -114,11 +114,144 @@
 
           <tbody>
             <tr>
+              <th colspan="4">Objective Function</th>
+            </tr>
+            <tr>
+              <td class="popt">-objfun</td>
+              <td> 
+                 <span class="pdat">classic</span>|&#8203;
+                 <span class="pdat">hs</span>|&#8203;
+                 <span class="pdat">smhg</span>|&#8203;
+                 <span class="pdat">ce</span> 
+              </td>
+              <td>This option is used to select the objective function that
+		  MEME uses to select the width and number of sites in a motif,
+	          and to choose the best motif in the current iteration.
+                <table class="dark">
+                  <tr>
+                    <th>Value</th><th>Name</th><th>Description</th>
+                  </tr>
+                  <tr>
+                    <td><span class="pdat">classic</span></td><td>Classic</td>
+                    <td>This is the original MEME objective function.  It scores
+			motifs using an approximation to the E-value of the 
+			information content of the motif.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="pdat">hs</span></td><td>Holdout Set</td>
+                    <td>This objective function scores motifs based on the
+			enrichment of their sites in the primary sequences
+			compared with the control sequences. 
+			MEME reserves two subsets of primary sequences for use in 
+			1) choosing the width and number of sites of a given motif, 
+			and, 2) computing the statistical significance of the motif, respectively. 
+                        Motif enrichment is computed (by default) using the multiple hypergeometric test.
+		    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="pdat">smhg</span></td><td>Selective Multiple Hypergeometric Test</td>
+                    <td>This objective function scores motifs based on the
+			enrichment of their sites in the primary sequences
+			compared with the control sequences. 
+			The width and number of sites of each motif are determined using
+			the selective multiple hypergeometric test.
+			MEME reserves a subset of primary sequences for use in 
+			computing the statistical significance of the motif.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="pdat">ce</span></td><td>Central Enrichment</td>
+                    <td>This objective function scores motifs based on their
+			their enrichment in the central regions of the primary
+			sequences, which must all be of the length.
+			The width and number of sites of each motif are determined
+			using the sign test.  MEME reserves a subset of primary sequences for use in 
+			computing the statistical significance of the motif.
+                        Motif enrichment is computed using the sign test.
+                    </td>
+                  </tr>
+                </table>
+              <td>MEME uses the Classic objective function.</td>
+            </tr>
+            <tr>
+              <td class="popt">-test</td>
+              <td> 
+                 <span class="pdat">mhg</span>|&#8203;
+                 <span class="pdat">msn</span>|&#8203;
+                 <span class="pdat">mrs</span>
+              </td>
+              <td>The statistical test used for computing motif enrichment
+		  when the objective function is specified as holdout set (<span class="popt">-objfun</span> <span class="pdat">hs</span>)
+		  or selective multiple hypergeometric (<span class="popt">-objfun</span> <span class="pdat">smhg</span>).  
+		  The three options cause MEME to use the
+		  the multiple hypergeometric test (<span class="pdat">mhg</span>),
+		  the multiple sign test (<span class="pdat">mhg</span>),
+		  or the multiple rank-sum test (<span class="pdat">mrs</span>), respectively.
+              </td>
+              <td>MEME uses the multiple hypergeometric test with those objective functions.
+              <td>
+            </tr>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Control Sequences and Hold-out Set</th>
+            </tr>
+            <tr>
+              <td class="popt">-neg</td>
+              <td><span class="pdat">file</span></td>
+              <td>The name of a file containing control sequences in <a href="fasta-format.html">FASTA format</a>.
+		  The control sequences must be in the same sequence alphabet as the primary sequences.
+              </td>
+              <td>If the objective function requires control sequences and none are
+		  provided, MEME creates a set of control sequences by shuffling a copy
+		  of each primary sequence while preserving the frequencies of k-mers. 
+              <td>
+            </tr>
+            <tr>
+              <td class="popt">-shuf</td><td></td>
+              <td>Preserve the frequencies of words of this size when shuffling primary sequences
+		  to create control sequences.
+              <td>MEME preserves the frequencies of words of length 2.
+              <td>
+            </tr>
+            <tr>
+              <td class="popt">-hsfrac</td>
+              <td><span class="pdat">hsfrac</span></td>
+              <td>The minimum fraction of the primary sequences that will be held out for
+		  estimating the width, number of sites and significance of motifs
+		  for certain objective functions (see above).  A larger fraction of the
+		  primary sequences may be held out if the size of the primary
+		  sequences exceeds the value specified using the <span class="popt">-maxsize</span>
+		  option.
+              </td>
+              <td>MEME reserves 0.5 (50%) of the primary sequences for these purposes
+		  for objective functions that require holdout set(s).
+              <td>
+            </tr>
+            <tr>
+              <td class="popt">-cefrac</td>
+              <td><span class="pdat">cefrac</span></td>
+              <td>The size of the central region (as a fraction of sequence length) that
+		  MEME uses for computing central enrichment of motifs when the 
+		  central enrichment objective function 
+		  (<span class="popt">-objfun</span> <span class="pdat">ce</span>)
+		  is specified.
+              </td>
+              <td>MEME uses a central region consisting of the middle 0.25 (25%) of 
+		  each sequence with the central enrichment objective function.
+              <td>
+            </tr>
+          </tbody>
+
+          <tbody>
+            <tr>
               <th colspan="4">Alphabet</th>
             </tr>
             <tr>
               <td class="popt">-dna</td><td></td>
-              <td>MEME will expect that the sequences use the DNA alphabet. This
+              <td>MEME will expect that primary and control sequences use the DNA alphabet. This
                 means that the sequence may contain the letters
                 "<code>ACGT</code>" and the ambiguous letters
                 "<code>BDHKMNRSVWY*-</code>". All ambiguous characters will be
@@ -128,7 +261,7 @@
             </tr>
             <tr>
               <td class="popt">-rna</td><td></td>
-              <td>MEME will expect that the sequences use the RNA alphabet. This
+              <td>MEME will expect that primary and control sequences use the RNA alphabet. This
                 means that the sequence may contain the letters
                 "<code>ACGU</code>" and the ambiguous letters
                 "<code>BDHKMNRSVWY*-</code>". All ambiguous characters will be
@@ -138,7 +271,7 @@
             </tr>
             <tr>
               <td class="popt">-protein</td><td></td>
-              <td>MEME will expect that the sequences use the protein alphabet.
+              <td>MEME will expect that primary and control sequences use the protein alphabet.
                 This means that the sequence may contain the letters
                 "<code>ACDEFGHIKLMNPQRSTVWY</code>" and the ambiguous letters
                 "<code>BUXZ*-</code>". All ambiguous letters will be treated as
@@ -147,7 +280,7 @@
             </tr>
             <tr>
               <td class="popt">-alph</td><td><span class="pdat">file</span></td>
-              <td>MEME will expect that the sequences use the <a
+              <td>MEME will expect that primary and control sequences use the <a
                   href="alphabet-format.html">alphabet defintion</a> in the
                 <span class="pdat">file</span>.
                 All ambiguous letters will be treated as unknown.
@@ -173,7 +306,7 @@
                     <td>MEME assumes that each sequence in the dataset contains
                       exactly one occurrence of each motif. This option is the
                       fastest and most sensitive but the motifs returned by MEME
-                      may be "blurry" if any of the sequences is missing 
+                      may be "blurry" if any of the primary sequences is missing 
                       them.</td>
                   </tr>
                   <tr>
@@ -185,7 +318,7 @@
                       accurate than using the first option. This option takes
                       more computer time than the first option (about twice as
                       much) and is slightly less sensitive to weak motifs
-                      present in all of the sequences.</td>
+                      present in all of the primary sequences.</td>
                   </tr>
                   <tr>
                     <td><span class="pdat">anr</span></td><td>Any Number of Repetitions</td>
@@ -514,7 +647,7 @@
                 <a href="dmix-format.html">Dirichlet mixtures prior library</a>.</td>
               <td>
                 The default value of <span class="pdat">plib</span> depends on
-                the alphabet of the sequences.
+                the sequence alphabet.
                 <table class="light" style="width:100%">
                   <tr>
                     <th>Alphabet</th><th><span class="pdat">plib</span></th>
@@ -572,7 +705,7 @@
                 </table>
               </td>
               <td>
-                The default mapping function depends on the alphabet of the sequences.
+                The default mapping function depends on the sequence alphabet.
                 <table class="dark" style="width:100%">
                   <tr>
                     <th>Alphabet</th><th>Mapping Function</th>
@@ -906,7 +1039,7 @@
           two motifs each of width less than or equal to 20. (Specifying
           <code>-maxw 20</code> makes MEME run faster since it does not have to
           consider motifs longer than 20.) Each motif is assumed to occur in
-          each of the sequences because the OOPS model is specified.</p>
+          each of the primary sequences because the OOPS model is specified.</p>
           </li>
 
           <li>

@@ -1501,7 +1501,7 @@ void print_command_summary(
   }
   fprintf(outfile,
     "\n"
-    "sample: seed=     %8d    ctfrac=   %8g    maxwords= %8d\n"
+    "sample: seed=     %8d    hsfrac=   %8g    maxwords= %8d\n"
     "        maxsize=  %8d    csites=   %8d\n",
     dataset->seed, dataset->ctfrac, dataset->max_words, 
     dataset->max_size, dataset->classic_max_nsites
@@ -1925,7 +1925,7 @@ static void print_meme_model_xml(
     "<num_sequences>%d</num_sequences>\n"
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
-    "<ctfrac>%g</ctfrac>\n"
+    "<hsfrac>%g</hsfrac>\n"
     "<maxwords>%d</maxwords>\n"
     "<maxsize>%d</maxsize>\n"
     "<csites>%d</csites>\n",

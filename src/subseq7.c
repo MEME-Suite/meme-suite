@@ -604,7 +604,7 @@ static void init_theta_1(
 	of nsites0 and save the alignments with the lowest
         product of p-values of log likelihood ratio (classic)
         or highest LLR (non-classic) of the columns.
-	Saves LLR or (-log_pop if classic and not use_llr) 
+	Saves LLR or (-log_pop if classic and not use_markov_llr) 
         as the score for the start.
 
 	If objective function is central enrichment (CE)
@@ -751,7 +751,8 @@ int align_top_subsequences(
 	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
 
 	// Set the score depending on objective function.
-	if (objfun!=Classic || dataset->use_llr || dataset->use_markov_llr) {
+	//if (objfun!=Classic || dataset->use_llr || dataset->use_markov_llr) {
+	if (objfun!=Classic || dataset->use_markov_llr) {
 	  // Using llr instead of pop:
 	  score -= col_scores[i] = llr;
 	} else {

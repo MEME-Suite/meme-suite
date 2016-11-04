@@ -40,7 +40,6 @@ static char *datafile = NULL; // positive examples
 static char *sf = NULL; // name to print for datafile 
 static char *negfile = NULL; // negative examples 
 static char *obj = "classic"; // objective function 
-static BOOLEAN use_llr = FALSE; // use POP for starts in Classic mode
 static BOOLEAN use_markov_llr = FALSE; // use Markov likelihood ratio for starts in other modes
 static char *stat = "mhg"; // statistical test
 static char *bfile = NULL; // use default background Markov model file 
@@ -129,7 +128,7 @@ static void init_meme_background (
   char *bfile, // background model file 
   BOOLEAN rc, // average reverse comps 
   DATASET *dataset, // the dataset 
-  char *seqfile
+  char *seqfile	// name of a sequence file (required)
 )
 {
   int i, j;
@@ -144,7 +143,7 @@ static void init_meme_background (
     // read in background model
     //order = -1; // get the highest order available
     back = load_markov_model(dataset->alph, &order, bfile);
-  } else if (seqfile && order != -1) {	// -markov_order given
+  } else if (order != -1) {		// -markov_order given
     char cmd[100]; 
     char template[100]; sprintf(template, "/tmp/bfile.XXXXXX");
     tmp_bfile = mktemp(template);
@@ -171,7 +170,7 @@ static void init_meme_background (
     //sprintf(cmd, "echo tmp_bfile=%s; cat %s\n", tmp_bfile, tmp_bfile); system(cmd);
     back = load_markov_model(dataset->alph, &order, tmp_bfile);
     sprintf(cmd, "rm -f %s\n", tmp_bfile); system(cmd);
-  } else {
+  } else {			// not -bfile and not -markov_order (old way)
     // use dataset frequencies + 1 as background model
     double *res_freq, wtr;
     int alen_core;
@@ -317,21 +316,22 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(1, objfun, classic|nc|smhg|cv|nz|ll|spop|snc|ce|cd, \tobjective function (default: classic),
+     DATA_OPTN(1, objfun, classic|hs|smhg|ce, \tobjective function (default: classic),
        obj = _OPTION_);
-     FLAG_OPTN(EXP, use_llr, \t\tuse LLR in search for starts in classic mode,
-       use_llr = TRUE);
+     DATA_OPTN(1, test, mhg|mrs|msn, \ths/smhg statistical test type (default: mhg),
+       stat = _OPTION_);
      FLAG_OPTN(1, use_markov, \t\tuse Markov LLR in search for starts,
        use_markov_llr = TRUE);
-     DATA_OPTN(1, test, mhg|mrs|msn, \tstatistical test type (default: mhg),
-       stat = _OPTION_);
      DATA_OPTN(1, neg, <negdataset>,
-       \tfile containing negative example sequences, negfile = _OPTION_);
-     DATA_OPTN(1, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling,
+       \tfile containing control sequences, negfile = _OPTION_);
+     DATA_OPTN(1, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling (default: 2),
        kmer = atoi(_OPTION_));
-     DATA_OPTN(1, ctfrac, <ctfrac>, \tfraction of control sequences to use,
+     DATA_OPTN(1, hsfrac, <hsfrac>, \tfraction of primary sequences in holdout set \n\t\t\t\t(default: 0.5),
        ctfrac= atof(_OPTION_));
-     DATA_OPTN(1, cefrac, <cefrac>, \tfraction sequence length for central region for CE/CD,
+//FIXME: remove this option
+     DATA_OPTN(2, ctfrac, <ctfrac>, \tfraction of control sequences to use \n\t\t\t\t(default: 0.5),
+       ctfrac= atof(_OPTION_));
+     DATA_OPTN(1, cefrac, <cefrac>, \tfraction sequence length for CE region \n\t\t\t\t(default: 0.25),
        cefrac= atof(_OPTION_));
      DATA_OPTN(1, o, <output dir>,
       \tname of directory for output files\n\t\t\t\twill not replace existing directory,
@@ -423,11 +423,11 @@ void init_meme(
        print_pllr = TRUE);
      DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size for EM in characters,
        maxsize = atoi(_OPTION_));
-     DATA_OPTN(1, csites, <csites>, \tmaximum number of sites for EM in Classic and NC modes,
+     DATA_OPTN(1, csites, <csites>, \tmaximum number of sites for EM in Classic mode,
        classic_max_nsites = atoi(_OPTION_));
      DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers for shuffling and \n\t\t\t\tsampling,
        seed = atoi(_OPTION_));
-     FLAG_OPTN(1,brief, \t\tomit large tables of sites and sequences in .txt output,
+     FLAG_OPTN(1,brief, \t\tomit sites and sequence tables in .txt output,
        brief = TRUE);
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
        NO_STATUS = TRUE);
@@ -527,7 +527,7 @@ void init_meme(
     objfun = SmHG;
   } else if (!strcmp(obj, "nz")) {
     objfun = NZ;
-  } else if (!strcmp(obj, "cv")) {
+  } else if (!strcmp(obj, "hs") || !strcmp(obj, "cv")) {
     objfun = CV;
   } else if (!strcmp(obj, "ll")) {
     objfun = LL;
@@ -1256,7 +1256,6 @@ void init_meme(
   copy_model(model, best_model, alph);
 
  // put meme parameters in dataset 
-  dataset->use_llr = use_llr;
   dataset->use_markov_llr = use_markov_llr;
   dataset->priors = priors;
   dataset->p_point = p_point;

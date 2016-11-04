@@ -201,13 +201,13 @@ static int get_best_nsites(
      log_pop or LLR function on each alignment with nsites in [min_nsites,max_nsites]
   */
   // NOTE: If not Classic, I think this call is only needed to get the LLR.
-  BOOLEAN orig_use_llr = dataset->use_llr;	// What to compute on alignment?
+  //BOOLEAN orig_use_llr = dataset->use_llr;	// What to compute on alignment?
   BOOLEAN orig_use_markov_llr = dataset->use_markov_llr;
-  dataset->use_llr = FALSE;			// Causes log_pop to be used in Classic mode.
+  //dataset->use_llr = FALSE;			// Causes log_pop to be used in Classic mode.
   dataset->use_markov_llr = FALSE;		// Causes log_pop to be used in Classic mode.
   (void) align_top_subsequences(mtype, w, dataset, 0, 0, 0, 0, n_nsites, 
     n_maxima, maxima, col_scores, s_points);
-  dataset->use_llr = orig_use_llr;		// Restore setting.
+  //dataset->use_llr = orig_use_llr;		// Restore setting.
   dataset->use_markov_llr = orig_use_markov_llr;// Restore setting.
 
   // Set up parameters for CE (not really needed for CD).
@@ -252,8 +252,6 @@ static int get_best_nsites(
 	int n_successes = model->maxima[N-1].in_region;	// Round down (weighted) number of sites in central region.
 	double p_success = ce_success_prob;
 	log_pv = log_betai(n_successes, n_trials - n_successes + 1, p_success);
-//FIXME
-//fprintf(stdout, "i %d n_trials %d n_successes %d p %f pvalue %g\n", i, n_trials, n_successes, p_success, exp(log_pv));
       }
       RND(log_pv, RNDDIG, log_pv);
       log_ev = log_pv;				// Not real E-value.

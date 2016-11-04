@@ -200,7 +200,7 @@ sub handle_settings {
   $wr->num_prop("maxwords", $settings{maxwords});
   $wr->num_prop("maxsize", $settings{maxsize});
   $wr->num_prop("csites", $settings{csites});
-  $wr->num_prop("ctfrac", $settings{ctfrac});
+  $wr->num_prop("hsfrac", $settings{hsfrac});
   # EM algorithm
   $wr->str_prop("prior", $settings{prior});
   $wr->num_prop("b", $settings{beta});

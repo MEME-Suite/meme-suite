@@ -64,7 +64,7 @@ enum parser_state {
   PS_IN_NUM_POSITIONS,
   PS_IN_SEED,
   PS_IN_SEQFRAC,
-  PS_IN_CTFRAC,
+  PS_IN_HSFRAC,
   PS_IN_MAXWORDS,
   PS_IN_MAXSIZE,
   PS_IN_CSITES,
@@ -367,7 +367,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_MAXWORDS, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAXSIZE, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_CSITES, ES_ZERO_OR_ONE);
-  meme_push_es(ps, PS_IN_CTFRAC, ES_ZERO_OR_ONE);
+  meme_push_es(ps, PS_IN_HSFRAC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_SEQFRAC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_SEED, ES_ONCE);
   meme_push_es(ps, PS_IN_NUM_POSITIONS, ES_ONCE);
@@ -952,15 +952,15 @@ static void end_ele_seqfrac(PS_T *ps) {
 }
 
 /*****************************************************************************
- * MEME > model > /ctfrac
+ * MEME > model > /hsfrac
  ****************************************************************************/
-static void end_ele_ctfrac(PS_T *ps) {
-  double ctfrac;
-  if (ld_double(ps->characters.buffer, &ctfrac)) {
-    error(ps, "Couldn't parse ctfrac from \"%s\"\n", ps->characters.buffer);
+static void end_ele_hsfrac(PS_T *ps) {
+  double hsfrac;
+  if (ld_double(ps->characters.buffer, &hsfrac)) {
+    error(ps, "Couldn't parse hsfrac from \"%s\"\n", ps->characters.buffer);
   }
-  if (ps->callbacks->handle_ctfrac && ps->state != PS_ERROR) {
-    ps->callbacks->handle_ctfrac(ps->user_data, ctfrac);
+  if (ps->callbacks->handle_hsfrac && ps->state != PS_ERROR) {
+    ps->callbacks->handle_hsfrac(ps->user_data, hsfrac);
   }
 }
 
@@ -1701,7 +1701,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(num_positions, PS_IN_NUM_POSITIONS, ALL_BUT_SPACE);
         CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
         CHECK_START_ELE(seqfrac, PS_IN_SEQFRAC, ALL_BUT_SPACE);
-        CHECK_START_ELE(ctfrac, PS_IN_CTFRAC, ALL_BUT_SPACE);
+        CHECK_START_ELE(hsfrac, PS_IN_HSFRAC, ALL_BUT_SPACE);
         CHECK_START_ELE(maxwords, PS_IN_MAXWORDS, ALL_BUT_SPACE);
         CHECK_START_ELE(maxsize, PS_IN_MAXSIZE, ALL_BUT_SPACE);
         CHECK_START_ELE(csites, PS_IN_CSITES, ALL_BUT_SPACE);
@@ -1887,7 +1887,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(num_positions, end_ele_num_positions, PS_IN_NUM_POSITIONS, PS_IN_MODEL);
       DO_END_ELE(seed, end_ele_seed, PS_IN_SEED, PS_IN_MODEL);
       DO_END_ELE(seqfrac, end_ele_seqfrac, PS_IN_SEQFRAC, PS_IN_MODEL);
-      DO_END_ELE(ctfrac, end_ele_ctfrac, PS_IN_CTFRAC, PS_IN_MODEL);
+      DO_END_ELE(hsfrac, end_ele_hsfrac, PS_IN_HSFRAC, PS_IN_MODEL);
       DO_END_ELE(maxwords, end_ele_maxwords, PS_IN_MAXWORDS, PS_IN_MODEL);
       DO_END_ELE(maxsize, end_ele_maxsize, PS_IN_MAXSIZE, PS_IN_MODEL);
       DO_END_ELE(csites, end_ele_csites, PS_IN_CSITES, PS_IN_MODEL);

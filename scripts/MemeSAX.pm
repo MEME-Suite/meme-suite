@@ -68,7 +68,7 @@ my $ST_IN_MODEL = [
   &_struc_setting('num_sequences', $int_trim_re),
   &_struc_setting('num_positions', $int_trim_re),
   &_struc_setting('seed', qr/^\s*(\-?\d+)\s*$/),
-  &_struc_setting('ctfrac', $num_trim_re),
+  &_struc_setting('hsfrac', $num_trim_re),
   &_struc_setting('maxwords', qr/^\s*(\-?\d+)\s*$/),
   &_struc_setting('maxsize', $int_trim_re),
   &_struc_setting('csites', qr/^\s*(\-?\d+)\s*$/),
