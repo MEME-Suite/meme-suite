@@ -604,7 +604,7 @@ static void init_theta_1(
 	of nsites0 and save the alignments with the lowest
         product of p-values of log likelihood ratio (classic)
         or highest LLR (non-classic) of the columns.
-	Saves LLR or (-log_pop if classic and not use_markov_llr) 
+	Saves LLR or (-log_pop if classic and not use_llr) 
         as the score for the start.
 
 	If objective function is central enrichment (CE)
@@ -743,7 +743,7 @@ int align_top_subsequences(
 	RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
 
         // Select type of LLR to use: 0-order or higher order.
-        if (dataset->use_markov_llr) {
+        if (objfun!=Classic || dataset->use_llr) {
 	  llr = wN * ent;			// Pr(sites | alignment column)
         } else {
 	  llr *= wN;				/* convert entropy to LLR */ 
@@ -751,8 +751,7 @@ int align_top_subsequences(
 	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
 
 	// Set the score depending on objective function.
-	//if (objfun!=Classic || dataset->use_llr || dataset->use_markov_llr) {
-	if (objfun!=Classic || dataset->use_markov_llr) {
+	if (objfun!=Classic || dataset->use_llr) {
 	  // Using llr instead of pop:
 	  score -= col_scores[i] = llr;
 	} else {
@@ -762,7 +761,7 @@ int align_top_subsequences(
       } /* position in site */
 
       // Finish computing LLR if using higher Markov background
-      if (dataset->use_markov_llr) {
+      if (objfun!=Classic || dataset->use_llr) {
         score += loglike0; 		// -1 * log [Pr(sites|alignment) / Pr(sites | Markov background)]
       }
 

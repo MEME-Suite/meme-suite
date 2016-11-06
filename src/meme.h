@@ -422,7 +422,6 @@ typedef struct Dataset {
                                    central s_points */
   BRANCH_PARAMS *branch_params; // The branching params requested by the user 
   bool use_llr; // use true LLR fn during search for starts, not POP 
-  bool use_markov_llr; // use true higher order LLR during search for starts, not LLR
   bool brief; 		// omit long tables of sites in .txt file
   bool print_heaps; // print seed heap after each branch round 
   bool print_pllr; // print the LLR of the aligned planted sites 

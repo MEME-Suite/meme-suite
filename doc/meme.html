@@ -186,17 +186,28 @@
 		  or selective multiple hypergeometric (<span class="popt">-objfun</span> <span class="pdat">smhg</span>).  
 		  The three options cause MEME to use the
 		  the multiple hypergeometric test (<span class="pdat">mhg</span>),
-		  the multiple sign test (<span class="pdat">mhg</span>),
+		  the multiple sign test (<span class="pdat">msn</span>),
 		  or the multiple rank-sum test (<span class="pdat">mrs</span>), respectively.
               </td>
               <td>MEME uses the multiple hypergeometric test with those objective functions.
+              <td>
+            </tr>
+            <tr>
+              <td class="popt">-use_llr</td>
+              <td></td>
+              <td>Use the log-likelihood ratio method rather than the original product-of-p-values method
+		  for evaluating EM starting points when the objective function is set to
+		  <span class="pdat">Classic</span>.
+              </td>
+              <td>The <span class="pdat">Classic</span> objective function uses the original
+		  product-of-p-values method for evaluating EM starting points.
               <td>
             </tr>
           </tbody>
 
           <tbody>
             <tr>
-              <th colspan="4">Control Sequences and Hold-out Set</th>
+              <th colspan="4">Control Sequences, Hold-out Set and Efficiency Control</th>
             </tr>
             <tr>
               <td class="popt">-neg</td>
@@ -225,8 +236,9 @@
 		  estimating the width, number of sites and significance of motifs
 		  for certain objective functions (see above).  A larger fraction of the
 		  primary sequences may be held out if the size of the primary
-		  sequences exceeds the value specified using the <span class="popt">-maxsize</span>
-		  option.
+		  sequences exceeds the value specified using the <span class="popt">-maxsize</span> option.
+		  Note that the letter frequencies in the final motifs reported by MEME are based 
+		  on <b>all</b> primary sequences, including those in the hold out set(s).
               </td>
               <td>MEME reserves 0.5 (50%) of the primary sequences for these purposes
 		  for objective functions that require holdout set(s).
@@ -244,6 +256,60 @@
               <td>MEME uses a central region consisting of the middle 0.25 (25%) of 
 		  each sequence with the central enrichment objective function.
               <td>
+            </tr>
+            <tr>
+              <td class="popt">-maxwords</td>
+              <td><span class="pdat">maxwords</span></td>
+	      <td>Maximum number of words to consider in the search for EM starting points.
+		  To reduce running time, if the total number of words of the shortest motif
+		  width in the primary sequences exceeds <span class="pdat">maxwords</span>,
+		  then MEME considers only the first <span class="pdat">maxwords</span> in
+		  the primary sequences as possible EM starting points.
+	  	  To ensure that the order of the primary sequences has no effect, the sequences are first ordered
+		  alphabetically (by sequence, not sequence ID) before the sample is chosen.
+	      </td>
+		  MEME tests all words in the primary sequences when choosing starting points
+		  for EM.
+	      <td>
+	      </td>
+            </tr>
+            <tr>
+              <td class="popt">-maxsize</td>
+              <td><span class="pdat">maxsize</span></td>
+              <td>Maximum portion of primary sequences (in characters) used in searching for motifs.
+		  To reduce running time, if the total size of the primary sequences exceeds 
+		  <span class="pdat">maxsize</span> characters, then the search for motifs is performed on a random
+		  sample of the primary sequences of (approximately) size <span class="pdat">maxsize</span>. 
+		  Note that the letter frequencies in the final motifs reported by MEME are based 
+		  on <b>all</b> primary sequences, including those in the hold out set(s).
+	  	  To ensure that the order of the primary sequences has no effect, the sequences are first ordered
+		  alphabetically (by sequence, not sequence ID) before the sample is chosen.
+              </td>
+              <td>MEME performs sampling if the primary sequences may more than 100000 characters.
+            </tr>
+            <tr>
+              <td class="popt">-csites</td>
+              <td><span class="pdat">csites</span></td>
+              <td>Maximum number of sites allowed in <b>Classic</b> mode
+                  (<span class="popt">-objfun</span> <span class="pdat">classic</span>).
+                  To reduce running time, if the total number of primary sequences exceeds
+		  this value with sequence models <span class="pdat">oops</span> and <span class="pdat">zoops</span>,
+		  then the search for motifs is performed on a random sample of the primary sequences
+		  of (approximately) <span class="pdat">csites</span> sequences. 
+		  If the sequence model is <span class="pdat">anr</span>, sampling is not done, but 
+		  the maximum number of sites a motif may have is limited to <span class="pdat">csites</span>.
+              </td>
+              <td> MEME performs sampling if there are more than 1000 primary sequences 
+		  (sequence models <span class="pdat">oops</span> and <span class="pdat">zoops</span>), or
+		  limits the total number of sites per motif to 1000 (<span class="pdat">anr</span>).
+	  	  This option has no effect unless the objective function is <b>Classic</b>.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-seed</td>
+              <td><span class="pdat">seed</span></td>
+	      <td>Random seed for shuffling and sampling sequences (see above).</td>
+	      <td>MEME uses a random seed of 0.</td>
             </tr>
           </tbody>
 
@@ -290,6 +356,30 @@
               <td>MEME assumes that the sequences are protein.</td>
             </tr>
           </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Strands &amp; Palindromes</th>
+            </tr>
+            <tr>
+              <td class="popt">-revcomp</td><td></td>
+              <td>Consider both the given strand and the reverse complement
+                strand when searching for motifs in a complementable alphabet (ie DNA).</td>
+              <td>MEME searches for motifs of complementable alphabets on the given strand only.</td>
+            </tr>
+            <tr>
+              <td class="popt">-pal</td><td></td>
+              <td>This causes MEME to only look for palindromes in complementable datasets.
+                During EM, MEME will average the letter frequencies in complementary columns of
+                the motif (PSPM) together. For instance, if the width of the
+                motif is 10, columns 1 and 10, 2 and 9, 3 and 8, etc., are
+                averaged together. For DNA the averaging would combines the
+                frequency of A in one column with T in the other,
+                and the frequency of C in one column with G in the other.</td>
+              <td>MEME does not average the letter frequencies in complementary columns of motifs.</td>
+            </tr>
+          </tbody>
+
 
           <tbody>
             <tr>
@@ -485,21 +575,37 @@
             </tr>
             <tr>
               <td class="popt">-bfile</td><td><span class="pdat">bfile</span></td>
-              <td>The name of <a href="bfile-format.html">Markov background
-                  model</a> file.
+              <td>The name of <a href="bfile-format.html">Markov background model</a> file.
                 <p style="margin-bottom:0">The background model is used by MEME:</p>
                   <ol style="margin-top:0">
-                    <li>during EM as the "null mode",</li>
-                    <li>for calculating the log liklihood ratio of a motif,</li>
+                    <li>during EM as the "null model",</li>
+                    <li>for calculating the log likelihood ratio of a motif,</li>
                     <li>for calculating the significance (<i>E</i>-value) of a motif, and,</li>
                     <li>for creating the position-specific scoring matrix (log-odds matrix).</li>
                   </ol>
+		  If the <span class="popt">-markov_order</span> option is given (see below),
+		  MEME only reads the Markov model in <span class="pdat">bfile</span>
+		  up to the given order, ignoring higher order entries.
                   <p>Note that MEME uses only the 0-order portion (single letter
-                  frequencies) of the background model for purposes 3 and 4,
-                  but uses the full-order model for purposes 1 and 2, above.</p>
+                  frequencies) of the background model for purpose 4 for all objective
+		  functions other than <span class="pdat">Classic</span>, and for purposes
+		  3 and 4 when the objective function is <span class="pdat">Classic</span>.
               </td>
               <td>The 0-order background frequencies are determined from the
                 sequences.</td>
+            </tr>
+            <tr>
+              <td class="popt">-markov_order</td>
+              <td><span class="pdat">order</span></td>
+              <td>The (maximum) order of the Markov model to read from the background file 
+		  or to create from the primary sequences.
+		  If the <span class="popt">-bfile</span> option is not specified,
+		  MEME uses the <code>fasta-get-markov</code> program with a total
+		  pseudocount of 0.1 to create a Markov model from the primary sequences.
+              </td>
+              <td>MEME uses the 0-order Markov model from the background file, or
+		  creates one using an add-one prior from the primary sequences.
+              </td>
             </tr>
           </tbody>
 
@@ -515,29 +621,6 @@
                 a position-specific prior distribution on the location of motif
                 sites in sequence(s) in the input dataset.</td>
               <td>All motif sites are considered equally likely.</td>
-            </tr>
-          </tbody>
-
-          <tbody>
-            <tr>
-              <th colspan="4">Palindromes &amp; Strands</th>
-            </tr>
-            <tr>
-              <td class="popt">-revcomp</td><td></td>
-              <td>Consider both the given strand and the reverse complement
-                strand when searching for motifs in a complementable alphabet (ie DNA).</td>
-              <td>Search for motifs of complementable alphabets on the given strand only.</td>
-            </tr>
-            <tr>
-              <td class="popt">-pal</td><td></td>
-              <td>This causes MEME to only look for palindromes in complementable datasets.
-                MEME averages the letter frequencies in complementary columns of
-                the motif (PSPM) together. For instance, if the width of the
-                motif is 10, columns 1 and 10, 2 and 9, 3 and 8, etc., are
-                averaged together. For DNA the averaging would combines the
-                frequency of A in one column with T in the other,
-                and the frequency of C in one column with G in the other.</td>
-              <td>MEME won't specifically look for palindromes.</td>
             </tr>
           </tbody>
 
@@ -774,14 +857,6 @@
           <tbody>
             <tr>
               <th colspan="4">Misc</th>
-            </tr>
-            <tr>
-              <td class="popt">-maxsize</td><td><span class="pdat">max size</span></td>
-              <td>Maximum allowed dataset size (in characters).</td>
-              <td>Maximum allowed dataset size 100000 characters.  Note that the default maximum
-                size exists to warn users that their dataset is possibly too
-                large to process in a reasonable time so please consider
-                carefully before increasing this value.</td>
             </tr>
             <tr>
               <td class="popt">-brief</td><td></td>
