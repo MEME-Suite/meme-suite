@@ -183,7 +183,7 @@ static void init_meme_background (
       // adjust residue frequencies with add-one prior to avoid 0s
       // and round to avoid system dependencies
       //set_array_item(i, (((res_freq[i] * wtr) + 1) / (wtr + alen_core)), back);
-      double f; 
+      double f;
       RND(((res_freq[i] * wtr) + 1) / (wtr + alen_core), 8, f);
       set_array_item(i, f, back);
     }

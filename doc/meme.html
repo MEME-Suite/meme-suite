@@ -211,7 +211,7 @@
             </tr>
             <tr>
               <td class="popt">-neg</td>
-              <td><span class="pdat">file</span></td>
+              <td><span class="pdat">control sequences</span></td>
               <td>The name of a file containing control sequences in <a href="fasta-format.html">FASTA format</a>.
 		  The control sequences must be in the same sequence alphabet as the primary sequences.
               </td>
@@ -268,9 +268,9 @@
 	  	  To ensure that the order of the primary sequences has no effect, the sequences are first ordered
 		  alphabetically (by sequence, not sequence ID) before the sample is chosen.
 	      </td>
+	      <td>
 		  MEME tests all words in the primary sequences when choosing starting points
 		  for EM.
-	      <td>
 	      </td>
             </tr>
             <tr>
@@ -347,7 +347,7 @@
               <td>MEME assumes that the sequences are protein.</td>
             </tr>
             <tr>
-              <td class="popt">-alph</td><td><span class="pdat">file</span></td>
+              <td class="popt">-alph</td><td><span class="pdat">alphabet file</span></td>
               <td>MEME will expect that primary and control sequences use the <a
                   href="alphabet-format.html">alphabet defintion</a> in the
                 <span class="pdat">file</span>.
@@ -406,7 +406,7 @@
                     <td>MEME assumes that each sequence may contain at most one
                       occurrence of each motif. This option is useful when you
                       suspect that some motifs may be missing from some of the
-                      sequences. In that case, the motifs found will be more
+                      primary sequences. In that case, the motifs found will be more
                       accurate than using the first option. This option takes
                       more computer time than the first option (about twice as
                       much) and is slightly less sensitive to weak motifs
@@ -446,9 +446,9 @@
               <th colspan="4">Number of Motifs</th>
             </tr>
             <tr>
-              <td class="popt">-nmotifs</td><td><span class="pdat">n</span></td>
+              <td class="popt">-nmotifs</td><td><span class="pdat">nmotifs</span></td>
               <td>MEME will stop searching for motifs after finding
-                <span class="pdat">n</span> motifs.</td>
+                <span class="pdat">nmotifs</span> motifs.</td>
               <td>MEME will find 1 motif.</td>
             </tr>
             <tr>
@@ -473,39 +473,42 @@
               <th colspan="4">Number of Motif Occurrences</th>
             </tr>
             <tr>
-              <td class="popt">-nsites</td><td><span class="pdat">n</span></td>
+              <td class="popt">-nsites</td><td><span class="pdat">maxsites</span></td>
               <td>When the motif site distribution model allows, MEME will only
-                attempt to find motifs with <span class="pdat">n</span> sites.
+                attempt to find motifs with <span class="pdat">maxsites</span> sites.
                 Specifying this option is equalivent to setting the
                 <span class="popt">-minsites</span> and <span class="popt">-maxsites</span>
                 options to the same value.
                 When the distribution model is OOPS this is ignored and the
-                number of sites is set to the number of sequences.</td>
+                number of sites is set to the number of primary sequences.</td>
               <td>See the <span class="popt">-minsites</span> and
               <span class="popt">-maxsites</span> options for information on the
               default behaviour.</td>
             </tr>
             <tr>
-              <td class="popt">-minsites</td><td><span class="pdat">n</span></td>
+              <td class="popt">-minsites</td><td><span class="pdat">minsites</span></td>
               <td>When the motif site distribution model allows, MEME will attempt
-                to find motifs with at least <span class="pdat">n</span> sites.
+                to find motifs with at least <span class="pdat">minsites</span> sites.
                 When the distribution model is OOPS this is ignored and the
-                number of sites is set to the number of sequences.</td>
+                number of sites is set to the number of primary sequences.</td>
               <td>The minimum number of sites is set to 2 when it is not
                 otherwise defined by the use of the OOPS model or the
                 <span class="popt">-nsites</span> option.</td>
             </tr>
             <tr>
-              <td class="popt">-maxsites</td><td><span class="pdat">n</span></td>
+              <td class="popt">-maxsites</td><td><span class="pdat">maxsites</span></td>
               <td>When the motif site distribution model allows, MEME will attempt
-                to find motifs with at most <span class="pdat">n</span> sites.
+                to find motifs with at most <span class="pdat">maxsites</span> sites.
                 When the distribution model is OOPS this is ignored and the
-                number of sites is set to the number of sequences.</td>
+                number of sites is set to the number of primary sequences.</td>
               <td>When the site distribution model is ZOOPS this is set to the
-                number of sequences, however when it is ANR this is set to
+                number of primary sequences, however when it is ANR this is set to
                 <code style="white-space:nowrap">min(5 &times; 
-                  <span class="pdat">sequence count</span>, 600)</code>.</td>
-		<b>FIXME: Only true for Classic and NC.  Otherwise 5 x sequence couunt.</b>
+                  <span class="pdat">primary sequence count</span>, <span class="pdat">csites</span>)</code>
+		when the objective function is <b>Classic</b>, and it is set to
+                <code style="white-space:nowrap">5 &times; <span class="pdat">primary sequence count</span></code>
+		for the other objective functions.
+              </td>
             </tr>
             <tr>
               <td class="popt">-wnsites</td><td><span class="pdat">weight</span></td>
@@ -515,7 +518,7 @@
                 <span class="popt">-maxsites</span> options. It is a number in
                 the range [0..1). The closer to one it is, the stronger the bias
                 towards motifs with exactly the expected number of sites.</td>
-              <td>The weighting is set to 0.8 .</td>
+              <td>The weighting is set to 0.8.</td>
             </tr>
           </tbody>
 
@@ -530,22 +533,37 @@
               <span class="popt">-minw</span> and <span class="popt">-maxw</span>.</td>
             </tr>
             <tr>
-              <td class="popt">-minw</td><td><span class="pdat">min w</span></td>
-              <td>Search for motifs with a width &ge; <span class="pdat">min w</span>.
+              <td class="popt">-minw</td><td><span class="pdat">minw</span></td>
+              <td>Search for motifs with a width &ge; <span class="pdat">minw</span>.
                 </td>
               <td>Searches for motifs with a minimum width of 8.</td>
             </tr>
             <tr>
-              <td class="popt">-maxw</td><td><span class="pdat">max w</span></td>
-              <td>Search for motifs with a width &le; <span class="pdat">max w</span>.
+              <td class="popt">-maxw</td><td><span class="pdat">maxw</span></td>
+              <td>Search for motifs with a width &le; <span class="pdat">maxw</span>.
                 </td>
               <td>Searches for motifs with a maximum width of 50.</td>
+            <tr>
+              <td class="popt">-allw</td>
+	      <td></td>
+              <td>Find starting points for EM for each possible motif width
+		  from <span class="pdat">minw</span> to <span class="pdat">maxw</span>, 
+		  inclusive.  <b>Note:</b> Using this option with large
+		  motif width ranges will slow MEME substantially.
+                </td>
+              <td>MEME finds EM starting points only for widths in a geometric
+		  progression from <span class="pdat">minw</span> to <span class="pdat">maxw</span>
+		  and then refines the width of the motif after running EM.
+              </td>
             </tr>
             <tr>
               <td class="popt">-nomatrim</td><td></td>
-              <td>Do not <a href="#multiple_alignment_trimming">adjust motif
-                  width</a> using multiple alignments.</td>
-              <td>The motif is trimmed to avoid insertions and deletions.</td>
+              <td>Do not <a href="#multiple_alignment_trimming">adjust motif width</a> 
+		using multiple alignments.</td>
+              <td>With the <b>Classic</b> objective function, 
+		  the motif is trimmed to avoid insertions and deletions.
+		  <b>Note:</b> This is not done with the other objective functions,
+		  so this option has no effect with them.</td>
             </tr>
             <tr>
               <td class="popt">-wg</td><td><span class="pdat">wg</span></td>
@@ -571,7 +589,7 @@
 
           <tbody>
             <tr>
-              <th colspan="4">Background Model</th>
+              <th colspan="4">Background Sequence Model</th>
             </tr>
             <tr>
               <td class="popt">-bfile</td><td><span class="pdat">bfile</span></td>
@@ -591,7 +609,7 @@
 		  functions other than <span class="pdat">Classic</span>, and for purposes
 		  3 and 4 when the objective function is <span class="pdat">Classic</span>.
               </td>
-              <td>The 0-order background frequencies are determined from the
+              <td>The 0-order background frequencies are determined from the primary
                 sequences.</td>
             </tr>
             <tr>
@@ -604,7 +622,7 @@
 		  pseudocount of 0.1 to create a Markov model from the primary sequences.
               </td>
               <td>MEME uses the 0-order Markov model from the background file, or
-		  creates one using an add-one prior from the primary sequences.
+		  creates a 0-order Markov model using an add-one prior from the primary sequences.
               </td>
             </tr>
           </tbody>
@@ -629,9 +647,9 @@
               <th colspan="4">EM Algorithm</th>
             </tr>
             <tr>
-              <td class="popt">-maxiter</td><td><span class="pdat">max iter</span></td>
+              <td class="popt">-maxiter</td><td><span class="pdat">maxiter</span></td>
               <td>The number of iterations of EM to run from any starting point.
-                EM is run for <span class="pdat">max iter</span> iterations or
+                EM is run for <span class="pdat">maxiter</span> iterations or
                 until convergence (see <span class="popt">-distance</span>,
                 below) from each starting point.</td>
               <td>MEME will use a maximum of 50 EM iterations from any starting point.</td>
@@ -869,9 +887,10 @@
               <td>Print minimal status messages to terminal.</td>
             </tr>
             <tr>
-              <td class="popt">-p</td><td><span class="pdat">np</span></td>
+              <td class="popt">-p</td><td>
+              <span class="pdat">np</span></td>
               <td>Use faster, parallel version of MEME with <span class="pdat">np</span> processors.
-                  The parameter <span class="pdat">np</span></td> may be an number or it 
+                  The parameter <span class="pdat">np</span> may be an number or it 
                   may be a quoted string <b>starting</b> with a number and followed by arguments
                   to the particular MPI run command for your installation (e.g., <code>mpirun</code>).</td>
               <td>Use a single processor.</td>
@@ -899,6 +918,77 @@
           </tbody>
 
         </table>
+      </div>
+      <h3 id="objective_function">MEME algorithm overview</h3>
+      <div class="indent">
+      <div class="indent">
+        <p>MEME searches for motifs in a four step process: 
+	  <ol>
+	    <li>Search for starting points. 
+            <li>Expectation Maximization (EM). 
+	    <li>Motif Refinement. 
+	    <li>Motif Erasing.
+          </ol>
+	First, MEME searches for words in the primary sequences that are likely to
+	be good starting points for (EM). Second, MEME runs EM to convergence from each such starting point.
+	Third, after EM converges, MEME refines the width and depth (number of sites) of the motif.
+	Finally, MEME performs a "soft" erase procedure that essentially erases all the
+	sites of the best motif found proportional to the certainty that the site is real.
+	MEME repeats the above four steps to find subsequent motifs until a stopping criterion
+	is met, as specified in the "Number of Motifs" section above.
+        </p>
+        <p><b>Search for starting points.</b>
+	The search for starting points is over words that occur in the primary sequences.
+	The search tests words in a geometric progression of widths from 
+	<span class="pdat">minw</span> to <span class="pdat">maxw</span>, inclusive.
+	Each candidate word is tested for its likelihood as a good starting point for EM
+	for finding a motif with (approximately) a given number of sites, testing
+	separately for each value of <span class="pdat">nsites</span>
+        in a geometric progression from
+	<span class="pdat">minsites</span> to <span class="pdat">maxsites</span>, inclusive.
+        Starting points are scored by using them for one iteration of EM to produce an initial motif, and then
+	scoring the resulting motif using an objective function.  When the objective
+	function is <b>Classic</b>, the score is an estimate of the <i>E</i>-value of the information content 
+	of initial motif.  For all other objective functions, starting points are scored using
+	the likelihood ratio of the sites predicted by the initial motif: the probability of the
+	predicted sites given the motif divided by the probability of the sites given the (possibly higher-order)
+	background sequence model.  MEME uses the highest scoring candidate word for each combination
+	of width and number of sites tested to as a starting point from which to initialize EM.
+        </p>
+        <p><b>Expectation Maximization.</b>
+	The EM algorithm is used to generate motif models that are optimal with respect to the
+	primary sequences in a maximum likelihood sense.  EM is prone to getting stuck in local optima,
+	so it is important to start it from several good, initial motif models.
+	Thus, MEME converts each candidate starting point to an initial motif model and runs EM
+	to convergence.
+        </p>
+        <p><b>Motif Refinement.</b>
+	MEME subjects each motif found by EM to further refinement using the selected objective
+	function, selecting the as the final motif the one with the best value of the objective function.  
+	This refinement is over both the width and depth (number of sites) of the motif.
+	To compute the objective function on a motif, MEME predicts all possible sites using
+	the motif, sorts them, and then applies the objective function to the sorted sites.
+	With the <b>Classic</b> objective function, MEME tests all possible sub-motifs consisting
+	of consecutive columns of the motif in this way.  With the <b>SmHG</b> objective function,
+	trims the motif to a single width by
+	masking all but the highest <code>nkeep</code> columns (setting them to the background
+	frequencies), where <code>nkeep = max(6, 6 + floor(width-6/3)</code>.
+	With all other objective functions, MEME uses a greedy search over sub-motifs with high information content.
+	First, it sorts the columns of the motif by information content.  Then MEME tests the sub-motifs spanned
+	by the first 2, 3, ... etc. columns.  Consequently, if the first and last motif columns have the highest 
+	information content, only the original motif is tested.  
+	With the <b>Classic</b> objective
+	function, MEME also further shortens each candidate submotif using a procedure that minimizes
+	the number of gaps in a multiple alignment of the motifs sites.
+        </p>
+        <p><b>Motif Erasing.</b>
+	To enable EM to find additional motifs, MEME "erases" the predicted sites of the last
+	motif found.  This is done in a "soft" fashion by adjusting a weight associated each position
+	in the primary sequences, reducing it in proporition to its likelihood as the the start of
+	a site for the motif.  These weights are used when computing the scores of both starting points
+	and final motifs, and a low weight causes a sequence position to be less likely to be
+	chosen as a starting point and reduces its contribution to the motif model during EM.
+        </p>
       </div>
 
       <h3 id="objective_function">Motif Objective Function</h3>
@@ -980,7 +1070,7 @@
 
         <p>The pairwise alignments are then combined and the method determines
         the widest section of the motif with no insertions or deletions. If this
-        alignment is shorter than <span class="pdat">min w</span>, it tries to
+        alignment is shorter than <span class="pdat">minw</span>, it tries to
         find an alignment allowing up to one insertion/deletion per motif column.
         This continues (allowing up to 2, 3 ... insertions/deletions per motif
         column) until an alignment of width at least <span class="pdat">min
@@ -1031,15 +1121,14 @@
         sequences. Datasets with more than 1000 input sequences in OOPS mode
         or 1000+ sites in ZOOPS and ANR mode are intractable in terms
         of run time. For example, on a 3 GHz CPU, initialization of the
-        <i>p</i>-value table takes about 10 min for 1000 sites/sequences in OOPS,
+        <i>p</i>-value table takes about 10 minutes for 1000 sites/sequences in OOPS,
         about a day for 5000 sites, and about 1 week for 10,000 sites. Then
         the quadratic run time with respect to the total number of characters
         kicks in next.</p>
-	<b>FIXME: Update this for new objective functions.</b>
 
         <p>MEME's run time is <b>quadratic</b> with respect to the number of 
         characters. So when the input dataset size doubles, the run time
-        quadruples. If a 30,000 character dataset takes 15 min on a single
+        quadruples. If a 30,000 character dataset takes 15 minutes on a single
         cpu, a 30,000,000 character dataset would take 1 million times longer
         (N squared), or roughly 250,000 CPU hours, or 28.5 CPU years.</p>
 
@@ -1128,8 +1217,8 @@
           in each sequence. This dataset contains motifs with multiple repeats
           of motifs in each sequence. This example is fairly time consuming due
           to the fact that the time required to initialize the motif probability
-          tables is proportional to <span class="pdat">max width</span> &times;
-          <span class="pdat">max sites</code>.</p>
+          tables is proportional to <span class="pdat">maxw</span> &times;
+          <span class="pdat">maxsites</code>.</p>
           </li>
 
           <li>
@@ -1141,7 +1230,7 @@
           motifs to be <b>exactly</b> ten letters wide. This example is much faster
           because, since only one width is considered, the time to build the
           motif probability tables is only proportional to
-          <span class="pdat">max sites</span>.</p>
+          <span class="pdat">maxsites</span>.</p>
           </li>
 
           <li>
