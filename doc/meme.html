@@ -22,7 +22,7 @@
     <div class="prog_logo">
       <img src="images/meme_icon.png" alt="MEME Logo">
       <h1>MEME</h1>
-      <h2>Multiple Em for Motif Elicitation</h2>
+      <h2>Multiple EM for Motif Elicitation</h2>
     </div>
 
     <div style='display:inline' id='man_web_button'>
@@ -238,7 +238,7 @@
 		  primary sequences may be held out if the size of the primary
 		  sequences exceeds the value specified using the <span class="popt">-maxsize</span> option.
 		  Note that the letter frequencies in the final motifs reported by MEME are based 
-		  on <b>all</b> primary sequences, including those in the hold out set(s).
+		  on <b>all</b> primary sequences, including those in the holdout set(s).
               </td>
               <td>MEME reserves 0.5 (50%) of the primary sequences for these purposes
 		  for objective functions that require holdout set(s).
@@ -281,7 +281,7 @@
 		  <span class="pdat">maxsize</span> characters, then the search for motifs is performed on a random
 		  sample of the primary sequences of (approximately) size <span class="pdat">maxsize</span>. 
 		  Note that the letter frequencies in the final motifs reported by MEME are based 
-		  on <b>all</b> primary sequences, including those in the hold out set(s).
+		  on <b>all</b> primary sequences, including those in the holdout set(s).
 	  	  To ensure that the order of the primary sequences has no effect, the sequences are first ordered
 		  alphabetically (by sequence, not sequence ID) before the sample is chosen.
               </td>
@@ -930,7 +930,7 @@
 	    <li>Motif Erasing.
           </ol>
 	First, MEME searches for words in the primary sequences that are likely to
-	be good starting points for (EM). Second, MEME runs EM to convergence from each such starting point.
+	be good starting points for EM. Second, MEME runs EM to convergence from each such starting point.
 	Third, after EM converges, MEME refines the width and depth (number of sites) of the motif.
 	Finally, MEME performs a "soft" erase procedure that essentially erases all the
 	sites of the best motif found proportional to the certainty that the site is real.
@@ -993,23 +993,47 @@
 
       <h3 id="objective_function">Motif Objective Function</h3>
       <div class="indent">
-        <p>MEME uses an objective function on motifs to select the "best" motif.
-        The objective function is based on the statistical significance of the
-        log likelihood ratio (LLR) of the occurrences of the motif. The
-        <i>E</i>-value of the motif is an estimate of the number of motifs (with
+        <p>MEME uses an objective function on motifs when refining a motif, and
+	to select the "best" motif from among all the refined motifs obtained from
+	different starting points for EM.
+	MEME supports several choices of objective function, which are described
+	above under the <span class="popt">-objfun</span> option.  
+	Each of the objective functions is based on the significance
+	(<i>E</i>-value) of the motif according to a statistical test.
+        </p>
+        <p>
+        The <b>Classic</b> objective function is based on the statistical significance of the
+        log likelihood ratio (LLR) of the occurrences of the motif. 
+	The <i>E</i>-value of the motif is an estimate of the number of motifs (with
         the same width and number of occurrences) that would have equal or
         higher log likelihood ratio if the input sequences had been
         generated randomly according to the (0-order portion of the) background
-        model.</p>
-
-        <p>MEME searches for the motif with the smallest <i>E</i>-value. It
-        searches over different motif widths, numbers of occurrences, and
-        positions in the input sequences for the motif occurrences. The user may
-        limit the range of motif widths and number of occurrences that MEME
-        tries. In addition, MEME trims the motif (using a dynamic programming
-        multiple alignment) to eliminate any positions where there is a gap in
-        any of the occurrences.</p>
-
+        model. An approximate algorithm is used to estimate the probability of the
+	observed (or better) LLR, and this <i>p</i>-value is then multiplied
+	by an estimate of the number of possible motifs to give the <i>E</i>-value.
+        </p>
+	<p>The <b>HS</b> and <b>SmHG</b> objective functions are based on the
+	ability of the motif to discriminate predicted sites in the primary sequences
+	from those in the control sequences.  The motif is used to predict sites
+	in primary sequences and in a held-out set of sequences.  The sites are
+	sorted by their likelihood ratio scores.  A statistical test is then
+	applied to the sites in the sored list above and below each possible score threshold.
+	The best <i>p</i>-value among the tests is then multiplied by the total
+	number of motifs and thresholds tested to give the <i>E</i>-value of the
+	final motif.
+        </p>
+        <p>
+	The <b>CE</b> objective function is based on the central enrichment of motif
+	in the central region of the (equal-length) primary sequences.  
+	case, the motif is used to predict sites in each of the primary sequences,
+	and the sites are sorted by their likelihood ratio scores. The sign
+	test is then applied to the sites in the sored list above and 
+	below each possible score threshold.  The best <i>p</i>-value among the 
+	tests is then multiplied by the total number of motifs and thresholds tested 
+	to give the <i>E</i>-value of the final motif.
+        </p>
+        
+<!--
         <p>The log likelihood ratio of a motif is
         <code>llr = log (Pr(sites | motif) / Pr(sites | back))</code> and is a
         measure of how different the sites are from the background model.
@@ -1019,10 +1043,9 @@
         of the occurrences given the background model. The background model is
         an <a href="bfile-format.html">n-order Markov model</a>. By default,
         it is a 0-order model consisting of the frequencies of the letters in
-        the input sequences. A different 0-order Markov model or higher order
-        Markov models can be specified to MEME using the
+        the input sequences. A different 0-order Markov model or a higher-order
+        Markov model can be specified to MEME using the
         <span class="popt">-bfile</span> option.</p>
-
         <p>The <i>E</i>-value reported by MEME is actually an approximation of
         the <i>E</i>-value of the log likelihood ratio (an approximation is used
         because it is far more efficient to compute). The approximation is based
@@ -1048,6 +1071,7 @@
           number of possible different motifs of the given width and number of
           occurrences).</li>
         </ol>
+-->
 
         <p>MEME searches for motifs by performing Expectation Maximization (EM)
         on a motif model of a fixed width and using an initial estimate of the
@@ -1061,7 +1085,7 @@
 
       </div>
 
-      <h3 id="multiple_alignment_trimming">Multiple Alignment Trimming</h3>
+      <h3 id="multiple_alignment_trimming">Multiple Alignment Trimming (Classic objective function only)</h3>
       <div class="indent">
         <p>Once a candidate motif has been found the multiple alignment method
         performs a separate pairwise alignment of the site with the highest
@@ -1115,6 +1139,7 @@
 
       </div>
 
+<b>FIXME: update running time section to mention maxwords and maxsites and different objective functions.</b>
       <h3 id="running_time">Running time on large inputs</h3>
       <div class="indent">
         <p>MEME's running time is <b>cubic</b> with respect to the number of input
