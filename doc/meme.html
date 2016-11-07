@@ -169,6 +169,11 @@
 			using the sign test.  MEME reserves a subset of primary sequences for use in 
 			computing the statistical significance of the motif.
                         Motif enrichment is computed using the sign test.
+			This objective function is designed for use with sequences
+			from whole genome approaches such as ChIP-seq and CLIP-seq,
+			and the primary sequences should include adequate flanking
+			region around the expected motif sites--e.g., use sequences
+			of 500bp for ChIP-seq.
                     </td>
                   </tr>
                 </table>
@@ -1013,26 +1018,34 @@
 	by an estimate of the number of possible motifs to give the <i>E</i>-value.
         </p>
 	<p>The <b>HS</b> and <b>SmHG</b> objective functions are based on the
-	ability of the motif to discriminate predicted sites in the primary sequences
+	ability of the motif to <b>discriminate</b> predicted sites in the primary sequences
 	from those in the control sequences.  The motif is used to predict sites
-	in primary sequences and in a held-out set of sequences.  The sites are
+	in a held-out set primary sequences and in the control sequences.  The sites are
 	sorted by their likelihood ratio scores.  A statistical test is then
-	applied to the sites in the sored list above and below each possible score threshold.
-	The best <i>p</i>-value among the tests is then multiplied by the total
-	number of motifs and thresholds tested to give the <i>E</i>-value of the
-	final motif.
+	applied to the sites in the sorted list above and below each possible score threshold.
+	With the <b>SmHG</b> objective function, the best <i>p</i>-value among the 
+	tests is then multiplied by the total number of motifs and thresholds tested to give 
+	the <i>E</i>-value of the final motif.  With the <b>HS</b> objective function,
+	the best motif is selected as above, and then a second holdout set of
+	primary sequences is used for computing the final i>E</i>-value. 
+	The statistical validity of the <i>E</i>-value is ensured
+	by basing in on held-out primary sequences that are not used in
+	finding the motif.
         </p>
         <p>
-	The <b>CE</b> objective function is based on the central enrichment of motif
+	The <b>CE</b> objective function is based on the <b>central enrichment</b> of motif
 	in the central region of the (equal-length) primary sequences.  
 	case, the motif is used to predict sites in each of the primary sequences,
 	and the sites are sorted by their likelihood ratio scores. The sign
-	test is then applied to the sites in the sored list above and 
-	below each possible score threshold.  The best <i>p</i>-value among the 
-	tests is then multiplied by the total number of motifs and thresholds tested 
-	to give the <i>E</i>-value of the final motif.
+	test is then applied to the sites in the sorted list above and 
+	below each possible score threshold.  The motif with the best <i>p</i>-value
+	is then tested using a holdout set of primary sequences, and the new
+	<i>p</i>-value is multiplied by the total number of motifs tested to give
+	the final <i>E</i>-value of the motif.
+	The statistical validity of the <i>E</i>-value is ensured
+	by basing in on held-out primary sequences that are not used in
+	finding the motif.
         </p>
-        
 <!--
         <p>The log likelihood ratio of a motif is
         <code>llr = log (Pr(sites | motif) / Pr(sites | back))</code> and is a
@@ -1139,9 +1152,9 @@
 
       </div>
 
-<b>FIXME: update running time section to mention maxwords and maxsites and different objective functions.</b>
       <h3 id="running_time">Running time on large inputs</h3>
       <div class="indent">
+<b>FIXME: update running time section to mention maxwords and maxsites and different objective functions.</b>
         <p>MEME's running time is <b>cubic</b> with respect to the number of input
         sequences. Datasets with more than 1000 input sequences in OOPS mode
         or 1000+ sites in ZOOPS and ANR mode are intractable in terms
