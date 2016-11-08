@@ -62,7 +62,7 @@ em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=            1890    N=              18    shuffle=        -1
 strands: + -
-sample: seed=            0    ctfrac=          0    maxwords=       -1
+sample: seed=            0    hsfrac=          0    maxwords=       -1
         maxsize=    100000    csites=       1000
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
@@ -235,7 +235,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 18 E= 4.8e-004
 
 
 
-Time  1.29 secs.
+Time  1.01 secs.
 
 ********************************************************************************
 
@@ -334,7 +334,7 @@ CGG[CT]GGGG
 
 
 
-Time  2.12 secs.
+Time  1.65 secs.
 
 ********************************************************************************
 

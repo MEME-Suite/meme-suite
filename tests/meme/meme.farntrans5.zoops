@@ -56,7 +56,7 @@ em:     prior=       megap    b=            9500    maxiter=        50
         distance=    1e-05
 data:   n=            1900    N=               5    shuffle=        -1
 
-sample: seed=            0    ctfrac=          0    maxwords=       -1
+sample: seed=            0    hsfrac=          0    maxwords=       -1
         maxsize=    100000    csites=       1000
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
@@ -214,7 +214,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 2.3e-030
 
 
 
-Time  0.61 secs.
+Time  0.54 secs.
 
 ********************************************************************************
 
@@ -420,7 +420,7 @@ GE[VI]D[TV]R[FGS][AISV][YF][CT]A[LAV][SA][AITV][AL][SAT][LI][LT][GN][IEK][LI][TD
 
 
 
-Time  1.24 secs.
+Time  1.09 secs.
 
 ********************************************************************************
 

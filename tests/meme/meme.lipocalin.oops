@@ -56,7 +56,7 @@ em:     prior=        dmix    b=               0    maxiter=        50
         distance=    1e-05
 data:   n=             903    N=               5    shuffle=        -1
 
-sample: seed=            0    ctfrac=          0    maxwords=       -1
+sample: seed=            0    hsfrac=          0    maxwords=       -1
         maxsize=    100000    csites=       1000
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
@@ -226,7 +226,7 @@ letter-probability matrix: alength= 20 w= 26 nsites= 5 E= 5.0e-006
 
 
 
-Time  0.14 secs.
+Time  0.12 secs.
 
 ********************************************************************************
 
@@ -357,7 +357,7 @@ letter-probability matrix: alength= 20 w= 11 nsites= 5 E= 1.1e-002
 
 
 
-Time  0.26 secs.
+Time  0.22 secs.
 
 ********************************************************************************
 

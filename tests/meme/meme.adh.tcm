@@ -70,7 +70,7 @@ em:     prior=       megap    b=           49980    maxiter=        50
         distance=    1e-05
 data:   n=            9996    N=              33    shuffle=        -1
 
-sample: seed=            0    ctfrac=          0    maxwords=       -1
+sample: seed=            0    hsfrac=          0    maxwords=       -1
         maxsize=    100000    csites=       1000
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
@@ -323,7 +323,7 @@ KV[AV][LI][VI]TG[AG][GAS]SG[IL]GKA[TI]AKX[LF]A[KA]EGAKVV[LV]
 
 
 
-Time 30.45 secs.
+Time 23.07 secs.
 
 ********************************************************************************
 
@@ -553,7 +553,7 @@ YSA[SA]K[AF][AG][VL]XG[LF]T[RE]S[LM][AR]X[ED]LAPX
 
 
 
-Time 44.08 secs.
+Time 34.04 secs.
 
 ********************************************************************************
 
