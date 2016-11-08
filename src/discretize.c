@@ -178,15 +178,23 @@ static int get_best_nsites(
   max_nsites = MIN(n_maxima, max_nsites);	
   n_nsites = MAX(1, max_nsites-min_nsites+1);
 
-  /* create array for use by align_top_subsequences */
+  /* initialize the s_points for all nsites in range [min_nsites,max_nsites] 
+     merging positive runs since the last positive in a run of no negatives
+     will have the best significance (at least it should!).
+  */
   Resize(s_points, n_nsites, S_POINT);
-
-  /* initialize the s_points for all widths in range [min_nsites,max_nsites] */
-  for (i=0, nsites=min_nsites; i<n_nsites; i++, nsites++) {
-    s_points[i].nsites0 = nsites;		/* number of sites */
-    s_points[i].score = LITTLE;			/* no score yet */
-    s_points[i].evaluate = TRUE;                /* Evaluate at every s_point */
+  for(i=j=0, nsites=1; i<n_maxima && nsites<=max_nsites; i++, nsites++) {
+    if (nsites < min_nsites) continue;
+    int rank = model->maxima[i].rank;
+    int next_rank = i<n_maxima-1 ? model->maxima[i+1].rank : 0;
+    BOOLEAN positive_run = (next_rank == rank+1);
+    if (positive_run && nsites < max_nsites) continue;
+    s_points[j].nsites0 = nsites;	/* number of sites */
+    s_points[j].score = LITTLE;		/* no score yet */
+    s_points[j].evaluate = TRUE;	/* Evaluate at every s_point */
+    j++;				// n_nsites 
   }
+  n_nsites = j;
 
   /* get the probability that a site starting at position x_ij would
      NOT overlap a previously found motif; used in E_STEP.
@@ -220,6 +228,7 @@ static int get_best_nsites(
      determine the significance of the score for each number of 
      sites and chose the number of sites to minimize it 
   */
+//FIXME: Add a heuristic to stop evaluation if the E-value is much worse than best so far???
   *best_llr = -BIG;
   *best_log_ev = BIG;
   best_nsites = 0;
