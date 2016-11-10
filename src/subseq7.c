@@ -469,7 +469,7 @@ static int global_max(
     maxima[n_maxima].y = max_j;
     maxima[n_maxima].ic = ic && pYic[max_j];	/* on - strand */
     maxima[n_maxima].negative = negative;
-    maxima[n_maxima].rank = -1;
+    maxima[n_maxima].rank = -1;		// maxima are not ranked (yet)	
     maxima[n_maxima].prob = max;
     n_maxima++;
   } /* sequence */
@@ -541,7 +541,7 @@ static int local_max(
     SAMPLE *s = samples[i];			/* sequence record */
     maxima[k].ic = ic && s->pYic[j];		/* on - strand */
     maxima[k].negative = negative;
-    maxima[k].rank = -1;
+    maxima[k].rank = -1;			// maxima are not ranked (yet)
   } /* n_maxima */
 
   return n_maxima;

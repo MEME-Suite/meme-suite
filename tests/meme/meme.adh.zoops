@@ -60,7 +60,7 @@ problem with the MEME software.
 command: meme common/adh.s -oc results/meme5 -mod zoops -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       33    wnsites=       0.8
@@ -321,7 +321,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]G[KLR][AE][TI][AV]KX[LF]A[AK][EA]GAKVV[LV]
 
 
 
-Time  7.32 secs.
+Time  7.51 secs.
 
 ********************************************************************************
 
@@ -566,7 +566,7 @@ letter-probability matrix: alength= 20 w= 29 nsites= 31 E= 2.9e-168
 
 
 
-Time 14.22 secs.
+Time 14.62 secs.
 
 ********************************************************************************
 

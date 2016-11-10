@@ -47,7 +47,7 @@ problem with the MEME software.
 command: meme common/INO_up800.s -oc results/meme7 -mod oops -dna -revcomp -bfile common/yeast.nc.6.freq -x_branch -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        7    maxsites=        7    wnsites=       0.8
@@ -194,7 +194,7 @@ letter-probability matrix: alength= 4 w= 17 nsites= 7 E= 2.6e-002
 
 
 
-Time  2.95 secs.
+Time  3.00 secs.
 
 ********************************************************************************
 
@@ -312,7 +312,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 7 E= 1.1e+002
 
 
 
-Time  5.82 secs.
+Time  5.94 secs.
 
 ********************************************************************************
 

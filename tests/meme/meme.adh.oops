@@ -60,7 +60,7 @@ problem with the MEME software.
 command: meme common/adh.s -oc results/meme4 -mod oops -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=       33    maxsites=       33    wnsites=       0.8
@@ -314,7 +314,7 @@ GKV[AV][LI][VI]TG[AG][AGS]SG[IL]GKA[TIL]AKX[LF]
 
 
 
-Time  3.10 secs.
+Time  3.16 secs.
 
 ********************************************************************************
 
@@ -565,7 +565,7 @@ X[GP]XPGX[SA]AYSASK[AF][AG][VL]XG[LF][TS][ER]SL[AR]X[ED]LAP
 
 
 
-Time  5.87 secs.
+Time  5.99 secs.
 
 ********************************************************************************
 

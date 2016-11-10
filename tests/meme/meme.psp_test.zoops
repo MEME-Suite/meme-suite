@@ -52,7 +52,7 @@ problem with the MEME software.
 command: meme common/psp_test.s -psp common/psp_test.psp -minsites 5 -dna -revcomp -minw 7 -maxw 12 -nostatus -text 
 
 model:  mod=         zoops    nmotifs=         1    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            7    maxw=           12
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        5    maxsites=       17    wnsites=       0.8
@@ -211,7 +211,7 @@ GCTTATG[TG]AA
 
 
 
-Time  3.45 secs.
+Time  3.58 secs.
 
 ********************************************************************************
 

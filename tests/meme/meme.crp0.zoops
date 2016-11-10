@@ -52,7 +52,7 @@ problem with the MEME software.
 command: meme common/crp0.s -oc results/meme2 -mod zoops -dna -revcomp -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       18    wnsites=       0.8
@@ -235,7 +235,7 @@ T[GT][TC][GA]A[AT][CA][GACT][AG][CGT][ACG]TCACA[ACT][TA][TA]
 
 
 
-Time  0.57 secs.
+Time  0.59 secs.
 
 ********************************************************************************
 
@@ -334,7 +334,7 @@ CGG[CT]GGGG
 
 
 
-Time  0.95 secs.
+Time  0.97 secs.
 
 ********************************************************************************
 

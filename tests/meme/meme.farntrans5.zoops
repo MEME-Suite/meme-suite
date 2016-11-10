@@ -46,7 +46,7 @@ problem with the MEME software.
 command: meme common/farntrans5.s -oc results/meme11 -mod zoops -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=        5    wnsites=       0.8
@@ -420,7 +420,7 @@ GE[VI]D[TV]R[FGS][AISV][YF][CT]A[LAV][SA][AITV][AL][SAT][LI][LT][GN][IEK][LI][TD
 
 
 
-Time  1.09 secs.
+Time  1.10 secs.
 
 ********************************************************************************
 

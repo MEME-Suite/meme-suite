@@ -174,25 +174,24 @@ static int get_best_nsites(
     return min_nsites;
   }
 
-  /* limit maximum nsites */
+  /* initialize the s_points for all nsites in range [min_nsites,max_nsites] 
+     scoring only positive maxima where the next ranked site was negative
+     since those are at the end of a run of positives and should have
+     the best significance. Note: this works for Classic etc. because
+     all maxima ranks are set to -1.
+  */
   max_nsites = MIN(n_maxima, max_nsites);	
   n_nsites = MAX(1, max_nsites-min_nsites+1);
-
-  /* initialize the s_points for all nsites in range [min_nsites,max_nsites] 
-     merging positive runs since the last positive in a run of no negatives
-     will have the best significance (at least it should!).
-  */
   Resize(s_points, n_nsites, S_POINT);
-  for(i=j=0, nsites=1; i<n_maxima && nsites<=max_nsites; i++, nsites++) {
-    if (nsites < min_nsites) continue;
-    int rank = model->maxima[i].rank;
-    int next_rank = i<n_maxima-1 ? model->maxima[i+1].rank : 0;
-    BOOLEAN positive_run = (next_rank == rank+1);
-    if (positive_run && nsites < max_nsites) continue;
-    s_points[j].nsites0 = nsites;	/* number of sites */
-    s_points[j].score = LITTLE;		/* no score yet */
-    s_points[j].evaluate = TRUE;	/* Evaluate at every s_point */
-    j++;				// n_nsites 
+  for(nsites=min_nsites, j=0; nsites<=max_nsites; nsites++) {
+    int rank = model->maxima[nsites-1].rank;	// maxima start at index 0
+    int next_rank = nsites<n_maxima ? model->maxima[nsites].rank : -1;
+    if (nsites == max_nsites || next_rank != rank+1) {
+      s_points[j].nsites0 = nsites;	/* number of sites */
+      s_points[j].score = LITTLE;	/* no score yet */
+      s_points[j].evaluate = TRUE;	/* Evaluate at every s_point */
+      j++;				// n_nsites 
+    }
   }
   n_nsites = j;
 
@@ -232,7 +231,14 @@ static int get_best_nsites(
   *best_llr = -BIG;
   *best_log_ev = BIG;
   best_nsites = 0;
-  for (i=0; i<n_nsites; i++) {			/* starting points */
+  // Traverse the starting points in reverse order so we can take advantage of the
+  // fact that the p-value will always be better for larger nsites at a given fraction
+  // of observed successes (p_obs).  We can therefore skip evaluation if the p_obs
+  // is no greater than that previously seen for a larger value of nsites for sign test and FET.
+  double p_obs = 0;				// Fraction of successes at a given threshold
+  double best_p_obs = -1;			// Best fraction of successes.
+  int nskipped = 0;				// number of evaluations skipped 
+  for (i=n_nsites-1; i>=0; i--) {		/* starting points */
     double score = s_points[i].score;		/* Classic: -log_pop; Otherwise: LLR */
     int N = s_points[i].nsites0;
     double wN = s_points[i].wgt_nsites; 
@@ -251,17 +257,18 @@ static int get_best_nsites(
         // Get p-value of average distance less or equal to that observed.
         double dtc = model->maxima[N-1].dist;
         int slen = dataset->min_slength;		// All sequences should be same lenght for CE.
+	// FIXME: You could do the p_obs trick here, too, I think.
         log_pv = get_dtc_log_pv(dtc, wN, w, slen);
       } else {
 	// Sign test on the number of sites in the central region.
 	int n_trials = wN;				// Round down (weighted) rank.
 	int n_successes = model->maxima[N-1].in_region;	// Round down (weighted) number of sites in central region.
 	double p_success = ce_success_prob;
-	log_pv = log_betai(n_successes, n_trials - n_successes + 1, p_success);
+        p_obs = (double) n_successes/n_trials;
+	log_pv = (p_obs > best_p_obs) ? log_betai(n_successes, n_trials - n_successes + 1, p_success) : 0;
       }
       RND(log_pv, RNDDIG, log_pv);
       log_ev = log_pv;				// Not real E-value.
-//FIXME what about LLR?  Is it in score?
     } else {
       if (model->mtype == Oops || use_ranksum) {
         // OOPS model uses ranksum test
@@ -278,8 +285,10 @@ static int get_best_nsites(
 	int n_trials = model->maxima[N-1].rank;
 	int n_successes = N;
         double p_success = ((double) n_maxima)/(n_maxima+n_neg_maxima);
+        p_obs = (double) n_successes/n_trials;
 	// Sign test.
-	log_pv = log_betai(n_successes, n_trials - n_successes + 1, p_success);
+        // Compute p-value only if p_obs is higher than for more sites.
+	log_pv = (p_obs > best_p_obs) ? log_betai(n_successes, n_trials - n_successes + 1, p_success) : 0;
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
       } else {
@@ -289,13 +298,22 @@ static int get_best_nsites(
 	int neg = n_neg_maxima;
 	int pos_succ = N;
 	int neg_succ = rank - N;
+        double p_success = ((double) n_maxima)/(n_maxima+n_neg_maxima);
+        p_obs = (double) pos_succ/rank;
 	// Fisher Exact test.  Use slow version to get p-values close to 1.
-	double log_pv = getLogFETPvalue(pos_succ, pos, neg_succ, neg, FALSE);
-//FIXME
-//printf("get_nsites: rank %d pos %d neg %d pos_succ %d neg_succ %d log_pv %.1e\n", rank, pos, neg, pos_succ, neg_succ, log_pv);
+	log_pv = (p_obs > best_p_obs) ? log_pv = getLogFETPvalue(pos_succ, pos, neg_succ, neg, FALSE) : 0;
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
+//FIXME
+//printf("get_nsites: rank %d pos %d neg %d pos_succ %d neg_succ %d log_ev %.1e best_log_ev %.1e ev/best_ev %.1e\n", rank, pos, neg, pos_succ, neg_succ, log_ev, *best_log_ev, *best_log_ev==BIG ? 1 : exp(log_ev-*best_log_ev));
       }
+    }
+
+    // Record if an evaluation was skipped and update the best observed success fraction.
+    if (p_obs > best_p_obs) {
+      best_p_obs = p_obs;
+    } else {
+      nskipped++;
     }
 
     if (TRACE) printf("w %d N %d wN %f log_ev %f \n", w, N, wN, log_ev);
@@ -320,6 +338,8 @@ static int get_best_nsites(
     }
 
   } /* nsites */
+//FIXME
+//printf("nskipped %d n_nsites %d ratio %.2f\n", nskipped, n_nsites, (double)nskipped/n_nsites);
 
   myfree(s_points);
 

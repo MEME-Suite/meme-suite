@@ -47,7 +47,7 @@ problem with the MEME software.
 command: meme common/INO_up800.s -oc results/meme9 -mod tcm -dna -revcomp -bfile common/yeast.nc.6.freq -x_branch -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       35    wnsites=       0.8
@@ -214,7 +214,7 @@ letter-probability matrix: alength= 4 w= 21 nsites= 13 E= 2.7e-003
 
 
 
-Time 18.01 secs.
+Time 18.63 secs.
 
 ********************************************************************************
 
@@ -365,7 +365,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 14 E= 2.7e+000
 
 
 
-Time 35.66 secs.
+Time 36.80 secs.
 
 ********************************************************************************
 

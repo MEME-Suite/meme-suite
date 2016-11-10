@@ -46,7 +46,7 @@ problem with the MEME software.
 command: meme common/lipocalin.s -oc results/meme15 -mod tcm -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       25    wnsites=       0.8
@@ -224,7 +224,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  0.74 secs.
+Time  0.76 secs.
 
 ********************************************************************************
 
@@ -408,7 +408,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  1.45 secs.
+Time  1.50 secs.
 
 ********************************************************************************
 

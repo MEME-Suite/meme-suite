@@ -52,7 +52,7 @@ problem with the MEME software.
 command: meme common/crp0.s -oc results/meme1 -mod oops -dna -revcomp -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=       18    maxsites=       18    wnsites=       0.8
@@ -380,7 +380,7 @@ C[GA][CT][AG]TAA[CA]AA[AT]
 
 
 
-Time  0.43 secs.
+Time  0.44 secs.
 
 ********************************************************************************
 

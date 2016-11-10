@@ -52,7 +52,7 @@ problem with the MEME software.
 command: meme common/crp0.s -oc results/meme3 -mod tcm -dna -revcomp -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       90    wnsites=       0.8
@@ -235,7 +235,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 18 E= 4.8e-004
 
 
 
-Time  1.01 secs.
+Time  1.05 secs.
 
 ********************************************************************************
 
@@ -334,7 +334,7 @@ CGG[CT]GGGG
 
 
 
-Time  1.65 secs.
+Time  1.76 secs.
 
 ********************************************************************************
 

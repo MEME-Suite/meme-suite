@@ -46,7 +46,7 @@ problem with the MEME software.
 command: meme common/farntrans5.s -oc results/meme12 -mod tcm -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       25    wnsites=       0.8
@@ -275,7 +275,7 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 
 
 
-Time  2.13 secs.
+Time  2.21 secs.
 
 ********************************************************************************
 
@@ -444,7 +444,7 @@ letter-probability matrix: alength= 20 w= 14 nsites= 21 E= 6.1e-021
 
 
 
-Time  3.23 secs.
+Time  3.35 secs.
 
 ********************************************************************************
 
