@@ -52,7 +52,7 @@ endif
 endif
 
 dbdir:
-	mkdir -p $(MEME_DB)
+	mkdir -p $(DESTDIR)$(MEME_DB)
 
 all-local:
 if WEBSITE
@@ -64,8 +64,8 @@ endif
 endif
 
 install-data-local:
-	mkdir -p $(MEME_LOGS)
-	chmod a+w $(MEME_LOGS)
+	mkdir -p $(DESTDIR)$(MEME_LOGS)
+	chmod a+w $(DESTDIR)$(MEME_LOGS)
 
 distdir = $(PACKAGE)_$(VERSION)
 
