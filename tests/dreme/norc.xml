@@ -1,8 +1,8 @@
-<dreme version="4.10.2" release="Fri Sep 11 13:36:30 2015 +1000">
+<dreme version="4.11.2" release="Fri Jul 01 17:41:55 2016 -0700">
   <model>
-    <command_line>dreme -norc -oc results/dreme2 -v 1 -noxslt -p Klf1-200-100.s</command_line>
-    <positives name="Klf1-200-100" count="169" file="Klf1-200-100.s" last_mod_date="Fri May 02 13:01:55 AEST 2014" />
-    <negatives name="shuffled positive sequences" count="169" from="shuffled"/>
+    <command_line>dreme -norc -oc results/dreme2 -v 1 -p common/Klf1-200-100.s -n common/Klf1-200-100-shuffled.s</command_line>
+    <positives name="Klf1-200-100" count="169" file="common/Klf1-200-100.s" last_mod_date="Fri Jul 01 11:24:56 PDT 2016" />
+    <negatives name="Klf1-200-100-shuffled" count="169" from="file" file="common/Klf1-200-100-shuffled.s" last_mod_date="Fri Jul 01 11:24:56 PDT 2016" />
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -26,8 +26,8 @@
     <ngen>100</ngen>
     <add_pv_thresh>0.01</add_pv_thresh>
     <seed>1</seed>
-    <host>IMB12-010665</host>
-    <when>Fri Sep 11 18:48:54 AEST 2015</when>
+    <host>D-173-250-153-57.dhcp4.washington.edu</host>
+    <when>Wed Jul 20 14:46:14 PDT 2016</when>
   </model>
   <motifs>
     <motif id="m01" seq="WGATAA" length="6" nsites="34" p="32" n="3" pvalue="5.4e-008" evalue="1.3e-003" unerased_evalue="1.3e-003">
@@ -51,5 +51,5 @@
       <match seq="GGGCGT" p="13" n="1" pvalue="7.5e-004" evalue="1.7e+001"/>
     </motif>
   </motifs>
-  <run_time cpu="1.70" real="1.70" stop="evalue"/>
+  <run_time cpu="3.80" real="3.81" stop="evalue"/>
 </dreme>

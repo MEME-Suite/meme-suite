@@ -1044,7 +1044,7 @@ static void check_alphabet_extension(ALPH_READER_T *reader) {
           lookup[0] = sym->complement;
           comp2 = (ALPH_SYM_T*)rbtree_get(reader->merged, lookup);
         }
-        if (comp1 != comp2) {
+        if (comp1 && (comp1 != comp2)) {
           add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, -1, -1, 
                 "not like %s alphabet as %c complement rules are incorrect",
                 ext_name, req_syms[i]));

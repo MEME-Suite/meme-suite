@@ -1,4 +1,3 @@
-#!/usr/bin/perl test_driver
 # parts to ignore in SpaMo output
 my $spamo_json_ignore = [
     '^data:(version|revision|release|host|when|cmd)',

@@ -1,4 +1,3 @@
-#!/usr/bin/perl test_driver
 my $ignore = ['Create date', 'microsec', 'millisec', '# version', 
   'Total time', '^CPU:', '^Overhead'];
 &test('mhmmscan1', '',

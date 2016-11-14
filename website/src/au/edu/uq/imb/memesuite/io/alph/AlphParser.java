@@ -360,7 +360,7 @@ public class AlphParser {
               compriseMap.get(new TreeSet<Character>(Collections.singleton(symbol.complement))) : null;
           Symbol expectedComplement = comp != null ?
               compriseMap.get(new TreeSet<Character>(Collections.singleton(comp.charAt(i)))) : null;
-          if (symbol == null || symbol.comprise != null || symbolComplement != expectedComplement) {
+          if (symbol == null || symbol.comprise != null || ((expectedComplement != null)  && (symbolComplement != expectedComplement))) {
             parseError(AlphParseExceptionType.NOT_LIKE, null);
           }
         }
