@@ -513,10 +513,10 @@ void print_results(
   score_sites(dataset, model, los[imotif], pv[imotif]);
 
   // print alignment of the sites 
-  align_sites(dataset, model, los[imotif], pv[imotif], outfile);
+  if (!dataset->brief) align_sites(dataset, model, los[imotif], pv[imotif], outfile);
 
   // print diagrams of the sites 
-  print_site_diagrams(dataset, model, model->imotif, los, outfile);
+  if (!dataset->brief) print_site_diagrams(dataset, model, model->imotif, los, outfile);
 
   // print the sites "making up" the model 
 #ifdef PARALLEL
@@ -524,7 +524,7 @@ void print_results(
   fprintf(stderr, "%d: at print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
 #endif
-  print_sites(dataset, model, PRINT_FASTA, "", outfile);
+  if (!dataset->brief) print_sites(dataset, model, PRINT_FASTA, "", outfile);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: past print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
@@ -1353,49 +1353,51 @@ void print_dataset_summary (
     fprintf(outfile, "NEGATIVES= %s\n", negfile);
   }
 
-  //
-  //  print a table of sequence lengths
-  //
+  if (!dataset->brief) {
+    //
+    //  print a table of sequence lengths
+    //
 
-  // print table header 
-  for (pcol = w; pcol < 80; pcol += w) {
-    fprintf(
-      outfile,
-      "%-*.*s %6s %6s%2s",
-      MSN, MSN, "Sequence name", "Weight", "Length", " "
-    );
-  }
-  fprintf(outfile, "\n");
-  for (pcol = w; pcol < 80; pcol += w) {
-    fprintf(
-      outfile,
-      "%-*.*s %6s %6s%2s",
-      MSN, MSN, "-------------", "------", "------", " "
-    );
-  }
-  fprintf(outfile, "\n");
-
-  // print table columns 
-  pcol = 0;
-  // Handle noise samples in NZ mode.
-  int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
-  for (i=0; i<n_samples; i++) {
-    SAMPLE *sample = dataset->input_order[i];
-    char *sample_name = sample->sample_name;
-    double wgt = sample->sw;
-    int lseq = sample->length;
-    // print the sample name and its length 
-    pcol += w;          // new line for print out? 
-    if (pcol >= 80) {
-      fprintf(outfile, "\n");
-      pcol = w;
+    // print table header 
+    for (pcol = w; pcol < 80; pcol += w) {
+      fprintf(
+	outfile,
+	"%-*.*s %6s %6s%2s",
+	MSN, MSN, "Sequence name", "Weight", "Length", " "
+      );
     }
-    fprintf(
-      outfile,
-      "%-*.*s %6.4f %6d%2s",
-      MSN, MSN, sample_name, wgt, lseq, " "
-    );
-  }
+    fprintf(outfile, "\n");
+    for (pcol = w; pcol < 80; pcol += w) {
+      fprintf(
+	outfile,
+	"%-*.*s %6s %6s%2s",
+	MSN, MSN, "-------------", "------", "------", " "
+      );
+    }
+    fprintf(outfile, "\n");
+
+    // print table columns 
+    pcol = 0;
+    // Handle noise samples in NZ mode.
+    int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
+    for (i=0; i<n_samples; i++) {
+      SAMPLE *sample = dataset->input_order[i];
+      char *sample_name = sample->sample_name;
+      double wgt = sample->sw;
+      int lseq = sample->length;
+      // print the sample name and its length 
+      pcol += w;          // new line for print out? 
+      if (pcol >= 80) {
+	fprintf(outfile, "\n");
+	pcol = w;
+      }
+      fprintf(
+	outfile,
+	"%-*.*s %6.4f %6d%2s",
+	MSN, MSN, sample_name, wgt, lseq, " "
+      );
+    }
+  } // sequence lengths
 
   // finish section 
   fprintf(outfile, "\n%s\n\n", stars);
@@ -1430,24 +1432,25 @@ void print_command_summary(
     "problem with the MEME software.\n\n"
     "command: %s\n\n"
     "model:  mod=      %8s    nmotifs=  %8d    evt=      %8s\n"
-    "object function=  %s\n"
+    "objective function=  %s\n"
     "width:  minw=     %8d    maxw=     %8d\n",
     stars, stars,
     dataset->command,
     dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Classic) ?  "E-value of product of p-values"
-      : (dataset->objfun == SmHG) ? "SmHG"
-        : (dataset->objfun == CE) ? "Central Enrichment"
-	  : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-	    : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
-	      : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-		: (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
-		  : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
-		    : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
-		      : (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
-			: (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
-			  : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
-		  	    : "Unknown objective function",
+    (dataset->objfun == Classic) ? "E-value of product of p-values"
+      : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
+	: (dataset->objfun == SmHG) ? "SmHG"
+	  : (dataset->objfun == CE) ? "Central Enrichment"
+	    : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
+	      : (dataset->objfun == CV && dataset->test == mHG) ? "Holdout Set mHG"
+		: (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
+		  : (dataset->objfun == CV && dataset->test == mRS) ? "Holdout Set mRS"
+		    : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
+		      : (dataset->objfun == CV && dataset->test == mSN) ? "Holdout Set mSN"
+			: (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
+			  : (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
+			    : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
+			      : "Unknown objective function",
     model->min_w, model->max_w);
   if (dataset->ma_adj) {
     fprintf(
@@ -1498,8 +1501,10 @@ void print_command_summary(
   }
   fprintf(outfile,
     "\n"
-    "sample: seed=     %8d    ctfrac=   %8g    maxwords= %8d\n",
-    dataset->seed, dataset->ctfrac, dataset->max_words
+    "sample: seed=     %8d    hsfrac=   %8g    maxwords= %8d\n"
+    "        maxsize=  %8d    csites=   %8d\n",
+    dataset->seed, dataset->ctfrac, dataset->max_words, 
+    dataset->max_size, dataset->classic_max_nsites
   );
   if (dataset->plib_name) {
     fprintf(outfile, "Dirichlet mixture priors file: %s\n", dataset->plib_name);
@@ -1873,19 +1878,20 @@ static void print_meme_model_xml(
     "<max_width>%d</max_width>\n",
     xmlify(hostname, b, false),
     dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Classic) ?  "E-value of product of p-values"
-      : (dataset->objfun == SmHG) ? "SmHG"
-        : (dataset->objfun == CE) ? "Central Enrichment"
-	  : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-	    : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
-	      : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-		: (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
-		  : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
-		    : (dataset->objfun == CV && dataset->test == mSN) ? "Cross-validated mSN"
-		      : (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
-			: (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
-			  : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
-			    : "Unknown objective function",
+    (dataset->objfun == Classic) ? "E-value of product of p-values"
+      : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
+	: (dataset->objfun == SmHG) ? "SmHG"
+	  : (dataset->objfun == CE) ? "Central Enrichment"
+	    : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
+	      : (dataset->objfun == CV && dataset->test == mHG) ? "Holdout Set mHG"
+		: (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
+		  : (dataset->objfun == CV && dataset->test == mRS) ? "Holdout Set mRS"
+		    : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
+		      : (dataset->objfun == CV && dataset->test == mSN) ? "Holdout Set mSN"
+			: (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
+			  : (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
+			    : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
+			      : "Unknown objective function",
     dataset->use_llr, model->min_w, model->max_w
   );
   if (dataset->ma_adj) {
@@ -1919,13 +1925,16 @@ static void print_meme_model_xml(
     "<num_sequences>%d</num_sequences>\n"
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
-    "<ctfrac>%g</ctfrac>\n"
-    "<maxwords>%d</maxwords>\n",
+    "<hsfrac>%g</hsfrac>\n"
+    "<maxwords>%d</maxwords>\n"
+    "<maxsize>%d</maxsize>\n"
+    "<csites>%d</csites>\n",
     dataset->map_scale,
     xmlify(dataset->priorname, b, false),
     dataset->beta, dataset->maxiter, dataset->distance,
     dataset->n_samples, dataset->total_res, dataset->seed, 
-    dataset->ctfrac, dataset->max_words
+    dataset->ctfrac, dataset->max_words, dataset->max_size,
+    dataset->classic_max_nsites
   );
   fprintf(outfile, "<strands>%s</strands>\n", 
       (alph_has_complement(dataset->alph) ? (model->invcomp ? "both" : "forward") : "none"));

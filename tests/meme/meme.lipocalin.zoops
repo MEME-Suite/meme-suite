@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.2 (Release date: Thu Sep 03 15:00:54 2015 -0700)
+MEME version 4.11.2 (Release date: Thu Oct 20 11:38:46 2016 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -46,7 +46,7 @@ problem with the MEME software.
 command: meme common/lipocalin.s -oc results/meme14 -mod zoops -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=        5    wnsites=       0.8
@@ -56,7 +56,8 @@ em:     prior=       megap    b=            4515    maxiter=        50
         distance=    1e-05
 data:   n=             903    N=               5    shuffle=        -1
 
-sample: seed=            0    ctfrac=          0    maxwords=       -1
+sample: seed=            0    hsfrac=          0    maxwords=       -1
+        maxsize=    100000    csites=       1000
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
 A 0.072 C 0.029 D 0.069 E 0.078 F 0.043 G 0.058 H 0.025 I 0.048 K 0.086 
@@ -225,7 +226,7 @@ letter-probability matrix: alength= 20 w= 26 nsites= 5 E= 5.0e-006
 
 
 
-Time  0.19 secs.
+Time  0.38 secs.
 
 ********************************************************************************
 
@@ -409,7 +410,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  0.34 secs.
+Time  0.71 secs.
 
 ********************************************************************************
 
@@ -437,6 +438,6 @@ MUP2_MOUSE                       2.21e-14  16_[1(6.60e-17)]_138
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: Timothys-iMac.rd.unr.edu
+CPU: fos-sciit-102
 
 ********************************************************************************

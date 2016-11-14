@@ -40,8 +40,7 @@ static char *datafile = NULL; // positive examples
 static char *sf = NULL; // name to print for datafile 
 static char *negfile = NULL; // negative examples 
 static char *obj = "classic"; // objective function 
-static BOOLEAN use_llr = FALSE; // use POP for starts in Classic mode
-static BOOLEAN use_markov_llr = FALSE; // use Markov likelihood ratio for starts in other modes
+static BOOLEAN use_llr = FALSE; // use POP for starts in classic, not likelihood ratio
 static char *stat = "mhg"; // statistical test
 static char *bfile = NULL; // use default background Markov model file 
 static int markov_order = -1;	// use highest-order background Markov model in bfile 
@@ -96,6 +95,7 @@ static BOOLEAN print_heaps = FALSE; // Print heaps after branching rounds
 static BOOLEAN print_pred = FALSE; /* Print out the predicted sites after each
                                    round of MEME search (eg subsequence, EM) */
 static BOOLEAN print_pllr = FALSE;
+static BOOLEAN brief = FALSE;	// print seq lengths and sites in .txt output
  // print the LLR of the aligned planted sites
 static int bfactor = BFACTOR; // branching factor for branching search 
 static int maxsize= 100000; // dataset size limit 
@@ -128,7 +128,7 @@ static void init_meme_background (
   char *bfile, // background model file 
   BOOLEAN rc, // average reverse comps 
   DATASET *dataset, // the dataset 
-  char *seqfile
+  char *seqfile	// name of a sequence file (required)
 )
 {
   int i, j;
@@ -143,7 +143,7 @@ static void init_meme_background (
     // read in background model
     //order = -1; // get the highest order available
     back = load_markov_model(dataset->alph, &order, bfile);
-  } else if (seqfile && order != -1) {	// -markov_order given
+  } else if (order != -1) {		// -markov_order given
     char cmd[100]; 
     char template[100]; sprintf(template, "/tmp/bfile.XXXXXX");
     tmp_bfile = mktemp(template);
@@ -170,7 +170,7 @@ static void init_meme_background (
     //sprintf(cmd, "echo tmp_bfile=%s; cat %s\n", tmp_bfile, tmp_bfile); system(cmd);
     back = load_markov_model(dataset->alph, &order, tmp_bfile);
     sprintf(cmd, "rm -f %s\n", tmp_bfile); system(cmd);
-  } else {
+  } else {			// not -bfile and not -markov_order (old way)
     // use dataset frequencies + 1 as background model
     double *res_freq, wtr;
     int alen_core;
@@ -183,7 +183,7 @@ static void init_meme_background (
       // adjust residue frequencies with add-one prior to avoid 0s
       // and round to avoid system dependencies
       //set_array_item(i, (((res_freq[i] * wtr) + 1) / (wtr + alen_core)), back);
-      double f; 
+      double f;
       RND(((res_freq[i] * wtr) + 1) / (wtr + alen_core), 8, f);
       set_array_item(i, f, back);
     }
@@ -316,22 +316,6 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(1, objfun, classic|nc|smhg|cv|nz|ll|spop|snc|ce|cd, \tobjective function (default: classic),
-       obj = _OPTION_);
-     FLAG_OPTN(EXP, use_llr, \t\tuse LLR in search for starts in classic mode,
-       use_llr = TRUE);
-     FLAG_OPTN(1, use_markov, \t\tuse Markov LLR in search for starts,
-       use_markov_llr = TRUE);
-     DATA_OPTN(1, test, mhg|mrs|msn, \tstatistical test type (default: mhg),
-       stat = _OPTION_);
-     DATA_OPTN(1, neg, <negdataset>,
-       \tfile containing negative example sequences, negfile = _OPTION_);
-     DATA_OPTN(1, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling,
-       kmer = atoi(_OPTION_));
-     DATA_OPTN(1, ctfrac, <ctfrac>, \tfraction of control sequences to use,
-       ctfrac= atof(_OPTION_));
-     DATA_OPTN(1, cefrac, <cefrac>, \tfraction sequence length for central region for CE/CD,
-       cefrac= atof(_OPTION_));
      DATA_OPTN(1, o, <output dir>,
       \tname of directory for output files\n\t\t\t\twill not replace existing directory,
        *output_dirname = _OPTION_);
@@ -340,17 +324,52 @@ void init_meme(
        clobber=TRUE; *output_dirname = _OPTION_);
      FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
        TEXT_ONLY = TRUE);
+     DATA_OPTN(1, objfun, classic|hs|smhg|ce, \tobjective function (default: classic),
+       obj = _OPTION_);
+     DATA_OPTN(EXP, objfun, classic|hs|smhg|nc|ce|cd|nz, \tobjective function (default: classic),
+       obj = _OPTION_);
+     DATA_OPTN(1, test, mhg|mrs|msn, \ths/smhg statistical test type (default: mhg),
+       stat = _OPTION_);
+// FIXME: Make these two options experimental if it proves better than POP?
+     FLAG_OPTN(1, use_llr, \t\tuse LLR in search for starts in Classic mode,
+       use_llr = TRUE);
+     FLAG_OPTN(2, use_markov, \t\tuse Markov LLR in search for Classic starts,
+       use_llr = TRUE);
+     DATA_OPTN(1, neg, <negdataset>,
+       \tfile containing control sequences, negfile = _OPTION_);
+     DATA_OPTN(1, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling (default: 2),
+       kmer = atoi(_OPTION_));
+     DATA_OPTN(1, hsfrac, <hsfrac>, \tfraction of primary sequences in holdout set \n\t\t\t\t(default: 0.5),
+       ctfrac= atof(_OPTION_));
+//FIXME: remove this option since it is only for NZ mode
+     DATA_OPTN(2, ctfrac, <ctfrac>, \tfraction of control sequences to use \n\t\t\t\t(default: 0.5),
+       ctfrac= atof(_OPTION_));
+     DATA_OPTN(1, cefrac, <cefrac>, \tfraction sequence length for CE region \n\t\t\t\t(default: 0.25),
+       cefrac= atof(_OPTION_));
+     DATA_OPTN(1, maxwords, <maxwords>, \tmaximum number of words to test as EM starts, 
+       max_words = atoi(_OPTION_));
+     DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size for EM in characters,
+       maxsize = atoi(_OPTION_));
+     DATA_OPTN(1, csites, <csites>, \tmaximum number of sites for EM in Classic mode,
+       classic_max_nsites = atoi(_OPTION_));
+     DATA_OPTN(1, seed, <seed>, \t\trandom seed for shuffling and sampling,
+       seed = atoi(_OPTION_));
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alpha = "DNA");
      FLAG_OPTN(1, rna, \t\t\tsequences use RNA alphabet, alpha = "RNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alpha = "PROTEIN");
      DATA_OPTN(1, alph, <alph file>, \tsequences use custom alphabet,
        alph_file = _OPTION_; alpha = "CUSTOM");
+     FLAG_OPTN(1, revcomp, \t\tallow sites on + or - DNA strands,
+       revcomp = TRUE);
+     FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs, mod = _OPTION_);
      DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find,
        nmotifs = atoi(_OPTION_));
      DATA_OPTN(1, evt, <ev>, \t\tstop if motif E-value greater than <evt>,
        evt = atof(_OPTION_));
+     DATA_OPTN(1, time, <t>, \t\tquit before <t> CPU seconds consumed,
+       max_time = atof(_OPTION_));
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif,
        nsites=atof(_OPTION_));
      DATA_OPTN(1, minsites, <minsites>,
@@ -365,6 +384,8 @@ void init_meme(
                min_w = atoi(_OPTION_); min_w_set=TRUE);
      DATA_OPTN(1, maxw, <maxw>, \t\tmaximum motif width,
        max_w = atoi(_OPTION_));
+     FLAG_OPTN(1, allw, \t\t\ttest starts of all widths from minw to maxw,
+               all_widths=TRUE);
      FLAG_OPTN(1, nomatrim,
        \t\tdo not adjust motif width using multiple\n\t\t\t\talignment,
        ma_trim = FALSE);
@@ -378,25 +399,20 @@ void init_meme(
        bfile = _OPTION_);
      DATA_OPTN(1, markov_order, <order>, \t(maximum) order of Markov model to use or create,
        markov_order = atoi(_OPTION_));
-     FLAG_OPTN(1, revcomp, \t\tallow sites on + or - DNA strands,
-       revcomp = TRUE);
-     FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
-     DATA_OPTN(1, maxiter, <maxiter>, \tmaximum EM iterations to run,
-       maxiter = atoi(_OPTION_));
-     DATA_OPTN(1, distance, <distance>, \tEM convergence criterion,
-       distance = atof(_OPTION_));
      DATA_OPTN(1, psp, <pspfile>, \tname of positional priors file,
        pspfile = _OPTION_);
      DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp),
        pspfile = _OPTION_;psp2 = TRUE);
+     DATA_OPTN(1, maxiter, <maxiter>, \tmaximum EM iterations to run,
+       maxiter = atoi(_OPTION_));
+     DATA_OPTN(1, distance, <distance>, \tEM convergence criterion,
+       distance = atof(_OPTION_));
      DATA_OPTN(1,
        prior, dirichlet|dmix|mega|megap|addone, \n\t\t\t\ttype of prior to use,
        prior = _OPTION_);
      DATA_OPTN(1, b, <b>, \t\tstrength of the prior, beta = atof(_OPTION_));
      DATA_OPTN(1, plib, <plib>, \t\tname of Dirichlet prior file,
        plib_name = strdup(_OPTION_));
-     DATA_OPTN(1, maxwords, <maxwords>, \tmaximum number of words to test as EM starts, 
-       max_words = atoi(_OPTION_));
      DATA_OPTN(1, spfuzz, <spfuzz>, \tfuzziness of sequence to theta mapping,
        map_scale = atof(_OPTION_));
      DATA_OPTN(1, spmap, uni|pam, \tstarting point seq to theta mapping type,
@@ -410,8 +426,6 @@ void init_meme(
      FLAG_OPTN(EXP, no_x_branch, \t\tdo not perform x-branching, 
                no_x_branch=TRUE);
      FLAG_OPTN(1, w_branch, \t\tperform width branching, w_branch=TRUE);
-     FLAG_OPTN(1, allw, \t\t\tinclude all motif widths from min to max,
-               all_widths=TRUE);
      DATA_OPTN(1, bfactor, <bf>,
        \t\tbranching factor for branching search, bfactor = atoi(_OPTION_));
      FLAG_OPTN(EXP, print_pred, \t\tprint out the sites predicted by meme,
@@ -420,23 +434,17 @@ void init_meme(
        print_heaps = TRUE);
      FLAG_OPTN(EXP, planted_LLR, \t\tprint the LLR of the aligned planted sites,
        print_pllr = TRUE);
-     DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size for EM in characters,
-       maxsize = atoi(_OPTION_));
-     DATA_OPTN(1, csites, <csites>, \tmaximum number of sites for EM in Classic and NC modes,
-       classic_max_nsites = atoi(_OPTION_));
+     FLAG_OPTN(1,brief, \t\tomit sites and sequence tables in .txt output,
+       brief = TRUE);
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
        NO_STATUS = TRUE);
      DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, np = _OPTION_);
-     DATA_OPTN(1, time, <t>, \t\tquit before <t> CPU seconds consumed,
-       max_time = atof(_OPTION_));
      DATA_OPTN(1, sf, <sf>, \t\tprint <sf> as name of sequence file, sf = _OPTION_);
      FLAG_OPTN(2, check_syntax, \t\tcheck input syntax and exit,
        check_syntax = TRUE);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
      FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = TRUE);
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
-     DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers for shuffling and \n\t\t\t\tsampling,
-       seed = atoi(_OPTION_));
      FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = TRUE);
      FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
        PRINTALL = TRUE);
@@ -524,7 +532,7 @@ void init_meme(
     objfun = SmHG;
   } else if (!strcmp(obj, "nz")) {
     objfun = NZ;
-  } else if (!strcmp(obj, "cv")) {
+  } else if (!strcmp(obj, "hs") || !strcmp(obj, "cv")) {
     objfun = CV;
   } else if (!strcmp(obj, "ll")) {
     objfun = LL;
@@ -721,8 +729,8 @@ void init_meme(
   shuffle_dataset_order(dataset);
 
   // Find out the index of the last sequence where maxsize is reached or exceeded.
-  // It and all following sequences will be put in group 2 for speed reasons.
-  int maxsize_nseqs = 0;					// move from here to group 2
+  // It and all following sequences will be put in groups 1&2 for speed reasons.
+  int maxsize_nseqs = 0;					// move from here to groups 1&2
   int nseqs = dataset->n_samples;
   int slen = 0;
   for (i=0; i<nseqs; i++) {
@@ -735,8 +743,8 @@ void init_meme(
   if (mtype != Tcm && (objfun == Classic || objfun == NC) && maxsize_nseqs > classic_max_nsites) maxsize_nseqs = classic_max_nsites;
   if (!NO_STATUS)fprintf(stderr, "maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
 
-  // Put the last (after shuffling order) samples in the hold-out groups for CV, SmHG, CE and CD.
-//FIXME: Handle for all objfun!!
+  // Put the last (after shuffling order) samples in the hold-out groups for 
+  // for all objective functions except NZ.
   if (objfun != NZ) {				// objfun != NZ
     int c0 = MIN(maxsize_nseqs, (1-ctfrac)*nseqs);
     // split control sequences 50:50
@@ -759,7 +767,7 @@ void init_meme(
     // Check that the groups are large enough
     if (ctfrac != 0) {
 //FIXME: how large should the limit be?
-#define CVMIN 5
+#define CVMIN 2
       if (nseqs < 3*CVMIN) {
 	fprintf(stderr, 
 	  "You can only use '-%s' if the dataset has at least %d sequences.\n", obj, 3*CVMIN);
@@ -856,14 +864,8 @@ void init_meme(
   if (neg_dataset) neg_dataset->test = test;
 
   // prevent too long jobs 
-  // FIXME-- Document new use of maxsize.
-  if (0){
-    if (dataset->total_res > maxsize) {
-      fprintf(stderr, "Dataset too large (> %d).  Rerun with larger -maxsize.\n",
-	maxsize);
-      exit(1);
-    }
-  }
+  dataset->max_size = maxsize;
+  dataset->classic_max_nsites = (objfun == Classic || objfun == NC) ? classic_max_nsites : -1;
 
  // read in known motifs file 
   if (mfile) {
@@ -1175,6 +1177,9 @@ void init_meme(
   // Record whether heaps are to be printed:
   dataset->print_heaps = print_heaps;
 
+  // Omit large tables of sites and sequences in .txt output?
+  dataset->brief = brief;
+
   // Record whether llr is to be printed for the alignment of planted sites:
   if (print_pllr) {
     if (w <= 0) {
@@ -1249,7 +1254,6 @@ void init_meme(
 
  // put meme parameters in dataset 
   dataset->use_llr = use_llr;
-  dataset->use_markov_llr = use_markov_llr;
   dataset->priors = priors;
   dataset->p_point = p_point;
   dataset->wg = wg;

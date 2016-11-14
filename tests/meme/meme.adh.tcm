@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.2 (Release date: Thu Sep 03 15:00:54 2015 -0700)
+MEME version 4.11.2 (Release date: Thu Oct 20 11:38:46 2016 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -60,7 +60,7 @@ problem with the MEME software.
 command: meme common/adh.s -oc results/meme6 -mod tcm -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+objective function=  E-value of product of p-values
 width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=      165    wnsites=       0.8
@@ -70,7 +70,8 @@ em:     prior=       megap    b=           49980    maxiter=        50
         distance=    1e-05
 data:   n=            9996    N=              33    shuffle=        -1
 
-sample: seed=            0    ctfrac=          0    maxwords=       -1
+sample: seed=            0    hsfrac=          0    maxwords=       -1
+        maxsize=    100000    csites=       1000
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
 A 0.111 C 0.012 D 0.050 E 0.055 F 0.036 G 0.090 H 0.018 I 0.057 K 0.052 
@@ -322,7 +323,7 @@ KV[AV][LI][VI]TG[AG][GAS]SG[IL]GKA[TI]AKX[LF]A[KA]EGAKVV[LV]
 
 
 
-Time 14.62 secs.
+Time 25.58 secs.
 
 ********************************************************************************
 
@@ -552,7 +553,7 @@ YSA[SA]K[AF][AG][VL]XG[LF]T[RE]S[LM][AR]X[ED]LAPX
 
 
 
-Time 21.10 secs.
+Time 37.14 secs.
 
 ********************************************************************************
 
@@ -637,6 +638,6 @@ YURA_MYXXA                       8.92e-12  159_[2(1.85e-14)]_77
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: Timothys-iMac.rd.unr.edu
+CPU: fos-sciit-102
 
 ********************************************************************************

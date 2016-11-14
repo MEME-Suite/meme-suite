@@ -215,14 +215,15 @@ double get_log_nalign(
 )
 {
   int i, t;
-  int nseqs = dataset->n_samples; // number of sequences 
-  double log_nalign = 0; // log number alignments 
-  int icfactor = invcomp ? 2 : 1; // double the possible sites 
+  //int nseqs = dataset->n_samples; 	// number of sequences 
+  int nseqs = dataset->n_group[0];	// number of sequences in group 0
+  double log_nalign = 0; 		// log number alignments 
+  int icfactor = invcomp ? 2 : 1; 	// double the possible sites 
 
   /* 
     sort the sequence lengths in decreasing order in array len[] first time thru
   */
-  if (len == NULL) { // first time through 
+  if (len == NULL) { 			// first time through 
     Resize(len, nseqs, int);
     for (i=0; i< nseqs; i++) len[i] = dataset->samples[i]->length;
     qsort((char *) len, nseqs, sizeof(int), int_compare);
@@ -234,7 +235,7 @@ double get_log_nalign(
   switch (mtype) {
     case Oops:
     case Zoops:
-      if (w > len[N-1]) { // impossible w 
+      if (w > len[N-1]) { 		// impossible w 
         log_nalign = BIG;
       } else {
         for (i=0; i<N; i++) log_nalign += log(icfactor*(len[i]-w+1.0));
@@ -243,9 +244,9 @@ double get_log_nalign(
       break;
     case Tcm:
       for (i=t=0; i<nseqs; i++) t += len[i] - w + 1; // # starts 
-      if (N > t) { // impossible w & N 
+      if (N > t) { 			// impossible w & N 
         log_nalign = BIG;
-      } else { // remove 1 site per site 
+      } else { 				// remove 1 site per site 
         for (i=0; i<N; i++) log_nalign += log((t-i)*icfactor/(i+1));
       }
       break;

@@ -422,7 +422,7 @@ typedef struct Dataset {
                                    central s_points */
   BRANCH_PARAMS *branch_params; // The branching params requested by the user 
   bool use_llr; // use true LLR fn during search for starts, not POP 
-  bool use_markov_llr; // use true higher order LLR during search for starts, not LLR
+  bool brief; 		// omit long tables of sites in .txt file
   bool print_heaps; // print seed heap after each branch round 
   bool print_pllr; // print the LLR of the aligned planted sites 
   double pllr; // the LLR of the aligned planted sites 
@@ -439,6 +439,8 @@ typedef struct Dataset {
   int last_seed_seq;		// Last sequence to search for seed words.
   int last_seed_pos;		// Last position to search for seed words.
   int max_words;		// Maximum number of seed words to test as EM starts.
+  int max_size;			// Sequences beyond this point put in groups 1&2 for speed.
+  int classic_max_nsites;	// Limit number of sites in Classic & NC for speed
   int imotif;                   /* # of the current motif being elucidated */
 } DATASET;
 

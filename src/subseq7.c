@@ -469,7 +469,7 @@ static int global_max(
     maxima[n_maxima].y = max_j;
     maxima[n_maxima].ic = ic && pYic[max_j];	/* on - strand */
     maxima[n_maxima].negative = negative;
-    maxima[n_maxima].rank = -1;
+    maxima[n_maxima].rank = -1;		// maxima are not ranked (yet)	
     maxima[n_maxima].prob = max;
     n_maxima++;
   } /* sequence */
@@ -541,7 +541,7 @@ static int local_max(
     SAMPLE *s = samples[i];			/* sequence record */
     maxima[k].ic = ic && s->pYic[j];		/* on - strand */
     maxima[k].negative = negative;
-    maxima[k].rank = -1;
+    maxima[k].rank = -1;			// maxima are not ranked (yet)
   } /* n_maxima */
 
   return n_maxima;
@@ -743,7 +743,7 @@ int align_top_subsequences(
 	RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
 
         // Select type of LLR to use: 0-order or higher order.
-        if (dataset->use_markov_llr) {
+        if (objfun!=Classic || dataset->use_llr) {
 	  llr = wN * ent;			// Pr(sites | alignment column)
         } else {
 	  llr *= wN;				/* convert entropy to LLR */ 
@@ -751,7 +751,7 @@ int align_top_subsequences(
 	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
 
 	// Set the score depending on objective function.
-	if (objfun!=Classic || dataset->use_llr || dataset->use_markov_llr) {
+	if (objfun!=Classic || dataset->use_llr) {
 	  // Using llr instead of pop:
 	  score -= col_scores[i] = llr;
 	} else {
@@ -761,7 +761,7 @@ int align_top_subsequences(
       } /* position in site */
 
       // Finish computing LLR if using higher Markov background
-      if (dataset->use_markov_llr) {
+      if (objfun!=Classic || dataset->use_llr) {
         score += loglike0; 		// -1 * log [Pr(sites|alignment) / Pr(sites | Markov background)]
       }
 
