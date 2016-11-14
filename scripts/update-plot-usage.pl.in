@@ -144,18 +144,20 @@ sub make_plots {
   $log_saved = "$pgm-log.$date";
 
   # move (or append) the log file to the saved log
-  print STDERR "Appending $log to $log_saved\n";
-  ($host, $file) = split(':', $log);
-  $status = system("scp $log $tmpfile");
-  #$status = system("cp $log $tmpfile");
-  #$status = 1;
-  unless ($status) {				# copy succeded
-    system("ssh $host \"/bin/rm -f $file\"");	# remove log file
-    #system("rm -f $file");			# remove log file
-    if (-e $log_saved) {			# append to saved file
-      system("cat $tmpfile >> $log_saved"); unlink($tmpfile);
-    } else {
-      rename($tmpfile, $log_saved) 
+  unless ($log =~ /dev\/null/) {
+    print STDERR "Appending $log to $log_saved\n";
+    ($host, $file) = split(':', $log);
+    $status = system("scp $log $tmpfile");
+    #$status = system("cp $log $tmpfile");
+    #$status = 1;
+    unless ($status) {				# copy succeded
+      system("ssh $host \"/bin/rm -f $file\"");	# remove log file
+      #system("rm -f $file");			# remove log file
+      if (-e $log_saved) {			# append to saved file
+	system("cat $tmpfile >> $log_saved"); unlink($tmpfile);
+      } else {
+	rename($tmpfile, $log_saved) 
+      }
     }
   }
 
