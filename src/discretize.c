@@ -244,7 +244,7 @@ static int get_best_nsites(
     double wN = s_points[i].wgt_nsites; 
     double prob = model->maxima[N-1].prob;	// site probability score
     double log_pv, log_ev;
-    if (objfun==Classic || objfun==NC) {
+    if (objfun==Classic || objfun==NC) {	// Classic or NC
       wN = s_points[i].wgt_nsites; 
       log_ev = get_log_sig(score, model->mtype, w, wN, N, model->invcomp, model->pal, dataset);
       RND(log_ev, RNDDIG, log_ev);
@@ -253,13 +253,13 @@ static int get_best_nsites(
       log_pv = log_ev = -score;			// -LLR
     } else if (objfun == CE || objfun == CD) {
       wN = model->maxima[N-1].wN;
-      if (objfun == CD) {
-        // Get p-value of average distance less or equal to that observed.
+      if (objfun == CD) {			// CD
+        // Get p-value of average distance less than or equal to that observed.
         double dtc = model->maxima[N-1].dist;
         int slen = dataset->min_slength;		// All sequences should be same lenght for CE.
 	// FIXME: You could do the p_obs trick here, too, I think.
         log_pv = get_dtc_log_pv(dtc, wN, w, slen);
-      } else {
+      } else {					// CE
 	// Sign test on the number of sites in the central region.
 	int n_trials = wN;				// Round down (weighted) rank.
 	int n_successes = model->maxima[N-1].in_region;	// Round down (weighted) number of sites in central region.
@@ -269,7 +269,7 @@ static int get_best_nsites(
       }
       RND(log_pv, RNDDIG, log_pv);
       log_ev = log_pv;				// Not real E-value.
-    } else {
+    } else {					// CV, SmHG, NZ
       if (model->mtype == Oops || use_ranksum) {
         // OOPS model uses ranksum test
 	int rank = model->maxima[N-1].rank;
@@ -755,8 +755,6 @@ static int estep_maxima_nsites(
   // Get the best number of sites and get the p-value.
   //
   if (! (objfun == Classic || objfun == NC) ) {
-//FIXME
-//printf("estep: min_nsites %d max_nsites %d n_pos_maxima %d n_neg_maxima %d\n", min_nsites, max_nsites, n_pos_maxima, n_neg_maxima);
     nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
       model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr, thresh_out);
   }

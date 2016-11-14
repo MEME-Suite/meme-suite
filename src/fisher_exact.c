@@ -288,6 +288,59 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
 }
 
 /*
+ * One-sided Fisher's Exact Test
+ * Main function for hypergeomteric computation with:
+ *   a1: red balls - red balls drawn
+ *   a2: red balls drawn
+ *   b1: green balls - green balls drawn
+ *   b2: green balls drawn
+ * Returns Pr(green balls drawn >= b2 | marginals)
+ */
+double bicoln(unsigned int nn, unsigned int k);
+double factln(int nn);
+#define CACHE_SIZE 1000000
+static double log_getFETprob2(int a1, int a2, int b1, int b2) {
+  int N = a1+a2+b1+b2;
+  int pos = b1+b2;
+  int succ = a2+b2;
+  int pos_succ = b2;
+  double P=0,c1=0,c2=0,c3=0;
+  int i, minIndex;
+  minIndex = (pos>succ)?succ:pos;
+  c3 = bicoln(N,succ);
+  for (i=pos_succ; i<=minIndex; i++) { 
+    c1 = bicoln(pos,i);
+    c2 = bicoln(N-pos,succ-i);
+    double p = ((c2+c1)-c3);
+    if (i==(int)pos_succ) {
+      P = p;
+    } else {
+      P += log(1+exp(p-P));
+    }
+  }
+  return P;
+} // log_getFETprob2
+
+double bicoln(unsigned int nn,unsigned int k) {
+  return factln(nn)-factln(k)-factln(nn-k);
+}
+
+double factln(int nn) {
+  static double a[CACHE_SIZE+1];
+  if (nn<0) { 
+    fprintf(stderr,"negative factorial\n");
+    fprintf(stdout,"1.0");
+    return 0.0;
+  } else if (nn <= 1) {
+    return 0.0;
+  } else if (nn <= CACHE_SIZE) {
+    return a[nn] ? a[nn] : (a[nn]=lgamma((double)(nn+1.0)));
+  } else {
+    return lgamma((double)(nn+1.0));
+  }
+}
+
+/*
  getLogFETPvalue
 
  Return log of hypergeometric pvalue of # pos successes >= p given marginals.
@@ -305,12 +358,11 @@ double getLogFETPvalue(
     log_pvalue = 0; // pvalue = 1
   } else {
     //  apply Fisher's Exact test (hypergeometric p-value)
-    log_pvalue = log_getFETprob(N - n, n, P - p, p);
+    log_pvalue = log_getFETprob2(N - n, n, P - p, p);
   }
 
   return (log_pvalue);
 } // getLogFETPvalue
-
 
 #ifdef FE_MAIN
 #include "general.h"
@@ -339,14 +391,9 @@ int main(
     USAGE(\n\t\tPr(#pos_succ > pos_succ));
   );
 
-  double log_pvalue = log_getFETprob(neg - neg_succ, neg_succ, pos - pos_succ, pos_succ);
+  double log_pvalue = log_getFETprob2(neg - neg_succ, neg_succ, pos - pos_succ, pos_succ);
   printf("log_p %.2e p %.2e\n", log_pvalue, exp(log_pvalue));
-
-  //fisher_exact_init(pos+neg);
-  //double p1, p2, p3, p4;
-  //fisher_exact(neg - neg_succ, neg_succ, pos - pos_succ, pos_succ, &p1, &p2, &p3, &p4);
-  //printf("p1 %.2e p2 %.2e p3 %.2e p4 %.2e\n", p1, p2, p3, p4);
-
   return(0);
+
 }
 #endif

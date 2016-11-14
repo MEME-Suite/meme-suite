@@ -616,7 +616,7 @@ EXTRA_DIST = \
   object-list.h \
   order.h \
   params.h \
-	parser-message.h \
+  parser-message.h \
   partition.h \
   prior.h \
   prior-dist.h \
