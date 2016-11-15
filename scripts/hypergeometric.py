@@ -23,6 +23,7 @@ _log10 = log(10)
 _log_zero = -1e10               # Zero on the log scale.
 _log_small = -0.5e10            # Threshold below which everything is zero.
 _mm_nats = log(-_log_zero)      # dynamic range of double in NATs
+first_time = 1
 
 def getLogFETPvalue(p, P, n, N, log_pthresh):
     """ Return log of hypergeometric pvalue of #pos successes >= p given marginals
@@ -37,7 +38,8 @@ def getLogFETPvalue(p, P, n, N, log_pthresh):
     # if (p * N > n * P):
     if (p * N > n * P) and log_hyper_323(p,P,n+p,N+P) < log_pthresh:
         # apply Fisher's Exact test (hypergeometric p-value)
-        log_pvalue = log_getFETprob(N-n, n, P-p, p)[4];
+        log_pvalue = log_getFETprob2(P+N, P, p+n, p)
+        #log_pvalue = log_getFETprob(N-n, n, P-p, p)[4]
     else:
         log_pvalue = 0          # pvalue = 1
 
@@ -77,6 +79,30 @@ def sprint_logx(logx, prec, format):
         e += 1
     str = format % (m, e)
     return str
+
+#
+#   Fisher Exact Test:
+#
+#   Return log Prob(>= k successes | n draws w/o replacement
+#   from population of size N containing K successes).
+#
+def log_getFETprob2(N, K, n, k):
+    """Return log Prob(>= k successes given n draws w/o replacement
+    from population of size N containing K successes)."""
+    log_N_choose_n = lnbico(N, n)
+    if (n < k):
+	maxi = n
+    else:
+	maxi = K
+    for i in range(k, maxi+1):
+	log_K_choose_i = lnbico(K, i)
+	log_NmK_choose_nmi = lnbico(N-K, n-i)
+	p = log_K_choose_i + log_NmK_choose_nmi - log_N_choose_n
+	if (i == k):
+	    P = p
+	else:
+	    P = P + log(1+my_exp(p-P))
+    return P
 
 # Fisher's Exact Test
 _log0_99999999 = log(0.9999999)
@@ -257,11 +283,7 @@ def main():
 
     # compute cumulative hypergeometric p-value
     log_pvalue = log_getFETprob(N-n, n, P-p, p)[4];
-    #log_less = log_getFETprob(N-n, n, P-p, p)[1];
-    # print the pvalue
     pvalue = sprint_logx(log_pvalue, 3, "%6.3fe%-5.0f")
-    #pvalue2 = sprint_logx(log_less, 3, "%6.3fe%-5.0f")
-    #print >> sys.stdout, pvalue, pvalue2, p, P, n, N
     print >> sys.stdout, pvalue, p, P, n, N
 
     sys.exit(0)

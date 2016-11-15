@@ -16,6 +16,7 @@ sys.path.append('@PYTHONLIBDIR@')
 import alphabet
 import sequence
 from hypergeometric import log_getFETprob
+from hypergeometric import log_getFETprob2
 # python doesn't support '-' characters in the name for
 # normal import statements, hence the __import__
 shuffle =  __import__('fasta-dinucleotide-shuffle')
@@ -483,6 +484,7 @@ def getLogPvalue(p, P, n, N):
     # if p/float(P) > n/float(N):
     if (p * N > n * P):
         # apply Fisher's Exact test (hypergeometric p-value)
+        #log_pvalue = log_getFETprob2(P+N, P, p+n, p)
         log_pvalue = log_getFETprob(N-n, n, P-p, p)[4];
     else:
         log_pvalue = 0          # pvalue = 1
