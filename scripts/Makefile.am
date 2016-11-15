@@ -77,11 +77,6 @@ BUILT_PYTHON_LIB_SRC = \
   fasta-dinucleotide-shuffle.py \
   fasta-hamming-enrich.py
 
-if HAVE_PYTHON
-	NORMAL_PYTHON_LIB = $NORMAL_PYTHON_LIB_SRC
-	BUILT_PYTHON_LIB = $BUILT_PYTHON_LIB_SRC
-endif
-
 NORMAL_PYTHON3_LIB_SRC = \
   alphabet_py3.py \
   hypergeometric_py3.py \
@@ -91,16 +86,21 @@ BUILT_PYTHON3_LIB_SRC = \
   fasta-dinucleotide-shuffle-py3.py \
   fasta-hamming-enrich-py3.py
 
+if HAVE_PYTHON
+  NORMAL_PYTHON_LIB := $(NORMAL_PYTHON_LIB_SRC)
+  BUILT_PYTHON_LIB := $(BUILT_PYTHON_LIB_SRC)
+endif
+
 if HAVE_PYTHON3
-	NORMAL_PYTHON3_LIB = $NORMAL_PYTHON3_LIB_SRC
-	BUILT_PYTHON3_LIB = $BUILT_PYTHON3_LIB_SRC
+  NORMAL_PYTHON3_LIB := $(NORMAL_PYTHON3_LIB_SRC)
+  BUILT_PYTHON3_LIB := $(BUILT_PYTHON3_LIB_SRC)
 endif
 
 pythonlibdir=$(libdir)/python
 pythonlib_SCRIPTS = \
   $(BUILT_PYTHON_LIB) \
-  $(BUILT_PYTHON3_LIB) \
   $(NORMAL_PYTHON_LIB) \
+  $(BUILT_PYTHON3_LIB) \
   $(NORMAL_PYTHON3_LIB)
 
 INPUT_FILES = $(wildcard *.in)
@@ -233,15 +233,6 @@ StatusPage.pm: StatusPage.pm.in Makefile
 Globals.pm: Globals.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
-# need these to allow use as a Python library or for command line
-# Python modules assume a file suffix of .py.
-if HAVE_PYTHON
-fasta-hamming-enrich.py: fasta-hamming-enrich
-	cp fasta-hamming-enrich fasta-hamming-enrich.py
-fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
-	cp fasta-dinucleotide-shuffle fasta-dinucleotide-shuffle.py
-endif
-
 # sh input files
 %: %.sh.in
 	$(SED) $(SEDSPEC) $< > $@; \
@@ -261,6 +252,17 @@ endif
 %: %.py.in sequence.py hypergeometric.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
+
+# need these to allow use as a Python library or for command line
+# Python modules assume a file suffix of .py.
+if HAVE_PYTHON
+fasta-hamming-enrich.py: fasta-hamming-enrich
+	cp fasta-hamming-enrich fasta-hamming-enrich.py
+	echo $(BUILT_PYTHON_LIB)
+	echo $(NORMAL_PYTHON_LIB)
+fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
+	cp fasta-dinucleotide-shuffle fasta-dinucleotide-shuffle.py
+endif
 
 # python3 input files
 if HAVE_PYTHON3
