@@ -130,7 +130,7 @@ NORMAL_FILES = \
   ismb94.pdf
 
 if ! WEBSITE
-memedocdir = $(prefix)/doc
+memedocdir = $(prefix)/share/doc
 memedoc_DATA =  $(NORMAL_FILES)
 endif
 

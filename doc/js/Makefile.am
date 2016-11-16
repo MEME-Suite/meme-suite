@@ -42,7 +42,7 @@ BUILT_FILES = \
 BUILT_SOURCES = $(BUILT_FILES)
 
 if ! WEBSITE
-docjsdir = $(prefix)/doc/js
+docjsdir = $(prefix)/share/doc/js
 docjs_DATA =  $(NORMAL_FILES) $(BUILT_FILES) $(SYMLINK_FILES)
 endif
 

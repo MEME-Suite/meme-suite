@@ -52,7 +52,7 @@ endif
 endif
 
 dbdir:
-	mkdir -p $(MEME_DB)
+	mkdir -p $(DESTDIR)$(MEME_DB)
 
 all-local:
 if WEBSITE
@@ -64,12 +64,12 @@ endif
 endif
 
 install-data-local:
-	mkdir -p $(MEME_LOGS)
-	chmod a+w $(MEME_LOGS)
+	mkdir -p $(DESTDIR)$(MEME_LOGS)
+	chmod a+w $(DESTDIR)$(MEME_LOGS)
 
 distdir = $(PACKAGE)_$(VERSION)
 
-CLEANFILES = MemeSuite.properties
+CLEANFILES = MemeSuite.properties Portfile
 
 distclean-local: clean-local
 clean-local: clean-ac
@@ -94,4 +94,13 @@ dist-hook:
 	chmod u+w $(distdir)/ARCHIVE_REVISION $(distdir)/ARCHIVE_DATE
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
+
+
+portfile: sha256:=$(shell openssl dgst -sha256 meme_4.11.2.tar.gz | sed -e 's/^.*= //')
+portfile: 
+	@sed -e 's/@SHA256@/$(sha256)/' < etc/Portfile.in > Portfile
+	@mkdir -p ~/ports/science/memesuite
+	@cp Portfile ~/ports/science/memesuite
+	@portindex -f  -o ~/ports ~/ports
+
 
