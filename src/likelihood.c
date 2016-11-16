@@ -131,13 +131,6 @@ void calc_entropy (
     ic += max_ic - H;
   } // position in motif 
 
-  // compute the log E-value of the motif 
-//FIXME -- can this be safely removed?
-  //if (objfun==Classic) {
-   // model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
-  //    model->pal, dataset);
-  //}
-
   model->rel = (ent - rel)/w; // compute rel. entropy/col 
 
   // LOGO total information content

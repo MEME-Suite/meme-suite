@@ -390,7 +390,7 @@ void print_results(
   ARRAY_T *rounded_back = NULL;
   rounded_back = allocate_array(alph_size_core(dataset->alph));
 
-  // get entropy and E-value of motif 
+  // Get the entropy of the motif. 
   calc_entropy(model, dataset);
 
   // Retrieve the array of sites predicted in the model:

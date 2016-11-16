@@ -315,7 +315,7 @@ double log_binomial_coeff(int N, int k) {
 */
 static double log_getFETprob2 (
   int N,		// population
-  int K,		// positive population`
+  int K,		// positive population
   int n,		// draws
   int k 		// successes
 ) {
@@ -350,7 +350,8 @@ double getLogFETPvalue(
     log_pvalue = 0; // pvalue = 1
   } else {
     //  apply Fisher's Exact test (hypergeometric p-value)
-    log_pvalue = log_getFETprob2(N - n, n, P - p, p);
+    //log_pvalue = log_getFETprob(N - n, n, P - p, p);
+    log_pvalue = log_getFETprob2(P+N, P, p+n, p);
   }
 
   return (log_pvalue);

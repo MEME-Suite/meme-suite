@@ -280,7 +280,8 @@ int main(
 
       // Adjust the p-value by the number of tests and store in E-value of model.
       if (objfun != Classic && objfun != NC) {
-        model->logev = model->logpv + log(n_starts);
+        model->logev = model->logpv + log(n_starts);		// n * p
+        model->logpv = LOGEV(log(n_starts), model->logpv);	// 1-(1-p)**n
       }
 
       // If requested, print the final MEME site predictions (for the "best"

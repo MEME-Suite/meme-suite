@@ -227,7 +227,6 @@ static int get_best_nsites(
      determine the significance of the score for each number of 
      sites and chose the number of sites to minimize it 
   */
-//FIXME: Add a heuristic to stop evaluation if the E-value is much worse than best so far???
   *best_llr = -BIG;
   *best_log_ev = BIG;
   best_nsites = 0;
@@ -237,7 +236,6 @@ static int get_best_nsites(
   // is no greater than that previously seen for a larger value of nsites for sign test and FET.
   double p_obs = 0;				// Fraction of successes at a given threshold
   double best_p_obs = -1;			// Best fraction of successes.
-  int nskipped = 0;				// number of evaluations skipped 
   for (i=n_nsites-1; i>=0; i--) {		/* starting points */
     double score = s_points[i].score;		/* Classic: -log_pop; Otherwise: LLR */
     int N = s_points[i].nsites0;
@@ -300,21 +298,16 @@ static int get_best_nsites(
 	int neg_succ = rank - N;
         double p_success = ((double) n_maxima)/(n_maxima+n_neg_maxima);
         p_obs = (double) pos_succ/rank;
-	// Fisher Exact test.  Use slow version to get p-values close to 1.
+	// Fisher Exact test.  Save time if it won't beat previous best threshold.
+        // This optimization works because we are working backwards through ranks.
 	log_pv = (p_obs > best_p_obs) ? log_pv = getLogFETPvalue(pos_succ, pos, neg_succ, neg, FALSE) : 0;
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
-//FIXME
-//printf("get_nsites: rank %d pos %d neg %d pos_succ %d neg_succ %d log_ev %.1e best_log_ev %.1e ev/best_ev %.1e\n", rank, pos, neg, pos_succ, neg_succ, log_ev, *best_log_ev, *best_log_ev==BIG ? 1 : exp(log_ev-*best_log_ev));
       }
     }
 
-    // Record if an evaluation was skipped and update the best observed success fraction.
-    if (p_obs > best_p_obs) {
-      best_p_obs = p_obs;
-    } else {
-      nskipped++;
-    }
+    // Update the best observed success fraction.
+    if (p_obs > best_p_obs) { best_p_obs = p_obs; } 
 
     if (TRACE) printf("w %d N %d wN %f log_ev %f \n", w, N, wN, log_ev);
 
@@ -338,8 +331,6 @@ static int get_best_nsites(
     }
 
   } /* nsites */
-//FIXME
-//printf("nskipped %d n_nsites %d ratio %.2f\n", nskipped, n_nsites, (double)nskipped/n_nsites);
 
   myfree(s_points);
 
@@ -1069,10 +1060,11 @@ static int smhg_trim_motif(
   }
 
   //
-  // Use the mHG test to determine the best number of sites using the *masked* motif.
+  // Use the mHG test to determine the best number of sites using the *masked* motif
+  // and to get a (biased) p-value for the motif. == SmHG
   //
   p0=TRUE; p1=FALSE; p2=FALSE;
-  c0=TRUE; c1=TRUE; c2=TRUE;
+  c0=TRUE; c1=FALSE; c2=FALSE;
   double thresh_in = -BIG;
   double thresh_out;
   int best_nsites = estep_maxima_nsites(model, dataset, neg_dataset, E_STEP, 
@@ -1202,7 +1194,7 @@ static int greedy_trim_motif(
       // Set parameters to score motif using mHG on group 1 (holdout 1) vs. control.
       control = neg_dataset;
       p0=FALSE; p1=TRUE; p2=FALSE;
-      c0=TRUE; c1=TRUE; c2=TRUE; 
+      c0=TRUE; c1=FALSE; c2=FALSE; 
       thresh_in = -BIG;
       scale = (double) dataset->n_group[1]/dataset->n_samples;
     } else if (objfun == LL) {
@@ -1369,14 +1361,14 @@ static int get_width_nsites_pvalue(
     // Set up parameters to use the Fisher exact (or rank-sum) test on group 2 (holdout2) vs. control.
     control = neg_dataset;
     p0=FALSE; p1=FALSE; p2=TRUE;
-    c0=TRUE; c1=TRUE; c2=TRUE;
+    c0=FALSE; c1=TRUE; c2=TRUE;
     scale = (double) dataset->n_group[2]/dataset->n_samples;
     thresh_in = best_threshold;
   } else if (objfun == SmHG) {
     // Set up parameters to use the Fisher exact (or rank-sum) test on groups 1&2 (holdout1+holdout2) vs. control.
     control = neg_dataset;
     p0=FALSE; p1=TRUE; p2=TRUE;
-    c0=TRUE; c1=TRUE; c2=TRUE;
+    c0=FALSE; c1=TRUE; c2=TRUE;
     scale = (double) (dataset->n_group[1]+dataset->n_group[2])/dataset->n_samples;
     thresh_in = best_threshold;
     // Fake out estep_maxima_nsites
@@ -1385,7 +1377,7 @@ static int get_width_nsites_pvalue(
     // Use FET (or RS) on primary vs. control.
     control = neg_dataset;
     p0=TRUE; p1=TRUE; p2=TRUE;
-    c0=TRUE; c1=TRUE; c2=TRUE;
+    c0=FALSE; c1=TRUE; c2=TRUE;
     thresh_in = best_threshold;
     scale = 1;
   } else if (objfun == CE || objfun == CD) {
@@ -1399,18 +1391,15 @@ static int get_width_nsites_pvalue(
   }
 
   //
-  // Get the final p-value using type of test determined by the values set above.
+  // Get the final (unbiased) p-value using type of test determined by the values set above.
   //
   int minsites = MAX(2, scale*min_nsites);
   int maxsites = MAX(2, scale*max_nsites);
-  if (debug) printf("\nCalling estep_maxima_nsites with min_nsites %d max_nsites %d thresh_in %g p0 %d p1 %d p2 %d c0 %d c1 %d c2 %d selection p-value %g\n", minsites, maxsites, thresh_in, p0, p1, p2, c0, c1, c2, exp(model->logev));
   nsites = estep_maxima_nsites(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2, 
     minsites, maxsites, thresh_in, &log_pv, &llr, &thresh_out);
   model->logpv = log_pv;			/* FINAL p-value */
 
-//FIXME
-  if (0) { print_theta(0, 2, nsites, model->theta, model->w, 0, "", dataset, stdout); }
-  if (0 || debug) printf("p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d llr %g final logpv %g cons0 %s selection pv %g final pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, llr, log_pv, model->cons0, exp(model->logev), exp(log_pv));
+  if (debug) printf("p-value: ini_w %d w %d offset %d best_nsites %d new_nsites %d llr %g final logpv %g cons0 %s selection pv %g final pv %g\n", ini_w, model->w, best_start, best_nsites, nsites, llr, log_pv, model->cons0, exp(model->logev), exp(log_pv));
 
   //
   // Set up parameters to get the optimum value of nsites and to set the maxima for use by em().
@@ -1445,8 +1434,7 @@ static int get_width_nsites_pvalue(
     maxsites = max_nsites;
     model->nsites_dis = estep_maxima_nsites(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2,
       minsites, maxsites, thresh_in, &log_pv, &llr, &thresh_out);
-  //FIXME
-  if (0 || debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
+    if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
   }
 
   //
@@ -1540,7 +1528,6 @@ void discretize(
       "ini_w %d w %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",
       ini_w, w, best_off, model->nsites_dis, exp(model->logpv), 
       exp(model->logev), w, w, (model->cons0)+best_off, model->cons0);
-      //print_theta(0, 2, model->nsites_dis, model->theta, model->w, 0, "", dataset, stdout);
   }
 
 } /* discretize */

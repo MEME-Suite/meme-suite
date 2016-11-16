@@ -727,6 +727,7 @@ void init_meme(
   // Sort the samples alphabetically by their integer-encoding,
   // accounting for the possibility of two strands, then randomize the order.
   shuffle_dataset_order(dataset);
+  if (neg_dataset) shuffle_dataset_order(neg_dataset);
 
   // Find out the index of the last sequence where maxsize is reached or exceeded.
   // It and all following sequences will be put in groups 1&2 for speed reasons.
@@ -813,6 +814,29 @@ void init_meme(
     neg_dataset = NULL; // Prevent it from ever being freed!
     // FIXME-- need to handle maxsize here!
   }
+
+  // Split (after shuffling order) the control samples into three groups
+  // for all objective functions except NZ.
+  if (neg_dataset && objfun != NZ) {		// objfun != NZ
+    int nseqs = neg_dataset->n_samples;
+    int c0 = 0.5*nseqs;
+    int c1 = 0.25*nseqs;
+    int c2 = nseqs-c0-c1;
+    neg_dataset->n_group[0] = c0;
+    neg_dataset->n_group[1] = c1;
+    neg_dataset->n_group[2] = c2; 
+    int h1 = c0;			// index of first sequence in group 1
+    int h2 = h1 + c1;			// index of first sequence in group 2
+    // Set the group of each sample.
+    for (i=0; i<h1; i++) neg_dataset->samples[i]->group = 0;		// To be safe.
+    for (i=h1; i<h2; i++) neg_dataset->samples[i]->group = 1;
+    for (i=h2; i<nseqs; i++) neg_dataset->samples[i]->group = 2;
+    // Set the group last indices.
+    neg_dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
+    neg_dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
+    neg_dataset->group_last_idx[2] = dataset->n_samples-1; // index of last sequence in group 2
+    if (!NO_STATUS) fprintf(stderr, "control: n %d group0 %d group1 %d group2 %d\n", neg_dataset->n_samples, c0, c1, c2);
+  } // neg_dataset control groups
 
   // Set the number of primary samples.
   int n_primary_samples = (objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;

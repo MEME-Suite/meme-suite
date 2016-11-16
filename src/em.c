@@ -140,14 +140,15 @@ void em(
   // save the number of iterations (counting from zero)
   model->iter += iter;
 
-  // discretize, 1 m_step, get relative entropy  
+  // Discretize
   (void) discretize(model, dataset, neg_dataset, E_STEP);            
-  // use b=0 if using MegaP heuristic 
-  if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
-  /* Run m_step, get relative entropy.  
+
+  /* Run 1 m_step, get relative entropy.  
      Include only group 0 primary samples in this final M_STEP if doing NZ.
      Otherwise, include all primary samples in this final M_STEP.
+     Use b=0 if using MegaP heuristic.
   */
+  if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   if (dataset->objfun==NZ) {
     set_seq_groups_to_include(dataset, TRUE, FALSE, FALSE);
   } else {
