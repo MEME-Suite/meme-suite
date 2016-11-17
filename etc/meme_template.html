@@ -568,12 +568,15 @@
     <div class="box">
       <h4>Sequences</h4>
       <table id="seq_info" class="inputs">
-        <tr><th>Source <div class="help" data-topic="pop_seq_source"></div></th>
+        <tr>
+          <th>Role <div class="help" data-topic="pop_seq_role"></div></th>
+          <th>Source <div class="help" data-topic="pop_seq_source"></div></th>
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
         </tr>
         <tr>
+          <td>Primary Sequences</td>
           <td id="ins_seq_source"></td>
           <td id="ins_seq_psp" class="col_psp"></td>
           <td id="ins_seq_alphabet"></td>
@@ -608,6 +611,14 @@
             <span class="mod_oops">OOPS: Exactly one site per sequence</span>
             <span class="mod_anr">ANR: Any number of sites per sequence</span>
           </td>
+        </tr>
+        <tr>
+          <th>Objective Function</th>
+          <td id=opt_objfun></td>
+        </tr>
+        <tr>
+          <th>Starting Point Function</th>
+          <td id=opt_spfun></td>
         </tr>
         <tr>
           <th>Site Strand Handling</th>
@@ -712,6 +723,8 @@
       <script>
       {
         $("opt_mod").className = data.options.mod;
+        $("opt_objfun").textContent = data.options.objfun;
+        $("opt_spfun").textContent = data.options.spfun;
         $("opt_strand").className = (meme_alphabet.has_complement() ? (data.options.revcomp ? "both" : "given") : "none");
         $("opt_nmotifs").textContent = data.options.nmotifs;
         $("opt_evt").textContent = (typeof data.options.evt === "number" ? data.options.evt : "no limit");

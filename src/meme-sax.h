@@ -53,7 +53,7 @@ struct meme_io_xml_callbacks {
   void (*handle_nmotifs)(void *, int); //nmotifs
   void (*handle_evalue_threshold)(void *, double); //evalue threshold (in log base 10)
   void (*handle_object_function)(void *, char *); // object function - TODO investigate
-  void (*handle_use_llr)(void *, bool); // use_llr
+  void (*handle_spfun)(void *, bool); // use_llr
   void (*handle_min_width)(void *, int); // min width of motifs
   void (*handle_max_width)(void *, int); // max width of motifs
   void (*handle_minic)(void *, double); // min information content of motifs
@@ -82,6 +82,7 @@ struct meme_io_xml_callbacks {
   void (*handle_strands)(void *, int); // strands 0 = NA, 1 = Forward strand only, 2 = Both strands
   void (*handle_priors_file)(void *, char *); // priors file
   void (*handle_reason_for_stopping)(void *, char *); // reason for stopping
+  void (*handle_back_order)(void *, char *); // Markov background model orde
   void (*start_background_frequencies)(void *, char *); // source of data
   void (*end_background_frequencies)(void *);
   //start background frequencies

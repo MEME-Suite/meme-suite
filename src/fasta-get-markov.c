@@ -132,13 +132,13 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
     "    [-rna]              use rna alphabet; default: guess alphabet\n"
     "    [-full]             use full list of seen symbols as the alphabet;\n"
     "                        default: guess alphabet\n"
-    "    [-counts]           instead of a traditional markov model output counts\n"
+    "    [-counts]           instead of a traditional Markov model output counts\n"
     "                        and skip entries with no counts; implies \"-norc\";\n"
     "                        default: output frequencies\n"
     "    [-norc]             do not combine forward and reverse complement freqs;\n"
     "                        this is highly recommended for RNA sequences.\n"
     "    [-pseudo <count>]   pseudocount added to avoid probabilities of zero;\n"
-    "                        default: use a pseudocount of 0.1 .\n"
+    "                        default: use a pseudocount of 0.1.\n"
     "    [-nostatus]         do not print status messages.\n"
     "    [-nosummary]        do not print the summary report even when a\n"
     "                        background file is specified.\n"
@@ -183,7 +183,7 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
 #define RNAB 13
 static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   struct option fmkv_options[] = {
-    {"m", required_argument, NULL, MRKV}, // level of markov model
+    {"m", required_argument, NULL, MRKV}, // level of Markov model
     {"seqc", required_argument, NULL, SEQC}, // sequence count, undocumented
     {"alph", required_argument, NULL, ALPH}, // Custom alphabet
     {"dna", no_argument, NULL, DNAB}, // DNA alphabet

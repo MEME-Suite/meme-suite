@@ -1337,7 +1337,12 @@ void print_dataset_summary (
   fprintf(outfile, "%s\nTRAINING SET\n%s\n", stars, stars);
 
   // print name of file and alphabet 
-  fprintf(outfile, "DATAFILE= %s\n", datafile);
+  fprintf(outfile, "PRIMARY SEQUENCES= %s\n", datafile);
+
+  // print name of negative dataset 
+  if (negfile) {
+    fprintf(outfile, "CONTROL SEQUENCES= %s\n", negfile);
+  }
 
   // old-style alphabet declaration
   if (alph_is_builtin_dna(alph)) {
@@ -1346,11 +1351,6 @@ void print_dataset_summary (
     fprintf(outfile, "ALPHABET= ACGU\n");
   } else if (alph_is_builtin_protein(alph)) {
     fprintf(outfile, "ALPHABET= ACDEFGHIKLMNPQRSTVWY\n");
-  }
-
-  // print name of negative dataset 
-  if (negfile) {
-    fprintf(outfile, "NEGATIVES= %s\n", negfile);
   }
 
   if (!dataset->brief) {
@@ -1432,26 +1432,40 @@ void print_command_summary(
     "problem with the MEME software.\n\n"
     "command: %s\n\n"
     "model:  mod=      %8s    nmotifs=  %8d    evt=      %8s\n"
-    "objective function=  %s\n"
-    "width:  minw=     %8d    maxw=     %8d\n",
+    "objective function:           em=       %s%s\n"
+    "                              starts=   %s\n",
     stars, stars,
     dataset->command,
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Classic) ? "E-value of product of p-values"
       : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
-	: (dataset->objfun == SmHG) ? "SmHG"
-	  : (dataset->objfun == CE) ? "Central Enrichment"
-	    : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-	      : (dataset->objfun == CV && dataset->test == mHG) ? "Holdout Set mHG"
-		: (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-		  : (dataset->objfun == CV && dataset->test == mRS) ? "Holdout Set mRS"
-		    : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
-		      : (dataset->objfun == CV && dataset->test == mSN) ? "Holdout Set mSN"
-			: (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
-			  : (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
-			    : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
-			      : "Unknown objective function",
+	: (dataset->objfun == CV) ? "Holdout Set"
+	  : (dataset->objfun == SmHG) ? "SmHG"
+	    : (dataset->objfun == CE) ? "Central Enrichment"
+	      : (dataset->objfun == NZ) ? "Noise-injected"
+	        : (dataset->objfun == LL) ? "LLR"
+	          : "Unknown objective function",
+    (dataset->test == mHG) ? " mHG"
+      : (dataset->test == mSN) ? " mSN"
+        : (dataset->test == mRS) ? " mRS"
+          : "", 
+    (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
+      : "log likelihood ratio (LLR)"
+    );
+
+  // Print how strands are handled.
+  if (alph_has_complement(dataset->alph)) {
+    fprintf(outfile, "strands: +");
+    if (model->invcomp) {
+      fprintf(outfile, " -");
+    }
+    fprintf(outfile, "\n");
+  }
+
+  // Print width range.
+  fprintf(outfile, "width:  minw=     %8d    maxw=     %8d\n", 
     model->min_w, model->max_w);
+
   if (dataset->ma_adj) {
     fprintf(
       outfile,
@@ -1459,6 +1473,8 @@ void print_command_summary(
       dataset->wg, dataset->ws, yesno[dataset->endgaps]
     );
   }
+
+
   fprintf(outfile,
     "nsites: minsites= %8g    maxsites= %8g    wnsites=  %8g\n"
     "theta:  spmap=    %8s    spfuzz=   %8g\n", 
@@ -1466,19 +1482,19 @@ void print_command_summary(
     dataset->mapname, dataset->map_scale);
 
   // print global search parameters
-  fprintf(outfile,
-    "global: substring=%8s    branching=%8s    wbranch=  %8s\n",
-    (dataset->p_point->c > 0) ? "no" : "yes", 
-    (dataset->branch_params->point_branch != NO_POINT_B) ? "yes" : "no",
-    yesno[dataset->branch_params->w_branch]);
+  //fprintf(outfile,
+  //  "global: substring=%8s    branching=%8s    wbranch=  %8s\n",
+  //  (dataset->p_point->c > 0) ? "no" : "yes", 
+  //  (dataset->branch_params->point_branch != NO_POINT_B) ? "yes" : "no",
+  //  yesno[dataset->branch_params->w_branch]);
 
   // print branching parameters
-  if (dataset->branch_params->point_branch != NO_POINT_B){
-    fprintf(outfile,
-    "        bfactor=  %8i    heapsize= %8i\n",
-    dataset->branch_params->bfactor,
-    dataset->main_hs);
-  }
+  //if (dataset->branch_params->point_branch != NO_POINT_B){
+  //  fprintf(outfile,
+  //  "        bfactor=  %8i    heapsize= %8i\n",
+  //  dataset->branch_params->bfactor,
+  //   dataset->main_hs);
+  //}
 
   // print local search parameters
   fprintf(outfile,
@@ -1490,17 +1506,10 @@ void print_command_summary(
   // print properties of the dataset
   int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
   fprintf(outfile,
-    "data:   n=        %8d    N=        %8d    shuffle=  %8d\n", 
-    get_total_res(dataset), n_samples, dataset->shuffle);
+    "data:   n=        %8d    N=        %8d\n", 
+    get_total_res(dataset), n_samples);
 
-  if (alph_has_complement(dataset->alph)) {
-    fprintf(outfile, "strands: +");
-    if (model->invcomp) {
-      fprintf(outfile, " -");
-    }
-  }
   fprintf(outfile,
-    "\n"
     "sample: seed=     %8d    hsfrac=   %8g    maxwords= %8d\n"
     "        maxsize=  %8d    csites=   %8d\n",
     dataset->seed, dataset->ctfrac, dataset->max_words, 
@@ -1519,7 +1528,7 @@ void print_command_summary(
   // print background frequencies of letters in alphabet 
   fprintf(
     outfile,
-    "\nBackground letter frequencies (from %s):\n",
+    "\nBackground letter frequencies (from file %s):\n",
     dataset->bfile ? dataset->bfile : "dataset with add-one prior applied"
   );
   for (i = 0, pcol = 0; i < alph_size_core(dataset->alph); i++) {
@@ -1530,7 +1539,10 @@ void print_command_summary(
     }
     fprintf(outfile, "%c %5.3f ", alph_char(dataset->alph, i), get_array_item(i, dataset->back));
   }
-  fprintf(outfile, "\n%s\n", stars);
+  // Print background model order
+  fprintf(outfile, "\nBackground model order: %d\n", dataset->back_order);
+  fprintf(outfile, "%s\n", stars);
+
 
 } // print_command_summary 
 
@@ -1872,27 +1884,27 @@ static void print_meme_model_xml(
     "<type>%s</type>\n"
     "<nmotifs>%d</nmotifs>\n"
     "<evalue_threshold>%s</evalue_threshold>\n"
-    "<object_function>%s</object_function>\n"
-    "<use_llr>%d</use_llr>\n"
+    "<object_function>%s%s</object_function>\n"
+    "<spfun>%s</spfun>\n"
     "<min_width>%d</min_width>\n"
     "<max_width>%d</max_width>\n",
     xmlify(hostname, b, false),
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Classic) ? "E-value of product of p-values"
       : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
-	: (dataset->objfun == SmHG) ? "SmHG"
-	  : (dataset->objfun == CE) ? "Central Enrichment"
-	    : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-	      : (dataset->objfun == CV && dataset->test == mHG) ? "Holdout Set mHG"
-		: (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-		  : (dataset->objfun == CV && dataset->test == mRS) ? "Holdout Set mRS"
-		    : (dataset->objfun == NZ && dataset->test == mSN) ? "Noise-injected mSN"
-		      : (dataset->objfun == CV && dataset->test == mSN) ? "Holdout Set mSN"
-			: (dataset->objfun == LL && dataset->test == mHG) ? "LLR mHG"
-			  : (dataset->objfun == LL && dataset->test == mRS) ? "LLR mRS"
-			    : (dataset->objfun == LL && dataset->test == mSN) ? "LLR mSN"
-			      : "Unknown objective function",
-    dataset->use_llr, model->min_w, model->max_w
+	: (dataset->objfun == CV) ? "Holdout Set"
+	  : (dataset->objfun == SmHG) ? "SmHG"
+	    : (dataset->objfun == CE) ? "Central Enrichment"
+	      : (dataset->objfun == NZ) ? "Noise-injected"
+	        : (dataset->objfun == LL) ? "LLR"
+	          : "Unknown objective function",
+    (dataset->test == mHG) ? " mHG"
+      : (dataset->test == mSN) ? " mSN"
+        : (dataset->test == mRS) ? " mRS"
+          : "", 
+    (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
+      : "log likelihood ratio (LLR)",
+    model->min_w, model->max_w
   );
   if (dataset->ma_adj) {
     fprintf(
@@ -1951,6 +1963,7 @@ static void print_meme_model_xml(
     "<reason_for_stopping>%s</reason_for_stopping>\n",
     stopping_reason
   );
+  fprintf(outfile, "<back_order>%d</back_order>\n", dataset->back_order);
   char *bfile = dataset->bfile ? dataset->bfile
                                : "dataset with add-one prior applied";
   fprintf(outfile, "<background_frequencies source=\"%s\">\n", 

@@ -52,7 +52,7 @@ typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
 // type of objective function for MEME
 typedef enum {Classic, NC, SmHG, CV, NZ, LL, CE, CD} OBJTYPE;
-typedef enum {mHG, mRS, mSN} TESTTYPE;
+typedef enum {mHG, mRS, mSN, none} TESTTYPE;
 
 // type of objective function for use during branching search 
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;

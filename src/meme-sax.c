@@ -43,7 +43,7 @@ enum parser_state {
   PS_IN_NMOTIFS,
   PS_IN_EVALUE_THRESHOLD,
   PS_IN_OBJECT_FUNCTION,
-  PS_IN_USE_LLR,
+  PS_IN_SPFUN,
   PS_IN_MIN_WIDTH,
   PS_IN_MAX_WIDTH,
   PS_IN_MINIC,
@@ -71,6 +71,7 @@ enum parser_state {
   PS_IN_STRANDS,
   PS_IN_PRIORS_FILE,
   PS_IN_REASON_FOR_STOPPING,
+  PS_IN_BACK_ORDER,
   PS_IN_BACKGROUND_FREQUENCIES,
   PS_IN_MOTIF,
   PS_IN_SCANNED_SITES,
@@ -145,6 +146,7 @@ static char const * const state_names[] = {
   "IN_STRANDS",
   "IN_PRIORS_FILE",
   "IN_REASON_FOR_STOPPING",
+  "IN_BACK_ORDER",
   "IN_BACKGROUND_FREQUENCIES",
   "IN_MOTIF",
   "IN_SCANNED_SITES",
@@ -389,8 +391,8 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_MINIC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAX_WIDTH, ES_ONCE);
   meme_push_es(ps, PS_IN_MIN_WIDTH, ES_ONCE);
-  meme_push_es(ps, PS_IN_USE_LLR, ES_ZERO_OR_ONE); // new
   meme_push_es(ps, PS_IN_OBJECT_FUNCTION, ES_ONCE);
+  meme_push_es(ps, PS_IN_SPFUN, ES_ONCE); // new
   meme_push_es(ps, PS_IN_EVALUE_THRESHOLD, ES_ONCE);
   meme_push_es(ps, PS_IN_NMOTIFS, ES_ONCE);
   meme_push_es(ps, PS_IN_TYPE, ES_ONCE);
@@ -652,15 +654,15 @@ static void end_ele_object_function(PS_T *ps) {
 }
 
 /*****************************************************************************
- * MEME > model > /use_llr
+ * MEME > model > /use_spfun
  ****************************************************************************/
-static void end_ele_use_llr(PS_T *ps) {
-  int use_llr_val;
-  if (ld_int(ps->characters.buffer, &use_llr_val)) {
-    error(ps, "Couldn't parse use_llr from \"%s\"\n", ps->characters.buffer);
+static void end_ele_spfun(PS_T *ps) {
+  int spfun_val;
+  if (ld_int(ps->characters.buffer, &spfun_val)) {
+    error(ps, "Couldn't parse spfun from \"%s\"\n", ps->characters.buffer);
   }
-  if (ps->callbacks->handle_use_llr && ps->state != PS_ERROR) {
-    ps->callbacks->handle_use_llr(ps->user_data, use_llr_val != 0);
+  if (ps->callbacks->handle_spfun && ps->state != PS_ERROR) {
+    ps->callbacks->handle_spfun(ps->user_data, spfun_val != 0);
   }
 }
 
@@ -1034,6 +1036,15 @@ static void end_ele_priors_file(PS_T *ps) {
 static void end_ele_reason_for_stopping(PS_T *ps) {
   if (ps->callbacks->handle_reason_for_stopping && ps->state != PS_ERROR) {
     ps->callbacks->handle_reason_for_stopping(ps->user_data, ps->characters.buffer);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /back_order
+ ****************************************************************************/
+static void end_ele_back_order(PS_T *ps) {
+  if (ps->callbacks->handle_back_order && ps->state != PS_ERROR) {
+    ps->callbacks->handle_back_order(ps->user_data, ps->characters.buffer);
   }
 }
 
@@ -1679,7 +1690,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(nmotifs, PS_IN_NMOTIFS, ALL_BUT_SPACE);
         CHECK_START_ELE(evalue_threshold, PS_IN_EVALUE_THRESHOLD, ALL_BUT_SPACE);
         CHECK_START_ELE(object_function, PS_IN_OBJECT_FUNCTION, ALL_CHARS);
-        CHECK_START_ELE(use_llr, PS_IN_USE_LLR, ALL_BUT_SPACE);
+        CHECK_START_ELE(spfun, PS_IN_SPFUN, ALL_CHARS);
         CHECK_START_ELE(min_width, PS_IN_MIN_WIDTH, ALL_BUT_SPACE);
         CHECK_START_ELE(max_width, PS_IN_MAX_WIDTH, ALL_BUT_SPACE);
         CHECK_START_ELE(minic, PS_IN_MINIC, ALL_BUT_SPACE);
@@ -1708,6 +1719,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(strands, PS_IN_STRANDS, ALL_BUT_SPACE);
         CHECK_START_ELE(priors_file, PS_IN_PRIORS_FILE, ALL_CHARS);
         CHECK_START_ELE(reason_for_stopping, PS_IN_REASON_FOR_STOPPING, ALL_CHARS);
+        CHECK_START_ELE(back_order, PS_IN_BACK_ORDER, ALL_CHARS);
         DO_START_ELE(background_frequencies, start_ele_background_frequencies, PS_IN_BACKGROUND_FREQUENCIES, IGNORE);
         known = 0;
         break;
@@ -1865,7 +1877,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(nmotifs, end_ele_nmotifs, PS_IN_NMOTIFS, PS_IN_MODEL);
       DO_END_ELE(evalue_threshold, end_ele_evalue_threshold, PS_IN_EVALUE_THRESHOLD, PS_IN_MODEL);
       DO_END_ELE(object_function, end_ele_object_function, PS_IN_OBJECT_FUNCTION, PS_IN_MODEL);
-      DO_END_ELE(use_llr, end_ele_use_llr, PS_IN_USE_LLR, PS_IN_MODEL);
+      DO_END_ELE(spfun, end_ele_spfun, PS_IN_SPFUN, PS_IN_MODEL);
       DO_END_ELE(min_width, end_ele_min_width, PS_IN_MIN_WIDTH, PS_IN_MODEL);
       DO_END_ELE(max_width, end_ele_max_width, PS_IN_MAX_WIDTH, PS_IN_MODEL);
       DO_END_ELE(minic, end_ele_minic, PS_IN_MINIC, PS_IN_MODEL);
@@ -1894,6 +1906,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(strands, end_ele_strands, PS_IN_STRANDS, PS_IN_MODEL);
       DO_END_ELE(priors_file, end_ele_priors_file, PS_IN_PRIORS_FILE, PS_IN_MODEL);
       DO_END_ELE(reason_for_stopping, end_ele_reason_for_stopping, PS_IN_REASON_FOR_STOPPING, PS_IN_MODEL);
+      DO_END_ELE(back_order, end_ele_back_order, PS_IN_BACK_ORDER, PS_IN_MODEL);
       DO_END_ELE(background_frequencies, end_ele_background_frequencies, PS_IN_BACKGROUND_FREQUENCIES, PS_IN_MODEL);
       DO_END_ELE(motif, end_ele_motif, PS_IN_MOTIF, PS_IN_MOTIFS);
       DO_END_ELE(scanned_sites, end_ele_scanned_sites, PS_IN_SCANNED_SITES, PS_IN_SCANNED_SITES_SUMMARY);

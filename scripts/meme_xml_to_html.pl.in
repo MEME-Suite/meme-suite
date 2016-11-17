@@ -187,6 +187,10 @@ sub handle_settings {
   $wr->num_prop("nmotifs", $settings{nmotifs});
   $wr->num_prop("evt", $settings{evalue_threshold}) unless ($settings{evalue_threshold} =~ m/^inf(inity)?$/i);
   $wr->num_prop("time", $max_time) if (defined($max_time)); # we only get this value when the stop reason is time
+  # object function
+  $wr->str_prop("objfun", $settings{object_function});
+  # starting points function
+  $wr->str_prop("spfun", $settings{spfun});
   # motif width
   $wr->num_prop("minw", $settings{min_width});
   $wr->num_prop("maxw", $settings{max_width});
@@ -220,8 +224,8 @@ sub handle_settings {
   #$wr->num_prop("seed", $settings{seed});
   # sampling probability for subsq. starts (removed option, normally 1 but 0 if mfile set)
   # objective function (hidden option, default ev)
-  my %objfun = ('P-value of product of p-values' => 'pv',
-    'E-value of product of p-values' => 'ev');
+  #my %objfun = ('P-value of product of p-values' => 'pv',
+  #  'E-value of product of p-values' => 'ev');
   #$wr->str_prop("objfun", $objfun{$settings{object_function}});
   # fraction of sequences to use (hidden option, default 1)
   #$wr->num_prop("seqfrac", $settings{seqfrac});

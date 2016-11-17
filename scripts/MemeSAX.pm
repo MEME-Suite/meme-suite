@@ -41,7 +41,7 @@ my $ST_IN_MODEL = [
   &_struc_setting('nmotifs', $int_trim_re),
   &_struc_setting('evalue_threshold', \&_value_evalue),
   &_struc_setting('object_function', $trim_re), #TODO stricter RE
-  &_struc_setting('use_llr', $trim_re),
+  &_struc_setting('spfun', $trim_re),
   &_struc_setting('min_width', $int_trim_re),
   &_struc_setting('max_width', $int_trim_re),
   # These optional values were in Tim's experimental "new" MEME branch...
@@ -75,6 +75,7 @@ my $ST_IN_MODEL = [
   &_struc_setting('strands', qr/^\s*(both|forward|none)\s*$/),
   &_struc_setting('priors_file', $trim_re),
   &_struc_setting('reason_for_stopping', $trim_re),
+  &_struc_setting('back_order', $int_trim_re),
   &_struc_alph_freqs('background_frequencies', [{ATR => 'source', VAL => $text_re}])
 ];
 my $ST_IN_TRSET = [ # training set

@@ -41,7 +41,7 @@ static char *sf = NULL; // name to print for datafile
 static char *negfile = NULL; // negative examples 
 static char *obj = "classic"; // objective function 
 static BOOLEAN use_llr = FALSE; // use POP for starts in classic, not likelihood ratio
-static char *stat = "mhg"; // statistical test
+static char *stat = ""; // statistical test
 static char *bfile = NULL; // use default background Markov model file 
 static int markov_order = -1;	// use highest-order background Markov model in bfile 
 				// or 0-order model (add-1 prior) if no bfile given
@@ -282,7 +282,7 @@ void init_meme(
   int i, j, len, pos;
   char cc;
   OBJTYPE objfun = Classic; // type of objective function 
-  TESTTYPE test = mHG; // use Fisher exact test
+  TESTTYPE test = none; // use Fisher exact test
   MOTYPE mtype; // type of model 
   PTYPE ptype; // type of prior 
   PRIORS *priors; // the prior probabilities model 
@@ -419,14 +419,14 @@ void init_meme(
        mapname = _OPTION_);
      DATA_OPTN(1, cons, <cons>, \t\tconsensus sequence to start EM from,
        spcons[n_spcons++] = _OPTION_);
-     DATA_OPTN(1, heapsize, <hs>,
+     DATA_OPTN(EXP, heapsize, <hs>,
                \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, 
                main_hs = atoi(_OPTION_));
-     FLAG_OPTN(1, x_branch, \t\tperform x-branching, x_branch=TRUE);
+     FLAG_OPTN(EXP, x_branch, \t\tperform x-branching, x_branch=TRUE);
      FLAG_OPTN(EXP, no_x_branch, \t\tdo not perform x-branching, 
                no_x_branch=TRUE);
-     FLAG_OPTN(1, w_branch, \t\tperform width branching, w_branch=TRUE);
-     DATA_OPTN(1, bfactor, <bf>,
+     FLAG_OPTN(EXP, w_branch, \t\tperform width branching, w_branch=TRUE);
+     DATA_OPTN(EXP, bfactor, <bf>,
        \t\tbranching factor for branching search, bfactor = atoi(_OPTION_));
      FLAG_OPTN(EXP, print_pred, \t\tprint out the sites predicted by meme,
        print_pred = TRUE);
@@ -546,7 +546,10 @@ void init_meme(
   }
 
  // Get the statistical test type.
-  if (!strcmp(stat, "mhg")) {
+  if (objfun == CV || objfun == SmHG || objfun == NZ || objfun == LL) stat = "mhg";
+  if (!strcmp(stat, "")) {
+    test = none;
+  } else if (!strcmp(stat, "mhg")) {
     test = mHG;
   } else if (!strcmp(stat, "mrs")) {
     test = mRS;
@@ -701,7 +704,7 @@ void init_meme(
   }
 
   // Create a control dataset if none provided by reading
-  // in a new copy of the primary dataset and shuffling preserving 2-mers.
+  // in a new copy of the primary dataset and shuffling preserving k-mers.
   if (!neg_dataset && (objfun==CV || objfun==NZ || objfun==SmHG || objfun==LL)) {
     if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alph, revcomp, TRUE);
@@ -712,6 +715,8 @@ void init_meme(
       exit(1);
     }
     shuffle_dataset_letters(neg_dataset, kmer, revcomp);
+  } else {
+    kmer = -1;
   }
 
   // Sort the samples alphabetically by their integer-encoding,
@@ -1296,7 +1301,7 @@ void init_meme(
   dataset->beta = beta;
   dataset->seed = seed;
   dataset->ctfrac = ctfrac;
-  dataset->shuffle = (objfun != Classic && ! neg_dataset) ? kmer : -1;
+  dataset->shuffle = kmer;
  // save name of prior library 
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name
@@ -1306,7 +1311,14 @@ void init_meme(
     dataset->plib_name = NULL;
   }
   dataset->datafile = sf ? sf : datafile; // name to print 
-  dataset->negfile = negfile;
+  if (kmer == -1) {
+    dataset->negfile = negfile;
+  } else {
+    char *tmp = NULL; 
+    Resize(tmp, 60, char);
+    snprintf(tmp, 60, "Primary sequences shuffled preserving %d-mers", kmer);
+    dataset->negfile = tmp;
+  }
   dataset->bfile = bfile;
   dataset->max_time = max_time;
 
