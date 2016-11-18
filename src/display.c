@@ -1466,15 +1466,6 @@ void print_command_summary(
   fprintf(outfile, "width:  minw=     %8d    maxw=     %8d\n", 
     model->min_w, model->max_w);
 
-  if (dataset->ma_adj) {
-    fprintf(
-      outfile,
-      "width:  wg=       %8g    ws=       %8g    endgaps=  %8s\n",
-      dataset->wg, dataset->ws, yesno[dataset->endgaps]
-    );
-  }
-
-
   fprintf(outfile,
     "nsites: minsites= %8g    maxsites= %8g    wnsites=  %8g\n"
     "theta:  spmap=    %8s    spfuzz=   %8g\n", 
@@ -1503,21 +1494,34 @@ void print_command_summary(
     dataset->priorname, dataset->beta, dataset->maxiter,
     dataset->distance);
 
+  // Print trimming.
+  if (dataset->ma_adj) {
+    fprintf(
+      outfile,
+      "trim:   wg=       %8g    ws=       %8g    endgaps=  %8s\n",
+      dataset->wg, dataset->ws, yesno[dataset->endgaps]
+    );
+  }
+
   // print properties of the dataset
   int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
   fprintf(outfile,
     "data:   n=        %8d    N=        %8d\n", 
     get_total_res(dataset), n_samples);
 
+  // print sampleing and efficiency thresholds
   fprintf(outfile,
     "sample: seed=     %8d    hsfrac=   %8g    maxwords= %8d\n"
     "        maxsize=  %8d    csites=   %8d\n",
     dataset->seed, dataset->ctfrac, dataset->max_words, 
     dataset->max_size, dataset->classic_max_nsites
   );
+
+  // print sequence priors
   if (dataset->plib_name) {
     fprintf(outfile, "Dirichlet mixture priors file: %s\n", dataset->plib_name);
   }
+
   // print dataset frequencies of letters in alphabet 
   fprintf(outfile, "Letter frequencies in dataset:\n");
   for (i = 0, pcol = 0; i < alph_size_core(dataset->alph); i++) {
@@ -1525,6 +1529,7 @@ void print_command_summary(
     if (pcol >= PAGEWIDTH) {pcol=8; fprintf(outfile, "\n");}
     fprintf(outfile, "%c %5.3f ", alph_char(dataset->alph, i), dataset->res_freq[i]);
   }
+
   // print background frequencies of letters in alphabet 
   fprintf(
     outfile,
@@ -1542,7 +1547,6 @@ void print_command_summary(
   // Print background model order
   fprintf(outfile, "\nBackground model order: %d\n", dataset->back_order);
   fprintf(outfile, "%s\n", stars);
-
 
 } // print_command_summary 
 

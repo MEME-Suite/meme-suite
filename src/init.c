@@ -580,8 +580,10 @@ void init_meme(
     exit(1);
   }
 
- // ctfrac not given; set defaults
-//FIXME-- add defaults for other objective functions
+  // turn off multiple alignment trimming unless Classic mode
+  if (objfun != Classic) ma_trim = FALSE;
+
+  // ctfrac not given; set defaults
   if (ctfrac == -1) {
     if (objfun==CV || objfun==SmHG || objfun==CE || objfun==CD || objfun==LL) {
       ctfrac = 0.5;

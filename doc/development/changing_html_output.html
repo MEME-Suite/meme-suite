@@ -1,0 +1,13 @@
+<html>
+<h3>
+<h3>Adding an output field meme_out/meme.html and meme_out/meme.txt</h3>
+  <ol>
+    <li>src/display.c -- Add printing of XML tag: eg, "<seed>%d</seed>"
+    <li>src/display.c -- Add printing of text: eg, "seed =%d"
+    <li>src/meme-sax.c -- Add handler for end element: eg, end_ele_seed()
+    <li>src/meme-sax.c -- Add CHECK_START_ELE: eg, CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
+    <li>src/meme-sax.c -- Add DO_END_ELE: eg, DO_END_ELE(seed, end_ele_seed, PS_IN_SEED, PS_IN_MODEL);
+    <li>scripts/MemeSAX.pm -- Add method to $ST_IN_MODEL: eg, &_struc_setting('seed', qr/^\s*(\-?\d+)\s*$/),
+    <li>scripts/meme_xml_to_html.pl.in -- Add method to handle_settings(): eg, $wr->num_prop("seed", $settings{seed});
+  </ol>
+</html>

@@ -170,7 +170,6 @@ sub handle_settings {
   } elsif ($reason =~ m/Stopped because motif E-value > $num_re\./) {
     $stop_type = "evalue";
   }
-  #$wr->str_prop("stop_reason", $stop_type);
   $wr->str_prop("stop_reason", $reason);
   # output command line
   $wr->str_array_prop("cmd", split(/\s+/, $settings{command_line}));
@@ -211,17 +210,19 @@ sub handle_settings {
   $wr->num_prop("maxiter", $settings{maxiter});
   $wr->num_prop("distance", $settings{distance});
   # trimming alignment costs
-  $wr->num_prop("wg", $settings{wg});
-  $wr->num_prop("ws", $settings{ws});
-  $wr->bool_prop("noendgaps", !$settings{endgaps});
+  if ($settings{wg}) {
+    $wr->num_prop("wg", $settings{wg});
+    $wr->num_prop("ws", $settings{ws});
+    $wr->bool_prop("noendgaps", !$settings{endgaps});
+  }
   # EM starting point source
   $wr->bool_prop("substring", $settings{substring});
+  # Random sampling
+  $wr->num_prop("seed", $settings{seed});
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # These experimental options made it into the XML but
   # are probably not interesting so I've commented them
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  # Experimental random sampling (hidden option, default 0)
-  #$wr->num_prop("seed", $settings{seed});
   # sampling probability for subsq. starts (removed option, normally 1 but 0 if mfile set)
   # objective function (hidden option, default ev)
   #my %objfun = ('P-value of product of p-values' => 'pv',
