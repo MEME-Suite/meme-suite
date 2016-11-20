@@ -15,7 +15,7 @@ long_description    MEME-Suite is a collection of tools for the analysis of \
 homepage            http://meme-suite.org
 master_sites        http://meme-suite.org/meme-software/macports \
                     http://alternate.meme-suite.org/meme-software/macports
-distfiles           meme_4.11.3.tar.gz
+distfiles           @ARCHIVE@
 
 worksrcdir          meme_4.11.3
 checksums           sha256  @SHA256@

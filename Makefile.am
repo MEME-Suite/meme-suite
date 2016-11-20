@@ -95,11 +95,10 @@ dist-hook:
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
 
-
-.PHONY: portfile
-portfile: sha256:=$(shell openssl dgst -sha256 meme_4.11.3.tar.gz | sed -e 's/^.*= //')
-portfile: 
-	@sed -e 's/@SHA256@/$(sha256)/' < etc/Portfile.in > Portfile
+Portfile: dist
+	sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
+	@sed -e 's/@SHA256@/$(sha256)/' \ 
+	     -e 's/@ARCHIVE@/$(DIST_ARCHIVES)/' < etc/Portfile.in > Portfile
 	@mkdir -p ~/ports/science/memesuite
 	@cp Portfile ~/ports/science/memesuite
 	@portindex -f  -o ~/ports ~/ports
