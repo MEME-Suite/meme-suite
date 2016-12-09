@@ -23,7 +23,7 @@ EXAMPLES = \
 include examples.mk
 
 if ! WEBSITE
-exdir = $(prefix)/doc/examples
+exdir = $(prefix)/share/doc/examples
 nobase_dist_ex_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
 endif
 

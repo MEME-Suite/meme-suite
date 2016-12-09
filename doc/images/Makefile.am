@@ -32,7 +32,7 @@ OTHER_IMAGES = \
 MEME_IMAGES = $(PROGRAM_ICONS) $(OTHER_IMAGES)
 
 if ! WEBSITE
-memeimgdir = $(prefix)/doc/images
+memeimgdir = $(prefix)/share/doc/images
 memeimg_DATA = $(MEME_IMAGES)
 endif
 
