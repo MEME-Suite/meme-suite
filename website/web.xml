@@ -179,6 +179,17 @@
   </servlet>
 
   <servlet>
+    <servlet-name>SubmitMomoJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.Momo</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>83886080</max-file-size> <!-- 80MB -->
+      <max-request-size>104857600</max-request-size> <!-- 100MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
     <servlet-name>JobStatus</servlet-name>
     <servlet-class>au.edu.uq.imb.memesuite.servlet.JobStatus</servlet-class>
   </servlet>
@@ -337,6 +348,11 @@
   <servlet-mapping>
     <servlet-name>SubmitAmeJob</servlet-name>
     <url-pattern>/tools/ame</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>SubmitMomoJob</servlet-name>
+    <url-pattern>/tools/momo</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>

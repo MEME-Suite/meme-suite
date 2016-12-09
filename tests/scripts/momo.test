@@ -1,0 +1,74 @@
+#!/usr/bin/perl test_driver
+
+$momo_ignore = ['MEME version'];
+
+# Test momo default output
+$out_dir = 'results/momo1';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo1', '',
+'momo', '',
+['--oc', $out_dir, 'momo/small_tide_mod.txt'],
+[{output => $out_file, reference => 'momo/default-no-fasta.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir
+);
+
+# Test momo default output with protein database
+$out_dir = 'results/momo2';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo2', '',
+'momo', '',
+['--oc', $out_dir, '--protein-database', 'momo/small-yeast.fasta', 'momo/small_tide_mod.txt'],
+[{output => $out_file, reference => 'momo/default-with-fasta.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir
+);
+
+# Test momo single-motif-per-mass option
+$out_dir = 'results/momo3';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo3', '',
+'momo', '',
+['--oc', $out_dir, '--single-motif-per-mass', 'T', 'momo/small_tide_mod.txt'],
+[{output => $out_file, reference => 'momo/single-motif-per-mass.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir
+);
+
+# Test disable hash-fasta option
+$out_dir = 'results/momo4';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo4', '',
+'momo', '',
+['--oc', $out_dir, '--protein-database', 'momo/small-yeast.fasta',
+'--hash-fasta', '0', 'momo/small_tide_mod.txt'],
+[{output => $out_file, reference => 'momo/default-with-fasta.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir
+);
+
+# Test eliminate-repeats option with length of 3
+$out_dir = 'results/momo5';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo5', '',
+'momo', '',
+['--oc', $out_dir, '--eliminate-repeats', '3', 'momo/small_tide_mod.txt'],
+[{output => $out_file, reference => 'momo/elim3.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir
+);
+
+# Test disable eliminate-repeats option (length of 0)
+$out_dir = 'results/momo6';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo6', '',
+'momo', '',
+['--oc', $out_dir, '--eliminate-repeats', '0', 'momo/small_tide_mod.txt'],
+[{output => $out_file, reference => 'momo/elim0.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir
+);
+
+# Test filter option (xcorr rank <= 3)
+$out_dir = 'results/momo7';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo7', '',
+'momo', '',
+['--oc', $out_dir, '--filter', "xcorr rank,le,3", 'momo/small_tide_mod.txt'],
+[{output => $out_file, reference => 'momo/filterxcorrrankle3.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir
+);

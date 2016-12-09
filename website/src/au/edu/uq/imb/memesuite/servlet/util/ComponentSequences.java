@@ -40,6 +40,7 @@ public class ComponentSequences extends PageComponent {
   private HTMLTemplate subtitle;
   private boolean loadDBs;
   private boolean loadPriors;
+  private boolean enableNoSeq;
   private String registerFn;
   private DefaultOption defaultOption;
   // sequence options
@@ -61,6 +62,7 @@ public class ComponentSequences extends PageComponent {
    * Enum of the initial selection state.
    */
   public static enum DefaultOption {
+    NOSEQ,
     TEXT,
     FILE,
     EMBED,
@@ -111,7 +113,9 @@ public class ComponentSequences extends PageComponent {
     shortOnly = info.containsSubtemplate("short_only");
     loadDBs = info.containsSubtemplate("enable_db");
     loadPriors = loadDBs && info.containsSubtemplate("enable_priors");
+    enableNoSeq = info.containsSubtemplate("enable_noseq");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
+    if (defaultOption == DefaultOption.NOSEQ) enableNoSeq = true;
     // sequence options
     mask = !info.containsSubtemplate("disable_masking");
     ambigs = !info.containsSubtemplate("disable_ambiguous");
@@ -141,6 +145,7 @@ public class ComponentSequences extends PageComponent {
     sequences.set("prefix", prefix);
     if (title != null) sequences.set("title", title);
     if (subtitle != null) sequences.set("subtitle", subtitle);
+    if (!enableNoSeq) sequences.empty("noseq_option");
     if (embedSeqs != null) {
       sequences.getSub("embed_section").set("prefix", prefix).
           set("data", WebUtils.escapeForXML(embedSeqs));
@@ -153,6 +158,9 @@ public class ComponentSequences extends PageComponent {
       sequences.empty("embed_section");
     }
     switch (defaultOption) {
+      case NOSEQ:
+        sequences.getSub("noseq_option").set("selected", "selected");
+        break;
       case TEXT:
         sequences.getSub("text_option").set("selected", "selected");
         break;
@@ -291,6 +299,7 @@ public class ComponentSequences extends PageComponent {
   public SequenceInfo getSequences(List<Alph> restrictedAlphabets, FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
     String source = paramRequire(request, prefix + "_source");
+    if (source.equals("noseq")) return null;
     if (source.equals("text") || source.equals("file") || source.equals("embed")) {
       // get the reader from the part and use the file name if possible
       Part part = request.getPart(prefix + "_" + source);

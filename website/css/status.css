@@ -76,6 +76,28 @@ table.job_details span.file {
   border: 1px solid black;
 }
 
+table.job_details ul {
+  margin-top: 2px;
+  margin-bottom: 2px;
+  padding-left: 15px;
+}
+
+table.job_details ul li {
+  padding: 2px;
+}
+
+table.job_details span.filter_field {
+  font-family: monospace;
+  white-space: pre;
+  padding: 2px;
+  border: 1px solid black;
+}
+
+table.job_details span.alphabet {
+  white-space: pre;
+  font-weight: bold;
+}
+
 span.info.expired, span.info.pending, span.info.active, span.info.suspended,
     span.info.failed, span.info.done, span.info.unknown {
   display: none;

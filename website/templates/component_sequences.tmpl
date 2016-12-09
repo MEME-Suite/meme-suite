@@ -164,6 +164,11 @@
               <!--{/priors_section_1}-->
               <div>
               <select class="sequence_source meme" name="${prefix}_source">
+                  <!--{noseq_option}-->
+                  <optgroup class = "no_priors" label="Skip input">
+                    <option value="noseq" XXXXselectedXXXX>No sequences</option>
+                  </optgroup>
+                  <!--{/noseq_option}-->
                 <optgroup class="no_priors" label="User supplied">
                   <!--{text_option}-->
                   <option class="no_priors" value="text" XXXXselectedXXXX>Type in sequences</option>

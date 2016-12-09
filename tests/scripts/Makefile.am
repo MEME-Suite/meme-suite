@@ -8,7 +8,7 @@ test_driver: test_driver.pl.in
 	$(SED) -e 's%@WHICHPERL@%$(PERL)%' $< > $@
 	chmod +x $@
 
-TEST_FILES = ama.test ame.test centrimo.test \
+TEST_FILES = momo.test ama.test ame.test centrimo.test \
   create_priors.test dreme.test fasta-center.test \
   fasta-dinucleotide-shuffle.test fimo.test glam2.test \
   glam2scan.test gomo.test mast.test \

@@ -6,7 +6,18 @@ use warnings;
 require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT = qw();
-our @EXPORT_OK = qw(arg_checks arg_end opt_uploaded opt_db opt_db_or_uploaded opt_choice opt_encoded opt_integer opt_number opt_evalue opt_safe);
+our @EXPORT_OK = qw(
+  arg_checks arg_end
+  parse_uploaded opt_uploaded
+  parse_db opt_db
+  parse_db_or_uploaded opt_db_or_uploaded
+  parse_choice opt_choice
+  parse_encoded opt_encoded
+  parse_integer opt_integer
+  parse_number opt_number
+  parse_evalue opt_evalue
+  parse_safe opt_safe
+);
 
 use Carp qw(croak);
 use Cwd qw(getcwd);
@@ -110,6 +121,31 @@ sub arg_end {
 }
 
 #
+# parse_uploaded
+# Parses an uploaded file to ensure it exists and fits the allowed naming scheme
+#
+sub parse_uploaded {
+  my ($opt, $filepath, $out_ref, $validate_fn) = @_;
+  my $desc = &_opt_desc($opt);
+  # uploaded files are dropped directly in the working directory so we remove all path
+  my $filename = fileparse($filepath);
+  if (not &is_safe_name($filename)) {
+    die("Value \"$filename\" invalid for $desc (does not fit allowed file name pattern)\n");
+  } elsif (not -e $filename) {
+    die("Value \"$filename\" invalid for $desc (file does not exist)\n");
+  }
+  if (defined($validate_fn)) {
+    my $err = $validate_fn->($filename);
+    die("Value \"$filename\" invalid for $desc ($err)\n") if ($err);
+  }
+  if (ref($out_ref) eq 'ARRAY') {
+    push(@{$out_ref}, $filename);
+  } else {
+    $$out_ref = $filename;
+  }
+}
+
+#
 # opt_uploaded
 # Returns a checker for use with Getopt::Long GetOptions method.
 # Checker ensures that the file exists and does not contain odd characters
@@ -119,25 +155,30 @@ sub opt_uploaded {
   my ($out_ref, $validate_fn) = @_;
   my $check_fn = sub {
     my ($opt, $filepath) = @_;
-    my $desc = &_opt_desc($opt);
-    # uploaded files are dropped directly in the working directory so we remove all path
-    my $filename = fileparse($filepath);
-    if (not &is_safe_name($filename)) {
-      die("Value \"$filename\" invalid for $desc (does not fit allowed file name pattern)\n");
-    } elsif (not -e $filename) {
-      die("Value \"$filename\" invalid for $desc (file does not exist)\n");
-    }
-    if (defined($validate_fn)) {
-      my $err = $validate_fn->($filename);
-      die("Value \"$filename\" invalid for $desc ($err)\n") if ($err);
-    }
-    if (ref($out_ref) eq 'ARRAY') {
-      push(@{$out_ref}, $filename);
-    } else {
-      $$out_ref = $filename;
-    }
+    &parse_uploaded($opt, $filepath, $out_ref, $validate_fn);
   };
   return $check_fn;
+}
+
+#
+# parse_uploaded
+# Parses an database name to ensure it exists.
+#
+sub parse_db {
+  my ($opt, $file_pattern, $out_ref, $db_dir, $db_link) = @_;
+  my $desc = &_opt_desc($opt);
+  my @files = &find_in_dir($db_dir, $file_pattern, $db_link);
+  unless (@files) {
+    die("Value \"$file_pattern\" invalid for $desc (does not match any files)\n");
+  }
+  if (ref($out_ref) eq 'ARRAY') {
+    push(@{$out_ref}, @files);
+  } else {
+    if (scalar(@files) > 1) {
+      die("Value \"$file_pattern\" invalid for $desc (matches multiple files when only one was expected)\n");
+    }
+    $$out_ref = $files[0];
+  }
 }
 
 #
@@ -149,21 +190,43 @@ sub opt_db {
   my ($out_ref, $db_dir, $db_link) = @_;
   my $check_fn = sub {
     my ($opt, $file_pattern) = @_;
-    my $desc = &_opt_desc($opt);
-    my @files = &find_in_dir($db_dir, $file_pattern, $db_link);
+    &parse_db($opt, $file_pattern, $out_ref, $db_dir, $db_link);
+  };
+  return $check_fn;
+}
+
+#
+# parse_db_or_uploaded
+# Parses a file name pattern that could be a db.
+# Looks for 'db/' to indicate that it is a database but
+# otherwise requires that it is a file in the current directory.
+#
+sub parse_db_or_uploaded {
+  my ($opt, $file_pattern, $out_ref, $db_dir, $db_link) = @_;
+  my $desc = &_opt_desc($opt);
+  my @files;
+  if ($file_pattern =~ m/^db\//) {
+    @files = &find_in_dir($db_dir, substr($file_pattern, 3), $db_link);
     unless (@files) {
       die("Value \"$file_pattern\" invalid for $desc (does not match any files)\n");
     }
-    if (ref($out_ref) eq 'ARRAY') {
-      push(@{$out_ref}, @files);
-    } else {
-      if (scalar(@files) > 1) {
-        die("Value \"$file_pattern\" invalid for $desc (matches multiple files when only one was expected)\n");
-      }
-      $$out_ref = $files[0];
+  } else {
+    my $filename = fileparse($file_pattern);
+    if (not &is_safe_name($filename)) {
+      die("Value \"$filename\" invalid for $desc (does not fit allowed file name pattern)\n");
+    } elsif (not -e $filename) {
+      die("Value \"$filename\" invalid for $desc (file does not exist)\n");
     }
-  };
-  return $check_fn;
+    @files = ($filename);
+  }
+  if (ref($out_ref) eq 'ARRAY') {
+    push(@{$out_ref}, @files);
+  } else {
+    if (scalar(@files) > 1) {
+      die("Value \"$file_pattern\" invalid for $desc (matches multiple files when only one was expected)\n");
+    }
+    $$out_ref = $files[0];
+  }
 }
 
 #
@@ -175,32 +238,26 @@ sub opt_db_or_uploaded {
   my ($out_ref, $db_dir, $db_link) = @_;
   my $check_fn = sub {
     my ($opt, $file_pattern) = @_;
-    my $desc = &_opt_desc($opt);
-    my @files;
-    if ($file_pattern =~ m/^db\//) {
-      @files = &find_in_dir($db_dir, substr("$file_pattern", 3), $db_link);
-      unless (@files) {
-        die("Value \"$file_pattern\" invalid for $desc (does not match any files)\n");
-      }
-    } else {
-      my $filename = fileparse($file_pattern);
-      if (not &is_safe_name($filename)) {
-        die("Value \"$filename\" invalid for $desc (does not fit allowed file name pattern)\n");
-      } elsif (not -e $filename) {
-        die("Value \"$filename\" invalid for $desc (file does not exist)\n");
-      }
-      @files = ($filename);
-    }
-    if (ref($out_ref) eq 'ARRAY') {
-      push(@{$out_ref}, @files);
-    } else {
-      if (scalar(@files) > 1) {
-        die("Value \"$file_pattern\" invalid for $desc (matches multiple files when only one was expected)\n");
-      }
-      $$out_ref = $files[0];
-    }
+    &parse_db_or_uploaded($opt, $file_pattern, $out_ref, $db_dir, $db_link);
   };
   return $check_fn;
+}
+
+#
+# parse_safe
+# Parses a value and checks that it should be fine to use on a command line.
+#
+sub parse_safe {
+  my ($opt, $value, $out_ref) = @_;
+  my $desc = &_opt_desc($opt);
+  if (not &is_safe_name($value)) {
+    die("Value \"$value\" invalid for $desc (does not fit allowed command-line safe pattern)\n");
+  }
+  if (ref($out_ref) eq 'ARRAY') {
+    push(@{$out_ref}, $value);
+  } else {
+    $$out_ref = $value;
+  }
 }
 
 #
@@ -212,17 +269,30 @@ sub opt_safe {
   my ($out_ref) = @_;
   my $check_fn = sub {
     my ($opt, $value) = @_;
-    my $desc = &_opt_desc($opt);
-    if (not &is_safe_name($value)) {
-      die("Value \"$value\" invalid for $desc (does not fit allowed command-line safe pattern)\n");
-    }
-    if (ref($out_ref) eq 'ARRAY') {
-      push(@{$out_ref}, $value);
-    } else {
-      $$out_ref = $value;
-    }
+    &parse_safe($opt, $value, $out_ref);
   };
   return $check_fn;
+}
+
+#
+# parse_choice
+# Parses a value and ensures it is one of the allowed choices.
+#
+sub parse_choice {
+  my ($opt, $value, $out_ref, @choices) = @_;
+  my $desc = &_opt_desc($opt);
+  foreach my $choice (@choices) {
+    if ($value eq $choice) {
+      if (ref($out_ref) eq 'ARRAY') {
+        push(@{$out_ref}, $choice);
+      } else {
+        $$out_ref = $choice;
+      }
+      return;
+    }
+  }
+  my $options = (@choices > 1 ? join(', ', @choices[0..-1]) . ' or ' : '') . $choices[-1];
+  die("Value \"$value\" invalid for $desc ($options expected)\n");
 }
 
 #
@@ -234,21 +304,26 @@ sub opt_choice {
   my ($out_ref, @choices) = @_;
   my $check_fn = sub {
     my ($opt, $value) = @_;
-    my $desc = &_opt_desc($opt);
-    foreach my $choice (@choices) {
-      if ($value eq $choice) {
-        if (ref($out_ref) eq 'ARRAY') {
-          push(@{$out_ref}, $choice);
-        } else {
-          $$out_ref = $choice;
-        }
-        return;
-      }
-    }
-    my $options = (@choices > 1 ? join(', ', @choices[0..-1]) . ' or ' : '') . $choices[-1];
-    die("Value \"$value\" invalid for $desc ($options expected)\n");
+    &parse_choice($opt, $value, $out_ref, @choices);
   };
   return $check_fn;
+}
+
+sub parse_encoded {
+  my ($opt, $value, $out_ref) = @_;
+  my $desc = &_opt_desc($opt);
+  # copy the value
+  my $temp_value = $value;
+  # decode modified URL encoding ('_' instead of '%') to UTF-8 bytes
+  $temp_value =~ s/_([0-9A-Fa-f]{2})/chr(hex($1))/eg;
+  # decode UTF-8 bytes to internal Perl string
+  my $decoded_value = decode("utf8", $temp_value);
+  # set the output
+  if (ref($out_ref) eq 'ARRAY') {
+    push(@{$out_ref}, $decoded_value);
+  } else {
+    $$out_ref = $decoded_value;
+  }
 }
 
 #
@@ -260,21 +335,28 @@ sub opt_encoded {
   my ($out_ref) = @_;
   my $check_fn = sub {
     my ($opt, $value) = @_;
-    my $desc = &_opt_desc($opt);
-    # copy the value
-    my $temp_value = $value;
-    # decode modified URL encoding ('_' instead of '%') to UTF-8 bytes
-    $temp_value =~ s/_([0-9A-Fa-f]{2})/chr(hex($1))/eg;
-    # decode UTF-8 bytes to internal Perl string
-    my $decoded_value = decode("utf8", $temp_value);
-    # set the output
-    if (ref($out_ref) eq 'ARRAY') {
-      push(@{$out_ref}, $decoded_value);
-    } else {
-      $$out_ref = $decoded_value;
-    }
+    &parse_encoded($opt, $value, $out_ref);
   };
   return $check_fn;
+}
+
+#
+# parse_integer
+# Parses an integer, ensures that the integer x is min <= x <= max
+#
+sub parse_integer {
+  my ($opt, $integer, $out_ref, $min, $max) = @_;
+  my $desc = &_opt_desc($opt);
+  if (defined($min) && $integer < $min) {
+    die("Value $integer invalid for $desc (value >= $min expected)\n");
+  } elsif (defined($max) && $integer > $max) {
+    die("Value $integer invalid for $desc (value <= $max expected)\n");
+  }
+  if (ref($out_ref) eq 'ARRAY') {
+    push(@{$out_ref}, $integer);
+  } else {
+    $$out_ref = $integer;
+  }
 }
 
 #
@@ -286,19 +368,43 @@ sub opt_integer {
   my ($out_ref, $min, $max) = @_;
   my $check_fn = sub {
     my ($opt, $integer) = @_;
-    my $desc = &_opt_desc($opt);
-    if (defined($min) && $integer < $min) {
-      die("Value $integer invalid for $desc (value >= $min expected)\n");
-    } elsif (defined($max) && $integer > $max) {
-      die("Value $integer invalid for $desc (value <= $max expected)\n");
-    }
-    if (ref($out_ref) eq 'ARRAY') {
-      push(@{$out_ref}, $integer);
-    } else {
-      $$out_ref = $integer;
-    }
+    &parse_integer($opt, $integer, $out_ref, $min, $max);
   };
   return $check_fn;
+}
+
+#
+# parse_number
+# Ensures that the number passes all the constraints specified
+# as operator + value pairs.
+#
+sub parse_number {
+  my ($opt, $number, $out_ref, @op_vals) = @_;
+  my $desc = &_opt_desc($opt);
+  for (my $i = 0; ($i + 1) < scalar(@op_vals); $i += 2) {
+    my $op = $op_vals[$i];
+    my $val = $op_vals[$i + 1];
+    my $test = 0;
+    if ($op eq '<') {
+      $test = $number < $val;
+    } elsif ($op eq '<=') {
+      $test = $number <= $val;
+    } elsif ($op eq '==') {
+      $test = $number == $val;
+    } elsif ($op eq '>=') {
+      $test = $number >= $val;
+    } elsif ($op eq '>') {
+      $test = $number > $val;
+    } else {
+      die("Value $number for $desc could not be tested due to unknown operator $op\n");
+    }
+    die("Value $number invalid for $desc (value $op $val expected)\n") unless $test;
+  }
+  if (ref($out_ref) eq 'ARRAY') {
+    push(@{$out_ref}, $number);
+  } else {
+    $$out_ref = $number;
+  }
 }
 
 #
@@ -311,33 +417,26 @@ sub opt_number {
   my ($out_ref, @op_vals) = @_;
   my $check_fn = sub {
     my ($opt, $number) = @_;
-    my $desc = &_opt_desc($opt);
-    for (my $i = 0; ($i + 1) < scalar(@op_vals); $i += 2) {
-      my $op = $op_vals[$i];
-      my $val = $op_vals[$i + 1];
-      my $test = 0;
-      if ($op eq '<') {
-        $test = $number < $val;
-      } elsif ($op eq '<=') {
-        $test = $number <= $val;
-      } elsif ($op eq '==') {
-        $test = $number == $val;
-      } elsif ($op eq '>=') {
-        $test = $number >= $val;
-      } elsif ($op eq '>') {
-        $test = $number > $val;
-      } else {
-        die("Value $number for $desc could not be tested due to unknown operator $op\n");
-      }
-      die("Value $number invalid for $desc (value $op $val expected)\n") unless $test;
-    }
-    if (ref($out_ref) eq 'ARRAY') {
-      push(@{$out_ref}, $number);
-    } else {
-      $$out_ref = $number;
-    }
+    &parse_number($opt, $number, $out_ref, @op_vals);
   };
   return $check_fn;
+}
+
+#
+# parse_evalue
+# Ensures that the evalue is positive.
+#
+sub parse_evalue {
+  my ($opt, $evalue, $out_ref) = @_;
+  my $desc = &_opt_desc($opt);
+  if ($evalue <= 0) {
+    die("Value $evalue invalid for $desc (not a valid e-value)\n");
+  }
+  if (ref($out_ref) eq 'ARRAY') {
+    push(@{$out_ref}, $evalue);
+  } else {
+    $$out_ref = $evalue;
+  }
 }
 
 #
@@ -349,15 +448,7 @@ sub opt_evalue {
   my ($out_ref) = @_;
   my $check_fn = sub {
     my ($opt, $evalue) = @_;
-    my $desc = &_opt_desc($opt);
-    if ($evalue <= 0) {
-      die("Value $evalue invalid for $desc (not a valid e-value)\n");
-    }
-    if (ref($out_ref) eq 'ARRAY') {
-      push(@{$out_ref}, $evalue);
-    } else {
-      $$out_ref = $evalue;
-    }
+    &parse_evalue($opt, $evalue, $out_ref);
   };
   return $check_fn;
 }
