@@ -8,6 +8,8 @@
 #include "utils.h"
 #include "hash_table.h"
 
+static const int MAX_ALPH_SIZE = 100;
+
 // Structure for tracking momo command line parameters.
 typedef enum filtertype {
   le,                                 // <=

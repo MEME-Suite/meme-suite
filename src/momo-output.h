@@ -1,11 +1,10 @@
 #include "array-list.h"
 #include "momo.h"
 
-
 /**********************************************************************
  * This function saves MOMO results as a tab-delimited text file
  *********************************************************************/
-void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options);
+void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summary);
 
 /**********************************************************************
  * This function saves MOMO results as a tab-delimited text file

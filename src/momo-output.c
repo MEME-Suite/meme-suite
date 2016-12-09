@@ -1,7 +1,7 @@
 #include "motif-in.h"
 #include "cisml.h"
 #include "config.h"
-#include "momo.h"
+#include "momo-output.h"
 #include "momo-html-string.h"
 #include "io.h"
 
@@ -16,8 +16,8 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
   fprintf(momo_file, "Alphabet= %.*s\n\n", 20, summary.alph->symbols + 1);
   fprintf(momo_file, "Background letter frequencies\n");
   
-  STR_T* alph_letters_string = str_create(100);
-  char* alph_letters = alph_string(summary.alph, alph_letters_string);
+  STR_T* alph_letters_string = str_create(MAX_ALPH_SIZE);
+  const char* alph_letters = alph_string(summary.alph, alph_letters_string);
 
   ARRAY_T * bgfreqs = summary.bgfreqs;
   

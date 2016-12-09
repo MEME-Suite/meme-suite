@@ -779,7 +779,7 @@ static void create_motifs(MOMO_OPTIONS_T options,
   unsigned long pass_types = 0;
   
   // Get list of amino acids
-  STR_T* alph_letters_string = str_create(100);
+  STR_T* alph_letters_string = str_create(MAX_ALPH_SIZE);
   const char* alph_letters = alph_string(summary->alph, alph_letters_string);
   
   // For each mod inside the mod table
@@ -831,7 +831,7 @@ static void initialize_background_frequencies(MOMO_OPTIONS_T options,
   int i;
   int j;
   
-  STR_T* alph_letters_string = str_create(100);
+  STR_T* alph_letters_string = str_create(MAX_ALPH_SIZE);
   const char* alph_letters = alph_string(summary->alph, alph_letters_string);
   
   ARRAY_T * bgfreqs = NULL;
