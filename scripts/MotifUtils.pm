@@ -404,7 +404,7 @@ sub intern_to_iupac {
       my $dist = 0;
       for (my $k = 0; $k < $alph->size_core(); $k++) {
         my $a = $alph->char($k);
-        $dist += ($freqs->{$a} - $motif->{pssm}->{$a}->[$i]) ** 2;
+        $dist += ($freqs->{$a} - $motif->{pspm}->{$a}->[$i]) ** 2;
       }
       $dist = $dist ** 0.5;
       if ($dist < $best_dist) {
