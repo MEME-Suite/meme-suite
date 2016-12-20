@@ -46,14 +46,11 @@ var verify =
       "any": "Motifs must have at least !!VALUE!! occurrences."
     },
     {
-      "type": "range",
+      "type": "count",
       "name": "Motif Width",
-      "keyLow": "minw",
-      "keyHigh": "maxw",
-      "same": "Exactly !!LOW!! wide.",
-      "low": "At least !!LOW!! wide.",
-      "high": "At most !!HIGH!! wide.",
-      "both": "Between !!LOW!! wide and !!HIGH!! wide (inclusive)."
+      "key": "width",
+      "one": "Report motifs one residue wide.",
+      "any": "Report motifs !!VALUE!! residues wide.",
     },
     {
       "type": "flag",
@@ -61,6 +58,34 @@ var verify =
       "key": "single_per_mass",
       "on": "A motif will be created per mass.",
       "off": "A motif will be created per mass and central amino acid."
+    },
+    {
+      "type": "count",
+      "name": "Count Threshold",
+      "key": "count_threshold",
+      "one": "Motif-X will use a count threshold of one.",
+      "any": "Motif-X will use a count threshold of !!VALUE!!."
+    },
+    {
+      "type": "number",
+      "name": "Score Threshold",
+      "key": "score_threshold",
+      "any": "Motif-X will use a score threshold of !!VALUE!!."
+    },
+    {
+      "type": "count",
+      "name": "Number of Motifs",
+      "key": "nmotifs",
+      "one": "MEME will report one motif.",
+      "any": "MEME will report !!VALUE!! motifs."
+    },
+    {
+      "type": "count",
+      "name": "Algorithm",
+      "key": "algorithm",
+      "zero": "MoMo will use the Simple algorithm.",
+      "one": "MoMo will use the Motif-X algorithm.",
+      "any": "MoMo will use the MEME algorithm."
     }
   ]
 }<!--{/message}-->;
@@ -202,9 +227,12 @@ var data = {
     "filter_thresh": 400,
     "eliminate_width": 7,
     "occurs": 5,
-    "minw": 7,
-    "maxw": 7,
-    "single_per_mass": false
+    "width": 7,
+    "single_per_mass": false,
+    "count_threshold" : 20,
+    "score_threshold" : 0.000001,
+    "nmotifs" : 1,
+    "algorithm" : 0
   }
 };
 </script>

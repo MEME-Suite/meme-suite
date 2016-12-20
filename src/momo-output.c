@@ -4,6 +4,8 @@
 #include "momo-output.h"
 #include "momo-html-string.h"
 #include "io.h"
+#include "motif-spec.h"
+#include "seq-reader-from-fasta.h"
 
 const int MAX_HTML_MATCHES = 1000;
 
@@ -19,12 +21,15 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
   STR_T* alph_letters_string = str_create(MAX_ALPH_SIZE);
   const char* alph_letters = alph_string(summary.alph, alph_letters_string);
 
-  ARRAY_T * bgfreqs = summary.bgfreqs;
+  ARRAY_T * bg_freqs = summary.bg_freqs;
   
   int i;
+  int j;
+  int k;
+  int l;
   
   for (i = 0; i < strlen(alph_letters); ++i) {
-    fprintf(momo_file, "%c %f ", alph_letters[i], get_array_item_defcheck(i, bgfreqs));
+    fprintf(momo_file, "%c %f ", alph_letters[i], get_array_item_defcheck(i, bg_freqs));
   }
   fprintf(momo_file, "\n\n");
 
@@ -35,24 +40,55 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
     unsigned long num_passing = (unsigned long) arraylst_size(mod_entry->seq_array);
     if (num_passing >= options.min_occurrences) {
-      fprintf(momo_file, "MOTIF %s\n", hash_get_entry_key(hash_entry));
-      fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) ( strlen(alph_letters)), options.width, num_passing);
-      
-      MATRIX_T * freqs = mod_entry->freqs;
-      int j;
-      int k;
-      for (j = 0; j < options.width; j++) {
-        for (k = 0; k < strlen(alph_letters); k++) {
-          fprintf(momo_file, "%f\t", get_matrix_cell_defcheck(j, k, freqs));
+      ARRAYLST_T* motifs = mod_entry->motifinfos;
+      for (j = 0; j < arraylst_size(motifs); ++j) {
+        MOTIF_INFO_T* motifinfo = arraylst_get(j, motifs);
+        MOTIF_T* motif = motifinfo->motif;
+
+        fprintf(momo_file, "MOTIF %s\n", get_motif_id(motif));
+//        fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %.0f E= 0\n", (int) ( strlen(alph_letters) ), options.width, get_motif_nsites(motif));
+
+        fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) ( strlen(alph_letters)), options.width, num_passing);
+
+        MATRIX_T * freqs = get_motif_freqs(motif);
+        for (k = 0; k < options.width; k++) {
+          for (l = 0; l < strlen(alph_letters); l++) {
+            fprintf(momo_file, "%f\t", get_matrix_cell_defcheck(k, l, freqs));
+          }
+          fprintf(momo_file, "\n");
         }
         fprintf(momo_file, "\n");
       }
-      fprintf(momo_file, "\n");
+    }
+  }
+};
+
+// for testing
+void print_momo_motifx_file(MOMO_OPTIONS_T options, SUMMARY_T summary) {
+  
+  FILE *momo_file = fopen("momo_out/motifx_phospho.txt", "w");
+  if (!momo_file) {
+    die("Couldn't open file %s for output.\n", options.text_path);
+  }
+  
+  int i;
+  int j;
+  int k;
+  int l;
+
+  ARRAYLST_T * mod_table_keys = summary.mod_table_keys;
+
+  for (i = 0; i < arraylst_size(mod_table_keys); i++) {
+    HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
+    MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
+    ARRAYLST_T* s_seqs = mod_entry->seq_array;
+    for (i = 0; i < arraylst_size(s_seqs); ++i) {
+      fprintf(momo_file, ">seq%d\n", i);
+      fprintf(momo_file, "%s\n", get_raw_sequence(hash_get_entry_value(arraylst_get(i, s_seqs))));
     }
   }
 
-  
-  
+  fclose(momo_file);
 };
 
 void momo_print_version(FILE *momo_file) {
@@ -106,23 +142,50 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
 void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summary) {
   
   fprintf(momo_file, "SUMMARY:\n");
-  fprintf(momo_file, "<ul>");
-  fprintf(momo_file, "<li>Number of Mods: %lu</li>", summary.num_mod);
-  fprintf(momo_file, "<li>Number of Mod Types: %lu</li>", summary.num_modtype);
-  fprintf(momo_file, "<li>Number of Mods Passing Filters: %lu</li>", summary.num_mod_passing);
-  fprintf(momo_file, "<li>Number of Mod Types Passing Filters: %lu</li>", summary.num_modtype_passing);
-  fprintf(momo_file, "</ul>");
+  fprintf(momo_file, "<ul>\n");
+  fprintf(momo_file, "<li>Number of Mods: %lu</li>\n", summary.num_mod);
+  fprintf(momo_file, "<li>Number of Mod Types: %lu</li>\n", summary.num_modtype);
+  fprintf(momo_file, "<li>Number of Mods Passing Filters: %lu</li>\n", summary.num_mod_passing);
+  fprintf(momo_file, "<li>Number of Mod Types Passing Filters: %lu</li>\n", summary.num_modtype_passing);
+  fprintf(momo_file, "</ul>\n");
+  fprintf(momo_file, "<br>\n");
   
   ARRAYLST_T * mod_table_keys = summary.mod_table_keys;
   
   int i;
+  int j;
+  int k;
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    unsigned long num_passing = arraylst_size(mod_entry->seq_array);
-    if (num_passing >= options.min_occurrences) {
-      fprintf(momo_file, "<img src=\"%s\">\n<br>\n", mod_entry->motif_file_name);
+    ARRAYLST_T * motifs = mod_entry->motifinfos;
+    for (j = 0; j < arraylst_size(motifs); ++j) {
+      MOTIF_INFO_T* currmotifinfo = arraylst_get(j, motifs);
+      MOTIF_T * currmotif = currmotifinfo->motif;
+      char* motifid = currmotif->id + 1;
+      char* motif_name = mm_malloc(strlen(motifid) + 5);
+      motif_name[0] = '\0';
+      strncat(motif_name, motifid, strlen(motifid));
+      strncat(motif_name, ".png", 4);
+      
+      if (options.algorithm == motifx) {
+        fprintf(momo_file, "final_pattern: %s score: %.12f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size);
+      } else if (options.algorithm == simple) {
+        fprintf(momo_file, "final_pattern: %s foreground_size: %d<br>\n", motifid, currmotifinfo->fg_size);
+      }
+      
+      fprintf(momo_file, "<img src=\"%s\">\n<br>\n", motif_name);
+      fprintf(momo_file, "<ol>\n");
+      for (k = 0; k < arraylst_size(currmotifinfo->seqs); ++k) {
+       fprintf(momo_file, "<li>%s</li>\n", arraylst_get(k, currmotifinfo->seqs));
+      }
+      fprintf(momo_file, "</ol>\n");
+      fprintf(momo_file, "<br>\n");
     }
+//    unsigned long num_passing = arraylst_size(mod_entry->seq_array);
+//    if (num_passing >= options.min_occurrences) {
+//      fprintf(momo_file, "<img src=\"%s\">\n<br>\n", mod_entry->motif_file_name);
+//    }
   }
   
   fprintf(momo_file, "\n");
@@ -212,4 +275,8 @@ void print_momo_results(MOMO_OPTIONS_T options, SUMMARY_T summary) {
   }
   print_momo_html_file(momo_file, options, summary);
   fclose(momo_file);
+  
+/*  if (options.algorithm == motifx) {
+    print_momo_motifx_file(options, summary);
+  }*/
 }

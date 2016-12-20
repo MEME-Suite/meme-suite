@@ -25,6 +25,20 @@ double binomial_exact(int succ, int trials, double prob) {
 }
 
 /**************************************************************************
+ * binomial exact
+ **************************************************************************/
+double binomial_log(int succ, int trials, double prob) {
+  double out;
+  //note:
+  //gamma(x + 1) = x!
+  //lgamma(x) = log(gamma(x)) = log((x-1)!)
+  out = lgamma(trials + 1) - lgamma(trials - succ + 1) - lgamma(succ + 1) +
+  log(prob) * succ + log(1.0-prob) * (trials - succ) ;
+  
+  return out / log(10);
+}
+
+/**************************************************************************
  * compute a pvalue by summing the tail of a binomial distribution
  **************************************************************************/
 double one_minus_binomial_cdf(double probability, int successful_trials, int total_trials) {

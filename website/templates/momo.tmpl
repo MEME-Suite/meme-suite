@@ -58,6 +58,10 @@
       <p>Filter PSMs using for a field specified within the uploaded file.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_algorithm">
+      <p>Choose the algorithm used for searching motifs.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
 
     <!-- Page starts -->
     <div class="content_box">
@@ -73,6 +77,22 @@
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Perform motif discovery on peptide-spectrum matches.</p> 
+
+          <h2 class="meme">Choose an algorithm</h2>
+          <div class="subcontent">
+            <input type="radio" name="algorithm" id="alg_simp" value="0" checked>
+            <label for="alg_simp">Simple</label>
+            <input type="radio" name="algorithm" id="alg_mtfx" value="1">
+            <label for="alg_mtfx">Motif-X</label>
+            <input type="radio" name="algorithm" id="alg_meme" value="2">
+            <label for="alg_meme">MEME</label>
+            <div class="help" data-topic="pop_algorithm"></div>
+          </div>
+          <script>
+              $("alg_simp").addEventListener("click", on_alg_change, false);
+              $("alg_mtfx").addEventListener("click", on_alg_change, false);
+              $("alg_meme").addEventListener("click", on_alg_change, false);
+          </script>
 
           <h2 class="meme"><!--{title}-->Input the peptide-spectrum matches<!--{/title}--></h2>
           <div class="subcontent">
@@ -105,19 +125,21 @@
             </script>
           </div>
 
-          <!--{sequences}-->
-          <p style="border: 1px solid black">
-          <!--{prefix}-->sequences<!--{/prefix}--><br>
-          <!--{description}-->flanking sequences<!--{/description}-->
-          <!--{title}-->Input the flanking sequences<!--{/title}--><br>
-          <!--{subtitle}-->Enter sequences containing the flanking regions of matches.<!--{/subtitle}--><br>
-          <!--{alph_type}-->PROTEIN_ALPHABET<!--{/alph_type}-->
-          <!--{enable_db/}-->
-          <!--{enable_noseq/}-->
-          <!--{default}-->NOSEQ<!--{/default}-->
-          <!--{register}-->register_component<!--{/register}-->
-          </p>
-          <!--{/sequences}-->
+          <div id="flanking_sequences">
+            <!--{sequences}-->
+            <p style="border: 1px solid black">
+            <!--{prefix}-->sequences<!--{/prefix}--><br>
+            <!--{description}-->flanking sequences<!--{/description}-->
+            <!--{title}-->Input the flanking sequences<!--{/title}--><br>
+            <!--{subtitle}-->Enter sequences containing the flanking regions of matches.<!--{/subtitle}--><br>
+            <!--{alph_type}-->PROTEIN_ALPHABET<!--{/alph_type}-->
+            <!--{enable_db/}-->
+            <!--{enable_noseq/}-->
+            <!--{default}-->NOSEQ<!--{/default}-->
+            <!--{register}-->register_component<!--{/register}-->
+            </p>
+            <!--{/sequences}-->
+          </div>
 
           <h2 class="meme">Summary</h2>
           <div class="subcontent">
@@ -173,28 +195,53 @@
               filter_enable.addEventListener('change', toggleFilter, false);
             </script>
 
-            <h3 class="meme">How many occurrences are required?</h3>
-            <label for="occurs">Occurrences:</label>
-            <input class="meme intonly sz2" type="number" name="occurs" value="5"
-            step="1" min="1" size="2" id="occurs">
-            <div class="help" data-topic="pop_occurs"></div>
+            <div id="occurrences">
+              <h3 class="meme">How many occurrences are required?</h3>
+              <label for="occurs">Occurrences:</label>
+              <input class="meme intonly sz2" type="number" name="occurs" value="5"
+              step="1" min="1" size="2" id="occurs">
+              <div class="help" data-topic="pop_occurs"></div>
+            </div>
+
+            <div id="motifx_thresholds" style="display:none">
+              <h3 class="meme">Motif-X thresholds?</h3>
+              <label for="count_threshold">Count Threshold:</label>
+              <input class="meme intonly sz2" type="number" name="count_threshold" value="20"
+                step="1" min="1" size="2" id="count_threshold">
+              <label for="score_threshold">Score Threshold:</label>
+              <input class="meme intonly sz4" type="text" name="score_threshold" value="0.000001"
+                step="any" min="0" size="4" id="score_threshold">
+              <div class="help" data-topic="pop_occurs"></div>
+            </div>
 
             <h3 class="meme">How wide can motifs be?</h3>
 <!--            <span class="pad">-->
-            <label for="minw">Width:</label>
-            <input class="meme intonly sz2" type="number" name="minw" value="7"
-            step="2" min="1" max="300" size="2" id="minw">
+            <div>
+              <label for="width">Width:</label>
+              <input class="meme intonly sz2" type="number" name="width" value="7"
+              step="2" min="1" max="300" size="2" id="width">
+              <div class="help" data-topic="pop_width"></div>
+            </div>
+
+            <div id="num_motifs" style="display:none">
+              <h3 class="meme">How many motifs should be found?</h3>
+              <label for="nomtifs">Number of Motifs:</label>
+              <input class="meme intonly sz2" type="number" name="nmotifs" value="5"
+                step="1" min="1" size="2" id="nmotifs">
+              <div class="help" data-topic="pop_occurs"></div>
+            </div>
 <!--            </span>-->
 
 <!--            <label for="maxw">Maximum width:</label>
             <input class="meme intonly sz2" type="number" name="maxw" value="7"
             step="1" min="2" max="300"  size="2" id="maxw">-->
-            <div class="help" data-topic="pop_width"></div>
 
-            <h3 class="meme top">Create single motif per mass?</h3>
-            <input class="meme" type="checkbox" id="single_per_mass" name="single_per_mass" value="1">
-            <label for="single_per_mass">Create a single motif per mass?</label>
-            <div class="help" data-topic="pop_single_per_mass"></div>
+            <div id="single_motif_per_mass">
+              <h3 class="meme top">Create single motif per mass?</h3>
+              <input class="meme" type="checkbox" id="single_per_mass" name="single_per_mass" value="1">
+              <label for="single_per_mass">Create a single motif per mass?</label>
+              <div class="help" data-topic="pop_single_per_mass"></div>
+            </div>
 
             <h3 class="meme">Eliminate repeats</h3>
             <span class="enabopt">

@@ -39,14 +39,19 @@ public class Momo extends SubmitJob<Momo.Data> {
     public String description;
     public List<PsmDataSource> psms;
     public SequenceInfo flank;
-    public Integer eliminate_width;
+    public Integer eliminateWidth;
     public Integer occurs;
-    public Integer minw;
-    public String filter_field;
-    public String filter_type;
-    public Double filter_thresh;
+    public Integer width;
+    public String filterField;
+    public String filterType;
+    public Double filterThresh;
 //    public Integer maxw;
     public boolean singlePerMass;
+    
+    public Integer countThreshold;
+    public Double scoreThreshold;
+    public Integer nmotifs;
+    public Integer algorithm;
 
     public Data() {
       psms = new ArrayList<PsmDataSource>();
@@ -81,13 +86,12 @@ public class Momo extends SubmitJob<Momo.Data> {
     public String cmd() {
       StringBuilder args = new StringBuilder();
       if (singlePerMass) addArgs(args, "-single_per_mass");
-      if (occurs != null) addArgs(args, "-occurs", occurs);
-      if (minw != null) addArgs(args, "-minw", minw);
-      if (eliminate_width != null) addArgs(args, "-eliminate_width", eliminate_width);
-      if (filter_field != null && filter_type != null && filter_thresh != null) {
-        addArgs(args, "-filter_field", escapeOpal(filter_field));
-        addArgs(args, "-filter_type", filter_type);
-        addArgs(args, "-filter_thresh", filter_thresh);
+      if (width != null) addArgs(args, "-width", width);
+      if (eliminateWidth != null) addArgs(args, "-eliminate_width", eliminateWidth);
+      if (filterField != null && filterType != null && filterThresh != null) {
+        addArgs(args, "-filter_field", escapeOpal(filterField));
+        addArgs(args, "-filter_type", filterType);
+        addArgs(args, "-filter_thresh", filterThresh);
       }
 //      if (maxw != null) addArgs(args, "-maxw", maxw);
       if (flank != null) {
@@ -102,6 +106,17 @@ public class Momo extends SubmitJob<Momo.Data> {
       for (PsmDataSource psm : psms) {
         addArgs(args, "-psm", psm.getName());
       }
+      
+      if (algorithm == 0) {
+        if (occurs != null) addArgs(args, "-occurs", occurs);
+      } else if (algorithm == 1) {
+        if (countThreshold != null) addArgs(args, "-count_threshold", countThreshold);
+        if (scoreThreshold != null) addArgs(args, "-score_threshold", scoreThreshold);
+      } else if (algorithm == 2) {
+        if (nmotifs != null) addArgs(args, "-nmotifs", nmotifs);
+      }
+      if (algorithm != null) addArgs(args, "-algorithm", algorithm);
+      
       return args.toString();
     }
 
@@ -124,19 +139,29 @@ public class Momo extends SubmitJob<Momo.Data> {
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
       out.propertyAny("psms", psms);
-      if (filter_field != null && filter_type != null && filter_thresh != null) {
-        out.property("filter_field", filter_field);
-        out.property("filter_type", filter_type);
-        out.property("filter_thresh", filter_thresh);
+      if (filterField != null && filterType != null && filterThresh != null) {
+        out.property("filter_field", filterField);
+        out.property("filter_type", filterType);
+        out.property("filter_thresh", filterThresh);
       }
-      if (flank != null) {
+      if (flank != null && algorithm != 2) {
         out.property("flank", flank);
       }
-      if (eliminate_width != null) out.property("eliminate_width", eliminate_width);
-      if (occurs != null) out.property("occurs", occurs);
-      if (minw != null) out.property("minw", minw);
+      if (eliminateWidth != null) out.property("eliminate_width", eliminateWidth);
+      if (width != null) out.property("width", width);
 //      if (maxw != null) out.property("maxw", maxw);
-      out.property("single_per_mass", singlePerMass);
+      
+      if (algorithm == 0) {
+        if (occurs != null) out.property("occurs", occurs);
+        out.property("single_per_mass", singlePerMass);
+      } else if (algorithm == 1) {
+        if (countThreshold != null) out.property("count_threshold", countThreshold);
+        if (scoreThreshold != null) out.property("score_threshold", scoreThreshold);
+      } else if (algorithm == 2) {
+        if (nmotifs != null) out.property("nmotifs", nmotifs);
+      }
+      if (algorithm != null) out.property("algorithm", algorithm);
+      
       out.endObject();
     }
   }
@@ -213,9 +238,9 @@ public class Momo extends SubmitJob<Momo.Data> {
         psmFilterField = paramRequire(request, "filter_field");
         psmFilterType = paramChoice(request, "filter_type", "lt", "le", "eq", "ge", "gt");
         psmFilterThreshold = paramNumber(feedback, "filter threshold", request, "filter_thresh", null, null, 0.0);
-        data.filter_field = psmFilterField;
-        data.filter_type = psmFilterType;
-        data.filter_thresh = psmFilterThreshold;
+        data.filterField = psmFilterField;
+        data.filterType = psmFilterType;
+        data.filterThresh = psmFilterThreshold;
       }
 
       
@@ -223,13 +248,13 @@ public class Momo extends SubmitJob<Momo.Data> {
       data.flank = flanks.getSequences(flankName, request, feedback);
       // check if the flanking sequences need running through purge
       if (paramBool(request, "eliminate_enable")) {
-        data.eliminate_width = paramInteger(feedback, "eliminate repeats width", request, "eliminate_width", 0, null, 7);
+        data.eliminateWidth = paramInteger(feedback, "eliminate repeats width", request, "eliminate_width", 0, null, 7);
       }
       // get the minimum number of occurrences needed to turn something into a motif
       data.occurs = paramInteger(feedback, "occurrences", request, "occurs", 1, null, 5);
       // get the minimum motif width
-      data.minw = paramInteger(feedback, "minimum width",
-          request, "minw", 2, 300, 7);
+      data.width = paramInteger(feedback, "minimum width",
+          request, "width", 2, 300, 7);
       // get the maximum motif width
 /*      data.maxw = paramInteger(feedback, "maximum width",
           request, "maxw", 2, 300, 7);
@@ -240,6 +265,14 @@ public class Momo extends SubmitJob<Momo.Data> {
             ").");
       }*/
       data.singlePerMass = paramBool(request, "single_per_mass");
+      
+      data.countThreshold = paramInteger(feedback, "count_threshold", request, "count_threshold", 1, null, 20);
+      data.scoreThreshold = paramNumber(feedback, "score_threshold", request, "score_threshold", 0.0, 1.0, 0.000001);
+      data.nmotifs = paramInteger(feedback, "nmotifs", request, "nmotifs", 1, null, 1);
+      
+//      data.algorithm = paramChoice(request, "algorithm", "alg_simp", "alg_mtfx", "alg_meme");
+      data.algorithm = paramInteger(feedback, "algorithm", request, "algorithm", 0, 2, 0);
+      
       error = false;
     } finally {
       if (error) data.cleanUp();

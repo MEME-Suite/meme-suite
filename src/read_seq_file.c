@@ -72,6 +72,7 @@ SWISSPROT Format
 #include "meme.h"
 #include "read_sequence.h"
 #include "ushuffle.h"
+#include "seq.h"
 
 static void parse_sequence_weights(
   DATASET *dataset,
@@ -133,6 +134,102 @@ SAMPLE *get_sample_by_name(
   HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(sample_name, ht_seq_names);
   return(hash_entry != NULL ? (SAMPLE *) hash_get_entry_value(hash_entry) : NULL);
 } // get_sample_by_name
+
+
+DATASET *create_meme_dataset_from_momo(
+                                       ARRAYLST_T* seq_array,		/* name of file to open */
+                                       ALPH_T *alph,		/* alphabet used in sequences */
+                                       int width,
+                                       BOOLEAN_T eliminate_repeats) {
+  int i, j;
+  char *sample_name;                      /* name of sample read */
+  char *sample_de;                        /* descriptor text for sample */
+  char *sequence;                         /* sequence read */
+  long length = (long) width;			/* length of sequence */
+  BOOLEAN error=FALSE;		/* none yet */
+  
+  /* create a dataset */
+  DATASET *dataset = (DATASET *) mymalloc(sizeof(DATASET));
+  dataset->alph = alph_hold(alph);
+  dataset->psp_w = 0;			// indicates no PSP was read
+  dataset->log_psp_w = 0;		// so log_psp will get initialized
+  dataset->samples = NULL;		/* no samples */
+  dataset->n_samples = 0;		/* no samples yet */
+  dataset->n_group[0] = dataset->n_group[1] = dataset->n_group[2] = 0;
+  dataset->seq_weights = NULL;		// user-proved sequence weights
+  dataset->n_wgts = 0;
+  /* initialize maximum length of sequences */
+  dataset->max_slength = 0;
+  dataset->min_slength = 10000000;
+  
+  printf("here1\n");
+  for (i = 0; i < arraylst_size(seq_array); ++i) {
+    printf("here\n");
+    SEQ_T* seqobject = eliminate_repeats ? hash_get_entry_value(arraylst_get(i, seq_array)) : arraylst_get(i, seq_array);
+    sample_name = get_seq_name(seqobject);
+    sample_de = get_seq_description(seqobject);
+    sequence = get_raw_sequence(seqobject);
+    
+    //    HASH_TABLE_ENTRY *hash_entry; // needed to add pointer to sample
+    
+    /* create the sample */
+    SAMPLE *sample = create_sample(alph, length, sample_name, sequence, sample_de, FALSE);
+    if (sample == NULL) {error = TRUE; continue;}
+    
+    // Record the original index of the sample so we can
+    // access it after the dataset is shuffled.
+    sample->orig_index = dataset->n_samples;
+    
+    // All samples are in Group 0 initially.
+    sample->group = 0;
+    
+    /* record maximum length of actual sequences */
+    dataset->max_slength = length;
+    dataset->min_slength = length;
+    
+    printf("min_slength: %lu\n", dataset->min_slength);
+    
+    /* put the sample in the array of samples */
+    if ((dataset->n_samples % RCHUNK) == 0) {
+      Resize(dataset->samples, dataset->n_samples + RCHUNK, SAMPLE *);
+    }
+    dataset->samples[dataset->n_samples++] = sample;
+    //    hash_entry = hash_lookup_str(sample_name, ht_seq_names);
+    //    if (!hash_entry) {
+    //      fprintf(stderr, "hash error: added sample ID then failed to find it in read_seq_file ()\n");
+    //      error = TRUE;
+    //      break;
+    //    }
+    //    hash_set_entry_value(sample, hash_entry);
+    
+    /* cleanup sequence (create_sample copies it) */
+    myfree(sequence);
+    
+  } /* sequences */
+  if (length < 0) error = TRUE;			/* read_sequence error */
+  
+  /* check that datafile contained at least one sample */
+  if (!error) {
+    if (dataset->n_samples == 0) {
+      fprintf(stderr, "No sequences found in files.  Check file format.\n");
+      error = TRUE;
+    }
+  }
+  
+  /* exit if there was an error */
+  if (error) exit(1);
+  
+  /* resize the array of samples and intialize the size of Group 0*/
+  if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
+  dataset->n_group[0] = dataset->n_samples;
+  
+  dataset->input_order = NULL;
+  
+  // Set the frequencies and entropies of the database.
+  set_database_freq_and_entropy(dataset, FALSE);
+  
+  return dataset;
+}
 
 /**********************************************************************/
 /*

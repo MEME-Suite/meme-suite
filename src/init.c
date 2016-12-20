@@ -241,7 +241,10 @@ void init_meme(
   DATASET **neg_dataset_p, // dataset of negative examples 
   char *text_filename, // name of the text output file 
   char **output_dirname, // name of the output directory 
-  FILE **text_output // destination for text output 
+  FILE **text_output, // destination for text output
+  ARRAYLST_T* seq_array,
+  int width,
+  BOOLEAN_T eliminate_repeats
 )
 {
   int i, j, len, pos;
@@ -595,7 +598,7 @@ void init_meme(
   }
 
   // Read the primary dataset and set up globals.
-  dataset = read_seq_file(datafile, alph, revcomp, FALSE);
+  dataset = (seq_array != NULL) ? create_meme_dataset_from_momo(seq_array, alph, width, eliminate_repeats) : read_seq_file(datafile, alph, revcomp, FALSE);
   if (!dataset) exit(1);
 
   // read in the negative dataset if a negative file given 

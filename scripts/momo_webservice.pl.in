@@ -34,8 +34,7 @@ momo_webservice [options] [-psm <psm file>
   
   Options: 
     -occurs <num>     Set the minimum number of occurences.
-    -minw <width>     Set the minimum width of the motif.
-    -maxw <width>     Set the maximum width of the motif.
+    -width <width>     Set the width of the motif.
     -single_per_mass  A single motif will be generated for each distinct
                        modification mass.
     -help             Show this brief help message.
@@ -61,9 +60,11 @@ my ($filter_field, $filter_type, $filter_thresh);
 my ($flank_file, $flank_purge);
 # option defaults
 my $eliminate_width = 0;
-my ($minw, $maxw);
-my $occurs = 5;
+my $width = 7;
+my $occurs;
 my $single_per_mass = 0; # FALSE
+my ($count_threshold, $score_threshold, $nmotifs);
+my $algorithm;
 #status page
 my $status = new StatusPage('MOMO', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -103,8 +104,13 @@ my $opts_ok = do {
 #  'purge=f' => \$flank_purge,
   'occurs=i' => opt_integer(\$occurs, 1),
   'eliminate_width=i' => opt_integer(\$eliminate_width, 0, 50),
-  'minw=i' => opt_integer(\$minw, 1, 50),
-  'maxw=i' => opt_integer(\$maxw, 1, 50),
+  'width=i' => opt_integer(\$width, 1, 50),
+  'count_threshold=i' => opt_integer(\$count_threshold, 1, 50),
+  'score_threshold=f' => opt_number(\$score_threshold, '<', 1),
+  'score_threshold=f' => opt_number(\$score_threshold, '>', 0),
+  'nmotifs=i' => opt_integer(\$nmotifs, 1, 50),
+#  'algorithm=s' => opt_choice(\$algorithm, 'alg_simp', 'alg_mtfx', 'alg_meme'),
+  'algorithm=i' => opt_integer(\$algorithm, '0', '2'),
   'single_per_mass' => \$single_per_mass
   );
 };
@@ -125,8 +131,14 @@ foreach my $arg_error (@arg_errors) {
 }
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
-$status->add_file('html', 'momo.html', 'MOMO HTML output');
-$status->add_file('txt', 'momo.txt', 'MOMO TXT output');
+if ($algorithm == 2) {
+  $status->add_file('html', 'meme.html', 'MEME HTML output');
+  $status->add_file('txt', 'meme.txt', 'MEME TXT output');
+} else {
+  $status->add_file('html', 'momo.html', 'MOMO HTML output');
+  $status->add_file('txt', 'momo.txt', 'MOMO TXT output');
+}
+
 for (my $i = 0; $i < scalar(@psms); $i++) {
   $status->add_file('psm'.$i, $psms[$i]->{file}, 'Peptide-spectrum matches file ' . ($i + 1));
 }
@@ -140,13 +152,21 @@ unless ($opts_ok) {
 }
 
 #TODO put call to actual MOMO program here
-# Run Purge
-my @momo_args = ('-oc', '.', '--verbosity', 1);
+
+my $alg_string;
+$alg_string = "simple" if ($algorithm == 0);
+$alg_string = "motifx" if ($algorithm == 1);
+$alg_string = "meme" if ($algorithm == 2);
+
+my @momo_args = ($alg_string, '-oc', '.', '--verbosity', 1);
 push(@momo_args, '--protein-database', $flank_file) if (defined($flank_file));
-push(@momo_args, '--min-occurrences', $occurs);
-push(@momo_args, '--width', $minw);
+push(@momo_args, '--min-occurrences', $occurs) if (defined($occurs));
+push(@momo_args, '--width', $width);
 my $filter_string = "$filter_field,$filter_type,$filter_thresh";
 push(@momo_args, '--filter', $filter_string) if (defined($filter_field));
+push(@momo_args, '--count-threshold', $count_threshold) if (defined($count_threshold));
+push(@momo_args, '--score-threshold', $score_threshold) if (defined($score_threshold));
+push(@momo_args, '--nmotifs', $nmotifs) if (defined($nmotifs));
 push(@momo_args, '--eliminate-repeats', $eliminate_width);
 push(@momo_args, '--single-motif-per-mass', 'T') if ($single_per_mass != 0);
 for (my $i = 0; $i < scalar(@psms); $i++) {

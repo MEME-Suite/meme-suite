@@ -85,7 +85,6 @@ PROGS = \
   motif-shuffle-columns \
   motiph \
   pmp_bf \
-  momo \
   ramen \
   spamo \
   tomtom \
@@ -427,10 +426,6 @@ motiph_SOURCES = motiph.c
 pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = libcommon.la 
 pmp_bf_SOURCES = pmp_bf.c
-
-momo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-momo_LDADD = libcommon.la $(LIBXML2_LIBS)
-momo_SOURCES = momo.c momo-output.c
 
 ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ramen_SOURCES = ramen.c ramen_scan.c

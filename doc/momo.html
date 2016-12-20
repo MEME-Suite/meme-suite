@@ -31,7 +31,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>momo [options] &lt;PSM file&gt;</code>
+        <code>momo &lt;algorithm&gt; [options] &lt;PSM file&gt;</code>
       </div>
     </div>
 
@@ -73,6 +73,17 @@
       </div>
 
       <h3>Options</h3>
+      <div class="subcontent">
+        <input type="radio" name="algorithm" id="alg_simp" value="0" checked>
+          <label for="alg_simp">Simple</label>
+        <input type="radio" name="algorithm" id="alg_mtfx" value="1">
+          <label for="alg_mtfx">Motif-X</label>
+          <!--
+        <input type="radio" name="algorithm" id="alg_meme" value="2">
+          <label for="alg_meme">MEME</label>
+           -->
+      </div>
+
       <div class="indent">
         <table class="options">
           <thead>
@@ -87,11 +98,26 @@
             <tr>
               <th colspan="4">General Options</th>
             </tr>
+            <tr id="bg_filetype">
+              <td class="popt">--bg-filetype</td><td><span class="popt">fasta|prealigned</span></td>
+              <td>This option inidicates the format of the the protein database.</td>
+              <td>The protein database is specified as a fasta file.</td>
+            </tr>
+            <tr id="count_threshold">
+              <td class="popt">--count-threshold</td><td><span class="popt">num</span></td>
+              <td>This option inidicates minimum number of sequences in the phosphorylation data set needed to match the residue/position pair for each recursive iteration of motif-x.</td>
+              <td>The default count threshold is 20 occurrences.</td>
+            </tr>
             <tr>
               <td class="popt">--eliminate-repeats</td><td><span class="popt">num</span></td>
               <td>This option will remove duplicate copies of
                 modifications with identical flanking sequences.  The integer parameter specifies the width of the region used to determine identify. Because the window is symmetric around the central, modified amino acid, the width parameter must be odd.  To turn this option off, specify a width of 0.</td>
               <td>All modifications that are identical up to 7 amino acids long (3 on each side of the modification) are removed.</td>
+            </tr>
+            <tr>
+              <td class="popt">--fg-filetype</td><td><span class="popt">prealigned|psm</span></td>
+              <td>This option inidicates the format of the input file with the phosphorylated sequences.</td>
+              <td>The input is specified as a psm file.</td>
             </tr>
             <tr>
               <td class="popt">--filter</td><td><span class="popt">[field],lt|le|eq|ge|gt,[threshold]
@@ -106,7 +132,7 @@
               </td>
               <td>No filter.</td>
             </tr>
-            <tr>
+            <tr id="hash_fasta">
               <td class="popt">--hash-fasta</td><td><span class="popt">num</span></td>
               <td>If a protein database is provided, the process of
                 finding the location of the peptide within the protein
@@ -118,7 +144,7 @@
               </td>
               <td>Create an O(1) lookup table with kmer length 6.</td>
             </tr>
-            <tr>
+            <tr id="min_occurrences">
               <td class="popt">--min-occurences</td><td><span class="popt">num</span></td>
               <td>A motif will only be constructed if the specified number of
                 occurrences is reached. This threshold is applied after eliminating
@@ -126,11 +152,16 @@
               </td>
               <td>Only print motif if pattern occurs at least 5 times.</td>
             </tr>
+            <tr id="nmotifs">
+              <td class="popt">--nmotifs</td><td><span class="popt">num</span></td>
+              <td>MEME will stop searching for motifs after finding num motifs.</td>
+              <td>MEME will find 1 motif.</td>
+            </tr>
             <script>
               wropt("all-o", {"ddash": true, "dir": "momo_out"});
               wropt("all-oc", {"ddash": true, "dir": "momo_out"});
             </script>
-            <tr>
+            <tr id="protein_database">
               <td class="popt">--protein-database</td><td><span class="popt">protein database file</span></td>
               <td>The protein database used to generate the PSM file. If provided, this file
                 is used to find the amino acids flanking each modification and also to generate
@@ -139,6 +170,16 @@
               file, substituting "don't care" symbols for missing
               entries.  Amino acid background frequencies are derived
               from the non-redundant protein database.</td>
+            </tr>
+            <tr>
+              <td class="popt">--remove-unknowns</td><td><span class="popt">T|F</span></td>
+              <td>This option inidicates whether to remove all sequences that contain an 'X'.</td>
+              <td>Do not remove unknown sequences.</td>
+            </tr>
+            <tr id="score_threshold">
+              <td class="popt">--score-threshold</td><td><span class="popt">num</span></td>
+              <td>This option inidicates the largest bionmial probability for a residue/position pair to be counted as significant during each recursive iteration of motif-x.</td>
+              <td>The binomial probability must be smaller than 0.000001 to be considered significant.</td>
             </tr>
             <tr>
               <td class="popt">--single-motif-per-mass</td><td><span class="popt">T|F</span></td>
@@ -170,6 +211,22 @@
         </table>
       </div>
     </div>
+    
+    <script>
+      document.getElementById("alg_simp").addEventListener("click", on_alg_change, false);
+      document.getElementById("alg_mtfx").addEventListener("click", on_alg_change, false);
+      document.getElementById("alg_meme").addEventListener("click", on_alg_change, false);
+      
+      function on_alg_change() {
+        document.getElementById("bg_filetype").style.display = (document.getElementById('alg_meme').checked ? 'none' : 'table-row');
+        document.getElementById("count_threshold").style.display = (document.getElementById('alg_mtfx').checked ? 'table-row' : 'none');
+        document.getElementById("hash_fasta").style.display = (document.getElementById('alg_meme').checked ? 'none' : 'table-row');
+        document.getElementById("min_occurrences").style.display = (document.getElementById('alg_simp').checked ? 'table-row' : 'none');
+        document.getElementById("nmotifs").style.display = (document.getElementById('alg_meme').checked ? 'table-row' : 'none');
+        document.getElementById("protein_database").style.display = (document.getElementById('alg_meme').checked ? 'none' : 'table-row');
+        document.getElementById("score_threshold").style.display = (document.getElementById('alg_mtfx').checked ? 'table-row' : 'none');
+      }
+    </script>
 
     <h3>Citing</h3>
     <div class="indent">
