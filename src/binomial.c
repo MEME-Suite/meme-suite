@@ -25,7 +25,7 @@ double binomial_exact(int succ, int trials, double prob) {
 }
 
 /**************************************************************************
- * binomial exact
+ * binomial log
  **************************************************************************/
 double binomial_log(int succ, int trials, double prob) {
   double out;
