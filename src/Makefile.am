@@ -625,6 +625,8 @@ EXTRA_DIST = \
   momo.h \
   momo-html-string.h \
   momo-output.h \
+  momo-input.h \
+  momo-algorithm.h \
   qvalue.h \
   ramen_scan.h \
   ranksum_test.h \

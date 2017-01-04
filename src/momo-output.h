@@ -1,5 +1,6 @@
 #include "array-list.h"
 #include "momo.h"
+#include "alphabet.h"
 
 /**********************************************************************
  * This function saves MOMO results as a tab-delimited text file
