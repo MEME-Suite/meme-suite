@@ -14,8 +14,97 @@
       <h2>Motif-based sequence analysis tools</h2>
     </div>
     <h2>MEME Suite Release Notes</h2>
+
+    <p>
+    <hr>
+      <b>MEME version 5.0.0</b>
+    </p>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>Enhanced MEME with new objective function for finding <u>differentially enriched</u> motifs.</li>
+              <ul>
+                <li>This objective function causes MEME to search for motifs that are enriched
+			in the primary sequences relative to the control sequences.
+                </li> 
+                <li>New objective function is selected using the -objfun option: -objfun de
+                </li> 
+		<li>The user may provide a set of control sequences via the -neg option;
+			otherwise MEME will create a control set of sequences by 
+			shuffling the primary sequences.
+                </li> 
+		<li>Added -shuf option, which controls the size of words whose frequencies
+			are preserved when shuffling sequences to create a control set.
+		<li>Motif significance is computed using the multiple hypergeometric test,
+			which is substantially faster than the "Classic" MEME objective function,
+			and yields less conservative E-values.
+                </li> 
+              </ul>
+            <li>Enhanced MEME with new objective function for finding <u>centrally enriched</u> motifs.</li>
+              <ul>
+                <li>This objective function causes MEME to search for motifs that are enriched
+			in the central regions of the sequences, which must all be of thes ame length.
+                </li> 
+                <li>New objective is selected using the -objfun option: -objfun ce 
+                </li> 
+		<li>Motif significance is computed using the sign test,
+			which is substantially faster than the "Classic" MEME objective function,
+			and yields less conservative E-values.
+                </li> 
+                <li>This objective function is designed for use with sequences from whole 
+			genome approaches such as ChIP-seq and CLIP-seq, and the sequences should 
+			include adequate flanking region around the expected motif sites--e.g., 
+			use sequences of 500bp for ChIP-seq. 
+                </li> 
+              </ul>
+            <li>Improved MEME's speed.</li>
+              <ul>
+		<li>MEME's running time is now now O(N) for the OOPS model, 
+			and O(N log N) for the ZOOPS model,
+			where N is the total size of the input sequences.
+                <li> Added -maxwords option, which sets the maximum number of
+			words that will be tested as potential starting points for EM.
+			This reduces the time complexity of the first step of MEME
+			from quadratic to linear (OOPS) or N log N (ZOOPS).
+                </li>
+                <li> Added -maxsize option, which sets the maximum number of characters
+			from the input sequences that will be used during EM, the second
+			step of MEME. (All data is used in the final, discretization step.)
+			This reduces the time complexity of the second step of MEME
+			to a constant not dependent on the size of the input sequences.
+                </li>
+                <li> Added -csites option, which sets the maximum number of sites allowed
+			for motifs when using the "Classic" MEME objective function.
+			By default, the limit is 1000 sites.  Increasing this can
+			increase running time substantially due to the cost of computing
+			the value of the "Classic" objective function 
+			for motifs with many sites (time = O(#sites^3)).
+                </li>
+              </ul>
+            </li>
+            <li>Improved MEME's use of background models.</li>
+              <ul> 
+                <li> Added the -markov_order option, which specifies the order of the
+			background model to generate from the input sequences (default),
+			or the maximum order model to extract from the file given
+			using the -bfile option.
+                </li>
+              </ul>
+            <li>Improved MEME's search for starting points (Classic objective function).</li>
+              <ul> 
+                <li> Added the -use_llr switch, which causes the log-likehlihood ratio (rather
+			than the Classic objective function) to be used in evaluating possible
+			starting points for EM.  This allows for higher order background
+			models to affect the search for starting points.
+              </li>
+              </ul> 
+          </ul>
+       </li>
+      </ul>
+    <p>
     <hr>
       <b>MEME version 4.11.2 patch 1 -- June 16, 2016</b>
+    </p>
       <ul>
         <li>
             <b>Bug fixes</b>

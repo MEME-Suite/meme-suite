@@ -1,5 +1,6 @@
 #include "meme.h"
 #define MAXS    200
+#define EPS 1e-6
 static BOOLEAN first_time = TRUE;
 // for getting rid of gcc's annoying warn_unused_result
 static inline void ignore_value (int i) { (void) i; }
@@ -158,6 +159,8 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta, ALPH_T *custom_alp
     ignore_value(fscanf(fp,"%*s"));
     for (j = 1; j < alph_size_wild(alph); j++) {
       test_value(fscanf(fp,"%lg", &x) == 1);
+      // tlb; set 0 entries to EPS to prevent log(0) problems
+      if (x == 0) x = EPS;
       temp->Distr[i][j] = x * temp->B[i];
     }
     // FullUpdate 
@@ -185,9 +188,9 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta, ALPH_T *custom_alp
     for (i=0; i<temp->L; i++) {
       beta += temp->Mix[i] * temp->B[i];
     }
-    /*printf("beta = %10.6f\n", beta);*/
     scale = desired_beta/beta;
     for (i=0; i<temp->L; i++) {
+      // scale B and alpha for this mixture component
       for (j=0; j < alph_size_wild(alph); j++) {
         temp->Distr[i][j] *= scale;
       }
@@ -323,11 +326,13 @@ double logpygaj(double *y, double *a, int AlphLength) {
 
   temp=0.0;
 
+  if (a[0] <= 0) die("Illegal zero probability passed to logpygaj().");
   temp+= lgamma(y[0]+1.0);
   temp+= lgamma(a[0]);
   temp+= -lgamma(y[0]+a[0]);
 
   for (i=1; i<=AlphLength; i++) {
+    if (a[i] <= 0) die("Illegal zero probability passed to logpygaj().");
     temp+= lgamma(y[i]+a[i]);
     temp+= -lgamma(y[i]+1.0);
     temp+= -lgamma(a[i]);

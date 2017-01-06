@@ -120,7 +120,7 @@
               <td class="popt">-objfun</td>
               <td> 
                  <span class="pdat">classic</span>|&#8203;
-                 <span class="pdat">hs</span>|&#8203;
+                 <span class="pdat">de</span>|&#8203;
                  <span class="pdat">smhg</span>|&#8203;
                  <span class="pdat">ce</span> 
               </td>
@@ -139,11 +139,12 @@
                     </td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">hs</span></td><td>Holdout Set</td>
+                    <td><span class="pdat">de</span></td><td>Differential Enrichment</td>
                     <td>This objective function scores motifs based on the
 			enrichment of their sites in the primary sequences
 			compared with the control sequences. 
-			MEME reserves two subsets of primary sequences for use in 
+			MEME reserves two subsets of primary sequences (not seen by EM or
+			in the search for EM starts) for use in 
 			1) choosing the width and number of sites of a given motif, 
 			and, 2) computing the statistical significance of the motif, respectively. 
                         Motif enrichment is computed (by default) using the multiple hypergeometric test.
@@ -155,7 +156,8 @@
 			enrichment of their sites in the primary sequences
 			compared with the control sequences. 
 			The width and number of sites of each motif are determined using
-			the selective multiple hypergeometric test.
+			the selective multiple hypergeometric test on the same primary sequences
+			used for EM and in the search for EM starts.
 			MEME reserves a subset of primary sequences for use in 
 			computing the statistical significance of the motif.
                     </td>
@@ -187,7 +189,7 @@
                  <span class="pdat">mrs</span>
               </td>
               <td>The statistical test used for computing motif enrichment
-		  when the objective function is specified as holdout set (<span class="popt">-objfun</span> <span class="pdat">hs</span>)
+		  when the objective function is specified as Differential Enrichment (<span class="popt">-objfun</span> <span class="pdat">de</span>)
 		  or selective multiple hypergeometric (<span class="popt">-objfun</span> <span class="pdat">smhg</span>).  
 		  The three options cause MEME to use the
 		  the multiple hypergeometric test (<span class="pdat">mhg</span>),

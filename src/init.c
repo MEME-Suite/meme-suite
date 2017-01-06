@@ -324,9 +324,9 @@ void init_meme(
        clobber=TRUE; *output_dirname = _OPTION_);
      FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
        TEXT_ONLY = TRUE);
-     DATA_OPTN(1, objfun, classic|hs|smhg|ce, \tobjective function (default: classic),
+     DATA_OPTN(1, objfun, classic|de|smhg|ce, \tobjective function (default: classic),
        obj = _OPTION_);
-     DATA_OPTN(EXP, objfun, classic|hs|smhg|nc|ce|cd|nz, \tobjective function (default: classic),
+     DATA_OPTN(EXP, objfun, classic|de|smhg|nc|ce|cd|nz, \tobjective function (default: classic),
        obj = _OPTION_);
      DATA_OPTN(1, test, mhg|mrs|msn, \ths/smhg statistical test type (default: mhg),
        stat = _OPTION_);
@@ -532,7 +532,7 @@ void init_meme(
     objfun = SmHG;
   } else if (!strcmp(obj, "nz")) {
     objfun = NZ;
-  } else if (!strcmp(obj, "hs") || !strcmp(obj, "cv")) {
+  } else if (!strcmp(obj, "de") || !strcmp(obj, "hs") || !strcmp(obj, "cv")) { // synonyms
     objfun = CV;
   } else if (!strcmp(obj, "ll")) {
     objfun = LL;

@@ -1439,7 +1439,7 @@ void print_command_summary(
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Classic) ? "E-value of product of p-values"
       : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
-	: (dataset->objfun == CV) ? "Holdout Set"
+	: (dataset->objfun == CV) ? "Differential Enrichment"
 	  : (dataset->objfun == SmHG) ? "SmHG"
 	    : (dataset->objfun == CE) ? "Central Enrichment"
 	      : (dataset->objfun == NZ) ? "Noise-injected"
@@ -1896,7 +1896,7 @@ static void print_meme_model_xml(
     dataset->mod, dataset->nmotifs, evt_string,
     (dataset->objfun == Classic) ? "E-value of product of p-values"
       : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
-	: (dataset->objfun == CV) ? "Holdout Set"
+	: (dataset->objfun == CV) ? "Differential Enrichment"
 	  : (dataset->objfun == SmHG) ? "SmHG"
 	    : (dataset->objfun == CE) ? "Central Enrichment"
 	      : (dataset->objfun == NZ) ? "Noise-injected"
