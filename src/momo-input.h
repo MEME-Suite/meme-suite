@@ -6,6 +6,11 @@ void set_protein_database_sequences(MOMO_OPTIONS_T* options,
                                     SEQ_T*** all_sequences,
                                     int* num_sequences);
 
+void set_bg_seqs(SEQ_T** protein_database_sequences,
+                 int num_sequences,
+                 MOMO_OPTIONS_T* options,
+                 SUMMARY_T* summary);
+
 void create_hash_fasta(MOMO_OPTIONS_T options,
                               SUMMARY_T* summary,
                               SEQ_T** all_sequences,

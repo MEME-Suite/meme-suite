@@ -122,6 +122,8 @@ static void cleanup_summary(SUMMARY_T summary) {
   int j;
 
   // Each SUMMARY_T contains: alph, bg_freqs, mod_table/mod_table_keys, hash_fasta_table/hash_fasta_table_keys
+
+  myfree(summary.alph_letters);
   
   // Clean up alph & bg_freqs
   alph_release(summary.alph);
@@ -131,8 +133,6 @@ static void cleanup_summary(SUMMARY_T summary) {
   for (i = 0; i < arraylst_size(summary.mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary.mod_table_keys);
     MOD_INFO_T * modinfo = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    
-    unsigned long num_passing = arraylst_size(modinfo->seq_array);
     
     // Each MOTIF_INFO_T contains: motif, seqs (these point to the inside the seq_array/seq_table)
     for (j = 0; j < arraylst_size(modinfo->motifinfos); ++j) {
@@ -152,6 +152,18 @@ static void cleanup_summary(SUMMARY_T summary) {
     arraylst_destroy(NULL, modinfo->seq_array);
     if (modinfo->seq_table != NULL) {
       hash_destroy(modinfo->seq_table);
+    }
+    
+    // clean up bg sequences
+    if (modinfo->bg_seq_array != NULL) {
+      for (j=0; j < arraylst_size(modinfo->bg_seq_array); ++j) {
+        free_seq(modinfo->bg_seq_table == NULL ? arraylst_get(j, modinfo->bg_seq_array) : hash_get_entry_value(arraylst_get(j, modinfo->bg_seq_array)));
+      }
+      
+      arraylst_destroy(NULL, modinfo->bg_seq_array);
+      if (modinfo->bg_seq_table != NULL) {
+        hash_destroy(modinfo->bg_seq_table);
+      }
     }
     
     myfree(modinfo);
@@ -566,8 +578,6 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T options) {
   
   // Using the mod table, we will generate frequencies and create motifs for each mod.
   create_motifs(options, &summary, all_sequences, num_sequences, summary.alph, summary.alph_letters);
-  
-  myfree(summary.alph_letters);
   
   // Free up the memory used by sequences
   for (i = 0; i < num_sequences; ++i) {

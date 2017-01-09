@@ -23,6 +23,22 @@
 /* local variables */
 #define DATA_HASH_SIZE 100003
 
+/* Initialize a mod info */
+MOD_INFO_T* init_modinfo() {
+  MOD_INFO_T * modinfo = mm_malloc(sizeof(MOD_INFO_T));
+  
+  // Create and init an entry inside the mod table
+  modinfo->mod_name = NULL;
+  modinfo->mod_occurrences = 0;
+  modinfo->seq_table = NULL;
+  modinfo->seq_array = NULL;
+  modinfo->bg_seq_table = NULL;
+  modinfo->bg_seq_array = NULL;
+  modinfo->motifinfos = NULL;
+  modinfo->amino_acids = NULL;
+  return modinfo;
+}
+
 /**
  * Returns whether the given value in the filter field passes
  * the filter threshold specified by the user
@@ -147,7 +163,7 @@ void set_bg_seqs(SEQ_T** protein_database_sequences, int num_sequences, MOMO_OPT
     BOOLEAN_T sequences_are_hash_entries = options->eliminate_repeats;
   
     ARRAYLST_T* bg_seqs = arraylst_create();
-    HASH_TABLE bgTable = hash_create(DATA_HASH_SIZE);
+    HASH_TABLE bg_table = hash_create(DATA_HASH_SIZE);
     
     for (i = 0; i < num_sequences; ++i) {
       char* protein = get_raw_sequence(protein_database_sequences[i]);
@@ -189,9 +205,9 @@ void set_bg_seqs(SEQ_T** protein_database_sequences, int num_sequences, MOMO_OPT
             if (!options->remove_unknowns || add_sequence) {
               SEQ_T * newsequence = allocate_seq("tempname", "tempdescription", 0, motif_str);
               if (sequences_are_hash_entries) {
-                if (!hash_lookup_str(eliminate_repeat_str, bgTable)) {
-                  hash_insert_str_value(eliminate_repeat_str, newsequence, bgTable);
-                  arraylst_add(hash_lookup_str(eliminate_repeat_str, bgTable), bg_seqs);
+                if (!hash_lookup_str(eliminate_repeat_str, bg_table)) {
+                  hash_insert_str_value(eliminate_repeat_str, newsequence, bg_table);
+                  arraylst_add(hash_lookup_str(eliminate_repeat_str, bg_table), bg_seqs);
                 } else {
                   // call free statements
                 }
@@ -203,6 +219,7 @@ void set_bg_seqs(SEQ_T** protein_database_sequences, int num_sequences, MOMO_OPT
         }
       }
     }
+    modinfo->bg_seq_table = bg_table;
     modinfo->bg_seq_array = bg_seqs;
   }
 }
@@ -397,7 +414,7 @@ void add_prealigned_file_to_table(char* psm_filename,
     // update the mod_table
     if (!hash_lookup_str(mod_name, mod_table)) {
       
-      MOD_INFO_T * currmodinfo = mm_malloc(sizeof(MOD_INFO_T));
+      MOD_INFO_T * currmodinfo = init_modinfo();;
       
       // Create and init an entry inside the mod table
       HASH_TABLE seq_table = (options.eliminate_repeats) ? hash_create(DATA_HASH_SIZE) : NULL;
@@ -595,7 +612,7 @@ void add_PSM_file_to_table(char* psm_filename,
       // update the mod_table
       if (!hash_lookup_str(mod_name, mod_table)) {
         
-        MOD_INFO_T * currmodinfo = mm_malloc(sizeof(MOD_INFO_T));
+        MOD_INFO_T * currmodinfo = init_modinfo();
         
         // Create and init an entry inside the mod table
         HASH_TABLE seq_table = (options.eliminate_repeats) ? hash_create(DATA_HASH_SIZE) : NULL;

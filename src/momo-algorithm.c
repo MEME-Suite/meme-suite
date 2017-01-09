@@ -176,7 +176,7 @@ MATRIX_T* add_to_pattern(char* pattern, ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg
 }
 
 // Recursively store any passing pattern + frequency matrix until no more are left.
-void create_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST_T* phospho_status, ARRAYLST_T* bg_status, MATRIX_T* phospho_count, MATRIX_T* bg_count, int* num_active, int* num_bg_active, char* modname, MOD_INFO_T* mod_info, const char* alph_letters, MOMO_OPTIONS_T options, SUMMARY_T* summary) {
+void create_motifx_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST_T* phospho_status, ARRAYLST_T* bg_status, MATRIX_T* phospho_count, MATRIX_T* bg_count, int* num_active, int* num_bg_active, char* modname, MOD_INFO_T* mod_info, const char* alph_letters, MOMO_OPTIONS_T options, SUMMARY_T* summary) {
   int i;
   int j;
   char* pattern = mm_malloc(options.width + 1);
@@ -301,7 +301,7 @@ void create_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST_T* pho
     
     phospho_count = get_count_matrix(phospho_count, phospho_seqs, phospho_status, options, alph_letters, options.eliminate_repeats);
     bg_count = get_count_matrix(bg_count, bg_seqs, bg_status, options, alph_letters, options.eliminate_repeats);
-    create_motif(phospho_seqs, bg_seqs, phospho_status, bg_status, phospho_count, bg_count, num_active, num_bg_active, modname, mod_info, alph_letters, options, summary);
+    create_motifx_motif(phospho_seqs, bg_seqs, phospho_status, bg_status, phospho_count, bg_count, num_active, num_bg_active, modname, mod_info, alph_letters, options, summary);
   }
 }
 
@@ -385,7 +385,7 @@ void create_motifx_motifs(SUMMARY_T* summary,
   MATRIX_T* bg_count = NULL;
   bg_count = get_count_matrix(bg_count, bg_seqs, NULL, options, alph_letters, options.eliminate_repeats);
   
-  create_motif(phospho_seqs, bg_seqs, phospho_status, bg_status, phospho_count, bg_count, num_active, num_bg_active, mod_info->mod_name, mod_info, alph_letters, options, summary);
+  create_motifx_motif(phospho_seqs, bg_seqs, phospho_status, bg_status, phospho_count, bg_count, num_active, num_bg_active, mod_info->mod_name, mod_info, alph_letters, options, summary);
 }
 
 /**

@@ -108,6 +108,7 @@ typedef struct modinfo {
   HASH_TABLE seq_table;                           // If eliminate repeats, will hash from char* representation
                                                   //   for sequences of length eliminate_repeats that pass filters to respective
                                                   //   sequences.
+  HASH_TABLE bg_seq_table;
   ARRAYLST_T * bg_seq_array;
   ARRAYLST_T* motifinfos;                         // the list of motifs for this mod.
   BOOLEAN_T* amino_acids;                         // a boolean array for each amino acid. true if this mod is associated with the
