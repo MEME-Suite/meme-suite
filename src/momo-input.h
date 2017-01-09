@@ -1,34 +1,25 @@
 #include "array-list.h"
 #include "momo.h"
 
-void set_protein_database_sequences(MOMO_OPTIONS_T* options,
+void read_protein_database_sequences(MOMO_OPTIONS_T* options,
                                     SUMMARY_T* summary,
                                     SEQ_T*** all_sequences,
                                     int* num_sequences);
 
-void set_bg_seqs(SEQ_T** protein_database_sequences,
-                 int num_sequences,
-                 MOMO_OPTIONS_T* options,
-                 SUMMARY_T* summary);
+void set_bg_seqs(MOMO_OPTIONS_T* options,
+                 SUMMARY_T* summary,
+                 SEQ_T** protein_database_sequences,
+                 int num_sequences);
 
-void create_hash_fasta(MOMO_OPTIONS_T options,
+void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
                               SUMMARY_T* summary,
                               SEQ_T** all_sequences,
                               int num_sequences);
 
-void add_prealigned_file_to_table(char* psm_filename,
-                                         MOMO_OPTIONS_T options,
-                                         SUMMARY_T* summary,
-                                         ALPH_T* alph,
-                                         const char* alph_letters);
-
-void add_PSM_file_to_table(char* psm_filename,
-                                  MOMO_OPTIONS_T options,
-                                  SUMMARY_T* summary,
-                                  SEQ_T** all_sequences,
-                                  int num_sequences,
-                                  ALPH_T* alph,
-                                  const char* alph_letters);
+void add_phosphorylation_files_to_table(MOMO_OPTIONS_T* options,
+                                        SUMMARY_T* summary,
+                                        SEQ_T** all_sequences,
+                                        int num_sequences);
 
 // Structure for hash_fasta. seqidx represents the index of the the sequence within the protein database. kmeridx
 // represents the index of the kmer within the sequence.

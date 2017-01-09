@@ -104,34 +104,34 @@ static SUMMARY_T init_summary() {
 /***********************************************************************
  Free memory allocated in options processing
  ***********************************************************************/
-static void cleanup_options(MOMO_OPTIONS_T options) {
-  myfree(options.command_line);
-  myfree(options.html_path);
-  myfree(options.text_path);
-  if (options.filter) {
-    myfree(options.filter_field);
+static void cleanup_options(MOMO_OPTIONS_T* options) {
+  myfree(options->command_line);
+  myfree(options->html_path);
+  myfree(options->text_path);
+  if (options->filter) {
+    myfree(options->filter_field);
   }
-  arraylst_destroy(NULL, options.psm_filenames);
+  arraylst_destroy(NULL, options->psm_filenames);
 }
 
 /***********************************************************************
  Free memory allocated in summary
  ***********************************************************************/
-static void cleanup_summary(SUMMARY_T summary) {
+static void cleanup_summary(SUMMARY_T* summary) {
   int i;
   int j;
 
   // Each SUMMARY_T contains: alph, bg_freqs, mod_table/mod_table_keys, hash_fasta_table/hash_fasta_table_keys
 
-  myfree(summary.alph_letters);
+  myfree(summary->alph_letters);
   
   // Clean up alph & bg_freqs
-  alph_release(summary.alph);
-  free_array(summary.bg_freqs);
+  alph_release(summary->alph);
+  free_array(summary->bg_freqs);
   
   // Clean up mod_table/mod_table_keys
-  for (i = 0; i < arraylst_size(summary.mod_table_keys); ++i) {
-    HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary.mod_table_keys);
+  for (i = 0; i < arraylst_size(summary->mod_table_keys); ++i) {
+    HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary->mod_table_keys);
     MOD_INFO_T * modinfo = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
     
     // Each MOTIF_INFO_T contains: motif, seqs (these point to the inside the seq_array/seq_table)
@@ -168,18 +168,18 @@ static void cleanup_summary(SUMMARY_T summary) {
     
     myfree(modinfo);
   }
-  arraylst_destroy(NULL, summary.mod_table_keys);
-  hash_destroy(summary.mod_table);
+  arraylst_destroy(NULL, summary->mod_table_keys);
+  hash_destroy(summary->mod_table);
   
   // Clean up hash_fasta_table/hash_fasta_table_keys if used.
-  if (summary.hash_fasta_table != NULL) {
-    for (i = 0; i < arraylst_size(summary.hash_fasta_table_keys); ++i) {
-      HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary.hash_fasta_table_keys);
+  if (summary->hash_fasta_table != NULL) {
+    for (i = 0; i < arraylst_size(summary->hash_fasta_table_keys); ++i) {
+      HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary->hash_fasta_table_keys);
       ARRAYLST_T * currlist = (ARRAYLST_T *) hash_get_entry_value(hash_entry);
       arraylst_destroy(free, currlist);
     }
-    arraylst_destroy(NULL, summary.hash_fasta_table_keys);
-    hash_destroy(summary.hash_fasta_table);
+    arraylst_destroy(NULL, summary->hash_fasta_table_keys);
+    hash_destroy(summary->hash_fasta_table);
   }
 }
 
@@ -501,17 +501,17 @@ static MOMO_OPTIONS_T process_momo_command_line(
  * Sets the background frequencies. If protein database is provided, will count the number of 
  * occurrences of each amino acid and normalize. Otherwise will use NRDB frequencies.
  */
-static void initialize_background_frequencies(MOMO_OPTIONS_T options,
+static void initialize_background_frequencies(MOMO_OPTIONS_T* options,
                                             SUMMARY_T* summary,
                                             SEQ_T** all_sequences,
-                                            int num_sequences,
-                                            const char* alph_letters) {
+                                            int num_sequences) {
   int i;
   int j;
   
   ARRAY_T * bg_freqs = NULL;
+  const char* alph_letters = summary->alph_letters;
   
-  if (options.protein_database_filename) {
+  if (options->protein_database_filename) {
     bg_freqs = allocate_array(strlen(alph_letters));
     init_array(0.0, bg_freqs);
     
@@ -537,7 +537,7 @@ static void initialize_background_frequencies(MOMO_OPTIONS_T options,
  * Analyzes the Peptide-Spectrum Match (PSM) files, create motifs, and returns a summary
  * on the results
  */
-static SUMMARY_T get_summary(MOMO_OPTIONS_T options) {
+static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   int i;
   
   // Initialize the summary object
@@ -547,37 +547,29 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T options) {
   // an array of sequences.
   SEQ_T** all_sequences = NULL;
   int num_sequences = 0;
-  set_protein_database_sequences(&options, &summary, &all_sequences, &num_sequences);
+  read_protein_database_sequences(options, &summary, &all_sequences, &num_sequences);
   
+  // See momo-input.c
   // If a protein database is provided and the user specified to use
   // an O(1) lookup table to speed up the process of finding a peptide
   // within the protein database, we initialize the O(1) lookup table.
-  if (options.hash_fasta && options.protein_database_filename) {
-    create_hash_fasta(options, &summary, all_sequences, num_sequences);
-  }
+  create_hash_fasta_preprocess_table(options, &summary, all_sequences, num_sequences);
   
   // Initialize background frequencies
-  initialize_background_frequencies(options, &summary, all_sequences, num_sequences, summary.alph_letters);
+  initialize_background_frequencies(options, &summary, all_sequences, num_sequences);
   
+  // See momo-input.c
   // For each psm file, we will add the information to a mod table. Each mod is hashed
   // to its mod entry.
-  for (i = 0; i < arraylst_size(options.psm_filenames); ++i) {
-    if (options.fg_filetype == prealigned) {
-      add_prealigned_file_to_table((char*) arraylst_get(i, options.psm_filenames), options, &summary, summary.alph, summary.alph_letters);
-//    } else if (options.fg_filetype == fasta) {
-//      addFastaFileToTable((char*) arraylst_get(i, options.psm_filenames), options, &summary, alph, summary.alph_letters);
-    } else { // options.fg_filetype == psm
-      add_PSM_file_to_table((char*) arraylst_get(i, options.psm_filenames), options, &summary, all_sequences, num_sequences, summary.alph, summary.alph_letters);
-    }
-  }
+  add_phosphorylation_files_to_table(options, &summary, all_sequences, num_sequences);
   
+  // See momo-input.c
   // if using motifx, we want to set background sequences for each mod.
-  if (options.algorithm == motifx) {
-    set_bg_seqs(all_sequences, num_sequences, &options, &summary);
-  }
+  set_bg_seqs(options, &summary, all_sequences, num_sequences);
   
+  // See momo-algorithm.c
   // Using the mod table, we will generate frequencies and create motifs for each mod.
-  create_motifs(options, &summary, all_sequences, num_sequences, summary.alph, summary.alph_letters);
+  create_motifs(options, &summary, all_sequences, num_sequences);
   
   // Free up the memory used by sequences
   for (i = 0; i < num_sequences; ++i) {
@@ -602,14 +594,14 @@ int main(int argc, char *argv[]) {
   MOMO_OPTIONS_T options = process_momo_command_line(argc, argv);
   
   // Create motifs and obtain summary
-  SUMMARY_T summary = get_summary(options);
+  SUMMARY_T summary = get_summary(&options);
   
   // Print results
   print_momo_results(options, summary);
 
   // Clean up.
-  cleanup_options(options);
-  cleanup_summary(summary);
+  cleanup_options(&options);
+  cleanup_summary(&summary);
   
   // Print timing
   diff = clock() - start;
