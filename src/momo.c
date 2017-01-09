@@ -601,9 +601,6 @@ int main(int argc, char *argv[]) {
   // Get command line arguments
   MOMO_OPTIONS_T options = process_momo_command_line(argc, argv);
   
-  // Create directory for motifs to have a location
-  create_directory(options);
-  
   // Create motifs and obtain summary
   SUMMARY_T summary = get_summary(options);
   

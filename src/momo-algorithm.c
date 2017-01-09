@@ -9,7 +9,6 @@
 #include <math.h>
 #include "display.h"
 #include "display_globals.h"
-#include "ceqlogo.h"
 #include "dir.h"
 #include "momo.h"
 #include "momo-output.h"
@@ -265,14 +264,6 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST
     }
     arraylst_add(motifinfo, mod_info->motifinfos);
     
-    char* motif_file = mm_malloc(strlen(options.output_dirname) + strlen(pattern_name) + 2);
-    motif_file[0] = '\0';
-    strncat(motif_file, options.output_dirname, strlen(options.output_dirname));
-    strncat(motif_file, "/", 1);
-    strncat(motif_file, pattern_name, strlen(pattern_name));
-    CL_create1(motif, FALSE, FALSE, "MOMO", motif_file, FALSE, TRUE);
-    //  arraylst_add(motif, mod_info->motifinfos);
-    
     // Add this motif, remove sequences matching pattern, and search for more motifs
     //    add resultFreq to list of frequencies that will be made into motifs
     //    add a name for this motif. this will include both the pattern, and mod mass. will need to figure out how to represent this.
@@ -322,12 +313,6 @@ void create_simple_motif(SUMMARY_T* summary,
   normalize_rows(0.0, freqs);
   
   // Create the motif
-  char* motif_file = mm_malloc(strlen(options.output_dirname) + strlen(mod_info->mod_name) + 2);
-  motif_file[0] = '\0';
-  strncat(motif_file, options.output_dirname, strlen(options.output_dirname));
-  strncat(motif_file, "/", 1);
-  strncat(motif_file, mod_info->mod_name, strlen(mod_info->mod_name));
-  motif_file[strlen(options.output_dirname) + strlen(mod_info->mod_name) + 1] = '\0';
   
   MOTIF_INFO_T* motifinfo = mm_malloc(sizeof(MOTIF_INFO_T));
   MOTIF_T* motif = allocate_motif(mod_info->mod_name, "", summary->alph, freqs, NULL);
@@ -340,11 +325,6 @@ void create_simple_motif(SUMMARY_T* summary,
   motifinfo->fg_size = arraylst_size(mod_info->seq_array);
   
   arraylst_add(motifinfo, mod_info->motifinfos);
-  CL_create1(motif, FALSE, FALSE, "MOMO", motif_file, FALSE, TRUE);
-  
-  // Cleanup
-  //  destroy_motif(motif);
-  //  myfree(motif_file);
 }
 
 void create_motifx_motifs(SUMMARY_T* summary,
@@ -441,14 +421,6 @@ void create_motifs(MOMO_OPTIONS_T options,
          //      meme nbtPhospho.fasta -protein -oc meme_out -time 18000 -maxsize 60000 -mod zoops -nmotifs 5 -minw 6 -maxw 50
          exit(EXIT_SUCCESS);
          }*/
-      
-      // Store the png filename for the motif.
-      /*      char * motif_file_name = mm_malloc(sizeof(hash_get_entry_key(hash_entry)) + 5);
-       motif_file_name[0] = '\0';
-       strncat(motif_file_name, hash_get_entry_key(hash_entry), strlen(hash_get_entry_key(hash_entry)));
-       strncat(motif_file_name, ".png", 4);
-       motif_file_name[strlen(hash_get_entry_key(hash_entry)) + 4] = '\0';
-       mod_entry->motif_file_name = motif_file_name;*/
     }
   }
   

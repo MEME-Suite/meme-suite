@@ -6,6 +6,7 @@
 #include "io.h"
 #include "motif-spec.h"
 #include "seq-reader-from-fasta.h"
+#include "ceqlogo.h"
 
 const int MAX_HTML_MATCHES = 1000;
 
@@ -168,6 +169,13 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       strncat(motif_name, motifid, strlen(motifid));
       strncat(motif_name, ".png", 4);
       
+      char* motif_file = mm_malloc(strlen(options.output_dirname) + strlen(motifid) + 2);
+      motif_file[0] = '\0';
+      strncat(motif_file, options.output_dirname, strlen(options.output_dirname));
+      strncat(motif_file, "/", 1);
+      strncat(motif_file, motifid, strlen(motifid));
+      CL_create1(currmotif, FALSE, FALSE, "MOMO", motif_file, FALSE, TRUE);
+      
       if (options.algorithm == motifx) {
         fprintf(momo_file, "final_pattern: %s score: %.12f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size);
       } else if (options.algorithm == simple) {
@@ -175,11 +183,11 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       }
       
       fprintf(momo_file, "<img src=\"%s\">\n<br>\n", motif_name);
-      fprintf(momo_file, "<ol>\n");
+      fprintf(momo_file, "<ul>\n");
       for (k = 0; k < arraylst_size(currmotifinfo->seqs); ++k) {
        fprintf(momo_file, "<li>%s</li>\n", arraylst_get(k, currmotifinfo->seqs));
       }
-      fprintf(momo_file, "</ol>\n");
+      fprintf(momo_file, "</ul>\n");
       fprintf(momo_file, "<br>\n");
     }
 //    unsigned long num_passing = arraylst_size(mod_entry->seq_array);
@@ -259,6 +267,9 @@ void create_directory(MOMO_OPTIONS_T options) {
  * be overwritten.
  *********************************************************************/
 void print_momo_results(MOMO_OPTIONS_T options, SUMMARY_T summary) {
+  
+  // Create directory for motifs to have a location
+  create_directory(options);
   
   // Print plain text.
   FILE *momo_file = fopen(options.text_path, "w");
