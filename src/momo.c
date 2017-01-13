@@ -119,7 +119,6 @@ static void cleanup_options(MOMO_OPTIONS_T* options) {
  ***********************************************************************/
 static void cleanup_summary(SUMMARY_T* summary) {
   int i;
-  int j;
 
   // Each SUMMARY_T contains: alph, bg_freqs, mod_table/mod_table_keys, hash_fasta_table/hash_fasta_table_keys
 
@@ -133,40 +132,7 @@ static void cleanup_summary(SUMMARY_T* summary) {
   for (i = 0; i < arraylst_size(summary->mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary->mod_table_keys);
     MOD_INFO_T * modinfo = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    
-    // Each MOTIF_INFO_T contains: motif, seqs (these point to the inside the seq_array/seq_table)
-    for (j = 0; j < arraylst_size(modinfo->motifinfos); ++j) {
-      MOTIF_INFO_T* motifinfo = arraylst_get(j, modinfo->motifinfos);
-      free_motif(motifinfo->motif);
-      arraylst_destroy(NULL, motifinfo->seqs);
-      myfree(motifinfo);
-    }
-    arraylst_destroy(NULL, modinfo->motifinfos);
-    
-    // Each MOD_INFO_T contains: mod_name, mod_occurrences, seq_array/seq_table, motifinfos, amino_acids
-    for (j = 0; j < arraylst_size(modinfo->seq_array); ++j) {
-      // free all the sequences (either from array or table.
-      free_seq(modinfo->seq_table == NULL ? arraylst_get(j, modinfo->seq_array) : hash_get_entry_value(arraylst_get(j, modinfo->seq_array)));
-    }
-
-    arraylst_destroy(NULL, modinfo->seq_array);
-    if (modinfo->seq_table != NULL) {
-      hash_destroy(modinfo->seq_table);
-    }
-    
-    // clean up bg sequences
-    if (modinfo->bg_seq_array != NULL) {
-      for (j=0; j < arraylst_size(modinfo->bg_seq_array); ++j) {
-        free_seq(modinfo->bg_seq_table == NULL ? arraylst_get(j, modinfo->bg_seq_array) : hash_get_entry_value(arraylst_get(j, modinfo->bg_seq_array)));
-      }
-      
-      arraylst_destroy(NULL, modinfo->bg_seq_array);
-      if (modinfo->bg_seq_table != NULL) {
-        hash_destroy(modinfo->bg_seq_table);
-      }
-    }
-    
-    myfree(modinfo);
+    cleanup_modinfo(modinfo);
   }
   arraylst_destroy(NULL, summary->mod_table_keys);
   hash_destroy(summary->mod_table);
@@ -460,10 +426,16 @@ static MOMO_OPTIONS_T process_momo_command_line(
     }
   }
   option_index++;
+  
   // Must have algorithm
   if (algorithm == none) {
     fprintf(stderr, "%s", options.usage);
     exit(EXIT_FAILURE);
+  }
+  
+  // Cannot filter on non-psm input
+  if (options.fg_filetype != psm && options.filter) {
+    die("Cannot filter on non-psm input");
   }
   
   // Must have peptide-spectrum-match (psm) file name
@@ -565,7 +537,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   
   // See momo-input.c
   // if using motifx, we want to set background sequences for each mod.
-  set_bg_seqs(options, &summary, all_sequences, num_sequences);
+  add_background_sequences_to_table(options, &summary, all_sequences, num_sequences);
   
   // See momo-algorithm.c
   // Using the mod table, we will generate frequencies and create motifs for each mod.

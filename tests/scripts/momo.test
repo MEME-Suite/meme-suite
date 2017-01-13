@@ -74,13 +74,32 @@ $out_file = catfile($out_dir, 'momo.txt');
 $out_dir, $momo_dir
 );
 
-# Test motifx (xcorr rank <= 3)
+# Test fg-filetype (prealigned)
 $out_dir = 'results/momo8';
 $out_file = catfile($out_dir, 'momo.txt');
 &test('momo8', '',
+'momo', '',
+['simple', '--oc', $out_dir, '--fg-filetype', 'prealigned', 'momo/small_tide_mod_phospho.txt'],
+[{output => $out_file, reference => 'momo/simple_fasta_prealigned.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir, $momo_dir
+);
+
+# Test fg-filetype (fasta)
+$out_dir = 'results/momo9';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo9', '',
+'momo', '',
+['simple', '--oc', $out_dir, '--fg-filetype', 'fasta', 'momo/small_tide_mod_phospho.fasta'],
+[{output => $out_file, reference => 'momo/simple_fasta_prealigned.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir, $momo_dir
+);
+
+# Test motifx
+$out_dir = 'results/momo10';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo10', '',
 'momo', '',
 ['motifx', '--oc', $out_dir, '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--count-threshold', "1", 'momo/small_tide_mod.txt'],
 [{output => $out_file, reference => 'momo/mtfx_s0.05_c1.txt', type => 'text', ignore => $momo_ignore}],
 $out_dir, $momo_dir
 );
-
