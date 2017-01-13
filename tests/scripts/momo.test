@@ -113,3 +113,13 @@ $out_file = catfile($out_dir, 'momo.txt');
 [{output => $out_file, reference => 'momo/mtfx_s0.05_c1.txt', type => 'text', ignore => $momo_ignore}],
 $out_dir, $momo_dir
 );
+
+# Test motifx single motif per mass
+$out_dir = 'results/momo12';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo12', '',
+'momo', '',
+['motifx', '--oc', $out_dir, '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--count-threshold', "1", '--single-motif-per-mass', "T", 'momo/small_tide_mod.txt'],
+[{output => $out_file, reference => 'momo/mtfx_s0.05_c1_smpmT.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir, $momo_dir
+);
