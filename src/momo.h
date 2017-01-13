@@ -45,7 +45,7 @@ typedef enum status {
 typedef struct options {
   ALGORITHM_T algorithm;
   
-  ARRAYLST_T* psm_filenames;            // List of filenames containg psms.
+  ARRAYLST_T* phospho_filenames;            // List of filenames containg psms.
   
   BOOLEAN_T allow_clobber;              // Allow overwritting of files in output directory.
   BOOLEAN_T eliminate_repeats;          // Eliminate Repeats ?

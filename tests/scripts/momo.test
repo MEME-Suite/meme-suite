@@ -94,10 +94,20 @@ $out_file = catfile($out_dir, 'momo.txt');
 $out_dir, $momo_dir
 );
 
-# Test motifx
+# Test multiple file analysis
 $out_dir = 'results/momo10';
 $out_file = catfile($out_dir, 'momo.txt');
 &test('momo10', '',
+'momo', '',
+['simple', '--oc', $out_dir, 'momo/small_tide_mod_1_out_of_2.txt', 'momo/small_tide_mod_2_out_of_2.txt'],
+[{output => $out_file, reference => 'momo/default-no-fasta.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir, $momo_dir
+);
+
+# Test motifx
+$out_dir = 'results/momo11';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo11', '',
 'momo', '',
 ['motifx', '--oc', $out_dir, '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--count-threshold', "1", 'momo/small_tide_mod.txt'],
 [{output => $out_file, reference => 'momo/mtfx_s0.05_c1.txt', type => 'text', ignore => $momo_ignore}],

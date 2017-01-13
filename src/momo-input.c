@@ -166,8 +166,8 @@ void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
  * Returns whether the given value in the filter field passes
  * the filter threshold specified by the user
  */
-BOOLEAN_T check_filter_threshold(char * value_str,
-                                        MOMO_OPTIONS_T* options) {
+BOOLEAN_T check_filter_threshold(char* value_str,
+                                 MOMO_OPTIONS_T* options) {
   if (!options->filter) {
     return true;
   } else {
@@ -553,7 +553,7 @@ void get_PSM_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence) {
  * For a given Peptide-Spectrum Match (PSM) file, we will add all the modifications
  * and respective flanking acid information into the mod table.
  */
-void add_PSM_file_to_table(char* psm_filename,
+void add_phospho_file_to_table(char* psm_filename,
                                   MOMO_OPTIONS_T* options,
                                   SUMMARY_T* summary,
                                   SEQ_T** all_sequences,
@@ -691,8 +691,8 @@ void add_phosphorylation_files_to_table(MOMO_OPTIONS_T* options,
                                         SEQ_T** all_sequences,
                                         int num_sequences) {
   int i;
-  for (i = 0; i < arraylst_size(options->psm_filenames); ++i) {
-      add_PSM_file_to_table((char*) arraylst_get(i, options->psm_filenames), options, summary, all_sequences, num_sequences);
+  for (i = 0; i < arraylst_size(options->phospho_filenames); ++i) {
+      add_phospho_file_to_table((char*) arraylst_get(i, options->phospho_filenames), options, summary, all_sequences, num_sequences);
   }
 }
 

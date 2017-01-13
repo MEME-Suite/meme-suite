@@ -42,7 +42,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   MOMO_OPTIONS_T options;
   
   options.algorithm = algorithm;
-  options.psm_filenames = arraylst_create();
+  options.phospho_filenames = arraylst_create();
   
   options.allow_clobber = FALSE;
   options.eliminate_repeats = TRUE;
@@ -111,7 +111,7 @@ static void cleanup_options(MOMO_OPTIONS_T* options) {
   if (options->filter) {
     myfree(options->filter_field);
   }
-  arraylst_destroy(NULL, options->psm_filenames);
+  arraylst_destroy(NULL, options->phospho_filenames);
 }
 
 /***********************************************************************
@@ -454,7 +454,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   
   // Record the input file names
   while (option_index != argc) {
-    arraylst_add(argv[option_index], options.psm_filenames);
+    arraylst_add(argv[option_index], options.phospho_filenames);
     option_index++;
   }
   
