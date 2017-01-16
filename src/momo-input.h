@@ -3,7 +3,7 @@
 
 void cleanup_modinfo(MOD_INFO_T* modinfo);
 
-void read_fasta_database_for_hash(MOMO_OPTIONS_T* options,
+void read_protein_database_sequences(MOMO_OPTIONS_T* options,
                                   SUMMARY_T* summary,
                                   SEQ_T*** all_sequences,
                                   int* num_sequences);

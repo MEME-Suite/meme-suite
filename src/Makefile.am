@@ -173,6 +173,7 @@ libcommon_la_SOURCES = \
   data-block.c \
   data-block-reader.c \
   parser-message.c \
+  prealigned-io.c \
   prior-reader-from-psp.c \
   prior-reader-from-wig.c \
   prior-dist.c \
@@ -617,6 +618,7 @@ EXTRA_DIST = \
   data-block.h \
   data-block-reader.h \
 	parser-message.h \
+  prealigned-io.h \
   prior-reader-from-psp.h \
   prior-reader-from-wig.h \
   psp.h \

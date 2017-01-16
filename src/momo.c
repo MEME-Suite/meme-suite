@@ -475,7 +475,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
  */
 static void initialize_background_frequencies(MOMO_OPTIONS_T* options,
                                             SUMMARY_T* summary,
-                                            SEQ_T** all_sequences_array,
+                                            SEQ_T** all_sequences,
                                             int num_sequences) {
   int i;
   int j;
@@ -519,7 +519,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   // an array of sequences.
   SEQ_T** all_sequences = NULL;
   int num_sequences = 0;
-  read_fasta_database_for_hash(options, &summary, &all_sequences, &num_sequences);
+  read_protein_database_sequences(options, &summary, &all_sequences, &num_sequences);
   
   // See momo-input.c
   // If a protein database is provided and the user specified to use

@@ -19,6 +19,7 @@
 #include "seq-reader-from-fasta.h"
 #include "read_seq_file.h"
 #include "momo-input.h"
+#include "prealigned-io.h"
 
 /* local variables */
 #define DATA_HASH_SIZE 100003
@@ -93,18 +94,22 @@ void cleanup_modinfo(MOD_INFO_T* modinfo) {
 /**
  * If a protein database is provided, we will parse the sequences
  */
-void read_fasta_database_for_hash(MOMO_OPTIONS_T* options,
+void read_protein_database_sequences(MOMO_OPTIONS_T* options,
                                      SUMMARY_T* summary,
                                      SEQ_T*** all_sequences,
                                      int* num_sequences) {
-  char* fasta_filename = options->protein_database_filename;
+  char* protein_database_filename = options->protein_database_filename;
   FILETYPE_T bg_filetype = options->bg_filetype;
   ALPH_T* alph = summary->alph;
   
-  if (fasta_filename && bg_filetype == fasta) {
+  if (protein_database_filename) {
     FILE *fasta_fp;
-    fasta_fp = fopen(fasta_filename, "r");
-    read_many_fastas(alph, fasta_fp, MAX_SEQ, num_sequences, all_sequences);
+    fasta_fp = fopen(protein_database_filename, "r");
+    if (options->bg_filetype == fasta) {
+      read_many_fastas(alph, fasta_fp, MAX_SEQ, num_sequences, all_sequences);
+    } else { // else prealigned
+      read_many_line_delimited_sequences(alph, fasta_fp, MAX_SEQ, num_sequences, options->width, all_sequences);
+    }
     fclose(fasta_fp);
   }
 }
@@ -303,7 +308,7 @@ void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, cha
   
   // Store the sequence.
   if (!(options->remove_unknowns && contains_unknowns)) {
-    SEQ_T * newsequence = allocate_seq("tempname", "tempdescription", 0, motif_str);
+    SEQ_T* newsequence = allocate_seq("tempname", "tempdescription", 0, motif_str);
     if (options->eliminate_repeats) {
       if (!hash_lookup_str(eliminate_repeat_str, *seq_table)) {
         hash_insert_str_value(eliminate_repeat_str, newsequence, *seq_table);
@@ -352,58 +357,6 @@ void add_mod_to_mod_table(HASH_TABLE mod_table,
     add_kmer_to_sequence_list(&modinfo->seq_table, &modinfo->seq_list, protein, start_of_mod, options);
   }
   
-/*  int pos = start_of_mod - protein;
-  int length = strlen(protein) - pos;
-  
-  // Create eliminate_repeat_str and motif_str. This is the mod
-  // along with its flanking amino acids for the respective length.
-  char * eliminate_repeat_str = mm_malloc(eliminate_repeat_width + 1);
-  char * motif_str = mm_malloc(motif_width + 1);
-  
-  BOOLEAN_T add_sequence = TRUE;
-  
-  for (i = 0; i < eliminate_repeat_width; i++) {
-    int idx = pos - ((eliminate_repeat_width / 2) - i);
-    if (idx < 0 || idx > strlen(protein) - 1) {
-      eliminate_repeat_str[i] = 'X';
-    } else {
-      eliminate_repeat_str[i] = protein[idx];
-    }
-  }
-  eliminate_repeat_str[eliminate_repeat_width] = '\0';
-  
-  for (i = 0; i < motif_width; i++) {
-    int idx = pos - ((motif_width / 2) - i);
-    if (idx < 0 || idx > strlen(protein) - 1) {
-      motif_str[i] = 'X';
-      add_sequence = FALSE;
-    } else {
-      motif_str[i] = protein[idx];
-    }
-  }
-  motif_str[motif_width] = '\0';
-  
-  // Store the sequence.
-  if (!options->remove_unknowns || add_sequence) {
-    SEQ_T * newsequence = allocate_seq("tempname", "tempdescription", 0, motif_str);
-    if (options->eliminate_repeats) {
-      if (!hash_lookup_str(eliminate_repeat_str, modinfo->seq_table) && passes_threshold) {
-        hash_insert_str_value(eliminate_repeat_str, newsequence, modinfo->seq_table);
-        HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(eliminate_repeat_str, modinfo->seq_table);
-        arraylst_add(hash_entry, modinfo->seq_list);
-      } else {
-        free_seq(newsequence);
-      }
-    } else {
-      if (passes_threshold) {
-        arraylst_add(newsequence, modinfo->seq_list);
-      }
-    }
-  }
-  
-  // Clean Up
-  myfree(eliminate_repeat_str);
-  myfree(motif_str);*/
   myfree(kmerinfo);
 }
 
@@ -469,7 +422,7 @@ void parse_PSM_bodyline(MOMO_OPTIONS_T* options, char** filter_value, char** seq
   }
 }
 
-void parse_prealigned_bodyline(MOMO_OPTIONS_T* options, char** sequence, char* line) {
+/*void parse_prealigned_bodyline(MOMO_OPTIONS_T* options, char** sequence, char* line) {
   if (!line || (line[0] == '>' && options->fg_filetype == fasta)) {
     *sequence = NULL;
   } else {
@@ -478,7 +431,7 @@ void parse_prealigned_bodyline(MOMO_OPTIONS_T* options, char** sequence, char* l
     }
     *sequence = strdup(line);
   }
-}
+}*/
 
 void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequence) {
   *modless = strdup(sequence);
@@ -579,7 +532,9 @@ void add_phospho_file_to_table(char* phospho_filename,
     if (options->fg_filetype == psm) {
       parse_PSM_bodyline(options, &filter_value, &sequence, &scan, &protein_id, index_of_filter, index_of_sequence, index_of_scan, index_of_protein, line);
     } else { // prealigned or prealigned fasta
-      parse_prealigned_bodyline(options, &sequence, line);
+      if (!(options->fg_filetype == fasta && line != NULL && line[0] == '>')) {
+        parse_prealigned_bodyline(&sequence, line, options->width);
+      }
     }
     
     // this means that this line does not have a sequence (e.g. fasta id lines)
@@ -673,7 +628,62 @@ void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
   }
 }
 
-void convert_sequence_array_into_background(MOMO_OPTIONS_T* options, SUMMARY_T* summary, SEQ_T** protein_database_sequences, int num_sequences) {
+void read_prealigned_into_background(MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
+  int i;
+  // open and prepare file for reading
+  FILE* fp;
+  char* line = NULL;
+  size_t len = 0;
+  ssize_t read;
+  fp = fopen(options->protein_database_filename, "r");
+  if (fp == NULL) {
+    die("Failed to read filename: %s", options->protein_database_filename);
+  }
+  
+  HASH_TABLE mod_table = summary->mod_table;
+  ARRAYLST_T* mod_table_keys = summary->mod_table_keys;
+
+  
+  for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
+    MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
+    
+    ARRAYLST_T* bg_seqs = arraylst_create();
+    HASH_TABLE bg_table = hash_create(DATA_HASH_SIZE);
+    modinfo->bg_seq_table = bg_table;
+    modinfo->bg_seq_list = bg_seqs;
+  }
+  
+  const char* alph_letters = summary->alph_letters;
+  
+  // for each body line (PSM) inside the file:
+  while ((read = getline(&line, &len, fp)) != -1) {
+    // strip new line and make a copy
+    line = strtok(line, "\n");
+    
+    char* sequence = NULL;
+    parse_prealigned_bodyline(&sequence, line, options->width);
+    
+    char mod = sequence[options->width/2];
+    
+    for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
+      MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
+      
+      BOOLEAN_T* amino_acids = modinfo->amino_acids;
+      int idx_of_mod_in_alph_letters = strchr(alph_letters, mod) - alph_letters;
+      if (amino_acids[idx_of_mod_in_alph_letters] == TRUE) {
+        add_kmer_to_sequence_list(&modinfo->bg_seq_table, &modinfo->bg_seq_list, sequence, options->width / 2, options);
+      }
+    }
+    myfree(sequence);
+  }
+  
+  // clean up
+  myfree(line);
+  fclose(fp);
+}
+
+/* */
+void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summary, SEQ_T** protein_database_sequences, int num_sequences) {
   int i;
   int j;
   int k;
@@ -748,80 +758,5 @@ void convert_sequence_array_into_background(MOMO_OPTIONS_T* options, SUMMARY_T* 
       modinfo->bg_seq_table = bg_table;
       modinfo->bg_seq_list = bg_seqs;
     }
-  }
-}
-
-void read_prealigned_into_background(MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
-  int i;
-  // open and prepare file for reading
-  FILE* fp;
-  char* line = NULL;
-  size_t len = 0;
-  ssize_t read;
-  fp = fopen(options->protein_database_filename, "r");
-  if (fp == NULL) {
-    die("Failed to read filename: %s", options->protein_database_filename);
-  }
-  
-  HASH_TABLE mod_table = summary->mod_table;
-  ARRAYLST_T* mod_table_keys = summary->mod_table_keys;
-
-  
-  for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
-    MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
-    
-    ARRAYLST_T* bg_seqs = arraylst_create();
-    HASH_TABLE bg_table = hash_create(DATA_HASH_SIZE);
-    modinfo->bg_seq_table = bg_table;
-    modinfo->bg_seq_list = bg_seqs;
-  }
-  
-  const char* alph_letters = summary->alph_letters;
-  
-  // for each body line (PSM) inside the file:
-  while ((read = getline(&line, &len, fp)) != -1) {
-    // strip new line and make a copy
-    line = strtok(line, "\n");
-    
-    char* sequence = NULL;
-    parse_prealigned_bodyline(options, &sequence, line);
-    
-    char mod = sequence[options->width/2];
-    
-    for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
-      MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
-      
-      BOOLEAN_T* amino_acids = modinfo->amino_acids;
-      int idx_of_mod_in_alph_letters = strchr(alph_letters, mod) - alph_letters;
-      if (amino_acids[idx_of_mod_in_alph_letters] == TRUE) {
-        add_kmer_to_sequence_list(&modinfo->bg_seq_table, &modinfo->bg_seq_list, sequence, options->width / 2, options);
-      }
-    }
-    myfree(sequence);
-  }
-/*  int j;
-  for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
-    MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
-    
-    ARRAYLST_T* bg_seqs = modinfo->bg_seq_list;
-    HASH_TABLE bg_table = modinfo->bg_seq_table;
-    
-    for (j = 0; j < arraylst_size(bg_seqs); ++j) {
-      printf("%s\n", get_raw_sequence(hash_get_entry_value(arraylst_get(j, bg_seqs))));
-    }
-    
-  }*/
-  
-  // clean up
-  myfree(line);
-  fclose(fp);
-}
-
-/* */
-void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summary, SEQ_T** protein_database_sequences, int num_sequences) {
-  if (options->bg_filetype == fasta) {
-    convert_sequence_array_into_background(options, summary, protein_database_sequences, num_sequences);
-  } else { // bg_filetype == prealigned
-    read_prealigned_into_background(options, summary);
   }
 }
