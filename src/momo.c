@@ -149,7 +149,7 @@ static void cleanup_summary(SUMMARY_T* summary) {
   }
 }
 
-static char* get_usage_message(int argc, char* argv[], ALGORITHM_T algorithm) {
+static char* get_usage_message(ALGORITHM_T algorithm) {
   if (algorithm == simple) {
     return "Usage: momo simple [options] <psm file>+\n"
     "\n"
@@ -285,7 +285,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   };*/
   
   // Define the usage message.
-  options.usage = get_usage_message(argc, argv, algorithm);
+  options.usage = get_usage_message(algorithm);
   
   // Set verbosity to default
   verbosity = 2;
@@ -475,7 +475,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
  */
 static void initialize_background_frequencies(MOMO_OPTIONS_T* options,
                                             SUMMARY_T* summary,
-                                            SEQ_T** all_sequences,
+                                            SEQ_T** all_sequences_array,
                                             int num_sequences) {
   int i;
   int j;
@@ -519,7 +519,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   // an array of sequences.
   SEQ_T** all_sequences = NULL;
   int num_sequences = 0;
-  read_protein_database_sequences(options, &summary, &all_sequences, &num_sequences);
+  read_fasta_database_for_hash(options, &summary, &all_sequences, &num_sequences);
   
   // See momo-input.c
   // If a protein database is provided and the user specified to use
@@ -533,7 +533,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   // See momo-input.c
   // For each psm file, we will add the information to a mod table. Each mod is hashed
   // to its mod entry.
-  add_phosphorylation_files_to_table(options, &summary, all_sequences, num_sequences);
+  add_phospho_files_to_table(options, &summary, all_sequences, num_sequences);
   
   // See momo-input.c
   // if using motifx, we want to set background sequences for each mod.

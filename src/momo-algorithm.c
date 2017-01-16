@@ -107,7 +107,7 @@ void removeSequencesAndUpdateMatrices(char letter, int pos, ARRAYLST_T* phospho_
   
   int i;
   // Look through phospho_seqs and remove sequences. Update phospho_seqs
-  for (i = arraylst_size(phospho_seqs) - 1; i >= 0; --i) {
+  for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
     char* currSeq = get_raw_sequence((SEQ_T*) (options->eliminate_repeats ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, phospho_seqs)) : arraylst_get(i, phospho_seqs)));
     
     // For anything active that does not match the pattern, turn it inactive.
@@ -207,6 +207,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST
       actual_pattern[i] = 'X';
     }
     actual_pattern[options->width] = '\0';
+    printMatrix(resultSeqs, options, alph_letters);
     for (i = 0; i < options->width; i++) {
       for (j = 0; j < strlen(alph_letters); j++) {
         if ((int) get_matrix_cell_defcheck(i, j, resultSeqs) == *num_active_copy) {
@@ -308,7 +309,7 @@ void create_simple_motif(SUMMARY_T* summary,
   
   // Create the frequency matrix
   MATRIX_T* freqs = NULL;
-  freqs = get_count_matrix(freqs, mod_info->seq_array, NULL, options, alph_letters, options->eliminate_repeats);
+  freqs = get_count_matrix(freqs, mod_info->seq_list, NULL, options, alph_letters, options->eliminate_repeats);
   
   normalize_rows(0.0, freqs);
   
@@ -318,11 +319,11 @@ void create_simple_motif(SUMMARY_T* summary,
   MOTIF_T* motif = allocate_motif(mod_info->mod_name, "", summary->alph, freqs, NULL);
   motifinfo->motif = allocate_motif(mod_info->mod_name, "", summary->alph, freqs, NULL);
   motifinfo->seqs = arraylst_create();
-  for (i = 0; i < arraylst_size(mod_info->seq_array); ++i) {
-    SEQ_T* seqobject = options->eliminate_repeats ? hash_get_entry_value(arraylst_get(i, mod_info->seq_array)) : arraylst_get(i, mod_info->seq_array);
+  for (i = 0; i < arraylst_size(mod_info->seq_list); ++i) {
+    SEQ_T* seqobject = options->eliminate_repeats ? hash_get_entry_value(arraylst_get(i, mod_info->seq_list)) : arraylst_get(i, mod_info->seq_list);
     arraylst_add(get_raw_sequence(seqobject), motifinfo->seqs);
   }
-  motifinfo->fg_size = arraylst_size(mod_info->seq_array);
+  motifinfo->fg_size = arraylst_size(mod_info->seq_list);
   
   arraylst_add(motifinfo, mod_info->motifinfos);
 }
@@ -335,21 +336,23 @@ void create_motifx_motifs(SUMMARY_T* summary,
                                  int num_sequences) {
   
   int i;
-  ARRAYLST_T* phospho_seqs = mod_info->seq_array;
-  ARRAYLST_T* bg_seqs = mod_info->bg_seq_array;
+  ARRAYLST_T* phospho_seqs = mod_info->seq_list;
+  ARRAYLST_T* bg_seqs = mod_info->bg_seq_list;
   
   // Boolean arraylists for whether sequence indices are active/inactive.
   ARRAYLST_T* phospho_status = arraylst_create();
   ARRAYLST_T* bg_status = arraylst_create();
   
+//  BOOLEAN_T* phospho_status = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN) * arraylst_size(phospho_seqs));
+  
   for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
-    BOOLEAN_T* status = mm_malloc(sizeof(STATUS_T));
+    STATUS_T* status = mm_malloc(sizeof(STATUS_T));
     *status = ACTIVE;
     arraylst_add(status, phospho_status);
   }
   
   for (i = 0; i < arraylst_size(bg_seqs); ++i) {
-    BOOLEAN_T* status = mm_malloc(sizeof(STATUS_T));
+    STATUS_T* status = mm_malloc(sizeof(STATUS_T));
     *status = ACTIVE;
     arraylst_add(status, bg_status);
   }
@@ -404,7 +407,7 @@ void create_motifs(MOMO_OPTIONS_T* options,
     num_types++;
     
     // For each passing mod, we will add to passing mod and mod type counter and create a motif
-    unsigned long num_passing = arraylst_size(mod_entry->seq_array);
+    unsigned long num_passing = arraylst_size(mod_entry->seq_list);
     if (num_passing >= options->min_occurrences) {
       // Increment counters
       pass_mods += num_passing;
@@ -417,7 +420,7 @@ void create_motifs(MOMO_OPTIONS_T* options,
         create_motifx_motifs(summary, options, mod_entry, alph_letters, all_sequences, num_sequences);
       } /*else if (options->algorithm == meme) {
          char* arguments[] = {"meme", arraylst_get(0, options->psm_filenames), "-protein", "-oc", options->output_dirname, "-time", "18000", "-maxsize", "60000", "-mod", "zoops", "-nmotifs", options->nmotifs, "-minw", options->minw, "-maxw", options->maxw};
-         meme_main(17, arguments, mod_entry->seq_array, options->width, options->eliminate_repeats);
+         meme_main(17, arguments, mod_entry->seq_list, options->width, options->eliminate_repeats);
          //      meme nbtPhospho.fasta -protein -oc meme_out -time 18000 -maxsize 60000 -mod zoops -nmotifs 5 -minw 6 -maxw 50
          exit(EXIT_SUCCESS);
          }*/

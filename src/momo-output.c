@@ -39,7 +39,7 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
   for (i = 0; i < arraylst_size(mod_table_keys); i++) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    unsigned long num_passing = (unsigned long) arraylst_size(mod_entry->seq_array);
+    unsigned long num_passing = (unsigned long) arraylst_size(mod_entry->seq_list);
     if (num_passing >= options.min_occurrences) {
       ARRAYLST_T* motifs = mod_entry->motifinfos;
       for (j = 0; j < arraylst_size(motifs); ++j) {
@@ -82,7 +82,7 @@ void print_momo_motifx_file(MOMO_OPTIONS_T options, SUMMARY_T summary) {
   for (i = 0; i < arraylst_size(mod_table_keys); i++) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    ARRAYLST_T* s_seqs = mod_entry->seq_array;
+    ARRAYLST_T* s_seqs = mod_entry->seq_list;
     for (i = 0; i < arraylst_size(s_seqs); ++i) {
       fprintf(momo_file, ">seq%d\n", i);
       fprintf(momo_file, "%s\n", get_raw_sequence(hash_get_entry_value(arraylst_get(i, s_seqs))));
@@ -190,7 +190,7 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       fprintf(momo_file, "</ul>\n");
       fprintf(momo_file, "<br>\n");
     }
-//    unsigned long num_passing = arraylst_size(mod_entry->seq_array);
+//    unsigned long num_passing = arraylst_size(mod_entry->seq_list);
 //    if (num_passing >= options.min_occurrences) {
 //      fprintf(momo_file, "<img src=\"%s\">\n<br>\n", mod_entry->motif_file_name);
 //    }

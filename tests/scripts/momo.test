@@ -123,3 +123,23 @@ $out_file = catfile($out_dir, 'momo.txt');
 [{output => $out_file, reference => 'momo/mtfx_s0.05_c1_smpmT.txt', type => 'text', ignore => $momo_ignore}],
 $out_dir, $momo_dir
 );
+
+# Test motifx fg file prealigned
+$out_dir = 'results/momo13';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo13', '',
+'momo', '',
+['motifx', '--oc', $out_dir, '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--count-threshold', "1", '--fg-filetype', 'prealigned', 'momo/small_tide_mod_phospho.txt'],
+[{output => $out_file, reference => 'momo/mtfx_s0.05_c1_no-mass-in-motif-names.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir, $momo_dir
+);
+
+# Test motifx fg and bg file prealigned
+$out_dir = 'results/momo14';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo14', '',
+'momo', '',
+['motifx', '--oc', $out_dir, '--protein-database', 'momo/prealigned-small-yeast-no-unknowns.txt', '--score-threshold', "0.05", '--count-threshold', "1", '--fg-filetype', 'prealigned', '--bg-filetype', 'prealigned', 'momo/small_tide_mod_phospho.txt'],
+[{output => $out_file, reference => 'momo/mtfx_s0.05_c1_no-mass-in-motif-names.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir, $momo_dir
+);

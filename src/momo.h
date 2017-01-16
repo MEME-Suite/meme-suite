@@ -33,14 +33,6 @@ typedef enum filetype {
   prealigned,
 } FILETYPE_T;
 
-// Structure for tracking momo command line algorithm.
-typedef enum status {
-  ACTIVE,
-  INACTIVE,
-  DELETED
-} STATUS_T;
-
-
 // Structure for tracking momo command line parameters.
 typedef struct options {
   ALGORITHM_T algorithm;
@@ -103,13 +95,13 @@ typedef struct summary {
 typedef struct modinfo {
   char* mod_name;                                 // Name of mod
   unsigned long mod_occurrences;                  // Number of times this mod occurs in the file
-  ARRAYLST_T * seq_array;                         // If eliminate repeats, then this will be the keys
+  ARRAYLST_T * seq_list;                         // If eliminate repeats, then this will be the keys
                                                   //   for seq_table. Otherwise, it is a list of sequences that pass filters
   HASH_TABLE seq_table;                           // If eliminate repeats, will hash from char* representation
                                                   //   for sequences of length eliminate_repeats that pass filters to respective
                                                   //   sequences.
   HASH_TABLE bg_seq_table;
-  ARRAYLST_T * bg_seq_array;
+  ARRAYLST_T * bg_seq_list;
   ARRAYLST_T* motifinfos;                         // the list of motifs for this mod.
   BOOLEAN_T* amino_acids;                         // a boolean array for each amino acid. true if this mod is associated with the
                                                   // amino acid. false otherwise.  

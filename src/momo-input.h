@@ -3,17 +3,17 @@
 
 void cleanup_modinfo(MOD_INFO_T* modinfo);
 
-void read_protein_database_sequences(MOMO_OPTIONS_T* options,
-                                    SUMMARY_T* summary,
-                                    SEQ_T*** all_sequences,
-                                    int* num_sequences);
+void read_fasta_database_for_hash(MOMO_OPTIONS_T* options,
+                                  SUMMARY_T* summary,
+                                  SEQ_T*** all_sequences,
+                                  int* num_sequences);
 
 void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
                                         SUMMARY_T* summary,
                                         SEQ_T** all_sequences,
                                         int num_sequences);
 
-void add_phosphorylation_files_to_table(MOMO_OPTIONS_T* options,
+void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
                                         SUMMARY_T* summary,
                                         SEQ_T** all_sequences,
                                         int num_sequences);
