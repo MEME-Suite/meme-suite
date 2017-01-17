@@ -98,6 +98,9 @@ static SUMMARY_T init_summary() {
   STR_T* alph_letters_string = str_create(MAX_ALPH_SIZE);
   const char* alph_letters = alph_string(summary.alph, alph_letters_string);
   summary.alph_letters = alph_letters;
+  
+  // cleanup
+  char* stored_string = str_destroy(alph_letters_string, 1);
   return summary;
 }
 

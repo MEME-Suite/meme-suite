@@ -50,8 +50,8 @@ typedef struct options {
   char* filter_field;                   // Field to filter on
   char* html_path;                      // Path to MOMO HTML output file
   char* nmotifs;
-  char* protein_database_filename;      // Name of file file containg protein fasta database.
   char* output_dirname;                 // Name of the output directory
+  char* protein_database_filename;      // Name of file file containg protein fasta database.
   char* text_path;                      // Path to MOMO plain-text output file
 
   const char* HTML_FILENAME;            // Name of HTML output file.

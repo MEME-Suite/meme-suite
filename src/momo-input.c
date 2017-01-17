@@ -60,7 +60,7 @@ void cleanup_modinfo(MOD_INFO_T* modinfo) {
   // Each MOTIF_INFO_T contains: motif, seqs (these point to the inside the seq_list/seq_table)
   for (i = 0; i < arraylst_size(modinfo->motifinfos); ++i) {
     MOTIF_INFO_T* motifinfo = arraylst_get(i, modinfo->motifinfos);
-    free_motif(motifinfo->motif);
+    destroy_motif(motifinfo->motif);
     arraylst_destroy(NULL, motifinfo->seqs);
     myfree(motifinfo);
   }

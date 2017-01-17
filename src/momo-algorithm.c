@@ -198,7 +198,7 @@ MATRIX_T* add_to_pattern(char* pattern,
   find_most_significant_within_matrix(binomial, phospho_count, &row_idx, &col_idx, &minimum, options);
   
   // clean up binomial after usage.
-  myfree(binomial);
+  free_matrix(binomial);
   
   // If one of the position/residue pairs pass, update pattern and statuses, then try to add another character to the pattern.
   if (row_idx >= 0 && col_idx >= 0) {
@@ -343,6 +343,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     myfree(num_active_copy);
     myfree(num_bg_active_copy);
     myfree(motif_score);
+    myfree(pattern_name);
     
     // try to create another motif.
     create_motifx_motif(phospho_seqs,
@@ -395,7 +396,6 @@ void create_simple_motif(SUMMARY_T* summary,
   
   // Create the motif
   MOTIF_INFO_T* motifinfo = mm_malloc(sizeof(MOTIF_INFO_T));
-  MOTIF_T* motif = allocate_motif(mod_info->mod_name, "", summary->alph, freqs, NULL);
   motifinfo->motif = allocate_motif(mod_info->mod_name, "", summary->alph, freqs, NULL);
   motifinfo->seqs = arraylst_create();
   for (i = 0; i < arraylst_size(mod_info->seq_list); ++i) {
@@ -403,8 +403,10 @@ void create_simple_motif(SUMMARY_T* summary,
     arraylst_add(get_raw_sequence(seqobject), motifinfo->seqs);
   }
   motifinfo->fg_size = arraylst_size(mod_info->seq_list);
-  
   arraylst_add(motifinfo, mod_info->motifinfos);
+  
+  // clean up
+  free_matrix(freqs);
 }
 
 /**
@@ -456,6 +458,8 @@ void create_motifx_motifs(SUMMARY_T* summary,
   myfree(num_bg_active);
   myfree(phospho_status);
   myfree(bg_status);
+  free_matrix(phospho_count);
+  free_matrix(bg_count);
 }
 
 /**
