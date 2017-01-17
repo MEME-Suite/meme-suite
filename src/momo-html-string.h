@@ -19,7 +19,7 @@ char *momo_html_string  =
 "a div.prog_logo, a:hover div.prog_logo, a:active div.prog_logo {text-decoration: none;}\n"
 "</style>\n"
 "</head>\n"
-"<body bgcolor=\"#D5F0FF\">\n"
+"<body bgcolor=\"#FFFAFA\">\n"
 "<a name=\"top_buttons\"></a>\n"
 "<hr>\n"
 "<table summary=\"buttons\" align=\"left\" cellspacing=\"0\">\n"
