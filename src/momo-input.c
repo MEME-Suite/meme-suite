@@ -92,7 +92,7 @@ void cleanup_modinfo(MOD_INFO_T* modinfo) {
 }
 
 /**
- * If a protein database is provided, we will parse the sequences
+ * If a protein database is provided, parse the sequences
  */
 void read_protein_database_sequences(MOMO_OPTIONS_T* options,
                                      SUMMARY_T* summary,
@@ -114,10 +114,10 @@ void read_protein_database_sequences(MOMO_OPTIONS_T* options,
   }
 }
 
-/*
- Given a sequence and a start idx, we will change result to contain a peptide
- of the length k. If the idx is is negative or greater than the length
- of the sequence, we will replace with X.
+/**
+ * Given a sequence and a start idx, we will change result to contain a peptide
+ * of the length k. If the idx is is negative or greater than the length
+ * of the sequence, we will replace with X.
  */
 void set_kmer(char** result, char* sequence, int start_idx, int k) {
   int i;
@@ -331,11 +331,20 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
   free(kmerloc);
 }
 
-void parse_PSM_header(MOMO_OPTIONS_T* options, int* index_of_filter, int* index_of_sequence, int* index_of_scan, int* index_of_protein, FILE* fp, char** header, size_t* len) {
+/**
+ * Parse a PSM header line. We want to locat the idx of filter_value, sequence, scan, and protein_id
+ */
+void parse_PSM_header(MOMO_OPTIONS_T* options,
+                      int* index_of_filter,
+                      int* index_of_sequence,
+                      int* index_of_scan,
+                      int* index_of_protein,
+                      FILE* fp, char** header,
+                      size_t* len) {
   int i = 0;
   
   getline(header, len, fp);            // read the first line, this should be the header
-  *header = strtok(*header, "\n");          // strip new line
+  *header = strtok(*header, "\n");     // strip new line
   
   char *token;
   token = strtok(*header, "\t");
@@ -371,7 +380,19 @@ void parse_PSM_header(MOMO_OPTIONS_T* options, int* index_of_filter, int* index_
   }
 }
 
-void parse_PSM_bodyline(MOMO_OPTIONS_T* options, char** filter_value, char** sequence, char** scan, char** protein_id, int index_of_filter, int index_of_sequence, int index_of_scan, int index_of_protein, char* line) {
+/**
+ * Parse a PSM body line into filter_value, sequence, scan, and protein_id
+ */
+void parse_PSM_bodyline(MOMO_OPTIONS_T* options,
+                        char** filter_value,
+                        char** sequence,
+                        char** scan,
+                        char** protein_id,
+                        int index_of_filter,
+                        int index_of_sequence,
+                        int index_of_scan,
+                        int index_of_protein,
+                        char* line) {
   char* token;
   token = strtok(line, "\t");
   int i = 0;
@@ -393,6 +414,11 @@ void parse_PSM_bodyline(MOMO_OPTIONS_T* options, char** filter_value, char** seq
   }
 }
 
+/**
+ * Given a sequence, duplicate it into modless sequence and fill
+ * an array with each position indicating whether or not it has a mod. 
+ * If yes, then will contain the mod name. Otherwise, it is set to NULL.
+ */
 void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequence) {
   *modless = strdup(sequence);
   char* mod = mm_malloc(2);
@@ -401,7 +427,11 @@ void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequ
   arraylst_put(strlen(sequence)/2, mod, mod_array);
 }
 
-/* */
+/**
+ * Given a modified sequence, set the modless sequence and fill
+ * an array with each position indicating whether or not it has a mod.
+ * If yes, then will contain the mod name. Otherwise, it is set to NULL.
+ */
 void get_PSM_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence) {
   size_t seq_len = strlen(sequence);
   *modless = mm_malloc(seq_len + 1);
@@ -441,8 +471,8 @@ void get_PSM_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence) {
 }
 
 /**
- * For a given Peptide-Spectrum Match (PSM) file, we will add all the modifications
- * and respective flanking acid information into the mod table.
+ * Given a single phosphorylation file, add all the modifications and respective flanking
+ * amino acid information into the mod table.
  */
 void add_phospho_file_to_table(char* phospho_filename,
                                   MOMO_OPTIONS_T* options,
@@ -579,7 +609,10 @@ void add_phospho_file_to_table(char* phospho_filename,
   fclose(fp);
 }
 
-/* */
+/**
+ * For each phosphorylation file, add all the modifications and respective flanking
+ * amino acid information into the mod table.
+ */
 void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
                                         SUMMARY_T* summary,
                                         SEQ_T** all_sequences,
@@ -590,7 +623,11 @@ void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
   }
 }
 
-/* */
+/**
+ * Given a list of sequences, set the background sequences for all modifications. For example,
+ * if a mod is associated with amino acids S,T,Y, then find all the kmers centralized around
+ * these letters and add these to the background sequences.
+ */
 void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summary, SEQ_T** protein_database_sequences, int num_sequences) {
   if (options->algorithm == motifx) {
     int i;
