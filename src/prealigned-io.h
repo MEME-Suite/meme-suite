@@ -1,6 +1,3 @@
-#ifndef PREALIGNED_IO_H
-#define PREALIGNED_IO_H
-
 #include "seq.h"
 #include "seq-reader-from-fasta.h"
 
@@ -25,5 +22,3 @@ void read_many_line_delimited_sequences
  int*       num_seqs,
  int        required_width,
  SEQ_T***   sequences);
-
-#endif

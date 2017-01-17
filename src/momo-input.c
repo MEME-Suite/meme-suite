@@ -114,6 +114,24 @@ void read_protein_database_sequences(MOMO_OPTIONS_T* options,
   }
 }
 
+/*
+ Given a sequence and a start idx, we will change result to contain a peptide
+ of the length k. If the idx is is negative or greater than the length
+ of the sequence, we will replace with X.
+ */
+void set_kmer(char** result, char* sequence, int start_idx, int k) {
+  int i;
+  (*result)[k] = '\0';
+  for (i = 0; i < k; ++i) {
+    int curr_idx = start_idx + i; // start_idx + i
+    if (curr_idx < 0 || curr_idx > strlen(sequence) - 1) {
+      (*result)[i] = 'X';
+    } else {
+      (*result)[i] = sequence[curr_idx];
+    }
+  }
+}
+
 /**
  * Sets the O(1) lookup table. This hashes from every unique kmer within
  * the protein database to an arraylist of KMER_LOC_T objects.
@@ -130,15 +148,12 @@ void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
     HASH_TABLE hash_fasta_table = hash_create(DATA_HASH_SIZE);	// hash table of mods
     ARRAYLST_T * hash_fasta_table_keys = arraylst_create(); // hash table keys
     int hash_fasta_width = options->hash_fasta_width;
-    char * kmer = mm_malloc(hash_fasta_width + 1);
+    char* kmer = mm_malloc(hash_fasta_width + 1);
     for (i = 0; i < num_sequences; i++) {
-      char * raw_sequence = get_raw_sequence(all_sequences[i]);
+      char* raw_sequence = get_raw_sequence(all_sequences[i]);
       int raw_sequence_length = strlen(raw_sequence);
       for (j = 0; j < raw_sequence_length - hash_fasta_width + 1; ++j) {
-        for (k = 0; k < hash_fasta_width; ++k) {
-          kmer[k] = raw_sequence[k + j];
-        }
-        kmer[hash_fasta_width] = '\0';
+        set_kmer(&kmer, raw_sequence, j, hash_fasta_width);
         KMER_LOC_T * kmerloc = mm_malloc(sizeof(KMER_LOC_T));
         kmerloc->seqidx = i;
         kmerloc->kmeridx = j;
@@ -190,109 +205,60 @@ BOOLEAN_T check_filter_threshold(char* value_str,
 }
 
 /**
- * Returns a kmer info object for a given mod.
+ * Given a peptide (modless), we want to see if we can find the protein
+ * it originated from. If not, we will return the peptide.
  */
-KMER_INFO_T* find_fasta(SUMMARY_T* summary,
-                               MOMO_OPTIONS_T* options,
-                               SEQ_T **all_sequences,
-                               int num_sequences,
-                               char* modless) {
+void find_fasta(SUMMARY_T* summary,
+                 MOMO_OPTIONS_T* options,
+                 SEQ_T **all_sequences,
+                 int num_sequences,
+                 char* modless,
+                 KMER_LOC_T* result) {
   int i;
-  KMER_INFO_T* kmerinfo = mm_malloc(sizeof(KMER_INFO_T));
+  int j;
   int hash_fasta_width = options->hash_fasta_width;
-  char* result = NULL;
   HASH_TABLE hash_fasta_table = summary->hash_fasta_table;
   
   // Use the O(1) lookup table to find the location of the peptide within the protein database.
   // Returns a kmer info object if found.
   if (options->hash_fasta && options->protein_database_filename && strlen(modless) >= hash_fasta_width) {
     char* subseq = mm_malloc(hash_fasta_width + 1);
-    strncpy(subseq, modless, hash_fasta_width);
-    subseq[hash_fasta_width] = '\0';
-    
-    HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(subseq, hash_fasta_table);
-    if (hash_entry) {
-      ARRAYLST_T * firstlist = (ARRAYLST_T*) hash_get_entry_value(hash_entry);
-      
-      int arrayidx;
-      for (arrayidx = 0; arrayidx < arraylst_size(firstlist); arrayidx++) {
-        KMER_LOC_T* firstkmer = (KMER_LOC_T*) arraylst_get(arrayidx, firstlist);
-        BOOLEAN_T correctkmer = TRUE;
-        
-        for (i = 1; i < strlen(modless) - hash_fasta_width + 1; ++i) {
-          strncpy(subseq, modless + i, hash_fasta_width);
-          subseq[hash_fasta_width] = '\0';
-          hash_entry = hash_lookup_str(subseq, hash_fasta_table);
-          if (hash_entry) {
-            ARRAYLST_T * currlist = (ARRAYLST_T*) hash_get_entry_value(hash_entry);
-            int j;
-            BOOLEAN_T correct_next_kmer = FALSE;
-            for (j = 0; j < arraylst_size(currlist); ++j) {
-              KMER_LOC_T* kmer = (KMER_LOC_T*) arraylst_get(j, currlist);
-              if (kmer->seqidx == firstkmer->seqidx || kmer->kmeridx == firstkmer->kmeridx + j) {
-                correct_next_kmer = TRUE;
-              }
-            }
-            if (!correct_next_kmer) {
-              correctkmer = FALSE;
-            }
-          } else {
-            correctkmer = FALSE;
+    for (i = 0; i < strlen(modless) - hash_fasta_width + 1; ++i) {
+      set_kmer(&subseq, modless, 0, hash_fasta_width);
+      HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(subseq, hash_fasta_table);
+      if (hash_entry) {
+        ARRAYLST_T* kmerloclist = (ARRAYLST_T*) hash_get_entry_value(hash_entry);
+        for (j = 0; j < arraylst_size(kmerloclist); ++j) {
+          KMER_LOC_T* kmerloc = arraylst_get(j, kmerloclist);
+          char* protein = get_raw_sequence(all_sequences[kmerloc->seqidx]);
+          char* peptide = protein + kmerloc->kmeridx;
+          if (strncmp(modless, peptide, strlen(modless)) == 0) {
+            myfree(subseq);
+            result->seqidx = kmerloc->seqidx;
+            result->kmeridx = kmerloc->kmeridx;
+            return;
           }
-        }
-        
-        if (correctkmer) {
-          kmerinfo->protein = get_raw_sequence(all_sequences[firstkmer->seqidx]);
-          kmerinfo->peptide = kmerinfo->protein + firstkmer->kmeridx;
-          myfree(subseq);
-          return kmerinfo;
         }
       }
     }
     myfree(subseq);
   }
-  
+      
   // Use linear search to find the location of a peptide within
   // the protein database. Returns a kmer info object if found.
   for (i = 0; i < num_sequences; i++) {
     char* raw_sequence = get_raw_sequence(all_sequences[i]);
-    result = strstr(raw_sequence, modless);
-    if (result) {
-      kmerinfo->protein = raw_sequence;
-      kmerinfo->peptide = strstr(kmerinfo->protein, modless);
-      return kmerinfo;
+    char* found = strstr(raw_sequence, modless);
+    if (found) {
+      result->seqidx = i;
+      result->kmeridx = found - raw_sequence;
+      return;
     }
   }
-  
-  // If no protein database is provided, or we cannot find the peptide
-  // within the protein database, then we will simply use the peptide.
-  kmerinfo->protein = modless;
-  kmerinfo->peptide = kmerinfo->protein;
-  return kmerinfo;
 }
 
-/* 
- Given a sequence and a central idx, we will change result to contain a peptide
- of the specified length. Note that this calls a mm_malloc, so you'll have to
- free result after use.
- */
-char* create_kmer(char* sequence, int central_idx, int length) {
-  int i;
-  char* result = mm_malloc(length + 1);
-  result[length] = '\0';
-  for (i = 0; i < length; ++i) {
-    int curr_idx = central_idx - (length / 2) + i; // start_idx + i
-    if (curr_idx < 0 || curr_idx > strlen(sequence) - 1) {
-      result[i] = 'X';
-    } else {
-      result[i] = sequence[curr_idx];
-    }
-  }
-  return result;
-}
-
-/*
- Adds a kmer to a sequence list (and table if eliminate repeats) can refer to either bg or fg sequences
+/**
+ * Adds a kmer to a sequence list (and table if eliminate repeats) can refer to either bg or fg sequences
  */
 void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, char* sequence, int idx, MOMO_OPTIONS_T* options) {
   // Set up variables
@@ -301,8 +267,10 @@ void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, cha
   
   // Create eliminate_repeat_str and motif_str. This is the mod
   // along with its flanking amino acids for the respective length.
-  char* eliminate_repeat_str = create_kmer(sequence, idx, eliminate_repeat_width);
-  char* motif_str = create_kmer(sequence, idx, motif_width);
+  char* eliminate_repeat_str = mm_malloc(eliminate_repeat_width + 1);
+  set_kmer(&eliminate_repeat_str, sequence, idx - eliminate_repeat_width/2, eliminate_repeat_width);
+  char* motif_str = mm_malloc(motif_width + 1);
+  set_kmer(&motif_str, sequence, idx - motif_width/2, motif_width);
   
   BOOLEAN_T contains_unknowns = strchr(motif_str, 'X');
   
@@ -330,7 +298,7 @@ void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, cha
 /**
  * Add a single mod with its flanking amino acids to the mod table
  */
-void add_mod_to_mod_table(HASH_TABLE mod_table,
+void add_mod_to_mod_list(HASH_TABLE mod_table,
                     char* modless,
                     int mod_index,
                     char* mod_name,
@@ -349,15 +317,18 @@ void add_mod_to_mod_table(HASH_TABLE mod_table,
   int eliminate_repeat_width = options->eliminate_repeat_width;
   
   // For this mod, we will create a kmerinfo object.
-  KMER_INFO_T* kmerinfo = find_fasta(summary, options, all_sequences, num_sequences, modless);
-  char* protein = kmerinfo->protein;
-  int start_of_mod = strstr(protein, kmerinfo->peptide) - protein + mod_index;
+  KMER_LOC_T* kmerloc = mm_malloc(sizeof(kmerloc));
+  kmerloc->seqidx = -1;
+  kmerloc->kmeridx = -1;
+  find_fasta(summary, options, all_sequences, num_sequences, modless, kmerloc);
+  
+  char* protein = (kmerloc->seqidx >= 0) ? get_raw_sequence(all_sequences[kmerloc->seqidx]) : modless;
+  int start_of_mod = (kmerloc->kmeridx >= 0) ? kmerloc->kmeridx + mod_index : mod_index;
   
   if (passes_threshold) {
     add_kmer_to_sequence_list(&modinfo->seq_table, &modinfo->seq_list, protein, start_of_mod, options);
   }
-  
-  myfree(kmerinfo);
+  free(kmerloc);
 }
 
 void parse_PSM_header(MOMO_OPTIONS_T* options, int* index_of_filter, int* index_of_sequence, int* index_of_scan, int* index_of_protein, FILE* fp, char** header, size_t* len) {
@@ -430,6 +401,7 @@ void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequ
   arraylst_put(strlen(sequence)/2, mod, mod_array);
 }
 
+/* */
 void get_PSM_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence) {
   size_t seq_len = strlen(sequence);
   *modless = mm_malloc(seq_len + 1);
@@ -585,7 +557,7 @@ void add_phospho_file_to_table(char* phospho_filename,
         currmodinfo->amino_acids[strchr(alph_letters, mod[0]) - alph_letters] = true;
         
         // find the flanks of this mod and add it to the list of sequences associated with the mod name
-        add_mod_to_mod_table(mod_table, modless, i, mod_name, protein_id, scan, all_sequences, num_sequences, options, summary, passes_threshold);
+        add_mod_to_mod_list(mod_table, modless, i, mod_name, protein_id, scan, all_sequences, num_sequences, options, summary, passes_threshold);
       }
     }
     
@@ -607,6 +579,7 @@ void add_phospho_file_to_table(char* phospho_filename,
   fclose(fp);
 }
 
+/* */
 void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
                                         SUMMARY_T* summary,
                                         SEQ_T** all_sequences,
@@ -615,60 +588,6 @@ void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
   for (i = 0; i < arraylst_size(options->phospho_filenames); ++i) {
       add_phospho_file_to_table((char*) arraylst_get(i, options->phospho_filenames), options, summary, all_sequences, num_sequences);
   }
-}
-
-void read_prealigned_into_background(MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
-  int i;
-  // open and prepare file for reading
-  FILE* fp;
-  char* line = NULL;
-  size_t len = 0;
-  ssize_t read;
-  fp = fopen(options->protein_database_filename, "r");
-  if (fp == NULL) {
-    die("Failed to read filename: %s", options->protein_database_filename);
-  }
-  
-  HASH_TABLE mod_table = summary->mod_table;
-  ARRAYLST_T* mod_table_keys = summary->mod_table_keys;
-
-  
-  for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
-    MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
-    
-    ARRAYLST_T* bg_seqs = arraylst_create();
-    HASH_TABLE bg_table = hash_create(DATA_HASH_SIZE);
-    modinfo->bg_seq_table = bg_table;
-    modinfo->bg_seq_list = bg_seqs;
-  }
-  
-  const char* alph_letters = summary->alph_letters;
-  
-  // for each body line (PSM) inside the file:
-  while ((read = getline(&line, &len, fp)) != -1) {
-    // strip new line and make a copy
-    line = strtok(line, "\n");
-    
-    char* sequence = NULL;
-    parse_prealigned_bodyline(&sequence, line, options->width);
-    
-    char mod = sequence[options->width/2];
-    
-    for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
-      MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
-      
-      BOOLEAN_T* amino_acids = modinfo->amino_acids;
-      int idx_of_mod_in_alph_letters = strchr(alph_letters, mod) - alph_letters;
-      if (amino_acids[idx_of_mod_in_alph_letters] == TRUE) {
-        add_kmer_to_sequence_list(&modinfo->bg_seq_table, &modinfo->bg_seq_list, sequence, options->width / 2, options);
-      }
-    }
-    myfree(sequence);
-  }
-  
-  // clean up
-  myfree(line);
-  fclose(fp);
 }
 
 /* */

@@ -30,10 +30,3 @@ typedef struct kmerloc {
   int seqidx;                                     // Index of within FASTA file
   int kmeridx;                                    // Index of the kmer within sequence
 } KMER_LOC_T;
-
-// Structure containing the results of searching up a peptide within
-typedef struct kmerinfo {
-  char * protein;                                 // pointer to the protein (if no protein database is specified,
-  // then it will just point to the peptide)
-  char * peptide;                                 // a pointer to the location within protein where the peptide starts
-} KMER_INFO_T;
