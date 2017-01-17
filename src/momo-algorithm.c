@@ -27,9 +27,16 @@
 /**
  * Using an array list of sequences (or hash table entries), creates and returns a count matrix.
  */
-MATRIX_T* get_count_matrix(MATRIX_T* count, ARRAYLST_T* sequences, ARRAYLST_T* status, MOMO_OPTIONS_T* options, const char* alph_letters, BOOLEAN_T sequences_are_hash_entries) {
+MATRIX_T* get_count_matrix(MATRIX_T* count,
+                           ARRAYLST_T* sequences,
+                           STATUS_T** status,
+                           MOMO_OPTIONS_T* options,
+                           SUMMARY_T* summary) {
   int i;
   int j;
+  
+  BOOLEAN_T sequences_are_hash_entries = options->eliminate_repeats;
+  const char* alph_letters = summary->alph_letters;
   
   if (!count) {
     count = allocate_matrix(options->width, strlen(alph_letters));
@@ -37,7 +44,7 @@ MATRIX_T* get_count_matrix(MATRIX_T* count, ARRAYLST_T* sequences, ARRAYLST_T* s
   init_matrix(0.0, count);
   
   for (i = 0; i < arraylst_size(sequences); ++i) {
-    if (!status || *((STATUS_T*) arraylst_get(i, status)) == ACTIVE) {
+    if (!status || (*status)[i] == ACTIVE) {
       SEQ_T* seqobject = sequences_are_hash_entries ? hash_get_entry_value(arraylst_get(i, sequences)) : arraylst_get(i, sequences);
       char* raw_sequence = get_raw_sequence(seqobject);
       
@@ -64,10 +71,7 @@ void convert_bg_freqs_to_binomial(MATRIX_T* phospho_count, MATRIX_T* bg_freqs, i
       double p = get_matrix_cell_defcheck(i, j, bg_freqs);
       double cxj = get_matrix_cell_defcheck(i, j, phospho_count);
       int n = num_phospho_seqs;
-      
       double log_value = log_betai(cxj, n-cxj+1, p);
-      //      double log_value = one_minus_binomial_cdf(get_matrix_cell_defcheck(i, j, bg_freqs), get_matrix_cell_defcheck(i, j, phospho_count), num_phospho_seqs);
-      //      double log_value = binomial_log(get_matrix_cell_defcheck(i, j, phospho_count), num_phospho_seqs, get_matrix_cell_defcheck(i, j, bg_freqs));
       set_matrix_cell_defcheck(i, j, log_value, bg_freqs);
     }
   }
@@ -84,10 +88,9 @@ void find_most_significant_within_matrix(MATRIX_T* binomial, MATRIX_T* phospho_c
     for (j = 0; j < get_num_cols(binomial); ++j) {
       double binomial_value = get_matrix_cell_defcheck(i, j, binomial);
       double count_value = get_matrix_cell_defcheck(i, j, phospho_count);
-      // 1. value cannot be nan
+      // 1. value cannot be nan/inf
       // 2. log(value) < log(options->score_threshold)
-      // 3. value should not be th modified location
-      //      printf("binomial value: %.12f, log comparison: %.12f, count value: %.12f, count threshold: %d\n", binomial_value, log(options->score_threshold), count_value, options->count_threshold);
+      // 3. value should not be the modified location
       if (i != options->width/2 && !isnan(binomial_value) && !isinf(binomial_value) && binomial_value < log(options->score_threshold) && count_value >= options->count_threshold) {
         if (binomial_value < *lowest || isnan(*lowest)) {
           *row_idx = i;
@@ -103,44 +106,61 @@ void find_most_significant_within_matrix(MATRIX_T* binomial, MATRIX_T* phospho_c
 /**
  * Remove sequences do not match a pattern from phospho and bg lists and update their respective count matrix
  */
-void removeSequencesAndUpdateMatrices(char letter, int pos, ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST_T* phospho_status, ARRAYLST_T* bg_status, int* num_active, int* num_bg_active, MATRIX_T* phospho_count, MATRIX_T* bg_count, const char* alph_letters, MOMO_OPTIONS_T* options) {
+void remove_sequences_and_update_matrices(char letter, int pos, ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, STATUS_T** phospho_status, STATUS_T** bg_status, int* num_active, int* num_bg_active, MATRIX_T* phospho_count, MATRIX_T* bg_count, SUMMARY_T* summary, MOMO_OPTIONS_T* options) {
   
   int i;
+  const char* alph_letters = summary->alph_letters;
+  
   // Look through phospho_seqs and remove sequences. Update phospho_seqs
   for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
-    char* currSeq = get_raw_sequence((SEQ_T*) (options->eliminate_repeats ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, phospho_seqs)) : arraylst_get(i, phospho_seqs)));
-    
+    char* curr_seq = get_raw_sequence((SEQ_T*) (options->eliminate_repeats ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, phospho_seqs)) : arraylst_get(i, phospho_seqs)));
     // For anything active that does not match the pattern, turn it inactive.
-    STATUS_T* active = (STATUS_T*) arraylst_get(i, phospho_status);
-    
-    if (*active == ACTIVE && currSeq[pos] != letter) {
+    STATUS_T status = (*phospho_status)[i];
+    if (status == ACTIVE && curr_seq[pos] != letter) {
       *num_active = *num_active - 1;
-      *active = INACTIVE;
+      (*phospho_status)[i] = INACTIVE;
     }
   }
-  
-  phospho_count = get_count_matrix(phospho_count, phospho_seqs, phospho_status, options, alph_letters, options->eliminate_repeats);
+  phospho_count = get_count_matrix(phospho_count, phospho_seqs, phospho_status, options, summary);
   
   // Do the same with bg_seqs/bg_count
-  for (i = arraylst_size(bg_seqs) - 1; i >= 0; --i) {
-    char* currSeq = get_raw_sequence((SEQ_T*) (options->eliminate_repeats ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, bg_seqs)) : arraylst_get(i, bg_seqs)));
+  for (i = 0; i < arraylst_size(bg_seqs); ++i) {
+    char* curr_seq = get_raw_sequence((SEQ_T*) (options->eliminate_repeats ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, bg_seqs)) : arraylst_get(i, bg_seqs)));
     // For anything active that does not match the pattern, turn it inactive.
-    STATUS_T* active = (STATUS_T*) arraylst_get(i, bg_status);
-    if (*active == ACTIVE && currSeq[pos] != letter) {
+    STATUS_T status = (*bg_status)[i];
+    if (status == ACTIVE && curr_seq[pos] != letter) {
       *num_bg_active = *num_bg_active - 1;
-      *active = INACTIVE;
+      (*bg_status)[i] = INACTIVE;
     }
   }
-  
-  bg_count = get_count_matrix(bg_count, bg_seqs, bg_status, options, alph_letters, options->eliminate_repeats);
+  bg_count = get_count_matrix(bg_count, bg_seqs, bg_status, options, summary);
 }
 
-void printMatrix(MATRIX_T* matrix, MOMO_OPTIONS_T* options, const char* alph_letters) {
-  int k;
-  int l;
-  for (k = 0; k < options->width; k++) {
-    for (l = 0; l < strlen(alph_letters); l++) {
-      printf("%.10f\t", get_matrix_cell_defcheck(k, l, matrix));
+/**
+ * Delete the active sequences and turn the inactive sequences to inactive.
+ */
+void delete_sequences(STATUS_T** status_list, int size) {
+  int i;
+  for (i = 0; i < size; ++i) {
+    STATUS_T status = (*status_list)[i];
+    if (status == ACTIVE) {
+      (*status_list)[i] = DELETED;
+    } else if (status == INACTIVE) {
+      (*status_list)[i] = ACTIVE;
+    }
+  }
+}
+
+/**
+ * Prints a matrix to the terminal. For debugging use only.
+ */
+void print_matrix_to_terminal(MATRIX_T* matrix, MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
+  const char* alph_letters = summary->alph_letters;
+  int i;
+  int j;
+  for (i = 0; i < options->width; i++) {
+    for (j = 0; j < strlen(alph_letters); j++) {
+      printf("%.10f\t", get_matrix_cell_defcheck(i, j, matrix));
     }
     printf("\n");
   }
@@ -148,8 +168,9 @@ void printMatrix(MATRIX_T* matrix, MOMO_OPTIONS_T* options, const char* alph_let
 }
 
 // While there is a significant residue/position pair, will update pattern to motif and return a frequency matrix for this pattern.
-MATRIX_T* add_to_pattern(char* pattern, ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST_T* phospho_status, ARRAYLST_T* bg_status, int* num_active, int* num_bg_active, MATRIX_T* phospho_count, MATRIX_T* bg_count, double* motif_score, const char* alph_letters, MOMO_OPTIONS_T* options) {
+MATRIX_T* add_to_pattern(char* pattern, ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, STATUS_T** phospho_status, STATUS_T** bg_status, int* num_active, int* num_bg_active, MATRIX_T* phospho_count, MATRIX_T* bg_count, double* motif_score, SUMMARY_T* summary, MOMO_OPTIONS_T* options) {
   int i;
+  const char* alph_letters = summary->alph_letters;
   // Set binomial to bgFrequency and then convert it into a binomial matrix
   MATRIX_T* binomial = duplicate_matrix(bg_count);	// at this point it is a bg count matrix
   normalize_rows(0.0, binomial);				// at this point it is a bg freq matrix
@@ -167,15 +188,16 @@ MATRIX_T* add_to_pattern(char* pattern, ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg
     
     *motif_score = *motif_score - (minimum / log(10));
     
-    removeSequencesAndUpdateMatrices(alph_letters[col_idx], row_idx, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active, num_bg_active, phospho_count, bg_count, alph_letters, options);
+    remove_sequences_and_update_matrices(alph_letters[col_idx], row_idx, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active, num_bg_active, phospho_count, bg_count, summary, options);
     
-    return add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active, num_bg_active, phospho_count, bg_count, motif_score, alph_letters, options);
+    return add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active, num_bg_active, phospho_count, bg_count, motif_score, summary, options);
   }
   return phospho_count;
 }
 
 // Recursively store any passing pattern + frequency matrix until no more are left.
-void create_motifx_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST_T* phospho_status, ARRAYLST_T* bg_status, MATRIX_T* phospho_count, MATRIX_T* bg_count, int* num_active, int* num_bg_active, char* modname, MOD_INFO_T* mod_info, const char* alph_letters, MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
+void create_motifx_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, STATUS_T** phospho_status, STATUS_T** bg_status, MATRIX_T* phospho_count, MATRIX_T* bg_count, int* num_active, int* num_bg_active, char* modname, MOD_INFO_T* mod_info, MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
+  const char* alph_letters = summary->alph_letters;
   int i;
   int j;
   char* pattern = mm_malloc(options->width + 1);
@@ -193,7 +215,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST
   double* motif_score = mm_malloc(sizeof(double));
   *motif_score = 0;
   
-  MATRIX_T* resultSeqs = add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active_copy, num_bg_active_copy, phospho_count, bg_count, motif_score, alph_letters, options);
+  MATRIX_T* resultSeqs = add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active_copy, num_bg_active_copy, phospho_count, bg_count, motif_score, summary, options);
   
   BOOLEAN_T found_pattern = FALSE;
   for (i = 0; i < options->width; ++i) {
@@ -202,48 +224,26 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST
     }
   }
   if (found_pattern) {
-    char* actual_pattern = mm_malloc(options->width + 1);
-    for (i = 0; i < options->width; i++) {
-      actual_pattern[i] = 'X';
-    }
-    actual_pattern[options->width] = '\0';
-    printMatrix(resultSeqs, options, alph_letters);
+    // fill out the rest of the pattern (e.g. if you have pattern ..ASAAA, and realize the actual pattern is A.ASAAA
     for (i = 0; i < options->width; i++) {
       for (j = 0; j < strlen(alph_letters); j++) {
         if ((int) get_matrix_cell_defcheck(i, j, resultSeqs) == *num_active_copy) {
-          actual_pattern[i] = alph_letters[j];
+          pattern[i] = alph_letters[j];
         }
       }
     }
     
     // create the pattern name
-    char* pattern_name = mm_malloc(strlen(actual_pattern) + strlen(modname) + 3);
+    char* pattern_name = mm_malloc(strlen(pattern) + strlen(modname) + 3);
     pattern_name[0] = '\0';
-    strncat(pattern_name, actual_pattern, strlen(actual_pattern)/2);
+    strncat(pattern_name, pattern, strlen(pattern)/2);
     strncat(pattern_name, "_", 1);
     strncat(pattern_name, modname, strlen(modname));
     strncat(pattern_name, "_", 1);
-    strncat(pattern_name, actual_pattern + strlen(actual_pattern)/2 + 1, strlen(actual_pattern)/2);
-    
-    //    printf("score: %.12f final_pattern: %s foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d\n", *motif_score, pattern_name, *num_active_copy, *num_active, *num_bg_active_copy, *num_bg_active);
-    /*    for (i = 0; i < arraylst_size(phospho_status); ++i) {
-     STATUS_T* status = (STATUS_T*) arraylst_get(i, phospho_status);
-     if (*status == ACTIVE) {
-     printf("%s\n", get_raw_sequence(hash_get_entry_value(arraylst_get(i, phospho_seqs))));
-     }
-     }*/
-    //    printf("foreground match: %d, foreground size: %d, bg match: %d, bg size: %d, score: %.12f\n", *num_active_copy, *num_active, *num_bg_active_copy, *num_bg_active, *motif_score);
+    strncat(pattern_name, pattern + strlen(pattern)/2 + 1, strlen(pattern)/2);
     
     // duplciate the frequency matrix.
     MATRIX_T* frequencies = duplicate_matrix(resultSeqs);
-    // lets create a biomial matrix for this count matrix...
-    //    MATRIX_T* bgScoreMatrix = get_count_matrix(bg_count, bg_seqs, NULL, options, alph_letters, FALSE);
-    //    normalize_rows(0.0, bgScoreMatrix);
-    //    convert_bg_freqs_to_binomial(frequencies, bgScoreMatrix, *num_active_copy);
-    //    printf("num active: %d\n", *num_active_copy);
-    //    printMatrix(frequencies, options, alph_letters);
-    //    printMatrix(bgScoreMatrix, options, alph_letters);
-    
     
     normalize_rows(0.0, frequencies);
     
@@ -257,9 +257,9 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST
     motifinfo->fg_size = *num_active;
     motifinfo->bg_match = *num_bg_active_copy;
     motifinfo->bg_size = *num_bg_active;
-    for (i = 0; i < arraylst_size(phospho_status); ++i) {
-      STATUS_T* status = (STATUS_T*) arraylst_get(i, phospho_status);
-      if (*status == ACTIVE) {
+    for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
+      STATUS_T status = (*phospho_status)[i];
+      if (status == ACTIVE) {
         arraylst_add(get_raw_sequence(hash_get_entry_value(arraylst_get(i, phospho_seqs))), motifinfo->seqs);
       }
     }
@@ -269,52 +269,51 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs, ARRAYLST_T* bg_seqs, ARRAYLST
     //    add resultFreq to list of frequencies that will be made into motifs
     //    add a name for this motif. this will include both the pattern, and mod mass. will need to figure out how to represent this.
     
-    // Remove inactive
-    for (j = 0; j < arraylst_size(phospho_status); ++j) {
-      STATUS_T* status = (STATUS_T*) arraylst_get(j, phospho_status);
-      if (*status == ACTIVE) {
-        *status = DELETED;
-      } else if (*status == INACTIVE) {
-        *status = ACTIVE;
-      }
-    }
+    // delete the sequences from this motif. turn inactive into active.
+    delete_sequences(phospho_status, arraylst_size(phospho_seqs));
+    delete_sequences(bg_status, arraylst_size(bg_seqs));
     
-    for (j = 0; j < arraylst_size(bg_status); ++j) {
-      STATUS_T* status = (STATUS_T*) arraylst_get(j, bg_status);
-      if (*status == ACTIVE) {
-        *status = DELETED;
-      } else if (*status == INACTIVE) {
-        *status = ACTIVE;
-      }
-    }
-    
+    // update the count of number of actives
     *num_active = *num_active - *num_active_copy;
     *num_bg_active = *num_bg_active - *num_bg_active_copy;
     
-    phospho_count = get_count_matrix(phospho_count, phospho_seqs, phospho_status, options, alph_letters, options->eliminate_repeats);
-    bg_count = get_count_matrix(bg_count, bg_seqs, bg_status, options, alph_letters, options->eliminate_repeats);
-    create_motifx_motif(phospho_seqs, bg_seqs, phospho_status, bg_status, phospho_count, bg_count, num_active, num_bg_active, modname, mod_info, alph_letters, options, summary);
+    // recalculate phospho count and bg count.
+    phospho_count = get_count_matrix(phospho_count, phospho_seqs, phospho_status, options, summary);
+    bg_count = get_count_matrix(bg_count, bg_seqs, bg_status, options, summary);
+    
+    // free up space
+    myfree(pattern);
+    myfree(num_active_copy);
+    myfree(num_bg_active_copy);
+    myfree(motif_score);
+    
+    // try to create another motif.
+    create_motifx_motif(phospho_seqs, bg_seqs, phospho_status, bg_status, phospho_count, bg_count, num_active, num_bg_active, modname, mod_info, options, summary);
   }
+  // free up space
+  myfree(pattern);
+  myfree(num_active_copy);
+  myfree(num_bg_active_copy);
+  myfree(motif_score);
 }
 
 /**
  * Sets the frequency matrix and creates a motif for a given mod.
  */
 void create_simple_motif(SUMMARY_T* summary,
-                                MOMO_OPTIONS_T* options,
-                                MOD_INFO_T * mod_info,
-                                const char* alph_letters) {
+                         MOMO_OPTIONS_T* options,
+                         MOD_INFO_T * mod_info) {
   int i;
   int j;
   
+  const char* alph_letters = summary->alph_letters;
+  
   // Create the frequency matrix
   MATRIX_T* freqs = NULL;
-  freqs = get_count_matrix(freqs, mod_info->seq_list, NULL, options, alph_letters, options->eliminate_repeats);
-  
+  freqs = get_count_matrix(freqs, mod_info->seq_list, NULL, options, summary);
   normalize_rows(0.0, freqs);
   
   // Create the motif
-  
   MOTIF_INFO_T* motifinfo = mm_malloc(sizeof(MOTIF_INFO_T));
   MOTIF_T* motif = allocate_motif(mod_info->mod_name, "", summary->alph, freqs, NULL);
   motifinfo->motif = allocate_motif(mod_info->mod_name, "", summary->alph, freqs, NULL);
@@ -331,7 +330,6 @@ void create_simple_motif(SUMMARY_T* summary,
 void create_motifx_motifs(SUMMARY_T* summary,
                                  MOMO_OPTIONS_T* options,
                                  MOD_INFO_T * mod_info,
-                                 const char* alph_letters,
                                  SEQ_T** all_sequences,
                                  int num_sequences) {
   
@@ -340,12 +338,21 @@ void create_motifx_motifs(SUMMARY_T* summary,
   ARRAYLST_T* bg_seqs = mod_info->bg_seq_list;
   
   // Boolean arraylists for whether sequence indices are active/inactive.
-  ARRAYLST_T* phospho_status = arraylst_create();
-  ARRAYLST_T* bg_status = arraylst_create();
+//  ARRAYLST_T* phospho_status = arraylst_create();
+//  ARRAYLST_T* bg_status = arraylst_create();
   
-//  BOOLEAN_T* phospho_status = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN) * arraylst_size(phospho_seqs));
-  
+  STATUS_T* phospho_status = (STATUS_T*) mm_malloc(sizeof(STATUS_T) * arraylst_size(phospho_seqs));
+  STATUS_T* bg_status = (STATUS_T*) mm_malloc(sizeof(STATUS_T) * arraylst_size(bg_seqs));
+
   for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
+   phospho_status[i] = ACTIVE;
+  }
+   
+  for (i = 0; i < arraylst_size(bg_seqs); ++i) {
+    bg_status[i] = ACTIVE;
+  }
+  
+/*  for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
     STATUS_T* status = mm_malloc(sizeof(STATUS_T));
     *status = ACTIVE;
     arraylst_add(status, phospho_status);
@@ -355,7 +362,7 @@ void create_motifx_motifs(SUMMARY_T* summary,
     STATUS_T* status = mm_malloc(sizeof(STATUS_T));
     *status = ACTIVE;
     arraylst_add(status, bg_status);
-  }
+  }*/
   
   int* num_active = mm_malloc(sizeof(int));
   *num_active = arraylst_size(phospho_seqs);
@@ -364,16 +371,22 @@ void create_motifx_motifs(SUMMARY_T* summary,
   
   // Initialize count matrices
   MATRIX_T* phospho_count = NULL;
-  phospho_count = get_count_matrix(phospho_count, phospho_seqs, NULL, options, alph_letters, options->eliminate_repeats);
+  phospho_count = get_count_matrix(phospho_count, phospho_seqs, NULL, options, summary);
   MATRIX_T* bg_count = NULL;
-  bg_count = get_count_matrix(bg_count, bg_seqs, NULL, options, alph_letters, options->eliminate_repeats);
+  bg_count = get_count_matrix(bg_count, bg_seqs, NULL, options, summary);
   
-  create_motifx_motif(phospho_seqs, bg_seqs, phospho_status, bg_status, phospho_count, bg_count, num_active, num_bg_active, mod_info->mod_name, mod_info, alph_letters, options, summary);
+  create_motifx_motif(phospho_seqs, bg_seqs, &phospho_status, &bg_status, phospho_count, bg_count, num_active, num_bg_active, mod_info->mod_name, mod_info, options, summary);
+  
+  myfree(num_active);
+  myfree(num_bg_active);
+  myfree(phospho_status);
+  myfree(bg_status);
 }
 
 /**
  * For each mod inside the mod table that passes all the
- * filters specified by the user, create a motif.
+ * filters specified by the user, create a motif. This also
+ * sets the number of (passing) mods/modtypes.
  */
 void create_motifs(MOMO_OPTIONS_T* options,
                           SUMMARY_T* summary,
@@ -415,9 +428,9 @@ void create_motifs(MOMO_OPTIONS_T* options,
       
       // Create motif
       if (options->algorithm == simple) {
-        create_simple_motif(summary, options, mod_entry, alph_letters);
+        create_simple_motif(summary, options, mod_entry);
       } else if (options->algorithm == motifx) {
-        create_motifx_motifs(summary, options, mod_entry, alph_letters, all_sequences, num_sequences);
+        create_motifx_motifs(summary, options, mod_entry, all_sequences, num_sequences);
       } /*else if (options->algorithm == meme) {
          char* arguments[] = {"meme", arraylst_get(0, options->psm_filenames), "-protein", "-oc", options->output_dirname, "-time", "18000", "-maxsize", "60000", "-mod", "zoops", "-nmotifs", options->nmotifs, "-minw", options->minw, "-maxw", options->maxw};
          meme_main(17, arguments, mod_entry->seq_list, options->width, options->eliminate_repeats);
