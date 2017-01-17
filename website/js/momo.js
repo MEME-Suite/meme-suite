@@ -9,11 +9,10 @@ function register_component(id, element, controler) {
 }
 
 function on_alg_change() {
-  $("flanking_sequences").style.display = ($('alg_meme').checked ? 'none' : 'block');
+//  $("flanking_sequences").style.display = ($('alg_meme').checked ? 'none' : 'block');
   $("occurrences").style.display = ($('alg_simp').checked ? 'block' : 'none');
   $("motifx_thresholds").style.display = ($('alg_mtfx').checked ? 'block' : 'none');
-  $("num_motifs").style.display = ($('alg_meme').checked ? 'block' : 'none');
-  $("single_motif_per_mass").style.display = ($('alg_simp').checked ? 'block' : 'none');
+//  $("num_motifs").style.display = ($('alg_meme').checked ? 'block' : 'none');
 }
 
 function add_psm() {
