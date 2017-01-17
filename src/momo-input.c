@@ -422,17 +422,6 @@ void parse_PSM_bodyline(MOMO_OPTIONS_T* options, char** filter_value, char** seq
   }
 }
 
-/*void parse_prealigned_bodyline(MOMO_OPTIONS_T* options, char** sequence, char* line) {
-  if (!line || (line[0] == '>' && options->fg_filetype == fasta)) {
-    *sequence = NULL;
-  } else {
-    if (strlen(line) != options->width) {
-      die("Found a line with width != specified options width: %s. If specifying in phosphorylation sequences in prealigned or fasta, we assume that all sequences are centralized around a mod. Strlen: %d, but specified width is: %d", line, strlen(line), options->width);
-    }
-    *sequence = strdup(line);
-  }
-}*/
-
 void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequence) {
   *modless = strdup(sequence);
   char* mod = mm_malloc(2);
@@ -684,79 +673,40 @@ void read_prealigned_into_background(MOMO_OPTIONS_T* options, SUMMARY_T* summary
 
 /* */
 void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summary, SEQ_T** protein_database_sequences, int num_sequences) {
-  int i;
-  int j;
-  int k;
-  int mod_idx;
-  
   if (options->algorithm == motifx) {
-    // for each mod, we want to include a list of bg seqs
+    int i;
+    int j;
+    int k;
+    
     ARRAYLST_T* mod_table_keys = summary->mod_table_keys;
-    for (mod_idx = 0; mod_idx < arraylst_size(mod_table_keys); mod_idx++) {
-      const char* alph_letters = summary->alph_letters;
-      MOD_INFO_T* modinfo = hash_get_entry_value(arraylst_get(mod_idx, summary->mod_table_keys));
+    const char* alph_letters = summary->alph_letters;
+    
+    // for each mod
+    for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
+      // initialize the background table and list
+      MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
+      ARRAYLST_T* bg_seq_list = arraylst_create();
+      HASH_TABLE bg_seq_table = hash_create(DATA_HASH_SIZE);
+      modinfo->bg_seq_list = bg_seq_list;
+      modinfo->bg_seq_table = bg_seq_table;
+      
+      // amino acids for this mod
       BOOLEAN_T* amino_acids = modinfo->amino_acids;
-      BOOLEAN_T sequences_are_hash_entries = options->eliminate_repeats;
       
-      ARRAYLST_T* bg_seqs = arraylst_create();
-      HASH_TABLE bg_table = hash_create(DATA_HASH_SIZE);
-      
-      for (i = 0; i < num_sequences; ++i) {
-        char* protein = get_raw_sequence(protein_database_sequences[i]);
-        for (j = 0; j < strlen(protein); ++j) {
-          if (strchr(alph_letters, protein[j])) {
-            int aa_idx = strchr(alph_letters, protein[j]) - alph_letters;
+      // for each sequence
+      for (j = 0; j < num_sequences; ++j) {
+        char* protein = get_raw_sequence(protein_database_sequences[j]);
+        
+        for (k = 0; k < strlen(protein); ++k) {
+          char* alph_letters_substring = strchr(alph_letters, protein[k]);
+          if (alph_letters_substring) {
+            int aa_idx = alph_letters_substring - alph_letters;
             if (amino_acids[aa_idx]) {
-              BOOLEAN_T add_sequence = TRUE;
-              
-              int motifWidth = options->width;
-              int eliminateRepeatWidth = options->eliminate_repeat_width;
-              char* eliminate_repeat_str = mm_malloc(eliminateRepeatWidth + 1);
-              char* motif_str = mm_malloc(motifWidth + 1);
-              char* start_of_mod = protein + j;
-              int pos = start_of_mod - protein;
-              int length = strlen(protein) - pos;
-              
-              for (k = 0; k < motifWidth; k++) {
-                int idx = pos - ((motifWidth / 2) - k);
-                if (idx < 0 || idx > strlen(protein) - 1) {
-                  motif_str[k] = 'X';
-                  add_sequence = FALSE;
-                } else {
-                  motif_str[k] = protein[idx];
-                }
-              }
-              motif_str[motifWidth] = '\0';
-              
-              for (k = 0; k < eliminateRepeatWidth; k++) {
-                int idx = pos - ((eliminateRepeatWidth / 2) - k);
-                if (idx < 0 || idx > strlen(protein) - 1) {
-                  eliminate_repeat_str[k] = 'X';
-                } else {
-                  eliminate_repeat_str[k] = protein[idx];
-                }
-              }
-              eliminate_repeat_str[eliminateRepeatWidth] = '\0';
-              
-              if (!options->remove_unknowns || add_sequence) {
-                SEQ_T * newsequence = allocate_seq("tempname", "tempdescription", 0, motif_str);
-                if (sequences_are_hash_entries) {
-                  if (!hash_lookup_str(eliminate_repeat_str, bg_table)) {
-                    hash_insert_str_value(eliminate_repeat_str, newsequence, bg_table);
-                    arraylst_add(hash_lookup_str(eliminate_repeat_str, bg_table), bg_seqs);
-                  } else {
-                    // call free statements
-                  }
-                } else {
-                  arraylst_add(newsequence, bg_seqs);
-                }
-              }
+              add_kmer_to_sequence_list(&bg_seq_table, &bg_seq_list, protein, k, options);
             }
           }
         }
       }
-      modinfo->bg_seq_table = bg_table;
-      modinfo->bg_seq_list = bg_seqs;
     }
   }
 }
