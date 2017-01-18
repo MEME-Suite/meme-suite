@@ -146,7 +146,7 @@ SAMPLE *get_sample_by_name(
 /**********************************************************************/
 DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
-  ALPH_T *alph,		/* alphabet used in sequences */
+  ALPH_T *alph,			/* alphabet used in sequences */
   BOOLEAN use_comp,		/* use complementary strands, too */
   BOOLEAN ignore_dup 		// allow duplicate names
 )
@@ -159,11 +159,12 @@ DATASET *read_seq_file(
   BOOLEAN error=FALSE;		/* none yet */
 
   /* create a hash table of sequence names */
-  if (!ht_seq_names) ht_seq_names = hash_create(DATA_HASH_SIZE);
+  if (!ht_seq_names) ht_seq_names = hash_create(DATA_HASH_SIZE, NULL);
 
   /* create a dataset */
   DATASET *dataset = (DATASET *) mymalloc(sizeof(DATASET));
   dataset->alph = alph_hold(alph);
+  dataset->invcomp = use_comp;
   dataset->psp_w = 0;			// indicates no PSP was read
   dataset->log_psp_w = 0;		// so log_psp will get initialized
   dataset->samples = NULL;		/* no samples */
@@ -174,6 +175,7 @@ DATASET *read_seq_file(
   /* initialize maximum length of sequences */
   dataset->max_slength = 0;
   dataset->min_slength = 10000000;
+
 
   /* open data file */
   FILE *data_file;			/* file pointer */
@@ -327,7 +329,7 @@ void shuffle_dataset_order(
 /*
 	add_control_samples
 
-	Add ctfrac fraction of the provided control samples 
+	Add hsfrac fraction of the provided control samples 
 	to groups 1 and 2, split evenly.
 
 	Do not free the control dataset after calling this.
@@ -421,6 +423,7 @@ static void parse_sequence_weights(
   	Calculate the prior residue frequencies and entropies 
      	and |D|, size of the dataset
   	tlb; 5/9/97 wgt_total_res and weighted res_freq
+  	tlb; 12-Jan-2017 make wgt_total_res non-ambiguous only
 */
 /**********************************************************************/
 void set_database_freq_and_entropy(
@@ -443,8 +446,10 @@ void set_database_freq_and_entropy(
     long slen = dataset->samples[i]->length;
     double sw = dataset->samples[i]->sw = (n_wgts > i ? seq_weights[i] : 1);
     dataset->total_res += slen;
-    dataset->wgt_total_res += slen*sw;
+    //dataset->wgt_total_res += slen*sw;
+    double core_count = 0;			// number of non-ambigs in sequence
     for (j=0; j < alph_size_core(alph); j++) {
+      core_count += dataset->samples[i]->counts[j];
       if (use_comp) { 			/* using complementary strand as well */
         dataset->res_freq[j] += sw * dataset->samples[i]->counts[j]/2.0;
         dataset->res_freq[alph_complement(alph, j)] +=
@@ -453,11 +458,13 @@ void set_database_freq_and_entropy(
         dataset->res_freq[j] += sw * dataset->samples[i]->counts[j];
       }
     }
+    dataset->wgt_total_res += sw * core_count;	// weighted non-ambigs in dataset
   }
   /* convert counts to frequencies */
   for (i=0; i < alph_size_core(alph); i++) {
     dataset->res_freq[i] /= dataset->wgt_total_res;
   }
+//fprintf(stderr, "wgt_total_res %f\n", dataset->wgt_total_res); exit(1);
 } // set_database_freq_and_entropy
 
 /**********************************************************************/
@@ -693,13 +700,10 @@ static SAMPLE *create_sample(
 
   /* set up array to hold character counts and get character counts */
   new1->counts = (double *) calloc(alph_size_core(alph), sizeof(double));
-  double f = 1.0 / alph_size_core(alph); // uniform frequency
   for (i=0; i<length; i++) {
     int e = new1->res[i];
     if (e != alph_wild(alph)) { // normal letter
       new1->counts[e]++;
-    } else { // wildcard
-      for (j = 0; j < alph_size_core(alph); j++) new1->counts[j] += f;
     }
   }
 

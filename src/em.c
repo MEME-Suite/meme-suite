@@ -34,7 +34,8 @@ static bool check_convergence(
 void em(
   MODEL *model,                 // the model 
   DATASET *dataset,             // the dataset 
-  DATASET *neg_dataset          // the control dataset
+  DATASET *neg_dataset,         // the control dataset
+  S_POINT *s_point              // starting point in case EM wanders
 )
 {
   MOTYPE mtype = model->mtype;                 // type of model 
@@ -142,6 +143,43 @@ void em(
 
   // Discretize
   (void) discretize(model, dataset, neg_dataset, E_STEP);            
+
+  // Check that EM didn't wander off; starting point should be among sites.
+  // FIXME: Test if Classic would be improved by this step as well.
+  if (dataset->objfun != Classic && s_point) {
+    int iseq = s_point->iseq;
+    int ioff = s_point->iseq;
+    int imotif = model->imotif;
+    BOOLEAN start_in_motif = FALSE;
+    BOOLEAN cons_given = iseq < 0;		// true if -cons was given
+    int w = cons_given ? strlen(s_point->cons0) : 0;
+    int i;
+    for (i=0; i<model->nsites; i++) {
+      if (cons_given) {
+        // Check if start word matches a site.
+        iseq = model->maxima[i].x;
+        ioff = model->maxima[i].y;
+//FIXME: handle wild cards
+        if (!strncmp(s_point->cons0, dataset->samples[iseq]->seq+ioff, w)) {
+	  start_in_motif = TRUE;
+	  break;
+        }
+      } else {
+        // Check if start position is one of sites.
+	if (model->maxima[i].x == iseq && model->maxima[i].y == ioff) {
+	  start_in_motif = TRUE;
+	  break;
+	}
+      }
+    }
+    if (!start_in_motif) {		// EM wandered off)
+      fprintf(stderr, "EM wandered--using starting point as motif (w0 %d w %d)\n", s_point->w0, model->w);
+      // Reinitialize the model from the starting point.
+      init_model(s_point, model, dataset, imotif);
+      // Discretize the starting point.
+      (void) discretize(model, dataset, neg_dataset, E_STEP);            
+    }
+  }
 
   /* Run 1 m_step, get relative entropy.  
      Include only group 0 primary samples in this final M_STEP if doing NZ.

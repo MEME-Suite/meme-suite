@@ -24,8 +24,6 @@
 #include <assert.h>
 #include <math.h> // For the "log" function; temporary.
 
-#define trace(Y)     fprintf(stderr,Y)
-
 /* minimum probability of NOT overlapping a previous site for starting points */
 #define MIN_NOT_O .1
 
@@ -34,6 +32,10 @@
 #define LOG_THETAG_TYPE(V)		int *V[MAXSITE]
 
 /* local functions */
+static int maxima_compare(
+  const void *v1,
+  const void *v2
+);
 static void next_pY(
   DATASET *dataset,			/* the dataset */
   LOG_THETAG_TYPE(theta_1),		/* integer log theta_1 */
@@ -93,7 +95,8 @@ static int local_max(
 /**********************************************************************/
 void subseq7(
   MODEL *model,			// the model
-  DATASET *dataset,		/* the dataset */
+  DATASET *primary,		/* the primary sequences */
+  DATASET *control,		/* the control sequences */
   int w,			// w to use
   int n_nsites0,		/* number of nsites0 values to try */
   S_POINT s_points[],           /* array of starting points: 1 per nsites0 */
@@ -103,16 +106,17 @@ void subseq7(
 {
   MOTYPE mtype = model->mtype;		/* type of model */
   BOOLEAN ic = model->invcomp;		/* use reverse complement strand of DNA, too */
-  THETA map = dataset->map;		/* freq x letter map */
+  THETA map = primary->map;		/* freq x letter map */
   LOG_THETA_TYPE(ltheta);		/* integer encoded log theta */
   int iseq, ioff;
-  int n_samples = dataset->n_samples;	/* number of samples in dataset */
-  SAMPLE **samples = dataset->samples;	/* samples in dataset */
+  int n_samples = primary->n_samples;	/* number of primary sequences */
+  SAMPLE **samples = primary->samples;	/* primary sequences */
   int n_starts = 0;			/* number of sampled start subseq */
-  int n_maxima = ps(dataset, w);	/* upper bound on # maxima */
-  /* the local maxima positions */
-  P_PROB maxima = (P_PROB) mymalloc(n_maxima * sizeof(p_prob));
-  int lmap[MAXALPH][MAXALPH];	/* consensus letter vs. log frequency matrix */
+  /* the local maxima positions are stored in MODEL */
+  int n_pos_maxima = ps(primary, w);	/* upper bound on # primary maxima */
+  int n_neg_maxima = control ? ps(control, w) : 0;	/* upper bound on # control maxima */
+  Resize(model->maxima, n_pos_maxima + n_neg_maxima, p_prob);
+  int lmap[MAXALPH][MAXALPH];		/* consensus letter vs. log frequency matrix */
   double col_scores[MAXSITE];		/* not used */
 #ifdef PARALLEL
   int start_seq, start_off=0, end_seq, end_off=0;
@@ -126,27 +130,28 @@ void subseq7(
     assert(n_nsites0 == 1);
   }
 
-  convert_to_lmap(map, lmap, dataset->alph);
+  convert_to_lmap(map, lmap, primary->alph);
 
   if (TRACE) { printf("w= %d\n", w); }
 
   /* get the probability that a site starting at position x_ij would
      NOT overlap a previously found motif.
   */
-  get_not_o(dataset, w);
+  get_not_o(primary, w);
+  if (control) get_not_o(control, w);
 
   // Set up log_not_o: log_not_o[site] is:
   // log ( Pr(site not overlapped) * scaled_to_one_Pr(site) )
   if (model->mtype != Tcm) {
-    add_psp_to_log_not_o(dataset, w, model->invcomp, model->mtype);
+    add_psp_to_log_not_o(primary, w, model->invcomp, model->mtype);
   }
 
-  /* score all the sampled positions saving the best position for
-     each value of NSITES0 */
+  /* score all the sampled positions in the primary sequences, 
+    saving the best position for each value of NSITES0 */
 #ifdef PARALLEL
   /* Retrieve the previously-calculated starting and ending points. */
   get_start_n_end(&start_seq, &start_off, &end_seq, &end_off);
-  /* Divide the various samples among processors. */
+  /* Divide the primary sequences among processors. */
   for (iseq = start_seq; iseq <= end_seq; iseq++) { /* sequence */
 #else /* not PARALLEL */
   for (iseq = 0; iseq < n_samples; iseq++) {	/* sequence */
@@ -160,8 +165,8 @@ void subseq7(
     int max_off, init_off;
 
     if (lseq < w) continue;				/* shorter than motif */
-    skip_group_if_required(dataset, s, iseq);		// don't score holdout groups
-    if (iseq > dataset->last_seed_seq) break;		// limit seed words
+    skip_group_if_required(primary, s, iseq);		// don't score holdout groups
+    if (iseq > primary->last_seed_seq) break;		// limit seed words
 
 #ifdef PARALLEL
     if (mpMyID() == 0)
@@ -190,25 +195,30 @@ void subseq7(
     */
     BOOLEAN new_seq = TRUE;
     for (ioff = init_off; ioff <= max_off; ioff++) {/* subsequence */ 
-      if (iseq == dataset->last_seed_seq && ioff > dataset->last_seed_pos) break; // limit seed words
-      skip_region_if_required(dataset, ioff, new_seq);	// Skip non-scored sequence regions.
+      if (iseq == primary->last_seed_seq && ioff > primary->last_seed_pos) break; // limit seed words
+      skip_region_if_required(primary, ioff, new_seq);	// Skip non-scored sequence regions.
 
       /* warning: always do the next step; don't ever
          "continue" or the value of pY will not be correct since
          it is computed based the previous value 
       */
 
-      /* convert subsequence in dataset to starting point for EM */
+      /* convert subsequence in primary to starting point for EM */
       init_theta_1(w, res+ioff, &ltheta[1][0], lmap);
 
       if (new_seq) { 			/* new sequence */
 
         /* Compute p(Y_ij | theta_1^0) */
         if (!ic) {
-          get_pY(dataset, &ltheta[1][0], w, 0);
+          get_pY(primary, &ltheta[1][0], w, 0);
+          if (control) get_pY(control, &ltheta[1][0], w, 0);
         } else {
-          get_pY(dataset, &ltheta[1][0], w, 1);
-          get_pY(dataset, &ltheta[1][0], w, 2);
+          get_pY(primary, &ltheta[1][0], w, 1);
+          get_pY(primary, &ltheta[1][0], w, 2);
+          if (control) {
+	    get_pY(control, &ltheta[1][0], w, 1);
+	    get_pY(control, &ltheta[1][0], w, 2);
+          }
         }
         new_seq = FALSE;
 
@@ -219,25 +229,53 @@ void subseq7(
 
         /* compute p(Y_ij | theta_1^k) */
         if (!ic) {
-          next_pY(dataset, &ltheta[1][0], w, &ltheta[0][0][0], 0);
+          next_pY(primary, &ltheta[1][0], w, &ltheta[0][0][0], 0);
+          if (control) next_pY(control, &ltheta[1][0], w, &ltheta[0][0][0], 0);
         } else {
-          next_pY(dataset, &ltheta[1][0], w, &ltheta[0][0][0], 1);
-          next_pY(dataset, &ltheta[1][0], w, &ltheta[0][0][0], 2);
+          next_pY(primary, &ltheta[1][0], w, &ltheta[0][0][0], 1);
+          next_pY(primary, &ltheta[1][0], w, &ltheta[0][0][0], 2);
+          if (control) {
+	    next_pY(control, &ltheta[1][0], w, &ltheta[0][0][0], 1);
+	    next_pY(control, &ltheta[1][0], w, &ltheta[0][0][0], 2);
+          }
         }
       } /* same sequence */
 
-      /* skip if there is a high probability that this subsequence
+      /* skip this starting point candidate if there is a high probability that this subsequence
          is part of a site which has already been found 
       */
       if (not_o[ioff] < MIN_NOT_O) continue;
 
       // Put highest pY into first scratch array if using both DNA strands:
-//printf("%d %d combine_strands... ", iseq, ioff);
-      if (ic) combine_strands(dataset, w);
-//printf("DONE\n");
+      if (ic) {
+        combine_strands(primary, w);
+        if (control) combine_strands(control, w);
+      }
 
       /* get a sorted list of the maxima of pY */
-      n_maxima = get_max(mtype, dataset, FALSE, w, maxima, ic, TRUE);
+      if (! control) {
+        n_pos_maxima = get_max(mtype, primary, FALSE, w, 0, model->maxima, ic, TRUE);
+      } else {
+        set_seq_groups_to_include(control, TRUE, FALSE, FALSE);
+        n_pos_maxima = get_max(mtype, primary, FALSE, w, 0, model->maxima, ic, FALSE);
+        int n_maxima = get_max(mtype, control, TRUE, w, n_pos_maxima, model->maxima, ic, FALSE);
+        restore_seq_groups_to_include(control);
+        n_neg_maxima = n_maxima - n_pos_maxima;
+	// Sort primary and control maxima together.
+	qsort((char *) model->maxima, n_maxima, sizeof(p_prob), maxima_compare);
+	// Set the ranks of the positive maxima and remove the control maxima if any
+        int i, j;
+	for (i=j=0; i<n_maxima; i++) {
+	  if (! model->maxima[i].negative) {
+	    //FIXME
+	    //fprintf(stdout, "maxima: np %d nn %d i %d %s %s %d score %g\n", n_pos_maxima, n_neg_maxima, i, model->maxima[i].negative?"neg":"pos", primary->samples[model->maxima[i].x]->sample_name, model->maxima[i].y, INT_DELOG(model->maxima[i].prob));
+	    int rank = i+1;
+	    model->maxima[i].rank = rank;
+	    model->maxima[i].ranksum = (j==0) ? rank : model->maxima[j-1].ranksum + rank;
+	    model->maxima[j++] = model->maxima[i];
+	  } // positive
+	} // maxima
+      }
 
       /* "fake out" align_top_subsequences by setting each of the scores in
          the s_points objects to LITTLE, thereby forcing
@@ -255,21 +293,22 @@ void subseq7(
       n_starts += align_top_subsequences(
         mtype,
         w,
-        dataset,
+        primary,
         iseq,
         ioff, 
         res+ioff,
         name,
         n_nsites0,
-        n_maxima,
-        maxima,
+        n_pos_maxima,
+        n_neg_maxima,
+        model->maxima,
         col_scores,
         s_points
       );
 
       /* A string version of the current seed is required for updating the
          S_POINT heaps: */
-      str_seed = to_str_seed(dataset->alph, res+ioff, w);
+      str_seed = to_str_seed(primary->alph, res+ioff, w);
 
       /* For each of the S_POINT objects, add the current seed to that
          S_POINT'S heap.
@@ -281,7 +320,6 @@ void subseq7(
       */
       hash_insert_str(str_seed, evaluated_seed_ht);
       update_s_point_heaps(s_points, str_seed, n_nsites0);
-
       myfree(str_seed);
     } /* subsequence */
   } /* sequence */
@@ -292,7 +330,7 @@ void subseq7(
 
   // Print the sites predicted using the seed after subsequence search, for
   // each of the starting points, if requested:
-  if (dataset->print_pred) {
+  if (primary->print_pred) {
     int sp_idx;
     for (sp_idx = 0; sp_idx < n_nsites0; sp_idx++) {
       // Retrieve the best seed, from the heap:
@@ -308,12 +346,12 @@ void subseq7(
         int nsites0 = s_points[sp_idx].nsites0;
         fprintf(stdout,
                 "PREDICTED SITES AFTER SUBSEQUENCE SEARCH WITH W = %i "
-                "NSITES = %i MOTIF = %i\n", w, nsites0, dataset->imotif);
-        int n_maxima = ps(dataset, w); // upper bound on number of maxima
+                "NSITES = %i MOTIF = %i\n", w, nsites0, primary->imotif);
+        int n_maxima = ps(primary, w); // upper bound on number of maxima
         P_PROB psites = (P_PROB) mymalloc(n_maxima * sizeof(p_prob));
         n_maxima = get_pred_sites(psites, mtype, w, seed, ltheta[1], lmap,
-                                  dataset, ic);
-        print_site_array(psites, nsites0, stdout, w, dataset);
+                                  primary, ic);
+        print_site_array(psites, nsites0, stdout, w, primary);
         myfree(psites);
       } // get_num_nodes > 0
     } //sp_idx
@@ -323,7 +361,6 @@ void subseq7(
     printf("Tested %d possible starts...\n", n_starts);
   }
 
-  myfree(maxima);
 } // subseq7
 
 
@@ -381,9 +418,12 @@ static void next_pY(
 /*
 	get_max
 
-	Find the erased maxima of pY.  
+	Find the erased maxima of pY.
 	If add_psp_to_log_not_o() has been called, "erasing" includes
 	the scaled_to_one PSP.
+
+	If n_maxima is > 0, the maxima are added to maxima array
+	after the existing ones, and n_maxima is updated.
 
 	Returns the length of the (sorted) list of maxima.
 
@@ -397,18 +437,18 @@ int get_max(
   DATASET *dataset,	/* the dataset */
   BOOLEAN negative,	// control dataset?
   int w,		/* width of sites */ 
+  int n_maxima,		// number of maxima already in array
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
   BOOLEAN ic, 		/* use reverse complement, too */
   BOOLEAN sort		/* sort the maxima */
 )
 {
-  int n_maxima;
 
   /* find the maxima */
   if (mtype == Oops || mtype == Zoops) {
-    n_maxima = global_max(dataset, negative, w, maxima, ic);
+    n_maxima += global_max(dataset, negative, w, maxima+n_maxima, ic);
   } else {
-    n_maxima = local_max(dataset, negative, w, maxima, ic);
+    n_maxima += local_max(dataset, negative, w, maxima+n_maxima, ic);
   }
 
   /* sort the local maxima of pY[1] */
@@ -547,6 +587,36 @@ static int local_max(
   return n_maxima;
 } /* local_max */
 
+/***********************************************************************/
+/*
+        maxima_compare
+
+        Compare maxima based on "prob".
+        Return >0 if second has the higher probability, then
+        >0 if second is a control and first is a positive, then
+        >0 if second has larger X, then
+        >0 if second has larger Y.
+*/
+/***********************************************************************/
+static int maxima_compare(
+  const void *v1,
+  const void *v2
+)
+{
+  const struct p_prob *s1 = (const struct p_prob *) v1;
+  const struct p_prob *s2 = (const struct p_prob *) v2;
+
+  if (s1->prob != s2->prob) {
+    return(s2->prob > s1->prob ? +1 : -1);
+  } else if (s1->negative != s2->negative) {
+    return(s2->negative ? +1 : -1);
+  } else if (s1->x != s2->x) {
+    return(s2->x - s1->x);
+  } else {
+    return(s2->y - s1->y);
+  }
+} // maxima_compare
+
 /**********************************************************************/
 /*
         pY_compare
@@ -600,19 +670,23 @@ static void init_theta_1(
 /*
 	align_top_subsequences
 
-     	Align the top nsites0 subsequences for each value
-	of nsites0 and save the alignments with the lowest
-        product of p-values of log likelihood ratio (classic)
-        or highest LLR (non-classic) of the columns.
-	Saves LLR or (-log_pop if classic and not use_llr) 
-        as the score for the start.
+	Determine the score for each of the nsites0 values
+	given in the s_points array, given a sorted array of 
+	labeled "maxima". 
 
-	If objective function is central enrichment (CE)
-        the objective function is number of times the top nsites0 
-	sites are in the central region.
-	If objective function is central distance (CD)
-	the objective function is the average distance from the center 
-	of the top nsites0 sites.
+	Sets the score field in each starting point object.
+
+	The scoring method depends on the objective function:
+	  Classic--
+	    -log product of p-values (default) or LLR of the first nsites0 sites.
+	  DE / SmHG --
+	    Ignores nsites0 and finds the the value of nsites
+	    that maximizes minus the p-value of the Fisher exact test.
+	    Sets the best value of nsites0 in the starting point object.
+	  CE --
+            the number of times the top nsites0 sites are in the central region
+	  CD --
+	    the average distance from the center of the top nsites0 sites
 
 	Returns number of values of nsites0 tried.
 */ 
@@ -626,7 +700,8 @@ int align_top_subsequences(
   uint8_t *eseq,			/* integer encoded subsequence */
   char *name,				/* name of sequence */
   int n_nsites0,			/* number of nsites0 values to try */
-  int n_maxima,				/* number of local maxima */
+  int n_pos_maxima,			/* number of local maxima in primary sequences*/
+  int n_neg_maxima,			/* number of local maxima in control sequences*/
   P_PROB maxima,			/* sorted local maxima indices */
   double *col_scores,			/* column scores for last start point */
   S_POINT s_points[]			/* array of starting points */
@@ -644,7 +719,6 @@ int align_top_subsequences(
   double score;				/* score for start */
   OBJTYPE objfun = dataset->objfun;	// objective function
 
-
   /* initialize letter counts to 0 */
   wN = 0;				/* weighted number of sites */
   for (i=0; i<w; i++) 
@@ -655,13 +729,14 @@ int align_top_subsequences(
   double in_region = 0;				// weighted sum of sites in central region
 
   /* calculate the objective function for the top nsite0 probability positions 
+     Note: for CV and SmHG there is just one SP and nsites0=0 so this loop is skipped.
   */
   double loglike0 = 0;			// probability of sites given (higher-order) background model
   for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
 
     /* don't score this start if not enough maxima found */
     nsites0 = (int) s_points[i_nsites0].nsites0;	/* round down */
-    if (n_maxima < nsites0) {
+    if (n_pos_maxima < nsites0) {
       continue;
     }
     n_starts++;					/* number of nsites0 tried */
@@ -767,7 +842,33 @@ int align_top_subsequences(
 
       // CD objfun: replace score with (weighted) mean of site distance from center of sequence.
       // CE objfun: replace score with (weighted) number of sites in the central region.
-      if (objfun == CD) {
+      if (objfun == CV || objfun == SmHG) {
+        double log_pv, llr, thresh_out;
+        MODEL dummy_model; dummy_model.mtype = mtype;
+//FIXME
+	//char seq[MAXSITE+1];
+        //for (i = 0; i < w; i++) {
+        //  seq[i] = alph_char(dataset->alph, eseq[i]);
+        //}
+        //seq[i] = '\0';
+	//fprintf(stdout, "subseq7: calling get_best_nsites: %s\n", seq);
+        int nsites = get_best_nsites(&dummy_model, dataset, dataset->min_nsites, dataset->max_nsites,
+          w, n_pos_maxima, n_neg_maxima, maxima, col_scores, &log_pv, &log_pv, &llr, &thresh_out);
+        s_points[i_nsites0].nsites0 = nsites;
+        // Compute the weighted number of sites.
+        wN = 0;
+        for (int k=0; k<nsites; k++) {
+          SAMPLE *s = samples[maxima[k].x];		/* sequence */
+          int y = maxima[k].y;				/* position of site */
+	  // FIXME: We are assumming that priors are always symmetrical here.
+          double sw = s->sw;			/* sequence weight */
+	  double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
+	  wN += esw;				/* total sequence wgt */
+        }
+        score = log_pv;					// small is good
+	//FIXME
+	//fprintf(stdout, "subseq7: pv %g llr %f thresh %f nsites %d\n", exp(log_pv), llr, thresh_out, nsites);
+      } else if (objfun == CD) {
         score = wN ? dist_sum/wN : dist_sum;		// small is good
       } if (objfun == CE) {
         score = -in_region;				// small is good
@@ -784,12 +885,12 @@ int align_top_subsequences(
           }
           seq[i] = '\0';
 	  fprintf(stdout, 
-	    "( %3d %3d ) ( %*.*s ) %.*s score %.2f nsites0 %6d\n",
-	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -score, nsites0);
+	    "( %3d %3d ) ( %*.*s ) %.*s score %.2f wN %.1f nsites0 %6.0f\n",
+	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -score, wN, s_points[i_nsites0].nsites0);
 	} else {
 	  fprintf(stdout, 
-	    "l_off %3d w %d score %.2f nsites0 %6d\n",
-	    iseq, w, -score, nsites0);
+	    "l_off %3d w %d score %.2f nsites0 %6.0f\n",
+	    iseq, w, -score, s_points[i_nsites0].nsites0);
 	}
       }
 

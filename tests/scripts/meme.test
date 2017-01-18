@@ -9,7 +9,8 @@ if (&is_comprehensive()) {
 my @models = ('oops', 'zoops', 'tcm');
 my %params = (
   'crp0' => ['-dna', '-revcomp'], 
-  'INO_up800' => ['-dna', '-revcomp', '-bfile', catfile('common', 'yeast.nc.6.freq'), '-x_branch'],
+  #'INO_up800' => ['-dna', '-revcomp', '-bfile', catfile('common', 'yeast.nc.6.freq'), '-x_branch'],
+  'INO_up800' => ['-dna', '-revcomp', '-bfile', catfile('common', 'yeast.nc.6.freq')],
   'farntrans5' => ['-protein'], 'lipocalin' => ['-protein'], 'adh' => ['-protein']
 );
 my %obj_params = (

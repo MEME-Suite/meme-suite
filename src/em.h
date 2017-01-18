@@ -16,7 +16,8 @@
 extern void em(
   MODEL *model,			/* the model */
   DATASET *dataset, 		/* the dataset */
-  DATASET *neg_dataset 		/* the control dataset */
+  DATASET *neg_dataset,		/* the control dataset */
+  S_POINT *s_point		// starting point in case EM wanders
 );
 extern void m_step(
   MODEL *model,			/* the model */

@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.2 (Release date: Thu Oct 20 11:38:46 2016 -0700)
+MEME version 4.11.2 (Release date: Thu Sep 03 15:00:54 2015 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= common/lipocalin.s
+PRIMARY SEQUENCES= common/lipocalin.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -46,16 +46,15 @@ problem with the MEME software.
 command: meme common/lipocalin.s -oc results/meme15 -mod tcm -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
-objective function=  E-value of product of p-values
+objective function:           em=       E-value of product of p-values
+                              starts=   E-value of product of p-values
 width:  minw=            8    maxw=           50
-width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       25    wnsites=       0.8
 theta:  spmap=         pam    spfuzz=        120
-global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=            4515    maxiter=        50
         distance=    1e-05
-data:   n=             903    N=               5    shuffle=        -1
-
+trim:   wg=             11    ws=              1    endgaps=       yes
+data:   n=             903    N=               5
 sample: seed=            0    hsfrac=          0    maxwords=       -1
         maxsize=    100000    csites=       1000
 Dirichlet mixture priors file: prior30.plib
@@ -63,10 +62,11 @@ Letter frequencies in dataset:
 A 0.072 C 0.029 D 0.069 E 0.078 F 0.043 G 0.058 H 0.025 I 0.048 K 0.086 
 L 0.087 M 0.018 N 0.053 P 0.032 Q 0.029 R 0.031 S 0.059 T 0.048 V 0.070 
 W 0.017 Y 0.050 
-Background letter frequencies (from dataset with add-one prior applied):
+Background letter frequencies (from file dataset with add-one prior applied):
 A 0.072 C 0.029 D 0.068 E 0.077 F 0.043 G 0.057 H 0.026 I 0.048 K 0.086 
 L 0.087 M 0.018 N 0.053 P 0.033 Q 0.029 R 0.031 S 0.059 T 0.048 V 0.069 
 W 0.017 Y 0.050 
+Background model order: 0
 ********************************************************************************
 
 
@@ -224,7 +224,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  0.76 secs.
+Time  0.84 secs.
 
 ********************************************************************************
 
@@ -408,7 +408,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  1.50 secs.
+Time  1.37 secs.
 
 ********************************************************************************
 
@@ -436,6 +436,6 @@ MUP2_MOUSE                       5.12e-02  180
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: fos-sciit-102
+CPU: unknown
 
 ********************************************************************************

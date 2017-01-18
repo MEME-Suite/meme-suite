@@ -78,10 +78,6 @@
 extern double sqrt(double x);
 
 // local subroutines 
-static void erase(
-  DATASET *dataset, // the dataset 
-  MODEL *model // the model 
-);
 static bool save_candidate(
   MODEL *model, // final model 
   DATASET *dataset, // the dataset 
@@ -90,12 +86,6 @@ static bool save_candidate(
   double best_sig, // best significance 
   int best_w, // best width
   double best_llr // best motif LLR
-);
-static bool init_model(
-  S_POINT *s_point, // the starting point 
-  MODEL *model, // the model to intialize 
-  DATASET *dataset, // the dataset 
-  int imotif // motif number 
 );
 
 /*
@@ -227,14 +217,8 @@ int main(
       dataset->imotif = imotif;
     }
 
-    // known motif has been given 
-    if (dataset->nkmotifs > 0) {
-      model->min_w = model->max_w = dataset->motifs[imotif-1].width;
-      model->min_nsites = model->max_nsites = dataset->motifs[imotif-1].pos;
-    }
-
     // set up the array of starting points for EM 
-    s_points = get_starts(dataset, model, e_cons, &n_starts);
+    s_points = get_starts(dataset, neg_dataset, model, e_cons, &n_starts);
 
     // leave loop if no starts found 
     if (n_starts == 0) break;
@@ -273,7 +257,7 @@ int main(
       model->iter = 0;
 
       // Run EM from the starting model 
-      em(model, dataset, neg_dataset);
+      em(model, dataset, neg_dataset, s_point);
 
       // Keep track of the total number of EM iterations. 
       iter += model->iter;
@@ -577,112 +561,6 @@ int main(
 
   return (output_error ? 1 : 0);
 } // main 
-
-/**********************************************************************/
-/*
-        erase
-
-        For all models:
-          Reset the weights of the letters to probabilisticaly "erase"
-          the ones which occur in sites already found.
-
-*/
-/**********************************************************************/
-static void erase(
-  DATASET *dataset, // the dataset 
-  MODEL *model // the model 
-)
-{
-  int i, j, k;
-  int n_samples = dataset->n_samples; // number of sequences 
-  SAMPLE **samples = dataset->samples; // the sequences 
-  int w = model->w; // width of motif 
-  bool revcomp = model->invcomp;             // using both strands
-
-  /*
-    Set z from the maxima stored in the learned model.
-  */
-  set_z(model, dataset);
-
-  /*
-     z_ij is taken as the probability of a site occurring at i,j.
-     The probability of a position being in a site is taken
-     as the maximum of the z_ij for sites containing (overlapping) it.
-     w_ij is set to 1-max(z_ij) times its previous value which
-     reflects the independence assumption among motifs.
-  */
-  for (i=0; i<n_samples; i++)           { // sequence 
-    double *weights = samples[i]->weights; // w_ij 
-    int lseq = samples[i]->length; // seq length 
-    double *zi = samples[i]->z;                 // zi[j], j in [-lseq...+lseq]
-
-    if (lseq < w) continue; // sample too short for motif 
-
-    for (j=0; j<lseq; j++) { // position 
-      double max_z = 0.0;
-      // find largest probability that site overlaps this position 
-      for (k=MAX(0,j-w+1); k<=j && k<lseq-w+1; k++) {
-        int kk = k+1;                           // |Z_i| = kk
-        double z = revcomp ? MIN(1.0,Zi(-kk)+Zi(kk)) : Zi(kk);
-        max_z = MAX(max_z, z);
-      }
-      max_z = MIN(1.0, max_z); // fix roundoff errors 
-      // update the probability that position not in a site 
-      weights[j] *= 1.0 - max_z;
-    }
-  }
-
-  if (PRINT_W) print_wij(dataset);
-} // erase 
-
-/**********************************************************************/
-/*
-        init_model
-
-        Initialize a model from a starting point.
-
-        Returns false if starting point was not valid.
-*/
-/**********************************************************************/
-static bool init_model(
-  S_POINT *s_point, // the starting point 
-  MODEL *model, // the model to intialize 
-  DATASET *dataset, // the dataset 
-  int imotif // motif number 
-)
-{
-  int w0;
-
-  // skip if no good starting points found for w0, nsites0 
-  if (s_point->score == LITTLE) { return false; }
-
-  // initialize the new motif 
-  strcpy(model->cons0, s_point->cons0);
-  if (VERBOSE) { fprintf(stderr, "\nStarting point: %s\n", model->cons0); }
-  w0 = model->w = model->pw = s_point->w0;
-  init_theta(model->theta, s_point->e_cons0, w0, dataset->map, dataset->alph);
-
-  // initialize lambda 
-  model->lambda = MIN(s_point->nsites0/wps(dataset, w0), 1);
-  model->pal = dataset->pal;
-
-  // initialize prior estimate of number of sites 
-  model->psites = s_point->nsites0;
-
-  if (PRINTALL) {
-    printf("component %2d: lambda= %8.6f ps= %8.0f\n",
-      1, model->lambda, wps(dataset, w0));
-    print_theta(0, 2, model->nsites_dis, model->theta, model->w, 0, "",
-      dataset, stdout);
-  }
-
-  // init motif number 
-  model->imotif = imotif;
-  model->iseq = s_point->iseq;
-  model->ioff = s_point->ioff;
-
-  return true;
-} // init_model 
 
 /**********************************************************************/
 /*

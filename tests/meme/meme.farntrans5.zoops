@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.2 (Release date: Thu Oct 20 11:38:46 2016 -0700)
+MEME version 4.11.2 (Release date: Thu Sep 03 15:00:54 2015 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= common/farntrans5.s
+PRIMARY SEQUENCES= common/farntrans5.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -46,16 +46,15 @@ problem with the MEME software.
 command: meme common/farntrans5.s -oc results/meme11 -mod zoops -protein -nmotifs 2 -minw 8 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
-objective function=  E-value of product of p-values
+objective function:           em=       E-value of product of p-values
+                              starts=   E-value of product of p-values
 width:  minw=            8    maxw=           50
-width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=        5    wnsites=       0.8
 theta:  spmap=         pam    spfuzz=        120
-global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=       megap    b=            9500    maxiter=        50
         distance=    1e-05
-data:   n=            1900    N=               5    shuffle=        -1
-
+trim:   wg=             11    ws=              1    endgaps=       yes
+data:   n=            1900    N=               5
 sample: seed=            0    hsfrac=          0    maxwords=       -1
         maxsize=    100000    csites=       1000
 Dirichlet mixture priors file: prior30.plib
@@ -63,10 +62,11 @@ Letter frequencies in dataset:
 A 0.061 C 0.037 D 0.062 E 0.061 F 0.044 G 0.075 H 0.030 I 0.053 K 0.051 
 L 0.114 M 0.021 N 0.034 P 0.041 Q 0.038 R 0.041 S 0.078 T 0.046 V 0.057 
 W 0.018 Y 0.041 
-Background letter frequencies (from dataset with add-one prior applied):
+Background letter frequencies (from file dataset with add-one prior applied):
 A 0.061 C 0.037 D 0.061 E 0.060 F 0.044 G 0.075 H 0.030 I 0.053 K 0.051 
 L 0.113 M 0.021 N 0.034 P 0.041 Q 0.039 R 0.041 S 0.078 T 0.046 V 0.057 
 W 0.018 Y 0.041 
+Background model order: 0
 ********************************************************************************
 
 
@@ -214,7 +214,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 2.3e-030
 
 
 
-Time  0.54 secs.
+Time  0.58 secs.
 
 ********************************************************************************
 
@@ -420,7 +420,7 @@ GE[VI]D[TV]R[FGS][AISV][YF][CT]A[LAV][SA][AITV][AL][SAT][LI][LT][GN][IEK][LI][TD
 
 
 
-Time  1.10 secs.
+Time  1.12 secs.
 
 ********************************************************************************
 
@@ -453,6 +453,6 @@ CAL1_YEAST                       1.49e-18  212_[2(4.52e-06)]_11_[1(6.15e-20)]_\
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: fos-sciit-102
+CPU: unknown
 
 ********************************************************************************

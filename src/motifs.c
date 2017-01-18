@@ -79,7 +79,7 @@ int read_motifs (
   int seq_no = 0;                       /* number of sequences in dataset */
 
   /* create a hash table of sequence names */
-  ht_seq_names = hash_create(DATA_HASH_SIZE);
+  ht_seq_names = hash_create(DATA_HASH_SIZE, NULL);
 
   /* hash the names in the dataset 
      so that motif files can be checked for bad ones; column is set to 0 
@@ -157,7 +157,7 @@ int read_motifs (
   while ( (i = fscanf(fptr, " MOTIF %s %d", motif[nmotifs].name,
     &motif[nmotifs].width) ) == 2) {
     int seq, off;                       /* positon of positive occurrence */
-    motif[nmotifs].ht = hash_create(MOTIF_HASH_SIZE);
+    motif[nmotifs].ht = hash_create(MOTIF_HASH_SIZE, NULL);
 
     if (nmotifs == NMOTIFS) {
       fprintf(stderr, 

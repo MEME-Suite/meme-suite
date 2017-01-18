@@ -700,7 +700,8 @@ static void output_stats(FMKV_OPTIONS_T *opts, ALPH_T *alph, FMKV_STATS_T *stats
       continue;
     }
     for (len = 0; mapping[symi][len] != 0;) len++;
-    mapping[symi] == mm_realloc(mapping[symi], sizeof(int) * (len + 2));
+    //mapping[symi] == mm_realloc(mapping[symi], sizeof(int) * (len + 2));
+    mapping[symi] = mm_realloc(mapping[symi], sizeof(int) * (len + 2));
     mapping[symi][len] = i+1;
     mapping[symi][len+1] = 0;
   }

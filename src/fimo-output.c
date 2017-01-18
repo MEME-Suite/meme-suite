@@ -36,7 +36,7 @@ void print_site_as_text(
   PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
   char *motif_name = get_pattern_name(pattern);
   char *seq_name = get_scanned_sequence_name(scanned_seq);
-  char *seq = get_matched_element_sequence(match);
+  char *seq = (char *) get_matched_element_sequence(match);
   int start = get_matched_element_start(match);
   int stop = get_matched_element_stop(match);
   if (stop < start) {

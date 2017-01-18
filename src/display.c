@@ -244,15 +244,6 @@ static void print_block_diagrams(
   double *pv[MAXG],   // p-value tables for each motif 
   FILE *outfile
 );
-static void print_pllr (
-  double pllr,       ///< LLR of the planted site alignment
-  FILE *outfile      ///< The stream for output
-);
-static void calc_pllr(
-  DATASET *data,     ///< The dataset of sequences containing the planted sites
-  MODEL *model       ///< The model resulting from meme. The length of the
-                     ///< planted sites is held here.
-);
 static char *get_regexp(
   MODEL *model,       // the model 
   DATASET *dataset,   // the dataset 
@@ -407,11 +398,6 @@ void print_results(
     fprintf(stdout, "FINAL MODEL SIGNIFICANCE = %f\n", sig);
   }
 
-  // Calculate the llr of the alignment of the planted sites:
-  if (dataset->print_pllr) {
-    calc_pllr(dataset, model);
-  }
-
   // get p-value and E-value of motif 
   exp10_logx(model->logpv/log(10.0), m1, e1, 1);
   exp10_logx(model->logev/log(10.0), m2, e2, 1);
@@ -542,11 +528,6 @@ void print_results(
     model->imotif, 1, model->nsites_dis, obs, w, model->logev,
     str_space, dataset, outfile
   );
-
-  // Print the LLR of the alignment of the planted sites, if required:
-  if (dataset->print_pllr) {
-    print_pllr(dataset->pllr, stdout);
-  }
 
   // print a regular expression corresponding to motif
   for (i=0; i<PAGEWIDTH; i++) {
@@ -1469,7 +1450,7 @@ void print_command_summary(
   fprintf(outfile,
     "nsites: minsites= %8g    maxsites= %8g    wnsites=  %8g\n"
     "theta:  spmap=    %8s    spfuzz=   %8g\n", 
-    model->min_nsites, model->max_nsites, dataset->wnsites,
+    dataset->min_nsites, dataset->max_nsites, dataset->wnsites,
     dataset->mapname, dataset->map_scale);
 
   // print global search parameters
@@ -1513,7 +1494,7 @@ void print_command_summary(
   fprintf(outfile,
     "sample: seed=     %8d    hsfrac=   %8g    maxwords= %8d\n"
     "        maxsize=  %8d    csites=   %8d\n",
-    dataset->seed, dataset->ctfrac, dataset->max_words, 
+    dataset->seed, dataset->hsfrac, dataset->max_words, 
     dataset->max_size, dataset->classic_max_nsites
   );
 
@@ -1928,7 +1909,7 @@ static void print_meme_model_xml(
     "<maxsites>%g</maxsites>\n"
     "<wnsites>%g</wnsites>\n"
     "<spmap>%s</spmap>\n",
-    model->min_nsites, model->max_nsites, dataset->wnsites,
+    dataset->min_nsites, dataset->max_nsites, dataset->wnsites,
     xmlify(dataset->mapname, b, false)
   );
   fprintf(
@@ -1949,7 +1930,7 @@ static void print_meme_model_xml(
     xmlify(dataset->priorname, b, false),
     dataset->beta, dataset->maxiter, dataset->distance,
     dataset->n_samples, dataset->total_res, dataset->seed, 
-    dataset->ctfrac, dataset->max_words, dataset->max_size,
+    dataset->hsfrac, dataset->max_words, dataset->max_size,
     dataset->classic_max_nsites
   );
   fprintf(outfile, "<strands>%s</strands>\n", 
@@ -2531,94 +2512,3 @@ static void align_sites(
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fprintf(outfile, "\n\n");
 
 } // align_sites 
-
-
-/**
- * print_pllr
- *
- * Prints the specified LLR value for the alignment of the planted sites.
- */
- 
-static void print_pllr (
-  double pllr,       ///< LLR of the planted site alignment
-  FILE *outfile      ///< The stream for output
-)
-{
-  fprintf(outfile, "\nPLANTED LLR = %0.4f\n", pllr);
-}
-
-
-/**
- * calc_pllr
- *
- * Compute the llr of the alignment of the planted sites. Stores the result
- * in dataset->pllr.
- */
-static void calc_pllr (
-  DATASET *dataset,  ///< The dataset of sequences containing the planted sites
-  MODEL *model       ///< The model resulting from meme. The length of the
-                     ///< planted sites is held here.
-)
-{
-  // Generate the "alignment" of planted sites:
-  int n_planted = dataset->n_samples;
-  P_PROB planted_sites = (P_PROB) mymalloc(n_planted * sizeof(p_prob));
-  int seq_idx;
-  for (seq_idx = 0; seq_idx < n_planted; seq_idx++) {
-    planted_sites[seq_idx].x = seq_idx;
-    
-    // Retrieve the expected position of the single site in the current seq:
-    SAMPLE *curr_seq = dataset->input_order[seq_idx];
-    char *descript = curr_seq->descript;
-    int kpos = get_first_siteloc(descript);
-
-    planted_sites[seq_idx].y = kpos;
-    planted_sites[seq_idx].ic = 0; // Fn currently only works without ic
-  }
-
-  // Use align_top_subsequences to calculate the LLR of that sequence alignment:
-  int iseq = -1;     // Dummy
-  int ioff = -1;     // Dummy
-  uint8_t *eseq = NULL; // Dummy
-  char *name = NULL; // Dummy
-  int n_nsites0 = 1; // The s_points array will be of length 1.
-  double col_scores[MAXSITE]; // Dummy
-  // An array of length 1, used simply to retrieve the desired score.
-  S_POINT s_points[1]; 
-  // Force align_top_subsequences to set the score of the s_point:
-  s_points[0].score = LITTLE;
-  // The number of sequences in the alignment also needs to be specified:
-  s_points[0].nsites0 = n_planted;
-  s_points[0].evaluate = true;
-  /* Use align_top_subsequences (with dummy arguments) to calculate desired
-   * score: */
-  MTYPE mtype = Oops;// There is one planted site in each sequence.
-  /* For the llr of the planted sites to be calculated, the user must have
-   * specified the length w of the planted sites:
-   */
-  assert(model->min_w == model->max_w);
-  int w = model->min_w;
-
-  // Ensure that LLR is used within ats():
-  bool orig_use_llr = dataset->use_llr;
-  dataset->use_llr = true;
-
-  align_top_subsequences(
-    mtype,
-    w,
-    dataset,
-    iseq,
-    ioff,
-    eseq,
-    name,
-    n_nsites0,
-    n_planted,
-    planted_sites,
-    col_scores,
-    s_points
-  );
-  dataset->use_llr = orig_use_llr;
-
-  double pllr = s_points[0].score;
-  dataset->pllr = pllr;
-} // calc_pllr

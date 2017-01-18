@@ -142,15 +142,15 @@ static inline double get_dtc_log_pv(
         best log e-value, its LLR and the best site threshold.
 */
 /***********************************************************************/
-static int get_best_nsites(
+int get_best_nsites(
   MODEL *model,					/* the model */
   DATASET *dataset,				/* the dataset */
   int min_nsites,				/* minimum sites */
   int max_nsites,				/* minimum sites */
-  int w, 	 				/* width of motif */
-  int n_maxima,					/* number of maxima */
-  int n_neg_maxima,				/* for use with ranks */
-  P_PROB maxima,				/* the maxima positions */
+  int w, 	 				/* width of motif; may differ in model */
+  int n_pos_maxima,				/* number of primary maxima in model */
+  int n_neg_maxima,				/* number of control maxima in model */
+  P_PROB maxima,				// sorted maxima
   double *col_scores,				/* column scores */
   double *best_log_pv,				/* best p-value */
   double *best_log_ev,				/* best E-value */
@@ -159,7 +159,6 @@ static int get_best_nsites(
 )
 {
   int i, j;
-  MOTYPE mtype = model->mtype;			/* type of model */
   int n_nsites; 				/* number of different nsites */
   int nsites;					/* number of sites */
   int best_nsites;				// best value of nsites
@@ -169,7 +168,7 @@ static int get_best_nsites(
   BOOLEAN use_sign = (dataset->test==mSN);
 
   // Return p-value = 1 if min_nsites too large.
-  if (min_nsites > n_maxima) {
+  if (min_nsites > n_pos_maxima) {
     *best_log_pv = *best_log_ev = *best_llr = 0;
     return min_nsites;
   }
@@ -180,12 +179,12 @@ static int get_best_nsites(
      the best significance. Note: this works for Classic etc. because
      all maxima ranks are set to -1.
   */
-  max_nsites = MIN(n_maxima, max_nsites);	
+  max_nsites = MIN(n_pos_maxima, max_nsites);	
   n_nsites = MAX(1, max_nsites-min_nsites+1);
   Resize(s_points, n_nsites, S_POINT);
   for(nsites=min_nsites, j=0; nsites<=max_nsites; nsites++) {
-    int rank = model->maxima[nsites-1].rank;	// maxima start at index 0
-    int next_rank = nsites<n_maxima ? model->maxima[nsites].rank : -1;
+    int rank = maxima[nsites-1].rank;	// maxima start at index 0
+    int next_rank = nsites<n_pos_maxima ? maxima[nsites].rank : -1;
     if (nsites == max_nsites || next_rank != rank+1) {
       s_points[j].nsites0 = nsites;	/* number of sites */
       s_points[j].score = LITTLE;	/* no score yet */
@@ -195,24 +194,28 @@ static int get_best_nsites(
   }
   n_nsites = j;
 
-  /* get the probability that a site starting at position x_ij would
-     NOT overlap a previously found motif; used in E_STEP.
-  */
-  get_not_o(dataset, model->w);
-
-  // TLB: Works better without the following line on Yeast examples.
-  //add_psp_to_log_not_o(dataset, model->w, model->invcomp, model->mtype);
-
-  /* 
-     align the top nsites sorted subsequences and compute the 
-     log_pop or LLR function on each alignment with nsites in [min_nsites,max_nsites]
-  */
   // NOTE: If not Classic, I think this call is only needed to get the LLR.
-  BOOLEAN orig_use_llr = dataset->use_llr;	// What to compute on alignment?
-  dataset->use_llr = FALSE;			// Causes log_pop to be used in Classic mode.
-  (void) align_top_subsequences(mtype, w, dataset, 0, 0, 0, 0, n_nsites, 
-    n_maxima, maxima, col_scores, s_points);
-  dataset->use_llr = orig_use_llr;		// Restore setting.
+  // FIXME: Don't call align... if called from align...!
+  if (objfun == Classic) {
+    /* get the probability that a site starting at position x_ij would
+       NOT overlap a previously found motif; used in E_STEP.
+    */
+    //get_not_o(dataset, model->w);
+    get_not_o(dataset, w);
+
+    // TLB: Works better without the following line on Yeast examples.
+    //add_psp_to_log_not_o(dataset, model->w, model->invcomp, model->mtype);
+
+    /* 
+       align the top nsites sorted subsequences and compute the 
+       log_pop or LLR function on each alignment with nsites in [min_nsites,max_nsites]
+    */
+    BOOLEAN orig_use_llr = dataset->use_llr;	// What to compute on alignment?
+    dataset->use_llr = FALSE;			// Causes log_pop to be used in Classic mode.
+    (void) align_top_subsequences(model->mtype, w, dataset, 0, 0, 0, 0, n_nsites, 
+      n_pos_maxima, 0, maxima, col_scores, s_points);
+    dataset->use_llr = orig_use_llr;		// Restore setting.
+  }
 
   // Set up parameters for CE (not really needed for CD).
   double ce_success_prob = 0;
@@ -224,8 +227,8 @@ static int get_best_nsites(
   }
 
   /* 
-     determine the significance of the score for each number of 
-     sites and chose the number of sites to minimize it 
+     Determine the significance of the score for each number of 
+     sites and chose the number of sites to minimize it.
   */
   *best_llr = -BIG;
   *best_log_ev = BIG;
@@ -240,7 +243,7 @@ static int get_best_nsites(
     double score = s_points[i].score;		/* Classic: -log_pop; Otherwise: LLR */
     int N = s_points[i].nsites0;
     double wN = s_points[i].wgt_nsites; 
-    double prob = model->maxima[N-1].prob;	// site probability score
+    double prob = maxima[N-1].prob;		// site probability score
     double log_pv, log_ev;
     if (objfun==Classic || objfun==NC) {	// Classic or NC
       wN = s_points[i].wgt_nsites; 
@@ -250,17 +253,17 @@ static int get_best_nsites(
     } else if (objfun == LL && n_neg_maxima == 0) { 	// Calc. p-value if there are negative maxima
       log_pv = log_ev = -score;			// -LLR
     } else if (objfun == CE || objfun == CD) {
-      wN = model->maxima[N-1].wN;
+      wN = maxima[N-1].wN;
       if (objfun == CD) {			// CD
         // Get p-value of average distance less than or equal to that observed.
-        double dtc = model->maxima[N-1].dist;
+        double dtc = maxima[N-1].dist;
         int slen = dataset->min_slength;		// All sequences should be same lenght for CE.
 	// FIXME: You could do the p_obs trick here, too, I think.
         log_pv = get_dtc_log_pv(dtc, wN, w, slen);
       } else {					// CE
 	// Sign test on the number of sites in the central region.
 	int n_trials = wN;				// Round down (weighted) rank.
-	int n_successes = model->maxima[N-1].in_region;	// Round down (weighted) number of sites in central region.
+	int n_successes = maxima[N-1].in_region;	// Round down (weighted) number of sites in central region.
 	double p_success = ce_success_prob;
         p_obs = (double) n_successes/n_trials;
 	log_pv = (p_obs > best_p_obs) ? log_betai(n_successes, n_trials - n_successes + 1, p_success) : 0;
@@ -270,9 +273,9 @@ static int get_best_nsites(
     } else {					// CV, SmHG, NZ
       if (model->mtype == Oops || use_ranksum) {
         // OOPS model uses ranksum test
-	int rank = model->maxima[N-1].rank;
-        double ta_obs = model->maxima[N-1].ranksum;// sum of positive ranks
-        int n = n_maxima + n_neg_maxima;
+	int rank = maxima[N-1].rank;
+        double ta_obs = maxima[N-1].ranksum;// sum of positive ranks
+        int n = n_pos_maxima + n_neg_maxima;
         int na = N;				// number of positives
         // Rank-sum test.
         RSR_T *r = ranksum_from_stats(n, na, ta_obs);
@@ -280,9 +283,9 @@ static int get_best_nsites(
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
       } else if (use_sign) {
-	int n_trials = model->maxima[N-1].rank;
+	int n_trials = maxima[N-1].rank;
 	int n_successes = N;
-        double p_success = ((double) n_maxima)/(n_maxima+n_neg_maxima);
+        double p_success = ((double) n_pos_maxima)/(n_pos_maxima+n_neg_maxima);
         p_obs = (double) n_successes/n_trials;
 	// Sign test.
         // Compute p-value only if p_obs is higher than for more sites.
@@ -291,16 +294,18 @@ static int get_best_nsites(
 	log_ev = log_pv;			// Not real E-value.
       } else {
 	// non-OOPS models use mHG unless mRS or mSN requested
-	int rank = model->maxima[N-1].rank;
-	int pos = n_maxima;
+	int rank = maxima[N-1].rank;
+	int pos = n_pos_maxima;
 	int neg = n_neg_maxima;
 	int pos_succ = N;
 	int neg_succ = rank - N;
-        double p_success = ((double) n_maxima)/(n_maxima+n_neg_maxima);
+        double p_success = ((double) n_pos_maxima)/(n_pos_maxima+n_neg_maxima);
         p_obs = (double) pos_succ/rank;
 	// Fisher Exact test.  Save time if it won't beat previous best threshold.
         // This optimization works because we are working backwards through ranks.
 	log_pv = (p_obs > best_p_obs) ? log_pv = getLogFETPvalue(pos_succ, pos, neg_succ, neg, FALSE) : 0;
+        // FIXME
+        //fprintf(stdout, "N %d rank %d pos_succ %d pos %d neg_succ %d neg %d p_obs %f best_p_obs %f pv %f\n", N, rank, pos_succ, pos, neg_succ, neg, p_obs, best_p_obs, exp(log_pv));
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
       }
@@ -503,7 +508,7 @@ static void sort_maxima(
   MODEL *model,				/* the model */
   DATASET *dataset,			/* the primary dataset */
   DATASET *control,			/* the control dataset */
-  int n_pos_maxima,			/* number of possible sites */
+  int n_pos_maxima,			/* number of possible primary sites */
   int n_neg_maxima			/* number of possible control sites */
 )
 {
@@ -696,7 +701,7 @@ static int estep_maxima_nsites(
   get_not_o(primary, model->w);
   model->ll = E_STEP(model, primary);		// set z using model
   set_pY(model->w, invcomp, pal, primary, 0);
-  n_pos_maxima = get_max(mtype, primary, FALSE, model->w, model->maxima, invcomp, FALSE);
+  n_pos_maxima = get_max(mtype, primary, FALSE, model->w, 0, model->maxima, invcomp, FALSE);
   restore_seq_groups_to_include(primary);
   restore_seq_regions_to_include(primary);
 
@@ -707,7 +712,8 @@ static int estep_maxima_nsites(
     get_not_o(control, model->w);		// Not set yet so initialize.
     E_STEP(model, control);
     set_pY(model->w, invcomp, pal, control, 0);
-    n_neg_maxima = get_max(mtype, control, TRUE, model->w, (model->maxima)+n_pos_maxima, invcomp, FALSE);
+    n_neg_maxima = get_max(mtype, control, TRUE, model->w, n_pos_maxima, model->maxima, invcomp, FALSE);
+    n_neg_maxima -= n_pos_maxima;
     restore_seq_groups_to_include(control);
     restore_seq_regions_to_include(control);
   }
@@ -780,8 +786,8 @@ static int classic_get_width_nsites_pvalue(
 {
   int i, w, ini_w, best_w, min_w, max_w, ma_w, ma_off;
   int n_maxima; 				/* number of possible sites */
-  int min_nsites = model->min_nsites;		/* minimum nsites */
-  int max_nsites = model->max_nsites;		/* maximum nsites */
+  int min_nsites = dataset->min_nsites;		/* minimum nsites */
+  int max_nsites = dataset->max_nsites;		/* maximum nsites */
   BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
@@ -805,7 +811,7 @@ static int classic_get_width_nsites_pvalue(
   //
   // Get the maxima.
   //
-  n_maxima = get_max(mtype, dataset, FALSE, model->w, model->maxima, invcomp, FALSE);
+  n_maxima = get_max(mtype, dataset, FALSE, model->w, 0, model->maxima, invcomp, FALSE);
 
   if (n_maxima < min_nsites) return 0; 		// Exit if not enough sites.
 
@@ -973,8 +979,8 @@ static int smhg_trim_motif(
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   ALPH_T *alph = dataset->alph;			// alphabet
   BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
-  int min_nsites = model->min_nsites;		/* minimum nsites */
-  int max_nsites = model->max_nsites;		/* maximum nsites */
+  int min_nsites = dataset->min_nsites;		/* minimum nsites */
+  int max_nsites = dataset->max_nsites;		/* maximum nsites */
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best E-value
 
@@ -1118,8 +1124,8 @@ static int greedy_trim_motif(
   OBJTYPE objfun = dataset->objfun;		// objective function
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
-  int min_nsites = model->min_nsites;		/* minimum nsites */
-  int max_nsites = model->max_nsites;		/* maximum nsites */
+  int min_nsites = dataset->min_nsites;		/* minimum nsites */
+  int max_nsites = dataset->max_nsites;		/* maximum nsites */
   ALPH_T *alph = dataset->alph;			// alphabet
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best p-value
@@ -1191,7 +1197,7 @@ static int greedy_trim_motif(
       thresh_in = -BIG;
       scale = (double) (dataset->n_group[0] + dataset->n_group[2])/dataset->n_group[0];
     } else if (objfun == CV) {
-      // Set parameters to score motif using mHG on group 1 (holdout 1) vs. control.
+      // Set parameters to score motif using mHG on group 1 (holdout 1) vs. control group 0.
       control = neg_dataset;
       p0=FALSE; p1=TRUE; p2=FALSE;
       c0=TRUE; c1=FALSE; c2=FALSE; 
@@ -1320,8 +1326,8 @@ static int get_width_nsites_pvalue(
   OBJTYPE objfun = dataset->objfun;		// objective function
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
-  int min_nsites = model->min_nsites;		/* minimum nsites */
-  int max_nsites = model->max_nsites;		/* maximum nsites */
+  int min_nsites = dataset->min_nsites;		/* minimum nsites */
+  int max_nsites = dataset->max_nsites;		/* maximum nsites */
   ALPH_T *alph = dataset->alph;			// alphabet
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best p-value
@@ -1341,7 +1347,7 @@ static int get_width_nsites_pvalue(
   if (objfun == SmHG) {
     best_start = smhg_trim_motif(model, dataset, neg_dataset, E_STEP, &best_threshold, &best_nsites);
     // Done if not using CV to get an unbiased p-value for SmHG.
-    if (dataset->ctfrac==0) return(best_start);
+    if (dataset->hsfrac==0) return(best_start);
   } else {
     best_start = greedy_trim_motif(model, dataset, neg_dataset, E_STEP, &best_threshold, &best_nsites);
   }
@@ -1358,14 +1364,14 @@ static int get_width_nsites_pvalue(
     thresh_in = best_threshold;
     scale = 1;
   } else if (objfun == CV) {
-    // Set up parameters to use the Fisher exact (or rank-sum) test on group 2 (holdout2) vs. control.
+    // Set up parameters to use the Fisher exact (or rank-sum) test on group 2 (holdout2) vs. control groups 1&2.
     control = neg_dataset;
     p0=FALSE; p1=FALSE; p2=TRUE;
     c0=FALSE; c1=TRUE; c2=TRUE;
     scale = (double) dataset->n_group[2]/dataset->n_samples;
     thresh_in = best_threshold;
   } else if (objfun == SmHG) {
-    // Set up parameters to use the Fisher exact (or rank-sum) test on groups 1&2 (holdout1+holdout2) vs. control.
+    // Set up parameters to use the Fisher exact (or rank-sum) test on groups 1&2 (holdout1+holdout2) vs. control groups 1&2.
     control = neg_dataset;
     p0=FALSE; p1=TRUE; p2=TRUE;
     c0=FALSE; c1=TRUE; c2=TRUE;
@@ -1374,7 +1380,7 @@ static int get_width_nsites_pvalue(
     // Fake out estep_maxima_nsites
     dataset->objfun = CV;
   } else if (objfun == LL) {
-    // Use FET (or RS) on primary vs. control.
+    // Use FET (or sign or RS) on primary vs. control.
     control = neg_dataset;
     p0=TRUE; p1=TRUE; p2=TRUE;
     c0=FALSE; c1=TRUE; c2=TRUE;

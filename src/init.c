@@ -65,7 +65,6 @@ static double distance = 1e-5; // squared euclidean distance for convergence
 static char *prior = NULL; // prior type input string 
 static double beta = -1; // scale factor for prior; defaults differ 
 static int nmotifs = 1; // number of motifs to find 
-static char *mfile = NULL; // name of known .motifs file
 static int maxiter = 50; // max number iterations of EM on best start 
 static double nsites = 0; // try one value of nsites0 only if > 0 
 static int min_nsites = 0; // minimum nsites0 to try 
@@ -94,170 +93,18 @@ static BOOLEAN w_branch = FALSE; // Controls whether width branching occurs
 static BOOLEAN print_heaps = FALSE; // Print heaps after branching rounds
 static BOOLEAN print_pred = FALSE; /* Print out the predicted sites after each
                                    round of MEME search (eg subsequence, EM) */
-static BOOLEAN print_pllr = FALSE;
 static BOOLEAN brief = FALSE;	// print seq lengths and sites in .txt output
  // print the LLR of the aligned planted sites
 static int bfactor = BFACTOR; // branching factor for branching search 
 static int maxsize= 100000; // dataset size limit 
 static int classic_max_nsites = 1000; // limit number of sites for Classic and NC
 static int seed = 0; // random number seed 
-static double ctfrac = -1; // fraction of control sequences to use 
+static double hsfrac = -1; // fraction of control sequences to use 
 static double cefrac = -1; // fraction of sequence length for central region
 static int kmer = 2; // size of kmer to preserve frequency of when shuffling 
 static double max_time = 0; // maximum allowed CPU time; ignore if 0 
 //FIXME: what should the default be?
 static int max_words = -1; // maximum number of words to test (no limit by default)
-
-/***************************************************************************/
-/*
-        init_meme_background
-
-        Read in the background Markov model (-bfile given), 
-	or estimate a higher-order model from the dataset (-markov_order given), 
-	or use the residue frequencies adjusted by add-one prior.
-
-        Precalculate the log cumulative background probabilities.
-
-        The log probability of any substring of any sequence will then
-        be accessible via:
-                Log_back(sample[i]->logcumback, j, w)
-        where j is the start of the length-w substring of sequence i.
-*/
-/***************************************************************************/
-static void init_meme_background (
-  char *bfile, // background model file 
-  BOOLEAN rc, // average reverse comps 
-  DATASET *dataset, // the dataset 
-  char *seqfile	// name of a sequence file (required)
-)
-{
-  int i, j;
-  SAMPLE **samples = dataset->samples; // the sequences 
-  int n_samples = dataset->n_samples; // # of sequences in dataset 
-  ARRAY_T *back; // freq. of tuples 
-  int order = markov_order; // (maximum) order of background model 
-  char *tmp_bfile = NULL;
-
-  // read in background Markov model or use dataset frequencies (0-order) 
-  if (bfile) {				// -bfile given
-    // read in background model
-    //order = -1; // get the highest order available
-    back = load_markov_model(dataset->alph, &order, bfile);
-  } else if (order != -1) {		// -markov_order given
-    char cmd[100]; 
-    char template[100]; sprintf(template, "/tmp/bfile.XXXXXX");
-    tmp_bfile = mktemp(template);
-    int argc = 0;
-    char *argv[20];
-    argv[argc++] = "fasta-get-markov";
-    argv[argc++] = "-m";
-    char order_str[10]; sprintf(order_str, "%d", order);
-    argv[argc++] = order_str;
-    argv[argc++] = "-pseudo";
-    argv[argc++] = "0.1";
-    if (alph_file) {
-      argv[argc++] = "-alph";
-      argv[argc++] = alph_file;
-    }
-    if (strcmp(alpha, "DNA") == 0) argv[argc++] = "-dna";
-    if (strcmp(alpha, "RNA") == 0) argv[argc++] = "-rna";
-    if (strcmp(alpha, "PROTEIN") == 0) argv[argc++] = "-protein";
-    if (! rc) argv[argc++] = "-norc";
-    argv[argc++] = "-nosummary";
-    argv[argc++] = seqfile;
-    argv[argc++] = tmp_bfile;
-    fasta_get_markov(argc, argv);
-    //sprintf(cmd, "echo tmp_bfile=%s; cat %s\n", tmp_bfile, tmp_bfile); system(cmd);
-    back = load_markov_model(dataset->alph, &order, tmp_bfile);
-    sprintf(cmd, "rm -f %s\n", tmp_bfile); system(cmd);
-  } else {			// not -bfile and not -markov_order (old way)
-    // use dataset frequencies + 1 as background model
-    double *res_freq, wtr;
-    int alen_core;
-    res_freq = dataset->res_freq; // weighted residue freq 
-    wtr = dataset->wgt_total_res; // weighted residue count 
-    alen_core = alph_size_core(dataset->alph);
-    order = 0;
-    back = allocate_array(alen_core);
-    for (i = 0; i < alen_core; i++) {
-      // adjust residue frequencies with add-one prior to avoid 0s
-      // and round to avoid system dependencies
-      //set_array_item(i, (((res_freq[i] * wtr) + 1) / (wtr + alen_core)), back);
-      double f;
-      RND(((res_freq[i] * wtr) + 1) / (wtr + alen_core), 8, f);
-      set_array_item(i, f, back);
-    }
-  }
-  if (rc) average_rc_markov_model(dataset->alph, order, back);
-  // add x-tuples to model
-  extend_markov_model(dataset->alph, true, SUM_FREQS, back);
-  // normalize for each prefix if the model is higher order
-  for (i = 0; i < get_array_length(back); i += alph_size_wild(dataset->alph)) {
-    normalize_subarray(i, alph_size_core(dataset->alph), 1e-7, back); 
-    set_array_item(i + alph_wild(dataset->alph), 1.0, back);
-  }
-  // store background model
-  dataset->back = back;
-  dataset->back_order = order;
- // precalculate the log cumulative background probabilities for each seq 
-  dataset->log_total_prob = 0;
-  for (i = 0; i < n_samples; i++) { // sequence 
-    SAMPLE *s = samples[i]; // sequence 
-    // compute probabilites 
-    dataset->log_total_prob += calculate_log_cumulative_background(
-        dataset->alph, true, dataset->back_order, dataset->back, s->seq,
-        s->logcumback);
-  } // sequence 
-} // init_meme_background 
-
-/**********************************************************************/
-/*
-  create_priors
-*/
-/**********************************************************************/
-static PRIORS *create_priors(
-  PTYPE ptype, // type of prior to use
-  // beta for dirichlet priors;
-  // < 0 only returns alphabet
-  double beta,
-  DATASET *dataset, // the dataset
-  char *plib_name // name of prior library
-)
-{
-  int i;
-  PRIORS *priors;
-  priors = (PRIORS *) mm_malloc(sizeof(PRIORS));
-  memset(priors, 0, sizeof(PRIORS));
-  priors->ptype = ptype;
-
-  // set up the prior counts
-  switch (ptype) {
-    case Addone: // add one prior
-      for (i = 0; i < alph_size_core(dataset->alph); i++) {
-        priors->prior_count[i] = 1.0;
-      }
-      break;
-    case Dirichlet: // simple dirichlet prior
-      for (i = 0; i < alph_size_core(dataset->alph); i++) {
-        priors->prior_count[i] = beta * get_array_item(i, dataset->back);
-      }
-      break;
-    case Dmix: // mixture of dirichlet's
-    case Mega: // megaprior heuristic
-    case MegaP: // mod. megaprior heuristic
-    {
-      priors->plib = read_PriorLib(plib_name, beta, dataset->alph);
-      // get b=0 prior for modified mega prior heuristic
-      if (ptype == MegaP || ptype == Mega) { // used adj freq with Mega
-        double b = 0;
-        priors->plib0 = read_PriorLib(plib_name, b, dataset->alph);
-      }
-      break;
-    }
-  }
-  return priors;
-} // create_priors
-
 
 /**********************************************************************/
 /*
@@ -340,10 +187,7 @@ void init_meme(
      DATA_OPTN(1, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling (default: 2),
        kmer = atoi(_OPTION_));
      DATA_OPTN(1, hsfrac, <hsfrac>, \tfraction of primary sequences in holdout set \n\t\t\t\t(default: 0.5),
-       ctfrac= atof(_OPTION_));
-//FIXME: remove this option since it is only for NZ mode
-     DATA_OPTN(2, ctfrac, <ctfrac>, \tfraction of control sequences to use \n\t\t\t\t(default: 0.5),
-       ctfrac= atof(_OPTION_));
+       hsfrac= atof(_OPTION_));
      DATA_OPTN(1, cefrac, <cefrac>, \tfraction sequence length for CE region \n\t\t\t\t(default: 0.25),
        cefrac= atof(_OPTION_));
      DATA_OPTN(1, maxwords, <maxwords>, \tmaximum number of words to test as EM starts, 
@@ -432,8 +276,6 @@ void init_meme(
        print_pred = TRUE);
      FLAG_OPTN(EXP, print_heaps, \t\tprint heaps after each branching round,
        print_heaps = TRUE);
-     FLAG_OPTN(EXP, planted_LLR, \t\tprint the LLR of the aligned planted sites,
-       print_pllr = TRUE);
      FLAG_OPTN(1,brief, \t\tomit sites and sequence tables in .txt output,
        brief = TRUE);
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
@@ -444,7 +286,6 @@ void init_meme(
        check_syntax = TRUE);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
      FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = TRUE);
-     DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
      FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = TRUE);
      FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
        PRINTALL = TRUE);
@@ -545,8 +386,12 @@ void init_meme(
     exit(1);
   }
 
- // Get the statistical test type.
-  if (objfun == CV || objfun == SmHG || objfun == NZ || objfun == LL) stat = "mhg";
+  // Get the statistical test type.
+  if (objfun == Classic && strcmp(stat, "")) {
+    fprintf(stderr, "You may only use -test if you use -objfun to specify a non-classic objective function.\n");
+    exit(1);
+  }
+  if (objfun != Classic && !strcmp(stat, "")) stat = "mhg";
   if (!strcmp(stat, "")) {
     test = none;
   } else if (!strcmp(stat, "mhg")) {
@@ -563,10 +408,6 @@ void init_meme(
  // get the model type 
   if (!strcmp(mod, "anr") || !strcmp(mod, "tcm")) {
     mtype = Tcm;
-    if (pspfile) { // PM FIXME 
-      fprintf (stderr, "-mod anr (-mod tcm) not yet supported with -psp.\n");
-      exit(1);
-    }
     if (objfun == CE || objfun == CD) {
       fprintf (stderr, "-mod anr (or -mod tcm) not allowed with -objfun ce or cd.\n");
     }
@@ -580,29 +421,40 @@ void init_meme(
     exit(1);
   }
 
-  // turn off multiple alignment trimming unless Classic mode
-  if (objfun != Classic) ma_trim = FALSE;
-
-  // ctfrac not given; set defaults
-  if (ctfrac == -1) {
-    if (objfun==CV || objfun==SmHG || objfun==CE || objfun==CD || objfun==LL) {
-      ctfrac = 0.5;
-    } else if (objfun == NZ) {
-      ctfrac = 1.0;
-    } else if (objfun == Classic || objfun == NC) {
-      ctfrac = 0;
+  // Check that model and objective function permitted for PSP.
+  if (pspfile) {
+    if (mtype == Tcm) {
+      fprintf(stderr, "-mod anr (-mod tcm) not yet supported with -psp.\n");
+      exit(1);
+    } else if (objfun != Classic) {
+      fprintf(stderr, "-psp only supported for -objfun classic.\n");
+      exit(1);
     }
   }
 
- // check ctfrac 
-  if (ctfrac == 0 && !(objfun == Classic || objfun == NC || objfun == SmHG)) {
-    fprintf(stderr, "ctfrac must be > 0\n");
+  // turn off multiple alignment trimming unless Classic mode
+  if (objfun != Classic) ma_trim = FALSE;
+
+  // hsfrac not given; set defaults
+  if (hsfrac == -1) {
+    if (objfun==CV || objfun==SmHG || objfun==CE || objfun==CD || objfun==LL) {
+      hsfrac = 0.5;
+    } else if (objfun == NZ) {
+      hsfrac = 1.0;
+    } else if (objfun == Classic || objfun == NC) {
+      hsfrac = 0;
+    }
+  }
+
+ // check hsfrac 
+  if (hsfrac == 0 && !(objfun == Classic || objfun == NC || objfun == SmHG)) {
+    fprintf(stderr, "hsfrac must be > 0\n");
     exit(1);
-  } else if (ctfrac < 0 && objfun == SmHG) {
-    fprintf(stderr, "ctfrac must be >= 0\n");
+  } else if (hsfrac < 0 && objfun == SmHG) {
+    fprintf(stderr, "hsfrac must be >= 0\n");
     exit(1);
-  } else if (ctfrac > 1) {
-    fprintf(stderr, "ctfrac must be <= 1\n");
+  } else if (hsfrac > 1) {
+    fprintf(stderr, "hsfrac must be <= 1\n");
     exit(1);
   }
 
@@ -705,6 +557,11 @@ void init_meme(
     if (!neg_dataset) exit(1);
   }
 
+  // Sort the samples alphabetically by their integer-encoding,
+  // accounting for the possibility of two strands, then randomize the order.
+  shuffle_dataset_order(dataset);
+  if (neg_dataset) shuffle_dataset_order(neg_dataset);
+
   // Create a control dataset if none provided by reading
   // in a new copy of the primary dataset and shuffling preserving k-mers.
   if (!neg_dataset && (objfun==CV || objfun==NZ || objfun==SmHG || objfun==LL)) {
@@ -716,25 +573,18 @@ void init_meme(
       fprintf(stderr, "-shuf <kmer> : <kmer> must be in the range [2,..,6].\n");
       exit(1);
     }
+    // Shuffle the order of the sequences, then their letters.
+    shuffle_dataset_order(neg_dataset);
     shuffle_dataset_letters(neg_dataset, kmer, revcomp);
   } else {
     kmer = -1;
   }
 
-  // Sort the samples alphabetically by their integer-encoding,
-  // accounting for the possibility of two strands, then randomize the order.
-  if (neg_dataset) shuffle_dataset_order(neg_dataset);
-
   // initialize the background model 
-  init_meme_background(bfile, revcomp, dataset, datafile);
+  init_meme_background(bfile, revcomp, dataset, alph_file, alpha, markov_order, datafile);
   // Note: use primary sequences to insure that both background models are the
   // same or spurious motifs will be found.
-  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, datafile);  // not negfile!
-
-  // Sort the samples alphabetically by their integer-encoding,
-  // accounting for the possibility of two strands, then randomize the order.
-  shuffle_dataset_order(dataset);
-  if (neg_dataset) shuffle_dataset_order(neg_dataset);
+  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, alph_file, alpha, markov_order, datafile);  // not negfile!
 
   // Find out the index of the last sequence where maxsize is reached or exceeded.
   // It and all following sequences will be put in groups 1&2 for speed reasons.
@@ -754,7 +604,7 @@ void init_meme(
   // Put the last (after shuffling order) samples in the hold-out groups for 
   // for all objective functions except NZ.
   if (objfun != NZ) {				// objfun != NZ
-    int c0 = MIN(maxsize_nseqs, (1-ctfrac)*nseqs);
+    int c0 = MIN(maxsize_nseqs, (1-hsfrac)*nseqs);
     // split control sequences 50:50
     int c1 = (nseqs - c0)/2;	
     int c2 = nseqs-c0-c1;
@@ -771,9 +621,9 @@ void init_meme(
     dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
     dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
     dataset->group_last_idx[2] = dataset->n_samples-1; // index of last sequence in group 2
-    if (!NO_STATUS) fprintf(stderr, "%s: n %d group0 %d group1 %d group2 %d (ctfrac %.2f)\n", obj, dataset->n_samples, c0, c1, c2, ctfrac);
+    if (!NO_STATUS) fprintf(stderr, "%s: n %d group0 %d group1 %d group2 %d (hsfrac %.2f)\n", obj, dataset->n_samples, c0, c1, c2, hsfrac);
     // Check that the groups are large enough
-    if (ctfrac != 0) {
+    if (hsfrac != 0) {
 //FIXME: how large should the limit be?
 #define CVMIN 2
       if (nseqs < 3*CVMIN) {
@@ -782,21 +632,21 @@ void init_meme(
 	exit(1);
       }
       if (c1 < CVMIN || c2 < CVMIN) {
-	double min_ctfrac = (2.0*CVMIN)/nseqs;
+	double min_hsfrac = (2.0*CVMIN)/nseqs;
 	fprintf(stderr, 
-	  "You must specify '-ctfrac <ctfrac>' at least %g with this dataset.\n", min_ctfrac);
+	  "You must specify '-hsfrac <hsfrac>' at least %g with this dataset.\n", min_hsfrac);
 	exit(1);
       }
     }
   } else {			// objfun == NZ
     //
-    // Add the first ctfrac of the control sequences to the 
+    // Add the first hsfrac of the control sequences to the 
     // primary dataset.
     // Note: this should be done after setting max_nsites if we
     // don't want to bias the search.  On the other hand? FIXME
     //
     int n = negfile ? neg_dataset->n_samples : dataset->n_samples;
-    int nct = (ctfrac/2) * n; // split 50:50
+    int nct = (hsfrac/2) * n; // split 50:50
     // Check that there are enough samples for NZ.
     // FIXME: how large should the limit be?
 #define NZMIN 2
@@ -812,9 +662,9 @@ void init_meme(
       exit(1);
     }
     if (nct < NZMIN) {			// not enough control sequences
-      double min_ctfrac = (2.0*NZMIN)/n;
+      double min_hsfrac = (2.0*NZMIN)/n;
       fprintf(stderr, 
-        "You must specify '-ctfrac <ctfrac>' at least %g with this dataset.\n", min_ctfrac);
+        "You must specify '-hsfrac <hsfrac>' at least %g with this dataset.\n", min_hsfrac);
       exit(1);
     }
     add_control_samples(dataset, neg_dataset, nct, nct, revcomp);
@@ -851,6 +701,7 @@ void init_meme(
   // Initialize which sequence groups to use for starts and EM.
   if (objfun == Classic || objfun == NC || objfun == CV || objfun == SmHG || objfun == CE || objfun == CD) {
     set_seq_groups_to_include(dataset, TRUE, FALSE, FALSE);
+    if (objfun == CV || objfun == SmHG) set_seq_groups_to_include(neg_dataset, TRUE, FALSE, FALSE);
   } else if (objfun == NZ) {
     set_seq_groups_to_include(dataset, TRUE, FALSE, TRUE);
   } else {
@@ -897,16 +748,6 @@ void init_meme(
   // prevent too long jobs 
   dataset->max_size = maxsize;
   dataset->classic_max_nsites = (objfun == Classic || objfun == NC) ? classic_max_nsites : -1;
-
- // read in known motifs file 
-  if (mfile) {
-    FILE  *fdata = fopen(datafile, "r"); //FIXME CEG check for errors
-    dataset->nkmotifs = read_motifs(alph, fdata, mfile, dataset->motifs, FALSE, NULL);
-    nmotifs = dataset->nkmotifs;
-    dataset->pal = 0; // no palindrome testing 
-  } else {
-    dataset->nkmotifs = 0;
-  }
 
   // create the priors 
   if (ptype == Dmix || ptype == Mega || ptype == MegaP) {
@@ -1211,17 +1052,6 @@ void init_meme(
   // Omit large tables of sites and sequences in .txt output?
   dataset->brief = brief;
 
-  // Record whether llr is to be printed for the alignment of planted sites:
-  if (print_pllr) {
-    if (w <= 0) {
-      fprintf(stderr,
-              "Not valid to request llr of planted sites unless length of sites"
-              " has been specified.\n");
-      exit(1);
-    }
-  }
-  dataset->print_pllr = print_pllr;
-
   // make sure nmotifs is as large as the number of starting points 
   if (nmotifs < n_spcons) {
     nmotifs = n_spcons;
@@ -1279,8 +1109,6 @@ void init_meme(
   model->min_w = min_w;
   model->max_w = max_w;
   model->all_widths = all_widths;
-  model->min_nsites = min_nsites;
-  model->max_nsites = max_nsites;
   copy_model(model, best_model, alph);
 
  // put meme parameters in dataset 
@@ -1290,6 +1118,8 @@ void init_meme(
   dataset->wg = wg;
   dataset->ws = ws;
   dataset->endgaps = endgaps;
+  dataset->min_nsites = min_nsites;
+  dataset->max_nsites = max_nsites;
   dataset->wnsites = wnsites;
   dataset->ma_adj = ma_trim;
   dataset->distance = distance;
@@ -1302,8 +1132,9 @@ void init_meme(
   dataset->priorname = prior;
   dataset->beta = beta;
   dataset->seed = seed;
-  dataset->ctfrac = ctfrac;
+  dataset->hsfrac = hsfrac;
   dataset->shuffle = kmer;
+  dataset->nkmotifs = 0;
  // save name of prior library 
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name

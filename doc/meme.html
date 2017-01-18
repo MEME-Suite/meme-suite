@@ -958,7 +958,7 @@
         Starting points are scored by using them for one iteration of EM to produce an initial motif, and then
 	scoring the resulting motif using an objective function.  When the objective
 	function is <b>Classic</b>, the score is an estimate of the <i>E</i>-value of the information content 
-	of initial motif.  For all other objective functions, starting points are scored using
+	of initial motif.  For all <b>(FIXME-- not true for CE/CD)</b>other objective functions, starting points are scored using
 	the likelihood ratio of the sites predicted by the initial motif: the probability of the
 	predicted sites given the motif divided by the probability of the sites given the (possibly higher-order)
 	background sequence model.  MEME uses the highest scoring candidate word for each combination

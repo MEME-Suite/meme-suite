@@ -60,7 +60,7 @@ HEAP *create_heap(
   // as prime numbers have better resistance to hash collisions
 #define HASH_SIZE 101
   if (heap->get_key != NULL) {
-    heap->ht = hash_create(HASH_SIZE);
+    heap->ht = hash_create(HASH_SIZE, NULL);
   }
   else {
     heap->ht = NULL;

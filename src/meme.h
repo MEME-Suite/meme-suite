@@ -9,6 +9,7 @@
 #include "logs.h"
 #include "prior.h"
 #include "logodds.h"
+#include "string-list.h"
 
 // conventions:
 //  ALL_CAPS  user defined type
@@ -37,6 +38,10 @@ DEXTERN(int, TIMER, 0);
 
 // macro to write a line of asterisks 
 #define PSTARS(f) {int i; for (i=0;i<PAGEWIDTH;i++)fprintf(f, "*");fprintf(f, "\n");}
+
+// For new starting points.
+typedef enum {Sym, Tri} MASK_TYPE;
+typedef enum {Minp, Minpop} MASK_COMB_TYPE;
 
 // type of negative motifs 
 typedef enum {Pair, Blend} NEGTYPE;
@@ -99,17 +104,21 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 
 // Macros to control inclusion of samples in different groups.
 #define set_seq_groups_to_include(dataset, incl0, incl1, incl2) \
-  dataset->save_include_group[0] = dataset->include_group[0]; \
-  dataset->save_include_group[1] = dataset->include_group[1]; \
-  dataset->save_include_group[2] = dataset->include_group[2]; \
-  dataset->include_group[0] = incl0; \
-  dataset->include_group[1] = incl1; \
-  dataset->include_group[2] = incl2;
+  { \
+    dataset->save_include_group[0] = dataset->include_group[0]; \
+    dataset->save_include_group[1] = dataset->include_group[1]; \
+    dataset->save_include_group[2] = dataset->include_group[2]; \
+    dataset->include_group[0] = incl0; \
+    dataset->include_group[1] = incl1; \
+    dataset->include_group[2] = incl2; \
+  }
 
 #define restore_seq_groups_to_include(dataset) \
-  dataset->include_group[0] = dataset->save_include_group[0]; \
-  dataset->include_group[1] = dataset->save_include_group[1]; \
-  dataset->include_group[2] = dataset->save_include_group[2];
+  { \
+    dataset->include_group[0] = dataset->save_include_group[0]; \
+    dataset->include_group[1] = dataset->save_include_group[1]; \
+    dataset->include_group[2] = dataset->save_include_group[2]; \
+  }
 
 // Advance s_idx to just before next group if samples's group is to be skipped.
 #define skip_group_if_required(dataset, sample, s_idx) \
@@ -117,17 +126,21 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 
 // Macros to control inclusion of different sequence regions.
 #define set_seq_regions_to_include(dataset, incl0, incl1, incl2) \
-  dataset->save_include_region[0] = dataset->include_region[0]; \
-  dataset->save_include_region[1] = dataset->include_region[1]; \
-  dataset->save_include_region[2] = dataset->include_region[2]; \
-  dataset->include_region[0] = incl0; \
-  dataset->include_region[1] = incl1; \
-  dataset->include_region[2] = incl2;
+  { \
+    dataset->save_include_region[0] = dataset->include_region[0]; \
+    dataset->save_include_region[1] = dataset->include_region[1]; \
+    dataset->save_include_region[2] = dataset->include_region[2]; \
+    dataset->include_region[0] = incl0; \
+    dataset->include_region[1] = incl1; \
+    dataset->include_region[2] = incl2; \
+  }
 
 #define restore_seq_regions_to_include(dataset) \
-  dataset->include_region[0] = dataset->save_include_region[0]; \
-  dataset->include_region[1] = dataset->save_include_region[1]; \
-  dataset->include_region[2] = dataset->save_include_region[2];
+  { \
+    dataset->include_region[0] = dataset->save_include_region[0]; \
+    dataset->include_region[1] = dataset->save_include_region[1]; \
+    dataset->include_region[2] = dataset->save_include_region[2]; \
+  }
 
 // Advance s_pos to just before next region if current region is to be skipped.
 #define skip_region_if_required(dataset, s_pos, new_seq) \
@@ -212,8 +225,6 @@ typedef struct Model {
   int max_w; // maximum allowed width 
   bool all_widths; // consider all widths from min_w to max_w 
   double pw; // prior estimate of width 
-  double min_nsites; // minimum allowed number of sites 
-  double max_nsites; // maximum allowed number of sites 
   double psites; // prior estimate of number of sites 
   P_PROB maxima; // list of sites 
   bool pal; // motif is a DNA palindrome 
@@ -351,6 +362,16 @@ typedef struct branch_params {
   bool w_branch; // Controls whether width-branching occurs 
 } BRANCH_PARAMS;
 
+// struct for histograms
+typedef struct hist_itm {
+  int x;                        // x
+  int count;                    // number items with this value of x
+} HIST_ITM;
+typedef struct hist {
+  int n;                        // number of items in histogram
+  HIST_ITM *entries;            // entries in the histogram
+} HIST;
+
 // a dataset 
 typedef struct Dataset {
  // set by read_seq_file 
@@ -375,6 +396,7 @@ typedef struct Dataset {
   // 0 means need to normalize first time
   double *res_freq; // average letter frequencies 
   // *** MEME parameters ***
+  BOOLEAN invcomp; // use both strands if true
   // DNA palindrome flag:
   //  0 : no palindromes
   //  1 : force DNA palindromes
@@ -389,6 +411,8 @@ typedef struct Dataset {
   double log_total_prob; // total (log) cumulative background prob. 
   PRIORS *priors; // the prior probabilities model 
   P_POINT *p_point; // previously learned starting points 
+  double min_nsites; // minimum allowed number of sites 
+  double max_nsites; // maximum allowed number of sites 
   double wnsites; // weight on prior on nsites 
   bool ma_adj; // adjust width/pos. using mult. algn. method 
   double wg; // gap cost (initialization) 
@@ -416,7 +440,7 @@ typedef struct Dataset {
   double max_time; // maximum allowed CPU time 
   int main_hs; // max size of heaps to be used throughout
   TESTTYPE test;		/* type of statistical test: Fisher (mHG) or rank-sum (mRS) or sign (mSN). */
-  double ctfrac;		/* fraction of control sequences to use */
+  double hsfrac;		/* fraction of control sequences to use */
   int shuffle;			// preserve frequencies this size kmers when shuffling
   double hs_decrease;           /* the rate at which heap size decreases off
                                    central s_points */
@@ -424,8 +448,6 @@ typedef struct Dataset {
   bool use_llr; // use true LLR fn during search for starts, not POP 
   bool brief; 		// omit long tables of sites in .txt file
   bool print_heaps; // print seed heap after each branch round 
-  bool print_pllr; // print the LLR of the aligned planted sites 
-  double pllr; // the LLR of the aligned planted sites 
   double param_V; // Parameter used by the "deme" objective fn 
   int kpos; // known position of motif in all sequences
   bool print_pred; // Print the sites predicted by MEME 
@@ -442,6 +464,17 @@ typedef struct Dataset {
   int max_size;			// Sequences beyond this point put in groups 1&2 for speed.
   int classic_max_nsites;	// Limit number of sites in Classic & NC for speed
   int imotif;                   /* # of the current motif being elucidated */
+  // New Starts
+  BOOLEAN meme_classic;         // TRUE if this is not NEW MEME
+  HIST *seq_len_hist;           // histogram of sequence lengths
+  STRING_LIST_T *masks;         // starting point masks
+  MASK_TYPE mask_type;          // type of masks to use in search for starts
+  char *mask_type_str;          // type of masks to use in search for starts
+  MASK_COMB_TYPE mctype;        // way to combine results of different masks
+  int min_w;                    // minimum width of mask to try
+  int max_w;                    // maximum width of mask to try
+  int min_key;                  // minimum number of key positions in masks
+  int max_key;                  // miximum number of key positions in masks
 } DATASET;
 
 // motif occurrence in sequence 
@@ -480,7 +513,8 @@ int em_subseq(
 );
 void subseq7(
   MODEL *model, // the model
-  DATASET *dataset, // the dataset 
+  DATASET *primary, // the primary sequences
+  DATASET *control, // the control sequences
   int w, // w to use
   int n_nsites0, // number of nsites0 values to try 
   S_POINT s_points[], // array of starting points: 1 per nsites0 
@@ -546,7 +580,8 @@ void init_theta(
   ALPH_T *alph // alphabet
 );
 S_POINT *get_starts(
-  DATASET *dataset, // the dataset 
+  DATASET *primary, // the primary sequences
+  DATASET *control, // the controlsequences
   MODEL *model, // the model 
   uint8_t *e_cons, // encoded consensus sequence 
   int *n_starts // number of starting points 
@@ -650,6 +685,7 @@ int get_max(
   DATASET *dataset, // the dataset 
   BOOLEAN negative,     // control dataset?
   int w, // length of sites 
+  int n_maxima, // number of maxima already in array
   P_PROB maxima, // array of encoded site starts of local maxima 
   bool ic, // use inverse complement, too 
   bool sort // sort the maxima 
@@ -664,10 +700,27 @@ int align_top_subsequences(
   uint8_t *eseq, // integer encoded subsequence 
   char *name, // name of sequence 
   int n_nsites0, // number of nsites0 values to try 
-  int n_maxima, // number of local maxima 
+  int n_pos_maxima, // number of local maxima in primary sequences
+  int n_neg_maxima, // number of local maxima in control sequences
   P_PROB maxima, // sorted local maxima indices 
   double *col_scores, // column scores for last start point 
   S_POINT s_points[] // array of starting points 
+);
+
+int get_best_nsites(
+  MODEL *model,					/* the model; may be null */
+  DATASET *dataset,				/* the dataset */
+  int min_nsites,				/* minimum sites */
+  int max_nsites,				/* minimum sites */
+  int w, 	 				/* width of motif; may differ in model */
+  int n_pos_maxima,				/* number of primary maxima in model */
+  int n_neg_maxima,				/* number of control maxima in model */
+  P_PROB maxima,				// sorted maxima
+  double *col_scores,				/* column scores */
+  double *best_log_pv,				/* best p-value */
+  double *best_log_ev,				/* best E-value */
+  double *best_llr,  				/* LLR of best p-value */
+  double *best_threshold 			// site prob threshold 
 );
 
 double log_qfast(
@@ -734,8 +787,40 @@ void renormalize (
   MOTYPE mtype // OOPS, ZOOPS or TCM? 
 );
 
+bool init_model(
+  S_POINT *s_point, // the starting point
+  MODEL *model, // the model to intialize
+  DATASET *dataset, // the dataset
+  int imotif // motif number
+);
+
 void fasta_get_markov(int argc, char **argv);
 
+void erase(
+  DATASET *dataset, // the dataset 
+  MODEL *model // the model 
+);
+
+PRIORS *create_priors(
+  PTYPE ptype, // type of prior to use
+  // beta for dirichlet priors;
+  // < 0 only returns alphabet
+  double beta,
+  DATASET *dataset, // the dataset
+  char *plib_name // name of prior library
+);
+
+void init_meme_background (
+  char *bfile, // background model file
+  BOOLEAN rc, // average reverse comps
+  DATASET *dataset, // the dataset
+  char *alph_file, // alphabet file
+  char *alph_str, // alphabet name
+  int order, // (maximum) order of Markov model to load or order to create
+  char *seqfile // name of a sequence file (required)
+);
+
+#include "new_starts.h"
 #include "star.h"
 #include "llr.h"
 #include "em.h"

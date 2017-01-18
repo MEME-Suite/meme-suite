@@ -212,7 +212,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
       {
         // Get the start and end of the primary match in 
         // 0-relative, half-open genomic coordinates.
-        int p_start = start_pos + abs(get_array_item(0, sequence->primary_matches)) - 1;
+        int p_start = start_pos + fabs(get_array_item(0, sequence->primary_matches)) - 1;
         int p_end = p_start + primary_len;
         // Get the start and end of the secondary match in 
         // 0-relative, half-open genomic coordinates.

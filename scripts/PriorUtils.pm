@@ -574,7 +574,6 @@ sub D_prior {
     # count the number of times each w-mer occurs first in the positive
     # then in the negative sequences
     &count_all_w_mers($pos_sequences, $alph, $revcomp, $width, $pos_dictionary, $triples);
-#FIXME
     #print STDERR "pos counts including ambigs: ".Dumper(\$pos_dictionary);
     &uncount_ambigs  ($pos_dictionary, $alph, $revcomp, $triples);
     #print STDERR "pos counts excluding ambigs: ".Dumper(\$pos_dictionary);

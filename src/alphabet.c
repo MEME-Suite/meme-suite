@@ -1922,6 +1922,52 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
   }
 }
 
+/**********************************************************************/
+/*
+        is_palindrome
+
+        Check if a complementable sequence is a palindrome.
+*/
+/**********************************************************************/
+bool is_palindrome(
+  ALPH_T *alph,			// sequence alphabet
+  char *word                    // complementable sequence
+) {
+  int w = strlen(word);         // length of word
+
+  // check if word is palindromic
+  bool pal = TRUE;
+  char *s1, *s2;
+  for (s1=word,s2=word+w-1; pal && s1<s2; s1++, s2--) {
+    if (*s1 != comp_sym(alph, *s2)) {
+      pal = FALSE;
+      break;
+    }
+  }
+
+  return(pal);
+
+} // is_palindrome
+
+/**********************************************************************/
+/*
+        seq2r
+
+        Convert ASCII sequence to integer-coded sequence.
+*/
+/**********************************************************************/
+void seq2r(
+  ALPH_T *alph,			// sequence alphabet
+  uint8_t *res,			// destination array for integer encoded
+  char *seq,			// ASCII sequence
+  int len			// length of sequence
+)
+{
+  for (int i=0; i<len; i++) {
+    res[i] = alph_encode(alph, seq[i]);
+  }
+} // seq2r
+
 //*************************************************************************
 // Get log of the probability of each position in a string given the
 // conditional probabilities (esentially a background model that is normalized

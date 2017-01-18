@@ -612,6 +612,20 @@ void translate_seq(ALPH_T *alph, char *sequence, int flags);
  */
 void invcomp_seq(ALPH_T *alph, char *sequence, long length);
 
+/* Check if word is a palindrome */
+bool is_palindrome(
+  ALPH_T *alph,			// sequence alphabet
+  char *word                    // complementable sequence
+);
+
+// Convert ASCII sequence to integer-encoded sequence
+void seq2r(
+  ALPH_T *alph,			// sequence alphabet
+  uint8_t *res,			// destination array for integer encoded
+  char *seq,			// ASCII sequence
+  int len			// length of sequence
+);
+
 /*
  * comp_sym
  * Converts a symbol to its reverse complement.
