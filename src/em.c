@@ -144,16 +144,22 @@ void em(
   // Discretize
   (void) discretize(model, dataset, neg_dataset, E_STEP);            
 
+#ifdef FIXME
   // Check that EM didn't wander off; starting point should be among sites.
   // FIXME: Test if Classic would be improved by this step as well.
   if (dataset->objfun != Classic && s_point) {
     int iseq = s_point->iseq;
     int ioff = s_point->iseq;
     int imotif = model->imotif;
+    char seq[MAXSITE+1];
+    int i;
+    for (i = 0; i < s_point->w0; i++) {
+      seq[i] = alph_char(dataset->alph, s_point->e_cons0[i]);
+    }
+    seq[s_point->w0] = '\0';
     BOOLEAN start_in_motif = FALSE;
     BOOLEAN cons_given = iseq < 0;		// true if -cons was given
     int w = cons_given ? strlen(s_point->cons0) : 0;
-    int i;
     for (i=0; i<model->nsites; i++) {
       if (cons_given) {
         // Check if start word matches a site.
@@ -173,13 +179,14 @@ void em(
       }
     }
     if (!start_in_motif) {		// EM wandered off)
-      fprintf(stderr, "EM wandered--using starting point as motif (w0 %d w %d)\n", s_point->w0, model->w);
+      fprintf(stderr, "EM wandered from %s--using starting point as motif (w0 %d w %d)\n", seq, s_point->w0, model->w);
       // Reinitialize the model from the starting point.
       init_model(s_point, model, dataset, imotif);
       // Discretize the starting point.
       (void) discretize(model, dataset, neg_dataset, E_STEP);            
     }
   }
+#endif
 
   /* Run 1 m_step, get relative entropy.  
      Include only group 0 primary samples in this final M_STEP if doing NZ.
