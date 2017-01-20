@@ -739,9 +739,24 @@
         $("opt_b").textContent = data.options.b;
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
-        $("opt_wg").textContent = data.options.wg;
-        $("opt_ws").textContent = data.options.ws;
-        $("opt_noendgaps").className = (data.options.noendgaps ? "on" : "off");
+        if (typeof data.options.wg != "undefined") {
+          $("opt_wg").textContent = data.options.wg;
+        }
+        else {
+          $("opt_wg").parentElement.style.display = "none"
+        }
+        if (typeof data.options.ws != "undefined") {
+          $("opt_ws").textContent = data.options.ws;
+        }
+        else {
+          $("opt_ws").parentElement.style.display = "none"
+        }
+        if (typeof data.options.noendgaps != "undefined") {
+          $("opt_noendgaps").className = (data.options.noendgaps ? "on" : "off");
+        }
+        else {
+          $("opt_noendgaps").parentElement.style.display = "none"
+        }
         $("opt_substring").className = (data.options.substring ? "on" : "off");
       }
       </script>
