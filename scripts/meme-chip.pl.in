@@ -6,7 +6,7 @@ meme-chip - Does an automated analysis of a ChIPseq DNA sequence dataset with th
 
 =head1 SYNOPSIS
 
-meme-chip [options] <sequences>
+meme-chip [options] [-db <motif database>]* <sequences>
 
  Options:
   -o                <dir>   : output to the specified directory, failing if the directory exists
