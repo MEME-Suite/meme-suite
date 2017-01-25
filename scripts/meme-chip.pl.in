@@ -1143,8 +1143,9 @@ sub tomtom {
 
   my $data = XMLin(
     catfile($tomtom_dir, 'tomtom.xml'), 
-    ForceArray => ['target_file', 'motif', 'pos', 'query', 'match'],
-    KeyAttr => {'motif' => ''}
+    #ForceArray => ['target_file', 'motif', 'pos', 'query', 'match'],
+    #KeyAttr => {'motif' => ''}
+    ForceArray => ['target_file', 'motif', 'pos', 'query', 'match']
   );
 
   # record the mapping from tomtom's motif target IDs to the database and motif id
