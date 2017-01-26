@@ -41,6 +41,7 @@ DATAFILES = \
 	sample.meme \
 	simple.aln \
 	simple.meme \
+	standard_dna.txt, \
 	test.aln \
 	test_tree.txt \
 	uprot.freq \

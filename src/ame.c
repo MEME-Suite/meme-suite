@@ -79,11 +79,11 @@ static const char *text_filename = "ame.txt";
 static const char *html_filename = "ame.html";
 static const char *template_filename = "ame_template.html";
 
-const char const *pvalue_method_names[] = {"Wilcoxon rank-sum test", "Fisher's exact test", "multihg", 
+const char *pvalue_method_names[] = {"Wilcoxon rank-sum test", "Fisher's exact test", "multihg", 
   "long_multihg", "linear regression", "Spearman's correlation coefficient"};
-const char const *scoring_method_names[] = {"avg_odds", "max_odds", "sum_odds", 
+const char *scoring_method_names[] = {"avg_odds", "max_odds", "sum_odds", 
   "total_hits"};
-const char const *bg_format_names[] = {"uniform", "motif", "file"};
+const char *bg_format_names[] = {"uniform", "motif", "file"};
 
 static rsc_result_t * init_result (rsc_result_t *new_result, // NULL => create a new one and return it
     int db_idx,
@@ -601,6 +601,7 @@ const char* rsc_get_usage() {
     "     --control <control file>	control sequences in FASTA format\n"
     "     --method  [fisher|mhg|4dmhg|ranksum|linreg|spearman] (default: fisher)\n"
     "     --scoring [avg|max|sum|totalhits] (default: totalhits)\n"
+    "     --xalph <alph file> motifs will be converted to this custom alphabet\n"
     "     --bgformat [0|1|2] (default: 1)\n"
     "     --bgfile <background> (default: use frequencies in motif file)\n"
     "     --length-correction (default: don't correct for sequence length\n"
