@@ -109,8 +109,8 @@ my $opts_ok = do {
   'score_threshold=f' => opt_number(\$score_threshold, '<', 1),
   'score_threshold=f' => opt_number(\$score_threshold, '>', 0),
   'nmotifs=i' => opt_integer(\$nmotifs, 1, 50),
-#  'algorithm=s' => opt_choice(\$algorithm, 'alg_simp', 'alg_mtfx', 'alg_meme'),
-  'algorithm=i' => opt_integer(\$algorithm, '0', '2'),
+  'algorithm=s' => opt_choice(\$algorithm, 'alg_simp', 'alg_mtfx', 'alg_meme'),
+#  'algorithm=i' => opt_integer(\$algorithm, '0', '2'),
   'single_per_mass' => \$single_per_mass
   );
 };
@@ -131,7 +131,7 @@ foreach my $arg_error (@arg_errors) {
 }
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
-if ($algorithm == 2) {
+if ($algorithm eq 'alg_meme') {
   $status->add_file('html', 'meme.html', 'MEME HTML output');
   $status->add_file('txt', 'meme.txt', 'MEME TXT output');
 } else {
@@ -154,9 +154,9 @@ unless ($opts_ok) {
 #TODO put call to actual MOMO program here
 
 my $alg_string;
-$alg_string = "simple" if ($algorithm == 0);
-$alg_string = "motifx" if ($algorithm == 1);
-$alg_string = "meme" if ($algorithm == 2);
+$alg_string = "simple" if ($algorithm eq 'alg_simp');
+$alg_string = "motifx" if ($algorithm eq 'alg_mtfx');
+$alg_string = "meme" if ($algorithm eq 'alg_meme');
 
 my @momo_args = ($alg_string, '-oc', '.', '--verbosity', 1);
 push(@momo_args, '--protein-database', $flank_file) if (defined($flank_file));

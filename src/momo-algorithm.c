@@ -29,7 +29,7 @@
  */
 MATRIX_T* get_count_matrix(MATRIX_T* count,
                            ARRAYLST_T* sequences,
-                           STATUS_T** status,
+                           MOTIFX_STATUS_T** status,
                            MOMO_OPTIONS_T* options,
                            SUMMARY_T* summary) {
   int i;
@@ -114,7 +114,7 @@ void find_most_significant_within_matrix(MATRIX_T* binomial,
 void remove_sequences_and_update_matrix(char letter,
                                         int pos,
                                         ARRAYLST_T* seqs,
-                                        STATUS_T** status_array,
+                                        MOTIFX_STATUS_T** status_array,
                                         int* num_active,
                                         MATRIX_T* count,
                                         SUMMARY_T* summary,
@@ -127,7 +127,7 @@ void remove_sequences_and_update_matrix(char letter,
   for (i = 0; i < arraylst_size(seqs); ++i) {
     char* curr_seq = get_raw_sequence((SEQ_T*) (options->eliminate_repeats ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, seqs)) : arraylst_get(i, seqs)));
     // For anything active that does not match the pattern, turn it inactive.
-    STATUS_T status = (*status_array)[i];
+    MOTIFX_STATUS_T status = (*status_array)[i];
     if (status == ACTIVE && curr_seq[pos] != letter) {
       *num_active = *num_active - 1;
       (*status_array)[i] = INACTIVE;
@@ -139,10 +139,10 @@ void remove_sequences_and_update_matrix(char letter,
 /**
  * Delete the active sequences and turn the inactive sequences to inactive.
  */
-void delete_sequences(STATUS_T** status_list, int size) {
+void delete_sequences(MOTIFX_STATUS_T** status_list, int size) {
   int i;
   for (i = 0; i < size; ++i) {
-    STATUS_T status = (*status_list)[i];
+    MOTIFX_STATUS_T status = (*status_list)[i];
     if (status == ACTIVE) {
       (*status_list)[i] = DELETED;
     } else if (status == INACTIVE) {
@@ -174,8 +174,8 @@ void print_matrix_to_terminal(MATRIX_T* matrix, MOMO_OPTIONS_T* options, SUMMARY
 MATRIX_T* add_to_pattern(char* pattern,
                          ARRAYLST_T* phospho_seqs,
                          ARRAYLST_T* bg_seqs,
-                         STATUS_T** phospho_status,
-                         STATUS_T** bg_status,
+                         MOTIFX_STATUS_T** phospho_status,
+                         MOTIFX_STATUS_T** bg_status,
                          int* num_active,
                          int* num_bg_active,
                          MATRIX_T* phospho_count,
@@ -245,8 +245,8 @@ MATRIX_T* add_to_pattern(char* pattern,
  */
 void create_motifx_motif(ARRAYLST_T* phospho_seqs,
                          ARRAYLST_T* bg_seqs,
-                         STATUS_T** phospho_status,
-                         STATUS_T** bg_status,
+                         MOTIFX_STATUS_T** phospho_status,
+                         MOTIFX_STATUS_T** bg_status,
                          MATRIX_T* phospho_count,
                          MATRIX_T* bg_count,
                          int* num_active,
@@ -319,7 +319,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     motifinfo->bg_match = *num_bg_active_copy;
     motifinfo->bg_size = *num_bg_active;
     for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
-      STATUS_T status = (*phospho_status)[i];
+      MOTIFX_STATUS_T status = (*phospho_status)[i];
       if (status == ACTIVE) {
         arraylst_add(get_raw_sequence(hash_get_entry_value(arraylst_get(i, phospho_seqs))), motifinfo->seqs);
       }
@@ -367,11 +367,11 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
 }
 
 /**
- * Initializes and returns a STATUS_T array of the given size
+ * Initializes and returns a MOTIFX_STATUS_T array of the given size
  */
-STATUS_T* init_status_array(int size) {
+MOTIFX_STATUS_T* init_status_array(int size) {
   int i;
-  STATUS_T* result = (STATUS_T*) mm_malloc(sizeof(STATUS_T) * size);
+  MOTIFX_STATUS_T* result = (MOTIFX_STATUS_T*) mm_malloc(sizeof(MOTIFX_STATUS_T) * size);
   for (i = 0; i < size; ++i) {
     result[i] = ACTIVE;
   }
@@ -424,8 +424,8 @@ void create_motifx_motifs(SUMMARY_T* summary,
   ARRAYLST_T* bg_seqs = mod_info->bg_seq_list;
   
   // Initialize status
-  STATUS_T* phospho_status = init_status_array(arraylst_size(phospho_seqs));
-  STATUS_T* bg_status = init_status_array(arraylst_size(bg_seqs));
+  MOTIFX_STATUS_T* phospho_status = init_status_array(arraylst_size(phospho_seqs));
+  MOTIFX_STATUS_T* bg_status = init_status_array(arraylst_size(bg_seqs));
   
   // Initialize sequence counter. This contains the number of ACTIVE sequences in status
   int* num_active = mm_malloc(sizeof(int));
@@ -510,12 +510,7 @@ void create_motifs(MOMO_OPTIONS_T* options,
         create_simple_motif(summary, options, mod_entry);
       } else if (options->algorithm == motifx) {
         create_motifx_motifs(summary, options, mod_entry, all_sequences, num_sequences);
-      } /*else if (options->algorithm == meme) {
-         char* arguments[] = {"meme", arraylst_get(0, options->psm_filenames), "-protein", "-oc", options->output_dirname, "-time", "18000", "-maxsize", "60000", "-mod", "zoops", "-nmotifs", options->nmotifs, "-minw", options->minw, "-maxw", options->maxw};
-         meme_main(17, arguments, mod_entry->seq_list, options->width, options->eliminate_repeats);
-         //      meme nbtPhospho.fasta -protein -oc meme_out -time 18000 -maxsize 60000 -mod zoops -nmotifs 5 -minw 6 -maxw 50
-         exit(EXIT_SUCCESS);
-         }*/
+      }
     }
   }
   

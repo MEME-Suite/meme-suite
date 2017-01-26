@@ -7,9 +7,9 @@ void create_motifs(MOMO_OPTIONS_T* options,
                    int num_sequences);
 
 // Structure for tracking momo command line algorithm.
-typedef enum status {
+typedef enum motifx_status {
   ACTIVE,
   INACTIVE,
   DELETED
-} STATUS_T;
+} MOTIFX_STATUS_T;
 

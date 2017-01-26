@@ -589,7 +589,7 @@ int main(
          char *argv[]
          )
 {
-  meme_main(argc, argv, NULL, 0, FALSE);
+  return meme_main(argc, argv, NULL, 0, FALSE);
 }
 #endif
 

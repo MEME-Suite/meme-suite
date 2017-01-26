@@ -80,12 +80,14 @@ var verify =
       "any": "MEME will report !!VALUE!! motifs."
     },
     {
-      "type": "count",
+      "type": "choice",
       "name": "Algorithm",
       "key": "algorithm",
-      "zero": "MoMo will use the Simple algorithm.",
-      "one": "MoMo will use the Motif-X algorithm.",
-      "any": "MoMo will use the MEME algorithm."
+      "options": {
+        "alg_simp": "MoMo will use the Simple algorithm.",
+        "alg_mtfx": "MoMo will use the Motif-X algorithm.",
+        "alg_meme": "MoMo will use the MEME algorithm."
+      }
     }
   ]
 }<!--{/message}-->;
@@ -232,7 +234,7 @@ var data = {
     "count_threshold" : 20,
     "score_threshold" : 0.000001,
     "nmotifs" : 1,
-    "algorithm" : 0
+    "algorithm" : "alg_simp"
   }
 };
 </script>
