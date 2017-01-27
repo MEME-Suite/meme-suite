@@ -85,7 +85,6 @@ PROGS = \
   motif-shuffle-columns \
   motiph \
   pmp_bf \
-  momo \
   ramen \
   spamo \
   tomtom \
@@ -174,6 +173,7 @@ libcommon_la_SOURCES = \
   data-block.c \
   data-block-reader.c \
   parser-message.c \
+  prealigned-io.c \
   prior-reader-from-psp.c \
   prior-reader-from-wig.c \
   prior-dist.c \
@@ -428,10 +428,6 @@ pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = libcommon.la 
 pmp_bf_SOURCES = pmp_bf.c
 
-momo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-momo_LDADD = libcommon.la $(LIBXML2_LIBS)
-momo_SOURCES = momo.c momo-output.c
-
 ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ramen_SOURCES = ramen.c ramen_scan.c
 ramen_LDADD = libcommon.la $(LIBXML2_LIBS) -lm 
@@ -622,6 +618,7 @@ EXTRA_DIST = \
   data-block.h \
   data-block-reader.h \
 	parser-message.h \
+  prealigned-io.h \
   prior-reader-from-psp.h \
   prior-reader-from-wig.h \
   psp.h \
@@ -630,6 +627,8 @@ EXTRA_DIST = \
   momo.h \
   momo-html-string.h \
   momo-output.h \
+  momo-input.h \
+  momo-algorithm.h \
   qvalue.h \
   ramen_scan.h \
   ranksum_test.h \

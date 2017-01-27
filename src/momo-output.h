@@ -1,22 +1,13 @@
 #include "array-list.h"
 #include "momo.h"
+#include "alphabet.h"
 
 /**********************************************************************
  * This function saves MOMO results as a tab-delimited text file
  *********************************************************************/
 void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summary);
 
-/**********************************************************************
- * This function saves MOMO results as a tab-delimited text file
- *********************************************************************/
-
 void momo_print_version(FILE *momo_file);
-
-void momo_print_command_line(FILE *momo_file, MOMO_OPTIONS_T options);
-
-void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options);
-
-void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summary);
 
 /**********************************************************************
  * This function saves MOMO results as an HTML file
@@ -26,6 +17,10 @@ void print_momo_html_file(
                           MOMO_OPTIONS_T options,
                           SUMMARY_T summary
                           );
+
+void momo_print_command_line(FILE *momo_file, MOMO_OPTIONS_T options);
+void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options);
+void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summary);
 
 void create_directory(MOMO_OPTIONS_T options);
 
