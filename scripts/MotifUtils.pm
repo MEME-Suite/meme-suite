@@ -567,6 +567,7 @@ sub meme_header {
   my $output;
   $output = "MEME version 4\n\n";
   if ($alph->is_dna() || $alph->is_rna() || $alph->is_protein()) {
+    #$output .= $alph->to_text() . "\n";	// not necessary to use full alphabet defn
     my $core = $alph->get_core();
     $output .= "ALPHABET= $core\n\n";
   } else {
