@@ -252,23 +252,32 @@ MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
               return false;
             }
           } else {
-            alert("The " + this.options.field + " use(s) the " + 
-                alphabet + " alphabet which is not an expandable subset " +
-                "of the " + AlphabetUtil.display(restrict_alphabets) +
-                " used by the other inputs.");
-            return false;
+	    alert("The " + this.options.field + " use(s) the " + 
+		alphabet + " alphabet which is not an expandable subset " +
+		"of the " + AlphabetUtil.display(restrict_alphabets) +
+		" used by the other inputs.");
+	    return false;
           }
         }
       } else {
-        alert("The " + this.options.field + " are in the " + 
-            alphabet + " alphabet but to be compatible " +
-            "with other inputs they should be in the " + 
-            AlphabetUtil.display(restrict_alphabets) + "." +
-            (this.xalph_input != null ?
-             "  If you think the two alphabets are compatible " +
-             "you can check the 'Allow alphabet expansion' option." : ""));
-
-        return false;
+	var test_alphabets = restrict_alphabets;
+	if (test_alphabets.length==1 && 
+	  (
+	    (alphabet=="DNA" && test_alphabets[0]=="RNA") 
+	    || (alphabet=="RNA" && test_alphabets[0]=="DNA") 
+	   )
+	 ) {
+	   // DNA and RNA are compatible alphabets.
+	} else {
+	  alert("The " + this.options.field + " are in the " + 
+	      alphabet + " alphabet but to be compatible " +
+	      "with other inputs they should be in the " + 
+	      AlphabetUtil.display(restrict_alphabets) + "." +
+	      (this.xalph_input != null ?
+	       "  If you think the two alphabets are compatible " +
+	       "you can check the 'Allow alphabet expansion' option." : ""));
+           return false;
+        }
       }
     }
   }

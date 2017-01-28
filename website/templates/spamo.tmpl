@@ -99,8 +99,16 @@
       method="POST" action="spamo" id="spamo_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Discover enriched spacings between motifs.</p> 
+          <p class="meme">Discover enriched spacings between motifs in a set of sequences.</p> 
           
+          <!--{sequences}-->
+          <!--{prefix}-->sequences<!--{/prefix}-->
+          <!--{title}-->Input the sequences<!--{/title}-->
+          <!--{subtitle}-->Enter sequences in which you want to analyze motif spacings.<!--{/subtitle}-->
+          <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
+          <!--{/sequences}-->
+
           <!--{primary}-->
           <!--{prefix}-->primary<!--{/prefix}-->
           <!--{description}-->primary motif<!--{/description}-->
@@ -109,14 +117,6 @@
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/primary}-->
-
-          <!--{sequences}-->
-          <!--{prefix}-->sequences<!--{/prefix}-->
-          <!--{title}-->Input the sequences<!--{/title}-->
-          <!--{subtitle}-->Enter sequences in which you want to analyze motif spacings.<!--{/subtitle}-->
-          <!--{default}-->FILE<!--{/default}-->
-          <!--{register}-->register_component<!--{/register}-->
-          <!--{/sequences}-->
 
           <!--{secondaries}-->
           <!--{prefix}-->secondaries<!--{/prefix}-->
