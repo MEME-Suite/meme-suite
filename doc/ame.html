@@ -171,15 +171,9 @@
               </td>
               <td>The <code>totalhits</code> scoring method is used.</td>
             </tr>
-            <tr>
-              <td class="popt">--xalph</td><td><span class="pdat">alphabet definition file</span></td>
-              <td>Override the alphabet specified in the motif file with an alphabet
-                that contains all the core symbols specified in the motif
-                alphabet but which may contain additional core symbols. The motifs
-                will be expanded to match this new alphabet with 0's filling in
-                the probabilities for the new symbols (prior to applying pseudocounts).</td>
-              <td>Use the alphabet listed in the motif file.</td>
-            </tr>
+            <script>
+              wropt("all-xalph", {"ddash": true});
+            </script>
             <tr>
               <td class="popt">--bgformat</td><td>0|1|2</td>
               <td>Select the background source.

@@ -150,16 +150,10 @@
               <td>The standard DNA alphabet is used.
                   Motif databases retain their native alphabet.</td>
             </tr>
-            <tr>
-              <td class="popt">-[x]alph</td><td><span class="pdat">file</span></td>
-              <td>Use <span class="pdat">file</span> specifying the alphabet.
-                  The provided <span class="pdat">file</span> must conform to the
-                  <a href=custom-alphabet-spec.html>custom alphabet specification</a>.
-                  When <span class="popt">-xalph</span> is specified the motif databases
-                  are converted to the specified alphabet.</td>
-              <td>The standard DNA alphabet is used.
-                  Motif databases retain their native alphabet.</td>
-            </tr>
+              <script>
+		wropt("all-alph", {"ddash": false});
+		wropt("all-xalph", {"ddash": false});
+              </script>
             <tr>
               <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
               <td>Use <span class="pdat">file</span> specifying background frequencies

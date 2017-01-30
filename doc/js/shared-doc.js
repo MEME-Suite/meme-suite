@@ -9,6 +9,71 @@ var shared_doc = {
 
   /* Fairly common options  */
 
+  /* alph */
+  "all-alph-opt": ["alph"],
+  "all-alph-val": ["file"],
+  "all-alph-desc": ["If the input sequences are in a non-standard alphabet, ",
+    "specify a <span class=\"pdat\">file</span> containing the ",
+    "<a href=\"alphabet-format.html\">alphabet defintion</a>. ",
+    {"if": "dreme", "yes": "Note that DREME works best when there are ambiguous symbols for all likely combinations of core symbols. As DREME is currently implemented it can only access ambiguous symbols that can be built from 2 other already accessible symbols."
+    }
+  ],
+  "all-alph-def": ["The sequences are assumed to be in the ",
+    {"if": "meme", 
+      "yes": ["protein alphabet and all ambiguous letters will be treated as 'unknown'."],
+      "no": ["DNA alphabet."]
+    }
+  ],
+
+  /* xalph */
+  "all-xalph-opt": ["xalph"],
+  "all-xalph-val": [
+    {"if": "spamo",
+      "no": [
+        {"if": "tomtom",
+          "no": ["file"]
+        }
+      ]
+    }
+  ],
+  "all-xalph-desc": [
+    {"if": "spamo",
+      "yes": [ 
+        "Convert the alphabet of the secondary motif database(s) to the alphabet of the primary ",
+        "motif assuming the core symbols of the secondary motif alphabet are a subset. ",
+        "The input sequences must be in the alphabet of the primary motif."
+      ],
+      "no": [ 
+        {"if": "tomtom",
+          "yes": [
+            "Convert the alphabet of the target motif database(s) to the alphabet of the ",
+            "query motif database assuming the core symbols of the target motif alphabet are a subset ",
+	    "of those used by the query motif(s)."
+          ],
+          "no": [
+	    "If the input motifs are in a different alphabet than the input sequences, ",
+	    "and the motif alphabet is a subset of the sequence alphabet, ",
+	    "you can specify a <span class=\"pdat\">file</span> containing the sequence ",
+	    "<a href=\"alphabet-format.html\">alphabet defintion</a>. ",
+	    "The input motifs will be converted to this new alphabet, with the probabilities ",
+	    " for the new symbols set to zero prior to applying pseudocounts."
+          ]
+        }
+      ]
+    }
+  ],
+  "all-xalph-def": [
+    {"if": "spamo",
+      "yes": ["The primary motif alphabet must be identical to the secondary motif alphabet and to that of the input sequences."],
+      "no": [
+        {"if": "tomtom",
+          "yes": ["The query motif alphabet must be identical to the target motif alphabet."],
+          "no": ["Motifs retain the alphabet defined in the motif file header."]
+        }
+      ]
+    }
+  ],
+
   /* verbosity */
   "all-verbosity-opt": ["verbosity"],
   "all-verbosity-itm": [{"lst": ["1", "2", "3", "4", "5"]}],
@@ -226,9 +291,15 @@ function wropt(opt_key, subs) {
   wrdoc(opt_key + "-opt", subs);
   document.write("</td><td>");
   if (shared_doc.hasOwnProperty(opt_key + "-val")) {
-    document.write("<span class=\"pdat\">");
+    if (typeof subs === "object" && subs["nospan"]) {
+    } else {
+      document.write("<span class=\"pdat\">");
+    }
     wrdoc(opt_key + "-val", subs);
-    document.write("</span>");
+    if (typeof subs === "object" && subs["nospan"]) {
+    } else {
+      document.write("</span>");
+    }
   } else if (shared_doc.hasOwnProperty(opt_key + "-itm")) {
     wrdoc(opt_key + "-itm", subs);
   }

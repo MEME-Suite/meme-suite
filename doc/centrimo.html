@@ -94,30 +94,21 @@
             </script>
             <tr>
               <td class="popt">--neg</td><td><span class="pdat">control sequence file</span></td>
-              <td>Plot the motif distributions in this set (the control sequences) as well.
-              For each enriched region in the primary sequences, the signficance of the 
-              <b>relative</b> enrichment of that region in the primary
-              versus control sequences is evaluated using Fisher's exact test.</td>
+              <td>Plot the motif distributions in this set (the control sequences) as well.</td>
+              <td>&nbsp</td>
+            </tr>
+            <tr>
+              <td class="popt">--disc</td>
               <td>&nbsp;</td>
+              <td>For each enriched region in the primary sequences, the signficance of the 
+              <b>relative</b> enrichment of the motif in that region in the primary
+              versus control sequences is evaluated using Fisher's exact test.
+              Requires the control sequences to be supplied with the <span class="popt">--neg</span> option.
+              <td>Use the binomial test on the <b>primary sequences</b> to evaluate motif enrichment.</td>
             </tr>
-            <tr>
-              <td class="popt">--xalph</td><td><span class="pdat">alphabet definition file</span></td>
-              <td>Override the alphabet specified in the motif file with an alphabet
-                that contains all the core symbols specified in the motif
-                alphabet but which may contain additional core symbols. The motifs
-                will be expanded to match this new alphabet with 0's filling in
-                the probabilities for the new symbols (prior to applying pseudocounts).</td>
-              <td>Use the alphabet listed in the motif file.</td>
-            </tr>
-            <tr>
-              <td class="popt">--bgfile</td>
-              <td><span class="pdat">bg file</span></td>
-              <td>Read a zero order background from the specified file. If motif-file 
-              is specified then read the background from the motif file. Note
-              that if <span class="popt">--xalph</span> is specified the background
-              must be for the expanded alphabet.</td>
-              <td>The program uses the base frequencies in the input sequences.</td>
-            </tr>
+            <script>
+              wropt("all-xalph", {"ddash": true});
+            </script>
             <tr>
               <td class="popt">--motif</td>
               <td><span class="pdat">ID</span></td>
@@ -185,14 +176,6 @@
               <td>&nbsp;</td>
               <td>Compute enrichment of all regions.</td>
               <td>Compute enrichment of central regions.</td>
-            </tr>
-            <tr>
-              <td class="popt">--disc</td>
-              <td>&nbsp;</td>
-              <td>Use Fisher's exact test to compute enrichment discriminatively.
-              Requires the control sequences to be supplied with the 
-              <span class="popt">--neg</span> option.
-              <td>Use the binomial test to compute enrichment.</td>
             </tr>
           </tbody>
           <tbody>
