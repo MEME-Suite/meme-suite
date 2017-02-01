@@ -262,12 +262,12 @@ MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
       } else {
 	var test_alphabets = restrict_alphabets;
 	if (test_alphabets.length==1 && 
-	  (
-	    (alphabet=="DNA" && test_alphabets[0]=="RNA") 
-	    || (alphabet=="RNA" && test_alphabets[0]=="DNA") 
-	   )
-	 ) {
-	   // DNA and RNA are compatible alphabets.
+	    (
+	      (alphabet=="DNA" && test_alphabets[0]=="RNA") 
+	     || (alphabet=="RNA" && test_alphabets[0]=="DNA") 
+	    )
+	  ) { 
+	  // DNA and RNA are compatible alphabets.
 	} else {
 	  alert("The " + this.options.field + " are in the " + 
 	      alphabet + " alphabet but to be compatible " +

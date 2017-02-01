@@ -474,6 +474,9 @@
             <td>The frequencies of bases in the sequences are used as a
             background.</td>
           </tr>
+          <script>
+            wropt("all-xalph", {"ddash": false, "spamo": true, "nospan": true});
+          </script>
           <tr>
             <td class='popt'>-trim</td><td><span class="pdat">bits</span></td>
             <td>Trim the edges of motifs based on the information content. The
@@ -505,9 +508,6 @@
             <td>The primary motif is excluded from the secondaries if the same
             file is used for the primary and secondary motifs.</td>
           </tr>
-            <script>
-              wropt("all-xalph", {"ddash": false, "spamo": true, "nospan": true});
-            </script>
           <tr>
             <td class='popt'>-inc</td><td><span class="pdat">pattern</span></td>
             <td>Select the motifs with names matching the pattern. The pattern can

@@ -11,17 +11,31 @@ var shared_doc = {
 
   /* alph */
   "all-alph-opt": ["alph"],
-  "all-alph-val": ["file"],
+  "all-alph-val": ["alphabet file"],
   "all-alph-desc": ["If the input sequences are in a non-standard alphabet, ",
-    "specify a <span class=\"pdat\">file</span> containing the ",
+    "specify an <span class=\"pdat\">alphabet file</span> containing the ",
     "<a href=\"alphabet-format.html\">alphabet defintion</a>. ",
-    {"if": "dreme", "yes": "Note that DREME works best when there are ambiguous symbols for all likely combinations of core symbols. As DREME is currently implemented it can only access ambiguous symbols that can be built from 2 other already accessible symbols."
-    }
+    {"if": "dreme", 
+      "yes": "Note that DREME works best when there are ambiguous symbols for all likely combinations of core symbols. As DREME is currently implemented it can only access ambiguous symbols that are the union of two other (possibly ambiguous) symbols. ",
+      "no": [
+        {"if": "fasta-center",
+          "yes": "The sequences are verified using the alphabet definition, and sequences consisting of nothing but ambiguous symbols are rejected and optionally written to the reject file. ",
+          "no": ""
+        }
+      ]
+    },
+    "Incompatible with options <span class=\"popt\">-dna</span>, <span class=\"popt\">-rna</span> ",
+    "and <span class=\"popt\">-protein</span>. "
   ],
-  "all-alph-def": ["The sequences are assumed to be in the ",
+  "all-alph-def": [
     {"if": "meme", 
-      "yes": ["protein alphabet and all ambiguous letters will be treated as 'unknown'."],
-      "no": ["DNA alphabet."]
+      "yes": "The sequences are assumed to be in the protein alphabet and all ambiguous letters will be treated as 'unknown'.",
+      "no": [
+        {"if": "fasta-center", 
+          "yes": "When no alphabet is specified the sequence content is ignored.",
+          "no": "The sequences are assumed to be in the DNA alphabet."
+        }
+      ]
     }
   ],
 
@@ -29,11 +43,12 @@ var shared_doc = {
   "all-xalph-opt": ["xalph"],
   "all-xalph-val": [
     {"if": "spamo",
-      "no": [
+      "yes" : "",
+      "no": 
         {"if": "tomtom",
-          "no": ["file"]
+          "yes" : "",
+          "no": ["alphabet file"]
         }
-      ]
     }
   ],
   "all-xalph-desc": [
@@ -53,7 +68,7 @@ var shared_doc = {
           "no": [
 	    "If the input motifs are in a different alphabet than the input sequences, ",
 	    "and the motif alphabet is a subset of the sequence alphabet, ",
-	    "you can specify a <span class=\"pdat\">file</span> containing the sequence ",
+	    "you can specify an <span class=\"pdat\">alphabet file</span> containing the sequence ",
 	    "<a href=\"alphabet-format.html\">alphabet defintion</a>. ",
 	    "The input motifs will be converted to this new alphabet, with the probabilities ",
 	    " for the new symbols set to zero prior to applying pseudocounts."
@@ -68,7 +83,7 @@ var shared_doc = {
       "no": [
         {"if": "tomtom",
           "yes": ["The query motif alphabet must be identical to the target motif alphabet."],
-          "no": ["Motifs retain the alphabet defined in the motif file header."]
+          "no": ["Motifs retain the alphabet defined in the motif file."]
         }
       ]
     }
