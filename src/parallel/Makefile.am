@@ -17,11 +17,47 @@
 # the serial compiler and MPIFLAGS is empty.
 CC = $(MPICC)
 
-bin_PROGRAMS = meme
+bin_PROGRAMS = meme momo
 meme_LDADD = ../libcommon.la $(LIBXML2_LIBS)
-meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) -DMPI_CMD="${MPI_CMD}"
+meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) -DMPI_CMD="${MPI_CMD}" -DMEME_MAIN
 
 meme_SOURCES = \
+  ../banner.c \
+  ../branching_search.c \
+  ../calculate_p_y.c \
+  ../discretize.c \
+  ../display.c \
+  ../dpalign.c \
+  ../em.c  \
+  ../exec_parallel.c \
+  ../fisher_exact.c \
+  ../init.c  \
+  ../justlike.c \
+  ../likelihood.c \
+  ../llr.c \
+  ../logs.c \
+  ../meme.c \
+  ../meme_util.c \
+  ../message.c \
+  ../mp.c \
+  ../oops.c \
+  ../partition.c \
+  ../prior.c  \
+  ../psp.c \
+  ../read_seq_file.c \
+  ../seed.c \
+  ../seed_diffs.c \
+  ../seq2theta.c \
+  ../sp_matrix.c \
+  ../starts.c \
+  ../subseq7.c \
+  ../tcm.c \
+  ../ushuffle.c \
+  ../verbosity.c
+
+momo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+momo_LDADD = ../libcommon.la $(LIBXML2_LIBS)
+momo_SOURCES = ../momo.c ../momo-output.c ../momo-algorithm.c ../momo-input.c \
   ../banner.c \
   ../branching_search.c \
   ../calculate_p_y.c \

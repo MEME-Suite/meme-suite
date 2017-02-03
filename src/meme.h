@@ -429,7 +429,14 @@ typedef struct {
   char *diagram;
 } TILING;
 
- // subroutines 
+ // subroutines
+int meme_main(
+  int argc,
+  char *argv[],
+  ARRAYLST_T* seq_array,
+  int width,
+  BOOLEAN_T eliminate_repeats
+);
 
 double exp(double x);
 int em_subseq(
@@ -564,7 +571,10 @@ void init_meme(
   DATASET **neg_dataset_p, // dataset of negative examples OUT 
   char *text_filename, // name of the text output file IN 
   char **output_dirname, // name of the output directory OUT 
-  FILE **text_output // destination for text output OUT 
+  FILE **text_output, // destination for text output OUT
+  ARRAYLST_T* seq_array,
+  int width,
+  BOOLEAN_T eliminate_repeats
 );
 
 int exec_parallel(

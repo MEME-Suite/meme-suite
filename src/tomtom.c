@@ -1928,7 +1928,7 @@ static void usage(char *format, ...) {
     "  -oc <output dir> Name of directory for output files;\n"
     "                    will replace existing directory\n"
     "  -xalph           Convert the alphabet of the target motif databases\n"
-    "                    to the alphabet of the first query motif database\n"
+    "                    to the alphabet of the query motif database\n"
     "                    assuming the core symbols of the target motif\n"
     "                    alphabet are a subset; default: reject differences\n"
     "  -bfile <background file>\n"
