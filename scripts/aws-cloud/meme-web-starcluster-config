@@ -54,11 +54,24 @@ NODE_INSTANCE_TYPE = m3.large
 MASTER_IMAGE_ID = ami-f0c72d90
 MASTER_INSTANCE_TYPE = m3.large
 PERMISSIONS = http
-VOLUMES = testdata, testuser
+#VOLUMES = testdata, testuser
 disable_queue = True
 plugins = sge
 
 [cluster memewebcluster]
+KEYNAME = meme-suite-uswest-2 
+CLUSTER_SIZE = 2 
+CLUSTER_SHELL = bash 
+NODE_IMAGE_ID = ami-ea23988a
+NODE_INSTANCE_TYPE = m3.large 
+MASTER_IMAGE_ID = ami-ea23988a
+MASTER_INSTANCE_TYPE = m3.large
+PERMISSIONS = http
+VOLUMES = memedata, memeuser
+disable_queue = True
+plugins = sge
+
+[cluster oldmemewebcluster]
 KEYNAME = meme-suite-uswest-2 
 CLUSTER_SIZE = 2 
 CLUSTER_SHELL = bash 
@@ -67,7 +80,7 @@ NODE_INSTANCE_TYPE = m3.large
 MASTER_IMAGE_ID = ami-f0c72d90
 MASTER_INSTANCE_TYPE = m3.large
 PERMISSIONS = http
-VOLUMES = memedata, memeuser
+VOLUMES = oldmemedata, oldmemeuser
 disable_queue = True
 plugins = sge
 
@@ -81,10 +94,18 @@ MOUNT_PATH = /home/meme
 
 
 [volume memedata]
+VOLUME_ID = vol-0d21dcf853fbf4d05
+MOUNT_PATH = /home/meme-data
+
+[volume oldmemedata]
 VOLUME_ID = vol-264f79a6
 MOUNT_PATH = /home/meme-data
 
 [volume memeuser]
+VOLUME_ID = vol-05812a41028831261
+MOUNT_PATH = /home/meme
+
+[volume oldmemeuser]
 VOLUME_ID = vol-0b55c0b2
 MOUNT_PATH = /home/meme
 
