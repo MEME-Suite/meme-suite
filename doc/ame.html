@@ -101,7 +101,7 @@
               wropt("all-oc", {"ddash": true, "dir": "ame_out"});
             </script>
             <tr>
-              <td class="popt">--control</td><td><span class="pdat">control file</span></td>
+              <td class="popt">--control</td><td><span class="pdat">file</span></td>
               <td>A set of control sequences in <a href="fasta-format.html">FASTA</a> format.  
                 If a set of control sequences is provided, AME determines if each motif 
                 is enriched in the primary set compared to the control set.  
@@ -111,8 +111,14 @@
 		randomly chosen genome regions or shuffled sequences (the utility 
 	        <a href=fasta-shuffle-letters.html>fasta-shuffle-letters</a> can be used to create these
 	        from the primary sequences).
+		 <b>Note: </b>The control sequences should have (approximately) the same distribution of lengths
+		as the primary sequences or AME may fail to correctly detect enriched motifs and will report 
+		inaccurate <i>p</i>-values.
               </td>
-              <td>The order of the sequences in the primary set matters.</td>
+              <td>If no control sequences are provided, AME searches for position <i>N</i> in the list
+		of primary sequences (a "partition") such that the given motif is maximally enriched in the first <i>N</i>
+		sequences relative to the remaining primary sequences.
+		Consequently, without a control set of sequences, the order of the sequences in the primary set matters.</td>
             </tr>
             <tr>
               <td class="popt">--method</td><td><span
@@ -193,15 +199,19 @@
               <span class="popt">--bgformat</span></td>
             </tr>
             <tr>
-              <td class="popt">--length-correction</td><td>&nbsp;</td>
-              <td>Correct for length bias: subtract expected hits.</td>
-              <td>No length correction.</td>
-            </tr>
-            <tr>
               <td class="popt">--pvalue-threshold</td><td><span class="pdat">pvalue</span></td>
-              <td>Threshold to consider single motif hit significant; only used with <code>totalhits</code>
+              <td>Threshold to consider single motif hit significant; only valid with <code>totalhits</code>
               scoring method.</td>
               <td>A p-value threshold of 0.0002 is used.</td>
+            </tr>
+            <tr>
+              <td class="popt">--length-correction</td><td>&nbsp;</td>
+              <td>Correct for length bias by making the hit <i>p</i>-value threshold more stringent
+		for longer sequences.  Note: This option is only valid with the <code>totalhits</code>
+		scoring method, which is the default scoring method.
+                </td>
+              <td>The same <i>p</i>-value threshold (set with option <span class="popt">--pvalue-threshold</span>)
+		is used for determining hits regardless of sequence length.</td>
             </tr>
             <tr>
               <td class="popt">--pvalue-report-threshold</td><td><span class="pdat">pvalue</span></td>
@@ -211,21 +221,21 @@
             <tr>
               <td class="popt">--pwm-threshold</td><td><span class="pdat">score</span></td>
               <td>For the Fisher's exact test only. This is the <i>minimum</i> motif-based sequence score
-                for a sequence to be a 'true positive'.</td>
-              <td>A minimum motif score of 1 is used to call a sequence a 'true positive'.</td>
+                for a sequence to be a 'positive'.</td>
+              <td>A minimum motif score of 1 is used to call a sequence a 'positive'.</td>
             </tr>
             <tr>
               <td class="popt">--fasta-threshold</td><td><span class="pdat">p-value</span></td>
               <td>For the Fisher's exact test only when <code>--poslist</code> is used.
               This is the <i>maximum</i> FASTA score to call a sequence a
-              'true positive'.</td>
-              <td>A maximum FASTA score of 0.001 is used to call a sequence a 'true positive'.</td>
+              'positive'.</td>
+              <td>A maximum FASTA score of 0.001 is used to call a sequence a 'positive'.</td>
             </tr>
             <tr>
               <td class="popt">--fix-partition</td><td><span class="pdat">num</span></td>
               <td>Number of positive sequences; the remainder are the negative sequences.</td>
-              <td>Partition maximization is performed over the (sorted) input sequences.  The partition
-              with the lowest p-value is used.</td>
+              <td>If no control set is provided, partition maximization is performed over the (sorted) input sequences.  
+		The partition with the lowest <i>p</i>-value is used.</td>
             </tr>
             <tr>
               <td class="popt">--rsmethod</td><td><span class="popt">better</span>|<span class="popt">quick</span></td>
@@ -240,7 +250,7 @@
             <tr>
               <td class="popt">--poslist</td><td><span class="popt">pwm</span>|<span class="popt">fasta</span></td>
               <td>For partition maximization, test thresholds on either X (motif)
-              or Y (FASTA score). Only applies for partition maximisation
+              or Y (FASTA score). Only applies for partition maximization
               and for the Ranksum test.
                 <dl>
                   <dt><code>pwm</code> -</dt><dd>Use motif score (X).<dd>

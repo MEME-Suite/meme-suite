@@ -124,8 +124,9 @@ static void set_pseudo_bg(MREAD_T *mread) {
   assert(alph != NULL);
   if (!mread->other_bg) {
     // no change to other_bg
-    if (mread->other_bg_src == NULL || 
-        strcmp(mread->other_bg_src, "--nrdb--") == 0) {
+    if (mread->other_bg_src == NULL) mread->other_bg_src = strdup("--nrdb--");
+    if (strcmp(mread->other_bg_src, "--nrdb--") == 0) {
+      // Note: get_nrdb_frequencies returns NULL if alph is not standard DNA or protein.
       mread->other_bg = get_nrdb_frequencies(alph, NULL);
     } else if (strcmp(mread->other_bg_src, "--uniform--") == 0) {
       mread->other_bg = get_uniform_frequencies(alph, NULL);
@@ -136,8 +137,15 @@ static void set_pseudo_bg(MREAD_T *mread) {
       mread->other_bg = get_file_frequencies(alph, mread->other_bg_src);
     }
   }
-  if (mread->other_bg) mread->pseudo_bg = mread->other_bg;
-  else mread->pseudo_bg = mread->motif_bg;
+  if (mread->other_bg) {
+    mread->pseudo_bg = mread->other_bg;
+  } else {
+    // Can't use NRDB, so use background in motif.
+    mread->other_bg_src = strdup("--motif--");
+    mread->pseudo_bg = mread->motif_bg;
+  }
+  // TLB 8-Feb-2017; Make sure the background doesn't have any zeros.
+  normalize_frequencies(alph, mread->pseudo_bg, 0.0000005);
 }
 
 
@@ -293,11 +301,12 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   } else if (motif->scores != NULL) {
     // calculate the freqs
     motif->freqs = convert_scores_into_freqs(motif->alph, motif->scores, 
-        mread->motif_bg, site_count, PSEUDO);
+      mread->motif_bg, site_count, PSEUDO);
   } else if (motif->freqs != NULL) {
     // calculate the scores
     motif->scores = convert_freqs_into_scores(motif->alph, motif->freqs,
-        mread->motif_bg, site_count, PSEUDO);
+      //mread->motif_bg, site_count, PSEUDO);  // this is always from the motif, ignoring bfile
+      mread->pseudo_bg, site_count, PSEUDO); 	// TLB changed 1-Feb-2017 so -bfile affects scores for MAST
   } else {
     die("Motif with no PSPM or PSSM should not get here!\n");
   }
@@ -311,7 +320,7 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
     free_matrix(motif->scores);
     // can't use motif_bg here because it is for the old alphabet
     motif->scores = convert_freqs_into_scores(motif->alph, motif->freqs,
-        mread->pseudo_bg, site_count, PSEUDO);
+      mread->pseudo_bg, site_count, PSEUDO);
   }
   apply_pseudocount_to_motif(motif, mread->pseudo_bg, mread->pseudo_total);
   motif->complexity = compute_motif_complexity(motif);
@@ -468,20 +477,6 @@ void mread_set_trim(MREAD_T *mread, double trim_bits) {
   mread->trim = TRUE;
 }
 
-/*
- * Set the file as an alternative to calling update with chunks of the file. 
- * This will cause mread_update to be called automatically when has_motif or 
- * next_motif is called and no motifs are avaliable. It does not close the
- * file.
- */
-void mread_set_file(MREAD_T *mread, FILE *file) {
-  if (mread->options & OPEN_MFILE && mread->fp != stdin) {
-    fclose(mread->fp);
-    mread->options &= ~OPEN_MFILE;
-  }
-  mread->fp = file;
-}
-
 void mread_destroy(MREAD_T *mread) {
   int i;
   for (i = 0; i < mread->total; ++i) {
@@ -579,6 +574,16 @@ ARRAYLST_T* mread_load(MREAD_T *mread, ARRAYLST_T *motifs) {
     arraylst_add(motif, motifs);
   }
   return motifs;
+}
+
+/*
+ * Get the background source string as a free-able copy.
+*/
+char* mread_get_other_bg_src(MREAD_T *mread) {
+  if (mread->other_bg_src)
+    return strdup(mread->other_bg_src);
+  else
+    return NULL;
 }
 
 /*

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
+<mast version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast14</arg><arg>-nostatus</arg><arg>-df</arg><arg>stdin</arg><arg>-dna</arg><arg>-seqp</arg><arg>meme/meme.adh.oops</arg><arg>-</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="y" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
@@ -46,9 +46,9 @@
 		<letter id="K" symbol="K" equals="GT" name="Keto"/>
 	</sequence_alphabet>
 	<translate num_sequence="3" num_motif="1"/>
-	<background from="preset" A="0.0699546" C="0.0239885" D="0.03951" E="0.0519956" F="0.0395555" G="0.0736341" H="0.0291186" I="0.0409276" K="0.0518764" L="0.0956673" M="0.0174783" N="0.0321645" P="0.0650602" Q="0.0418006" R="0.0674894" S="0.083534" T="0.0523138" V="0.0592708" W="0.0158565" Y="0.0215879"/>
+	<background source="--nrdb--" A="0.0699546" C="0.0239885" D="0.03951" E="0.0519956" F="0.0395555" G="0.0736341" H="0.0291186" I="0.0409276" K="0.0518764" L="0.0956673" M="0.0174783" N="0.0321645" P="0.0650602" Q="0.0418006" R="0.0674894" S="0.083534" T="0.0523138" V="0.0592708" W="0.0158565" Y="0.0215879"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.adh.oops" last_mod_date="Thu Oct  8 17:29:50 2015">
+		<motif_db source="meme/meme.adh.oops" last_mod_date="Wed Jan 20 14:03:15 2016">
 			<background A="0.110889" C="0.011988" D="0.04995" E="0.0549451" F="0.035964" G="0.0899101" H="0.017982" I="0.0569431" K="0.0519481" L="0.0919081" M="0.026973" N="0.040959" P="0.040959" Q="0.028971" R="0.048951" S="0.0639361" T="0.0569431" V="0.0829171" W="0.00999001" Y="0.026973"/>
 		</motif_db>
 	</motif_dbs>
@@ -112,7 +112,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.28"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="-" name="stdin" last_mod_date="Fri Oct  9 11:50:44 2015" seq_count="4" residue_count="397635"/>
+		<sequence_db source="-" name="stdin" last_mod_date="Wed Feb  8 14:21:08 2017" seq_count="4" residue_count="397635"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="gi|7296683|gb|AE003602.1|AE003602" comment="Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, complete sequence" length="195604">
@@ -190,5 +190,5 @@ GCGGTCTTGCTGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAAC
 			<score strand="both" combined_pvalue="5.49e-01" evalue="2.2" frame="a"/>
 		</sequence>
 	</sequences>
-	<runtime host="IMB12-009806-LT" when="Fri Oct  9 11:50:43 2015" cycles="1201428" seconds="1.201"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Feb  8 14:21:08 2017" cycles="157740" seconds="0.158"/>
 </mast>

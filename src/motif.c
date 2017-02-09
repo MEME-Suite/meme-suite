@@ -615,6 +615,8 @@ MATRIX_T* convert_freqs_into_scores
       freq = ((pseudo_count * bg_freq) + (freq * site_count)) / total_count;
       // if the background is correct this shouldn't happen
       if (freq <= 0) freq = 0.0000005;
+      // the user might provide a background or motif file with 0 bg freqs
+      if (bg_freq <= 0) bg_freq = 0.0000005;
       // convert to a score
       score = (log(freq / bg_freq) / log(2)) * 100;
       set_matrix_cell(row, col, score, scores);

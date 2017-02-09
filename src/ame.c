@@ -411,7 +411,6 @@ void rsc_getopt(int argc, char *argv[]) {
     } else if (strcmp(option_name, "silent") == 0) {
       args.silent = TRUE; // omit from usage message: for generating test output
     } else if (strcmp(option_name, "length-correction") == 0) {
-      fprintf(stderr, "Enabling length correction mode for multiHG test.\n");
       args.length_correction = TRUE;
     } else if (strcmp(option_name, "log-fscores") == 0) {
       args.log_fscores = TRUE;
@@ -517,6 +516,13 @@ void rsc_getopt(int argc, char *argv[]) {
   if (args.pvalue_method == MULTIHG_METHOD && args.scoring != TOTAL_HITS) {
     fprintf(stderr, "Error: You must use '--scoring totalhits' with '--method mhg'.\n");
     bad_options = TRUE;
+  }
+
+  if (args.length_correction && args.scoring != TOTAL_HITS) {
+    fprintf(stderr, "Error: You must use '--scoring totalhits' with '--length-correction'.\n");
+    bad_options = TRUE;
+  } else if (args.length_correction) {
+    fprintf(stderr, "Enabling length correction mode for total hits scoring.\n");
   }
 
   if (bad_options) {
@@ -696,6 +702,7 @@ void rsc_load_motifs() {
     mread_set_pseudocount(mread, args.pseudocount);
 
     mread_load(mread, read_motifs);
+    if (arraylst_size(read_motifs) == 0) die("No motifs found.");
     if (motifs.bg_freqs == NULL) motifs.bg_freqs = mread_get_background(mread);
 
     mread_destroy(mread);

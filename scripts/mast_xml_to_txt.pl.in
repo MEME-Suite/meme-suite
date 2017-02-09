@@ -151,9 +151,8 @@ sub _handle_translate {
 }
 
 sub _handle_background {
-  my ($info, $from, $file, @probs) = @_;
+  my ($info, $from, @probs) = @_;
   $info->{bg_source} = $from;
-  $info->{bg_file} = $file;
   $info->{bg_freqs} = [@probs];
 }
 
@@ -597,7 +596,7 @@ sub write_text {
   }
   # print background frequencies
   if ($data->{bg_source} ne 'sequence') {
-    printf $fh "\tRandom model letter frequencies (from %s):", ($data->{bg_source} eq 'file' ? $data->{bg_file} : "non-redundant database");
+    printf $fh "\tRandom model letter frequencies (from %s):", $data->{bg_source} eq "--nrdb--" ? "non-redundant database" : $data->{bg_source};
     for (my $i = 0, my $pcol = 80; $i < $alph->size_core(); $i++) {
       $pcol += 8;
       if ($pcol >= 80) {

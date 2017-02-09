@@ -84,13 +84,8 @@ void mread_set_pseudocount(MREAD_T *mread, double pseudocount);
  */
 void mread_set_trim(MREAD_T *mread, double trim_bits);
 
-/*
- * Set the file as an alternative to calling update with chunks of the file. 
- * This will cause mread_update to be called automatically when has_motif or 
- * next_motif is called and no motifs are avaliable. It does not close the
- * file.
- */
-void mread_set_file(MREAD_T *mread, FILE *file);
+/* Get the background source. */
+char* mread_get_other_bg_src(MREAD_T *mread);
 
 /*
  * Get the alphabet. If the alphabet is unknown then returns

@@ -197,4 +197,9 @@ double pssm_best_match_score(
   PSSM_T* pssm
 );
 
+// Print a PSSM to standard error.
+void print_pssm(
+  PSSM_T* pssm
+);
+
 #endif

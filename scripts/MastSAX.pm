@@ -60,8 +60,9 @@ my $ST_IN_MAST = [
       {ATR => 'num_motif', VAL => $int_re}
     ]},
   {ELE => 'background', ATRS => [
-      {ATR => 'from', VAL => qr/^(sequence|file|preset)$/},
-      {ATR => 'file', OPT => $text_re},
+      #{ATR => 'from', VAL => qr/^(sequence|file|preset)$/},
+      #{ATR => 'file', OPT => $text_re},
+      {ATR => 'source', OPT => $text_re},
       \&_get_alphabet_atrs
     ], WATCH => \&_watch_ele_background},
   {ELE => 'motif_dbs', TO => [

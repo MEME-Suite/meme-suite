@@ -130,7 +130,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
-    "     --bgfile <background> (default from NR sequence database)\n"
+    "     --bgfile <background file> (DNA and protein use NRDB by default)\n"
     "     --max-stored-scores <int> (default=100000)\n"
     "     --max-strand\n"
     "     --motif <id> (default=all)\n"
@@ -151,7 +151,8 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "\n"
     "   When scanning with a single motif use \'-\' for <sequence file> to\n"
     "     read the database from standard input.\n"
-    "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
+    "   Use \'--bgfile --motif--\' to read the background from the motif file.\n"
+    "   Use \'--bgfile --uniform--\' to use a uniform background.\n"
     "\n";
 
   int option_index = 0;
@@ -355,6 +356,7 @@ static void fimo_read_motifs(
   *motifs = mread_load(mread, NULL);
   options->alphabet = alph_hold(mread_get_alphabet(mread));
   *bg_freqs = mread_get_background(mread);
+  options->bg_filename = mread_get_other_bg_src(mread);
   mread_destroy(mread);
 
   // Check that we got back some motifs

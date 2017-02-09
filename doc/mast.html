@@ -142,12 +142,9 @@
             <tr>
               <th colspan="4">Input Options</th>
             </tr>
-            <tr>
-              <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
-              <td>A file with background frequencies of letters. This expects a
-                <a href="bfile-format.html">markov background model</a>.</td>
-              <td>Uses predefined background frequencies from the non-redundant database.</td>
-            </tr>
+            <script>
+              wropt("all-bg", {"mast": true, "bfile": true});
+            </script>
             <tr>
               <td class="popt">-dblist</td><td></td>
               <td>Interpret the sequence file as a 

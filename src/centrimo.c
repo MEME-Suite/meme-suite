@@ -1890,14 +1890,21 @@ int main(int argc, char *argv[]) {
   // calculate the background (if not provided)
   bg_freqs = NULL;
   if (!options.bg_source) {
+    // Read sequence file and compute background by default.
     bg_freqs = calc_bg_from_file(options.alphabet, options.seq_source, false);
   } else {
     if (strcmp("--nrdb--", options.bg_source) == 0) {
+      // Set NRDB background for DNA or protein, otherwise bg_freqs will be 
+      // set to NULL and background will come from model.
       bg_freqs = get_nrdb_frequencies(options.alphabet, NULL);
     } else if (strcmp("--uniform--", options.bg_source) == 0) {
+      // Set uniform background.
       bg_freqs = get_uniform_frequencies(options.alphabet, NULL);
-    } else if (strcmp("--motif--", options.bg_source) != 0 &&
-        strcmp("motif-file", options.bg_source) != 0) {
+    } else if (strcmp("--motif--", options.bg_source) == 0 ||
+        strcmp("motif-file", options.bg_source) == 0) {
+      // Background will come from motif file via read_motifs().
+    } else {
+      // Read alphabet file.
       bg_freqs = get_file_frequencies(options.alphabet, options.bg_source);
     }
   }

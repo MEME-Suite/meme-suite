@@ -36,7 +36,7 @@ void print_site_as_text(
   PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
   char *motif_name = get_pattern_name(pattern);
   char *seq_name = get_scanned_sequence_name(scanned_seq);
-  char *seq = get_matched_element_sequence(match);
+  char *seq = (char *) get_matched_element_sequence(match);
   int start = get_matched_element_start(match);
   int stop = get_matched_element_stop(match);
   if (stop < start) {
@@ -196,7 +196,7 @@ void print_fimo_xml_file(
   fprintf(
     out,
     "<background source=\"%s\">\n",
-    options.bg_filename ? options.bg_filename : "non-redundant database"
+    options.bg_filename
   );
   for (i = 0; i < alph_size_core(options.alphabet); i++) {
     fprintf(
@@ -426,7 +426,7 @@ void fimo_print_database_and_motifs(
     "<p>\n"
     "Random model letter frequencies (%s):\n"
     "<br/>\n",
-    options.bg_filename ? options.bg_filename : "from non-redundant database"
+    options.bg_filename
   );
   for (i = 0; i < alph_size_core(options.alphabet); i++) {
     if (i % 9 == 0) {
@@ -618,7 +618,7 @@ void fimo_print_parameters(FILE *fimo_file, FIMO_OPTIONS_T options) {
     "    <td style=\"padding-left: 5em; padding-right: 2em\">alphabet = %s</td>\n"
     "    <td style=\"padding-left: 5em; padding-right: 2em\">max stored scores = %d</td>\n"
     "  </tr>",
-    options.bg_filename ? options.bg_filename : "non-redundant database",
+    options.bg_filename,
     alph_name(options.alphabet),
     options.max_stored_scores
   );

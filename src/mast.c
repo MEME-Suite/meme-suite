@@ -895,6 +895,7 @@ static ARRAYLST_T* load_motifs(
   ARRAY_T *motif_bg;
 
   mread = mread_create(opts->mo_source, OPEN_MFILE);
+  if (opts->bfile) mread_set_bg_source(mread, opts->bfile); 	// TLB added 2-Feb-2017
   alph = alph_hold(mread_get_alphabet(mread));
   if (xlate != NULL && !alph_equal(alph, xlate_dest_alph(xlate))) {
     die("Motif alphabet does not match the output alphabet of the sequence translator.\n");
@@ -965,22 +966,42 @@ static ARRAY_T* load_background(
   ALPH_T *alph,
   bool translate,
   STYPE stype,
-  const char *bg_source // background model source
+  ARRAY_T *motif_bg,
+  char **bg_source // IN/OUT background model source; may get reset if non-standard alphabet
 ) {
   int i, bgorder;
   double freq;
   ARRAY_T *bgfreqs;
   // initialize the background frequencies and alphabets 
   bgorder = -1;
-  if (bg_source != NULL) {
-    bgfreqs = load_markov_model(alph, &bgorder, bg_source);
-  } else {
+  if (*bg_source == NULL || strcmp(*bg_source, "--nrdb--")==0) {
     // try to maintain the old behaviour
     // Note that these will not sum to 1 because there are small
     // frequencies assigned to ambiguous characters.
     // This is how MAST used to work so it remains for compatibility
     bgfreqs = get_mast_frequencies(alph, false, translate);
+    //if (*bg_source) myfree(*bg_source);		// Get set to set to keyword; LEAK: this fails sometimes???
+    if (bgfreqs) {	// Alphabet was DNA or protein
+      *bg_source = strdup("--nrdb--");
+    } else {		// Alphabet was not standard; use motif frequencies
+      assert(motif_bg != NULL);
+      bgfreqs = allocate_array(get_array_length(motif_bg));
+      copy_array(motif_bg, bgfreqs);
+      // Set the bg_source to "--motif--";
+      *bg_source = strdup("--motif--");
+    }
     bgorder = 0;
+  } else if (strcmp(*bg_source, "motif-file")==0 || strcmp(*bg_source, "--motif--")==0) {
+    assert(motif_bg != NULL);
+    bgfreqs = allocate_array(get_array_length(motif_bg));
+    copy_array(motif_bg, bgfreqs);
+    bgorder = 0;
+  } else if (strcmp(*bg_source, "--uniform--")==0) {
+    bgfreqs = allocate_array(alph_size_core(alph));
+    init_array(1.0/alph_size_core(alph), bgfreqs);
+    bgorder = 0;
+  } else {
+    bgfreqs = load_markov_model(alph, &bgorder, *bg_source);
   }
   // round (just because it used to, I don't understand the benefit)
   for (i = 0; i < get_array_length(bgfreqs); i++) {
@@ -1544,16 +1565,17 @@ void output_mast_xml(
   }
   // BACKGROUND
   //get the alphabet background source
-  bg_source_str = (opts->use_seq_comp ? "sequence" : (opts->bfile != NULL ? "file" : "preset"));
-  fprintf(out, "\t<background from=\"%s\"", bg_source_str);
+  bg_source_str = (opts->use_seq_comp ? "--sequence--" : opts->bfile);
+  fprintf(out, "\t<background source=\"%s\"", bg_source_str);
   for (i = 0; i < alph_size_core(alph); i++) {
     fprintf(out, " %s=\"%g\"", alph_xml_id(alph, i, b), get_array_item(i, bg));
   }
-  if (opts->bfile != NULL) {
-    fprintf(out, " file=\"%s\"/>\n", xmlify(opts->bfile, b, true));
-  } else {
-    fprintf(out, "/>\n");
-  }
+  fprintf(out, "/>\n");
+  //if (opts->bfile != NULL) {
+    //fprintf(out, " file=\"%s\"/>\n", xmlify(opts->bfile, b, true));
+  //} else {
+  //  fprintf(out, "/>\n");
+  //}
 
   // MOTIF DBs
   fprintf(out, "\t<motif_dbs>\n");
@@ -2070,7 +2092,7 @@ static void process_arguments(int argc, char **argv, MAST_OPTIONS_T *options) {
   main routine
 */
 /**********************************************************************/
-int main (int argc, char *argv[])
+int main(int argc, char *argv[])
 {
   //feenableexcept(FE_DIVBYZERO | FE_INVALID);// FE_INEXACT | FE_UNDERFLOW | FE_OVERFLOW
   MAST_OPTIONS_T options;
@@ -2113,8 +2135,8 @@ int main (int argc, char *argv[])
   all_motifs = load_motifs(&options, xlate, &alph, &motif_bg, &file_count);
   used_count = arraylst_size(all_motifs);
 
-  // load the background
-  bgfreqs = load_background(alph, xlate != NULL, options.stype, options.bfile);
+  // load the background the MAST way; TLB added motif_bg 2-Feb-2017
+  bgfreqs = load_background(alph, xlate != NULL, options.stype, motif_bg, &options.bfile);
 
   // convert the motifs to LO
   los = convert_2_log_odds(alph, xlate, bgfreqs, all_motifs, false, MAST_RANGE, NULL);
@@ -2157,7 +2179,7 @@ int main (int argc, char *argv[])
   pv = mm_malloc(sizeof(double*) * used_count);
   for (i = 0; i < used_count; i++) {
     pv[i] = calc_pssm_cdf(los[i]->w, los[i]->alen,
-        MAST_RANGE, los[i]->logodds, bgfreqs);
+      MAST_RANGE, los[i]->logodds, bgfreqs);
     if (!pv[i]) {
       error("There is something wrong with motif %s\n", los[i]->meme_name);
     }

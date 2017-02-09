@@ -470,6 +470,11 @@ ARRAY_T* get_nrdb_frequencies(ALPH_T *alph, ARRAY_T* freqs);
 ARRAY_T* get_uniform_frequencies(ALPH_T *alph, ARRAY_T* freqs);
 
 /*
+ * Add pseudocount and renormalize a frequency array
+*/
+void normalize_frequencies(ALPH_T *alph, ARRAY_T *freqs, double pseudo);
+
+/*
  * Load background file frequencies into the array.
  */
 ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename);
