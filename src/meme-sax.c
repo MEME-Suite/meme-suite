@@ -63,7 +63,6 @@ enum parser_state {
   PS_IN_NUM_SEQUENCES,
   PS_IN_NUM_POSITIONS,
   PS_IN_SEED,
-  PS_IN_SEQFRAC,
   PS_IN_HSFRAC,
   PS_IN_MAXWORDS,
   PS_IN_MAXSIZE,
@@ -123,6 +122,7 @@ static char const * const state_names[] = {
   "IN_NMOTIFS",
   "IN_EVALUE_THRESHOLD",
   "IN_OBJECT_FUNCTION",
+  "IN_SPFUN",
   "IN_MIN_WIDTH",
   "IN_MAX_WIDTH",
   "IN_MINIC",
@@ -142,7 +142,10 @@ static char const * const state_names[] = {
   "IN_NUM_SEQUENCES",
   "IN_SUM_POSITIONS",
   "IN_SEED",
-  "IN_SEQFRAC",
+  "IN_HSFRAC",
+  "IN_MAXWORDS",
+  "IN_MAXSIZE",
+  "IN_CSITES",
   "IN_STRANDS",
   "IN_PRIORS_FILE",
   "IN_REASON_FOR_STOPPING",
@@ -363,14 +366,14 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
     ps->callbacks->start_model(ps->user_data);
   }
   meme_push_es(ps, PS_IN_BACKGROUND_FREQUENCIES, ES_ONCE);
+  meme_push_es(ps, PS_IN_BACK_ORDER, ES_ONCE);
   meme_push_es(ps, PS_IN_REASON_FOR_STOPPING, ES_ONCE);
   meme_push_es(ps, PS_IN_PRIORS_FILE, ES_ONCE);
   meme_push_es(ps, PS_IN_STRANDS, ES_ONCE);
-  meme_push_es(ps, PS_IN_MAXWORDS, ES_ZERO_OR_ONE);
-  meme_push_es(ps, PS_IN_MAXSIZE, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_CSITES, ES_ZERO_OR_ONE);
+  meme_push_es(ps, PS_IN_MAXSIZE, ES_ZERO_OR_ONE);
+  meme_push_es(ps, PS_IN_MAXWORDS, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_HSFRAC, ES_ZERO_OR_ONE);
-  meme_push_es(ps, PS_IN_SEQFRAC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_SEED, ES_ONCE);
   meme_push_es(ps, PS_IN_NUM_POSITIONS, ES_ONCE);
   meme_push_es(ps, PS_IN_NUM_SEQUENCES, ES_ONCE);
@@ -391,8 +394,8 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_MINIC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAX_WIDTH, ES_ONCE);
   meme_push_es(ps, PS_IN_MIN_WIDTH, ES_ONCE);
-  meme_push_es(ps, PS_IN_OBJECT_FUNCTION, ES_ONCE);
   meme_push_es(ps, PS_IN_SPFUN, ES_ONCE); // new
+  meme_push_es(ps, PS_IN_OBJECT_FUNCTION, ES_ONCE);
   meme_push_es(ps, PS_IN_EVALUE_THRESHOLD, ES_ONCE);
   meme_push_es(ps, PS_IN_NMOTIFS, ES_ONCE);
   meme_push_es(ps, PS_IN_TYPE, ES_ONCE);
@@ -657,12 +660,8 @@ static void end_ele_object_function(PS_T *ps) {
  * MEME > model > /use_spfun
  ****************************************************************************/
 static void end_ele_spfun(PS_T *ps) {
-  int spfun_val;
-  if (ld_int(ps->characters.buffer, &spfun_val)) {
-    error(ps, "Couldn't parse spfun from \"%s\"\n", ps->characters.buffer);
-  }
   if (ps->callbacks->handle_spfun && ps->state != PS_ERROR) {
-    ps->callbacks->handle_spfun(ps->user_data, spfun_val != 0);
+    ps->callbacks->handle_spfun(ps->user_data, ps->characters.buffer);
   }
 }
 
@@ -941,19 +940,6 @@ static void end_ele_seed(PS_T *ps) {
 }
 
 /*****************************************************************************
- * MEME > model > /seqfrac
- ****************************************************************************/
-static void end_ele_seqfrac(PS_T *ps) {
-  double seqfrac;
-  if (ld_double(ps->characters.buffer, &seqfrac)) {
-    error(ps, "Couldn't parse seqfrac from \"%s\"\n", ps->characters.buffer);
-  }
-  if (ps->callbacks->handle_seqfrac && ps->state != PS_ERROR) {
-    ps->callbacks->handle_seqfrac(ps->user_data, seqfrac);
-  }
-}
-
-/*****************************************************************************
  * MEME > model > /hsfrac
  ****************************************************************************/
 static void end_ele_hsfrac(PS_T *ps) {
@@ -1043,10 +1029,15 @@ static void end_ele_reason_for_stopping(PS_T *ps) {
  * MEME > model > /back_order
  ****************************************************************************/
 static void end_ele_back_order(PS_T *ps) {
+  double back_order;
+  if (ld_double(ps->characters.buffer, &back_order)) {
+    error(ps, "Couldn't parse back_order from \"%s\"\n", ps->characters.buffer);
+  }
   if (ps->callbacks->handle_back_order && ps->state != PS_ERROR) {
-    ps->callbacks->handle_back_order(ps->user_data, ps->characters.buffer);
+    ps->callbacks->handle_back_order(ps->user_data, back_order);
   }
 }
+
 
 /*****************************************************************************
  * MEME > model > background_frequencies
@@ -1711,7 +1702,6 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(num_sequences, PS_IN_NUM_SEQUENCES, ALL_BUT_SPACE);
         CHECK_START_ELE(num_positions, PS_IN_NUM_POSITIONS, ALL_BUT_SPACE);
         CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
-        CHECK_START_ELE(seqfrac, PS_IN_SEQFRAC, ALL_BUT_SPACE);
         CHECK_START_ELE(hsfrac, PS_IN_HSFRAC, ALL_BUT_SPACE);
         CHECK_START_ELE(maxwords, PS_IN_MAXWORDS, ALL_BUT_SPACE);
         CHECK_START_ELE(maxsize, PS_IN_MAXSIZE, ALL_BUT_SPACE);
@@ -1898,7 +1888,6 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(num_sequences, end_ele_num_sequences, PS_IN_NUM_SEQUENCES, PS_IN_MODEL);
       DO_END_ELE(num_positions, end_ele_num_positions, PS_IN_NUM_POSITIONS, PS_IN_MODEL);
       DO_END_ELE(seed, end_ele_seed, PS_IN_SEED, PS_IN_MODEL);
-      DO_END_ELE(seqfrac, end_ele_seqfrac, PS_IN_SEQFRAC, PS_IN_MODEL);
       DO_END_ELE(hsfrac, end_ele_hsfrac, PS_IN_HSFRAC, PS_IN_MODEL);
       DO_END_ELE(maxwords, end_ele_maxwords, PS_IN_MAXWORDS, PS_IN_MODEL);
       DO_END_ELE(maxsize, end_ele_maxsize, PS_IN_MAXSIZE, PS_IN_MODEL);
