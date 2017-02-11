@@ -467,13 +467,9 @@
             <td>The pseudocount added to loaded motifs.</td>
             <td>A pseudocount of 0.1 is added to loaded motifs.</td>
           </tr>
-          <tr>
-            <td class='popt'>-bgfile</td><td><span class="pdat">file</span></td>
-            <td>The file containing the background frequency information used in
-            applying pseudocounts.</td>
-            <td>The frequencies of bases in the sequences are used as a
-            background.</td>
-          </tr>
+	  <script>
+	    wropt("all-bg", {"ddash": false, "spamo": true, "sequences": true});
+	  </script>
           <script>
             wropt("all-xalph", {"ddash": false, "spamo": true, "nospan": true});
           </script>

@@ -1142,48 +1142,51 @@ sub tomtom {
   return unless &job_ok($registry, $job_name);
 
   my $data = XMLin(
-    catfile($tomtom_dir, 'tomtom.xml'), 
-    #ForceArray => ['target_file', 'motif', 'pos', 'query', 'match'],
-    #KeyAttr => {'motif' => ''}
-    ForceArray => ['target_file', 'motif', 'pos', 'query', 'match']
+    catfile($tomtom_dir, 'tomtom.xml'),
+    KeyAttr => [], ForceArray => 1
   );
+  #print Dumper($data);
+  #print Dumper($motifs);
 
-  # record the mapping from tomtom's motif target IDs to the database and motif id
-  # note that I assume the ordering of the target files in the output is the same
-  # as they were provided as input.
-  my %tid = ();
-  my $target_dbs = $data->{targets}->{target_file};
-  return unless $target_dbs;
-  for (my $i = 0; $i < scalar(@{$target_dbs}); $i++) {
-    my $motifs = $target_dbs->[$i]->{motif};
-    next unless $motifs;
-    for (my $j = 0; $j < scalar(@{$motifs}); $j++) {
-      my $motif = $motifs->[$j];
-      $tid{$motif->{id}} = {db => $i, id => $motif->{name}, alt => $motif->{alt}};
-    }
-  }
-  # iterate over the query motifs and record  matches
-  my %motif_targets = ();
-  my $queries = $data->{queries}->{query_file}->{query};
-  for (my $i = 0; $i < scalar(@{$queries}); $i++) {
-    my $query = $queries->[$i];
-    my $matches = $query->{match};
-    next unless $matches;
+  # Make an index from query ID to list of matching IDXs.
+  my $queries = $data->{queries}->[0]->{motif};
+  my $targets = $data->{targets}->[0]->{motif};
+  my %query_id_to_target_idxs = ();
+  my %query_id_to_idx = ();
+  my $matches = $data->{matches}->[0]->{query};
+  for (my $i = 0; $i < scalar(@{$matches}); $i++) {
+    my $q_idx = $matches->[$i]->{idx};
+    my $q_id = $queries->[$q_idx]->{id};
+    $query_id_to_idx{$q_id} = $q_idx;
+    my $q_targets = $matches->[$i]->{target};
     my @target_list = ();
-    for (my $j = 0; $j < scalar(@{$matches}); $j++) {
-      push(@target_list, $matches->[$j]->{target});
+    for (my $j = 0; $j < scalar(@{$q_targets}); $j++) {
+      my $t_idx = $q_targets->[$j]->{idx};
+      my $t_id = $targets->[$t_idx]->{id};
+      push(@target_list, $t_idx);
     }
-    $motif_targets{$query->{motif}->[0]->{name}} = \@target_list;
+    #printf "query idx %s : matches %s\n", $q_idx, join(" ", @target_list);
+    $query_id_to_target_idxs{$q_id} = \@target_list;
   }
-  # iterate over the motif objects and add the non-self matches
+   
+  # Iterate over the motif objects and add the non-self matches.
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my $motif = $motifs->[$i];
     next if ($motif->{db} ne $db);
+    # create the list of matches
     $motif->{matches} = [];
-    my $targets = $motif_targets{$motif->{id}};
-    next unless $targets;
-    for (my $j = 0; $j < scalar(@{$targets}); $j++) {
-      my $match = $tid{$targets->[$j]};
+    my $q_id = $motif->{id};
+    # set tomtom index of query
+    $motif->{idx} = $query_id_to_idx{$q_id};
+    # get list of target indices for matching motifs
+    my $target_list = $query_id_to_target_idxs{$q_id};
+    next unless defined $target_list; 
+    # convert each match idx to a match hash and add it to the motif's matches
+    for (my $j = 0; $j < scalar(@{$target_list}); $j++) {
+      my $t_idx = $target_list->[$j];
+      my $target = $targets->[$t_idx];
+      my $match = {db => $target->{db}, idx => $t_idx, id => $target->{id}, alt => $target->{alt}};
+      #print "query ", $q_id, " match ", $match, "\n";
       push(@{$motif->{matches}}, $match);
     }
   }
@@ -1532,6 +1535,7 @@ sub output {
     $jsonwr->str_prop('prog', $motif->{prog});
     $jsonwr->num_prop('db', $motif->{db});
     $jsonwr->str_prop('id', $motif->{id});
+    $jsonwr->str_prop('idx', $motif->{idx}) if (defined $motif->{idx});
     $jsonwr->str_prop('alt', $motif->{alt}) if ($motif->{alt});
     $jsonwr->num_prop('len', $motif->{width});
     $jsonwr->str_prop('evalue', $motif->{evalue});
@@ -1555,6 +1559,7 @@ sub output {
         my $match = $motif->{matches}->[$j];
         $jsonwr->start_object_value();
         $jsonwr->num_prop('db', $match->{db});
+        $jsonwr->str_prop('idx', $match->{idx});
         $jsonwr->str_prop('id', $match->{id});
         $jsonwr->str_prop('alt', $match->{alt}) if ($match->{alt});
         $jsonwr->end_object_value();

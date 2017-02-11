@@ -72,6 +72,43 @@
 	It is advisable that the primary and control sequences have similar length
 	distributions or AME's reported <i>p</i>-values may not be accurate.
     </p>
+    <h3>FAQ</h3>
+      <ul>
+         <li><b>How big should the control sequence set be?</b></li>
+         <p>
+	    For AME it doesn't hurt at all if the control set is
+	    larger than the primary.  Intuitively,
+	    if the primary set is small, having a much larger control
+	    might allow you to find less significant motifs.
+         </p>
+         <p>
+	    Basically, AME works by sorting the sequences by some motif score.
+	    Imagine if you had just one positive sequence, the extreme case.  If it sorts to the top
+	    of N sequences, the p-value of that event is 1/(N+1).  That gets smaller
+	    as you increase N, which you can do by increasing the number of control
+	    sequences.  (But they should all be the same length as the positive sequence
+	    in that case!)
+         </p>
+         <p>
+	    For the above reason, the <code>fasta-shuffle-letters</code> script 
+	    included with the MEME Suite when you download it has the <code>-copies</code> option
+	    which lets you create N shuffled copies of each input sequence.
+         </p>
+         <p>
+	    As a rule of thumb, if your primary dataset has fewer than 500 sequences
+	    you might want to use enough control sequences to bring the total to 1000.
+         </p>
+         <li><b>I'm not finding any enriched motifs; should I use a smaller set of motifs?</b></li>
+           <p>The more motifs you have in your database the more of a multiple testing issue you face. 
+              	If you can eliminate motifs that are irrelevant to your experiment, that reduces the 
+		multiple testing problem. The enrichment of each motif is considered separately, 
+		so their is no particular advantage to scanning with motifs that you know are not relevant. 
+		Of course if you are not getting any significant enrichment (as judged by the <i>p</i>-value before
+		adjustment), the multiple testing issue is moot. However, reducing the number of 
+		motifs in the library also shortens the time needed for AME to run which may still make it advantageous! 
+            </p>
+      </ul>
+    <p>
   </body>
 </html>
 

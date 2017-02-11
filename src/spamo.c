@@ -502,38 +502,11 @@ static void create_spamo_output_directory(SPAMO_OPTIONS_T *options) {
 }
 
 /**************************************************************************
- * Get the background distribution.
- **************************************************************************/
-static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options, ALPH_T *alph) {
-  ARRAY_T *bg;
-  int i;
-  char *source;
-  //calculate the background from the sequences
-  if (options->bg_filename) {
-    bg = get_file_frequencies(alph, options->bg_filename);
-    source = "supplied";
-  } else {
-    bg = calc_bg_from_file(alph, options->sequences_file, false);
-    source = "calculated";
-  }
-  if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Using %s background: ", source);
-    for (i = 0; i < alph_size_core(alph); i++) {
-      if (i != 0) fputs(" ", stderr);
-      fprintf(stderr, "%c %.5f", alph_char(alph, i), get_array_item(i, bg));
-    }
-    fputs("\n", stderr);
-  }
-  return bg;
-}
-
-
-/**************************************************************************
  * Loads the primary motif using the information specified in the options
- * and the pre-calculated background.
+ * and the pre-calculated background or from the options->bg_filename file.
  **************************************************************************/
 static void load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
-    ARRAY_T *background, MOTIF_DB_T **primary_db, MOTIF_T **primary_motif) {
+    ARRAY_T **background, MOTIF_DB_T **primary_db, MOTIF_T **primary_motif) {
   int i;
   MREAD_T *mread;
   MOTIF_T *motif;
@@ -542,10 +515,20 @@ static void load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
 
   *primary_db = create_motif_db(0, options->primary_file);
 
-  //load the motifs
+  // Load the motifs and the background.
   mread = mread_create(options->primary_file, OPEN_MFILE);
-  mread_set_background(mread, background);
-  mread_set_pseudocount(mread, options->pseudocount);
+  if (options->bg_filename) {		// background from file or motifs or uniform
+    mread_set_bg_source(mread, options->bg_filename);
+    mread_set_pseudocount(mread, options->pseudocount);
+    *background = mread_get_background(mread);
+    options->bg_filename = mread_get_other_bg_src(mread);
+  } else {				// background from sequences
+    //*background = calculate_background(options, alph);
+    *background = calc_bg_from_file(alph, options->sequences_file, false);
+    mread_set_background(mread, *background); 
+    mread_set_pseudocount(mread, options->pseudocount);
+    options->bg_filename = strdup("--sequences--");
+  }
   mread_set_trim(mread, options->trim_bit_threshold);
 
   *primary_motif = NULL;
@@ -1707,9 +1690,7 @@ int main(int argc, char **argv) {
 
   create_spamo_output_directory(&options);
 
-  background = load_or_calculate_background(&options, alph);
-
-  load_primary_motif(&options, alph, background, &primary_db, &primary_motif);
+  load_primary_motif(&options, alph, &background, &primary_db, &primary_motif);
 
   calculate_trimmed_filtered_sequences(&options, alph, primary_motif, background, 
       &trimmed_sequence_data, &sequence_db, &sequences);

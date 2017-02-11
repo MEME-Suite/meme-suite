@@ -109,18 +109,30 @@
             <script>
               wropt("all-xalph", {"ddash": true});
             </script>
+            <script>
+              wropt("all-bg", {"ddash": true, "bfile":true, "centrimo": true, "sequences": true});
+            </script>
+            <tr>
+              <td class="popt">--motif-pseudo</td>
+              <td><span class="pdat">pseudocount</span></td>
+              <td>Add a this total pseudocount to the counts in each motif column
+                when converting a frequency matrix to a log-odds score matrix. 
+	        The pseudocount added to each count is <span class="pdat">pseudocount</span>
+		times the background frequency of the letter (see option 
+		<span class="popt">--bfile</span>, above).
+                <b>Note:</b> Counts are computed from
+                <a href=meme-format.html>MEME formatted motifs</a> by multiplying the
+                the frequency of the letter times the value of <code>nsites</code> given
+		in the motif <code>letter-probability matrix</code> header line.
+              </td>
+              <td>The program applies a pseudocount of 0.1.</td>
+            </tr>
             <tr>
               <td class="popt">--motif</td>
               <td><span class="pdat">ID</span></td>
               <td>Select the motif with the <span class="pdat">ID</span> for scanning.
                 This option may be repeated to select multiple motifs.</td>
               <td>The program scans with all the motifs.</td>
-            </tr>
-            <tr>
-              <td class="popt">--motif-pseudo</td>
-              <td><span class="pdat">pseudocount</span></td>
-              <td>Apply this pseudocount to the PWMs before scanning.</td>
-              <td>The program applies a pseudocount of 0.1.</td>
             </tr>
             <tr>
               <td class="popt">--seqlen</td><td><span class="pdat">length</span></td>

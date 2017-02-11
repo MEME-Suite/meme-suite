@@ -1933,7 +1933,7 @@ static void usage(char *format, ...) {
     "                    alphabet are a subset; default: reject differences\n"
     "  -bfile <background file>\n"
     "                   Name of background file;\n"
-    "                    default: use the background from the first query\n"
+    "                    default: use the background from the query\n"
     "                    motif database\n"
     "  -motif-pseudo <pseudo count>\n"
     "                   Apply the pseudocount to the query and target motifs;\n"

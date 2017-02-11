@@ -49,7 +49,7 @@
 	<background source="--nrdb--" A="0.0699546" C="0.0239885" D="0.03951" E="0.0519956" F="0.0395555" G="0.0736341" H="0.0291186" I="0.0409276" K="0.0518764" L="0.0956673" M="0.0174783" N="0.0321645" P="0.0650602" Q="0.0418006" R="0.0674894" S="0.083534" T="0.0523138" V="0.0592708" W="0.0158565" Y="0.0215879"/>
 	<motif_dbs>
 		<motif_db source="meme/meme.adh.tcm" last_mod_date="Wed Jan 20 14:03:15 2016">
-			<background A="0.110889" C="0.011988" D="0.04995" E="0.0549451" F="0.035964" G="0.0899101" H="0.017982" I="0.0569431" K="0.0519481" L="0.0919081" M="0.026973" N="0.040959" P="0.040959" Q="0.028971" R="0.048951" S="0.0639361" T="0.0569431" V="0.0829171" W="0.00999001" Y="0.026973"/>
+			<background A="0.110889" C="0.0119884" D="0.0499501" E="0.054945" F="0.0359642" G="0.0899097" H="0.0179823" I="0.056943" K="0.051948" L="0.0919077" M="0.0269733" N="0.0409591" P="0.0409591" Q="0.0289712" R="0.0489511" S="0.0639359" T="0.056943" V="0.0829168" W="0.00999041" Y="0.0269733"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
@@ -123,7 +123,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.25"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="-" name="stdin" last_mod_date="Wed Feb  8 14:21:09 2017" seq_count="4" residue_count="397635"/>
+		<sequence_db source="-" name="stdin" last_mod_date="Fri Feb 10 18:53:17 2017" seq_count="4" residue_count="397635"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="gi|7296683|gb|AE003602.1|AE003602" comment="Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, complete sequence" length="195604">
@@ -204,5 +204,5 @@ GCGGTCTTGCTGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAAC
 			<score strand="both" combined_pvalue="4.87e-01" evalue="1.9" frame="a"/>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Feb  8 14:21:09 2017" cycles="182803" seconds="0.183"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Feb 10 18:53:17 2017" cycles="183215" seconds="0.183"/>
 </mast>

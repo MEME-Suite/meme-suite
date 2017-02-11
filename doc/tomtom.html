@@ -106,16 +106,6 @@
               <th colspan="4">Input</th>
             </tr>
             <tr>
-              <td class="popt">-bfile</td>
-              <td><span class="pdat">background file</span></td>
-              <td>Load the background frequencies from the file named
-              <span class="pdat">background file</span>.</td>
-              <td>Background frequencies will be loaded from the query motifs.
-              Note this was changed from previous versions that used the first
-              target motif database because that design choice could not work
-              with the <span class="popt">-xalph</span> option.</td>
-            </tr>
-            <tr>
               <td class="popt">-m</td><td><span class="pdat">id</span></td>
               <td>The name of a motif in the query file that will be used. 
               This option may be repeated multiple times.</td>
@@ -128,6 +118,18 @@
               option may be repeated multple times.</td>
               <td> If both this option and the related <span class="popt">-m</span>
               is unused then all motifs in the query file will be used.</td>
+            </tr>
+            <tr>
+              <td class="popt">-bfile</td>
+              <td><span class="pdat">file</span></td>
+              <td>Specify the source of a background model for converting a frequency matrix to 
+		a log-odds score matrix.  The <span class="pdat">file</span> must be
+		in <a href=bfile-format.html>Markov Background Model Format</a>.
+              </td>
+              <td>Background frequencies will be loaded from the query motif file.
+              Note this was changed from previous versions that used the first
+              target motif database because that design choice could not work
+              with the <span class="popt">-xalph</span> option.</td>
             </tr>
             <tr>
               <td class="popt">-motif-pseudo</td><td><span class="pdat">count</span></td>

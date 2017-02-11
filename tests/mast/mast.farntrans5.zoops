@@ -31,7 +31,7 @@
 	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
 		<motif_db source="meme/meme.farntrans5.zoops" last_mod_date="Wed Jan 20 14:03:15 2016">
-			<background A="0.0609391" C="0.036963" D="0.0609391" E="0.0599401" F="0.043956" G="0.0749251" H="0.02997" I="0.0529471" K="0.0509491" L="0.112887" M="0.020979" N="0.033966" P="0.040959" Q="0.038961" R="0.040959" S="0.0779221" T="0.045954" V="0.0569431" W="0.017982" Y="0.040959"/>
+			<background A="0.060939" C="0.0369632" D="0.060939" E="0.05994" F="0.0439561" G="0.0749248" H="0.0299702" I="0.052947" K="0.050949" L="0.112886" M="0.0209793" N="0.0339662" P="0.0409591" Q="0.0389611" R="0.0409591" S="0.0779218" T="0.0459541" V="0.056943" W="0.0179823" Y="0.0409591"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
@@ -193,5 +193,5 @@ TLALLSSLEKLSDKFKEDTITWLLHRQVSSHGCMKFESELNASYDQSDDGGFQGRENKFADTCYAFWCLNSLHLL
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Feb  8 14:21:07 2017" cycles="23371" seconds="0.023"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Feb 10 18:53:14 2017" cycles="23686" seconds="0.024"/>
 </mast>

@@ -31,7 +31,7 @@
 	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
 		<motif_db source="meme/meme.lipocalin.zoops" last_mod_date="Wed Jan 20 14:03:15 2016">
-			<background A="0.072" C="0.029" D="0.068" E="0.077" F="0.043" G="0.057" H="0.026" I="0.048" K="0.086" L="0.087" M="0.018" N="0.053" P="0.033" Q="0.029" R="0.031" S="0.059" T="0.048" V="0.069" W="0.017" Y="0.05"/>
+			<background A="0.0719998" C="0.0290002" D="0.0679998" E="0.0769997" F="0.0430001" G="0.0569999" H="0.0260002" I="0.048" K="0.0859996" L="0.0869996" M="0.0180003" N="0.053" P="0.0330002" Q="0.0290002" R="0.0310002" S="0.0589999" T="0.048" V="0.0689998" W="0.0170003" Y="0.05"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
@@ -173,5 +173,5 @@ MKMLLLLCLGLTLVCVHAEEASSTGRNFNVEKINGEWHTIILASDKREKIEDNGNFRLFLEQIHVLEKSLVLKFH
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Feb  8 14:21:08 2017" cycles="21721" seconds="0.022"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Feb 10 18:53:15 2017" cycles="21581" seconds="0.022"/>
 </mast>

@@ -197,7 +197,7 @@ function make_clustered_motifs(container) {
 function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, more) {
   "use strict";
   var i, row, motif, pspm, cell, unaligned, aligned, link, links, matches, match, name;
-  var other_prog_list, other_prog;
+  var other_prog_list, other_prog, prog;
   // create the row
   row = tbody.insertRow(tbody.rows.length);
   if (more) row.className = "more_logo";
@@ -275,9 +275,14 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       if (i != 0) cell.appendChild(document.createElement("br"));
       link = document.createElement("a");
       link.title = "Click to view the Tomtom alignment for this motif.";
-      link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
-        encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
-        encodeURIComponent(match["id"]);
+      //link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
+      //  encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
+      //  encodeURIComponent(match["id"]);
+      prog = (motif["db"]==-1) ? "meme" : "dreme";
+      //link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_" + 
+      link.href = prog + "_tomtom_out/tomtom.html#match_" + 
+        encodeURIComponent(motif["idx"]) + "_" + 
+        encodeURIComponent(match["idx"]);
       link.appendChild(document.createTextNode(name));
       cell.appendChild(link);
     }

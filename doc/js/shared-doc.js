@@ -20,16 +20,20 @@ var shared_doc = {
   "all-bg-desc": ["Specify the source of a background model for converting a frequency matrix to a log-odds score matrix ",
     " and for use in estimating the <i>p</i>-values of match scores. ",
     "The value of <span class=\"pdat\">file</span> is either the path to a file in ",
-    "<a href=\"bfile-format.html\">MEME Background Model Format</a>, or one of the keywords ",
+    "<a href=\"bfile-format.html\">Markov Background Model Format</a>, or one of the keywords ",
     "<code>motif-file</code>, <code>--motif--</code> or <code>--uniform--</code>. ",
-    "The first two keywords cause the 0-order letter frequencies contained in the motif file to be used, ",
+    "The first two keywords cause the 0-order letter frequencies contained in the ",
+    {"if": "spamo", "yes": "<b>primary</b> "},
+    {"if": "centrimo", "yes": "<b>first</b> "},
+    "motif file to be used, ",
     "and <code>--uniform--</code> causes uniform letter frequencies to be used. ",
     {"if": "mast", "yes": "Note: If the motif file contains score matrices, then the background model is used only in estimating <i>p</i>-values of match scores."}
   ],
   "all-bg-def": [
-    "If the sequence alphabet is DNA or protein, frequencies embedded in the application ",
-    "(from an early version of the non-redundant DNA or protein database, respectively) are used. ",
-    "Otherwise, the letter frequencies contained in the motif file are used."
+    {"if": "sequences",
+      "yes": "The frequencies of the letters in the <b>sequences</b> are used as the background model.",
+      "no": "If the sequence alphabet is DNA or protein, frequencies embedded in the application (from an early version of the non-redundant DNA or protein database, respectively) are used. Otherwise, the letter frequencies contained in the motif file are used."
+    }
   ],
 
   /* alph */

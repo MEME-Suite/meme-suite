@@ -227,5 +227,5 @@ GCGCATAAAAAACGGCTAAATTCTTGTGTAAACGATTCCACTAATTTATTCCATGTCACACTTTTCGCATCTTTG
 			<score strand="both" combined_pvalue="1.49e-01" evalue="2.7"/>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Feb  8 14:21:06 2017" cycles="5313" seconds="0.005"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Feb 10 18:53:13 2017" cycles="5315" seconds="0.005"/>
 </mast>

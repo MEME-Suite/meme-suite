@@ -79,15 +79,15 @@ clusterid CDATA #IMPLIED
 <sequence-filtering on-off="off"/>
 </parameters>
 <pattern accession="HSF1" name="">
-<scanned-sequence accession="S000000001" name="S000000001" score="0.0182177" pvalue="0.695766" length="1000">
+<scanned-sequence accession="S000000001" name="S000000001" score="0.0182431" pvalue="0.695216" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000002" name="S000000002" score="4.00634e-06" pvalue="0.674137" length="40">
+<scanned-sequence accession="S000000002" name="S000000002" score="4.01114e-06" pvalue="0.673615" length="40">
 </scanned-sequence>
 </pattern>
 <pattern accession="RPN4" name="">
-<scanned-sequence accession="S000000001" name="S000000001" score="0.000762995" pvalue="0.741955" length="1000">
+<scanned-sequence accession="S000000001" name="S000000001" score="0.000763757" pvalue="0.741525" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000002" name="S000000002" score="4.71453e-06" pvalue="0.329413" length="40">
+<scanned-sequence accession="S000000002" name="S000000002" score="4.71901e-06" pvalue="0.329112" length="40">
 </scanned-sequence>
 </pattern>
 </cis-element-search>

@@ -156,10 +156,15 @@
               </script>
             <tr>
               <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
-              <td>Use <span class="pdat">file</span> specifying background frequencies
-              with programs that support a background (MEME, Tomtom and CentriMo).</td>
-              <td>A background file is calculated from the input sequences and
-              passed to the programs which support it.</td>
+              <td>Pass the <span class="pdat">file</span> specifying a background
+	      model in <a href=bfile-format.html>Markov Background Model Format</a>
+              to programs that support a background model
+              (<a href=meme.html>MEME</a>, <a href=centrimo.html>CentriMo</a>, 
+              <a href=fimo.html>FIMO</a>, <a href=spamo.html>SpaMo</a> and 
+              <a href=tomtom.html>Tomtom</a>).  Consult the documentation for
+	      those programs for details on how they use the background model.</td>
+              <td>A background model is calculated from the input sequences and
+              passed by MEME-ChIP to the programs that support it.</td>
             </tr>
             <tr>
               <td class="popt">-order</td><td><span class="pdat">order</span></td>

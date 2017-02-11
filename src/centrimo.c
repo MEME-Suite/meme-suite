@@ -854,6 +854,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_args_prop(json, "cmd", argc, argv);
   jsonwr_property(json, "options");
   jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "bfile", options->bg_source);
   jsonwr_dbl_prop(json, "motif-pseudo", options->pseudocount);
   jsonwr_dbl_prop(json, "score", options->score_thresh);
   jsonwr_bool_prop(json, "optimize_score", options->optimize_score);
@@ -1186,9 +1187,9 @@ static void read_sequences(ALPH_T *alph, char *seq_file_name,
 /*************************************************************************
  * Read a motif database
  *************************************************************************/
-static MOTIF_DB_T* read_motifs(int id, char* motif_source,
-    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T *alph, 
-    bool scan_separately) {
+static MOTIF_DB_T* read_motifs(CENTRIMO_OPTIONS_T *options, int id,
+    char* motif_source, ARRAY_T** bg) 
+{
   // vars
   int read_motifs, i;
   MOTIF_DB_T* motifdb;
@@ -1197,24 +1198,35 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source,
   ARRAYLST_T *motifs;
   RBTREE_T *seen;
   ALPH_T *db_alph;
-  // open the motif file for reading
+
+  // Load the motifs and the background.
   mread = mread_create(motif_source, OPEN_MFILE);
-  mread_set_pseudocount(mread, pseudocount);
-  if (!alph_equal(alph, mread_get_alphabet(mread))) {
-    mread_set_conversion(mread, alph, *bg);
-  } else {
-    // determine background to use
-    if (*bg != NULL) mread_set_background(mread, *bg);
-    else mread_set_bg_source(mread, "--motif--");
+  if (id == 0) { 			// Get background first time only
+    if (options->bg_source) {           // background from file or motifs or uniform
+      mread_set_bg_source(mread, options->bg_source);
+      mread_set_pseudocount(mread, options->pseudocount);
+      *bg = mread_get_background(mread);
+      options->bg_source = mread_get_other_bg_src(mread);
+    } else {                              // background from sequences
+      //*bg = calculate_background(options, options->alphabet);
+      *bg = calc_bg_from_file(options->alphabet, options->seq_source, false);
+      mread_set_background(mread, *bg);
+      mread_set_pseudocount(mread, options->pseudocount);
+      options->bg_source = strdup("--sequences--");
+    }
+  }
+
+  if (!alph_equal(options->alphabet, mread_get_alphabet(mread))) {
+    mread_set_conversion(mread, options->alphabet, *bg);
   }
   // load motifs
   read_motifs = 0;
-  if (rbtree_size(selected) > 0) {
+  if (rbtree_size(options->selected_motifs) > 0) {
     motifs = arraylst_create();
     while (mread_has_motif(mread)) {
       motif = mread_next_motif(mread);
       read_motifs++;
-      if (rbtree_find(selected, get_motif_id(motif))) {
+      if (rbtree_find(options->selected_motifs, get_motif_id(motif))) {
         arraylst_add(motif, motifs);
       } else {
         DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s (not selected).\n",
@@ -1240,13 +1252,13 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source,
   rbtree_destroy(seen);
 
   // Add reverse complements if scanning strands separately
-  if (scan_separately) add_reverse_complements(motifs);
+  if (options->scan_separately) add_reverse_complements(motifs);
 
   arraylst_fit(motifs);
   if (read_motifs > 0) {
     // check the alphabet
-    if (!alph_equal(alph, get_motif_alph((MOTIF_T*)arraylst_peek(motifs)))) {
-      die("Expected %s alphabet motifs\n", alph_name(alph));
+    if (!alph_equal(options->alphabet, get_motif_alph((MOTIF_T*)arraylst_peek(motifs)))) {
+      die("Expected %s alphabet motifs\n", alph_name(options->alphabet));
     }
     // get the background
     if (*bg == NULL) *bg = mread_get_background(mread);
@@ -1889,25 +1901,25 @@ int main(int argc, char *argv[]) {
 
   // calculate the background (if not provided)
   bg_freqs = NULL;
-  if (!options.bg_source) {
+  //if (!options.bg_source) {
     // Read sequence file and compute background by default.
-    bg_freqs = calc_bg_from_file(options.alphabet, options.seq_source, false);
-  } else {
-    if (strcmp("--nrdb--", options.bg_source) == 0) {
+   // bg_freqs = calc_bg_from_file(options.alphabet, options.seq_source, false);
+  //} else {
+   // if (strcmp("--nrdb--", options.bg_source) == 0) {
       // Set NRDB background for DNA or protein, otherwise bg_freqs will be 
       // set to NULL and background will come from model.
-      bg_freqs = get_nrdb_frequencies(options.alphabet, NULL);
-    } else if (strcmp("--uniform--", options.bg_source) == 0) {
+    //  bg_freqs = get_nrdb_frequencies(options.alphabet, NULL);
+//    } else if (strcmp("--uniform--", options.bg_source) == 0) {
       // Set uniform background.
-      bg_freqs = get_uniform_frequencies(options.alphabet, NULL);
-    } else if (strcmp("--motif--", options.bg_source) == 0 ||
-        strcmp("motif-file", options.bg_source) == 0) {
+ //     bg_freqs = get_uniform_frequencies(options.alphabet, NULL);
+  //  } else if (strcmp("--motif--", options.bg_source) == 0 ||
+   //     strcmp("motif-file", options.bg_source) == 0) {
       // Background will come from motif file via read_motifs().
-    } else {
+    //} else {
       // Read alphabet file.
-      bg_freqs = get_file_frequencies(options.alphabet, options.bg_source);
-    }
-  }
+     // bg_freqs = get_file_frequencies(options.alphabet, options.bg_source);
+    //}
+ // }
 
   // load the positive sequences
   DEBUG_MSG(NORMAL_VERBOSE, "Loading sequences.\n");
@@ -1930,8 +1942,7 @@ int main(int argc, char *argv[]) {
   for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
     char* db_source;
     db_source = (char*) arraylst_get(i, options.motif_sources);
-    dbs[i] = read_motifs(i, db_source, &bg_freqs, 
-        options.pseudocount, options.selected_motifs, options.alphabet, options.scan_separately);
+    dbs[i] = read_motifs(&options, i, db_source, &bg_freqs);
     motifN += arraylst_size(dbs[i]->motifs);
   }
   // convert the evalue threshold into a pvalue threshold
@@ -1960,6 +1971,8 @@ int main(int argc, char *argv[]) {
   // open output files
   sites_file = start_centrimo_sites(&options);
   text_out = start_centrimo_text(&options);
+//FIXME_TLB
+fprintf(stderr, "bg source %s\n", options.bg_source);
   start_json(&options, argc, argv, bg_freqs, sequences, seqN, seq_skipped, neg_seqN, 
       neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
 
