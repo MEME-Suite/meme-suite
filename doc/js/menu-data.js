@@ -39,7 +39,7 @@ MemeMenu.blurbs = {
 
   "gomo": "<dfn>GOMo</dfn> scans all <em>promoters</em> using <em>nucleotide motifs</em> you provide to determine if any motif is significantly associated with genes linked to one or more Genome Ontology (GO) terms<span class=\"sample_output\"> (<a href=\"../doc/examples/gomo_example_output_files/gomo.html\">sample output</a> from <a href='http://meme-suite.org/meme-software/example-datasets/dpinteract_subset.meme'>motifs</a> and E.coli K12 database)</span>. The significant GO terms can suggest the <em>biological roles</em> of the motifs.  <span class=\"manual_link\">See this <a href=\"../doc/gomo.html?man_type=web\">Manual</a> for more information.</span>  <footer><br><br>The name GOMo stands for 'Gene Ontology for Motifs'.  The program searches in a set of ranked genes for enriched GO terms associated with high-ranking genes. The genes can be ranked, for example, by applying a motif scoring algorithms on their upstream sequence.  <br><br>GOMo computes a score for each GO term by estimating the Mann-Whitney rank-sum <i>p</i>-value of the GO term's genes, and can combine the <i>p</i>-values for multiple species. It then estimates final <i>p</i>-values for each GO-term empirically by shuffling the gene identifiers in the ranking (ensuring consistency across species) to generate scores from the null hypothesis. Then <i>q</i>-values are derived from these <i>p</i>-values following the method of Benjamini and Hochberg (where '<i>q</i>-value' is defined as the minimal false discovery rate at which a given GO-term is deemed significant).<br><br>The program reports all GO terms that receive <i>q</i>-values smaller than a specified threshold, outputting a GOMo score with emprically calculated <i>p</i>-values and <i>q</i>-values for each.</footer>",
 
-  "fimo": "<dfn>FIMO</dfn> scans a sequence database for <em>individual matches</em> to each of the motifs you provide<span class=\"sample_output\"> (<a href=\"../doc/examples/fimo_example_output_files/fimo.html\">sample output</a> for <a href='http://meme-suite.org/meme-software/example-datasets/some_vertebrates.meme'>motifs</a> and <a href='http://meme-suite.org/meme-software/example-datasets/mm9_tss_500bp_sampled_1000.fna'>sequences</a>)</span>.<span class=\"manual_link\"> See this <a href=\"../doc/fimo.html?man_type=web\">Manual</a> for more information.</span>  <footer><br><br>The name FIMO stands for 'Find Individual Motif Occurrences'.  The program searches a database of sequences for occurrences of known motifs, treating each motif independently.  Motifs must be in <a href=meme-format.html>MEME Motif Format</a>. The web version of FIMO also allows you to type in motifs in additional formats. <br><br> You can define the statistical threshold (<i>p</i>-value) for motifs and whether FIMO scans just the given sequences or their reverse complements (where applicable), too.</footer>", 
+  "fimo": "<dfn>FIMO</dfn> scans a sequence database for <em>individual matches</em> to each of the motifs you provide<span class=\"sample_output\"> (<a href=\"../doc/examples/fimo_example_output_files/fimo.html\">sample output</a> for <a href='http://meme-suite.org/meme-software/example-datasets/some_vertebrates.meme'>motifs</a> and <a href='http://meme-suite.org/meme-software/example-datasets/mm9_tss_500bp_sampled_1000.fna'>sequences</a>)</span>.<span class=\"manual_link\"> See this <a href=\"../doc/fimo.html?man_type=web\">Manual</a> or this <a href=\"../doc/fimo-tutorial.html\">Tutorial</a> for more information.</span>  <footer><br><br>The name FIMO stands for 'Find Individual Motif Occurrences'.  The program searches a database of sequences for occurrences of known motifs, treating each motif independently.  Motifs must be in <a href=meme-format.html>MEME Motif Format</a>. The web version of FIMO also allows you to type in motifs in additional formats. <br><br> You can define the statistical threshold (<i>p</i>-value) for motifs and whether FIMO scans just the given sequences or their reverse complements (where applicable), too.</footer>", 
 
   "ptm": "<dfn>PTM Portal</dfn> discovers motifs from inputs of peptide-spectrum matches.",
 
@@ -247,19 +247,18 @@ MemeMenu.data = {
       "info": "Find out more about how to use the MEME Suite.",
       "topics": [
         {
+          "title": "AME",
+          "info": "Learn how to use AME to perform motif enrichment analysis on a set of sequences.",
+          "url": "doc/ame-tutorial.html"
+        }, {
           "title": "DREME",
           "info": "Learn how to use DREME to find short nucleotide motifs.",
           "url": "doc/dreme-tutorial.html"
           //TODO write article
         }, {
-          "title": "MEME-ChIP",
-          "info": "Learn how to analyze large DNA or RNA datasets using MEME-ChIP. It can analyze peak regions identified by ChIP-seq, cross-linking sites identified by CLIP-seq and related assays, as well as sets of genomic regions selected using other criteria. MEME-ChIP performs de novo motif discovery, motif enrichment analysis, motif location analysis and motif clustering, providing a comprehensive picture of the DNA or RNA motifs that are enriched in the input sequences.",
-          "url": "http://www.nature.com/nprot/journal/v9/n6/full/nprot.2014.083.html",
-          "absolute": true
-        }, {
-          "title": "AME",
-          "info": "Learn how to use AME to perform motif enrichment analysis on a set of sequences.",
-          "url": "doc/ame-tutorial.html"
+          "title": "FIMO",
+          "info": "Learn how to use FIMO to find individual matches to each of your motifs in a set of sequences.",
+          "url": "doc/fimo-tutorial.html"
         }, {
           "title": "GLAM2",
           "info": "Learn how to use GLAM2 to find GAPPED motifs.",
@@ -268,6 +267,11 @@ MemeMenu.data = {
           "title": "GT-Scan",
           "info": "Learn how to use GT-Scan to identify good targets for CRISPR/Cas and other genome targeting technologies.",
           "url": "http://bioinformatics.csiro.au/gt-scan/docs/manual",
+          "absolute": true
+        }, {
+          "title": "MEME-ChIP",
+          "info": "Learn how to analyze large DNA or RNA datasets using MEME-ChIP. It can analyze peak regions identified by ChIP-seq, cross-linking sites identified by CLIP-seq and related assays, as well as sets of genomic regions selected using other criteria. MEME-ChIP performs de novo motif discovery, motif enrichment analysis, motif location analysis and motif clustering, providing a comprehensive picture of the DNA or RNA motifs that are enriched in the input sequences.",
+          "url": "http://www.nature.com/nprot/journal/v9/n6/full/nprot.2014.083.html",
           "absolute": true
         }/*, {
           "title": "Scan a genome",
