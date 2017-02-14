@@ -1201,24 +1201,25 @@ static MOTIF_DB_T* read_motifs(CENTRIMO_OPTIONS_T *options, int id,
 
   // Load the motifs and the background.
   mread = mread_create(motif_source, OPEN_MFILE);
+  mread_set_pseudocount(mread, options->pseudocount);
   if (id == 0) { 			// Get background first time only
     if (options->bg_source) {           // background from file or motifs or uniform
       mread_set_bg_source(mread, options->bg_source);
-      mread_set_pseudocount(mread, options->pseudocount);
       *bg = mread_get_background(mread);
       options->bg_source = mread_get_other_bg_src(mread);
-    } else {                              // background from sequences
-      //*bg = calculate_background(options, options->alphabet);
+    } else {				// background from sequences
       *bg = calc_bg_from_file(options->alphabet, options->seq_source, false);
       mread_set_background(mread, *bg);
-      mread_set_pseudocount(mread, options->pseudocount);
       options->bg_source = strdup("--sequences--");
     }
+  } else {				// Use previously read background.
+    mread_set_background(mread, *bg);
   }
 
   if (!alph_equal(options->alphabet, mread_get_alphabet(mread))) {
     mread_set_conversion(mread, options->alphabet, *bg);
   }
+
   // load motifs
   read_motifs = 0;
   if (rbtree_size(options->selected_motifs) > 0) {
@@ -1901,25 +1902,6 @@ int main(int argc, char *argv[]) {
 
   // calculate the background (if not provided)
   bg_freqs = NULL;
-  //if (!options.bg_source) {
-    // Read sequence file and compute background by default.
-   // bg_freqs = calc_bg_from_file(options.alphabet, options.seq_source, false);
-  //} else {
-   // if (strcmp("--nrdb--", options.bg_source) == 0) {
-      // Set NRDB background for DNA or protein, otherwise bg_freqs will be 
-      // set to NULL and background will come from model.
-    //  bg_freqs = get_nrdb_frequencies(options.alphabet, NULL);
-//    } else if (strcmp("--uniform--", options.bg_source) == 0) {
-      // Set uniform background.
- //     bg_freqs = get_uniform_frequencies(options.alphabet, NULL);
-  //  } else if (strcmp("--motif--", options.bg_source) == 0 ||
-   //     strcmp("motif-file", options.bg_source) == 0) {
-      // Background will come from motif file via read_motifs().
-    //} else {
-      // Read alphabet file.
-     // bg_freqs = get_file_frequencies(options.alphabet, options.bg_source);
-    //}
- // }
 
   // load the positive sequences
   DEBUG_MSG(NORMAL_VERBOSE, "Loading sequences.\n");
@@ -1945,6 +1927,7 @@ int main(int argc, char *argv[]) {
     dbs[i] = read_motifs(&options, i, db_source, &bg_freqs);
     motifN += arraylst_size(dbs[i]->motifs);
   }
+print_array(bg_freqs, 6, 3, TRUE, stderr);
   // convert the evalue threshold into a pvalue threshold
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
   // if p-value threshold would be 1.0, reduce it slightly to
