@@ -122,7 +122,7 @@ clusterid CDATA #IMPLIED
 <multi-pattern-scan score="19.166" pvalue="0.32036">
 <pattern accession="1" name="1">
 <scanned-sequence accession="lexA" name="lexA">
-<matched-element start="14" stop="33" pvalue="9.4971e-05">
+<matched-element start="14" stop="33" pvalue="9.497e-05">
 <sequence>ctctggtttattgtgcagtt</sequence>
 </matched-element>
 </scanned-sequence>

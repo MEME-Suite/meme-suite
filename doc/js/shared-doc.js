@@ -32,7 +32,12 @@ var shared_doc = {
   "all-bg-def": [
     {"if": "sequences",
       "yes": "The frequencies of the letters in the <b>sequences</b> are used as the background model.",
-      "no": "If the sequence alphabet is DNA or protein, frequencies embedded in the application (from an early version of the non-redundant DNA or protein database, respectively) are used. Otherwise, the letter frequencies contained in the motif file are used."
+      "no": [ 
+        {"if": "dna_only",
+          "yes": "Frequencies embedded in the application (from an early version of the non-redundant DNA) are used.", 
+          "no": "If the sequence alphabet is DNA or protein, frequencies embedded in the application (from an early version of the non-redundant DNA or protein database, respectively) are used. Otherwise, the letter frequencies contained in the motif file are used."
+        }
+      ]
     }
   ],
 

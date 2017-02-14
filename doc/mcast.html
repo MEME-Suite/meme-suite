@@ -115,9 +115,10 @@
       <div class="indent">
 	<h4>Motifs</h4>
 	<div class="indent">
-	  <p>A file containing <a href="meme-format.html">MEME formatted motifs</a>.
+	  <p>A file containing DNA motifs in <a href="meme-format.html">MEME formatted</a>.
 	  Outputs from MEME and DREME are supported, as well as Minimal MEME
-	  Format. You can convert many other motif formats to MEME format
+	  Format. You can also input DNA motifs in TRANSFAC format if you 
+	  specify the <code>--transfac</code>.  You can convert many other motif formats to MEME format
 	  using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
 	  available with the MEME Suite.  Input motifs that are likely to appear in the
 	  sequences.</p>
@@ -175,17 +176,9 @@
 	      </td>
 	      <td>1.0</td>
 	    </tr>
-	    <tr>
-	      <td class="popt">--bgfile</td><td><span class="pdat">background file</span></td>
-	      <td>A file with background frequencies of letters. This expects a
-	      <a href="bfile-format.html">markov background model</a>.
-	      This also accepts special values like --nrdb-- which has the same
-	      effect as not supplying a background, --uniform-- which uses a
-	      uniform background and --motif-- which uses the background
-	      specified in the motif file.</td>
-	      <td>Uses frequencies embedded in the application from the
-	      non-redundant database.</td>
-	    </tr>
+            <script>
+              wropt("all-bg", {"ddash": true, "dna_only": true});
+            </script>
 	    <tr>
 	      <td class="popt">--hardmask</td><td></td>
 	      <td>
@@ -329,7 +322,7 @@
 	      <td>MCAST will assume that the motif file is in 
         <a href="transfac-format.html">TRANSFAC matrix format</a>.
 	      <td>MCAST assumes the motif file is in
-        <a href="meme-format.html">MEME format.</a>.
+        <a href="meme-format.html">MEME format</a>.
          </td>
 	    </tr>
             <script>wropt("all-verbosity", {"ddash": true});</script>
