@@ -1971,8 +1971,6 @@ int main(int argc, char *argv[]) {
   // open output files
   sites_file = start_centrimo_sites(&options);
   text_out = start_centrimo_text(&options);
-//FIXME_TLB
-fprintf(stderr, "bg source %s\n", options.bg_source);
   start_json(&options, argc, argv, bg_freqs, sequences, seqN, seq_skipped, neg_seqN, 
       neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
 
