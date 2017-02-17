@@ -132,6 +132,7 @@ BUILT_UTILS = \
   mast_xml_to_txt \
   matrix2meme \
   meme-chip \
+  meme-chip_html_to_tsv \
   meme-rename \
   meme_xml_to_html \
   nmica2meme \

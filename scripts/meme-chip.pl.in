@@ -1212,8 +1212,8 @@ sub align {
   sysopen($fh, $combined_motifs_file, O_WRONLY | O_CREAT | O_TRUNC);
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my %motif = %{$motifs->[$i]};
+    $motif{alt} = (defined $motif{id} && defined $motif{alt}) ? $motif{id} . '-' . $motif{alt} : (defined $motif{id}) ? $motif{id} : '';
     $motif{id} = $i;
-    $motif{alt} = '';
     $motif{url} = '';
     print $fh intern_to_meme(\%motif, 0, 1, $i == 0);
     $aligns[$i] = {};
@@ -1430,6 +1430,21 @@ sub fimo {
 
 }
 
+sub summary {
+  my ($opts, $registry) = @_;
+  my $infile = $opts->{OUT_DIR} . '/index.html';
+  my $outfile = $opts->{OUT_DIR} . '/summary.tsv';
+  &run_job(
+    $opts, $registry, 'summary', [],
+    {
+      PROG => 'meme-chip_html_to_tsv',
+      BIN => $bin_dir,
+      ARGS => [$infile, $outfile]
+    }, 1, 
+    [{FILE => $outfile, NAME => 'Summary'}]
+  );
+} # summary
+
 sub output {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
@@ -1626,6 +1641,7 @@ sub main {
   &fimo($opts, $registry, $background, $seqs, \@motifs, $align)
     unless (defined($opts->{FIMO_SKIP}));
   &output($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, \@db_counts, \@motifs, $align);
+  &summary($opts, $registry);
   print $progress_log "Done\n";
   close($progress_log);
   $logger->trace("done") if $logger;

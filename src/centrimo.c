@@ -1927,7 +1927,6 @@ int main(int argc, char *argv[]) {
     dbs[i] = read_motifs(&options, i, db_source, &bg_freqs);
     motifN += arraylst_size(dbs[i]->motifs);
   }
-print_array(bg_freqs, 6, 3, TRUE, stderr);
   // convert the evalue threshold into a pvalue threshold
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
   // if p-value threshold would be 1.0, reduce it slightly to

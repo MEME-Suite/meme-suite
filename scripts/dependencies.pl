@@ -30,7 +30,7 @@ check_module("File::Copy",
 ); # general
 
 check_module("File::Path", 
-  imports => [qw(rmtree)], 
+  imports => [qw(rmtree)]
 ); # general
 
 check_module("File::Spec::Functions", 
@@ -49,6 +49,13 @@ check_module("HTML::PullParser"
 
 check_module("HTML::Template"
 ); # job status
+
+check_module("HTML::TreeBuilder"
+); # parsing HTML
+
+check_module("JSON",
+  imports => [qw(decode_json)]
+); # parsing JSON
 
 check_module("List::Util", 
   imports => [qw(max min sum)]
