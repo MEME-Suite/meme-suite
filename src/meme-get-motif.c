@@ -184,7 +184,7 @@ static void generate_minimal_meme(OPTIONS_T *options, FILE *out) {
       }
     }
     if (print) {
-      fprintf(out, "MOTIF %s", get_motif_id(motif));
+      fprintf(out, "\nMOTIF %s", get_motif_id(motif));
       alt = get_motif_id2(motif);
       if (alt != NULL && alt[0] != '\0') {
         fprintf(out, " %s", alt);

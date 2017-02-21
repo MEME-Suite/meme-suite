@@ -216,7 +216,7 @@ void dxml_start_motif(void *ctx, char *id, char *seq, int length,
   motif = data->motif;
   memset(motif, 0, sizeof(MOTIF_T));
   set_motif_id(seq, strlen(seq), motif);
-  set_motif_id2("DREME", 5, motif);
+  //set_motif_id2("DREME", 5, motif);
   set_motif_strand('+', motif);
   motif->length = length;
   motif->num_sites = num_sites;

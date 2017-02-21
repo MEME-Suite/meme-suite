@@ -402,5 +402,19 @@ void dump_motif_freqs(FILE *out, MOTIF_T* m);
  ***********************************************************************/
 void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph);
 
+/**************************************************************************
+ * Compares two AP_T and orders largest probability to smallest probability.
+ **************************************************************************/
+int ap_cmp(const void *p1, const void *p2);
+
+/**************************************************************************
+ * Compares two uint8_t and orders smallest to largest.
+ **************************************************************************/
+int idx_cmp(const void *p1, const void *p2);
+
+/**************************************************************************
+ * Attempts to make a reasonable consensus representation of a motif.
+ **************************************************************************/
+void motif2consensus(MOTIF_T* motif, STR_T* consensus, bool single_letter);
 #endif
 

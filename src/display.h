@@ -58,6 +58,7 @@ extern void print_meme_file_html(
 
 extern void print_theta(
   int imotif,		 /* motif number */
+  char *consensus,  // single-letter consensus of motif
   int format,		 /* 1 = floating point
               	    2 = integer */ 
   int nsites,    /* number of sites (discrete) */

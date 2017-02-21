@@ -286,6 +286,7 @@ typedef struct motif_summary {
   double **pssm; // log odds matrix 
   THETA psfm; // frequency matrix 
   char* regexp; // motif as regular expression 
+  char* consensus; // motif as (possibly IUPAC) consensus
   P_PROB sites; // Pointer to array of motif sites 
 } MOTIF_SUMMARY;
 

@@ -304,6 +304,7 @@ sub start_motif {
   $wr->num_prop("db", 0);
   $wr->str_prop("id", $motif{NAME});
   $wr->str_prop("alt", "MEME");
+  $wr->str_prop("alt", "");
   $wr->num_prop("len", $motif{WIDTH});
   $wr->num_prop("nsites", $motif{SITES});
   $wr->str_prop("evalue", $motif{EVALUE});

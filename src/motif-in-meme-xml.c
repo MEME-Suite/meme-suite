@@ -406,7 +406,7 @@ void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites,
   motif = data->mscope.motif;
   memset(motif, 0, sizeof(MOTIF_T));
   set_motif_id(name, strlen(name), motif);
-  set_motif_id2("MEME", 4, motif);
+  //set_motif_id2("MEME", 4, motif);
   set_motif_strand('+', motif);
   motif->length = width;
   motif->num_sites = sites;
