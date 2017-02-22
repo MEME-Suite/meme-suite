@@ -26,6 +26,7 @@ NORMAL_FILES = \
   ama.html \
   ama-qvalues.html \
   ame.html \
+	ame-tutorial.html \
   authors.html \
   beadstring.html \
   beeml2meme.html \
@@ -60,6 +61,7 @@ NORMAL_FILES = \
   fasta-subsample.html \
   fasta-unique-names.html \
   fimo.html \
+	fimo-tutorial.html \
   fisher_exact.html \
   fitevd.html \
   gendb.html \
