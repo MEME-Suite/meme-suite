@@ -11,6 +11,10 @@
 #include "alphabet.h"
 #include "utils.h"
 #include "xml-util.h"
+#include <libxslt/xslt.h>
+#include <libxslt/xsltInternals.h>
+#include <libxslt/transform.h>
+#include <libxslt/xsltutils.h>
 
 /***********************************************************************
  * Look up a set of elments using an XPath string.
