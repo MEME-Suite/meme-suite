@@ -1154,19 +1154,21 @@ sub tomtom {
   my %query_id_to_target_idxs = ();
   my %query_id_to_idx = ();
   my $matches = $data->{matches}->[0]->{query};
-  for (my $i = 0; $i < scalar(@{$matches}); $i++) {
-    my $q_idx = $matches->[$i]->{idx};
-    my $q_id = $queries->[$q_idx]->{id};
-    $query_id_to_idx{$q_id} = $q_idx;
-    my $q_targets = $matches->[$i]->{target};
-    my @target_list = ();
-    for (my $j = 0; $j < scalar(@{$q_targets}); $j++) {
-      my $t_idx = $q_targets->[$j]->{idx};
-      my $t_id = $targets->[$t_idx]->{id};
-      push(@target_list, $t_idx);
+  if (defined $matches) {
+    for (my $i = 0; $i < scalar(@{$matches}); $i++) {
+      my $q_idx = $matches->[$i]->{idx};
+      my $q_id = $queries->[$q_idx]->{id};
+      $query_id_to_idx{$q_id} = $q_idx;
+      my $q_targets = $matches->[$i]->{target};
+      my @target_list = ();
+      for (my $j = 0; $j < scalar(@{$q_targets}); $j++) {
+        my $t_idx = $q_targets->[$j]->{idx};
+        my $t_id = $targets->[$t_idx]->{id};
+        push(@target_list, $t_idx);
+      }
+      #printf "query idx %s : matches %s\n", $q_idx, join(" ", @target_list);
+      $query_id_to_target_idxs{$q_id} = \@target_list;
     }
-    #printf "query idx %s : matches %s\n", $q_idx, join(" ", @target_list);
-    $query_id_to_target_idxs{$q_id} = \@target_list;
   }
    
   # Iterate over the motif objects and add the non-self matches.
