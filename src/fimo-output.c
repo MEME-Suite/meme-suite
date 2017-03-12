@@ -290,6 +290,13 @@ void print_fimo_gff_file(
 
   int num_patterns = get_cisml_num_patterns(cisml);
   PATTERN_T **patterns = get_cisml_patterns(cisml);
+  const char *seq_ontology_term = NULL;
+  if (alph_extends_dna(options.alphabet) || alph_extends_rna(options.alphabet)) {
+    seq_ontology_term = "nucleotide_motif";
+  }
+  else {
+    seq_ontology_term = "sequence_motif";
+  }
   int i = 0;
   for (i = 0; i < num_patterns; ++i) {
     int num_seqs = get_pattern_num_scanned_sequences(patterns[i]);
@@ -313,7 +320,7 @@ void print_fimo_gff_file(
             "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
             "Name=%s;ID=%s-%d-%s;pvalue=%.3g;qvalue= %.3g;sequence=%s;\n",
             get_scanned_sequence_name(seqs[j]),
-            alph_is_builtin_dna(options.alphabet) ? "nucleotide_motif" : "polypeptide_motif",
+            seq_ontology_term,
             start,
             stop,
             MIN(1000.0, -4.342 * my_log(get_matched_element_pvalue(matches[k]))), // -10 * log10(x)
@@ -333,7 +340,7 @@ void print_fimo_gff_file(
             "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
             "Name=%s;ID=%s-%d-%s;pvalue=%.3g;sequence=%s;\n",
             get_scanned_sequence_name(seqs[j]),
-            alph_is_builtin_dna(options.alphabet) ? "nucleotide_motif" : "polypeptide_motif",
+            seq_ontology_term,
             start,
             stop,
             -4.342 * my_log(get_matched_element_pvalue(matches[k])), // -10 * log10(x)
@@ -788,15 +795,13 @@ void print_fimo_results(
   print_fimo_text_file(fimo_file, cisml, options);
   fclose(fimo_file);
 
-  // Print GFF (for DNA or PROTEIN only!)
-  if (alph_is_builtin_dna(options.alphabet) || alph_is_builtin_protein(options.alphabet)) {
-    fimo_file = fopen(options.gff_path, "w");
-    if (!fimo_file) {
-      die("Couldn't open file %s for output.\n", options.gff_path);
-    }
-    print_fimo_gff_file(fimo_file, cisml, options);
-    fclose(fimo_file);
+  // Print GFF.
+  fimo_file = fopen(options.gff_path, "w");
+  if (!fimo_file) {
+    die("Couldn't open file %s for output.\n", options.gff_path);
   }
+  print_fimo_gff_file(fimo_file, cisml, options);
+  fclose(fimo_file);
 
   // Print HTML
   fimo_file = fopen(options.html_path, "w");
