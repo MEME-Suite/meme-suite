@@ -313,7 +313,8 @@ void print_fimo_gff_file(
             "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
             "Name=%s;ID=%s-%d-%s;pvalue=%.3g;qvalue= %.3g;sequence=%s;\n",
             get_scanned_sequence_name(seqs[j]),
-            alph_is_builtin_dna(options.alphabet) ? "nucleotide_motif" : "polypeptide_motif",
+	          alph_extends_dna(options.alphabet) || alph_extends_rna(options.alphabet) ? 
+              "nucleotide_motif" : "sequence_motif",
             start,
             stop,
             MIN(1000.0, -4.342 * my_log(get_matched_element_pvalue(matches[k]))), // -10 * log10(x)
@@ -333,7 +334,8 @@ void print_fimo_gff_file(
             "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
             "Name=%s;ID=%s-%d-%s;pvalue=%.3g;sequence=%s;\n",
             get_scanned_sequence_name(seqs[j]),
-            alph_is_builtin_dna(options.alphabet) ? "nucleotide_motif" : "polypeptide_motif",
+	          alph_extends_dna(options.alphabet) || alph_extends_rna(options.alphabet) ? 
+              "nucleotide_motif" : "sequence_motif",
             start,
             stop,
             -4.342 * my_log(get_matched_element_pvalue(matches[k])), // -10 * log10(x)
@@ -788,15 +790,13 @@ void print_fimo_results(
   print_fimo_text_file(fimo_file, cisml, options);
   fclose(fimo_file);
 
-  // Print GFF (for DNA or PROTEIN only!)
-  if (alph_is_builtin_dna(options.alphabet) || alph_is_builtin_protein(options.alphabet)) {
-    fimo_file = fopen(options.gff_path, "w");
-    if (!fimo_file) {
-      die("Couldn't open file %s for output.\n", options.gff_path);
-    }
-    print_fimo_gff_file(fimo_file, cisml, options);
-    fclose(fimo_file);
+  // Print GFF.
+  fimo_file = fopen(options.gff_path, "w");
+  if (!fimo_file) {
+    die("Couldn't open file %s for output.\n", options.gff_path);
   }
+  print_fimo_gff_file(fimo_file, cisml, options);
+  fclose(fimo_file);
 
   // Print HTML
   fimo_file = fopen(options.html_path, "w");
