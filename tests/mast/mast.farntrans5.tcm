@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
 <mast version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast9</arg><arg>-nostatus</arg><arg>meme/meme.farntrans5.tcm</arg><arg>common/farntrans5.s</arg></command_line>
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast9</arg><arg>-nostatus</arg><arg>meme/meme.farntrans5.tcm.txt</arg><arg>common/farntrans5.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
 		<letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -30,12 +30,12 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.farntrans5.tcm" last_mod_date="Wed Jan 20 14:03:15 2016">
+		<motif_db source="meme/meme.farntrans5.tcm.txt" last_mod_date="Wed Mar  1 17:39:29 2017">
 			<background A="0.060939" C="0.0369632" D="0.060939" E="0.05994" F="0.0439561" G="0.0749248" H="0.0299702" I="0.052947" K="0.050949" L="0.112886" M="0.0209793" N="0.0339662" P="0.0409591" Q="0.0389611" R="0.0409591" S="0.0779218" T="0.0459541" V="0.056943" W="0.0179823" Y="0.0409591"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
-		<motif db="0" id="1" alt="MEME" length="30" nsites="24" evalue="2.2e-094">
+		<motif db="0" id="GGFGGRPGKEVDLCYTYCALAALAJLGSLD" alt="MEME-1" length="30" nsites="24" evalue="2.2e-094">
 			<pos A="-218" C="-476" D="-324" E="-369" F="-492" G="351" H="-61" I="-474" K="-334" L="-558" M="-392" N="-225" P="-103" Q="-392" R="-86" S="-303" T="-361" V="-418" W="-449" Y="-109"/>
 			<pos A="-81" C="-469" D="-328" E="-377" F="-1" G="329" H="-398" I="-485" K="-348" L="-567" M="-404" N="54" P="-81" Q="-396" R="-330" S="-9" T="-350" V="-421" W="-467" Y="-482"/>
 			<pos A="-258" C="-349" D="-504" E="-436" F="380" G="-47" H="-393" I="39" K="-82" L="20" M="-134" N="-364" P="-401" Q="-385" R="-376" S="-350" T="-259" V="-35" W="-300" Y="-200"/>
@@ -67,7 +67,7 @@
 			<pos A="-28" C="-364" D="22" E="86" F="69" G="-344" H="-250" I="108" K="-9" L="153" M="95" N="-185" P="-17" Q="-174" R="-191" S="-72" T="-165" V="-153" W="-352" Y="-294"/>
 			<pos A="-146" C="-443" D="171" E="100" F="-32" G="-6" H="175" I="-314" K="-80" L="-144" M="-205" N="47" P="-262" Q="41" R="27" S="-178" T="126" V="-263" W="82" Y="-19"/>
 		</motif>
-		<motif db="0" id="2" alt="MEME" length="14" nsites="21" evalue="6.1e-021">
+		<motif db="0" id="JNKEKLLEYILSCQ" alt="MEME-2" length="14" nsites="21" evalue="6.1e-021">
 			<pos A="-194" C="-317" D="27" E="33" F="90" G="-398" H="-339" I="275" K="-338" L="92" M="120" N="-307" P="-371" Q="-319" R="-313" S="-306" T="-180" V="36" W="-324" Y="-282"/>
 			<pos A="-222" C="-483" D="147" E="-172" F="-406" G="-315" H="-236" I="-354" K="-129" L="52" M="-272" N="359" P="-329" Q="41" R="35" S="-228" T="-207" V="-34" W="-450" Y="-365"/>
 			<pos A="-188" C="-337" D="-387" E="-289" F="7" G="-375" H="-285" I="-136" K="226" L="-18" M="-114" N="-245" P="-348" Q="-225" R="230" S="-277" T="96" V="162" W="-335" Y="8"/>
@@ -210,5 +210,5 @@ SSYSCTPNDSPHNIKCTPDRLIGSSKLTDVNPVYGLPIENVRKIIHYFKSNLSSPS
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Feb 10 18:53:14 2017" cycles="14487" seconds="0.014"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Mar  1 17:58:28 2017" cycles="14752" seconds="0.015"/>
 </mast>

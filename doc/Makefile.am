@@ -21,7 +21,7 @@ copyright.html: copyright.html.in ../COPYING Makefile
 NORMAL_FILES = \
   ../etc/prior30.plib \
   alphabets.html \
-	alphabet-format.html \
+  alphabet-format.html \
   alphtype.html \
   ama.html \
   ama-qvalues.html \
@@ -100,6 +100,7 @@ NORMAL_FILES = \
   mhmmscan-format.html \
   mhmms.html \
   motif-shuffle-columns.html \
+  motif-consensus.html \
   motif_conversion.html \
   motiph.html \
   nmica2meme.html \
@@ -129,10 +130,8 @@ NORMAL_FILES = \
   update-sequence-db.html \
   ismb94.pdf
 
-if ! WEBSITE
 memedocdir = $(prefix)/share/doc
 memedoc_DATA =  $(NORMAL_FILES)
-endif
 
 # force the generation of copyright.html when making a website
 BUILT_SOURCES = copyright.html

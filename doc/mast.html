@@ -92,10 +92,12 @@
         spacing of occurrences of the motifs in the sequence.</p>
 
         <p>MAST outputs its results as HTML, XML and plain text.
-        The HTML file is designed for human viewing 
-        and the XML file is designed for machine processing.
-        The text format is available for backwards compatibility with earlier
-        versions of MAST.</p>
+        The HTML file (<a href=examples/mast_example_output_files/mast.html><code>mast.html</a></code>) 
+	is designed for human viewing 
+        and the XML file (<a href=examples/mast_example_output_files/mast.xml><code>mast.xml</a></code>)
+	is designed for machine processing.
+        The plain text format file (<a href=examples/mast_example_output_files/mast.txt><code>mast.txt</a></code>)
+        is available for backwards compatibility with earlier versions of MAST.</p>
 
         <p>The MAST HTML output contains:</p>
         <ol>
@@ -147,9 +149,9 @@
             </script>
             <tr>
               <td class="popt">-dblist</td><td></td>
-              <td>Interpret the sequence file as a 
-                <a href="#dblist">list of file names of FASTA-formatted databases</a></td>
-              <td></td>
+              <td>The sequence file contains a
+                <a href="#dblist">list of file names of FASTA-formatted databases</a>.</td>
+              <td>The sequence file contains FASTA-formatted sequences.</td>
             </tr>
           </tbody>
           <tbody>
@@ -168,7 +170,7 @@
               to standard output.  No other output is created.
               See the section titled <b>Hit List</b> below for details of the
 	      output format.</td>
-              <td></td>
+              <td>MAST outputs HTML, XML and plain text, and does not output a "hit list".</td>
             </tr>
           </tbody>
           <tbody>
@@ -178,7 +180,7 @@
             <tr>
               <td class="popt">-remcorr</td><td></td>
               <td>Remove highly correlated motifs from query.</td>
-              <td></td>
+              <td>No motifs are removed from the query.</td>
             </tr>
             <tr>
               <td class="popt">-m</td><td><span class="pdat">n</span></td>
@@ -231,7 +233,8 @@
               sequence. This option is not compatible with the
               <span class="popt">-norc</span> or
               <span class="popt">-dna</span> options.</td>
-              <td></td>
+              <td>The <i>p</i>-value of a motif site is the minimum of
+              its <i>p</i>-values on the two strands.</td>
             </tr>
             <tr>
               <td class="popt">-dna</td><td></td>
@@ -239,14 +242,14 @@
               be scanned. The motifs must be protein and the sequences must be
               DNA. This option is not compatible with 
               <span class="popt">-norc</span> or
-              <span class="popt">-sep</span></td>
-              <td></td>
+              <span class="popt">-sep</span>.</td>
+              <td>DNA sequences are not translated to protein and only DNA motifs may be used to scan them.</td>
             </tr>
             <tr>
               <td class="popt">-comp</td><td></td>
               <td>Adjust the <i>p</i>-values and <i>E</i>-values for sequence
               composition.</td>
-              <td></td>
+              <td><i>P</i>-values are based on the overall background mode (see <span class="popt">-bfile</span>, above).</td>
             </tr>
           </tbody>
           <tbody>
@@ -274,8 +277,9 @@
               <td class="popt">-w</td><td></td>
               <td>show weak matches (<span class="pdat">mt</span> &lt;
               <i>p</i>-value &lt; <span class="pdat">mt</span> * 10) in angle
-              brackets in the hit list or when the XML is converted to text.</td>
-              <td></td>
+              brackets in the hit list or when the XML is converted to plain text.</td>
+              <td>Only strong matches (see <span class="popt">-mt</span>) are indicated
+		in the plain text output.</td>
             </tr>
             <tr>
               <td class="popt">-seqp</td><td></td>
@@ -545,6 +549,8 @@
           <tr><td><span class="pdat">sequence_name</span></td><td>is the name of the sequence containing the hit</td></tr>
           <tr><td><span class="pdat">strand</span></td><td>is the strand (+ or - for DNA, blank for protein),</td></tr>
           <tr><td><span class="pdat">motif</span></td><td>is the motif number,</td></tr>
+          <tr><td><span class="pdat">id</span></td><td>is the motif ID,</td></tr>
+          <tr><td><span class="pdat">alt_id</span></td><td>is the motif alternate ID,</td></tr>
           <tr><td><span class="pdat">start</span></td><td>is the starting position of the hit,</td></tr>
           <tr><td><span class="pdat">end</span></td><td>is the ending position of the hit, and</td></tr>
           <tr><td><span class="pdat">score</span></td><td>is the score the hit,</td></tr>
@@ -556,17 +562,19 @@
       and the MAST command line is printed as a comment line after the list.
       An example of the output using the <code>-hit_list</code> switch to MAST is:
       </p>
-      <textarea rows="11" style="width:100%" readonly># All non-overlapping hits in all sequences.
-  # sequence_name motif hit_start hit_end score hit_<i>p</i>-value
-  ce1cg -2 8 22  1459.90 1.67e-06
-  ara +2 2 16  1661.18 5.04e-08
-  bglr1 +2 1 15  1274.97 1.42e-05
-  cya -2 19 33  1101.37 6.64e-05
-  gale +2 5 19  1076.21 8.11e-05
-  ilv -2 6 20  1098.85 6.78e-05
-  malk +2 37 51  1085.02 7.56e-05
-  ompa +2 5 19  1583.18 2.43e-07
-  # mast tests/meme/meme.crp0.oops tests/common/crp0.s -hit_list -m 2</textarea>
+      <textarea rows="11" style="width:100%" readonly>
+# All non-overlapping hits in all sequences from "tests/common/crp0.s".
+# sequence_name (strand+/-)motif id alt_id hit_start hit_end score hit_p-value
+ce1cg +1 TKTGANCNABNTCACAHWT MEME-1 64 82  1504.00 4.71e-06
+ara +1 TKTGANCNABNTCACAHWT MEME-1 58 76  1951.44 8.17e-08
+bglr1 -1 TKTGANCNABNTCACAHWT MEME-1 76 94  1490.84 5.17e-06
+ilv +2 CGGYGGGG MEME-2 5 12  1780.00 6.62e-06
+male +1 TKTGANCNABNTCACAHWT MEME-1 17 35  1622.44 1.93e-06
+male +2 CGGYGGGG MEME-2 41 48  1720.00 1.47e-05
+trn9cat -1 TKTGANCNABNTCACAHWT MEME-1 84 102  1385.56 1.04e-05
+
+# mast -hit_list tests/meme/meme.crp0.zoops tests/common/crp0.s
+      </textarea>
       <h3 id="dblist">Loading Multiple Sequence Databases</h3>
       <p>Multiple sequence databases can be loaded by MAST by putting the file names 
       into a file and specifying that file instead of the sequence database with the 

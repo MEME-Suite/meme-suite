@@ -100,7 +100,7 @@ sub _handle_background {
 
 sub _start_motif {
   my $self = shift;
-  my ($id, $seq, $length, $nsites, $p, $n, $pvalue, $evalue, $unerased_evalue) = @_;
+  my ($id, $alt, $seq, $length, $nsites, $p, $n, $pvalue, $evalue, $unerased_evalue) = @_;
   
   my %pspm = ();
   my $alph = $self->{alph};
@@ -113,7 +113,7 @@ sub _start_motif {
     bg => $self->{bg},
     strands => $self->{strands},
     id => $seq, 
-    alt => 'DREME',
+    alt => $alt,
     width => $length, 
     sites => $nsites,
     pseudo => 0,

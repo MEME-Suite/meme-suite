@@ -275,7 +275,8 @@
     <table border="1">
       <thead>
         <tr>
-          <th>Motif</th>
+          <th>Motif ID</th>
+          <th>Motif Alt ID</th>
           <th>Sequence Name</th>
           <th>Strand</th>
           <th>Start</th>

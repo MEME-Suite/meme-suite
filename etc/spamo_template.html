@@ -23,7 +23,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_primary_name">
-      <p>The name of the primary motif.</p>
+      <p>The ID of the primary motif followed by the alternate ID in brackets if it has one.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -142,12 +142,17 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sa_name">
-      <p>The ID of the secondary motif followed by the alternate name in brackets if it has one.</p>
+      <p>The ID of the secondary motif followed by the alternate ID in brackets if it has one.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sa_cluster">
-      <p>The ID of the secondary motif that SpaMo has determined acts similarly.</p>
+      <p>The name of the cluster to which this secondary motif belongs.
+        SpaMo assigns each secondary motif to a cluster, and names the
+	cluster after the motif in it with the most significant spacing.
+	SpaMo assigns two secondary motifs to the same cluster if the matches
+	in their most significant spacings (from the primary motif) overlap substantially.
+	Clustering is controlled by the -joint and -overlap options.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -232,10 +237,18 @@
         sequences with the significant motif spacing. Alignments
         are centered on the match to the primary motif and done
         separately for each of the quadrants that contribute to the
-        significant spacing.  The logo extends in both
+        significant spacing.  The logos extend in both
         directions (up to) 10 positions past the maximum region 
-        considered in the significance tests.</p>
-      <p>This logo is useful for detecting cases where highly
+        considered in the significance tests.
+
+     <p><b>Note 1:</b> If you don't
+	see the complete logo(s), you can use the scroll bar underneath
+	the Alignment window.  If you don't see a scroll bar and are
+	on a Mac, you can turn on scroll bars by clicking on the Apple Icon
+	at the top left of your terminal and clicking:
+	<code>System Preferences/General/Show scroll bars/Always</code>.</p>
+
+      <p><b>Note 2:</b>These logos are useful for detecting cases where highly
         similar regions (such as DNA repeats) are present 
         among the sequences with the significant motif spacing.
         Such cases may indicate that the spacing is due
@@ -594,7 +607,7 @@
           <div>
             <table class="sa_summary">
               <tr>
-                <th>Primary Motif:</th>
+                <th>Secondary Motif:</th>
                 <td><span class="sa_name"></span> <div class="help" data-topic="pop_sa_name"></div></td>
                 <th>Cluster:</th>
                 <td><span class="sa_cluster"></span> <div class="help" data-topic="pop_sa_cluster"></div></td>
@@ -608,13 +621,13 @@
             </table>
           </div>
           <div class="sp_info">
-            <h3>Primary Logo <div class="help" data-topic="pop_primary"></div></h3>
+            <h3>Primary Motif Logo <div class="help" data-topic="pop_primary"></div></h3>
             <div><canvas class="sa_plogo_in" height="100" width="0"></canvas></div>
           </div>
           <div class="sp_info">
-            <h3>Secondary Logo <div class="help" data-topic="pop_secondary"></div></h3>
+            <h3>Secondary Motif Logo <div class="help" data-topic="pop_secondary"></div></h3>
             <div><canvas class="sa_slogo_in" height="100" width="0"></canvas></div>
-            <h3>Inferred Secondary Logo <div class="help" data-topic="pop_inferred_secondary"></div></h3>
+            <h3>Inferred Secondary Motif Logo <div class="help" data-topic="pop_inferred_secondary"></div></h3>
             <div>
               <div class="overlink">
                 <span class="top">
@@ -633,7 +646,7 @@
               <thead>
                 <tr>
                   <th></th>
-                  <th><span class="th_ul">Alignment <div class="help" data-topic="pop_alignment_logos"></div></span></th>
+                  <th><span class="th_ul">Alignment Logo<div class="help" data-topic="pop_alignment_logos"></div></span></th>
                 </tr>
               </thead>
               <tbody>

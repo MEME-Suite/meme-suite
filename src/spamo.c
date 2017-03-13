@@ -1242,8 +1242,8 @@ static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
   text_file = fopen(file_path, "w");
   free(file_path);
   fputs( //"# WARNING: this file is not sorted!\n"
-    "prim_db\tprim_id\tprim_alt\t"
-    "sec_db\tsec_id\tsec_alt\t"
+    "prim_db\tprim_id\tprim_alt\tprim_cons\t"
+    "sec_db\tsec_id\tsec_alt\tsec_cons\t"
     "trim_left\ttrim_right\t"
     "red_db\tred_id\tred_alt\t"
     "E-value\t"
@@ -1266,9 +1266,11 @@ void end_spamo_text(FILE *text_file) {
     "# prim_db:\tThe name of the database (file name) that contains the primary motif.\n"
     "# prim_id:\tA name for the primary motif that is unique in the motif database file.\n"
     "# prim_alt:\tAn alternate name of the primary motif that may be provided\n#\t\tin the motif database file.\n"
+    "# prim_cons:\tA consensus sequence computed from the primary motif (see doc/motif-consensus.html).\n"
     "# sec_db:\tThe name of the database (file name) that contains the secondary motif.\n"
     "# sec_id:\tA name for the motif that is unique in the motif database file.\n"
     "# sec_alt:\tAn alternate name of the secondary motif that may be provided\n#\t\tin the motif database file.\n"
+    "# sec_cons:\tA consensus sequence computed from the secondary motif (see doc/motif-consensus.html).\n"
     "# trim_left:\tNumber of positions trimmed from left of secondary motif\n"
     "# trim_right:\tNumber of positions trimmed from right of secondary motif\n"
     "# If the next three fields are not blank, the motif is redundant with a more significant ('parent') motif.\n"

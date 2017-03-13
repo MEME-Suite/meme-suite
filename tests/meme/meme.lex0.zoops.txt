@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.4.0 (Release date: Tue Apr 27 10:09:30 EST 2010)
+MEME version 4.11.3 (Release date: Fri Feb 19 13:23:06 2016 -0800)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= ../tests/lex0.s
+DATAFILE= ../common/lex0.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -48,20 +48,20 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme ../tests/lex0.s -dna -pal 
+command: meme -dna -pal ../common/lex0.s 
 
 model:  mod=         zoops    nmotifs=         1    evt=           inf
 object function=  E-value of product of p-values
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       16    wnsites=       0.8
-theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+theta:  spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
-data:   n=            3067    N=              16
+data:   n=            3067    N=              16    shuffle=        -1
 strands: +
-sample: seed=            0    seqfrac=         1
+sample: seed=            0    ctfrac=         -1    maxwords=       -1
 Letter frequencies in dataset:
 A 0.296 C 0.207 G 0.213 T 0.283 
 Background letter frequencies (from dataset with add-one prior applied):
@@ -70,10 +70,10 @@ A 0.296 C 0.207 G 0.213 T 0.283
 
 
 ********************************************************************************
-MOTIF  1	width =   20   sites =  14   llr = 216   E-value = 1.9e-024
+MOTIF WACTGTATATATATACAGTW MEME-1	width =  20  sites =  14  llr = 216  E-value = 1.9e-024
 ********************************************************************************
 --------------------------------------------------------------------------------
-	Motif 1 Description
+	Motif WACTGTATATATATACAGTW MEME-1 Description
 --------------------------------------------------------------------------------
 Simplified        A  471:::7:6172a27:a:16
 pos.-specific     C  119::::::1:2:12a::1:
@@ -99,51 +99,51 @@ sequence
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif 1 sites sorted by position p-value
+	Motif WACTGTATATATATACAGTW MEME-1 sites sorted by position p-value
 --------------------------------------------------------------------------------
 Sequence name             Start   P-value                    Site      
 -------------             ----- ---------            --------------------
-cloacin-df13                 97  5.39e-11 GTAATAATCA TACTGTGTATATATACAGTA TTTTGGTTTT
-umu-operon                   91  7.82e-10 AAGAACAGAC TACTGTATATAAAAACAGTA TAACTTCAGG
-muc-operon                   49  2.55e-09 ATAACAGCGA TACTGTATAAATAAACAGTT ATTTGGAAGA
-recn                         71  4.07e-09 CCAGCCTCTT TACTGTATATAAAACCAGTT TATACTGTAC
-reca                         71  1.95e-08 AAACACTTGA TACTGTATGAGCATACAGTA TAATTGCTTC
-uvrb                         71  2.36e-08 TATGGTGATG AACTGTTTTTTTATCCAGTA TAATTTGTTG
-sula                         85  7.93e-08 TCACTGGATG TACTGTACATCCATACAGTA ACTCACAGGG
-uvrd                        102  9.28e-08 TAATCAGCAA ATCTGTATATATACCCAGCT TTTTGGCGGA
-lexA                         76  1.00e-07 CTCACAGCAT AACTGTATATACACCCAGGG GGCGGAATGA
-colicin-a                    34  1.17e-07 AGTATCATTT TACTGTATATAAACACATGT GAATATATAC
-colicin-ib                   99  1.17e-07 AATAAATTAG TACTGTATATGTATCCATAT ACGTAAGCAG
-colicin-ia                   99  1.17e-07 AATAAATTAA TACTGTATATGTATCCATAT GCGTAAGCAG
-colicin-e1                   97  1.26e-07 GTAGCTTTTA TGCTGTATATAAAACCAGTG GTTATATGTA
-uvra                         60  1.82e-07 TGCATTCCAA TACTGTATATTCATTCAGGT CAATTTGTGT
+cloacin-df13                 97  5.39e-11 gtaataatca tactgtgtatatatacagta ttttggtttt
+umu-operon                   91  7.82e-10 aagaacagac tactgtatataaaaacagta taacttcagg
+muc-operon                   49  2.55e-09 ataacagcga tactgtataaataaacagtt atttggaaga
+recn                         71  4.07e-09 ccagcctctt tactgtatataaaaccagtt tatactgtac
+reca                         71  1.95e-08 aaacacttga tactgtatgagcatacagta taattgcttc
+uvrb                         71  2.36e-08 tatggtgatg aactgtttttttatccagta taatttgttg
+sula                         85  7.93e-08 tcactggatg tactgtacatccatacagta actcacaggg
+uvrd                        102  9.28e-08 taatcagcaa atctgtatatatacccagct ttttggcgga
+lexA                         76  1.00e-07 ctcacagcat aactgtatatacacccaggg ggcggaatga
+colicin-a                    34  1.17e-07 agtatcattt tactgtatataaacacatgt gaatatatac
+colicin-ib                   99  1.17e-07 aataaattag tactgtatatgtatccatat acgtaagcag
+colicin-ia                   99  1.17e-07 aataaattaa tactgtatatgtatccatat gcgtaagcag
+colicin-e1                   97  1.26e-07 gtagctttta tgctgtatataaaaccagtg gttatatgta
+uvra                         60  1.82e-07 tgcattccaa tactgtatattcattcaggt caatttgtgt
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif 1 block diagrams
+	Motif WACTGTATATATATACAGTW MEME-1 block diagrams
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-cloacin-df13                      5.4e-11  96_[1]_84
-umu-operon                        7.8e-10  90_[1]_90
-muc-operon                        2.6e-09  48_[1]_90
-recn                              4.1e-09  70_[1]_110
-reca                              1.9e-08  70_[1]_110
-uvrb                              2.4e-08  70_[1]_110
-sula                              7.9e-08  84_[1]_96
-uvrd                              9.3e-08  101_[1]_79
-lexA                                1e-07  75_[1]_78
-colicin-a                         1.2e-07  33_[1]_83
-colicin-ib                        1.2e-07  98_[1]_82
-colicin-ia                        1.2e-07  98_[1]_82
-colicin-e1                        1.3e-07  96_[1]_84
-uvra                              1.8e-07  59_[1]_121
+cloacin-df13                      5.4e-11  96_[+1]_84
+umu-operon                        7.8e-10  90_[+1]_90
+muc-operon                        2.6e-09  48_[+1]_90
+recn                              4.1e-09  70_[+1]_110
+reca                              1.9e-08  70_[+1]_110
+uvrb                              2.4e-08  70_[+1]_110
+sula                              7.9e-08  84_[+1]_96
+uvrd                              9.3e-08  101_[+1]_79
+lexA                                1e-07  75_[+1]_78
+colicin-a                         1.2e-07  33_[+1]_83
+colicin-ib                        1.2e-07  98_[+1]_82
+colicin-ia                        1.2e-07  98_[+1]_82
+colicin-e1                        1.3e-07  96_[+1]_84
+uvra                              1.8e-07  59_[+1]_121
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif 1 in BLOCKS format
+	Motif WACTGTATATATATACAGTW MEME-1 in BLOCKS format
 --------------------------------------------------------------------------------
-BL   MOTIF 1 width=20 seqs=14
+BL   MOTIF WACTGTATATATATACAGTW width=20 seqs=14
 cloacin-df13             (   97) TACTGTGTATATATACAGTA  1 
 umu-operon               (   91) TACTGTATATAAAAACAGTA  1 
 muc-operon               (   49) TACTGTATAAATAAACAGTT  1 
@@ -163,7 +163,7 @@ uvra                     (   60) TACTGTATATTCATTCAGGT  1
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif 1 position-specific scoring matrix
+	Motif WACTGTATATATATACAGTW MEME-1 position-specific scoring matrix
 --------------------------------------------------------------------------------
 log-odds matrix: alength= 4 w= 20 n= 2763 bayes= 8.84392 E= 1.9e-024 
     27   -154  -1047    101 
@@ -189,7 +189,7 @@ log-odds matrix: alength= 4 w= 20 n= 2763 bayes= 8.84392 E= 1.9e-024
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif 1 position-specific probability matrix
+	Motif WACTGTATATATATACAGTW MEME-1 position-specific probability matrix
 --------------------------------------------------------------------------------
 letter-probability matrix: alength= 4 w= 20 nsites= 14 E= 1.9e-024 
  0.357143  0.071429  0.000000  0.571429 
@@ -215,7 +215,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 14 E= 1.9e-024
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif 1 regular expression
+	Motif WACTGTATATATATACAGTW MEME-1 regular expression
 --------------------------------------------------------------------------------
 [TA]ACTG[TG]ATATATAT[AC]CAGT[AT]
 --------------------------------------------------------------------------------
@@ -223,7 +223,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 14 E= 1.9e-024
 
 
 
-Time  3.98 secs.
+Time  0.84 secs.
 
 ********************************************************************************
 
@@ -237,20 +237,22 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-cloacin-df13                     9.75e-09  96_[1(5.39e-11)]_84
-colicin-e1                       2.28e-05  96_[1(1.26e-07)]_84
-colicin-ia                       2.11e-05  98_[1(1.17e-07)]_82
-colicin-ib                       2.11e-05  98_[1(1.17e-07)]_82
-reca                             3.53e-06  70_[1(1.95e-08)]_110
-recn                             7.36e-07  70_[1(4.07e-09)]_20_[1(1.02e-06)]_70
-sula                             1.44e-05  84_[1(7.93e-08)]_96
-umu-operon                       1.42e-07  90_[1(7.82e-10)]_90
-uvra                             3.29e-05  59_[1(1.82e-07)]_121
-uvrb                             4.27e-06  70_[1(2.36e-08)]_110
-uvrd                             1.68e-05  101_[1(9.28e-08)]_79
-colicin-a                        1.37e-05  33_[1(1.17e-07)]_83
-lexA                             1.54e-05  54_[1(9.22e-06)]_1_[1(1.00e-07)]_78
-muc-operon                       3.55e-07  48_[1(2.55e-09)]_90
+cloacin-df13                     9.75e-09  96_[+1(5.39e-11)]_84
+colicin-e1                       2.28e-05  96_[+1(1.26e-07)]_84
+colicin-ia                       2.11e-05  98_[+1(1.17e-07)]_82
+colicin-ib                       2.11e-05  98_[+1(1.17e-07)]_82
+reca                             3.53e-06  70_[+1(1.95e-08)]_110
+recn                             7.36e-07  70_[+1(4.07e-09)]_20_[+1(1.02e-06)]_\
+    70
+sula                             1.44e-05  84_[+1(7.93e-08)]_96
+umu-operon                       1.42e-07  90_[+1(7.82e-10)]_90
+uvra                             3.29e-05  59_[+1(1.82e-07)]_121
+uvrb                             4.27e-06  70_[+1(2.36e-08)]_110
+uvrd                             1.68e-05  101_[+1(9.28e-08)]_79
+colicin-a                        1.37e-05  33_[+1(1.17e-07)]_83
+lexA                             1.54e-05  54_[+1(9.22e-06)]_1_[+1(1.00e-07)]_\
+    78
+muc-operon                       3.55e-07  48_[+1(2.55e-09)]_90
 hima                             9.65e-01  200
 uvrc                             9.02e-01  200
 --------------------------------------------------------------------------------
@@ -259,9 +261,9 @@ uvrc                             9.02e-01  200
 
 
 ********************************************************************************
-Stopped because nmotifs = 1 reached.
+Stopped because requested number of motifs (1) found.
 ********************************************************************************
 
-CPU: tlb-kamikaze-lt.imb.uq.edu.au
+CPU: Timothys-iMac.rd.unr.edu
 
 ********************************************************************************

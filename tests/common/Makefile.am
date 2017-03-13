@@ -11,6 +11,9 @@ DATAFILES = \
 	At.s \
 	chr22.fasta \
 	crp0.meme.html \
+	crp0.meme.xml \
+	crp0.meme.txt \
+	crp0.fasta \
 	crp0.s \
 	crp0-test.fasta \
 	dros.fasta \
@@ -29,6 +32,7 @@ DATAFILES = \
 	lipo.meme.html \
 	lipo.meme.old.html \
 	lipo-test.fasta \
+	MCM.fasta \
 	mini-drosoph.s \
 	noq.s \
 	nr.freq \

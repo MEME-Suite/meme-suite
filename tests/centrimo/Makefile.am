@@ -9,6 +9,6 @@
 ## Automake uses this file to generate a Makefile
 
 # These files should be included with the distribution.
-DATAFILES = centrimo.txt centrimo.html dreme-Klf1.txt site_counts.txt
+DATAFILES = centrimo.txt centrimo.html dreme-Klf1.xml site_counts.txt
 
 EXTRA_DIST = $(DATAFILES)

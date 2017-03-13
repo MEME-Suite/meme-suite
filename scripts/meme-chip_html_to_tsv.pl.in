@@ -125,7 +125,9 @@ sub transform_data {
 
   # Decode the JSON object.
   my $decoded = decode_json($json);
-  my @keys = keys %{$decoded};
+
+  # Get the motif databases from the JSON.
+  my $motif_dbs = $decoded->{motif_dbs};
 
   # Get the JSON "motifs" object.
   my $motifs = $decoded->{motifs};
@@ -133,16 +135,27 @@ sub transform_data {
   # Pre-process motifs.
   my @df_list;
   my @pwm_list;
-  my $i = 0;
+  my $index = 1;		# start motif indices at 1
   foreach my $this_motif (@{$motifs}) {
-    my $key = "MOTIF $i";
-    $this_motif->{"key"} = $key;
+    $this_motif->{"key"} = "$index";
 
     my @keys_to_use = sort keys %{$this_motif};
     @keys_to_use = grep {$_ ne 'pwm'} @keys_to_use;
     @keys_to_use = grep {$_ ne 'centrimo_sites'} @keys_to_use;
     @keys_to_use = grep {$_ ne 'evalue'} @keys_to_use;
     @keys_to_use = grep {$_ ne 'idx'} @keys_to_use;
+
+    # Get the name of the motif source and set it.
+    if (defined $this_motif->{"db"}) {
+      my $db = $this_motif->{"db"};
+      if ($db == -1) {
+        $this_motif->{"source"} = "MEME";
+      } elsif ($db == -2) {
+        $this_motif->{"source"} = "DREME";
+      } else {
+        $this_motif->{"source"} = $motif_dbs->[$db]->{"source"};
+      }
+    }
 
     # Set program correctly even if CentriMo is in "prog" field.
     my %db_prog = (-1 => "MEME", -2 => "DREME",);
@@ -165,46 +178,54 @@ sub transform_data {
       $this_motif->{"sites"} = $this_motif->{"centrimo_total_sites"};
     }
 
-    # Only print the alt and id keys for best Tomtom match.
+    # Only print the alt and id keys for best Tomtom match, 
+    # and get the motif source for the best Tomtom match and
+    # set the motif URL to the URL of the best match.
     if ($keys_to_use =~ /\btomtom_matches\b/) {
       if (@{$this_motif->{"tomtom_matches"}}) {
-	$this_motif->{"tomtom_matches"} = $this_motif->{"tomtom_matches"}->[0]->{"alt"} ? 
-          $this_motif->{"tomtom_matches"}->[0]->{"alt"} . " (" . $this_motif->{"tomtom_matches"}->[0]->{"id"} . ")" :
+	$this_motif->{"best_match"} = $this_motif->{"tomtom_matches"}->[0]->{"alt"} ? 
+          $this_motif->{"tomtom_matches"}->[0]->{"id"} . " (" . $this_motif->{"tomtom_matches"}->[0]->{"alt"} . ")" :
           $this_motif->{"tomtom_matches"}->[0]->{"id"};
-      } else {
-	$this_motif->{"tomtom_matches"} = "";
+        my $source_db = $this_motif->{"tomtom_matches"}->[0]->{"db"};
+        $this_motif->{"best_match_source"} = $motif_dbs->[$source_db]->{"source"};
+        $this_motif->{"url"} = $this_motif->{"tomtom_matches"}->[0]->{"url"};
       }
     }
 
-    $i++;
+    $index++;
   }
 
   #
   # Output the summary file.
   #
-  printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
-    "combined.meme_ID",
-    "ID",
+  printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
+    "MOTIF_INDEX",
+    "MOTIF_SOURCE",
+    "MOTIF_ID",
     "ALT_ID",
+    "CONSENSUS",
     "WIDTH",
-    "PROGRAM",
-    "E-VALUE",
     "SITES",
+    "E-VALUE",
+    "E-VALUE_SOURCE",
+    "MOST_SIMILAR_MOTIF_SOURCE",
     "MOST_SIMILAR_MOTIF",
     "URL"
   );
   foreach my $this_motif (@{$motifs}) {
-    # Print a line for each motif
-    printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
+    printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
       $this_motif->{"key"}, 
-      (defined $this_motif->{"id"}) ?  $this_motif->{"id"} : " ", 
-      (defined $this_motif->{"alt"}) ?  $this_motif->{"alt"} : " ", 
-      (defined $this_motif->{"len"}) ?  $this_motif->{"len"} : " ", 
-      (defined $this_motif->{"prog"}) ?  $this_motif->{"prog"} : " ", 
-      (defined $this_motif->{"sig"}) ?  $this_motif->{"sig"} : " ", 
-      (defined $this_motif->{"sites"}) ?  $this_motif->{"sites"} : " ", 
-      (defined $this_motif->{"tomtom_matches"}) ?  $this_motif->{"tomtom_matches"} : " ", 
-      (defined $this_motif->{"url"}) ?  $this_motif->{"url"} : " "
+      (defined $this_motif->{"source"}) ? $this_motif->{"source"} : " ", 
+      (defined $this_motif->{"id"}) ? $this_motif->{"id"} : " ", 
+      (defined $this_motif->{"alt"}) ? $this_motif->{"alt"} : " ", 
+      (defined $this_motif->{"consensus"}) ? $this_motif->{"consensus"} : " ", 
+      (defined $this_motif->{"len"}) ? $this_motif->{"len"} : " ", 
+      (defined $this_motif->{"sites"}) ? $this_motif->{"sites"} : " ", 
+      (defined $this_motif->{"sig"}) ? $this_motif->{"sig"} : " ", 
+      (defined $this_motif->{"prog"}) ? $this_motif->{"prog"} : " ", 
+      (defined $this_motif->{"best_match_source"}) ? $this_motif->{"best_match_source"} : " ", 
+      (defined $this_motif->{"best_match"}) ? $this_motif->{"best_match"} : " ", 
+      (defined $this_motif->{"url"}) ? $this_motif->{"url"} : " "
     );
   }
 

@@ -392,8 +392,8 @@ void print_results(
   double **logodds;
   char *cons = model->cons;
   ARRAY_T *back = dataset->back;
-  int imotif = model->imotif-1;     // index of motif 
   double thresh;        // Bayes optimal threshold 
+  int imotif = model->imotif-1;
   ARRAY_T *rounded_back = NULL;
   rounded_back = allocate_array(alph_size_core(dataset->alph));
 
@@ -435,8 +435,9 @@ void print_results(
   fprintf(
     outfile,
     //"\n\n%s\nMOTIF %2d MEME\twidth = %3d  sites = %3d  ",
-    "\n\n%s\nMOTIF %2d-%s\twidth = %3d  sites = %3d  ",
-    stars, model->imotif, consensus, w, nsites_dis
+    //stars, model->imotif, w, nsites_dis
+    "\n\n%s\nMOTIF %s MEME-%d\twidth = %3d  sites = %3d  ",
+    stars, consensus, model->imotif, w, nsites_dis
   );
 
   fprintf(
@@ -473,7 +474,7 @@ void print_results(
     fputc('-', outfile);
   }
   fputc('\n', outfile);
-  fprintf(outfile, "\tMotif %d-%s Description\n", model->imotif, consensus);
+  fprintf(outfile, "\tMotif %s MEME-%d Description\n", consensus, model->imotif);
   for (i=0; i<PAGEWIDTH; i++) {
     fputc('-', outfile);
   }
@@ -555,7 +556,7 @@ void print_results(
     fputc('-', outfile);
   }
   fputc('\n', outfile);
-  fprintf(outfile, "\tMotif %d-%s regular expression\n", model->imotif, consensus);
+  fprintf(outfile, "\tMotif %s MEME-%d regular expression\n", consensus, model->imotif);
   for (i=0; i<PAGEWIDTH; i++) {
     fputc('-', outfile);
   }
@@ -838,7 +839,7 @@ static void print_log_odds(
   if (pair) w *=2;
 
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile);
-  fprintf(outfile, "\n\tMotif %d-%s position-specific scoring matrix\n", imotif, consensus);
+  fprintf(outfile, "\n\tMotif %s MEME-%d position-specific scoring matrix\n", consensus, imotif);
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile);
   fprintf(outfile, "\n");
   fprintf(outfile,
@@ -1032,7 +1033,7 @@ void print_theta(
       fputc('-', outfile);
     }
     if (consensus) {
-      fprintf(outfile, "\n\tMotif %d-%s position-specific probability matrix\n", imotif, consensus);
+      fprintf(outfile, "\n\tMotif %s MEME-%d position-specific probability matrix\n", consensus, imotif);
     } else {
       fprintf(outfile, "\n\tMotif %d position-specific probability matrix\n", imotif);
     }
@@ -1636,12 +1637,12 @@ static void print_sites(
 
   // print header 
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
-  fprintf(outfile, "\tMotif %d-%s in %s format%s\n", model->imotif, consensus, ftype, com);
+  fprintf(outfile, "\tMotif %s MEME-%d in %s format%s\n", consensus, model->imotif, ftype, com);
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
 
   // print the sites 
-  if (format == 0) fprintf(outfile, "BL   MOTIF %d-%s width=%d seqs=%d\n",
-    model->imotif, consensus, w, n);
+  if (format == 0) fprintf(outfile, "BL   MOTIF %s width=%d seqs=%d\n",
+    consensus, w, n);
   for (i=0; i<n; i++) {                                  // print each site 
     int seqno = sites[i].x;                              // sequence number 
     SAMPLE *s = dataset->input_order[seqno];             // sequence 
@@ -1978,12 +1979,13 @@ static void print_meme_motifs_xml(
     fprintf(
       outfile,
       //"<motif id=\"motif_%d\" name=\"%d\" width=\"%d\" sites=\"%d\""
-      "<motif id=\"motif_%d\" name=\"%d-%s\" width=\"%d\" sites=\"%d\""
+      "<motif id=\"motif_%d\" name=\"%s\" alt=\"MEME-%d\" width=\"%d\" sites=\"%d\""
       " ic=\"%.1f\" re=\"%.1f\""
       " llr=\"%.0f\" e_value=\"%3.1fe%+04.0f\" bayes_threshold=\"%g\""
       " elapsed_time=\"%f\">\n",
       i + 1,
-      i + 1, motif_summaries[i].consensus,	// TLB: new name for motifs
+      motif_summaries[i].consensus,	// TLB: new name for motifs
+      i + 1,				// TLB: include alternate name 'MEME-i'
       motif_summaries[i].width,
       motif_summaries[i].num_sites,
       motif_summaries[i].ic,
@@ -2347,7 +2349,7 @@ static void print_site_diagrams(
   } // site 
 
   for (i = 0; i < PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
-  fprintf(outfile, "\tMotif %d-%s block diagrams\n", nmotifs, consensus);
+  fprintf(outfile, "\tMotif %s MEME-%d block diagrams\n", consensus, model->imotif);
   for (i = 0; i < PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
   fprintf(outfile, f, MSN, "SEQUENCE NAME", "", "POSITION P-VALUE", "MOTIF DIAGRAM");
   fprintf(outfile, f, MSN, "-------------", "", "----------------", "-------------");
@@ -2429,7 +2431,7 @@ static void align_sites(
   // print header 
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
   fprintf(outfile,
-    "\tMotif %d-%s sites sorted by position p-value\n", imotif, consensus);
+    "\tMotif %s MEME-%d sites sorted by position p-value\n", consensus, model->imotif);
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
   fprintf(outfile, "%-*.*s%s ", MSN, MSN, "Sequence name",
     invcomp ? " Strand" : "");

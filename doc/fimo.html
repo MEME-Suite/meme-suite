@@ -150,17 +150,20 @@
         Any existing output files in the directory will be overwritten. The
         directory will contain:</p>
         <ul>
-          <li>An XML file named <code>fimo.xml</code> using the 
-          <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
-          schema.</li>
+          <li>An HTML file named <a href=examples/fimo_example_output_files/fimo.html><code>fimo.html</code></a>.</li>
 
-          <li>An HTML file named <code>fimo.html</code></li>
-
-          <li>A plain text file named <code>fimo.txt</code></li>
+          <li>A plain text file named <a href=examples/fimo_example_output_files/fimo.txt><code>fimo.txt</code></a>.</li>
 
           <li>A plain text file in
-          <a href="http://www.sanger.ac.uk/resources/software/gff/">GFF format</a>
-          named <code>fimo.gff</code></li>
+          <a href="http://gmod.org/wiki/GFF3">GFF3 format</a>
+          named <a href=examples/fimo_example_output_files/fimo.gff><code>fimo.gff</code></a>.</li>
+
+          <li>A CISML file named <a href=examples/fimo_example_output_files/cisml.xml><code>cisml.xml</code></a> 
+	  using the <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
+          schema.</li>
+
+          <li>An XML file named <a href=examples/fimo_example_output_files/fimo.xml><code>fimo.xml</code></a> 
+	  referencing the CISML file.  </li>
         </ul>
 
         <p>The default output directory can be overridden using the
@@ -171,12 +174,16 @@
         plain text sent to the standard output. This will disable the
         calculation and printing of <i>q</i>-values.</p>
 
-        <p>The score reported in the GFF output is 
-        <code>min(1000, -10*(log10(pvalue)))</code>.</p>
+        <p>The score reported in the GFF3 output is<br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>min(1000, -10*(log10(pvalue)))</code>, <br/>
+        and the group name is <br/> 
+	&nbsp;&nbsp;&nbsp;&nbsp;<code>&lt;motif_id&gt;_&lt;sequence_id&gt;&lt;strand&gt;</code>.</p>
 
         <p>The HTML and plain text output contain the following columns:</p>
         <ul>
           <li>The motif identifier</li>
+
+          <li>The (optional) alternate identifier for the motif</li>
 
           <li>The sequence identifier</li>
 

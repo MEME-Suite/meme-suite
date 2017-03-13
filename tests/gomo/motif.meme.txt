@@ -7,7 +7,7 @@ strands: + -
 Background letter frequencies (from dataset with add-one prior applied):
 A 0.250000 C 0.250000 G 0.250000 T 0.250000
 
-MOTIF HSF1
+MOTIF HSF1 YGL073W
 
 BL   MOTIF HSF1 width=14 seqs=20
 log-odds matrix: alength= 4 w= 14 n= 0 bayes= 0 E= 0
@@ -41,7 +41,7 @@ letter-probability matrix: alength= 4 w= 14 nsites= 20 E= 0
   0.950   0.050   0.000   0.000 
   0.950   0.050   0.000   0.000 
 
-MOTIF RPN4
+MOTIF RPN4 YDL020C
 
 BL   MOTIF RPN4 width=11 seqs=20
 log-odds matrix: alength= 4 w= 11 n= 0 bayes= 0 E= 0

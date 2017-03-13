@@ -129,7 +129,7 @@ sub _start_motif {
     bg => $self->{bg},
     strands => $self->{strands},
     id => $values{NAME}, 
-    alt => 'MEME',
+    alt => $values{ALT},
     url => $values{URL}, 
     width => $values{WIDTH}, 
     sites => $values{SITES},

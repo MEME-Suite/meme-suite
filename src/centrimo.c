@@ -948,6 +948,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   jsonwr_lng_prop(json, "db", stats->db->id);
   jsonwr_str_prop(json, "id", scan_separately ? get_motif_st_id(motif) : get_motif_id(motif));
   if (*(get_motif_id2(motif))) jsonwr_str_prop(json, "alt", get_motif_id2(motif));
+  if (get_motif_consensus(motif)) jsonwr_str_prop(json, "consensus", get_motif_consensus(motif));
   mlen = get_motif_length(motif);
   jsonwr_lng_prop(json, "len", mlen);
   jsonwr_log10num_prop(json, "motif_evalue", get_motif_log_evalue(motif), 1);
@@ -1065,12 +1066,13 @@ static FILE* start_centrimo_sites(CENTRIMO_OPTIONS_T *options) {
 static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
   char *file_path;
   FILE *text_file;
-// open centrimo text file
+  // open centrimo text file
   file_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
   text_file = fopen(file_path, "w");
   free(file_path);
   fputs("# WARNING: this file is not sorted!\n"
       "# db\tid                         alt\t"
+      "consensus\t"
       " E-value\tadj_p-value\tlog_adj_p-value\t"
       "bin_location\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\t"
       "p_success\t p-value\tmult_tests", text_file);
@@ -1111,7 +1113,8 @@ static void output_centrimo_text(FILE* text_file, bool scan_separately,
   pad = 30 - strlen(get_id(motif)) - 1;
   if (pad < 0) pad = 0;
   char *alt = get_motif_id2(motif);
-  fprintf(text_file, "%s %*s\t", get_id(motif), pad, alt[0] ? alt : get_motif_id(motif));
+  fprintf(text_file, "%s %*s\t%s\t", get_id(motif), pad, alt[0] ? alt : get_motif_id(motif),
+    get_motif_consensus(motif));
   // write the best window E-value
   print_log_value(text_file, window->log_adj_pvalue + log_motifN, 1);
   fputs("\t", text_file);
@@ -1780,9 +1783,10 @@ void end_centrimo_text(FILE *text_file, bool neg_sequences) {
   fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
       "# db:\tThe name of the database (file name) that contains the motif.\n"
       "# id:\tA name for the motif that is unique in the motif database file.\n"
-      "# alt:\tAn alternate name of the motif that may be provided \n"
+      "# alt:\tAn alternate name of the motif that may be provided\n"
       "#\tin the motif database file.\n"
-      "# E-value:\tThe expected number motifs that would have least one \n"
+      "# consensus:\tA consensus sequence computed from the motif.\n"
+      "# E-value:\tThe expected number motifs that would have least one.\n"
       "#\tregion as enriched for best matches to the motif as the reported region.\n"
       "#\tThe E-value is the p-value multiplied by the number of motifs in the\n"
       "#\tinput database(s).\n"

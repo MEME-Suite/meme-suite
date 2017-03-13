@@ -22,7 +22,7 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.GOMO_DB_KEY;
 
 /**
- * Data entry component for GOMO databases
+ * Data entry component for GOMo databases
  */
 public class ComponentGomo extends PageComponent {
   private ServletContext context;
@@ -55,10 +55,15 @@ public class ComponentGomo extends PageComponent {
     if (title != null) gomo.set("title", title);
     if (subtitle != null) gomo.set("subtitle", subtitle);
     GomoDBList db = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
+    if (db == null) {
+      logger.log(Level.SEVERE, "No GOMo database is intalled");
+      gomo.empty("category");
+      return gomo;
+    }
     try {
       gomo.set("category", new AllCategories(db));
     } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Error querying GOMO categories", e);
+      logger.log(Level.SEVERE, "Error querying GOMo categories", e);
       gomo.empty("category");
     }
     return gomo;
@@ -107,7 +112,7 @@ public class ComponentGomo extends PageComponent {
       try {
         out.set("listing", new AllListingsOfCategory(db, item.getID()));
       } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error querying GOMO listings", e);
+        logger.log(Level.SEVERE, "Error querying GOMo listings", e);
         out.empty("listing");
       }
       return out;

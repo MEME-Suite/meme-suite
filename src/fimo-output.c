@@ -20,21 +20,23 @@ void print_site_as_text(
   if (print_header) {
     fprintf(
       stdout, 
-      "#pattern name"
-      "\tsequence name"
+      "# motif_id"
+      "\tmotif_alt_id"
+      "\tsequence_name"
       "\tstart"
       "\tstop"
       "\tstrand"
       "\tscore"
       "\tp-value"
       "\tq-value"
-      "\tmatched sequence\n"
+      "\tmatched_sequence\n"
       );
     print_header = FALSE;
   }
 
   PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
-  char *motif_name = get_pattern_name(pattern);
+  char *motif_id = get_pattern_accession(pattern);
+  char *motif_id2 = get_pattern_name(pattern);
   char *seq_name = get_scanned_sequence_name(scanned_seq);
   char *seq = (char *) get_matched_element_sequence(match);
   int start = get_matched_element_start(match);
@@ -44,8 +46,9 @@ void print_site_as_text(
   }
   fprintf(
     stdout, 
-    "%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t\t%s\n", 
-    motif_name,
+    "%s\t%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t\t%s\n", 
+    motif_id,
+    motif_id2,
     seq_name,
     start,
     stop,
@@ -179,11 +182,13 @@ void print_fimo_xml_file(
   for (i = 0; i < num_motifs; i++) {
     MOTIF_T *motif = arraylst_get(i, motifs);
     char *bare_motif_id = get_motif_id(motif);
+    char *bare_motif_id2 = get_motif_id2(motif);
     char *best_possible_match = get_best_possible_match(motif);
     fprintf(
       out,
-      "<motif name=\"%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
+      "<motif name=\"%s\" alt=\"%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
       bare_motif_id,
+      bare_motif_id2,
       get_motif_length(motif),
       best_possible_match
     );
@@ -236,8 +241,8 @@ void print_fimo_text_file(
 ) {
 
   char *header = 
-    "#pattern name\tsequence name\tstart\tstop\tstrand"
-    "\tscore\tp-value\tq-value\tmatched sequence\n";
+    "# motif_id\tmotif_alt_id\tsequence_name\tstart\tstop\tstrand"
+    "\tscore\tp-value\tq-value\tmatched_sequence\n";
   fputs(header, fimo_file);
 
   CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
@@ -260,7 +265,8 @@ void print_fimo_text_file(
     PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
     fprintf(
       fimo_file,
-      "%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t%.3g\t%s\n",
+      "%s\t%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t%.3g\t%s\n",
+      get_pattern_accession(pattern),
       get_pattern_name(pattern),
       get_scanned_sequence_name(scanned_seq),
       start,
@@ -307,45 +313,36 @@ void print_fimo_gff_file(
         if (stop < start) {
           SWAP(int, start, stop);
         }
+	char *motif_id = get_pattern_accession(patterns[i]);
+	char *motif_id2 = get_pattern_name(patterns[i]);
+        char qvalue_field[100];
         if (options.compute_qvalues) {
-          fprintf(
-            fimo_file,
-            "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
-            "Name=%s;ID=%s-%d-%s;pvalue=%.3g;qvalue= %.3g;sequence=%s;\n",
-            get_scanned_sequence_name(seqs[j]),
-            alph_is_builtin_dna(options.alphabet) ? "nucleotide_motif" : "polypeptide_motif",
-            start,
-            stop,
-            MIN(1000.0, -4.342 * my_log(get_matched_element_pvalue(matches[k]))), // -10 * log10(x)
-            get_matched_element_strand(matches[k]),
-            get_pattern_name(patterns[i]),
-            get_pattern_name(patterns[i]),
-            pattern_id,
-            get_scanned_sequence_name(seqs[j]),
-            get_matched_element_pvalue(matches[k]),
-            get_matched_element_qvalue(matches[k]),
-            get_matched_element_sequence(matches[k])
-          );
+          sprintf(qvalue_field, "qvalue= %.3g;", get_matched_element_qvalue(matches[k]));
+        } else {
+          qvalue_field[0] = '\0';
         }
-        else {
-          fprintf(
-            fimo_file,
-            "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
-            "Name=%s;ID=%s-%d-%s;pvalue=%.3g;sequence=%s;\n",
-            get_scanned_sequence_name(seqs[j]),
-            alph_is_builtin_dna(options.alphabet) ? "nucleotide_motif" : "polypeptide_motif",
-            start,
-            stop,
-            -4.342 * my_log(get_matched_element_pvalue(matches[k])), // -10 * log10(x)
-            get_matched_element_strand(matches[k]),
-            get_pattern_name(patterns[i]),
-            get_pattern_name(patterns[i]),
-            pattern_id,
-            get_scanned_sequence_name(seqs[j]),
-            get_matched_element_pvalue(matches[k]),
-            get_matched_element_sequence(matches[k])
-          );
-        }
+	fprintf(
+	  fimo_file,
+          "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
+          "Name=%s_%s%c;Alias=%s;ID=%s%s%s-%d-%s;pvalue=%.3g;%ssequence=%s;\n",
+	  get_scanned_sequence_name(seqs[j]),
+	  alph_extends_dna(options.alphabet) || alph_extends_rna(options.alphabet) ? 
+            "nucleotide_motif" : "sequence_motif",
+	  start,
+	  stop,
+	  MIN(1000.0, -4.342 * my_log(get_matched_element_pvalue(matches[k]))), // -10 * log10(x)
+	  get_matched_element_strand(matches[k]),
+	  motif_id, get_scanned_sequence_name(seqs[j]), get_matched_element_strand(matches[k]),
+	  motif_id2,
+	  motif_id,
+	  motif_id2 && *motif_id2 ? "-" : "",
+	  motif_id2 ? motif_id2 : "",
+	  pattern_id,
+	  get_scanned_sequence_name(seqs[j]),
+	  get_matched_element_pvalue(matches[k]),
+	  qvalue_field,
+	  get_matched_element_sequence(matches[k])
+	);
       }
     }
   }
@@ -475,7 +472,8 @@ void fimo_print_match_table(
       "<table border=\"1\">\n"
       "<thead>\n"
       "<tr>\n"
-      "<th>Motif</th>\n"
+      "<th>Motif ID</th>\n"
+      "<th>Alt ID</th>\n"
       "<th>Sequence Name</th>\n"
       "<th>Strand</th>\n"
       "<th>Start</th>\n"
@@ -535,6 +533,7 @@ void fimo_print_match_table(
         "    <tr>\n"
         "      <td style=\"text-align:left;\">%s</td>\n"
         "      <td style=\"text-align:left;\">%s</td>\n"
+        "      <td style=\"text-align:left;\">%s</td>\n"
         "      <td style=\"text-align:center;\">%c</td>\n"
         "      <td style=\"text-align:left;\">%d</td>\n"
         "      <td style=\"text-align:left;\">%d</td>\n"
@@ -542,6 +541,7 @@ void fimo_print_match_table(
         "      <td style=\"text-align:left;\">%.3g</td>\n"
         "      <td style=\"text-align:left;font-size:x-large;font-family:monospace;\">%s</td>\n"
         "   </tr>\n",
+        get_pattern_accession(pattern),
         get_pattern_name(pattern),
         get_scanned_sequence_name(scanned_seq),
         get_matched_element_strand(match),
@@ -788,15 +788,13 @@ void print_fimo_results(
   print_fimo_text_file(fimo_file, cisml, options);
   fclose(fimo_file);
 
-  // Print GFF (for DNA or PROTEIN only!)
-  if (alph_is_builtin_dna(options.alphabet) || alph_is_builtin_protein(options.alphabet)) {
-    fimo_file = fopen(options.gff_path, "w");
-    if (!fimo_file) {
-      die("Couldn't open file %s for output.\n", options.gff_path);
-    }
-    print_fimo_gff_file(fimo_file, cisml, options);
-    fclose(fimo_file);
+  // Print GFF.
+  fimo_file = fopen(options.gff_path, "w");
+  if (!fimo_file) {
+    die("Couldn't open file %s for output.\n", options.gff_path);
   }
+  print_fimo_gff_file(fimo_file, cisml, options);
+  fclose(fimo_file);
 
   // Print HTML
   fimo_file = fopen(options.html_path, "w");

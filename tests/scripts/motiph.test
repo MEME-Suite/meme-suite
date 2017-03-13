@@ -11,7 +11,7 @@
 &test('motiph2', '',
   'motiph', '',
   ['--seed', 0, '--bg', 2.0, '--pseudocount', 0.01, '--oc', 'results/motiph2',
-    '--output-pthresh', 1.0, '--motif', 2,  '--motif', 3, 'motiph/spiked.aln', 
+    '--output-pthresh', 1.0, '--motif', 'CGGYGGGG',  '--motif', 'GCATCRGRBSAGA', 'motiph/spiked.aln', 
     'motiph/yeast.tree', 'common/crp0.meme.html'],
   [{output => 'results/motiph2/motiph.txt', reference => 'motiph/motiph-motif23.gff', type => 'text'}],
   'results/motiph2'

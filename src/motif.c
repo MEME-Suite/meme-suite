@@ -71,6 +71,7 @@ MOTIF_T* allocate_motif(
   set_motif_strand('+', motif);
   set_motif_id(id, strlen(id), motif);
   set_motif_id2(id2, strlen(id2), motif);
+  //motif->consensus = NULL;
   motif->length = freqs ? get_num_rows(freqs) : get_num_rows(scores);
   motif->alph = alph_hold(alph);
   motif->flags = 0;
@@ -83,6 +84,12 @@ MOTIF_T* allocate_motif(
   motif->url = NULL;
   motif->trim_left = 0;
   motif->trim_right = 0;
+
+  // Compute a single-letter consensus for the motif. 
+  STR_T *cons_buf = str_create(50);
+  str_clear(cons_buf);
+  motif2consensus(motif, cons_buf, true);
+  motif->consensus = str_internal(cons_buf);
 
   return motif;
 }
@@ -198,6 +205,15 @@ void set_motif_id2
   len = (len < MAX_MOTIF_ID_LENGTH ? len : MAX_MOTIF_ID_LENGTH);
   strncpy(motif->id2, id2, len);
   motif->id2[len] = '\0'; // ensure null termination
+}
+
+/***********************************************************************
+ * Get set the consensus of a motif.
+ ***********************************************************************/
+char *get_motif_consensus
+  (MOTIF_T* motif)
+{
+  return motif->consensus;
 }
 
 /***********************************************************************
@@ -474,6 +490,7 @@ void copy_motif
   memset(dest, 0, sizeof(MOTIF_T));
   strcpy(dest->id, source->id);
   strcpy(dest->id2, source->id2);
+  if (source->consensus) dest->consensus = strdup(source->consensus);
   dest->length = source->length;
   dest->alph = alph_hold(source->alph);
   dest->flags = source->flags;
@@ -481,8 +498,6 @@ void copy_motif
   dest->log_evalue = source->log_evalue;
   dest->num_sites = source->num_sites;
   dest->complexity = source->complexity;
-  dest->trim_left = source->trim_left;
-  dest->trim_right = source->trim_right;
   if (source->freqs) {
     size = (dest->flags & MOTIF_HAS_AMBIGS ?
         alph_size_full(dest->alph) : 
@@ -507,6 +522,8 @@ void copy_motif
     dest->url = NULL;
   }
   copy_string(&(dest->url), source->url);
+  dest->trim_left = source->trim_left;
+  dest->trim_right = source->trim_right;
 }
 
 /***********************************************************************
@@ -1041,12 +1058,14 @@ void free_motif
   if (a_motif == NULL) 
     return;
 
-  // Reset all memeber values
+  // Free dynamic members.
+  myfree(a_motif->consensus);
+  alph_release(a_motif->alph); 	// release the alphabet
   free_matrix(a_motif->freqs);
   free_matrix(a_motif->scores);
-  if (a_motif->url) free(a_motif->url);
-  // release the alphabet
-  alph_release(a_motif->alph);
+  myfree(a_motif->url);
+
+  // Reset all member values.
   memset(a_motif, 0, sizeof(MOTIF_T));
 }
 

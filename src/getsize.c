@@ -290,7 +290,7 @@ int main(
 
   // initialize maximum length of sequences
   max_slength = 0;
-  min_slength = 10000000;
+  min_slength = 1e12;
 
   n_samples = 0; // no samples yet
 

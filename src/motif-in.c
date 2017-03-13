@@ -327,6 +327,13 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   motif->idx = ++(mread->count);
   if (mread->options & CALC_AMBIGS) calc_motif_ambigs(motif);
   if (mread->trim) trim_motif_by_bit_threshold(motif, mread->trim_bits);
+
+  // Compute a single-letter consensus for the motif.
+  STR_T *cons_buf = str_create(50);
+  str_clear(cons_buf);
+  motif2consensus(motif, cons_buf, true);
+  motif->consensus = str_internal(cons_buf);
+
   return motif;
 }
 

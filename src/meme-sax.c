@@ -1072,28 +1072,30 @@ static void end_ele_background_frequencies(PS_T *ps) {
  * MEME > motifs > motif
  ****************************************************************************/
 static void start_ele_motif(PS_T *ps, const xmlChar **attrs) {
-  char *id, *name, *url;
+  char *id, *name, *url, *alt;
   int width, sites;
   double ic, re, llr, log10evalue, bayes_threshold, elapsed_time;
 
-  char* names[11] = {"bayes_threshold", "e_value", "elapsed_time", 
+  // !!! Note: The name list must be alphabetically ordered!!!
+  char* names[12] = {"alt", "bayes_threshold", "e_value", "elapsed_time", 
     "ic", "id", "llr", "name", "re", "sites", "url", "width"};
-  int (*parsers[11])(char*, void*) = {ld_double, ld_log10_ev, ld_double, 
+  int (*parsers[12])(char*, void*) = {ld_str, ld_double, ld_log10_ev, ld_double, 
     ld_double, ld_str, ld_double, ld_str, ld_double, ld_int, ld_str, ld_int};
-  void *data[11] = {&bayes_threshold, &log10evalue, &elapsed_time, 
+  void *data[12] = {&alt, &bayes_threshold, &log10evalue, &elapsed_time, 
     &ic, &id, &llr, &name, &re, &sites, &url, &width};
-  BOOLEAN_T required[11] = {TRUE, TRUE, TRUE, 
+  BOOLEAN_T required[12] = {FALSE, TRUE, TRUE, TRUE, 
     TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE};
-  BOOLEAN_T done[11];
+  BOOLEAN_T done[12];
 
-  // set url default
+  // set url & alt defaults
   url = "";
+  alt = "";
 
-  parse_attributes(meme_attr_parse_error, ps, "motif", attrs, 11, names, 
+  parse_attributes(meme_attr_parse_error, ps, "motif", attrs, 12, names, 
       parsers, data, required, done);
 
   if (ps->callbacks->start_motif && ps->state != PS_ERROR) {
-    ps->callbacks->start_motif(ps->user_data, id, name, width, sites, llr, ic, 
+    ps->callbacks->start_motif(ps->user_data, id, name, alt, width, sites, llr, ic, 
         re, bayes_threshold, log10evalue, elapsed_time, url);
   }
   meme_push_es(ps, PS_IN_CONTRIBUTING_SITES, ES_ONCE);

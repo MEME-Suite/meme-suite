@@ -440,6 +440,11 @@ void rsc_getopt(int argc, char *argv[]) {
     option_index++;
   }
 
+  // Set --bgformat if --bgfile given.
+  if (args.bg_filename) {
+    args.bg_format = FILE_BG;
+  }
+
   if (args.pvalue_method == LINREG_METHOD || args.pvalue_method == SPEARMAN_METHOD) {
     if (args.linreg_switchxy) {
       fprintf(stderr, "In LR/Spearman mode, x=PWM, y=FASTA score\n");
@@ -608,8 +613,8 @@ const char* rsc_get_usage() {
     "     --method  [fisher|mhg|4dmhg|ranksum|linreg|spearman] (default: fisher)\n"
     "     --scoring [avg|max|sum|totalhits] (default: totalhits)\n"
     "     --xalph <alph file> motifs will be converted to this custom alphabet\n"
-    "     --bgformat [0|1|2] (default: 1)\n"
-    "     --bgfile <background> (default: use frequencies in motif file)\n"
+    "     --bgformat [0|1|2] 0:uniform, 1: motif file freqs, 2: bgfile freqs(default: 1)\n"
+    "     --bgfile <background>, overrides -bgformat (default: motif file freqs)\n"
     "     --length-correction (default: don't correct for sequence length\n"
     "     --pvalue-threshold <pvt> (default: 0.0002)\n"
     "     --pvalue-report-threshold <pv> (default: 0.05)\n"
@@ -1162,10 +1167,12 @@ void rsc_get_scores(int argc, char *argv[]) {
       //corrected_p_val = rsc_bonferroni_correction(result->pboth, number_of_tests);
       corrected_p_val = rsc_bonferroni_correction(result->pright, number_of_tests);
       if (corrected_p_val <= args.pvalue_report_threshold) {
-        rsc_print_results("%i. Ranksum p-values of motif %s top %i seqs "
+        rsc_print_results("%i. Ranksum p-values of motif %s %s (%s) top %i seqs "
             "(left,right,twotailed): %.4g %.4g %.4g U-value: %.4g (Corrected "
             "p-values: %.4g %.4g %.4g)\n",
-            i+1, get_motif_id(result->motif), result->split, result->pleft, 
+            i+1, 
+            get_motif_id(result->motif), get_motif_id2(result->motif), get_motif_consensus(result->motif), 
+            result->split, result->pleft, 
             result->pright, result->pboth, result->u, 
             rsc_bonferroni_correction(result->pleft,number_of_tests), 
             rsc_bonferroni_correction(result->pright,number_of_tests), 
@@ -1175,32 +1182,41 @@ void rsc_get_scores(int argc, char *argv[]) {
     } else if (FISHER_METHOD == args.pvalue_method) {
       corrected_p_val = rsc_bonferroni_correction(result->pright,number_of_tests);
       if (corrected_p_val <= args.pvalue_report_threshold) {
-        rsc_print_results("%i. Fisher's exact test p-value of motif %s %s top %i seqs: %.4g (Corrected p-value: %.4g)\n",
-            i+1, get_motif_id(result->motif), get_motif_id2(result->motif), result->split, result->pright, corrected_p_val);
+        rsc_print_results("%i. Fisher's exact test p-value of motif %s %s (%s) top %i seqs: %.4g (Corrected p-value: %.4g)\n",
+            i+1, 
+            get_motif_id(result->motif), get_motif_id2(result->motif), get_motif_consensus(result->motif),
+	    result->split, result->pright, corrected_p_val);
         record_result(result, corrected_p_val);
       }
     } else if (MULTIHG_METHOD == args.pvalue_method) {
       corrected_p_val = rsc_bonferroni_correction(result->pright,number_of_tests);
       if (corrected_p_val <= args.pvalue_report_threshold) {
-        rsc_print_results("%i. MultiHG p-value of motif %s top %i seqs: %.4g (Corrected p-value: %.4g)\n",
-            i+1, get_motif_id(result->motif), result->split, result->pright, corrected_p_val);
+        rsc_print_results("%i. MultiHG p-value of motif %s %s (%s) top %i seqs: %.4g (Corrected p-value: %.4g)\n",
+            i+1, 
+            get_motif_id(result->motif), get_motif_id2(result->motif), get_motif_consensus(result->motif),
+            result->split, result->pright, corrected_p_val);
         record_result(result, corrected_p_val);
       }
     } else if (LONG_MULTIHG_METHOD == args.pvalue_method) {
       corrected_p_val = rsc_bonferroni_correction(result->pright,number_of_tests);
       if (corrected_p_val <= args.pvalue_report_threshold) {
-        rsc_print_results("%i. 4D-MultiHG p-value of motif %s top %i seqs: %.4g "
-            "(Corrected p-value: %.4g)\n", i+1, get_motif_id(result->motif), 
+        rsc_print_results("%i. 4D-MultiHG p-value of motif %s %s (%s) top %i seqs: %.4g "
+            "(Corrected p-value: %.4g)\n", i+1, 
+            get_motif_id(result->motif), get_motif_id2(result->motif), get_motif_consensus(result->motif),
             result->split, result->pright, corrected_p_val);
         record_result(result, corrected_p_val);
       }
     } else if (LINREG_METHOD == args.pvalue_method) {
-      rsc_print_results("%i. LinReg MSE of motif %s top %i seqs: %.4e (m: %.4e b: %.4e)\n",
-          i+1, get_motif_id(result->motif), result->split, result->pboth, result->pleft, result->pright);
+      rsc_print_results("%i. LinReg MSE of motif %s %s (%s) top %i seqs: %.4e (m: %.4e b: %.4e)\n",
+          i+1, 
+          get_motif_id(result->motif), get_motif_id2(result->motif), get_motif_consensus(result->motif),
+          result->split, result->pboth, result->pleft, result->pright);
       record_result(result, 0.0);
     } else if (SPEARMAN_METHOD == args.pvalue_method) {
-      rsc_print_results("%i. Spearman Rho of motif %s top %i seqs: %.4e\n",
-          i+1, get_motif_id(result->motif), result->split, result->pboth);
+      rsc_print_results("%i. Spearman Rho of motif %s %s (%s) top %i seqs: %.4e\n",
+          i+1, 
+          get_motif_id(result->motif), get_motif_id2(result->motif), get_motif_consensus(result->motif),
+          result->split, result->pboth);
       record_result(result, 0.0);
     }
   }

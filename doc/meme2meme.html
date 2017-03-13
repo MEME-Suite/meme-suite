@@ -58,11 +58,14 @@
             <td class="popt">-consensus</td><td></td>
             <td>Numeric names are swapped for a consensus of the motif (IUPAC in the case of DNA or RNA) 
 		using the following procedure on each motif column.
-		1) The letter frequencies are sorted, decreasing. 2) Letters with frequency less than half that of
-		the maximum letter are discarded. 3a) If the remaining set of letters matches a symbol (including
-		ambiguous symbols), that symbol is printed. 3b) Otherwise, if the remaining set contains more 
-		than half the core symbols, the wildcard is printed. 3c) Otherwise (up to) the 3 best 
-		letters are printed in regular expression brackets.
+		1) The letter frequencies are sorted in decreasing order. 
+		2) Letters with frequencies less than half that of the maximum are discarded. 
+		3a) If the remaining set of letters matches a symbol (including
+		ambiguous symbols), that symbol is used. 
+		3b) Otherwise, if the remaining set contains more 
+		than half the core symbols, the wildcard is used. 
+		3c) Otherwise the (up to) three 
+		letters with highest frequencies are placed between regular expression brackets.
 	    </td>
             <td>The original names are used.</td>
           </tr>

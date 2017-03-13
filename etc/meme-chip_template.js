@@ -76,6 +76,10 @@ function post_load_setup() {
   delayed_process_draw_tasks();
 }
 
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
+}
+
 function make_description(container, description) {
   "use strict";
   var header, box, paragraphs, p, lines, i, j;
@@ -309,7 +313,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   }
   if (motif["fimo_gff"]) {
     link = document.createElement("a");
-    link.appendChild(document.createTextNode("Motif Sites in GFF"));
+    link.appendChild(document.createTextNode("Motif Sites in GFF3"));
     link.href = motif["fimo_gff"];
     other_prog = document.createElement("li");
     other_prog.appendChild(link);

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
 <mast version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast3</arg><arg>-nostatus</arg><arg>meme/meme.crp0.tcm</arg><arg>common/crp0.s</arg></command_line>
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast3</arg><arg>-nostatus</arg><arg>meme/meme.crp0.tcm.txt</arg><arg>common/crp0.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
 		<letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -21,12 +21,12 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.crp0.tcm" last_mod_date="Wed Jan 20 14:03:15 2016">
+		<motif_db source="meme/meme.crp0.tcm.txt" last_mod_date="Wed Mar  1 17:38:31 2017">
 			<background A="0.304" C="0.196" G="0.196" T="0.304"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
-		<motif db="0" id="1" alt="MEME" length="20" nsites="18" evalue="4.8e-004">
+		<motif db="0" id="WWWATKTGAHCNABNTCACA" alt="MEME-1" length="20" nsites="18" evalue="4.8e-004">
 			<pos A="55" C="-82" G="-1081" T="55"/>
 			<pos A="72" C="-1081" G="-82" T="35"/>
 			<pos A="13" C="-1081" G="-1081" T="113"/>
@@ -48,7 +48,7 @@
 			<pos A="-1081" C="235" G="-1081" T="-1081"/>
 			<pos A="163" C="-1081" G="-182" T="-1081"/>
 		</motif>
-		<motif db="0" id="2" alt="MEME" length="8" nsites="2" evalue="1.6e+004">
+		<motif db="0" id="CGGYGGGG" alt="MEME-2" length="8" nsites="2" evalue="1.6e+004">
 			<pos A="-765" C="235" G="-765" T="-765"/>
 			<pos A="-765" C="-765" G="235" T="-765"/>
 			<pos A="-765" C="-765" G="235" T="-765"/>
@@ -227,5 +227,5 @@ GCGCATAAAAAACGGCTAAATTCTTGTGTAAACGATTCCACTAATTTATTCCATGTCACACTTTTCGCATCTTTG
 			<score strand="both" combined_pvalue="1.49e-01" evalue="2.7"/>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Feb 10 18:53:13 2017" cycles="5315" seconds="0.005"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Mar  1 17:58:27 2017" cycles="5432" seconds="0.005"/>
 </mast>

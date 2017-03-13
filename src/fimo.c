@@ -547,9 +547,6 @@ static long fimo_score_sequence(
 
   }
 
-  // Get at the motif name without any strand indicator.
-  char* bare_motif_id = get_motif_id(motif);
-
   // Create a scanned_sequence record and record it in pattern.
   SCANNED_SEQUENCE_T* scanned_seq = 
     allocate_scanned_sequence(fasta_seq_name, fasta_seq_name, pattern);
@@ -800,6 +797,7 @@ static void fimo_score_each_motif(
     MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
     char* motif_id = get_motif_st_id(motif);
     char* bare_motif_id = get_motif_id(motif);
+    char* bare_motif_id2 = get_motif_id2(motif);
     int motif_length = get_motif_length(motif);
 
     // Is this a selected motif?
@@ -854,7 +852,7 @@ static void fimo_score_each_motif(
     //if (first_motif) *num_scanned_sequences = 0;
 
     // Create cisml pattern for this motif.
-    PATTERN_T* pattern = allocate_pattern(bare_motif_id, bare_motif_id);
+    PATTERN_T* pattern = allocate_pattern(bare_motif_id, bare_motif_id2);
     if (!options.text_only) {
       add_cisml_pattern(cisml, pattern);
       set_pattern_max_stored_matches(pattern, options.max_stored_scores);
@@ -945,7 +943,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Create cisml data structure for recording results
-  CISML_T *cisml = allocate_cisml("fimo", options.meme_filename, options.seq_filename);
+  CISML_T *cisml = allocate_cisml("fimo", options.command_line, options.meme_filename, options.seq_filename);
   if (options.threshold_type == PV_THRESH) {
     set_cisml_site_pvalue_cutoff(cisml, options.output_threshold);
   }

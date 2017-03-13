@@ -1076,11 +1076,11 @@ static void print_db_hit_list(
   int nseqs = 0;
 
   if (opts->best_motifs) {
-    fprintf(mast_out,"# Best single (non-overlapping) hit for each motif in all sequences from \"%s\".\n", db->name);
+    fprintf(mast_out,"# Best single (non-overlapping) hit for each motif in all sequences from \"%s\".\n", db->source);
   } else {
-    fprintf(mast_out,"# All non-overlapping hits in all sequences from \"%s\".\n", db->name);
+    fprintf(mast_out,"# All non-overlapping hits in all sequences from \"%s\".\n", db->source);
   }
-  fprintf(mast_out,"# sequence_name motif hit_start hit_end score hit_p-value\n");
+  fprintf(mast_out,"# sequence_name (strand+/-)motif id alt_id hit_start hit_end score hit_p-value\n");
 
   while (read_sequence(alph, db->file, &sample_name, &id, &sequence, &length)) {
     // Skip over special MEME WEIGHTS extension

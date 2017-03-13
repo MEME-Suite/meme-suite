@@ -124,6 +124,7 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 // Structure for tracking ama command line parameters.
 typedef struct options {
+  char *command_line;
   int max_seq_length;
   bool scan_both_strands;
   bool combine_duplicates;
@@ -411,10 +412,9 @@ void print_score(CISML_T* cisml, FILE* gff_file) {
         fprintf(gff_file, "\t%d", get_scanned_sequence_length(
                         sequences[j])); // End
         fprintf(gff_file, "\t%g", score); // Score
-        fprintf(gff_file, "\t%g", pvalue); // Score
-        fprintf(gff_file, "\t."); // Strand
-        fprintf(gff_file, "\t."); // Frame
-        fprintf(gff_file, "\t%s\n",pattern_id); // Comment
+        fprintf(gff_file, "\t%g", pvalue); // Supposed to be strand!!
+        fprintf(gff_file, "\t."); // Phase
+        fprintf(gff_file, "\t%s\n",pattern_id); // Motif_ID (Supposed to be Group) 
       } // num_seq
     } // num_pattern
   } // pattern > 0
@@ -665,11 +665,14 @@ static void process_command_line(int argc, char **argv, AMA_OPTIONS_T *options) 
   if (options->sdbg_order >= 0) {
     if (options->bg_filename) usage("A background file can not be used together with --sdbg.");
   } else {
-    if (!options->bg_filename) usage("Expected background file");
+    if (!options->bg_filename) usage("You must provide a background file unless you specify --sdbg.");
   }
   if (argc > optind) usage("Too many parameters");
   // for now, use uniform to mimic old implementation. I will probably remove this later
   if (!options->bg_filename) options->bg_filename = "--uniform--";
+ 
+  // Record the command line.
+  options->command_line = get_command_line(argc, argv);
 }
 
 MOTIF_AND_PSSM_T* motif_and_pssm_create(MOTIF_T *motif, PSSM_T *pos_pssm, PSSM_T *neg_pssm) {
@@ -871,7 +874,7 @@ int main(int argc, char **argv) {
   c0 = clock();
 
   // Create cisml data structure for recording results
-  cisml = allocate_cisml(PROGRAM_NAME, options.motif_filename, options.fasta_filename);
+  cisml = allocate_cisml(PROGRAM_NAME, options.command_line, options.motif_filename, options.fasta_filename);
   set_cisml_background_file(cisml, options.bg_filename);
 
   // make a CISML pattern to hold scores for each motif

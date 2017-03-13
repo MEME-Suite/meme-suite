@@ -1219,15 +1219,15 @@ void mcast_print_results_as_text(
   // Print header line
   fprintf(
     out,
-    "#pattern name\t"
-    "sequence name\t"
+    "# pattern_name\t"
+    "sequence_name\t"
     "start\t"
     "stop\t"
     "score\t"
     "p-value\t"
     "E-value\t"
     "q-value\t"
-    "matched sequence\n"
+    "matched_sequence\n"
   );
 
   int i = 0;

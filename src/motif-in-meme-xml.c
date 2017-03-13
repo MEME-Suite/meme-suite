@@ -395,9 +395,9 @@ void mxml_end_background(void *ctx) {
  * MEME > motifs > motif
  * Construct the skeleton of a motif.
  ****************************************************************************/
-void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites, 
+void mxml_start_motif(void *ctx, char *id, char *name, char *alt, int width, double sites, 
     double llr, double ic, double re, double bayes_threshold,
-    double log10_evalue, double elapsed_time, char * url) {
+    double log10_evalue, double elapsed_time, char *url) {
   CTX_T *data;
   MOTIF_T *motif;
   
@@ -406,7 +406,7 @@ void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites,
   motif = data->mscope.motif;
   memset(motif, 0, sizeof(MOTIF_T));
   set_motif_id(name, strlen(name), motif);
-  //set_motif_id2("MEME", 4, motif);
+  set_motif_id2(alt, sizeof(alt), motif);
   set_motif_strand('+', motif);
   motif->length = width;
   motif->num_sites = sites;

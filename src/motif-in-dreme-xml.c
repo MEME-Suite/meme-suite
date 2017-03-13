@@ -205,7 +205,7 @@ void dxml_handle_background(void *ctx, int nfreqs, double *freqs,
   for (i = 0; i < nfreqs; i++) set_array_item(i, freqs[i], bg);
 }
 
-void dxml_start_motif(void *ctx, char *id, char *seq, int length, 
+void dxml_start_motif(void *ctx, char *id, char *alt, char *seq, int length, 
     long num_sites, long p_hits, long n_hits, 
     double log10pvalue, double log10evalue, double log10uevalue) {
   CTX_T *data;
@@ -216,7 +216,7 @@ void dxml_start_motif(void *ctx, char *id, char *seq, int length,
   motif = data->motif;
   memset(motif, 0, sizeof(MOTIF_T));
   set_motif_id(seq, strlen(seq), motif);
-  //set_motif_id2("DREME", 5, motif);
+  set_motif_id2(alt, strlen(alt), motif);
   set_motif_strand('+', motif);
   motif->length = length;
   motif->num_sites = num_sites;

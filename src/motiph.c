@@ -75,6 +75,7 @@ int main(int argc, char *argv[]) {
   int ref_seq_index = 0;  // Which sequence provides reference coords.
   int max_stored_scores = 100000;
   //FIXME: Eventually, above should be accessible via a command-line switch.
+  char* command_line = NULL;
   char* bg_filename = NULL;
   char *output_dirname = "motiph_out";
   char* ustar_label = NULL;     // TLB; create uniform star tree
@@ -346,6 +347,9 @@ int main(int argc, char *argv[]) {
       verbosity = atoi(option_value);
     }
   }
+ 
+  // Record the command line
+  command_line = get_command_line(argc, argv);
 
   // Initialize random number generator
   srand_mt(seed);
@@ -469,7 +473,7 @@ int main(int argc, char *argv[]) {
   } // column freqs list
 
   // Create cisml data structure for recording results
-  CISML_T *cisml = allocate_cisml("motiph", meme_filename, "clustal-w alignment");
+  CISML_T *cisml = allocate_cisml("motiph", command_line, meme_filename, "clustal-w alignment");
   set_cisml_site_pvalue_cutoff(cisml, output_pthresh);
   set_cisml_site_qvalue_cutoff(cisml, output_qthresh);
 

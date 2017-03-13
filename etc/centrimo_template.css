@@ -54,6 +54,9 @@ table.hide_id .col_id {
 table.hide_name .col_name {
   display: none;
 }
+table.hide_consensus .col_consensus {
+  display: none;
+}
 table.hide_fisherpv .col_fisherpv {
   display: none;
 }

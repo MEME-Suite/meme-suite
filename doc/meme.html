@@ -73,15 +73,27 @@
 
       <h3>Output</h3>
       <div class="indent">
-        <p>MEME outputs its results primarily as a HTML file named
-        <code>meme.html</code>. MEME also outputs a machine-readable XML
-        file and a plain-text versions of its output, named <code>meme.xml</code>
-        and <code>meme.txt</code>, respectively.</p>
+        <p>MEME outputs its results primarily as an HTML file named
+        <a href=examples/meme_example_output_files/meme.html><code>meme.html</code></a>. 
+	MEME also outputs a machine-readable XML file and a plain-text versions of its results, 
+        named <a href=examples/meme_example_output_files/meme.xml><code>meme.xml</code></a>
+        and <a href=examples/meme_example_output_files/meme.txt><code>meme.txt</code></a>, 
+	respectively.</p>
         
         <p>These files are placed in a directory named <code>meme_out</code>.
         You can select for the directory to have a different name using the
         <span class="popt">--o</span> or <span class="popt">--oc</span> 
         options.</p>
+
+        <p>MEME gives each motif it discovers a <b>name</b>, which is a 
+		<a href=motif-consensus.html>consensus sequence</a>
+		that <i>approximately</i> describes the motif.  Motif names are intended
+		to be mnemonic only, and are not intended to be used for searching
+		sequences for matches; use the position-specific probability matrix (PSPM) 
+		contained in each of the MEME output file formats for that purpose 
+		via programs such as FIMO and MAST.  
+         </p>
+
       </div>
 
       <h3>Options</h3>
@@ -646,7 +658,7 @@
             <tr>
               <td class="popt">-p</td><td><span class="pdat">np</span></td>
               <td>Use faster, parallel version of MEME with <span class="pdat">np</span> processors.
-                  The parameter <span class="pdat">np</span></td> may be an number or it 
+                  The parameter <span class="pdat">np</span> may be a number or it 
                   may be a quoted string <b>starting</b> with a number and followed by arguments
                   to the particular MPI run command for your installation (e.g., <code>mpirun</code>).</td>
               <td>Use a single processor.</td>
