@@ -41,7 +41,8 @@ my %meme_ignore = (
   ], 
   'xml' => [
     'MEME@(version|release)', 'MEME:model:command_line#value$',
-    'MEME:motifs:motif@elapsed_time'
+    'MEME:motifs:motif@elapsed_time',
+    'MEME:model:host',
   ]
 );
 
