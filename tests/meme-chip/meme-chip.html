@@ -8,11 +8,11 @@
       var data = {
         "filter_thresh": "0.05",
         "version": "4.11.3",
-        "revision": "92c41d5cd85e55317f64a0b75206a6fc36925240",
-        "release": "Mon Mar 13 15:13:01 2017 -0700",
+        "revision": "50202ae415e2a326ff31b6ecfc65dd4910dca68c",
+        "release": "Fri Feb 19 13:23:06 2016 -0800",
         "cmd": [
           "meme-chip", "-oc", "results/meme-chip1", "-db",
-          "meme-chip/JASPAR_CORE_2014_vertebrates.meme", "-meme-p", "6",
+          "meme-chip/JASPAR_CORE_2014_vertebrates.meme", "-meme-p", "1",
           "meme-chip/Klf1.100.s"
         ],
         "programs": [
@@ -21,21 +21,21 @@
             "cmd": "getsize results/meme-chip1/Klf1.100.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.005231,
+            "time": 0.005432,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip1/Klf1.100.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.03625,
+            "time": 0.036111,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < results/meme-chip1/Klf1.100.s 1> results/meme-chip1/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.042743,
+            "time": 0.043573,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -47,7 +47,7 @@
             "cmd": "fasta-shuffle-letters results/meme-chip1/seqs-centered results/meme-chip1/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1",
             "status": 0,
             "oot": false,
-            "time": 0.003827,
+            "time": 0.003775,
             "outputs": [
               {
                 "name": "seqs-shuffled",
@@ -59,7 +59,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 results/meme-chip1/Klf1.100.s results/meme-chip1/background",
             "status": 0,
             "oot": false,
-            "time": 0.003045,
+            "time": 0.00331,
             "outputs": [
               {
                 "name": "Background",
@@ -68,10 +68,10 @@
             ]
           }, {
             "name": "meme",
-            "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile results/meme-chip1/background -dna -p 6 -revcomp -nostatus",
+            "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile results/meme-chip1/background -dna -p 1 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 4.028392,
+            "time": 14.059959,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -89,7 +89,7 @@
             "cmd": "dreme -v 1 -oc results/meme-chip1/dreme_out -png -dna -p results/meme-chip1/seqs-centered -n results/meme-chip1/seqs-shuffled",
             "status": 0,
             "oot": false,
-            "time": 1.336301,
+            "time": 1.36138,
             "outputs": [
               {
                 "name": "DREME HTML",
@@ -107,7 +107,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip1/centrimo_out -bfile results/meme-chip1/background results/meme-chip1/Klf1.100.s results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.467927,
+            "time": 0.475571,
             "messages_file": "centrimo_msgs.txt",
             "outputs": [
               {
@@ -123,7 +123,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile results/meme-chip1/background results/meme-chip1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.800183,
+            "time": 0.843074,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -141,7 +141,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile results/meme-chip1/background results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.162013,
+            "time": 0.167234,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -159,7 +159,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip1/combined.meme results/meme-chip1/combined.meme 1> results/meme-chip1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.091152,
+            "time": 0.096202,
             "messages_file": "align_msgs.txt",
             "outputs": [
               {
@@ -172,7 +172,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_1 -bgfile results/meme-chip1/background -primary WGGGYGTGGY results/meme-chip1/Klf1.100.s results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.429884,
+            "time": 0.441162,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -184,7 +184,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_2 -bgfile results/meme-chip1/background -primary WGCYYCHBCCCTCYC results/meme-chip1/Klf1.100.s results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.431704,
+            "time": 0.438561,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -196,7 +196,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_3 -bgfile results/meme-chip1/background -primary MA0140.2 results/meme-chip1/Klf1.100.s meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.414499,
+            "time": 0.41974,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -208,7 +208,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGYGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.s",
             "status": 0,
             "oot": false,
-            "time": 0.05659,
+            "time": 0.05777,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -226,7 +226,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_2 --bgfile results/meme-chip1/background --motif WGCYYCHBCCCTCYC results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.s",
             "status": 0,
             "oot": false,
-            "time": 0.058321,
+            "time": 0.058568,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -244,7 +244,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_3 --bgfile results/meme-chip1/background --motif MA0140.2 meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/Klf1.100.s",
             "status": 0,
             "oot": false,
-            "time": 0.088949,
+            "time": 0.178709,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -1053,7 +1053,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_4.11.3";
+var site_url = "";
 </script>
     <script>
 
