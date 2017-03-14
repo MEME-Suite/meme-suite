@@ -8,33 +8,34 @@
       var data = {
         "filter_thresh": "0.05",
         "version": "4.11.3",
-        "revision": "50202ae415e2a326ff31b6ecfc65dd4910dca68c",
-        "release": "Fri Feb 19 13:23:06 2016 -0800",
+        "revision": "92c41d5cd85e55317f64a0b75206a6fc36925240",
+        "release": "Mon Mar 13 15:13:01 2017 -0700",
         "cmd": [
-          "meme-chip", "Klf1.100.s", "-db",
-          "JASPAR_CORE_2014_vertebrates.meme"
+          "meme-chip", "-oc", "results/meme-chip1", "-db",
+          "meme-chip/JASPAR_CORE_2014_vertebrates.meme", "-meme-p", "6",
+          "meme-chip/Klf1.100.s"
         ],
         "programs": [
           {
             "name": "count_seqs",
-            "cmd": "getsize memechip_out/Klf1.100.s 1> $metrics",
+            "cmd": "getsize results/meme-chip1/Klf1.100.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.006075,
+            "time": 0.005231,
             "outputs": []
           }, {
             "name": "most_seqs",
-            "cmd": "fasta-most -min 50 < memechip_out/Klf1.100.s 1> $metrics",
+            "cmd": "fasta-most -min 50 < results/meme-chip1/Klf1.100.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.042248,
+            "time": 0.03625,
             "outputs": []
           }, {
             "name": "center_seqs",
-            "cmd": "fasta-center -dna -len 100 < memechip_out/Klf1.100.s 1> memechip_out/seqs-centered",
+            "cmd": "fasta-center -dna -len 100 < results/meme-chip1/Klf1.100.s 1> results/meme-chip1/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.049038,
+            "time": 0.042743,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -43,10 +44,10 @@
             ]
           }, {
             "name": "shuffle_seqs",
-            "cmd": "fasta-shuffle-letters memechip_out/seqs-centered memechip_out/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1",
+            "cmd": "fasta-shuffle-letters results/meme-chip1/seqs-centered results/meme-chip1/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1",
             "status": 0,
             "oot": false,
-            "time": 0.003522,
+            "time": 0.003827,
             "outputs": [
               {
                 "name": "seqs-shuffled",
@@ -55,10 +56,10 @@
             ]
           }, {
             "name": "bg",
-            "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 memechip_out/Klf1.100.s memechip_out/background",
+            "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 results/meme-chip1/Klf1.100.s results/meme-chip1/background",
             "status": 0,
             "oot": false,
-            "time": 0.003753,
+            "time": 0.003045,
             "outputs": [
               {
                 "name": "Background",
@@ -67,10 +68,10 @@
             ]
           }, {
             "name": "meme",
-            "cmd": "meme memechip_out/seqs-centered -oc memechip_out/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_out/background -dna -revcomp -nostatus",
+            "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile results/meme-chip1/background -dna -p 6 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 13.885231,
+            "time": 4.028392,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -85,10 +86,10 @@
             ]
           }, {
             "name": "dreme",
-            "cmd": "dreme -v 1 -oc memechip_out/dreme_out -png -dna -p memechip_out/seqs-centered -n memechip_out/seqs-shuffled",
+            "cmd": "dreme -v 1 -oc results/meme-chip1/dreme_out -png -dna -p results/meme-chip1/seqs-centered -n results/meme-chip1/seqs-shuffled",
             "status": 0,
             "oot": false,
-            "time": 1.341099,
+            "time": 1.336301,
             "outputs": [
               {
                 "name": "DREME HTML",
@@ -103,10 +104,11 @@
             ]
           }, {
             "name": "centrimo",
-            "cmd": "centrimo -seqlen 500 -verbosity 1 -oc memechip_out/centrimo_out -bfile memechip_out/background memechip_out/Klf1.100.s memechip_out/meme_out/meme.xml memechip_out/dreme_out/dreme.xml JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip1/centrimo_out -bfile results/meme-chip1/background results/meme-chip1/Klf1.100.s results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.492221,
+            "time": 0.467927,
+            "messages_file": "centrimo_msgs.txt",
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -118,10 +120,10 @@
             ]
           }, {
             "name": "meme_tomtom",
-            "cmd": "tomtom -verbosity 1 -oc memechip_out/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile memechip_out/background memechip_out/meme_out/meme.xml JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile results/meme-chip1/background results/meme-chip1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.867537,
+            "time": 0.800183,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -136,10 +138,10 @@
             ]
           }, {
             "name": "dreme_tomtom",
-            "cmd": "tomtom -verbosity 1 -oc memechip_out/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile memechip_out/background memechip_out/dreme_out/dreme.xml JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile results/meme-chip1/background results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.171818,
+            "time": 0.162013,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -154,10 +156,10 @@
             ]
           }, {
             "name": "align",
-            "cmd": "tomtom -verbosity 1 -text -thresh 0.1 memechip_out/combined.meme memechip_out/combined.meme 1> memechip_out/motif_alignment.txt",
+            "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip1/combined.meme results/meme-chip1/combined.meme 1> results/meme-chip1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.104223,
+            "time": 0.091152,
             "messages_file": "align_msgs.txt",
             "outputs": [
               {
@@ -167,10 +169,10 @@
             ]
           }, {
             "name": "spamo1",
-            "cmd": "spamo -verbosity 1 -oc memechip_out/spamo_out_1 -bgfile memechip_out/background -primary WGGGYGTGGY memechip_out/Klf1.100.s memechip_out/meme_out/meme.xml memechip_out/meme_out/meme.xml memechip_out/dreme_out/dreme.xml JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_1 -bgfile results/meme-chip1/background -primary WGGGYGTGGY results/meme-chip1/Klf1.100.s results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.448104,
+            "time": 0.429884,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -179,10 +181,10 @@
             ]
           }, {
             "name": "spamo2",
-            "cmd": "spamo -verbosity 1 -oc memechip_out/spamo_out_2 -bgfile memechip_out/background -primary WGCYYCHBCCCTCYC memechip_out/Klf1.100.s memechip_out/meme_out/meme.xml memechip_out/meme_out/meme.xml memechip_out/dreme_out/dreme.xml JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_2 -bgfile results/meme-chip1/background -primary WGCYYCHBCCCTCYC results/meme-chip1/Klf1.100.s results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.445561,
+            "time": 0.431704,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -191,10 +193,10 @@
             ]
           }, {
             "name": "spamo3",
-            "cmd": "spamo -verbosity 1 -oc memechip_out/spamo_out_3 -bgfile memechip_out/background -primary MA0140.2 memechip_out/Klf1.100.s JASPAR_CORE_2014_vertebrates.meme memechip_out/meme_out/meme.xml memechip_out/dreme_out/dreme.xml JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_3 -bgfile results/meme-chip1/background -primary MA0140.2 results/meme-chip1/Klf1.100.s meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.424384,
+            "time": 0.414499,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -203,10 +205,10 @@
             ]
           }, {
             "name": "fimo1",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_out/fimo_out_1 --bgfile memechip_out/background --motif WGGGYGTGGY memechip_out/meme_out/meme.xml memechip_out/Klf1.100.s",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGYGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.s",
             "status": 0,
             "oot": false,
-            "time": 0.063026,
+            "time": 0.05659,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -221,10 +223,10 @@
             ]
           }, {
             "name": "fimo2",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_out/fimo_out_2 --bgfile memechip_out/background --motif WGCYYCHBCCCTCYC memechip_out/meme_out/meme.xml memechip_out/Klf1.100.s",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_2 --bgfile results/meme-chip1/background --motif WGCYYCHBCCCTCYC results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.s",
             "status": 0,
             "oot": false,
-            "time": 0.063095,
+            "time": 0.058321,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -239,10 +241,10 @@
             ]
           }, {
             "name": "fimo3",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_out/fimo_out_3 --bgfile memechip_out/background --motif MA0140.2 JASPAR_CORE_2014_vertebrates.meme memechip_out/Klf1.100.s",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_3 --bgfile results/meme-chip1/background --motif MA0140.2 meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/Klf1.100.s",
             "status": 0,
             "oot": false,
-            "time": 0.097285,
+            "time": 0.088949,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -335,14 +337,14 @@
           "freqs": [0.2536, 0.2464, 0.2464, 0.2536]
         },
         "sequence_db": {
-          "source": "Klf1.100.s",
+          "source": "meme-chip/Klf1.100.s",
           "count": 100,
           "file": "Klf1.100.s",
           "centrimo_seqlen": 500
         },
         "motif_dbs": [
           {
-            "source": "JASPAR_CORE_2014_vertebrates.meme",
+            "source": "meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "count": 205
           }
         ],
@@ -1051,7 +1053,7 @@
       };
     </script>
     <script>
-var site_url = "";
+var site_url = "http://localhost:8080/meme_4.11.3";
 </script>
     <script>
 

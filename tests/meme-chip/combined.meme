@@ -4,7 +4,7 @@ ALPHABET= ACGT
 
 strands: + -
 
-Background letter frequencies (from file `memechip_out/background'):
+Background letter frequencies (from file `results/meme-chip1/background'):
 A 0.25360 C 0.24640 G 0.24640 T 0.25360 
 
 MOTIF 1 WGGGYGTGGY-MEME-1
