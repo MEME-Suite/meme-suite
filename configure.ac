@@ -538,6 +538,7 @@ AC_CONFIG_FILES([Makefile \
     src/libxml2/include/libxml/Makefile \
     src/libxslt/Makefile \
     src/libexslt/Makefile \
+    src/parallel/Makefile \
     tests/Makefile \
     tests/ame/Makefile \
     tests/centrimo/Makefile \
