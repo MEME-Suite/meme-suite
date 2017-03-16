@@ -19,7 +19,7 @@
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 
-SUBDIRS = filters libxml2 libxslt libexslt . parallel
+SUBDIRS = filters libxml2 libxslt libexslt .
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -78,10 +78,12 @@ PROGS = \
   llr \
   mast \
   mcast \
+	meme \
   meme2alph \
   meme2images \
   meme2meme \
   meme-get-motif \
+	momo \
   motif-shuffle-columns \
   motiph \
   pmp_bf \
@@ -380,6 +382,42 @@ mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS)
 mcast_SOURCES = mcast.c
 
+meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) -DMPI_CMD="${MPI_CMD}" -DMEME_MAIN
+meme_LDADD = libcommon.la $(LIBXML2_LIBS)
+meme_SOURCES = \
+  banner.c \
+  branching_search.c \
+  calculate_p_y.c \
+  discretize.c \
+  display.c \
+  dpalign.c \
+  em.c  \
+  exec_parallel.c \
+  fisher_exact.c \
+  init.c  \
+  justlike.c \
+  likelihood.c \
+  llr.c \
+  logs.c \
+  meme.c \
+  meme_util.c \
+  message.c \
+  mp.c \
+  oops.c \
+  partition.c \
+  prior.c  \
+  psp.c \
+  read_seq_file.c \
+  seed.c \
+  seed_diffs.c \
+  seq2theta.c \
+  sp_matrix.c \
+  starts.c \
+  subseq7.c \
+  tcm.c \
+  ushuffle.c \
+  verbosity.c
+
 meme2alph_CFLAGS = $(AM_CFLAGS)
 meme2alph_LDADD = libcommon.la
 meme2alph_SOURCES = meme2alph.c
@@ -415,6 +453,46 @@ mhmms_SOURCES = mhmms.c
 mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mhmmscan_LDADD = libcommon.la
 mhmmscan_SOURCES = mhmmscan.c
+
+momo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+momo_LDADD = libcommon.la $(LIBXML2_LIBS)
+momo_SOURCES = \
+	momo.c \
+	momo-output.c \
+	momo-algorithm.c \
+	momo-input.c \
+  banner.c \
+  branching_search.c \
+  calculate_p_y.c \
+  discretize.c \
+  display.c \
+  dpalign.c \
+  em.c  \
+  exec_parallel.c \
+  fisher_exact.c \
+  init.c  \
+  justlike.c \
+  likelihood.c \
+  llr.c \
+  logs.c \
+  meme.c \
+  meme_util.c \
+  message.c \
+  mp.c \
+  oops.c \
+  partition.c \
+  prior.c  \
+  psp.c \
+  read_seq_file.c \
+  seed.c \
+  seed_diffs.c \
+  seq2theta.c \
+  sp_matrix.c \
+  starts.c \
+  subseq7.c \
+  tcm.c \
+  ushuffle.c \
+  verbosity.c
 
 motif_shuffle_columns_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motif_shuffle_columns_LDADD = libcommon.la 

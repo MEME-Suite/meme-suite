@@ -126,6 +126,7 @@ my $t0 = [&gettimeofday()];
 my $logger = undef;
 my $bin_dir = undef;
 my $etc_dir = undef;
+my $script_dir = undef;
 my $temp_dir = undef;
 my $version = undef;
 my $revision = undef;
@@ -161,10 +162,13 @@ sub initialise {
   $| = 1;
 
   # setup binary directory
-  $bin_dir = '@BINDIR@';
+  $bin_dir = $ENV{'MEME_BIN_DIR'} ? $ENV{'MEME_BIN_DIR'} : '@BINDIR@';
+
+  # setup script directory
+  $script_dir = $ENV{'MEME_SCRIPT_DIR'} ? $ENV{'MEME_SCRIPT_DIR'} : '@BINDIR@';
 
   # setup etc directory
-  $etc_dir = '@APPCONFIGDIR@';
+  $etc_dir = $ENV{'MEME_ETC_DIR'} ? $ENV{'MEME_ETC_DIR'} : '@APPCONFIGDIR@';
 
   # setup temporary directory
   $temp_dir = '@TMP_DIR@';
@@ -742,7 +746,7 @@ sub get_sequences {
 
   # find the length which occurs most in the sequence
   my $most_len;
-  &run_job($opts, $registry, 'most_seqs', [], {PROG => 'fasta-most', BIN => $bin_dir, 
+  &run_job($opts, $registry, 'most_seqs', [], {PROG => 'fasta-most', BIN => $script_dir, 
       ARGS => ['-min', 50], IN_FILE => $seqs, OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("fasta-most failed me...") unless ($metrics =~ m/^(\d+) (\d+)/);
   # use zero if we can't find any sequences longer than 50
@@ -757,7 +761,7 @@ sub get_sequences {
   if ($opts->{CCUT}) {
     &run_job($opts, $registry, 'center_seqs', [], 
       {
-        PROG => 'fasta-center', BIN => $bin_dir, 
+        PROG => 'fasta-center', BIN => $script_dir, 
         ARGS => [@{$alphabet->{args}}, '-len', $opts->{CCUT}],
         IN_FILE => $seqs, OUT_FILE => $seqs_centered
       },
@@ -980,7 +984,7 @@ sub dreme {
   push(@args, '-e', $opts->{DREME_E}) if defined($opts->{DREME_E});
   push(@args, '-m', $opts->{DREME_M}) if defined($opts->{DREME_M});
   &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
-      PROG => 'dreme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      PROG => 'dreme', BIN => $script_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($dreme_dir, 'dreme.html'), NAME => 'DREME HTML'},
         {FILE => catfile($dreme_dir, 'dreme.txt'), NAME => 'DREME text'},
         {FILE => catfile($dreme_dir, 'dreme.xml'), NAME => 'DREME XML'}
@@ -1437,7 +1441,7 @@ sub summary {
     $opts, $registry, 'summary', [],
     {
       PROG => 'meme-chip_html_to_tsv',
-      BIN => $bin_dir,
+      BIN => $script_dir,
       ARGS => [$infile, $outfile]
     }, 1, 
     [{FILE => $outfile, NAME => 'Summary'}]

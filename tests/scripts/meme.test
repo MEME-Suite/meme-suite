@@ -47,7 +47,7 @@ my %meme_ignore = (
 );
 
 my $meme = 'meme';
-my $meme_dir = 'src/parallel';
+my $meme_dir = 'src';
 my @pargs = ();
 @pargs = ('-p', &num_cores()) if (&num_cores() > 1);
 

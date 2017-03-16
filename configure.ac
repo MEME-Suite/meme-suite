@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[4.11.3])
+AC_INIT([meme],[4.11.4])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -538,7 +538,6 @@ AC_CONFIG_FILES([Makefile \
     src/libxml2/include/libxml/Makefile \
     src/libxslt/Makefile \
     src/libexslt/Makefile \
-    src/parallel/Makefile \
     tests/Makefile \
     tests/ame/Makefile \
     tests/centrimo/Makefile \
