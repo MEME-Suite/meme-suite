@@ -168,9 +168,9 @@
 			their enrichment in the central regions of the primary
 			sequences, which must all be of the length.
 			The width and number of sites of each motif are determined
-			using the sign test.  MEME reserves a subset of primary sequences for use in 
+			using the binomial test.  MEME reserves a subset of primary sequences for use in 
 			computing the statistical significance of the motif.
-                        Motif enrichment is computed using the sign test.
+                        Motif enrichment is computed using the binomial test.
 			This objective function is designed for use with sequences
 			from whole genome approaches such as ChIP-seq and CLIP-seq,
 			and the primary sequences should include adequate flanking
@@ -185,7 +185,7 @@
               <td class="popt">-test</td>
               <td> 
                  <span class="pdat">mhg</span>|&#8203;
-                 <span class="pdat">msn</span>|&#8203;
+                 <span class="pdat">mbn</span>|&#8203;
                  <span class="pdat">mrs</span>
               </td>
               <td>The statistical test used for computing motif enrichment
@@ -193,7 +193,7 @@
 		  or selective multiple hypergeometric (<span class="popt">-objfun</span> <span class="pdat">smhg</span>).  
 		  The three options cause MEME to use the
 		  the multiple hypergeometric test (<span class="pdat">mhg</span>),
-		  the multiple sign test (<span class="pdat">msn</span>),
+		  the multiple binomial test (<span class="pdat">mbn</span>),
 		  or the multiple rank-sum test (<span class="pdat">mrs</span>), respectively.
               </td>
               <td>MEME uses the multiple hypergeometric test with those objective functions.
@@ -1040,7 +1040,7 @@
 	The <b>CE</b> objective function is based on the <b>central enrichment</b> of motif
 	in the central region of the (equal-length) primary sequences.  
 	case, the motif is used to predict sites in each of the primary sequences,
-	and the sites are sorted by their likelihood ratio scores. The sign
+	and the sites are sorted by their likelihood ratio scores. The binomial
 	test is then applied to the sites in the sorted list above and 
 	below each possible score threshold.  The motif with the best <i>p</i>-value
 	is then tested using a holdout set of primary sequences, and the new

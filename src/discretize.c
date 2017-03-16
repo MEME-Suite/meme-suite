@@ -165,7 +165,7 @@ int get_best_nsites(
   S_POINT *s_points = NULL;			/* for use with align_top...*/
   OBJTYPE objfun = dataset->objfun;		// objective function
   BOOLEAN use_ranksum = (dataset->test==mRS);
-  BOOLEAN use_sign = (dataset->test==mSN);
+  BOOLEAN use_sign = (dataset->test==mBN);
 
   // Return p-value = 1 if min_nsites too large.
   if (min_nsites > n_pos_maxima) {
@@ -236,7 +236,7 @@ int get_best_nsites(
   // Traverse the starting points in reverse order so we can take advantage of the
   // fact that the p-value will always be better for larger nsites at a given fraction
   // of observed successes (p_obs).  We can therefore skip evaluation if the p_obs
-  // is no greater than that previously seen for a larger value of nsites for sign test and FET.
+  // is no greater than that previously seen for a larger value of nsites for binomial test and FET.
   double p_obs = 0;				// Fraction of successes at a given threshold
   double best_p_obs = -1;			// Best fraction of successes.
   for (i=n_nsites-1; i>=0; i--) {		/* starting points */
@@ -293,7 +293,7 @@ int get_best_nsites(
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
       } else {
-	// non-OOPS models use mHG unless mRS or mSN requested
+	// non-OOPS models use mHG unless mRS or mBN requested
 	int rank = maxima[N-1].rank;
 	int pos = n_pos_maxima;
 	int neg = n_neg_maxima;
@@ -1277,8 +1277,8 @@ static int greedy_trim_motif(
 
 	Find the optimal number of sites and widths for the motif by
 	optimizing:
-		NZ: mHG (or mRS or mSN) on groups 0,2 vs. 1
-		CV: mHG (or mRS or mSN) on group 1 vs. control
+		NZ: mHG (or mRS or mBN) on groups 0,2 vs. 1
+		CV: mHG (or mRS or mBN) on group 1 vs. control
 		LL: LLR on primary sequences (groups 0,1,2)
 		CE: CE on group 0
 		CD: CD on group 0
@@ -1289,7 +1289,7 @@ static int greedy_trim_motif(
 	spanned by the first 2, 3, ..., w highest-RE columns.
 	The optimal site threshold is the one that gives the
 	best value of the objective function (mHG, or LLR).
-	Sets the best site (mHG, mRS, mSN or LLR) in model->logev, 
+	Sets the best site (mHG, mRS, mBN or LLR) in model->logev, 
         sets the best LLR in model->llr, and the best nsites
 	in model->nsites_dis. 
 

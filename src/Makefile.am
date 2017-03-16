@@ -85,7 +85,6 @@ PROGS = \
   meme-get-motif \
   motif-shuffle-columns \
   motiph \
-  #new_starts \
   pmp_bf \
   ramen \
   spamo \

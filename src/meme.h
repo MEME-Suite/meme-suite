@@ -57,7 +57,7 @@ typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
 // type of objective function for MEME
 typedef enum {Classic, NC, SmHG, CV, NZ, LL, CE, CD} OBJTYPE;
-typedef enum {mHG, mRS, mSN, none} TESTTYPE;
+typedef enum {mHG, mRS, mBN, none} TESTTYPE;
 
 // type of objective function for use during branching search 
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
@@ -439,7 +439,7 @@ typedef struct Dataset {
   char *output_directory; // meme output directory 
   double max_time; // maximum allowed CPU time 
   int main_hs; // max size of heaps to be used throughout
-  TESTTYPE test;		/* type of statistical test: Fisher (mHG) or rank-sum (mRS) or sign (mSN). */
+  TESTTYPE test;		/* type of statistical test: Fisher (mHG) or rank-sum (mRS) or sign (mBN). */
   double hsfrac;		/* fraction of control sequences to use */
   int shuffle;			// preserve frequencies this size kmers when shuffling
   double hs_decrease;           /* the rate at which heap size decreases off

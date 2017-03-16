@@ -1427,7 +1427,7 @@ void print_command_summary(
 	        : (dataset->objfun == LL) ? "LLR"
 	          : "Unknown objective function",
     (dataset->test == mHG) ? " mHG"
-      : (dataset->test == mSN) ? " mSN"
+      : (dataset->test == mBN) ? " mBN"
         : (dataset->test == mRS) ? " mRS"
           : "", 
     (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
@@ -1490,7 +1490,7 @@ void print_command_summary(
     "data:   n=        %8d    N=        %8d\n", 
     get_total_res(dataset), n_samples);
 
-  // print sampleing and efficiency thresholds
+  // print sampling and efficiency thresholds
   fprintf(outfile,
     "sample: seed=     %8d    hsfrac=   %8g    maxwords= %8d\n"
     "        maxsize=  %8d    csites=   %8d\n",
@@ -1884,7 +1884,7 @@ static void print_meme_model_xml(
 	        : (dataset->objfun == LL) ? "LLR"
 	          : "Unknown objective function",
     (dataset->test == mHG) ? " mHG"
-      : (dataset->test == mSN) ? " mSN"
+      : (dataset->test == mBN) ? " mBN"
         : (dataset->test == mRS) ? " mRS"
           : "", 
     (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"

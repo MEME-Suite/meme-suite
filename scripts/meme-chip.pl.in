@@ -6,7 +6,7 @@ meme-chip - Does an automated analysis of a ChIPseq DNA sequence dataset with th
 
 =head1 SYNOPSIS
 
-meme-chip [options] <sequences>
+meme-chip [options] [-db <motif database>]* <sequences>
 
  Options:
   -o                <dir>   : output to the specified directory, failing if the directory exists
@@ -1143,47 +1143,31 @@ sub tomtom {
 
   my $data = XMLin(
     catfile($tomtom_dir, 'tomtom.xml'), 
-    ForceArray => ['target_file', 'motif', 'pos', 'query', 'match'],
+    #ForceArray => ['target_file', 'motif', 'pos', 'query', 'match'],
+    #KeyAttr => {'motif' => ''}
+    ForceArray => ['target_dbs', 'motif', 'pos', 'query', 'match'],
     KeyAttr => {'motif' => ''}
   );
 
-  # record the mapping from tomtom's motif target IDs to the database and motif id
-  # note that I assume the ordering of the target files in the output is the same
-  # as they were provided as input.
-  my %tid = ();
-  my $target_dbs = $data->{targets}->{target_file};
-  return unless $target_dbs;
-  for (my $i = 0; $i < scalar(@{$target_dbs}); $i++) {
-    my $motifs = $target_dbs->[$i]->{motif};
-    next unless $motifs;
-    for (my $j = 0; $j < scalar(@{$motifs}); $j++) {
-      my $motif = $motifs->[$j];
-      $tid{$motif->{id}} = {db => $i, id => $motif->{name}, alt => $motif->{alt}};
-    }
-  }
-  # iterate over the query motifs and record  matches
-  my %motif_targets = ();
-  my $queries = $data->{queries}->{query_file}->{query};
-  for (my $i = 0; $i < scalar(@{$queries}); $i++) {
-    my $query = $queries->[$i];
-    my $matches = $query->{match};
-    next unless $matches;
-    my @target_list = ();
-    for (my $j = 0; $j < scalar(@{$matches}); $j++) {
-      push(@target_list, $matches->[$j]->{target});
-    }
-    $motif_targets{$query->{motif}->[0]->{name}} = \@target_list;
-  }
-  # iterate over the motif objects and add the non-self matches
+  # iterate over the motif objects and initialize the matches lists
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my $motif = $motifs->[$i];
     next if ($motif->{db} ne $db);
     $motif->{matches} = [];
-    my $targets = $motif_targets{$motif->{id}};
+  }
+
+  # iterate over the matches and add them to the motif objects
+  my $matches = $data->{matches}->{query};
+  for (my $i = 0; $i < scalar(@{$matches}); $i++) {
+    my $targets = $data->{matches}->[$i]->{query}; 
     next unless $targets;
     for (my $j = 0; $j < scalar(@{$targets}); $j++) {
-      my $match = $tid{$targets->[$j]};
-      push(@{$motif->{matches}}, $match);
+      my $target = $targets->[$j];
+      my $idx = $target->{idx};
+      my $match = $data->{targets}->{motif}->[$idx];
+      my $new = {db => $match->db, id => $match->{id}, alt => $match->{alt}};
+      my $motif = $motifs->[$idx];
+      push(@{$motif->{matches}}, $new);
     }
   }
 }

@@ -81,7 +81,7 @@ struct meme_io_xml_callbacks {
   void (*handle_strands)(void *, int); // strands 0 = NA, 1 = Forward strand only, 2 = Both strands
   void (*handle_priors_file)(void *, char *); // priors file
   void (*handle_reason_for_stopping)(void *, char *); // reason for stopping
-  void (*handle_back_order)(void *, int); // Markov background model orde
+  void (*handle_back_order)(void *, int); // Markov background model order
   void (*start_background_frequencies)(void *, char *); // source of data
   void (*end_background_frequencies)(void *);
   //start background frequencies

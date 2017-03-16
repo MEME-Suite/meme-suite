@@ -175,7 +175,7 @@ void init_meme(
        obj = _OPTION_);
      DATA_OPTN(EXP, objfun, classic|de|smhg|nc|ce|cd|nz, \tobjective function (default: classic),
        obj = _OPTION_);
-     DATA_OPTN(1, test, mhg|mrs|msn, \ths/smhg statistical test type (default: mhg),
+     DATA_OPTN(1, test, mhg|mbn|mrs, \tstatistical test type (default: mhg),
        stat = _OPTION_);
 // FIXME: Make these two options experimental if it proves better than POP?
      FLAG_OPTN(1, use_llr, \t\tuse LLR in search for starts in Classic mode,
@@ -398,8 +398,9 @@ void init_meme(
     test = mHG;
   } else if (!strcmp(stat, "mrs")) {
     test = mRS;
-  } else if (!strcmp(stat, "msn")) {
-    test = mSN;
+  } else if (!strcmp(stat, "mbn") || !strcmp(stat, "msn")) {
+    // FIXME: get rid of "msn"; was there for historical reasons
+    test = mBN;
   } else {
     fprintf(stderr, "Unknown statistical test type %s. \n", stat);
     exit(1);
