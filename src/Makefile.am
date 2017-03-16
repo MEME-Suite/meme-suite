@@ -382,6 +382,19 @@ mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS)
 mcast_SOURCES = mcast.c
 
+# To MAKE in DEBUG mode (it will write out lots of status info):
+#	make CFLAGS=" -DDEBUG_PARALLEL"
+#
+# To MAKE in DEBUG mode and force the serial compile so GDB will work:
+#	make MPICC=gcc MPIFLAGS="" MPI_CMD="" CFLAGS=" -ggdb -O0 -DDEBUG"
+
+# Note: All programs that can be compiled in parallel mode are
+# compiled in this directory.  We only make the parallel versions
+# if we can.  Otherwise, we make the serial versions.
+
+# Note: If we are only making the serial versions, MPICC is set to 
+# the serial compiler and MPIFLAGS is empty.
+#
 meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) -DMPI_CMD="${MPI_CMD}" -DMEME_MAIN
 meme_LDADD = libcommon.la $(LIBXML2_LIBS)
 meme_SOURCES = \
