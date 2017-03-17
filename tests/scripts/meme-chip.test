@@ -8,7 +8,7 @@ my %memechip_ignore = (
   'text' => [
   ],
   'json' => [
-    'data:(revision|release)', 
+    'data:(revision|release|version)', 
     'programs@.*:time'
   ]
 );
