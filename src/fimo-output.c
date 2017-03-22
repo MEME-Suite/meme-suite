@@ -296,6 +296,13 @@ void print_fimo_gff_file(
 
   int num_patterns = get_cisml_num_patterns(cisml);
   PATTERN_T **patterns = get_cisml_patterns(cisml);
+  const char *seq_ontology_term = NULL;
+  if (alph_extends_dna(options.alphabet) || alph_extends_rna(options.alphabet)) {
+    seq_ontology_term = "nucleotide_motif";
+  }
+  else {
+    seq_ontology_term = "sequence_motif";
+  }
   int i = 0;
   for (i = 0; i < num_patterns; ++i) {
     int num_seqs = get_pattern_num_scanned_sequences(patterns[i]);
@@ -313,36 +320,35 @@ void print_fimo_gff_file(
         if (stop < start) {
           SWAP(int, start, stop);
         }
-	char *motif_id = get_pattern_accession(patterns[i]);
-	char *motif_id2 = get_pattern_name(patterns[i]);
+        char *motif_id = get_pattern_accession(patterns[i]);
+        char *motif_id2 = get_pattern_name(patterns[i]);
         char qvalue_field[100];
         if (options.compute_qvalues) {
           sprintf(qvalue_field, "qvalue= %.3g;", get_matched_element_qvalue(matches[k]));
         } else {
           qvalue_field[0] = '\0';
         }
-	fprintf(
-	  fimo_file,
+        fprintf(
+          fimo_file,
           "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
           "Name=%s_%s%c;Alias=%s;ID=%s%s%s-%d-%s;pvalue=%.3g;%ssequence=%s;\n",
-	  get_scanned_sequence_name(seqs[j]),
-	  alph_extends_dna(options.alphabet) || alph_extends_rna(options.alphabet) ? 
-            "nucleotide_motif" : "sequence_motif",
-	  start,
-	  stop,
-	  MIN(1000.0, -4.342 * my_log(get_matched_element_pvalue(matches[k]))), // -10 * log10(x)
-	  get_matched_element_strand(matches[k]),
-	  motif_id, get_scanned_sequence_name(seqs[j]), get_matched_element_strand(matches[k]),
-	  motif_id2,
-	  motif_id,
-	  motif_id2 && *motif_id2 ? "-" : "",
-	  motif_id2 ? motif_id2 : "",
-	  pattern_id,
-	  get_scanned_sequence_name(seqs[j]),
-	  get_matched_element_pvalue(matches[k]),
-	  qvalue_field,
-	  get_matched_element_sequence(matches[k])
-	);
+          get_scanned_sequence_name(seqs[j]),
+          seq_ontology_term,
+          start,
+          stop,
+          MIN(1000.0, -4.342 * my_log(get_matched_element_pvalue(matches[k]))), // -10 * log10(x)
+          get_matched_element_strand(matches[k]),
+          motif_id, get_scanned_sequence_name(seqs[j]), get_matched_element_strand(matches[k]),
+          motif_id2,
+          motif_id,
+          motif_id2 && *motif_id2 ? "-" : "",
+          motif_id2 ? motif_id2 : "",
+          pattern_id,
+          get_scanned_sequence_name(seqs[j]),
+          get_matched_element_pvalue(matches[k]),
+          qvalue_field,
+          get_matched_element_sequence(matches[k])
+        );
       }
     }
   }

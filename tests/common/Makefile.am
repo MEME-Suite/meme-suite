@@ -8,6 +8,8 @@ SUBDIRS = motif.crp0 motif.Puf3p
 
 DATAFILES = \
 	adh.s \
+	alphabet_dna.txt \
+	alphabet_rna.txt \
 	At.s \
 	chr22.fasta \
 	crp0.meme.html \
@@ -45,7 +47,6 @@ DATAFILES = \
 	sample.meme \
 	simple.aln \
 	simple.meme \
-	standard_dna.txt, \
 	test.aln \
 	test_tree.txt \
 	uprot.freq \

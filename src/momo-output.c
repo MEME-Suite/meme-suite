@@ -1,5 +1,4 @@
 #include "motif-in.h"
-#include "cisml.h"
 #include "config.h"
 #include "momo-output.h"
 #include "momo-html-string.h"
