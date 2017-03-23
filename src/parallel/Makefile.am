@@ -92,4 +92,5 @@ momo_SOURCES = ../momo.c ../momo-output.c ../momo-algorithm.c ../momo-input.c \
   ../verbosity.c
 
 check:
-		cp meme ..
+	cp -f meme ../meme; \
+	cp -f momo  ../momo;

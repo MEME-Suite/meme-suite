@@ -34,7 +34,7 @@ DATAFILES = \
 	lipo.meme.html \
 	lipo.meme.old.html \
 	lipo-test.fasta \
-	MCM.fasta \
+	MCM1.fasta \
 	mini-drosoph.s \
 	noq.s \
 	nr.freq \
