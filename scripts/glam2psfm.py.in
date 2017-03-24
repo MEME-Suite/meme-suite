@@ -1,7 +1,7 @@
 #!@WHICHPYTHON@
 
 # Read glam2 output, and write it in MEME's PSFM format.  This can be
-# used as input to TOMTOM.
+# used as input to Tomtom.
 
 import fileinput, string
 

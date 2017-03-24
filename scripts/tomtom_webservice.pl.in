@@ -48,7 +48,7 @@ my ($xalph, $incomplete_scores, $niced) = (0, 0, 0); #FALSE
 my @query_names = ();
 my @query_indexes = ();
 #status page
-my $status = new StatusPage('TOMTOM', \@ARGV);
+my $status = new StatusPage('Tomtom', \@ARGV);
 $status->add_message('Parsing arguments');
 # parse options
 my @arg_errors = ();
@@ -95,7 +95,7 @@ unless ($opts_ok) {
 symlink($motif_db_dir, 'db');
 # ensure it will be removed on completion (when the log is written)
 $status->set_cleanup( sub { unlink('db'); } );
-# Run TOMTOM
+# Run Tomtom
 my @filter = ((map {('-m', $_)} @query_names), (map {('-mi', $_)} @query_indexes));
 my @tomtom_args = ( '-no-ssc', '-oc', '.', '-verbosity', 1, '-min-overlap', 5, @filter);
 push(@tomtom_args, '-dist', $dist) if (defined($dist));
