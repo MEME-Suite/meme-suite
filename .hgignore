@@ -96,6 +96,7 @@ logging.conf
 ^scripts/fasta-hamming-enrich(\.py)?$
 ^scripts/fasta-make-index$
 ^scripts/fasta-most$
+^scripts/fasta-re-match$
 ^scripts/fasta-subsample$
 ^scripts/fasta-unique-names$
 ^scripts/get_db_csv$
@@ -108,6 +109,7 @@ logging.conf
 ^scripts/mast_xml_to_html$
 ^scripts/mast_xml_to_txt$
 ^scripts/meme-chip$
+^scripts/meme-chip_html_to_tsv$
 ^scripts/meme-rename$
 ^scripts/meme_xml_to_html$
 ^scripts/mhmm2html$
@@ -118,6 +120,9 @@ logging.conf
 ^scripts/tomtom_xml_to_html$
 ^scripts/update-plot-usage$
 ^scripts/update-sequence-db$
+
+#dir share/doc/js
+^share/doc/js/simple-shared-doc.js
 
 # dir: src
 # generated headers
@@ -173,6 +178,7 @@ logging.conf
 ^src/mast$
 ^src/mast2txt$
 ^src/mcast$
+^src/meme$
 ^src/meme-get-motif$
 ^src/meme-xml-html$
 ^src/meme2alph$
@@ -183,9 +189,11 @@ logging.conf
 ^src/mhmme$
 ^src/mhmms$
 ^src/mhmmscan$
+^src/momo$
 ^src/motif-shuffle-columns$
 ^src/motiph$
 ^src/parallel/meme$
+^src/parallel/momo$
 ^src/pmp_bf$
 ^src/qvalue$
 ^src/ramen$
