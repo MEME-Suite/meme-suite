@@ -71,9 +71,12 @@
         cause the output to be written to a different directory; see
         <span class="popt">-o</span> and <span class="popt">-oc</span>, below.)</p>
 
-        <p>The main output file is named <code>tomtom.html</code> and can be viewed 
-        with a web browser. The <code>tomtom.html</code> file is created from the
-        <code>tomtom.xml</code> file. An additional file, <code>tomtom.txt</code>,
+        <p>The main output file is 
+	named <a href=examples/tomtom_example_output_files/tomtom.html><code>tomtom.html</code></a> 
+	and can be viewed with a web browser. The <code>tomtom.html</code> file is created from the
+        <a href=examples/tomtom_example_output_files/tomtom.xml><code>tomtom.xml</code></a> file. 
+	An additional file, 
+        <a href=examples/tomtom_example_output_files/tomtom.txt><code>tomtom.txt</code></a>,
         contains a simplified, text-only version of the output. (See
         <code>-text</code>, below, for the text output format.)</p>
         
@@ -106,16 +109,6 @@
               <th colspan="4">Input</th>
             </tr>
             <tr>
-              <td class="popt">-bfile</td>
-              <td><span class="pdat">background file</span></td>
-              <td>Load the background frequencies from the file named
-              <span class="pdat">background file</span>.</td>
-              <td>Background frequencies will be loaded from the query motifs.
-              Note this was changed from previous versions that used the first
-              target motif database because that design choice could not work
-              with the <span class="popt">-xalph</span> option.</td>
-            </tr>
-            <tr>
               <td class="popt">-m</td><td><span class="pdat">id</span></td>
               <td>The name of a motif in the query file that will be used. 
               This option may be repeated multiple times.</td>
@@ -130,6 +123,18 @@
               is unused then all motifs in the query file will be used.</td>
             </tr>
             <tr>
+              <td class="popt">-bfile</td>
+              <td><span class="pdat">file</span></td>
+              <td>Specify the source of a background model for converting a frequency matrix to 
+		a log-odds score matrix.  The <span class="pdat">file</span> must be
+		in <a href=bfile-format.html>Markov Background Model Format</a>.
+              </td>
+              <td>Background frequencies will be loaded from the query motif file.
+              Note this was changed from previous versions that used the first
+              target motif database because that design choice could not work
+              with the <span class="popt">-xalph</span> option.</td>
+            </tr>
+            <tr>
               <td class="popt">-motif-pseudo</td><td><span class="pdat">count</span></td>
               <td>This option adds the specified pseudocount to the motifs.
                 The pseudocount is distributed taking into account the
@@ -141,14 +146,9 @@
                 a warning will be emitted.</td>
               <td>A pseudocount of 0.1 is added to the motifs.</td>
             </tr>
-            <tr>
-              <td class="popt">-xalph</td><td>&nbsp;</td>
-              <td>Convert the alphabet of the target motif databases to the
-                alphabet of the first query motif database assuming the core
-                symbols of the target motif alphabet are a subset.</td>
-              <td>The alphabet of the target motifs must exactly match
-              the alphabet of the query motifs.</td>
-            </tr>
+	    <script>
+              wropt("all-xalph", {ddash: false, "tomtom": true, "nospan": true});
+	    </script>
           </tbody>
           <tbody>
             <tr>
@@ -330,7 +330,7 @@
     <h3>Citing</h3>
     <div class="indent">
       <p>
-      If you use TOMTOM in your research, please cite the following paper:<br />
+      If you use Tomtom in your research, please cite the following paper:<br />
       <span class="citation">
         Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
         &quot;Quantifying similarity between motifs&quot;,

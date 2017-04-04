@@ -5,11 +5,12 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[4.11.3])
+AC_INIT([meme],[4.11.4])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
 AC_CONFIG_MACRO_DIR([m4])
+AC_CONFIG_LINKS([share/doc/js/simple-shared-doc.js:doc/js/simple-shared-doc.js])
 AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})

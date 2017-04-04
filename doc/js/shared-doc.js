@@ -9,6 +9,118 @@ var shared_doc = {
 
   /* Fairly common options  */
 
+  /* bfile/bgfile */
+  "all-bb-opt": ["fred1"],
+  "all-bb-val": ["fred2"],
+  "all-bb-desc": ["fred3"],
+  "all-bb-def": ["fred4"],
+
+  "all-bg-opt": [{"if": "bfile", "yes": "bfile", "no": "bgfile"}],
+  "all-bg-val": ["file"],
+  "all-bg-desc": ["Specify the source of a background model for converting a frequency matrix to a log-odds score matrix ",
+    " and for use in estimating the <i>p</i>-values of match scores. ",
+    "The value of <span class=\"pdat\">file</span> is either the path to a file in ",
+    "<a href=\"bfile-format.html\">Markov Background Model Format</a>, or one of the keywords ",
+    "<code>motif-file</code>, <code>--motif--</code> or <code>--uniform--</code>. ",
+    "The first two keywords cause the 0-order letter frequencies contained in the ",
+    {"if": "spamo", "yes": "<b>primary</b> "},
+    {"if": "centrimo", "yes": "<b>first</b> "},
+    "motif file to be used, ",
+    "and <code>--uniform--</code> causes uniform letter frequencies to be used. ",
+    {"if": "mast", "yes": "Note: If the motif file contains score matrices, then the background model is used only in estimating <i>p</i>-values of match scores."}
+  ],
+  "all-bg-def": [
+    {"if": "sequences",
+      "yes": "The frequencies of the letters in the <b>sequences</b> are used as the background model.",
+      "no": [ 
+        {"if": "dna_only",
+          "yes": "Frequencies embedded in the application (from an early version of the non-redundant DNA) are used.", 
+          "no": "If the sequence alphabet is DNA or protein, frequencies embedded in the application (from an early version of the non-redundant DNA or protein database, respectively) are used. Otherwise, the letter frequencies contained in the motif file are used."
+        }
+      ]
+    }
+  ],
+
+  /* alph */
+  "all-alph-opt": ["alph"],
+  "all-alph-val": ["alphabet file"],
+  "all-alph-desc": ["If the input sequences are in a non-standard alphabet, ",
+    "specify an <span class=\"pdat\">alphabet file</span> containing the ",
+    "<a href=\"alphabet-format.html\">alphabet defintion</a>. ",
+    {"if": "dreme", 
+      "yes": "Note that DREME works best when there are ambiguous symbols for all likely combinations of core symbols. As DREME is currently implemented it can only access ambiguous symbols that are the union of two other (possibly ambiguous) symbols. ",
+      "no": [
+        {"if": "fasta-center",
+          "yes": "The sequences are verified using the alphabet definition, and sequences consisting of nothing but ambiguous symbols are rejected and optionally written to the reject file. ",
+          "no": ""
+        }
+      ]
+    },
+    "Incompatible with options <span class=\"popt\">-dna</span>, <span class=\"popt\">-rna</span> ",
+    "and <span class=\"popt\">-protein</span>. "
+  ],
+  "all-alph-def": [
+    {"if": "meme", 
+      "yes": "The sequences are assumed to be in the protein alphabet and all ambiguous letters will be treated as 'unknown'.",
+      "no": [
+        {"if": "fasta-center", 
+          "yes": "When no alphabet is specified the sequence content is ignored.",
+          "no": "The sequences are assumed to be in the DNA alphabet."
+        }
+      ]
+    }
+  ],
+
+  /* xalph */
+  "all-xalph-opt": ["xalph"],
+  "all-xalph-val": [
+    {"if": "spamo",
+      "yes" : "",
+      "no": 
+        {"if": "tomtom",
+          "yes" : "",
+          "no": ["alphabet file"]
+        }
+    }
+  ],
+  "all-xalph-desc": [
+    {"if": "spamo",
+      "yes": [ 
+        "Convert the alphabet of the secondary motif database(s) to the alphabet of the primary ",
+        "motif assuming the core symbols of the secondary motif alphabet are a subset. ",
+        "The input sequences must be in the alphabet of the primary motif."
+      ],
+      "no": [ 
+        {"if": "tomtom",
+          "yes": [
+            "Convert the alphabet of the target motif database(s) to the alphabet of the ",
+            "query motif database assuming the core symbols of the target motif alphabet are a subset ",
+	    "of those used by the query motif(s)."
+          ],
+          "no": [
+	    "If the input motifs are in a different alphabet than the input sequences, ",
+	    "and the motif alphabet is a subset of the sequence alphabet, ",
+	    "you can specify an <span class=\"pdat\">alphabet file</span> containing the sequence ",
+	    "<a href=\"alphabet-format.html\">alphabet defintion</a>. ",
+	    "The input motifs will be converted to this new alphabet, with the probabilities ",
+	    " for the new symbols set to zero prior to applying pseudocounts."
+          ]
+        }
+      ]
+    }
+  ],
+  "all-xalph-def": [
+    {"if": "spamo",
+      "yes": ["The primary motif alphabet must be identical to the secondary motif alphabet and to that of the input sequences."],
+      "no": [
+        {"if": "tomtom",
+          "yes": ["The query motif alphabet must be identical to the target motif alphabet."],
+          "no": ["Motifs retain the alphabet defined in the motif file."]
+        }
+      ]
+    }
+  ],
+
   /* verbosity */
   "all-verbosity-opt": ["verbosity"],
   "all-verbosity-itm": [{"lst": ["1", "2", "3", "4", "5"]}],
@@ -19,7 +131,6 @@ var shared_doc = {
     "useless information."],
   "all-verbosity-def": ["The verbosity level is set to ",
     "<span class=\"pdat\">2</span> (normal)."],
-
 
   /* output without clobber */
   "all-o-opt": ["o"],
@@ -226,9 +337,15 @@ function wropt(opt_key, subs) {
   wrdoc(opt_key + "-opt", subs);
   document.write("</td><td>");
   if (shared_doc.hasOwnProperty(opt_key + "-val")) {
-    document.write("<span class=\"pdat\">");
+    if (typeof subs === "object" && subs["nospan"]) {
+    } else {
+      document.write("<span class=\"pdat\">");
+    }
     wrdoc(opt_key + "-val", subs);
-    document.write("</span>");
+    if (typeof subs === "object" && subs["nospan"]) {
+    } else {
+      document.write("</span>");
+    }
   } else if (shared_doc.hasOwnProperty(opt_key + "-itm")) {
     wrdoc(opt_key + "-itm", subs);
   }

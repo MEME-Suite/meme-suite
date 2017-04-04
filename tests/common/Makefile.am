@@ -8,9 +8,14 @@ SUBDIRS = motif.crp0 motif.Puf3p
 
 DATAFILES = \
 	adh.s \
+	alphabet_dna.txt \
+	alphabet_rna.txt \
 	At.s \
 	chr22.fasta \
 	crp0.meme.html \
+	crp0.meme.xml \
+	crp0.meme.txt \
+	crp0.fasta \
 	crp0.s \
 	crp0-test.fasta \
 	dros.fasta \
@@ -29,6 +34,7 @@ DATAFILES = \
 	lipo.meme.html \
 	lipo.meme.old.html \
 	lipo-test.fasta \
+	MCM1.fasta \
 	mini-drosoph.s \
 	noq.s \
 	nr.freq \
@@ -41,7 +47,6 @@ DATAFILES = \
 	sample.meme \
 	simple.aln \
 	simple.meme \
-	standard_dna.txt, \
 	test.aln \
 	test_tree.txt \
 	uprot.freq \

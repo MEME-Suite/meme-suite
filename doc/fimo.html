@@ -150,17 +150,20 @@
         Any existing output files in the directory will be overwritten. The
         directory will contain:</p>
         <ul>
-          <li>An XML file named <code>fimo.xml</code> using the 
-          <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
-          schema.</li>
+          <li>An HTML file named <a href=examples/fimo_example_output_files/fimo.html><code>fimo.html</code></a>.</li>
 
-          <li>An HTML file named <code>fimo.html</code></li>
-
-          <li>A plain text file named <code>fimo.txt</code></li>
+          <li>A plain text file named <a href=examples/fimo_example_output_files/fimo.txt><code>fimo.txt</code></a>.</li>
 
           <li>A plain text file in
-          <a href="http://www.sanger.ac.uk/resources/software/gff/">GFF format</a>
-          named <code>fimo.gff</code></li>
+          <a href="http://gmod.org/wiki/GFF3">GFF3 format</a>
+          named <a href=examples/fimo_example_output_files/fimo.gff><code>fimo.gff</code></a>.</li>
+
+          <li>A CISML file named <a href=examples/fimo_example_output_files/cisml.xml><code>cisml.xml</code></a> 
+	  using the <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
+          schema.</li>
+
+          <li>An XML file named <a href=examples/fimo_example_output_files/fimo.xml><code>fimo.xml</code></a> 
+	  referencing the CISML file.  </li>
         </ul>
 
         <p>The default output directory can be overridden using the
@@ -171,12 +174,16 @@
         plain text sent to the standard output. This will disable the
         calculation and printing of <i>q</i>-values.</p>
 
-        <p>The score reported in the GFF output is 
-        <code>min(1000, -10*(log10(pvalue)))</code>.</p>
+        <p>The score reported in the GFF3 output is<br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>min(1000, -10*(log10(pvalue)))</code>, <br/>
+        and the group name is <br/> 
+	&nbsp;&nbsp;&nbsp;&nbsp;<code>&lt;motif_id&gt;_&lt;sequence_id&gt;&lt;strand&gt;</code>.</p>
 
         <p>The HTML and plain text output contain the following columns:</p>
         <ul>
           <li>The motif identifier</li>
+
+          <li>The (optional) alternate identifier for the motif</li>
 
           <li>The sequence identifier</li>
 
@@ -228,25 +235,9 @@
             <tr>
               <th colspan="4">General Options</th>
             </tr>
-            <tr>
-              <td class="popt">--alpha</td><td><span class="popt">num</span></td>
-              <td>The alpha parameter for calculating position specific priors.
-              Alpha represents the fraction of all transcription factor binding 
-              sites that are binding sites for the TF of interest.
-              Alpha must be between 0 and 1.</td>
-              <td>An alpha value of 1 is used.</td>
-            </tr>
-            <tr>
-              <td class="popt">--bgfile</td><td><span class="popt">background file</span></td>
-              <td>Read background frequencies from
-              <span class="popt">background file</span>. The file should be in 
-              <a href="bfile-format.html">MEME background file format</a>.
-              The default is to use frequencies embedded in the application from
-              the non-redundant database. If the argument is the keyword
-              <code>motif-file</code>, then the frequencies will be taken from
-              the motif file.</td>
-              <td></td>
-            </tr>
+            <script>
+	      wropt("all-bg", {"ddash": true});
+            </script>
             <tr>
               <td class="popt">--max-strand</td><td>&nbsp;</td>
               <td>If matches on both strands at a given position satisfy the
@@ -256,7 +247,7 @@
               <td>Both matches are reported.</td>
             </tr>
             <tr>
-              <td class="popt">--max-stored-scores</td><td><span class="popt">max</span></td>
+              <td class="popt">--max-stored-scores</td><td><span class="pdat">max</span></td>
               <td>Set the maximum number of scores that will be stored.
               Keeping a complete list of scores may exceed available memory.
               Once the number of stored scores reaches the maximum allowed,
@@ -267,13 +258,13 @@
               <td>The maximum number of stored matches is 100,000.</td>
             </tr>
             <tr>
-              <td class="popt">--motif</td><td><span class="popt">id</span></td>
-              <td>Use only the motif identified by <span class="popt">id</span>. 
+              <td class="popt">--motif</td><td><span class="pdat">id</span></td>
+              <td>Use only the motif identified by <span class="pdat">id</span>. 
               This option may be repeated.</td>
               <td>Use all motifs.</td>
             </tr>
             <tr>
-              <td class="popt">--motif-pseudo</td><td><span class="popt">count</span></td>
+              <td class="popt">--motif-pseudo</td><td><span class="pdat">count</span></td>
               <td>A pseudocount to be added to each count in the motif matrix,
               after first multiplying by the corresponding background frequency</td>
               <td>A pseudocount of 0.1 is used.</td>
@@ -314,7 +305,7 @@
               <td>The first position in the sequence will be assumed to be 1.</td>
             </tr>
             <tr>
-              <td class="popt">--psp</td><td><span class="popt">file</span></td>
+              <td class="popt">--psp</td><td><span class="pdat">file</span></td>
               <td>File containing position specific priors (PSP) in
               <a href="meme.html#MEME-PSP">MEME PSP format</a>
               or 
@@ -325,7 +316,16 @@
               <td></td>
             </tr>
             <tr>
-              <td class="popt">--prior-dist</td><td><span class="popt">file</span></td>
+              <td class="popt">--alpha</td><td><span class="pdat">num</span></td>
+              <td>The alpha parameter for calculating position specific priors,
+		used in conjuction with the <span class="popt">psp</span> option.
+              Alpha represents the fraction of all transcription factor binding 
+              sites that are binding sites for the TF of interest.
+              Alpha must be between 0 and 1.</td>
+              <td>An alpha value of 1 is used.</td>
+            </tr>
+            <tr>
+              <td class="popt">--prior-dist</td><td><span class="pdat">file</span></td>
               <td>File containing binned distribution of priors.
               This file can be generated 
               using the <a href="create-priors.html">create-priors</a> utility.</td>
@@ -345,7 +345,7 @@
               <td>The program thresholds on <i>p</i>-values.</td>
             </tr>
             <tr>
-              <td class="popt">--text</td><td><span class="popt"></span></td>
+              <td class="popt">--text</td><td></td>
               <td>Limits output to plain text sent to standard out. For FIMO,
               the text output is unsorted, and q-values are not reported. This
               mode allows the program to search an arbitrarily large database,
@@ -353,11 +353,11 @@
               <td></td>
             </tr>
             <tr>
-              <td class="popt">--thresh</td><td><span class="popt">num</span></td>
+              <td class="popt">--thresh</td><td><span class="pdat">num</span></td>
               <td>The output threshold for displaying search results. Only
               search results with a p-value less than the threshold will be
               output. The threshold can be set to use q-values rather than
-              p-values via the <span class="popt">--qv-thresh</span> option.</td>
+              p-values via the <span class="pdat">--qv-thresh</span> option.</td>
               <td>The threshold is a p-value of 1e-4.</td>
             </tr>
             <script>wropt("all-verbosity", {"ddash": true});</script>

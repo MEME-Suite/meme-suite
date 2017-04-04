@@ -3,7 +3,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 DATAFILES = \
-	motif.meme \
+	motif.meme.txt \
 	seqs.fasta \
 	seqs_red.fasta \
 	ama.nozscoring.xml \

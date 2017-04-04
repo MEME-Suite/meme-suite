@@ -11,9 +11,8 @@ meme-chip [options] [-db <motif database>]* <sequences>
  Options:
   -o                <dir>   : output to the specified directory, failing if the directory exists
   -oc               <dir>   : output to the specified directory, overwriting if the directory exists
-  -index-name       <name>  : name of html index file; default: index.html
-  -db               <path>  : target database for use by TOMTOM and CentriMo, if not present then 
-                              TOMTOM and CentriMo are not run
+  -db               <path>  : target database for use by Tomtom and CentriMo, if not present then 
+                              Tomtom and CentriMo are not run
   -neg              <path>  : negative (control) sequence file name;
                               sequences are assumed to originate from the same
                               alphabet as the positive sequence set and should
@@ -127,6 +126,7 @@ my $t0 = [&gettimeofday()];
 my $logger = undef;
 my $bin_dir = undef;
 my $etc_dir = undef;
+my $script_dir = undef;
 my $temp_dir = undef;
 my $version = undef;
 my $revision = undef;
@@ -162,10 +162,13 @@ sub initialise {
   $| = 1;
 
   # setup binary directory
-  $bin_dir = '@BINDIR@';
+  $bin_dir = $ENV{'MEME_BIN_DIR'} ? $ENV{'MEME_BIN_DIR'} : '@BINDIR@';
+
+  # setup script directory
+  $script_dir = $ENV{'MEME_SCRIPT_DIR'} ? $ENV{'MEME_SCRIPT_DIR'} : '@BINDIR@';
 
   # setup etc directory
-  $etc_dir = '@APPCONFIGDIR@';
+  $etc_dir = $ENV{'MEME_ETC_DIR'} ? $ENV{'MEME_ETC_DIR'} : '@APPCONFIGDIR@';
 
   # setup temporary directory
   $temp_dir = '@TMP_DIR@';
@@ -243,7 +246,7 @@ sub arguments {
   $logger->trace("call arguments") if $logger;
   # Set Option Defaults
   my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
-    CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
+    CLOBBER => 1, OUT_DIR => 'memechip_out',
     DESCRIPTION => undef, NMEME => $MAXMEMESEQS, SEED => 1, NORAND => 0,
     CCUT => $CMAX, NEG_SEQS => undef, ALPH_NAME => 'DNA', ALPH_FILE => undef, XALPH => 0,
     BFILE => undef, ORDER => 1, GROUP_WEAK_THRESH => undef,
@@ -276,7 +279,6 @@ sub arguments {
     'noecho'          => sub {$options->{ECHO} = 0},
     'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            => \$options->{OUT_DIR},
-    'index-name=s'    => \$options->{INDEX_NAME},
     'desc=s'          => \$options->{DESCRIPTION},
     'fdesc=s'         => # slurp the description into a scalar
     sub {
@@ -744,7 +746,7 @@ sub get_sequences {
 
   # find the length which occurs most in the sequence
   my $most_len;
-  &run_job($opts, $registry, 'most_seqs', [], {PROG => 'fasta-most', BIN => $bin_dir, 
+  &run_job($opts, $registry, 'most_seqs', [], {PROG => 'fasta-most', BIN => $script_dir, 
       ARGS => ['-min', 50], IN_FILE => $seqs, OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("fasta-most failed me...") unless ($metrics =~ m/^(\d+) (\d+)/);
   # use zero if we can't find any sequences longer than 50
@@ -759,7 +761,7 @@ sub get_sequences {
   if ($opts->{CCUT}) {
     &run_job($opts, $registry, 'center_seqs', [], 
       {
-        PROG => 'fasta-center', BIN => $bin_dir, 
+        PROG => 'fasta-center', BIN => $script_dir, 
         ARGS => [@{$alphabet->{args}}, '-len', $opts->{CCUT}],
         IN_FILE => $seqs, OUT_FILE => $seqs_centered
       },
@@ -982,7 +984,7 @@ sub dreme {
   push(@args, '-e', $opts->{DREME_E}) if defined($opts->{DREME_E});
   push(@args, '-m', $opts->{DREME_M}) if defined($opts->{DREME_M});
   &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
-      PROG => 'dreme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      PROG => 'dreme', BIN => $script_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($dreme_dir, 'dreme.html'), NAME => 'DREME HTML'},
         {FILE => catfile($dreme_dir, 'dreme.txt'), NAME => 'DREME text'},
         {FILE => catfile($dreme_dir, 'dreme.xml'), NAME => 'DREME XML'}
@@ -1093,6 +1095,7 @@ sub centrimo {
         bg => $background->{obj}, strands => 2, db => $db_map[$info_motif->{db}], 
         file => $opts->{DBS}->[$db_map[$info_motif->{db}]],
         id => $info_motif->{id}, alt => $info_motif->{alt}, 
+	consensus => $info_motif->{consensus},
         url => $info_motif->{url}, width => $info_motif->{len}, 
         sites => $info_motif->{motif_nsites}, 
         pseudo => 0.1, evalue => $info_motif->{motif_evalue},
@@ -1134,56 +1137,61 @@ sub tomtom {
   push(@args, $input_motifs, @{$opts->{DBS}});
   &run_job($opts, $registry, $job_name, ['bg', $prog], {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
-      0, [{FILE => catfile($tomtom_dir, 'tomtom.html'), NAME => 'TOMTOM HTML'},
-        {FILE => catfile($tomtom_dir, 'tomtom.txt'), NAME => 'TOMTOM text'},
-        {FILE => catfile($tomtom_dir, 'tomtom.xml'), NAME => 'TOMTOM XML'}
+      0, [{FILE => catfile($tomtom_dir, 'tomtom.html'), NAME => 'Tomtom HTML'},
+        {FILE => catfile($tomtom_dir, 'tomtom.txt'), NAME => 'Tomtom text'},
+        {FILE => catfile($tomtom_dir, 'tomtom.xml'), NAME => 'Tomtom XML'}
       ]);
 
   return unless &job_ok($registry, $job_name);
 
   my $data = XMLin(
-    catfile($tomtom_dir, 'tomtom.xml'), 
-    #ForceArray => ['target_file', 'motif', 'pos', 'query', 'match'],
-    #KeyAttr => {'motif' => ''}
-    ForceArray => ['target_file', 'motif', 'pos', 'query', 'match']
+    catfile($tomtom_dir, 'tomtom.xml'),
+    KeyAttr => [], ForceArray => 1
   );
+  #print Dumper($data);
+  #print Dumper($motifs);
 
-  # record the mapping from tomtom's motif target IDs to the database and motif id
-  # note that I assume the ordering of the target files in the output is the same
-  # as they were provided as input.
-  my %tid = ();
-  my $target_dbs = $data->{targets}->{target_file};
-  return unless $target_dbs;
-  for (my $i = 0; $i < scalar(@{$target_dbs}); $i++) {
-    my $motifs = $target_dbs->[$i]->{motif};
-    next unless $motifs;
-    for (my $j = 0; $j < scalar(@{$motifs}); $j++) {
-      my $motif = $motifs->[$j];
-      $tid{$motif->{id}} = {db => $i, id => $motif->{name}, alt => $motif->{alt}};
+  # Make an index from query ID to list of matching IDXs.
+  my $queries = $data->{queries}->[0]->{motif};
+  my $targets = $data->{targets}->[0]->{motif};
+  my %query_id_to_target_idxs = ();
+  my %query_id_to_idx = ();
+  my $matches = $data->{matches}->[0]->{query};
+  if (defined $matches) {
+    for (my $i = 0; $i < scalar(@{$matches}); $i++) {
+      my $q_idx = $matches->[$i]->{idx};
+      my $q_id = $queries->[$q_idx]->{id};
+      $query_id_to_idx{$q_id} = $q_idx;
+      my $q_targets = $matches->[$i]->{target};
+      my @target_list = ();
+      for (my $j = 0; $j < scalar(@{$q_targets}); $j++) {
+        my $t_idx = $q_targets->[$j]->{idx};
+        my $t_id = $targets->[$t_idx]->{id};
+        push(@target_list, $t_idx);
+      }
+      #printf "query idx %s : matches %s\n", $q_idx, join(" ", @target_list);
+      $query_id_to_target_idxs{$q_id} = \@target_list;
     }
   }
-  # iterate over the query motifs and record  matches
-  my %motif_targets = ();
-  my $queries = $data->{queries}->{query_file}->{query};
-  for (my $i = 0; $i < scalar(@{$queries}); $i++) {
-    my $query = $queries->[$i];
-    my $matches = $query->{match};
-    next unless $matches;
-    my @target_list = ();
-    for (my $j = 0; $j < scalar(@{$matches}); $j++) {
-      push(@target_list, $matches->[$j]->{target});
-    }
-    $motif_targets{$query->{motif}->[0]->{name}} = \@target_list;
-  }
-  # iterate over the motif objects and add the non-self matches
+   
+  # Iterate over the motif objects and add the non-self matches.
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my $motif = $motifs->[$i];
     next if ($motif->{db} ne $db);
+    # create the list of matches
     $motif->{matches} = [];
-    my $targets = $motif_targets{$motif->{id}};
-    next unless $targets;
-    for (my $j = 0; $j < scalar(@{$targets}); $j++) {
-      my $match = $tid{$targets->[$j]};
+    my $q_id = $motif->{id};
+    # set tomtom index of query
+    $motif->{idx} = $query_id_to_idx{$q_id};
+    # get list of target indices for matching motifs
+    my $target_list = $query_id_to_target_idxs{$q_id};
+    next unless defined $target_list; 
+    # convert each match idx to a match hash and add it to the motif's matches
+    for (my $j = 0; $j < scalar(@{$target_list}); $j++) {
+      my $t_idx = $target_list->[$j];
+      my $target = $targets->[$t_idx];
+      my $match = {db => $target->{db}, idx => $t_idx, id => $target->{id}, alt => $target->{alt}, url => $target->{url}};
+      #print "query ", $q_id, " match ", $match, "\n";
       push(@{$motif->{matches}}, $match);
     }
   }
@@ -1209,8 +1217,8 @@ sub align {
   sysopen($fh, $combined_motifs_file, O_WRONLY | O_CREAT | O_TRUNC);
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my %motif = %{$motifs->[$i]};
-    $motif{id} = $i;
-    $motif{alt} = '';
+    $motif{alt} = (defined $motif{id} && defined $motif{alt}) ? $motif{id} . '-' . $motif{alt} : (defined $motif{id}) ? $motif{id} : '';
+    $motif{id} = $i+1;		# Start indices at 1
     $motif{url} = '';
     print $fh intern_to_meme(\%motif, 0, 1, $i == 0);
     $aligns[$i] = {};
@@ -1241,8 +1249,8 @@ sub align {
     # skip if wrong column count
     next unless scalar(@cols) == 10;
     # get the values we're interested in
-    my $query = int($cols[0]);
-    my $target = int($cols[1]);
+    my $query = int($cols[0])-1;		# readjust motif indices to start at 0
+    my $target = int($cols[1])-1;		# readjust motif indices to start at 0
     my $offset = -int($cols[2]);
     my $rc = ($cols[9] =~ '-' ? 1 : 0);
     my $qval = $cols[5]; $qval =~ s/^\s+//; $qval =~ s/\s+$//; $qval += 0;
@@ -1331,7 +1339,7 @@ sub align {
     # sort the group, ensure the seed is first but others are in order of significance
     @{$group} = sort {$a->{is_seed} ? -1 : ($b->{is_seed} ? 1 : ($a->{motif} <=> $b->{motif}))} @{$group};
 
-    #calculate leftmost extreme
+    # calculate leftmost extreme
     my $left_extreme = 0;
     foreach my $align (@{$group}) {
       $left_extreme = $align->{offset} if ($align->{offset} < $left_extreme);
@@ -1427,14 +1435,30 @@ sub fimo {
 
 }
 
+sub summary {
+  my ($opts, $registry) = @_;
+  my $infile = $opts->{OUT_DIR} . '/meme-chip.html';
+  my $outfile = $opts->{OUT_DIR} . '/summary.tsv';
+  &run_job(
+    $opts, $registry, 'summary', [],
+    {
+      PROG => 'meme-chip_html_to_tsv',
+      BIN => $script_dir,
+      ARGS => [$infile, $outfile]
+    }, 1, 
+    [{FILE => $outfile, NAME => 'Summary'}]
+  );
+} # summary
+
 sub output {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
   my ($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, $db_counts, $motifs, $align) = @_;
   my $alph = $alphabet->{obj};
   my $bg = $background->{obj};
+  my $html_file = catfile($opts->{OUT_DIR}, 'meme-chip.html');
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
-      catfile($opts->{OUT_DIR}, $opts->{INDEX_NAME}), 'meme-chip_data.js' => 'data');
+    $html_file, 'meme-chip_data.js' => 'data');
   $htmlwr->set_logger($logger) if $logger;
   my $jsonwr = $htmlwr->output();
   my $out_dir = abs_path($opts->{OUT_DIR});
@@ -1532,7 +1556,13 @@ sub output {
     $jsonwr->str_prop('prog', $motif->{prog});
     $jsonwr->num_prop('db', $motif->{db});
     $jsonwr->str_prop('id', $motif->{id});
+    $jsonwr->str_prop('idx', $motif->{idx}) if (defined $motif->{idx});
     $jsonwr->str_prop('alt', $motif->{alt}) if ($motif->{alt});
+    if ($motif->{consensus}) {
+      $jsonwr->str_prop('consensus', $motif->{consensus}) 
+    } else {
+      $jsonwr->str_prop('consensus', $motif->{id}) 
+    }
     $jsonwr->num_prop('len', $motif->{width});
     $jsonwr->str_prop('evalue', $motif->{evalue});
     $jsonwr->num_prop('sites', $motif->{sites});
@@ -1555,8 +1585,10 @@ sub output {
         my $match = $motif->{matches}->[$j];
         $jsonwr->start_object_value();
         $jsonwr->num_prop('db', $match->{db});
+        $jsonwr->str_prop('idx', $match->{idx});
         $jsonwr->str_prop('id', $match->{id});
         $jsonwr->str_prop('alt', $match->{alt}) if ($match->{alt});
+        $jsonwr->str_prop('url', $match->{url}) if ($match->{url});
         $jsonwr->end_object_value();
       }
     }
@@ -1621,6 +1653,7 @@ sub main {
   &fimo($opts, $registry, $background, $seqs, \@motifs, $align)
     unless (defined($opts->{FIMO_SKIP}));
   &output($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, \@db_counts, \@motifs, $align);
+  &summary($opts, $registry);
   print $progress_log "Done\n";
   close($progress_log);
   $logger->trace("done") if $logger;

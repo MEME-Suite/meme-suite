@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast13</arg><arg>-nostatus</arg><arg>meme/meme.adh.oops</arg><arg>common/adh.s</arg></command_line>
+<mast version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast13</arg><arg>-nostatus</arg><arg>meme/meme.adh.oops.txt</arg><arg>common/adh.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
 		<letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -28,14 +28,14 @@
 		<letter id="Z" symbol="Z" equals="EQ" name="Glutamine or Glutamic acid"/>
 		<letter id="J" symbol="J" equals="IL" name="Leucine or Isoleucine"/>
 	</alphabet>
-	<background from="preset" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
+	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.adh.oops" last_mod_date="Thu Oct  8 17:29:50 2015">
-			<background A="0.110889" C="0.011988" D="0.04995" E="0.0549451" F="0.035964" G="0.0899101" H="0.017982" I="0.0569431" K="0.0519481" L="0.0919081" M="0.026973" N="0.040959" P="0.040959" Q="0.028971" R="0.048951" S="0.0639361" T="0.0569431" V="0.0829171" W="0.00999001" Y="0.026973"/>
+		<motif_db source="meme/meme.adh.oops.txt" last_mod_date="Wed Mar  1 17:38:34 2017">
+			<background A="0.110889" C="0.0119884" D="0.0499501" E="0.054945" F="0.0359642" G="0.0899097" H="0.0179823" I="0.056943" K="0.051948" L="0.0919077" M="0.0269733" N="0.0409591" P="0.0409591" Q="0.0289712" R="0.0489511" S="0.0639359" T="0.056943" V="0.0829168" W="0.00999041" Y="0.0269733"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
-		<motif db="0" id="1" alt="MEME" length="21" nsites="33" evalue="4.1e-129">
+		<motif db="0" id="GKVALVTGAASGJGKATAKAL" alt="MEME-1" length="21" nsites="33" evalue="4.1e-129">
 			<pos A="-269" C="-319" D="76" E="-138" F="-357" G="196" H="75" I="-9" K="46" L="-348" M="-281" N="107" P="-46" Q="112" R="-37" S="5" T="-210" V="-57" W="-333" Y="-280"/>
 			<pos A="-142" C="-319" D="-47" E="-28" F="-356" G="-150" H="75" I="-97" K="322" L="-150" M="-280" N="-171" P="41" Q="159" R="-36" S="-186" T="-59" V="-353" W="-332" Y="-279"/>
 			<pos A="2" C="107" D="-54" E="-155" F="-337" G="-368" H="71" I="-290" K="39" L="-323" M="-265" N="140" P="-306" Q="-108" R="30" S="-199" T="10" V="222" W="138" Y="-282"/>
@@ -58,7 +58,7 @@
 			<pos A="56" C="-302" D="25" E="75" F="-339" G="-68" H="212" I="-90" K="-130" L="-15" M="8" N="-180" P="-302" Q="41" R="116" S="-193" T="13" V="-2" W="141" Y="7"/>
 			<pos A="-188" C="94" D="-116" E="-421" F="229" G="-499" H="-321" I="-49" K="-393" L="264" M="-121" N="-402" P="-406" Q="-28" R="-375" S="-353" T="-288" V="-105" W="-284" Y="-14"/>
 		</motif>
-		<motif db="0" id="2" alt="MEME" length="29" nsites="33" evalue="3.2e-130">
+		<motif db="0" id="VGNPGASAYSASKAAVRGLTESLALELAP" alt="MEME-2" length="29" nsites="33" evalue="3.2e-130">
 			<pos A="-151" C="-209" D="-378" E="-78" F="121" G="-433" H="-256" I="26" K="-65" L="-38" M="256" N="101" P="-377" Q="8" R="74" S="-278" T="13" V="106" W="-279" Y="104"/>
 			<pos A="56" C="-327" D="-273" E="-208" F="-394" G="177" H="68" I="-380" K="-30" L="-377" M="-322" N="-230" P="268" Q="-150" R="-45" S="-235" T="7" V="-142" W="-374" Y="-334"/>
 			<pos A="-143" C="-297" D="-51" E="-34" F="-35" G="-151" H="-159" I="-4" K="-20" L="77" M="8" N="196" P="41" Q="-104" R="-40" S="49" T="-213" V="-132" W="238" Y="153"/>
@@ -94,7 +94,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.28"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/adh.s" last_mod_date="Fri Oct  9 11:50:43 2015" seq_count="33" residue_count="9996"/>
+		<sequence_db source="common/adh.s" last_mod_date="Wed Jan 20 14:03:15 2016" seq_count="33" residue_count="9996"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="BUDC_KLETE" comment="ACETOIN(DIACETYL) REDUCTASE (EC 1.1.1.5) (ACETOIN DEHYDROGENASE)" length="241">
@@ -623,5 +623,5 @@ RAIPNYNVMGLAKASLEANVRYMANAMGPEGVRVNAISAGPIRTLAASGIKDFRKMLAHCEAVTPIRRTVTIEDV
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="IMB12-009806-LT" when="Fri Oct  9 11:50:42 2015" cycles="987248" seconds="0.987"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Mar  1 17:58:29 2017" cycles="18565" seconds="0.019"/>
 </mast>

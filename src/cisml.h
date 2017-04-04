@@ -40,6 +40,7 @@ typedef struct matched_element MATCHED_ELEMENT_T;
 **********************************************************************/
 CISML_T *allocate_cisml(
   const char *program_name,
+  const char *command_line,
   const char *pattern_file,
   const char *sequence_file
 );
@@ -57,6 +58,13 @@ void free_cisml(CISML_T *cisml);
   Gets the program_name member from a cisml object.
 **********************************************************************/
 char *get_cisml_program_name(CISML_T *cisml);
+
+/**********************************************************************
+  get_cisml_command_line
+
+  Gets the command_line member in a cisml object.
+**********************************************************************/
+char *get_cisml_command_line(CISML_T *cisml);
 
 /**********************************************************************
   get_cisml_pattern_file

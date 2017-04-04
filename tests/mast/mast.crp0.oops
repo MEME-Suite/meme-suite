@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast1</arg><arg>-nostatus</arg><arg>meme/meme.crp0.oops</arg><arg>common/crp0.s</arg></command_line>
+<mast version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast1</arg><arg>-nostatus</arg><arg>meme/meme.crp0.oops.txt</arg><arg>common/crp0.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
 		<letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -19,14 +19,14 @@
 		<letter id="Y" symbol="Y" equals="CT" name="Pyrimidine"/>
 		<letter id="K" symbol="K" equals="GT" name="Keto"/>
 	</alphabet>
-	<background from="preset" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
+	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.crp0.oops" last_mod_date="Thu Oct  8 17:29:40 2015">
+		<motif_db source="meme/meme.crp0.oops.txt" last_mod_date="Wed Mar  1 17:38:28 2017">
 			<background A="0.304" C="0.196" G="0.196" T="0.304"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
-		<motif db="0" id="1" alt="MEME" length="15" nsites="18" evalue="3.4e-006">
+		<motif db="0" id="GTGAYSYNKTTCACA" alt="MEME-1" length="15" nsites="18" evalue="3.4e-006">
 			<pos A="-245" C="-182" G="209" T="-245"/>
 			<pos A="-1081" C="-182" G="-1081" T="163"/>
 			<pos A="-1081" C="-182" G="227" T="-1081"/>
@@ -43,7 +43,7 @@
 			<pos A="-87" C="199" G="-1081" T="-245"/>
 			<pos A="163" C="-182" G="-1081" T="-1081"/>
 		</motif>
-		<motif db="0" id="2" alt="MEME" length="11" nsites="18" evalue="1.3e+007">
+		<motif db="0" id="CRYATAAMAAA" alt="MEME-2" length="11" nsites="18" evalue="1.3e+007">
 			<pos A="-245" C="199" G="-82" T="-245"/>
 			<pos A="55" C="-1081" G="150" T="-1081"/>
 			<pos A="-1081" C="135" G="-23" T="13"/>
@@ -61,7 +61,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.36"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/crp0.s" last_mod_date="Fri Oct  9 11:50:30 2015" seq_count="18" residue_count="1890"/>
+		<sequence_db source="common/crp0.s" last_mod_date="Wed Jan 20 14:03:15 2016" seq_count="18" residue_count="1890"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="ara" comment="17 55" length="105">
@@ -252,5 +252,5 @@ CCCATGAGAGTGAAATTGTTGTGATGTGGTTAACCCAATTAGAATTCGGGATTGACATGTCTTACCAAAAGGTAG
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="IMB12-009806-LT" when="Fri Oct  9 11:50:30 2015" cycles="63303" seconds="0.063"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Mar  1 17:58:26 2017" cycles="5388" seconds="0.005"/>
 </mast>

@@ -214,9 +214,9 @@ sub end_motifs {
 }
 
 sub start_motif {
-  my ($info, $id, $seq, $len, $nsites, $p, $n, $pvalue, $evalue, $unerased_evalue) = @_;
+  my ($info, $id, $alt, $seq, $len, $nsites, $p, $n, $pvalue, $evalue, $unerased_evalue) = @_;
   my $fh = $info->{fh};
-  print $fh "\n\nMOTIF $seq DREME\n\n";
+  print $fh "\n\nMOTIF $seq $alt\n\n";
   my $alen = $info->{alph}->size_core();
   $info->{pssm} = "letter-probability matrix: alength= $alen w= $len nsites= $nsites E= $evalue\n";
   if ($info->{alph}->has_complement()) {

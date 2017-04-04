@@ -7,9 +7,9 @@ strands: + -
 Background letter frequencies (from dataset with add-one prior applied):
 A 0.250000 C 0.250000 G 0.250000 T 0.250000
 
-MOTIF 1 V_MYOD_01
+MOTIF V_MYOD_01
 
-BL   MOTIF 1 width=12 seqs=5
+BL   MOTIF V_MYOD_01 width=12 seqs=5
 log-odds matrix: alength= 4 w= 12 n= 0 bayes= 0 E= 0
  -0.263   0.585   0.585  -2.585 
   0.585  -0.263   0.585  -2.585 
@@ -37,9 +37,9 @@ letter-probability matrix: alength= 4 w= 12 nsites= 5 E= 0
   0.042   0.375   0.042   0.542 
   0.208   0.042   0.542   0.208 
 
-MOTIF 2 V_E47_01
+MOTIF V_E47_01
 
-BL   MOTIF 2 width=15 seqs=10
+BL   MOTIF V_E47_01 width=15 seqs=10
 log-odds matrix: alength= 4 w= 15 n= 0 bayes= 0 E= 0
   0.503   0.503   0.115  -3.585 
  -0.415   0.807   0.503  -3.585 
@@ -73,9 +73,9 @@ letter-probability matrix: alength= 4 w= 15 nsites= 10 E= 0
   0.104   0.354   0.354   0.188 
   0.114   0.386   0.205   0.295 
 
-MOTIF 3 V_VMYB_01
+MOTIF V_VMYB_01
 
-BL   MOTIF 3 width=10 seqs=24
+BL   MOTIF V_VMYB_01 width=10 seqs=24
 log-odds matrix: alength= 4 w= 10 n= 0 bayes= 0 E= 0
   1.084  -0.556  -0.556  -0.943 
   1.189  -0.943  -0.252  -1.474 
@@ -99,9 +99,9 @@ letter-probability matrix: alength= 4 w= 10 nsites= 24 E= 0
   0.450   0.210   0.170   0.170 
   0.490   0.210   0.090   0.210 
 
-MOTIF 4 V_CMYB_01
+MOTIF V_CMYB_01
 
-BL   MOTIF 4 width=18 seqs=13
+BL   MOTIF V_CMYB_01 width=18 seqs=13
 log-odds matrix: alength= 4 w= 18 n= 0 bayes= 0 E= 0
  -2.485   0.807  -0.163   0.237 
  -0.163   1.123  -0.415  -2.485 
@@ -141,9 +141,9 @@ letter-probability matrix: alength= 4 w= 18 nsites= 13 E= 0
   0.107   0.107   0.583   0.202 
   0.089   0.018   0.804   0.089 
 
-MOTIF 5 V_AP4_01
+MOTIF V_AP4_01
 
-BL   MOTIF 5 width=18 seqs=5
+BL   MOTIF V_AP4_01 width=18 seqs=5
 log-odds matrix: alength= 4 w= 18 n= 0 bayes= 0 E= 0
   1.115  -2.585  -2.585   0.585 
  -0.263  -0.263   1.115  -2.585 

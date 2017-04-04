@@ -25,7 +25,12 @@
       <p>The program fasta-shuffle-letters creates a shuffled version of a FASTA file.
       The letters in each sequence in the input file are shuffled in such a way
       that k-mer frequencies are exactly preserved where k is by default 1 but
-      may be set by the "<span class="popt">-kmer</span>" option.</p>
+      may be set by the "<span class="popt">-kmer</span>" option.  If an alphabet
+      is specified via <span class="popt">-dna</span>, <span class="popt">-rna</span>,
+      <span class="popt">-protein</span> or <span class="popt">-alph</span>,
+      any aliased symbols are first converted to their core symbol before shuffling.
+      By default, aliased symbols are <i>not</i> converted to their core symbols, and are
+      treated as distinct letters, which may not be what you want.
       
       <p>The underlying implementation uses 
       <a href="http://digital.cs.usu.edu/~mjiang/ushuffle/">uShuffle</a>.</p>
@@ -80,28 +85,28 @@
           <tr>
             <td class="popt">-dna</td><td>&nbsp;</td>
             <td>As if the <span class="popt">-alph</span>
-              option was specified with the standard DNA alphabet as input.</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="popt">-protein</td><td>&nbsp;</td>
-            <td>As if the <span class="popt">-alph</span>
-              option was specified with the standard protein alphabet as input.</td>
+              option was specified with the <a href=alphabet-format.html#standard_DNA>standard DNA alphabet</a> as input.</td>
             <td></td>
           </tr>
           <tr>
             <td class="popt">-rna</td><td>&nbsp;</td>
             <td>As if the <span class="popt">-alph</span>
-              option was specified with the standard RNA alphabet as input.</td>
+              option was specified with the <a href=alphabet-format.html#standard_RNA>standard RNA alphabet</a> as input.</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="popt">-protein</td><td>&nbsp;</td>
+            <td>As if the <span class="popt">-alph</span>
+              option was specified with the <a href=alphabet-format.html#standard_protein>standard protein alphabet</a> as input.</td>
             <td></td>
           </tr>
           <tr>
             <td class="popt">-alph</td><td><span class="pdat">file</span></td>
-            <td>The sequences will have their symbols converted to their primary
-              representation in the given <a href="alphabet-format.html">alphabet definition</a>.
+            <td>Alias symbols are converted to their core representation in the given 
+		<a href="alphabet-format.html">alphabet definition</a> prior to shuffling.
               Any unknown symbols will be converted to the alphabet's wildcard.</td>
-            <td>When no alphabet is specified symbols must match exactly to be
-              considered the same.</td>
+            <td>When no alphabet is specified symbols (including aliases) are treated as distinct
+              symbols while shuffling.</td>
           </tr>
           <tr>
             <td class="popt">-line</td><td><span class="pdat">num</span></td>

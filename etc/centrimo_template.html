@@ -9,6 +9,7 @@
     <script src="eps_context.js"></script>
     <script src="motif_logo.js"></script>
     <script src="centrimo_graph.js"></script>
+    <script src="../share/doc/js/simple-shared-doc.js"></script>
     <script src="centrimo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -137,12 +138,18 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_id">
-      <p>A name for the motif that is unique in the motif database file.</p>
+      <p>An ID for the motif that is unique in the motif database file.
+	If more than one motif has the same ID, CentriMo uses only the first such motif.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_name">
-      <p>An alternate name of the motif that may be provided in the motif database file.</p>
+      <p>An alternate ID of the motif that may be provided in the motif database file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_consensus">
+      <script>print_doc("pop_consensus", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -494,8 +501,10 @@
                   onclick="help_popup(this, 'pop_db')"></div></th>
               <th class='col_id'>ID&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_id')"></div></th>
-              <th class="col_name">Name&nbsp;<div class="help" 
+              <th class="col_name">Alt ID&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_name')"></div></th>
+              <th class="col_consensus">Consensus&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_consensus')"></div></th>
               <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
               <th class='col_fisherpv'>Fisher <i>E</i>-value&nbsp;<div class="help" 
@@ -663,7 +672,12 @@
           <div >
             <input type="checkbox" id="show_name" value="1" 
             onclick="toggle_column('hide_name')" checked>
-            <label for="show_name">Show Name</label>
+            <label for="show_name">Show Alt ID</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_consensus" value="1" 
+            onclick="toggle_column('hide_consensus')" checked>
+            <label for="show_consensus">Show Consensus</label>
           </div>
           <div >
             <input type="checkbox" id="show_evalue" value="1" 

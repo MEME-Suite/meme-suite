@@ -53,7 +53,7 @@ foreach my $input (@inputs) {
   if ($input->{prog} eq 'meme') {
     %opts = (
       PROG => 'meme',
-      BIN => catdir($ENV{'MEME_DIST_DIR'}, 'src', 'parallel'),
+      BIN => catdir($ENV{'MEME_DIST_DIR'}, 'src'),
       ARGS => ['-oc', $motif_work_dir, '-nostatus', @{$input->{args}}],
       ALL_VAR => \$messages
     );

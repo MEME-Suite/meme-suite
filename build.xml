@@ -127,7 +127,6 @@
     <available file="MemeSuite.properties" type="file" property="configured"/>
     <fail unless="configured" message="Can not build jar as the MemeSuite.properties file has not been generated. Please run make."/>
     <war destfile="meme_${version}.war" webxml="website/web.xml">
-      <metainf dir="website" file="context.xml"/>
       <lib dir="website/lib">
         <include name="*.*"/>
         <exclude name="sqlite-jdbc*"/>

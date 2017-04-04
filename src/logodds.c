@@ -22,6 +22,7 @@ static inline LO* convert_motif(ARRAY_T *bgfreqs, int alen, int nsyms, MOTIF_T *
   lo->alen = alen;
   lo->imotif = get_motif_idx(mo);
   lo->meme_name = strdup(get_motif_id(mo));
+  lo->meme_id2 = strdup(get_motif_id2(mo));
   lo->w = get_motif_length(mo);
   lo->ws = lo->w * nsyms;   // motif width in sequence 
   lo->ev = get_motif_evalue(mo);
@@ -177,6 +178,7 @@ void free_log_odds(LO *lo) {
   free(lo->best_icseq);
   // free the motif name
   free(lo->meme_name);
+  free(lo->meme_id2);
   // dereference the alphabet
   alph_release(lo->alph);
 }

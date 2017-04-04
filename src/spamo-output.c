@@ -35,13 +35,15 @@ void output_secondary_motif_txt(FILE *txt_output,
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     // Output txt line.
-    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%s\t%d\t%d\t%.2e\t%.2e\n",
+    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%s\t%d\t%d\t%.2e\t%.2e\n",
       primary_db->name,
       get_motif_id(primary_motif),
       strcmp(get_motif_id2(primary_motif), "") ? get_motif_id2(primary_motif) : ".",
+      get_motif_consensus(primary_motif),
       smotif->db->name,
       get_motif_id(smotif->motif),
       strcmp(get_motif_id2(smotif->motif), "") ? get_motif_id2(smotif->motif) : ".",
+      get_motif_consensus(smotif->motif),
       get_motif_trim_left(smotif->motif),
       get_motif_trim_right(smotif->motif),
       parent ? smotif->db->name : ".",
@@ -212,7 +214,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
       {
         // Get the start and end of the primary match in 
         // 0-relative, half-open genomic coordinates.
-        int p_start = start_pos + abs(get_array_item(0, sequence->primary_matches)) - 1;
+        int p_start = start_pos + fabs(get_array_item(0, sequence->primary_matches)) - 1;
         int p_end = p_start + primary_len;
         // Get the start and end of the secondary match in 
         // 0-relative, half-open genomic coordinates.

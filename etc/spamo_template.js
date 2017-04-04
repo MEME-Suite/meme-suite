@@ -39,7 +39,7 @@ function make_logo(canvas, motif) {
   return canvas;
 }
 
-function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name) {
+function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name, shift) {
   if (pwm == null) {
     canvas.style.visibility = "hidden";
     if (motif_link) motif_link.style.visibility = "hidden";
@@ -49,7 +49,7 @@ function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name) {
   var pspm;
   pspm = new Pspm(pwm, name);
   var logo = new Logo(alphabet, {x_axis: !dots, y_axis: !dots});
-  logo.add_pspm(pspm, 0);
+  logo.add_pspm(pspm, shift);
   if (motif_link) {
     prepare_download(pspm.as_meme({"alphabet": alphabet, "with_header": true}), "text/plain", (typeof name == "string" ? name.replace(/ /g, "_") + ".meme" : "motif.meme"), motif_link);
     motif_link.style.visibility = "visible";
@@ -286,6 +286,12 @@ function draw_sg(manager) {
       manager.block.querySelector(".sa_selected_graph_dl"));
 }
 
+function make_name_txt(motif, nbsp) {
+  var name;
+  name = motif.id + (typeof motif.alt === "string" ? (nbsp ? "\u00A0" : " ") + "(" + motif.alt + ")" : "");
+  return name;
+}
+
 function make_name(motif, nbsp, should_link) {
   var name, link;
   name = motif.id + (typeof motif.alt === "string" ? (nbsp ? "\u00A0" : " ") + "(" + motif.alt + ")" : "");
@@ -441,37 +447,43 @@ function update_sequence_list(manager) {
       manager.block.querySelector(".sa_contr_seqs_dl"));
 }
 
+//FIXME_TLB
+function isArray(x) {
+    return x.constructor.toString().indexOf("Array") > -1;
+}
+
 function update_selected_spacing(manager) {
   var slogo_out, desc, seqs_desc, lwidth;
   slogo_out = manager.block.querySelector(".sa_slogo_out");
   slogo_out.width = 0;
-  desc =  " g" + manager.spacing.bin + " o" + manager.spacing.orient;
-  seqs_desc = manager.primary.motif.id + " with " + manager.secondary.motif.id + desc;
+  desc =  "_gap_" + manager.spacing.bin + "_orientation_" + manager.spacing.orient;
+  seqs_desc = manager.primary.motif.id + "_with_" + manager.secondary.motif.id + desc;
+  var shift = manager.secondary.motif.ltrim;
   make_pwm_logo(slogo_out, manager.block.querySelector(".sa_slogo_out_meme"),
       manager.block.querySelector(".sa_slogo_out_eps"),
       manager.spacing.inferred_pwm, false,
-      manager.secondary.motif.id + " near " + manager.primary.motif.id + desc);
+      manager.secondary.motif.id + "_near_" + manager.primary.motif.id + desc, shift);
   lwidth = 0;
   lwidth = make_pwm_logo(manager.block.querySelector(".sa_align_up_pos"),
       manager.block.querySelector(".sa_align_up_pos_meme"),
       manager.block.querySelector(".sa_align_up_pos_eps"),
       manager.spacing.alignment_pwm[SpamoQuadGraph.SAME_LEFT], true,
-      "alignseqs up+ " + seqs_desc);
+      "alignseqs_up+_" + seqs_desc, 0);
   lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_up_neg"),
       manager.block.querySelector(".sa_align_up_neg_meme"),
       manager.block.querySelector(".sa_align_up_neg_eps"),
       manager.spacing.alignment_pwm[SpamoQuadGraph.OPPOSITE_LEFT], true,
-      "alignseqs up- " + seqs_desc), lwidth);
+      "alignseqs_up-_" + seqs_desc, 0), lwidth);
   lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_dn_pos"),
       manager.block.querySelector(".sa_align_dn_pos_meme"),
       manager.block.querySelector(".sa_align_dn_pos_eps"),
       manager.spacing.alignment_pwm[SpamoQuadGraph.SAME_RIGHT], true,
-      "alignseqs dn+ " + seqs_desc), lwidth);
+      "alignseqs_dn+_" + seqs_desc, 0), lwidth);
   lwidth = Math.max(make_pwm_logo(manager.block.querySelector(".sa_align_dn_neg"),
       manager.block.querySelector(".sa_align_dn_neg_meme"),
       manager.block.querySelector(".sa_align_dn_neg_eps"),
       manager.spacing.alignment_pwm[SpamoQuadGraph.OPPOSITE_RIGHT], true,
-      "alignseqs dn- " + seqs_desc), lwidth);
+      "alignseqs_dn-_" + seqs_desc, 0), lwidth);
   manager.block.querySelector(".sa_align_scroll").style.width = lwidth + "px";
   var scroller = manager.block.querySelector(".sa_align_scrollbox");
   var scroll = Math.max(scroller.scrollWidth - scroller.offsetWidth, 0) / 2;
@@ -524,7 +536,8 @@ function update_selected_secondary(manager) {
   name = manager.block.querySelector(".sa_name");
   name.innerHTML = "";
   name.appendChild(make_name(manager.secondary.motif));
-  _set_text(manager.block.querySelector(".sa_cluster"), manager.secondary.cluster.motif.id);
+  //_set_text(manager.block.querySelector(".sa_cluster"), manager.secondary.cluster.motif.id);
+  _set_text(manager.block.querySelector(".sa_cluster"), make_name_txt(manager.secondary.cluster.motif));
   _set_text(manager.block.querySelector(".sa_evalue"), (best_sp.pvalue * manager.nmotifs).toExponential(2));
   _set_text(manager.block.querySelector(".sa_gap"), best_sp.bin);
   _set_text(manager.block.querySelector(".sa_orient"), orient_desc[best_sp.orient]);

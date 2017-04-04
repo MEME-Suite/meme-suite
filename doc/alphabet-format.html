@@ -73,9 +73,9 @@
     the MEME Suite. Note that everything after the "#" character anywhere
     on the line is treated as a comment (ignored) by the MEME Suite.</p>
     <ol>
-      <li><a href="#standard_DNA">Standard DNA alphabet specification</a></li>
-      <li><a href="#standard_protein">Standard protein alphabet specification</a></li>
-      <li><a href="#custom_DNA">RNA alphabet</a>
+      <li><a href="#standard_DNA">Standard DNA alphabet</a></li>
+      <li><a href="#standard_RNA">Standard RNA alphabet</a>
+      <li><a href="#standard_protein">Standard protein alphabet</a></li>
       <li><a href="#custom_DNA">DNA with covalent modifications alphabet</a>
     </ol>
 
@@ -84,8 +84,8 @@
       <p>The alphabet definition contains the following sections:</p>
       <ol>
         <li><a href="#spec_header">Header</a></li>
-        <li><a href="#spec_core">Core symbols</a></li>
-        <li><a href="#spec_ambig">Ambiguous symbols</a></li>
+        <li><a href="#spec_core">Core Symbols</a></li>
+        <li><a href="#spec_ambig">Ambiguous Symbols and Aliases</a></li>
       </ol>
 
       <h4 id="spec_header">Header</h4>
@@ -142,8 +142,7 @@
         <a href="#spec_adv_sym">name and color</a> for each symbol.</p>
       </div>
 
-
-      <h4 id="spec_ambig">Ambiguous Symbols</h4>
+      <h4 id="spec_ambig">Ambiguous Symbols and Aliases</h4>
       <div class="indent">
         <p>The ambiguous symbols of an alphabet are listed after all the core
         symbols have been defined. An ambiguous symbol will have the symbol
@@ -154,16 +153,24 @@
         <div class="example">
           N = ACGT
         </div>
+        <p>If there is a <b>single</b> core symbol on the right of
+	an ambigous symbol definition, the symbol is considered to be an <b>alias</b>
+	for the core symbol on the left.
+        <p>For example you can defined the symbol 'U' to be an alias for 'T'
+        as follows:</p>
+        <div class="example">
+          U = T		# (U is an alias for T)
+        </div>
         <p>As with the core symbols you can also specify a
-        <a href="#spec_adv_sym">name and color</a> for each ambiguous symbol.</p>
-        <p>How ambiguous symbols are handled differs for each
+        <a href="#spec_adv_sym">name and color</a> for each ambiguous and alias symbol.</p>
+        <p>How ambiguous symbols and aliases are handled differs for each
         of the programs in the MEME Suite.  See the specific documentation
-        for each program for how they treat ambiguous symbols.
+        for each program for how they treat ambiguous symbols.</p>
       </div>
+
     </div>
 
-
-    <h3>Additional Information</h3>
+    <h3 id="additional">Additional Information</h3>
     <div class="indent">
 
       <h4 id="allowed_chars">Allowed Symbol Characters</h4>
@@ -301,7 +308,7 @@
 
     <h3>Examples</h3>
     <div class="indent">
-      <h4 id="standard_DNA">1) DNA alphabet</h4>
+      <h4 id="standard_DNA">1) Standard DNA alphabet</h4>
       <div class="indent">
       <textarea rows="19" cols="100" readonly>
 ALPHABET "DNA" DNA-LIKE
@@ -326,7 +333,37 @@ N = ACGT # wildcard symbol
 X = ACGT # alias for wildcard symbol</textarea>
     </div>
 
-    <h4 id="standard_protein">2) Protein alphabet</h4>
+    <h4 id="standard_RNA">3) Standard RNA Alphabet</h4>
+    <div class="indent">
+
+<textarea rows="21" cols="100" readonly>
+ALPHABET "RNA" RNA-LIKE
+
+# This alphabet will accept "T" in place of "U"
+# in input sequences, but logos will use "U".
+
+# Core symbols
+A "Adenine" CC0000 
+C "Cytosine" 0000CC 
+U "Uracil" 008000
+G "Guanine" FFB300
+
+# Ambiguous symbols
+T = U   # (permit T in input sequences)
+R = AG
+Y = CU
+K = GU
+M = AC
+S = CG
+W = AU
+B = CGU
+D = GAU
+H = ACU
+V = ACG
+N = ACGU # wildcard symbol</textarea>
+    </div>
+
+    <h4 id="standard_protein">2) Standard Protein alphabet</h4>
     <div class="indent">
 <textarea rows="31" cols="100" readonly>
 ALPHABET "Protein" PROTEIN-LIKE
@@ -362,36 +399,6 @@ Z = QE
 J = LI
 #X = ARNDCEQGHILKMFPSTWYVUO # wildcard symbol including U and O
 X = ARNDCEQGHILKMFPSTWYV # wildcard symbol omitting U and O</textarea>
-    </div>
-
-    <h4 id="RNA">3) RNA Alphabet</h4>
-    <div class="indent">
-
-<textarea rows="21" cols="100" readonly>
-ALPHABET "RNA" RNA-LIKE
-
-# This alphabet will accept "T" in place of "U"
-# in input sequences, but logos will use "U".
-
-# Core symbols
-A "Adenine" CC0000 
-C "Cytosine" 0000CC 
-U "Uracil" 008000
-G "Guanine" FFB300
-
-# Ambiguous symbols
-T = U   # (permit T in input sequences)
-R = AG
-Y = CU
-K = GU
-M = AC
-S = CG
-W = AU
-B = CGU
-D = GAU
-H = ACU
-V = ACG
-N = ACGU # wildcard symbol</textarea>
     </div>
 
     <h4 id="custom_DNA">4) DNA with covalent modifications alphabet</h4>

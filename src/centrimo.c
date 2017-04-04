@@ -268,10 +268,10 @@ static void usage(char *format, ...) {
     "     --o <output dir>         output directory; default: 'centrimo_out'\n"
     "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n"
     "     --neg <fasta file>       plot motif distributions in this set as well\n"
-    "                               and compare enrichment of the best regions\n"
-    "                               in the <sequence file> (positive sequences) with\n"
-    "                               the same regions in these sequences\n"
-    "                               (negative sequences) using Fisher's exact test\n"
+    "                               in the <sequence file> (positive sequences)\n"
+    "     --disc                   use Fisher's exact test instead of the\n"
+    "                               binomial test to compare the control and\n"
+    "                               the treatment (requires --neg <fasta file>)\n"
     "     --xalph <alph file>     Name of the file containing a custom alphabet,\n"
     "                              which specifies that motifs should be converted;\n"
     "     --bfile <background>    background frequency model for PWMs;\n"
@@ -312,9 +312,6 @@ static void usage(char *format, ...) {
     "                               default: no descriptionn\n"
     "     --noseq                  do not store sequence IDs in HTML output;\n"
     "                               default: IDs are stored in the HTML output\n"
-    "     --disc                   use Fisher's exact test instead of the\n"
-    "                               binomial test to compare the control and\n"
-    "                               the treatment (requires --neg <fasta file>)\n"
     "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
     "                               default: %d\n"
     "     --version                print the version and exit\n"
@@ -857,6 +854,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_args_prop(json, "cmd", argc, argv);
   jsonwr_property(json, "options");
   jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "bfile", options->bg_source);
   jsonwr_dbl_prop(json, "motif-pseudo", options->pseudocount);
   jsonwr_dbl_prop(json, "score", options->score_thresh);
   jsonwr_bool_prop(json, "optimize_score", options->optimize_score);
@@ -950,6 +948,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   jsonwr_lng_prop(json, "db", stats->db->id);
   jsonwr_str_prop(json, "id", scan_separately ? get_motif_st_id(motif) : get_motif_id(motif));
   if (*(get_motif_id2(motif))) jsonwr_str_prop(json, "alt", get_motif_id2(motif));
+  if (get_motif_consensus(motif)) jsonwr_str_prop(json, "consensus", get_motif_consensus(motif));
   mlen = get_motif_length(motif);
   jsonwr_lng_prop(json, "len", mlen);
   jsonwr_log10num_prop(json, "motif_evalue", get_motif_log_evalue(motif), 1);
@@ -1067,12 +1066,13 @@ static FILE* start_centrimo_sites(CENTRIMO_OPTIONS_T *options) {
 static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
   char *file_path;
   FILE *text_file;
-// open centrimo text file
+  // open centrimo text file
   file_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
   text_file = fopen(file_path, "w");
   free(file_path);
   fputs("# WARNING: this file is not sorted!\n"
       "# db\tid                         alt\t"
+      "consensus\t"
       " E-value\tadj_p-value\tlog_adj_p-value\t"
       "bin_location\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\t"
       "p_success\t p-value\tmult_tests", text_file);
@@ -1113,7 +1113,8 @@ static void output_centrimo_text(FILE* text_file, bool scan_separately,
   pad = 30 - strlen(get_id(motif)) - 1;
   if (pad < 0) pad = 0;
   char *alt = get_motif_id2(motif);
-  fprintf(text_file, "%s %*s\t", get_id(motif), pad, alt[0] ? alt : get_motif_id(motif));
+  fprintf(text_file, "%s %*s\t%s\t", get_id(motif), pad, alt[0] ? alt : get_motif_id(motif),
+    get_motif_consensus(motif));
   // write the best window E-value
   print_log_value(text_file, window->log_adj_pvalue + log_motifN, 1);
   fputs("\t", text_file);
@@ -1189,9 +1190,9 @@ static void read_sequences(ALPH_T *alph, char *seq_file_name,
 /*************************************************************************
  * Read a motif database
  *************************************************************************/
-static MOTIF_DB_T* read_motifs(int id, char* motif_source,
-    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T *alph, 
-    bool scan_separately) {
+static MOTIF_DB_T* read_motifs(CENTRIMO_OPTIONS_T *options, int id,
+    char* motif_source, ARRAY_T** bg) 
+{
   // vars
   int read_motifs, i;
   MOTIF_DB_T* motifdb;
@@ -1200,24 +1201,36 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source,
   ARRAYLST_T *motifs;
   RBTREE_T *seen;
   ALPH_T *db_alph;
-  // open the motif file for reading
+
+  // Load the motifs and the background.
   mread = mread_create(motif_source, OPEN_MFILE);
-  mread_set_pseudocount(mread, pseudocount);
-  if (!alph_equal(alph, mread_get_alphabet(mread))) {
-    mread_set_conversion(mread, alph, *bg);
-  } else {
-    // determine background to use
-    if (*bg != NULL) mread_set_background(mread, *bg);
-    else mread_set_bg_source(mread, "--motif--");
+  mread_set_pseudocount(mread, options->pseudocount);
+  if (id == 0) { 			// Get background first time only
+    if (options->bg_source) {           // background from file or motifs or uniform
+      mread_set_bg_source(mread, options->bg_source);
+      *bg = mread_get_background(mread);
+      options->bg_source = mread_get_other_bg_src(mread);
+    } else {				// background from sequences
+      *bg = calc_bg_from_file(options->alphabet, options->seq_source, false);
+      mread_set_background(mread, *bg);
+      options->bg_source = strdup("--sequences--");
+    }
+  } else {				// Use previously read background.
+    mread_set_background(mread, *bg);
   }
+
+  if (!alph_equal(options->alphabet, mread_get_alphabet(mread))) {
+    mread_set_conversion(mread, options->alphabet, *bg);
+  }
+
   // load motifs
   read_motifs = 0;
-  if (rbtree_size(selected) > 0) {
+  if (rbtree_size(options->selected_motifs) > 0) {
     motifs = arraylst_create();
     while (mread_has_motif(mread)) {
       motif = mread_next_motif(mread);
       read_motifs++;
-      if (rbtree_find(selected, get_motif_id(motif))) {
+      if (rbtree_find(options->selected_motifs, get_motif_id(motif))) {
         arraylst_add(motif, motifs);
       } else {
         DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s (not selected).\n",
@@ -1243,13 +1256,13 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source,
   rbtree_destroy(seen);
 
   // Add reverse complements if scanning strands separately
-  if (scan_separately) add_reverse_complements(motifs);
+  if (options->scan_separately) add_reverse_complements(motifs);
 
   arraylst_fit(motifs);
   if (read_motifs > 0) {
     // check the alphabet
-    if (!alph_equal(alph, get_motif_alph((MOTIF_T*)arraylst_peek(motifs)))) {
-      die("Expected %s alphabet motifs\n", alph_name(alph));
+    if (!alph_equal(options->alphabet, get_motif_alph((MOTIF_T*)arraylst_peek(motifs)))) {
+      die("Expected %s alphabet motifs\n", alph_name(options->alphabet));
     }
     // get the background
     if (*bg == NULL) *bg = mread_get_background(mread);
@@ -1770,9 +1783,10 @@ void end_centrimo_text(FILE *text_file, bool neg_sequences) {
   fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
       "# db:\tThe name of the database (file name) that contains the motif.\n"
       "# id:\tA name for the motif that is unique in the motif database file.\n"
-      "# alt:\tAn alternate name of the motif that may be provided \n"
+      "# alt:\tAn alternate name of the motif that may be provided\n"
       "#\tin the motif database file.\n"
-      "# E-value:\tThe expected number motifs that would have least one \n"
+      "# consensus:\tA consensus sequence computed from the motif.\n"
+      "# E-value:\tThe expected number motifs that would have least one.\n"
       "#\tregion as enriched for best matches to the motif as the reported region.\n"
       "#\tThe E-value is the p-value multiplied by the number of motifs in the\n"
       "#\tinput database(s).\n"
@@ -1892,18 +1906,6 @@ int main(int argc, char *argv[]) {
 
   // calculate the background (if not provided)
   bg_freqs = NULL;
-  if (!options.bg_source) {
-    bg_freqs = calc_bg_from_file(options.alphabet, options.seq_source, false);
-  } else {
-    if (strcmp("--nrdb--", options.bg_source) == 0) {
-      bg_freqs = get_nrdb_frequencies(options.alphabet, NULL);
-    } else if (strcmp("--uniform--", options.bg_source) == 0) {
-      bg_freqs = get_uniform_frequencies(options.alphabet, NULL);
-    } else if (strcmp("--motif--", options.bg_source) != 0 &&
-        strcmp("motif-file", options.bg_source) != 0) {
-      bg_freqs = get_file_frequencies(options.alphabet, options.bg_source);
-    }
-  }
 
   // load the positive sequences
   DEBUG_MSG(NORMAL_VERBOSE, "Loading sequences.\n");
@@ -1926,8 +1928,7 @@ int main(int argc, char *argv[]) {
   for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
     char* db_source;
     db_source = (char*) arraylst_get(i, options.motif_sources);
-    dbs[i] = read_motifs(i, db_source, &bg_freqs, 
-        options.pseudocount, options.selected_motifs, options.alphabet, options.scan_separately);
+    dbs[i] = read_motifs(&options, i, db_source, &bg_freqs);
     motifN += arraylst_size(dbs[i]->motifs);
   }
   // convert the evalue threshold into a pvalue threshold

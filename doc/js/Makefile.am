@@ -28,7 +28,8 @@ NORMAL_FILES = \
   menu-data.js \
   menu.js \
   menu-path.js \
-  shared-doc.js
+  shared-doc.js \
+  simple-shared-doc.js
 
 # Included in distribution, but not installed.
 IN_FILES = \
@@ -41,10 +42,8 @@ BUILT_FILES = \
 
 BUILT_SOURCES = $(BUILT_FILES)
 
-if ! WEBSITE
 docjsdir = $(prefix)/share/doc/js
 docjs_DATA =  $(NORMAL_FILES) $(BUILT_FILES) $(SYMLINK_FILES)
-endif
 
 CLEANFILES = $(BUILT_FILES) 
 EXTRA_DIST = $(NORMAL_FILES) $(IN_FILES) $(SYMLINK_FILES)

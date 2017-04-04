@@ -151,9 +151,8 @@ sub _handle_translate {
 }
 
 sub _handle_background {
-  my ($info, $from, $file, @probs) = @_;
+  my ($info, $from, @probs) = @_;
   $info->{bg_source} = $from;
-  $info->{bg_file} = $file;
   $info->{bg_freqs} = [@probs];
 }
 
@@ -208,8 +207,11 @@ sub _handle_motif {
     $best_r = $alph->rc_seq($best_f); 
   }
   # create a motif object
+  $alt = "-" unless (defined $alt);	# Make sure "alt" is defined.
   my $motif = {
     db => $db,
+    id => $id,
+    alt => $alt,
     bad => $bad,
     len => $len,
     best_f => $best_f,
@@ -516,18 +518,47 @@ sub write_text {
   } elsif ($data->{strand_handling} eq 'norc') {
     print $fh "\tReverse complement strands are not scored.\n\n";
   }
+  # get the maximum widths for the ID and ALT_ID
+  my $m_width = 5;
+  my $id_width = 2;
+  my $alt_id_width = 6;
+  my $w_width = 5;
+  my $bpm_width = 19;
+  for (my $j = 0; $j < scalar(@{$data->{motifs}}); $j++) {
+    my $motif = $data->{motifs}->[$j];
+    if (defined $motif->{id} && length($motif->{id}) > $id_width) { $id_width = length($motif->{id}); }
+    if (defined $motif->{alt} && length($motif->{alt}) > $alt_id_width) { $alt_id_width = length($motif->{alt}); }
+  }
+      
   # print info on the motifs
   for (my $i = 0; $i < scalar(@{$data->{motif_dbs}}); $i++) {
     my $motifdb = $data->{motif_dbs}->[$i];
     print $fh "\tMOTIFS $motifdb->{name} ($motif_alph_name)\n";
-    print $fh "\tMOTIF WIDTH BEST POSSIBLE MATCH\n";
-    print $fh "\t----- ----- -------------------\n";
+    #print $fh "\tMOTIF WIDTH BEST POSSIBLE MATCH\n";
+    printf $fh "\t%-*s %-*s %-*s %-*s %-*s\n", 
+      $m_width, "MOTIF", 
+      $id_width, "ID", 
+      $alt_id_width, "ALT ID", 
+      $w_width, "WIDTH",
+      $bpm_width, "BEST POSSIBLE MATCH";
+    printf $fh "\t%s %s %s %s %s\n", 
+      '-' x $m_width,
+      '-' x $id_width,
+      '-' x $alt_id_width,
+      '-' x $w_width,
+      '-' x $bpm_width;
     for (my $j = 0; $j < scalar(@{$data->{motifs}}); $j++) {
       my $motif = $data->{motifs}->[$j];
       # skip over motifs not for this database
       next if $motif->{db} != $i;
       next if ($motif->{bad} && $data->{remove_correlated});
-      printf $fh "\t%3d   %3d   %s\n", ($j + 1), $motif->{len}, $motif->{best_f};
+      #printf $fh "\t%3d   %3d   %s\n", ($j + 1), $motif->{len}, $motif->{best_f};
+      printf $fh "\t%*d %-*s %-*s %*d %-s\n", 
+        $m_width, ($j + 1), 
+        $id_width, $motif->{id}, 
+        $alt_id_width, $motif->{alt}, 
+        $w_width, $motif->{len},
+        $motif->{best_f};
     }
     print $fh "\n";
   }
@@ -597,7 +628,7 @@ sub write_text {
   }
   # print background frequencies
   if ($data->{bg_source} ne 'sequence') {
-    printf $fh "\tRandom model letter frequencies (from %s):", ($data->{bg_source} eq 'file' ? $data->{bg_file} : "non-redundant database");
+    printf $fh "\tRandom model letter frequencies (from %s):", $data->{bg_source} eq "--nrdb--" ? "non-redundant database" : $data->{bg_source};
     for (my $i = 0, my $pcol = 80; $i < $alph->size_core(); $i++) {
       $pcol += 8;
       if ($pcol >= 80) {

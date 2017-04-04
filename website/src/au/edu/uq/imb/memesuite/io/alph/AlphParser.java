@@ -24,6 +24,7 @@ public class AlphParser {
   private static final Pattern COLOUR_RE = Pattern.compile(COLOUR_RX);
   private static final Pattern SYMBOL_RE = Pattern.compile(SYMBOL_RX);
   private static final Pattern SYMBOLS_RE = Pattern.compile(SYMBOL_RX + "+");
+  private static final Pattern STARS_RE = Pattern.compile("\\s*\\**\\s*");
   private static final Pattern HEADER_RE = Pattern.compile("^\\s*ALPHABET(?:\\s+v1)?(?:\\s+" + NAME_RX + ")?(?:\\s+(RNA|DNA|PROTEIN)-LIKE)?\\s*$");
   private static final Pattern CORE_SINGLE_RE = Pattern.compile("^\\s*" + CORE_RX + "\\s*$");
   private static final Pattern CORE_PAIR_RE = Pattern.compile("^\\s*" + CORE_RX + "\\s*~\\s*" + CORE_RX + "\\s*$");
@@ -275,7 +276,9 @@ public class AlphParser {
     lineNo++;
     line = stripComments(line);
     if ("".equals(line)) return;
-    if ((m = HEADER_RE.matcher(line)).matches()) {
+    if ((m = STARS_RE.matcher(line)).matches()) {
+      return;
+    } else if ((m = HEADER_RE.matcher(line)).matches()) {
       parseHeader(parseNameOrError(m.group(1)), m.group(2));
     } else if ((m = CORE_PAIR_RE.matcher(line)).matches()) {
       parseSymbol(m.group(1), parseNameOrError(m.group(2)), m.group(3), m.group(4), null, null);

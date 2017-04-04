@@ -130,7 +130,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
-    "     --bgfile <background> (default from NR sequence database)\n"
+    "     --bgfile <background file> (DNA and protein use NRDB by default)\n"
     "     --max-stored-scores <int> (default=100000)\n"
     "     --max-strand\n"
     "     --motif <id> (default=all)\n"
@@ -151,7 +151,8 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "\n"
     "   When scanning with a single motif use \'-\' for <sequence file> to\n"
     "     read the database from standard input.\n"
-    "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
+    "   Use \'--bgfile --motif--\' to read the background from the motif file.\n"
+    "   Use \'--bgfile --uniform--\' to use a uniform background.\n"
     "\n";
 
   int option_index = 0;
@@ -355,6 +356,7 @@ static void fimo_read_motifs(
   *motifs = mread_load(mread, NULL);
   options->alphabet = alph_hold(mread_get_alphabet(mread));
   *bg_freqs = mread_get_background(mread);
+  options->bg_filename = mread_get_other_bg_src(mread);
   mread_destroy(mread);
 
   // Check that we got back some motifs
@@ -544,9 +546,6 @@ static long fimo_score_sequence(
     myfree(psp_seq_name);
 
   }
-
-  // Get at the motif name without any strand indicator.
-  char* bare_motif_id = get_motif_id(motif);
 
   // Create a scanned_sequence record and record it in pattern.
   SCANNED_SEQUENCE_T* scanned_seq = 
@@ -798,6 +797,7 @@ static void fimo_score_each_motif(
     MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
     char* motif_id = get_motif_st_id(motif);
     char* bare_motif_id = get_motif_id(motif);
+    char* bare_motif_id2 = get_motif_id2(motif);
     int motif_length = get_motif_length(motif);
 
     // Is this a selected motif?
@@ -852,7 +852,7 @@ static void fimo_score_each_motif(
     //if (first_motif) *num_scanned_sequences = 0;
 
     // Create cisml pattern for this motif.
-    PATTERN_T* pattern = allocate_pattern(bare_motif_id, bare_motif_id);
+    PATTERN_T* pattern = allocate_pattern(bare_motif_id, bare_motif_id2);
     if (!options.text_only) {
       add_cisml_pattern(cisml, pattern);
       set_pattern_max_stored_matches(pattern, options.max_stored_scores);
@@ -943,7 +943,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Create cisml data structure for recording results
-  CISML_T *cisml = allocate_cisml("fimo", options.meme_filename, options.seq_filename);
+  CISML_T *cisml = allocate_cisml("fimo", options.command_line, options.meme_filename, options.seq_filename);
   if (options.threshold_type == PV_THRESH) {
     set_cisml_site_pvalue_cutoff(cisml, options.output_threshold);
   }

@@ -30,7 +30,7 @@
     <when>Wed Jul 20 14:46:09 PDT 2016</when>
   </model>
   <motifs>
-    <motif id="m01" seq="ACRCCC" length="6" nsites="71" p="63" n="11" pvalue="1.7e-012" evalue="2.9e-008" unerased_evalue="2.9e-008">
+    <motif id="m01" alt="DREME-1" seq="ACRCCC" length="6" nsites="71" p="63" n="11" pvalue="1.7e-012" evalue="2.9e-008" unerased_evalue="2.9e-008">
       <pos A="1.000000" C="0.000000" G="0.000000" T="0.000000"/>
       <pos A="0.000000" C="1.000000" G="0.000000" T="0.000000"/>
       <pos A="0.661972" C="0.000000" G="0.338028" T="0.000000"/>
@@ -40,7 +40,7 @@
       <match seq="ACACCC" p="42" n="9" pvalue="2.6e-007" evalue="4.6e-003"/>
       <match seq="ACGCCC" p="23" n="2" pvalue="4.9e-006" evalue="8.7e-002"/>
     </motif>
-    <motif id="m02" seq="TTATCW" length="6" nsites="56" p="51" n="7" pvalue="4.0e-011" evalue="6.8e-007" unerased_evalue="6.8e-007">
+    <motif id="m02" alt="DREME-2" seq="TTATCW" length="6" nsites="56" p="51" n="7" pvalue="4.0e-011" evalue="6.8e-007" unerased_evalue="6.8e-007">
       <pos A="0.000000" C="0.000000" G="0.000000" T="1.000000"/>
       <pos A="0.000000" C="0.000000" G="0.000000" T="1.000000"/>
       <pos A="1.000000" C="0.000000" G="0.000000" T="0.000000"/>

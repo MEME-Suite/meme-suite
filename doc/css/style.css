@@ -317,6 +317,23 @@ div.meme {
   display: inline;
 }
 
+.tut.blurb .sample_output {
+  display: inline;
+}
+.tut.blurb .manual_link {
+  display: inline;
+}
+
+.tut.blurb {
+  font-size: 16px;
+  font-family: inherit;
+  color: inherit;
+}
+
+.tut.blurb footer {
+  display: inline;
+}
+
 .man.blurb .sample_output {
   display: inline;
 }

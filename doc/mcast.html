@@ -70,7 +70,7 @@
 	missing from the MCAST output, even though they would have satisfied
 	the user-specified <i>p</i>-value or <i>q</i>-value threshold.</p>
 
-	<p>MCAST can make use of position specific priors (PSPs) to improve its
+	<p>MCAST can make use of position-specific priors (PSPs) to improve its
 	identification of true motif occurrences. To take advantage of PSPs in
 	MCAST you use must provide two command line options. The
 	<span class="popt">--psp</span> option is used to set the name of a
@@ -115,9 +115,10 @@
       <div class="indent">
 	<h4>Motifs</h4>
 	<div class="indent">
-	  <p>A file containing <a href="meme-format.html">MEME formatted motifs</a>.
+	  <p>A file containing DNA motifs in <a href="meme-format.html">MEME formatted</a>.
 	  Outputs from MEME and DREME are supported, as well as Minimal MEME
-	  Format. You can convert many other motif formats to MEME format
+	  Format. You can also input DNA motifs in TRANSFAC format if you 
+	  specify the <code>--transfac</code>.  You can convert many other motif formats to MEME format
 	  using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
 	  available with the MEME Suite.  Input motifs that are likely to appear in the
 	  sequences.</p>
@@ -137,19 +138,20 @@
 	<span class="popt">--o</span> or <span class="popt">--oc</span> options)
 	The directory will contain:</p>
 	<ul>
-	  <li>A file named <code>mcast.xml</code> describing the inputs to MCAST
-	  in XML format</li>
-	  <li>A file named <code>cisml.xml</code> reporting the matches in XML
-	  format using the <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
-	  schema</li>
-	  <li>A file named <a href="#html_out"><code>mcast.html</code></a>
-	  reporting the matches in HTML format</li>
-	  <li>A file named <a href="#txt_out"><code>mcast.txt</code></a>
-	  reporting the matches in tab-delimited format</li>
-	  <li>A file named <code>mcast.gff</code> reporting the matches in
-	  <a href="http://www.sanger.ac.uk/resources/software/gff/">GFF format</a></li>
+	  <li>A file named <a href=examples/mcast_example_output_files/mcast.html><code>mcast.html</code></a>
+	  reporting the matches in HTML format (see details <a href="#html_out">here</a>)</li>
+	  <li>A file named <a href=examples/mcast_example_output_files/cisml.xml><code>cisml.xml</code></a>
+	  reporting the matches in XML
+	  format using the <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a> schema</li>
+	  <li>A file named <a href=examples/mcast_example_output_files/mcast.xml><code>mcast.xml</code></a> 
+	  describing the inputs to MCAST in XML format and referencing <code>cisml.xml</code></li>
+	  <li>A file named <a href=examples/mcast_example_output_files/mcast.txt><code>mcast.txt</code></a>
+	  reporting the matches in tab-delimited format
+	  (see details <a href="#txt_out"><code>here</code></a>)</li>
+	  <li>A file named <a href=examples/mcast_example_output_files/mcast.gff><code>mcast.gff</code></a> 
+	  reporting the matches in <a href="http://gmod.org/wiki/GFF3">GFF3 format</a></li>
 	</ul>
-	<p>The score reported in the GFF output is 
+	<p>The score reported in the GFF3 output is 
 	<code>min(1000, -10*(log10(pvalue)))</code>.</p>
       </div>
       <h3>Options</h3>
@@ -175,17 +177,9 @@
 	      </td>
 	      <td>1.0</td>
 	    </tr>
-	    <tr>
-	      <td class="popt">--bgfile</td><td><span class="pdat">background file</span></td>
-	      <td>A file with background frequencies of letters. This expects a
-	      <a href="bfile-format.html">markov background model</a>.
-	      This also accepts special values like --nrdb-- which has the same
-	      effect as not supplying a background, --uniform-- which uses a
-	      uniform background and --motif-- which uses the background
-	      specified in the motif file.</td>
-	      <td>Uses frequencies embedded in the application from the
-	      non-redundant database.</td>
-	    </tr>
+            <script>
+              wropt("all-bg", {"ddash": true, "dna_only": true});
+            </script>
 	    <tr>
 	      <td class="popt">--hardmask</td><td></td>
 	      <td>
@@ -293,21 +287,21 @@
 	    </tr>
 	    <tr>
 	      <td class="popt">--psp</td><td><span class="popt">file</span></td>
-	      <td>File containing position specific priors (PSP) in
+	      <td>File containing position-specific priors (PSP) in
 	      <a href="meme.html#MEME-PSP">MEME PSP format</a>
 	      or 
 	      <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>.
 	      This file can be generated 
 	      using the <a href="create-priors.html">create-priors</a> utility.</td>
 	      </td>
-	      <td></td>
+	      <td>A uniform position-specific prior is used.</td>
 	    </tr>
 	    <tr>
 	      <td class="popt">--prior-dist</td><td><span class="popt">file</span></td>
 	      <td>File containing binned distribution of priors.
 	      This file can be generated 
 	      using the <a href="create-priors.html">create-priors</a> utility.</td>
-	      <td></td>
+	      <td>A uniform position-specific prior is used.</td>
 	    </tr>
 	    <tr>
 	      <td class="popt">--synth</td><td></td>
@@ -329,7 +323,7 @@
 	      <td>MCAST will assume that the motif file is in 
         <a href="transfac-format.html">TRANSFAC matrix format</a>.
 	      <td>MCAST assumes the motif file is in
-        <a href="meme-format.html">MEME format.</a>.
+        <a href="meme-format.html">MEME format</a>.
          </td>
 	    </tr>
             <script>wropt("all-verbosity", {"ddash": true});</script>

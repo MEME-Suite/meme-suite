@@ -21,7 +21,7 @@ DATAFILES = \
   fimo-priors.txt \
   fimo.txt \
   fimo.xml \
-  GCN4.meme \
+  GCN4.meme.txt \
   GCN4_YPD.fasta \
   GCN4_YPD-genomic.fasta \
   GCN4_YPD-genomic.psp \

@@ -47,7 +47,7 @@
       <div class="indent">
 	<h4>GO Term Database</h4>
 	<div class="indent">
-	  <p>a collection of GO terms mapped to to the sequences in the scoring
+	  <p>A collection of GO terms mapped to to the sequences in the scoring
 	  file. Database are provided by the webservices and are formated using a
 	  simple tab separated values (tsv) format:<br /></p>
 	  <pre>"GO-term" "Sequence identifiers separated by tabs"</pre>
@@ -63,7 +63,7 @@
 
 	<h4>Scoring File</h4>
 	<div class="indent">
-	  <p>a XML file which contains for each motif the sequences and their
+	  <p>An XML file which contains for each motif the sequences and their
 	  score. The XML file uses the 
 	  <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
 	  schema. When scoring data is available for multiple related species GOMo
@@ -73,9 +73,9 @@
 	  <p>
 	  Scoring files may easily be created using the AMA utility
 	  that is part of the downloadable MEME Suite.  A typical command to
-	  create a scoring file using AMA would be:</p>
+	  create a scoring file named "<code>ama_out/ama.xml</code>" using AMA would be:</p>
 	  <pre>
-	    <code>ama -oc ama_out -pvalues &lt;motif_file&gt; &lt;fasta_sequence_file&gt; &lt;background_file&gt; </code>
+	    <code>ama ama_out -pvalues &lt;motif_file&gt; &lt;fasta_sequence_file&gt; &lt;background_file&gt;</code>
           </pre> 
 	  <p>By default GOMo uses the <i>p</i>-value given
           for each gene in the CisML file to rank the genes.  
@@ -91,12 +91,15 @@
 	Any existing output files in the directory will be overwritten. The
 	directory will contain:</p>
 	<ul>
-	  <li>An HTML file named <code>gomo.html</code> providing the results in a
-	  human-readable format.</li>
-	  <li>A TEXT file named <code>gomo.txt</code> providing the results in 
-	  a tab-separated values format.</li>
-	  <li>An XML file named <code>gomo.xml</code> providing the results in a
-	  machine-readable <a href="gomo-format.html">format</a>.</li>
+	  <li>An HTML file named 
+          <a href=examples/gomo_example_output_files/gomo.html><code>gomo.html</code></a> 
+	  providing the results in a human-readable format.</li>
+	  <li>A TEXT file named 
+          <a href=examples/gomo_example_output_files/gomo.txt><code>gomo.txt</code></a> 
+          providing the results in a tab-separated values format.</li>
+	  <li>An XML file named 
+          <a href=examples/gomo_example_output_files/gomo.xml><code>gomo.xml</code></a> 
+          providing the results in a machine-readable <a href="gomo-format.html">"GOMo format"</a>.</li>
 	</ul>
 	<p>The default output directory can be overridden using the
 	<span class="popt">--o</span> or <span class="popt">--oc</span> options
@@ -134,8 +137,8 @@
 	    </tr>
 	    <tr>
 	      <td class="popt">--motifs</td><td><span class="pdat">motifs</span></td>
-	      <td>Path to the optional motif file in MEME format that was used to
-	      generate (all of the) scoring file(s).  The motifs in this
+	      <td>Path to the optional motif file in <a href=meme-format.html>MEME Motif Format</a> 
+	      that was used to generate (all of the) scoring file(s).  The motifs in this
               file will be used to generate sequence logos in the GOMo
               HTML output.</td>
 	      <td>No logos are displayed in the HTML output.</td>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="4.11.0" release="Thu Nov 19 15:56:10 2015 -0800">
-<command-line>/home/james/meme/src/mcast -oc results/mcast1 meme/meme.lex0.zoops common/lex0.s</command-line>
+<mcast version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
+<command-line>/Users/t.bailey/meme_hg/meme/src/mcast -oc results/mcast1 meme/meme.lex0.zoops.txt common/lex0.s</command-line>
 <sequence-data num-sequences="16" num-residues="3067" />
 <alphabet>nucleotide</alphabet>
-<motif name="1" width="20" best-possible-match="TACTGTATATATATACAGTA"/>
+<motif name="WACTGTATATATATACAGTW" width="20" best-possible-match="TACTGTATATATATACAGTA"/>
 <background source="non-redundant database">
 <value letter="A">0.282</value>
 <value letter="C">0.222</value>

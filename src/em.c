@@ -125,9 +125,9 @@ void em(
       int n = model->nsites_dis; // number of sites 
       printf("lambda= %8.6f (theta and obs)\n", model->lambda);
       printf("obs: \n");
-      print_theta(0, 1, n, model->obs, model->w, 0, "", dataset, stdout);  
+      print_theta(0, NULL, 1, n, model->obs, model->w, 0, "", dataset, stdout);  
       printf("freq: \n");
-      print_theta(0, 1, n, model->theta, model->w, 0, "", dataset, stdout);
+      print_theta(0, NULL, 1, n, model->theta, model->w, 0, "", dataset, stdout);
     }
 
     // see if EM has converged 

@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -77,14 +78,9 @@
             <td>When no alphabet is specified the sequence content is
               ignored.</td>
           </tr>
-          <tr>
-            <td class="popt">-alph</td><td><span class="pdat">filename</span></td>
-            <td>Specify the alphabet as <a href="alphabet-format.html">defined</a>
-              in the file <span class="pdat">filename</span>.
-              Incompatible with options -dna, -protein, or -rna.</td>
-            <td>When no alphabet is specified the sequence content is
-              ignored.</td>
-          </tr>
+          <script>
+              wropt("all-alph", {"ddash": false, "fasta-center": true});
+          </script>
           </tbody>
           <tbody>
           <tr>

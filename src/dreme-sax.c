@@ -760,23 +760,24 @@ static void end_ele_description(PS_T *ps) {
  *  unerased_evalue   the evalue of the motif without erasing (returned as log10)
  ****************************************************************************/
 static void start_ele_motif(PS_T *ps, const xmlChar **attrs) {
-  char *id, *seq;
+  char *id, *seq, *alt;
   int length;
   long nsites, p_hits, n_hits;
   double log10pvalue, log10evalue, log10uevalue;
 
-
-  char* names[9] = {"evalue", "id", "length", "n", "nsites", "p", "pvalue", 
+  char* names[10] = {"alt", "evalue", "id", "length", "n", "nsites", "p", "pvalue", 
     "seq", "unerased_evalue"};
-  int (*parsers[9])(char*, void*) = {ld_log10_ev, ld_str, ld_int, ld_long, 
+  int (*parsers[10])(char*, void*) = {ld_str, ld_log10_ev, ld_str, ld_int, ld_long, 
     ld_long, ld_long, ld_log10_pv, ld_str, ld_log10_ev};
-  void *data[9] = {&log10evalue, &id, &length, &n_hits, &nsites, &p_hits, 
+  void *data[10] = {&alt, &log10evalue, &id, &length, &n_hits, &nsites, &p_hits, 
     &log10pvalue, &seq, &log10uevalue};
-  BOOLEAN_T required[9] = {TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, 
+  BOOLEAN_T required[10] = {FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, 
     TRUE, TRUE};
-  BOOLEAN_T done[9];
+  BOOLEAN_T done[10];
 
-  parse_attributes(dreme_attr_parse_error, ps, "motif", attrs, 9, names, 
+  alt = "";
+
+  parse_attributes(dreme_attr_parse_error, ps, "motif", attrs, 10, names, 
       parsers, data, required, done);
 
   // copy the motif id so we can use it in any error messages
@@ -789,7 +790,7 @@ static void start_ele_motif(PS_T *ps, const xmlChar **attrs) {
   }
 
   if (ps->callbacks->start_motif && ps->state != PS_ERROR) {
-    ps->callbacks->start_motif(ps->user_data, id, seq, length, nsites, p_hits, 
+    ps->callbacks->start_motif(ps->user_data, id, alt, seq, length, nsites, p_hits, 
         n_hits, log10pvalue, log10evalue, log10uevalue);
   }
   dreme_push_es(ps, PS_IN_MATCH, ES_ANY);

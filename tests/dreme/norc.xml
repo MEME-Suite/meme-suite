@@ -30,7 +30,7 @@
     <when>Wed Jul 20 14:46:14 PDT 2016</when>
   </model>
   <motifs>
-    <motif id="m01" seq="WGATAA" length="6" nsites="34" p="32" n="3" pvalue="5.4e-008" evalue="1.3e-003" unerased_evalue="1.3e-003">
+    <motif id="m01" alt="DREME-1" seq="WGATAA" length="6" nsites="34" p="32" n="3" pvalue="5.4e-008" evalue="1.3e-003" unerased_evalue="1.3e-003">
       <pos A="0.676471" C="0.000000" G="0.000000" T="0.323529"/>
       <pos A="0.000000" C="0.000000" G="1.000000" T="0.000000"/>
       <pos A="1.000000" C="0.000000" G="0.000000" T="0.000000"/>
@@ -40,7 +40,7 @@
       <match seq="AGATAA" p="22" n="2" pvalue="9.8e-006" evalue="2.3e-001"/>
       <match seq="TGATAA" p="11" n="1" pvalue="2.8e-003" evalue="6.6e+001"/>
     </motif>
-    <motif id="m02" seq="GGGYGT" length="6" nsites="35" p="33" n="5" pvalue="6.0e-007" evalue="1.4e-002" unerased_evalue="1.4e-002">
+    <motif id="m02" alt="DREME-2" seq="GGGYGT" length="6" nsites="35" p="33" n="5" pvalue="6.0e-007" evalue="1.4e-002" unerased_evalue="1.4e-002">
       <pos A="0.000000" C="0.000000" G="1.000000" T="0.000000"/>
       <pos A="0.000000" C="0.000000" G="1.000000" T="0.000000"/>
       <pos A="0.000000" C="0.000000" G="1.000000" T="0.000000"/>

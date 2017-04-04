@@ -124,6 +124,7 @@ struct matched_element {
 struct cisml {
 
   char *program_name; // Required
+  char *command_line; // Required
   char *pattern_file; // Required
   char *sequence_file; // Required
 
@@ -167,17 +168,20 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern);
 **********************************************************************/
 CISML_T *allocate_cisml(
   const char *program_name,
+  const char *command_line,
   const char *pattern_file,
   const char *sequence_file
 ) {
 
   assert(program_name != NULL);
+  assert(command_line != NULL);
   assert(pattern_file != NULL);
   assert(sequence_file != NULL);
 
   // Allocate memory and initialze fields
   CISML_T* cisml = mm_malloc(sizeof(CISML_T));
   cisml->program_name = strdup(program_name);
+  cisml->command_line = strdup(command_line);
   cisml->pattern_file = strdup(pattern_file);
   cisml->sequence_file = strdup(sequence_file);
   cisml->background_file = NULL;
@@ -223,6 +227,7 @@ void free_cisml(CISML_T *cisml) {
   myfree(cisml->pattern_pvalue_cutoff);
   myfree(cisml->background_file);
   myfree(cisml->sequence_file);
+  myfree(cisml->command_line);
   myfree(cisml->pattern_file);
   myfree(cisml->program_name);
 
@@ -238,6 +243,16 @@ void free_cisml(CISML_T *cisml) {
 char *get_cisml_program_name(CISML_T *cisml) {
   assert(cisml != NULL);
   return cisml->program_name;
+}
+
+/**********************************************************************
+  get_cisml_command_line
+
+  Gets the command_line member in a cisml object.
+**********************************************************************/
+char *get_cisml_command_line(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return cisml->command_line;
 }
 
 /**********************************************************************
@@ -2933,11 +2948,14 @@ void print_cisml_multi_patterns(
 void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   STR_T *buffer;
 
-  char *sequence_filename = get_cisml_sequence_file(cisml);
-  char *pattern_filename = get_cisml_pattern_file(cisml);
   buffer = str_create(10);
 
   fprintf(out, "<parameters>\n");
+  fprintf(
+    out,
+    "<command-line>%s</command-line>\n",
+    xmlify(get_cisml_command_line(cisml), buffer, false)
+  );
   fprintf(
     out,
     "<pattern-file>%s</pattern-file>\n",
@@ -2946,7 +2964,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   fprintf(
     out,
     "<sequence-file>%s</sequence-file>\n",
-    xmlify(sequence_filename, buffer, false)
+    xmlify(get_cisml_sequence_file(cisml), buffer, false)
   );
   char *background_file = get_cisml_background_file(cisml);
   if (background_file != NULL) {
@@ -3498,6 +3516,12 @@ void cismlp_start_parameters(void* status) {
   CISMLP_T *data;
   data = (CISMLP_T*)status;
 }
+void cismlp_handle_command_line(void* status, char* command_line) {
+  // <status> <command line>
+  CISMLP_T *data;
+  data = (CISMLP_T*)status;
+  data->cisml->command_line = strdup(command_line);
+}
 void cismlp_handle_pattern_file(void* status, char* pattern_file) {
   // <status> <pattern file>
   CISMLP_T *data;
@@ -3683,6 +3707,7 @@ CISML_T* read_cisml(const char* cisml_filename) {
   callbacks.start_cis_element_search = cismlp_start_cis_element_search;
   callbacks.handle_program_name = cismlp_handle_program_name;
   callbacks.start_parameters = cismlp_start_parameters;
+  callbacks.handle_command_line = cismlp_handle_command_line;
   callbacks.handle_pattern_file = cismlp_handle_pattern_file;
   callbacks.handle_sequence_file = cismlp_handle_sequence_file;
   callbacks.handle_background_seq_file = cismlp_handle_background_seq_file;

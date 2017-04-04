@@ -37,7 +37,8 @@ var sort_table = {
     {"name": "Total Matches", "fn": sort_motif_total_sites, "pair": "evalue"},
     {"name": "Max Probability", "fn": sort_motif_probability, "pair": "evalue"},
     {"name": "ID", "fn": sort_motif_id, "pair": "evalue"},
-    {"name": "Name", "fn": sort_motif_alt, "pair": "evalue"},
+    {"name": "Alt ID", "fn": sort_motif_alt, "pair": "evalue"},
+    {"name": "Consensus", "fn": sort_motif_consensus, "pair": "evalue"},
   ],
   "region": [
     {"id": "evalue", "name": "<i>E</i>-value", "fn": sort_peak_evalue,
@@ -793,6 +794,7 @@ function post_load_setup() {
   toggle_class(tbl, "hide_db", !$("show_db").checked);
   toggle_class(tbl, "hide_id", !$("show_id").checked);
   toggle_class(tbl, "hide_name", !$("show_name").checked);
+  toggle_class(tbl, "hide_consensus", !$("show_consensus").checked);
   toggle_class(tbl, "hide_fisherpv", !$("show_fisherpv").checked);
   toggle_class(tbl, "hide_evalue", !$("show_evalue").checked);
   toggle_class(tbl, "hide_pvalue", !$("show_pvalue").checked);
@@ -842,6 +844,26 @@ function sort_motif_alt(m1, m2) {
     return sort_motif_evalue(m1, m2);
   } else {
     if (m1['alt']) {
+      return -1;
+    } else {
+      return 1;
+    }
+  }
+}
+
+/*
+ * sort_motif_consensus
+ *
+ * Takes 2 motif objects and compares them based on consensus.
+ */
+function sort_motif_consensus(m1, m2) {
+  var diff;
+  if (m1['consensus'] && m2['consensus']) {
+    diff = m1['consensus'].localeCompare(m2['consensus']);
+    if (diff != 0) return diff;
+    return sort_motif_evalue(m1, m2);
+  } else {
+    if (m1['consensus']) {
       return -1;
     } else {
       return 1;
@@ -1202,6 +1224,7 @@ function make_CEM_main_row(tbody, motif) {
   add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
   add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
   add_text_cell(row, motif['alt'], "col_name");
+  add_text_cell(row, motif['consensus'], "col_consensus");
   add_text_cell(row, evstr(peak, 'log_adj_pvalue'), 'col_evalue');
   if (data['options']['neg_sequences']) {
     add_text_cell(row, evstr(peak, 'fisher_log_adj_pvalue'), "col_fisherpv");

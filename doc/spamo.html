@@ -209,8 +209,10 @@
         <code>spamo_out</code>, which it creates if necessary. You can change the
         output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.</p> 
         
-        <p>The main output file is an HTML file named <code>spamo.html</code>, and it can be viewed
-        with a web browser. A tab-separated values (TSV) output file named <code>spamo.tsv</code> 
+        <p>The main output file is an HTML file named 
+        <a href=examples/spamo_example_output_files/spamo.html><code>spamo.html</code></a>, 
+	and it can be viewed with a web browser. A tab-separated values (TSV) output file named 
+        <a href=examples/spamo_example_output_files/spamo.tsv><code>spamo.tsv</code></a> 
         is also generated that contains a single line for each significant 
 	primary-secondary motif spacing. Detailed documentation
 	on the meanings of the columns in the is provided at the bottom of the TSV file.
@@ -467,13 +469,12 @@
             <td>The pseudocount added to loaded motifs.</td>
             <td>A pseudocount of 0.1 is added to loaded motifs.</td>
           </tr>
-          <tr>
-            <td class='popt'>-bgfile</td><td><span class="pdat">file</span></td>
-            <td>The file containing the background frequency information used in
-            applying pseudocounts.</td>
-            <td>The frequencies of bases in the sequences are used as a
-            background.</td>
-          </tr>
+	  <script>
+	    wropt("all-bg", {"ddash": false, "spamo": true, "sequences": true});
+	  </script>
+          <script>
+            wropt("all-xalph", {"ddash": false, "spamo": true, "nospan": true});
+          </script>
           <tr>
             <td class='popt'>-trim</td><td><span class="pdat">bits</span></td>
             <td>Trim the edges of motifs based on the information content. The
@@ -504,14 +505,6 @@
             option keeps it.</td>
             <td>The primary motif is excluded from the secondaries if the same
             file is used for the primary and secondary motifs.</td>
-          </tr>
-          <tr>
-            <td class='popt'>-xalph</td><td>&nbsp;</td>
-            <td>Convert the alphabet of the scondary motif databases to the
-              alphabet of the primary motif assuming the core symbols of the
-              secondary motif alphabet are a subset.</td>
-            <td>The primary motif alphabet must be identical to the secondary
-              motif alphabet.</td>
           </tr>
           <tr>
             <td class='popt'>-inc</td><td><span class="pdat">pattern</span></td>

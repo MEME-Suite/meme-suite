@@ -84,6 +84,8 @@ clean-ac:
 	rm -rf autom4te.cache
 
 test:
+	cp -f src/parallel/meme src/meme; \
+	cp -f src/parallel/momo src/momo; \
 	cd tests/scripts; $(MAKE) check
 
 # Do not include .hg directories in the distribution
@@ -97,7 +99,7 @@ dist-hook:
 
 Portfile: dist
 	sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
-	@sed -e 's/@SHA256@/$(sha256)/' \ 
+	@sed -e 's/@SHA256@/$(sha256)/' \
 	     -e 's/@ARCHIVE@/$(DIST_ARCHIVES)/' < etc/Portfile.in > Portfile
 	@mkdir -p ~/ports/science/memesuite
 	@cp Portfile ~/ports/science/memesuite

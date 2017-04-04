@@ -1,3 +1,6 @@
+#
+# dreme.test
+#
 use File::Which;
 my %paths;
 

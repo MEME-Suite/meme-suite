@@ -256,7 +256,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
-    main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
+    main.set("help", new HTMLSub[]{header.getHelp(), alphabet.getHelp(), motifs.getHelp(),
         sequences.getHelp(), background.getHelp(), jobDetails.getHelp(),
         universalOpts.getHelp(), submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());

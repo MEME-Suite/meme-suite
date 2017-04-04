@@ -249,12 +249,12 @@ sub end_motifs {
 }
 
 sub start_motif {
-  my ($info, $id, $seq, $len, $nsites, $p, $n, $pvalue, $evalue, $unerased_evalue) = @_;
+  my ($info, $id, $alt, $seq, $len, $nsites, $p, $n, $pvalue, $evalue, $unerased_evalue) = @_;
   my $wr = $info->{wr};
   $wr->start_object_value();
   $wr->num_prop("db", 0);
   $wr->str_prop("id", $seq);
-  $wr->str_prop("alt", "MEME");
+  $wr->str_prop("alt", $alt);
   $wr->num_prop("len", $len);
   $wr->num_prop("nsites", $nsites);
   $wr->str_prop("evalue", $evalue);

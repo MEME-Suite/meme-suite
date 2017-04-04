@@ -70,9 +70,16 @@
       <h3>Output</h3>
       <div class="indent">
         <p>MEME-ChIP runs each program in its analysis in a different folder 
-        in the output directory. A summary file (<tt>index.html</tt>) is created in 
-        the output directory which lists the top motifs found and links to the
-        results for each program.</p>
+        in the output directory. The main file, 
+        <a href=examples/memechip_example_output_files/meme-chip.html><code>meme-chip.html</code></a>, 
+        is an interactive HTML file, and it contains links to the other output files
+	produced by MEME-ChIP. A tab-separated values (TSV) file suitable
+	for parsing by scripts and viewing by Excel is also created 
+        (<a href=examples/memechip_example_output_files/summary.tsv><code>summary.tsv</code></a>),
+	as well as an associated file containing all the motifs identified by MEME-ChIP 
+        (<a href=examples/memechip_example_output_files/combined.meme><code>combined.meme</code></a>) 
+	in <a href=meme-format.html>MEME Motif Format</a>.
+        </p>
       </div>
       <h3>Options</h3>
       <div class="indent">
@@ -90,12 +97,6 @@
               wropt("all-o", {"dir": "memechip_out"});
               wropt("all-oc", {"dir": "memechip_out"});
             </script>
-            <tr>
-              <td class="popt">-index-name</td><td><span class="pdat">name</span></td>
-              <td>Set the file name for the output summary to <span class="pdat"
-              >name</span>.</td>
-              <td>The output summary is named <tt>index.html</tt>.</td>
-            </tr>
             <tr>
               <td class="popt">-db</td><td><span class="pdat">file</span></td>
               <td>Use <span class="pdat">file</span> containing a database of DNA
@@ -150,22 +151,21 @@
               <td>The standard DNA alphabet is used.
                   Motif databases retain their native alphabet.</td>
             </tr>
-            <tr>
-              <td class="popt">-[x]alph</td><td><span class="pdat">file</span></td>
-              <td>Use <span class="pdat">file</span> specifying the alphabet.
-                  The provided <span class="pdat">file</span> must conform to the
-                  <a href=custom-alphabet-spec.html>custom alphabet specification</a>.
-                  When <span class="popt">-xalph</span> is specified the motif databases
-                  are converted to the specified alphabet.</td>
-              <td>The standard DNA alphabet is used.
-                  Motif databases retain their native alphabet.</td>
-            </tr>
+              <script>
+		wropt("all-alph", {"ddash": false});
+		wropt("all-xalph", {"ddash": false});
+              </script>
             <tr>
               <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
-              <td>Use <span class="pdat">file</span> specifying background frequencies
-              with programs that support a background (MEME, Tomtom and CentriMo).</td>
-              <td>A background file is calculated from the input sequences and
-              passed to the programs which support it.</td>
+              <td>Pass the <span class="pdat">file</span> specifying a background
+	      model in <a href=bfile-format.html>Markov Background Model Format</a>
+              to programs that support a background model
+              (<a href=meme.html>MEME</a>, <a href=centrimo.html>CentriMo</a>, 
+              <a href=fimo.html>FIMO</a>, <a href=spamo.html>SpaMo</a> and 
+              <a href=tomtom.html>Tomtom</a>).  Consult the documentation for
+	      those programs for details on how they use the background model.</td>
+              <td>A background model is calculated from the input sequences and
+              passed by MEME-ChIP to the programs that support it.</td>
             </tr>
             <tr>
               <td class="popt">-order</td><td><span class="pdat">order</span></td>
@@ -205,7 +205,7 @@
             <tr>
               <td class="popt">-group-thresh</td><td><span class="pdat">gthr</span></td>
               <td>Main threshold for clustering highly similar motifs in MEME-ChIP output.
-              All motifs in a group will have a TOMTOM <i>E</i>-value less than or equal to
+              All motifs in a group will have a Tomtom <i>E</i>-value less than or equal to
               <span class="pdat">gthr</span> when compared to the seed motif for the group,
               which is the most significant motif in the group.
               <td>A value of 0.05 is used.</td>
@@ -215,7 +215,7 @@
               <td>Secondary threshold for clustering highly similar motifs in MEME-ChIP output.
               If this is specified by the user, groups will be merged into a more significant
               group if all their motifs are weakly similar to the seed motif of the more significant
-              group. <span class="pdat">wthr</span> specifies the TOMTOM <i>E</i>-value threshold
+              group. <span class="pdat">wthr</span> specifies the Tomtom <i>E</i>-value threshold
               for merging groups.
               <td>Set to be equal to twice the value of the main clustering threshold:
               2 * <span class="pdat">gthr</span>.</td>

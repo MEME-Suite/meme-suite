@@ -21,16 +21,18 @@ copyright.html: copyright.html.in ../COPYING Makefile
 NORMAL_FILES = \
   ../etc/prior30.plib \
   alphabets.html \
-	alphabet-format.html \
+  alphabet-format.html \
   alphtype.html \
   ama.html \
   ama-qvalues.html \
   ame.html \
+  ame-tutorial.html \
   authors.html \
   beadstring.html \
   beeml2meme.html \
   bfile-format.html \
   centrimo.html \
+  centrimo-tutorial.html \
   ceqlogo.html \
   chen2meme.html \
   cite.html \
@@ -60,6 +62,7 @@ NORMAL_FILES = \
   fasta-subsample.html \
   fasta-unique-names.html \
   fimo.html \
+	fimo-tutorial.html \
   fisher_exact.html \
   fitevd.html \
   gendb.html \
@@ -100,6 +103,7 @@ NORMAL_FILES = \
   mhmmscan-format.html \
   mhmms.html \
   motif-shuffle-columns.html \
+  motif-consensus.html \
   motif_conversion.html \
   motiph.html \
   nmica2meme.html \
@@ -129,10 +133,8 @@ NORMAL_FILES = \
   update-sequence-db.html \
   ismb94.pdf
 
-if ! WEBSITE
 memedocdir = $(prefix)/share/doc
 memedoc_DATA =  $(NORMAL_FILES)
-endif
 
 # force the generation of copyright.html when making a website
 BUILT_SOURCES = copyright.html

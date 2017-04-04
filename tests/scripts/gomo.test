@@ -2,7 +2,7 @@
 &test('gomo1', '',
   'gomo', '',
   ['--seed', 1, '--nostatus', '--verbosity', 1, '--oc', 'results/gomo1', 
-    '--motifs', 'gomo/motif.meme', 'gomo/GO2Gene.map.csv', 'gomo/ama.nozscoring.xml'],
+    '--motifs', 'gomo/motif.meme.txt', 'gomo/GO2Gene.map.csv', 'gomo/ama.nozscoring.xml'],
   [{output => 'results/gomo1/gomo.txt', reference => 'gomo/gomo.smallthreshold.txt', 
       type => 'text'}],
   'results/gomo1'
@@ -12,7 +12,7 @@
 &test('gomo2', '',
   'gomo', '',
   ['--gs', '--seed', 1, '--nostatus', '--verbosity', 1, '--oc', 'results/gomo2', 
-    '--motifs', 'gomo/motif.meme', 'gomo/GO2Gene.map.csv', 
+    '--motifs', 'gomo/motif.meme.txt', 'gomo/GO2Gene.map.csv', 
     'gomo/ama.zscoring.xml', 'gomo/ama.nozscoring.xml'],
   [{output => 'results/gomo2/gomo.txt', reference => 'gomo/gomo.multipeSpecies.txt', type => 'text'}],
   'results/gomo2'

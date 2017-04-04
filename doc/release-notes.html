@@ -13,19 +13,113 @@
       <h1>The MEME Suite</h1>
       <h2>Motif-based sequence analysis tools</h2>
     </div>
+      <p>
     <h2>MEME Suite Release Notes</h2>
     <hr>
-      <b>MEME version 4.11.2 patch 2 -- October XX, 2016</b>
+
+      <b>MEME version 4.11.4 -- March 31 2017</b>
       <ul>
         <li>
-            <b>Enhancements</b>
+          <b>Enhancements</b>
+          <ul>
+	    <li><b>AMA</b> GFF2 output now has only 9 fields as in the standard, and
+		the AMA documentation has been corrected to reflect this.
+	    <li><b>MEME</b> motif names are now their <b>consensus sequence</b>, 
+		rather than a number, and the alternate ID is "MEME-i", where
+		"i" = 1, 2, 3,... is the old motif name. MEME tests now check the integrity of
+		all output formats: text, HTML and XML.
+            <li><b>DREME</b> motifs now include an alternate ID "DREME-i", where
+		"i" = 1, 2, 3... etc. is the index of the motif.
+	    <li><b>CentriMo</b> output now contains a column for the motif consensus sequence,
+		and the display of this column can be turned on or off.
+	    <li><b>MEME-ChIP</b> now produces a <b>summary file</b> 
+		in "tab-separated values" format suitable for use by programs such as Excel 
+		and for easy parsing by scripts.
+		The motif IDs in this file are synchronized with the IDs in the <b>motif file</b> 
+		named "combined.meme" file, which contains all of the significant motifs 
+		found by MEME-ChIP in MEME Motif Format.  
+		New <b>links</b> to these two files are provided at the top of the 
+		of MEME-ChIP's HTML output.
+		The HTML output of command-line MEME-ChIP is now named "meme-chip.html", as it was
+		for the web-server version.  The --index-name option has been removed.
+	    <li><b>FIMO</b> output now includes a column for the alternate motif name.  Added command line
+		to XML output.  Different FIMO tests check input of all three MEME formats: text, HTML and XML.
+		Added the sequence name and strand to the "Group Name" field in GFF3 output so
+		that GFF3 files can work with the UCSC Genome Browser, which requires groups members
+		to all be on the same sequence and strand.
+	    <li><b>Motiph</b> Added command line to XML output.
+	    <li><b>MAST</b> text output (including with the -hit_list option) now includes columns
+	 	for the motif name and alternate name in addition to the motif index.
+	    <li><b>AME</b> --bgfile option now overrides --bformat so it is only necessary
+		to specify --bgfile to get the desired result.
+	    <li><b>AME</b> output now includes a column for the alternate motif name;
+		in addition, the text output also includes the consensus of the motif.
+            <li><b>SpaMo</b>Fixed alignment of inferred secondary logo when the secondary logo
+		was trimmed on the left.  Added the alternate ID wherever the motif ID is displayed.
+		Replaced spaces with underscores in the Inferred Secondary and Alignment motif names
+		when they are downloaded as MEME motifs or EPS images.  Documented the problem
+		with Macs not showing the scroll bar under the Alignment logos.
+	    <li><b>GOMo</b>Fixed bug causing webserver page to crash if no GOMo databases are installed.
+          </ul>
+      </ul>
+
+     <hr>
+      <b>MEME version 4.11.3 patch 1 -- March 11, 2017</b>
+      <ul>
+        <li>
+            <b>Bug fixes</b>
             <ul>
-            <li>Added support for Python 3</li>
+              <li>
+	            Fixed bug causing FIMO not to generate GFF output for motifs using
+              RNA or custom alphabets.
+              </li>
+              <li>
+              Fixed bug that caused MEME-ChIP to halt with an error when TomTom finds no matches.
+              </li>
+              <li>
+              Fixed bug that caused MEME Suite build and install to fail when no system copy 
+              of the XSLT library was installed.
+              </li>
+              <li>Fixed Java 8 incompatibility in web site installation.</li>
+            </ul
+        </li>
+      </ul>
+      <hr>
+      <b>MEME version 4.11.3 -- February 21, 2017</b>
+      <ul>
+        <li>
+	  <b>Enhancements</b>
+	  <ul>
+            <li>Added AME, DREME, and FIMO tutorials.</li>
+            <li>Improved consistency and documentation of -alph, -xalph and --bfile/-bgfile options across the MEME Suite.</li>
             </ul>
         </li>
         <li>
             <b>Bug fixes</b>
             <ul>
+              <li>
+	      Fixed bug causing MEME-ChIP to fail to show "Known or Similar Motifs" for MEME and DREME
+              </li>
+            </ul
+        </li>
+      </ul>
+      <p>
+    <hr>
+      <b>MEME version 4.11.2 patch 2 -- October 24, 2016</b>
+      <ul>
+        <li>
+            <b>Enhancements</b>
+            <ul>
+            <li>Added support for Python 3.</li>
+            </ul>
+        </li>
+        <li>
+            <b>Bug fixes</b>
+            <ul>
+              <li>
+	      Fixed bug causing MEME-ChIP to fail to show "Known or Similar Motifs" for MEME and DREME
+	      de novo motifs.
+              </li>
               <li>
               Fixed bug in handling of RNA-like custom alphabets.
               </li>
@@ -36,7 +130,6 @@
         </li>
       </ul>
       <p>
-      <hr>
     <hr>
       <b>MEME version 4.11.2 patch 1 -- June 16, 2016</b>
       <ul>
@@ -873,12 +966,12 @@
               adds more options for DREME and CentriMo.</li>
             </ul>
           </li>
-          <li>TOMTOM
+          <li>Tomtom
             <ul>
               <li>Creation of EPS and PNG Logo files is now optional to 
               save disk space.
               Two new switches (-png and -eps) have been added to the 
-              command line version of TOMTOM.</li>
+              command line version of Tomtom.</li>
             </ul>
           </li>
           <li>meme-rename
@@ -1082,8 +1175,8 @@
             as a command line tool.
           </li>
           <li>
-            <code>TOMTOM</code> -- <br />
-            The default TOMTOM scoring algorithm now considers all columns in the
+            <code>Tomtom</code> -- <br />
+            The default Tomtom scoring algorithm now considers all columns in the
             query motif, not just the aligned columns. This reduces the
             number of spurious alignments including uninformative columns.
             The older scoring system is available via the
@@ -1369,10 +1462,10 @@
           Fixed bug in <code>--order</code> option.
           The option was handling motifs with strand identifiers incorrectly.
         </li>
-        <li><code>TOMTOM</code> -- <br />
+        <li><code>Tomtom</code> -- <br />
           Added <code>-no-ssc</code> switch to fix problem with
           motifs with few sites having empty logos; this switch is now
-          the default for the TOMTOM website.</li>
+          the default for the Tomtom website.</li>
         <li><code>GOMO</code> --<br />
           Improved gomo html format.
           Added highlighting of the most specific GO terms in 

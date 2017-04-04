@@ -1,13 +1,13 @@
 # The MEME Suite of motif-based sequence analysis tools.
 # 
-# version 4.7.0 (Release date: 4 PDT 20)
+# version 4.11.3 (Release date: Fri Feb 19 13:23:06 2016 -0800)
 # 
 # Program: mhmmscan
 # File contents: Database search results
 # Motif file: common/crp0.meme.html
 # HMM file: mhmm/crp0.linear.mhmm
 # Sequence file: common/crp0.fasta
-# Create date: Tue Nov  1 11:41:26 2011
+# Create date: Wed Mar  8 18:23:03 2017
 # 
 # For further information on how to interpret these results or to get a copy
 # of the MEME Suite software, please access http://meme-suite.org .
@@ -22,29 +22,29 @@
 # *****************************************************************************
 ID         E-value   Score      Start        End Description
  -----------------------------------------------------------------------------------------------------------------------------------
-ce1cg          nan   31.26         24         84                                                                                    
-ara            nan   20.39         10         77                                                                                    
-pbr322         nan   19.54         93        102                                                                                    
-ompa           nan   18.98         53         78                                                                                    
-gale           nan   17.91         45         65                                                                                    
-bglr1          nan   17.35         79        101                                                                                    
-tnaa           nan   16.14         24        101                                                                                    
-deop2          nan   16.11         10         28                                                                                    
-crp            nan   16.08         66         84                                                                                    
-ilv            nan   15.89          6         62                                                                                    
-male           nan   15.48         17         36                                                                                    
-lac            nan   15.11         12         32                                                                                    
-tdc            nan   13.53         79         99                                                                                    
-gale           nan   13.28          1         41                                                                                    
-pbr322         nan   13.14         17         23                                                                                    
-uxu1           nan   12.93         20         46                                                                                    
-malk           nan   11.66         88        104                                                                                    
-malk           nan   11.52          6         40                                                                                    
-lac            nan   11.21         95        105                                                                                    
-malk           nan   11.02         52         64                                                                                    
-deop2          nan   10.89         63         75                                                                                    
-gale           nan   10.19         67         71                                                                                    
-cya            nan   10.19         24         28                                                                                    
+ce1cg          nan   31.26         24         84 17 61                                                                              
+ara            nan   20.39         10         77 17 55                                                                              
+pbr322         nan   19.54         93        102 53                                                                                 
+ompa           nan   18.98         53         78 48                                                                                 
+gale           nan   17.91         45         65 42                                                                                 
+bglr1          nan   17.35         79        101 76                                                                                 
+tnaa           nan   16.14         24        101 71                                                                                 
+deop2          nan   16.11         10         28 7 60                                                                               
+crp            nan   16.08         66         84 63                                                                                 
+ilv            nan   15.89          6         62 39                                                                                 
+male           nan   15.48         17         36 14                                                                                 
+lac            nan   15.11         12         32 9 80                                                                               
+tdc            nan   13.53         79         99 78                                                                                 
+gale           nan   13.28          1         41 42                                                                                 
+pbr322         nan   13.14         17         23 53                                                                                 
+uxu1           nan   12.93         20         46 17                                                                                 
+malk           nan   11.66         88        104 29 61                                                                              
+malk           nan   11.52          6         40 29 61                                                                              
+lac            nan   11.21         95        105 9 80                                                                               
+malk           nan   11.02         52         64 29 61                                                                              
+deop2          nan   10.89         63         75 7 60                                                                               
+gale           nan   10.19         67         71 42                                                                                 
+cya            nan   10.19         24         28 50                                                                                 
  -----------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -69,11 +69,11 @@ Program parameters for mhmmscan
   Fancy output format: false
 
 Actual command line:
-  mhmmscan --text mhmm/crp0.linear.mhmm common/crp0.fasta 
+  mhmmscan --pseudo-weight 1 --text mhmm/crp0.linear.mhmm common/crp0.fasta 
 
-CPU: cantor
-Total time 0.01 secs.
+CPU: Timothys-iMac.rd.unr.edu
+Total time 0.00 secs.
 Overhead 0.00 secs.
 18 sequences
-0.3 millisec/seq
-2.4 microsec/character
+0.0 millisec/seq
+0.4 microsec/character

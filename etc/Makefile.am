@@ -98,6 +98,7 @@ NORMAL_ETC_FILES = \
   meme-chip_template.css \
   meme-chip_template.js \
   motif_logo.js \
+  new_icon.png \
   prior1.plib \
   prior30.plib \
   spamo_graph.js \
