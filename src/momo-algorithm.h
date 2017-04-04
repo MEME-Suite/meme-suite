@@ -13,3 +13,8 @@ typedef enum motifx_status {
   DELETED
 } MOTIFX_STATUS_T;
 
+typedef struct regexmotif {
+  BOOLEAN_T* conserved;
+  BOOLEAN_T* representation;
+  ARRAYLST_T* residues;
+}  REGEX_MOTIF_T;

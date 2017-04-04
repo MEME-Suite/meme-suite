@@ -160,7 +160,7 @@ void print_matrix_to_terminal(MATRIX_T* matrix, MOMO_OPTIONS_T* options, SUMMARY
   int j;
   for (i = 0; i < options->width; i++) {
     for (j = 0; j < strlen(alph_letters); j++) {
-      printf("%.10f\t", get_matrix_cell_defcheck(i, j, matrix));
+      printf("%.10f\t", -log2(get_matrix_cell_defcheck(i, j, matrix)));
     }
     printf("\n");
   }
@@ -321,7 +321,8 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
       MOTIFX_STATUS_T status = (*phospho_status)[i];
       if (status == ACTIVE) {
-        arraylst_add(get_raw_sequence(hash_get_entry_value(arraylst_get(i, phospho_seqs))), motifinfo->seqs);
+        SEQ_T* active_sequence = (options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(i, phospho_seqs)) : arraylst_get(i, phospho_seqs);
+        arraylst_add(get_raw_sequence(active_sequence), motifinfo->seqs);
       }
     }
     arraylst_add(motifinfo, mod_info->motifinfos);
@@ -462,6 +463,445 @@ void create_motifx_motifs(SUMMARY_T* summary,
   free_matrix(bg_count);
 }
 
+/**************************************************************
+ * DL CALCULATION 
+ *************************************************************/
+
+double compute_regexmotif_numbits(REGEX_MOTIF_T* regexmotif, MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
+  const char* alph_letters = summary->alph_letters;
+  int i;
+  double result = 0.0;
+  result += options->width - 1; // number of bits to store conserved
+  
+  int num_conserved = 0; // number of bits to store residue representation
+  for (i=0; i < options->width; ++i) {
+    if (regexmotif->conserved[i]) {
+      num_conserved++;
+    }
+  }
+  result += num_conserved;
+  // figure out residue representation
+  for (i=0;i < num_conserved; ++i) {
+    int residues_length = strlen(arraylst_get(i, regexmotif->residues));
+    double binaryrep = (residues_length+1)*ceil(log(strlen(alph_letters))/log(2));
+    double listrep = strlen(alph_letters);
+    result += (binaryrep < listrep ? binaryrep : listrep);
+  }
+  return result;
+}
+
+char* regexmotif_to_string(REGEX_MOTIF_T* regexmotif, MOMO_OPTIONS_T* options) {
+  int i;
+  int idx = 0;
+  int num_wild = 0;
+  int num_single_residue = 0;
+  int multi_residues_length = 0; // for each residue list with multi residues, the length + 2 ( to encode [])
+  // figure out whether each pos is conserved or no
+  for (i=0; i < options->width; ++i) {
+    if (!(regexmotif->conserved[i])) {
+      num_wild++;
+    }
+  }
+  // figure out whether each pos has one residue or multiple residues
+  for (i=0;i < options->width-num_wild; ++i) {
+    if (strlen(arraylst_get(i,regexmotif->residues)) == 1) {
+      num_single_residue++;
+    } else {
+      multi_residues_length += strlen(arraylst_get(idx,regexmotif->residues)) + 2;
+      idx++;
+    }
+  }
+  idx = 0;
+  char* result = mm_malloc(num_wild + num_single_residue + multi_residues_length+1);
+  result[0] = '\0';
+  for (i = 0; i < options->width; ++i) {
+    if (!(regexmotif->conserved[i])) {	// If wild
+      if (i == options->width / 2) {
+        strncat(result, "S", 1); // TODO: FIX THIS, this should be the central mod.
+      } else {
+        strncat(result, ".", 1);
+      }
+    } else {	// If conserved
+      char* residues = arraylst_get(idx,regexmotif->residues);
+      if (strlen(residues) == 1) {
+        strncat(result, residues, 1);
+      } else {
+        strncat(result, "[", 1);
+        strncat(result, residues, strlen(residues));
+        strncat(result, "]", 1);
+      }
+      idx++;
+    }
+  }
+  return result;
+}
+
+REGEX_MOTIF_T* init_regexmotif(int width) {
+  int i;
+  REGEX_MOTIF_T* regexmotif = mm_malloc(sizeof(REGEX_MOTIF_T));
+  regexmotif->conserved = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN_T)*(width));
+  for (i = 0; i < width; ++i) {
+    regexmotif->conserved[i] = false;
+  }
+  regexmotif->residues = NULL;
+  return regexmotif;
+}
+
+double compute_peptides_dl(REGEX_MOTIF_T** regexmotifs, int max_motifs, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* modinfo) {
+  const char* alph_letters = summary->alph_letters;
+  int i;
+  int j;
+  int k;
+  // we want to compute a dl for each peptide
+  double result = 0.0;
+  
+  // background frequencies
+  MATRIX_T* bg_freqs = NULL;
+  bg_freqs = get_count_matrix(bg_freqs, modinfo->bg_seq_list, NULL, options, summary);
+//  print_matrix_to_terminal(bg_freqs, options, summary);
+  normalize_rows(0.0, bg_freqs);
+//  print_matrix_to_terminal(bg_freqs, options, summary);
+  
+//  printf("size: %d\n", arraylst_size(modinfo->bg_seq_list));
+  
+  // number of motifs
+  double num_motifs = 0.0;
+  for (i = 0; i < max_motifs; ++i) {
+    if (regexmotifs[i] != NULL) {
+      num_motifs = num_motifs + 1.0;
+    }
+  }
+  
+  // for each peptide
+  for (i = 0; i < arraylst_size(modinfo->seq_list); ++i) {
+    SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(i, modinfo->seq_list)) : arraylst_get(i, modinfo->seq_list));
+    char* sequence = get_raw_sequence(seq_object);
+    // does this sequence contain motifs?
+    result += 1.0;
+    
+    // which of the motifs are in this sequence?
+    BOOLEAN has_motif = FALSE;
+    
+    BOOLEAN_T within_sequence[max_motifs];
+    for (j = 0; j < max_motifs; ++j) {
+      within_sequence[j] = FALSE;
+      if (regexmotifs[j] != NULL) {
+        BOOLEAN contains = TRUE;
+        REGEX_MOTIF_T* currmotif = regexmotifs[j];
+        int pos = 0;
+        for (k = 0; k < strlen(sequence); ++k) {
+          if (currmotif->conserved[k]) {
+            if (!strchr(arraylst_get(pos, currmotif->residues), sequence[k])) {
+              contains = FALSE;
+            }
+            pos++;
+          }
+        }
+        within_sequence[j] = contains;
+        if (contains) {
+          has_motif = TRUE;
+        }
+      }
+    }
+    
+    result += has_motif ? num_motifs : 0;
+    
+    // cost of each residue
+    for (j = 0; j < options->width; ++j) {
+      if (j != options->width / 2) {
+        // figure out whether this position is represented by a motif or not
+        BOOLEAN_T wild = TRUE;
+        int minlength = -1.0;
+        for (k = 0; k < max_motifs; ++k) {
+          if (within_sequence[k] && regexmotifs[k]->conserved[j]) {
+            ARRAYLST_T* residues = regexmotifs[k]->residues;
+            int pos = 0;
+            int l;
+            for (l = 0; l < j; ++l) {
+              if (regexmotifs[k]->conserved[l]) {
+                pos++;
+              }
+            }
+            char* residues_at_position = arraylst_get(pos,residues);
+            if (wild) {
+              wild = FALSE;
+              minlength = strlen(residues_at_position);
+            } else {
+              minlength = strlen(residues_at_position) < minlength ? strlen(residues_at_position) : minlength;
+            }
+          }
+        }
+        if (wild) {
+          if (strchr(alph_letters, sequence[j])) {
+            result -= log(get_matrix_cell_defcheck(j, strchr(alph_letters, sequence[j]) - alph_letters, bg_freqs)) / log(2);
+          } else {
+            die("ERROR: could not find letter: %c\n", sequence[j]);
+          }
+        } else {
+          result += log(minlength) / log(2);
+        }
+      }
+    }
+  }
+  
+/*  double dl2 = 0.0;
+  // second attempt at peptide DL calcualtion.
+  for (i = 0; i < arraylst_size(modinfo->seq_list); ++i) {
+    char* seq = get_raw_sequence(hash_get_entry_value(arraylst_get(i, modinfo->seq_list)));
+    printf("seq: %s\n", seq);
+    for (j = 0; j < options->width; ++j) {
+      if (j != options->width/2) {
+        dl2 += -(log(get_matrix_cell_defcheck(j, strchr(alph_letters, seq[j]) - alph_letters, bg_freqs)) / log(2));
+        printf("value: %f\n", -(log(get_matrix_cell_defcheck(j, strchr(alph_letters, seq[j]) - alph_letters, bg_freqs)) / log(2)));
+      }
+    }
+  }
+  
+  printf("peptide DL: %f, dl2: %f\n", result, dl2);*/
+  return result;
+}
+
+double computeMDL(REGEX_MOTIF_T** regexmotifs, int max_motifs, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_entry) {
+  int i;
+  double log2k = 7.0; // ceil log2(100) where k always = 100 for in MoDL implementation for some reason
+  double motifs_dl = 0.0;
+  for (i = 0; i < max_motifs; ++i) {
+    if (regexmotifs[i] != NULL) {
+      motifs_dl += compute_regexmotif_numbits(regexmotifs[i], options, summary);
+    }
+  }
+  double peptides_dl = compute_peptides_dl(regexmotifs, max_motifs, options, summary, mod_entry);
+/*  for (i = 0; i < max_motifs; ++i) {
+    if (regexmotifs[i] != NULL) {
+      printf("%s\n", regexmotif_to_string(regexmotifs[i], options));
+    }
+  }
+  printf("DL: %f\n", log2k + motifs_dl + peptides_dl);*/
+  return log2k + motifs_dl + peptides_dl;
+}
+
+double countSequencesContainingMotif(REGEX_MOTIF_T** regexmotifs, int max_motifs, MOMO_OPTIONS_T* options, SUMMARY_T* summary, ARRAYLST_T* seq_list) {
+  
+  const char* alph_letters = summary->alph_letters;
+  double result = 0.0;
+  int i;
+  int j;
+  int k;
+  
+/*  printf("Motifs:\n");
+  for (i = 0; i < max_motifs; ++i) {
+    if (regexmotifs[i] != NULL) {
+      printf("%s\n", regexmotif_to_string(regexmotifs[i], options));
+    }
+  }*/
+  
+  for (i = 0; i < arraylst_size(seq_list); ++i) {
+    SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(i, seq_list)) : arraylst_get(i, seq_list));
+    char* sequence = get_raw_sequence(seq_object);
+    BOOLEAN_T contains_motif = FALSE;
+    for (j = 0; j < max_motifs; ++j) {
+      if (regexmotifs[j] != NULL) {
+        BOOLEAN_T passes = TRUE;
+        REGEX_MOTIF_T* motif = regexmotifs[j];
+        BOOLEAN_T* conserved = motif->conserved;
+        ARRAYLST_T* residues = motif->residues;
+        int idx = 0;
+        for (k = 0; k < options->width; ++k) {
+          if (conserved[k]) {
+//            printf("temp: %s\n", arraylst_get(idx, residues));
+            if (!strchr(arraylst_get(idx, residues), sequence[k])) {
+//              printf("false!\n");
+              passes = FALSE;
+            }
+            idx++;
+          }
+        }
+        if (passes) {
+          contains_motif = TRUE;
+//          printf("set contains_motif to true...\n");
+        }
+      }
+    }
+//    printf("sequence: %s, contains motif: %s\n", sequence, contains_motif ? "true" : "false");
+    if (contains_motif) {
+      result += 1.0;
+    }
+/*    if (skip_first && i == 100) {
+      die("done");
+    }*/
+  }
+  return result;
+}
+
+double computeUnknownFunction(REGEX_MOTIF_T** regexmotifs, int max_motifs, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_entry) {
+  const char* alph_letters = summary->alph_letters;
+  
+  double p = countSequencesContainingMotif(regexmotifs, max_motifs, options, summary, mod_entry->seq_list);
+  double b = countSequencesContainingMotif(regexmotifs, max_motifs, options, summary, mod_entry->bg_seq_list);
+  double n = 1.0 * arraylst_size(mod_entry->seq_list);
+  double m = 1.0 * arraylst_size(mod_entry->bg_seq_list);
+  
+//  printf("p: %f, b: %f, n: %f, m: %f\n", p, b, n, m);
+
+  return (p/n) - (b/m);
+}
+
+double estimateDL(REGEX_MOTIF_T** regexmotifs, int max_motifs, int number, int position,
+                  char residue, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_entry, BOOLEAN update) {
+  int i;
+  int j;
+  const char* alph_letters = summary->alph_letters;
+  REGEX_MOTIF_T** copy = mm_malloc(sizeof(REGEX_MOTIF_T*) * max_motifs);
+  for (i = 0; i < max_motifs; ++i) {
+    if (i != number) {
+      copy[i] = regexmotifs[i];
+    }
+  }
+  copy[number] = init_regexmotif(options->width);
+  if (regexmotifs[number]) {
+    int num1 = 0;
+    int idx = 0;
+    copy[number]->conserved[position] = TRUE;
+    for (j = 0; j < options->width; ++j) {
+      if (j != position) {
+        copy[number]->conserved[j] = regexmotifs[number]->conserved[j];
+      }
+      if (copy[number]->conserved[j]) {
+        num1++;
+        if (j < position) {
+          idx++;
+        }
+      }
+    }
+//    printf("here! num1: %d, size: %d, idx: %d\n", num1, arraylst_size(regexmotifs[number]->residues), idx);
+    copy[number]->residues = arraylst_create();
+    
+    char* char_string = mm_malloc(strlen(alph_letters) + 1);
+    char_string[0] = '\0';
+    // if (num1 == length of arraylist), then insert. otherwise add
+    if (num1 == arraylst_size(regexmotifs[number]->residues)) {
+      strncat(char_string, arraylst_get(idx, regexmotifs[number]->residues), strlen(arraylst_get(idx, regexmotifs[number]->residues)));
+    }
+    if (!strchr(char_string, residue)) {
+      int endidx = strlen(char_string);
+      char_string[endidx] = residue;
+      char_string[endidx+1] = '\0';
+    }
+    
+    for (j = 0; j < idx; ++j) {
+      arraylst_add(arraylst_get(j, regexmotifs[number]->residues), copy[number]->residues);
+    }
+    arraylst_add(char_string, copy[number]->residues);
+    int startidx2 = (num1 == arraylst_size(regexmotifs[number]->residues)) ? idx + 1 : idx;
+    for (j = startidx2; j < arraylst_size(regexmotifs[number]->residues); ++j) {
+      arraylst_add(arraylst_get(j, regexmotifs[number]->residues), copy[number]->residues);
+    }
+    
+  } else {
+    copy[number]->conserved[position] = TRUE;
+    copy[number]->residues = arraylst_create();
+    char* char_string = mm_malloc(strlen(alph_letters) + 1);
+    char_string[0] = residue;
+    char_string[1] = '\0';
+    arraylst_add(char_string, copy[number]->residues);
+  }
+  if (update) {
+    regexmotifs[number] = copy[number];
+  }
+//  return computeMDL(copy, max_motifs, options, summary, mod_entry);
+  return computeUnknownFunction(copy, max_motifs, options, summary, mod_entry);
+}
+
+void test(MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T * mod_entry) {
+  
+  const char* alph_letters = summary->alph_letters;
+  int i;
+  int j;
+  int k;
+  int max_motifs = 5;
+  REGEX_MOTIF_T** regexmotifs = mm_malloc(sizeof(REGEX_MOTIF_T*) * max_motifs);
+  for (i = 0; i < max_motifs; ++i) {
+    regexmotifs[i] = NULL; // init_regexmotif(options->width);
+  }
+  
+  BOOLEAN_T decrease = TRUE;
+//  double currDL = computeMDL(regexmotifs, max_motifs, options, summary, mod_entry);
+  double currDL = computeUnknownFunction(regexmotifs, max_motifs, options, summary, mod_entry);
+  while (decrease) {
+    // count the number of motifs
+    int num_motifs = 0;
+    for (i = 0; i < max_motifs; ++i) {
+      if (regexmotifs[i] != NULL) {
+        num_motifs++;
+      }
+    }
+    
+    double bestDL = currDL;
+    int bestCluster = -1;
+    int bestPosition = -1;
+    char bestResidue = '\0';
+    int num_motifs_to_search = num_motifs + 1 < max_motifs ? num_motifs + 1 : max_motifs;
+    // add to old motifs
+    for (i = 0; i < num_motifs_to_search; ++i) {
+      for (j = 0; j < options->width; ++j) {
+        for (k = 0; k < strlen(alph_letters); ++k) {
+          if (j != options->width/2) {
+            double estimate = estimateDL(regexmotifs, max_motifs, i, j, alph_letters[k], options, summary, mod_entry, FALSE);
+//            printf("number: %d, position: %d, char: %c, dl: %f\n", i, j, alph_letters[k], estimate);
+            if (estimate > bestDL) {
+              bestDL = estimate;
+              bestCluster = i;
+              bestPosition = j;
+              bestResidue = alph_letters[k];
+            }
+          }
+        }
+      }
+    }
+    
+    if (bestDL > currDL) {
+      double estimate = estimateDL(regexmotifs, max_motifs, bestCluster, bestPosition, bestResidue, options, summary, mod_entry, TRUE);
+      for (i = 0; i < max_motifs; ++i) {
+        if (regexmotifs[i] != NULL) {
+          printf("%s\n", regexmotif_to_string(regexmotifs[i], options));
+        }
+      }
+      printf("DL: %f\n", estimate);
+      currDL = estimate;
+    } else {
+      decrease = FALSE;
+    }
+  }
+  
+/*  regexmotifs[0] = init_regexmotif(options->width);
+  regexmotifs[0]->conserved[4] = TRUE;
+  regexmotifs[0]->conserved[7] = TRUE;
+  regexmotifs[0]->residues = arraylst_create();
+  arraylst_add("LPQS", regexmotifs[0]->residues);
+  arraylst_add("PQ", regexmotifs[0]->residues);
+
+  regexmotifs[1] = init_regexmotif(options->width);
+  regexmotifs[1]->conserved[7] = TRUE;
+  regexmotifs[1]->residues = arraylst_create();
+  arraylst_add("P", regexmotifs[1]->residues);*/
+  
+//  double dl = computeMDL(regexmotifs, max_motifs, options, summary, mod_entry);
+  double dl = computeUnknownFunction(regexmotifs, max_motifs, options, summary, mod_entry);
+//  double dl = estimateDL(regexmotifs, max_motifs, 0, 9, 'E', options, summary, mod_entry, update);
+  for (i = 0; i < max_motifs; ++i) {
+    if (regexmotifs[i] != NULL) {
+      printf("%s\n", regexmotif_to_string(regexmotifs[i], options));
+    }
+  }
+  printf("Final DL: %f\n", dl);
+  
+}
+
+/**************************************************************
+ * /end DL calculation
+ *************************************************************/
+
+
 /**
  * For each mod inside the mod table that passes all the
  * filters specified by the user, create a motif. This also
@@ -510,6 +950,7 @@ void create_motifs(MOMO_OPTIONS_T* options,
         create_simple_motif(summary, options, mod_entry);
       } else if (options->algorithm == motifx) {
         create_motifx_motifs(summary, options, mod_entry, all_sequences, num_sequences);
+        test(options, summary, mod_entry);
       }
     }
   }

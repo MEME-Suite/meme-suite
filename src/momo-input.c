@@ -642,7 +642,7 @@ void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summa
       // initialize the background table and list
       MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
       ARRAYLST_T* bg_seq_list = arraylst_create();
-      HASH_TABLE bg_seq_table = hash_create(DATA_HASH_SIZE);
+      HASH_TABLE bg_seq_table = (options->eliminate_repeats) ? hash_create(DATA_HASH_SIZE) : NULL;
       modinfo->bg_seq_list = bg_seq_list;
       modinfo->bg_seq_table = bg_seq_table;
       
