@@ -5,7 +5,7 @@ use warnings;
 
 use Cwd 'abs_path';
 use File::Basename qw(dirname fileparse);
-use File::Copy qw(move);
+use File::Copy::Recursive qw(rmove);
 use File::Path qw(remove_tree);
 use File::Spec::Functions qw(catfile catdir);
 use File::Temp qw(tempdir);
@@ -317,8 +317,9 @@ sub create_example {
 
   # replace example
   print "Output tests pass, replacing $output_directory\n";
-  remove_tree(catdir($example_area, $output_directory));
-  move(catdir($work_area, $output_directory), catdir($example_area, $output_directory));
+  my $from_dir = catdir($work_area, $output_directory);
+  my $to_dir = catdir($example_area, $output_directory);
+  rmove($from_dir, $to_dir ) or die("failure: $!");
 
   cleanup:
   unless ($debug) {
