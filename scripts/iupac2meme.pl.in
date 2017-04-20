@@ -48,7 +48,7 @@ iupac2meme [options] <iupac motif>+
  Converts IUPAC motifs into MEME motifs.
  
  Example IUPAC DNA motif: ACGGWNNYCGT
- Example IUPAC PROTEN motif: IKLVBZYXXHG
+ Example IUPAC PROTEIN motif: IKLVBZYXXHG
 
  Writes standard output.
 
@@ -92,7 +92,8 @@ while (@motif_strings) {
 @motif_pairs = sort {$a->{iupac} cmp $b->{iupac}} @motif_pairs unless $no_sort;
 
 # get the background model
-my %bg = &read_background_file(&load_alphabet($is_dna, $alph_file), $bg_file);
+my $alphabet = &load_alphabet($is_dna, $alph_file);
+my %bg = &read_background_file($alphabet, $bg_file);
 
 #
 # convert the IUPAC motifs to MEME format
@@ -101,10 +102,11 @@ my $num_motifs = 0;
 foreach my $pair (@motif_pairs) {
   my $iupac_motif = $pair->{iupac};
   my $name = $pair->{name};
+  my $alt = $alphabet->has_complement() ? $alphabet->rc_seq($name) : "";
   my $url = $url_pattern;
   $url =~ s/MOTIF_NAME/$iupac_motif/g;
   my ($motif, $errors) = seq_to_intern(\%bg, $iupac_motif, $num_seqs, 
-      $pseudo_total, url => $url, id => $name);
+      $pseudo_total, url => $url, id => $name, alt => $alt);
   print STDERR join("\n", @{$errors}), "\n" if @{$errors};
   print intern_to_meme($motif, $print_logodds, 1, !($num_motifs++)) if $motif;
 } # convert motif to MEME format
