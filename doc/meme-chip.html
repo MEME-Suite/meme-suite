@@ -163,7 +163,12 @@
               (<a href=meme.html>MEME</a>, <a href=centrimo.html>CentriMo</a>, 
               <a href=fimo.html>FIMO</a>, <a href=spamo.html>SpaMo</a> and 
               <a href=tomtom.html>Tomtom</a>).  Consult the documentation for
-	      those programs for details on how they use the background model.</td>
+	      those programs for details on how they use the background model.
+	      Basically, you can use a background model in order to normalize 
+              for biased distribution of letters and groups of letters in your sequences.
+              A 0-order model adjusts for single letter biases, a 1-order model adjusts for
+              dimer biases (e.g., GC content in DNA sequences), etc.
+              </td>
               <td>A background model is calculated from the input sequences and
               passed by MEME-ChIP to the programs that support it.</td>
             </tr>
