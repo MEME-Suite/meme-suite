@@ -558,6 +558,7 @@ AC_CONFIG_FILES([Makefile \
     tests/mast/Makefile \
     tests/mcast/Makefile \
     tests/meme/Makefile \
+    tests/meme-chip/Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \
     tests/mhmmscan/Makefile \

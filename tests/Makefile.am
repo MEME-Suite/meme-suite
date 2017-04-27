@@ -6,5 +6,5 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 ## Call additional Makefiles in child directories
 SUBDIRS = ame clustalw2fasta centrimo common create-priors draw-mhmm dreme fasta-center fimo \
-          glam2 glam2scan gomo mast mcast meme mhmm mhmms mhmmscan motiph psp-gen qvalue scaffold spamo \
-          tomtom web scripts
+          glam2 glam2scan gomo mast mcast meme meme-chip mhmm mhmms mhmmscan motiph psp-gen \
+					qvalue scaffold spamo tomtom web scripts
