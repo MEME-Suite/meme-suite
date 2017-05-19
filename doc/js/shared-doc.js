@@ -10,15 +10,11 @@ var shared_doc = {
   /* Fairly common options  */
 
   /* bfile/bgfile */
-  "all-bb-opt": ["fred1"],
-  "all-bb-val": ["fred2"],
-  "all-bb-desc": ["fred3"],
-  "all-bb-def": ["fred4"],
-
   "all-bg-opt": [{"if": "bfile", "yes": "bfile", "no": "bgfile"}],
   "all-bg-val": ["file"],
   "all-bg-desc": ["Specify the source of a background model for converting a frequency matrix to a log-odds score matrix ",
     " and for use in estimating the <i>p</i>-values of match scores. ",
+    "The background model normalizes for biased distribution of individual letters in the sequences. ",
     "The value of <span class=\"pdat\">file</span> is either the path to a file in ",
     "<a href=\"bfile-format.html\">Markov Background Model Format</a>, or one of the keywords ",
     "<code>motif-file</code>, <code>--motif--</code> or <code>--uniform--</code>. ",

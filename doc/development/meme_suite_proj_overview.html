@@ -1,64 +1,125 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
-
-<!---
-# $Id$
-#
-# $Log$
-# Revision 1.2  2005/12/13 06:07:54  nadya
-# add cvs logging and id
-#
-#
---->
-
+<!DOCTYPE HTML>
 <html>
 <head>
 <title>MEME Suite Project Overview</title>
+<style>
+  body {
+    margin-left: 22em;
+    margin-right: 2em;
+  }
+  span.code {
+    font-family: monospace;
+  }
+  dl.inline dd {
+    display: inline;
+  }
+  dl.inline dd:after {
+    display: block;
+    content: '';
+  }
+  dl.inline dt{
+    display: inline-block;
+    min-width: 100px;
+  }
+  dt.code {
+    font-family: monospace;
+  } 
+  div.sidebar {
+    float:left;
+    margin-left: -20em;
+    position:fixed;
+  }
+</style>
 </head>
 <body bgcolor="white">
 
-<H1>MEME Suite Project Overview</H1>
-
-<UL>
-	<LI>Merge MEME and Meta-MEME
-	<UL>
-		<LI>merge repositories
-		<LI>develop coding standards
-		<LI>identify shared code modules
-		<LI>unify shared code
-	</UL>
-	<LI>Regression tests
-	<UL>
-		<LI>make all tests the same "style"
-		<LI>implement "smoke tests"
-		<LI>implement unit tests
-		<LI>establish procedures for regular testing
-	</UL>
-	<LI>I/O
-	<UL>
-		<LI>XML
-		<LI>interchangeability
-		<LI>add LOGOS to MEME
-		<LI>human formats for MEME + search algorithms
-		<LI>add motif names (not just #s) for search
-	</UL>
-	<LI>Release and Distribution
-	<UL>
-		<LI>establish release and distribution procedures
-	</UL>
-	<LI>Multiplatform testing
-	<UL>
-		<LI>automate testing completely
-		<LI>test releases on different browsers: IE, Netscape, Apple
-		<LI>test releases on Linux, MacOS, Cygwin, Windows
-	</UL>
-	<LI>Documentation: unify and standardize
-	<LI>Fix Meta-MEME
-	<LI>Algorithmic improvements
-	<UL>
-		<LI>Fix MEME (bad DNA E-values)
-		<LI>link MEME results to transfac and jaspar
-	</UL>
-</UL>
-
+<div class="sidebar">
+<h1>Contents</h1>
+<ul>
+	<li><a href="#overview">MEME Suite Overview</a></li>
+	<li><a href="#repository">Source Code Repository and Organization</a></li>
+  <li><a href="#building">Building the MEME Suite</a></li>
+  <li>Official Website</li>
+	<li>Testing</li>
+	<li>Release and Distribution</li>
+</ul>
+</div>
+<a name="overview"/>
+<h1>MEME Suite Overview</h1>
+The MEME Suite project is a collection of command line tools for motif analsyis,
+and a web site that allows users to run the main MEME Suite tools via a web interface.
+We maintain two publicly available instances of the web site:
+<a href="http://meme-suite.org">http://meme-suite.org</a>,
+hosted in the Amazon EC2 cloud,
+and
+<a href="http://alternate.meme-suite.org">http://alternate.meme-suite.org</a>,
+hosted in the Google Compute Engine cloud.
+<p/>
+Users may download the source for the MEME Suite from either web site.
+Generally users will only want to build the command line tools.
+We discourage inexperienced users from trying to build the web site.
+They're welcome to try,
+but we don't have the resources to teach basic web server adminstration.
+<p/>
+The MEME Suite is implemented using multiple languages.
+The primary tools are written in C,
+supplemented by scripts in Perl and Python.
+The output of the MEME Suite programs includes HTML with embedded JavaScript.
+The web applications are implemented as Java Servlets running under 
+<a href="http://tomcat.apache.org">Apache Tomcat</a>.
+<a name="repository"/>
+<h1>Source Code Repository and Organization</h1>
+The source code repository for the MEME Suite is hosted on Bitbucket
+at <a href="https://bitbucket.org/tlbailey/meme">https://bitbucket.org/tlbailey/meme</a>.
+To be added to the project create a 
+<a href="http://bitbucket.org">BitBucket</a>
+account, and send your BitBucket user name to 
+<a href="mailto:cegrant@uw.edu">Charles Grant</a>,
+<a href="mailto:tlawbailey@gmail.com">Tim Bailey</a>,
+or
+<a href="mailto:wnoble@uw.edu">Bill Noble</a>.
+<p/>
+The project is organized in multiple directories:
+<DL class="inline">
+<DT class="code">doc</DT>
+<DD>Documentation for end users and developers. 
+Mostly HTML supplemented by CSS, images, and JavaScript.
+This directory also contains the sample output for the MEME Suite tools.</DD>
+<DT class="code">etc</DT>
+<DD>Data files and output templates used at run time by the MEME Suite
+programs.</DD>
+<DT class="code">scripts</DT>
+<DD>Perl and Python scripts</DD>
+<DT class="code">src</DT>
+<DD>C source code</DD>
+<DT class="code">tests</DT>
+<DD>Scripts and data for integration (smoke) tests</DD>
+<DT class="code">website</DT>
+<DD>Java, JavaScript, CSS, and output templates, used by the web applications.</DD>
+</DL>
+<a name="building"/>
+<h1>Building the MEME Suite</h1>
+The MEME Suite uses the 
+<a href="https://www.gnu.org/software/automake/manual/html_node/Autotools-Introduction.html">autools</a>
+to automate building the MEME Suite from source.
+Most MEME Suite users will be building on Linux or OS X.
+We don't support building the MEME Suite directly on Windows,
+but it can be built using Cygin on Windows or in the Windows 10 Ubuntu
+subsystem.
+<p/>
+The steps for building the MEME Suite:
+<ol>
+<li>Check out a working copy of the source code from the repository</li>
+<li>cd into the root of the working repository</li>
+<li>Run <span class="code">./bootstrap</span> (this step is only needed for the first build in a working copy)</li>
+<li>Run <span class="code">./configure</span>
+The configure command accepts multiple options.
+These are documented in the 
+<a href="../install.html#customconfig">user installation guide</a>.
+</li>
+<li>Run <span class="code">make</span></li>
+<li>Run <span class="code">make test</span></li>
+<li>Run <span class="code">make install</span></li>
+</ol>
 </body>
 </html>

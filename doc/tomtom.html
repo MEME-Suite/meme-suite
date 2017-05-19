@@ -126,7 +126,10 @@
               <td class="popt">-bfile</td>
               <td><span class="pdat">file</span></td>
               <td>Specify the source of a background model for converting a frequency matrix to 
-		a log-odds score matrix.  The <span class="pdat">file</span> must be
+		a log-odds score matrix.  The background model contains letter frequencies
+		that can adjust for biases in the single-letter composition of the sequences
+		in the organism from which the motif is derived.
+		The <span class="pdat">file</span> must be
 		in <a href=bfile-format.html>Markov Background Model Format</a>.
               </td>
               <td>Background frequencies will be loaded from the query motif file.

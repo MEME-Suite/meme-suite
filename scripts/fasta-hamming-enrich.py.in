@@ -529,6 +529,10 @@ def main():
     else:
         alph = alphabet.dna()
 
+    if (not alph.isComplementable()):
+        given_only = True;
+        print >> sys.stderr, "Alphabet is not complementable..."
+
     # read sequences
     print >> sys.stderr, "Reading sequences..."
     pos_seqs = get_strings_from_seqs(sequence.readFASTA(pos_seq_file_name, alph))
