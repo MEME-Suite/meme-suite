@@ -42,40 +42,6 @@ else
   exit 1
 fi
 
-# Create a unique temporary directory
-echo "Creating a temporary directory"
-tmp=${TMPDIR-/tmp}
-tmp=$tmp/meme_examples_download.$RANDOM.$RANDOM.$RANDOM.$$
-(umask 077 && mkdir $tmp) || {
-  echo "Could not create temporary directory! Exiting." 1>&2 
-  exit 1
-}
-# Download example files
-echo "Downloading sample output files"
-wget -nv -P $tmp http://meme-suite.org/meme-software/example-output/examples.tgz
-if [ $? != 0 ]; then
-  echo "Failed to download sample output files! Skipping." 1>&2
-  echo 'EXAMPLE_OUTPUT_FILES =  ' > doc/examples/examples.mk
-else
-  # Create a file to track the extracted files
-  echo "Creating examples.mk to list all the sample output files"
-  echo 'EXAMPLE_OUTPUT_FILES = \' > doc/examples/examples.mk
-  tar -tzf $tmp/examples.tgz | sed -e '/\/$/d' -e 's/^/  /;$q;s/$/ \\/' >> doc/examples/examples.mk
-  if [ $? != 0 ]; then
-    echo "Error: unable to generate list of the sample output files! Exiting." 1>&2
-    exit 1
-  fi
-  # Extract example files
-  echo "Extracting the sample output files"
-  tar -xz -C doc/examples -f $tmp/examples.tgz
-  if [ $? != 0 ]; then
-    echo "Error: unable to extract the sample output files! Exiting." 1>&2
-    exit 1
-  fi
-fi
-# remove temporary directory
-echo "Removing the temporary directory"
-rm -r $tmp
 # Create listing of website files
 echo "Creating website.mk to list all the website files"
 # ant is annoyingly verbose - you'd think that -q would shut it up but it doesn't
