@@ -43,8 +43,6 @@ syntax: regexp
 ^doc/copyright\.html$
 
 # dir: doc/examples
-^doc/examples/examples\.mk$
-^doc/examples/(ame|centrimo|dreme|fimo|glam2|glam2scan|gomo|mast|mcast|meme|memechip|motiph|spamo|tomtom)_example_output_files/.*$
 ^doc/examples/examples\.tgz$
 
 # dir: doc/js
