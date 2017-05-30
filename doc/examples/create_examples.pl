@@ -31,6 +31,7 @@ create_examples [options] [list of examples to generate]
     mcast
     meme
     meme-chip
+    momo
     motiph
     spamo
     tomtom
@@ -54,6 +55,7 @@ my @example_dirs = (
   'mcast_example_output_files',
   'meme_example_output_files',
   'memechip_example_output_files',
+  'momo_example_output_files',
   'motiph_example_output_files',
   'spamo_example_output_files',
   'tomtom_example_output_files'
@@ -214,6 +216,16 @@ sub create_examples {
       [{method => "wget", url => $data."JASPAR_CORE_2014.meme"},
         {method => "wget", url => $data."Klf1.fna"}],
       [\&test_html, "index.html"]);
+  }
+  # momo
+  if ($negate_list xor $listed_examples->{"momo"}) {
+    print "Creating MoMo example\n";
+    create_example(
+    ["momo", "simple", "-oc", "momo_example_output_files",
+    "small-tide-mod.txt"],
+    "momo_example_output_files",
+    [{method => "wget", url => $data."small-tide-mod.txt"}],
+    [\&test_html, "momo.html", \&test_exists, "momo.txt"]);
   }
   # motiph
   if ($negate_list xor $listed_examples->{"motiph"}) {

@@ -22,7 +22,7 @@ MemeMenu.blurbs = {
   "motif_scanning": "Find matches to motif(s) in sequences.",
   "motif_comparison": "Compare query motif(s) to known motifs.",
 
-  "momo": "<dfn>MOMO</dfn> identifies sequence motifs associated with different types of protein post-translational modifications (PTMs). The program takes as input a collection of PTMs identified using protein mass spectrometry.  For each distinct type of PTM, the momo command constructs a motif representing amino acid preferences flanking the modification site.</footer>",
+  "momo": "<dfn>MoMo</dfn> identifies sequence motifs associated with different types of protein post-translational modifications (PTMs). The program takes as input a collection of PTMs identified using protein mass spectrometry.  For each distinct type of PTM, the momo command constructs a motif representing amino acid preferences flanking the modification site.</footer>",
   
   "meme": "<dfn>MEME</dfn> discovers novel, <em>ungapped</em> motifs (recurring, fixed-length patterns) in your sequences<span class=\"sample_output\"> (<a href=\"../doc/examples/meme_example_output_files/meme.html\">sample output</a> from <a href='http://meme-suite.org/meme-software/example-datasets/crp0.fna'>sequences</a>)</span>. <dfn>MEME</dfn> splits variable-length patterns into two or more separate motifs. <span class=\"manual_link\">See this <a href=\"../doc/meme.html?man_type=web\">Manual</a> for more information.</span> <footer><br><br>A motif is a sequence pattern that occurs repeatedly in a group of related sequences. MEME represents motifs as position-dependent letter-probability matrices which describe the probability of each possible letter at each position in the pattern.  Individual MEME motifs do not contain gaps. Patterns with variable-length gaps are split by MEME into two or more separate motifs. <br><br>MEME takes as input a group of sequences and outputs as many motifs as requested. MEME uses statistical modeling techniques to automatically choose the best width, number of occurrences, and description for each motif. <br><br>MEME on the web can take a second (control) set of input sequences and then discovers motifs that are enriched in the primary set relative to the control set.  This is called discriminative motif discovery.</footer>",
 
@@ -99,6 +99,11 @@ MemeMenu.data = {
           "title": "GLAM2",
           "info": MemeMenu.blurbs["glam2"],
           "url": "tools/glam2",
+          "server": true
+        }, {
+          "title": "MoMo",
+          "info": MemeMenu.blurbs["momo"],
+          "url": "tools/momo",
           "server": true
         }
       ]
@@ -195,6 +200,10 @@ MemeMenu.data = {
           "title": "GLAM2",
           "info": "Read documentation on using GLAM2.",
           "url": "doc/glam2.html"
+        }, {
+          "title": "MoMo",
+          "info": "Read documentation on using MoMo.",
+          "url": "doc/momo.html"
         }, {
           "divider": true,
           "title": "Motif Enrichment"
@@ -306,6 +315,10 @@ MemeMenu.data = {
           "title": "GLAM2 Sample",
           "info": "See sample output from GLAM2.",
           "url": "doc/examples/glam2_example_output_files/glam2.html"
+        }, {
+          "title": "MoMo Sample",
+          "info": "See sample output from MoMo.",
+          "url": "doc/examples/momo_example_output_files/momo.html"
         }, {
           "divider": true,
           "title": "Motif Enrichment"
