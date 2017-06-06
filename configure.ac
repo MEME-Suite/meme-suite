@@ -562,6 +562,7 @@ AC_CONFIG_FILES([Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \
     tests/mhmmscan/Makefile \
+    tests/momo/Makefile \
     tests/motiph/Makefile \
     tests/psp-gen/Makefile \
     tests/qvalue/Makefile \
