@@ -196,6 +196,9 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/summary.tsv \
   momo_example_output_files/momo.html \
   momo_example_output_files/momo.txt \
+  momo_example_output_files/S79.9.png \
+  momo_example_output_files/T79.9.png \
+  momo_example_output_files/Y79.9.png \
   motiph_example_output_files/cisml-to-html.xsl \
   motiph_example_output_files/cisml.css \
   motiph_example_output_files/motiph.gff \
