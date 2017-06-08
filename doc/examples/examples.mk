@@ -206,4 +206,4 @@ EXAMPLE_OUTPUT_FILES = \
   spamo_example_output_files/spamo.tsv \
   tomtom_example_output_files/tomtom.html \
   tomtom_example_output_files/tomtom.txt \
-  tomtom_example_output_files/tomtom.xml \
+  tomtom_example_output_files/tomtom.xml
