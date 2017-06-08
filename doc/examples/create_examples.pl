@@ -93,9 +93,9 @@ sub create_examples {
       ["ame", "-oc", "ame_example_output_files", "-control", "lex0.fna",
         "-bgformat", "0", "-scoring", "avg", "-method", "ranksum", "crp0.fna", "dpinteract.meme"],
       "ame_example_output_files",
-      [{method => "wget", url => $data."crp0.fna"},
-        {method => "wget", url => $data."lex0.fna"},
-        {method => "wget", url => $data."dpinteract.meme"}],
+      ["example-datasets/crp0.fna",
+        "example-datasets/lex0.fna",
+        "example-datasets/dpinteract.meme"],
       [\&test_html, "ame.html", \&test_exists, "ame.txt"]);
   }
   # centrimo
@@ -105,8 +105,8 @@ sub create_examples {
       ["centrimo", "-oc", "centrimo_example_output_files", "-local",
         "-ethresh", "1", "mm9_tss_500bp_sampled_1000.fna", "some_vertebrates.meme"],
       "centrimo_example_output_files",
-      [{method => "wget", url => $data."mm9_tss_500bp_sampled_1000.fna"},
-        {method => "wget", url => $data."some_vertebrates.meme"}],
+      [ "example-datasets/mm9_tss_500bp_sampled_1000.fna",
+        "example-datasets/some_vertebrates.meme"],
       [\&test_html, "centrimo.html", \&test_exists, "centrimo.txt",
         \&test_exists, "site_counts.txt"]);
   }
@@ -116,7 +116,7 @@ sub create_examples {
     create_example(
       ["dreme", "-oc", "dreme_example_output_files", "-png", "-p", "Klf1.fna"],
       "dreme_example_output_files",
-      [{method => "wget", url => $data."Klf1.fna"}],
+      ["example-datasets/Klf1.fna"],
       [\&test_html, "dreme.html", \&test_exists, "dreme.txt",
         \&test_exists, "dreme.xml"]);
   }
@@ -128,8 +128,8 @@ sub create_examples {
         "some_vertebrates.meme", "mm9_tss_500bp_sampled_1000.fna"
       ],
       "fimo_example_output_files",
-      [{method => "wget", url => $data."mm9_tss_500bp_sampled_1000.fna"},
-        {method => "wget", url => $data."some_vertebrates.meme"}],
+      [ "example-datasets/mm9_tss_500bp_sampled_1000.fna",
+        "example-datasets/some_vertebrates.meme"],
       [\&test_html, "fimo.html", \&test_exists, "fimo.txt",
         \&test_exists, "fimo.gff", \&test_exists, "fimo.xml",
         \&test_exists, "cisml.xml"
@@ -141,7 +141,7 @@ sub create_examples {
     create_example(
       ["glam2", "-O", "glam2_example_output_files", "-M", "p", "At.faa"],
       "glam2_example_output_files",
-      [{method => "wget", url => $data."At.faa"}],
+      ["example-datasets/At.faa"],
       [\&test_html, "glam2.html", \&test_exists, "glam2.meme", \&test_exists, "glam2.txt"]);
   }
   # glam2scan -n 25 p aln /home/tbailey/trunk/INSTALLED/db/fasta_databases/c_elegans.aa
@@ -150,8 +150,8 @@ sub create_examples {
     create_example(
       ["glam2scan", "-O", "glam2scan_example_output_files", "p", "At.glam2", "At.faa"],
       "glam2scan_example_output_files",
-      [{method => "wget", url => $data."At.glam2"},
-        {method => "wget", url => $data."At.faa"}],
+      [ "example-datasets/At.glam2",
+        "example-datasets/At.faa"],
       [\&test_html, "glam2scan.html", \&test_exists, "glam2scan.txt"]);
   }
   # gomo
@@ -167,11 +167,11 @@ sub create_examples {
       ],
       "gomo_example_output_files", 
       [
-        {method => "wget", url => $data."dpinteract_subset.meme"},
-        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na"},
-        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.bfile"},
-        {method => "wget", url => $data."bacteria_escherichia_coli_k12_1000_199.na.csv"},
-        {method => "wget", url => $data."go.dag"}
+        "example-datasets/dpinteract_subset.meme",
+        "example-datasets/bacteria_escherichia_coli_k12_1000_199.na",
+        "example-datasets/bacteria_escherichia_coli_k12_1000_199.na.bfile",
+        "example-datasets/bacteria_escherichia_coli_k12_1000_199.na.csv",
+        "example-datasets/go.dag"
       ],
       [\&test_html, "gomo.html", \&test_exists, "gomo.xml"]);
   }
@@ -181,8 +181,8 @@ sub create_examples {
     create_example(
       ["mast", "-oc", "mast_example_output_files", "-dl", "http://www.uniprot.org/uniprot/?query=SEQUENCEID&sort=score", "adh.meme", "adh.faa"],
       "mast_example_output_files", [
-        {method => "wget", url => $data."adh.meme"},
-        {method => "wget", url => $data."adh.faa"}],
+        "example-datasets/adh.meme",
+        "example-datasets/adh.faa"],
       [\&test_html, "mast.html", \&test_exists, "mast.txt", \&test_exists, "mast.xml"]);
   }
   # mcast
@@ -191,8 +191,8 @@ sub create_examples {
     create_example(
       ["mcast", "-oc", "mcast_example_output_files", "-parse-genomic-coord", "Klf1.dreme", "Klf1.fna"],
       "mcast_example_output_files",
-      [{method => "wget", url => $data."Klf1.dreme"},
-      {method => "wget", url => $data."Klf1.fna"}],
+      ["example-datasets/Klf1.dreme",
+       "example-datasets/Klf1.fna"],
       [\&test_html, "mcast.html", \&test_exists, "mcast.txt",
         \&test_exists, "mcast.xml", \&test_exists, "cisml.xml"]);
   }
@@ -203,7 +203,7 @@ sub create_examples {
       ["meme", "crp0.fna", "-oc", "meme_example_output_files",
         "-dna", "-mod", "zoops", "-nmotifs", "3", "-revcomp"],
       "meme_example_output_files",
-      [{method => "wget", url => $data."crp0.fna"}],
+      ["example-datasets/crp0.fna"],
       [\&test_html, "meme.html", \&test_exists, "meme.txt", \&test_exists, "meme.xml"]);
   }
   # meme-chip
@@ -213,8 +213,8 @@ sub create_examples {
       ["meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
         "-db", "JASPAR_CORE_2014.meme", "Klf1.fna"],
       "memechip_example_output_files",
-      [{method => "wget", url => $data."JASPAR_CORE_2014.meme"},
-        {method => "wget", url => $data."Klf1.fna"}],
+      [ "example-datasets/JASPAR_CORE_2014.meme",
+        "example-datasets/Klf1.fna"],
       [\&test_html, "index.html"]);
   }
   # momo
@@ -224,7 +224,7 @@ sub create_examples {
     ["momo", "simple", "-oc", "momo_example_output_files",
     "small-tide-mod.txt"],
     "momo_example_output_files",
-    [{method => "wget", url => $data."small-tide-mod.txt"}],
+    ["example-datasets/small-tide-mod.txt"],
     [\&test_html, "momo.html", \&test_exists, "momo.txt"]);
   }
   # motiph
@@ -235,9 +235,9 @@ sub create_examples {
         '--seed', 0, '--bg', 2.0, '--pseudocount', 0.01,
         'spiked.aln', 'yeast.tree', 'MCM1.meme.html'],
       "motiph_example_output_files",
-      [{method => "wget", url => $data."spiked.aln"},
-        {method => "wget", url => $data."yeast.tree"},
-        {method => "wget", url => $data."MCM1.meme.html"}],
+      [ "example-datasets/spiked.aln",
+        "example-datasets/yeast.tree",
+        "example-datasets/MCM1.meme.html"],
       [\&test_html, "motiph.html", \&test_exists, "motiph.txt",
         \&test_exists, "motiph.xml", \&test_exists, "motiph.gff"]);
   }
@@ -248,9 +248,9 @@ sub create_examples {
       ["spamo", "-oc", "spamo_example_output_files", "-png", 
         "Klf1.fna", "Klf1.meme", "JASPAR_CORE_2014.meme"],
       "spamo_example_output_files",
-      [{method => "wget", url => $data."Klf1.fna"},
-        {method => "wget", url => $data."Klf1.meme"},
-        {method => "wget", url => $data."JASPAR_CORE_2014.meme"}],
+      [ "example-datasets/Klf1.fna",
+        "example-datasets/Klf1.meme",
+        "example-datasets/JASPAR_CORE_2014.meme"],
       [\&test_html, "spamo.html", \&test_exists, "spamo.tsv"]);
   }
   # tomtom
@@ -261,8 +261,8 @@ sub create_examples {
         "-dist", "pearson", "-evalue", "-thresh", "10", "-no-ssc",
         "STRGGTCAN.meme", "JASPAR_CORE_2014.meme"],
       "tomtom_example_output_files", 
-      [{method => "wget", url => $data."STRGGTCAN.meme"}, 
-        {method => "wget", url => $data."JASPAR_CORE_2014.meme"}],
+      [ "example-datasets/STRGGTCAN.meme", 
+        "example-datasets/JASPAR_CORE_2014.meme"],
       [\&test_html, "tomtom.html", \&test_exists, "tomtom.txt", \&test_exists, "tomtom.xml"]);
   }
 }
