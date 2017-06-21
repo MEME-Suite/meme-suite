@@ -168,7 +168,7 @@ sub initialise {
   $script_dir = $ENV{'MEME_SCRIPT_DIR'} ? $ENV{'MEME_SCRIPT_DIR'} : '@BINDIR@';
 
   # setup etc directory
-  $etc_dir = $ENV{'MEME_ETC_DIR'} ? $ENV{'MEME_ETC_DIR'} : '@APPCONFIGDIR@';
+  $etc_dir = $ENV{'MEME_DATA_DIR'} ? $ENV{'MEME_DATA_DIR'} : '@APPCONFIGDIR@';
 
   # setup temporary directory
   $temp_dir = '@TMP_DIR@';

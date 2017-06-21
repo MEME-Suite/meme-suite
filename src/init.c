@@ -768,7 +768,7 @@ void init_meme(
     // make the name of the prior library 
     if (!plib_name) {
       if (alph_is_builtin_protein(alph)) { // default mixture prior for proteins
-        plib_name = make_path_to_file(get_meme_etc_dir(), PROTEIN_PLIB);
+        plib_name = make_path_to_file(get_meme_data_dir(), PROTEIN_PLIB);
       } else {
         fprintf(
           stderr, 

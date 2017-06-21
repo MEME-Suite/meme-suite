@@ -145,9 +145,8 @@ motif_logo_template.js: template.eps
 logging.conf: logging.conf.in 
 	$(SED) $(SED_URLS) $? > $@
 
-etcdir=$(sysconfdir)
-
-etc_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
+memedatadir = $(pkgdatadir)/$(PACKAGE_VERSION)
+memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
 
 if WEBSERVICE
 deploydir=$(OPAL_DEPLOY)

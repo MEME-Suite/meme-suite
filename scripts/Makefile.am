@@ -8,6 +8,7 @@ MEME_DOC_DIR = $(WEBDIR)/doc
 else
 MEME_DOC_DIR = $(prefix)/doc
 endif
+memedatadir = $(pkgdatadir)/$(PACKAGE_VERSION)
 
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
@@ -27,7 +28,7 @@ SEDSPEC = \
   -e 's%@PYTHONLIBDIR@%$(libdir)/python%' \
   -e 's%@JAVALIBDIR@%$(libdir)/java%' \
   -e 's%@LAM_BIN@%$(LAMBIN)%' \
-  -e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
+  -e 's%@APPCONFIGDIR@%$(memedatadir)%' \
   -e 's%@BINDIR@%$(bindir)%' \
   -e 's%@MEMELOGS@%$(MEME_LOGS)%' \
   -e 's%@MEMEDB@%$(MEME_DB)%' \

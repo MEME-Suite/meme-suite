@@ -561,7 +561,7 @@ void rsc_getopt(int argc, char *argv[]) {
   args.text_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
   myfree(path);
   // setup the html output writer 
-  args.html_output = htmlwr_create(get_meme_etc_dir(), template_filename, false);
+  args.html_output = htmlwr_create(get_meme_data_dir(), template_filename, false);
   htmlwr_set_dest_name(args.html_output, args.outputdir, html_filename);
   htmlwr_replace(args.html_output, "ame_data.js", "data");
   args.json_output = htmlwr_output(args.html_output);

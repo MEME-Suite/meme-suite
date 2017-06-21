@@ -1112,10 +1112,10 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
  * to where the MEME etc files are installed. If the environment
  * variable is not found, it returns the definitions from the configuration.
 ******************************************************************/
-const char* get_meme_etc_dir() {
-  const char *etc_dir;
-  etc_dir = getenv("MEME_ETC_DIR");
-  return etc_dir != NULL ? etc_dir : ETC_DIR;
+const char* get_meme_data_dir() {
+  const char *data_dir;
+  data_dir = getenv("MEME_DATA_DIR");
+  return data_dir != NULL ? data_dir : DATA_DIR;
 }
 
 /******************************************************************

@@ -134,7 +134,8 @@ NORMAL_FILES = \
   update-sequence-db.html \
   ismb94.pdf
 
-memedocdir = $(prefix)/share/doc
+memedocdir = ${docdir}/${PACKAGE_VERSION}
+export memedocdir
 memedoc_DATA =  $(NORMAL_FILES)
 
 # force the generation of copyright.html when making a website

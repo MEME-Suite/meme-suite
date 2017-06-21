@@ -35,7 +35,7 @@ my $scripts_dir;
 # 
 sub initialise {
   # setup etc dir
-  $etc_dir = defined($ENV{MEME_ETC_DIR}) ? $ENV{MEME_ETC_DIR} : '@APPCONFIGDIR@';
+  $etc_dir = defined($ENV{MEME_DATA_DIR}) ? $ENV{MEME_DATA_DIR} : '@APPCONFIGDIR@';
   # setup temporary directory
   $temp_dir = '@TMP_DIR@';
   # use the perl default if none is supplied or the replace fails

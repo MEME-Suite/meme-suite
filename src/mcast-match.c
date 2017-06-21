@@ -979,7 +979,7 @@ void mcast_print_results_as_html(
   norc = !(alph_has_complement(options->alphabet) && get_motif_strands(motif_at(motifs, 0)));
   // setup html monolith writer
   json = NULL;
-  if ((html = htmlwr_create(get_meme_etc_dir(), "mcast_template.html", true))) {
+  if ((html = htmlwr_create(get_meme_data_dir(), "mcast_template.html", true))) {
     htmlwr_set_dest_name(html, options->output_dirname, "mcast.html");
     htmlwr_replace(html, "mcast_data.js", "data");
     htmlwr_replace(html, "mcast_data_aux.js", "data_aux");
