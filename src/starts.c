@@ -79,7 +79,7 @@ S_POINT *get_starts(
   double max_nsites = primary->max_nsites;        // max. allowed sites
   OBJTYPE objfun = primary->objfun;
 
-  if (objfun == CV || objfun == SmHG) {
+  if (objfun == DE || objfun == SmHG) {
     // Best value of nsites for starting point found by optimization of FET.
     min_nsites = max_nsites = 0;
   } else if (objfun == CE || objfun == CD) {

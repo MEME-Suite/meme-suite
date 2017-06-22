@@ -729,7 +729,7 @@ int align_top_subsequences(
   double in_region = 0;				// weighted sum of sites in central region
 
   /* calculate the objective function for the top nsite0 probability positions 
-     Note: for CV and SmHG there is just one SP and nsites0=0 so this loop is skipped.
+     Note: for DE and SmHG there is just one SP and nsites0=0 so this loop is skipped.
   */
   double loglike0 = 0;			// probability of sites given (higher-order) background model
   for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
@@ -842,7 +842,7 @@ int align_top_subsequences(
 
       // CD objfun: replace score with (weighted) mean of site distance from center of sequence.
       // CE objfun: replace score with (weighted) number of sites in the central region.
-      if (objfun == CV || objfun == SmHG) {
+      if (objfun == DE || objfun == SmHG) {
         double log_pv, llr, thresh_out;
         MODEL dummy_model; dummy_model.mtype = mtype;
 //FIXME

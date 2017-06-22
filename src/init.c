@@ -374,7 +374,7 @@ void init_meme(
   } else if (!strcmp(obj, "nz")) {
     objfun = NZ;
   } else if (!strcmp(obj, "de") || !strcmp(obj, "hs") || !strcmp(obj, "cv")) { // synonyms
-    objfun = CV;
+    objfun = DE;
   } else if (!strcmp(obj, "ll")) {
     objfun = LL;
   } else if (!strcmp(obj, "ce")) {
@@ -438,7 +438,7 @@ void init_meme(
 
   // hsfrac not given; set defaults
   if (hsfrac == -1) {
-    if (objfun==CV || objfun==SmHG || objfun==CE || objfun==CD || objfun==LL) {
+    if (objfun==DE || objfun==SmHG || objfun==CE || objfun==CD || objfun==LL) {
       hsfrac = 0.5;
     } else if (objfun == NZ) {
       hsfrac = 1.0;
@@ -550,7 +550,7 @@ void init_meme(
 
   // read in the negative dataset if a negative file given 
   if (negfile) {
-    if (objfun!=SmHG && objfun!=CV && objfun!=NZ && objfun!=LL) {
+    if (objfun!=SmHG && objfun!=DE && objfun!=NZ && objfun!=LL) {
       fprintf(stderr, "You must specify '-objfun' as 'nz', 'cv', 'smhg' or 'll' with '-neg'.\n");
       exit(1);
     }
@@ -565,7 +565,7 @@ void init_meme(
 
   // Create a control dataset if none provided by reading
   // in a new copy of the primary dataset and shuffling preserving k-mers.
-  if (!neg_dataset && (objfun==CV || objfun==NZ || objfun==SmHG || objfun==LL)) {
+  if (!neg_dataset && (objfun==DE || objfun==NZ || objfun==SmHG || objfun==LL)) {
     if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alph, revcomp, TRUE);
     // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
@@ -626,14 +626,14 @@ void init_meme(
     // Check that the groups are large enough
     if (hsfrac != 0) {
 //FIXME: how large should the limit be?
-#define CVMIN 2
-      if (nseqs < 3*CVMIN) {
+#define DEMIN 2
+      if (nseqs < 3*DEMIN) {
 	fprintf(stderr, 
-	  "You can only use '-%s' if the dataset has at least %d sequences.\n", obj, 3*CVMIN);
+	  "You can only use '-%s' if the dataset has at least %d sequences.\n", obj, 3*DEMIN);
 	exit(1);
       }
-      if (c1 < CVMIN || c2 < CVMIN) {
-	double min_hsfrac = (2.0*CVMIN)/nseqs;
+      if (c1 < DEMIN || c2 < DEMIN) {
+	double min_hsfrac = (2.0*DEMIN)/nseqs;
 	fprintf(stderr, 
 	  "You must specify '-hsfrac <hsfrac>' at least %g with this dataset.\n", min_hsfrac);
 	exit(1);
@@ -700,9 +700,9 @@ void init_meme(
   int n_primary_samples = (objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
 
   // Initialize which sequence groups to use for starts and EM.
-  if (objfun == Classic || objfun == NC || objfun == CV || objfun == SmHG || objfun == CE || objfun == CD) {
+  if (objfun == Classic || objfun == NC || objfun == DE || objfun == SmHG || objfun == CE || objfun == CD) {
     set_seq_groups_to_include(dataset, TRUE, FALSE, FALSE);
-    if (objfun == CV || objfun == SmHG) set_seq_groups_to_include(neg_dataset, TRUE, FALSE, FALSE);
+    if (objfun == DE || objfun == SmHG) set_seq_groups_to_include(neg_dataset, TRUE, FALSE, FALSE);
   } else if (objfun == NZ) {
     set_seq_groups_to_include(dataset, TRUE, FALSE, TRUE);
   } else {
@@ -1076,10 +1076,10 @@ void init_meme(
   }
 
   // Set the high-water mark for restricting the total number of seeds tested.
-  // Note: Does not include holdout sets in CV, SmHG, CE or CD modes.
+  // Note: Does not include holdout sets in DE, SmHG, CE or CD modes.
   // Note: uses min_w as requested by user which may get reset below.
 //FIXME: Should be "exclude holdout sets except for NZ", I think.
-  int n_seed_seqs = (objfun==CV || objfun==SmHG || objfun==CE || objfun == CD) ? dataset->n_group[0] : dataset->n_samples;
+  int n_seed_seqs = (objfun==DE || objfun==SmHG || objfun==CE || objfun == CD) ? dataset->n_group[0] : dataset->n_samples;
   dataset->last_seed_seq = n_seed_seqs - 1;
   dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length - min_w;
   dataset->max_words = max_words;

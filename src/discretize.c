@@ -165,7 +165,7 @@ int get_best_nsites(
   S_POINT *s_points = NULL;			/* for use with align_top...*/
   OBJTYPE objfun = dataset->objfun;		// objective function
   BOOLEAN use_ranksum = (dataset->test==mRS);
-  BOOLEAN use_sign = (dataset->test==mBN);
+  BOOLEAN use_binom = (dataset->test==mBN);
 
   // Return p-value = 1 if min_nsites too large.
   if (min_nsites > n_pos_maxima) {
@@ -270,7 +270,7 @@ int get_best_nsites(
       }
       RND(log_pv, RNDDIG, log_pv);
       log_ev = log_pv;				// Not real E-value.
-    } else {					// CV, SmHG, NZ
+    } else {					// DE, SmHG, NZ
       if (model->mtype == Oops || use_ranksum) {
         // OOPS model uses ranksum test
 	int rank = maxima[N-1].rank;
@@ -282,7 +282,7 @@ int get_best_nsites(
         log_pv = log(RSR_get_p_left(r));
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
-      } else if (use_sign) {
+      } else if (use_binom) {
 	int n_trials = maxima[N-1].rank;
 	int n_successes = N;
         double p_success = ((double) n_pos_maxima)/(n_pos_maxima+n_neg_maxima);
@@ -1196,7 +1196,7 @@ static int greedy_trim_motif(
       c0=FALSE; c1=TRUE; c2=FALSE;
       thresh_in = -BIG;
       scale = (double) (dataset->n_group[0] + dataset->n_group[2])/dataset->n_group[0];
-    } else if (objfun == CV) {
+    } else if (objfun == DE) {
       // Set parameters to score motif using mHG on group 1 (holdout 1) vs. control group 0.
       control = neg_dataset;
       p0=FALSE; p1=TRUE; p2=FALSE;
@@ -1219,7 +1219,7 @@ static int greedy_trim_motif(
       scale = (double) dataset->n_group[0]/dataset->n_samples;
    }
 
-    // Adjust nsites range for sequences added to (NZ) or removed from (CV) primary sequences.
+    // Adjust nsites range for sequences added to (NZ) or removed from (DE) primary sequences.
     minsites = MAX(2,scale*min_nsites);
     maxsites = MAX(2,scale*max_nsites);
 
@@ -1278,7 +1278,7 @@ static int greedy_trim_motif(
 	Find the optimal number of sites and widths for the motif by
 	optimizing:
 		NZ: mHG (or mRS or mBN) on groups 0,2 vs. 1
-		CV: mHG (or mRS or mBN) on group 1 vs. control
+		DE: mHG (or mRS or mBN) on group 1 vs. control
 		LL: LLR on primary sequences (groups 0,1,2)
 		CE: CE on group 0
 		CD: CD on group 0
@@ -1298,7 +1298,7 @@ static int greedy_trim_motif(
 	Find the final p-value for the motif using the optimal
 	site threshold determined above and:
 		NZ: Fisher exact (or rank-sum) test on group 0 vs. 2 
-		CV: Fisher exact (or rank-sum) test on group 2 vs. control
+		DE: Fisher exact (or rank-sum) test on group 2 vs. control
 		LL: Fisher exact (or rank-sum) test on primary vs. control
 		CE: CE test on holdout groups 1 and 2
 		CD: CD test on holdout groups 1 and 2
@@ -1346,7 +1346,7 @@ static int get_width_nsites_pvalue(
   //
   if (objfun == SmHG) {
     best_start = smhg_trim_motif(model, dataset, neg_dataset, E_STEP, &best_threshold, &best_nsites);
-    // Done if not using CV to get an unbiased p-value for SmHG.
+    // Done if not using DE to get an unbiased p-value for SmHG.
     if (dataset->hsfrac==0) return(best_start);
   } else {
     best_start = greedy_trim_motif(model, dataset, neg_dataset, E_STEP, &best_threshold, &best_nsites);
@@ -1363,7 +1363,7 @@ static int get_width_nsites_pvalue(
     //FIXME: test1 on crp0.s with 20 runs with seeds [0,..,19] showed using best_threshold rather than best_nsites has 15 wins, 3 ties, 2 losses.
     thresh_in = best_threshold;
     scale = 1;
-  } else if (objfun == CV) {
+  } else if (objfun == DE) {
     // Set up parameters to use the Fisher exact (or rank-sum) test on group 2 (holdout2) vs. control groups 1&2.
     control = neg_dataset;
     p0=FALSE; p1=FALSE; p2=TRUE;
@@ -1378,9 +1378,9 @@ static int get_width_nsites_pvalue(
     scale = (double) (dataset->n_group[1]+dataset->n_group[2])/dataset->n_samples;
     thresh_in = best_threshold;
     // Fake out estep_maxima_nsites
-    dataset->objfun = CV;
+    dataset->objfun = DE;
   } else if (objfun == LL) {
-    // Use FET (or sign or RS) on primary vs. control.
+    // Use FET (or binomial or RS) on primary vs. control.
     control = neg_dataset;
     p0=TRUE; p1=TRUE; p2=TRUE;
     c0=FALSE; c1=TRUE; c2=TRUE;
@@ -1416,7 +1416,7 @@ static int get_width_nsites_pvalue(
     p0=TRUE; p1=FALSE; p2=FALSE;
     c0=FALSE; c1=TRUE; c2=TRUE;
     thresh_in = -BIG;
-  } else if (objfun == CV || objfun == SmHG) {
+  } else if (objfun == DE || objfun == SmHG) {
     // Set up to use mHG on groups 0,1,2 vs. control.
     control = neg_dataset;
     p0=TRUE; p1=TRUE ; p2=TRUE;
@@ -1486,7 +1486,7 @@ void discretize(
     create space for the maxima from both datasets
   */
   int n_maxima = (mtype==Tcm) ? ps(dataset, min_w) : dataset->n_samples;
-  if (objfun == CV || objfun == SmHG || objfun == LL) {
+  if (objfun == DE || objfun == SmHG || objfun == LL) {
     n_maxima += (mtype==Tcm) ? ps(neg_dataset, min_w) : neg_dataset->n_samples;
   }
   Resize(model->maxima, n_maxima, p_prob);
@@ -1501,7 +1501,7 @@ void discretize(
     DATASET *primary = dataset;
     DATASET *control = NULL;
     best_off = get_width_nsites_pvalue(model, primary, control, E_STEP);
-  } else if (objfun==CV || objfun==LL || objfun==SmHG) {
+  } else if (objfun==DE || objfun==LL || objfun==SmHG) {
     DATASET *primary = dataset;
     DATASET *control = neg_dataset;
     best_off = get_width_nsites_pvalue(model, primary, control, E_STEP);
