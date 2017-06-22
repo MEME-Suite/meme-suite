@@ -86,6 +86,8 @@
             <label for="alg_mtfx">Motif-X</label>
 <!--            <input type="radio" name="algorithm" id="alg_meme" value="alg_meme">
             <label for="alg_meme">MEME</label>-->
+            <input type="radio" name="algorithm" id="alg_modl" value="alg_modl">
+            <label for="alg_modl">MoDL</label>
             <div class="help" data-topic="pop_algorithm"></div>
           </div>
           <script>
@@ -98,12 +100,48 @@
           <div class="subcontent">
             <h4 class="meme"><!--{subtitle}-->Enter the PSM files for generating motifs.<!--{/subtitle}-->
             <div class="help" data-topic="pop_${prefix}"></div></h4>
+
+<table id="filetype_table">
+<thead id="filetype_body">
+<tr id="filetype_row">
+<th>
+<b>PSM File Format:</b>
+<select name="fg_filetype">
+<option value="fasta">fasta</option>
+<option value="prealigned">prealigned</option>
+<option selected="selected" value="tsv">tsv</option>
+</select>
+</th>
+<th><b>Sequence Column Name:</b>
+<input type="text" name="psm_column_name" value="sequence">
+</th>
+</tr>
+</thead>
+</table>
+
             <table id="psm_table">
               <thead>
               <tr>
                 <th>File</th>
               </tr>
               </thead>
+<!--
+              <tbody id="filetype_body">
+                <tr id="filetype_row">
+                <td>
+                  PSM File Format:
+                  <select name="fg_filetype">
+                    <option value="fasta">fasta</option>
+                    <option value="prealigned">prealigned</option>
+                    <option selected="selected" value="tsv">tsv</option>
+                  </select>
+                </td>
+                <td>Sequence Column Name:
+                  <input type="text" name="psm_column_name" value="sequence">
+                </td>
+                </tr>
+              </tbody>
+-->
               <tbody id="psm_rows">
               <tr id="psm_main_row">
                 <td><input type="file" name="psm_1" multiple></td>

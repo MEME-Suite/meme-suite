@@ -23,14 +23,15 @@ typedef enum algorithm {
   none,
   simple,
   motifx,
+  modl,
   meme
 } ALGORITHM_T;
 
 // Structure for tracking momo command line parameters.
 typedef enum filetype {
-  psm,
   fasta,
   prealigned,
+  tsv,
 } FILETYPE_T;
 
 // Structure for tracking momo command line parameters.
@@ -52,6 +53,7 @@ typedef struct options {
   char* nmotifs;
   char* output_dirname;                 // Name of the output directory
   char* protein_database_filename;      // Name of file file containg protein fasta database.
+  char* sequence_column;                // Sequence column name in tsv file
   char* text_path;                      // Path to MOMO plain-text output file
 
   const char* HTML_FILENAME;            // Name of HTML output file.
@@ -69,7 +71,10 @@ typedef struct options {
   int count_threshold;                  // Motif-X Count Threshold
   int eliminate_repeat_width;           // Eliminate Repeat length
   int hash_fasta_width;                 // Kmer length used for O(1) lookup table
+  int max_iterations;                   // Maximum number of iterations for modl
+  int max_motifs;                       // Maximum number of motifs for modl
   int min_occurrences;                  // Number of Occurrences
+  int no_decrease_stop_iteration;       // Number of iterations of no decrease in dl before stopping algorithm
   int width;                            // Motif Width
 } MOMO_OPTIONS_T;
 
@@ -104,7 +109,8 @@ typedef struct modinfo {
   ARRAYLST_T * bg_seq_list;
   ARRAYLST_T* motifinfos;                         // the list of motifs for this mod.
   BOOLEAN_T* amino_acids;                         // a boolean array for each amino acid. true if this mod is associated with the
-                                                  // amino acid. false otherwise.  
+                                                  // amino acid. false otherwise.
+  ARRAYLST_T* modl_ops;                           // Only used for MoDL algorithm. Contains a list of MODL_STEP_T*.
 } MOD_INFO_T;
 
 typedef struct motifinfo {

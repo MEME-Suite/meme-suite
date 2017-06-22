@@ -20,6 +20,9 @@
 #include "read_seq_file.h"
 #include "momo-input.h"
 #include "prealigned-io.h"
+#include "momo-algorithm.h"
+#include "momo-modl.h"
+
 
 /* local variables */
 #define DATA_HASH_SIZE 100003
@@ -45,6 +48,8 @@ MOD_INFO_T* init_modinfo(MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
   modinfo->mod_name = NULL;
   modinfo->bg_seq_table = NULL;
   modinfo->bg_seq_list = NULL;
+  
+  modinfo->modl_ops = NULL;
   
   return modinfo;
 }
@@ -88,6 +93,15 @@ void cleanup_modinfo(MOD_INFO_T* modinfo) {
     }
   }
   myfree(modinfo->amino_acids);
+  
+  // clean up modl ops
+  if (modinfo->modl_ops != NULL) {
+    for (i = 0; i < arraylst_size(modinfo->modl_ops); ++i) {
+      MODL_STEP_T* modl_step = arraylst_get(i, modinfo->modl_ops);
+      cleanup_modl_step(modl_step);
+    }
+    arraylst_destroy(NULL, modinfo->modl_ops);
+  }
   myfree(modinfo);
 }
 
@@ -334,7 +348,7 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
 /**
  * Parse a PSM header line. We want to locat the idx of filter_value, sequence, scan, and protein_id
  */
-void parse_PSM_header(MOMO_OPTIONS_T* options,
+void parse_tsv_header(MOMO_OPTIONS_T* options,
                       int* index_of_filter,
                       int* index_of_sequence,
                       int* index_of_scan,
@@ -349,7 +363,7 @@ void parse_PSM_header(MOMO_OPTIONS_T* options,
   char *token;
   token = strtok(*header, "\t");
   while(token != NULL) {
-    if (strcmp(token, "sequence") == 0) {
+    if (strcmp(token, options->sequence_column) == 0) {
       *index_of_sequence = i;
     }
     if (options->filter && strcmp(token, options->filter_field) == 0) {
@@ -367,23 +381,23 @@ void parse_PSM_header(MOMO_OPTIONS_T* options,
   
   // ensure that input file has required columns
   if (*index_of_sequence == -1) {
-    die("Could not find a sequence column inside the psm file.");
+    die("Could not find a sequence column inside the tsv file.");
   }
-  if (*index_of_scan == -1) {
-    die("Could not find scan number inside the psm file.");
+/*  if (*index_of_scan == -1) {
+    die("Could not find scan number inside the tsv file.");
   }
   if (*index_of_protein == -1) {
-    die("Could not find a protein id column inside the psm file.");
-  }
+    die("Could not find a protein id column inside the tsv file.");
+  }*/
   if (options->filter && *index_of_filter == -1) {
-    die("Could not find the filter column inside the psm file.");
+    die("Could not find the filter column inside the tsv file.");
   }
 }
 
 /**
- * Parse a PSM body line into filter_value, sequence, scan, and protein_id
+ * Parse a tsv body line into filter_value, sequence, scan, and protein_id
  */
-void parse_PSM_bodyline(MOMO_OPTIONS_T* options,
+void parse_tsv_bodyline(MOMO_OPTIONS_T* options,
                         char** filter_value,
                         char** sequence,
                         char** scan,
@@ -432,7 +446,7 @@ void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequ
  * an array with each position indicating whether or not it has a mod.
  * If yes, then will contain the mod name. Otherwise, it is set to NULL.
  */
-void get_PSM_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence) {
+void get_tsv_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence) {
   size_t seq_len = strlen(sequence);
   *modless = mm_malloc(seq_len + 1);
   *modless[0] = '\0';
@@ -501,8 +515,8 @@ void add_phospho_file_to_table(char* phospho_filename,
   int index_of_scan = -1;             // the tab-delimited index of scan;
   int index_of_protein = -1;          // the tab-delimited index of protein id;
 
-  if (options->fg_filetype == psm) {
-    parse_PSM_header(options, &index_of_filter, &index_of_sequence, &index_of_scan, &index_of_protein, fp, &line, &len);
+  if (options->fg_filetype == tsv) {
+    parse_tsv_header(options, &index_of_filter, &index_of_sequence, &index_of_scan, &index_of_protein, fp, &line, &len);
   }
   
   HASH_TABLE mod_table = summary->mod_table;
@@ -513,6 +527,7 @@ void add_phospho_file_to_table(char* phospho_filename,
     // strip new line and make a copy
     line = strtok(line, "\n");
     
+    char* unprocessed_sequence = NULL;
     char* sequence = NULL;
     char* filter_value = NULL;
     
@@ -520,17 +535,63 @@ void add_phospho_file_to_table(char* phospho_filename,
     char* scan = NULL;
     char* protein_id = NULL;
     
-    if (options->fg_filetype == psm) {
-      parse_PSM_bodyline(options, &filter_value, &sequence, &scan, &protein_id, index_of_filter, index_of_sequence, index_of_scan, index_of_protein, line);
+    if (options->fg_filetype == tsv) {
+      parse_tsv_bodyline(options, &filter_value, &unprocessed_sequence, &scan, &protein_id, index_of_filter, index_of_sequence, index_of_scan, index_of_protein, line);
     } else { // prealigned or prealigned fasta
       if (!(options->fg_filetype == fasta && line != NULL && line[0] == '>')) {
-        parse_prealigned_bodyline(&sequence, line, options->width);
+        parse_prealigned_bodyline(&unprocessed_sequence, line, options->width);
       }
     }
-    
     // this means that this line does not have a sequence (e.g. fasta id lines)
-    if (sequence == NULL) {
+    if (unprocessed_sequence == NULL) {
       continue;
+    }
+    
+    if (options->fg_filetype != tsv) {
+      sequence = strdup(unprocessed_sequence);
+    } else {
+      // PSMs may appear in different formats, we will modify them to be in standard crux
+      if (strlen(unprocessed_sequence) > 2 && unprocessed_sequence[1] == '.') {
+        // sequences are in A.AS[79.9]A.- format, remove the dots and '-' from ends.
+        sequence = mm_malloc(strlen(unprocessed_sequence) + 1);
+        sequence[0] = '\0';
+        if (unprocessed_sequence[0] != '-') {
+          strncat(sequence, unprocessed_sequence, 1);
+        }
+        int pep_length = strlen(unprocessed_sequence) - 4;
+        strncat(sequence, unprocessed_sequence + 2, pep_length);
+        if (unprocessed_sequence[strlen(unprocessed_sequence) - 1] != '-') {
+          strncat(sequence, unprocessed_sequence + strlen(unprocessed_sequence) - 1, 1);
+        }
+      } else {
+        int count = 0;
+        int plusminus_idx = -1;
+        for (i = 0; i < strlen(unprocessed_sequence); ++i) {
+          if (unprocessed_sequence[i] == '+' || unprocessed_sequence[i] == '-') {
+            count++;
+            if (plusminus_idx == -1) {
+              plusminus_idx = i;
+            }
+          }
+        }
+        if (plusminus_idx != -1 && unprocessed_sequence[plusminus_idx-1] != '[') {
+          // sequences are in AS+79.9A format, sequences are missing brackets, create bracket rep
+          sequence = mm_malloc(strlen(unprocessed_sequence) + 2*count + 1);
+          sequence[0] = '\0';
+          for (i = 0; i < strlen(unprocessed_sequence); ++i) {
+            if (unprocessed_sequence[i] == '+' || unprocessed_sequence[i] == '-') {
+              strncat(sequence, "[", 1);
+            }
+            strncat(sequence, unprocessed_sequence + i, 1);
+            if (!isalpha(unprocessed_sequence[i]) && isalpha(unprocessed_sequence[i+1])) {
+              strncat(sequence, "]", 1);
+            }
+          }
+        } else {
+          // sequence is fine as it is
+          sequence = strdup(unprocessed_sequence);
+        }
+      }
     }
     
     // check whether or not this psm passes the filter threshold.
@@ -552,12 +613,12 @@ void add_phospho_file_to_table(char* phospho_filename,
       arraylst_add(NULL, mod_array);
     }
     // modless sequence
-    char* modless;
+    char* modless = NULL;
     
     // note that after we obtain the mods, we need to free them.
-    if (options->fg_filetype == psm) {
+    if (options->fg_filetype == tsv) {
       // sequence contains multiple mods
-      get_PSM_mod_array(mod_array, &modless, sequence);
+      get_tsv_mod_array(mod_array, &modless, sequence);
     } else { // fg_filetype = prealigned or fasta
       // sequence only contains a single mod
       get_prealigned_mod_array(mod_array, &modless, sequence);
@@ -595,6 +656,7 @@ void add_phospho_file_to_table(char* phospho_filename,
     arraylst_destroy(free, mod_array);
     myfree(modless);
     
+    myfree(unprocessed_sequence);
     myfree(sequence);
     myfree(filter_value);
     
@@ -629,7 +691,7 @@ void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
  * these letters and add these to the background sequences.
  */
 void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summary, SEQ_T** protein_database_sequences, int num_sequences) {
-  if (options->algorithm == motifx) {
+  if (options->algorithm == motifx || options->algorithm == modl) {
     int i;
     int j;
     int k;
@@ -653,12 +715,15 @@ void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summa
       for (j = 0; j < num_sequences; ++j) {
         char* protein = get_raw_sequence(protein_database_sequences[j]);
         
+        // if fasta, we need to search the entire protein
         for (k = 0; k < strlen(protein); ++k) {
-          char* alph_letters_substring = strchr(alph_letters, protein[k]);
-          if (alph_letters_substring) {
-            int aa_idx = alph_letters_substring - alph_letters;
-            if (amino_acids[aa_idx]) {
-              add_kmer_to_sequence_list(&bg_seq_table, &bg_seq_list, protein, k, options);
+          if (options->bg_filetype == fasta || (options->bg_filetype == prealigned && k == options->width/2)) {
+            char* alph_letters_substring = strchr(alph_letters, protein[k]);
+            if (alph_letters_substring) {
+              int aa_idx = alph_letters_substring - alph_letters;
+              if (amino_acids[aa_idx]) {
+                add_kmer_to_sequence_list(&bg_seq_table, &bg_seq_list, protein, k, options);
+              }
             }
           }
         }

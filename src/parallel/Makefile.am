@@ -57,7 +57,13 @@ meme_SOURCES = \
 
 momo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 momo_LDADD = ../libcommon.la $(LIBXML2_LIBS)
-momo_SOURCES = ../momo.c ../momo-output.c ../momo-algorithm.c ../momo-input.c \
+momo_SOURCES = ../momo.c \
+  ../momo-output.c \
+  ../momo-algorithm.c \
+  ../momo-simple.c \
+  ../momo-motifx.c \
+  ../momo-modl.c \
+  ../momo-input.c \
   ../banner.c \
   ../branching_search.c \
   ../calculate_p_y.c \
