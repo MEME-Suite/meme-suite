@@ -73,27 +73,20 @@ var verify =
       "any": "Motif-X will use a score threshold of !!VALUE!!."
     },
     {
-      "type": "count",
-      "name": "Number of Motifs",
-      "key": "nmotifs",
-      "one": "MEME will report one motif.",
-      "any": "MEME will report !!VALUE!! motifs."
-    },
-    {
-      "type": "field",
-      "name": "Name of Sequence Column",
-      "key": "psm_column_name",
-      "any": "MEME will assume sequences are in the !!VALUE!! column."
-    },
-    {
       "type": "choice",
       "name": "Filetype",
       "key": "fg_filetype",
       "options": {
-        "tsv": "MoMo will assume modification files are in tab-separated values format.",
+        "psm": "MoMo will assume modification files are in tab-separated psm values format.",
         "fasta": "MoMo will assume modification files are in prealigned fasta format.",
         "prealigned": "MoMo will assume modification files are in prealigned format."
       }
+    },
+    {
+      "type": "cname",
+      "name": "Name of Sequence Column",
+      "key": "psm_column_name",
+      "any": "MoMo will assume sequences are in the !!VALUE!! column."
     },
     {
       "type": "choice",
@@ -249,9 +242,8 @@ var data = {
     "single_per_mass": false,
     "count_threshold" : 20,
     "score_threshold" : 0.000001,
-    "nmotifs" : 1,
-    "algorithm" : "alg_simp"
-    "fg_filetype" : "tsv"
+    "algorithm" : "alg_simp",
+    "fg_filetype" : "psm",
     "psm_column_name" : "sequence"
   }
 };

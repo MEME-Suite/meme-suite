@@ -17,8 +17,8 @@ function on_alg_change() {
 
 function on_filetype_change() {
   var selectFiletype = document.getElementsByName("fg_filetype")[0];
-  $("sequence_column_name").style.display = (selectFiletype.value == "tsv") ? 'block' : 'none';
-  $("summary_table").style.display = (selectFiletype.value == "tsv" ? 'block' : 'none');
+  $("sequence_column_name").style.display = (selectFiletype.value == "psm") ? 'block' : 'none';
+  $("summary_table").style.display = (selectFiletype.value == "psm" ? 'block' : 'none');
   calculateSummary();
 }
 

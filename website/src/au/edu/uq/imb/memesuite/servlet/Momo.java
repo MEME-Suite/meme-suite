@@ -97,7 +97,7 @@ public class Momo extends SubmitJob<Momo.Data> {
       }
       
       if (fgFiletype != null) addArgs(args, "-fg_filetype", fgFiletype);
-      if (fgFiletype.equals("tsv")) {
+      if (fgFiletype.equals("psm")) {
         if (psmColumnName != null) addArgs(args, "-psm_column_name", escapeOpal(psmColumnName));
       }
         
@@ -154,7 +154,7 @@ public class Momo extends SubmitJob<Momo.Data> {
       }
       
       if (fgFiletype != null) out.property("fg_filetype", fgFiletype);
-      if (fgFiletype.equals("tsv")) {
+      if (fgFiletype == "psm") {
         if (psmColumnName != null) out.property("psm_column_name", psmColumnName);
       }
       
@@ -258,7 +258,7 @@ public class Momo extends SubmitJob<Momo.Data> {
         data.filterThresh = psmFilterThreshold;
       }
 
-      data.fgFiletype = paramChoice(request, "fg_filetype", "tsv", "prealigned", "fasta");
+      data.fgFiletype = paramChoice(request, "fg_filetype", "psm", "prealigned", "fasta");
       data.psmColumnName = paramRequire(request, "psm_column_name");
       
       // get the flanking sequences for the PSMs
@@ -285,7 +285,7 @@ public class Momo extends SubmitJob<Momo.Data> {
       
       data.countThreshold = paramInteger(feedback, "count_threshold", request, "count_threshold", 1, null, 20);
       data.scoreThreshold = paramNumber(feedback, "score_threshold", request, "score_threshold", 0.0, 1.0, 0.000001);
-      data.nmotifs = paramInteger(feedback, "nmotifs", request, "nmotifs", 1, null, 1);
+//      data.nmotifs = paramInteger(feedback, "nmotifs", request, "nmotifs", 1, null, 1);
 			
       data.algorithm = paramChoice(request, "algorithm", "alg_simp", "alg_mtfx", "alg_modl");
 //      data.algorithm = paramInteger(feedback, "algorithm", request, "algorithm", 0, 2, 0);

@@ -344,6 +344,20 @@ function create_job_detail_psms(item, inputs, even) {
   return create_row(even, item["name"], container);
 }
 
+function create_job_detail_cname(item, inputs, even) {
+  var cname, text;
+  if (typeof inputs[item["key"]] == "undefined" ||  inputs[item["key"]] == null) {
+    return null;
+  }
+  cname = inputs[item["key"]];
+  
+  if (typeof cname !== "string") throw new Error("Expected string for property value");
+  
+  text = item["any"];
+  
+  return create_row(even, item["name"], replace_tokens(text, "!!VALUE!!", document.createTextNode(cname)));
+}
+
 function create_job_detail_choice(item, inputs, even) {
   var input;
   if (typeof inputs[item["key"]] == "undefined" ||  inputs[item["key"]] == null) {
@@ -481,6 +495,8 @@ function create_job_row(item, inputs, even) {
     return create_job_detail_count_range(item, inputs, even);
   } else if (type == "flag") {
     return create_job_detail_flag(item, inputs, even);
+  } else if (type == "cname") {
+    return create_job_detail_cname(item, inputs,even);
   } else if (type == "filter") {
     return create_job_detail_filter(item, inputs, even);
   }
