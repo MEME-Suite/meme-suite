@@ -1,0 +1,94 @@
+Invoking:
+  getsize memechip_example_output_files/Klf1.fna 1> $metrics
+Finished invoke:
+  name: count_seqs  status: 0  time: 0.015289
+Invoking:
+  fasta-most -min 50 < memechip_example_output_files/Klf1.fna 1> $metrics
+Finished invoke:
+  name: most_seqs  status: 0  time: 0.085094
+Invoking:
+  fasta-center -dna -len 100 < memechip_example_output_files/Klf1.fna 1> memechip_example_output_files/seqs-centered
+Finished invoke:
+  name: center_seqs  status: 0  time: 0.111574
+Invoking:
+  fasta-shuffle-letters memechip_example_output_files/seqs-centered memechip_example_output_files/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1
+Finished invoke:
+  name: shuffle_seqs  status: 0  time: 0.011822
+Invoking:
+  fasta-subsample memechip_example_output_files/seqs-centered 600 -rest memechip_example_output_files/seqs-discarded -seed 1 1> memechip_example_output_files/seqs-sampled
+Finished invoke:
+  name: sample_seqs  status: 0  time: 0.094916
+Invoking:
+  fasta-get-markov -nostatus -nosummary -dna -m 1 memechip_example_output_files/Klf1.fna memechip_example_output_files/background
+Finished invoke:
+  name: bg  status: 0  time: 0.011437
+Invoking:
+  meme memechip_example_output_files/seqs-sampled -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_example_output_files/background -dna -p 6 -revcomp -nostatus
+Finished invoke:
+  name: meme  status: 0  time: 357.288223
+Invoking:
+  dreme -v 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled
+Finished invoke:
+  name: dreme  status: 0  time: 36.032672
+Invoking:
+  centrimo -seqlen 500 -verbosity 1 -oc memechip_example_output_files/centrimo_out -bfile memechip_example_output_files/background memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme
+Finished invoke:
+  name: centrimo  status: 0  time: 11.205685
+Invoking:
+  tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile memechip_example_output_files/background memechip_example_output_files/meme_out/meme.xml JASPAR_CORE_2014.meme
+Finished invoke:
+  name: meme_tomtom  status: 0  time: 11.127177
+Invoking:
+  tomtom -verbosity 1 -oc memechip_example_output_files/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile memechip_example_output_files/background memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme
+Finished invoke:
+  name: dreme_tomtom  status: 0  time: 0.819374
+Invoking:
+  tomtom -verbosity 1 -text -thresh 0.1 memechip_example_output_files/combined.meme memechip_example_output_files/combined.meme 1> memechip_example_output_files/motif_alignment.txt
+Finished invoke:
+  name: align  status: 0  time: 1.57661
+Invoking:
+  spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_1 -bgfile memechip_example_output_files/background -primary WGGGTGTGGYYS memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme
+Finished invoke:
+  name: spamo1  status: 0  time: 39.991238
+Invoking:
+  spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_2 -bgfile memechip_example_output_files/background -primary TTATCW memechip_example_output_files/Klf1.fna memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme
+Finished invoke:
+  name: spamo2  status: 0  time: 33.671635
+Invoking:
+  spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_3 -bgfile memechip_example_output_files/background -primary MA0545.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme
+Finished invoke:
+  name: spamo3  status: 0  time: 15.902235
+Invoking:
+  spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_4 -bgfile memechip_example_output_files/background -primary MA0204.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme
+Finished invoke:
+  name: spamo4  status: 0  time: 17.391945
+Invoking:
+  spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_5 -bgfile memechip_example_output_files/background -primary MA0531.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme
+Finished invoke:
+  name: spamo5  status: 0  time: 13.527925
+Invoking:
+  fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYYS memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna
+Finished invoke:
+  name: fimo1  status: 0  time: 0.441758
+Invoking:
+  fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif TTATCW memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/Klf1.fna
+Finished invoke:
+  name: fimo2  status: 0  time: 0.257846
+Invoking:
+  fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_3 --bgfile memechip_example_output_files/background --motif MA0545.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna
+Finished invoke:
+  name: fimo3  status: 0  time: 0.596159
+Invoking:
+  fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_4 --bgfile memechip_example_output_files/background --motif MA0204.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna
+Finished invoke:
+  name: fimo4  status: 0  time: 0.561848
+Invoking:
+  fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA0531.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna
+Finished invoke:
+  name: fimo5  status: 0  time: 0.605991
+Writing output
+Invoking:
+  meme-chip_html_to_tsv memechip_example_output_files/meme-chip.html memechip_example_output_files/summary.tsv
+Finished invoke:
+  name: summary  status: 0  time: 0.583533
+Done

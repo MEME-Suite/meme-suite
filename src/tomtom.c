@@ -339,9 +339,13 @@ static void create_logo(MOTIF_DB_T *target_db, MOTIF_T *target,
   char *logo_path;
   // create filename
   logo_filename = str_create(50);
-  str_setf(logo_filename, "align_%d_%s_%d_%s", 
-      query_db->id, get_motif_id(query), 
-      target_db->id, get_motif_st_id(target));
+  str_setf(
+      logo_filename, 
+      "align_%s_%d_%s", 
+      get_motif_id(query), 
+      target_db->id, 
+      get_motif_st_id(target)
+    );
   // create output file path
   logo_path = make_path_to_file(output_dirname, str_internal(logo_filename));
   // create logo
@@ -2478,6 +2482,19 @@ int main(int argc, char *argv[]) {
           query_consensus,
           target_consensus,
           get_motif_strand(match->target));
+      if (opts.png || opts.eps) {
+	      create_logo(
+            match->db, 
+            match->target, 
+            query_db, 
+            query_motif, 
+            match->offset, 
+            opts.png, 
+            opts.eps, 
+            opts.ssc, 
+            opts.outdir
+          );
+      }
       // clean up
       free(target_consensus);
       // store match for XML output.

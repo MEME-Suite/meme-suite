@@ -352,8 +352,11 @@
             </tr>
             <tr>
               <td class="popt">-bfile</td><td><span class="pdat">bfile</span></td>
-              <td>The name of <a href="bfile-format.html">Markov background
-                  model</a> file.
+              <td>The name of <a href="bfile-format.html">Markov background model</a> file.  
+		You can use a background model with MEME in order 
+	      	to normalize for biased distribution of letters and groups of letters in your sequences.
+      		A 0-order model adjusts for single letter biases, a 1-order model adjusts for
+      		dimer biases (e.g., GC content in DNA sequences), etc.
                 <p style="margin-bottom:0">The background model is used by MEME:</p>
                   <ol style="margin-top:0">
                     <li>during EM as the "null mode",</li>

@@ -102,6 +102,7 @@ NORMAL_FILES = \
   mhmmscan.html \
   mhmmscan-format.html \
   mhmms.html \
+  momo.html \
   motif-shuffle-columns.html \
   motif-consensus.html \
   motif_conversion.html \
