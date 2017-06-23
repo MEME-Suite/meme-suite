@@ -52,6 +52,8 @@ public class Momo extends SubmitJob<Momo.Data> {
     public Double scoreThreshold;
     public Integer nmotifs;
     public String algorithm;
+    public String fgFiletype;
+    public String psmColumnName;
 
     public Data() {
       psms = new ArrayList<PsmDataSource>();
@@ -93,6 +95,12 @@ public class Momo extends SubmitJob<Momo.Data> {
         addArgs(args, "-filter_type", filterType);
         addArgs(args, "-filter_thresh", filterThresh);
       }
+      
+      if (fgFiletype != null) addArgs(args, "-fg_filetype", fgFiletype);
+      if (fgFiletype.equals("tsv")) {
+        if (psmColumnName != null) addArgs(args, "-psm_column_name", escapeOpal(psmColumnName));
+      }
+        
 //      if (maxw != null) addArgs(args, "-maxw", maxw);
       if (flank != null) {
         if (flank instanceof SequenceDataSource) {
@@ -107,14 +115,14 @@ public class Momo extends SubmitJob<Momo.Data> {
         addArgs(args, "-psm", psm.getName());
       }
       
-      if (algorithm == "alg_simp") {
+      if (algorithm.equals("alg_simp")) {
         if (occurs != null) addArgs(args, "-occurs", occurs);
-      } else if (algorithm == "alg_mtfx") {
+      } else if (algorithm.equals("alg_mtfx")) {
         if (countThreshold != null) addArgs(args, "-count_threshold", countThreshold);
         if (scoreThreshold != null) addArgs(args, "-score_threshold", scoreThreshold);
-      } else if (algorithm == "alg_meme") {
+      }/* else if (algorithm == "alg_meme") {
         if (nmotifs != null) addArgs(args, "-nmotifs", nmotifs);
-      }
+      }*/
       if (algorithm != null) addArgs(args, "-algorithm", algorithm);
       
       return args.toString();
@@ -144,22 +152,29 @@ public class Momo extends SubmitJob<Momo.Data> {
         out.property("filter_type", filterType);
         out.property("filter_thresh", filterThresh);
       }
-      if (flank != null && algorithm != "alg_meme") {
-        out.property("flank", flank);
+      
+      if (fgFiletype != null) out.property("fg_filetype", fgFiletype);
+      if (fgFiletype.equals("tsv")) {
+        if (psmColumnName != null) out.property("psm_column_name", psmColumnName);
       }
+      
+/*      if (flank != null && algorithm != "alg_meme") {
+        out.property("flank", flank);
+      }*/
       if (eliminateWidth != null) out.property("eliminate_width", eliminateWidth);
       if (width != null) out.property("width", width);
 //      if (maxw != null) out.property("maxw", maxw);
       
+      out.property("single_per_mass", singlePerMass);
+      
       if (algorithm == "alg_simp") {
         if (occurs != null) out.property("occurs", occurs);
-        out.property("single_per_mass", singlePerMass);
       } else if (algorithm == "alg_mtfx") {
         if (countThreshold != null) out.property("count_threshold", countThreshold);
         if (scoreThreshold != null) out.property("score_threshold", scoreThreshold);
-      } else if (algorithm == "alg_meme") {
+      }/* else if (algorithm == "alg_meme") {
         if (nmotifs != null) out.property("nmotifs", nmotifs);
-      }
+      }*/
       if (algorithm != null) out.property("algorithm", algorithm);
       
       out.endObject();
@@ -243,6 +258,8 @@ public class Momo extends SubmitJob<Momo.Data> {
         data.filterThresh = psmFilterThreshold;
       }
 
+      data.fgFiletype = paramChoice(request, "fg_filetype", "tsv", "prealigned", "fasta");
+      data.psmColumnName = paramRequire(request, "psm_column_name");
       
       // get the flanking sequences for the PSMs
       data.flank = flanks.getSequences(flankName, request, feedback);
@@ -270,7 +287,7 @@ public class Momo extends SubmitJob<Momo.Data> {
       data.scoreThreshold = paramNumber(feedback, "score_threshold", request, "score_threshold", 0.0, 1.0, 0.000001);
       data.nmotifs = paramInteger(feedback, "nmotifs", request, "nmotifs", 1, null, 1);
 			
-      data.algorithm = paramChoice(request, "algorithm", "alg_simp", "alg_mtfx", "alg_meme");
+      data.algorithm = paramChoice(request, "algorithm", "alg_simp", "alg_mtfx", "alg_modl");
 //      data.algorithm = paramInteger(feedback, "algorithm", request, "algorithm", 0, 2, 0);
       
       error = false;

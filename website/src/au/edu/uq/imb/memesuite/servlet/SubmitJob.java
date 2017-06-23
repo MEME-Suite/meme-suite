@@ -571,6 +571,11 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
           text.replace("!!THRESH!!", filter_thresh);
           value = text;
 
+        } else if (type.equals("field")) {
+          String field = (String) data.getClass().getDeclaredField((String) item.get("Field")).get(data);
+          String text = (String) item.get("any");
+          text.replace("!!VALUE!!", field);
+          value = text;
         } else if (type.equals("choice")) {
           String choice = (String) data.getClass().
               getDeclaredField((String) item.get("key")).get(data);

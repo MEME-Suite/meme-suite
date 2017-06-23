@@ -80,13 +80,29 @@ var verify =
       "any": "MEME will report !!VALUE!! motifs."
     },
     {
+      "type": "field",
+      "name": "Name of Sequence Column",
+      "key": "psm_column_name",
+      "any": "MEME will assume sequences are in the !!VALUE!! column."
+    },
+    {
+      "type": "choice",
+      "name": "Filetype",
+      "key": "fg_filetype",
+      "options": {
+        "tsv": "MoMo will assume modification files are in tab-separated values format.",
+        "fasta": "MoMo will assume modification files are in prealigned fasta format.",
+        "prealigned": "MoMo will assume modification files are in prealigned format."
+      }
+    },
+    {
       "type": "choice",
       "name": "Algorithm",
       "key": "algorithm",
       "options": {
         "alg_simp": "MoMo will use the Simple algorithm.",
         "alg_mtfx": "MoMo will use the Motif-X algorithm.",
-        "alg_meme": "MoMo will use the MEME algorithm."
+        "alg_modl": "MoMo will use the MoDL algorithm."
       }
     }
   ]
@@ -235,6 +251,8 @@ var data = {
     "score_threshold" : 0.000001,
     "nmotifs" : 1,
     "algorithm" : "alg_simp"
+    "fg_filetype" : "tsv"
+    "psm_column_name" : "sequence"
   }
 };
 </script>

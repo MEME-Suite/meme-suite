@@ -84,8 +84,6 @@
             <label for="alg_simp">Simple</label>
             <input type="radio" name="algorithm" id="alg_mtfx" value="alg_mtfx">
             <label for="alg_mtfx">Motif-X</label>
-<!--            <input type="radio" name="algorithm" id="alg_meme" value="alg_meme">
-            <label for="alg_meme">MEME</label>-->
             <input type="radio" name="algorithm" id="alg_modl" value="alg_modl">
             <label for="alg_modl">MoDL</label>
             <div class="help" data-topic="pop_algorithm"></div>
@@ -93,31 +91,38 @@
           <script>
               $("alg_simp").addEventListener("click", on_alg_change, false);
               $("alg_mtfx").addEventListener("click", on_alg_change, false);
-              $("alg_meme").addEventListener("click", on_alg_change, false);
+              $("alg_modl").addEventListener("click", on_alg_change, false);
           </script>
 
-          <h2 class="meme"><!--{title}-->Input the peptide-spectrum matches<!--{/title}--></h2>
+          <h2 class="meme"><!--{title}-->Input the modification files<!--{/title}--></h2>
           <div class="subcontent">
-            <h4 class="meme"><!--{subtitle}-->Enter the PSM files for generating motifs.<!--{/subtitle}-->
+            <h4 class="meme"><!--{subtitle}-->Enter the files with post-translational modifications (PTMs) for generating motifs.<!--{/subtitle}-->
             <div class="help" data-topic="pop_${prefix}"></div></h4>
 
 <table id="filetype_table">
 <thead id="filetype_body">
 <tr id="filetype_row">
 <th>
-<b>PSM File Format:</b>
+<b>PTM File Format:</b>
 <select name="fg_filetype">
 <option value="fasta">fasta</option>
 <option value="prealigned">prealigned</option>
 <option selected="selected" value="tsv">tsv</option>
 </select>
 </th>
-<th><b>Sequence Column Name:</b>
+<th id="sequence_column_name"><b>Sequence Column Name:</b>
 <input type="text" name="psm_column_name" value="sequence">
 </th>
 </tr>
 </thead>
 </table>
+
+<script>
+  var selectFiletype = document.getElementsByName("fg_filetype")[0];
+  selectFiletype.addEventListener('change', on_filetype_change, false);
+  var psmColumnName = document.getElementsByName("psm_column_name")[0];
+  psmColumnName.addEventListener('change', calculateSummary, false);
+</script>
 
             <table id="psm_table">
               <thead>
